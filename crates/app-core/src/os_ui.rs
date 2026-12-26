@@ -237,7 +237,7 @@ pub fn label_add_glyph(size: f32, color: impl Into<Hsla>) -> Div {
         .size(px(size))
         .flex_none()
         .child(glyph(GLYPH_LABEL_ADD, size, color))
-        .child(div().absolute().top_0().left_0().child(glyph(GLYPH_LABEL_ADD_PLUS, size, rgb(0x1651b0))))
+        .child(div().absolute().top_0().left_0().child(glyph(GLYPH_LABEL_ADD_PLUS, size, noshape_ui::role::accent_fill())))
 }
 
 /// A button with a label, recorded as one of a modal's buttons.
@@ -310,7 +310,7 @@ fn modal_with(dialog: Dialog, title: impl Into<SharedString>, width: f32, page: 
         noshape_ui::modal_header()
             .child(noshape_ui::modal_title(page).child(title))
             .child(div().flex_1())
-            .when(help, |d| d.child(div().flex_none().mr(px(5.)).child(crate::ui::glyph("help-dot", 16., crate::theme::help_dot(0x888888)))))
+            .when(help, |d| d.child(div().flex_none().mr(noshape_ui::spaced(5.)).child(crate::ui::glyph("help-dot", 16., crate::theme::help_dot(0x888888)))))
             .child(modal_cross("modal-close")),
     )
 }
@@ -350,7 +350,7 @@ pub fn modal_cancel(button: impl IntoElement) -> Div {
 
 /// The name over a field ("Document name").
 pub fn field_label(text: impl Into<SharedString>) -> Div {
-    noshape_ui::modal_name().pt(px(4.)).child(text.into())
+    noshape_ui::modal_name().pt(noshape_ui::spaced(4.)).child(text.into())
 }
 
 /// An info box ("No additional folders"): `#def1fb`, outline `#b2ddf6`,
@@ -360,7 +360,7 @@ pub fn info_box(text: impl Into<SharedString>) -> Div {
     let text: SharedString = text.into();
     let said = text.to_string();
     // Live's recorder reads every alert as the page's `message`.
-    crate::ui_script::mark_message(div().px(px(14.)).py(px(15.)).rounded(px(noshape_ui::t().modal.note_radius)).bg(pal.info_fill).border_1().border_color(pal.info_outline).text_size(px(14.)).text_color(pal.info_text).child(text), || said)
+    crate::ui_script::mark_message(div().px(noshape_ui::spaced(14.)).py(noshape_ui::spaced(15.)).rounded(px(noshape_ui::t().modal.note_radius)).bg(pal.info_fill).border_1().border_color(pal.info_outline).text_size(noshape_ui::text_step(14.)).text_color(pal.info_text).child(text), || said)
 }
 
 /// [`info_box`] whose text ends in a bold, underlined link right after its last word (live upload-only-1118: "…to process
@@ -369,11 +369,11 @@ pub fn info_box_link(id: impl Into<ElementId>, text: &str, link: &str, on_click:
     let pal = p();
     let full = format!("{text}{link}");
     let at = text.len()..full.len();
-    let style = HighlightStyle { font_weight: Some(FontWeight::SEMIBOLD), underline: Some(UnderlineStyle { thickness: px(1.), color: None, wavy: false }), ..Default::default() };
+    let style = HighlightStyle { font_weight: Some(noshape_ui::semibold()), underline: Some(UnderlineStyle { thickness: px(1.), color: None, wavy: false }), ..Default::default() };
     let styled = StyledText::new(full.clone()).with_highlights([(at.clone(), style)]);
     let said = full.clone();
     let text = InteractiveText::new(id, styled).on_click(vec![at], move |_, window, cx| on_click(window, cx));
-    crate::ui_script::mark_message(div().px(px(14.)).py(px(15.)).rounded(px(noshape_ui::t().modal.note_radius)).bg(pal.info_fill).border_1().border_color(pal.info_outline).text_size(px(14.)).text_color(pal.info_text).child(text), || said)
+    crate::ui_script::mark_message(div().px(noshape_ui::spaced(14.)).py(noshape_ui::spaced(15.)).rounded(px(noshape_ui::t().modal.note_radius)).bg(pal.info_fill).border_1().border_color(pal.info_outline).text_size(noshape_ui::text_step(14.)).text_color(pal.info_text).child(text), || said)
 }
 
 /// A dialog's checkbox, or switch. Add `.on_click`.
@@ -471,8 +471,8 @@ pub fn param_row(label: impl Into<SharedString>, field: impl IntoElement) -> Div
         .h(noshape_ui::md(26.))
         .pl(noshape_ui::inset(5.))
         .pr(noshape_ui::inset(3.))
-        .gap(px(6.))
-        .child(div().flex_none().text_size(px(12.)).text_color(pal.text_muted).child(label))
+        .gap(noshape_ui::spaced(6.))
+        .child(div().flex_none().text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).child(label))
         .child(noshape_ui::param_value(div().flex_1().min_w_0()).child(field))
 }
 
@@ -490,8 +490,8 @@ pub fn param_row_plain(label: impl Into<SharedString>, field: impl IntoElement) 
         .h(noshape_ui::md(26.))
         .pl(noshape_ui::inset(5.))
         .pr(noshape_ui::inset(3.))
-        .gap(px(6.))
-        .child(div().flex_none().text_size(px(12.)).text_color(pal.text_muted).child(label))
+        .gap(noshape_ui::spaced(6.))
+        .child(div().flex_none().text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).child(label))
         .child(div().flex_1().min_w_0().h(noshape_ui::md(26.)).child(field))
 }
 
@@ -542,8 +542,8 @@ fn plain_box(id: impl Into<ElementId>, label: SharedString, tip: SharedString, a
                 .px(px(noshape_ui::field_room(6.)))
                 // Live (dom dialog-mate-connector): `pad 6px 6px 5px` on a
                 // 13.33 px line, 26 px with the border.
-                .when(empty, |d| d.pt(px(6.)).pb(px(5.)).line_height(px(13.33)).text_size(px(12.)))
-                .when(!empty, |d| d.pt(px(2.)).text_size(px(10.)))
+                .when(empty, |d| d.pt(noshape_ui::spaced(6.)).pb(noshape_ui::spaced(5.)).line_height(px(13.33)).text_size(noshape_ui::text_step(12.)))
+                .when(!empty, |d| d.pt(noshape_ui::spaced(2.)).text_size(noshape_ui::text_step(10.)))
                 .text_color(crate::theme::rgba(noshape_ui::t().modal.picks_text))
                 // Live: the label's tooltip is the label ("Mate connectors", "Instances").
                 .tooltip(crate::ui::tooltip(tip))
@@ -557,14 +557,14 @@ fn plain_box(id: impl Into<ElementId>, label: SharedString, tip: SharedString, a
 /// text, never translated.
 pub fn query_row(id: impl Into<ElementId>, text: impl Into<SharedString>) -> Stateful<Div> {
     if noshape_ui::floating() {
-        return noshape_ui::pick_chip(h_flex().id(id), false, false, false).pr(px(4.)).child(div().min_w_0().truncate().child(crate::ui::entity_text(text)));
+        return noshape_ui::pick_chip(h_flex().id(id), false, false, false).pr(noshape_ui::spaced(4.)).child(div().min_w_0().truncate().child(crate::ui::entity_text(text)));
     }
     result_row(id, text)
 }
 
 /// One entry of a [`result_box`].
 pub fn result_row(id: impl Into<ElementId>, text: impl Into<SharedString>) -> Stateful<Div> {
-    h_flex().id(id).h(px(24.)).map(noshape_ui::list_item).pl(px(noshape_ui::field_room(6.))).pr(px(4.)).gap(px(4.)).text_size(px(13.33)).text_color(crate::theme::rgba(noshape_ui::t().modal.picks_text)).child(div().flex_1().min_w_0().truncate().child(crate::ui::entity_text(text)))
+    h_flex().id(id).h(px(24.)).map(noshape_ui::list_item).pl(px(noshape_ui::field_room(6.))).pr(noshape_ui::spaced(4.)).gap(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(13.33)).text_color(crate::theme::rgba(noshape_ui::t().modal.picks_text)).child(div().flex_1().min_w_0().truncate().child(crate::ui::entity_text(text)))
 }
 
 /// The × that takes a [`query_row`] out. Live: a 16.67 px "×" (#666), 5 px padding.
@@ -572,7 +572,7 @@ pub fn query_x(cell: Stateful<Div>) -> Stateful<Div> {
     if noshape_ui::floating() {
         return noshape_ui::pick_x(cell).child(crate::ui::glyph("ui-clear", 8., p().icon_tertiary));
     }
-    cell.px(px(5.)).text_size(px(16.67)).text_color(p().text_muted).child("×")
+    cell.px(noshape_ui::spaced(5.)).text_size(noshape_ui::text_step(16.67)).text_color(p().text_muted).child("×")
 }
 
 /// Hover/selected styling of a plain clickable row.
@@ -612,12 +612,12 @@ pub fn high_quality_bar(on_disable: impl Fn(&ClickEvent, &mut Window, &mut App) 
         .occlude()
         .w(px(433.))
         .h(px(28.))
-        .pl(px(12.))
-        .pr(px(8.))
-        .pt(px(1.))
+        .pl(noshape_ui::spaced(12.))
+        .pr(noshape_ui::spaced(8.))
+        .pt(noshape_ui::spaced(1.))
         .bg(rgb(0x90cef1))
-        .text_size(px(13.))
-        .text_color(rgb(0x333333))
+        .text_size(noshape_ui::text_step(13.))
+        .text_color(noshape_ui::role::text_primary())
         .map(noshape_ui::page_banner)
         .child(div().flex_1().relative().top(px(-1.)).child("Viewing in high quality. Performance can decrease."))
         .child(
@@ -628,9 +628,9 @@ pub fn high_quality_bar(on_disable: impl Fn(&ClickEvent, &mut Window, &mut App) 
                 .flex()
                 .items_center()
                 .justify_center()
-                .bg(rgb(0xffffff))
+                .bg(noshape_ui::role::surface_panel())
                 .border_1()
-                .border_color(rgb(0xaaaaaa))
+                .border_color(noshape_ui::role::border_control())
                 .rounded(px(noshape_ui::t().radius.control))
                 .map(noshape_ui::pane_button)
                 .cursor_pointer()
@@ -661,11 +661,11 @@ pub fn message_bubble(id: impl Into<ElementId>, kind: impl Into<BubbleKind>, mes
         .relative()
         .max_w(px(1000.))
         .min_h(px(29.))
-        .pl(px(10.))
-        .pr(px(37.))
-        .py(px(4.))
-        .gap(px(10.))
-        .text_size(px(14.))
+        .pl(noshape_ui::spaced(10.))
+        .pr(noshape_ui::spaced(37.))
+        .py(noshape_ui::spaced(4.))
+        .gap(noshape_ui::spaced(10.))
+        .text_size(noshape_ui::text_step(14.))
         .map(|d| noshape_ui::notice(d, tone))
         .child(crate::assets::icon(icon, 18., cx))
         .child(div().min_w_0().child(message))
@@ -695,10 +695,10 @@ pub fn prompt_bubble(id: impl Into<ElementId>, message: impl IntoElement, cx: &A
         .id(id)
         .occlude()
         .h(px(34.))
-        .pl(px(16.))
-        .pr(px(19.))
-        .gap(px(6.))
-        .text_size(px(14.))
+        .pl(noshape_ui::spaced(16.))
+        .pr(noshape_ui::spaced(19.))
+        .gap(noshape_ui::spaced(6.))
+        .text_size(noshape_ui::text_step(14.))
         .map(noshape_ui::notice_prompt)
         .child(crate::assets::icon("toast-info", 16., cx))
         .child(div().whitespace_nowrap().child(message))
@@ -718,7 +718,7 @@ pub fn message_bubble_with_link(
 ) -> Stateful<Div> {
     let link: SharedString = link.into();
     let name = link.clone();
-    message_bubble(id, kind, message, on_close, cx).child(crate::ui_script::mark(div().id("bubble-link").ml(px(-6.)).cursor_pointer().font_weight(FontWeight::SEMIBOLD).underline().child(link), move || format!("button:{name}")).on_click(on_link))
+    message_bubble(id, kind, message, on_close, cx).child(crate::ui_script::mark(div().id("bubble-link").ml(noshape_ui::spaced(-6.)).cursor_pointer().font_weight(noshape_ui::semibold()).underline().child(link), move || format!("button:{name}")).on_click(on_link))
 }
 
 /// Onshape's form select (Bootstrap `form-control` select, live DOM): full

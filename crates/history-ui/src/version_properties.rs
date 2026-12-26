@@ -87,7 +87,7 @@ pub fn open(doc: Entity<DocModel>, item: Item, window: &mut Window, cx: &mut App
     }
     // The header's -8 px margin takes up the kit's gap under the title (the
     // body clips, so a negative top margin there would hide the tree's top).
-    window.open_dialog(cx, move |dialog, _, _| resizable_props(bootstrap_modal(dialog, "Properties", props_size().0, 15.).title(modal_header("Properties", props_size().0).mb(px(-8.))).child(form.clone()))
+    window.open_dialog(cx, move |dialog, _, _| resizable_props(bootstrap_modal(dialog, "Properties", props_size().0, 15.).title(modal_header("Properties", props_size().0).mb(noshape_ui::spaced(-8.))).child(form.clone()))
         // Enter in a field must not close the modal and drop the edit (qa4 R6
         // #9; Onshape keeps Enter as a field commit): only Apply / Save save.
         .on_ok(|_, _, _| false));
@@ -334,12 +334,12 @@ impl ItemProperties {
             .pl(px(12. + indent))
             .pr(noshape_ui::room(8.))
             .border_b_1()
-            .border_color(noshape_ui::rule(rgb(0xdddddd)))
-            .map(|d| noshape_ui::pane_line(d, selected, true, [rgb(0xb2ddf6), rgb(0xe5f3fb)]))
+            .border_color(noshape_ui::rule(noshape_ui::role::border_divider()))
+            .map(|d| noshape_ui::pane_line(d, selected, true, [noshape_ui::role::accent_outline(), rgb(0xe5f3fb)]))
             .child(div().id("chev").w(px(12.)).h_full().flex_none().flex().items_center().when_some(chevron, |d, (open, toggle)| {
                 d.cursor_pointer()
                     .map(|d| crate::ui_script::mark(d, || "button:Expand".into()))
-                    .child(crate::os_ui::glyph(if open { crate::os_ui::GLYPH_EXPANDED } else { crate::os_ui::GLYPH_COLLAPSED }, 12., rgb(0x333333)))
+                    .child(crate::os_ui::glyph(if open { crate::os_ui::GLYPH_EXPANDED } else { crate::os_ui::GLYPH_COLLAPSED }, 12., noshape_ui::role::text_primary()))
                     .on_click(move |e, window, cx| {
                         cx.stop_propagation();
                         toggle(e, window, cx)
@@ -352,8 +352,8 @@ impl ItemProperties {
                     .min_w_0()
                     .flex_1()
                     // The version / workspace name is 500, tab names regular (live 73).
-                    .child(div().text_size(noshape_ui::text_step(13.33)).line_height(px(21.)).font_weight(if indent > 0. { FontWeight::NORMAL } else { FontWeight::MEDIUM }).text_color(rgb(0x333333)).truncate().child(crate::ui::user_text(name)))
-                    .child(div().text_size(noshape_ui::text_step(12.)).italic().text_color(rgb(0x666666)).truncate().child(kind)),
+                    .child(div().text_size(noshape_ui::text_step(13.33)).line_height(px(21.)).font_weight(if indent > 0. { noshape_ui::regular() } else { noshape_ui::medium() }).text_color(noshape_ui::role::text_primary()).truncate().child(crate::ui::user_text(name)))
+                    .child(div().text_size(noshape_ui::text_step(12.)).italic().text_color(noshape_ui::role::text_secondary()).truncate().child(kind)),
             )
     }
 }
@@ -366,7 +366,7 @@ impl Render for ItemProperties {
             Item::Version(_) | Item::Start => ("legend-version", "Version", "Noshape Version"),
             Item::Workspace(_) => ("legend-workspace", "Workspace", "Noshape Workspace"),
         };
-        let group = |l: Div, f: AnyElement| v_flex().w_full().child(l).child(div().p(px(1.)).child(f));
+        let group = |l: Div, f: AnyElement| v_flex().w_full().child(l).child(div().p(noshape_ui::spaced(1.)).child(f));
         let toggle: Listener = {
             let this = cx.entity();
             Box::new(move |_, _, cx| {
@@ -442,9 +442,9 @@ impl Render for ItemProperties {
                 .justify_center()
                 .rounded(px(noshape_ui::t().radius.control))
                 .when(!on, |d| d.opacity(0.25))
-                .when(on, |d| d.cursor_pointer().hover(|d| d.bg(rgb(0xeeeeee))))
+                .when(on, |d| d.cursor_pointer().hover(|d| d.bg(noshape_ui::role::surface_well())))
                 .tooltip(crate::ui::tooltip(tip))
-                .child(svg().path(crate::assets::icon_path(icon)).size(px(20.)).text_color(rgb(0x333333)))
+                .child(svg().path(crate::assets::icon_path(icon)).size(px(20.)).text_color(noshape_ui::role::text_primary()))
         };
         let body_h = props_size().1 - 121.;
         v_flex()
@@ -455,7 +455,7 @@ impl Render for ItemProperties {
                     .w_full()
                     .h(px(body_h))
                     .items_start()
-                    .child(div().w(px(300.)).h_full().flex_none().bg(noshape_ui::head_fill(rgb(0xf5f5f5))).border_r_1().border_color(noshape_ui::rule(rgb(0xcccccc))).child(tree))
+                    .child(div().w(px(300.)).h_full().flex_none().bg(noshape_ui::head_fill(noshape_ui::role::surface_quiet())).border_r_1().border_color(noshape_ui::rule(noshape_ui::role::border_field())).child(tree))
                     .child(
                         v_flex()
                             .flex_1()
@@ -468,8 +468,8 @@ impl Render for ItemProperties {
                                     .flex_none()
                                     .px(noshape_ui::room(15.))
                                     .border_b_1()
-                                    .border_color(noshape_ui::rule(rgb(0xcccccc)))
-                                    .child(noshape_ui::modal_word(div().pl(noshape_ui::room(4.)).text_size(px(18.)).font_weight(FontWeight::MEDIUM).text_color(rgb(0x333333)).truncate(), false).child(heading)),
+                                    .border_color(noshape_ui::rule(noshape_ui::role::border_field()))
+                                    .child(noshape_ui::modal_word(div().pl(noshape_ui::room(4.)).text_size(noshape_ui::text_step(18.)).font_weight(noshape_ui::medium()).text_color(noshape_ui::role::text_primary()).truncate(), false).child(heading)),
                             )
                             .child(div().id("item-form").flex_1().overflow_y_scroll().p(noshape_ui::room(15.)).child(form)),
                     ),

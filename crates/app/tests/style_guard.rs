@@ -66,12 +66,12 @@ fn typed_in(line: &str, mut found: impl FnMut(&'static str)) {
             "border_2" if method && nothing => found("ring"),
             "spread_radius" if spread(&code[at..]) => found("ring"),
             "BoxShadow" if code[at..].trim_start().starts_with('{') => found("shadow"),
-            "opacity" if method && number => found("opacity"),
+            "opacity" if method && number && !zero && !argument.is_some_and(|a| a.starts_with("1.)")) => found("opacity"),
             "font_family" if argument.is_some_and(|a| a.starts_with('"')) => found("font"),
             "font_bold" | "font_semibold" | "font_medium" if method => found("font"),
             _ if path => found("font"),
             _ if method && word.starts_with("rounded_") && nothing && word != "rounded_none" => found("radius"),
-            _ if method && word.starts_with("rounded") && argument.is_some_and(|a| a.starts_with("px(")) => found("radius"),
+            _ if method && word.starts_with("rounded") && argument.and_then(|a| a.strip_prefix("px(")).is_some_and(|a| a.starts_with(|c: char| c.is_ascii_digit())) => found("radius"),
             _ if method && word.starts_with("shadow_") && nothing && word != "shadow_none" => found("shadow"),
             _ => {}
         }
@@ -86,7 +86,7 @@ fn indent(line: &str) -> usize {
 /// indentation, so what a function called there builds isn't seen.
 fn dead_space(lines: &[&str], at: usize) -> bool {
     let line = lines[at];
-    if !line.contains(".gap(px(") && !line.contains(".gap(noshape_ui::room(") && !line.contains(".gap_") || line.contains(".joined()") || line.trim_start().starts_with("let ") {
+    if !line.contains(".gap(px(") && !line.contains(".gap(noshape_ui::room(") && !line.contains(".gap(noshape_ui::spaced(") && !line.contains(".gap_") || line.contains(".joined()") || line.trim_start().starts_with("let ") {
         return false;
     }
     let depth = indent(line);

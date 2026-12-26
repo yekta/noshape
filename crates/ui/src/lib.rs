@@ -31,6 +31,7 @@ mod modal;
 mod page;
 mod panel;
 mod progress;
+pub mod role;
 mod row;
 mod section;
 mod pane;
@@ -107,6 +108,11 @@ pub fn medium() -> FontWeight {
 
 pub fn bold() -> FontWeight {
     FontWeight(t().font.weight.bold)
+}
+
+/// Text that stands out less than [`bold`] in Classic, and like it in the new look.
+pub fn semibold() -> FontWeight {
+    if floating() { bold() } else { FontWeight::SEMIBOLD }
 }
 
 /// One of several items above each other (docs/DESIGN.md "Hover shapes never touch"): its fills stay `item-gap` away from
@@ -309,6 +315,11 @@ pub fn corner(own: f32) -> Pixels {
     px(own.max(t().radius.least))
 }
 
+/// The corner of a mark in a row or a text: a small box, a word that is chosen. `own` in Classic.
+pub fn mark_corner(own: f32) -> Pixels {
+    px(if floating() { t().radius.xs } else { own })
+}
+
 /// The rounding of an [`sm`] item that is only drawn under the pointer or while on, `own` in Classic.
 pub fn sm_corner(own: f32) -> Pixels {
     tall(t().size.sm.radius, own)
@@ -479,6 +490,23 @@ pub fn room(own: f32) -> Pixels {
     })
 }
 
+/// Room typed into a screen: `own` px, moved by as much as the theme moves the steps it lies between.
+pub fn spaced(own: f32) -> Pixels {
+    let space = &t().space;
+    let steps = [(0., 0.), (2., space.xxs), (4., space.xs), (8., space.sm), (12., space.md), (16., space.lg), (24., space.xl)];
+    let size = own.abs();
+    let at = steps.iter().rposition(|(shipped, _)| size >= *shipped).unwrap_or_default();
+    let moved = |(shipped, now): (f32, f32)| now - shipped;
+    let before = moved(steps[at]);
+    let by = steps.get(at + 1).map_or(before, |&next| before + (moved(next) - before) * (size - steps[at].0) / (next.0 - steps[at].0));
+    px((size + by).copysign(own))
+}
+
+/// The rounding of a circle, or of a bar with round ends.
+pub fn round() -> Pixels {
+    px(t().radius.full)
+}
+
 /// Where the line under a name starts when a mark stands before the name, `gap` from it; `own` in Classic.
 pub fn under_name(own: f32, mark: f32, gap: f32) -> Pixels {
     if floating() { px(mark) + room(gap) } else { px(own) }
@@ -498,7 +526,9 @@ pub fn item_height(own: f32) -> Pixels {
 pub fn text_step(own: f32) -> Pixels {
     let size = &t().font.size;
     px(match own {
-        _ if !floating() || own >= 17. => own,
+        _ if !floating() => own,
+        _ if own == 18. => size.heading,
+        _ if own >= 17. => own,
         _ if own < 11.5 => size.caption,
         _ if own < 12.5 => size.label,
         _ if own < 15. => size.body,

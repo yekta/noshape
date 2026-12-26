@@ -67,8 +67,8 @@ impl DrawingPrefsView {
             .justify_between()
             .rounded(px(3.))
             .border_1()
-            .border_color(if self.open.is_some() { rgb(0x1651b0) } else { rgb(0xaaaaaa) })
-            .bg(rgb(0xffffff))
+            .border_color(if self.open.is_some() { noshape_ui::role::accent_fill() } else { noshape_ui::role::border_control() })
+            .bg(noshape_ui::role::surface_panel())
             .cursor_pointer()
             .text_size(noshape_ui::text_step(14.))
             .text_color(pal.text)
@@ -122,7 +122,7 @@ impl Render for DrawingPrefsView {
                     .border_b_1()
                     .border_color(pal.text)
                     .map(noshape_ui::page_section)
-                    .child(div().text_size(px(18.)).font_weight(FontWeight::MEDIUM).text_color(pal.text).map(noshape_ui::page_section_name).child("Drawings")),
+                    .child(div().text_size(noshape_ui::text_step(18.)).font_weight(noshape_ui::medium()).text_color(pal.text).map(noshape_ui::page_section_name).child("Drawings")),
             )
             .child(
                 v_flex()

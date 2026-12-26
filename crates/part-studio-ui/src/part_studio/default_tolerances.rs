@@ -109,13 +109,13 @@ impl PartStudioView {
                 .id("insp-default-tol")
                 .group("dtol-chip")
                 .h(px(26.))
-                .pl(px(4.))
-                .gap(px(4.))
+                .pl(noshape_ui::spaced(4.))
+                .gap(noshape_ui::spaced(4.))
                 .border_1()
-                .border_color(rgb(0xcccccc))
+                .border_color(noshape_ui::role::border_field())
                 .rounded(px(noshape_ui::t().radius.small))
                 .map(noshape_ui::input_box)
-                .text_size(px(13.33))
+                .text_size(noshape_ui::text_step(13.33))
                 .text_color(pal.text)
                 .child(crate::assets::icon("insp-default-tol", 18., cx))
                 .child(div().w(px(100.)).child(name))
@@ -128,7 +128,7 @@ impl PartStudioView {
                         .items_center()
                         .justify_center()
                         .cursor_pointer()
-                        .text_color(rgb(0x666666))
+                        .text_color(noshape_ui::role::text_secondary())
                         // Live: the × shows on hover only.
                         .invisible()
                         .group_hover("dtol-chip", |d| d.visible())
@@ -143,21 +143,21 @@ impl PartStudioView {
                 .id("insp-default-tol")
                 .w(px(199.))
                 .h(px(26.))
-                .pl(px(4.))
-                .gap(px(4.))
+                .pl(noshape_ui::spaced(4.))
+                .gap(noshape_ui::spaced(4.))
                 .border_1()
-                .border_color(rgb(0xcccccc))
+                .border_color(noshape_ui::role::border_field())
                 .rounded(px(noshape_ui::t().radius.small))
                 .cursor_pointer()
-                .text_size(px(13.33))
-                .text_color(rgb(0x999999))
-                .hover(|d| d.border_color(noshape_ui::hover_line(rgb(0xcccccc), pal.accent)))
+                .text_size(noshape_ui::text_step(13.33))
+                .text_color(noshape_ui::role::text_hint())
+                .hover(|d| d.border_color(noshape_ui::hover_line(noshape_ui::role::border_field(), pal.accent)))
                 .map(noshape_ui::pane_button)
                 .child(crate::assets::icon("insp-default-tol", 18., cx))
                 .child("Select default tolerances…"),
         }
         .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.open_default_tolerances_picker(cx)));
-        h_flex().gap(px(10.)).child(isolate).child(field)
+        h_flex().gap(noshape_ui::spaced(10.)).child(isolate).child(field)
     }
 
     /// Live 599: opening the picker already applies ISO 2768-c.
@@ -192,25 +192,25 @@ impl PartStudioView {
             .id("insp-types")
             .relative()
             .h(noshape_ui::md(26.))
-            .px(px(6.))
+            .px(noshape_ui::spaced(6.))
             .flex()
             .items_center()
             .joined()
-            .gap(px(4.))
+            .gap(noshape_ui::spaced(4.))
             .rounded(px(noshape_ui::t().radius.control))
             .border_1()
             .border_color(if types_open { pal.accent } else { rgb(0xbbbbbb) })
             // Live 10-21 c: a ticked type turns the button blue with a count
             // badge.
-            .bg(if ticked.is_empty() { rgb(0xffffff) } else { rgb(0x9fd0f5) })
+            .bg(if ticked.is_empty() { noshape_ui::role::surface_panel() } else { rgb(0x9fd0f5) })
             .cursor_pointer()
-            .text_size(px(12.))
+            .text_size(noshape_ui::text_step(12.))
             .text_color(pal.text)
             .child("Types")
             .when(!ticked.is_empty(), |d| {
-                d.child(div().min_w(px(16.)).h(px(16.)).px(px(4.)).rounded(px(8.)).bg(pal.accent).text_color(noshape_ui::on_accent(gpui_kit::rgb_static(0xffffff))).text_size(px(11.)).flex().items_center().justify_center().child(ticked.len().to_string()))
+                d.child(div().min_w(px(16.)).h(px(16.)).px(noshape_ui::spaced(4.)).rounded(noshape_ui::round()).bg(pal.accent).text_color(noshape_ui::on_accent(gpui_kit::rgb_static(0xffffff))).text_size(noshape_ui::text_step(11.)).flex().items_center().justify_center().child(ticked.len().to_string()))
             })
-            .child(crate::ui::menu_arrow("ui-caret-down", 6., rgb(0x666666)))
+            .child(crate::ui::menu_arrow("ui-caret-down", 6., noshape_ui::role::text_secondary()))
             .child(canvas(move |b, _, _| probe.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full())
             .when(!types_open, |d| d.tooltip(crate::ui::tooltip("Select dimension and annotation types to show")))
             .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
@@ -224,15 +224,15 @@ impl PartStudioView {
                             .id("insp-types-list")
                             .occlude()
                             .w(px(138.))
-                            .py(px(2.))
-                            .bg(rgb(0xffffff))
+                            .py(noshape_ui::spaced(2.))
+                            .bg(noshape_ui::role::surface_panel())
                             .border_1()
                             .border_color(pal.menu_outline)
                             .shadow_md()
                             .map(noshape_ui::page_menu)
                             .children(CHARACTERISTIC_TYPES.iter().map(|t| {
                                 let t: &'static str = t;
-                                crate::os_ui::checkbox(SharedString::from(format!("insp-type-{t}")), t, ticked.contains(&t)).h(noshape_ui::md(32.)).text_size(px(14.)).text_color(pal.text).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                                crate::os_ui::checkbox(SharedString::from(format!("insp-type-{t}")), t, ticked.contains(&t)).h(noshape_ui::md(32.)).text_size(noshape_ui::text_step(14.)).text_color(pal.text).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                                     let list = &mut this.ui.insp.types;
                                     if let Some(i) = list.iter().position(|x| *x == t) {
                                         list.remove(i);
@@ -274,7 +274,7 @@ impl PartStudioView {
                 v.types.clear();
                 cx.notify();
             }));
-        h_flex().ml(px(16.)).gap(px(8.)).child(default_tol).child(types).child(derived).child(div().w(px(1.)).h(px(20.)).bg(noshape_ui::rule(rgb(0xcccccc)))).child(reset)
+        h_flex().ml(noshape_ui::spaced(16.)).gap(noshape_ui::spaced(8.)).child(default_tol).child(types).child(derived).child(div().w(px(1.)).h(px(20.)).bg(noshape_ui::rule(noshape_ui::role::border_field()))).child(reset)
     }
 
     /// "▾ Default tolerances" (live 599): each group's title and sizes
@@ -287,19 +287,19 @@ impl PartStudioView {
         let row = |l: String, r: String, bold: bool| {
             h_flex()
                 .h(px(21.))
-                .text_size(px(14.))
+                .text_size(noshape_ui::text_step(14.))
                 .text_color(pal.text)
-                .child(div().flex_1().flex().justify_end().pr(px(10.)).when(bold, |d| d.font_weight(FontWeight::SEMIBOLD)).child(l))
-                .child(div().flex_1().pl(px(10.)).child(r))
+                .child(div().flex_1().flex().justify_end().pr(noshape_ui::spaced(10.)).when(bold, |d| d.font_weight(noshape_ui::semibold())).child(l))
+                .child(div().flex_1().pl(noshape_ui::spaced(10.)).child(r))
         };
         let n = groups.len();
         Some(
             v_flex()
                 .children(groups.into_iter().enumerate().map(|(i, g)| {
                     v_flex()
-                        .pt(px(22.))
-                        .pb(px(20.))
-                        .when(i + 1 < n, |d| d.border_b_1().border_color(noshape_ui::rule(rgb(0x333333))))
+                        .pt(noshape_ui::spaced(22.))
+                        .pb(noshape_ui::spaced(20.))
+                        .when(i + 1 < n, |d| d.border_b_1().border_color(noshape_ui::rule(noshape_ui::role::text_primary())))
                         .child(row(g.title.to_string(), String::new(), true))
                         .children(g.rows.into_iter().map(|(l, r)| row(l, r, false)))
                 }))
@@ -327,7 +327,7 @@ impl PartStudioView {
                 .items_center()
                 .justify_center()
                 .cursor_pointer()
-                .text_size(px(12.))
+                .text_size(noshape_ui::text_step(12.))
                 .line_height(px(22.))
                 .text_color(if tab == i { pal.accent } else { pal.text })
                 .when(tab == i, |d| d.border_b_2().border_color(pal.accent))
@@ -347,8 +347,8 @@ impl PartStudioView {
                 .h(noshape_ui::md(32.))
                 .px(px(noshape_ui::side_room(10.)))
                 .joined()
-                .gap(px(8.))
-                .text_size(px(11.))
+                .gap(noshape_ui::spaced(8.))
+                .text_size(noshape_ui::text_step(11.))
                 .text_color(pal.text)
                 .child(label)
                 .child(
@@ -358,14 +358,14 @@ impl PartStudioView {
                         .h(px(24.))
                         .justify_between()
                         .border_b_1()
-                        .border_color(rgb(0xcccccc))
+                        .border_color(noshape_ui::role::border_field())
                         .map(noshape_ui::input_box)
                         .cursor_pointer()
-                        .text_size(px(13.33))
+                        .text_size(noshape_ui::text_step(13.33))
                         .relative()
                         .child(canvas(move |b, _, _| probe.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full())
                         .child(value.clone())
-                        .child(crate::ui::menu_arrow("ui-caret-down", 7., rgb(0x666666)))
+                        .child(crate::ui::menu_arrow("ui-caret-down", 7., noshape_ui::role::text_secondary()))
                         .on_click(move |_: &ClickEvent, window, cx| {
                             let (v, b) = (v.clone(), bounds.get());
                             let options = options.clone();
@@ -404,17 +404,17 @@ impl PartStudioView {
         let mut body = v_flex().flex_1().child(
             div()
                 .mx(px(noshape_ui::side_room(6.)))
-                .mt(px(8.))
+                .mt(noshape_ui::spaced(8.))
                 .h(px(30.))
-                .px(px(6.))
+                .px(noshape_ui::spaced(6.))
                 .flex()
                 .items_center()
                 .border_1()
-                .border_color(rgb(0xcccccc))
+                .border_color(noshape_ui::role::border_field())
                 .map(noshape_ui::input_box)
-                .text_size(px(11.))
+                .text_size(noshape_ui::text_step(11.))
                 .italic()
-                .text_color(rgb(0x999999))
+                .text_color(noshape_ui::role::text_hint())
                 .child("Search by name, folder, or configuration"),
         );
         if tab == 2 {
@@ -428,10 +428,10 @@ impl PartStudioView {
                 // Live: with the Precision type, a stacked "Default
                 // tolerances" label over a select of the two types.
                 .when(precision, |d| {
-                    d.child(div().px(px(10.)).pt(px(6.)).text_size(px(11.)).text_color(pal.text).child("Default tolerances"))
+                    d.child(div().px(noshape_ui::spaced(10.)).pt(noshape_ui::spaced(6.)).text_size(noshape_ui::text_step(11.)).text_color(pal.text).child("Default tolerances"))
                         .child(select("dtol-type", "", ann::PRECISION_STANDARD.into(), ann::TOLERANCE_TYPES.to_vec(), cx))
                 })
-                .child(h_flex().mt(px(16.)).justify_center().child(crate::assets::icon("insp-default-tol", 140., cx)));
+                .child(h_flex().mt(noshape_ui::spaced(16.)).justify_center().child(crate::assets::icon("insp-default-tol", 140., cx)));
         }
         Some(
             v_flex()
@@ -442,21 +442,21 @@ impl PartStudioView {
                 .right(px(8.))
                 .w(px(300.))
                 .h(px(560.))
-                .bg(rgb(0xffffff))
+                .bg(noshape_ui::role::surface_panel())
                 .shadow_md()
                 .map(noshape_ui::page_dialog)
                 .text_color(pal.text)
                 .child(
                     h_flex()
                         .h(noshape_ui::md(30.))
-                        .pl(px(6.))
+                        .pl(noshape_ui::spaced(6.))
                         .border_b_1()
-                        .border_color(noshape_ui::rule(rgb(0xd7d7d7)))
+                        .border_color(noshape_ui::rule(noshape_ui::role::border_subtle()))
                         .map(noshape_ui::list_header)
-                        .child(noshape_ui::header_name(div(), 0., 13.33, FontWeight::SEMIBOLD).child("Select default tolerances"))
-                        .child(div().id("dtol-close").w(px(28.)).h_full().flex().items_center().justify_center().map(noshape_ui::page_cancel_box).cursor_pointer().child(noshape_ui::cancel_sign(crate::ui::glyph("close", 12., rgb(0x666666)))).on_click(close)),
+                        .child(noshape_ui::header_name(div(), 0., 13.33, noshape_ui::semibold()).child("Select default tolerances"))
+                        .child(div().id("dtol-close").w(px(28.)).h_full().flex().items_center().justify_center().map(noshape_ui::page_cancel_box).cursor_pointer().child(noshape_ui::cancel_sign(crate::ui::glyph("close", 12., noshape_ui::role::text_secondary()))).on_click(close)),
                 )
-                .child(h_flex().px(px(4.)).map(|d| noshape_ui::tabs_at(d, noshape_ui::side_room(4.))).child(tab_button(0, "Current", "document", cx)).child(tab_button(1, "Other", "documents", cx)).child(tab_button(2, "Default", "tolerances", cx)))
+                .child(h_flex().px(noshape_ui::spaced(4.)).map(|d| noshape_ui::tabs_at(d, noshape_ui::side_room(4.))).child(tab_button(0, "Current", "document", cx)).child(tab_button(1, "Other", "documents", cx)).child(tab_button(2, "Default", "tolerances", cx)))
                 .child(body)
                 .child(
                     h_flex().h(noshape_ui::xl(48.)).justify_center().child(crate::os_ui::secondary_button("dtol-select", "Select", cx).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {

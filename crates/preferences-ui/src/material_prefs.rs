@@ -19,7 +19,7 @@ impl MaterialLibrariesView {
 /// rule from the content edge, the section's content 15 px in (live prefs/04–05).
 fn heading(title: &'static str) -> Div {
     let pal = p();
-    v_flex().pl(noshape_ui::room(15.)).child(h_flex().ml(px(-15.)).h(noshape_ui::item_height(32.)).pl(noshape_ui::room(15.)).border_b_1().border_color(pal.text).map(noshape_ui::page_section).child(div().text_size(px(18.)).font_weight(FontWeight::MEDIUM).text_color(pal.text).map(noshape_ui::page_section_name).child(title)))
+    v_flex().pl(noshape_ui::room(15.)).child(h_flex().ml(noshape_ui::spaced(-15.)).h(noshape_ui::item_height(32.)).pl(noshape_ui::room(15.)).border_b_1().border_color(pal.text).map(noshape_ui::page_section).child(div().text_size(noshape_ui::text_step(18.)).font_weight(noshape_ui::medium()).text_color(pal.text).map(noshape_ui::page_section_name).child(title)))
 }
 
 /// Material libraries table: three 425 px columns (cells 22 px in; they
@@ -110,7 +110,7 @@ impl Render for MaterialLibrariesView {
                             .mt(noshape_ui::room(19.))
                             // Live: the table stops 15 px before the rule's end.
                             .mr(noshape_ui::room(15.))
-                            .child(h_flex().h(px(44.)).border_b_1().border_color(gpui_kit::rgb_static(if noshape_scene::palette::is_dark() { 0x555555 } else { LIB_RULE })).text_size(noshape_ui::text_step(14.)).font_weight(FontWeight::BOLD).text_color(pal.text).map(noshape_ui::page_head).child(cell("Library".into())).child(cell("Document".into())).child(cell("Owner".into())).child(div().flex_1()).child(action()))
+                            .child(h_flex().h(px(44.)).border_b_1().border_color(gpui_kit::rgb_static(if noshape_scene::palette::is_dark() { 0x555555 } else { LIB_RULE })).text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::bold()).text_color(pal.text).map(noshape_ui::page_head).child(cell("Library".into())).child(cell("Document".into())).child(cell("Owner".into())).child(div().flex_1()).child(action()))
                             .children(lib_rows),
                     )
                     // Live (prefs/05): [Add material library…] under the table

@@ -52,7 +52,7 @@ pub struct OtherAssembly {
 /// context's features), else an outline; `dashed` = an instance that is not
 /// the context's primary instance (live 505, 517, 520).
 pub fn context_arrow_icon(solid: bool, dashed: bool) -> AnyElement {
-    let ink = rgb(0x333333);
+    let ink = noshape_ui::role::text_primary();
     div()
         .relative()
         .size(px(20.))

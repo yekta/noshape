@@ -143,13 +143,13 @@ impl DrawingEditor {
         let s = d.spec.clone();
         let (main, values) = (d.main.clone(), d.values.clone());
         let can_accept = d.edit.is_some() || d.placed > 0;
-        let ink = gpui_kit::rgb(0x333333);
+        let ink = noshape_ui::role::text_primary();
         let ed = cx.entity();
         // A dropdown of `items` (label, on, change).
         type Set = std::rc::Rc<dyn Fn(&mut EdgeConditionSpec)>;
         let dropdown = |id: &'static str, label: &str, w: f32, items: Vec<(&'static str, bool, Set)>| {
             let ed = ed.clone();
-            Button::new(id).ghost().xsmall().w(px(w)).h(px(26.)).dropdown_caret(true).border_1().border_color(gpui_kit::rgb(0xcccccc)).rounded(px(noshape_ui::t().radius.control)).map(noshape_ui::input_box).label(label.to_string()).os_dropdown_menu(SharedString::from(format!("{id}-dd")), false, move |mut m, _, _| {
+            Button::new(id).ghost().xsmall().w(px(w)).h(px(26.)).dropdown_caret(true).border_1().border_color(noshape_ui::role::border_field()).rounded(px(noshape_ui::t().radius.control)).map(noshape_ui::input_box).label(label.to_string()).os_dropdown_menu(SharedString::from(format!("{id}-dd")), false, move |mut m, _, _| {
                 for (l, on, f) in &items {
                     let (e, f) = (ed.clone(), f.clone());
                     m = m.item(crate::os_menu::OsMenuItem::new(*l).checked(*on).on_click(move |_, _, cx| {
@@ -169,9 +169,9 @@ impl DrawingEditor {
             let signs: Vec<(&'static str, bool, Set)> = EdgeSign::ALL.iter().map(|&x| (x.label(), x == s.rows[i].sign, std::rc::Rc::new(move |s: &mut EdgeConditionSpec| s.rows[i].sign = x) as Set)).collect();
             let off = s.rows[i].sign == EdgeSign::None;
             h_flex()
-                .gap(px(4.))
+                .gap(noshape_ui::spaced(4.))
                 .child(dropdown(if i == 0 { "ec-sign-0" } else { "ec-sign-1" }, s.rows[i].sign.label(), 60., signs))
-                .child(div().w(px(74.)).h(noshape_ui::md(28.)).when(off, |d| d.opacity(noshape_ui::greyed(0.45)).bg(gpui_kit::rgb(0xeeeeee))).map(noshape_ui::line_field).child(Input::new(&values[i]).appearance(!noshape_ui::floating()).small().text_size(noshape_ui::typed_label(13.33)).disabled(off)))
+                .child(div().w(px(74.)).h(noshape_ui::md(28.)).when(off, |d| d.opacity(noshape_ui::greyed(0.45)).bg(noshape_ui::role::surface_well())).map(noshape_ui::line_field).child(Input::new(&values[i]).appearance(!noshape_ui::floating()).small().text_size(noshape_ui::typed_label(13.33)).disabled(off)))
         };
         let check = |id: &'static str, label: &'static str, on: bool, f: fn(&mut EdgeConditionSpec), cx: &mut Context<Self>| {
             crate::drawing_chrome::DrCheckbox::new(id).label(label).checked(on).on_click(cx.listener(move |this: &mut DrawingEditor, _: &bool, _, cx| {
@@ -192,7 +192,7 @@ impl DrawingEditor {
                 .bg(pal.dialog_bg)
                 .map(noshape_ui::drawing_card)
                 .text_color(ink)
-                .text_size(px(12.))
+                .text_size(noshape_ui::text_step(12.))
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .on_mouse_move(cx.listener(Self::pointer_off_sheet))
                 .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
@@ -204,15 +204,15 @@ impl DrawingEditor {
                 )
                 .child(
                     v_flex()
-                        .p(px(4.))
-                        .gap(px(6.))
-                        .child(h_flex().gap(px(4.)).child("Direction").child(dropdown("ec-direction", s.direction.label(), 103., directions)))
-                        .child(h_flex().gap(px(4.)).child(div().w(px(90.)).h(noshape_ui::md(28.)).map(noshape_ui::line_field).child(Input::new(&main).appearance(!noshape_ui::floating()).small().text_size(noshape_ui::typed_label(13.33)))).child(v_flex().gap(px(6.)).child(row(0)).child(row(1))))
+                        .p(noshape_ui::spaced(4.))
+                        .gap(noshape_ui::spaced(6.))
+                        .child(h_flex().gap(noshape_ui::spaced(4.)).child("Direction").child(dropdown("ec-direction", s.direction.label(), 103., directions)))
+                        .child(h_flex().gap(noshape_ui::spaced(4.)).child(div().w(px(90.)).h(noshape_ui::md(28.)).map(noshape_ui::line_field).child(Input::new(&main).appearance(!noshape_ui::floating()).small().text_size(noshape_ui::typed_label(13.33)))).child(v_flex().gap(noshape_ui::spaced(6.)).child(row(0)).child(row(1))))
                         .child(
                             h_flex()
-                                .gap(px(30.))
-                                .child(div().pl(px(14.)).child(crate::ui::glyph("drawing-edge-condition-preview", 56., ink)))
-                                .child(v_flex().gap(px(12.)).child(check("ec-all-around", "All around", s.all_around, |s| s.all_around = !s.all_around, cx)).child(check("ec-parens", "( )", s.parens, |s| s.parens = !s.parens, cx))),
+                                .gap(noshape_ui::spaced(30.))
+                                .child(div().pl(noshape_ui::spaced(14.)).child(crate::ui::glyph("drawing-edge-condition-preview", 56., ink)))
+                                .child(v_flex().gap(noshape_ui::spaced(12.)).child(check("ec-all-around", "All around", s.all_around, |s| s.all_around = !s.all_around, cx)).child(check("ec-parens", "( )", s.parens, |s| s.parens = !s.parens, cx))),
                         ),
                 )
                 .into_any_element(),

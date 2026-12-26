@@ -92,12 +92,12 @@ impl DrawingEditor {
                 .absolute()
                 .left(px((p[0] + 12.0) as f32))
                 .top(px((p[1] + 18.0) as f32))
-                .px(px(6.))
-                .py(px(3.))
+                .px(noshape_ui::spaced(6.))
+                .py(noshape_ui::spaced(3.))
                 .rounded(px(noshape_ui::t().radius.control))
                 .bg(gpui_kit::rgb(0x333333))
                 .text_color(gpui_kit::white())
-                .text_size(px(12.))
+                .text_size(noshape_ui::text_step(12.))
                 .child(label)
                 .into_any_element(),
         )
@@ -154,7 +154,7 @@ impl DrawingEditor {
         let line = lines[row];
         let mut f = font(SharedString::from(b.family.clone()));
         if b.bold {
-            f.weight = FontWeight::BOLD;
+            f.weight = noshape_ui::bold();
         }
         if b.italic {
             f.style = FontStyle::Italic;
@@ -197,7 +197,7 @@ impl DrawingEditor {
             .text_color(ink)
             .token(field_run);
         if b.bold {
-            text = text.font_weight(FontWeight::BOLD);
+            text = text.font_weight(noshape_ui::bold());
         }
         if b.italic {
             text = text.italic();
@@ -278,13 +278,13 @@ impl DrawingEditor {
                 .absolute()
                 .left(px(p[0] as f32 + 18.0))
                 .top(px(p[1] as f32 - 34.0))
-                .px(px(2.))
+                .px(noshape_ui::spaced(2.))
                 .bg(crate::theme::light().panel)
                 .border_2()
                 .border_color(gpui_kit::rgb(0xf5a623))
                 // Live 235: 14 px, no space before "deg".
-                .text_size(px(14.))
-                .font_weight(FontWeight::MEDIUM)
+                .text_size(noshape_ui::text_step(14.))
+                .font_weight(noshape_ui::medium())
                 .text_color(gpui_kit::rgb(0x000000))
                 .child(format!("{deg}deg"))
                 .into_any_element(),
@@ -409,7 +409,7 @@ impl DrawingEditor {
             .text_color(gpui_kit::rgb(0x000000))
             .token(field_run);
         if b.bold {
-            text = text.font_weight(FontWeight::BOLD);
+            text = text.font_weight(noshape_ui::bold());
         }
         if b.italic {
             text = text.italic();
@@ -429,8 +429,8 @@ impl DrawingEditor {
                 .w(px(b.width as f32))
                 .min_h(px(b.height as f32))
                 .border_2()
-                .border_color(gpui_kit::rgb(0x1651b0))
-                .bg(gpui_kit::rgb(0xffffff))
+                .border_color(noshape_ui::role::accent_fill())
+                .bg(noshape_ui::role::surface_panel())
                 .p(px(pad as f32 - 1.0))
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .on_mouse_move(cx.listener(Self::pointer_off_sheet))

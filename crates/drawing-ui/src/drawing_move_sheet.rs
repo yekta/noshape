@@ -348,7 +348,7 @@ impl DrawingEditor {
         let (shown, value) = (cur.clone(), cur.clone());
         let moves = d.sheet != d.from;
         // Live 284: 120 px, the value at 13.33 px; ✓ pale until another sheet is picked.
-        let sheet = Button::new("ms-sheet").accessibility_label(cur.clone()).child(div().min_w_0().overflow_hidden().whitespace_nowrap().text_size(px(13.33)).child(cur)).ghost().xsmall().w(px(120.)).h(px(25.)).text_color(gpui_kit::rgb(0x555555)).dropdown_caret(true).border_b_1().border_color(gpui_kit::rgb(0xdddddd)).rounded(px(0.)).map(noshape_ui::input_box);
+        let sheet = Button::new("ms-sheet").accessibility_label(cur.clone()).child(div().min_w_0().overflow_hidden().whitespace_nowrap().text_size(noshape_ui::text_step(13.33)).child(cur)).ghost().xsmall().w(px(120.)).h(px(25.)).text_color(noshape_ui::role::text_label()).dropdown_caret(true).border_b_1().border_color(noshape_ui::role::border_divider()).rounded_none().map(noshape_ui::input_box);
         let sheet = self.first_lit_underline(sheet).os_dropdown_menu("ms-sheet-dd", true, move |mut m, _, _| {
             for (i, n) in names.iter().enumerate() {
                 let e = ed.clone();
@@ -378,8 +378,8 @@ impl DrawingEditor {
                 .w(px(noshape_ui::roomy_width(223., 4.)))
                 .bg(pal.dialog_bg)
                 .map(noshape_ui::drawing_card)
-                .text_color(gpui_kit::rgb(0x333333))
-                .text_size(px(12.))
+                .text_color(noshape_ui::role::text_primary())
+                .text_size(noshape_ui::text_step(12.))
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .on_mouse_move(cx.listener(Self::pointer_off_sheet))
                 .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
@@ -387,7 +387,7 @@ impl DrawingEditor {
                     t.cancel_move_sheet(cx);
                     cx.notify();
                 }, ("ms-ok", "ms-close"), cx))
-                .child(h_flex().h(noshape_ui::md(27.)).pl(px(noshape_ui::side_room(10.))).pr(px(noshape_ui::side_room(4.))).justify_between().child(div().pt(px(6.)).child("Sheet")).child(sheet))
+                .child(h_flex().h(noshape_ui::md(27.)).pl(px(noshape_ui::side_room(10.))).pr(px(noshape_ui::side_room(4.))).justify_between().child(div().pt(noshape_ui::spaced(6.)).child("Sheet")).child(sheet))
                 .into_any_element(),
         )
     }
@@ -398,7 +398,7 @@ impl DrawingEditor {
         }
         let d = self.table_props.as_ref()?;
         let pal = p();
-        let ink = gpui_kit::rgb(0x333333);
+        let ink = noshape_ui::role::text_primary();
         let id = d.table;
         let corner = self.current_sheet().table(id).map(|t| t.corner).unwrap_or(TableCorner::TopRight);
         let corners: Vec<AnyElement> = CORNERS
@@ -423,13 +423,13 @@ impl DrawingEditor {
                 .bg(pal.dialog_bg)
                 .map(noshape_ui::drawing_card)
                 .text_color(ink)
-                .text_size(px(12.))
+                .text_size(noshape_ui::text_step(12.))
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .on_mouse_move(cx.listener(Self::pointer_off_sheet))
                 .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .child(Self::dialog_header("Table properties", true, |t, cx| t.close_table_props(true, cx), |t, cx| t.close_table_props(false, cx), ("tp-ok", "tp-close"), cx))
-                .child(div().pl(px(noshape_ui::side_room(11.))).pt(px(14.)).h(noshape_ui::md(34.)).text_size(px(13.33)).child("Select fixed corner"))
-                .child(h_flex().pl(px(noshape_ui::side_room(16.))).pt(px(6.)).gap(px(24.)).children(corners))
+                .child(div().pl(px(noshape_ui::side_room(11.))).pt(noshape_ui::spaced(14.)).h(noshape_ui::md(34.)).text_size(noshape_ui::text_step(13.33)).child("Select fixed corner"))
+                .child(h_flex().pl(px(noshape_ui::side_room(16.))).pt(noshape_ui::spaced(6.)).gap(noshape_ui::spaced(24.)).children(corners))
                 .into_any_element(),
         )
     }

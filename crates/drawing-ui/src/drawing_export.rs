@@ -49,17 +49,17 @@ impl DrawingEditor {
                 let st = st.clone();
                 // Live 1358-dk-export-default: labels 75 px apart (25 px from a select to the next label).
                 // Named by its label too, as live's runner finds it ("Format": live drw-export-formats).
-                let field = div().pt(px(4.)).child(crate::os_ui::select_field(id, opts, cur, move |i, w, _| {
+                let field = div().pt(noshape_ui::spaced(4.)).child(crate::os_ui::select_field(id, opts, cur, move |i, w, _| {
                     set(&mut st.borrow_mut(), i);
                     w.refresh();
                 }));
-                div().pt(px(6.5)).child(crate::os_ui::field_label(label)).child(crate::ui_script::mark(field, move || format!("dropdown:{label}")))
+                div().pt(noshape_ui::spaced(6.5)).child(crate::os_ui::field_label(label)).child(crate::ui_script::mark(field, move || format!("dropdown:{label}")))
             };
             let check = |id: &'static str, label: &'static str, on: bool, set: fn(&mut ExportSettings, bool)| {
                 shown.borrow_mut().push(serde_json::json!({ "label": label, "kind": "checkbox", "value": on }));
                 let st = st.clone();
                 // Live 1358-dk-export-default: Chrome's own 13 px box at the fields' left edge, 7 px from its 14 px #333 label.
-                let row = gpui_kit::component::h_flex().debug_selector(move || id.to_string()).id(id).h(noshape_ui::md(27.)).gap(px(7.)).cursor_pointer().child(crate::os_ui::checkbox_box(on)).child(div().text_size(px(14.)).text_color(gpui_kit::rgb(0x333333)).child(label));
+                let row = gpui_kit::component::h_flex().debug_selector(move || id.to_string()).id(id).h(noshape_ui::md(27.)).gap(noshape_ui::spaced(7.)).cursor_pointer().child(crate::os_ui::checkbox_box(on)).child(div().text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_primary()).child(label));
                 crate::ui_script::mark(row, || format!("checkbox:{label}")).on_click(move |_, w, _| {
                     set(&mut st.borrow_mut(), !on);
                     w.refresh();
@@ -68,15 +68,15 @@ impl DrawingEditor {
             let strs = |a: &[&str]| a.iter().map(|s| s.to_string()).collect::<Vec<_>>();
             let range_empty = matches!(f, DrawingFormat::Dwg | DrawingFormat::Dxf) && s.sheets == 2 && custom.read(cx).value().trim().is_empty();
             // Live drawing/40: 25 px from a field to the next label, 16 from a label to its field.
-            let mut body = crate::os_ui::modal_body().pt(px(0.)).mt(px(-1.)).gap(px(4.))
+            let mut body = crate::os_ui::modal_body().pt(px(0.)).mt(noshape_ui::spaced(-1.)).gap(noshape_ui::spaced(4.))
                 // Live drawing/40: "View export rules" next to the label.
-                .child(gpui_kit::component::h_flex().gap(px(4.)).items_end().child(crate::os_ui::field_label("File name")).child(crate::drawing_hooks::export_rules_link("ex-rules")))
-                .child(div().mb(px(-1.)).child(Input::new(&file).h(noshape_ui::md(34.)).text_size(px(14.))))
+                .child(gpui_kit::component::h_flex().gap(noshape_ui::spaced(4.)).items_end().child(crate::os_ui::field_label("File name")).child(crate::drawing_hooks::export_rules_link("ex-rules")))
+                .child(div().mb(noshape_ui::spaced(-1.)).child(Input::new(&file).h(noshape_ui::md(34.)).text_size(noshape_ui::text_step(14.))))
                 // Live (dom g39-export-drawing-pdf): an empty name is an error.
-                .when(file.read(cx).value().trim().is_empty(), |d| d.child(div().mt(px(4.)).text_size(px(12.)).text_color(gpui_kit::rgb(0xdc3545)).child("Valid file name is required.")))
+                .when(file.read(cx).value().trim().is_empty(), |d| d.child(div().mt(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(12.)).text_color(gpui_kit::rgb(0xdc3545)).child("Valid file name is required.")))
                 .child(select("ex-format", "Format", DrawingFormat::ALL.iter().map(|f| f.label().to_string()).collect(), DrawingFormat::ALL.iter().position(|x| *x == f).unwrap_or(0), |s, i| s.set_format(DrawingFormat::ALL[i])));
             if let Some(note) = format_note(f) {
-                body = body.child(div().pt(px(6.)).text_size(px(13.33)).child(note));
+                body = body.child(div().pt(noshape_ui::spaced(6.)).text_size(noshape_ui::text_step(13.33)).child(note));
             }
             if f == DrawingFormat::Pdf {
                 body = body.child(select("ex-version", "Version", strs(&PDF_VERSIONS), s.version, |s, i| s.version = i));
@@ -86,10 +86,10 @@ impl DrawingEditor {
                 body = body.child(select("ex-version", "Version", list.iter().map(|v| v.0.to_string()).collect(), s.version, |s, i| s.version = i));
                 // Live: DXF Release 13 / 14 are model space only.
                 if f == DrawingFormat::Dxf && matches!(s.version, 1 | 2) {
-                    body = body.child(div().pt(px(6.)).text_size(px(13.33)).child("Model space only"));
+                    body = body.child(div().pt(noshape_ui::spaced(6.)).text_size(noshape_ui::text_step(13.33)).child("Model space only"));
                 }
                 if f == DrawingFormat::Dwt {
-                    body = body.child(div().pt(px(6.)).text_size(px(13.33)).child("Primary template is the first sheet.")).child(div().text_size(px(13.33)).child("Continuation template is the first or, if it exists, second sheet."));
+                    body = body.child(div().pt(noshape_ui::spaced(6.)).text_size(noshape_ui::text_step(13.33)).child("Primary template is the first sheet.")).child(div().text_size(noshape_ui::text_step(13.33)).child("Continuation template is the first or, if it exists, second sheet."));
                 }
             }
             // Live: only DWG / DXF have Sheets (PDF exports every sheet; DWT,
@@ -97,10 +97,10 @@ impl DrawingEditor {
             if matches!(f, DrawingFormat::Dwg | DrawingFormat::Dxf) {
                 body = body.child(select("ex-sheets", "Sheets", strs(&SHEETS), s.sheets, |s, i| s.sheets = i));
                 if s.sheets == 2 {
-                    body = body.child(div().pt(px(6.)).child(Input::new(&custom).h(noshape_ui::md(34.)).text_size(px(14.))));
+                    body = body.child(div().pt(noshape_ui::spaced(6.)).child(Input::new(&custom).h(noshape_ui::md(34.)).text_size(noshape_ui::text_step(14.))));
                     // Live drawing/92: an empty range is an error and Export is disabled.
                     if range_empty {
-                        body = body.child(div().mt(px(4.)).text_size(px(12.)).text_color(gpui_kit::rgb(0xdc3545)).child("Sheet range cannot be empty"));
+                        body = body.child(div().mt(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(12.)).text_color(gpui_kit::rgb(0xdc3545)).child("Sheet range cannot be empty"));
                     }
                 }
             }
@@ -123,13 +123,13 @@ impl DrawingEditor {
             }
             body = body.child(select("ex-options", "Options", strs(&OPTIONS), s.options, |s, i| s.options = i));
             if f.cad() {
-                body = body.child(div().pt(px(6.)).child(check("ex-splines", "Export splines as polylines", s.splines, |s, v| s.splines = v)));
+                body = body.child(div().pt(noshape_ui::spaced(6.)).child(check("ex-splines", "Export splines as polylines", s.splines, |s, v| s.splines = v)));
             }
             if f.cad() {
                 body = body.child(check("ex-z", "Set z-height to zero and normals to positive", s.z_zero, |s, v| s.z_zero = v));
             }
             if !f.csv() {
-                body = body.child(div().pt(px(8.)).child(check("ex-hide-insp", "Hide inspection items", s.hide_inspection, |s, v| s.hide_inspection = v)));
+                body = body.child(div().pt(noshape_ui::spaced(8.)).child(check("ex-hide-insp", "Hide inspection items", s.hide_inspection, |s, v| s.hide_inspection = v)));
             }
             if f.cad() {
                 body = body.child(check("ex-offsheet", "Exclude off-sheet content", s.exclude_off_sheet, |s, v| s.exclude_off_sheet = v));

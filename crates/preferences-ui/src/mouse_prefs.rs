@@ -101,8 +101,8 @@ impl MousePrefsView {
             .justify_between()
             .rounded(px(5.25))
             .border_1()
-            .border_color(if self.open.is_some() { rgb(0x1651b0) } else { rgb(0xaaaaaa) })
-            .bg(rgb(0xffffff))
+            .border_color(if self.open.is_some() { noshape_ui::role::accent_fill() } else { noshape_ui::role::border_control() })
+            .bg(noshape_ui::role::surface_panel())
             .cursor_pointer()
             .text_size(noshape_ui::text_step(14.))
             .text_color(pal.text)
@@ -153,14 +153,14 @@ impl MousePrefsView {
         let rows = table_rows(&self.edited).into_iter().map(|(name, d3, d2)| {
             h_flex()
                 .h(px(if name == "Pan" { PAN_ROW_H } else { ROW_H }))
-                .child(div().w(px(COL_W)).h_full().pl(noshape_ui::room(20.)).pt(noshape_ui::room(23.)).text_size(noshape_ui::name_size(16.)).font_weight(FontWeight::SEMIBOLD).line_height(px(24.)).child(name))
+                .child(div().w(px(COL_W)).h_full().pl(noshape_ui::room(20.)).pt(noshape_ui::room(23.)).text_size(noshape_ui::name_size(16.)).font_weight(noshape_ui::semibold()).line_height(px(24.)).child(name))
                 .child(cell(d3))
                 .child(cell(d2.to_string()))
         });
         v_flex()
             .w(px(TABLE_W))
             .text_color(pal.text)
-            .child(h_flex().text_size(noshape_ui::name_size(16.)).font_weight(FontWeight::BOLD).map(noshape_ui::page_head).child(div().w(px(COL_W))).child(header("3D Part & Assembly")).child(header("2D Drawing")))
+            .child(h_flex().text_size(noshape_ui::name_size(16.)).font_weight(noshape_ui::bold()).map(noshape_ui::page_head).child(div().w(px(COL_W))).child(header("3D Part & Assembly")).child(header("2D Drawing")))
             .children(rows)
             .into_any_element()
     }
@@ -201,7 +201,7 @@ impl Render for MousePrefsView {
                     .border_b_1()
                     .border_color(pal.text)
                     .map(noshape_ui::page_section)
-                    .child(div().text_size(px(18.)).font_weight(FontWeight::MEDIUM).text_color(pal.text).map(noshape_ui::page_section_name).child("Mouse controls")),
+                    .child(div().text_size(noshape_ui::text_step(18.)).font_weight(noshape_ui::medium()).text_color(pal.text).map(noshape_ui::page_section_name).child("Mouse controls")),
             )
             .child(
                 v_flex()

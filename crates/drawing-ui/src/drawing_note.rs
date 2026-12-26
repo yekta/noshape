@@ -202,7 +202,7 @@ impl DrawingEditor {
             div()
                 .id(id)
                 .size(noshape_ui::md(30.))
-                .p(px(1.))
+                .p(noshape_ui::spaced(1.))
                 .flex()
                 .items_center()
                 .justify_center()
@@ -223,7 +223,7 @@ impl DrawingEditor {
             crate::ui_script::mark(div().id(id).debug_selector(move || id.to_string()), move || format!("button:{tip}"))
                 .w(px(45.))
                 .h(noshape_ui::md(30.))
-                .p(px(1.))
+                .p(noshape_ui::spaced(1.))
                 .flex()
                 .items_center()
                 .rounded(px(noshape_ui::t().radius.small))
@@ -270,26 +270,26 @@ impl DrawingEditor {
         }
         let font_names: Vec<String> = fonts.iter().flatten().map(|e| e.0.clone()).collect();
         let font_value = font_label.clone();
-        let field = |w: f32| div().w(px(w)).h(px(24.)).bg(crate::drawing_view::panel_ground()).border_1().border_color(gpui_kit::rgb(0xd3d7d9)).rounded(px(noshape_ui::t().radius.small)).map(noshape_ui::input_box);
+        let field = |w: f32| div().w(px(w)).h(px(24.)).bg(crate::drawing_view::panel_ground()).border_1().border_color(noshape_ui::role::border_frame()).rounded(px(noshape_ui::t().radius.small)).map(noshape_ui::input_box);
         // (Found by its value, as live's select: live2 drw-note-panel-dropdowns.)
         let font_box = crate::ui_script::mark(field(238.), { let v = font_label.clone(); move || format!("dropdown:{v}") })
             .id("note-font")
-            .pl(px(6.))
-            .pr(px(6.))
+            .pl(noshape_ui::spaced(6.))
+            .pr(noshape_ui::spaced(6.))
             .flex()
             .items_center()
             .cursor_pointer()
-            .text_size(px(13.33))
-            .text_color(gpui_kit::rgb(0x555555))
+            .text_size(noshape_ui::text_step(13.33))
+            .text_color(noshape_ui::role::text_label())
             .tooltip(crate::ui::tooltip("Font"))
             .child(div().flex_1().overflow_hidden().whitespace_nowrap().child(font_label))
             .child(crate::ui::menu_arrow("ui-select-caret", 8., gpui_kit::rgb(0x777777)));
         let row1 = h_flex()
             .h(noshape_ui::md(30.))
-            .ml(px(-1.))
-            .gap(px(1.))
+            .ml(noshape_ui::spaced(-1.))
+            .gap(noshape_ui::spaced(1.))
             .child(with_menu(font_box, "note-font", true, true, fonts))
-            .child(field(75.).flex().items_center().pr(px(6.)).child(div().flex_1().child(Input::new(&height).appearance(false).text_size(px(13.33)).text_color(gpui_kit::rgb(0x555555)).xsmall())).child(crate::ui::menu_arrow("ui-select-caret", 8., gpui_kit::rgb(0x777777))));
+            .child(field(75.).flex().items_center().pr(noshape_ui::spaced(6.)).child(div().flex_1().child(Input::new(&height).appearance(false).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).xsmall())).child(crate::ui::menu_arrow("ui-select-caret", 8., gpui_kit::rgb(0x777777))));
 
         // Row 2: B I U S, Color, Line spacing, Horizontal alignment, List,
         // Vertical alignment, Note order.
@@ -298,7 +298,7 @@ impl DrawingEditor {
             Some(c) => crate::drawing_color::rgb_hex(c),
             None => 0,
         };
-        let color = crate::ui_script::mark(div().id("note-color").size(px(23.)).mx(px(1.)).bg(gpui_kit::rgb(swatch)).map(|d| noshape_ui::page_swatch(d, swatch)).cursor_pointer().tooltip(crate::ui::tooltip("Color")), || "button:Color".into());
+        let color = crate::ui_script::mark(div().id("note-color").size(px(23.)).mx(noshape_ui::spaced(1.)).bg(gpui_kit::rgb(swatch)).map(|d| noshape_ui::page_swatch(d, swatch)).cursor_pointer().tooltip(crate::ui::tooltip("Color")), || "button:Color".into());
         let mut spacing: Vec<Entry> = SPACINGS.iter().map(|&v| entry(&format!("{v:.1}"), None, (st.line_spacing - v).abs() < 1e-9, std::rc::Rc::new(move |s: &mut NoteStyle| s.line_spacing = v))).collect();
         spacing.push(None);
         spacing.push(entry(if st.space_before { "Remove space before paragraph" } else { "Add space before paragraph" }, None, false, std::rc::Rc::new(|s: &mut NoteStyle| s.space_before = !s.space_before)));
@@ -324,8 +324,8 @@ impl DrawingEditor {
         ];
         let row2 = h_flex()
             .h(noshape_ui::md(30.))
-            .pl(px(1.))
-            .gap(px(2.))
+            .pl(noshape_ui::spaced(1.))
+            .gap(noshape_ui::spaced(2.))
             .child(if shx {
                 button("note-b", "note-bold", "Bold", false, cx).opacity(noshape_ui::faded(0.4))
             } else {
@@ -390,7 +390,7 @@ impl DrawingEditor {
             .debug_selector(|| "note-symbol".into())
             .w(px(45.))
             .h(noshape_ui::md(30.))
-            .p(px(1.))
+            .p(noshape_ui::spaced(1.))
             .flex()
             .items_center()
             .rounded(px(noshape_ui::t().radius.small))
@@ -398,7 +398,7 @@ impl DrawingEditor {
             .cursor_pointer()
             .hover(|d| d.bg(pal.row_hover))
             .tooltip(crate::ui::tooltip("Insert symbol"))
-            .child(div().size(noshape_ui::sm(28.)).flex().items_center().justify_center().text_size(px(17.)).text_color(gpui_kit::rgb(0x333333)).child("Ø"))
+            .child(div().size(noshape_ui::sm(28.)).flex().items_center().justify_center().text_size(px(17.)).text_color(noshape_ui::role::text_primary()).child("Ø"))
             .child(crate::ui::menu_arrow("drawing-tool-caret", 12., noshape_ui::ink(gpui_kit::rgb(0x000000))));
         // Text format / Date time format: for the property at the caret (a
         // field shown as its value, or a typed token).
@@ -436,8 +436,8 @@ impl DrawingEditor {
         let df_btn = popup("note-df", "note-date", "Date time format", is_date, cx);
         let row3 = h_flex()
             .h(noshape_ui::md(30.))
-            .pl(px(1.))
-            .gap(px(2.))
+            .pl(noshape_ui::spaced(1.))
+            .gap(noshape_ui::spaced(2.))
             .child(symbol_btn.os_dropdown_menu("note-symbol-dd", false, insert_menu(symbols, false)))
             .child(popup("note-dprop", "note-drawing-prop", "Insert drawing property", true, cx).os_dropdown_menu("note-dprop-dd", false, insert_menu(drawing_props, true)))
             .child(popup("note-sprop", "note-sheet-prop", "Insert sheet reference property", true, cx).os_dropdown_menu("note-sprop-dd", false, insert_menu(sheet_props, true)))
@@ -540,16 +540,16 @@ impl DrawingEditor {
                 .debug_selector(move || id.to_string())
                 .w(px(w))
                 .h(noshape_ui::md(26.))
-                .pl(px(6.))
-                .pr(px(4.))
+                .pl(noshape_ui::spaced(6.))
+                .pr(noshape_ui::spaced(4.))
                 .flex()
                 .items_center()
                 .bg(crate::drawing_view::panel_ground())
                 .border_b_1()
-                .border_color(gpui_kit::rgb(0xdddddd))
+                .border_color(noshape_ui::role::border_divider())
                 .map(noshape_ui::input_box)
-                .text_size(px(13.33))
-                .text_color(gpui_kit::rgb(0x555555))
+                .text_size(noshape_ui::text_step(13.33))
+                .text_color(noshape_ui::role::text_label())
                 .opacity(if flag_on { 1.0 } else { noshape_ui::greyed(0.5) })
                 .when(flag_on, |d| d.cursor_pointer())
                 .child(div().flex_1().whitespace_nowrap().child(label))
@@ -571,7 +571,7 @@ impl DrawingEditor {
         let size_sel = flag_select("note-flag-size", 105., size_name(st.flag_chars));
         let row4 = h_flex()
             .h(noshape_ui::md(28.))
-            .child(div().w(px(85.)).pl(px(4.)).text_size(px(12.)).when(item.is_none(), |d| d.opacity(noshape_ui::greyed(0.5))).child(flag_box))
+            .child(div().w(px(85.)).pl(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(12.)).when(item.is_none(), |d| d.opacity(noshape_ui::greyed(0.5))).child(flag_box))
             .child(div().w(px(14.)))
             .child(with_menu(shape_sel, "note-flag-shape", flag_on, true, shapes))
             .child(div().w(px(15.)))

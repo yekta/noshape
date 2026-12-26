@@ -137,14 +137,14 @@ fn select(id: &'static str, value: &str, open: bool, width: f32, options: Vec<St
                 .px(noshape_ui::room(12.))
                 .border_1()
                 .rounded(noshape_ui::corner(4.))
-                .border_color(rgb(0xcccccc))
+                .border_color(noshape_ui::role::border_field())
                 .cursor_pointer()
                 .map(|d| noshape_ui::page_select(d, width, open))
                 .child(div().flex_1().when(!noshape_ui::floating(), |d| d.text_size(noshape_ui::text_step(14.))).text_color(pal.text).child(value.to_string()))
                 .child(if noshape_ui::floating() { crate::os_ui::select_arrow().into_any_element() } else { crate::ui::glyph("ui-caret-down", 10., pal.text).into_any_element() })
                 .on_click(toggle),
         )
-        .when(open, |d| d.child(v_flex().border_1().border_color(rgb(0x767676)).bg(rgb(0xffffff)).map(noshape_ui::page_menu).children(options)))
+        .when(open, |d| d.child(v_flex().border_1().border_color(rgb(0x767676)).bg(noshape_ui::role::surface_panel()).map(noshape_ui::page_menu).children(options)))
 }
 
 fn option(id: SharedString, text: &'static str) -> Stateful<Div> {
@@ -153,7 +153,7 @@ fn option(id: SharedString, text: &'static str) -> Stateful<Div> {
 
 /// A 34 px bordered box of the flow chart (inputs and previews).
 fn chart_box(w: f32) -> Div {
-    div().w(px(w)).h(noshape_ui::item_height(34.)).flex().items_center().px(noshape_ui::room(8.)).border_1().rounded(px(noshape_ui::t().radius.small)).border_color(rgb(0xcccccc)).bg(rgb(0xffffff)).map(noshape_ui::input_box).text_size(noshape_ui::text_step(14.))
+    div().w(px(w)).h(noshape_ui::item_height(34.)).flex().items_center().px(noshape_ui::room(8.)).border_1().rounded(px(noshape_ui::t().radius.small)).border_color(noshape_ui::role::border_field()).bg(noshape_ui::role::surface_panel()).map(noshape_ui::input_box).text_size(noshape_ui::text_step(14.))
 }
 
 impl Render for NumberingPrefsView {
@@ -161,8 +161,8 @@ impl Render for NumberingPrefsView {
         let pal = p();
         let tab = self.tab;
         let s = scheme(&self.edited, tab).clone();
-        let line = rgb(0x999999);
-        let bold = |t: &'static str| div().text_size(noshape_ui::text_step(14.)).font_weight(FontWeight::SEMIBOLD).text_color(pal.text).child(t);
+        let line = noshape_ui::role::text_hint();
+        let bold = |t: &'static str| div().text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::semibold()).text_color(pal.text).child(t);
         // Tabs: Bootstrap nav-tabs (the active one bordered, open at the bottom).
         let tabs = h_flex().items_end().border_b_1().border_color(rgb(0xdee2e6)).map(noshape_ui::page_tabs).children(TABS.iter().enumerate().map(|(i, t)| {
             let active = i == tab;
@@ -170,12 +170,12 @@ impl Render for NumberingPrefsView {
                 .id(SharedString::from(format!("numbering-tab-{i}")))
                 .px(noshape_ui::room(10.))
                 .py(noshape_ui::room(7.))
-                .mb(px(-1.))
+                .mb(noshape_ui::spaced(-1.))
                 .text_size(noshape_ui::text_step(14.))
                 .text_color(pal.text)
                 .border_1()
                 .rounded_t(noshape_ui::corner(4.))
-                .when(active, |d| d.border_color(rgb(0xdee2e6)).bg(rgb(0xffffff)))
+                .when(active, |d| d.border_color(rgb(0xdee2e6)).bg(noshape_ui::role::surface_panel()))
                 .when(!active, |d| d.border_color(rgba(0)).cursor_pointer())
                 .when(!active && !noshape_ui::floating(), |d| d.hover(|d| d.border_color(rgb(0xe9ecef))))
                 .map(|d| noshape_ui::pane_tab(d, active))
@@ -255,7 +255,7 @@ impl Render for NumberingPrefsView {
                 .text_size(noshape_ui::text_step(14.))
                 .text_color(pal.text)
                 .map(noshape_ui::page_check)
-                .child(noshape_ui::page_radio(on, || div().size(px(13.)).rounded_full().border_1().border_color(if on { pal.accent } else { rgb(0x767676) }).flex().items_center().justify_center().when(on, |d| d.child(div().size(px(7.)).rounded_full().bg(pal.accent)))))
+                .child(noshape_ui::page_radio(on, || div().size(px(13.)).rounded(noshape_ui::round()).border_1().border_color(if on { pal.accent } else { rgb(0x767676) }).flex().items_center().justify_center().when(on, |d| d.child(div().size(px(7.)).rounded(noshape_ui::round()).bg(pal.accent)))))
                 .child(text)
         };
         let prop = self.edited.propagation;
@@ -284,7 +284,7 @@ impl Render for NumberingPrefsView {
         v_flex()
             .w_full()
             .pl(px(inset))
-            .child(h_flex().ml(px(-inset)).h(noshape_ui::item_height(32.)).pl(px(inset)).gap(noshape_ui::room(6.)).border_b_1().border_color(pal.text).map(noshape_ui::page_section).child(div().text_size(px(18.)).font_weight(FontWeight::MEDIUM).text_color(pal.text).map(noshape_ui::page_section_name).child("Numbering scheme settings")).child(crate::assets::icon("help-gray", 20., cx)))
+            .child(h_flex().ml(px(-inset)).h(noshape_ui::item_height(32.)).pl(px(inset)).gap(noshape_ui::room(6.)).border_b_1().border_color(pal.text).map(noshape_ui::page_section).child(div().text_size(noshape_ui::text_step(18.)).font_weight(noshape_ui::medium()).text_color(pal.text).map(noshape_ui::page_section_name).child("Numbering scheme settings")).child(crate::assets::icon("help-gray", 20., cx)))
             .child(div().pt(noshape_ui::room(10.)).when(noshape_ui::floating(), |d| d.mx(px(-noshape_ui::t().space.sm))).child(tabs))
             .child(
                 v_flex()

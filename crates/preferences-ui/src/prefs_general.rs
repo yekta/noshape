@@ -111,7 +111,7 @@ fn select(id: &'static str, options: Vec<String>, at: usize, enabled: bool, w: f
         .border_1()
         // Dark (live dk-pref-y1800): a #ccc border on #666, the caret #777 as in light.
         .border_color(gpui_kit::rgb_static(if noshape_scene::palette::is_dark() { 0xcccccc } else { 0xaaaaaa }))
-        .bg(rgb(0xeaeaea))
+        .bg(noshape_ui::role::surface_band())
         .text_size(noshape_ui::text_step(14.))
         .text_color(pal.text)
         .map(noshape_ui::page_select_off)
@@ -189,10 +189,10 @@ impl Default for ThemingPrefsView {
 /// `#ababab` ring (`#878787` in dark).
 fn radio(on: bool) -> Div {
     let dark = noshape_scene::palette::is_dark();
-    let d = div().size(px(14.)).flex_none().rounded_full().flex().items_center().justify_center();
+    let d = div().size(px(14.)).flex_none().rounded(noshape_ui::round()).flex().items_center().justify_center();
     if on {
         // Bootstrap's checked radio, both themes: a #0d6efd disc, white dot.
-        d.bg(gpui_kit::rgb_static(0x0d6efd)).child(div().size(px(6.)).rounded_full().bg(gpui_kit::rgb_static(0xffffff)))
+        d.bg(gpui_kit::rgb_static(0x0d6efd)).child(div().size(px(6.)).rounded(noshape_ui::round()).bg(gpui_kit::rgb_static(0xffffff)))
     } else {
         d.border_1().border_color(gpui_kit::rgb_static(if dark { 0x878787 } else { 0xababab }))
     }
@@ -232,7 +232,7 @@ impl Render for ThemingPrefsView {
         // Live dk-900: a blue "beta" pill and a (?) after "Dark mode".
         let beta = h_flex()
             .gap(noshape_ui::room(6.))
-            .child(div().px(noshape_ui::room(5.)).h(px(16.)).flex().items_center().rounded(px(8.)).bg(gpui_kit::rgb_static(0x1651b0)).text_size(noshape_ui::text_step(10.)).font_weight(FontWeight::BOLD).text_color(gpui_kit::rgb_static(0xffffff)).map(noshape_ui::page_badge).child("beta"))
+            .child(div().px(noshape_ui::room(5.)).h(px(16.)).flex().items_center().rounded(px(8.)).bg(gpui_kit::rgb_static(0x1651b0)).text_size(noshape_ui::text_step(10.)).font_weight(noshape_ui::bold()).text_color(gpui_kit::rgb_static(0xffffff)).map(noshape_ui::page_badge).child("beta"))
             .child(help("pref-dark-help", "Dark mode is a limited feature and is currently not available in Drawings, PCB Studio and any external apps.", cx))
             .into_any_element();
         section(
@@ -363,7 +363,7 @@ impl EnvProfilePrefsView {
             let body = crate::i18n::tr("This will permanently delete profile __name__ from your preferences and cannot be restored.");
             let (before, after) = body.split_once("__name__").unwrap_or((body.as_str(), ""));
             os::modal_doc_page(dialog, tr("Delete profile?"), 600.)
-                .child(os::modal_body().child(div().child(before.to_string()).child(div().font_weight(FontWeight::BOLD).child(profile.clone())).child(after.to_string()).flex().flex_wrap()))
+                .child(os::modal_body().child(div().child(before.to_string()).child(div().font_weight(noshape_ui::bold()).child(profile.clone())).child(after.to_string()).flex().flex_wrap()))
                 .footer(os::modal_footer().child(os::modal_ok(os::primary_button("env-delete-ok", tr("OK")))).child(os::modal_cancel(os::cancel_button("env-delete-cancel", tr("Cancel"), cx))))
                 .on_ok(move |_, _, cx| {
                     let mut prefs = ListPrefs::load();
@@ -466,13 +466,13 @@ impl LabsPrefsView {
             // in, 13 px text on 19.5 px lines, paragraphs 10.5 px apart, 16 px
             // semibold subheadings, 5 px bullets 23.5 px apart.
             let para = |t: &str| div().mt(noshape_ui::room(10.5)).text_size(noshape_ui::text_step(13.)).line_height(px(19.5)).text_color(pal.text).child(tr(t));
-            let heading = |t: &str| div().mt(noshape_ui::room(17.)).mb(px(-4.5)).text_size(noshape_ui::name_size(16.)).line_height(px(19.)).font_weight(FontWeight::SEMIBOLD).text_color(pal.text).child(tr(t));
+            let heading = |t: &str| div().mt(noshape_ui::room(17.)).mb(noshape_ui::spaced(-4.5)).text_size(noshape_ui::name_size(16.)).line_height(px(19.)).font_weight(noshape_ui::semibold()).text_color(pal.text).child(tr(t));
             let bullet = |t: &str, first: bool| {
                 h_flex()
                     .items_start()
                     .mt(px(if first { 10.5 } else { 4. }))
                     .pl(noshape_ui::room(5.))
-                    .child(div().w(px(16.)).h(px(19.5)).flex_none().flex().items_center().child(div().size(px(5.)).rounded_full().bg(pal.text)))
+                    .child(div().w(px(16.)).h(px(19.5)).flex_none().flex().items_center().child(div().size(px(5.)).rounded(noshape_ui::round()).bg(pal.text)))
                     .child(div().text_size(noshape_ui::text_step(13.)).line_height(px(19.5)).text_color(pal.text).child(tr(t)))
             };
             os::modal_doc_page(dialog, tr("Enable access to Noshape Labs features?"), 600.)
@@ -482,7 +482,7 @@ impl LabsPrefsView {
                         .pt(noshape_ui::room(18.))
                         .pb(noshape_ui::room(16.))
                         .gap_0()
-                        .child(h_flex().gap(noshape_ui::room(4.)).items_baseline().child(div().text_size(noshape_ui::text_step(15.)).font_weight(FontWeight::SEMIBOLD).child(tr("Noshape Labs"))).child(div().text_size(noshape_ui::text_step(13.)).italic().text_color(pal.text_muted).child(tr("Experimental features — opt-in preview"))))
+                        .child(h_flex().gap(noshape_ui::room(4.)).items_baseline().child(div().text_size(noshape_ui::text_step(15.)).font_weight(noshape_ui::semibold()).child(tr("Noshape Labs"))).child(div().text_size(noshape_ui::text_step(13.)).italic().text_color(pal.text_muted).child(tr("Experimental features — opt-in preview"))))
                         .child(para("Features in Noshape Labs are experimental, may break, and are subject to change or removal at any time. Noshape Labs features are made available for testing and evaluation only and must not be used in production. Use at your own discretion."))
                         .child(heading("How Noshape Labs features use your data"))
                         .child(para("When you enable a Labs feature, it may:"))
@@ -538,7 +538,7 @@ impl Render for LabsPrefsView {
             v_flex()
                 .child(
                     check_row("pref-labs", on, tr("Enable users to access experimental, proof of concept features."))
-                        .child(div().id("pref-labs-learn").ml(noshape_ui::room(4.)).font_weight(FontWeight::BOLD).text_color(rgb(0x1651b0)).map(noshape_ui::page_link).underline().child(tr("Learn more.")).on_click(|_, _, cx| {
+                        .child(div().id("pref-labs-learn").ml(noshape_ui::room(4.)).font_weight(noshape_ui::bold()).text_color(noshape_ui::role::accent_fill()).map(noshape_ui::page_link).underline().child(tr("Learn more.")).on_click(|_, _, cx| {
                             cx.stop_propagation();
                             noshape_app_core::help::open("Noshape Labs", cx);
                         }))

@@ -56,7 +56,7 @@ impl Render for ExportRulesPrefsView {
                 true => noshape_ui::page_row_button(div().id(id)).child(label),
                 false => div().id(id).h(noshape_ui::item_height(24.)).px(noshape_ui::room(8.)).flex().items_center().rounded(px(3.)).bg(rgb(BLUE)).text_size(noshape_ui::text_step(12.)).text_color(gpui_kit::rgb_static(0xffffff)).cursor_pointer().child(label),
             };
-            let mut table = v_flex().mr(noshape_ui::room(15.)).text_size(noshape_ui::text_step(14.)).text_color(pal.text).map(noshape_ui::page_label).child(h_flex().h(px(44.)).border_b_1().border_color(rgb(0xdee2e6)).font_weight(FontWeight::BOLD).map(noshape_ui::page_head).child(cell(180., tr("Scope"))).child(cell(220., tr("Format"))).child(div().flex_1().px(noshape_ui::room(10.)).child(tr("Convention"))));
+            let mut table = v_flex().mr(noshape_ui::room(15.)).text_size(noshape_ui::text_step(14.)).text_color(pal.text).map(noshape_ui::page_label).child(h_flex().h(px(44.)).border_b_1().border_color(rgb(0xdee2e6)).font_weight(noshape_ui::bold()).map(noshape_ui::page_head).child(cell(180., tr("Scope"))).child(cell(220., tr("Format"))).child(div().flex_1().px(noshape_ui::room(10.)).child(tr("Convention"))));
             for (i, r) in rules.iter().enumerate() {
                 let (v1, v2) = (view.clone(), view.clone());
                 table = table.child(
@@ -152,7 +152,7 @@ fn open_dialog(view: Entity<ExportRulesPrefsView>, editing: Option<usize>, windo
                 .mb(noshape_ui::room(5.))
                 .gap(noshape_ui::room(7.))
                 .text_size(noshape_ui::text_step(14.))
-                .font_weight(FontWeight::BOLD)
+                .font_weight(noshape_ui::bold())
                 .text_color(pal.text)
                 .child(tr(t))
                 .child(div().id(id).child(crate::assets::icon("help-gray", 18., cx)).tooltip(crate::ui::tooltip(tr(tip))))
@@ -182,7 +182,7 @@ fn open_dialog(view: Entity<ExportRulesPrefsView>, editing: Option<usize>, windo
             .rounded(px(3.))
             .border_1()
             .border_color(if error.is_some() { rgb(RED) } else { gpui_kit::rgb_static(0x999999) })
-            .bg(rgb(0xffffff))
+            .bg(noshape_ui::role::surface_panel())
             .map(|d| noshape_ui::page_input(d, error.is_some()))
             .font_family(mono.clone())
             .text_size(noshape_ui::text_step(12.))
@@ -192,7 +192,7 @@ fn open_dialog(view: Entity<ExportRulesPrefsView>, editing: Option<usize>, windo
         let candidates = completions(&text, conv.read(cx).cursor(), scope);
         let list = complete.filter(|_| !candidates.is_empty()).map(|sel| {
             let sel = sel.min(candidates.len() - 1);
-            let mut col = noshape_ui::under(v_flex().id("er-complete").absolute(), 42.).left_0().w(px(360.)).max_h(px(220.)).overflow_y_scroll().bg(rgb(0xffffff)).border_1().border_color(rgb(0xcccccc)).shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(5.)), blur_radius: px(10.), spread_radius: px(0.), inset: false }]).map(noshape_ui::page_popup).text_size(noshape_ui::text_step(13.)).font_family("Roboto Mono");
+            let mut col = noshape_ui::under(v_flex().id("er-complete").absolute(), 42.).left_0().w(px(360.)).max_h(px(220.)).overflow_y_scroll().bg(noshape_ui::role::surface_panel()).border_1().border_color(noshape_ui::role::border_field()).shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(5.)), blur_radius: px(10.), spread_radius: px(0.), inset: false }]).map(noshape_ui::page_popup).text_size(noshape_ui::text_step(13.)).font_family("Roboto Mono");
             for (k, (name, meta)) in candidates.iter().enumerate() {
                 let (c2, n2) = (conv.clone(), name.to_string());
                 col = col.child(
@@ -203,7 +203,7 @@ fn open_dialog(view: Entity<ExportRulesPrefsView>, editing: Option<usize>, windo
                         .cursor_pointer()
                         .when(k == sel, |d| d.bg(if noshape_ui::floating() { noshape_ui::paint(noshape_ui::t().state.selected) } else { rgb(0xcad6fa).into() }))
                         .child(div().flex_1().child(name.to_string()))
-                        .child(div().text_color(rgb(0x999999)).child(tr(meta)))
+                        .child(div().text_color(noshape_ui::role::text_hint()).child(tr(meta)))
                         .on_click(move |_, window, cx| accept(&c2, &n2, window, cx)),
                 );
             }

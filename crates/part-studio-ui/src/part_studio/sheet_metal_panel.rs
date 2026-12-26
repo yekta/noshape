@@ -430,13 +430,13 @@ impl PartStudioView {
                     .id(SharedString::from(format!("sm-so-{i}")))
                     .flex_none()
                     .h(noshape_ui::md(24.))
-                    .pl(px(6.))
-                    .pr(px(20.))
+                    .pl(noshape_ui::spaced(6.))
+                    .pr(noshape_ui::spaced(20.))
                     .cursor_pointer()
                     .when(i % 2 == 1, |d| d.bg(gpui_kit::rgba(0xffffff59)))
                     .map(noshape_ui::list_item)
-                    .hover(|d| d.bg(noshape_ui::pointed(gpui_kit::rgb(0xdef1fb))))
-                    .child(div().truncate().text_size(px(13.33)).text_color(pal.text).child(label.clone()))
+                    .hover(|d| d.bg(noshape_ui::pointed(noshape_ui::role::accent_soft())))
+                    .child(div().truncate().text_size(noshape_ui::text_step(13.33)).text_color(pal.text).child(label.clone()))
                     .on_hover(cx.listener(move |this, h: &bool, _, cx| {
                         this.hover = if *h { hover.clone() } else { None };
                         this.refresh_scene(false, cx);
@@ -470,7 +470,7 @@ impl PartStudioView {
                     .child(div().id("sm-so-close").map(|d| noshape_ui::cancel_box(d, false)).child(noshape_ui::cancel_sign(crate::assets::icon("dialog-cancel", 24., cx))).on_click(close)),
             )
             .child(div().h(px(92.)).flex_none().border_1().border_color(pal.border).rounded(px(noshape_ui::t().radius.small)).map(noshape_ui::framed_inset).child(v_flex().id("sm-so-rows").size_full().overflow_y_scroll().children(rows)))
-            .child(h_flex().h(noshape_ui::md(28.)).flex_none().items_start().justify_end().pt(px(10.)).pr(px(noshape_ui::side_room(4.))).child(crate::ui::glyph("help-dot", 14., crate::theme::help_dot(0xa0a0a0))));
+            .child(h_flex().h(noshape_ui::md(28.)).flex_none().items_start().justify_end().pt(noshape_ui::spaced(10.)).pr(px(noshape_ui::side_room(4.))).child(crate::ui::glyph("help-dot", 14., crate::theme::help_dot(0xa0a0a0))));
         Some(deferred(anchored().position(at).snap_to_window_with_margin(px(8.)).child(popup)).with_priority(2).into_any_element())
     }
 
@@ -780,13 +780,13 @@ impl PartStudioView {
         let context_row = h_flex()
             .h(noshape_ui::lg(37.))
             .flex_none()
-            .pt(px(4.))
+            .pt(noshape_ui::spaced(4.))
             .items_start()
-            .text_size(px(14.))
+            .text_size(noshape_ui::text_step(14.))
             .text_color(pal.text)
-            .child(div().w(px(141.)).flex_none().pl(px(14.)).pt(px(2.)).whitespace_nowrap().child("Sheet metal context:"))
+            .child(div().w(px(141.)).flex_none().pl(noshape_ui::spaced(14.)).pt(noshape_ui::spaced(2.)).whitespace_nowrap().child("Sheet metal context:"))
             .child(if models.is_empty() {
-                div().pl(px(10.)).pt(px(5.)).child(if self.context.is_some() { "No sheet metal models." } else { "Fetching sheet metal models." }).into_any_element()
+                div().pl(noshape_ui::spaced(10.)).pt(noshape_ui::spaced(5.)).child(if self.context.is_some() { "No sheet metal models." } else { "Fetching sheet metal models." }).into_any_element()
             } else {
                 let ids: Vec<FeatureId> = models.iter().map(|(f, _)| *f).collect();
                 let names: Vec<String> = models.iter().map(|(_, n)| n.clone()).collect();
@@ -800,7 +800,7 @@ impl PartStudioView {
                 })
                 .h(noshape_ui::md(28.))
                 .w(px(220.))
-                .ml(px(10.))
+                .ml(noshape_ui::spaced(10.))
                 .into_any_element()
             });
 
@@ -824,7 +824,7 @@ impl PartStudioView {
         let units = self.doc.read(cx).session.doc.settings.units;
         let unit = units.length.symbol();
         let len = |x: f64| plain(x / units.si_factor(noshape_units::Dim::LENGTH));
-        let grid = noshape_ui::rule(gpui_kit::rgb(0xaaaaaa));
+        let grid = noshape_ui::rule(noshape_ui::role::border_control());
         // An os-table cell: 34 px with the 1 px right / bottom grid lines;
         // `fill` its background, centred 14 px text. `at`: (table, row,
         // column) of a body cell, which reports the pointer over it.
@@ -834,8 +834,8 @@ impl PartStudioView {
         let cell = |w: f32, fill: Rgba, bold: bool, text: SharedString, at: Option<(u8, usize, usize)>| {
             let fill = match (at, hover) {
                 // Live (5): the cell under the pointer, and its row header.
-                (Some(a), Some(h)) if a == h && a.2 > 0 => gpui_kit::rgb(0xeeeeee),
-                (Some(a), Some(h)) if a.0 == h.0 && a.1 == h.1 && a.2 == 0 && h.2 > 0 => gpui_kit::rgb(0xd7d7d7),
+                (Some(a), Some(h)) if a == h && a.2 > 0 => noshape_ui::role::surface_well(),
+                (Some(a), Some(h)) if a.0 == h.0 && a.1 == h.1 && a.2 == 0 && h.2 > 0 => noshape_ui::role::border_subtle(),
                 _ => fill,
             };
             let v = hover_view.clone();
@@ -891,20 +891,20 @@ impl PartStudioView {
                 .flex()
                 .items_center()
                 .justify_center()
-                .px(px(3.))
-                .pb(px(1.))
+                .px(noshape_ui::spaced(3.))
+                .pb(noshape_ui::spaced(1.))
                 .border_r_1()
                 .border_b_1()
                 .border_color(grid)
                 // Live (sm-092, sm-094, workflows-1123 02 s19/s23): a 2 px #1651b0 outline on the selected cell, or round
                 // the row from its "#" (after the grid lines: their grey had taken the outline's colour).
-                .when(at.is_some_and(|a| selected == Some(a) && a.2 > 0), |d| noshape_ui::cell_frame(d, |d| d.border_2().border_color(gpui_kit::rgb(0x1651b0))))
+                .when(at.is_some_and(|a| selected == Some(a) && a.2 > 0), |d| noshape_ui::cell_frame(d, |d| d.border_2().border_color(noshape_ui::role::accent_fill())))
                 .bg(fill)
                 .when(bold, |d| d.font_weight(noshape_ui::bold()))
                 .child(div().truncate().child(text))
         };
         let head = pal.table_header;
-        let readonly = gpui_kit::rgb(0xf5f5f5);
+        let readonly = noshape_ui::role::surface_quiet();
         let editable = pal.bg_senary;
         // A collapsible table: the os-table-description bar (#eaeaea, 16 px
         // / 500 title, the expanded / collapsed chevron) over the grid.
@@ -915,7 +915,7 @@ impl PartStudioView {
                         .id(id)
                         .h(noshape_ui::lg(37.))
                         .flex_none()
-                        .px(px(6.))
+                        .px(noshape_ui::spaced(6.))
                         .items_center()
                         .border_t_1()
                         .border_l_1()
@@ -925,7 +925,7 @@ impl PartStudioView {
                         .cursor_pointer()
                         // os-icon-xsmall expanded / collapsed: a 10 x 5 px chevron.
                         .child(crate::ui::glyph(if open { "ui-chevron-down" } else { "ui-chevron-right" }, 10., pal.text))
-                        .child(div().pl(px(4.)).pt(px(2.)).text_size(px(16.)).font_weight(FontWeight::MEDIUM).child(title))
+                        .child(div().pl(noshape_ui::spaced(4.)).pt(noshape_ui::spaced(2.)).text_size(noshape_ui::text_step(16.)).font_weight(noshape_ui::medium()).child(title))
                         .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                             if id == "sm-bends-title" {
                                 this.ui.sm_bends_closed = !this.ui.sm_bends_closed;
@@ -941,7 +941,7 @@ impl PartStudioView {
         // Bend direction | K Factor (140 each); Radius and K Factor are
         // editable (white).
         let bend_cols: [(&str, f32); 6] = [("#", 60.), ("Name", 140.), ("Radius", 140.), ("Angle(deg)", 140.), ("Bend direction", 140.), ("K Factor", 140.)];
-        let col_head = |t: u8, c: usize| if hover.is_some_and(|h| h.0 == t && h.2 == c && c > 0) { gpui_kit::rgb(0xd7d7d7) } else { head };
+        let col_head = |t: u8, c: usize| if hover.is_some_and(|h| h.0 == t && h.2 == c && c > 0) { noshape_ui::role::border_subtle() } else { head };
         let bend_head = h_flex().border_l_1().border_color(grid).children(bend_cols.iter().enumerate().map(|(c, (n, w))| {
             let label: SharedString = if *n == "Radius" { format!("Radius({unit})").into() } else { (*n).into() };
             // Live (qa5-sm-091): the header's tooltip spaces the unit out.
@@ -993,12 +993,12 @@ impl PartStudioView {
                     .flex_none()
                     .flex()
                     .items_center()
-                    .px(px(2.))
+                    .px(noshape_ui::spaced(2.))
                     .bg(editable)
-                    .map(|d| noshape_ui::cell_editor(d, true, gpui_kit::rgb(0x1651b0)))
+                    .map(|d| noshape_ui::cell_editor(d, true, noshape_ui::role::accent_fill()))
                     .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.247), offset: point(px(1.), px(1.)), blur_radius: px(6.), spread_radius: px(0.), inset: true }])
                     .map(noshape_ui::cell_edit)
-                    .text_size(px(13.33))
+                    .text_size(noshape_ui::text_step(13.33))
                     .on_key_down(move |e: &KeyDownEvent, _, cx| {
                         if e.keystroke.key == "escape" {
                             cx.stop_propagation();
@@ -1015,7 +1015,7 @@ impl PartStudioView {
                         }
                     })
                     // (Centred as the cell's value: live workflows-1123 02 s20-22.)
-                    .child(gpui_kit::component::input::Input::new(st).appearance(false).text_size(px(13.33)).text_center())
+                    .child(gpui_kit::component::input::Input::new(st).appearance(false).text_size(noshape_ui::text_step(13.33)).text_center())
                     .into_any_element();
             }
             let v = edit_view.clone();
@@ -1069,7 +1069,7 @@ impl PartStudioView {
                 .child(cell(140., readonly, false, plain(r.angle).into(), Some((0, i, 3))))
                 .child(cell(140., readonly, false, r.up.map_or("", |u| if u { "Up" } else { "Down" }).into(), Some((0, i, 4))))
                 .child(edit_cell(i, 5, plain(r.k_factor)))
-                .when(row_on, |d| d.child(div().absolute().top(px(-1.)).left(px(-1.)).right_0().bottom_0().map(|d| noshape_ui::cell_editor(d, true, gpui_kit::rgb(0x1651b0)))))
+                .when(row_on, |d| d.child(div().absolute().top(px(-1.)).left(px(-1.)).right_0().bottom_0().map(|d| noshape_ui::cell_editor(d, true, noshape_ui::role::accent_fill()))))
         });
         let scroll = self.ui.sm_bends_scroll.clone();
         // The table scrolls inside the panel's width (its columns are wider).
@@ -1087,14 +1087,14 @@ impl PartStudioView {
                 .flex_none()
                 .flex()
                 .items_center()
-                .pl(px(8.))
-                .pr(px(10.))
+                .pl(noshape_ui::spaced(8.))
+                .pr(noshape_ui::spaced(10.))
                 .border_r_1()
                 .border_b_1()
                 .border_color(grid)
                 .bg(editable)
-                .when(open, |d| d.relative().child(div().debug_selector(move || boxed.clone()).absolute().top(px(-1.)).left(px(-1.)).right_0().bottom_0().map(|d| noshape_ui::cell_editor(d, true, gpui_kit::rgb(0x1651b0)))))
-                .when(!open, |d| d.child(div().flex_1().truncate().child(text)).child(crate::ui::menu_arrow("ui-select-caret", 7., gpui_kit::rgb(0x333333))))
+                .when(open, |d| d.relative().child(div().debug_selector(move || boxed.clone()).absolute().top(px(-1.)).left(px(-1.)).right_0().bottom_0().map(|d| noshape_ui::cell_editor(d, true, noshape_ui::role::accent_fill()))))
+                .when(!open, |d| d.child(div().flex_1().truncate().child(text)).child(crate::ui::menu_arrow("ui-select-caret", 7., noshape_ui::role::text_primary())))
         };
         let lists_open: Vec<[bool; 2]> = (0..joints.len()).map(|i| ["sm-joint-type", "sm-joint-style"].map(|k| crate::os_ui::dropdown_open(&format!("{k}-{i}"), cx))).collect();
         let joint_head = h_flex()
@@ -1140,8 +1140,8 @@ impl PartStudioView {
             .flex_1()
             .min_h_0()
             .overflow_y_scroll()
-            .mt(px(2.))
-            .text_size(px(14.))
+            .mt(noshape_ui::spaced(2.))
+            .text_size(noshape_ui::text_step(14.))
             .text_color(pal.text)
             .when(!models.is_empty(), |d| {
                 let (b_open, j_open) = (!self.ui.sm_bends_closed, !self.ui.sm_joints_closed);
@@ -1297,8 +1297,8 @@ impl PartStudioView {
                 div()
                     .id("sm-splitter")
                     .h(px(9.))
-                    .mt(px(-5.))
-                    .mb(px(-3.))
+                    .mt(noshape_ui::spaced(-5.))
+                    .mb(noshape_ui::spaced(-3.))
                     .flex_none()
                     .flex()
                     .items_center()
@@ -1312,7 +1312,7 @@ impl PartStudioView {
             )
             // Live (4): the main window's Measure and Analysis tools sit at
             // the flat view's bottom right.
-            .child(div().flex_1().min_h(px(SPLIT_MIN_BOTTOM)).relative().child(fv).children(flat_labels).child(h_flex().occlude().absolute().bottom_0().right_0().h(noshape_ui::md(30.)).px(px(5.)).gap(px(5.)).children(self.eval_buttons("flat", false, cx))))
+            .child(div().flex_1().min_h(px(SPLIT_MIN_BOTTOM)).relative().child(fv).children(flat_labels).child(h_flex().occlude().absolute().bottom_0().right_0().h(noshape_ui::md(30.)).px(noshape_ui::spaced(5.)).gap(noshape_ui::spaced(5.)).children(self.eval_buttons("flat", false, cx))))
             .into_any_element()
     }
 }
@@ -1351,7 +1351,7 @@ pub(super) fn h_scrollbar(handle: &ScrollHandle, height: f32, tall: f32, cx: &mu
             .hover(move |s| s.h(px(tall)))
             .bg(gpui_kit::rgb(0xfafafa))
             .border_l_1()
-            .border_color(noshape_ui::rule(gpui_kit::rgb(0xaaaaaa)))
+            .border_color(noshape_ui::rule(noshape_ui::role::border_control()))
             .child(step("sm-scroll-left", "ui-caret-left", -40.))
             .child(
                 div()
@@ -1361,7 +1361,7 @@ pub(super) fn h_scrollbar(handle: &ScrollHandle, height: f32, tall: f32, cx: &mu
                     .relative()
                     .flex()
                     .items_center()
-                    .child(div().absolute().left(px(x)).h(px(9.)).w(px(thumb)).rounded_full().bg(ink))
+                    .child(div().absolute().left(px(x)).h(px(9.)).w(px(thumb)).rounded(noshape_ui::round()).bg(ink))
                     .on_mouse_down(MouseButton::Left, move |e, window, _| {
                         // A press on the track jumps the thumb's middle there.
                         let start = f32::from(e.position.x - h.bounds().origin.x) - 15.0;

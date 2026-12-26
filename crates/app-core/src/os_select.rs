@@ -344,13 +344,13 @@ impl OsSelect {
             let picture = self.pictures.get(&self.items[i].0).cloned();
             let on = row == hl;
             let text: AnyElement = match range {
-                Some(r) => StyledText::new(label).with_highlights([(r, HighlightStyle { font_weight: Some(FontWeight::BOLD), ..Default::default() })]).into_any_element(),
+                Some(r) => StyledText::new(label).with_highlights([(r, HighlightStyle { font_weight: Some(noshape_ui::bold()), ..Default::default() })]).into_any_element(),
                 None if self.translated => crate::ui::user_text(label).into_any_element(),
                 None => label.into_any_element(),
             };
             noshape_ui::dropdown_row(div().id(row), on)
                 .map(|d| crate::ui_script::mark(d, || format!("list_row:{name}")))
-                .when(pictured, |d| d.h(px(40.)).pl(px(4.)).gap(px(8.)).child(div().w(px(70.)).h(px(40.)).flex_none().children(picture.map(img_element))))
+                .when(pictured, |d| d.h(px(40.)).pl(noshape_ui::spaced(4.)).gap(noshape_ui::spaced(8.)).child(div().w(px(70.)).h(px(40.)).flex_none().children(picture.map(img_element))))
                 .text_size(px(noshape_ui::t().font.size.body))
                 .child(text)
                 .on_hover(cx.listener(move |this, h: &bool, _, cx| {
@@ -427,7 +427,7 @@ impl OsSelect {
 impl Render for OsSelect {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let probe = self.bounds.clone();
-        let accent = gpui_kit::rgb(0x1651b0);
+        let accent = noshape_ui::role::accent_fill();
         let field = match &self.search {
             None => self.render_closed(window, cx),
             Some(st) => v_flex()
@@ -442,8 +442,8 @@ impl Render for OsSelect {
                                 div()
                                     .id("os-select-clear")
                                     .size(px(20.))
-                                    .mr(px(1.))
-                                    .mb(px(1.))
+                                    .mr(noshape_ui::spaced(1.))
+                                    .mb(noshape_ui::spaced(1.))
                                     .flex()
                                     .items_center()
                                     .justify_center()

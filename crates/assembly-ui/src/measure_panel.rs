@@ -195,13 +195,13 @@ pub fn panel(selected: Vec<String>, rows: Vec<Row>, settings: MeasureSettings, d
     let (length_name, angle_name) = unit_names(&units);
     let side = noshape_ui::measure_side;
     // A 12 px `#666` label, then the select.
-    let select_row = |label: &'static str, menu: AnyElement| h_flex().h(noshape_ui::measure_tall(26.)).px(side(5.)).gap(px(4.)).child(noshape_ui::measure_name(div()).child(label)).child(div().flex_1().mt(px(2.)).child(menu));
+    let select_row = |label: &'static str, menu: AnyElement| h_flex().h(noshape_ui::measure_tall(26.)).px(side(5.)).gap(noshape_ui::spaced(4.)).child(noshape_ui::measure_name(div()).child(label)).child(div().flex_1().mt(noshape_ui::spaced(2.)).child(menu));
     // Onshape's selection box: `#def1fb` with a 1 px blue border (active), the caption small on top once something
     // is listed; a 20 × 24 × cell per chip (`#666` ink, red on hover) that drops it; every second chip 35 % lighter.
     let nothing = rows.is_empty() && !selected.is_empty();
     let field = noshape_ui::measure_picks(true)
-        .mt(px(5.))
-        .mb(px(5.))
+        .mt(noshape_ui::spaced(5.))
+        .mb(noshape_ui::spaced(5.))
         .child(noshape_ui::measure_picks_name(selected.is_empty()).child("Select entities to measure"))
         .children(selected.into_iter().enumerate().map(|(i, t)| {
             let remove = remove.clone();
@@ -213,7 +213,7 @@ pub fn panel(selected: Vec<String>, rows: Vec<Row>, settings: MeasureSettings, d
                         .group("measure-x")
                         .w(px(20.))
                         .h_full()
-                        .pl(px(5.))
+                        .pl(noshape_ui::spaced(5.))
                         .flex()
                         .items_center()
                         .cursor_pointer()
@@ -235,9 +235,9 @@ pub fn panel(selected: Vec<String>, rows: Vec<Row>, settings: MeasureSettings, d
             }
             // "12.5 in" -> monospace number on an underline and the unit.
             let (num, unit) = r.value.split_once(' ').map(|(n, u)| (n.to_string(), u.to_string())).unwrap_or((r.value.clone(), String::new()));
-            let value = h_flex().gap(px(2.)).child(noshape_ui::measure_number(num, false)).child(div().text_size(px(12.)).child(unit));
+            let value = h_flex().gap(noshape_ui::spaced(2.)).child(noshape_ui::measure_number(num, false)).child(div().text_size(noshape_ui::text_step(12.)).child(unit));
             // Live (part-studio/82): labels, values and units all `#666`.
-            let row = noshape_ui::measure_name(h_flex()).min_h(noshape_ui::measure_tall(26.)).pl(side(4.)).pr(side(9.)).gap(px(4.));
+            let row = noshape_ui::measure_name(h_flex()).min_h(noshape_ui::measure_tall(26.)).pl(side(4.)).pr(side(9.)).gap(noshape_ui::spaced(4.));
             match r.axis {
                 // Live (part-studio/495): the letter, then a glyph in the axis
                 // colour: arrows under a distance, converging arrows under Min
@@ -275,7 +275,7 @@ pub fn panel(selected: Vec<String>, rows: Vec<Row>, settings: MeasureSettings, d
                     .map(|d| crate::ui_script::mark(d, || "button:close:measure".into()))
                     .map(|d| noshape_ui::cancel_box(d, true))
                     .cursor(CursorStyle::Arrow)
-                    .child(noshape_ui::cancel_sign(crate::ui::glyph("panel-close", 20., rgb(0x999999))))
+                    .child(noshape_ui::cancel_sign(crate::ui::glyph("panel-close", 20., noshape_ui::role::text_hint())))
                     .on_click(move |_, window, cx| close(window, cx)),
             ),
         )
@@ -288,7 +288,7 @@ pub fn panel(selected: Vec<String>, rows: Vec<Row>, settings: MeasureSettings, d
         // Live (part-studio/2244): a selection with nothing to measure says so in a 202 px info box.
         .when(nothing, |d| {
             let (fill, outline, text) = crate::ui::alert_colors(crate::ui::AlertKind::Info);
-            d.child(div().mt(px(6.)).mb(px(9.)).ml(side(5.)).w(noshape_ui::measure_width() - side(5.) - side(13.)).rounded(px(noshape_ui::t().radius.small)).border_1().border_color(outline).bg(fill).pt(px(4.)).pb(px(7.)).px(px(11.)).text_size(px(14.)).line_height(px(21.)).text_color(text).child("No measurements available for current selection."))
+            d.child(div().mt(noshape_ui::spaced(6.)).mb(noshape_ui::spaced(9.)).ml(side(5.)).w(noshape_ui::measure_width() - side(5.) - side(13.)).rounded(px(noshape_ui::t().radius.small)).border_1().border_color(outline).bg(fill).pt(noshape_ui::spaced(4.)).pb(noshape_ui::spaced(7.)).px(noshape_ui::spaced(11.)).text_size(noshape_ui::text_step(14.)).line_height(px(21.)).text_color(text).child("No measurements available for current selection."))
         })
         .children(result_rows)
         // Live: a 1 px `#d7d7d7` line over a 21 px `#eee` band with the ?.

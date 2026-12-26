@@ -218,21 +218,21 @@ impl DrawingEditor {
             serde_json::json!({ "kind": "drawing-panel", "title": "Image properties", "text": text })
         });
         let pal = p();
-        let row = |label: &'static str, body: AnyElement| h_flex().h(noshape_ui::md(26.)).pl(px(noshape_ui::side_room(9.))).pr(px(noshape_ui::side_room(6.))).child(div().w(px(76.)).flex_none().whitespace_nowrap().text_size(px(11.)).child(label)).child(body).into_any_element();
+        let row = |label: &'static str, body: AnyElement| h_flex().h(noshape_ui::md(26.)).pl(px(noshape_ui::side_room(9.))).pr(px(noshape_ui::side_room(6.))).child(div().w(px(76.)).flex_none().whitespace_nowrap().text_size(noshape_ui::text_step(11.)).child(label)).child(body).into_any_element();
         let mut body: Vec<AnyElement> = Vec::new();
         for (k, v) in rows {
             if k != "Reference" {
-                body.push(row(k, div().text_size(px(12.)).child(crate::ui::user_text(v)).into_any_element()));
+                body.push(row(k, div().text_size(noshape_ui::text_step(12.)).child(crate::ui::user_text(v)).into_any_element()));
                 continue;
             }
             let (name, in_progress) = match v.strip_suffix("  In progress") {
                 Some(n) => (n.to_string(), true),
                 None => (v, false),
             };
-            let link = div().id("dr-image-ref").text_size(px(12.)).text_color(pal.accent).child(crate::ui::user_text(name)).when_some(tab, |l, t| l.cursor_pointer().on_click(move |_, w, cx| crate::actions::request_activate_tab(t, w, cx)));
-            body.push(row("Reference", h_flex().gap(px(6.)).child(crate::assets::icon("image", 18., cx)).child(link).into_any_element()));
+            let link = div().id("dr-image-ref").text_size(noshape_ui::text_step(12.)).text_color(pal.accent).child(crate::ui::user_text(name)).when_some(tab, |l, t| l.cursor_pointer().on_click(move |_, w, cx| crate::actions::request_activate_tab(t, w, cx)));
+            body.push(row("Reference", h_flex().gap(noshape_ui::spaced(6.)).child(crate::assets::icon("image", 18., cx)).child(link).into_any_element()));
             if in_progress {
-                body.push(h_flex().pl(px(noshape_ui::side_room(9.) + 74.)).pt(px(3.)).pb(px(4.)).child(div().h(px(22.)).px(px(3.)).flex().items_center().rounded(px(noshape_ui::t().radius.small)).bg(gpui_kit::rgb(0x9ccef0)).text_size(px(12.)).map(noshape_ui::drawing_badge).child("In progress")).into_any_element());
+                body.push(h_flex().pl(px(noshape_ui::side_room(9.) + 74.)).pt(noshape_ui::spaced(3.)).pb(noshape_ui::spaced(4.)).child(div().h(px(22.)).px(noshape_ui::spaced(3.)).flex().items_center().rounded(px(noshape_ui::t().radius.small)).bg(gpui_kit::rgb(0x9ccef0)).text_size(noshape_ui::text_step(12.)).map(noshape_ui::drawing_badge).child("In progress")).into_any_element());
             }
         }
         Some(
@@ -249,11 +249,11 @@ impl DrawingEditor {
                 .top(px(DIALOG_TOP))
                 .left(px(self.dialog_left()))
                 .w(px(295.))
-                .pb(px(6.))
+                .pb(noshape_ui::spaced(6.))
                 .bg(pal.dialog_bg)
                 .map(noshape_ui::drawing_card)
-                .text_color(gpui_kit::rgb(0x333333))
-                .text_size(px(12.))
+                .text_color(noshape_ui::role::text_primary())
+                .text_size(noshape_ui::text_step(12.))
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .on_mouse_move(cx.listener(Self::pointer_off_sheet))
                 .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())

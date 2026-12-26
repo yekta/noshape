@@ -556,7 +556,7 @@ impl DrawingEditor {
                 .absolute()
                 .size_full()
                 .child(line.bg(guide))
-                .child(div().absolute().left(px(x - 6.)).top(px(y - 8.)).text_size(px(12.)).text_color(gpui_kit::rgb(0xff3f3f)).child("✕"))
+                .child(div().absolute().left(px(x - 6.)).top(px(y - 8.)).text_size(noshape_ui::text_step(12.)).text_color(gpui_kit::rgb(0xff3f3f)).child("✕"))
                 .into_any_element(),
         )
     }
@@ -923,14 +923,14 @@ impl DrawingEditor {
         let apart = self.apart_from_parent(props.view);
         let parent_is_section = parent.and_then(|p| sheet.view(p)).is_some_and(|p| matches!(p.kind, ViewKind::Section { .. }));
         let parent_cut_row = parent_is_section && multi.is_none() && matches!(v.kind, ViewKind::Projected { .. });
-        let ink = gpui_kit::rgb(0x333333);
-        let field_ink = gpui_kit::rgb(0x555555);
-        let line = gpui_kit::rgb(0xdddddd);
-        let label = |w: f32, t: &'static str| div().w(px(w)).flex_none().pl(noshape_ui::inset(5.)).pt(px(7.)).text_size(px(12.)).text_color(ink).child(t);
-        let info_row = |t: &'static str, body: AnyElement| h_flex().items_start().min_h(px(25.)).child(label(76., t)).child(div().flex_1().min_w_0().pl(px(5.)).pt(px(7.)).text_size(px(12.)).text_color(ink).child(body)).into_any_element();
-        let row = |t: &'static str, body: AnyElement| h_flex().items_start().min_h(px(26.)).child(label(136., t)).child(crate::ui_script::mark(div().w(px(120.)).flex_none().mt(px(1.)), || format!("field:{t}")).child(body)).into_any_element();
+        let ink = noshape_ui::role::text_primary();
+        let field_ink = noshape_ui::role::text_label();
+        let line = noshape_ui::role::border_divider();
+        let label = |w: f32, t: &'static str| div().w(px(w)).flex_none().pl(noshape_ui::inset(5.)).pt(noshape_ui::spaced(7.)).text_size(noshape_ui::text_step(12.)).text_color(ink).child(t);
+        let info_row = |t: &'static str, body: AnyElement| h_flex().items_start().min_h(px(25.)).child(label(76., t)).child(div().flex_1().min_w_0().pl(noshape_ui::spaced(5.)).pt(noshape_ui::spaced(7.)).text_size(noshape_ui::text_step(12.)).text_color(ink).child(body)).into_any_element();
+        let row = |t: &'static str, body: AnyElement| h_flex().items_start().min_h(px(26.)).child(label(136., t)).child(crate::ui_script::mark(div().w(px(120.)).flex_none().mt(noshape_ui::spaced(1.)), || format!("field:{t}")).child(body)).into_any_element();
         let text = |s: String| div().truncate().child(s).into_any_element();
-        let value = |s: String| div().pl(px(5.)).pt(px(6.)).text_size(px(12.)).text_color(ink).child(s).into_any_element();
+        let value = |s: String| div().pl(noshape_ui::spaced(5.)).pt(noshape_ui::spaced(6.)).text_size(noshape_ui::text_step(12.)).text_color(ink).child(s).into_any_element();
         let view = cx.entity();
         // Onshape's select: white, 120 x 25, a #ddd bottom line, ▾ at the right.
         // The first select, View orientation, focused when the dialog opens (live drawing/1047).
@@ -939,7 +939,7 @@ impl DrawingEditor {
             let view = view.clone();
             let shown = current.clone();
             // The value at 13.33 px, clipped without an ellipsis (live 1448: "Best performan"); a label would take the button's 11 px.
-            let b = Button::new(id).accessibility_label(current.clone()).child(div().min_w_0().overflow_hidden().whitespace_nowrap().text_size(px(13.33)).child(current)).ghost().xsmall().w_full().h(px(25.)).rounded(px(0.)).border_b_1().border_color(line).text_color(field_ink).dropdown_caret(true);
+            let b = Button::new(id).accessibility_label(current.clone()).child(div().min_w_0().overflow_hidden().whitespace_nowrap().text_size(noshape_ui::text_step(13.33)).child(current)).ghost().xsmall().w_full().h(px(25.)).rounded_none().border_b_1().border_color(line).text_color(field_ink).dropdown_caret(true);
             let b = if lit && id == "vp-orient" { b.border_b_2().border_color(gpui_kit::rgb(FIRST_FIELD_LIT)) } else { b };
             let b = noshape_ui::input_box(b);
             if !enabled {
@@ -968,13 +968,13 @@ impl DrawingEditor {
             .map(|b| crate::ui_script::mark(b, move || format!("dropdown:{shown}")))
             .into_any_element()
         };
-        let field = |input: &Entity<InputState>| h_flex().h(px(25.)).border_b_1().border_color(line).text_color(field_ink).map(noshape_ui::input_box).child(div().flex_1().child(Input::new(input).appearance(false).xsmall().text_size(px(13.33)))).into_any_element();
+        let field = |input: &Entity<InputState>| h_flex().h(px(25.)).border_b_1().border_color(line).text_color(field_ink).map(noshape_ui::input_box).child(div().flex_1().child(Input::new(input).appearance(false).xsmall().text_size(noshape_ui::text_step(13.33)))).into_any_element();
         // Multi-line (Enter starts a new line): a view label's Prefix / Suffix.
         // Prefix / Suffix: a boxed field three lines high (live workflows-1123 08 s16).
-        let area_field = |input: &Entity<TextareaState>| div().min_h(px(50.)).px(px(3.)).border_1().rounded(px(noshape_ui::t().radius.small)).border_color(line).text_color(field_ink).map(noshape_ui::input_box).child(Textarea::new(input).appearance(false).xsmall().text_size(px(13.33))).into_any_element();
+        let area_field = |input: &Entity<TextareaState>| div().min_h(px(50.)).px(noshape_ui::spaced(3.)).border_1().rounded(px(noshape_ui::t().radius.small)).border_color(line).text_color(field_ink).map(noshape_ui::input_box).child(Textarea::new(input).appearance(false).xsmall().text_size(noshape_ui::text_step(13.33))).into_any_element();
         // Reference block.
         let reference = h_flex()
-            .gap(px(3.))
+            .gap(noshape_ui::spaced(3.))
             .child(crate::assets::icon(if is_asm { "assembly" } else { "part" }, 20., cx))
             .child(div().id("vp-ref-link").text_color(gpui_kit::rgb(0x0088cc)).cursor_pointer().tooltip(crate::ui::tooltip(format!("Switch to the tab containing {source_name}"))).child(source_name.clone()).on_click(move |_, w, cx| {
                 if let Some(tab) = source_tab {
@@ -985,9 +985,9 @@ impl DrawingEditor {
         // The reference's state: "In progress" for the workspace, else the version.
         let badge_text = pinned.map(|p| p.name).unwrap_or_else(|| "In progress".to_string());
         let workspace = if self.out_of_date && self.doc.read(cx).session.viewing.is_some() { "Main (Drawing needed update when version was created)" } else { "Main" };
-        let badge = div().ml(px(82.)).mt(px(4.)).mb(px(2.)).px(px(3.)).py(px(1.)).rounded(px(noshape_ui::t().radius.control)).bg(gpui_kit::rgb(0x90cef1)).text_size(px(12.)).text_color(gpui_kit::rgb(0x000000)).map(noshape_ui::drawing_badge).child(badge_text.clone());
+        let badge = div().ml(noshape_ui::spaced(82.)).mt(noshape_ui::spaced(4.)).mb(noshape_ui::spaced(2.)).px(noshape_ui::spaced(3.)).py(noshape_ui::spaced(1.)).rounded(px(noshape_ui::t().radius.control)).bg(gpui_kit::rgb(0x90cef1)).text_size(noshape_ui::text_step(12.)).text_color(gpui_kit::rgb(0x000000)).map(noshape_ui::drawing_badge).child(badge_text.clone());
         let mut rows: Vec<AnyElement> = if multi.is_some() {
-            vec![div().pl(px(5.)).pt(px(6.)).pb(px(2.)).text_size(px(12.)).text_color(gpui_kit::rgb(0x777777)).child("Multiple views selected.").into_any_element()]
+            vec![div().pl(noshape_ui::spaced(5.)).pt(noshape_ui::spaced(6.)).pb(noshape_ui::spaced(2.)).text_size(noshape_ui::text_step(12.)).text_color(gpui_kit::rgb(0x777777)).child("Multiple views selected.").into_any_element()]
         } else {
             vec![
                 info_row("Document", text(doc_name.clone())),
@@ -1133,13 +1133,13 @@ impl DrawingEditor {
                 menu
             })
         };
-        rows.push(row("Scale", h_flex().h(px(26.)).border_b_1().border_color(line).text_color(field_ink).map(noshape_ui::input_box).child(div().flex_1().child(Input::new(&props.scale_input).appearance(false).xsmall().text_size(px(13.33)))).child(scale_menu).into_any_element()));
+        rows.push(row("Scale", h_flex().h(px(26.)).border_b_1().border_color(line).text_color(field_ink).map(noshape_ui::input_box).child(div().flex_1().child(Input::new(&props.scale_input).appearance(false).xsmall().text_size(noshape_ui::text_step(13.33)))).child(scale_menu).into_any_element()));
         let check = |id: &'static str, t: &'static str, on: bool, f: fn(&mut ViewProps, bool), cx: &mut Context<Self>| {
             // A rotated view can't be re-aligned with its parent (help H:views).
             let locked = id == "vp-unaligned" && on && (apart || v.rotation.abs() > 1e-9);
             div()
-                .pl(px(5.))
-                .py(px(4.))
+                .pl(noshape_ui::spaced(5.))
+                .py(noshape_ui::spaced(4.))
                 .child(crate::drawing_chrome::DrCheckbox::new(id).label(t).checked(on).disabled(locked).on_click(cx.listener(move |this, on: &bool, _, cx| {
                     if let Some(p) = &mut this.view_props {
                         f(p, *on);
@@ -1160,7 +1160,7 @@ impl DrawingEditor {
         let can_rotate = self.view_rotation_editable(props);
         let rev = props.rot_reverse;
         let rotation = h_flex()
-            .gap(px(6.))
+            .gap(noshape_ui::spaced(6.))
             .child(crate::ui_script::mark(div().w(px(120.)).flex_none().when(!can_rotate, |d| d.opacity(noshape_ui::greyed(0.5))), || "field:Rotation angle".into()).child(field(&props.rotation)))
             .child(
                 div()
@@ -1171,7 +1171,7 @@ impl DrawingEditor {
                     .items_center()
                     .justify_center()
                     .border_1()
-                    .border_color(gpui_kit::rgb(0xd3d7d9))
+                    .border_color(noshape_ui::role::border_frame())
                     .map(noshape_ui::pane_button)
                     .when(rev, |d| d.bg(gpui_kit::rgb(0xd4e8f8)))
                     .when(!can_rotate, |d| d.opacity(noshape_ui::faded(0.5)))
@@ -1234,7 +1234,7 @@ impl DrawingEditor {
             // Live (dom asb-d-view-properties): "Threshold" and its tooltip.
             // (Its unit beside it, as Insert view's: live2 drw-view-properties-simplification-absolute s4 "Threshold", "in".)
             let unit = crate::drawing_insert::simplification_text(eff, self.drawing.units_mm).split_once(' ').map(|(_, u)| u.to_string()).unwrap_or_default();
-            rows.push(row("Threshold", h_flex().id("vp-simp-threshold").gap(px(4.)).tooltip(crate::ui::tooltip("Simplification threshold: Features below this value will be simplified")).child(div().flex_1().child(field(&props.simp_value))).child(div().text_size(px(13.33)).child(unit)).into_any_element()));
+            rows.push(row("Threshold", h_flex().id("vp-simp-threshold").gap(noshape_ui::spaced(4.)).tooltip(crate::ui::tooltip("Simplification threshold: Features below this value will be simplified")).child(div().flex_1().child(field(&props.simp_value))).child(div().text_size(noshape_ui::text_step(13.33)).child(unit)).into_any_element()));
         }
         // The panel's texts as live's recorder reads them (dom asbv-view-properties-right-projected: labels and each
         // list's options).
@@ -1420,7 +1420,7 @@ impl DrawingEditor {
                             this.redraw(cx);
                         }))),
                 )
-                .child(v_flex().p(px(3.)).pb(px(6.)).children(rows))
+                .child(v_flex().p(noshape_ui::spaced(3.)).pb(noshape_ui::spaced(6.)).children(rows))
                 .into_any_element(),
         )
     }

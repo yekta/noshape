@@ -148,9 +148,9 @@ impl AssemblyView {
         // Live 1.222: 32 px buttons 2 px apart (34 px pitch, as the Part
         // Studio's toolbar).
         if self.ui.tb_custom.is_none() {
-            return h_flex().gap(px(2.)).children(tools).into_any_element();
+            return h_flex().gap(noshape_ui::spaced(2.)).children(tools).into_any_element();
         }
-        let mut row = h_flex().gap(px(2.));
+        let mut row = h_flex().gap(noshape_ui::spaced(2.));
         for (el, id) in tools.into_iter().zip(ids) {
             let Some(one) = TOOLSETS[set].iter().find(|t| **t == id) else { continue };
             row = row.child(crate::toolbar_customize::tool(el, std::slice::from_ref(one), crate::assets::icon_path(tool_info(id).1), cx));

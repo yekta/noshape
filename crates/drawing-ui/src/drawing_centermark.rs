@@ -152,14 +152,14 @@ impl DrawingEditor {
                 .id(id)
                 .map(|d| crate::ui_script::mark(d, || format!("tab:{label}")))
                 .h(noshape_ui::md(26.))
-                .px(px(9.))
+                .px(noshape_ui::spaced(9.))
                 .flex()
                 .items_center()
-                .text_size(px(13.33))
+                .text_size(noshape_ui::text_step(13.33))
                 .cursor_pointer()
                 .border_b_1()
-                .when(on, |e| e.border_b_2().border_color(pal.accent).text_color(pal.emphasis).font_weight(FontWeight::MEDIUM))
-                .when(!on, |e| e.border_color(gpui_kit::rgb(0xdddddd)).text_color(pal.text))
+                .when(on, |e| e.border_b_2().border_color(pal.accent).text_color(pal.emphasis).font_weight(noshape_ui::medium()))
+                .when(!on, |e| e.border_color(noshape_ui::role::border_divider()).text_color(pal.text))
                 .map(|d| noshape_ui::pane_tab(d, on))
                 .child(label)
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
@@ -188,7 +188,7 @@ impl DrawingEditor {
             }
             serde_json::json!({ "kind": "drawing-panel", "title": "Centermark", "text": text })
         });
-        let mut body = v_flex().p(px(3.)).child(h_flex().map(|d| noshape_ui::tabs_at(d, 0.)).child(tab("cm-single", "Single", 0, cx)).child(tab("cm-circ", "Circular", 1, cx)).child(tab("cm-lin", "Linear", 2, cx)));
+        let mut body = v_flex().p(noshape_ui::spaced(3.)).child(h_flex().map(|d| noshape_ui::tabs_at(d, 0.)).child(tab("cm-single", "Single", 0, cx)).child(tab("cm-circ", "Circular", 1, cx)).child(tab("cm-lin", "Linear", 2, cx)));
         match d.mode {
             1 => {
                 body = body
@@ -201,9 +201,9 @@ impl DrawingEditor {
             _ => {}
         }
         // Entities to include: a chip per circle (live 2146).
-        let mut field = v_flex().mx(noshape_ui::inset(4.)).my(px(3.)).p(px(3.)).border_1().border_color(pal.accent).bg(gpui_kit::rgb(0xe8f1fb)).map(|d| noshape_ui::pane_picks(d, true)).text_size(px(12.)).child("Entities to include");
+        let mut field = v_flex().mx(noshape_ui::inset(4.)).my(noshape_ui::spaced(3.)).p(noshape_ui::spaced(3.)).border_1().border_color(pal.accent).bg(gpui_kit::rgb(0xe8f1fb)).map(|d| noshape_ui::pane_picks(d, true)).text_size(noshape_ui::text_step(12.)).child("Entities to include");
         for i in 0..d.picks.len() {
-            field = field.child(h_flex().h(noshape_ui::md(22.)).gap(px(6.)).map(noshape_ui::pane_pick).child(format!("Circle/ellipse/arc {}", i + 1)).child(div().id(("cm-x", i)).cursor_pointer().map(noshape_ui::take_out).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+            field = field.child(h_flex().h(noshape_ui::md(22.)).gap(noshape_ui::spaced(6.)).map(noshape_ui::pane_pick).child(format!("Circle/ellipse/arc {}", i + 1)).child(div().id(("cm-x", i)).cursor_pointer().map(noshape_ui::take_out).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                 if let Some(d) = &mut this.centermark_dlg
                     && i < d.picks.len()
                 {

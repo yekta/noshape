@@ -366,7 +366,7 @@ impl VarCompletion {
         let pal = p();
         let last = self.rows().saturating_sub(1);
         let highlighted = self.highlighted();
-        let (text, faint, active) = (rgb(0x333333), rgb(0x666666), rgb(0xb2ddf6));
+        let (text, faint, active) = (noshape_ui::role::text_primary(), noshape_ui::role::text_secondary(), noshape_ui::role::accent_outline());
         let on_pick = std::rc::Rc::new(on_pick);
         let names = self.row_names();
         let row = |id: SharedString, i: usize, icon: &str| {
@@ -375,15 +375,15 @@ impl VarCompletion {
                 .id(id)
                 .map(|d| crate::ui_script::mark(d, || format!("list_row:{}", names.get(i).map_or("", String::as_str))))
                 .h(px(31.))
-                .p(px(4.))
-                .gap(px(5.))
+                .p(noshape_ui::spaced(4.))
+                .gap(noshape_ui::spaced(5.))
                 .when(i == 0, |d| d.rounded_t(px(MENU_RADIUS - 1.)))
                 .when(i == last, |d| d.rounded_b(px(MENU_RADIUS - 1.)))
                 .when(Some(i) == highlighted, |d| d.bg(active))
                 .map(noshape_ui::menu_row)
                 .when(Some(i) != highlighted, |d| d.hover(|d| d.bg(pal.row_hover)))
                 .cursor_pointer()
-                .text_size(px(14.))
+                .text_size(noshape_ui::text_step(14.))
                 .text_color(text)
                 .child(crate::ui::glyph(icon, 15., text))
                 .on_mouse_down(MouseButton::Left, move |_, window, cx| {
@@ -396,7 +396,7 @@ impl VarCompletion {
             match e {
                 Entry::Variable(name) => {
                     let value = variables.get(name).map(|q| shown_value(*q, units)).unwrap_or_default();
-                    row(id, i, "variable").justify_between().child(div().flex_1().child(format!("#{name}"))).child(div().px(px(4.)).italic().text_color(faint).child(value))
+                    row(id, i, "variable").justify_between().child(div().flex_1().child(format!("#{name}"))).child(div().px(noshape_ui::spaced(4.)).italic().text_color(faint).child(value))
                 }
                 // Live wf37: "(f) max(x,y)", the arguments close up to their commas.
                 Entry::Function(name, args) => {
@@ -422,9 +422,9 @@ impl VarCompletion {
                     .debug_selector(|| "var-complete".into())
                     .min_w(px(154.))
                     .max_w(px(320.))
-                    .bg(rgb(0xffffff))
+                    .bg(noshape_ui::role::surface_panel())
                     .border_1()
-                    .border_color(rgb(0xd7d7d7))
+                    .border_color(noshape_ui::role::border_subtle())
                     .rounded(px(MENU_RADIUS))
                     .map(noshape_ui::page_menu)
                     .child(

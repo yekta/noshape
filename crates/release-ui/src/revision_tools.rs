@@ -113,7 +113,7 @@ impl Render for RevisionToolsView {
                 cx.notify();
             })
         });
-        let bullet = |t: &'static str| h_flex().pl(noshape_ui::room(18.)).gap(noshape_ui::room(10.)).child(div().size(px(5.)).rounded_full().bg(pal.text)).child(t);
+        let bullet = |t: &'static str| h_flex().pl(noshape_ui::room(18.)).gap(noshape_ui::room(10.)).child(div().size(px(5.)).rounded(noshape_ui::round()).bg(pal.text)).child(t);
         // A part number with no revisions: no table, no message, no Reset button (live revtools-1121).
         let table = self.found.as_ref().filter(|(_, _, rows)| !rows.is_empty()).map(|(number, kind, rows)| {
             let cell = |w: f32, t: SharedString| div().w(px(w)).flex_none().px(noshape_ui::room(6.)).truncate().child(t);
@@ -136,7 +136,7 @@ impl Render for RevisionToolsView {
             });
             let can_reset = rows.iter().any(|r| !r.revision.re_releasable);
             v_flex()
-                .mt(px(36.))
+                .mt(noshape_ui::spaced(36.))
                 .text_size(noshape_ui::text_step(14.))
                 .text_color(pal.text)
                 .child(header)
@@ -164,7 +164,7 @@ impl Render for RevisionToolsView {
                         .child(bullet("Obsolete all previous revisions related to the previous object type and part number"))
                         .child(bullet("Allow the part number to be released again with a new object type"))
                         .child(label("Part number:"))
-                        .child(gpui_kit::base::input::input_frame(div().w(px(FIELD_W)).h(noshape_ui::item_height(32.)).border_1().rounded(noshape_ui::corner(4.)).border_color(rgb(0xcccccc)).flex().items_center().map(noshape_ui::input_box).child(Input::new(&self.part_number).appearance(false).px(noshape_ui::room(9.)))))
+                        .child(gpui_kit::base::input::input_frame(div().w(px(FIELD_W)).h(noshape_ui::item_height(32.)).border_1().rounded(noshape_ui::corner(4.)).border_color(noshape_ui::role::border_field()).flex().items_center().map(noshape_ui::input_box).child(Input::new(&self.part_number).appearance(false).px(noshape_ui::room(9.)))))
                         .child(label("Object type:"))
                         .child(div().w(px(FIELD_W)).child(select))
                         .child(h_flex().mt(noshape_ui::room(14.)).child(os::primary_button("revtools-find", "Find revisions").disabled(!can_find).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.find(cx)))))

@@ -1438,8 +1438,8 @@ impl FeatureDialog {
             col = col.child(
                 h_flex()
                     .h(noshape_ui::md(28.))
-                    .child(div().px(px(5.)).flex_none().text_size(px(12.)).text_color(pal.text_muted).child(label))
-                    .child(div().flex_1().min_w_0().child(Input::new(&st).text_size(px(13.33)).xsmall())),
+                    .child(div().px(noshape_ui::spaced(5.)).flex_none().text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).child(label))
+                    .child(div().flex_1().min_w_0().child(Input::new(&st).text_size(noshape_ui::text_step(13.33)).xsmall())),
             );
         }
         // Fit: Standard ▸ Fit type ▸ Hole class ▸ Shaft class.
@@ -1473,11 +1473,11 @@ impl FeatureDialog {
                     .w(px(60.))
                     .flex_none()
                     .h_full()
-                    .px(px(5.))
-                    .pb(px(2.))
+                    .px(noshape_ui::spaced(5.))
+                    .pb(noshape_ui::spaced(2.))
                     .justify_center()
                     .items_end()
-                    .text_size(px(11.))
+                    .text_size(noshape_ui::text_step(11.))
                     .line_height(px(9.9))
                     .text_color(pal.text)
                     .opacity(noshape_ui::muted(0.5))
@@ -1545,9 +1545,9 @@ impl FeatureDialog {
             .cursor_pointer()
             .tooltip(crate::ui::tooltip(if on { "Done reordering" } else { "Reorder items" }))
             .child(if on {
-                div().text_size(px(11.)).font_weight(noshape_ui::bold()).text_color(gpui_kit::rgb(0xaaaaaa)).child("DONE").into_any_element()
+                div().text_size(noshape_ui::text_step(11.)).font_weight(noshape_ui::bold()).text_color(gpui_kit::rgb(0xaaaaaa)).child("DONE").into_any_element()
             } else {
-                crate::ui::glyph("reorder-items-button", 16., gpui_kit::rgb(0x888888)).into_any_element()
+                crate::ui::glyph("reorder-items-button", 16., noshape_ui::role::text_quiet()).into_any_element()
             })
             .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                 cx.stop_propagation();
@@ -1570,7 +1570,7 @@ impl FeatureDialog {
             .flex_none()
             .items_center()
             .justify_center()
-            .gap(px(2.))
+            .gap(noshape_ui::spaced(2.))
             .cursor(CursorStyle::ResizeUpDown)
             .child(line())
             .child(line())
@@ -2687,7 +2687,7 @@ impl FeatureDialog {
     fn render_create_variable(&mut self, window: &Window, cx: &mut Context<Self>) -> AnyElement {
         let pal = p();
         let Some(c) = &self.create_var else { return div().into_any_element() };
-        let blue = gpui_kit::rgb(0x1651b0);
+        let blue = noshape_ui::role::accent_fill();
         let tab = |id: SharedString, label: &'static str, on: bool, w: f32| {
             div()
                 .id(id)
@@ -2697,9 +2697,9 @@ impl FeatureDialog {
                 .items_center()
                 .justify_center()
                 .cursor_pointer()
-                .text_size(px(12.))
-                .when(on, |d| d.font_weight(FontWeight::MEDIUM).text_color(blue).border_b_2().border_color(blue))
-                .when(!on, |d| d.text_color(pal.text).border_b_1().border_color(gpui_kit::rgb(0xd7d7d7)))
+                .text_size(noshape_ui::text_step(12.))
+                .when(on, |d| d.font_weight(noshape_ui::medium()).text_color(blue).border_b_2().border_color(blue))
+                .when(!on, |d| d.text_color(pal.text).border_b_1().border_color(noshape_ui::role::border_subtle()))
                 .map(|d| noshape_ui::pane_tab(d, on))
                 .child(label)
         };
@@ -2746,17 +2746,17 @@ impl FeatureDialog {
                 .id(SharedString::from(format!("cv-row-{label}")))
                 .h(noshape_ui::md(26.))
                 .w(noshape_ui::row_width(194.))
-                .child(div().flex_none().pl(noshape_ui::inset(5.)).pr(px(5.)).text_size(px(12.)).text_color(gpui_kit::rgb(0x666666)).child(label))
+                .child(div().flex_none().pl(noshape_ui::inset(5.)).pr(noshape_ui::spaced(5.)).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary()).child(label))
                 .child(gpui_kit::base::input::input_frame(
                     div()
                         .flex_1()
                         .min_w_0()
                         .border_b_1()
-                        .border_color(if err.is_some() { pal.error_outline } else { gpui_kit::rgb(0xd7d7d7) })
+                        .border_color(if err.is_some() { pal.error_outline } else { noshape_ui::role::border_subtle() })
                         .when(err.is_some(), |d| d.bg(pal.error_fill))
                         .relative()
-                        .child(div().when(converted.is_some(), |d| d.opacity(0.)).child(Input::new(st).small().appearance(false).text_size(px(13.33))))
-                        .when_some(converted, |d, t| d.child(div().absolute().inset_0().flex().items_center().text_size(px(13.33)).child(t))),
+                        .child(div().when(converted.is_some(), |d| d.opacity(0.)).child(Input::new(st).small().appearance(false).text_size(noshape_ui::text_step(13.33))))
+                        .when_some(converted, |d, t| d.child(div().absolute().inset_0().flex().items_center().text_size(noshape_ui::text_step(13.33)).child(t))),
                 ))
                 .when_some(err, |d, e| d.tooltip(crate::ui::tooltip(e)))
         };
@@ -2777,7 +2777,7 @@ impl FeatureDialog {
             .id("create-variable")
             .debug_selector(|| "create-variable".into())
             .occlude()
-            .bg(gpui_kit::rgb(0xffffff))
+            .bg(noshape_ui::role::surface_panel())
             .shadow_md()
             .map(|d| noshape_ui::narrow_popup(d, 220.))
             .text_color(pal.text)
@@ -3429,7 +3429,7 @@ impl FeatureDialog {
                 (0..depth).rev().fold(row, |r, level| {
                     div()
                         .relative()
-                        .pl(px(20.))
+                        .pl(noshape_ui::spaced(20.))
                         .child(div().absolute().left(px(8.)).top_0().bottom_0().w(px(1.)).bg(p().border))
                         .when(level >= next, |d| d.child(noshape_ui::group_tick(div().absolute().left(px(3.)).bottom_0().w(px(10.)).h(px(1.)).bg(p().border))))
                         .child(r)
@@ -3456,7 +3456,7 @@ impl FeatureDialog {
                 .cursor_pointer()
                 .border_b_1()
                 .border_color(hsla(0., 0., 0., 0.))
-                .when(!noshape_ui::floating(), |d| d.hover(|d| d.bg(gpui_kit::rgb(0xeaeaea))))
+                .when(!noshape_ui::floating(), |d| d.hover(|d| d.bg(noshape_ui::role::surface_band())))
                 .map(|d| noshape_ui::pane_flip(d, false))
                 // Live (dom dialog-*.txt): flip icons are 20 x 19 svgs, the sprite at 19 px.
                 .child(crate::assets::icon(icon, 19., cx))
@@ -3474,7 +3474,7 @@ impl FeatureDialog {
             let cur = matches!(this.get_value(&fpath), Some(ParamValue::Bool(true)));
             this.set_value(&fpath, ParamValue::Bool(!cur), cx);
         }));
-        let mut row = h_flex().ml(px(-2.)).h(noshape_ui::md(28.)).items_end().child(Self::tab_stop_element(flip_btn, &flip_focus, Focus::Underline));
+        let mut row = h_flex().ml(noshape_ui::spaced(-2.)).h(noshape_ui::md(28.)).items_end().child(Self::tab_stop_element(flip_btn, &flip_focus, Focus::Underline));
         if let Some(a) = axis {
             let apath = match prefix {
                 None => a.id.to_string(),
@@ -3535,7 +3535,7 @@ impl FeatureDialog {
     /// checkboxes draw it on their box (`os_checkbox_focused`, so `Focus::Box`
     /// adds nothing here); the `?` link gets a ring.
     fn tab_stop_element(d: Stateful<Div>, h: &FocusHandle, look: Focus) -> Stateful<Div> {
-        let blue: Hsla = gpui_kit::rgb(0x1651b0).into();
+        let blue: Hsla = noshape_ui::role::accent_fill().into();
         // Undo / Redo do nothing while a checkbox has the keyboard (live 1990 1.13: one just clicked); on a button they
         // step the dialog (live2 ev1212-extrude-edit-undo-in-dialog: Tab from Depth onto its tolerance button).
         let d = d.track_focus(h);
@@ -3559,8 +3559,8 @@ impl FeatureDialog {
         let on = self.update_references_shown()?;
         let form = &noshape_ui::t().form;
         let focus = self.tab_stop("cb:name", cx);
-        let cb = crate::ui::os_checkbox_focused(SharedString::from("var-update-refs"), div().flex_1().min_w_0().mr(px(6.)).truncate().child("Update all references"), on, focus.is_focused(window))
-            .rounded(px(2.))
+        let cb = crate::ui::os_checkbox_focused(SharedString::from("var-update-refs"), div().flex_1().min_w_0().mr(noshape_ui::spaced(6.)).truncate().child("Update all references"), on, focus.is_focused(window))
+            .rounded(noshape_ui::corner(2.))
             .debug_selector(|| "var-update-refs".into())
             .on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
                 if let Some((_, on)) = &mut this.var_rename {
@@ -3697,11 +3697,11 @@ impl FeatureDialog {
                         .justify_center()
                         .rounded(noshape_ui::corner(5.25))
                         .border_1()
-                        .border_color(gpui_kit::rgb(0xaaaaaa))
+                        .border_color(noshape_ui::role::border_control())
                         .bg(pal.panel)
                         .hover(|d| d.bg(pal.panel_hover))
                         .cursor_pointer()
-                        .text_size(px(14.))
+                        .text_size(noshape_ui::text_step(14.))
                         .text_color(pal.text_muted)
                         .map(noshape_ui::pane_button)
                         .child(crate::ui::spec_text(spec.label))
@@ -3726,7 +3726,7 @@ impl FeatureDialog {
                     button(c, cpath, cx)
                 });
                 let first = button(s, path.to_string(), cx);
-                h_flex().w_full().px(px(1.)).py(px(3.)).gap(px(6.)).child(first).children(second).into_any_element()
+                h_flex().w_full().px(noshape_ui::spaced(1.)).py(noshape_ui::spaced(3.)).gap(noshape_ui::spaced(6.)).child(first).children(second).into_any_element()
             }
             ParamKind::Bool { .. } if s.hints.has(Hints::GROUP_LABEL) => {
                 // A plain collapsible group title (live variable.fs "Axis
@@ -3742,7 +3742,7 @@ impl FeatureDialog {
                     off.set(s.id, ParamValue::Bool(false));
                     q.is_visible(&open) && !q.is_visible(&off) && self.field_error(q.id).is_some()
                 });
-                let color = if error { gpui_kit::rgb(0xaa252d) } else { gpui_kit::rgb(0x666666) };
+                let color = if error { gpui_kit::rgb(0xaa252d) } else { noshape_ui::role::text_secondary() };
                 h_flex()
                     .id(SharedString::from(format!("grp-{path}")))
                     .map(|d| crate::ui_script::mark(d, || format!("group:{}", crate::i18n::spec(s.label))))
@@ -3752,8 +3752,8 @@ impl FeatureDialog {
                     .min_h(px(self.live_h(LIVE_CHECKBOX_ROW)))
                     .when(noshape_ui::labels_above(), |d| d.flex_row_reverse().justify_end())
                     .cursor_pointer()
-                    .child(div().w(px(20.)).flex_none().flex().justify_center().child(crate::ui::glyph(if on { "expander-down" } else { "expander-right" }, 14., if error { color } else { gpui_kit::rgb(0x555555) })))
-                    .child(div().when(!noshape_ui::labels_above(), |d| d.px(px(2. + form.bleed))).py(px(5.)).text_size(px(13.33)).line_height(px(17.33)).text_color(color).child(crate::ui::spec_text(s.label)))
+                    .child(div().w(px(20.)).flex_none().flex().justify_center().child(crate::ui::glyph(if on { "expander-down" } else { "expander-right" }, 14., if error { color } else { noshape_ui::role::text_label() })))
+                    .child(div().when(!noshape_ui::labels_above(), |d| d.px(px(2. + form.bleed))).py(noshape_ui::spaced(5.)).text_size(noshape_ui::text_step(13.33)).line_height(px(17.33)).text_color(color).child(crate::ui::spec_text(s.label)))
                     .on_mouse_down(MouseButton::Left, cx.listener(|this, _: &MouseDownEvent, _, _| this.keyboard_left = true))
                     .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.set_value(&path_s, ParamValue::Bool(!on), cx)))
                     .into_any_element()
@@ -3784,7 +3784,7 @@ impl FeatureDialog {
                         .flex()
                         .justify_center()
                         .cursor_pointer()
-                        .child(crate::ui::glyph(if on && !collapsed { "expander-down" } else { "expander-right" }, 14., if error { pal.error } else if on { gpui_kit::rgb(0x666666) } else { pal.border }))
+                        .child(crate::ui::glyph(if on && !collapsed { "expander-down" } else { "expander-right" }, 14., if error { pal.error } else if on { noshape_ui::role::text_secondary() } else { pal.border }))
                         .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                             cx.stop_propagation();
                             if !this.collapsed_groups.remove(&path_c) {
@@ -3823,13 +3823,13 @@ impl FeatureDialog {
                         let label = div().debug_selector({
                             let sel = format!("cbl-{path}");
                             move || sel
-                        }).min_w_0().when(after_name.is_none(), |d| d.flex_1().mr(px(6.))).truncate().child(crate::ui::spec_text(s.label));
+                        }).min_w_0().when(after_name.is_none(), |d| d.flex_1().mr(noshape_ui::spaced(6.))).truncate().child(crate::ui::spec_text(s.label));
                         let label = match after_name {
                             None => label.into_any_element(),
                             Some(arrow) => h_flex().w_full().child(label).child(arrow).into_any_element(),
                         };
                         let cb = crate::ui::os_checkbox_focused(SharedString::from(format!("cb-{path}")), label, on, focus.is_focused(window))
-                            .rounded(px(2.))
+                            .rounded(noshape_ui::corner(2.))
                             .flex_shrink(1.)
                             .min_w_0()
                             .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| toggle(this, cx)));
@@ -3952,7 +3952,7 @@ impl FeatureDialog {
                     let cur_shown = options.iter().find(|(id, _)| *id == cur.as_str()).map(|(_, l)| crate::i18n::spec(l)).unwrap_or_default();
                     // Live's runner clicks a dropdown by its label too (fr58-corner-butt: "Default corner type" opens its list).
                     let field_name = format!("field:{}", crate::i18n::spec(s.label));
-                    let dd = div().id(SharedString::from(format!("sel-{path}"))).map(|d| crate::ui_script::mark_first(d, || format!("dropdown:{cur_shown}"))).map(|d| crate::ui_script::mark_first(d, || field_name)).flex_1().min_w_0().when(icon_row, |d| d.mt(px(3.))).tooltip(crate::ui::user_tooltip(crate::i18n::spec(s.label))).child(dd);
+                    let dd = div().id(SharedString::from(format!("sel-{path}"))).map(|d| crate::ui_script::mark_first(d, || format!("dropdown:{cur_shown}"))).map(|d| crate::ui_script::mark_first(d, || field_name)).flex_1().min_w_0().when(icon_row, |d| d.mt(noshape_ui::spaced(3.))).tooltip(crate::ui::user_tooltip(crate::i18n::spec(s.label))).child(dd);
                     if noshape_ui::labels_above() {
                         let name = s.hints.has(Hints::SHOW_LABEL).then(|| crate::ui::spec_text(s.label).into_any_element());
                         return Some(noshape_ui::form_field(name, None, dd, flips).into_any_element());
@@ -3961,7 +3961,7 @@ impl FeatureDialog {
                     // first 194 px column flush with its left edge (the body has 2 px
                     // padding); flips sit in the 26 px right column.
                     // Live: a 28 px row, the 26 px select on its top line.
-                    let mut row = h_flex().mx(px(-2.)).min_h(px(if icon_row { 31. } else { 28. })).items_start().when(flips.is_empty(), |d| d.pr(px(26.)));
+                    let mut row = h_flex().mx(noshape_ui::spaced(-2.)).min_h(px(if icon_row { 31. } else { 28. })).items_start().when(flips.is_empty(), |d| d.pr(noshape_ui::spaced(26.)));
                     // Live (dom/dialog-chamfer.txt): label and select wrap like
                     // inline boxes. When the label (12 px, 5 px padding) and
                     // the current value (14 px, 6 + 20 px padding) don't fit
@@ -3978,7 +3978,7 @@ impl FeatureDialog {
                         return Some(
                             v_flex()
                                 .w_full()
-                                .child(div().mx(px(-2.)).px(px(5.)).pt(px(7.)).text_size(px(12.)).line_height(px(16.)).text_color(pal.text_muted).child(crate::ui::spec_text(s.label)))
+                                .child(div().mx(noshape_ui::spaced(-2.)).px(noshape_ui::spaced(5.)).pt(noshape_ui::spaced(7.)).text_size(noshape_ui::text_step(12.)).line_height(px(16.)).text_color(pal.text_muted).child(crate::ui::spec_text(s.label)))
                                 // Live: label 23 px + the select's 25 px box (48; the
                                 // 26 px select overflows it by 1).
                                 .child(row.min_h(noshape_ui::md(25.)).h(noshape_ui::md(25.)).child(dd).children(flips))
@@ -3991,7 +3991,7 @@ impl FeatureDialog {
                         row = row.child(match param_icon(self.ty.id, s.id) {
                             Some(icon) => div().flex_none().child(crate::assets::icon(icon, 26., cx)).into_any_element(),
                             // Live: the label's baseline is the value's (label 7 px down).
-                            None => div().px(px(5.)).pt(px(7.)).max_w(px(110.)).flex_none().text_size(px(12.)).text_color(pal.text_muted).truncate().child(crate::ui::spec_text(s.label)).into_any_element(),
+                            None => div().px(noshape_ui::spaced(5.)).pt(noshape_ui::spaced(7.)).max_w(px(110.)).flex_none().text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).truncate().child(crate::ui::spec_text(s.label)).into_any_element(),
                         });
                     }
                     row.child(dd).children(flips).into_any_element()
@@ -4039,7 +4039,7 @@ impl FeatureDialog {
                         } else {
                             // Live (extrude-01): the icon's ink 8 px under the row top, 5 px after the field and before the
                             // 26 px right column.
-                            d.mt(px(6. + icon_dy)).ml(px(5.)).mr(px(4.)).size(px(20.)).flex_none().rounded(px(noshape_ui::t().radius.control)).when(on, |d| d.bg(gpui_kit::rgb(0xeaeaea))).when(!on, |d| d.hover(|d| d.bg(pal.panel_hover)))
+                            d.mt(px(6. + icon_dy)).ml(noshape_ui::spaced(5.)).mr(noshape_ui::spaced(4.)).size(px(20.)).flex_none().rounded(px(noshape_ui::t().radius.control)).when(on, |d| d.bg(noshape_ui::role::surface_band())).when(!on, |d| d.hover(|d| d.bg(pal.panel_hover)))
                         })
                         .child(crate::assets::icon("tolerance", 20., cx))
                         .tooltip(crate::ui::tooltip("Tolerance options"))
@@ -4064,7 +4064,7 @@ impl FeatureDialog {
                         .flex()
                         .items_center()
                         .justify_center()
-                        .child(crate::ui::glyph(if tol_shown { "expander-down" } else { "expander-right" }, 14., if enabled { gpui_kit::rgb(0x666666) } else { pal.border }))
+                        .child(crate::ui::glyph(if tol_shown { "expander-down" } else { "expander-right" }, 14., if enabled { noshape_ui::role::text_secondary() } else { pal.border }))
                         .when(enabled, |d| {
                             d.cursor_pointer().on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                                 if !this.tol_open.remove(&key) {
@@ -4084,8 +4084,8 @@ impl FeatureDialog {
                     noshape_ui::form_field(Some(name), expander.map(IntoElement::into_any_element), e, tol_btn.map(IntoElement::into_any_element).into_iter().chain(flips).collect())
                 } else {
                     h_flex()
-                        .mr(px(-1.))
-                        .ml(px(-2.))
+                        .mr(noshape_ui::spaced(-1.))
+                        .ml(noshape_ui::spaced(-2.))
                         .min_h(px(26. + 3. * icon_dy))
                         .items_start()
                         .children(expander)
@@ -4093,7 +4093,7 @@ impl FeatureDialog {
                         // instead of their label.
                         .child(match param_icon(self.ty.id, s.id) {
                             Some(icon) => div().flex_none().child(crate::assets::icon(icon, 26., cx)).into_any_element(),
-                            None => div().pl(px(5.)).pr(px(5.)).pt(px(6.)).max_w(px(125.)).flex_none().text_size(px(12.)).text_color(pal.text_muted).truncate().child(crate::ui::spec_text(s.label)).into_any_element(),
+                            None => div().pl(noshape_ui::spaced(5.)).pr(noshape_ui::spaced(5.)).pt(noshape_ui::spaced(6.)).max_w(px(125.)).flex_none().text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).truncate().child(crate::ui::spec_text(s.label)).into_any_element(),
                         })
                         // Live: the value's baseline 1 px under the label's, the
                         // underline on the row's bottom line.
@@ -4102,7 +4102,7 @@ impl FeatureDialog {
                         .child(div().flex_1().min_w_0().pt(px(4. + icon_dy)).child(e))
                         .children(tol_btn)
                         // The first column is 194 px; flips sit in the 26 px right one.
-                        .when(flips.is_empty(), |d| d.pr(px(26.)))
+                        .when(flips.is_empty(), |d| d.pr(noshape_ui::spaced(26.)))
                         .children(flips)
                 };
                 match tol {
@@ -4169,11 +4169,11 @@ impl FeatureDialog {
                             } else {
                                 d.w_full()
                                     .h(px(24.))
-                                    .pl(px(6.))
-                                    .pr(px(4.))
-                                    .when(row % 2 == 1, |d| d.bg(with_alpha(gpui_kit::rgb(0xffffff), 0.35)))
-                                    .text_size(px(13.33))
-                                    .text_color(if missing { pal.error } else if later { gpui_kit::rgb(0xcccccc) } else if active { gpui_kit::rgb(0x555555) } else { pal.text_muted })
+                                    .pl(noshape_ui::spaced(6.))
+                                    .pr(noshape_ui::spaced(4.))
+                                    .when(row % 2 == 1, |d| d.bg(with_alpha(noshape_ui::role::surface_panel(), 0.35)))
+                                    .text_size(noshape_ui::text_step(13.33))
+                                    .text_color(if missing { pal.error } else if later { noshape_ui::role::border_field() } else if active { noshape_ui::role::text_label() } else { pal.text_muted })
                             })
                             .when(later, |d| d.italic())
                             .child(div().min_w_0().when(!above || reorder_on, |d| d.flex_1()).truncate().child(crate::ui::entity_text(label)))
@@ -4204,7 +4204,7 @@ impl FeatureDialog {
                                     // the field's border (extrude-03, sketch/01).
                                     .w(px(20.))
                                     .h(noshape_ui::sm(24.))
-                                    .mr(px(1.))
+                                    .mr(noshape_ui::spaced(1.))
                                     .flex()
                                     .items_center()
                                     .justify_center()
@@ -4215,7 +4215,7 @@ impl FeatureDialog {
                                     // (ink 12–19 px in from the row's right end), 1 px
                                     // under the row's middle.
                                     .w(px(24.))
-                                    .pl(px(2.))
+                                    .pl(noshape_ui::spaced(2.))
                                     .flex()
                                     .justify_center()
                                     .relative()
@@ -4297,12 +4297,12 @@ impl FeatureDialog {
                 let tip_error = if cs_open { None } else { self.query_field_error(path, &refs) };
                 let caption = noshape_ui::form_label()
                     .when(!above, |d| {
-                        d.px(px(6.))
+                        d.px(noshape_ui::spaced(6.))
                         // Live (dom/dialog-extrude-new): the empty field is 26 px
                         // with its border (label 24 px), #555 while active, #666
                         // otherwise (dom/dialog-circular-pattern "Axis of pattern").
-                        .when(empty, |d| d.pt(px(7.)).pb(px(4.)).text_size(px(12.)).line_height(px(13.)).text_color(gpui_kit::rgb(if active { 0x555555 } else { 0x666666 })))
-                        .when(!empty, |d| d.pt(px(7.)).text_size(px(10.)).line_height(px(9.)).text_color(pal.text_muted))
+                        .when(empty, |d| d.pt(noshape_ui::spaced(7.)).pb(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(12.)).line_height(px(13.)).text_color(gpui_kit::rgb(if active { 0x555555 } else { 0x666666 })))
+                        .when(!empty, |d| d.pt(noshape_ui::spaced(7.)).text_size(noshape_ui::text_step(10.)).line_height(px(9.)).text_color(pal.text_muted))
                     })
                     // Live empty-query-1211: an invalid field's label is red while it is active.
                     .when(active && tip_error.is_some(), |d| d.text_color(pal.text_invalid))
@@ -4346,13 +4346,13 @@ impl FeatureDialog {
                                     }))
                                 // Live (feel/mirror 33, 37): filled, a field with the mate connector button beside it is
                                 // 1 px taller (43 px with its border; Entities to mirror beside nothing, 42).
-                                    .when(!empty && takes_mc, |d| d.pb(px(1.)))
+                                    .when(!empty && takes_mc, |d| d.pb(noshape_ui::spaced(1.)))
                                     .max_h(px(160.))
                                     .overflow_y_scroll()
-                                    .rounded(px(2.))
+                                    .rounded(noshape_ui::corner(2.))
                                     .border_1()
                                     .border_color(if error.is_some() { pal.error } else if active || cs_open { pal.accent } else { pal.border })
-                                    .bg(if active { pal.query_active } else if error.is_some() { gpui_kit::rgb(0xf9ebec) } else { pal.panel })
+                                    .bg(if active { pal.query_active } else if error.is_some() { noshape_ui::role::danger_soft() } else { pal.panel })
                             })
                             // A parameter with a description shows Onshape's
                             // expanding tooltip (live Derived › Locations: the
@@ -4507,7 +4507,7 @@ impl FeatureDialog {
                         .when(items == 0 && noshape_ui::floating(), |d| d.justify_center())
                         .map(|d| noshape_ui::group_box(d, active, active || inner_active, error))
                         .cursor_pointer()
-                        .child(div().debug_selector(|| format!("qh-{path}")).track_focus(&arr_focus).px(px(6.)).when(items == 0, |d| d.pt(px(6.)).pb(px(5.)).text_size(px(12.)).line_height(px(13.33))).when(items > 0, |d| d.pt(px(7.)).text_size(px(10.)).line_height(px(9.))).text_color(pal.text_muted).child(crate::ui::spec_text(s.label)));
+                        .child(div().debug_selector(|| format!("qh-{path}")).track_focus(&arr_focus).px(noshape_ui::spaced(6.)).when(items == 0, |d| d.pt(noshape_ui::spaced(6.)).pb(noshape_ui::spaced(5.)).text_size(noshape_ui::text_step(12.)).line_height(px(13.33))).when(items > 0, |d| d.pt(noshape_ui::spaced(7.)).text_size(noshape_ui::text_step(10.)).line_height(px(9.))).text_color(pal.text_muted).child(crate::ui::spec_text(s.label)));
                     // Arrays may be reordered (live: unless PREVENT_ARRAY_REORDER)
                     // once they have 2+ items: the reorder button and mode.
                     let can_reorder = items >= 2 && !s.hints.has(Hints::PREVENT_ARRAY_REORDER);
@@ -4541,7 +4541,7 @@ impl FeatureDialog {
                                 .items_center()
                                 .justify_center()
                                 .cursor_pointer()
-                                .child(crate::ui::glyph(if open { "expander-down" } else { "expander-right" }, 14., gpui_kit::rgb(0x555555)))
+                                .child(crate::ui::glyph(if open { "expander-down" } else { "expander-right" }, 14., noshape_ui::role::text_label()))
                                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                                     cx.stop_propagation();
                                     if rows {
@@ -4567,10 +4567,10 @@ impl FeatureDialog {
                         let row = h_flex()
                             .id(SharedString::from(format!("dq-{path}-{k}")))
                             .h(noshape_ui::sm(24.))
-                            .pl(px(6.))
-                            .pr(px(4.))
-                            .text_size(px(13.33))
-                            .text_color(if active { gpui_kit::rgb(0x555555) } else { pal.text_muted })
+                            .pl(noshape_ui::spaced(6.))
+                            .pr(noshape_ui::spaced(4.))
+                            .text_size(noshape_ui::text_step(13.33))
+                            .text_color(if active { noshape_ui::role::text_label() } else { pal.text_muted })
                             .children(expander)
                             .child(
                                 div()
@@ -4615,7 +4615,7 @@ impl FeatureDialog {
                                     // the field's border (extrude-03, sketch/01).
                                     .w(px(20.))
                                     .h(noshape_ui::sm(24.))
-                                    .mr(px(1.))
+                                    .mr(noshape_ui::spaced(1.))
                                     .flex()
                                     .items_center()
                                     .justify_center()
@@ -4623,7 +4623,7 @@ impl FeatureDialog {
                                         .group("field-x")
                                         // As a selection row's × (fillet-04).
                                         .w(px(24.))
-                                        .pl(px(2.))
+                                        .pl(noshape_ui::spaced(2.))
                                         .flex()
                                         .justify_center()
                                         .relative()
@@ -4640,7 +4640,7 @@ impl FeatureDialog {
                         if open {
                             let inner = self.render_params(item_specs, Some((arr_id, k)), window, cx);
                             // Clicks inside stay with the entry's own fields.
-                            field = field.child(v_flex().id(SharedString::from(format!("dqo-{path}-{k}"))).pl(px(20.)).pr(px(4.)).pb(px(4.)).children(inner).on_click(|_, _, cx| cx.stop_propagation()));
+                            field = field.child(v_flex().id(SharedString::from(format!("dqo-{path}-{k}"))).pl(noshape_ui::spaced(20.)).pr(noshape_ui::spaced(4.)).pb(noshape_ui::spaced(4.)).children(inner).on_click(|_, _, cx| cx.stop_propagation()));
                         }
                         if collapse {
                             field = field.child(div().h(px(2.)));
@@ -4658,11 +4658,11 @@ impl FeatureDialog {
                             .right(px(4.))
                             .w(px(34.))
                             .h(px(24.))
-                            .pt(px(4.))
+                            .pt(noshape_ui::spaced(4.))
                             .flex()
                             .justify_center()
-                            .text_size(px(10.5))
-                            .font_weight(gpui_kit::FontWeight::SEMIBOLD)
+                            .text_size(noshape_ui::text_step(10.5))
+                            .font_weight(noshape_ui::semibold())
                             .text_color(gpui_kit::rgba(0x00000080))
                             .cursor_pointer()
                             .child("CLEAR")
@@ -4701,8 +4701,8 @@ impl FeatureDialog {
                             .items_center()
                             .justify_center()
                             .cursor_pointer()
-                            .when(self.cs_target.as_deref() == Some(path), |d| d.bg(gpui_kit::rgb(0xeaeaea)))
-                            .when(!noshape_ui::floating(), |d| d.hover(|d| d.bg(gpui_kit::rgb(0xeaeaea))))
+                            .when(self.cs_target.as_deref() == Some(path), |d| d.bg(noshape_ui::role::surface_band()))
+                            .when(!noshape_ui::floating(), |d| d.hover(|d| d.bg(noshape_ui::role::surface_band())))
                             .map(|d| noshape_ui::pane_flip(d, self.cs_target.as_deref() == Some(path)))
                             .child(crate::assets::icon("create-selection", 20., cx))
                             .tooltip(crate::ui::tooltip("Create selection"))
@@ -4713,7 +4713,7 @@ impl FeatureDialog {
                                 cx.notify();
                             }))
                     });
-                    return Some(v_flex().w_full().child(h_flex().w_full().items_start().gap(px(2.)).px(px(1.)).pt(px(5.)).child(field).children(cs)).into_any_element());
+                    return Some(v_flex().w_full().child(h_flex().w_full().items_start().gap(noshape_ui::spaced(2.)).px(noshape_ui::spaced(1.)).pt(noshape_ui::spaced(5.)).child(field).children(cs)).into_any_element());
                 }
                 // Live (dialogs/fillet-12): a bordered box captioned with the
                 // array's name, its items, and a full-width "Add <item>" button.
@@ -4721,16 +4721,16 @@ impl FeatureDialog {
                 // non-coincident points.").
                 let blamed = self.field_error(arr_id).is_some();
                 let mut col = v_flex()
-                    .mx(px(1.))
-                    .mt(px(5.))
-                    .mb(px(5.))
-                    .p(px(4.))
-                    .gap(px(4.))
+                    .mx(noshape_ui::spaced(1.))
+                    .mt(noshape_ui::spaced(5.))
+                    .mb(noshape_ui::spaced(5.))
+                    .p(noshape_ui::spaced(4.))
+                    .gap(noshape_ui::spaced(4.))
                     .map(|d| noshape_ui::group_box(d, false, false, blamed))
                     .child(
                         h_flex()
                             .justify_between()
-                            .child(div().px(px(2.)).text_size(px(12.)).text_color(gpui_kit::rgb(0x555555)).child(crate::ui::spec_text(s.label)))
+                            .child(div().px(noshape_ui::spaced(2.)).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_label()).child(crate::ui::spec_text(s.label)))
                             // CLEAR ("Clear all items") once it holds an item (live 1722: Routing curve's Points; ec67-override s10:
                             // Edit curve's Points overrides).
                             .when(items > 0, |d| {
@@ -4738,10 +4738,10 @@ impl FeatureDialog {
                                     div()
                                         .id(SharedString::from(format!("clear-{path}")))
                                         .debug_selector(|| format!("clear-{path}"))
-                                        .px(px(4.))
-                                        .text_size(px(11.))
+                                        .px(noshape_ui::spaced(4.))
+                                        .text_size(noshape_ui::text_step(11.))
                                         .font_weight(noshape_ui::bold())
-                                        .text_color(gpui_kit::rgb(0x555555))
+                                        .text_color(noshape_ui::role::text_label())
                                         .cursor_pointer()
                                         .tooltip(crate::ui::tooltip("Clear all items"))
                                         .child("CLEAR")
@@ -4772,7 +4772,7 @@ impl FeatureDialog {
                     col = col.child(
                         v_flex()
                             .relative()
-                            .pl(px(6.))
+                            .pl(noshape_ui::spaced(6.))
                             .border_l_1()
                             .border_color(pal.border)
                             .child(
@@ -4782,11 +4782,11 @@ impl FeatureDialog {
                                     .child(
                                         h_flex()
                                             .id(SharedString::from(format!("fold-{path}-{k}")))
-                                            .gap(px(4.))
+                                            .gap(noshape_ui::spaced(4.))
                                             .cursor_pointer()
                                             .tooltip(crate::ui::tooltip(format!("{title} (click to {})", if closed { "expand" } else { "collapse" })))
                                             .child(crate::ui::glyph(if closed { "expander-right" } else { "expander-down" }, 10., pal.text))
-                                            .child(div().text_size(px(13.33)).text_color(pal.text_muted).child(title.clone()))
+                                            .child(div().text_size(noshape_ui::text_step(13.33)).text_color(pal.text_muted).child(title.clone()))
                                             .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                                                 if !this.closed_items.remove(&key) {
                                                     this.closed_items.insert(key.clone());
@@ -4960,7 +4960,7 @@ impl FeatureDialog {
                 .into_any_element()
         });
         // Live (qa5 DER1): 5 px under the field, as under a selection field.
-        v_flex().w_full().pb(px(5.)).child(field).children(update).into_any_element()
+        v_flex().w_full().pb(noshape_ui::spaced(5.)).child(field).children(update).into_any_element()
     }
 
     /// The Derived source as a reference value for the panel: `tab[#part,part]`,
@@ -5066,7 +5066,7 @@ impl FeatureDialog {
             let id = s.id;
             // No Tab stop, but Tab goes on from it after a press (live edit-curve-details-degree-points-spans s29).
             let from = self.tab_stops.entry(format!("ro:{path}")).or_insert_with(|| cx.focus_handle().tab_stop(false)).clone();
-            return Some(crate::ui_script::mark(div(), || self.script_field_name(s)).id(SharedString::from(format!("ro-{path}"))).track_focus(&from).debug_selector(|| format!("ro-{id}")).w_full().h(noshape_ui::sm(26.)).flex().items_center().justify_end().pr(px(4.)).border_b_1().border_color(noshape_ui::rule(gpui_kit::rgb(0xeeeeee))).text_size(px(13.33)).text_color(pal.text_faint).child(text)
+            return Some(crate::ui_script::mark(div(), || self.script_field_name(s)).id(SharedString::from(format!("ro-{path}"))).track_focus(&from).debug_selector(|| format!("ro-{id}")).w_full().h(noshape_ui::sm(26.)).flex().items_center().justify_end().pr(noshape_ui::spaced(4.)).border_b_1().border_color(noshape_ui::rule(noshape_ui::role::surface_well())).text_size(noshape_ui::text_step(13.33)).text_color(pal.text_faint).child(text)
                 // A press on it takes the keyboard from the dialog's field (live fields-helix-end-point-profiles-3 s5).
                 .on_mouse_down(MouseButton::Left, cx.listener(|this, _: &MouseDownEvent, _, _| this.keyboard_left = true))
                 .into_any_element());
@@ -5258,7 +5258,7 @@ impl FeatureDialog {
                         .when_some(text_tip, |d, t| d.tooltip(crate::ui::tooltip(t)))
                         // Live (dom/caret-inputs.json): `.os-param-number` / `.os-param-text` pad 3 px
                         // at the sides (numbers end 3 px from the right edge).
-                        .child(div().when(converted.is_some(), |d| d.opacity(0.)).child(Input::new(&state).small().appearance(false).text_size(px(13.33)).px(px(3.)).when(num.is_some() && noshape_ui::numbers_at_end(), |i| i.text_align(TextAlign::Right))))
+                        .child(div().when(converted.is_some(), |d| d.opacity(0.)).child(Input::new(&state).small().appearance(false).text_size(noshape_ui::text_step(13.33)).px(noshape_ui::spaced(3.)).when(num.is_some() && noshape_ui::numbers_at_end(), |i| i.text_align(TextAlign::Right))))
                         .when_some(converted, |d, c| {
                             // Live: hovering shows "Depth: 32.1 mm".
                             let tip = format!("{}: {c}", s.label);
@@ -5268,12 +5268,12 @@ impl FeatureDialog {
                                     .tooltip(crate::ui::tooltip(tip))
                                     .absolute()
                                     .inset_0()
-                                    .px(px(3.))
+                                    .px(noshape_ui::spaced(3.))
                                     .flex()
                                     .items_center()
                                     // Onshape right-aligns numbers.
                                     .when(noshape_ui::numbers_at_end(), |d| d.justify_end())
-                                    .text_size(px(13.33))
+                                    .text_size(noshape_ui::text_step(13.33))
                                     .text_color(pal.text)
                                     .cursor_text()
                                     .child(c)
@@ -5702,7 +5702,7 @@ impl Render for FeatureDialog {
                 // padding, its controls on the same line.
                 noshape_ui::form_foot(if sketch { 0. } else { 2. })
                     .when(sketch, |d| d.min_h(px(25.)))
-                    .text_size(px(13.33))
+                    .text_size(noshape_ui::text_step(13.33))
                     .text_color(pal.text_muted)
                     // Preview slider: before (left) to after (right) the feature.
                     // Features without a preview (Sketch; FeatureScript
@@ -5723,7 +5723,7 @@ impl Render for FeatureDialog {
                             // Live (dom/dialog-sketch-empty): in the Sketch
                             // dialog's 25 px footer the help sits 10 px down.
                             .top(noshape_ui::inset(if sketch { 1. } else { -2. }))
-                            .rounded_full()
+                            .rounded(noshape_ui::round())
                             .flex()
                             .items_center()
                             .justify_center()
@@ -5757,7 +5757,7 @@ impl Render for FeatureDialog {
                     FeatureStatus::Warning => crate::ui::AlertKind::Warning,
                     _ => crate::ui::AlertKind::Info,
                 };
-                d.child(div().p(px(4.)).child(crate::ui::alert(kind).text_size(px(12.)).child(div().flex_1().min_w_0().whitespace_normal().child(msg))))
+                d.child(div().p(noshape_ui::spaced(4.)).child(crate::ui::alert(kind).text_size(noshape_ui::text_step(12.)).child(div().flex_1().min_w_0().whitespace_normal().child(msg))))
             })
             .children(ref_panel)
     }

@@ -75,11 +75,11 @@ fn column_box(name: &str, caps: bool) -> Div {
         .items_center()
         .justify_center()
         .px(px(if noshape_ui::floating() { noshape_ui::t().space.sm } else { 5. }))
-        .bg(rgb(0xeeeeee))
+        .bg(noshape_ui::role::surface_well())
         .border_1()
         .border_color(rgb(0x333333))
         .text_size(noshape_ui::text_step(14.))
-        .font_weight(FontWeight::SEMIBOLD)
+        .font_weight(noshape_ui::semibold())
         .text_color(p().text)
         // Each a filled box; the line in the panel's colour keeps them apart.
         .when(noshape_ui::floating(), |d| {
@@ -120,7 +120,7 @@ pub fn template_list(t: &RevisionTemplate, on_saved: OnSaved, cx: &App) -> AnyEl
         .min_h(noshape_ui::item_height(34.))
         .px(px(side))
         .border_b_1()
-        .border_color(noshape_ui::rule(rgb(0xdddddd)))
+        .border_color(noshape_ui::rule(noshape_ui::role::border_divider()))
         .text_size(noshape_ui::text_step(14.))
         .font_weight(noshape_ui::bold())
         .text_color(pal.text)
@@ -218,8 +218,8 @@ impl Render for TemplateEditor {
                 .px(noshape_ui::room(10.))
                 .rounded(px(noshape_ui::t().radius.control))
                 .border_1()
-                .border_color(rgb(0xaaaaaa))
-                .bg(rgb(0xffffff))
+                .border_color(noshape_ui::role::border_control())
+                .bg(noshape_ui::role::surface_panel())
                 .map(noshape_ui::pane_button)
                 .os_dropdown_menu("rt-add-column-menu", false, move |mut m, _, _| {
                     if unused.is_empty() {
@@ -253,7 +253,7 @@ impl Render for TemplateEditor {
                             .opacity(0.5)
                             .hover(|d| d.opacity(0.3))
                             .cursor_pointer()
-                            .child(crate::ui::glyph("close", 10., rgb(0x333333)))
+                            .child(crate::ui::glyph("close", 10., noshape_ui::role::text_primary()))
                             .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                                 cx.stop_propagation();
                                 if i < this.columns.len() {
@@ -297,7 +297,7 @@ impl Render for TemplateEditor {
                         v_flex()
                             .gap(noshape_ui::room(5.))
                             .child(os::field_label("Name"))
-                            .child(gpui_kit::base::input::input_frame(div().h(noshape_ui::item_height(34.)).border_1().rounded(noshape_ui::corner(4.)).border_color(rgb(0xaaaaaa)).flex().items_center().map(noshape_ui::input_box).child(Input::new(&self.name).appearance(false).px(noshape_ui::room(10.)).text_size(noshape_ui::text_step(14.)))))
+                            .child(gpui_kit::base::input::input_frame(div().h(noshape_ui::item_height(34.)).border_1().rounded(noshape_ui::corner(4.)).border_color(noshape_ui::role::border_control()).flex().items_center().map(noshape_ui::input_box).child(Input::new(&self.name).appearance(false).px(noshape_ui::room(10.)).text_size(noshape_ui::text_step(14.)))))
                             .child(status),
                     )
                     .child(

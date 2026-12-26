@@ -351,14 +351,14 @@ impl DrawingEditor {
                 .id(id)
                 .map(|d| crate::ui_script::mark(d, || format!("tab:{label}")))
                 .h(noshape_ui::md(26.))
-                .px(px(7.))
+                .px(noshape_ui::spaced(7.))
                 .flex()
                 .items_center()
-                .text_size(px(13.33))
+                .text_size(noshape_ui::text_step(13.33))
                 .cursor_pointer()
                 .border_b_1()
-                .when(on, |d| d.border_b_2().border_color(pal.accent).text_color(pal.emphasis).font_weight(FontWeight::MEDIUM))
-                .when(!on, |d| d.border_color(gpui_kit::rgb(0xdddddd)).text_color(pal.text))
+                .when(on, |d| d.border_b_2().border_color(pal.accent).text_color(pal.emphasis).font_weight(noshape_ui::medium()))
+                .when(!on, |d| d.border_color(noshape_ui::role::border_divider()).text_color(pal.text))
                 .map(|d| noshape_ui::pane_tab(d, on))
                 .child(label)
                 // Live dom/drawing-edit-section: each mode's tooltip.
@@ -442,19 +442,19 @@ impl DrawingEditor {
                 )
                 .child(
                     v_flex()
-                        .p(px(3.))
+                        .p(noshape_ui::spaced(3.))
                         .when(d.placed.is_none(), |e| e.child(h_flex().map(|d| noshape_ui::tabs_at(d, 0.)).child(tab("ds-vert", "Vertical", 0, cx)).child(tab("ds-horiz", "Horizontal", 1, cx)).child(tab("ds-ang", "Angular", 2, cx))))
                         // Live drawing/20: focused, a 2 px blue underline 2 px higher.
-                        .child(gpui_kit::base::input::input_frame(div().mt(px(1.)).h(px(25.)).capture_key_down(cx.listener(|this, e: &KeyDownEvent, _, cx| {
+                        .child(gpui_kit::base::input::input_frame(div().mt(noshape_ui::spaced(1.)).h(px(25.)).capture_key_down(cx.listener(|this, e: &KeyDownEvent, _, cx| {
                             // The focused label field still lets Esc close the tool.
                             if e.keystroke.key == "escape" {
                                 cx.stop_propagation();
                                 this.cancel(cx);
                             }
-                        })).flex().items_end().map(|d0| if d.label_focused { d0.border_b_2() } else { d0.border_b_1() }).border_color(pal.accent).map(noshape_ui::input_box).child(Input::new(&d.label).text_size(px(13.33)).text_color(gpui_kit::rgb(0x555555)).appearance(false).small())))
+                        })).flex().items_end().map(|d0| if d.label_focused { d0.border_b_2() } else { d0.border_b_1() }).border_color(pal.accent).map(noshape_ui::input_box).child(Input::new(&d.label).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).appearance(false).small())))
                         .child(
                             h_flex()
-                                .mt(px(5.))
+                                .mt(noshape_ui::spaced(5.))
                                 .h(noshape_ui::md(30.))
                                 .child(
                                     // The cutting line pick (active until the line is placed; click to pick again).
@@ -486,7 +486,7 @@ impl DrawingEditor {
                                         .items_center()
                                         .justify_center()
                                         .border_1()
-                                        .border_color(gpui_kit::rgb(0xd3d7d9))
+                                        .border_color(noshape_ui::role::border_frame())
                                         .when(flip, |d| d.bg(noshape_ui::switched(gpui_kit::rgb(0xcfdbe5))))
                                         .cursor_pointer()
                                         .map(noshape_ui::pane_button)
@@ -518,7 +518,7 @@ impl DrawingEditor {
                                     .h(noshape_ui::md(30.))
                                     .px(noshape_ui::inset(4.))
                                     .joined()
-                                    .gap(px(6.))
+                                    .gap(noshape_ui::spaced(6.))
                                     .child(crate::drawing_chrome::DrCheckbox::new("ds-cut-angle").label("Cut angle").checked(angle_on).on_click(cx.listener(|this, v: &bool, window, cx| {
                                         if let Some(d) = &mut this.section_dlg {
                                             d.angle_on = *v;
@@ -535,7 +535,7 @@ impl DrawingEditor {
                                                 cx.stop_propagation();
                                                 window.focus(&this.focus, cx);
                                             }
-                                        })).child(Input::new(&st).text_size(px(13.33)).text_color(gpui_kit::rgb(0x555555)).small()))
+                                        })).child(Input::new(&st).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).small()))
                                         .child(
                                             div()
                                                 .id("ds-opposite")
@@ -544,7 +544,7 @@ impl DrawingEditor {
                                                 .items_center()
                                                 .justify_center()
                                                 .border_1()
-                                                .border_color(gpui_kit::rgb(0xd3d7d9))
+                                                .border_color(noshape_ui::role::border_frame())
                                                 .when(opp, |d| d.bg(noshape_ui::switched(gpui_kit::rgb(0xcfdbe5))))
                                                 .cursor_pointer()
                                                 .map(noshape_ui::pane_button)
@@ -578,18 +578,18 @@ impl DrawingEditor {
                             let ed = cx.entity();
                             let shown = if up_to { "Up to entity" } else { "Blind" };
                             e.child(
-                                crate::ui_script::mark(div().px(px(6.)).py(px(2.)), move || format!("dropdown:{shown}")).child(
+                                crate::ui_script::mark(div().px(noshape_ui::spaced(6.)).py(noshape_ui::spaced(2.)), move || format!("dropdown:{shown}")).child(
                                     Button::new("ds-end-type")
                                         .ghost()
                                         .w_full()
                                         .h(px(26.))
                                         .border_1()
-                                        .border_color(gpui_kit::rgb(0xcccccc))
+                                        .border_color(noshape_ui::role::border_field())
                                         .rounded(noshape_ui::corner(4.))
                                         .map(noshape_ui::input_box)
                                         .dropdown_caret(true)
                                         .tooltip("End type")
-                                        .child(div().flex_1().text_size(px(12.)).child(if d.up_to { "Up to entity" } else { "Blind" }))
+                                        .child(div().flex_1().text_size(noshape_ui::text_step(12.)).child(if d.up_to { "Up to entity" } else { "Blind" }))
                                         .os_dropdown_menu("ds-end-type-dd", true, move |mut m, _, _| {
                                             for (label, v) in [("Up to entity", true), ("Blind", false)] {
                                                 let e = ed.clone();
@@ -609,7 +609,7 @@ impl DrawingEditor {
                                 ),
                             )
                         })
-                        .when_some(d.depth.as_ref().map(|x| x.0.clone()).filter(|_| !d.up_to), |e, st| e.child(h_flex().h(noshape_ui::md(30.)).px(px(6.)).gap(px(6.)).child(div().text_size(px(12.)).text_color(pal.text_muted).child("Depth")).child(div().flex_1().child(Input::new(&st).text_size(px(13.33)).text_color(gpui_kit::rgb(0x555555)).small()))))
+                        .when_some(d.depth.as_ref().map(|x| x.0.clone()).filter(|_| !d.up_to), |e, st| e.child(h_flex().h(noshape_ui::md(30.)).px(noshape_ui::spaced(6.)).gap(noshape_ui::spaced(6.)).child(div().text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).child("Depth")).child(div().flex_1().child(Input::new(&st).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).small()))))
                         .when(d.depth.is_some() && d.up_to, |e| {
                             // Live: the field reads "Depth of section cut", a pick a "Point" chip.
                             let label = if d.depth_ref.is_some() { "Point" } else { "Depth of section cut" };
@@ -618,15 +618,15 @@ impl DrawingEditor {
                                 div()
                                     .id("ds-upto-field")
                                     .tooltip(crate::ui::tooltip("Up to geometry"))
-                                    .mx(px(6.))
-                                    .my(px(3.))
+                                    .mx(noshape_ui::spaced(6.))
+                                    .my(noshape_ui::spaced(3.))
                                     .h(noshape_ui::md(26.))
-                                    .px(px(6.))
+                                    .px(noshape_ui::spaced(6.))
                                     .flex()
                                     .items_center()
-                                    .text_size(px(12.))
+                                    .text_size(noshape_ui::text_step(12.))
                                     .border_1()
-                                    .border_color(if on { pal.accent } else { gpui_kit::rgb(0xd3d7d9) })
+                                    .border_color(if on { pal.accent } else { noshape_ui::role::border_frame() })
                                     .when(on, |d| d.bg(gpui_kit::rgb(0xe8f1fb))).map(|d| noshape_ui::pane_picks(d, on))
                                     .cursor_pointer()
                                     .child(label)
@@ -645,10 +645,10 @@ impl DrawingEditor {
                                     .h(noshape_ui::md(30.))
                                     .px(noshape_ui::inset(4.))
                                     .joined()
-                                    .gap(px(6.))
+                                    .gap(noshape_ui::spaced(6.))
                                     .child(crate::drawing_chrome::DrCheckbox::new("ds-offset").label("Offset").checked(d.offset.is_some()).on_click(cx.listener(|this, v: &bool, w, cx| this.toggle_section_offset(*v, w, cx))))
                                     .when_some(d.offset.as_ref().map(|x| x.0.clone()), |e, st| {
-                                        e.child(div().id("ds-offset-in").flex_1().tooltip(crate::ui::tooltip("Offset distance")).child(Input::new(&st).text_size(px(13.33)).text_color(gpui_kit::rgb(0x555555)).small())).child(
+                                        e.child(div().id("ds-offset-in").flex_1().tooltip(crate::ui::tooltip("Offset distance")).child(Input::new(&st).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).small())).child(
                                             div()
                                                 .id("ds-offset-flip")
                                                 .size(px(24.))
@@ -656,7 +656,7 @@ impl DrawingEditor {
                                                 .items_center()
                                                 .justify_center()
                                                 .border_1()
-                                                .border_color(gpui_kit::rgb(0xd3d7d9))
+                                                .border_color(noshape_ui::role::border_frame())
                                                 .when(flip, |d| d.bg(noshape_ui::switched(gpui_kit::rgb(0xcfdbe5))))
                                                 .cursor_pointer()
                                                 .map(noshape_ui::pane_button)
@@ -690,18 +690,18 @@ impl DrawingEditor {
                         .when(assembly && d.exclude_on, |e| {
                             let n = d.exclude.len();
                             let on = d.picking == 2;
-                            e.child(div().px(px(6.)).pt(px(4.)).text_size(px(12.)).text_color(pal.text_muted).child("Excluded parts")).child(
+                            e.child(div().px(noshape_ui::spaced(6.)).pt(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).child("Excluded parts")).child(
                                 div()
                                     .id("ds-exclude")
-                                    .mx(px(6.))
-                                    .my(px(3.))
+                                    .mx(noshape_ui::spaced(6.))
+                                    .my(noshape_ui::spaced(3.))
                                     .h(noshape_ui::md(26.))
-                                    .px(px(6.))
+                                    .px(noshape_ui::spaced(6.))
                                     .flex()
                                     .items_center()
-                                    .text_size(px(12.))
+                                    .text_size(noshape_ui::text_step(12.))
                                     .border_1()
-                                    .border_color(if on { pal.accent } else { gpui_kit::rgb(0xd3d7d9) })
+                                    .border_color(if on { pal.accent } else { noshape_ui::role::border_frame() })
                                     .when(on, |d| d.bg(gpui_kit::rgb(0xe8f1fb))).map(|d| noshape_ui::pane_picks(d, on))
                                     .cursor_pointer()
                                     .child(if n == 0 { "Select parts".to_string() } else { format!("{n} part{}", if n == 1 { "" } else { "s" }) })

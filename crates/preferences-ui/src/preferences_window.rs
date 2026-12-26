@@ -495,7 +495,7 @@ impl PreferencesView {
             .map(noshape_ui::page_bar)
             .map(|d| {
                 if !noshape_ui::floating() {
-                    return d.child(div().font_weight(FontWeight::MEDIUM).text_color(pal.emphasis).child("My account"));
+                    return d.child(div().font_weight(noshape_ui::medium()).text_color(pal.emphasis).child("My account"));
                 }
                 d.child(div().text_color(pal.text_muted).child("My account")).child(crate::ui::glyph("ui-chevron-right", 12., pal.text_muted))
             })
@@ -530,7 +530,7 @@ impl PreferencesView {
                 .text_size(noshape_ui::text_step(14.))
                 .text_color(pal.text)
                 .cursor_pointer()
-                .when(active, |d| d.bg(rgb(0xb2ddf6)).font_weight(FontWeight::BOLD))
+                .when(active, |d| d.bg(noshape_ui::role::accent_outline()).font_weight(noshape_ui::bold()))
                 .when(!active, |d| d.hover(|d| d.text_color(pal.accent)))
                 .child(label)
                 .map(|d| crate::ui_script::mark(d, move || format!("nav:{label}")))
@@ -568,7 +568,7 @@ impl PreferencesView {
                 .border_b_1()
                 .border_color(pal.text)
                 .map(noshape_ui::page_section)
-                .child(div().text_size(px(18.)).font_weight(FontWeight::MEDIUM).text_color(pal.text).map(noshape_ui::page_section_name).child(title))
+                .child(div().text_size(noshape_ui::text_step(18.)).font_weight(noshape_ui::medium()).text_color(pal.text).map(noshape_ui::page_section_name).child(title))
                 .children(extra),
         )
     }
@@ -678,7 +678,7 @@ impl PreferencesView {
                     .cursor_pointer()
                     .text_size(noshape_ui::text_step(14.7))
                     .text_color(if on { pal.accent } else { pal.text })
-                    .when(on, |d| d.font_weight(FontWeight::MEDIUM).border_b_3().pt(noshape_ui::room(3.)).border_color(pal.accent))
+                    .when(on, |d| d.font_weight(noshape_ui::medium()).border_b_3().pt(noshape_ui::room(3.)).border_color(pal.accent))
                     .when(!on, |d| d.hover(|d| d.text_color(pal.accent))),
             };
             tab
@@ -729,7 +729,7 @@ impl PreferencesView {
     /// Customized / Onshape default / Disabled / Has conflict / *.
     fn legend(cx: &App) -> AnyElement {
         let pal = p();
-        let row = |chip: AnyElement, label: &'static str| h_flex().gap(noshape_ui::room(5.)).child(chip).child(div().text_size(noshape_ui::text_step(13.33)).font_weight(FontWeight::SEMIBOLD).text_color(pal.text).map(noshape_ui::page_label).child(label));
+        let row = |chip: AnyElement, label: &'static str| h_flex().gap(noshape_ui::room(5.)).child(chip).child(div().text_size(noshape_ui::text_step(13.33)).font_weight(noshape_ui::semibold()).text_color(pal.text).map(noshape_ui::page_label).child(label));
         v_flex()
             .mt(noshape_ui::room(20.))
             .w(px(210.))
@@ -744,8 +744,8 @@ impl PreferencesView {
             .child(row(key_chip("example", KeyStyle::Customized).into_any_element(), "Customized"))
             .child(row(key_chip("example", KeyStyle::Default).into_any_element(), "Noshape default"))
             .child(row(key_chip("example", KeyStyle::Disabled).into_any_element(), "Disabled"))
-            .child(row(crate::assets::icon("shortcut-conflict", 18., cx), "Has conflict").mt(px(-4.)))
-            .child(h_flex().mt(px(-4.)).gap(noshape_ui::room(5.)).text_size(noshape_ui::text_step(13.33)).text_color(pal.text).child("*").child(div().font_weight(FontWeight::SEMIBOLD).child("applies in drawing sketches")))
+            .child(row(crate::assets::icon("shortcut-conflict", 18., cx), "Has conflict").mt(noshape_ui::spaced(-4.)))
+            .child(h_flex().mt(noshape_ui::spaced(-4.)).gap(noshape_ui::room(5.)).text_size(noshape_ui::text_step(13.33)).text_color(pal.text).child("*").child(div().font_weight(noshape_ui::semibold()).child("applies in drawing sketches")))
             .into_any_element()
     }
 
@@ -840,7 +840,7 @@ impl PreferencesView {
             .justify_center()
             .map(|d| match noshape_ui::floating() {
                 true => noshape_ui::accept_box(d, !changed, true),
-                false => d.bg(rgb(0x009400)).when(!changed, |d| d.opacity(0.2)),
+                false => d.bg(noshape_ui::role::success_fill()).when(!changed, |d| d.opacity(0.2)),
             })
             .when(changed, |d| d.cursor_pointer())
             .child(noshape_ui::accept_sign(Icon::new(IconName::Check).size(px(18.)).text_color(gpui_kit::rgb_static(0xffffff))))
@@ -856,7 +856,7 @@ impl PreferencesView {
             .when(noshape_ui::floating(), |d| noshape_ui::cancel_box(d, true))
             .child(match noshape_ui::floating() {
                 true => noshape_ui::cancel_sign(div()),
-                false => os::glyph(CROSS, 14., rgb(0xbd3039)).into_any_element(),
+                false => os::glyph(CROSS, 14., noshape_ui::role::danger_fill()).into_any_element(),
             })
             .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_edit(cx)));
         let field = div()
@@ -888,7 +888,7 @@ impl PreferencesView {
             let names: Vec<&'static str> = conflicts.iter().map(|o| o.name).collect();
             let sentence = match names.as_slice() {
                 [one] => StyledText::new(conflict_text(one)).with_highlights(bold_names(one)).into_any_element(),
-                _ => v_flex().child(conflict_text("")).children(names.iter().map(|n| div().font_weight(FontWeight::BOLD).child(*n))).into_any_element(),
+                _ => v_flex().child(conflict_text("")).children(names.iter().map(|n| div().font_weight(noshape_ui::bold()).child(*n))).into_any_element(),
             };
             h_flex()
                 .mt(noshape_ui::room(12.))
@@ -898,7 +898,7 @@ impl PreferencesView {
                 .py(noshape_ui::room(6.))
                 .items_start()
                 .gap(noshape_ui::room(2.))
-                .bg(rgb(0xfff8e6))
+                .bg(noshape_ui::role::warning_soft())
                 .border_1()
                 .border_color(rgb(0xfcda7f))
                 .rounded(px(3.))
@@ -950,9 +950,9 @@ impl PreferencesView {
                 .top(px(15.))
                 .left(px(left))
                 .w(px(POPUP_W))
-                .pt(px(41.))
+                .pt(noshape_ui::spaced(41.))
                 .pb(noshape_ui::room(17.))
-                .bg(rgb(0xffffff))
+                .bg(noshape_ui::role::surface_panel())
                 .border_1()
                 .border_color(rgb(0xd2d2d2))
                 .shadow_lg()
@@ -1047,13 +1047,13 @@ impl PreferencesView {
         let preview = div()
             .ml(noshape_ui::room(23.))
             .p(noshape_ui::room(4.))
-            .bg(rgb(0xffffff))
+            .bg(noshape_ui::role::surface_panel())
             .border_1()
             .border_color(pal.border)
             .shadow_sm()
             .map(noshape_ui::page_box)
             .map(noshape_ui::grid_box)
-            .when(preview_icons.is_empty(), |d| d.child(div().px(noshape_ui::room(6.)).py(noshape_ui::room(8.)).text_size(noshape_ui::text_step(13.)).italic().text_color(rgb(0x999999)).map(noshape_ui::empty_line).when(noshape_ui::floating(), |d| d.h(px(noshape_ui::t().size.md.height)).py_0().flex().items_center()).child("No tools added")))
+            .when(preview_icons.is_empty(), |d| d.child(div().px(noshape_ui::room(6.)).py(noshape_ui::room(8.)).text_size(noshape_ui::text_step(13.)).italic().text_color(noshape_ui::role::text_hint()).map(noshape_ui::empty_line).when(noshape_ui::floating(), |d| d.h(px(noshape_ui::t().size.md.height)).py_0().flex().items_center()).child("No tools added")))
             .child(v_flex().children(preview_icons.chunks(5).map(|row| h_flex().children(row.iter().map(|icon| div().size(noshape_ui::item_height(34.)).flex().items_center().justify_center().child(crate::assets::icon(icon, 20., cx))).collect::<Vec<_>>()))));
         Self::heading("Shortcut toolbars", None)
             .mt(noshape_ui::section_gap(38.))
@@ -1169,7 +1169,7 @@ fn conflict_text(name: &str) -> String {
 /// Bold ranges for the conflict alert's action names.
 fn bold_names(name: &str) -> Vec<(std::ops::Range<usize>, HighlightStyle)> {
     let text = conflict_text(name);
-    let bold = HighlightStyle { font_weight: Some(FontWeight::BOLD), ..Default::default() };
+    let bold = HighlightStyle { font_weight: Some(noshape_ui::bold()), ..Default::default() };
     text.match_indices(name).map(|(i, m)| (i..i + m.len(), bold)).collect()
 }
 
@@ -1187,9 +1187,9 @@ fn invalid_keys_popover(cx: &App) -> AnyElement {
         .top(px(-94.))
         .w(px(272.))
         .py(noshape_ui::room(12.))
-        .bg(rgb(0xffffff))
+        .bg(noshape_ui::role::surface_panel())
         .border_1()
-        .border_color(rgb(0xcccccc))
+        .border_color(noshape_ui::role::border_field())
         .rounded(px(4.))
         .shadow_md()
             .map(noshape_ui::page_popup)
@@ -1215,7 +1215,7 @@ pub fn key_chip(text: impl Into<SharedString>, style: KeyStyle) -> Div {
         .border_b_2()
         .border_color(border)
         .rounded(px(2.))
-        .bg(rgb(0xffffff))
+        .bg(noshape_ui::role::surface_panel())
         .text_size(noshape_ui::text_step(14.))
         .text_color(if style == KeyStyle::Disabled { pal.text_faint } else { pal.text })
         .when(style == KeyStyle::Disabled, |d| d.line_through())
@@ -1278,7 +1278,7 @@ impl Render for PreferencesView {
         };
         v_flex()
             .size_full()
-            .bg(rgb(0xffffff))
+            .bg(noshape_ui::role::surface_panel())
             .map(noshape_ui::page_ground)
             .text_color(pal.text)
             .key_context(CONTEXT)
@@ -1303,8 +1303,8 @@ impl Render for PreferencesView {
                             .flex()
                             .flex_col()
                             .pl(px(CONTENT_PAD))
-                            .pr(px(55.))
-                            .pt(px(34.))
+                            .pr(noshape_ui::spaced(55.))
+                            .pt(noshape_ui::spaced(34.))
                             .map(noshape_ui::page_sheet)
                             .overflow_y_scroll()
                             .track_scroll(&self.scroll)
@@ -1322,7 +1322,7 @@ impl Render for PreferencesView {
 pub fn export_rules_link(id: &'static str) -> Stateful<Div> {
     div()
         .id(id)
-        .pb(px(1.))
+        .pb(noshape_ui::spaced(1.))
         .text_size(noshape_ui::text_step(12.))
         .text_color(rgb(0x094174))
         .map(noshape_ui::page_link)

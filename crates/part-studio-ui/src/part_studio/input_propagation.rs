@@ -322,10 +322,10 @@ const NO_MATCH: &str = "No input in the current tab matches any references.";
 impl Render for PropagationDialog {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let pal = p();
-        let grid = noshape_ui::rule(gpui_kit::rgb(0xaaaaaa));
-        let cell = |w: f32| h_flex().w(px(w)).h(px(36.)).px(px(4.)).border_r_1().border_b_1().border_color(grid).text_size(px(14.)).text_color(pal.text);
+        let grid = noshape_ui::rule(noshape_ui::role::border_control());
+        let cell = |w: f32| h_flex().w(px(w)).h(px(36.)).px(noshape_ui::spaced(4.)).border_r_1().border_b_1().border_color(grid).text_size(noshape_ui::text_step(14.)).text_color(pal.text);
         let everything: std::rc::Rc<dyn Fn(usize, usize) -> bool> = std::rc::Rc::new(|_, _| true);
-        let mut head = h_flex().bg(noshape_ui::table_head(gpui_kit::rgb(0xeaeaea))).child(
+        let mut head = h_flex().bg(noshape_ui::table_head(noshape_ui::role::surface_band())).child(
             cell(298.)
                 .justify_center()
                 .font_weight(noshape_ui::bold())
@@ -350,13 +350,13 @@ impl Render for PropagationDialog {
                 serde_json::json!({ "kind": "modal", "title": format!("Input propagation for {}", self.studio_name), "fields": [], "buttons": ["Confirm"], "text": NO_MATCH, "info": NO_MATCH })
             });
         }
-        let mut table = v_flex().mx(px(10.)).border_l_1().border_t_1().border_color(grid).child(head);
+        let mut table = v_flex().mx(noshape_ui::spaced(10.)).border_l_1().border_t_1().border_color(grid).child(head);
         for (r, row) in self.rows.iter().enumerate() {
             let this_row: std::rc::Rc<dyn Fn(usize, usize) -> bool> = std::rc::Rc::new(move |rr, _| rr == r);
             // Live 443: the reference cells are grey.
             let mut line = h_flex().child(
                 cell(298.)
-                    .bg(noshape_ui::table_head(gpui_kit::rgb(0xeaeaea)))
+                    .bg(noshape_ui::table_head(noshape_ui::role::surface_band()))
                     .justify_between()
                     .child(row.1.clone())
                     .child(crate::ui::os_checkbox(("prop-ref", r), "", self.all(&*this_row)).on_click(Self::toggler(this_row.clone(), cx))),
@@ -375,20 +375,20 @@ impl Render for PropagationDialog {
             .child(
                 h_flex()
                     .h(px(64.))
-                    .px(px(10.))
+                    .px(noshape_ui::spaced(10.))
                     .map(noshape_ui::modal_top)
-                    .gap(px(6.))
-                    .child(noshape_ui::modal_word(div().text_size(px(20.)).font_weight(FontWeight::MEDIUM).text_color(gpui_kit::rgb(0x1651b0)), false).child("Input propagation for"))
+                    .gap(noshape_ui::spaced(6.))
+                    .child(noshape_ui::modal_word(div().text_size(px(20.)).font_weight(noshape_ui::medium()).text_color(noshape_ui::role::accent_fill()), false).child("Input propagation for"))
                     .child(crate::assets::icon("part-studio", 22., cx))
-                    .child(noshape_ui::modal_word(div().text_size(px(20.)).font_weight(FontWeight::MEDIUM).text_color(gpui_kit::rgb(0x1651b0)), false).child(self.studio_name.clone()))
+                    .child(noshape_ui::modal_word(div().text_size(px(20.)).font_weight(noshape_ui::medium()).text_color(noshape_ui::role::accent_fill()), false).child(self.studio_name.clone()))
                     .child(div().flex_1())
                     .child(div().id("prop-close").cursor_pointer().opacity(0.5).map(noshape_ui::page_cancel_box).child(noshape_ui::cancel_sign(crate::ui::glyph("close", 14., gpui_kit::rgb(0x000000)))).on_click(|_, window, cx| window.close_dialog(cx))),
             )
             .child(div().h(px(1.)).bg(os::modal_rule()))
-            .child(div().pt(px(10.)).pb(px(18.)).map(|d| {
+            .child(div().pt(noshape_ui::spaced(10.)).pb(noshape_ui::spaced(18.)).map(|d| {
                 if self.rows.is_empty() {
                     d.child(
-                        div().mx(px(10.)).p(px(14.)).rounded(noshape_ui::corner(5.25)).bg(pal.info_fill).border_1().border_color(pal.info_outline).text_size(px(14.)).text_color(pal.text).child(NO_MATCH),
+                        div().mx(noshape_ui::spaced(10.)).p(noshape_ui::spaced(14.)).rounded(noshape_ui::corner(5.25)).bg(pal.info_fill).border_1().border_color(pal.info_outline).text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(NO_MATCH),
                     )
                 } else {
                     d.child(table)
@@ -408,13 +408,13 @@ impl PropagationDialog {
         let on_confirm = self.on_confirm.clone();
         h_flex()
             .h(px(60.))
-            .px(px(12.))
-            .gap(px(12.))
+            .px(noshape_ui::spaced(12.))
+            .gap(noshape_ui::spaced(12.))
             .border_t_1()
             .border_color(os::modal_rule())
             .child(crate::assets::icon("help", 20., cx))
             .child(div().flex_1())
-            .when(!self.rows.is_empty(), |d| d.child(div().text_size(px(14.)).text_color(pal.text).child(format!("{n} new input{} to propagate", if n == 1 { "" } else { "s" }))))
+            .when(!self.rows.is_empty(), |d| d.child(div().text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(format!("{n} new input{} to propagate", if n == 1 { "" } else { "s" }))))
             .child(os::primary_button("prop-confirm", "Confirm").disabled(n == 0).on_click(move |_, window, cx| {
                 on_confirm(picked.clone(), window, cx);
                 window.close_dialog(cx);

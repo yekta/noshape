@@ -156,7 +156,7 @@ pub fn mixer<V: 'static>(st: &MixerState, field: Field<V>, on_color: OnColor<V>,
                 .top(px((1. - st.v) * 152. - 2.5))
                 .size(px(5.))
                 .rounded(px(noshape_ui::t().radius.popup))
-                .bg(gpui_kit::rgb(0xffffff))
+                .bg(noshape_ui::role::surface_panel())
                 .border_2()
                 .border_color(gpui_kit::rgb(0x00008b))
                 .opacity(0.5),
@@ -168,7 +168,7 @@ pub fn mixer<V: 'static>(st: &MixerState, field: Field<V>, on_color: OnColor<V>,
         bands = bands.child(div().flex_1().bg(linear_gradient(180., linear_color_stop(rgba(hsv_to_rgb(w[0], 1., 1.)), 0.), linear_color_stop(rgba(hsv_to_rgb(w[1], 1., 1.)), 1.))));
     }
     let strip = area(Part::Strip, strip, cx).w(px(50.)).child(bands).when(st.hue_used, |d| {
-        d.child(div().absolute().left_0().top(px(st.h / 360. * 152. - 5.)).w(px(50.)).h(px(10.)).rounded(px(noshape_ui::t().radius.popup)).bg(gpui_kit::rgb(0xffffff)).border_4().border_color(gpui_kit::rgb(0xadd8e6)).opacity(0.7))
+        d.child(div().absolute().left_0().top(px(st.h / 360. * 152. - 5.)).w(px(50.)).h(px(10.)).rounded(px(noshape_ui::t().radius.popup)).bg(noshape_ui::role::surface_panel()).border_4().border_color(gpui_kit::rgb(0xadd8e6)).opacity(0.7))
     });
-    h_flex().gap(px(6.)).child(square).child(strip).into_any_element()
+    h_flex().gap(noshape_ui::spaced(6.)).child(square).child(strip).into_any_element()
 }

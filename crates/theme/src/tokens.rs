@@ -876,6 +876,12 @@ tokens! {
         raised: Color,
         /// Fields, dropdowns, the track of segmented tabs.
         control: Color,
+        /// The head of a table or of a group of rows.
+        band: Color,
+        /// A box set into a panel: a picture's ground, a list's empty part.
+        well: Color,
+        /// A page's ground beside its cards, a field that can only be read.
+        quiet: Color,
         tooltip: Color,
         /// Over the window behind a modal dialog.
         backdrop: Color,
@@ -899,6 +905,12 @@ tokens! {
         secondary: Color,
         /// Placeholders, counts, rolled-back features.
         faint: Color,
+        /// The name of a setting, a dialog's explanations.
+        label: Color,
+        /// A field's hint, a small mark beside a text.
+        hint: Color,
+        /// Units, dates and other words that stand back.
+        quiet: Color,
         on_accent: Color,
         /// On `state.selected`.
         selected: Color,
@@ -933,6 +945,12 @@ tokens! {
         subtle: Color,
         /// A control's outline, where it says that something is a control.
         control: Color,
+        /// Around a field or a table.
+        field: Color,
+        /// Between the parts of a dialog.
+        divider: Color,
+        /// Around a box that holds a list.
+        frame: Color,
         focus: Color,
     }
 }

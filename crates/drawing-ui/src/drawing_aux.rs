@@ -55,7 +55,7 @@ impl DrawingEditor {
         match (self.aux_dlg.is_some(), active) {
             (false, true) => {
                 let next = self.current_sheet().next_label();
-                let label = cx.new(|cx| InputState::new(window, cx).select_on_focus(false).revert_on_escape(false).placeholder("Auxiliary id").placeholder_style(gpui_kit::base::input::PlaceholderStyle { italic: false, weight: Some(gpui_kit::FontWeight::NORMAL), color: Some(gpui_kit::rgb(0x999999).into()) }).default_value(next));
+                let label = cx.new(|cx| InputState::new(window, cx).select_on_focus(false).revert_on_escape(false).placeholder("Auxiliary id").placeholder_style(gpui_kit::base::input::PlaceholderStyle { italic: false, weight: Some(noshape_ui::regular()), color: Some(noshape_ui::role::text_hint().into()) }).default_value(next));
                 self.aux_dlg = Some(AuxDlg { mode: 0, label, reverse: false, show_ref: true, anchor: None });
             }
             (true, false) => self.aux_dlg = None,
@@ -75,7 +75,7 @@ impl DrawingEditor {
     pub fn edit_aux_view(&mut self, id: noshape_model::drawing::ViewId, window: &mut Window, cx: &mut Context<Self>) {
         let Some(v) = self.current_sheet().view(id).cloned() else { return };
         let r = v.aux_ref.clone();
-        let label = cx.new(|cx| InputState::new(window, cx).select_on_focus(false).revert_on_escape(false).placeholder("Auxiliary id").placeholder_style(gpui_kit::base::input::PlaceholderStyle { italic: false, weight: Some(gpui_kit::FontWeight::NORMAL), color: Some(gpui_kit::rgb(0x999999).into()) }).default_value(r.as_ref().map(|r| r.letter.clone()).unwrap_or_default()));
+        let label = cx.new(|cx| InputState::new(window, cx).select_on_focus(false).revert_on_escape(false).placeholder("Auxiliary id").placeholder_style(gpui_kit::base::input::PlaceholderStyle { italic: false, weight: Some(noshape_ui::regular()), color: Some(noshape_ui::role::text_hint().into()) }).default_value(r.as_ref().map(|r| r.letter.clone()).unwrap_or_default()));
         // (`anchor`: the view's edge, shown as the chip; where its indicator sits when it has one.)
         self.aux_edit = Some((id, AuxDlg { mode: 0, label, reverse: v.flip, show_ref: r.as_ref().is_none_or(|r| r.show), anchor: Some(r.map_or([0.0; 2], |r| r.anchor)) }));
         cx.notify();
@@ -119,14 +119,14 @@ impl DrawingEditor {
                 .id(id)
                 .map(|d| crate::ui_script::mark(d, || format!("tab:{label}")))
                 .h(noshape_ui::md(26.))
-                .px(px(8.))
+                .px(noshape_ui::spaced(8.))
                 .flex()
                 .items_center()
-                .text_size(px(13.33))
+                .text_size(noshape_ui::text_step(13.33))
                 .cursor_pointer()
                 .border_b_1()
-                .when(on, |d| d.border_b_2().border_color(pal.accent).text_color(pal.emphasis).font_weight(FontWeight::MEDIUM))
-                .when(!on, |d| d.border_color(gpui_kit::rgb(0xdddddd)).text_color(pal.text))
+                .when(on, |d| d.border_b_2().border_color(pal.accent).text_color(pal.emphasis).font_weight(noshape_ui::medium()))
+                .when(!on, |d| d.border_color(noshape_ui::role::border_divider()).text_color(pal.text))
                 .map(|d| noshape_ui::pane_tab(d, on))
                 .child(label)
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
@@ -160,23 +160,23 @@ impl DrawingEditor {
                 )
                 .child(
                     v_flex()
-                        .p(px(3.))
-                        .child(gpui_kit::base::input::input_frame(div().mt(px(1.)).border_b_1().border_color(pal.accent).map(noshape_ui::input_box).child(Input::new(&d.label).appearance(false).small().text_size(px(13.33)).text_color(gpui_kit::rgb(0x555555)).pl(px(3.)))))
-                        .child(h_flex().mt(px(3.)).map(|d| noshape_ui::tabs_at(d, 0.)).child(tab("auxe-normal", "Normal", 0, cx)).child(tab("auxe-inline", "In line", 1, cx)).child(tab("auxe-axis", "Axis", 2, cx)))
+                        .p(noshape_ui::spaced(3.))
+                        .child(gpui_kit::base::input::input_frame(div().mt(noshape_ui::spaced(1.)).border_b_1().border_color(pal.accent).map(noshape_ui::input_box).child(Input::new(&d.label).appearance(false).small().text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).pl(noshape_ui::spaced(3.)))))
+                        .child(h_flex().mt(noshape_ui::spaced(3.)).map(|d| noshape_ui::tabs_at(d, 0.)).child(tab("auxe-normal", "Normal", 0, cx)).child(tab("auxe-inline", "In line", 1, cx)).child(tab("auxe-axis", "Axis", 2, cx)))
                         .child(
                             h_flex()
-                                .mt(px(3.))
-                                .gap(px(4.))
+                                .mt(noshape_ui::spaced(3.))
+                                .gap(noshape_ui::spaced(4.))
                                 .child(
                                     div()
                                         .flex_1()
                                         .h(noshape_ui::md(26.))
-                                        .px(px(6.))
+                                        .px(noshape_ui::spaced(6.))
                                         .flex()
                                         .items_center()
-                                        .text_size(px(12.))
+                                        .text_size(noshape_ui::text_step(12.))
                                         .border_1()
-                                        .border_color(if picked { gpui_kit::rgb(0xd3d7d9) } else { pal.accent })
+                                        .border_color(if picked { noshape_ui::role::border_frame() } else { pal.accent })
                                         .when(!picked, |d| d.bg(gpui_kit::rgb(0xe8f1fb))).map(|d| noshape_ui::pane_picks(d, !picked))
                                         .child(field_text),
                                 )
@@ -188,7 +188,7 @@ impl DrawingEditor {
                                         .items_center()
                                         .justify_center()
                                         .border_1()
-                                        .border_color(gpui_kit::rgb(0xd3d7d9))
+                                        .border_color(noshape_ui::role::border_frame())
                                         .when(reverse, |d| d.bg(noshape_ui::switched(gpui_kit::rgb(0xcfdbe5))))
                                         .cursor_pointer()
                                         .map(noshape_ui::pane_button)
@@ -206,11 +206,11 @@ impl DrawingEditor {
                         .when(picked, |b| {
                             b.child(
                                 h_flex()
-                                    .mt(px(2.))
+                                    .mt(noshape_ui::spaced(2.))
                                     .h(noshape_ui::md(22.))
-                                    .px(px(6.))
-                                    .gap(px(6.))
-                                    .text_size(px(12.))
+                                    .px(noshape_ui::spaced(6.))
+                                    .gap(noshape_ui::spaced(6.))
+                                    .text_size(noshape_ui::text_step(12.))
                                     .bg(gpui_kit::rgb(0xe8f1fb))
                                     .map(noshape_ui::pane_pick)
                                     .child("Edge")
@@ -222,7 +222,7 @@ impl DrawingEditor {
                                     }))),
                             )
                         })
-                        .child(div().h(noshape_ui::md(26.)).flex().items_center().px(px(4.)).child(crate::drawing_chrome::DrCheckbox::new("auxe-show").label("Show view reference indicator").checked(show).on_click(cx.listener(|this, v: &bool, _, cx| {
+                        .child(div().h(noshape_ui::md(26.)).flex().items_center().px(noshape_ui::spaced(4.)).child(crate::drawing_chrome::DrCheckbox::new("auxe-show").label("Show view reference indicator").checked(show).on_click(cx.listener(|this, v: &bool, _, cx| {
                             if let Some((_, d)) = &mut this.aux_edit {
                                 d.show_ref = *v;
                             }
@@ -243,14 +243,14 @@ impl DrawingEditor {
                 .id(id)
                 .map(|d| crate::ui_script::mark(d, || format!("tab:{label}")))
                 .h(noshape_ui::md(26.))
-                .px(px(8.))
+                .px(noshape_ui::spaced(8.))
                 .flex()
                 .items_center()
-                .text_size(px(13.33))
+                .text_size(noshape_ui::text_step(13.33))
                 .cursor_pointer()
                 .border_b_1()
-                .when(on, |d| d.border_b_2().border_color(pal.accent).text_color(pal.emphasis).font_weight(FontWeight::MEDIUM))
-                .when(!on, |d| d.border_color(gpui_kit::rgb(0xdddddd)).text_color(pal.text))
+                .when(on, |d| d.border_b_2().border_color(pal.accent).text_color(pal.emphasis).font_weight(noshape_ui::medium()))
+                .when(!on, |d| d.border_color(noshape_ui::role::border_divider()).text_color(pal.text))
                 .map(|d| noshape_ui::pane_tab(d, on))
                 .child(label)
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
@@ -305,23 +305,23 @@ impl DrawingEditor {
                 )
                 .child(
                     v_flex()
-                        .p(px(3.))
-                        .child(gpui_kit::base::input::input_frame(div().mt(px(1.)).border_b_1().border_color(pal.accent).map(noshape_ui::input_box).child(Input::new(&d.label).appearance(false).small().text_size(px(13.33)).text_color(gpui_kit::rgb(0x555555)).pl(px(3.)))))
-                        .child(h_flex().mt(px(3.)).map(|d| noshape_ui::tabs_at(d, 0.)).child(tab("aux-normal", "Normal", 0, cx)).child(tab("aux-inline", "In line", 1, cx)).child(tab("aux-axis", "Axis", 2, cx)))
+                        .p(noshape_ui::spaced(3.))
+                        .child(gpui_kit::base::input::input_frame(div().mt(noshape_ui::spaced(1.)).border_b_1().border_color(pal.accent).map(noshape_ui::input_box).child(Input::new(&d.label).appearance(false).small().text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).pl(noshape_ui::spaced(3.)))))
+                        .child(h_flex().mt(noshape_ui::spaced(3.)).map(|d| noshape_ui::tabs_at(d, 0.)).child(tab("aux-normal", "Normal", 0, cx)).child(tab("aux-inline", "In line", 1, cx)).child(tab("aux-axis", "Axis", 2, cx)))
                         .child(
                             h_flex()
-                                .mt(px(3.))
-                                .gap(px(4.))
+                                .mt(noshape_ui::spaced(3.))
+                                .gap(noshape_ui::spaced(4.))
                                 .child(
                                     div()
                                         .flex_1()
                                         .h(noshape_ui::md(26.))
-                                        .px(px(6.))
+                                        .px(noshape_ui::spaced(6.))
                                         .flex()
                                         .items_center()
-                                        .text_size(px(12.))
+                                        .text_size(noshape_ui::text_step(12.))
                                         .border_1()
-                                        .border_color(if picked { gpui_kit::rgb(0xd3d7d9) } else { pal.accent })
+                                        .border_color(if picked { noshape_ui::role::border_frame() } else { pal.accent })
                                         .when(!picked, |d| d.bg(gpui_kit::rgb(0xe8f1fb))).map(|d| noshape_ui::pane_picks(d, !picked))
                                         .child(field_text),
                                 )
@@ -333,7 +333,7 @@ impl DrawingEditor {
                                         .items_center()
                                         .justify_center()
                                         .border_1()
-                                        .border_color(gpui_kit::rgb(0xd3d7d9))
+                                        .border_color(noshape_ui::role::border_frame())
                                         .when(reverse, |d| d.bg(noshape_ui::switched(gpui_kit::rgb(0xcfdbe5))))
                                         .cursor_pointer()
                                         .map(noshape_ui::pane_button)
@@ -352,11 +352,11 @@ impl DrawingEditor {
                         .when(picked, |b| {
                             b.child(
                                 h_flex()
-                                    .mt(px(2.))
+                                    .mt(noshape_ui::spaced(2.))
                                     .h(px(22.))
-                                    .px(px(6.))
-                                    .gap(px(6.))
-                                    .text_size(px(12.))
+                                    .px(noshape_ui::spaced(6.))
+                                    .gap(noshape_ui::spaced(6.))
+                                    .text_size(noshape_ui::text_step(12.))
                                     .bg(gpui_kit::rgb(0xe8f1fb))
                                     .map(noshape_ui::pane_pick)
                                     .child("Edge")
@@ -369,7 +369,7 @@ impl DrawingEditor {
                                     ),
                             )
                         })
-                        .child(div().h(noshape_ui::md(26.)).flex().items_center().px(px(4.)).child(crate::drawing_chrome::DrCheckbox::new("aux-show-ref").label("Show view reference indicator").checked(show).on_click(cx.listener(|this, v: &bool, _, cx| {
+                        .child(div().h(noshape_ui::md(26.)).flex().items_center().px(noshape_ui::spaced(4.)).child(crate::drawing_chrome::DrCheckbox::new("aux-show-ref").label("Show view reference indicator").checked(show).on_click(cx.listener(|this, v: &bool, _, cx| {
                             if let Some(d) = &mut this.aux_dlg {
                                 d.show_ref = *v;
                             }

@@ -398,7 +398,7 @@ impl DrawingEditor {
         let current = scale.or(placed.then_some(parent_scale * 2.0));
         let shown = current.map(fmt).unwrap_or_default();
         let ed2 = ed.clone();
-        let scale_btn = Button::new("det-scale").label(shown).ghost().small().w(px(106.)).h(px(25.)).rounded(px(0.)).dropdown_caret(true).map(noshape_ui::input_box).os_dropdown_menu("det-scale-dd", true, move |mut m, _, _| {
+        let scale_btn = Button::new("det-scale").label(shown).ghost().small().w(px(106.)).h(px(25.)).rounded_none().dropdown_caret(true).map(noshape_ui::input_box).os_dropdown_menu("det-scale-dd", true, move |mut m, _, _| {
             for s in SCALES {
                 let e = ed2.clone();
                 m = m.item(crate::os_menu::OsMenuItem::new(fmt(s)).checked(current.is_some_and(|c| (s - c).abs() < 1e-9)).on_click(move |_, _, cx| {
@@ -415,7 +415,7 @@ impl DrawingEditor {
         });
         let ed3 = ed.clone();
         let shown = STYLES[style as usize];
-        let style_btn = Button::new("det-style").label(STYLES[style as usize]).ghost().small().w(px(117.)).h(px(25.)).rounded(px(0.)).dropdown_caret(true).map(noshape_ui::input_box).os_dropdown_menu("det-style-dd", true, move |mut m, _, _| {
+        let style_btn = Button::new("det-style").label(STYLES[style as usize]).ghost().small().w(px(117.)).h(px(25.)).rounded_none().dropdown_caret(true).map(noshape_ui::input_box).os_dropdown_menu("det-style-dd", true, move |mut m, _, _| {
             for (i, s) in STYLES.iter().enumerate() {
                 let e = ed3.clone();
                 m = m.item(crate::os_menu::OsMenuItem::new(*s).checked(i as u8 == style).on_click(move |_, _, cx| {
@@ -430,7 +430,7 @@ impl DrawingEditor {
             }
             m
         }).map(|d| crate::ui_script::mark(d, move || format!("dropdown:{shown}")));
-        let mut tools = h_flex().joined().pl(px(4.)).pt(px(3.)).pb(px(3.)).gap(px(2.));
+        let mut tools = h_flex().joined().pl(noshape_ui::spaced(4.)).pt(noshape_ui::spaced(3.)).pb(noshape_ui::spaced(3.)).gap(noshape_ui::spaced(2.));
         for (i, (tip, icon)) in SHAPES.iter().enumerate() {
             // Live dom drawing-detail-dialog: 30 px buttons, radius 2; the active
             // one `#cfdbe5` with a 1 px `#9aa5af` border.
@@ -483,10 +483,10 @@ impl DrawingEditor {
         }
         // Live dom drawing-detail-dialog: 26 px rows, the 12 px label 5 px in,
         // white fields with a `#ddd` underline at the right edge.
-        let row = |label: &'static str, body: AnyElement| h_flex().h(px(26.)).pl(noshape_ui::inset(5.)).child(div().flex_1().text_size(px(12.)).child(label)).child(body).into_any_element();
-        let field = |w: f32| div().w(px(w)).h(px(26.)).flex_none().bg(crate::drawing_view::panel_ground()).border_b_1().border_color(gpui_kit::rgb(0xdddddd)).map(noshape_ui::input_box);
+        let row = |label: &'static str, body: AnyElement| h_flex().h(px(26.)).pl(noshape_ui::inset(5.)).child(div().flex_1().text_size(noshape_ui::text_step(12.)).child(label)).child(body).into_any_element();
+        let field = |w: f32| div().w(px(w)).h(px(26.)).flex_none().bg(crate::drawing_view::panel_ground()).border_b_1().border_color(noshape_ui::role::border_divider()).map(noshape_ui::input_box);
         let check = |id: &'static str, label: &'static str, on: bool, off: bool, f: fn(&mut DetailDlg, bool), cx: &mut Context<Self>| {
-            div().h(noshape_ui::md(26.)).flex().items_center().pl(px(7.)).child(crate::drawing_chrome::DrCheckbox::new(id).label(label).checked(on).disabled(off).on_click(cx.listener(move |this, v: &bool, _, cx| {
+            div().h(noshape_ui::md(26.)).flex().items_center().pl(noshape_ui::spaced(7.)).child(crate::drawing_chrome::DrCheckbox::new(id).label(label).checked(on).disabled(off).on_click(cx.listener(move |this, v: &bool, _, cx| {
                 if let Some(d) = &mut this.detail_dlg {
                     f(d, *v);
                 }
@@ -549,7 +549,7 @@ impl DrawingEditor {
                 .absolute()
                 .top(px(DIALOG_TOP))
                 .left(px(self.dialog_left()))
-                .pb(px(3.))
+                .pb(noshape_ui::spaced(3.))
                 .bg(pal.dialog_bg)
                 .map(|d| noshape_ui::drawing_room(d, 200., 3.))
                 .map(noshape_ui::drawing_card)
@@ -585,26 +585,26 @@ impl DrawingEditor {
                         .map(|d| crate::ui_script::mark(d, || "button:Create closed profile for detail view boundary".into()))
                         // Picking a closed profile with none picked yet (live2 drw-detail-id-profile-tips s18).
                         .tooltip(crate::ui::tooltip(if self.detail_dlg.as_ref().is_some_and(|d| d.pick_region) { "No closed profile selected." } else { "Create closed profile for detail view boundary" }))
-                        .mx(px(3.))
-                        .mt(px(1.))
-                        .mb(px(5.))
-                        .px(px(7.))
+                        .mx(noshape_ui::spaced(3.))
+                        .mt(noshape_ui::spaced(1.))
+                        .mb(noshape_ui::spaced(5.))
+                        .px(noshape_ui::spaced(7.))
                         .bg(gpui_kit::rgb(0xdbf1fa))
                         .border_1()
                         .border_color(gpui_kit::rgb(0x1b5faa))
                         .rounded(px(noshape_ui::t().radius.small))
                         .map(|d| noshape_ui::pane_picks(d, !chip))
-                        .text_size(px(12.))
+                        .text_size(noshape_ui::text_step(12.))
                         .text_color(gpui_kit::rgb(0x616b73))
                         .when(!chip, |f| f.h(noshape_ui::md(26.)).flex().items_center().child(field_text))
                         .when(chip, |f| {
-                            f.py(px(3.)).child(div().child(field_text)).child(
+                            f.py(noshape_ui::spaced(3.)).child(div().child(field_text)).child(
                                 h_flex()
                                     .h(noshape_ui::md(22.)).map(noshape_ui::pane_pick)
-                                    .child(div().flex_1().text_size(px(14.)).text_color(pal.text).child("Profile"))
+                                    .child(div().flex_1().text_size(noshape_ui::text_step(14.)).text_color(pal.text).child("Profile"))
                                     // × drops the profile: the field asks for a closed profile to pick, no shape pressed
                                     // (live2 drw-detail-id-profile-tips s16: "Select closed profile", no tool).
-                                    .child(div().id("dd-profile-clear").debug_selector(|| "dd-profile-clear".into()).px(px(4.)).cursor_pointer().text_color(gpui_kit::rgb(0x999999)).map(noshape_ui::take_out).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                                    .child(div().id("dd-profile-clear").debug_selector(|| "dd-profile-clear".into()).px(noshape_ui::spaced(4.)).cursor_pointer().text_color(noshape_ui::role::text_hint()).map(noshape_ui::take_out).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                                         if let Some(d) = &mut this.detail_dlg {
                                             d.profile = None;
                                             d.pts.clear();
@@ -619,12 +619,12 @@ impl DrawingEditor {
                             )
                         }),
                 )
-                .child(div().px(px(3.)).child(row("View scale", field(106.).child(scale_btn).into_any_element())))
-                .child(div().px(px(3.)).child(row("View label", gpui_kit::base::input::input_frame(field(110.).child(Input::new(&d.label).text_size(px(13.33)).text_color(gpui_kit::rgb(0x555555)).appearance(false).small()).into_any_element()).into_any_element())))
-                .child(div().px(px(3.)).child(row("Profile style", field(117.).child(style_btn).into_any_element())))
+                .child(div().px(noshape_ui::spaced(3.)).child(row("View scale", field(106.).child(scale_btn).into_any_element())))
+                .child(div().px(noshape_ui::spaced(3.)).child(row("View label", gpui_kit::base::input::input_frame(field(110.).child(Input::new(&d.label).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).appearance(false).small()).into_any_element()).into_any_element())))
+                .child(div().px(noshape_ui::spaced(3.)).child(row("Profile style", field(117.).child(style_btn).into_any_element())))
                 // Live drawing/127: the checkbox rows start 3 px into the last field row.
                 // Connected: both greyed, the profile shown (live qa wf23-09 steps 22-25).
-                .child(div().mt(px(-3.)).child(check("det-show", "Show detail view profile", show || style == 1, style == 1, |d, v| d.show_profile = v, cx)))
+                .child(div().mt(noshape_ui::spaced(-3.)).child(check("det-show", "Show detail view profile", show || style == 1, style == 1, |d, v| d.show_profile = v, cx)))
                 .child(check("det-clip", "Clip border to geometry", clip && style != 1, style == 1, |d, v| d.clip_border = v, cx))
                 .into_any_element(),
         )

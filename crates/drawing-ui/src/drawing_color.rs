@@ -142,7 +142,7 @@ impl DrawingEditor {
                 .size(px(size))
                 .bg(rgba(c))
                 .border_1()
-                .border_color(if c == color { pal.accent } else { gpui_kit::rgb(0xcccccc) })
+                .border_color(if c == color { pal.accent } else { noshape_ui::role::border_field() })
                 .map(|d| noshape_ui::page_swatch(d, rgb_hex(c)))
                 .cursor_pointer()
                 .on_click(cx.listener(move |this, _: &ClickEvent, w, cx| this.pick_color(c, w, cx)))
@@ -151,11 +151,11 @@ impl DrawingEditor {
             div()
                 .id(id)
                 .map(|d| crate::ui_script::mark(d, || format!("tab:{label}")))
-                .px(px(10.))
+                .px(noshape_ui::spaced(10.))
                 .h(noshape_ui::md(26.))
                 .flex()
                 .items_center()
-                .text_size(px(12.))
+                .text_size(noshape_ui::text_step(12.))
                 .cursor_pointer()
                 .when(on, |d| d.border_b_2().border_color(pal.accent).text_color(pal.emphasis))
                 .map(|d| noshape_ui::pane_tab(d, on))
@@ -173,14 +173,14 @@ impl DrawingEditor {
                     cx.notify();
                 }))
         };
-        let mut body = v_flex().p(px(noshape_ui::side_room(10.))).gap(px(8.));
+        let mut body = v_flex().p(px(noshape_ui::side_room(10.))).gap(noshape_ui::spaced(8.));
         if mixer {
             // Live 712: the saturation / value square and the hue strip.
             body = body.child(crate::color_mixer::mixer(&mix, |v: &mut Self| v.color_dlg.as_mut().map(|d| &mut d.mix), |v: &mut Self, c, window, cx| v.pick_color(c, window, cx), cx));
         } else {
-            let mut grid = v_flex().gap(px(2.));
+            let mut grid = v_flex().gap(noshape_ui::spaced(2.));
             for (r, chunk) in palette().chunks(8).enumerate() {
-                let mut row = h_flex().gap(px(2.));
+                let mut row = h_flex().gap(noshape_ui::spaced(2.));
                 for (i, c) in chunk.iter().enumerate() {
                     row = row.child(swatch(SharedString::from(format!("cd-pal-{r}-{i}")), *c, 22., cx));
                 }
@@ -192,20 +192,20 @@ impl DrawingEditor {
         body = body
             .child(
                 h_flex()
-                    .gap(px(6.))
+                    .gap(noshape_ui::spaced(6.))
                     .child(div().size(noshape_ui::sm(28.)).bg(rgba(color)).border_1().border_color(gpui_kit::rgb(0x999999)).map(|d| noshape_ui::page_swatch(d, rgb_hex(color))))
-                    .child(div().text_size(px(12.)).child("Hex"))
-                    .child(div().w(px(80.)).child(Input::new(&d.hex).xsmall().text_size(px(13.)).text_color(noshape_ui::ink(gpui_kit::rgb(0x000000))).pl(px(2.))))
-                    .child(div().text_size(px(12.)).child("R"))
+                    .child(div().text_size(noshape_ui::text_step(12.)).child("Hex"))
+                    .child(div().w(px(80.)).child(Input::new(&d.hex).xsmall().text_size(noshape_ui::text_step(13.)).text_color(noshape_ui::ink(gpui_kit::rgb(0x000000))).pl(noshape_ui::spaced(2.))))
+                    .child(div().text_size(noshape_ui::text_step(12.)).child("R"))
                     .child(div().w(px(40.)).child(Input::new(&d.rgb[0]).xsmall()))
-                    .child(div().text_size(px(12.)).child("G"))
+                    .child(div().text_size(noshape_ui::text_step(12.)).child("G"))
                     .child(div().w(px(40.)).child(Input::new(&d.rgb[1]).xsmall()))
-                    .child(div().text_size(px(12.)).child("B"))
+                    .child(div().text_size(noshape_ui::text_step(12.)).child("B"))
                     .child(div().w(px(40.)).child(Input::new(&d.rgb[2]).xsmall())),
             );
         // Custom colors, "+" saves the current one.
         let customs = self.drawing.props.custom_colors.clone();
-        let mut custom_row = h_flex().joined().gap(px(2.)).child(div().text_size(px(12.)).mr(px(4.)).child("Custom colors"));
+        let mut custom_row = h_flex().joined().gap(noshape_ui::spaced(2.)).child(div().text_size(noshape_ui::text_step(12.)).mr(noshape_ui::spaced(4.)).child("Custom colors"));
         for (i, c) in customs.into_iter().enumerate() {
             custom_row = custom_row.child(swatch(SharedString::from(format!("cd-custom-{i}")), c, 18., cx));
         }
@@ -238,13 +238,13 @@ impl DrawingEditor {
                         .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.25), offset: point(px(0.), px(6.)), blur_radius: px(18.), spread_radius: px(0.), inset: false }])
                         .map(noshape_ui::page_modal)
                         .text_color(pal.text)
-                        .child(h_flex().h(noshape_ui::md(36.)).px(px(noshape_ui::side_room(10.))).border_b_1().border_color(noshape_ui::seam(pal.border)).child(div().flex_1().text_size(px(15.)).child("Color")))
-                        .child(h_flex().px(px(6.)).border_b_1().border_color(noshape_ui::rule(gpui_kit::rgb(0xeeeeee))).map(|d| noshape_ui::tabs_at(d, 12.)).child(tab("cd-tab-pal", "Palette", !mixer, false, cx)).child(tab("cd-tab-mix", "Mixer", mixer, true, cx)))
+                        .child(h_flex().h(noshape_ui::md(36.)).px(px(noshape_ui::side_room(10.))).border_b_1().border_color(noshape_ui::seam(pal.border)).child(div().flex_1().text_size(noshape_ui::text_step(15.)).child("Color")))
+                        .child(h_flex().px(noshape_ui::spaced(6.)).border_b_1().border_color(noshape_ui::rule(noshape_ui::role::surface_well())).map(|d| noshape_ui::tabs_at(d, 12.)).child(tab("cd-tab-pal", "Palette", !mixer, false, cx)).child(tab("cd-tab-mix", "Mixer", mixer, true, cx)))
                         .child(body)
                         .child(
                             h_flex()
                                 .joined()
-                                .gap(px(6.))
+                                .gap(noshape_ui::spaced(6.))
                                 .p(px(noshape_ui::side_room(10.)))
                                 .justify_end()
                                 .child(Button::new("cd-cancel").label("Cancel").ghost().small().h(noshape_ui::md(24.)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_color_dialog(false, cx))))

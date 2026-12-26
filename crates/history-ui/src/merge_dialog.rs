@@ -176,7 +176,7 @@ fn chip(name: &str, lane: usize, size: f32) -> Div {
         let mix = |v: f32| v + (1. - v) * 0.7;
         Rgba { r: mix(c.r), g: mix(c.g), b: mix(c.b), a: 1. }
     };
-    div().px(noshape_ui::room(3.)).rounded(px(noshape_ui::t().radius.control)).border_1().border_color(rgb(border)).bg(fill).map(|d| crate::history_panel::lane_chip(d, lane)).text_size(px(size)).font_weight(FontWeight::MEDIUM).text_color(rgb(0x333333)).child(crate::ui::user_text(name.to_string()))
+    div().px(noshape_ui::room(3.)).rounded(px(noshape_ui::t().radius.control)).border_1().border_color(rgb(border)).bg(fill).map(|d| crate::history_panel::lane_chip(d, lane)).text_size(px(size)).font_weight(noshape_ui::medium()).text_color(noshape_ui::role::text_primary()).child(crate::ui::user_text(name.to_string()))
 }
 
 /// The source's name: a workspace's chip, a version's name plain and bold (live workflows-1123 18 s20: "Rev B").
@@ -184,7 +184,7 @@ fn source_chip(plan: &Plan, size: f32) -> Div {
     if plan.from_branch.is_some() {
         return chip(&plan.source, plan.source_lane, size);
     }
-    div().text_size(px(size)).font_weight(noshape_ui::bold()).text_color(rgb(0x333333)).child(crate::ui::user_text(plan.source.clone()))
+    div().text_size(px(size)).font_weight(noshape_ui::bold()).text_color(noshape_ui::role::text_primary()).child(crate::ui::user_text(plan.source.clone()))
 }
 
 /// A strategy's icon for a row (icons2 from live: Keep shows the discard ×
@@ -277,7 +277,7 @@ fn open_mode(doc: Entity<DocModel>, source: Side, source_name: String, restore: 
         let card_w = 656. / cards.len() as f32;
         let card = |s: Strategy| {
             let on = st.overall == s;
-            let color = if on { rgb(BLUE) } else { rgb(0x333333) };
+            let color = if on { rgb(BLUE) } else { noshape_ui::role::text_primary() };
             let icon = match s {
                 Strategy::Keep if merge_offered => "merge-card-keep-x",
                 Strategy::Keep => "merge-card-keep",
@@ -340,8 +340,8 @@ fn open_mode(doc: Entity<DocModel>, source: Side, source_name: String, restore: 
         let overall = h_flex()
             .items_start()
             .pt(noshape_ui::room(9.))
-            .child(div().w(px(171.)).flex_none().pt(noshape_ui::room(2.)).text_size(noshape_ui::name_size(18.)).line_height(px(27.)).font_weight(FontWeight::MEDIUM).text_color(pal.text).child(if plan.restore { "Overall restore strategy" } else { "Overall merge strategy" }))
-            .child(h_flex().map(|d| if floating { d.flex_1().min_w_0() } else { d.w(px(656.)) }).h(px(80.)).border_1().border_color(rgb(0xcccccc)).map(noshape_ui::page_tiles).children(cards.iter().map(|s| card(*s))));
+            .child(div().w(px(171.)).flex_none().pt(noshape_ui::room(2.)).text_size(noshape_ui::name_size(18.)).line_height(px(27.)).font_weight(noshape_ui::medium()).text_color(pal.text).child(if plan.restore { "Overall restore strategy" } else { "Overall merge strategy" }))
+            .child(h_flex().map(|d| if floating { d.flex_1().min_w_0() } else { d.w(px(656.)) }).h(px(80.)).border_1().border_color(noshape_ui::role::border_field()).map(noshape_ui::page_tiles).children(cards.iter().map(|s| card(*s))));
         // The table.
         let change_cell = |c: Change, kept: Option<bool>, id: String, last: &Option<(String, i64)>| {
             let cell = h_flex().id(SharedString::from(id)).w(px(COL_CHANGE)).flex_none().gap(noshape_ui::room(4.)).text_size(noshape_ui::text_step(13.)).text_color(pal.text);
@@ -466,7 +466,7 @@ fn open_mode(doc: Entity<DocModel>, source: Side, source_name: String, restore: 
             .h(noshape_ui::item_height(36.))
             .when(!floating, |d| d.border_t_1().border_color(rgb(RULE)))
             .text_size(noshape_ui::name_size(16.))
-            .font_weight(FontWeight::SEMIBOLD)
+            .font_weight(noshape_ui::semibold())
             .text_color(pal.text)
             .child(div().w(px(COL_NAME)).flex_none().child(tabs_have_changes(plan.changed.len())))
             .child(h_flex().w(px(COL_CHANGE)).flex_none().gap(noshape_ui::room(4.)).child("Changes in").child(chip(&plan.target, plan.target_lane, 14.)))
@@ -482,7 +482,7 @@ fn open_mode(doc: Entity<DocModel>, source: Side, source_name: String, restore: 
             .gap(noshape_ui::room(4.))
             .when(!floating, |d| d.border_t_1().border_b_1().border_color(rgb(RULE)))
             .text_size(noshape_ui::name_size(16.))
-            .font_weight(FontWeight::SEMIBOLD)
+            .font_weight(noshape_ui::semibold())
             .text_color(pal.text)
             .when(n_same > 0, |d| {
                 d.cursor_pointer()
@@ -500,7 +500,7 @@ fn open_mode(doc: Entity<DocModel>, source: Side, source_name: String, restore: 
         // Notices (help merge-dialog-no-changes-02, protections-4.1-no-merge-01).
         let notice = if plan.protected_with_changes {
             // Live wp-937.
-            Some(div().mx(pad).mt(noshape_ui::room(10.)).px(noshape_ui::room(14.)).py(noshape_ui::room(15.)).rounded(px(noshape_ui::t().radius.control)).bg(rgb(0xfff8e6)).border_1().border_color(rgb(0xf5df9e)).map(noshape_ui::page_notice).text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(PROTECTED_NOTICE).map(|d| crate::ui_script::mark_message(d, || PROTECTED_NOTICE.into())))
+            Some(div().mx(pad).mt(noshape_ui::room(10.)).px(noshape_ui::room(14.)).py(noshape_ui::room(15.)).rounded(px(noshape_ui::t().radius.control)).bg(noshape_ui::role::warning_soft()).border_1().border_color(rgb(0xf5df9e)).map(noshape_ui::page_notice).text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(PROTECTED_NOTICE).map(|d| crate::ui_script::mark_message(d, || PROTECTED_NOTICE.into())))
         // A restore whose strategies change nothing says so too (live ver-restore-keep-cards: Keep Main; a merge with
         // Keep says nothing, ver-merge-keep).
         } else if plan.up_to_date || (plan.restore && !updates) {
@@ -515,7 +515,7 @@ fn open_mode(doc: Entity<DocModel>, source: Side, source_name: String, restore: 
             .w_full()
             .min_h(px(432.))
             .child(div().px(pad).child(overall))
-            .child(div().px(pad).pt(noshape_ui::room(14.)).pb(noshape_ui::room(6.)).text_size(noshape_ui::name_size(18.)).line_height(px(27.)).font_weight(FontWeight::MEDIUM).text_color(pal.text).child("Tabs"))
+            .child(div().px(pad).pt(noshape_ui::room(14.)).pb(noshape_ui::room(6.)).text_size(noshape_ui::name_size(18.)).line_height(px(27.)).font_weight(noshape_ui::medium()).text_color(pal.text).child("Tabs"))
             .child(header)
             .children(rows)
             .child(same_header)
@@ -526,7 +526,7 @@ fn open_mode(doc: Entity<DocModel>, source: Side, source_name: String, restore: 
             .id("merge-help")
             .map(|d| crate::ui_script::mark(d, || "button:Merge help".into()))
             .size(px(18.))
-            .rounded_full()
+            .rounded(noshape_ui::round())
             .flex()
             .items_center()
             .justify_center()

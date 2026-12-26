@@ -98,7 +98,7 @@ fn page_more(r: &Row, version_id: Option<noshape_store::VersionId>, open: PageOp
                 .text_size(noshape_ui::text_step(14.))
                 .font_weight(noshape_ui::bold())
                 .text_color(p().text)
-                .hover(|d| d.bg(rgb(0xd7d7d7)))
+                .hover(|d| d.bg(noshape_ui::role::border_subtle()))
                 .child("•••")
                 .os_dropdown_menu("hist-page-more", false, move |m, _, _| {
                     let m = m.row_height(27.).text_px(14.).text_inset(20.).min_width(222.);
@@ -358,7 +358,7 @@ impl HistoryPanel {
             .border_1()
             .border_color(if open { pal.accent } else { rgba(0x00000000) })
             .cursor_pointer()
-            .when(!open, |d| d.hover(|d| d.bg(rgb(0xeaeaea))))
+            .when(!open, |d| d.hover(|d| d.bg(noshape_ui::role::surface_band())))
             .tooltip(crate::ui::tooltip("Filter branches"))
             .child(os::opens_menu(crate::ui::glyph(if on { "filter-solid" } else { "filter" }, 20., ink), 3., os::glyph(os::GLYPH_CARET, 8., ink)))
             .on_click(cx.listener(|t, _: &ClickEvent, _, cx| {
@@ -388,10 +388,10 @@ impl HistoryPanel {
             .id("hist-branch-menu")
             .occlude()
             .w(px(250.))
-            .py(px(1.))
+            .py(noshape_ui::spaced(1.))
             .bg(pal.panel)
             .border_1()
-            .border_color(rgb(0xd7d7d7))
+            .border_color(noshape_ui::role::border_subtle())
             .rounded(px(noshape_ui::t().radius.popup))
             .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(6.)), blur_radius: px(12.), spread_radius: px(0.), inset: false }])
             .map(noshape_ui::page_menu)
@@ -557,7 +557,7 @@ fn confirm_delete_workspace(view: Entity<HistoryPanel>, b: BranchId, name: Strin
             None => format!("This will delete workspace {name}."),
         };
         os::modal(dialog, "Delete workspace?", 600.)
-            .child(os::modal_body().child(div().text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(StyledText::new(text).with_highlights([(27..27 + name.len(), FontWeight::BOLD.into())]))))
+            .child(os::modal_body().child(div().text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(StyledText::new(text).with_highlights([(27..27 + name.len(), noshape_ui::bold().into())]))))
             .footer(os::modal_footer().child(os::modal_ok(os::primary_button("ok", "Delete"))).child(os::modal_cancel(os::cancel_button("cancel", "Cancel", cx))))
             .on_ok(move |_, _, cx| {
                 view.update(cx, |t, cx| t.delete_workspace(b, n.clone(), cx));
@@ -894,8 +894,8 @@ fn version_dialog_title_w(lead: &str, name: &str, width: f32) -> AnyElement {
 fn title_words(lead: &str, name: &str) -> Vec<AnyElement> {
     let pal = p();
     vec![
-        noshape_ui::modal_word(div().text_size(px(18.)).font_weight(FontWeight::NORMAL).text_color(pal.text_muted), true).child(lead.to_string()).into_any_element(),
-        noshape_ui::modal_word(div().text_size(px(18.)).font_weight(FontWeight::SEMIBOLD).text_color(pal.text), false).child(crate::ui::user_text(name.to_string())).into_any_element(),
+        noshape_ui::modal_word(div().text_size(noshape_ui::text_step(18.)).font_weight(noshape_ui::regular()).text_color(pal.text_muted), true).child(lead.to_string()).into_any_element(),
+        noshape_ui::modal_word(div().text_size(noshape_ui::text_step(18.)).font_weight(noshape_ui::semibold()).text_color(pal.text), false).child(crate::ui::user_text(name.to_string())).into_any_element(),
     ]
 }
 
@@ -903,7 +903,7 @@ fn title_words(lead: &str, name: &str) -> Vec<AnyElement> {
 /// document 500, the workspace 16 px gray.
 fn version_dialog_title_in(doc_name: &str, workspace: &str) -> AnyElement {
     let mut words = title_words("Create version in", doc_name);
-    words.push(noshape_ui::modal_word(div().text_size(noshape_ui::text_step(16.)).font_weight(FontWeight::NORMAL).text_color(p().text_muted), true).child(crate::ui::user_text(workspace.to_string())).into_any_element());
+    words.push(noshape_ui::modal_word(div().text_size(noshape_ui::text_step(16.)).font_weight(noshape_ui::regular()).text_color(p().text_muted), true).child(crate::ui::user_text(workspace.to_string())).into_any_element());
     os::modal_words(950., 48., words).into_any_element()
 }
 
@@ -923,7 +923,7 @@ fn publish_row(on: Rc<std::cell::Cell<bool>>, cx: &App) -> AnyElement {
         .p(noshape_ui::room(10.))
         .gap(noshape_ui::room(8.))
         .border_t_1()
-        .border_color(noshape_ui::rule(rgb(0xeaeaea)))
+        .border_color(noshape_ui::rule(noshape_ui::role::surface_band()))
         .cursor_pointer()
         .child(os::checkbox("publish-fs-box", "", checked))
         .child(div().text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::bold()).text_color(pal.text).child("Publish custom features and tables"))
@@ -951,9 +951,9 @@ fn open_publish_dialog(doc: Entity<DocModel>, id: Option<noshape_store::VersionI
         let pal = p();
         let rows = checks.iter().map(|(text, ok)| {
             let mark = if *ok {
-                div().size(px(16.)).flex_none().text_color(rgb(0x009400)).child(gpui_kit::component::Icon::empty().data(os::plain(os::GLYPH_CHECK_BOLD, 16.)).size(px(16.)))
+                div().size(px(16.)).flex_none().text_color(noshape_ui::role::success_fill()).child(gpui_kit::component::Icon::empty().data(os::plain(os::GLYPH_CHECK_BOLD, 16.)).size(px(16.)))
             } else {
-                div().size(px(16.)).flex_none().flex().items_center().justify_center().text_color(rgb(0xbd3039)).child(gpui_kit::component::Icon::empty().data(os::plain(os::GLYPH_CROSS_BOLD, 10.)).size(px(10.)))
+                div().size(px(16.)).flex_none().flex().items_center().justify_center().text_color(noshape_ui::role::danger_fill()).child(gpui_kit::component::Icon::empty().data(os::plain(os::GLYPH_CROSS_BOLD, 10.)).size(px(10.)))
             };
             h_flex().h(px(22.)).gap(noshape_ui::room(4.)).child(mark).child(div().child(*text))
         });
@@ -1039,8 +1039,8 @@ fn stale_drawings_warning(doc: &Entity<DocModel>, stale: &Rc<std::cell::RefCell<
         .justify_center()
         .rounded(px(noshape_ui::t().radius.control))
         .border_1()
-        .border_color(rgb(0xaaaaaa))
-        .bg(rgb(0xffffff))
+        .border_color(noshape_ui::role::border_control())
+        .bg(noshape_ui::role::surface_panel())
         .cursor_pointer()
         .map(noshape_ui::pane_button)
         .tooltip(crate::ui::tooltip("Update drawings."))
@@ -1073,7 +1073,7 @@ fn stale_drawings_warning(doc: &Entity<DocModel>, stale: &Rc<std::cell::RefCell<
             .rounded(noshape_ui::corner(5.25))
             .border_1()
             .border_color(rgb(0xfcda7f))
-            .bg(rgb(0xfff8e6))
+            .bg(noshape_ui::role::warning_soft())
             .map(noshape_ui::page_notice)
             .text_size(noshape_ui::text_step(14.))
             .child(button)
@@ -1098,7 +1098,7 @@ pub(crate) fn version_name_bad(name: &str) -> bool {
 
 fn version_dialog_body(name: &Entity<InputState>, desc: &Entity<TextareaState>, open: Option<Rc<std::cell::Cell<bool>>>, bad: bool, cx: &App) -> AnyElement {
     let pal = p();
-    let label = |t: &str| div().text_size(noshape_ui::text_step(14.)).font_weight(FontWeight::SEMIBOLD).text_color(pal.text).child(t.to_string());
+    let label = |t: &str| div().text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::semibold()).text_color(pal.text).child(t.to_string());
     let name_input = os::modal_input(Some("Name"), name, cx);
     os::note_modal_input(Some("Description"), &desc.read(cx).value());
     os::modal_body()
@@ -1106,7 +1106,7 @@ fn version_dialog_body(name: &Entity<InputState>, desc: &Entity<TextareaState>, 
         .child(h_flex().gap(noshape_ui::room(4.)).child(label("Name:")).child(div().w(px(300.)).child(os::input_h(name_input, noshape_ui::md(34.).into()).text_size(noshape_ui::text_step(14.)))))
         // The name rule (live ws-1118 b2, docver-1121): a red line under the field, both Create buttons off.
         .when(bad, |d| {
-            d.child(div().mt(px(-6.)).text_size(noshape_ui::text_step(14.)).text_color(pal.error).child("Name is required and cannot exceed 256 characters.").map(|d| crate::ui_script::mark_message(d, || "Name is required and cannot exceed 256 characters.".into())))
+            d.child(div().mt(noshape_ui::spaced(-6.)).text_size(noshape_ui::text_step(14.)).text_color(pal.error).child("Name is required and cannot exceed 256 characters.").map(|d| crate::ui_script::mark_message(d, || "Name is required and cannot exceed 256 characters.".into())))
         })
         .child(v_flex().gap(noshape_ui::room(2.)).child(h_flex().gap(noshape_ui::room(8.)).child(label("Description:")).child(div().text_size(noshape_ui::text_step(14.)).child("(Maximum of 10000 characters)"))).child(noshape_ui::page_input(Textarea::new(desc).h(px(96.)).text_size(noshape_ui::text_step(14.)), false)))
         .when_some(open, |d, open| {
@@ -1405,14 +1405,14 @@ impl Render for HistoryPanel {
                             let mut f = PathBuilder::fill();
                             f.add_polygon(&inner, true);
                             if let Ok(path) = f.build() {
-                                window.paint_path(path, rgb(0xffffff));
+                                window.paint_path(path, noshape_ui::role::surface_panel());
                             }
                         }
                         if release == 2 {
                             let mut f = PathBuilder::fill();
                             f.add_polygon(&circle(point(c.x, c.y + px(1.)), 1.6), true);
                             if let Ok(path) = f.build() {
-                                window.paint_path(path, rgb(0xffffff));
+                                window.paint_path(path, noshape_ui::role::surface_panel());
                             }
                         }
                         continue;
@@ -1428,7 +1428,7 @@ impl Render for HistoryPanel {
                             let mut f = PathBuilder::fill();
                             f.add_polygon(&circle(c, 4.), true);
                             if let Ok(path) = f.build() {
-                                window.paint_path(path, rgb(0xffffff));
+                                window.paint_path(path, noshape_ui::role::surface_panel());
                             }
                         }
                         RowKind::Version | RowKind::Change | RowKind::Merge | RowKind::Merged => {
@@ -1661,7 +1661,7 @@ impl Render for HistoryPanel {
                             .map(|d| lane_chip(d, r.lane))
                             // On its own colour the chip doesn't show: the name stands under the others.
                             .when(selected && r.lane == 0 && noshape_ui::floating(), |d| d.px(px(0.)).border_0())
-                            .font_weight(FontWeight::MEDIUM)
+                            .font_weight(noshape_ui::medium())
                             .text_color(pal.text)
                             .when(self.doc.read(cx).session.branch_protected(b), |d| d.child(crate::assets::icon("lock", 12., cx)))
                             .child(crate::ui::user_text(r.name.clone())),
@@ -1670,7 +1670,7 @@ impl Render for HistoryPanel {
                     _ => div().debug_selector({
                         let selector = format!("hist-name {}", r.name);
                         move || selector
-                    }).min_w_0().truncate().font_weight(FontWeight::MEDIUM).text_color(pal.text).child(crate::ui::user_text(r.name.clone())),
+                    }).min_w_0().truncate().font_weight(noshape_ui::medium()).text_color(pal.text).child(crate::ui::user_text(r.name.clone())),
                 };
                 let selector = format!("hist-row {}", r.name);
                 h_flex()
@@ -1925,7 +1925,7 @@ impl Render for HistoryPanel {
                         v_flex()
                             .w(px(115.))
                             .flex_none()
-                            .child(div().truncate().font_weight(FontWeight::MEDIUM).text_color(pal.text).child(crate::ui::user_text(text)))
+                            .child(div().truncate().font_weight(noshape_ui::medium()).text_color(pal.text).child(crate::ui::user_text(text)))
                             // Its link goes back to every branch's history.
                             .child(
                                 div()
@@ -1977,7 +1977,7 @@ impl Render for HistoryPanel {
 
         let doc2 = self.doc.clone();
         let legend_item = |icon: AnyElement, label: &'static str, faint: bool| {
-            let text = div().text_size(noshape_ui::text_step(14.)).font_weight(if faint { FontWeight::NORMAL } else { FontWeight::SEMIBOLD }).text_color(if faint { rgb(0x888888) } else { pal.text }).child(label);
+            let text = div().text_size(noshape_ui::text_step(14.)).font_weight(if faint { noshape_ui::regular() } else { noshape_ui::semibold() }).text_color(if faint { noshape_ui::role::text_quiet() } else { pal.text }).child(label);
             // The workspace label sits in the workspace chip.
             let text = if label == "Workspace" { text.px(noshape_ui::room(3.)).rounded(px(noshape_ui::t().radius.control)).border_1().border_color(pal.accent).bg(rgb(0xd0dbe5)).map(|d| lane_chip(d, 0)) } else { text };
             h_flex().gap(noshape_ui::room(4.)).child(icon).child(text)
@@ -1988,7 +1988,7 @@ impl Render for HistoryPanel {
             .size_full()
             .bg(if paged { pal.app_bg } else { pal.panel })
             .when(!paged, noshape_ui::side_body)
-            .when(paged, |d| d.px(px(105.)))
+            .when(paged, |d| d.px(noshape_ui::spaced(105.)))
             .when_some(page_title, |d, title| {
                 d.child(
                     h_flex()
@@ -1997,9 +1997,9 @@ impl Render for HistoryPanel {
                         .flex_none()
                         .gap(px(noshape_ui::icon_gap(6.)))
                         .border_b_1()
-                        .border_color(noshape_ui::bar_edge(rgb(0xcccccc)))
+                        .border_color(noshape_ui::bar_edge(noshape_ui::role::border_field()))
                         .child(crate::assets::icon("document", 30., cx))
-                        .child(div().text_size(px(24.)).font_weight(FontWeight::MEDIUM).text_color(pal.text).map(noshape_ui::page_section_name).child(crate::ui::user_text(title))),
+                        .child(div().text_size(px(24.)).font_weight(noshape_ui::medium()).text_color(pal.text).map(noshape_ui::page_section_name).child(crate::ui::user_text(title))),
                 )
             })
             .when(!paged, |d| d.child(
@@ -2067,7 +2067,7 @@ impl Render for HistoryPanel {
                         .border_b_1()
                         .border_color(noshape_ui::rule(rgb(0xd0dbe5)))
                         .text_size(noshape_ui::text_step(14.))
-                        .font_weight(FontWeight::SEMIBOLD)
+                        .font_weight(noshape_ui::semibold())
                         .text_color(pal.text)
                         .child(div().w(px(GRAPH_W + 5.)).flex_none())
                         .map(|d| {
@@ -2128,7 +2128,7 @@ impl Render for HistoryPanel {
                                                         .flex()
                                                         .items_center()
                                                         .border_1()
-                                                        .border_color(rgb(0xaaaaaa))
+                                                        .border_color(noshape_ui::role::border_control())
                                                         .rounded_l(px(noshape_ui::t().radius.popup))
                                                         .map(noshape_ui::input_box)
                                                         .child(div().flex_1().map(|d| crate::ui_script::mark(d, || "field:Search history".into())).child(Input::new(&self.search).appearance(false).text_size(noshape_ui::text_step(14.)).pl(noshape_ui::room(12.))))
@@ -2147,7 +2147,7 @@ impl Render for HistoryPanel {
                                                         )
                                                         .when(self.filter.read(cx).is_open(), |d| d.child(deferred(crate::ui::popup_under_right(29., -1.).child(self.filter.clone())).with_priority(2))),
                                                 )
-                                                .child(div().size(noshape_ui::item_height(30.)).flex().items_center().justify_center().border_1().border_l_0().border_color(rgb(0xaaaaaa)).rounded_r(noshape_ui::corner(4.)).map(noshape_ui::pane_button).child(crate::assets::icon("search", 20., cx)))
+                                                .child(div().size(noshape_ui::item_height(30.)).flex().items_center().justify_center().border_1().border_l_0().border_color(noshape_ui::role::border_control()).rounded_r(noshape_ui::corner(4.)).map(noshape_ui::pane_button).child(crate::assets::icon("search", 20., cx)))
                                             })
                                             // Live hist-filter-1122: the box narrows from 330 to 276 px for the 43 x 28
                                             // button, 13 px right of the magnifier.
@@ -2191,7 +2191,7 @@ impl Render for HistoryPanel {
                                             h_flex()
                                                 .debug_selector(|| "hist-page-legend".into())
                                                 .flex_none()
-                                                .pt(px(36.))
+                                                .pt(noshape_ui::spaced(36.))
                                                 .pl(noshape_ui::room(30.))
                                                 .gap(noshape_ui::room(24.))
                                                 .child(legend_item(crate::assets::icon("legend-workspace", 20., cx), "Workspace", false))
@@ -2223,9 +2223,9 @@ impl Render for HistoryPanel {
                     .h(noshape_ui::item_height(31.))
                     .flex_none()
                     .px(if noshape_ui::floating() { noshape_ui::room(10.) } else { noshape_ui::room(5.) })
-                    .bg(rgb(0xeeeeee))
+                    .bg(noshape_ui::role::surface_well())
                     .border_t_1()
-                    .border_color(rgb(0xcccccc))
+                    .border_color(noshape_ui::role::border_field())
                     .map(noshape_ui::page_foot)
                     .child(div().flex_1().text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).child("Right-click on a row to perform actions"))
                     .child(crate::assets::icon("help-faint", 16., cx)),

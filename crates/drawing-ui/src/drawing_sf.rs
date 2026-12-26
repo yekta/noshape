@@ -113,7 +113,7 @@ impl DrawingEditor {
             top = top.child(check("dr-sf-around", "All around", all_around, |s, v| s.all_around = v, cx));
         }
         top = top.child(check("dr-sf-parens", "( )", parens, |s, v| s.parens = v, cx));
-        let cell = |e: &Entity<InputState>| Input::new(e).text_size(px(13.33)).xsmall().w(px(80.)).into_any_element();
+        let cell = |e: &Entity<InputState>| Input::new(e).text_size(noshape_ui::text_step(13.33)).xsmall().w(px(80.)).into_any_element();
         let cells = h_flex()
             .gap_2()
             .items_center()

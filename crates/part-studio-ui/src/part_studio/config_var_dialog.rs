@@ -205,7 +205,7 @@ impl PartStudioView {
         let d = self.ui.var_input.as_ref()?;
         let pal = p();
         let (errs, ok) = d.errors(&units, cx);
-        let blue = gpui_kit::rgb(0x1651b0);
+        let blue = noshape_ui::role::accent_fill();
         let checkbox = d.checkbox;
         let title = match &d.editing {
             Some(_) => format!("Edit {}", d.edit_name),
@@ -222,9 +222,9 @@ impl PartStudioView {
                 .items_center()
                 .justify_center()
                 .cursor_pointer()
-                .text_size(px(12.))
-                .when(on, |d| d.font_weight(FontWeight::MEDIUM).text_color(blue).border_b_2().border_color(blue))
-                .when(!on, |d| d.text_color(pal.text).border_b_1().border_color(gpui_kit::rgb(0xd7d7d7)))
+                .text_size(noshape_ui::text_step(12.))
+                .when(on, |d| d.font_weight(noshape_ui::medium()).text_color(blue).border_b_2().border_color(blue))
+                .when(!on, |d| d.text_color(pal.text).border_b_1().border_color(noshape_ui::role::border_subtle()))
                 .map(|d| noshape_ui::pane_tab(d, on))
                 .child(label)
                 .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
@@ -249,16 +249,16 @@ impl PartStudioView {
                 .map(|d| crate::ui_script::mark(d, move || format!("field:{label}")))
                 .h(px(noshape_ui::setting_row(28.)))
                 .px(noshape_ui::inset(5.))
-                .child(div().w(px(64.)).flex_none().text_size(px(12.)).text_color(gpui_kit::rgb(0x666666)).child(label))
+                .child(div().w(px(64.)).flex_none().text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary()).child(label))
                 .child(gpui_kit::base::input::input_frame(
                     div()
                         .flex_1()
                         .min_w_0()
                         .border_b_1()
-                        .border_color(if err.is_some() { gpui_kit::rgb(0xbd3039) } else { gpui_kit::rgb(0xd7d7d7) })
-                        .when(err.is_some(), |d| d.bg(gpui_kit::rgb(0xf9ebec)))
+                        .border_color(if err.is_some() { noshape_ui::role::danger_fill() } else { noshape_ui::role::border_subtle() })
+                        .when(err.is_some(), |d| d.bg(noshape_ui::role::danger_soft()))
                         .map(noshape_ui::setting_box)
-                        .child(Input::new(st).small().appearance(false).text_size(px(13.33))),
+                        .child(Input::new(st).small().appearance(false).text_size(noshape_ui::text_step(13.33))),
                 ))
                 // An empty message: the error look without a tooltip.
                 .when_some(err.filter(|e| !e.is_empty()), |d, e| d.tooltip(crate::ui::tooltip(e)))
@@ -301,7 +301,7 @@ impl PartStudioView {
                 .top(px(3.))
                 .right(px(0.))
                 .map(noshape_ui::beside_pane)
-                .bg(gpui_kit::rgb(0xffffff))
+                .bg(noshape_ui::role::surface_panel())
                 .shadow_md()
                 .map(noshape_ui::input_popup)
                 .text_color(pal.text)

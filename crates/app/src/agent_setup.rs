@@ -287,17 +287,17 @@ fn show(setup: Rc<RefCell<Setup>>, env: Env, window: &mut Window, cx: &mut App) 
         let choosing = s.phase == Phase::Choosing;
         let any = s.rows.iter().any(|r| r.on && r.check == Check::Offer);
         let none_found = scope != Scope::Cli && !s.checking() && s.rows.iter().filter(|r| matches!(r.what, What::Agent(_))).all(|r| r.check == Check::Unavailable);
-        let list = v_flex().gap(px(6.)).children(s.rows.iter().enumerate().map(|(i, r)| {
+        let list = v_flex().gap(noshape_ui::spaced(6.)).children(s.rows.iter().enumerate().map(|(i, r)| {
             let toggles = choosing && r.check == Check::Offer;
             let shown_on = r.check == Check::Done || (r.on && r.check == Check::Offer);
             let setup = setup.clone();
             h_flex()
                 .id(("setup-row", i))
                 .min_h(px(26.))
-                .gap(px(8.))
+                .gap(noshape_ui::spaced(8.))
                 .when(toggles, |d| d.cursor_pointer())
                 .child(div().when(!toggles, |d| d.opacity(noshape_ui::faded(0.5))).child(os::checkbox_box(shown_on)))
-                .child(div().flex_none().font_weight(FontWeight::SEMIBOLD).child(r.label.clone()))
+                .child(div().flex_none().font_weight(noshape_ui::semibold()).child(r.label.clone()))
                 .child(div().min_w_0().text_color(if r.check == Check::Failed { pal.error } else { pal.text_muted }).child(r.status.clone()))
                 .on_click(move |_, window, _| {
                     if let Some(r) = setup.borrow_mut().rows.get_mut(i).filter(|_| toggles) {
@@ -319,11 +319,11 @@ fn show(setup: Rc<RefCell<Setup>>, env: Env, window: &mut Window, cx: &mut App) 
         os::modal(dialog, title, 600.)
             .child(
                 v_flex()
-                    .px(px(11.))
-                    .pt(px(4.))
-                    .pb(px(16.))
-                    .gap(px(12.))
-                    .text_size(px(14.))
+                    .px(noshape_ui::spaced(11.))
+                    .pt(noshape_ui::spaced(4.))
+                    .pb(noshape_ui::spaced(16.))
+                    .gap(noshape_ui::spaced(12.))
+                    .text_size(noshape_ui::text_step(14.))
                     .text_color(pal.text)
                     .child(div().child(intro))
                     .child(list)

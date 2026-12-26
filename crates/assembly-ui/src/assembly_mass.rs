@@ -283,13 +283,13 @@ impl AssemblyView {
             let empty = items.is_empty();
             // Live dom dialog-mass-properties: 5 px above each query field.
             noshape_ui::measure_picks(active)
-                .mt(px(5.))
+                .mt(noshape_ui::spaced(5.))
                 .mb(px(0.))
-                .child(noshape_ui::measure_picks_name(empty).h_auto().when(empty, |d| d.pt(px(6.)).pb(px(5.)).line_height(px(13.33))).child(label.to_string()))
-                .children(items.into_iter().map(|t| noshape_ui::measure_pick(div(), 0).pr(px(6.)).when(invalid, |d| d.text_color(pal.text_invalid)).child(div().flex_1().truncate().child(t)).child(div().px(px(5.)).text_size(px(16.67)).text_color(rgb(0x666666)).map(noshape_ui::take_out))))
+                .child(noshape_ui::measure_picks_name(empty).h_auto().when(empty, |d| d.pt(noshape_ui::spaced(6.)).pb(noshape_ui::spaced(5.)).line_height(px(13.33))).child(label.to_string()))
+                .children(items.into_iter().map(|t| noshape_ui::measure_pick(div(), 0).pr(noshape_ui::spaced(6.)).when(invalid, |d| d.text_color(pal.text_invalid)).child(div().flex_1().truncate().child(t)).child(div().px(noshape_ui::spaced(5.)).text_size(noshape_ui::text_step(16.67)).text_color(noshape_ui::role::text_secondary()).map(noshape_ui::take_out))))
         };
         let value = |v: String| noshape_ui::measure_result(div().flex_1().mr(side(5.))).text_color(pal.text).child(v);
-        let value_row = |label: &'static str, v: String| h_flex().h(noshape_ui::measure_tall(28.)).child(noshape_ui::measure_name(div()).pl(side(5.)).pr(px(5.)).child(label)).child(value(v));
+        let value_row = |label: &'static str, v: String| h_flex().h(noshape_ui::measure_tall(28.)).child(noshape_ui::measure_name(div()).pl(side(5.)).pr(noshape_ui::spaced(5.)).child(label)).child(value(v));
         // Override: a greyed box (live 737–738), white for the assembly's Mass (739).
         // Greyed ones only show the tooltip "Override" (live 728).
         let override_check = |id: &'static str, enabled: bool| {
@@ -300,16 +300,16 @@ impl AssemblyView {
             h_flex()
                 .id(id)
                 .h(noshape_ui::measure_tall(27.))
-                .pl(px(4.))
-                .gap(px(4.))
+                .pl(noshape_ui::spaced(4.))
+                .gap(noshape_ui::spaced(4.))
                 .text_size(noshape_ui::measure_text())
                 .text_color(pal.text_muted)
                 .when(!enabled, |d| d.tooltip(crate::ui::tooltip("Override")))
-                .child(div().size(px(12.)).rounded(px(3.)).when(enabled, |d| d.bg(rgb(0xffffff)).border_1().border_color(rgb(0x888888))).when(!enabled, |d| d.bg(rgb(0x999999))).map(|d| if enabled { noshape_ui::check_frame(d, false) } else { noshape_ui::check_locked(d, false) }))
+                .child(div().size(px(12.)).rounded(noshape_ui::corner(3.)).when(enabled, |d| d.bg(noshape_ui::role::surface_panel()).border_1().border_color(rgb(0x888888))).when(!enabled, |d| d.bg(rgb(0x999999))).map(|d| if enabled { noshape_ui::check_frame(d, false) } else { noshape_ui::check_locked(d, false) }))
                 .child("Override")
         };
         // Live 737: a grey letter (14 px) with the axis-coloured arrow.
-        let axis = |l: &'static str, c: u32, glyph: &'static str| h_flex().w(px(30.)).pl(px(5.)).gap(px(1.)).child(div().text_size(px(14.)).text_color(rgb(0x999999)).child(l)).child(div().text_size(px(12.)).font_weight(noshape_ui::bold()).text_color(rgb(c)).child(glyph));
+        let axis = |l: &'static str, c: u32, glyph: &'static str| h_flex().w(px(30.)).pl(noshape_ui::spaced(5.)).gap(noshape_ui::spaced(1.)).child(div().text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_hint()).child(l)).child(div().text_size(noshape_ui::text_step(12.)).font_weight(noshape_ui::bold()).text_color(rgb(c)).child(glyph));
         let reference_names: Vec<String> = reference.iter().map(|r| format!("Mate connector of {}", self.result.node(&std::iter::once(r.instance).chain(r.path.iter().copied()).collect::<Vec<_>>()).map(|n| n.name.clone()).unwrap_or_default())).collect();
         // As live's recorder reads the dialog (ui-parity mass-properties-asm-two-instances).
         let mut state_fields = vec![
@@ -331,7 +331,7 @@ impl AssemblyView {
                 }
                 cx.notify();
             })))
-            .child(noshape_ui::measure_toggle(div()).mt(px(8.)).child(crate::ui::os_checkbox("amass-variance", "Show calculation variance", variance_on).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+            .child(noshape_ui::measure_toggle(div()).mt(noshape_ui::spaced(8.)).child(crate::ui::os_checkbox("amass-variance", "Show calculation variance", variance_on).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                 if let Some(m) = &mut this.ui.mass {
                     m.variance = !m.variance;
                 }
@@ -358,9 +358,9 @@ impl AssemblyView {
                 .child(h_flex().h(noshape_ui::measure_tall(29.)).child(noshape_ui::measure_name(div()).pl(side(5.)).child(format!("Area moment of inertia ({len_sym}⁴)"))));
             let m = section.as_ref().map(|s| s.moments);
             for (r, names) in [["Lxx", "Lxy"], ["Lyx", "Lyy"]].iter().enumerate() {
-                let mut row = h_flex().h(noshape_ui::measure_tall(28.)).px(side(5.)).gap(px(8.));
+                let mut row = h_flex().h(noshape_ui::measure_tall(28.)).px(side(5.)).gap(noshape_ui::spaced(8.));
                 for (k, n) in names.iter().enumerate() {
-                    row = row.child(h_flex().flex_1().gap(px(4.)).child(noshape_ui::measure_name(div()).w(px(24.)).child(*n)).child(noshape_ui::measure_result(div().flex_1()).h(px(22.)).text_color(pal.text).child(v(m.map(|m| m[r][k] / f4)))));
+                    row = row.child(h_flex().flex_1().gap(noshape_ui::spaced(4.)).child(noshape_ui::measure_name(div()).w(px(24.)).child(*n)).child(noshape_ui::measure_result(div().flex_1()).h(px(22.)).text_color(pal.text).child(v(m.map(|m| m[r][k] / f4)))));
                 }
                 body = body.child(row);
             }
@@ -374,8 +374,8 @@ impl AssemblyView {
             state_fields.extend([("Lxx", 0, 0), ("Lxy", 0, 1), ("Lyx", 1, 0), ("Lyy", 1, 1)].map(|(l, r, k)| n(l, v(m.map(|m| m[r][k] / f4)))));
             state_fields.extend([toggle(format!("Polar moment of inertia ({len_sym}⁴)")), n("Lzz", v(section.as_ref().map(|s| s.polar / f4)))]);
             body = body.child(h_flex().h(noshape_ui::measure_tall(29.)).child(noshape_ui::measure_name(div()).pl(side(5.)).child(format!("Polar moment of inertia ({len_sym}⁴)")))).child(
-                h_flex().h(noshape_ui::measure_tall(28.)).px(side(5.)).gap(px(8.)).child(
-                    h_flex().w(px(200.)).gap(px(4.)).child(noshape_ui::measure_name(div()).w(px(24.)).child("Lzz")).child(noshape_ui::measure_result(div().flex_1()).h(px(22.)).text_color(pal.text).child(v(section.as_ref().map(|s| s.polar / f4)))),
+                h_flex().h(noshape_ui::measure_tall(28.)).px(side(5.)).gap(noshape_ui::spaced(8.)).child(
+                    h_flex().w(px(200.)).gap(noshape_ui::spaced(4.)).child(noshape_ui::measure_name(div()).w(px(24.)).child("Lzz")).child(noshape_ui::measure_result(div().flex_1()).h(px(22.)).text_color(pal.text).child(v(section.as_ref().map(|s| s.polar / f4)))),
                 ),
             );
         } else {
@@ -421,7 +421,7 @@ impl AssemblyView {
                         override_check("amass-override", false).into_any_element()
                     };
                     let shown: AnyElement = if overriding {
-                        gpui_kit::base::input::input_frame(noshape_ui::measure_result(div().flex_1().mr(side(5.))).block().child(crate::os_ui::input_h(Input::new(&override_input).appearance(false).text_size(noshape_ui::measure_text()).px(px(3.)).text_right(), 23.)).into_any_element()).into_any_element()
+                        gpui_kit::base::input::input_frame(noshape_ui::measure_result(div().flex_1().mr(side(5.))).block().child(crate::os_ui::input_h(Input::new(&override_input).appearance(false).text_size(noshape_ui::measure_text()).px(noshape_ui::spaced(3.)).text_right(), 23.)).into_any_element()).into_any_element()
                     } else {
                         value(mass_text).into_any_element()
                     };
@@ -445,14 +445,14 @@ impl AssemblyView {
             let grid = [[i.x_axis.x, i.y_axis.x, i.z_axis.x], [i.x_axis.y, i.y_axis.y, i.z_axis.y], [i.x_axis.z, i.y_axis.z, i.z_axis.z]];
             let labels = [["Lxx", "Lxy", "Lxz"], ["Lyx", "Lyy", "Lyz"], ["Lzx", "Lzy", "Lzz"]];
             for (r, row_names) in labels.iter().enumerate() {
-                let mut row = h_flex().h(noshape_ui::measure_tall(28.)).px(side(5.)).gap(px(8.));
+                let mut row = h_flex().h(noshape_ui::measure_tall(28.)).px(side(5.)).gap(noshape_ui::spaced(8.));
                 for (k, n) in row_names.iter().enumerate() {
                     let text = match ib(r, k).filter(|_| have) {
                         Some(b) => format!("{} {}", iv(grid[r][k]), crate::quantity_field::plus_minus(b)),
                         None => iv(grid[r][k]),
                     };
                     state_fields.push(json!({ "label": n, "kind": "number", "text": text, "focused": false, "state": "ok" }));
-                    row = row.child(h_flex().flex_1().gap(px(4.)).child(noshape_ui::measure_name(div()).w(px(24.)).child(*n)).child(noshape_ui::measure_result(div().flex_1()).h(px(22.)).text_color(pal.text).child(text)));
+                    row = row.child(h_flex().flex_1().gap(noshape_ui::spaced(4.)).child(noshape_ui::measure_name(div()).w(px(24.)).child(*n)).child(noshape_ui::measure_result(div().flex_1()).h(px(22.)).text_color(pal.text).child(text)));
                 }
                 body = body.child(row);
             }
@@ -496,7 +496,7 @@ impl AssemblyView {
                         ),
                 )
                 // Live: two 22 px help rows, the ? in the lower one.
-                .child(body.pb(px(4.)))
+                .child(body.pb(noshape_ui::spaced(4.)))
                 .child(div().h(px(22.)))
                 .child(h_flex().h(px(22.)).px(px(noshape_ui::side_room(4.))).justify_end().child(help))
                 .into_any_element(),

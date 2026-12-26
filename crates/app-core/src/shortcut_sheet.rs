@@ -42,17 +42,17 @@ fn key_chip(text: impl Into<SharedString>, style: KeyStyle) -> Div {
 /// What the marks beside the keys mean (the sheet's and the shortcuts page's last line).
 pub fn legend(cx: &App) -> Div {
     let floating = noshape_ui::floating();
-    let entry = |mark: AnyElement, meaning: &'static str| h_flex().flex_none().gap(px(5.)).child(mark).child(meaning);
+    let entry = |mark: AnyElement, meaning: &'static str| h_flex().flex_none().gap(noshape_ui::spaced(5.)).child(mark).child(meaning);
     let chip = |style| key_chip("example", style).into_any_element();
     h_flex()
         .debug_selector(|| "shortcut-legend".into())
-        .gap_x(px(14.))
-        .px(px(8.))
-        .py(px(6.))
+        .gap_x(noshape_ui::spaced(14.))
+        .px(noshape_ui::spaced(8.))
+        .py(noshape_ui::spaced(6.))
         .when(!floating, |d| d.border_1().border_color(p().text).rounded(px(noshape_ui::t().radius.control)))
         // A narrow window has it in two lines.
-        .when(floating, |d| d.min_w_0().flex_wrap().justify_center().gap_y(px(4.)))
-        .text_size(px(14.))
+        .when(floating, |d| d.min_w_0().flex_wrap().justify_center().gap_y(noshape_ui::spaced(4.)))
+        .text_size(noshape_ui::text_step(14.))
         .text_color(p().text)
         .child(entry(chip(KeyStyle::Customized), "Customized"))
         .child(entry(chip(KeyStyle::Default), "Noshape default"))
@@ -114,10 +114,10 @@ impl Render for ShortcutSheet {
         });
         // Keys as chips (`span.key`); customized blue, disabled struck through.
         let keys_el = |r: &SheetRow| {
-            let mut row = h_flex().gap(px(4.)).justify_end();
+            let mut row = h_flex().gap(noshape_ui::spaced(4.)).justify_end();
             for (i, group) in r.keys.iter().enumerate() {
                 if i > 0 {
-                    row = row.child(div().px(px(2.)).text_size(px(16.)).text_color(pal.text).child("/"));
+                    row = row.child(div().px(noshape_ui::spaced(2.)).text_size(noshape_ui::text_step(16.)).text_color(pal.text).child("/"));
                 }
                 for k in group {
                     row = row.child(key_chip(k.clone(), r.style));
@@ -137,12 +137,12 @@ impl Render for ShortcutSheet {
                 .w_full()
                 .h(noshape_ui::lg(39.))
                 .flex_none()
-                .gap(px(14.))
+                .gap(noshape_ui::spaced(14.))
                 .child(div().w(px(230.)).flex_none().child(keys_el(&r)))
                 .child(
                     h_flex()
                         .flex_1()
-                        .text_size(px(14.))
+                        .text_size(noshape_ui::text_step(14.))
                         .text_color(pal.text)
                         .child(r.name)
                         // Live: the lock's 20 px box right after the name (4 px blank before the glyph).
@@ -156,13 +156,13 @@ impl Render for ShortcutSheet {
             let cell = if new {
                 noshape_ui::page_tab(cell, on).child(t.label())
             } else {
-                cell.px(px(6.))
-                    .pb(px(6.))
+                cell.px(noshape_ui::spaced(6.))
+                    .pb(noshape_ui::spaced(6.))
                     .cursor_pointer()
-                    .text_size(px(14.))
+                    .text_size(noshape_ui::text_step(14.))
                     .relative()
                     .text_color(if on { pal.emphasis } else { pal.text })
-                    .when(on, |d| d.font_weight(FontWeight::MEDIUM))
+                    .when(on, |d| d.font_weight(noshape_ui::medium()))
                     .child(t.label())
                     // Live: the active tab's 2 px underline sits on the bar's 1 px line.
                     .when(on, |d| d.child(div().absolute().left_0().right_0().bottom_0().h(px(3.)).bg(pal.emphasis)))
@@ -184,7 +184,7 @@ impl Render for ShortcutSheet {
             .h(vp.height)
             .flex()
             .justify_center()
-            .pt(px(26.))
+            .pt(noshape_ui::spaced(26.))
             .bg(with_alpha(pal.overlay_shadow, 0.5))
             .on_key_down(cx.listener(|this, ev: &KeyDownEvent, _, cx| {
                 if ev.keystroke.key == "escape" {
@@ -198,7 +198,7 @@ impl Render for ShortcutSheet {
                     .w(px(1000.))
                     .max_w(relative(0.95))
                     .h((vp.height - px(154.)).max(px(300.)))
-                    .bg(gpui_kit::rgb(0xffffff))
+                    .bg(noshape_ui::role::surface_panel())
                     .shadow_lg()
                     .map(noshape_ui::page_modal)
                     // Clicks inside the sheet (search box, tabs) keep it open.
@@ -207,19 +207,19 @@ impl Render for ShortcutSheet {
                         h_flex()
                             .flex_none()
                             .h(px(55.))
-                            .px(px(10.))
+                            .px(noshape_ui::spaced(10.))
                             .joined()
-                            .gap(px(6.))
+                            .gap(noshape_ui::spaced(6.))
                             .when(!new, |d| d.border_b_1().border_color(pal.border))
                             .when(new, |d| d.pl(px(modal.left)).pr(px(modal.right)))
                             // Live (menus/616): #555 (#d7d7d7 in dark, 2446), 12 px in.
-                            .child(div().when(!new, |d| d.ml(px(2.))).text_size(px(19.)).text_color(crate::theme::themed(0x555555, 0xd7d7d7)).when(new, |d| d.text_color(pal.text)).child("Keyboard shortcuts"))
+                            .child(div().when(!new, |d| d.ml(noshape_ui::spaced(2.))).text_size(px(19.)).text_color(crate::theme::themed(0x555555, 0xd7d7d7)).when(new, |d| d.text_color(pal.text)).child("Keyboard shortcuts"))
                             .child(
                                 div()
                                     .id("sc-customize")
                                     .map(|d| crate::ui_script::mark(d, || "button:Customize keyboard shortcuts".into()))
-                                    .text_size(px(12.))
-                                    .font_weight(FontWeight::SEMIBOLD)
+                                    .text_size(noshape_ui::text_step(12.))
+                                    .font_weight(noshape_ui::semibold())
                                     // Live: #094174 (616), #b2ddf6 in dark (2446).
                                     .text_color(crate::theme::themed(0x094174, 0xb2ddf6))
                                     .map(noshape_ui::page_link)
@@ -241,7 +241,7 @@ impl Render for ShortcutSheet {
                                     .id("sc-popout")
                                     .map(|d| crate::ui_script::mark(d, || "button:Pop out keyboard shortcuts".into()))
                                     // Live menus/616: 21 px after the search box, 6 px above centre.
-                                    .when(!new, |d| d.ml(px(17.)).relative().top(px(-4.)))
+                                    .when(!new, |d| d.ml(noshape_ui::spaced(17.)).relative().top(px(-4.)))
                                     .when(new, noshape_ui::modal_close)
                                     .cursor_pointer()
                                     .child(crate::assets::icon("popout-arrow", 14., cx))
@@ -254,28 +254,28 @@ impl Render for ShortcutSheet {
                             .child(
                                 div()
                                     .id("sc-close")
-                                    .when(!new, |d| d.ml(px(-5.)).relative().top(px(-3.)))
+                                    .when(!new, |d| d.ml(noshape_ui::spaced(-5.)).relative().top(px(-3.)))
                                     .when(new, noshape_ui::modal_close)
                                     .cursor_pointer()
                                     // Live (menus/616): the modal's × 10 x 10, darkest 136, 9 px after ↗.
                                     .opacity(0.95)
-                                    .child(crate::ui::glyph("close", 19., if new { noshape_ui::paint(modal.close_mark) } else { gpui_kit::rgb(0x333333).into() }))
+                                    .child(crate::ui::glyph("close", 19., if new { noshape_ui::paint(modal.close_mark) } else { noshape_ui::role::text_primary().into() }))
                                     .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close(cx))),
                             ),
                     )
                     .child(h_flex()
                             .flex_none()
                             .border_b_1()
-                            .border_color(noshape_ui::rule(gpui_kit::rgb(0xd7d7d7)))
+                            .border_color(noshape_ui::rule(noshape_ui::role::border_subtle()))
                             .map(noshape_ui::page_line)
-                            .gap(px(17.))
-                            .map(|d| if new { d.w_full().h(px(modal.header)).justify_center() } else { d.w(px(599.)).mx_auto().pt(px(16.)) })
+                            .gap(noshape_ui::spaced(17.))
+                            .map(|d| if new { d.w_full().h(px(modal.header)).justify_center() } else { d.w(px(599.)).mx_auto().pt(noshape_ui::spaced(16.)) })
                             .children(tabs))
                     .child(
                         div()
                             .flex_1()
                             .min_h_0()
-                            .map(|d| if new { d.w_full() } else { d.w(px(599.)).mx_auto().mt(px(10.)) })
+                            .map(|d| if new { d.w_full() } else { d.w(px(599.)).mx_auto().mt(noshape_ui::spaced(10.)) })
                             .relative()
                             .child(
                                 div()
@@ -294,8 +294,8 @@ impl Render for ShortcutSheet {
                                         }
                                     }))
                                     .track_scroll(&self.scroll)
-                                    .pt(px(3.))
-                                    .pb(px(8.))
+                                    .pt(noshape_ui::spaced(3.))
+                                    .pb(noshape_ui::spaced(8.))
                                     .pr(px(gpui_kit::component::menu::NATIVE_SCROLLBAR_WIDTH))
                                     .child(v_flex().when(new, |d| d.w(px(599.)).mx_auto()).children(body)),
                             )
@@ -306,7 +306,7 @@ impl Render for ShortcutSheet {
                                 cx.notify();
                             })),
                     )
-                    .child(div().flex_none().p(px(10.)).border_t_1().border_color(pal.border).map(noshape_ui::page_line).flex().justify_center().child(legend(cx))),
+                    .child(div().flex_none().p(noshape_ui::spaced(10.)).border_t_1().border_color(pal.border).map(noshape_ui::page_line).flex().justify_center().child(legend(cx))),
             );
         // Drawn over everything in the window, from its top-left corner.
         deferred(anchored().position(point(px(0.), px(0.))).child(sheet)).with_priority(8)

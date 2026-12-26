@@ -2870,7 +2870,7 @@ impl PartStudioView {
                 })
             })
         });
-        let field = gpui_kit::component::input::Input::new(st).appearance(false).text_size(px(13.33)).h(px(25.));
+        let field = gpui_kit::component::input::Input::new(st).appearance(false).text_size(noshape_ui::text_step(13.33)).h(px(25.));
         let help = crate::ui::help_mark(0x888888);
         Some(
             v_flex()
@@ -2917,8 +2917,8 @@ impl PartStudioView {
                     h_flex()
                         .w(noshape_ui::row_width(194.))
                         .h(noshape_ui::md(26.))
-                        .child(div().w(px(96.)).flex_none().pl(px(5.)).text_size(px(12.)).text_color(gpui_kit::rgb(0x666666)).child("Unsuppressed if"))
-                        .child(div().relative().w(px(98.)).flex_grow(1.).border_b_1().border_color(gpui_kit::rgb(0x1651b0)).child(field).children(completion)),
+                        .child(div().w(px(96.)).flex_none().pl(noshape_ui::spaced(5.)).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary()).child("Unsuppressed if"))
+                        .child(div().relative().w(px(98.)).flex_grow(1.).border_b_1().border_color(noshape_ui::role::accent_fill()).child(field).children(completion)),
                 )
                 .child(h_flex().h(px(22.)).justify_end().pr(noshape_ui::inset(4.)).child(help))
                 .into_any_element(),
@@ -3000,7 +3000,7 @@ impl PartStudioView {
             .id("pr-regen")
             .size(noshape_ui::xs(18.))
             .flex_none()
-            .mr(px(19.))
+            .mr(noshape_ui::spaced(19.))
             .child(crate::assets::icon("regen-play", 18., cx))
             .when(!pending, |d| d.opacity(noshape_ui::faded(0.4)))
             .when(pending, |d| {
@@ -3011,11 +3011,11 @@ impl PartStudioView {
             .occlude()
             .w(px(343.))
             .flex_none()
-            .pl(px(10.))
-            .pr(px(11.))
+            .pl(noshape_ui::spaced(10.))
+            .pr(noshape_ui::spaced(11.))
             .map(|d| noshape_ui::button_bar(d, 28.))
             .bg(gpui_kit::rgb(0xfab601))
-            .child(div().flex_1().text_size(px(13.)).font_weight(FontWeight::SEMIBOLD).text_color(gpui_kit::rgb(0x333333)).child("Paused regeneration"))
+            .child(div().flex_1().text_size(noshape_ui::text_step(13.)).font_weight(noshape_ui::semibold()).text_color(noshape_ui::role::text_primary()).child("Paused regeneration"))
             .child(play)
             // Live's glyphs: a 12 × 8 tick, a 10 × 10 cross.
             .child(btn("pr-exit", 0x009400, ("dialog-ok", 18.), "Regenerate features and exit", 1, cx))
@@ -3060,7 +3060,7 @@ impl PartStudioView {
             };
             if desc { o.reverse() } else { o }
         });
-        let grid = gpui_kit::rgb(0xaaaaaa);
+        let grid = noshape_ui::role::border_control();
         let line = noshape_ui::rule(grid);
         const COLS: [f32; 3] = [49., 199., 99.];
         let edge = |i: usize| if i == 2 { noshape_ui::seam(grid) } else { line };
@@ -3074,7 +3074,7 @@ impl PartStudioView {
                 .border_r_1()
                 .border_color(edge(i as usize))
                 .cursor_pointer()
-                .child(div().flex_1().pl(side(i as usize)).pr(px(6.)).text_size(px(12.)).font_weight(noshape_ui::bold()).child(label))
+                .child(div().flex_1().pl(side(i as usize)).pr(noshape_ui::spaced(6.)).text_size(noshape_ui::text_step(12.)).font_weight(noshape_ui::bold()).child(label))
                 .child(div().size(noshape_ui::md(30.)).flex().items_center().justify_center().children(icon.map(|i| crate::ui::glyph(i, 20., pal.text))))
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                     let (c, d) = this.ui.regen_sort;
@@ -3088,19 +3088,19 @@ impl PartStudioView {
             .enumerate()
             .map(|(k, (n, f, t, failed))| {
                 let id = f.id;
-                let cell = |i: usize| div().w(px(COLS[i] + 1.)).h_full().flex().items_center().pl(side(i)).pr(px(6.)).border_r_1().border_color(edge(i));
+                let cell = |i: usize| div().w(px(COLS[i] + 1.)).h_full().flex().items_center().pl(side(i)).pr(noshape_ui::spaced(6.)).border_r_1().border_color(edge(i));
                 let bar = if total > 0.0 { t / total * COLS[2] } else { 0.0 };
                 h_flex()
                     .id(SharedString::from(format!("rt-{id}")))
                     .h(noshape_ui::sm(25.6))
-                    .text_size(px(12.))
+                    .text_size(noshape_ui::text_step(12.))
                     .when(k % 2 == 0, |d| d.bg(gpui_kit::rgb(0xfafafa)))
                     .map(|d| noshape_ui::table_row(d, k == 0))
                     .child(cell(0).child(n.to_string()))
                     .child(
                         cell(1)
-                            .pl(px(5.))
-                            .gap(px(10.))
+                            .pl(noshape_ui::spaced(5.))
+                            .gap(noshape_ui::spaced(10.))
                             .when(failed, |d| d.text_color(pal.text_invalid))
                             .child(div().flex_none().opacity(0.8).child(crate::assets::icon(&feature_icon(&f.type_id), 16., cx)))
                             .child(div().flex_1().min_w_0().truncate().child(crate::ui::user_text(f.name.clone()))),
@@ -3119,14 +3119,14 @@ impl PartStudioView {
             .occlude()
             .map(|d| noshape_ui::form_placed(d, -1., 3.))
             .w(px(351.))
-            .bg(gpui_kit::rgb(0xffffff))
+            .bg(noshape_ui::role::surface_panel())
             .border_l_1()
             .border_color(gpui_kit::rgb(0xc3c3c3))
             .map(noshape_ui::form_edge)
             .text_color(pal.text)
             .child(
                 noshape_ui::form_header()
-                    .child(div().flex_1().pl(px(1.)).text_size(px(14.)).child("Regeneration times"))
+                    .child(div().flex_1().pl(noshape_ui::spaced(1.)).text_size(noshape_ui::text_step(14.)).child("Regeneration times"))
                     .child(
                         div()
                             .id("rt-close")
@@ -3140,15 +3140,15 @@ impl PartStudioView {
                             })),
                     ),
             )
-            .child(h_flex().h(noshape_ui::md(35.)).bg(noshape_ui::table_head(gpui_kit::rgb(0xf5f5f5))).border_b_1().border_color(line).child(head(0, "#", cx)).child(head(1, "Feature name", cx)).child(head(2, "Time", cx)))
+            .child(h_flex().h(noshape_ui::md(35.)).bg(noshape_ui::table_head(noshape_ui::role::surface_quiet())).border_b_1().border_color(line).child(head(0, "#", cx)).child(head(1, "Feature name", cx)).child(head(2, "Time", cx)))
             .child(div().id("rt-rows").max_h(px(640.)).overflow_y_scroll().children(body))
             .child(
                 h_flex()
                     .h(noshape_ui::md(31.))
                     .px(px(noshape_ui::side_room(6.)))
-                    .bg(gpui_kit::rgb(0xeeeeee))
+                    .bg(noshape_ui::role::surface_well())
                     .map(noshape_ui::page_foot)
-                    .text_size(px(11.))
+                    .text_size(noshape_ui::text_step(11.))
                     .child("Total regen time: ")
                     .child(div().font_weight(noshape_ui::bold()).child(crate::ui::regen_time_text(total))),
             )
@@ -4456,10 +4456,10 @@ impl PartStudioView {
                     .id(SharedString::from(format!("so-{i}")))
                     .flex_none()
                     .h(noshape_ui::md(24.))
-                    .pl(px(6.))
-                    .pr(px(20.))
+                    .pl(noshape_ui::spaced(6.))
+                    .pr(noshape_ui::spaced(20.))
                     .when(i % 2 == 1, |d| d.bg(gpui_kit::rgba(0xffffff59)))
-                    .child(div().truncate().text_size(px(13.33)).text_color(pal.text).when(so.index == Some(i), |d| d.font_weight(noshape_ui::bold())).child(labeler(r)))
+                    .child(div().truncate().text_size(noshape_ui::text_step(13.33)).text_color(pal.text).when(so.index == Some(i), |d| d.font_weight(noshape_ui::bold())).child(labeler(r)))
                     // Hovering a row pre-highlights its entity (Onshape
                     // onMouseEnteredSelection); the bold row stays.
                     .on_hover(cx.listener(move |this, h: &bool, _, cx| {
@@ -4479,8 +4479,8 @@ impl PartStudioView {
                 h_flex()
                     .id("so-none")
                     .h(noshape_ui::md(24.))
-                    .pl(px(6.))
-                    .text_size(px(13.33))
+                    .pl(noshape_ui::spaced(6.))
+                    .text_size(noshape_ui::text_step(13.33))
                     .text_color(pal.text)
                     .child("(No selections found)")
                     .on_mouse_down(MouseButton::Left, cx.listener(|this, _: &MouseDownEvent, _, cx| {
@@ -4521,13 +4521,13 @@ impl PartStudioView {
                         .flex_none()
                         .border_1()
                         .border_color(pal.border)
-                        .rounded(px(2.))
+                        .rounded(noshape_ui::corner(2.))
                         .map(noshape_ui::page_frame)
                         .map(noshape_ui::framed_inset)
                         .child(v_flex().id("so-rows").size_full().overflow_y_scroll().track_scroll(&so.scroll).children(rows)),
                 )
                 // Live: 6 px under the list, the help row: its "?" 14 px, 4 px from the right.
-                .child(h_flex().h(noshape_ui::md(28.)).flex_none().items_start().justify_end().pt(px(10.)).pr(px(noshape_ui::side_room(4.))).child(crate::ui::glyph("help-dot", 14., crate::theme::help_dot(0xa0a0a0))))
+                .child(h_flex().h(noshape_ui::md(28.)).flex_none().items_start().justify_end().pt(noshape_ui::spaced(10.)).pr(px(noshape_ui::side_room(4.))).child(crate::ui::glyph("help-dot", 14., crate::theme::help_dot(0xa0a0a0))))
                 .into_any_element(),
         )
     }
@@ -5210,7 +5210,7 @@ impl PartStudioView {
                 .justify_center()
                 .rounded(px(noshape_ui::t().radius.control))
                 .cursor_pointer()
-                .hover(|d| d.bg(noshape_ui::pointed(rgb(0xeaeaea))))
+                .hover(|d| d.bg(noshape_ui::pointed(noshape_ui::role::surface_band())))
                 .child(crate::assets::icon(&icon, 20., cx))
         };
         let mut buttons: Vec<AnyElement> = Vec::new();
@@ -5304,7 +5304,7 @@ impl PartStudioView {
         let mut rows = v_flex();
         let mut buttons = buttons.into_iter().peekable();
         while buttons.peek().is_some() {
-            rows = rows.child(h_flex().gap(px(4.)).children(buttons.by_ref().take(5)));
+            rows = rows.child(h_flex().gap(noshape_ui::spaced(4.)).children(buttons.by_ref().take(5)));
         }
         Some(
             div()
@@ -5315,9 +5315,9 @@ impl PartStudioView {
                 .left(px(left))
                 .top(px(top))
                 // Live (behaviours "S key", sketch/38): 175 × 62 with its 1 px #ccc border, two rows of 30 px buttons.
-                .px(px(3.5))
+                .px(noshape_ui::spaced(3.5))
                 .border_1()
-                .border_color(rgb(0xcccccc))
+                .border_color(noshape_ui::role::border_field())
                 .bg(hsla(0., 0., 1., 0.95))
                 .map(noshape_ui::form_edge)
                 .child(rows)
@@ -5637,7 +5637,7 @@ impl PartStudioView {
                             .when(underdefined.contains(&fid), |d| d.child(crate::ui::underdefined_mark(gpui_kit::point(px(8.), px(8.)), cx))),
                     ),
                 )
-                .child(div().px(px(6.)).text_size(px(12.)).text_color(pal.text).child(n))
+                .child(div().px(noshape_ui::spaced(6.)).text_size(noshape_ui::text_step(12.)).text_color(pal.text).child(n))
                 .on_hover(cx.listener(move |this, h: &bool, _, cx| {
                     this.ui.list_hover = h.then_some(fid);
                     this.refresh_scene(false, cx);
@@ -5656,11 +5656,11 @@ impl PartStudioView {
                 .flex()
                 .items_center()
                 .justify_center()
-                .bg(gpui_kit::rgb(0xeeeeee))
+                .bg(noshape_ui::role::surface_well())
                 .border_t_1()
                 .border_b_1()
-                .border_color(noshape_ui::rule(gpui_kit::rgb(0xd7d7d7)))
-                .text_size(px(10.))
+                .border_color(noshape_ui::rule(noshape_ui::role::border_subtle()))
+                .text_size(noshape_ui::text_step(10.))
                 .text_color(with_alpha(pal.text, 0.5))
                 .map(noshape_ui::group_sign)
                 .child(if up { "▲" } else { "▼" })
@@ -5680,13 +5680,13 @@ impl PartStudioView {
                 .child(
                     h_flex()
                         .h(noshape_ui::md(29.))
-                        .px(px(6.))
+                        .px(noshape_ui::spaced(6.))
                         .justify_between()
                         .border_b_1()
                         .border_color(pal.border)
                         .map(noshape_ui::list_header)
-                        .child(div().when(!noshape_ui::floating(), |d| d.text_size(px(13.)).font_weight(FontWeight::MEDIUM)).text_color(pal.text).child(format!("Dependencies of {name}")))
-                        .child(div().id("dep-close").map(|d| noshape_ui::list_close(d, 4.)).cursor_pointer().child(noshape_ui::cancel_sign(crate::ui::glyph("close", 21., gpui_kit::rgb(0x333333)))).opacity(noshape_ui::whole(0.86)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                        .child(div().when(!noshape_ui::floating(), |d| d.text_size(noshape_ui::text_step(13.)).font_weight(noshape_ui::medium())).text_color(pal.text).child(format!("Dependencies of {name}")))
+                        .child(div().id("dep-close").map(|d| noshape_ui::list_close(d, 4.)).cursor_pointer().child(noshape_ui::cancel_sign(crate::ui::glyph("close", 21., noshape_ui::role::text_primary()))).opacity(noshape_ui::whole(0.86)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                             this.ui.dependencies = None;
                             this.ui.list_hover = None;
                             this.refresh_scene(false, cx);
@@ -5721,7 +5721,7 @@ impl PartStudioView {
                     .hover(|d| d.bg(pal.row_hover))
                     // Live (part-studio/685): the feature list's full-colour icons (15 px ink, .8).
                 .child(div().w(px(25.)).flex().justify_center().opacity(0.8).child(crate::assets::icon(&feature_icon(&ty), crate::ui::LIST_ICON, cx)))
-                    .child(div().px(px(6.)).text_size(px(12.)).text_color(pal.text).child(n))
+                    .child(div().px(noshape_ui::spaced(6.)).text_size(noshape_ui::text_step(12.)).text_color(pal.text).child(n))
                     .on_hover(cx.listener(move |this, h: &bool, _, cx| {
                         this.ui.list_hover = h.then_some(fid);
                         this.refresh_scene(false, cx);
@@ -5729,7 +5729,7 @@ impl PartStudioView {
                     .into_any_element()
             })
             .collect();
-        let me = h_flex().h(noshape_ui::md(26.)).child(div().w(px(25.)).flex().justify_center().child(crate::assets::icon(if matches!(r, Reference::Origin) { "origin" } else { "plane" }, 15., cx))).child(div().px(px(6.)).text_size(px(12.)).text_color(pal.text).child(crate::ui::user_text(name.clone())));
+        let me = h_flex().h(noshape_ui::md(26.)).child(div().w(px(25.)).flex().justify_center().child(crate::assets::icon(if matches!(r, Reference::Origin) { "origin" } else { "plane" }, 15., cx))).child(div().px(noshape_ui::spaced(6.)).text_size(noshape_ui::text_step(12.)).text_color(pal.text).child(crate::ui::user_text(name.clone())));
         Some(
             v_flex()
                 .id("plane-dependencies")
@@ -5741,13 +5741,13 @@ impl PartStudioView {
                 .child(
                     h_flex()
                         .h(noshape_ui::md(29.))
-                        .px(px(6.))
+                        .px(noshape_ui::spaced(6.))
                         .justify_between()
                         .border_b_1()
                         .border_color(pal.border)
                         .map(noshape_ui::list_header)
-                        .child(div().when(!noshape_ui::floating(), |d| d.text_size(px(13.)).font_weight(FontWeight::MEDIUM)).text_color(pal.text).child(format!("Dependencies of {name}")))
-                        .child(div().id("pdep-close").map(|d| noshape_ui::list_close(d, 4.)).cursor_pointer().child(noshape_ui::cancel_sign(crate::ui::glyph("close", 21., gpui_kit::rgb(0x333333)))).opacity(noshape_ui::whole(0.86)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                        .child(div().when(!noshape_ui::floating(), |d| d.text_size(noshape_ui::text_step(13.)).font_weight(noshape_ui::medium())).text_color(pal.text).child(format!("Dependencies of {name}")))
+                        .child(div().id("pdep-close").map(|d| noshape_ui::list_close(d, 4.)).cursor_pointer().child(noshape_ui::cancel_sign(crate::ui::glyph("close", 21., noshape_ui::role::text_primary()))).opacity(noshape_ui::whole(0.86)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                             this.ui.plane_dependencies = None;
                             this.ui.list_hover = None;
                             this.refresh_scene(false, cx);
@@ -5755,7 +5755,7 @@ impl PartStudioView {
                         }))),
                 )
                 .child(me)
-                .child(div().h(px(23.)).flex().items_center().justify_center().bg(gpui_kit::rgb(0xeeeeee)).border_t_1().border_b_1().border_color(noshape_ui::rule(gpui_kit::rgb(0xd7d7d7))).text_size(px(10.)).text_color(with_alpha(pal.text, 0.5)).map(noshape_ui::group_sign).child("▼"))
+                .child(div().h(px(23.)).flex().items_center().justify_center().bg(noshape_ui::role::surface_well()).border_t_1().border_b_1().border_color(noshape_ui::rule(noshape_ui::role::border_subtle())).text_size(noshape_ui::text_step(10.)).text_color(with_alpha(pal.text, 0.5)).map(noshape_ui::group_sign).child("▼"))
                 .children(rows)
                 .into_any_element(),
         )

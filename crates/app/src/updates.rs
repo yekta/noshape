@@ -250,16 +250,16 @@ fn whats_new(window: &mut Window, cx: &mut App) {
                     .id("whats-new")
                     .max_h(px(420.))
                     .overflow_y_scroll()
-                    .px(px(11.))
-                    .pt(px(4.))
-                    .pb(px(12.))
-                    .text_size(px(14.))
+                    .px(noshape_ui::spaced(11.))
+                    .pt(noshape_ui::spaced(4.))
+                    .pb(noshape_ui::spaced(12.))
+                    .text_size(noshape_ui::text_step(14.))
                     .text_color(pal.text)
-                    .child(v_flex().gap(px(4.)).children(notes.lines().map(|l| div().min_h(px(8.)).child(l.to_string())))),
+                    .child(v_flex().gap(noshape_ui::spaced(4.)).children(notes.lines().map(|l| div().min_h(px(8.)).child(l.to_string())))),
             )
             .footer(
                 os::modal_footer()
-                    .when(!page.is_empty(), |d| d.child(div().id("whats-new-page").mr_auto().text_size(px(13.)).text_color(gpui_kit::rgb(0x1651b0)).cursor_pointer().child("Release page").on_click(move |_, _, cx| cx.open_url(&page))))
+                    .when(!page.is_empty(), |d| d.child(div().id("whats-new-page").mr_auto().text_size(noshape_ui::text_step(13.)).text_color(noshape_ui::role::accent_fill()).cursor_pointer().child("Release page").on_click(move |_, _, cx| cx.open_url(&page))))
                     .child(os::modal_cancel(os::cancel_button("whats-new-close", "Close", cx))),
             )
     });
@@ -270,18 +270,18 @@ const CARD_BOTTOM: f32 = 40.;
 
 /// A small button inside the card.
 fn card_button(id: &'static str, label: &'static str, primary: bool) -> Stateful<Div> {
-    let d = div().id(id).flex_none().h(px(22.)).px(px(9.)).flex().items_center().rounded(px(noshape_ui::t().radius.control)).text_size(px(13.)).cursor_pointer().child(label);
+    let d = div().id(id).flex_none().h(px(22.)).px(noshape_ui::spaced(9.)).flex().items_center().rounded(px(noshape_ui::t().radius.control)).text_size(noshape_ui::text_step(13.)).cursor_pointer().child(label);
     if primary {
-        d.bg(gpui_kit::rgb(0x1651b0)).text_color(gpui_kit::rgb_static(0xffffff)).map(|d| noshape_ui::page_primary(d, true, Some(gpui_kit::rgb(0x0f3f8f).into())))
+        d.bg(noshape_ui::role::accent_fill()).text_color(gpui_kit::rgb_static(0xffffff)).map(|d| noshape_ui::page_primary(d, true, Some(gpui_kit::rgb(0x0f3f8f).into())))
     } else {
-        d.text_color(gpui_kit::rgb(0x1651b0)).hover(|d| d.underline())
+        d.text_color(noshape_ui::role::accent_fill()).hover(|d| d.underline())
     }
 }
 
 /// The card's content and look for the update's phase (None: nothing to say).
 fn card_content(u: &Updates) -> Option<(os::BubbleKind, AnyElement)> {
     let v = u.release.as_ref()?.version().to_string();
-    let row = || h_flex().gap(px(10.)).items_center();
+    let row = || h_flex().gap(noshape_ui::spaced(10.)).items_center();
     Some(match &u.phase {
         Phase::Idle => return None,
         Phase::Downloading => {

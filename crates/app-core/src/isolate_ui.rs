@@ -109,7 +109,7 @@ pub fn dialog<V: 'static>(d: IsoDialog<V>, cx: &mut Context<V>) -> AnyElement {
         if floating {
             return noshape_ui::group_label().child(t);
         }
-        div().pl(px(3.)).h(px(15.)).mt(px(10.)).mb(px(10.)).text_size(px(14.)).font_weight(FontWeight::MEDIUM).text_color(rgb(0x666666)).child(t)
+        div().pl(noshape_ui::spaced(3.)).h(px(15.)).mt(noshape_ui::spaced(10.)).mb(noshape_ui::spaced(10.)).text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::medium()).text_color(noshape_ui::role::text_secondary()).child(t)
     };
     let (close, toggle, toggle_internal) = (d.close, d.toggle_select, d.toggle_internal);
     // Isolate (live asm/isolate-1122 ps-panel): 28 px checkbox rows, the knob on a plain line 7 px under them, "Adjust
@@ -139,16 +139,16 @@ pub fn dialog<V: 'static>(d: IsoDialog<V>, cx: &mut Context<V>) -> AnyElement {
         .child(section("Component controls"))
         .child(
             crate::os_ui::select_field_with(SharedString::from(format!("{}-type", d.key)), d.expand_options, d.expand_disabled, d.expand_ix, move |i, window, cx| pick(i, window, cx))
-                .when(!floating, |d| d.h(px(26.)).w(px(194.)).pl(px(6.)).rounded(px(0.)).border_0().border_b_1().border_color(rgb(0xd7d7d7)).text_size(px(13.33))),
+                .when(!floating, |d| d.h(px(26.)).w(px(194.)).pl(noshape_ui::spaced(6.)).rounded_none().border_0().border_b_1().border_color(noshape_ui::role::border_subtle()).text_size(noshape_ui::text_step(13.33))),
         )
         .child(
             // Live (dom dialog-assembly-isolate): an 18 px row 5 px under the select, the knob 5 px into it; Make
             // transparent's bottom right under it (220 × 196 in all), Isolate's 5 px below (220 × 231, ps-panel).
             h_flex()
-                .when(!floating, |r| r.mt(px(5.)).when(isolate, |r| r.mb(px(5.))).h(px(18.)).items_start())
+                .when(!floating, |r| r.mt(noshape_ui::spaced(5.)).when(isolate, |r| r.mb(noshape_ui::spaced(5.))).h(px(18.)).items_start())
                 .when(floating, |r| r.gap(px(noshape_ui::t().space.lg)).pb(px(noshape_ui::t().space.sm)))
-                .child(div().flex_1().when(!floating, |d| d.pt(px(3.))).child(slider(Slider { key: d.key, name: "expand", t: d.expand, tip: d.expand_tip, track: Track::Line }, d.drag, d.set_expand, cx)))
-                .child(div().when(!floating, |d| d.mt(px(5.)).mr(px(4.))).size(px(14.)).rounded_full().flex().items_center().justify_center().text_size(px(11.)).font_weight(noshape_ui::bold()).child(crate::ui::glyph("help-dot", 15.6, crate::theme::help_dot(0xaaaaaa)))),
+                .child(div().flex_1().when(!floating, |d| d.pt(noshape_ui::spaced(3.))).child(slider(Slider { key: d.key, name: "expand", t: d.expand, tip: d.expand_tip, track: Track::Line }, d.drag, d.set_expand, cx)))
+                .child(div().when(!floating, |d| d.mt(noshape_ui::spaced(5.)).mr(noshape_ui::spaced(4.))).size(px(14.)).rounded(noshape_ui::round()).flex().items_center().justify_center().text_size(noshape_ui::text_step(11.)).font_weight(noshape_ui::bold()).child(crate::ui::glyph("help-dot", 15.6, crate::theme::help_dot(0xaaaaaa)))),
         );
     v_flex()
         .id(SharedString::from(format!("{}-dialog", d.key)))
@@ -156,7 +156,7 @@ pub fn dialog<V: 'static>(d: IsoDialog<V>, cx: &mut Context<V>) -> AnyElement {
         .occlude()
         .child(crate::ui::panel_probe(d.key))
         .w(noshape_ui::dialog_width(220.))
-        .bg(crate::theme::with_alpha(rgb(0xffffff), 0.95))
+        .bg(crate::theme::with_alpha(noshape_ui::role::surface_panel(), 0.95))
         .map(noshape_ui::form_edge)
         .text_color(pal.text)
         .child(
@@ -169,7 +169,7 @@ pub fn dialog<V: 'static>(d: IsoDialog<V>, cx: &mut Context<V>) -> AnyElement {
                         .cursor_pointer()
                         // Live (ns-dialog close, as dom dialog-animate): an 11 px × at .5.
                         .opacity(0.86)
-                        .child(noshape_ui::cancel_sign(crate::ui::glyph("close", 21., gpui_kit::rgb(0x333333))))
+                        .child(noshape_ui::cancel_sign(crate::ui::glyph("close", 21., noshape_ui::role::text_primary())))
                         .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| close(this, window, cx))),
                 ),
         )
@@ -210,7 +210,7 @@ fn slider<V: 'static>(spec: Slider, drag: SliderDrag<V>, set: SetT<V>, cx: &mut 
         .id(SharedString::from(format!("{key}-{name}")))
         .relative()
         .h(px(15.))
-        .ml(px(11.))
+        .ml(noshape_ui::spaced(11.))
         .w(px(183.))
         .when(noshape_ui::floating(), |d| d.ml(px(0.)).w_full())
         .cursor_pointer()
@@ -222,11 +222,11 @@ fn slider<V: 'static>(spec: Slider, drag: SliderDrag<V>, set: SetT<V>, cx: &mut 
                 .right_0()
                 .top(px(4.))
                 .h(px(7.))
-                .rounded(px(6.))
+                .rounded(noshape_ui::round())
                 .overflow_hidden()
                 .child(div().absolute().top_0().bottom_0().left_0().w(relative(0.1)).bg(rgb(0x777777)))
-                .child(div().absolute().top_0().bottom_0().left(relative(0.1)).right_0().bg(linear_gradient(90., linear_color_stop(rgb(0x3e94ff), 0.), linear_color_stop(rgb(0xffffff), 1.))))
-                .child(div().absolute().top_0().left_0().size_full().rounded(px(6.)).border_2().border_color(rgb(0x777777))),
+                .child(div().absolute().top_0().bottom_0().left(relative(0.1)).right_0().bg(linear_gradient(90., linear_color_stop(rgb(0x3e94ff), 0.), linear_color_stop(noshape_ui::role::surface_panel(), 1.))))
+                .child(div().absolute().top_0().left_0().size_full().rounded(noshape_ui::round()).border_2().border_color(rgb(0x777777))),
             Track::Line => noshape_ui::page_track(div().absolute().left_0().right_0().top(px(6.)).h(px(2.)).bg(rgb(0x777777)), t, 7.5),
         })
         .child(noshape_ui::page_knob(
@@ -234,10 +234,10 @@ fn slider<V: 'static>(spec: Slider, drag: SliderDrag<V>, set: SetT<V>, cx: &mut 
                 .absolute()
                 .top(px(2.))
                 .left(relative(t))
-                .ml(px(-6.))
+                .ml(noshape_ui::spaced(-6.))
                 .size(px(11.))
-                .rounded_full()
-                .bg(rgb(0xffffff))
+                .rounded(noshape_ui::round())
+                .bg(noshape_ui::role::surface_panel())
                 .border_1()
                 .border_color(rgb(0x888888))
                 .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.6), offset: point(px(0.), px(0.)), blur_radius: px(3.), spread_radius: px(0.), inset: false }]),

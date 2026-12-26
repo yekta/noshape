@@ -99,7 +99,7 @@ pub(crate) fn small_window_bar(name: &str, cx: &App) -> TitleBar {
     if noshape_ui::floating() {
         return bar.child(crate::ui::logo("window-logo", cx));
     }
-    bar.child(div().pl(px(8.)).text_size(px(12.)).text_color(pal.text_muted).child(format!("{name} — Noshape")))
+    bar.child(div().pl(noshape_ui::spaced(8.)).text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).child(format!("{name} — Noshape")))
 }
 
 /// What to do with a document's workspace once its window has it (an open still loading runs it then).

@@ -361,3 +361,15 @@ fn typed_colours_stay_in_classic_and_follow_the_theme_elsewhere() {
         assert!(light != own && dark != own, "{name}: {light:?} {dark:?}");
     }
 }
+
+/// Room typed into a screen is drawn as typed in every shipped theme, and stays so for what takes room away.
+#[test]
+fn typed_room_is_the_themes_steps() {
+    for name in ["light", "dark", "classic-light", "classic-dark"] {
+        noshape_theme::scoped(noshape_theme::shipped(name).unwrap(), || {
+            for own in [-7., -4., 0., 1., 3., 5.25, 8., 10., 14., 17., 23., 24., 90.] {
+                assert_eq!(spaced(own), px(own), "{name}");
+            }
+        });
+    }
+}

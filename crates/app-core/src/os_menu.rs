@@ -895,7 +895,7 @@ impl Render for OsMenu {
                         MenuIcon::Kit(k) => div().size(px(icon_sz)).flex().items_center().justify_center().child((**k).clone().with_size(px(12.)).text_color(pal.text)).into_any_element(),
                         MenuIcon::Swatch(c) => div().size(px(icon_sz)).flex().items_center().justify_center().child(div().flex_none().size(px(17.)).rounded(noshape_ui::sm_corner(3.)).bg(*c)).into_any_element(),
                         MenuIcon::Initials(n) => div().size(px(icon_sz)).flex().items_center().justify_center().child(crate::ui::initials_icon(n)).into_any_element(),
-                        MenuIcon::Glyph(g) => div().size(px(icon_sz)).flex().items_center().justify_center().text_size(px(14.)).text_color(pal.text).child(g.clone()).into_any_element(),
+                        MenuIcon::Glyph(g) => div().size(px(icon_sz)).flex().items_center().justify_center().text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(g.clone()).into_any_element(),
                     })
                 };
                 // "Label\tbeta": the label and a blue badge (live drawing/447:
@@ -907,7 +907,7 @@ impl Render for OsMenu {
                     match label.split_once('\t') {
                         Some((text, badge)) => h_flex()
                             .child(text.to_string())
-                            .child(div().ml(px(15.)).px(px(6.)).h(px(20.)).flex().items_center().rounded(px(noshape_ui::t().radius.control)).bg(crate::theme::rgba(looks.badge)).text_color(gpui_kit::rgb_static(0xffffff)).text_size(px(12.)).child(badge.to_string()))
+                            .child(div().ml(noshape_ui::spaced(15.)).px(noshape_ui::spaced(6.)).h(px(20.)).flex().items_center().rounded(px(noshape_ui::t().radius.control)).bg(crate::theme::rgba(looks.badge)).text_color(gpui_kit::rgb_static(0xffffff)).text_size(noshape_ui::text_step(12.)).child(badge.to_string()))
                             .into_any_element(),
                         None if truncate => div().min_w_0().truncate().child(label.clone()).into_any_element(),
                         None => label.clone().into_any_element(),
@@ -925,7 +925,7 @@ impl Render for OsMenu {
                     noshape_ui::menu_row_box(div().id(id), text_x, right)
                         .map(|d| crate::ui_script::mark(d, || format!("menu:{menu_label}")))
                         .debug_selector(|| format!("menu:{menu_label}"))
-                        .when(wraps, |d| d.min_h(px(row_h)).py(px(2.)).line_height(px(18.)))
+                        .when(wraps, |d| d.min_h(px(row_h)).py(noshape_ui::spaced(2.)).line_height(px(18.)))
                         .when(!wraps, |d| d.h(px(row_h)).whitespace_nowrap())
                         .when(choices || tools, |d| d.rounded(choice_corner))
                         .text_size(px(text_sz))
@@ -995,8 +995,8 @@ impl Render for OsMenu {
                         // Live: a label around a name ("Create Drawing of „…“…")
                         // stays on one line, cut with "…"; fixed labels wrap.
                         .child(div().debug_selector(|| format!("name:{menu_label}")).when(tools, |d| d.mr(px(noshape_ui::t().space.xs))).when(wraps || truncate, |d| d.flex_1().min_w_0()).when(wraps && (*user || crate::i18n::names_an_entity(label)), |d| d.truncate()).child(label_el(label, *user)))
-                        .when_some(note.clone(), |d, n| d.child(div().ml(px(6.)).italic().text_color(crate::theme::rgba(looks.note)).child(crate::ui::user_text(n))))
-                        .when_some(badge.clone(), |d, (b, c)| d.child(div().ml(px(4.)).px(px(3.)).h(px(16.)).flex().items_center().rounded(px(noshape_ui::t().radius.small)).bg(gpui_kit::rgb(c)).text_size(px(11.)).text_color(gpui_kit::rgb_static(0xffffff)).child(b)))
+                        .when_some(note.clone(), |d, n| d.child(div().ml(noshape_ui::spaced(6.)).italic().text_color(crate::theme::rgba(looks.note)).child(crate::ui::user_text(n))))
+                        .when_some(badge.clone(), |d, (b, c)| d.child(div().ml(noshape_ui::spaced(4.)).px(noshape_ui::spaced(3.)).h(px(16.)).flex().items_center().rounded(px(noshape_ui::t().radius.small)).bg(gpui_kit::rgb(c)).text_size(noshape_ui::text_step(11.)).text_color(gpui_kit::rgb_static(0xffffff)).child(b)))
                         .when(!keys.is_empty(), |d| {
                             d.child(div().flex_1().min_w(px(if tools { noshape_ui::t().space.xs } else { 16. }))).child(if tools { noshape_ui::shortcut(&keys.join("+")) } else { noshape_ui::menu_keys(keys) })
                         })
@@ -1020,7 +1020,7 @@ impl Render for OsMenu {
                         // The small ▸ at the right (live: a 5 px `#666` triangle 9 px
                         // from the border).
                         .pr(px(if framed { side } else { 6. }))
-                        .child(div().ml(px(16.)).child(crate::ui::glyph("ui-caret-right", 10., crate::theme::rgba(looks.arrow))))
+                        .child(div().ml(noshape_ui::spaced(16.)).child(crate::ui::glyph("ui-caret-right", 10., crate::theme::rgba(looks.arrow))))
                         .when(hovered && !*disabled, |d| {
                             // Opens beside the row: its top-left at the menu's right edge,
                             // level with the row (window coordinates from the last paint).
@@ -1103,26 +1103,26 @@ impl Render for OsMenu {
                     cx.notify();
                 }
             }))
-            .when(!plain_menu && !tools, |d| d.p(px(1.)))
+            .when(!plain_menu && !tools, |d| d.p(noshape_ui::spaced(1.)))
             .when(plain_menu, |d| d.min_w(px(120.)))
             .when(plain_menu && !camera, |d| d.max_w(px(250.)))
             .when(camera && self.parent.is_none(), |d| d.w(px(224.)))
-            .bg(gpui_kit::rgb(0xffffff))
+            .bg(noshape_ui::role::surface_panel())
             .border_1()
             // Live (part-studio/53): the camera menu's border is #d7d7d7 like
             // a dropdown's; right-click menus use #ccc.
             // Static: dark mode keeps the light outline (live dk-924: #ccc).
             .border_color((if tools { gpui_kit::rgb } else { gpui_kit::rgb_static })(if dropdown || camera || documents { 0xd7d7d7 } else { 0xcccccc }))
             .rounded(px(if dropdown || documents { 5.25 } else { 4. }))
-            .when(dropdown, |d| d.py(px(4.)).min_w(px(looks.dropdown_width)))
+            .when(dropdown, |d| d.py(noshape_ui::spaced(4.)).min_w(px(looks.dropdown_width)))
             .when_some(self.min_width, |d, w| d.min_w(px(w)))
             // At least the field's width, wider for a longer option (Chrome's
             // lists; live ui-sm4-5f: "Butt joint - Direction 1" past its cell).
-            .when_some(select, |d, w| if truncate { d.w(px(w)) } else { d.min_w(px(w)) }.rounded(px(0.)).p_0())
+            .when_some(select, |d, w| if truncate { d.w(px(w)) } else { d.min_w(px(w)) }.rounded_none().p_0())
             // 0 5px 10px rgba(0,0,0,.2).
             .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(5.)), blur_radius: px(10.), spread_radius: px(0.), inset: false }])
-            .when(documents, |d| d.shadow(Vec::new()).py(px(1.)))
-            .when(native, |d| d.shadow(Vec::new()).py(px(1.)).border_color(gpui_kit::rgb_static(if noshape_scene::palette::is_dark() { 0x858585 } else { 0x767676 })))
+            .when(documents, |d| d.shadow(Vec::new()).py(noshape_ui::spaced(1.)))
+            .when(native, |d| d.shadow(Vec::new()).py(noshape_ui::spaced(1.)).border_color(gpui_kit::rgb_static(if noshape_scene::palette::is_dark() { 0x858585 } else { 0x767676 })))
             .when(choices, |d| d.border_0().popover_style(cx).p_1().gap_y_0p5().min_w(px(128.)))
             .when(tools, |d| d.bg(cx.theme().popover).rounded(px(TOOLS_CORNER)))
             .when(framed, noshape_ui::menu_frame)

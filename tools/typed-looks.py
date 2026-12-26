@@ -1,0 +1,93 @@
+#!/usr/bin/env python3
+"""Moves sizes typed into the screens to the theme's steps, where Classic stays the same to the pixel.
+
+    python3 tools/typed-looks.py [files…]      without files: every screen crate
+
+Run it on your own change when crates/app/tests/style_guard.rs refuses it, or after a rebase that took your side of a
+conflict. It rewrites room (gap, padding, margin), text sizes, font weights, round shapes, square corners and the colours
+a role of the theme has in every shipped theme; what needs an eye (heights, rounding, other colours, shadows, opacities)
+it leaves."""
+import glob, os, re, sys
+
+CRATES = ["app-core", "app", "part-studio-ui", "assembly-ui", "drawing-ui", "variable-studio-ui", "feature-studio-ui",
+          "history-ui", "release-ui", "start-ui", "preferences-ui"]
+PX = r"\((?:gpui_kit::|gpui::)?px\((-?\d[\d.]*)\)\)"
+ROOM = re.compile(r"\.(gap|gap_x|gap_y|p|px|py|pl|pr|pt|pb|m|mx|my|ml|mr|mt|mb)" + PX)
+TEXT = re.compile(r"\.text_size" + PX)
+SQUARE = re.compile(r"\.rounded(_[a-z]+)?\((?:gpui_kit::)?px\(0\.?0?\)\)")
+WEIGHT = re.compile(r"(?:(?:gpui_kit|gpui)::)?\bFontWeight::(NORMAL|MEDIUM|SEMIBOLD|BOLD)\b")
+WEIGHTS = {"NORMAL": "regular", "MEDIUM": "medium", "SEMIBOLD": "semibold", "BOLD": "bold"}
+COLOUR = re.compile(r"(?:\.(\w+)\()?(?<![\w.:])(?:gpui_kit::)?rgb\(0x([0-9a-f]{6})\)")
+COLOURS = {"ffffff": "surface_panel", "eaeaea": "surface_band", "eeeeee": "surface_well", "f5f5f5": "surface_quiet",
+           "333333": "text_primary", "666666": "text_secondary", "555555": "text_label", "999999": "text_hint",
+           "888888": "text_quiet", "d7d7d7": "border_subtle", "aaaaaa": "border_control", "cccccc": "border_field",
+           "dddddd": "border_divider", "d3d7d9": "border_frame", "1651b0": "accent_fill", "def1fb": "accent_soft",
+           "b2ddf6": "accent_outline", "009400": "success_fill", "fff8e6": "warning_soft", "bd3039": "danger_fill",
+           "f9ebec": "danger_soft"}
+# a text's colour isn't a surface's or an outline's, even where they are the same today
+OTHER = {"bg": ("text",), "border_color": ("text", "surface"), "text_color": ("surface", "border")}
+# what lies on paper stays as it is in every theme
+PAPER = ("drawing_view.rs", "print_setup.rs", "view_look.rs")
+
+
+def room(m):
+    return m[0] if float(m[2]) == 0 else f".{m[1]}(noshape_ui::spaced({m[2]}))"
+
+
+def text(m):
+    own = float(m[1])
+    return f".text_size(noshape_ui::text_step({m[1]}))" if 10 <= own < 17 or own == 18 else m[0]
+
+
+def colour(m):
+    role = COLOURS.get(m[2])
+    if role is None or role.split("_")[0] in OTHER.get(m[1], ()):
+        return m[0]
+    return (f".{m[1]}(" if m[1] else "") + f"noshape_ui::role::{role}()"
+
+
+def line(code, paper):
+    code = code if paper else COLOUR.sub(colour, code)
+    code = ROOM.sub(room, code)
+    code = TEXT.sub(text, code)
+    code = SQUARE.sub(lambda m: f".rounded{m[1] or ''}(gpui_kit::px(0.))" if m[1] else ".rounded_none()", code)
+    code = code.replace(".rounded_full()", ".rounded(noshape_ui::round())")
+    return WEIGHT.sub(lambda m: f"noshape_ui::{WEIGHTS[m[1]]}()", code)
+
+
+def used_up(text, name):
+    """Takes `name` out of the file's imports when nothing uses it any more."""
+    if len(re.findall(rf"\b{name}\b", text)) != 1:
+        return text
+    text = re.sub(rf"^use [\w:]+::{name};\n", "", text, flags=re.M)
+    return re.sub(rf"(?<=[{{ ]){name}, |, {name}(?=\}})", "", text)
+
+
+def rewrite(path):
+    old = open(path, encoding="utf-8").read()
+    out, skip = [], None
+    lines = old.split("\n")
+    for at, l in enumerate(lines):
+        if skip is not None:
+            skip = None if l.rstrip() == skip else skip
+        elif l.strip() == "#[cfg(test)]" and at + 1 < len(lines) and lines[at + 1].rstrip().endswith("{"):
+            skip = lines[at][: len(l) - len(l.lstrip())] + "}"
+        elif not re.match(r"\s*(//|const |pub const |static )", l):
+            l = line(l, path.endswith(PAPER))
+        out.append(l)
+    new = "\n".join(out)
+    for name in ("FontWeight", "px", "rgb"):
+        new = used_up(new, name) if name in old else new
+    if new != old:
+        open(path, "w", encoding="utf-8").write(new)
+    return new != old
+
+
+def main():
+    os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+    files = sys.argv[1:] or [f for c in CRATES for f in sorted(glob.glob(f"crates/{c}/src/**/*.rs", recursive=True))]
+    files = [f for f in files if not f.endswith("tests.rs") and "/tests/" not in f and not f.endswith("view_look.rs")]
+    print(f"{sum(rewrite(f) for f in files)} of {len(files)} files changed")
+
+
+main()

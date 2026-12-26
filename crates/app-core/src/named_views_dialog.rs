@@ -72,7 +72,7 @@ pub fn render<V: 'static>(props: Props, input: &Entity<InputState>, key: &'stati
     let picked = props.picked.is_some();
     let floating = noshape_ui::floating();
     let faded = noshape_ui::t().opacity.disabled;
-    let remove_ink = Hsla::from(gpui_kit::rgb(0x333333));
+    let remove_ink = Hsla::from(noshape_ui::role::text_primary());
     let remove = crate::os_ui::page_icon(crate::os_ui::GLYPH_REMOVE_CIRCLE, 20., if picked { remove_ink } else { remove_ink.opacity(0.4) }, cx);
     let remove = if picked || !floating { remove } else { div().opacity(faded).child(remove).into_any_element() };
     let square = |id: &'static str, icon: AnyElement, border: Rgba| {
@@ -83,7 +83,7 @@ pub fn render<V: 'static>(props: Props, input: &Entity<InputState>, key: &'stati
             .flex()
             .items_center()
             .justify_center()
-            .bg(gpui_kit::rgb(0xffffff))
+            .bg(noshape_ui::role::surface_panel())
             .border_1()
             .border_color(border)
             .rounded(noshape_ui::corner(3.5))
@@ -94,7 +94,7 @@ pub fn render<V: 'static>(props: Props, input: &Entity<InputState>, key: &'stati
     };
     // Live display-modes-1125: the "+" is disabled (#999) while the name is empty or only spaces, #333 once typed;
     // part-studio/75: a #ddd border until then, #aaa after.
-    let (add_color, add_border) = if empty_name { (gpui_kit::rgb(0x999999), gpui_kit::rgb(0xdddddd)) } else { (gpui_kit::rgb(0x333333), gpui_kit::rgb(0xaaaaaa)) };
+    let (add_color, add_border) = if empty_name { (noshape_ui::role::text_hint(), noshape_ui::role::border_divider()) } else { (noshape_ui::role::text_primary(), noshape_ui::role::border_control()) };
     let esc = view.clone();
     v_flex()
         .id("named-views")
@@ -102,7 +102,7 @@ pub fn render<V: 'static>(props: Props, input: &Entity<InputState>, key: &'stati
         .on_action(move |_: &gpui_kit::component::input::Escape, w, cx| esc.update(cx, |this, cx| on(this, Action::Close, w, cx)))
         .child(crate::ui::panel_probe(key))
         .map(|d| noshape_ui::padded(d, 265., 5.))
-        .bg(with_alpha(gpui_kit::rgb(0xffffff), 0.95))
+        .bg(with_alpha(noshape_ui::role::surface_panel(), 0.95))
         .map(noshape_ui::form_edge)
         .text_color(pal.text)
         .child(
@@ -114,15 +114,15 @@ pub fn render<V: 'static>(props: Props, input: &Entity<InputState>, key: &'stati
                         .map(|d| noshape_ui::cancel_box(d, false))
                         .cursor_pointer()
                         .when(!noshape_ui::floating(), |d| d.opacity(0.5))
-                        .child(noshape_ui::cancel_sign(crate::os_ui::glyph(crate::os_ui::GLYPH_CLOSE, 23., gpui_kit::rgb(0x333333))))
+                        .child(noshape_ui::cancel_sign(crate::os_ui::glyph(crate::os_ui::GLYPH_CLOSE, 23., noshape_ui::role::text_primary())))
                         .on_click(act(Action::Close)),
                 ),
         )
         .child(
             h_flex()
                 .h(px(40.))
-                .px(px(5.))
-                .gap(px(5.))
+                .px(noshape_ui::spaced(5.))
+                .gap(noshape_ui::spaced(5.))
                 // Live: a focused 2 px blue underline (1 px + inset), italic
                 // placeholder, text 6 px down; the field's top at 115, 1 px
                 // under the centred position.
@@ -132,29 +132,29 @@ pub fn render<V: 'static>(props: Props, input: &Entity<InputState>, key: &'stati
                         .top(px(1.))
                         .w(px(220.))
                         .h(px(27.))
-                        .pt(px(3.))
+                        .pt(noshape_ui::spaced(3.))
                         .border_b_1()
                         .border_color(pal.accent)
                         .map(|d| crate::ui_script::mark(d, || "field:New view name".into()))
                         .map(noshape_ui::input_box)
                         .when(floating, |d| d.top_0().h(px(30.)).pt_0().flex().flex_col().justify_center())
-                        .child(crate::ui::input_with_placeholder(input, "New view name", cx).appearance(false).small().text_size(if floating { noshape_ui::typed_size(13.) } else { px(13.33) }).pl(px(3.)))
+                        .child(crate::ui::input_with_placeholder(input, "New view name", cx).appearance(false).small().text_size(if floating { noshape_ui::typed_size(13.) } else { px(13.33) }).pl(noshape_ui::spaced(3.)))
                         .when(!floating, |d| d.child(div().absolute().left_0().right_0().bottom_0().h(px(1.)).bg(pal.accent))),
                 )
                 .child(square("nv-add", crate::ui::glyph("add-button", 20., add_color).into_any_element(), add_border).tooltip(crate::ui::tooltip("Add view")).on_click(act(Action::Add))),
         )
-        .when(props.views.is_empty(), |d| d.child(noshape_ui::empty_line(div().px(px(5.)).h(px(26.)).flex().items_center().text_size(px(12.))).child("No views created")))
+        .when(props.views.is_empty(), |d| d.child(noshape_ui::empty_line(div().px(noshape_ui::spaced(5.)).h(px(26.)).flex().items_center().text_size(noshape_ui::text_step(12.))).child("No views created")))
         .when(!props.views.is_empty(), |d| {
             d.child(
                 h_flex()
                     .h(px(40.))
-                    .px(px(5.))
-                    .gap(px(5.))
+                    .px(noshape_ui::spaced(5.))
+                    .gap(noshape_ui::spaced(5.))
                     .child(div().w(px(220.)).child(select))
                     // Live psb/nv-911 / nv-915: a solid #333 ⊗ in an #aaa border once a
                     // view is picked, 40 % in a #ddd border before.
                     .child(
-                        square("nv-remove", remove, if picked { gpui_kit::rgb(0xaaaaaa) } else { gpui_kit::rgb(0xdddddd) })
+                        square("nv-remove", remove, if picked { noshape_ui::role::border_control() } else { noshape_ui::role::border_divider() })
                             .tooltip(crate::ui::tooltip("Remove view"))
                             .on_click(act(Action::Remove)),
                     ),
@@ -165,20 +165,20 @@ pub fn render<V: 'static>(props: Props, input: &Entity<InputState>, key: &'stati
             d.child(
                 div()
                     .id("nv-name-taken")
-                    .mx(px(5.))
-                    .mt(px(4.))
-                    .px(px(8.))
-                    .py(px(8.))
-                    .bg(gpui_kit::rgb(0xf9ebec))
+                    .mx(noshape_ui::spaced(5.))
+                    .mt(noshape_ui::spaced(4.))
+                    .px(noshape_ui::spaced(8.))
+                    .py(noshape_ui::spaced(8.))
+                    .bg(noshape_ui::role::danger_soft())
                     .border_1()
                     .border_color(gpui_kit::rgb(0xdd979b))
                     .rounded(noshape_ui::corner(5.25))
                     .map(noshape_ui::page_notice)
-                    .text_size(px(12.))
+                    .text_size(noshape_ui::text_step(12.))
                     .text_color(gpui_kit::rgb(0xaa252d))
                     .child(NAME_IN_USE),
             )
         })
-        .child(h_flex().h(px(22.)).justify_end().pr(px(4.)).child(crate::ui::help_mark(0xaaaaaa)))
+        .child(h_flex().h(px(22.)).justify_end().pr(noshape_ui::spaced(4.)).child(crate::ui::help_mark(0xaaaaaa)))
         .into_any_element()
 }

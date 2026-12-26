@@ -364,7 +364,7 @@ impl DrawingEditor {
             crate::drawing_panels::panel_text(serde_json::json!({ "kind": "drawing-panel", "title": "Revision table", "fields": fields }), text.0)
         });
         let order = select("rev-order", [("Top to bottom", !d.newest_top), ("Bottom to top", d.newest_top)], |d, i| d.newest_top = i == 1);
-        let row = |label: &'static str, body: AnyElement| h_flex().h(noshape_ui::md(30.)).px(noshape_ui::inset(6.)).child(div().w(px(90.)).text_size(px(12.)).child(label)).child(body).into_any_element();
+        let row = |label: &'static str, body: AnyElement| h_flex().h(noshape_ui::md(30.)).px(noshape_ui::inset(6.)).child(div().w(px(90.)).text_size(noshape_ui::text_step(12.)).child(label)).child(body).into_any_element();
         let corner = d.corner;
         let corner_btn = |k: TableCorner, name: &'static str, cx: &mut Context<Self>| {
             let on = corner == k;
@@ -418,20 +418,20 @@ impl DrawingEditor {
                 )
                 .child(
                     v_flex()
-                        .p(px(3.))
+                        .p(noshape_ui::spaced(3.))
                         .child(row("Multi-sheet", multi.into_any_element()))
                         .child(row("Visible rows", rows.into_any_element()))
                         .child(row("Order", order.into_any_element()))
                         .child(
-                            div().px(noshape_ui::inset(6.)).py(px(4.)).child(crate::drawing_chrome::DrCheckbox::new("rev-hide").label("Hide revision callouts no longer shown in the table").checked(hide).on_click(cx.listener(|this, v: &bool, _, cx| {
+                            div().px(noshape_ui::inset(6.)).py(noshape_ui::spaced(4.)).child(crate::drawing_chrome::DrCheckbox::new("rev-hide").label("Hide revision callouts no longer shown in the table").checked(hide).on_click(cx.listener(|this, v: &bool, _, cx| {
                                 if let Some(d) = &mut this.revision_dlg {
                                     d.hide_callouts = *v;
                                 }
                                 this.apply_revision_dlg(cx);
                             }))),
                         )
-                        .child(row("Fixed corner", h_flex().gap(px(4.)).children(corners).into_any_element()))
-                        .when(inserting, |v| v.child(div().px(noshape_ui::inset(6.)).py(px(4.)).text_size(px(12.)).text_color(pal.text_muted).child("Click in the drawing to place the table"))),
+                        .child(row("Fixed corner", h_flex().gap(noshape_ui::spaced(4.)).children(corners).into_any_element()))
+                        .when(inserting, |v| v.child(div().px(noshape_ui::inset(6.)).py(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).child("Click in the drawing to place the table"))),
                 )
                 .into_any_element(),
         )

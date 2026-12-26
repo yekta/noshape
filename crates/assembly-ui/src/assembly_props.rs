@@ -223,12 +223,12 @@ impl AssemblyView {
             .flex_none()
             .max_w(px(30.))
             .h(px(18.))
-            .pl(px(4.))
-            .pr(px(3.))
-            .rounded(px(3.))
-            .bg(rgb(0xeeeeee))
-            .text_size(px(13.3))
-            .text_color(rgb(0x333333))
+            .pl(noshape_ui::spaced(4.))
+            .pr(noshape_ui::spaced(3.))
+            .rounded(noshape_ui::corner(3.))
+            .bg(noshape_ui::role::surface_well())
+            .text_size(noshape_ui::text_step(13.3))
+            .text_color(noshape_ui::role::text_primary())
             .map(noshape_ui::tag)
             .overflow_hidden()
             .text_ellipsis()
@@ -330,7 +330,7 @@ impl AssemblyView {
     pub(super) fn render_dynamic_suppression(&mut self, cx: &mut Context<Self>) -> Option<AnyElement> {
         let (_, st, _) = self.ui.dynamic_suppression.as_ref()?;
         let pal = p();
-        let field = crate::os_ui::input_h(Input::new(st).appearance(false).text_size(px(13.33)), 25.);
+        let field = crate::os_ui::input_h(Input::new(st).appearance(false).text_size(noshape_ui::text_step(13.33)), 25.);
         Some(
             v_flex()
                 .bg(pal.dialog_bg)
@@ -366,8 +366,8 @@ impl AssemblyView {
                     h_flex()
                         .w(noshape_ui::row_width(194.))
                         .h(noshape_ui::md(26.))
-                        .child(div().w(px(96.)).flex_none().pl(px(5.)).text_size(px(12.)).text_color(rgb(0x666666)).child("Unsuppressed if"))
-                        .child(div().w(px(98.)).flex_grow(1.).border_b_1().border_color(rgb(0x1651b0)).child(field)),
+                        .child(div().w(px(96.)).flex_none().pl(noshape_ui::spaced(5.)).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary()).child("Unsuppressed if"))
+                        .child(div().w(px(98.)).flex_grow(1.).border_b_1().border_color(noshape_ui::role::accent_fill()).child(field)),
                 )
                 .child(h_flex().h(px(22.)).justify_end().pr(noshape_ui::inset(4.)).child(help_dot()))
                 .into_any_element(),
@@ -990,17 +990,17 @@ impl AssemblyView {
         let label = origin.chip(|id| self.assembly(cx).and_then(|a| a.connector(id).map(|c| c.name.clone())));
         let chip = label.map(|label| h_flex()
             .h(noshape_ui::md(24.))
-            .pl(px(6.))
-            .pr(px(5.))
-            .text_size(px(13.33))
-            .text_color(rgb(0x555555))
+            .pl(noshape_ui::spaced(6.))
+            .pr(noshape_ui::spaced(5.))
+            .text_size(noshape_ui::text_step(13.33))
+            .text_color(noshape_ui::role::text_label())
             .child(div().flex_1().truncate().child(label.clone()))
             .child(
                 div()
                     .id("psic-del")
-                    .px(px(5.))
-                    .text_size(px(16.67))
-                    .text_color(rgb(0x666666))
+                    .px(noshape_ui::spaced(5.))
+                    .text_size(noshape_ui::text_step(16.67))
+                    .text_color(noshape_ui::role::text_secondary())
                     .cursor_pointer()
                     .tooltip(crate::ui::tooltip(format!("Delete {label}")))
                     .map(noshape_ui::take_out)
@@ -1037,14 +1037,14 @@ impl AssemblyView {
                         ),
                 )
                 .child(
-                    div().px(noshape_ui::inset(3.)).py(px(3.)).child(
+                    div().px(noshape_ui::inset(3.)).py(noshape_ui::spaced(3.)).child(
                         v_flex()
                             .rounded(px(noshape_ui::t().radius.small))
                             .border_1()
-                            .border_color(rgb(0x1651b0))
-                            .bg(rgb(0xdef1fb))
+                            .border_color(noshape_ui::role::accent_fill())
+                            .bg(noshape_ui::role::accent_soft())
                             .map(|d| noshape_ui::pane_picks(d, true))
-                            .child(div().px(px(6.)).pt(px(6.)).pb(px(2.)).text_size(px(12.)).text_color(rgb(0x555555)).child("Select origin/mate connector"))
+                            .child(div().px(noshape_ui::spaced(6.)).pt(noshape_ui::spaced(6.)).pb(noshape_ui::spaced(2.)).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_label()).child("Select origin/mate connector"))
                             .children(chip),
                     ),
                 )

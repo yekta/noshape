@@ -48,11 +48,11 @@ impl DrawingEditor {
                 .absolute()
                 .bottom(px(6.))
                 .left(px(10.))
-                .px(px(6.))
-                .py(px(2.))
+                .px(noshape_ui::spaced(6.))
+                .py(noshape_ui::spaced(2.))
                 .rounded(px(noshape_ui::t().radius.control))
                 .bg(theme_with_alpha(pal.panel, 0.85))
-                .text_size(px(12.))
+                .text_size(noshape_ui::text_step(12.))
                 .text_color(pal.text_muted)
                 .child(parts.join("    "))
         });
@@ -133,7 +133,7 @@ impl DrawingEditor {
                         .joined()
                         .gap_1()
                         .map(|d| noshape_ui::inner_header(d, 12.))
-                        .child(div().flex_1().when(!noshape_ui::floating(), |d| d.font_weight(FontWeight::SEMIBOLD)).child(title))
+                        .child(div().flex_1().when(!noshape_ui::floating(), |d| d.font_weight(noshape_ui::semibold())).child(title))
                         .when(checkmark, |h| {
                             h.child(div().id("dr-panel-check").map(|d| noshape_ui::drawing_apply(d, false)).cursor_pointer().child(crate::drawing_chrome::ok_check(16.)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.apply_panel(cx))))
                                 .child(div().id("dr-panel-x").map(noshape_ui::drawing_cancel).cursor_pointer().child(crate::drawing_chrome::cancel_x(cx)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.cancel_panel(cx))))
@@ -184,7 +184,7 @@ impl DrawingEditor {
                 .w(px(width))
                 .bg(pal.dialog_bg)
                 .map(noshape_ui::drawing_card)
-                .text_color(gpui_kit::rgb(0x333333))
+                .text_color(noshape_ui::role::text_primary())
                 .capture_any_mouse_down(cx.listener(|this, _: &MouseDownEvent, window, cx| this.note_color_press_outside(window, cx)))
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .on_mouse_move(cx.listener(Self::pointer_off_sheet))
@@ -195,7 +195,7 @@ impl DrawingEditor {
                         .child(div().id("note-ok").map(|d| noshape_ui::drawing_accept(d, false)).cursor_pointer().child(crate::drawing_chrome::ok_check(18.)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.apply_panel(cx))))
                         .child(div().id("note-cancel").map(noshape_ui::drawing_cancel).cursor_pointer().child(crate::drawing_chrome::cancel_x(cx)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.discard_inplace(cx)))),
                 )
-                .child(v_flex().py(px(4.)).px(px(noshape_ui::side_room(4.))).text_size(px(12.)).children(rows))
+                .child(v_flex().py(noshape_ui::spaced(4.)).px(px(noshape_ui::side_room(4.))).text_size(noshape_ui::text_step(12.)).children(rows))
                 .children(color_dlg)
                 .into_any_element(),
         )

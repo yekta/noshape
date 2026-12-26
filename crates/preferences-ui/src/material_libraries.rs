@@ -114,7 +114,7 @@ impl Render for AddLibraryDialog {
                     true => crate::assets::icon(ICONS[i], 20., cx),
                     false => os::glyph([GLYPH_ONSHAPE, os::GLYPH_OWNED, os::GLYPH_RECENT, os::GLYPH_CREATED, GLYPH_SHARED, GLYPH_PUBLIC][i], 20., if on { pal.accent } else { pal.text }).into_any_element(),
                 })
-                .child(div().text_size(noshape_ui::text_step(14.67)).when(on, |d| d.font_weight(FontWeight::SEMIBOLD).text_color(pal.accent)).when(!on, |d| d.text_color(pal.text)).map(noshape_ui::page_label).child(*label))
+                .child(div().text_size(noshape_ui::text_step(14.67)).when(on, |d| d.font_weight(noshape_ui::semibold()).text_color(pal.accent)).when(!on, |d| d.text_color(pal.text)).map(noshape_ui::page_label).child(*label))
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                     this.filter = i;
                     this.selected = None;
@@ -159,7 +159,7 @@ impl Render for AddLibraryDialog {
                             .pl(noshape_ui::room(20.))
                             .pr(noshape_ui::room(10.))
                             .pt(noshape_ui::room(9.))
-                            .child(h_flex().h(noshape_ui::item_height(30.)).text_size(noshape_ui::text_step(14.)).font_weight(FontWeight::BOLD).text_color(pal.text).map(noshape_ui::page_head).child(cell("Library".into())).child(cell("Document".into())).child(cell("Owner".into())))
+                            .child(h_flex().h(noshape_ui::item_height(30.)).text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::bold()).text_color(pal.text).map(noshape_ui::page_head).child(cell("Library".into())).child(cell("Document".into())).child(cell("Owner".into())))
                             .child(div().id("matlib-rows").max_h(px(187.)).overflow_y_scroll().children(table_rows)),
                     ),
             )

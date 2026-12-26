@@ -134,7 +134,7 @@ fn apply_theme(cx: &mut App) {
         // Company settings: drawings' revision tables follow its template.
         crate::release_settings::release_settings();
     }
-    cx.set_global(gpui_kit::base::input::PlaceholderStyle { italic: true, weight: Some(FontWeight::LIGHT), color: Some(gpui_kit::rgb(0x666666).into()) });
+    cx.set_global(gpui_kit::base::input::PlaceholderStyle { italic: true, weight: Some(FontWeight::LIGHT), color: Some(noshape_ui::role::text_secondary().into()) });
     // Live document/70 (Ace): the Feature Studio gutter is 42 px for one-digit
     // line counts, numbers 21 px in, a 14 px fold column, the code 4 px after it,
     // the current line's cell #dcdcdc (patched gpui-base).
@@ -238,7 +238,7 @@ fn fill_kit_theme(cx: &mut App) {
         t.link = gpui_kit::rgb(0x094174).into();
         t.scrollbar_thumb = gpui_kit::rgb(0xc1c1c1).into();
         t.scrollbar_thumb_hover = gpui_kit::rgb(0xa8a8a8).into();
-        t.selection = gpui_kit::rgb(0xb2ddf6).into();
+        t.selection = noshape_ui::role::accent_outline().into();
         // Feature dialog preview slider: #777 track, white thumb (§1.6).
         let [track, knob] = if noshape_ui::floating() {
             [look.form.foot.track_on, look.form.foot.knob].map(noshape_ui::paint)

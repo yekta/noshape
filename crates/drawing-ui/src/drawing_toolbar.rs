@@ -54,7 +54,7 @@ fn split(name: SharedString, main: Button, caret: Button) -> Div {
     if noshape_ui::floating() {
         return crate::ui::tool_group(name, main.w(cell()).h(cell()), caret.w(px(crate::ui::TOOL_CARET_W)).h(cell()));
     }
-    crate::ui::tool_group(name, main.w(px(CELL)).h(px(CELL)), caret.w(px(CARET_W)).h(px(CELL))).ml(px(1.)).mr(px(2.))
+    crate::ui::tool_group(name, main.w(px(CELL)).h(px(CELL)), caret.w(px(CARET_W)).h(px(CELL))).ml(noshape_ui::spaced(1.)).mr(noshape_ui::spaced(2.))
 }
 
 /// The running drawing tool's button (live drawing/20–22, 127: `#d1dde6`,
@@ -334,7 +334,7 @@ impl DrawingEditor {
         let grown = f32::from(cell()) / CELL;
         let (medium, compact) = (container < 1707. * grown, container < 1373. * grown);
         let mut bar = crate::ui::toolbar()
-            .when(!noshape_ui::floating(), |b| b.pl(px(4.)))
+            .when(!noshape_ui::floating(), |b| b.pl(noshape_ui::spaced(4.)))
             .child(crate::ui::undo_redo_with(&self.doc, f32::from(cell()), ("Undo (ctrl+z)", "Redo (ctrl+y)"), cx))
             .child(sep())
             .child(crate::ui_script::wrap(

@@ -270,7 +270,7 @@ impl Render for ImportPanel {
                 .text_size(noshape_ui::text_step(12.))
                 .line_height(px(18.))
                 .cursor_pointer()
-                .when(on, |d| d.text_color(blue).font_weight(FontWeight::MEDIUM).border_b_2().border_color(blue))
+                .when(on, |d| d.text_color(blue).font_weight(noshape_ui::medium()).border_b_2().border_color(blue))
                 .when(!on, |d| d.text_color(pal.text))
                 .map(|d| noshape_ui::pane_tab(d, on))
                 .child(div().w_full().text_center().child(label))
@@ -285,9 +285,9 @@ impl Render for ImportPanel {
                 .justify_center()
                 .rounded(px(noshape_ui::t().radius.control))
                 .border_1()
-                .border_color(rgb(0xaaaaaa))
+                .border_color(noshape_ui::role::border_control())
                 .cursor_pointer()
-                .when(on, |d| d.bg(rgb(0xeaeaea)))
+                .when(on, |d| d.bg(noshape_ui::role::surface_band()))
                 .map(noshape_ui::pane_button)
                 .tooltip(crate::ui::tooltip(tip))
                 .child(crate::assets::icon(icon, 20., cx))
@@ -320,7 +320,7 @@ impl Render for ImportPanel {
             })));
         // The new look ends the panel above the window's lower edge.
         let low = window.viewport_size().height - self.anchor.get().bottom() - px(noshape_ui::t().shell.side);
-        let mut body = v_flex().w(px(300.)).h(px(530.)).when(noshape_ui::floating(), |d| d.max_h(low)).bg(pal.panel).border_1().border_color(rgb(0xd7d7d7)).shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(6.)), blur_radius: px(12.), spread_radius: px(0.), inset: false }]).map(noshape_ui::page_card).child(header).child(sources);
+        let mut body = v_flex().w(px(300.)).h(px(530.)).when(noshape_ui::floating(), |d| d.max_h(low)).bg(pal.panel).border_1().border_color(noshape_ui::role::border_subtle()).shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(6.)), blur_radius: px(12.), spread_radius: px(0.), inset: false }]).map(noshape_ui::page_card).child(header).child(sources);
 
         // Other documents without a document chosen: the document list.
         if self.other && self.other_doc.is_none() {
@@ -347,7 +347,7 @@ impl Render for ImportPanel {
                         .on_click(cx.listener(move |t, _: &ClickEvent, _, cx| t.open_other(path.clone(), cx))),
                 );
             }
-            return body.child(div().px(noshape_ui::room(6.)).pt(noshape_ui::room(6.)).pb(noshape_ui::room(6.)).flex_none().child(crate::os_ui::search_field(&self.search, gpui_kit::base::input::input_frame(div().h(noshape_ui::item_height(30.)).border_1().border_color(rgb(0xaaaaaa)).rounded(px(noshape_ui::t().radius.control)).map(noshape_ui::input_box).child(Input::new(&self.search).appearance(false).text_size(noshape_ui::text_step(14.)))), cx))).child(list).into_any_element();
+            return body.child(div().px(noshape_ui::room(6.)).pt(noshape_ui::room(6.)).pb(noshape_ui::room(6.)).flex_none().child(crate::os_ui::search_field(&self.search, gpui_kit::base::input::input_frame(div().h(noshape_ui::item_height(30.)).border_1().border_color(noshape_ui::role::border_control()).rounded(px(noshape_ui::t().radius.control)).map(noshape_ui::input_box).child(Input::new(&self.search).appearance(false).text_size(noshape_ui::text_step(14.)))), cx))).child(list).into_any_element();
         }
 
         // The document header: name, workspace / version, buttons.
@@ -377,7 +377,7 @@ impl Render for ImportPanel {
                 v_flex()
                     .flex_1()
                     .min_w_0()
-                    .child(div().truncate().text_size(noshape_ui::text_step(14.67)).font_weight(FontWeight::MEDIUM).line_height(px(18.)).text_color(pal.text).child(crate::ui::user_text(name)))
+                    .child(div().truncate().text_size(noshape_ui::text_step(14.67)).font_weight(noshape_ui::medium()).line_height(px(18.)).text_color(pal.text).child(crate::ui::user_text(name)))
                     .child(h_flex().gap(px(noshape_ui::icon_gap(3.))).opacity(0.5).text_size(noshape_ui::text_step(14.)).line_height(px(18.)).child(crate::ui::glyph("branch", 10., pal.text)).child(place)),
             )
             .when(!self.other, |d| d.child(square("fsimp-version", "version", "Create version…", false, cx).on_click(move |_, window, cx| crate::feature_studio_hooks::create_version(doc.clone(), window, cx))))
@@ -410,8 +410,8 @@ impl Render for ImportPanel {
                         .text_size(noshape_ui::text_step(13.33))
                         .text_color(pal.text)
                         .map(|r| noshape_ui::pane_line(r, on, true, [pal.accent_soft, pal.row_hover]))
-                        .child(div().size(px(9.)).rounded_full().when(ix.is_none(), |d| d.border_2().border_color(blue)).when(ix.is_some(), |d| d.bg(blue)))
-                        .child(div().when(ix.is_none(), |d| d.italic().text_color(rgb(0x888888))).child(label))
+                        .child(div().size(px(9.)).rounded(noshape_ui::round()).when(ix.is_none(), |d| d.border_2().border_color(blue)).when(ix.is_some(), |d| d.bg(blue)))
+                        .child(div().when(ix.is_none(), |d| d.italic().text_color(noshape_ui::role::text_quiet())).child(label))
                         .on_click(cx.listener(move |t, _: &ClickEvent, _, cx| {
                             if t.other {
                                 if let (Some(i), Some(o)) = (ix, t.other_doc.as_mut()) {
@@ -460,7 +460,7 @@ impl Render for ImportPanel {
                     .map(|d| crate::ui_script::mark(d, || row_mark))
                     .h(px(40.))
                     .flex_none()
-                    .when(!noshape_ui::floating(), |d| d.mb(px(1.)))
+                    .when(!noshape_ui::floating(), |d| d.mb(noshape_ui::spaced(1.)))
                     .cursor_pointer()
                     .map(noshape_ui::list_item)
                     .hover(|r| r.bg(pal.row_hover))
@@ -479,7 +479,7 @@ impl Render for ImportPanel {
             );
         }
         body.child(kinds)
-            .child(div().px(noshape_ui::room(6.)).pt(noshape_ui::room(6.)).flex_none().child(crate::os_ui::search_field(&self.search, gpui_kit::base::input::input_frame(div().h(noshape_ui::item_height(30.)).border_1().border_color(rgb(0xaaaaaa)).rounded(px(noshape_ui::t().radius.control)).map(noshape_ui::input_box).child(Input::new(&self.search).appearance(false).text_size(noshape_ui::text_step(14.)).pl(noshape_ui::room(5.)))), cx)))
+            .child(div().px(noshape_ui::room(6.)).pt(noshape_ui::room(6.)).flex_none().child(crate::os_ui::search_field(&self.search, gpui_kit::base::input::input_frame(div().h(noshape_ui::item_height(30.)).border_1().border_color(noshape_ui::role::border_control()).rounded(px(noshape_ui::t().radius.control)).map(noshape_ui::input_box).child(Input::new(&self.search).appearance(false).text_size(noshape_ui::text_step(14.)).pl(noshape_ui::room(5.)))), cx)))
             .child(div().h(px(6.)).flex_none())
             .child(list)
             .into_any_element()
