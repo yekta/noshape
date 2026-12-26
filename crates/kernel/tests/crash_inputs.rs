@@ -265,6 +265,22 @@ fn a_wrong_cut_by_a_folded_tool_is_not_tried_again() {
     assert!(r.is_err_and(|e| e.to_string().contains("the cut isn't its object less its tools")));
 }
 
+/// A bound counts the pool's threads too, so the same cut takes the same steps however busy the machine is (counted on the
+/// calling thread alone, a rail's fillet took 1,555 to 11,435).
+#[test]
+fn the_same_cut_takes_the_same_steps_of_work_each_time() {
+    let inputs = Shape::from_bin_bytes(include_bytes!("data/crash/folded-chamfer-tools.bin")).unwrap();
+    let (objects, tools) = (inputs.children()[0].children(), inputs.children()[1].children());
+    let steps = || noshape_kernel::with_work_counted("a cut by folded tools", u64::MAX, || {
+        let _ = boolean(BooleanOp::Cut, &objects, &tools, &BooleanOptions { tools_touch: true, takes_open: true, ..Default::default() });
+    }).1;
+    let first = steps();
+    assert!(first > 1000, "{first} steps");
+    for _ in 0..5 {
+        assert_eq!(steps(), first);
+    }
+}
+
 /// c2-genesis-trunk-hanger's Fillet "3", its corner tools off its part: OCCT leaves the cut open, and a blend, which looks
 /// for that itself and cuts again by its radius' tolerance, gets it back as it is; any other cut is tried again, then fails.
 #[test]
