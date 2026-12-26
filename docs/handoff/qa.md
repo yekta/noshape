@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-26 10:25)
+# QA handoff (agent qa; current state only, updated 2026-12-26 10:18)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,14 +7,14 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (2026-12-26 10:25 UTC)
+## RESUME HERE (2026-12-26 10:18 UTC)
 
 **v0.4.116 = e69cb64671 is out (05:48), GO on Linux, macOS and Windows.** Its baselines are complete (`bash bin/start117.sh check` says ready).
 
 **The 17:00 list closes 12:30, the lead names the commit about 13:00.**
 1. **MOVE FACE FIRST: core-mf4 (848eac7f, may land about 10:45) decides.** Unit qa-mf4 waits for its Mac CLI (ymini qa-bisect/cli/core-mf4) and then runs all by itself: live's drafted block, the 844 at 1, 0.1 and 3 mm, infento and
    scissor-lift, every changed body judged, then what looks slower timed alone (errors in both versions first). Result: **compat/mfrules-mf4.txt**, last line MFRULES-DONE; two alerts, after the bodies and after the times.
-   - **The lead's rule (10:2x), against v0.4.116; core-mf4 goes in if all hold:** no wrong body as Ok that was right; no Ok to Error unless v0.4.116's part was empty or invalid; no hang and nothing over 5 s to its result or error unless v0.4.116 took
+   - **The lead's rule (10:17), against v0.4.116; core-mf4 goes in if all hold:** no wrong body as Ok that was right; no Ok to Error unless v0.4.116's part was empty or invalid; no hang and nothing over 5 s to its result or error unless v0.4.116 took
      that long too; no move with a usable body over 1 s slower. An error that comes a little later is accepted, so are the sprockets and the linear rail by name. **One fails = the revert goes in; tell core and the lead at once.**
    - A fall in faces (lines "faces") counts as worse unless core has proven it; read those lines too. bin/mfjudge.sh's "odd" is a guess by volume: a tangent round that moves along makes it more than area times distance (cli-draft-segv (4.2127, 20, 20), right).
    - Look by hand at c2-duct-multipart (0, 429.1633, 325) and (-300, 429.1633, 325) out: v0.4.116's bodies are wrong there, core-mf3 had them too, core-mf4 should not. cf-transform-pattern (-56.5983, -60.6661, 12.4381) hung in v0.4.116 and has
