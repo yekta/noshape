@@ -21,6 +21,9 @@ impl OverlayDraw {
         for (y, row) in deltas.chunks_exact(width).enumerate() {
             let (mut sum, mut run) = (0.0f32, (0usize, 0.0f32));
             for (x, delta) in row[..width - 1].iter().enumerate() {
+                if *delta == 0.0 && x != width - 2 {
+                    continue;
+                }
                 sum += delta;
                 let covered = if x == width - 2 { 0.0 } else { (sum.abs().min(1.0) * 255.0).round() / 255.0 };
                 if covered != run.1 {

@@ -5,6 +5,7 @@ use super::view_cube::{Arrow, CENTER, CubeCell, FACES, HALF_EDGE, AXIS_GAP, axis
 use super::{OverlayDraw, OverlayVertex, Rgba, ViewCube};
 use crate::look::Light;
 use glam::{DMat2, DQuat, DVec2, DVec3};
+use std::sync::LazyLock;
 
 /// The solid cube's colours (straight alpha).
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -82,26 +83,34 @@ fn surface(p: DVec3, grow: f64) -> (DVec3, DVec3) {
     (inner + n * (BEVEL + grow), n)
 }
 
-/// The body as a grid per face: flat in the middle, its rim turned half way round each bevel.
-/// Calls `quad` with the corners (position, normal) of each cell that faces the viewer.
-fn body(inv: DQuat, grow: f64, mut quad: impl FnMut([(DVec3, DVec3); 4])) {
+/// The body as a grid per face, flat in the middle and its rim turned half way round each bevel: where each bevel is centred,
+/// and the normal there.
+static GRID: LazyLock<[[[(DVec3, DVec3); 8]; 8]; 6]> = LazyLock::new(|| {
     let core = HALF_EDGE - BEVEL;
     let steps: [(f64, f64); 8] = [(-1.0, -45.0), (-1.0, -30.0), (-1.0, -15.0), (-1.0, 0.0), (1.0, 0.0), (1.0, 15.0), (1.0, 30.0), (1.0, 45.0)];
-    for (n, _) in FACES {
-        let normal = CubeCell(n).dir();
+    FACES.map(|(n, _)| {
+        let (normal, (u, v)) = (CubeCell(n).dir(), face_axes(n));
+        steps.map(|(su, au)| {
+            steps.map(|(sv, av)| {
+                let dir = (normal + u * au.to_radians().tan() + v * av.to_radians().tan()).normalize();
+                ((normal + u * su + v * sv) * core, dir)
+            })
+        })
+    })
+});
+
+/// Calls `quad` with the corners (px from the widget's centre, y up; and their colour) of each cell of the body that faces
+/// the viewer.
+fn body(c: &SolidColors, inv: DQuat, mut quad: impl FnMut([(DVec2, Rgba); 4])) {
+    for ((n, _), grid) in FACES.into_iter().zip(GRID.iter()) {
         let (u, v) = face_axes(n);
-        let at = |i: usize, j: usize| {
-            let ((su, au), (sv, av)) = (steps[i], steps[j]);
-            let dir = (normal + u * au.to_radians().tan() + v * av.to_radians().tan()).normalize();
-            ((normal + u * su + v * sv) * core + dir * (BEVEL + grow), dir)
-        };
+        let handed = u.cross(v).dot(CubeCell(n).dir());
+        let at = grid.map(|row| row.map(|(p, dir)| (inv * (p + dir * BEVEL)).truncate()));
+        let faces = |i: usize, j: usize| (at[i + 1][j + 1] - at[i][j]).perp_dot(at[i][j + 1] - at[i + 1][j]) * handed > 0.0;
+        let mut tones: [[Option<Rgba>; 8]; 8] = [[None; 8]; 8];
         for i in 0..7 {
-            for j in 0..7 {
-                let cell = [at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)];
-                let [a, b, c, d] = cell.map(|(p, _)| (inv * p).truncate());
-                if (c - a).perp_dot(d - b) * u.cross(v).dot(normal) > 0.0 {
-                    quad(cell);
-                }
+            for j in (0..7).filter(|j| faces(i, *j)) {
+                quad([(i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1)].map(|(i, j)| (at[i][j], *tones[i][j].get_or_insert_with(|| shaded(c, inv, grid[i][j].1)))));
             }
         }
     }
@@ -126,11 +135,21 @@ fn hull(mut points: Vec<DVec2>) -> Vec<DVec2> {
     out
 }
 
-/// The outline on screen of the body grown by `grow` px (px from the widget's centre, y up).
+/// The outline on screen of the body grown by `grow` px (px from the widget's centre, y up): round about the middles of the
+/// corners' bevels.
 fn silhouette(inv: DQuat, grow: f64) -> Vec<DVec2> {
-    let mut points = Vec::new();
-    body(inv, grow, |cell| points.extend(cell.map(|(p, _)| (inv * p).truncate())));
-    hull(points)
+    let corner = |i: usize| DVec3::from_array([1, 2, 4].map(|bit| if i & bit == 0 { BEVEL - HALF_EDGE } else { HALF_EDGE - BEVEL }));
+    let corners = hull((0..8).map(|i| (inv * corner(i)).truncate()).collect());
+    let n = corners.len();
+    let out = |i: usize| -(corners[(i + 1) % n] - corners[i % n]).perp().normalize_or_zero();
+    let mut outline = Vec::with_capacity(48);
+    for (i, at) in corners.iter().enumerate() {
+        let (from, to) = (out(i + n - 1), out(i));
+        let turn = from.angle_to(to);
+        let steps = (turn / 0.2).ceil().max(1.0);
+        outline.extend((0..=steps as usize).map(|k| *at + DVec2::from_angle(turn * k as f64 / steps).rotate(from) * (BEVEL + grow)));
+    }
+    outline
 }
 
 /// What `poly` has between `lo` and `hi`.
@@ -173,8 +192,8 @@ fn tile(inv: DQuat, at: [i8; 3]) -> Vec<Vec<DVec2>> {
         let on_face = |p: DVec2| p.abs().max_element() < HALF_EDGE;
         let shape = rounded_where(&[DVec2::new(x0, y0), DVec2::new(x1, y0), DVec2::new(x1, y1), DVec2::new(x0, y1)], TILE_ROUND, on_face);
         let handed = u.cross(v).dot(normal);
-        for x in grid.windows(2) {
-            for y in grid.windows(2) {
+        for x in grid.windows(2).filter(|x| x[0] < x1 && x[1] > x0) {
+            for y in grid.windows(2).filter(|y| y[0] < y1 && y[1] > y0) {
                 let piece = clipped(shape.clone(), DVec2::new(x[0], y[0]), DVec2::new(x[1], y[1]));
                 let mut piece: Vec<DVec2> = piece.into_iter().map(|p| (inv * surface(normal * HALF_EDGE + u * p.x + v * p.y, 0.0).0).truncate()).collect();
                 if area(&piece) * handed <= 1e-9 {
@@ -351,16 +370,19 @@ pub(super) fn build(cube: &ViewCube, c: &SolidColors, rotation: DQuat, dpr: f32,
     let place = |poly: Vec<DVec2>| vec![poly.into_iter().map(at).collect::<Vec<_>>()];
     let exact = |polys: Vec<Vec<DVec2>>| polys.into_iter().map(|poly| poly.into_iter().map(|p| at(p) * f64::from(dpr)).collect()).collect::<Vec<Vec<DVec2>>>();
 
+    // Room for all of it at once: growing step by step takes as long as drawing.
+    out.vertices.reserve(8000);
+    out.indices.reserve(12000);
     for a in Arrow::ALL {
         out.fill_exact(&exact(arrow_polys(a)), if cube.hover == Some(a.cell()) { c.hover_strong } else { c.arrow });
     }
     // One shape: see-through cells that overlap would darken each other.
     out.fill(&place(silhouette(inv, OUTLINE)), c.outline, dpr);
     out.mesh(|vertices| {
-        body(inv, 0.0, |cell| {
-            vertices.push(cell.map(|(p, n)| {
-                let q = at((inv * p).truncate()) * f64::from(dpr);
-                ([q.x as f32, q.y as f32], shaded(c, inv, n))
+        body(c, inv, |cell| {
+            vertices.push(cell.map(|(p, tone)| {
+                let q = at(p) * f64::from(dpr);
+                ([q.x as f32, q.y as f32], tone)
             }));
         });
     });
