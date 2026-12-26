@@ -2066,19 +2066,22 @@ impl DrawingEditor {
         let mut ink = noshape_render::MeshData::default();
         let mut related = Vec::new();
         let mut blue = noshape_render::MeshData::default();
-        let Some(b) = self.built.as_ref() else { return CutLineLooks { lit, grips, ink, related, blue } };
+        let mut chosen = Vec::new();
+        let mut chosen_ink = noshape_render::MeshData::default();
+        let Some(b) = self.built.as_ref() else { return CutLineLooks { lit, grips, ink, related, blue, chosen, chosen_ink } };
         let hovered = self.hovered_cut_line().filter(|_| matches!(self.tool, Tool::Select));
         // The hovered cutting line tinted with its grips; a selected view's cutting lines show their grips alone while
         // the pointer is over it (live2 drw-tools-1119 centermark-sel: none once it moves away).
         let selected = |w: ViewId| self.selection.contains(&Sel::View(w)) && self.placement(w).is_some_and(|pl| (pl.min[0]..=pl.max[0]).contains(&self.cursor[0]) && (pl.min[1]..=pl.max[1]).contains(&self.cursor[1]));
-        // A cutting line selected on its own: tinted as hovered (live2 drw-tools-1119 centermark-sel case 2).
-        let chosen = |w: ViewId| hovered == Some(w) || self.selection.contains(&Sel::CutLine(w));
         // The section view hovered or selected: its cutting line, arrows and letters light blue, no grips (qa workflows-1123
         // 08 s4-6).
         let shown = self.view_under_pointer().filter(|_| matches!(self.tool, Tool::Select));
         let lit_view = |w: ViewId| shown == Some(w) || (matches!(self.tool, Tool::Select) && self.selection.contains(&Sel::View(w)));
         let lines: Vec<(ViewId, CutLook)> = b.resolved.views.iter().filter(|w| b.resolved.section_points(w.id).is_some()).filter_map(|w| match () {
-            _ if chosen(w.id) => Some((w.id, CutLook::Tint)),
+            _ if hovered == Some(w.id) => Some((w.id, CutLook::Hovered)),
+            // Selected on its own, the pointer gone: orange (live2 hm1225-drw-sectmid; tan under the pointer, drw-tools-1119
+            // centermark-sel case 2).
+            _ if self.selection.contains(&Sel::CutLine(w.id)) => Some((w.id, CutLook::Selected)),
             _ if lit_view(w.id) => Some((w.id, CutLook::Related)),
             _ => b.resolved.parent_of(w.id).is_some_and(selected).then_some((w.id, CutLook::Grips)),
         }).collect();
@@ -2097,12 +2100,14 @@ impl DrawingEditor {
             let mine = |pick: u32| b.picks.get(pick as usize) == Some(&PickTarget::SectionLine(v));
             let picks = b.picks.iter().enumerate().filter(|(_, t)| **t == PickTarget::SectionLine(v)).map(|(i, _)| i as u32);
             match look {
-                CutLook::Tint => lit.extend(picks),
+                CutLook::Hovered => lit.extend(picks),
+                CutLook::Selected => chosen.extend(picks),
                 CutLook::Related => related.extend(picks),
                 CutLook::Grips => {}
             }
             let (tint, mesh) = match look {
-                CutLook::Tint => (true, &mut ink),
+                CutLook::Hovered => (true, &mut ink),
+                CutLook::Selected => (true, &mut chosen_ink),
                 CutLook::Related => (true, &mut blue),
                 CutLook::Grips => (false, &mut ink),
             };
@@ -2111,6 +2116,7 @@ impl DrawingEditor {
             // Live2 recheck-1119: the arrows and letters tan, a tan grip at both ends of each arrow (the line's end and
             // the tip), a light-blue one on the model point it follows (its anchor).
             let moved = b.resolved.view(v).map_or([[0.0; 2]; 2], |w| w.cut_letters);
+            let mark = if look == CutLook::Selected { sheet_marks().selected } else { sheet_marks().hover };
             for (k, (ti, t)) in b.geometry.texts.iter().enumerate().filter(|(_, t)| mine(t.pick)).enumerate() {
                 if tint {
                     let (pts, idx) = font::text_fill_font(t, b.geometry.text_font(ti));
@@ -2124,8 +2130,8 @@ impl DrawingEditor {
                 let reach = (l - 1.1 * t.height).max(0.0);
                 let tip = [end[0] + sight[0] * reach, end[1] + sight[1] * reach];
                 if look != CutLook::Related {
-                    dot(end, sheet_marks().hover.rgb8());
-                    dot(tip, sheet_marks().hover.rgb8());
+                    dot(end, mark.rgb8());
+                    dot(tip, mark.rgb8());
                 }
                 let near = |p: &[f64; 2]| views::dist_to_segment(*p, end, tip) <= reach * 0.3;
                 for f in b.geometry.fills.iter().filter(|f| tint && f.points.len() >= 3 && f.points.iter().all(near)) {
@@ -2141,7 +2147,7 @@ impl DrawingEditor {
                 dot(pl.to_sheet(*at), sheet_marks().related.rgb8());
             }
         }
-        CutLineLooks { lit, grips, ink, related, blue }
+        CutLineLooks { lit, grips, ink, related, blue, chosen, chosen_ink }
     }
 
     /// The picks whose texts aren't drawn: Edit section… open, its cutting line's letters (live workflows-1123 08 s7-9).
@@ -2178,9 +2184,12 @@ impl DrawingEditor {
 
     fn push_cut_line_hover(&self, scene: &mut Scene) {
         use noshape_render::{LineSegment, PointData, PointSprite};
-        let CutLineLooks { lit, grips: marks, ink, related, blue } = self.cut_line_looks();
+        let CutLineLooks { lit, grips: marks, ink, related, blue, chosen, chosen_ink } = self.cut_line_looks();
         for i in lit {
             scene.add_flag(i, state::HOVER);
+        }
+        for i in chosen {
+            scene.add_flag(i, state::SELECTED);
         }
         self.push_related_marks(scene, &related, &blue);
         if marks.is_empty() {
@@ -2188,8 +2197,10 @@ impl DrawingEditor {
         }
         let grips = PointData { points: marks.iter().map(|(p, color)| PointSprite { position: [p[0] as f32, p[1] as f32, 0.75], color: *color, pick_id: 0, size: if color[2] == 0xf1 { 11.0 } else { 10.0 }, style: LineSegment::ON_TOP, _pad: 0 }).collect() };
         let up = self.gpu.uploader();
-        if !ink.indices.is_empty() {
-            scene.instances.push(Instance::new(Drawable::Mesh(up.upload_mesh(&ink))).with_color(crate::theme::linear(sheet_marks().hover)).unlit().unpickable().layer(19));
+        for (ink, mark) in [(&ink, sheet_marks().hover), (&chosen_ink, sheet_marks().selected)] {
+            if !ink.indices.is_empty() {
+                scene.instances.push(Instance::new(Drawable::Mesh(up.upload_mesh(ink))).with_color(crate::theme::linear(mark)).unlit().unpickable().layer(19));
+            }
         }
         scene.instances.push(Instance::new(Drawable::Points(up.upload_points(&grips))).per_primitive_color().unpickable().layer(23));
     }
@@ -2984,11 +2995,15 @@ pub(crate) struct CutLineLooks {
     /// A hovered or selected section view's line in its parent, drawn light blue with `blue` over its arrows and letters.
     pub related: Vec<u32>,
     pub blue: noshape_render::MeshData,
+    /// A selected line the pointer isn't on, drawn orange with `chosen_ink` over its arrows and letters.
+    pub chosen: Vec<u32>,
+    pub chosen_ink: noshape_render::MeshData,
 }
 
 #[derive(Clone, Copy, PartialEq)]
 enum CutLook {
-    Tint,
+    Hovered,
+    Selected,
     Related,
     Grips,
 }

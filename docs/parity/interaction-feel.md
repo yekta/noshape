@@ -2389,6 +2389,7 @@ Evidence: live/studios/fv-1121/ (times.json, recheck/); behaviours "studios fv-1
 | Cutting line: its end / its arrow dragged | the end slides along the line and stays there, nothing selected while held or after / the line is selected at the release | hm1224-drw-sectline, -sectiondrag | = (0a03936549, 30809ee818) |
 | …its letter dragged | the letter moves alone, also while held; the arrow stays on the line, nothing selected | hm1224-drw-sectline2 | = (5e4ae7b747) |
 | …its body dragged | nothing moves, nothing lit while held; the line selected after, as by a click, its section framed | hm1225-drw-sectmid | = |
+| Cutting line / detail circle selected on its own | tan like a hovered one while the pointer is on it, orange with its arrows, letters and grips once it is gone, tan again when it comes back | hm1225-drw-sectmid s30, s52, s74, -detaillink s21, s31 (both takes); drw-tools-1119 centermark-sel | = (`a_cutting_line_hovered_frames_its_section_blue_and_its_body_does_not_drag`; was: the cutting line stayed tan with the pointer gone, the circle orange under it) |
 | Detail circle | moves by its centre grip only; its centre, not selected, pressed and dragged holds the parent view still | hm1225-drw-detail3 | = (0a03936549, b3f5fcca6f) |
 | Undo in a drawing | leaves nothing selected | hm1224-drw-sectiondrag s64, -sectline s49, -viewdrag2 s23 | = (db884d280a) |
 | Dimension's first edge after the click | stays orange (55 px of the line in both takes; the state reader misses it behind the dimension's glyphs) | hm1224-drw-box s15 | = |

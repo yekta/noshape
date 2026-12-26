@@ -3197,28 +3197,40 @@ fn a_cutting_line_hovered_frames_its_section_blue_and_its_body_does_not_drag(cx:
     assert!(lit > 0 && ink > 0, "the line, its arrows and letters tan");
     assert_eq!(tan, 4, "a tan grip at both ends of each arrow");
     assert!(blue.len() == 1 && (blue[0][0] - mid[0]).abs() < 1e-6, "one light-blue grip on the point it follows: {blue:?} (line at x {})", mid[0]);
-    // A plain click on its body selects the line itself, drawn as hovered, the pointer gone (centermark-sel case 2).
+    // A plain click on its body selects the line itself: tan while the pointer is on it (centermark-sel case 2), orange with
+    // its arrows and letters once it is gone (live2 hm1225-drw-sectmid, two takes alike).
+    let orange = |cx: &mut TestAppContext| cx.update(|cx| {
+        let l = editor.read(cx).cut_line_looks();
+        let mark = crate::drawing_view::sheet_marks().selected.rgb8();
+        (l.chosen.len(), l.chosen_ink.indices.len(), l.grips.iter().filter(|g| g.1 == mark).count())
+    });
+    let read = |cx: &mut TestAppContext| cx.update(|cx| editor.read(cx).ui_drawing_state(cx)["selection"].as_array().map_or(9, Vec::len));
+    let hovered = looks(cx);
     assert_eq!(click_at(cx, window, &editor, on_line, Modifiers::default()), vec![Sel::CutLine(section)], "a click selects the cutting line");
+    assert_eq!((looks(cx), orange(cx), read(cx)), (hovered.clone(), (0, 0, 0), 0), "selected, the pointer on it: as hovered");
     lit_at(cx, window, &editor, [5.0, 5.0]);
-    let (lit, tan, blue, ink) = looks(cx);
-    assert!(lit > 0 && ink > 0 && tan == 4 && blue.len() == 1, "selected: tan with its grips and anchor ({lit}, {tan}, {blue:?}, {ink})");
+    let (lit, _, blue, ink) = looks(cx);
+    assert_eq!((lit, ink, blue.len()), (0, 0, 1), "the pointer gone: nothing tan, its anchor blue");
+    assert_eq!((orange(cx), read(cx)), ((hovered.0, hovered.3, 4), 1), "the line, its arrows, letters and grips orange");
+    lit_at(cx, window, &editor, on_line);
+    assert_eq!((looks(cx), orange(cx)), (hovered, (0, 0, 0)), "the pointer back on it: tan again");
     cx.update(|cx| editor.update(cx, |e, _| e.selection.clear()));
     lit_at(cx, window, &editor, on_line);
     let points = |cx: &mut TestAppContext| cx.update(|cx| editor.read(cx).current_sheet().section_points(section));
     let before = points(cx);
     // Live2 hm1225-drw-sectmid (two takes alike): dragged by its body it stays; nothing is lit while held, and the release
     // leaves the line selected as a click does, its section framed, the parent not.
-    let picture = |cx: &mut TestAppContext| (looks(cx), cx.update(|cx| (editor.read(cx).view_frames(), editor.read(cx).selection.clone())));
+    let picture = |cx: &mut TestAppContext| (looks(cx), orange(cx), cx.update(|cx| (editor.read(cx).view_frames(), editor.read(cx).selection.clone())));
     let undos = |cx: &mut TestAppContext| cx.update(|cx| editor.read(cx).doc.read(cx).session.undo_len());
     let steps = undos(cx);
     click_at(cx, window, &editor, on_line, Modifiers::default());
     lit_at(cx, window, &editor, [5.0, 5.0]);
     let clicked = picture(cx);
-    assert!(clicked.1.0.iter().any(|f| f.0 == section) && clicked.1.0.iter().all(|f| f.0 != base), "clicked: {:?}", clicked.1);
+    assert!(clicked.2.0.iter().any(|f| f.0 == section) && clicked.2.0.iter().all(|f| f.0 != base), "clicked: {:?}", clicked.2);
     let mm = cx.update(|cx| editor.read(cx).tol_mm(1.0));
     for by in [[-40.0 * mm, 0.0], [0.0, -20.0 * mm]] {
         let held = std::cell::Cell::new(None);
-        drag_sheet(cx, window, &editor, on_line, [on_line[0] + by[0], on_line[1] + by[1]], |cx| held.set(Some((looks(cx).0, cx.update(|cx| editor.read(cx).selection.len())))));
+        drag_sheet(cx, window, &editor, on_line, [on_line[0] + by[0], on_line[1] + by[1]], |cx| held.set(Some((looks(cx).0 + orange(cx).0, cx.update(|cx| editor.read(cx).selection.len())))));
         assert_eq!(held.get(), Some((0, 0)), "nothing lit while held");
         assert_eq!((points(cx), undos(cx)), (before.clone(), steps), "the cut didn't move");
         lit_at(cx, window, &editor, [5.0, 5.0]);

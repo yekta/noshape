@@ -275,12 +275,12 @@ impl DrawingEditor {
         // The circle itself hovered or picked: its grips (live asbv-7/8); the view picked by its body: light blue, no grips.
         let hovered = self.detail_circle_of(self.hover);
         for v in self.current_sheet().views.iter().filter(|v| matches!(v.kind, noshape_model::drawing::ViewKind::Detail { .. })) {
-            let selected = self.selection.contains(&Sel::DetailCircle(v.id));
-            if !selected && hovered != Some(v.id) {
+            if hovered != Some(v.id) && !self.selection.contains(&Sel::DetailCircle(v.id)) {
                 continue;
             }
             let Some((c, r, g)) = self.detail_grip(v.id) else { continue };
-            let color = if selected { sheet_marks().selected.rgb8() } else { sheet_marks().hover.rgb8() };
+            // (Tan under the pointer, selected or not: live hm1225-drw-detaillink s21, s31, both takes.)
+            let color = if hovered == Some(v.id) { sheet_marks().hover.rgb8() } else { sheet_marks().selected.rgb8() };
             let at = |a: f64| [c[0] + r * a.cos(), c[1] + r * a.sin()];
             let n = 64;
             // Live draws the circle itself dashed: the gaps hide the solid one.
