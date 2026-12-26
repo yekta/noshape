@@ -27,8 +27,8 @@ pub fn solid_colors() -> noshape_render::overlay::solid_cube::SolidColors {
     let view = noshape_scene::palette::view();
     let (cube, axis) = (&view.cube.solid, &view.axis);
     noshape_render::overlay::solid_cube::SolidColors {
-        lit: c(cube.lit),
-        shade: c(cube.shade),
+        body: c(cube.body),
+        light: noshape_scene::view_look::look().light,
         rim: cube.rim,
         outline: c(cube.outline),
         label: c(cube.label),

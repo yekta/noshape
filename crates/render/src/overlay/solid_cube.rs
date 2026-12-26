@@ -3,15 +3,16 @@
 
 use super::view_cube::{Arrow, CENTER, CubeCell, FACES, HALF_EDGE, axis_label_places_with, axis_runs_with, behind_cube, face_axes, point_in_poly, rounded_square};
 use super::{OverlayDraw, OverlayVertex, Rgba, ViewCube};
+use crate::look::Light;
 use glam::{DQuat, DVec2, DVec3};
 
 /// The solid cube's colours (straight alpha).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct SolidColors {
-    /// The body where the light falls straight on it, and where it falls past it.
-    pub lit: Rgba,
-    pub shade: Rgba,
-    /// How much brighter than its faces the middle of a bevel is (0 to 1).
+    /// The body's own colour, under the parts' light.
+    pub body: Rgba,
+    pub light: Light,
+    /// How much brighter than the light makes it the middle of a bevel is (0 to 1).
     pub rim: f32,
     pub outline: Rgba,
     pub label: Rgba,
@@ -25,8 +26,10 @@ pub struct SolidColors {
 /// The bevels' radius, px.
 const BEVEL: f64 = 5.0;
 const OUTLINE: f64 = 1.0;
-/// Where the light comes from, in view space (x right, y up, z to the viewer).
-const LIGHT: DVec3 = DVec3::new(-0.38, 0.72, 0.58);
+/// Where the parts' key light and fill come from, in view space (x right, y up, z to the viewer): `soft_key` and
+/// `soft_fragment` in shaders.wgsl.
+const KEY: DVec3 = DVec3::new(-0.45, 0.55, 0.7);
+const FILL: DVec3 = DVec3::new(1.0, 0.3, 0.5);
 /// A hovered face's patch and its corner radius, in half edges: inside the face's flat part.
 const PATCH: f64 = 0.8;
 const PATCH_ROUND: f64 = 0.24;
@@ -51,12 +54,19 @@ fn mix(a: Rgba, b: Rgba, t: f32) -> Rgba {
 
 /// The body's colour where its surface looks along `n` (in the cube's axes).
 fn shaded(c: &SolidColors, inv: DQuat, n: DVec3) -> Rgba {
-    let half = 0.5 + 0.5 * (inv * n).dot(LIGHT.normalize());
-    let base = mix(c.shade, c.lit, ((half - 0.42) / 0.5).clamp(0.0, 1.0) as f32);
+    let (seen, light) = (inv * n, &c.light);
+    let share = |from: DVec3| seen.dot(from.normalize()) as f32;
+    let around = light.ground + (light.sky - light.ground) * (n.z as f32 * 0.5 + 0.5);
+    let key = ((share(KEY) + light.wrap) / (1.0 + light.wrap)).max(0.0) * light.key;
+    let edge_on = 1.0 - (seen.z as f32).clamp(0.0, 1.0);
+    let tone = around + key + share(FILL).max(0.0) * light.fill + edge_on.powi(3) * light.rim;
+    let [r, g, b, a] = c.body;
+    let base = [r, g, b].map(|v| (v * tone).min(1.0));
+    let base = [base[0], base[1], base[2], a];
     // 0 on a face, 1 along the middle of an edge.
     let edge = ((1.0 - n.abs().max_element()) / 0.29).clamp(0.0, 1.0) as f32;
     // Fades where a bevel turns edge-on: a hairline there breaks into dashes.
-    let seen = ((inv * n).z / 0.4).clamp(0.0, 1.0) as f32;
+    let seen = (seen.z / 0.4).clamp(0.0, 1.0) as f32;
     let white = [1.0, 1.0, 1.0, base[3]];
     mix(base, white, edge * seen * c.rim)
 }
@@ -303,8 +313,8 @@ mod tests {
     use crate::{Camera, StandardView};
 
     const COLORS: SolidColors = SolidColors {
-        lit: [1.0; 4],
-        shade: [0.7, 0.7, 0.7, 1.0],
+        body: [0.87, 0.87, 0.87, 1.0],
+        light: Light { sky: 0.6, ground: 0.58, key: 0.45, wrap: 0.2, fill: 0.12, rim: 0.1, gloss: 0.3 },
         rim: 0.2,
         outline: [0.0, 0.0, 0.0, 0.13],
         label: [0.0, 0.0, 0.0, 1.0],
@@ -436,7 +446,7 @@ mod tests {
                 for dir in FACES.map(|(n, _)| CubeCell(n).dir()).into_iter().filter(|d| (inv * *d).z > 0.05) {
                     let v = (inv * (dir * HALF_EDGE)).truncate();
                     let (got, want) = (out.pixel(DVec2::new(CENTER[0] + v.x + 0.013, CENTER[1] - v.y + 0.017))[0], shaded(&COLORS, inv, dir)[0]);
-                    assert!((got - want).abs() < 0.01 && got >= COLORS.shade[0] - 0.01, "az {az} el {el} {dir}: {got}, not {want}");
+                    assert!((got - want).abs() < 0.01 && got >= COLORS.body[0] * COLORS.light.ground - 0.01, "az {az} el {el} {dir}: {got}, not {want}");
                 }
             }
         }

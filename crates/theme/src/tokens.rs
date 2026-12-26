@@ -1341,9 +1341,9 @@ tokens! {
 tokens! {
     /// The new look's bevelled cube; its axes are `view3d.axis`.
     SolidCube {
-        lit: Color,
-        shade: Color,
-        /// How much light the bevels catch.
+        /// Under the parts' light (`view3d.light`).
+        body: Color,
+        /// How much more light the bevels catch.
         rim: f32,
         outline: Color,
         label: Color,

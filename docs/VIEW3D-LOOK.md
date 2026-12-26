@@ -79,6 +79,9 @@ corner takes nothing. The selected plane's fill (`with_highlights`) uses the sam
 **5. Labels.** Plane names are already filled outlines sized by the shader (`pixel_sized`), so the new type is another font in
 `layout_text` and a token for size and inset. Dimension and tile text go through the overlay's glyphs: the font, no new
 draws. The view cube's face labels take the same font.
+The view cube's body lies in the parts' light: `view3d.cube.solid.body` under `view3d.light`, computed per corner in
+`overlay/solid_cube.rs` as `soft_fragment` does it in shaders.wgsl. Change one and change the other. Its pictures:
+`NOSHAPE_TEST_OUT=<folder> cargo test -p noshape-app-core --lib cube_pictures -- --ignored`.
 
 **6. Hover, selected, hovered while selected.** Same state bits and passes, colours from the uniform block. Hovered while
 selected looks like selected, as in live (an edge outside a sketch adds its midpoint mark). In the new look a lit line or

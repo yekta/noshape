@@ -93,8 +93,12 @@ pub fn shortfalls(t: &Theme) -> Vec<Shortfall> {
     }
     check("view3d.sketch.name", v.sketch.name, "view3d.background", bg, TEXT);
     check("view3d.plane.text", v.plane.text, "view3d.background", bg, TEXT);
-    let cube = &v.cube.solid;
-    for (on, face) in [("lit", cube.lit), ("shade", cube.shade), ("hover", cube.hover)] {
+    let (cube, light) = (&v.cube.solid, &v.light);
+    let in_light = |share: f32| {
+        let of = |c: u8| (f32::from(c) * share).min(255.0) as u8;
+        Color { r: of(cube.body.r), g: of(cube.body.g), b: of(cube.body.b), a: 1.0 }
+    };
+    for (on, face) in [("body, lit", in_light(light.sky + light.key + light.fill)), ("body, in shade", in_light(light.ground)), ("hover", cube.hover)] {
         check("view3d.cube.solid.label", cube.label, &format!("view3d.cube.solid.{on}"), face, TEXT);
     }
     for (name, handle) in [("idle", &v.handle.idle), ("quiet", &v.handle.quiet), ("hovered", &v.handle.hovered), ("dragged", &v.handle.dragged)] {
