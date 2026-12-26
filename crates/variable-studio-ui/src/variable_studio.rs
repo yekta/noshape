@@ -1617,6 +1617,7 @@ impl VariableStudioView {
                     .child(
                         h_flex()
                             .id("vs-collapse")
+                            .when(noshape_ui::floating(), |d| d.h(noshape_ui::sm(26.)))
                             .joined()
                             .gap(px(noshape_ui::icon_gap(3.)))
                             .cursor_pointer()
@@ -1647,6 +1648,7 @@ impl VariableStudioView {
                                 // The title is its name's field: a click edits it (live vs-table-title-rename, vs-ps-inserted-drag).
                                 None => div()
                                     .id("vs-title")
+                                    .when(noshape_ui::floating(), |d| d.h(noshape_ui::sm(26.)).flex().items_center())
                                     .map(|d| crate::ui_script::mark(d, || format!("table_title:{title}")))
                                     .text_size(noshape_ui::text_step(16.))
                                     .font_weight(noshape_ui::medium())
