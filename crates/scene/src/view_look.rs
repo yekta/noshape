@@ -195,6 +195,7 @@ fn look_in(new: bool) -> Look {
         body_selected: picked(classic.body_selected),
         face_picked: picked(classic.face_picked),
         ring_core: if new { rgb(view.handle.hovered.middle) } else { classic.ring_core },
+        hollow: if new { rgb(view.handle.idle.middle) } else { classic.hollow },
         compare: [srgb(view.compare.base), srgb(view.compare.target)],
         overlap: if new { srgb(view.error.line) } else { classic.overlap },
         edge_ink: view.edge.ink,

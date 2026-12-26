@@ -36,6 +36,7 @@ struct Look {
     compare_base: vec3<f32>, // what only one of them has, in sRGB
     compare_target: vec3<f32>,
     ring_core: vec3<f32>,    // the light middle of a hovered ring
+    hollow: vec3<f32>,       // inside a ring or a hollow point at rest
     overlap: vec3<f32>,      // two parts' material at one point of a cut, in sRGB
 };
 
@@ -1507,7 +1508,7 @@ fn fs_point(i: PointOut) -> @location(0) vec4<f32> {
             let under = mix(i.base, vec3<f32>(1.0), clamp(inner * rest - d + 0.5, 0.0, 1.0));
             rgb = srgb_to_linear(mix(linear_to_srgb(rgb), linear_to_srgb(under), 0.3 * clamp(rest - d + 0.5, 0.0, 1.0)));
         } else {
-            rgb = mix(rgb, vec3<f32>(1.0), clamp(inner * i.rpx - d + 0.5, 0.0, 1.0));
+            rgb = mix(rgb, g.look.hollow, clamp(inner * i.rpx - d + 0.5, 0.0, 1.0));
         }
     }
     // Style bit 64: a spline's handle tip. At rest hollow, white inside 0.7 of the radius; lit, the state colour over
@@ -1515,7 +1516,7 @@ fn fs_point(i: PointOut) -> @location(0) vec4<f32> {
     // lies under it (live: the hovered tip's lighter centre and faint ring).
     if ((i.style & 64u) != 0u) {
         if ((state_of(i.pick) & (HOVER | SELECTED)) == 0u) {
-            rgb = mix(rgb, vec3<f32>(1.0), clamp(0.7 * i.rpx - d + 0.5, 0.0, 1.0));
+            rgb = mix(rgb, g.look.hollow, clamp(0.7 * i.rpx - d + 0.5, 0.0, 1.0));
         } else if (g.look.solid_marks <= 0.0) {
             // (Blended in sRGB, as the browser does: live's hovered centre (255,204,145) is 90 % of #ffc686 over white.)
             let rest = (9.0 + g.viewport.w) * g.viewport.z * 0.5;
@@ -1541,7 +1542,7 @@ fn fs_point(i: PointOut) -> @location(0) vec4<f32> {
         let inner = select(0.66, 0.58, soft_core) * i.rpx;
         cov = cov * clamp(d - inner + 0.5, 0.0, 1.0);
         let core = clamp(1.0 - abs(d - 0.5 * (inner + i.rpx)) / (0.75 * g.viewport.z), 0.0, 1.0);
-        let cored = select(mix(rgb, vec3<f32>(1.0), 0.88 * core), mix(rgb, g.look.ring_core, core), soft_core);
+        let cored = select(mix(rgb, g.look.hollow, 0.88 * core), mix(rgb, g.look.ring_core, core), soft_core);
         rgb = select(cored, rgb, (i.style & 2048u) != 0u);
     }
     // Style bit 16: a ring only, see-through inside (live midpoint markers:
