@@ -2543,3 +2543,119 @@ fn faces_on_the_same_wire_are_valid_on_the_pool_each_time() {
     assert!(sheets.is_valid() && sheets.edges().len() == SIDES + 8 * 8, "{} edges", sheets.edges().len());
     assert_eq!(refused_on_pool(&sheets, 400), 0, "of 400 checks");
 }
+
+type Step<'a> = (&'a str, Box<dyn Fn() -> Result<OpResult> + 'a>);
+
+/// No operation writes into a shape it is given: the feature before still holds that part, and what comes next would
+/// depend on what the session did before.
+#[test]
+fn no_operation_writes_into_the_part_it_starts_from() {
+    let data = [
+        ("ribs", include_str!("../../model/tests/data/move-face-chamfered-ribs.brep")),
+        ("block", include_str!("../../model/tests/data/move-face-mirrored-block.brep")),
+        ("across", include_str!("../../model/tests/data/move-face-across-ribs.brep")),
+    ];
+    // (Less the shapes' "checked" flags, which a look at their validity sets.)
+    let text = |s: &Shape| -> Vec<String> {
+        let flags = |l: &str| l.len() == 7 && l.bytes().all(|b| b == b'0' || b == b'1');
+        let all = String::from_utf8(s.to_brep_bytes().unwrap()).unwrap();
+        all.lines().map(|l| if flags(l) { format!("{}-{}", &l[..2], &l[3..]) } else { l.to_string() }).collect()
+    };
+    let mut wrote = std::collections::BTreeMap::<String, (usize, usize, usize)>::new();
+    for (name, brep) in data {
+        let fresh = || Shape::from_brep_bytes(brep.as_bytes()).unwrap();
+        let mut part = fresh();
+        let was = text(&part);
+        let bb = part.bounding_box(true).unwrap();
+        let (mid, size) = ((bb.min + bb.max) / 2.0, bb.max - bb.min);
+        let (nf, ne) = (part.faces().len(), part.edges().len());
+        let tool = make_box_corners(mid, bb.max + size * 0.1).unwrap();
+        let across = Plane::new(mid, DVec3::Z, DVec3::X);
+        let sheet = make_plane_face(&across, -size.length(), size.length(), -size.length(), size.length()).unwrap();
+        let d = 1e-4;
+        for i in 0..nf.max(ne).min(10) {
+            // Steps on one face or edge, spread over the part; the whole part's only once.
+            let (fi, ei) = (i * nf / 10, i * ne / 10);
+            for k in 0.. {
+                let (f, e) = (part.faces()[fi].clone(), part.edges()[ei].clone());
+                let (fs, es) = (std::slice::from_ref(&f), std::slice::from_ref(&e));
+                let p = std::slice::from_ref(&part);
+                let t = std::slice::from_ref(&tool);
+                let opts = BooleanOptions::default();
+                let unify = BooleanOptions { unify: true, ..opts };
+                let mut steps: Vec<Step> = vec![
+                    ("offset_faces", Box::new(|| offset_faces(&part, fs, d))),
+                    ("offset_faces in", Box::new(|| offset_faces(&part, fs, -d))),
+                    ("offset_shape of a face", Box::new(|| offset_shape(&f, d, JoinType::Intersection))),
+                    ("offset_shape of a face, arc", Box::new(|| offset_shape(&f, -d, JoinType::Arc))),
+                    ("thicken a face", Box::new(|| thicken(&f, d, 0.0))),
+                    ("thicken a face, both", Box::new(|| thicken(&f, d, d))),
+                    ("shell", Box::new(|| shell(&part, fs, d, ShellSide::Inside, JoinType::Intersection))),
+                    ("draft", Box::new(|| draft(&part, fs, DVec3::Z, &across, 0.02))),
+                    ("draft_wedges", Box::new(|| draft_wedges(&part, fs, DVec3::Z, &across, 0.02))),
+                    ("delete_faces", Box::new(|| delete_faces(&part, fs))),
+                    ("delete_faces_filling_rounds", Box::new(|| delete_faces_filling_rounds(&part, fs))),
+                    ("extrude a face", Box::new(|| extrude(&f, DVec3::Z * d))),
+                    ("extrude_up_to", Box::new(|| extrude_up_to(&f, DVec3::Z, &sheet, 0.0))),
+                    ("sew faces", Box::new(|| sew(&[f.clone(), sheet.clone()], 1e-6, false))),
+                    ("split a face", Box::new(|| split(fs, std::slice::from_ref(&sheet), &opts))),
+                    ("fillet", Box::new(|| fillet_checked(&part, es, &[d]))),
+                    ("chamfer", Box::new(|| chamfer_checked(&part, es, ChamferSpec::Equal(d), &[]))),
+                    ("chamfer two", Box::new(|| chamfer_checked(&part, es, ChamferSpec::TwoDistances(d, 2.0 * d), &[]))),
+                    ("fillet_variable", Box::new(|| fillet_variable_checked(&part, &e, &[(0.0, d), (1.0, 2.0 * d)]))),
+                ];
+                if i == 0 {
+                    steps.extend::<Vec<Step>>(vec![
+                        ("fuse", Box::new(|| boolean(BooleanOp::Fuse, p, t, &opts))),
+                        ("cut", Box::new(|| boolean(BooleanOp::Cut, p, t, &opts))),
+                        ("common", Box::new(|| boolean(BooleanOp::Common, p, t, &opts))),
+                        ("fuse unify", Box::new(|| boolean(BooleanOp::Fuse, p, t, &unify))),
+                        ("cut unify", Box::new(|| boolean(BooleanOp::Cut, p, t, &unify))),
+                        ("cut with it", Box::new(|| boolean(BooleanOp::Cut, t, p, &opts))),
+                        ("fuse_all", Box::new(|| fuse_all(&[part.clone(), tool.clone()], &opts))),
+                        ("split", Box::new(|| split(p, std::slice::from_ref(&sheet), &opts))),
+                        ("split_by_plane", Box::new(|| split_by_plane(&part, &across))),
+                        ("section", Box::new(|| section(&part, &sheet))),
+                        ("section of solids", Box::new(|| section(&part, &tool))),
+                        ("imprint", Box::new(|| imprint(&part, &section(&part, &sheet)?.shape.edges()))),
+                        ("imprint_kept", Box::new(|| imprint_kept(&part, &section(&part, &sheet)?.shape.edges()))),
+                        ("split_on", Box::new(|| split_on(&part, &section(&part, &sheet)?.shape.edges(), 1e-6))),
+                        ("enclose", Box::new(|| enclose(&part.faces()))),
+                        ("sew all", Box::new(|| sew(&part.faces(), 1e-6, true))),
+                        ("sew_closing", Box::new(|| sew_closing(&part.faces(), 1e-6))),
+                        ("unify_same_domain", Box::new(|| unify_same_domain(&part))),
+                        ("join_edges", Box::new(|| join_edges(&part))),
+                        ("unify_edges", Box::new(|| unify_edges(&part))),
+                        ("remove_strip_faces", Box::new(|| remove_strip_faces(&part, 1e-5))),
+                        ("divide_closed", Box::new(|| divide_closed(&part))),
+                        ("merge_coincident_revolutions", Box::new(|| merge_coincident_revolutions(&part))),
+                        ("offset_shape", Box::new(|| offset_shape(&part, d, JoinType::Intersection))),
+                        ("offset_shape, arc", Box::new(|| offset_shape(&part, d, JoinType::Arc))),
+                        ("offset_solid", Box::new(|| offset_solid(&part, &part.faces(), &vec![d; nf], 1000))),
+                        ("shell closed", Box::new(|| shell(&part, &[], d, ShellSide::Inside, JoinType::Intersection))),
+                        ("shell outside", Box::new(|| shell(&part, fs, d, ShellSide::Outside, JoinType::Arc))),
+                        ("cut_holes", Box::new(|| cut_holes(&part, &[DVec2::ZERO, DVec2::new(d, 0.0), DVec2::new(d, size.z), DVec2::new(0.0, size.z)], &[across]))),
+                    ]);
+                }
+                let Some((what, step)) = steps.get(k) else { break };
+                let made = step().is_ok();
+                let now = text(&part);
+                let e = wrote.entry(what.to_string()).or_default();
+                (e.0, e.1) = (e.0 + 1, e.1 + usize::from(made));
+                if now != was {
+                    e.2 += 1;
+                    let n = was.iter().zip(&now).filter(|(a, b)| a != b).count();
+                    let (a, b) = was.iter().zip(&now).find(|(a, b)| a != b).unwrap_or((&was[0], &now[0]));
+                    println!("WRITES {what} on {name} {i}, ok {made}: {} -> {} lines, {n} differ, {a:.70} => {b:.70}", was.len(), now.len());
+                    drop(steps);
+                    part = fresh();
+                }
+            }
+        }
+    }
+    for (what, (runs, made, wrote)) in &wrote {
+        println!("SEEN {what}: {runs} runs, {made} built, {wrote} wrote");
+    }
+    let bad: Vec<_> = wrote.iter().filter(|(_, n)| n.2 > 0).map(|(w, _)| w).collect();
+    assert!(bad.is_empty(), "{bad:?}");
+}
