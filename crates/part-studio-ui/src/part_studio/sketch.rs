@@ -544,14 +544,14 @@ fn used_mark(lit: Option<u32>) -> Div {
     let new = view_look::new_look();
     let own = &crate::theme::view().sketch_mark;
     match lit {
-        Some(c) => div().size(px(view_look::size(12., own.lit))).rounded_full().bg(rgb(c)),
+        Some(c) => div().size(px(view_look::size(12., own.lit))).rounded(noshape_ui::round()).bg(rgb(c)),
         None if new => div()
             .size(px(own.hollow))
-            .rounded_full()
+            .rounded(noshape_ui::round())
             .border(px(own.ring))
             .border_color(crate::theme::rgba(crate::theme::view().sketch.defined))
             .bg(crate::theme::rgba(crate::theme::view().handle.idle.middle)),
-        None => div().size(px(9.)).rounded_full().border_2().border_color(noshape_ui::ink(rgb(0x000000))).bg(rgb(0xffffff)),
+        None => div().size(noshape_ui::dot(9.)).rounded(noshape_ui::round()).border_2().border_color(noshape_ui::role::text_strong()).bg(noshape_ui::role::surface_panel()),
     }
 }
 
@@ -7963,10 +7963,10 @@ impl PartStudioView {
             // te150e-t7: a line's tile at its float place floored across, one lower).
             let (bx, by) = ((x + dx).floor(), (y + dy).floor());
             if hang {
-                out.push(div().absolute().left(px(x)).top(px(y)).w(px(1.)).h(px(14.)).bg(leader_ink()).into_any_element());
+                out.push(div().absolute().left(px(x)).top(px(y)).w(noshape_ui::hairline()).h(px(14.)).bg(leader_ink()).into_any_element());
             }
             if side_leader {
-                out.push(div().absolute().left(px(x - 10.0)).top(px(y.floor())).w(px(10.)).h(px(1.)).bg(leader_ink()).into_any_element());
+                out.push(div().absolute().left(px(x - 10.0)).top(px(y.floor())).w(px(10.)).h(noshape_ui::hairline()).bg(leader_ink()).into_any_element());
             }
             if leader {
                 // Live: a 1 px #a8b2bb line from the box's corner to the point.
@@ -8436,7 +8436,7 @@ impl PartStudioView {
                     .absolute()
                     .left(px(x - w * 0.5))
                     .top(px(y - 11.0))
-                    .h(px(22.))
+                    .h(noshape_ui::text_line(22.))
                     .px(noshape_ui::spaced(4.))
                     .flex()
                     .items_center()
@@ -8458,7 +8458,7 @@ impl PartStudioView {
         {
             // Live (sketch/12, hm1217-dim-look): like a placed value, 16 px black centred on the cursor, no box.
             let text = crate::sketch_mode::dim_value_text(&kind, v / crate::sketch_mode::dim_display_scale(&kind), &units);
-            out.push(div().absolute().left(px(x - 150.0)).w(noshape_ui::length::pane()).top(px(y - 11.0)).h(px(22.)).flex().items_center().justify_center().text_size(noshape_ui::text_step(16.)).text_color(rgb(drawn.ink.hex())).whitespace_nowrap().child(text).into_any_element());
+            out.push(div().absolute().left(px(x - 150.0)).w(noshape_ui::length::pane()).top(px(y - 11.0)).h(noshape_ui::text_line(22.)).flex().items_center().justify_center().text_size(noshape_ui::text_step(16.)).text_color(rgb(drawn.ink.hex())).whitespace_nowrap().child(text).into_any_element());
         }
 
         // ---- pending fillet's radius label ("R5" up-left of its leader; live sketch/1934)

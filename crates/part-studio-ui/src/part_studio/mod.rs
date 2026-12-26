@@ -10051,7 +10051,7 @@ impl Render for PartStudioView {
                             .children(if self.loading_message().is_some() { None } else { self.render_pending_overlay(cx) })
                             .children(self.loading_message().map(noshape_app_core::display_cache::loading_overlay))
                             // Compare mode: the Main ○—— V3 blend slider, top centre (live 953).
-                            .children(crate::part_studio_hooks::compare_slider(&self.doc, cx).map(|slider| div().absolute().top(px(4.)).left_0().right_0().flex().justify_center().map(noshape_ui::whole_or_none).child(slider)))
+                            .children(crate::part_studio_hooks::compare_slider(&self.doc, cx).map(|slider| div().absolute().top(noshape_ui::spaced(4.)).left_0().right_0().flex().justify_center().map(noshape_ui::whole_or_none).child(slider)))
                             // Add custom features, right-aligned under the toolbar (live 2213).
                             .children(self.render_add_custom_features()),
                     )
