@@ -914,7 +914,7 @@ fn dialog_column(f: &FeatureCompare, base: bool, cx: &App) -> AnyElement {
                 h_flex()
                     .h(noshape_ui::item_height(26.))
                     .px(noshape_ui::room(6.))
-                    .gap(px(6.))
+                    .gap(px(if noshape_ui::floating() { noshape_ui::t().tool.label_gap } else { 6. }))
                     .text_size(noshape_ui::text_step(13.33))
                     .text_color(pal.text)
                     .child(
