@@ -220,6 +220,9 @@ impl Player {
 
     fn button(&self, cx: &mut TestAppContext, p: (f64, f64), button: gpui_kit::MouseButton, down: bool, n: usize, modifiers: Modifiers) {
         let position = self.at(p);
+        if down && std::env::var_os("NOSHAPE_SNAP_TRACE").is_some() {
+            println!("press {p:?} {}", self.tiles_near(cx, position));
+        }
         self.send(
             cx,
             if down {
@@ -228,6 +231,19 @@ impl Player {
                 gpui_kit::PlatformInput::MouseUp(gpui_kit::MouseUpEvent { button, position, modifiers, click_count: n })
             },
         );
+    }
+
+    /// The constraint tiles within 45 px of a press, by kind, and the one the press would take.
+    fn tiles_near(&self, cx: &mut TestAppContext, position: Point<Pixels>) -> String {
+        self.view.read_with(cx, |v, cx| {
+            let d = v.ui_pick_dump(position, cx);
+            let n = |x: &Value| x.as_f64().unwrap_or_default();
+            let data = v.sketch_data(cx);
+            let kind = |c: &Value| data.as_ref().and_then(|s| s.sketch.constraint(noshape_sketch::ConstraintId(c.as_u64()? as u32))).map_or(String::new(), |k| format!("{:?}", k.kind));
+            let near = d["glyphs"].as_array().into_iter().flatten().filter(|g| (n(&g[2]) + 10.0 - n(&d["at"][0])).hypot(n(&g[3]) + 10.0 - n(&d["at"][1])) < 45.0);
+            let near: Vec<String> = near.map(|g| format!("{} {} of {} at {:.0},{:.0}", g[0], kind(&g[0]), g[1], n(&g[2]) - n(&d["at"][0]), n(&g[3]) - n(&d["at"][1]))).collect();
+            format!("on {} margin {} lit {} hover {} tiles {near:?}", d["glyphOn"], d["glyphMargin"], d["litConstraint"], d["sketchHover"])
+        })
     }
 
     fn state(&self, cx: &mut TestAppContext) -> Value {
