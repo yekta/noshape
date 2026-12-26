@@ -31120,6 +31120,36 @@ mod tests {
         assert!(!kinds.iter().any(|k| matches!(k, ConstraintKind::Vertical { .. })), "{kinds:?}");
     }
 
+    /// Live sk28-trim-drag-through-undo s24: a line drawn across three level lines whose middles lie a third of a pixel
+    /// apart, its start plumb with one middle and its end with another, is drawn.
+    #[test]
+    fn a_line_from_under_one_middle_to_over_another_is_drawn() {
+        let (mut ed, mut d) = editor(Tool::Select);
+        ed.world_per_px = 0.29e-3;
+        for (y, to) in [(0.0, 39.8231e-3), (10.4856e-3, 39.9851e-3), (20.1181e-3, 40.1103e-3)] {
+            ed.set_tool(Tool::Line);
+            click(&mut ed, &mut d, v(0.0, y));
+            click(&mut ed, &mut d, v(to, y));
+            ed.set_tool(Tool::Select);
+        }
+        ed.set_tool(Tool::Line);
+        let (from, to) = (v(19.8994e-3, -4.7273e-3), v(20.0732e-3, 25.2617e-3));
+        ed.pointer_move(&mut d, from + v(-20e-3, -6e-3), false, false);
+        for t in 1..=5 {
+            ed.pointer_move(&mut d, from + v(-20e-3, -6e-3) * (1.0 - f64::from(t) / 5.0), false, false);
+        }
+        click(&mut ed, &mut d, from);
+        let before = d.sketch.constraints().count();
+        for t in 1..=8 {
+            ed.pointer_move(&mut d, from.lerp(to, f64::from(t) / 8.0), false, false);
+        }
+        let snap = ed.inference.clone();
+        click(&mut ed, &mut d, to);
+        let kinds: Vec<_> = d.sketch.constraints().skip(before).map(|c| c.kind.clone()).collect();
+        let lines = d.sketch.entities().filter(|e| e.kind() == EntityKind::Line).count();
+        assert_eq!(lines, 4, "{snap:?} {kinds:?}");
+    }
+
     /// Live2 hm1217-midorg-b s38 (2 takes): with a point on the Origin (coincident with it) rested on, a walk along its
     /// level to a vertical line's midpoint half a pixel off it ends on the line level with the point, no MIDPOINT, and
     /// on the line rather than VERTICAL with its woken end.
