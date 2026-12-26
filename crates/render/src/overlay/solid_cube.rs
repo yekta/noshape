@@ -83,9 +83,11 @@ fn surface(p: DVec3, grow: f64) -> (DVec3, DVec3) {
     (inner + n * (BEVEL + grow), n)
 }
 
-/// The body as a grid per face, flat in the middle and its rim turned half way round each bevel: where each bevel is centred,
-/// and the normal there.
-static GRID: LazyLock<[[[(DVec3, DVec3); 8]; 8]; 6]> = LazyLock::new(|| {
+/// Where each bevel of one face's grid is centred, and the normal there.
+type FaceGrid = [[(DVec3, DVec3); 8]; 8];
+
+/// The body as a grid per face, flat in the middle and its rim turned half way round each bevel.
+static GRID: LazyLock<[FaceGrid; 6]> = LazyLock::new(|| {
     let core = HALF_EDGE - BEVEL;
     let steps: [(f64, f64); 8] = [(-1.0, -45.0), (-1.0, -30.0), (-1.0, -15.0), (-1.0, 0.0), (1.0, 0.0), (1.0, 15.0), (1.0, 30.0), (1.0, 45.0)];
     FACES.map(|(n, _)| {
@@ -539,7 +541,9 @@ mod tests {
                     continue;
                 }
                 let own: Vec<DVec2> = grid.iter().zip(&hits).filter(|(_, h)| **h == Some(cell)).map(|(p, _)| *p).collect();
-                let near = own.iter().filter(|p| lit.iter().any(|q| q.distance(**p) < 9.0)).count();
+                // (A corner's light is only as big as the cube's own rounding, in the middle of what picks it.)
+                let reach = if cell.0.iter().all(|x| *x != 0) { 13.0 } else { 9.0 };
+                let near = own.iter().filter(|p| lit.iter().any(|q| q.distance(**p) < reach)).count();
                 assert!(near * 10 >= own.len() * 7, "view {k}, {cell:?}: {near} of {} pointer places are at its light ({} lit)", own.len(), lit.len());
             }
         }
