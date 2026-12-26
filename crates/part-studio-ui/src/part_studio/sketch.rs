@@ -2399,10 +2399,11 @@ impl PartStudioView {
             ed.screen_map = sketch_screen_map(vp.read(cx), ed);
         }
         let now = vp.read(cx).now();
-        // (Beside every shown plane's square a still press holds nothing: live2 hm1225-slowsel, -slowplane, 40 of 40.)
+        // (Beside every shown plane's square, or over a part's face, a still press holds nothing: live2 hm1225-slowsel,
+        // -slowplane, 40 of 40, -slowface, 13 of 13.)
         let over_plane = matches!(ev, ViewportEvent::ToolDown { position, .. } if {
             let (o, d) = vp.read(cx).ray(pointer_pixel_point(*position));
-            !noshape_model::interaction::planes_along_ray(&self.display, o, d, 0.0).is_empty()
+            !noshape_model::interaction::planes_along_ray(&self.display, o, d, 0.0).is_empty() && self.model_face_at(*position, cx).is_none()
         });
         if let Some(ed) = &mut self.sketch {
             match ev {

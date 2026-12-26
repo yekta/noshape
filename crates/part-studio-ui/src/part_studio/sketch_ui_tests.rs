@@ -877,6 +877,34 @@ fn a_still_press_is_a_long_one_only_over_a_planes_square(cx: &mut TestAppContext
     }
 }
 
+/// Live2 hm1225-slowface: a press over a part's face is no long one, though the Top plane's square lies under it.
+#[gpui::test]
+fn a_still_press_over_a_parts_face_is_no_long_one(cx: &mut TestAppContext) {
+    let starts: serde_json::Value = serde_json::from_str(include_str!("../../../../tests/ui-parity/starts.json")).unwrap();
+    let (window, view) = part_studio_from(cx, "sk-hold-face", Some(starts["block"].clone()));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && !view.read(cx).display.bodies.is_empty());
+    let (window, view) = sketch_in(cx, window, view, Tool::Select);
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).sketch.is_some());
+    for (p, held) in [(DVec2::new(0.02, 0.015), false), (DVec2::new(-0.01, -0.01), true)] {
+        let at = cx.update(|cx| {
+            let v = view.read(cx);
+            v.viewport.read(cx).project(v.sketch.as_ref().unwrap().frame.to_world(p)).expect("in front of the camera")
+        });
+        let hold = cx
+            .update_window(window, |_, w, cx| {
+                view.update(cx, |v, cx| {
+                    let vp = v.viewport.clone();
+                    v.on_viewport_event(&vp, &ViewportEvent::ToolDown { position: at, modifiers: Modifiers::default(), click_count: 1 }, w, cx);
+                    let hold = v.sketch.as_ref().is_some_and(|ed| ed.hold.is_some());
+                    v.on_viewport_event(&vp, &ViewportEvent::ToolUp { position: at, modifiers: Modifiers::default() }, w, cx);
+                    hold
+                })
+            })
+            .unwrap();
+        assert_eq!(hold, held, "{p:?}");
+    }
+}
+
 /// Live2 hm1218-parx s157-s161 on a loaded host (qa, green cfb784d3af): Sketch 1's line crossed on the way with the
 /// moves 300 ms apart and no GPU answer before the next move still wakes, and a line drawn along it takes PARALLEL.
 /// (No pick covers the pointer here: the test window has no GPU.)
