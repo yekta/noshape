@@ -10,7 +10,7 @@ use super::PartStudioView;
 use crate::theme::p;
 use gpui_kit::component::checkbox::Checkbox;
 use crate::quantity_field::{CommitVia, QuantityEvent, QuantityInput, QuantitySpec};
-use gpui_kit::component::menu::{DropdownMenu as _, PopupMenuItem};
+use crate::os_menu::OsMenuItem;
 use gpui_kit::component::button::{Button, ButtonVariants as _};
 use gpui_kit::component::{Icon, IconName, Sizable as _, h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
@@ -426,10 +426,10 @@ impl PartStudioView {
         let menu = |id: &'static str, label: String, items: Items| {
             let view = view.clone();
             let items: std::rc::Rc<Items> = std::rc::Rc::new(items);
-            Button::new(id).ghost().xsmall().child(h_flex().gap_2().child(label).child(Icon::new(IconName::ChevronDown).with_size(px(10.)))).dropdown_menu(move |mut m, _, _| {
+            crate::os_ui::choice_button(Button::new(id).ghost().xsmall().child(h_flex().gap_2().child(label).child(Icon::new(IconName::ChevronDown).with_size(px(10.)))), move |mut m, _, _| {
                 for k in 0..items.len() {
                     let (v, items2) = (view.clone(), items.clone());
-                    m = m.item(PopupMenuItem::new(items[k].0.clone()).checked(items[k].1).on_click(move |_, _, cx| v.update(cx, |this, cx| (items2[k].2)(this, cx))));
+                    m = m.item(OsMenuItem::new(items[k].0.clone()).checked(items[k].1).on_click(move |_, _, cx| v.update(cx, |this, cx| (items2[k].2)(this, cx))));
                 }
                 m
             })
@@ -503,7 +503,7 @@ impl PartStudioView {
             div()
                 .id(SharedString::from(format!("cb-tick-{i}")))
                 .w(px(3.))
-                .h(px(30.))
+                .h(noshape_ui::md(30.))
                 .bg(gpui_kit::rgb(0x333333))
                 .cursor(CursorStyle::ResizeLeftRight)
                 .on_mouse_down(MouseButton::Left, cx.listener(move |this, ev: &MouseDownEvent, _, cx| {
@@ -525,7 +525,7 @@ impl PartStudioView {
                 h_flex()
                     .id(SharedString::from(format!("cb-map-{bar:?}")))
                     .w(px(BAR))
-                    .h(px(22.))
+                    .h(noshape_ui::md(22.))
                     .children(segments)
                     .on_hover(cx.listener(move |this, h: &bool, _, cx| {
                         if let Some(b) = this.bar_ui_mut(bar) {

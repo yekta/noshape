@@ -132,7 +132,7 @@ impl PartStudioView {
                         // Live: the × shows on hover only.
                         .invisible()
                         .group_hover("dtol-chip", |d| d.visible())
-                        .child("×")
+                        .map(noshape_ui::take_out)
                         .tooltip(crate::ui::tooltip("Remove"))
                         .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                             cx.stop_propagation();
@@ -191,7 +191,7 @@ impl PartStudioView {
         let types = div()
             .id("insp-types")
             .relative()
-            .h(px(26.))
+            .h(noshape_ui::md(26.))
             .px(px(6.))
             .flex()
             .items_center()
@@ -210,7 +210,7 @@ impl PartStudioView {
             .when(!ticked.is_empty(), |d| {
                 d.child(div().min_w(px(16.)).h(px(16.)).px(px(4.)).rounded(px(8.)).bg(pal.accent).text_color(noshape_ui::on_accent(gpui_kit::rgb_static(0xffffff))).text_size(px(11.)).flex().items_center().justify_center().child(ticked.len().to_string()))
             })
-            .child(crate::ui::glyph("ui-caret-down", 6., rgb(0x666666)))
+            .child(crate::ui::menu_arrow("ui-caret-down", 6., rgb(0x666666)))
             .child(canvas(move |b, _, _| probe.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full())
             .when(!types_open, |d| d.tooltip(crate::ui::tooltip("Select dimension and annotation types to show")))
             .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
@@ -219,7 +219,7 @@ impl PartStudioView {
             }))
             .when(types_open, |d| {
                 d.child(
-                    deferred(anchored().position(point(at.origin.x, at.bottom() + px(2.))).child(
+                    deferred(anchored().position(point(at.origin.x, at.bottom() + noshape_ui::menu_gap(2.))).child(
                         v_flex()
                             .id("insp-types-list")
                             .occlude()
@@ -232,7 +232,7 @@ impl PartStudioView {
                             .map(noshape_ui::page_menu)
                             .children(CHARACTERISTIC_TYPES.iter().map(|t| {
                                 let t: &'static str = t;
-                                crate::os_ui::checkbox(SharedString::from(format!("insp-type-{t}")), t, ticked.contains(&t)).h(px(32.)).text_size(px(14.)).text_color(pal.text).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                                crate::os_ui::checkbox(SharedString::from(format!("insp-type-{t}")), t, ticked.contains(&t)).h(noshape_ui::md(32.)).text_size(px(14.)).text_color(pal.text).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                                     let list = &mut this.ui.insp.types;
                                     if let Some(i) = list.iter().position(|x| *x == t) {
                                         list.remove(i);
@@ -258,11 +258,12 @@ impl PartStudioView {
         }));
         let reset = div()
             .id("insp-reset-filters")
-            .size(px(26.))
+            .size(noshape_ui::sm(26.))
+            .rounded(noshape_ui::sm_corner(0.))
             .flex()
             .items_center()
             .justify_center()
-            .when(!filtered, |d| d.opacity(0.4))
+            .when(!filtered, |d| d.opacity(noshape_ui::faded(0.4)))
             .when(filtered, |d| d.cursor_pointer().hover(|d| d.bg(pal.row_hover)))
             .child(crate::assets::icon("reset-default", 20., cx))
             .tooltip(crate::ui::tooltip("Reset filters"))
@@ -298,7 +299,7 @@ impl PartStudioView {
                     v_flex()
                         .pt(px(22.))
                         .pb(px(20.))
-                        .when(i + 1 < n, |d| d.border_b_1().border_color(rgb(0x333333)))
+                        .when(i + 1 < n, |d| d.border_b_1().border_color(noshape_ui::rule(rgb(0x333333))))
                         .child(row(g.title.to_string(), String::new(), true))
                         .children(g.rows.into_iter().map(|(l, r)| row(l, r, false)))
                 }))
@@ -343,8 +344,8 @@ impl PartStudioView {
             let bounds: std::rc::Rc<std::cell::Cell<Bounds<Pixels>>> = Default::default();
             let probe = bounds.clone();
             h_flex()
-                .h(px(32.))
-                .px(px(10.))
+                .h(noshape_ui::md(32.))
+                .px(px(noshape_ui::side_room(10.)))
                 .joined()
                 .gap(px(8.))
                 .text_size(px(11.))
@@ -364,7 +365,7 @@ impl PartStudioView {
                         .relative()
                         .child(canvas(move |b, _, _| probe.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full())
                         .child(value.clone())
-                        .child(crate::ui::glyph("ui-caret-down", 7., rgb(0x666666)))
+                        .child(crate::ui::menu_arrow("ui-caret-down", 7., rgb(0x666666)))
                         .on_click(move |_: &ClickEvent, window, cx| {
                             let (v, b) = (v.clone(), bounds.get());
                             let options = options.clone();
@@ -402,7 +403,7 @@ impl PartStudioView {
         });
         let mut body = v_flex().flex_1().child(
             div()
-                .mx(px(6.))
+                .mx(px(noshape_ui::side_room(6.)))
                 .mt(px(8.))
                 .h(px(30.))
                 .px(px(6.))
@@ -447,17 +448,18 @@ impl PartStudioView {
                 .text_color(pal.text)
                 .child(
                     h_flex()
-                        .h(px(30.))
+                        .h(noshape_ui::md(30.))
                         .pl(px(6.))
                         .border_b_1()
                         .border_color(noshape_ui::rule(rgb(0xd7d7d7)))
-                        .child(div().flex_1().text_size(px(13.33)).font_weight(FontWeight::SEMIBOLD).child("Select default tolerances"))
-                        .child(div().id("dtol-close").w(px(28.)).h_full().flex().items_center().justify_center().cursor_pointer().child(crate::ui::glyph("close", 12., rgb(0x666666))).on_click(close)),
+                        .map(noshape_ui::list_header)
+                        .child(noshape_ui::header_name(div(), 0., 13.33, FontWeight::SEMIBOLD).child("Select default tolerances"))
+                        .child(div().id("dtol-close").w(px(28.)).h_full().flex().items_center().justify_center().map(noshape_ui::page_cancel_box).cursor_pointer().child(noshape_ui::cancel_sign(crate::ui::glyph("close", 12., rgb(0x666666)))).on_click(close)),
                 )
-                .child(h_flex().px(px(4.)).map(noshape_ui::page_tabs).child(tab_button(0, "Current", "document", cx)).child(tab_button(1, "Other", "documents", cx)).child(tab_button(2, "Default", "tolerances", cx)))
+                .child(h_flex().px(px(4.)).map(|d| noshape_ui::tabs_at(d, noshape_ui::side_room(4.))).child(tab_button(0, "Current", "document", cx)).child(tab_button(1, "Other", "documents", cx)).child(tab_button(2, "Default", "tolerances", cx)))
                 .child(body)
                 .child(
-                    h_flex().h(px(48.)).justify_center().child(crate::os_ui::secondary_button("dtol-select", "Select", cx).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                    h_flex().h(noshape_ui::xl(48.)).justify_center().child(crate::os_ui::secondary_button("dtol-select", "Select", cx).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                         this.ui.insp.picker = false;
                         cx.notify();
                     }))),

@@ -9,7 +9,7 @@ use crate::theme::p;
 use glam::{DVec2, DVec3};
 use gpui_kit::component::checkbox::Checkbox;
 use crate::quantity_field::{QuantityEvent, QuantityInput, QuantitySpec};
-use gpui_kit::component::menu::{DropdownMenu as _, PopupMenuItem};
+use crate::os_menu::OsMenuItem;
 use gpui_kit::component::button::{Button, ButtonVariants as _};
 use gpui_kit::component::{Sizable as _, h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
@@ -322,7 +322,7 @@ impl PartStudioView {
                     h_flex()
                         .id(SharedString::from(format!("fl-{idx}-{i}")))
                         .group("flrow")
-                        .h(px(23.))
+                        .h(noshape_ui::sm(23.))
                         .px(px(6.))
                         .text_size(px(12.))
                         .child(div().flex_1().truncate().child(labeler(r)))
@@ -354,7 +354,7 @@ impl PartStudioView {
             v_flex()
                 .id(SharedString::from(format!("fl-field-{idx}")))
                 .flex_1()
-                .min_h(px(28.))
+                .min_h(noshape_ui::md(28.))
                 .rounded(px(noshape_ui::t().radius.small))
                 .border_1()
                 .border_color(if active { pal.accent } else { gpui_kit::rgb(0xd7d7d7) })
@@ -400,7 +400,7 @@ impl PartStudioView {
                 this.redraw_flatten(cx);
             }))
         };
-        let number = |label: &'static str, st: &Entity<QuantityInput>| h_flex().h(px(26.)).gap_2().text_size(px(12.)).child(div().text_color(pal.text_muted).child(label)).child(div().flex_1().child(st.clone()));
+        let number = |label: &'static str, st: &Entity<QuantityInput>| h_flex().h(noshape_ui::md(26.)).gap_2().text_size(px(12.)).child(div().text_color(pal.text_muted).child(label)).child(div().flex_1().child(st.clone()));
         let inputs: Vec<Entity<QuantityInput>> = s.inputs.iter().map(|(st, _)| st.clone()).collect();
         let (faces, rips) = (s.faces.clone(), s.rips.clone());
         let origin: Vec<Reference> = s.origin.iter().cloned().collect();
@@ -434,10 +434,10 @@ impl PartStudioView {
             let v = view.clone();
             body = body
                 .child(
-                    h_flex().h(px(26.)).gap_2().text_size(px(12.)).child(div().text_color(pal.text_muted).child("Export format")).child(div().flex_1().child(Button::new("fl-format").ghost().xsmall().w_full().child(h_flex().w_full().child(div().flex_1().child(EXPORT_FORMATS[format])).child(crate::ui::menu_arrow("drawing-tool-caret", 12., gpui_kit::rgb(0x333333)))).dropdown_menu(move |mut m, _, _| {
+                    h_flex().h(noshape_ui::md(26.)).gap_2().text_size(px(12.)).child(div().text_color(pal.text_muted).child("Export format")).child(div().flex_1().child(crate::os_ui::choice_button(Button::new("fl-format").ghost().xsmall().w_full().child(h_flex().w_full().child(div().flex_1().child(EXPORT_FORMATS[format])).child(crate::ui::menu_arrow("drawing-tool-caret", 12., gpui_kit::rgb(0x333333)))), move |mut m, _, _| {
                         for (i, name) in EXPORT_FORMATS.iter().enumerate() {
                             let v = v.clone();
-                            m = m.item(PopupMenuItem::new(*name).checked(i == format).on_click(move |_, _, cx| {
+                            m = m.item(OsMenuItem::new(*name).checked(i == format).on_click(move |_, _, cx| {
                                 v.update(cx, |this, cx| {
                                     if let Some(s) = &mut this.ui.flatten {
                                         s.format = i;
@@ -457,8 +457,8 @@ impl PartStudioView {
                 .pt(px(2.))
                 .joined()
                 .gap_2()
-                .child(Button::new("fl-run").label("Flatten").outline().on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.run_flatten(cx))))
-                .when(export, |d| d.child(Button::new("fl-export-btn").label("Export").outline().on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.export_flattened(window, cx))))),
+                .child(Button::new("fl-run").label("Flatten").map(noshape_ui::outlined).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.run_flatten(cx))))
+                .when(export, |d| d.child(Button::new("fl-export-btn").label("Export").map(noshape_ui::outlined).on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.export_flattened(window, cx))))),
         );
         Some(body.into_any_element())
     }

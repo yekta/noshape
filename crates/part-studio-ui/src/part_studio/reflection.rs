@@ -8,7 +8,7 @@ use super::environment_maps;
 use crate::theme::p;
 use gpui_kit::component::button::{Button, ButtonVariants as _};
 use gpui_kit::component::input::{Input, InputEvent, InputState};
-use gpui_kit::component::menu::{DropdownMenu as _, PopupMenuItem};
+use crate::os_menu::OsMenuItem;
 use gpui_kit::component::{Sizable as _, h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
@@ -179,15 +179,15 @@ impl PartStudioView {
                 .child(div().w(px(48.)).text_color(pal.text_muted).child(label))
                 .child(h_flex().flex_1().border_b_1().border_color(gpui_kit::rgb(0xd7d7d7)).map(noshape_ui::input_box).child(div().flex_1().text_color(pal.text).child(value)).child(crate::ui::menu_arrow("drawing-tool-caret", 12., pal.text)))
         };
-        let mut body = v_flex().flex_1().p(px(6.)).gap(px(6.)).child(gpui_kit::base::input::input_frame(div().border_1().border_color(gpui_kit::rgb(0xbdbdbd)).rounded(px(noshape_ui::t().radius.small)).map(noshape_ui::input_box).child(Input::new(&search).appearance(false).small())));
+        let mut body = v_flex().flex_1().p(px(noshape_ui::side_room(6.))).gap(px(6.)).child(gpui_kit::base::input::input_frame(div().border_1().border_color(gpui_kit::rgb(0xbdbdbd)).rounded(px(noshape_ui::t().radius.small)).map(noshape_ui::input_box).child(Input::new(&search).appearance(false).small())));
         match tab {
             2 => {
                 let view = cx.entity();
                 let names: Vec<&'static str> = environment_maps::NAMES.iter().copied().filter(|n| query.is_empty() || n.to_lowercase().contains(&query)).collect();
-                let image_row = h_flex().h(px(28.)).gap_2().text_size(px(13.)).child(div().w(px(48.)).text_color(pal.text_muted).child("Image")).child(div().flex_1().border_b_1().border_color(noshape_ui::rule(gpui_kit::rgb(0xd7d7d7))).child(Button::new("envp-image").ghost().small().w_full().child(h_flex().w_full().child(div().flex_1().text_color(pal.text).child(choice)).child(crate::ui::menu_arrow("drawing-tool-caret", 12., pal.text))).dropdown_menu(move |mut m, _, _| {
+                let image_row = h_flex().h(noshape_ui::md(28.)).gap_2().text_size(px(13.)).child(div().w(px(48.)).text_color(pal.text_muted).child("Image")).child(div().flex_1().border_b_1().border_color(noshape_ui::rule(gpui_kit::rgb(0xd7d7d7))).child(crate::os_ui::choice_button(Button::new("envp-image").ghost().small().w_full().child(h_flex().w_full().child(div().flex_1().text_color(pal.text).child(choice)).child(crate::ui::menu_arrow("drawing-tool-caret", 12., pal.text))), move |mut m, _, _| {
                     for n in names.clone() {
                         let v = view.clone();
-                        m = m.item(PopupMenuItem::new(n).checked(n == choice).on_click(move |_, _, cx| {
+                        m = m.item(OsMenuItem::new(n).checked(n == choice).on_click(move |_, _, cx| {
                             // Picking an image applies it right away (Onshape).
                             v.update(cx, |this, cx| {
                                 if let Some(pk) = &mut this.ui.env_picker {
@@ -230,7 +230,7 @@ impl PartStudioView {
                     body = body.child(
                         h_flex()
                             .id(SharedString::from(format!("envp-doc-{i}")))
-                            .h(px(26.))
+                            .h(noshape_ui::md(26.))
                             .px(px(6.))
                             .gap_2()
                             .text_size(px(13.))
@@ -277,27 +277,29 @@ impl PartStudioView {
                 .map(noshape_ui::form_edge)
                 .child(
                     h_flex()
-                        .h(px(29.))
+                        .h(noshape_ui::md(29.))
                         .pl(px(6.))
-                        .child(div().flex_1().text_size(px(13.)).font_weight(FontWeight::MEDIUM).text_color(pal.text).child("Select image"))
+                        .map(noshape_ui::list_header)
+                        .child(noshape_ui::header_name(div(), 0., 13., FontWeight::MEDIUM).text_color(pal.text).child("Select image"))
                         .child(
                             div()
                                 .id("envp-close")
-                                .size(px(28.))
+                                .size(noshape_ui::sm(28.))
                                 .flex()
                                 .items_center()
                                 .justify_center()
-                                .cursor_pointer()
                                 // Live (analysis/11): the ns-dialog × (11 px, #333 at .5).
-                                .opacity(0.86)
-                                .child(crate::ui::glyph("close", 21., gpui_kit::rgb(0x333333)))
+                                .opacity(noshape_ui::whole(0.86))
+                                .map(noshape_ui::page_cancel_box)
+                                .cursor_pointer()
+                                .child(noshape_ui::cancel_sign(crate::ui::glyph("close", 21., gpui_kit::rgb(0x333333))))
                                 .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                                     this.ui.env_picker = None;
                                     cx.notify();
                                 })),
                         ),
                 )
-                .child(h_flex().map(noshape_ui::page_tabs).child(tab_btn("Current document", 0, cx)).child(tab_btn("Other documents", 1, cx)).child(tab_btn("Libraries", 2, cx)))
+                .child(h_flex().map(|d| noshape_ui::tabs_at(d, noshape_ui::side_room(0.))).child(tab_btn("Current document", 0, cx)).child(tab_btn("Other documents", 1, cx)).child(tab_btn("Libraries", 2, cx)))
                 .child(body)
                 .into_any_element(),
         )
