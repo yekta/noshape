@@ -212,7 +212,7 @@ fn show(paths: Vec<PathBuf>, page: bool, join: bool, on_ok: OnOk, window: &mut W
                         .border_1()
                         .border_color(rgb(if on { 0x0d6efd } else { 0xaaaaaa }))
                         .bg(rgb(if on { 0x0d6efd } else { 0xffffff }))
-                        .when(on, |d| d.child(gpui_kit::component::Icon::new(gpui_kit::component::IconName::Check).size(noshape_ui::glyph_step(11.)).text_color(noshape_ui::check_ink(gpui_kit::rgb_static(0xffffff)))))
+                        .when(on, |d| d.child(gpui_kit::component::Icon::new(gpui_kit::component::IconName::Check).size(noshape_ui::glyph_step(11.)).text_color(noshape_ui::check_ink(noshape_ui::role::text_on_accent()))))
                         .map(|d| noshape_ui::check_frame(d, on)),
                 )
                 // GPUI has no inline boxes: wrap the label with the ? as a

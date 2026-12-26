@@ -166,7 +166,7 @@ pub fn render<V: 'static>(props: Props, key: &'static str, view: &Entity<V>, on:
             // Long chips end in "…" instead of widening the dialog (live).
             .min_w_0()
             // Live part-studio/70-71: 27 px empty, 42 px with one chip.
-            .min_h(px(27.))
+            .min_h(noshape_ui::item_height(27.))
             .when(empty, |d| d.justify_center())
             .map(|d| noshape_ui::section_field(d, on_field))
             .cursor_pointer()
@@ -186,7 +186,7 @@ pub fn render<V: 'static>(props: Props, key: &'static str, view: &Entity<V>, on:
         let opt = |i: usize, label: &'static str| {
             div()
                 .id(SharedString::from(format!("sec-pop-{label}")))
-                .h(px(26.))
+                .h(noshape_ui::item_height(26.))
                 .px(noshape_ui::spaced(8.))
                 .flex()
                 .items_center()
@@ -199,7 +199,7 @@ pub fn render<V: 'static>(props: Props, key: &'static str, view: &Entity<V>, on:
                 .on_click(act(Action::PopupPick(i)))
         };
         let square = || div().size(px(6.)).border_1().border_color(inks.dot);
-        let button = |id: &'static str, tip: &'static str, a: Action| div().id(id).size(px(26.)).flex_none().flex().items_center().justify_center().rounded(px(noshape_ui::t().radius.control)).cursor_pointer().tooltip(crate::ui::tooltip(tip)).on_click(act(a));
+        let button = |id: &'static str, tip: &'static str, a: Action| div().id(id).size(noshape_ui::item_height(26.)).flex_none().flex().items_center().justify_center().rounded(px(noshape_ui::t().radius.control)).cursor_pointer().tooltip(crate::ui::tooltip(tip)).on_click(act(a));
         v_flex()
             .id("sec-plane-popup")
             .occlude()
@@ -223,7 +223,7 @@ pub fn render<V: 'static>(props: Props, key: &'static str, view: &Entity<V>, on:
                             .child(
                                 h_flex()
                                     .id("sec-pop-select")
-                                    .h(px(26.))
+                                    .h(noshape_ui::item_height(26.))
                                     .px(noshape_ui::spaced(6.))
                                     .border_b_1()
                                     .border_color(inks.line)

@@ -206,7 +206,7 @@ fn row<F: Fn(&ClickEvent, &mut Window, &mut App) + 'static>(i: usize, r: Referen
                         .border_1()
                         .border_color(noshape_ui::role::border_tick_off())
                         .bg(if r.checked { noshape_ui::role::accent_fill() } else { noshape_ui::role::surface_panel() })
-                        .when(r.checked, |d| d.child(Icon::new(IconName::Check).size(noshape_ui::length::glyph_xs()).text_color(noshape_ui::check_ink(rgb_static(0xffffff)))))
+                        .when(r.checked, |d| d.child(Icon::new(IconName::Check).size(noshape_ui::length::glyph_xs()).text_color(noshape_ui::check_ink(noshape_ui::role::text_on_accent()))))
                         .map(|d| noshape_ui::check_frame(d, r.checked))
                         .on_click(on(ReferenceAct::Check(i))),
                 ),

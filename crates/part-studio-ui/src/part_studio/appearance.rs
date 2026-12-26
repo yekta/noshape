@@ -794,7 +794,7 @@ impl PartStudioView {
         let swatch = |hex: u32, cx: &mut Context<Self>| {
             let c = [(hex >> 16) as u8, (hex >> 8) as u8, hex as u8];
             let on = c == rgb;
-            let check = on.then(|| crate::ui::glyph("check", 12., gpui_kit::rgb_static(0xffffff)));
+            let check = on.then(|| crate::ui::glyph("check", 12., noshape_ui::role::text_on_accent()));
             noshape_ui::appearance_swatch(div().id(SharedString::from(format!("ap-sw-{hex:06x}"))), hex, check)
                 .cursor_pointer()
                 .on_click(cx.listener(move |this, _: &ClickEvent, w, cx| this.set_edit_color(c, w, cx)))
