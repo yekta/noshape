@@ -34,13 +34,15 @@ docs/DECISIONS.md (read first; it wins over anything here).
 
 **psui-land1 is on main (4efc77b2f3 to b00932c2e1, 16:46)**, reported to the lead with its line for the release notes; four tickets ticked, the thin strips' row is in interaction-feel.md. The fallback isn't needed. psui-replay is in too (905debd422).
 
+**The lead's order (12-26 ~16:57):** 1. qa's tickets from its new-look check, where the new look behaves unlike Classic: before everything else here (none yet at 16:58). 2. Thin faces: live2's strip-face t2 and strip-face2; if they agree with the rule, finish with the test of hover and click at every width. 3. psui-bom on ymini after design's run; it goes into the 05:00 cut only if green and queued by 22:00, not rushed. 4. mustB is read; then the replays on spark.
+
 **psui-next9 = e803846a61** (worktree psui-bom, on main), NOT compiled yet, synced to ymini agents/psui-bom/src at 16:55. Its commits, oldest first:
 1. 8fad1cb98c the BOM table's rows (menu, lit parts, CSV message; new: a part selected elsewhere scrolls its row into view, from live's own code, scrollToSelectedRow).
 2. 709144d0ed Apply named position's messages.
 3. 57225c1787 part edges, planes and the Origin stay selected after the sketch's check mark.
 4. bacd244daa a subassembly locked at a named position stays locked there when the position is renamed (app and op, e2e in assembly_instance_menu).
 5. e803846a61 thin faces, LAST, held back until live2's second takes are in (hm1226-strip-face t2 was recording at 16:55, strip-face2 is queued). See its test fail once without `face_beside_edges`.
-Unit **psui-nxe** (nxe.log) waits for ymini: ticket 55062 is set aside by the lead until after H's timing and design's run. A mend before it starts = commit + rsync to ymini agents/psui-bom/src. It builds in agents/psui-undo there; nothing else needs that folder.
+Unit **psui-nxe** (nxe.log) waits for ymini: ticket 55062 is set aside by the lead until after H's timing and design's run. A mend before it starts = commit + rsync to ymini agents/psui-bom/src. **ymini's ~/noshape-host/agents/psui-undo now belongs to psui-bom (its src and target): don't delete it in a cleanup** (lead, 16:5x). spark's ~/agents/psui-undo is the cylinder drag's until CY-DONE. The local worktree psui-undo and vibe2's copy are deleted.
 
 **A plain click on a thin face (hm1226-strip-faceoff t1, one take, read):** with no dialog the face is taken at 20.5 px, from 10.3 px down an edge: the front one down to 4.08 px, the upper one at 3.05 px; the hover always names the same. Ticket PICK-THIN-FACE has both limits; the new test a_plain_click_on_a_thin_step_takes_its_edge (in commit 5) puts the pointer as far from the step's middle as live's.
 
@@ -48,7 +50,7 @@ Unit **psui-nxe** (nxe.log) waits for ymini: ticket 55062 is set aside by the le
 
 **mustB's misses and live2's takes of today are all read;** what is left of them is skasm's. ASM-AUDIT-P2: custom property columns left alone on purpose (a company setting, hardly met by single users).
 
-**Branches:** psui-land2 (3cd705c80e) = the cylinder drag: rebase its one commit onto main. psui-reach: the edge reach, rebase after ONE-DONE. To delete: psui-land1, psui-land1-old, psui-land1n, psui-land2-old, psui-next3 to -next8, psui-cyl, psui-strip, psui-thinface, psui-bom, psui-replay.
+**Branches:** psui-land2 (3cd705c80e) = the cylinder drag: rebase its one commit onto main. psui-reach: the edge reach, rebase after ONE-DONE. To delete: psui-land1-old, psui-land2-old, psui-next3 to -next8, psui-cyl, psui-strip, psui-thinface, psui-bom, psui-replay.
 
 **Second look, read:** menu colours are all theme tokens, contrast 4.2 or more on rows in both themes (/root/psui-scratch/menucon.py). Place, flip, submenus (a crossed row closes one, submenu-diag-1119) and Escape (menu and submenu together) are as recorded. Undo in a sketch keeps or drops the hover as live. Selected and hovered together: hover_matrix_tests has it for edges, faces, corners, connectors, sketch lines. Waiting for live2 (12:35 in the relay): menu keys, rows under an open menu; ours has no Home / End.
 
@@ -57,7 +59,7 @@ Unit **psui-nxe** (nxe.log) waits for ymini: ticket 55062 is set aside by the le
 **The replays of psui-land1's takes** (hm1224-thinmass t2, hm1218-thinreach-rb t1/t2, hm1218-thinreach t1/t2, hm1226-strip-region, b33-reg-*, session-1118, hm1226-mfoff t1, hm1225-holecall-topface t1, both asm433 animate takes, asm-mcdrag, drw-notesel3) are still to be played, with qa's next main app.
 
 **Next:**
-1. nxe.log "END rc": mend what is red. Copy ~/noshape-host/agents/psui-bom/AGENT_API.md (ymini) to docs/AGENT_API.md, rebase on main, land WITHOUT the last commit (thin faces) by 23:00 if green and live2's hm1226-asm-bomrows is in and agrees; without that take the BOM commit waits too and the other three land.
+1. nxe.log "END rc": mend what is red. Copy ~/noshape-host/agents/psui-bom/AGENT_API.md (ymini) to docs/AGENT_API.md, rebase on main, land WITHOUT the last commit (thin faces) by 22:00 if green and live2's hm1226-asm-bomrows is in and agrees; without that take the BOM commit waits too and the other three land.
 2. CY-DONE: a take that differs is played with qa's main app too; clean = psui-land2 rebased on main, land for 05:00, tell skasm in the relay which takes of ASM-MATE-DRAG-433 match; tick drag16-asm-cylindrical and np135 in ASM-TAKES-1223.
 3. From the same list tick with evidence if they match: DRW-ESC-ENDS-TOOL (five takes), DRW-RADIAL-INSIDE-TEXT-X (drw-dimension-foreshorten), FEEL-DRW-DIM-FRAME-LINE (four drw431 takes; the pick is coded, `frame_line_at`).
 4. Look at sf's picture once (one crop), then tick GDT-SYMBOL-FONT (on main since 9bfb63e89f).
