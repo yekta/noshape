@@ -1194,13 +1194,50 @@ fn fuse_fills(ev: &mut EvalCtx, bi: usize, parent: &Name, fills: Vec<Shape>) -> 
     Ok(())
 }
 
+/// The part of `body` between the plane `f` and where it goes, `d` along its normal into the body, where a wall beside it
+/// leans: `f`'s own prism leaves slivers standing along such a wall (core-segv-1226's slanted plane 1 mm in: 33 faces, live
+/// 29). None where the body reaches past `f` there (a pocket's floor), or every wall is square to it.
+fn cut_back(body: &Shape, f: &Shape, d: f64) -> Option<Shape> {
+    let pl = f.face_plane().ok()??;
+    if d >= 0.0 {
+        return None;
+    }
+    let n = pl.unit_normal();
+    let (all, edges, beside) = (body.faces(), body.edges(), body.edge_faces().ok()?);
+    let me = all.iter().position(|w| w.is_same(f))? as u32;
+    let leans = |(e, fs): (&Shape, &Vec<u32>)| {
+        let Ok(p) = e.edge_info().and_then(|i| e.point_at((i.first_param + i.last_param) / 2.0)) else { return false };
+        fs.iter().any(|&w| w != me && all[w as usize].normal_at_point(p).is_ok_and(|m| m.dot(n).abs() > 1e-6))
+    };
+    if !edges.iter().zip(&beside).filter(|(_, fs)| fs.contains(&me)).any(leans) {
+        return None;
+    }
+    let size = body.bounding_box(false).ok()?.diagonal() * 2.0;
+    let mut frame = k::Plane::from_normal(f.centroid().ok()? + n * d, n);
+    frame.origin -= (frame.x_dir + frame.normal.cross(frame.x_dir)) * (size / 2.0);
+    let layer = k::make_box(&frame, size, size, -d).ok()?;
+    let inside = k::common(body, &layer).ok()?.shape.solids();
+    let p = inner_point(f)?;
+    let on_plane = |g: &&Shape| g.face_plane().ok().flatten().is_some_and(|q| q.unit_normal().dot(n) > 1.0 - 1e-9 && (q.origin - p).dot(n).abs() < 1e-8);
+    let piece = inside.iter().find(|s| s.faces().iter().filter(on_plane).any(|g| g.contains_point(p, 1e-8).unwrap_or(false)))?;
+    let area: f64 = piece.faces().iter().filter(on_plane).map(|g| g.area().unwrap_or(f64::NAN)).sum();
+    let own = f.area().ok()?;
+    if (area - own).abs() > own * 1e-6 || area.is_nan() {
+        return None;
+    }
+    Some(if inside.len() == 1 { layer } else { piece.clone() })
+}
+
 /// Move face (offset) by booleans, where OCCT's offset fails: each face's slab
 /// is added (outward) or cut (inward), the faces on the far side of the slabs
 /// are the moved faces. A part that falls apart keeps its largest piece
 /// (Onshape keeps one part: a hole grown to touch both sides leaves one half).
 fn offset_by_booleans(ev: &mut EvalCtx, bi: usize, faces: &[usize], dist: f64, extend: Option<DVec3>) -> FResult<()> {
     let op = if dist > 0.0 { k::BooleanOp::Fuse } else { k::BooleanOp::Cut };
-    let (r, spent) = k::with_work("move_face.slabs", SLAB_WORK, || slab_booleans(ev, bi, faces, op, extend, |f| face_slab(f, dist)));
+    let (r, spent) = k::with_work("move_face.slabs", SLAB_WORK, || slab_booleans(ev, bi, faces, op, extend, |body, f| {
+        let back = if extend.is_none() { cut_back(body, f, dist) } else { None };
+        back.map_or_else(|| face_slab(f, dist), Ok)
+    }));
     if spent { err("Could not offset selected faces as requested.") } else { r }
 }
 
@@ -1221,7 +1258,7 @@ fn translate_by_booleans(ev: &mut EvalCtx, bi: usize, faces: &[usize], v: DVec3)
         outward = Some(out);
     }
     let op = if outward == Some(true) { k::BooleanOp::Fuse } else { k::BooleanOp::Cut };
-    slab_booleans(ev, bi, faces, op, None, |f| {
+    slab_booleans(ev, bi, faces, op, None, |_, f| {
         let r = k::extrude(f, v)?;
         if !r.shape.is_valid() {
             return err("Could not transform selected faces as requested.");
@@ -1232,7 +1269,7 @@ fn translate_by_booleans(ev: &mut EvalCtx, bi: usize, faces: &[usize], v: DVec3)
 
 /// Each face's slab added to or cut from the part (see [`offset_by_booleans`]); `extend`: the move along which
 /// [`extend_neighbours`] runs.
-fn slab_booleans(ev: &mut EvalCtx, bi: usize, faces: &[usize], op: k::BooleanOp, extend: Option<DVec3>, slab: impl Fn(&Shape) -> FResult<Shape>) -> FResult<()> {
+fn slab_booleans(ev: &mut EvalCtx, bi: usize, faces: &[usize], op: k::BooleanOp, extend: Option<DVec3>, slab: impl Fn(&Shape, &Shape) -> FResult<Shape>) -> FResult<()> {
     use super::sheetmetal_util::{bool_named, body_named, tool_named};
     let body = ev.ctx.bodies[bi].clone();
     let feature = ev.feature;
@@ -1240,7 +1277,7 @@ fn slab_booleans(ev: &mut EvalCtx, bi: usize, faces: &[usize], op: k::BooleanOp,
     for &fi in faces {
         let f = body.shape.sub_shape(ShapeType::Face, fi)?;
         let parent = body.faces[fi].clone();
-        tools.push(tool_named(slab(&f)?, |_| Arc::new(TopoName::face(feature, Role::Offset(parent.clone())))));
+        tools.push(tool_named(slab(&body.shape, &f)?, |_| Arc::new(TopoName::face(feature, Role::Offset(parent.clone())))));
     }
     let (shape, names) = bool_named(ev, op, &body_named(&body), &tools)?;
     // (Before the sides merge: a side across three loft faces runs on none of them.)

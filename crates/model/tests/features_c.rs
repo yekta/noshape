@@ -7970,6 +7970,38 @@ fn a_chamfer_a_moved_top_swallows_is_gone() {
     }
 }
 
+/// The slanted underside of a block that meets the block's 45 degree edge in one corner, moved into the block: a plain cut by
+/// the plane where it goes, no walls left along the block's ends (live hm1226-mfslab: core-segv-1226's plane 1 mm in takes
+/// 2649.432 mm³ off 2648.979 mm², the 0.445 more being the bit cut out of the 45 degree face).
+#[test]
+fn a_slanted_face_moved_in_leaves_no_walls_beside_it() {
+    use noshape_kernel::{Plane, Segment2d, cut, extrude, make_face_2d};
+    let outline = |frame: &Plane, p: &[[f64; 2]], v: DVec3| {
+        let at = |i: usize| DVec2::from(p[i % p.len()]) * 1e-3;
+        let lines: Vec<_> = (0..p.len()).map(|i| Segment2d::Line { a: at(i), b: at(i + 1) }).collect();
+        extrude(&make_face_2d(frame, &lines, &[]).unwrap(), v).unwrap().shape
+    };
+    let slope = 30f64.to_radians().tan();
+    let ends = Plane::new(DVec3::X * mm(-60.0), DVec3::X, DVec3::Y);
+    let bar = outline(&ends, &[[0.0, -80.0], [37.0, -80.0], [37.0, 0.0], [40.0, 3.0], [40.0, 20.0], [0.0, 20.0]], DVec3::X * mm(120.0));
+    let side = Plane::new(DVec3::Y * mm(-1.0), -DVec3::Y, DVec3::X);
+    let under = outline(&side, &[[-61.0, slope], [61.0, -121.0 * slope], [61.0, -90.0], [-61.0, -90.0]], DVec3::Y * mm(50.0));
+    let part = cut(&bar, &under).unwrap().shape;
+    assert_eq!(part.faces().len(), 8);
+    let brep = String::from_utf8(part.to_brep_bytes().unwrap()).unwrap();
+    let area = 37.0 * 120.0 / 30f64.to_radians().cos();
+    for d in [1.0, 3.0] {
+        // Above z = 0 the plane reaches z = `top` at the left end, and the block there runs on to y = 37 + z, 40 at most.
+        let top: f64 = d / 30f64.to_radians().cos();
+        let more = |h: f64| (top * h * h / 2.0 - h * h * h / 3.0) / slope;
+        let past = if top > 3.0 { 3.0 * (top - 3.0).powi(2) / 2.0 / slope } else { 0.0 };
+        let taken = area * d + more(top.min(3.0)) + past;
+        let (before, r) = part_with_face_moved(&brep, [0.0, 18.5, -60.0 * slope], -d).unwrap();
+        let v = before - r.volume().unwrap() * 1e9;
+        assert!(r.faces().len() == 8 && (v - taken).abs() < 1e-3, "{d} mm: {} faces, {v} mm³ off, not {taken}", r.faces().len());
+    }
+}
+
 /// Moving or deleting a part's faces leaves the part itself as it was, to the last tolerance: the feature before it still
 /// holds that part, and a second Move face after a deleted first one came out otherwise than in a fresh session (c2-housing-draft:
 /// an Error).
