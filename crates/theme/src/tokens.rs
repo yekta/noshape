@@ -1294,6 +1294,7 @@ tokens! {
         section: SectionFace,
         callout: Callout,
         sketch_tool: SketchTool,
+        sketch_mark: SketchMarks,
         tile: Tiles,
     }
 }
@@ -1729,6 +1730,25 @@ tokens! {
         box_fill: Color,
         box_edge: Color,
         box_text: Color,
+    }
+}
+
+tokens! {
+    /// The sizes an open sketch is drawn with, in logical px. Its curves' own width is the user's (Graphics preferences).
+    SketchMarks {
+        /// Dimensions, guides, the frame.
+        thin: f32,
+        /// A dimension that is hovered or picked.
+        thin_lit: f32,
+        /// The band of what a tool would take.
+        band: f32,
+        /// The ends of lines and curves.
+        dot: f32,
+        /// A point of its own and a spline's handle, and the ring they are.
+        hollow: f32,
+        ring: f32,
+        /// Any point hovered, picked or snapped to.
+        lit: f32,
     }
 }
 

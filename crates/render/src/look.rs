@@ -46,6 +46,9 @@ pub struct Look {
     pub ring_core: Rgb,
     /// Inside a ring or a hollow point at rest.
     pub hollow: Rgb,
+    /// A lit sketch point's size and a hollow one's ring, in logical px (0: Classic's own).
+    pub lit_point: f32,
+    pub point_ring: f32,
     /// Two parts' material at one point of a cut, in sRGB.
     pub overlap: Rgb,
     /// What only the base or only the target of two compared versions has, in sRGB.
@@ -118,6 +121,8 @@ impl Default for Look {
             ground_shadow: 0.0,
             hollow: [1.0; 3],
             overlap: [220.0 / 255.0, 0.0, 0.0],
+            lit_point: 0.0,
+            point_ring: 0.0,
             ring_core: [0.318_547, 0.445_146, 0.701_283],
             compare: [[144.0 / 255.0, 207.0 / 255.0, 241.0 / 255.0], [221.0 / 255.0, 82.0 / 255.0, 40.0 / 255.0]],
             ground_contact: 0.0,
@@ -165,9 +170,9 @@ pub(crate) struct LookUniform {
     compare_base: Rgb,
     pad3: f32,
     compare_target: Rgb,
-    pad4: f32,
+    lit_point: f32,
     ring_core: Rgb,
-    pad5: f32,
+    point_ring: f32,
     hollow: Rgb,
     pad6: f32,
     overlap: Rgb,
@@ -213,9 +218,9 @@ impl LookUniform {
             compare_base: l.compare[0],
             pad3: 0.0,
             compare_target: l.compare[1],
-            pad4: 0.0,
+            lit_point: l.lit_point,
             ring_core: l.ring_core,
-            pad5: 0.0,
+            point_ring: l.point_ring,
             hollow: l.hollow,
             pad6: 0.0,
             overlap: l.overlap,

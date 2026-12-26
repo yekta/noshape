@@ -104,12 +104,18 @@ impl LineSegment {
     /// A see-through path (a datum plane's rounded border): its segments end flush, with no darker dots where they meet;
     /// picked as Classic's 2 px border, however thin it is drawn.
     pub const FLUSH: u32 = 32768;
+    /// A sketch's line in the new look: whole device pixels wide, its edge smooth, twice as wide when lit.
+    pub const EVEN: u32 = 65536;
+    /// With EVEN, a straight line (not a curve's piece): where it runs straight across or up the screen it lies on
+    /// whole pixels.
+    pub const STRAIGHT: u32 = 131_072;
 }
 
 impl LineData {
     /// Append a polyline as consecutive segments.
     pub fn push_polyline(&mut self, pts: &[[f32; 3]], color: [u8; 4], pick_id: u32, width: f32, style: u32) {
         let mut dash_from = 0.0;
+        let style = if pts.len() == 2 && style & LineSegment::EVEN != 0 { style | LineSegment::STRAIGHT } else { style };
         for w in pts.windows(2) {
             self.segments.push(LineSegment { a: w[0], b: w[1], color, pick_id, width, style, dash_from });
             dash_from += Vec3::from(w[1]).distance(Vec3::from(w[0]));

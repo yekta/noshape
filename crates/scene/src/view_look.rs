@@ -63,6 +63,21 @@ pub fn mark(classic: [u8; 4], own: Color) -> [u8; 4] {
     [r, g, b, classic[3]]
 }
 
+/// The size, in px, of what Classic draws `classic` big: the theme's.
+pub fn size(classic: f32, own: f32) -> f32 {
+    if new_look() { own } else { classic }
+}
+
+/// The [`LineSegment`] style of a sketch's lines: even, whole pixels in the new look.
+pub fn sketch_line() -> u32 {
+    if new_look() { LineSegment::EVEN } else { 0 }
+}
+
+/// [`sketch_line`] for a straight one drawn in pieces.
+pub fn sketch_straight() -> u32 {
+    if new_look() { LineSegment::EVEN | LineSegment::STRAIGHT } else { 0 }
+}
+
 /// [`mark`] for a whole instance.
 pub fn mark_line(classic: [f32; 4], own: Color) -> [f32; 4] {
     let [r, g, b, _] = if new_look() { linear(own) } else { classic };
@@ -207,6 +222,8 @@ fn look_in(new: bool) -> Look {
         ground_shadow: light.shadow,
         ground_contact: light.contact,
         ground_pool: light.pool,
+        lit_point: if new { view.sketch_mark.lit } else { classic.lit_point },
+        point_ring: if new { view.sketch_mark.ring } else { classic.point_ring },
         compare_same: new.then(|| rgb(view.part.first)),
         ..classic
     }

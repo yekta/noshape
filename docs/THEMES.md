@@ -1739,6 +1739,20 @@ What a sketch's tools draw: values and dimension lines, the geometry being drawn
 | `view3d.sketch-tool.box-edge` | Box: edge. | `#c9ccd2` | `#4a4a50` |
 | `view3d.sketch-tool.box-text` | Box: text. | `#5b6068` | `#c3c6cc` |
 
+### view3d.sketch-mark
+
+The sizes an open sketch is drawn with, in logical px. Its curves' own width is the user's (Graphics preferences).
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `view3d.sketch-mark.thin` | Dimensions, guides, the frame. | `1` |  |
+| `view3d.sketch-mark.thin-lit` | A dimension that is hovered or picked. | `2` |  |
+| `view3d.sketch-mark.band` | The band of what a tool would take. | `4` |  |
+| `view3d.sketch-mark.dot` | The ends of lines and curves. | `6` |  |
+| `view3d.sketch-mark.hollow` | A point of its own and a spline's handle, and the ring they are. | `8` |  |
+| `view3d.sketch-mark.ring` | Ring width. | `2` |  |
+| `view3d.sketch-mark.lit` | Any point hovered, picked or snapped to. | `10` |  |
+
 ### view3d.tile
 
 The tiles of a sketch's constraints.

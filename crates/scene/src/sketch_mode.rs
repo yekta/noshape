@@ -20,7 +20,7 @@ use noshape_sketch::{AutoConstraint, ConstraintId, ConstraintKind, Curve2, Dista
 use noshape_units::{Dim, ExprValue, Quantity, UnitPrefs};
 
 use crate::dimension_labels::LabelPlaces;
-use crate::view_look::{Handle, handle, mark};
+use crate::view_look::{self, Handle, handle, mark};
 use std::f64::consts::{FRAC_PI_2, PI, TAU};
 use std::time::{Duration, Instant};
 use std::sync::Arc;
@@ -1891,7 +1891,7 @@ fn push_hollow_square(wide: &mut Vec<(Vec<DVec2>, [u8; 4], f32)>, q: DVec2, px: 
 /// a manipulator (gpui text can't rotate): Noto Sans outlines `em_px` high,
 /// centred on `at` with the baseline along `dir`, filled with scanlines.
 fn hatched_text(text: &str, at: DVec2, dir: DVec2, px: f64, em_px: f64) -> Vec<[DVec2; 2]> {
-    let layout = noshape_sketch::text::layout_text(text, "Noto Sans", false, false);
+    let layout = if view_look::new_look() { view_look::label(text) } else { noshape_sketch::text::layout_text(text, "Noto Sans", false, false) };
     // Box units: ascender = 1 (Noto's ascender is 1.069 em).
     let unit = px * em_px * 1.069;
     let polys = layout.polylines(8);
@@ -11109,7 +11109,11 @@ impl SketchEditor {
         let preview_color = preview_color();
         let ink = crate::palette::rgb8(crate::palette::view().sketch_tool.ink.hex());
         let guide_color = mark(INFERENCE_COLOR, crate::palette::view().sketch_tool.inference);
-        let on_top = LineSegment::ON_TOP;
+        let on_top = LineSegment::ON_TOP | view_look::sketch_line();
+        let outline = LineSegment::ON_TOP | view_look::sketch_straight();
+        let dot = LineSegment::ON_TOP | if view_look::new_look() { PointSprite::SKETCH_POINT } else { 0 };
+        let own = &crate::palette::view().sketch_mark;
+        let (lit_dot, band_px) = (|classic| view_look::size(classic, own.lit), view_look::size(5.0, own.band));
         // Manipulators drawn wider than `poly`'s 2 px, added after it (in order).
         let mut wide: Vec<(Vec<DVec2>, [u8; 4], f32)> = Vec::new();
         // Construction previews, dash-dot (live sketch/91: the polygon's circle).
@@ -11153,14 +11157,14 @@ impl SketchEditor {
                         }
                         let ends: &[DVec2] = if self.end_on_lit_target() { &[a] } else { &[a, c] };
                         for q in ends {
-                            points.points.push(PointSprite { position: w(*q), color: preview_color, pick_id: 0, size: 6.0, style: on_top, _pad: 0 });
+                            points.points.push(PointSprite { position: w(*q), color: preview_color, pick_id: 0, size: 6.0, style: dot, _pad: 0 });
                         }
                     }
                 }
                 Tool::MidpointLine => {
                     if let Some(m) = anchors.first() {
                         poly(&[*m * 2.0 - c, c], preview_color, false);
-                        points.points.push(PointSprite { position: w(*m), color: preview_color, pick_id: 0, size: 6.0, style: on_top, _pad: 0 });
+                        points.points.push(PointSprite { position: w(*m), color: preview_color, pick_id: 0, size: 6.0, style: dot, _pad: 0 });
                     }
                 }
                 Tool::EllipticalArc => match anchors.len() {
@@ -11194,7 +11198,7 @@ impl SketchEditor {
                         poly(&[*a, DVec2::new(c.x, a.y), c, DVec2::new(a.x, c.y), *a], preview_color, false);
                         // Live (sketch/05): every corner shows its point.
                         for q in [*a, DVec2::new(c.x, a.y), DVec2::new(a.x, c.y)] {
-                            points.points.push(PointSprite { position: w(q), color: preview_color, pick_id: 0, size: 6.0, style: on_top, _pad: 0 });
+                            points.points.push(PointSprite { position: w(q), color: preview_color, pick_id: 0, size: 6.0, style: dot, _pad: 0 });
                         }
                     }
                 }
@@ -11235,7 +11239,7 @@ impl SketchEditor {
                     // radius line and no point at the cursor.
                     if let Some(a) = anchors.first() {
                         poly(&circle_pts(*a, (c - *a).length(), 72), preview_color, false);
-                        points.points.push(PointSprite { position: w(*a), color: preview_color, pick_id: 0, size: 6.0, style: on_top, _pad: 0 });
+                        points.points.push(PointSprite { position: w(*a), color: preview_color, pick_id: 0, size: 6.0, style: dot, _pad: 0 });
                     }
                 }
                 Tool::Polygon | Tool::CircumPolygon => {
@@ -11251,7 +11255,7 @@ impl SketchEditor {
                         poly(&pts, preview_color, false);
                         // Live (skasm 10-26): dots at the centre and every vertex.
                         for p in std::iter::once(a).chain(&pts[..n]) {
-                            points.points.push(PointSprite { position: w(*p), color: preview_color, pick_id: 0, size: 6.0, style: on_top, _pad: 0 });
+                            points.points.push(PointSprite { position: w(*p), color: preview_color, pick_id: 0, size: 6.0, style: dot, _pad: 0 });
                         }
                         // Live (sketch/91): the construction circle is dash-dot.
                         dash_dot.push(circle_pts(*a, r, 72));
@@ -11276,7 +11280,7 @@ impl SketchEditor {
                     1 => {
                         if let Some((ctr, pts)) = arc3_opening(anchors[0], c) {
                             poly(&pts, preview_color, false);
-                            points.points.push(PointSprite { position: w(ctr), color: preview_color, pick_id: 0, size: 6.0, style: on_top, _pad: 0 });
+                            points.points.push(PointSprite { position: w(ctr), color: preview_color, pick_id: 0, size: 6.0, style: dot, _pad: 0 });
                         }
                         // (Level with the first click is an alignment with that point, the origin's too: the chord's.)
                         let own = |i: &Inference| is_alignment(i) && i.reference.is_some_and(|r| r.distance(anchors[0]) <= self.world_per_px * 0.5);
@@ -11287,7 +11291,7 @@ impl SketchEditor {
                     2 if self.rests_on(anchors[1], c) => {
                         if let Some((ctr, pts)) = arc3_opening(anchors[0], anchors[1]) {
                             poly(&pts, preview_color, false);
-                            points.points.push(PointSprite { position: w(ctr), color: preview_color, pick_id: 0, size: 6.0, style: on_top, _pad: 0 });
+                            points.points.push(PointSprite { position: w(ctr), color: preview_color, pick_id: 0, size: 6.0, style: dot, _pad: 0 });
                         }
                     }
                     2 => {
@@ -11361,7 +11365,7 @@ impl SketchEditor {
                 Tool::Spline => {
                     // Each placed point keeps its dot (live s6-spline-esc s6-9).
                     for a in &anchors {
-                        points.points.push(PointSprite { position: w(*a), color: preview_color, pick_id: 0, size: 6.0, style: on_top, _pad: 0 });
+                        points.points.push(PointSprite { position: w(*a), color: preview_color, pick_id: 0, size: 6.0, style: dot, _pad: 0 });
                     }
                     // The pointer still on the last click: the spline through the clicks (live walk3-5 c2still).
                     let mut pts = anchors.clone();
@@ -11379,7 +11383,7 @@ impl SketchEditor {
                     let mut pts = anchors.clone();
                     pts.push(c);
                     if pts.len() >= 2 {
-                        poly(&pts, [0x80, 0x80, 0x80, 255], true);
+                        poly(&pts, mark([0x80, 0x80, 0x80, 255], crate::palette::view().sketch.handle), true);
                         let curve: Vec<DVec2> = (0..=64).map(|i| de_casteljau(&pts, i as f64 / 64.0)).collect();
                         poly(&curve, preview_color, false);
                     }
@@ -11392,11 +11396,11 @@ impl SketchEditor {
                         let (p0, p2) = (anchors[0], anchors.get(1).copied().unwrap_or(c));
                         let shoulder = (p0 + p2) * 0.5 + (p2 - p0).perp() * 0.5;
                         poly(&conic_pts(p0, shoulder, p2, self.conic_rho), preview_color, false);
-                        points.points.push(PointSprite { position: w(shoulder), color: preview_color, pick_id: 0, size: 6.0, style: on_top, _pad: 0 });
+                        points.points.push(PointSprite { position: w(shoulder), color: preview_color, pick_id: 0, size: 6.0, style: dot, _pad: 0 });
                     }
                     2 => {
                         let (p0, p2) = (anchors[0], anchors[1]);
-                        poly(&[p0, c, p2], [0x80, 0x80, 0x80, 255], true);
+                        poly(&[p0, c, p2], mark([0x80, 0x80, 0x80, 255], crate::palette::view().sketch.handle), true);
                         poly(&conic_pts(p0, c, p2, self.conic_rho), preview_color, false);
                     }
                     _ => {}
@@ -11426,14 +11430,14 @@ impl SketchEditor {
             // ptr-mid-up, circ3 ptr-c-up.)
             let on_rim = (self.tool == Tool::Circle && !self.clicks.is_empty()) || (matches!(self.tool, Tool::Arc3 | Tool::ThreePointCircle) && self.clicks.len() == 2);
             if self.tool.draws() && !waits_plain && !on_point && !no_start && !self.end_on_lit_target() && !on_rim {
-                points.points.push(PointSprite { position: w(c), color: preview_color, pick_id: 0, size: 6.0, style: on_top, _pad: 0 });
+                points.points.push(PointSprite { position: w(c), color: preview_color, pick_id: 0, size: 6.0, style: dot, _pad: 0 });
             }
         }
         if let Some((a, b)) = text_box {
             let corners = [a, DVec2::new(b.x, a.y), b, DVec2::new(a.x, b.y)];
             dash_dot.push(corners.iter().chain(&corners[..1]).copied().collect());
             for p in corners {
-                points.points.push(PointSprite { position: w(p), color: preview_color, pick_id: 0, size: 6.0, style: on_top, _pad: 0 });
+                points.points.push(PointSprite { position: w(p), color: preview_color, pick_id: 0, size: 6.0, style: dot, _pad: 0 });
             }
         }
         // Use: the hovered edges (a face's whole loop) drawn as hovered, a light orange band ~5 px with the edge's
@@ -11441,12 +11445,12 @@ impl SketchEditor {
         // (68,156,205); qa SKT-USE-HOVER: ours a light-blue line, then a solid 4 px band 2.3x live's orange).
         if self.tool == Tool::Use {
             for pl in &self.use_preview {
-                wide.push((pl.clone(), mark(USE_HOVER_COLOR, crate::palette::view().highlight.hover), 5.0));
+                wide.push((pl.clone(), mark(USE_HOVER_COLOR, crate::palette::view().highlight.hover), band_px));
                 wide.push((pl.clone(), mark(USE_HOVER_EDGE_COLOR, crate::palette::view().point.hover.ring), 2.5));
                 let (Some(&a), Some(&b)) = (pl.first(), pl.last()) else { continue };
                 if a.distance(b) > self.world_per_px {
                     for q in [a, b] {
-                        points.points.push(PointSprite { position: w(q), color: preview_color, pick_id: 0, size: 4.0, style: on_top, _pad: 0 });
+                        points.points.push(PointSprite { position: w(q), color: preview_color, pick_id: 0, size: 4.0, style: dot, _pad: 0 });
                     }
                 }
             }
@@ -11458,7 +11462,7 @@ impl SketchEditor {
                 for e in created {
                     poly(&tmp.tessellate(e, self.world_per_px), preview_color, false);
                     for q in tmp.endpoints(e).into_iter().flat_map(|(s, t)| [s, t]).filter_map(|p| tmp.point(p)) {
-                        points.points.push(PointSprite { position: w(q), color: preview_color, pick_id: 0, size: 6.0, style: on_top, _pad: 0 });
+                        points.points.push(PointSprite { position: w(q), color: preview_color, pick_id: 0, size: 6.0, style: dot, _pad: 0 });
                     }
                 }
             }
@@ -11562,14 +11566,14 @@ impl SketchEditor {
                 if pd.sketch.curve(*id).is_some() {
                     poly(&pd.sketch.tessellate(*id, self.world_per_px * 0.2), preview_color, false);
                 } else if let Some(q) = pd.sketch.point(*id) {
-                    points.points.push(PointSprite { position: w(q), color: preview_color, pick_id: 0, size: 6.0, style: on_top, _pad: 0 });
+                    points.points.push(PointSprite { position: w(q), color: preview_color, pick_id: 0, size: 6.0, style: dot, _pad: 0 });
                 }
                 // The cap / side joins (live sketch/1952: four light-blue dots).
                 if pd.sketch.kind(*id) == Some(EntityKind::Line)
                     && let Some((a, b)) = pd.sketch.endpoints(*id)
                 {
                     for q in [a, b].into_iter().filter_map(|e| pd.sketch.point(e)) {
-                        points.points.push(PointSprite { position: w(q), color: preview_color, pick_id: 0, size: 6.0, style: on_top, _pad: 0 });
+                        points.points.push(PointSprite { position: w(q), color: preview_color, pick_id: 0, size: 6.0, style: dot, _pad: 0 });
                     }
                 }
             }
@@ -11614,10 +11618,10 @@ impl SketchEditor {
             // The piece a 5 px hover-orange band with a 2 px greyer core, its end dots orange (live hm1219-sktools-trim:
             // the core is one colour over a black or a blue curve, so it isn't the curve showing through).
             let color = crate::palette::view().highlight.hover.rgb8();
-            wide.push((pts.clone(), color, 5.0));
+            wide.push((pts.clone(), color, band_px));
             wide.push((pts, crate::palette::view().sketch.trim.rgb8(), 2.0));
             for q in [at(t0), at(t1)] {
-                points.points.push(PointSprite { position: w(q), color, pick_id: 0, size: 9.0, style: on_top, _pad: 0 });
+                points.points.push(PointSprite { position: w(q), color, pick_id: 0, size: lit_dot(9.0), style: dot, _pad: 0 });
             }
         }
         // Mirror: its line yellow-green while it waits selected for the entities (live sketch-tools-1123, no hover band);
@@ -11635,10 +11639,10 @@ impl SketchEditor {
             // A solid 5 px band, the line faint in its core, an 11 px disc on the end (live hm1219-sktools-extend3).
             let color = crate::palette::view().highlight.chip.rgb8();
             let pts = data.sketch.tessellate(id, self.world_per_px * 0.25);
-            wide.push((pts.clone(), color, 5.0));
+            wide.push((pts.clone(), color, band_px));
             wide.push((pts, mark(EXTEND_LINE_CORE, crate::palette::view().sketch.under_defined), 2.0));
             if let Some(b) = self.extend_end.and_then(|e| data.sketch.point(e)) {
-                points.points.push(PointSprite { position: w(b), color, pick_id: 0, size: 11.0, style: on_top, _pad: 0 });
+                points.points.push(PointSprite { position: w(b), color, pick_id: 0, size: lit_dot(11.0), style: dot, _pad: 0 });
             }
         }
         // Extend (live 11-18 sketch-tools): a hovered line's nearer end marked; once picked, the light-blue extension
@@ -11650,20 +11654,20 @@ impl SketchEditor {
             && let Some(q) = nearer_line_end(&data.sketch, h, c).and_then(|e| data.sketch.point(e))
         {
             let color = crate::palette::view().highlight.hover.rgb8();
-            points.points.push(PointSprite { position: w(q), color, pick_id: 0, size: 9.0, style: on_top, _pad: 0 });
+            points.points.push(PointSprite { position: w(q), color, pick_id: 0, size: lit_dot(9.0), style: dot, _pad: 0 });
         }
         let mut extend_snap = None;
         if self.tool == Tool::Extend
             && let (Some(c), Some(end)) = (self.cursor, self.extend_end)
             && let (Some((q, on)), Some(b)) = (self.extend_preview(&data.sketch, c), data.sketch.point(end))
         {
-            points.points.push(PointSprite { position: w(b), color: mark(EXTEND_START_DOT, crate::palette::view().sketch_tool.preview), pick_id: 0, size: 6.0, style: on_top, _pad: 0 });
+            points.points.push(PointSprite { position: w(b), color: mark(EXTEND_START_DOT, crate::palette::view().sketch_tool.preview), pick_id: 0, size: 6.0, style: dot, _pad: 0 });
             if !self.pointer_rests {
                 poly(&[b, q], preview_color, false);
                 // (On a curve live's dot lies under the curve's 5 px hover band.)
                 match on {
                     Some(_) => extend_snap = Some(q),
-                    None => points.points.push(PointSprite { position: w(q), color: preview_color, pick_id: 0, size: 6.0, style: on_top, _pad: 0 }),
+                    None => points.points.push(PointSprite { position: w(q), color: preview_color, pick_id: 0, size: 6.0, style: dot, _pad: 0 }),
                 }
             }
         }
@@ -11682,7 +11686,7 @@ impl SketchEditor {
         if self.tool.is_pattern() {
             let px = self.world_per_px;
             // Onshape SPLINE_HANDLE_COLOR.
-            let handle_color = [0x80, 0x80, 0x80, 255];
+            let handle_color = mark([0x80, 0x80, 0x80, 255], crate::palette::view().sketch.handle);
             let active = match &self.drag {
                 Some(DragState::Handle(h)) => Some(*h),
                 _ => None,
@@ -11811,7 +11815,7 @@ impl SketchEditor {
                     continue;
                 }
                 let size = if active == Some(h) { 13.0 } else { 10.0 };
-                points.points.push(PointSprite { position: w(q), color: if active == Some(h) { guide_color } else { handle_color }, pick_id: 0, size, style: on_top, _pad: 0 });
+                points.points.push(PointSprite { position: w(q), color: if active == Some(h) { guide_color } else { handle_color }, pick_id: 0, size, style: dot, _pad: 0 });
             }
         }
         // Related entities (constraint/dimension tool picks, mirror axis, a dimension whose box is open): Onshape's
@@ -11850,7 +11854,7 @@ impl SketchEditor {
                 let color = if *master { mark([0xf2, 0xff, 0x80, 255], crate::palette::view().sketch_tool.related) } else { crate::palette::view().highlight.hover.rgb8() };
                 if is_point(&data.sketch, *e) {
                     if let Some(p) = data.sketch.point(*e) {
-                        points.points.push(PointSprite { position: w(p), color, pick_id: 0, size: 9.0, style: on_top, _pad: 0 });
+                        points.points.push(PointSprite { position: w(p), color, pick_id: 0, size: lit_dot(9.0), style: dot, _pad: 0 });
                     }
                 } else {
                     let pts3: Vec<[f32; 3]> = data.sketch.tessellate(*e, self.world_per_px * 0.5).iter().map(|p| w(*p)).collect();
@@ -11861,7 +11865,7 @@ impl SketchEditor {
         for e in &related {
             if is_point(&data.sketch, *e) {
                 if let Some(p) = data.sketch.point(*e) {
-                    points.points.push(PointSprite { position: w(p), color: mark([0xf2, 0xff, 0x80, 200], crate::palette::view().sketch_tool.related), pick_id: 0, size: 11.0, style: on_top, _pad: 0 });
+                    points.points.push(PointSprite { position: w(p), color: mark([0xf2, 0xff, 0x80, 200], crate::palette::view().sketch_tool.related), pick_id: 0, size: lit_dot(11.0), style: dot, _pad: 0 });
                 }
             } else {
                 let pts3: Vec<[f32; 3]> = data.sketch.tessellate(*e, self.world_per_px * 0.5).iter().map(|p| w(*p)).collect();
@@ -11892,7 +11896,7 @@ impl SketchEditor {
                     _ => None,
                 };
                 if let Some(p) = centre.and_then(|c| data.sketch.point(c)) {
-                    points.points.push(PointSprite { position: w(p), color: orange, pick_id: 0, size: 9.0, style: on_top, _pad: 0 });
+                    points.points.push(PointSprite { position: w(p), color: orange, pick_id: 0, size: lit_dot(9.0), style: dot, _pad: 0 });
                 }
                 if !is_point(&data.sketch, e) {
                     let pts3: Vec<[f32; 3]> = data.sketch.tessellate(e, self.world_per_px * 0.5).iter().map(|p| w(*p)).collect();
@@ -11963,7 +11967,7 @@ impl SketchEditor {
         let mut snap_square = |q: DVec2| {
             let half = SNAP_SQUARE_HALF_PX * self.world_per_px;
             let pts3: Vec<[f32; 3]> = [(-1., -1.), (1., -1.), (1., 1.), (-1., 1.), (-1., -1.)].iter().map(|(x, y)| w(q + DVec2::new(*x, *y) * half)).collect();
-            lines.push_polyline(&pts3, mark(SNAP_SQUARE_COLOR, crate::palette::view().sketch_tool.inference), 0, 1.0, on_top);
+            lines.push_polyline(&pts3, mark(SNAP_SQUARE_COLOR, crate::palette::view().sketch_tool.inference), 0, 1.0, outline);
         };
         let point_like = |k: InferenceKind| matches!(k, InferenceKind::Endpoint | InferenceKind::Center | InferenceKind::Midpoint | InferenceKind::Quadrant);
         // (Tangent arc: none before its start is picked, the end's disc shows alone: live2 hm1221-userflow4 s36.)
@@ -11996,30 +12000,30 @@ impl SketchEditor {
             && let SplitCut { at: q, on: SplitOn::Middle } = self.split_cut(&data.sketch, h, c)
         {
             snap_square(q);
-            points.points.push(PointSprite { position: w(q), color: crate::palette::view().highlight.hover.rgb8(), pick_id: 0, size: 9.0, style: on_top, _pad: 0 });
+            points.points.push(PointSprite { position: w(q), color: crate::palette::view().highlight.hover.rgb8(), pick_id: 0, size: lit_dot(9.0), style: dot, _pad: 0 });
         }
         // Profile inspector issues: red markers, the focused one larger with its curves.
         let issue_red = mark([0xbd, 0x30, 0x39, 255], crate::palette::view().sketch.conflict);
         for q in &self.issue_markers {
-            points.points.push(PointSprite { position: w(*q), color: issue_red, pick_id: 0, size: 9.0, style: on_top, _pad: 0 });
+            points.points.push(PointSprite { position: w(*q), color: issue_red, pick_id: 0, size: lit_dot(9.0), style: dot, _pad: 0 });
         }
         if let Some((q, ents)) = &self.issue_highlight {
             let lit = crate::palette::view().highlight.selected;
             let (band, dot) = (mark([0xf2, 0xff, 0x80, 200], lit), mark([0xf2, 0xe0, 0x30, 255], lit));
             for e in ents {
                 let pts3: Vec<[f32; 3]> = data.sketch.tessellate(*e, self.world_per_px * 0.5).iter().map(|p| w(*p)).collect();
-                lines.push_polyline(&pts3, band, 0, 5.0, on_top);
+                lines.push_polyline(&pts3, band, 0, band_px, on_top);
             }
-            points.points.push(PointSprite { position: w(*q), color: dot, pick_id: 0, size: 14.0, style: on_top, _pad: 0 });
+            points.points.push(PointSprite { position: w(*q), color: dot, pick_id: 0, size: 14.0, style: dot, _pad: 0 });
         }
         // The sketch frame.
         {
             let (lo, hi) = self.sketch_box();
             let pts3: Vec<[f32; 3]> = [lo, DVec2::new(hi.x, lo.y), hi, DVec2::new(lo.x, hi.y), lo].iter().map(|p| w(*p)).collect();
-            lines.push_polyline(&pts3, crate::palette::view().sketch.frame.rgb8(), 0, 1.0, 0);
+            lines.push_polyline(&pts3, crate::palette::view().sketch.frame.rgb8(), 0, 1.0, view_look::sketch_straight());
         }
         for sg in &dim_preview {
-            lines.segments.push(LineSegment { a: w(sg[0]), b: w(sg[1]), color: crate::palette::view().sketch.defined.rgb8(), pick_id: 0, width: 1.5, style: on_top, dash_from: 0.0 });
+            lines.segments.push(LineSegment { a: w(sg[0]), b: w(sg[1]), color: crate::palette::view().sketch.defined.rgb8(), pick_id: 0, width: view_look::size(1.5, own.thin), style: outline, dash_from: 0.0 });
         }
         // Dimension graphics. The dimension line is broken around its value
         // (Onshape draws no box behind the text).
@@ -12057,10 +12061,10 @@ impl SketchEditor {
             // Live (sk-hover-matrix-1123 raw/mx DL-N / DL-SS, workflow 32 step 42): every dimension stroke peaks at 83 % of its
             // colour (black #272829, hovered #aa8b38, selected #857037 over #edf2f6), only overlaps such as the arrowheads
             // reach the full colour; ~1.2 px of ink plain, ~1.9 hovered or selected.
-            color[3] = 212;
-            let width = if selected || hovered { 2.0 } else { 1.45 };
+            color[3] = if view_look::new_look() { 255 } else { 212 };
+            let width = if selected || hovered { view_look::size(2.0, own.thin_lit) } else { view_look::size(1.45, own.thin) };
             for s in &g.segments {
-                lines.segments.push(LineSegment { a: w(s[0]), b: w(s[1]), color, pick_id: 0, width, style: on_top | LineSegment::SMOOTH, dash_from: 0.0 });
+                lines.segments.push(LineSegment { a: w(s[0]), b: w(s[1]), color, pick_id: 0, width, style: outline | LineSegment::SMOOTH, dash_from: 0.0 });
             }
         }
         for (pts, color, width) in wide {

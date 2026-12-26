@@ -35,7 +35,9 @@ struct Look {
     compare_same: vec3<f32>, // what two compared versions share; 0: COMPARE_SAME
     compare_base: vec3<f32>, // what only one of them has, in sRGB
     compare_target: vec3<f32>,
+    lit_point: f32,          // a lit sketch point's size, a hollow one's ring, px; 0: Classic's
     ring_core: vec3<f32>,    // the light middle of a hovered ring
+    point_ring: f32,
     hollow: vec3<f32>,       // inside a ring or a hollow point at rest
     overlap: vec3<f32>,      // two parts' material at one point of a cut, in sRGB
 };
@@ -1163,6 +1165,13 @@ fn line_vertex(index: u32, l: LineIn, state_mask: u32, state_add: u32) -> LineOu
     let own_edge = (l.style & 64u) != 0u && ((st & (HOVER | SELECTED)) != 0u || (l.style & 1024u) != 0u) && !face_band;
     if (face_band) { width = 2.0 / max(g.viewport.z, 1.0); }
     if (own_edge) { width = 5.0; }
+    // An EVEN line (style 65536): whole device pixels, lit twice its own width.
+    let even = (l.style & 65536u) != 0u && g.viewport.w <= 0.0;
+    let straight = even && (l.style & 131072u) != 0u;
+    if (even) {
+        if (own_edge) { width = 2.0 * l.width * inst.extra.x; }
+        width = max(round(width * g.viewport.z), 1.0) / g.viewport.z;
+    }
     // The pick pass (`g.viewport.w` > 0), live's footprints (live/feel/3d.json, retaken reach-1118; with the 10 px
     // pick square): a line at least 5 px wide (a sketch line lights from 7 px off it); a part edge, an assembly's
     // edge and a plane's border at their drawn width with no hold (DRAWN_PICK style 256: an edge lit from 5 px, a
@@ -1180,9 +1189,10 @@ fn line_vertex(index: u32, l: LineIn, state_mask: u32, state_add: u32) -> LineOu
     let soft_edge = (l.style & 8192u) != 0u && !picking;
     // The new look's part edges too, at rest: a slanted 1 px line was dotted, its pixels only as grey as their samples.
     let even_edge = g.look.solid_marks > 0.0 && ((inst.params.x & 64u) != 0u || (l.style & 1073741824u) != 0u) && !lit && !picking && !soft_edge;
-    let fade = select(0.0, 1.0, soft_edge || even_edge);
+    let soft = soft_edge || even_edge || even;
+    let fade = select(0.0, 1.0, soft);
     let half = max(width * g.viewport.z * 0.5, 0.5) + select(0.0, 0.1, even_edge) + fade;
-    let side_half = half + select(0.0, 1.0, own_edge && !picking);
+    let side_half = half + select(0.0, 1.0, own_edge && !picking && !even);
 
     var wa = (inst.model * vec4(l.a, 1.0)).xyz;
     var wb = (inst.model * vec4(l.b, 1.0)).xyz;
@@ -1218,12 +1228,22 @@ fn line_vertex(index: u32, l: LineIn, state_mask: u32, state_add: u32) -> LineOu
     let len = length(d);
     if (len < 1e-5) { d = vec2(1.0, 0.0); } else { d = d / len; }
     let nrm = vec2(-d.y, d.x);
+    // A STRAIGHT line (style 131072) straight across or up the screen: its edges on the pixels' (0.01: a tie goes the
+    // same way for a line and the points on it).
+    var on_grid = vec2(0.0);
+    if (straight) {
+        let odd = 0.5 * (round(width * g.viewport.z) % 2.0);
+        let mid = (sa + sb) * 0.5 + half_vp;
+        let to = floor(mid - odd + 0.51) + odd - mid;
+        let run = abs(sb - sa);
+        on_grid = select(vec2(0.0), to, (run < vec2(0.25)) & (run.yx > vec2(1.0)));
+    }
 
     var c = select(ca, cb, t > 0.5);
     // (FLUSH, style 32768: none, a see-through path would be darker where its segments overlap.)
     let ext = select(select(-1.0, 1.0, t > 0.5), 0.0, (l.style & 32768u) != 0u || even_edge);
-    let end = 0.5 * half;
-    var off_px = nrm * side * side_half;
+    let end = select(0.5 * half, half - fade, straight);
+    var off_px = nrm * side * side_half + on_grid;
     if (len > 1e-3) {
         // The ends extend along the segment itself, depth included: a wider
         // line's depth then matches a narrower one's at the same pixel (a lit
@@ -1285,7 +1305,7 @@ fn line_vertex(index: u32, l: LineIn, state_mask: u32, state_add: u32) -> LineOu
     // hovered edge: ps-owner-matrix-1124 #FFC06A), a hovered one's #ffc685 under a selected edge (#F8A820).
     let lined = own_edge && (st & LINED) != 0u;
     // Negative: a SMOOTH line's half width.
-    o.core = select(select(0.0, select(1.0, 2.0, lined), own_edge), fade - half, soft_edge || even_edge);
+    o.core = select(select(0.0, select(1.0, 2.0, lined), own_edge), fade - half, soft);
     o.under = select(base, select(g.select.rgb, g.hover.rgb, (st & (HOVER | SELECTED)) == (HOVER | SELECTED)), lined);
     o.under_half = select(plain_half, 0.5 * max(g.viewport.z, 1.0), (inst.params.x & 64u) != 0u);
     if ((st & HIDDEN) != 0u) { o.pos = vec4(0.0, 0.0, -2.0, 1.0); }
@@ -1434,6 +1454,8 @@ fn vs_point(@builtin(vertex_index) index: u32, p: PointIn) -> PointOut {
     if ((st & (HOVER | SELECTED)) != 0u && (p.style & 64u) != 0u) { size = select(14.0, 15.0, (st & SELECTED) != 0u); }
     // A lit standalone sketch point (style 4096): an 11 px disc (live hms1215 none-point).
     if ((st & (HOVER | SELECTED)) != 0u && (p.style & 4096u) != 0u) { size = 11.0; }
+    let sketch_look = g.look.lit_point > 0.0 && (p.style & 128u) != 0u;
+    if (sketch_look && (st & (HOVER | SELECTED)) != 0u) { size = g.look.lit_point; }
     // The pick pass: a point's disc 1 px smaller, at most 5 px, lit or not (a vertex or a sketch point lights from
     // 7 px off it, 9 diagonally, and stays lit to 7–8: live).
     if (g.viewport.w > 0.0) { size = clamp(size - 1.0, 2.0, 5.0); }
@@ -1458,6 +1480,11 @@ fn vs_point(@builtin(vertex_index) index: u32, p: PointIn) -> PointOut {
         c.z = max(c.z, lp.z / lp.w * c.w);
     }
     let off = uv * (half + 0.75) / (g.viewport.xy * 0.5);
+    // Seen straight on, a sketch's points lie on whole pixels as its lines do (turning, they would tremble).
+    if (sketch_look && g.viewport.w <= 0.0 && inst.normal_m[3].w > 0.5 && abs(dot(inst.normal_m[3].xyz, g.camera_fwd.xyz)) > 0.99999) {
+        let at = (c.xy / c.w + 1.0) * g.viewport.xy * 0.5;
+        c = vec4((floor(at + 0.51) / (g.viewport.xy * 0.5) - 1.0) * c.w, c.z, c.w);
+    }
     c = vec4(c.xy + off * c.w, c.z, c.w);
     // A sketch's point in the pick pass rises with its plane like the sketch's lines (`Instance::pick_plane`), so their
     // bands don't take its disc at a slant.
@@ -1518,7 +1545,8 @@ fn fs_point(i: PointOut) -> @location(0) vec4<f32> {
     // Bit 32 makes the ring thicker (live p1audit skip-02: pattern instance
     // points, white inside 0.45 of the radius).
     if ((i.style & 8u) != 0u) {
-        let inner = select(select(0.55, 0.45, (i.style & 32u) != 0u), 0.42, (i.style & 4096u) != 0u);
+        var inner = select(select(0.55, 0.45, (i.style & 32u) != 0u), 0.42, (i.style & 4096u) != 0u);
+        if (g.look.point_ring > 0.0 && (i.style & 128u) != 0u) { inner = 1.0 - g.look.point_ring * g.viewport.z / i.rpx; }
         if (g.look.solid_marks > 0.0 && (state_of(i.pick) & (HOVER | SELECTED)) != 0u) {
             rgb = i.color.rgb;
         } else if ((i.style & 128u) != 0u && (state_of(i.pick) & (HOVER | SELECTED)) != 0u) {
@@ -1537,7 +1565,8 @@ fn fs_point(i: PointOut) -> @location(0) vec4<f32> {
     // lies under it (live: the hovered tip's lighter centre and faint ring).
     if ((i.style & 64u) != 0u) {
         if ((state_of(i.pick) & (HOVER | SELECTED)) == 0u) {
-            rgb = mix(rgb, g.look.hollow, clamp(0.7 * i.rpx - d + 0.5, 0.0, 1.0));
+            let inner = select(0.7 * i.rpx, i.rpx - g.look.point_ring * g.viewport.z, g.look.point_ring > 0.0);
+            rgb = mix(rgb, g.look.hollow, clamp(inner - d + 0.5, 0.0, 1.0));
         } else if (g.look.solid_marks <= 0.0) {
             // (Blended in sRGB, as the browser does: live's hovered centre (255,204,145) is 90 % of #ffc686 over white.)
             let rest = (9.0 + g.viewport.w) * g.viewport.z * 0.5;

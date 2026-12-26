@@ -1194,7 +1194,7 @@ pub fn build(display: &StudioDisplay, opts: &SceneOptions, cache: &mut GpuCache,
                 // Hovered / selected it keeps a dark core like a part edge
                 // (live sketch/21, 22).
                 // (A handle arm on top: it runs along its spline from the end, and under it it couldn't be picked.)
-                let style = sketch_curve_style(c, editing) | if through || opts.lit_through == Some(sk.feature) { LineSegment::ON_TOP } else { 0 };
+                let style = view_look::sketch_line() | sketch_curve_style(c, editing) | if through || opts.lit_through == Some(sk.feature) { LineSegment::ON_TOP } else { 0 };
                 // Graphics preferences: active 2 px, inactive 1 px by default.
                 let width = if c.handle { 1.0 } else if editing || through { opts.graphics.sketch_line_width } else { opts.graphics.inactive_line_width };
                 lines.push_polyline(&c.points, color, id, width, style);
@@ -1225,15 +1225,16 @@ pub fn build(display: &StudioDisplay, opts: &SceneOptions, cache: &mut GpuCache,
                 // Live (sketch/07, 28; with the anti-aliased rim): vertices of
                 // the edited sketch are 6.7 px dots while under-defined (blue),
                 // 6 px once defined.
-                let vertex = if p.state == SketchEntityState::Under { 6.7 } else { 6.0 };
+                let own = &theme::view().sketch_mark;
+                let vertex = view_look::size(if p.state == SketchEntityState::Under { 6.7 } else { 6.0 }, own.dot);
                 // (A spline's handle tip: Onshape's 9 px hollow handle in the point's colour, on top; lit, its disc.)
                 let size = if p.standalone {
-                    8.0
+                    view_look::size(8.0, own.hollow)
                 } else if !editing && !through {
                     // (And a circle's or an arc's centre: live hover-matrix-1121 ps/sketch-region-none, sketch-arc-none.)
                     if p.center || (!p.handle && !p.tip && curve_end(&p.position)) { 4.0 } else { 0.0 }
                 } else if p.tip {
-                    9.0
+                    view_look::size(9.0, own.hollow)
                 } else if p.handle {
                     5.0
                 } else {
@@ -1249,7 +1250,7 @@ pub fn build(display: &StudioDisplay, opts: &SceneOptions, cache: &mut GpuCache,
             for d in &sk.dimensions {
                 let color: [u8; 4] = if d.driven { theme::view().dimension.driven } else { theme::view().dimension.driving }.rgb8();
                 for seg in &d.lines {
-                    lines.segments.push(LineSegment { a: seg[0], b: seg[1], color, pick_id: 0, width: 1.0, style: LineSegment::ON_TOP, dash_from: 0.0 });
+                    lines.segments.push(LineSegment { a: seg[0], b: seg[1], color, pick_id: 0, width: 1.0, style: LineSegment::ON_TOP | view_look::sketch_straight(), dash_from: 0.0 });
                 }
             }
             // Inserted images (Insert image): textured quads in their boxes,
@@ -1289,7 +1290,7 @@ pub fn build(display: &StudioDisplay, opts: &SceneOptions, cache: &mut GpuCache,
                 let oc = theme::rgb8(opts.graphics.sketch_under_occluded);
                 let mut hidden = LineData::default();
                 for c in sk.curves.iter().filter(|c| c.state == SketchEntityState::Under && !c.external && !c.handle) {
-                    let style = if c.construction { LineSegment::CONSTRUCTION } else { 0 };
+                    let style = view_look::sketch_line() | if c.construction { LineSegment::CONSTRUCTION } else { 0 };
                     hidden.push_polyline(&c.points, oc, 0, opts.graphics.sketch_line_width, style);
                 }
                 let hidden_pts = PointData {
@@ -1306,7 +1307,7 @@ pub fn build(display: &StudioDisplay, opts: &SceneOptions, cache: &mut GpuCache,
                 // plate's top face; Shift+H 1673: "dashed through the part").
                 let mut hidden = LineData::default();
                 for c in sk.curves.iter().filter(|c| !c.handle) {
-                    hidden.push_polyline(&c.points, sketch_curve_color(opts, sk, c), 0, opts.graphics.inactive_line_width, LineSegment::DASHED);
+                    hidden.push_polyline(&c.points, sketch_curve_color(opts, sk, c), 0, opts.graphics.inactive_line_width, LineSegment::DASHED | view_look::sketch_line());
                 }
                 if !hidden.segments.is_empty() {
                     scene.instances.push(Instance::new(Drawable::Lines(up.upload_lines(&hidden))).per_primitive_color().unpickable().hidden_only().ignore_clip().layer(10));
@@ -1440,7 +1441,7 @@ fn sketch_color(g: &crate::graphics_prefs::GraphicsPrefs, st: SketchEntityState,
             SketchEntityState::Inactive => g.inactive_color,
         }
     };
-    let a = if construction { 200 } else { 255 };
+    let a = if construction && !view_look::new_look() { 200 } else { 255 };
     let hex = theme::sketch_color_for_theme(hex);
     [((hex >> 16) & 0xff) as u8, ((hex >> 8) & 0xff) as u8, (hex & 0xff) as u8, a]
 }

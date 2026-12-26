@@ -495,6 +495,37 @@ fn pattern_value_dim(h: crate::sketch_mode::PatternHandle) -> Option<Dim> {
     }
 }
 
+/// A constraint tile's icon: in the new look the toolbar's own, in its two tones, and in the tile's ink where that is lit
+/// or in conflict.
+fn tile_icon(name: &str, look: &view_look::TileLook, plain: bool, cx: &App) -> AnyElement {
+    if !view_look::new_look() {
+        return icon_px(name, 18.0, gpui_kit::rgb_static(look.ink)).into_any_element();
+    }
+    const SIDE: f32 = 16.0;
+    if plain { crate::assets::icon(name, SIDE, cx) } else { crate::assets::icon_inked(name, SIDE, look.ink, cx) }
+}
+
+/// A used curve's own mark on its middle, `lit` with its colour when hovered or picked.
+fn used_mark(lit: Option<u32>) -> Div {
+    let new = view_look::new_look();
+    let own = &crate::theme::view().sketch_mark;
+    match lit {
+        Some(c) => div().size(px(view_look::size(12., own.lit))).rounded_full().bg(rgb(c)),
+        None if new => div()
+            .size(px(own.hollow))
+            .rounded_full()
+            .border(px(own.ring))
+            .border_color(crate::theme::rgba(crate::theme::view().sketch.defined))
+            .bg(crate::theme::rgba(crate::theme::view().handle.idle.middle)),
+        None => div().size(px(9.)).rounded_full().border_2().border_color(noshape_ui::ink(rgb(0x000000))).bg(rgb(0xffffff)),
+    }
+}
+
+/// The line from a tile to what it belongs to.
+fn leader_ink() -> Rgba {
+    if view_look::new_look() { crate::theme::rgba(crate::theme::view().sketch.handle) } else { rgb(0xa8b2bb) }
+}
+
 fn icon_px(name: &str, size: f32, color: Rgba) -> Icon {
     Icon::empty().path(icon_path(name)).text_color(color).with_size(px(size))
 }
@@ -3288,7 +3319,7 @@ impl PartStudioView {
             out.push(Instance::new(Drawable::Lines(up.upload_lines(&lines))).per_primitive_color().unpickable().ignore_clip().layer(30));
         }
         if !points.points.is_empty() {
-            out.push(Instance::new(Drawable::Points(up.upload_points(&points))).per_primitive_color().unpickable().ignore_clip().layer(31));
+            out.push(Instance::new(Drawable::Points(up.upload_points(&points))).per_primitive_color().unpickable().pick_plane(ed.frame.normal.as_vec3()).ignore_clip().layer(31));
         }
         let under = ed.end_dot_under_target(&data);
         if !under.points.is_empty() {
@@ -6704,7 +6735,9 @@ impl PartStudioView {
                 out.push(fill(vec![rect(anchor, hw, hh), rect(anchor, hw - wpp, hh - wpp).into_iter().rev().collect()], configured_line()));
             }
             if let Some(bg) = bg {
-                out.push(fill(vec![rect(anchor, hw - if configured { wpp } else { 0.0 }, hh - if configured { wpp } else { 0.0 })], bg));
+                let edge = if configured { wpp } else { 0.0 };
+                let round = if view_look::new_look() { f64::from(crate::theme::view().tile.radius) * wpp } else { 0.0 };
+                out.push(fill(vec![rounded(rect(anchor, hw - edge, hh - edge), round)], bg));
             }
             let mut origin = anchor - x * (hw - 4.0 * wpp) - y * (0.5 * DIGIT_H * asc);
             if let Some((t, color)) = &marker {
@@ -7810,10 +7843,10 @@ impl PartStudioView {
             // te150e-t7: a line's tile at its float place floored across, one lower).
             let (bx, by) = ((x + dx).floor(), (y + dy).floor());
             if hang {
-                out.push(div().absolute().left(px(x)).top(px(y)).w(px(1.)).h(px(14.)).bg(rgb(0xa8b2bb)).into_any_element());
+                out.push(div().absolute().left(px(x)).top(px(y)).w(px(1.)).h(px(14.)).bg(leader_ink()).into_any_element());
             }
             if side_leader {
-                out.push(div().absolute().left(px(x - 10.0)).top(px(y.floor())).w(px(10.)).h(px(1.)).bg(rgb(0xa8b2bb)).into_any_element());
+                out.push(div().absolute().left(px(x - 10.0)).top(px(y.floor())).w(px(10.)).h(px(1.)).bg(leader_ink()).into_any_element());
             }
             if leader {
                 // Live: a 1 px #a8b2bb line from the box's corner to the point.
@@ -7823,9 +7856,11 @@ impl PartStudioView {
                         |b, _, window, _| {
                             let mut pb = PathBuilder::stroke(px(1.));
                             pb.move_to(b.origin);
-                            pb.line_to(b.origin + point(b.size.width, b.size.height));
+                            // (In the new look it ends short of the point's dot.)
+                            let short = if view_look::new_look() { px(crate::theme::view().sketch_mark.dot * 0.5) } else { px(0.) };
+                            pb.line_to(b.origin + point(b.size.width - short, b.size.height - short));
                             if let Ok(path) = pb.build() {
-                                window.paint_path(path, rgb(0xa8b2bb));
+                                window.paint_path(path, leader_ink());
                             }
                         },
                     )
@@ -7852,7 +7887,7 @@ impl PartStudioView {
                         .flex()
                         .items_center()
                         .justify_center()
-                        .child(div().size(px(9.)).rounded_full().border_2().border_color(noshape_ui::ink(rgb(0x000000))).bg(rgb(0xffffff)))
+                        .child(used_mark(None))
                         .into_any_element(),
                 );
                 continue;
@@ -7895,9 +7930,12 @@ impl PartStudioView {
                             .items_center()
                             .justify_center()
                             .map(|t| match (ring, hovered || selected) {
-                                (false, _) => t.map(|t| tile_box(t, &look)).child(icon_px(g.icon, 18.0, gpui_kit::rgb_static(look.ink))),
-                                (true, false) => t.child(div().size(px(9.)).rounded_full().border_2().border_color(noshape_ui::ink(rgb(0x000000))).bg(rgb(0xffffff))),
-                                (true, true) => t.child(div().size(px(12.)).rounded_full().bg(rgb(if selected { 0xfab601 } else { 0xffc685 }))),
+                                (false, lit) => t.map(|t| tile_box(t, &look)).child(tile_icon(g.icon, &look, !lit && !conflict, cx)),
+                                (true, false) => t.child(used_mark(None)),
+                                (true, true) => {
+                                    let (of, lit) = if selected { (0xfab601, view().highlight.selected) } else { (0xffc685, view().highlight.hover) };
+                                    t.child(used_mark(Some(if view_look::new_look() { lit.hex() } else { of })))
+                                }
                             })
                             // On the tile itself the glyph takes back a hover its clear margin gave way.
                             .on_hover(cx.listener(move |this, h: &bool, _, cx| {
@@ -8021,7 +8059,7 @@ impl PartStudioView {
                     .justify_center()
                     .map(|t| tile_box(t, &tile))
                     .cursor_pointer()
-                    .child(icon_px(icon, 18.0, gpui_kit::rgb_static(tile.ink)))
+                    .child(tile_icon(icon, &tile, !glyph_hovered, cx))
                     .on_hover(cx.listener(move |this, h: &bool, _, cx| {
                         if let Some(ed) = &mut this.sketch {
                             let new = if *h { Some(pid) } else if ed.hover_pattern == Some(pid) { None } else { ed.hover_pattern };
@@ -9815,6 +9853,26 @@ fn dimension_label_colors(ed: &SketchEditor, cid: noshape_sketch::ConstraintId, 
         let dimension = &view().dimension;
         (None, rgba(if driving { dimension.driving } else { dimension.driven }))
     }
+}
+
+/// A rectangle's corners (in turn round it) rounded by `r`.
+fn rounded(corners: Vec<DVec3>, r: f64) -> Vec<DVec3> {
+    if r <= 0.0 {
+        return corners;
+    }
+    const STEPS: usize = 6;
+    let n = corners.len();
+    let toward = |a: DVec3, b: DVec3| (b - a).normalize_or_zero() * r;
+    (0..n)
+        .flat_map(|k| {
+            let (at, before, after) = (corners[k], corners[(k + n - 1) % n], corners[(k + 1) % n]);
+            let (u, v) = (toward(at, before), toward(at, after));
+            (0..=STEPS).map(move |i| {
+                let (sin, cos) = (i as f64 / STEPS as f64 * std::f64::consts::FRAC_PI_2).sin_cos();
+                at + u * (1.0 - sin) + v * (1.0 - cos)
+            })
+        })
+        .collect()
 }
 
 fn dims_in_plane(ed: &SketchEditor, cam: &noshape_render::Camera) -> bool {

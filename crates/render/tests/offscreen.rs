@@ -2341,6 +2341,49 @@ fn a_parts_slanted_edges_are_even() {
     assert!(new < 0.08 && new < classic, "{new} of an edge comes and goes, Classic's {classic}");
 }
 
+/// A sketch's line in the new look (`LineSegment::EVEN`): straight across or up the screen it covers whole pixels
+/// wherever it falls between them, at a slant it is as wide all along, and it is hit where a plain line is.
+#[test]
+fn a_sketch_line_covers_whole_pixels() {
+    let _gpu = GPU.lock().unwrap_or_else(|e| e.into_inner());
+    let Some(mut r) = gpu_or_skip(Renderer::new()) else { return };
+    let (w, h) = (300u32, 200u32);
+    let mut cam = Camera { rotation: Camera::look_rotation(-glam::DVec3::Z, glam::DVec3::Y), ..Default::default() };
+    cam.fit_box(glam::DVec3::new(-0.02, -0.02, 0.0), glam::DVec3::new(0.02, 0.02, 0.0), w as f64 / h as f64);
+    let px = 0.04 / 160.0;
+    // Per column (or row) across the line: the ink of each pixel, 0 to 1, and which are hit.
+    let mut across = |from: [f32; 2], to: [f32; 2], width: f32, dpr: f32, style: u32| {
+        let mut lines = LineData::default();
+        lines.push_polyline(&[[from[0], from[1], 0.0], [to[0], to[1], 0.0]], [0, 0, 0, 255], 10, width, LineSegment::CORE | style);
+        let mut scene = Scene::default();
+        scene.instances.push(Instance::new(Drawable::Lines(r.upload_lines(&lines))).per_primitive_color().layer(1));
+        let mut style = Style { background_top: [1.0; 4], background_bottom: [1.0; 4], ..Style::default() };
+        style.look.solid_marks = true;
+        let f = r.render(RenderParams { scene: &scene, camera: &cam, width: w, height: h, device_pixel_ratio: dpr, style: &style, pick: true }).unwrap();
+        let (up, n, m) = (from[0] == to[0], if from[0] == to[0] { h } else { w }, if from[0] == to[0] { w } else { h });
+        let at = |k: u32, i: u32| if up { (k * w + i) as usize } else { (i * w + k) as usize };
+        let ink: Vec<Vec<f32>> = (n / 2 - 30..n / 2 + 30).map(|k| (0..m).map(|i| 1.0 - f32::from(f.bgra[at(k, i) * 4 + 1]) / 255.0).collect()).collect();
+        let hit: Vec<bool> = f.pick.expect("the pick pass").ids.iter().map(|id| *id != 0).collect();
+        (ink, hit)
+    };
+    for (width, dpr, whole) in [(2.0f32, 1.0f32, 2usize), (1.0, 1.0, 1), (2.0, 2.0, 4), (1.0, 2.0, 2)] {
+        for step in 0..5 {
+            let o = (step as f64 * 0.23 * px) as f32;
+            for (from, to) in [([-0.018, o], [0.018, o]), ([o, -0.018], [o, 0.018])] {
+                let (ink, hit) = across(from, to, width, dpr, LineSegment::EVEN);
+                for line in &ink {
+                    let (full, part) = (line.iter().filter(|i| **i > 0.98).count(), line.iter().filter(|i| **i > 0.02 && **i <= 0.98).count());
+                    assert_eq!((full, part), (whole, 0), "{width} px at {dpr}, {step}: whole pixels and no fringe");
+                }
+                assert_eq!(hit, across(from, to, width, dpr, 0).1, "{width} px at {dpr}, {step}: hit as a plain line");
+            }
+        }
+        let (ink, _) = across([-0.018, -0.0047], [0.018, 0.0047], width, dpr, LineSegment::EVEN);
+        let (lo, hi) = ink.iter().map(|l| l.iter().sum::<f32>()).fold((f32::MAX, 0.0f32), |(a, b), v| (a.min(v), b.max(v)));
+        assert!(hi - lo < 0.12 * hi, "{width} px at {dpr}: {lo} to {hi} along a slant");
+    }
+}
+
 /// The new look's part edge on a face that goes on past it at a slant (a curved wall's tangent edge) is as whole as on
 /// one seen face-on: neither half of its width is behind the face.
 #[test]
