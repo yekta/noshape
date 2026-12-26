@@ -780,6 +780,8 @@ pub struct UiState {
     pub rollback_held: std::rc::Rc<std::cell::Cell<bool>>,
     /// Where a drag over a folder row drops (the folder, and 0 above it, 1 inside, 2 below it).
     pub folder_drop: std::rc::Rc<std::cell::Cell<Option<(u32, u8)>>>,
+    /// The line that drag shows there: the folder, below it or above, and whether it refuses the dragged one.
+    pub folder_line: std::cell::Cell<Option<(u32, bool, bool)>>,
     /// The open Hole dialog's parameters last time (its linked depths).
     pub hole_prev: Option<(noshape_model::FeatureId, noshape_model::params::ParamValues)>,
     pub preview_tool_task: Option<Task<()>>,
@@ -1290,6 +1292,7 @@ impl UiState {
             feature_drop_x: Default::default(),
             rollback_held: Default::default(),
             folder_drop: Default::default(),
+            folder_line: Default::default(),
             hole_prev: None,
             preview_tool_task: None,
             preview_tool_cancel: Default::default(),

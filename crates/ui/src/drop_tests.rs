@@ -68,3 +68,16 @@ fn every_dragged_name_is_the_same_pill(cx: &mut TestAppContext) {
         assert_eq!((tall, tall.height), (padded, px(t().size.control_small)));
     });
 }
+
+/// A row says where a drag goes by the line alone: only Classic draws the row's own edge, and a refusal is red.
+#[gpui::test]
+fn a_row_dragged_over_keeps_its_edges(_: &mut TestAppContext) {
+    for theme in ["light", "dark"] {
+        noshape_theme::scoped(noshape_theme::shipped(theme).unwrap(), || {
+            let mut row = drop_edge(div(), |d| d.border_b_2());
+            assert_eq!(row.style().border_widths.bottom, None, "{theme}");
+            assert_ne!(paint(t().danger.fill), paint(t().border.focus), "{theme}");
+        });
+    }
+    assert!(drop_edge(div(), |d| d.border_b_2()).style().border_widths.bottom.is_some());
+}

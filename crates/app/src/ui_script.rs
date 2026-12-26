@@ -1906,7 +1906,10 @@ pub fn start_page(cx: &mut App) {
                             let _ = w.update(cx, |_, window, cx| window.dispatch_event(PlatformInput::MouseMove(MouseMoveEvent { position: p, pressed_button: Some(MouseButton::Left), modifiers: mods }), cx));
                             sleep(cx, 30).await;
                         }
-                        let _ = w.update(cx, |_, window, cx| window.dispatch_event(PlatformInput::MouseUp(MouseUpEvent { button: MouseButton::Left, position: b, modifiers: mods, click_count: 1 }), cx));
+                        // (A "hold" keeps the button down for the shot, as on a document.)
+                        if step["hold"] != true {
+                            let _ = w.update(cx, |_, window, cx| window.dispatch_event(PlatformInput::MouseUp(MouseUpEvent { button: MouseButton::Left, position: b, modifiers: mods, click_count: 1 }), cx));
+                        }
                         Ok(())
                     }
                     (Err(e), _) | (_, Err(e)) => Err(e),

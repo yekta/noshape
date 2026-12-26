@@ -5535,7 +5535,8 @@ impl PartStudioView {
                     }))
                     // Live (qa4 round 5 s2 rollback follow-up (3)): the bar
                     // dropped over the group lands at the top slot.
-                    .when(!open, |d| d.drag_over::<RollbackDrag>(|s, _, _, _| s.border_b_2().border_color(p().accent)))
+                    .group("dg-folder")
+                    .when(!open, |d| line_over::<RollbackDrag>(d, "dg-folder", true, cx).drag_over::<RollbackDrag>(|s, _, _, _| noshape_ui::drop_edge(s, |s| s.border_b_2().border_color(p().accent))))
                     .on_drop(cx.listener(|this, _: &RollbackDrag, _, cx| this.drop_rollback(Some(0), cx)))
                     .on_drop(cx.listener(|this, d: &FeatureDrag, _, cx| this.drop_on_default_geometry(d, cx)))
                     .into_any_element(),
@@ -5549,11 +5550,12 @@ impl PartStudioView {
                         // 11-18, expanded or collapsed).
                         .children(dg_rows)
                         .group("dg-rows")
-                        .drag_over::<RollbackDrag>(|s, _, _, _| s.border_b_2().border_color(p().accent))
+                        .drag_over::<RollbackDrag>(|s, _, _, _| noshape_ui::drop_edge(s, |s| s.border_b_2().border_color(p().accent)))
                         .on_drop(cx.listener(|this, _: &RollbackDrag, _, cx| this.drop_rollback(Some(0), cx)))
                         .on_drop(cx.listener(|this, d: &FeatureDrag, _, cx| this.drop_on_default_geometry(d, cx)))
                         // The clamped line keeps the hollow dot at its left end (qa FEEL-ROLLBACK-CLAMP-HOVER, live x~47).
-                        .when(cx.has_active_drag(), |d| d.child(rollback_drop_dot(pal.accent).bottom(px(-2.)).group_drag_over::<RollbackDrag>("dg-rows", |s| s.visible())))
+                        .when(cx.has_active_drag() && !noshape_ui::floating(), |d| d.child(rollback_drop_dot(pal.accent).bottom(px(-2.)).group_drag_over::<RollbackDrag>("dg-rows", |s| s.visible())))
+                        .map(|d| line_over::<RollbackDrag>(d, "dg-rows", true, cx))
                         // Live: the line ends in a 9 px tick; drawn over the rows.
                         .child(div().absolute().left(px(9.)).top(px(2.)).bottom(px(1.)).w(px(1.)).bg(pal.border))
                         .child(div().absolute().left(px(5.)).bottom(px(1.)).w(px(9.)).h(px(1.)).bg(pal.border))
@@ -5672,7 +5674,9 @@ impl PartStudioView {
                 .id("feature-list-end")
                 .flex_1()
                 .min_h(px(32.))
-                .drag_over::<RollbackDrag>(|s, _, _, _| s.border_t_2().border_color(p().accent))
+                .group("feature-list-end")
+                .map(|d| line_over::<RollbackDrag>(d, "feature-list-end", false, cx))
+                .drag_over::<RollbackDrag>(|s, _, _, _| noshape_ui::drop_edge(s, |s| s.border_t_2().border_color(p().accent)))
                 .on_drop(cx.listener(|this, _: &RollbackDrag, _, cx| this.drop_rollback(None, cx)))
                 .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                     // Clicking empty list space keeps the selection (live 1990 6.29); a new folder's highlight goes.
@@ -7074,6 +7078,12 @@ impl PartStudioView {
                 }
                 let f = f32::from(e.event.position.y - e.bounds.top()) / f32::from(e.bounds.size.height).max(1.);
                 let zone = if collapsed { (f * 3.).floor().clamp(0., 2.) as u8 } else if f < 0.5 { 0 } else { 1 };
+                let d = e.drag(cx);
+                let refused = zone == 1 && d.refused.contains(&id);
+                let line = ((refused || zone != 1) && !(dragged_along && d.folder.is_none())).then_some((id, zone == 2, refused));
+                if this.ui.folder_line.replace(line) != line {
+                    cx.notify();
+                }
                 // Over a folder row its own line shows, not a feature row's last one.
                 if this.ui.feature_drop.take().is_some() {
                     cx.notify();
@@ -7088,12 +7098,19 @@ impl PartStudioView {
                 move |s, d: &FeatureDrag, _, _| match drop.get() {
                     _ if dragged_along && d.folder.is_none() => s,
                     // A folder that can't go in: a red line on the row's top edge, no box (live2 11-14).
-                    Some((f, 1)) if f == id && d.refused.contains(&id) => s.border_t_2().border_color(gpui_kit::rgb(0xd32f2f)),
-                    Some((f, 0)) if f == id => s.border_t_2().border_color(p().accent),
-                    Some((f, 2)) if f == id => s.border_b_2().border_color(p().accent),
-                    _ => s.bg(gpui_kit::rgb(0xe0f0fb)).border_1().border_color(p().accent),
+                    Some((f, 1)) if f == id && d.refused.contains(&id) => noshape_ui::drop_edge(s, |s| s.border_t_2().border_color(gpui_kit::rgb(0xd32f2f))),
+                    Some((f, 0)) if f == id => noshape_ui::drop_edge(s, |s| s.border_t_2().border_color(p().accent)),
+                    Some((f, 2)) if f == id => noshape_ui::drop_edge(s, |s| s.border_b_2().border_color(p().accent)),
+                    _ => noshape_ui::drop_into(s, |s| s.bg(gpui_kit::rgb(0xe0f0fb)).border_1().border_color(p().accent)),
                 }
             })
+            .group("folder-row")
+            .map(|d| match self.ui.folder_line.get().filter(|(f, ..)| *f == id) {
+                Some((_, after, false)) => line_over::<FeatureDrag>(d, "folder-row", after, cx),
+                Some((_, after, true)) if cx.has_active_drag() && noshape_ui::floating() => d.child(noshape_ui::drop_refused(after, div).invisible().group_drag_over::<FeatureDrag>("folder-row", |s| s.visible())),
+                _ => d,
+            })
+            .map(|d| line_over::<RollbackDrag>(d, "folder-row", self.ui.folder_drop.get() == Some((id, 2)), cx))
             // The rollback bar dropped on a folder row: its top half before the folder (live2
             // ev1212-fl-folder-rollback-above-folder-undo-redo s15: the bar below Sketch 2, F1 rolled back); a collapsed
             // folder's bottom half after its last feature, an expanded one's inside at its top (as a feature's drop).
@@ -7112,7 +7129,7 @@ impl PartStudioView {
             }))
             .drag_over::<RollbackDrag>({
                 let drop = self.ui.folder_drop.clone();
-                move |s, _, _, _| if drop.get() == Some((id, 2)) { s.border_b_2().border_color(p().accent) } else { s.border_t_2().border_color(p().accent) }
+                move |s, _, _, _| noshape_ui::drop_edge(s, |s| if drop.get() == Some((id, 2)) { s.border_b_2().border_color(p().accent) } else { s.border_t_2().border_color(p().accent) })
             })
             .on_drop(cx.listener(move |this, _: &RollbackDrag, _, cx| {
                 let below = this.ui.folder_drop.take().is_some_and(|(f, z)| f == id && z == 2);
@@ -7696,9 +7713,10 @@ impl PartStudioView {
             // Rollback drop line (live part-studio/30): a small hollow blue
             // circle at its left end, shown while the bar is dragged over
             // (only built during a drag: its start redraws every row).
-            .when(cx.has_active_drag(), |d| d.child(rollback_drop_dot(pal.accent).top(px(-2.)).group_drag_over::<RollbackDrag>("feature-row", |s| s.visible())))
+            .when(cx.has_active_drag() && !noshape_ui::floating(), |d| d.child(rollback_drop_dot(pal.accent).top(px(-2.)).group_drag_over::<RollbackDrag>("feature-row", |s| s.visible())))
+            .map(|d| line_over::<RollbackDrag>(d, "feature-row", self.ui.feature_drop.get() == Some((i, true)), cx))
             // The same dot on a feature drag's line, top or bottom edge (F33).
-            .when(cx.has_active_drag(), |d| {
+            .when(cx.has_active_drag() && !noshape_ui::floating(), |d| {
                 let after = self.ui.feature_drop.get() == Some((i, true));
                 d.child(
                     div()
@@ -8034,8 +8052,10 @@ impl PartStudioView {
             .drag_over::<RollbackDrag>({
                 let drop = self.ui.feature_drop.clone();
                 move |s, _, _, _| {
-                    let s = s.border_color(p().accent);
-                    if drop.get() == Some((i, true)) { s.border_b_2() } else { s.border_t_2() }
+                    noshape_ui::drop_edge(s, |s| {
+                        let s = s.border_color(p().accent);
+                        if drop.get() == Some((i, true)) { s.border_b_2() } else { s.border_t_2() }
+                    })
                 }
             })
             // At the slot the last move picked, not the row under the pointer now: a list autoscrolled under a still
@@ -8093,8 +8113,12 @@ impl PartStudioView {
             // The drop line stays at its last spot while the pointer is off the list (live featurelist.json
             // drag_ghost_outside_list), so it follows the drop slot rather than the row under the pointer.
             .when(cx.has_active_drag() && self.ui.feature_drop_x.get().is_some() && self.ui.feature_drop.get().is_some_and(|(r, _)| r == i), |d| {
+                let after = self.ui.feature_drop.get() == Some((i, true));
+                if noshape_ui::floating() {
+                    return d.child(crate::ui::drop_line(after, 0.));
+                }
                 let d = d.border_color(p().accent);
-                if self.ui.feature_drop.get() == Some((i, true)) { d.border_b_2() } else { d.border_t_2() }
+                if after { d.border_b_2() } else { d.border_t_2() }
             })
             .on_drop(cx.listener(move |this, d: &FeatureDrag, _, cx| {
                 let (r, after) = this.ui.feature_drop.take().unwrap_or((i, false));
@@ -8820,6 +8844,14 @@ impl Render for SeparatorDrag {
     fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
         div()
     }
+}
+
+/// The new look's drop line on a row (`group`, its own), there while a `T` is over it. Classic's rows draw their own edge.
+fn line_over<T: 'static>(row: gpui_kit::Stateful<gpui_kit::Div>, group: &'static str, after: bool, cx: &App) -> gpui_kit::Stateful<gpui_kit::Div> {
+    if !cx.has_active_drag() || !noshape_ui::floating() {
+        return row;
+    }
+    row.child(crate::ui::drop_line(after, 0.).invisible().group_drag_over::<T>(group, |s| s.visible()))
 }
 
 /// The rollback drop line's hollow dot at its left end (live part-studio/30), hidden until its row is dragged over.

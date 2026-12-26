@@ -264,7 +264,7 @@ impl Render for TemplateEditor {
                     )
                 }))
                 .on_drag(ColumnDrag(i, c.clone().into()), |d, _, _, cx| cx.new(|_| d.clone()))
-                .drag_over::<ColumnDrag>(|d, _, _, _| d.opacity(0.6))
+                .drag_over::<ColumnDrag>(|d, _, _, _| noshape_ui::drop_into(d, |d| d.opacity(0.6)))
                 .on_drop(cx.listener(move |this, d: &ColumnDrag, _, cx| {
                     let from = d.0;
                     if from != i && from < this.columns.len() && i < this.columns.len() {

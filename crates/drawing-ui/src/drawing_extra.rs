@@ -764,8 +764,8 @@ impl DrawingEditor {
                     }
                 }))
                 // Live: a blue line across the panel where the rows go.
-                .when(drop_at == Some(i), |r| r.child(div().absolute().left_0().right_0().top(px(-1.)).h(px(2.)).bg(blue)))
-                .when(drop_at == Some(n_sheets) && i + 1 == n_sheets, |r| r.child(div().absolute().left_0().right_0().bottom(px(-1.)).h(px(2.)).bg(blue)))
+                .when(drop_at == Some(i), |r| r.child(noshape_ui::drop_line(false, 0., || div().absolute().left_0().right_0().top(px(-1.)).h(px(2.)).bg(blue))))
+                .when(drop_at == Some(n_sheets) && i + 1 == n_sheets, |r| r.child(noshape_ui::drop_line(true, 0., || div().absolute().left_0().right_0().bottom(px(-1.)).h(px(2.)).bg(blue))))
                 // Live drawing/281: chevron at x 18, page icon at 37, name at 60.
                 .pl(px(13.))
                 .cursor_pointer()

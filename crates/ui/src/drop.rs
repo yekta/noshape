@@ -17,10 +17,26 @@ pub fn drop_line(after: bool, out: f32, classic: impl FnOnce() -> Div) -> Div {
     if !floating() {
         return classic();
     }
-    let blue = paint(t().border.focus);
+    line(paint(t().border.focus), after, out)
+}
+
+/// [`drop_line`] in red, on an item that can't take the dragged one.
+pub fn drop_refused(after: bool, classic: impl FnOnce() -> Div) -> Div {
+    if !floating() {
+        return classic();
+    }
+    line(paint(t().danger.fill), after, 0.)
+}
+
+/// The edge a row draws itself in while something is dragged over it: Classic's alone, the new look has [`drop_line`] there.
+pub fn drop_edge<E: Styled>(row: E, classic: impl FnOnce(E) -> E) -> E {
+    if floating() { row } else { classic(row) }
+}
+
+fn line(color: gpui_kit::Hsla, after: bool, out: f32) -> Div {
     let at = px(-RING / 2. - out);
-    let line = div().absolute().left(px(RING - 1.)).right_0().top(px(RING / 2. - 1.)).h(px(2.)).rounded_full().bg(blue);
-    let ring = div().absolute().left_0().top_0().size(px(RING)).rounded_full().border_2().border_color(blue).bg(paint(t().surface.panel));
+    let line = div().absolute().left(px(RING - 1.)).right_0().top(px(RING / 2. - 1.)).h(px(2.)).rounded_full().bg(color);
+    let ring = div().absolute().left_0().top_0().size(px(RING)).rounded_full().border_2().border_color(color).bg(paint(t().surface.panel));
     div().absolute().left_0().right_0().h(px(RING)).map(|d| if after { d.bottom(at) } else { d.top(at) }).child(line).child(ring)
 }
 
@@ -41,6 +57,7 @@ pub fn drag_pill<E: Styled>(pill: E, see_through: bool) -> E {
         .border_0()
         .shadow_none()
         .bg(if see_through { blue.opacity(t.opacity.muted) } else { blue })
+        .font_family(t.font.ui[0].as_str())
         .text_size(px(t.font.size.body))
         .font_weight(crate::bold())
         .text_color(paint(t.text.on_accent))
