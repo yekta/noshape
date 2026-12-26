@@ -46,6 +46,7 @@
 #include <BRepCheck_Analyzer.hxx>
 #include <BRepCheck_Result.hxx>
 #include <BRepClass3d_SolidClassifier.hxx>
+#include <BRepLib.hxx>
 #include <BRepClass_FaceClassifier.hxx>
 #include <BRepExtrema_DistShapeShape.hxx>
 #include <IntCurvesFace_ShapeIntersector.hxx>
@@ -1723,6 +1724,45 @@ bool lines_sheet(const std::function<bool(double, gp_Pnt&, gp_Vec&)>& on, double
   return false;
 }
 
+// A surface's box in its parameters as a face; false where none is made. (OCCT's iso-lines of an offset surface end with
+// its own turn: a box that starts within it gets its sides from the surface itself.)
+bool box_face(const occ::handle<Geom_Surface>& on, double u0, double u1, double v0, double v1, TopoDS_Face& f)
+{
+  double a0, a1, b0, b1;
+  on->Bounds(a0, a1, b0, b1);
+  const bool past = (on->IsUPeriodic() && (u0 < a0 - 1e-9 || u1 > a1 + 1e-9)) || (on->IsVPeriodic() && (v0 < b0 - 1e-9 || v1 > b1 + 1e-9));
+  if (!past || !on->IsKind(STANDARD_TYPE(Geom_OffsetSurface)))
+  {
+    BRepBuilderAPI_MakeFace mf(on, u0, u1, v0, v1, 1e-9);
+    if (mf.IsDone())
+      f = mf.Face();
+    return mf.IsDone();
+  }
+  BRep_Builder   bld;
+  const gp_Pnt2d corner[4] = {{u0, v0}, {u1, v0}, {u1, v1}, {u0, v1}};
+  TopoDS_Vertex  v[4];
+  TopoDS_Wire    w;
+  for (int i = 0; i < 4; ++i)
+    bld.MakeVertex(v[i], on->Value(corner[i].X(), corner[i].Y()), 1e-7);
+  bld.MakeFace(f, on, 1e-7);
+  bld.MakeWire(w);
+  for (int i = 0; i < 4; ++i)
+  {
+    const gp_Vec2d way(corner[i], corner[(i + 1) % 4]);
+    TopoDS_Edge    e;
+    bld.MakeEdge(e);
+    bld.UpdateEdge(e, new Geom2d_Line(corner[i], gp_Dir2d(way)), f, 1e-7);
+    bld.Range(e, 0, way.Magnitude());
+    bld.Add(e, v[i].Oriented(TopAbs_FORWARD)), bld.Add(e, v[(i + 1) % 4].Oriented(TopAbs_REVERSED));
+    if (!BRepLib::BuildCurve3d(e, 1e-7, GeomAbs_C1, 14, 1000))
+      return false;
+    bld.Add(w, e);
+  }
+  w.Closed(true);
+  bld.Add(f, w);
+  return true;
+}
+
 // A curve that runs on along its end tangents past [a, b].
 // A sheet of lines from its first side on (`lines_sheet`), that side the edge `e`, which it lies on at the same parameters.
 bool sheet_from_edge(TopoDS_Face& f, const TopoDS_Edge& e, const gp_Pnt& far0, const gp_Pnt& far1)
@@ -2047,11 +2087,11 @@ bool sheets_of(Kept& K, const std::vector<Cut2d>& cuts, double run, std::vector<
     for (int i = 0; i < nu; ++i)
       for (int j = 0; j < nv; ++j)
       {
-        const double            du = (K.box[1] - K.box[0]) / nu, dv = (K.box[3] - K.box[2]) / nv;
-        BRepBuilderAPI_MakeFace mf(K.off, K.box[0] + du * i, K.box[0] + du * (i + 1), K.box[2] + dv * j, K.box[2] + dv * (j + 1), 1e-9);
-        if (!mf.IsDone())
+        const double du = (K.box[1] - K.box[0]) / nu, dv = (K.box[3] - K.box[2]) / nv;
+        TopoDS_Face  f;
+        if (!box_face(K.off, K.box[0] + du * i, K.box[0] + du * (i + 1), K.box[2] + dv * j, K.box[2] + dv * (j + 1), f))
           return why = "an offset sheet failed", false;
-        out.push_back({mf.Face(), K.face, outward});
+        out.push_back({f, K.face, outward});
       }
     return true;
   }
@@ -2289,11 +2329,11 @@ bool sheets_of(Kept& K, const std::vector<Cut2d>& cuts, double run, std::vector<
       }
       continue;
     }
-    BRepBuilderAPI_MakeFace mf(K.off, K.box[0], K.box[1], K.box[2], K.box[3], 1e-9);
-    if (!mf.IsDone())
+    TopoDS_Face box;
+    if (!box_face(K.off, K.box[0], K.box[1], K.box[2], K.box[3], box))
       return why = "an offset sheet failed", false;
     BOPAlgo_Splitter sp;
-    sp.AddArgument(mf.Face());
+    sp.AddArgument(box);
     BRep_Builder                                bld;
     std::vector<std::pair<TopoDS_Edge, double>> ends;
     for (const Cut2d& cut : all)
@@ -6136,8 +6176,12 @@ bool opens_smoothly(const TopoDS_Shape& part, const std::vector<TopoDS_Shape>& r
   {
     if (ef.FindFromIndex(i).Extent() != 2 || BRep_Tool::Degenerated(TopoDS::Edge(ef.FindKey(i))) || rm.Contains(ef.FindFromIndex(i).First()) == rm.Contains(ef.FindFromIndex(i).Last()))
       continue;
+    // (By a free-form opening the slabs end no wall early: ten of ten such Shells are right by them.)
+    const TopoDS_Face &a = TopoDS::Face(ef.FindFromIndex(i).First()), &b = TopoDS::Face(ef.FindFromIndex(i).Last());
+    if (BRepAdaptor_Surface(rm.Contains(a) ? a : b, false).GetType() > GeomAbs_Cone)
+      continue;
     double lo, hi;
-    normals_apart(TopoDS::Edge(ef.FindKey(i)), TopoDS::Face(ef.FindFromIndex(i).First()), TopoDS::Face(ef.FindFromIndex(i).Last()), lo, hi);
+    normals_apart(TopoDS::Edge(ef.FindKey(i)), a, b, lo, hi);
     if (hi <= 1)
       return true;
   }
