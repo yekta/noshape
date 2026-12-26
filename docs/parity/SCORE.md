@@ -269,11 +269,12 @@ Medians of 3, each a CLI `feature list` of the tab on a fresh copy; cold: an emp
 ### The Mac, v0.4.116 (qa 2026-12-26 08:43)
 As v0.4.107's run below: the released macOS arm64 CLI on ymini, 6 threads, `feature list` on a fresh copy, median of 3, alone under the timing lock.
 Other work loaded the Mac more this time (load 5.5 to 7.2, that run 2.5 to 3.0), so the two sums aren't a trend.
+cf-wiring is in this time (6.3 ms, live 12): its features are in its second Part Studio, and the script had read only the first, which is empty.
 
 | | v0.4.116 | live |
 |---|---|---|
-| documents faster than live, of 83 | **76** | – |
-| sum of the 83 | **20.6 s** | 36.8 s |
+| documents faster than live, of 84 | **77** | – |
+| sum of the 84 | **20.6 s** | 36.8 s |
 | ours / live per document, median | 0.31 | – |
 | c2-impeller-loft | 7.03 s | 2.57 s |
 | c2-hunting-knife | 0.82 s | 0.61 s |
