@@ -5,6 +5,7 @@
 use noshape_model::document::TabContent;
 use noshape_ops::Ctx;
 use noshape_render::renderer::{FrameRequest, Present};
+use noshape_render::scene::state;
 use noshape_render::{Camera, Drawable, Scene, perf};
 use noshape_scene::GraphicsPrefs;
 use noshape_scene::builder::{self, DisplayMode, SceneOptions};
@@ -52,19 +53,33 @@ fn nist_assembly_turning() {
         part.transform = glam::Mat4::from_translation(glam::Vec3::X * 1e-3) * part.transform;
         moved
     });
+    // Every part hovered: the outline band's own work at its most.
+    let hovered = Arc::new({
+        let mut hovered = (*scene).clone();
+        for id in 1..hovered.states.len() as u32 {
+            hovered.set_state(id, state::HOVER | state::OUTLINE);
+        }
+        hovered.hover_outline = true;
+        hovered
+    });
     let (lo, hi) = scene.bounds().expect("something to draw");
     let triangles: usize = model.display.bodies.iter().map(|b| b.mesh.indices.len() / 3).sum();
     eprintln!("BENCH scene: {} bodies, {triangles} triangles, {} instances", model.display.bodies.len(), scene.instances.len());
     for round in 0..3 {
         for (width, height, dpr) in [(1600, 1000, 1.0), (3200, 2000, 2.0)] {
-            let (classic, new) = (Default::default(), light_look());
-            for (name, look, occlusion, moving) in [
-                ("classic", classic, 0.0, false),
-                ("new", new, 0.0, false),
-                ("classic, a part moving", classic, 0.0, true),
-                ("new, a part moving", new, 0.0, true),
-                ("classic", classic, 0.375, false),
-                ("new", new, 0.375, false),
+            let (classic, new) = (noshape_render::Look::default(), light_look());
+            let hard = noshape_render::Look { solid_marks: false, ..new };
+            let (still, drag, hover) = ([&scene, &scene], [&scene, &aside], [&hovered, &hovered]);
+            for (name, look, occlusion, shown) in [
+                ("classic", classic, 0.0, still),
+                ("new", new, 0.0, still),
+                ("classic, a part moving", classic, 0.0, drag),
+                ("new, a part moving", new, 0.0, drag),
+                ("classic, hovered", classic, 0.0, hover),
+                ("new, hovered, hard outline", hard, 0.0, hover),
+                ("new, hovered", new, 0.0, hover),
+                ("classic", classic, 0.375, still),
+                ("new", new, 0.375, still),
             ] {
                 let mut style = viewport_style(&GraphicsPrefs { ambient_occlusion: occlusion, ..Default::default() });
                 style.look = look;
@@ -75,7 +90,7 @@ fn nist_assembly_turning() {
                     for i in 0..frames {
                         let mut camera = camera;
                         camera.rotation = glam::DQuat::from_rotation_z(i as f64 * 0.02) * camera.rotation;
-                        let request = FrameRequest { scene: if moving && i % 2 == 1 { aside.clone() } else { scene.clone() }, camera, width, height, device_pixel_ratio: dpr, style, invalidate_pick: false };
+                        let request = FrameRequest { scene: shown[i as usize % 2].clone(), camera, width, height, device_pixel_ratio: dpr, style, invalidate_pick: false };
                         off.renderer.submit_frame(1, i, request).unwrap();
                         while off.renderer.has_pending() {
                             off.renderer.wait_oldest();
@@ -85,15 +100,17 @@ fn nist_assembly_turning() {
                 };
                 turn(20);
                 PASSES.iter().for_each(|s| perf::series_start(s));
+                let start = std::time::Instant::now();
                 turn(FRAMES);
+                let wall = start.elapsed().as_secs_f32() * 1e3 / FRAMES as f32;
                 let mut total = 0.0;
                 let times = PASSES.map(|s| {
                     let mut v = perf::series_take(s);
                     v.sort_by(f32::total_cmp);
                     total += v.iter().sum::<f32>() / FRAMES as f32;
-                    format!("{s} {:.2} / {:.2} ({})", percentile(&v, 0.5), percentile(&v, 0.95), v.len())
+                    format!("{s} {:.2} / {:.2} ({}, {:.3} a frame)", percentile(&v, 0.5), percentile(&v, 0.95), v.len(), v.iter().sum::<f32>() / FRAMES as f32)
                 });
-                eprintln!("BENCH round {round} {width}x{height} {name} occlusion {occlusion}: {total:.2} ms a frame; median / p95 ms: {}", times.join(", "));
+                eprintln!("BENCH round {round} {width}x{height} {name} occlusion {occlusion}: {total:.2} ms a frame, {wall:.2} with the wait; median / p95 ms: {}", times.join(", "));
             }
         }
     }
