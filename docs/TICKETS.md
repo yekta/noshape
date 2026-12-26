@@ -45,7 +45,7 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
 
 ## design 12-25: symbols without a font
 
-- [ ] P2 **GDT-SYMBOL-FONT (lead to route)** (side: ours; Classic too): the Geometric tolerance dialog writes its symbols (position, flatness and the others) as text, and none of the bundled fonts has them: a system without a symbol font of its own shows an empty box (seen in the pictures from spark). Draw them as our own icons, or bundle a font with a free licence.
+- [ ] P2 **GDT-SYMBOL-FONT (psui; coded 12-26 on psui-all2, tests running)** (side: ours; Classic too): the Geometric tolerance dialog writes its symbols (position, flatness and the others) as text, and none of the bundled fonts has them: a system without a symbol font of its own shows an empty box (seen in the pictures from spark). Draw them as our own icons, or bundle a font with a free licence.
 
 ## qa 12-26: what the update check leaves out
 
