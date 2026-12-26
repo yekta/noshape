@@ -52,6 +52,8 @@ pub struct Look {
     pub compare: [Rgb; 2],
     /// How much darker it is where a part touches the ground.
     pub ground_contact: f32,
+    /// How much lighter the ground is round the parts (dark: their shadow shows on it).
+    pub ground_pool: f32,
     /// What two compared versions share (None: Classic's white).
     pub compare_same: Option<Rgb>,
 }
@@ -119,6 +121,7 @@ impl Default for Look {
             ring_core: [0.318_547, 0.445_146, 0.701_283],
             compare: [[144.0 / 255.0, 207.0 / 255.0, 241.0 / 255.0], [221.0 / 255.0, 82.0 / 255.0, 40.0 / 255.0]],
             ground_contact: 0.0,
+            ground_pool: 0.0,
             compare_same: None,
         }
     }

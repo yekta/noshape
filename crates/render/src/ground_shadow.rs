@@ -19,7 +19,7 @@ const REACH: f32 = 0.22;
 /// of the isometric view, so a part standing flat on the ground shows more of it than a rim.
 const LEAN: [f32; 2] = [0.36, 0.36];
 /// The blur's passes: along and across, three times as wide each (ground_shadow.wgsl).
-const BLURS: usize = 6;
+const BLURS: usize = 4;
 /// The view direction's downward part under which the shadow is gone, and over which it is whole (2 and 12 degrees).
 const FADE: [f32; 2] = [0.035, 0.208];
 
@@ -30,8 +30,8 @@ struct Quad {
     lo: [f32; 2],
     hi: [f32; 2],
     ground: f32,
-    strength: [f32; 2],
-    pad: f32,
+    /// The shadow's, the contact's and the lighter ground's.
+    strength: [f32; 3],
 }
 
 pub(crate) struct GroundShadow {
@@ -225,7 +225,7 @@ impl GroundShadow {
     }
 
     /// The frame's quad, unless the camera is level with the ground or under it.
-    pub fn quad(&mut self, device: &wgpu::Device, queue: &wgpu::Queue, frame: &Globals, strength: [f32; 2], msaa: u32, target: (wgpu::TextureFormat, wgpu::TextureFormat)) -> Option<GroundQuad> {
+    pub fn quad(&mut self, device: &wgpu::Device, queue: &wgpu::Queue, frame: &Globals, strength: [f32; 3], msaa: u32, target: (wgpu::TextureFormat, wgpu::TextureFormat)) -> Option<GroundQuad> {
         let (lo, hi) = self.place?;
         let t = ((-frame.camera_fwd[2] - FADE[0]) / (FADE[1] - FADE[0])).clamp(0.0, 1.0);
         let over = frame.camera_pos[3] < 0.5 || frame.camera_pos[2] > lo.z;
@@ -233,7 +233,7 @@ impl GroundShadow {
         if !over || strength[0] < 0.002 {
             return None;
         }
-        let quad = Quad { view_proj: frame.view_proj, lo: [lo.x, lo.y], hi: [hi.x, hi.y], ground: lo.z, strength, pad: 0.0 };
+        let quad = Quad { view_proj: frame.view_proj, lo: [lo.x, lo.y], hi: [hi.x, hi.y], ground: lo.z, strength };
         queue.write_buffer(&self.quad_uniform, 0, bytemuck::bytes_of(&quad));
         if self.quad.as_ref().is_none_or(|q| q.0 != msaa) {
             self.quad = Some((msaa, pipeline(device, &self.pipeline_layout, &self.module, ["vs_quad", "fs_quad"], target.0, Some(target.1), msaa)));

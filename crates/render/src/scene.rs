@@ -362,6 +362,8 @@ pub struct Instance {
     /// Interference detection. Translucent ones go after the other
     /// translucent meshes and previews (picked sketch regions).
     pub over_transparent: bool,
+    /// Drawn only while its flat mesh meets an opaque part on screen (the rim round a plane's name, name_rim.rs).
+    pub over_parts: bool,
     /// A picked sketch region's tint ([`Instance::region_tint`]).
     pub region_tint: bool,
     /// Translucent meshes drawn after the lines and points (color pass): a
@@ -522,6 +524,7 @@ impl Instance {
             see_through_self: false,
             outline_through: false,
             over_transparent: false,
+            over_parts: false,
             over_lines: false,
             part_edges: false,
             backed: false,
@@ -561,6 +564,11 @@ impl Instance {
     /// ([`Instance::over_transparent`]).
     pub fn over_transparent(mut self) -> Self {
         self.over_transparent = true;
+        self
+    }
+    /// See [`Instance::over_parts`].
+    pub fn over_parts(mut self) -> Self {
+        self.over_parts = true;
         self
     }
     /// Draw a translucent mesh after the lines and points, lines after the points, points after those ([`Instance::over_lines`]).
@@ -1326,7 +1334,8 @@ impl Scene {
             f(&mut h, &i.pick_plane.map_or([0.0; 3], |n| n.to_array()));
             format!("{:?}{:?}", i.color_mode, i.zebra).hash(&mut h);
             (i.pickable, i.ignore_clip, i.no_bounds, i.back_silhouette, i.unlit, i.preview, i.preview_lit, i.selected_only, i.unlit_only, i.decal_selected, i.layer).hash(&mut h);
-            (i.hidden_only, i.over_transparent, i.region_tint, i.over_lines, i.part_edges, i.backed, i.front_only, i.closed, i.on_top, i.pick_only, i.pick_behind, i.pick_solid).hash(&mut h);
+            (i.over_parts, i.hidden_only).hash(&mut h);
+            (i.over_transparent, i.region_tint, i.over_lines, i.part_edges, i.backed, i.front_only, i.closed, i.on_top, i.pick_only, i.pick_behind, i.pick_solid).hash(&mut h);
             i.mask_only.hash(&mut h);
             (i.pick_base, i.hatch_id, i.reflection.is_some(), i.compare, i.body, i.mesh_lod, i.line_lod, i.lod_box, i.see_through_self, i.outline_through, i.pick_over).hash(&mut h);
         }

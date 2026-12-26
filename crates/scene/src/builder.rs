@@ -1479,8 +1479,10 @@ fn plane_name(up: &Uploader, pl: &PlaneDisplay, ink: noshape_theme::Color, rim_w
     let frame = glam::Mat4::from_cols(f.x.as_vec3().extend(0.0), f.y.as_vec3().extend(0.0), f.normal.as_vec3().extend(0.0), corner.extend(1.0));
     // Just under 1: drawn with the see-through meshes, so it writes no depth and ambient occlusion leaves it alone (it
     // darkened the name by 8 per cent); parts in front still hide it.
-    [(rim, look.rim), (name, ink)].into_iter().filter_map(|(m, c)| Some((m?, theme::linear(c)))).map(move |(m, c)| {
-        Instance::new(Drawable::Mesh(up.upload_mesh(&m))).with_transform(frame).pixel_sized(max).with_color([c[0], c[1], c[2], 0.998]).unlit().unpickable().ignore_clip().over_transparent().layer(5)
+    [(rim, look.rim, true), (name, ink, false)].into_iter().filter_map(|(m, c, rim)| Some((m?, theme::linear(c), rim))).map(move |(m, c, rim)| {
+        let name = Instance::new(Drawable::Mesh(up.upload_mesh(&m))).with_transform(frame).pixel_sized(max).with_color([c[0], c[1], c[2], 0.998]).unlit().unpickable().ignore_clip().over_transparent().layer(5);
+        // Over the plane alone the letters are plain.
+        if rim { name.over_parts() } else { name }
     })
 }
 

@@ -7,6 +7,7 @@
 mod ao;
 mod ground_shadow;
 mod hover_outline;
+mod name_rim;
 pub mod camera;
 pub mod camera_geometry;
 pub mod look;

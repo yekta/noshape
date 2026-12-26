@@ -1071,7 +1071,8 @@ fn silhouette_vertex(index: u32, s: SilhouetteIn) -> LineOut {
     l.pick = s.pick;
     l.width = s.width;
     // Lifted: a hovered part's silhouette over the part edges it runs on.
-    l.style = 32u;
+    // Bit 30 (internal): a silhouette, as even as the part's edges.
+    l.style = 32u | 1073741824u;
     return line_vertex(index, l, select(~(HOVER | SELECTED), 0xffffffffu, face_lit), select(0u, OUTLINE, face_lit));
 }
 
@@ -1177,7 +1178,10 @@ fn line_vertex(index: u32, l: LineIn, state_mask: u32, state_add: u32) -> LineOu
     // A SMOOTH line (style 8192): one device px wider each side, faded across it (fs_line); a lit band one device px
     // wider too, so fs_line keeps its pixels by their centres alone (crisp, no antialiased fringe: live).
     let soft_edge = (l.style & 8192u) != 0u && !picking;
-    let half = max(width * g.viewport.z * 0.5, 0.5) + select(0.0, 1.0, soft_edge);
+    // The new look's part edges too, at rest: a slanted 1 px line was dotted, its pixels only as grey as their samples.
+    let even_edge = g.look.solid_marks > 0.0 && ((inst.params.x & 64u) != 0u || (l.style & 1073741824u) != 0u) && !lit && !picking && !soft_edge;
+    let fade = select(0.0, 1.0, soft_edge || even_edge);
+    let half = max(width * g.viewport.z * 0.5, 0.5) + select(0.0, 0.1, even_edge) + fade;
     let side_half = half + select(0.0, 1.0, own_edge && !picking);
 
     var wa = (inst.model * vec4(l.a, 1.0)).xyz;
@@ -1215,14 +1219,16 @@ fn line_vertex(index: u32, l: LineIn, state_mask: u32, state_add: u32) -> LineOu
     var c = select(ca, cb, t > 0.5);
     // (FLUSH, style 32768: none, a see-through path would be darker where its segments overlap.)
     let ext = select(select(-1.0, 1.0, t > 0.5), 0.0, (l.style & 32768u) != 0u);
+    // (A see-through edge's ends no longer than before: where two overlap it is darker.)
+    let end = 0.5 * select(half, half - fade, even_edge);
     var off_px = nrm * side * side_half;
     if (len > 1e-3) {
         // The ends extend along the segment itself, depth included: a wider
         // line's depth then matches a narrower one's at the same pixel (a lit
         // plane border over the plane's own was behind it on far edges).
-        c = mix(ca, cb, t + ext * half * 0.5 / len);
+        c = mix(ca, cb, t + ext * end / len);
     } else {
-        off_px += d * ext * half * 0.5;
+        off_px += d * ext * end;
         // A line seen end-on is a dot at its near end (reverse Z: the greater depth).
         c = select(ca, cb, cb.z * ca.w > ca.z * cb.w);
     }
@@ -1270,14 +1276,14 @@ fn line_vertex(index: u32, l: LineIn, state_mask: u32, state_add: u32) -> LineOu
     o.along = (t + select(0.0, l.dash_from / seg, seg > 0.0)) * len;
     o.world = mix(wa, wb, t);
     // Bit 20 (internal): a part edge (Instance::part_edges), its plain line at g.look.edge_ink under a lit band too.
-    o.style = l.style | select(0u, 1048576u, (inst.params.x & 64u) != 0u);
+    o.style = (l.style & ~1073741824u) | select(0u, 1048576u, (inst.params.x & 64u) != 0u) | select(0u, 1073741824u, even_edge);
     o.across = side * side_half;
     // A part edge's own highlight band (fs_line); 2: on a lit face's boundary (LINED), its core at 78 % over the face's
     // line instead of the dark edge: a selected face's #ffa90a (live sel-gestures-1122 ps-box-crossing-result, and a
     // hovered edge: ps-owner-matrix-1124 #FFC06A), a hovered one's #ffc685 under a selected edge (#F8A820).
     let lined = own_edge && (st & LINED) != 0u;
     // Negative: a SMOOTH line's half width.
-    o.core = select(select(0.0, select(1.0, 2.0, lined), own_edge), 1.0 - half, soft_edge);
+    o.core = select(select(0.0, select(1.0, 2.0, lined), own_edge), fade - half, soft_edge || even_edge);
     o.under = select(base, select(g.select.rgb, g.hover.rgb, (st & (HOVER | SELECTED)) == (HOVER | SELECTED)), lined);
     o.under_half = select(plain_half, 0.5 * max(g.viewport.z, 1.0), (inst.params.x & 64u) != 0u);
     if ((st & HIDDEN) != 0u) { o.pos = vec4(0.0, 0.0, -2.0, 1.0); }
@@ -1321,6 +1327,11 @@ fn fs_line(i: LineOut) -> @location(0) vec4<f32> {
     // its middle shows through at 22 %. No dark outline. A sketch curve's own grey or blue shows through the same way
     // (live hover-matrix-1121 ps/sketch-*, sk/*: #F2C694 over a grey line, #C89C96 over a blue one).
     // A SMOOTH line: the pixel's share of the band (its half width -core).
+    if ((i.style & 1073741824u) != 0u) {
+        // A part's edge at rest: softer still, so that it is as dark all along (docs/VIEW3D-LOOK.md).
+        let cover = smoothstep(-1.0, 1.0, -i.core - i.across) + smoothstep(-1.0, 1.0, -i.core + i.across) - 1.0;
+        return vec4(linear_to_srgb(i.color.rgb), i.color.a * clamp(cover, 0.0, 1.0));
+    }
     if (i.core < 0.0) { return vec4(linear_to_srgb(i.color.rgb), i.color.a * clamp(0.5 - i.core - abs(i.across), 0.0, 1.0)); }
     if (i.core > 0.0) {
         let dpr = max(g.viewport.z, 1.0);

@@ -39,8 +39,8 @@ ambient. Dark: the same light on `parts.default`, a lower key.
   display level, into a 256 x 256 two-channel texture. The fragment writes `exp(-height / reach)`, and in green its sixth power for
   where a part touches the ground, with a `Max` blend, so it
   needs no depth buffer and parts near the ground are darkest. Each point falls to the side by about half its height
-  (`LEAN`), so a part standing flat on the ground shows more than a thin rim. Then six blur passes (7 taps each: along and
-  across, twice as wide each time; green a quarter as wide, so the shadow is dark and narrow at the part and soft further
+  (`LEAN`), so a part standing flat on the ground shows more than a thin rim. Then four blur passes (7 taps each: along and
+  across, close and then far; green in the close two only, so the shadow is dark and narrow at the part and soft further
   out: `shadow` and `contact` in `[view3d.light]`) of the same size. The ground lies under the parts' lowest point; a tilted part's is found among
   26 of its outermost points, kept when its mesh is uploaded.
 - *Using it, every frame:* one quad at the ground plane right after the background, before the bodies: one texture sample
@@ -71,6 +71,11 @@ radius a share of the shorter side, so no work per zoom) and the outline the sam
 the passes of Classic's quad and border: parts, edges and corners in front of or behind a plane win over it, and a cut-off
 corner takes nothing. The selected plane's fill (`with_highlights`) uses the same polygon.
 
+**Part edges** at rest are drawn wider than they are and faded by the distance to their middle (`even_edge` in `line_vertex` and
+`fs_line`): with four samples a pixel alone, a slanted 1 px line was up to 30 % darker in one column than in the next (now 3 %).
+
+**A dark ground** is a little lighter round the parts (`pool`), so their shadow shows and they don't float.
+
 **5. Labels.** Plane names are already filled outlines sized by the shader (`pixel_sized`), so the new type is another font in
 `layout_text` and a token for size and inset. Dimension and tile text go through the overlay's glyphs: the font, no new
 draws. The view cube's face labels take the same font.
@@ -82,6 +87,8 @@ In the new look a selected face, a whole selected part and a dialog's picked fac
 a selected hidden part is `ghost`, a comparison's two sides are `[view3d.compare]`, white discs and their ink `[view3d.mate] paper, ink`.
 Lines, edges and points have their own ambers (`[view3d.highlight] hover, selected, chip`): in light dark enough for 3:1 on the
 background and on a plane (`contrast.rs`), in dark the pale ones. Faces, parts and regions keep the soft ones (`*-fill`).
+
+The rim round a plane's name is drawn only while the name crosses a part on screen (`Instance::over_parts`, name_rim.rs).
 
 **Labels on parts** (a hole's callout): the theme's ink with a thin rim of the opposite tone, readable on a part and beside it.
 

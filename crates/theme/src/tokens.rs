@@ -1376,6 +1376,8 @@ tokens! {
         shadow: f32,
         /// How much darker it is where a part touches the ground.
         contact: f32,
+        /// How much lighter the ground is round the parts, so that their shadow shows on a dark one.
+        pool: f32,
     }
 }
 

@@ -1212,6 +1212,21 @@ impl DrawLists {
         self.solid_scratch = keyed;
     }
 
+    /// Leaves out the rims round names that cross no part ([`Instance::over_parts`]).
+    fn drop_rims_beside_parts(&mut self, instances: &[Instance], camera: &Camera, height_px: f64, view_proj: &Mat4, size: glam::Vec2) {
+        let Self { opaque, over_transparent, .. } = self;
+        over_transparent.retain(|&i| {
+            let rim = &instances[i];
+            let Drawable::Mesh(mesh) = &rim.drawable else { return true };
+            let Some(bounds) = mesh.0.bounds.filter(|_| rim.over_parts) else { return true };
+            let parts = opaque.iter().filter_map(|&k| match &instances[k].drawable {
+                Drawable::Mesh(m) => Some((&m.0.outer, *view_proj * instances[k].transform)),
+                _ => None,
+            });
+            crate::name_rim::crosses(bounds, *view_proj * rim.placed(camera, height_px), parts, size)
+        });
+    }
+
     /// Partition the scene's visible instances by pass, sorted by layer.
     fn build(&mut self, scene: &Scene, view_proj: &Mat4, (width, height, dpr): (u32, u32, f32), pick: bool, memory: &mut MeshLodMemory) {
         self.opaque.clear();
@@ -3401,7 +3416,7 @@ impl Renderer {
             });
             self.queue.submit([encoder.finish()]);
         }
-        self.ground_shadow.as_mut()?.quad(&self.device, &self.queue, globals, [style.look.ground_shadow, style.look.ground_contact], msaa, (COLOR_FORMAT, depth_format()))
+        self.ground_shadow.as_mut()?.quad(&self.device, &self.queue, globals, [style.look.ground_shadow, style.look.ground_contact, style.look.ground_pool], msaa, (COLOR_FORMAT, depth_format()))
     }
 
     /// Upload a pass's draw order; the instance bind group reading it.
@@ -3493,10 +3508,7 @@ impl Renderer {
             if let Some(n) = inst.pick_plane {
                 normal_m.w_axis = n.normalize_or_zero().extend(1.0);
             }
-            let transform = match inst.pixel_scale {
-                Some(max) => inst.transform * Mat4::from_scale(Vec3::splat((pixel_world(camera, inst.transform.w_axis.truncate().as_dvec3(), height_px) as f32).min(max))),
-                None => inst.transform,
-            };
+            let transform = inst.placed(camera, height_px);
             let model = match &inst.drawable {
                 Drawable::Mesh(m) => transform * m.0.dequant,
                 _ => transform,
@@ -3709,6 +3721,7 @@ impl Renderer {
         lists.coarsest = req.style.software;
         lists.build(&req.scene, &Mat4::from_cols_array_2d(&globals.view_proj), (width, height, dpr), false, &mut self.mesh_lod_memory);
         lists.apply_detail(&req.style.detail);
+        lists.drop_rims_beside_parts(&req.scene.instances, &req.camera, height as f64 / f64::from(dpr), &Mat4::from_cols_array_2d(&globals.view_proj), glam::Vec2::new(width as f32, height as f32));
         let bind_inst = self.prepare_slots(SLOTS_COLOR, &lists.slots);
         (lists.sil_draws, lists.sil_plain) = self.sil_cull(&req.scene.instances, &lists, &bind_inst);
         // ...then both versions together, and each version's opaque faces
@@ -4982,6 +4995,14 @@ fn room_of(bounds: Option<(glam::Vec3, glam::Vec3)>) -> [f32; 4] {
             [c.x, c.y, c.z, ((hi - lo).length() * 0.35).max(1e-6)]
         }
         None => [0.0, 0.0, 0.0, 1.0],
+    }
+}
+
+impl Instance {
+    /// Its transform, with a [`pixel_scale`](Instance::pixel_scale) one's size in this view.
+    fn placed(&self, camera: &Camera, height_px: f64) -> Mat4 {
+        let Some(max) = self.pixel_scale else { return self.transform };
+        self.transform * Mat4::from_scale(Vec3::splat((pixel_world(camera, self.transform.w_axis.truncate().as_dvec3(), height_px) as f32).min(max)))
     }
 }
 

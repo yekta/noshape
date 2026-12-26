@@ -2277,6 +2277,33 @@ fn a_hovered_parts_outline_is_even() {
     }
 }
 
+/// The new look's part edges at rest: a slanted one is as dark in every column, not dotted.
+#[test]
+fn a_parts_slanted_edges_are_even() {
+    let _gpu = GPU.lock().unwrap_or_else(|e| e.into_inner());
+    let Some(mut r) = gpu_or_skip(Renderer::new()) else { return };
+    let (w, h) = (300u32, 200u32);
+    let mut cam = Camera { rotation: Camera::look_rotation(-glam::DVec3::Z, glam::DVec3::Y), ..Default::default() };
+    cam.fit_box(glam::DVec3::new(-0.02, -0.02, 0.0), glam::DVec3::new(0.02, 0.02, 0.0), w as f64 / h as f64);
+    for (rise, dpr) in [(0.002f32, 1.0f32), (0.006, 1.0), (0.01, 1.0), (0.006, 2.0)] {
+        let mut lines = LineData::default();
+        lines.push_polyline(&[[-0.018, -rise, 0.0], [0.018, rise, 0.0]], [0, 0, 0, 255], 10, 1.0, LineSegment::CORE);
+        let mut scene = Scene::default();
+        scene.instances.push(Instance::new(Drawable::Lines(r.upload_lines(&lines))).per_primitive_color().layer(1).part_edges());
+        let mut spread = |solid_marks: bool| {
+            let mut style = Style { background_top: [1.0; 4], background_bottom: [1.0; 4], ..Style::default() };
+            style.look.solid_marks = solid_marks;
+            let f = r.render(RenderParams { scene: &scene, camera: &cam, width: w, height: h, device_pixel_ratio: dpr, style: &style, pick: false }).unwrap();
+            let ink = |x: u32| (0..h).map(|y| 255.0 - f32::from(f.bgra[((y * w + x) * 4 + 1) as usize])).sum::<f32>();
+            let (lo, hi) = (110..190).map(ink).fold((f32::MAX, 0.0f32), |(a, b), v| (a.min(v), b.max(v)));
+            assert!(lo > 60.0, "rise {rise}, dpr {dpr}: an edge in every column");
+            (hi - lo) / hi
+        };
+        let (classic, new) = (spread(false), spread(true));
+        assert!(new < 0.08 && new <= classic, "rise {rise}, dpr {dpr}: {new} of an edge comes and goes, Classic's {classic}");
+    }
+}
+
 /// A hovered part behind another (live2 11-14, feel/hidden-part-selection.png: a list row's or a face's hover): its
 /// outline follows its whole silhouette, drawn over the part in front where that hides it.
 #[test]
