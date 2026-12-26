@@ -107,7 +107,10 @@ fn run_tool(ctx: &mut Ctx, tool: &str, args: &Value) -> Result<Value, Value> {
 
 /// Run the CLI (`args[0]` the program); returns the exit code.
 pub fn run(args: Vec<OsString>) -> i32 {
-    run_to(args, &mut std::io::stdout().lock())
+    let code = run_to(args, &mut std::io::stdout().lock());
+    // (An assembly's results are written on threads, which end with the process.)
+    noshape_ops::doc::finish_keeping_results();
+    code
 }
 
 /// [`run`] with the results written to `out` (help, usage errors and the

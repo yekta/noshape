@@ -369,7 +369,21 @@ pub fn keep(store: std::sync::Arc<dyn super::ResultStore>, result: &super::Regen
         return;
     }
     let result = result.clone();
-    std::thread::Builder::new().name("noshape-keep-result".into()).spawn(move || keep_now(store, &result)).ok();
+    let Ok(thread) = std::thread::Builder::new().name("noshape-keep-result".into()).spawn(move || keep_now(store, &result)) else { return };
+    let mut keeping = KEEPING.lock();
+    keeping.retain(|t| !t.is_finished());
+    keeping.push(thread);
+}
+
+/// The threads [`keep`] started that still write.
+static KEEPING: parking_lot::Mutex<Vec<std::thread::JoinHandle<()>>> = parking_lot::Mutex::new(Vec::new());
+
+/// Waits until everything given to [`keep`] is written (a process about to end takes its threads with it).
+pub fn finish_keeping() {
+    let threads = std::mem::take(&mut *KEEPING.lock());
+    for t in threads {
+        let _ = t.join();
+    }
 }
 
 /// [`keep`] on this thread.

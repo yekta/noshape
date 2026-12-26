@@ -11,6 +11,11 @@ use noshape_model::reference::FeatureId;
 use noshape_model::regen::{RegenOptions, RegenResult, Regenerator};
 use std::collections::HashMap;
 
+/// Waits for results still being written to the result store: call it before the process ends.
+pub fn finish_keeping_results() {
+    noshape_model::regen::persist::finish_keeping();
+}
+
 /// The persistent regeneration cache for agents (`NOSHAPE_RESULT_STORE`: a directory; unset, none): a document a CLI
 /// reopens shows its parts without regenerating, as the app's.
 fn result_store() -> Option<std::sync::Arc<dyn noshape_model::regen::ResultStore>> {
@@ -43,6 +48,8 @@ pub struct OpenDoc {
     /// The document window's state (tab shown, panels, compare…; see
     /// [`crate::window`]).
     pub window: crate::window::WindowState,
+    /// Where regenerations are kept across sessions, a Part Studio's own and an assembly's.
+    store: Option<std::sync::Arc<dyn noshape_model::regen::ResultStore>>,
 }
 
 impl OpenDoc {
@@ -50,7 +57,7 @@ impl OpenDoc {
         // std's dialog logic (Extrude, Hole, …) loads in the background, so
         // the first feature_add doesn't parse std (fs, lead 10-26).
         noshape_model::custom::std_feature::prewarm();
-        OpenDoc { session, studio_cache: Default::default(), assemblies: None, active_config: HashMap::new(), sketch_fillet_radius: None, window: Default::default() }
+        OpenDoc { session, studio_cache: Default::default(), assemblies: None, active_config: HashMap::new(), sketch_fillet_radius: None, window: Default::default(), store: result_store() }
     }
 
     pub fn doc(&self) -> &Document {
@@ -67,7 +74,7 @@ impl OpenDoc {
             derived: Some(crate::derived::DocStudios::new(doc.clone(), self.studio_cache.clone())),
             custom_features: Some(noshape_model::custom::DocumentScripts::from_document(doc)),
             preview_meshes: false,
-            store: result_store(),
+            store: self.store.clone(),
             ..Default::default()
         }
     }
@@ -108,15 +115,15 @@ impl OpenDoc {
             .filter(|k| studio(&self.session.doc, k.tab).is_ok_and(|ps| self.current_config(k.tab).is_ok_and(|c| crate::config::current(ps, &k.config) == c)))
             .collect();
         if !keys.is_empty() {
-            let mut assemblies = crate::derived::assembly_evaluator(Default::default());
+            let mut assemblies = crate::derived::assembly_evaluator_with_store(Default::default(), self.store.clone());
             for key in keys {
                 self.with_regen(key.tab, |reg| views::regenerate_source(&self.session.doc, &key, reg, &mut assemblies));
             }
         }
         // (asm-isaac-ball's first view regenerated every Part Studio afresh: 37 s, live 10.7 s.)
         if !asms.is_empty() {
-            let cache = self.studio_cache.clone();
-            let ev = self.assemblies.get_or_insert_with(|| crate::derived::assembly_evaluator(cache));
+            let (cache, store) = (self.studio_cache.clone(), self.store.clone());
+            let ev = self.assemblies.get_or_insert_with(|| crate::derived::assembly_evaluator_with_store(cache, store));
             ev.retain_tabs(&self.session.doc);
             for key in asms {
                 views::regenerate_source(&self.session.doc, &key, &mut Regenerator::new(), ev);
@@ -198,8 +205,8 @@ impl OpenDoc {
         let doc = &self.session.doc;
         // As the app's: Part Studios find their Derived, custom feature and Frame profile sources; instances show
         // versions of this or another document.
-        let cache = self.studio_cache.clone();
-        let ev = self.assemblies.get_or_insert_with(|| crate::derived::assembly_evaluator(cache));
+        let (cache, store) = (self.studio_cache.clone(), self.store.clone());
+        let ev = self.assemblies.get_or_insert_with(|| crate::derived::assembly_evaluator_with_store(cache, store));
         ev.retain_tabs(doc);
         ev.evaluate(doc, asm, opts, None)
     }
