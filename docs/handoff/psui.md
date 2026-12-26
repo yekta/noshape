@@ -49,6 +49,11 @@ psui-drw (50570b1eab, the drawing tickets) is QUEUED on vibe2 since 23:1x, not l
 
 **1. Ring's angle: settled, no change.** The replay presses live's own pixel, 105.4 px from the centre our triad has; a live centre 1 to 4 px off the clicked pixel (2 px measured in triad5's shots) gives all of live's ring values (20, 25, 100, 55, 17.699, 15, 30) by our own rule. ringfit3.py. The wip test is dropped, TAKE-ASM-TRIAD-FIELD ticked.
 
+**0. FIRST (12-26 00:35): the triad press, a fault on main from my jump fix 7c6a4d8094** (not in v0.4.115). A triad arrow pressed just as it lights can miss: `hover_at_press` clears what is lit while the frame is picked again, though the pointer hasn't moved, and the part is dragged instead. It turns `the_triads_x_arrow_drags_as_live` red about 1 time in 10 ("the value box stays after release"). Mend: branch psui-press in worktree psui-undo (viewport.rs `hover_at`; test `a_triad_arrow_pressed_while_its_frame_is_picked_again_drags`), not compiled or run yet when this was written. It has ymini2's slot since 00:31 (unit psui-press, /root/psui-scratch/press.log: new test, 20 runs of the red one, full app-core, assembly-ui, part-studio-ui, drawing-ui, clippy).
+- **Lead's order:** green: land.sh as a unit from psui-undo at once and send **qa the sha** (the 05:00 cut takes main with it, else 89fd1dede8, which is without the jump fix). **Not green by 02:30: prepare a plain revert of 7c6a4d8094 as plan B and tell the lead.**
+- To delete by exact name once its runs show DONE: vibe2 ~/tmp/psui/x20 (four test binaries, 1.7 GB), ~/tmp/psui-x20.sh, ~/tmp/psui-x20b.sh, ~/tmp/psui-x20c.sh.
+- psui-reach's own tests and clippy are all green (reach.log); its branch isn't checked out now. ymini's copy psui-uf3 had stale builds (errors about `passed`, `paint_behind`): files touched there, balloon2.log is the run that counts.
+
 **2. Balloon's tip and the ordinate chain: coded**, branch psui-balloon in worktree psui-uf3 (three commits on psui-drw: ba9dd28742, d0f76df1bb, the matrix rows):
 - the balloon's leader end stays on an edge or inside a face (hm1225-drw-balloondrag; test `a_balloons_leader_end_stays_where_it_is_dropped`);
 - an ordinate value pulled outwards takes its whole chain along, as live (hm1225-drw-orddrag t1; before, nothing moved; test `an_ordinate_value_pulled_out_takes_its_chain_along`).
