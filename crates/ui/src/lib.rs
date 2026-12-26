@@ -314,7 +314,7 @@ pub fn on_scale<E: Styled>(mut item: E, steps: &[&Step]) -> E {
 }
 
 /// [`on_scale`] for a push button: small ones stand in a field or a row.
-pub(crate) fn button_scale<E: Styled>(button: E) -> E {
+pub fn button_scale<E: Styled>(button: E) -> E {
     let size = &t().size;
     on_scale(button, &[&size.sm, &size.md])
 }
