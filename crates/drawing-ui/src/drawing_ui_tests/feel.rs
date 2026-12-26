@@ -2225,6 +2225,59 @@ fn a_break_line_follows_the_pointer_and_two_clicks_break_the_view_at_once(cx: &m
     });
 }
 
+
+/// Live hm1225-drw-breakdrag (two takes): one of a break's lines dragged moves alone. Held, only its orange ghost goes with
+/// the pointer; let go, the view is narrower or wider by the pull round its middle, the gap as wide as before, nothing
+/// selected; one undo step.
+#[gpui::test]
+fn a_break_line_dragged_moves_alone_and_the_view_keeps_its_middle(cx: &mut TestAppContext) {
+    use noshape_model::drawing::{ViewBreak, ViewKind};
+    SUGGESTED.set(true);
+    let (window, editor) = drawing(cx, "feel-break-drag");
+    real_sheet(cx, window, &editor);
+    let view = cx.update(|cx| editor.read(cx).current_sheet().views.iter().find(|v| matches!(v.kind, ViewKind::Base { .. })).map(|v| v.id).expect("a base view"));
+    cx.update(|cx| {
+        editor.update(cx, |e, cx| {
+            let pl = e.placement(view).expect("placed");
+            let at = |t: f64| pl.to_view([pl.min[0] + (pl.max[0] - pl.min[0]) * t, pl.position[1]])[0];
+            let b = ViewBreak { vertical: true, a: at(0.3), b: at(0.7), gap_mm: 12.0, style: Default::default() };
+            e.edit_sheet("Break", cx, |s| s.view_mut(view).expect("the view").breaks.push(b));
+        })
+    });
+    draw(cx, window);
+    // The view's two ends and its two break lines, across the sheet.
+    let shape = |cx: &mut TestAppContext| {
+        cx.update(|cx| {
+            let e = editor.read(cx);
+            let pl = e.placement(view).expect("placed");
+            let lines = e.break_lines(view, 0).expect("its lines").map(|l| l[0][0]);
+            [pl.min[0], lines[0], lines[1], pl.max[0]]
+        })
+    };
+    let near = |p: [f64; 4], q: [f64; 4]| p.iter().zip(q).all(|(a, b)| (a - b).abs() < 0.4);
+    let undos = |cx: &mut TestAppContext| cx.update(|cx| editor.read(cx).doc.read(cx).session.undo_len());
+    let pull = |cx: &mut TestAppContext, second: usize, by: [f64; 2]| {
+        let (was, steps) = (shape(cx), undos(cx));
+        let p = cx.update(|cx| editor.read(cx).break_lines(view, 0).expect("its lines")[second][0]);
+        let mut held = (was, Vec::new());
+        drag_sheet(cx, window, &editor, p, [p[0] + by[0], p[1] + by[1]], |cx| {
+            let ghosts = cx.update(|cx| editor.read(cx).overlay.tinted.iter().map(|(l, ..)| l[0][0]).collect::<Vec<_>>());
+            held = (shape(cx), ghosts);
+        });
+        assert!(near(held.0, was), "held: the view as it was: {was:?} to {:?}", held.0);
+        assert!(held.1.len() == 2 && (held.1[second] - p[0] - by[0]).abs() < 0.4 && (held.1[1 - second] - was[2 - second]).abs() < 0.4, "held: the ghost with the pointer, the other line in place: {:?}", held.1);
+        assert_eq!((undos(cx), cx.update(|cx| editor.read(cx).selection.len())), (steps + 1, 0), "one step, nothing selected");
+        (was, shape(cx))
+    };
+    let half = 5.0 / 2.0;
+    let (was, now) = pull(cx, 0, [-5.0, 0.0]);
+    assert!(near(now, [was[0] + half, was[1] - half, was[2] - half, was[3] - half]), "the first line to the left: narrower: {was:?} to {now:?}");
+    let (was, now) = pull(cx, 1, [5.0, 3.0]);
+    assert!(near(now, [was[0] + half, was[1] + half, was[2] + half, was[3] - half]), "the second to the right: narrower: {was:?} to {now:?}");
+    let (was, now) = pull(cx, 0, [8.0, 0.0]);
+    assert!(near(now, [was[0] - 4.0, was[1] + 4.0, was[2] + 4.0, was[3] + 4.0]), "the first back to the right: wider: {was:?} to {now:?}");
+}
+
 /// Live2 place-1118 (pin-block-asm-drawing): placing a BOM table, its fixed corner (top right) snaps to the border
 /// frame's corner with a hollow orange square from 5 and 8.6 px, not 12.8; the table under the pointer is not lit (live
 /// draws it in black lines).

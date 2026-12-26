@@ -4,6 +4,7 @@
 //! place the break lines, ✓ applies the break (Esc leaves nothing; live
 //! "The Break view tool"). A break line's Edit... reopens it on that break.
 
+use crate::drawing_scene::Overlay;
 use crate::drawing_view::*;
 use crate::theme::p;
 use gpui_kit::component::button::{Button, ButtonVariants as _};
@@ -12,9 +13,14 @@ use crate::os_ui::OsDropdownExt as _;
 use gpui_kit::component::{Sizable as _, h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
+use noshape_model::drawing::build::PickTarget;
 use noshape_model::drawing::{BreakStyle, Drawing, ViewBreak, ViewId};
+use noshape_scene::drawing_tools::geom::{dot, sub};
 
 const STYLES: [(&str, BreakStyle); 4] = [("Zig zag", BreakStyle::ZigZag), ("Small zig zag", BreakStyle::SmallZigZag), ("Curve", BreakStyle::Curve), ("Straight", BreakStyle::Straight)];
+
+/// The band left when one break line is dragged onto the other, view metres.
+const LEAST_BREAK: f64 = 1e-5;
 
 /// Break view dialog state.
 pub struct BreakDlg {
@@ -96,6 +102,54 @@ impl DrawingEditor {
             None => v.breaks.push(b),
         }
         Some(out)
+    }
+
+    /// The two lines of a view's break as drawn on the sheet, the one at `a` first.
+    pub fn break_lines(&self, view: ViewId, index: usize) -> Option<[Vec<[f64; 2]>; 2]> {
+        let built = self.built.as_ref()?;
+        let pick = built.picks.iter().position(|p| *p == PickTarget::BreakLine { view, index })? as u32;
+        let mut lines = built.geometry.lines.iter().filter(|l| l.pick == pick).map(|l| l.points.clone());
+        Some([lines.next()?, lines.next()?])
+    }
+
+    /// How far a break line pressed at `start` is pulled across itself, sheet mm.
+    fn break_pull(&self, view: ViewId, vertical: bool, start: [f64; 2]) -> Option<([f64; 2], f64)> {
+        let across = self.placement(view)?.dir_to_sheet(if vertical { [1.0, 0.0] } else { [0.0, 1.0] });
+        Some((across, dot(sub(self.cursor, start), across)))
+    }
+
+    /// While a break line is held only its ghost goes with the pointer, orange as its other line; the view keeps its shape
+    /// (live hm1225-drw-breakdrag).
+    pub fn drag_break_line(&mut self, view: ViewId, index: usize, second: bool, start: [f64; 2], cx: &mut Context<Self>) {
+        let vertical = self.current_sheet().view(view).and_then(|v| v.breaks.get(index)).map(|b| b.vertical);
+        let Some((across, by)) = vertical.and_then(|v| self.break_pull(view, v, start)) else { return };
+        let Some(mut lines) = self.break_lines(view, index) else { return };
+        for p in &mut lines[usize::from(second)] {
+            *p = [p[0] + across[0] * by, p[1] + across[1] * by];
+        }
+        self.hover = None;
+        self.overlay = Overlay::default();
+        self.overlay.tinted.extend(lines.map(|l| (l, sheet_marks().hover.rgb8(), 1.0)));
+        self.redraw(cx);
+    }
+
+    /// Let go, that line alone moves, up to the other one; the view keeps its middle.
+    pub fn drop_break_line(&mut self, view: ViewId, index: usize, second: bool, start: [f64; 2], cx: &mut Context<Self>) {
+        self.overlay = Overlay::default();
+        let found = self.current_sheet().view(view).and_then(|v| v.breaks.get(index)).cloned();
+        let Some((mut b, scale)) = found.zip(self.placement(view).map(|p| p.scale)) else { return };
+        let Some((_, by)) = self.break_pull(view, b.vertical, start) else { return };
+        let by = by / (scale * 1000.0);
+        if second {
+            b.b = (b.b + by).max(b.a + LEAST_BREAK);
+        } else {
+            b.a = (b.a + by).min(b.b - LEAST_BREAK);
+        }
+        self.edit_view("Move break", view, cx, |v| {
+            if let Some(x) = v.breaks.get_mut(index) {
+                *x = b;
+            }
+        });
     }
 
     /// ✓: the placed break applied (or the edited one replaced) with the dialog's line type and gap.

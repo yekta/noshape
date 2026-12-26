@@ -5250,8 +5250,12 @@ fn drawing_section_detail_views_and_annotations() {
     assert!(last(&mut ctx).ends_with(":: BOM table"));
     let e = try_call(&mut ctx, "drawing_view_table", json!({ "drawing": tab, "kind": "hole", "view": top_id, "position": [20, 200] })).unwrap_err();
     assert_eq!(e.param.as_deref(), Some("origin"), "{e:?}");
+    // The break closed the view's gap around its middle: the hole stands elsewhere on the sheet now.
+    let g = call(&mut ctx, "drawing_get", json!({ "drawing": tab }));
+    let hole = g["views"].as_array().unwrap().iter().find(|v| v["id"] == top_id).unwrap()["edges"].as_array().unwrap().iter().find(|e| e["type"] == "circle").unwrap()["center"].clone();
+    assert!((num(&hole[0]) - cx).abs() > 0.5 && (num(&hole[1]) - cy).abs() < 1e-6, "{hole} from {cx} {cy}");
     // Further views: another view of the same part only (live request 1744).
-    let e = try_call(&mut ctx, "drawing_view_table", json!({ "drawing": tab, "kind": "hole", "view": top_id, "origin": [cx, cy], "more_views": [{ "view": top_id, "origin": [cx, cy] }], "position": [20, 200] })).unwrap_err();
+    let e = try_call(&mut ctx, "drawing_view_table", json!({ "drawing": tab, "kind": "hole", "view": top_id, "origin": hole, "more_views": [{ "view": top_id, "origin": hole }], "position": [20, 200] })).unwrap_err();
     assert_eq!(e.param.as_deref(), Some("more_views[0]"), "{e:?}");
 }
 

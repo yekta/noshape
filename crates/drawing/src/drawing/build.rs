@@ -641,11 +641,17 @@ pub fn placement_of(sheet: &Sheet, id: ViewId, g: &ViewGeometry, frame_of: &dyn 
         if overlaps || n >= MAX_BREAKS {
             continue;
         }
-        let band = (b.gap_mm.max(0.5) / k).min(b.b - b.a);
+        // (The gap stays as wide when the band taken out is narrower: live hm1225-drw-breakdrag.)
+        let band = b.gap_mm.max(0.5) / k;
         p.breaks[n] = BreakMap { axis, a: b.a, b: b.b, band, index: i.unwrap_or(0) as u8, inherited: i.is_none(), style: b.style };
         n += 1;
     }
     p.nbreaks = n as u8;
+    if n > 0 {
+        // The view keeps its middle, wherever in it the break is (live hm1225-drw-breakdrag).
+        let (lo, hi) = (p.collapse(g.min), p.collapse(g.max));
+        p.origin = p.expand([0, 1].map(|k| (lo[k] + hi[k]) / 2.0 + p.origin[k] - (g.min[k] + g.max[k]) / 2.0));
+    }
     let corners = [g.min, [g.max[0], g.min[1]], g.max, [g.min[0], g.max[1]]];
     let mut lo = [f64::INFINITY; 2];
     let mut hi = [f64::NEG_INFINITY; 2];

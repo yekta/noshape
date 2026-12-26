@@ -1791,7 +1791,7 @@ impl DrawingEditor {
             Drag::SelectCells { .. } => self.update_preview(cx),
             // Nothing the box would pick is lit before the release (live fc-1121's own shots, hm1224-drw-box s23-77).
             Drag::SelectBox { .. } => cx.notify(),
-            Drag::MoveTable { .. } | Drag::MoveFormatLine { .. } | Drag::ResizeTable { .. } | Drag::TableDivider { .. } | Drag::MoveBreak { .. } | Drag::MoveSectionLine { .. } | Drag::MoveDetailCircle { .. } | Drag::ResizeDetailCircle { .. } | Drag::MoveDetailLabel { .. } | Drag::MoveCutLetter { .. } | Drag::MoveSectionPoint { .. } | Drag::AuxIndicator { .. } | Drag::NoteGrip { .. } | Drag::MoveViewLabel { .. } => {
+            Drag::MoveTable { .. } | Drag::MoveFormatLine { .. } | Drag::ResizeTable { .. } | Drag::TableDivider { .. } | Drag::MoveSectionLine { .. } | Drag::MoveDetailCircle { .. } | Drag::ResizeDetailCircle { .. } | Drag::MoveDetailLabel { .. } | Drag::MoveCutLetter { .. } | Drag::MoveSectionPoint { .. } | Drag::AuxIndicator { .. } | Drag::NoteGrip { .. } | Drag::MoveViewLabel { .. } => {
                 let drag = self.drag.clone();
                 self.extra_drag_move(&drag, cx);
             }
@@ -1802,6 +1802,7 @@ impl DrawingEditor {
                     self.redraw(cx);
                 }
             }
+            Drag::MoveBreak { view, index, second, start } => self.drag_break_line(view, index, second, start, cx),
             Drag::LeaderBend { .. } => {
                 let drag = self.drag.clone();
                 self.leader_bend_move(&drag, cx);
@@ -2260,6 +2261,7 @@ impl DrawingEditor {
                 }
             }
             Drag::MoveInspection(id) => self.drop_inspection(id, cx),
+            Drag::MoveBreak { view, index, second, start } => self.drop_break_line(view, index, second, start, cx),
             Drag::MoveSketch { .. } | Drag::MoveImage { .. } => {
                 if let Some(p) = self.preview.take() {
                     self.commit(if matches!(drag, Drag::MoveImage { .. }) { "Move image" } else { "Move sketch" }, p, cx);
@@ -2269,7 +2271,7 @@ impl DrawingEditor {
             // A box adds to the selection; Shift+drag makes none (live2 feel/drawing.json F3).
             Drag::SelectBox { start } if !e.modifiers.shift => self.select_in_box(start, self.cursor, true, cx),
             Drag::SelectBox { .. } => {}
-            Drag::MoveTable { .. } | Drag::MoveFormatLine { .. } | Drag::ResizeTable { .. } | Drag::TableDivider { .. } | Drag::MoveBreak { .. } | Drag::MoveSectionLine { .. } | Drag::MoveDetailCircle { .. } | Drag::ResizeDetailCircle { .. } | Drag::MoveDetailLabel { .. } | Drag::MoveCutLetter { .. } | Drag::MoveSectionPoint { .. } | Drag::AuxIndicator { .. } | Drag::NoteGrip { .. } | Drag::MoveViewLabel { .. } | Drag::LeaderBend { .. } | Drag::LeaderEnd { .. } | Drag::LeaderNode { .. } => {
+            Drag::MoveTable { .. } | Drag::MoveFormatLine { .. } | Drag::ResizeTable { .. } | Drag::TableDivider { .. } | Drag::MoveSectionLine { .. } | Drag::MoveDetailCircle { .. } | Drag::ResizeDetailCircle { .. } | Drag::MoveDetailLabel { .. } | Drag::MoveCutLetter { .. } | Drag::MoveSectionPoint { .. } | Drag::AuxIndicator { .. } | Drag::NoteGrip { .. } | Drag::MoveViewLabel { .. } | Drag::LeaderBend { .. } | Drag::LeaderEnd { .. } | Drag::LeaderNode { .. } => {
                 let name = match drag {
                     Drag::MoveFormatLine { .. } => "Move",
                     Drag::LeaderBend { .. } | Drag::LeaderEnd { .. } | Drag::LeaderNode { .. } => "Move by grip",
@@ -2277,7 +2279,6 @@ impl DrawingEditor {
                     Drag::TableDivider { .. } => "Resize cells",
                     Drag::ResizeTable { .. } => "Resize table",
                     Drag::MoveSectionLine { .. } => "Move cutting line",
-                    Drag::MoveBreak { .. } => "Move break",
                     Drag::MoveSectionPoint { .. } => "Edit cutting line",
                     Drag::MoveCutLetter { .. } => "Move view label",
                     Drag::AuxIndicator { .. } => "Edit view reference indicator",

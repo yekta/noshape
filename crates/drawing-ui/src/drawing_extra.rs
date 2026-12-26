@@ -1634,11 +1634,11 @@ impl DrawingEditor {
                 let orig = sheet.format_edit(key).and_then(|e| e.offset).unwrap_or([0.0, 0.0]);
                 Some(Drag::MoveFormatLine { key, start, orig })
             }
-            // A break line: dragging moves the break (help V35).
+            // A break line: dragging moves that line (help V35).
             PickTarget::BreakLine { view, index } => {
-                let orig = sheet.view(view)?.breaks.get(index)?.clone();
-                self.selection = vec![Sel::Break(view, index)];
-                Some(Drag::MoveBreak { view, index, start, orig })
+                let [first, second] = self.break_lines(view, index)?.map(|l| l.windows(2).map(|w| noshape_scene::drawing_tools::seg_dist(start, w[0], w[1])).fold(f64::INFINITY, f64::min));
+                self.selection.clear();
+                Some(Drag::MoveBreak { view, index, second: second < first, start })
             }
             PickTarget::SectionLine(v) => {
                 // A line following its model point is dragged where it is
@@ -1867,16 +1867,6 @@ impl DrawingEditor {
                         t.row_height = (orig.row_height * ky).max(orig.text_height * 1.4);
                         t.row_heights = orig.row_heights.iter().map(|h| (h * ky).max(orig.text_height * 1.4)).collect();
                     }
-                }
-            }
-            Drag::MoveBreak { view, index, start, orig } => {
-                // The break slides along the part (its band keeps its width),
-                // so its lines follow the pointer.
-                let Some(pl) = self.placement(*view) else { return };
-                let nrm = pl.dir_to_sheet(if orig.vertical { [1.0, 0.0] } else { [0.0, 1.0] });
-                let dm = dot(sub(c, *start), nrm) / (pl.scale * 1000.0);
-                if let Some(b) = sheet.view_mut(*view).and_then(|v| v.breaks.get_mut(*index)) {
-                    (b.a, b.b) = (orig.a + dm, orig.b + dm);
                 }
             }
             Drag::MoveSectionLine { view, start, orig } => {
