@@ -5,6 +5,7 @@
 
 use super::*;
 use gpui_kit::{Pixels, px};
+use noshape_model::params::ParamValue;
 use serde_json::{Value, json};
 
 /// The ms between a walked pointer's moves (the app's ui_script.rs, LIVE_MOVE_MS).
@@ -23,6 +24,8 @@ struct Player {
     walk: Option<f64>,
     round: bool,
     held: Option<(f64, f64)>,
+    /// The open feature dialog's field the keys go to.
+    field: Option<&'static str>,
 }
 
 fn pair(v: &Value) -> Option<(f64, f64)> {
@@ -125,7 +128,7 @@ impl Player {
         };
         // An older take of a point in space wrote its pixel rounded; the pointer went to the whole one below.
         let rounded = |p: &(f64, f64)| p.0.fract() == 0.0 && p.1.fract() == 0.0;
-        if let Some((at, w)) = pair(&live["at"]).filter(|p| live["atExact"].is_null() && rounded(p)).zip(vec3(&on["world"]))
+        if let Some((at, w)) = pair(&live["at"]).filter(|p| live["atExact"].is_null() && rounded(p)).zip(["world", "edge", "face", "vertex"].iter().find_map(|k| vec3(&on[*k])).filter(|_| on["dpx"].is_null()))
             && let Some(q) = spot(&|_| Some(w * 1e-3)).filter(|q| (q.0 - at.0).abs() < 0.6 && (q.1 - at.1).abs() < 0.6)
         {
             return Some((floor(q), q));
@@ -190,6 +193,9 @@ impl Player {
         let m = Modifiers { shift: has("shift"), control: has("ctrl") || has("control") || has("mod"), alt: has("alt"), ..Default::default() };
         let times: Vec<f64> = live["mt"].as_array().map(|a| a.iter().filter_map(Value::as_f64).collect()).unwrap_or_default();
         let gaps: Vec<f64> = times.windows(2).map(|w| w[1] - w[0]).collect();
+        if let Some(done) = self.in_text(cx, s) {
+            return done;
+        }
         match what {
             "wait" => self.wait(cx, s["ms"].as_u64().unwrap_or(300)),
             "shot" | "js" => {}
@@ -238,9 +244,15 @@ impl Player {
                     return Err(format!("the sketch stays open after {on}"));
                 }
             }
+            "click" if on["tool"] == "Construction" => {
+                let view = self.view.clone();
+                cx.update_window(self.window, |_, w, cx| view.update(cx, |v, cx| v.toggle_construction(w, cx))).unwrap();
+                draw(cx, self.window);
+                self.pointer = pair(&live["at"]).or(self.pointer);
+            }
             "click" if on.get("tool").is_some() => {
-                let name = on["menu"].as_str().or(on["tool"].as_str()).unwrap_or_default();
-                let t = crate::part_studio::shortcut_cmds::sketch_tool(name).ok_or(format!("tool {name}"))?;
+                let name = on["menu"].as_str().or(on["tool"].as_str()).unwrap_or_default().replace("Intersect", "Intersection");
+                let t = crate::part_studio::shortcut_cmds::sketch_tool(&name).ok_or(format!("tool {name}"))?;
                 let view = self.view.clone();
                 cx.update_window(self.window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(t, w, cx))).unwrap();
                 draw(cx, self.window);
@@ -256,8 +268,16 @@ impl Player {
                 }
                 self.wait(cx, s["ms"].as_u64().unwrap_or(1500));
             }
+            "move" if s["rel_px"].is_array() => {
+                let to = pair(&live["atExact"]).or_else(|| pair(&live["at"])).ok_or("a move without its pixels")?;
+                self.glide(cx, to, to, live["moves"].as_u64().map(|n| n as usize), &gaps, Modifiers::default());
+            }
+            "move" if on.get("sketch_point").is_some() => {
+                let (at, to) = self.target(cx, on, live).ok_or(format!("{what} {on}"))?;
+                self.glide(cx, at, to, live["moves"].as_u64().map(|n| n as usize), &gaps, Modifiers::default());
+            }
             "hover" | "click" | "dblclick" | "rclick" => {
-                let spot = ["sketch_point", "px", "empty", "world"].iter().any(|k| on.get(k).is_some());
+                let spot = ["sketch_point", "px", "empty", "world", "edge", "face", "vertex", "origin"].iter().any(|k| on.get(k).is_some());
                 let (at, to) = self.target(cx, on, live).filter(|_| spot).ok_or(format!("{what} {on}"))?;
                 if at.0 < 250.0 || at.1 < 80.0 {
                     return Err(format!("{what} off the canvas"));
@@ -285,7 +305,7 @@ impl Player {
                 self.wait(cx, 100);
             }
             "drag" => {
-                let px = live["dragPx"].as_array().ok_or("drag without its pixels")?;
+                let px = live["dragPx"].as_array().or_else(|| live["at"].as_array()).ok_or("drag without its pixels")?;
                 let (a, b) = (px.first().and_then(pair).ok_or("drag")?, px.get(1).and_then(pair).ok_or("drag")?);
                 if s["button"].as_str().is_some_and(|b| b != "left") || s["to"].get("path").is_some() {
                     return Err("this drag".into());
@@ -339,15 +359,157 @@ fn face_at(v: &PartStudioView, p: DVec3) -> Option<Reference> {
     })
 }
 
+impl Player {
+    /// A step in the open Text dialog of a sketch; None for one outside it.
+    fn in_text(&mut self, cx: &mut TestAppContext, s: &Value) -> Option<Result<(), String>> {
+        let (what, on, view) = (s["do"].as_str().unwrap_or_default(), &s["on"], self.view.clone());
+        if !view.read_with(cx, |v, _| v.sketch.as_ref().is_some_and(|e| e.text_dialog_open())) {
+            return None;
+        }
+        let word = |k: &str| on[k].as_str();
+        let typing = self.field == Some("text");
+        let edit = |cx: &mut TestAppContext, f: &dyn Fn(&mut crate::sketch_mode::SketchEditor)| {
+            cx.update(|cx| view.update(cx, |v, _| v.sketch.as_mut().into_iter().for_each(f)));
+        };
+        match what {
+            "click" if word("field") == Some("Text") => self.field = Some("text"),
+            "key" if typing && s["key"] == "mod+a" => edit(cx, &|e| e.text_string.clear()),
+            "type" if typing => edit(cx, &|e| e.text_string.push_str(s["text"].as_str().unwrap_or_default())),
+            "click" if word("dropdown").is_some() => {
+                let Some(font) = word("pick") else { return Some(Err(format!("in the text: {s}"))) };
+                edit(cx, &|e| e.text_font = font.into());
+            }
+            "click" if word("button") == Some("ok") => {
+                self.field = None;
+                cx.update_window(self.window, |_, w, cx| view.update(cx, |v, cx| v.accept_sketch_text(w, cx))).unwrap();
+            }
+            "click" => {
+                let to = |now: bool| on["set"].as_bool().unwrap_or(!now);
+                match ["checkbox", "button", "field"].into_iter().find_map(word)? {
+                    "Bold" => edit(cx, &|e| e.text_bold = to(e.text_bold)),
+                    "Italic" => edit(cx, &|e| e.text_italic = to(e.text_italic)),
+                    "Flip horizontal" => edit(cx, &|e| e.text_flip_horizontal = to(e.text_flip_horizontal)),
+                    "Flip vertical" => edit(cx, &|e| e.text_flip_vertical = to(e.text_flip_vertical)),
+                    _ => return Some(Err(format!("in the text: {s}"))),
+                }
+            }
+            _ => return None,
+        }
+        draw(cx, self.window);
+        Some(Ok(()))
+    }
+
+    /// A step between two sketches that isn't a new sketch's: a feature opened or picked in the list, and the values of an
+    /// Extrude's or a Variable's dialog, set as typed. Whether a sketch is open after it; None for any other step.
+    fn between(&mut self, cx: &mut TestAppContext, s: &Value, live: &Value) -> Option<Result<bool, String>> {
+        let (what, on, view) = (s["do"].as_str().unwrap_or_default(), &s["on"], self.view.clone());
+        let word = |k: &str| on[k].as_str();
+        if let ("click" | "dblclick", Some(name)) = (what, word("feature")) {
+            let Some(id) = view.read_with(cx, |v, cx| v.studio(cx).and_then(|st| st.features.iter().find(|f| f.name == name).map(|f| f.id))) else {
+                return Some(Err(format!("no feature {name}")));
+            };
+            cx.update_window(self.window, |_, w, cx| {
+                view.update(cx, |v, cx| if what == "click" { v.click_feature(id, false, cx) } else { v.edit_feature(id, w, cx) });
+            })
+            .unwrap();
+            draw(cx, self.window);
+            wait_until(cx, self.window, |cx| !view.read(cx).ui_busy() && (what == "click" || view.read(cx).sketch.is_some() || view.read(cx).edit.is_some()));
+            return Some(Ok(view.read_with(cx, |v, _| v.sketch.is_some())));
+        }
+        if let ("click", Some(tool @ ("Extrude" | "Variable"))) = (what, word("tool")) {
+            let kind = if tool == "Extrude" { "extrude" } else { "assignVariable" };
+            self.field = (tool == "Variable").then_some("name");
+            cx.update_window(self.window, |_, w, cx| view.update(cx, |v, cx| v.start_feature(kind, w, cx))).unwrap();
+            draw(cx, self.window);
+            wait_until(cx, self.window, |cx| view.read(cx).edit.is_some() && !view.read(cx).ui_busy());
+            return Some(Ok(false));
+        }
+        let dialog = view.read_with(cx, |v, _| v.edit.as_ref().map(|e| e.dialog.clone()))?;
+        let set = |cx: &mut TestAppContext, path: &str, value: ParamValue| cx.update(|cx| dialog.update(cx, |d, cx| d.set_value(path, value, cx)));
+        let ticked = |cx: &mut TestAppContext, path: &str| dialog.read_with(cx, |d, _| d.feature.params.bool(path));
+        let one = |v: &str| ParamValue::Enum(v.into());
+        let odd = || Some(Err(format!("in a dialog: {s}")));
+        // (Live closes a new feature's dialog with an Escape nothing else takes.)
+        let gone = what == "key" && s["key"] == "Escape" && live["state"].is_object() && live["state"]["dialog"].is_null();
+        if gone || (what == "click" && matches!(word("button"), Some("ok" | "cancel"))) {
+            let ok = word("button") == Some("ok");
+            cx.update_window(self.window, |_, w, cx| {
+                view.update(cx, |v, cx| if ok { v.accept_edit(false, w, cx) } else { v.cancel_edit(w, cx) });
+            })
+            .unwrap();
+            draw(cx, self.window);
+            wait_until(cx, self.window, |cx| !view.read(cx).ui_busy());
+            return Some(if view.read_with(cx, |v, _| v.edit.is_some()) { Err(format!("the dialog stays open after {s}")) } else { Ok(false) });
+        }
+        match what {
+            "wait" | "shot" | "js" | "hover" => {}
+            "key" if matches!(s["key"].as_str(), Some("mod+a" | "Tab" | "Enter" | "Escape" | "n" | "f" | "shift+7" | "shift+5")) => {}
+            "type" => {
+                let (Some(field), Some(text)) = (self.field, s["text"].as_str()) else { return odd() };
+                set(cx, field, if field == "name" { ParamValue::Text(text.into()) } else { ParamValue::Expr(noshape_units::ExprValue::new(text)) });
+            }
+            "click" if word("field").is_some() => {
+                self.field = Some(match word("field")? {
+                    "Depth" => "depth",
+                    "Name" => "name",
+                    "Value" => "lengthValue",
+                    _ => return odd(),
+                });
+            }
+            "click" if word("tab").is_some() => match word("tab")? {
+                "Solid" => {}
+                "New" => set(cx, "operationType", one("NEW")),
+                "Add" => set(cx, "operationType", one("ADD")),
+                "Remove" => set(cx, "operationType", one("REMOVE")),
+                "Intersect" => set(cx, "operationType", one("INTERSECT")),
+                _ => return odd(),
+            },
+            "click" if word("dropdown").is_some() => match word("pick").or_else(|| s["pick"].as_str()) {
+                Some("Blind") => set(cx, "endBound", one("BLIND")),
+                Some("Through all") => set(cx, "endBound", one("THROUGH_ALL")),
+                _ => return odd(),
+            },
+            "click" if word("checkbox") == Some("Symmetric") => {
+                let on = on["set"].as_bool().unwrap_or(!ticked(cx, "symmetric"));
+                set(cx, "symmetric", ParamValue::Bool(on));
+            }
+            "click" if word("button") == Some("Opposite direction") => {
+                let on = !ticked(cx, "oppositeDirection");
+                set(cx, "oppositeDirection", ParamValue::Bool(on));
+            }
+            "click" if on.get("empty").is_some() => {}
+            "click" if on.get("face").is_some() => {
+                let Some(face) = vec3(&on["face"]).and_then(|p| view.read_with(cx, |v, _| face_at(v, p))) else { return odd() };
+                let mut held = dialog.read_with(cx, |d, _| d.feature.params.query("entities").to_vec());
+                match held.iter().position(|r| *r == face) {
+                    Some(i) => drop(held.remove(i)),
+                    None => held.push(face),
+                }
+                set(cx, "entities", ParamValue::Query(held));
+            }
+            _ => return odd(),
+        }
+        draw(cx, self.window);
+        wait_until(cx, self.window, |cx| !view.read(cx).ui_busy());
+        Some(Ok(false))
+    }
+}
+
 /// The steps before the sketch is open: its command and its plane or face, in either order.
 fn opening(s: &Value, v: &PartStudioView) -> Option<(bool, Option<Reference>)> {
     let on = &s["on"];
+    if s["key"] == "shift+s" {
+        return Some((true, None));
+    }
     if s["do"].as_str() != Some("click") {
-        let view_key = matches!(s["key"].as_str(), Some("n" | "f" | "shift+7" | "Escape"));
+        let view_key = matches!(s["key"].as_str(), Some("n" | "f" | "shift+7" | "shift+5" | "Space" | "Escape"));
         return (view_key || matches!(s["do"].as_str(), Some("wait" | "shot" | "js" | "hover"))).then_some((false, None));
     }
     if on["tool"].as_str() == Some("Sketch") {
         return Some((true, None));
+    }
+    if on.get("empty").is_some() {
+        return Some((false, None));
     }
     if let Some(p) = vec3(&on["face"]) {
         return Some((false, Some(face_at(v, p)?)));
@@ -373,13 +535,29 @@ fn play(cx: &mut TestAppContext, start: Option<Value>, take: &Value, live: &Valu
     // (As run.py's live_walks_paths: live2's own recorder, "live2 2026-12-08.10" on.)
     let version = recorder.split("live2 ").nth(1).and_then(|r| r.split_whitespace().next()).and_then(|r| r.split_once('.'));
     let walk = version.is_some_and(|(day, n)| (day, n.parse::<u32>().unwrap_or(0)) >= ("2026-12-08", 10)).then_some(10.0);
-    let mut p = Player { window, view: view.clone(), pointer: None, shift: (0.0, 0.0), width: live["app"]["viewport"][0].as_f64(), walk, round: recorded.get(..16).unwrap_or_default() >= "2026-11-26T14:05", held: None };
-    let camera = |i: usize| seen.get(i).map(|s| &s["state"]["camera"]).filter(|c| c["orthographic"].as_bool() == Some(true));
+    let mut p = Player { window, view: view.clone(), pointer: None, shift: (0.0, 0.0), width: live["app"]["viewport"][0].as_f64(), walk, round: recorded.get(..16).unwrap_or_default() >= "2026-11-26T14:05", held: None, field: None };
+    // (The oldest takes wrote no camera: they never leave the home view, whose scale their clicks show to 0.7 px.)
+    let home = seen.iter().all(|s| s["state"]["camera"].is_null()).then(|| {
+        let (px_per_mm, w, h) = if p.width.is_none() { (3.43, 1673.0, 886.0) } else { (3.7626, 1292.0, 973.0) };
+        json!({ "direction": [-0.4330127, 0.75, -0.5], "up": [-0.25, 0.4330127, 0.8660254], "target_mm": [0, 0, 0],
+            "mmPerPixel": 1.0 / px_per_mm, "width_mm": w / px_per_mm, "height_mm": h / px_per_mm })
+    });
+    let camera = |i: usize| seen.get(i).map(|s| &s["state"]["camera"]).filter(|c| c["orthographic"].as_bool() == Some(true)).or(home.as_ref());
     let (mut command, mut plane, mut out, mut stopped) = (false, None, Vec::new(), Value::Null);
     for (i, s) in steps.iter().enumerate() {
         let live = seen.get(i).unwrap_or(&Value::Null);
         let played = if !(command && plane.is_some()) {
+            let between = p.between(cx, s, live);
+            if !command && (s["key"] == "Space" || s["on"].get("empty").is_some()) {
+                plane = None;
+            }
             match cx.update(|cx| opening(s, view.read(cx))) {
+                _ if between.is_some() => between.unwrap_or(Ok(false)).map(|open| {
+                    if open {
+                        (command, plane) = (true, Some(Reference::Plane(DatumPlane::Top)));
+                        p.pointer = pair(&live["at"]).or(p.pointer);
+                    }
+                }),
                 Some((c, pl)) => {
                     command |= c;
                     plane = plane.or(pl);
