@@ -6178,7 +6178,7 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
   // (Its faces one for each surface again, where the wall is valid with them so.)
   std::unique_ptr<BRepAlgoAPI_Cut>              cut;
   std::unique_ptr<ShapeUpgrade_UnifySameDomain> un;
-  double                                        all_of = 0;
+  double                                        all_of = 0, hole = 0;
   occ::handle<BRepTools_History>                direct;
   result.Nullify();
   for (int as_one = run_ons > 0 ? 3 : wholes > 0 ? 2 : 1; as_one >= 0; --as_one)
@@ -6207,9 +6207,37 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
     }
     direct.Nullify();
     lap("direct");
-    all_of          = all_of != 0 ? all_of : volume_of(solid);
-    auto       c    = std::make_unique<BRepAlgoAPI_Cut>(solid, one);
-    const bool good = !c->HasErrors() && BRepCheck_Analyzer(c->Shape()).IsValid() && std::abs(volume_of(c->Shape()) + volume_of(one) - all_of) < 1e-3 * all_of;
+    if (hole == 0)
+      for (const TopoDS_Shape& c : cavity)
+        hole += std::abs(volume_of(c));
+    const double in = volume_of(one);
+    if (as_one > 0 && std::abs(in - hole) > 1e-4 * hole)
+    {
+      if (dbg)
+        std::fprintf(stderr, "sheets: cavity %d not fit to be cut, %.4f of %.4f mm3\n", as_one, in * 1e9, hole * 1e9);
+      continue;
+    }
+    all_of = all_of != 0 ? all_of : volume_of(solid);
+    // (The cavity crosses none of the part's faces and lies on the opened ones: first without a search for crossings; with
+    // it only where each of the cavity's faces is sound, as one joined wrong stays so in the wall.)
+    std::unique_ptr<BRepAlgoAPI_Cut> c;
+    bool                             good = false;
+    for (const BOPAlgo_GlueEnum glue : {BOPAlgo_GlueShift, BOPAlgo_GlueOff})
+    {
+      NCollection_List<TopoDS_Shape> args, tools;
+      args.Append(solid), tools.Append(one);
+      c = std::make_unique<BRepAlgoAPI_Cut>();
+      c->SetArguments(args), c->SetTools(tools), c->SetGlue(glue);
+      c->Build();
+      good = !c->HasErrors() && BRepCheck_Analyzer(c->Shape()).IsValid() && std::abs(volume_of(c->Shape()) + in - all_of) < (glue == BOPAlgo_GlueOff ? 1e-3 : 1e-6) * all_of;
+      if (good)
+        break;
+      bool sound = true;
+      for (TopExp_Explorer x(one, TopAbs_FACE); glue != BOPAlgo_GlueOff && sound && x.More(); x.Next())
+        sound = BRepCheck_Analyzer(x.Current()).IsValid();
+      if (!sound)
+        break;
+    }
     if (dbg)
     {
       ShapeIMap m;
