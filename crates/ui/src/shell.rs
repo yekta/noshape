@@ -500,6 +500,11 @@ pub fn message_column<E: Styled>(column: E) -> E {
     if floating() { column.w_full().min_w_0().px(px(t().shell.side)) } else { column }
 }
 
+/// A row for one thing over a view: what is wider than the view wraps out of sight, never over the panel beside it.
+pub fn whole_or_none(row: Div) -> Div {
+    if floating() { row.h(px(t().size.xl.height)).flex_wrap().overflow_hidden().child(div().h_full()) } else { row }
+}
+
 /// A message's place in the [`message_column`].
 pub fn message_place(place: Div) -> Div {
     if floating() { place.flex().max_w_full().min_w_0() } else { place }

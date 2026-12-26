@@ -214,6 +214,7 @@ impl Render for UnitsPrefsView {
                             .text_size(noshape_ui::pane_text(16.))
                             .line_height(px(24.))
                             .text_color(pal.text)
+                            .when(noshape_ui::floating(), |d| d.flex_wrap())
                             .child("Change the default units for all newly created documents. Units for existing documents are not changed.\u{a0}")
                             .child(
                                 div()

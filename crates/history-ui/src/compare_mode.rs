@@ -395,7 +395,7 @@ pub fn content_override(doc: &Entity<DocModel>, tab: TabId, cx: &App) -> Option<
 pub fn render_bar(doc: &Entity<DocModel>, cx: &App) -> Option<AnyElement> {
     let s = session(doc, cx)?;
     let pal = p();
-    let word = |t: String, c: u32| div().text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::bold()).text_color(rgb(c)).child(t);
+    let word = |t: String, c: u32| div().text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::bold()).text_color(rgb(c)).when(noshape_ui::floating(), |d| d.flex_none()).child(t);
     // The names are links (live dom ui2-compare: "Go to 'Main'").
     let link = |id: &'static str, t: String, side: Side, own: u32| {
         let d = doc.clone();
@@ -404,7 +404,8 @@ pub fn render_bar(doc: &Entity<DocModel>, cx: &App) -> Option<AnyElement> {
             .cursor_pointer()
             .tooltip(crate::ui::tooltip(format!("Go to '{t}'")))
             .on_click(move |_, _, cx| go_to(&d, side, cx))
-            .child(word(t, if noshape_ui::floating() { own } else { BAR_NAME }))
+            .map(noshape_ui::one_line)
+            .child(if noshape_ui::floating() { noshape_ui::one_line(word(t, own)) } else { word(t, BAR_NAME) })
     };
     let d = doc.clone();
     Some(
@@ -419,6 +420,7 @@ pub fn render_bar(doc: &Entity<DocModel>, cx: &App) -> Option<AnyElement> {
             .border_color(rgb(0xcccccc))
             .rounded_b(px(6.))
             .map(noshape_ui::toolbar_notice)
+            .when(noshape_ui::floating(), |d| d.min_w_0().max_w_full())
             .child(word("Comparing".into(), 0x333333))
             .child(link("compare-go-base", s.base_label.clone(), s.base_side, BASE_BLUE))
             .child(word("and".into(), 0x333333))
@@ -430,6 +432,7 @@ pub fn render_bar(doc: &Entity<DocModel>, cx: &App) -> Option<AnyElement> {
                     .h(noshape_ui::item_height(27.))
                     .px(noshape_ui::room(8.))
                     .flex()
+                    .when(noshape_ui::floating(), |d| d.flex_none())
                     .items_center()
                     .rounded(noshape_ui::corner(3.5))
                     .bg(rgb(BASE_BLUE))
