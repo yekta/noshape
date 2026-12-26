@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-26 17:49)
+# QA handoff (agent qa; current state only, updated 2026-12-26 18:04)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,7 +7,7 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (2026-12-26 17:49 UTC)
+## RESUME HERE (2026-12-26 18:04 UTC)
 
 **v0.4.117 is out since 17:03 and checked, all three systems fine** (all paths under /root/qa-scratch): the release's own checks and restarts green; fresh install, updates from v0.4.115 and v0.4.116, sketch and extrude in the installed app, saved and reopened: 9 of 9, films in compat/rel-0.4.117-evidence/films; Windows updates to it 139 of 139 (compat/win117-updates.txt); no feature Ok before and in error now, 195 documents; tooltips 432 to 483 ms; Fillet menu's corners parallel (rel117/fillet-0.4.117-light-200-crop.png). On waking: `date -u`, `tail -n +3417 /tmp/lead/qa-alerts | cut -c1-250`, keep one `bash bin/wait5.sh` waiting.
 
@@ -17,18 +17,34 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 | the new look against Classic (lead 16:5x): 44 everyday takes in Classic and light, 15 in dark, 13 at 1280 x 800, one app on vibe2 | qa-newlook | vibe2 ~/keep/qa/newlook: pass.txt, r1/{classic,light,dark}, small/light; `python3 diff.py r1 classic light` there; pictures per step beside the states |
 | then hover sweeps for dead space, light and dark | qa-nlsweep | newlook/sweep-light.txt, sweep-dark.txt |
 | ten takes on v0.4.117 as tonight's baseline | qa-base117 (spark) | suites/main1224/*-base117.txt |
-Read what differs, play it again in Classic (look classic2) before it counts: load moves tooltips and drags. Then cut text, cut icons, menus leaving the window by picture. Heights: design's heights.py results, not measured again. Behaviour goes to psui, toolbars, dialogs and menus to design, pages, cube and sketch to look; the list to the lead when the pass is through. Found so far: NEW-LOOK-DARK-MENU-NO-HOVER (design's fix 71240cbda7, check it in a build).
+Read what differs, play it again in Classic (look classic2) before it counts: load moves tooltips and drags. Then cut text, cut icons, menus leaving the window by picture. Heights: design's heights.py results, not measured again. Behaviour goes to psui, toolbars, dialogs and menus to design, pages, cube and sketch to look; the list to the lead when the pass is through. At 18:00, 22 of 44 compared, light: no fault (five plays differ only because sizes differ: another row under the resting pointer, a drag or a click by pixel path in a view of another size). Found so far: NEW-LOOK-DARK-MENU-NO-HOVER (design's fix 71240cbda7, check it in a build).
 
-**The 05:00 cut of 12-27: compat/cut0500-plan.txt** (two rounds, every check with its time, what each expected land needs). Lands close at 23:00, H at 01:00; final commit on main by 02:15 or no verdict by 04:30. Takes: suites/main1224/{mustA,mustB,cut0500-new}.list. Classic: `bin/lookv4.sh <sha>`. Candidate checks: bin/cand1225.sh (its baseline is bin/lastrel.sh's version: must say 0.4.117 first). Windows starts: branch parked/qa-win-starts.
+**The 05:00 cut of 12-27 (v0.4.118), against v0.4.117** (each check's place and measured time: compat/cut0500-plan.txt)
+| when (UTC) | what |
+|---|---|
+| 22:00 to 23:30 | most lands are queued by 22:00. Round 1 starts on the first green with them: build on spark and both Macs (16 min), then everything below; a fault goes to its owner at once, while a revert still fits |
+| 00:15 to 01:00 | bool's Shell fix lands, or waits for the next cut |
+| soon after 01:00 | the candidate. Round 2 on that commit: CI (63 min), documents, features, shapes (90 min), picks (50 min), seven knurls, and only the takes and Classic pictures that something landed since round 1 can touch. On main by 02:15 at the latest |
+| 04:30 | verdict; whatever wasn't measured is named |
+| after the release's build | install and update on Linux, macOS and Windows, below |
+
+What it covers:
+- **Ok to Error:** every feature of the 195 documents and of the 252 with times, v0.4.117 against the candidate (bin/okerr.py, bin/featspeed.sh); each one by name with its body checked. Slower only from 20 % and 0.1 s.
+- **Against v0.4.117:** mustA 71 and mustB 83 takes, cut0500-new 24, the ten of base117 (their v0.4.117 result first), shapes of 257 documents, Shell, fillet and Move face picks, private documents (vibe2), Classic's 168 takes to the pixel except tooltips (`bin/lookv4.sh <sha>`; the restyled screens and the switch touch all of them).
+- **New look and its switch, light and dark:** the 44 newlook takes against Classic by state (newlook/nl.py, diff.py), 13 of them at 1280 x 800; Preferences: switch New and Classic with a part, a drawing and an open menu, no restart, kept after a restart, Classic for a new user, v0.4.117's settings file still opens, a broken theme file gives a message; Fillet menu and a feature's right-click menu: the item under the pointer shows (NEW-LOOK-DARK-MENU-NO-HOVER), and a split button is filled as a whole while its menu is open, not only its arrow (design is fixing it).
+- **What landed:** Dimension between parallel sides and pulled ends (d0d76143), psui's eleven (b00932c2), and if they land: cube names, ue470 fillet, swallowed chamfer, restyled screens, live2's takes, bool's Shell; checks per land in the plan file.
+- **Install and update, three systems:** fresh install; update inside the app from v0.4.116 and v0.4.117, filmed; version shown, a document saved in v0.4.117 opens, one part and one drawing drawn, a sketch and an extrude made and opened again; 150 Windows starts and about 130 Windows updates (branch parked/qa-win-starts).
+
+Candidate script: bin/cand1225.sh (bin/lastrel.sh says 0.4.117 since the release); write a new compat/cut-pin for the candidate. First to give way if time runs short: mustB's takes that matched in v0.4.117 and that no land touches.
 
 **Open questions**
 - used22 (TAKE-USED-POINTS-STALE): live2 records both takes again, result in relay file live2-c153-0750.md. 24.89: close the row; still 20.09: don't compare the used lines' points from s54 (probe: s53).
-- WINDOWS-APP-GONE-AFTER-UPDATE: 1 of 187, crashed or closed not known; log compat/win-lost/job.log, film compat/film-trial/up115-Windows.mp4 (keep both).
+- WINDOWS-APP-GONE-AFTER-UPDATE: 1 of 326, crashed or closed not known; log compat/win-lost/job.log, film compat/film-trial/up115-Windows.mp4 (keep both).
 
 **After that, in this order**
 1. `bash bin/cmpold116.sh deffe82bc7d957fe1602b6be3768e7d84f24bf88 mustA`: corner-cha, holecall-*, edgebox2, mfoff, mfslab on v0.4.116 (tell the lead its ticket).
 2. docs/TESTS.md line for the short edge take once edgeshort's result is in (9092bc31 should miss, 0f18f2f7 passes); verify116b's rows.
-3. Worktree qa-bisect: delete it here and on vibe2 by name. Arm qa-nightly for 12-27; `systemd-run --unit qa-compat-loop … bin/compat-loop3.sh 0.4.117`; baseC again (`sparktakes.sh 7d4b8303 main479a8b79 baseC suites/main1224/baseC.list 1`, then first114.py); spark's loopall.sh and loopplay.sh from their -real.sh; delete branch parked/qa-update-film once its films are done (keep parked/qa-win-starts).
+3. Worktree qa-bisect stays until the 05:00 cut: the candidate's macOS CLI is built in it on ymini (old CLIs there are deleted, 12 to 8.7 GB); delete it after that here, on vibe2 and on ymini by name. Arm qa-nightly for 12-27; `systemd-run --unit qa-compat-loop … bin/compat-loop3.sh 0.4.117`; baseC again (`sparktakes.sh 7d4b8303 main479a8b79 baseC suites/main1224/baseC.list 1`, then first114.py); spark's loopall.sh and loopplay.sh from their -real.sh; delete branch parked/qa-update-film once its films are done (keep parked/qa-win-starts).
 4. Cleanup by exact names: rel117/zip and rel117/app after the published version is checked.
 
 **Rules for takes:** two versions are scored with ONE runner (9291a4b336 reads an edge's middle differently). Every Mac script sources ~/noshape-host/qaenv.sh right after env.sh.
