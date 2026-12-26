@@ -10837,6 +10837,7 @@ fn canal_corner(shape: &Shape, names: &[Name], r: f64, scale: f64) -> FResult<Op
             let sewn = k::faces_wound_right(&sewn)?;
             let sewn = if !whole || sewn.is_valid() { sewn } else { sewn.fixed(tol * 10.0)? };
             let un = k::unify_same_domain_precise(&sewn)?.shape;
+            let un = if un.is_valid() { un } else { k::hole_wires_restarted(&un)? };
             // (OCCT's other corner may still make it invalid: checked once all are canals.)
             if std::env::var_os("NOSHAPE_BLEND_DEBUG").is_some() {
                 eprintln!("canal corner: bordered {bordered} valid {} solids {} faces {} of {}", un.is_valid(), un.count(ShapeType::Solid), un.count(ShapeType::Face), shape.count(ShapeType::Face));

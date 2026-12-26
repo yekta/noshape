@@ -194,6 +194,12 @@ pub fn faces_wound_right(shape: &Shape) -> Result<Shape> {
     Shape::from_res(ffi::faces_wound_right(shape.raw()))
 }
 
+/// `shape` with the wires of a face OCCT's check refuses only because a hole touches its outline at a point started
+/// at another edge.
+pub fn hole_wires_restarted(shape: &Shape) -> Result<Shape> {
+    Shape::from_res(ffi::hole_wires_restarted(shape.raw()))
+}
+
 /// A copy of `edge` that also holds its curve on `face`'s surface when it lies on it, so a face found from a wire of such
 /// edges (`make_face_from_wire(_, false)`) is that surface; `edge` as it is otherwise.
 pub fn edge_on_face(edge: &Shape, face: &Shape) -> Result<Shape> {

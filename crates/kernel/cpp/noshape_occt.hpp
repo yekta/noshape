@@ -1063,6 +1063,7 @@ std::unique_ptr<OcShape> make_face_on_plane(const PlaneF& plane, const OcShape& 
 std::unique_ptr<OcShape> make_face_from_wire(const OcShape& wire, bool only_plane);
 std::unique_ptr<OcShape> make_face_on(const OcShape& on, const OcShape& wire);
 std::unique_ptr<OcShape> faces_wound_right(const OcShape& in);
+std::unique_ptr<OcShape> hole_wires_restarted(const OcShape& in);
 std::unique_ptr<OcShape> edge_on_face(const OcShape& edge, const OcShape& face);
 std::unique_ptr<OcShape> make_edge_on(const OcShape& on, rust::Slice<const double> pts);
 std::unique_ptr<OcShape> face_with_edge_replaced(const OcShape& on, const OcShape& old, const OcShapeList& edges);
