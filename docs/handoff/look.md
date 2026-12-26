@@ -19,53 +19,39 @@ Owns the icons, the 3D view's look and the view cube, and the new look of Docume
 
 **Context:** `grep -n` first, at most 40 lines cut at 160 characters, `git diff --stat` instead of the diff; a picture only when a script has shown that it changed.
 
-## NOW 1: landed, and what runs (nothing of mine is in the land queue)
-- On main: the screens with the mended menu coverage test (`7c556b05ee`), the 58 feature icons (`70277cf6fa`).
-- `hd` (Classic against v0.4.111, two-tone and drag marks): 30 of 52 pictures the same; release settings and the resting pages looked at differ only in version number, path and clock. **Not proven:** the Documents drags
-  (`dg-docs`, `dg-columns`), because v0.4.111 lets the button go there; they play again against `main777cfec5` inside `dg` (`win/dg/clu1` against `clu2`; mask the path, version and clock).
-- Units (don't start again; a result is there when its file is): 
-  **look-view** (clippy and tests of `agent/look-view` on ymini2 -> `view.finished`). Spark's order: design's compares until about 06:00, asi, dg. Background waits die after 2 h, the units don't.
-- When pictures are in: look at them at 200 % (only what a script shows as changed), send the lead the best 4 or 5, light and dark (his order, 03:45).
+## NOW 1: order of the lead, 08:46
+Land `agent/look-view` and `agent/look-rules` when their tests, pictures and Classic compare are clean, by 12:30 if possible (17:00 cut); then `agent/look-light`. Before/after pictures at 200 %, light and dark, of the same part.
+On main: icons (217), two tones, drag marks. Nothing of mine is in the land queue. My copies on vibe2 are deleted.
 
-## NOW 2: icons, `agent/look-asm` (217 icons): on main since 06:17 (`020c71461a`)
-- Looked at in the app at 200 %, light and dark (`asi`): toolbars, menus, lists, tabs, marks are clean. Four whole windows for the lead: `/root/look-scratch/show/icons217/`. Not covered: icons inside closed menus.
-- `asi.cmp` (Classic, main against v0.4.111), all from main, none from the icons: constraint tiles white in Classic dark (mine since 23 Dec, mended on `agent/look-view`), rows of the toolbar's dropdowns 36 px instead of
-  32 or 34.5 (design's `tool_menu_row`; in `note-look-to-design.txt`), fewer automatic Verticals (skasm's rule), a hover that no longer stays on a part.
-- The look-panels worktree is free for the next branch.
+Units (don't start again; a result is there when its file is; background waits die after 2 h, units don't), all in `/root/look-scratch`:
+- **look-b18**: 66 plays of look-view (app `bin/s14`), waits for spark's slot -> `vw.compared`, `vw.cmp`, pictures `win/vw/`.
+- **look-lr** (ymini): look-rules clippy and tests -> `lr.finished`. **look-lrb**: its app `bin/s16`, then plays `lr` -> `lr.cmp`, `lr.compared`.
+- **look-ltc**: look-light's app `bin/s15`, then plays `lt` after b18 and lrb -> `lt.cmp`, `lt.compared`.
+- **look-ml1** (ymini2, `ml.sh L1 bench`): look-light's 3D view drawn by the Mac's GPU -> `shots/L1`, frame times in `ml-L1.log`. **look-lt2** behind it: tests and clippy -> `lt2.finished`.
 
-## NOW 3: drag marks and two-tone: in the land queue since 06:30 as `c9c79e9d` (five commits, two-tone the first)
-- `dg` looked at at 200 %, light and dark: ring whole, line in the middle of the gap, label clear of both. Pictures: `/root/look-scratch/show/drag/`.
-- Classic: resting Documents pages the same but for the temp path. Documents' drags are proven by reading the code only (every changed place takes the old drawing in Classic): both comparison apps let the button go mid-drag.
+## NOW 2: `agent/look-view` (worktree look-view, 8 commits): every colour of the 3D view from the theme
+- Tests and clippy green. Left: look at the changed pictures at 200 %, judge the Classic compare, rebase, land first.
+- Known differences of main against v0.4.111, not mine: toolbar dropdown rows 36 px, fewer automatic Verticals, a hover that no longer stays.
+- Left typed on purpose: the analyses' colour scales, the purple of an assembly context's references, zebra stripes.
 
-## NOW 4: the rules on my screens, `agent/look-rules` (look-notes, five commits on design's `parked/design-scale` `657a9eac51`)
-- Lead's order of 03:45: Documents, Preferences, company settings, history, releases, Feature Studio against docs/DESIGN.md. Can land only after design's size commit.
-- Written and green (05:08, ymini2: clippy and all tests of seven crates, `rules.sh`; style guard): heights and corners on the five sizes, icons 6 px from labels, bare ✕ marks are small buttons (`close_box`), Import's kinds on
-  the tabs' ground (`tall_tabs`), no line under Feature Studio's version bars and the history page's title (`bar_edge`), workspace names in one chip (`lane_name`). Tests `every_box_of_..._stands_on_the_scale` in four crates.
-- Left: rebase when design's size commit is on main, then one app build on spark, its Classic compare and pictures at 200 %. No fades found; footer bars of 56 to 64 px are bars, not items.
-- Release's hand-made menus: design changes them itself (`menu_row`, on design-screens).
-- Shared code it touches, tell design (if below 200k): `search_end`, `page_key` (key caps now 20), `start_head` (32 and its line).
+## NOW 3: `agent/look-rules` (worktree look-notes, `3a14ebcb76`): heights, corners and popups of my screens
+- Rebased on design's sizes. Look at the release dialog's people popup (may sit 1 px off its field) and the history rows (48 / 32) at 200 %.
+- Tell design about shared code when it lands: `search_end`, `page_key`, `start_head`, `close_box`, `tall_tabs`, `lane_name`, `name_chip`, `bar_edge`; it knows `under`, `over`, `popup_under_right`.
 
-## NOW 4a: the 3D view's colours, `agent/look-view` (worktree look-view, on main of 05:15)
-- Lead's order of 05:15: hover, selection and every mark of the 3D view from the theme only. Planes are almost square already (`plane.corner` 0.015, light and dark).
-- Found and changed: picked faces, whole picked parts and a dialog's picked face (Classic's ambers, now `highlight.selected-fill`), a picked hidden part (`highlight.ghost`), a cut's hovered, picked and overlapping faces, a comparison's
-  two sides (`[view3d.compare]`), mates' and connectors' white and ink (`[view3d.mate] paper, ink`), hollow points and rings, mesh lines, interference red, picked context faces and bends, the measuring line (near black in dark).
-  Classic gives its old values through `view_look::mark` / `mark_line`; new tokens are in `classic.txt`. Axes and mate signs are now in `contrast.rs`.
-- Left typed on purpose: the analyses' colour scales (they are in their legends), the purple of an assembly context's references, black and white zebra stripes.
-- Added 05:50: the spline table beside the pointer is the shared card; Classic dark's constraint tiles (`[view3d.tile]` in classic-dark.toml and classic.txt, from v0.4.111's own dark table; of the 58 other candidates those of the 3D view are right, the rest are not checked).
-- Tests green (06:11: theme, render, scene, Part Studio, assembly). First clippy run failed (a type in `view_look.rs`, mended). Units: **look-vclip** (clippy again -> `vclip.finished`), **look-b18** (when both are green and `dg` is done: build on spark as
-  `bin/s14`, `v3/jobs-vw.txt`, `vw.cmp` -> `vw.compared`). Then look at 200 %; clean: land alone.
+## NOW 4: `agent/look-light` (worktree look-panels): new look only
+- Parts lit from the upper left like the cube (first commit: clippy and all tests of five crates green, 08:46).
+- The ground shadow has a narrow dark part where a part touches the ground (`contact` in `[view3d.light]`, second channel of the same map).
+- The view cube's names are a quarter larger, long ones shrink to the face's flat part (`solid_cube::name_size`); its outline is one shape.
+- A hovered or picked part's outline had hard steps: smooth now (`hover_outline.wgsl`, `smooth_band`), five reads a pixel as before away from it.
+- Plane names have 8 px of room on both sides. The part edges were looked at 8 times enlarged: smooth and even, left alone.
+- Spark's pictures never show the ground shadow (software renderer): judge it in `shots/L1` (before: `shots/t3`).
+- Conflicts with look-view in one place of `view_look.rs`: rebase after look-view is on main. Frame times: not slower than before, compare with docs/VIEW3D-LOOK.md "Speed".
 
-## NOW 4b: smaller
-- For design: in dark a disabled button is lighter than an enabled one (`#333336` against `#2c2c30` on `#232326`); in light `#eeeeef` against `#f3f3f4`. `agent/look-drop` meets its parked branches in up to eight files: the second to land rebases.
-- design's finds of 02:45 (`pane_switch`, `take_out`, Draft analysis panel) are in `/root/look-scratch/after-design-scale.txt`; the workflow's typed cross is Classic's only.
-- spark: `~/agents/look-next` (20 GB) goes once the pictures are approved.
-
-## NOW 5: waits for design's branches
-- Section view, Draft, Flatten and the analysis panels (`section_dialog.rs`, `draft_tool.rs`, `flatten_tool.rs`, `analysis_tools.rs`) draw their picks with design's pick boxes: take these four files from `agent/look-panels`
-  (`75ed520661`), rebased, with tests, pictures and a Classic compare, when design-screens is on main.
-- When design says `agent/design-scale` is on main: `/root/look-scratch/after-design-scale.txt` (five popup lists onto `popup_under`, history's rows and the menu rows of release-ui and start-ui onto `xs/sm/md/lg/xl`; until
-  then no newly typed heights there), the update card's small buttons, the notices button's `focus_ring`, concentric tiles.
-- List of things drawn twice: `/root/lead-scratch/design/drawn-twice-look.md`, points 1 to 17 (17: the drag marks).
+## NOW 5: waits for design
+- Until design says they are on main: `pane_switch` (release_add_source.rs, fs_import.rs), `take_out` (release_dialog.rs, release_workflow.rs). design takes `past(..)` out of ui/src/drop.rs; I leave that file alone.
+- After design-screens: Section view, Draft, Flatten and the analysis panels from `agent/look-panels` (`75ed520661`), rebased, with tests, pictures and a Classic compare; the update card's small buttons, the notices button's ring, concentric tiles.
+- design has the dark drawing toolbar. For design: in dark a disabled button is lighter than an enabled one (`#333336` against `#2c2c30`).
+- Clean-up: branch `parked/look-rules-0826`; on spark `~/agents/look-next` once the pictures are approved; `bin/s3` stays until design is done with it.
 
 ## My screens and their state
 
