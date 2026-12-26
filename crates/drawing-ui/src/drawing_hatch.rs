@@ -346,7 +346,7 @@ impl DrawingEditor {
         let editing = d.edit.is_some();
         let picked = d.sections.as_ref().is_some_and(|l| !l.is_empty());
         let none = pattern == NO_PATTERN;
-        let row = |label: &'static str, body: AnyElement| h_flex().h(px(34.)).pl(px(5.)).child(div().w(px(56.)).text_size(px(11.5)).child(label)).child(body).into_any_element();
+        let row = |label: &'static str, body: AnyElement| h_flex().h(px(noshape_ui::setting_row(34.))).pl(noshape_ui::inset(5.)).child(div().flex_none().w(px(56.)).text_size(px(11.5)).child(label)).child(if noshape_ui::floating() { div().flex_1().min_w_0().child(body).into_any_element() } else { body }).into_any_element();
         // Profile tools (live: circle ▾, rectangle ▾, spline, polygon).
         let cur = match &self.tool {
             Tool::Sketch { tool, .. } => Some(*tool),
@@ -383,10 +383,10 @@ impl DrawingEditor {
             .map(|(i, _)| {
                 crate::ui_script::mark(h_flex(), move || format!("list_row:Hatch {}", i + 1))
                     .id(("hd-profile", i))
-                    .h(px(20.))
+                    .h(noshape_ui::xs(20.))
                     .text_size(px(13.))
                     .child(div().flex_1().child(format!("Hatch {}", i + 1)))
-                    .when(!editing, |r| r.child(div().id(("hd-profile-x", i)).tooltip(crate::ui::tooltip(format!("Delete hatch {}", i + 1))).px(px(4.)).text_color(gpui_kit::rgb(0x9a9a9a)).cursor_pointer().child("×").on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                    .when(!editing, |r| r.child(div().id(("hd-profile-x", i)).tooltip(crate::ui::tooltip(format!("Delete hatch {}", i + 1))).px(px(4.)).text_color(gpui_kit::rgb(0x9a9a9a)).cursor_pointer().map(noshape_ui::take_out).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                         this.set_hatch(
                             |d| {
                                 if i < d.profiles.len() {
@@ -420,10 +420,10 @@ impl DrawingEditor {
                 .map(|(i, name)| {
                     h_flex()
                         .id(("hd-section", i))
-                        .h(px(20.))
+                        .h(noshape_ui::xs(20.))
                         .text_size(px(13.))
                         .child(div().flex_1().child(name.clone()))
-                        .child(div().id(("hd-section-x", i)).px(px(4.)).text_color(gpui_kit::rgb(0x9a9a9a)).cursor_pointer().child("×").on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                        .child(div().id(("hd-section-x", i)).px(px(4.)).text_color(gpui_kit::rgb(0x9a9a9a)).cursor_pointer().map(noshape_ui::take_out).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                             this.set_hatch(
                                 |d| {
                                     if let Some(l) = &mut d.sections
@@ -448,7 +448,8 @@ impl DrawingEditor {
             .my(px(3.))
             .px(px(6.))
             .py(px(4.))
-            .min_h(px(46.))
+            .min_h(noshape_ui::md(46.))
+            .when(noshape_ui::floating(), |d| d.justify_center())
             .rounded(px(noshape_ui::t().radius.small))
             .border_1()
             .border_color(gpui_kit::rgb(0x5da7dd))
@@ -458,7 +459,7 @@ impl DrawingEditor {
             .child(div().id("hd-profiles-cap").text_size(px(10.)).text_color(gpui_kit::rgb(0x5c6670)).when(!section_mode && !d.profiles.is_empty(), |c| c.tooltip(crate::ui::tooltip("Select or create closed profile for hatch region"))).child(if section_mode { "Hatches" } else { "Closed profiles" }))
             .children(rows);
         // Tabs ANSI | ISO | General.
-        let tabs = h_flex().mx(px(9.)).my(px(3.)).border_b_1().border_color(gpui_kit::rgb(0xe0e0e0)).map(noshape_ui::page_tabs).children(GROUPS.iter().enumerate().map(|(g, (name, _))| {
+        let tabs = h_flex().mx(px(9.)).my(px(3.)).border_b_1().border_color(gpui_kit::rgb(0xe0e0e0)).map(|d| noshape_ui::tabs_at(d, 9.)).children(GROUPS.iter().enumerate().map(|(g, (name, _))| {
             let on = g == standard;
             let tip = format!("{name} patterns");
             div()
@@ -467,7 +468,7 @@ impl DrawingEditor {
                 // (Live's runner finds it by its tooltip too: live2 drw-hatch-*-patterns.)
                 .map(|d| crate::ui_script::mark(d, || format!("button:{name} patterns")))
                 .flex_1()
-                .h(px(26.))
+                .h(noshape_ui::md(26.))
                 .flex()
                 .items_center()
                 .justify_center()
@@ -506,7 +507,10 @@ impl DrawingEditor {
                 .border_b_1()
                 .border_color(noshape_ui::rule(gpui_kit::rgb(RULE)))
                 .dropdown_caret(true)
-                .child(div().text_size(px(12.)).text_color(ink).child(pat))
+                .child(div().text_size(noshape_ui::typed_size(12.)).text_color(ink).child(pat))
+                // In line with Scale and Angle under it.
+                .when(noshape_ui::floating(), |b| b.w_full().h(noshape_ui::md(28.)).px(px(noshape_ui::t().space.sm)))
+                .map(noshape_ui::input_box)
                 .os_dropdown_menu("hd-pattern-dd", true, move |mut m, _, _| {
                     // 2 px wider than the field, 30 px rows, 1 px under it, at most 341 px tall, then it scrolls; low in the
                     // window it opens above the field (live2 hatch-list-1118).
@@ -539,13 +543,13 @@ impl DrawingEditor {
             let was_open: std::rc::Rc<std::cell::Cell<bool>> = Default::default();
             let pressed = was_open.clone();
             h_flex()
-                .w(px(188.))
+                .map(|d| if noshape_ui::floating() { d.w_full().h(noshape_ui::md(28.)) } else { d.w(px(188.)) })
                 .relative()
                 .border_b_1()
                 .border_color(noshape_ui::rule(gpui_kit::rgb(RULE)))
                 .child(canvas(move |b, _, _| probe.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full())
                 .map(noshape_ui::input_box)
-                .child(div().flex_1().child(Input::new(input).text_size(px(13.33)).text_color(gpui_kit::rgb(0x333333)).appearance(false).xsmall()))
+                .child(div().flex_1().child(Input::new(input).text_size(noshape_ui::typed_size(13.33)).text_color(gpui_kit::rgb(0x333333)).appearance(false).xsmall()))
                 .child(crate::ui_script::wrap(div().capture_any_mouse_down(move |_, _, cx| pressed.set(crate::os_ui::dropdown_open(id, cx))).child(Button::new(id).ghost().xsmall().dropdown_caret(true).on_click(move |_, window, cx| {
                     if was_open.take() {
                         return;
@@ -575,7 +579,7 @@ impl DrawingEditor {
         let swatch = {
             let ed = ed.clone();
             let current = d.color;
-            div().id("hd-color").size(px(22.)).bg(if drawing_color { gpui_kit::rgb(0x000000) } else { swatch_color }).map(|d| noshape_ui::page_swatch(d, if drawing_color { 0 } else { crate::drawing_color::rgb_hex(c) })).when(drawing_color, |e| e.cursor_not_allowed()).when(!drawing_color, |e| {
+            div().id("hd-color").size(noshape_ui::sm(22.)).bg(if drawing_color { gpui_kit::rgb(0x000000) } else { swatch_color }).map(|d| noshape_ui::page_swatch(d, if drawing_color { 0 } else { crate::drawing_color::rgb_hex(c) })).when(drawing_color, |e| e.cursor_not_allowed()).when(!drawing_color, |e| {
                 e.cursor_pointer().on_click(move |ev, window, cx| {
                     let ed = ed.clone();
                     let entries: Vec<MenuEntry> = crate::drawing_drawprops::COLORS
@@ -587,10 +591,10 @@ impl DrawingEditor {
             })
         };
         let color = h_flex()
-            .h(px(34.))
-            .pl(px(5.))
+            .h(px(noshape_ui::setting_row(34.)))
+            .pl(noshape_ui::inset(5.))
             .gap(px(8.))
-            .child(div().w(px(48.)).text_size(px(11.5)).child("Color"))
+            .child(div().flex_none().w(px(48.)).text_size(px(11.5)).child("Color"))
             .child(swatch)
             .child(crate::drawing_chrome::DrCheckbox::new("hd-dcolor").label("Drawing properties").checked(drawing_color).on_click(cx.listener(|this, v: &bool, _, cx| {
                 let v = *v;
@@ -627,7 +631,7 @@ impl DrawingEditor {
             )
             .w(px(150.))
             .h(px(100.))
-            .ml(px(45.))
+            .ml(px(noshape_ui::padded_side(45., 59.)))
         };
         let ok_disabled = if section_mode { !picked } else { d.profiles.is_empty() };
         let show_style = !section_mode || picked;
@@ -660,8 +664,8 @@ impl DrawingEditor {
                 .absolute()
                 .top(px(DIALOG_TOP))
                 .left(px(self.dialog_left()))
-                .w(px(268.))
-                .pb(px(9.))
+                .map(|d| noshape_ui::padded(d, 268., 9.))
+                .pb(px(noshape_ui::side_room(9.)))
                 .bg(pal.dialog_bg)
                 .map(noshape_ui::drawing_card)
                 .text_color(ink)
@@ -669,7 +673,7 @@ impl DrawingEditor {
                 .on_mouse_move(cx.listener(Self::pointer_off_sheet))
                 .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .child(
-                    noshape_ui::drawing_bar(30., 11.)
+                    noshape_ui::padded_header(noshape_ui::drawing_bar(30., 11.), 9.)
                         .child(noshape_ui::drawing_title(if section_mode || editing { "Edit hatch" } else { "Hatch region" }))
                         .child(
                             div()
@@ -697,7 +701,7 @@ impl DrawingEditor {
                     e.child(tabs)
                         .child(div().px(px(9.)).child(row("Pattern", pattern_btn)))
                         .when(!general && !none, |e| e.child(div().px(px(9.)).child(row("Scale", combo("hd-scale", "Scale", &d.scale, scales)))).child(div().px(px(9.)).child(row("Angle", combo("hd-angle", "Angle", &d.angle, angles)))))
-                        .when(!none, |e| e.child(div().px(px(9.)).border_b_1().border_color(noshape_ui::rule(gpui_kit::rgb(0xe0e0e0))).child(color)))
+                        .when(!none, |e| e.child(noshape_ui::padded_last(div(), 9.).border_b_1().border_color(noshape_ui::rule(gpui_kit::rgb(0xe0e0e0))).child(color)))
                         .child(div().pt(px(4.)).child(preview))
                 })
                 .into_any_element(),

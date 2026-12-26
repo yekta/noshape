@@ -210,7 +210,7 @@ impl DrawingEditor {
         let Some(TabContent::PartStudio(ps)) = session.doc.tab(d.tab).map(|t| &t.content) else { return None };
         let studio = session.doc.tab(d.tab).map(|t| t.name.clone()).unwrap_or_default();
         let part = self.sources.iter().find(|(k, _)| k.tab == d.tab).and_then(|(_, m)| d.part.as_ref().and_then(|_| m.part(d.part.as_ref())).map(|p| p.name.clone())).unwrap_or_else(|| studio.clone());
-        let row = |label: String, body: AnyElement| h_flex().h(px(30.)).px(px(10.)).gap(px(8.)).child(div().w(px(80.)).flex_none().text_size(px(12.)).child(label)).child(body).into_any_element();
+        let row = |label: String, body: AnyElement| h_flex().h(noshape_ui::md(30.)).px(px(10.)).gap(px(8.)).child(div().w(px(80.)).flex_none().text_size(px(12.)).child(label)).child(body).into_any_element();
         let mut rows: Vec<AnyElement> = Vec::new();
         // The panel's texts in reading order, for the runner's record (README "### Drawings").
         let mut texts = vec!["Change configuration".to_string(), document.clone(), branch.clone(), studio.clone()];
@@ -254,7 +254,7 @@ impl DrawingEditor {
                     texts.push(input.name.clone());
                     rows.push(
                         h_flex()
-                            .h(px(26.))
+                            .h(noshape_ui::md(26.))
                             .px(px(10.))
                             .child(crate::drawing_chrome::DrCheckbox::new(("change-config-check", i)).label(input.name.clone()).user().checked(on).on_click(cx.listener(move |this, on: &bool, _, cx| {
                                 if let Some(d) = &mut this.change_config {
@@ -281,7 +281,7 @@ impl DrawingEditor {
                 .absolute()
                 .top(px(DIALOG_TOP))
                 .left(px(self.dialog_left()))
-                .w(px(260.))
+                .map(|d| noshape_ui::padded(d, 260., 10.))
                 .pb(px(8.))
                 .bg(pal.dialog_bg)
                 .map(noshape_ui::drawing_card)
@@ -291,7 +291,7 @@ impl DrawingEditor {
                 .on_mouse_move(cx.listener(Self::pointer_off_sheet))
                 .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .child(
-                    noshape_ui::drawing_bar(28., 11.)
+                    noshape_ui::padded_header(noshape_ui::drawing_bar(28., 11.), 10.)
                         .child(noshape_ui::drawing_title("Change configuration"))
                         .child(
                             div()
@@ -305,7 +305,7 @@ impl DrawingEditor {
                 )
                 .child(div().px(px(10.)).pt(px(6.)).text_size(px(13.)).child(document))
                 .child(h_flex().px(px(10.)).gap(px(4.)).text_size(px(11.)).text_color(grey).child(crate::ui::glyph("branch", 12., grey)).child(branch))
-                .child(h_flex().h(px(36.)).mt(px(6.)).px(px(10.)).border_t_1().border_color(noshape_ui::rule(gpui_kit::rgb(0xe5e5e5))).child(div().flex_1().text_color(grey).child(studio)).child(pair))
+                .child(h_flex().h(noshape_ui::md(36.)).mt(px(6.)).px(px(10.)).border_t_1().border_color(noshape_ui::seam(gpui_kit::rgb(0xe5e5e5))).child(div().flex_1().text_color(grey).child(studio)).child(pair))
                 .children(rows)
                 .child(
                     v_flex()

@@ -594,7 +594,9 @@ impl Render for TabManager {
                     .flex_none()
                     .pl(px(if compact { 16. } else { 22. } + depth as f32 * 20.))
                     .cursor_pointer()
-                    .when(sel, |d| d.bg(pal.accent_soft).border_1().border_color(pal.accent).child(div().absolute().left_0().top_0().bottom_0().w(px(if compact { 2. } else { 6. })).bg(pal.accent)))
+                    .when(sel, |d| d.bg(pal.accent_soft))
+                    .map(noshape_ui::list_item)
+                    .when(sel && !noshape_ui::floating(), |d| d.border_1().border_color(pal.accent).child(div().absolute().left_0().top_0().bottom_0().w(px(if compact { 2. } else { 6. })).bg(pal.accent)))
                     .when(!sel, |d| d.hover(|d| d.bg(pal.panel_hover)))
                     .when(compact, |d| d.gap(px(noshape_ui::icon_gap(6.))).text_size(px(14.)).text_color(pal.text).child(crate::assets::icon(icon, 20., cx)).child(div().truncate().when(sel, |d| d.font_weight(noshape_ui::bold())).child(crate::ui::user_text(name.clone()))))
                     .when(!compact, |d| {
@@ -717,6 +719,7 @@ impl Render for TabManager {
                     .border_t_1()
                     .border_b_1()
                     .border_color(noshape_ui::rule(rgb(0xd7d7d7)))
+                    .map(noshape_ui::side_header)
                     .child(div().flex_1().text_size(px(14.)).font_weight(noshape_ui::bold()).text_color(pal.text).child("Tabs"))
                     // Live dom/panel-tab-manager-header: 30x30 search / Sort tabs / Filter tabs
                     // 6 px apart, then the bare 20 px List view / Detail view pair (inactive at
@@ -742,15 +745,15 @@ impl Render for TabManager {
                         this.show_filters = !this.show_filters;
                         cx.notify();
                     })))
-                    .child(div().id("tm-list").cursor_pointer().mr(px(3.)).when(!self.compact, |d| d.opacity(0.2)).tooltip(crate::ui::tooltip("List view")).map(|d| noshape_app_core::ui_script::mark(d, || "button:List view".into())).child(crate::assets::icon("tm-list", 20., cx)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                    .child(div().id("tm-list").cursor_pointer().mr(px(3.)).when(!self.compact, |d| d.opacity(noshape_ui::faded(0.2))).tooltip(crate::ui::tooltip("List view")).map(|d| noshape_app_core::ui_script::mark(d, || "button:List view".into())).child(crate::assets::icon("tm-list", 20., cx)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                         this.compact = true;
                         cx.notify();
                     })))
-                    .child(div().id("tm-detailed").cursor_pointer().mr(px(9.)).when(self.compact, |d| d.opacity(0.2)).tooltip(crate::ui::tooltip("Detail view")).map(|d| noshape_app_core::ui_script::mark(d, || "button:Detail view".into())).child(crate::assets::icon("tm-detailed", 20., cx)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                    .child(div().id("tm-detailed").cursor_pointer().mr(px(9.)).when(self.compact, |d| d.opacity(noshape_ui::faded(0.2))).tooltip(crate::ui::tooltip("Detail view")).map(|d| noshape_app_core::ui_script::mark(d, || "button:Detail view".into())).child(crate::assets::icon("tm-detailed", 20., cx)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                         this.compact = false;
                         cx.notify();
                     })))
-                    .child(div().id("tm-close").cursor_pointer().mr(px(5.)).map(|d| noshape_app_core::ui_script::mark(d, || "button:Close tab manager".into())).child(crate::assets::icon("close", 20., cx)).on_click(cx.listener(|_, _: &ClickEvent, _, cx| cx.emit(TabManagerEvent::Close)))),
+                    .child(div().id("tm-close").cursor_pointer().mr(noshape_ui::inset(5.)).map(|d| noshape_app_core::ui_script::mark(d, || "button:Close tab manager".into())).child(crate::assets::icon("close", 20., cx)).on_click(cx.listener(|_, _: &ClickEvent, _, cx| cx.emit(TabManagerEvent::Close)))),
             )
             // Live document/30: the search box 6 px under the header, the filter row
             // 40 px, rows from y 154.
@@ -762,7 +765,7 @@ impl Render for TabManager {
                     .gap(px(4.))
                     .flex_none()
                     .border_b_1()
-                    .border_color(pal.border)
+                    .border_color(noshape_ui::rule(pal.border))
                     .children(filters)
                     .child(div().flex_1())
                     .child(
@@ -798,7 +801,7 @@ impl Render for TabManager {
                     .joined()
                     .gap(px(3.))
                     .border_t_1()
-                    .border_color(pal.border)
+                    .border_color(noshape_ui::rule(pal.border))
                     .text_size(px(11.))
                     .text_color(pal.text_muted)
                     .child(key("tab"))
@@ -873,7 +876,7 @@ impl TabManager {
                     .cursor_pointer()
                     .text_color(if cur { pal.text } else { rgb(0x555555) })
                     .when(cur, |d| d.bg(noshape_ui::chosen(rgb(0xb2ddf6))).font_weight(noshape_ui::bold()))
-                    .map(noshape_ui::list_item)
+                    .map(noshape_ui::menu_row)
                     .when(!cur, |d| d.hover(|d| d.bg(pal.row_hover)))
                     .child(s.label())
                     .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
@@ -882,6 +885,6 @@ impl TabManager {
                     })),
             );
         }
-        deferred(anchored().position(point(b.left(), b.bottom() + px(1.))).child(list)).with_priority(1).into_any_element()
+        deferred(anchored().position(point(b.left(), b.bottom() + noshape_ui::menu_gap(1.))).child(list)).with_priority(1).into_any_element()
     }
 }

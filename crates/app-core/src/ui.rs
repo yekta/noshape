@@ -308,9 +308,14 @@ pub struct RichTooltip {
     /// The title beside the element, not under it (a text box's: live workflows-1123 06 s2, "Filter inputs" at the
     /// box's right end); the expanded tooltip still goes under it.
     beside: bool,
+    /// From the tool down to it.
+    gap: Pixels,
     /// The expanded body drawn by its owner (rich text), in place of the description's paragraphs.
     body: Option<std::rc::Rc<dyn Fn() -> AnyElement>>,
 }
+
+/// From a tool to its tooltip.
+pub const TOOL_TIP_GAP: Pixels = px(3.);
 
 /// Width of a version's tooltip with its description (live2 recheck-1119).
 const VERSION_TIP_W: f32 = 300.;
@@ -346,7 +351,7 @@ impl Render for RichTooltip {
         // Live (tooltips-1118): centred on the tool, its top 3 px under it, kept inside the page only when it would
         // leave it (a fixed 400 px centering strip snapped to the window put a left tool's short tip ~185 px off).
         let a = self.anchor;
-        let placed = if self.beside && !self.expanded { anchored().position(point(a.right() + px(3.), a.center().y - px(look.height * 0.5))) } else { anchored().anchor(Anchor::TopCenter).position(point(a.center().x, a.bottom() + px(3.))) };
+        let placed = if self.beside && !self.expanded { anchored().position(point(a.right() + TOOL_TIP_GAP, a.center().y - px(look.height * 0.5))) } else { anchored().anchor(Anchor::TopCenter).position(point(a.center().x, a.bottom() + self.gap)) };
         // Never drawn over an open context menu (QA3: a stale tooltip covered its items).
         div().when(!crate::os_menu::is_open(cx), |d| d.child(placed.snap_to_window_with_margin(TIP_MARGIN).child(content)))
     }
@@ -422,7 +427,7 @@ fn reset_tip_clock(title: &SharedString, cx: &mut App) {
 
 /// Tooltip closure for a toolbar tool (see [`RichTooltip`]); `anchor` holds
 /// the tool's last painted bounds.
-pub fn rich_tooltip(title: impl Into<SharedString>, description: impl Into<SharedString>, anchor: std::rc::Rc<std::cell::Cell<Bounds<Pixels>>>) -> impl Fn(&mut Window, &mut App) -> AnyView + 'static {
+pub fn rich_tooltip(title: impl Into<SharedString>, description: impl Into<SharedString>, anchor: std::rc::Rc<std::cell::Cell<Bounds<Pixels>>>, gap: Pixels) -> impl Fn(&mut Window, &mut App) -> AnyView + 'static {
     let title: SharedString = title.into();
     let description: SharedString = description.into();
     move |_, cx| {
@@ -444,7 +449,7 @@ pub fn rich_tooltip(title: impl Into<SharedString>, description: impl Into<Share
                 })
                 .detach();
             }
-            RichTooltip { title: title.clone(), description: description.clone(), expanded: left.is_zero(), anchor, beside: false, body: None }
+            RichTooltip { title: title.clone(), description: description.clone(), expanded: left.is_zero(), anchor, beside: false, gap, body: None }
         });
         view.into()
     }
@@ -468,7 +473,7 @@ pub fn help_tooltip(title: impl Into<SharedString>, text: impl Into<SharedString
                 });
             })
             .detach();
-            RichTooltip { title: title.clone(), description: text.clone(), expanded: false, anchor, beside: true, body: Some(body) }
+            RichTooltip { title: title.clone(), description: text.clone(), expanded: false, anchor, beside: true, gap: TOOL_TIP_GAP, body: Some(body) }
         });
         *held.borrow_mut() = Some(tip.clone());
         tip.into()
@@ -501,6 +506,8 @@ pub enum TipSide {
     Left,
     Above,
     Below,
+    /// Right of the rail at the window's left, of the strip at its right, under the toolbar: clear of the whole bar.
+    Bar(noshape_ui::TipBar),
 }
 
 /// A tooltip text read again on each frame.
@@ -588,6 +595,13 @@ impl Render for PlacedTooltip {
         let placed = match self.side {
             TipSide::Right => anchored().position(point(a.right() + px(3.) + if self.user { noshape_ui::list_tip_gap() } else { px(0.) }, mid_y)).snap_to_window(),
             TipSide::Left => anchored().anchor(Anchor::TopRight).position(point(a.left() - px(2.), mid_y)).snap_to_window_with_margin(TIP_MARGIN),
+            TipSide::Bar(bar @ noshape_ui::TipBar::Rail) => anchored().position(point(a.right() + noshape_ui::bar_tip_gap(bar, 3.), mid_y)).snap_to_window(),
+            TipSide::Bar(bar @ noshape_ui::TipBar::Strip) => {
+                anchored().anchor(Anchor::TopRight).position(point(a.left() - noshape_ui::bar_tip_gap(bar, 2.), mid_y)).snap_to_window_with_margin(TIP_MARGIN)
+            }
+            TipSide::Bar(bar @ noshape_ui::TipBar::Toolbar) => {
+                anchored().anchor(Anchor::TopCenter).position(point(a.center().x, a.bottom() + noshape_ui::bar_tip_gap(bar, 3.))).snap_to_window_with_margin(TIP_MARGIN)
+            }
             TipSide::Above => anchored().anchor(Anchor::TopCenter).position(point(a.center().x, a.top() - px(4.) - h)).snap_to_window_with_margin(TIP_MARGIN),
             // (Live cov-1120 R8: 3 px under the rollback bar's 7 px line, centred in its 26 px row.)
             TipSide::Below => anchored().anchor(Anchor::TopCenter).position(point(a.center().x, a.center().y + px(6.5))).snap_to_window_with_margin(TIP_MARGIN),
@@ -859,21 +873,6 @@ pub fn text_tool_button(id: impl Into<ElementId>, icon: &str, label: impl Into<S
     noshape_ui::tool_button(id, icon, Some(label.into()), tool_state(active)).h(px(TOOL_CELL))
 }
 
-/// A toolbar dropdown kept inside the window: it scrolls when its tools don't
-/// fit under the toolbar (the collapsed Plane group has 26 tools; on a
-/// 1280x800 screen the last ones were off the window, unreachable).
-/// Live (ui/tb-912, dom/ui-toolbar-1440-groups.json): a toolbar dropdown is
-/// capped at 75 % of the window height (`max-height: 675px` at 900) and
-/// scrolls inside it with Chrome's native scrollbar; it never flips up.
-pub fn fit_tool_menu(menu: gpui_kit::component::menu::PopupMenu, window: &Window) -> gpui_kit::component::menu::PopupMenu {
-    menu.scrollable(true).native_scrollbar(true).tool_list(true).row_inset(noshape_ui::apart(1.)).max_h(window.viewport_size().height * 0.75)
-}
-
-/// [`fit_tool_menu`] of a split tool's arrow: from the tool's left edge in the new look, the arrow's own in Classic.
-pub fn fit_split_menu(menu: gpui_kit::component::menu::PopupMenu, window: &Window) -> gpui_kit::component::menu::PopupMenu {
-    fit_tool_menu(menu, window).shift_x(px(if noshape_ui::floating() { -TOOL_CELL } else { 0. }))
-}
-
 /// The drawing toolbar's caret cell: live drawing/08 shows a filled 8 x 4 px blue
 /// triangle (`#2767ae`) there instead of the Part Studio's dark chevron.
 pub fn tool_caret_blue(id: impl Into<ElementId>, _: &App) -> Button {
@@ -890,20 +889,10 @@ pub fn tool_caret(id: impl Into<ElementId>, _: &App) -> Button {
     caret_cell(id, menu_arrow("tool-caret", 10., p().text))
 }
 
-/// A toolbar dropdown's row with the tool's 20 px full-color icon. Add `.on_click` to the result.
-pub fn menu_tool_item(name: &'static str, icon: &str, shortcut: Option<&'static str>) -> gpui_kit::component::menu::PopupMenuItem {
-    let icon = icon.to_string();
-    gpui_kit::component::menu::PopupMenuItem::element(move |_, cx| crate::ui_script::mark(noshape_ui::tool_menu_row(assets::icon(&icon, TOOL_ICON, cx), name, shortcut), || format!("menu:{name}")))
-}
-
-/// A select's text row, marked for the ui-parity runner as `menu:<name>` (live msp372-unit-swap: `{"dropdown":
-/// "Millimeter", "pick": "Inch"}`). Add `.checked` and `.on_click` to the result.
-pub fn menu_text_item(name: impl Into<SharedString>) -> gpui_kit::component::menu::PopupMenuItem {
-    let name: SharedString = name.into();
-    gpui_kit::component::menu::PopupMenuItem::element(move |_, _| {
-        let n = name.clone();
-        crate::ui_script::mark(div().child(name.clone()), move || format!("menu:{n}"))
-    })
+/// A tool in a split tool's menu ([`crate::os_ui::tool_menu`]), with its keys ("shift-f").
+pub fn tool_item(name: impl Into<SharedString>, icon: &str, keys: Option<&str>) -> crate::os_menu::OsMenuItem {
+    let keys: Vec<&str> = keys.unwrap_or_default().split(['-', '+']).filter(|k| !k.is_empty()).collect();
+    crate::os_menu::OsMenuItem::new(name).icon_name(icon).keys(&keys)
 }
 
 /// Wrap a toolbar element so it shows an Onshape tooltip.
@@ -936,13 +925,28 @@ pub fn with_tool_tooltip(id: impl Into<ElementId>, title: impl Into<SharedString
     let title: SharedString = onshape_title(&title.into()).into();
     let name = title.split(" (").next().unwrap_or_default().to_string();
     match crate::tool_text::sketch_description(&name) {
-        Some(d) => with_rich_tooltip(id, title, d, el),
+        Some(d) => with_bar_tooltip(id, title, d, el),
+        None if noshape_ui::floating() => with_tip(div().id(id).flex_none().child(el), title, TipSide::Bar(noshape_ui::TipBar::Toolbar)).into_any_element(),
         None => div().id(id).flex_none().tooltip(tooltip(title)).tooltip_show_delay(tip_delay(LIVE_TOOLBAR_TIP)).child(el).into_any_element(),
     }
 }
 
+/// [`with_rich_tooltip`] of a toolbar's button.
+pub fn with_bar_tooltip(id: impl Into<ElementId>, title: impl Into<SharedString>, description: impl Into<SharedString>, el: impl IntoElement) -> AnyElement {
+    tooltip_under(id, title, description, el, noshape_ui::bar_tip_gap(noshape_ui::TipBar::Toolbar, 3.))
+}
+
+/// A button of a bar at the window's side; Classic's tooltip stands at the pointer.
+pub fn with_side_bar_tip(el: Stateful<Div>, text: &'static str, bar: noshape_ui::TipBar) -> Stateful<Div> {
+    if noshape_ui::floating() { with_tip(el, text, TipSide::Bar(bar)) } else { el.tooltip(tooltip(text)) }
+}
+
 /// Wrap a toolbar tool so it shows the title at once and the description after 1.8 s.
 pub fn with_rich_tooltip(id: impl Into<ElementId>, title: impl Into<SharedString>, description: impl Into<SharedString>, el: impl IntoElement) -> AnyElement {
+    tooltip_under(id, title, description, el, TOOL_TIP_GAP)
+}
+
+fn tooltip_under(id: impl Into<ElementId>, title: impl Into<SharedString>, description: impl Into<SharedString>, el: impl IntoElement, gap: Pixels) -> AnyElement {
     let anchor: std::rc::Rc<std::cell::Cell<Bounds<Pixels>>> = Default::default();
     let a2 = anchor.clone();
     let title: SharedString = title.into();
@@ -955,7 +959,7 @@ pub fn with_rich_tooltip(id: impl Into<ElementId>, title: impl Into<SharedString
         .map(|d| crate::ui_script::mark(d, || format!("button:{name}")))
         .flex_none()
         .relative()
-        .tooltip(rich_tooltip(title, description, anchor))
+        .tooltip(rich_tooltip(title, description, anchor, gap))
         .tooltip_show_delay(tip_delay(LIVE_TOOLBAR_TIP))
         .child(el)
         .child(canvas(move |b, _, _| a2.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full())
@@ -1100,7 +1104,14 @@ pub fn os_checkbox_focused(id: impl Into<ElementId>, label: impl IntoElement, on
 /// A list row's height: rows are 26 px apart, a selected or hovered one filled 24 px high (live2 hm1221-userflow4 s16;
 /// 577 of its earlier shots, and 1727 fills of the assembly's: root, instance, nested, mate and folder rows).
 pub fn list_band<E: Styled>(row: E) -> E {
-    row.h(px(row_h() - 2.)).my(px(1.)).rounded(px(noshape_ui::t().row.radius))
+    let row = row.rounded(px(noshape_ui::t().row.radius));
+    // The gap between two fills belongs to the rows: the pointer never falls between them.
+    if noshape_ui::floating() { noshape_ui::apart_down(row.h(px(row_h())), 0.) } else { row.h(px(row_h() - 2.)).my(px(1.)) }
+}
+
+/// From a list row's edge to its fill's, inside the row.
+pub fn band_edge() -> Pixels {
+    if noshape_ui::floating() { noshape_ui::apart(0.) } else { px(0.) }
 }
 
 /// The line under a related row, also a selected one.
@@ -1247,6 +1258,16 @@ pub fn glyph(name: &str, size: f32, color: impl Into<Hsla>) -> Svg {
     let side = close_mark(name, size);
     let color = if one_help_mark(name) { noshape_ui::paint(noshape_ui::t().form.foot.help) } else { color.into() };
     svg().path(assets::icon_path(name)).size(px(side)).m(px((size - side).max(0.) / 2.)).flex_none().text_color(color)
+}
+
+/// The "?" at the foot of a dialog or panel, `grey` in Classic.
+pub fn help_mark(grey: u32) -> Div {
+    div().size(px(14.)).rounded_full().flex().items_center().justify_center().child(glyph("help-dot", 15.6, crate::theme::help_dot(grey)))
+}
+
+/// A [`help_mark`] whose disc Classic draws itself.
+pub fn help_mark_or(own: Div) -> Div {
+    if noshape_ui::floating() { help_mark(0) } else { own }
 }
 
 /// The new look has one help mark for every dialog, panel and bar: one size, one grey.
@@ -1782,6 +1803,23 @@ mod tests {
     // `super::*` brings gpui's `test` attribute (via gpui_kit), which would
     // shadow the built-in one and expand forever.
     use super::*;
+
+    /// The new look's rows meet and draw their fills apart; Classic's stand apart, 26 px from one to the next.
+    #[::core::prelude::v1::test]
+    fn a_list_rows_gap_is_part_of_it() {
+        let style = || list_band(div()).style().clone();
+        for theme in ["light", "dark"] {
+            noshape_theme::scoped(noshape_theme::shipped(theme).unwrap(), || {
+                let style = style();
+                assert_eq!(style.size.height, Some(px(noshape_ui::t().size.md.height).into()), "{theme}");
+                assert_eq!((style.margin.top, style.shape_inset.height), (None, Some(noshape_ui::apart(0.))), "{theme}");
+            });
+        }
+        noshape_theme::scoped(noshape_theme::shipped("classic-light").unwrap(), || {
+            let style = style();
+            assert_eq!((style.size.height, style.margin.top, style.margin.bottom), (Some(px(24.).into()), Some(px(1.).into()), Some(px(1.).into())));
+        });
+    }
 
     #[::core::prelude::v1::test]
     fn the_new_look_has_one_help_mark_and_classic_each_dialogs_own() {

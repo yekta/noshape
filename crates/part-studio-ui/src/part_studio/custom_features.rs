@@ -9,9 +9,7 @@
 
 use super::PartStudioView;
 use crate::select_item::{PanelMode, PanelSetup, SelectItemEvent, SelectItemPanel};
-use crate::os_menu::OsContextMenuExt as _;
-use gpui_kit::component::h_flex;
-use gpui_kit::component::menu::{DropdownMenu as _, PopupMenuItem};
+use crate::os_menu::{OsContextMenuExt as _, OsMenuItem};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 use noshape_ops::prefs::CustomTool;
@@ -239,46 +237,30 @@ impl PartStudioView {
         crate::ui::tool_group(
             "tg-add-custom",
             main,
-            crate::ui::tool_caret("tbm-add-custom", cx)
-                .dropdown_menu(move |mut menu, window, _| {
-                    menu = crate::ui::fit_split_menu(menu.min_w(px(180.)), window);
-                    for f in mine.iter() {
-                        let v = view.clone();
-                        let (id, name) = (f.type_id.clone(), f.name.clone());
-                        let (rv, rid) = (view.clone(), f.type_id.clone());
-                        menu = menu.item(
-                            PopupMenuItem::element(move |_, _| {
-                                let n = name.clone();
-                                let (rv, rid) = (rv.clone(), rid.clone());
-                                // Right-click › Remove (lead's live check 11-09), as on the face.
-                                let row = h_flex()
-                                    .id(SharedString::from(format!("my-custom-{rid}")))
-                                    .h(px(32.))
-                                    .flex_1()
-                                    .gap(px(4.))
-                                    .child(div().w(px(30.)).flex_none().flex().items_center().justify_center().child(crate::ui::initials_icon(&name)))
-                                    .child(div().flex_1().text_size(px(14.)).child(name.clone()))
-                                    .os_context_menu(move |m, _, cx| my_feature_menu(m, rv.clone(), rid.clone(), cx));
-                                crate::ui_script::mark(row, move || format!("menu:{n}"))
+            crate::os_ui::tool_menu(crate::ui::tool_caret("tbm-add-custom", cx), false, move |mut menu, _, _| {
+                for f in mine.iter() {
+                    let (v, rv) = (view.clone(), view.clone());
+                    let (id, rid) = (f.type_id.clone(), f.type_id.clone());
+                    menu = menu
+                        .item(OsMenuItem::new(f.name.clone()).initials(&f.name).on_click(move |_, window, cx| {
+                            v.update(cx, |this, cx| {
+                                if let Some(t) = noshape_model::features::get(&id) {
+                                    this.ui.toolbar_faces.insert(ADD_CUSTOM_FACE, t.id);
+                                }
+                                this.start_feature(&id, window, cx)
                             })
-                                .on_click(move |_, window, cx| {
-                                    v.update(cx, |this, cx| {
-                                        if let Some(t) = noshape_model::features::get(&id) {
-                                            this.ui.toolbar_faces.insert(ADD_CUSTOM_FACE, t.id);
-                                        }
-                                        this.start_feature(&id, window, cx)
-                                    })
-                                }),
-                        );
-                    }
-                    let v = view.clone();
-                    menu.item(crate::ui::menu_tool_item("Add custom features", "add-custom-features", None).on_click(move |_, window, cx| {
-                        v.update(cx, |this, cx| {
-                            this.ui.toolbar_faces.remove(ADD_CUSTOM_FACE);
-                            this.open_add_custom_features(window, cx)
-                        })
-                    }))
-                })
+                        }))
+                        // Right-click › Remove (lead's live check 11-09), as on the face.
+                        .right_click(move |m, _, cx| my_feature_menu(m, rv.clone(), rid.clone(), cx));
+                }
+                let v = view.clone();
+                menu.item(crate::ui::tool_item("Add custom features", "add-custom-features", None).on_click(move |_, window, cx| {
+                    v.update(cx, |this, cx| {
+                        this.ui.toolbar_faces.remove(ADD_CUSTOM_FACE);
+                        this.open_add_custom_features(window, cx)
+                    })
+                }))
+            })
                 .map(|c| crate::ui_script::wrap(c.into_any_element(), || "caret:Add custom features".into())),
         )
         .into_any_element()

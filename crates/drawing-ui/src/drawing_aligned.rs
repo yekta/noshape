@@ -225,11 +225,11 @@ impl DrawingEditor {
                 .border_1()
                 .border_color(gpui_kit::rgb(if active { 0x1b5faa } else { 0xdddddd }))
                 .bg(gpui_kit::rgb(if active { 0xdbf1fa } else { 0xffffff }))
-                .map(noshape_ui::input_box)
+                .map(|e| noshape_ui::pane_picks(e, active))
                 .when(!done, |e| e.child(div().text_size(px(12.)).text_color(caption).child(title)))
                 .when(done, |e| {
                     e.child(div().text_size(px(10.)).text_color(caption).child(title))
-                        .child(h_flex().pt(px(2.)).child(div().flex_1().text_size(px(13.33)).text_color(ink).child("Point")).child(div().text_size(px(14.)).text_color(gpui_kit::rgb(0x999999)).child("×")))
+                        .child(h_flex().pt(px(2.)).child(div().flex_1().text_size(px(13.33)).text_color(ink).child("Point")).child(div().text_size(px(14.)).text_color(gpui_kit::rgb(0x999999)).map(noshape_ui::take_out)))
                 })
                 .into_any_element()
         };
@@ -260,15 +260,15 @@ impl DrawingEditor {
                 .absolute()
                 .top(px(DIALOG_TOP))
                 .left(px(self.dialog_left()))
-                .w(px(229.))
                 .bg(pal.dialog_bg)
+                .map(|d| noshape_ui::drawing_room(d, 229., 3.))
                 .map(noshape_ui::drawing_card)
                 .text_color(pal.text)
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .on_mouse_move(cx.listener(Self::pointer_off_sheet))
                 .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .child(
-                    noshape_ui::drawing_header()
+                    noshape_ui::padded_header(noshape_ui::drawing_header(), 3.)
                         .child(noshape_ui::drawing_title("Aligned section view"))
                         // ✓ once the three points are picked.
                         .child(
@@ -333,14 +333,14 @@ impl DrawingEditor {
                                     .id("da-exclude")
                                     .mx(px(4.))
                                     .my(px(3.))
-                                    .h(px(24.))
+                                    .h(noshape_ui::md(24.))
                                     .px(px(6.))
                                     .flex()
                                     .items_center()
                                     .text_size(px(12.))
                                     .border_1()
                                     .border_color(if picking { pal.accent } else { gpui_kit::rgb(0xd3d7d9) })
-                                    .when(picking, |d| d.bg(gpui_kit::rgb(0xe8f1fb)))
+                                    .when(picking, |d| d.bg(gpui_kit::rgb(0xe8f1fb))).map(|d| noshape_ui::pane_picks(d, picking))
                                     .cursor_pointer()
                                     .child(if n_excl == 0 { "Select parts".to_string() } else { format!("{n_excl} part{}", if n_excl == 1 { "" } else { "s" }) })
                                     .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
@@ -353,7 +353,7 @@ impl DrawingEditor {
                         })
                         // Cut from section: the parent is a section view.
                         .when(section_parent, |e| {
-                            e.child(div().h(px(30.)).px(px(4.)).flex().items_center().child(crate::drawing_chrome::DrCheckbox::new("da-cut-from").native().label("Cut from section").checked(cut_from).on_click(cx.listener(|this, v: &bool, _, cx| {
+                            e.child(div().h(noshape_ui::md(30.)).px(px(4.)).flex().items_center().child(crate::drawing_chrome::DrCheckbox::new("da-cut-from").native().label("Cut from section").checked(cut_from).on_click(cx.listener(|this, v: &bool, _, cx| {
                                 if let Some(d) = &mut this.aligned_dlg {
                                     d.cut_from = *v;
                                 }
@@ -361,7 +361,7 @@ impl DrawingEditor {
                             }))))
                         })
                         .child(
-                            div().h(px(30.)).px(px(4.)).flex().items_center().child(
+                            div().h(noshape_ui::md(30.)).px(px(4.)).flex().items_center().child(
                                 crate::drawing_chrome::DrCheckbox::new("da-cut-only").native().label("Show cut geometry only").checked(check_on).on_click(cx.listener(|this, v: &bool, _, cx| {
                                     if let Some(d) = &mut this.aligned_dlg {
                                         d.cut_only = *v;

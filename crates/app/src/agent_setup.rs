@@ -296,7 +296,7 @@ fn show(setup: Rc<RefCell<Setup>>, env: Env, window: &mut Window, cx: &mut App) 
                 .min_h(px(26.))
                 .gap(px(8.))
                 .when(toggles, |d| d.cursor_pointer())
-                .child(div().when(!toggles, |d| d.opacity(0.5)).child(os::checkbox_box(shown_on)))
+                .child(div().when(!toggles, |d| d.opacity(noshape_ui::faded(0.5))).child(os::checkbox_box(shown_on)))
                 .child(div().flex_none().font_weight(FontWeight::SEMIBOLD).child(r.label.clone()))
                 .child(div().min_w_0().text_color(if r.check == Check::Failed { pal.error } else { pal.text_muted }).child(r.status.clone()))
                 .on_click(move |_, window, _| {
@@ -329,7 +329,7 @@ fn show(setup: Rc<RefCell<Setup>>, env: Env, window: &mut Window, cx: &mut App) 
                     .child(list)
                     .when(none_found, |d| d.child(noshape_ui::empty_line(div().text_color(pal.text_muted)).child("No coding agent found (Claude Code, Codex CLI, Claude Desktop). Install one, then use Help › Connect to coding agents…"))),
             )
-            .footer(os::modal_footer().child(os::modal_ok(div().when(ok_pale, |d| d.opacity(0.4)).child(os::primary_button("ok", ok_label)))).children(cancel))
+            .footer(os::modal_footer().child(os::modal_ok(div().child(os::dimmed(os::primary_button("ok", ok_label), ok_pale)))).children(cancel))
             .on_ok(move |_, window, cx| {
                 let phase = setup2.borrow().phase;
                 match phase {

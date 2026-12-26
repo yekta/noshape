@@ -12367,6 +12367,8 @@ mod feel;
 mod bspline;
 #[path = "new_look_tests.rs"]
 mod new_look_tests;
+#[path = "classic_menu_tests.rs"]
+mod classic_menu_tests;
 #[path = "hover_matrix_tests.rs"]
 mod hover_matrix;
 #[path = "snap_matrix_tests.rs"]

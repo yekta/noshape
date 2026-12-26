@@ -251,7 +251,7 @@ impl DrawingEditor {
             row = row.child(
                 div()
                     .id(SharedString::from(format!("dr-mini-{name}")))
-                    .size(px(30.))
+                    .size(noshape_ui::md(30.))
                     .m(px(2.))
                     .flex()
                     .items_center()
@@ -353,9 +353,7 @@ impl DrawingEditor {
         div()
             .id("dr-measure")
             .debug_selector(|| "dr-measure".into())
-            .absolute()
-            .right_0()
-            .bottom_0()
+            .map(noshape_ui::corner_tool)
             .occlude()
             .tooltip(crate::ui::tooltip("Measure ([)"))
             .child(crate::ui::icon_button("dr-measure-btn", "measure", 30., self.measure.is_some(), cx).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.toggle_measure(cx))))
@@ -392,7 +390,7 @@ impl DrawingEditor {
         let results = (!rows.is_empty()).then(|| {
             let labels = rows.iter().fold(v_flex().items_end().pl(px(10.)), |c, (k, _)| c.child(format!("{k}:")));
             let values = rows.iter().fold(v_flex(), |c, (_, v)| c.child(v.clone()));
-            v_flex().px(px(8.)).pt(px(4.)).pb(px(6.)).text_size(px(noshape_ui::t().drawing_dialog.text)).child(div().child("Measurements (Projected geometry)")).child(h_flex().gap(px(8.)).child(labels).child(values))
+            v_flex().px(noshape_ui::inset(8.)).pt(px(4.)).pb(px(6.)).text_size(px(noshape_ui::t().drawing_dialog.text)).child(div().child("Measurements (Projected geometry)")).child(h_flex().gap(px(8.)).child(labels).child(values))
                 .when_some(relation, |c, r| c.child(div().pt(px(18.)).child(format!("Relation: {r}"))))
         });
         // Live2 wake-1118 (mu1c.png, mu-mm-units.png): live's fixed order, the drawing's own unit suffixed "(Drawing)"
@@ -402,7 +400,7 @@ impl DrawingEditor {
         let current = self.measure_unit.unwrap_or(own);
         let unit = labels[current].clone();
         let ed = cx.entity();
-        let units = Button::new("measure-unit").label(unit.clone()).ghost().small().w_full().dropdown_caret(true).tooltip("Units").os_dropdown_menu("measure-unit-dd", true, move |mut m, _, _| {
+        let units = Button::new("measure-unit").label(unit.clone()).ghost().small().w_full().dropdown_caret(true).tooltip("Units").map(noshape_ui::input_box).os_dropdown_menu("measure-unit-dd", true, move |mut m, _, _| {
             for (i, l) in labels.iter().enumerate() {
                 let e = ed.clone();
                 m = m.item(crate::os_menu::OsMenuItem::new(l.clone()).checked(i == current).on_click(move |_, _, cx| {
@@ -415,7 +413,7 @@ impl DrawingEditor {
             m
         });
         let dual = self.measure_dual;
-        let dual_box = div().h(px(26.)).px(px(4.)).flex().items_center().child(crate::drawing_chrome::DrCheckbox::new("measure-dual").label("Show dual unit").checked(dual).on_click(cx.listener(|this, v: &bool, _, cx| {
+        let dual_box = div().h(px(26.)).px(noshape_ui::inset(4.)).flex().items_center().child(crate::drawing_chrome::DrCheckbox::new("measure-dual").label("Show dual unit").checked(dual).on_click(cx.listener(|this, v: &bool, _, cx| {
             this.measure_dual = *v;
             cx.notify();
         })));
@@ -427,15 +425,15 @@ impl DrawingEditor {
                 .absolute()
                 .top(px(DIALOG_TOP))
                 .left(px(self.dialog_left()))
-                .w(px(220.))
                 .bg(pal.dialog_bg)
+                .map(|d| noshape_ui::drawing_room(d, 220., 3.))
                 .map(noshape_ui::drawing_card)
                 .text_color(pal.text)
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .on_mouse_move(cx.listener(Self::pointer_off_sheet))
                 .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .child(
-                    noshape_ui::drawing_header()
+                    noshape_ui::padded_header(noshape_ui::drawing_header(), 3.)
                         .child(noshape_ui::drawing_title("Measure"))
                         .child(div().id("measure-close").map(noshape_ui::drawing_cancel).cursor_pointer().child(crate::drawing_chrome::cancel_x(cx)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.toggle_measure(cx)))),
                 )

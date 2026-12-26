@@ -52,7 +52,7 @@ impl DrawingEditor {
         let mut rows = v_flex().p(px(6.)).joined().gap(px(2.));
         for (i, (f, name)) in list.into_iter().enumerate() {
             let on = d.picked.contains(&f);
-            rows = rows.child(h_flex().h(px(24.)).child(crate::drawing_chrome::DrCheckbox::new(("vs-sketch", i)).user().label(name).checked(on).on_click(cx.listener(move |this, v: &bool, _, cx| {
+            rows = rows.child(h_flex().h(noshape_ui::md(24.)).child(crate::drawing_chrome::DrCheckbox::new(("vs-sketch", i)).user().label(name).checked(on).on_click(cx.listener(move |this, v: &bool, _, cx| {
                 if let Some(d) = &mut this.view_sketches {
                     d.picked.retain(|x| *x != f);
                     if *v {
@@ -65,14 +65,9 @@ impl DrawingEditor {
         let header_btn = |id: &'static str, accept: bool, cx: &mut Context<Self>| {
             div()
                 .id(id)
-                .w(px(28.))
-                .h(px(27.))
-                .flex()
-                .items_center()
-                .justify_center()
+                .map(|d| if accept { noshape_ui::drawing_accept(d, false) } else { noshape_ui::drawing_cancel(d) })
                 .cursor_pointer()
-                .when(accept, |e| e.bg(gpui_kit::rgb(0x009500)).child(crate::drawing_chrome::ok_check(18.)))
-                .when(!accept, |e| e.child(crate::drawing_chrome::cancel_x(cx)))
+                .child(if accept { crate::drawing_chrome::ok_check(18.) } else { crate::drawing_chrome::cancel_x(cx) })
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.close_view_sketches(accept, cx)))
         };
         Some(
@@ -81,15 +76,15 @@ impl DrawingEditor {
                 .absolute()
                 .top(px(DIALOG_TOP))
                 .left(px(self.dialog_left()))
-                .w(px(240.))
                 .bg(pal.dialog_bg)
+                .map(|d| noshape_ui::drawing_room(d, 240., 6.))
                 .map(noshape_ui::drawing_card)
                 .text_color(pal.text)
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .on_mouse_move(cx.listener(Self::pointer_off_sheet))
                 .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .child(
-                    noshape_ui::drawing_header()
+                    noshape_ui::padded_header(noshape_ui::drawing_header(), 6.)
                         .child(noshape_ui::drawing_title("Show/hide sketches"))
                         .child(header_btn("vs-ok", true, cx))
                         .child(header_btn("vs-cancel", false, cx)),

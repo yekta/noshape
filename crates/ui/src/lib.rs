@@ -49,14 +49,14 @@ pub use dimension::*;
 pub use drawing::*;
 pub use empty::*;
 pub use field::{chip, dropdown_field, field, field_text, labelled, selection_field};
-pub use drop::{ListDropLine, drag_pill, drop_edge, drop_into, drop_line, list_drop_line, pill_below};
+pub use drop::{ListDropLine, drag_pill, drop_edge, drop_into, drop_line, drops_above, drops_before, list_drop_line, pill_below};
 pub use finder::*;
 pub use focus::{cell_editor, cell_frame, cell_frame_in, focus_ring, shadow_ring, shadow_underline};
 pub use form::*;
 pub use ground::{Behind, behind, ground, ground_fill};
 pub use icon::{Glyph, glyph};
 pub use measure::*;
-pub use menu::{key_fill, menu, menu_frame, menu_frame_ends, menu_item, menu_line, menu_line_height, menu_row_corner, menu_separator, popup_menu_look, select_box, select_focus, shortcut, tool_menu_row};
+pub use menu::{key_fill, menu, menu_columns, menu_frame, menu_frame_ends, menu_item, menu_keys, menu_line, menu_line_height, menu_row_box, menu_row_corner, menu_row_icon, menu_separator, popup_menu_look, select_box, select_focus, shortcut, window_room};
 pub use modal::*;
 pub use page::*;
 pub use panel::{dialog, dialog_header, panel, rail_button, toolbar, toolbar_separator};
@@ -71,7 +71,7 @@ pub use title_bar::*;
 pub use toggle::*;
 pub use tooltip::*;
 
-use gpui_kit::{AbsoluteLength, BoxShadow, DefiniteLength, Div, FontWeight, Hsla, Length, Pixels, Styled, div, point, px};
+use gpui_kit::{AbsoluteLength, BoxShadow, DefiniteLength, Div, FontWeight, Hsla, InteractiveElement as _, Length, Pixels, Stateful, Styled, div, point, px};
 pub use noshape_theme::{scoped, shipped};
 use noshape_theme::{Color, Shadow, ShadowLayer, Step, Theme};
 
@@ -231,6 +231,11 @@ pub fn corner(own: f32) -> Pixels {
     px(own.max(t().radius.least))
 }
 
+/// The rounding of an [`sm`] item that is only drawn under the pointer or while on, `own` in Classic.
+pub fn sm_corner(own: f32) -> Pixels {
+    tall(t().size.sm.radius, own)
+}
+
 fn tall(step: f32, own: f32) -> Pixels {
     px(if floating() { step } else { own })
 }
@@ -326,7 +331,25 @@ pub fn icon_square<E: Styled>(button: E, width: f32, height: f32) -> E {
         return button.w(px(width)).h(px(height));
     }
     let step = &t().size.sm;
-    button.size(px(step.height)).rounded(px(step.radius))
+    button.flex().items_center().justify_center().size(px(step.height)).rounded(px(step.radius))
+}
+
+/// A button that is only an icon and that Classic leaves bare: it answers the pointer as every other small button.
+pub fn quiet_icon(button: Stateful<Div>) -> Stateful<Div> {
+    if !floating() {
+        return button;
+    }
+    let hover = paint(t().state.hover);
+    icon_square(button, 0., 0.).hover(move |d| d.bg(hover))
+}
+
+/// [`quiet_icon`] for a button that has a control's height and its own width.
+pub fn quiet_box(button: Stateful<Div>) -> Stateful<Div> {
+    if !floating() {
+        return button;
+    }
+    let hover = paint(t().state.hover);
+    button.rounded(px(t().size.md.radius)).hover(move |d| d.bg(hover))
 }
 
 /// The opacity of something that can't be used, faded to `own` in Classic.

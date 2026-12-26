@@ -23,6 +23,7 @@ use crate::theme::p;
 use gpui_kit::component::input::{InputState, TextareaState};
 use gpui_kit::component::v_flex;
 use gpui_kit::*;
+use gpui_kit::prelude::FluentBuilder as _;
 use glam::DVec3;
 use noshape_model::document::{TabContent, TabId};
 use noshape_model::assembly::eval::AssemblyEvaluator;
@@ -2637,8 +2638,8 @@ impl DrawingEditor {
         use crate::cached_slice::Slice;
         let me = cx.entity();
         // The slices render on their own: light too (qa DARK-DRAWING-TOOLBAR).
-        let toolbar = Slice::new(&me, |this, window, cx| gpui_kit::with_light_colors(|| this.render_toolbar(window, cx)), cx);
-        let panel = Slice::new(&me, |this, _, cx| gpui_kit::with_light_colors(|| div().size_full().relative().children(this.render_panel(cx)).into_any_element()), cx);
+        let toolbar = Slice::new(&me, |this, window, cx| light_editor(|| this.render_toolbar(window, cx)), cx);
+        let panel = Slice::new(&me, |this, _, cx| light_editor(|| div().size_full().relative().children(this.render_panel(cx)).into_any_element()), cx);
         // Undo state comes from the document.
         for s in [&toolbar, &panel] {
             Slice::observing(s, &self.doc, cx);
@@ -2653,8 +2654,24 @@ impl Render for DrawingEditor {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         // Live (dk-950): in dark mode only the shell is dark; the drawing's
         // toolbar, canvas, sheet and panels stay in the light theme.
-        LightScope(gpui_kit::with_light_colors(|| self.render_light(window, cx)))
+        // In the new look only the paper stays light, with what is written on it (docs/DESIGN.md).
+        if noshape_ui::floating() { self.render_editor(window, cx) } else { LightScope(gpui_kit::with_light_colors(|| self.render_editor(window, cx))).into_any_element() }
     }
+}
+
+/// `build` in the light theme where the whole editor stays light.
+fn light_editor<R>(build: impl FnOnce() -> R) -> R {
+    if noshape_ui::floating() { build() } else { gpui_kit::with_light_colors(build) }
+}
+
+/// What `build` lays on the paper, light in every theme.
+fn on_paper<E: IntoIterator<Item = AnyElement>>(build: impl FnOnce() -> E) -> Vec<LightScope> {
+    gpui_kit::with_light_colors(|| build().into_iter().map(LightScope).collect())
+}
+
+/// The ground of a field or a head typed as white into a drawing's panels.
+pub(crate) fn panel_ground() -> Rgba {
+    if noshape_ui::floating() { p().panel } else { crate::theme::light().panel }
 }
 
 /// Lays out, prepaints and paints its child with hex colours unthemed: the
@@ -2696,7 +2713,7 @@ impl Element for LightScope {
 }
 
 impl DrawingEditor {
-    fn render_light(&mut self, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
+    fn render_editor(&mut self, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
         // A closed view dialog took the focus with it (its fields): the sheet
         // takes it back, so shortcuts work at once (qa5 D5; live keeps them).
         if window.focused(cx).is_none() || (self.first_field.is_focused(window) && self.view_props.is_none() && self.move_sheet.is_none()) {
@@ -2831,20 +2848,21 @@ impl DrawingEditor {
                     None => el.top_0().left_0().size_full(),
                 })
             }))
+            .children(noshape_ui::view_shade())
             .child(self.sheets_toggle(0., cx))
             .children(sheet_chips)
             .child(status)
-            .children(self.render_note_inplace(cx))
-            .children(self.render_field_tip())
+            .children(on_paper(|| self.render_note_inplace(cx)))
+            .children(on_paper(|| self.render_field_tip()))
             .children(self.render_sketch_dim_box(cx))
-            .children(self.render_cell_inplace(cx))
-            .children(self.render_rotate_label())
-            .children(self.render_select_box())
-            .children(self.render_rotate_guide())
+            .children(on_paper(|| self.render_cell_inplace(cx)))
+            .children(on_paper(|| self.render_rotate_label()))
+            .children(on_paper(|| self.render_select_box()))
+            .children(on_paper(|| self.render_rotate_guide()))
             .children(self.render_cell_panel(cx))
             .child(panel)
             .children(self.render_view_props(cx))
-            .children(self.render_zoom_window())
+            .children(on_paper(|| self.render_zoom_window()))
             .children(self.render_shortcut_toolbar(cx))
             .children(self.render_measure(cx))
             .child(self.render_measure_button(cx))
@@ -2888,7 +2906,7 @@ impl DrawingEditor {
             .children(self.render_painter(cx))
             .children(self.render_inspection_dlg(cx))
             .children(self.render_hatch_dlg(cx))
-            .children(self.render_sketch_glyphs(window, cx))
+            .children(on_paper(|| self.render_sketch_glyphs(window, cx)))
             .children(self.render_right_panel(window, cx))
             .child(self.render_panel_strip(cx))
             .children(self.render_insert_view_panel(cx))
@@ -2978,8 +2996,8 @@ impl DrawingEditor {
             .child({
                 // The open Sheets panel lies over the canvas (live2 shortcuts-1118: Ctrl+S leaves the sheet where it
                 // is); the closed one's sheet chips are on the canvas.
-                let canvas_el = canvas_el.h_full().min_w_0().border_t_1().border_color(pal.border);
-                gpui_kit::component::h_flex().flex_1().min_h_0().relative().child(canvas_el).children(sheet_bar)
+                let canvas_el = canvas_el.h_full().min_w_0().when(!noshape_ui::floating(), |d| d.border_t_1().border_color(pal.border));
+                gpui_kit::component::h_flex().flex_1().min_h_0().relative().children(noshape_ui::corner_shade()).child(canvas_el).children(sheet_bar)
             })
             .children(self.render_tool_help())
             .into_any_element()

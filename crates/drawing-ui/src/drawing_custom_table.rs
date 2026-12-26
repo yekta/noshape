@@ -425,14 +425,14 @@ impl DrawingEditor {
         };
         let studios = self.drawing_studios(d.studio.filter(|_| d.external.is_none()), cx);
         let studio_name = d.external.clone().or_else(|| d.studio.and_then(|s| studios.iter().find(|x| x.0 == s)).map(|s| s.1.clone()));
-        let row = |label: &'static str, body: AnyElement| h_flex().min_h(px(28.)).px(px(8.)).child(div().w(px(90.)).flex_none().text_size(px(12.)).child(label)).child(div().flex_1().min_w_0().child(body)).into_any_element();
+        let row = |label: &'static str, body: AnyElement| h_flex().min_h(noshape_ui::sm(28.)).px(px(8.)).child(div().w(px(90.)).flex_none().text_size(px(12.)).child(label)).child(div().flex_1().min_w_0().child(body)).into_any_element();
         // A select: label ▾ with a natural-width list (live custom-tables-02).
         type Set = std::rc::Rc<dyn Fn(&mut DrawingEditor, &mut Context<DrawingEditor>)>;
         // (Marked as the runner picks a select by what it shows: `{"dropdown": "Top to bottom"}`.)
         let select = |id: &'static str, label: String, items: Vec<(String, bool, Set)>| {
             let ed = ed.clone();
             let mark = format!("dropdown:{label}");
-            Button::new(id).child(div().min_w_0().truncate().text_size(px(13.33)).child(label)).map(move |b| crate::ui_script::mark(b, move || mark.clone())).ghost().xsmall().w_full().dropdown_caret(true).border_b_1().border_color(noshape_ui::rule(gpui_kit::rgb(0xdddddd))).rounded(px(0.)).os_dropdown_menu(SharedString::from(format!("{id}-dd")), true, move |mut m, _, _| {
+            Button::new(id).child(div().min_w_0().truncate().text_size(px(13.33)).child(label)).map(move |b| crate::ui_script::mark(b, move || mark.clone())).ghost().xsmall().w_full().dropdown_caret(true).border_b_1().border_color(noshape_ui::rule(gpui_kit::rgb(0xdddddd))).rounded(px(0.)).map(noshape_ui::input_box).os_dropdown_menu(SharedString::from(format!("{id}-dd")), true, move |mut m, _, _| {
                 for (l, on, f) in &items {
                     let (e, f) = (ed.clone(), f.clone());
                     m = m.item(crate::os_menu::OsMenuItem::new(l.clone()).checked(*on).on_click(move |_, _, cx| e.update(cx, |t, cx| f(t, cx))));
@@ -466,7 +466,7 @@ impl DrawingEditor {
                 div()
                     .id(("ct-corner", i))
                     .debug_selector(move || format!("ct-corner-{i}"))
-                    .size(px(26.))
+                    .size(noshape_ui::sm(26.))
                     .relative()
                     .flex()
                     .items_center()
@@ -475,7 +475,7 @@ impl DrawingEditor {
                     .border_1()
                     .border_color(gpui_kit::rgb(if on { 0xc8c8c8 } else { 0xd3d7d9 }))
                     .map(|d| noshape_ui::page_tile(d, on))
-                    .when(on, |e| e.bg(gpui_kit::rgb(0xe6e6e6)).child(div().absolute().left_0().right_0().bottom_0().h(px(2.)).bg(pal.accent)))
+                    .when(on && !noshape_ui::floating(), |e| e.bg(gpui_kit::rgb(0xe6e6e6)).child(div().absolute().left_0().right_0().bottom_0().h(px(2.)).bg(pal.accent)))
                     .child(crate::ui::glyph("table", 20., ink))
                     .child(div().absolute().size(px(4.)).rounded_full().bg(ink).when(top, |e| e.top(px(1.))).when(!top, |e| e.bottom(px(1.))).when(left, |e| e.left(px(1.))).when(!left, |e| e.right(px(1.))))
                     .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
@@ -507,12 +507,13 @@ impl DrawingEditor {
                 .gap(px(4.))
                 .border_1()
                 .border_color(gpui_kit::rgb(0xcccccc))
-                .bg(crate::theme::light().panel)
+                .bg(crate::drawing_view::panel_ground())
                 .text_size(px(14.))
-                .when(!enabled, |b| b.opacity(0.4))
+                .when(!enabled, |b| b.opacity(noshape_ui::greyed(0.4)))
                 .when(enabled, |b| b.cursor_pointer().hover(|b| b.bg(p().panel_hover)))
-                .when(pressed, |b| b.bg(gpui_kit::rgb(0xe6e6e6)).child(div().absolute().left_0().right_0().bottom_0().h(px(2.)).bg(p().accent)))
+                .when(pressed && !noshape_ui::floating(), |b| b.bg(gpui_kit::rgb(0xe6e6e6)).child(div().absolute().left_0().right_0().bottom_0().h(px(2.)).bg(p().accent)))
                 .map(noshape_ui::pane_button)
+            .map(|b| noshape_ui::page_toggle(b, pressed))
                 .child(crate::ui::glyph(icon, 18., ink))
                 .child(label)
                 .when(enabled, |b| {
@@ -606,7 +607,7 @@ impl DrawingEditor {
         let close = |id: &'static str, cx: &mut Context<Self>| {
             div().id(id).map(noshape_ui::drawing_cancel).cursor_pointer().child(crate::drawing_chrome::cancel_x(cx)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_custom_dlg(false, cx)))
         };
-        let title = noshape_ui::drawing_bar(28., 11.)
+        let title = noshape_ui::padded_header(noshape_ui::drawing_bar(28., 11.), 8.)
             .child(noshape_ui::drawing_title(if editing { "Custom table properties" } else { "Custom table" }))
             .when(editing, |h| h.child(div().id("ct-ok").map(|d| noshape_ui::drawing_apply(d, false)).cursor_pointer().child(crate::drawing_chrome::ok_check(16.)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_custom_dlg(true, cx)))))
             .child(close("ct-close", cx));
@@ -616,8 +617,8 @@ impl DrawingEditor {
             .absolute()
             .top(px(DIALOG_TOP))
             .left(px(self.dialog_left()))
-            .w(px(if editing { 300. } else { 210. }))
-            .pb(px(6.))
+            .map(|d| noshape_ui::padded(d, if editing { 300. } else { 210. }, 8.))
+            .pb(px(noshape_ui::side_room(6.)))
             .bg(pal.dialog_bg)
             .map(noshape_ui::drawing_card)
             .text_color(ink)
@@ -660,13 +661,13 @@ impl DrawingEditor {
             .child(
                 h_flex()
                     .mt(px(4.))
-                    .min_h(px(28.))
+                    .min_h(noshape_ui::sm(28.))
                     .px(px(8.))
                     .child(div().w(px(68.)).flex_none().text_size(px(12.)).child("Order"))
                     .child(div().flex_1().min_w_0().child(select("ct-order", if d.bottom_to_top { "Bottom to top".into() } else { "Top to bottom".into() }, orders))),
             )
             .child(div().px(px(8.)).pt(px(6.)).text_size(px(11.)).child("Select fixed corner"))
-            .child(h_flex().pl(px(15.)).pt(px(5.)).gap(px(26.)).children(corners));
+            .child(h_flex().pl(px(noshape_ui::padded_side(15., 8.))).pt(px(5.)).gap(px(26.)).children(corners));
         // The pickers sit beside the dialog.
         let picker = d.picker.clone().filter(|pk| *pk != Picker::Studio).map(|pk| self.render_custom_picker(pk, &mine, &ws, cx));
         Some(div().absolute().top_0().left_0().child(dlg).children(picker).into_any_element())
@@ -679,7 +680,7 @@ impl DrawingEditor {
         let pal = p();
         let ink = gpui_kit::rgb(0x333333);
         let title = if pk == Picker::Studio { "Select a Part Studio" } else { "Select a custom table" };
-        let mut body = v_flex().joined().p(px(6.)).gap(px(6.));
+        let mut body = v_flex().joined().p(px(noshape_ui::side_room(6.))).pt(px(6.)).gap(px(6.));
         match pk {
             // (The chooser draws it.)
             Picker::Studio => {}
@@ -752,7 +753,7 @@ impl DrawingEditor {
             .id("dr-custom-picker")
             .absolute()
             .top(px(DIALOG_TOP))
-            .left(px(self.dialog_left() + 216.))
+            .left(px(self.dialog_left() + 200. + 2. * noshape_ui::side_room(8.)))
             .w(px(300.))
             .bg(pal.dialog_bg)
             .map(noshape_ui::drawing_card)
@@ -762,12 +763,13 @@ impl DrawingEditor {
             .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
             .child(
                 h_flex()
-                    .h(px(30.))
+                    .h(noshape_ui::md(30.))
                     .pl(px(8.))
                     .border_b_1()
-                    .border_color(noshape_ui::rule(gpui_kit::rgb(0xdddddd)))
-                    .child(div().flex_1().text_size(px(13.)).font_weight(FontWeight::MEDIUM).child(title))
-                    .child(div().id("ct-pick-close").w(px(28.)).h(px(28.)).flex().items_center().justify_center().opacity(0.5).cursor_pointer().child(crate::ui::glyph("close", 14., ink)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                    .border_color(noshape_ui::seam(gpui_kit::rgb(0xdddddd)))
+                    .map(noshape_ui::list_header)
+                    .child(noshape_ui::header_name(div(), 0., 13., FontWeight::MEDIUM).child(title))
+                    .child(div().id("ct-pick-close").w(px(28.)).h(noshape_ui::sm(28.)).flex().items_center().justify_center().opacity(0.5).map(noshape_ui::page_cancel_box).cursor_pointer().child(noshape_ui::cancel_sign(crate::ui::glyph("close", 14., ink))).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                         if let Some(d) = &mut this.custom_tables.dlg {
                             d.picker = None;
                         }

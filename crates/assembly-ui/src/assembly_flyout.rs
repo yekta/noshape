@@ -44,9 +44,11 @@ impl MateFlyout {
 
 impl Render for MateFlyout {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        if !crate::os_menu::is_open(cx) {
-            crate::ui_script::note_tooltip(&self.note);
+        // (Never over an open menu, as the app's other tooltips.)
+        if crate::os_menu::is_open(cx) {
+            return div();
         }
+        crate::ui_script::note_tooltip(&self.note);
         let ink = gpui_kit::rgb(0x333333);
         let check = |on: bool| {
             div().size(px(13.)).flex_none().border_1().border_color(gpui_kit::rgb(0x999999)).rounded(px(2.)).bg(gpui_kit::rgb(0xffffff)).flex().items_center().justify_center().when(on, |d| d.child(div().size(px(7.)).bg(gpui_kit::rgb(0x555555)))).map(|d| noshape_ui::check_read(d, on))
@@ -71,6 +73,7 @@ impl Render for MateFlyout {
         // The theme's font, as the app's other tooltips: a tooltip view doesn't inherit it, and the fallback has no
         // bold face (live2 recheck-1119 (7): the title read regular).
         let content = div()
+            .debug_selector(|| "mate-flyout".into())
             .font_family(cx.theme().font_family.clone())
             .when(!self.rows.is_empty(), |d| d.min_w(px(WIDTH)))
             .max_w(px(MAX_W))

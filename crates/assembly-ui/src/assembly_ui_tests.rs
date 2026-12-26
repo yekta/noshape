@@ -6766,6 +6766,23 @@ fn an_explode_steps_flip_turns_it_round_and_is_kept(cx: &mut TestAppContext) {
     .unwrap();
 }
 
+/// Every item of the assembly's window, and of what its tools open, has one of the five sizes (docs/DESIGN.md).
+#[gpui::test]
+fn every_box_of_the_assembly_stands_on_the_scale(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "every_box_of_the_assembly_stands_on_the_scale", crate::theme::set_dark).is_some() {
+        return;
+    }
+    let (window, _view) = pattern_assembly(cx, "new-look-scale");
+    // The app gives the library's menus our look at its start.
+    cx.update(|cx| gpui_kit::component::Theme::global_mut(cx).menu = Some(noshape_ui::popup_menu_look()));
+    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap);
+    draw(cx, window);
+    ruler.measure_hovered(cx, window, "the window", draw);
+    ruler.measure_tools(cx, window, draw);
+    ruler.measure_menus(cx, window, draw);
+    ruler.assert_on_scale();
+}
+
 /// docs/DESIGN.md "Tooltips" over twelve instance rows.
 #[gpui::test]
 fn a_sweep_over_the_instances_leaves_only_the_resting_ones_tooltip(cx: &mut TestAppContext) {

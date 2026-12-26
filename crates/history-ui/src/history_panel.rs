@@ -44,7 +44,9 @@ pub(crate) fn lane_color(lane: usize) -> u32 {
 pub const PANEL_W: f32 = 380.;
 /// Graph column width and row heights (live DOM).
 const GRAPH_W: f32 = 140.;
-const ROW_H: f32 = 50.;
+fn row_h() -> f32 {
+    noshape_ui::xl(50.).into()
+}
 
 /// A row's graph column: a click there opens nothing (live2 studios.json versionsPanel). Its node (centre `node`
 /// in the column) shows its branch's name in a tooltip, nothing else (live fv-1121 (4): "Main", 45-61 ms after the move).
@@ -60,7 +62,9 @@ fn graph_column(key: &str, node: (f32, f32), branch: SharedString, on_hover: imp
         .on_click(|_, _, cx| cx.stop_propagation())
         .child(div().id(SharedString::from(sel.clone())).debug_selector(move || sel.clone()).absolute().left(px(node.0 - 6.)).top(px(node.1 - 6.)).size(px(12.)).on_hover(on_hover).tooltip(crate::ui::tooltip(branch)))
 }
-const CHANGE_H: f32 = 30.;
+fn change_h() -> f32 {
+    noshape_ui::md(30.).into()
+}
 /// The page's ••• column at the rows' right end.
 const PAGE_MORE_W: f32 = 50.;
 /// A page row, whose hover shows its •••.
@@ -1206,13 +1210,13 @@ impl Render for HistoryPanel {
                 let lane = lanes.iter().position(|b| *b == m.branch).unwrap_or(0);
                 let c = Row { kind: RowKind::Change, mv: m.id, lane, time: m.created, name: m.description.clone(), author: m.author.clone(), key: format!("c{}", m.id), changes: vec![], description: String::new() };
                 placed.push(Placed { row: Rc::new(c), y, change: true });
-                y += CHANGE_H;
+                y += change_h();
             }
         }
         let mut more_at: HashMap<usize, String> = HashMap::new();
         for r in rows.iter().filter(|r| !results && row_shown(r)) {
             placed.push(Placed { row: r.clone(), y, change: false });
-            y += ROW_H;
+            y += row_h();
             if !self.expanded.contains(&r.key) {
                 continue;
             }
@@ -1225,17 +1229,17 @@ impl Render for HistoryPanel {
                     let Some(m) = info.get(mv) else { continue };
                     let c = Row { kind: RowKind::Change, mv: *mv, lane: r.lane, time: m.created, name: m.description.clone(), author: m.author.clone(), key: format!("c{}", mv), changes: vec![], description: String::new() };
                     placed.push(Placed { row: Rc::new(c), y, change: true });
-                    y += CHANGE_H;
+                    y += change_h();
                 }
                 if changes.len() > limit {
                     more_at.insert(placed.len() - 1, r.key.clone());
-                    y += CHANGE_H;
+                    y += change_h();
                 }
             }
         }
         let branched = branched_from.as_ref().filter(|_| !results).map(|b| (b.clone(), y));
         if branched.is_some() {
-            y += ROW_H;
+            y += row_h();
         }
         let total_h = y;
         // A filter's hidden branches give up their lanes' places (each keeps its colour).
@@ -1546,14 +1550,14 @@ impl Render for HistoryPanel {
                 };
                 drawn.push(serde_json::json!({ "name": name, "kind": k, "selected": selected || picked }));
             }
-            let h = (if pl.change { CHANGE_H } else { ROW_H }) + if more_at.contains_key(&ix) { CHANGE_H } else { 0. };
+            let h = (if pl.change { change_h() } else { row_h() }) + if more_at.contains_key(&ix) { change_h() } else { 0. };
             if pl.y + h < in_view.0 || pl.y > in_view.1 {
                 skipped += h;
                 if crate::ui_script::active() {
-                    let row_h = if pl.change { CHANGE_H } else { ROW_H };
-                    ghosts.push((pl.y, row_h, format!("history_row:{}", r.name)));
+                    let tall = if pl.change { change_h() } else { row_h() };
+                    ghosts.push((pl.y, tall, format!("history_row:{}", r.name)));
                     if more_at.contains_key(&ix) {
-                        ghosts.push((pl.y + row_h, CHANGE_H, "button:Show more changes…".into()));
+                        ghosts.push((pl.y + tall, change_h(), "button:Show more changes…".into()));
                     }
                 }
                 if more_at.contains_key(&ix) && crate::ui_script::active() {
@@ -1619,7 +1623,7 @@ impl Render for HistoryPanel {
                     .id(SharedString::from(format!("hist-{}", r.key)))
                     .map(|d| crate::ui_script::mark(d, || format!("history_row:{}", r.name)))
                     .debug_selector(move || selector)
-                    .h(px(CHANGE_H))
+                    .h(px(change_h()))
                     .flex_none()
                     .cursor_pointer()
                     .text_size(noshape_ui::text_step(13.))
@@ -1673,7 +1677,7 @@ impl Render for HistoryPanel {
                     .id(SharedString::from(format!("hist-{}", r.key)))
                     .map(|d| crate::ui_script::mark(d, || format!("history_row:{}", r.name)))
                     .debug_selector(move || selector)
-                    .h(px(ROW_H))
+                    .h(px(row_h()))
                     .flex_none()
                     .items_start()
                     .pt(noshape_ui::room(5.))
@@ -1878,7 +1882,7 @@ impl Render for HistoryPanel {
                     div()
                         .id(SharedString::from(format!("hist-more-{key}")))
                         .map(|d| crate::ui_script::mark(d, || "button:Show more changes…".into()))
-                        .h(px(CHANGE_H))
+                        .h(px(change_h()))
                         .flex_none()
                         .pl(px(GRAPH_W + 5.))
                         .flex()
@@ -1910,7 +1914,7 @@ impl Render for HistoryPanel {
             list.push(
                 h_flex()
                     .debug_selector(move || selector)
-                    .h(px(ROW_H))
+                    .h(px(row_h()))
                     .flex_none()
                     .items_start()
                     .pt(noshape_ui::room(5.))
@@ -1967,7 +1971,7 @@ impl Render for HistoryPanel {
         if results && placed.is_empty() {
             // Live's recorder reads this notice row as a version's (its name style).
             drawn.push(serde_json::json!({ "name": "No changes found", "kind": "version", "selected": false }));
-            list.push(noshape_ui::empty_line(div().id("hist-none").h(px(ROW_H)).flex_none().pl(px(GRAPH_W + 5.)).pt(noshape_ui::room(5.)).text_size(noshape_ui::text_step(14.)).italic().text_color(pal.text_muted)).child("No changes found").into_any_element());
+            list.push(noshape_ui::empty_line(div().id("hist-none").h(px(row_h())).flex_none().pl(px(GRAPH_W + 5.)).pt(noshape_ui::room(5.)).text_size(noshape_ui::text_step(14.)).italic().text_color(pal.text_muted)).child("No changes found").into_any_element());
         }
         *self.ui_drawn.borrow_mut() = drawn;
 

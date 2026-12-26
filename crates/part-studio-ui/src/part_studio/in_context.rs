@@ -271,7 +271,7 @@ impl PartStudioView {
         let check = |id: &'static str, label: &'static str, on: bool| {
             h_flex()
                 .id(id)
-                .h(px(22.))
+                .h(noshape_ui::md(22.))
                 .pl(px(14.))
                 .gap(px(4.))
                 .cursor_pointer()
@@ -285,7 +285,8 @@ impl PartStudioView {
                         .border_1()
                         .border_color(if on { rgb(0x1651b0) } else { rgb(0x888888) })
                         .bg(if on { rgb(0x1651b0) } else { rgb(0xffffff) })
-                        .when(on, |d| d.child(Icon::new(IconName::Check).size(px(10.)).text_color(noshape_ui::check_ink(gpui_kit::rgb_static(0xffffff))))),
+                        .when(on, |d| d.child(Icon::new(IconName::Check).size(px(10.)).text_color(noshape_ui::check_ink(gpui_kit::rgb_static(0xffffff)))))
+                        .map(|d| noshape_ui::check_frame(d, on)),
                 )
                 .child(div().text_size(px(13.33)).text_color(rgb(0x666666)).child(label))
         };
@@ -316,7 +317,7 @@ impl PartStudioView {
             .bg(if amber.is_some() { rgb(0xfab601) } else { rgb(0xd0dbe5) })
             .child(
                 h_flex()
-                    .h(px(28.))
+                    .h(noshape_ui::md(28.))
                     .pl(px(10.))
                     .pr(px(3.))
                     .pt(px(3.))
@@ -405,12 +406,12 @@ impl PartStudioView {
                             .id("ctx-exit")
                             .ml(px(7.5))
                             .mr(px(4.5))
-                            .size(px(20.))
-                            .opacity(0.5)
+                            .size(noshape_ui::xs(20.))
+                            .opacity(0.5).map(noshape_ui::page_cancel_box)
                             .cursor_pointer()
                             .tooltip(crate::ui::tooltip("Exit context"))
                             // Bootstrap `btn-close` (live 551: an 11 px ✕).
-                            .child(crate::os_ui::glyph(crate::os_ui::GLYPH_CLOSE, 20., rgb(0x000000)))
+                            .child(noshape_ui::cancel_sign(crate::os_ui::glyph(crate::os_ui::GLYPH_CLOSE, 20., rgb(0x000000))))
                             .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.exit_context(cx)))
                             .map(|d| crate::ui_script::mark(d, || "button:Exit context".to_string())),
                     )),
@@ -436,7 +437,7 @@ impl PartStudioView {
                 // Context transparency slider (noUi: 10 px track, 11 px round handle).
                 div()
                     .id("ctx-slider")
-                    .h(px(25.))
+                    .h(noshape_ui::md(25.))
                     .px(px(11.))
                     .pt(px(4.))
                     .tooltip(crate::ui::tooltip("Context transparency"))
@@ -588,16 +589,17 @@ impl PartStudioView {
             .border_1()
             .border_color(rgb(0x1651b0))
             .bg(rgb(0xdef1fb))
-            .text_color(rgb(0x555555));
+            .text_color(rgb(0x555555))
+            .map(|d| noshape_ui::pane_picks(d, true));
         if items.is_empty() {
-            field = field.child(div().h(px(24.)).px(px(6.)).flex().items_center().text_size(px(12.)).child("Select parts/surfaces/sketches"));
+            field = field.child(div().h(noshape_ui::md(24.)).px(px(6.)).flex().items_center().text_size(px(12.)).child("Select parts/surfaces/sketches"));
         } else {
             field = field.child(div().px(px(6.)).pt(px(5.)).text_size(px(10.)).child("Select parts/surfaces/sketches"));
             for (i, r) in items.into_iter().enumerate() {
                 let label = name(&r);
                 field = field.child(
                     h_flex()
-                        .h(px(24.))
+                        .h(noshape_ui::md(24.))
                         .pl(px(6.))
                         .pr(px(5.))
                         .text_size(px(13.33))
@@ -610,7 +612,7 @@ impl PartStudioView {
                                 .text_color(rgb(0x666666))
                                 .cursor_pointer()
                                 .tooltip(crate::ui::tooltip(format!("Delete {label}")))
-                                .child("×")
+                                .map(noshape_ui::take_out)
                                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                                     let keep: Vec<Reference> = this.selection.iter().filter(|x| this.insert_go_item(x).as_ref() != Some(&r)).cloned().collect();
                                     this.selection = keep;
@@ -624,18 +626,17 @@ impl PartStudioView {
                 );
             }
         }
-        let help = div().size(px(14.)).rounded_full().flex().items_center().justify_center().text_size(px(11.)).font_weight(noshape_ui::bold()).child(crate::ui::glyph("help-dot", 15.6, crate::theme::help_dot(0x888888)));
+        let help = crate::ui::help_mark(0x888888);
         Some(
             v_flex()
                 .id("insert-go")
                 .occlude()
                 .map(|d| noshape_ui::form_placed(d, 0., 3.))
-                .w(px(220.))
                 .bg(pal.dialog_bg)
-                .map(noshape_ui::form_edge)
+                .map(|d| noshape_ui::narrow_form(d, 220.))
                 .text_color(pal.text)
                 .child(
-                    noshape_ui::form_header()
+                    noshape_ui::narrow_header()
                         .child(div().flex_1().truncate().child("Select items to insert"))
                         .child(
                             div()
@@ -656,8 +657,8 @@ impl PartStudioView {
                                 })),
                         ),
                 )
-                .child(div().px(px(3.)).pt(px(5.)).child(field))
-                .child(h_flex().h(px(22.)).justify_end().pr(px(4.)).child(help))
+                .child(div().px(noshape_ui::inset(3.)).pt(px(5.)).child(field))
+                .child(h_flex().h(px(22.)).justify_end().pr(noshape_ui::inset(4.)).child(help))
                 .into_any_element(),
         )
     }
@@ -690,9 +691,9 @@ impl PartStudioView {
         let row = |id: SharedString, indent: f32, icon: &'static str, name: String, hidden: bool, selected: bool, cx: &mut Context<Self>| {
             h_flex()
                 .id(id)
-                .h(px(26.))
+                .h(noshape_ui::md(26.))
                 .flex_none()
-                .pl(px(indent))
+                .pl(px(indent - 6. + noshape_ui::side_room(6.)))
                 .gap(px(4.))
                 .text_size(px(13.33))
                 .text_color(rgb(if hidden { 0x999999 } else { 0x333333 }))
@@ -750,18 +751,19 @@ impl PartStudioView {
                 .occlude()
                 .map(|d| noshape_ui::form_placed(d, 0., 3.))
                 .w(px(250.))
-                .h(px(379.))
+                .h(px(379. + noshape_ui::drawing_bar_more(28.)))
                 .bg(gpui_kit::rgba(0xfffffff2))
                 .map(noshape_ui::form_edge)
                 .child(
                     h_flex()
-                        .h(px(28.))
+                        .h(noshape_ui::md(28.))
                         .flex_none()
                         .pl(px(6.))
                         .border_b_1()
                         .border_color(noshape_ui::rule(rgb(0xd7d7d7)))
-                        .child(div().flex_1().text_size(px(13.)).font_weight(FontWeight::MEDIUM).text_color(rgb(0x333333)).child("Hide/show context instances"))
-                        .child(div().id("hs-close").size(px(28.)).flex().items_center().justify_center().opacity(0.5).cursor_pointer().child(crate::assets::icon("panel-close", 20., cx)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                        .map(noshape_ui::list_header)
+                        .child(noshape_ui::header_name(div(), 0., 13., FontWeight::MEDIUM).text_color(rgb(0x333333)).child("Hide/show context instances"))
+                        .child(div().id("hs-close").size(noshape_ui::sm(28.)).flex().items_center().justify_center().opacity(0.5).map(noshape_ui::page_cancel_box).cursor_pointer().child(noshape_ui::cancel_sign(crate::assets::icon("panel-close", 20., cx))).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                             if let Some(c) = &mut this.ui.in_context {
                                 c.hide_show_open = false;
                             }
@@ -772,7 +774,7 @@ impl PartStudioView {
                     h_flex()
                         .h(px(38.))
                         .flex_none()
-                        .px(px(6.))
+                        .px(px(noshape_ui::side_room(6.)))
                         .gap(px(6.))
                         .child(div().id("hs-filter-btn").tooltip(crate::ui::tooltip("Filter assembly contents")).child(crate::ui::glyph("filter", 18., pal.text)))
                         .child(div().flex_1().h(px(28.)).rounded(px(noshape_ui::t().radius.control)).border_1().border_color(rgb(0xcccccc)).map(noshape_ui::input_box).child(crate::ui::input_with_placeholder(&filter, "Filter by name", cx).appearance(false).cleanable(true).text_size(px(12.)).h(px(26.)).pl(px(5.))))
@@ -1013,11 +1015,12 @@ impl PartStudioView {
                 .id("ctx-more")
                 .map(|d| crate::ui_script::mark(d, move || target))
                 .w(px(34.))
-                .h(px(31.))
+                .h(noshape_ui::md(31.))
                 .flex()
                 .items_center()
                 .justify_center()
                 .cursor_pointer()
+                .map(noshape_ui::quiet_box)
                 .child(crate::assets::icon("more", 20., cx))
                 .on_click(move |e: &ClickEvent, window, cx| {
                     // The ⋯ button keeps the keyboard while its menu is open (live in-context-follow-position: "other").
@@ -1067,7 +1070,7 @@ impl PartStudioView {
                 .pt(px(4.))
                 .child(
                     h_flex()
-                        .h(px(24.))
+                        .h(noshape_ui::md(24.))
                         .pl(px(4.))
                         .gap(px(5.))
                         .text_size(px(13.))
@@ -1076,7 +1079,7 @@ impl PartStudioView {
                         .child("Assembly contexts")
                         .when(any_stale, |d| d.child(div().id("ctx-stale-dot").size(px(6.)).rounded_full().bg(rgb(0x769fcc)).tooltip(crate::ui::tooltip("Update available for a context.")))),
                 )
-                .child(h_flex().h(px(32.)).pl(px(3.)).pr(px(9.)).child(dropdown).children(more))
+                .child(h_flex().h(noshape_ui::md(32.)).pl(px(3.)).pr(px(9.)).child(dropdown).children(more))
                 .into_any_element(),
         )
     }

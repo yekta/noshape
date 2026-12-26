@@ -181,6 +181,19 @@ pub fn beside_icon(row: Div) -> Div {
     if floating() { row.flex_1().min_w_0() } else { row }
 }
 
+/// A line of such a row and its icon: a button as high as the field, in line with it under the name.
+pub fn icon_beside(line: Div) -> Div {
+    if floating() { line.items_end().gap(px(t().space.xs)) } else { line }
+}
+
+/// An icon at such a line's end: a cell of 26 px with `own` corners in Classic, as high and as round as the field in the
+/// new look.
+pub fn field_button<E: Styled>(button: E, own: f32) -> E {
+    let step = &t().size.md;
+    let (size, corner) = if floating() { (step.height, step.radius) } else { (26., own) };
+    button.flex().flex_none().items_center().justify_center().size(px(size)).rounded(px(corner))
+}
+
 /// How wide a [`narrow_form`] of `width` is, for a dialog that pads its rows itself.
 pub fn dialog_width(width: f32) -> Pixels {
     px(if floating() { width + 2. * t().form.pad } else { width })
@@ -335,7 +348,7 @@ pub fn form_tabs(tabs: impl IntoIterator<Item = Stateful<Div>>) -> Div {
     let row = div().flex().flex_wrap().joined().w_full().min_w_0().children(tabs);
     match t.form.tabs {
         TabStyle::Underlined => row.items_center(),
-        TabStyle::Segmented => row.min_h(px(t.size.control)).p(px(t.space.xxs)).gap_y(px(t.size.item_gap)).rounded(px(t.radius.control)).bg(paint(t.segment.track)),
+        TabStyle::Segmented => row.min_h(px(t.size.control)).py(px(t.space.xxs)).px(px(t.space.xxs) - crate::apart(0.)).gap_y(px(t.size.item_gap)).rounded(px(t.radius.control)).bg(paint(t.segment.track)),
     }
 }
 
@@ -783,10 +796,29 @@ pub fn pick_chip(chip: Stateful<Div>, wide: bool, error: bool, later: bool) -> S
     chip.flex().items_center().min_w_0().max_w_full().when(wide, |d| d.w_full()).h(px(t.size.control_small)).pl(px(t.space.sm)).rounded(px(t.radius.small)).bg(paint(fill)).text_size(px(t.font.size.body)).text_color(paint(text))
 }
 
+/// A chip that only names what was taken, in the look of a [`pick_chip`]; Classic keeps it as it came.
+pub fn name_chip(chip: Div) -> Div {
+    if !floating() {
+        return chip;
+    }
+    let t = t();
+    chip.h(px(t.size.control_small)).px(px(t.space.sm)).rounded(px(t.radius.small)).bg(paint(t.accent.soft)).text_size(px(t.font.size.body)).text_color(paint(t.text.selected)).shadow(Vec::new())
+}
+
 /// The cross that takes a [`pick_chip`] out, to hold the sign: as high as the chip, so all of its end takes the click.
 pub fn pick_x(cell: Stateful<Div>) -> Stateful<Div> {
     let side = px(t().size.control_small - 2. * t().size.border);
     cell.flex_none().size(side).flex().items_center().justify_center().cursor_pointer()
+}
+
+/// The cross that takes a line of a list out: a typed "×" in Classic, else the drawn sign in a cell as high as the line.
+pub fn take_out<E: Styled + gpui_kit::ParentElement>(cell: E) -> E {
+    if !floating() {
+        return cell.child("×");
+    }
+    let t = t();
+    let cell = cell.flex_none().w(px(t.size.xs.height)).h_full().px(px(0.)).flex().items_center().justify_center();
+    cell.child(glyph(Glyph::Close, t.size.xs.icon, paint(t.text.faint)))
 }
 
 /// A box like [`picks_box`] around what was found, a list of lines.

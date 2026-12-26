@@ -331,7 +331,7 @@ impl DrawingEditor {
         let slot_box = |row: usize, slot: usize, input: &Entity<InputState>, w: f32, cx: &mut Context<Self>| {
             div()
                 .w(px(w))
-                .h(px(24.))
+                .h(noshape_ui::md(24.))
                 .border_b_1()
                 .border_color(noshape_ui::rule(gpui_kit::rgb(0x999999)))
                 .map(|slot_box| noshape_ui::tolerance_slot(slot_box, focus == (row, slot)))
@@ -348,10 +348,10 @@ impl DrawingEditor {
                 .child(Input::new(input).text_size(px(21.)).appearance(false).small().text_color(gpui_kit::rgb(0x555555)).px(px(0.)))
         };
         // A 69 x 34 cell: 1 px `#ccc`, radius 4, the slot 6 px in.
-        let cell = |row: usize, slot: usize, input: &Entity<InputState>, cx: &mut Context<Self>| div().w(px(69.)).h(px(34.)).flex_none().px(px(6.)).pt(px(2.)).border_1().border_color(gpui_kit::rgb(0xcccccc)).rounded(noshape_ui::corner(4.)).bg(crate::theme::light().panel).map(noshape_ui::tolerance_frame).child(slot_box(row, slot, input, 55., cx));
+        let cell = |row: usize, slot: usize, input: &Entity<InputState>, cx: &mut Context<Self>| div().w(px(69.)).h(noshape_ui::md(34.)).flex_none().px(px(6.)).pt(px(2.)).border_1().border_color(gpui_kit::rgb(0xcccccc)).rounded(noshape_ui::corner(4.)).bg(crate::drawing_view::panel_ground()).map(noshape_ui::tolerance_frame).child(slot_box(row, slot, input, 55., cx));
         // Label columns as live: Prefix 87, Type 67, Tolerance 239, Datums 245, Suffix.
         let label_row = h_flex().h(px(20.)).mt(px(3.)).text_size(px(14.)).child(div().w(px(87.)).child("Prefix")).child(div().w(px(67.)).child("Type")).child(div().w(px(239.)).child("Tolerance")).child(div().w(px(245.)).child("Datums")).child(div().child("Suffix"));
-        let sep = || div().w(px(1.)).h(px(34.)).mx(px(8.)).flex_none().bg(gpui_kit::rgb(0xdddddd));
+        let sep = || div().w(px(1.)).h(noshape_ui::md(34.)).mx(px(8.)).flex_none().bg(gpui_kit::rgb(0xdddddd));
         let mut frame_rows = v_flex().joined().mt(px(6.)).gap(px(6.));
         for (ri, (symbol, inputs)) in rows.iter().enumerate() {
             // Type: the 14 types; rows after the first start with Composite.
@@ -362,7 +362,7 @@ impl DrawingEditor {
                 None => "⌖⌖".to_string(),
             };
             // Live: a 50 x 30 white button, 1 px `#ccc`, radius 4: the symbol and a caret.
-            let type_btn = Button::new(("gdt-type", ri)).child(div().text_size(px(18.)).child(label)).ghost().small().w(px(50.)).h(px(30.)).text_size(px(16.)).border_1().border_color(gpui_kit::rgb(0xcccccc)).rounded(noshape_ui::corner(4.)).bg(crate::theme::light().panel).map(noshape_ui::input_box).dropdown_caret(true).tooltip(match cur {
+            let type_btn = Button::new(("gdt-type", ri)).child(div().text_size(px(18.)).child(label)).ghost().small().w(px(50.)).h(px(30.)).text_size(px(16.)).border_1().border_color(gpui_kit::rgb(0xcccccc)).rounded(noshape_ui::corner(4.)).bg(crate::drawing_view::panel_ground()).map(noshape_ui::input_box).dropdown_caret(true).tooltip(match cur {
                 Some(i) => GDT_TYPES[i].1,
                 None => "Composite",
             });
@@ -437,12 +437,12 @@ impl DrawingEditor {
                         let active = focus.0 == ri && (BEFORE..=AFTER).contains(&focus.1);
                         h_flex()
                             .w(px(221.))
-                            .h(px(34.))
+                            .h(noshape_ui::md(34.))
                             .flex_none()
                             .px(px(6.))
                             .pt(px(2.))
                             .rounded(noshape_ui::corner(4.))
-                            .bg(crate::theme::light().panel)
+                            .bg(crate::drawing_view::panel_ground())
                             .when(active, |d| d.border_2().border_color(gpui_kit::rgb(0xabcbff)))
                             .when(!active, |d| d.border_1().border_color(gpui_kit::rgb(0xcccccc)))
                             .map(noshape_ui::tolerance_frame)
@@ -463,7 +463,7 @@ impl DrawingEditor {
             );
         }
         let ed3 = ed.clone();
-        let leader_btn = Button::new("gdt-leader").child(div().text_size(px(16.)).child("↙")).ghost().small().w(px(50.)).h(px(30.)).text_size(px(16.)).border_1().border_color(gpui_kit::rgb(0xcccccc)).rounded(noshape_ui::corner(4.)).bg(crate::theme::light().panel).map(noshape_ui::input_box).dropdown_caret(true).tooltip("Leader").os_dropdown_menu("gdt-leader-dd", false, move |mut m, _, _| {
+        let leader_btn = Button::new("gdt-leader").child(div().text_size(px(16.)).child("↙")).ghost().small().w(px(50.)).h(px(30.)).text_size(px(16.)).border_1().border_color(gpui_kit::rgb(0xcccccc)).rounded(noshape_ui::corner(4.)).bg(crate::drawing_view::panel_ground()).map(noshape_ui::input_box).dropdown_caret(true).tooltip("Leader").os_dropdown_menu("gdt-leader-dd", false, move |mut m, _, _| {
             for (l, v) in [("Leader", GdtLeader::Leader), ("All around", GdtLeader::AllAround), ("All over", GdtLeader::AllOver)] {
                 let e = ed3.clone();
                 m = m.item(crate::os_menu::OsMenuItem::new(l).checked(leader == v).on_click(move |_, _, cx| {
@@ -493,7 +493,7 @@ impl DrawingEditor {
                         .map(noshape_ui::pane_button)
                         .text_size(px(14.))
                         .tooltip(crate::ui::tooltip(*tip))
-                        .when(!enabled, |d| d.opacity(0.3))
+                        .when(!enabled, |d| d.opacity(noshape_ui::faded(0.3)))
                         .when(enabled, |d| d.cursor_pointer().on_click(cx.listener(move |this, _: &ClickEvent, window, cx| this.gdt_insert(sym, window, cx))))
                         .child(*sym),
                 );
@@ -509,6 +509,7 @@ impl DrawingEditor {
                 .border_b_1()
                 .border_color(noshape_ui::hover_line(if focus == (usize::MAX, which) { pal.accent } else { ink }, gpui_kit::rgb(0x999999)))
                 .map(noshape_ui::input_box)
+                .map(noshape_ui::field_middle)
                 .text_size(px(14.))
                 .on_mouse_down(
                     MouseButton::Left,
@@ -519,7 +520,7 @@ impl DrawingEditor {
                         cx.notify();
                     }),
                 )
-                .child(crate::ui::input_with_placeholder(input, placeholder, cx).appearance(false).small().text_size(px(21.)).text_color(gpui_kit::rgb(0x555555)).pl(px(0.)))
+                .child(crate::ui::input_with_placeholder(input, placeholder, cx).appearance(false).small().text_size(noshape_ui::typed_size(21.)).text_color(noshape_ui::ink(gpui_kit::rgb(0x555555))).pl(px(0.)))
         };
         // Live: ✓ is enabled once something is entered (placing: it ends the tool).
         let can_accept = entered;
@@ -531,7 +532,7 @@ impl DrawingEditor {
                 .absolute()
                 .top(px(DIALOG_TOP))
                 .left(px(self.dialog_left()))
-                .w(px(726.))
+                .map(|d| noshape_ui::drawing_room(d, 726., 9.))
                 .bg(pal.dialog_bg)
                 .map(noshape_ui::drawing_card)
                 .text_color(ink)
@@ -540,7 +541,7 @@ impl DrawingEditor {
                 .on_mouse_move(cx.listener(Self::pointer_off_sheet))
                 .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .child(
-                    noshape_ui::drawing_header()
+                    noshape_ui::padded_header(noshape_ui::drawing_header(), 9.)
                         .child(noshape_ui::drawing_title("Geometric tolerance"))
                         .child(div().id("gdt-ok").map(|d| noshape_ui::drawing_accept(d, !can_accept)).when(can_accept, |d| d.cursor_pointer().on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_gdt_dlg(true, cx)))).child(crate::drawing_chrome::ok_check(18.)))
                         .child(div().id("gdt-cancel").map(noshape_ui::drawing_cancel).cursor_pointer().child(crate::drawing_chrome::cancel_x(cx)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_gdt_dlg(false, cx)))),

@@ -218,7 +218,7 @@ impl DrawingEditor {
             serde_json::json!({ "kind": "drawing-panel", "title": "Image properties", "text": text })
         });
         let pal = p();
-        let row = |label: &'static str, body: AnyElement| h_flex().h(px(26.)).pl(px(9.)).pr(px(6.)).child(div().w(px(76.)).flex_none().whitespace_nowrap().text_size(px(11.)).child(label)).child(body).into_any_element();
+        let row = |label: &'static str, body: AnyElement| h_flex().h(noshape_ui::md(26.)).pl(px(noshape_ui::side_room(9.))).pr(px(noshape_ui::side_room(6.))).child(div().w(px(76.)).flex_none().whitespace_nowrap().text_size(px(11.)).child(label)).child(body).into_any_element();
         let mut body: Vec<AnyElement> = Vec::new();
         for (k, v) in rows {
             if k != "Reference" {
@@ -232,7 +232,7 @@ impl DrawingEditor {
             let link = div().id("dr-image-ref").text_size(px(12.)).text_color(pal.accent).child(crate::ui::user_text(name)).when_some(tab, |l, t| l.cursor_pointer().on_click(move |_, w, cx| crate::actions::request_activate_tab(t, w, cx)));
             body.push(row("Reference", h_flex().gap(px(6.)).child(crate::assets::icon("image", 18., cx)).child(link).into_any_element()));
             if in_progress {
-                body.push(h_flex().pl(px(83.)).pt(px(3.)).pb(px(4.)).child(div().h(px(22.)).px(px(3.)).flex().items_center().rounded(px(noshape_ui::t().radius.small)).bg(gpui_kit::rgb(0x9ccef0)).text_size(px(12.)).child("In progress")).into_any_element());
+                body.push(h_flex().pl(px(noshape_ui::side_room(9.) + 74.)).pt(px(3.)).pb(px(4.)).child(div().h(px(22.)).px(px(3.)).flex().items_center().rounded(px(noshape_ui::t().radius.small)).bg(gpui_kit::rgb(0x9ccef0)).text_size(px(12.)).map(noshape_ui::page_badge).child("In progress")).into_any_element());
             }
         }
         Some(

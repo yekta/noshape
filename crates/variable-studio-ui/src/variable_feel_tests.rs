@@ -464,3 +464,45 @@ fn a_cell_selection_moves_on_shift_or_ctrl_click_and_space_edits(cx: &mut TestAp
     keys(cx, window, &["shift-tab"]);
     assert_eq!(selected(cx), Some("e0".into()), "Shift+Tab moves left");
 }
+
+/// Every item of the Variable Studio, its Configuration panel and its two dialogs has one of the five sizes
+/// (docs/DESIGN.md).
+#[gpui::test]
+fn every_box_of_the_variable_studio_stands_on_the_scale(cx: &mut TestAppContext) {
+    use crate::variable_insert::InsertTarget;
+    use gpui_kit::component::WindowExt as _;
+    use noshape_ops::vs_config as vsc;
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "every_box_of_the_variable_studio_stands_on_the_scale", crate::theme::set_dark).is_some() {
+        return;
+    }
+    let (window, view) = studio(cx, "new-look-scale");
+    cx.update(|cx| gpui_kit::component::Theme::global_mut(cx).menu = Some(noshape_ui::popup_menu_look()));
+    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap);
+    ruler.measure_hovered(cx, window, "the table", draw);
+    cx.update(|cx| {
+        view.update(cx, |v, cx| {
+            v.config_open = true;
+            v.cfg_edit("Inputs", cx, |c| {
+                let list = vsc::add_list_input(c);
+                vsc::add_row(c, &list, "Long");
+            });
+        })
+    });
+    draw(cx, window);
+    ruler.measure_hovered(cx, window, "the Configuration panel", draw);
+    ruler.measure_menus(cx, window, draw);
+    let (doc, tab) = cx.update(|cx| (view.read(cx).doc.clone(), view.read(cx).tab));
+    let closed = |cx: &mut TestAppContext| {
+        cx.update_window(window, |_, w, cx| w.close_all_dialogs(cx)).unwrap();
+        draw(cx, window);
+    };
+    cx.update_window(window, |_, w, cx| crate::variable_import::open(doc.clone(), tab, 0, w, cx)).unwrap();
+    draw(cx, window);
+    ruler.measure_hovered(cx, window, "Import variable", draw);
+    closed(cx);
+    cx.update_window(window, |_, w, cx| crate::variable_insert::open(doc.clone(), InsertTarget::Studio(tab), w, cx)).unwrap();
+    draw(cx, window);
+    ruler.measure_hovered(cx, window, "Insert Variable Studio", draw);
+    closed(cx);
+    ruler.assert_on_scale();
+}

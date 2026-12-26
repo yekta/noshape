@@ -11,7 +11,7 @@
 //! window opened with [`open_window`] draws its own open menu.
 
 use crate::theme::p;
-use gpui_kit::component::{Icon, Sizable as _, h_flex, v_flex};
+use gpui_kit::component::{ActiveTheme as _, Icon, IconName, Sizable as _, ThemeStyled as _, h_flex, menu, scroll::ScrollableElement as _, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 use std::cell::Cell;
@@ -245,6 +245,15 @@ pub struct OsMenu {
     /// Onshape's Bootstrap dropdowns (the "+" add-element menu): 14 px `#555`
     /// text 43 px in, 27 px rows, 20 px icons 20 px in, radius 5.25, `#d7d7d7`.
     dropdown: bool,
+    /// The list of a button's choices (Measure's units, a legend's colours): 26 px rows 2 px apart with 14 px text, the
+    /// chosen one ticked.
+    choices: bool,
+    /// A split tool's group: 32 px rows 1 px apart with 20 px icons, 14 px text and the tool's keys, at most 75 % of the
+    /// window high (live ui/tb-912), then it scrolls.
+    tools: bool,
+    /// Rows' own right-click menus ([`OsMenu::right_click`]), by row, and the one that is open with its place.
+    row_menus: std::collections::HashMap<usize, RowMenu>,
+    row_menu: Option<(Point<Pixels>, Entity<OsMenu>)>,
     /// Per-menu metrics over the style's own (each live menu differs, e.g.
     /// the documents Create menu: 150 px, 29.5 px rows, text 48 px in).
     min_width: Option<f32>,
@@ -289,8 +298,22 @@ pub struct OsMenu {
     moved: bool,
 }
 
+/// Classic's list of tools: its least and its greatest width, its corners, and how much further in the name of an added
+/// feature starts.
+const TOOLS_W: (f32, f32) = (180., 500.);
+const TOOLS_CORNER: f32 = 3.;
+const INITIALS_ROOM: f32 = 5.;
+
+/// Classic's row in a list of tools: its name's line, 6 px above and below.
+fn tool_row_height(window: &Window) -> f32 {
+    let name = gpui_kit::TextStyle { font_size: px(14.).into(), ..window.text_style() };
+    let line = window.pixel_snap(name.line_height.to_pixels(name.font_size, window.rem_size()));
+    f32::from(line) + 12.
+}
+
 /// An `OsMenu`'s one-shot Esc handler.
 type EscapeHandler = Rc<dyn Fn(&mut Window, &mut App)>;
+type RowMenu = Rc<dyn Fn(OsMenu, &mut Window, &mut Context<OsMenu>) -> OsMenu>;
 type ArrowHandler = Rc<dyn Fn(isize, &mut Window, &mut App)>;
 
 impl EventEmitter<DismissEvent> for OsMenu {}
@@ -304,7 +327,13 @@ impl Focusable for OsMenu {
 impl OsMenu {
     pub fn build(window: &mut Window, cx: &mut App, f: impl FnOnce(Self, &mut Window, &mut Context<Self>) -> Self) -> Entity<Self> {
         bind_keys(cx);
-        cx.new(|cx| f(Self { items: Vec::new(), focus: cx.focus_handle(), hovered: None, hover_checked: false, bounds: Rc::new(Cell::new(Bounds::default())), row_tops: Default::default(), _subs: Vec::new(), parent: None, return_focus: None, flip: None, plain: false, documents: false, snippets: false, max_height: None, select: None, native: false, toolbar: false, dropdown: false, min_width: None, row_height: None, sep_margin: 0., text_inset: None, text_px: None, camera: false, on_escape: None, after_escape: None, on_delete: None, on_arrow: None, page: false, action_focus: None, ring: None, truncate: false, active_checked: false, onshape_select: false, unread: false, moved: false, tips: Default::default(), keep_open: Default::default(), scroll: ScrollHandle::new(), revealed: false }, window, cx))
+        cx.new(|cx| {
+            let mut menu = f(Self { items: Vec::new(), focus: cx.focus_handle(), hovered: None, hover_checked: false, bounds: Rc::new(Cell::new(Bounds::default())), row_tops: Default::default(), _subs: Vec::new(), parent: None, return_focus: None, flip: None, plain: false, documents: false, snippets: false, max_height: None, select: None, native: false, toolbar: false, dropdown: false, choices: false, tools: false, row_menus: Default::default(), row_menu: None, min_width: None, row_height: None, sep_margin: 0., text_inset: None, text_px: None, camera: false, on_escape: None, after_escape: None, on_delete: None, on_arrow: None, page: false, action_focus: None, ring: None, truncate: false, active_checked: false, onshape_select: false, unread: false, moved: false, tips: Default::default(), keep_open: Default::default(), scroll: ScrollHandle::new(), revealed: false }, window, cx);
+            if menu.tools {
+                menu.row_height = Some(tool_row_height(window));
+            }
+            menu
+        })
     }
 
     /// Select-list style, `width` wide (the field's width).
@@ -327,6 +356,39 @@ impl OsMenu {
     pub fn focus_ring(mut self, field: Bounds<Pixels>) -> Self {
         self.ring = Some(field);
         self
+    }
+
+    /// A button's choices, the chosen one ticked (see `choices`).
+    pub fn choice_list(mut self) -> Self {
+        self.choices = true;
+        self
+    }
+
+    /// The tools of a split tool's group (see `tools`).
+    pub fn tool_list(mut self) -> Self {
+        self.tools = true;
+        self.min_width = Some(TOOLS_W.0);
+        self
+    }
+
+    /// The last row's own right-click menu; this one stays open under it.
+    pub fn right_click(mut self, f: impl Fn(OsMenu, &mut Window, &mut Context<OsMenu>) -> OsMenu + 'static) -> Self {
+        self.row_menus.insert(self.items.len() - 1, Rc::new(f));
+        self
+    }
+
+    fn open_row_menu(&mut self, ix: usize, pointer: Point<Pixels>, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(f) = self.row_menus.get(&ix).cloned() else { return };
+        let menu = Self::build(window, cx, move |m, window, cx| f(m, window, cx));
+        let me = cx.weak_entity();
+        menu.update(cx, |m, _| {
+            m.parent = Some(me);
+            m.flip = Some(pointer + point(px(-1.), px(4.)));
+        });
+        self._subs.push(cx.subscribe(&menu, |_, _, _: &DismissEvent, cx| cx.emit(DismissEvent)));
+        window.focus(&menu.focus_handle(cx), cx);
+        self.row_menu = Some((pointer + MENU_AT_POINTER, menu));
+        cx.notify();
     }
 
     /// Drawing toolbar dropdown style.
@@ -611,6 +673,9 @@ impl OsMenu {
     }
 
     fn open_submenu(&self) -> Option<&Entity<OsMenu>> {
+        if let Some((_, menu)) = &self.row_menu {
+            return Some(menu);
+        }
         match self.hovered.and_then(|i| self.items.get(i)) {
             Some(OsMenuItem::Submenu { menu, disabled: false, .. }) => Some(menu),
             _ => None,
@@ -701,6 +766,10 @@ impl OsMenu {
             i = (i + delta).rem_euclid(n);
             if self.items[i as usize].clickable() {
                 self.hovered = Some(i as usize);
+                if self.framed() || self.tools {
+                    // (Classic's tools have a line of nothing above the first.)
+                    self.scroll.scroll_to_item(i as usize + usize::from(!self.framed()));
+                }
                 cx.notify();
                 return;
             }
@@ -741,6 +810,9 @@ impl Render for OsMenu {
         let documents = self.documents && !self.framed();
         let max_height = self.max_height;
         let (content, pad, room) = (self.content_height(), self.pad(), f32::from(window.viewport_size().height) - 2. * noshape_ui::t().space.xs);
+        let line = noshape_ui::t().size.border;
+        let tools_h = f32::from(window.viewport_size().height) * 0.75;
+        let tallest = if self.tools { tools_h.min(room) } else { room };
         let sep_margin = self.sep_margin;
         let (row_h, icon_x, icon_sz, text_x, text_sz): (f32, f32, f32, f32, f32) = if snippets {
             (33., 4., 18., 14., 14.)
@@ -753,6 +825,10 @@ impl Render for OsMenu {
         } else if self.select.is_some() {
             // Selects with icons (assembly mate type) put the text after the icon.
             (26., 6., 18., if any_icon { 30. } else { 10. }, 14.)
+        } else if self.choices {
+            (26., 8., 12., if any_icon || any_check { 24. } else { 8. }, 14.)
+        } else if self.tools {
+            (32., 6., crate::ui::TOOL_ICON, 30., 14.)
         } else if self.toolbar {
             (26., 4., 18., 30., 13.33)
         } else if self.plain {
@@ -762,11 +838,13 @@ impl Render for OsMenu {
             (menu_row_h(), ICON_X, ICON, if any_icon || any_check { TEXT_X } else { 17. }, noshape_ui::t().menu.text)
         };
         let framed = self.framed();
+        let choices = self.choices && !framed;
+        let tools = self.tools && !framed;
         let looks = &noshape_ui::t().menu;
+        let side = noshape_ui::t().size.md.side;
         let (row_h, text_sz) = if framed { (looks.row, looks.text) } else { (self.row_height.unwrap_or(row_h), text_sz) };
-        // The new look gives fields' and buttons' lists one inset, with or without icons.
-        let own_inset = framed && (dropdown || native || select.is_some() || self.toolbar);
-        let (icon_x, text_x) = if own_inset { (8., if any_icon || (any_check && select.is_none()) { 36. } else { 10. }) } else { (icon_x, text_x) };
+        // The new look has the same columns in every menu.
+        let (icon_x, text_x) = if framed { noshape_ui::menu_columns(icon_sz, any_icon || (any_check && select.is_none())) } else { (icon_x, text_x) };
         // A long native list opens scrolled just far enough to show its checked row, at the bottom (Chrome; live
         // tx199-font-pick "picked": Allerta Stencil to Open Sans, so the Text box under it is Bebas Neue's row).
         let native_rows = if native { self.items.len() } else { 0 };
@@ -777,13 +855,15 @@ impl Render for OsMenu {
         {
             native_scroll.set_offset(point(px(0.), px(-((at + 1 - NATIVE_ROWS) as f32 * row_h))));
         }
-        let (text_x, text_sz) = if own_inset { (text_x, text_sz) } else { (self.text_inset.unwrap_or(text_x), self.text_px.filter(|_| !framed).unwrap_or(text_sz)) };
-        let plain_menu = !dropdown && !snippets && select.is_none() && !self.toolbar;
+        let (text_x, text_sz) = if framed { (text_x, text_sz) } else { (self.text_inset.unwrap_or(text_x), self.text_px.unwrap_or(text_sz)) };
+        let plain_menu = !dropdown && !snippets && select.is_none() && !self.toolbar && !self.choices && !self.tools;
         let camera = self.camera;
         let truncate = self.truncate;
+        let right = if framed { side } else if choices { 8. } else if tools { 6. } else if plain_menu { 10. } else { 12. };
         let active_checked = self.active_checked;
         let window_w = window.viewport_size().width;
-        let hover_bg = crate::theme::rgba(looks.hover);
+        let (choice_fill, choice_text, choice_corner) = (cx.theme().accent, cx.theme().accent_foreground, cx.theme().radius.min(px(8.)));
+        let hover_bg = if choices || tools { choice_fill } else { crate::theme::rgba(looks.hover).into() };
         let bounds = self.bounds.clone();
         let menu_bounds = bounds.get();
         // Top of each row inside the menu (1 px border; context menus have
@@ -813,7 +893,7 @@ impl Render for OsMenu {
                     icon.as_ref().map(|i| match i {
                         MenuIcon::Named(n) => crate::assets::icon(n, icon_sz, cx).into_any_element(),
                         MenuIcon::Kit(k) => div().size(px(icon_sz)).flex().items_center().justify_center().child((**k).clone().with_size(px(12.)).text_color(pal.text)).into_any_element(),
-                        MenuIcon::Swatch(c) => div().size(px(icon_sz)).flex().items_center().justify_center().child(div().flex_none().size(px(17.)).rounded(px(3.)).bg(*c)).into_any_element(),
+                        MenuIcon::Swatch(c) => div().size(px(icon_sz)).flex().items_center().justify_center().child(div().flex_none().size(px(17.)).rounded(noshape_ui::sm_corner(3.)).bg(*c)).into_any_element(),
                         MenuIcon::Initials(n) => div().size(px(icon_sz)).flex().items_center().justify_center().child(crate::ui::initials_icon(n)).into_any_element(),
                         MenuIcon::Glyph(g) => div().size(px(icon_sz)).flex().items_center().justify_center().text_size(px(14.)).text_color(pal.text).child(g.clone()).into_any_element(),
                     })
@@ -842,17 +922,12 @@ impl Render for OsMenu {
                     OsMenuItem::Separator => String::new(),
                 };
                 let row = |id: usize| {
-                    h_flex()
-                        .id(id)
+                    noshape_ui::menu_row_box(div().id(id), text_x, right)
                         .map(|d| crate::ui_script::mark(d, || format!("menu:{menu_label}")))
                         .debug_selector(|| format!("menu:{menu_label}"))
-                        .relative()
                         .when(wraps, |d| d.min_h(px(row_h)).py(px(2.)).line_height(px(18.)))
                         .when(!wraps, |d| d.h(px(row_h)).whitespace_nowrap())
-                        .w_full()
-                        .when(framed, noshape_ui::menu_row_corner)
-                        .pl(px(text_x))
-                        .pr(px(if plain_menu { 10. } else { 12. }))
+                        .when(choices || tools, |d| d.rounded(choice_corner))
                         .text_size(px(text_sz))
                         .on_hover(cx.listener(move |this, h: &bool, _, cx| {
                             if *h && this.hovered != Some(ix) {
@@ -895,25 +970,35 @@ impl Render for OsMenu {
                         .cloned()
                         .map_or_else(|| row(ix), |(text, extra)| crate::ui::with_side_tooltip_expanded(row(ix), text, extra))
                         .text_color(if *disabled { pal.text_faint } else if documents { gpui_kit::rgb(if hovered { 0x333333 } else { 0x666666 }) } else if snippets { pal.text } else if dropdown || camera { crate::theme::rgba(looks.dropdown_text) } else if select.is_some() && !native { crate::theme::rgba(looks.select_text) } else { pal.text })
-                        .when(hovered && !*disabled && select.is_none(), |d| d.bg(hover_bg))
+                        .when(choices && !*disabled, |d| d.text_color(cx.theme().foreground))
+                        .when(tools, |d| d.flex_none().text_color(crate::theme::rgba(noshape_ui::t().text.primary)))
+                        // (An added feature's icon had a wider place of its own.)
+                        .when(tools && matches!(icon, Some(MenuIcon::Initials(_))), |d| d.pl(px(text_x + INITIALS_ROOM)))
+                        .when(self.row_menus.contains_key(&ix), |d| {
+                            d.on_mouse_down(MouseButton::Right, cx.listener(move |this, e: &MouseDownEvent, window, cx| {
+                                cx.stop_propagation();
+                                this.open_row_menu(ix, e.position, window, cx);
+                            }))
+                        })
+                        .when(hovered && !*disabled && select.is_none(), |d| d.bg(hover_bg).when(choices, |d| d.text_color(choice_text)))
                         .when(active_checked && *checked, |d| d.bg(crate::theme::rgba(looks.checked)))
                         // Chrome's native list: #1967d2 / white; in dark #99c8ff / black (live dk-pref-select-open).
                         .when(select.is_some() && (hovered || (no_hover && *checked)), |d| {
                             let on = if native { &looks.native } else { &looks.select };
                             d.bg(crate::theme::rgba(on.fill)).text_color(crate::theme::rgba(on.text))
                         })
-                        .when_some(icon_el(icon, cx), |d, i| d.child(div().absolute().left(px(icon_x)).top(px((row_h - icon_sz) * 0.5)).size(px(icon_sz)).child(i)))
+                        .when_some(icon_el(icon, cx), |d, i| d.child(noshape_ui::menu_row_icon(i, icon_sz, icon_x, row_h)))
                         .when(*checked && icon.is_none() && select.is_none(), |d| {
-                            d.child(div().absolute().left(px(icon_x)).top(px((row_h - icon_sz) * 0.5)).size(px(icon_sz)).flex().items_center().justify_center().child(crate::assets::icon("menu-check", 16., cx)))
+                            let tick = if choices { Icon::new(IconName::Check).xsmall().into_any_element() } else { crate::assets::icon("menu-check", 16., cx).into_any_element() };
+                            d.child(noshape_ui::menu_row_icon(tick, icon_sz, icon_x, row_h))
                         })
                         // Live: a label around a name ("Create Drawing of „…“…")
                         // stays on one line, cut with "…"; fixed labels wrap.
-                        .child(div().when(wraps || truncate, |d| d.flex_1().min_w_0()).when(wraps && (*user || crate::i18n::names_an_entity(label)), |d| d.truncate()).child(label_el(label, *user)))
+                        .child(div().debug_selector(|| format!("name:{menu_label}")).when(tools, |d| d.mr(px(noshape_ui::t().space.xs))).when(wraps || truncate, |d| d.flex_1().min_w_0()).when(wraps && (*user || crate::i18n::names_an_entity(label)), |d| d.truncate()).child(label_el(label, *user)))
                         .when_some(note.clone(), |d, n| d.child(div().ml(px(6.)).italic().text_color(crate::theme::rgba(looks.note)).child(crate::ui::user_text(n))))
                         .when_some(badge.clone(), |d, (b, c)| d.child(div().ml(px(4.)).px(px(3.)).h(px(16.)).flex().items_center().rounded(px(noshape_ui::t().radius.small)).bg(gpui_kit::rgb(c)).text_size(px(11.)).text_color(gpui_kit::rgb_static(0xffffff)).child(b)))
                         .when(!keys.is_empty(), |d| {
-                            let chip = |k: &SharedString| div().px(px(3.)).h(px(18.)).flex().items_center().rounded(px(noshape_ui::t().radius.small)).border_1().border_color(crate::theme::rgba(looks.key_line)).text_size(px(12.)).text_color(pal.text).child(k.clone());
-                            d.child(div().flex_1().min_w(px(16.))).child(h_flex().gap(px(2.)).children(keys.iter().map(chip)))
+                            d.child(div().flex_1().min_w(px(if tools { noshape_ui::t().space.xs } else { 16. }))).child(if tools { noshape_ui::shortcut(&keys.join("+")) } else { noshape_ui::menu_keys(keys) })
                         })
                         .when(!*disabled, |d| {
                             d.cursor_pointer().on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation()).on_click(cx.listener(move |this, _: &ClickEvent, window, cx| this.activate(ix, window, cx)))
@@ -926,15 +1011,15 @@ impl Render for OsMenu {
                         // opening a closed submenu nor closing an open one (DECISIONS 8d39eb5ee9; live2 pixel diffs of
                         // ev1212-fl-menu-dynamic-suppression-escape and ev1212-fl-folder-expand-then-collapse).
                         .when(!*disabled, |d| d.on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation()).on_click(|_, _, cx| cx.stop_propagation()))
-                        .when_some(icon_el(icon, cx), |d, i| d.child(div().absolute().left(px(icon_x)).top(px((row_h - icon_sz) * 0.5)).size(px(icon_sz)).child(i)))
-                        .child(div().flex_1().when(wraps || truncate, |d| d.min_w_0()).child(label_el(label, false)))
+                        .when_some(icon_el(icon, cx), |d, i| d.child(noshape_ui::menu_row_icon(i, icon_sz, icon_x, row_h)))
+                        .child(div().debug_selector(|| format!("name:{menu_label}")).flex_1().when(wraps || truncate, |d| d.min_w_0()).child(label_el(label, false)))
                         .child({
                             let tops = self.row_tops.clone();
                             canvas(move |b, _, _| { tops.borrow_mut().insert(ix, b.top()); }, |_, _, _, _| {}).absolute().top_0().left_0().size_full()
                         })
                         // The small ▸ at the right (live: a 5 px `#666` triangle 9 px
                         // from the border).
-                        .pr(px(6.))
+                        .pr(px(if framed { side } else { 6. }))
                         .child(div().ml(px(16.)).child(crate::ui::glyph("ui-caret-right", 10., crate::theme::rgba(looks.arrow))))
                         .when(hovered && !*disabled, |d| {
                             // Opens beside the row: its top-left at the menu's right edge,
@@ -1018,7 +1103,7 @@ impl Render for OsMenu {
                     cx.notify();
                 }
             }))
-            .when(!plain_menu, |d| d.p(px(1.)))
+            .when(!plain_menu && !tools, |d| d.p(px(1.)))
             .when(plain_menu, |d| d.min_w(px(120.)))
             .when(plain_menu && !camera, |d| d.max_w(px(250.)))
             .when(camera && self.parent.is_none(), |d| d.w(px(224.)))
@@ -1038,19 +1123,52 @@ impl Render for OsMenu {
             .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(5.)), blur_radius: px(10.), spread_radius: px(0.), inset: false }])
             .when(documents, |d| d.shadow(Vec::new()).py(px(1.)))
             .when(native, |d| d.shadow(Vec::new()).py(px(1.)).border_color(gpui_kit::rgb_static(if noshape_scene::palette::is_dark() { 0x858585 } else { 0x767676 })))
+            .when(choices, |d| d.border_0().popover_style(cx).p_1().gap_y_0p5().min_w(px(128.)))
+            .when(tools, |d| d.bg(cx.theme().popover).rounded(px(TOOLS_CORNER)))
             .when(framed, noshape_ui::menu_frame)
-            .text_color(pal.text)
+            .text_color(if choices || tools { cx.theme().popover_foreground } else { pal.text.into() })
             // Live (fs-compact-snippet-menu): the compact toolbar's snippet list is a 675 px box that scrolls.
             .map(|d| match (snippets, max_height) {
                 (true, _) => d.child(div().id("snippet-scroll").max_h(px(671.)).overflow_y_scroll().children(rows)),
                 // The list's whole height is `h`: its border, and a dropdown's 4 px padding above and below too.
                 (false, Some((h, _))) => d.child(div().id("menu-scroll").max_h(px(h - if dropdown { 10. } else { 2. })).overflow_y_scroll().children(rows)),
                 _ if native_rows > NATIVE_ROWS => d.child(div().id("menu-scroll").max_h(px(NATIVE_ROWS as f32 * row_h)).overflow_y_scroll().track_scroll(&native_scroll).children(rows)),
-                // One taller than the window scrolls.
-                _ if framed && content > room => d.child(div().id("menu-scroll").max_h(px(room - pad)).overflow_y_scroll().children(rows)),
+                _ if tools => {
+                    let long = rows.len() as f32 * (row_h + line) + line > tools_h;
+                    let end = || div().flex_none();
+                    d.child(
+                        v_flex()
+                            .id("menu-scroll")
+                            .gap_y(px(line))
+                            .px(px(line))
+                            .max_w(px(TOOLS_W.1))
+                            .max_h(px(tools_h))
+                            .overflow_y_scroll()
+                            .track_scroll(&self.scroll)
+                            .when(long, |d| d.pr(px(2. * line + menu::NATIVE_SCROLLBAR_WIDTH)))
+                            .child(end())
+                            .children(rows)
+                            .child(end()),
+                    )
+                    .when(long, |d| d.child(menu::native_scrollbar(&self.scroll, cx)))
+                    .on_drag_move(cx.listener(|this, e: &DragMoveEvent<menu::NativeThumbDrag>, window, cx| {
+                        menu::native_scrollbar_drag(&this.scroll, e.event.position.y);
+                        window.refresh();
+                        cx.notify();
+                    }))
+                }
+                // One taller than the window scrolls, a tool's list at Classic's height.
+                _ if framed && content > tallest => {
+                    d.child(div().id("menu-scroll").max_h(px(tallest - pad)).overflow_y_scroll().track_scroll(&self.scroll).children(rows)).vertical_scrollbar(&self.scroll)
+                }
                 _ => d.children(rows),
             })
             .child(canvas(move |b, _, _| bounds.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full())
+            .when_some(self.row_menu.clone(), |d, (at, menu)| {
+                let flip = menu.read(cx).flip.unwrap_or(at);
+                let placed = anchored().position(at).switch_anchor_or_snap().edge_room(noshape_ui::window_room()).flip_point(flip);
+                d.child(deferred(placed.child(div().occlude().child(menu))).with_priority(POPUP_PRIORITY + 1))
+            })
             // A `<select>`'s list closes when the wheel turns outside it (Chrome; the page scrolls on, and the list
             // stayed behind over another field: PREFS-SELECT-LIST-DETACH). Inside, a long list scrolls.
             .when(native, |d| {
@@ -1225,6 +1343,14 @@ fn state_of(menu: &Entity<OsMenu>, in_camera: bool, deepest: bool, cx: &App) -> 
 /// [`state_of`] of the menu itself: its rows (separators left out), the hovered one and the disabled ones.
 fn menu_rows_state(menu: &Entity<OsMenu>, in_camera: bool, cx: &App) -> Option<serde_json::Value> {
     let m = menu.read(cx);
+    // (Live's are the browser's selects, which its recorder doesn't read.)
+    if m.choices {
+        return None;
+    }
+    // (A tool's list neither, only a row's own menu over it.)
+    if m.tools {
+        return m.row_menu.as_ref().and_then(|(_, menu)| menu_rows_state(menu, in_camera, cx));
+    }
     let mut rows = Vec::new();
     let (mut highlighted, mut disabled, mut flags, mut checks) = (None, Vec::new(), Vec::new(), Vec::new());
     // A row's badge apart from its name (live2's recorder: a row's first line is its name, `badges` the rest).
@@ -1333,6 +1459,11 @@ pub fn open_return_focus(cx: &App) -> Option<FocusHandle> {
     return_focus_of(menu, cx)
 }
 
+/// The app's tooltip for the UI library's plain ones, which an open menu hides as well.
+pub fn plain_tip() -> gpui_kit::component::theme::TipLook {
+    gpui_kit::component::theme::TipLook { style: Box::new(noshape_ui::plain_tip_look()), covered: is_open }
+}
+
 /// A right-click menu is open (hover tooltips under it should not show).
 pub fn is_open(cx: &App) -> bool {
     cx.try_global::<OsMenuHost>().is_some_and(|h| h.0.is_some())
@@ -1360,7 +1491,7 @@ fn render_host(window: &Window, cx: &App) -> Vec<AnyElement> {
     }
     // Live: a menu that doesn't fit below the pointer opens above it when
     // there is more room there, its top clamped to the window (dk-974, dk-975).
-    let mut placed = anchored().anchor(*anchor).position(*pos).switch_anchor_or_snap();
+    let mut placed = anchored().anchor(*anchor).position(*pos).switch_anchor_or_snap().edge_room(if menu.read(cx).choices || menu.read(cx).tools { px(4.) } else { noshape_ui::window_room() });
     if let Some(f) = menu.read(cx).flip {
         placed = placed.flip_point(f);
     }

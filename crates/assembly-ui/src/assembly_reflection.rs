@@ -137,12 +137,11 @@ impl AssemblyView {
         let dialog = v_flex()
             .id("arefl-dialog")
             .occlude()
-            .w(px(220.))
             .bg(pal.dialog_bg)
-            .map(noshape_ui::form_edge)
+            .map(|d| noshape_ui::narrow_form(d, 220.))
             .text_color(pal.text)
             .child(
-                noshape_ui::form_header()
+                noshape_ui::narrow_header()
                     .child(div().flex_1().child("Reflection analysis"))
                     .child(
                         div()
@@ -162,10 +161,10 @@ impl AssemblyView {
                     ),
             )
             .child(
-                div().px(px(3.)).pt(px(5.)).child(
+                div().px(noshape_ui::inset(3.)).pt(px(5.)).child(
                     h_flex()
                         .id("arefl-env")
-                        .min_h(px(26.))
+                        .min_h(noshape_ui::md(26.))
                         .px(px(6.))
                         .gap(px(6.))
                         .rounded(px(noshape_ui::t().radius.small))
@@ -179,17 +178,13 @@ impl AssemblyView {
                 ),
             )
             .child(
-                h_flex()
-                    .child(div().child(crate::os_ui::param_row_plain("Rotation angle", rotation)))
+                noshape_ui::icon_beside(h_flex())
+                    .child(noshape_ui::beside_icon(div()).child(crate::os_ui::param_row_plain("Rotation angle", rotation)))
                     .child(
                         // Live: the 26 px column right of the 194 px row (icon at 443).
                         div()
                             .id("arefl-opposite")
-                            .size(px(26.))
-                            .flex()
-                            .items_center()
-                            .justify_center()
-                            .rounded(px(noshape_ui::t().radius.control))
+                            .map(|d| noshape_ui::field_button(d, 3.))
                             .cursor_pointer()
                             .when(s.opposite, |d| d.bg(rgb(0xeaeaea)))
                             .tooltip(crate::ui::tooltip("Opposite direction"))
@@ -206,7 +201,7 @@ impl AssemblyView {
             .child(check("arefl-edges", "Show edges", s.show_edges, |r| r.show_edges = !r.show_edges, cx))
             .child(check("arefl-blur", "Blur environment", s.blur, |r| r.blur = !r.blur, cx))
             .child(check("arefl-lock", "Lock environment", s.lock, |r| r.lock = !r.lock, cx))
-            .child(h_flex().h(px(22.)).px(px(4.)).justify_end().child(super::props::help_dot()));
+            .child(h_flex().h(px(22.)).px(noshape_ui::inset(4.)).justify_end().child(super::props::help_dot()));
         let picker = self.render_env_picker(cx);
         Some(h_flex().items_start().gap(px(6.)).child(dialog).children(picker).into_any_element())
     }
@@ -234,7 +229,7 @@ impl AssemblyView {
             div()
                 .id(SharedString::from(format!("arefl-tab-{i}")))
                 .flex_1()
-                .h(px(44.))
+                .h(noshape_ui::lg(44.))
                 .px(px(8.))
                 .flex()
                 .items_center()
@@ -263,12 +258,12 @@ impl AssemblyView {
                 .child(h_flex().flex_1().border_b_1().border_color(rgb(0xd7d7d7)).map(noshape_ui::input_box).child(div().flex_1().text_color(pal.text).child(value)).child(crate::os_ui::glyph(crate::os_ui::GLYPH_CARET, 8., pal.text)))
         };
         let button = |id: &'static str, label: &'static str| div().id(id).px(px(12.)).py(px(4.)).border_1().border_color(rgb(0xbdbdbd)).rounded(px(noshape_ui::t().radius.small)).text_size(px(13.)).cursor_pointer().hover(|d| d.bg(pal.panel_hover)).map(noshape_ui::pane_button).child(label);
-        let mut body = v_flex().flex_1().p(px(6.)).gap(px(6.)).child(gpui_kit::base::input::input_frame(div().border_1().border_color(rgb(0xbdbdbd)).rounded(px(noshape_ui::t().radius.small)).map(noshape_ui::input_box).child(Input::new(&search).appearance(false).small())));
+        let mut body = v_flex().flex_1().p(px(noshape_ui::side_room(6.))).gap(px(6.)).child(gpui_kit::base::input::input_frame(div().border_1().border_color(rgb(0xbdbdbd)).rounded(px(noshape_ui::t().radius.small)).map(noshape_ui::input_box).child(Input::new(&search).appearance(false).small())));
         match tab {
             2 => {
                 let view = cx.entity();
                 let names: Vec<&'static str> = environment_maps::NAMES.iter().copied().filter(|n| query.is_empty() || n.to_lowercase().contains(&query)).collect();
-                let image_row = h_flex().h(px(28.)).gap_2().text_size(px(13.)).child(div().w(px(48.)).text_color(pal.text_muted).child("Image")).child(
+                let image_row = h_flex().h(noshape_ui::md(28.)).gap_2().text_size(px(13.)).child(div().w(px(48.)).text_color(pal.text_muted).child("Image")).child(
                     div().flex_1().border_b_1().border_color(noshape_ui::rule(rgb(0xd7d7d7))).child(
                         Button::new("arefl-image")
                             .ghost()
@@ -307,7 +302,7 @@ impl AssemblyView {
                     body = body.child(
                         h_flex()
                             .id(SharedString::from(format!("arefl-doc-{i}")))
-                            .h(px(26.))
+                            .h(noshape_ui::md(26.))
                             .px(px(6.))
                             .gap_2()
                             .text_size(px(13.))
@@ -334,19 +329,21 @@ impl AssemblyView {
                 .map(noshape_ui::form_edge)
                 .child(
                     h_flex()
-                        .h(px(29.))
+                        .h(noshape_ui::md(29.))
                         .pl(px(6.))
-                        .child(div().flex_1().text_size(px(13.)).font_weight(FontWeight::MEDIUM).text_color(pal.text).child("Select image"))
+                        .map(noshape_ui::list_header)
+                        .child(noshape_ui::header_name(div(), 0., 13., FontWeight::MEDIUM).text_color(pal.text).child("Select image"))
                         .child(
                             div()
                                 .id("arefl-picker-close")
-                                .size(px(28.))
+                                .size(noshape_ui::sm(28.))
                                 .flex()
                                 .items_center()
                                 .justify_center()
                                 .opacity(0.5)
                                 .cursor_pointer()
-                                .child(crate::os_ui::glyph(crate::os_ui::GLYPH_CLOSE, 20., rgb(0x000000)))
+                                .map(noshape_ui::page_cancel_box)
+                                .child(noshape_ui::cancel_sign(crate::os_ui::glyph(crate::os_ui::GLYPH_CLOSE, 20., rgb(0x000000))))
                                 .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                                     if let Some(d) = &mut this.ui.reflection_dialog {
                                         d.picker = None;
@@ -355,7 +352,7 @@ impl AssemblyView {
                                 })),
                         ),
                 )
-                .child(h_flex().map(noshape_ui::page_tabs).child(tab_btn("Current document", 0, cx)).child(tab_btn("Other documents", 1, cx)).child(tab_btn("Libraries", 2, cx)))
+                .child(h_flex().map(|d| noshape_ui::tabs_at(d, noshape_ui::side_room(0.))).child(tab_btn("Current document", 0, cx)).child(tab_btn("Other documents", 1, cx)).child(tab_btn("Libraries", 2, cx)))
                 .child(body)
                 .into_any_element(),
         )

@@ -88,7 +88,7 @@ impl Render for List {
     fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
         let row = || div().relative().my(px(1.)).mr(px(5.)).h(px(28.)).w(px(100.));
         let filled = row().bg(paint(t().state.selected));
-        div().size_full().p(px(20.)).child(row().child(list_drop_line(true).past(5.))).child(filled)
+        div().size_full().p(px(20.)).child(row().child(list_drop_line(true))).child(filled)
     }
 }
 
@@ -103,10 +103,10 @@ fn the_list_line_lies_whole_in_the_gap_over_a_filled_row(cx: &mut TestAppContext
                 let scale = window.scale_factor();
                 let quads: Vec<_> = window.painted_quads().iter().map(|q| (q.order, q.bounds.map(|v| v.0 / scale))).collect();
                 let of = |w: f32, h: f32| *quads.iter().find(|(_, b)| (b.size.width - w).abs() < 0.01 && (b.size.height - h).abs() < 0.01).expect("not drawn");
-                let (row, line, ring) = (of(100., 28.), of(98., 2.), of(8., 8.));
+                let (row, line, ring) = (of(100., 28.), of(93., 2.), of(8., 8.));
                 let middle = |b: Bounds<f32>| b.origin.y + b.size.height / 2.;
                 assert_eq!((middle(line.1), middle(ring.1)), (50., 50.), "{theme}: the middle of the gap from 49 to 51");
-                assert_eq!((ring.1.origin.x, line.1.origin.x + line.1.size.width), (20., 125.), "{theme}: from the row's start to the list's end");
+                assert_eq!((ring.1.origin.x, line.1.origin.x + line.1.size.width), (20., 120.), "{theme}: from the row's start to its end");
                 assert!(line.0 > row.0 && ring.0 > row.0, "{theme}: over the row below");
             });
         });

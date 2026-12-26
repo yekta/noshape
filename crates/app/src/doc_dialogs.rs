@@ -63,7 +63,7 @@ pub fn document_details(doc: Entity<DocModel>, window: &mut Window, cx: &mut App
                         })
                     }),
             )
-            .footer(os::modal_footer().child(os::modal_ok(div().when(!changed, |d| d.opacity(0.4)).child(os::primary_button("ok", "Update")))).child(os::modal_cancel(os::cancel_button("cancel", "Cancel", cx))))
+            .footer(os::modal_footer().child(os::modal_ok(div().child(os::dimmed(os::primary_button("ok", "Update"), !changed)))).child(os::modal_cancel(os::cancel_button("cancel", "Cancel", cx))))
             .on_ok(move |_, _, cx| {
                 let desc = d.read(cx).value().to_string();
                 if desc == saved && nrm2.get() == nrm_saved {
@@ -120,7 +120,7 @@ pub fn restore_deleted_workspaces(doc: Entity<DocModel>, window: &mut Window, cx
         let (doc, picked) = (doc.clone(), picked.clone());
         os::modal(dialog, "Restore deleted workspaces", 598.)
             .child(os::modal_body().children(rows))
-            .footer(os::modal_footer().child(os::modal_ok(div().when(!any, |d| d.opacity(0.4)).child(os::primary_button("ok", "Restore selected")))).child(os::modal_cancel(os::cancel_button("cancel", "Cancel", cx))))
+            .footer(os::modal_footer().child(os::modal_ok(div().child(os::dimmed(os::primary_button("ok", "Restore selected"), !any)))).child(os::modal_cancel(os::cancel_button("cancel", "Cancel", cx))))
             .on_ok(move |_, _, cx| {
                 let ids = picked.borrow().clone();
                 if ids.is_empty() {
@@ -444,7 +444,8 @@ impl Render for WorkspaceUnits {
                     .bg(rgb(0xffffff))
                     .border_b_1()
                     .border_color(noshape_ui::rule(rgb(0xd7d7d7)))
-                    .child(div().flex_1().pl(px(6.)).text_size(px(13.)).font_weight(FontWeight::MEDIUM).text_color(pal.text).child("Workspace units"))
+                    .map(noshape_ui::list_header)
+                    .child(noshape_ui::header_name(div(), 6., 13., FontWeight::MEDIUM).text_color(pal.text).child("Workspace units"))
                     .child(
                         div()
                             .id("wu-ok")
@@ -454,9 +455,9 @@ impl Render for WorkspaceUnits {
                             .items_center()
                             .justify_center()
                             .bg(rgb(0x009400))
-                            .map(noshape_ui::page_accept)
+                            .map(|d| noshape_ui::page_accept_box(d, false))
                             .cursor_pointer()
-                            .child(crate::ui::glyph("check", 18., noshape_ui::accept_ink(gpui_kit::rgb_static(0xffffff))))
+                            .child(noshape_ui::accept_sign(crate::ui::glyph("check", 18., gpui_kit::rgb_static(0xffffff))))
                             .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.apply(cx))),
                     )
                     .child(
@@ -467,8 +468,9 @@ impl Render for WorkspaceUnits {
                             .flex()
                             .items_center()
                             .justify_center()
+                            .map(noshape_ui::page_cancel_box)
                             .cursor_pointer()
-                            .child(os::glyph(os::GLYPH_CLOSE, 16., rgb(0xd9534f)))
+                            .child(noshape_ui::cancel_sign(os::glyph(os::GLYPH_CLOSE, 16., rgb(0xd9534f))))
                             .on_click(cx.listener(|_, _: &ClickEvent, _, cx| cx.emit(WorkspaceUnitsEvent::Close))),
                     ),
             )

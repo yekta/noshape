@@ -926,7 +926,7 @@ impl DrawingEditor {
         let ink = gpui_kit::rgb(0x333333);
         let field_ink = gpui_kit::rgb(0x555555);
         let line = gpui_kit::rgb(0xdddddd);
-        let label = |w: f32, t: &'static str| div().w(px(w)).flex_none().pl(px(5.)).pt(px(7.)).text_size(px(12.)).text_color(ink).child(t);
+        let label = |w: f32, t: &'static str| div().w(px(w)).flex_none().pl(noshape_ui::inset(5.)).pt(px(7.)).text_size(px(12.)).text_color(ink).child(t);
         let info_row = |t: &'static str, body: AnyElement| h_flex().items_start().min_h(px(25.)).child(label(76., t)).child(div().flex_1().min_w_0().pl(px(5.)).pt(px(7.)).text_size(px(12.)).text_color(ink).child(body)).into_any_element();
         let row = |t: &'static str, body: AnyElement| h_flex().items_start().min_h(px(26.)).child(label(136., t)).child(crate::ui_script::mark(div().w(px(120.)).flex_none().mt(px(1.)), || format!("field:{t}")).child(body)).into_any_element();
         let text = |s: String| div().truncate().child(s).into_any_element();
@@ -941,8 +941,9 @@ impl DrawingEditor {
             // The value at 13.33 px, clipped without an ellipsis (live 1448: "Best performan"); a label would take the button's 11 px.
             let b = Button::new(id).accessibility_label(current.clone()).child(div().min_w_0().overflow_hidden().whitespace_nowrap().text_size(px(13.33)).child(current)).ghost().xsmall().w_full().h(px(25.)).rounded(px(0.)).border_b_1().border_color(line).text_color(field_ink).dropdown_caret(true);
             let b = if lit && id == "vp-orient" { b.border_b_2().border_color(gpui_kit::rgb(FIRST_FIELD_LIT)) } else { b };
+            let b = noshape_ui::input_box(b);
             if !enabled {
-                return div().opacity(0.5).child(b).into_any_element();
+                return div().opacity(noshape_ui::greyed(0.5)).child(b).into_any_element();
             }
             b.os_dropdown_menu(SharedString::from(format!("{id}-dd")), true, move |mut menu, _, _| {
                 for (label, checked, f) in &items {
@@ -984,7 +985,7 @@ impl DrawingEditor {
         // The reference's state: "In progress" for the workspace, else the version.
         let badge_text = pinned.map(|p| p.name).unwrap_or_else(|| "In progress".to_string());
         let workspace = if self.out_of_date && self.doc.read(cx).session.viewing.is_some() { "Main (Drawing needed update when version was created)" } else { "Main" };
-        let badge = div().ml(px(82.)).mt(px(4.)).mb(px(2.)).px(px(3.)).py(px(1.)).rounded(px(noshape_ui::t().radius.control)).bg(gpui_kit::rgb(0x90cef1)).text_size(px(12.)).text_color(gpui_kit::rgb(0x000000)).child(badge_text.clone());
+        let badge = div().ml(px(82.)).mt(px(4.)).mb(px(2.)).px(px(3.)).py(px(1.)).rounded(px(noshape_ui::t().radius.control)).bg(gpui_kit::rgb(0x90cef1)).text_size(px(12.)).text_color(gpui_kit::rgb(0x000000)).map(noshape_ui::page_badge).child(badge_text.clone());
         let mut rows: Vec<AnyElement> = if multi.is_some() {
             vec![div().pl(px(5.)).pt(px(6.)).pb(px(2.)).text_size(px(12.)).text_color(gpui_kit::rgb(0x777777)).child("Multiple views selected.").into_any_element()]
         } else {
@@ -1115,7 +1116,7 @@ impl DrawingEditor {
         }
         let scale_menu = {
             let view = view.clone();
-            Button::new("vp-scale-dd").ghost().xsmall().w(px(20.)).h(px(24.)).dropdown_caret(true).os_dropdown_menu("vp-scale-menu", false, move |mut menu, _, _| {
+            Button::new("vp-scale-dd").ghost().xsmall().w(px(20.)).h(noshape_ui::md(24.)).dropdown_caret(true).os_dropdown_menu("vp-scale-menu", false, move |mut menu, _, _| {
                 for (label, checked, f) in &scale_items {
                     let (v, f) = (view.clone(), f.clone());
                     menu = menu.item(crate::os_menu::OsMenuItem::new(label.clone()).checked(*checked).on_click(move |_, w, cx| {
@@ -1160,7 +1161,7 @@ impl DrawingEditor {
         let rev = props.rot_reverse;
         let rotation = h_flex()
             .gap(px(6.))
-            .child(crate::ui_script::mark(div().w(px(120.)).flex_none().when(!can_rotate, |d| d.opacity(0.5)), || "field:Rotation angle".into()).child(field(&props.rotation)))
+            .child(crate::ui_script::mark(div().w(px(120.)).flex_none().when(!can_rotate, |d| d.opacity(noshape_ui::greyed(0.5))), || "field:Rotation angle".into()).child(field(&props.rotation)))
             .child(
                 div()
                     .id("vp-rot-reverse")
@@ -1173,7 +1174,7 @@ impl DrawingEditor {
                     .border_color(gpui_kit::rgb(0xd3d7d9))
                     .map(noshape_ui::pane_button)
                     .when(rev, |d| d.bg(gpui_kit::rgb(0xd4e8f8)))
-                    .when(!can_rotate, |d| d.opacity(0.5))
+                    .when(!can_rotate, |d| d.opacity(noshape_ui::faded(0.5)))
                     .child(crate::assets::icon("rotation-reverse", 20., cx))
                     .when(can_rotate, |d| {
                         d.cursor_pointer().on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
@@ -1401,15 +1402,15 @@ impl DrawingEditor {
                 .top(px(DIALOG_TOP))
                 // Beside the Sheets panel when it is open (it opened under it).
                 .left(px(self.dialog_left()))
-                .w(px(295.))
                 .bg(pal.dialog_bg)
+                .map(|d| noshape_ui::drawing_room(d, 295., 3.))
                 .map(noshape_ui::drawing_card)
                 .text_color(ink)
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .on_mouse_move(cx.listener(Self::pointer_off_sheet))
                 .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .child(
-                    noshape_ui::drawing_header()
+                    noshape_ui::padded_header(noshape_ui::drawing_header(), 3.)
                         .child(noshape_ui::drawing_title("View properties"))
                         .child(div().id("vp-ok").map(|d| noshape_ui::drawing_accept(d, false)).cursor_pointer().child(crate::drawing_chrome::ok_check(18.)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.apply_view_props(cx))))
                         .child(div().id("vp-cancel").map(noshape_ui::drawing_cancel).cursor_pointer().child(crate::drawing_chrome::cancel_x(cx)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {

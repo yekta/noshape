@@ -251,7 +251,7 @@ impl DrawingEditor {
                         .id("crop-spline-more")
                         .map(|d| crate::ui_script::mark(d, || "dropdown:Spline".to_string()))
                         .w(px(12.))
-                        .h(px(30.))
+                        .h(noshape_ui::md(30.))
                         .flex()
                         .items_center()
                         .justify_center()
@@ -296,13 +296,13 @@ impl DrawingEditor {
                 );
             }
         }
-        let field = div().mx(px(3.)).mt(px(1.)).mb(px(3.)).px(px(7.)).bg(gpui_kit::rgb(0xdbf1fa)).border_1().border_color(gpui_kit::rgb(0x1b5faa)).rounded(px(noshape_ui::t().radius.small)).map(noshape_ui::page_notice).text_size(px(12.)).text_color(gpui_kit::rgb(0x616b73));
+        let field = div().mx(px(3.)).mt(px(1.)).mb(px(3.)).px(px(7.)).bg(gpui_kit::rgb(0xdbf1fa)).border_1().border_color(gpui_kit::rgb(0x1b5faa)).rounded(px(noshape_ui::t().radius.small)).map(|d| noshape_ui::pane_picks(d, !pending)).text_size(px(12.)).text_color(gpui_kit::rgb(0x616b73));
         let field = if pending {
             field.py(px(3.)).child(div().child("Edit closed profile")).child(
                 h_flex()
-                    .h(px(22.))
+                    .h(noshape_ui::md(22.)).map(noshape_ui::pane_pick)
                     .child(div().flex_1().text_size(px(14.)).text_color(pal.text).child("Profile"))
-                    .child(div().id("crop-profile-clear").px(px(4.)).cursor_pointer().text_color(gpui_kit::rgb(0x999999)).child("×").on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                    .child(div().id("crop-profile-clear").px(px(4.)).cursor_pointer().text_color(gpui_kit::rgb(0x999999)).map(noshape_ui::take_out).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                         if let Some(d) = &mut this.crop_dlg {
                             d.pending = None;
                             d.add_point = false;
@@ -312,7 +312,7 @@ impl DrawingEditor {
                     }))),
             )
         } else {
-            field.h(px(26.)).flex().items_center().child(if shape == NO_SHAPE { "Select closed profile" } else { "Create closed profile" })
+            field.h(noshape_ui::md(26.)).flex().items_center().child(if shape == NO_SHAPE { "Select closed profile" } else { "Create closed profile" })
         };
         let menu_open = self.crop_dlg.as_ref().and_then(|d| d.menu.as_ref()).is_some_and(|m| crate::os_menu::is_open_menu(m, cx));
         crate::ui_script::note_dialog(|| {
@@ -331,15 +331,15 @@ impl DrawingEditor {
                 .absolute()
                 .top(px(DIALOG_TOP))
                 .left(px(self.dialog_left()))
-                .w(px(200.))
                 .bg(pal.dialog_bg)
+                .map(|d| noshape_ui::drawing_room(d, 200., 3.))
                 .map(noshape_ui::drawing_card)
                 .text_color(pal.text)
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .on_mouse_move(cx.listener(Self::pointer_off_sheet))
                 .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .child(
-                    noshape_ui::drawing_header()
+                    noshape_ui::padded_header(noshape_ui::drawing_header(), 3.)
                         .child(noshape_ui::drawing_title("Crop view"))
                         .child(
                             div()

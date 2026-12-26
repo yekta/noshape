@@ -119,7 +119,7 @@ impl RenderOnce for DrCheckbox {
                 .border_color(gpui_kit::rgb(if checked { 0x1651b0 } else { 0xdddddd }))
                 // Unchecked, the box is see-through (live: the dialog's #fdfdfd inside).
                 .when(checked, |d| d.bg(gpui_kit::rgb(0x1651b0)))
-                .when(checked, |d| d.child(gpui_kit::component::Icon::new(gpui_kit::component::IconName::Check).with_size(px(10.)).text_color(noshape_ui::on_accent(gpui_kit::rgb_static(0xffffff)))))
+                .when(checked, |d| d.child(gpui_kit::component::Icon::new(gpui_kit::component::IconName::Check).with_size(px(10.)).text_color(noshape_ui::check_ink(gpui_kit::rgb_static(0xffffff)))))
                 .map(|d| noshape_ui::check_frame(d, checked))
         };
         div()
@@ -133,7 +133,7 @@ impl RenderOnce for DrCheckbox {
             .gap(px(if self.native { 6. } else { 9. }))
             .text_size(px(self.label_style.map_or(12., |s| s.0)))
             .text_color(self.label_style.map_or(pal.text, |s| gpui_kit::rgb(s.1)))
-            .when(self.disabled, |d| d.opacity(0.5))
+            .when(self.disabled, |d| d.opacity(noshape_ui::greyed(0.5)))
             .when(handler.is_some(), |d| d.cursor_pointer())
             .child(if self.native { crate::os_ui::checkbox_box(checked) } else { custom_box() })
             .children(label)

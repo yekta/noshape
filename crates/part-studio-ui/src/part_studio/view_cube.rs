@@ -2,10 +2,6 @@
 //! `noshape_app_core::view_cube` (shared with the Assembly).
 
 use super::PartStudioView;
-use crate::theme::{p, with_alpha};
-use gpui_kit::component::button::{Button, ButtonVariants as _};
-use gpui_kit::component::Selectable as _;
-use gpui_kit::component::h_flex;
 use gpui_kit::*;
 use noshape_render::Projection;
 
@@ -111,21 +107,8 @@ impl PartStudioView {
         let high_quality = self.ui.high_quality;
         let boundary = self.opts.highlight_boundary;
         let state = crate::camera_menu::State { perspective, has_selection, mode, hidden_edges, tangent, high_quality, section_on: section, section_dialog: self.ui.section_dialog.is_some(), show_section: !dialog_open, orient: Some(orient), boundary: Some(boundary) };
-        // Onshape: the view-mode cube icon with a ▾ under the cube.
-        let pal = p();
-        // Live (part-studio/21, 53): no fill at rest, #eaeaea on hover,
-        // #e5e5e5 while its menu is open; an 8x4 #333 caret.
         let open = self.ui.camera_menu.as_ref().is_some_and(|m| crate::os_menu::is_open_menu(m, cx));
-        let variant = gpui_kit::component::button::ButtonCustomVariant::new(cx).color(with_alpha(pal.panel, 0.35).into()).foreground(pal.text.into()).hover(pal.panel_hover.into()).active(gpui_kit::rgb(0xe5e5e5).into()).shadow(false);
-        let button = Button::new("camera-menu")
-            .custom(variant)
-            // The open style paints the variant's active colour.
-            .open(open)
-            .child(h_flex().gap(px(4.)).child(crate::assets::icon("view-cube", 20., cx)).child(crate::ui::glyph("camera-caret", 12., gpui_kit::rgb(0x333333))))
-            .w(px(44.))
-            .h(px(28.))
-            .p_0()
-            .rounded(px(noshape_ui::t().radius.control))
+        let button = crate::camera_menu::button("camera-menu", open, cx)
             .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
                 // Opens under the button, right-aligned with it (live: 222 px,
                 // Onshape's context-menu style). The button's bottom-right

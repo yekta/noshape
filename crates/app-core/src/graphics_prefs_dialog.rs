@@ -483,7 +483,7 @@ impl Render for GraphicsPrefsDialog {
                                 this.update(|g| *g = GraphicsPrefs::default(), cx);
                             })),
                     )
-                    .child(div().size(px(14.)).rounded_full().flex().items_center().justify_center().text_size(px(11.)).font_weight(noshape_ui::bold()).child(crate::ui::glyph("help-dot", 15.6, crate::theme::help_dot(0xaaaaaa)))),
+                    .child(crate::ui::help_mark(0xaaaaaa)),
             )
     }
 }

@@ -562,6 +562,45 @@ fn the_menus_stay_in_the_smallest_window(cx: &mut TestAppContext) {
     assert!(legend.left() >= px(19.) && legend.right() <= px(741.), "{legend:?}");
 }
 
+/// docs/DESIGN.md "Rounding is a scale" on an open menu: the row under the pointer is as far from the box at the side as at the corner,
+/// so the box's rounding is the row's and that room.
+fn a_menus_row_is_concentric(cx: &mut TestAppContext, w: AnyWindowHandle, what: &str) {
+    let menu = cx.read(crate::os_menu::open_bounds).expect(what).dilate(px(noshape_ui::t().size.border));
+    let first = menu.origin + point(px(60.), px(noshape_ui::t().size.md.height / 2. + 6.));
+    VisualTestContext::from_window(w, cx).simulate_mouse_move(first, None, Modifiers::none());
+    draw(cx, w);
+    let quads = VisualTestContext::from_window(w, cx).update(|window, _| {
+        let scale = window.scale_factor();
+        window.painted_quads().iter().map(|q| (q.bounds.map(|v| px(v.0 / scale)), q.corner_radii.top_left.0 / scale)).collect::<Vec<_>>()
+    });
+    let (room, step) = (noshape_ui::t().space.xs, &noshape_ui::t().size.md);
+    let row = |b: &Bounds<Pixels>| b.left() == menu.left() + px(room) && b.right() == menu.right() - px(room) && b.top() > menu.top() && b.bottom() < menu.bottom();
+    let lit = quads.iter().find(|(b, _)| row(b) && b.size.height > px(20.)).unwrap_or_else(|| panic!("{what}: a lit row 4 px from the box's sides"));
+    assert!((step.height - f32::from(lit.0.size.height)).abs() <= noshape_ui::t().size.item_gap, "{what}: {lit:?}");
+    assert_eq!(lit.1, step.radius, "{what}");
+    assert!(quads.iter().any(|(b, r)| *b == menu && *r == step.radius + room), "{what}: the box round by the row's rounding and the room");
+}
+
+/// The open menu's names stand in one column, and nothing under the menu lights up while the pointer is on its rows.
+fn a_menus_names_line_up_and_nothing_shines_through(cx: &mut TestAppContext, w: AnyWindowHandle, what: &str) {
+    let menu = cx.read(crate::os_menu::open_bounds).expect(what).dilate(px(noshape_ui::t().size.border));
+    let mut names = Vec::new();
+    for label in cx.read(crate::os_menu::open_labels).into_iter().filter(|l| l != "———") {
+        let selector: &'static str = format!("name:{}", label.split('\t').next().unwrap()).leak();
+        names.push(VisualTestContext::from_window(w, cx).debug_bounds(selector).unwrap_or_else(|| panic!("{what}: {label} is drawn")));
+    }
+    let columns = [true, false].map(|icons| menu.left() + px(noshape_ui::t().menu.inset + noshape_ui::menu_columns(16., icons).1));
+    assert!(columns.iter().any(|x| names.iter().all(|n| n.left() == *x)), "{what}: names at {:?}, wanted all at one of {columns:?}", names.iter().map(|n| n.left()).collect::<Vec<_>>());
+    let under = names.iter().map(|name| {
+        VisualTestContext::from_window(w, cx).simulate_mouse_move(name.center(), None, Modifiers::none());
+        draw(cx, w);
+        let shapes = VisualTestContext::from_window(w, cx).filled_shapes();
+        shapes.into_iter().filter(|(b, _)| !(menu.contains(&b.origin) && menu.contains(&(b.bottom_right() - point(px(1.), px(1.)))))).collect::<Vec<_>>()
+    });
+    let under = under.collect::<Vec<_>>();
+    assert!(under.windows(2).all(|two| two[0] == two[1]), "{what}: something under the menu changes with the pointer");
+}
+
 /// docs/DESIGN.md "One focus ring" and "A menu stands 4 px from what opened it", on Create.
 fn create_and_its_menu(theme: &str, cx: &mut TestAppContext) {
     let (w, _) = page(cx, &format!("create-{theme}"));
@@ -586,10 +625,18 @@ fn create_and_its_menu(theme: &str, cx: &mut TestAppContext) {
     assert_eq!(rings(cx), [], "{theme}: no ring after a click");
     let pressed = gpui_kit::Background::from(noshape_ui::paint(look.action.pressed));
     assert!(shapes(cx).contains(&(button, pressed)), "{theme}: the pressed fill while the menu is open");
+    a_menus_row_is_concentric(cx, w, "Create's menu");
+    a_menus_names_line_up_and_nothing_shines_through(cx, w, "Create's menu");
     VisualTestContext::from_window(w, cx).simulate_keystrokes("escape");
     draw(cx, w);
     assert!(cx.read(crate::os_menu::open_bounds).is_none(), "Esc closes the menu");
     assert_eq!(rings(cx), [(button.dilate(px(2.)), create.radius + 2.)], "{theme}: back on Create by a key, the ring is concentric");
+    let row = row_at(cx, w, "B");
+    VisualTestContext::from_window(w, cx).simulate_mouse_down(row, MouseButton::Right, Modifiers::none());
+    VisualTestContext::from_window(w, cx).simulate_mouse_up(row, MouseButton::Right, Modifiers::none());
+    draw(cx, w);
+    a_menus_row_is_concentric(cx, w, "a document's right-click menu");
+    a_menus_names_line_up_and_nothing_shines_through(cx, w, "a document's right-click menu");
 }
 
 #[gpui::test]

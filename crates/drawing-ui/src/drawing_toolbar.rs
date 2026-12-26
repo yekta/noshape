@@ -37,18 +37,34 @@ const CELL: f32 = 30.;
 const CARET_W: f32 = 12.;
 const SEP_W: f32 = 14.;
 
+/// A tool's side: every toolbar's in the new look.
+fn cell() -> Pixels {
+    noshape_ui::md(CELL)
+}
+
 fn sep() -> Div {
+    if noshape_ui::floating() {
+        return crate::ui::tool_separator();
+    }
     div().flex_none().w(px(SEP_W)).flex().justify_center().child(crate::ui::tool_separator())
 }
 
 /// [`crate::ui::tool_group`] at the drawing's sizes.
 fn split(name: SharedString, main: Button, caret: Button) -> Div {
+    if noshape_ui::floating() {
+        return crate::ui::tool_group(name, main.w(cell()).h(cell()), caret.w(px(crate::ui::TOOL_CARET_W)).h(cell()));
+    }
     crate::ui::tool_group(name, main.w(px(CELL)).h(px(CELL)), caret.w(px(CARET_W)).h(px(CELL))).ml(px(1.)).mr(px(2.))
 }
 
 /// The running drawing tool's button (live drawing/20–22, 127: `#d1dde6`,
 /// hovered or not; the Part Studio's is `#eaeaea`).
 const ACTIVE_BG: Rgba = crate::theme::rgb_const(0xd1dde6);
+
+/// Classic only: the new look's running tools have one fill everywhere.
+fn active_fill(button: Button, active: bool) -> Button {
+    if active && !noshape_ui::floating() { button.bg(ACTIVE_BG) } else { button }
+}
 
 fn tb(id: &'static str, icon: &'static str, tip: &'static str, active: bool, run: impl Fn(&mut DrawingEditor, &mut Window, &mut Context<DrawingEditor>) + 'static) -> TbTool {
     TbTool { id, icon, tip, active, run: Rc::new(run), more: None, disabled: false }
@@ -80,21 +96,21 @@ impl TbTool {
     fn render_button(self, ed: &Entity<DrawingEditor>, quiet: bool, cx: &mut Context<DrawingEditor>) -> AnyElement {
         if self.disabled {
             let b = match self.more {
-                None => crate::ui::tool_button(self.id, self.icon, false, cx).debug_selector(|| self.id.into()).w(px(CELL)).h(px(CELL)).when(!quiet, |b| b.tooltip(self.tip).tooltip_show_delay(crate::drawing_help::tip_delay())).into_any_element(),
+                None => crate::ui::tool_button(self.id, self.icon, false, cx).debug_selector(|| self.id.into()).w(cell()).h(cell()).when(!quiet, |b| b.tooltip(self.tip).tooltip_show_delay(crate::drawing_help::tip_delay())).into_any_element(),
                 Some((caret, _)) => split(SharedString::from(format!("drg-{}", self.id)), crate::ui::split_tool_button(self.id, self.icon, false, cx).debug_selector(|| self.id.into()).when(!quiet, |b| b.tooltip(self.tip).tooltip_show_delay(crate::drawing_help::tip_delay())), crate::ui::tool_caret_blue(caret, cx).when(!quiet, |b| b.tooltip(self.tip).tooltip_show_delay(crate::drawing_help::tip_delay()))).into_any_element(),
             };
-            return div().opacity(0.3).child(b).into_any_element();
+            return div().opacity(noshape_ui::faded(0.3)).child(b).into_any_element();
         }
         let run = self.run.clone();
         let click = cx.listener(move |this, _: &ClickEvent, window, cx| run(this, window, cx));
         match self.more {
-            None => crate::ui::tool_button(self.id, self.icon, self.active, cx).debug_selector(|| self.id.into()).w(px(CELL)).h(px(CELL)).when(self.active, |b| b.bg(ACTIVE_BG)).when(!quiet, |b| b.tooltip(self.tip).tooltip_show_delay(crate::drawing_help::tip_delay())).on_click(click).into_any_element(),
+            None => crate::ui::tool_button(self.id, self.icon, self.active, cx).debug_selector(|| self.id.into()).w(cell()).h(cell()).map(|b| active_fill(b, self.active)).when(!quiet, |b| b.tooltip(self.tip).tooltip_show_delay(crate::drawing_help::tip_delay())).on_click(click).into_any_element(),
             Some((caret, items)) => {
                 let ed = ed.clone();
                 // The ▾ for the ui-parity driver (`{"tool": "Dimension", "menu": …}`).
                 let tip = self.tip;
                 let more = crate::ui_script::mark(crate::ui::tool_caret_blue(caret, cx).when(!quiet, |b| b.tooltip(self.tip).tooltip_show_delay(crate::drawing_help::tip_delay())).on_click(move |e, w, cx| open_tool_menu(&items, &ed, e, w, cx)), || format!("caret:{}", tip.split(" (").next().unwrap_or(tip)));
-                split(SharedString::from(format!("drg-{}", self.id)), crate::ui::split_tool_button(self.id, self.icon, self.active, cx).debug_selector(|| self.id.into()).when(self.active, |b| b.bg(ACTIVE_BG)).when(!quiet, |b| b.tooltip(self.tip).tooltip_show_delay(crate::drawing_help::tip_delay())).on_click(click), more).into_any_element()
+                split(SharedString::from(format!("drg-{}", self.id)), crate::ui::split_tool_button(self.id, self.icon, self.active, cx).debug_selector(|| self.id.into()).map(|b| active_fill(b, self.active)).when(!quiet, |b| b.tooltip(self.tip).tooltip_show_delay(crate::drawing_help::tip_delay())).on_click(click), more).into_any_element()
             }
         }
     }
@@ -129,14 +145,14 @@ fn collapsed(gi: usize, group: Vec<TbTool>, ed: &Entity<DrawingEditor>, cx: &mut
     let mut seen = std::collections::HashSet::new();
     let items: Vec<MenuEntry> = group.iter().filter(|t| !t.disabled).flat_map(|t| t.menu_rows()).filter(|m| !matches!(m, MenuEntry::Item { label, .. } if !seen.insert(label.clone()))).collect();
     if all_disabled {
-        return Some(div().opacity(0.3).child(split(SharedString::from(format!("drg-c{gi}")), crate::ui::split_tool_button(SharedString::from(format!("dr-c{gi}")), icon, false, cx).tooltip(tip).tooltip_show_delay(crate::drawing_help::tip_delay()), crate::ui::tool_caret_blue(SharedString::from(format!("dr-c{gi}-more")), cx).tooltip(tip).tooltip_show_delay(crate::drawing_help::tip_delay()))).into_any_element());
+        return Some(div().opacity(noshape_ui::faded(0.3)).child(split(SharedString::from(format!("drg-c{gi}")), crate::ui::split_tool_button(SharedString::from(format!("dr-c{gi}")), icon, false, cx).tooltip(tip).tooltip_show_delay(crate::drawing_help::tip_delay()), crate::ui::tool_caret_blue(SharedString::from(format!("dr-c{gi}-more")), cx).tooltip(tip).tooltip_show_delay(crate::drawing_help::tip_delay()))).into_any_element());
     }
     let run = run?;
     let ed = ed.clone();
     Some(
         split(
             SharedString::from(format!("drg-c{gi}")),
-            crate::ui::split_tool_button(SharedString::from(format!("dr-c{gi}")), icon, active, cx).when(active, |b| b.bg(ACTIVE_BG)).tooltip(tip).tooltip_show_delay(crate::drawing_help::tip_delay()).on_click(cx.listener(move |this, _: &ClickEvent, window, cx| run(this, window, cx))),
+            crate::ui::split_tool_button(SharedString::from(format!("dr-c{gi}")), icon, active, cx).map(|b| active_fill(b, active)).tooltip(tip).tooltip_show_delay(crate::drawing_help::tip_delay()).on_click(cx.listener(move |this, _: &ClickEvent, window, cx| run(this, window, cx))),
             crate::ui::tool_caret_blue(SharedString::from(format!("dr-c{gi}-more")), cx).tooltip(tip).tooltip_show_delay(crate::drawing_help::tip_delay()).on_click(move |e, w, cx| open_tool_menu(&items, &ed, e, w, cx)),
         )
         .into_any_element(),
@@ -313,19 +329,21 @@ impl DrawingEditor {
         let up_to_date = !out_of_date && self.sources.len() >= views::referenced_sources(&self.drawing).len();
         let imported = self.drawing.sheets.iter().any(|s| s.imported.is_some());
         let groups = self.toolbar_groups();
-        let container = f32::from(window.viewport_size().width) - 46.;
-        let (medium, compact) = (container < 1707., container < 1373.);
+        let container = f32::from(window.viewport_size().width) - 46. - noshape_ui::toolbar_sides();
+        // (Where the tools of the width of `CELL` still fit.)
+        let grown = f32::from(cell()) / CELL;
+        let (medium, compact) = (container < 1707. * grown, container < 1373. * grown);
         let mut bar = crate::ui::toolbar()
-            .pl(px(4.))
-            .child(crate::ui::undo_redo_with(&self.doc, CELL, ("Undo (ctrl+z)", "Redo (ctrl+y)"), cx))
+            .when(!noshape_ui::floating(), |b| b.pl(px(4.)))
+            .child(crate::ui::undo_redo_with(&self.doc, f32::from(cell()), ("Undo (ctrl+z)", "Redo (ctrl+y)"), cx))
             .child(sep())
             .child(crate::ui_script::wrap(
                 // Onshape: the update button is highlighted (#fcda7f, #fab601 border) when out of date.
                 div().id("tbh-dr-update").flex_none().on_hover(cx.listener(|this, on: &bool, window, cx| this.tool_hover("Update from this workspace (ctrl+q)", *on, window, cx))).child(crate::ui::tool_button("dr-update", "drawing-update", false, cx)
-                    .w(px(CELL))
-                    .h(px(CELL))
+                    .w(cell())
+                    .h(cell())
                     .when(out_of_date, |b| b.bg(gpui_kit::rgb(0xfcda7f)).border_2().border_color(gpui_kit::rgb(0xfab601)))
-                    .opacity(if imported { 0.3 } else if up_to_date { 0.4 } else { 1.0 })
+                    .opacity(if imported { noshape_ui::faded(0.3) } else if up_to_date { noshape_ui::faded(0.4) } else { 1.0 })
                     .when(help != Some("Update from this workspace (ctrl+q)"), |b| b.tooltip("Update from this workspace (ctrl+q)").tooltip_show_delay(crate::drawing_help::tip_delay()))
                     .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                         if !up_to_date {

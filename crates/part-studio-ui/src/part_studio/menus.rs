@@ -10,7 +10,6 @@ use crate::ui::{TipExt as _, TipSide};
 use glam::DVec3;
 use gpui_kit::component::Sizable as _;
 use gpui_kit::component::button::{Button, ButtonVariants as _};
-use gpui_kit::component::menu::DropdownMenu as _;
 use gpui_kit::component::{h_flex, v_flex};
 use gpui_kit::*;
 use gpui_kit::prelude::FluentBuilder as _;
@@ -1047,7 +1046,7 @@ impl PartStudioView {
             // Live 10-27: the Esc that closes the menu also ends an isolate
             // or make transparent (the menu itself closes on it).
             Some((pos, menu, _)) => vec![deferred(
-                anchored().position(*pos).switch_anchor_or_snap().child(div().capture_action(cx.listener(|this, _: &crate::os_menu::MenuDismiss, window, cx| {
+                anchored().position(*pos).switch_anchor_or_snap().edge_room(noshape_ui::window_room()).child(div().capture_action(cx.listener(|this, _: &crate::os_menu::MenuDismiss, window, cx| {
                     if this.ui.isolate.is_some() {
                         this.exit_isolate(window, cx);
                     }
@@ -2161,7 +2160,7 @@ impl PartStudioView {
                     cx.notify();
                 }))
         };
-        let help = || div().size(px(14.)).rounded_full().flex().items_center().justify_center().text_size(px(11.)).font_weight(noshape_ui::bold()).child(crate::ui::glyph("help-dot", 15.6, crate::theme::help_dot(0xaaaaaa)));
+        let help = || crate::ui::help_mark(0xaaaaaa);
         // Onshape's selection box: `#def1fb` with a 1 px `#1651b0` border when
         // active, the caption small on top once something is listed.
         // `invalid`: entries in red (live: parts without a material).
@@ -2490,7 +2489,7 @@ impl PartStudioView {
                     // Live: 46 px from the last inertia row to the dialog's
                     // bottom (the list's 2 px, a 22 px band, the 22 px ? row).
                     .child(body.px(px(0.)).pb(px(23.)))
-                    .child(h_flex().h(px(22.)).px(px(4.)).justify_end().child(help())),
+                    .child(h_flex().h(px(22.)).px(px(noshape_ui::side_room(4.))).justify_end().child(help())),
                 self.ui.panels.get("ps-mass"),
             )];
         }
@@ -2503,16 +2502,15 @@ impl PartStudioView {
         // in from the end of its `#d7d7d7` underline (5 px from the panel's
         // edge, 2 px under the row's middle).
         let select_row = |label: &'static str, menu: AnyElement| h_flex().h(noshape_ui::measure_tall(26.)).px(side(5.)).gap(px(4.)).child(noshape_ui::measure_name(div()).child(label)).child(div().flex_1().mt(px(2.)).child(menu));
-        let select_face = |value: SharedString| noshape_ui::measure_choice(value, |c| crate::ui::glyph("ui-select-caret", 7., c).into_any_element());
-        let type_menu = Button::new("measure-type")
+        let select_face = |value: SharedString| noshape_ui::measure_choice(value, |c| crate::ui::menu_arrow("ui-select-caret", 7., c).into_any_element());
+        let type_menu = crate::os_ui::choice_button(Button::new("measure-type")
             .custom(gpui_kit::component::button::ButtonCustomVariant::new(cx).color(noshape_ui::measure_select_fill()).foreground(pal.text.into()).hover(pal.row_hover.into()).active(pal.accent_soft.into()).shadow(false))
             .child(select_face(current_type.into()))
             .map(noshape_ui::measure_select)
-            .map(|d| crate::ui_script::mark(d, || format!("dropdown:{current_type}")))
-            .dropdown_menu(move |mut m, _, _| {
+            .map(|d| crate::ui_script::mark(d, || format!("dropdown:{current_type}"))), move |mut m, _, _| {
                 for t in MEASURE_TYPES {
                     let v = view.clone();
-                    m = m.item(crate::ui::menu_text_item(t).checked(t == current_type).on_click(move |_, _, cx| {
+                    m = m.item(OsMenuItem::new(t).checked(t == current_type).on_click(move |_, _, cx| {
                         v.update(cx, |this, cx| {
                             this.ui.measure_type = (t != "Show all").then_some(t);
                             cx.notify();
@@ -2528,15 +2526,14 @@ impl PartStudioView {
         let unit_menu = |id: &'static str, value: String, items: Vec<UnitChoice>, cx: &mut Context<Self>| {
             let view = cx.entity();
             let items = std::rc::Rc::new(items);
-            Button::new(id)
+            crate::os_ui::choice_button(Button::new(id)
                 .custom(gpui_kit::component::button::ButtonCustomVariant::new(cx).color(noshape_ui::measure_select_fill()).foreground(pal.text.into()).hover(pal.row_hover.into()).active(pal.accent_soft.into()).shadow(false))
                 .child(select_face(value.clone().into()))
                 .map(noshape_ui::measure_select)
-                .map(|d| crate::ui_script::mark(d, || format!("dropdown:{value}")))
-                .dropdown_menu(move |mut m, _, _| {
+                .map(|d| crate::ui_script::mark(d, || format!("dropdown:{value}"))), move |mut m, _, _| {
                     for (i, (name, _)) in items.iter().enumerate() {
                         let (v, items) = (view.clone(), items.clone());
-                        m = m.item(crate::ui::menu_text_item(name.clone()).checked(*name == value).on_click(move |_, _, cx| {
+                        m = m.item(OsMenuItem::new(name.clone()).checked(*name == value).on_click(move |_, _, cx| {
                             v.update(cx, |this, cx| {
                                 (items[i].1)(this);
                                 cx.notify();
