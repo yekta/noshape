@@ -44,6 +44,7 @@ impl DrawingEditor {
             }
         }
         self.projection_parent_lit = false;
+        self.projection_chains = false;
         self.tool_points.clear();
         self.dim_kept_points.clear();
         let sheet = self.drawing_sheet();
@@ -1209,6 +1210,7 @@ impl DrawingEditor {
                     self.tool = if projects { Tool::Projected { parent: Some(id) } } else { Tool::Select };
                     self.selection.clear();
                     self.projection_parent_lit = projects;
+                    self.projection_chains = projects;
                 }
             }
             Tool::Projected { parent: None } => {
@@ -1232,8 +1234,10 @@ impl DrawingEditor {
                     let name = if matches!(self.tool, Tool::Auxiliary { .. }) { "Auxiliary view" } else { "Projected view" };
                     let placed = v.id;
                     self.edit_sheet(name, cx, |s| s.views.push(v));
+                    // The tool stays open: after Insert view the view just placed is the next one's parent (live
+                    // drw-insert-view-projected-two), opened by itself it has none (live2 hm1225-drw-projnext).
                     if matches!(self.tool, Tool::Projected { .. }) {
-                        self.tool = Tool::Projected { parent: Some(placed) };
+                        self.tool = Tool::Projected { parent: self.projection_chains.then_some(placed) };
                     }
                     // A newly placed view is not selected, and the parent no longer lit (live 2068).
                     self.selection.clear();

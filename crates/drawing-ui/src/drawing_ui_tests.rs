@@ -533,8 +533,9 @@ fn an_isometric_view_placed_ends_the_insert_view_tool(cx: &mut TestAppContext) {
     }
 }
 
-/// Live2 hm1222-userflow5 s218-s224: a view projected from Front, then a click on Front selects it, and the next click
-/// places another view projected from it.
+/// Live2 hm1225-drw-projnext: a view projected from Front leaves the tool without a parent, no preview and a click beside
+/// the new view places nothing. Then (hm1222-userflow5 s218-s224) a click on Front selects it, and the next click places
+/// another view projected from it.
 #[gpui::test]
 fn a_placed_view_clicked_is_projected_from_next(cx: &mut TestAppContext) {
     use noshape_scene::drawing_tools::{Sel, Tool};
@@ -560,7 +561,14 @@ fn a_placed_view_clicked_is_projected_from_next(cx: &mut TestAppContext) {
             (views.len(), parent == Some(base.0), e.selection == vec![Sel::View(base.0)])
         })
     };
-    let (n, ..) = click(cx, [0.0, -reach]);
+    // (Above and left of it the sheet is free.)
+    let before = cx.update(|cx| editor.read(cx).drawing_sheet().views.len());
+    let (n, ..) = click(cx, [0.0, reach]);
+    assert_eq!(n, before + 1, "a view above it");
+    let past = [0.0, 1.8 * reach];
+    assert_eq!(click(cx, past).0, n, "beside the view just placed: nothing placed");
+    let (tool, preview) = cx.update(|cx| (editor.read(cx).tool.clone(), editor.read(cx).pending_view().is_some()));
+    assert!(matches!(tool, Tool::Projected { parent: None }) && !preview, "the tool open without a parent, no preview: {tool:?} {preview}");
     assert_eq!(click(cx, [0.0, 0.0]), (n, true, true), "the parent clicked: selected, nothing placed");
     assert_eq!(click(cx, [-reach, 0.0]), (n + 1, true, false), "the next click: another view from it");
 }

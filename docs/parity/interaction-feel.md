@@ -1695,6 +1695,7 @@ each display from the right-click to the menu's first frame. Evidence live/feel/
 | A dialog's number field: "Depth: 25 mm" on hover, its value as typed (live tt409-dialog-field) | = (was: only for a converted value) | feedback_feel_tests::a_number_field_shows_its_label_and_value_on_hover |
 | Assembly dialogs (live hm1222-userflow5 s70, s75, s125): a checkbox shows its name ("Offset", "Limits"), a value box its name and value ("Offset Z distance: 0 mm") | = (was: nothing; the X / Y limits' and the cone's names asked of live2, PSUI-BATCH-1450) | assembly ui_tests::a_mate_dialogs_offset_shows_its_name_and_value |
 | Projected view: a click on a view already placed selects it and makes it the next one's parent (live hm1222-userflow5 s221) | = (was: nothing selected, the parent stayed the view just placed) | drawing_ui_tests::a_placed_view_clicked_is_projected_from_next |
+| Projected view, right after one is placed (live hm1225-drw-projnext) | the tool stays open without a parent: no preview, a click on empty places nothing; a click on a view makes it the parent | the same (was: the view just placed became the parent) | = drawing_ui_tests::a_placed_view_clicked_is_projected_from_next |
 
 ### pick-constants (live's client code: pick and snap tolerances, 11-18 02:39)
 

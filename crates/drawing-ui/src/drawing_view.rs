@@ -441,6 +441,8 @@ pub struct DrawingEditor {
     /// The Projected view tool's parent is drawn picked: the view Insert view just placed (live 2068), until the tool
     /// places a view or ends.
     pub projection_parent_lit: bool,
+    /// The Projected view tool came from Insert view: each view placed is the next one's parent.
+    pub projection_chains: bool,
     pub hover_snap: Option<[f64; 2]>,
     pub selection: Vec<Sel>,
     /// The annotations a tool made, left by Esc: live keeps their grips drawn once the pointer moves off, until
@@ -861,6 +863,7 @@ impl DrawingEditor {
             view_drag_cancelled: false,
             drag_grab: None,
             projection_parent_lit: false,
+            projection_chains: false,
             hover_snap: None,
             selection: Vec::new(),
             esc_kept: Vec::new(),
