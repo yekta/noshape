@@ -2733,10 +2733,10 @@ impl PartStudioView {
         if matches!(ev, ViewportEvent::ToolDown { .. }) {
             self.draft_checkpoint(cx);
         }
-        // A box that picks nothing leaves the field its keyboard (live gd457-extrude-drag s11): decided after it.
+        // A box leaves the dialog's field its keyboard, picks or none (live ev1214-ps-fillet-box-select-*, gd457-extrude-drag s11).
         let before_box = matches!(ev, ViewportEvent::BoxSelect { .. }).then(|| {
             let d = self.edit.as_ref().map(|e| e.dialog.read(cx));
-            (self.selection.clone(), d.map(|d| (d.feature.params.clone(), d.keyboard_left, d.tabbed_out, focused_before.clone())))
+            (self.selection.clone(), d.map(|d| (d.keyboard_left, d.tabbed_out, focused_before.clone())))
         });
         if press && let Some(e) = &self.edit {
             e.dialog.update(cx, |d, _| {
@@ -2763,10 +2763,8 @@ impl PartStudioView {
             self.ui.click_off = self.sketch.is_none() && dialog.is_none() && *sel != self.selection && self.long_press_on_something(vp.read(cx));
         }
         // Nor the focus: a dialog's toggle or field keeps it (live cp227-drag-on s32, lp226-type-then-drag s32).
-        if let Some((sel, Some((params, left, tabbed, focused)))) = before_box
+        if let Some((_, Some((left, tabbed, focused)))) = before_box
             && let Some(e) = &self.edit
-            && sel == self.selection
-            && params == e.dialog.read(cx).feature.params
         {
             e.dialog.update(cx, |d, _| (d.keyboard_left, d.tabbed_out) = (left, tabbed));
             if let Some(f) = focused {

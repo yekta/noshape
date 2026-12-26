@@ -845,15 +845,15 @@ fn a_press_on_a_computed_value_leaves_nothing_focused(cx: &mut TestAppContext) {
     assert_eq!(on.as_deref(), Some("flip:roundUpTurns"), "Tab goes on from the value to the control after it");
 }
 
-/// Live gd457-extrude-drag s11: a box dragged in a new Extrude that picks nothing leaves its Faces field the keyboard;
-/// one that picks the block's faces takes it away (a graphics pick).
+/// A box leaves the dialog's active field the keyboard, whether it picks nothing (live gd457-extrude-drag s11) or the
+/// block's edges (live ev1214-ps-fillet-box-select-left-to-right and -right-to-left s5).
 #[gpui::test]
-fn an_empty_box_keeps_the_query_fields_keyboard(cx: &mut TestAppContext) {
+fn a_box_keeps_the_query_fields_keyboard(cx: &mut TestAppContext) {
     let starts: serde_json::Value = serde_json::from_str(include_str!("../../../../tests/ui-parity/starts.json")).unwrap();
-    let (window, view) = part_studio_from(cx, "fl-empty-box", Some(starts["block"].clone()));
+    let (window, view) = part_studio_from(cx, "fl-box-keyboard", Some(starts["block"].clone()));
     cx.update_window(window, |_, w, _| w.activate_window()).unwrap();
     wait_until(cx, window, |cx| !view.read(cx).ui_busy() && !view.read(cx).display.bodies.is_empty());
-    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("extrude", w, cx))).unwrap();
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("fillet", w, cx))).unwrap();
     wait_until(cx, window, |cx| !view.read(cx).ui_busy());
     let focus = |cx: &mut TestAppContext| cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)).unwrap()["focus"]["kind"].as_str().map(str::to_string);
     let boxed = |cx: &mut TestAppContext, rect: (DVec2, DVec2)| {
@@ -866,11 +866,13 @@ fn an_empty_box_keeps_the_query_fields_keyboard(cx: &mut TestAppContext) {
         .unwrap();
         draw(cx, window);
     };
-    assert_eq!(focus(cx).as_deref(), Some("field"), "the Faces field active at the opening");
+    assert_eq!(focus(cx).as_deref(), Some("field"), "Entities to fillet active at the opening");
     boxed(cx, (DVec2::new(5.0, 5.0), DVec2::new(15.0, 15.0)));
     assert_eq!(focus(cx).as_deref(), Some("field"), "an empty box");
     boxed(cx, (DVec2::new(0.0, 0.0), DVec2::new(2000.0, 2000.0)));
-    assert_eq!(focus(cx).as_deref(), Some("none"), "a box round the block");
+    let dialog = view.update(cx, |v, _| v.edit.as_ref().expect("the Fillet dialog").dialog.clone());
+    assert_eq!(cx.update(|cx| dialog.read(cx).feature.params.query("entities").len()), 12, "the block's edges");
+    assert_eq!(focus(cx).as_deref(), Some("field"), "a box round the block");
 }
 
 /// Live lp226-type-then-drag s32: a box that picks nothing leaves a dialog's typed-in field its focus (ours gave it to
