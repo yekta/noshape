@@ -2269,7 +2269,7 @@ impl Workspace {
     }
 
     /// Whether a panel stands between the rail and the tab's view.
-    fn left_panel_open(&self) -> bool {
+    pub(crate) fn left_panel_open(&self) -> bool {
         self.tab_manager.is_some() || self.history.is_some() || self.release_drafts.is_some() || self.doc_panel.is_some()
     }
 
@@ -3594,11 +3594,6 @@ pub(crate) use noshape_ops::docedit::place_after;
 
 #[cfg(test)]
 impl Workspace {
-    /// A panel stands at the left, beside the rail.
-    pub(crate) fn left_panel_open(&self) -> bool {
-        self.history.is_some() || self.doc_panel.is_some() || self.release_drafts.is_some() || self.tab_manager.is_some()
-    }
-
     /// The tab a drag on the bar is moving, and the tab being renamed.
     pub(crate) fn tab_drag_and_rename(&self) -> (Option<TabId>, Option<TabId>) {
         (self.tab_gap.as_ref().map(|g| g.dragged), self.renaming_tab.as_ref().map(|r| r.0))
