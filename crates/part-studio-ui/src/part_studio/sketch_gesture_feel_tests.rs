@@ -176,7 +176,7 @@ fn backtick_on_a_clicked_sketch_line_opens_select_other_by_the_pointer(cx: &mut 
 }
 
 /// Live longpress-1122 (qa FEEL-SK-LONGPRESS-SELECTS): in a sketch as in the Part Studio, a release selects the line
-/// only when the press was held under ~0.5 s.
+/// only when the press was held under ~0.5 s; with the planes hidden a longer one selects too (live2 hm1225-longclick).
 #[gpui::test]
 fn a_long_press_on_a_sketch_line_selects_nothing(cx: &mut TestAppContext) {
     let Some(_gpu) = gpu_pointer() else { return };
@@ -203,6 +203,9 @@ fn a_long_press_on_a_sketch_line_selects_nothing(cx: &mut TestAppContext) {
     assert_eq!(hold(cx, 460), vec![line], "held 460 ms: selected");
     assert_eq!(hold(cx, 600), Vec::<u32>::new(), "held 600 ms: nothing");
     assert_eq!(hold(cx, 4000), Vec::<u32>::new(), "held 4 s: nothing");
+    cx.update(|cx| view.update(cx, |v, cx| v.hide_planes(None, cx)));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    assert_eq!(hold(cx, 600), vec![line], "held 600 ms, the planes hidden: selected");
 }
 
 /// Live2 hm1225-boxhold2: a selection box whose pointer was still within 10 px of the press after half a second takes the

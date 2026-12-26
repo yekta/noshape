@@ -3022,9 +3022,10 @@ impl PartStudioView {
                     ed.drop_onto_external(id);
                 }
                 let model_before = self.sketch.as_ref().map(|ed| ed.model_selection.len());
-                // Held 0.5 s or more, a click selects nothing (live longpress-1122, qa FEEL-SK-LONGPRESS-SELECTS).
+                // Held 0.5 s or more over a shown plane, a click selects nothing (live longpress-1122, qa
+                // FEEL-SK-LONGPRESS-SELECTS); beside the planes and with them hidden it selects (live2 hm1225-longclick).
                 if self.viewport.read(cx).long_pressed()
-                    && let Some(ed) = &mut self.sketch
+                    && let Some(ed) = self.sketch.as_mut().filter(|ed| ed.hold.is_some())
                 {
                     ed.drop_pending_click();
                 }
