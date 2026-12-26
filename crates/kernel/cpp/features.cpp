@@ -9975,6 +9975,18 @@ std::optional<std::pair<TopoDS_Shape, HHist>> fillet_past_end_faces(const TopoDS
       for (TopExp_Explorer x(ends(i), TopAbs_EDGE); x.More(); x.Next())
         if (x.Current().IsSame(e))
           return std::nullopt;
+  // The last removal given up here for its work: a fillet's next tries on the same body come to the same one.
+  static thread_local std::pair<TopoDS_Shape, ShapeIMap> spent;
+  const auto same_removal = [&] {
+    if (!spent.first.IsEqual(input) || spent.second.Extent() != ends.Extent())
+      return false;
+    for (int i = 1; i <= ends.Extent(); ++i)
+      if (!spent.second.Contains(ends(i)))
+        return false;
+    return true;
+  };
+  if (same_removal())
+    return std::nullopt;
   try
   {
     BRepAlgoAPI_Defeaturing df;
@@ -10000,7 +10012,10 @@ std::optional<std::pair<TopoDS_Shape, HHist>> fillet_past_end_faces(const TopoDS
       if (std::getenv("NOSHAPE_WORK_TRACE"))
         std::fprintf(stderr, "work: blend.past_end.defeature %llu steps%s\n", (unsigned long long)step.w.used, step.w.hit ? " (spent)" : "");
       if (step.w.hit)
+      {
+        spent = {input, ends};
         return std::nullopt;
+      }
     }
     if (!df.IsDone() || df.HasErrors())
       return std::nullopt;
