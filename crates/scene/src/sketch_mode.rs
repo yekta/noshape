@@ -9990,16 +9990,6 @@ impl SketchEditor {
         }
         // Live (behaviours "qa (2026-10-28) sketch.md 7.22", SKETCH-DIM-CURVE-PAIR):
         // the yellow warning bubble; the picks clear, the tool stays on.
-        // Live2 dim-arc-1210 (bk471): the distance of two parallel lines placed inside a closed region they both bound gives
-        // none; an angle there is made (hm1221-userflow4 s249, both takes).
-        let on_outer = |r: &noshape_sketch::Region, e: EntityId| r.outer.sources.iter().any(|s| s.entity == e);
-        if let [a, b] = ids[..]
-            && let (Some(Curve2::Line { a: s, b: e }), Some(Curve2::Line { a: s2, b: e2 })) = (data.sketch.curve(a), data.sketch.curve(b))
-            && (e - s).perp_dot(e2 - s2).abs() <= 1e-6 * (e - s).length() * (e2 - s2).length()
-            && data.sketch.regions().iter().any(|r| r.contains(p) && on_outer(r, a) && on_outer(r, b))
-        {
-            return EditOutcome::redraw();
-        }
         let at: Vec<DVec2> = picks.iter().map(|x| x.1).collect();
         let Some(kind) = smart_dimension_picked(&data.sketch, &ids, &at, p).map(|k| circle_mode(&data.sketch, k, &picks, self.world_per_px)) else {
             self.toast = Some(DIMENSION_FAILED.into());
@@ -29466,27 +29456,56 @@ mod tests {
         assert_eq!(d.sketch.constraints().filter(|c| matches!(c.kind, ConstraintKind::Angle { .. })).count(), 1, "{:?}", ed.toast);
     }
 
-    /// Live2 dim-arc-1210 (bk471-hole-fillet): two upright lines of an L profile picked, the distance is made placed
-    /// above the profile or left of both lines, none placed inside the L between them (the picks clear, the tool stays).
+    /// Live2 dimloop (14 of 14): two parallel sides of a closed profile picked, the distance is made wherever it is placed,
+    /// inside the profile too. (bk471-hole-fillet and three more made none inside the L; live2 couldn't bring that back.)
     #[test]
-    fn a_two_line_dimension_placed_inside_their_closed_region_gives_none() {
+    fn a_two_line_dimension_is_made_inside_their_closed_region_too() {
         let mm = |x: f64, y: f64| v(x / 1000.0, y / 1000.0);
-        for (at, made) in [(mm(4.0, 16.0), false), (mm(4.0, 50.0), true), (mm(-10.0, 24.0), true)] {
-            let (mut ed, mut d) = editor(Tool::Dimension);
-            let c = [mm(0.0, 0.0), mm(60.0, 0.0), mm(60.0, 8.0), mm(8.2569, 8.0), mm(8.2569, 40.0), mm(0.0, 40.0)];
-            let lines: Vec<_> = (0..6).map(|i| d.sketch.add_line(c[i], c[(i + 1) % 6])).collect();
-            for i in 0..6 {
-                let (_, e) = d.sketch.endpoints(lines[i]).unwrap();
-                let (s, _) = d.sketch.endpoints(lines[(i + 1) % 6]).unwrap();
-                d.sketch.add_constraint(ConstraintKind::Coincident { a: e, b: s }).unwrap();
+        let l = [mm(0.0, 0.0), mm(60.0, 0.0), mm(60.0, 8.0), mm(8.2569, 8.0), mm(8.2569, 40.0), mm(0.0, 40.0)];
+        let plate = [mm(0.0, 0.0), mm(60.0, 0.0), mm(60.0, 40.0), mm(0.0, 40.0)];
+        let uprights = [mm(0.0, 24.0), mm(8.2569, 24.0)];
+        let sides = [mm(0.0, 12.0), mm(60.0, 12.0)];
+        let level = [mm(12.0, 0.0), mm(12.0, 40.0)];
+        let cases = [
+            (&l[..], uprights, [mm(4.0, 16.0), mm(4.0, 50.0), mm(-10.0, 24.0)], 8.2569),
+            (&plate[..], sides, [mm(30.0, 20.0), mm(30.0, 50.0), mm(30.0, -10.0)], 60.0),
+            (&plate[..], level, [mm(30.0, 20.0), mm(70.0, 20.0), mm(-10.0, 20.0)], 40.0),
+        ];
+        for (outline, picks, places, value) in cases {
+            for (turn, swapped, sized, at) in [0.0, 90.0, 27.0]
+                .into_iter()
+                .flat_map(|t: f64| [false, true].map(|w| (t, w)))
+                .flat_map(|(t, w)| [false, true].map(|z| (t, w, z)))
+                .flat_map(|(t, w, z)| places.map(|p| (t, w, z, p)))
+            {
+                let case = format!("{value} turned {turn}, swapped {swapped}, a side dimensioned {sized}, placed at {at:?}");
+                let turned = |p: DVec2| DVec2::from_angle(turn.to_radians()).rotate(p);
+                let (mut ed, mut d) = editor(Tool::Dimension);
+                let n = outline.len();
+                let lines: Vec<_> = (0..n).map(|i| d.sketch.add_line(turned(outline[i]), turned(outline[(i + 1) % n]))).collect();
+                for i in 0..n {
+                    let (_, e) = d.sketch.endpoints(lines[i]).unwrap();
+                    let (s, _) = d.sketch.endpoints(lines[(i + 1) % n]).unwrap();
+                    d.sketch.add_constraint(ConstraintKind::Coincident { a: e, b: s }).unwrap();
+                }
+                let order = if swapped { [picks[1], picks[0]] } else { picks };
+                click(&mut ed, &mut d, turned(order[0]));
+                assert_eq!(ed.picks.len(), 1, "{case}: the first side picked");
+                if sized {
+                    let curve = ed.picks[0].0;
+                    let (s, e) = d.sketch.endpoints(curve).unwrap();
+                    let long = (d.sketch.point(e).unwrap() - d.sketch.point(s).unwrap()).length();
+                    d.sketch.add_constraint(ConstraintKind::Length { curve, value: long }).unwrap();
+                }
+                click(&mut ed, &mut d, turned(order[1]));
+                assert_eq!(ed.picks.len(), 2, "{case}: both sides picked");
+                click(&mut ed, &mut d, turned(at));
+                let made: Vec<f64> = d.sketch.constraints().filter(|c| matches!(c.kind, ConstraintKind::Distance { .. })).filter_map(|c| c.kind.value()).collect();
+                assert_eq!(made.len(), 1, "{case}: {:?}", ed.toast);
+                assert!((made[0] * 1000.0 - value).abs() < 1e-6, "{case}: {made:?}");
+                assert!(ed.picks.is_empty(), "{case}");
+                assert_eq!(ed.tool, Tool::Dimension, "{case}");
             }
-            click(&mut ed, &mut d, mm(0.0, 24.0));
-            click(&mut ed, &mut d, mm(8.2569, 24.0));
-            assert_eq!(ed.picks.len(), 2, "both lines picked");
-            click(&mut ed, &mut d, at);
-            assert_eq!(d.sketch.constraints().any(|c| c.kind.value().is_some()), made, "placed at {at:?}");
-            assert!(ed.picks.is_empty());
-            assert_eq!(ed.tool, Tool::Dimension);
         }
     }
 
