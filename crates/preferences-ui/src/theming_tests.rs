@@ -1,9 +1,11 @@
 //! Preferences › Theming in open windows. The look is the process's, so each test runs in one of its own.
 
-use super::*;
-use core::prelude::v1::test;
+use super::{LOOK_AGAIN, ThemingPrefsView, reload, save, show_dark, start};
 use crate::preferences_hooks::{Hooks, register};
-use gpui_kit::{AnyWindowHandle, Modifiers, TestAppContext, VisualTestContext};
+use crate::preferences_window::ListPrefs;
+use crate::theme::{Look, Shade, p};
+use gpui_kit::{AnyWindowHandle, AppContext as _, Context, Entity, IntoElement, Modifiers, ParentElement as _, Render, Rgba, Styled as _, TestAppContext, VisualTestContext, Window, WindowHandle, div, point, px};
+use noshape_scene::look_choice::themes_folder;
 use noshape_scene::{palette, view_look};
 use noshape_ui_test_support::run_alone;
 
