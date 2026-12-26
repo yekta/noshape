@@ -30,7 +30,15 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (12-26 13:16)
+## NOW (12-26 14:32)
+
+**14:21-14:32 12-26 (lead's order of 14:23: the thin strip first, then the BOM table for the 05:00 cut if live2's recording is in and tests are green, else the next; c1 + a2 into ONE spark ticket).**
+- **EXTRUDE-CLICK-THIN-REGION (P1): cause found, fixed in 252ebb3fc0, not run yet.** Live (webgl.f8aa…js, pickIteratively near 1986871): each pick pass reads what is DRAWN in the 11 px square, hides those hits and picks again; the hits are sorted by priority, then PASS, then (1+distance)(1-coverage). A strip 3.4 px wide is all under its two lines' 5 px bands, so it comes in pass 2 and the region around it, seen in pass 1, wins. It also explains why a region lights 6 px outside (nothing in pass 1). Ours took the line for its SMALLEST region (`region_for_curve`). Now `region_beside_curve` (sketch.rs, used in `shown_sketch_hover_id`): the region seen beside the curves' bands, else the one under the pointer, else the curve's.
+- Test `a_strip_its_lines_cover_gives_the_region_around_it` (dialogs_feel_tests.rs; 3.4 and 12 px, on a block and alone). The two files are synced into ymini's waiting copy, so ticket 26093 (nxb) tests them; nxb red there = mend, sync, and stop/start psui-land6. The test hasn't been seen failing without the fix: run it once with `.or(picked)`'s line out (a second ssh in the same ticket).
+- After land1: replay hm1224-thinmass t2, hm1218-thinreach-rb t1/t2 (s175), hm1218-thinreach t1/t2, b33-reg-*, session-1118 on spark; then tick the ticket and write its matrix row.
+- The same rule for FACES (a step under ~5 px between two edges, a field that takes faces only) isn't in ours: edges a field refuses leave our pick pass (NO_PICK, mod.rs ~1975), so the thin face is taken where live should take its neighbour. Read from the code, not seen: asked of live2 (hm1226-strip-region, hm1226-strip-face, end of its relay file, 14:29). Code it only on its answer.
+- NOT done yet: c1 (15 takes, c1.lst) and a2 (v6.lst 162) into one spark ticket. Drop from both lists what a later commit covers, stop the two waiting scripts (their own pids), start one with both lists, 5 apps, at most 40 min.
+- psui-bom is on the new psui-land1, still nothing written. psui-land2 has to be rebased on it. Diameter/radius drags (hm1225-drw-raddrag2) are settled, t1 = t2 (live2 14:27).
 
 **13:50-14:10 12-26 (lead's order of 13:50).** next3/next4 are on main (768970ab6d), both tickets ticked (0e8c123065), psui-uf3 removed here and on vibe2 (spark's copy stays until A2-DONE). Everything below about d5acda60, nx8 and land5 is done. ASM433-ANIMATE-TAKES is traced and coded (3f457dba71 in psui-land1).
 
@@ -48,8 +56,7 @@ docs/DECISIONS.md (read first; it wins over anything here).
 Orders in force: lead 13:12 (tick and tidy once next3/next4 are in; then next6 and next7, both waiting on the Macs, and psui-cyl on spark after qa's mustA; all queued by 23:00 for the 05:00 cut of 12-27). ASM433-ANIMATE-TAKES is traced and coded. lead 12:33 (second look: tooltips under a menu, menus in both themes, snapping in every combined state; a fault = a test first, then the fix), lead 11:59 (then P2 rows of my area, oldest first). psui-next2 is on main (9474119c), next3 to next7 are not: psui-undo and psui-uf3 and their host copies are in use, not to be removed yet.
 
 **Branches:**
-- **d5acda60** = next3 + next4 (ordinate value's 8 px snap; leadered text dragged stays unselected; a mate connector's row shows its note; a held view's reading): in the land check since 13:04, from psui-uf3.
-- **psui-land1 64bf28589b** (worktree psui-undo, checked out, keep it clean), on d5acda60: a plain note or a tolerance dragged isn't left selected (notesel3 t1 = t2); a part is dragged with the Mate connector dialog open (asm-mcdrag t1 = t2); and next7's four: no tooltip over an open menu, a new result keeps the snap point under a resting pointer, Apply limit position above Reset with the Animate dialog marked for the runner, the beta pill readable in dark; matrix rows. Lands by itself (psui-land6).
+- **psui-land1 252ebb3fc0** (with the thin strip fix) (worktree psui-undo, checked out, keep it clean): a plain note or a tolerance dragged isn't left selected (notesel3 t1 = t2); a part is dragged with the Mate connector dialog open (asm-mcdrag t1 = t2); and next7's four: no tooltip over an open menu, a new result keeps the snap point under a resting pointer, Apply limit position above Reset with the Animate dialog marked for the runner, the beta pill readable in dark; matrix rows. Lands by itself (psui-land6).
 - **psui-land2 ee73b43261** = land1 + psui-cyl's one commit: a part dragged on any mate but Ball is held at its centre's depth. Lands once spark's 79 takes are clean; its tests run in nxc (as part of next6).
 - psui-next3 to -next7 and psui-cyl are the old copies of these on an older main: delete when land1 and land2 are in. The tolerance pulled by its value cell while selected (live: nothing moves, unselected after) looks like live's fault: not copied.
 
@@ -63,7 +70,6 @@ Orders in force: lead 13:12 (tick and tidy once next3/next4 are in; then next6 a
 - spark, all waiting in the slot queue: cy (cy.lst, 93 takes, "CY-DONE" in ~/tmp/psui/cy/cy.out, results ok/v-<take>; don't sync ~/agents/psui-undo/src there before), c1 ("C1-DONE"), a2 ("A2-DONE"), sf (the symbol font's picture).
 
 **Next:**
-1. nx8/land5 through: tick ASM-CONNECTOR-ROW-NOTE, TAKE-DRW-LEADER-SELECT (s68); delete the landed copies by exact name (ymini agents/psui-undo, ymini2's after cy2, vibe2 ~/agents/psui-uf3 and psui-undo).
 2. CY-DONE: a take that differs is played with qa's main app too; clean = psui-land2 rebased on main, land for 05:00, tell skasm in the relay which takes of ASM-MATE-DRAG-433 match; tick drag16-asm-cylindrical and np135 in ASM-TAKES-1223.
 3. From the same list tick with evidence if they match: DRW-ESC-ENDS-TOOL (five takes), DRW-RADIAL-INSIDE-TEXT-X (drw-dimension-foreshorten), FEEL-DRW-DIM-FRAME-LINE (four drw431 takes; the pick is coded, `frame_line_at`).
 4. Look at sf's picture once (one crop), then tick GDT-SYMBOL-FONT (on main since 9bfb63e89f).
