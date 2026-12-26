@@ -30,7 +30,7 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (12-26 00:47)
+## NOW (12-26 01:21)
 
 psui-drw (50570b1eab, the drawing tickets) is QUEUED on vibe2 since 23:1x, not landed at 23:33. When it is on main: delete ymini ~/noshape-host/agents/psui-uf3 only after the balloon tests there, vibe2 ~/agents/psui-uf3, and the open duplicate of DRW-SECTION-CUT-TO-LINE in docs/TICKETS.md.
 **Answer on the tooltips (qa, lead):** the 317 ms was the check's clock (it counted from the hover colour, drawn 33 to 159 ms late), not the app: 30 filmed first tooltips came 432 to 548 ms after the pointer, none early; qa's check is mended.
@@ -50,10 +50,11 @@ psui-drw (50570b1eab, the drawing tickets) is QUEUED on vibe2 since 23:1x, not l
 **1. Ring's angle: settled, no change.** The replay presses live's own pixel, 105.4 px from the centre our triad has; a live centre 1 to 4 px off the clicked pixel (2 px measured in triad5's shots) gives all of live's ring values (20, 25, 100, 55, 17.699, 15, 30) by our own rule. ringfit3.py. The wip test is dropped, TAKE-ASM-TRIAD-FIELD ticked.
 
 **0. FIRST (12-26 00:47): the triad press, a fault on main from my jump fix 7c6a4d8094** (not in v0.4.115). A triad arrow pressed just as it lights, while its frame is picked again, lost the press and the part was dragged. It turns batches with assembly-ui's tests red by chance (`the_triads_x_arrow_drags_as_live`).
-- Mend: worktree psui-undo, branch psui-press (4f61606e7d), NOT compiled or tested yet. Unit psui-press, log /root/psui-scratch/press.log, is next for ymini2's slot (skasm-next has it since 00:29).
-- Revert: worktree psui-planb, branch psui-planb (9c6a221f41), not tested yet. Unit psui-planb, log planb.log, is next for ymini's slot (core-regr has it).
-- **Lead's order: at 01:15 queue the mend if app-core and assembly-ui are both rc 0, otherwise the revert; don't wait longer.** land.sh as a unit from that worktree (model: /root/psui-scratch/land-drw.sh), then tell the lead the sha as soon as it says QUEUED. Send qa the sha and one line on what to check (press a triad arrow the moment it lights: the arrow drags, not the part) only once it is on main. Then delete worktree psui-planb, its branch and ymini ~/noshape-host/agents/psui-planb by exact name.
-- The split batch psui-uf3 + skasm-edgemid was red at 00:37; its log isn't kept, so the test's name isn't known. psui-uf3 is in check alone (1226-003759-1794133): if that is red with another test than the triad's, tell the lead its name at once.
+- Mend: QUEUED 01:20 as 4c6c9b74 (worktree psui-undo, branch psui-press); all four crates and 80 repeat rounds of the triad tests green on ymini2 (/root/psui-scratch/triads.sh runs them inside a held slot).
+- When it is on main: send qa the sha (press a triad arrow the moment it lights: the arrow drags; the same glide as in qa's press.py, no worse than 2 or 3 of 8). Then stop unit psui-planb if it still waits, delete worktree and branch psui-planb and ymini ~/noshape-host/agents/psui-planb by exact name.
+- If it goes red by its own fault: plan B is the revert (worktree psui-planb, 9c6a221f41; unit psui-planb waits on ymini, planb.log; land with /root/psui-scratch/land-planb.sh as a unit).
+- After the cut, with live2: a press before the arrow lights drags the part (3 of 8 on v0.4.115, 2 of 8 on main; qa files the ticket). Ask what live does there first.
+- psui-drw (qa's drawing tickets) is on main as f2ccdcfb: its clean-up is open (vibe2 ~/agents/psui-uf3; the open duplicate of DRW-SECTION-CUT-TO-LINE).
 
 **0b. A radius's or diameter's value dragged in a drawing** (live2 hm1225-drw-raddrag2 t1; t2 queued): ours put the leader's knee under the pointer, so the value jumped about 12 mm beside it; now it moves 1:1 (2185cd92e7 on psui-balloon in worktree psui-uf3: `radial_drop` in crates/scene/src/drawing_tools/jog.rs, test `a_radial_dimensions_value_moves_with_the_pointer`). Not compiled yet: it is in the copy that unit psui-balloon2 tests on ymini (balloon2.log). Lands with the balloon after t2 agrees. Left open until t2: a value inside the hole pressed (live took the hole's edge once), a radius pulled out of the hole. Release note: "A radius or diameter value follows the pointer when dragged."
 
