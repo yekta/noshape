@@ -125,6 +125,7 @@ struct Sheet
   bool        beyond  = false; // not its face's offset, but what goes on from it
   // (Half of a closed face's: the surface both halves lie on.)
   occ::handle<Geom_Surface> round = {};
+  bool                      rim   = false; // where a wall ends beside a removed face it runs into smoothly
 };
 
 double volume_of(const TopoDS_Shape& s)
@@ -2133,22 +2134,23 @@ bool sheets_of(Kept& K, const std::vector<Cut2d>& cuts, double run, std::vector<
       if (!run_past(pc, F.along.front(), F.along.back(), r == 0, kinks, run))
         return false;
     }
-    // The face's own points in this strip.
+    // The face's own points in this strip. (Closer together where none hits it: a narrow rim round a pocket.)
     std::vector<gp_Pnt2d> asked;
-    for (int i = 1; i < 8; ++i)
-      for (int j = 1; j < 8; ++j)
-      {
-        double w = K.own[2 * o] + (K.own[2 * o + 1] - K.own[2 * o]) * i / 8, lo = K.own[2 * c], hi = K.own[2 * c + 1];
-        if (F.any)
+    for (int n = 8; n <= 256 && asked.empty(); n *= 2)
+      for (int i = 1; i < n; ++i)
+        for (int j = 1; j < n; ++j)
         {
-          const size_t k = (size_t)(std::lower_bound(F.along.begin(), F.along.end(), w) - F.along.begin());
-          w = F.along[std::min(k, F.along.size() - 1)], lo = q.lo[std::min(k, q.lo.size() - 1)], hi = q.hi[std::min(k, q.hi.size() - 1)];
+          double w = K.own[2 * o] + (K.own[2 * o + 1] - K.own[2 * o]) * i / n, lo = K.own[2 * c], hi = K.own[2 * c + 1];
+          if (F.any)
+          {
+            const size_t k = (size_t)(std::lower_bound(F.along.begin(), F.along.end(), w) - F.along.begin());
+            w = F.along[std::min(k, F.along.size() - 1)], lo = q.lo[std::min(k, q.lo.size() - 1)], hi = q.hi[std::min(k, q.hi.size() - 1)];
+          }
+          const gp_Pnt2d x = uv(w, lo + (hi - lo) * j / n);
+          in.Perform(K.face, K.own_of(x), 1e-9);
+          if (in.State() == TopAbs_IN)
+            asked.push_back(x);
         }
-        const gp_Pnt2d x = uv(w, lo + (hi - lo) * j / 8);
-        in.Perform(K.face, K.own_of(x), 1e-9);
-        if (in.State() == TopAbs_IN)
-          asked.push_back(x);
-      }
     if (F.any)
     {
       std::vector<std::vector<TopoDS_Edge>> along;
@@ -3666,8 +3668,8 @@ bool too_thick(const std::vector<TopoDS_Shape>& cavity, const TopoDS_Shape& soli
 
 // Whether the cavity comes nearer than the wall to a kept face anywhere on its sides or at their corners (but nearest
 // of all to the opening's edge, where the wall ends). By one point a cell first: its others only where a face can come
-// near them, never for the face the side itself is the offset of.
-bool too_thin(const std::vector<TopoDS_Shape>& cavity, const std::vector<Kept>& kept, const Spreads& spread, const ShapeIMap& open_parts, double t)
+// near them, never for the face the side itself is the offset of. (Not on `ending`, the sides where walls end.)
+bool too_thin(const std::vector<TopoDS_Shape>& cavity, const std::vector<Kept>& kept, const Spreads& spread, const ShapeIMap& open_parts, const ShapeIMap& ending, double t)
 {
   std::vector<Bnd_Box> boxes(kept.size());
   for (size_t k = 0; k < kept.size(); ++k)
@@ -3693,7 +3695,12 @@ bool too_thin(const std::vector<TopoDS_Shape>& cavity, const std::vector<Kept>& 
   };
   ShapeIMap faces, corners;
   for (const TopoDS_Shape& c : cavity)
-    TopExp::MapShapes(c, TopAbs_FACE, faces), TopExp::MapShapes(c, TopAbs_VERTEX, corners);
+  {
+    TopExp::MapShapes(c, TopAbs_FACE, faces);
+    for (TopExp_Explorer x(c, TopAbs_VERTEX); x.More(); x.Next())
+      if (!ending.Contains(x.Current()))
+        corners.Add(x.Current());
+  }
   std::vector<size_t> all(kept.size());
   std::iota(all.begin(), all.end(), (size_t)0);
   std::atomic<int> off{0}, fine{0};
@@ -3703,6 +3710,8 @@ bool too_thin(const std::vector<TopoDS_Shape>& cavity, const std::vector<Kept>& 
   OSD_Parallel::For(0, faces.Extent(), [&](int i) {
     constexpr int                    N = 16, CELL = 4, CELLS = (N / CELL) * (N / CELL);
     const TopoDS_Face&               f = TopoDS::Face(faces.FindKey(i + 1));
+    if (ending.Contains(f))
+      return;
     const BRepAdaptor_Surface        on(f);
     BRepTopAdaptor_FClass2d          in(f, 1e-9);
     std::vector<std::vector<gp_Pnt>> cells(CELLS);
@@ -4436,7 +4445,8 @@ static bool opening_sheets(const TopoDS_Shape& solid, const TopoDS_Face& f, doub
     u0 -= more, u1 += more;
     return u1 - u0 < 0.95 * M_PI ? add(u0, u1) : add(u0, 0.5 * (u0 + u1)) && add(0.5 * (u0 + u1), u1);
   }
-  if (on.IsUClosed() || on.IsVClosed())
+  const bool ring = kind == GeomAbs_Torus && u1 - u0 > 2 * M_PI - 1e-6 && v1 - v0 < M_PI;
+  if (!ring && ((on.IsUClosed() && u1 - u0 > 0.95 * (on.LastUParameter() - on.FirstUParameter())) || (on.IsVClosed() && v1 - v0 > 0.95 * (on.LastVParameter() - on.FirstVParameter()))))
     return false;
   ShapeAncMap ef;
   TopExp::MapShapesAndAncestors(solid, TopAbs_EDGE, TopAbs_FACE, ef);
@@ -4449,8 +4459,18 @@ static bool opening_sheets(const TopoDS_Shape& solid, const TopoDS_Face& f, doub
     if (i == 0 || ef(i).Extent() != 2)
       return false;
     const TopoDS_Face A = TopoDS::Face(ef(i).First()), B = TopoDS::Face(ef(i).Last());
-    if (!outward_edge(x, A, B))
+    if (A.IsSame(B)) // (its seam)
+      continue;
+    // (Where a neighbour runs into it smoothly, the wall ends in its rim from that very edge.)
+    double lo, hi;
+    normals_apart(x, A, B, lo, hi);
+    if (hi > 1 && !outward_edge(x, A, B))
       return false;
+  }
+  if (ring)
+  {
+    on_v[0] = on_v[1] = 0;
+    return add(0, M_PI) && add(M_PI, 2 * M_PI);
   }
   sheets.push_back({f, TopoDS_Face(), 0});
   return true;
@@ -4507,7 +4527,7 @@ static bool ring_at_opening(const TopoDS_Edge& e, const TopoDS_Face& kept, const
       return false;
     if (a > 1e-7)
       f.Add(TopoDS::Wire(BRepBuilderAPI_MakeWire(BRepBuilderAPI_MakeEdge(gp_Circ(ax, a)).Edge()).Wire().Reversed()));
-    sheets.push_back({f.Face(), kept, 0, true});
+    sheets.push_back({f.Face(), kept, 0, true, {}, true});
   }
   else
   {
@@ -4521,7 +4541,7 @@ static bool ring_at_opening(const TopoDS_Edge& e, const TopoDS_Face& kept, const
     const BRepBuilderAPI_MakeFace f(s, M_PI * h, M_PI * (h + 1), v0, v1, 1e-9);
     if (!f.IsDone())
       return false;
-    sheets.push_back({f.Face(), kept, 0, true});
+    sheets.push_back({f.Face(), kept, 0, true, {}, true});
   }
   // (Its way out: off the removed face.)
   TopoDS_Edge er;
@@ -4900,7 +4920,7 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
       const auto                      c = run_on(BRep_Tool::CurveOnSurface(e, K.face, s0, s1), s0, s1);
       cuts[k].push_back({c, s0 - more, s1 + more});
       const occ::handle<Geom_Curve> c3 = BRep_Tool::Curve(e, s0, s1);
-      Sheet                         wall{TopoDS_Face(), K.face, 0, true};
+      Sheet                         wall{TopoDS_Face(), K.face, 0, true, {}, true};
       const double                  sa = s0, sb = s1;
       if (!lines_sheet(
             [&, sa, sb](double s, gp_Pnt& p, gp_Vec& w) {
@@ -4919,7 +4939,7 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
                 w.Reverse();
               return true;
             },
-            s0 - more, s1 + more, -run, t, wall.face))
+            s0 - more, s1 + more, -run, t, wall.face, {s0, s1})) // (past its ends straight on)
         return why = "a wall from a smooth edge failed", broke_at({&K});
       // (Its way out: off the removed face.)
       {
@@ -5495,7 +5515,14 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
     cavity = std::move(open);
   }
   lap("not thick");
-  if (too_thin(cavity, faces_kept, spread, open_parts, t))
+  // (Outward by a face its neighbours run into smoothly a wall ends as thin as that face runs on over it.)
+  ShapeIMap ending;
+  if (outside)
+    for (const TopoDS_Shape& c : cavity)
+      for (TopExp_Explorer x(c, TopAbs_FACE); x.More(); x.Next())
+        if (const auto k = sheet_of.find(split.FindIndex(x.Current())); k != sheet_of.end() && (sheets[(size_t)k->second].source.IsNull() || sheets[(size_t)k->second].rim))
+          TopExp::MapShapes(x.Current(), ending);
+  if (too_thin(cavity, faces_kept, spread, open_parts, ending, t))
     return why = "a wall thinner than asked", false;
   lap("not thin");
   // The cavity's own faces: those of one cell only.
