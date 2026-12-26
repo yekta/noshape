@@ -3340,6 +3340,14 @@ fn two_rounds_wider_than_their_walls_build_while_they_stay_apart() {
             bad.push(format!("{what}: {st:?} {msg:?} {v:.4} mm3, not {want:?}"));
         }
     }
+    // The chamfers as live's (hm1226-lowwall): 12 mm on both ends leaves 18400 mm3 in 6 faces.
+    let mut t = base.fork();
+    let f = t.chamfer(ends.clone(), "12 mm");
+    let (st, msg, v) = status(&mut t, f);
+    let faces = t.regen().context.bodies.first().map_or(0, |b| b.faces.len());
+    if st != FeatureStatus::Ok || (v - 18400.0).abs() > 2e-3 || faces != 6 {
+        bad.push(format!("ends chamfered 12 mm: {st:?} {msg:?} {v:.4} mm3, {faces} faces"));
+    }
     assert!(bad.is_empty(), "{}", bad.join("\n"));
 }
 

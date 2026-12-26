@@ -750,11 +750,11 @@ fn chains_overlap(shape: &Shape, edges: &[usize], shapes: &[Shape], spec: k::Cha
 /// at most that face's width (to the parallel edge across it); one step
 /// beyond, the feature fails and the part stays as it was. Rounds that only
 /// overlap each other are fine; a single edge rolls over any face, and so do
-/// `rounds` that stay clear of each other (ue470-point-on-front: 12 mm on both
-/// 40 mm edges of a 60 x 40 x 10 block). `amount(i,
+/// edges whose rounds or chamfers stay clear of each other (12 mm on both 40 mm
+/// edges of a 60 x 40 x 10 block). `amount(i,
 /// t)`: the setback of the selection's edge `i` on a face, `t` the tangent of
 /// half the angle between the faces' normals (a fillet's r·t, a chamfer's d).
-fn round_overrun(shape: &Shape, edges: &[usize], rounds: bool, amount: &dyn Fn(usize, f64) -> f64) -> Option<Overrun> {
+fn round_overrun(shape: &Shape, edges: &[usize], amount: &dyn Fn(usize, f64) -> f64) -> Option<Overrun> {
     if edges.len() < 2 {
         return None;
     }
@@ -851,7 +851,7 @@ fn round_overrun(shape: &Shape, edges: &[usize], rounds: bool, amount: &dyn Fn(u
                 if setback > width + tol {
                     if edges.contains(&o) {
                         past_selected = true;
-                    } else if !rounds || !apart(*e, sides) {
+                    } else if !apart(*e, sides) {
                         past_unselected = true;
                     }
                 }
@@ -1386,7 +1386,7 @@ fn fillet_in(ev: &mut EvalCtx, how: FilletTry, did: &mut FilletDid) -> FResult<(
             vec![radius]
         };
         let radius_of = |i: usize| radii.get(i).or(radii.first()).copied().unwrap_or(0.0);
-        match round_overrun(&body.shape, &edges, true, &|i, t| radius_of(i) * t) {
+        match round_overrun(&body.shape, &edges, &|i, t| radius_of(i) * t) {
             Some(Overrun::PastSelected) => return err("End boundary intersects unfilleted edge."),
             Some(Overrun::PastUnselected) => return err("Failed to fillet selections."),
             None => {}
@@ -2303,7 +2303,7 @@ fn chamfer_in(ev: &mut EvalCtx) -> FResult<()> {
             continue;
         }
         if let k::ChamferSpec::Equal(d) = spec {
-            match round_overrun(&body.shape, &edges, false, &|_, _| d) {
+            match round_overrun(&body.shape, &edges, &|_, _| d) {
                 Some(Overrun::PastSelected) => return err("End boundary intersects unchamfered edge."),
                 Some(Overrun::PastUnselected) => return err("Failed to chamfer selections."),
                 None => {}
