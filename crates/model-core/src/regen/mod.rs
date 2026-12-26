@@ -695,8 +695,10 @@ impl Regenerator {
                         // volume) fails the feature, never kept (qa rust-zero-solid-f197's Draft 5: Part 1 −41,157.74
                         // mm³ for 32,264.11).
                         if matches!(result, Ok(Ok(()))) {
-                            let before: std::collections::HashSet<*const context::Body> = ctx.bodies.untracked().iter().map(Arc::as_ptr).collect();
-                            if ev.ctx.bodies.untracked().iter().any(|b| b.kind == crate::display::BodyKind::Solid && !before.contains(&Arc::as_ptr(b)) && b.shape.has_inside_out_solid()) {
+                            // (A solid only moved, grouped or renamed keeps its faces: told by the shape it shares.)
+                            let faces = |b: &Arc<context::Body>| (b.shape.partner_hash(), b.shape.orientation());
+                            let before: std::collections::HashSet<_> = ctx.bodies.untracked().iter().map(faces).collect();
+                            if ev.ctx.bodies.untracked().iter().any(|b| b.kind == crate::display::BodyKind::Solid && !before.contains(&faces(b)) && b.shape.has_inside_out_solid()) {
                                 result = Ok(Err(eval::FeatureError::new("Error regenerating.")));
                             }
                         }
