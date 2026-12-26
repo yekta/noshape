@@ -1,28 +1,31 @@
-# design: current state (2026-12-26 11:58 UTC)
+# design: current state (2026-12-26 12:24 UTC)
 
-## STATE 2026-12-26 11:58 UTC (newest; wins over what follows)
+## STATE 2026-12-26 12:24 UTC (newest; wins over what follows)
 
-Order (lead 11:51): the screens go into tomorrow's 05:00 cut: **queued to land tonight by 23:00**. One replay with all fixes against an app of the branch's own base, then the old-look list.
+Order (lead 11:51, 12:16): the screens go into tomorrow's 05:00 cut: **queued to land tonight by 23:00**. The Macs take only qa's checks until about 14:20, spark until about 14:00; then the runs below start by themselves.
 
-- **To land: `468ff54d99`** (`agent/design-screens` = `parked/design-screens` = `frozen`), base on main `97a749f391`. New since `fb5229bf35`, both with a test:
-  1. a letter leaves a split tool's list and a button's list of choices open, as the library's did (os_menu.rs; classic_menu_tests `a_letter_leaves_the_lists_of_tools_and_choices_open`);
-  2. the 1 px in Constrained surface was this branch's, not main's: `live_h` counts the fractions of a pixel from row to row and the picks field called it only while empty; now always
-     (feature_dialog.rs; ps_audit_feel_tests `a_pick_leaves_the_rows_below_as_high`, which reads the new debug selector `cbr-<param>`).
-- **Running (systemd units, don't start twice; none of it has ended yet)**: `design-mt8` tests of app-core and part-studio-ui on ymini (mt8.out, mt8.log), `design-mc8` clippy of both on
-  ymini2 (mc8.out), `design-apps8` (apps8.sh) builds on spark the base's app `97a749f391` -> `~/tmp/design/cbase8` and `468ff54d99` -> `ring8` (apps8.out; "BUILT" in cbase8.log, ring8.log).
-  `design-cmp6`: the second replay half, after qa's takes about 14:00, still old apps (`fb5229bf35` against `96343dbcfd`): r2.out only says what else to look at. `design-walk`: 283 scenes (walk.out).
+- **The screens**: `468ff54d99` (`agent/design-screens` = `parked/design-screens` = `frozen`) on base `97a749f391`: what the replay checks. New since `fb5229bf35`, both with a test that hasn't run yet:
+  1. a letter leaves a split tool's list and a button's list of choices open (os_menu.rs; classic_menu_tests `a_letter_leaves_the_lists_of_tools_and_choices_open`);
+  2. the 1 px in Constrained surface: this branch's (`live_h` carries fractions of a pixel from row to row and was skipped once something was picked), not look's drag marks
+     (feature_dialog.rs; ps_audit_feel_tests `a_pick_leaves_the_rows_below_as_high`).
+- **What lands**: local branch `design-merge` = the screens merged with main `23e66b7dfa` (look's pieces taken in history_panel.rs; my `name_chip` is now `taken_chip`). `stack.sh origin/main design-merge`
+  made six commits on main, `design-screens-land` = `61428ca35a`, SAME TREE, pushed as `parked/design-screens-land`; syntax and guard pass. `frozenm/design-ui` is that tree. Before the land: `git fetch`,
+  check out `design-merge`, merge `agent/design-screens` (if it got fixes) and `origin/main`, look for `pub fn` names that exist twice, stack.sh again, `touch -c`, chk.sh, cv/table.py, land.sh with vibe2; no need to ask.
+  table.py names 15 DIFFERS: 4 known, 11 `view3d.tile.*` that main itself changed (classic-dark.toml).
+- **Waiting (systemd units, don't start twice)**: on the Macs `design-mt8`, `design-mc8` (small: app-core, Part Studio), then `design-mfull` by itself: all tests (mtm.out, ymini) and clippy (mcm.out, ymini2) of
+  12 crates; the Macs' folder `design-ui` already holds the merged tree, so all four check what lands. **Don't sync another tree there before they end.** On spark `design-apps8`: `97a749f391` -> `~/tmp/design/cbase8`,
+  `468ff54d99` -> `ring8` ("BUILT" in cbase8.log, ring8.log); `design-cmp6`: second replay half, old apps, says only what else to look at (r2.out); `design-walk`: 283 scenes (walk.out).
 - **Then**: read r2.out; copy spark's pxcmp4.sh with `A=~/tmp/design/cbase8 B=~/tmp/design/ring8` and replay once: every scene that differed or didn't finish in r1.out and r2.out (with
-  cl-tool-menu-keys, cl-tool-menus, cs62-tolerance; cfg29-sml-variable-per-row alone, it hit the 90 s limit), light and dark, 3 apps, at most 40 minutes a job. Clean: `git fetch`,
-  `stack.sh origin/main 468ff54d99` (SAME TREE), `touch -c` the changed files, chk.sh, cv/table.py, land.sh with vibe2, no need to ask. Then tell look that `pane_switch` and `take_out` are on main.
-- r1.out's other differences are no fault: carets (1x16), one pixel in insert-dxf, sketch-text-bold-italic 04, 06, 33 (the view still turning).
-- **`agent/design-after` = `014a64ef27`** (`parked/design-after`, checked out in design-ui), on `468ff54d99`. **Not compiled**: only syntax and guard pass. In it: Material, Change line style,
-  the last push buttons, the eyes of assembly rows, a reflection's image, small list arrows in drawings, the comb's table; three new helpers in ui/src/lib.rs: `pointed(own)` (fill under the
-  pointer), `button_pointed(own)` (the same on a pane_button), `switched(own)` (pressed in, as pane_switch), used in about 50 rows and small buttons, 17 drawing toggles, the "N changes since the
-  last version" notes, Drawing properties' icon tabs. Needs: a build, Mac clippy and tests of ui, app-core, app, drawing-ui, assembly-ui, part-studio-ui, variable-studio-ui, its own Classic compare
-  (material-*, *linestyle*, drw-drawing-properties-panel, section, crop, note, pattern menu, custom table), pictures at 200 %.
-- **Old look still left, most used first**: Create Drawing's close (drawing_create.rs:662, 36x32, look at it); the mirror's strategy button (assembly_panels.rs, `dm-strategy`) and Mirror strategy's table;
-  buttons outlined 0xaaaaaa (assembly_panels.rs:3176, assembly_view.rs `mate-hud-solve`: check that a helper follows); `typed.py <tree>` (typed.out) lists typed fills and lines no helper follows: what
-  is left there is mostly drop marks, resize grips, focus lines. Unseen: whatever the walk shows: copy `~/tmp/design/walk/{light,dark}` to /root/design-scratch/walk, `oldcol.py walk 100`, shapes.py.
+  cl-tool-menu-keys, cl-tool-menus, cs62-tolerance; cfg29-sml-variable-per-row alone, it hit the 90 s limit), light and dark, 3 apps, at most 40 minutes a job. Clean: land as above, then tell look that
+  `pane_switch` and `take_out` are on main. r1.out's other differences are no fault: carets (1x16), one pixel in insert-dxf, sketch-text-bold-italic 04, 06, 33 (the view still turning).
+- **`agent/design-after` = `bd20129841`** (`parked/design-after`, checked out in design-ui), now on `design-screens-land`, so look's pieces are there. **Not compiled**: only syntax and guard pass. In it: Material, Change line
+  style, the last push buttons, eyes of assembly rows, reflection's image, small list arrows in drawings, 50 rows' and small buttons' fills, 17 drawing toggles, the "N changes" notes, Drawing properties'
+  tabs and fields; new today: error fills and lines, sheets, table lines, column edges, the feature filter's clear cross, the mirror's strategy button, the pick lists of "Origin of new Part Studio" and
+  "Driving mate selector", Create Drawing's close. Helpers in ui/src/lib.rs: `pointed`, `button_pointed`, `switched`, `related`, `wrong`, `wrong_line`, `keyed`, `column_grip`, `veil` (all take Classic's own colour;
+  test `typed_colours_stay_in_classic_and_follow_the_theme_elsewhere`). Needs: Mac clippy and tests of ui, app-core, app, drawing-ui, assembly-ui, part-studio-ui, variable-studio-ui, a build, its own Classic
+  compare (material-*, *linestyle*, drw-drawing-properties-panel, section, crop, note, pattern menu, custom table, feature filter, config panel, variable studio), pictures at 200 %.
+- **Old look still left**: no more known by reading; what typed.py still lists is on the drawing's paper, in the 3D view, a drop mark or not mine. To look at in pictures: Mirror strategy's table, Material's values
+  (each underlined), the guide lines of folders. The rest comes from the walk: copy `~/tmp/design/walk/{light,dark}` to /root/design-scratch/walk, `oldcol.py walk 100`, shapes.py.
   Not mine: Feature Studio, Preferences, Release, empty states, start screen, isolate_ui.rs.
 
 ## STATE 2026-12-26 08:50 UTC (what the part above doesn't change still holds)
