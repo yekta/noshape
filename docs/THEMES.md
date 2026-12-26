@@ -1646,11 +1646,11 @@ The new look's bevelled cube; its axes are `view3d.axis`.
 
 | Key | What it does | Light | Dark |
 |---|---|---|---|
-| `view3d.cube.solid.lit` | A face in the light. | `#ffffff` | `#64676f` |
-| `view3d.cube.solid.shade` | A face in the shade. | `#c3c7cf` | `#3e4048` |
-| `view3d.cube.solid.rim` | How much light the bevels catch. | `0.2` | `0.22` |
-| `view3d.cube.solid.outline` | Outline. | `#00000021` | `#00000080` |
-| `view3d.cube.solid.label` | The faces' names. | `#33353bf2` | `#f0f0f3f2` |
+| `view3d.cube.solid.body` | Under the parts' light (`view3d.light`). | `#edeff4` | `#64676f` |
+| `view3d.cube.solid.shade` | How much of that light's shade the faces take (0: none, all the body's colour). | `0.54` | `1` |
+| `view3d.cube.solid.rim` | How much more light the bevels catch. | `0.35` | `0.2` |
+| `view3d.cube.solid.outline` | Outline. | `#0000003d` | `#00000080` |
+| `view3d.cube.solid.label` | The faces' names. | `#17181b` | `#f7f7f9` |
 | `view3d.cube.solid.hover` | While the pointer is on it. | `#a9c4f7` | `#3f63b0` |
 | `view3d.cube.solid.hover-strong` | A small piece (an edge, a corner) under the pointer. | `#5b8def` | `#7ba4f7` |
 | `view3d.cube.solid.arrow` | Arrow. | `#a0a5ae` | `#82858f` |
