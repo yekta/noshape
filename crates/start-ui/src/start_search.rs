@@ -456,7 +456,7 @@ impl AdvancedSearch {
 
 /// 30 px field, 1 px `#ccc` border, radius 3, italic gray placeholder.
 fn field_box(id: impl Into<ElementId>) -> Stateful<Div> {
-    h_flex().id(id).w(px(238.)).h(px(30.)).px(px(4.)).border_1().border_color(rgb(0xcccccc)).rounded(px(noshape_ui::t().radius.control)).bg(rgb(0xffffff)).text_size(px(12.)).map(noshape_ui::input_box).map(|d| {
+    h_flex().id(id).w(px(238.)).h(px(30.)).px(noshape_ui::room(4.)).border_1().border_color(rgb(0xcccccc)).rounded(px(noshape_ui::t().radius.control)).bg(rgb(0xffffff)).text_size(noshape_ui::text_step(12.)).map(noshape_ui::input_box).map(|d| {
         let t = noshape_ui::t();
         if noshape_ui::floating() { d.h(px(t.size.control)).text_size(px(t.font.size.body)) } else { d }
     })
@@ -469,7 +469,7 @@ impl Render for AdvancedSearch {
         // The ui-parity driver's `{"field": label}` (the unlabelled "Latest" select under Results from: "Results at").
         let row = |label: &'static str, field: AnyElement| {
             let name = if label.is_empty() { "Results at" } else { label };
-            h_flex().h(px(40.)).px(px(4.)).child(div().w(px(100.)).flex_none().text_size(px(12.)).text_color(pal.text).child(label)).child(crate::ui_script::mark(div().flex_1().min_w_0().child(field), || format!("field:{name}")))
+            h_flex().h(px(40.)).px(noshape_ui::room(4.)).child(div().w(px(100.)).flex_none().text_size(noshape_ui::text_step(12.)).text_color(pal.text).child(label)).child(crate::ui_script::mark(div().flex_1().min_w_0().child(field), || format!("field:{name}")))
         };
         let input = |st: &Entity<InputState>| gpui_kit::base::input::input_frame(field_box(SharedString::from(format!("adv-{}", st.entity_id()))).child(Input::new(st).appearance(false).text_size(px(if noshape_ui::floating() { noshape_ui::t().font.size.body } else { 12. }))).into_any_element()).into_any_element();
         // Select lists hang under their field: each field records its bounds.
@@ -489,7 +489,7 @@ impl Render for AdvancedSearch {
                 .on_mouse_down(MouseButton::Left, move |_, window, cx| window.focus(&take, cx))
                 .relative()
                 .child(canvas(move |b, _, _| probe.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full())
-                .pl(px(8.))
+                .pl(noshape_ui::room(8.))
                 .cursor_pointer()
                 .map(|d| noshape_ui::page_select(d, 238., false))
                 .child(div().flex_1().min_w_0().truncate().when(placeholder, |d| d.italic().text_color(pal.text_faint)).child(text))
@@ -565,7 +565,7 @@ impl Render for AdvancedSearch {
         let at_field = select("adv-at", RESULTS_AT[at].into(), false, &anchors[4])
             .on_click(move |_: &ClickEvent, window, cx| AdvancedSearch::pick_from(RESULTS_AT.iter().map(|s| s.to_string()).collect(), Some(at), under(&a4), v5.clone(), |t, i, _, _| t.results_at = i, window, cx))
             .into_any_element();
-        let group = || v_flex().mx(px(6.)).pt(px(10.)).border_t_1().border_color(noshape_ui::rule(rgb(0xcccccc)));
+        let group = || v_flex().mx(noshape_ui::room(6.)).pt(noshape_ui::room(10.)).border_t_1().border_color(noshape_ui::rule(rgb(0xcccccc)));
         let mut added = v_flex();
         for (i, (c, st, on)) in self.extra.iter().enumerate() {
             let c: &'static str = c;
@@ -602,16 +602,16 @@ impl Render for AdvancedSearch {
             .rounded(px(noshape_ui::t().radius.popup))
             .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(6.)), blur_radius: px(12.), spread_radius: px(0.), inset: false }])
             .map(noshape_ui::page_card)
-            .pt(px(8.))
+            .pt(noshape_ui::room(8.))
             .text_color(pal.text)
-            .child(v_flex().mx(px(6.)).child(row("Type", type_field)).child(row("Name", input(&self.name))).child(row("Description", input(&self.description))))
+            .child(v_flex().mx(noshape_ui::room(6.)).child(row("Type", type_field)).child(row("Name", input(&self.name))).child(row("Description", input(&self.description))))
             .child(group().child(row("Part number", input(&self.part_number))).child(row("State", state_field)).child(row("Revision", input(&self.revision))))
             .child(group().child(added).child(row("Add criteria", add_field)))
             .child(group().child(row("Results from", from_field)).child(row("", at_field)))
             .child(
                 h_flex()
-                    .p(px(10.))
-                    .gap(px(3.))
+                    .p(noshape_ui::room(10.))
+                    .gap(noshape_ui::room(3.))
                     // Live: the search help page (here the guide's Documents section).
                     .child(div().id("adv-help").map(|d| crate::ui_script::mark(d, || "button:Advanced search help".into())).cursor_pointer().opacity(noshape_ui::muted(0.6)).child(crate::assets::icon("help", 20., cx)).on_click(|_, _, cx| noshape_app_core::help::open("Documents", cx)))
                     .child(div().flex_1())
