@@ -482,3 +482,38 @@ fn a_sweep_over_the_list_or_the_toolbar_leaves_only_the_resting_ones_tooltip(cx:
     assert!(tools.len() > 4, "the toolbar's tools: {tools:?}");
     noshape_ui_test_support::tips::sweep(cx, window, &tools, off, &noshape_ui_test_support::tips::by_place(window, "rich-tooltip", &tools));
 }
+
+/// A sketch tool clicked and left with Escape shows no tooltip again until the pointer has been off its button (live
+/// hm1225-corner-cha s177-s184, both takes).
+#[gpui::test]
+fn a_used_tools_tooltip_waits_until_the_pointer_left_its_button(cx: &mut TestAppContext) {
+    let (window, _view) = sketch_with(cx, "tip-used-tool", Tool::Select);
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_resize(gpui_kit::size(px(1700.), px(900.)));
+    draw(cx, window);
+    let shown = |cx: &mut TestAppContext| cx.update_window(window, |_, w, _| w.tooltip_shown()).unwrap();
+    let rest = |cx: &mut TestAppContext, at: gpui_kit::Point<Pixels>, ms: u64| {
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_move(at, None, Default::default());
+        cx.executor().advance_clock(std::time::Duration::from_millis(ms));
+        cx.run_until_parked();
+        draw(cx, window);
+    };
+    let off = point(px(900.), px(600.));
+    for tool in ["skt-Line", "skt-Fillet"] {
+        let at = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(tool).unwrap_or_else(|| panic!("{tool}")).center();
+        rest(cx, off, 1000);
+        rest(cx, at, 500);
+        assert!(shown(cx), "{tool}: its tooltip, first");
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(at, Default::default());
+        rest(cx, at, 700);
+        assert!(!shown(cx), "{tool}: none after the click");
+        for _ in 0..2 {
+            cx.simulate_keystrokes(window, "escape");
+            rest(cx, at, 350);
+        }
+        rest(cx, at + point(px(1.), px(0.)), 1000);
+        assert!(!shown(cx), "{tool}: none while the pointer stays on the button");
+        rest(cx, off, 1000);
+        rest(cx, at, 500);
+        assert!(shown(cx), "{tool}: its tooltip after the pointer was away");
+    }
+}
