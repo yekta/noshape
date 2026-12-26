@@ -22,6 +22,11 @@ pub fn form_fill() -> Hsla {
     paint(t().form.fill)
 }
 
+/// [`form_fill`] for a box whose own fill stays light in Classic's dark mode too.
+pub fn form_ground(own: Hsla) -> Hsla {
+    if floating() { form_fill() } else { own }
+}
+
 /// [`form_edge`] for a narrow dialog whose rows run to its edges at `width`: themes with room beside the settings add
 /// it around the rows. Its header is a [`narrow_header`], its fields' own room an [`inset`].
 pub fn narrow_form<E: Styled>(frame: E, width: f32) -> E {

@@ -153,7 +153,7 @@ impl MousePrefsView {
         let rows = table_rows(&self.edited).into_iter().map(|(name, d3, d2)| {
             h_flex()
                 .h(px(if name == "Pan" { PAN_ROW_H } else { ROW_H }))
-                .child(div().w(px(COL_W)).h_full().pl(noshape_ui::room(20.)).pt(noshape_ui::room(23.)).text_size(noshape_ui::name_size(16.)).font_weight(FontWeight::SEMIBOLD).line_height(px(24.)).child(name))
+                .child(div().w(px(COL_W)).h_full().pl(noshape_ui::room(20.)).map(|d| if noshape_ui::floating() { d.flex().items_center() } else { d.pt(px(23.)) }).text_size(noshape_ui::name_size(16.)).font_weight(FontWeight::SEMIBOLD).line_height(px(24.)).child(name))
                 .child(cell(d3))
                 .child(cell(d2.to_string()))
         });
