@@ -1,9 +1,10 @@
 # core: state
 
-(12-26 15:09; written by core)
+(12-26 15:29; written by core)
 
 ## Now (logs in /root/core-scratch/p47, units core-<name>; a waiter: wait.sh <unit> <log>)
-Order for the 05:00 cut, queued by 23:00: session fix and rail fix (queued: 622be108 from core-sess, 9ec1d92b74 from core-rail), then the ue470 fillet, the swallowed chamfer, the copies.
+Order for the 05:00 cut, queued by 23:00: session fix and rail fix (**both on main**), then the ue470 fillet, the swallowed chamfer, the copies. core-parity-lists is queued (39ed6458, worktree core-plist).
+- **ue470, first results in e1.log (15:25, ymini holds my slot):** both ends at R12 give -2463.287 mm3, as live; front + back R12 now builds too (-3694.93, 6 faces, valid); every other case as before. Parity, shapes, times and the changed features still to come.
 - **FILLET-UE470-TWO-EDGES (P1): written, not run.** Worktree core-ue470, branch core-ue470-land (= parked/core-ue470): `round_overrun` refuses fillets past an unpicked edge only where the two rounds also meet; the chamfer's rule stays until
   live2 answers (hm1226-lowwall, relay). Crate tests on spark: unit core-u2, u2.log ("## T1 DONE"). Case, parity, shapes, times on ymini against main + session + rail: .u1.sh, run in e1's place in the queue, so its log is **e1.log**
   ("## U1 DONE"; case.py: both ends at R12 must give -2463.287 mm3, volumes and faces of v and u beside each other).
@@ -70,7 +71,11 @@ Not for that cut: 6134e8ada2 (pedal, c2 runs it), parked/core-sections (sections
 - **Touch the edited files before each rb.sh run.**
 
 ## INFENTO-1DC32B-PARTS (the ticket has it all)
-- Extrude 22: no gap, the three parts more are composites that live's recording leaves out. Extrude 26: not the extrude, the rebuilt sketch is up to 0.9 um off live's (skasm, told 06:15). Fillet 2: real, 6 slivers where a boss's foot arc runs smoothly into straight edges; **live2 answered 06:10** (live/core/boss-foot-fillet-1226, relay file line 4029): at each side ONE patch of 33.4984 mm2 joins the straight edge's cylinder, the foot's torus and the side face, no slivers; top face 13 faces, 25 edges, 55,246.8445 mm3; one straight edge alone 55,182.0121 (doesn't take the foot arc); foot arc alone 55,708.1944. Build that patch.
+- Extrude 22 and 26: no gap of ours. **Fillet 2 is two faults (15:2x):** (1) the rebuild's third pick is wrong: live's is the boss's foot arc, ours the whole plate face, so two holes are rounded too. skasm has the fix written on b13, not run, and writes when the Studio is rebuilt. (2) 6 slivers where the convex edges run smoothly into the foot arc: mine, next.
+- **Live's rule for (2), checked to four areas:** the convex edges are rounded first; the ball then rolls along the foot edge that leaves (arc + where the new cylinders meet the boss wall, down to nothing at the tangent point). Canal surface 33.49839 mm2, live 33.4984 (core-scratch/bff/canal.py).
+- **How to build it:** in that order. Our first step is right on the real body (44 faces, -439.2106; live's synthetic -439.2132). The second makes the right tools (torus 1.4608 rad, two lofts with vanishing ends), but **their fuse leaves the part open** (blend_section.rs, "rounds fused apart"), so it ends in an Error. Mend that fuse, then use the order for a convex pick that runs smoothly into a concave one. OCCT's own joint there depends on scale and edge order: don't build on it.
+- Try it in a second: core-scratch/bff (i.py: Fillet 2's own input body; two.py: the two steps; b2.py: live's synthetic part, whose top face is right today by OCCT's scaled retry). Wanted: 65 faces, 153 edges, 47,224.354 mm3.
+- **Also wrong, no Error (P1, FILLET-FOOT-ONE-SIDE):** one straight edge of the synthetic part picked: 11 faces, 55,165.6096 mm3, live 10 and 55,182.0121. The picked side's cylinder runs 49 mm2 too far; the other side is right.
 - After these: INFENTO-MORE-ERRORS (skasm's list of 06:02: f0eedd, 74d3d6, Fillet 12). 1dc32b takes 11.0 s on the idle Mac, so its speed isn't urgent.
 - Also seen: scissor-lift 404ddb's Fillet 2 has 22 faces and 27 edges, live 23 and 32.
 - Scripts: core-scratch/wtfiles/mface, on spark in ~/tmp/core/mfcli (infento.noshape, live-steps.json; two.py compares two CLIs feature by feature).
