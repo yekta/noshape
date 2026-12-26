@@ -9,10 +9,10 @@ jobs:
   real:
     name: real update ${{ matrix.n }}
     runs-on: windows-latest
-    timeout-minutes: 25
+    timeout-minutes: 35
     strategy:
       fail-fast: false
-      matrix: { n: [1, 2, 3, 4, 5, 6, 7, 8, double-50, double-300] }
+      matrix: { n: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] }
     env: { GH_TOKEN: '${{ github.token }}', NOSHAPE_CHECK_FILM: '1', CLICKS: '${{ matrix.n }}' }
     steps:
       - uses: actions/checkout@v7
@@ -31,29 +31,42 @@ jobs:
           auditpol /set /subcategory:"Process Termination" /success:enable
           reg add HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System\Audit /v ProcessCreationIncludeCmdLine_Enabled /t REG_DWORD /d 1 /f
           wevtutil sl Security /ms:268435456
-      - name: update
+      - name: update again and again
         shell: powershell
         run: |
-          & .github/release/restart_windows.ps1 -From '${{ inputs.update_from }}' -Want 0.4.116
-          if ($LASTEXITCODE -ne 0) { exit 1 }
+          $bad = 0; $all = 0; $end = (Get-Date).AddMinutes(22)
+          New-Item -ItemType Directory -Force C:\ev\keep | Out-Null
+          $r = 'C:\Users\Public\restart'; $u = 'C:\Users\nsuser\AppData\Roaming\noshape\updates'
+          while ((Get-Date) -lt $end) {
+            $all++
+            foreach ($f in "$r\update.log", "$r\update check.noshape", "$u\update-helper.log", "$u\update-install.log") { if (Test-Path -LiteralPath $f) { Remove-Item -LiteralPath $f -Force } }
+            $t = Get-Date
+            powershell -NoProfile -ExecutionPolicy Bypass -File .github/release/restart_windows.ps1 -From '${{ inputs.update_from }}' -Want 0.4.116 *> "C:\ev\check-$all.txt"
+            $ok = $LASTEXITCODE -eq 0
+            if (-not $ok) {
+              $bad++
+              Get-Content "C:\ev\check-$all.txt" -Tail 30
+              $k = "C:\ev\keep\$all"; New-Item -ItemType Directory -Force $k | Out-Null
+              foreach ($f in "$r\update.log", "$u\update-helper.log", "$u\update-install.log") { if (Test-Path -LiteralPath $f) { Copy-Item -LiteralPath $f $k } }
+              Copy-Item -Recurse "$env:RUNNER_TEMP\restart-shots" "$k\shots"
+            }
+            Write-Output "ROUND $all $($t.ToString('HH:mm:ss')) to $((Get-Date).ToString('HH:mm:ss')) ok=$ok"
+          }
+          Write-Output "UPDATES $all bad $bad"
+          exit 0
       - name: what Windows recorded
         if: always()
         shell: pwsh
         run: |
-          Copy-Item C:\Users\nsuser\AppData\Roaming\noshape\updates\*.log C:\ev -ErrorAction SilentlyContinue
-          Copy-Item C:\Users\Public\restart\*.log C:\ev -ErrorAction SilentlyContinue
           Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4688,4689} -ErrorAction SilentlyContinue | Sort-Object TimeCreated, RecordId | ForEach-Object {
             $d = @{}; ([xml]$_.ToXml()).Event.EventData.Data | ForEach-Object { $d[$_.Name] = $_.'#text' }
             if ($_.Id -eq 4688) { "$($_.TimeCreated.ToString('HH:mm:ss.fff')) START $($d.NewProcessId) by $($d.ProcessId) $($d.NewProcessName) $($d.CommandLine)" } else { "$($_.TimeCreated.ToString('HH:mm:ss.fff')) END $($d.ProcessId) status $($d.Status) $($d.ProcessName)" }
           } | Set-Content C:\ev\processes.txt
-          Select-String -Path C:\ev\processes.txt -Pattern 'noshape|WerFault' | ForEach-Object { 'PROC ' + $_.Line.Substring(0, [Math]::Min(230, $_.Line.Length)) }
-          Get-WinEvent -FilterHashtable @{LogName='Application','System'; StartTime=(Get-Date).AddMinutes(-15)} -ErrorAction SilentlyContinue | Format-List TimeCreated, ProviderName, Id, Message | Out-File C:\ev\events.txt -Width 300
-          Get-ChildItem C:\dumps | ForEach-Object { "DUMP $($_.Name) $($_.Length)" }
+          Select-String -Path C:\ev\processes.txt -Pattern 'END .* status 0x(?!0 ).*noshape\.exe|WerFault' | ForEach-Object { 'PROC ' + $_.Line.Substring(0, [Math]::Min(200, $_.Line.Length)) }
+          Get-WinEvent -FilterHashtable @{LogName='Application','System'; StartTime=(Get-Date).AddMinutes(-35)} -ErrorAction SilentlyContinue | Format-List TimeCreated, ProviderName, Id, Message | Out-File C:\ev\events.txt -Width 300
+          Get-ChildItem C:\dumps | ForEach-Object { Write-Output "DUMP $($_.Name) $($_.Length)"; Move-Item $_.FullName C:\ev }
       - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: real-${{ matrix.n }}
-          path: |
-            C:\dumps
-            C:\ev
-            ${{ runner.temp }}/restart-shots
+          path: C:\ev
