@@ -44,15 +44,15 @@ Updated 2026-12-26 20:06 UTC. Read docs/DECISIONS.md first; history (all states 
 | --- | --- | --- |
 | A finished pattern's spacing shown twice (sk37-linear-pattern-then-dim-edit) | 1 | skasm, fixed in b13 |
 | Offset typed larger than the circle's radius: live keeps the pointer's 1.98 inside, ours makes 5 outside (sketch-offset-too-large-inward) | 1 | skasm, b13's Offset fix may cover it; look in its full run |
-| A constraint moves the free side of a larger sketch elsewhere (ev1214-session-sketch-heavy s61 and its probe, Horizontal: 3.1 mm) | 2 | skasm, open |
+| Horizontal on a line whose one end is on another line and whose midpoint is tied (ev1214-session-sketch-heavy s61 and its probe): live puts the free end at the mean of its turn and its drop (55.69, ours 55.07) and also moves the slot beside it by 2.1 mm, for no reason the takes show | 2 | nobody, listed. A plain line with one held end is right in ours |
 | A spline's middle point 1 px beside a model's spline edge isn't put on it (rev591-spline-up, -down s77) | 2 | skasm, app replay queued |
 | A second length on a line whose first was only confirmed with Enter: live makes it without a value, ours nothing (sketch-dim-overdefine) | 1 | skasm, P3 |
 | Mirror, the Origin picked first: live mirrors about the Front plane, ours about the Right (sketch-mirror-about-point-refused) | 1 | skasm, one old take |
-| A line parallel to another sketch's 45.4 degree line isn't Parallel to it (hm1218-parx s161, one of its lines) | 2 | skasm, open |
+| A line parallel to another sketch's 45.4 degree line isn't Parallel to it (hm1218-parx s161) | 2 | the player's: both takes matched in the app 12-23 (SKETCH-PARALLEL-OTHER-SKETCH-WAKE) |
 | A point dropped on a circle's top also Vertical (hms1215-none-f) | 2 | skasm, SKETCH-POINT-ONTO-CIRCLE-TOP |
 | A tilted view: a value's double-click misses in the player, which has no font (ss-sketch-mid-constraint-dim-edits s134) | 1 | the player's; app replay queued |
-| Paste lands elsewhere (cp465*) | 4 | the player's pointer; to see in the app |
-| An ellipse pulled at its rim or axis end gets another size, 0.2 to 3.1 mm: goes by the path, no formula fits the drop points (el466) | 6 | skasm, parked by the lead 12-08 until live's states are recorded at each move |
+| Paste lands elsewhere (cp465*) | 4 | the player's: with the pointer over the feature list the copy goes where the pointer last was over the graphics. Live's four copies lie on the straight way from the last hover to the list, 56 to 84 % along (whichever move the browser delivered last); the player jumps to the list with no way between. The app has the rule (cp465-paste-constraints matched there 12-09); app replay of all four queued |
+| An ellipse pulled at its rim or axis end gets another size, 0.2 to 3.1 mm (el466) | 6 | cause found 20:10 (el2.py, el3.py): at each solve live adds the pointer's step to the curve's point nearest the pointer's NEW place, so sideways pulls overshoot, more the fewer of the 21 moves it solves. With 3 to 8 even solves (rim about 20) all eight recorded sizes come out within 0.1 mm; ours puts the curve under the pointer. It depends on live's speed, so ours should stay. A slow drag asked of live2 (should end at 18.5, not 19.65) settles it |
 | One screen pixel or less (tr165 4, sk39 3, fl458 2, drag16 2, sk36 2, tc583, tc586, tc586b, sk38, ss-drag, bezier) | 19 | nobody, no fault |
 | Live's solver turns or moves finished shapes, no rule in the takes (hm1224-rimup: a line up from a rim turned by 15 degrees and the circle moved 2.2 mm; ev1213's rims 6; three lines Parallel 1) | 9 | nobody, listed |
 | Read while the shape was still being drawn (rim590 and rim592 6, dimown 6, hooksnap 2, skdim18-matrix, sk35) | 16 | the recording's |
@@ -67,13 +67,13 @@ Updated 2026-12-26 20:06 UTC. Read docs/DECISIONS.md first; history (all states 
 2. Infento's speed: the 37 s of CPU by feature type on a quiet Mac, take only the largest part, time it once in the app.
 3. The app replays (skasm-b17) judge ASM-MATE-DRAG-433, EXPLODE-TRIAD-DRAG, SKETCH-TEXT-161-199, SKETCH-POLYGON-ELLIPSE-CONIC, SKETCH-FILLET-ARROW-458, DEPTH-0750,
    SKETCH-LINE-FROM-EDGE-VERTICAL, ASM-SELECT-OTHER-POPUP, ASM-FASTENED-EDGE-ORIENTATION, ASM-INSERT-TWO-CLICKS-ONE-INSTANCE.
-4. scissor-lift's opening when core's MOVE-FACE-OFFSET-HANGS is in.
+4. scissor-lift's second opening: before 25.6 s (29 s without a store); after waits in spark's slot (skasm-tz, tz2.txt), then b13's scene and pattern tests (skasm-tq). ymini2 is away since 20:03. skasm-lab (vibe2, lab/app.txt): ten app replays.
 5. No single rule found, left open: THREE-LINES-PARALLEL (hm1225-par3), WAKE-JUMP's sd385 and ev1213 take.
 6. Then the next open sketch and mates tickets by priority, daily work first.
 
 ## Clean up (look first, exact names)
 
-- After skasm-pk: ymini agents/skasm-next (48 GB), skasm-keep pk, pk-m.sh, pk.diff, sci, mqw, inf. After b13: ymini2 agents/skasm-next.
+- After skasm-rs (starts by timer 23:00 on ymini: the translator's tests with PARITY-CIRCLE-SIDE, keeps pk/bin-side; then recount 1dc32b): ymini agents/skasm-next (48 GB), skasm-keep pk, pk-m.sh, pk.diff, sci, mqw, inf. After b13: ymini2 agents/skasm-next.
 - After edgecoin: vibe2 ~/agents/skasm-exact, ~/tmp/skasm/p1/{e9,ec}, ks, bk, b13a, spd. spark ~/tmp/skasm/{p1x, pp, appr, mb17, mdq, dqs}, agents/skasm-exact.
 - Tags skasm-b11-pre*, skasm-b8-pre, skasm-pre-trimdrop, skasm-b13-wip, skasm-b13-pre, skasm-edgecoin-pre.
 
