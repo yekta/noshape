@@ -3758,6 +3758,7 @@ impl<'a> Translator<'a> {
                 return Ok(only["id"].as_str().map(whole));
             }
         }
+        let packed_circle = packed_side.as_ref().filter(|q| q.vertex.is_none()).map(|q| (q.edge.clone(), q.side));
         // A text query's face by its edge and side (a piece of a curve from where two curves meet, `INTERSECT`; or the
         // whole curve): the region at a point a hair along that piece from the vertex (-1: the piece starting there, +1:
         // ending there) and a hair to the face's side (+1 its left, as a loop runs; a circle's inside).
@@ -3781,12 +3782,13 @@ impl<'a> Translator<'a> {
                 return Ok(Some(id.to_string()));
             }
         }
-        // The face's edge on a circle or arc and the face's side of it (`…}),-1.0]])]`, the query's last orientation):
+        // The face's edge on a circle or arc and the face's side of it (`…}),-1.0]])]`, the query's last orientation; a
+        // packed query's own number: asm-infento-subs 1dc32b's Extrude 3, a hub's disc and the ring round it):
         // -1 the regions outside that circle, +1 those inside (cf-lighten's rings around its holes, the link beside them).
         if bounded.len() > 1 && !derived
-            && let Some(curve) = face_edge_entity(text).and_then(|e| self.sketch_entities.get(&(sk.clone(), e)).cloned())
+            && let Some((edge, side)) = packed_circle.or_else(|| Some((face_edge_entity(text)?, text.rfind("]])]").and_then(|end| text[..end].rsplit_once(',')).and_then(|(_, n)| n.trim().parse::<f64>().ok())?)))
+            && let Some(curve) = self.sketch_entities.get(&(sk.clone(), edge)).cloned()
             && let Some(e) = g["entities"].as_array().into_iter().flatten().find(|e| e["id"] == curve.as_str() && (e["type"] == "circle" || e["type"] == "arc"))
-            && let Some(side) = text.rfind("]])]").and_then(|end| text[..end].rsplit_once(',')).and_then(|(_, n)| n.trim().parse::<f64>().ok())
         {
             let p = |v: &Value| Some(glam::DVec2::new(v[0].as_f64()?, v[1].as_f64()?));
             let center = p(&e["center"]);

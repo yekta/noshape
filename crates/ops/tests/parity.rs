@@ -6098,6 +6098,24 @@ fn a_region_named_with_the_lines_touching_it() {
     assert_eq!((r.matching, r.compared), (2, 2), "first difference: {:?}; untranslated: {:?}", r.first, r.untranslated);
 }
 
+/// Live asm-infento-subs 1dc32b's Extrude 3: a packed region query naming one circle, its number the region's side of it:
+/// 1 the disc inside (with a hole in it), -1 the ring round it.
+#[test]
+fn a_packed_region_named_by_a_circle_and_its_side() {
+    let sketch = "FsdfEUd4SQ3i1wH_0";
+    let made = |side: &str| {
+        let packed = format!("%B5$QueryM5S12$disambiguationDataA1M2S12$disambiguationTypeS8$TOPOLOGYS8$entitiesA1A2C0M5Sb$derivedFromC0M5Sa$entityTypeBa$EntityTypeS4$EDGESb$historyTypeS8$CREATIONSb$operationIdB2$IdA1S11.6${sketch}wireOpS9$queryTypeSd$SKETCH_ENTITYSe$sketchEntityIdSc$Z9hlJmrpWrFIR5R6R7R8R9CcA1S-d.7$imprintRcS7$IMPRINTD{side}R5C7S4$FACER7R8R9R12RcR13");
+        json!({ "btType": "BTMIndividualQuery-138", "deterministicIds": ["KHOB"], "queryString": format!("query=qCompressed(1.0,\"{packed}\",id);") })
+    };
+    let entities = json!([circle("Z9hlJmrpWrFI", 0.025, (0.0, 0.0)), circle("KsdrS9IrBbQi", 0.035, (0.0, 0.0)), circle("8JhyrxqBMmd7", 0.0035, (0.0175, 0.0))]);
+    let area = |r: f64| std::f64::consts::PI * r * r;
+    for (name, side, area) in [("packed-circle-inside", "1", area(0.025) - area(0.0035)), ("packed-circle-outside", "-1", area(0.035) - area(0.025))] {
+        let (features, live) = one_extrude(sketch, entities.clone(), made(side), json!({ "name": "Part 1", "bodyType": "SOLID", "faces": 4, "edges": 4, "vertices": 0, "volume": area * 0.01 }));
+        let r = run_model(name, &features, &live, "");
+        assert_eq!((r.matching, r.compared), (2, 2), "{name}: first difference: {:?}; untranslated: {:?}", r.first, r.untranslated);
+    }
+}
+
 /// A polygon (Onshape's: a construction circle, a `.seed` side and its
 /// `.pattern.0.i.0` copies) named by five of its sides, inside a rectangle
 /// whose region has those sides too: the hexagon, its sixth side its own
