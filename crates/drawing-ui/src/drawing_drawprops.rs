@@ -987,7 +987,7 @@ impl DrawingEditor {
                                 .justify_center()
                                 .cursor_pointer()
                                 .map(noshape_ui::menu_row)
-                                .hover(|d| d.bg(gpui_kit::rgba(0x90cef1b3)))
+                                .hover(|d| d.bg(noshape_ui::pointed(gpui_kit::rgba(0x90cef1b3))))
                                 .child(arrowhead_glyph(t))
                                 .on_click(move |_, _, cx| {
                                     e.update(cx, |this, cx| {
@@ -1750,7 +1750,7 @@ impl DrawingEditor {
                     .border_color(noshape_ui::rule(gpui_kit::rgb(0xadadad)))
                     .cursor_pointer()
                     .when(on, |d| d.bg(crate::drawing_view::panel_ground()))
-                    .when(!on, |d| d.bg(gpui_kit::rgb(0xf4f5f6)).border_b_1().hover(|d| d.bg(gpui_kit::rgb(0xe8e9ea))))
+                    .when(!on, |d| d.bg(gpui_kit::rgb(0xf4f5f6)).border_b_1().hover(|d| d.bg(noshape_ui::pointed(gpui_kit::rgb(0xe8e9ea)))))
                     .tooltip(crate::ui::tooltip(*tip))
                     .child(crate::assets::icon(&crate::assets::icon_path(icon), 20., cx))
                     .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {

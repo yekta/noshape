@@ -377,7 +377,7 @@ impl VisibilityDialog {
                     .text_color(if disabled { pal.text_faint } else if selected { gpui_kit::rgb(0xffffff) } else { pal.text })
                     .when(selected, |d| d.bg(gpui_kit::rgb(TITLE)))
                     .map(noshape_ui::list_item)
-                    .when(!selected && !disabled, |d| d.hover(|d| d.bg(gpui_kit::rgb(0xe9ecef))))
+                    .when(!selected && !disabled, |d| d.hover(|d| d.bg(noshape_ui::pointed(gpui_kit::rgb(0xe9ecef)))))
                     .when(!disabled, |d| d.cursor_pointer())
                     .child(label)
                     .when(!disabled, |d| {
@@ -394,7 +394,7 @@ impl VisibilityDialog {
                     .text_size(px(14.))
                     .text_color(pal.text)
                     .map(noshape_ui::menu_row)
-                    .hover(|d| d.bg(gpui_kit::rgb(0xe9ecef)))
+                    .hover(|d| d.bg(noshape_ui::pointed(gpui_kit::rgb(0xe9ecef))))
                     .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                         act(this);
                         cx.notify();
@@ -441,7 +441,7 @@ impl VisibilityDialog {
             .text_color(pal.text)
             .when(!enabled, |d| d.opacity(noshape_ui::greyed(0.5)).cursor_not_allowed())
             .when(enabled, |d| {
-                d.cursor_pointer().hover(|d| d.bg(gpui_kit::rgb(0xeaeaea))).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                d.cursor_pointer().hover(|d| d.bg(noshape_ui::button_pointed(gpui_kit::rgb(0xeaeaea)))).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                     act(this);
                     cx.notify();
                 }))

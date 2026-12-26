@@ -212,7 +212,7 @@ impl DrawingEditor {
                 // Live 1140: pressed = #cfdbe5 with a 1 px #9aa5af border.
                 .border_1()
                 .border_color(if on { Hsla::from(gpui_kit::rgb(0x9aa5af)) } else { gpui_kit::transparent_black() })
-                .when(on, |d| d.bg(gpui_kit::rgb(0xcfdbe5)))
+                .when(on, |d| d.bg(noshape_ui::switched(gpui_kit::rgb(0xcfdbe5))))
                 .map(|d| noshape_ui::page_toggle(d, on))
                 .when(!on, |d| d.hover(|d| d.bg(pal.row_hover)))
                 .tooltip(crate::ui::tooltip(tip))

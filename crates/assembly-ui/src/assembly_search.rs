@@ -189,7 +189,7 @@ impl AssemblyView {
                         .border_color(rgb(0x999999))
                         .bg(rgb(0xffffff))
                         .cursor_pointer()
-                        .hover(|d| d.bg(rgb(0xeaeaea)))
+                        .hover(|d| d.bg(noshape_ui::button_pointed(rgb(0xeaeaea))))
                         .text_size(px(12.))
                         .text_color(pal.text)
                         .map(noshape_ui::pane_button)

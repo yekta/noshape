@@ -488,7 +488,7 @@ impl AssemblyView {
             .cursor_pointer()
             .when(self.ui.std.auto_size, |d| d.bg(gpui_kit::rgb(0xd9e5f5)))
             .map(|d| noshape_ui::page_toggle(d, self.ui.std.auto_size))
-            .hover(|d| d.bg(gpui_kit::rgb(0xeeeeee)))
+            .hover(|d| d.bg(noshape_ui::pointed(gpui_kit::rgb(0xeeeeee))))
             .child(crate::assets::icon(&icon_path("auto-size"), 20., cx))
             .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.std_toggle_auto_size(cx)));
         let auto = crate::ui::with_rich_tooltip("std-auto-size", "Auto-size fastener", "Set the standard content diameter to a selected hole. 1. Select Auto-size. 2. Select a circular edge or cylindrical face on a part.", auto);
@@ -564,7 +564,7 @@ impl AssemblyView {
             .border_color(gpui_kit::rgb(0xaaaaaa))
             .rounded(noshape_ui::corner(3.5))
             .cursor_pointer()
-            .hover(|d| d.bg(gpui_kit::rgb(0xeeeeee)))
+            .hover(|d| d.bg(noshape_ui::button_pointed(gpui_kit::rgb(0xeeeeee))))
             .map(noshape_ui::pane_button);
         body = body.child(div().h(px(6.)));
         if let Some((number, description)) = &props_edit {
@@ -629,7 +629,7 @@ impl AssemblyView {
                 .text_size(px(14.))
                 .text_color(gpui_kit::rgb(0x333333))
                 .cursor_pointer()
-                .hover(|d| d.bg(gpui_kit::rgb(0xeeeeee)))
+                .hover(|d| d.bg(noshape_ui::button_pointed(gpui_kit::rgb(0xeeeeee))))
                 .map(noshape_ui::pane_button)
                 .child("Update")
                 .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.std_update(cx)))
@@ -712,7 +712,7 @@ impl AssemblyView {
             .text_size(px(14.))
             .text_color(gpui_kit::rgb(0x333333))
             .cursor_pointer()
-            .hover(|d| d.bg(gpui_kit::rgb(0xeeeeee)))
+            .hover(|d| d.bg(noshape_ui::button_pointed(gpui_kit::rgb(0xeeeeee))))
             .child("Insert")
             .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.std_insert(Stack::Plain, cx)));
         let insert = crate::ui::with_rich_tooltip(
@@ -726,7 +726,7 @@ impl AssemblyView {
                 .ml(px(-1.))
                 .when(last, |d| d.rounded_r(noshape_ui::corner(5.25)))
                 .child(div().when(!stack_on, |d| d.opacity(noshape_ui::faded(0.4))).child(crate::assets::icon(&icon_path(icon), 20., cx)))
-                .when(stack_on, |d| d.cursor_pointer().hover(|d| d.bg(gpui_kit::rgb(0xeeeeee))).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.std_insert(mode, cx))))
+                .when(stack_on, |d| d.cursor_pointer().hover(|d| d.bg(noshape_ui::pointed(gpui_kit::rgb(0xeeeeee)))).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.std_insert(mode, cx))))
         };
         let closest = crate::ui::with_rich_tooltip("std-closest-tip", "Insert closest to selection", "Pre-select planar faces that contains holes or standard content and click 'Insert closest to selection'", stack("std-closest", "stack-closest", Stack::Closest, false, cx));
         let furthest = crate::ui::with_rich_tooltip("std-furthest-tip", "Insert furthest from selection", "Pre-select planar faces that contains holes or standard content and click 'Insert furthest from selection'", stack("std-furthest", "stack-furthest", Stack::Furthest, true, cx));

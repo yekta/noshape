@@ -312,7 +312,7 @@ impl DrawingEditor {
                                         .justify_center()
                                         .border_1()
                                         .border_color(gpui_kit::rgb(0xd3d7d9))
-                                        .when(flipped, |d| d.bg(gpui_kit::rgb(0xcfdbe5)))
+                                        .when(flipped, |d| d.bg(noshape_ui::switched(gpui_kit::rgb(0xcfdbe5))))
                                         .cursor_pointer()
                                         .map(noshape_ui::pane_button)
                                         .tooltip(crate::ui::tooltip("Flip direction"))

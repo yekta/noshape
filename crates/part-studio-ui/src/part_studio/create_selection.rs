@@ -447,7 +447,7 @@ impl PartStudioView {
             .text_size(px(12.25))
             .text_color(gpui_kit::rgb(0x333333))
             .when(!enabled, |d| noshape_ui::off_label(d.text_color(gpui_kit::rgb(0x999999)), true, 0.4))
-            .when(enabled, |d| d.cursor_pointer().hover(|d| d.bg(gpui_kit::rgb(0xf2f2f2))).on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
+            .when(enabled, |d| d.cursor_pointer().hover(|d| d.bg(noshape_ui::button_pointed(gpui_kit::rgb(0xf2f2f2)))).on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
                 this.cs_add(cx);
                 if let Some(f) = this.ui.create_selection.as_ref().map(|c| c.focus.clone()) {
                     window.focus(&f, cx);

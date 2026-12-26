@@ -5329,7 +5329,7 @@ impl AssemblyView {
                 .rounded(px(noshape_ui::t().radius.control))
                 .cursor_pointer()
                 .when(open, |d| d.bg(rgb(0xdef1fb)).border_1().border_color(rgb(0x90cef1)))
-                .when(!open, |d| d.hover(|d| d.bg(rgb(0xeaeaea))))
+                .when(!open, |d| d.hover(|d| d.bg(noshape_ui::pointed(rgb(0xeaeaea)))))
                 .map(|d| noshape_ui::page_toggle(d, open))
                 .child(crate::assets::icon(&icon_path("tm-sort"), 20., cx))
                 .child(canvas(move |b, _, _| probe.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full())
@@ -5420,7 +5420,7 @@ impl AssemblyView {
         let has_text = self.ui.insert_url.as_ref().is_some_and(|s| !s.read(cx).value().trim().is_empty());
         let header_btn = |id: &'static str, icon: &'static str, tip: SharedString| {
             // Live 611: dark `#333` home and ‹ (back) glyphs.
-            div().id(id).size(noshape_ui::md(30.)).flex().items_center().justify_center().rounded(px(noshape_ui::t().radius.control)).cursor_pointer().hover(|d| d.bg(rgb(0xeaeaea))).tooltip(crate::ui::tooltip(tip)).child(crate::ui::glyph(icon, if icon == "ui-chevron-left" { 16. } else { 20. }, rgb(0x333333)))
+            div().id(id).size(noshape_ui::md(30.)).flex().items_center().justify_center().rounded(px(noshape_ui::t().radius.control)).cursor_pointer().hover(|d| d.bg(noshape_ui::pointed(rgb(0xeaeaea)))).tooltip(crate::ui::tooltip(tip)).child(crate::ui::glyph(icon, if icon == "ui-chevron-left" { 16. } else { 20. }, rgb(0x333333)))
         };
         // The opened document: home · ‹ · name / ⑂ version, Create version…,
         // Version graph; Part Studios | Assemblies; search; tree.
@@ -5626,6 +5626,7 @@ impl AssemblyView {
                         .border_1()
                         .border_color(rgb(0xb2ddf6))
                         .bg(rgb(0xdef1fb))
+                        .map(noshape_ui::page_notice)
                         .text_size(px(14.))
                         .text_color(rgb(0x094174))
                         .child(div().px(px(1.)).child(format!("{} change{} since the last version.", d.changes, if d.changes == 1 { "" } else { "s" })))
@@ -5867,7 +5868,7 @@ impl AssemblyView {
                         .rounded(px(noshape_ui::t().radius.control))
                         .cursor_pointer()
                         .when(menu == Some(ix), |d| d.bg(rgb(0xdef1fb)).border_1().border_color(rgb(0x90cef1)))
-                        .when(menu != Some(ix), |d| d.hover(|d| d.bg(rgb(0xeaeaea))))
+                        .when(menu != Some(ix), |d| d.hover(|d| d.bg(noshape_ui::pointed(rgb(0xeaeaea)))))
                         .map(|d| noshape_ui::page_toggle(d, menu == Some(ix)))
                         .tooltip(crate::ui::tooltip("Sort"))
                         .child(crate::assets::icon(&icon_path("tm-sort"), 20., cx))

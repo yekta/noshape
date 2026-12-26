@@ -579,7 +579,7 @@ impl DrawingEditor {
                 .px(px(6.))
                 .py(px(4.))
                 .when(overflow, |e| e.pr(px(gpui_kit::component::menu::NATIVE_SCROLLBAR_WIDTH)))
-                .when(d.rows.is_empty(), |e| e.bg(gpui_kit::rgb(0xd9eef9)))
+                .when(d.rows.is_empty(), |e| e.bg(noshape_ui::chosen(gpui_kit::rgb(0xd9eef9))))
                 .map(|e| noshape_ui::pane_picks(e, d.rows.is_empty()))
                 .child(div().text_size(px(if d.rows.is_empty() { 12. } else { 10. })).text_color(gpui_kit::rgb(0x5c6670)).child("Targets"));
             for (k, r) in d.rows.iter().enumerate() {
@@ -663,7 +663,7 @@ impl DrawingEditor {
                             .border_1()
                             .border_color(gpui_kit::rgb(if active { 0x1b5faa } else { 0xdddddd }))
                             .map(noshape_ui::input_box)
-                            .when(active, |e| e.bg(gpui_kit::rgb(0xd9eef9)))
+                            .when(active, |e| e.bg(noshape_ui::chosen(gpui_kit::rgb(0xd9eef9))))
                             .cursor_pointer()
                             .child(div().text_size(px(if value.is_some() { 10. } else { 11. })).text_color(gpui_kit::rgb(0x8a8a8a)).child(caption))
                             .children(value.map(|v| div().text_size(px(13.)).child(v)))
