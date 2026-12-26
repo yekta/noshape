@@ -759,13 +759,43 @@ fn locate_target(t: &Value, studio: &Studio, assembly: &Option<Entity<crate::ass
 
 /// `NOSHAPE_UI_SHOTS=<dir>`: the screen after each step as `<dir>/<step>.png` (ImageMagick's `import` on X11), for
 /// side-by-side looks against live's takes. A runner aid: nothing when unset or without `import`.
-fn screenshot(step: usize) {
+fn screenshot(step: usize, cx: &mut AsyncApp) {
     let Some(dir) = std::env::var_os("NOSHAPE_UI_SHOTS").map(PathBuf::from) else { return };
     let _ = std::fs::create_dir_all(&dir);
+    #[cfg(debug_assertions)]
+    let _ = std::fs::write(dir.join(format!("{step:02}.shapes")), cx.update(shapes));
+    #[cfg(not(debug_assertions))]
+    let _ = cx;
     let out = dir.join(format!("{step:02}.png"));
     if let Err(e) = std::process::Command::new("import").args(["-window", "root"]).arg(&out).status() {
         eprintln!("UI-SCRIPT screenshot {}: {e}", out.display());
     }
+}
+
+/// What every window shows, a line each in points: `q` a box (place, corners, outline, fill's opacity), `s` a shadow
+/// (place, blur, the area it is cut to). tools/ui-parity/shapes.py finds corners off the scale and cut shadows in them.
+#[cfg(debug_assertions)]
+fn shapes(cx: &mut App) -> String {
+    use std::fmt::Write as _;
+    let mut out = String::new();
+    for w in cx.windows() {
+        let _ = w.update(cx, |_, window, _| {
+            let scale = window.scale_factor();
+            let place = |b: &Bounds<ScaledPixels>| format!("{} {} {} {}", b.origin.x.0 / scale, b.origin.y.0 / scale, b.size.width.0 / scale, b.size.height.0 / scale);
+            let size = window.viewport_size();
+            let _ = writeln!(out, "w {} {}", f32::from(size.width), f32::from(size.height));
+            for q in window.painted_quads() {
+                let c = &q.corner_radii;
+                let corners = [c.top_left, c.top_right, c.bottom_right, c.bottom_left].map(|c| (c.0 / scale).to_string()).join(" ");
+                let fill = q.background.as_solid().map_or(1., |fill| fill.a);
+                let _ = writeln!(out, "q {} {corners} {} {} {fill} {}", place(&q.bounds), q.border_widths.top.0 / scale, q.border_color.a, place(&q.content_mask.bounds));
+            }
+            for s in window.painted_shadows() {
+                let _ = writeln!(out, "s {} {} {} {} {}", place(&s.bounds), s.blur_radius.0 / scale, s.color.a, s.inset, place(&s.content_mask.bounds));
+            }
+        });
+    }
+    out
 }
 
 /// A `pick_files` step's files, in tests/ui-parity/files/ beside the scenarios.
@@ -1559,7 +1589,7 @@ pub fn start(window: &mut Window, cx: &mut Context<Workspace>) {
                 sleep(cx, 1000).await;
             }
             let state_now = read(cx).await;
-            screenshot(i + 1);
+            screenshot(i + 1, cx);
             let mut rec = json!({ "step": i + 1, "do": step, "ok": result.is_ok(), "state": state_now });
             if let Some(t) = take_timing(Some(idle)) {
                 rec["timing"] = t;
@@ -1925,7 +1955,7 @@ pub fn start_page(cx: &mut App) {
                 settle_doc(&ws, cx).await;
             }
             let state_now = read(w, cx).await;
-            screenshot(i + 1);
+            screenshot(i + 1, cx);
             let mut rec = json!({ "step": i + 1, "do": step, "ok": result.is_ok(), "state": state_now });
             if let Some(t) = take_timing(opened) {
                 rec["timing"] = t;

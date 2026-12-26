@@ -79,7 +79,7 @@ fn section(tab: Tab, custom: &shortcuts::Shortcuts, cx: &App) -> Div {
     let pal = p();
     let rows = shortcuts::sheet_rows(custom, tab).into_iter().map(|r| {
         h_flex()
-            .h(px(39.))
+            .h(noshape_ui::lg(39.))
             .flex_none()
             .gap(px(14.))
             .child(div().w(relative(0.396)).flex_none().child(keys(&r)))

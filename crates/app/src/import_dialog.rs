@@ -175,6 +175,7 @@ fn show(paths: Vec<PathBuf>, page: bool, join: bool, on_ok: OnOk, window: &mut W
                 .border_2()
                 .border_color(rgb(if selected { 0xb2ddf6 } else { 0xcccccc }))
                 .when(selected, |d| d.bg(rgb(0xeaeaea)))
+                .map(|d| noshape_ui::page_tile(d, selected))
                 .cursor_pointer()
                 .child(picture)
                 .child(div().px(px(4.)).text_center().text_size(px(14.)).font_weight(FontWeight::SEMIBOLD).text_color(pal.text).child(title))
@@ -211,7 +212,7 @@ fn show(paths: Vec<PathBuf>, page: bool, join: bool, on_ok: OnOk, window: &mut W
                         .border_1()
                         .border_color(rgb(if on { 0x0d6efd } else { 0xaaaaaa }))
                         .bg(rgb(if on { 0x0d6efd } else { 0xffffff }))
-                        .when(on, |d| d.child(gpui_kit::component::Icon::new(gpui_kit::component::IconName::Check).size(px(11.)).text_color(noshape_ui::on_accent(gpui_kit::rgb_static(0xffffff)))))
+                        .when(on, |d| d.child(gpui_kit::component::Icon::new(gpui_kit::component::IconName::Check).size(px(11.)).text_color(noshape_ui::check_ink(gpui_kit::rgb_static(0xffffff)))))
                         .map(|d| noshape_ui::check_frame(d, on)),
                 )
                 // GPUI has no inline boxes: wrap the label with the ? as a
@@ -312,7 +313,7 @@ fn show(paths: Vec<PathBuf>, page: bool, join: bool, on_ok: OnOk, window: &mut W
             )
             // Live document/77: 13 px over the buttons, 10 under them.
             // A bare assembly's Import is disabled until Upload only is ticked (live upload-only-1118).
-            .footer(os::modal_footer().pb(px(10.)).child(os::modal_ok(div().when(bare && !c.upload_only, |d| d.opacity(0.4)).child(os::primary_button("ok", "Import")))).child(os::modal_cancel(os::cancel_button("cancel", "Cancel", cx))))
+            .footer(os::modal_footer().pb(px(10.)).child(os::modal_ok(div().child(os::dimmed(os::primary_button("ok", "Import"), bare && !c.upload_only)))).child(os::modal_cancel(os::cancel_button("cancel", "Cancel", cx))))
             .on_ok(move |_, window, cx| {
                 let (c, on_ok) = (ch.get(), on_ok.clone());
                 if bare && !c.upload_only {
