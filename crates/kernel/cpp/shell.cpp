@@ -78,6 +78,7 @@
 #include <BRepBuilderAPI_MakeVertex.hxx>
 #include <BRepExtrema_DistShapeShape.hxx>
 #include <ElCLib.hxx>
+#include <Extrema_ExtPC.hxx>
 #include <BRepClass_FaceClassifier.hxx>
 #include <BRepGProp.hxx>
 #include <BRepGProp_Face.hxx>
@@ -3165,9 +3166,74 @@ double polygon_area(const std::vector<gp_Pnt>& p)
   return a.Magnitude() / 2;
 }
 
+using Section = std::function<std::vector<gp_Pnt>(double)>;
+
+TopoDS_Wire polygon_wire(const std::vector<gp_Pnt>& pts)
+{
+  BRepBuilderAPI_MakePolygon poly;
+  for (const gp_Pnt& p : pts)
+    poly.Add(p);
+  poly.Close();
+  return poly.Wire();
+}
+
+// The solid swept smoothly through n + 1 sections from a to b, a face for each side; null where a section halfway
+// between two of them lies more than a thousandth of its size off it.
+TopoDS_Shape swept_smooth(const Section& section, double a, double b, int n)
+{
+  try
+  {
+    BRepOffsetAPI_ThruSections       ts(true, false);
+    std::vector<std::vector<gp_Pnt>> at;
+    for (int i = 0; i <= 2 * n; ++i)
+    {
+      at.push_back(section(a + (b - a) * i / (2 * n)));
+      if (at.back().size() != at.front().size() || at.back().size() < 3)
+        return TopoDS_Shape();
+      if (i % 2 == 0)
+        ts.AddWire(polygon_wire(at.back()));
+    }
+    ts.CheckCompatibility(false);
+    ts.Build();
+    TopoDS_Shape r = ts.IsDone() ? solid_of(ts.Shape()) : TopoDS_Shape();
+    if (r.IsNull() || !BRepCheck_Analyzer(r).IsValid())
+      return TopoDS_Shape();
+    // The long edges run through the corners.
+    std::vector<BRepAdaptor_Curve> along;
+    ShapeIMap                      edges;
+    TopExp::MapShapes(r, TopAbs_EDGE, edges);
+    for (int i = 1; i <= edges.Extent(); ++i)
+      if (!BRep_Tool::Degenerated(TopoDS::Edge(edges(i))))
+        along.emplace_back(TopoDS::Edge(edges(i)));
+    for (int i = 1; i < 2 * n; i += 2)
+    {
+      double size = 0;
+      for (const gp_Pnt& p : at[(size_t)i])
+        size = std::max(size, p.Distance(at[(size_t)i][0]));
+      for (const gp_Pnt& p : at[(size_t)i])
+      {
+        double off = 1e300;
+        for (const BRepAdaptor_Curve& k : along)
+        {
+          const Extrema_ExtPC x(p, k);
+          for (int j = 1; x.IsDone() && j <= x.NbExt(); ++j)
+            off = std::min(off, std::sqrt(x.SquareDistance(j)));
+        }
+        if (off > 1e-3 * size)
+          return TopoDS_Shape();
+      }
+    }
+    BRepLib::OrientClosedSolid(TopoDS::Solid(r));
+    return r;
+  }
+  catch (const Standard_Failure&)
+  {
+    return TopoDS_Shape();
+  }
+}
+
 // Sweep a cross-section polygon along edge `e` (section(param) gives it at
 // a parameter). Each polygon side's face gets the source given by `owner`.
-using Section = std::function<std::vector<gp_Pnt>(double)>;
 TopoDS_Shape sweep_section(const TopoDS_Edge& e, const Section& section,
                            const std::vector<TopoDS_Shape>& owner, SourceMap& sources)
 {
@@ -3240,23 +3306,28 @@ TopoDS_Shape sweep_section(const TopoDS_Edge& e, const Section& section,
     }
     return r;
   }
-  BRepOffsetAPI_ThruSections ts(true, true);
-  const int                  n = 8;
-  for (int i = 0; i <= n; ++i)
+  // Along a smooth edge one smooth sweep, its sides through the true sections between those it is made from as well
+  // (eight straight pieces cut the corner on a bend: draft-pool-hang's outward walls were notched there, and their
+  // 34 faces each made the slabs' fuse slow or fail); along an edge with a kink the straight pieces.
+  if (!std::getenv("NOSHAPE_SHELL_PIECED_WEDGE") && c.NbIntervals(GeomAbs_C1) == 1)
+    for (int n = 8; n <= 64 && r.IsNull(); n *= 2)
+      r = swept_smooth(section, a, b, n);
+  if (r.IsNull())
   {
-    std::vector<gp_Pnt> s = section(a + (b - a) * i / n);
-    if (!ok(s))
+    BRepOffsetAPI_ThruSections ts(true, true);
+    const int                  n = 8;
+    for (int i = 0; i <= n; ++i)
+    {
+      const std::vector<gp_Pnt> s = section(a + (b - a) * i / n);
+      if (!ok(s))
+        return TopoDS_Shape();
+      ts.AddWire(polygon_wire(s));
+    }
+    ts.Build();
+    if (!ts.IsDone())
       return TopoDS_Shape();
-    BRepBuilderAPI_MakePolygon poly;
-    for (const gp_Pnt& p : s)
-      poly.Add(p);
-    poly.Close();
-    ts.AddWire(poly.Wire());
+    r = ts.Shape();
   }
-  ts.Build();
-  if (!ts.IsDone())
-    return TopoDS_Shape();
-  r = ts.Shape();
   for (TopExp_Explorer x(r, TopAbs_FACE); x.More(); x.Next())
     if (!owner.empty() && !owner[0].IsNull())
       sources.Bind(x.Current(), Source{owner[0], (uint8_t)REL_GENERATED});
