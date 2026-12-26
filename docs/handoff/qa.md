@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-26 21:12)
+# QA handoff (agent qa; current state only, updated 2026-12-26 23:20)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,38 +7,38 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (2026-12-26 22:47 UTC)
+## RESUME HERE (2026-12-26 23:20 UTC)
 
-**The lead's order (22:4x):** the candidate for v0.4.118 is 1729fc2c75530a2da831a0e9df371419b3c6a183 (release/v0.4.118 = 9184a7ec73, only version and notes on top; its 3-OS CI is run 52020175415). Against round 1's build 6f548acc4f it adds only psui's BOM change (d6ee0716eb, c4a82547f1), a test-only cube fix and live2's takes, so everything from round 1 counts. Running and queued units finish on the build they have. Round 2 on the candidate: the BOM table and the short list. **Verdict GO or HOLD with the reason by 04:30.** bool's SHELL-NUTS-MEMORY, H and core's one-sided foot are not in it. The vase test's limit (f675544ab3) is. Write the lead only for a P0/P1 or a finished round.
+**Orders (lead 22:4x to 23:15):** the candidate for v0.4.118 is release/v0.4.118 = cc7216173e = 1729fc2c75530a2da831a0e9df371419b3c6a183 plus the version, the notes and one .gitattributes line; its CI is run **52023523832** (52020175415 is cancelled). Results on 1729fc2c75 and on 6f548acc4f (round 1's build: without psui's BOM change d6ee0716eb, c4a82547f1) all count. Verdict GO or HOLD with the reason by **04:30**. A fault goes to its owner and to the lead at once. At most 40 minutes per ticket and one ticket on each Mac.
+vibe2's app `mainef43fad1` = the candidate's app code but for one refactoring in solid_cube.rs.
 
-**Round 1 on 6f548acc4f** (since 21:54; results under /root/qa-scratch, alerts in /tmp/lead/qa-alerts with "6f548acc")
+**Still running** (results under /root/qa-scratch, alerts in /tmp/lead/qa-alerts)
 | unit | what, where | result |
 |---|---|---|
-| qa-takes-6f548acc | takes new118, mustA, ue470, mustB on spark, about 4 h | suites/main1224/6f548acc-*-vs117.txt |
-| qa-oldlook-6f548acc | Classic's 168 takes, six parts of 30 min in vibe2's slot since 22:45 | suites/oldlook/6f548acc.txt |
-| qa-picks-, qa-late- | Shell picks on ymini2 (ticket 8075) | macpicks/changed-6f548acc.txt |
-| qa-fpicks-, qa-sparkold117 | fillet picks on spark, this build and v0.4.117 | alerts; `start118.sh check` then says BASELINE ready; compare them then |
-| qa-shapes-, qa-patches- | shapes of 257 documents, Boundary surfaces, ymini2 | compat/6f548acc-patches.txt, alerts |
-| qa-mac- | features and times on ymini, MACDIFF | compat/abmac-rest-6f548acc.txt, compat/mac/alerts.log |
-| qa-priv- | private documents, vibe2 | compat/6f548acc-priv.txt |
-| qa-cand- | collects, writes the verdict's list | compat/6f548acc.txt |
-| qa-newfirst | cube takes in classic, light, dark, 1280 x 800 | newlook/nfc.txt |
-| qa-newpages, after it | 24 takes of Documents, preferences, release and version pages, the same looks | newlook/nfp.txt |
+| qa-takes-6f548acc | takes on spark, eight tickets in the lead's order (below) | suites/main1224/6f548acc-*-vs117.txt |
+| qa-sparkapp-r2, qa-bomspark, qa-bomline | the candidate's app on spark (build 3648042), then the 20 BOM takes; bomline puts their pid into the order | suites/main1224/1729fc2c-round2.txt |
+| qa-r2bom | the same 20 BOM takes on vibe2 against live, candidate then v0.4.117, then in the new look, then round 1's 24 page takes | newlook/bom-mainef43fad1.txt, bom-main7aa7d5f6.txt, nfb.txt, nfp.txt |
+| qa-oldlook-6f548acc | Classic, parts 2 to 6 in vibe2's slot (part 1: 56 takes, 0 real) | suites/oldlook/6f548acc.txt |
+| qa-reopen-r2 | reopen check, v0.4.117's app to mainef43fad1, vibe2's slot | compat/ef43fad1-reopenapp.txt |
+| qa-priv-6f548acc | private documents, vibe2's slot | compat/6f548acc-priv.txt |
+| qa-fpicksy | fillet picks on ymini, 3 lanes, no slot: v0.4.117 first, then 6f548acc (bin/fpicksy.sh; spark had no room) | compat/fpicks-mac-old.txt, compat/6f548acc-picks.txt |
+| qa-picks-, qa-late-6f548acc | Shell picks on ymini2, 247 of 1688 at 23:17, since then in tickets of 40 min (picksteps.sh there, its pid in new.pid; steps.log, new.log) | macpicks/changed-6f548acc.txt |
+| qa-shapes-, qa-patches-6f548acc | shapes of 257 documents, Boundary surfaces, ymini2 | compat/6f548acc-patches.txt, alerts |
+| qa-mac-6f548acc | what is left: MACDIFF, ymini | compat/mac/alerts.log |
+| qa-cand-6f548acc | collects round 1 | compat/6f548acc.txt |
 
-Through, nothing worse than v0.4.117: assemblies (238), first Shells, fillet bodies (c2-rib-wrap's two refusals as before), refusals, sizes, tooltips, drawing loop, planes clicked; new look: rail (closed), split buttons, compare and versions pages, sketch toolbar at 1280 (a group folds into one menu, complete). ver-history-keyboard and ver-open-version-back differ in the new look only because the row's middle is the "Show changes" link: no fault.
-**Not measured so far:** reopen check (12 of 12: vibe2's apps/base112 is gone): repeat with apps/main7aa7d5f6. Not tried, over 5 GB in both versions: c2-config-parts-sprockets Shell outwards 1 mm, four faces (macpicks/nomem.json).
+- **spark's order** is the lead's ~/lead/order118.txt (order.sh, until 04:30): build:3648042, new118 3364464, [BOM], ue470 3467243 3469440, two of others, builds:20, mustA 3392039 3393190, mustB 3493427 3495403. Add a pid only when its ticket waits; one `sed -i`. **At 02:30** (timer qa-check0230 alerts): if mustA hasn't started, take mustB's two lines out, stop its tickets and name its 83 takes as unplayed. Nothing else is dropped without telling the lead. If all 20 BOM takes are measured on vibe2, the lead may drop spark's (offered 23:06, no answer yet).
+- macpicks-watch.sh gives up after 4 h (about 02:30): if the Shell picks aren't through then, run by hand `bin/changed.py macpicks/old-0.4.117.jsonl macpicks/new-6f548acc.jsonl macpicks/changed-6f548acc.list` once ymini2's new.log says MACPICKS-DONE, then the bodies (last113.sh, part picks).
+- **Not tried, over 5 GB (21 picks, macpicks/nomem.json):** outward Shells of c2-config-parts-sprockets (1 and 2 mm) and c2-config-parts-screws (1 mm). The first four need it in v0.4.117 too; the 17 added 23:20 still have to be tried on v0.4.117 one at a time under the same limit, before they are called the same.
+
+**Through, nothing worse than v0.4.117.** On the candidate: 238 documents with assemblies (0 differ, 0 slower), tooltips, the BOM table by hand in Classic and dark with 31 rows (hover and row menu with the table scrolled, Suppress, Show excluded, reopened: right; Ctrl+Z in Classic only). BOM takes on vibe2 so far: only dr463-balloon-second-pick differs from live (s23, the Callout dialog stays open), and v0.4.117 differs the same way, so not new. On 6f548acc: 253 documents' features (4288, none slower, none Ok to Error), timing rows, triad's arrow (40 of 40, 35 of 40), first Shells, fillet bodies (c2-rib-wrap's two refusals as before), refusals, sizes, drawing loop, planes clicked; new look: rail, split buttons, compare and versions pages, cube takes (light and dark the same).
 Expected in Classic: prefs-shortcuts-tabs, prefs-shortcut-edit-confirm (page longer by the Look choice), doc-tm-sort-type 1 px, vs-insert-version-graph dark 1 px.
 
-**Round 2, still to start, on 1729fc2c75:**
-1. App from the first green with it (check /root/green/SHA) or built on spark. Don't start the whole of start118.sh: a new lookv4.sh ends Classic's parts on 6f548acc.
-2. `ONLY=/root/qa-scratch/suites/main1224/bom118.list bash bin/lastround118.sh <full sha>`: 20 BOM and balloon takes on spark; then `bin/newfirst.sh <app> <list> <out>` with the asm-bom and hm1226 ones for the new look.
-3. By hand, light and dark (psui 22:38): hover and row menu with the table scrolled; a suppressed row after save and reopen; Ctrl+Z after Suppress. Open with live, don't file: place of a suppressed row in the middle with "Show excluded/suppressed" on, "1*" or "1" in Flattened when suppressed in one place, suppress Part 1's row then insert Part 1 again, Add a column then Ctrl+Z. Next cut: click on an Item cell, sort by a double-click on a header.
-4. Short list: CI green on three systems, assemblies (asmopen117.sh), the reopen check, tooltips. compat/cut-pin still says 6f548acc: write the candidate's sha before the verdict (the timed runs at 03:45 and 04:50 only take a pin younger than 6 h).
-5. After the release's build: install and update on three systems, 150 Windows starts, about 130 Windows updates.
+**Left to do:** read what comes in above; page takes by picture (cut text, a dividing line touching a card, menus leaving the window); the 17 picks on v0.4.117; CI 52023523832 green on three systems; compat/cut-pin to the candidate's sha before the verdict (the timed runs at 03:45 and 04:50 take only a pin younger than 6 h). BOM points open with live, not to file (psui 22:38): place of a suppressed row in the middle with "Show excluded/suppressed" on, "1*" or "1" in Flattened, suppress Part 1's row then insert Part 1 again, Add a column then Ctrl+Z; next cut: a click on an Item cell, sorting by a header's double-click. After the release's build: install and update on three systems, 150 Windows starts, about 130 Windows updates.
 
-**Open for the next cut (design):** NEW-LOOK-DARK-DIMENSION-BUTTON, NEW-LOOK-TALL-DIALOG-OVER-TABS (P2), LOOK-SWITCH-ROW-HOVER-STAYS (P3).
+**Open for the next cut (design):** NEW-LOOK-DARK-DIMENSION-BUTTON, NEW-LOOK-TALL-DIALOG-OVER-TABS, NEW-LOOK-CAMERA-MENU-CUT (P2; width fixed in 053927f045 on design's branch, the menu's place at 1280 x 800 follows; replay view-cube-iso picture 2), LOOK-SWITCH-ROW-HOVER-STAYS (P3).
 
-**Memory on ymini2 (lead 22:36):** at most 2 lanes, each program stops itself at 5 GB (nscli.py there, NSCLI_MB; log agents/qa-cut/memstop.log). Both are in place.
+**Memory on the Macs (lead 22:36):** at most 2 lanes for Shell picks, each program stops itself at 5 GB (nscli.py, NSCLI_MB; log agents/qa-cut/memstop.log). A pick stopped that way is not tried, never an error.
 
 **The two Macs:** /root/qa-scratch/mac2 holds the second Mac's name (`ymini2` again; 16 scripts read it). Shell picks, shapes, knurls and Boundary surfaces run on ymini2; features, times and macOS install and update on ymini; fillet picks on spark (sparkpicks.sh). Programs there are started by full path, else memguard.sh doesn't see them. `bash bin/start118.sh <full sha>` starts a whole round.
 On waking: `date -u`, `tail -n +3429 /tmp/lead/qa-alerts | cut -c1-200`, keep one `bash bin/wait5.sh <units>` waiting.
