@@ -423,6 +423,14 @@ impl PartStudioView {
         let (custom_fields, units) = (m.custom_fields.clone(), m.units);
         let can_apply = if variable { false } else if custom { !custom_fields[0].read(cx).value().trim().is_empty() } else { picked.is_some() };
         let label = |t: &str| div().flex_none().whitespace_nowrap().pl(px(5.)).pt(px(7.)).text_size(px(12.)).line_height(px(16.)).text_color(gpui_kit::rgb(0x666666)).child(t.to_string());
+        // A field to fill in: its name beside it, all fields as wide in the new look.
+        let entry = |name: &str, field: gpui_kit::AnyElement| {
+            if !noshape_ui::floating() {
+                return h_flex().pr(px(5.)).child(label(name)).child(field);
+            }
+            let name = div().flex_1().min_w_0().truncate().text_color(gpui_kit::rgb(0x666666)).child(name.to_string());
+            h_flex().px(px(5.)).h(px(noshape_ui::setting_row(26.))).gap(px(noshape_ui::row_gap(0.))).child(name).child(div().flex().flex_none().w(px(noshape_ui::t().dimension.left)).child(field))
+        };
         // Live (assign-material-05): the name left, the numbers right-aligned.
         let ro_value = |v: String, right: bool| div().flex_1().h(noshape_ui::md(26.)).pt(px(5.)).px(px(3.)).flex().when(right, |d| d.justify_end()).text_size(px(13.33)).text_color(gpui_kit::rgb(0x666666)).border_b_1().border_color(noshape_ui::rule(gpui_kit::rgb(0xd7d7d7))).child(v);
         // 0 Library, 1 Custom, 2 Variable (live: 93 x 32 each).
@@ -458,15 +466,16 @@ impl PartStudioView {
         if variable {
             // One field, 226 x 26, outlined red while it names no material variable: empty (live2
             // ev1213-material-variable-tab-no-variables) or a length one (-type-length-variable); Noshape has none.
-            let input = crate::ui_script::mark(div().relative().flex_1().border_1().border_color(pal.error_outline), || "field:Variable".into()).children(var_list);
-            body = body.child(h_flex().pr(px(5.)).child(label("Variable")).child(gpui_kit::base::input::input_frame(input.child(Input::new(&var_field).text_size(px(13.33)).appearance(false)))));
+            let input = crate::ui_script::mark(div().relative().flex_1().border_1().map(noshape_ui::setting_box).border_color(pal.error_outline), || "field:Variable".into()).children(var_list);
+            body = body.child(entry("Variable", gpui_kit::base::input::input_frame(input.child(Input::new(&var_field).text_size(px(13.33)).appearance(false))).into_any_element()));
         } else if custom {
             for (i, st) in custom_fields.iter().enumerate() {
                 // (`{"field": "Name"}`, `{"field": "Density (lb/in³)"}`: live material-custom-name-density.)
                 let f = units.label(i);
-                let row = h_flex().pr(px(5.)).child(label(&f));
-                let input = crate::ui_script::mark(div().flex_1().border_b_1().border_color(noshape_ui::rule(gpui_kit::rgb(0xd7d7d7))), move || format!("field:{f}"));
-                body = body.child(row.child(gpui_kit::base::input::input_frame(input.child(Input::new(st).text_size(px(13.33)).appearance(false)))));
+                let name = f.clone();
+                let field = div().flex_1().map(|d| if noshape_ui::floating() { noshape_ui::setting_box(d.border_1()) } else { d.border_b_1().border_color(gpui_kit::rgb(0xd7d7d7)) });
+                let input = crate::ui_script::mark(field, move || format!("field:{f}"));
+                body = body.child(entry(&name, gpui_kit::base::input::input_frame(input.child(Input::new(st).text_size(px(13.33)).appearance(false))).into_any_element()));
             }
         } else {
             // Library select and "+" (Add material library…).
