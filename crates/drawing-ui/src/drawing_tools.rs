@@ -32,6 +32,16 @@ fn frame_pick(p: &Pick) -> bool {
     matches!(p, Pick::Line { a, .. } if a.view == SHEET_VIEW)
 }
 
+/// `a` pressed unselected isn't selected after the drag: a dimension, a balloon, a note with a leader (live
+/// hm1226-drw-balloonsel, -notesel, hm1224-drw-leaderdrag2 s68).
+fn plain_after_a_drag(a: &Annotation) -> bool {
+    match &a.kind {
+        AnnotationKind::Balloon { .. } => true,
+        AnnotationKind::Note { style, .. } => !style.leaders.is_empty(),
+        k => k.is_dimension(),
+    }
+}
+
 impl DrawingEditor {
     // ------------------------------------------------------------ tools
 
@@ -2593,7 +2603,7 @@ impl DrawingEditor {
         let sheet = &self.drawing.sheets[self.sheet];
         match sel {
             Sel::Annotation(aid) => match self.built.as_ref().and_then(|b| b.resolved.annotations.iter().find(|a| a.id == aid).cloned()) {
-                Some(a) if !matches!(a.kind, AnnotationKind::Centermark { .. } | AnnotationKind::Centerline { .. }) => Drag::MoveAnnotation { start, fresh: fresh && a.kind.is_dimension(), orig: a },
+                Some(a) if !matches!(a.kind, AnnotationKind::Centermark { .. } | AnnotationKind::Centerline { .. }) => Drag::MoveAnnotation { start, fresh: fresh && plain_after_a_drag(&a), orig: a },
                 _ => Drag::None,
             },
             // Drag a sketch entity (its points move, the sketch solves); on a
