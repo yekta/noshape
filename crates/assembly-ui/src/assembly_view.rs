@@ -3205,6 +3205,16 @@ impl AssemblyView {
         cx.notify();
     }
 
+    /// A step with an instance that is suppressed (also by the chosen configuration) or gone: it and its view are red in
+    /// the Exploded views list (Onshape help "Exploded views": "that exploded view will go red").
+    fn explode_step_fails(&self, step: &ExplodeStep, cx: &App) -> bool {
+        let Some(asm) = self.assembly(cx) else { return false };
+        step.instances.iter().any(|id| match asm.instance(*id) {
+            Some(i) => i.suppressed || self.result.nodes.iter().any(|n| n.path.as_slice() == [*id] && n.suppressed),
+            None => true,
+        })
+    }
+
     fn explode_view(&self, cx: &App) -> Option<ExplodedView> {
         let mut v = self.explode.and_then(|i| self.assembly(cx).and_then(|a| a.exploded_views.get(i).cloned()))?;
         if let Some(p) = &self.explode_preview {

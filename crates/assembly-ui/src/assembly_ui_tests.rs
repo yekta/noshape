@@ -2798,6 +2798,36 @@ fn an_exploded_views_row_click_only_selects_and_a_hovered_step_lights_its_parts(
     assert_eq!(cx.update(|cx| view.read(cx).ui.step_hover.clone()), vec![pin], "the hovered step lights its instance");
 }
 
+/// Onshape help "Exploded views": a step with an instance the assembly is without is red, and its view with it; the
+/// other steps aren't, and with the instance back none is.
+#[gpui::test]
+fn an_explode_step_without_its_instance_is_red_with_its_view(cx: &mut TestAppContext) {
+    let path = pattern_document(cx, "explode-red");
+    let (window, view) = open_assembly_with_front(cx, &path);
+    let (first, second) = cx.update(|cx| (instance(view.read(cx), "Part 1 <1>", cx), instance(view.read(cx), "Part 2 <1>", cx)));
+    let step = |id| noshape_model::assembly::ExplodeStep::translate(vec![id], [0.0, 0.0, 0.5]);
+    cx.update(|cx| view.update(cx, |v, cx| {
+        v.edit("Insert : Explode 1", cx, |a| a.exploded_views.push(noshape_model::assembly::ExplodedView { name: "Explode 1".into(), steps: vec![step(first), step(second)] }));
+        v.panel = Some(super::SidePanel::Explode);
+        v.ui.explode_open.insert(0);
+        cx.notify();
+    }));
+    let red = |cx: &mut TestAppContext| {
+        draw(cx, window);
+        let mut w = gpui_kit::VisualTestContext::from_window(window, cx);
+        [("ex-name-0", "ex-name-0 error"), ("ex-step-name-0-0", "ex-step-name-0-0 error"), ("ex-step-name-0-1", "ex-step-name-0-1 error")].map(|(plain, error)| {
+            let (plain, error) = (w.debug_bounds(plain).is_some(), w.debug_bounds(error).is_some());
+            assert!(plain != error, "the row is drawn once");
+            error
+        })
+    };
+    assert_eq!(red(cx), [false, false, false], "both instances there");
+    cx.update(|cx| view.update(cx, |v, cx| v.set_suppressed(vec![second], true, cx)));
+    assert_eq!(red(cx), [true, false, true], "Part 2 <1> suppressed");
+    cx.update(|cx| view.update(cx, |v, cx| v.set_suppressed(vec![second], false, cx)));
+    assert_eq!(red(cx), [false, false, false], "Part 2 <1> back");
+}
+
 /// Interaction-feel "Section view…" / "Section: a face click" / "Section Esc": opened with nothing under the pointer
 /// the dialog is empty under the blue hint; a face click adds a plane through the face and takes the hint away; Esc
 /// cancels, no section left.
