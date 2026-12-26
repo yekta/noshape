@@ -12,7 +12,7 @@ use noshape_model::assembly::BomBehavior;
 
 /// The dialogs' gray "?" help button (14 px, `#888`).
 pub(super) fn help_dot() -> Div {
-    div().size(px(14.)).rounded_full().flex().items_center().justify_center().text_size(px(11.)).font_weight(noshape_ui::bold()).child(crate::ui::glyph("help-dot", 15.6, crate::theme::help_dot(0x888888)))
+    crate::ui::help_mark(0x888888)
 }
 
 use crate::properties_dialog::parse_mass;
@@ -229,6 +229,7 @@ impl AssemblyView {
             .bg(rgb(0xeeeeee))
             .text_size(px(13.3))
             .text_color(rgb(0x333333))
+            .map(noshape_ui::tag)
             .overflow_hidden()
             .text_ellipsis()
             .whitespace_nowrap()
@@ -332,15 +333,14 @@ impl AssemblyView {
         let field = crate::os_ui::input_h(Input::new(st).appearance(false).text_size(px(13.33)), 25.);
         Some(
             v_flex()
-                .w(px(220.))
                 .bg(pal.dialog_bg)
-                .map(noshape_ui::form_edge)
+                .map(|d| noshape_ui::narrow_form(d, 220.))
                 .text_color(pal.text)
                 // Esc from the expression (unedited: its field passes it on) closes the panel as anywhere else (live
                 // asm-menu-dynamic-suppression-edit-expression).
                 .on_action(cx.listener(|this, _: &gpui_kit::component::input::Escape, window, cx| this.on_cancel(&crate::actions::Cancel, window, cx)))
                 .child(
-                    noshape_ui::form_header()
+                    noshape_ui::narrow_header()
                         .child(div().flex_1().truncate().child("Dynamic suppression"))
                         .child(
                             div()
@@ -364,11 +364,12 @@ impl AssemblyView {
                 )
                 .child(
                     h_flex()
-                        .h(px(26.))
-                        .child(div().w(px(96.)).pl(px(5.)).text_size(px(12.)).text_color(rgb(0x666666)).child("Unsuppressed if"))
-                        .child(div().w(px(98.)).border_b_1().border_color(rgb(0x1651b0)).child(field)),
+                        .w(noshape_ui::row_width(194.))
+                        .h(noshape_ui::md(26.))
+                        .child(div().w(px(96.)).flex_none().pl(px(5.)).text_size(px(12.)).text_color(rgb(0x666666)).child("Unsuppressed if"))
+                        .child(div().w(px(98.)).flex_grow(1.).border_b_1().border_color(rgb(0x1651b0)).child(field)),
                 )
-                .child(h_flex().h(px(22.)).justify_end().pr(px(4.)).child(help_dot()))
+                .child(h_flex().h(px(22.)).justify_end().pr(noshape_ui::inset(4.)).child(help_dot()))
                 .into_any_element(),
         )
     }
@@ -988,7 +989,7 @@ impl AssemblyView {
         let pal = p();
         let label = origin.chip(|id| self.assembly(cx).and_then(|a| a.connector(id).map(|c| c.name.clone())));
         let chip = label.map(|label| h_flex()
-            .h(px(24.))
+            .h(noshape_ui::md(24.))
             .pl(px(6.))
             .pr(px(5.))
             .text_size(px(13.33))
@@ -1002,7 +1003,7 @@ impl AssemblyView {
                     .text_color(rgb(0x666666))
                     .cursor_pointer()
                     .tooltip(crate::ui::tooltip(format!("Delete {label}")))
-                    .child("×")
+                    .map(noshape_ui::take_out)
                     .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                         this.ui.ps_in_context = Some(behaviors::PsOrigin::Unset);
                         cx.notify();
@@ -1010,11 +1011,10 @@ impl AssemblyView {
             ));
         Some(
             v_flex()
-                .w(px(220.))
                 .bg(pal.dialog_bg)
-                .map(noshape_ui::form_edge)
+                .map(|d| noshape_ui::narrow_form(d, 220.))
                 .child(
-                    noshape_ui::form_header()
+                    noshape_ui::narrow_header()
                         .child(div().flex_1().truncate().child("Origin of new Part Studio"))
                         .child(
                             div()
@@ -1037,7 +1037,7 @@ impl AssemblyView {
                         ),
                 )
                 .child(
-                    div().p(px(3.)).child(
+                    div().px(noshape_ui::inset(3.)).py(px(3.)).child(
                         v_flex()
                             .rounded(px(noshape_ui::t().radius.small))
                             .border_1()
@@ -1047,7 +1047,7 @@ impl AssemblyView {
                             .children(chip),
                     ),
                 )
-                .child(h_flex().h(px(22.)).justify_end().pr(px(4.)).child(help_dot()))
+                .child(h_flex().h(px(22.)).justify_end().pr(noshape_ui::inset(4.)).child(help_dot()))
                 .into_any_element(),
         )
     }

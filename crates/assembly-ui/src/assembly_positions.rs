@@ -483,7 +483,7 @@ impl AssemblyView {
         self.ui.np_count = asm.named_positions.len();
         let border = noshape_ui::rule(rgb(0xaaaaaa));
         let head_bg = rgb(0xeaeaea);
-        let cell = |w: f32| div().w(px(w)).h(px(34.)).flex_none().flex().items_center().px(px(6.)).border_r_1().border_b_1().border_color(border).text_size(px(14.));
+        let cell = |w: f32| div().w(px(w)).h(noshape_ui::md(34.)).flex_none().flex().items_center().px(px(6.)).border_r_1().border_b_1().border_color(border).text_size(px(14.));
         let drivers = asm.position_drivers.clone();
         let subs = asm.position_subs.clone();
         let two_level = !drivers.is_empty() || !subs.is_empty();
@@ -538,7 +538,7 @@ impl AssemblyView {
                     let n2 = name.clone();
                     cell(name_w)
                         .relative()
-                        .when(applied, |d| d.text_color(rgb(0x1651b0)).child(div().absolute().left_0().top_0().bottom_0().w(px(2.)).bg(rgb(0x1651b0))))
+                        .when(applied, |d| d.text_color(rgb(0x1651b0)).child(noshape_ui::row_in_use(2., rgb(0x1651b0))))
                         .child(div().truncate().child(crate::ui::user_text(name.clone())))
                         .id(SharedString::from(format!("np-name-{r}")))
                         .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| this.edit_np_cell(r, 0, n2.clone(), window, cx)))
@@ -589,7 +589,7 @@ impl AssemblyView {
                 .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| this.edit_np_cell(n, 0, String::new(), window, cx)))
                 .into_any_element(),
         });
-        let table = v_flex().items_start().child(head).child(rows);
+        let table = v_flex().items_start().map(|d| noshape_ui::pane_tables(d, 0.)).child(head).child(rows);
         crate::ui::right_resizable(v_flex().id("np-pane").relative(), 0.)
             .w(px(crate::ui::right_panel_w()))
             .h_full()
@@ -599,7 +599,7 @@ impl AssemblyView {
             .child(
                 div().pt(px(4.)).child(
                     div()
-                        .h(px(26.))
+                        .h(noshape_ui::sm(26.))
                         .flex()
                         .items_center()
                         .justify_center()
@@ -608,6 +608,7 @@ impl AssemblyView {
                         .text_size(px(13.33))
                         .font_weight(FontWeight::MEDIUM)
                         .text_color(rgb(0x1651b0))
+                        .map(noshape_ui::pane_name)
                         .child("Named positions"),
                 ),
             )
@@ -654,7 +655,7 @@ impl AssemblyView {
             )
             .child(
                 h_flex()
-                    .h(px(40.))
+                    .h(noshape_ui::lg(40.))
                     .flex_none()
                     .bg(rgb(0xeeeeee))
                     .border_t_1()
@@ -686,7 +687,7 @@ impl AssemblyView {
                                 .map(|d| crate::ui_script::mark(d, || "button:Add a new named position for this assembly".into())),
                         ),
                     )
-                    .child(div().pr(px(10.)).child(div().size(px(14.)).rounded_full().flex().items_center().justify_center().text_size(px(11.)).font_weight(noshape_ui::bold()).child(crate::ui::glyph("help-dot", 15.6, crate::theme::help_dot(0xaaaaaa))))),
+                    .child(div().pr(px(10.)).child(crate::ui::help_mark(0xaaaaaa))),
             )
             .into_any_element()
     }
@@ -735,7 +736,7 @@ impl AssemblyView {
             list = list.child(
                 h_flex()
                     .id(SharedString::from(format!("npd-m-{}", m.0)))
-                    .h(px(24.))
+                    .h(noshape_ui::sm(24.))
                     .pl(px(6.))
                     .pr(px(5.))
                     .text_size(px(13.33))
@@ -751,7 +752,7 @@ impl AssemblyView {
                             .text_size(px(16.67))
                             .text_color(rgb(0x666666))
                             .tooltip(crate::ui::tooltip(format!("Delete {name}")))
-                            .child("×")
+                            .map(noshape_ui::take_out)
                             .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                                 cx.stop_propagation();
                                 if let Some(d) = &mut this.ui.np_driver {
@@ -777,7 +778,7 @@ impl AssemblyView {
                     list = list.child(
                         h_flex()
                             .id(SharedString::from(format!("npd-dof-{}-{ix}", m.0)))
-                            .h(px(27.))
+                            .h(noshape_ui::sm(27.))
                             .pl(px(20.))
                             .gap(px(4.))
                             .cursor_pointer()
@@ -791,7 +792,7 @@ impl AssemblyView {
                                     .border_1()
                                     .border_color(if on { rgb(0x1651b0) } else { rgb(0x888888) })
                                     .bg(if on { rgb(0x1651b0) } else { rgb(0xffffff) })
-                                    .when(on, |d| d.child(Icon::new(IconName::Check).size(px(10.)).text_color(noshape_ui::on_accent(gpui_kit::rgb_static(0xffffff)))))
+                                    .when(on, |d| d.child(Icon::new(IconName::Check).size(px(10.)).text_color(noshape_ui::check_ink(gpui_kit::rgb_static(0xffffff)))))
                                     .map(|d| noshape_ui::check_frame(d, on)),
                             )
                             .child(div().text_size(px(13.33)).text_color(rgb(0x666666)).child(driver_dof(ix).0))
@@ -803,11 +804,10 @@ impl AssemblyView {
         }
         Some(
             v_flex()
-                .w(px(220.))
                 .bg(pal.dialog_bg)
-                .map(noshape_ui::form_edge)
+                .map(|d| noshape_ui::narrow_form(d, 220.))
                 .child(
-                    noshape_ui::form_header()
+                    noshape_ui::narrow_header()
                         .child(div().flex_1().truncate().child("Driving mate selector"))
                         .child(
                             div()
@@ -827,7 +827,7 @@ impl AssemblyView {
                         ),
                 )
                 .child(
-                    div().p(px(3.)).child(
+                    div().py(px(3.)).px(noshape_ui::inset(3.)).child(
                         v_flex()
                             .rounded(px(noshape_ui::t().radius.small))
                             .border_1()
@@ -837,7 +837,7 @@ impl AssemblyView {
                             .child(list),
                     ),
                 )
-                .child(h_flex().h(px(22.)).justify_end().pr(px(4.)).child(div().size(px(14.)).rounded_full().flex().items_center().justify_center().text_size(px(11.)).font_weight(noshape_ui::bold()).child(crate::ui::glyph("help-dot", 15.6, crate::theme::help_dot(0x888888)))))
+                .child(h_flex().h(px(22.)).justify_end().pr(noshape_ui::inset(4.)).child(crate::ui::help_mark(0x888888)))
                 .into_any_element(),
         )
     }
@@ -849,7 +849,7 @@ pub fn yellow_banner(text: String, done: impl Fn(&ClickEvent, &mut Window, &mut 
     h_flex()
         .id("yellow-banner")
         .occlude()
-        .h(px(28.))
+        .h(noshape_ui::sm(28.))
         .pl(px(10.))
         .pr(px(3.))
         .pt(px(3.))
@@ -857,6 +857,7 @@ pub fn yellow_banner(text: String, done: impl Fn(&ClickEvent, &mut Window, &mut 
         .bg(rgb(0xfab601))
         .text_size(px(13.))
         .text_color(rgb(0x333333))
+        .map(noshape_ui::toolbar_banner)
         .child(div().pt(px(1.)).child(text))
         .child(div().w(px(60.)))
         .child(crate::ui_script::mark(
