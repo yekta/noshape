@@ -2273,10 +2273,10 @@ impl Workspace {
         self.tab_manager.is_some() || self.history.is_some() || self.release_drafts.is_some() || self.doc_panel.is_some()
     }
 
-    /// Whether the toolbar may run over the rail: the tab has one, and nothing stands between them.
+    /// Whether the toolbar runs over the rail and its panels: the tab has one. (Opening a panel moves neither.)
     fn toolbar_over_rail(&self) -> bool {
         let view = self.active.and_then(|a| self.views.get(&a));
-        !self.left_panel_open() && matches!(view, Some(TabView::PartStudio(_) | TabView::Assembly(_) | TabView::Drawing(_) | TabView::FeatureStudio(_)))
+        matches!(view, Some(TabView::PartStudio(_) | TabView::Assembly(_) | TabView::Drawing(_) | TabView::FeatureStudio(_)))
     }
 
     /// Whether a list or panel stands right beside the rail.

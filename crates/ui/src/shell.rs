@@ -14,7 +14,7 @@ pub fn floating() -> bool {
 /// The bar of tools under the title bar.
 pub fn toolbar_card() -> Div {
     let t = t();
-    let bar = div().flex().flex_none().items_center().joined().gap(px(t.space.xxs)).bg(paint(t.surface.panel)).overflow_hidden();
+    let bar = div().debug_selector(|| "toolbar-card".into()).flex().flex_none().items_center().joined().gap(px(t.space.xxs)).bg(paint(t.surface.panel)).overflow_hidden();
     if !floating() {
         return bar.h(px(t.shell.toolbar)).px(px(t.space.xxs));
     }
@@ -36,7 +36,7 @@ fn side_panel_open() -> bool {
     PANEL_OPEN.with(Cell::get)
 }
 
-/// A panel opened by the [`rail`], `width` wide: a card that goes on from the rail's, down to where that ends.
+/// A panel opened by the [`rail`], `width` wide: a card that goes on from the rail's, as high as that is.
 pub fn side_panel(panel: impl IntoElement, width: f32) -> Div {
     let t = t();
     let border = px(t.size.border);
@@ -45,7 +45,7 @@ pub fn side_panel(panel: impl IntoElement, width: f32) -> Div {
     }
     PANEL_WIDTH.with(|c| c.set(width));
     let card = side_body(div()).w(px(width)).h_full().overflow_hidden().pl(border).shadow(shadow(|s| &s.panel));
-    div().h_full().flex_none().mr(px(t.shell.side)).pb(px(t.shell.tabs)).child(card.child(panel).child(crate::pane::card_side()))
+    div().h_full().flex_none().mr(px(t.shell.side)).pt(px(rail_top())).pb(px(t.shell.tabs)).child(card.child(panel).child(crate::pane::card_side()))
 }
 
 /// The ground of what stands in a [`side_panel`], round where the panel is.
@@ -109,7 +109,7 @@ pub fn page_toolbar(bar: impl IntoElement) -> AnyElement {
     if floating() { toolbar_slot(div()).child(bar).into_any_element() } else { bar.into_any_element() }
 }
 
-/// Whether the toolbar runs over the [`rail`] too, which then starts below it (nothing stands between them).
+/// Whether the toolbar runs over the [`rail`] and its [`side_panel`] too, which then start below it.
 pub fn set_toolbar_over_rail(over: bool) {
     OVER_RAIL.with(|c| c.set(over && floating()));
 }
@@ -118,9 +118,14 @@ fn toolbar_over_rail() -> bool {
     OVER_RAIL.with(Cell::get)
 }
 
+/// Where the [`rail`] and its panels start.
+fn rail_top() -> f32 {
+    if toolbar_over_rail() { t().shell.toolbar } else { 0. }
+}
+
 /// The rail's column at the window's left, with the card it stands on. With `joined` a list goes on to its right.
 pub fn rail_column(joined: bool) -> Div {
-    let top = if toolbar_over_rail() { t().shell.toolbar } else { 0. };
+    let top = rail_top();
     div().relative().h_full().flex_none().pt(px(top)).children(rail_card(joined, top))
 }
 
@@ -137,7 +142,9 @@ pub fn toolbar_slot<E: Styled>(slot: E) -> E {
         return slot.w_full();
     }
     let left = if toolbar_over_rail() {
-        t.shell.side - t.shell.rail
+        // A panel keeps the window's margin beside itself.
+        let panel = if side_panel_open() { PANEL_WIDTH.with(Cell::get) + t.shell.side } else { 0. };
+        t.shell.side - t.shell.rail - panel
     } else if side_panel_open() {
         0.
     } else {
@@ -152,7 +159,7 @@ pub fn toolbar_room(window: f32) -> f32 {
     if !floating() {
         return window - t.shell.rail;
     }
-    let left = if side_panel_open() { t.shell.rail + PANEL_WIDTH.with(Cell::get) } else if toolbar_over_rail() { 0. } else { t.shell.rail };
+    let left = if toolbar_over_rail() { 0. } else if side_panel_open() { t.shell.rail + PANEL_WIDTH.with(Cell::get) } else { t.shell.rail };
     window - left - 2. * t.shell.side - 2. * t.space.sm
 }
 

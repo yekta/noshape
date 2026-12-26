@@ -458,6 +458,43 @@ fn tab_bounds(cx: &mut TestAppContext, w: AnyWindowHandle, t: TabId) -> Bounds<g
     VisualTestContext::from_window(w, cx).debug_bounds(Box::leak(format!("doc-tab-{t}").into_boxed_str())).unwrap_or_else(|| panic!("tab {t} not drawn"))
 }
 
+/// A panel opened from the rail stands below the toolbar: neither the rail's buttons nor the toolbar move, so a second
+/// click at the same place closes it (qa NEW-LOOK-RAIL-MOVES-UNDER-POINTER).
+#[gpui::test]
+fn opening_a_left_panel_moves_no_rail_button(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "opening_a_left_panel_moves_no_rail_button", crate::theme::set_dark).is_some() {
+        return;
+    }
+    let (w, ws, [part, variables, ..]) = workspace(cx, "rail-stays");
+    let panels = [("rail-history", "history"), ("rail-notes", "notes"), ("rail-where-used", "where used"), ("rail-performance", "performance"), ("rail-release-drafts", "release drafts")];
+    let places = |cx: &mut TestAppContext, toolbar: bool| {
+        let mut vcx = VisualTestContext::from_window(w, cx);
+        let mut found = panels.map(|(id, _)| vcx.debug_bounds(id).unwrap_or_else(|| panic!("{id} not drawn"))).to_vec();
+        found.extend(toolbar.then(|| vcx.debug_bounds("toolbar-card").expect("the toolbar")));
+        found
+    };
+    let open = |ws: &Workspace| ws.history.is_some() || ws.doc_panel.is_some() || ws.release_drafts.is_some() || ws.tab_manager.is_some();
+    for (tab, toolbar) in [(part, true), (variables, false)] {
+        cx.update_window(w, |_, window, cx| ws.update(cx, |ws, cx| ws.activate(tab, window, cx))).unwrap();
+        draw(cx, w);
+        let before = places(cx, toolbar);
+        for (n, (_, name)) in panels.iter().enumerate() {
+            for shown in [true, false] {
+                VisualTestContext::from_window(w, cx).simulate_click(before[n].center(), Modifiers::default());
+                draw(cx, w);
+                assert_eq!(ws.read_with(cx, |ws, _| open(ws)), shown, "{name}: a click opens it, the next closes it");
+                assert_eq!(places(cx, toolbar), before, "{name} open: {shown}");
+            }
+        }
+        for shown in [true, false] {
+            cx.update_window(w, |_, window, cx| ws.update(cx, |ws, cx| ws.toggle_tab_manager(window, cx))).unwrap();
+            draw(cx, w);
+            assert_eq!(ws.read_with(cx, |ws, _| open(ws)), shown, "the Tab manager");
+            assert_eq!(places(cx, toolbar), before, "the Tab manager open: {shown}");
+        }
+    }
+}
+
 /// Live2 feel/documents.json `tabBar.dragStartPx` and bm 6562: a tab pressed and moved 5 px is still a click; from
 /// 6 px it drags, leaving a gap its own width in the strip and a 100 px ghost under the pointer.
 #[gpui::test]

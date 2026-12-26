@@ -1353,7 +1353,9 @@ pub fn alert(kind: AlertKind) -> Div {
 /// A button on a side rail: full width x 31 px, 20 px icon (§3.3, §3.6).
 /// `active` draws the 4 px blue indicator on the given edge.
 pub fn rail_button(id: impl Into<ElementId>, icon: &str, active: bool, indicator_left: bool, cx: &App) -> Stateful<Div> {
-    noshape_ui::rail_cell(div().id(id))
+    let id = id.into();
+    noshape_ui::rail_cell(div().id(id.clone()))
+        .debug_selector(move || id.to_string())
         // Live (document/rail-panel-*, dk-996): the active one's icon and bar are blue, on grey in the light theme only.
         .map(|d| {
             if !active {
