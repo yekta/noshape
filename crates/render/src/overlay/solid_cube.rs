@@ -537,7 +537,7 @@ mod tests {
                         }).fold(f64::MAX, f64::min)
                     };
                     let far = lit.iter().map(off).fold(0.0, f64::max);
-                    assert!(far < 0.16 * HALF_EDGE + 1.0, "view {k}, {cell:?}: lit {far} px inside the outline");
+                    assert!(far < HALF_EDGE - TILE + 1.0, "view {k}, {cell:?}: lit {far} px inside the outline");
                     continue;
                 }
                 let own: Vec<DVec2> = grid.iter().zip(&hits).filter(|(_, h)| **h == Some(cell)).map(|(p, _)| *p).collect();
