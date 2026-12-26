@@ -2341,6 +2341,46 @@ fn a_parts_slanted_edges_are_even() {
     assert!(new < 0.08 && new < classic, "{new} of an edge comes and goes, Classic's {classic}");
 }
 
+/// A sketch's wide curve in the new look (`LineSegment::EVEN`): its segments meet round, without notches along its outside.
+#[test]
+fn a_sketch_curves_segments_meet_round() {
+    let _gpu = GPU.lock().unwrap_or_else(|e| e.into_inner());
+    let Some(mut r) = gpu_or_skip(Renderer::new()) else { return };
+    let (w, h) = (300u32, 200u32);
+    let mut cam = Camera { rotation: Camera::look_rotation(-glam::DVec3::Z, glam::DVec3::Y), ..Default::default() };
+    cam.fit_box(glam::DVec3::new(-0.02, -0.02, 0.0), glam::DVec3::new(0.02, 0.02, 0.0), w as f64 / h as f64);
+    let (n, half) = (16usize, 4.0f32);
+    let turn = |k: usize| std::f32::consts::TAU * k as f32 / n as f32;
+    let ring: Vec<[f32; 3]> = (0..=n).map(|k| [0.015 * turn(k).cos(), 0.015 * turn(k).sin(), 0.0]).collect();
+    let mut lines = LineData::default();
+    lines.push_polyline(&ring, [0, 0, 0, 255], 10, 2.0 * half, LineSegment::CORE | LineSegment::EVEN);
+    let mut scene = Scene::default();
+    scene.instances.push(Instance::new(Drawable::Lines(r.upload_lines(&lines))).per_primitive_color().layer(1));
+    let mut style = Style { background_top: [1.0; 4], background_bottom: [1.0; 4], ..Style::default() };
+    style.look.solid_marks = true;
+    let f = r.render(RenderParams { scene: &scene, camera: &cam, width: w, height: h, device_pixel_ratio: 1.0, style: &style, pick: false }).unwrap();
+    let ink = |x: u32, y: u32| 1.0 - f32::from(f.bgra[((y * w + x) * 4 + 1) as usize]) / 255.0;
+    // The curve's size on screen: the middle of its ink straight to the right, where a corner lies.
+    let row: Vec<(f32, f32)> = (w / 2 + 1..w).map(|x| (x as f32 + 0.5, (ink(x, h / 2) + ink(x, h / 2 - 1)) * 0.5)).collect();
+    let radius = row.iter().map(|(x, i)| x * i).sum::<f32>() / row.iter().map(|(_, i)| i).sum::<f32>() - w as f32 / 2.0;
+    let mut worst = 0.0f32;
+    for (x, y) in (0..h).flat_map(|y| (0..w).map(move |x| (x, y))) {
+        let p = glam::Vec2::new(x as f32 + 0.5 - w as f32 / 2.0, y as f32 + 0.5 - h as f32 / 2.0);
+        if p.length() < radius {
+            continue;
+        }
+        let at = |k: usize| glam::Vec2::new(turn(k).cos(), turn(k).sin()) * radius;
+        let far = (0..n).map(|k| {
+            let (a, along) = (at(k), at(k + 1) - at(k));
+            (p - a - along * ((p - a).dot(along) / along.length_squared()).clamp(0.0, 1.0)).length()
+        });
+        let far = far.fold(f32::MAX, f32::min);
+        worst = worst.max(ink(x, y) - (half + 0.5 - far).clamp(0.0, 1.0));
+    }
+    assert!((40.0..90.0).contains(&radius), "the curve is on screen, {radius} px");
+    assert!(worst < 0.33, "{worst} of a pixel's ink stands out of the curve");
+}
+
 /// A sketch's line in the new look (`LineSegment::EVEN`): straight across or up the screen it covers whole pixels
 /// wherever it falls between them, at a slant it is as wide all along, and it is hit where a plain line is.
 #[test]

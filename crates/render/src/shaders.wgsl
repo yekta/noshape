@@ -1308,6 +1308,13 @@ fn line_vertex(index: u32, l: LineIn, state_mask: u32, state_add: u32) -> LineOu
     o.core = select(select(0.0, select(1.0, 2.0, lined), own_edge), fade - half, soft);
     o.under = select(base, select(g.select.rgb, g.hover.rgb, (st & (HOVER | SELECTED)) == (HOVER | SELECTED)), lined);
     o.under_half = select(plain_half, 0.5 * max(g.viewport.z, 1.0), (inst.params.x & 64u) != 0u);
+    // An EVEN line that isn't STRAIGHT ends round (fs_line), so a curve's segments meet without notches: `along` counts
+    // its ends in, and `under`, which nothing else of it needs, holds where the segment itself begins and ends.
+    if (even && !straight && len > 1e-3) {
+        let from_px = o.along - t * len;
+        o.along = o.along + ext * end;
+        o.under = vec3(from_px, from_px + len, 0.0);
+    }
     if ((st & HIDDEN) != 0u) { o.pos = vec4(0.0, 0.0, -2.0, 1.0); }
     return o;
 }
@@ -1354,7 +1361,11 @@ fn fs_line(i: LineOut) -> @location(0) vec4<f32> {
         let cover = smoothstep(-1.0, 1.0, -i.core - i.across) + smoothstep(-1.0, 1.0, -i.core + i.across) - 1.0;
         return vec4(linear_to_srgb(i.color.rgb), i.color.a * clamp(cover, 0.0, 1.0));
     }
-    if (i.core < 0.0) { return vec4(linear_to_srgb(i.color.rgb), i.color.a * clamp(0.5 - i.core - abs(i.across), 0.0, 1.0)); }
+    if (i.core < 0.0) {
+        var a = abs(i.across);
+        if ((i.style & 196608u) == 65536u) { a = length(vec2(a, max(max(i.under.x - i.along, i.along - i.under.y), 0.0))); }
+        return vec4(linear_to_srgb(i.color.rgb), i.color.a * clamp(0.5 - i.core - a, 0.0, 1.0));
+    }
     if (i.core > 0.0) {
         let dpr = max(g.viewport.z, 1.0);
         let a = abs(i.across);
