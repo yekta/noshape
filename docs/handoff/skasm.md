@@ -1,9 +1,42 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-26 14:56 UTC. Read docs/DECISIONS.md first; history (all states until 12-26 07:30) is in docs/handoff/archive/skasm.md.
+Updated 2026-12-26 15:17 UTC. Read docs/DECISIONS.md first; history (all states until 12-26 07:30) is in docs/handoff/archive/skasm.md.
 
 ## Now
 
+- **State at 15:17, newer than everything below:**
+  - **P1 (eb2013f8) is still queued.** Round 2 on spark as below.
+  - **b12's full run (y24, ymini) is done, 15:13, crates green, one take worse:** UI suite, sketch, scene, app-core, assembly, model-data, assembly-ui, ops 0 failed; clippy 0;
+    2,003 of 2,003 takes played. Against v20 (cv.py v20 v24n): the only takes worse are hm1225-slowcreep t1
+    s94 and t2 s211 (known: each differs from one of live's two takes) and **sc183-chamfer-drag s39, a real step
+    back that blocks b12**: it matched in all 24 earlier runs; 2a0c1ccafe (a chamfer's line dragged puts its corner under the pointer) breaks it. A closed
+    rectangle's chamfer dragged from (57.5, 37.5) to (50, 30): live's corner stops at (52.59, 32.63), ours goes to (50.12, 30.15). hm1226-chadrag, the
+    take behind the commit, has free lines: make the commit hold only there, or else move it to b13, before b12 lands. Better: the five bk471 takes go on from s67/s84. 122 differ as before.
+  - **b12 still gets one more commit, DIM-INSIDE-LOOP (daily, on main since 12-11, 1f991c3b8b):** Dimension, two parallel sides of a closed outline picked,
+    placed INSIDE it: ours made nothing. live2 answered on 12-23 (live/sketch/dimloop.json) that live always makes it, 14 of 14; our rule was never taken
+    out. Rule removed, test `a_two_line_dimension_is_made_inside_their_closed_region_too` (scene). bk471-hole-fillet, -shell-pattern, -drawing-view and
+    -drawing-probe s139 made none in live's recording and will differ there (live2 couldn't bring that back): ask for retakes. bk471-sketch-extrude s113
+    should then match. It is in b13's WIP commit: split it out, cherry-pick it onto agent/skasm-b12, rebase on main with P1, land by 23:00.
+  - **b13 (agent/skasm-b13, checked out in skasm-next; bf6608ca2b is a WIP commit, NOT compiled: split it, one fix per commit):**
+    1. Edge-on plane, Dimension's second click (bf352c8f81): its test passes, 369 Dimension takes: none worse than v20 (v8n). Done.
+    2. **hm1224-edgecoin's cause (qa: 161 of 182), not the distance from the middle.** With the Midpoint tool the picks agree (live names the middle "EDGE",
+       its readout says Point). The rest starts at s218, where the take's undo has taken the tool and the plane away, so the clicks are made with NO tool:
+       (a) the arc (s230, s254, s278, s302) takes nothing: a constraint tool's pick leaves an unseen copy of the edge (reference_only) in the sketch,
+       Escape pruned it only for Dimension, and the next click takes the copy. Read from the code, not proven yet. Fix: `had_picks` in Escape and
+       `picking` in `set_tool` (part_studio/sketch.rs) prune for the constraint tools too. (b) the line at 1073 (s242): with no tool the middle reaches as
+       far as with the tools (1073 in, 1072 out): `at_tool_midpoint` in behaviors.rs and `middle_with_no_tool`.
+       Test: feel_tests `a_click_with_no_tool_takes_a_part_edges_middle_or_the_edge` (fresh, picked before, plane again).
+    3. A constraint tile's box is half open (`glyph_under`): arcprofile s170, a press right below the tile drags the arc.
+    4. PressHold::BOX_PX 11 -> 10.8: a value dragged 12 px in the first half second (hm1226-valueslow2 s138, s208, s278): live keeps the next click, ours
+       lost it. The same lines are in P1, so rebase with care.
+  - **Running: skasm-et** (vibe2, waits for bool's build slot; et.txt): the test of 2. and its neighbours. Its source has the dimension fix, (b), 3 and 4, but on purpose
+    NOT the pruning: "picked before" on the arc must fail there, which proves (a). Then rb.sh again with the pruning.
+  - **Then b13's full run on ymini2** (y24-m.sh as model, without app-core, assembly, data, ops): sketch, scene, UI, 2,003 takes, clippy.
+  - **live2's new takes, played with b13 (`nt.sh` on vibe2, `cmpn.sh nto2` here, takes laid into /root/tmp/skasm/ovl):** tie-perpfree t1 matches (224 states); tie-perpon
+    t1: all 16 pulls within 0.07 mm, so the rule holds for Perpendicular in 32 of 32; it differs only in which line turns by 0.1 degree when the
+    constraint is added (asked live2 at 15:10 with a partner 12 degrees off). tilemargin-on t1 matches (261). valueslow2 t1: see 4; s218 (a Point) live once
+    lost, twice kept. Parallel (parfree, paron) and hm1226-secondend still to come.
+  - Local disk: old batches b7q to b17q, v17q, v19, v23n, v5n, v6n, all9, wx-* deleted (their .res files stay); /root/tmp/skasm is at 1.5 GB.
 - **State at 14:56, newer than everything below:**
   - **P1 is QUEUED to land, alone: eb2013f8 (queued 14:53, five commits, worktree skasm-exact, branch agent/skasm-p1; clippy precheck green).** If it fails: `~/land/results/*-skasm-exact-eb2013f8*.out` on vibe2, fix, land.sh again; by 20:00.
   - **Round 1 on spark (done 14:47), selected entities after the step, live / P1 / main:**
