@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-26 06:05)
+# QA handoff (agent qa; current state only, updated 2026-12-26 07:33)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,14 +7,18 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (2026-12-26 06:05 UTC)
+## RESUME HERE (2026-12-26 07:33 UTC)
 
-**v0.4.116 = e69cb64671 is out (05:48), GO on Linux, macOS and Windows** (install, update from 0.4.115 and 0.4.114, reopened documents, drawing exports, tooltip films). Only its 195 documents' baseline on vibe2 is still waiting for the slot (qa-rel0116; start117.sh check says when it's in).
-- **UPDATE-CHECK-DOCUMENT (mine, P1):** .github/release/update_document.py makes a part and a drawing with the previous release and asks the running app for them before and after the update. Green on all three systems from 0.4.115 (run 51905991503) and 0.4.114 (51906491131); queued 06:04 as c64c7cbf from parked/qa-update-check. Must be on main before the 17:00 commit; delete the parked branch then. A try without an update: updc/local.py.
+**v0.4.116 = e69cb64671 is out (05:48), GO on Linux, macOS and Windows.** Its 195 documents' states have run in vibe2's slot since 07:32 (unit qa-rel0116; `ssh vibe2 'wc -l < ~/tmp/qa/relstatus-0.4.116.jsonl'`; RELSTATUS-DONE in compat/rel-0.4.116-status.log). **bool's gate for the Linux fix waits behind it: tell the lead when it ends.** UPDATE-CHECK-DOCUMENT is on main (634e39e44b).
+
+**Lead's list of 07:32 (17:00 commit named about 13:00):**
+1. **First look at main 2c61d0be87** with what runs on the Macs, against v0.4.116. Units started 07:32: qa-clis-2c61d0be (macOS CLI only), which the others wait for: qa-picks- (Shell picks), qa-shapes-, qa-candfil- and qa-cand43- (fillets), qa-featspeed- (times; compat/featspeed/2c61d0be.txt), qa-asmopen- (compat/2c61d0be-asmopen.txt). By hand once the CLI is on ymini2: infento's studios (below). Not on the Macs, so not started: Linux CLI, private documents, corpora.
+   On main since v0.4.116's look: core-regr, skasm-middle, asmopen 7b42d997, psui-land1 f3d51ae0, bool's 33 s Shell and bent tubes 7774e337, 217 icons in two tones, drag marks 72bbc790. Coming by 12:30: core-mf1 (Move face hang), Move face 2, b11, bool's Linux fix, design's sizes.
+2. **spark:** the two tickets for 777cfec5 (b9 takes, Classic screens) are withdrawn. qa-verify116 stays and plays after skasm's b17, design's four compares, look's and psui's (about 10:30).
+3. **SPEED-GAMMA** (568 ms, live 246: Boolean 2 367, Import 1 98, Move face 1 67) **and SHELL-HANG-SHELL5-SPEED** (1.12 s, live 0.32): the rows have these numbers (a70a782694); still wanted: what takes the time inside Boolean 2 and Shell 5 (`sample` on the Mac).
+
 - **"To verify" rows:** done so far with v0.4.116's CLI: bool's four Shell rows, FILLET-RANDOM-STANDOFFS, OPS-TANGENT-MATE, CUT1214-SHELL4-BOP-GPF, three speed rows, old copies removed. qa-verify116 on spark plays the 99 takes that 26 more rows name on v0.4.116's app (suites/main1224/63a93a01-verify116.txt); then `python3 tmp-em/verres.py <that file>` prints them by row: tick or reopen. Then DRW-ESC-ENDS-TOOL's drw-dimension takes.
 - **Infento and Move face (core-mface, when on main):** ymini2 qa-cut/infento: `bash infrun.sh <cli> <tag>`; v0.4.116's state is in v116-*.json: Studio 1dc32b 5 errors (Fillet 3, Extrude 51, 42, 79, Fillet 12), 74d3d6 one (Fillet 10), f0eedd three (Fillet 3, Fillet 2, Chamfer 2); scissor-lift's Move face 2 over 120 s.
-
-**First look at main 777cfec5, on spark behind design and look:** qa-b9takes (41 takes, suites/main1224/777cfec5-b9.txt) and qa-screens777 (Classic, 56 takes, against v0.4.116's app; suites/oldlook/777cfec5-screens.txt). Everything longer was withdrawn. The triad arrow passed: 40 of 40 lit, 34 of 40 arriving. Tell the lead only what's worse than v0.4.116.
 
 **17:00 cut (the lead names the commit about 13:00):** `bash bin/start117.sh check`; `python3 tmp-em/mk117.py; python3 tmp-em/mk117b.py`; `bash bin/start117.sh <sha> <CI>`. It starts everything: samekern, corpora (up to 6 processes), private documents on vibe2, Mac against Linux, times, Shell picks, fillets, loopcheck, triadcheck, tooltips, Classic, the short edge take, the takes (lastround117.sh) and the assemblies (asmopen117.sh). By newcomer:
 | land | what is checked for it |
