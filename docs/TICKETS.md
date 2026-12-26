@@ -18,6 +18,8 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
 
 ## skasm 12-25: quick clicks in a sketch, and what the takes first played today showed
 
+- [ ] P1 **USED-LINE-DIM-SCALES (skasm)** (used22-dim-own-to-used s26, maker-dimension-to-used s19) A new line dimensioned to a line taken with Use: a new value also scaled the line (19.9 to 15.9 mm). Live moves it over and keeps its length. Fixed in skasm's b11.
+- [ ] P2 **USE-OVER-OTHER-REGION (skasm)** (used22-use-region s21) A quick click with Use over another sketch's circle on a part took the face's edges, live the circle. Fixed in skasm's b11.
 - [ ] P1 **PICK-WITHOUT-HOVER (skasm)** (live2 hm1225-nohover-a and others, two takes each) A press that comes before the hover is back took what was lit before, or nothing: a slow machine
   changed the pick. It now takes what lies at the pointer, with the rule the hover uses. In b8 with a click test that fails without it. In b9: an edge's middle, a closed profile's region,
   Mirror's first click, a plane behind the sketch's own (sketch-hover-over-d s97), a patterned circle beside its count label (circular-pattern s34, s39).
@@ -33,11 +35,11 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
 - [ ] P3 **CHAMFER-INSIDE-CORNER (skasm)** (hm1225-rare-edit s99, both takes) Sketch chamfer clicked 8 px INSIDE an L's corner takes nothing in live, ours takes the corner; outside live takes it to 9 px. One cell only: a grid is asked of live2 (relay 12-25 23:50, CORNER-INSIDE).
 - [ ] P3 **LINE-END-ONTO-ELLIPSE-SPOT (skasm)** (hm1225-rare-onto2 s65, s78, s91, s156, s182, hm1224-rare-onto s82) a line's end caught by an ellipse 4 to 6 px off lands 0.02 to 0.1 mm along the curve from the nearest point, 0.32 mm with PERPENDICULAR at the top; ours takes the nearest point. The rule isn't known (neither the nearest point nor where the drawn line crosses).
   the curve lit at the click stays selected.
-- [ ] P2 **UPRIGHT-EDGE-BY-PLACE (skasm)** (hm1223-edgemid) A part's edge exactly upright on screen wasn't found by position; the click took the face. In b8.
-- [ ] P2 **SPLINE-SECOND-LEVEL (skasm)** A spline's second point was pulled level or plumb with its own free first point; live only does so when the first lies on a line's end. In b9.
-- [ ] P2 **TRIM-KEEPS-MIDPOINT (skasm)** A line trimmed with a point at its middle keeps the Midpoint between its old ends. In b9.
-- [ ] P2 **Q-ON-REGION (skasm)** (hm1217-keysel s177, both takes) `q` with a region selected shows Construction; clicking the region away ends it in live, ours kept it on. In b9.
-- [ ] P1 **PICK-BESIDE-VIEW-PANIC (skasm)** (seen once in a run of 4,076 takes, not in the app) A pick box fully beside the view was read past the end of its buffer, which ended the
+- [x] (on main 97014d5a, 12-26 02:42) P2 **UPRIGHT-EDGE-BY-PLACE (skasm)** (hm1223-edgemid) A part's edge exactly upright on screen wasn't found by position; the click took the face. In b8.
+- [x] (on main 97014d5a, 12-26 02:42) P2 **SPLINE-SECOND-LEVEL (skasm)** A spline's second point was pulled level or plumb with its own free first point; live only does so when the first lies on a line's end. In b9.
+- [x] (on main 97014d5a, 12-26 02:42) P2 **TRIM-KEEPS-MIDPOINT (skasm)** A line trimmed with a point at its middle keeps the Midpoint between its old ends. In b9.
+- [x] (on main 97014d5a, 12-26 02:42) P2 **Q-ON-REGION (skasm)** (hm1217-keysel s177, both takes) `q` with a region selected shows Construction; clicking the region away ends it in live, ours kept it on. In b9.
+- [x] (on main 97014d5a, 12-26 02:42) P1 **PICK-BESIDE-VIEW-PANIC (skasm)** (seen once in a run of 4,076 takes, not in the app) A pick box fully beside the view was read past the end of its buffer, which ended the
   render thread (renderer.rs, "range start index 131328 out of range"). In b9 with a test.
 - [ ] P3 **THREE-LINES-PARALLEL (skasm)** Which of three lines a new one is Parallel to (par3): the takes show no single rule. Listed, not fitted.
 
@@ -517,7 +519,7 @@ Each fails alone with the same message on x86 too (vibe2, the land queue's test 
   21/2240, corpus2-6 48/1878, shfall 5/98, sh-new2 4/115, doc1204 2/33, gpf 1/7, direct-corpus 0/85).
 
 ## skasm 12-18 07:3x: a spline's end handle arm dragged along its line reshapes the spline unlike live (hexdrag s101); owner skasm
-- [ ] P2 **SPLINE-ARM-DRAG-RESHAPE (skasm)** (lead 12-18 06:0x: 2 h fit box, no fit). Live (live2 294237b77e,
+- [x] (on main 97014d5a, 12-26 02:42) P2 **SPLINE-ARM-DRAG-RESHAPE (skasm)** (lead 12-18 06:0x: 2 h fit box, no fit). Live (live2 294237b77e,
   hm1218-armdrag2-{e3,f3,e5,f5}, t1 and t2 identical; the start handle's tip is selected, then the end arm is dragged from its
   middle): the end point, the end tip and the selected start tip move by exactly the drag; the start point and every inner
   fit point move too (e3: start (10.19,20.24)->(12.60,17.96), middle (25.06,35.11)->(27.64,35.27)); the start derivative
