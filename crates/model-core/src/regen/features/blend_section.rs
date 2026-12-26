@@ -1544,6 +1544,41 @@ pub fn v_corner_ahead(shape: &Shape, edges: &[usize]) -> bool {
     .unwrap_or(false)
 }
 
+/// Whether two of `edges`, straight and convex round one plane, meet at a vertex where their other planes only touch, a
+/// face or more between them (cli-draft-segv's corner at (-60, 37, 0) mm): each round runs on past the vertex until the
+/// two cross, where OCCT folds a patch between them.
+pub fn touching_corner_ahead(shape: &Shape, edges: &[usize]) -> bool {
+    (|| -> FResult<bool> {
+        let (ef, ve, vertices) = (shape.edge_faces()?, shape.vertex_edges()?, shape.vertices());
+        if edges.len() < 2 || ve.iter().all(|es| es.len() < 4 || es.iter().filter(|e| edges.contains(&(**e as usize))).count() < 2) {
+            return Ok(false);
+        }
+        let faces = shape.faces();
+        let scale = shape.bounding_box(false).map(|b| b.diagonal()).unwrap_or(1.0).max(1e-9);
+        let near = |a: DVec3, b: DVec3| (a - b).length() < scale * 1e-9;
+        let chain = chain_from(shape, edges, false, None)?;
+        let convex = |i: usize| -> Option<BallEdge> {
+            let [f0, f1] = ef.get(chain[i].index)?[..] else { return None };
+            let fs = [f0 as usize, f1 as usize];
+            let planes = fs.iter().all(|&f| matches!(faces[f].face_surface(), Ok(k::Surface::Plane(_))));
+            ball_edge(&chain[i], fs, [&faces[fs[0]], &faces[fs[1]]], scale).ok().filter(|b| planes && b.convex && b.straight)
+        };
+        for (vi, es) in ve.iter().enumerate().filter(|(_, es)| es.len() >= 4) {
+            let q = vertices[vi].vertex_point()?;
+            let at: Vec<BallEdge> = (0..chain.len()).filter(|&i| near(chain[i].start, q) || near(chain[i].end, q)).filter_map(convex).collect();
+            let [a, b] = at.as_slice() else { continue };
+            let other = |e: &BallEdge, o: &BallEdge| e.faces.iter().copied().find(|f| !o.faces.contains(f));
+            let (Some(fa), Some(fb)) = (other(a, b), other(b, a)) else { continue };
+            let one_plane = a.faces.iter().any(|f| b.faces.contains(f));
+            if one_plane && !es.iter().any(|&e| ef[e as usize].contains(&(fa as u32)) && ef[e as usize].contains(&(fb as u32))) {
+                return Ok(true);
+            }
+        }
+        Ok(false)
+    })()
+    .unwrap_or(false)
+}
+
 /// Blend `edges` of body `bi` with `spec` (see the module docs).
 pub fn section_blend(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec) -> FResult<()> {
     let conic = matches!(spec.section, Section::Conic(_)) && spec.r1 == spec.r2 && spec.width.is_none() && spec.partial.is_none() && spec.sides.is_none() && spec.reference.is_none();

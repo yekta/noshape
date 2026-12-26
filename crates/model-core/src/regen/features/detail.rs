@@ -1508,6 +1508,10 @@ fn fillet_in(ev: &mut EvalCtx, how: FilletTry, did: &mut FilletDid) -> FResult<(
         if v_corner && super::blend_section::rolling_ball_blend_any(ev, bi, &edges, radius).is_ok() {
             continue;
         }
+        // (Two rounds past a corner their planes only touch at: OCCT's fold there comes out Ok.)
+        if !width && super::blend_section::touching_corner_ahead(&body.shape, &edges) && super::blend_section::rolling_ball_blend(ev, bi, &edges, radius, None).is_ok() {
+            continue;
+        }
         // (A round OCCT leaves in several faces is built as rolling balls below: OCCT's as built, not finished.)
         // (On the supports carried on past the chain's free ends where they are B-splines, OCCT's on the body as it is
         // where that fails.)
