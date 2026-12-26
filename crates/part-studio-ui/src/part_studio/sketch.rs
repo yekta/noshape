@@ -521,6 +521,11 @@ fn used_mark(lit: Option<u32>) -> Div {
     }
 }
 
+/// The rounding, in px, of the box behind a dimension's value in the new look: an `sm` item's, as high as it is.
+fn value_corner() -> f32 {
+    noshape_ui::t().size.sm.radius
+}
+
 /// The line from a tile to what it belongs to.
 fn leader_ink() -> Rgba {
     if view_look::new_look() { crate::theme::rgba(crate::theme::view().sketch.handle) } else { rgb(0xa8b2bb) }
@@ -6712,13 +6717,13 @@ impl PartStudioView {
             })
     }
 
-    /// The dimension labels in the sketch plane (`sketch_dims_in_plane`): glyph outlines at the 16 px label's size along
-    /// the sketch x / y, centred on the label's anchor, on the hover / selected box (27 px high, 4 px padding).
     /// Whether a part may lie under the open sketch.
     fn sketch_on_parts(&self) -> bool {
         self.display.bodies.iter().any(|b| !b.hidden)
     }
 
+    /// The dimension labels in the sketch plane (`sketch_dims_in_plane`): glyph outlines at the 16 px label's size along
+    /// the sketch x / y, centred on the label's anchor, on the hover / selected box (27 px high, 4 px padding).
     pub(super) fn sketch_dimension_fills(&self, cx: &App) -> Vec<noshape_render::overlay::WorldFill> {
         use super::shown_dims::{DIGIT_H, LABEL_ASC_PX};
         if !crate::overlay_labels::frame_sketch_labels() || !self.sketch_dims_in_plane(cx) {
@@ -6733,6 +6738,9 @@ impl PartStudioView {
         let glyphs = |t: &super::PlaneText, at: DVec3| t.polylines.iter().filter(|c| c.len() >= 3).map(|c| c.iter().map(|q| at + x * (q.x * asc) + y * (q.y * asc)).collect()).collect::<Vec<_>>();
         let mut out = Vec::new();
         let rim = view_look::label_rim().filter(|_| view_look::new_look() && self.sketch_on_parts());
+        let corner = if view_look::new_look() { f64::from(value_corner()) * wpp } else { 0.0 };
+        // A box's 1 px frame, its inner corners concentric with the outer ones.
+        let frame = |c: DVec3, hw: f64, hh: f64| vec![rounded(rect(c, hw, hh), corner), rounded(rect(c, hw - wpp, hh - wpp), corner - wpp).into_iter().rev().collect()];
         for PlacedDimension { cid, anchor, text, driving, configured, .. } in self.placed_dimension_labels(&data, cx) {
             if editing == Some(cid) {
                 continue;
@@ -6744,12 +6752,11 @@ impl PartStudioView {
             let marker_w = marker.as_ref().map_or(0.0, |(t, _)| t.width * asc + 4.0 * wpp);
             let (hw, hh) = (0.5 * (marker_w + rest.width * asc) + 4.0 * wpp, 13.5 * wpp);
             if configured {
-                out.push(fill(vec![rect(anchor, hw, hh), rect(anchor, hw - wpp, hh - wpp).into_iter().rev().collect()], configured_line()));
+                out.push(fill(frame(anchor, hw, hh), configured_line()));
             }
             if let Some(bg) = bg {
                 let edge = if configured { wpp } else { 0.0 };
-                let round = if view_look::new_look() { f64::from(crate::theme::view().tile.radius) * wpp } else { 0.0 };
-                out.push(fill(vec![rounded(rect(anchor, hw - edge, hh - edge), round)], bg));
+                out.push(fill(vec![rounded(rect(anchor, hw - edge, hh - edge), corner - edge)], bg));
             }
             let mut origin = anchor - x * (hw - 4.0 * wpp) - y * (0.5 * DIGIT_H * asc);
             if let Some((t, color)) = &marker {
@@ -6757,11 +6764,8 @@ impl PartStudioView {
                 origin += x * marker_w;
             }
             if bg.is_none() && let Some(rim) = rim {
-                for k in 0..8 {
-                    let (sin, cos) = (k as f64 * std::f64::consts::FRAC_PI_4).sin_cos();
-                    let off = (x * cos + y * sin) * (f64::from(view_look::SKETCH_RIM_PX) * wpp);
-                    out.push(fill(glyphs(&rest, origin + off), rgb(rim)));
-                }
+                let far = f64::from(view_look::SKETCH_RIM_PX) * wpp;
+                out.extend([(1.0, 1.0), (-1.0, 1.0), (-1.0, -1.0), (1.0, -1.0)].map(|(i, j)| fill(glyphs(&rest, origin + (x * i + y * j) * far), rgb(rim))));
             }
             out.push(fill(glyphs(&rest, origin), fg));
         }
@@ -6776,8 +6780,8 @@ impl PartStudioView {
             let (anchor, hw, hh) = (ed.frame.to_world(at), 0.5 * t.width * asc + 2.0 * wpp, 11.0 * wpp);
             let (hot, ink) = offset_label_colors(ed.offset_label_hot(&data.sketch));
             if let Some((bg, edge)) = hot {
-                out.push(fill(vec![rect(anchor, hw, hh), rect(anchor, hw - wpp, hh - wpp).into_iter().rev().collect()], edge));
-                out.push(fill(vec![rect(anchor, hw - wpp, hh - wpp)], bg));
+                out.push(fill(frame(anchor, hw, hh), edge));
+                out.push(fill(vec![rounded(rect(anchor, hw - wpp, hh - wpp), corner - wpp)], bg));
             }
             out.push(fill(glyphs(&t, anchor - x * (hw - 2.0 * wpp) - y * (0.5 * DIGIT_H * asc)), ink));
         }
@@ -6812,7 +6816,7 @@ impl PartStudioView {
                 // high, its centre 2 px below the value's (live2 dim-label-box-iso-1211: the line's band above it).
                 height: if in_plane { 23.0 } else { 27.0 },
                 pad_x: 4.0,
-                radius: 4.0,
+                radius: if view_look::new_look() { value_corner() } else { 4.0 },
                 background: bg.map(Into::into),
                 border: configured.then(|| configured_line().into()),
                 // Centred on the value as laid out (live hm1217-dim-look: on the dimension line's middle).
@@ -9882,7 +9886,7 @@ fn dimension_label_colors(ed: &SketchEditor, cid: noshape_sketch::ConstraintId, 
 fn ring_text(l: &mut noshape_render::overlay::Label, rim: u32, scale: f32) {
     let d = (view_look::SKETCH_RIM_PX * scale).round() as i32;
     let c = rgb(rim);
-    let around = [(-d, 0), (d, 0), (0, -d), (0, d), (-d, -d), (d, -d), (-d, d), (d, d)];
+    let around = [(-d, -d), (d, -d), (-d, d), (d, d)];
     let ring: Vec<_> = l.masks.iter().flat_map(|(m, at, _)| around.map(|(x, y)| (m.clone(), [at[0] + x, at[1] + y], [c.r, c.g, c.b, 1.0]))).collect();
     l.masks.splice(0..0, ring);
 }

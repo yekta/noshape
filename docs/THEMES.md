@@ -1759,7 +1759,7 @@ The tiles of a sketch's constraints.
 
 | Key | What it does | Light | Dark |
 |---|---|---|---|
-| `view3d.tile.radius` | Corner radius. | `5` |  |
+| `view3d.tile.radius` | Corner radius. | `radius.xs` |  |
 
 ### view3d.tile.idle
 
