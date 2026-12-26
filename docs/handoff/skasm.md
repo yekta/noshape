@@ -1,6 +1,6 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-26 23:00 UTC. Read docs/DECISIONS.md first; history (all states until 12-26 16:44) is in docs/handoff/archive/skasm.md.
+Updated 2026-12-26 23:55 UTC. Read docs/DECISIONS.md first; history (all states until 12-26 16:44) is in docs/handoff/archive/skasm.md.
 
 ## Now
 
@@ -8,16 +8,20 @@ Updated 2026-12-26 23:00 UTC. Read docs/DECISIONS.md first; history (all states 
   for live2's sharper take ("H", "HHHH").
 - **b13 = agent/skasm-b13 (worktree skasm-next), nineteen commits, head 0bc175a73e.** Its check is unit **skasm-j6** (ymini2, j5.txt; ticket 37869, set aside behind look's, psui's and core's by
   the owner's order: leave it): sketch, scene, render's labels, the UI tests it touches, clippy; a part is skipped (SKIPPED) after 40 minutes.
-- **agent/skasm-perp (worktree skasm-perp, on b13), five commits, head 2bfd853339.** Unit **skasm-pv** (vibe2, pv.txt): Perpendicular test, sketch 79 + 293, scene 721 + 11 and app-core are
-  green; left: uifew, sweep, clippy, the whole UI crate.
-- **agent/skasm-pcb (the same worktree, checked out there now, on perp), two commits: `git checkout agent/skasm-perp` before landing perp.**
-  1. Finish flex PCB model unfolds the part (std's Unfold only marks the bends, our rebuild ignored the marks: "Unfold all" left it folded, c2-cov2-flex-pcb; `finish_pcb` in std_route.rs runs our
-     own Unfold first). Test `finish_flex_pcb_unfolds_the_part_as_live` with live's numbers; unit **skasm-pcb** runs it after pv (pcb.txt).
-  2. The translator took the wrong half of a split circle (same area; 74d3d6's Extrude 9, 16.8 cm3 off, and what hangs on it): `regions_elsewhere` in ops/src/parity.rs compares the box too. Test
-     `a_half_ring_is_the_half_at_lives_place`; unit **skasm-pcr** runs parity:: after that (pcr.txt).
-- **Takes for b13 and perp at once:** unit **skasm-tk** (tk.txt) waits for pv's "uifew rc" line, copies the UI test program to vibe2 ~/keep/skasm/ui-perp and plays y28.lst (3,709 now, with live2's two
-  pardist takes) in 48 parts to vibe2 ~/tmp/skasm/tk/o; "fp DONE" ends it. It pauses itself above load 60. Compare with e9.res and ec-unl.res (cv.py). Takes "partly played" there go further now: judge
-  those apart. Look at sketch-offset*, sc183-chamfer-drag, sk37-linear-pattern-then-dim-edit, sk38-linear-*, every value in a tilted view.
+- **agent/skasm-perp (worktree skasm-perp, on b13), five commits, head c2ef75c02d.** skasm-pv's run is read: sketch, scene, app-core and clippy green; three tests of this branch were red and are fixed:
+  the rim test used the tilted start view; the Dimension tool's wider box took a polygon's construction circle (hm1223-polyscan s121: only drawn-solid rims have the box now, construction rims keep the
+  true distance); std's opSweep handed on a solid that meets itself (sw210-reverse-chain s14: refused now on straight paths, as the Sweep feature does). The first takes showed that the Perpendicular
+  rule never ran in the app, only in a regeneration: `solve_after_constraint` places the second line itself. It calls `turn_onto_new_perpendicular` first now, with a test through that path.
+- **agent/skasm-pcb (the same worktree, checked out there now, on perp), three commits, head b306875448: `git checkout agent/skasm-perp` before landing perp.**
+  1. Finish flex PCB model unfolds the part (std's Unfold only marks the bends, our rebuild ignored the marks; `finish_pcb` in std_route.rs). Test `finish_flex_pcb_unfolds_the_part_as_live`.
+  2. The translator took the wrong half of a split circle (74d3d6's Extrude 9): `regions_elsewhere` in ops/src/parity.rs. Test `a_half_ring_is_the_half_at_lives_place`.
+  3. Parallel turns the free one of two lines where the later drawn is held at an end (hm1226-tie-paron s53, both takes; ours turned the held one).
+- **Unit skasm-pwx (vibe2, pwx.txt) tests all of it:** sketch, scene, sweep + flex PCB (noshape-model), the UI tests it touches, COPIED (the UI test program to ~/keep/skasm/ui-pwx), parity::, the whole
+  UI crate, the whole model crate, clippy; PWXDONE.
+- **Takes:** unit **skasm-tk** plays all 3,709 on the build before those fixes (vibe2 ~/tmp/skasm/tk/o; `bash /root/tmp/skasm/cmp1.sh` compares what is there with the two baselines). Of the first 774
+  only hm1226-tie-perpadd, -perpfar and -paron differ anew (fixed since) and ev1212-bool-union s101 (a click 6 px from a centre in a tilted view, the player's layout). Then unit **skasm-tk2** (tk2.txt)
+  plays on the fixed build every take that didn't match and the 321 with Parallel, Perpendicular or Dimension on a circle (y29.lst, y30.lst) and writes f3.res. Look at sketch-offset*,
+  sc183-chamfer-drag, sk37-linear-pattern-then-dim-edit, sk38-linear-*, every value in a tilted view.
 - **Running, don't start again:** also skasm-tz (spark, tz2.txt: scissor-lift's second opening after the fix; before 25.6 s with a full store, 29 s without; report to the lead at once), skasm-nf (spark,
   nf.txt: the store test must fail without the fix), skasm-labq (vibe2, lab/app2.txt; asm-spline-revolute-pin-to-fillet-arc-ok and -fastened-block-to-fillet-edge-ok added for ASM-FASTENED-EDGE-ORIENTATION),
   skasm-rs (ymini, rs.txt: 1dc32b and eight c2-* models left). skasm-b17 (spark) is set aside by the owner's order: leave it.
@@ -28,7 +32,8 @@ Updated 2026-12-26 23:00 UTC. Read docs/DECISIONS.md first; history (all states 
     the 3 mm rim and fails: `distance_one_faces` in detail.rs; the disc is two regions (circle with a hexagon in it) plus an Add. Grid asked of live2 (relay 23:33); core's or mine when it's in.
   - 74d3d6: L-joint's Fillet 2 (3 mm: 41 faces for 49, 17 mm3) is core's. The rest hangs on Extrude 9's half ring; run 74d3d6 again with skasm-pcb's fix (rs-m.sh, only that studio, one ticket on ymini
     after skasm-rs), then see Extrude 24 (three-point Plane 1 leans by 1.3 degrees), Extrude 32 (its text's whole region is taken for live's pieces) and Fillet 10.
-  - 1dc32b: read when rs.txt has it; Fillet 2 should go from 162.188 mm3 too much to about -5.771. Then tell core all of it in one message.
+  - Core has f0eedd's Fillet 3 and Fillet 2, its two Lofts and 74d3d6's Fillet 2 (message 23:52, with the documents).
+  - 1dc32b: read when rs.txt has it; Fillet 2 should go from 162.188 mm3 too much to about -5.771.
 - App replays so far (green main): cp465-paste-*, cp465p-*, tr185-dim-line, sw148-chain, ex135-fixed-part and -rotation match; sw210-reverse-chain is fixed in skasm-perp; tr171-default-jsdrag-empty can't
   be replayed. By the rest close or work on ASM-MATE-DRAG-433, EXPLODE-TRIAD-DRAG, ASM-INSERT-TWO-CLICKS, DEPTH-0750, SKETCH-LINE-FROM-EDGE-VERTICAL.
 - live2 still to come: parpast t2, chadrag t2, "H" and "HHHH", a line's end and a corner, the chamfer grid. Relay /root/lead-scratch/relay/live2-c153-0750.md; REQUESTS.md is closed.
