@@ -1,35 +1,31 @@
-# design: current state (2026-12-26 19:47 UTC)
+# design: current state (2026-12-26 20:45 UTC)
 
-## STATE 19:47 UTC (wins over everything below)
+## STATE 20:45 UTC (wins over everything below)
 
-- **Lead's order (19:3x)**: 1. the rail fix with the split buttons: green -> land at once, queue by 22:00, sha to qa and lead. 2. No line touches a card: every divider that reaches its
-  card's edge, on all screens, listed by measuring and fixed in the shared component (history and compare are look's). 3. One token for the window's outer margin, 12 px everywhere:
-  it is `shell.side` (= 12 already); look moves Documents (8 px today) onto it. 4. The two dead gaps (P3 NEW-LOOK-TWO-DEAD-GAPS, places in TICKETS.md). 5. The real ones of the 22. 6. Typed values.
-- **To land: `c3048d33f3`** (`agent/design-open` = parked/design-open, worktree design-ui, 4 commits, rebased on `fc1e6033ec`; the look switch below it is on main, `63ff2eb39a`).
-  Rail: `rail_top()`, `toolbar_slot`, `toolbar_room` in ui/src/shell.rs, `toolbar_over_rail` in workspace.rs; test `workspace_tests::opening_a_left_panel_moves_no_rail_button`.
-  Unit `design-rail` (ymini, ticket 95958, next there; its copy is this commit) -> `/root/design-scratch/rail.out`, `da2.log`: clippy, that test, all ui crates', the app's and ops' tests, guard.
-  Unit `design-pxop` (spark's slot) -> `pxop.out`: rail pictures at 200 % -> `/root/design-scratch/op2/{light,dark}/{op-rail,ver-branches-panel,ver-compare-assembly}/`, then Classic of
-  `ringsw` against `ringop` (16 scenes; ringsw is the switch's app on an older main, so differences in sketches or trees can be main's).
-  Green: `touch -c` the changed files, `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` in the background from design-ui.
-- **Lines and typed looks = `agent/design-typed`** (= parked/design-after2, worktree design-typed, on `c3048d33f3`), NOT compiled. New: `line_under` / `line_over` (ui/src/lib.rs: in the new
-  look a line 8 px short of both edges, Classic's border as before), used by `pane_head`, `page_foot`, `measure_foot` and about 45 heads, feet and rows on the screens; the chooser's line above
-  Import... is gone (Import is an item of its own). `tools/ui-parity/dividers.py <folder>` lists every line that reaches its card's edge; it needs an app that writes all four sides of a border
-  (`ui_script.rs` `shapes`, same branch). Unit `design-tyapp` builds that app on spark (-> `ringty.log`, `tyapp.out`; `~/tmp/design/ringty`; waits behind skasm-next's build). Then: fix errors,
-  run `swop.sh`'s ten groups with `ringty` through the slot, `dividers.py heights`, fix what is left (also vertical lines and table frames), light and dark pictures, count to the lead.
-  "Revert to drawing..." in the sheet panel (drawing_styles.rs, foot = `page_foot`) is covered by the shared foot: check it in a picture.
-  Lines not moved over on purpose: tab rows (`page_tabs`, `tabs_at` have none), `side_header`, `side_footer`, `side_keys`, table grids and cells.
-  Unit `design-typed` (ymini2, ticket 34713, set aside by the lead; its copy is up to date but for DESIGN.md) -> `dt1.log`, `dt1.out`: clippy and tests of this branch, not covered by 95958.
-- **The 22 surfaces left** (36 before, none from the commit to land; spark `~/tmp/design/pop-heights.txt`). Mine: chooser's list without Import (1 px under its last row), inspection's second select 2 px
-  too far right (`cell(166.)`), `vs-insert-all-help` (12 around 8 + 2) and its button pair, performance panel's rows (1 px), custom toolbar's popup (0), camera panel's menu (1), graphics preferences'
-  Reset (2). Look's: Documents page, FeatureScript notices' header, history's header buttons. Not real: Measure button behind the Styles / MBD panel, notes' 20 px sign.
-- Pictures at 200 % looked at (split button, dark menu's hover: right): `/root/lead-scratch/design/{split-open,menu-hover}-{light,dark}.png`. Still to make: worst corners before/after (before: spark `heights-before`).
-- qa: the dark menu's hover is closed; it wants the rail fix's sha once on main. look's three (S toolbar in dark, compare slider, mouse table) land with its `68a99a750b`: over it keep my `quick.rs`, drop look's `form_ground` line.
-- **On main**: screens `cd9c41bf61`, look switch `63ff2eb39a`. Copies of design-switch removed (vibe2, ymini, worktree); spark `~/agents/design-switch` is left to remove.
-  Switch, known gaps: a mistake in an own theme shows only in the bell and in red on the page; Mac window buttons keep their place until a window is opened anew; a font that isn't installed isn't reported.
-- Typed values left (2,026): sketch.rs 89, workspace.rs 63, select_item.rs, drawing_drawprops.rs 44, assembly_view.rs 42, assembly_panels.rs 40; `app/src/ui_script.rs` (32) is no look: a named rule. Look's crates about 600.
-  Needs a Classic compare and pictures. Tools: `guard2/list.sh <tree>`, `guard2/s.py KIND REGEX [n]`, `newroles.py` + `addroles.py`, `roleize.py`, `lens.py <tree> [--go]`.
-- `cxu.sh <host> <log> '<cmd>'` runs a cargo command on worktree design-ui; `opapp.sh` / `tyapp.sh` build the app of design-ui / design-typed on spark; `swop.sh`, `opic.sh` measure and picture.
+- **Lead's orders (20:25, 20:40)**: 1. P0 NEW-LOOK-SWITCH-EMPTIES-VIEW on main by 23:30, on its own; if by 22:45 it won't be ready, land instead a small change that takes the Look choice out of
+  Preferences (NOSHAPE_THEME stays) and tell the lead. Sha to qa and the lead. 2. The rail fix by 22:15, else it is a known fault in the notes; sha to qa, look, lead. 3. Typed values and lines: next cut,
+  checked on spark, not on ymini tonight; the list of lines that touch a card to the lead when measured. ymini2 is down since 20:03. Spark tonight: qa until 21:00, look (15 min), my app
+  (ticket 3164639, unit `design-opapp`), my switch takes (`design-sw1`); my other jobs there wait: start nothing again. If the fix's code changes after the build starts: build again, tell the lead.
+- **P0 = `06b0c6f1`** (worktree design-view, parked/design-view): QUEUED 20:36, second behind look-pages. Cause: a window's root kept the opaque ground of the look it was opened in, over all that is painted
+  behind it. `os_menu.rs`: the root has no ground, `MenuLayer::render` paints it by the look in effect. Test `theming_tests::nothing_covers_an_open_documents_view_after_a_switch`.
+  Unit `design-p0` (ymini, -> `p0.out`, `p0.log`): the test with the fix, without it (must fail), with it; the app's tests; clippy of all. Copy = the rail branch before its rebase.
+  Unit `design-sw1` (spark) -> `sw1.out`, pictures `sw1/out`: qa's seven takes, light and dark (`sw1/lanes.py`).
+- **Rail fix = parked/design-open `be1448ad0b`** (worktree design-ui, `agent/design-open`), rebased on look's queued `293d9b2816` with the P0 commit below its last one (drops out once that is on main). Clippy and tests of
+  all ui crates and ops were clean on ymini (unit design-rail, before the rebase); the app's own tests run in `design-p0`. When look's and the P0 are on main: `git fetch`, rebase, `touch -c`, land.sh in the background.
+  Unit `design-pxop` (spark, set aside by the lead) -> rail pictures at 200 % (`op2/`) and Classic of `ringsw` against `ringop`.
+- **Next cut = parked/design-after2** (worktree design-typed, `agent/design-typed`), rebased on the rail branch; where look and I met look's side was taken, but for the S toolbars (`quick.rs`). NOT compiled since the rebase.
+  In it: typed looks to roles and steps (guard 11,920 -> 2,146), lines short of their card (`line_above` / `line_below(part, own)` where Classic draws its own colour; look's `line_over` / `line_under(row)`; ends = `row.side + space.sm`),
+  the two dead gaps (P3 NEW-LOOK-TWO-DEAD-GAPS), four uneven corners, P2 NEW-LOOK-DARK-DIMENSION-BUTTON (`on_paper`), `tools/ui-parity/dividers.py`.
+  To do: clippy and tests on a Mac, Classic compare (material, linestyle, drawing properties, section, crop, note, pattern menu, custom table, feature filter, config, Variable Studio, Insert, mate, S toolbars, chooser, relation, all
+  heads and feet), 200 % pictures light and dark, land. Unit `design-tymeas` (spark, set aside) measures the heights and lines of `ringty` (built 20:20 from the branch before the rebase) -> `tymeas.out`, `dividers.txt`.
+- Of the 22 uneven surfaces four were real and are fixed; look's: Documents page, FeatureScript notices' header, history's header buttons (32 at 2). The rest isn't real (what stands behind, groups without a fill).
+- Still to make: worst corners before/after (before: spark `heights-before`). Old look left, to look at: Mirror strategy's table (`ms-row`), Material's values each underlined, folders' guide lines.
+- P3 LOOK-SWITCH-ROW-HOVER-STAYS: later. Switch, known gaps: a mistake in an own theme shows only in the bell and in red on the page; Mac window buttons keep their place until a new window; a missing font isn't reported.
+- Typed values left, most: sketch.rs 89, workspace.rs 63, select_item.rs, drawing_drawprops.rs 44, assembly_view.rs 42, assembly_panels.rs 40; `app/src/ui_script.rs` (32) is no look: a named rule. Look's crates about 600.
+  Tools: `guard2/list.sh <tree>`, `guard2/s.py KIND REGEX [n]`, `newroles.py` + `addroles.py`, `roleize.py`, `lens.py <tree> [--go]`, `ours.py` (conflicts take HEAD's side).
+- `cxu.sh <host> <log> '<cmd>'` runs a cargo command on worktree design-ui; `opapp.sh` / `tyapp.sh` build the apps of design-ui / design-typed on spark; `swop.sh`, `opic.sh`, `tymeas.sh` measure and picture.
   Pictures in a heights folder are offset: the window stands at (242,49) of the 1920 px screen. ymini's `agents/design-ui` target is 60 GB: clear it when the full tests are through.
+- On main: screens `cd9c41bf61`, look switch `63ff2eb39a`. spark `~/agents/design-switch` is left to remove.
 
 ## SCREENS: state 12:24 UTC (wins over what follows; at 12:50 mc8 is clean and apps8 has BUILT both apps, the rest still waits)
 
