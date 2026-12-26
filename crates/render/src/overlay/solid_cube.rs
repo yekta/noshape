@@ -206,6 +206,21 @@ fn arrow_polys(arrow: Arrow) -> Vec<Vec<DVec2>> {
     vec![band, rounded(&head, 1.2)]
 }
 
+/// An axis from `a` to `b` (px) with round ends, in device px; one straight across or up the screen covers whole pixels.
+fn bar(a: DVec2, b: DVec2, dpr: f64) -> Vec<DVec2> {
+    let (mut a, mut b, mut width) = (a * dpr, b * dpr, f64::from(AXIS_WIDTH) * dpr);
+    for i in 0..2 {
+        if (a[i] - b[i]).abs() < 0.01 {
+            width = width.round();
+            let edge = (a[i] - width / 2.0).round() + width / 2.0;
+            (a[i], b[i]) = (edge, edge);
+        }
+    }
+    let along = (b - a).normalize_or(DVec2::X) * (width / 2.0);
+    let end = |p: DVec2, out: DVec2| (0..=8).map(move |k| p + DVec2::from_angle(f64::from(k) * std::f64::consts::PI / 8.0).rotate(DVec2::new(out.y, -out.x)));
+    end(b, along).chain(end(a, -along)).collect()
+}
+
 /// How strongly an axis letter at `p` shows (0 to 1): not at all once the cube covers half of it.
 fn letter_shown(rotation: DQuat, outline: &[DVec2], eye: DVec3, p: DVec3) -> f32 {
     let covers = (0..8).filter(|k| {
@@ -273,10 +288,13 @@ pub(super) fn build(cube: &ViewCube, c: &SolidColors, rotation: DQuat, dpr: f32,
 
     let outline = silhouette(inv, 0.0);
     let covered = |p: DVec2| point_in_poly(p, &outline);
-    for (a, b, axis, hidden) in axis_runs_with(rotation, covered) {
-        if !hidden {
-            out.stroke(at(a), at(b), AXIS_WIDTH, c.axes[axis], dpr);
-        }
+    let runs = axis_runs_with(rotation, covered);
+    for &(a, b, axis, _) in runs.iter().filter(|(a, b, _, hidden)| !hidden && a.distance(*b) > f64::from(AXIS_WIDTH)) {
+        // Its round end stops at the cube where the cube hides the rest.
+        let step = (b - a).normalize() * f64::from(AXIS_WIDTH) / 2.0;
+        let cut = |p: DVec2| runs.iter().any(|r| r.3 && r.2 == axis && (r.0.distance(p) < 0.01 || r.1.distance(p) < 0.01));
+        let (a, b) = (if cut(a) { a + step } else { a }, if cut(b) { b - step } else { b });
+        out.fill_exact(&[bar(at(a), at(b), f64::from(dpr))], c.axes[axis]);
     }
     if let Some(labels) = &cube.axis_labels {
         let eye = rotation * DVec3::Z;
@@ -415,6 +433,25 @@ mod tests {
             let inv = Camera::rotation_for(view).inverse();
             let (u, v) = face_axes(n);
             assert!((inv * u).distance(DVec3::X) < 1e-9 && (inv * v).distance(DVec3::Y) < 1e-9, "{name}");
+        }
+    }
+
+    /// An axis is as wide all along: smooth on a slant, whole pixels when it runs straight across or up the screen.
+    #[test]
+    fn an_axis_is_an_even_line() {
+        for dpr in [1.0, 2.0] {
+            let straight = bar(DVec2::new(10.3, 20.4), DVec2::new(50.3, 20.4), dpr);
+            let (lo, hi) = straight.iter().fold((f64::MAX, f64::MIN), |(lo, hi), p| (lo.min(p.y), hi.max(p.y)));
+            assert!((lo - lo.round()).abs() < 1e-9 && (hi - hi.round()).abs() < 1e-9 && hi > lo, "{lo} to {hi} at {dpr}");
+            let (a, b) = (DVec2::new(10.3, 20.4), DVec2::new(50.3, 43.1));
+            let slant = bar(a, b, dpr);
+            for t in [0.1, 0.35, 0.62, 0.9] {
+                let (mid, across) = (a.lerp(b, t) * dpr, (b - a).normalize().perp());
+                let half = f64::from(AXIS_WIDTH) * dpr / 2.0;
+                for side in [-1.0, 1.0] {
+                    assert!(point_in_poly(mid + across * side * (half - 0.05), &slant) && !point_in_poly(mid + across * side * (half + 0.05), &slant));
+                }
+            }
         }
     }
 
