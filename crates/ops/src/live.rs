@@ -410,6 +410,12 @@ mod tests {
         drop(server);
         assert!(!info.exists());
         assert_eq!(rx.recv_timeout(Duration::from_secs(5)), Err(std::sync::mpsc::RecvTimeoutError::Disconnected), "the thread's request handler is dropped");
-        assert!(TcpStream::connect_timeout(&(std::net::Ipv4Addr::LOCALHOST, port).into(), Duration::from_secs(1)).is_err(), "the port is closed");
+        // (A program another test starts at that moment holds a copy of the socket until it runs: a few ms.)
+        let answers = || TcpStream::connect_timeout(&(std::net::Ipv4Addr::LOCALHOST, port).into(), Duration::from_secs(1)).is_ok();
+        let end = std::time::Instant::now() + Duration::from_secs(5);
+        while answers() && std::time::Instant::now() < end {
+            std::thread::sleep(Duration::from_millis(2));
+        }
+        assert!(!answers(), "the port is closed");
     }
 }
