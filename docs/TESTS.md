@@ -60,6 +60,8 @@ Measured: noshape-model's test build cold 188 s, unchanged 7 s, after a one-line
 tools/tiers/rb.sh cargo test -p noshape-brep --lib
 tools/tiers/rb.sh --get noshape cargo build -p noshape   # then run $CARGO_TARGET_DIR/debug/noshape here
 ```
+After a change of branch in a worktree its copy on a Mac can keep an old build of a crate, a vendored one too ("no method `tooltip_shown`" in
+gpui): start the remote command with `find crates vendor -name "*.rs" -exec touch -c {} +` (psui 12-26).
 Heavy jobs (replay corpora, long probes, sweeps) run there too, through `~/bin/slot`: vibe2 has 16 cores and 30 GB of
 memory, vibex6, vibex7 and vibex8 8 cores and 29 GB each. vibe2 also runs the land queue, vibex6 main's watcher.
 
