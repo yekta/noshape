@@ -14,3 +14,5 @@ docs/parity/SCORE.md merge=union
 docs/TICKETS.md merge=union
 # The MCP server's instructions are the same text on every OS (a Windows checkout's CRLF adds a character a line).
 crates/cli/src/mcp_instructions.md text eol=lf
+# docs/THEMES.md holds these files' text (a Windows checkout's CRLF made its test fail).
+crates/theme/themes/*.toml text eol=lf
