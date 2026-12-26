@@ -920,7 +920,7 @@ impl BoxClick {
 
 /// A press and where the pointer was half a second later, in the view's pixels: still by the press, it is a long one,
 /// whatever it does after (live2 hm1225-boxhold2, -boxspeed: 10 px ignored, 12 not, in x and y apart). A dragged entity's
-/// has to be nearer (live2 hm1225-slowcreep: 2 px ignored, 8 not).
+/// has to be nearer (live2 hm1225-slowcreep, both takes: 5 px ignored 4 times of 6, 8 px 2 of 6, 10 px never).
 #[derive(Clone, Copy, Debug)]
 pub struct PressHold {
     at: DVec2,
@@ -932,7 +932,7 @@ pub struct PressHold {
 impl PressHold {
     const TIME: Duration = Duration::from_millis(500);
     const BOX_PX: f64 = 11.0;
-    const DRAG_PX: f64 = 4.5;
+    const DRAG_PX: f64 = 7.0;
 
     pub fn new(at: DVec2, now: Instant) -> Self {
         Self { at, since: now, last: at, gone: None }
@@ -23629,7 +23629,7 @@ mod tests {
             assert_eq!(hold.is_long(), long, "{path:?}");
         }
         // hm1225-slowcreep: a point pulled at one even speed.
-        for (px, long) in [(0.0, true), (2.0, true), (8.0, false), (15.0, false)] {
+        for (px, long) in [(0.0, true), (2.0, true), (5.0, true), (8.0, false), (10.0, false), (15.0, false)] {
             assert_eq!(held(&[(490, px, 0.0), (1000, 60.0, 0.0)]).within(PressHold::DRAG_PX), long, "{px} px");
         }
     }
