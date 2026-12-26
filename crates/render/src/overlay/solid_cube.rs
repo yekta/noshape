@@ -38,9 +38,11 @@ const FILL: DVec3 = DVec3::new(1.0, 0.3, 0.5);
 /// middle, px: where the face's own patch ends, and where the pieces along its edges begin. They overlap, and so do the
 /// corners' caps ([`cap`]): only one is ever lit.
 const FACE_END: f64 = 0.75 * HALF_EDGE;
-const EDGE_FROM: f64 = 0.66 * HALF_EDGE;
+const EDGE_FROM: f64 = 0.69 * HALF_EDGE;
 /// How far an edge's piece runs along it, from its middle.
 const EDGE_END: f64 = 0.9 * HALF_EDGE;
+/// The longest a face's name gets, in half edges: 2 px short of the pieces along the edges beside it.
+const NAME_WIDTH: f64 = 1.18;
 /// The radius of their corners.
 const LIT_ROUND: f64 = 2.5;
 /// The least an edge shows of itself to light, px².
@@ -52,10 +54,10 @@ const AXIS_WIDTH: f32 = 1.5;
 /// An axis letter's radius, px.
 const LETTER: f64 = 5.0;
 
-/// The size of a face's name `width` em wide ([`super::view_cube::face_label`]): readable at 100 %, a long one smaller so
-/// it stays on the face's patch.
+/// The size of a face's name `width` em wide ([`super::view_cube::face_label`]): Classic's, a long one smaller, so it stays
+/// clear of what lights along the face's edges.
 pub fn name_size(width: f64) -> f64 {
-    (2.0 * FACE_END / HALF_EDGE * 0.94 / width).min(0.5)
+    (NAME_WIDTH / width).min(super::view_cube::NAME_SIZE)
 }
 
 fn mix(a: Rgba, b: Rgba, t: f32) -> Rgba {
@@ -574,23 +576,36 @@ mod tests {
         }
     }
 
-    /// The names' ink is the same whatever lights beside or under them: here all but them is white.
+    /// The names' ink is the same whatever lights beside or under them (here all but them is white), and 2 px stay free
+    /// between a name and what lights along an edge.
     #[test]
     fn names_stay_whole() {
         let white = [1.0; 4];
         let colors = SolidColors { body: white, shade: 0.0, outline: white, label: [0.0, 0.0, 0.0, 1.0], hover: [1.0, 1.0, 1.0, 0.5], hover_strong: white, arrow: white, axes: [white; 3], ..COLORS };
-        // As long as "Bottom", the longest: three strokes, and spots all over them.
-        const WIDTH: f64 = 3.8;
-        let on_face = |n: [i8; 3], strokes: &[Vec<DVec2>]| face_label(n, WIDTH, name_size(WIDTH), strokes);
-        let strokes = [0.0, 1.75, 3.5].map(|x| [(0.0, 0.0), (0.3, 0.0), (0.3, 0.72), (0.0, 0.72)].map(|(u, v)| DVec2::new(x + u, v)).to_vec());
-        let dots = [0.0, 1.75, 3.5].map(|x| (0..24).map(|i| DVec2::new(x + 0.03 + f64::from(i % 4) * 0.08, 0.06 + f64::from(i / 4) * 0.12)).collect());
-        let names: Vec<_> = FACES.map(|(n, _)| (n, std::sync::Arc::new(on_face(n, &strokes)))).into();
+        // Each name's width and where its ink starts and ends along it, em: a stroke at both ends and in the middle, and
+        // spots all over them.
+        const NAMES: [(f64, f64, f64); 6] = [(2.709, 0.079, 2.663), (2.457, 0.079, 2.439), (2.015, 0.079, 1.970), (2.605, 0.079, 2.560), (1.945, 0.031, 1.892), (3.801, 0.079, 3.735)];
+        const LOW: f64 = -0.25;
+        const HIGH: f64 = 0.78;
+        let on_face = |n: [i8; 3], ink: &dyn Fn(f64) -> Vec<DVec2>| {
+            let (width, from, to) = NAMES[FACES.iter().position(|f| f.0 == n).unwrap()];
+            face_label(n, width, name_size(width), &[from, (from + to) / 2.0 - 0.15, to - 0.3].map(ink))
+        };
+        let stroke = |x: f64| [(0.0, 0.0), (0.3, 0.0), (0.3, 0.72), (0.0, 0.72)].map(|(u, v)| DVec2::new(x + u, v)).to_vec();
+        let dots = |x: f64| (0..24).map(|i| DVec2::new(x + 0.03 + f64::from(i % 4) * 0.08, 0.06 + f64::from(i / 4) * 0.12)).collect();
+        // The strokes' sides, as far down and up as letters go.
+        let sides = |x: f64| (0..=20).flat_map(|i| [x, x + 0.3].map(|x| DVec2::new(x, LOW + (HIGH - LOW) * f64::from(i) / 20.0))).collect();
+        let names: Vec<_> = FACES.map(|(n, _)| (n, std::sync::Arc::new(on_face(n, &stroke)))).into();
         let classic = super::super::CubeColors { face: white, frame: white, highlight: white, label: white, axes: [white; 3] };
         let mut crossed = 0;
         for (k, rotation) in views().into_iter().enumerate() {
             let inv = rotation.inverse();
-            let readable = FACES.into_iter().filter(|(n, _)| (inv * CubeCell(*n).dir()).z > 0.3);
-            let spots: Vec<DVec2> = readable.flat_map(|(n, _)| on_face(n, &dots).concat()).map(|q| (inv * q).truncate()).collect();
+            let seen = |ink: &dyn Fn(f64) -> Vec<DVec2>, least: f64| -> Vec<DVec2> {
+                let faces = FACES.into_iter().filter(|(n, _)| (inv * CubeCell(*n).dir()).z > least);
+                faces.flat_map(|(n, _)| on_face(n, ink).concat()).map(|q| (inv * q).truncate()).collect()
+            };
+            // (A face turned further than that is nearly edge-on: its name has faded to less than half.)
+            let (spots, letters) = (seen(&dots, 0.3), seen(&sides, 0.15));
             let ink = |hover: Option<CubeCell>| -> Vec<f32> {
                 let cube = ViewCube { origin: [0.0; 2], hover, face_labels: names.clone(), axis_labels: None, colors: classic, solid: Some(colors) };
                 let mut out = OverlayDraw::default();
@@ -603,14 +618,17 @@ mod tests {
             let cells: std::collections::HashSet<CubeCell> = grid.filter_map(|p| lit_at(rotation, p)).filter(|c| Arrow::of(*c).is_none()).collect();
             for cell in cells {
                 let shape = lit(inv, cell.0);
-                let beside_a_face = cell.0.iter().filter(|x| **x != 0).count() > 1;
+                if cell.0.iter().filter(|x| **x != 0).count() == 2 {
+                    let clear = letters.iter().map(|p| distance(*p, &shape)).fold(f64::MAX, f64::min);
+                    assert!(clear >= 2.0, "view {k}, {cell:?} lights {clear:.2} px from a name");
+                }
                 for ((p, was), now) in spots.iter().zip(&idle).zip(ink(Some(cell))) {
                     assert!((was - now).abs() < 1e-3, "view {k}, {cell:?}: a name's ink at {p} goes from {was} to {now}");
-                    crossed += usize::from(beside_a_face && point_in_poly(*p, &shape));
+                    crossed += usize::from(point_in_poly(*p, &shape));
                 }
             }
         }
-        assert!(crossed > 20, "no edge or corner lights under a name ({crossed} spots)");
+        assert!(crossed > 20, "nothing lights under a name ({crossed} spots)");
     }
 
     /// The cube, its arrows and axes stay inside the widget (its middle lies 1 px low, and the outline is soft).
@@ -637,7 +655,7 @@ mod tests {
 
     #[test]
     fn a_name_stays_on_the_flat_part_of_its_face() {
-        assert_eq!(name_size(2.6), 0.5);
+        assert_eq!(name_size(2.6), super::super::view_cube::NAME_SIZE);
         for width in [1.9, 2.6, 3.65, 4.8] {
             assert!(width * name_size(width) < 2.0 * (1.0 - BEVEL / HALF_EDGE));
         }
