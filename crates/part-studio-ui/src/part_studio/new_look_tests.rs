@@ -3,6 +3,8 @@
 use super::feel::gpu_pointer;
 use super::hover_matrix::{Matrix, matrix_studio};
 use super::*;
+use gpui_kit::component::v_flex;
+use gpui_kit::{Context, MouseButton, VisualTestContext, point};
 use noshape_theme::Color;
 
 /// Whether this is a theme's own run; else it starts `test` in one for each new theme.
@@ -203,34 +205,54 @@ fn tools_cut_off(cx: &mut TestAppContext, window: AnyWindowHandle, from: usize, 
 }
 
 #[gpui::test]
-fn the_tool_search_keeps_the_cards_margin(cx: &mut TestAppContext) {
-    if !in_theme("the_tool_search_keeps_the_cards_margin") {
+fn every_box_of_the_part_studio_stands_on_the_scale(cx: &mut TestAppContext) {
+    if !in_theme("every_box_of_the_part_studio_stands_on_the_scale") {
         return;
     }
-    let (window, view) = part_studio(cx, "new-look-tool-search");
-    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.toggle_palette(w, cx))).unwrap();
+    let (window, view, _, _) = block_part(cx, "new-look-scale");
+    // The app gives the library's menus and tooltips our look at its start.
+    cx.update(|cx| {
+        let theme = gpui_kit::component::Theme::global_mut(cx);
+        (theme.menu, theme.tip) = (Some(noshape_ui::popup_menu_look()), Some(crate::os_menu::plain_tip()));
+    });
+    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap);
     draw(cx, window);
-    gpui_kit::VisualTestContext::from_window(window, cx).simulate_input("fil");
+    ruler.measure_hovered(cx, window, "the window", draw);
+    for ty in noshape_model::features::all().filter(|f| f.id != "sketch") {
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature(ty.id, w, cx))).unwrap();
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+        draw(cx, window);
+        ruler.measure(cx, window, ty.id);
+        if ["extrude", "hole", "fillet", "circularPattern", "mateConnector", "sheetMetalStart"].contains(&ty.id) {
+            ruler.measure_hovered(cx, window, ty.id, draw);
+        }
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.cancel_edit(w, cx))).unwrap();
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    }
+    ruler.measure_tools(cx, window, draw);
+    ruler.measure_menus(cx, window, draw);
+    cx.update(|cx| view.update(cx, |v, cx| v.ui.regen_paused = v.studio(cx).cloned()));
     draw(cx, window);
-    let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
-    let (popup, info) = (vcx.debug_bounds("tool-search").expect("the popup"), vcx.debug_bounds("tool-search-info").expect("what the first tool does"));
-    let width = cx.update_window(window, |_, w, _| w.viewport_size().width).unwrap();
-    assert_eq!(width - popup.right(), px(noshape_ui::pane_margin()), "from the window's edge");
-    assert_eq!(popup.right() - info.right(), px(noshape_ui::t().form.pad), "the text inside the popup");
+    ruler.measure_hovered(cx, window, "paused regeneration", draw);
+    ruler.assert_on_scale();
 }
 
-/// GPUI stops the app when a button is given a second hover style.
 #[gpui::test]
-fn section_view_and_flatten_open(cx: &mut TestAppContext) {
-    if !in_theme("section_view_and_flatten_open") {
+fn every_box_of_an_open_sketch_stands_on_the_scale(cx: &mut TestAppContext) {
+    if !in_theme("every_box_of_an_open_sketch_stands_on_the_scale") {
         return;
     }
-    let (window, view) = part_studio(cx, "new-look-section-flatten");
-    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.open_section_dialog(w, cx))).unwrap();
+    let (window, _view) = sketch_with(cx, "new-look-sketch-scale", Tool::CornerRect);
+    // The app gives the library's menus and tooltips our look at its start.
+    cx.update(|cx| {
+        let theme = gpui_kit::component::Theme::global_mut(cx);
+        (theme.menu, theme.tip) = (Some(noshape_ui::popup_menu_look()), Some(crate::os_menu::plain_tip()));
+    });
+    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap);
     draw(cx, window);
-    assert!(view.read_with(cx, |v, _| v.section_dialog_state().is_some()), "Section view is open");
-    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.open_flatten(w, cx))).unwrap();
-    draw(cx, window);
+    ruler.measure_hovered(cx, window, "the sketch", draw);
+    ruler.measure_tools(cx, window, draw);
+    ruler.assert_on_scale();
 }
 
 /// A view's picture, painted at the back of an app window.
@@ -257,4 +279,103 @@ fn nothing_covers_a_picture_at_the_back(cx: &mut TestAppContext) {
     assert!(quads.iter().any(|q| q.order < picture.order), "the ground lies under it");
     let over: Vec<_> = quads.iter().filter(|q| q.order > picture.order && !q.background.is_transparent() && q.bounds.size.height > picture.bounds.size.height / 2.).collect();
     assert!(over.is_empty(), "{over:?}");
+}
+
+struct TwoLists(Vec<Entity<crate::os_select::OsSelect>>);
+
+impl Render for TwoLists {
+    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        v_flex().size_full().justify_between().children(self.0.iter().map(|s| div().w(px(200.)).child(s.clone())))
+    }
+}
+
+/// A right-click menu keeps its line and shadow inside the window, in every corner.
+#[gpui::test]
+fn a_right_click_menu_stays_off_the_windows_edges(cx: &mut TestAppContext) {
+    if !in_theme("a_right_click_menu_stays_off_the_windows_edges") {
+        return;
+    }
+    let (window, _, _, _) = block_part(cx, "new-look-menu-room");
+    let mut cx = VisualTestContext::from_window(window, cx);
+    let end = cx.update(|w, _| w.viewport_size());
+    for at in [point(px(1.), px(1.)), point(end.width - px(1.), px(1.)), point(px(1.), end.height - px(1.)), point(end.width - px(1.), end.height - px(1.))] {
+        cx.update(|w, cx| {
+            let menu = crate::os_menu::OsMenu::build(w, cx, |m, _, _| m.item(crate::os_menu::OsMenuItem::new("Rename")).item(crate::os_menu::OsMenuItem::new("Delete")));
+            crate::os_menu::open(at, menu, w, cx);
+        });
+        cx.run_until_parked();
+        let b = cx.update(|_, cx| crate::os_menu::open_bounds(cx)).expect("the menu open");
+        let room = [b.left(), b.top(), end.width - b.right(), end.height - b.bottom()];
+        assert!(room.iter().all(|r| *r >= px(3.5)), "opened at {at:?}: {room:?}");
+        cx.simulate_keystrokes("escape");
+        cx.run_until_parked();
+    }
+}
+
+/// A feature's right-click menu: its names in one column, and nothing under it lit by the pointer on its rows.
+#[gpui::test]
+fn a_features_menu_lines_up_and_hides_what_is_under_it(cx: &mut TestAppContext) {
+    if !in_theme("a_features_menu_lines_up_and_hides_what_is_under_it") {
+        return;
+    }
+    let (window, _, _, _) = block_part(cx, "new-look-feature-menu");
+    let mut cx = VisualTestContext::from_window(window, cx);
+    cx.run_until_parked();
+    let row = cx.debug_bounds("feature:Extrude 1").expect("the feature's row");
+    let at = point(row.left() + px(40.), row.center().y);
+    cx.simulate_mouse_move(at, None, Modifiers::none());
+    cx.simulate_mouse_down(at, MouseButton::Right, Modifiers::none());
+    cx.simulate_mouse_up(at, MouseButton::Right, Modifiers::none());
+    cx.run_until_parked();
+    let (menu, labels) = cx.update(|_, cx| (crate::os_menu::open_bounds(cx).expect("the menu open"), crate::os_menu::open_labels(cx)));
+    let labels = labels.iter().filter(|l| *l != "———").map(|l| l.split('\t').next().unwrap().to_string()).collect::<Vec<_>>();
+    assert!(labels.len() > 5, "{labels:?}");
+    // (`open_bounds` is inside the menu's line.)
+    let column = menu.left() - px(noshape_ui::t().size.border) + px(noshape_ui::t().menu.inset + noshape_ui::menu_columns(16., true).1);
+    let mut under = Vec::new();
+    for label in labels {
+        let name = cx.debug_bounds(format!("name:{label}").leak()).unwrap_or_else(|| panic!("{label} is drawn"));
+        assert_eq!(name.left(), column, "{label}");
+        if !menu.contains(&name.center()) {
+            continue;
+        }
+        cx.simulate_mouse_move(name.center(), None, Modifiers::none());
+        cx.run_until_parked();
+        let list = |b: &Bounds<gpui_kit::Pixels>| b.right() <= row.right() && b.size.height < px(60.) && !menu.dilate(px(1.)).contains(&b.center());
+        under.push(cx.filled_shapes().into_iter().filter(|(b, _)| list(b)).collect::<Vec<_>>());
+    }
+    assert!(under.windows(2).all(|two| two[0] == two[1]), "the list under the menu changes with the pointer");
+}
+
+/// A dropdown's list stands 4 px under its field, or above it at the window's foot.
+#[gpui::test]
+fn a_dropdowns_list_stands_4_px_from_its_field(cx: &mut TestAppContext) {
+    if !in_theme("a_dropdowns_list_stands_4_px_from_its_field") {
+        return;
+    }
+    cx.update(gpui_kit::init);
+    let window = cx.add_window(|_, cx| {
+        let list = |id: &'static str, cx: &mut Context<TwoLists>| {
+            cx.new(|_| {
+                let mut s = crate::os_select::OsSelect::new(id);
+                s.set_items(["Blind", "Up to next", "Up to face"].map(|n| (n.into(), n.into())).to_vec(), "Blind");
+                s
+            })
+        };
+        TwoLists(vec![list("upper", cx), list("lower", cx)])
+    });
+    let mut cx = VisualTestContext::from_window(window.into(), cx);
+    cx.run_until_parked();
+    let field = |cx: &mut VisualTestContext, id: &'static str| cx.debug_bounds(id).unwrap();
+    for (id, under) in [("os-select:upper", true), ("os-select:lower", false)] {
+        let f = field(&mut cx, id);
+        cx.simulate_click(f.center(), Modifiers::none());
+        cx.run_until_parked();
+        let (f, list) = (field(&mut cx, id), field(&mut cx, "os-select-list"));
+        let gap = if under { list.top() - f.bottom() } else { f.top() - list.bottom() };
+        assert!((gap - px(4.)).abs() < px(0.51), "{id}: {gap} between {f:?} and {list:?}");
+        assert_eq!(list.left(), f.left(), "{id}");
+        cx.simulate_keystrokes("escape");
+        cx.run_until_parked();
+    }
 }

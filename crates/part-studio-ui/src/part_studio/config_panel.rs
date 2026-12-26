@@ -429,9 +429,10 @@ impl PartStudioView {
             .bg(gpui_kit::rgb(0xffffff))
             .border_l_1()
             .border_color(pal.border)
+            .map(noshape_ui::pane_side)
             .child(
                 h_flex()
-                    .h(px(30.))
+                    .h(noshape_ui::md(30.))
                     .flex_none()
                     .px(px(10.))
                     .text_size(px(13.))
@@ -442,6 +443,7 @@ impl PartStudioView {
                             .id("show-code-close")
                             .map(|d| crate::ui_script::mark(d, || "button:Close".into()))
                             .cursor_pointer()
+                            .map(noshape_ui::quiet_icon)
                             .child(crate::assets::icon("close", 16., cx))
                             .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                                 this.ui.show_code = None;
@@ -501,8 +503,9 @@ impl PartStudioView {
                     .bg(pal.panel)
                     .border_l_1()
                     .border_color(pal.border)
+                    .map(noshape_ui::pane_side)
                     .pl(px(5.))
-                    .child(div().h(px(1.)).ml(px(-5.)).flex_none().bg(gpui_kit::rgb(0xcccccc)))
+                    .when(!noshape_ui::floating(), |d| d.child(div().h(px(1.)).ml(px(-5.)).flex_none().bg(gpui_kit::rgb(0xcccccc))))
                     .child(div().flex_1().min_h_0().child(body))
                     .into_any_element(),
             );
@@ -523,10 +526,11 @@ impl PartStudioView {
                 .bg(pal.panel)
                 .border_l_1()
                 .border_color(pal.border)
+                .map(noshape_ui::pane_side)
                 .pl(px(5.))
-                .child(div().h(px(1.)).ml(px(-5.)).flex_none().bg(gpui_kit::rgb(0xcccccc)))
+                .when(!noshape_ui::floating(), |d| d.child(div().h(px(1.)).ml(px(-5.)).flex_none().bg(gpui_kit::rgb(0xcccccc))))
                 .child(
-                    div().h(px(30.)).flex_none().pt(px(4.)).relative().child(if configured {
+                    noshape_ui::pane_top(div(), 30.).flex_none().pt(px(4.)).relative().child(if configured {
                         // Configured Part Studio (live 182): two tabs.
                         let on = self.ui.cfg_properties_tab;
                         let tab = |id: &'static str, label: &'static str, active: bool, props: bool| {
@@ -535,7 +539,7 @@ impl PartStudioView {
                             div()
                                 .id(id)
                                 .flex_grow(1.)
-                                .h(px(26.))
+                                .h(noshape_ui::md(26.))
                                 .flex()
                                 .items_center()
                                 .justify_center()
@@ -553,7 +557,7 @@ impl PartStudioView {
                         h_flex().map(noshape_ui::page_tabs).child(tab("cfg-tab-configs", "Configurations", !on, false)).child(tab("cfg-tab-props", "Configured properties", on, true)).into_any_element()
                     } else {
                         div()
-                            .h(px(26.))
+                            .h(noshape_ui::md(26.))
                             .flex()
                             .items_center()
                             .justify_center()
@@ -562,6 +566,7 @@ impl PartStudioView {
                             .text_size(px(13.33))
                             .font_weight(FontWeight::MEDIUM)
                             .text_color(pal.emphasis)
+                            .map(noshape_ui::page_title)
                             .child(title)
                             .into_any_element()
                     })
@@ -573,7 +578,7 @@ impl PartStudioView {
                 .child(v_flex().id("right-panel-body").flex_1().p(px(5.)).gap_2().overflow_y_scroll().restrict_scroll_to_axis().track_scroll(&self.ui.ct.panel_scroll).child(div().absolute().size_0().track_focus(&self.panel_row_focus)).child(body))
                 .child(
                     h_flex()
-                        .h(px(40.))
+                        .h(noshape_ui::lg(40.))
                         .flex_none()
                         .px(px(10.))
                         .justify_end()
@@ -582,7 +587,7 @@ impl PartStudioView {
                         .border_color(gpui_kit::rgb(0xcccccc))
                         .map(noshape_ui::page_foot)
                         .child(div().flex_1().flex().justify_center().children((panel == RightPanel::Variables).then(|| self.variable_panel_footer(cx))).children(if panel == RightPanel::CustomTables { self.custom_tables_footer(cx) } else { None }).children(configured.then(|| self.render_add_config_input(cx))))
-                        .child(div().size(px(14.)).rounded_full().flex().items_center().justify_center().text_size(px(11.)).font_weight(noshape_ui::bold()).child(crate::ui::glyph("help-dot", 15.6, crate::theme::help_dot(0xaaaaaa)))),
+                        .child(crate::ui::help_mark(0xaaaaaa)),
                 )
                 // Add custom tables flyout over the panel's top right (live 639).
                 .relative()
@@ -651,7 +656,7 @@ impl PartStudioView {
         let cell = |text: SharedString, bold: bool, w: f32| {
             div()
                 .w(px(w))
-                .h(px(34.))
+                .h(noshape_ui::md(34.))
                 .flex_none()
                 .flex()
                 .items_center()
@@ -668,7 +673,7 @@ impl PartStudioView {
         };
         // Live psb/t-807: the ⌄ at x 6 in the table, the title at x 21.
         let header = h_flex()
-            .h(px(35.))
+            .h(noshape_ui::md(35.))
             .pl(px(5.))
             .pr(px(6.))
             .joined()
@@ -694,7 +699,7 @@ impl PartStudioView {
                 let v1 = cx.entity();
                 // Live 2213 (a): "Collapse all tables" only with more than one table (an inserted Variable Studio's).
                 let several = !noshape_model::variables::element_studios(&self.doc.read(cx).session.doc, self.tab).is_empty();
-                div().id("pvar-more").map(|d| crate::ui_script::mark_first(d, || "panel_more:Variable table".into())).cursor_pointer().child(crate::assets::icon("more", 20., cx)).on_click(move |e: &ClickEvent, window, cx| {
+                div().id("pvar-more").map(|d| crate::ui_script::mark_first(d, || "panel_more:Variable table".into())).cursor_pointer().map(noshape_ui::quiet_icon).child(crate::assets::icon("more", 20., cx)).on_click(move |e: &ClickEvent, window, cx| {
                     let v1 = v1.clone();
                     let menu = crate::os_menu::OsMenu::build(window, cx, move |m, _, _| {
                         let v1 = v1.clone();
@@ -778,7 +783,7 @@ impl PartStudioView {
         let count = var_rows.len();
         // Configure is offered only with a List or Checkbox input (live 1717).
         let configurable = self.studio(cx).is_some_and(|s| s.configuration.inputs.iter().any(|i| matches!(i.kind, ConfigInputKind::List { .. } | ConfigInputKind::Checkbox { .. })));
-        let input_cell_filled = move |st: &Entity<InputState>, size: f32, fill: Rgba, w: f32| gpui_kit::base::input::input_frame(div().w(px(w)).h(px(34.)).flex_none().flex().items_center().px(px(2.)).bg(fill).border_r_1().border_b_1().border_color(grid).child(Input::new(st).appearance(false).text_size(px(size)).pl(px(4.))));
+        let input_cell_filled = move |st: &Entity<InputState>, size: f32, fill: Rgba, w: f32| gpui_kit::base::input::input_frame(div().w(px(w)).h(noshape_ui::md(34.)).flex_none().flex().items_center().px(px(2.)).bg(fill).border_r_1().border_b_1().border_color(grid).child(Input::new(st).appearance(false).text_size(px(size)).pl(px(4.))));
         let input_cell_sized = move |st: &Entity<InputState>, size: f32, w: f32| input_cell_filled(st, size, crate::theme::p().bg_senary, w);
         let input_cell = move |st: &Entity<InputState>, w: f32| input_cell_sized(st, 13.33, w);
         // A Name cell holding an invalid name: pink with a red border and the
@@ -902,7 +907,7 @@ impl PartStudioView {
                 let shown = self.display.variables.get(&r.name).map(|q| noshape_units::format_quantity(*q, &units).replace('°', " deg")).unwrap_or_else(|| "Not set".into());
                 h_flex()
                     .w(px(ws[2]))
-                    .h(px(34.))
+                    .h(noshape_ui::md(34.))
                     .flex_none()
                     .px(px(5.))
                     .border_r_1()
@@ -945,7 +950,7 @@ impl PartStudioView {
                                 .top_0()
                                 .left_0()
                                 .w(px(ws[2] - 1.))
-                                .h(px(33.))
+                                .h(noshape_ui::md(33.))
                                 .flex()
                                 .items_center()
                                 .pl(px(6.))
@@ -1164,7 +1169,7 @@ impl PartStudioView {
             // which stay clickable). Ours drag by their header's empty part (variable_studio.rs: the title is the
             // name's field, live 2487).
             let name: SharedString = self.doc.read(cx).session.doc.tabs.iter().find(|t| t.id == r.studio).map(|t| t.name.clone()).unwrap_or_default().into();
-            let handle = r.external.is_some().then(|| crate::ui::var_table_drag_source(div().id(SharedString::from(format!("var-table-drag-{k}"))).absolute().top_0().left(px(24.)).right(px(48.)).h(px(35.)), r.studio, name));
+            let handle = r.external.is_some().then(|| crate::ui::var_table_drag_source(div().id(SharedString::from(format!("var-table-drag-{k}"))).absolute().top_0().left(px(24.)).right(px(48.)).h(noshape_ui::md(35.)), r.studio, name));
             tables.push(
                 div()
                     .id(SharedString::from(format!("var-table-{k}")))
@@ -1329,13 +1334,13 @@ impl PartStudioView {
         let main = div()
             .id("cfg-configure")
             .debug_selector(|| "cfg-configure".into())
-            .h(px(32.))
+            .h(noshape_ui::md(32.))
             .px(px(10.))
             .flex()
             .items_center()
             .gap(px(noshape_ui::icon_gap(6.)))
             .cursor_pointer()
-            .hover(|d| d.bg(pal.panel_hover))
+            .map(|d| noshape_ui::pane_half(d, true, pal.panel_hover))
             .child(crate::assets::icon("cfg-filter-list", 20., cx))
             .child(div().text_size(px(14.)).text_color(pal.text).child("Configure Part Studio"))
             // (By its tooltip, as live's runner finds it.)
@@ -1345,14 +1350,14 @@ impl PartStudioView {
             .id("cfg-configure-more")
             .map(|d| crate::ui_script::mark(d, || "caret:Add configuration input".into()))
             .w(px(24.))
-            .h(px(32.))
+            .h(noshape_ui::md(32.))
             .flex()
             .items_center()
             .justify_center()
             .border_l_1()
             .border_color(border)
             .cursor_pointer()
-            .hover(|d| d.bg(pal.panel_hover))
+            .map(|d| noshape_ui::pane_half(d, false, pal.panel_hover))
             .child(crate::ui::menu_arrow("drawing-tool-caret", 12., pal.text))
             // Live (part-studio/181): List, Checkbox, Configuration variable, in
             // a dropdown under the split button, left-aligned and as wide as it,
@@ -1389,7 +1394,7 @@ impl PartStudioView {
                     .border_1()
                     .border_color(border)
                     .bg(pal.panel)
-                    .map(noshape_ui::pane_button)
+                    .map(noshape_ui::pane_split)
                     .child(main)
                     .child(caret)
                     .child(canvas(move |b, _, _| probe.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full()),
@@ -1474,11 +1479,11 @@ impl PartStudioView {
             toggles = toggles.child(
                 div()
                     .id(SharedString::from(format!("cfg-kind-{k}")))
-                    .size(px(26.))
+                    .size(noshape_ui::sm(26.))
                     .flex()
                     .items_center()
                     .justify_center()
-                    .rounded(px(noshape_ui::t().radius.control))
+                    .rounded(noshape_ui::sm_corner(3.))
                     .cursor_pointer()
                     .when(only, |d| d.bg(pal.panel_active))
                     .hover(|d| d.bg(pal.panel_hover))
@@ -1494,11 +1499,11 @@ impl PartStudioView {
         // body has 5 px padding).
         // Live (183): a 44 px row; 15 px funnel 10 px in, a 30 px box from
         // x 39, the three toggles 36 px apart, ⋯ 3 px from the edge.
-        let mut col = v_flex().mx(px(-5.)).mt(px(-5.)).child(
+        let mut col = v_flex().mx(px(-5.)).mt(px(-5.)).map(|d| noshape_ui::pane_tables(d, 6.)).child(
             h_flex()
-                .h(px(44.))
-                .pl(px(8.))
-                .pr(px(3.))
+                .h(noshape_ui::lg(44.))
+                .pl(noshape_ui::inset(8.))
+                .pr(noshape_ui::inset(3.))
                 .child({
                     // Live 1712: the funnel ("Filter configuration inputs")
                     // lists the filter commands; one puts its prefix in the box.
@@ -1562,7 +1567,7 @@ impl PartStudioView {
                     let (v1, v2) = (cx.entity(), cx.entity());
                     let all_folded = studio_inputs.iter().all(|id| self.ui.cfg_folded.contains(id));
                     let ids = studio_inputs.clone();
-                    div().id("cfg-panel-more").map(|d| crate::ui_script::mark(d, || "config_more:".into())).ml(px(6.)).size(px(26.)).flex().items_center().justify_center().cursor_pointer().child(crate::assets::icon("more", 20., cx)).on_click(move |e: &ClickEvent, window, cx| {
+                    div().id("cfg-panel-more").map(|d| crate::ui_script::mark(d, || "config_more:".into())).ml(px(6.)).size(noshape_ui::sm(26.)).flex().items_center().justify_center().cursor_pointer().map(noshape_ui::quiet_icon).child(crate::assets::icon("more", 20., cx)).on_click(move |e: &ClickEvent, window, cx| {
                         let (v1, v2, ids) = (v1.clone(), v2.clone(), ids.clone());
                         let menu = crate::os_menu::OsMenu::build(window, cx, move |m, _, _| {
                             let (v1, v2, ids) = (v1.clone(), v2.clone(), ids.clone());
@@ -1626,7 +1631,7 @@ impl PartStudioView {
         if usages.is_empty() {
             self.ui.cfg_note.push(NO_FEATURES_CONFIGURED);
             return section.child(
-                div().pt(px(5.)).pr(px(5.)).child(
+                div().pt(px(5.)).pr(noshape_ui::inset(5.)).child(
                     v_flex()
                         .p(px(14.))
                         .rounded(noshape_ui::corner(5.25))
@@ -1640,7 +1645,7 @@ impl PartStudioView {
                 ),
             );
         }
-        let cell = || div().w(px(140.)).h(px(34.)).flex_none().px(px(3.)).flex().items_center().border_r_1().border_b_1().border_color(grid).text_size(px(14.));
+        let cell = || div().w(px(140.)).h(noshape_ui::md(34.)).flex_none().px(px(3.)).flex().items_center().border_r_1().border_b_1().border_color(grid).text_size(px(14.));
         let badge = div().size(px(16.)).rounded_full().bg(gpui_kit::rgb(0x999999)).flex().items_center().justify_center().text_size(px(11.)).font_weight(noshape_ui::bold()).text_color(noshape_ui::on_accent(gpui_kit::rgb_static(0xffffff))).child(usages.len().to_string());
         let mut out = section.child(h_flex().border_l_1().border_color(grid).child(cell().bg(crate::theme::p().table_header).justify_center().gap(px(4.)).font_weight(noshape_ui::bold()).child("Usages").child(badge)));
         for u in usages {
@@ -1674,7 +1679,7 @@ impl PartStudioView {
                     cx.new(|_| CfgDragPill { name, offset })
                 }
             })
-            .h(px(35.))
+            .h(noshape_ui::md(35.))
             .flex_none()
             .px(px(6.))
             .joined()
@@ -1705,7 +1710,7 @@ impl PartStudioView {
                 d.child(
                     div()
                         .id(SharedString::from(format!("cfg-excluded-{iid}")))
-                        .size(px(25.))
+                        .size(noshape_ui::sm(25.))
                         .flex()
                         .items_center()
                         .justify_center()
@@ -1728,7 +1733,7 @@ impl PartStudioView {
                         .gap(px(2.))
                         .bg(pal.panel)
                         // Live (psb 10-21 g): the button greys out (0.4) in the mode.
-                        .when(picking, |d| d.opacity(0.4))
+                        .when(picking, |d| d.opacity(noshape_ui::greyed(0.4)))
                         .border_1()
                         .border_color(grid)
                         .rounded(noshape_ui::corner(3.5))
@@ -1750,11 +1755,12 @@ impl PartStudioView {
                 d.child(
                     div()
                         .id(SharedString::from(format!("cfg-vis-{iid}")))
-                        .size(px(25.))
+                        .size(noshape_ui::sm(25.))
                         .flex()
                         .items_center()
                         .justify_center()
                         .cursor_pointer()
+                        .map(noshape_ui::quiet_icon)
                         .child(crate::assets::icon("configuration-visibiliity", 20., cx))
                         .tooltip(crate::ui::tooltip("Modify visibility conditions"))
                         .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| this.open_visibility_conditions(Some(vid.clone()), window, cx))),
@@ -1770,11 +1776,12 @@ impl PartStudioView {
                     .id(SharedString::from(format!("cfg-more-{iid}")))
                     // The parity suite opens an input's ⋯ by the input's name ({"config_more": "Configuration"}).
                     .map(|d| crate::ui_script::mark(d, || format!("config_more:{}", input.name)))
-                    .size(px(25.))
+                    .size(noshape_ui::sm(25.))
                     .flex()
                     .items_center()
                     .justify_center()
                     .cursor_pointer()
+                    .map(noshape_ui::quiet_icon)
                     .child(crate::assets::icon("more", 20., cx))
                     .on_click(move |e: &ClickEvent, window, cx| {
                         let (v, id) = (vm.clone(), mid.clone());
@@ -1860,7 +1867,7 @@ impl PartStudioView {
         const NAME_W: f32 = 140.;
         const COL_W: f32 = 140.;
         const ROW_H: f32 = 34.;
-        let cell = |w: f32| div().w(px(w)).h(px(ROW_H)).flex_none().px(px(3.)).flex().items_center().border_r_1().border_b_1().border_color(grid).text_size(px(14.));
+        let cell = |w: f32| div().w(px(w)).h(noshape_ui::md(ROW_H)).flex_none().px(px(3.)).flex().items_center().border_r_1().border_b_1().border_color(grid).text_size(px(14.));
         let head = |w: f32| cell(w).bg(pal.table_header).justify_center().font_weight(noshape_ui::bold());
         // Column widths: live's grips (`ui::col_grip`), per input table (live:
         // widening Size's Name left Shape's alone).
@@ -1921,7 +1928,7 @@ impl PartStudioView {
                         h_flex()
                             .border_l_1()
                             .border_color(grid)
-                            .child(div().w(px(name_w)).h(px(ROW_H * 2.)).relative().flex_none().flex().items_center().justify_center().border_r_1().border_b_1().border_color(grid).bg(crate::theme::p().table_header).font_weight(noshape_ui::bold()).text_size(px(14.)).child(first).child(crate::ui::col_grip(&table, "name", NAME_W)))
+                            .child(div().w(px(name_w)).h(noshape_ui::md(ROW_H) * 2.).relative().flex_none().flex().items_center().justify_center().border_r_1().border_b_1().border_color(grid).bg(crate::theme::p().table_header).font_weight(noshape_ui::bold()).text_size(px(14.)).child(first).child(crate::ui::col_grip(&table, "name", NAME_W)))
                             .child(v_flex().child(groups).child(params)),
                     );
                 }
@@ -1941,7 +1948,8 @@ impl PartStudioView {
                             .flex()
                             .items_center()
                             .justify_center()
-                            .when(rk == "true", |d| d.child(gpui_kit::component::Icon::new(gpui_kit::component::IconName::Check).with_size(px(10.)).text_color(noshape_ui::on_accent(gpui_kit::rgb_static(0xffffff)))))
+                            .when(rk == "true", |d| d.child(gpui_kit::component::Icon::new(gpui_kit::component::IconName::Check).with_size(px(10.)).text_color(noshape_ui::check_ink(gpui_kit::rgb_static(0xffffff)))))
+                            .map(|d| noshape_ui::check_locked(d, rk == "true"))
                             .into_any_element()
                     };
                     let (da, db, vr) = (iid.clone(), rk.clone(), view.clone());
@@ -1963,7 +1971,7 @@ impl PartStudioView {
                                 .cursor_pointer()
                                 .pl(px(6.))
                                 .when(matches!(input.kind, ConfigInputKind::Checkbox { .. }), |d| d.bg(gpui_kit::rgb(0xf4f4f4)))
-                                .when(active, |d| d.text_color(pal.accent).font_weight(FontWeight::MEDIUM).child(div().absolute().left_0().top_0().bottom_0().w(px(3.)).bg(pal.accent)))
+                                .when(active, |d| d.text_color(pal.accent).font_weight(FontWeight::MEDIUM).child(noshape_ui::row_in_use(3., pal.accent)))
                                 .child(name_el),
                         )
                         // A plain click doesn't switch: only the row menu's Switch to and the feature list's box do (live2
@@ -2312,7 +2320,7 @@ impl PartStudioView {
                 .justify_between()
                 .cursor_pointer()
                 .child(div().truncate().child(label))
-                .child(crate::ui::glyph("ui-caret-down", 9., pal.text))
+                .child(crate::ui::menu_arrow("ui-caret-down", 9., pal.text))
                 .on_click(move |e: &ClickEvent, window, cx| {
                     let (v, kk, options) = (view.clone(), kk.clone(), options.clone());
                     let menu = crate::os_menu::OsMenu::build(window, cx, move |mut m, _, _| {
@@ -2488,7 +2496,7 @@ impl PartStudioView {
                 .cursor_pointer()
                 .text_color(gpui_kit::rgb(0x6b7b8c))
                 .child(part_name.clone())
-                .child(crate::ui::glyph("ui-caret-down", 8., gpui_kit::rgb(0x6b7b8c)))
+                .child(crate::ui::menu_arrow("ui-caret-down", 8., gpui_kit::rgb(0x6b7b8c)))
                 .on_click(move |e: &ClickEvent, window, cx| {
                     let (view, parts, with_table) = (view.clone(), parts.clone(), with_table.clone());
                     let menu = crate::os_menu::OsMenu::build(window, cx, move |mut m, _, _| {
@@ -2529,7 +2537,7 @@ impl PartStudioView {
                 .text_color(pal.text)
                 .tooltip(crate::ui::tooltip(format!("Configure a property of {part_name}")))
                 .child("Add property")
-                .child(crate::ui::glyph("ui-caret-down", 8., pal.text))
+                .child(crate::ui::menu_arrow("ui-caret-down", 8., pal.text))
                 .child(canvas(move |b, _, _| probe.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full())
                 .on_click(move |_: &ClickEvent, window, cx| {
                     let (view, part, name) = (view.clone(), part.clone(), name.clone());
@@ -2552,7 +2560,7 @@ impl PartStudioView {
         // ⋯ (with a table): Copy table | Delete table for <part> (live 603).
         let more = table.is_some().then(|| {
             let (view, part, name) = (view.clone(), part.clone(), part_name.clone());
-            div().id("cp-more").cursor_pointer().child(crate::assets::icon("more", 20., cx)).on_click(move |e: &ClickEvent, window, cx| {
+            div().id("cp-more").cursor_pointer().map(noshape_ui::quiet_icon).child(crate::assets::icon("more", 20., cx)).on_click(move |e: &ClickEvent, window, cx| {
                 let (v1, v2, p1, p2, name) = (view.clone(), view.clone(), part.clone(), part.clone(), name.clone());
                 let menu = crate::os_menu::OsMenu::build(window, cx, move |m, _, _| {
                     let (v1, v2, p1, p2) = (v1.clone(), v2.clone(), p1.clone(), p2.clone());
@@ -2572,7 +2580,7 @@ impl PartStudioView {
             })
         });
         let header = h_flex()
-            .h(px(34.))
+            .h(noshape_ui::md(34.))
             .pl(px(9.))
             .pr(px(4.))
             .gap(px(8.))
@@ -2603,6 +2611,7 @@ impl PartStudioView {
             // Live 600: the empty state.
             return v_flex()
                 .mx(px(-5.))
+                .map(|d| noshape_ui::pane_tables(d, 6.))
                 .children(excluded_note)
                 .child(header)
                 .child(
@@ -2634,7 +2643,7 @@ impl PartStudioView {
             "Ounce" => "oz",
             _ => "kg",
         };
-        let cell = || div().w(px(140.)).h(px(34.)).flex_none().flex().items_center().px(px(5.)).border_r_1().border_b_1().border_color(grid).text_size(px(14.)).text_color(pal.text).overflow_hidden();
+        let cell = || div().w(px(140.)).h(noshape_ui::md(34.)).flex_none().flex().items_center().px(px(5.)).border_r_1().border_b_1().border_color(grid).text_size(px(14.)).text_color(pal.text).overflow_hidden();
         let focus = self.ui.cp_focus.get_or_insert_with(|| cx.focus_handle()).clone();
         let space_part = part.clone();
         // A property cell or header: right-click › Delete column (live 605, 606).
@@ -2679,7 +2688,7 @@ impl PartStudioView {
                 let iid = i.id.clone();
                 let el: AnyElement = match &i.kind {
                     // List inputs are read-only, grey, the option name.
-                    ConfigInputKind::List { options, .. } => cell().bg(gpui_kit::rgb(0xf5f5f5)).child(options.iter().find(|o| o.id == value).map(|o| o.name.clone()).unwrap_or(value)).into_any_element(),
+                    ConfigInputKind::List { options, .. } => cell().bg(noshape_ui::head_fill(gpui_kit::rgb(0xf5f5f5))).child(options.iter().find(|o| o.id == value).map(|o| o.name.clone()).unwrap_or(value)).into_any_element(),
                     ConfigInputKind::Checkbox { .. } => self.cp_check_cell((ri, &iid), value == "true", cx),
                     _ => {
                         let (part2, iid2) = (part.clone(), iid.clone());
@@ -2711,7 +2720,7 @@ impl PartStudioView {
                         // until set (live 636).
                         let shown = if value.is_empty() { if prop == "Unit of measure" { "Each".to_string() } else { "Auto".to_string() } } else { value.clone() };
                         let current = options.iter().position(|o| *o == shown).unwrap_or(0);
-                        let sel = crate::os_ui::select_field(SharedString::from(format!("cp-sel-{ri}-{prop}")), options.iter().map(|o| o.to_string()).collect(), current, move |k, _, cx| set(options[k].to_string(), cx)).h(px(32.)).border_0().rounded(px(0.));
+                        let sel = crate::os_ui::select_field(SharedString::from(format!("cp-sel-{ri}-{prop}")), options.iter().map(|o| o.to_string()).collect(), current, move |k, _, cx| set(options[k].to_string(), cx)).h(noshape_ui::md(32.)).border_0().rounded(px(0.));
                         cell().id(SharedString::from(format!("cp-cell-{ri}-{prop}"))).px_0().child(sel)
                     }
                     // Appearance / Material: "Default" / "- None -" until set;
@@ -2770,6 +2779,7 @@ impl PartStudioView {
         }
         v_flex()
             .mx(px(-5.))
+            .map(|d| noshape_ui::pane_tables(d, 6.))
             .children(excluded_note)
             .child(header)
             .child(
@@ -2864,7 +2874,7 @@ impl PartStudioView {
         div()
             .id(SharedString::from(format!("cp-check-{row}-{key}")))
             .w(px(140.))
-            .h(px(34.))
+            .h(noshape_ui::md(34.))
             .flex_none()
             .flex()
             .items_center()
@@ -2910,19 +2920,19 @@ impl PartStudioView {
             .rounded(px(noshape_ui::t().radius.control))
             .border_1()
             .border_color(border)
-            .map(noshape_ui::pane_button)
+            .map(noshape_ui::pane_split)
             .child(
                 // Live (dom/panel-configuration-left-box): 35 x 28 and 20 x 28
                 // halves in a 1 px `#aaa` box, white even while the panel is open.
                 div()
                     .id("cfgbox-panel")
                     .w(px(35.))
-                    .h(px(28.))
+                    .h(noshape_ui::md(28.))
                     .flex()
                     .items_center()
                     .justify_center()
                     .cursor_pointer()
-                    .hover(|d| d.bg(pal.panel_hover))
+                    .map(|d| noshape_ui::pane_half(d, true, pal.panel_hover))
                     // Live (dom/panel-configuration-left-box): "Modify
                     // visibility conditions", the dialog for every input.
                     .child(crate::assets::icon("configuration-visibiliity", 20., cx))
@@ -2933,15 +2943,15 @@ impl PartStudioView {
                 div()
                     .id("cfgbox-more")
                     .w(px(20.))
-                    .h(px(28.))
+                    .h(noshape_ui::md(28.))
                     .flex()
                     .items_center()
                     .justify_center()
                     .border_l_1()
                     .border_color(border)
                     .cursor_pointer()
-                    .hover(|d| d.bg(pal.panel_hover))
-                    .child(crate::ui::glyph("ui-dropdown-arrow", 10., gpui_kit::rgb(0x666666)))
+                    .map(|d| noshape_ui::pane_half(d, false, pal.panel_hover))
+                    .child(crate::ui::menu_arrow("ui-dropdown-arrow", 10., gpui_kit::rgb(0x666666)))
                     .on_click(move |e: &ClickEvent, window, cx| {
                         let v = view.clone();
                         let menu = crate::os_menu::OsMenu::build(window, cx, move |mut m, _, _| {
@@ -2965,9 +2975,11 @@ impl PartStudioView {
             );
         let title = h_flex()
             .flex_none()
-            .px(px(5.))
-            .pt(px(6.))
-            .h(px(36.))
+            .pl(noshape_ui::room(5.))
+            .pr(noshape_ui::nudge(5.))
+            .pt(noshape_ui::nudge(6.))
+            .pb(px(noshape_ui::row_gap(0.)))
+            .h(px(cfg_box_title_h()))
             .justify_between()
             .child(div().debug_selector(|| "cfgbox-title".into()).text_size(px(14.)).font_weight(noshape_ui::bold()).text_color(pal.text).child("Configurations"))
             .child(div().debug_selector(|| "cfgbox-split".into()).child(split));
@@ -2975,7 +2987,7 @@ impl PartStudioView {
         // edge, Chrome's scrollbar there once they overflow (rows x 42..220, the panel at x 40..245).
         let overflow = self.ui.cfg_box_overflow.get();
         let bar_w = gpui_kit::component::menu::NATIVE_SCROLLBAR_WIDTH;
-        let mut col = v_flex().pl(px(2.)).pr(px(5. + if overflow { bar_w } else { 0. }));
+        let mut col = v_flex().pl(noshape_ui::nudge(2.)).pr(noshape_ui::nudge(5.) + px(if overflow { bar_w } else { 0. }));
         // Visibility conditions: hidden inputs and options don't show.
         let (shown, effective) = cfg.visibility(&self.config_values);
         for (input, vis) in cfg.inputs.iter().zip(&shown) {
@@ -3043,12 +3055,12 @@ impl PartStudioView {
             let field_min = if matches!(input.kind, ConfigInputKind::Variable { .. }) { 100. } else { 0. };
             col = col.child(
                 h_flex()
-                    .min_h(px(26.))
+                    .min_h(px(noshape_ui::setting_row(26.)))
                     .child(
                         div()
                             .debug_selector(|| format!("cfgbox-label-{}", input.id))
                             .min_w_0()
-                            .px(px(5.))
+                            .px(noshape_ui::room(5.))
                             .text_size(px(12.))
                             .text_color(pal.text_muted)
                             .truncate()
@@ -3080,14 +3092,14 @@ impl PartStudioView {
         // Until dragged it stands as tall as with one input: more inputs scroll in it (live errors-1118: Len and a
         // List "Size", the Size row cut off).
         let visible = shown.iter().filter(|v| v.visible).count();
-        let height = self.ui.cfg_box_h.or_else(|| (visible > 1).then_some(CFG_BOX_ONE_INPUT_H));
+        let height = self.ui.cfg_box_h.or_else(|| (visible > 1).then(cfg_box_one_input_h));
         // Live (183): 19 px under the last input to the line; a row, so a pane it fits doesn't scroll for it.
-        col = col.child(div().flex_none().h(px(18.)));
+        col = col.child(div().flex_none().h(px(noshape_ui::row_gap(18.))));
         let (scroll, flag, entity) = (self.ui.cfg_box_scroll.clone(), self.ui.cfg_box_overflow.clone(), cx.entity_id());
         let pane = match height {
             Some(h) => div()
                 .relative()
-                .h(px((h - CFG_BOX_TITLE_H - 1.).max(0.)))
+                .h(px((h - cfg_box_title_h() - 1.).max(0.)))
                 .child(col.id("cfg-box-inputs").size_full().overflow_y_scroll().track_scroll(&self.ui.cfg_box_scroll))
                 .when(overflow, |d| d.child(gpui_kit::component::menu::native_scrollbar(&self.ui.cfg_box_scroll, cx)))
                 .on_drag_move(cx.listener(|this, e: &DragMoveEvent<gpui_kit::component::menu::NativeThumbDrag>, window, cx| {
@@ -3126,7 +3138,8 @@ impl PartStudioView {
                 .flex_none()
                 // Live cfglabel-1120 (qa psui5): title and rows end 5 px further in than the panel's other boxes (the
                 // split button 10 px from the border, rows to x 220 in a 205 px panel); the line runs full width.
-                .pr(px(5.))
+                .pr(noshape_ui::nudge(5.))
+                .mb(px(noshape_ui::row_gap(0.)))
                 .border_b_1()
                 .border_color(pal.border)
                 .child(title)
@@ -3143,8 +3156,8 @@ impl PartStudioView {
                         .on_drag(CfgBoxDrag, |_, _, _, cx| cx.new(|_| CfgBoxDrag)),
                 )
                 .on_drag_move(cx.listener(|this, e: &DragMoveEvent<CfgBoxDrag>, window, cx| {
-                    let max = (f32::from(window.viewport_size().height - e.bounds.top()) - 100.).max(37.);
-                    let h = f32::from(e.event.position.y - e.bounds.top()).round().clamp(37., max);
+                    let max = (f32::from(window.viewport_size().height - e.bounds.top()) - 100.).max(cfg_box_title_h() + 1.);
+                    let h = f32::from(e.event.position.y - e.bounds.top()).round().clamp(cfg_box_title_h() + 1., max);
                     if this.ui.cfg_box_h != Some(h) {
                         this.ui.cfg_box_h = Some(h);
                         cx.notify();
@@ -3237,7 +3250,7 @@ impl PartStudioView {
             .child(
                 h_flex()
                     .mt(px(3.))
-                    .h(px(30.))
+                    .h(noshape_ui::md(30.))
                     .px(px(6.))
                     .gap(px(8.))
                     .text_size(px(13.33))
@@ -3255,7 +3268,7 @@ impl PartStudioView {
                             .justify_center()
                             .cursor_pointer()
                             .when(self.ui.inspection_more, |d| d.bg(gpui_kit::rgb(0xffffff)).border_1().border_color(pal.border_strong))
-                            .map(noshape_ui::pane_button)
+                            .map(|d| noshape_ui::pane_switch(d, self.ui.inspection_more))
                             .child(crate::assets::icon("more", 20., cx))
                             .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                                 this.ui.inspection_more = !this.ui.inspection_more;
@@ -3313,7 +3326,7 @@ impl PartStudioView {
         let part_id = solid.map(|b| b.id.clone());
         let section = |title: &'static str, shown: usize, count: usize| {
             h_flex()
-                .h(px(34.))
+                .h(noshape_ui::md(34.))
                 .px(px(6.))
                 .gap(px(4.))
                 .bg(crate::theme::p().table_header)
@@ -3326,7 +3339,7 @@ impl PartStudioView {
         };
         let section_plain = |title: &'static str| {
             h_flex()
-                .h(px(34.))
+                .h(noshape_ui::md(34.))
                 .px(px(6.))
                 .gap(px(4.))
                 .bg(crate::theme::p().table_header)
@@ -3336,7 +3349,7 @@ impl PartStudioView {
                 .child(crate::ui::glyph("ui-chevron-down", 10., pal.text))
                 .child(div().text_size(px(16.)).font_weight(FontWeight::MEDIUM).text_color(pal.text).child(title))
         };
-        let cell = |t: String, bold: bool| div().w(px(140.)).h(px(34.)).flex_none().flex().items_center().justify_center().border_r_1().border_b_1().border_color(grid).text_size(px(14.)).text_color(pal.text).when(bold, |d| d.font_weight(noshape_ui::bold()).bg(crate::theme::p().table_header)).child(t);
+        let cell = |t: String, bold: bool| div().w(px(140.)).h(noshape_ui::md(34.)).flex_none().flex().items_center().justify_center().border_r_1().border_b_1().border_color(grid).text_size(px(14.)).text_color(pal.text).when(bold, |d| d.font_weight(noshape_ui::bold()).bg(crate::theme::p().table_header)).child(t);
         let n = letters.len();
         let units = self.doc.read(cx).session.doc.settings.units;
         // Types ▾ (live 599-click-types): nothing ticked shows every row;
@@ -3353,10 +3366,10 @@ impl PartStudioView {
                     .gap(px(12.))
                     .text_size(px(13.33))
                     .child(div().text_color(pal.text).child("Model"))
-                    .child(h_flex().w(px(170.)).h(px(26.)).px(px(4.)).justify_between().border_b_1().border_color(grid).map(noshape_ui::input_box).child(div().text_color(pal.text).child(part)).child(crate::ui::glyph("ui-caret-down", 8., gpui_kit::rgb(0x666666))))
+                    .child(h_flex().w(px(170.)).h(px(26.)).px(px(4.)).justify_between().border_b_1().border_color(grid).map(noshape_ui::input_box).child(div().text_color(pal.text).child(part)).child(crate::ui::menu_arrow("ui-caret-down", 8., gpui_kit::rgb(0x666666))))
                     .child(self.render_insp_model_tools(part_id, cx))
                     .child(div().flex_1())
-                    .child(div().id("insp-more").child(crate::assets::icon("more", 20., cx))),
+                    .child(div().id("insp-more").map(noshape_ui::quiet_icon).child(crate::assets::icon("more", 20., cx))),
             )
             .child(self.render_inspection_tools(cx))
             .child(section("Datums", n, n))
@@ -3418,7 +3431,7 @@ impl PartStudioView {
                 .id(id)
                 // The ui-parity driver's `{"button": tooltip}`.
                 .map(|d| crate::ui_script::mark(d, move || format!("button:{tip}")))
-                .size(px(30.))
+                .size(noshape_ui::md(30.))
                 .flex()
                 .items_center()
                 .justify_center()
@@ -3445,7 +3458,7 @@ impl PartStudioView {
         let dim_caret = div()
             .id("insp-dim-more")
             .w(px(14.))
-            .h(px(30.))
+            .h(noshape_ui::md(30.))
             .flex()
             .items_center()
             .justify_center()
@@ -3474,7 +3487,7 @@ impl PartStudioView {
             .relative()
             .ml(px(-7.))
             .mr(px(-6.))
-            .h(px(46.))
+            .h(noshape_ui::xl(46.))
             .pt(px(11.))
             .items_start()
             // The scrolling panel body clips the band at x 1207 (live 1206);
@@ -3504,13 +3517,13 @@ impl PartStudioView {
         let view = cx.entity();
         let main = div()
             .id("cfg-add-input")
-            .h(px(28.))
+            .h(noshape_ui::md(28.))
             .px(px(10.))
             .flex()
             .items_center()
             .gap(px(noshape_ui::icon_gap(6.)))
             .cursor_pointer()
-            .hover(|d| d.bg(pal.panel_hover))
+            .map(|d| noshape_ui::pane_half(d, true, pal.panel_hover))
             .child(crate::assets::icon("cfg-filter-list", 20., cx))
             .child(div().text_size(px(14.)).text_color(pal.text).child("Add configuration input"))
             // Live (dom panel-configurations-full): the button's tooltip.
@@ -3521,14 +3534,14 @@ impl PartStudioView {
             .id("cfg-add-input-more")
             .map(|d| crate::ui_script::mark(d, || "caret:Add configuration input".into()))
             .w(px(22.))
-            .h(px(28.))
+            .h(noshape_ui::md(28.))
             .flex()
             .items_center()
             .justify_center()
             .border_l_1()
             .border_color(border)
             .cursor_pointer()
-            .hover(|d| d.bg(pal.panel_hover))
+            .map(|d| noshape_ui::pane_half(d, false, pal.panel_hover))
             .child(crate::ui::glyph("ui-caret-up", 10., pal.text))
             .on_click(move |e: &ClickEvent, window, cx| {
                 let v = view.clone();
@@ -3556,7 +3569,7 @@ impl PartStudioView {
                 // Upward and leftward from the ▾ at the panel's right edge (to the right it ran off the window).
                 crate::os_menu::open_anchored(e.position(), Anchor::BottomRight, menu, window, cx);
             });
-        h_flex().rounded(px(noshape_ui::t().radius.control)).border_1().border_color(border).bg(pal.panel).map(noshape_ui::pane_button).child(main).child(caret).into_any_element()
+        h_flex().rounded(px(noshape_ui::t().radius.control)).border_1().border_color(border).bg(pal.panel).map(noshape_ui::pane_split).child(main).child(caret).into_any_element()
     }
 
     /// The parameters of `feature` that are configured, and whether the
@@ -3719,7 +3732,7 @@ impl PartStudioView {
                 // its panel.
                 .map(|d| noshape_ui::strip_cell(d, active.is_some(), on))
                 .child(crate::assets::icon(icon, 20., cx))
-                .tip(tip, crate::ui::TipSide::Left)
+                .tip(tip, crate::ui::TipSide::Bar(noshape_ui::TipBar::Strip))
                 .on_click(cx.listener(move |this, _: &ClickEvent, w, cx| this.toggle_panel(panel, w, cx)))
         };
         v_flex()
@@ -3754,7 +3767,7 @@ impl PartStudioView {
                         .map(noshape_ui::strip_close)
                         .child(crate::assets::icon("repair", 20., cx))
                         .map(|d| crate::ui_script::mark(d, || "button:Repair panel".into()))
-                        .tip("Repair panel", crate::ui::TipSide::Left)
+                        .tip("Repair panel", crate::ui::TipSide::Bar(noshape_ui::TipBar::Strip))
                         .on_click(move |_, _, cx| crate::part_studio_hooks::repair_close(&doc, cx)),
                 )
             })
@@ -3855,8 +3868,13 @@ fn config_value_refused(input: &ConfigInput, text: &str, units: &noshape_units::
 
 /// The Configurations box's height with one input: the title row, the input's row and the space under it (live 183).
 /// The Configurations block's title row; its height with one input (live 45 px of pane under the title).
-const CFG_BOX_TITLE_H: f32 = 6. + 30.;
-const CFG_BOX_ONE_INPUT_H: f32 = CFG_BOX_TITLE_H + 26. + 18. + 1.;
+fn cfg_box_title_h() -> f32 {
+    noshape_ui::setting_row(6. + 30.)
+}
+
+fn cfg_box_one_input_h() -> f32 {
+    cfg_box_title_h() + noshape_ui::setting_row(26.) + noshape_ui::row_gap(18.) + 1.
+}
 
 /// Dragging the splitter under the feature list's Configurations block.
 #[derive(Clone)]

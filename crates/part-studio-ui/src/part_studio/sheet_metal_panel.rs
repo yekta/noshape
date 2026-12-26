@@ -429,7 +429,7 @@ impl PartStudioView {
                 h_flex()
                     .id(SharedString::from(format!("sm-so-{i}")))
                     .flex_none()
-                    .h(px(24.))
+                    .h(noshape_ui::md(24.))
                     .pl(px(6.))
                     .pr(px(20.))
                     .cursor_pointer()
@@ -466,11 +466,11 @@ impl PartStudioView {
             .text_color(pal.text)
             .child(
                 noshape_ui::form_header()
-                    .child(div().flex_1().pl(px(3.)).child("Select other"))
+                    .child(div().flex_1().pl(noshape_ui::inset(3.)).child("Select other"))
                     .child(div().id("sm-so-close").map(|d| noshape_ui::cancel_box(d, false)).child(noshape_ui::cancel_sign(crate::assets::icon("dialog-cancel", 24., cx))).on_click(close)),
             )
-            .child(div().h(px(92.)).flex_none().border_1().border_color(pal.border).rounded(px(noshape_ui::t().radius.small)).child(v_flex().id("sm-so-rows").size_full().overflow_y_scroll().children(rows)))
-            .child(h_flex().h(px(28.)).flex_none().items_start().justify_end().pt(px(10.)).pr(px(4.)).child(crate::ui::glyph("help-dot", 14., crate::theme::help_dot(0xa0a0a0))));
+            .child(div().h(px(92.)).flex_none().border_1().border_color(pal.border).rounded(px(noshape_ui::t().radius.small)).map(noshape_ui::framed_inset).child(v_flex().id("sm-so-rows").size_full().overflow_y_scroll().children(rows)))
+            .child(h_flex().h(noshape_ui::md(28.)).flex_none().items_start().justify_end().pt(px(10.)).pr(px(noshape_ui::side_room(4.))).child(crate::ui::glyph("help-dot", 14., crate::theme::help_dot(0xa0a0a0))));
         Some(deferred(anchored().position(at).snap_to_window_with_margin(px(8.)).child(popup)).with_priority(2).into_any_element())
     }
 
@@ -778,7 +778,7 @@ impl PartStudioView {
         // 10 px after the label).
         let view = cx.entity();
         let context_row = h_flex()
-            .h(px(37.))
+            .h(noshape_ui::lg(37.))
             .flex_none()
             .pt(px(4.))
             .items_start()
@@ -798,7 +798,7 @@ impl PartStudioView {
                         cx.notify();
                     })
                 })
-                .h(px(28.))
+                .h(noshape_ui::md(28.))
                 .w(px(220.))
                 .ml(px(10.))
                 .into_any_element()
@@ -886,7 +886,7 @@ impl PartStudioView {
                     })
                 })
                 .w(px(w))
-                .h(px(34.))
+                .h(noshape_ui::md(34.))
                 .flex_none()
                 .flex()
                 .items_center()
@@ -913,7 +913,7 @@ impl PartStudioView {
                 .child(
                     h_flex()
                         .id(id)
-                        .h(px(37.))
+                        .h(noshape_ui::lg(37.))
                         .flex_none()
                         .px(px(6.))
                         .items_center()
@@ -989,7 +989,7 @@ impl PartStudioView {
                 return div()
                     .id(SharedString::from(format!("sm-edit-cell-{row}-{col}")))
                     .w(px(140.))
-                    .h(px(34.))
+                    .h(noshape_ui::md(34.))
                     .flex_none()
                     .flex()
                     .items_center()
@@ -997,6 +997,7 @@ impl PartStudioView {
                     .bg(editable)
                     .map(|d| noshape_ui::cell_editor(d, true, gpui_kit::rgb(0x1651b0)))
                     .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.247), offset: point(px(1.), px(1.)), blur_radius: px(6.), spread_radius: px(0.), inset: true }])
+                    .map(noshape_ui::cell_edit)
                     .text_size(px(13.33))
                     .on_key_down(move |e: &KeyDownEvent, _, cx| {
                         if e.keystroke.key == "escape" {
@@ -1082,7 +1083,7 @@ impl PartStudioView {
         let select_cell = |text: &'static str, open: bool, boxed: String| {
             div()
                 .w(px(140.))
-                .h(px(34.))
+                .h(noshape_ui::md(34.))
                 .flex_none()
                 .flex()
                 .items_center()
@@ -1093,7 +1094,7 @@ impl PartStudioView {
                 .border_color(grid)
                 .bg(editable)
                 .when(open, |d| d.relative().child(div().debug_selector(move || boxed.clone()).absolute().top(px(-1.)).left(px(-1.)).right_0().bottom_0().map(|d| noshape_ui::cell_editor(d, true, gpui_kit::rgb(0x1651b0)))))
-                .when(!open, |d| d.child(div().flex_1().truncate().child(text)).child(crate::ui::glyph("ui-select-caret", 7., gpui_kit::rgb(0x333333))))
+                .when(!open, |d| d.child(div().flex_1().truncate().child(text)).child(crate::ui::menu_arrow("ui-select-caret", 7., gpui_kit::rgb(0x333333))))
         };
         let lists_open: Vec<[bool; 2]> = (0..joints.len()).map(|i| ["sm-joint-type", "sm-joint-style"].map(|k| crate::os_ui::dropdown_open(&format!("{k}-{i}"), cx))).collect();
         let joint_head = h_flex()
@@ -1311,7 +1312,7 @@ impl PartStudioView {
             )
             // Live (4): the main window's Measure and Analysis tools sit at
             // the flat view's bottom right.
-            .child(div().flex_1().min_h(px(SPLIT_MIN_BOTTOM)).relative().child(fv).children(flat_labels).child(h_flex().occlude().absolute().bottom_0().right_0().h(px(30.)).px(px(5.)).gap(px(5.)).children(self.eval_buttons("flat", false, cx))))
+            .child(div().flex_1().min_h(px(SPLIT_MIN_BOTTOM)).relative().child(fv).children(flat_labels).child(h_flex().occlude().absolute().bottom_0().right_0().h(noshape_ui::md(30.)).px(px(5.)).gap(px(5.)).children(self.eval_buttons("flat", false, cx))))
             .into_any_element()
     }
 }
