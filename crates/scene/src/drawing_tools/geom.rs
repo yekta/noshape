@@ -3,6 +3,9 @@
 
 use noshape_model::drawing::{AnnotationKind, DimOrientation};
 
+/// A datum's letter stands at least this far from its triangle's foot, sheet mm.
+pub const DATUM_LEADER_MIN: f64 = 3.0;
+
 pub fn sub(a: [f64; 2], b: [f64; 2]) -> [f64; 2] {
     [a[0] - b[0], a[1] - b[1]]
 }

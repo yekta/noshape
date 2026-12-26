@@ -2541,6 +2541,42 @@ fn a_datums_leader_stays_square_to_its_edge_within_the_edges_ends(cx: &mut TestA
     assert!(near(foot, b) && near(box_at, [b[0], past[1]]), "past the end: the edge's end, square to it: {foot:?} / {box_at:?}");
 }
 
+/// Live hm1225-drw-datumdrag: a placed datum's letter dragged by itself only slides along its leader, square to the edge:
+/// sideways it stays, outwards it goes as far as the pointer does, and over the edge it stands on the other side.
+#[gpui::test]
+fn a_datums_letter_dragged_stays_square_to_its_edge(cx: &mut TestAppContext) {
+    use noshape_model::drawing::AnnotationKind;
+    SUGGESTED.set(true);
+    let (window, editor) = drawing(cx, "feel-datum-drag");
+    real_sheet(cx, window, &editor);
+    let (a, b, out) = horizontal_edge(cx, &editor);
+    let mid = [(a[0] + b[0]) / 2.0, a[1]];
+    cx.update(|cx| editor.update(cx, |e, cx| e.set_tool(Tool::Datum { anchor: None }, cx)));
+    draw(cx, window);
+    click_sheet(cx, window, &editor, mid);
+    click_sheet(cx, window, &editor, [mid[0], mid[1] + out * 12.0]);
+    cx.update(|cx| editor.update(cx, |e, cx| e.set_tool(Tool::Select, cx)));
+    draw(cx, window);
+    let datum = |cx: &mut TestAppContext| {
+        cx.update(|cx| {
+            let found = editor.read(cx).current_sheet().annotations.iter().find_map(|x| match x.kind {
+                AnnotationKind::Datum { anchor, .. } => Some((anchor, x.position)),
+                _ => None,
+            });
+            found.expect("the datum placed")
+        })
+    };
+    let near = |p: [f64; 2], q: [f64; 2]| (p[0] - q[0]).hypot(p[1] - q[1]) < 0.4;
+    let (foot, first) = datum(cx);
+    assert!(near(foot, mid) && near(first, [mid[0], mid[1] + out * 12.0]), "placed: {foot:?} / {first:?}");
+    for (by, height) in [([10.0, 0.0], 12.0), ([10.0, 6.0], 18.0), ([30.0, -4.0], 14.0), ([0.0, -30.0], -16.0)] {
+        let (_, at) = datum(cx);
+        drag_sheet(cx, window, &editor, at, [at[0] + by[0], at[1] + out * by[1]], |_| {});
+        let (still, now) = datum(cx);
+        assert!(near(still, foot) && near(now, [foot[0], foot[1] + out * height]), "pulled by {by:?}: {at:?} to {now:?}, the foot {still:?}");
+    }
+}
+
 /// Live2 ann-1118: the Surface finish tool previews the symbol at the pointer, standing on the hovered edge; a click
 /// places it at once and the next preview follows the pointer.
 #[gpui::test]

@@ -358,6 +358,17 @@ impl SheetPick<'_> {
         best.map(|(_, p)| p)
     }
 
+    /// The direction of `leader` when it stands square on a straight edge of `view` at `foot` (view coordinates).
+    fn square_to_its_edge(&self, view: noshape_model::drawing::ViewId, foot: [f64; 2], leader: [f64; 2]) -> Option<[f64; 2]> {
+        let pl = self.placement(view)?;
+        let (s, n) = (pl.to_sheet(foot), norm(leader));
+        let g = self.geoms.get(&view)?;
+        g.edges.iter().filter(|e| e.visible && e.points.len() == 2).any(|e| {
+            let (a, b) = (pl.to_sheet(e.points[0]), pl.to_sheet(e.points[1]));
+            len(sub(b, a)) > 0.0 && dot(norm(sub(b, a)), n).abs() < 1e-3 && seg_dist(s, a, b) < 0.05
+        }).then_some(n)
+    }
+
     /// The dimension `orig` with end `k` re-attached to the snap point under
     /// the cursor (same view), keeping the other end (help: "dragging any of
     /// its grip points to another edge, point or center re-attaches that end").
@@ -680,6 +691,18 @@ impl SheetPick<'_> {
                 let along = dot(to, u);
                 shifts[i] += along;
                 a.position = [orig.position[0] + to[0] - u[0] * along, orig.position[1] + to[1] - u[1] * along];
+            }
+            AnnotationKind::Datum { anchor, on: None, at: Some((view, foot)), .. } => {
+                a.position = match self.square_to_its_edge(*view, *foot, sub(orig.position, *anchor)) {
+                    // On a straight edge the letter only slides along its leader, over the edge to the other side too
+                    // (live hm1225-drw-datumdrag).
+                    Some(n) => {
+                        let out = dot(sub(orig.position, *anchor), n) + dot(d, n);
+                        let out = if out.abs() < DATUM_LEADER_MIN { DATUM_LEADER_MIN.copysign(out) } else { out };
+                        [anchor[0] + n[0] * out, anchor[1] + n[1] * out]
+                    }
+                    None => [orig.position[0] + d[0], orig.position[1] + d[1]],
+                };
             }
             _ => a.position = [orig.position[0] + d[0], orig.position[1] + d[1]],
         }

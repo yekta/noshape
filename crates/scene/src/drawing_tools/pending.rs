@@ -283,7 +283,7 @@ impl SheetPick<'_> {
                     }
                     None => (*a, v.datum_at, c),
                 };
-                if len(sub(position, anchor)) < 3.0 {
+                if len(sub(position, anchor)) < DATUM_LEADER_MIN {
                     return None;
                 }
                 Some(Annotation { id, kind: AnnotationKind::Datum { anchor, label: v.datum_label.clone().filter(|s| !s.is_empty()).unwrap_or_else(|| self.next_datum_label()), on: v.datum_on, at }, position, ..Default::default() })
