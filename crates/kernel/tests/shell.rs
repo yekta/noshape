@@ -961,6 +961,35 @@ fn a_removed_fillet_opening_is_lives() {
     }
 }
 
+/// Outwards by a face its neighbours run into smoothly, a filleted edge's, the wall ends in a flat rim from that edge
+/// out, past the opening (live: the box with rounded uprights 7001.2182 mm³ and 38 faces); the slabs cut it off in the
+/// opening's plane, 5 % short. The others' volumes are worked out by hand from the same rule.
+#[test]
+fn an_outward_wall_goes_on_past_a_smooth_opening_as_live() {
+    let r = 0.003;
+    let b = bx([0.0; 3], [0.06, 0.04, 0.02]);
+    let uprights = edges_where(&b, |i| (i.start.z - i.end.z).abs() > 0.01);
+    let low = |s: &Shape| edges_where(s, |i| i.start.z.abs() < 1e-9 && i.end.z.abs() < 1e-9);
+    let round = fillet(&b, &uprights, r).unwrap().shape;
+    let round = fillet(&round, &low(&round), r).unwrap().shape;
+    let plain = fillet(&b, &low(&b), r).unwrap().shape;
+    let c = make_cylinder(&Plane::from_normal(DVec3::ZERO, DVec3::Z), 0.014, 0.04, std::f64::consts::TAU).unwrap();
+    let tub = fillet(&c, &low(&c), r).unwrap().shape;
+    let (bottom, top, side) = (|c: DVec3| c.z.abs() < 1e-9, |c: DVec3| (c.z - 0.02).abs() < 1e-9, |c: DVec3| c.x.abs() < 1e-9);
+    let check = |name: &str, s: &Shape, rm: &[Shape], want: f64, faces: usize| {
+        let r = shell_solid(s, rm, 0.001, ShellSide::Outside, ShellMethod::Auto).unwrap().shape;
+        assert!(r.is_valid(), "{name}");
+        let v = vol(&r) * 1e9;
+        assert!((v - want).abs() < 1e-2, "{name}: {v}");
+        assert_eq!(r.count(ShapeType::Face), faces, "{name}");
+    };
+    check("round box, bottom", &round, &faces_where(&round, bottom), 7001.2198, 38);
+    check("round box, bottom and top", &round, &faces_where(&round, |c| bottom(c) || top(c)), 4410.9527, 37);
+    check("round box, bottom and a side", &round, &faces_where(&round, |c| bottom(c) || side(c)), 6389.2198, 40);
+    check("box, bottom", &plain, &faces_where(&plain, bottom), 7138.2781, 22);
+    check("cylinder, bottom", &tub, &faces_where(&tub, bottom), 4535.2597, 7);
+}
+
 /// Spheres, tori and free-form faces taken directly: the tub's, the rounded pocket's and the free-form corner's Shell
 /// by each path, best of 5.
 #[test]
@@ -1591,7 +1620,7 @@ fn shellhang_shell5_strip_probe() {
 /// The fuzz Shell corpus (SHELL_CORPUS=<dir> of <case>.brep + <case>.txt: "face <n>" lines from 0, then "shell
 /// thickness <t> outward <0|1> method <m>"): each case's volume, faces, time, path, edges, vertices and history digest,
 /// one line per case, on 4 threads (or SHELL_THREADS; tools/bool/gate-host.py's Shell check: ours against NOSHAPE_BOOL_RUST=0). SHELL_RESULTS=<dir>
-/// also writes each result there.
+/// also writes each result there; SHELL_SCALE=<k> sets the working scale.
 #[test]
 #[ignore = "T2: corpus probe"]
 fn shell_corpus_probe() {
@@ -1603,6 +1632,9 @@ fn shell_corpus_probe() {
     std::thread::scope(|s| {
         for _ in 0..std::env::var("SHELL_THREADS").ok().and_then(|n| n.parse().ok()).unwrap_or(4) {
             s.spawn(|| loop {
+                if let Some(k) = std::env::var("SHELL_SCALE").ok().and_then(|k| k.parse().ok()) {
+                    set_working_scale(k).unwrap();
+                }
                 let i = next.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
                 let Some(txt) = cases.get(i) else { break };
                 let spec = std::fs::read_to_string(txt).unwrap();
@@ -1613,7 +1645,7 @@ fn shell_corpus_probe() {
                 let w: Vec<&str> = head.split_whitespace().collect();
                 let (t, out) = (w[2].parse::<f64>().unwrap(), w[4] == "1");
                 let t0 = std::time::Instant::now();
-                let r = shell_solid(&solid, &rm, t, if out { ShellSide::Outside } else { ShellSide::Inside }, ShellMethod::Auto);
+                let r = shell_solid(&solid, &rm, t, if out { ShellSide::Outside } else { ShellSide::Inside }, if std::env::var_os("SHELL_SHEETS").is_some() { ShellMethod::Sheets } else { ShellMethod::Auto });
                 let ms = t0.elapsed().as_secs_f64() * 1e3;
                 let name = txt.file_stem().unwrap().to_string_lossy().to_string();
                 match r {
