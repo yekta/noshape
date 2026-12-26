@@ -1,45 +1,34 @@
-# design: current state (2026-12-26 15:05 UTC)
+# design: current state (2026-12-26 15:27 UTC)
 
-## STATE 15:12 UTC (wins over the 15:05 state)
-- **The old screens stack would have FAILED to land**: ops `coverage::every_menu_item_is_listed` misses `partStudio:Workspace precision` (the sketch tolerance
-  menu now uses OsMenuItem). Line added in `design-merge`; stack made anew on main `588f363081`: **`design-screens-land` = `bcf9fe8d4c`** (six commits, same tree).
-  The full Mac tests had not covered ops. The replay branch `agent/design-screens` doesn't need the line (no look). mtm's 2,371 don't include it either.
-- **sw3 read** (switch `ba77f4c074`): theme, app-core, start-ui, drawing-ui tests green; 3 warnings (redundant closure) and 3 failed tests, all in
-  theming_tests.rs (the button is "button:Save theme" when the page stands alone): fixed, NOT run again. **Switch = `02f262562e`**, parked/design-switch, still on the OLD stack `ce80cc5c47`:
-  its rebase onto the new one stops at a conflict in crates/theme/src/tokens.rs (main has new keys: keep them, give them words), aborted.
-  Do that first: `git rebase --onto design-screens-land ce80cc5c47`.
-  Then `sw3.sh` again as one ticket on ymini2 (clippy; preferences-ui, ops coverage), with `UPDATE_DOCS=1` for ops coverage (docs/AGENT_API.md, copy back), scene and app tests.
-
-## STATE 15:05 UTC (wins over everything below)
-- **Screens: full tests green (2,371 passed, 0 failed), clippy clean**, of the old stack `61428ca35a`. That stack was made from a merge one main older than its
-  base and would have undone main's docs/TICKETS.md and docs/handoff/core.md: **made anew on main `66663c4177`: `design-screens-land` = `ce80cc5c47`**, six
-  commits, same tree as `design-merge` `3675182388`. ALWAYS merge origin/main into `design-merge` right before `stack.sh origin/main design-merge`, then look at
-  `git diff --name-only origin/main design-screens-land` for files that aren't mine.
-  Left: r2 on spark (unit `design-cmp6`, about 17:30), the last replay after it (apps `cbase8`, `ring8` are built), merge main, land by 23:00.
-  Tell the lead by 21:00 if r2 can't run in time.
-- **Look switch = `ba77f4c074`** (parked/design-switch), rebased onto the new stack; theme's 21 tests and chk.sh pass here. Clippy AND all its tests are one
-  ticket, unit `design-sw3` (RUNNING on ymini2 since about 15:00) -> `sw3.out`; its copy there is this commit, so it also checks the screens merged with today's main.
-  sw2 had stopped at an import clash in theming_tests.rs (fixed). Coverage may fail for docs/AGENT_API.md: UPDATE_DOCS, copy back. Tests of scene and app still to run.
-- App of the switch for spark: unit `design-swapp` -> `ringsw.log`, spark `~/tmp/design/ringsw` (its copy there is the state BEFORE the rebase, good for the
-  pictures). Then `~/tmp/design/sw.sh` there through `~/bin/slot`: the Preferences page at 200 %, light and dark. Look at them, paths to the lead.
-- docs/THEMES.md: guide, every key, two finished themes (`sand.toml`, `midnight.toml`): done, on design-switch.
-- **Typed-in looks = `09236b7c7f`** (agent/design-after, parked/design-after), NOT compiled: unit `design-da1` (ymini, ticket 97448, still waiting at 15:04; its
-  copy there is this commit) -> `da1.out`. The guard outside crates/ui and crates/theme: 4,824 -> 4,055 -> **3,172** (11,713 at the start): colour 982, size 1,743,
-  height 275, radius 42, shadow 9, opacity 29, font 20, ring 36, dead-space 36. Of the last 883, 337 are colours that are data and no longer counted (rules
-  `PICKED_COLOURS`, 12 constants by file and name, and `PICTURES` = environment_maps.rs in style_guard.rs; a constant that is gone fails the test).
-  New theme sections `width` (field-xs … field-wide, setting, label-*, column, pane), `picture`, `glyph`, read by `noshape_ui::length::*`; distances from an edge up
-  to 24 pt through `spaced()`, 1 pt through `hairline()`; `help_row()` = a dialog's last line with the help mark (18 dialogs). Shipped themes: same values as before.
-  Before that: ten colour keys, heights of 23 to 36 pt through `item_height` (28 or 32 in the new look). Theme's 16 tests and chk.sh pass here.
-  After da1: UPDATE_DOCS for docs/THEMES.md on design-switch (new keys), pictures, own Classic compare.
-- **Rows against the five sizes (lead 14:59, item 2), read in the code, still to be MEASURED in the running app**: `item_height` gives only 28 or 32. Typed
-  heights off the scale that no `item_height` covers, to look at first: fields of 21/22 (workspace 1957 and 3268, tab_manager 871, doc_panels 492,
-  drawing_sketch_dim 111, drawing_props 942/971, sketch 4908/7283, behaviors 2873, select_item 1986), rows of 34/38/44/46/47 (material_panel 562/612,
-  custom_tables 564/734, in_context 775, version_picker 20, reflection 154, default_tolerances 326, sketch 5782), buttons of 22 (updates 273, drawing_images 235,
-  drawing_table_dlg 662), select_item's rows of 30. Many are set again by a component after `.h(..)`: ask `debug_bounds` in a ui test or shapes.py, not grep.
-- Left in the guard: `.w` 604 (20x40, 28x19, 24x17, 70x16), `.h` 440 (22, 40), windows' and canvases' sizes, history's six lane colours (`LANES`: a look, wants keys).
-  Scripts in /root/design-scratch: `sizes.py <tree>` (lists by method), `role_w.py`, `setlen.py`, `heights.py`, `seth.py`.
-- `tools/typed-looks.py [files]` does the mechanical part and can be run again: after a rebase conflict take main's side, then run it (one conflict with main
-  now: assembly_panels.rs). New keys need their words on design-switch (they have them), then UPDATE_DOCS for docs/THEMES.md.
+## STATE 15:27 UTC (wins over everything below)
+- **Screens**: `design-screens-land` = `bcf9fe8d4c` (parked/design-screens-land), six commits on main `588f363081`, same tree as `design-merge`. The old stack's
+  full tests were green (2,371 passed), clippy clean, but WITHOUT ops: the ops list missed "partStudio:Workspace precision" (sketch tolerance menu); fixed in this
+  stack, checked by `design-sw4` below. Left: r2 on spark (unit `design-cmp6` -> `r2.out`), the last replay after it (apps `cbase8`, `ring8` are built), land by
+  23:00. If r2 can't run in time, tell the lead by 21:00. Before landing: merge origin/main into `design-merge`, `stack.sh origin/main design-merge`, then
+  `git diff --name-only origin/main design-screens-land` for files that aren't mine. What the replay checks: `agent/design-screens` = `468ff54d99`.
+- **Ops tests belong in every full run (lead)**: `sw4.sh` and `after.sh` have them; put them into any other script before using it.
+- **Look switch = `79323399a3`** (parked/design-switch): rebased onto `bcf9fe8d4c` (main's names of the view cube kept), docs/THEMES.md written anew; theme's 21
+  tests and chk.sh pass here. ONE ticket on ymini2, unit `design-sw4` (third behind core, psui, look at 15:20) -> `sw4.out`, `sw4.log`: clippy, ops coverage with
+  UPDATE_DOCS=1, then all tests of theme, scene, app-core, ops, preferences, start, drawing, app. Its docs/AGENT_API.md comes back as
+  `/root/design-scratch/AGENT_API.new.md`: copy it into the worktree, commit. Tag before the rebase: `design-switch-before-rebase2`.
+- App of the switch for spark: unit `design-swapp` -> `ringsw.log`, spark `~/tmp/design/ringsw` (from the state before the rebases: good for the pictures). Then
+  `~/tmp/design/sw.sh` there through `~/bin/slot`: the Preferences page at 200 %, light and dark. Look at them, paths to the lead.
+- **Typed-in looks = `13345a6341`** (agent/design-after, parked/design-after): rebased onto `bcf9fe8d4c` (own commits start after the screens' six; tag
+  `design-after-before-rebase` = `09236b7c7f`), theme's 16 tests and chk.sh pass here, NOT compiled: unit `design-da1` (ymini, ticket 97448, waiting) -> `da1.out`.
+  Its copy there was brought up to this commit at 15:25; its command is the old one, without ops: run ops `coverage::` with the next.
+  The guard: 11,713 -> 4,824 -> 3,172 -> **2,777**: colour 982, size 1,442, height 181, radius 42, shadow 9, opacity 29, font 20, ring 36, dead-space 36.
+  Not counted by named rules: `PICKED_COLOURS`, `PICTURES`, and now files named `*_bench.rs` (scenes a speed run measures).
+  New keys: `width.slot-*` (12, 20, 24, 28: columns of ticks and arrows), `popup`, `panel`, `form`, `panel-wide`, `finder`, `finder-list`, `page`; `window.*`
+  (`length::page_window()`, `document_window()`, `least_window()`); `glyph.dot`, `dot-lg` (`noshape_ui::dot(own)`). Same values as before in the shipped
+  themes, except dots of 7 and 9 in the new look (6 and 8). `tools/typed-looks.py` also does heights that are a step, spacers and slots.
+  After da1: UPDATE_DOCS for docs/THEMES.md once it meets design-switch, pictures, own Classic compare.
+- **Rows against the five sizes (lead 14:59, item 2): fixed in the code, still to be MEASURED in the running app** (`debug_bounds` or shapes.py). All 65 clickable
+  boxes at an odd typed height were read (`offbox.py`; `offstep.py` lists every height): most get a step from a component. 29 places didn't and now do: read-only
+  lines of 21/22 on xs, check rows, small buttons, rename fields and chips of 21 to 26 on sm, rows of 38 on lg. Left on purpose: values on the canvas (22, 27),
+  sheet and folder tabs (27), headers and bars (37, 41 to 58), look's section panel, the "CLEAR" of a list's header (feature_dialog 4660, 24).
+- Left in the guard: widths used once or twice (200 different ones), canvases, history's six lane colours (`LANES`: a look, wants keys), about 200 colours used
+  1 to 8 times. Scripts: `ctx.py METHOD VALUE [n]` shows the places of one size, `sizes.py <tree>`, `gsum.py <style_guard.txt>`.
+- Space: `agents/design-ui` on ymini2 deleted (lead). On ymini its target is 60 GB: clear it after 97448 if the next run doesn't need it.
 
 ## LOOK SWITCH (lead 12:43; branch `agent/design-switch`, worktree design-switch, on `design-screens-land`): the plan
 **State 13:15: written with its tests, NOT compiled** (`5ee16d56e8`, three commits on `design-screens-land`, parked/design-switch; chk.sh passes). Clippy of theme, scene, app-core, ops, preferences-ui, start-ui
@@ -175,17 +164,6 @@ the compare is clean". Four points from them, for the next lands:
   (design-handoff) and host copies can go once the gallery sheet and the feature list are drawn from it (or draw them from design-ui).
 - look owns `crates/preferences-ui`. Tell look (when below 200k tokens): `noshape_ui::list_item` is the row for its hand-made lists
   (material_libraries.rs:132), `corner` and the `page_*` helpers (crates/ui/src/pane.rs) are there for its panes.
-
-## What runs where (lead 11:46 and 12:10)
-
-The release candidate goes first on vibe2, spark, ymini and ymini2 until about 14:45. Until then: screens in code, no builds beyond what is queued.
-- `mac2.sh` (background, once): design-ui's clippy and all tests on ymini2, behind qa's tickets: cxcheck.log. Clippy of noshape, assembly-ui and gallery
-  had passed in the run the lead stopped at 12:07 (older base); no test had run. `push.sh ymini2 design-ui` puts newer files into the waiting copy.
-- `u2pics.sh ds-rows ds-extrude ds-menu ds-sketch-part ds-sketch ds-docs ds-asm` (background): waits for look's app ~/tmp/look/bin/u2 on spark, then one
-  slot ticket, light and dark; pictures into /root/design-scratch/u2/<theme>/<scene>/. `ds-rows` is the feature list: Extrude 2 selected, Fillet 1 under
-  it hovered. If the wait ended without pictures (2 h limit, about 13:10), start it again.
-- The gallery's pages can't be drawn on a Mac over ssh (no headless GPU): spark or vibe2, after 14:45 or in a gap.
-cx.sh (design-ui) always ends with 0: read its "exit" line. Background runs need timeout 7200000. Never retry a run the lead stopped.
 
 ## FIRST: "Hover shapes never touch" (the user, through the lead, 12-24; DESIGN.md has the rule)
 
