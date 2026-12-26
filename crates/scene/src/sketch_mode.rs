@@ -4576,9 +4576,11 @@ impl SketchEditor {
         }
         // (A parallel doesn't meet a model edge: live2 combo parEdge, Lb woken, the end only on the edge.) The crossing
         // beats the edge's midpoint too: on the edge then, not at its middle (live workflow 05 step 11: horizontal and
-        // coincident over the left edge's midpoint, the segment exactly 20).
+        // coincident over the left edge's midpoint, the segment exactly 20). (Met at the middle itself, from the middle of
+        // the opposite side, it is the MIDPOINT alone: live2 hm1223-tilefast s17, s31.)
         if let ExternalSnap::Edge { position, tangent, midpoint, reference } = &snap
             && let Some(combined) = self.inference.as_ref().filter(|i| i.kind != InferenceKind::Parallel).and_then(|i| self.direction_onto(i, *position, *tangent))
+            && !(*midpoint && combined.position.distance(*position) < 1e-9)
         {
             let snap = if *midpoint { ExternalSnap::Edge { position: combined.position, tangent: *tangent, reference: reference.clone(), midpoint: false } } else { snap };
             self.inference = Some(combined);
@@ -32468,6 +32470,25 @@ mod tests {
             let i = ed.inference.clone().expect("an inference");
             let want = if perpendicular { (InferenceKind::Perpendicular, vec![AutoConstraint::PerpendicularTo(WOKEN_EDGE)]) } else { (InferenceKind::Horizontal, vec![AutoConstraint::HorizontalLine]) };
             assert_eq!((i.kind, i.constraints), want, "from {start}");
+        }
+    }
+
+    /// Live2 hm1223-tilefast s17: a line from the middle of a block's left edge to the middle of its right edge ends with
+    /// that edge's MIDPOINT, not square to the first; from off the middle it is square and on the edge.
+    #[test]
+    fn a_line_from_an_edges_middle_to_the_opposite_middle_takes_the_midpoint() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let edge = |entity| noshape_model::reference::Reference::SketchEntity { sketch: FeatureId(9), entity };
+        for (start, midpoint) in [(15.0, true), (16.0, false)] {
+            let (mut ed, mut d) = editor(Tool::Line);
+            ed.world_per_px = 0.2765e-3;
+            ed.woken_edge = Some((edge(3), mm(0.0, 0.0), mm(0.0, 30.0)));
+            click(&mut ed, &mut d, mm(0.0, start));
+            ed.pointer_move(&mut d, mm(39.8, 15.3), false, false);
+            ed.apply_external_snap(ExternalSnap::Edge { position: mm(40.0, 15.0), tangent: v(0.0, 1.0), reference: edge(4), midpoint: true });
+            let i = ed.inference.clone().expect("an inference");
+            let on_middle = matches!(ed.external_snap, Some(ExternalSnap::Edge { midpoint: true, .. }));
+            assert_eq!((i.kind == InferenceKind::Midpoint, on_middle, i.constraints.is_empty()), (midpoint, midpoint, midpoint), "from {start}: {i:?}");
         }
     }
 
