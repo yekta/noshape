@@ -297,6 +297,24 @@ _l = {"steps": [{"step": 1, "do": {"do": "click", "on": {"tool": "Sketch"}}, "st
 assert run.compare(_l, {"steps": [{"step": 1, "state": {"message": "Select a sketch plane / Sketch 1 has been canceled. Restore"}}]})[2] is None
 assert run.compare(_l, {"steps": [{"step": 1, "state": {"message": "Sketch 1 has been canceled. Restore"}}]})[2] is not None
 
+# A notice live had dropped by its timeout isn't compared at a checkbox step without a read time either (hm1225-spllevel s143).
+_box = {"step": 2, "do": {"do": "click", "on": {"checkbox": "Show constraints", "set": False}}, "state": {"message": None}}
+_l = lambda te: {"steps": [{"step": 1, "do": {"do": "click", "on": {"button": "cancel"}}, "t": 1000, "state": {"message": "Gone"}}, dict(_box, ti=te - 90, te=te)]}
+_o = {"steps": [{"step": 1, "state": {"message": "Gone"}}, {"step": 2, "state": {"message": "Gone"}}]}
+assert run.compare(_l(22000), _o)[2] is None and run.compare(_l(1500), _o)[2] is not None
+
+# A picked edge's midpoint that live's reader names EDGE while its readout says Point is ours' POINT of that edge.
+_pick = lambda kind, name, **of: {"selection": {"count": 1, "items": [{"kind": kind, "owner": "Part 3", **of}]}, "measure": {"readout": [{"name": name, "value": "1.000", "units": "mm"}]}}
+_pair = lambda live, ours: run.compare({"steps": [{"step": 1, "do": {"do": "shot"}, "state": live}]}, {"steps": [{"step": 1, "state": ours}]})[2]
+assert _pair(_pick("EDGE", "Point"), _pick("POINT", "Point", of="EDGE")) is None
+assert _pair(_pick("EDGE", "Length"), _pick("POINT", "Point", of="EDGE")) is not None
+assert _pair(_pick("EDGE", "Point"), _pick("EDGE", "Length")) is not None
+# An edge picked in a sketch with no tool has no kind in live: its part is the `name`, its Length tells which edge.
+_bare = _pick(None, "Length")
+_bare["selection"]["items"][0].update(owner="Extrude 1", name="Part 3")
+assert _pair(json.loads(json.dumps(_bare)), _pick("EDGE", "Length")) is None
+assert _pair(json.loads(json.dumps(_bare)), _pick("EDGE", "Radius")) is not None
+
 # A click on a default plane that live lost isn't compared until its next click picks the plane (hm1225-levelpull s83).
 _ask = {"dialog": {"title": "Sketch 1", "titleState": "error", "fields": [{"label": "Sketch plane", "kind": "query", "items": [], "state": "error"}]}}
 _got = {"dialog": {"title": "Sketch 1", "titleState": "ok", "fields": [{"label": "Sketch plane", "kind": "query", "items": ["Top plane"], "state": "ok"}]}}

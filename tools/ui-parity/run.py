@@ -1910,6 +1910,32 @@ def section_cut_point_read(a, b):
     da["selection"] = [x for x in da["selection"] if not (isinstance(x, dict) and x.get("kind") == "EDGE" and (picking or x.get("owner") in parents) and x.get("owner") not in ours)]
 
 
+def midpoint_named_edge(a, b):
+    """Live's reader names a picked model edge's midpoint EDGE since 12-23 (POINT of EDGE before): its measure readout
+    still says Point, with the midpoint's coordinates (hm1225-edgemid-face s111). An edge itself reads its Length."""
+    la, lb = ((a or {}).get("selection") or {}).get("items"), ((b or {}).get("selection") or {}).get("items")
+    if not (isinstance(la, list) and isinstance(lb, list) and len(la) == len(lb) == 1 and isinstance(la[0], dict) and isinstance(lb[0], dict)):
+        return
+    readout = ((a or {}).get("measure") or {}).get("readout") or [{}]
+    edge, point = la[0], lb[0]
+    if edge.get("kind") == "EDGE" and edge.get("owner") == point.get("owner") and (point.get("kind"), point.get("of")) == ("POINT", "EDGE") \
+            and readout[0].get("name") == "Point":
+        point["kind"] = "EDGE"
+        point.pop("of")
+
+
+def edge_without_kind(a, b):
+    """A model edge picked in a sketch with no tool: live's reader gives no kind, the feature that made it as `owner` and
+    its part as `name` (hm1224-edgecoin s266). The measure readout says whether both took the same edge."""
+    la, lb = ((a or {}).get("selection") or {}).get("items"), ((b or {}).get("selection") or {}).get("items")
+    if not (isinstance(la, list) and isinstance(lb, list) and len(la) == len(lb) == 1 and isinstance(la[0], dict) and isinstance(lb[0], dict)):
+        return
+    ra, rb = ((a.get("measure") or {}).get("readout"), (b.get("measure") or {}).get("readout"))
+    if "kind" in la[0] and la[0]["kind"] is None and lb[0].get("kind") == "EDGE" and la[0].get("name") == lb[0].get("owner") and ra and ra == rb:
+        la[0].clear()
+        la[0].update(lb[0])
+
+
 def light_frame_read(a, b):
     """A selected view ours marks `light` (its frame tan under the pointer, or a section, auxiliary or detail view):
     recorders before live2's of 2026-12-22 18:31 took it for an edge. A take that still says EDGE for it means the view."""
@@ -2650,7 +2676,8 @@ def compare(live, ours, whole_document=True):
         o = ours_steps.get(s.get("step"), {})
         # A step ours couldn't do (its target not found) while live did: a difference, whatever the state after.
         failed = o.get("error") if o.get("ok") is False and s.get("ok") is not False else None
-        pairs.append((f"step {s.get('step')}", s.get("state"), o.get("state"), failed, s.get("t"), s.get("do")))
+        # (A checkbox that was already as asked has no `t`, only when its step began and ended: hm1225-spllevel s143.)
+        pairs.append((f"step {s.get('step')}", s.get("state"), o.get("state"), failed, s.get("t", s.get("te")), s.get("do")))
     matched, first = 0, None
     # Live's toasts by when they first showed (live's own clock, `t` ms): one live had dropped by its timeout (an
     # info bubble ≈4.4 s, TOAST-AUTOHIDE) while ours still shows it isn't a difference: the runner doesn't wait live's
@@ -3225,6 +3252,8 @@ def compare(live, ours, whole_document=True):
         document_loading(a, b)
         hole_callout_export_text(a, b)
         light_frame_read(a, b)
+        midpoint_named_edge(a, b)
+        edge_without_kind(a, b)
         hole_table_unread(a, b)
         view_frame_late(a, b, frame_late.get(name))
         section_cut_point_read(a, b)
