@@ -262,6 +262,10 @@ struct WorkBudget
   // A worker's share of its caller's bound (fuse_tree's pairs): the steps of all of them, and a stop once one failed.
   std::atomic<uint64_t>*   shared = nullptr;
   const std::atomic<bool>* stop   = nullptr;
+  // OCCT's exact searches where a curve meets a surface (patch 0054), each as long as about 100 steps: their own
+  // bound, 0 for none.
+  uint64_t              exact_limit = 0;
+  std::atomic<uint64_t> exact{0};
 };
 extern thread_local WorkBudget* t_work;
 // One step of work: whether the thread's work budget is spent.
@@ -299,8 +303,11 @@ struct ScopedWork
   WorkBudget        w;
   WorkBudget* const outer;
   const int         pairs;
-  explicit ScopedWork(uint64_t limit, bool all_threads = false) : outer(t_work), pairs(noshape_bop_set_pairs_parallel_here(0))
+  // (`pairs_too`: the pairs stay as they were, on the pool, their steps counted there.)
+  explicit ScopedWork(uint64_t limit, bool all_threads = false, bool pairs_too = false) : outer(t_work), pairs(noshape_bop_set_pairs_parallel_here(0))
   {
+    if (pairs_too)
+      noshape_bop_set_pairs_parallel_here(pairs);
     w.limit       = limit;
     w.all_threads = all_threads;
     t_work        = &w;

@@ -2867,9 +2867,23 @@ bool plane_normal(const TopoDS_Face& f, gp_Dir& n)
 // take 1.5 M steps on the Mac.
 constexpr uint64_t SLAB_WORK = 4500000;
 
+// The most work, over all threads, a way of building a Shell may take, well over what the most of those it builds take
+// (qa's 1,688 Shells): the others went on for up to 30 s of CPU before the same error.
+constexpr uint64_t OFFSET_WORK      = 400000;   // OCCT's offset: 0.14 M
+constexpr uint64_t OFFSET_EXACT     = 15000;    // its exact searches where an edge meets a face: 1,410 (up to 0.3 ms each)
+constexpr uint64_t POCKET_WORK      = 1500000;  // the pocket cut a slab at a time: 0.1 M
+constexpr uint64_t POCKET_GROWN     = 3000000;  // the pocket grown from the openings: none of them builds so
+constexpr uint64_t OUTER_SLABS_WORK = 14000000; // the slabs outward, their fuse and all after it: 9.1 M
+
+void say_work(const char* what, const ScopedWork& work)
+{
+  if (std::getenv("NOSHAPE_SHELL_DEBUG") != nullptr)
+    std::fprintf(stderr, "%s: work %llu steps%s\n", what, (unsigned long long)work.w.used, work.w.hit ? " (spent)" : "");
+}
+
 // The offset sheets' work bound (op_shell_solid_unbudgeted), over all threads: a hose cup's 2.5 mm, the most of those
 // that build, takes 2.3 M steps.
-constexpr uint64_t SHEET_WORK = 8000000;
+constexpr uint64_t SHEET_WORK = 4000000;
 
 // While one lives a time budget running on this thread waits `more` seconds longer, and what the work took isn't on it.
 struct OwnTime
@@ -13951,6 +13965,29 @@ void refit_loose_pcurves(const TopoDS_Shape& r, const TopoDS_Shape& solid)
 
 thread_local uint32_t t_slab_redos = 0;
 
+// Whether each of `faces` has a slab of another's just behind it (d < 0: inside the part, else outside).
+bool all_covered(const std::vector<TopoDS_Face>& faces, const ShapeList& slabs, double d)
+{
+  for (const TopoDS_Face& f : faces)
+  {
+    gp_Pnt p;
+    gp_Dir n;
+    if (!inner_point(f, p, n))
+      continue;
+    const gp_Pnt q  = p.Translated(gp_Vec(n) * (d * 1e-2));
+    bool         in = false;
+    for (ShapeList::Iterator it(slabs); it.More() && !in; it.Next())
+    {
+      Bnd_Box box;
+      BRepBndLib::Add(it.Value(), box);
+      in = !box.IsOut(q) && BRepClass3d_SolidClassifier(it.Value(), q, 1e-7).State() != TopAbs_OUT;
+    }
+    if (!in)
+      return false;
+  }
+  return true;
+}
+
 bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& removed, double t,
               double sign, Built& out)
 {
@@ -13980,6 +14017,7 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
   // path's) and the section can be clipped where it crosses the axis.
   ShapeIMap revolved; // faces and edges handled here
   ShapeIMap ran_round; // edges a kept cylinder's slab runs on round past (run_on_round): no filler
+  std::vector<TopoDS_Face> bare; // kept faces (or pieces of closed ones) without a slab of their own
   for (TopExp_Explorer x(solid, TopAbs_FACE); x.More(); x.Next())
   {
     const TopoDS_Face& f = TopoDS::Face(x.Current());
@@ -14090,7 +14128,9 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
       // A slab that can't be built otherwise is a convex blend thinner than the wall: its neighbours' slabs cover it.
       if (!s.IsNull())
         tools.Append(s);
-      else if (std::getenv("NOSHAPE_SHELL_DEBUG"))
+      else
+        bare.push_back(p);
+      if (s.IsNull() && dbg)
       {
         std::fprintf(stderr, "slabs: no slab for a face of type %d (area %.6g)\n", (int)BRepAdaptor_Surface(p).GetType(), [&] { GProp_GProps g; BRepGProp::SurfaceProperties(p, g); return g.Mass(); }());
         if (const char* dir = std::getenv("NOSHAPE_SHELL_DUMP_TOOLS"))
@@ -14536,6 +14576,14 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
   lap("tools");
   if (tools.IsEmpty())
     return false;
+  // A bare face none of the slabs covers has no wall in their union either: said before the fuse, which such a part's
+  // slabs took 25 s and more to fail in (the flanks of a screw's thread, outward).
+  if (!all_covered(bare, tools, d))
+  {
+    lap("bare face");
+    t_slab_fused = true; // (inward, the retry builds the free-form faces' slabs another way)
+    return false;
+  }
   // Each on a copy of its own, sharing nothing with the part or each other (the provenance of its faces with it):
   // the shell corpus's 211 shells as before (outcomes and volumes to 1e-9), 15 % faster in all, the slowest fuses
   // 1.5-1.8x (SHELL-SLOW).
@@ -14636,6 +14684,7 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
   // shell-hang Shell 5, whose cavity grown below fuses 128 slabs in 22 s into an invalid solid.
   if (pocket)
   {
+    const ScopedWork                             work(POCKET_WORK, true, true);
     std::vector<std::pair<double, TopoDS_Shape>> by_volume;
     for (ShapeList::Iterator it(tools); it.More(); it.Next())
       by_volume.push_back({0.0, it.Value()});
@@ -14848,6 +14897,7 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
       pending = std::move(waiting);
     }
     lap("pocket one by one");
+    say_work("pocket", work);
     // A piece thinner than a hundredth of the wall (twice its volume over its area) is no pocket either: a film between
     // a slab and a face it nearly follows, left by the order the cuts came in (cli-shell-gpf's Shell 3: 0.16 mm³ over
     // 104 mm² behind a drafted face, a 22-face groove in the floor OCCT's order never made).
@@ -14903,6 +14953,7 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
         return false;
   if (pocket && r.IsNull())
   {
+    const ScopedWork          work(POCKET_GROWN, true, true);
     std::vector<TopoDS_Shape> all;
     std::vector<Bnd_Box>      boxes;
     for (ShapeList::Iterator it(tools); it.More(); it.Next())
@@ -15023,8 +15074,8 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
   };
   // (The union's tolerances before a widened vertex was put back: restored where the common needs them.)
   std::vector<std::pair<TopoDS_Shape, double>> put_back;
-  // (OCCT's union of slabs among free-form faces' serves the second round too, unless the first one's unify broke it in
-  // place: motor-mount-jack at 1 mm fused its 30 twice, 13 s each, and ran into the time limit on a busy Mac.)
+  // (OCCT's union in the first round serves the second too, unless the first one's unify broke it in place:
+  // motor-mount-jack at 1 mm fused its 30 twice, 13 s each, and ran into the time limit on a busy Mac.)
   std::optional<std::pair<TopoDS_Shape, HHist>> occts;
   for (const QuickWhich which : {QuickWhich::Either, QuickWhich::Occt})
   {
@@ -15330,7 +15381,7 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
     }
     lap("fuse");
     t_slab_fused = !pocket;
-    if (!pocket && t_slab_free_form && tools.Extent() > 1)
+    if (!pocket && !our_union && tools.Extent() > 1)
       occts = {union_, hu};
     if (dbg)
       std::fprintf(stderr, "slabs: %d tools, union volume %.6g\n", tools.Extent(), volume_of(union_));
@@ -15452,9 +15503,6 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
           throw;
         if (dbg)
           std::fprintf(stderr, "slabs: unify threw on the unframed cylinders too (%s): OCCT's Boolean\n", e.GetMessageString());
-        // (Its union already: not made again, 3.5 s of draft-pool-hang-2133's refusal.)
-        if (!our_union)
-          occts = {union_, hu};
         continue;
       }
       // Unframed where that keeps the solid; where it breaks it too, the framed one (healed below): the disc with a
@@ -16811,7 +16859,13 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
                     (method == 0 && !std::getenv("NOSHAPE_SHELL_NO_QUADRICS") && timed("quadrics", [&] { return quadrics_tried = true, by_quadrics(base, removed, thickness, sign, b); })) ||
                     (method == 0 && timed("sheets", [&] { return by_sheets(SheetTry::Folding); })) ||
                     (!simple && nothing_left(3500000)) ||
-                    ((method == 0 || method == 1) && (offset_ok || method == 1) && timed("offset", [&] { return by_offset(base, removed, thickness, sign, b); })) ||
+                    ((method == 0 || method == 1) && (offset_ok || method == 1) && timed("offset", [&] {
+                       ScopedWork work(OFFSET_WORK, true, true);
+                       work.w.exact_limit = OFFSET_EXACT;
+                       const bool       ok = by_offset(base, removed, thickness, sign, b);
+                       say_work("offset", work);
+                       return ok && !work.w.hit;
+                     })) ||
                     ((method == 0 || method == 3) && !std::getenv("NOSHAPE_SHELL_NO_PLANES") && timed("planes", [&] {
                        const bool ok = by_planes(base, removed, thickness, sign, b);
                        if (ok && std::getenv("NOSHAPE_SHELL_COMPARE"))
@@ -16828,7 +16882,13 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
                     ((method == 0 || method == 2) && timed("slabs", [&] {
                        t_slab_lines = t_slab_straight = no_wall = false;
                        from_unjoined = !joined.IsNull();
-                       return by_slabs_retried(from_unjoined ? unjoined : base, from_unjoined ? removed_unjoined : removed, thickness, sign, b);
+                       std::optional<ScopedWork> work;
+                       if (outward)
+                         work.emplace(OUTER_SLABS_WORK, true, true);
+                       const bool ok = by_slabs_retried(from_unjoined ? unjoined : base, from_unjoined ? removed_unjoined : removed, thickness, sign, b);
+                       if (work)
+                         say_work("slabs", *work);
+                       return ok && !(work && work->w.hit);
                      })) ||
                     // (Their straight edges lines where a kept face was left without its wall: a sleeve one wall thick. Not where
                     // the slabs' fuse failed: with lines OCCT's fuse of 176 slabs ran without end.)
