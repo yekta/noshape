@@ -8390,6 +8390,71 @@ static void merge_corner_spheres(const TopoDS_Shape& input, TopoDS_Shape& r, HHi
   h = compose(input, h, step);
 }
 
+// A straight edge OCCT's blend leaves running on past the blend's corner, and a second one back along it to that corner
+// (a 1 mm chamfer round a tapered plate's end, where its side touches the boss: 23 edges, live 22): the first ends at
+// the corner, the second goes.
+static void cut_line_spikes(const TopoDS_Shape& input, TopoDS_Shape& r, HHist& h)
+{
+  if (legacy_topology())
+    return;
+  const KernelTimer timer("blend.line_spikes");
+  ShapeAncMap       ve, ef;
+  ShapeIMap         used;
+  TopExp::MapShapesAndUniqueAncestors(r, TopAbs_VERTEX, TopAbs_EDGE, ve);
+  TopExp::MapShapesAndUniqueAncestors(r, TopAbs_EDGE, TopAbs_FACE, ef);
+  occ::handle<BRepTools_ReShape> rs = new BRepTools_ReShape();
+  for (int i = 1; i <= ve.Extent(); ++i)
+  {
+    const ShapeList& es = ve(i);
+    if (es.Extent() != 2 || used.Contains(es.First()) || used.Contains(es.Last()) || kept_edge(es.First()) || kept_edge(es.Last()))
+      continue;
+    const TopoDS_Edge a = TopoDS::Edge(es.First().Oriented(TopAbs_FORWARD)), b = TopoDS::Edge(es.Last().Oriented(TopAbs_FORWARD));
+    if (BRep_Tool::Degenerated(a) || BRep_Tool::Degenerated(b))
+      continue;
+    const BRepAdaptor_Curve ca(a), cb(b);
+    if (ca.GetType() != GeomAbs_Line || cb.GetType() != GeomAbs_Line || !ca.Line().Direction().IsParallel(cb.Line().Direction(), 1e-9) ||
+        ca.Line().Distance(cb.Line().Location()) > Precision::Confusion())
+      continue;
+    const ShapeList *fa = ef.Seek(a), *fb = ef.Seek(b);
+    if (fa == nullptr || fb == nullptr || fa->Extent() != 2 || fb->Extent() != 2 ||
+        !((fa->First().IsSame(fb->First()) && fa->Last().IsSame(fb->Last())) || (fa->First().IsSame(fb->Last()) && fa->Last().IsSame(fb->First()))))
+      continue;
+    const TopoDS_Shape& tip     = ve.FindKey(i);
+    auto                far_end = [&](const TopoDS_Edge& e) { return TopExp::FirstVertex(e).IsSame(tip) ? TopExp::LastVertex(e) : TopExp::FirstVertex(e); };
+    const TopoDS_Vertex va = far_end(a), vb = far_end(b);
+    const gp_Pnt        pt = BRep_Tool::Pnt(TopoDS::Vertex(tip));
+    const gp_Vec        da(pt, BRep_Tool::Pnt(va)), db(pt, BRep_Tool::Pnt(vb));
+    if (va.IsSame(vb) || da.Dot(db) <= 0 || std::abs(da.Magnitude() - db.Magnitude()) <= Precision::Confusion())
+      continue;
+    const bool               a_long = da.Magnitude() > db.Magnitude();
+    const TopoDS_Edge&       run    = a_long ? a : b;
+    const BRepAdaptor_Curve& c      = a_long ? ca : cb;
+    const TopoDS_Vertex&     corner = a_long ? vb : va;
+    const gp_Pnt             pc     = BRep_Tool::Pnt(corner);
+    if (c.Line().Distance(pc) > BRep_Tool::Tolerance(corner))
+      continue;
+    const double  t        = ElCLib::Parameter(c.Line(), pc);
+    const bool    tip_last = TopExp::LastVertex(run).IsSame(tip);
+    TopoDS_Edge   cut      = TopoDS::Edge(run.EmptyCopied());
+    BRep_Builder  B;
+    B.Add(cut, (tip_last ? TopExp::FirstVertex(run) : corner).Oriented(TopAbs_FORWARD));
+    B.Add(cut, (tip_last ? corner : TopExp::LastVertex(run)).Oriented(TopAbs_REVERSED));
+    B.Range(cut, tip_last ? c.FirstParameter() : t, tip_last ? t : c.LastParameter());
+    rs->Replace(run, cut);
+    rs->Remove(a_long ? b : a);
+    used.Add(a);
+    used.Add(b);
+  }
+  if (used.IsEmpty())
+    return;
+  const TopoDS_Shape out = rs->Apply(r);
+  if (out.IsNull() || !BRepCheck_Analyzer(out).IsValid())
+    return;
+  HHist step = rs->History();
+  r          = out;
+  h          = compose(input, h, step);
+}
+
 // A blend's edges split where nothing ends (a vertex of only two lines, one line, between the same two faces: the
 // chamfered groove of dx's bracket03-mattie, live 58/136/80 to OCCT's 58/144/88) joined into one edge. Not at a
 // vertex made to stay: live keeps a loft profile's line halves (c2-hunting-knife's Fillet 8, 15/37/25).
@@ -9879,6 +9944,7 @@ OpOut scaled_blend(const TopoDS_Shape& input, bool checked, double size, const c
     {
       const KernelTimer timer("blend.finish");
       finish_blend_faces(input, r, h);
+      cut_line_spikes(input, r, h);
       join_split_lines(input, r, h);
       // OCCT's corners far off whose loose vertices take in others (a user's dock: R 0.8 over a 0.1 mm step, corners
       // 0.5 mm off, a self-intersecting body): the working scale's blend instead.
@@ -9896,6 +9962,7 @@ OpOut scaled_blend(const TopoDS_Shape& input, bool checked, double size, const c
   {
     const KernelTimer timer("blend.scaled.finish");
     finish_blend_faces(sc.shape, r, h);
+    cut_line_spikes(sc.shape, r, h);
     join_split_lines(sc.shape, r, h);
   }
   return sc.finish(r, h);
