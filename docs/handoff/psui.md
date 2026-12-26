@@ -32,6 +32,19 @@ docs/DECISIONS.md (read first; it wins over anything here).
 
 ## NOW (12-26 13:16)
 
+**13:50-14:10 12-26 (lead's order of 13:50).** next3/next4 are on main (768970ab6d), both tickets ticked (0e8c123065), psui-uf3 removed here and on vibe2 (spark's copy stays until A2-DONE). Everything below about d5acda60, nx8 and land5 is done. ASM433-ANIMATE-TAKES is traced and coded (3f457dba71 in psui-land1).
+
+**In hand: branch psui-bom (worktree psui-bom, on psui-land1, nothing written yet): the BOM table (from ASM-AUDIT-P2, 10580).** Read out of live's own code (class lr / cr in woolsthorpe.b364c340…js, near 11517409) and the help page working_with_the_bom_table:
+- Row menu, flat, no separators, none on the top level row: another document's item "Open linked document", else a part "Switch to Part Studio", a subassembly "Switch to Assembly" (standard content: neither); then, Structured, first level only, not excluded: "Suppress from this BOM", or on a suppressed row "Unsuppress in this BOM"; then a closed subassembly "Expand Assembly", an open one "Collapse Assembly".
+- Suppression: `BomSettings.suppressed: Vec<InstanceId>` (serde default, left out when empty); in `walk` (crates/assembly/src/assembly/bom.rs) mark what an instance pushed (`from = out.len()`), at every level by that assembly's own list; group key includes it; emit lists it with the excluded, Item "--*" (the global exclusion wins and keeps "--"); BomLine.excluded true for both plus a new `suppressed`; flatten and structure pass it down as `excluded`. The tooltip "Excluded from all BOMs" only without `suppressed`. History text "Suppress row from this BOM: <name>" / "Unsuppress row in this BOM: <name>".
+- Op: assembly_bom_settings gets `suppress` / `unsuppress` (instances, `find_instance`), one step each in `bom_steps`; rows say `suppressed`; coverage.rs lists the new items; UPDATE_DOCS for AGENT_API.
+- Hover: a row lights its parts in the graphics, as a list row does (new `ui.bom_hover: Vec<InstancePath>`, `Highlights.hover_paths` next to `hover_tops` in crates/scene asm_scene.rs 1274, `picks.at_path`; cleared when the pane closes); a SELECTED part lights its BOM row, a hovered one doesn't.
+- "Open linked document" exists as a closure in assembly_behaviors.rs ~1555: make it a method, use it in both. CSV export only logs a failed write (assembly_bom.rs 150): show the message.
+- Sort: a DOUBLE click on a header (setSortByColumn, stored, undoable; the Item column doesn't sort). Order, Item numbers and a second double click aren't known: asked of live2 (relay 14:0x, hm1226-asm-bomrows), with the click on the Item cell (row selection FIRST).
+- Tests: model (suppressed in both types, inside a subassembly), op e2e, UI (menu of each row kind, hover, failed export). Touched crates: assembly, model-data, scene, ops, assembly-ui, drawing (it reads BomLine.excluded): all their full tests, one ticket on the shorter Mac queue; lands after psui-land1, queued by 23:00.
+- Next from the same ticket: "some Mate values could not be applied" on Apply named position (no such message in ours). Then UNITS-PRESSURE-SEED (ui_script.rs accepts the other units for a start).
+- live2's second takes run now: hm1225-drw-raddrag2 t2, then orddrag3, datumdrag, projnext.
+
 Orders in force: lead 13:12 (tick and tidy once next3/next4 are in; then next6 and next7, both waiting on the Macs, and psui-cyl on spark after qa's mustA; all queued by 23:00 for the 05:00 cut of 12-27). ASM433-ANIMATE-TAKES is traced and coded. lead 12:33 (second look: tooltips under a menu, menus in both themes, snapping in every combined state; a fault = a test first, then the fix), lead 11:59 (then P2 rows of my area, oldest first). psui-next2 is on main (9474119c), next3 to next7 are not: psui-undo and psui-uf3 and their host copies are in use, not to be removed yet.
 
 **Branches:**
