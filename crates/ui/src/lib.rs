@@ -198,6 +198,11 @@ pub fn room(own: f32) -> Pixels {
     })
 }
 
+/// Where the line under a name starts when a mark stands before the name, `gap` from it; `own` in Classic.
+pub fn under_name(own: f32, mark: f32, gap: f32) -> Pixels {
+    if floating() { px(mark) + room(gap) } else { px(own) }
+}
+
 /// The height of a row, a field or a button: one of the new look's, `own` in Classic. Lower and higher things keep theirs.
 pub fn item_height(own: f32) -> Pixels {
     let size = &t().size;

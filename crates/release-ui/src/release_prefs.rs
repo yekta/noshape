@@ -468,7 +468,7 @@ impl Render for ReleasePrefsView {
         // ---- Create Release candidate dialog
         let approver = e.require_approver;
         let names = e.custom_display_names.then(|| {
-            v_flex().pl(noshape_ui::room(19.)).pb(noshape_ui::room(4.)).gap(noshape_ui::room(6.)).children(self.names.iter().enumerate().map(|(i, st)| {
+            v_flex().pl(noshape_ui::under_name(19., 14., 8.)).pb(noshape_ui::room(4.)).gap(noshape_ui::room(6.)).children(self.names.iter().enumerate().map(|(i, st)| {
                 h_flex()
                     .gap(noshape_ui::room(10.))
                     .child(div().w(px(130.)).text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(rs::DISPLAY_NAME_FIELDS[i]))

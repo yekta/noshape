@@ -2299,7 +2299,7 @@ impl Render for ReleaseDialog {
                                             .tooltip(crate::ui::tooltip(format!("{} - {}", l.name, l.version_name))),
                                     )
                                 }))
-                                .child(div().pl(noshape_ui::room(20.)).text_size(noshape_ui::text_step(13.)).italic().text_color(pal.text_muted).child(row.item.kind.label())),
+                                .child(div().pl(noshape_ui::under_name(20., 16., 4.)).text_size(noshape_ui::text_step(13.)).italic().text_color(pal.text_muted).child(row.item.kind.label())),
                         )
                         .when(removable, |d| {
                             d.child(

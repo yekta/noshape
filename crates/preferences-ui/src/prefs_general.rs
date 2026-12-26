@@ -227,7 +227,7 @@ impl Render for ThemingPrefsView {
                             cx.notify();
                         })),
                 )
-                .child(div().pl(noshape_ui::room(22.)).pt(noshape_ui::room(2.)).text_size(noshape_ui::text_step(12.)).text_color(gpui_kit::rgb_static(if noshape_scene::palette::is_dark() { 0xbbbbbb } else { 0x777777 })).map(noshape_ui::page_note).child(tr(note)))
+                .child(div().pl(noshape_ui::under_name(22., 14., 8.)).pt(noshape_ui::room(2.)).text_size(noshape_ui::text_step(12.)).text_color(gpui_kit::rgb_static(if noshape_scene::palette::is_dark() { 0xbbbbbb } else { 0x777777 })).map(noshape_ui::page_note).child(tr(note)))
         };
         // Live dk-900: a blue "beta" pill and a (?) after "Dark mode".
         let beta = h_flex()
@@ -613,7 +613,7 @@ impl Render for UpdatesPrefsView {
                             cx.notify();
                         })),
                 )
-                .child(div().pl(noshape_ui::room(16.)).pt(noshape_ui::room(2.)).text_size(noshape_ui::text_step(12.)).text_color(gpui_kit::rgb_static(if noshape_scene::palette::is_dark() { 0xbbbbbb } else { 0x777777 })).map(noshape_ui::page_note).child(tr("A banner says when an update is ready; it is installed when you restart Noshape."))),
+                .child(div().pl(noshape_ui::under_name(16., 14., 8.)).pt(noshape_ui::room(2.)).text_size(noshape_ui::text_step(12.)).text_color(gpui_kit::rgb_static(if noshape_scene::palette::is_dark() { 0xbbbbbb } else { 0x777777 })).map(noshape_ui::page_note).child(tr("A banner says when an update is ready; it is installed when you restart Noshape."))),
         )
     }
 }
