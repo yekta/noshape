@@ -1,9 +1,22 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-26 05:24 UTC. Read docs/DECISIONS.md first; history is in docs/handoff/archive/skasm.md (read it only
+Updated 2026-12-26 05:45 UTC. Read docs/DECISIONS.md first; history is in docs/handoff/archive/skasm.md (read it only
 when a line here points there).
 
 ## Now
+
+**State 12-26 05:45 (read this first; what follows holds where it isn't changed here).**
+- **skasm-middle is on main (dbc75537ce)**, its ticket ticked, its worktree gone; its copy on vibe2 (~/agents/skasm-middle, 4.8 GB) is still there: look for users, then remove. live2's back-edge take (relay) still has to be compared with the rule.
+- **skasm-asmopen (df0c3522)** is being checked since 05:34 (batch 1226-053419 with psui-uf3). When landed: worktree and copies (vibe2, ymini2 9 GB) go.
+- **skasm-inf (ymini) runs since 05:37:** builds ops in release, then rebuilds asm-infento-subs with the b11 tree (45 min at most), then its profile. inf.txt here; logs on ymini in ~/noshape-host/skasm-keep/inf (run.log, sample*.txt, prof.log). Then tell core: do Extrude 42, 79 and Fillet 12 of 1dc32b still fail; also whether these still differ (core measured them without b11): Extrude 22 gives 13 parts (live 10), Extrude 26's 7" Wheel hub 36 faces (live 26), Fillet 2's Peddle crank 47,062 mm3 (live 47,224). Expect Extrude 51 and Fillet 3 to fail: core's fixes aren't on main. That needs a CLI built from the same tree. core-regr-gate is gone from vibe2 (rp2.sh, warm.py and spd.py there need another CLI); pf/infento is deleted, fin/ is kept.
+- **The three red b11 tests, causes read from the traces, fixes committed as two fixups on skasm-next, NOT compiled or run:**
+  1. corner tile: two lines drawn on from one another share the corner's point, so there is no Coincident to count; the rule now also takes a point that two lines or arcs share (sketch.rs, `shared`). b17-m.sh's sed for that rule (`if tied.len() > 1 && tied.contains`) no longer matches: change it before the next run.
+  2. the profile closed on the centre line: my reading is that the snap held from the start (the Origin, `held_target`) replaces the crossing on the line; the hold now gives way there too (`ends_on_own_line`). Not proved until the test runs.
+  3. the line across three middles: the test itself was wrong (choosing Line twice switches the tool off, so its first line was missing). Mended; it hasn't run with all three lines, so whether ours draws the line there is open again.
+- **b12 = the three commits before the fixups** (branch agent/skasm-b12, 447041b8fe): the profile's sums per kind; the test of 20 drags (live2 hm1225-unturned, hm1226-unturned2, both takes alike); a line turned by Parallel turns about its second end (not run). Without that last one the test had 10 of 20 wrong: a line WITHOUT Horizontal whose far end should slide level when a Perpendicular ties a rectangle, an open L or a dimensioned line to it (ours turns both), and an open L stretched even with Horizontal. Those 8 are open. Autosquash, then land b11 without these three.
+- **Next:** one ticket for scene --lib, the corner tile and sketch's constraints_more; then b17 (spark; it waits in the slot with the tree of 05:15, without the fixes: play the final tree again before landing).
+- v7 (ymini2, 05:30) green: scene 700, take player 3, chain 11, without the two new scene tests. PICK-WITHOUT-HOVER can be ticked with b11.
+- Asked live2 (relay 05:26): what a lock on a renamed, deleted or changed named position does (ASM-AUDIT-P2).
 
 **State 12-26 05:24 (read this first; what follows holds where it isn't changed here).** Lead's order (05:17): 1) skasm-middle, then skasm-asmopen land by themselves; 2) save2 on vibe2 stopped (05:17, no document), core told that core-regr-gate is free; 3) b11's corner tile, then b17; 4) with b11's build: do Extrude 42, 79 and Fillet 12 of 1dc32b still fail? Tell core.
 - **skasm-inf (ymini, one ticket, since 05:18, inf.txt; script skasm-keep/inf-m.sh there):** solver tests (v11.log), the two red scene tests with traces (v10.log), the corner tile (v9.log), a release build of ops, asm-infento-subs rebuilt (skasm-keep/inf/run.log, 45 min at most, three `sample`s), its document in inf/save or inf/prof, then its profile with sums per kind of feature (inf/prof.log).
