@@ -961,6 +961,35 @@ fn a_removed_fillet_opening_is_lives() {
     }
 }
 
+/// Outwards by a face its neighbours run into smoothly, a filleted edge's, the wall ends in a flat rim from that edge
+/// out, past the opening (live: the box with rounded uprights 7001.2182 mm³ and 38 faces); the slabs cut it off in the
+/// opening's plane, 5 % short. The others' volumes are worked out by hand from the same rule.
+#[test]
+fn an_outward_wall_goes_on_past_a_smooth_opening_as_live() {
+    let r = 0.003;
+    let b = bx([0.0; 3], [0.06, 0.04, 0.02]);
+    let uprights = edges_where(&b, |i| (i.start.z - i.end.z).abs() > 0.01);
+    let low = |s: &Shape| edges_where(s, |i| i.start.z.abs() < 1e-9 && i.end.z.abs() < 1e-9);
+    let round = fillet(&b, &uprights, r).unwrap().shape;
+    let round = fillet(&round, &low(&round), r).unwrap().shape;
+    let plain = fillet(&b, &low(&b), r).unwrap().shape;
+    let c = make_cylinder(&Plane::from_normal(DVec3::ZERO, DVec3::Z), 0.014, 0.04, std::f64::consts::TAU).unwrap();
+    let tub = fillet(&c, &low(&c), r).unwrap().shape;
+    let (bottom, top, side) = (|c: DVec3| c.z.abs() < 1e-9, |c: DVec3| (c.z - 0.02).abs() < 1e-9, |c: DVec3| c.x.abs() < 1e-9);
+    let check = |name: &str, s: &Shape, rm: &[Shape], want: f64, faces: usize| {
+        let r = shell_solid(s, rm, 0.001, ShellSide::Outside, ShellMethod::Auto).unwrap().shape;
+        assert!(r.is_valid(), "{name}");
+        let v = vol(&r) * 1e9;
+        assert!((v - want).abs() < 1e-2, "{name}: {v}");
+        assert_eq!(r.count(ShapeType::Face), faces, "{name}");
+    };
+    check("round box, bottom", &round, &faces_where(&round, bottom), 7001.2198, 38);
+    check("round box, bottom and top", &round, &faces_where(&round, |c| bottom(c) || top(c)), 4410.9527, 37);
+    check("round box, bottom and a side", &round, &faces_where(&round, |c| bottom(c) || side(c)), 6389.2198, 40);
+    check("box, bottom", &plain, &faces_where(&plain, bottom), 7138.2781, 22);
+    check("cylinder, bottom", &tub, &faces_where(&tub, bottom), 4535.2597, 7);
+}
+
 /// Spheres, tori and free-form faces taken directly: the tub's, the rounded pocket's and the free-form corner's Shell
 /// by each path, best of 5.
 #[test]
