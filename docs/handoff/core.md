@@ -19,7 +19,8 @@ Rulings: docs/DECISIONS.md. Ids: /root/lead-scratch/roster.md only. History: doc
 - Take out before landing: NOSHAPE_DIST_DEBUG (detail.rs), NOSHAPE_SLIT_DEBUG and `lp_pairs` (eval.rs). **Touch the edited files before each rb.sh run.**
 
 ## INFENTO-1DC32B-PARTS (the ticket has it all)
-- Extrude 22: no gap, the three parts more are composites that live's recording leaves out. Extrude 26: not the extrude, the rebuilt sketch is up to 0.9 um off live's (skasm, not told: over 200k). Fillet 2: real, 6 slivers where a boss's foot arc runs smoothly into straight edges; asked live2 for a synthetic one at 06:06.
+- Extrude 22: no gap, the three parts more are composites that live's recording leaves out. Extrude 26: not the extrude, the rebuilt sketch is up to 0.9 um off live's (skasm, told 06:15). Fillet 2: real, 6 slivers where a boss's foot arc runs smoothly into straight edges; asked live2 for a synthetic one at 06:06.
+- After these: INFENTO-MORE-ERRORS (skasm's list of 06:02: f0eedd, 74d3d6, Fillet 12). 1dc32b takes 11.0 s on the idle Mac, so its speed isn't urgent.
 - Also seen: scissor-lift 404ddb's Fillet 2 has 22 faces and 27 edges, live 23 and 32.
 - Scripts: core-scratch/wtfiles/mface, on spark in ~/tmp/core/mfcli (infento.noshape, live-steps.json; two.py compares two CLIs feature by feature).
 
