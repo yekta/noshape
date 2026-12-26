@@ -1925,7 +1925,7 @@ impl Workspace {
                     // Live: inactive tabs pointer, the active tab default.
                     .when(!active, |d| d.cursor_pointer())
                     .map(|d| noshape_ui::document_tab(d, active))
-                    .when(compare_off && !active, |d| d.bg(gpui_kit::rgb(0xe1e1e1)))
+                    .when(compare_off && !active && !noshape_ui::floating(), |d| d.bg(gpui_kit::rgb(0xe1e1e1)))
                     // Live tabbar: the blue out-of-date icon left of the tab's
                     // (a linked document's newer version, or a drawing pinned to an
                     // older version of this one).
