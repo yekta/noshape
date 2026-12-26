@@ -771,9 +771,9 @@ The small button beside a dialog's slider.
 
 | Key | What it does | Light | Dark |
 |---|---|---|---|
-| `form.foot.button.width` | Width. | `52` |  |
-| `form.foot.button.height` | Height. | `size.sm.height` |  |
-| `form.foot.button.radius` | Corner radius. | `size.sm.radius` |  |
+| `form.foot.button.width` | Width. | `56` |  |
+| `form.foot.button.height` | Height. | `size.md.height` |  |
+| `form.foot.button.radius` | Corner radius. | `size.md.radius` |  |
 | `form.foot.button.fill` | Background. | `surface.control` |  |
 | `form.foot.button.on` | While switched on or shown. | `grey.200` | `grey.600` |
 | `form.foot.button.line` | Outline or dividing line. | `white / 0%` |  |

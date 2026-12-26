@@ -55,12 +55,26 @@ pub fn side_body<E: Styled>(body: E) -> E {
 
 /// The header of a [`side_panel`]: the card's edge is its only line, its name stands as far in as the panel's rows.
 pub fn side_header<E: Styled>(header: E) -> E {
-    if floating() { header.border_t(px(0.)).border_b(px(0.)).pl(px(10.)).pr(px(6.)) } else { header }
+    if !floating() {
+        return header;
+    }
+    let look = &t().form.header;
+    header.border_t(px(0.)).border_b(px(0.)).h(px(look.height)).pl(px(look.left)).pr(px(look.right))
 }
 
 /// The footer of a [`side_panel`], of the card's own colour.
 pub fn side_footer<E: Styled>(footer: E) -> E {
     if floating() { footer.border_t(px(0.)).border_b(px(0.)).bg(gpui_kit::transparent_black()) } else { footer }
+}
+
+/// A side panel's last row of small marks and keys: as far from the panel's edges as its corner's rounding asks for.
+pub fn side_keys<E: Styled>(footer: E) -> E {
+    if !floating() {
+        return footer;
+    }
+    let (t, step) = (t(), &t().size.xs);
+    let room = px(t.radius.panel - step.radius);
+    footer.border_t(px(0.)).h(px(step.height) + room + px(t.space.sm)).pt(px(t.space.sm)).pb(room).px(room)
 }
 
 /// The pane that takes a studio's list's place while versions are compared: a card of its own beside the [`side_panel`].
