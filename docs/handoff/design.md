@@ -1,6 +1,14 @@
-# design: current state (2026-12-26 12:52 UTC)
+# design: current state (2026-12-26 13:00 UTC)
 
 ## LOOK SWITCH (lead 12:43; branch `agent/design-switch`, worktree design-switch, on `design-screens-land`): the plan
+**State 13:00: steps 1-8 are WRITTEN, not compiled** (one commit on 53cbbfa2f6, parked/design-switch; chk.sh passes). Clippy of theme, scene,
+app-core, ops, preferences-ui, start-ui and app waits on ymini2: unit `design-sw1` -> `/root/design-scratch/sw1.out` (`cxs.sh <host> <log> '<cmd>'` runs the worktree itself, no frozen copy: don't edit while it syncs).
+Where: `scene/src/look_choice.rs` (Look, Shade, env, folder), app-core `theme.rs` (`show`, `show_saved`, `show_own`, `set_dark`, `shown`), `assets.rs` (icon pictures per theme, `forget_icons`),
+`preferences-ui/src/theming.rs` (page, `save`, `start`, `reload`, `show_dark`, `follow_system`, the watch on the file 4 times a second), ops `prefs.rs`/`ops/ui.rs` + tests/prefs.rs.
+Next: read sw1.out and fix; tests of theme, scene, app-core, ops, preferences-ui, start-ui, app; `UPDATE_DOCS=1 cargo test -p noshape-ops --test all coverage::` (docs/AGENT_API.md);
+an example of `look` in ops/src/examples.rs; step 9's tests (env wins, kept, switch in open windows, live saving, a mistake keeps the last look); e2e in e2e.rs (now only tests/prefs.rs); the live prefs scenarios on spark
+("Look > ..." rows are left out of the state, but the page is longer); the page at 200 %, light and dark, looked at, paths to the lead. The switch goes into the 05:00 cut only if fully green by 23:00; the screens don't wait for it.
+Known: a mistake in an own theme is said in the bell and in red on the page, no bubble in the other windows yet; Mac window buttons keep their place until a window is opened anew (step 3).
 1. `preferences.json` gets `look` ("classic" when absent, "new", or an own theme's file name) and `mode` ("light", "dark", "system"; absent: the old `darkMode` counts).
 2. `crates/theme/src/own.rs`: reads `<config>/themes/*.toml`; each theme with its name, mode, or every fault as file, line, key, words. `extends` must lead to light or dark; numbers have limits, so none can crash.
 3. app-core `theme.rs`: one `show(look, mode)` installs any theme; `new_look()`, icons (cache per look) and the light part of a drawing follow the theme installed, not NOSHAPE_THEME, which still wins.
