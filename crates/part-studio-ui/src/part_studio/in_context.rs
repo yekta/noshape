@@ -178,7 +178,7 @@ impl PartStudioView {
         }
         let up = self.gpu.uploader();
         let mut out: Vec<noshape_render::Instance> = fills.iter().map(|m| noshape_render::Instance::new(Drawable::Mesh(up.upload_mesh(m))).with_color(crate::theme::lin(CONTEXT_REF_FILL)).unlit().unpickable().layer(8)).collect();
-        let [r, g, b, _] = crate::theme::lin(CONTEXT_SELECTED_FILL);
+        let [r, g, b, _] = noshape_scene::view_look::mark_line(crate::theme::lin(CONTEXT_SELECTED_FILL), crate::theme::view().highlight.selected_fill);
         out.extend(selected.iter().map(|m| noshape_render::Instance::new(Drawable::Mesh(up.upload_mesh(m))).with_color([r, g, b, CONTEXT_SELECTED_ALPHA]).unlit().unpickable().layer(8)));
         if !lines.segments.is_empty() {
             out.push(noshape_render::Instance::new(Drawable::Lines(up.upload_lines(&lines))).per_primitive_color().unpickable().layer(12));

@@ -3817,7 +3817,7 @@ impl PartStudioView {
             // edges, outlined orange while selected (`ghost_outline_only`); the moved part as it is, opaque in its
             // colour with its edges (qa FEEL-TRANSFORM-TRIAD-LOOK; was dark grey and see-through).
             let mut d = (*self.display).clone();
-            let grey = crate::theme::lin(GHOST_GREY);
+            let grey = noshape_scene::view_look::mark_line(crate::theme::lin(GHOST_GREY), crate::theme::view().part.first);
             for b in before.bodies.iter().filter(|b| self.ui.transform_ghost.contains(&b.id)) {
                 let mut b = b.clone();
                 b.color = [grey[0], grey[1], grey[2], GHOST_ALPHA];

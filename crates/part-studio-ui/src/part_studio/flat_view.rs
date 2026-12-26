@@ -496,7 +496,7 @@ fn selected_zone(flat: &FlatPattern, l: &noshape_model::sheetmetal::FlatBendLine
     let p = |q: glam::DVec2, lift: f64| (flat.flat_view_point(q) + glam::DVec3::Z * lift).as_vec3().to_array();
     let positions = [p(l.a - n, 1e-5), p(l.b - n, 1e-5), p(l.b + n, 1e-5), p(l.a + n, 1e-5)];
     let mesh = gpu.uploader().upload_mesh_parts(&positions, &[[0.0, 0.0, 1.0]; 4], &[0; 4], &[0, 1, 2, 0, 2, 3]);
-    let fill = Instance::new(Drawable::Mesh(mesh)).with_color(noshape_scene::palette::lin(FLAT_BEND_SELECTED_FILL)).unlit().unpickable().layer(11);
+    let fill = Instance::new(Drawable::Mesh(mesh)).with_color(noshape_scene::view_look::mark_line(noshape_scene::palette::lin(FLAT_BEND_SELECTED_FILL), crate::theme::view().highlight.selected_fill)).unlit().unpickable().layer(11);
     let mut edge = LineData::default();
     edge.push_polyline(&[p(l.a - n, 2e-5), p(l.b - n, 2e-5), p(l.b + n, 2e-5), p(l.a + n, 2e-5), p(l.a - n, 2e-5)], noshape_scene::palette::view().highlight.selected.rgb8(), 0, 1.0, LineSegment::ON_TOP);
     vec![fill, Instance::new(Drawable::Lines(gpu.uploader().upload_lines(&edge))).per_primitive_color().unpickable().layer(13)]
