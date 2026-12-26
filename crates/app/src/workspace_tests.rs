@@ -473,7 +473,6 @@ fn opening_a_left_panel_moves_no_rail_button(cx: &mut TestAppContext) {
         found.extend(toolbar.then(|| vcx.debug_bounds("toolbar-card").expect("the toolbar")));
         found
     };
-    let open = |ws: &Workspace| ws.history.is_some() || ws.doc_panel.is_some() || ws.release_drafts.is_some() || ws.tab_manager.is_some();
     for (tab, toolbar) in [(part, true), (variables, false)] {
         cx.update_window(w, |_, window, cx| ws.update(cx, |ws, cx| ws.activate(tab, window, cx))).unwrap();
         draw(cx, w);
@@ -482,14 +481,14 @@ fn opening_a_left_panel_moves_no_rail_button(cx: &mut TestAppContext) {
             for shown in [true, false] {
                 VisualTestContext::from_window(w, cx).simulate_click(before[n].center(), Modifiers::default());
                 draw(cx, w);
-                assert_eq!(ws.read_with(cx, |ws, _| open(ws)), shown, "{name}: a click opens it, the next closes it");
+                assert_eq!(ws.read_with(cx, |ws, _| ws.left_panel_open()), shown, "{name}: a click opens it, the next closes it");
                 assert_eq!(places(cx, toolbar), before, "{name} open: {shown}");
             }
         }
         for shown in [true, false] {
             cx.update_window(w, |_, window, cx| ws.update(cx, |ws, cx| ws.toggle_tab_manager(window, cx))).unwrap();
             draw(cx, w);
-            assert_eq!(ws.read_with(cx, |ws, _| open(ws)), shown, "the Tab manager");
+            assert_eq!(ws.read_with(cx, |ws, _| ws.left_panel_open()), shown, "the Tab manager");
             assert_eq!(places(cx, toolbar), before, "the Tab manager open: {shown}");
         }
     }
