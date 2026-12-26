@@ -918,33 +918,40 @@ impl BoxClick {
 }
 
 /// A press and where the pointer was half a second later, in the view's pixels: still by the press, it is a long one,
-/// whatever it does after (live2 hm1225-boxhold2, -boxspeed: 10 px ignored, 12 not, in x and y apart).
+/// whatever it does after (live2 hm1225-boxhold2, -boxspeed: 10 px ignored, 12 not, in x and y apart). A dragged entity's
+/// has to be nearer (live2 hm1225-slowcreep: 2 px ignored, 8 not).
 #[derive(Clone, Copy, Debug)]
 pub struct PressHold {
     at: DVec2,
     since: Instant,
     last: DVec2,
-    long: Option<bool>,
+    gone: Option<f64>,
 }
 
 impl PressHold {
     const TIME: Duration = Duration::from_millis(500);
-    const REACH_PX: f64 = 11.0;
+    const BOX_PX: f64 = 11.0;
+    const DRAG_PX: f64 = 4.5;
 
     pub fn new(at: DVec2, now: Instant) -> Self {
-        Self { at, since: now, last: at, long: None }
+        Self { at, since: now, last: at, gone: None }
     }
 
     /// The pointer is at `to` now (moved or released).
     pub fn moved(&mut self, to: DVec2, now: Instant) {
-        if self.long.is_none() && now.saturating_duration_since(self.since) >= Self::TIME {
-            self.long = Some((self.last - self.at).abs().max_element() <= Self::REACH_PX);
+        if self.gone.is_none() && now.saturating_duration_since(self.since) >= Self::TIME {
+            self.gone = Some((self.last - self.at).abs().max_element());
         }
         self.last = to;
     }
 
+    /// A box's press.
     pub fn is_long(&self) -> bool {
-        self.long == Some(true)
+        self.within(Self::BOX_PX)
+    }
+
+    fn within(&self, px: f64) -> bool {
+        self.gone.is_some_and(|d| d <= px)
     }
 
     pub fn at(&self) -> DVec2 {
@@ -3867,8 +3874,8 @@ impl SketchEditor {
         icons
     }
 
-    fn click_after_long_press(&self) -> Option<BoxClick> {
-        self.hold.is_some_and(|h| h.is_long()).then_some(BoxClick::Any)
+    fn click_after_long_press(&self, reach_px: f64) -> Option<BoxClick> {
+        self.hold.is_some_and(|h| h.within(reach_px)).then_some(BoxClick::Any)
     }
 
     /// A press is held (a drag, a box or a click not yet released).
@@ -8667,7 +8674,7 @@ impl SketchEditor {
                 // A drag that moved nothing swallows the next click (live2 hm1223-defbox s185, t1 = t2).
                 // One that began as a long press too (live2 hm1225-holdstart, -slowsel, -slowplane).
                 let still = drag_origin.as_ref().is_some_and(|o| o.entities().eq(data.sketch.entities()));
-                self.after_box = if still { Some(BoxClick::Any) } else { self.click_after_long_press() };
+                self.after_box = if still { Some(BoxClick::Any) } else { self.click_after_long_press(PressHold::DRAG_PX) };
                 // A point the drag couldn't move takes nothing from where the pointer let go (live drag16-sk-arc-center:
                 // a semicircle's centre held on its ends' midpoint, dragged off the axis: no HORIZONTAL added).
                 let stuck = |id: EntityId| drag_origin.as_ref().and_then(|o| o.point(id)).zip(data.sketch.point(id)).is_some_and(|(a, b)| a.distance(b) < self.world_per_px * 0.5);
@@ -8783,7 +8790,7 @@ impl SketchEditor {
                             self.selection.push(e.id);
                         }
                     }
-                    self.after_box = self.click_after_long_press();
+                    self.after_box = self.click_after_long_press(PressHold::BOX_PX);
                 } else if after_box.as_ref().is_some_and(BoxClick::swallows) {
                     // An empty click after a long press's box or a spline handle's drag does nothing.
                 } else if after_box == Some(BoxClick::TextPaste { clicked: false }) {
@@ -8829,7 +8836,7 @@ impl SketchEditor {
             // selected one deselects it.
             Some(DragState::Glyph { moved: true, .. }) => {
                 // (Live2 hm1219-pointpick-glyph s425-s431: then the selected Front plane clicked stays.)
-                self.after_box = self.click_after_long_press();
+                self.after_box = self.click_after_long_press(PressHold::BOX_PX);
                 EditOutcome::changed()
             }
             Some(DragState::Glyph { constraint, entity, .. }) if self.show_constraints && self.constraint_glyphs(data).iter().any(|g| g.constraint == constraint && g.entity == entity && g.inert) => EditOutcome::none(),
@@ -23572,7 +23579,11 @@ mod tests {
     #[test]
     fn a_press_is_long_when_the_pointer_is_still_by_it_after_half_a_second() {
         let now = Instant::now();
-        let ms = Duration::from_millis;
+        let held = |path: &[(u64, f64, f64)]| {
+            let mut hold = PressHold::new(DVec2::ZERO, now);
+            path.iter().for_each(|(t, x, y)| hold.moved(DVec2::new(*x, *y), now + Duration::from_millis(*t)));
+            hold
+        };
         for (path, long) in [
             (vec![(490, 10.0, 0.0), (1000, 80.0, 0.0)], true),
             (vec![(490, 12.0, 0.0), (1000, 80.0, 0.0)], false),
@@ -23585,11 +23596,12 @@ mod tests {
             (vec![(100, 60.0, 0.0)], false),
             (vec![(100, 5.0, 5.0)], false),
         ] {
-            let mut hold = PressHold::new(DVec2::ZERO, now);
-            for (t, x, y) in &path {
-                hold.moved(DVec2::new(*x, *y), now + ms(*t));
-            }
+            let hold = held(&path);
             assert_eq!(hold.is_long(), long, "{path:?}");
+        }
+        // hm1225-slowcreep: a point pulled at one even speed.
+        for (px, long) in [(0.0, true), (2.0, true), (8.0, false), (15.0, false)] {
+            assert_eq!(held(&[(490, px, 0.0), (1000, 60.0, 0.0)]).within(PressHold::DRAG_PX), long, "{px} px");
         }
     }
 
