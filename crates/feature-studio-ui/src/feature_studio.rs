@@ -1048,7 +1048,7 @@ impl FeatureStudioView {
                                 .bg(bg)
                                 .overflow_hidden()
                                 .group_hover("fs-prof-line", |d| d.w(px(40.)))
-                                .child(div().invisible().group_hover("fs-prof-line", |d| d.visible()).px(noshape_ui::room(2.)).text_size(px(11.2)).font_weight(noshape_ui::bold()).text_color(ink).whitespace_nowrap().child(label)),
+                                .child(div().invisible().group_hover("fs-prof-line", |d| d.visible()).px(noshape_ui::room(2.)).text_size(noshape_ui::text_step(11.2)).font_weight(noshape_ui::bold()).text_color(ink).whitespace_nowrap().child(label)),
                         )
                         .into_any_element(),
                 );
@@ -1075,7 +1075,7 @@ impl FeatureStudioView {
                     v_flex()
                         .min_w(px(53.))
                         .bg(bg)
-                        .rounded(px(noshape_ui::t().radius.control))
+                        .rounded(px(if noshape_ui::floating() { noshape_ui::t().size.xs.radius } else { noshape_ui::t().radius.control }))
                         .when(!noshape_ui::floating(), |d| d.shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.25), offset: point(px(0.), px(1.)), blur_radius: px(3.), spread_radius: px(0.), inset: false }]))
                         .child(
                             h_flex()
@@ -1998,7 +1998,8 @@ impl FeatureStudioView {
                     .child(div().w(px(202.)).child(noshape_ui::page_input(crate::os_ui::input_h(Input::new(&field), noshape_ui::md(31.).into()).text_size(noshape_ui::text_step(14.)), false)))
                     .child(div().mt(noshape_ui::room(10.)).text_size(noshape_ui::text_step(11.)).line_height(px(16.)).text_color(pal.text_muted).child(count))
                     .children(empty)
-                    .child(v_flex().id("fs-outline-list").mt(noshape_ui::room(4.)).overflow_y_scroll().children(rows)),
+                    // Its rows' fills start and end where the field does.
+                    .child(v_flex().id("fs-outline-list").mt(noshape_ui::room(4.)).when(noshape_ui::floating(), |d| d.mx(px(-noshape_ui::t().row.side))).overflow_y_scroll().children(rows)),
             ))
             .with_priority(2)
             .into_any_element(),

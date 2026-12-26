@@ -21,8 +21,6 @@ use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
 
 /// Branch lane colors (Onshape `--os-version-graph-branch-0..5`).
-/// A version's dot in the graph: ~11 px across on its 4 px lane (live workflows-1123 19 s06).
-pub(crate) const VERSION_DOT_R: f32 = 5.5;
 const LANES: [u32; 6] = [0x1651b0, 0xfab601, 0x3ad4a7, 0xb689be, 0x3e94ff, 0xb88a00];
 
 /// A workspace's name in a chip of its lane's colour: a soft fill without an outline in the new look.
@@ -62,6 +60,21 @@ fn graph_column(key: &str, node: (f32, f32), branch: SharedString, on_hover: imp
 
 fn change_h() -> f32 {
     f32::from(noshape_ui::md(30.))
+}
+
+/// A line of text in a version's row: two fill it evenly in the new look.
+fn line_h() -> f32 {
+    f32::from(noshape_ui::xs(21.))
+}
+
+/// Where a version's row has its dot, from its top: at the middle of its name in the new look.
+fn row_node() -> f32 {
+    if noshape_ui::floating() { f32::from(noshape_ui::room(5.)) + line_h() / 2. } else { 13. }
+}
+
+/// The same for a change's row of one line.
+fn change_node() -> f32 {
+    if noshape_ui::floating() { change_h() / 2. } else { 13. }
 }
 
 /// The page's ••• column at the rows' right end.
@@ -1131,6 +1144,13 @@ struct Placed {
     change: bool,
 }
 
+impl Placed {
+    /// Its dot's place down the graph.
+    fn node(&self) -> f32 {
+        self.y + if self.change { change_node() } else { row_node() }
+    }
+}
+
 impl Render for HistoryPanel {
     fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let pal = p();
@@ -1269,7 +1289,7 @@ impl Render for HistoryPanel {
         let mut segs: Vec<(usize, f32, f32)> = Vec::new();
         let mut forks: Vec<(usize, usize, f32, f32)> = Vec::new();
         for (l, b) in lanes.iter().enumerate() {
-            let ys: Vec<f32> = placed.iter().filter(|p| p.row.lane == l).map(|p| p.y + 13.).collect();
+            let ys: Vec<f32> = placed.iter().filter(|p| p.row.lane == l).map(Placed::node).collect();
             let (Some(top), Some(bottom)) = (ys.iter().copied().reduce(f32::min), ys.iter().copied().reduce(f32::max)) else { continue };
             segs.push((l, top, bottom));
             let from = graph.branches.iter().find(|x| x.id == *b).and_then(|x| x.created_from);
@@ -1277,9 +1297,9 @@ impl Render for HistoryPanel {
                 let ft = info.get(&f).map(|m| m.created).unwrap_or(0);
                 let parent = info.get(&f).and_then(|m| lanes.iter().position(|x| *x == m.branch)).unwrap_or(0);
                 let mv_time = |p: &Placed| info.get(&p.row.mv).map(|m| m.created).unwrap_or(p.row.time);
-                let below = |p: &&Placed| p.y + 13. > bottom && p.row.lane == parent;
+                let below = |p: &&Placed| p.node() > bottom && p.row.lane == parent;
                 if let Some(t) = placed.iter().filter(below).find(|p| p.row.mv == f).or_else(|| placed.iter().filter(below).find(|p| mv_time(p) <= ft)) {
-                    forks.push((l, parent, bottom, t.y + 13.));
+                    forks.push((l, parent, bottom, t.node()));
                 }
             }
         }
@@ -1291,13 +1311,13 @@ impl Render for HistoryPanel {
             .filter_map(|m| {
                 let src = *info.get(&m.row.mv)?.parents.get(1)?;
                 let s = placed.iter().find(|p| p.row.mv == src && !matches!(p.row.kind, RowKind::Workspace(_)) && p.y > m.y)?;
-                (s.row.lane != m.row.lane).then_some((s.row.lane, m.row.lane, s.y + 13., m.y + 13.))
+                (s.row.lane != m.row.lane).then_some((s.row.lane, m.row.lane, s.node(), m.node()))
             })
             .collect();
         // The current branch's line runs down to the Branched from row's dot: (lane, parent's lane, y).
         let stub = branched.as_ref().and_then(|((_, _, parent), y)| {
             let l = lanes.iter().position(|b| *b == current_branch)?;
-            let at = y + 13.;
+            let at = y + row_node();
             match segs.iter_mut().find(|s| s.0 == l) {
                 Some(s) => s.2 = at,
                 None => segs.push((l, at, at)),
@@ -1341,8 +1361,9 @@ impl Render for HistoryPanel {
                 None => 0,
             }
         };
-        let nodes: Vec<(usize, f32, RowKind, u8)> = placed.iter().map(|p| (p.row.lane, p.y + 13., p.row.kind, if p.row.kind == RowKind::Version { mark(&p.row.mv) } else { 0 })).collect();
+        let nodes: Vec<(usize, f32, RowKind, u8)> = placed.iter().map(|p| (p.row.lane, p.node(), p.row.kind, if p.row.kind == RowKind::Version { mark(&p.row.mv) } else { 0 })).collect();
         let paint_x = lane_x.clone();
+        let look = &noshape_ui::t().version_graph;
         let graph_canvas = canvas(
             |_, _, _| {},
             move |bounds, _, window, _| {
@@ -1354,7 +1375,7 @@ impl Render for HistoryPanel {
                 let clip = window.content_mask().bounds;
                 let (top, bottom) = (f32::from(clip.origin.y - o.y) - 30., f32::from(clip.origin.y + clip.size.height - o.y) + 30.);
                 let shown = |a: f32, b: f32| a.min(b) <= bottom && a.max(b) >= top;
-                let width = |l: usize| px(if open_lane.is_none_or(|o| o == l) { 4. } else { 2. });
+                let width = |l: usize| px(if open_lane.is_none_or(|o| o == l) { look.line } else { look.line_other });
                 for &(l, a, b) in segs.iter().filter(|(_, a, b)| shown(*a, *b)) {
                     let (a, b) = (a.max(top), b.min(bottom));
                     let mut pb = PathBuilder::stroke(width(l));
@@ -1366,7 +1387,7 @@ impl Render for HistoryPanel {
                 }
                 for &(l, parent, from_y, to_y) in forks.iter().filter(|(_, _, a, b)| shown(*a, *b)) {
                     let (x0, x1) = (lane_x(l), lane_x(parent));
-                    let mid = (to_y - 13.).max(from_y);
+                    let mid = (to_y - row_node()).max(from_y);
                     let mut pb = PathBuilder::stroke(width(l));
                     pb.move_to(pt(x0, from_y));
                     pb.line_to(pt(x0, (mid - 22.).max(from_y)));
@@ -1421,19 +1442,19 @@ impl Render for HistoryPanel {
                         RowKind::Workspace(_) => {
                             let mut f = PathBuilder::fill();
                             // Live 22: a 7 px ring, 3 px thick.
-                            f.add_polygon(&circle(c, 7.), true);
+                            f.add_polygon(&circle(c, look.workspace), true);
                             if let Ok(path) = f.build() {
                                 window.paint_path(path, color(l));
                             }
                             let mut f = PathBuilder::fill();
-                            f.add_polygon(&circle(c, 4.), true);
+                            f.add_polygon(&circle(c, look.hole), true);
                             if let Ok(path) = f.build() {
                                 window.paint_path(path, rgb(0xffffff));
                             }
                         }
                         RowKind::Version | RowKind::Change | RowKind::Merge | RowKind::Merged => {
                             let mut f = PathBuilder::fill();
-                            f.add_polygon(&circle(c, if kind == RowKind::Version { VERSION_DOT_R } else { 3. }), true);
+                            f.add_polygon(&circle(c, if kind == RowKind::Version { look.version } else { look.change }), true);
                             if let Ok(path) = f.build() {
                                 window.paint_path(path, color(l));
                             }
@@ -1442,17 +1463,17 @@ impl Render for HistoryPanel {
                         // 12 px bar 8 px below it.
                         RowKind::Start => {
                             let mut f = PathBuilder::fill();
-                            f.add_polygon(&circle(c, 4.5), true);
+                            f.add_polygon(&circle(c, look.start), true);
                             if let Ok(path) = f.build() {
                                 window.paint_path(path, color(l));
                             }
-                            let mut pb = PathBuilder::stroke(px(4.));
+                            let mut pb = PathBuilder::stroke(px(look.line));
                             pb.move_to(c);
                             pb.line_to(point(c.x, c.y + px(8.)));
                             if let Ok(path) = pb.build() {
                                 window.paint_path(path, color(l));
                             }
-                            let mut pb = PathBuilder::stroke(px(2.5));
+                            let mut pb = PathBuilder::stroke(px(look.bar));
                             pb.move_to(point(c.x - px(6.), c.y + px(8.)));
                             pb.line_to(point(c.x + px(6.), c.y + px(8.)));
                             if let Ok(path) = pb.build() {
@@ -1465,11 +1486,11 @@ impl Render for HistoryPanel {
                 if let Some((l, parent, y)) = stub.filter(|s| shown(s.2, s.2 + 34.)) {
                     let c = pt(lane_x(l), y);
                     let mut f = PathBuilder::fill();
-                    f.add_polygon(&circle(c, 4.5), true);
+                    f.add_polygon(&circle(c, look.start), true);
                     if let Ok(path) = f.build() {
                         window.paint_path(path, color(parent));
                     }
-                    let mut pb = PathBuilder::stroke(px(2.));
+                    let mut pb = PathBuilder::stroke(px(look.line_other));
                     for k in 0..6 {
                         let top = 8. + 5. * k as f32;
                         pb.move_to(point(c.x, c.y + px(top)));
@@ -1640,7 +1661,7 @@ impl Render for HistoryPanel {
                     // Live history-feel-1117 g-03: change rows are grey, the name only, its author and time in the
                     // tooltip.
                     .tooltip(crate::ui::user_tooltip(format!("{}: Change by {} at {}", r.name, r.author, history_time(r.time))))
-                    .child(graph_column(&r.key, (lane_x(r.lane), 13.), lane_name(r.lane), node_hover(r.key.clone())))
+                    .child(graph_column(&r.key, (lane_x(r.lane), change_node()), lane_name(r.lane), node_hover(r.key.clone())))
                     .child(div().map(|d| if paged { d.flex_1().min_w_0() } else { d.w(px(115.)).flex_none() }).truncate().child(crate::ui::user_text(r.name.clone())))
                     .when(paged, |d| d.child(div().flex_1()).child(div().flex_1().truncate().child(history_time(r.time))).child(div().flex_1().truncate().child(r.author.clone())))
             } else {
@@ -1683,7 +1704,7 @@ impl Render for HistoryPanel {
                     .pt(noshape_ui::room(5.))
                     .cursor_pointer()
                     .text_size(noshape_ui::text_step(14.))
-                    .line_height(px(21.))
+                    .line_height(px(line_h()))
                     .text_color(pal.text_muted)
                     // Live: #b2ddf6, dark #092046 (dk-9a0), not the list's #134e96.
                     .map(|d| noshape_ui::pane_line(d, selected, compare_side.is_none() && self.node_hover.as_deref() != Some(r.key.as_str()), [crate::theme::themed(0xb2ddf6, 0x092046), crate::theme::themed(0xdef1fb, 0x666666)]))
@@ -1700,11 +1721,11 @@ impl Render for HistoryPanel {
                         RowKind::Version => crate::ui::with_described_side_tooltip(d, format!("Open version {}", r.name), (!r.description.trim().is_empty()).then(|| r.description.clone().into()), crate::ui::LIVE_VERSION_TIP),
                         _ => d.tip(format!("Open version {}", r.name), crate::ui::TipSide::Right),
                     })
-                    .child(graph_column(&r.key, (lane_x(r.lane), 8.), lane_name(r.lane), node_hover(r.key.clone())))
+                    .child(graph_column(&r.key, (lane_x(r.lane), row_node() - f32::from(noshape_ui::room(5.))), lane_name(r.lane), node_hover(r.key.clone())))
                     .child(
                         v_flex()
                             .map(|d| if paged { d.flex_1().min_w_0() } else { d.w(px(115.)).flex_none() })
-                            .child(h_flex().h(px(21.)).min_w_0().overflow_hidden().child(name_el))
+                            .child(h_flex().h(px(line_h())).min_w_0().overflow_hidden().child(name_el))
                             .when(changes > 0, |d| {
                                 d.child(
                                     h_flex()
@@ -1919,7 +1940,7 @@ impl Render for HistoryPanel {
                     .items_start()
                     .pt(noshape_ui::room(5.))
                     .text_size(noshape_ui::text_step(14.))
-                    .line_height(px(21.))
+                    .line_height(px(line_h()))
                     .child(div().w(px(GRAPH_W + 5.)).flex_none())
                     .child(
                         v_flex()

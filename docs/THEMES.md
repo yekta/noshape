@@ -1338,6 +1338,21 @@ A page or panel with nothing on it yet: a picture and a line of text under it.
 | `empty.ink` | Text and icons. | `text.secondary` |  |
 | `empty.width` | The widest its text gets before it wraps. | `420` |  |
 
+### version-graph
+
+The lines and dots beside the versions in the history.
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `version-graph.line` | The open workspace's line. | `4` |  |
+| `version-graph.line-other` | The other workspaces' lines, and those between two workspaces. | `2` |  |
+| `version-graph.version` | A version's dot: its radius. | `5` |  |
+| `version-graph.change` | A change's dot: its radius. | `3` |  |
+| `version-graph.start` | The dot of Start, and of the point a branch came from: its radius. | `4` |  |
+| `version-graph.workspace` | The ring of a workspace's newest state: its outer radius. | `7` |  |
+| `version-graph.hole` | The hole in that ring: its radius. | `4` |  |
+| `version-graph.bar` | The bar under Start: how thick it is. | `2` |  |
+
 ### progress
 
 What shows that something is loading or how far it is.

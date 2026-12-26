@@ -296,7 +296,7 @@ impl Render for ImportPanel {
         let header = h_flex()
             .h(noshape_ui::item_height(29.))
             .flex_none()
-            .pl(noshape_ui::room(5.))
+            .pl(px(if noshape_ui::floating() { noshape_ui::t().row.side + noshape_ui::t().space.sm } else { 5. }))
             .pr(noshape_ui::room(6.))
             .border_b_1()
             .border_color(noshape_ui::rule(rgb(LINE)))

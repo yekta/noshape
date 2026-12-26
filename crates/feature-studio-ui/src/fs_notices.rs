@@ -363,14 +363,14 @@ impl Render for FsNoticesPanel {
                             .map(|d| noshape_ui::pane_line(d, false, true, [rgb(0xf5f5f5); 2]))
                             .child(
                                 h_flex()
-                                    .h(px(22.))
+                                    .h(noshape_ui::sm(22.))
                                     .child(div().w(px(38.)).flex_none().pl(noshape_ui::room(23.)).child(crate::ui::fold_arrow(true, os::glyph(os::GLYPH_CHEVRON_DOWN, 10., pal.text))))
                                     .child(div().w(px(28.)).flex_none().pl(noshape_ui::room(5.)).child(crate::assets::icon(notice_icon(n.error, n.info), 16., cx)))
                                     .child(div().flex_1().min_w_0().truncate().px(noshape_ui::room(5.)).text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(n.message.clone())),
                             )
                             .child(
                                 h_flex()
-                                    .h(px(22.))
+                                    .h(noshape_ui::sm(22.))
                                     .pl(px(66.))
                                     .child(div().w(px(45.)).flex_none().px(noshape_ui::room(5.)).text_size(noshape_ui::text_step(14.)).text_color(rgb(0x888888)).child(format!("{line}:{col}")))
                                     .child(div().px(noshape_ui::room(5.)).text_size(noshape_ui::text_step(14.67)).font_weight(FontWeight::LIGHT).text_color(pal.text).child(crate::ui::user_text(name.clone()))),

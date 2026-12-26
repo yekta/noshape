@@ -49,6 +49,10 @@ const GLYPH_MOVED_UP: &[u8] = br##"<svg xmlns="http://www.w3.org/2000/svg" viewB
 /// A changed field's outline in the compare dialogs (live cp-921).
 const CHANGED: u32 = 0xfab601;
 
+/// A row's columns: the base's feature and the mark between the two.
+const BASE_W: f32 = 158.;
+const MARK_W: f32 = 40.;
+
 /// History rows (live 952): base light blue, target light pink.
 pub const BASE_ROW: u32 = 0xb2ddf6;
 pub const TARGET_ROW: u32 = 0xf6e0e1;
@@ -343,19 +347,28 @@ pub fn base_label(doc: &Entity<DocModel>, cx: &App) -> Option<String> {
 /// "NOT COMPARABLE" over the reason, centred in the area under the
 /// toolbar row (live cp-923: `#333`, bold 14 px, 31 px apart).
 fn render_not_comparable(reason: String) -> AnyElement {
-    v_flex()
-        .size_full()
-        .pt(px(crate::ui::toolbar_h()))
-        .items_center()
-        .justify_center()
-        .gap(noshape_ui::room(14.))
-        .bg(rgb(0xffffff))
-        .text_size(noshape_ui::text_step(14.))
-        .font_weight(noshape_ui::bold())
-        .text_color(rgb(0x333333))
-        .child("NOT COMPARABLE")
-        .child(reason)
-        .into_any_element()
+    under_toolbar(
+        v_flex()
+            .flex_1()
+            .min_h_0()
+            .items_center()
+            .justify_center()
+            .gap(noshape_ui::room(14.))
+            .text_size(noshape_ui::text_step(14.))
+            .font_weight(noshape_ui::bold())
+            .text_color(rgb(0x333333))
+            .child("NOT COMPARABLE")
+            .child(reason),
+    )
+}
+
+/// What compare shows in place of a tab's own view, below the toolbar: on a sheet in the new look.
+fn under_toolbar(page: Div) -> AnyElement {
+    let room = v_flex().size_full().pt(px(crate::ui::toolbar_h()));
+    if noshape_ui::floating() {
+        return room.child(noshape_ui::studio_sheet(v_flex().flex_1().min_h_0()).child(page)).into_any_element();
+    }
+    room.bg(rgb(0xffffff)).child(page).into_any_element()
 }
 
 /// What a tab shows in compare mode in place of its own view (None: its
@@ -567,9 +580,11 @@ pub fn render_panel(doc: &Entity<DocModel>, tab: TabId, cx: &App) -> Option<AnyE
     let (a, b) = (&configured(a, &s.base_config), &configured(b, &s.target_config));
     let rows = panel_rows(s, a, b);
     let selected = s.selected.and_then(|id| rows.iter().find(|r| r.id == id)).cloned();
+    // As far from the pane's edge as every text in it, the target's names under the target's.
+    let (edge, side_w) = if noshape_ui::floating() { (noshape_ui::t().row.side + noshape_ui::t().space.sm, BASE_W + MARK_W) } else { (6., 197.) };
     let side = |name: String, color: u32, units: String| {
         v_flex()
-            .w(px(197.))
+            .w(px(side_w))
             .child(div().text_size(noshape_ui::name_size(18.)).font_weight(FontWeight::SEMIBOLD).text_color(rgb(color)).child(crate::ui::user_text(name)))
             .child(div().text_size(noshape_ui::text_step(12.)).text_color(rgb(0x595959)).child(units))
     };
@@ -625,16 +640,16 @@ pub fn render_panel(doc: &Entity<DocModel>, tab: TabId, cx: &App) -> Option<AnyE
                 .group(group.clone())
                 .h(noshape_ui::item_height(29.))
                 .flex_none()
-                .px(noshape_ui::room(6.))
+                .px(px(edge))
                 .border_b_1()
                 .border_color(noshape_ui::rule(rgb(0xdee2e6)))
                 .text_size(noshape_ui::text_step(13.))
                 .cursor_pointer()
                 .map(|d| noshape_ui::pane_line(d, on, true, [rgb(BASE_ROW), pal.panel_hover]))
-                .child(name(in_base, Some(158.)))
+                .child(name(in_base, Some(BASE_W)))
                 .child(
                     div()
-                        .w(px(40.))
+                        .w(px(MARK_W))
                         .flex_none()
                         .flex()
                         .justify_center()
@@ -675,7 +690,7 @@ pub fn render_panel(doc: &Entity<DocModel>, tab: TabId, cx: &App) -> Option<AnyE
             .items_start()
             .size_full()
             .child(dialog_column(f, true, cx))
-            .child(div().w(px(1.)).h_full().flex_none().bg(rgb(0xd7d7d7)))
+            .child(div().w(px(1.)).h_full().flex_none().bg(noshape_ui::rule(rgb(0xd7d7d7))))
             .child(dialog_column(f, false, cx))
             .into_any_element(),
     };
@@ -703,7 +718,7 @@ pub fn render_panel(doc: &Entity<DocModel>, tab: TabId, cx: &App) -> Option<AnyE
                     .child(side(s.target_label.clone(), TARGET_RED, units_label(&s.target))),
             )
             .children(config_section(doc, a, b, s))
-            .child(div().px(px(if noshape_ui::floating() { 10. } else { 4. })).pt(noshape_ui::room(10.)).pb(noshape_ui::room(4.)).text_size(noshape_ui::text_step(13.)).font_weight(FontWeight::SEMIBOLD).text_color(pal.text).child("Features"))
+            .child(div().px(px(if noshape_ui::floating() { edge } else { 4. })).pt(noshape_ui::room(10.)).pb(noshape_ui::room(4.)).text_size(noshape_ui::text_step(13.)).font_weight(FontWeight::SEMIBOLD).text_color(pal.text).child("Features"))
             .child(div().id("compare-features").flex_1().min_h_0().overflow_y_scroll().child(v_flex().children(feature_rows)))
             .child(
                 h_flex()
@@ -736,7 +751,7 @@ pub fn render_panel(doc: &Entity<DocModel>, tab: TabId, cx: &App) -> Option<AnyE
                     .child("Only show differences")
                     .on_click(move |_, _, cx| update(&d, cx, |s| s.only_differences = !s.only_differences)),
             )
-            .child(div().id("compare-params").h(px(460.)).flex_none().overflow_y_scroll().child(params))
+            .child(div().id("compare-params").h(px(460.)).when(noshape_ui::floating(), |d| d.max_h(relative(0.5))).flex_none().overflow_y_scroll().child(params))
             .into_any_element(),
     )
 }
@@ -1076,7 +1091,7 @@ fn code_half(row: &CodeRow, base: bool, cc: &CodeCompare, x: f32, mono: &SharedS
     let mut ranges: Vec<Range<usize>> = side.get(n - 1).map(|v| v.iter().map(|(r, _)| r.clone()).collect()).unwrap_or_default();
     ranges.extend(changed.clone());
     let shown = expand_tabs(text, &mut ranges);
-    let mark_bg: Hsla = Rgba { a: mark_bg.1, ..rgb(mark_bg.0) }.into();
+    let mark_bg: Hsla = if noshape_ui::floating() { Hsla::from(rgb(bar)).opacity(noshape_ui::t().opacity.soft) } else { Rgba { a: mark_bg.1, ..rgb(mark_bg.0) }.into() };
     let mark = changed.as_ref().map(|_| ranges.pop().unwrap_or_default()).filter(|r| !r.is_empty()).map(|r| (r, mark_bg));
     let styles: Vec<(Range<usize>, HighlightStyle)> = side.get(n - 1).map(|v| v.iter().zip(&ranges).map(|((_, s), r)| (r.clone(), *s)).collect()).unwrap_or_default();
     let runs = code_runs(shown.len(), &styles, mark);
@@ -1146,6 +1161,7 @@ fn render_code(s: &CompareSession, tab: TabId, a: &noshape_model::custom::Featur
         canvas(
             |_, _, _| {},
             move |b, _, window, _| {
+                let thumb: Hsla = if noshape_ui::floating() { noshape_ui::paint(noshape_ui::t().icon.quiet) } else { hsla(0., 0., 0.5, 0.6) };
                 area.set(b);
                 let n = cc.rows.len().max(1) as f32;
                 let (h, w) = (f32::from(b.size.height), f32::from(b.size.width));
@@ -1160,7 +1176,7 @@ fn render_code(s: &CompareSession, tab: TabId, a: &noshape_model::custom::Featur
                     if content > h {
                         let th = (h * h / content).max(20.);
                         let ty = if max > 0. { off / max * (h - th) } else { 0. };
-                        window.paint_quad(fill(Bounds::new(point(x + px(1.), b.top() + px(ty)), size(px(CODE_RULER_W - 2.), px(th))), hsla(0., 0., 0.5, 0.6)).corner_radii(px(3.)));
+                        window.paint_quad(fill(Bounds::new(point(x + px(1.), b.top() + px(ty)), size(px(CODE_RULER_W - 2.), px(th))), thumb).corner_radii(px(3.)));
                     }
                 }
                 // Horizontal thumbs at each pane's bottom when its lines are wider.
@@ -1172,7 +1188,7 @@ fn render_code(s: &CompareSession, tab: TabId, a: &noshape_model::custom::Featur
                     if full > text_w {
                         let tw = (text_w * text_w / full).max(20.);
                         let tx = xs.get()[k] / (full - text_w) * (text_w - tw);
-                        window.paint_quad(fill(Bounds::new(point(left + px(CODE_GUTTER_W + 4. + tx), b.bottom() - px(9.)), size(px(tw), px(8.))), hsla(0., 0., 0.5, 0.6)).corner_radii(px(3.)));
+                        window.paint_quad(fill(Bounds::new(point(left + px(CODE_GUTTER_W + 4. + tx), b.bottom() - px(9.)), size(px(tw), px(8.))), thumb).corner_radii(px(3.)));
                     }
                 }
                 let ruler_at = move |p: Point<Pixels>| {
@@ -1229,10 +1245,9 @@ fn render_code(s: &CompareSession, tab: TabId, a: &noshape_model::custom::Featur
             window.refresh();
         }
     };
-    v_flex()
-        .size_full()
-        .pt(px(crate::ui::toolbar_h()))
-        .bg(rgb(0xffffff))
+    let page = v_flex()
+        .flex_1()
+        .min_h_0()
         .child(
             h_flex()
                 .h(px(CODE_HEADER_H))
@@ -1246,6 +1261,6 @@ fn render_code(s: &CompareSession, tab: TabId, a: &noshape_model::custom::Featur
                 .child(header(s.target_label.clone()))
                 .child(div().w(px(CODE_RULER_W)).flex_none()),
         )
-        .child(div().id("fs-compare").flex_1().min_h_0().relative().text_size(px(CODE_FONT)).line_height(px(CODE_LINE_H)).font_family(mono).on_scroll_wheel(on_wheel).child(list).child(overlay))
-        .into_any_element()
+        .child(div().id("fs-compare").flex_1().min_h_0().relative().text_size(px(CODE_FONT)).line_height(px(CODE_LINE_H)).font_family(mono).on_scroll_wheel(on_wheel).child(list).child(overlay));
+    under_toolbar(page)
 }
