@@ -16614,7 +16614,9 @@ TopoDS_Shape space_around(const TopoDS_Shape& part, double t, std::vector<TopoDS
   if (b.IsVoid() || shells != 1)
     return TopoDS_Shape();
   const gp_Pnt lo = b.CornerMin(), hi = b.CornerMax();
-  const gp_XYZ out(12 * t, 12 * t, 12 * t);
+  // A slanted face's sheet is a rectangle in its own axes, whose corners reach past the part by up to its size.
+  const double clear = 12 * t + lo.Distance(hi);
+  const gp_XYZ out(clear, clear, clear);
   const TopoDS_Solid box = BRepPrimAPI_MakeBox(gp_Pnt(lo.XYZ() - out), gp_Pnt(hi.XYZ() + out)).Solid();
   const BRep_Builder bld;
   TopoDS_Solid       r;
