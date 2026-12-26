@@ -8847,6 +8847,8 @@ impl SketchEditor {
             }
             Some(DragState::Label { constraint, moved, .. }) => {
                 if moved {
+                    // (Live2 hm1225-holdstart s306: a value dragged from a long press too.)
+                    self.after_box = self.click_after_long_press(PressHold::DRAG_PX);
                     EditOutcome::changed()
                 } else {
                     self.toggle_constraint_selection(constraint);
@@ -23767,6 +23769,33 @@ mod tests {
         ed.model_press = Some(front[0].clone());
         click(&mut ed, &mut d, q);
         assert_eq!(ed.model_selection, front, "kept after a glyph drag");
+    }
+
+    /// Live2 hm1225-holdstart s292, s306: a dimension's value dragged from a press that rested half a second loses the next
+    /// click, as a point's drag does; one that had left its press by then doesn't.
+    #[test]
+    fn a_dimensions_value_dragged_from_a_long_press_loses_the_next_click() {
+        for (gone, picked) in [(0.0, false), (16.0, true)] {
+            let (mut ed, mut d) = editor(Tool::Select);
+            let line = d.sketch.add_line(v(0.005, 0.01), v(0.03, 0.01));
+            let dim = d.sketch.add_constraint(ConstraintKind::Length { curve: line, value: 0.025 }).unwrap();
+            let text = v(0.017, 0.016);
+            d.dimension_labels.insert(dim.0, [text.x, text.y]);
+            ed.hold = held_press(gone);
+            ed.pressed_label = Some((dim, false, true));
+            ed.tool_down(&mut d, text, None, false, false);
+            for t in 1..=4 {
+                ed.tool_drag(&mut d, text + v(0.0, 0.003 * f64::from(t)));
+            }
+            ed.tool_up(&mut d, text + v(0.0, 0.012));
+            assert!(d.dimension_labels[&dim.0][1] > text.y + 0.01, "the value moved");
+            ed.hold = None;
+            click(&mut ed, &mut d, v(0.01, 0.01));
+            assert_eq!(ed.selection == vec![line], picked, "{gone} px gone after half a second");
+            click(&mut ed, &mut d, v(0.03, 0.04));
+            click(&mut ed, &mut d, v(0.01, 0.01));
+            assert!(ed.selection.contains(&line), "only one click is lost");
+        }
     }
 
     /// Live2 hm1219-boxhist: whether an empty click after a ±30 px crossing box clears goes by the press, not by what the
