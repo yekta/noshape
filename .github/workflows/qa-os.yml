@@ -39,7 +39,7 @@ jobs:
           $r = 'C:\Users\Public\restart'; $u = 'C:\Users\nsuser\AppData\Roaming\noshape\updates'
           while ((Get-Date) -lt $end) {
             $all++
-            foreach ($f in "$r\update.log", "$r\update check.noshape", "$u\update-helper.log", "$u\update-install.log") { if (Test-Path -LiteralPath $f) { Remove-Item -LiteralPath $f -Force } }
+            foreach ($f in "$r\update.log", "$r\update check.noshape", "$u\update-helper.log", "$u\update-install.log") { if (Test-Path -LiteralPath $f) { for ($w = 0; $w -lt 20 -and (Test-Path -LiteralPath $f); $w++) { Remove-Item -LiteralPath $f -Force -ErrorAction SilentlyContinue; if (Test-Path -LiteralPath $f) { Start-Sleep 1 } } } }
             $t = Get-Date
             powershell -NoProfile -ExecutionPolicy Bypass -File .github/release/restart_windows.ps1 -From '${{ inputs.update_from }}' -Want 0.4.116 *> "C:\ev\check-$all.txt"
             $ok = $LASTEXITCODE -eq 0
