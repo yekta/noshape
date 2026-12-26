@@ -953,6 +953,52 @@ fn propagation_off_next_to_corner_fillets() {
     }
 }
 
+/// Live hm1226-boss-edges: a 10 mm plate whose straight sides are tangent to an R17 boss through it, 3 mm on one side's
+/// edge at the boss. The round stops at the boss's wall carried on into the plate; with tangent propagation it goes on
+/// along the side past the boss, never into the boss's foot arc, without it stops at the touching point.
+#[test]
+fn a_round_beside_a_boss_stops_at_its_wall_as_live() {
+    // The plate, the side's far end picked, the base's volume, then propagation on and off: faces, edges, mm3.
+    type Side = (usize, usize, f64);
+    let plates: [(&str, [f64; 4], &[f64], f64, Side, Side); 3] = [
+        ("end", [0.0, 80.0, -17.0, 17.0], &[-17.0, 17.0], 45358.4055, (8, 16, 45212.1377), (8, 16, 45212.1377)),
+        ("middle", [-60.0, 80.0, -17.0, 17.0], &[-17.0, 17.0], 61218.8042, (11, 23, 60964.7976), (10, 21, 61072.5004)),
+        ("one side", [-60.0, 80.0, -17.0, 40.0], &[-17.0], 93418.8042, (10, 21, 93164.79), (9, 19, 93272.4941)),
+    ];
+    let mut bad = Vec::new();
+    for (plate, [x0, x1, y0, y1], sides, start, on, off) in plates {
+        for down in [false, true] {
+            let mut base = T::new();
+            let (_, regions) = base.sketch(&[&[(x0, y0), (x1, y0), (x1, y1), (x0, y1)]], &[]);
+            base.add("extrude", &[("entities", q(regions)), ("depth", e("10 mm")), ("oppositeDirection", ParamValue::Bool(down)), ("operationType", en("NEW"))]);
+            let (_, regions) = base.sketch(&[], &[((0.0, 0.0), 17.0)]);
+            let boss = base.add("extrude", &[("entities", q(regions)), ("depth", e("25 mm")), ("oppositeDirection", ParamValue::Bool(down)), ("operationType", en("ADD")), ("defaultScope", ParamValue::Bool(true))]);
+            assert!((volume(&base.ok(boss)) - start).abs() < 1e-3);
+            let z = if down { -0.01 } else { 0.01 };
+            for &y in sides {
+                let picked = base.edges_where(|i| {
+                    let at = |p: glam::DVec3| (p.z - z).abs() < 1e-9 && (p.y - y * 1e-3).abs() < 1e-9;
+                    matches!(i.curve, noshape_kernel::Curve::Line { .. }) && at(i.start) && at(i.end) && i.start.x.max(i.end.x) > 0.0799
+                });
+                assert_eq!(picked.len(), 1, "{plate}: the side's edges end at the touching point");
+                for (propagate, want) in [(true, on), (false, off)] {
+                    let mut t = base.fork();
+                    let f = t.fillet(picked.clone(), "3 mm");
+                    t.set(f, "tangentPropagation", ParamValue::Bool(propagate));
+                    let (st, msg, v) = status(&mut t, f);
+                    let r = t.regen();
+                    let body = &r.context.bodies[0].shape;
+                    let got = (body.faces().len(), body.edges().len());
+                    if st != FeatureStatus::Ok || got != (want.0, want.1) || (v - want.2).abs() > 0.05 || !body.is_valid() {
+                        bad.push(format!("{plate}, down {down}, side {y}, propagation {propagate}: {st:?} {msg:?} {got:?} {v:.4} mm3, valid {}, not {want:?}", body.is_valid()));
+                    }
+                }
+            }
+        }
+    }
+    assert!(bad.is_empty(), "{}", bad.join("\n"));
+}
+
 /// Onshape G10: lofts between unlike profiles (defaults: no end conditions,
 /// match connections off), volumes in mm³. Through three sections the loft
 /// follows a natural cubic spline (crates/kernel/cpp/features.cpp natural_loft).
