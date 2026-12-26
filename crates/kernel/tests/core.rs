@@ -653,6 +653,15 @@ fn cylinders_of_no_width_intersect() {
     assert!(e.contains("intersected"), "{e}");
 }
 
+/// SHELL-LINUX-REFUSES-JACK: a time budget leaves OCCT's pairs on many threads, as on the other systems (on one
+/// thread a Shell of 1.5 s on the Mac ran into its 30 s); a count of steps still keeps them on its own.
+#[cfg(target_os = "linux")]
+#[test]
+fn a_budget_leaves_the_pairs_on_many_threads() {
+    let e = crash_inside_kernel(24).unwrap_err().to_string();
+    assert!(e.contains("pairs as outside, work 0, put back"), "{e}");
+}
+
 /// SHELL-ENDLESS-ISO-CHECK: an endless loop on a pool's worker, whose launcher
 /// waits for it without using any CPU, ends with the budget too.
 #[cfg(target_os = "linux")]

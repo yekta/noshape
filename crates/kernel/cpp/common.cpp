@@ -3634,6 +3634,23 @@ void crash_inside_kernel(uint8_t kind)
     std::this_thread::sleep_for(std::chrono::milliseconds(50));
     fail_op("budget " + std::to_string(reason) + (at < n ? " inside the loop" : " after it") + (done.load() == at ? ", all ended" : ", some still run"));
   }
+  else if (kind == 24)
+  {
+    // OCCT's pairs under a budget: on as many threads as without one; under a count of work on this one alone.
+    const auto here = [] {
+      const int was = noshape_bop_set_pairs_parallel_here(-1);
+      noshape_bop_set_pairs_parallel_here(was);
+      return was;
+    };
+    const int outside = here();
+    int       budget = -2, work = -2;
+    run_budgeted(5.0, [&] {
+      budget = here();
+      const ScopedWork one(1000000);
+      work = here();
+    });
+    fail_op("pairs " + std::string(budget == outside ? "as outside" : "changed") + ", work " + std::to_string(work) + (here() == outside ? ", put back" : ", left"));
+  }
   else if (kind == 21)
   {
     // One item of a pool loop never ends, on whichever thread it runs: the launcher waits for it without using any CPU

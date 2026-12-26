@@ -349,10 +349,10 @@ int run_budgeted(double cpu_seconds, F&& f)
   sigjmp_buf        env;
   sigjmp_buf* const crash_outer = crash_guard;
   budget_timer_live             = timer;
-  // OCCT's pair intersections serial for the budgeted op (patch 0004): work
-  // on pool workers is out of the budget's reach (qa DRAFT-BUDGET-POOL: a
-  // worker's endless intersection line went on past the budget).
-  const int pairs_outer = noshape_bop_set_pairs_parallel_here(0);
+  // OCCT's pair intersections stay on many threads, as on the other systems: each worker's share runs under what is
+  // left of this thread's budget (run_pool_share).
+  const int pairs_outer = noshape_bop_set_pairs_parallel_here(-1);
+  noshape_bop_set_pairs_parallel_here(pairs_outer);
   Deadline* const   deadline_outer = t_deadline;
   WorkBudget* const work_outer     = t_work;
   const size_t      rss_start      = process_resident_bytes();
