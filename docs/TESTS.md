@@ -103,7 +103,9 @@ shipped profile's dependencies would, which needs main to build that profile (a 
 saving it, ~3 GB of cache).
 
 **Every release's install and update check** (lead, 12-25): release.yml installs the new version on macOS, Windows and
-Linux and updates the last release to it inside the app. Once it is published, qa also runs qa-os.yml with
+Linux and updates the last release to it inside the app, with a part and a drawing the last release made: every feature
+has the same status afterwards, part and drawing are drawn the same (.github/release/update_document.py; a screenshot of
+each is in the run's artifacts). Once it is published, qa also runs qa-os.yml with
 `update_from=<two versions back>`: that version is installed from its own release and updates itself to the newest one
 on all three systems.
 

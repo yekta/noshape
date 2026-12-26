@@ -43,6 +43,7 @@ pkill -x noshape || true
 # has no one to type it), as a desktop's prompt would once answered.
 echo 'polkit.addRule(function(action, subject) { if (subject.user == "'"$USER"'") return polkit.Result.YES; });' | sudo tee /etc/polkit-1/rules.d/49-noshape-update-check.rules > /dev/null
 sudo apt-get install -y -q "$work/noshape-$from-linux-x86_64.deb" > /dev/null
-check --exe /usr/bin/noshape --doc "$doc" --label 'Linux .deb' -- /usr/bin/noshape "$doc" || status=1
+doc="$HOME/Documents/update check deb.noshape"
+check --exe /usr/bin/noshape --doc "$doc" --shots "$shots/deb" --label 'Linux .deb' -- /usr/bin/noshape "$doc" || status=1
 pkill -x noshape || true
 exit $status

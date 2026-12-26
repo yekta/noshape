@@ -3,6 +3,8 @@ own update card (release.yml's after-publish job; no test hook: a release build 
 and only restarts when Restart is pressed). Started with a document, it must find, download and verify the release;
 the card's Restart button (found on the screen by its colour) is clicked; then the new version must run with the
 document reopened and be the one installed. Watched through the app's log (NOSHAPE_UPDATE_LOG, read by every build).
+The document holds a part and a drawing the previous release made (update_document.py): every feature has the same
+status after the update, and part and drawing are drawn the same, with a screenshot of each in the new version.
 
   python check_restart.py --want <version> --exe <installed program> --log <log> --doc <document> --shots <dir> -- <start command...>
 
@@ -13,13 +15,15 @@ the reason (also in the job summary) on any failure.
 """
 import argparse
 import ctypes
-import json
 import os
+import shutil
 import subprocess
 import sys
 import time
 
 from PIL import ImageGrab
+
+import update_document
 
 a = argparse.ArgumentParser()
 a.add_argument("--want", required=True)
@@ -171,10 +175,12 @@ v = subprocess.run([args.exe, "--version"], capture_output=True, text=True, time
 say(f"installed: {v}; updating to v{args.want}")
 if args.want in v.split():
     fail(f"v{args.want} is installed already: nothing to update")
-if not os.path.exists(args.doc):
-    r = subprocess.run([args.exe, "call", "document_create", json.dumps({"path": args.doc})], capture_output=True, text=True, timeout=300)
-    if not os.path.exists(args.doc):
-        fail(f"document_create: exit {r.returncode}: {r.stderr.strip()}")
+if os.path.exists(args.doc):
+    fail(f"{args.doc} exists already: the check makes its own document")
+try:
+    update_document.make(args.exe, args.doc)
+except Exception as e:
+    fail(f"the document couldn't be made with {v}: {e}")
 if os.path.exists(args.log):
     os.remove(args.log)
 env = dict(os.environ, NOSHAPE_UPDATE_LOG=args.log, NOSHAPE_NO_SETUP_PROMPT="1")
@@ -182,13 +188,44 @@ env.pop("NOSHAPE_NO_UPDATES", None)
 say(f"starting: {start_cmd}")
 subprocess.Popen(start_cmd, env=env, stdin=subprocess.DEVNULL, start_new_session=sys.platform != "win32")
 
-# 2. Found on GitHub, downloaded and verified (the card says "Updated - restart to finish").
+# 2. What the previous release shows of its document.
 wait_for(["started "], 5)
+drawn = os.path.join(os.path.dirname(args.log), "drawn")  # written by the app: on Windows another account's
+os.makedirs(drawn, exist_ok=True)
+
+
+def look(name):
+    try:
+        app = update_document.App(args.doc)
+        seen = app.look(drawn, name)
+        for f in seen["files"].values():
+            shutil.copy(f, args.shots)
+        for tab in (app.drawing(), update_document.PART):  # ends on the part, as a user leaves it
+            app.show(tab)
+            kind, end = "part" if tab == update_document.PART else "drawing", time.time() + 60
+            while True:  # a drawing opened for the first time is worked out first
+                time.sleep(3)
+                img = shot(f"{name}-app-{kind}")
+                if img is None or update_document.on_screen(img):
+                    break
+                if time.time() > end:
+                    fail(f"the {kind} doesn't show in the window {name} the update")
+        return seen
+    except Exception as e:
+        fail(f"the document in the app, {name} the update: {e}")
+
+
+before = look("before")
+say(f"before the update: {before['features']}, {before['bodies']}, {len(before['views'])} views")
+if len(before["features"]) < 4 or not before["bodies"] or not before["views"] or any(s != "Ok" for _, s in before["features"]):
+    fail("the previous release doesn't show its own document right")
+
+# 3. Found on GitHub, downloaded and verified (the card says "Updated - restart to finish").
 wait_for([f"found {args.want}", f"verified {args.want}"], args.find_minutes, stop=[f"refused {args.want}", "manual:"])
 say(f"verified; the card shows Restart: pressed {'at once, as users do' if not args.card_wait else f'after {args.card_wait:.0f} s'}")
 time.sleep(args.card_wait)
 
-# 3. Restart pressed: the button found on the screen, clicked until the app says it restarts.
+# 4. Restart pressed: the button found on the screen, clicked until the app says it restarts.
 for attempt in range(6):
     img = shot(f"ready-{attempt}")
     at = find_button(img) if img else None
@@ -208,7 +245,7 @@ for attempt in range(6):
 else:
     fail("Restart never took: no button found or no restart after clicking it (screenshots in the artifact)")
 
-# 4. The new version runs with the document and is the one installed.
+# 5. The new version runs with the document and is the one installed.
 text = wait_for([f"restarting into {args.want} with 1 document(s)", "helper: swapped", f"started {args.want}", "reopened 1 document(s)"], 10, stop=["update failed", "helper: failed"])
 time.sleep(5)
 shot("after")
@@ -216,8 +253,14 @@ v = subprocess.run([args.exe, "--version"], capture_output=True, text=True, time
 if args.want not in v.split():
     fail(f"the new version runs, but {args.exe} --version says {v!r}")
 say("app log:\n" + text)
+after = look("after")
+say(f"after the update: {after['features']}, {after['bodies']}, {len(after['views'])} views")
+wrong = update_document.differences(before, after, say)
+if wrong:
+    fail("the document isn't the same after the update: " + "; ".join(wrong))
+say("the part and the drawing are the same after the update")
 say(f"OK: updated to {v} through the update card's Restart, document reopened")
 summary = os.environ.get("GITHUB_STEP_SUMMARY")
 if summary:
     with open(summary, "a", encoding="utf-8") as f:
-        f.write(f"### :white_check_mark: The installed previous release updated itself to v{args.want}{' (' + args.label + ')' if args.label else ''}\n\nFound, downloaded and verified from GitHub, Restart pressed, document reopened ({time.time() - t0:.0f} s).\n\n")
+        f.write(f"### :white_check_mark: The installed previous release updated itself to v{args.want}{' (' + args.label + ')' if args.label else ''}\n\nFound, downloaded and verified from GitHub, Restart pressed, document reopened with its part and drawing unchanged ({time.time() - t0:.0f} s).\n\n")
