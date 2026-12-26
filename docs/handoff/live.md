@@ -1,4 +1,4 @@
-# live handoff (2026-12-26 09:25 UTC): RESUME HERE
+# live handoff (2026-12-26 09:44 UTC): RESUME HERE
 
 There is one live agent now (thread name "live (live2)"). This file: what is done today and what comes next. How to run the lanes, the
 rules in force and settled questions: docs/handoff/live2.md. Older text of this file: docs/handoff/archive/live.md.
@@ -16,9 +16,9 @@ After a drag that may do nothing, never send Ctrl+Z blindly. A declined call: sk
 - **REST is stopped since 07:41: a 429 (Retry-After 1 s) after about 170 calls in six scripts within 6 minutes. No REST until the lead allows it again; then at most one script every few minutes.** Not run for it: c433/stepcorner2.js (single edges; nobody waits for it).
 - REST tabs left in the scratch document: "live2 rim t1/t2", "live2 wavy t1/t2" (and one failed "live2 wavy t1"), "live2 stepcorner t2" (8b40d278b7b9a98caf746de5). New scripts on ps-head.js delete their own tab.
 
-## On the lanes (09:25; l24 = /root/live2-scratch/l24, order in c420/L2.q and L4.q, running take in .q.now)
-- **L2:** unturned2 t2 (running), hm1226-nplock2 t1 (skasm's named position; c433/nplock2.py; the first one never took the lock: the pointer's way to the submenu's third row closed it), asm-mcdrag t1, asm41-parallel, asm42-pattern-mated-seed, np135-drag-then-add, rp517-chip-x (t1 t2 each), drw-sectend t1, 13 old sketch takes again (hm1225-re-), then t2 of slottiles2, sectend, dragcancel, drw-balloonsel, drw-orddrag5.
-- **L4:** hm1226-mfoff t1 (running; reader c433/chmrd.py TAKE; mass text in the js step), hm1226-mfoff-cham t1, hm1226-chmerge-a, -b t1, hm1226-drw-notesel3 t1, hm1226-pocket-fillets t1, re-sketch-mirror-box-select t1, symdrag t1, linedrag t1, 13 old sketch takes again, then t2 of projnext, orddrag2, raddrag2, orddrag3, orddrag4, datumdrag, edgeback, edgetop.
+## On the lanes (09:44; l24 = /root/live2-scratch/l24, order in c420/L2.q and L4.q, running take in .q.now)
+- **L2:** unturned2 t2 (running), hm1226-mfslab t1, hm1226-nplock2 t1 (skasm's named position; c433/nplock2.py; the first one never took the lock: the pointer's way to the submenu's third row closed it), asm-mcdrag t1, asm41-parallel, asm42-pattern-mated-seed, np135-drag-then-add, rp517-chip-x (t1 t2 each), drw-sectend t1, 13 old sketch takes again (hm1225-re-), then t2 of slottiles2, sectend, dragcancel, drw-balloonsel, drw-orddrag5.
+- **L4:** hm1226-mfoff-cham t1 (running), hm1226-chmerge-a, -b t1, hm1226-drw-notesel3 t1, hm1226-pocket-fillets t1, re-sketch-mirror-box-select t1, symdrag t1, linedrag t1, 13 old sketch takes again, then t2 of projnext, orddrag2, raddrag2, orddrag3, orddrag4, datumdrag, edgeback, edgetop.
 - A `burst` drag needs `to` = the press target plus `dpx`; it doesn't know `rel_px` ("drag target not found"; that voided slowplane t1 once).
 - New in the recorder (uip/run.mjs): burst drags take `glide: {from, n, step_ms, wait_ms}` (a timed way onto the press), `nopress`, `cast` (every frame kept in l24/cast).
 - Waiters: `bash c430/wj.sh TAKE...` in the background (a session restart ends them, the lanes go on). A drawing step that reads state costs 16 s.
@@ -30,8 +30,9 @@ After a drag that may do nothing, never send Ctrl+Z blindly. A declined call: sk
 Nothing (tieend e8b4fb1070 and the insert dialog 0911c0b81f are on main, cleaned).
 
 ## Next, in this order (relay read to its end at 08:43; the last requests by others are skasm 07:35 and psui 07:37, both queued)
-00. **Move face Offset, sloping neighbours (lead 09:17/09:25, core and qa need 1 mm outward before 12:00):** c433/mfoff.py: block 40 x 30 x 20, four sides 5 degrees, top moved 0.1/1/3 mm out, then 3/1/0.1 in; then the same with a 1 mm chamfer on the top's front edge. Wanted: do the sides extend or do small walls appear; faces, edges, volume. Post each distance as it comes, one line each to core and qa.
-00b. **core 09:09 (core-segv-1226.x_t, Move face 1 and 3 mm into the part):** not to be opened in live before qa says in the relay that it is plainly synthetic (asked 09:20).
+00. **Move face Offset, sloping neighbours (lead 09:17/09:25):** the plain block is done, posted and in behaviours.md (hm1226-mfoff--t1: the sides extend at all six distances, no small walls). The block with a 1 mm chamfer (hm1226-mfoff-cham--t1, L4, started again 09:44; the first was void, the dialog keeps "Two distances"): reader c433/mfoffrd.py TAKE, expected values c433/mfchamexp.py, waiter c433/mfw.sh LINES. Edge and face counts directly: c433/mfoffrest.js (V=plain or cham, about 14 calls) once REST is open.
+00b. **core 09:09 (core-segv-1226.x_t; qa 09:31: its own fuzz part, may go to live):** hm1226-mfslab--t1 on L2 (c433/mfslab.py): the slanted plane 1 and 3 mm in and out; volume and surface area; the face count needs REST. core takes 2638.29 mm3 off in one document and 2617.97 off the imported copy: which is right?
+00c. **To delete once REST is open, by exact id after a look at the name:** c433/todelete.txt (one tab copy of a void take on L4).
 0. **The lost click:** done and landed but for dragcancel t2 (then land it and slowsel t1; holdclick's files go).
 0b. **unturned / tied lines:** final, posted 08:49, in behaviours.md. Left: unturned2 t2, compare, land that pair, delete the hm1225-unturned--t1 files by exact name.
 0c. **SKETCH-MIDDLE-BACK-EDGE (skasm; seeds c433/edgeback.py, edgetop.py, reader c433/ebackrd.py TAKE):** both t1 posted (near edge wins, hidden end points count, a disc's centre isn't offered); then both t2, append c433/beh-edgeback.md, land. **Note after its drag (psui 04:21):** note, balloon: not selected (posted 06:3x); geometric tolerance and a note without leader: c433/notesel2.py.
@@ -47,7 +48,6 @@ Nothing (tieend e8b4fb1070 and the insert dialog 0911c0b81f are on main, cleaned
 
 ## Answered since 21:50 (relay, behaviours.md; two takes alike each)
 psui: section line and detail circle, section line's end pulled (both on main, cleaned), Projected view and its 22.5 degrees. skasm 20:05: the circle beside the slanted line's continuation is TANGENT (ours wrong), the rim 3 px above a level line isn't (ours right). core: Tag's words. Core's narrow-chamfer rims and psui's thin strip were answered at 17:12 and 17:15.
-
 ## Answered since 16:47 (all in the relay; nothing left to do)
 - **skasm, LEVEL-ACROSS-LOW (19:18, 19:39, final; built by skasm):** the pointer must have been on the upright before the level line's first point (rule in behaviours.md).
 - **skasm, SPLINE-SECOND-LEVEL (20:32):** the second point goes level only with a line's end its first point lies on, never with a free first point.
