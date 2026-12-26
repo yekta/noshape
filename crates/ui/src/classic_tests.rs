@@ -332,3 +332,32 @@ fn what_makes_room_for_cards_does_nothing_in_classic() {
         });
     }
 }
+
+/// A colour typed into a screen stays that colour in Classic, and is the theme's in light and dark.
+#[test]
+fn typed_colours_stay_in_classic_and_follow_the_theme_elsewhere() {
+    let own: gpui_kit::Hsla = gpui_kit::rgb_static(0x1651b0).into();
+    let takes: [(&str, fn(gpui_kit::Hsla) -> gpui_kit::Hsla); 12] = [
+        ("pointed", pointed),
+        ("button_pointed", button_pointed),
+        ("switched", switched),
+        ("chosen", chosen),
+        ("related", related),
+        ("wrong", wrong),
+        ("wrong_line", wrong_line),
+        ("keyed", keyed),
+        ("column_grip", column_grip),
+        ("sheet", sheet),
+        ("rule", rule),
+        ("veil", veil),
+    ];
+    themes(|_| {
+        for (name, take) in takes {
+            assert_eq!(take(own), own, "{name}");
+        }
+    });
+    let drawn = |theme: &str| noshape_theme::scoped(noshape_theme::shipped(theme).unwrap(), || takes.map(|(_, take)| take(own)));
+    for ((name, _), (light, dark)) in takes.into_iter().zip(drawn("light").into_iter().zip(drawn("dark"))) {
+        assert!(light != own && dark != own, "{name}: {light:?} {dark:?}");
+    }
+}
