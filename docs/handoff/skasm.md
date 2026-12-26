@@ -1,9 +1,15 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-26 05:08 UTC. Read docs/DECISIONS.md first; history is in docs/handoff/archive/skasm.md (read it only
+Updated 2026-12-26 05:24 UTC. Read docs/DECISIONS.md first; history is in docs/handoff/archive/skasm.md (read it only
 when a line here points there).
 
 ## Now
+
+**State 12-26 05:24 (read this first; what follows holds where it isn't changed here).** Lead's order (05:17): 1) skasm-middle, then skasm-asmopen land by themselves; 2) save2 on vibe2 stopped (05:17, no document), core told that core-regr-gate is free; 3) b11's corner tile, then b17; 4) with b11's build: do Extrude 42, 79 and Fillet 12 of 1dc32b still fail? Tell core.
+- **skasm-inf (ymini, one ticket, since 05:18, inf.txt; script skasm-keep/inf-m.sh there):** solver tests (v11.log), the two red scene tests with traces (v10.log), the corner tile (v9.log), a release build of ops, asm-infento-subs rebuilt (skasm-keep/inf/run.log, 45 min at most, three `sample`s), its document in inf/save or inf/prof, then its profile with sums per kind of feature (inf/prof.log).
+- **skasm-next is squashed onto main (35 commits, no fixups; tag skasm-b11-pre3 is the tree before).** New: the profile's sums, and a test of 16 drags from live2's hm1225-unturned (`a_dragged_line_leaves_the_shapes_tied_to_it_by_direction`, not run yet: a free Parallel line turns about its second end, its first goes to the foot of the perpendicular). b17 has 07eb05ca83, so without these two.
+- **v8 (05:16):** both new scene tests are red: `a_profile_closed_on_the_centre_line..` (still VERTICAL with the Origin) and `a_line_from_under_one_middle..` (one of the three lines the test draws first is missing: maybe the same lost click as in the take). v7 waits on ymini2 (old tree); v9 was folded into skasm-inf.
+- **PICK-WITHOUT-HOVER:** its tile-margin rest (ea167-q s28, sp154c s40) and gt479-click-r5 match in b11q: tick it when b11 lands.
 
 **State 12-26 05:02 (read this first; the 04:38 state below holds where it isn't changed here).** Lead's order (04:46): 1) skasm-middle lands, live2's back-edge measurement checked against its rule; 2) skasm-asmopen lands, then its copies go; 3) v6's results, the corner tile, then b17; 4) core gets Move face and 1dc32b's slow features (table sent 04:49), I keep the opening itself.
 - **skasm-middle** queued as 9d9023a4, being checked since 04:54. live2 writes the back-edge take now (relay, 04:47).
