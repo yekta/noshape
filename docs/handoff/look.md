@@ -1,4 +1,4 @@
-# look: handoff (2026-12-26, 04:49 UTC)
+# look: handoff (2026-12-26, 05:22 UTC)
 
 Owns the icons, the 3D view's look and the view cube, and the new look of Documents, Preferences, company settings, history, releases, Feature Studio, section view, Isolate, the analysis panels, tool search, shortcuts, help
 (docs/DESIGN.md; briefs in `/root/lead-scratch/design/prompt-common.txt` and `prompt-look.txt`). The new look shows only with `NOSHAPE_THEME=light|dark`; Classic is to stay v0.4.111's, pixel for pixel.
@@ -24,7 +24,7 @@ Owns the icons, the 3D view's look and the view cube, and the new look of Docume
 - `hd` (Classic against v0.4.111, two-tone and drag marks): 30 of 52 pictures the same; release settings and the resting pages looked at differ only in version number, path and clock. **Not proven:** the Documents drags
   (`dg-docs`, `dg-columns`), because v0.4.111 lets the button go there; they play again against `main777cfec5` inside `dg` (`win/dg/clu1` against `clu2`; mask the path, version and clock).
 - Units (don't start again; a result is there when its file is): **look-asi** (217 icons in the app -> `asi.compared`, `asi.cmp`, `win/asi/{p8,p8x2}/{light,dark}`), **look-b15** (`dg` on spark, 24 plays -> `dg.finished`),
-  **look-scale** and **look-rules** (below). Spark's order: design's compares until about 05:20, asi, dg. Background waits die after 2 h, the units don't.
+  **look-view** (clippy and tests of `agent/look-view` on ymini2 -> `view.finished`). Spark's order: design's compares until about 06:00, asi, dg. Background waits die after 2 h, the units don't.
 - When pictures are in: look at them at 200 % (only what a script shows as changed), send the lead the best 4 or 5, light and dark (his order, 03:45).
 
 ## NOW 2: icons, `agent/look-asm` (`f95d75af07`, on main of 04:29, checked out in look-panels), not queued
@@ -38,12 +38,19 @@ Owns the icons, the 3D view's look and the view cube, and the new look of Docume
 
 ## NOW 4: the rules on my screens, `agent/look-rules` (look-notes, five commits on design's `parked/design-scale` `657a9eac51`)
 - Lead's order of 03:45: Documents, Preferences, company settings, history, releases, Feature Studio against docs/DESIGN.md. Can land only after design's size commit.
-- Written, style guard green, **the last three commits not compiled yet**: heights and corners on the five sizes, icons 6 px from labels, bare ✕ marks are small buttons (`close_box`), Import's kinds on the tabs' ground (`tall_tabs`),
-  no line under Feature Studio's version bars and the history page's title (`bar_edge`), workspace names in one chip (`lane_name`), Import's rows without a dead gap. Tests `every_box_of_..._stands_on_the_scale` in four crates.
-- Open: two boxes in Feature Studio (31 px and 45 px high, opened from the toolbar): the test now prints their fill. No fades found; footer bars of 56 to 64 px are bars, not items.
-- Runs on ymini2, two tickets: `scale.finished` (sizes; `grep ^OFF scale.log`), then `rules.finished` (clippy and all tests of seven crates, `rules.sh`). After that a Classic compare.
+- Written and green (05:08, ymini2: clippy and all tests of seven crates, `rules.sh`; style guard): heights and corners on the five sizes, icons 6 px from labels, bare ✕ marks are small buttons (`close_box`), Import's kinds on
+  the tabs' ground (`tall_tabs`), no line under Feature Studio's version bars and the history page's title (`bar_edge`), workspace names in one chip (`lane_name`). Tests `every_box_of_..._stands_on_the_scale` in four crates.
+- Left: rebase when design's size commit is on main, then one app build on spark, its Classic compare and pictures at 200 %. No fades found; footer bars of 56 to 64 px are bars, not items.
 - Release's hand-made menus: design changes them itself (`menu_row`, on design-screens).
 - Shared code it touches, tell design (if below 200k): `search_end`, `page_key` (key caps now 20), `start_head` (32 and its line).
+
+## NOW 4a: the 3D view's colours, `agent/look-view` (worktree look-view, on main of 05:15)
+- Lead's order of 05:15: hover, selection and every mark of the 3D view from the theme only. Planes are almost square already (`plane.corner` 0.015, light and dark).
+- Found and changed: picked faces, whole picked parts and a dialog's picked face (Classic's ambers, now `highlight.selected-fill`), a picked hidden part (`highlight.ghost`), a cut's hovered, picked and overlapping faces, a comparison's
+  two sides (`[view3d.compare]`), mates' and connectors' white and ink (`[view3d.mate] paper, ink`), hollow points and rings, mesh lines, interference red, picked context faces and bends, the measuring line (near black in dark).
+  Classic gives its old values through `view_look::mark` / `mark_line`; new tokens are in `classic.txt`. Axes and mate signs are now in `contrast.rs`.
+- Left typed on purpose: the analyses' colour scales (they are in their legends), the purple of an assembly context's references, black and white zebra stripes.
+- Left: `view.finished`; then a build on spark as `bin/s14`, `v3/jobs-vw.txt` (66 plays: 11 scenes in light and dark at 200 %, and Classic `clu1` against `clu2`); clean: land alone.
 
 ## NOW 4b: smaller
 - For design: in dark a disabled button is lighter than an enabled one (`#333336` against `#2c2c30` on `#232326`); in light `#eeeeef` against `#f3f3f4`. `agent/look-drop` meets its parked branches in up to eight files: the second to land rebases.
@@ -114,7 +121,7 @@ The style guard runs here in seconds: `cd crates/app; LOWER_STYLE_GUARD=1 CARGO_
 ## Worktrees
 
 - `/root/look-scratch/guard.sh <worktree>` builds and runs the style guard there.
-- look-panels (on `agent/look-drop`) and look-notes (on `agent/look-asm`). look-next is gone; its copy on spark (`~/agents/look-next`) goes once the pictures are approved.
+- look-panels (on `agent/look-asm`), look-notes (on `agent/look-rules`), look-view (on `agent/look-view`): three is the most. look-next is gone; its copy on spark (`~/agents/look-next`) goes once the pictures are approved.
 - `agent/look-window` stays in git for its pictures-only commits (the shadow, the `NOSHAPE_PICTURES` switch); never to land.
 - `agent/look-revert` (`1211020d21`) takes back the first 21 commits; only for a failure that can't be fixed.
 
