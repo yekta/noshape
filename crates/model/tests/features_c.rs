@@ -7844,6 +7844,36 @@ fn face_nearest(r: &RegenResult, bi: usize, p: DVec3) -> Reference {
     Reference::Face((*b.faces[i]).clone())
 }
 
+/// A large slanted face whose neighbours run across it (qa's cli-draft-segv) moved out by each distance adds its own area
+/// times the distance; moved in it builds too. At 1 and 3 mm its first tweak left an edge behind and the feature failed.
+#[test]
+fn a_face_with_edges_ending_on_it_moves_by_its_area() {
+    let brep = include_str!("data/move-face-across-ribs.brep");
+    for (mm_out, inward) in [(0.1, false), (1.0, false), (3.0, false), (0.1, true), (1.0, true), (3.0, true)] {
+        let mut s = Studio::new();
+        s.add("importForeign", move |p| p.set("blobData", ParamValue::Text(brep.into())));
+        let r = s.ok();
+        let before = volume(&r, 0) * 1e9;
+        let face = face_nearest(&r, 0, DVec3::new(mm(1.0988), mm(17.37), mm(-35.2754)));
+        s.add("moveFace", move |p| {
+            p.set("moveFaces", ParamValue::Query(vec![face]));
+            p.set("offsetDistance", expr(&format!("{mm_out} mm")));
+            p.set("oppositeDirection", ParamValue::Bool(inward));
+        });
+        let r = s.ok();
+        let shape = &r.context.bodies[0].shape;
+        assert!(shape.is_valid() && shape.solids().len() == 1, "{mm_out} mm, inward {inward}");
+        let (moved, by) = (volume(&r, 0) * 1e9 - before, 2648.974566 * mm_out);
+        println!("{mm_out} mm, inward {inward}: {} faces, {moved:.4} mm³", shape.faces().len());
+        if inward {
+            assert!(moved < -0.95 * by && moved > -by, "{mm_out} mm in: {moved} mm³ (the face sweeps {by})");
+        } else {
+            assert!((moved - by).abs() < 1e-3, "{mm_out} mm out: {moved} mm³ (the face sweeps {by})");
+            assert_eq!(shape.faces().len(), 33, "{mm_out} mm out");
+        }
+    }
+}
+
 /// Live errors-1123 move-face on boss-block (block x -20..20, y -15..15, z 0..10, Ø8 boss at x 10 to z 20): the +x side
 /// offset 40 mm in leaves nothing and fails ("Could not offset selected faces as requested."); the top offset 10 or
 /// 15 mm in builds; the boss's cylinder offset 4 or 6 mm in builds with the boss gone.
