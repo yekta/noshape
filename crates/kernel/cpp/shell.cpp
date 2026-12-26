@@ -204,6 +204,33 @@ extern "C" int noshape_should_break();
 
 namespace noshape {
 
+// The steps by_offset leaves OCCT where two offset edges run side by side on a face (patch 0050: two pieces of their
+// polygons within each other's deflection). Of 211 recorded Shells every offset that came out valid took under 3, any
+// that came out at all under 34,000; a loft's wavy edges take millions (35 s, then the refusal all the same).
+constexpr uint64_t OFFSET_EDGE_WORK = 100000;
+struct EdgeWork
+{
+  uint64_t        used = 0;
+  EdgeWork* const outer;
+  EdgeWork();
+  ~EdgeWork();
+  EdgeWork(const EdgeWork&)            = delete;
+  EdgeWork& operator=(const EdgeWork&) = delete;
+};
+static thread_local EdgeWork* t_edge_work = nullptr;
+NOSHAPE_THREAD_SCOPE(t_edge_work);
+EdgeWork::EdgeWork() : outer(t_edge_work) { t_edge_work = this; }
+EdgeWork::~EdgeWork() { t_edge_work = outer; }
+
+extern "C" int noshape_curve_work(int steps)
+{
+  if (t_edge_work == nullptr)
+    return 0;
+  t_edge_work->used += (uint64_t)steps;
+  return t_edge_work->used > OFFSET_EDGE_WORK ? 1 : 0;
+}
+
+
 // The way this thread's last shell was built ("regions", "offset", "slabs").
 thread_local const char* t_shell_path = "";
 rust::String             last_shell_path() { return rust::String(t_shell_path); }
@@ -567,8 +594,9 @@ bool by_offset(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remov
     std::fprintf(stderr, "offset: %s %.0f ms\n", what, std::chrono::duration<double, std::milli>(now - t_lap).count());
     t_lap = now;
   };
-  TopoDS_Shape offset;
-  SourceMap    sources;
+  TopoDS_Shape   offset;
+  SourceMap      sources;
+  const EdgeWork edge_work;
   try
   {
     BRepOffset_MakeOffset mo;
@@ -598,8 +626,10 @@ bool by_offset(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remov
   }
   catch (const Standard_Failure&)
   {
-    return no("BRepOffset threw");
+    return no(edge_work.used > OFFSET_EDGE_WORK ? "two edges side by side take too long" : "BRepOffset threw");
   }
+  if (dbg)
+    std::fprintf(stderr, "offset: edge work %llu\n", (unsigned long long)edge_work.used);
   lap("offset");
   const TopoDS_Shape& outer = sign < 0 ? solid : offset;
   const TopoDS_Shape& inner = sign < 0 ? offset : solid;
