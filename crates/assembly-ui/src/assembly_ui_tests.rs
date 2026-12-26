@@ -6053,8 +6053,12 @@ fn the_animate_dialog_reads_reciprocate_and_its_icon_reverses_the_playback(cx: &
         call(&mut ctx, "assembly_mate", json!({ "type": "revolute", "a": { "instance": "Part 2 <1>", "entity": a }, "b": { "instance": "Part 1 <1>", "entity": b } }));
     }
     let (window, view) = open_assembly_with_front(cx, &path);
+    let undo = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).history_state(cx));
+    cx.update_window(window, |_, _, cx| view.update(cx, |v, cx| v.edit("Edit", cx, |_| {}))).unwrap();
+    assert_eq!(undo(cx), (true, false));
     cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_animation(w, cx))).unwrap();
     draw(cx, window);
+    assert_eq!(undo(cx), (false, false), "Undo off with Animate mate open (live asm433-rev-animate-play s13)");
     let playback = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).anim.as_ref().map(|a| (a.playback.label(), a.dir < 0.0)));
     assert_eq!(playback(cx), Some(("Reciprocate", false)), "a new Animate reciprocates, forwards");
     let bounds = |cx: &mut TestAppContext, s: &'static str| gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(s).unwrap_or_else(|| panic!("{s} not drawn"));
@@ -6072,6 +6076,8 @@ fn the_animate_dialog_reads_reciprocate_and_its_icon_reverses_the_playback(cx: &
     gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(reverse.center(), gpui_kit::Modifiers::default());
     draw(cx, window);
     assert_eq!(playback(cx), Some(("Reciprocate", false)), "and back");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.close_animation(w, cx))).unwrap();
+    assert_eq!(undo(cx), (true, false), "Undo back once it is closed (s25)");
 }
 
 /// Live2 mates.json named_positions_panel (17:18): an assembly without named positions opens the panel on the how-to

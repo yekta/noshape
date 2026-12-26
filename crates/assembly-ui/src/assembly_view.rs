@@ -2993,6 +2993,8 @@ impl AssemblyView {
             None if self.ui.dynamic_suppression.is_some() => (false, false),
             // Nor Edit standard content (live asm-standard-content-edit-instance).
             None if self.ui.std.editing.is_some() => (false, false),
+            // Nor Animate mate, until it is closed (live asm433-rev-animate-play s13-s25, -slider-animate-limits).
+            None if self.anim.is_some() => (false, false),
             // The Insert dialog opens with Undo off, on again from its first pick (live asm26-flow-insert-parts s12).
             None if self.insert_open && self.inserted_count(cx) == 0 && self.placing.as_ref().is_none_or(|p| p.is_empty()) => (false, self.doc.read(cx).can_redo()),
             // Nor a dragged step's dialog until a value is committed in it (live ex135-negative s11-s18: "Explode step").
@@ -8459,12 +8461,12 @@ impl AssemblyView {
             .on_action(cx.listener(Self::on_accept))
             // Live 1962: in an open mate dialog Undo / Redo take its connector picks back (the dialog stays).
             .on_action(cx.listener(|this, _: &Undo, window, cx| {
-                if !this.mate_undo(false, window, cx) && !this.mc_undo(false, window, cx) && !this.group_undo(false, cx) && !this.pattern_undo(false, window, cx) && !this.relation_undo(false, window, cx) && this.ui.np_driver.is_none() {
+                if !this.mate_undo(false, window, cx) && !this.mc_undo(false, window, cx) && !this.group_undo(false, cx) && !this.pattern_undo(false, window, cx) && !this.relation_undo(false, window, cx) && this.ui.np_driver.is_none() && this.anim.is_none() {
                     cx.propagate();
                 }
             }))
             .on_action(cx.listener(|this, _: &Redo, window, cx| {
-                if !this.mate_undo(true, window, cx) && !this.mc_undo(true, window, cx) && !this.group_undo(true, cx) && !this.pattern_undo(true, window, cx) && !this.relation_undo(true, window, cx) && this.ui.np_driver.is_none() {
+                if !this.mate_undo(true, window, cx) && !this.mc_undo(true, window, cx) && !this.group_undo(true, cx) && !this.pattern_undo(true, window, cx) && !this.relation_undo(true, window, cx) && this.ui.np_driver.is_none() && this.anim.is_none() {
                     cx.propagate();
                 }
             }))
