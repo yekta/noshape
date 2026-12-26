@@ -256,8 +256,8 @@ impl DrawingEditor {
         // A property button: icon + caret, a list of tokens.
         let prop = |id: &'static str, icon: AnyElement, tip: &'static str, enabled: bool, items: Vec<(&'static str, String)>| {
             let ed = ed.clone();
-            let btn = Button::new(id).ghost().xsmall().w(px(45.)).h(px(30.)).dropdown_caret(true).child(icon).tooltip(tip);
-            let btn = btn.when(!enabled, |b| b.opacity(0.4));
+            let btn = Button::new(id).ghost().xsmall().w(px(45.)).h(noshape_ui::md(30.)).dropdown_caret(true).child(icon).tooltip(tip);
+            let btn = btn.when(!enabled, |b| b.opacity(noshape_ui::faded(0.4)));
             if !enabled {
                 return btn.into_any_element();
             }
@@ -277,7 +277,7 @@ impl DrawingEditor {
         // on the first line).
         let boxed = |i: usize, w: f32, h: f32, cx: &mut Context<Self>| {
             let text = match (i == CENTRE, &shown) {
-                (true, Some(t)) => h_flex().h(px(20.)).justify_center().child(div().bg(gpui_kit::rgb(0xdddddd)).text_color(gpui_kit::rgb(0x000000)).child(t.clone())).into_any_element(),
+                (true, Some(t)) => h_flex().h(px(20.)).justify_center().child(div().bg(gpui_kit::rgb(0xdddddd)).text_color(noshape_ui::ink(gpui_kit::rgb(0x000000))).child(t.clone())).into_any_element(),
                 _ => Input::new(&inputs[i]).appearance(false).text_align(TextAlign::Center).h(px(20.)).xsmall().into_any_element(),
             };
             div()
@@ -304,7 +304,7 @@ impl DrawingEditor {
         let select = |id: &'static str, label: String, w: f32, items: Vec<StyleChoice>| {
             let ed = ed.clone();
             let shown = label.clone();
-            Button::new(id).label(label).ghost().xsmall().w(px(w)).dropdown_caret(true).os_dropdown_menu(SharedString::from(format!("{id}-dd")), true, move |mut m, _, _| {
+            Button::new(id).label(label).ghost().xsmall().w(px(w)).dropdown_caret(true).map(noshape_ui::line_box).os_dropdown_menu(SharedString::from(format!("{id}-dd")), true, move |mut m, _, _| {
                 for (l, on, f) in &items {
                     let (e, f) = (ed.clone(), f.clone());
                     m = m.item(crate::os_menu::OsMenuItem::new(l.clone()).checked(*on).on_click(move |_, _, cx| {
@@ -324,7 +324,7 @@ impl DrawingEditor {
         let size_label = SIZES.iter().find(|s| s.0 == style.chars).map(|s| s.1).unwrap_or("2 Characters");
         let symbols = {
             let ed = ed.clone();
-            Button::new("callout-symbol").label("Ø").ghost().xsmall().w(px(45.)).dropdown_caret(true).os_dropdown_menu("callout-symbol-dd", false, move |mut m, _, _| {
+            Button::new("callout-symbol").label("Ø").ghost().xsmall().w(px(45.)).dropdown_caret(true).map(noshape_ui::line_box).os_dropdown_menu("callout-symbol-dd", false, move |mut m, _, _| {
                 for (sym, name) in SYMBOLS {
                     let e = ed.clone();
                     m = m.item(crate::os_menu::OsMenuItem::new(format!("{sym}  {name}")).on_click(move |_, window, cx| e.update(cx, |t, cx| t.callout_insert(sym, window, cx))));
@@ -339,7 +339,7 @@ impl DrawingEditor {
                 .absolute()
                 .top(px(DIALOG_TOP))
                 .left(px(self.dialog_left()))
-                .w(px(364.))
+                .w(px(356. + 2. * noshape_ui::side_room(4.)))
                 .bg(pal.dialog_bg)
                 .map(noshape_ui::drawing_card)
                 .text_color(ink)
@@ -355,8 +355,10 @@ impl DrawingEditor {
                 )
                 .child(
                     v_flex()
-                        .p(px(4.))
-                        .gap(px(4.))
+                        .pt(px(4.))
+                        .px(px(noshape_ui::side_room(4.)))
+                        .pb(px(noshape_ui::side_room(4.)))
+                        .gap(px(noshape_ui::row_gap(4.)))
                         .child(
                             h_flex()
                                 .gap(px(2.))
@@ -373,7 +375,7 @@ impl DrawingEditor {
                             h_flex()
                                 .gap(px(2.))
                                 .child(symbols)
-                                .child(div().w(px(75.)).child(Input::new(&inputs[HEIGHT]).text_size(px(13.33)).text_color(gpui_kit::rgb(0x555555)).xsmall()))
+                                .child(div().w(px(75.)).map(noshape_ui::line_field).child(Input::new(&inputs[HEIGHT]).appearance(!noshape_ui::floating()).text_size(noshape_ui::typed_label(13.33)).text_color(noshape_ui::ink(gpui_kit::rgb(0x555555))).xsmall()))
                                 .child(select("callout-border", style.border.name().into(), 115., borders))
                                 .child(select("callout-size", size_label.into(), 115., sizes)),
                         ),
@@ -495,7 +497,7 @@ impl DrawingEditor {
             .p(px(4.))
             .border_1()
             .border_color(pal.accent)
-            .bg(gpui_kit::rgb(0xe4f1fb))
+            .bg(gpui_kit::rgb(0xe4f1fb)).map(|d| noshape_ui::pane_picks(d, true))
             .child(h_flex().child(div().flex_1().text_size(px(10.)).text_color(pal.text_muted).child("Stacked instances")).child(
                 // Live request 1682: ⇅ ("Reorder items") switches the list to
                 // reorder mode, DONE back.
@@ -535,7 +537,7 @@ impl DrawingEditor {
                     .child(div().flex_1().text_size(px(12.)).child(crate::ui::user_text(name.clone())))
             } else {
                 row.child(div().flex_1().text_size(px(12.)).child(crate::ui::user_text(name.clone()))).child(
-                    div().id(("stack-x", i)).px(px(4.)).cursor_pointer().text_color(pal.text_muted).child("×").on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                    div().id(("stack-x", i)).px(px(4.)).cursor_pointer().text_color(pal.text_muted).map(noshape_ui::take_out).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                         if let Some(d) = &mut this.stack_dlg
                             && i < d.picks.len()
                         {
@@ -561,8 +563,8 @@ impl DrawingEditor {
                 .absolute()
                 .top(px(DIALOG_TOP))
                 .left(px(self.dialog_left()))
-                .w(px(200.))
-                .pb(px(4.))
+                .map(|d| noshape_ui::drawing_room(d, 200., 4.))
+                .pb(px(noshape_ui::side_room(4.)))
                 .joined()
                 .gap(px(4.))
                 .bg(pal.dialog_bg)
@@ -573,14 +575,14 @@ impl DrawingEditor {
                 .on_mouse_move(cx.listener(Self::pointer_off_sheet))
                 .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .child(
-                    noshape_ui::drawing_header()
+                    noshape_ui::padded_header(noshape_ui::drawing_header(), 4.)
                         .child(noshape_ui::drawing_title("Stacked callouts"))
                         .child(div().id("stack-ok").map(|d| noshape_ui::drawing_accept(d, false)).cursor_pointer().child(crate::drawing_chrome::ok_check(18.)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_stack_dlg(true, cx))))
                         .child(div().id("stack-cancel").map(noshape_ui::drawing_cancel).cursor_pointer().child(crate::drawing_chrome::cancel_x(cx)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_stack_dlg(false, cx)))),
                 )
-                .child(h_flex().px(px(8.)).gap(px(10.)).child(div().text_size(px(11.)).child("Anchor:")).child(div().text_size(px(11.)).child(anchor.unwrap_or_default())))
+                .child(h_flex().px(px(noshape_ui::padded_side(8., 4.))).gap(px(10.)).child(div().text_size(px(11.)).child("Anchor:")).child(div().text_size(px(11.)).child(anchor.unwrap_or_default())))
                 .child(
-                    div().mx(px(4.)).child(Button::new("stack-from-bom").label("Add instances from BOM").small().w_full().when(d.from_bom, |b| b.selected(true)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                    div().mx(px(4.)).child(Button::new("stack-from-bom").label("Add instances from BOM").map(noshape_ui::outlined).small().w_full().when(d.from_bom, |b| b.selected(true)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                         if let Some(d) = &mut this.stack_dlg {
                             d.from_bom = !d.from_bom;
                         }
@@ -608,7 +610,7 @@ impl DrawingEditor {
                     h_flex()
                         .gap(px(12.))
                         .px(px(14.))
-                        .h(px(32.))
+                        .h(noshape_ui::md(32.))
                         .bg(gpui_kit::rgb(0xfff3c4))
                         .border_1()
                         .border_color(gpui_kit::rgb(0xe8c547))

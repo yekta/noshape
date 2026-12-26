@@ -641,7 +641,7 @@ impl DrawingEditor {
         let pal = p();
         let adding = matches!(self.panel, Some(Panel::BrokenOut { add_point: true, .. }));
         let ed = cx.entity();
-        let tool = Button::new("dr-bo-spline").label(if adding { "Spline point" } else { "Spline" }).xsmall().outline().dropdown_caret(true).os_dropdown_menu("dr-bo-spline-dd", true, move |mut m, _, _| {
+        let tool = Button::new("dr-bo-spline").label(if adding { "Spline point" } else { "Spline" }).xsmall().map(noshape_ui::outlined).dropdown_caret(true).os_dropdown_menu("dr-bo-spline-dd", true, move |mut m, _, _| {
             for (label, on) in [("Spline", false), ("Spline point", true)] {
                 let e = ed.clone();
                 m = m.item(crate::os_menu::OsMenuItem::new(label).checked(adding == on).on_click(move |_, _, cx| {
@@ -656,7 +656,7 @@ impl DrawingEditor {
             m
         });
         let field = div()
-            .h(px(24.))
+            .h(noshape_ui::md(24.))
             .px(px(6.))
             .flex()
             .items_center()
@@ -664,16 +664,17 @@ impl DrawingEditor {
             .text_xs()
             .border_1()
             .border_color(if closed { gpui_kit::rgb(0xd3d7d9) } else { pal.accent })
-            .when(!closed, |d| d.bg(gpui_kit::rgb(0xdbf1fa)).child("Create closed profile"))
+            .when(!closed, |d| d.bg(gpui_kit::rgb(0xdbf1fa)).child("Create closed profile")).map(|d| if closed { noshape_ui::line_box(d) } else { noshape_ui::line_picks(d, true) })
             .when(closed, |d| {
                 d.child(div().text_color(pal.text_faint).child("Edit closed profile")).child(
                     h_flex()
                         .px(px(4.))
                         .gap(px(4.))
                         .bg(gpui_kit::rgb(0xe4e4e4))
+                        .map(noshape_ui::pane_pick)
                         .child("Profile")
                         // × drops the profile: drawn again from the start.
-                        .child(div().id("dr-bo-profile-x").cursor_pointer().child("×").on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                        .child(div().id("dr-bo-profile-x").cursor_pointer().map(noshape_ui::take_out).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                             if let Some(Panel::BrokenOut { view, .. }) = this.panel.take() {
                                 this.tool = Tool::BrokenOut { parent: Some(view), points: Vec::new(), done: false };
                             }
@@ -720,6 +721,7 @@ impl DrawingEditor {
             .dropdown_caret(true)
             .border_b_1()
             .border_color(noshape_ui::rule(gpui_kit::rgb(0xdddddd)))
+            .map(noshape_ui::line_box)
             .os_dropdown_menu("dr-bo-mode-dd", true, move |mut m, _, _| {
                 for (label, v) in [("Up to entity", true), ("Blind", false)] {
                     let e = ed.clone();
@@ -744,17 +746,17 @@ impl DrawingEditor {
     fn broken_out_depth_field(picked: bool, cx: &mut Context<Self>) -> AnyElement {
         let pal = p();
         h_flex()
-            .h(px(24.))
+            .h(noshape_ui::md(24.))
             .px(px(6.))
             .gap(px(4.))
             .text_xs()
             .border_1()
             .border_color(gpui_kit::rgb(0xd3d7d9))
-            .map(noshape_ui::input_box)
+            .map(noshape_ui::line_box)
             .when(!picked, |d| d.text_color(pal.text_faint).child("Depth of section cut"))
             .when(picked, |d| {
                 d.child(
-                    h_flex().px(px(4.)).gap(px(4.)).bg(gpui_kit::rgb(0xe4e4e4)).child("Point").child(div().id("dr-bo-depth-x").cursor_pointer().child("×").on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                    h_flex().px(px(4.)).gap(px(4.)).bg(gpui_kit::rgb(0xe4e4e4)).map(noshape_ui::pane_pick).child("Point").child(div().id("dr-bo-depth-x").cursor_pointer().map(noshape_ui::take_out).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                         if let Some(Panel::BrokenOut { depth_ref, .. }) = &mut this.panel {
                             *depth_ref = None;
                         }
@@ -813,15 +815,16 @@ impl DrawingEditor {
             .child(
                 h_flex()
                     .gap_1()
-                    .child(div().flex_1().font_weight(FontWeight::SEMIBOLD).child("Broken-out section"))
-                    .child(div().id("ok-box").map(|d| noshape_ui::drawing_apply(d, false)).opacity(0.3).child(crate::drawing_chrome::ok_check(16.)))
+                    .map(|d| noshape_ui::inner_header(d, 12.))
+                    .child(div().flex_1().when(!noshape_ui::floating(), |d| d.font_weight(FontWeight::SEMIBOLD)).child("Broken-out section"))
+                    .child(div().id("ok-box").map(|d| noshape_ui::drawing_apply(d, false)).opacity(noshape_ui::faded(0.3)).child(crate::drawing_chrome::ok_check(16.)))
                     .child(div().id("dr-bo-start-x").map(noshape_ui::drawing_cancel).cursor_pointer().child(crate::drawing_chrome::cancel_x(cx)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.set_tool(Tool::Select, cx)))),
             )
             .children(self.broken_out_profile_rows(false, cx))
             .child(Self::broken_out_mode(up, true, cx))
             .when(up, |d| d.child(Self::broken_out_depth_field(false, cx)).child(crate::drawing_chrome::DrCheckbox::new("dr-bo-start-offset").label("Offset").checked(false)))
             // Blind: its Depth box, filled once the profile closes.
-            .when(!up, |d| d.child(div().h(px(24.)).px(px(6.)).flex().items_center().text_xs().border_1().border_color(gpui_kit::rgb(0xd3d7d9)).map(noshape_ui::input_box).text_color(pal.text_faint).child("Depth")))
+            .when(!up, |d| d.child(div().h(noshape_ui::md(24.)).px(px(6.)).flex().items_center().text_xs().border_1().border_color(gpui_kit::rgb(0xd3d7d9)).map(noshape_ui::line_box).text_color(pal.text_faint).child("Depth")))
             .into_any_element()
     }
 
@@ -863,14 +866,14 @@ impl DrawingEditor {
                 if assembly {
                     let field = div()
                         .id("dr-bo-exclude")
-                        .h(px(24.))
+                        .h(noshape_ui::md(24.))
                         .px(px(6.))
                         .flex()
                         .items_center()
                         .text_xs()
                         .border_1()
                         .border_color(if on { pal.accent } else { gpui_kit::rgb(0xd3d7d9) })
-                        .when(on, |d| d.bg(gpui_kit::rgb(0xe8f1fb)))
+                        .when(on, |d| d.bg(gpui_kit::rgb(0xe8f1fb))).map(|d| noshape_ui::line_picks(d, on))
                         .cursor_pointer()
                         .child(if n == 0 { "Select parts".to_string() } else { format!("{n} part{}", if n == 1 { "" } else { "s" }) })
                         .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
@@ -909,7 +912,7 @@ impl DrawingEditor {
                     .collect();
                 let mut rows = vec![
                     Self::label_row("Label", Input::new(label).text_size(px(13.33)).text_color(gpui_kit::rgb(0x555555)).small().w(px(100.)).into_any_element()),
-                    Self::label_row("Target area", Button::new("dr-dt-area").label(AREAS[area]).small().outline().dropdown_caret(true).os_dropdown_menu("dr-dt-area-dd", true, move |m, w, cx| fill_os_menu(m, &entries, &ed, w, cx)).into_any_element()),
+                    Self::label_row("Target area", Button::new("dr-dt-area").label(AREAS[area]).small().map(noshape_ui::outlined).dropdown_caret(true).os_dropdown_menu("dr-dt-area-dd", true, move |m, w, cx| fill_os_menu(m, &entries, &ed, w, cx)).into_any_element()),
                 ];
                 match area {
                     1 => rows.push(Self::label_row("Diameter", h_flex().gap_2().child(Input::new(width).text_size(px(13.33)).text_color(gpui_kit::rgb(0x555555)).xsmall().w(px(70.))).child(div().text_xs().text_color(pal.text_faint).child(units)).into_any_element())),

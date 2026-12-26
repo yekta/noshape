@@ -171,7 +171,7 @@ impl DrawingEditor {
             h_flex()
                 .gap(px(4.))
                 .child(dropdown(if i == 0 { "ec-sign-0" } else { "ec-sign-1" }, s.rows[i].sign.label(), 60., signs))
-                .child(div().w(px(74.)).h(px(28.)).when(off, |d| d.opacity(0.45).bg(gpui_kit::rgb(0xeeeeee))).child(Input::new(&values[i]).small().text_size(px(13.33)).disabled(off)))
+                .child(div().w(px(74.)).h(noshape_ui::md(28.)).when(off, |d| d.opacity(noshape_ui::greyed(0.45)).bg(gpui_kit::rgb(0xeeeeee))).map(noshape_ui::line_field).child(Input::new(&values[i]).appearance(!noshape_ui::floating()).small().text_size(noshape_ui::typed_label(13.33)).disabled(off)))
         };
         let check = |id: &'static str, label: &'static str, on: bool, f: fn(&mut EdgeConditionSpec), cx: &mut Context<Self>| {
             crate::drawing_chrome::DrCheckbox::new(id).label(label).checked(on).on_click(cx.listener(move |this: &mut DrawingEditor, _: &bool, _, cx| {
@@ -188,7 +188,7 @@ impl DrawingEditor {
                 .absolute()
                 .top(px(DIALOG_TOP))
                 .left(px(self.dialog_left()))
-                .w(px(WIDTH))
+                .map(|d| noshape_ui::drawing_room(d, WIDTH, 4.))
                 .bg(pal.dialog_bg)
                 .map(noshape_ui::drawing_card)
                 .text_color(ink)
@@ -197,7 +197,7 @@ impl DrawingEditor {
                 .on_mouse_move(cx.listener(Self::pointer_off_sheet))
                 .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .child(
-                    noshape_ui::drawing_header()
+                    noshape_ui::padded_header(noshape_ui::drawing_header(), 4.)
                         .child(noshape_ui::drawing_title("Edge condition"))
                         .child(div().id("ec-ok").map(|d| noshape_ui::drawing_accept(d, !can_accept)).cursor_pointer().child(crate::drawing_chrome::ok_check(18.)).when(can_accept, |d| d.on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_edge_condition_dlg(true, cx)))))
                         .child(div().id("ec-cancel").map(noshape_ui::drawing_cancel).cursor_pointer().child(crate::drawing_chrome::cancel_x(cx)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_edge_condition_dlg(false, cx)))),
@@ -207,7 +207,7 @@ impl DrawingEditor {
                         .p(px(4.))
                         .gap(px(6.))
                         .child(h_flex().gap(px(4.)).child("Direction").child(dropdown("ec-direction", s.direction.label(), 103., directions)))
-                        .child(h_flex().gap(px(4.)).child(div().w(px(90.)).h(px(28.)).child(Input::new(&main).small().text_size(px(13.33)))).child(v_flex().gap(px(6.)).child(row(0)).child(row(1))))
+                        .child(h_flex().gap(px(4.)).child(div().w(px(90.)).h(noshape_ui::md(28.)).map(noshape_ui::line_field).child(Input::new(&main).appearance(!noshape_ui::floating()).small().text_size(noshape_ui::typed_label(13.33)))).child(v_flex().gap(px(6.)).child(row(0)).child(row(1))))
                         .child(
                             h_flex()
                                 .gap(px(30.))
