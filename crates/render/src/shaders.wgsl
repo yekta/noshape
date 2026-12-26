@@ -1218,9 +1218,8 @@ fn line_vertex(index: u32, l: LineIn, state_mask: u32, state_add: u32) -> LineOu
 
     var c = select(ca, cb, t > 0.5);
     // (FLUSH, style 32768: none, a see-through path would be darker where its segments overlap.)
-    let ext = select(select(-1.0, 1.0, t > 0.5), 0.0, (l.style & 32768u) != 0u);
-    // (A see-through edge's ends no longer than before: where two overlap it is darker.)
-    let end = 0.5 * select(half, half - fade, even_edge);
+    let ext = select(select(-1.0, 1.0, t > 0.5), 0.0, (l.style & 32768u) != 0u || even_edge);
+    let end = 0.5 * half;
     var off_px = nrm * side * side_half;
     if (len > 1e-3) {
         // The ends extend along the segment itself, depth included: a wider

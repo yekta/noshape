@@ -1214,8 +1214,8 @@ impl DrawLists {
 
     /// Leaves out the rims round names that cross no part ([`Instance::over_parts`]).
     fn drop_rims_beside_parts(&mut self, instances: &[Instance], camera: &Camera, height_px: f64, view_proj: &Mat4, size: glam::Vec2) {
-        let Self { opaque, over_transparent, .. } = self;
-        over_transparent.retain(|&i| {
+        let Self { opaque, transparent, .. } = self;
+        transparent.retain(|&i| {
             let rim = &instances[i];
             let Drawable::Mesh(mesh) = &rim.drawable else { return true };
             let Some(bounds) = mesh.0.bounds.filter(|_| rim.over_parts) else { return true };
@@ -3395,20 +3395,20 @@ impl Renderer {
             self.ground_shadow = Some(crate::ground_shadow::GroundShadow::new(&self.device));
             self.rebuild_bind_groups();
         }
-        let casters = self.ground_shadow.as_mut()?.changed(scene);
-        if let Some(casters) = casters {
-            let bind_inst = self.prepare_slots(SLOTS_GROUND, &casters);
+        let redraw = self.ground_shadow.as_mut()?.changed(&self.device, scene);
+        if let Some(redraw) = redraw {
+            let bind_inst = self.prepare_slots(SLOTS_GROUND, &redraw.parts);
             let shadow = self.ground_shadow.as_ref()?;
             self.queue.write_buffer(&shadow.globals, 0, bytemuck::bytes_of(&shadow.map_globals(globals)));
             let (pipelines, bind_ground) = (self.pipelines.as_ref()?, self.bind_ground.as_ref()?);
             let mut encoder = self.device.create_command_encoder(&wgpu::CommandEncoderDescriptor { label: Some("ground-shadow") });
-            shadow.encode(&mut encoder, |pass| {
+            shadow.encode(&mut encoder, &redraw, |pass, slots| {
                 pass.set_bind_group(0, bind_ground, &[]);
                 pass.set_bind_group(1, &bind_inst, &[]);
                 pass.set_bind_group(3, &self.compare_none, &[]);
                 pass.set_pipeline(&pipelines.ground);
-                for (slot, &i) in casters.iter().enumerate() {
-                    let Drawable::Mesh(m) = &scene.instances[i as usize].drawable else { continue };
+                for slot in slots {
+                    let Drawable::Mesh(m) = &scene.instances[redraw.parts[slot] as usize].drawable else { continue };
                     pass.set_vertex_buffer(0, m.0.vertices.slice(..));
                     pass.set_index_buffer(m.0.indices.slice(..), m.0.index_format);
                     pass.draw_indexed(0..m.0.index_count, 0, slot as u32..slot as u32 + 1);

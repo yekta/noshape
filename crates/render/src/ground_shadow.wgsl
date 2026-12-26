@@ -64,8 +64,8 @@ fn fs_quad(i: Out) -> @location(0) vec4<f32> {
     let lit = (1.0 - dark.r) * (1.0 - dark.g);
     // On a dark background the ground is a little lighter round the parts, so their shadow shows. Its steps of one level
     // are broken up.
-    let square = pow(i.uv * 2.0 - 1.0, vec2(2.0));
-    let fall = 1.0 - smoothstep(0.45, 1.0, sqrt(length(square)));
+    let at = i.uv * 2.0 - 1.0;
+    let fall = 1.0 - smoothstep(0.45, 1.0, sqrt(length(at * at)));
     let grain = fract(52.9829189 * fract(dot(i.pos.xy, vec2(0.06711056, 0.00583715)))) - 0.5;
     let pool = select(0.0, max(q.pool * fall + grain / 255.0, 0.0), q.pool > 0.0);
     let cover = 1.0 - (1.0 - pool) * lit;

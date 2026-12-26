@@ -43,11 +43,16 @@ pub(crate) struct GroundShadow {
     quad_uniform: wgpu::Buffer,
     pub globals: wgpu::Buffer,
     /// The map, and the blur's second texture.
+    maps: [wgpu::Texture; 2],
     views: [wgpu::TextureView; 2],
+    /// The heights of the parts that stay while others move, before the blur, and what it shows: a drag draws only what
+    /// it moves.
+    still: Option<(wgpu::Texture, wgpu::TextureView)>,
+    still_key: Option<u64>,
     /// Reads one of them.
     binds: [wgpu::BindGroup; 2],
     scene: Weak<Scene>,
-    key: u64,
+    keys: (Vec<u64>, u64),
     /// Where the map lies: its corners and the ground's height.
     place: Option<(Vec3, Vec3)>,
 }
@@ -120,20 +125,38 @@ fn bounds(scene: &Scene, casters: &[u32]) -> Option<(Vec3, Vec3)> {
     b.filter(|(lo, hi)| lo.is_finite() && hi.is_finite() && lo != hi)
 }
 
-/// What the map shows, as one number: the casters' meshes and places, what is hidden and the section planes. Hover,
-/// selection and the camera leave it.
-fn key(scene: &Scene, casters: &[u32]) -> u64 {
-    let mut h = std::collections::hash_map::DefaultHasher::new();
-    for i in casters.iter().map(|&k| &scene.instances[k as usize]) {
-        let Drawable::Mesh(m) = &i.drawable else { continue };
-        (Arc::as_ptr(&m.0) as usize, i.transform.to_cols_array().map(f32::to_bits), i.ignore_clip, i.pick_base).hash(&mut h);
-    }
+/// What the map shows: a number for each caster's mesh and place, and one for what is hidden and the section planes.
+/// Hover, selection and the camera leave them.
+fn keys(scene: &Scene, casters: &[u32]) -> (Vec<u64>, u64) {
+    let hasher = std::collections::hash_map::DefaultHasher::new;
+    let part = |&k: &u32| {
+        let (mut h, i) = (hasher(), &scene.instances[k as usize]);
+        if let Drawable::Mesh(m) = &i.drawable {
+            (k, Arc::as_ptr(&m.0) as usize, i.transform.to_cols_array().map(f32::to_bits), i.ignore_clip, i.pick_base).hash(&mut h);
+        }
+        h.finish()
+    };
+    let mut h = hasher();
     for c in scene.clip.iter().chain(&scene.clip_extra) {
         (c.normal.to_array().map(f32::to_bits), c.d.to_bits()).hash(&mut h);
     }
     let hidden = scene.states.iter().fold(0u64, |a, s| (a.rotate_left(5) ^ u64::from(s & state::HIDDEN)).wrapping_mul(0x517c_c1b7_2722_0a95));
     hidden.hash(&mut h);
-    h.finish()
+    (casters.iter().map(part).collect(), h.finish())
+}
+
+/// What to draw into the map again.
+pub(crate) struct Redraw {
+    /// The instances: first those that stay, then those that moved.
+    pub parts: Vec<u32>,
+    /// How many stay, when the map of those is kept for the next frames, and whether it has to be drawn first.
+    still: Option<(usize, bool)>,
+}
+
+/// The casters that differ from the last map's, if few enough do to keep a map of the others.
+fn moved(old: &[u64], new: &[u64]) -> Option<Vec<usize>> {
+    let moved: Vec<usize> = (0..new.len()).filter(|&k| old.get(k) != Some(&new[k])).collect();
+    (old.len() == new.len() && !moved.is_empty() && 2 * moved.len() <= new.len()).then_some(moved)
 }
 
 impl GroundShadow {
@@ -154,11 +177,8 @@ impl GroundShadow {
         let quad_uniform = uniform("ground-shadow", std::mem::size_of::<Quad>() as u64);
         let globals = uniform("globals-ground", std::mem::size_of::<Globals>() as u64);
         let sampler = device.create_sampler(&wgpu::SamplerDescriptor { label: Some("ground-shadow"), mag_filter: wgpu::FilterMode::Linear, min_filter: wgpu::FilterMode::Linear, ..Default::default() });
-        let views = [(); 2].map(|_| {
-            let size = wgpu::Extent3d { width: SIZE, height: SIZE, depth_or_array_layers: 1 };
-            let usage = wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::TEXTURE_BINDING;
-            device.create_texture(&wgpu::TextureDescriptor { label: Some("ground-shadow"), size, mip_level_count: 1, sample_count: 1, dimension: wgpu::TextureDimension::D2, format: FORMAT, usage, view_formats: &[] }).create_view(&Default::default())
-        });
+        let maps = [(); 2].map(|_| map(device));
+        let views = [0, 1].map(|i: usize| maps[i].create_view(&Default::default()));
         let binds = [0, 1].map(|i: usize| {
             device.create_bind_group(&wgpu::BindGroupDescriptor {
                 label: Some("ground-shadow"),
@@ -170,26 +190,53 @@ impl GroundShadow {
                 ],
             })
         });
-        Self { pipeline_layout, module, blur, quad: None, quad_uniform, globals, views, binds, scene: Weak::new(), key: 0, place: None }
+        Self { pipeline_layout, module, blur, quad: None, quad_uniform, globals, maps, views, still: None, still_key: None, binds, scene: Weak::new(), keys: Default::default(), place: None }
     }
 
-    /// The instances to draw into the map again, or none when it still shows this scene.
-    pub fn changed(&mut self, scene: &Arc<Scene>) -> Option<Vec<u32>> {
+    /// What to draw into the map again, or none when it still shows this scene.
+    pub fn changed(&mut self, device: &wgpu::Device, scene: &Arc<Scene>) -> Option<Redraw> {
         if std::ptr::eq(self.scene.as_ptr(), Arc::as_ptr(scene)) {
             return None;
         }
         self.scene = Arc::downgrade(scene);
         let casters = casters(scene);
-        let key = key(scene, &casters);
-        if key == self.key {
+        let keys = keys(scene, &casters);
+        if keys == self.keys {
             return None;
         }
-        self.key = key;
-        self.place = bounds(scene, &casters).map(|(lo, hi)| {
+        let place = bounds(scene, &casters).map(|(lo, hi)| {
             let round = Vec3::new(1.0, 1.0, 0.0) * (hi - lo).max_element() * MARGIN;
             (lo - round, hi + round)
         });
-        self.place.is_some().then_some(casters)
+        let old = std::mem::replace(&mut self.keys, keys);
+        let same = place == self.place && old.1 == self.keys.1;
+        self.place = place;
+        let (lo, hi) = place?;
+        let Some(moved) = moved(&old.0, &self.keys.0).filter(|_| same) else {
+            return Some(Redraw { parts: casters, still: None });
+        };
+        let (mut parts, mut last) = (Vec::with_capacity(casters.len()), Vec::with_capacity(moved.len()));
+        let mut h = std::collections::hash_map::DefaultHasher::new();
+        (self.keys.1, lo.to_array().map(f32::to_bits), hi.to_array().map(f32::to_bits)).hash(&mut h);
+        for (k, &i) in casters.iter().enumerate() {
+            if moved.binary_search(&k).is_ok() {
+                last.push(i);
+            } else {
+                parts.push(i);
+                self.keys.0[k].hash(&mut h);
+            }
+        }
+        let still = parts.len();
+        parts.extend(last);
+        if self.still.is_none() {
+            let map = map(device);
+            let view = map.create_view(&Default::default());
+            self.still = Some((map, view));
+        }
+        let key = Some(h.finish());
+        let draw = key != self.still_key;
+        self.still_key = key;
+        Some(Redraw { parts, still: Some((still, draw)) })
     }
 
     /// The frame's globals as the map's camera has them: straight down onto the ground's rectangle.
@@ -203,21 +250,32 @@ impl GroundShadow {
         g
     }
 
-    /// Draw the casters' heights (`draw`: into the pass given), then soften them.
-    pub fn encode(&self, encoder: &mut wgpu::CommandEncoder, draw: impl FnOnce(&mut wgpu::RenderPass)) {
-        fn pass<'a>(encoder: &'a mut wgpu::CommandEncoder, view: &wgpu::TextureView) -> wgpu::RenderPass<'a> {
+    /// Draw the casters' heights (`draw`: those of [`Redraw::parts`] into the pass given), then soften them.
+    pub fn encode(&self, encoder: &mut wgpu::CommandEncoder, redraw: &Redraw, draw: impl Fn(&mut wgpu::RenderPass, std::ops::Range<usize>)) {
+        fn pass<'a>(encoder: &'a mut wgpu::CommandEncoder, view: &wgpu::TextureView, keep: bool) -> wgpu::RenderPass<'a> {
+            let load = if keep { wgpu::LoadOp::Load } else { wgpu::LoadOp::Clear(wgpu::Color::BLACK) };
             encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
                 label: Some("ground-shadow"),
-                color_attachments: &[Some(wgpu::RenderPassColorAttachment { view, depth_slice: None, resolve_target: None, ops: wgpu::Operations { load: wgpu::LoadOp::Clear(wgpu::Color::BLACK), store: wgpu::StoreOp::Store } })],
+                color_attachments: &[Some(wgpu::RenderPassColorAttachment { view, depth_slice: None, resolve_target: None, ops: wgpu::Operations { load, store: wgpu::StoreOp::Store } })],
                 depth_stencil_attachment: None,
                 timestamp_writes: None,
                 occlusion_query_set: None,
                 multiview_mask: None,
             })
         }
-        draw(&mut pass(encoder, &self.views[0]));
+        let all = redraw.parts.len();
+        match (redraw.still, &self.still) {
+            (Some((still, drawn)), Some((map, view))) => {
+                if drawn {
+                    draw(&mut pass(encoder, view, false), 0..still);
+                }
+                encoder.copy_texture_to_texture(map.as_image_copy(), self.maps[0].as_image_copy(), map.size());
+                draw(&mut pass(encoder, &self.views[0], true), still..all);
+            }
+            _ => draw(&mut pass(encoder, &self.views[0], false), 0..all),
+        }
         for step in 0..BLURS {
-            let mut p = pass(encoder, &self.views[(step + 1) % 2]);
+            let mut p = pass(encoder, &self.views[(step + 1) % 2], false);
             p.set_pipeline(&self.blur);
             p.set_bind_group(0, &self.binds[step % 2], &[]);
             p.draw(0..3, step as u32..step as u32 + 1);
@@ -240,6 +298,20 @@ impl GroundShadow {
         }
         Some((self.quad.as_ref()?.1.clone(), self.binds[0].clone()))
     }
+}
+
+fn map(device: &wgpu::Device) -> wgpu::Texture {
+    use wgpu::TextureUsages as Use;
+    device.create_texture(&wgpu::TextureDescriptor {
+        label: Some("ground-shadow"),
+        size: wgpu::Extent3d { width: SIZE, height: SIZE, depth_or_array_layers: 1 },
+        mip_level_count: 1,
+        sample_count: 1,
+        dimension: wgpu::TextureDimension::D2,
+        format: FORMAT,
+        usage: Use::RENDER_ATTACHMENT | Use::TEXTURE_BINDING | Use::COPY_SRC | Use::COPY_DST,
+        view_formats: &[],
+    })
 }
 
 /// Points over the ground (height `ground`) moved to where their shadow falls ([`LEAN`]).
@@ -273,6 +345,13 @@ fn pipeline(device: &wgpu::Device, layout: &wgpu::PipelineLayout, module: &wgpu:
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn only_what_moves_is_drawn_again() {
+        assert_eq!(moved(&[1, 2, 3, 4], &[1, 9, 3, 4]), Some(vec![1]));
+        assert_eq!(moved(&[1, 2, 3], &[1, 2, 3, 4]), None, "another part");
+        assert_eq!(moved(&[1, 2, 3, 4], &[5, 6, 7, 4]), None, "most of them");
+    }
 
     #[test]
     fn a_shadow_leans_with_its_height_and_stays_in_the_map() {

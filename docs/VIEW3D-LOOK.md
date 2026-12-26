@@ -137,6 +137,8 @@ With everything of the new look (15:30, occlusion off): turning costs at most 0.
 In a drag the shadow is made again every frame: 0.3 to 0.7 ms (one coarse draw of every body, up to 0.6, and four blurs of
 0.03). With a 512 x 512 map it was about 1.1 ms, over the limit together with the light; the pictures differ by at most 3
 levels of 255.
+Since 12-26 a drag keeps the heights of the parts that stay (a copy of one 256 x 256 map) and draws only what moves, as long as
+the parts' box stays the same.
 
 ## Order
 
