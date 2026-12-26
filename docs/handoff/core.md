@@ -1,10 +1,10 @@
 # core: state
 
-(12-26 23:30; written by core)
+(12-26 23:24; written by core)
 
 ## Now (logs in /root/core-scratch/p47, units core-<name>; a waiter: wait.sh <unit> <log>)
 On main: session fix, rail fix, parity lists, ue470's fillet dcbed055, the swallowed chamfer a4a1a50a.
-- **23:30, newest first (this counts over everything below):**
+- **23:24, newest first (this counts over everything below):**
   - **Order (lead, 23:2x):** 1. HEAL-CHANGES-INPUT, with the features' times against main before it's queued. 2. The slivers' corner step with the boss-plate tests on ymini. 3. The foot with its rebuilt screw test and the 4,889 picks. 4. The foot arc.
   - **ue470's chamfer half LANDED as a8fa71fa** (same patch). Its copies on spark and vibe2 are gone. The worktree core-ue470 stays for its warm tree on ymini; core-footmac switches it to the foot's commit.
   - **1. HEAL-CHANGES-INPUT (P1, main too): `fix_shape` (common.cpp) ran ShapeFix_Shape in place**, so `sewn.fixed(..)` in `canal_corner` changed faces shared with the part the corner was cut from: valid before, invalid after (checksum of the input before and after each step). Fix: heal an OwnCopy. core-fixcopy 2d5fbc0965, with a kernel test and a check in `rounds_running_into_a_tube...`; g++-13 clean. Units: core-f1 (ymini2: tests and builds, f1v.log with the fix, f1b.log main, where the kernel test must fail), then core-f2 (f2.log: parity, shapes, times; f4.log: fillet picks of the two documents that match). f2.log and f4.log hold OLD runs until core-f2 starts. Clean: rebase, touch, land.sh from core-fixcopy. shell.cpp ~15510 and ~15540 heal in place too, not checked: named in the ticket for bool.
