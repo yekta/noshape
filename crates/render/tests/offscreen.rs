@@ -2239,6 +2239,44 @@ fn on_top_meshes_show_through_the_model() {
     assert!(shown_r > shown_g + 60, "on top: ({shown_r}, {shown_g})");
 }
 
+/// The new look's outline of a hovered part has a smooth edge: along a slanted side every column holds as much of it.
+#[test]
+fn a_hovered_parts_outline_is_even() {
+    let _gpu = GPU.lock().unwrap_or_else(|e| e.into_inner());
+    let Some(mut r) = gpu_or_skip(Renderer::new()) else { return };
+    let mesh = r.upload_mesh(&primitives::box_mesh([-0.02, -0.01, -0.005], [0.02, 0.01, 0.005], 1));
+    let (w, h) = (400u32, 300u32);
+    let mut cam = Camera { rotation: Camera::look_rotation(glam::DVec3::new(-1.0, 1.0, -1.0), glam::DVec3::Z), ..Default::default() };
+    cam.fit_box(glam::DVec3::new(-0.02, -0.01, -0.005), glam::DVec3::new(0.02, 0.01, 0.005), w as f64 / h as f64);
+    let mut spread = |solid_marks: bool, dpr: f32| {
+        let mut style = Style { background_top: [1.0; 4], background_bottom: [1.0; 4], ..Style::default() };
+        style.look.solid_marks = solid_marks;
+        let mut frame = |hover: bool| {
+            let mut scene = Scene::default();
+            scene.instances.push(Instance::new(Drawable::Mesh(mesh.clone())).with_color([1.0, 1.0, 1.0, 1.0]));
+            for id in 1..=6 {
+                scene.set_state(id, if hover { state::HOVER | state::OUTLINE } else { 0 });
+            }
+            scene.hover_outline = hover;
+            r.render(RenderParams { scene: &scene, camera: &cam, width: w, height: h, device_pixel_ratio: dpr, style: &style, pick: false }).unwrap().bgra
+        };
+        let (rest, lit) = (frame(false), frame(true));
+        // How much each column's lowest line changed, near the middle of the box's lower left side.
+        let ink = |x: u32| {
+            let change = |y: u32| (0..3).map(|c| i32::from(rest[((y * w + x) * 4 + c) as usize]).abs_diff(i32::from(lit[((y * w + x) * 4 + c) as usize]))).sum::<u32>();
+            let last = (0..h).rev().find(|&y| change(y) > 0).expect("an outline");
+            (last.saturating_sub(7)..=last).map(change).sum::<u32>()
+        };
+        let inks: Vec<f32> = (110..150).map(|x| ink(x) as f32).collect();
+        let (lo, hi) = inks.iter().fold((f32::MAX, 0.0f32), |(a, b), &v| (a.min(v), b.max(v)));
+        (hi - lo) / hi
+    };
+    for dpr in [1.0, 2.0] {
+        let (classic, new) = (spread(false, dpr), spread(true, dpr));
+        assert!(new < 0.2 && new < classic, "dpr {dpr}: {new} of a column's outline comes and goes, Classic's {classic}");
+    }
+}
+
 /// A hovered part behind another (live2 11-14, feel/hidden-part-selection.png: a list row's or a face's hover): its
 /// outline follows its whole silhouette, drawn over the part in front where that hides it.
 #[test]

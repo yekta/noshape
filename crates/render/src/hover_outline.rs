@@ -99,11 +99,11 @@ impl HoverOutline {
     }
 
     /// The band over `target` (the resolved color), `radius` device px: `colors` sRGB, the band's, an entity-selected
-    /// instance's (mask b) and beside a selected face (mask g).
+    /// instance's (mask b) and beside a selected face (mask g). `smooth`: the new look's, its edge smooth.
     #[allow(clippy::too_many_arguments)]
-    pub fn encode(&self, device: &wgpu::Device, queue: &wgpu::Queue, encoder: &mut wgpu::CommandEncoder, mask: &HoverMask, target: &wgpu::TextureView, colors: [[f32; 4]; 4], radius: f32) {
+    pub fn encode(&self, device: &wgpu::Device, queue: &wgpu::Queue, encoder: &mut wgpu::CommandEncoder, mask: &HoverMask, target: &wgpu::TextureView, colors: [[f32; 4]; 4], (radius, smooth): (f32, bool)) {
         let (width, height, _) = mask.size;
-        let u = BandUniform { color: colors[0], instance: colors[1], face: colors[2], picked: colors[3], params: [width as f32, height as f32, radius, 0.0] };
+        let u = BandUniform { color: colors[0], instance: colors[1], face: colors[2], picked: colors[3], params: [width as f32, height as f32, radius, f32::from(u8::from(smooth))] };
         queue.write_buffer(&self.uniform, 0, bytemuck::bytes_of(&u));
         let bind = device.create_bind_group(&wgpu::BindGroupDescriptor {
             label: Some("hover-outline"),

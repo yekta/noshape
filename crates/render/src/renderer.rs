@@ -3774,6 +3774,9 @@ impl Renderer {
         if hover_band && self.hover_outline.is_none() {
             self.hover_outline = Some(crate::hover_outline::HoverOutline::new(&self.device, COLOR_FORMAT));
         }
+        // Each way from the boundary, and whether its edge is smooth: the new look's covers the part's own edge line.
+        let smooth = req.style.look.solid_marks;
+        let band_line = (if smooth { (0.5 * req.style.look.edge_width * req.device_pixel_ratio + 0.5).max(1.0) } else { 1.0 }, smooth);
         // Selected whole parts: their #FFC04C outline the same way (live2 hl-pixels-1118: 2 device px at any ratio).
         let body_band = req.scene.body_outline;
         let rgba = |r: f32, g: f32, b: f32, a: f32| [r / 255.0, g / 255.0, b / 255.0, a];
@@ -3966,7 +3969,7 @@ impl Renderer {
                 // Live: the silhouette line's two pixels (psui/parthover crops), 2–3 on a slant, at any pixel ratio: its
                 // overlay looks at the ±1 device px neighbours, unscaled (behaviours "viewport shading and highlight
                 // shaders" 4).
-                band.encode(device, queue, &mut encoder, &mask, color_view, hover_rgb, 1.0);
+                band.encode(device, queue, &mut encoder, &mask, color_view, hover_rgb, band_line);
                 Some(mask)
             }
             None => None,
@@ -4008,7 +4011,7 @@ impl Renderer {
                 // vertex #ffa033, beside its selected face that face's boundary colour (live triad-depth-1122 t1); a mate
                 // pick's instance (242,195,108) at 85 % (live workflows-1122 08 s06-s08: (244,204,130) on white, (211,171,98)
                 // over the black line, (220,180,106) over a grey face).
-                band.encode(device, queue, &mut encoder, &mask, color_view, body_rgb, 1.0);
+                band.encode(device, queue, &mut encoder, &mask, color_view, body_rgb, band_line);
                 Some(mask)
             }
             None => None,
@@ -4083,11 +4086,11 @@ impl Renderer {
             }
             // The selected parts' band on the "with" layer too, so the mix keeps it whole.
             if let (false, Some(band), Some(mask)) = (comparing, body_outline.as_ref().filter(|_| body_band), ts.body_mask.as_ref()) {
-                band.encode(device, queue, &mut encoder, mask, &c.over.resolve_view, body_rgb, 1.0);
+                band.encode(device, queue, &mut encoder, mask, &c.over.resolve_view, body_rgb, band_line);
             }
             // A hovered part's too (live mc-infer-1122: Part 2 hovered in the Mate connector dialog, its whole outline).
             if let (false, Some(band), Some(mask)) = (comparing, hover_outline.as_ref().filter(|_| hover_band), ts.hover_mask.as_ref()) {
-                band.encode(device, queue, &mut encoder, mask, &c.over.resolve_view, hover_rgb, 1.0);
+                band.encode(device, queue, &mut encoder, mask, &c.over.resolve_view, hover_rgb, band_line);
             }
             // Onshape blends the mix onto a WebGL canvas, which is not sRGB:
             // the stored (gamma) values are mixed, so this pass draws
