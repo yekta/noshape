@@ -534,7 +534,7 @@ fn is_right_angle(t: f64) -> bool {
 const LINE_DISTANCES: [&str; 6] = ["Min dist", "Max dist", "Center dist", "Parallel axes dist", "Perp axes dist", "Center axes dist"];
 
 /// Two shapes this near touch: a sketch's joined ends meet to its solver's tolerance, not exactly.
-const TOUCHING: f64 = 1e-7;
+const TOUCHING: f64 = 5e-7;
 
 /// Rows that make a circular context (bundle `isDistanceMeasureInCircularContextType`).
 const CIRCULAR: [&str; 4] = ["Center dist", "Center axes dist", "Parallel axes dist", "Perp axes dist"];
@@ -1466,6 +1466,7 @@ mod tests {
         };
         assert_eq!(order(0.02), ["Center dist", "Min dist", "Max dist"], "sharing (0.01, 0)");
         assert_eq!(order(0.02 + 3e-8), ["Center dist", "Min dist", "Max dist"], "joined as a solved sketch's ends are");
+        assert_eq!(order(0.02 + 4e-7), ["Center dist", "Min dist", "Max dist"], "joined as after a drag (s43), read 0.000 mm");
         assert_eq!(order(0.03), ["Center dist", "Max dist", "Min dist"], "apart");
     }
 
