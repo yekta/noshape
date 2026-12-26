@@ -5104,16 +5104,33 @@ static TopoDS_Shape merge_cylinder_groups_with(const TopoDS_Shape& s0, HHist& hi
         const int                                   fixed = 1 - moving;
         TopoDS_Vertex                               p0;
         std::tuple<long long, long long, long long> first;
+        // (One whose line to the circle meets no other vertex of its chain, else any: a side's far end has the near one
+        // on its line; a boss up from a slot's round end, the slot down, UNIFY-OPPOSITE-CYLINDER-FRAMES.)
+        std::vector<TopoDS_Vertex> on;
         for (int k : chains[(size_t)fixed])
           for (TopExp_Explorer x(bnd[(size_t)k], TopAbs_VERTEX); x.More(); x.Next())
+            on.push_back(TopoDS::Vertex(x.Current()));
+        const double end   = uv(BRep_Tool::Pnt(TopExp::FirstVertex(bnd[(size_t)chains[(size_t)moving][0]]))).Y();
+        const auto   clear = [&](const TopoDS_Vertex& x) {
+          const gp_Pnt2d p = uv(BRep_Tool::Pnt(x));
+          return std::none_of(on.begin(), on.end(), [&](const TopoDS_Vertex& y) {
+            const gp_Pnt2d q = uv(BRep_Tool::Pnt(y));
+            const double   t = BRep_Tool::Tolerance(y);
+            return !y.IsSame(x) && std::abs(std::remainder(q.X() - p.X(), 2 * M_PI)) * C.Radius() <= t && q.Y() > std::min(p.Y(), end) + t && q.Y() < std::max(p.Y(), end) - t;
+          });
+        };
+        bool found = false;
+        for (const TopoDS_Vertex& x : on)
+        {
+          const auto kk = key(BRep_Tool::Pnt(x));
+          const bool ok = clear(x);
+          if (p0.IsNull() || (ok && !found) || (ok == found && kk < first))
           {
-            const auto kk = key(BRep_Tool::Pnt(TopoDS::Vertex(x.Current())));
-            if (p0.IsNull() || kk < first)
-            {
-              first = kk;
-              p0    = TopoDS::Vertex(x.Current());
-            }
+            first = kk;
+            p0    = x;
+            found = ok;
           }
+        }
         const TopoDS_Edge moved = p0.IsNull() ? TopoDS_Edge() : remake(moving, BRep_Tool::Pnt(p0));
         if (later)
           continue;

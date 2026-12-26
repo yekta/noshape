@@ -352,6 +352,33 @@ fn opposite_extrudes_of_a_circle_unify_into_one_cylinder() {
     }
 }
 
+/// UNIFY-OPPOSITE-CYLINDER-FRAMES: a slot of two rounds (R17, R12.5) extruded one way and a boss on its R17 round the
+/// other way, fused: the round's wall and the boss's are one face, either way up (live 7 faces, 13 edges).
+#[test]
+fn a_boss_on_a_slots_round_shares_its_wall_either_way_up() {
+    let _ = set_working_scale(1000.0);
+    let mm = 1e-3;
+    let turn = (1.0 - 0.045f64 * 0.045).sqrt().atan2(0.045);
+    let at = |x: f64, r: f64, a: f64| DVec3::new((x + r * a.cos()) * mm, r * a.sin() * mm, 0.0);
+    let arc = |x: f64, r: f64, a: f64, b: f64| make_arc(DVec3::new(x * mm, 0.0, 0.0), DVec3::Z, DVec3::X, r * mm, a, b).unwrap();
+    let (a, b) = ((at(0.0, 17.0, turn), at(100.0, 12.5, turn)), (at(0.0, 17.0, -turn), at(100.0, 12.5, -turn)));
+    let round = arc(0.0, 17.0, turn, std::f64::consts::TAU - turn);
+    let wire = make_wire(&[round, make_line(b.0, b.1).unwrap(), arc(100.0, 12.5, -turn, turn), make_line(a.1, a.0).unwrap()]).unwrap();
+    let slot = make_face_from_wire(&wire, true).unwrap();
+    let disc = make_face_from_wire(&make_wire(&[make_circle(DVec3::ZERO, DVec3::Z, 17.0 * mm).unwrap()]).unwrap(), true).unwrap();
+    for up in [1.0, -1.0] {
+        let plate = extrude(&slot, DVec3::new(0.0, 0.0, -11.5 * mm * up)).unwrap().shape;
+        let boss = extrude(&disc, DVec3::new(0.0, 0.0, 15.0 * mm * up)).unwrap().shape;
+        for (first, second) in [(&plate, &boss), (&boss, &plate)] {
+            let fused = fuse(first, second).unwrap().shape;
+            let s = unify_same_domain(&fused).unwrap().shape;
+            assert_eq!((s.count(ShapeType::Face), s.count(ShapeType::Edge)), (7, 13), "boss {up}");
+            let (v, vf) = (s.volume().unwrap(), fused.volume().unwrap());
+            assert!(s.is_valid() && (v - vf).abs() < 1e-9 * vf, "boss {up}: {v} against {vf}");
+        }
+    }
+}
+
 /// A part with a curved side (a surface of linear extrusion: its curve in the mirror plane) fused with its mirror image:
 /// the side and its image are one surface extruded the other way, one face after the unify (c2-hunting-knife's Mirror 1:
 /// its edge strip, live one face).
