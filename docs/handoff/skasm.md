@@ -4,25 +4,34 @@ Updated 2026-12-26 23:00 UTC. Read docs/DECISIONS.md first; history (all states 
 
 ## Now
 
-- v0.4.118's candidate is cut (1729fc2c75); main is open. Order (lead, 22:45): b13's full check, land b13, then skasm-perp, then the final Parallel rule (it is **in b13**: two commits; live2's second takes of parfree, paron and pardist equal the first in every state, parpast's is recorded now). Read INFENTO-MORE-ERRORS when skasm-rs ends.
-- **b13 = agent/skasm-b13 (worktree skasm-next), nineteen commits, head 0bc175a73e, rebased on main 22:50** (the model pick kept after a sketch's check mark dropped out: psui landed the same).
-  Unit **skasm-j6** (ymini2, j5.txt) runs its check: sketch, scene, render's labels, the UI tests it touches, clippy of the seven crates; a part is skipped (SKIPPED) after 40 minutes.
-- **agent/skasm-perp (worktree skasm-perp, on b13), five commits, head after 22:56's rebase:** Perpendicular with a third line, the player's region picks, Dimension takes a rim in the line's
-  box, the player's right-click menus, a Sweep without a solid stays on New (SWEEP-210, crates/custom host/ops.rs op_sweep). Its first run (ymini2, 22:54): 79 + 292 passed, **the
-  Perpendicular test itself failed** ("free third line": the level line moves, so `turn_tied_line` didn't place it). Unit **skasm-pv** (vibe2, pv.txt, logs ~/tmp/skasm/pv/*.log) first prints a
-  trace (dbg.log, lines TTL), then runs sketch, scene, app-core, UI, the Sweep tests, clippy.
-- **Takes for both at once:** ~/keep/skasm/fp.sh PROGRAM SRC LIST OUT PARTS on vibe2 (p9.sh was pruned with ~/tmp; fp.sh pauses itself above load 60) with y28.lst (3,707) and
-  skasm-perp's UI test program, against e9.res and ec-unl.res. Takes that were "partly played" there go further now: judge those apart. Look at sketch-offset*, sc183-chamfer-drag,
-  sk37-linear-pattern-then-dim-edit, sk38-linear-*, every value in a tilted view.
-- **Running, don't start again:** skasm-tz (spark, tz2.txt: scissor-lift's second opening after the fix; before 25.6 s with a full store, 29 s without; report to the lead at once), skasm-nf
-  (spark, nf.txt: the store test must fail without the fix), skasm-labq (vibe2, lab/app2.txt: app replays), timer skasm-rs (ymini 23:00:30, rs.txt: f0eedd, 74d3d6, 1dc32b and eight c2-*
-  models with bin-side against bin-new; full in skasm-keep/pk/*.side.diff.log). skasm-b17 (spark) is set aside by the owner's order: leave it.
-- **INFENTO-MORE-ERRORS, how to judge:** compare the features before the failing fillet first (f0eedd: Extrude 6, 7, 8, 9, Transform 5 have 7, 9, 17, 22, 22 faces in live, Extrude 10 33,
-  Fillet 1 53, Fillet 2 79). One that differs is ours or the translator's; a fillet that alone differs goes to core or bool with its cause. 1dc32b's Fillet 2 should go from 162.188 mm3 too much
-  to about -5.771. Scripts: /root/tmp/skasm/inf3 (q.py, lv.py, refs.py). scissor-lift 2d82a0 and d7ea10 differ because of Derived sources (SCISSOR-2D82-DERIVED, parked).
-- App replays so far (green main): cp465-paste-*, cp465p-*, tr185-dim-line, sw148-chain, ex135-fixed-part and -rotation match; sw210-reverse-chain is fixed in skasm-perp;
-  tr171-default-jsdrag-empty can't be replayed. By the rest close or work on ASM-MATE-DRAG-433, EXPLODE-TRIAD-DRAG, ASM-INSERT-TWO-CLICKS, DEPTH-0750, SKETCH-LINE-FROM-EDGE-VERTICAL.
-- live2 still to come: parpast t2, chadrag t2, a text's second click on a free point, a line's end and a corner. Relay /root/lead-scratch/relay/live2-c153-0750.md; REQUESTS.md is closed.
+- Order (lead, 12-26 23:18): read skasm-pv's run (vibe2), start the takes, land b13 when clean (it holds the final Parallel rule), then skasm-perp. INFENTO-MORE-ERRORS below. The text question waits
+  for live2's sharper take ("H", "HHHH").
+- **b13 = agent/skasm-b13 (worktree skasm-next), nineteen commits, head 0bc175a73e.** Its check is unit **skasm-j6** (ymini2, j5.txt; ticket 37869, set aside behind look's, psui's and core's by
+  the owner's order: leave it): sketch, scene, render's labels, the UI tests it touches, clippy; a part is skipped (SKIPPED) after 40 minutes.
+- **agent/skasm-perp (worktree skasm-perp, on b13), five commits, head 2bfd853339.** Unit **skasm-pv** (vibe2, pv.txt): Perpendicular test, sketch 79 + 293, scene 721 + 11 and app-core are
+  green; left: uifew, sweep, clippy, the whole UI crate.
+- **agent/skasm-pcb (the same worktree, checked out there now, on perp), two commits: `git checkout agent/skasm-perp` before landing perp.**
+  1. Finish flex PCB model unfolds the part (std's Unfold only marks the bends, our rebuild ignored the marks: "Unfold all" left it folded, c2-cov2-flex-pcb; `finish_pcb` in std_route.rs runs our
+     own Unfold first). Test `finish_flex_pcb_unfolds_the_part_as_live` with live's numbers; unit **skasm-pcb** runs it after pv (pcb.txt).
+  2. The translator took the wrong half of a split circle (same area; 74d3d6's Extrude 9, 16.8 cm3 off, and what hangs on it): `regions_elsewhere` in ops/src/parity.rs compares the box too. Test
+     `a_half_ring_is_the_half_at_lives_place`; unit **skasm-pcr** runs parity:: after that (pcr.txt).
+- **Takes for b13 and perp at once:** unit **skasm-tk** (tk.txt) waits for pv's "uifew rc" line, copies the UI test program to vibe2 ~/keep/skasm/ui-perp and plays y28.lst (3,709 now, with live2's two
+  pardist takes) in 48 parts to vibe2 ~/tmp/skasm/tk/o; "fp DONE" ends it. It pauses itself above load 60. Compare with e9.res and ec-unl.res (cv.py). Takes "partly played" there go further now: judge
+  those apart. Look at sketch-offset*, sc183-chamfer-drag, sk37-linear-pattern-then-dim-edit, sk38-linear-*, every value in a tilted view.
+- **Running, don't start again:** also skasm-tz (spark, tz2.txt: scissor-lift's second opening after the fix; before 25.6 s with a full store, 29 s without; report to the lead at once), skasm-nf (spark,
+  nf.txt: the store test must fail without the fix), skasm-labq (vibe2, lab/app2.txt; asm-spline-revolute-pin-to-fillet-arc-ok and -fastened-block-to-fillet-edge-ok added for ASM-FASTENED-EDGE-ORIENTATION),
+  skasm-rs (ymini, rs.txt: 1dc32b and eight c2-* models left). skasm-b17 (spark) is set aside by the owner's order: leave it.
+- **INFENTO-MORE-ERRORS, state 23:36** (scripts in /root/tmp/skasm/inf4: chg.py STUDIO prints where a part's difference changes; the rebuilt documents f0.noshape and i74.noshape are there and in vibe2
+  ~/tmp/skasm/i74, ed.py DOC FEATURE N prints a feature's edges and faces before it):
+  - f0eedd: all 61 region picks lie as live's, so nothing is the translator's. Loft 1 and 2 (rounded square to circle): live makes one side face, ours nine, 0.5 % less volume: core. Fillet 3 (2 mm,
+    0.04 mm step in the outline) and Fillet 2 (1 mm, the part before it equals live's, 53 faces): core. **Chamfer 2**: Distance 1 (5 mm) lies on the flat top in live (303.69 mm3 gone), ours puts it down
+    the 3 mm rim and fails: `distance_one_faces` in detail.rs; the disc is two regions (circle with a hexagon in it) plus an Add. Grid asked of live2 (relay 23:33); core's or mine when it's in.
+  - 74d3d6: L-joint's Fillet 2 (3 mm: 41 faces for 49, 17 mm3) is core's. The rest hangs on Extrude 9's half ring; run 74d3d6 again with skasm-pcb's fix (rs-m.sh, only that studio, one ticket on ymini
+    after skasm-rs), then see Extrude 24 (three-point Plane 1 leans by 1.3 degrees), Extrude 32 (its text's whole region is taken for live's pieces) and Fillet 10.
+  - 1dc32b: read when rs.txt has it; Fillet 2 should go from 162.188 mm3 too much to about -5.771. Then tell core all of it in one message.
+- App replays so far (green main): cp465-paste-*, cp465p-*, tr185-dim-line, sw148-chain, ex135-fixed-part and -rotation match; sw210-reverse-chain is fixed in skasm-perp; tr171-default-jsdrag-empty can't
+  be replayed. By the rest close or work on ASM-MATE-DRAG-433, EXPLODE-TRIAD-DRAG, ASM-INSERT-TWO-CLICKS, DEPTH-0750, SKETCH-LINE-FROM-EDGE-VERTICAL.
+- live2 still to come: parpast t2, chadrag t2, "H" and "HHHH", a line's end and a corner, the chamfer grid. Relay /root/lead-scratch/relay/live2-c153-0750.md; REQUESTS.md is closed.
 
 ## The 93 of the 1,686 that differ, by cause (20:06; caus.py DIR NAMES in /root/tmp/skasm, d93.txt)
 
