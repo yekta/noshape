@@ -921,7 +921,7 @@ fn a_stall_as_a_drag_starts_keeps_the_next_click(cx: &mut TestAppContext) {
 /// row, which takes its row neighbour's level (s73's nothing from the circle above it, three circles old). ue470 s102: a
 /// chain closed level onto the block's edge it started on is HORIZONTAL and on the edge. sketch-dim-ellipse-axes s18: a
 /// Dimension tried from an ellipse to a plane and escaped leaves nothing the next one could take for the ellipse.
-/// sk28-trim-drag-through-undo s24: a line started 4 px above the tile of the line the pointer came over is drawn.
+/// sk28-trim-drag-through-undo s24: a line from under one line's middle to over another's is drawn, square to the first.
 #[gpui::test]
 fn a_takes_clicks_give_lives_constraints(cx: &mut TestAppContext) {
     let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/ui-parity");
@@ -935,7 +935,9 @@ fn a_takes_clicks_give_lives_constraints(cx: &mut TestAppContext) {
         let steps = played["steps"].as_array().unwrap();
         for n in at {
             let ours = steps.iter().find(|s| s["step"] == json!(n)).unwrap_or_else(|| panic!("{take}: no step {n}"));
-            assert_eq!(ours["state"]["sketch"]["constraints"], live["steps"][n - 1]["state"]["sketch"]["constraints"], "{take} step {n}");
+            for what in ["entities", "constraints"] {
+                assert_eq!(ours["state"]["sketch"][what], live["steps"][n - 1]["state"]["sketch"][what], "{take} step {n}");
+            }
         }
     }
 }

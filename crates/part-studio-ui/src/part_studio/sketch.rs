@@ -2126,9 +2126,6 @@ impl PartStudioView {
     /// te152-glyph-dim: 3 px past the upright line's Vertical tile the tile lights; te150h-c7-glyphs, te150e-t7: on the
     /// level line too).
     fn glyph_yields_to(&self, glyph: noshape_sketch::ConstraintId, id: Option<u32>, cx: &App) -> bool {
-        if self.sketch.as_ref().is_some_and(|ed| ed.passing_tiles()) {
-            return true;
-        }
         if !self.picks_own_sketch_entity(id) {
             return false;
         }
@@ -7914,8 +7911,7 @@ impl PartStudioView {
                         // A dimension being placed takes the tile and its margin where the press is, not one lit on the way (Show
                         // constraints on: live sf468-fillet-then-dims, 31 px off the line and 1 px under its tile no dimension;
                         // live2 ev1214-probe-dim-cutoff-showcons-t1, 35 px off and 5 px under it one).
-                        let passing = this.sketch.as_ref().is_some_and(|ed| ed.passing_tiles());
-                        let off_margin = passing || this.sketch.as_ref().is_some_and(|ed| ed.placing_dimension()) && {
+                        let off_margin = this.sketch.as_ref().is_some_and(|ed| ed.placing_dimension()) && {
                             let o = this.viewport.read(cx).origin();
                             let at = DVec2::new(f64::from(f32::from(ev.position.x - o.x)), f64::from(f32::from(ev.position.y - o.y)));
                             this.glyph_margin_under(at, None) != Some(cid)
