@@ -276,7 +276,7 @@ fn card_button(id: &'static str, label: &'static str, primary: bool) -> Stateful
         let d = if primary { noshape_ui::page_primary(d, true, None) } else { noshape_ui::page_row_button(d) };
         return d.h(noshape_ui::sm(0.)).px(px(t.space.md)).flex().items_center().text_size(px(t.font.size.label));
     }
-    let d = div().id(id).flex_none().h(px(22.)).px(px(9.)).flex().items_center().rounded(px(noshape_ui::t().radius.control)).text_size(px(13.)).cursor_pointer().child(label);
+    let d = div().id(id).flex_none().h(noshape_ui::sm(22.)).px(noshape_ui::spaced(9.)).flex().items_center().rounded(px(noshape_ui::t().radius.control)).text_size(noshape_ui::text_step(13.)).cursor_pointer().child(label);
     if primary {
         d.bg(noshape_ui::role::accent_fill()).text_color(noshape_ui::role::text_on_accent()).map(|d| noshape_ui::page_primary(d, true, Some(gpui_kit::rgb(0x0f3f8f).into())))
     } else {

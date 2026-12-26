@@ -1198,8 +1198,8 @@ impl PartStudioView {
                     let (row, cross) = if floating {
                         (crate::os_ui::query_row(row_id, labeler(r)), crate::os_ui::query_x(cross))
                     } else {
-                        let row = h_flex().id(row_id).h(noshape_ui::md(24.)).pl(px(6.)).text_size(noshape_ui::pane_text(13.33)).text_color(gpui_kit::rgb(0x555555)).child(div().flex_1().truncate().child(labeler(r)));
-                        (row, cross.w(px(20.)).flex().justify_center().text_size(px(16.67)).text_color(gpui_kit::rgb(0x666666)).child("×"))
+                        let row = h_flex().id(row_id).h(noshape_ui::md(24.)).pl(noshape_ui::spaced(6.)).text_size(noshape_ui::pane_text(13.33)).text_color(noshape_ui::role::text_label()).child(div().flex_1().truncate().child(labeler(r)));
+                        (row, cross.w(noshape_ui::length::glyph_xl()).flex().justify_center().text_size(noshape_ui::text_step(16.67)).text_color(noshape_ui::role::text_secondary()).child("×"))
                     };
                     row
                         .child(
@@ -1238,7 +1238,7 @@ impl PartStudioView {
                 .border_color(if active { pal.accent } else { noshape_ui::role::border_subtle() })
                 .when(active, |d| d.bg(crate::theme::p().query_active))
                 .cursor_pointer()
-                .child(div().pt(noshape_ui::spaced(6.)).px(noshape_ui::spaced(6.)).pb(px(if empty { 5. } else { 2. })).text_size(noshape_ui::text_step(12.)).line_height(noshape_ui::text_line(13.33)).text_color(gpui_kit::rgb(if active { 0x555555 } else { 0x666666 })).child(caption))
+                .child(div().pt(noshape_ui::spaced(6.)).px(noshape_ui::spaced(6.)).pb(px(if empty { 5. } else { 2. })).text_size(noshape_ui::text_step(12.)).line_height(noshape_ui::text_line(13.33)).text_color(if active { noshape_ui::role::text_label() } else { noshape_ui::role::text_secondary() }).child(caption))
                 .children(rows)
                 .on_click(click)
         };
@@ -1363,7 +1363,7 @@ impl PartStudioView {
                     if floating {
                         return crate::os_ui::result_row(id, text);
                     }
-                    h_flex().id(id).h(noshape_ui::md(24.)).pl(px(6.)).pr(px(20.)).text_size(noshape_ui::pane_text(13.33)).text_color(gpui_kit::rgb(0x666666)).child(div().flex_1().truncate().child(text))
+                    h_flex().id(id).h(noshape_ui::md(24.)).pl(noshape_ui::spaced(6.)).pr(noshape_ui::spaced(20.)).text_size(noshape_ui::pane_text(13.33)).text_color(noshape_ui::role::text_secondary()).child(div().flex_1().truncate().child(text))
                 };
                 let mut list = Vec::new();
                 if rows.is_empty() && failed.is_empty() && !t.selection.is_empty() && t.result.is_some() {
@@ -1410,8 +1410,8 @@ impl PartStudioView {
                     v_flex()
                         .rounded(px(noshape_ui::t().radius.small))
                         .border_1()
-                        .border_color(gpui_kit::rgb(0xd7d7d7))
-                        .child(div().pt(px(6.)).px(px(6.)).pb(px(2.)).text_size(px(12.)).line_height(px(13.33)).text_color(gpui_kit::rgb(0x666666)).child("Interferences"))
+                        .border_color(noshape_ui::role::border_subtle())
+                        .child(div().pt(noshape_ui::spaced(6.)).px(noshape_ui::spaced(6.)).pb(noshape_ui::spaced(2.)).text_size(noshape_ui::text_step(12.)).line_height(noshape_ui::text_line(13.33)).text_color(noshape_ui::role::text_secondary()).child("Interferences"))
                         .children(list)
                         .into_any_element()
                 });
@@ -1434,7 +1434,7 @@ impl PartStudioView {
                         let class = h_flex().gap(px(noshape_ui::t().space.sm)).child(crate::assets::icon(icons[i], 24., cx)).child(names[i]);
                         let switch = noshape_ui::toggle(SharedString::from(format!("at-class-{i}")), class, on, false, noshape_ui::State::Idle).cursor_pointer().on_click(click);
                         let line = h_flex().gap(px(noshape_ui::t().space.sm)).h(noshape_ui::pane_row(26.));
-                        body = body.child(line.child(div().flex_1().child(switch)).children(field.map(|f| div().w(px(96.)).flex_none().child(f))));
+                        body = body.child(line.child(div().flex_1().child(switch)).children(field.map(|f| div().w(noshape_ui::text_width(96.)).flex_none().child(f))));
                         continue;
                     }
                     let mut row = h_flex()
@@ -1495,8 +1495,8 @@ impl PartStudioView {
                     h_flex()
                         .id("at-env")
                         .h(noshape_ui::pane_row(28.))
-                        .px(px(6.))
-                        .gap(px(6.))
+                        .px(noshape_ui::spaced(6.))
+                        .gap(noshape_ui::spaced(6.))
                         .border_1()
                         .rounded(px(noshape_ui::t().radius.small))
                         .border_color(if picking { pal.accent } else { gpui_kit::rgb(0xbdbdbd) })
@@ -1558,7 +1558,7 @@ impl PartStudioView {
                 };
                 if let Some((sel, _)) = &t.units {
                     sel.update(cx, |s, _| s.set_items(vec![("RADIAN".into(), "Radians".into()), ("DEGREE".into(), "Degrees".into())], if o.radians { "RADIAN" } else { "DEGREE" }));
-                    body = body.child(h_flex().when(!floating, |d| d.mt(px(5.))).when(floating, |d| d.gap(px(noshape_ui::t().space.sm))).h(noshape_ui::pane_row(28.)).text_size(noshape_ui::pane_text(12.)).child(div().when(!floating, |d| d.w(px(29.))).flex_none().text_color(muted).child("Units")).child(div().map(|d| if floating { d.flex_1().min_w_0() } else { d.w(px(156.)) }).child(sel.clone())));
+                    body = body.child(h_flex().when(!floating, |d| d.mt(noshape_ui::spaced(5.))).when(floating, |d| d.gap(px(noshape_ui::t().space.sm))).h(noshape_ui::pane_row(28.)).text_size(noshape_ui::pane_text(12.)).child(div().when(!floating, |d| d.w(px(29.))).flex_none().text_color(muted).child("Units")).child(div().map(|d| if floating { d.flex_1().min_w_0() } else { d.w(noshape_ui::text_width(156.)) }).child(sel.clone())));
                 }
                 body = body.child(readout("Max", hi)).child(readout("Min", lo)).child(h_flex().when(!floating, |d| d.h(noshape_ui::md(27.))).child(check("at-thr", "Enable threshold display", o.threshold, |o, v| o.threshold = v, cx).when(floating, |d| d.w_full())));
                 if o.threshold {
@@ -1567,7 +1567,7 @@ impl PartStudioView {
                         body = body.child(
                             h_flex()
                                 .h(noshape_ui::pane_row(36.))
-                                .gap(px(5.))
+                                .gap(noshape_ui::spaced(5.))
                                 .text_size(noshape_ui::pane_text(12.))
                                 .child(crate::assets::icon(icon, 26., cx))
                                 .child(div().flex_1().text_color(muted).child(label))
@@ -1585,8 +1585,8 @@ impl PartStudioView {
             body = if floating {
                 body.child(h_flex().gap(px(noshape_ui::t().space.md)).h(px(noshape_ui::t().size.row)).text_size(noshape_ui::pane_text(12.)).text_color(pal.text_muted).child("Scale").child(div().flex_1().child(Slider::new(&t.slider))).child(help))
             } else {
-                body.child(div().mt(px(1.)).h(px(23.)).pt(px(5.)).px(px(2.)).text_size(px(13.33)).text_color(gpui_kit::rgb(0x666666)).child("Scale"))
-                    .child(h_flex().mt(px(7.)).h(px(18.)).pl(px(2.)).child(div().w(px(195.)).flex_none().child(Slider::new(&t.slider))).child(div().flex_1()).child(help))
+                body.child(div().mt(noshape_ui::spaced(1.)).h(noshape_ui::text_line(23.)).pt(noshape_ui::spaced(5.)).px(noshape_ui::spaced(2.)).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_secondary()).child("Scale"))
+                    .child(h_flex().mt(noshape_ui::spaced(7.)).h(noshape_ui::text_line(18.)).pl(noshape_ui::spaced(2.)).child(div().w(noshape_ui::text_width(195.)).flex_none().child(Slider::new(&t.slider))).child(div().flex_1()).child(help))
             };
         } else if !matches!(kind, ToolKind::Connection | ToolKind::Flatten | ToolKind::Interference) && !kind.is_view_mode() {
             // Live (18): Curve/surface analysis calls its slider "Comb size".

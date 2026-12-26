@@ -213,7 +213,7 @@ impl PartStudioView {
                         (crate::os_ui::query_row(id, labeler(r)), crate::os_ui::query_x(cross))
                     } else {
                         let mark = crate::ui::glyph("ui-clear", 9., crate::theme::p().icon_tertiary);
-                        let row = h_flex().id(id).group("drrow").h(noshape_ui::sm(23.)).px(px(6.)).text_size(px(13.)).child(div().flex_1().truncate().child(labeler(r)));
+                        let row = h_flex().id(id).group("drrow").h(noshape_ui::sm(23.)).px(noshape_ui::spaced(6.)).text_size(noshape_ui::text_step(13.)).child(div().flex_1().truncate().child(labeler(r)));
                         (row, cross.opacity(0.).group_hover("drrow", |d| d.opacity(1.)).child(mark))
                     };
                     row
@@ -249,8 +249,8 @@ impl PartStudioView {
                 .min_h(noshape_ui::md(28.))
                 .rounded(px(noshape_ui::t().radius.small))
                 .border_1()
-                .border_color(if active { pal.accent } else { gpui_kit::rgb(0xd7d7d7) })
-                .bg(if active { crate::theme::p().query_active } else { gpui_kit::rgb(0xffffff) })
+                .border_color(if active { pal.accent } else { noshape_ui::role::border_subtle() })
+                .bg(if active { crate::theme::p().query_active } else { noshape_ui::role::surface_panel() })
                 .cursor_pointer()
                 .child(div().px(noshape_ui::spaced(6.)).when(empty, |d| d.py(noshape_ui::spaced(6.)).text_size(noshape_ui::text_step(12.))).when(!empty, |d| d.pt(noshape_ui::spaced(2.)).text_size(noshape_ui::text_step(10.))).text_color(pal.text_muted).child(caption))
                 .children(rows)
