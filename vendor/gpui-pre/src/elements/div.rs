@@ -2494,6 +2494,16 @@ impl Interactivity {
                             } else {
                                 None
                             };
+                            // NOSHAPE PATCH (agent design): the UI script lists what can be clicked, in debug builds.
+                            #[cfg(debug_assertions)]
+                            if hitbox.is_some() && self.takes_press() {
+                                window.name_last_hitbox(crate::PressedItem {
+                                    drawn: bounds,
+                                    clicks: !self.click_listeners.is_empty(),
+                                    id: self.element_id.clone(),
+                                    made: self.source_location(),
+                                });
+                            }
 
                             let scroll_offset =
                                 self.clamp_scroll_position(bounds, &style, window, cx);
@@ -2504,6 +2514,13 @@ impl Interactivity {
                 })
             },
         )
+    }
+
+    /// NOSHAPE PATCH (agent design): a click, or a press on something that answers the pointer or takes the focus.
+    #[cfg(debug_assertions)]
+    fn takes_press(&self) -> bool {
+        let answers = self.hover_style.is_some() || self.group_hover_style.is_some() || self.tracked_focus_handle.is_some();
+        !self.click_listeners.is_empty() || answers && !self.mouse_down_listeners.is_empty()
     }
 
     fn should_insert_hitbox(&self, style: &Style, window: &Window, cx: &App) -> bool {

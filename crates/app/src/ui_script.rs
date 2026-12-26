@@ -773,7 +773,9 @@ fn screenshot(step: usize, cx: &mut AsyncApp) {
 }
 
 /// What every window shows, a line each in points: `q` a box (place, corners, outline, fill's opacity), `s` a shadow
-/// (place, blur, the area it is cut to). tools/ui-parity/shapes.py finds corners off the scale and cut shadows in them.
+/// (place, blur, the area it is cut to), `i` an item to click (place, the area it is cut to, whole clicks or only the
+/// press, where the code makes it, its id). tools/ui-parity/shapes.py finds corners off the scale and cut shadows in
+/// them, heights.py items that aren't one of the five heights.
 #[cfg(debug_assertions)]
 fn shapes(cx: &mut App) -> String {
     use std::fmt::Write as _;
@@ -792,6 +794,12 @@ fn shapes(cx: &mut App) -> String {
             }
             for s in window.painted_shadows() {
                 let _ = writeln!(out, "s {} {} {} {} {}", place(&s.bounds), s.blur_radius.0 / scale, s.color.a, s.inset, place(&s.content_mask.bounds));
+            }
+            for (item, clip) in window.pressed_items() {
+                let place = |b: &Bounds<Pixels>| format!("{} {} {} {}", f32::from(b.origin.x), f32::from(b.origin.y), f32::from(b.size.width), f32::from(b.size.height));
+                let made = item.made.map_or(String::new(), |m| format!("{}:{}", m.file(), m.line()));
+                let id = item.id.map_or(String::new(), |id| id.to_string().replace(char::is_whitespace, "_"));
+                let _ = writeln!(out, "i {} {} {} {made} {id}", place(&item.drawn), place(&clip), u8::from(item.clicks));
             }
         });
     }
