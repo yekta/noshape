@@ -508,6 +508,41 @@ fn name_tweaks(ev: &mut EvalCtx, bi: usize, steps: Vec<(DVec3, Vec<DVec3>, k::Op
     Ok(())
 }
 
+/// The planes `faces` offset where that swallows a neighbour whole (a chamfer beside a top moved further in than it is
+/// deep): the swallowed faces deleted, the ones behind them going on to the moved face (live hm1226-mfoff-cham: 6 faces,
+/// never a wall round the chamfer's place). The part without them, and [`tweak_planes_in_turn`]'s steps on it.
+fn without_swallowed(shape: &Shape, faces: &[usize], dist: f64, by: &Tweaks) -> Option<(k::OpResult, Vec<(DVec3, Vec<DVec3>, k::OpResult)>)> {
+    let gone = swallowed(shape, faces, dist)?;
+    let all = shape.faces();
+    let healed = k::delete_faces(shape, &gone.iter().map(|&i| all[i].clone()).collect::<Vec<_>>()).ok()?;
+    if healed.shape.count(ShapeType::Solid) != 1 || !healed.shape.is_valid() {
+        return None;
+    }
+    let moved: Vec<usize> = faces.iter().flat_map(|&f| healed.history.modified(0, ShapeType::Face, f as u32)).map(|f| f as usize).collect();
+    let steps = tweak_planes_in_turn(&healed.shape, &moved, dist, 1..=usize::MAX, by)?;
+    Some((healed, steps))
+}
+
+/// The faces beside the planes `faces` that lie whole between where a plane is and where it goes, `dist` along its normal.
+/// None where there are none or a moved face isn't a plane.
+fn swallowed(shape: &Shape, faces: &[usize], dist: f64) -> Option<BTreeSet<usize>> {
+    let all = shape.faces();
+    let ef = shape.edge_faces().ok()?;
+    let mut gone = BTreeSet::new();
+    for &m in faces {
+        let pl = all.get(m)?.face_plane().ok()??;
+        let n = pl.unit_normal() * dist.signum();
+        let within = |f: &Shape| {
+            let inside = |p: DVec3| (-1e-7..=dist.abs() + 1e-7).contains(&(p - pl.origin).dot(n));
+            f.edges().iter().all(|e| e.edge_info().is_ok_and(|i| (0..=8).all(|k| e.point_at(i.first_param + (i.last_param - i.first_param) * k as f64 / 8.0).is_ok_and(inside))))
+        };
+        for fs in ef.iter().filter(|fs| fs.contains(&(m as u32))) {
+            gone.extend(fs.iter().map(|&f| f as usize).filter(|&f| !faces.contains(&f) && within(&all[f])));
+        }
+    }
+    (!gone.is_empty()).then_some(gone)
+}
+
 /// [`tweak_planes_in_turn`] as one operation, its steps' histories followed through.
 fn tweak_planes(shape: &Shape, faces: &[Shape], dist: f64, by: &Tweaks) -> Option<k::OpResult> {
     let idx: Vec<usize> = faces.iter().map(|f| shape.index_of(f, ShapeType::Face)).collect::<Option<_>>()?;
@@ -803,6 +838,13 @@ fn move_face_by(ev: &mut EvalCtx, by: &Tweaks) -> FResult<()> {
         let tweaked = if translate_dir.is_none() { tweak_planes_in_turn(&body.shape, &faces, dist, ways, by) } else { None };
         if let Some(steps) = tweaked {
             by.made.set(true);
+            name_tweaks(ev, bi, steps, failed_msg)?;
+            continue;
+        }
+        if translate_dir.is_none() && let Some((healed, steps)) = without_swallowed(&body.shape, &faces, dist, by) {
+            by.made.set(true);
+            let names = ev.name_result(&[&body.shape_names()], &healed.history, &healed.shape, &BTreeMap::new(), None);
+            ev.replace_body(bi, healed.shape, names);
             name_tweaks(ev, bi, steps, failed_msg)?;
             continue;
         }

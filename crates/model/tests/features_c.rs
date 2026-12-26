@@ -7847,6 +7847,11 @@ fn face_nearest(r: &RegenResult, bi: usize, p: DVec3) -> Reference {
 /// The imported `brep`'s face nearest `at` (mm) moved by `d` mm along its normal: the volume the part gained (mm³), or None where the
 /// feature fails.
 fn face_moved(brep: &str, at: [f64; 3], d: f64) -> Option<f64> {
+    part_with_face_moved(brep, at, d).map(|(before, part)| part.volume().unwrap() * 1e9 - before)
+}
+
+/// The imported `brep`'s volume (mm³), and the part with its face nearest `at` moved by `d` mm.
+fn part_with_face_moved(brep: &str, at: [f64; 3], d: f64) -> Option<(f64, noshape_kernel::Shape)> {
     let mut s = Studio::new();
     let brep = brep.to_string();
     s.add("importForeign", move |p| p.set("blobData", ParamValue::Text(brep.into())));
@@ -7864,7 +7869,7 @@ fn face_moved(brep: &str, at: [f64; 3], d: f64) -> Option<f64> {
     let r = s.ok();
     let shape = &r.context.bodies[0].shape;
     assert!(shape.is_valid() && shape.solids().len() == 1, "{at:?} by {d} mm");
-    Some(volume(&r, 0) * 1e9 - before)
+    Some((before, shape.clone()))
 }
 
 /// Faces beside chamfers and rounds (qa's cli-chamfer-hang-pre and cli-delete-crash) moved 0.1 mm: with their corners looked for
@@ -7929,6 +7934,39 @@ fn a_grooved_bars_end_moves_along_its_touching_rounds() {
     for d in [0.1, 1.0, -0.1, -1.0] {
         let got = face_moved(&brep, [4.0, 5.0, 30.0], d);
         assert!(got.is_some_and(|g| (g - area * d).abs() < 1e-3), "{d} mm: {got:?}, not {}", area * d);
+    }
+}
+
+/// The top of a block with a chamfered edge moved in as deep as the chamfer and deeper: the chamfer is gone and the side
+/// behind it goes on to the top (live hm1226-mfoff-cham: 6 faces, 25325.194 and 22875.935 mm³), no wall round its place.
+/// Less deep, or out, the chamfer stays.
+#[test]
+fn a_chamfer_a_moved_top_swallows_is_gone() {
+    use noshape_kernel::{ChamferSpec, Plane, chamfer, draft, make_box_corners};
+    let b = make_box_corners(DVec3::ZERO, DVec3::new(mm(40.0), mm(30.0), mm(20.0))).unwrap();
+    let top = Plane::from_normal(DVec3::Z * mm(20.0), DVec3::Z);
+    let sides: Vec<_> = b.faces().into_iter().filter(|f| f.face_plane().unwrap().unwrap().unit_normal().z.abs() < 0.5).collect();
+    let block = draft(&b, &sides, DVec3::Z, &top, 5f64.to_radians()).unwrap().shape;
+    let middle = |e: &noshape_kernel::Shape| {
+        let i = e.edge_info().unwrap();
+        e.point_at((i.first_param + i.last_param) / 2.0).unwrap()
+    };
+    let long: Vec<_> = block.edges().into_iter().filter(|e| (middle(e) - DVec3::new(mm(20.0), 0.0, mm(20.0))).length() < 1e-6).collect();
+    let part = chamfer(&block, &long, ChamferSpec::Equal(mm(1.0)), &[]).unwrap().shape;
+    assert_eq!(part.faces().len(), 7);
+    let brep = String::from_utf8(part.to_brep_bytes().unwrap()).unwrap();
+    // The block from `z` under its old top down.
+    let below = |z: f64| {
+        let (t, to) = (5f64.to_radians().tan(), |k: i32| 20f64.powi(k) - z.powi(k));
+        1200.0 * to(1) + 70.0 * t * to(2) + 4.0 * t * t * to(3) / 3.0
+    };
+    for d in [-1.0, -3.0] {
+        let (_, r) = part_with_face_moved(&brep, [20.0, 16.0, 20.0], d).unwrap();
+        let v = r.volume().unwrap() * 1e9;
+        assert!(r.faces().len() == 6 && (v - below(-d)).abs() < 1e-3, "{d} mm: {} faces, {v} mm³, not {}", r.faces().len(), below(-d));
+    }
+    for d in [-0.5, 1.0] {
+        assert_eq!(part_with_face_moved(&brep, [20.0, 16.0, 20.0], d).unwrap().1.faces().len(), 7, "{d} mm");
     }
 }
 
