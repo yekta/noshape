@@ -112,6 +112,12 @@ on all three systems.
   tooltip after 400 ms, the next and the end in the very frame of the hover, nothing half drawn, none for an item the
   pointer left before or only swept over (v0.4.114 fails all of it).
 
+**Two more checks of every candidate's app** (lead, 12-26; qa's scripts `triadcheck.sh` and `tipab.sh`):
+- a triad's arrow pressed and dragged 40 times 0-49 ms after it lights: all 40 must move the part along the arrow. 40
+  more presses 0-49 ms after the pointer arrives, before it need be lit: no fewer right than v0.4.115's 21 of 40;
+- where the host is too busy for the tooltip times above, the candidate and the last good app are filmed in turns, 6
+  films each: only a difference between the two counts.
+
 ## T0 smoke
 
 - Builds the app (`-p noshape`) and the CLI.
