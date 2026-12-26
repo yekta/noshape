@@ -317,7 +317,7 @@ error = "danger.fill"
 radius = "radius.panel"
 shadow = [{ y = 1, blur = 3, color = "black / 8%" }, { y = 8, blur = 24, color = "black / 12%" }]
 tabs = "segmented"
-pad = 12
+pad = "space.sm"
 gap = 8
 bottom = 4
 bleed = 0
@@ -328,8 +328,8 @@ level = "text.secondary"
 
 [form.header]
 height = "size.xl.height"
-left = 12
-right = 12
+left = "form.pad"
+right = "form.pad"
 gap = 6
 fill = "white / 0%"
 line = "white / 0%"
@@ -360,8 +360,8 @@ line = "white / 0%"
 
 [form.foot]
 height = "form.foot.button.height + space.sm + space.sm"
-left = 12
-right = 12
+left = "form.pad"
+right = "form.pad"
 gap = "space.sm"
 track = "grey.200"
 track-off = "border.subtle"
@@ -613,7 +613,7 @@ picks-text = "text.primary"
 check-radius = "radius.xs"
 check-fill = "surface.panel"
 check-line = "border.control"
-check-on = "accent.fill"
+check-on = "action.fill"
 
 [appearance]
 ground = "surface.panel"

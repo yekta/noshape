@@ -302,12 +302,12 @@ pub fn panel(on_close: impl Fn(&mut Window, &mut App) + 'static, cx: &App) -> An
                 .child(
                     div()
                         .id("notifications-more")
-                        .size(px(20.))
+                        .size(noshape_ui::sm(20.))
                         .flex()
                         .items_center()
                         .justify_center()
                         .cursor_pointer()
-                        .rounded(px(noshape_ui::t().radius.control))
+                        .rounded(noshape_ui::sm_corner(3.))
                         .hover(|d| d.bg(pal.row_hover))
                         .text_size(px(14.))
                         .text_color(pal.text_muted)
@@ -323,7 +323,7 @@ pub fn panel(on_close: impl Fn(&mut Window, &mut App) + 'static, cx: &App) -> An
                             crate::os_menu::open_anchored(window.mouse_position(), Anchor::TopRight, menu, window, cx);
                         }),
                 )
-                .child(div().id("notifications-close").size(px(20.)).flex().items_center().justify_center().cursor_pointer().child(crate::ui::glyph("close", 12., pal.text_muted)).on_click(move |_, window, cx| on_close(window, cx))),
+                .child(div().id("notifications-close").size(px(20.)).flex().items_center().justify_center().cursor_pointer().map(noshape_ui::quiet_icon).child(crate::ui::glyph("close", 12., pal.text_muted)).on_click(move |_, window, cx| on_close(window, cx))),
         )
         .child(list)
         .into_any_element()

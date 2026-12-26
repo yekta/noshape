@@ -314,7 +314,7 @@ fn what_makes_room_for_cards_does_nothing_in_classic() {
     let room = || mark_room(div(), 6.).style().margin.right.is_some();
     let field = || line_field(div().h(px(26.)).text_size(px(12.)));
     themes(|_| {
-        assert_eq!(appearance_height(371.), form_height(371.));
+        assert_eq!(appearance_tall(div(), 371.).style().size.height, Some(form_height(371.).into()));
         assert!(toolbar_middle(div()).style().inset.bottom.is_none() && toolbar_banner(div()).style().background.is_none());
         assert!(!round() && !room() && view_shade().is_none() && corner_shade().is_none() && field_frame().is_none());
         assert_eq!((list_end(), pane_margin()), (5., 0.));

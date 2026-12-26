@@ -72,7 +72,10 @@ pub fn appearance_field(cell: Div, focused: bool) -> Div {
     let line = paint(if focused { a().edit } else { a().line });
     match t().field.style {
         FieldStyle::Underlined => cell.h(px(27.)).border_b_1().border_color(line),
-        FieldStyle::Filled => cell.h(px(24.)).mt(px(1.)).rounded(px(t().radius.control)).border_1().border_color(line).bg(paint(t().surface.control)),
+        FieldStyle::Filled => {
+            let step = &t().size.sm;
+            cell.h(px(step.height)).rounded(px(step.radius)).border_1().border_color(line).bg(paint(t().surface.control))
+        }
     }
 }
 
@@ -81,9 +84,9 @@ pub fn appearance_place<E: Styled>(frame: E) -> E {
     if floating() { frame.left(px(t().form.left)).bottom_0() } else { frame.left(px(-5.)).bottom(px(2.)) }
 }
 
-/// The editor's height with `body` px under its header, where its rows and foot take more room than Classic's.
-pub fn appearance_height(body: f32) -> Pixels {
-    form_height(if floating() { body + 8. + t().form.foot.height - APPEARANCE_FOOT } else { body })
+/// The editor with `body` px under its header in Classic; else as high as its rows and foot.
+pub fn appearance_tall<E: Styled>(frame: E, body: f32) -> E {
+    if floating() { frame } else { frame.h(form_height(body)) }
 }
 
 const APPEARANCE_FOOT: f32 = 26.;
@@ -114,11 +117,27 @@ pub fn appearance_code_width(own: f32) -> f32 {
     if floating() { 66. } else { own }
 }
 
+/// The opacity's field, wide enough for "1.00" and its room.
+pub fn appearance_alpha_width(own: f32) -> f32 {
+    if floating() { 40. } else { own }
+}
+
+/// A field with its name before it: Classic's hang from the row's top, else both stand on its middle.
+pub fn appearance_pair(row: Div) -> Div {
+    if floating() { row.items_center() } else { row.items_start() }
+}
+
+/// The name in an [`appearance_pair`].
+pub fn appearance_field_name() -> Div {
+    let name = div().w(px(12.)).flex_none().pl(px(2.));
+    appearance_label(if floating() { name } else { name.pt(px(6.)).h(px(21.)) })
+}
+
 /// The text typed into [`appearance_field`].
 pub fn appearance_input<E: Styled>(input: E) -> E {
     let height = match t().field.style {
         FieldStyle::Underlined => 26.,
-        FieldStyle::Filled => 22.,
+        FieldStyle::Filled => t().size.sm.height - 2. * t().size.border,
     };
     input.h(px(height)).text_size(px(a().text)).text_color(paint(a().ink)).pl(px(3.)).pr(px(2.))
 }

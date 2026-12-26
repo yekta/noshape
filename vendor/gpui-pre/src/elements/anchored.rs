@@ -22,6 +22,7 @@ pub struct Anchored {
     offset: Option<Point<Pixels>>,
     flip_point: Option<Point<Pixels>>,
     flip_floor: Option<Pixels>,
+    edge_room: Pixels,
 }
 
 /// anchored gives you an element that will avoid overflowing the window bounds.
@@ -36,6 +37,7 @@ pub fn anchored() -> Anchored {
         offset: None,
         flip_point: None,
         flip_floor: None,
+        edge_room: px(0.),
     }
 }
 
@@ -99,6 +101,12 @@ impl Anchored {
     /// the other side when it would (a web page's menu stays above its bottom tab bar).
     pub fn flip_floor(mut self, y: Pixels) -> Self {
         self.flip_floor = Some(y);
+        self
+    }
+
+    /// NOSHAPE PATCH (agent design): how far the element stays inside the window's edges.
+    pub fn edge_room(mut self, room: Pixels) -> Self {
+        self.edge_room = room;
         self
     }
 }
@@ -176,7 +184,8 @@ impl Element for Anchored {
         let limits = Bounds {
             origin: Point::default(),
             size: window.viewport_size(),
-        };
+        }
+        .dilate(-self.edge_room);
 
         if self.fit_mode == AnchoredFitMode::SwitchAnchorOrSnap {
             // The side with more room, along each axis (no partial fit test).

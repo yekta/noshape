@@ -131,11 +131,11 @@ impl Render for ShortcutSheet {
         // chips right-aligned in its first 230 px, the action 14 px after.
         // The rows' area: the sheet less its header, tabs and legend.
         let vp_h = window.viewport_size().height;
-        let long = px(rows.len() as f32 * 39. + 21.) > vp_h - px(154. + 55. + 46. + 59.);
+        let long = noshape_ui::lg(39.) * rows.len() as f32 + px(21.) > vp_h - px(154. + 55. + 46. + 59.);
         let body = rows.into_iter().map(|r| {
             h_flex()
                 .w_full()
-                .h(px(39.))
+                .h(noshape_ui::lg(39.))
                 .flex_none()
                 .gap(px(14.))
                 .child(div().w(px(230.)).flex_none().child(keys_el(&r)))
