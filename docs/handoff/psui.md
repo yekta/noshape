@@ -30,41 +30,20 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (12-26 05:03)
+## NOW (12-26 05:23)
 
-- **psui-land1** (worktree psui-uf3, 9 commits): every crate green on ymini (part-studio-ui, app-core, scene, assembly-ui, model-data, drawing, ops, clippy) but drawing-ui's two reds, both now mended: balloon and ordinate undid with Ctrl+Z, which the main window handles, not the drawing (the undo count stayed 2): the TEST was wrong, they undo through the document now. **l1b** (unit psui-l1b, l1b.log) tests drawing-ui and scene once more on ymini and runs land1.sh by itself when green (land1.log: QUEUED <sha>). Landed → tell the lead, release-note lines, ymini agents/psui-uf3 can go. Don't edit psui-uf3 until l1b has ended.
-- **psui-next** (worktree psui-undo): last two commits are WIP: "test prints" and "tests undo through the document, prints out" (keep the second's undo change, drop the DBG lines and the balloon's longer message). Still to do there: red 4 (`a_placed_view_clicked_is_projected_from_next`), then rebase onto main once land1 has landed: jog.rs `ordinate_value_middle` and `dimension_grab` conflict (keep land1's), feel.rs too.
-- vibe2: agents/psui-undo/target deleted. Test runs on the Macs from now on; all2's app builds and takes go to spark (lead): all2.sh's host and paths need changing first.
+**Running by themselves (all logs in /root/psui-scratch):**
+- **psui-land1** (worktree psui-uf3): every crate green on ymini; land1.sh runs its precheck and queues it (land1.log "QUEUED").
+- **The unsteady tooltip row** (lead, first): probe on ymini2, unit psui-tipp, tipp.log (branch psui-tiprow in worktree psui-undo, commit "WIP tip probe", test `zz_tip_probe`: prints dialog, busy, held, name tip and tip after every event, plain, with extra clock after the double-click, with real pauses, and with 64 busy threads).
+  - Read so far: `edit_feature` opens the dialog in the click itself, so the dialog isn't what is late. But `wait_until` moves the test clock 20 ms per 10 ms of real time, so a slow host spends tooltip time inside it, before `clear_tooltip()`.
+  - Cause not proven until the probe has run. Then: mend, run the matrix tests on a Mac, land alone (branch from main), tell the lead.
+- **psui-next2** (rebased onto psui-land1, 10 commits, no WIP left; psui-next kept until it lands): full tests on ymini, unit psui-nx, nx.log. The Projected view test was the TEST's fault: its first click hit the sheet's own second view; now it places above, where the sheet is free.
+- **all2's takes on spark**: ~/tmp/psui/a2 (a2.sh, a2.out; from ~/agents/psui-uf3/src = psui-next2: don't sync it before "A2-DONE"): builds vapp and papp, then v6.lst (162 takes, "SET-DONE v6"), pdv.lst (300 picks, notes in pdv/diff). A take's result is v6/ok/<name>, the log of one that differs v6/<name>.log. They decide edge reach + FLANGE, ASM-TAKES-1223, PICKS-1223, DIALOG-FIELDS-1223, TAKES-1225-SELECT.
+- **Symbol font:** two gtol takes were added to v6.lst; look once at the type list's symbols in their shots.
 
-**FIRST (lead, ~05:45): the unsteady row** "double-click / a quick one shows the name-only tip, a shown one goes" (`the_feature_list_matrix_matches_live_3`, list_feel_tests.rs:372, panics at 2109; quick tip `None` instead of "Extrude 1" at load 60; it cost skasm and core 35 min). Lead: a slow host mustn't change it nor any other row that waits for a tooltip; on top of psui-land1 or before it, whichever lands first. Read so far (nothing changed yet):
-- Hover, tooltip delay and warm window already run on the executor's clock, which the test drives (`wait`, `tooltip_warm`, `row_last_click`); no real-clock read found on this path yet.
-- The name-only tip is drawn only while `self.edit.is_some()` (part_studio/mod.rs:8110) and dropped by a hover change of a row (mod.rs:7896-7912, `ROW_TIP_RELEASE`). `double_click_at` (list_feel_tests.rs:77) waits for `!ui_busy()`, then `wait` runs 1350 ms of test clock, which on a loaded host may pass before the dialog's real background work is done.
-- Suspect, NOT proven: the row reads the tip before the dialog is open. Check first: is the dialog open when the tip is `None` (print `l.editing(cx)`; run it with the machine loaded or an artificial delay in the open). If so: wait for the dialog itself (`wait_until` editing == "Extrude 1") before the test clock starts, in every row that waits for a tip after an opening. If the dialog IS open, look at the hover drop instead, that would be the app's fault.
-- It needs a worktree that l1b isn't syncing: psui-undo is free.
+**Release notes for psui-land1 once it lands:** a balloon's leader end stays where it is dropped, on an edge or inside a face. An ordinate value pulled outwards takes its chain along and lines up by its middle. A selected cutting line keeps its colours under and off the pointer. A small box selection in a Part Studio leaves edges just beyond it. A box begun as a long press loses the next click only when the press was on a part's face or a shown plane. A triad's arrow pressed before it lights is dragged, not the part under it.
 
-### As of 04:26
-
-**Runs:**
-- **dr** (psui-dr, dr.log, vibe2, holds the build slot since ~04:23): drawing-ui 264 green, 4 red (below); "ASM rc" (asm42's copy test, the press tests) and "DRAWING rc" follow.
-- **longp** (psui-longp, longp.log, ymini, running): "ONE rc 0" (box tests green, the mended small box is in part-studio-ui's run), then part-studio-ui, app-core, scene, clippy.
-- **l1m** (psui-l1m, l1m.log): starts by itself on ymini after longp: drawing-ui, assembly-ui, model-data, drawing, clippy, ops of worktree psui-uf3. Mend the reds in psui-uf3 BEFORE longp ends, else it runs with them (stop the unit and start l1m.sh again).
-- all2.sh not started: start it when dr's tests are green (its app builds take vibe2's one build slot).
-
-**The four red drawing tests:**
-1. `an_ordinate_value_pulled_out...`: the 0.525 mm is gone; left is only the test's x tolerance (1e-6, the window's pixels are f32: 3e-6 off): use 1e-3. On psui-land1 too.
-2. `a_dragged_dimension_text_shows_its_x...` (feel.rs ~4535): MY new mend broke it: `text_mid` (drawing_tools.rs) now gives the glyphs' middle for every dimension, a linear one lined up by its box before and matched live. Mend: `text_mid` back to the box's middle; in `dimension_grab` only an ordinate uses the glyphs' middle, of the value PRESSED (`text_mid` takes the group's first text): a pub fn in scene's jog.rs from `ordinate_member_at` + `ordinate_value_middle`. On psui-land1 too (commit "a dragged dimension's value lines up ... by its glyphs' middle"; its subject must then speak of ordinates).
-3. `a_balloons_leader_end_stays...`: after the drop inside the face ONE undo changes nothing: the end is still where it was dropped (121.8, 214.31). Either the drop commits twice or the undo isn't drawn yet: look at session.undo_len() before and after each drop, and at `commit("Move by grip")` in on_mouse_up (~2274). If it commits twice that's a real fault (live: one step each). On psui-land1 too.
-4. `a_placed_view_clicked_is_projected_from_next` (drawing_ui_tests.rs:566, "beside the view just placed: nothing placed"): not read yet; the other two projected tests are green with `projection_chains`. Only on psui-next.
-The radial test is green (it now allows for the pointer lining up with other points).
-
-**Branches (both in order, one commit per change):**
-- **psui-land1** (worktree psui-uf3): balloon, ordinate chain, rows, DRW-SECTMID-CLICK, small box, long press, the glyphs' middle, press before the arrow lights (was c4cae79e98) with its matrix row; both tickets ticked in it. live2 04:17: 48 of 48 presses took the arrow, "safe to build". Land with land1.sh as a unit once reds 1 to 3 are mended and longp + l1m are green; tell the lead (≤5 lines), add release-note lines.
-- **psui-next** (worktree psui-undo, on top of psui-land1): radial value, ordinate middle, Projected view with Insert view's chain, edge reach (4 commits with FLANGE), datum letter, asm42 test, break line, symbol font, and last a "WIP test prints" commit to drop (DBG in drag_sheet). Same code as psui-all3, the tree dr tests. psui-all2/-all3 are only kept until this has landed.
-- After land1's queue: all2.sh (v6 takes and pictures, then pdv: 300 pick takes) for the edge reach, FLANGE, ASM-TAKES-1223; full suites on the Macs, not on vibe2 (lead, 04:16).
-
-**Waits for live2:** second takes of asm-prelit, datumdrag, orddrag3, raddrag2, projnext; and is a note still selected after its text was dragged (asked in the relay; the old take's pictures are gone and the reader doesn't see notes): that is all that's left of TAKE-DRW-LEADER-SELECT.
-
-**Symbol font:** look at it once in the app on spark before landing.
+**Waits for live2:** second takes of datumdrag, orddrag3, raddrag2, projnext; whether a note, balloon number or tolerance stays selected after its text is dragged. asm-prelit is final (96 of 96).
 
 **For tonight's release notes** (one line per change; all of these are on main):
 - Tooltips: the first shows after 0.4 s of rest, the next at once, they go at once, and never two at a time.
