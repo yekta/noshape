@@ -15181,17 +15181,20 @@ fn level_lines(sk: &mut Sketch, c: ConstraintTool, ids: &[EntityId]) {
         let _ = sk.set_point(q, a + if want.dot(d) >= 0.0 { want } else { -want } * d.length());
         return;
     }
-    // Two bare lines' ends: the second's line turns as a whole about the first end onto its level (live
-    // sk544-horizontal-two-points, sk546-drag-horizontal-points: (25.06, 12.18)-(35.02, 20.18) about (15.11, 8.09)).
+    // Two bare lines' ends: the line drawn later turns as a whole about the other's end onto its level, whichever was
+    // picked first (live sk544-horizontal-two-points, sk546-drag-horizontal-points: (25.06, 12.18)-(35.02, 20.18) about
+    // (15.11, 8.09); live2 hm1225-levelpull s449), and a line about a lone point drawn before it (s367).
+    let drawn = |p: EntityId| if lone(p) { Some((p, None)) } else { bare_line(sk, p).map(|[l, s, e]| (l, Some([s, e]))) };
     if let [p, q] = *ids
-        && let (Some([l, ..]), Some([m, s, e])) = (bare_line(sk, p), bare_line(sk, q))
-        && l != m
+        && let (Some(first), Some(second)) = (drawn(p), drawn(q))
+        && first.0 != second.0
+        && let (p, q, Some(ends)) = if first.0 < second.0 { (p, q, second.1) } else { (q, p, first.1) }
         && let (Some(about), Some(at)) = (sk.point(p), sk.point(q))
         && at.distance(about) > 1e-12
     {
         let d = at - about;
         let turn = DVec2::new(d.x, -d.y).normalize().rotate(if want.dot(d) >= 0.0 { want } else { -want });
-        for x in [s, e] {
+        for x in ends {
             if let Some(v) = sk.point(x) {
                 let _ = sk.set_point(x, about + turn.rotate(v - about));
             }
@@ -28263,6 +28266,30 @@ mod tests {
             assert!(solve_after_constraint(&mut sk, c, &[e, p]));
             for (id, at) in [(s, mm(5.16, 5.07)), (e, mm(end[0], end[1])), (p, mm(after[0], after[1])), (q, mm(after[2], after[3]))] {
                 assert!((sk.point(id).unwrap() - at).length() < 0.02e-3, "{c:?} {:?} {at:?}", sk.point(id));
+            }
+        }
+    }
+
+    /// Live2 hm1225-levelpull s41, s287, s367, s449: a line tied level (or plumb) with a line's end or a lone point drawn
+    /// before it turns about that, picked in either order.
+    #[test]
+    fn a_line_levelled_with_a_point_drawn_before_it_turns_about_that() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        for lone in [false, true] {
+            for picked_first in [false, true] {
+                for (c, after) in [(ConstraintTool::Horizontal, [25.8843, 8.1233, 38.3605, 11.5759]), (ConstraintTool::Vertical, [15.1451, 18.8625, 11.6925, 31.3387])] {
+                    let mut sk = Sketch::new();
+                    let still = mm(15.1451, 8.1233);
+                    let p = if lone { sk.add_point(still) } else { let l = sk.add_line(mm(5.2319, 5.0943), still); sk.endpoints(l).unwrap().1 };
+                    let l = sk.add_line(mm(25.0582, 12.2538), mm(35.2467, 20.2393));
+                    let (s, e) = sk.endpoints(l).unwrap();
+                    let picks = if picked_first { [s, p] } else { [p, s] };
+                    assert!(apply_constraint(&mut sk, c, &picks).is_ok());
+                    assert!(solve_after_constraint(&mut sk, c, &picks));
+                    for (id, at) in [(p, still), (s, mm(after[0], after[1])), (e, mm(after[2], after[3]))] {
+                        assert!((sk.point(id).unwrap() - at).length() < 0.01e-3, "{c:?} lone {lone} line first {picked_first}: {:?} {at:?}", sk.point(id));
+                    }
+                }
             }
         }
     }
