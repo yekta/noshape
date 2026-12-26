@@ -30,21 +30,22 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (12-26 03:25)
+## NOW (12-26 03:50)
 
 **Runs (moved from the Macs to vibe2, which was idle; ymini for one):**
 - **all1** (unit psui-all1, /root/psui-scratch/all1.log, vibe2, copy psui-undo): branch **psui-all** = everything below on one base: full tests of part-studio-ui, assembly-ui, drawing-ui, app-core, scene, drawing, ops, then clippy.
 - **all2** (unit psui-all2, all2.log): starts by itself after all1: the ordinate test of the newest commit, the app, then v6/v6.lst (47 takes: drawings, crossing boxes, ASM-TAKES-1223, bs146, my other open tickets) in vibe2's slot; results there in ~/tmp/psui/v6/*.txt. Delete ~/tmp/psui and agents/psui-undo there when it's read.
-- **longp** (unit psui-longp, longp.log, ymini, copy psui-uf3): branch **psui-longpress** 5a1dd56c0f.
+- **longp** (unit psui-longp, longp.log, ymini, copy psui-uf3; second run, the first didn't compile, app-core and scene were green): branch **psui-longpress** 3493ec54bf.
 - spark: r1.sh (r1.lst) and pd-sp.sh still in its queue; the takes that v6 answers can leave r1.lst.
 
-**To land when all1 is green:** branch **psui-land1** in worktree psui-uf3 (6 commits, clean on main): balloon tip, ordinate chain (three takes), their matrix rows, DRW-SECTMID-CLICK, asm42's test, the small crossing box. Start `systemd-run … bash /root/psui-scratch/land1.sh`. Then tick DRW-SECTMID-CLICK, tell the lead.
+**all1 so far:** one red, `a_crossing_box_reaches_a_line_at_its_drawn_width` (my small-box change against an older test's 0.7 px, which no take shows: the takes start their box on the edge, 0.5 px of rounding). Mended on psui-land1 only (test renamed `..._within_its_pixel`), NOT on psui-all, so all1 ends with that one red. The mended test hasn't run yet: run it (part-studio-ui) before landing. v6 plays the fl221 boxes again.
+
+**To land when the rest of all1 is green:** branch **psui-land1** 87d548f809 (6 commits): balloon tip, ordinate chain (three takes), their matrix rows, DRW-SECTMID-CLICK, asm42's test, the small crossing box. Add psui-longpress (cherry-pick) when longp is green: live2's second take of hm1225-longclick is in and final (03:45), it is the rule as written (a part's face or a shown plane's square loses the click, empty space and hidden planes keep it). Check out psui-land1 in worktree psui-uf3 (it stands on psui-longpress now; land1.sh refuses another branch), then `systemd-run … bash /root/psui-scratch/land1.sh`. Then tick DRW-SECTMID-CLICK, tell the lead.
 
 **Written, waits for a second take of live2's:**
-- the lost click outside a sketch (psui-longpress): a press held on a part's face or a shown plane's square (hm1225-longclick t1; t2 decides the odd cell top-a). Lands when longp is green and t2 agrees.
 - an ordinate value's middle goes to the pointer (78c455f164 on psui-all; orddrag3 t1). Not built: live's level pull and 10 px towards the view end 4 to 5 px nearer to the view, reason unknown.
 - a radial value moves 1:1 (1dcb52978c; raddrag2 t1), Projected view goes on without a parent (b6e985a99d; projnext t1).
-- press before the triad's arrow lights (c4cae79e98; live2 records hm1225-asm-prelit on L4).
+- press before the triad's arrow lights (c4cae79e98; hm1225-asm-prelit t1 was recording at 03:41).
 
 **Tickets:** ASM-TAKES-1223: np135 s1 is 0.3 degrees of a turn, about 0.3 px of the pointer, not a rule; the rest wait for v6. bs146-presel s3 is live's reader (same id, another kind). ENCLOSE-ERRORS-AND-EDIT: s29 is read before live's entries were in (s38: 6, as ours). psui-reach (edge reach, FLANGE-EDIT-HISTORY-ERROR) merges into main without a conflict, waits for the pick comparison.
 
