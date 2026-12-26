@@ -1,19 +1,25 @@
-# design: current state (2026-12-26 10:12 UTC)
+# design: current state (2026-12-26 11:07 UTC)
 
-## STATE 2026-12-26 10:12 UTC (newest; wins over what follows)
+## STATE 2026-12-26 11:07 UTC (newest; wins over what follows)
 
-- **10:26: to land is now `fb5229bf35`** (`f65ef48dd7` + one line in os_menu.rs), not `f65ef48dd7` as written below. x2 (ymini2) ended: clippy clean, Part Studio 1456 pass, 2 fail:
-  Classic's tool lists took the theme's border (#d7d7d7 in light) instead of the library's #cccccc (#555555 in dark). Fixed; the two tests run again (x2b.log,
-  ymini2). ring6 is rebuilt from the fixed tree (unit design-ring6, ring6.log) before the replays begin; if a replay started on the old one, only the light
-  cl-tool-menus and cl-tool-menu-keys may differ: play these again. x1 (ymini) is next in its queue and has the fix.
-  For the land: `stack.sh origin/main fb5229bf35`, the last commit folded into the screens (or a seventh). `agent/design-after` = `be9824c6cb`, rebased on it.
-- **Lead 10:23, in work on `agent/design-after`**: list every place that still draws the old look in light and dark, most used first, here; then do them in that
-  order with crates/ui's components, no new sizes or colours; pictures at 200 % after each group, paths to the lead. A finished replay or Mac run goes first.
-  First list, from the code (own 1 px lines or shadows with no crates/ui helper near: 67 places; NOT confirmed in a picture; walk the app next):
-  1 sketch.rs 2, feature_dialog.rs 2, analysis_tools.rs 2, sheet_metal_panel.rs 3, in_context.rs 2, input_propagation.rs, material_panel.rs, view_tools.rs;
-  2 app: workspace.rs 3, os_menu.rs, overlay_labels.rs 2, config_visibility.rs, section_dialog.rs (look), shortcut_sheet.rs, print_setup.rs, graphics_prefs_dialog.rs 2;
-  3 drawing: drawing_inplace.rs 2, drawing_palette.rs 2, drawing_ruler.rs 2; 4 configurations and variables: config_panel.rs 9, assembly_config.rs 4,
-  variable_studio.rs 4, variable_config.rs 2, config_ids.rs; 5 assembly: assembly_mate_dialog.rs, assembly_view.rs, assembly_search.rs.
+- **To land: `fb5229bf35`** (`parked/design-screens`), not `f65ef48dd7` as written below. Both Macs are clean on it (clippy; ui, theme, app-core, start-ui, gallery, assembly,
+  drawing, variable-studio, Part Studio, all menu tests); a test merge with main of 10:59 had no conflicts.
+- **Replays on spark** (unit `design-cmp6`): the first half runs since 11:04, the second comes right after look's plays or itself; results in /root/design-scratch/r1.out and r2.out (`grep "^same"`,
+  "DIFF name.theme NN.png N px"). Read r1 as soon as it is there, fix a real fault at once. Both clean: `stack.sh origin/main fb5229bf35` (six commits), touch -c, chk.sh,
+  cv/table.py, land.sh with vibe2, no need to ask. After 12:30 it goes into the 05:00 cut. Then tell look that `pane_switch` and `take_out` are on main.
+- **Walk through the app** (unit `design-walk`, spark ticket 1798283175498299321.240821, behind both halves): 283 scenes, light and dark, app of `fb5229bf35`, last four pictures of each in
+  spark `~/tmp/design/walk/{light,dark}/<scene>.<n>.png` + `.shapes`; output walk.out. Then copy them to /root/design-scratch/walk and run `oldcol.py walk 100` (colours no token of
+  the theme gives, only inside panels; 17 s for 92 pictures of 200 %) and `tools/ui-parity/shapes.py`: that gives the confirmed list. It resumes if cut.
+- **Where the old look is left (Lead 10:23), most used first.** Checked so far with oldcol.py on 92 pictures of 46 screens at 200 % (an older app, f6d77a8083): no old colour left except
+  the drawing value box's sky-blue focus glow, which the newer branch has mended already. The code list below is therefore much shorter than its 67 places: most of them only draw
+  Classic's line before a crates/ui helper replaces it. Really left, from the code (kitbtn.py: buttons of the old library with no helper; 19):
+  1. sketch: "Edit pattern" in the pattern's right-click menu (done on design-after); 2. drawing: Cancel/OK of the colour dialog and of the panels without a check mark, Done of
+  the custom table picker and of the BOM stack bar (done on design-after); Create Drawing's close (drawing_create.rs:662, 36x32, look at it), "more" of the inspection
+  list (drawing_panels.rs:168), line style's colour (drawing_linestyle.rs:213), sheet scale's arrow (drawing_sheetprops.rs:253); 3. assembly: the check of a rename (done),
+  the eyes of feature, connector and mate rows (assembly_behaviors.rs:2022, assembly_panels.rs:1104, assembly_view.rs:5643; 20 px, on the xs step), reflection's image
+  (assembly_reflection.rs:268); 4. analysis: the surface comb's table (analysis_tools.rs:1698: typed white and shadow). Not yet seen: everything the walk will show.
+- **`agent/design-after` = `38d4ce41c8`** (`parked/design-after`): Material, Change line style, Material's two tabs, the buttons above. Not compiled; syntax and guard pass. Needs a build, the Mac
+  tests of drawing-ui, part-studio-ui and assembly-ui, and a Classic compare of its own (material-*, *linestyle*, sketch pattern menu, drawing colour, custom table).
   Not in the list (look's): Feature Studio, Preferences, Release, empty states, isolate_ui.rs.
 - **To land: `f65ef48dd7`** (`agent/design-screens` = `parked/design-screens` = `frozen`): the screens, six commits. Nothing newer goes in; the replays and the
   Macs check exactly this. All four Classic compares are read (1383 pictures alike, one real fault, fixed: split tools' menu outline in dark).
