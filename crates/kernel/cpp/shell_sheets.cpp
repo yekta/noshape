@@ -78,6 +78,8 @@
 #include <Geom2d_TrimmedCurve.hxx>
 #include <GeomLProp_SLProps.hxx>
 #include <GeomAPI_ProjectPointOnSurf.hxx>
+#include <Geom_ConicalSurface.hxx>
+#include <Geom_CylindricalSurface.hxx>
 #include <Geom_BSplineSurface.hxx>
 #include <Geom_OffsetSurface.hxx>
 #include <Geom_Plane.hxx>
@@ -4454,6 +4456,102 @@ static bool opening_sheets(const TopoDS_Shape& solid, const TopoDS_Face& f, doub
   return true;
 }
 
+// Where a kept face runs on smoothly into a removed one all the way round an edge (`none`: it doesn't), its wall ends in a
+// flat rim, normal to it there: a plane, cylinder or cone round the edge, a circle, from `run` outside the part to `t`
+// inside, in halves.
+static bool ring_at_opening(const TopoDS_Edge& e, const TopoDS_Face& kept, const TopoDS_Face& removed, double run, double t, std::vector<Sheet>& sheets, bool& none)
+{
+  double lo, hi;
+  normals_apart(e, kept, removed, lo, hi);
+  none = hi > 1;
+  if (none)
+    return false;
+  const BRepAdaptor_Curve c(e);
+  if (c.GetType() != GeomAbs_Circle)
+    return false;
+  double                          s0, s1;
+  const occ::handle<Geom2d_Curve> on = BRep_Tool::CurveOnSurface(e, kept, s0, s1);
+  const BRepAdaptor_Surface       k(kept, false);
+  const gp_Ax2                    ax = c.Circle().Position();
+  const double                    r  = c.Circle().Radius();
+  double                          up = 0, out = 0; // the way into the part, along the axis and off it
+  for (int i = 0; i < 8; ++i)
+  {
+    const gp_Pnt2d q = on->Value(s0 + (s1 - s0) * (i + 0.5) / 8);
+    gp_Pnt         p;
+    gp_Vec         du, dv;
+    k.D1(q.X(), q.Y(), p, du, dv);
+    gp_Vec w = du.Crossed(dv);
+    if (w.Magnitude() < 1e-20)
+      return false;
+    w.Normalize();
+    if (kept.Orientation() != TopAbs_REVERSED)
+      w.Reverse();
+    const double u = w.Dot(gp_Vec(ax.Direction())), o = w.Dot(gp_Vec(ax.Location(), p)) / r;
+    if (i > 0 && std::hypot(u - up, o - out) > 1e-4)
+      return false;
+    up = u, out = o;
+  }
+  // (Both its ends on this side of the axis.)
+  const double x0 = out * -run + r < 0 ? -r / out : -run, x1 = out * t + r < 0 ? -r / out : t;
+  occ::handle<Geom_Surface> s;
+  double                    v0 = x0, v1 = x1;
+  if (std::abs(out) < 1e-4)
+    s = new Geom_CylindricalSurface(gp_Ax3(ax), r), v0 = std::min(x0 * up, x1 * up), v1 = std::max(x0 * up, x1 * up);
+  else if (std::abs(up) < 1e-4)
+  {
+    // (A ring of a plane.)
+    const double a = std::min(r + x0 * out, r + x1 * out), b = std::max(r + x0 * out, r + x1 * out);
+    BRepBuilderAPI_MakeFace f(gp_Pln(gp_Ax3(ax)), BRepBuilderAPI_MakeWire(BRepBuilderAPI_MakeEdge(gp_Circ(ax, b)).Edge()).Wire(), true);
+    if (!f.IsDone())
+      return false;
+    if (a > 1e-7)
+      f.Add(TopoDS::Wire(BRepBuilderAPI_MakeWire(BRepBuilderAPI_MakeEdge(gp_Circ(ax, a)).Edge()).Wire().Reversed()));
+    sheets.push_back({f.Face(), kept, 0, true});
+  }
+  else
+  {
+    const double way = up > 0 ? 1 : -1;
+    s                = new Geom_ConicalSurface(gp_Ax3(ax), std::atan(out / up), r);
+    v0 = std::min(x0 * way, x1 * way), v1 = std::max(x0 * way, x1 * way);
+  }
+  const size_t from = s.IsNull() ? sheets.size() - 1 : sheets.size();
+  for (int h = 0; h < 2 && !s.IsNull(); ++h)
+  {
+    const BRepBuilderAPI_MakeFace f(s, M_PI * h, M_PI * (h + 1), v0, v1, 1e-9);
+    if (!f.IsDone())
+      return false;
+    sheets.push_back({f.Face(), kept, 0, true});
+  }
+  // (Its way out: off the removed face.)
+  TopoDS_Edge er;
+  for (TopExp_Explorer x(removed, TopAbs_EDGE); x.More(); x.Next())
+    if (x.Current().IsSame(e))
+      er = TopoDS::Edge(x.Current());
+  const BRepAdaptor_Surface rs(removed);
+  double                    r0, r1;
+  const gp_Pnt2d            q = BRep_Tool::CurveOnSurface(e, removed, r0, r1)->Value(0.5 * (s0 + s1));
+  gp_Pnt                    p;
+  gp_Vec                    du, dv, d1;
+  rs.D1(q.X(), q.Y(), p, du, dv);
+  const gp_Vec n = du.Crossed(dv) * (removed.Orientation() == TopAbs_REVERSED ? -1 : 1);
+  c.D1(0.5 * (s0 + s1), p, d1);
+  const gp_Vec into = n.Crossed(d1) * (er.Orientation() == TopAbs_REVERSED ? -1 : 1);
+  if (into.Magnitude() < 1e-20)
+    return false;
+  for (size_t i = from; i < sheets.size(); ++i)
+  {
+    double u, v;
+    if (s.IsNull())
+      ElSLib::Parameters(gp_Pln(gp_Ax3(ax)), p, u, v);
+    else
+      ElSLib::CylinderParameters(gp_Ax3(ax), r, p, u, v), v = 0;
+    BRepAdaptor_Surface(sheets[i].face, false).D1(u, v, p, du, dv);
+    sheets[i].outward = du.Crossed(dv).Dot(into) > 0 ? -1 : 1;
+  }
+  return true;
+}
+
 static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& removed, double t, TopoDS_Shape& result, occ::handle<BRepTools_History>& history,
                       std::vector<std::pair<TopoDS_Shape, TopoDS_Shape>>& faces, std::string& why, bool folding, bool less, Tried& tried)
 {
@@ -4850,6 +4948,14 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
         wall.outward = eu.Crossed(ev).Dot(into) > 0 ? -1 : 1;
       }
       sheets.push_back(wall);
+      continue;
+    }
+    if ((at[0] < 0) != (at[1] < 0))
+    {
+      const Kept& K = faces_kept[(size_t)std::max(at[0], at[1])];
+      bool        none;
+      if (!ring_at_opening(e, K.face, TopoDS::Face(at[0] >= 0 ? ef.FindFromIndex(i).Last() : ef.FindFromIndex(i).First()), run, t, sheets, none) && !none)
+        return why = "a smooth ring at the opening not round", broke_at({&K});
       continue;
     }
     if (at[0] < 0 || at[1] < 0 || !smooth_somewhere(e, faces_kept[(size_t)at[0]].face, faces_kept[(size_t)at[1]].face, 8))
@@ -5654,9 +5760,21 @@ bool shell_by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>&
   // quicker, come first; after them the second try is made even with all the sheets there.)
   const bool folding = which == SheetTry::Folding;
   Tried      tried;
+  // (A surface OCCT throws on, one that isn't smooth or has no normal somewhere, is none this way builds.)
+  const auto by = [&](bool leave) {
+    try
+    {
+      return by_sheets(solid, removed, t, result, history, faces, why, folding, leave, tried);
+    }
+    catch (const Standard_Failure& e)
+    {
+      why = std::string("threw ") + e.GetMessageString(), tried.settled = true;
+      return false;
+    }
+  };
   if (folding || left.all)
   {
-    if (by_sheets(solid, removed, t, result, history, faces, why, folding, false, tried))
+    if (by(false))
       return true;
     left = {tried.waits, tried.waits || !tried.settled, {}};
     if (tried.waits || tried.settled)
@@ -5681,7 +5799,7 @@ bool shell_by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>&
       return false;
     }
   }
-  const bool ok = by_sheets(solid, removed, t, result, history, faces, why, folding, true, tried);
+  const bool ok = by(true);
   left          = {false, tried.waits, tried.dead};
   return ok;
 }
