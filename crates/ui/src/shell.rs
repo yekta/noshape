@@ -53,6 +53,16 @@ pub fn side_body<E: Styled>(body: E) -> E {
     if floating() { body.bg(paint(t().surface.panel)).rounded_r(px(t().radius.panel)) } else { body }
 }
 
+/// The header of a [`side_panel`]: the card's edge is its only line, its name stands as far in as the panel's rows.
+pub fn side_header<E: Styled>(header: E) -> E {
+    if floating() { header.border_t(px(0.)).border_b(px(0.)).pl(px(10.)).pr(px(6.)) } else { header }
+}
+
+/// The footer of a [`side_panel`], of the card's own colour.
+pub fn side_footer<E: Styled>(footer: E) -> E {
+    if floating() { footer.border_t(px(0.)).border_b(px(0.)).bg(gpui_kit::transparent_black()) } else { footer }
+}
+
 /// The pane that takes a studio's list's place while versions are compared: a card of its own beside the [`side_panel`].
 pub fn compare_pane<E: Styled>(pane: E) -> E {
     if !floating() {
@@ -71,6 +81,20 @@ pub fn studio_sheet<E: Styled>(sheet: E) -> E {
     sheet.ml(px(left)).mr(px(t.shell.side)).p(px(t.space.xs)).bg(paint(t.surface.panel)).rounded(px(t.radius.panel)).shadow(shadow(|s| &s.panel))
 }
 
+/// A file or another page without a toolbar: on a [`studio_sheet`], `page` filling it.
+pub fn file_sheet(page: AnyElement) -> AnyElement {
+    if !floating() {
+        return page;
+    }
+    let sheet = studio_sheet(div().flex().flex_col().flex_1().min_h_0()).child(page);
+    div().size_full().flex().flex_col().bg(paint(t().surface.app)).child(sheet).into_any_element()
+}
+
+/// The room of a page's own [`toolbar_card`], where no studio gives it one.
+pub fn page_toolbar(bar: impl IntoElement) -> AnyElement {
+    if floating() { toolbar_slot(div()).child(bar).into_any_element() } else { bar.into_any_element() }
+}
+
 /// Whether the toolbar runs over the [`rail`] too, which then starts below it (nothing stands between them).
 pub fn set_toolbar_over_rail(over: bool) {
     OVER_RAIL.with(|c| c.set(over && floating()));
@@ -84,6 +108,11 @@ fn toolbar_over_rail() -> bool {
 pub fn rail_column(joined: bool) -> Div {
     let top = if toolbar_over_rail() { t().shell.toolbar } else { 0. };
     div().relative().h_full().flex_none().pt(px(top)).children(rail_card(joined, top))
+}
+
+/// The room a [`toolbar_card`] keeps beside itself, where it doesn't run from edge to edge.
+pub fn toolbar_sides() -> f32 {
+    if floating() { 2. * t().shell.side } else { 0. }
 }
 
 /// The room of a [`toolbar_card`]'s view at the top of a studio.
@@ -160,7 +189,7 @@ pub fn rail() -> Div {
         // and out of reach: two columns share the gap between them.
         let width = t.shell.rail - t.shell.side;
         let beside = (width - t.shell.rail_button) / 2.;
-        return rail.flex_wrap().overflow_hidden().w(px(width)).px(px(beside)).gap_x(px(2. * beside)).ml(px(t.shell.side)).pt(px(t.space.sm)).gap_y(px(t.space.xxs));
+        return rail.flex_wrap().overflow_hidden().w(px(width)).px(px(beside)).gap_x(px(2. * beside)).ml(px(t.shell.side)).pt(px(t.space.sm)).gap_y(px(t.space.xs));
     }
     let border = px(t.size.border);
     rail.w(px(t.shell.rail)).pt(px(t.space.xxs)).gap(px(t.space.xs)).bg(paint(t.shell.rail_fill)).border_color(paint(t.border.subtle)).border_r(border).border_t(border)
@@ -195,7 +224,28 @@ pub fn strip(strip: Div) -> Div {
     if !floating() {
         return strip.pt(px(t.size.border)).mr(px(-t.size.border));
     }
-    strip.mr(px(t.shell.side)).p(px(t.space.xs)).gap(px(t.space.xxs)).rounded(px(t.radius.panel)).bg(paint(t.surface.panel)).shadow(shadow(|s| &s.panel))
+    strip.mr(px(t.shell.side)).p(px(t.space.xs)).gap(px(t.space.xxs)).rounded(px(t.radius.md + t.space.xs)).bg(paint(t.surface.panel)).shadow(shadow(|s| &s.panel))
+}
+
+/// A studio's own [`strip`], of `cells` buttons centred on the work area, `right` from its edge.
+pub fn edge_strip(strip: Div, cells: usize, right: f32) -> Div {
+    if !floating() {
+        return strip;
+    }
+    let t = t();
+    let (pad, gap, n) = (t.space.xs, t.space.xxs, cells as f32);
+    let height = n * t.size.control + (n - 1.) * gap + 2. * pad;
+    strip.joined().mt(px(-height / 2.)).right(px(right + t.shell.side)).p(px(pad)).gap(px(gap)).rounded(px(t.radius.panel)).bg(paint(t.surface.panel)).shadow(shadow(|s| &s.panel))
+}
+
+/// A button of an [`edge_strip`] that has its own size, line and hover.
+pub fn edge_cell<E: Styled>(cell: E, on: bool) -> E {
+    if !floating() {
+        return cell;
+    }
+    let t = t();
+    let fill = if on { paint(t.shell.rail_on) } else { gpui_kit::transparent_black() };
+    cell.size(px(t.size.control)).mt_0().border_0().rounded(px(t.radius.control)).bg(fill)
 }
 
 /// A button of the [`strip`]: `any` of its panels is open, `on` this one's.
@@ -262,9 +312,21 @@ pub fn corner_tools(bar: Stateful<Div>) -> Stateful<Div> {
     let t = t();
     let bar = bar.absolute().bottom_0().flex().items_center().joined();
     if floating() {
-        return bar.right(px(t.shell.side)).p(px(t.space.xs)).gap(px(t.space.xxs)).rounded(px(t.radius.panel)).bg(paint(t.surface.panel)).shadow(shadow(|s| &s.panel));
+        return bar.right(px(t.shell.side)).p(px(t.space.xs)).gap(px(t.space.xxs)).rounded(px(t.radius.md + t.space.xs)).bg(paint(t.surface.panel)).shadow(shadow(|s| &s.panel));
     }
     bar.right_0().h(px(30.)).px(px(5.)).gap(px(5.)).bg(paint(t.surface.panel).opacity(0.75))
+}
+
+/// The [`corner_tools`] of a view with a single button there.
+pub fn corner_tool(cell: Stateful<Div>) -> Stateful<Div> {
+    if floating() { corner_tools(cell) } else { cell.absolute().right_0().bottom_0() }
+}
+
+/// The shadow of the [`corner_tool`] of a view that clips it, for under that view: what falls below the view shows.
+pub fn corner_shade() -> Option<Div> {
+    let t = t();
+    let side = px(t.size.md.height + 2. * t.space.xs);
+    floating().then(|| div().absolute().bottom_0().right(px(t.shell.side)).size(side).rounded(px(t.radius.panel)).shadow(shadow(|s| &s.panel)))
 }
 
 /// The measured values that lead the [`corner_tools`].
@@ -281,7 +343,7 @@ pub fn corner_values_alone(values: Div) -> Div {
         return values;
     }
     let t = t();
-    values.h(px(30. + 2. * t.space.xs)).right(px(120. + t.space.xs)).px(px(t.space.md)).rounded(px(t.radius.panel)).bg(paint(t.surface.panel)).shadow(shadow(|s| &s.panel))
+    values.h(px(t.size.md.height + 2. * t.space.xs)).right(px(t.shell.side + 3. * t.size.md.height + 2. * (t.space.xxs + t.space.xs) + t.space.sm)).px(px(t.space.md)).rounded(px(t.radius.md + t.space.xs)).bg(paint(t.surface.panel)).shadow(shadow(|s| &s.panel))
 }
 
 /// The Features or instance list beside the [`rail`].
@@ -297,13 +359,41 @@ pub fn list_panel() -> Div {
     if side_panel_open() { list.rounded_l(radius) } else { list.border_l(px(t.size.border)) }
 }
 
+/// A group of fields at the top of the [`list_panel`], with room between them and around the line that ends it.
+pub fn list_group(group: Div) -> Div {
+    let t = t();
+    if floating() { group.gap(px(t.space.xs)).pb(px(t.space.sm)).mb(px(t.space.sm)) } else { group }
+}
+
+/// What a row of the [`list_panel`] keeps free at its end; in a list with room of its own, nothing.
+pub fn list_end() -> f32 {
+    if floating() { 0. } else { 5. }
+}
+
+/// The shadows of the cards around the 3D view, laid over the view, which covers them: at its left the list or the
+/// [`rail`], over it the toolbar.
+pub fn view_shade() -> Option<Div> {
+    let t = t();
+    let reach = 4. * t.radius.panel;
+    let card = || div().absolute().rounded(px(t.radius.panel)).shadow(shadow(|s| &s.panel));
+    floating().then(|| {
+        div()
+            .absolute()
+            .inset_0()
+            .overflow_hidden()
+            .child(card().top_0().bottom_0().left(px(-reach)).w(px(reach)))
+            .child(card().left(px(-reach)).right(px(t.shell.side)).top(px(-t.shell.gap - reach)).h(px(reach)))
+    })
+}
+
 /// The document's tabs under the 3D view.
 pub fn tab_bar() -> Div {
     let t = t();
     line(t.shell.tab.gap).joined().relative().w_full().min_w_0().flex_none().h(px(t.shell.tabs)).bg(ground_fill(paint(t.shell.tabs_fill)))
 }
 
-/// A button beside the document's tabs, as tall and round as they are; `open` while what it opens shows. Classic keeps the
+/// A button beside the document's tabs: a click lands on the bar's whole height, its fill is as tall and round as they
+/// are; `open` while what it opens shows. Classic keeps the
 /// screen's own cell.
 pub fn tab_bar_button(cell: Button, open: bool, cx: &App) -> Button {
     if !floating() {
@@ -313,7 +403,7 @@ pub fn tab_bar_button(cell: Button, open: bool, cx: &App) -> Button {
     let pressed = paint(t.state.pressed);
     let fill = if open { pressed } else { gpui_kit::transparent_black() };
     let look = ButtonCustomVariant::new(cx).color(fill).hover(if open { pressed } else { paint(t.state.hover) }).active(pressed).shadow(false);
-    cell.custom(look).w(px(tab.height)).h(px(tab.height)).rounded(px(tab.radius))
+    tab_cell(cell.custom(look).w(px(tab.height + 2. * f32::from(crate::apart(0.)))).h(px(t.shell.tabs)))
 }
 
 /// [`tab_bar_button`] under the [`rail`], in line with its buttons.
@@ -323,7 +413,7 @@ pub fn rail_foot_button(cell: Button, open: bool, cx: &App) -> Button {
     }
     let shell = &t().shell;
     let beside = (shell.rail - shell.side - shell.tab.height) / 2.;
-    tab_bar_button(cell, open, cx).ml(px(shell.side + beside)).my(px(shell.tab.top))
+    tab_bar_button(cell, open, cx).ml(px(shell.side + beside - f32::from(crate::apart(0.))))
 }
 
 /// One of the document's tabs; `on` is the one shown.
@@ -333,10 +423,26 @@ pub fn document_tab(tab: Stateful<Div>, on: bool) -> Stateful<Div> {
     let tab = tab.bg(paint(if on { look.on } else { look.fill })).text_color(paint(if on { look.on_text } else { look.text })).text_size(px(t.font.size.body)).shadow(layers(if on { &look.on_shadow } else { &look.shadow }));
     if floating() {
         let hover = paint(t.state.hover);
-        return tab.h(px(look.height)).mt(px(look.top)).rounded(px(look.radius)).when(!on, |d| d.hover(move |d| d.bg(hover)));
+        return tab.h(px(look.height)).self_start().mt(px(look.top)).rounded(px(look.radius)).when(!on, |d| d.hover(move |d| d.bg(hover)));
     }
     let tab = tab.h(px(if on { look.height + t.size.border } else { look.height })).rounded_b(px(look.radius));
     if on { tab.child(div().absolute().left_0().right_0().bottom_0().h(px(t.size.focus_ring)).bg(paint(look.on_line))) } else { tab }
+}
+
+/// A button beside the document's tabs: its fill is as high and as round as theirs.
+pub fn tab_cell<E: Styled>(cell: E) -> E {
+    let look = &t().shell;
+    if floating() { cell.shape_inset(crate::apart(0.), px((look.tabs - look.tab.height) / 2.)).rounded(px(look.tab.radius)) } else { cell }
+}
+
+/// A document tab that follows the pointer along the bar.
+pub fn tab_ghost(ghost: Div) -> Div {
+    if !floating() {
+        return ghost;
+    }
+    let t = t();
+    let look = &t.shell.tab;
+    ghost.h(px(look.height)).mt(px(look.top)).rounded(px(look.radius)).bg(paint(look.on)).text_color(paint(look.on_text)).shadow(shadow(|s| &s.popup))
 }
 
 /// The app's name in the bar at the top.
@@ -373,4 +479,14 @@ pub fn notice_prompt<E: Styled>(card: E) -> E {
 
 fn toned<E: Styled>(card: E, tone: &NoticeTone) -> E {
     card.bg(paint(tone.fill)).border(px(t().size.border)).border_color(paint(tone.line)).text_color(paint(tone.text))
+}
+
+/// A group of the toolbar while it is customized: raised so that its handle fits into the toolbar's card.
+pub fn custom_group<E: Styled>(group: E) -> E {
+    if floating() { group.top(px(-5.)).rounded_t(px(t().radius.control)) } else { group }
+}
+
+/// The handle under a [`custom_group`].
+pub fn custom_handle<E: Styled>(handle: E) -> E {
+    if floating() { handle.rounded_b(px(t().radius.control)) } else { handle }
 }

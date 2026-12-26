@@ -1,6 +1,6 @@
-use crate::{floating, form_tab, form_tabs, medium, paint, t};
+use crate::{floating, form_foot, form_height, form_tab, form_tabs, medium, paint, t};
 use gpui_kit::prelude::FluentBuilder as _;
-use gpui_kit::{Div, Hsla, IntoElement, ParentElement as _, Pixels, Stateful, Styled, div, px};
+use gpui_kit::{Div, Hsla, InteractiveElement as _, IntoElement, ParentElement as _, Pixels, Stateful, Styled, div, px};
 use noshape_theme::{AppearanceLook, Color, FieldStyle, TabStyle};
 
 fn a() -> &'static AppearanceLook {
@@ -76,6 +76,44 @@ pub fn appearance_field(cell: Div, focused: bool) -> Div {
     }
 }
 
+/// The editor at the graphics area's bottom left, opened from the parts list. Classic: live's place over the list's edge.
+pub fn appearance_place<E: Styled>(frame: E) -> E {
+    if floating() { frame.left(px(t().form.left)).bottom_0() } else { frame.left(px(-5.)).bottom(px(2.)) }
+}
+
+/// The editor's height with `body` px under its header, where its rows and foot take more room than Classic's.
+pub fn appearance_height(body: f32) -> Pixels {
+    form_height(if floating() { body + 8. + t().form.foot.height - APPEARANCE_FOOT } else { body })
+}
+
+const APPEARANCE_FOOT: f32 = 26.;
+
+/// The editor's last row, its help at the end.
+pub fn appearance_foot() -> Div {
+    let foot = if floating() { form_foot(0.) } else { div().flex().items_center().flex_none().h(px(APPEARANCE_FOOT)).pr(px(4.)) };
+    foot.justify_end()
+}
+
+/// The row of the chosen colour, a gap below the swatches.
+pub fn appearance_colour_row(row: Div) -> Div {
+    if floating() { row.mt(px(4.)) } else { row }
+}
+
+/// The row of the colour's code, from the swatches' left edge to their right one.
+pub fn appearance_code_row(row: Div) -> Div {
+    if floating() { row.pl(px(3.)) } else { row }
+}
+
+/// After each field of [`appearance_code_row`] and the A slider's.
+pub fn appearance_field_gap() -> Pixels {
+    px(if floating() { 3. } else { 4. })
+}
+
+/// The code's own field in [`appearance_code_row`].
+pub fn appearance_code_width(own: f32) -> f32 {
+    if floating() { 66. } else { own }
+}
+
 /// The text typed into [`appearance_field`].
 pub fn appearance_input<E: Styled>(input: E) -> E {
     let height = match t().field.style {
@@ -114,4 +152,27 @@ pub fn appearance_add() -> Div {
 /// A picked face's name, and the sign that lets go of it.
 pub fn appearance_pick() -> (Hsla, Hsla) {
     (paint(a().pick), paint(a().cross))
+}
+
+/// A line of the Appearances panel, `on` while its part is selected: a row like the lists', without Classic's grid.
+pub fn swatch_row(row: Stateful<Div>, on: bool) -> Stateful<Div> {
+    if !floating() {
+        return row;
+    }
+    let row = crate::list_item(row.border(px(0.)).h(px(t().size.control)).bg(gpui_kit::transparent_black()));
+    if on { row.bg(paint(t().state.selected)) } else { row.hover(|d| d.bg(paint(t().row.hover))) }
+}
+
+/// A part of a [`swatch_row`]: the name, or what stands around the colour.
+pub fn swatch_cell<E: Styled>(cell: E) -> E {
+    if !floating() {
+        return cell;
+    }
+    let t = t();
+    cell.h_full().border(px(0.)).bg(gpui_kit::transparent_black()).px(px(t.space.sm)).py(px(t.space.xs)).text_size(px(t.font.size.body)).font_weight(gpui_kit::FontWeight::NORMAL)
+}
+
+/// How many faces a [`swatch_row`] colours.
+pub fn swatch_count(count: Div) -> Div {
+    if floating() { count.w_auto().flex_1().border_color(gpui_kit::transparent_black()).text_color(paint(t().text.secondary)) } else { count }
 }

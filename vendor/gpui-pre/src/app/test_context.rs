@@ -1040,6 +1040,16 @@ impl VisualTestContext {
         })
     }
 
+    /// NOSHAPE PATCH (agent design): the areas of the last frame the pointer can be on, in window pixels.
+    pub fn pointer_areas(&mut self) -> Vec<Bounds<Pixels>> {
+        self.update(|window, _| window.rendered_frame.hitboxes.iter().map(|h| h.bounds.intersect(&h.content_mask.bounds)).collect())
+    }
+
+    /// NOSHAPE PATCH (agent design): the name and place of everything in the last frame with a debug selector.
+    pub fn named_areas(&mut self) -> Vec<(String, Bounds<Pixels>)> {
+        self.update(|window, _| window.rendered_frame.debug_bounds.iter().map(|(n, b)| (n.to_string(), *b)).collect())
+    }
+
     /// Draw an element to the window. Useful for simulating events or actions
     pub fn draw<E>(
         &mut self,

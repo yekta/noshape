@@ -9,6 +9,7 @@
 //! A test crate must name this crate (`use noshape_ui_test_support as _;` under `cfg(test)`) to link it.
 
 pub mod bench;
+pub mod ruler;
 pub mod tips;
 
 /// Runs `test` of the test module `module` in a process of its own for the new light theme and for the dark one (the look

@@ -254,7 +254,7 @@ impl DateTimeField {
                         .flex()
                         .items_center()
                         .justify_center()
-                        .rounded(px(noshape_ui::t().radius.control))
+                        .rounded(px(noshape_ui::t().radius.control)).map(|d| noshape_ui::icon_square(d, 28., 24.))
                         .cursor_pointer()
                         .when(!inside, |d| d.text_color(pal.text_muted))
                         .when(chosen == Some(date), |d| d.bg(pal.accent).text_color(gpui_kit::rgb(0xffffff)))
@@ -365,7 +365,7 @@ impl Render for DateTimeField {
                         cx.notify();
                     })),
             )
-            .children(calendar.map(|c| div().absolute().top(px(34.)).left_0().child(deferred(anchored().child(c)).with_priority(101))))
+            .children(calendar.map(|c| crate::ui::popup_under(34.).child(deferred(anchored().child(c)).with_priority(101))))
     }
 }
 

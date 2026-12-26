@@ -67,7 +67,7 @@ fn ring(corner: f32) -> Div {
 
 fn switch(on: bool, focused: bool, state: State) -> Div {
     let t = t();
-    let height = t.size.icon;
+    let height = t.size.xs.height;
     let knob = height - 2. * t.space.xxs;
     let (track, dot) = match (on, state) {
         (true, State::Hover | State::Pressed) => (t.action.hover, t.action.text),

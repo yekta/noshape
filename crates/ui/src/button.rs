@@ -123,6 +123,12 @@ pub fn off_label<E: Styled>(label: E, off: bool, classic: f32) -> E {
     }
 }
 
+/// A main button a screen draws itself, that has nothing to do while `off` (see [`off_button`]).
+pub fn off_main<E: Styled>(button: E, off: bool, classic: f32) -> E {
+    let button = if off && crate::floating() { button.bg(paint(t().button.off)) } else { button };
+    off_label(button, off, classic)
+}
+
 /// The box, switch or icon in an [`off_label`], paler than its text; Classic dims the whole.
 pub fn off_mark<E: Styled>(mark: E, off: bool) -> E {
     if off && crate::floating() { mark.opacity(t().opacity.disabled) } else { mark }
@@ -138,7 +144,7 @@ pub fn icon_button(id: impl Into<ElementId>, icon: impl IntoElement, kind: Kind,
 pub fn page_icon_button(id: impl Into<ElementId>, icon: impl IntoElement, on: bool, size: f32) -> Button {
     let t = t();
     let fills = Fills { pressed: t.tool.on, ..fills(Kind::Ghost) };
-    filled(id, Kind::Ghost, if on { State::On } else { State::Idle }, t.state.hover, fills).size(px(size)).rounded(px(t.tool.page_radius)).child(icon)
+    filled(id, Kind::Ghost, if on { State::On } else { State::Idle }, t.state.hover, fills).size(crate::md(size)).rounded(px(t.tool.page_radius)).child(icon)
 }
 
 /// A toolbar button's look: no fill at rest, a running tool filled.
@@ -185,7 +191,10 @@ pub fn sketch_split_tool_button(id: impl Into<ElementId>, icon: impl IntoElement
 
 fn split_tool(id: impl Into<ElementId>, icon: impl IntoElement, state: State, on_hover: Color) -> Button {
     let t = t();
-    tool_with(id, state, on_hover).w(px(t.size.control)).rounded(px(0.)).rounded_l(px(t.radius.control)).child(icon_of(icon, state))
+    let tool = tool_with(id, state, on_hover).w(px(t.size.control)).rounded(px(0.)).rounded_l(px(t.radius.control));
+    // A picked tool is a whole shape of its own; its arrow has no fill to join.
+    let tool = if crate::floating() && state == State::On { tool.rounded(px(t.radius.control)) } else { tool };
+    tool.child(icon_of(icon, state))
 }
 
 /// The arrow beside a split tool.

@@ -5693,9 +5693,8 @@ impl Render for FeatureDialog {
                 // (dom/dialog-extrude-new): the frame ends 24.5 px under the
                 // list (22 px slider row + 2.5): 20 px after our 4 px body
                 // padding, its controls on the same line.
-                noshape_ui::form_foot()
+                noshape_ui::form_foot(if sketch { 0. } else { 2. })
                     .when(sketch, |d| d.min_h(px(25.)))
-                    .when(!sketch, |d| d.pt(px(2.)))
                     .text_size(px(13.33))
                     .text_color(pal.text_muted)
                     // Preview slider: before (left) to after (right) the feature.

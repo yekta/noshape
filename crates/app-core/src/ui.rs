@@ -187,7 +187,8 @@ pub fn tooltip(text: impl Into<SharedString>) -> impl Fn(&mut Window, &mut App) 
 fn tip_text(window: &Window, text: &str, el: impl IntoElement) -> Div {
     let t = noshape_ui::t();
     let max = t.tooltip.width - 2. * t.tooltip.side;
-    div().debug_selector(|| "tip-text".into()).when(text_width(window, text, t.font.size.label) > max, |d| d.w(px(max))).child(el)
+    let line = t.size.sm.height - t.tooltip.top - t.tooltip.bottom;
+    div().debug_selector(|| "tip-text".into()).when(noshape_ui::floating(), |d| d.line_height(px(line))).when(text_width(window, text, t.font.size.label) > max, |d| d.w(px(max))).child(el)
 }
 
 /// A tip's text as live's HTML draws it: a run of spaces as one ("…properly:  A parameter…", "…500000.  Current…";
@@ -996,7 +997,7 @@ pub fn search_tools_box(id: impl Into<ElementId>, open: bool, keys: bool) -> Sta
             .when_some(w, |d, w| if floating { d.min_w(px(w)) } else { d.w(px(w)) })
             .px(px(if floating { noshape_ui::t().space.xs } else { 2. }))
             .min_w(px(17.))
-            .h(px(19.))
+            .h(noshape_ui::xs(19.))
             .flex()
             .items_center()
             .justify_center()
@@ -1037,7 +1038,7 @@ pub fn undo_redo_actions(state: (bool, bool), cx: &App) -> AnyElement {
         with_tooltip(
             SharedString::from(format!("tt-{id}")),
             SharedString::from(tip),
-            crate::ui_script::mark(tool_button(SharedString::from(format!("tb-{id}")), icon, false, cx), move || name.into()).w(px(TOOL_CELL)).h(px(TOOL_CELL)).opacity(if enabled { 1.0 } else { 0.4 }).when(!enabled, |b| b.cursor(CursorStyle::OperationNotAllowed)).on_click(move |_, window, cx| {
+            crate::ui_script::mark(tool_button(SharedString::from(format!("tb-{id}")), icon, false, cx), move || name.into()).w(px(TOOL_CELL)).h(px(TOOL_CELL)).opacity(if enabled { 1.0 } else { noshape_ui::faded(0.4) }).when(!enabled, |b| b.cursor(CursorStyle::OperationNotAllowed)).on_click(move |_, window, cx| {
                 if enabled {
                     window.dispatch_action(action.boxed_clone(), cx);
                 }
@@ -1068,7 +1069,7 @@ pub fn undo_redo_with(doc: &Entity<crate::doc_model::DocModel>, cell: f32, tips:
         .child(with_tooltip(
             "tt-undo",
             undo_tip,
-            crate::ui_script::mark(tool_button("tb-undo", "undo", false, cx), || "button:Undo".into()).w(px(cell)).h(px(cell)).opacity(if can_undo { 1.0 } else { 0.4 }).when(!can_undo, |b| b.cursor(CursorStyle::OperationNotAllowed)).on_click(move |_, _, cx| {
+            crate::ui_script::mark(tool_button("tb-undo", "undo", false, cx), || "button:Undo".into()).w(px(cell)).h(px(cell)).opacity(if can_undo { 1.0 } else { noshape_ui::faded(0.4) }).when(!can_undo, |b| b.cursor(CursorStyle::OperationNotAllowed)).on_click(move |_, _, cx| {
                 if can_undo {
                     d1.update(cx, |d, cx| d.undo(cx));
                 }
@@ -1077,7 +1078,7 @@ pub fn undo_redo_with(doc: &Entity<crate::doc_model::DocModel>, cell: f32, tips:
         .child(with_tooltip(
             "tt-redo",
             redo_tip,
-            crate::ui_script::mark(tool_button("tb-redo", "redo", false, cx), || "button:Redo".into()).w(px(cell)).h(px(cell)).opacity(if can_redo { 1.0 } else { 0.4 }).when(!can_redo, |b| b.cursor(CursorStyle::OperationNotAllowed)).on_click(move |_, _, cx| {
+            crate::ui_script::mark(tool_button("tb-redo", "redo", false, cx), || "button:Redo".into()).w(px(cell)).h(px(cell)).opacity(if can_redo { 1.0 } else { noshape_ui::faded(0.4) }).when(!can_redo, |b| b.cursor(CursorStyle::OperationNotAllowed)).on_click(move |_, _, cx| {
                 if can_redo {
                     d2.update(cx, |d, cx| d.redo(cx));
                 }
@@ -1135,16 +1136,35 @@ pub fn tree_row(id: impl Into<ElementId>, selected: bool) -> Stateful<Div> {
 /// A tree icon: 17 px at 0.8 opacity in a 20 px cell (§3.4).
 pub fn tree_icon(name: &str, dim: bool, cx: &App) -> Div {
     // Live (part-studio/495): dimmed (hidden) rows' icons at 0.5.
-    div().w(px(20.)).flex_none().flex().items_center().justify_center().opacity(if dim { 0.5 } else { 0.8 }).child(assets::icon(name, LIST_ICON, cx))
+    div().w(px(20.)).flex_none().flex().items_center().justify_center().opacity(if dim { noshape_ui::faded(0.5) } else { 0.8 }).child(assets::icon(name, LIST_ICON, cx))
+}
+
+/// How far a list icon's mark ends before the icon's box does: the name keeps the same distance from it as from an icon.
+const MARK_IN: f32 = 2.;
+
+/// The yellow triangle over a list icon whose feature has a warning. Classic: live's place (part-studio 2071, 2458).
+pub fn warning_mark(cx: &App) -> Div {
+    let left = if noshape_ui::floating() { 6. } else { 9. };
+    div().absolute().left(px(left)).top(px(8.)).child(assets::icon("list-warning-overlay", 12., cx))
 }
 
 /// The mark over a list icon of a sketch that isn't fully defined. Classic: Onshape's 12 px blue disc, `at` that place.
 pub fn underdefined_mark(at: gpui_kit::Point<Pixels>, cx: &App) -> Div {
     let mark = div().absolute();
     if noshape_ui::floating() {
-        return mark.right_0().bottom_0().child(noshape_ui::open_mark());
+        return mark.right(px(MARK_IN)).bottom_0().child(noshape_ui::open_mark());
     }
     mark.left(at.x).top(at.y).child(assets::icon("list-underdefined-overlay", 12., cx))
+}
+
+/// The mark at the lower right of a list icon in error; `out`: how far the icon's box ends before the mark does.
+/// Classic: live's 10 px red "!" disc, 4 px out.
+pub fn error_mark(out: f32, cx: &App) -> Div {
+    let mark = div().absolute();
+    if noshape_ui::floating() {
+        return mark.right(px(MARK_IN - out)).bottom(px(-3.)).child(noshape_ui::error_mark());
+    }
+    mark.right(px(-4.)).bottom(px(-4.)).child(assets::icon("error", 10., cx))
 }
 
 /// Collapsible caret (▾/▸) in a 16 px column (§4.11).
@@ -1206,13 +1226,19 @@ fn fold_glyph(open: bool) -> Svg {
 /// (dialogs/*-01-open, dark/dk-978). GPUI applies opacity per primitive, which
 /// would tint the light ✓, so light uses the blended colour instead.
 pub fn disabled_accept<E: Styled>(e: E) -> E {
-    if gpui_kit::hex_theme_active() { e.opacity(0.2) } else { e.bg(gpui_kit::rgb(0xcce9cc)) }
+    if gpui_kit::hex_theme_active() { e.opacity(noshape_ui::faded(0.2)) } else { e.bg(gpui_kit::rgb(0xcce9cc)) }
 }
 
 /// The box a popup list hangs from: its parent's bottom edge, out of the flow, so opening the list moves nothing.
 /// (A zero-height box in the flow still takes its column's gap: Depth's `#` list pushed the rows below 2 px down.)
 pub fn popup_anchor() -> Div {
-    div().absolute().left_0().right_0().top_full().h_0()
+    div().absolute().left_0().right_0().top_full().mt(noshape_ui::menu_gap(0.)).h_0()
+}
+
+/// The box a popup hangs from under the button it shares its parent with, in line with its left edge; Classic hangs it
+/// `own` px under the parent's top.
+pub fn popup_under(own: f32) -> Div {
+    if noshape_ui::floating() { popup_anchor() } else { div().absolute().top(px(own)).left_0() }
 }
 
 /// A single-color glyph (chevrons, carets): an app icon drawn as a mask
@@ -1541,8 +1567,8 @@ impl Render for RightSplitDrag {
 /// `panel` with its splitter: a 4 px hit zone at its left edge (`panel`
 /// must be positioned). `inset` is what the panel draws left of its content
 /// width (a gutter, a border).
-pub fn right_resizable<E: InteractiveElement + ParentElement>(panel: E, inset: f32) -> E {
-    panel
+pub fn right_resizable<E: InteractiveElement + ParentElement + Styled>(panel: E, inset: f32) -> E {
+    noshape_ui::pane_round(panel)
         .child(
             div()
                 .id("right-splitter")
@@ -1667,7 +1693,8 @@ pub fn name_pill_on(name: SharedString, offset: Point<Pixels>, bg: Rgba) -> Div 
                 .bg(bg)
                 .text_size(px(14.))
                 .font_weight(noshape_ui::bold())
-                .text_color(noshape_ui::on_accent(gpui_kit::rgb_static(0xffffff)))
+                .text_color(gpui_kit::rgb_static(0xffffff))
+                .map(noshape_ui::drag_pill)
                 .child(name),
         )
         .child(canvas(|_, _, _| {}, |_, _, window, _| window.set_window_cursor_style(CursorStyle::ClosedHand)).absolute().size_0())
