@@ -9830,6 +9830,42 @@ static bool build_fillet_bounded(BRepFilletAPI_MakeFillet& mk)
   return !work.w.hit && mk.IsDone();
 }
 
+// valid_changed of a finished blend `r` of `sc.shape` as it will be back at the part's own scale: only its new faces are
+// scaled back and checked.
+static bool valid_finished(const Scaled& sc, const TopoDS_Shape& r)
+{
+  const KernelTimer timer("blend.final_check");
+  if (sc.to.IsNull())
+    return valid_changed(sc.shape, r);
+  if (r.IsNull() || !closed_and_oriented(r))
+    return false;
+  ShapeIMap old;
+  TopExp::MapShapes(sc.shape, TopAbs_FACE, old);
+  TopoDS_Compound changed;
+  BRep_Builder    B;
+  B.MakeCompound(changed);
+  int n = 0;
+  for (TopExp_Explorer e(r, TopAbs_FACE); e.More(); e.Next())
+    if (!old.Contains(e.Current()))
+    {
+      B.Add(changed, e.Current());
+      ++n;
+    }
+  if (n == 0)
+    return true;
+  gp_Trsf t;
+  t.SetScale(gp_Pnt(0, 0, 0), 1.0 / sc.factor);
+  const TopoDS_Shape back = BRepBuilderAPI_Transform(changed, t, true).Shape();
+  BudgetHold hold;
+  return BRepCheck_Analyzer(back, true, n > 16).IsValid();
+}
+
+static void note_invalid_blend(const char* what, const char* where)
+{
+  if (std::getenv("NOSHAPE_BLEND_DEBUG"))
+    std::fprintf(stderr, "invalid %s %s\n", what, where);
+}
+
 OpOut scaled_blend(const TopoDS_Shape& input, bool checked, double size, const char* what,
                    const MakeBuild& make, bool step_beside = false, const std::function<bool(bool)>& hopeless = {})
 {
@@ -9886,7 +9922,11 @@ OpOut scaled_blend(const TopoDS_Shape& input, bool checked, double size, const c
       // 0.8 mm: corners 0.4 mm off the floor they end on, 1.14 mm tolerance, which every later Boolean of ours declines).
       if ((std::isfinite(tighten_new_tolerances(input, r, accurate(input))) || !loose_vertices_overlap(input, r)) &&
           new_vertex_tolerance(input, r) <= size)
-        return as_is.finish(r, h);
+      {
+        if (valid_finished(as_is, r) || !valid_shape(input))
+          return as_is.finish(r, h);
+        note_invalid_blend(what, "as it is, finished");
+      }
     }
   }
   const KernelTimer timer("blend.scaled");
@@ -9894,9 +9934,26 @@ OpOut scaled_blend(const TopoDS_Shape& input, bool checked, double size, const c
   auto [r, h] = checked_blend(sc.shape, make(sc), checked, size * sc.factor, what, checked && sc.factor == 1.0 && as_is_failed, hopeless);
   if (checked)
   {
-    const KernelTimer timer("blend.scaled.finish");
-    finish_blend_faces(sc.shape, r, h);
-    join_split_lines(sc.shape, r, h);
+    const TopoDS_Shape built   = r;
+    const HHist        built_h = h;
+    {
+      const KernelTimer timer("blend.scaled.finish");
+      finish_blend_faces(sc.shape, r, h);
+      join_split_lines(sc.shape, r, h);
+    }
+    // (Its checks are at the working scale, before the finish: a boss's foot arc's round left a wall crossing itself,
+    // FILLET-FOOT-ONE-SIDE. An invalid part's blend stays as it is.)
+    if (!valid_finished(sc, r) && valid_shape(input))
+    {
+      note_invalid_blend(what, "finished at the working scale");
+      if (!valid_finished(sc, built))
+      {
+        note_invalid_blend(what, "as built too");
+        fail_op(std::string(what) + " failed");
+      }
+      r = built;
+      h = built_h;
+    }
   }
   return sc.finish(r, h);
 }
