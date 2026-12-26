@@ -1,9 +1,17 @@
-# design: current state (2026-12-26 11:07 UTC)
+# design: current state (2026-12-26 11:21 UTC)
 
 ## STATE 2026-12-26 11:07 UTC (newest; wins over what follows)
 
 - **To land: `fb5229bf35`** (`parked/design-screens`), not `f65ef48dd7` as written below. Both Macs are clean on it (clippy; ui, theme, app-core, start-ui, gallery, assembly,
   drawing, variable-studio, Part Studio, all menu tests); a test merge with main of 10:59 had no conflicts.
+- **11:21: first replay half read: 625 of 685 pictures alike, two things to mend before the land, on `fb5229bf35`** (r1.out; crops in /root/design-scratch/x3):
+  1. cl-tool-menu-keys 11, 12 (light and dark): a letter typed while a split tool's menu is open closes it; before, it stayed open. Cause: os_menu.rs:1054, OsMenu's shortcut rule,
+     which the old library menus of tools didn't have. Mend: `if !this.page && !this.tools && ...`, with a test (letter leaves a tools menu open), then play the scene again.
+  2. cs62-tolerance 07 to 22 (light and dark): the Deviation row and everything under it in Constrained surface stand 1 px higher (Optimize's row unchanged). Not found yet: the base
+     app lnew is 96343dbcfd, older than the branch's base 97a749f391, so look first whether main did it (git log 96343dbcfd..97a749f391 on feature_dialog.rs, surface.rs, vendor),
+     then the diff of feature_dialog.rs around the group header (3396, 3764).
+  The rest is no fault: carets (1x16), one pixel in insert-dxf, sketch-text-bold-italic 04, 06, 33 (the 3D view still turning after n and f). cfg29-sml-variable-per-row was stopped by its
+  90 s limit in both themes: play it again alone. The three assembly scenes with the first zoom are alike now.
 - **Replays on spark** (unit `design-cmp6`): the first half runs since 11:04, the second comes right after look's plays or itself; results in /root/design-scratch/r1.out and r2.out (`grep "^same"`,
   "DIFF name.theme NN.png N px"). Read r1 as soon as it is there, fix a real fault at once. Both clean: `stack.sh origin/main fb5229bf35` (six commits), touch -c, chk.sh,
   cv/table.py, land.sh with vibe2, no need to ask. After 12:30 it goes into the 05:00 cut. Then tell look that `pane_switch` and `take_out` are on main.
