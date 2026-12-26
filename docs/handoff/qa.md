@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-26 18:50)
+# QA handoff (agent qa; current state only, updated 2026-12-26 19:55)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,7 +7,17 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (2026-12-26 18:50 UTC)
+## RESUME HERE (2026-12-26 19:55 UTC)
+
+**The lead's order of 19:40:** 1. finish dark (r4) and 1280 x 800 (small), with the window's right edge; faults to their owners at once. 2. The look switch is on main (`63ff2eb39a`):
+Classic's full comparison on the first green with it, and the switch New to Classic and back with a sketch, a dialog, a drawing and an assembly open, and after a restart. 3. No dividing line
+may touch its card's edge: design measures all screens itself (its handoff 19:47), history and compare are look's; mine to report: other places only. 4. Round 1 from 22:00.
+| running for 2 | unit | result |
+|---|---|---|
+| waits for that green, copies the app to vibe2, then Classic's 168 takes (lookv4.sh) | qa-switchgreen | alerts "qa cut switch", suites/oldlook/<sha8>.txt |
+| then restart.py (Preferences by clicks, six starts) and switch.py (six open states: states and pictures after New and back) | qa-afterswitch | vibe2 newlook/afterswitch.log |
+Dark mode on and off in an open sketch (app of eee70cc0): states the same, the picture afterwards the same to the pixel. Dividers in light (newlook/lines.py, 88 pictures): the line between
+the rail and the list touches the card's top and bottom in every studio; design's list has to hold it.
 
 **v0.4.117 is out since 17:03 and checked, all three systems fine** (all paths under /root/qa-scratch): the release's own checks and restarts green; fresh install, updates from v0.4.115 and v0.4.116, sketch and extrude in the installed app, saved and reopened: 9 of 9, films in compat/rel-0.4.117-evidence/films; Windows updates to it 139 of 139 (compat/win117-updates.txt); no feature Ok before and in error now, 195 documents; tooltips 432 to 483 ms; Fillet menu's corners parallel (rel117/fillet-0.4.117-light-200-crop.png). On waking: `date -u`, `tail -n +3417 /tmp/lead/qa-alerts | cut -c1-250`, keep one `bash bin/wait5.sh` waiting.
 
