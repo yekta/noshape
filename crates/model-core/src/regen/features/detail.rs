@@ -280,6 +280,16 @@ impl TangentLinks {
         self.edge_faces.get(a).zip(self.edge_faces.get(b)).is_some_and(|(fa, fb)| fa.iter().any(|f| fb.contains(f)))
     }
 
+    /// An edge between two pieces of one cylinder, plane or the like (a boss's wall and the plate's round end below it):
+    /// live has one face there and no edge, so no chain runs along it.
+    fn within_a_surface(&self, ei: usize) -> bool {
+        let Some([a, b]) = self.edge_faces.get(ei).map(Vec::as_slice) else { return false };
+        let (Some(a), Some(b)) = (self.faces.get(*a as usize), self.faces.get(*b as usize)) else { return false };
+        self.convexity(ei) == 0
+            && matches!(a.face_surface(), Ok(k::Surface::Plane(_) | k::Surface::Cylinder { .. } | k::Surface::Cone { .. } | k::Surface::Sphere { .. } | k::Surface::Torus { .. }))
+            && crate::regen::context::same_surface(a, b)
+    }
+
     /// A convex and a concave edge of one face: folded back on each other at a vertex, the face between them a sliver.
     fn sliver(&self, a: usize, b: usize) -> bool {
         self.cut_slivers && self.share_a_face(a, b) && self.convexity(a) * self.convexity(b) < 0
@@ -310,6 +320,7 @@ impl TangentLinks {
         for v in e.vertices() {
             let Some(vi) = self.shape.index_of(&v, ShapeType::Vertex) else { continue };
             let Ok(p) = self.vertices[vi].vertex_point() else { continue };
+            let found = out.len();
             for &o in self.vertex_edges.get(vi).map(|x| x.as_slice()).unwrap_or(&[]) {
                 let o = o as usize;
                 // (A fillet's chain: only edges between two faces, not one a face runs on both sides of.)
@@ -320,9 +331,18 @@ impl TangentLinks {
                     && let Some(x) = self.edges.get(o)
                     && leaving(e, p).iter().any(|t1| leaving(x, p).iter().any(|t2| t1.dot(*t2) < -0.9998 || (t1.dot(*t2) > 0.9998 && !self.sliver(ei, o))))
                     && (self.any_convexity || self.convexity(ei) * self.convexity(o) >= 0)
+                    && !self.within_a_surface(o)
                 {
                     out.push(o);
                 }
+            }
+            // (Where an edge of its own kind goes straight on, not into one of the other kind as well: a plate's side
+            // touching a boss runs on along the side, never into the boss's foot arc, live hm1226-boss-edges.)
+            let c = self.convexity(ei);
+            let onward = |o: usize| self.edges.get(o).is_some_and(|x| leaving(e, p).iter().any(|t1| leaving(x, p).iter().any(|t2| t1.dot(*t2) < -0.9998)));
+            if c != 0 && out[found..].iter().any(|&o| self.convexity(o) == c && onward(o)) {
+                let at = out.split_off(found);
+                out.extend(at.into_iter().filter(|&o| self.convexity(o) != -c));
             }
         }
         out
@@ -1342,6 +1362,10 @@ fn fillet_in(ev: &mut EvalCtx, how: FilletTry, did: &mut FilletDid) -> FResult<(
         if special.is_none() && !width && !ev.bool("allowEdgeOverflow") && overflows(&body.shape, &edges, radius) {
             let spec = super::blend_section::BlendSpec { cliff: true, ..unpropagated(radius) };
             super::blend_section::section_blend(ev, bi, &edges, &spec)?;
+            continue;
+        }
+        // Beside a boss's wall the side is tangent to: the round stops at that wall, where OCCT's runs on into the boss.
+        if !width && !super::wall_touch::touched_walls(&body.shape, &chain).is_empty() && super::blend_section::section_blend(ev, bi, &chain, &unpropagated(radius)).is_ok() {
             continue;
         }
         if stops {

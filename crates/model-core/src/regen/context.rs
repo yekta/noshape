@@ -66,7 +66,7 @@ pub fn vertex_key(shape: &Shape, i: usize) -> GeoKey {
 
 /// Whether faces `a` and `b` lie on the same surface (analytic ones compared within 0.1 µm and 1e-7 rad; two free-form
 /// ones count as the same, a kind changed as not).
-fn same_surface(a: &Shape, b: &Shape) -> bool {
+pub(crate) fn same_surface(a: &Shape, b: &Shape) -> bool {
     use noshape_kernel::Surface as S;
     const TOL: f64 = 1e-7;
     let (Ok(x), Ok(y)) = (a.face_surface(), b.face_surface()) else { return true };
