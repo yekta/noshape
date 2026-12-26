@@ -3310,6 +3310,39 @@ fn oversize_fillets_like_onshape() {
     }
 }
 
+/// Live ue470-point-on-front: R12 rounds of both 40 mm bottom edges of a 60 x 40 x 10 block, wider than the walls beside
+/// them, stay clear of each other on the 60 mm face, so each runs past its wall as one alone does (24000 less twice
+/// 1231.643). Where the two also cross, live fails (the 40 x 20 x 10 block's long edges at 10.5 mm).
+#[test]
+fn two_rounds_wider_than_their_walls_build_while_they_stay_apart() {
+    let mut base = T::new();
+    base.block(60.0, 40.0, 10.0);
+    let bottom = |i: &noshape_kernel::EdgeInfo| i.start.z.abs() < 1e-9 && i.end.z.abs() < 1e-9;
+    let ends = base.edges_where(|i| bottom(i) && (i.start.x - i.end.x).abs() < 1e-9);
+    let long = base.edges_where(|i| bottom(i) && (i.start.y - i.end.y).abs() < 1e-9);
+    assert_eq!((ends.len(), long.len()), (2, 2));
+    let cases: [(&str, &Vec<Reference>, &str, Option<f64>); 4] = [
+        ("ends R12", &ends, "12 mm", Some(24000.0 - 2463.2869)),
+        ("ends R9", &ends, "9 mm", Some(24000.0 - 80.0 * 81.0 * (1.0 - std::f64::consts::FRAC_PI_4))),
+        ("long R12", &long, "12 mm", Some(24000.0 - 2463.2869 * 1.5)),
+        ("long R21", &long, "21 mm", None),
+    ];
+    let mut bad = Vec::new();
+    for (what, edges, size, want) in cases {
+        let mut t = base.fork();
+        let f = t.fillet(edges.clone(), size);
+        let (st, msg, v) = status(&mut t, f);
+        let right = match want {
+            Some(want) => st == FeatureStatus::Ok && (v - want).abs() < 2e-3,
+            None => st == FeatureStatus::Error && (v - 24000.0).abs() < 1e-3,
+        };
+        if !right {
+            bad.push(format!("{what}: {st:?} {msg:?} {v:.4} mm3, not {want:?}"));
+        }
+    }
+    assert!(bad.is_empty(), "{}", bad.join("\n"));
+}
+
 /// Live core mirror-top-pinch-1201: on a 20 mm high plate, R20 rounds of the back bottom edge and the right top edge
 /// cross at the unfilleted corner between them, "Overlapping fillets." (with the back top edge too), the plate left as
 /// it was; the back bottom edge alone rolls up to the top edge.
