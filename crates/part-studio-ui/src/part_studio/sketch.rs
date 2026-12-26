@@ -3699,6 +3699,7 @@ impl PartStudioView {
         // one is the tool's: the box goes with the tool.
         let leave_dimension = self.dim_input.is_some() && (leave || self.ui.dim_box_typed) && self.sketch.as_ref().is_some_and(|s| s.tool == Tool::Dimension && s.dim_edit.is_some());
         let drew = self.sketch.as_ref().is_some_and(|s| s.tool.draws());
+        let had_dimension = self.sketch.as_ref().is_some_and(|s| s.tool == Tool::Dimension);
         let had_tool = self.sketch.as_ref().is_some_and(|s| s.tool != Tool::Select);
         let dim_picks = self.sketch.as_ref().filter(|s| s.tool == Tool::Dimension).map(|s| s.tool_picks()).unwrap_or_default();
         let under = self.ui.sketch_gpu_hover.and_then(|(_, id)| self.sketch_entity_of_pick(id?)).filter(|e| dim_picks.contains(e));
@@ -3707,6 +3708,11 @@ impl PartStudioView {
         // (live2 hms1215-line-h-iso s109).
         if drew && self.sketch.as_ref().is_some_and(|s| !s.tool.draws()) {
             self.viewport.update(cx, |v, _| v.say_hover_again());
+        }
+        // (A plane's line a Dimension took as its second pick, no dimension placed, goes with the Escape: it was
+        // nearer than an ellipse there at the next Dimension, live sketch-dim-ellipse-axes s17.)
+        if had_dimension {
+            self.with_sketch(cx, |_, data| crate::sketch_mode::prune_reference_only(data));
         }
         if cancelled && mid_shape {
             // (The hidden point of a first click on a model corner goes with the shape.)

@@ -915,12 +915,13 @@ fn a_stall_as_a_drag_starts_keeps_the_next_click(cx: &mut TestAppContext) {
 
 /// The constraints a take's clicks give are live's. hm1217-dimreach-c1: a grid of circles, then one between each two of a
 /// row, which takes its row neighbour's level (s73's nothing from the circle above it, three circles old). ue470 s102: a
-/// chain closed level onto the block's edge it started on is HORIZONTAL and on the edge.
+/// chain closed level onto the block's edge it started on is HORIZONTAL and on the edge. sketch-dim-ellipse-axes s18: a
+/// Dimension tried from an ellipse to a plane and escaped leaves nothing the next one could take for the ellipse.
 #[gpui::test]
 fn a_takes_clicks_give_lives_constraints(cx: &mut TestAppContext) {
     let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/ui-parity");
     let starts: Value = serde_json::from_str(&std::fs::read_to_string(dir.join("starts.json")).unwrap()).unwrap();
-    for (take, at) in [("hm1217-dimreach-c1--t1", &[58, 66, 70, 74, 78][..]), ("ue470-delete-right-redraw", &[96, 99, 102])] {
+    for (take, at) in [("hm1217-dimreach-c1--t1", &[58, 66, 70, 74, 78][..]), ("ue470-delete-right-redraw", &[96, 99, 102]), ("sketch-dim-ellipse-axes", &[17, 18, 19])] {
         let read = |f: String| -> Value { serde_json::from_str(&std::fs::read_to_string(dir.join(f)).unwrap()).unwrap() };
         let mut scenario = read(format!("{take}.json"));
         scenario["steps"].as_array_mut().unwrap().truncate(at[at.len() - 1]);
