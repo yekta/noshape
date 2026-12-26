@@ -2107,6 +2107,17 @@ pub fn region_profile_with(s: &SketchResult, region: &noshape_sketch::regions::R
     let bb = region.outer.bbox();
     let mut holes_m: Vec<_> = region.holes.iter().map(merge).flat_map(split_slits).filter(|h| !h.is_empty() && area(h).abs() > 1e-9 * (bb.max - bb.min).length_squared()).collect();
     let pieces = split_slits(outer_m.clone());
+    if std::env::var_os("NOSHAPE_SLIT_DEBUG").is_some() { // TEMP
+        for (w, l) in std::iter::once(("outer", &region.outer)).chain(region.holes.iter().map(|h| ("hole", h))) {
+            let m = merge(l);
+            eprintln!("{w} {} segments, merged {}, split {:?}", l.segments.len(), m.len(), split_slits(m.clone()).iter().map(|p| (p.len(), area(p))).take(6).collect::<Vec<_>>());
+            if w == "hole" {
+                for (g, e) in lp_pairs(l).into_iter().take(9) {
+                    eprintln!("   {e} {:?} {:?} {:?} {}", g.start(), g.point_at(0.5), g.end(), matches!(g, noshape_sketch::regions::ProfileSegment::Arc { .. }));
+                }
+            }
+        }
+    }
     if pieces.len() > 1 || pieces.first().is_some_and(|p| p.len() != outer_m.len()) {
         let mut pieces: Vec<_> = pieces.into_iter().filter(|p| !p.is_empty()).collect();
         pieces.sort_by(|a, b| area(b).abs().total_cmp(&area(a).abs()));
@@ -2170,6 +2181,10 @@ fn whole_closed(mut out: Vec<(noshape_sketch::regions::ProfileSegment, u32)>) ->
         out = vec![(full, e)];
     }
     out
+}
+
+fn lp_pairs(l: &noshape_sketch::regions::ProfileLoop) -> Vec<(noshape_sketch::regions::ProfileSegment, u32)> { // TEMP
+    l.segments.iter().cloned().zip(l.sources.iter().map(|s| s.entity.0)).collect()
 }
 
 /// Whether `b` is the line or arc `a` run the other way.

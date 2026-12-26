@@ -256,3 +256,20 @@ fn a_side_through_a_drilled_holes_axis_moved() {
     assert!(r.is_valid() && r.faces().len() == s.faces().len());
     assert!((vol_mm3(&r) - want).abs() < 1e-3, "{} mm3, not {want}", vol_mm3(&r));
 }
+
+/// The flat end of a round boss under a round bar, moved out: four faces meet at its corners, which part in two (a rim
+/// and the bar's edge apart). Sliding the corners along with the plane is no answer: 5 mm off the edges that stay, it
+/// passed as valid with too little added (asm-scissor-lift 404ddb's Move face 1).
+#[test]
+fn a_boss_end_moved_off_the_corners_of_four_faces() {
+    let bar = make_cylinder(&Plane::from_normal(mm(-59.0, 0.0, 14.0), DVec3::X), 14.0 * MM, 118.0 * MM, std::f64::consts::TAU).unwrap();
+    let boss = |z: f64| {
+        let b = make_cylinder(&Plane::from_normal(mm(0.0, 0.0, z), DVec3::Z), 14.0 * MM, (14.0 - z) * MM, std::f64::consts::TAU).unwrap();
+        fuse(&bar, &b).unwrap().shape
+    };
+    let s = boss(0.0);
+    let end = face_at(&s, |c| c.z.abs() < 1e-9);
+    let Ok(r) = tweak_faces(&s, std::slice::from_ref(&end), &Transform::Matrix(glam::DMat4::from_translation(mm(0.0, 0.0, -5.0)))) else { return };
+    let want = vol_mm3(&boss(-5.0));
+    assert!((vol_mm3(&r.shape) / want - 1.0).abs() < 1e-6, "{} mm3, not {want}", vol_mm3(&r.shape));
+}

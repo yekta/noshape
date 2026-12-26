@@ -18645,6 +18645,29 @@ public:
       const double lo = std::min(u1, u2), hi = std::max(u1, u2), m = 0.1 * (hi - lo) + 1e-6;
       curves.Bind(e, new Geom_TrimmedCurve(c, std::max(lo - m, c->FirstParameter()), std::min(hi + m, c->LastParameter())));
     }
+    // A corner that would have to part in two (a plane moved off the corner where four faces meet: a drive bar's round end)
+    // can't go along the edges that stay.
+    for (int i = 1; i <= ef.Extent(); ++i)
+    {
+      const TopoDS_Edge& e = TopoDS::Edge(ef.FindKey(i));
+      if (curves.IsBound(e) || BRep_Tool::Degenerated(e)
+          || std::all_of(ef(i).begin(), ef(i).end(), [&](const TopoDS_Shape& f) { return is_moved(f); }))
+        continue;
+      double                        f0, l0;
+      const occ::handle<Geom_Curve> c = BRep_Tool::Curve(e, f0, l0);
+      if (c.IsNull())
+        continue;
+      for (const TopoDS_Vertex& v : {TopExp::FirstVertex(e), TopExp::LastVertex(e)})
+      {
+        if (v.IsNull() || !points.IsBound(v))
+          continue;
+        const gp_Pnt                q = points(v);
+        GeomAPI_ProjectPointOnCurve pp(q, c);
+        const double off = pp.NbPoints() > 0 ? pp.LowerDistance() : std::min(q.Distance(c->Value(f0)), q.Distance(c->Value(l0)));
+        if (off > std::max(1e-7, 2 * std::max(BRep_Tool::Tolerance(v), BRep_Tool::Tolerance(e))))
+          return fail("a corner leaves an edge that stays");
+      }
+    }
   }
   void fail(const char* w)
   {
