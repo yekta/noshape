@@ -525,6 +525,39 @@ bool RustMemoryWatch::over() { return t_rust_over; }
 
 size_t RustMemoryWatch::budget_mb() { return memory_budget() >> 20; }
 
+thread_local size_t t_memory_limit = 0;
+
+// The process's memory as the system charges it: on a Mac also what it compressed, which isn't resident.
+static size_t charged_bytes()
+{
+#if defined(__APPLE__)
+  task_vm_info_data_t    info;
+  mach_msg_type_number_t n = TASK_VM_INFO_COUNT;
+  if (task_info(mach_task_self(), TASK_VM_INFO, (task_info_t)&info, &n) == KERN_SUCCESS)
+    return (size_t)info.phys_footprint;
+#endif
+  return resident_bytes();
+}
+
+void watch_memory(Deadline& d, const Deadline* outer)
+{
+  static const size_t half = (size_t)(physical_memory_mb() / 2) << 20;
+  const size_t        most = half > 0 ? std::min(half, memory_budget()) : memory_budget();
+  d.memory_start           = outer != nullptr && outer->memory_start > 0 ? outer->memory_start : charged_bytes();
+  d.memory_limit           = t_memory_limit > 0 ? t_memory_limit : most;
+}
+
+// The indicator's memory budget is only looked at between OCCT's pairs: one pair of a Shell's slabs filled 10 GB
+// (SHELL-NUTS-MEMORY). Looked at five times a second, by whichever thread comes first.
+bool over_time_limited_memory(Deadline& d, double now)
+{
+  double next = d.memory_next.load(std::memory_order_relaxed);
+  if (d.memory_start == 0 || now < next || !d.memory_next.compare_exchange_strong(next, now + 0.2))
+    return false;
+  const size_t has = charged_bytes();
+  return has > d.memory_start && has - d.memory_start > d.memory_limit;
+}
+
 extern "C" int noshape_should_break()
 {
   if (work_step() || budget_spent())
@@ -559,6 +592,11 @@ extern "C" int noshape_should_break()
   if (now < next)
     return 0;
   next = now + 1e-3;
+  if (over_time_limited_memory(*d, now))
+  {
+    d->hit.store(true);
+    return 1;
+  }
   const PoolContext* const job = t_pool_clock;
   const double             at  = job != nullptr && job->deadline == d ? std::max(deadline_now(*d), job->cpu0 + (now - job->wall0)) : deadline_now(*d);
   if (at > d->at)

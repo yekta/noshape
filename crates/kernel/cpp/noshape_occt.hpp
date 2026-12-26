@@ -222,6 +222,11 @@ struct Deadline
 {
   double            at = 0;
   std::atomic<bool> hit{false};
+  // The process's memory where the budget began, how far it may grow from there, and when to look at it next: past
+  // it the operation ends as at `at` (over_time_limited_memory).
+  size_t              memory_start = 0;
+  size_t              memory_limit = 0;
+  std::atomic<double> memory_next{0};
 #ifdef __linux__
   clockid_t clock = CLOCK_MONOTONIC;
 #elif defined(NOSHAPE_THREAD_CLOCK)
@@ -235,6 +240,11 @@ void use_thread_clock(Deadline& d);
 void release_thread_clock(Deadline& d);
 #endif
 extern thread_local Deadline* t_deadline;
+// `d`'s memory watched from now on, or from where an enclosing budget began.
+void watch_memory(Deadline& d, const Deadline* outer);
+bool over_time_limited_memory(Deadline& d, double now);
+// Another limit in bytes for this thread's next budgets (0: the usual one), for a test.
+extern thread_local size_t t_memory_limit;
 // The feature being regenerated's record that a time budget ran out in it (kernel::with_budget_scope). Once set,
 // every later stop check of the feature says stop and budgeted ops fail at once: the feature fails as without a
 // fallback, never another route quietly succeeding past a budget (docs/TESTS.md "Budgets").
@@ -380,6 +390,7 @@ int run_budgeted(double cpu_seconds, F&& f)
   Deadline d;
   d.clock               = this_thread_cpu_clock();
   d.at                  = thread_cpu_seconds() + cpu_seconds;
+  watch_memory(d, nullptr);
   t_deadline            = &d;
   budget_limit          = d.at + std::max(0.1, 0.5 * cpu_seconds);
   budget_cancel         = thread_cancel_flag();
@@ -439,6 +450,7 @@ int run_budgeted(double cpu_seconds, F&& f)
   const bool   by_outer   = outer != nullptr && outer_left <= cpu_seconds;
   if (by_outer)
     d.at -= cpu_seconds - outer_left;
+  watch_memory(d, outer);
   t_deadline = &d;
   try
   {
