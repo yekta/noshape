@@ -30,54 +30,39 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (12-26 15:53)
+## NOW (12-26 16:56)
 
-**psui-land1 is landing itself (16:23):** nxg and nxh are both green (assembly-ui 330, part-studio-ui 1460 with the new strip rule, drawing-ui 270, clippy clean); unit psui-land9 is in land.sh's precheck (land9.log). The fallback psui-land10 stops by itself then.
+**psui-land1 is on main (4efc77b2f3 to b00932c2e1, 16:46)**, reported to the lead with its line for the release notes; four tickets ticked, the thin strips' row is in interaction-feel.md. The fallback isn't needed. psui-replay is in too (905debd422).
 
-**psui-next9 = 275c1f87fa** (worktree psui-bom, on psui-land1) joins everything that still has to compile, in this order: the two psui-bom commits (e4053def89, 04d959f2e6), the ✓ fix (a8170ccda9), the thin faces with their test (275c1f87fa, last, so it can stay behind until live2's strip-face t2 and strip-face2 are in). NOT compiled yet. Synced to ymini agents/psui-bom/src; unit psui-nxe (ticket 55062, set aside by the lead's hold: leave it) runs clippy and the tests of part-studio-ui, app-core, assembly-ui, model-data, assembly, scene and ops on it. It comes by itself; mend, copy AGENT_API.md, rebase onto main, land without the last commit if the takes aren't in. See the thin-face test fail once without face_beside_edges. psui-bom, psui-thinface and psui-next8 are older copies of the same commits.
+**psui-next9 = e803846a61** (worktree psui-bom, on main), NOT compiled yet, synced to ymini agents/psui-bom/src at 16:55. Its commits, oldest first:
+1. 8fad1cb98c the BOM table's rows (menu, lit parts, CSV message; new: a part selected elsewhere scrolls its row into view, from live's own code, scrollToSelectedRow).
+2. 709144d0ed Apply named position's messages.
+3. 57225c1787 part edges, planes and the Origin stay selected after the sketch's check mark.
+4. bacd244daa a subassembly locked at a named position stays locked there when the position is renamed (app and op, e2e in assembly_instance_menu).
+5. e803846a61 thin faces, LAST, held back until live2's second takes are in (hm1226-strip-face t2 was recording at 16:55, strip-face2 is queued). See its test fail once without `face_beside_edges`.
+Unit **psui-nxe** (nxe.log) waits for ymini: ticket 55062 is set aside by the lead until after H's timing and design's run. A mend before it starts = commit + rsync to ymini agents/psui-bom/src. It builds in agents/psui-undo there; nothing else needs that folder.
 
-**mustB's misses are all read:** (a) tooltips with a second line: the replay let the pointer rest as long as live's step took, though live had read the title alone; bottom-corner s121: the start lacked the Hole's remembered diameter. Both mended in 23857aaa (tools and starts only, QUEUED 16:20). (b) ev1213-face-sketch-no-tool-select-model-edge s20: ours dropped a picked part edge at the sketch's ✓, live keeps it: fixed in a8170ccda9 with a test. (c) line-ends s18 and sketch-hover-face s25 (a Spline's first click lost) are skasm's, in the relay; sketch-hover-plane s49 is free geometry (parked).
+**A plain click on a thin face (hm1226-strip-faceoff t1, one take, read):** with no dialog the face is taken at 20.5 px, from 10.3 px down an edge: the front one down to 4.08 px, the upper one at 3.05 px; the hover always names the same. Ticket PICK-THIN-FACE has both limits; the new test a_plain_click_on_a_thin_step_takes_its_edge (in commit 5) puts the pointer as far from the step's middle as live's.
 
-**live2's takes since the morning:** strip-region, strip-face, raddrag2, projnext and orddrag2-5 are in our code with tests; L profiles are skasm's, the pocket is core's; hm1226-asm-bomrows and strip-face2 aren't recorded yet.
+**Asked of live2 (relay file's end, 16:5x):** hm1226-explode-reset (where an exploded view starts after its parts were moved; Reset starting position does nothing in ours) and hm1226-lock-deleted. Still open there: asm-bomrows, strip-face2, menukeys, menukeys-cam, menubehind.
 
-**Lead's answer (15:54, DECISIONS fb7cc49f43): thin faces match live**, for the cut AFTER tonight's. psui-thinface: compile it and write its test now, land only after live2's second take of hm1226-strip-face and the new hm1226-strip-face2 (asked for at the relay file's end: 3.1 to 4.1 px, upright and slanted, nearer to one neighbour, Move face, sketch plane, no dialog). If the plain click's limit differs from the tools', build both and write both numbers in the ticket. The test: hover and click name the same face at every width.
+**mustB's misses and live2's takes of today are all read;** what is left of them is skasm's. ASM-AUDIT-P2: custom property columns left alone on purpose (a company setting, hardly met by single users).
 
-**The one click the strip rule doesn't fit:** strip-region s491, 1 px inside the rim of a 5 px disc: live takes the region outside, ours the disc; it turns 0.4 to 0.5 px further out, so it lies at the limit and stays (lead's condition).
-
-**Lead's 15:15 list:**
-- **Edge or middle point (hm1224-edgecoin, hm1225-edgemid-face): the comparison's fault, not the reach.** Live's state names a picked middle EDGE; its readout says Point with the middle's coordinates. Mended in run.py (e7aedd78, queued 15:21), with tests; compared again over qa's mustA and mustB, old against new: no take that matched stops matching. Outside a sketch nothing needs changing: every cell of edgemid-face agrees except 8 px inside the box (s173), where live's pointer crossed the edge on its way and ours jumps. In the sketch the rest is skasm's (told 15:22: the arc's unseen copy, s242's reach with no tool, s206's stacked edges, a field's focus after a click). One rule for both doesn't fit: 9 px to the left is out outside a sketch and in inside one.
-- **hm1225-spllevel's notice text: only the reader.** The "x Close" was mended by 47fde21a; the two states left (s143, s363) are a checkbox step without a read time, so the rule for live's timed-out notices didn't apply. Mended in e7aedd78: 344 of 344.
-- psui-bom's compile (psui-nxe, ymini, 4th in the queue) and psui-cyl (cy on spark) still wait for a machine.
-- UNITS-PRESSURE-SEED: nothing left to code. The takes have named their Pressure unit since 8d81912247, and all 22 takes that show Workspace units agree with ours in every default I compared. The ticket's four takes are added to a2's one.lst (now 193): tick when they match.
-
-**Since 15:00 12-26 (lead 15:00: the run without the fixes on ymini2 right behind 25074, one ticket per Mac, land psui-land1 by 23:00; meanwhile psui-bom, psui-cyl, live2's takes).**
-- **The new tests fail without their fixes**, each seen once: two assembly tests and the mate connector's (nxc, 25074), the strip's, the Hole's and the note's (nxf, 0 passed 3 failed). That part is done.
-- 25074's one red test was my own new one (`a_limited_mates_menu_and_the_animate_dialogs_buttons_are_lives`): it asked `assembly_entities` for "ref" instead of "id", and it didn't move the clock past the 10 ms before a closed Animate evaluates again. Both mended; the second mend hasn't run yet. Clippy printed no error there.
-- **psui-land1 = b40ff0757e**, rebased on main (11 commits; next3/next4 dropped out as landed). Unit **psui-nxg** (nxg.log, ymini2, queued 15:0x): full tests of assembly-ui, part-studio-ui, drawing-ui and clippy on the rebased tree. Unit **psui-land8** (land8.log) lands it by itself when nxg ends rc 0 (rc 2 = red, 4 = psui-undo not clean on psui-land1). To mend: stop psui-land8, commit, sync the file to ymini2 agents/psui-undo/src, start nxg.sh and land8.sh again.
-- After it lands: replay hm1224-thinmass t2, hm1218-thinreach-rb t1/t2 (s175), hm1218-thinreach t1/t2, b33-reg-*, session-1118, hm1226-mfoff t1 (s136), hm1225-holecall-topface t1 (s95), both asm433 animate takes; tick EXTRUDE-CLICK-THIN-REGION, MASS-NO-MATERIAL-NOTE-AGAIN, HOLE-VERTICES-WORDING, ASM433-ANIMATE-TAKES with that evidence; write the strip's row in interaction-feel.md.
-- Thin FACES between two edges: not coded, waits for live2's hm1226-strip-face (not recorded at 15:02).
-- **psui-bom = 588539794e** on psui-land1, two commits now (the BOM rows; Apply named position), with its parity row (assembly.md G8) and ASM-AUDIT-P2's text; the CSV message is an error now. NOT compiled yet: unit **psui-nxe** (nxe.log) waits on **ymini** (moved from ymini2). Its run.sh copies agents/psui-bom/src over agents/psui-undo/src there; until it starts a mend is a commit and an rsync of the tree to ymini agents/psui-bom/src. Afterwards copy agents/psui-bom/AGENT_API.md from ymini to docs/. Lands after land1, and tonight only if live2's hm1226-asm-bomrows is in and agrees.
-  - From live's code and help, no take shows them: the row menu, the lit parts, the suppressed row. The CSV message is our own wording. Not coded: header sort (double click), a click in the Item column selecting the parts, scrolling to a selected part's row.
-- **psui-land2 = 3cd705c80e** = the new land1 + the cylinder drag. spark's ~/agents/psui-undo/src was brought to exactly this commit before its build started (every crate file compared by hash), so cy tests the code that will land. hm1225-drw-raddrag2 t1/t2 added to cy.lst (95 takes).
-- live2's takes since 14:00: raddrag2 (settled, already coded, replay in cy), valueslow (sketch: skasm's). Nothing else for psui; strip-region, strip-face and asm-bomrows aren't recorded yet.
-- **a2 with c1** (spark, a2/a2.sh, one.lst, 193 takes, "ONE-DONE" in a2/a2.out; one/ok/<take>, one/diff/<take>) waits; a take that differs is played with qa's main app before it counts.
-
-**The BOM table's rules in live** are read out of its own code (class lr / cr in woolsthorpe.b364c340…js, near 11517409) and the help page; the code in psui-bom follows them. Sort there: a DOUBLE click on a header (setSortByColumn, stored, undoable; the Item column doesn't sort). Next from ASM-AUDIT-P2: "some Mate values could not be applied" on Apply named position (no such message in ours). Then UNITS-PRESSURE-SEED (ui_script.rs accepts the other units for a start).
-
-**Branches:** psui-land1, psui-land2, psui-bom as above; psui-land1-old, psui-land2-old, psui-next3 to -next7, psui-cyl, psui-strip are old copies: delete when land1 and land2 are in. psui-reach: the edge reach, rebase after ONE-DONE.
+**Branches:** psui-land2 (3cd705c80e) = the cylinder drag: rebase its one commit onto main. psui-reach: the edge reach, rebase after ONE-DONE. To delete: psui-land1, psui-land1-old, psui-land1n, psui-land2-old, psui-next3 to -next8, psui-cyl, psui-strip, psui-thinface, psui-bom, psui-replay.
 
 **Second look, read:** menu colours are all theme tokens, contrast 4.2 or more on rows in both themes (/root/psui-scratch/menucon.py). Place, flip, submenus (a crossed row closes one, submenu-diag-1119) and Escape (menu and submenu together) are as recorded. Undo in a sketch keeps or drops the hover as live. Selected and hovered together: hover_matrix_tests has it for edges, faces, corners, connectors, sketch lines. Waiting for live2 (12:35 in the relay): menu keys, rows under an open menu; ours has no Home / End.
 
-**Running:** units psui-nxg, psui-nxh, psui-land9, psui-nxe (logs in /root/psui-scratch); spark: cy ("CY-DONE" in ~/tmp/psui/cy/cy.out, results ok/v-<take>; don't sync ~/agents/psui-undo/src there before), a2, sf (the symbol font's picture).
+**Running:** unit psui-nxe (above); unit **psui-sparkwait** writes "CY-DONE" and "ONE-DONE" with the time into /root/psui-scratch/sparkwait.log, no waiter needs restarting. spark: cy (95 takes, results ~/tmp/psui/cy/ok/v-<take>; don't sync ~/agents/psui-undo/src there before), a2 (193 takes, one/ok, one/diff; no sync of ~/agents/psui-uf3/src before), sf (the symbol font's picture). Probably after midnight.
+
+**The replays of psui-land1's takes** (hm1224-thinmass t2, hm1218-thinreach-rb t1/t2, hm1218-thinreach t1/t2, hm1226-strip-region, b33-reg-*, session-1118, hm1226-mfoff t1, hm1225-holecall-topface t1, both asm433 animate takes, asm-mcdrag, drw-notesel3) are still to be played, with qa's next main app.
 
 **Next:**
+1. nxe.log "END rc": mend what is red. Copy ~/noshape-host/agents/psui-bom/AGENT_API.md (ymini) to docs/AGENT_API.md, rebase on main, land WITHOUT the last commit (thin faces) by 23:00 if green and live2's hm1226-asm-bomrows is in and agrees; without that take the BOM commit waits too and the other three land.
 2. CY-DONE: a take that differs is played with qa's main app too; clean = psui-land2 rebased on main, land for 05:00, tell skasm in the relay which takes of ASM-MATE-DRAG-433 match; tick drag16-asm-cylindrical and np135 in ASM-TAKES-1223.
 3. From the same list tick with evidence if they match: DRW-ESC-ENDS-TOOL (five takes), DRW-RADIAL-INSIDE-TEXT-X (drw-dimension-foreshorten), FEEL-DRW-DIM-FRAME-LINE (four drw431 takes; the pick is coded, `frame_line_at`).
 4. Look at sf's picture once (one crop), then tick GDT-SYMBOL-FONT (on main since 9bfb63e89f).
 5. ONE-DONE: psui-reach (edge reach, FLANGE-EDIT-HISTORY-ERROR) lands if nothing that matches now stops matching; rebase first.
 6. PICKS-1223 (userflow6), DIALOG-FIELDS-1223, TAKES-1225-SELECT (pointpick): the takes my 1200 s limit stopped are played again alone: pointpick t1/t2, userflow6 t1/t2, boxhold3 t2. ASM-SELECT-OTHER-POPUP (TICKETS ~3121, asm is parked): check on main.
-
-8. After psui-land1 lands: replay both asm433 animate takes (played past Play for the first time), asm-mcdrag and drw-notesel3; tick ASM433-ANIMATE-TAKES.
 
 **Read to a cause, don't trace again:**
 - qa's "x Close" (hm1225-levelpull s81): the runner's, not the app's: it cut the close button's text only off the last of two notices. Mended in 47fde21a (on main), with a rule for live's lost clicks on a plane (its s83, hm1226-tieend s93). The take's next difference is s367, LEVEL-TIED-END-SLIDES (skasm).
