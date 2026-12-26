@@ -496,8 +496,7 @@ impl PartStudioView {
                 .child(
                     h_flex()
                         .w_full()
-                        .border_b_1()
-                        .border_color(noshape_ui::rule(noshape_ui::role::surface_well()))
+                        .border_b_1().border_color(noshape_ui::rule(noshape_ui::role::surface_well()))
                         .map(|d| noshape_ui::tabs_at(d, 0.))
                         .child(tab("Faces", !edges, false, cx))
                         .child(tab("Edges", edges, true, cx)),
@@ -558,8 +557,7 @@ impl PartStudioView {
                     .h(noshape_ui::md(26.))
                     .pl(noshape_ui::spaced(6.))
                     .bg(noshape_ui::role::surface_panel())
-                    .border_b_1()
-                    .border_color(noshape_ui::rule(noshape_ui::role::border_subtle()))
+                    .map(|d| noshape_ui::line_under(d, noshape_ui::role::border_subtle()))
                     .cursor_pointer()
                     .child(div().flex_1().text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_strong()).child(kind_label(current)))
                     // Live 54b: an 8 x 5 px #777 caret, its right end 6 px in from the select's.
