@@ -787,10 +787,10 @@ fn shapes(cx: &mut App) -> String {
             let size = window.viewport_size();
             let _ = writeln!(out, "w {} {}", f32::from(size.width), f32::from(size.height));
             for q in window.painted_quads() {
-                let c = &q.corner_radii;
+                let (c, line) = (&q.corner_radii, &q.border_widths);
                 let corners = [c.top_left, c.top_right, c.bottom_right, c.bottom_left].map(|c| (c.0 / scale).to_string()).join(" ");
                 let fill = q.background.as_solid().map_or(1., |fill| fill.a);
-                let _ = writeln!(out, "q {} {corners} {} {} {fill} {}", place(&q.bounds), q.border_widths.top.0 / scale, q.border_color.a, place(&q.content_mask.bounds));
+                let _ = writeln!(out, "q {} {corners} {} {} {fill} {} {} {} {}", place(&q.bounds), line.top.0 / scale, q.border_color.a, place(&q.content_mask.bounds), line.right.0 / scale, line.bottom.0 / scale, line.left.0 / scale);
             }
             for s in window.painted_shadows() {
                 let _ = writeln!(out, "s {} {} {} {} {}", place(&s.bounds), s.blur_radius.0 / scale, s.color.a, s.inset, place(&s.content_mask.bounds));
