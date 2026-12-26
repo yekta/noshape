@@ -272,10 +272,15 @@ pub fn lit_at(rotation: DQuat, p: DVec2) -> Option<CubeCell> {
     if Arrow::of(cell).is_some() || !is_face || near(cell.dir()) {
         return Some(cell);
     }
+    edges_from(inv, p).min_by(|a, b| a.1.total_cmp(&b.1)).map(|(edge, _)| edge)
+}
+
+/// The edges that can light, each with how far `p` is from it.
+fn edges_from(inv: DQuat, p: DVec2) -> impl Iterator<Item = (CubeCell, f64)> {
     let edges = (0..3).flat_map(|k| [(-1, -1), (-1, 1), (1, -1), (1, 1)].map(|(a, b)| CubeCell(std::array::from_fn(|i| if i == k { 0 } else if i == (k + 1) % 3 { a } else { b }))));
     // (Not one so edge-on that nobody would see it light.)
-    let shown = edges.map(|edge| (edge, reach(inv, edge.0.map(f64::from).into()))).filter(|(_, shape)| area(shape).abs() > 2.0 * LIT_LEAST);
-    shown.map(|(edge, shape)| (edge, distance(p, &shape))).min_by(|a, b| a.1.total_cmp(&b.1)).map(|(edge, _)| edge)
+    let shown = edges.map(move |edge| (edge, reach(inv, edge.0.map(f64::from).into()))).filter(|(_, shape)| area(shape).abs() > 2.0 * LIT_LEAST);
+    shown.map(move |(edge, shape)| (edge, distance(p, &shape)))
 }
 
 /// The area on screen that counts as the edge `at` where the pointer lies nearest to it ([`lit_at`]): a band over both its
@@ -646,7 +651,8 @@ mod tests {
 
     /// Where what lights isn't what a click picks (the pointer is on a face turned away) it is the edge it always was:
     /// `cube_lights.txt` holds one map per view as `cube_targets.txt` does, `.` where the two are the same
-    /// and `?` where two edges are as near.
+    /// and `?` where two edges are as near. (On the border between two edges rounding decides, not alike on every processor:
+    /// there, within a billionth of a pixel, either of the two will do.)
     #[test]
     fn every_spot_lights_what_it_always_did() {
         let rows: Vec<&str> = include_str!("cube_lights.txt").lines().filter(|l| !l.is_empty()).collect();
@@ -655,7 +661,10 @@ mod tests {
             for (j, row) in map.iter().enumerate() {
                 let now: String = (0..50).zip(row.chars()).map(|(i, was)| {
                     let p = DVec2::new(f64::from(i) * 3.0 - 74.63, 74.39 - j as f64 * 3.0);
-                    if was == '?' { was } else { lit_at(rotation, p).filter(|cell| Some(*cell) != widget_hit(rotation, p)).map_or('.', letter) }
+                    let now = lit_at(rotation, p).filter(|cell| Some(*cell) != widget_hit(rotation, p)).map_or('.', letter);
+                    let from = |edge: char| edges_from(rotation.inverse(), p).find(|(cell, _)| letter(*cell) == edge).map(|(_, away)| away);
+                    let on_border = now != was && from(now).zip(from(was)).is_some_and(|(a, b)| (a - b).abs() < 1e-9);
+                    if was == '?' || on_border { was } else { now }
                 }).collect();
                 assert_eq!(now, *row, "view {k}, row {j}");
             }
