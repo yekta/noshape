@@ -16985,6 +16985,9 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
                     // 0-7 ms.)
                     (method == 0 && !std::getenv("NOSHAPE_SHELL_NO_QUADRICS") && timed("quadrics", [&] { return quadrics_tried = true, by_quadrics(base, removed, thickness, sign, b); })) ||
                     (method == 0 && timed("sheets", [&] { return by_sheets(SheetTry::Folding); })) ||
+                    // (Outward by a face its neighbour runs into smoothly, a filleted edge's: the wall ends in a flat rim from that edge
+                    // out, past the opening (live: a box's bottom edges filleted, 7001.2182 mm3), where the slabs cut it off.)
+                    (method == 0 && outward && opens_smoothly(base, removed) && timed("sheets", [&] { return by_sheets(SheetTry::Late); })) ||
                     (!simple && nothing_left(3500000)) ||
                     ((method == 0 || method == 1) && (offset_ok || method == 1) && timed("offset", [&] { return by_offset(base, removed, thickness, sign, b); })) ||
                     ((method == 0 || method == 3) && !std::getenv("NOSHAPE_SHELL_NO_PLANES") && timed("planes", [&] {
