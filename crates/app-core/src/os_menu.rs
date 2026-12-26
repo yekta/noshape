@@ -1224,7 +1224,7 @@ impl Render for OsMenu {
             .when(!plain_menu && !tools, |d| d.p(noshape_ui::spaced(1.)))
             .when(plain_menu, |d| d.min_w(noshape_ui::text_width(120.)))
             .when(plain_menu && !camera, |d| d.max_w(noshape_ui::length::popup()))
-            .when(camera && self.parent.is_none(), |d| d.w(noshape_ui::text_width(224.)))
+            .when(camera && self.parent.is_none(), |d| if noshape_ui::floating() { d.min_w(noshape_ui::text_width(224.)) } else { d.w(noshape_ui::text_width(224.)) })
             .bg(noshape_ui::role::surface_panel())
             .border_1()
             // Live (part-studio/53): the camera menu's border is #d7d7d7 like
