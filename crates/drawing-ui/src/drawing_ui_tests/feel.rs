@@ -3485,6 +3485,7 @@ fn the_callout_tool_lights_an_edge_within_the_pickbox(cx: &mut TestAppContext) {
     });
     cx.update(|cx| editor.update(cx, |e, cx| e.set_tool(Tool::Balloon { anchor: None }, cx)));
     draw(cx, window);
+    let edges_read = |cx: &mut TestAppContext| cx.update(|cx| editor.read(cx).ui_drawing_state(cx)["selection"].as_array().map_or(0, |a| a.iter().filter(|x| x["kind"] == "EDGE").count()));
     let edge = lit_at(cx, window, &editor, mid);
     assert!(matches!(edge, Some(Sel::Edge(..))), "on the edge: {edge:?}");
     for (px, lights) in [(6.0, true), (7.0, false)] {
@@ -3492,10 +3493,13 @@ fn the_callout_tool_lights_an_edge_within_the_pickbox(cx: &mut TestAppContext) {
             let mm = cx.update(|cx| editor.read(cx).tol_mm(px));
             let lit = lit_at(cx, window, &editor, [mid[0] + normal[0] * mm * sign, mid[1] + normal[1] * mm * sign]);
             assert_eq!(lit == edge, lights, "{} px off the edge: lit {lit:?}", sign * px);
+            // (The state reads it as live's: live2 hm1225-drw-balloondrag s4, s10.)
+            assert_eq!(edges_read(cx), usize::from(lights), "{} px off the edge", sign * px);
         }
     }
     // Placed with the pointer still on it: drawn lit (qa workflows-1123 10 s16); not once the pointer moves away.
     click_at(cx, window, &editor, mid, Modifiers::default());
+    assert_eq!(edges_read(cx), 0, "clicked (s5)");
     let at = [mid[0] + 20.0, mid[1] + 20.0];
     click_at(cx, window, &editor, at, Modifiers::default());
     let placed = cx.update(|cx| editor.read(cx).current_sheet().annotations.iter().find(|a| matches!(a.kind, noshape_model::drawing::AnnotationKind::Balloon { .. })).map(|a| a.id));
@@ -5079,12 +5083,23 @@ fn a_dragged_leader_end_lights_the_edge_it_lands_on(cx: &mut TestAppContext) {
     assert!(matches!(lit, Some(Sel::Edge(..))), "the edge under the pointer is the target: {lit:?}");
     assert!(orange, "the target edge lit orange");
     assert!(frames.is_empty(), "no view frame while dragging: {frames:?}");
+    // (The leader's own line may cross another view on its way: that view is named too, live's isn't known.)
+    let Some(Sel::Edge(over, _)) = lit else { unreachable!() };
+    let edges_read = |cx: &mut TestAppContext| {
+        cx.update(|cx| {
+            let e = editor.read(cx);
+            let view = e.ui_view_name(over);
+            e.ui_drawing_state(cx)["selection"].as_array().map_or(0, |a| a.iter().filter(|x| x["kind"] == "EDGE" && x["owner"] == view.as_str()).count())
+        })
+    };
+    assert_eq!(edges_read(cx), 1, "the state names the lit edge's view once (live2 hm1225-drw-balloondrag s54)");
     // Released on the empty sheet: the note stays selected.
     let free = at_window(cx, &editor, [text[0], text[1] + 12.0]);
     let mut v = VisualTestContext::from_window(window, cx);
     v.simulate_mouse_move(free, Some(MouseButton::Left), Modifiers::default());
     draw(cx, window);
     assert_eq!(cx.update(|cx| editor.read(cx).hover), None, "over the empty sheet nothing lit");
+    assert_eq!(edges_read(cx), 0, "over the empty sheet the state names none");
     let mut v = VisualTestContext::from_window(window, cx);
     v.simulate_mouse_up(free, MouseButton::Left, Modifiers::default());
     draw(cx, window);

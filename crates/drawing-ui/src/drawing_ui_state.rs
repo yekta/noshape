@@ -584,6 +584,12 @@ impl DrawingEditor {
                     selection.push(("EDGE".into(), self.ui_view_name(v)));
                 }
             }
+            // The edge a callout's first click would take (live2 hm1225-drw-balloondrag s4, s10); none once it's clicked (s5, s7).
+            Tool::Balloon { anchor: None } => {
+                if let Some((v, _)) = self.hovered_edge().filter(|(v, _)| *v != noshape_model::drawing::SHEET_VIEW) {
+                    selection.push(("EDGE".into(), self.ui_view_name(v)));
+                }
+            }
             Tool::BrokenOut { parent: Some(v), done: true, .. } => selection.push(("EDGE".into(), self.ui_view_name(*v))),
             // A hole table's origin while its panel is open, not once ✓ closes it for placing (live dr454-hole-table s9,
             // s14, -types s6, s9).
@@ -804,6 +810,17 @@ impl DrawingEditor {
             // (Not with table cells picked: live2 drw-table-cells-remove s11, Remove ▸ Columns clicked over Isometric.)
             if let Some(v) = hovered.filter(|_| self.cell_sel.is_none()) {
                 selection.push(("EDGE+".into(), self.ui_view_name(v)));
+            }
+        }
+        // A leader's end held over an edge: that edge lit (live2 hm1225-drw-balloondrag s54-56, s83-85, -leaderdrag2 s40);
+        // its view once, also when the leader's own orange in the box names it already.
+        if matches!(self.drag, Drag::LeaderEnd { .. })
+            && let Some(Sel::Edge(v, _)) = self.hover.and_then(|h| self.sel_of_pick(h))
+        {
+            let view = self.ui_view_name(v);
+            // (Named by what stands in the box it's "EDGE*", "EDGE^" or "EDGE+".)
+            if !selection.iter().any(|(kind, of)| kind.starts_with("EDGE") && *of == view) {
+                selection.push(("EDGE".into(), view));
             }
         }
         // An inspection item's red-orange bubble counts as selection colour inside its view's box, whatever is selected
