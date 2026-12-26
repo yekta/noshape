@@ -4,7 +4,7 @@
     python3 tools/typed-looks.py [files…]      without files: every screen crate
 
 Run it on your own change when crates/app/tests/style_guard.rs refuses it, or after a rebase that took your side of a
-conflict. It rewrites room (gap, padding, margin), text sizes and lines, font weights, shadows, round shapes, square corners and the colours
+conflict. It rewrites room (gap, padding, margin), text sizes and lines, font weights, 1 px lines, shadows, round shapes, square corners and the colours
 a role of the theme has in every shipped theme; what needs an eye (heights, rounding, other colours, opacities)
 it leaves."""
 import glob, os, re, sys
@@ -19,6 +19,7 @@ NUM = r"(-?[\d.]+)"
 SHADOW = re.compile(r"vec!\[(?:gpui_kit::|gpui::)?BoxShadow \{ color: (?:gpui_kit::)?hsla\(0\.?, 0\.?, 0\.?, " + NUM + r"\), offset: point\(px\(0\.?\), px\(" + NUM
                     + r"\)\), blur_radius: px\(" + NUM + r"\), spread_radius: px\(0\.?\), inset: false \}\]")
 KIT_SHADOWS = {".shadow_sm()": "small", ".shadow_md()": "menu", ".shadow_lg()": "large"}
+HAIRLINE = re.compile(r"\.(w|h)\((?:gpui_kit::)?px\(1\.0?\)\)")
 SQUARE = re.compile(r"\.rounded(_[a-z]+)?\((?:gpui_kit::)?px\(0\.?0?\)\)")
 WEIGHT = re.compile(r"(?:(?:gpui_kit|gpui)::)?\bFontWeight::(NORMAL|MEDIUM|SEMIBOLD|BOLD)\b")
 WEIGHTS = {"NORMAL": "regular", "MEDIUM": "medium", "SEMIBOLD": "semibold", "BOLD": "bold"}
@@ -72,6 +73,7 @@ def line(code, paper):
     code = SHADOW.sub(shadow, code)
     for kit, kind in KIT_SHADOWS.items():
         code = code.replace(kit, f".shadow(noshape_ui::{kind}_shadow())")
+    code = code if paper else HAIRLINE.sub(r".\1(noshape_ui::hairline())", code)
     code = SQUARE.sub(lambda m: f".rounded{m[1] or ''}(gpui_kit::px(0.))" if m[1] else ".rounded_none()", code)
     code = code.replace(".rounded_full()", ".rounded(noshape_ui::round())")
     code = re.sub(r'\.font_family\("(Inconsolata|monospace|Roboto Mono)"\)', r'.font_family(noshape_ui::mono("\1"))', code)

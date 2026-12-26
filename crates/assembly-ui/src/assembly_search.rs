@@ -247,7 +247,7 @@ impl AssemblyView {
                             .py(noshape_ui::spaced(14.))
                             .map(noshape_ui::finder_body)
                             .child(v_flex().w(px(198.)).flex_none().when(!noshape_ui::floating(), |d| d.gap(noshape_ui::spaced(2.))).children(rows))
-                            .children((!noshape_ui::floating()).then(|| div().w(px(1.)).ml(noshape_ui::spaced(12.)).h(px(142.)).bg(noshape_ui::role::border_field())))
+                            .children((!noshape_ui::floating()).then(|| div().w(noshape_ui::hairline()).ml(noshape_ui::spaced(12.)).h(px(142.)).bg(noshape_ui::role::border_field())))
                             .children(detail),
                     )
                 })

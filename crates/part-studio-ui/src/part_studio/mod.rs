@@ -5556,8 +5556,8 @@ impl PartStudioView {
                         .when(cx.has_active_drag() && !noshape_ui::floating(), |d| d.child(rollback_drop_dot(pal.accent).bottom(px(-2.)).group_drag_over::<RollbackDrag>("dg-rows", |s| s.visible())))
                         .map(|d| self.rollback_line(d, true, |l| l.at_edge(), cx))
                         // Live: the line ends in a 9 px tick; drawn over the rows.
-                        .child(div().absolute().left(px(9.)).top(px(2.)).bottom(px(1.)).w(px(1.)).bg(pal.border))
-                        .child(noshape_ui::group_tick(div().absolute().left(px(5.)).bottom(px(1.)).w(px(9.)).h(px(1.)).bg(pal.border)))
+                        .child(div().absolute().left(px(9.)).top(px(2.)).bottom(px(1.)).w(noshape_ui::hairline()).bg(pal.border))
+                        .child(noshape_ui::group_tick(div().absolute().left(px(5.)).bottom(px(1.)).w(px(9.)).h(noshape_ui::hairline()).bg(pal.border)))
                         .into_any_element(),
                 );
             }
@@ -5573,8 +5573,8 @@ impl PartStudioView {
                 return row;
             }
             let levels = (indent / FOLDER_INDENT).round() as usize;
-            let guides = (0..levels).map(|k| div().absolute().top_0().bottom_0().left(px(9. + FOLDER_INDENT * k as f32)).w(px(1.)).bg(noshape_ui::role::border_subtle()));
-            let tick = last.then(|| noshape_ui::group_tick(div().absolute().bottom_0().left(px(5. + FOLDER_INDENT * (levels - 1) as f32)).w(px(9.)).h(px(1.)).bg(noshape_ui::role::border_subtle())));
+            let guides = (0..levels).map(|k| div().absolute().top_0().bottom_0().left(px(9. + FOLDER_INDENT * k as f32)).w(noshape_ui::hairline()).bg(noshape_ui::role::border_subtle()));
+            let tick = last.then(|| noshape_ui::group_tick(div().absolute().bottom_0().left(px(5. + FOLDER_INDENT * (levels - 1) as f32)).w(px(9.)).h(noshape_ui::hairline()).bg(noshape_ui::role::border_subtle())));
             div().relative().pl(px(indent)).child(row).children(guides).children(tick).into_any_element()
         };
         // Whether each item is the last of its folder: the next row (feature, folder, bar or "...") sits less deep.
@@ -9950,7 +9950,7 @@ impl Render for PartStudioView {
                                     // 200 px (5 px short of the panel border), the "Parts (N)" row
                                     // right under it; the drag target is 5 px around it.
                                     .child(
-                                        div().h(px(1.)).mr(px(noshape_ui::list_end())).flex_none().relative().bg(pal.border).child(
+                                        div().h(noshape_ui::hairline()).mr(px(noshape_ui::list_end())).flex_none().relative().bg(pal.border).child(
                                             div()
                                                 .id("parts-separator")
                                                 .absolute()

@@ -2478,7 +2478,7 @@ impl Render for ReleaseDialog {
             .relative()
             .h(px(rc_list_h(self.re_releasable_row(), window)))
             .flex_none()
-            .child(div().absolute().top_0().bottom_0().left(px(col_item())).w(px(1.)).bg(gpui_kit::rgb(GRID)))
+            .child(div().absolute().top_0().bottom_0().left(px(col_item())).w(noshape_ui::hairline()).bg(gpui_kit::rgb(GRID)))
             .child(div().id("rel-col-split").absolute().top_0().bottom_0().left(px(col_item() - 3.)).w(px(6.)).cursor(CursorStyle::ResizeLeftRight).on_drag(RcResize::Column, |d, _, _, cx| cx.new(|_| *d)).on_drag_move(|e: &DragMoveEvent<RcResize>, window, cx| {
                 if *e.drag(cx) == RcResize::Column {
                     let w = (col_item() + f32::from(e.event.position.x - e.bounds.center().x)).round().clamp(160., 520.);

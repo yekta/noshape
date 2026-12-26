@@ -133,7 +133,7 @@ fn invalid_box(field: gpui_kit::Stateful<gpui_kit::Div>) -> gpui_kit::Stateful<g
     let pal = crate::theme::p();
     let mut field = field.relative().bg(pal.error_fill).border_color(pal.error);
     if !noshape_ui::floating() {
-        return field.border_b_1().child(div().absolute().left_0().right_0().bottom_0().h(px(1.)).bg(pal.error));
+        return field.border_b_1().child(div().absolute().left_0().right_0().bottom_0().h(noshape_ui::hairline()).bg(pal.error));
     }
     let field = if field.style().corner_radii.top_left.is_some() { field } else { field.rounded(noshape_ui::corner(0.)) };
     field.border(px(noshape_ui::t().size.border))
@@ -515,7 +515,7 @@ impl gpui_kit::Render for QuantityInput {
             .when(companion, |d| d.border_color(pal.accent))
             // Live: the focused field has a 2 px blue underline (a 1 px
             // border plus a 1 px line above it).
-            .when(focused && !invalid && !self.spec.canvas, |d| d.border_color(pal.accent).when(noshape_ui::fields_underlined(), |d| d.child(div().absolute().left_0().right_0().bottom_0().h(px(1.)).bg(pal.accent))))
+            .when(focused && !invalid && !self.spec.canvas, |d| d.border_color(pal.accent).when(noshape_ui::fields_underlined(), |d| d.child(div().absolute().left_0().right_0().bottom_0().h(noshape_ui::hairline()).bg(pal.accent))))
             .child(div().w_full().when(shown.is_some(), |d| d.opacity(0.)).child(Input::new(&self.state).small().appearance(false).text_size(tsize).px(side).text_align(if under_name { TextAlign::Left } else { TextAlign::Right })))
             .when_some(shown, |d, c| {
                 d.child(
@@ -540,7 +540,7 @@ impl gpui_kit::Render for QuantityInput {
             Some(tip) => field
                 .relative()
                 .bg(pal.error_fill)
-                .when(noshape_ui::fields_underlined(), |d| d.child(div().absolute().left_0().right_0().bottom_0().h(px(1.)).bg(pal.error)))
+                .when(noshape_ui::fields_underlined(), |d| d.child(div().absolute().left_0().right_0().bottom_0().h(noshape_ui::hairline()).bg(pal.error)))
                 .tooltip(crate::ui::tooltip(tip)),
             None => field.when_some(tip, |d, t| d.debug_selector(|| format!("value {t}")).tooltip(crate::ui::tooltip(t))),
         };

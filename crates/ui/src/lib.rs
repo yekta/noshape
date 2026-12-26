@@ -525,6 +525,11 @@ pub fn under_name(own: f32, mark: f32, gap: f32) -> Pixels {
     if floating() { px(mark) + room(gap) } else { px(own) }
 }
 
+/// How thick a line is that is drawn as an element of its own.
+pub fn hairline() -> Pixels {
+    px(t().size.border)
+}
+
 /// The height of a row, a field or a button: one of the new look's, `own` in Classic. Lower and higher things keep theirs.
 pub fn item_height(own: f32) -> Pixels {
     let size = &t().size;

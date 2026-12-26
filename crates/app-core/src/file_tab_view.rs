@@ -335,7 +335,7 @@ impl FileTabView {
             .child(div().flex_1().min_w_0().truncate().font_weight(noshape_ui::medium()).child(crate::ui::user_text(title)))
             .child(field(format!("{}", current + 1)))
             .child(format!("/  {}", pdf.total))
-            .child(div().w(px(1.)).h(px(24.)).mx(noshape_ui::spaced(6.)).bg(line))
+            .child(div().w(noshape_ui::hairline()).h(px(24.)).mx(noshape_ui::spaced(6.)).bg(line))
             .child(zoom_button("pdf-zoom-out", "−", -1))
             .child(field(format!("{}%", (zoom * 100.0).round())))
             .child(zoom_button("pdf-zoom-in", "+", 1))

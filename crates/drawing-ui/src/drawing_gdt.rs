@@ -351,7 +351,7 @@ impl DrawingEditor {
         let cell = |row: usize, slot: usize, input: &Entity<InputState>, cx: &mut Context<Self>| div().w(px(69.)).h(noshape_ui::md(34.)).flex_none().px(noshape_ui::spaced(6.)).pt(noshape_ui::spaced(2.)).border_1().border_color(noshape_ui::role::border_field()).rounded(noshape_ui::corner(4.)).bg(crate::drawing_view::panel_ground()).map(noshape_ui::tolerance_frame).child(slot_box(row, slot, input, 55., cx));
         // Label columns as live: Prefix 87, Type 67, Tolerance 239, Datums 245, Suffix.
         let label_row = h_flex().h(px(20.)).mt(noshape_ui::spaced(3.)).text_size(noshape_ui::text_step(14.)).child(div().w(px(87.)).child("Prefix")).child(div().w(px(67.)).child("Type")).child(div().w(px(239.)).child("Tolerance")).child(div().w(px(245.)).child("Datums")).child(div().child("Suffix"));
-        let sep = || div().w(px(1.)).h(noshape_ui::md(34.)).mx(noshape_ui::spaced(8.)).flex_none().bg(noshape_ui::role::border_divider());
+        let sep = || div().w(noshape_ui::hairline()).h(noshape_ui::md(34.)).mx(noshape_ui::spaced(8.)).flex_none().bg(noshape_ui::role::border_divider());
         let mut frame_rows = v_flex().joined().mt(noshape_ui::spaced(6.)).gap(noshape_ui::spaced(6.));
         for (ri, (symbol, inputs)) in rows.iter().enumerate() {
             // Type: the 14 types; rows after the first start with Composite.

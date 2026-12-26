@@ -2486,16 +2486,16 @@ impl StartView {
                         // A branch's foot: from the version's dot across to its lane.
                         for (lane, sp) in spans.iter().enumerate() {
                             if lane > 0 && sp.is_some_and(|(_, b)| b == i) && rows.iter().any(|r| r.lane == lane && r.from == Some(i)) {
-                                graph = graph.child(div().absolute().left(px(x(0))).top(px(15.5)).h(px(1.)).w(px(x(lane) - x(0))).bg(blue));
+                                graph = graph.child(div().absolute().left(px(x(0))).top(px(15.5)).h(noshape_ui::hairline()).w(px(x(lane) - x(0))).bg(blue));
                             }
                         }
                         for (lane, sp) in spans.iter().enumerate() {
                             let Some((a, b)) = *sp else { continue };
                             if i > a && i <= b {
-                                graph = graph.child(div().absolute().left(px(x(lane) - 0.5)).top_0().h(px(16.)).w(px(1.)).bg(blue));
+                                graph = graph.child(div().absolute().left(px(x(lane) - 0.5)).top_0().h(px(16.)).w(noshape_ui::hairline()).bg(blue));
                             }
                             if i >= a && i < b {
-                                graph = graph.child(div().absolute().left(px(x(lane) - 0.5)).top(px(16.)).bottom_0().w(px(1.)).bg(blue));
+                                graph = graph.child(div().absolute().left(px(x(lane) - 0.5)).top(px(16.)).bottom_0().w(noshape_ui::hairline()).bg(blue));
                             }
                         }
                         let dot = if r.workspace {

@@ -1230,7 +1230,7 @@ impl Render for IdsDialog {
                     .child(noshape_ui::modal_word(div().text_size(px(20.)).font_weight(noshape_ui::medium()).text_color(noshape_ui::role::accent_fill()), false).child(title))
                     .child(div().text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(info)),
             )
-            .child(div().h(px(1.)).bg(crate::os_ui::modal_rule()))
+            .child(div().h(noshape_ui::hairline()).bg(crate::os_ui::modal_rule()))
             .child(v_flex().p(noshape_ui::spaced(16.)).gap(noshape_ui::spaced(12.)).child(table("Input ID", "Name", id_rows)).when(multiple, |d| d.child(table("Row IDs", "Row name", option_rows))))
             .child(
                 v_flex()

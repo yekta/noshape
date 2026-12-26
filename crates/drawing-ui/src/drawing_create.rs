@@ -535,7 +535,7 @@ impl CreateDrawingDialog {
             .items_start()
             .pt(noshape_ui::spaced(4.))
             .child(left)
-            .child(div().w(px(1.)).h(px(262.)).flex_none().bg(noshape_ui::rule(noshape_ui::role::border_pane())))
+            .child(div().w(noshape_ui::hairline()).h(px(262.)).flex_none().bg(noshape_ui::rule(noshape_ui::role::border_pane())))
             .child(right)
             .into_any_element()
     }

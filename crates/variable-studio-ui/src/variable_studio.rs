@@ -1775,7 +1775,7 @@ impl VariableStudioView {
                             cx.notify();
                         })),
                 )
-                .children(self.col_drag.map(|(_, x)| div().absolute().top(noshape_ui::md(35.)).bottom_0().left(px(x)).w(px(1.)).bg(noshape_ui::ink(rgb(0x000000)))))
+                .children(self.col_drag.map(|(_, x)| div().absolute().top(noshape_ui::md(35.)).bottom_0().left(px(x)).w(noshape_ui::hairline()).bg(noshape_ui::ink(rgb(0x000000)))))
                 .child(probe)
                 .on_drag_move(cx.listener(|this, e: &DragMoveEvent<VsRowDrag>, _, cx| {
                     let (Some(clip), Some(n)) = (this.rows_clip.get(), this.studio(cx).map(|s| s.variables.len())) else { return };

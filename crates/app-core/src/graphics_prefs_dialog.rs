@@ -385,7 +385,7 @@ impl Render for GraphicsPrefsDialog {
                     })),
             );
             if open {
-                let mut group = v_flex().relative().pl(noshape_ui::spaced(24.)).child(div().absolute().left(px(10.)).top_0().bottom_0().w(px(1.)).bg(pal.border));
+                let mut group = v_flex().relative().pl(noshape_ui::spaced(24.)).child(div().absolute().left(px(10.)).top_0().bottom_0().w(noshape_ui::hairline()).bg(pal.border));
                 for row in rows.iter().filter(|r| r.shown()) {
                     let key = match row {
                         Row::Num(n) => n.key,

@@ -7715,10 +7715,10 @@ impl PartStudioView {
             // te150e-t7: a line's tile at its float place floored across, one lower).
             let (bx, by) = ((x + dx).floor(), (y + dy).floor());
             if hang {
-                out.push(div().absolute().left(px(x)).top(px(y)).w(px(1.)).h(px(14.)).bg(rgb(0xa8b2bb)).into_any_element());
+                out.push(div().absolute().left(px(x)).top(px(y)).w(noshape_ui::hairline()).h(px(14.)).bg(rgb(0xa8b2bb)).into_any_element());
             }
             if side_leader {
-                out.push(div().absolute().left(px(x - 10.0)).top(px(y.floor())).w(px(10.)).h(px(1.)).bg(rgb(0xa8b2bb)).into_any_element());
+                out.push(div().absolute().left(px(x - 10.0)).top(px(y.floor())).w(px(10.)).h(noshape_ui::hairline()).bg(rgb(0xa8b2bb)).into_any_element());
             }
             if leader {
                 // Live: a 1 px #a8b2bb line from the box's corner to the point.
@@ -8016,7 +8016,7 @@ impl PartStudioView {
                     .border_color(if focused && !invalid { line } else { noshape_ui::role::border_subtle() })
                     .when(invalid, |d| d.bg(noshape_ui::role::danger_soft()))
                     .child(Input::new(st).xsmall().appearance(false).text_size(noshape_ui::text_step(13.33)).text_align(TextAlign::Right).px(noshape_ui::value_side(3.)).h(px(if rho_box { 23. } else { 25. })))
-                    .when(!floating && (focused || invalid), |d| d.child(div().absolute().left_0().right_0().bottom_0().h(px(1.)).bg(line)));
+                    .when(!floating && (focused || invalid), |d| d.child(div().absolute().left_0().right_0().bottom_0().h(noshape_ui::hairline()).bg(line)));
                 // A conic's Rho opens in a dimension's panel without its chevron and tolerance (live
                 // hm1219-sktools3-conic click-control: 159 × 47 px, its left 90 px left of the label, its top 13 above).
                 let frame = if rho_box && floating {
@@ -8310,7 +8310,7 @@ impl PartStudioView {
                             .relative()
                             .map(noshape_ui::offset_field)
                             .child(Input::new(&st).xsmall().appearance(false).text_size(noshape_ui::text_step(13.33)).text_align(TextAlign::Right).px(noshape_ui::value_side(3.)).h(noshape_ui::md(24.)))
-                            .when(!noshape_ui::floating(), |d| d.child(div().absolute().left_0().right_0().bottom_0().h(px(1.)).bg(p().accent))),
+                            .when(!noshape_ui::floating(), |d| d.child(div().absolute().left_0().right_0().bottom_0().h(noshape_ui::hairline()).bg(p().accent))),
                         offset_invalid,
                     )))
                     .into_any_element(),

@@ -367,7 +367,7 @@ impl VisibilityDialog {
             .into_iter()
             .enumerate()
             .map(|(k, it)| match it {
-                Item::Separator => div().h(px(1.)).my(noshape_ui::spaced(4.)).bg(noshape_ui::rule(noshape_ui::role::border_subtle())).into_any_element(),
+                Item::Separator => div().h(noshape_ui::hairline()).my(noshape_ui::spaced(4.)).bg(noshape_ui::rule(noshape_ui::role::border_subtle())).into_any_element(),
                 Item::Choice { label, selected, disabled, act } => div()
                     .id(("vis-item", k))
                     .px(noshape_ui::spaced(16.))

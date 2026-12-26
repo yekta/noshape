@@ -6389,8 +6389,8 @@ impl AssemblyView {
                     .relative()
                     .w_full()
                     .children(mate_rows.into_iter().map(|r| div().w_full().pl(noshape_ui::spaced(17.)).child(r)))
-                    .child(div().absolute().left(px(9.)).top_0().bottom_0().w(px(1.)).bg(noshape_ui::role::border_subtle()))
-                    .child(noshape_ui::group_tick(div().absolute().left(px(5.)).bottom_0().w(px(8.)).h(px(1.)).bg(noshape_ui::role::border_subtle())))
+                    .child(div().absolute().left(px(9.)).top_0().bottom_0().w(noshape_ui::hairline()).bg(noshape_ui::role::border_subtle()))
+                    .child(noshape_ui::group_tick(div().absolute().left(px(5.)).bottom_0().w(px(8.)).h(noshape_ui::hairline()).bg(noshape_ui::role::border_subtle())))
                     .into_any_element(),
             );
         }

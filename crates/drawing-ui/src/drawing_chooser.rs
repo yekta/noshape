@@ -1327,7 +1327,7 @@ impl DrawingEditor {
                     .rounded(noshape_ui::corner(2.))
                     .cursor_pointer()
                     .map(|d| noshape_ui::pane_tool(d, on, noshape_ui::role::surface_band()))
-                    .when(on && !noshape_ui::floating(), |d| d.border_l_1().border_r_1().border_color(noshape_ui::rule(gpui_kit::rgb(0xe4e4e4))).child(div().absolute().top_0().left_0().right_0().h(px(1.)).bg(gpui_kit::rgb(0xb6b6b6))))
+                    .when(on && !noshape_ui::floating(), |d| d.border_l_1().border_r_1().border_color(noshape_ui::rule(gpui_kit::rgb(0xe4e4e4))).child(div().absolute().top_0().left_0().right_0().h(noshape_ui::hairline()).bg(gpui_kit::rgb(0xb6b6b6))))
                     .child(crate::assets::icon(icon, 20., cx))
                     .tooltip(crate::ui::tooltip(*tip))
                     .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
@@ -1449,7 +1449,7 @@ impl DrawingEditor {
                             .when(!composite, |p| p.child(sub_tabs))
                             .children(self.chooser.search.as_ref().map(|s| self.search_with_sort(s, cx)))
                             .children(view_released)
-                            .when(tab == 0 && !released && !composite, |d| d.child(filters).child(div().h(px(1.)).bg(noshape_ui::seam(noshape_ui::role::surface_well()))))
+                            .when(tab == 0 && !released && !composite, |d| d.child(filters).child(div().h(noshape_ui::hairline()).bg(noshape_ui::seam(noshape_ui::role::surface_well()))))
                             .children(changes)
                             .child(body)
                             .when(!composite, |p| p.child(import_row(cx)))
@@ -1517,7 +1517,7 @@ impl DrawingEditor {
                 panel
                     .when(!composite, |p| p.child(sub_tabs))
                     .children(self.chooser.search.as_ref().map(|s| self.search_with_sort(s, cx)))
-                    .when(tab == 0 && !composite, |d| d.child(filters).child(div().h(px(1.)).bg(noshape_ui::seam(noshape_ui::role::surface_well()))))
+                    .when(tab == 0 && !composite, |d| d.child(filters).child(div().h(noshape_ui::hairline()).bg(noshape_ui::seam(noshape_ui::role::surface_well()))))
                     .child(list)
                     .when(!composite, |p| p.child(import_row(cx)))
             }

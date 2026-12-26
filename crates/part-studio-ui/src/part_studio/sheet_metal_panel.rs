@@ -1304,7 +1304,7 @@ impl PartStudioView {
                     .items_center()
                     .occlude()
                     .cursor(CursorStyle::ResizeRow)
-                    .child(div().w_full().h(px(1.)).bg(pal.border))
+                    .child(div().w_full().h(noshape_ui::hairline()).bg(pal.border))
                     .on_mouse_down(MouseButton::Left, |e, _, _| {
                         SPLIT_PRESS.with(|p| p.set((SPLIT.with(|s| s.get()), e.position.y)));
                     })

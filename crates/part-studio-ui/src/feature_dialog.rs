@@ -1491,8 +1491,8 @@ impl FeatureDialog {
             .w(px(20.))
             .flex_none()
             .relative()
-            .child(div().absolute().left(px(10.)).top_0().bottom_0().w(px(1.)).bg(pal.border))
-            .child(noshape_ui::group_tick(div().absolute().left(px(10.)).bottom_0().w(px(5.)).h(px(1.)).bg(pal.border)));
+            .child(div().absolute().left(px(10.)).top_0().bottom_0().w(noshape_ui::hairline()).bg(pal.border))
+            .child(noshape_ui::group_tick(div().absolute().left(px(10.)).bottom_0().w(px(5.)).h(noshape_ui::hairline()).bg(pal.border)));
         h_flex().w_full().items_stretch().child(indent).child(col).into_any_element()
     }
 
@@ -1562,7 +1562,7 @@ impl FeatureDialog {
     /// A row's ≡ grip in reorder mode (live: 20 x 20, `ns-resize`, in place
     /// of the ×; three 1 px lines 3 px apart).
     fn reorder_grip(&self, path: &str, index: usize, label: &str, array: bool) -> AnyElement {
-        let line = || div().w(px(10.)).h(px(1.)).bg(noshape_ui::role::text_mark());
+        let line = || div().w(px(10.)).h(noshape_ui::hairline()).bg(noshape_ui::role::text_mark());
         let drag = PickDrag { path: path.to_string(), index, label: SharedString::from(label.to_string()), array, offset: Point::default() };
         v_flex()
             .id(SharedString::from(format!("grip-{path}-{index}")))
@@ -3430,8 +3430,8 @@ impl FeatureDialog {
                     div()
                         .relative()
                         .pl(noshape_ui::spaced(20.))
-                        .child(div().absolute().left(px(8.)).top_0().bottom_0().w(px(1.)).bg(p().border))
-                        .when(level >= next, |d| d.child(noshape_ui::group_tick(div().absolute().left(px(3.)).bottom_0().w(px(10.)).h(px(1.)).bg(p().border))))
+                        .child(div().absolute().left(px(8.)).top_0().bottom_0().w(noshape_ui::hairline()).bg(p().border))
+                        .when(level >= next, |d| d.child(noshape_ui::group_tick(div().absolute().left(px(3.)).bottom_0().w(px(10.)).h(noshape_ui::hairline()).bg(p().border))))
                         .child(r)
                         .into_any_element()
                 })
@@ -4560,7 +4560,7 @@ impl FeatureDialog {
                         // Live (ahc68-bnd-below, -loft-below): 24 px entries 31 px apart, the first 10 px under the title.
                         if collapse {
                             if k > 0 {
-                                field = field.child(div().h(px(1.)).bg(noshape_ui::rule(gpui_kit::rgba(0x00000033))));
+                                field = field.child(div().h(noshape_ui::hairline()).bg(noshape_ui::rule(gpui_kit::rgba(0x00000033))));
                             }
                             field = field.child(div().h(px(if k == 0 { 10. } else { 4. })));
                         }

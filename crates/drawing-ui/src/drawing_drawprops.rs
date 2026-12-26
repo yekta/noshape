@@ -1780,7 +1780,7 @@ impl DrawingEditor {
                 .border_l_1()
                 .border_color(noshape_ui::rule(gpui_kit::rgb(0xd1d1d1)))
                 .pr(noshape_ui::spaced(1.))
-                .child(div().absolute().top_0().bottom_0().right_0().w(px(1.)).bg(noshape_ui::rule(gpui_kit::rgb(0xdbdbdb))))
+                .child(div().absolute().top_0().bottom_0().right_0().w(noshape_ui::hairline()).bg(noshape_ui::rule(gpui_kit::rgb(0xdbdbdb))))
                 .text_color(pal.text)
                 .occlude()
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())

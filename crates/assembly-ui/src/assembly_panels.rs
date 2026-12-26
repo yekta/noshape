@@ -3515,8 +3515,8 @@ impl AssemblyView {
                 // (also with no steps yet), ending in a 9 px tick.
                 let has_rows = n > 0 || (active && upto >= n);
                 tree = tree.child(steps.when(has_rows, |d| {
-                    d.child(div().absolute().left(px(16.)).top_0().bottom_0().w(px(1.)).bg(noshape_ui::role::border_subtle()))
-                        .child(noshape_ui::group_tick(div().absolute().left(px(12.)).bottom_0().w(px(9.)).h(px(1.)).bg(noshape_ui::role::border_subtle())))
+                    d.child(div().absolute().left(px(16.)).top_0().bottom_0().w(noshape_ui::hairline()).bg(noshape_ui::role::border_subtle()))
+                        .child(noshape_ui::group_tick(div().absolute().left(px(12.)).bottom_0().w(px(9.)).h(noshape_ui::hairline()).bg(noshape_ui::role::border_subtle())))
                 }));
             }
             pane = pane.child(tree);

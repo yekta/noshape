@@ -298,7 +298,7 @@ impl PartStudioView {
                                 .when(recents, |d| d.child(div().debug_selector(|| "tool-search-recent".into()).h(px(22.)).flex_none().flex().items_center().justify_center().text_size(noshape_ui::pane_text(14.)).font_weight(noshape_ui::bold()).text_color(pal.text).child("Recently used")))
                                 .children(rows),
                         )
-                        .children((!noshape_ui::floating()).then(|| div().w(px(1.)).ml(noshape_ui::spaced(12.)).h(px(142.)).bg(noshape_ui::role::border_field())))
+                        .children((!noshape_ui::floating()).then(|| div().w(noshape_ui::hairline()).ml(noshape_ui::spaced(12.)).h(px(142.)).bg(noshape_ui::role::border_field())))
                         .children(detail),
                 ))
                 .child(

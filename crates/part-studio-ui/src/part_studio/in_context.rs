@@ -447,7 +447,7 @@ impl PartStudioView {
                             .h(px(10.))
                             .w_full()
                             .child(canvas(move |b, _, _| probe.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full())
-                            .child(noshape_ui::page_track(div().absolute().top(px(4.)).left_0().right_0().h(px(1.)).bg(rgb(0x888888)), slider, 5.))
+                            .child(noshape_ui::page_track(div().absolute().top(px(4.)).left_0().right_0().h(noshape_ui::hairline()).bg(rgb(0x888888)), slider, 5.))
                             .child(noshape_ui::page_knob(
                                 div()
                                     .absolute()

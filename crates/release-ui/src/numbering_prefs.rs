@@ -219,8 +219,8 @@ impl Render for NumberingPrefsView {
         let mid = (center(0) + center(rows - 1)) / 2.0;
         let (x_prefix, x_lbracket, x_min, x_next, x_rbracket, x_preview) = (116.0_f32, 220.0_f32, 252.0_f32, 357.0_f32, 432.0_f32, 461.0_f32);
         let height = center(rows - 1) + 17.0 + 4.0;
-        let hline = |x0: f32, x1: f32, y: f32| div().absolute().left(px(x0)).top(px(y)).w(px(x1 - x0)).h(px(1.)).bg(line);
-        let vline = |x: f32, y0: f32, y1: f32| div().absolute().left(px(x)).top(px(y0)).w(px(1.)).h(px((y1 - y0).max(1.))).bg(line);
+        let hline = |x0: f32, x1: f32, y: f32| div().absolute().left(px(x0)).top(px(y)).w(px(x1 - x0)).h(noshape_ui::hairline()).bg(line);
+        let vline = |x: f32, y0: f32, y1: f32| div().absolute().left(px(x)).top(px(y0)).w(noshape_ui::hairline()).h(px((y1 - y0).max(1.))).bg(line);
         let inp = &self.inputs[tab];
         let mut chart = div()
             .relative()

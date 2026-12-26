@@ -790,7 +790,7 @@ impl DrawingEditor {
                 .when(active, |d| {
                     d.text_color(blue)
                         .font_weight(noshape_ui::semibold())
-                        .when(!noshape_ui::floating(), |d| d.child(div().absolute().left(px(3.)).right(px(2.)).bottom_0().h(px(1.)).bg(noshape_ui::role::border_related())))
+                        .when(!noshape_ui::floating(), |d| d.child(div().absolute().left(px(3.)).right(px(2.)).bottom_0().h(noshape_ui::hairline()).bg(noshape_ui::role::border_related())))
                 })
                 .child(match sheet_caret(s) {
                     Some(open) => crate::ui::caret(open),
@@ -866,7 +866,7 @@ impl DrawingEditor {
             let menu_open = selected && this.frame_menu.as_ref().is_some_and(|m| crate::os_menu::is_open_menu(m, cx));
             let click_key = key.clone();
             sheets_row(key, SheetsFill { level, selected, tinted, whole_hover: true, menu_open })
-                .when(tinted && !selected && !noshape_ui::floating(), |d| d.child(div().absolute().left(px(2. + 20. * level as f32)).right(px(1.)).bottom_0().h(px(1.)).bg(rgb(0xd5dfe7))))
+                .when(tinted && !selected && !noshape_ui::floating(), |d| d.child(div().absolute().left(px(2. + 20. * level as f32)).right(px(1.)).bottom_0().h(noshape_ui::hairline()).bg(rgb(0xd5dfe7))))
                 .map(|d| crate::ui_script::mark(d, || format!("sheet_ref:{mark}")))
                 .cursor_pointer()
                 .when_some(card, |d, card| d.child(div().absolute().right(px(1.)).top_0().w(px(0.)).child(deferred(anchored().child(card)).with_priority(1))))

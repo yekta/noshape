@@ -274,7 +274,7 @@ impl PartStudioView {
                 v.types.clear();
                 cx.notify();
             }));
-        h_flex().ml(noshape_ui::spaced(16.)).gap(noshape_ui::spaced(8.)).child(default_tol).child(types).child(derived).child(div().w(px(1.)).h(px(20.)).bg(noshape_ui::rule(noshape_ui::role::border_field()))).child(reset)
+        h_flex().ml(noshape_ui::spaced(16.)).gap(noshape_ui::spaced(8.)).child(default_tol).child(types).child(derived).child(div().w(noshape_ui::hairline()).h(px(20.)).bg(noshape_ui::rule(noshape_ui::role::border_field()))).child(reset)
     }
 
     /// "▾ Default tolerances" (live 599): each group's title and sizes

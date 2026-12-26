@@ -505,7 +505,7 @@ impl PartStudioView {
                     .border_color(pal.border)
                     .map(noshape_ui::pane_side)
                     .pl(noshape_ui::spaced(5.))
-                    .when(!noshape_ui::floating(), |d| d.child(div().h(px(1.)).ml(noshape_ui::spaced(-5.)).flex_none().bg(noshape_ui::role::border_field())))
+                    .when(!noshape_ui::floating(), |d| d.child(div().h(noshape_ui::hairline()).ml(noshape_ui::spaced(-5.)).flex_none().bg(noshape_ui::role::border_field())))
                     .child(div().flex_1().min_h_0().child(body))
                     .into_any_element(),
             );
@@ -528,7 +528,7 @@ impl PartStudioView {
                 .border_color(pal.border)
                 .map(noshape_ui::pane_side)
                 .pl(noshape_ui::spaced(5.))
-                .when(!noshape_ui::floating(), |d| d.child(div().h(px(1.)).ml(noshape_ui::spaced(-5.)).flex_none().bg(noshape_ui::role::border_field())))
+                .when(!noshape_ui::floating(), |d| d.child(div().h(noshape_ui::hairline()).ml(noshape_ui::spaced(-5.)).flex_none().bg(noshape_ui::role::border_field())))
                 .child(
                     noshape_ui::pane_top(div(), 30.).flex_none().pt(noshape_ui::spaced(4.)).relative().child(if configured {
                         // Configured Part Studio (live 182): two tabs.
@@ -819,7 +819,7 @@ impl PartStudioView {
                     .absolute()
                     .left_0()
                     .right_0()
-                    .h(px(1.))
+                    .h(noshape_ui::hairline())
                     .bg(blue)
                     .map(|d| if top { d.top(px(-1.)) } else { d.bottom(px(0.)) })
                     .child(div().absolute().left(px(1.)).top(px(-3.)).size(px(7.)).rounded(noshape_ui::round()).border_1().border_color(blue).bg(noshape_ui::role::surface_panel()))
@@ -1144,7 +1144,7 @@ impl PartStudioView {
                 .absolute()
                 .left_0()
                 .right_0()
-                .h(px(1.))
+                .h(noshape_ui::hairline())
                 .bg(color)
                 .map(|d| match top {
                     Some(t) => d.top(px(t)),
@@ -1206,7 +1206,7 @@ impl PartStudioView {
         // Live (164): the tables run flush with the pane (the body has 5 px
         // padding), the first header 2 px under the title's underline, and
         // every table ends with the italic "Name" row.
-        let guide = self.ui.var_col_drag.map(|(_, x)| div().absolute().top(px(35.)).bottom_0().left(px(x)).w(px(1.)).bg(noshape_ui::ink(gpui_kit::rgb(0x000000))));
+        let guide = self.ui.var_col_drag.map(|(_, x)| div().absolute().top(px(35.)).bottom_0().left(px(x)).w(noshape_ui::hairline()).bg(noshape_ui::ink(gpui_kit::rgb(0x000000))));
         let own = v_flex()
             .id("var-own-table")
             .relative()
@@ -3495,7 +3495,7 @@ impl PartStudioView {
             .pl(noshape_ui::spaced(5.))
             .pr(noshape_ui::spaced(6.))
             .bg(noshape_ui::head_fill(noshape_ui::role::surface_quiet()))
-            .child(div().absolute().left_0().right_0().bottom(px(1.)).h(px(1.)).bg(noshape_ui::rule(noshape_ui::role::border_subtle())))
+            .child(div().absolute().left_0().right_0().bottom(px(1.)).h(noshape_ui::hairline()).bg(noshape_ui::rule(noshape_ui::role::border_subtle())))
             // Esc ends the tool (the studio's Cancel action).
             // Live (dom/psb-r-inspection-1.json): the tools' centers sit 33,
             // 84, 120, 158, 194 and 230 px right of Datum's.
@@ -3503,7 +3503,7 @@ impl PartStudioView {
             .child(h_flex().ml(noshape_ui::spaced(3.)).child(tool("insp-dimension", "dimension", "Dimension", cx)).child(dim_caret))
             .child(div().ml(noshape_ui::spaced(7.)).child(tool("insp-gtol", "insp-gtol", "Geometric tolerance", cx)))
             .child(div().ml(noshape_ui::spaced(6.)).child(tool("insp-weld", "insp-weld", "Weld symbol", cx)))
-            .child(div().w(px(1.)).h(px(20.)).mt(noshape_ui::spaced(5.)).ml(noshape_ui::spaced(3.)).bg(pal.border))
+            .child(div().w(noshape_ui::hairline()).h(px(20.)).mt(noshape_ui::spaced(5.)).ml(noshape_ui::spaced(3.)).bg(pal.border))
             .child(div().ml(noshape_ui::spaced(4.)).child(tool("insp-coincident", "coincident", "Set coincident", cx)))
             .child(div().ml(noshape_ui::spaced(6.)).child(tool("insp-parallel", "parallel", "Set parallel", cx)))
             .child(div().ml(noshape_ui::spaced(6.)).child(tool("insp-align", "insp-text-align", "Set text alignment", cx)))

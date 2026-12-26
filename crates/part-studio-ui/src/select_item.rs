@@ -1359,7 +1359,7 @@ impl SelectItemPanel {
             inputs.push(ConfigInput { id: frame_library::ROUNDED.into(), name: frame_library::ROUNDED.into(), kind: ConfigInputKind::Checkbox { default: false }, visible_when: None, excluded: false });
         }
         let cfg = Configuration { inputs, configured: Vec::new() };
-        col = col.child(div().mx(noshape_ui::spaced(6.)).my(noshape_ui::spaced(4.)).h(px(1.)).bg(noshape_ui::rule(noshape_ui::role::border_subtle()))).child(self.config_editor(&key, &cfg, Vec::new(), true, window, cx));
+        col = col.child(div().mx(noshape_ui::spaced(6.)).my(noshape_ui::spaced(4.)).h(noshape_ui::hairline()).bg(noshape_ui::rule(noshape_ui::role::border_subtle()))).child(self.config_editor(&key, &cfg, Vec::new(), true, window, cx));
         let (changed, editing) = self.preview_changed(&key, &cfg);
         // The preview is of the values Select would take (Generate preview updates it, live D134).
         let shown = if changed { self.lib_generated.get(&key).cloned().unwrap_or_else(|| cfg.defaults()) } else { editing.clone() };

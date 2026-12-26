@@ -675,7 +675,7 @@ pub fn render_panel(doc: &Entity<DocModel>, tab: TabId, cx: &App) -> Option<AnyE
             .items_start()
             .size_full()
             .child(dialog_column(f, true, cx))
-            .child(div().w(px(1.)).h_full().flex_none().bg(noshape_ui::role::border_subtle()))
+            .child(div().w(noshape_ui::hairline()).h_full().flex_none().bg(noshape_ui::role::border_subtle()))
             .child(dialog_column(f, false, cx))
             .into_any_element(),
     };
@@ -888,7 +888,7 @@ fn dialog_column(f: &FeatureCompare, base: bool, cx: &App) -> AnyElement {
                         .text_size(noshape_ui::text_step(12.))
                         .text_color(pal.text)
                         .when(on, |d| d.font_weight(noshape_ui::semibold()).child(div().absolute().left_0().right_0().bottom_0().h(px(2.)).bg(if changed { rgb(CHANGED) } else { noshape_ui::role::text_hint() })))
-                        .when(!on, |d| d.child(div().absolute().left_0().right_0().bottom_0().h(px(1.)).bg(noshape_ui::role::border_subtle())))
+                        .when(!on, |d| d.child(div().absolute().left_0().right_0().bottom_0().h(noshape_ui::hairline()).bg(noshape_ui::role::border_subtle())))
                         .child(o.clone())
                 }))
                 .into_any_element(),

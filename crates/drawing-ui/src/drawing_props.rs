@@ -550,7 +550,7 @@ impl DrawingEditor {
         let p = self.sheet_to_local(self.cursor);
         let (x, y) = (p[0] as f32, p[1] as f32);
         let guide = gpui_kit::rgba(0xff00ff1f);
-        let line = if vertical { div().absolute().top_0().bottom_0().left(px(x)).w(px(1.)) } else { div().absolute().left_0().right_0().top(px(y)).h(px(1.)) };
+        let line = if vertical { div().absolute().top_0().bottom_0().left(px(x)).w(noshape_ui::hairline()) } else { div().absolute().left_0().right_0().top(px(y)).h(noshape_ui::hairline()) };
         Some(
             div()
                 .absolute()

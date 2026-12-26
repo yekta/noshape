@@ -164,7 +164,7 @@ impl DrawingEditor {
             let tall = n % 4 == 0;
             if tall || step as f32 * k >= 4.0 {
                 let h = if tall { 10. } else { 4. };
-                ruler = ruler.child(div().absolute().left(px_of(n as f64 * step)).top(px((20. - h) / 2.)).w(px(1.)).h(px(h)).bg(gpui_kit::rgb(0x404040)));
+                ruler = ruler.child(div().absolute().left(px_of(n as f64 * step)).top(px((20. - h) / 2.)).w(noshape_ui::hairline()).h(px(h)).bg(gpui_kit::rgb(0x404040)));
             }
             n += 1;
         }
