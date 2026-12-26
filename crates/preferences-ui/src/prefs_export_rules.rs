@@ -70,6 +70,7 @@ impl Render for ExportRulesPrefsView {
                         .child(div().flex_1().min_w_0().px(noshape_ui::room(10.)).truncate().child(r.template.clone()))
                         .child(
                             h_flex()
+                                .joined()
                                 .gap(noshape_ui::room(4.))
                                 .pr(noshape_ui::room(10.))
                                 .child(small(SharedString::from(format!("er-edit-{i}")), tr("Edit")).map(|d| crate::ui_script::mark(d, || format!("button:{}", crate::ui_script::in_section(&format!("Edit {}", i + 1))))).on_click(move |_, window, cx| open_dialog(v1.clone(), Some(i), window, cx)))

@@ -148,18 +148,23 @@ pub fn start_tile(tile: Stateful<Div>, folder: bool, on: bool, hovered: bool) ->
 
 /// What a folder's tile offers at its right end under the pointer.
 pub fn start_tile_tools(tools: Div) -> Div {
-    if crate::floating() { tools.rounded(px(t().radius.control)).bg(paint(t().surface.panel)) } else { tools }
+    if crate::floating() { tools.px(px(t().space.xs)).rounded(px(t().size.sm.radius)).bg(paint(t().surface.panel)) } else { tools }
 }
 
 /// The group a document's tile is, for [`start_picture`].
 pub const START_TILE: &str = "start-tile";
 
+/// From a document's tile's edge to its picture, the tile's line included; `own` in Classic, without the line.
+pub fn start_tile_room(own: f32) -> gpui_kit::Pixels {
+    px(if crate::floating() { t().space.sm - t().size.border } else { own })
+}
+
 /// Behind a document's picture. In the new look it gives way to the colour of the hovered or picked tile or row it lies
-/// on: `group` is that one's, `on` that it's picked.
+/// on: `group` is that one's, `on` that it's picked. Its corners run beside the tile's, the room of [`start_tile_room`] apart.
 pub fn start_picture(picture: Div, group: &'static str, on: bool) -> Div {
     let floating = crate::floating();
     picture
-        .rounded(px(s().tile.radius))
+        .rounded(px(s().tile.radius - if floating { t().space.sm } else { 0. }))
         .when(!(floating && on), |d| d.bg(paint(s().tile.picture)))
         .when(floating, |d| d.group_hover(group, |d| d.bg(gpui_kit::transparent_black())))
 }
@@ -230,7 +235,7 @@ pub fn start_panel_margins() -> f32 {
 
 /// Holds a document's picture in the panel; `empty` where there is none.
 pub fn start_preview(room: Div, empty: bool) -> Div {
-    if crate::floating() && empty { start_picture(room, "", false).mb(px(t().space.md)) } else { room }
+    if crate::floating() && empty { start_picture(room, "", false).rounded(px(s().tile.radius)).mb(px(t().space.md)) } else { room }
 }
 
 /// Around a list in the panel.

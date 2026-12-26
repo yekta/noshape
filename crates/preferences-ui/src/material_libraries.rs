@@ -171,6 +171,7 @@ impl Render for AddLibraryDialog {
                     .border_t_1()
                     .border_color(gpui_kit::rgb(0xdee2e6))
                     .map(noshape_ui::page_line)
+                    .map(noshape_ui::modal_foot)
                     .child(
                         div()
                             .id("matlib-manage")

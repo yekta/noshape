@@ -211,7 +211,7 @@ impl Render for ShortcutSheet {
                             .joined()
                             .gap(noshape_ui::room(6.))
                             .when(!new, |d| d.border_b_1().border_color(pal.border))
-                            .when(new, |d| d.pl(px(modal.left)).pr(px(modal.right)))
+                            .map(noshape_ui::modal_top)
                             // Live (menus/616): #555 (#d7d7d7 in dark, 2446), 12 px in.
                             .child(div().when(!new, |d| d.ml(noshape_ui::room(2.))).text_size(noshape_ui::text_step(19.)).text_color(crate::theme::themed(0x555555, 0xd7d7d7)).when(new, |d| d.text_color(pal.text)).child("Keyboard shortcuts"))
                             .child(

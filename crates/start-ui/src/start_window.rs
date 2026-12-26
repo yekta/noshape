@@ -3556,10 +3556,10 @@ impl StartView {
                     .w(px(267.))
                     .h(px(68.))
                     .mt(noshape_ui::room(6.))
-                    .px(noshape_ui::room(6.))
+                    .px(noshape_ui::start_tile_room(6.))
                     .gap(noshape_ui::room(8.))
                     .map(|d| noshape_ui::start_tile(d, false, selected, false))
-                    .child(noshape_ui::start_picture(div(), noshape_ui::START_TILE, selected).w(px(82.)).h(px(54.)).flex_none().flex().items_center().justify_center().child(self.thumbnail(&d, 76., 48., noshape_ui::START_TILE, selected, cx)))
+                    .child(noshape_ui::start_picture(div(), noshape_ui::START_TILE, selected).w(px(82.)).h(px(if noshape_ui::floating() { 52. } else { 54. })).flex_none().flex().items_center().justify_center().child(self.thumbnail(&d, 76., 48., noshape_ui::START_TILE, selected, cx)))
                     .child(div().flex_1().min_w_0().truncate().child(crate::ui::user_text(d.name.clone())))
                     // A card opens its document on one click (live docs-recent-card-open).
                     .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
@@ -3918,8 +3918,9 @@ impl StartView {
                 .border_1()
                 .border_color(if checked || partial { pal.accent } else { rgb(0xadadad) })
                 .bg(if checked || partial { pal.accent } else { rgb(0xffffff) })
+                .map(|d| noshape_ui::check_frame(d, checked || partial))
                 .when(checked, |d| d.child(crate::ui::glyph("check", 11., noshape_ui::on_accent(gpui_kit::rgb_static(0xffffff)))))
-                .when(partial && !checked, |d| d.child(div().w(px(8.)).h(px(2.)).bg(rgb(0xffffff))))
+                .when(partial && !checked, |d| d.child(div().w(px(8.)).h(px(2.)).bg(noshape_ui::check_ink(rgb(0xffffff)))))
         };
         let mut panel = v_flex().w(px(194.)).py(noshape_ui::room(4.)).bg(pal.panel).border_1().border_color(rgb(0xeeeeee)).shadow_md().map(noshape_ui::page_menu).child(
             h_flex()
@@ -4888,7 +4889,7 @@ fn view_toggle(id: &'static str, glyph: &'static [u8], tip: &'static str, select
         .id(id)
         .map(|d| crate::ui_script::mark(d, move || format!("button:{tip}")))
         .w(px(28.))
-        .h(px(26.))
+        .h(noshape_ui::sm(26.))
         .map(|d| noshape_ui::start_switch(d, selected))
         .child(os::page_icon(glyph, 18., pal.text, cx))
         .tooltip(crate::ui::tooltip(tip))
