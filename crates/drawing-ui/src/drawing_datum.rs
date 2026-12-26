@@ -418,7 +418,7 @@ impl DrawingEditor {
     /// Live (uip drw-datum-target-panel-lists s22-24): beside an empty field the ▾ opens no list.
     fn target_precision(&self, row: usize, i: usize, cur: Option<u8>, empty: bool, cx: &mut Context<Self>) -> AnyElement {
         let ed = cx.entity();
-        let button = Button::new(SharedString::from(format!("dt-prec-{row}-{i}"))).ghost().w(px(20.)).h(px(25.)).border_1().border_l_0().border_color(noshape_ui::role::border_field()).rounded_r(px(noshape_ui::t().radius.small)).rounded_l(gpui_kit::px(0.)).bg(noshape_ui::role::surface_panel()).map(noshape_ui::pane_button).p_0().child(crate::os_ui::glyph(crate::os_ui::GLYPH_CARET, 8., noshape_ui::ink(gpui_kit::rgb(0x000000))));
+        let button = Button::new(SharedString::from(format!("dt-prec-{row}-{i}"))).ghost().w(px(20.)).h(noshape_ui::item_height(25.)).border_1().border_l_0().border_color(noshape_ui::role::border_field()).rounded_r(px(noshape_ui::t().radius.small)).rounded_l(gpui_kit::px(0.)).bg(noshape_ui::role::surface_panel()).map(noshape_ui::pane_button).p_0().child(crate::os_ui::glyph(crate::os_ui::GLYPH_CARET, 8., noshape_ui::ink(gpui_kit::rgb(0x000000))));
         if empty {
             return div().id(SharedString::from(format!("dt-prec-tip-{row}-{i}"))).debug_selector(move || format!("dt-prec-{row}-{i}")).tooltip(crate::ui::tooltip("Precision")).child(button).into_any_element();
         }
@@ -495,7 +495,7 @@ impl DrawingEditor {
         type OnToggle = Box<dyn Fn(&mut DrawingEditor, &mut Window, &mut Context<DrawingEditor>)>;
         let icon_menu = |id: &'static str, glyph: String, items: Vec<(String, String, bool, Act)>| -> AnyElement {
             let ed = ed.clone();
-            Button::new(id).ghost().small().w(px(50.)).h(px(30.)).border_1().border_color(noshape_ui::role::border_field()).rounded(noshape_ui::corner(4.)).map(noshape_ui::input_box).dropdown_caret(true).child(div().text_size(noshape_ui::text_step(16.)).child(glyph)).os_dropdown_menu(SharedString::from(format!("{id}-dd")), true, move |mut m, _, _| {
+            Button::new(id).ghost().small().w(px(50.)).h(noshape_ui::item_height(30.)).border_1().border_color(noshape_ui::role::border_field()).rounded(noshape_ui::corner(4.)).map(noshape_ui::input_box).dropdown_caret(true).child(div().text_size(noshape_ui::text_step(16.)).child(glyph)).os_dropdown_menu(SharedString::from(format!("{id}-dd")), true, move |mut m, _, _| {
                 for (g, l, on, f) in &items {
                     let (e, f) = (ed.clone(), f.clone());
                     m = m.item(crate::os_menu::OsMenuItem::new(l.clone()).glyph(g).checked(*on).on_click(move |_, _, cx| e.update(cx, |t, cx| t.edit_datum(|d| f(d), cx))));
@@ -540,7 +540,7 @@ impl DrawingEditor {
                 .child(row("Style:", div().id("dt-style-tip").tooltip(crate::ui::tooltip("Datum style")).child(icon_menu("dt-style", style_glyph(d.style).into(), styles)).into_any_element()))
                 .child(
                     h_flex()
-                        .h(px(30.))
+                        .h(noshape_ui::item_height(30.))
                         .px(noshape_ui::spaced(8.))
                         .gap(noshape_ui::spaced(6.))
                         .when(d.area == 2, |e| e.child(div().text_size(noshape_ui::text_step(12.)).child("Area size:")))
@@ -558,7 +558,7 @@ impl DrawingEditor {
                             let items: Vec<(String, String, bool, Act)> = PRECISIONS.iter().map(|&(l, p)| (String::new(), l.to_string(), cur == p, std::rc::Rc::new(move |d: &mut DatumDlg| d.size_precision = p) as Act)).collect();
                             let label = PRECISIONS.iter().find(|x| x.1 == cur).map(|x| x.0).unwrap_or("(Drawing)").to_string();
                             let ed = ed.clone();
-                            e.child(Button::new("dt-size-prec").ghost().w(px(96.)).h(px(30.)).border_1().border_color(noshape_ui::role::border_field()).rounded(noshape_ui::corner(4.)).map(noshape_ui::input_box).dropdown_caret(true).child(div().text_size(noshape_ui::text_step(12.)).child(label)).os_dropdown_menu("dt-size-prec-dd", true, move |mut m, _, _| {
+                            e.child(Button::new("dt-size-prec").ghost().w(px(96.)).h(noshape_ui::item_height(30.)).border_1().border_color(noshape_ui::role::border_field()).rounded(noshape_ui::corner(4.)).map(noshape_ui::input_box).dropdown_caret(true).child(div().text_size(noshape_ui::text_step(12.)).child(label)).os_dropdown_menu("dt-size-prec-dd", true, move |mut m, _, _| {
                                 for (_, l, on, f) in &items {
                                     let (e, f) = (ed.clone(), f.clone());
                                     m = m.item(crate::os_menu::OsMenuItem::new(l.clone()).checked(*on).on_click(move |_, _, cx| e.update(cx, |t, cx| t.edit_datum(|d| f(d), cx))));
@@ -658,7 +658,7 @@ impl DrawingEditor {
                             .my(noshape_ui::spaced(2.))
                             .px(noshape_ui::spaced(6.))
                             .py(noshape_ui::spaced(3.))
-                            .min_h(px(24.))
+                            .min_h(noshape_ui::item_height(24.))
                             .rounded(px(noshape_ui::t().radius.small))
                             .border_1()
                             .border_color(gpui_kit::rgb(if active { 0x1b5faa } else { 0xdddddd }))
@@ -687,7 +687,7 @@ impl DrawingEditor {
                     };
                     // An emptied Label is red; the header's tooltip says why (live2 drw-datum-target-panel-tips s24-25).
                     let empty = r.label.read(cx).value().trim().is_empty();
-                    let label_row = h_flex().h(px(26.)).gap(noshape_ui::spaced(6.)).child(div().text_size(noshape_ui::text_step(12.)).child("Label")).child(div().flex_1().border_b_1().border_color(if empty { gpui_kit::rgb(0xd9534f) } else { blue }).map(noshape_ui::input_box).child(Input::new(&r.label).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).appearance(false).xsmall()));
+                    let label_row = h_flex().h(noshape_ui::item_height(26.)).gap(noshape_ui::spaced(6.)).child(div().text_size(noshape_ui::text_step(12.)).child("Label")).child(div().flex_1().border_b_1().border_color(if empty { gpui_kit::rgb(0xd9534f) } else { blue }).map(noshape_ui::input_box).child(Input::new(&r.label).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).appearance(false).xsmall()));
                     // A Custom area's row is its Label only: no origin, no
                     // positions (live 1699 (e)).
                     if matches!(r.ann.kind, AnnotationKind::DatumTarget { area: DatumTargetArea::Custom, .. }) {
@@ -820,7 +820,7 @@ impl DrawingEditor {
                                                 div()
                                                     .id(("dt-irev", k))
                                                     .tooltip(crate::ui::tooltip("Opposite direction"))
-                                                    .size(px(25.))
+                                                    .size(noshape_ui::item_height(25.))
                                                     .flex()
                                                     .items_center()
                                                     .justify_center()

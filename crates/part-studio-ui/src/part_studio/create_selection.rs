@@ -436,7 +436,7 @@ impl PartStudioView {
         let add = crate::ui_script::mark(div().id("cs-add"), || "button:Add selection".into())
             .debug_selector(|| "cs-add".into())
             .w(px(135.))
-            .h(px(27.))
+            .h(noshape_ui::item_height(27.))
             .flex()
             .items_center()
             .justify_center()

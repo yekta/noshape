@@ -164,7 +164,7 @@ pub fn bell_button(open: bool, toggle: impl Fn(&mut Window, &mut App) + 'static,
     h_flex()
         .id("notifications-bell")
         .relative()
-        .h(px(32.))
+        .h(noshape_ui::item_height(32.))
         .px(noshape_ui::spaced(6.))
         .rounded(px(noshape_ui::t().radius.control))
         .items_center()

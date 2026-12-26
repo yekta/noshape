@@ -49,7 +49,7 @@ fn panel_bg() -> Rgba {
 /// The gray footer bar with the help link (31 px, `#eeeeee`).
 fn panel_footer(help: &'static str, cx: &App) -> Div {
     h_flex()
-        .h(px(31.))
+        .h(noshape_ui::item_height(31.))
         .flex_none()
         .px(noshape_ui::spaced(5.))
         .justify_end()
@@ -334,7 +334,7 @@ impl PerformancePanel {
         let open = key.is_some_and(|k| self.opened.contains(k));
         h_flex()
             .id(SharedString::from(format!("perf-sub-{label}")))
-            .when(key.is_none(), |d| d.h(px(32.)).items_center())
+            .when(key.is_none(), |d| d.h(noshape_ui::item_height(32.)).items_center())
             .min_h(noshape_ui::md(26.))
             .pl(px(if key.is_some() { 10. } else { 15. }))
             .when(!noshape_ui::floating(), |d| d.items_start())
@@ -395,7 +395,7 @@ impl PerformancePanel {
                     .border_r_0()
                     .border_color(frame)
                     .text_color(pal.text)
-                    .child(h_flex().h(px(35.)).bg(noshape_ui::head_fill(noshape_ui::role::surface_quiet())).border_b_1().border_color(line).text_size(noshape_ui::text_step(12.)).font_weight(noshape_ui::bold()).map(noshape_ui::page_head).child(head_cell(name_id, head, 149., true, cx)).child(head_cell(count_id, "Count", 100., false, cx)))
+                    .child(h_flex().h(noshape_ui::item_height(35.)).bg(noshape_ui::head_fill(noshape_ui::role::surface_quiet())).border_b_1().border_color(line).text_size(noshape_ui::text_step(12.)).font_weight(noshape_ui::bold()).map(noshape_ui::page_head).child(head_cell(name_id, head, 149., true, cx)).child(head_cell(count_id, "Count", 100., false, cx)))
                     .children(rows.into_iter().enumerate().map(|(i, (name, n))| {
                         let cell = |w: f32, text: String| div().w(px(w)).h(noshape_ui::item_height(26.)).px(noshape_ui::room(6.)).py(noshape_ui::spaced(2.)).border_r_1().border_color(line).text_size(noshape_ui::text_step(12.)).line_height(noshape_ui::text_line(21.6)).when(noshape_ui::floating(), |d| d.flex().items_center()).child(text);
                         h_flex().when(i % 2 == 0, |d| d.bg(gpui_kit::rgba(0x00000005))).map(|d| noshape_ui::table_row(d, i == 0)).child(cell(149., name)).child(cell(100., n.to_string()))
@@ -414,7 +414,7 @@ impl Render for PerformancePanel {
             let total: usize = tab.features.iter().map(|f| f.1).sum();
             let mut body = vec![
                 h_flex()
-                    .h(px(32.))
+                    .h(noshape_ui::item_height(32.))
                     .pl(noshape_ui::spaced(15.))
                     .gap(noshape_ui::spaced(5.))
                     .items_center()

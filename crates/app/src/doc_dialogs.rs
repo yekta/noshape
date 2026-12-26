@@ -94,7 +94,7 @@ pub fn restore_deleted_workspaces(doc: Entity<DocModel>, window: &mut Window, cx
             vec![os::info_box("No deleted workspaces found in this document.").into_any_element()]
         } else {
             let by = doc.read(cx).session.store.author().to_string();
-            let line = |r: gpui_kit::Div| r.h(px(36.)).flex_none().items_center().border_b_1().border_color(pal.border).text_size(noshape_ui::text_step(14.)).text_color(pal.text);
+            let line = |r: gpui_kit::Div| r.h(noshape_ui::item_height(36.)).flex_none().items_center().border_b_1().border_color(pal.border).text_size(noshape_ui::text_step(14.)).text_color(pal.text);
             let head = line(h_flex()).debug_selector(|| "restore-ws-head".into()).font_weight(noshape_ui::bold()).child(div().w(px(34.)).flex_none()).child(div().w(px(183.)).flex_none().child("Name")).child(div().w(px(183.)).flex_none().child("Deleted by")).child(div().flex_1().child("Deleted at"));
             let mut rows = vec![os::info_box("Workspaces can be restored within 30 days of deletion.").into_any_element(), head.into_any_element()];
             rows.extend(deleted.into_iter().map(|b| {
@@ -324,7 +324,7 @@ impl WorkspaceUnits {
                 Button::new(id)
                     .custom(plain)
                     .w_full()
-                    .h(px(26.))
+                    .h(noshape_ui::item_height(26.))
                     .rounded_none()
                     .justify_start()
                     .pl(noshape_ui::spaced(6.))
@@ -416,7 +416,7 @@ impl Render for WorkspaceUnits {
             body = body.child(
                 h_flex()
                     .id(("wu-group", g))
-                    .h(px(32.))
+                    .h(noshape_ui::item_height(32.))
                     .px(noshape_ui::spaced(4.))
                     .gap(noshape_ui::spaced(6.))
                     .cursor_pointer()
@@ -440,7 +440,7 @@ impl Render for WorkspaceUnits {
             .map(noshape_ui::page_modal)
             .child(
                 h_flex()
-                    .h(px(29.))
+                    .h(noshape_ui::item_height(29.))
                     .bg(noshape_ui::role::surface_panel())
                     .border_b_1()
                     .border_color(noshape_ui::rule(noshape_ui::role::border_subtle()))
@@ -450,7 +450,7 @@ impl Render for WorkspaceUnits {
                         div()
                             .id("wu-ok")
                             .map(|d| noshape_app_core::ui_script::mark(d, || "button:ok".into()))
-                            .size(px(28.))
+                            .size(noshape_ui::item_height(28.))
                             .flex()
                             .items_center()
                             .justify_center()
@@ -464,7 +464,7 @@ impl Render for WorkspaceUnits {
                         div()
                             .id("wu-cancel")
                             .map(|d| noshape_app_core::ui_script::mark(d, || "button:cancel".into()))
-                            .size(px(28.))
+                            .size(noshape_ui::item_height(28.))
                             .flex()
                             .items_center()
                             .justify_center()
@@ -739,7 +739,7 @@ pub fn move_to_document(doc: Entity<DocModel>, tabs: Vec<noshape_model::document
                     let on = picked.as_ref() == Some(&target);
                     h_flex()
                         .id(("mtd", k))
-                        .h(px(32.))
+                        .h(noshape_ui::item_height(32.))
                         .px(noshape_ui::spaced(10.))
                         .gap(noshape_ui::spaced(6.))
                         .text_size(noshape_ui::text_step(14.))

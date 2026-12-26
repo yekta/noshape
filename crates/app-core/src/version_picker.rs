@@ -25,7 +25,7 @@ pub fn version_picker(name: &str, rows: &[String], picked: usize, on_back: impl 
         .child(
             div()
                 .id("rm-picker-back")
-                .size(px(24.))
+                .size(noshape_ui::item_height(24.))
                 .flex()
                 .items_center()
                 .justify_center()
@@ -53,7 +53,7 @@ pub fn version_picker(name: &str, rows: &[String], picked: usize, on_back: impl 
                 .id(SharedString::from(format!("rm-picker-{k}")))
                 .debug_selector(move || format!("rm-picker-{k}"))
                 .map(|d| crate::ui_script::mark(d, move || format!("menu:{l}")))
-                .h(px(30.))
+                .h(noshape_ui::item_height(30.))
                 .px(noshape_ui::spaced(8.))
                 .gap(noshape_ui::spaced(8.))
                 .cursor_pointer()
@@ -70,7 +70,7 @@ pub fn version_picker(name: &str, rows: &[String], picked: usize, on_back: impl 
     v_flex()
         .size_full()
         .child(header)
-        .child(h_flex().h(px(26.)).px(noshape_ui::spaced(8.)).gap(noshape_ui::spaced(12.)).text_size(noshape_ui::text_step(11.)).text_color(pal.text_muted).child(legend("legend-workspace", "Workspace")).child(legend("legend-version", "Version")))
+        .child(h_flex().h(noshape_ui::item_height(26.)).px(noshape_ui::spaced(8.)).gap(noshape_ui::spaced(12.)).text_size(noshape_ui::text_step(11.)).text_color(pal.text_muted).child(legend("legend-workspace", "Workspace")).child(legend("legend-version", "Version")))
         .child(list)
         .into_any_element()
 }

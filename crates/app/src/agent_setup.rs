@@ -293,7 +293,7 @@ fn show(setup: Rc<RefCell<Setup>>, env: Env, window: &mut Window, cx: &mut App) 
             let setup = setup.clone();
             h_flex()
                 .id(("setup-row", i))
-                .min_h(px(26.))
+                .min_h(noshape_ui::item_height(26.))
                 .gap(noshape_ui::spaced(8.))
                 .when(toggles, |d| d.cursor_pointer())
                 .child(div().when(!toggles, |d| d.opacity(noshape_ui::faded(0.5))).child(os::checkbox_box(shown_on)))

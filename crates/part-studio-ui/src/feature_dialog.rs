@@ -1536,7 +1536,7 @@ impl FeatureDialog {
             .absolute()
             .top_0()
             .right(px(2.))
-            .h(px(24.))
+            .h(noshape_ui::item_height(24.))
             .w(px(if on { 29. } else { 20. }))
             .map(|d| noshape_ui::beside_name(d, 24.))
             .flex()

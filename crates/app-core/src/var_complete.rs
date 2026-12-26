@@ -374,7 +374,7 @@ impl VarCompletion {
             h_flex()
                 .id(id)
                 .map(|d| crate::ui_script::mark(d, || format!("list_row:{}", names.get(i).map_or("", String::as_str))))
-                .h(px(31.))
+                .h(noshape_ui::item_height(31.))
                 .p(noshape_ui::spaced(4.))
                 .gap(noshape_ui::spaced(5.))
                 .when(i == 0, |d| d.rounded_t(px(MENU_RADIUS - 1.)))

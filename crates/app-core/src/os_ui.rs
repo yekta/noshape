@@ -535,7 +535,7 @@ fn named_box(id: impl Into<ElementId>, label: SharedString, tip: SharedString) -
 
 fn plain_box(id: impl Into<ElementId>, label: SharedString, tip: SharedString, active: bool, rows: Vec<AnyElement>) -> Stateful<Div> {
     let empty = rows.is_empty();
-    noshape_ui::pick_list(gpui_kit::component::v_flex().id(id).min_h(px(26.)), active)
+    noshape_ui::pick_list(gpui_kit::component::v_flex().id(id).min_h(noshape_ui::item_height(26.)), active)
         .child(
             div()
                 .id("query-label")
@@ -564,7 +564,7 @@ pub fn query_row(id: impl Into<ElementId>, text: impl Into<SharedString>) -> Sta
 
 /// One entry of a [`result_box`].
 pub fn result_row(id: impl Into<ElementId>, text: impl Into<SharedString>) -> Stateful<Div> {
-    h_flex().id(id).h(px(24.)).map(noshape_ui::list_item).pl(px(noshape_ui::field_room(6.))).pr(noshape_ui::spaced(4.)).gap(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(13.33)).text_color(crate::theme::rgba(noshape_ui::t().modal.picks_text)).child(div().flex_1().min_w_0().truncate().child(crate::ui::entity_text(text)))
+    h_flex().id(id).h(noshape_ui::item_height(24.)).map(noshape_ui::list_item).pl(px(noshape_ui::field_room(6.))).pr(noshape_ui::spaced(4.)).gap(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(13.33)).text_color(crate::theme::rgba(noshape_ui::t().modal.picks_text)).child(div().flex_1().min_w_0().truncate().child(crate::ui::entity_text(text)))
 }
 
 /// The × that takes a [`query_row`] out. Live: a 16.67 px "×" (#666), 5 px padding.
@@ -611,7 +611,7 @@ pub fn high_quality_bar(on_disable: impl Fn(&ClickEvent, &mut Window, &mut App) 
         .id("analysis-panel")
         .occlude()
         .w(px(433.))
-        .h(px(28.))
+        .h(noshape_ui::item_height(28.))
         .pl(noshape_ui::spaced(12.))
         .pr(noshape_ui::spaced(8.))
         .pt(noshape_ui::spaced(1.))
@@ -660,7 +660,7 @@ pub fn message_bubble(id: impl Into<ElementId>, kind: impl Into<BubbleKind>, mes
         .occlude()
         .relative()
         .max_w(px(1000.))
-        .min_h(px(29.))
+        .min_h(noshape_ui::item_height(29.))
         .pl(noshape_ui::spaced(10.))
         .pr(noshape_ui::spaced(37.))
         .py(noshape_ui::spaced(4.))
@@ -694,7 +694,7 @@ pub fn prompt_bubble(id: impl Into<ElementId>, message: impl IntoElement, cx: &A
     h_flex()
         .id(id)
         .occlude()
-        .h(px(34.))
+        .h(noshape_ui::item_height(34.))
         .pl(noshape_ui::spaced(16.))
         .pr(noshape_ui::spaced(19.))
         .gap(noshape_ui::spaced(6.))

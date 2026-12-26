@@ -294,7 +294,7 @@ impl DrawingEditor {
                         .p(noshape_ui::spaced(3.))
                         .joined()
                         .gap(noshape_ui::spaced(6.))
-                        .child(div().mt(noshape_ui::spaced(1.)).mb(noshape_ui::spaced(1.)).h(px(25.)).flex().items_end().border_b_1().border_color(noshape_ui::role::border_divider()).map(noshape_ui::input_box).child(Input::new(&d.label).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).appearance(false).small()))
+                        .child(div().mt(noshape_ui::spaced(1.)).mb(noshape_ui::spaced(1.)).h(noshape_ui::item_height(25.)).flex().items_end().border_b_1().border_color(noshape_ui::role::border_divider()).map(noshape_ui::input_box).child(Input::new(&d.label).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).appearance(false).small()))
                         .child(query("da-center", "Center", 0, cx))
                         .child(
                             h_flex()
@@ -306,7 +306,7 @@ impl DrawingEditor {
                                 .child(
                                     div()
                                         .id("da-flip")
-                                        .size(px(26.))
+                                        .size(noshape_ui::item_height(26.))
                                         .flex()
                                         .items_center()
                                         .justify_center()

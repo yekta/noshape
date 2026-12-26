@@ -229,7 +229,7 @@ impl DrawingEditor {
             }
             m
         }).map(|d| crate::ui_script::mark(d, move || format!("dropdown:{shown}")));
-        let row = |label: &'static str, body: AnyElement| h_flex().h(px(30.)).px(noshape_ui::inset(6.)).child(div().w(px(90.)).text_size(noshape_ui::text_step(12.)).child(label)).child(body).into_any_element();
+        let row = |label: &'static str, body: AnyElement| h_flex().h(noshape_ui::item_height(30.)).px(noshape_ui::inset(6.)).child(div().w(px(90.)).text_size(noshape_ui::text_step(12.)).child(label)).child(body).into_any_element();
         Some(
             v_flex()
                 .id("dr-break-dlg")

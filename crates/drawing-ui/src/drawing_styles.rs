@@ -69,7 +69,7 @@ impl DrawingEditor {
         };
         h_flex()
             .w(px(200.))
-            .h(px(26.))
+            .h(noshape_ui::item_height(26.))
             .border_b_1()
             .border_color(noshape_ui::role::border_divider())
             .map(noshape_ui::input_box)

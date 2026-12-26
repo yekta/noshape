@@ -493,7 +493,7 @@ fn open_modal((base, title): (String, SharedString), assembly: bool, parts_only:
                 div()
                     .debug_selector(|| "ex-file".into())
                     .mt(px(INPUT_MT))
-                    .h(px(34.))
+                    .h(noshape_ui::item_height(34.))
                     .px(noshape_ui::spaced(1.))
                     .flex()
                     .items_center()
@@ -538,7 +538,7 @@ fn open_modal((base, title): (String, SharedString), assembly: bool, parts_only:
                         div()
                             .mt(px(mt))
                             .child(crate::os_ui::field_label(label.clone()))
-                            .child(crate::ui_script::mark(div().mt(px(FIELD_MT)).h(px(34.)).px(noshape_ui::spaced(1.)).flex().items_center().border_1().border_color(gpui_kit::rgb(border)).rounded(noshape_ui::corner(4.)).bg(pal.panel).map(noshape_ui::input_box).child(Input::new(&input).appearance(false).text_size(noshape_ui::text_step(14.))), move || format!("field:{label}")))
+                            .child(crate::ui_script::mark(div().mt(px(FIELD_MT)).h(noshape_ui::item_height(34.)).px(noshape_ui::spaced(1.)).flex().items_center().border_1().border_color(gpui_kit::rgb(border)).rounded(noshape_ui::corner(4.)).bg(pal.panel).map(noshape_ui::input_box).child(Input::new(&input).appearance(false).text_size(noshape_ui::text_step(14.))), move || format!("field:{label}")))
                             .when_some(error, |d, e| d.child(div().mt(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(12.)).text_color(gpui_kit::rgb(0xdc3545)).child(e))),
                     )
                 }

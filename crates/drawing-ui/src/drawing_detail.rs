@@ -398,7 +398,7 @@ impl DrawingEditor {
         let current = scale.or(placed.then_some(parent_scale * 2.0));
         let shown = current.map(fmt).unwrap_or_default();
         let ed2 = ed.clone();
-        let scale_btn = Button::new("det-scale").label(shown).ghost().small().w(px(106.)).h(px(25.)).rounded_none().dropdown_caret(true).map(noshape_ui::input_box).os_dropdown_menu("det-scale-dd", true, move |mut m, _, _| {
+        let scale_btn = Button::new("det-scale").label(shown).ghost().small().w(px(106.)).h(noshape_ui::item_height(25.)).rounded_none().dropdown_caret(true).map(noshape_ui::input_box).os_dropdown_menu("det-scale-dd", true, move |mut m, _, _| {
             for s in SCALES {
                 let e = ed2.clone();
                 m = m.item(crate::os_menu::OsMenuItem::new(fmt(s)).checked(current.is_some_and(|c| (s - c).abs() < 1e-9)).on_click(move |_, _, cx| {
@@ -415,7 +415,7 @@ impl DrawingEditor {
         });
         let ed3 = ed.clone();
         let shown = STYLES[style as usize];
-        let style_btn = Button::new("det-style").label(STYLES[style as usize]).ghost().small().w(px(117.)).h(px(25.)).rounded_none().dropdown_caret(true).map(noshape_ui::input_box).os_dropdown_menu("det-style-dd", true, move |mut m, _, _| {
+        let style_btn = Button::new("det-style").label(STYLES[style as usize]).ghost().small().w(px(117.)).h(noshape_ui::item_height(25.)).rounded_none().dropdown_caret(true).map(noshape_ui::input_box).os_dropdown_menu("det-style-dd", true, move |mut m, _, _| {
             for (i, s) in STYLES.iter().enumerate() {
                 let e = ed3.clone();
                 m = m.item(crate::os_menu::OsMenuItem::new(*s).checked(i as u8 == style).on_click(move |_, _, cx| {
@@ -444,7 +444,7 @@ impl DrawingEditor {
                 .id(SharedString::from(format!("det-shape-{i}")))
                 .debug_selector(move || format!("det-shape-{i}"))
                 .map(|d| crate::ui_script::mark(d, move || format!("button:{tip}")))
-                .size(px(30.))
+                .size(noshape_ui::item_height(30.))
                 .flex()
                 .items_center()
                 .justify_center()
@@ -483,8 +483,8 @@ impl DrawingEditor {
         }
         // Live dom drawing-detail-dialog: 26 px rows, the 12 px label 5 px in,
         // white fields with a `#ddd` underline at the right edge.
-        let row = |label: &'static str, body: AnyElement| h_flex().h(px(26.)).pl(noshape_ui::inset(5.)).child(div().flex_1().text_size(noshape_ui::text_step(12.)).child(label)).child(body).into_any_element();
-        let field = |w: f32| div().w(px(w)).h(px(26.)).flex_none().bg(crate::drawing_view::panel_ground()).border_b_1().border_color(noshape_ui::role::border_divider()).map(noshape_ui::input_box);
+        let row = |label: &'static str, body: AnyElement| h_flex().h(noshape_ui::item_height(26.)).pl(noshape_ui::inset(5.)).child(div().flex_1().text_size(noshape_ui::text_step(12.)).child(label)).child(body).into_any_element();
+        let field = |w: f32| div().w(px(w)).h(noshape_ui::item_height(26.)).flex_none().bg(crate::drawing_view::panel_ground()).border_b_1().border_color(noshape_ui::role::border_divider()).map(noshape_ui::input_box);
         let check = |id: &'static str, label: &'static str, on: bool, off: bool, f: fn(&mut DetailDlg, bool), cx: &mut Context<Self>| {
             div().h(noshape_ui::md(26.)).flex().items_center().pl(noshape_ui::spaced(7.)).child(crate::drawing_chrome::DrCheckbox::new(id).label(label).checked(on).disabled(off).on_click(cx.listener(move |this, v: &bool, _, cx| {
                 if let Some(d) = &mut this.detail_dlg {

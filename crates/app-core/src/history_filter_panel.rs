@@ -200,7 +200,7 @@ impl Render for HistoryFilterPanel {
                     cx.notify();
                 }
             }))
-            .child(h_flex().h(px(36.)).items_start().child(label("Tab")).child(tab_select))
+            .child(h_flex().h(noshape_ui::item_height(36.)).items_start().child(label("Tab")).child(tab_select))
             .child(
                 h_flex()
                     .mt(noshape_ui::spaced(14.))
@@ -212,7 +212,7 @@ impl Render for HistoryFilterPanel {
                                 div()
                                     .id("hist-f-clear")
                                     .map(|d| crate::ui_script::mark(d, || "button:Clear".into()))
-                                    .h(px(27.))
+                                    .h(noshape_ui::item_height(27.))
                                     .px(noshape_ui::spaced(7.))
                                     .flex()
                                     .items_center()
@@ -233,7 +233,7 @@ impl Render for HistoryFilterPanel {
                         ),
                     ),
             )
-            .child(h_flex().mt(noshape_ui::spaced(14.)).h(px(36.)).items_start().child(label("Modified by")).child(by_select))
+            .child(h_flex().mt(noshape_ui::spaced(14.)).h(noshape_ui::item_height(36.)).items_start().child(label("Modified by")).child(by_select))
             .child(h_flex().mt(noshape_ui::spaced(14.)).items_start().child(label("Date modified")).child(v_flex().gap(noshape_ui::spaced(14.)).child(date(&self.dates[0], "Start date")).child(date(&self.dates[1], "End date"))))
             .child(
                 h_flex()

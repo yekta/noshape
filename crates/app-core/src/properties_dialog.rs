@@ -777,7 +777,7 @@ pub fn label(text: impl Into<SharedString>, required: bool) -> Div {
 /// A disabled-looking field (`#eee`, `#ccc` border) with an optional caret.
 pub fn gray_box(text: String, caret: bool) -> Div {
     h_flex()
-        .h(px(34.))
+        .h(noshape_ui::item_height(34.))
         .w_full()
         .pl(noshape_ui::spaced(10.))
         .pr(noshape_ui::spaced(10.))
@@ -793,7 +793,7 @@ pub fn gray_box(text: String, caret: bool) -> Div {
 }
 
 fn text_field(st: &Entity<InputState>) -> AnyElement {
-    noshape_ui::page_input(Input::new(st).h(px(34.)).text_size(noshape_ui::text_step(14.)), false).into_any_element()
+    noshape_ui::page_input(Input::new(st).h(noshape_ui::item_height(34.)).text_size(noshape_ui::text_step(14.)), false).into_any_element()
 }
 
 /// A tab's Properties fields after Name, Description and Category, in the modal's order, as (label, kind, value) with kind
@@ -1011,7 +1011,7 @@ pub fn footer_button(id: &'static str, text: &'static str, primary: bool, enable
         .id(id)
         .debug_selector(move || id.to_string())
         .map(|d| crate::ui_script::mark(d, || format!("button:{text}")))
-        .h(px(34.))
+        .h(noshape_ui::item_height(34.))
         .px(noshape_ui::spaced(10.5))
         .flex()
         .items_center()
@@ -1226,7 +1226,7 @@ impl Render for MetaForm {
                             .child({
                                 let joined = !self.mass_computed;
                                 let input = Input::new(&self.mass)
-                                    .h(px(34.))
+                                    .h(noshape_ui::item_height(34.))
                                     .text_size(noshape_ui::text_step(14.))
                                     .when(joined, |i| i.rounded_r(gpui_kit::px(0.)))
                                     .when(!mass_on, |i| i.bg(noshape_ui::role::surface_well()).border_color(noshape_ui::role::border_field()))
@@ -1238,7 +1238,7 @@ impl Render for MetaForm {
                                     .id("meta-calc")
                                     .ml(noshape_ui::spaced(-1.))
                                     .w(px(36.))
-                                    .h(px(34.))
+                                    .h(noshape_ui::item_height(34.))
                                     .flex()
                                     .items_center()
                                     .justify_center()
@@ -1785,7 +1785,7 @@ pub fn open_instance_properties(instance: String, designator: String, on_save: i
                                 .px(noshape_ui::spaced(16.))
                                 .gap(noshape_ui::spaced(5.))
                                 .child(div().text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::bold()).text_color(noshape_ui::role::text_primary()).child("Reference designator"))
-                                .child(noshape_ui::page_input(Input::new(&st).h(px(34.)).text_size(noshape_ui::text_step(14.)), false)),
+                                .child(noshape_ui::page_input(Input::new(&st).h(noshape_ui::item_height(34.)).text_size(noshape_ui::text_step(14.)), false)),
                         ),
                 )
                 .child(

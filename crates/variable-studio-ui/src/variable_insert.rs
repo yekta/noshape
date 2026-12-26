@@ -227,7 +227,7 @@ fn studio_rows(ctx: &Rows, src: &noshape_model::Document, external: Option<vars:
                     d.child(
                         h_flex()
                             .id(SharedString::from(format!("ivs-cfg-{id}")))
-                            .h(px(26.))
+                            .h(noshape_ui::item_height(26.))
                             .rounded(px(noshape_ui::t().radius.control))
                             .border_1()
                             .border_color(noshape_ui::role::border_control())
@@ -392,7 +392,7 @@ fn config_box(ctx: &Rows, id: TabId, key: &(Option<std::path::PathBuf>, TabId), 
                     .child(
                         h_flex()
                             .flex_1()
-                            .h(px(26.))
+                            .h(noshape_ui::item_height(26.))
                             .border_b_1()
                             .border_color(noshape_ui::role::border_field())
                             .map(noshape_ui::input_box)
@@ -439,7 +439,7 @@ fn config_box(ctx: &Rows, id: TabId, key: &(Option<std::path::PathBuf>, TabId), 
             div()
                 .id(SharedString::from(format!("ivs-generate-{id}")))
                 .when(!changed, |d| d.opacity(noshape_ui::greyed(0.5)))
-                .h(px(30.))
+                .h(noshape_ui::item_height(30.))
                 .px(noshape_ui::spaced(10.))
                 .flex()
                 .items_center()
@@ -786,7 +786,7 @@ fn open_with(doc: Entity<DocModel>, target: InsertTarget, state: DialogState, wi
         let square = |id: &'static str, icon: &'static str, tip: &'static str, on: bool| {
             div()
                 .id(id)
-                .size(px(30.))
+                .size(noshape_ui::item_height(30.))
                 .flex()
                 .flex_none()
                 .items_center()
@@ -855,7 +855,7 @@ fn open_with(doc: Entity<DocModel>, target: InsertTarget, state: DialogState, wi
             .child(
                 div()
                     .id("ivs-ok")
-                    .size(px(28.))
+                    .size(noshape_ui::item_height(28.))
                     .flex()
                     .items_center()
                     .justify_center()
@@ -875,7 +875,7 @@ fn open_with(doc: Entity<DocModel>, target: InsertTarget, state: DialogState, wi
                 div()
                     .id("ivs-cancel")
                     .map(|d| crate::ui_script::mark(d, || "button:cancel".into()))
-                    .size(px(28.))
+                    .size(noshape_ui::item_height(28.))
                     .flex()
                     .items_center()
                     .justify_center()
@@ -892,7 +892,7 @@ fn open_with(doc: Entity<DocModel>, target: InsertTarget, state: DialogState, wi
         // Live: a 42 px search container (6 px above and below the box).
         let search_row = div().flex_none().py(noshape_ui::spaced(6.)).px(px(noshape_ui::side_room(6.))).map(|d| crate::ui_script::mark(d, || "field:Search Variable Studios".into())).child(
             h_flex()
-                .h(px(30.))
+                .h(noshape_ui::item_height(30.))
                 .rounded(px(noshape_ui::t().radius.control))
                 .border_1()
                 .border_color(noshape_ui::role::border_control())
@@ -902,7 +902,7 @@ fn open_with(doc: Entity<DocModel>, target: InsertTarget, state: DialogState, wi
         );
         let url_row = div().flex_none().py(noshape_ui::spaced(6.)).px(px(noshape_ui::side_room(6.))).map(|d| crate::ui_script::mark(d, || "field:Search or paste URL".into())).child(
             h_flex()
-                .h(px(30.))
+                .h(noshape_ui::item_height(30.))
                 .rounded(px(noshape_ui::t().radius.control))
                 .border_1()
                 .border_color(noshape_ui::role::border_control())

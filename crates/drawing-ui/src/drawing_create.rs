@@ -433,7 +433,7 @@ impl CreateDrawingDialog {
                 .id(id)
                 .relative()
                 .w(px(120.))
-                .h(px(24.))
+                .h(noshape_ui::item_height(24.))
                 .flex()
                 .items_center()
                 .pl(noshape_ui::spaced(10.))

@@ -139,7 +139,7 @@ pub fn table_list(id: &'static str, mine: &[TableRef], workspace: &[TableRef], c
         if items.is_empty() {
             continue;
         }
-        list = list.child(div().h(px(24.)).px(noshape_ui::spaced(6.)).flex().items_center().text_size(noshape_ui::text_step(13.)).text_color(noshape_ui::role::text_quiet()).border_b_1().border_color(noshape_ui::rule(gpui_kit::rgb(0xe6e6e6))).child(heading));
+        list = list.child(div().h(noshape_ui::item_height(24.)).px(noshape_ui::spaced(6.)).flex().items_center().text_size(noshape_ui::text_step(13.)).text_color(noshape_ui::role::text_quiet()).border_b_1().border_color(noshape_ui::rule(gpui_kit::rgb(0xe6e6e6))).child(heading));
         for (i, t) in items.iter().enumerate() {
             let on = chosen == Some(t);
             let (t2, pick) = (t.clone(), pick.clone());

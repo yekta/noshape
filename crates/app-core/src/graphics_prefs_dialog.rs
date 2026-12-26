@@ -264,7 +264,7 @@ impl GraphicsPrefsDialog {
                 v_flex()
                     .child(
                         h_flex()
-                            .min_h(px(30.))
+                            .min_h(noshape_ui::item_height(30.))
                             .pl(noshape_ui::spaced(5.))
                             .pr(noshape_ui::spaced(4.))
                             .gap(noshape_ui::spaced(6.))
@@ -290,7 +290,7 @@ impl GraphicsPrefsDialog {
                         div()
                             .id(SharedString::from(format!("gp-swatch-{key}")))
                             .w(px(100.))
-                            .h(px(28.))
+                            .h(noshape_ui::item_height(28.))
                             .rounded(noshape_ui::corner(4.))
                             .border_1()
                             .border_color(noshape_ui::role::border_control())
@@ -372,7 +372,7 @@ impl Render for GraphicsPrefsDialog {
             body = body.child(
                 h_flex()
                     .id(SharedString::from(format!("gp-group-{name}")))
-                    .h(px(32.))
+                    .h(noshape_ui::item_height(32.))
                     .gap(noshape_ui::spaced(4.))
                     .cursor_pointer()
                     .child(div().w(px(20.)).flex().justify_center().child(crate::ui::glyph(if open { "ui-chevron-down" } else { "ui-chevron-right" }, 14., noshape_ui::role::text_primary())))
@@ -467,7 +467,7 @@ impl Render for GraphicsPrefsDialog {
                     .child(
                         div()
                             .id("gp-reset")
-                            .h(px(24.))
+                            .h(noshape_ui::item_height(24.))
                             .px(noshape_ui::spaced(10.))
                             .flex()
                             .items_center()

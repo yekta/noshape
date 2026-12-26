@@ -777,7 +777,7 @@ impl PartStudioView {
                         .px(px(noshape_ui::side_room(6.)))
                         .gap(noshape_ui::spaced(6.))
                         .child(div().id("hs-filter-btn").tooltip(crate::ui::tooltip("Filter assembly contents")).child(crate::ui::glyph("filter", 18., pal.text)))
-                        .child(div().flex_1().h(px(28.)).rounded(px(noshape_ui::t().radius.control)).border_1().border_color(noshape_ui::role::border_field()).map(noshape_ui::input_box).child(crate::ui::input_with_placeholder(&filter, "Filter by name", cx).appearance(false).cleanable(true).text_size(noshape_ui::text_step(12.)).h(px(26.)).pl(noshape_ui::spaced(5.))))
+                        .child(div().flex_1().h(noshape_ui::item_height(28.)).rounded(px(noshape_ui::t().radius.control)).border_1().border_color(noshape_ui::role::border_field()).map(noshape_ui::input_box).child(crate::ui::input_with_placeholder(&filter, "Filter by name", cx).appearance(false).cleanable(true).text_size(noshape_ui::text_step(12.)).h(noshape_ui::item_height(26.)).pl(noshape_ui::spaced(5.))))
                         .child(div().id("hs-list-btn").tooltip(crate::ui::tooltip("Show search results as list")).child(crate::assets::icon("list", 18., cx))),
                 )
                 .child(tree)
@@ -975,7 +975,7 @@ impl PartStudioView {
             .on_mouse_down(MouseButton::Left, cx.listener(|this, _, window, cx| window.focus(&this.context_select_focus, cx)))
             .map(|d| crate::ui_script::mark(d, move || format!("dropdown:{shown}")))
             .w(px(153.))
-            .h(px(30.))
+            .h(noshape_ui::item_height(30.))
             .pl(noshape_ui::spaced(3.))
             .pr(noshape_ui::spaced(8.))
             .rounded(noshape_ui::corner(5.25))

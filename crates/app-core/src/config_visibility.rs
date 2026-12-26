@@ -328,7 +328,7 @@ impl VisibilityDialog {
         let button = h_flex()
             .id(id)
             .w(px(width))
-            .h(px(34.))
+            .h(noshape_ui::item_height(34.))
             .m(noshape_ui::spaced(1.))
             .pl(noshape_ui::spaced(10.))
             .pr(noshape_ui::spaced(8.))
@@ -428,7 +428,7 @@ impl VisibilityDialog {
         let pal = p();
         h_flex()
             .id(id)
-            .h(px(24.))
+            .h(noshape_ui::item_height(24.))
             .flex_none()
             .px(noshape_ui::spaced(10.))
             .gap(noshape_ui::spaced(4.))
@@ -455,7 +455,7 @@ impl VisibilityDialog {
     fn close_x(&self, id: SharedString, act: Act, cx: &mut Context<Self>) -> AnyElement {
         div()
             .id(id)
-            .size(px(24.))
+            .size(noshape_ui::item_height(24.))
             .flex()
             .flex_none()
             .items_center()
@@ -884,7 +884,7 @@ impl VisibilityDialog {
             let tip = format!("{}: (Default: {})", input.name, input.default_text());
             let row = h_flex()
                 .id(SharedString::from(format!("vis-pv-row-{id}")))
-                .min_h(px(34.))
+                .min_h(noshape_ui::item_height(34.))
                 .px(noshape_ui::spaced(5.))
                 .pb(noshape_ui::spaced(5.))
                 .gap(noshape_ui::spaced(6.))
@@ -910,7 +910,7 @@ impl VisibilityDialog {
                         .id(SharedString::from(format!("vis-pv-{id}")))
                         .flex_1()
                         .min_w(px(100.))
-                        .h(px(26.))
+                        .h(noshape_ui::item_height(26.))
                         .justify_between()
                         .border_b_1()
                         .border_color(gpui_kit::rgb(if open { TITLE } else { 0xd7d7d7 }))
@@ -939,7 +939,7 @@ impl VisibilityDialog {
                     }
                     row.child(div().w(px(70.)).truncate().text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).child(crate::ui::user_text(input.name.clone()))).child(wrap)
                 }
-                _ => row.child(div().w(px(70.)).truncate().text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).child(crate::ui::user_text(input.name.clone()))).child(div().flex_1().h(px(26.)).border_b_1().border_color(noshape_ui::rule(noshape_ui::role::border_subtle())).child(value)),
+                _ => row.child(div().w(px(70.)).truncate().text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).child(crate::ui::user_text(input.name.clone()))).child(div().flex_1().h(noshape_ui::item_height(26.)).border_b_1().border_color(noshape_ui::rule(noshape_ui::role::border_subtle())).child(value)),
             };
             col = col.child(row);
         }
@@ -1034,7 +1034,7 @@ impl Render for VisibilityDialog {
             let mut wrap = div().relative().child(
                 div()
                     .id("vis-more")
-                    .size(px(26.))
+                    .size(noshape_ui::item_height(26.))
                     .flex()
                     .items_center()
                     .justify_center()
@@ -1090,7 +1090,7 @@ impl Render for VisibilityDialog {
             left = left.child(
                 h_flex()
                     .mt(noshape_ui::spaced(15.))
-                    .h(px(35.))
+                    .h(noshape_ui::item_height(35.))
                     .pl(noshape_ui::spaced(10.))
                     .pr(noshape_ui::spaced(5.))
                     .justify_between()
@@ -1122,7 +1122,7 @@ impl Render for VisibilityDialog {
         let icon_btn = |id: &'static str, icon: &'static str, tip: &'static str, on: bool, cx: &mut Context<Self>| {
             div()
                 .id(id)
-                .size(px(28.))
+                .size(noshape_ui::item_height(28.))
                 .flex()
                 .items_center()
                 .justify_center()

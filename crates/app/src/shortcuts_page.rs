@@ -98,7 +98,7 @@ fn section(tab: Tab, custom: &shortcuts::Shortcuts, cx: &App) -> Div {
         .pt(px(if noshape_ui::floating() { noshape_ui::t().space.md } else { 2. }))
         .pb(noshape_ui::spaced(16.))
         // Live: the title over the actions' column, blue, 16 px, 34 px above the first row.
-        .child(h_flex().h(px(30.)).gap(noshape_ui::spaced(13.)).child(div().w(relative(0.396)).flex_none()).child(div().text_size(noshape_ui::text_step(16.)).font_weight(noshape_ui::semibold()).text_color(pal.emphasis).map(noshape_ui::page_section_name).child(tab.label())))
+        .child(h_flex().h(noshape_ui::item_height(30.)).gap(noshape_ui::spaced(13.)).child(div().w(relative(0.396)).flex_none()).child(div().text_size(noshape_ui::text_step(16.)).font_weight(noshape_ui::semibold()).text_color(pal.emphasis).map(noshape_ui::page_section_name).child(tab.label())))
         .children(rows)
 }
 
@@ -132,7 +132,7 @@ impl Render for ShortcutsPage {
             )
             // Live: the legend 10 px under the bar's top line (not centred).
             .child(div().flex_none().h(px(72.)).pt(noshape_ui::spaced(10.)).when(!noshape_ui::floating(), |d| d.border_t_1().border_color(pal.border)).flex().items_start().justify_center().child(noshape_app_core::shortcut_sheet::legend(cx)))
-            .child(h_flex().flex_none().h(px(29.)).when(!noshape_ui::floating(), |d| d.border_t_1().border_color(crate::theme::themed(0xd0dbe5, 0x555555))).px(px(if noshape_ui::floating() { noshape_ui::t().space.lg } else { 240. })).justify_end().text_size(noshape_ui::text_step(11.)).text_color(pal.text_muted).child(format!("({})", crate::VERSION)))
+            .child(h_flex().flex_none().h(noshape_ui::item_height(29.)).when(!noshape_ui::floating(), |d| d.border_t_1().border_color(crate::theme::themed(0xd0dbe5, 0x555555))).px(px(if noshape_ui::floating() { noshape_ui::t().space.lg } else { 240. })).justify_end().text_size(noshape_ui::text_step(11.)).text_color(pal.text_muted).child(format!("({})", crate::VERSION)))
     }
 }
 

@@ -445,7 +445,7 @@ impl DrawingEditor {
                         .p(noshape_ui::spaced(3.))
                         .when(d.placed.is_none(), |e| e.child(h_flex().map(|d| noshape_ui::tabs_at(d, 0.)).child(tab("ds-vert", "Vertical", 0, cx)).child(tab("ds-horiz", "Horizontal", 1, cx)).child(tab("ds-ang", "Angular", 2, cx))))
                         // Live drawing/20: focused, a 2 px blue underline 2 px higher.
-                        .child(gpui_kit::base::input::input_frame(div().mt(noshape_ui::spaced(1.)).h(px(25.)).capture_key_down(cx.listener(|this, e: &KeyDownEvent, _, cx| {
+                        .child(gpui_kit::base::input::input_frame(div().mt(noshape_ui::spaced(1.)).h(noshape_ui::item_height(25.)).capture_key_down(cx.listener(|this, e: &KeyDownEvent, _, cx| {
                             // The focused label field still lets Esc close the tool.
                             if e.keystroke.key == "escape" {
                                 cx.stop_propagation();
@@ -460,7 +460,7 @@ impl DrawingEditor {
                                     // The cutting line pick (active until the line is placed; click to pick again).
                                     div()
                                         .id("ds-line")
-                                        .size(px(30.))
+                                        .size(noshape_ui::item_height(30.))
                                         .flex()
                                         .items_center()
                                         .justify_center()
@@ -481,7 +481,7 @@ impl DrawingEditor {
                                 .child(
                                     div()
                                         .id("ds-flip")
-                                        .size(px(26.))
+                                        .size(noshape_ui::item_height(26.))
                                         .flex()
                                         .items_center()
                                         .justify_center()
@@ -501,7 +501,7 @@ impl DrawingEditor {
                                         })),
                                 ),
                         )
-                        .when(d.depth.is_none(), |e| e.child(div().h(px(26.)).flex().items_center().px(noshape_ui::inset(4.)).child(crate::drawing_chrome::DrCheckbox::new("ds-cut-only").label("Show cut geometry only").checked(d.cut_only).on_click(cx.listener(|this, v: &bool, _, cx| {
+                        .when(d.depth.is_none(), |e| e.child(div().h(noshape_ui::item_height(26.)).flex().items_center().px(noshape_ui::inset(4.)).child(crate::drawing_chrome::DrCheckbox::new("ds-cut-only").label("Show cut geometry only").checked(d.cut_only).on_click(cx.listener(|this, v: &bool, _, cx| {
                             if let Some(d) = &mut this.section_dlg {
                                 d.cut_only = *v;
                             }
@@ -539,7 +539,7 @@ impl DrawingEditor {
                                         .child(
                                             div()
                                                 .id("ds-opposite")
-                                                .size(px(24.))
+                                                .size(noshape_ui::item_height(24.))
                                                 .flex()
                                                 .items_center()
                                                 .justify_center()
@@ -582,7 +582,7 @@ impl DrawingEditor {
                                     Button::new("ds-end-type")
                                         .ghost()
                                         .w_full()
-                                        .h(px(26.))
+                                        .h(noshape_ui::item_height(26.))
                                         .border_1()
                                         .border_color(noshape_ui::role::border_field())
                                         .rounded(noshape_ui::corner(4.))
@@ -651,7 +651,7 @@ impl DrawingEditor {
                                         e.child(div().id("ds-offset-in").flex_1().tooltip(crate::ui::tooltip("Offset distance")).child(Input::new(&st).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).small())).child(
                                             div()
                                                 .id("ds-offset-flip")
-                                                .size(px(24.))
+                                                .size(noshape_ui::item_height(24.))
                                                 .flex()
                                                 .items_center()
                                                 .justify_center()

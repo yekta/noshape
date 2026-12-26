@@ -867,7 +867,7 @@ impl Workspace {
             let warning = format!("Deleting this tab will result in failed or missing features in {n} {}", if n == 1 { "tab" } else { "tabs" });
             noshape_app_core::ui_script::note_message(warning.clone());
             let rows = users.iter().map(|(name, kind)| {
-                h_flex().h(px(26.)).pl(noshape_ui::spaced(23.)).gap(noshape_ui::spaced(3.)).text_size(noshape_ui::text_step(13.33)).text_color(p().text).child(crate::assets::icon(tab_icon(kind), 14., cx)).child(name.clone())
+                h_flex().h(noshape_ui::item_height(26.)).pl(noshape_ui::spaced(23.)).gap(noshape_ui::spaced(3.)).text_size(noshape_ui::text_step(13.33)).text_color(p().text).child(crate::assets::icon(tab_icon(kind), 14., cx)).child(name.clone())
             });
             crate::os_ui::modal_doc_page(dialog, "Delete tabs", 598.)
                 // A click outside it (a document tab) leaves it open (live vi145-tab-delete).
@@ -1080,7 +1080,7 @@ impl Workspace {
                                     cx.notify();
                                 }
                             }))
-                            .child(gpui_kit::component::input::Input::new(st).h(px(30.)).map(noshape_ui::document_name).px(noshape_ui::spaced(3.)).text_color(pal.text))
+                            .child(gpui_kit::component::input::Input::new(st).h(noshape_ui::item_height(30.)).map(noshape_ui::document_name).px(noshape_ui::spaced(3.)).text_color(pal.text))
                             .map(|d| noshape_app_core::ui_script::mark(d, || "navbar:name".into()))
                             .into_any_element(),
                         None => div()

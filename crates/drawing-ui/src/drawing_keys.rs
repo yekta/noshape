@@ -413,7 +413,7 @@ impl DrawingEditor {
             m
         });
         let dual = self.measure_dual;
-        let dual_box = div().h(px(26.)).px(noshape_ui::inset(4.)).flex().items_center().child(crate::drawing_chrome::DrCheckbox::new("measure-dual").label("Show dual unit").checked(dual).on_click(cx.listener(|this, v: &bool, _, cx| {
+        let dual_box = div().h(noshape_ui::item_height(26.)).px(noshape_ui::inset(4.)).flex().items_center().child(crate::drawing_chrome::DrCheckbox::new("measure-dual").label("Show dual unit").checked(dual).on_click(cx.listener(|this, v: &bool, _, cx| {
             this.measure_dual = *v;
             cx.notify();
         })));

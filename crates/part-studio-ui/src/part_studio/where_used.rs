@@ -131,7 +131,7 @@ impl PartStudioView {
                     div()
                         .id("wu-version")
                         .relative()
-                        .h(px(24.))
+                        .h(noshape_ui::item_height(24.))
                         .px(noshape_ui::spaced(8.))
                         .flex()
                         .items_center()

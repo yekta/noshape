@@ -80,7 +80,7 @@ pub fn open_dialog(doc: Entity<DocModel>, branch: BranchId, window: &mut Window,
                             // A clicked checkbox takes the keyboard (live ver-protection-enable).
                             .focusable()
                             .when(blocked, |d| d.opacity(noshape_ui::greyed(0.5)))
-                            .h(px(26.))
+                            .h(noshape_ui::item_height(26.))
                             .gap(noshape_ui::spaced(6.))
                             .cursor_pointer()
                             .child(div().debug_selector(|| "ws-protect-box".into()).size(px(13.)).flex_none().map(|d| noshape_app_core::ui_script::mark(d, || "checkbox:Enable workspace protection".into())).flex().items_center().justify_center().rounded(noshape_ui::corner(2.)).border_1().border_color(if on.get() { rgb(0x0075ff) } else { rgb(0x767676) }).bg(if on.get() { rgb(0x0075ff) } else { noshape_ui::role::surface_panel() }).when(on.get(), |d| d.child(gpui_kit::component::Icon::new(gpui_kit::component::IconName::Check).size(px(11.)).text_color(noshape_ui::role::text_on_accent()))).map(|d| noshape_ui::check_frame(d, on.get())))
@@ -161,14 +161,14 @@ pub fn render_banner(doc: &Entity<DocModel>, part_studio: bool, cx: &App) -> Opt
     }
     let pal = p();
     let help = div().size(px(18.)).flex_none().rounded(noshape_ui::round()).flex().items_center().justify_center().text_size(noshape_ui::text_step(12.)).font_weight(noshape_ui::bold()).child(crate::ui::glyph("help-dot", 20.0, crate::theme::help_dot(0x999999)));
-    let bar = h_flex().id("protected-banner").h(px(32.)).px(noshape_ui::spaced(20.)).gap(noshape_ui::spaced(10.)).bg(noshape_ui::role::surface_panel()).border_1().border_t_0().border_color(noshape_ui::role::border_field()).rounded_b(noshape_ui::corner(6.)).text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::semibold()).text_color(noshape_ui::role::text_primary()).map(noshape_ui::toolbar_notice);
+    let bar = h_flex().id("protected-banner").h(noshape_ui::item_height(32.)).px(noshape_ui::spaced(20.)).gap(noshape_ui::spaced(10.)).bg(noshape_ui::role::surface_panel()).border_1().border_t_0().border_color(noshape_ui::role::border_field()).rounded_b(noshape_ui::corner(6.)).text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::semibold()).text_color(noshape_ui::role::text_primary()).map(noshape_ui::toolbar_notice);
     Some(if part_studio {
         let d = doc.clone();
         bar.child("This document is view only.")
             .child(
                 div()
                     .id("protected-copy")
-                    .h(px(24.))
+                    .h(noshape_ui::item_height(24.))
                     .px(noshape_ui::spaced(8.))
                     .flex()
                     .items_center()

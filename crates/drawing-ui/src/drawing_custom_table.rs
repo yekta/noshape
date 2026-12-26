@@ -503,7 +503,7 @@ impl DrawingEditor {
                 .debug_selector(move || id.into())
                 .map(|d| crate::ui_script::mark(d, || format!("button:{label}")))
                 .relative()
-                .h(px(26.))
+                .h(noshape_ui::item_height(26.))
                 .when(full, |b| b.flex_1())
                 .when(!full, |b| b.w(px(69.)).flex_none())
                 .justify_center()
@@ -692,7 +692,7 @@ impl DrawingEditor {
                             let shown = label.clone();
                             crate::ui_script::mark(d, move || format!("dropdown:{shown}"))
                         })
-                        .h(px(32.))
+                        .h(noshape_ui::item_height(32.))
                         .px(noshape_ui::spaced(6.))
                         .gap(noshape_ui::spaced(5.))
                         .rounded(px(noshape_ui::t().radius.control))

@@ -270,7 +270,7 @@ impl DrawingEditor {
         }
         let font_names: Vec<String> = fonts.iter().flatten().map(|e| e.0.clone()).collect();
         let font_value = font_label.clone();
-        let field = |w: f32| div().w(px(w)).h(px(24.)).bg(crate::drawing_view::panel_ground()).border_1().border_color(noshape_ui::role::border_frame()).rounded(px(noshape_ui::t().radius.small)).map(noshape_ui::input_box);
+        let field = |w: f32| div().w(px(w)).h(noshape_ui::item_height(24.)).bg(crate::drawing_view::panel_ground()).border_1().border_color(noshape_ui::role::border_frame()).rounded(px(noshape_ui::t().radius.small)).map(noshape_ui::input_box);
         // (Found by its value, as live's select: live2 drw-note-panel-dropdowns.)
         let font_box = crate::ui_script::mark(field(238.), { let v = font_label.clone(); move || format!("dropdown:{v}") })
             .id("note-font")
@@ -298,7 +298,7 @@ impl DrawingEditor {
             Some(c) => crate::drawing_color::rgb_hex(c),
             None => 0,
         };
-        let color = crate::ui_script::mark(div().id("note-color").size(px(23.)).mx(noshape_ui::spaced(1.)).bg(gpui_kit::rgb(swatch)).map(|d| noshape_ui::page_swatch(d, swatch)).cursor_pointer().tooltip(crate::ui::tooltip("Color")), || "button:Color".into());
+        let color = crate::ui_script::mark(div().id("note-color").size(noshape_ui::item_height(23.)).mx(noshape_ui::spaced(1.)).bg(gpui_kit::rgb(swatch)).map(|d| noshape_ui::page_swatch(d, swatch)).cursor_pointer().tooltip(crate::ui::tooltip("Color")), || "button:Color".into());
         let mut spacing: Vec<Entry> = SPACINGS.iter().map(|&v| entry(&format!("{v:.1}"), None, (st.line_spacing - v).abs() < 1e-9, std::rc::Rc::new(move |s: &mut NoteStyle| s.line_spacing = v))).collect();
         spacing.push(None);
         spacing.push(entry(if st.space_before { "Remove space before paragraph" } else { "Add space before paragraph" }, None, false, std::rc::Rc::new(|s: &mut NoteStyle| s.space_before = !s.space_before)));

@@ -219,7 +219,7 @@ impl DrawingEditor {
             let btn = div()
                 .id(SharedString::from(format!("crop-shape-{i}")))
                 .map(|d| crate::ui_script::mark(d, || format!("button:{tip}")))
-                .size(px(30.))
+                .size(noshape_ui::item_height(30.))
                 .flex()
                 .items_center()
                 .justify_center()

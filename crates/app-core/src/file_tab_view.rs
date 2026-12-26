@@ -312,7 +312,7 @@ impl FileTabView {
         let top = -f32::from(self.pdf_scroll.offset().y);
         let current = self.pdf_jump.unwrap_or_else(|| tops.iter().zip(&pdf.pages).position(|(t, (_, s))| t + s[1] * px_per_pt + gap > top + 1.0).unwrap_or(0));
         let title = f.file_name.rsplit_once('.').map_or(f.file_name.clone(), |(t, _)| t.to_string());
-        let round = |id: &'static str| div().id(id).size(px(32.)).flex().items_center().justify_center().rounded(noshape_ui::round()).cursor_pointer().hover(move |d| d.bg(hovered));
+        let round = |id: &'static str| div().id(id).size(noshape_ui::item_height(32.)).flex().items_center().justify_center().rounded(noshape_ui::round()).cursor_pointer().hover(move |d| d.bg(hovered));
         let zoom_button = |id: &'static str, label: &'static str, step: isize| {
             round(id).text_size(px(20.)).child(label).on_click(cx.listener(move |v, _, _, cx| {
                 v.pdf_zoom = v.pdf_zoom.saturating_add_signed(step).min(PDF_ZOOMS.len() - 1);
@@ -654,7 +654,7 @@ fn pick(doc: Entity<DocModel>, spec: PickSpec, window: &mut Window, cx: &mut App
                 .id(id)
                 .map(|d| crate::ui_script::mark(d, || format!("tab:{label}")))
                 .flex_1()
-                .h(px(32.))
+                .h(noshape_ui::item_height(32.))
                 .relative()
                 .flex()
                 .items_center()
@@ -687,7 +687,7 @@ fn pick(doc: Entity<DocModel>, spec: PickSpec, window: &mut Window, cx: &mut App
         };
         let tabs = h_flex().flex_none().border_b_1().border_color(noshape_ui::rule(noshape_ui::role::surface_well())).map(|d| noshape_ui::tabs_at(d, noshape_ui::side_room(0.))).child(tab("pick-tab-current", "Current document", !other, false)).child(tab("pick-tab-other", "Other documents", other, true));
         let mut list = v_flex().id("pick-file-list").flex_1().min_h_0().overflow_y_scroll();
-        let row = |id: SharedString| h_flex().id(id).h(px(32.)).px(noshape_ui::spaced(8.)).gap(noshape_ui::spaced(8.)).text_size(noshape_ui::text_step(13.)).cursor_pointer().map(noshape_ui::list_item).hover(|d| d.bg(noshape_ui::pointed(noshape_ui::role::accent_soft())));
+        let row = |id: SharedString| h_flex().id(id).h(noshape_ui::item_height(32.)).px(noshape_ui::spaced(8.)).gap(noshape_ui::spaced(8.)).text_size(noshape_ui::text_step(13.)).cursor_pointer().map(noshape_ui::list_item).hover(|d| d.bg(noshape_ui::pointed(noshape_ui::role::accent_soft())));
         let files: Vec<(TabId, String, FileTab)> = if other {
             match &st.opened {
                 // An opened other document: ‹ back, then its files.
@@ -790,7 +790,7 @@ fn pick(doc: Entity<DocModel>, spec: PickSpec, window: &mut Window, cx: &mut App
         // the tabs, this document's name and branch, Search files, the list,
         // and "⤒ Import…" at the bottom.
         let header = h_flex()
-            .h(px(30.))
+            .h(noshape_ui::item_height(30.))
             .flex_none()
             .pl(noshape_ui::spaced(6.))
             .pr(noshape_ui::spaced(6.))
@@ -819,7 +819,7 @@ fn pick(doc: Entity<DocModel>, spec: PickSpec, window: &mut Window, cx: &mut App
                 .child(div().truncate().text_size(noshape_ui::text_step(14.67)).font_weight(noshape_ui::medium()).line_height(noshape_ui::text_line(19.)).text_color(pal.text).child(crate::ui::user_text(doc_name)))
                 .child(h_flex().gap_1().opacity(noshape_ui::muted(0.5)).text_size(noshape_ui::text_step(12.)).line_height(noshape_ui::text_line(15.6)).text_color(pal.text).child(crate::ui::glyph("branch", 10., pal.text)).child(branch)),
         );
-        let search_row = div().flex_none().px(px(noshape_ui::side_room(6.))).py(noshape_ui::spaced(6.)).child(crate::os_ui::search_field(&search, Input::new(&search).h(px(30.)).text_size(noshape_ui::text_step(13.)), cx));
+        let search_row = div().flex_none().px(px(noshape_ui::side_room(6.))).py(noshape_ui::spaced(6.)).child(crate::os_ui::search_field(&search, Input::new(&search).h(noshape_ui::item_height(30.)).text_size(noshape_ui::text_step(13.)), cx));
         dialog
             .w(px(300.))
             .margin_left(px(290.))

@@ -323,7 +323,7 @@ impl Render for PropagationDialog {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let pal = p();
         let grid = noshape_ui::rule(noshape_ui::role::border_control());
-        let cell = |w: f32| h_flex().w(px(w)).h(px(36.)).px(noshape_ui::spaced(4.)).border_r_1().border_b_1().border_color(grid).text_size(noshape_ui::text_step(14.)).text_color(pal.text);
+        let cell = |w: f32| h_flex().w(px(w)).h(noshape_ui::item_height(36.)).px(noshape_ui::spaced(4.)).border_r_1().border_b_1().border_color(grid).text_size(noshape_ui::text_step(14.)).text_color(pal.text);
         let everything: std::rc::Rc<dyn Fn(usize, usize) -> bool> = std::rc::Rc::new(|_, _| true);
         let mut head = h_flex().bg(noshape_ui::table_head(noshape_ui::role::surface_band())).child(
             cell(298.)

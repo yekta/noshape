@@ -1599,7 +1599,7 @@ fn chooser_chevron(open: bool) -> Div {
 fn chooser_square(id: &'static str, icon: &'static str, tip: &'static str, on: bool, cx: &App) -> Stateful<Div> {
     div()
         .id(id)
-        .size(px(30.))
+        .size(noshape_ui::item_height(30.))
         .flex()
         .items_center()
         .justify_center()

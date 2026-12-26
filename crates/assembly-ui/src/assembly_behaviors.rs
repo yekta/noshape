@@ -1970,7 +1970,7 @@ impl AssemblyView {
                         ),
                 )
                 // Live: a 214 px white field with a 1 px `#1651b0` border, 3 px in.
-                .child(gpui_kit::base::input::input_frame(div().m(noshape_ui::spaced(3.)).h(px(30.)).px(noshape_ui::spaced(4.)).flex().items_center().border_1().border_color(noshape_ui::role::accent_fill()).bg(noshape_ui::role::surface_panel()).map(noshape_ui::input_box).child(Input::new(&d.input).appearance(false).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::ink(rgb(0x000000))).pl(noshape_ui::spaced(2.)))))
+                .child(gpui_kit::base::input::input_frame(div().m(noshape_ui::spaced(3.)).h(noshape_ui::item_height(30.)).px(noshape_ui::spaced(4.)).flex().items_center().border_1().border_color(noshape_ui::role::accent_fill()).bg(noshape_ui::role::surface_panel()).map(noshape_ui::input_box).child(Input::new(&d.input).appearance(false).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::ink(rgb(0x000000))).pl(noshape_ui::spaced(2.)))))
                 .into_any_element(),
         )
     }
@@ -4206,7 +4206,7 @@ impl AssemblyView {
             div()
                 .id(id)
                 .debug_selector(move || id.into())
-                .size(px(26.))
+                .size(noshape_ui::item_height(26.))
                 .flex()
                 .items_center()
                 .justify_center()
@@ -4234,7 +4234,7 @@ impl AssemblyView {
                     match noshape_ui::floating() {
                         true => noshape_ui::form_field(Some("Playback type".into_any_element()), None, picker, vec![reverse.into_any_element()]).pt(px(noshape_ui::row_gap(0.))),
                         false => h_flex()
-                            .h(px(28.))
+                            .h(noshape_ui::item_height(28.))
                             .mx(noshape_ui::spaced(-3.))
                             .child(div().w(px(84.)).flex_none().pl(noshape_ui::spaced(5.)).whitespace_nowrap().text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).child("Playback type"))
                             .child(picker.w(px(110.)).flex_none().border_b_1().border_color(noshape_ui::role::border_subtle()))

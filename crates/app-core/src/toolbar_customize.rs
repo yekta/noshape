@@ -117,7 +117,7 @@ impl Render for ToolDrag {
     fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
         // Live 345: the tool's own look (icon, and ▾ for a split tool).
         h_flex()
-            .h(px(32.))
+            .h(noshape_ui::item_height(32.))
             .px(noshape_ui::spaced(6.))
             .gap(noshape_ui::spaced(2.))
             .child(svg().path(self.icon.clone()).size(px(20.)).text_color(noshape_ui::role::text_primary()))
@@ -184,7 +184,7 @@ pub fn toolset<V: 'static>(set: usize, content: impl IntoElement, sled: bool, fi
     h_flex()
         .id(SharedString::from(format!("tbset-{set}")))
         .relative()
-        .h(px(34.))
+        .h(noshape_ui::item_height(34.))
         .bg(noshape_ui::role::surface_quiet())
         .map(noshape_ui::custom_group)
         .child(content)
@@ -238,7 +238,7 @@ pub fn toolset<V: 'static>(set: usize, content: impl IntoElement, sled: bool, fi
 fn button(id: &'static str, label: &'static str, primary: bool, enabled: bool) -> Stateful<Div> {
     div()
         .id(id)
-        .h(px(30.))
+        .h(noshape_ui::item_height(30.))
         .px(noshape_ui::spaced(10.))
         .flex()
         .items_center()
@@ -310,7 +310,7 @@ pub fn panel<V: 'static>(
             h_flex()
                 .id(SharedString::from(format!("tbtool-{}", t.ids[0])))
                 .w(px(186.))
-                .h(px(34.))
+                .h(noshape_ui::item_height(34.))
                 .gap(noshape_ui::spaced(4.))
                 .when(in_bar, |d| d.opacity(noshape_ui::faded(0.4)))
                 .when(!in_bar, |d| {
@@ -354,7 +354,7 @@ pub fn panel<V: 'static>(
                 .map(noshape_ui::popup_bar)
                 .when(noshape_ui::floating(), |d| d.items_center())
                 .child(div().flex_1().p(noshape_ui::inset(5.)).text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::bold()).line_height(noshape_ui::text_line(21.)).child("Tools"))
-                .child(div().w(px(198.)).mt(noshape_ui::inset(1.)).mr(noshape_ui::inset(3.)).child(crate::os_ui::search_field(&c.search, Input::new(&c.search).small().when(noshape_ui::floating(), |i| i.rounded(noshape_ui::corner(4.))).h(px(30.)).text_size(noshape_ui::text_step(14.)).pl(noshape_ui::spaced(5.)), cx))),
+                .child(div().w(px(198.)).mt(noshape_ui::inset(1.)).mr(noshape_ui::inset(3.)).child(crate::os_ui::search_field(&c.search, Input::new(&c.search).small().when(noshape_ui::floating(), |i| i.rounded(noshape_ui::corner(4.))).h(noshape_ui::item_height(30.)).text_size(noshape_ui::text_step(14.)).pl(noshape_ui::spaced(5.)), cx))),
         )
         .child(body)
         .child(

@@ -87,7 +87,7 @@ impl Render for TmDrag {
     /// bold, below and right of the pointer.
     fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
         div().pl(self.offset.x + px(TM_GHOST_DX)).pt(self.offset.y + px(TM_GHOST_DY)).child(
-            div().px(noshape_ui::spaced(12.)).h(px(24.)).flex().items_center().rounded(noshape_ui::round()).bg(rgb(TM_DROP_LINE)).text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::bold()).text_color(rgb(0xffffff)).map(|d| noshape_ui::drag_pill(d, false)).child(crate::ui::user_text(self.label.clone())),
+            div().px(noshape_ui::spaced(12.)).h(noshape_ui::item_height(24.)).flex().items_center().rounded(noshape_ui::round()).bg(rgb(TM_DROP_LINE)).text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::bold()).text_color(rgb(0xffffff)).map(|d| noshape_ui::drag_pill(d, false)).child(crate::ui::user_text(self.label.clone())),
         )
     }
 }
@@ -403,7 +403,7 @@ impl TabManager {
         let compact = self.compact;
         let zone = self.drop_at.filter(|(t, _)| *t == id).map(|(_, z)| z);
         let name_el = match self.renaming.as_ref().filter(|r| r.0 == id) {
-            Some((_, st, _)) => div().w(px(200.)).child(Input::new(st).h(px(26.)).text_size(noshape_ui::text_step(14.))).into_any_element(),
+            Some((_, st, _)) => div().w(px(200.)).child(Input::new(st).h(noshape_ui::item_height(26.)).text_size(noshape_ui::text_step(14.))).into_any_element(),
             None => h_flex().gap(noshape_ui::spaced(4.)).min_w_0().text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(os::page_icon(os::GLYPH_FOLDER, 20., pal.text, cx)).child(div().truncate().child(crate::ui::user_text(name.clone()))).into_any_element(),
         };
         // Live2 (tm-between-rows, tm-onto-folder-row): a folder row is a tab row (picture, name, "Folder") with its
@@ -757,7 +757,7 @@ impl Render for TabManager {
             )
             // Live document/30: the search box 6 px under the header, the filter row
             // 40 px, rows from y 154.
-            .when(self.show_search, |d| d.child(div().px(noshape_ui::spaced(6.)).pt(noshape_ui::spaced(6.)).flex_none().map(|d| noshape_app_core::ui_script::mark(d, || "field:Search tabs".into())).child(noshape_app_core::os_ui::search_field(&self.search, gpui_kit::base::input::input_frame(div().h(px(30.)).border_1().border_color(noshape_ui::role::border_control()).rounded(noshape_ui::corner(4.)).map(noshape_ui::input_box).child(Input::new(&self.search).appearance(false).text_size(noshape_ui::text_step(14.)).pl(noshape_ui::spaced(5.)))), cx))))
+            .when(self.show_search, |d| d.child(div().px(noshape_ui::spaced(6.)).pt(noshape_ui::spaced(6.)).flex_none().map(|d| noshape_app_core::ui_script::mark(d, || "field:Search tabs".into())).child(noshape_app_core::os_ui::search_field(&self.search, gpui_kit::base::input::input_frame(div().h(noshape_ui::item_height(30.)).border_1().border_color(noshape_ui::role::border_control()).rounded(noshape_ui::corner(4.)).map(noshape_ui::input_box).child(Input::new(&self.search).appearance(false).text_size(noshape_ui::text_step(14.)).pl(noshape_ui::spaced(5.)))), cx))))
             .when(self.show_filters, |d| d.child(
                 h_flex()
                     .h(px(41.))
@@ -773,7 +773,7 @@ impl Render for TabManager {
                             .id("tm-clear")
                             .map(|d| noshape_app_core::ui_script::mark(d, || "button:Clear filters".into()))
                             .px(noshape_ui::spaced(7.))
-                            .h(px(24.))
+                            .h(noshape_ui::item_height(24.))
                             .flex()
                             .items_center()
                             .rounded(px(noshape_ui::t().radius.control))
@@ -795,7 +795,7 @@ impl Render for TabManager {
             .children(preview)
             .child(
                 h_flex()
-                    .h(px(30.))
+                    .h(noshape_ui::item_height(30.))
                     .flex_none()
                     .px(noshape_ui::spaced(6.))
                     .joined()

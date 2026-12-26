@@ -125,7 +125,7 @@ impl DrawingEditor {
         let icon_btn = |id: &'static str, icon: &'static str, tip: &'static str, on: bool, enabled: bool, cx: &App| {
             div()
                 .id(id)
-                .size(px(30.))
+                .size(noshape_ui::item_height(30.))
                 .p(noshape_ui::spaced(1.))
                 .flex()
                 .items_center()
@@ -338,7 +338,7 @@ impl DrawingEditor {
             }) };
 
         // Row 2: font and text.
-        let field = |w: f32| div().w(px(w)).h(px(24.)).bg(crate::drawing_view::panel_ground()).border_1().border_color(noshape_ui::role::border_frame()).rounded(px(noshape_ui::t().radius.small)).map(noshape_ui::input_box);
+        let field = |w: f32| div().w(px(w)).h(noshape_ui::item_height(24.)).bg(crate::drawing_view::panel_ground()).border_1().border_color(noshape_ui::role::border_frame()).rounded(px(noshape_ui::t().radius.small)).map(noshape_ui::input_box);
         let family = first.font.clone().unwrap_or_else(|| DRAWING_DEFAULT_FONT.to_string());
         let fonts: Vec<(String, bool, FormatEdit)> = FONT_FAMILIES
             .iter()

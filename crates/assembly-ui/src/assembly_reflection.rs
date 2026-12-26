@@ -251,7 +251,7 @@ impl AssemblyView {
         };
         let row = |label: &'static str, value: String| {
             h_flex()
-                .h(px(28.))
+                .h(noshape_ui::item_height(28.))
                 .gap_2()
                 .text_size(noshape_ui::text_step(13.))
                 .child(div().w(px(48.)).text_color(pal.text_muted).child(label))

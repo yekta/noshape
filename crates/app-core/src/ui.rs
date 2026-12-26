@@ -1013,7 +1013,7 @@ pub fn search_tools_box(id: impl Into<ElementId>, open: bool, keys: bool) -> Sta
     h_flex()
         .id(id)
         .flex_none()
-        .h(px(32.))
+        .h(noshape_ui::item_height(32.))
         .px(noshape_ui::spaced(10.))
         .gap(px(after))
         .rounded(px(noshape_ui::t().radius.control))
@@ -1712,7 +1712,7 @@ pub fn name_pill_on(name: SharedString, offset: Point<Pixels>, bg: Rgba) -> Div 
         .child(
             div()
                 .mt(noshape_ui::pill_below(-15.))
-                .h(px(31.))
+                .h(noshape_ui::item_height(31.))
                 .px(noshape_ui::spaced(10.))
                 .flex()
                 .items_center()

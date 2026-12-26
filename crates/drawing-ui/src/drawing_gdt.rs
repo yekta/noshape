@@ -362,7 +362,7 @@ impl DrawingEditor {
                 None => "⌖⌖".to_string(),
             };
             // Live: a 50 x 30 white button, 1 px `#ccc`, radius 4: the symbol and a caret.
-            let type_btn = Button::new(("gdt-type", ri)).child(div().text_size(noshape_ui::text_step(18.)).child(label)).ghost().small().w(px(50.)).h(px(30.)).text_size(noshape_ui::text_step(16.)).border_1().border_color(noshape_ui::role::border_field()).rounded(noshape_ui::corner(4.)).bg(crate::drawing_view::panel_ground()).map(noshape_ui::input_box).dropdown_caret(true).tooltip(match cur {
+            let type_btn = Button::new(("gdt-type", ri)).child(div().text_size(noshape_ui::text_step(18.)).child(label)).ghost().small().w(px(50.)).h(noshape_ui::item_height(30.)).text_size(noshape_ui::text_step(16.)).border_1().border_color(noshape_ui::role::border_field()).rounded(noshape_ui::corner(4.)).bg(crate::drawing_view::panel_ground()).map(noshape_ui::input_box).dropdown_caret(true).tooltip(match cur {
                 Some(i) => GDT_TYPES[i].1,
                 None => "Composite",
             });
@@ -463,7 +463,7 @@ impl DrawingEditor {
             );
         }
         let ed3 = ed.clone();
-        let leader_btn = Button::new("gdt-leader").child(div().text_size(noshape_ui::text_step(16.)).child("↙")).ghost().small().w(px(50.)).h(px(30.)).text_size(noshape_ui::text_step(16.)).border_1().border_color(noshape_ui::role::border_field()).rounded(noshape_ui::corner(4.)).bg(crate::drawing_view::panel_ground()).map(noshape_ui::input_box).dropdown_caret(true).tooltip("Leader").os_dropdown_menu("gdt-leader-dd", false, move |mut m, _, _| {
+        let leader_btn = Button::new("gdt-leader").child(div().text_size(noshape_ui::text_step(16.)).child("↙")).ghost().small().w(px(50.)).h(noshape_ui::item_height(30.)).text_size(noshape_ui::text_step(16.)).border_1().border_color(noshape_ui::role::border_field()).rounded(noshape_ui::corner(4.)).bg(crate::drawing_view::panel_ground()).map(noshape_ui::input_box).dropdown_caret(true).tooltip("Leader").os_dropdown_menu("gdt-leader-dd", false, move |mut m, _, _| {
             for (l, v) in [("Leader", GdtLeader::Leader), ("All around", GdtLeader::AllAround), ("All over", GdtLeader::AllOver)] {
                 let e = ed3.clone();
                 m = m.item(crate::os_menu::OsMenuItem::new(l).checked(leader == v).on_click(move |_, _, cx| {
@@ -484,7 +484,7 @@ impl DrawingEditor {
                 grid = grid.child(
                     div()
                         .id(("gdt-sym", i))
-                        .size(px(30.))
+                        .size(noshape_ui::item_height(30.))
                         .flex()
                         .items_center()
                         .justify_center()
@@ -505,7 +505,7 @@ impl DrawingEditor {
         let text_box = |which: usize, input: &Entity<InputState>, placeholder: &'static str, cx: &mut Context<Self>| {
             div()
                 .relative()
-                .h(px(28.))
+                .h(noshape_ui::item_height(28.))
                 .border_b_1()
                 .border_color(noshape_ui::hover_line(if focus == (usize::MAX, which) { pal.accent } else { ink }, noshape_ui::role::text_hint()))
                 .map(noshape_ui::input_box)
@@ -562,7 +562,7 @@ impl DrawingEditor {
                         .border_b_1()
                         .border_color(noshape_ui::rule(noshape_ui::role::border_divider()))
                         // Up to 5 frames (help).
-                        .child(Button::new("gdt-add").child(div().text_size(px(20.)).child("+")).ghost().small().w(px(50.)).h(px(30.)).text_size(px(20.)).border_1().border_color(noshape_ui::role::border_field()).rounded(noshape_ui::corner(4.)).map(noshape_ui::pane_button).tooltip("Add frame").disabled(frames >= 5).on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
+                        .child(Button::new("gdt-add").child(div().text_size(px(20.)).child("+")).ghost().small().w(px(50.)).h(noshape_ui::item_height(30.)).text_size(px(20.)).border_1().border_color(noshape_ui::role::border_field()).rounded(noshape_ui::corner(4.)).map(noshape_ui::pane_button).tooltip("Add frame").disabled(frames >= 5).on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
                             let row = this.gdt_row(None, &[], "", "", window, cx);
                             if let Some(d) = &mut this.gdt_dlg {
                                 d.rows.push(row);
@@ -570,7 +570,7 @@ impl DrawingEditor {
                             cx.notify();
                         })))
                         .child(leader_btn)
-                        .child(Button::new("gdt-symbols").child(div().text_size(noshape_ui::text_step(16.)).child("Ø")).ghost().small().w(px(50.)).h(px(30.)).text_size(noshape_ui::text_step(16.)).border_1().border_color(noshape_ui::role::border_field()).rounded(noshape_ui::corner(4.)).map(noshape_ui::pane_button).tooltip("Show/hide symbols").when(show_symbols, |b| b.selected(true)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                        .child(Button::new("gdt-symbols").child(div().text_size(noshape_ui::text_step(16.)).child("Ø")).ghost().small().w(px(50.)).h(noshape_ui::item_height(30.)).text_size(noshape_ui::text_step(16.)).border_1().border_color(noshape_ui::role::border_field()).rounded(noshape_ui::corner(4.)).map(noshape_ui::pane_button).tooltip("Show/hide symbols").when(show_symbols, |b| b.selected(true)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                             if let Some(d) = &mut this.gdt_dlg {
                                 d.symbols = !d.symbols;
                             }

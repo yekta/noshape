@@ -274,7 +274,7 @@ impl DrawingEditor {
             .ghost()
             .small()
             .w(px(26.))
-            .h(px(26.))
+            .h(noshape_ui::item_height(26.))
             .p_0()
             .border_1()
             .border_color(noshape_ui::role::border_frame())

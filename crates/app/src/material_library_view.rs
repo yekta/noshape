@@ -202,7 +202,7 @@ impl Render for MaterialLibraryView {
             .child(th(Some(170.)).border_r_0().gap(noshape_ui::spaced(8.)).child(div().flex_1().child("Density")).child(unit_cell));
         let rows = mats.iter().enumerate().map(|(i, m)| {
             let td = |w: Option<f32>, t: String| {
-                let d = div().h(px(34.)).px(noshape_ui::spaced(10.)).flex().items_center().text_size(noshape_ui::text_step(14.)).text_color(pal.text).truncate().child(t);
+                let d = div().h(noshape_ui::item_height(34.)).px(noshape_ui::spaced(10.)).flex().items_center().text_size(noshape_ui::text_step(14.)).text_color(pal.text).truncate().child(t);
                 match w {
                     Some(w) => d.w(px(w)).flex_none(),
                     None => d.flex_1().min_w_0(),
@@ -222,12 +222,12 @@ impl Render for MaterialLibraryView {
             .map(noshape_ui::page_frame)
             .child(
                 h_flex()
-                    .h(px(36.))
+                    .h(noshape_ui::item_height(36.))
                     .px(noshape_ui::spaced(6.))
                     .bg(noshape_ui::role::surface_band())
                     .map(noshape_ui::pane_head)
                     .child(div().flex_1().text_size(noshape_ui::text_step(16.)).text_color(pal.text).child(crate::ui::user_text(name)))
-                    .child(div().w(px(170.)).child(noshape_ui::page_input(Input::new(&self.filter).h(px(26.)).text_size(noshape_ui::text_step(14.)), false))),
+                    .child(div().w(px(170.)).child(noshape_ui::page_input(Input::new(&self.filter).h(noshape_ui::item_height(26.)).text_size(noshape_ui::text_step(14.)), false))),
             )
             .child(header)
             .children(rows);

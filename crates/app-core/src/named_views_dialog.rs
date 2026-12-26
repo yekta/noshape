@@ -78,7 +78,7 @@ pub fn render<V: 'static>(props: Props, input: &Entity<InputState>, key: &'stati
     let square = |id: &'static str, icon: AnyElement, border: Rgba| {
         div()
             .id(id)
-            .size(px(30.))
+            .size(noshape_ui::item_height(30.))
             .flex_none()
             .flex()
             .items_center()
@@ -131,19 +131,19 @@ pub fn render<V: 'static>(props: Props, input: &Entity<InputState>, key: &'stati
                         .relative()
                         .top(px(1.))
                         .w(px(220.))
-                        .h(px(27.))
+                        .h(noshape_ui::item_height(27.))
                         .pt(noshape_ui::spaced(3.))
                         .border_b_1()
                         .border_color(pal.accent)
                         .map(|d| crate::ui_script::mark(d, || "field:New view name".into()))
                         .map(noshape_ui::input_box)
-                        .when(floating, |d| d.top_0().h(px(30.)).pt_0().flex().flex_col().justify_center())
+                        .when(floating, |d| d.top_0().h(noshape_ui::item_height(30.)).pt_0().flex().flex_col().justify_center())
                         .child(crate::ui::input_with_placeholder(input, "New view name", cx).appearance(false).small().text_size(if floating { noshape_ui::typed_size(13.) } else { px(13.33) }).pl(noshape_ui::spaced(3.)))
                         .when(!floating, |d| d.child(div().absolute().left_0().right_0().bottom_0().h(px(1.)).bg(pal.accent))),
                 )
                 .child(square("nv-add", crate::ui::glyph("add-button", 20., add_color).into_any_element(), add_border).tooltip(crate::ui::tooltip("Add view")).on_click(act(Action::Add))),
         )
-        .when(props.views.is_empty(), |d| d.child(noshape_ui::empty_line(div().px(noshape_ui::spaced(5.)).h(px(26.)).flex().items_center().text_size(noshape_ui::text_step(12.))).child("No views created")))
+        .when(props.views.is_empty(), |d| d.child(noshape_ui::empty_line(div().px(noshape_ui::spaced(5.)).h(noshape_ui::item_height(26.)).flex().items_center().text_size(noshape_ui::text_step(12.))).child("No views created")))
         .when(!props.views.is_empty(), |d| {
             d.child(
                 h_flex()

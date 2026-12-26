@@ -371,7 +371,7 @@ impl DrawingEditor {
             let (top, left) = (matches!(k, TableCorner::TopLeft | TableCorner::TopRight), matches!(k, TableCorner::TopLeft | TableCorner::BottomLeft));
             div()
                 .id(SharedString::from(format!("rev-corner-{name}")))
-                .size(px(24.))
+                .size(noshape_ui::item_height(24.))
                 .relative()
                 .cursor_pointer()
                 .border_1()

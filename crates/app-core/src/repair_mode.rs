@@ -113,7 +113,7 @@ pub fn render_panel(doc: &Entity<DocModel>, graphics: Option<AnyElement>, cx: &A
             .border_color(noshape_ui::rule(noshape_ui::role::border_subtle()))
             .child(
                 div()
-                    .h(px(28.))
+                    .h(noshape_ui::item_height(28.))
                     .flex_none()
                     .flex()
                     .items_center()
@@ -129,7 +129,7 @@ pub fn render_panel(doc: &Entity<DocModel>, graphics: Option<AnyElement>, cx: &A
                 div().flex_1().min_h_0().relative().map(|d| crate::ui_script::mark(d, || "button:Repair graphics".into())).children(graphics).child(
                     div().absolute().top(px(6.)).left_0().right_0().flex().justify_center().child(
                         h_flex()
-                            .h(px(30.))
+                            .h(noshape_ui::item_height(30.))
                             .px(noshape_ui::spaced(20.))
                             .gap(noshape_ui::spaced(10.))
                             .bg(noshape_ui::role::surface_panel())

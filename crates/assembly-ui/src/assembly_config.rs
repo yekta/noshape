@@ -533,7 +533,7 @@ impl AssemblyView {
                 d.child(
                     h_flex()
                         .id(SharedString::from(format!("acfg-configure-{iid}")))
-                        .h(px(23.))
+                        .h(noshape_ui::item_height(23.))
                         .pl(noshape_ui::spaced(6.))
                         .pr(noshape_ui::spaced(10.))
                         .gap(noshape_ui::spaced(2.))
@@ -1066,7 +1066,7 @@ impl AssemblyView {
                     .child(gpui_kit::base::input::input_frame(
                         div()
                             .relative()
-                            .h(px(30.))
+                            .h(noshape_ui::item_height(30.))
                             .border_1()
                             .border_color(pal.border_strong)
                             .rounded(px(noshape_ui::t().radius.small))

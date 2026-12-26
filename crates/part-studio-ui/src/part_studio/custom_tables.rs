@@ -173,7 +173,7 @@ impl PartStudioView {
             .id("ct-selector")
             .map(|d| crate::ui_script::mark(d, || "button:Table selector".into()))
             .w(px(220.))
-            .h(px(33.))
+            .h(noshape_ui::item_height(33.))
             .px(noshape_ui::spaced(5.))
             .gap(noshape_ui::spaced(4.))
             .rounded(px(noshape_ui::t().radius.control))
@@ -195,7 +195,7 @@ impl PartStudioView {
             .id("ct-more")
             .map(|d| crate::ui_script::mark(d, || "button:Custom tables more".into()))
             .w(px(42.))
-            .h(px(33.))
+            .h(noshape_ui::item_height(33.))
             .flex()
             .items_center()
             .justify_center()
@@ -409,7 +409,7 @@ impl PartStudioView {
         h_flex()
             .id("add-custom-tables")
             .map(|d| crate::ui_script::mark(d, || "button:Add custom tables".into()))
-            .h(px(33.))
+            .h(noshape_ui::item_height(33.))
             .px(noshape_ui::spaced(10.))
             .gap(noshape_ui::spaced(3.))
             .rounded(noshape_ui::corner(5.25))
@@ -566,7 +566,7 @@ impl PartStudioView {
                         .px(noshape_ui::spaced(6.))
                         .gap(noshape_ui::spaced(4.))
                         .child(crate::ui::glyph("filter", 20., noshape_ui::role::text_action()))
-                        .child(gpui_kit::base::input::input_frame(div().flex_1().h(px(28.)).rounded(px(noshape_ui::t().radius.control)).border_1().border_color(noshape_ui::role::border_field()).map(noshape_ui::input_box).child(Input::new(&add.url).appearance(false).text_size(noshape_ui::text_step(12.)).h(px(26.))))),
+                        .child(gpui_kit::base::input::input_frame(div().flex_1().h(noshape_ui::item_height(28.)).rounded(px(noshape_ui::t().radius.control)).border_1().border_color(noshape_ui::role::border_field()).map(noshape_ui::input_box).child(Input::new(&add.url).appearance(false).text_size(noshape_ui::text_step(12.)).h(noshape_ui::item_height(26.))))),
                 );
                 for (i, (label, icon)) in CATEGORIES.iter().enumerate() {
                     list = list.child(
@@ -651,7 +651,7 @@ impl PartStudioView {
         let square = |id: &'static str, icon: &'static str, tip: &'static str, on: bool| {
             div()
                 .id(id)
-                .size(px(30.))
+                .size(noshape_ui::item_height(30.))
                 .flex()
                 .flex_none()
                 .items_center()
@@ -731,7 +731,7 @@ impl PartStudioView {
             return col.into_any_element();
         }
         let query = add.search.read(cx).value().trim().to_lowercase();
-        col = col.child(h_flex().h(px(38.)).flex_none().px(noshape_ui::spaced(6.)).child(gpui_kit::base::input::input_frame(div().flex_1().h(px(28.)).rounded(px(noshape_ui::t().radius.control)).border_1().border_color(noshape_ui::role::border_field()).map(noshape_ui::input_box).child(Input::new(&add.search).appearance(false).cleanable(true).text_size(noshape_ui::text_step(12.)).h(px(26.))))));
+        col = col.child(h_flex().h(px(38.)).flex_none().px(noshape_ui::spaced(6.)).child(gpui_kit::base::input::input_frame(div().flex_1().h(noshape_ui::item_height(28.)).rounded(px(noshape_ui::t().radius.control)).border_1().border_color(noshape_ui::role::border_field()).map(noshape_ui::input_box).child(Input::new(&add.search).appearance(false).cleanable(true).text_size(noshape_ui::text_step(12.)).h(noshape_ui::item_height(26.))))));
         let mut rows = v_flex().id("cta-list").flex_1().min_h_0().overflow_y_scroll();
         if d.changes > 0 {
             let n = d.changes;

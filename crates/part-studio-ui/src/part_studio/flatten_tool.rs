@@ -375,7 +375,7 @@ impl PartStudioView {
         let cs_button = |idx: u8, cx: &mut Context<Self>| {
             div()
                 .id(SharedString::from(format!("fl-cs-{idx}")))
-                .size(px(26.))
+                .size(noshape_ui::item_height(26.))
                 .flex_none()
                 .flex()
                 .items_center()

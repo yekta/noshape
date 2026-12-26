@@ -210,7 +210,7 @@ impl PartStudioView {
                     div()
                         .id(SharedString::from(format!("pal-suggest-{i}")))
                         .px(noshape_ui::spaced(10.))
-                        .h(px(30.))
+                        .h(noshape_ui::item_height(30.))
                         .flex()
                         .items_center()
                         .rounded(noshape_ui::round())

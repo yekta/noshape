@@ -290,7 +290,7 @@ impl AssemblyView {
                 h_flex()
                     .id("bom-add-column")
                     .relative()
-                    .h(px(23.))
+                    .h(noshape_ui::item_height(23.))
                     .px(noshape_ui::spaced(10.))
                     .gap(noshape_ui::spaced(8.))
                     .rounded(noshape_ui::corner(3.5))

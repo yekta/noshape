@@ -137,7 +137,7 @@ fn select_field(id: &'static str, current: String, w: f32) -> Stateful<Div> {
         // "0.123" is Precision's, not Tolerance precision's.)
         .map(|d| crate::ui_script::mark_first(d, move || format!("dropdown:{shown}")))
         .w(px(w))
-        .h(px(26.))
+        .h(noshape_ui::item_height(26.))
         .pl(noshape_ui::spaced(6.))
         .pr(noshape_ui::spaced(6.))
         .bg(noshape_ui::role::surface_panel())
@@ -1789,7 +1789,7 @@ impl DrawingEditor {
                 // Live: the title centred, 18.67 px / 500 `#1b5faa` on a 25 px line
                 // 5 px down, no close button (the right strip toggles the panel);
                 // the tabs 42 px down (1710).
-                .child(div().h(noshape_ui::lg(42.)).flex_none().pt(noshape_ui::spaced(5.)).flex().justify_center().child(div().h(px(25.)).line_height(noshape_ui::text_line(25.)).text_size(px(18.67)).font_weight(noshape_ui::medium()).text_color(gpui_kit::rgb(0x1b5faa)).map(noshape_ui::page_title).child("Drawing properties")))
+                .child(div().h(noshape_ui::lg(42.)).flex_none().pt(noshape_ui::spaced(5.)).flex().justify_center().child(div().h(noshape_ui::item_height(25.)).line_height(noshape_ui::text_line(25.)).text_size(px(18.67)).font_weight(noshape_ui::medium()).text_color(gpui_kit::rgb(0x1b5faa)).map(noshape_ui::page_title).child("Drawing properties")))
                 .child(tabs)
                 .child({
                     let (scroll, flag) = (self.drawing_props.scroll.clone(), self.drawing_props.overflow.clone());
@@ -1842,7 +1842,7 @@ impl DrawingEditor {
         let toggle = |id: &'static str, glyph: &'static str, italic: bool, on: bool, f: fn(&mut TextFont), cx: &mut Context<Self>| {
             div()
                 .id(id)
-                .size(px(26.))
+                .size(noshape_ui::item_height(26.))
                 .relative()
                 .flex()
                 .items_center()
@@ -1876,7 +1876,7 @@ impl DrawingEditor {
         let toggle = |id: &'static str, glyph: &'static str, italic: bool, on: bool, cx: &mut Context<Self>| {
             div()
                 .id(id)
-                .size(px(26.))
+                .size(noshape_ui::item_height(26.))
                 .relative()
                 .flex()
                 .items_center()
@@ -1929,7 +1929,7 @@ impl DrawingEditor {
                 _ => None,
             })
             .collect();
-        let dwt = Button::new("dp-dwt").ghost().small().w(px(26.)).h(px(26.)).p_0().border_1().border_color(noshape_ui::role::border_frame()).rounded_none().map(noshape_ui::pane_button).child(crate::assets::icon(&crate::assets::icon_path("dwt-template"), 20., cx)).os_dropdown_menu("dp-dwt-dd", true, move |mut m, _, _| {
+        let dwt = Button::new("dp-dwt").ghost().small().w(px(26.)).h(noshape_ui::item_height(26.)).p_0().border_1().border_color(noshape_ui::role::border_frame()).rounded_none().map(noshape_ui::pane_button).child(crate::assets::icon(&crate::assets::icon_path("dwt-template"), 20., cx)).os_dropdown_menu("dp-dwt-dd", true, move |mut m, _, _| {
             for (name, data) in &tabs {
                 let (e, name, data) = (ed.clone(), name.clone(), data.clone());
                 m = m.item(crate::os_menu::OsMenuItem::new(name.clone()).on_click(move |_, _, cx| {
@@ -1972,7 +1972,7 @@ impl DrawingEditor {
                     .child(match &template {
                         Some(name) => h_flex()
                             .flex_1()
-                            .child(div().ml(noshape_ui::spaced(8.)).w(px(301.)).h(px(27.)).px(noshape_ui::spaced(8.)).flex().items_center().rounded(noshape_ui::corner(4.)).bg(noshape_ui::role::surface_well()).border_1().border_color(noshape_ui::role::border_field()).map(noshape_ui::input_box).text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_label()).child(div().truncate().child(name.clone())))
+                            .child(div().ml(noshape_ui::spaced(8.)).w(px(301.)).h(noshape_ui::item_height(27.)).px(noshape_ui::spaced(8.)).flex().items_center().rounded(noshape_ui::corner(4.)).bg(noshape_ui::role::surface_well()).border_1().border_color(noshape_ui::role::border_field()).map(noshape_ui::input_box).text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_label()).child(div().truncate().child(name.clone())))
                             .into_any_element(),
                         None => div().flex_1().h(noshape_ui::md(26.)).pl(noshape_ui::spaced(14.)).flex().items_center().border_b_1().border_color(noshape_ui::rule(noshape_ui::role::border_divider())).text_size(noshape_ui::text_step(13.33)).italic().text_color(noshape_ui::role::text_secondary()).child("Update properties from a template...").into_any_element(),
                     })

@@ -968,7 +968,7 @@ impl StartView {
         let pal = p();
         let items = self.frame_selection_items();
         let view = cx.entity();
-        let heading = |label: String| h_flex().h(px(32.)).gap(noshape_ui::spaced(8.)).text_size(px(17.33)).font_weight(noshape_ui::semibold()).text_color(pal.text).map(noshape_ui::page_section_name).child(crate::ui::fold_arrow(true, os::glyph(os::GLYPH_CHEVRON_DOWN, 12., pal.text))).child(label);
+        let heading = |label: String| h_flex().h(noshape_ui::item_height(32.)).gap(noshape_ui::spaced(8.)).text_size(px(17.33)).font_weight(noshape_ui::semibold()).text_color(pal.text).map(noshape_ui::page_section_name).child(crate::ui::fold_arrow(true, os::glyph(os::GLYPH_CHEVRON_DOWN, 12., pal.text))).child(label);
         // Only the rows in sight are built (2,000 selected took ~15 ms of layout a frame); the others are one spacer.
         let sel_row_h = f32::from(noshape_ui::md(36.));
         let built = rows_of(self.sel_clip.get(), 100., sel_row_h);
@@ -1010,7 +1010,7 @@ impl StartView {
             list.push(spacer(skipped));
         }
         let rows = v_flex().mt(noshape_ui::spaced(6.)).border_1().border_color(noshape_ui::role::border_field()).rounded(noshape_ui::corner(0.)).map(noshape_ui::page_frame).children(list);
-        let button = |id: &'static str| h_flex().id(id).debug_selector(move || id.into()).h(px(32.)).px(noshape_ui::spaced(10.)).gap(noshape_ui::spaced(6.)).rounded(px(noshape_ui::t().radius.control)).border_1().border_color(noshape_ui::role::border_control()).bg(noshape_ui::role::surface_panel()).map(noshape_ui::pane_button).cursor_pointer().text_size(noshape_ui::text_step(14.)).text_color(pal.text).map(move |d| crate::ui_script::mark(d, move || format!("button:{}", if id == "sel-trash" { "Trash" } else { "Deselect all" })));
+        let button = |id: &'static str| h_flex().id(id).debug_selector(move || id.into()).h(noshape_ui::item_height(32.)).px(noshape_ui::spaced(10.)).gap(noshape_ui::spaced(6.)).rounded(px(noshape_ui::t().radius.control)).border_1().border_color(noshape_ui::role::border_control()).bg(noshape_ui::role::surface_panel()).map(noshape_ui::pane_button).cursor_pointer().text_size(noshape_ui::text_step(14.)).text_color(pal.text).map(move |d| crate::ui_script::mark(d, move || format!("button:{}", if id == "sel-trash" { "Trash" } else { "Deselect all" })));
         let (v1, v2) = (view.clone(), view.clone());
         let docs: Vec<PathBuf> = items.iter().filter(|i| !i.2).map(|i| i.0.clone()).collect();
         v_flex()
@@ -2234,7 +2234,7 @@ impl StartView {
         };
         let name_row = |name: String| {
             h_flex()
-                .h(px(32.))
+                .h(noshape_ui::item_height(32.))
                 .px(noshape_ui::spaced(15.))
                 .mt(noshape_ui::spaced(11.))
                 .gap(px(noshape_ui::icon_gap(4.)))
@@ -2300,7 +2300,7 @@ impl StartView {
                 .px(noshape_ui::spaced(14.))
                 .child(
                     h_flex()
-                        .h(px(32.))
+                        .h(noshape_ui::item_height(32.))
                         .mt(noshape_ui::spaced(13.))
                         .gap(px(noshape_ui::icon_gap(4.)))
                         .child(os::page_icon(os::GLYPH_DOCUMENT, 20., pal.text, cx))
@@ -2388,7 +2388,7 @@ impl StartView {
                                             .on_click(toggle_filter),
                                     ),
                             )
-                            .child(div().size(px(30.)).flex().items_center().justify_center().border_1().border_l_0().border_color(noshape_ui::role::border_control()).rounded_r(px(noshape_ui::t().radius.popup)).map(noshape_ui::pane_button).child(crate::assets::icon("search", 20., cx)))
+                            .child(div().size(noshape_ui::item_height(30.)).flex().items_center().justify_center().border_1().border_l_0().border_color(noshape_ui::role::border_control()).rounded_r(px(noshape_ui::t().radius.popup)).map(noshape_ui::pane_button).child(crate::assets::icon("search", 20., cx)))
                             .when(self.history_filter.read(cx).is_open(), |d| d.child(deferred(crate::ui::popup_under_right(31., 0.).child(self.history_filter.clone())).with_priority(2)))
                     },
                 )
@@ -3301,7 +3301,7 @@ impl StartView {
                     .when(hovered && trashable, |d| {
                         let (f, name) = (f.clone(), name.clone());
                         d.child(
-                            h_flex().flex_none().h(px(28.)).px(noshape_ui::spaced(6.)).rounded(px(14.)).bg(noshape_ui::role::surface_panel()).map(noshape_ui::start_tile_tools).child(
+                            h_flex().flex_none().h(noshape_ui::item_height(28.)).px(noshape_ui::spaced(6.)).rounded(px(14.)).bg(noshape_ui::role::surface_panel()).map(noshape_ui::start_tile_tools).child(
                                 div()
                                     .id("folder-trash")
                                     .debug_selector(|| "folder-trash".into())
@@ -3475,7 +3475,7 @@ impl StartView {
         };
         let name_next = if sort == FolderSort::NameAsc { FolderSort::NameDesc } else { FolderSort::NameAsc };
         let header = h_flex()
-            .h(px(32.))
+            .h(noshape_ui::item_height(32.))
             .map(noshape_ui::start_head)
             .child(head("fh-name", "Name", 350., matches!(sort, FolderSort::NameAsc | FolderSort::NameDesc), sort == FolderSort::NameDesc, name_next, cx))
             .child(head("fh-mod", "Modified", 200., sort == FolderSort::Modified, true, FolderSort::Modified, cx))
@@ -3613,7 +3613,7 @@ impl StartView {
                         .id("folder-sort")
                         .map(|d| crate::ui_script::mark(d, || "button:Folders sort".into()))
                         .w(px(28.))
-                        .h(px(28.))
+                        .h(noshape_ui::item_height(28.))
                         .map(|d| noshape_ui::start_switch(d, false))
                         .child(os::page_icon(os::GLYPH_SORT, 20., p().text, cx))
                         .os_dropdown_menu("folder-sort-dd", false, move |m, _, _| {
@@ -3941,7 +3941,7 @@ impl StartView {
             panel = panel.child(
                 h_flex()
                     .id(("col-row", i))
-                    .h(px(32.))
+                    .h(noshape_ui::item_height(32.))
                     .px(noshape_ui::spaced(8.))
                     .gap(noshape_ui::spaced(8.))
                     .text_size(noshape_ui::text_step(14.))
@@ -4142,7 +4142,7 @@ impl StartView {
         };
         let mut header = h_flex()
             .relative()
-            .h(px(32.))
+            .h(noshape_ui::item_height(32.))
             .flex_none()
             .map(noshape_ui::start_head)
             .child(Pins::room(pins.left_w))
@@ -4831,7 +4831,7 @@ pub fn help_menu(cx: &App) -> AnyElement {
     let variant = ButtonCustomVariant::new(cx).color(gpui_kit::transparent_white()).foreground(pal.text.into()).hover(pal.border.into()).active(pal.border.into()).shadow(false);
     Button::new("start-help-menu")
         .custom(variant)
-        .h(px(30.))
+        .h(noshape_ui::item_height(30.))
         .px(noshape_ui::spaced(4.))
         .rounded(px(noshape_ui::t().radius.control))
         .map(noshape_ui::title_bar_menu)
@@ -4852,7 +4852,7 @@ fn user_menu(cx: &App) -> AnyElement {
     Button::new("user-menu")
         .map(|d| crate::ui_script::mark(d, || "button:Account menu".into()))
         .custom(variant)
-        .h(px(30.))
+        .h(noshape_ui::item_height(30.))
         .px(noshape_ui::spaced(4.))
         .rounded(px(noshape_ui::t().radius.control))
         .map(noshape_ui::title_bar_menu)
@@ -4887,7 +4887,7 @@ fn view_toggle(id: &'static str, glyph: &'static [u8], tip: &'static str, select
         .id(id)
         .map(|d| crate::ui_script::mark(d, move || format!("button:{tip}")))
         .w(px(28.))
-        .h(px(26.))
+        .h(noshape_ui::item_height(26.))
         .map(|d| noshape_ui::start_switch(d, selected))
         .child(os::page_icon(glyph, 18., pal.text, cx))
         .tooltip(crate::ui::tooltip(tip))

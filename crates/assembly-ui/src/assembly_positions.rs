@@ -667,7 +667,7 @@ impl AssemblyView {
                             div()
                                 .id("np-add")
                                 .debug_selector(|| "np-add".into())
-                                .h(px(27.))
+                                .h(noshape_ui::item_height(27.))
                                 .px(noshape_ui::spaced(10.))
                                 .flex()
                                 .items_center()

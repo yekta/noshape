@@ -341,7 +341,7 @@ impl AssemblyView {
         let field = div()
             .id(id.clone())
             .w(px(w))
-            .h(px(26.))
+            .h(noshape_ui::item_height(26.))
             .flex_none()
             .flex()
             .items_center()
@@ -479,7 +479,7 @@ impl AssemblyView {
         // Live: a 26 px borderless icon button 9 px right of the select.
         let auto = div()
             .id("std-auto-size-btn")
-            .size(px(26.))
+            .size(noshape_ui::item_height(26.))
             .ml(noshape_ui::spaced(9.))
             .flex()
             .items_center()
@@ -550,11 +550,11 @@ impl AssemblyView {
         params = params.child(row("Finish", 27., Self::std_select("std-finish", 146., spec.finish().to_string(), finishes, locked, |t, v, cx| t.std_edit_spec(cx, |s| s.finish = Some(v.to_string())), cx)));
         body = body.child(div().relative().child(params).child(Self::std_scrollbar("std-param-sb", &self.ui.std.param_scroll, 114., cx))).child(div().mt(noshape_ui::spaced(5.)).child(rule()));
         // Part number / Description: read-only, 161 px, #eee on a #ccc underline.
-        let readonly = |text: String| div().w(px(161.)).h(px(26.)).flex_none().flex().items_center().px(noshape_ui::spaced(2.)).bg(noshape_ui::role::surface_well()).border_b_1().border_color(noshape_ui::role::border_field()).map(noshape_ui::input_box).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary()).overflow_hidden().whitespace_nowrap().child(text);
+        let readonly = |text: String| div().w(px(161.)).h(noshape_ui::item_height(26.)).flex_none().flex().items_center().px(noshape_ui::spaced(2.)).bg(noshape_ui::role::surface_well()).border_b_1().border_color(noshape_ui::role::border_field()).map(noshape_ui::input_box).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary()).overflow_hidden().whitespace_nowrap().child(text);
         let small_button = |id: &'static str| div()
             .id(id)
             .w(px(32.))
-            .h(px(24.))
+            .h(noshape_ui::item_height(24.))
             .ml(noshape_ui::spaced(3.))
             .flex()
             .items_center()
@@ -571,7 +571,7 @@ impl AssemblyView {
             // Live skb/800: both fields editable (white), ⟲ resets the
             // Description, the note, then [Save] [Cancel].
             let field = |st: &Entity<InputState>| {
-                gpui_kit::base::input::input_frame(div().w(px(161.)).h(px(26.)).flex_none().bg(noshape_ui::role::surface_panel()).border_b_1().border_color(noshape_ui::role::border_field()).map(noshape_ui::input_box).child(crate::os_ui::input_h(Input::new(st).appearance(false).text_size(noshape_ui::text_step(12.)), 25.))).into_any_element()
+                gpui_kit::base::input::input_frame(div().w(px(161.)).h(noshape_ui::item_height(26.)).flex_none().bg(noshape_ui::role::surface_panel()).border_b_1().border_color(noshape_ui::role::border_field()).map(noshape_ui::input_box).child(crate::os_ui::input_h(Input::new(st).appearance(false).text_size(noshape_ui::text_step(12.)), 25.))).into_any_element()
             };
             let reset = small_button("std-description-reset").child(crate::assets::icon(&icon_path("reset-default"), 18., cx)).tooltip(crate::ui::tooltip("Reset to default")).on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
                 let d = this.std_spec().description();
@@ -579,7 +579,7 @@ impl AssemblyView {
                     st.update(cx, |st, cx| st.set_value(d, window, cx));
                 }
             }));
-            let btn = |id: &'static str, label: &'static str| div().id(id).h(px(34.)).px(noshape_ui::spaced(12.)).flex().items_center().bg(noshape_ui::role::surface_panel()).border_1().border_color(noshape_ui::role::border_control()).rounded(noshape_ui::corner(5.25)).text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_primary()).map(noshape_ui::pane_button).cursor_pointer().hover(|d| d.bg(noshape_ui::role::surface_well())).child(label);
+            let btn = |id: &'static str, label: &'static str| div().id(id).h(noshape_ui::item_height(34.)).px(noshape_ui::spaced(12.)).flex().items_center().bg(noshape_ui::role::surface_panel()).border_1().border_color(noshape_ui::role::border_control()).rounded(noshape_ui::corner(5.25)).text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_primary()).map(noshape_ui::pane_button).cursor_pointer().hover(|d| d.bg(noshape_ui::role::surface_well())).child(label);
             body = body
                 .child(row("Part number", 27., field(number)))
                 .child(row("Description", 27., h_flex().child(field(description)).child(reset).into_any_element()))
@@ -618,7 +618,7 @@ impl AssemblyView {
             // Live 807: one white [Update] button under the preview.
             div()
                 .id("std-update")
-                .h(px(34.))
+                .h(noshape_ui::item_height(34.))
                 .px(noshape_ui::spaced(12.))
                 .flex()
                 .items_center()
@@ -705,7 +705,7 @@ impl AssemblyView {
     fn std_insert_buttons(&self, cx: &mut Context<Self>) -> AnyElement {
         // The replacement picker has no selection to stack on.
         let stack_on = self.std_stack_enabled() && !self.picking_replacement();
-        let cell = |id: &'static str, w: f32| div().id(id).w(px(w)).h(px(34.)).flex().items_center().justify_center().bg(noshape_ui::role::surface_panel()).border_1().border_color(noshape_ui::role::border_control()).map(noshape_ui::pane_button);
+        let cell = |id: &'static str, w: f32| div().id(id).w(px(w)).h(noshape_ui::item_height(34.)).flex().items_center().justify_center().bg(noshape_ui::role::surface_panel()).border_1().border_color(noshape_ui::role::border_control()).map(noshape_ui::pane_button);
         let insert = cell("std-insert", 59.)
             .map(|d| crate::ui_script::mark(d, || "button:Insert".into()))
             .rounded_l(noshape_ui::corner(5.25))
@@ -730,7 +730,7 @@ impl AssemblyView {
         };
         let closest = crate::ui::with_rich_tooltip("std-closest-tip", "Insert closest to selection", "Pre-select planar faces that contains holes or standard content and click 'Insert closest to selection'", stack("std-closest", "stack-closest", Stack::Closest, false, cx));
         let furthest = crate::ui::with_rich_tooltip("std-furthest-tip", "Insert furthest from selection", "Pre-select planar faces that contains holes or standard content and click 'Insert furthest from selection'", stack("std-furthest", "stack-furthest", Stack::Furthest, true, cx));
-        h_flex().h(px(34.)).child(insert).child(closest).child(furthest).into_any_element()
+        h_flex().h(noshape_ui::item_height(34.)).child(insert).child(closest).child(furthest).into_any_element()
     }
 
     /// Edit standard content (live 807): 300 px, ✓ ✕, the tab's layout

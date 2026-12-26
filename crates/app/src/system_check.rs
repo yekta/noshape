@@ -90,7 +90,7 @@ impl Render for SystemCheckPage {
         let pal = p();
         let row = |k: &'static str, v: String, warn: Option<&'static str>, cx: &App| {
             h_flex()
-                .map(|d| if noshape_ui::floating() { d } else { d.min_h(px(30.)) })
+                .map(|d| if noshape_ui::floating() { d } else { d.min_h(noshape_ui::item_height(30.)) })
                 .items_start()
                 .gap(noshape_ui::spaced(10.))
                 .text_size(noshape_ui::text_step(14.))

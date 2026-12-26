@@ -196,7 +196,7 @@ impl DrawingEditor {
                     div()
                         .id("ls-edges")
                         .mx(noshape_ui::spaced(10.))
-                        .min_h(px(30.))
+                        .min_h(noshape_ui::item_height(30.))
                         .p(noshape_ui::spaced(4.))
                         .flex()
                         .flex_wrap()
