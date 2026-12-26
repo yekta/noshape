@@ -506,6 +506,11 @@ fn card_line() -> Div {
     div().absolute().left(line_side()).right(line_side()).h(px(t().size.border)).bg(paint(t().border.subtle))
 }
 
+/// The line along a card's left side, short of its corners.
+pub(crate) fn card_side() -> Div {
+    div().absolute().left_0().top(line_side()).bottom(line_side()).w(px(t().size.border)).bg(paint(t().border.subtle))
+}
+
 /// The line over a row that is as wide as its card: it ends short of the card's edges, Classic's `row` has its own from edge to edge.
 pub fn line_over<E: Styled + ParentElement>(row: E) -> E {
     if floating() { row.border_t(px(0.)).child(card_line().top_0()) } else { row }

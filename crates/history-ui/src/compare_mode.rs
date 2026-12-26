@@ -905,7 +905,9 @@ fn dialog_column(f: &FeatureCompare, base: bool, cx: &App) -> AnyElement {
             }
             ParamShape::Tabs if new => noshape_ui::form_tabs(p.options.iter().map(|o| {
                 let on = *o == v;
-                noshape_ui::read_tab(div().id(SharedString::from(o.clone())), on, (on && changed).then(|| rgb(CHANGED).into()), o.clone())
+                let tab = noshape_ui::read_tab(div().id(SharedString::from(o.clone())), on, (on && changed).then(|| rgb(CHANGED).into()), o.clone());
+                // Four don't fit in a column: two and two.
+                if p.options.len() == 4 { tab.flex_basis(relative(0.4)) } else { tab }
             }))
             .into_any_element(),
             ParamShape::Query => h_flex().px(noshape_ui::room(3.)).gap(noshape_ui::room(4.)).child(boxed(v, None, changed)).children(flip_of(k)).into_any_element(),

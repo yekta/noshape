@@ -2092,7 +2092,7 @@ impl Render for HistoryPanel {
                         .pb(noshape_ui::room(5.))
                         .border_b_1()
                         .border_color(noshape_ui::rule(rgb(0xd0dbe5)))
-                        .when(!paged, noshape_ui::line_under)
+                        .when(!paged && noshape_ui::floating(), |d| d.border_b(px(0.)))
                         .text_size(noshape_ui::text_step(14.))
                         .font_weight(FontWeight::SEMIBOLD)
                         .text_color(pal.text)

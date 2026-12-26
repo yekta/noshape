@@ -44,8 +44,8 @@ pub fn side_panel(panel: impl IntoElement, width: f32) -> Div {
         return div().w(px(width)).h_full().flex_none().border_r(border).border_color(paint(t.border.subtle)).child(panel);
     }
     PANEL_WIDTH.with(|c| c.set(width));
-    let card = side_body(div()).w(px(width)).h_full().overflow_hidden().border_l(border).border_color(paint(t.border.subtle)).shadow(shadow(|s| &s.panel));
-    div().h_full().flex_none().mr(px(t.shell.side)).pb(px(t.shell.tabs)).child(card.child(panel))
+    let card = side_body(div()).w(px(width)).h_full().overflow_hidden().pl(border).shadow(shadow(|s| &s.panel));
+    div().h_full().flex_none().mr(px(t.shell.side)).pb(px(t.shell.tabs)).child(card.child(panel).child(crate::pane::card_side()))
 }
 
 /// The ground of what stands in a [`side_panel`], round where the panel is.
