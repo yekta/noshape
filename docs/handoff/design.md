@@ -2,6 +2,16 @@
 
 ## STATE 2026-12-26 10:12 UTC (newest; wins over what follows)
 
+- **10:22, x2 (ymini2) runs**: clippy clean, 955+ tests pass, two of mine fail: `classic_menu_tests` a_short_list_of_tools..., a_long_list_of_tools... (names or
+  boxes differ from the library's list; the message comes at the run's end in x2.log). FIRST: read it, fix test or menu, then land.
+- **Lead 10:23, in work on `agent/design-after`**: list every place that still draws the old look in light and dark, most used first, here; then do them in that
+  order with crates/ui's components, no new sizes or colours; pictures at 200 % after each group, paths to the lead. A finished replay or Mac run goes first.
+  First list, from the code (own 1 px lines or shadows with no crates/ui helper near: 67 places; NOT confirmed in a picture; walk the app next):
+  1 sketch.rs 2, feature_dialog.rs 2, analysis_tools.rs 2, sheet_metal_panel.rs 3, in_context.rs 2, input_propagation.rs, material_panel.rs, view_tools.rs;
+  2 app: workspace.rs 3, os_menu.rs, overlay_labels.rs 2, config_visibility.rs, section_dialog.rs (look), shortcut_sheet.rs, print_setup.rs, graphics_prefs_dialog.rs 2;
+  3 drawing: drawing_inplace.rs 2, drawing_palette.rs 2, drawing_ruler.rs 2; 4 configurations and variables: config_panel.rs 9, assembly_config.rs 4,
+  variable_studio.rs 4, variable_config.rs 2, config_ids.rs; 5 assembly: assembly_mate_dialog.rs, assembly_view.rs, assembly_search.rs.
+  Not in the list (look's): Feature Studio, Preferences, Release, empty states, isolate_ui.rs.
 - **To land: `f65ef48dd7`** (`agent/design-screens` = `parked/design-screens` = `frozen`): the screens, six commits. Nothing newer goes in; the replays and the
   Macs check exactly this. All four Classic compares are read (1383 pictures alike, one real fault, fixed: split tools' menu outline in dark).
 - **Running, don't start again**: unit `design-cmp6` (54 names in two halves, spark tickets ...3875745 and ...3875746, after look's two; results r1.out, r2.out,
