@@ -30,7 +30,15 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (12-26 15:05)
+## NOW (12-26 15:28)
+
+**What psui-land1 waits for (15:28):** only its own last run, unit psui-nxg on ymini2 (ticket 87631), then unit psui-land8 lands it by itself. Ahead of it there: look-pages (running for 40 min) and core-mface. When both are through it needs its tests and clippy, then the land queue's check. Nothing else is missing.
+
+**Lead's 15:15 list:**
+- **Edge or middle point (hm1224-edgecoin, hm1225-edgemid-face): the comparison's fault, not the reach.** Live's state names a picked middle EDGE; its readout says Point with the middle's coordinates. Mended in run.py (e7aedd78, queued 15:21), with tests; compared again over qa's mustA and mustB, old against new: no take that matched stops matching. Outside a sketch nothing needs changing: every cell of edgemid-face agrees except 8 px inside the box (s173), where live's pointer crossed the edge on its way and ours jumps. In the sketch the rest is skasm's (told 15:22: the arc's unseen copy, s242's reach with no tool, s206's stacked edges, a field's focus after a click). One rule for both doesn't fit: 9 px to the left is out outside a sketch and in inside one.
+- **hm1225-spllevel's notice text: only the reader.** The "x Close" was mended by 47fde21a; the two states left (s143, s363) are a checkbox step without a read time, so the rule for live's timed-out notices didn't apply. Mended in e7aedd78: 344 of 344.
+- psui-bom's compile (psui-nxe, ymini, 4th in the queue) and psui-cyl (cy on spark) still wait for a machine.
+- UNITS-PRESSURE-SEED: nothing left to code. The takes have named their Pressure unit since 8d81912247, and all 22 takes that show Workspace units agree with ours in every default I compared. The ticket's four takes are added to a2's one.lst (now 193): tick when they match.
 
 **Since 15:00 12-26 (lead 15:00: the run without the fixes on ymini2 right behind 25074, one ticket per Mac, land psui-land1 by 23:00; meanwhile psui-bom, psui-cyl, live2's takes).**
 - **The new tests fail without their fixes**, each seen once: two assembly tests and the mate connector's (nxc, 25074), the strip's, the Hole's and the note's (nxf, 0 passed 3 failed). That part is done.
@@ -42,8 +50,7 @@ docs/DECISIONS.md (read first; it wins over anything here).
   - From live's code and help, no take shows them: the row menu, the lit parts, the suppressed row. The CSV message is our own wording. Not coded: header sort (double click), a click in the Item column selecting the parts, scrolling to a selected part's row.
 - **psui-land2 = 3cd705c80e** = the new land1 + the cylinder drag. spark's ~/agents/psui-undo/src was brought to exactly this commit before its build started (every crate file compared by hash), so cy tests the code that will land. hm1225-drw-raddrag2 t1/t2 added to cy.lst (95 takes).
 - live2's takes since 14:00: raddrag2 (settled, already coded, replay in cy), valueslow (sketch: skasm's). Nothing else for psui; strip-region, strip-face and asm-bomrows aren't recorded yet.
-- **a2 with c1** (spark, a2/a2.sh, one.lst, 189 takes, "ONE-DONE" in a2/a2.out; one/ok/<take>, one/diff/<take>) waits; a take that differs is played with qa's main app before it counts.
-- Next without a machine: UNITS-PRESSURE-SEED (crates/app/src/ui_script.rs ~159: a start in tests/ui-parity/starts.json can only say "units": "mm").
+- **a2 with c1** (spark, a2/a2.sh, one.lst, 193 takes, "ONE-DONE" in a2/a2.out; one/ok/<take>, one/diff/<take>) waits; a take that differs is played with qa's main app before it counts.
 
 
 **The BOM table's rules in live** are read out of its own code (class lr / cr in woolsthorpe.b364c340…js, near 11517409) and the help page; the code in psui-bom follows them. Sort there: a DOUBLE click on a header (setSortByColumn, stored, undoable; the Item column doesn't sort). Next from ASM-AUDIT-P2: "some Mate values could not be applied" on Apply named position (no such message in ours). Then UNITS-PRESSURE-SEED (ui_script.rs accepts the other units for a start).
