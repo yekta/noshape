@@ -827,7 +827,7 @@ impl Render for OsMenu {
                     match label.split_once('\t') {
                         Some((text, badge)) => h_flex()
                             .child(text.to_string())
-                            .child(div().ml(px(15.)).px(px(6.)).h(px(20.)).flex().items_center().rounded(px(noshape_ui::t().radius.control)).bg(crate::theme::rgba(looks.badge)).text_color(gpui_kit::rgb_static(0xffffff)).text_size(px(12.)).child(badge.to_string()))
+                            .child(div().ml(px(15.)).px(px(6.)).h(px(20.)).flex().items_center().rounded(px(noshape_ui::t().radius.control)).bg(crate::theme::rgba(looks.badge)).text_color(crate::theme::rgba(noshape_ui::t().text.on_accent)).text_size(px(12.)).child(badge.to_string()))
                             .into_any_element(),
                         None if truncate => div().min_w_0().truncate().child(label.clone()).into_any_element(),
                         None => label.clone().into_any_element(),
