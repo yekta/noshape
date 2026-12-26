@@ -380,3 +380,26 @@ fn an_open_split_button_is_filled_whole(cx: &mut TestAppContext) {
         });
     }
 }
+
+/// The S toolbar: five tools to a row whose places meet and whose fills don't, in a box as round as a tool and the room
+/// around it.
+#[gpui::test]
+fn the_s_toolbars_tools_stand_five_to_a_row(cx: &mut TestAppContext) {
+    let build: Rc<dyn Fn() -> AnyElement> = Rc::new(|| {
+        let tools = (0..7).map(|i| quick_tool(("tool", i as usize)).debug_selector(move || format!("tool{i}")).into_any_element()).collect();
+        div().flex().items_start().child(quick_bar(div()).debug_selector(|| "bar".into()).child(quick_rows(tools, 4., 0.))).into_any_element()
+    });
+    noshape_theme::scoped(noshape_theme::shipped("light").unwrap(), || {
+        let build = build.clone();
+        let window = cx.update(|cx| cx.open_window(WindowOptions::default(), |_, cx| cx.new(|_| Stage(build))).unwrap());
+        let mut cx = VisualTestContext::from_window(window.into(), cx);
+        cx.run_until_parked();
+        let [bar, first, second, fifth, sixth] = ["bar", "tool0", "tool1", "tool4", "tool5"].map(|name| cx.debug_bounds(name).unwrap());
+        assert_eq!((second.left(), sixth.top(), sixth.left()), (first.right(), first.bottom(), first.left()));
+        let (width, height) = quick_size(7, (0., 0.));
+        assert_eq!((bar.size.width, bar.size.height), (px(width), px(height)));
+        let room = px(t().menu.inset);
+        assert_eq!((first.left() - bar.left() + apart(0.), bar.right() - fifth.right() + apart(0.), first.top() - bar.top() + apart(0.)), (room, room, room));
+        assert_eq!(t().radius.popup, t().size.md.radius + t().menu.inset);
+    });
+}
