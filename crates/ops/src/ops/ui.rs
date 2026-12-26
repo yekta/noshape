@@ -5,6 +5,7 @@
 //! document's [`crate::window::WindowState`] (read with `ui_state`) and,
 //! with the app open on the document (live mode), the window does the same.
 
+use noshape_scene::look_choice::{Look, Shade, own_look, themes_folder};
 use super::{doc_field, s, show, tab_json};
 use crate::error::OpError;
 use crate::registry::{Args, Op, OpOutput, opt, req};
@@ -34,11 +35,13 @@ pub fn ops() -> Vec<Op> {
         Op {
             group: "ui",
             verb: "preferences",
-            summary: "Graphics preferences (the camera menu's Graphics preferences…), the Sketch dialog's options and dark mode",
-            description: "The user's Graphics preferences: `graphics` without fields replies with them (ambient_occlusion 0–1, ground_shadow and soft_light 0–1: the new look's shadow and light, fov_deg 20–120, line widths in px 0.1–3, shininess 0.01–1, colors \"#rrggbb\", construction [dash, gap, dash, gap] px); with fields, those change and are saved (per user, for every document), as the dialog's ✓ does. render_image draws with them; with the app open (live mode) every window applies them at once. `dark_mode` turns dark mode on or off (Preferences › Theming, the account menu's View in dark mode beta), saved and applied at once with the app open. `sketch_options` are the Sketch dialog's checkboxes (show_constraints, show_expressions, show_errors; live's defaults: errors only), kept per user as accepting a sketch with them changed does: every sketch opened next shows them.",
+            summary: "Graphics preferences (the camera menu's Graphics preferences…), the Sketch dialog's options, the look and dark mode",
+            description: "The user's Graphics preferences: `graphics` without fields replies with them (ambient_occlusion 0–1, ground_shadow and soft_light 0–1: the new look's shadow and light, fov_deg 20–120, line widths in px 0.1–3, shininess 0.01–1, colors \"#rrggbb\", construction [dash, gap, dash, gap] px); with fields, those change and are saved (per user, for every document), as the dialog's ✓ does. render_image draws with them; with the app open (live mode) every window applies them at once. `dark_mode` turns dark mode on or off (Preferences › Theming, the account menu's View in dark mode beta), saved and applied at once with the app open. `look` is Preferences › Theming › Look: \"classic\", \"new\" or the file of a theme of the user's own in the themes folder (docs/THEMES.md; the reply's `themes` lists them, each with its mode or its `faults`); `mode` is \"light\", \"dark\" or \"system\" (as the computer is set; an own theme has its own). `sketch_options` are the Sketch dialog's checkboxes (show_constraints, show_expressions, show_errors; live's defaults: errors only), kept per user as accepting a sketch with them changed does: every sketch opened next shows them.",
             fields: vec![
                 opt("graphics", json!({ "type": "object" }), "Preferences to change, by name (see the reply)."),
                 opt("dark_mode", json!({ "type": "boolean" }), "Dark mode on (true) or off (false)."),
+                opt("look", json!({ "type": "string" }), "\"classic\", \"new\" or a file from the reply's `themes`."),
+                opt("mode", json!({ "type": "string", "enum": ["light", "dark", "system"] }), "Light, dark or as the computer is set."),
                 opt("sketch_options", json!({ "type": "object" }), "The Sketch dialog's Show constraints / Show expressions / Show errors to change: `show_constraints`, `show_expressions`, `show_errors` (booleans)."),
             ],
             mutates: false,
@@ -266,6 +269,18 @@ fn state(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     .into())
 }
 
+fn look_named(name: &str) -> Result<Look, OpError> {
+    let look = Look::from(name.to_string());
+    let Look::Own(file) = &look else {
+        return if String::from(look.clone()) == name { Ok(look) } else { Err(OpError::param("look", "\"classic\", \"new\" or the file of a theme in the themes folder")) };
+    };
+    match own_look(file).map(|own| own.theme) {
+        None => Err(OpError::param("look", &format!("there is no {file} in {}", themes_folder().display()))),
+        Some(Err(fault)) => Err(OpError::param("look", &fault.to_string())),
+        Some(Ok(_)) => Ok(look),
+    }
+}
+
 fn preferences(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     let mut prefs = crate::prefs::load_graphics();
     if let Some(set) = a.object("graphics")?.filter(|m| !m.is_empty()) {
@@ -275,6 +290,17 @@ fn preferences(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     }
     if a.get("dark_mode").is_some() {
         crate::prefs::set_dark_mode(a.bool_or("dark_mode", false)?);
+        ctx.reload_prefs = true;
+    }
+    // Both are checked before either is saved.
+    let look = a.opt_str("look")?.map(look_named).transpose()?;
+    let mode = a.opt_str("mode")?.map(|name| Shade::ALL.iter().find(|(n, _)| *n == name).map(|(_, shade)| *shade).ok_or_else(|| OpError::param("mode", "one of light, dark, system"))).transpose()?;
+    if let Some(look) = look {
+        crate::prefs::set_look(look);
+        ctx.reload_prefs = true;
+    }
+    if let Some(mode) = mode {
+        crate::prefs::set_mode(mode);
         ctx.reload_prefs = true;
     }
     let mut sk = noshape_scene::sketch_mode::sketch_options();
@@ -293,7 +319,8 @@ fn preferences(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
         ctx.reload_prefs = true;
     }
     let sketch_options = json!({ "show_constraints": sk.show_constraints, "show_expressions": sk.show_expressions, "show_errors": sk.show_errors });
-    Ok(json!({ "graphics": crate::prefs::graphics_json(&prefs), "dark_mode": crate::prefs::dark_mode(), "sketch_options": sketch_options, "shown_in_app": ctx.serving }).into())
+    let (look, mode) = crate::prefs::theming();
+    Ok(json!({ "graphics": crate::prefs::graphics_json(&prefs), "look": String::from(look), "mode": mode.name(), "dark_mode": mode == Shade::Dark, "themes": crate::prefs::themes_json(), "sketch_options": sketch_options, "shown_in_app": ctx.serving }).into())
 }
 
 fn toolbar(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {

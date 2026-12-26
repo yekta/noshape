@@ -69,8 +69,8 @@ use std::collections::HashMap;
 use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::{Arc, LazyLock, Mutex};
 
-/// Rasterized icons by (name, pixel size, dark theme).
-type IconCache = HashMap<(String, u32, bool), Arc<RenderImage>>;
+/// Rasterized icons by (name, pixel size, theme: its address, as a theme once shown is kept).
+type IconCache = HashMap<(String, u32, usize), Arc<RenderImage>>;
 
 static ICON_CACHE: LazyLock<Mutex<IconCache>> = LazyLock::new(|| Mutex::new(HashMap::new()));
 /// Device scale factor of the most recently rendered window, x100.
@@ -79,6 +79,15 @@ static SCALE_X100: AtomicU32 = AtomicU32::new(100);
 /// Record the window's scale factor (called by the document and start windows).
 pub fn set_scale_factor(scale: f32) {
     SCALE_X100.store((scale * 100.0).round().max(100.0) as u32, Ordering::Relaxed);
+}
+
+/// Lets go of the pictures made for `theme`: one of the user's own whose file has changed since.
+pub fn forget_icons(theme: &'static noshape_theme::Theme, cx: &mut App) {
+    let theme = std::ptr::from_ref(theme).addr();
+    let gone: Vec<_> = ICON_CACHE.lock().map(|mut cache| cache.extract_if(|key, _| key.2 == theme).map(|(_, image)| image).collect()).unwrap_or_default();
+    for image in gone {
+        cx.drop_image(image, None);
+    }
 }
 
 fn icon_image(name: &str, size: f32, cx: &App) -> Option<Arc<RenderImage>> {
@@ -92,13 +101,14 @@ fn icon_image_inked(name: &str, size: f32, ink: Option<u32>, cx: &App) -> Option
     let device_px = (size * scale).round().max(1.0) as u32;
     // Theming › Dark mode (not inside the drawing editor, which stays light).
     let dark = gpui_kit::hex_theme_active();
-    let key = (ink.map_or_else(|| name.to_string(), |c| format!("{name}@{c:06x}")), device_px, dark);
+    let theme = if dark { noshape_theme::current() } else { noshape_theme::light_part() };
+    let key = (ink.map_or_else(|| name.to_string(), |c| format!("{name}@{c:06x}")), device_px, std::ptr::from_ref(theme).addr());
     if let Some(img) = ICON_CACHE.lock().ok()?.get(&key) {
         return Some(img.clone());
     }
     let data = match (flat_icon(name), ink) {
         (Some(flat), Some(c)) => icon_roles::inked(&flat, c).into(),
-        (Some(flat), None) => icon_roles::themed(&flat, dark).into(),
+        (Some(flat), None) => icon_roles::themed(&flat, &theme.icon).into(),
         (None, _) => classic_icon(name, ink, dark)?,
     };
     // The icons are drawn on a 24-unit canvas; render it at the target size.
@@ -273,7 +283,7 @@ mod tests {
             for paint in ["fill=\"", "stroke=\""] {
                 wrong.extend(svg.split(paint).skip(1).map(|v| v.split('"').next().unwrap()).filter(|v| *v != "none" && !v.starts_with("var(--")).map(|v| format!("{file}: {paint}{v}\" is not a role")));
             }
-            let themed = super::icon_roles::themed(svg.as_bytes(), false);
+            let themed = super::icon_roles::themed(svg.as_bytes(), &noshape_theme::shipped("light").unwrap().icon);
             if super::contains(&themed, b"var(") {
                 wrong.push(format!("{file}: a role without a colour"));
                 continue;

@@ -10,6 +10,7 @@ pub mod dimension_labels;
 pub mod drawing_tools;
 pub mod environment_maps;
 pub mod graphics_prefs;
+pub mod look_choice;
 pub mod palette;
 pub mod png;
 pub mod print;

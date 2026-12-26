@@ -39,6 +39,10 @@ pub fn shipped(name: &str) -> Option<&'static Theme> {
     Some(THEMES[i].get_or_init(|| parse(name, SHIPPED[i].1, &shipped_source).unwrap_or_else(|e| panic!("a shipped theme is broken:\n{e}"))))
 }
 
+pub fn is_shipped(theme: &'static Theme) -> bool {
+    SHIPPED.iter().any(|(name, _)| shipped(name).is_some_and(|t| std::ptr::eq(t, theme)))
+}
+
 static CURRENT: AtomicPtr<Theme> = AtomicPtr::new(std::ptr::null_mut());
 static LIGHT: AtomicPtr<Theme> = AtomicPtr::new(std::ptr::null_mut());
 

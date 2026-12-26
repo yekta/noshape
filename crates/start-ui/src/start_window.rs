@@ -555,6 +555,7 @@ impl StartView {
                     _ => {}
                 }
             }),
+            noshape_preferences_ui::theming::follow_system(window, cx),
             cx.observe_window_activation(window, |this: &mut Self, window, cx| {
                 if window.is_window_active() {
                     this.rescan(cx);
@@ -4871,7 +4872,7 @@ fn user_menu(cx: &App) -> AnyElement {
                 // Shown, not saved; turning dark says so (live docs-account-dark-mode).
                 .item_keep_open(OsMenuItem::new("View in dark mode beta").on_click(|_, window, cx| {
                     let dark = !gpui_kit::hex_theme_active();
-                    noshape_preferences_ui::prefs_general::show_theme(dark, cx);
+                    noshape_preferences_ui::theming::show_dark(dark, cx);
                     if dark {
                         StartView::toast(window, cx, Toast { kind: os::BubbleKind::Info, bold: None, text: "You are now viewing in dark mode. You may persist this setting. Go to user preferences.".into(), restore: Vec::new(), brief: false });
                     }

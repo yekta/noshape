@@ -25,14 +25,9 @@ pub(crate) const PALE_ALPHAS: [(&str, u8); 2] = [("secondary", 0x42), ("secondar
 
 pub use noshape_scene::view_look::new_look;
 
-/// `svg` in the light or dark theme's colours.
-pub fn themed(svg: &[u8], dark: bool) -> Vec<u8> {
-    let icon = tones(dark);
+/// `svg` in a theme's colours.
+pub fn themed(svg: &[u8], icon: &Icon) -> Vec<u8> {
     resolve(svg, |(_, colour)| (colour(icon).hex() << 8) | 0xff)
-}
-
-fn tones(dark: bool) -> &'static Icon {
-    &noshape_theme::shipped(if dark { "dark" } else { "light" }).unwrap_or_else(noshape_theme::current).icon
 }
 
 /// `svg` in one ink (`0xrrggbb`), its pale shapes fainter; also right as a mask.
@@ -48,11 +43,15 @@ fn resolve(svg: &[u8], colour: impl Fn(&Role) -> u32) -> Vec<u8> {
 mod tests {
     use super::*;
 
+    fn tones(dark: bool) -> &'static Icon {
+        &noshape_theme::shipped(if dark { "dark" } else { "light" }).unwrap().icon
+    }
+
     #[test]
     fn roles_become_the_themes_colours() {
         let svg = br#"<path fill="var(--primary)"/><path fill="none" stroke="var(--secondary)"/>"#;
-        assert_eq!(themed(svg, false), br##"<path fill="#29292dff"/><path fill="none" stroke="#d1d1d1ff"/>"##);
-        assert_eq!(themed(svg, true), br##"<path fill="#ededefff"/><path fill="none" stroke="#5e5e61ff"/>"##);
+        assert_eq!(themed(svg, tones(false)), br##"<path fill="#29292dff"/><path fill="none" stroke="#d1d1d1ff"/>"##);
+        assert_eq!(themed(svg, tones(true)), br##"<path fill="#ededefff"/><path fill="none" stroke="#5e5e61ff"/>"##);
         assert_eq!(inked(svg, 0x1f4287), br##"<path fill="#1f4287ff"/><path fill="none" stroke="#1f428742"/>"##);
         assert_eq!(inked(br#"<path stroke="var(--secondary-line)"/>"#, 0x1f4287), br##"<path stroke="#1f428742"/>"##);
     }
