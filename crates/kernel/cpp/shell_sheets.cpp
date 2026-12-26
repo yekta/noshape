@@ -4281,6 +4281,44 @@ TopoDS_Face past_its_fold(const std::vector<TopoDS_Face>& offs, const std::vecto
   return TopoDS::Face(f.Oriented(facing < 0 ? TopAbs_REVERSED : TopAbs_FORWARD));
 }
 
+// A face's outline in its parameters, each edge in up to 256 straight pieces: where it is inside along a line of constant u.
+struct Outline
+{
+  std::vector<std::pair<gp_Pnt2d, gp_Pnt2d>> pieces;
+  explicit Outline(const TopoDS_Face& f)
+  {
+    for (TopExp_Explorer w(f.Oriented(TopAbs_FORWARD), TopAbs_EDGE); w.More(); w.Next())
+    {
+      double                          a, b;
+      const occ::handle<Geom2d_Curve> c = BRep_Tool::CurveOnSurface(TopoDS::Edge(w.Current()), f, a, b);
+      if (c.IsNull())
+        continue;
+      const int n    = c->IsKind(STANDARD_TYPE(Geom2d_Line)) ? 1 : 256;
+      gp_Pnt2d  from = c->Value(a);
+      for (int i = 1; i <= n; ++i)
+      {
+        const gp_Pnt2d to = c->Value(a + (b - a) * i / n);
+        pieces.emplace_back(from, to), from = to;
+      }
+    }
+  }
+  // (An odd crossing, a gap at a corner: all of the line counts, so no point of the face is left out.)
+  std::vector<std::pair<double, double>> at(double u) const
+  {
+    std::vector<double> v;
+    for (const auto& [p, q] : pieces)
+      if ((p.X() <= u) != (q.X() <= u))
+        v.push_back(p.Y() + (q.Y() - p.Y()) * (u - p.X()) / (q.X() - p.X()));
+    if (v.size() % 2 == 1)
+      return {{-1e300, 1e300}};
+    std::sort(v.begin(), v.end());
+    std::vector<std::pair<double, double>> runs;
+    for (size_t i = 0; i + 1 < v.size(); i += 2)
+      runs.emplace_back(v[i], v[i + 1]);
+    return runs;
+  }
+};
+
 // Whether the cavity's faces, but those in the opening, all stay well inside the part: points on them nowhere further
 // apart than the wall is thick, each at least 0.7 of it from every kept face, so that nothing between them gets out.
 bool well_inside(const std::vector<TopoDS_Face>& inner, const std::vector<Kept>& kept, double t)
@@ -4289,7 +4327,6 @@ bool well_inside(const std::vector<TopoDS_Face>& inner, const std::vector<Kept>&
   for (const TopoDS_Face& f : inner)
   {
     const BRepAdaptor_Surface on(f);
-    BRepTopAdaptor_FClass2d   in(f, 1e-9);
     double                    u0, u1, v0, v1, du = 0, dv = 0;
     BRepTools::UVBounds(f, u0, u1, v0, v1);
     for (int i = 0; i < 81; ++i)
@@ -4302,10 +4339,15 @@ bool well_inside(const std::vector<TopoDS_Face>& inner, const std::vector<Kept>&
     const double nu = std::ceil(1.2 * du * (u1 - u0) / (0.7 * t)), nv = std::ceil(1.2 * dv * (v1 - v0) / (0.7 * t));
     if (!(nu >= 1 && nv >= 1 && nu * nv < 40000))
       return false;
+    const Outline in(f);
     for (int i = 0; i < (int)nu; ++i)
+    {
+      const double                                 u    = u0 + (u1 - u0) * (i + 0.5) / nu;
+      const std::vector<std::pair<double, double>> runs = in.at(u);
       for (int j = 0; j < (int)nv; ++j)
-        if (const gp_Pnt2d q(u0 + (u1 - u0) * (i + 0.5) / nu, v0 + (v1 - v0) * (j + 0.5) / nv); in.Perform(q) != TopAbs_OUT)
-          net.push_back(on.Value(q.X(), q.Y()));
+        if (const double v = v0 + (v1 - v0) * (j + 0.5) / nv; std::any_of(runs.begin(), runs.end(), [&](const auto& r) { return v > r.first && v < r.second; }))
+          net.push_back(on.Value(u, v));
+    }
     for (TopExp_Explorer x(f, TopAbs_EDGE); x.More(); x.Next())
     {
       if (BRep_Tool::Degenerated(TopoDS::Edge(x.Current())))
