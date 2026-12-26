@@ -1,6 +1,6 @@
-use crate::{accept_box, cancel_box, fields_underlined, floating, form_header, input_box, layers, padded, paint, shadow, side_room, t};
+use crate::{accept_box, cancel_box, fields_underlined, floating, form_header, input_box, layers, padded, page_badge, paint, shadow, side_room, t};
 use gpui_kit::prelude::FluentBuilder as _;
-use gpui_kit::{Div, FontWeight, IntoElement, ParentElement as _, Stateful, Styled, div, px, transparent_black};
+use gpui_kit::{AnyElement, Div, FontWeight, IntoElement, ParentElement as _, Stateful, Styled, div, px, transparent_black};
 use noshape_theme::Color;
 
 /// The edge of a drawing's floating dialog.
@@ -118,4 +118,39 @@ pub fn sheet_name<E: Styled>(chip: E) -> E {
     }
     let t = t();
     chip.top(px(t.space.xxs)).left(px(t.shell.gap + t.space.xxs)).px(px(t.space.sm)).rounded(px(t.size.xs.radius)).bg(paint(t.surface.panel)).shadow(shadow(|s| &s.panel))
+}
+
+/// A setting of a drawing table's dialog: its name, then its value or field. `names` is the room of the dialog's names;
+/// `own` is Classic's row: its height, the room at its left and right, its name's width and text.
+pub fn drawing_setting(name: &'static str, names: f32, own: [f32; 5], body: AnyElement) -> Div {
+    let [height, left, right, width, text] = own;
+    let row = div().flex().items_center();
+    if !floating() {
+        let name = div().w(px(width)).flex_none().whitespace_nowrap().text_size(px(text)).child(name);
+        return row.h(px(height)).pl(px(left)).pr(px(right)).child(name).child(body);
+    }
+    let t = t();
+    let name = div().w(px(names)).flex_none().whitespace_nowrap().text_size(px(t.font.size.label)).child(name);
+    row.min_h(px(t.size.control)).px(px(t.form.pad)).child(name).child(div().flex_1().min_w_0().child(body))
+}
+
+/// A [`drawing_setting`] with a field: the fields stand apart.
+pub fn drawing_field(name: &'static str, names: f32, own: [f32; 5], field: AnyElement) -> Div {
+    drawing_setting(name, names, own, field).when(floating(), |row| row.mb(px(t().form.gap)))
+}
+
+/// The value of a [`drawing_setting`], letters of `own` px in Classic; a long one ends in "…".
+pub fn drawing_value(own: f32) -> Div {
+    let value = div();
+    if floating() { value.text_size(px(t().font.size.body)).min_w_0().truncate() } else { value.text_size(px(own)) }
+}
+
+/// A mark such as "In progress" in a drawing's dialog: an xs item.
+pub fn drawing_badge<E: Styled>(badge: E) -> E {
+    let badge = page_badge(badge);
+    if !floating() {
+        return badge;
+    }
+    let step = &t().size.xs;
+    badge.h(px(step.height)).px(px(step.side)).py(px(0.)).flex().items_center().rounded(px(step.radius)).text_size(px(t().font.size.label))
 }

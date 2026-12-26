@@ -148,7 +148,7 @@ fn reference_card(name: &str, version: Option<&str>, in_progress: bool, config: 
         .gap(px(6.))
         .bg(rgb(0xcfdbe5))
         .child(div().font_weight(FontWeight::SEMIBOLD).text_color(rgb(0x333333)).child(crate::ui::user_text(name.to_string())))
-        .when(in_progress, |d| d.child(h_flex().h(px(17.)).px(px(3.)).rounded(px(3.)).bg(rgb(0x90cef1)).text_color(rgb(0x000000)).map(noshape_ui::page_badge).child("In progress")))
+        .when(in_progress, |d| d.child(h_flex().h(px(17.)).px(px(3.)).rounded(px(3.)).bg(rgb(0x90cef1)).text_color(rgb(0x000000)).map(noshape_ui::drawing_badge).child("In progress")))
         .when_some(version, |d, v| {
             d.child(h_flex().gap(px(3.)).text_color(rgb(0x333333)).child(crate::assets::icon("version", 12., cx)).child(crate::ui::user_text(v.to_string())))
         });
@@ -915,7 +915,7 @@ impl DrawingEditor {
                         .flex()
                         .items_center()
                         .gap(px(4.))
-                        .child(div().px(px(4.)).rounded(px(noshape_ui::t().radius.control)).bg(rgb(0x9ccef0)).text_size(px(11.)).text_color(rgb(0x333333)).map(noshape_ui::page_badge).child("In progress"))
+                        .child(div().px(px(4.)).rounded(px(noshape_ui::t().radius.control)).bg(rgb(0x9ccef0)).text_size(px(11.)).text_color(rgb(0x333333)).map(noshape_ui::drawing_badge).child("In progress"))
                         .child(match newer {
                             true => div()
                                 .id(SharedString::from(format!("{mark}-update")))
@@ -931,7 +931,7 @@ impl DrawingEditor {
                         })
                         .child(div().text_size(px(11.)).child(label)),
                     (Some(v), None) => div().ml(px(8.)).flex().items_center().gap(px(3.)).child(crate::ui::glyph("pin", 11., rgb(0x666666))).child(div().text_size(px(11.)).child(v)),
-                    (None, None) => div().ml(px(8.)).px(px(4.)).rounded(px(noshape_ui::t().radius.control)).bg(rgb(0x9ccef0)).text_size(px(11.)).text_color(rgb(0x333333)).map(noshape_ui::page_badge).child("In progress"),
+                    (None, None) => div().ml(px(8.)).px(px(4.)).rounded(px(noshape_ui::t().radius.control)).bg(rgb(0x9ccef0)).text_size(px(11.)).text_color(rgb(0x333333)).map(noshape_ui::drawing_badge).child("In progress"),
                 })
                 .child(div().flex_1())
         };

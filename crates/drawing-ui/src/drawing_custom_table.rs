@@ -425,7 +425,9 @@ impl DrawingEditor {
         };
         let studios = self.drawing_studios(d.studio.filter(|_| d.external.is_none()), cx);
         let studio_name = d.external.clone().or_else(|| d.studio.and_then(|s| studios.iter().find(|x| x.0 == s)).map(|s| s.1.clone()));
-        let row = |label: &'static str, body: AnyElement| h_flex().min_h(noshape_ui::sm(28.)).px(px(8.)).child(div().w(px(90.)).flex_none().text_size(px(12.)).child(label)).child(div().flex_1().min_w_0().child(body)).into_any_element();
+        let names = crate::drawing_table_dlg::NAMES - if editing { 0. } else { 20. };
+        let row = |label: &'static str, body: AnyElement| noshape_ui::drawing_setting(label, names, [28., 8., 8., 90., 12.], div().flex_1().min_w_0().child(body).into_any_element()).into_any_element();
+        let value = || noshape_ui::drawing_value(13.);
         // A select: label ▾ with a natural-width list (live custom-tables-02).
         type Set = std::rc::Rc<dyn Fn(&mut DrawingEditor, &mut Context<DrawingEditor>)>;
         // (Marked as the runner picks a select by what it shows: `{"dropdown": "Top to bottom"}`.)
@@ -455,6 +457,7 @@ impl DrawingEditor {
             }) as Set),
         ];
         let corner = d.corner;
+        let dot = noshape_ui::padded_side(1., 2.);
         let corners: Vec<AnyElement> = CORNERS
             .iter()
             .enumerate()
@@ -477,7 +480,7 @@ impl DrawingEditor {
                     .map(|d| noshape_ui::page_tile(d, on))
                     .when(on && !noshape_ui::floating(), |e| e.bg(gpui_kit::rgb(0xe6e6e6)).child(div().absolute().left_0().right_0().bottom_0().h(px(2.)).bg(pal.accent)))
                     .child(crate::ui::glyph("table", 20., ink))
-                    .child(div().absolute().size(px(4.)).rounded_full().bg(ink).when(top, |e| e.top(px(1.))).when(!top, |e| e.bottom(px(1.))).when(left, |e| e.left(px(1.))).when(!left, |e| e.right(px(1.))))
+                    .child(div().absolute().size(px(4.)).rounded_full().bg(ink).when(top, |e| e.top(px(dot))).when(!top, |e| e.bottom(px(dot))).when(left, |e| e.left(px(dot))).when(!left, |e| e.right(px(dot))))
                     .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                         if let Some(d) = &mut this.custom_tables.dlg {
                             d.corner = k;
@@ -637,34 +640,30 @@ impl DrawingEditor {
                     .id(id)
                     .gap(px(4.))
                     .child(crate::assets::icon(icon, 18., cx))
-                    .child(div().truncate().text_size(px(13.)).text_color(gpui_kit::rgb(0x1651b0)).child(text))
+                    .child(value().truncate().text_color(gpui_kit::rgb(0x1651b0)).child(text))
                     .when_some(tab, |l, tab| l.cursor_pointer().tooltip(crate::ui::tooltip(format!("Switch to the tab: {tip}"))).on_click(move |_, w, cx| crate::actions::request_activate_tab(tab, w, cx)))
                     .into_any_element()
             };
             let chosen = d.chosen.clone();
             let fs_tab = chosen.as_ref().filter(|t| t.version.is_none()).map(|t| t.fs);
             dlg = dlg
-                .child(row("Document:", div().text_size(px(13.)).child(crate::ui::user_text(doc_name)).into_any_element()))
-                .child(row("Workspace:", div().text_size(px(13.)).child(ws_name).into_any_element()))
+                .child(row("Document:", value().child(crate::ui::user_text(doc_name)).into_any_element()))
+                .child(row("Workspace:", value().child(ws_name).into_any_element()))
                 // "Custom table: [Part Studio icon] FS sizes" — the table's
                 // name, linking to its Part Studio (live drawing/271).
                 .child(row("Custom table:", link("ct-props-studio", "part-studio", chosen.as_ref().map(|t| t.display.clone()).unwrap_or_default(), d.studio, tab_name(d.studio))))
                 // A configured studio's values as text (live cfgtbl-1121 c2-props: "Configurations  Size: Large").
-                .when(!config_text.is_empty(), |v| v.child(row("Configurations", div().text_size(px(13.)).child(config_text.clone()).into_any_element())))
+                .when(!config_text.is_empty(), |v| v.child(row("Configurations", value().child(config_text.clone()).into_any_element())))
                 .child(row("Feature Studio:", link("ct-props-fs", "feature-studio", chosen.as_ref().map(|t| t.fs_name.clone()).unwrap_or_default(), fs_tab, tab_name(fs_tab))))
-                .when_some(chosen.and_then(|t| t.version_label), |v, label| v.child(row("", h_flex().gap(px(4.)).child(crate::ui::glyph("version", 14., ink)).child(div().text_size(px(13.)).child(label)).into_any_element())))
-                .child(row("Sheet", div().text_size(px(13.)).child(self.current_sheet().name.clone()).into_any_element()));
+                .when_some(chosen.and_then(|t| t.version_label), |v, label| v.child(row("", h_flex().gap(px(4.)).child(crate::ui::glyph("version", 14., ink)).child(value().child(label)).into_any_element())))
+                .child(row("Sheet", value().child(self.current_sheet().name.clone()).into_any_element()));
         } else {
             dlg = dlg.child(add_row).child(insert_row);
         }
         dlg = dlg
             .child(
-                h_flex()
-                    .mt(px(4.))
-                    .min_h(noshape_ui::sm(28.))
-                    .px(px(8.))
-                    .child(div().w(px(68.)).flex_none().text_size(px(12.)).child("Order"))
-                    .child(div().flex_1().min_w_0().child(select("ct-order", if d.bottom_to_top { "Bottom to top".into() } else { "Top to bottom".into() }, orders))),
+                noshape_ui::drawing_field("Order", names, [28., 8., 8., 68., 12.], div().flex_1().min_w_0().child(select("ct-order", if d.bottom_to_top { "Bottom to top".into() } else { "Top to bottom".into() }, orders)).into_any_element())
+                    .mt(px(4.)),
             )
             .child(div().px(px(8.)).pt(px(6.)).text_size(px(11.)).child("Select fixed corner"))
             .child(h_flex().pl(px(noshape_ui::padded_side(15., 8.))).pt(px(5.)).gap(px(26.)).children(corners));
