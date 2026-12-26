@@ -692,7 +692,7 @@ pub fn render_panel(doc: &Entity<DocModel>, tab: TabId, cx: &App) -> Option<AnyE
             .items_start()
             .size_full()
             .child(dialog_column(f, true, cx))
-            .child(div().w(px(1.)).h_full().flex_none().bg(noshape_ui::rule(rgb(0xd7d7d7))))
+            .child(div().w(px(1.)).flex_none().bg(noshape_ui::rule(rgb(0xd7d7d7))).map(|d| if noshape_ui::floating() { d.self_stretch().my(px(edge)) } else { d.h_full() }))
             .child(dialog_column(f, false, cx))
             .into_any_element(),
     };
@@ -716,6 +716,7 @@ pub fn render_panel(doc: &Entity<DocModel>, tab: TabId, cx: &App) -> Option<AnyE
                     .px(noshape_ui::room(10.))
                     .border_b_1()
                     .border_color(noshape_ui::rule(rgb(0xcccccc)))
+                    .map(noshape_ui::line_under)
                     .child(side(s.base_label.clone(), BASE_BLUE, units_label(&s.base)))
                     .child(side(s.target_label.clone(), TARGET_RED, units_label(&s.target))),
             )
@@ -733,6 +734,8 @@ pub fn render_panel(doc: &Entity<DocModel>, tab: TabId, cx: &App) -> Option<AnyE
                     .border_t_1()
                     .border_b_1()
                     .border_color(noshape_ui::rule(rgb(0xcccccc)))
+                    .map(noshape_ui::line_over)
+                    .map(noshape_ui::line_under)
                     .cursor_pointer()
                     .text_size(noshape_ui::text_step(13.33))
                     .text_color(pal.text)
@@ -823,6 +826,7 @@ fn config_section(doc: &Entity<DocModel>, a: &noshape_model::partstudio::PartStu
             .pb(noshape_ui::room(6.))
             .border_b_1()
             .border_color(noshape_ui::rule(rgb(0xcccccc)))
+            .map(noshape_ui::line_under)
             .child(div().pt(noshape_ui::room(6.)).pb(noshape_ui::room(2.)).text_size(noshape_ui::text_step(13.)).font_weight(FontWeight::SEMIBOLD).text_color(pal.text).child("Configurations"))
             .child(h_flex().items_start().gap(noshape_ui::room(7.)).child(column(a, &s.base_config, true)).child(column(b, &s.target_config, false)))
             .into_any_element(),
@@ -835,14 +839,15 @@ fn config_section(doc: &Entity<DocModel>, a: &noshape_model::partstudio::PartStu
 fn dialog_column(f: &FeatureCompare, base: bool, cx: &App) -> AnyElement {
     use noshape_model::compare::ParamShape;
     let pal = p();
+    let new = noshape_ui::floating();
+    let wide = |d: Div| if new { d.flex_1().min_w_0() } else { d.w(px(197.)).flex_none() };
     let side = |p: &noshape_model::compare::ParamCompare| if base { p.base.clone() } else { p.target.clone() };
     let name = f.params.iter().find(|p| p.shape == ParamShape::Name).and_then(side);
     // Live fc-1120 (10): a feature only in the other side reads "Feature does not exist in target." (or base).
     let Some(name) = name else {
         return div()
             .debug_selector(move || format!("compare-missing-{}", if base { "base" } else { "target" }))
-            .w(px(197.))
-            .flex_none()
+            .map(wide)
             .pt(noshape_ui::room(12.))
             .px(noshape_ui::room(16.))
             .text_center()
@@ -853,6 +858,9 @@ fn dialog_column(f: &FeatureCompare, base: bool, cx: &App) -> AnyElement {
             .into_any_element();
     };
     let boxed = |text: String, w: Option<f32>, changed: bool| {
+        if new {
+            return noshape_ui::read_field(changed.then(|| rgb(CHANGED).into())).child(div().flex_1().min_w_0().truncate().child(text));
+        }
         let d = h_flex()
             .h(noshape_ui::item_height(30.))
             .px(noshape_ui::room(5.))
@@ -880,6 +888,9 @@ fn dialog_column(f: &FeatureCompare, base: bool, cx: &App) -> AnyElement {
             (false, false) => "flip-direction-opposite",
             (false, true) => "flip-direction",
         };
+        if new {
+            return Some(noshape_ui::field_button(div(), 0.).when(next.differs(), |d| d.border_1().border_color(rgb(CHANGED))).child(crate::assets::icon(icon, 20., cx)));
+        }
         Some(div().flex_none().p(noshape_ui::room(2.)).rounded(px(noshape_ui::t().radius.small)).when(next.differs(), |d| d.border_1().border_color(rgb(CHANGED))).child(crate::assets::icon(icon, 20., cx)))
     };
     let rows = params.iter().copied().enumerate().filter_map(|(k, p)| {
@@ -887,6 +898,16 @@ fn dialog_column(f: &FeatureCompare, base: bool, cx: &App) -> AnyElement {
         let changed = p.differs();
         Some(match p.shape {
             ParamShape::Flip | ParamShape::FlipCircular if k > 0 && side(params[k - 1]).is_some() => return None,
+            ParamShape::Query if new => noshape_ui::form_field(None, None, boxed(v, None, changed), flip_of(k).map(|d| d.into_any_element()).into_iter().collect()).into_any_element(),
+            ParamShape::Enum if new => {
+                let field = boxed(v, None, changed).child(crate::os_ui::glyph(crate::os_ui::GLYPH_CARET, 7., rgb(0x999999)));
+                noshape_ui::form_field(None, None, field, flip_of(k).map(|d| d.into_any_element()).into_iter().collect()).into_any_element()
+            }
+            ParamShape::Tabs if new => noshape_ui::form_tabs(p.options.iter().map(|o| {
+                let on = *o == v;
+                noshape_ui::read_tab(div().id(SharedString::from(o.clone())), on, (on && changed).then(|| rgb(CHANGED).into()), o.clone())
+            }))
+            .into_any_element(),
             ParamShape::Query => h_flex().px(noshape_ui::room(3.)).gap(noshape_ui::room(4.)).child(boxed(v, None, changed)).children(flip_of(k)).into_any_element(),
             ParamShape::Enum => h_flex().px(noshape_ui::room(3.)).gap(noshape_ui::room(4.)).child(boxed(v, Some(162.), changed).justify_between().child(crate::os_ui::glyph(crate::os_ui::GLYPH_CARET, 7., rgb(0x999999)))).children(flip_of(k)).into_any_element(),
             ParamShape::Tabs => h_flex()
@@ -913,8 +934,8 @@ fn dialog_column(f: &FeatureCompare, base: bool, cx: &App) -> AnyElement {
                 let on = v == "true";
                 let grey = rgb(0xcccccc);
                 h_flex()
-                    .h(noshape_ui::item_height(26.))
-                    .px(noshape_ui::room(6.))
+                    .h(noshape_ui::md(26.))
+                    .when(!new, |d| d.px(px(6.)))
                     .gap(px(if noshape_ui::floating() { noshape_ui::t().tool.label_gap } else { 6. }))
                     .text_size(noshape_ui::text_step(13.33))
                     .text_color(pal.text)
@@ -933,6 +954,7 @@ fn dialog_column(f: &FeatureCompare, base: bool, cx: &App) -> AnyElement {
                     .child(p.label.clone())
                     .into_any_element()
             }
+            _ if new => noshape_ui::form_field(Some(p.label.clone().into_any_element()), None, boxed(noshape_units::localize(&v), None, changed), Vec::new()).into_any_element(),
             _ => h_flex()
                 .h(noshape_ui::item_height(32.))
                 .px(noshape_ui::room(6.))
@@ -945,10 +967,10 @@ fn dialog_column(f: &FeatureCompare, base: bool, cx: &App) -> AnyElement {
         })
     });
     v_flex()
-        .w(px(197.))
-        .flex_none()
-        .gap(noshape_ui::room(3.))
-        .child(div().h(noshape_ui::item_height(35.)).px(noshape_ui::room(6.)).flex().items_center().border_b_1().border_color(noshape_ui::rule(rgb(0xd7d7d7))).text_size(noshape_ui::name_size(15.)).text_color(pal.text).child(crate::ui::user_text(name)))
+        .map(wide)
+        .when(new, |d| d.px(px(noshape_ui::t().row.side + noshape_ui::t().space.sm)).pb(px(noshape_ui::t().space.sm)))
+        .gap(px(noshape_ui::row_gap(3.)))
+        .child(div().h(noshape_ui::lg(35.)).when(!new, |d| d.px(px(6.))).flex().items_center().border_b_1().border_color(noshape_ui::rule(rgb(0xd7d7d7))).text_size(noshape_ui::name_size(15.)).text_color(pal.text).child(crate::ui::user_text(name)))
         .children(rows)
         .into_any_element()
 }

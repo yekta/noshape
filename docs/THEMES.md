@@ -598,7 +598,7 @@ The document window around the 3D view.
 | `shell.rail` | The left strip's width. | `shell.side + size.rail` |  |
 | `shell.list` | The width of the feature list. | `248` |  |
 | `shell.tabs` | The height of the row of tabs. | `size.md.height + shell.side + shell.side` |  |
-| `shell.side` | Left of the first and right of the last floating part. | `12` |  |
+| `shell.side` | From a window's edge to what floats in it, in every window. | `12` |  |
 | `shell.gap` | Between floating parts. | `8` |  |
 | `shell.navbar-fill` | Navbar: background. | `surface.app` |  |
 | `shell.rail-fill` | Rail: background. | `surface.panel` |  |
@@ -1207,7 +1207,6 @@ The Documents page.
 | `start.page` | The page that lists the documents. | `surface.panel` |  |
 | `start.page-line` | Page: outline or dividing line. | `surface.panel / 0%` |  |
 | `start.page-radius` | Page: corner radius. | `radius.panel` |  |
-| `start.page-gap` | Page: room between its parts. | `8` |  |
 | `start.bar` | The ground around the page. | `surface.app` |  |
 | `start.bar-line` | Bar: outline or dividing line. | `surface.app` |  |
 | `start.side` | The panel of details beside the page. | `surface.app` |  |
@@ -1225,7 +1224,7 @@ The Documents page.
 |---|---|---|---|
 | `start.nav.height` | Height. | `size.md.height` |  |
 | `start.nav.label-height` | Label: height. | `size.md.height` |  |
-| `start.nav.side` | Room at the sides. | `8` |  |
+| `start.nav.side` | Room at the sides. | `shell.side` |  |
 | `start.nav.inset` | Room between its edge and what is in it. | `12` |  |
 | `start.nav.gap` | Room between its parts. | `8` |  |
 | `start.nav.radius` | Corner radius. | `radius.control` |  |
