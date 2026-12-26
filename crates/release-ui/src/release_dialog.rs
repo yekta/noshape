@@ -1750,13 +1750,13 @@ impl ReleaseDialog {
                     .flex_wrap()
                     .gap(noshape_ui::room(4.))
                     .min_h(noshape_ui::item_height(30.))
-                    .px(noshape_ui::room(4.))
+                    .px(if noshape_ui::floating() { px(noshape_ui::t().select.left) } else { px(4.) })
                     .border_1()
                     .rounded(px(noshape_ui::t().radius.control))
                     .border_color(gpui_kit::rgb(0xcccccc))
                     .map(noshape_ui::input_box)
                     .children(chips)
-                    .when(!read_only, |d| d.child(div().px(noshape_ui::room(4.)).text_size(noshape_ui::text_step(13.)).italic().text_color(pal.text_muted).child("Search users or teams")))
+                    .when(!read_only, |d| d.child(div().px(noshape_ui::outside_field(4.)).text_size(noshape_ui::text_step(13.)).italic().text_color(pal.text_muted).child("Search users or teams")))
                     .when(!read_only, |d| {
                         d.cursor_pointer().on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                             this.people_menu = if this.people_menu == Some(approvers) { None } else { Some(approvers) };
@@ -2521,7 +2521,7 @@ impl Render for ReleaseDialog {
         };
         let form = h_flex()
             .items_start()
-            .px(noshape_ui::room(12.))
+            .px(noshape_ui::modal_side(12.))
             .pt(noshape_ui::room(14.))
             .pb(noshape_ui::room(14.))
             .child(
@@ -2533,7 +2533,7 @@ impl Render for ReleaseDialog {
                     .when(self.mode != Mode::Review, |d| d.child(
                         h_flex()
                             .gap(noshape_ui::room(4.))
-                            .child(gpui_kit::base::input::input_frame(div().flex_1().h(noshape_ui::item_height(30.)).flex().items_center().border_1().rounded(px(noshape_ui::t().radius.control)).border_color(gpui_kit::rgb(0xcccccc)).map(|d| { let l = name_label.clone(); crate::ui_script::mark(d, move || format!("field:{l}")) }).map(noshape_ui::input_box).child(Input::new(&self.name).appearance(false).small().disabled(read_only))))
+                            .child(gpui_kit::base::input::input_frame(div().flex_1().h(noshape_ui::item_height(30.)).flex().items_center().border_1().rounded(px(noshape_ui::t().radius.control)).border_color(gpui_kit::rgb(0xcccccc)).map(|d| { let l = name_label.clone(); crate::ui_script::mark(d, move || format!("field:{l}")) }).map(noshape_ui::input_box).child(Input::new(&self.name).appearance(false).small().disabled(read_only).map(noshape_ui::field_inside))))
                             // Numbering schemes › Release names: "Generate next
                             // release name" (not for obsoletions).
                             .when(self.seq_names && self.mode == Mode::Release, |d| {
@@ -3243,9 +3243,10 @@ impl Render for ReleaseDraftsPanel {
                 .child(crate::assets::icon(icon, 40., cx))
                 .child(
                     v_flex()
+                        .when(noshape_ui::floating(), |d| d.flex_1().min_w_0())
                         .text_size(noshape_ui::text_step(14.))
                         .text_color(pal.text)
-                        .child(crate::ui::user_text(d.name.clone()))
+                        .child(noshape_ui::one_line(div()).child(crate::ui::user_text(d.name.clone())))
                         .child(h_flex().gap_1().text_size(noshape_ui::text_step(13.)).child("by").child(div().font_weight(FontWeight::SEMIBOLD).child(user.clone())).child(div().text_color(pal.text_muted).child(crate::start_library::format_onshape_time(d.created))))
                         .children(state.map(|s| div().text_size(noshape_ui::text_step(13.)).font_weight(FontWeight::SEMIBOLD).text_color(if s == noshape_model::release::CandidateState::Rejected { gpui_kit::rgb(0xbd3039) } else { gpui_kit::rgb(0x1651b0) }).child(s.label()))),
                 )

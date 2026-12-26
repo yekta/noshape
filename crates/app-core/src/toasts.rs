@@ -72,9 +72,9 @@ pub fn column_with_prompt(top: Option<AnyElement>, prompt: Option<AnyElement>) -
     if top.is_none() && prompt.is_none() {
         return None;
     }
-    let top = top.map(|t| div().debug_selector(|| "toast-top".into()).child(t));
-    let prompt = prompt.map(|p| div().debug_selector(|| "toast-prompt".into()).child(p));
-    Some(div().flex().flex_col().items_center().gap(px(noshape_ui::t().space.sm)).children(top).children(prompt))
+    let top = top.map(|t| noshape_ui::message_place(div()).debug_selector(|| "toast-top".into()).child(t));
+    let prompt = prompt.map(|p| noshape_ui::message_place(div()).debug_selector(|| "toast-prompt".into()).child(p));
+    Some(noshape_ui::message_column(div()).flex().flex_col().items_center().gap(px(noshape_ui::t().space.sm)).children(top).children(prompt))
 }
 
 #[cfg(test)]
