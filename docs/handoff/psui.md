@@ -30,7 +30,11 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (12-26 01:28)
+## NOW (12-26 01:44)
+
+**Lead, 01:4x (a new rule, wins over the 02:30 one below):** the mend 4c6c9b74 is in the batch that starts at about 02:05. If it is in a running check at 02:30, do NOT queue the revert: tell the lead, who can cut a branch with the mend on top. Waiting isn't a task: write code and tests of the next tickets meanwhile, builds on the Mac with the shorter queue.
+**Next to write: ASM-TAKES-1223** (P2, unowned, I take it). Its six takes are in spark's r1.lst for japp, so ours isn't known yet; start from live's numbers, as tests in assembly_feel_tests.rs: asm41-parallel s24 (Parallel mate; Part 2 <1> at (-50, 30, 30), turned half about X; dragged by its face at [80, 10, 5] by (180, -40) px: goes to (-40.553222, 36.949556, 32.243184), no turn) and asm42-pattern-mated-seed s40 (drag at world [50, 20, 30] by (150, -60) px: the seed and its copy turn together, 72.6 degrees, the seed at (8.606421, 89.78672, 30), the copy 30 mm further in x). Then drag16-asm-cylindrical s3, np135-drag-then-add s1; asm-insert-ok-pending s2 and rp517-chip-x s14.
+psui-balloon2 and psui-planb stand aside on ymini (the lead's slotq.aside), psui-prelit waits on ymini2 behind five.
 
 **Answer on the tooltips (qa, lead):** the 317 ms was the check's clock (it counted from the hover colour, drawn 33 to 159 ms late), not the app: 30 filmed first tooltips came 432 to 548 ms after the pointer, none early; qa's check is mended.
 
