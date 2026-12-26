@@ -7,7 +7,7 @@
   23:00. If r2 can't run in time, tell the lead by 21:00. Before landing: merge origin/main into `design-merge`, `stack.sh origin/main design-merge`, then
   `git diff --name-only origin/main design-screens-land` for files that aren't mine. What the replay checks: `agent/design-screens` = `468ff54d99`.
 - **Ops tests belong in every full run (lead)**: `sw4.sh` and `after.sh` have them; put them into any other script before using it.
-- **Look switch = `79323399a3`** (parked/design-switch): rebased onto `bcf9fe8d4c` (main's names of the view cube kept), docs/THEMES.md written anew; theme's 21
+- **Look switch = `c134734722`, FULL RUN GREEN 15:59 (clippy, all tests, ops with the new AGENT_API.md, which is committed; only pictures and the screens' land are left). Before: `79323399a3`** (parked/design-switch): rebased onto `bcf9fe8d4c` (main's names of the view cube kept), docs/THEMES.md written anew; theme's 21
   tests and chk.sh pass here. ONE ticket on ymini2, unit `design-sw4` (third behind core, psui, look at 15:20) -> `sw4.out`, `sw4.log`: clippy, ops coverage with
   UPDATE_DOCS=1, then all tests of theme, scene, app-core, ops, preferences, start, drawing, app. Its docs/AGENT_API.md comes back as
   `/root/design-scratch/AGENT_API.new.md`: copy it into the worktree, commit. Tag before the rebase: `design-switch-before-rebase2`.
