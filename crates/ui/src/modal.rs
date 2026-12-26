@@ -85,13 +85,23 @@ pub fn pick_list(list: Stateful<Div>, active: bool) -> Stateful<Div> {
     list.rounded(px(look.picks_radius)).border(px(t.size.border)).border_color(paint(line)).bg(paint(fill)).cursor_pointer()
 }
 
+/// The [`check_box`] as the UI library's checkboxes take it (`Theme::check`).
+pub fn library_check() -> gpui_kit::component::theme::CheckLook {
+    let t = t();
+    let look = &t.modal;
+    gpui_kit::component::theme::CheckLook { side: px(CHECK), mark: px(CHECK - 2.), radius: px(look.check_radius), fill: paint(look.check_fill), line: paint(look.check_line) }
+}
+
+/// A checkbox's side.
+const CHECK: f32 = 13.;
+
 /// A checkbox alone, its name standing elsewhere.
 pub fn check_box(on: bool, mark: impl FnOnce() -> AnyElement) -> Div {
     let t = t();
     let look = &t.modal;
     let (line, fill) = if on { (look.check_on, look.check_on) } else { (look.check_line, look.check_fill) };
     div()
-        .size(px(13.))
+        .size(px(CHECK))
         .flex_none()
         .flex()
         .items_center()
@@ -111,22 +121,22 @@ pub fn check_frame<E: Styled>(cell: E, on: bool) -> E {
     let t = t();
     let look = &t.modal;
     let (line, fill) = if on { (look.check_on, look.check_on) } else { (look.check_line, look.check_fill) };
-    cell.size(px(13.)).rounded(px(look.check_radius)).border(px(t.size.border)).border_color(paint(line)).bg(paint(fill))
+    cell.size(px(CHECK)).rounded(px(look.check_radius)).border(px(t.size.border)).border_color(paint(line)).bg(paint(fill))
+}
+
+/// [`check_frame`] of a box that can't be changed.
+pub fn check_locked<E: Styled>(cell: E, on: bool) -> E {
+    if floating() { check_frame(cell, on).opacity(t().opacity.disabled) } else { cell }
 }
 
 /// The mark in a [`check_frame`] that is on.
 pub fn check_ink(own: impl Into<Hsla>) -> Hsla {
-    if floating() { paint(t().text.on_accent) } else { own.into() }
+    if floating() { paint(t().action.text) } else { own.into() }
 }
 
 /// [`check_frame`] of a box that only shows a value, its mark a small square inside.
 pub fn check_read(cell: Div, on: bool) -> Div {
     if !floating() { cell } else { check_frame(cell, false).when(on, |d| d.p(px(2.))) }
-}
-
-/// The height of a row with a [`param_value`].
-pub fn param_height() -> gpui_kit::Pixels {
-    px(if t().field.style == FieldStyle::Filled { t().size.md.height } else { 26. })
 }
 
 /// The value of a small dialog's setting, at its row's end.
@@ -135,7 +145,7 @@ pub fn param_value(cell: Div) -> Div {
     let hover = paint(t.modal.picks_active);
     if t.field.style == FieldStyle::Filled {
         let fill = paint(t.state.hover.over(t.surface.control));
-        return cell.h(px(t.size.sm.height)).px(px(t.space.xs)).rounded(px(t.radius.small)).bg(paint(t.surface.control)).hover(move |d| d.bg(fill));
+        return cell.flex().flex_col().justify_center().h(px(t.size.control)).px(px(t.space.xs)).rounded(px(t.radius.control)).bg(paint(t.surface.control)).hover(move |d| d.bg(fill));
     }
     cell.h(px(26.)).border_b(px(t.size.border)).border_color(paint(t.modal.picks_line)).hover(move |d| d.border_color(hover))
 }

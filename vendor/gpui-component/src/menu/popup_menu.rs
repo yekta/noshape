@@ -1218,8 +1218,8 @@ impl PopupMenu {
         checked: bool,
         icon: Option<Icon>,
         _: &mut Window,
-        _: &mut Context<Self>,
-    ) -> Option<impl IntoElement> {
+        cx: &mut Context<Self>,
+    ) -> Option<gpui::AnyElement> {
         if !has_icon {
             return None;
         }
@@ -1232,7 +1232,10 @@ impl PopupMenu {
             Icon::empty()
         };
 
-        Some(icon.xsmall())
+        let icon = icon.xsmall();
+        let Some(look) = cx.theme().menu.as_ref() else { return Some(icon.into_any_element()) };
+        // (The rows' own gap is 4 px.)
+        Some(h_flex().flex_none().w(look.column - px(4.)).pl((look.column - px(20.)) / 2.).child(icon).into_any_element())
     }
 
     #[inline]
@@ -1287,15 +1290,16 @@ impl PopupMenu {
         let look = cx.theme().menu.as_ref();
         let (item_height, radius, row_inset) = look.map_or((item_height, radius, self.row_inset), |look| (look.row, look.row_radius, look.row_inset));
         let framed = look.is_some();
+        let (side, line) = look.map_or((INNER_PADDING, cx.theme().border), |look| (look.side, look.line));
 
         let this = MenuItemElement::new(ix)
             .relative()
             .text_sm()
             .py_0()
-            .px(INNER_PADDING)
+            .px(side)
             // NOSHAPE PATCH: a toolbar dropdown's row (live2 feel/shadows "Toolbar dropdown list box model"): a 1 px
             // margin inside the border, 6 px padding (the left's 5 more in the row's icon cell).
-            .when(self.tool_list, |this| this.when(!framed, |this| this.mx(px(1.))).pl(px(1.)).pr(px(6.)))
+            .when(self.tool_list, |this| this.when(!framed, |this| this.mx(px(1.))).pl(px(if framed { 0. } else { 1. })).pr(px(6.)))
             .shape_inset(px(0.), row_inset)
             .rounded(radius)
             .items_center()
@@ -1327,6 +1331,14 @@ impl PopupMenu {
             .when_some(item.a11y_label(), |this, label| this.aria_label(label));
 
         match item {
+            PopupMenuItem::Separator if framed => this
+                .h_auto()
+                .p_0()
+                .my(px(4.))
+                .mx(side)
+                .border_b(px(1.))
+                .border_color(line)
+                .disabled(true),
             PopupMenuItem::Separator => this
                 .h_auto()
                 .p_0()

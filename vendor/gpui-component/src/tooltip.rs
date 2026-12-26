@@ -101,6 +101,12 @@ impl Render for Tooltip {
             }
         };
 
+        // NOSHAPE PATCH (agent design): the app's own look.
+        let look = cx.theme().tip.clone();
+        if look.as_ref().is_some_and(|look| (look.covered)(cx)) {
+            return div();
+        }
+
         div().child(
             // Wrap in a child, to ensure the left margin is applied to the tooltip
             BaseTooltip::new("tooltip-popup")
@@ -119,6 +125,7 @@ impl Render for Tooltip {
                 .px_2()
                 .text_sm()
                 .gap_3()
+                .when_some(look, |this, look| this.refine_style(&look.style))
                 .refine_style(&self.style)
                 .map(|this| {
                     this.child(div().map(|this| match self.content {

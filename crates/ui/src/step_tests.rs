@@ -24,7 +24,7 @@ fn items() -> Vec<Item> {
         ("value box", s.sm.height, handle_box(div()).child("36 mm").into_any_element()),
         ("dimension", s.sm.height, dimension_field(cell("dimension-in"), false, true).child("36 mm").into_any_element()),
         ("measured value", s.sm.height, measure_result(div()).child("36 mm").into_any_element()),
-        ("value in a row", s.sm.height, param_value(div()).child("36 mm").into_any_element()),
+        ("value in a row", s.md.height, param_value(div()).child("36 mm").into_any_element()),
         ("button", s.md.height, button("button-in", "Create", Kind::Primary, idle).into_any_element()),
         ("icon button", s.md.height, icon_button("icon-in", "×", Kind::Secondary, idle).into_any_element()),
         ("rail button", s.md.height, rail_button("rail-in", "×", false, idle).into_any_element()),
@@ -35,6 +35,7 @@ fn items() -> Vec<Item> {
         ("choice", s.md.height, segmented("choice-in", choices(), 0, |_, _, _| {}).into_any_element()),
         ("menu item", s.md.height, menu_item("menu-in", None, "Rename", "", false, idle).into_any_element()),
         ("a screen's button", s.md.height, pane_button(div().h(px(30.)).rounded(px(3.))).child("Import").into_any_element()),
+        ("a screen's split button", s.md.height, pane_split(line(0.).border_1()).child(pane_half(cell("half-in").h(md(28.)), true, paint(t().state.hover)).child("List")).into_any_element()),
         ("a screen's small button", s.sm.height, pane_button(div().h(px(22.)).rounded(px(3.))).child("Edit").into_any_element()),
         ("a screen's main button", s.md.height, page_primary(cell("primary-in").h(px(34.)), true, None).child("Create").into_any_element()),
         ("a screen's list row", s.md.height, pane_line(cell("line-in").h(px(24.)), false, true, [paint(t().text.primary); 2]).child("Top").into_any_element()),
@@ -94,4 +95,204 @@ fn a_button_beside_the_tabs_is_as_tall_as_they_are(cx: &mut TestAppContext) {
         assert_eq!((add.size.width, add.size.height), (px(step), px(step)), "{fills:?}");
         assert!(fills.iter().any(|b| b.left() > add.right() && b.top() == add.top() && b.bottom() == add.bottom()), "in line with the tab: {fills:?}");
     });
+}
+
+struct PlainTip(gpui_kit::AnyView);
+
+impl Render for PlainTip {
+    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        div().size_full().child(self.0.clone())
+    }
+}
+
+/// The UI library's own tooltips take our tooltip's box, and aren't drawn under an open menu.
+#[gpui::test]
+fn a_plain_tooltip_of_the_library_is_our_tooltip(cx: &mut TestAppContext) {
+    noshape_theme::scoped(noshape_theme::shipped("light").unwrap(), || {
+        cx.update(gpui_kit::init);
+        let shown = |cx: &mut TestAppContext, covered: fn(&gpui_kit::App) -> bool| {
+            cx.update(|cx| {
+                let look = gpui_kit::component::theme::TipLook { style: Box::new(plain_tip_look()), covered };
+                gpui_kit::component::Theme::global_mut(cx).tip = Some(look);
+            });
+            let window = cx.add_window(|window, cx| PlainTip(gpui_kit::component::tooltip::Tooltip::new("Hide").build(window, cx)));
+            let mut cx = VisualTestContext::from_window(window.into(), cx);
+            cx.run_until_parked();
+            cx.filled_shapes().into_iter().map(|(b, _)| b.size.height).collect::<Vec<_>>()
+        };
+        assert_eq!(shown(cx, |_| false), [px(t().tooltip.height)]);
+        assert!(shown(cx, |_| true).is_empty(), "nothing over a menu");
+    });
+}
+
+struct Checks;
+
+impl Render for Checks {
+    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        div().size_full().child(gpui_kit::component::checkbox::Checkbox::new("library").label("Show edges").checked(true)).child(check_box(true, || div().into_any_element()))
+    }
+}
+
+/// The UI library's checkboxes are as large as ours and filled alike.
+#[gpui::test]
+fn a_checkbox_of_the_library_is_our_checkbox(cx: &mut TestAppContext) {
+    noshape_theme::scoped(noshape_theme::shipped("light").unwrap(), || {
+        cx.update(gpui_kit::init);
+        cx.update(|cx| {
+            let theme = gpui_kit::component::Theme::global_mut(cx);
+            theme.check = Some(library_check());
+            theme.primary = paint(t().action.fill);
+        });
+        let window = cx.add_window(|_, _| Checks);
+        let mut cx = VisualTestContext::from_window(window.into(), cx);
+        cx.run_until_parked();
+        let boxes: Vec<_> = cx.filled_shapes().into_iter().filter(|(b, _)| b.size.width == b.size.height).map(|(b, _)| b.size).collect();
+        assert_eq!(boxes.len(), 2, "{boxes:?}");
+        assert_eq!(boxes[0], boxes[1]);
+    });
+}
+
+struct Menus(gpui_kit::Entity<gpui_kit::component::menu::PopupMenu>);
+
+impl Render for Menus {
+    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        let sign = || div().size(px(14.)).into_any_element();
+        let item = |name: &'static str, icon| menu_item(name, icon, name, "", false, State::Idle).into_any_element();
+        let boxed = |name: &'static str, menu: AnyElement| div().flex_none().debug_selector(move || name.into()).child(menu);
+        div().flex().items_start().children([
+            boxed("ours", menu().children([item("Rename", Some(sign())), item("Paste", Some(div().into_any_element()))]).into_any_element()),
+            boxed("without icons", menu().child(item("Hide", None)).into_any_element()),
+            boxed("the library's", self.0.clone().into_any_element()),
+        ])
+    }
+}
+
+/// One column of icons and one of names in every menu, whichever component draws its rows.
+#[gpui::test]
+fn every_menu_starts_its_names_in_one_place(cx: &mut TestAppContext) {
+    use gpui_kit::component::menu::{PopupMenu, PopupMenuItem};
+    for theme in ["light", "dark"] {
+        noshape_theme::scoped(noshape_theme::shipped(theme).unwrap(), || {
+            cx.update(gpui_kit::init);
+            cx.update(|cx| gpui_kit::component::Theme::global_mut(cx).menu = Some(popup_menu_look()));
+            let name = |name: &'static str| PopupMenuItem::element(move |_, _| div().debug_selector(move || format!("name:{name}")).child(name));
+            let window = cx.add_window(|window, cx| Menus(PopupMenu::build(window, cx, |menu, _, _| menu.item(name("Inch").checked(true)).separator().item(name("Meter")))));
+            let mut cx = VisualTestContext::from_window(window.into(), cx);
+            cx.run_until_parked();
+            let mut starts = |menu: &'static str, name: &'static str| f32::from(cx.debug_bounds(name).unwrap().left() - cx.debug_bounds(menu).unwrap().left());
+            let (with, without) = (t().menu.inset + menu_columns(16., true).1, t().menu.inset + menu_columns(16., false).1);
+            for (menu, name, wanted) in [
+                ("ours", "name:Rename", with),
+                ("ours", "name:Paste", with),
+                ("without icons", "name:Hide", without),
+                ("the library's", "name:Inch", with),
+                ("the library's", "name:Meter", with),
+            ] {
+                assert_eq!(starts(menu, name), wanted, "{theme}: {name} of {menu}");
+            }
+        });
+    }
+}
+
+/// A switch whose own fill is grey still shows that it is on, and Classic's keeps the fill it came with.
+#[test]
+fn a_switch_that_is_on_looks_pressed() {
+    let own: gpui_kit::Hsla = gpui_kit::rgb_static(0xeaeaea).into();
+    for name in ["light", "dark"] {
+        noshape_theme::scoped(noshape_theme::shipped(name).unwrap(), || {
+            let fill = |on: bool| pane_switch(div().bg(own), on).style().background.clone();
+            assert!(fill(true).is_some() && fill(true) != fill(false), "{name}");
+        });
+    }
+    noshape_theme::scoped(noshape_theme::shipped("classic-light").unwrap(), || {
+        for on in [false, true] {
+            assert_eq!(pane_switch(div().bg(own), on).style().background, div().bg(own).style().background.clone());
+        }
+    });
+}
+
+/// A bare icon button is as large and as round as every other small one; Classic's keeps the size it came with.
+#[test]
+fn a_bare_icon_button_is_a_small_one() {
+    let own = || div().id("more").size(px(25.));
+    for name in ["light", "dark"] {
+        noshape_theme::scoped(noshape_theme::shipped(name).unwrap(), || {
+            let (mut bare, mut square) = (quiet_icon(own()), icon_square(own(), 25., 25.));
+            assert_eq!(bare.style().size, square.style().size, "{name}");
+            assert_eq!(bare.style().corner_radii, square.style().corner_radii, "{name}");
+        });
+    }
+    noshape_theme::scoped(noshape_theme::shipped("classic-light").unwrap(), || {
+        assert_eq!(quiet_icon(own()).style().size, own().style().size);
+    });
+}
+
+/// A checkbox that can't be changed has the size and corners of the others and is faded; Classic's stays as it came.
+#[test]
+fn a_locked_checkbox_is_a_faded_one() {
+    let own = || div().size(px(12.)).rounded(px(3.));
+    for name in ["light", "dark"] {
+        noshape_theme::scoped(noshape_theme::shipped(name).unwrap(), || {
+            for on in [false, true] {
+                let (mut locked, mut free) = (check_locked(own(), on), check_frame(own(), on));
+                assert_eq!(locked.style().opacity, Some(t().opacity.disabled), "{name}");
+                assert_eq!(locked.style().size, free.style().size, "{name}");
+                assert_eq!(locked.style().corner_radii, free.style().corner_radii, "{name}");
+                assert_eq!(locked.style().background, free.style().background, "{name}");
+            }
+        });
+    }
+    noshape_theme::scoped(noshape_theme::shipped("classic-light").unwrap(), || {
+        assert!(check_locked(own(), true).style().opacity.is_none());
+        assert_eq!(check_locked(own(), true).style().size, own().style().size);
+    });
+}
+
+/// The mark of a table's row in use: Classic's straight, the new look's rounded and clear of the row's ends.
+#[test]
+fn the_row_in_use_has_one_mark() {
+    let mark = || row_in_use(2., gpui_kit::red()).style().clone();
+    noshape_theme::scoped(noshape_theme::shipped("classic-light").unwrap(), || {
+        assert_eq!((mark().size.width, mark().inset.top), (Some(px(2.).into()), Some(px(0.).into())));
+    });
+    noshape_theme::scoped(noshape_theme::shipped("light").unwrap(), || {
+        assert_eq!(mark().inset.top, Some(px(t().space.xs).into()));
+        assert!(mark().corner_radii.top_left.is_some());
+    });
+}
+
+struct Picks;
+
+impl Render for Picks {
+    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        let height = px(t().size.sm.height);
+        div().size_full().child(div().w(px(200.)).h(height).flex().items_center().child(div().flex_1()).child(take_out(div().px(px(4.)).id("out").debug_selector(|| "out".into()))))
+    }
+}
+
+/// The cross at a line's end takes the pointer over the line's whole height.
+#[gpui::test]
+fn the_cross_is_as_high_as_its_line(cx: &mut TestAppContext) {
+    noshape_theme::scoped(noshape_theme::shipped("light").unwrap(), || {
+        cx.update(gpui_kit::init);
+        let window = cx.add_window(|_, _| Picks);
+        let mut cx = VisualTestContext::from_window(window.into(), cx);
+        cx.run_until_parked();
+        let out = cx.debug_bounds("out").expect("the cross");
+        assert_eq!((out.size.width, out.size.height, out.right()), (px(t().size.xs.height), px(t().size.sm.height), px(200.)));
+    });
+}
+
+/// A tooltip stands 4 px from its bar, whatever room the bar keeps around its buttons.
+#[test]
+fn a_bars_tooltip_stands_clear_of_the_bar() {
+    let gaps = || [TipBar::Rail, TipBar::Strip, TipBar::Toolbar].map(|bar| bar_tip_gap(bar, 3.));
+    assert_eq!(gaps(), [px(3.); 3]);
+    for theme in ["light", "dark"] {
+        noshape_theme::scoped(noshape_theme::shipped(theme).unwrap(), || {
+            let t = t();
+            let bars = [t.shell.rail - t.shell.side, t.shell.rail_button + 2. * t.space.xs, t.size.toolbar];
+            assert_eq!(gaps(), bars.map(|bar| px((bar - t.size.control) / 2. + 4.)), "{theme}");
+        });
+    }
 }

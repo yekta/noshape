@@ -92,8 +92,9 @@ fn switch(on: bool, focused: bool, state: State) -> Div {
 
 fn checkbox(on: bool, focused: bool, state: State) -> Div {
     let t = t();
+    let (taken, mark) = if floating() { (t.modal.check_on, t.action.text) } else { (t.accent.fill, t.text.on_accent) };
     let (fill, outline) = match (on, state) {
-        (true, _) => (t.accent.fill, t.accent.fill),
+        (true, _) => (taken, taken),
         (false, State::Hover | State::Pressed) => (t.surface.panel, t.text.primary),
         (false, _) if focused => (t.surface.panel, t.accent.fill),
         (false, _) => (t.surface.panel, t.boolean.line),
@@ -109,6 +110,6 @@ fn checkbox(on: bool, focused: bool, state: State) -> Div {
         .border(px(t.size.border))
         .border_color(paint(outline))
         .bg(paint(fill))
-        .children(on.then(|| glyph(Glyph::Check, t.size.icon_small - 2. * t.size.border, paint(t.text.on_accent)).into_any_element()))
+        .children(on.then(|| glyph(Glyph::Check, t.size.icon_small - 2. * t.size.border, paint(mark)).into_any_element()))
         .map(|d| if floating() { ring_around(d, focused) } else { d.when(focused, |d| d.child(ring(t.radius.small))) })
 }

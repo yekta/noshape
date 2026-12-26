@@ -4,13 +4,14 @@
 //! documents page. Colors and sizes are from the live Onshape captures in
 //! /root/onshape-research/live/documents/ and docs/ONSHAPE_UI_SPEC.md §4.
 
+use crate::os_menu::OsMenu;
 use crate::theme::p;
 
 /// A click callback shared between menu rows (`os_menu::OsMenuItem::Item`).
 pub type ClickHandler = std::rc::Rc<dyn Fn(&ClickEvent, &mut Window, &mut App)>;
 use gpui_kit::component::button::Button;
 use gpui_kit::component::dialog::{Dialog, DialogClose};
-use gpui_kit::component::{Icon, Sizable as _, h_flex};
+use gpui_kit::component::{Icon, Selectable as _, Sizable as _, h_flex};
 use gpui_kit::prelude::FluentBuilder as _;
 use noshape_ui::Picking;
 use gpui_kit::*;
@@ -455,6 +456,10 @@ pub fn checkbox_box(on: bool) -> Div {
 /// A dialog row with a 12 px `#666` label at the left and a value field
 /// (underlined, right-aligned number) at the right, 26 px tall (§3.9).
 pub fn param_row(label: impl Into<SharedString>, field: impl IntoElement) -> Div {
+    let label = label.into();
+    if noshape_ui::floating() {
+        return noshape_ui::form_field(Some(label.into_any_element()), None, noshape_ui::param_value(div().w_full()).child(field), Vec::new()).pt(px(noshape_ui::row_gap(0.)));
+    }
     let pal = p();
     // Live (dom dialog-animate): 26 px rows, the label 5 px in. A 220 px
     // dialog's rows fill a 194 px first column (x 246–440), the 26 px right
@@ -463,27 +468,31 @@ pub fn param_row(label: impl Into<SharedString>, field: impl IntoElement) -> Div
     h_flex()
         .flex_none()
         .w(noshape_ui::row_width(194.))
-        .h(noshape_ui::param_height())
+        .h(noshape_ui::md(26.))
         .pl(noshape_ui::inset(5.))
         .pr(noshape_ui::inset(3.))
         .gap(px(6.))
-        .child(div().flex_none().text_size(px(12.)).text_color(pal.text_muted).child(label.into()))
+        .child(div().flex_none().text_size(px(12.)).text_color(pal.text_muted).child(label))
         .child(noshape_ui::param_value(div().flex_1().min_w_0()).child(field))
 }
 
 /// [`param_row`] for a field that draws its own underline (a
 /// `quantity_field::QuantityInput`).
 pub fn param_row_plain(label: impl Into<SharedString>, field: impl IntoElement) -> Div {
+    let label = label.into();
+    if noshape_ui::floating() {
+        return noshape_ui::form_field(Some(label.into_any_element()), None, field, Vec::new()).pt(px(noshape_ui::row_gap(0.)));
+    }
     let pal = p();
     h_flex()
         .flex_none()
         .w(noshape_ui::row_width(194.))
-        .h(noshape_ui::param_height())
+        .h(noshape_ui::md(26.))
         .pl(noshape_ui::inset(5.))
         .pr(noshape_ui::inset(3.))
         .gap(px(6.))
-        .child(div().flex_none().text_size(px(12.)).text_color(pal.text_muted).child(label.into()))
-        .child(div().flex_1().min_w_0().h(noshape_ui::sm(26.)).child(field))
+        .child(div().flex_none().text_size(px(12.)).text_color(pal.text_muted).child(label))
+        .child(div().flex_1().min_w_0().h(noshape_ui::md(26.)).child(field))
 }
 
 /// Onshape's query list: a 1 px box with its label in it (small once it holds something), then its rows
@@ -555,7 +564,7 @@ pub fn query_row(id: impl Into<ElementId>, text: impl Into<SharedString>) -> Sta
 
 /// One entry of a [`result_box`].
 pub fn result_row(id: impl Into<ElementId>, text: impl Into<SharedString>) -> Stateful<Div> {
-    h_flex().id(id).map(noshape_ui::list_item).h(px(24.)).pl(px(noshape_ui::field_room(6.))).pr(px(4.)).gap(px(4.)).text_size(px(13.33)).text_color(crate::theme::rgba(noshape_ui::t().modal.picks_text)).child(div().flex_1().min_w_0().truncate().child(crate::ui::entity_text(text)))
+    h_flex().id(id).h(px(24.)).map(noshape_ui::list_item).pl(px(noshape_ui::field_room(6.))).pr(px(4.)).gap(px(4.)).text_size(px(13.33)).text_color(crate::theme::rgba(noshape_ui::t().modal.picks_text)).child(div().flex_1().min_w_0().truncate().child(crate::ui::entity_text(text)))
 }
 
 /// The × that takes a [`query_row`] out. Live: a 16.67 px "×" (#666), 5 px padding.
@@ -869,49 +878,107 @@ pub const DROPDOWN_CONTEXT: &str = "OsDropdown";
 /// select list as wide as the button (`select`) or a dropdown.
 pub trait OsDropdownExt: IntoElement + Sized {
     fn os_dropdown_menu(self, id: impl Into<ElementId>, select: bool, f: impl Fn(crate::os_menu::OsMenu, &mut Window, &mut Context<crate::os_menu::OsMenu>) -> crate::os_menu::OsMenu + 'static) -> Stateful<Div> {
-        let bounds: Rc<Cell<Bounds<Pixels>>> = Default::default();
-        let probe = bounds.clone();
-        let f = Rc::new(f);
-        let id: ElementId = id.into();
-        let key = id.to_string();
-        let own = key.clone();
-        let open = Rc::new(move |window: &mut Window, cx: &mut App| {
-            let (f, b) = (f.clone(), bounds.get());
-            let width = f32::from(b.size.width);
-            let menu = crate::os_menu::OsMenu::build(window, cx, move |m, window, cx| {
-                let m = if select { m.select_list(width) } else { m.dropdown() };
-                f(m, window, cx)
-            });
-            OPEN_DROPDOWNS.with(|o| o.borrow_mut().insert(key.clone(), menu.downgrade()));
-            // Near the window's right edge the menu aligns to the button's right.
-            let right = b.right() + px(260.) > window.viewport_size().width;
-            let gap = menu.read(cx).field_gap();
-            menu.update(cx, |m, _| m.set_flip(point(if right { b.right() } else { b.left() }, b.top())));
-            crate::os_menu::open_under(b, gap, right, menu, window, cx);
-        });
-        let on_key = open.clone();
-        // A click on the button while its own menu is open only closes it (live2 drw-hcallout-fit, drw-hatch-panel: a
-        // list opened and closed again by a second click). Read at the press, before the press closes the menu.
-        let was_open: Rc<Cell<bool>> = Default::default();
-        let pressed = was_open.clone();
-        div()
-            .id(id)
-            .relative()
-            .flex_none()
-            .child(self)
-            .child(canvas(move |b, _, _| probe.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full())
-            .capture_any_mouse_down(move |_, _, cx| pressed.set(dropdown_open(&own, cx)))
-            .on_click(move |_, window, cx| {
-                if !was_open.take() {
-                    open(window, cx);
-                }
-            })
-            // Enter or Space on the focused button opens it too (a Bootstrap
-            // dropdown toggle; live request 1669: Esc gives the focus back),
-            // bound in this context so it wins over the window's Enter.
-            .key_context(DROPDOWN_CONTEXT)
-            .on_action(move |_: &OpenDropdown, window, cx| on_key(window, cx))
+        open_by(self, id.into(), if select { ListLook::Select } else { ListLook::Dropdown }, 0., f)
     }
+}
+
+/// Which list a button opens under it.
+#[derive(Clone, Copy, PartialEq)]
+enum ListLook {
+    Select,
+    Dropdown,
+    Choices,
+    Tools,
+}
+
+/// The room between a button and the list of its choices or tools.
+const CHOICES_GAP: f32 = 4.;
+
+type FillList = Rc<dyn Fn(OsMenu, &mut Window, &mut Context<OsMenu>) -> OsMenu>;
+
+/// A button that opens the list of its choices, the chosen one ticked; it keeps its open look while the list shows.
+#[derive(IntoElement)]
+pub struct ChoiceButton {
+    button: Button,
+    look: ListLook,
+    /// How far left of the button its list starts.
+    before: f32,
+    list: FillList,
+}
+
+/// `button` with the list `f` fills (see [`ChoiceButton`]); the button's id names the list.
+pub fn choice_button(button: Button, f: impl Fn(OsMenu, &mut Window, &mut Context<OsMenu>) -> OsMenu + 'static) -> ChoiceButton {
+    ChoiceButton { button, look: ListLook::Choices, before: 0., list: Rc::new(f) }
+}
+
+/// A split tool's arrow with the menu of its group's tools (rows by [`crate::ui::tool_item`]). The menu starts at the
+/// tool's left edge, in Classic only when `group`, else at the arrow's.
+pub fn tool_menu(arrow: Button, group: bool, f: impl Fn(OsMenu, &mut Window, &mut Context<OsMenu>) -> OsMenu + 'static) -> ChoiceButton {
+    let before = if group || noshape_ui::floating() { crate::ui::TOOL_CELL } else { 0. };
+    ChoiceButton { button: arrow, look: ListLook::Tools, before, list: Rc::new(f) }
+}
+
+impl RenderOnce for ChoiceButton {
+    fn render(mut self, _: &mut Window, cx: &mut App) -> impl IntoElement {
+        let button = self.button.interactivity().element_id.clone().unwrap_or("choices".into());
+        let id = ElementId::from((button, "list"));
+        let open = dropdown_open(&id.to_string(), cx);
+        let list = self.list;
+        open_by(self.button.selected(open), id, self.look, self.before, move |m, window, cx| list(m, window, cx))
+    }
+}
+
+/// `button` in a box that opens `f`'s list by a click, Enter or Space.
+fn open_by(button: impl IntoElement, id: ElementId, look: ListLook, before: f32, f: impl Fn(OsMenu, &mut Window, &mut Context<OsMenu>) -> OsMenu + 'static) -> Stateful<Div> {
+    let bounds: Rc<Cell<Bounds<Pixels>>> = Default::default();
+    let probe = bounds.clone();
+    let f = Rc::new(f);
+    let key = id.to_string();
+    let own = key.clone();
+    let open = Rc::new(move |window: &mut Window, cx: &mut App| {
+        let (f, b) = (f.clone(), bounds.get());
+        let b = Bounds::from_corners(b.origin - point(px(before), px(0.)), b.bottom_right());
+        let width = f32::from(b.size.width);
+        let menu = crate::os_menu::OsMenu::build(window, cx, move |m, window, cx| {
+            let m = match look {
+                ListLook::Select => m.select_list(width),
+                ListLook::Dropdown => m.dropdown(),
+                ListLook::Choices => m.choice_list(),
+                ListLook::Tools => m.tool_list(),
+            };
+            f(m, window, cx)
+        });
+        OPEN_DROPDOWNS.with(|o| o.borrow_mut().insert(key.clone(), menu.downgrade()));
+        // Near the window's right edge the menu aligns to the button's right.
+        let near = matches!(look, ListLook::Choices | ListLook::Tools);
+        let right = !near && b.right() + px(260.) > window.viewport_size().width;
+        let gap = if near { CHOICES_GAP } else { menu.read(cx).field_gap() };
+        let over = if near { b.top() - px(CHOICES_GAP) } else { b.top() };
+        menu.update(cx, |m, _| m.set_flip(point(if right { b.right() } else { b.left() }, over)));
+        crate::os_menu::open_under(b, gap, right, menu, window, cx);
+    });
+    let on_key = open.clone();
+    // A click on the button while its own menu is open only closes it (live2 drw-hcallout-fit, drw-hatch-panel: a
+    // list opened and closed again by a second click). Read at the press, before the press closes the menu.
+    let was_open: Rc<Cell<bool>> = Default::default();
+    let pressed = was_open.clone();
+    div()
+        .id(id)
+        .relative()
+        .flex_none()
+        .child(button)
+        .child(canvas(move |b, _, _| probe.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full())
+        .capture_any_mouse_down(move |_, _, cx| pressed.set(dropdown_open(&own, cx)))
+        .on_click(move |_, window, cx| {
+            if !was_open.take() {
+                open(window, cx);
+            }
+        })
+        // Enter or Space on the focused button opens it too (a Bootstrap
+        // dropdown toggle; live request 1669: Esc gives the focus back),
+        // bound in this context so it wins over the window's Enter.
+        .key_context(DROPDOWN_CONTEXT)
+        .on_action(move |_: &OpenDropdown, window, cx| on_key(window, cx))
 }
 
 thread_local! {

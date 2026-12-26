@@ -1,6 +1,6 @@
 use crate::{floating, line, medium, paint, shadow, shortcut, t};
 use gpui_kit::prelude::FluentBuilder;
-use gpui_kit::{Div, ParentElement as _, SharedString, Styled, div, phi, px};
+use gpui_kit::{Div, ParentElement as _, Pixels, SharedString, StyleRefinement, Styled, div, phi, px};
 
 /// A tooltip's box: a [`tip_name`] and, once the pointer has rested, a [`tip_body`] under it.
 pub fn tip() -> Div {
@@ -15,6 +15,24 @@ pub fn tip() -> Div {
         .text_size(px(t.font.size.label))
         .line_height(px(tip_line()))
         .text_color(paint(t.text.primary))
+}
+
+/// [`tip`] for the UI library's plain tooltips.
+pub fn plain_tip_look() -> StyleRefinement {
+    let t = t();
+    StyleRefinement::default()
+        .bg(paint(t.surface.tooltip))
+        .text_color(paint(t.text.primary))
+        .border_0()
+        .rounded(px(t.tooltip.radius))
+        .shadow(shadow(|_| &t.tooltip.shadow))
+        .min_h(px(t.tooltip.height))
+        .max_w(px(t.tooltip.width))
+        .px(px(t.tooltip.side))
+        .py(px((t.tooltip.height - tip_line()) / 2.))
+        .text_size(px(t.font.size.label))
+        .line_height(px(tip_line()))
+        .font_weight(medium())
 }
 
 /// The line a tooltip's text stands on.
@@ -80,4 +98,26 @@ pub fn tip_under<E: Styled>(body: E) -> E {
 pub fn tooltip(name: impl Into<SharedString>, keys: &str, description: Option<SharedString>) -> Div {
     let name = line(t().space.sm).child(name.into()).when(!keys.is_empty(), |d| d.child(shortcut(keys)));
     tip().child(tip_name(description.is_none()).child(name)).children(description.map(|text| tip_body().child(text)))
+}
+
+/// A bar of buttons whose tooltips stand clear of the bar, not over its edge.
+#[derive(Clone, Copy, PartialEq)]
+pub enum TipBar {
+    Rail,
+    Strip,
+    Toolbar,
+}
+
+/// From a button of `bar` to its tooltip, `own` px in Classic.
+pub fn bar_tip_gap(bar: TipBar, own: f32) -> Pixels {
+    if !floating() {
+        return px(own);
+    }
+    let t = t();
+    let beside = match bar {
+        TipBar::Rail => (t.shell.rail - t.shell.side - t.shell.rail_button) / 2.,
+        TipBar::Strip => t.space.xs,
+        TipBar::Toolbar => (t.size.toolbar - t.size.control) / 2.,
+    };
+    px(beside + t.space.xs)
 }
