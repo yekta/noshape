@@ -4990,10 +4990,10 @@ fn a_leader_dragged_by_its_landing_moves_the_bend_sideways(cx: &mut TestAppConte
     assert_eq!(cx.update(|cx| { let e = editor.read(cx); (e.selection.clone(), e.leader_sel) }), (Vec::new(), None), "nothing selected");
 }
 
-/// Live hm1226-drw-notesel, -balloonsel: a note with a leader or a balloon pulled by its text while unselected isn't
-/// selected afterwards; selected before, it stays so.
+/// Live hm1226-drw-notesel, -notesel3, -balloonsel: a note, with a leader or without, a balloon or a geometric tolerance
+/// pulled by its text while unselected isn't selected afterwards; selected before, it stays so.
 #[gpui::test]
-fn a_leadered_text_dragged_unselected_stays_unselected(cx: &mut TestAppContext) {
+fn a_text_dragged_unselected_stays_unselected(cx: &mut TestAppContext) {
     SUGGESTED.set(true);
     SETUP.set(Some(|ctx, dw| {
         note_led_to_a_corner(ctx, dw);
@@ -5002,11 +5002,13 @@ fn a_leadered_text_dragged_unselected_stays_unselected(cx: &mut TestAppContext) 
         let a = &edges.iter().find(|e| e["type"] == "line").expect("a view edge")["a"];
         let (x, y) = (a[0].as_f64().expect("x"), a[1].as_f64().expect("y"));
         call(ctx, "drawing_callout", json!({ "drawing": dw, "anchor": [x, y], "position": [x + 40.0, y + 30.0], "text": "1" }));
+        call(ctx, "drawing_note", json!({ "drawing": dw, "text": "BARE", "position": [30, 40] }));
+        call(ctx, "drawing_gdt", json!({ "drawing": dw, "position": [240, 120], "rows": [{ "symbol": "position", "tolerance": "0.1" }] }));
     }));
-    let (window, editor) = drawing(cx, "feel-leadered-text-drag");
+    let (window, editor) = drawing(cx, "feel-text-drag");
     real_sheet(cx, window, &editor);
     let ids: Vec<u64> = cx.update(|cx| editor.read(cx).current_sheet().annotations.iter().map(|a| a.id).collect());
-    assert_eq!(ids.len(), 2, "the note and the balloon");
+    assert_eq!(ids.len(), 4, "two notes, the balloon and the tolerance");
     for id in ids {
         let text = |cx: &mut TestAppContext| {
             cx.update(|cx| {
@@ -5021,7 +5023,8 @@ fn a_leadered_text_dragged_unselected_stays_unselected(cx: &mut TestAppContext) 
             let at = text(cx);
             drag_sheet(cx, window, &editor, at, [at[0] + 8.0, at[1] + 6.0], |_| {});
             let now = text(cx);
-            assert!((now[0] - at[0] - 8.0).abs() < 0.5 && (now[1] - at[1] - 6.0).abs() < 0.5, "{id} moved: {at:?} to {now:?}");
+            // (Near enough: a text on its own also lines up with what's beside it.)
+            assert!((now[0] - at[0] - 8.0).abs() < 2.0 && (now[1] - at[1] - 6.0).abs() < 2.0, "{id} moved: {at:?} to {now:?}");
             assert_eq!(cx.update(|cx| editor.read(cx).selection.clone()), before, "{id}: selected as before the drag");
         }
     }

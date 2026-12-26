@@ -32,14 +32,10 @@ fn frame_pick(p: &Pick) -> bool {
     matches!(p, Pick::Line { a, .. } if a.view == SHEET_VIEW)
 }
 
-/// `a` pressed unselected isn't selected after the drag: a dimension, a balloon, a note with a leader (live
-/// hm1226-drw-balloonsel, -notesel, hm1224-drw-leaderdrag2 s68).
+/// `a` pressed unselected isn't selected after the drag: a dimension, a balloon, a note, a geometric tolerance (live
+/// hm1226-drw-balloonsel, -notesel, -notesel3, hm1224-drw-leaderdrag2 s68).
 fn plain_after_a_drag(a: &Annotation) -> bool {
-    match &a.kind {
-        AnnotationKind::Balloon { .. } => true,
-        AnnotationKind::Note { style, .. } => !style.leaders.is_empty(),
-        k => k.is_dimension(),
-    }
+    matches!(a.kind, AnnotationKind::Balloon { .. } | AnnotationKind::Note { .. } | AnnotationKind::Gdt { .. }) || a.kind.is_dimension()
 }
 
 impl DrawingEditor {
