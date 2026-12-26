@@ -228,6 +228,34 @@ fn a_tall_dialog_ends_above_the_tab_bar(cx: &mut TestAppContext) {
     assert!(moved <= room + px(3.5), "dragged aside it is as tall: to {moved:?} of {room:?}");
 }
 
+/// In a low window the camera menu fits neither under nor over its button: it stands beside it, whole, with no row lit.
+#[gpui::test]
+fn a_menu_never_covers_the_button_that_opened_it(cx: &mut TestAppContext) {
+    if !in_theme("a_menu_never_covers_the_button_that_opened_it") {
+        return;
+    }
+    let (window, _, _, _) = block_part(cx, "new-look-menu-beside");
+    let gap = noshape_ui::menu_gap(0.);
+    for (height, beside) in [(1400., false), (800., true)] {
+        let mut shown = gpui_kit::VisualTestContext::from_window(window, cx);
+        shown.simulate_resize(gpui_kit::size(px(1280.), px(height)));
+        draw(cx, window);
+        let button = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("camera-menu").expect("the camera menu's button");
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(button.center(), Modifiers::default());
+        draw(cx, window);
+        draw(cx, window);
+        let menu = cx.update(|cx| crate::os_menu::open_bounds(cx)).expect("the camera menu");
+        assert!(menu.top() >= px(0.) && menu.bottom() <= px(height), "whole in a window {height} high: {menu:?}");
+        if beside {
+            assert_eq!(menu.right().round(), (button.left() - gap).round(), "beside {button:?} in a window {height} high: {menu:?}");
+        } else {
+            assert_eq!(menu.top().round(), (button.bottom() + gap).round(), "under {button:?} in a window {height} high: {menu:?}");
+        }
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_keystrokes("escape");
+        draw(cx, window);
+    }
+}
+
 #[gpui::test]
 fn every_box_of_the_part_studio_stands_on_the_scale(cx: &mut TestAppContext) {
     if !in_theme("every_box_of_the_part_studio_stands_on_the_scale") {
