@@ -223,17 +223,36 @@ fn two_planes_of_a_notch_in_a_cone_moved_together() {
     }
 }
 
-/// Move face's kernel steps run on the blends' CPU budget: past it an error, and the next one builds.
+/// A plate 10 mm thick with `n` x `n` through holes, its top face, and its volume (mm³) with the top 2 mm higher.
+fn holed_plate(n: usize) -> (Shape, [Shape; 1], f64) {
+    let side = 4.0 * n as f64;
+    let at = |x: f64, y: f64| DVec2::new(x, y) * MM;
+    let corners = [at(0.0, 0.0), at(side, 0.0), at(side, side), at(0.0, side)];
+    let outer: Vec<Segment2d> = (0..4).map(|i| Segment2d::Line { a: corners[i], b: corners[(i + 1) % 4] }).collect();
+    let hole = |i: usize| vec![Segment2d::Circle { center: at(2.0 + 4.0 * (i % n) as f64, 2.0 + 4.0 * (i / n) as f64), radius: MM }];
+    let holes: Vec<Vec<Segment2d>> = (0..n * n).map(hole).collect();
+    let profile = make_face_2d(&Plane::from_normal(DVec3::ZERO, DVec3::Z), &outer, &holes).unwrap();
+    let plate = extrude(&profile, mm(0.0, 0.0, 10.0)).unwrap().shape;
+    let top = [face_at(&plate, |c| c.z > 9.9)];
+    (plate, top, 12.0 * (side * side - (n * n) as f64 * std::f64::consts::PI))
+}
+
+/// Move face's kernel steps run on the blends' CPU budget: past it an error, and the next one builds. Each has 100 ms or
+/// more to do: Windows counts a thread's CPU time in steps of 15.6 ms, and a plain box's face was moved before the first.
 #[test]
 fn a_face_move_past_its_budget_fails_and_the_next_one_builds() {
-    let b = make_box_corners(DVec3::ZERO, mm(40.0, 20.0, 10.0)).unwrap();
-    let top = [face_at(&b, |c| c.z > 9.9)];
     let up = Transform::Matrix(glam::DMat4::from_translation(mm(0.0, 0.0, 2.0)));
-    let late = with_blend_budget(1e-9, || (tweak_faces(&b, &top, &up).err(), offset_faces(&b, &top, 2.0 * MM).err()));
-    assert!(late.0.as_ref().is_some_and(|e| e.to_string().contains("took too long")), "{late:?}");
-    assert!(late.1.as_ref().is_some_and(|e| e.to_string().contains("took too long")), "{late:?}");
-    assert!((vol_mm3(&tweak_faces(&b, &top, &up).unwrap().shape) - 9600.0).abs() < 1e-6);
-    assert!((vol_mm3(&offset_faces(&b, &top, 2.0 * MM).unwrap().shape) - 9600.0).abs() < 1e-6);
+    let tweak = |s: &Shape, top: &[Shape]| tweak_faces(s, top, &up);
+    let offset = |s: &Shape, top: &[Shape]| offset_faces(s, top, 2.0 * MM);
+    type Way<'a> = &'a dyn Fn(&Shape, &[Shape]) -> Result<OpResult>;
+    let ways: [(&str, usize, Way); 2] = [("tweak", 40, &tweak), ("offset", 12, &offset)];
+    for (name, holes, moved) in ways {
+        let (plate, top, want) = holed_plate(holes);
+        let late = with_blend_budget(1e-9, || moved(&plate, &top)).err();
+        assert!(late.as_ref().is_some_and(|e| e.to_string().contains("took too long")), "{name}: {late:?}");
+        let got = vol_mm3(&moved(&plate, &top).unwrap().shape);
+        assert!((got / want - 1.0).abs() < 1e-9, "{name}: {got} mm3, not {want}");
+    }
 }
 
 /// A block's side through the axis of a drilled hole (half a cylinder and half its cone tip in it) and with a round
