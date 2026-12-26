@@ -30,7 +30,16 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (12-26 04:26)
+## NOW (12-26 04:42)
+
+**First (lead, 04:35): mend the reds, psui-land1 lands today before noon.** State of the points below since 04:26:
+- longp is all green (part-studio-ui 1452, app-core 135, scene 698, clippy); dr: ASM and crates/drawing green, drawing-ui the 4 reds.
+- Reds 1 and 2 are mended on psui-land1 (145579e927, a WIP commit), run nowhere yet. Red 1 (ordinate): the 0.5 mm was the code's fault, the last 3e-6 the test's tolerance. Red 2 (dimension text): my code was wrong, the box's middle is back for dimensions, only a pressed ordinate value uses the glyphs' (`ordinate_pressed_middle` in jog.rs; private helper `ordinate_value_middle` came over from psui-next, so expect a small conflict when psui-next is rebased).
+- Red 3 (balloon undo): one commit per drop as far as the code reads, cause open; the test prints "DBG" (undo count, tool, selection, the balloon) after each drop and undo.
+- These files are already in ymini's copy: **l1m** (l1m.log, its ticket still waited at 04:40) tests them. Read `grep -E "DBG|panicked| rc " l1m.log`, mend the balloon, take the DBG lines out, fold 145579e927 into the glyphs' middle commit (new subject: ordinates), then land1.sh as a unit.
+- vibe2: agents/psui-undo/target deleted (disk 78 %). Full suites and test runs on the Macs from now on; all2's app builds and takes go to spark (lead), so all2.sh's host and paths need changing first.
+
+### As of 04:26
 
 **Runs:**
 - **dr** (psui-dr, dr.log, vibe2, holds the build slot since ~04:23): drawing-ui 264 green, 4 red (below); "ASM rc" (asm42's copy test, the press tests) and "DRAWING rc" follow.
