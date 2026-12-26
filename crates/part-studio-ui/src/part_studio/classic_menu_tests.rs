@@ -97,3 +97,26 @@ fn a_short_list_of_tools_is_drawn_as_the_librarys(cx: &mut TestAppContext) {
 fn a_long_list_of_tools_scrolls_as_the_librarys(cx: &mut TestAppContext) {
     compare_tools(cx, "16 tools", 16);
 }
+
+/// Whether `list` is still there after a letter is typed.
+fn open_after_a_letter(cx: &mut TestAppContext, list: impl FnOnce(OsMenu) -> OsMenu + 'static) -> bool {
+    let mut cx = window(cx, |_, _| Page(None));
+    cx.update(|w, cx| {
+        let menu = OsMenu::build(w, cx, |m, _, _| list(m).item(OsMenuItem::new("Extrude")).item(OsMenuItem::new("Revolve")));
+        open(AT, menu, w, cx);
+    });
+    cx.run_until_parked();
+    assert!(cx.update(|_, cx| crate::os_menu::is_open(cx)), "the list opens");
+    cx.simulate_keystrokes("e");
+    cx.run_until_parked();
+    cx.update(|_, cx| crate::os_menu::is_open(cx))
+}
+
+/// cl-tool-menu-keys: a split tool's list and a button's choices keep still, as the library's did; a context menu closes
+/// and hands the key on.
+#[gpui::test]
+fn a_letter_leaves_the_lists_of_tools_and_choices_open(cx: &mut TestAppContext) {
+    cx.update(gpui_kit::init);
+    let still = [open_after_a_letter(cx, OsMenu::tool_list), open_after_a_letter(cx, OsMenu::choice_list), open_after_a_letter(cx, |m| m)];
+    assert_eq!(still, [true, true, false]);
+}

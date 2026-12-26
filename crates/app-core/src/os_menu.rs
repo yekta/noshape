@@ -1049,9 +1049,9 @@ impl Render for OsMenu {
             .on_action(cx.listener(|this, _: &MenuConfirm, window, cx| this.confirm(window, cx)))
             .on_key_down(cx.listener(|this, ev: &KeyDownEvent, window, cx| {
                 // A shortcut key closes the menu and does its work where the keyboard was (live msa436-two-instance-rows:
-                // `[` on an instance row's menu opens Measure). A split tool's list stays open.
+                // `[` on an instance row's menu opens Measure). A split tool's list and a button's choices stay open.
                 let m = &ev.keystroke.modifiers;
-                if !this.page && !this.tools && ev.keystroke.key.chars().count() == 1 && !(m.control || m.alt || m.platform) {
+                if !this.page && !this.tools && !this.choices && ev.keystroke.key.chars().count() == 1 && !(m.control || m.alt || m.platform) {
                     let ks = ev.keystroke.clone();
                     this.dismiss(window, cx);
                     window.defer(cx, move |w, cx| {

@@ -3806,6 +3806,7 @@ impl FeatureDialog {
                     // Live (dom/dialog-extrude-new): 27.33 px rows (17.33 px
                     // label line + 5 px padding each side).
                     .min_h(px(self.live_h(LIVE_CHECKBOX_ROW)))
+                    .debug_selector(|| format!("cbr-{path}"))
                     .children(chevron)
                     .child({
                         let view = cx.entity();
@@ -4498,7 +4499,11 @@ impl FeatureDialog {
                         // qa UIS-FIELD-NOT-SHOWN (wf12 step 23): Loft's Guides named for scripts as a plain query field.
                         .map(|d| crate::ui_script::mark(d, || self.script_field_name(s)))
                         .flex_1()
-                        .min_h(if items == 0 { noshape_ui::md(self.live_h(LIVE_EMPTY_FIELD)) } else { px(26.) })
+                        .min_h({
+                            // Also with picks: the rows below round from here on.
+                            let empty = self.live_h(LIVE_EMPTY_FIELD);
+                            if items == 0 { noshape_ui::md(empty) } else { px(26.) }
+                        })
                         .when(items == 0 && noshape_ui::floating(), |d| d.justify_center())
                         .map(|d| noshape_ui::group_box(d, active, active || inner_active, error))
                         .cursor_pointer()
