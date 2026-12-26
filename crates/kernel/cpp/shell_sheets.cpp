@@ -183,8 +183,9 @@ constexpr const char* SPENT = "more work than a Shell may take";
 
 bool point_in(const TopoDS_Face& f, gp_Pnt& p, gp_Dir& n);
 // Whether a point is on the solid's side of a face where it is nearest: a wall never reaches through what is on the
-// face's other side (a thin plate, open on one side).
-bool on_its_side(const BRepExtrema_DistShapeShape& d, const TopoDS_Face& f, const gp_Pnt& p)
+// face's other side (a thin plate, open on one side). (Where it runs on over one of the `smooth` edges only straight off
+// it: past that line it is the next face's wall or none.)
+bool on_its_side(const BRepExtrema_DistShapeShape& d, const TopoDS_Face& f, const gp_Pnt& p, const ShapeIMap* smooth)
 {
   const BRepAdaptor_Surface on(f, false);
   for (int i = 1; i <= d.NbSolution(); ++i)
@@ -214,8 +215,12 @@ bool on_its_side(const BRepExtrema_DistShapeShape& d, const TopoDS_Face& f, cons
     gp_Vec du, dv;
     on.D1(at.X(), at.Y(), q, du, dv);
     const gp_Vec n = f.Orientation() == TopAbs_REVERSED ? dv.Crossed(du) : du.Crossed(dv);
+    const bool   over = smooth != nullptr && d.SupportTypeShape2(i) == BRepExtrema_IsOnEdge && smooth->Contains(d.SupportOnShape2(i));
     if (n.Magnitude() < 1e-20 || w.Dot(n) <= 2e-2 * w.Magnitude() * n.Magnitude())
-      return true;
+    {
+      if (!over || w.Dot(n) <= -0.998 * w.Magnitude() * n.Magnitude())
+        return true;
+    }
   }
   return d.NbSolution() == 0;
 }
@@ -251,6 +256,7 @@ bool point_in(const TopoDS_Face& f, gp_Pnt& p, gp_Dir& n)
 // A kept face: its offset surface, the face's own parameters and those run on, the ways it closes.
 struct Kept
 {
+  const ShapeIMap* smooth = nullptr; // (outward: the edges two kept faces run on over smoothly)
   TopoDS_Face               face;
   occ::handle<Geom_Surface> base, off;
   double                    d;
@@ -468,7 +474,8 @@ bool fitted(Weld& w, const Kept* const K[2], const std::function<bool(double, Pt
       if (err > worst)
         worst = err;
       Pt x;
-      if (err > fit + 0.6 * std::max(pts[i].gap, pts[i + 1].gap))
+      // (Later on those near it too: a closer stretch beside a wide one of a circle pushes that over it, one after another.)
+      if (err > (round < 4 ? 1.0 : 0.3) * fit + 0.6 * std::max(pts[i].gap, pts[i + 1].gap))
       {
         if (!at(s, x))
           return why = "an offsets' common line not found", false;
@@ -3560,7 +3567,7 @@ bool left_closed(const std::vector<TopoDS_Shape>& removed, const std::vector<Top
     {
       work_steps(10);
       BRepExtrema_DistShapeShape d(v, K.face);
-      if (!d.IsDone() || d.NbSolution() < 1 || d.Value() >= least || !on_its_side(d, K.face, p))
+      if (!d.IsDone() || d.NbSolution() < 1 || d.Value() >= least || !on_its_side(d, K.face, p, K.smooth))
         continue;
       least = d.Value();
       mitre = inward.Contains(d.SupportOnShape2(1)) && !open_parts.Contains(d.SupportOnShape2(1));
@@ -3654,7 +3661,7 @@ bool too_thick(const std::vector<TopoDS_Shape>& cavity, const TopoDS_Shape& soli
           if (away > std::min(least, 1.5 * t) || least <= 1.02 * t)
             break;
           BRepExtrema_DistShapeShape dd(v, kept[k].face);
-          if (!dd.IsDone() || dd.NbSolution() < 1 || dd.Value() >= least || !on_its_side(dd, kept[k].face, q))
+          if (!dd.IsDone() || dd.NbSolution() < 1 || dd.Value() >= least || !on_its_side(dd, kept[k].face, q, kept[k].smooth))
             continue;
           least = dd.Value(), edge = inward.Contains(dd.SupportOnShape2(1)) || open_parts.Contains(dd.SupportOnShape2(1));
         }
@@ -3680,7 +3687,7 @@ bool too_thin(const std::vector<TopoDS_Shape>& cavity, const std::vector<Kept>& 
     if (Bnd_Box(q, q).Distance(boxes[k]) > enough || spread[k]->at_least(q) > enough || (!spread[k]->at.empty() && spread[k]->from(q) > enough))
       return {1e300, false};
     BRepExtrema_DistShapeShape dd(BRepBuilderAPI_MakeVertex(q).Vertex(), kept[k].face);
-    if (!dd.IsDone() || dd.NbSolution() == 0 || (dd.Value() < least && !on_its_side(dd, kept[k].face, q)))
+    if (!dd.IsDone() || dd.NbSolution() == 0 || (dd.Value() < least && !on_its_side(dd, kept[k].face, q, kept[k].smooth)))
       return {1e300, false};
     return {dd.Value(), open_parts.Contains(dd.SupportOnShape2(1))};
   };
@@ -4442,7 +4449,27 @@ static bool opening_sheets(const TopoDS_Shape& solid, const TopoDS_Face& f, doub
       r = std::min(std::abs(r0), std::abs(r1));
     }
     const double more = std::min(run / r, std::max(0.0, M_PI - 0.5 * (u1 - u0)));
-    u0 -= more, u1 += more;
+    // (Not past an end along which its neighbours run into it smoothly: the walls end in their rims there.)
+    ShapeAncMap  by;
+    TopExp::MapShapesAndAncestors(solid, TopAbs_EDGE, TopAbs_FACE, by);
+    bool         rims[2] = {false, false}, sharp[2] = {false, false};
+    for (TopExp_Explorer e(f, TopAbs_EDGE); e.More(); e.Next())
+    {
+      const TopoDS_Edge&              x = TopoDS::Edge(e.Current());
+      double                          a, b;
+      const occ::handle<Geom2d_Curve> c = BRep_Tool::CurveOnSurface(x, f, a, b);
+      const int                       i = by.FindIndex(x);
+      if (c.IsNull() || i == 0 || by(i).Extent() != 2 || std::abs(c->Value(a).X() - c->Value(b).X()) > 1e-6)
+        continue;
+      for (int k = 0; k < 2; ++k)
+        if (std::abs(c->Value(a).X() - (k == 0 ? u0 : u1)) < 1e-6)
+        {
+          double lo, hi;
+          normals_apart(x, TopoDS::Face(by(i).First()), TopoDS::Face(by(i).Last()), lo, hi);
+          (hi <= 1 ? rims : sharp)[k] = true;
+        }
+    }
+    u0 -= rims[0] && !sharp[0] ? 0 : more, u1 += rims[1] && !sharp[1] ? 0 : more;
     return u1 - u0 < 0.95 * M_PI ? add(u0, u1) : add(u0, 0.5 * (u0 + u1)) && add(0.5 * (u0 + u1), u1);
   }
   const bool ring = kind == GeomAbs_Torus && u1 - u0 > 2 * M_PI - 1e-6 && v1 - v0 < M_PI;
@@ -4803,6 +4830,11 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
             return o.face;
       return TopoDS_Face();
     });
+  if (space_around_walls(faces_kept, removed, t))
+    for (Kept& K : faces_kept)
+      K.smooth = &smooth;
+  // (How far a wall's rim beside the opening goes back past its edge: outward it would cut up the part there.)
+  const double back = space_around_walls(faces_kept, removed, t) ? 0.0137 * t : run;
   for (int i = 1; i <= ef.Extent(); ++i)
   {
     const TopoDS_Edge& e = TopoDS::Edge(ef.FindKey(i));
@@ -4939,7 +4971,7 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
                 w.Reverse();
               return true;
             },
-            s0 - more, s1 + more, -run, t, wall.face, {s0, s1})) // (past its ends straight on)
+            s0 - more, s1 + more, -back, t, wall.face, {s0, s1})) // (past its ends straight on)
         return why = "a wall from a smooth edge failed", broke_at({&K});
       // (Its way out: off the removed face.)
       {
@@ -4974,7 +5006,7 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
     {
       const Kept& K = faces_kept[(size_t)std::max(at[0], at[1])];
       bool        none;
-      if (!ring_at_opening(e, K.face, TopoDS::Face(at[0] >= 0 ? ef.FindFromIndex(i).Last() : ef.FindFromIndex(i).First()), run, t, sheets, none) && !none)
+      if (!ring_at_opening(e, K.face, TopoDS::Face(at[0] >= 0 ? ef.FindFromIndex(i).Last() : ef.FindFromIndex(i).First()), back, t, sheets, none) && !none)
         return why = "a smooth ring at the opening not round", broke_at({&K});
       continue;
     }
@@ -5256,7 +5288,7 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
         if (work_steps(10))
           return true;
         BRepExtrema_DistShapeShape dd(v, faces_kept[f].face);
-        if (near_one = dd.IsDone() && dd.NbSolution() > 0 && dd.Value() < t - 5e-6 && on_its_side(dd, faces_kept[f].face, q); near_one)
+        if (near_one = dd.IsDone() && dd.NbSolution() > 0 && dd.Value() < t - 5e-6 && on_its_side(dd, faces_kept[f].face, q, faces_kept[f].smooth); near_one)
           last_near = f;
       }
       if (near_one)
@@ -5428,7 +5460,7 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
         if (!dd.IsDone() || dd.NbSolution() < 1)
           return why = "a point's distance failed", false;
         const TopoDS_Shape on = dd.SupportOnShape2(1);
-        near_one              = dd.Value() < t - 1e-2 * eps && !open_parts.Contains(on) && on_its_side(dd, faces_kept[k].face, q);
+        near_one              = dd.Value() < t - 1e-2 * eps && !open_parts.Contains(on) && on_its_side(dd, faces_kept[k].face, q, faces_kept[k].smooth);
         close                 = close || dd.Value() < 1.01 * t;
         passed                = passed || (own && inward.Contains(on));
         side                  = side || (own && ended.Contains(on) && !on.IsSame(faces_kept[k].face));
