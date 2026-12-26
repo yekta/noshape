@@ -5255,6 +5255,25 @@ fn drawing_section_detail_views_and_annotations() {
     assert_eq!(e.param.as_deref(), Some("more_views[0]"), "{e:?}");
 }
 
+/// A line drawn from one circle to another ends where it was given on both, not a micrometre along them (core 12-26: a
+/// spoke's two lines rebuilt a hair apart left a face each).
+#[test]
+fn sketch_draw_ends_a_line_on_a_circle_where_it_was_given() {
+    let mut ctx = Ctx::new();
+    let path = scratch("line-on-circles.noshape");
+    call(&mut ctx, "document_create", json!({ "path": path.to_str().unwrap() }));
+    let sk = call(&mut ctx, "sketch_create", json!({ "plane": "plane:top" }))["sketch"].as_str().unwrap().to_string();
+    let at = |r: f64| [12.0, (r * r - 144.0f64).sqrt()];
+    let shapes = json!([{ "tool": "circle", "points": [[0, 0], [67, 0]] }, { "tool": "circle", "points": [[0, 0], [30, 0]] }, { "tool": "line", "points": [at(67.0), at(30.0)] }]);
+    call(&mut ctx, "sketch_draw", json!({ "sketch": sk, "shapes": shapes }));
+    let g = call(&mut ctx, "sketch_get", json!({ "sketch": sk }));
+    let line = g["entities"].as_array().unwrap().iter().find(|e| e["type"] == "line").unwrap();
+    for (end, r) in [("start", 67.0), ("end", 30.0)] {
+        let [x, y] = [0, 1].map(|i| line[end][i].as_f64().unwrap());
+        assert!((x - 12.0).hypot(y - at(r)[1]) < 1e-6, "{end}: {line}");
+    }
+}
+
 /// sketch_draw's inference takes a line to horizontal / vertical only when it is (c2-hunting-knife: the screen's 3°
 /// snapped a 2.2° blade edge flat and constrained it).
 #[test]

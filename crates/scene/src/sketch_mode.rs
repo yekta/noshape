@@ -8407,7 +8407,7 @@ impl SketchEditor {
                     };
                     let d = seen(q - at);
                     // (Landing where a click there does: ev1213-sketch-drag-line-end-1p5-outside-circle-rim s23.)
-                    let q = c.closest_on_chords(at).unwrap_or(q);
+                    let q = if self.exact_inference { q } else { c.closest_on_chords(at).unwrap_or(q) };
                     // (A rim as a drawn end takes it: live2 ev1213-sketch-drag-line-end-{1p5,2}-outside-circle-rim s23, an
                     // end dropped 6 px right of one lands on it, 8 px not; 4c55fbd4 7.2 px not.)
                     let on = match c {

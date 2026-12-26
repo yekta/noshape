@@ -43,7 +43,7 @@ pub struct InferenceContext {
     pub snap_radius: f64,
     /// Angular tolerance for horizontal/vertical/parallel/perpendicular hints.
     pub angle_tolerance: f64,
-    /// How near a point's x or y aligns with another's (None: the snap radius).
+    /// How near a point's x or y aligns with another's (None: the snap radius). Set for places given exactly, not clicked.
     #[serde(default)]
     pub align_radius: Option<f64>,
     /// Entities to ignore (the geometry being created or dragged).
@@ -538,8 +538,9 @@ pub fn infer(sk: &Sketch, cursor: DVec2, ctx: &InferenceContext) -> Vec<Inferenc
                     _ => c.closest(cursor).1,
                 };
                 if curve_in_reach(&c, cursor, ctx.screen.as_ref(), r) {
-                    // (A circle's: where live's chords have it.)
-                    out.push(Inference { kind: InferenceKind::OnCurve, position: c.closest_on_chords(cursor).unwrap_or(q), entity: Some(e.id), reference: None, constraints: vec![AutoConstraint::OnCurve(e.id)], distance: seen(q - cursor), priority: 3 });
+                    // (A circle's: where live's chords have it; a place given exactly stays.)
+                    let on = if ctx.align_radius.is_some() { q } else { c.closest_on_chords(cursor).unwrap_or(q) };
+                    out.push(Inference { kind: InferenceKind::OnCurve, position: on, entity: Some(e.id), reference: None, constraints: vec![AutoConstraint::OnCurve(e.id)], distance: seen(q - cursor), priority: 3 });
                 }
             }
         }
