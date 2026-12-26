@@ -627,6 +627,7 @@ pub const MENUS: &[(&str, Cover)] = &[
     ("partStudio:View normal to section plane", Op("view_camera")),
     ("partStudio:Visibility conditions…", Op("config_visibility")),
     ("partStudio:Zoom to fit", Op("view_camera")),
+    ("partStudio:Workspace precision", Op("sketch_dimension_options")),
     ("partStudio:Zoom to selection", Op("view_camera")),
     ("partStudio:sk-dim-delete", Op("sketch_delete")),
     ("partStudio:sk-dim-driving", Op("sketch_dimension_options")),
