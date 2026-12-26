@@ -853,7 +853,8 @@ fn pick(doc: Entity<DocModel>, spec: PickSpec, window: &mut Window, cx: &mut App
                             .text_size(px(13.))
                             .text_color(pal.text)
                             .cursor_pointer()
-                            .hover(|d| d.bg(pal.panel_hover))
+                            .when(!noshape_ui::floating(), |d| d.hover(|d| d.bg(pal.panel_hover)))
+                            .map(noshape_ui::foot_item)
                             .child(gpui_kit::component::Icon::empty().data(GLYPH_UPLOAD).size(px(13.)))
                             .child("Import…")
                             .on_click(move |_, window, cx| {

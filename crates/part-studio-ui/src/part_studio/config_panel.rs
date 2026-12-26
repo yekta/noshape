@@ -571,7 +571,7 @@ impl PartStudioView {
                             .into_any_element()
                     })
                     // Appearances: "Add face appearance" at the title's right (live).
-                    .when(panel == RightPanel::Appearance, |d| d.child(div().absolute().right(px(10.)).top(px(2.)).child(self.render_add_face_appearance(cx)))),
+                    .when(panel == RightPanel::Appearance, |d| d.child(div().absolute().right(px(noshape_ui::corner_room(10.))).top(px(noshape_ui::corner_room(2.))).child(self.render_add_face_appearance(cx)))),
                 )
                 // Its rows take the keyboard on a right press, as live's focusable rows (`panel_row_focus`, tracked off
                 // the rows: a left click in the panel takes no focus).

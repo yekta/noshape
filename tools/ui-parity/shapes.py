@@ -15,6 +15,8 @@ def read(path):
     boxes, shadows, window = [], [], (0, 0)
     for line in open(path):
         kind, *n = line.split()
+        if kind == "i":
+            continue
         n = [float(v) for v in n]
         if kind == "w":
             if n[0] * n[1] > window[0] * window[1]:

@@ -1,3 +1,4 @@
+use crate::split::{Whole, held, whole};
 use crate::{line, paint, t};
 pub use gpui_kit::component::button::Button;
 use gpui_kit::component::Disableable as _;
@@ -191,7 +192,10 @@ pub fn sketch_split_tool_button(id: impl Into<ElementId>, icon: impl IntoElement
 
 fn split_tool(id: impl Into<ElementId>, icon: impl IntoElement, state: State, on_hover: Color) -> Button {
     let t = t();
-    let tool = tool_with(id, state, on_hover).w(px(t.size.control)).rounded(px(0.)).rounded_l(px(t.radius.control));
+    let fills = fills(Kind::Ghost);
+    // Under the pointer the tool's fill is its group's.
+    let hover = if crate::floating() { fills.idle } else { t.state.hover };
+    let tool = sunken_while_on(filled(id, Kind::Ghost, state, on_hover, Fills { hover, ..fills }), state).w(px(t.size.control)).rounded(px(0.)).rounded_l(px(t.radius.control));
     // A picked tool is a whole shape of its own; its arrow has no fill to join.
     let tool = if crate::floating() && state == State::On { tool.rounded(px(t.radius.control)) } else { tool };
     tool.child(icon_of(icon, state))
@@ -200,8 +204,8 @@ fn split_tool(id: impl Into<ElementId>, icon: impl IntoElement, state: State, on
 /// The arrow beside a split tool.
 pub fn tool_caret(id: impl Into<ElementId>, arrow: impl IntoElement, state: State) -> Button {
     let t = t();
-    // Classic's arrow keeps its group's fill under the pointer and while it is held.
-    let hover = if crate::floating() { t.state.hover } else { t.tool.arrow };
+    // The arrow keeps its group's fill under the pointer; Classic's lays its own over it.
+    let hover = if crate::floating() { fills(Kind::Ghost).idle } else { t.tool.arrow };
     sunken_while_on(filled(id, Kind::Ghost, state, t.tool.on_hover, Fills { hover, pressed: t.tool.arrow, ..fills(Kind::Ghost) }), state)
         .w(px(t.size.icon))
         .rounded(px(0.))
@@ -231,15 +235,19 @@ pub fn split_box<E: Styled>(button: E) -> E {
     if crate::floating() { button.border_0() } else { button }
 }
 
-/// A split tool: pointing at either half shows that they belong together, the arrow a little darker.
+/// A split tool: pointing at either half shows that they belong together, the arrow a little darker. In the new look they
+/// stay so while the arrow's menu is open.
 pub fn tool_group(name: impl Into<SharedString>, tool: impl IntoElement, caret: impl IntoElement) -> Div {
     let t = t();
     let name: SharedString = name.into();
     let radius = px(t.radius.control);
     let (hover, arrow) = (paint(t.state.hover), paint(t.tool.arrow));
+    let place = Whole::default();
+    let held = |first, color| crate::floating().then(|| held(first, color, radius, &place));
     line(0.)
         .flex_none()
         .group(name.clone())
-        .child(div().rounded_l(radius).group_hover(name.clone(), move |d| d.bg(hover)).child(tool))
-        .child(div().rounded_r(radius).group_hover(name, move |d| d.bg(arrow)).child(caret))
+        .children(crate::floating().then(|| whole(&place)))
+        .child(div().relative().rounded_l(radius).group_hover(name.clone(), move |d| d.bg(hover)).children(held(true, t.state.hover)).child(tool))
+        .child(div().relative().rounded_r(radius).group_hover(name, move |d| d.bg(arrow)).children(held(false, t.tool.arrow)).child(caret))
 }

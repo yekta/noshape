@@ -926,7 +926,9 @@ impl RenderOnce for ChoiceButton {
         let id = ElementId::from((button, "list"));
         let open = dropdown_open(&id.to_string(), cx);
         let list = self.list;
-        open_by(self.button.selected(open), id, self.look, self.before, move |m, window, cx| list(m, window, cx))
+        // A split tool lights up whole by itself (`noshape_ui::tool_group`).
+        let whole = noshape_ui::floating() && matches!(self.look, ListLook::Tools);
+        open_by(self.button.selected(open && !whole), id, self.look, self.before, move |m, window, cx| list(m, window, cx))
     }
 }
 

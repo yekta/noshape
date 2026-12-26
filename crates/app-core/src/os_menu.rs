@@ -1239,9 +1239,11 @@ fn place(mut position: Point<Pixels>, anchor: Anchor, button: Option<Bounds<Pixe
     }
     let sub = cx.subscribe(&menu, |_, _: &DismissEvent, cx| {
         cx.default_global::<OsMenuHost>().0 = None;
+        noshape_ui::menu_gone(cx);
         gpui_kit::base::GlobalState::set_menu_holds_keyboard(cx, false);
         cx.refresh_windows();
     });
+    noshape_ui::menu_opened_by(button, window, cx);
     // The canvas's own cursor (the selection count) gives way to the arrow (CURSOR-COUNT-UNDER-MENU).
     crate::cursor::reset(window, cx);
     let prev = window.focused(cx);

@@ -840,6 +840,25 @@ pub struct Hitbox {
     pub content_mask: ContentMask<Pixels>,
     /// Flags that specify hitbox behavior.
     pub behavior: HitboxBehavior,
+    /// NOSHAPE PATCH (agent design): the item a press here goes to, in debug builds, for the UI script's list of shapes.
+    #[cfg(debug_assertions)]
+    pub item: Option<PressedItem>,
+}
+
+/// NOSHAPE PATCH (agent design): an element with a click or press of its own.
+#[cfg(debug_assertions)]
+#[derive(Clone, Debug)]
+pub struct PressedItem {
+    /// Its place as laid out, without the room its hit area reaches beyond it.
+    pub drawn: Bounds<Pixels>,
+    /// How far inside it draws its fill.
+    pub inset: Point<Pixels>,
+    /// It takes whole clicks (not only the press).
+    pub clicks: bool,
+    /// Its id.
+    pub id: Option<ElementId>,
+    /// Where the code makes it.
+    pub made: Option<&'static std::panic::Location<'static>>,
 }
 
 impl Hitbox {
@@ -5641,9 +5660,26 @@ impl Window {
             bounds,
             content_mask,
             behavior,
+            #[cfg(debug_assertions)]
+            item: None,
         };
         self.next_frame.hitboxes.push(hitbox.clone());
         hitbox
+    }
+
+    /// NOSHAPE PATCH (agent design): names the item of the hitbox inserted last.
+    #[cfg(debug_assertions)]
+    pub(crate) fn name_last_hitbox(&mut self, item: PressedItem) {
+        if let Some(hitbox) = self.next_frame.hitboxes.last_mut() {
+            hitbox.item = Some(item);
+        }
+    }
+
+    /// NOSHAPE PATCH (agent design): the items of the most recently rendered frame that take a click or a press.
+    #[cfg(debug_assertions)]
+    pub fn pressed_items(&self) -> Vec<(PressedItem, Bounds<Pixels>)> {
+        let hitboxes = self.rendered_frame.hitboxes.iter();
+        hitboxes.filter_map(|h| Some((h.item.clone()?, h.content_mask.bounds))).collect()
     }
 
     /// Set a hitbox which will act as a control area of the platform window.
