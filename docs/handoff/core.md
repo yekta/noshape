@@ -1,6 +1,6 @@
 # core: state
 
-(12-26 14:54; written by core)
+(12-26 15:09; written by core)
 
 ## Now (logs in /root/core-scratch/p47, units core-<name>; a waiter: wait.sh <unit> <log>)
 Order for the 05:00 cut, queued by 23:00: session fix and rail fix (queued: 622be108 from core-sess, 9ec1d92b74 from core-rail), then the ue470 fillet, the swallowed chamfer, the copies.
@@ -9,9 +9,15 @@ Order for the 05:00 cut, queued by 23:00: session fix and rail fix (queued: 622b
   ("## U1 DONE"; case.py: both ends at R12 must give -2463.287 mm3, volumes and faces of v and u beside each other).
   Lead: the change only turns an Error into Ok, so check every one that changes (closed body, both rounds at full radius, no other face gone) and send the lead document, feature, volume before and after. 65 fillet / chamfer Errors stand in 14 of
   the 221 documents (core-keep/ss/u/fails.py lists them). Lands without asking when that's right.
-- **Swallowed chamfer: shapes (195 documents, 0 differ) and times (0 slower) green; parity NOT yet.** The sums were 16467 without and 16196 with it. Cause: the test reads tests/parity-models/unscored.json from the folder it was built in and goes on
-  silently without it (parity.rs:2618); agents/core-sess is gone from ymini2. Two whole runs without it and one with it (.pv.sh) start core-w3's ticket: w3.log, "## PV DONE". **Queue only if the lines agree** (lead), not after 23:00.
-  Branch core-swal-land (worktree core-swal) stands on both queued fixes: run core-scratch/p47/swal.sh in the background, it waits for them on main, rebases to one commit and lands. It was stopped on purpose; don't start it before the lines agree.
+- **e1.log now ends with a list "# changed features"** (ss/u/chk.py: every feature with another status, its parts before and after with valid, faces gone, new faces with radius and area): the Error to Ok list for the lead, who waits for it.
+- **Swallowed chamfer: parity's cause is known** (told the lead 15:05). The side without it didn't find tests/parity-models/unscored.json (its build folder was gone) and scored the eight models that list leaves out: 271 more in the sum. Outside
+  those eight only times differ. The one model line that seemed to move, c2-cov2-isocline-query-tag, is 16 of 16 on both sides: my filter drops lines that name slowest features, and on one side it named none.
+  **What decides it:** the same ymini ticket goes on after ue470 with the final code, c = v + core-swal-land's direct.rs: v's parity again (v2) and c's, "## C PARITY DONE", then times and shapes, "## C DONE" (all in e1.log; core-keep/ss/c/app.sh).
+  Lines of v, v2 and c alike, 0 slower, 0 shapes differ: start core-scratch/p47/swal.sh in the background (needs both fixes on main), without asking, by 23:00. v and v2 unlike: name the models; the same ones moving alike on c is noise.
+  Compare within one host only. When ymini has the complete set, take .pv.sh out of my waiting ymini2 ticket (first line of .w2.sh in agents/core-mface/src); if ymini2 is first, take the c part out of ymini's.
+- **The list is built into the test program** (include_str!, branch core-parity-lists, worktree core-plist; land log p47/plist-land.log). Older logs checked: of the parity logs of the last 8 days still kept on the hosts (97) and here, only this
+  run and one base run of mine of 12-24 (tmp/core-s4 DB) scored those models. No landing hung on it: the fault only adds the eight on one side. v0.4.117's sums were 16184 on both sides, so without it.
+- 20:30: write to the lead if the ymini2 ticket (78986) hasn't started.
 - **Copies:** the rest of w3.log (w against t, "## W2 DONE w t"), and o1.log (the write test's six parts on spark; the_block_it passed). Then squash 62338b5d0d + fc34b380de + 310d88ea81 (parked/core-sess).
 - **Steps of all 844 faces:** after that ticket, m.log ("## M DONE docs"): set OFFSET_WORK and SLAB_WORK well above what any good result takes, send the lead the limits with that most.
 - c2 (spark): the sections test passes with the fix; the same on main's code must fail (write to bool only if it doesn't), then the model tests of the chamfer, distance one and the slanted plane.
