@@ -988,7 +988,7 @@ fn a_round_beside_a_boss_stops_at_its_wall_as_live() {
                     let (st, msg, v) = status(&mut t, f);
                     let r = t.regen();
                     let body = &r.context.bodies[0].shape;
-                    let got = (body.faces().len(), body.edges().len());
+                    let got = (body.faces().len(), body.edge_count());
                     if st != FeatureStatus::Ok || got != (want.0, want.1) || (v - want.2).abs() > 0.05 || !body.is_valid() {
                         bad.push(format!("{plate}, down {down}, side {y}, propagation {propagate}: {st:?} {msg:?} {got:?} {v:.4} mm3, valid {}, not {want:?}", body.is_valid()));
                     }
