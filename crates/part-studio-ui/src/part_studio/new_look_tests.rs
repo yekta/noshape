@@ -222,9 +222,9 @@ fn a_tall_dialog_ends_above_the_tab_bar(cx: &mut TestAppContext) {
     let room = whole - px(100.);
     let low = f32::from(room) + noshape_ui::t().shell.tabs;
     assert_eq!(end(cx, low).round(), room.round(), "a window 100 px too low for the dialog cuts it above the tabs");
-    super::super::behaviors::set_feature_dialog_pos(point(px(300.), px(3.)));
+    crate::part_studio::behaviors::set_feature_dialog_pos(point(px(300.), px(3.)));
     let moved = end(cx, low);
-    super::super::behaviors::reset_feature_dialog_pos();
+    crate::part_studio::behaviors::reset_feature_dialog_pos();
     assert!(moved <= room + px(3.5), "dragged aside it is as tall: to {moved:?} of {room:?}");
 }
 
