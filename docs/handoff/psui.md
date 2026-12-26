@@ -30,7 +30,17 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (12-26 02:25)
+## NOW (12-26 02:55)
+
+**02:55, what changed since 02:25 (this goes before what stands below):**
+- **Runs:** balloon3 (ymini, psui-uf3's copy, branch psui-balloon) still waits for its slot. prelit (ymini2) runs: the triad tests, app-core rc 0; assembly-ui red only on my pattern test (metres taken for millimetres, mended); part-studio-ui, drawing-ui, clippy to come. Unit psui-clean2 then deletes ymini2's agents/psui-undo/target. **prelit2** (unit psui-prelit2, prelit2.log) starts on ymini when balloon3 has ended, from worktree psui-undo: don't switch its branch before.
+- **psui-prelit, on main 89d64c057b:** d07a8ac8b4 the pattern's copy test (asm42), ea19bbb708 a small crossing box leaves edges just beyond it (boxout-ps s34, live 7 / ours 9; also alone as branch psui-box), 7927add0f2 press before the arrow lights, its test now with a glide in from over the part (qa's 4 misses). Green: land the first two by cherry-pick; 7927add0f2 waits for live2's take.
+- **psui-boxplane** (7023e589e2, the lost click only on a plane's square): NOT to land as it is. live2's hm1225-longclick t1, still playing at 02:48, box held 650 ms outside a sketch, then a click on a face: lost at top-b, front-a, front-b and also over the block's face (face-a, face-b); kept at top-a (30, -55, 0) and off-a. In a sketch a part's face keeps the click (skasm: `model_face_at(..).is_none()`, on b11). Read t1 whole, t2 and live2's summary first.
+- **psui-balloon:** the ordinate's sideways rule was already right; its test now has the combined pull and the zero's value (fbd2bef0cb, a fixup, copied to ymini).
+- **qa's loop on 5f8c9be3 (spark, loop-main5f8c9be3/out):** sectiondrag, sectline2 t1, detail3, feel-bracket, patseed-d t3 and asm-dialoghover t2 match; the matches are out of r1.lst (124 left; the old list is r1.lst.0254). defbox s153 is a sketch's (skasm). holecall-plane s92 is live's remembered Hole: live2 asked for a seed (relay 02:53).
+- ENCLOSE-ERRORS-AND-EDIT: s29 is read before live's entries were in (s38, the same double-click: 6, as ours); "Edit sketches" (bs146-suppress) is built and tested. fv51, en60, mistake-linear-...-no-reapply added to r1.lst.
+- psui-reach merges into main without a conflict.
+
 
 **FIRST: read the two Mac runs** (balloon3.log on ymini, prelit.log on ymini2; units psui-balloon3 and psui-prelit; both copies got the newer commits by rsync and a touched `vendor` while they waited).
 **DRW-SECTMID-CLICK: found and written, on psui-balloon (last commit), waits for balloon3.** The click is right: live selects the cutting line too (s32, both takes). Live draws a selected cutting line or detail circle tan while the pointer is on it and orange once it's gone, and its reader goes by the colour, so s30, s52 and s74 read empty (as detaillink s21, s31; release off the line: EDGE at once). Ours had it wrong the other way round: the line stayed tan with the pointer gone, the circle orange under it. Shown as a miss since de3eca4e56, which began to name the selected line.
