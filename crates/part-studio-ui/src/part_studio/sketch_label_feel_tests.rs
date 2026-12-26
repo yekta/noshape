@@ -737,3 +737,51 @@ fn a_drag_from_the_rim_round_a_dimensions_value_draws_a_box(cx: &mut TestAppCont
     super::sketch_box::drag(cx, window, &view, &pointer, middle + DVec2::new(0.0, 8.0), middle + DVec2::new(40.0, 48.0));
     assert_ne!(state(cx).2, placed, "a drag from the value moves it");
 }
+
+/// Live tr185-dim-line: Transform's square 15 px above a length's middle, in the rim round its value, is dragged and
+/// moves the line; no box is drawn.
+#[gpui::test]
+fn transforms_square_over_a_dimensions_value_drags(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    let (window, view) = sketch_with(cx, "value-under-square", Tool::Line);
+    cx.update(|cx| view.read(cx).viewport.clone()).update(cx, |vp, cx| {
+        vp.camera.set_view(noshape_render::StandardView::Top);
+        vp.request_frame(cx);
+    });
+    draw(cx, window);
+    click(cx, window, &view, (500., 400.));
+    click(cx, window, &view, (700., 400.));
+    keys(cx, window, &["escape", "escape"]);
+    let line = cx.update(|cx| view.read(cx).sketch_data(cx).unwrap().sketch.entities().find(|e| e.kind() == noshape_sketch::EntityKind::Line).map(|e| e.id).unwrap());
+    let transform = |cx: &mut TestAppContext| {
+        cx.update(|cx| view.update(cx, |v, _| v.sketch.as_mut().unwrap().selection = vec![line]));
+        sketch_in_tool(cx, window, view.clone(), Tool::Transform);
+        draw(cx, window);
+        let q = cx.update(|cx| {
+            let v = view.read(cx);
+            let d = v.sketch_data(cx).unwrap();
+            v.sketch.as_ref().unwrap().pattern_handles(&d.sketch).into_iter().find(|x| x.0 == crate::sketch_mode::PatternHandle::Move).map(|x| x.1).expect("the square")
+        });
+        on_screen(cx, &view, q)
+    };
+    let square = transform(cx);
+    keys(cx, window, &["escape", "escape"]);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(Tool::Dimension, w, cx))).unwrap();
+    draw(cx, window);
+    click(cx, window, &view, (600., 400.));
+    click(cx, window, &view, (square.x, square.y + 15.0));
+    keys(cx, window, &["enter", "escape", "escape"]);
+    let square = transform(cx);
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let off = label_at(cx, &view).expect("the length's value") - square;
+    assert!(off.x.abs() < 4.0 && (off.y - 15.0).abs() < 4.0, "the value under the square: {off}");
+    let pointer = Pointer::new(cx, window, &view);
+    super::sketch_box::drag(cx, window, &view, &pointer, square, square + DVec2::new(60.0, -30.0));
+    let (moved, selection) = cx.update(|cx| {
+        let v = view.read(cx);
+        let ed = v.sketch.as_ref().unwrap();
+        (ed.xf_offset / ed.world_per_px, ed.selection.clone())
+    });
+    assert!((moved - DVec2::new(60.0, 30.0)).length() < 6.0 && selection == vec![line], "{moved} {selection:?}");
+}

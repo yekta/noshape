@@ -6579,6 +6579,10 @@ impl PartStudioView {
         let end_past_plate = |q: &DVec2| {
             vp.project(ed.frame.to_world(*q)).is_some_and(|q| (q - centre).abs().cmpge(plate - 0.5).any() && (q - pixel).abs().max_element() <= square)
         };
+        // Transform's or a pattern's handle is over the value (live tr185-dim-line: the square 15 px above a length's middle).
+        if ed.handle_at(&data.sketch, cursor).is_some() {
+            return true;
+        }
         // Only a curve that lights there takes the pointer: with no tool one in the pick square, 7 px off across a slanted
         // one, 5 or 6 off a level one.
         let lights = |e| {
