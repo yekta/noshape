@@ -99,7 +99,7 @@ impl PartStudioView {
         let me = self.doc.read(cx).session.path.clone();
         let menu_list = |id: &'static str, items: Vec<String>, current: usize, pick: fn(&mut PartStudioView, usize), cx: &mut Context<Self>| {
             // Deferred: the rows below would paint over it.
-            let list = v_flex().id(id).occlude().min_w(px(160.)).py(noshape_ui::spaced(4.)).bg(noshape_ui::role::surface_panel()).border_1().border_color(pal.border).shadow_md().map(noshape_ui::page_menu).children(items.into_iter().enumerate().map(|(i, t)| {
+            let list = v_flex().id(id).occlude().min_w(px(160.)).py(noshape_ui::spaced(4.)).bg(noshape_ui::role::surface_panel()).border_1().border_color(pal.border).shadow(noshape_ui::menu_shadow()).map(noshape_ui::page_menu).children(items.into_iter().enumerate().map(|(i, t)| {
                 div()
                     .id(SharedString::from(format!("{id}-{i}")))
                     .px(noshape_ui::spaced(10.))

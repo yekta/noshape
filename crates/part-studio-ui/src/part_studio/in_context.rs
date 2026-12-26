@@ -407,7 +407,7 @@ impl PartStudioView {
                             .ml(noshape_ui::spaced(7.5))
                             .mr(noshape_ui::spaced(4.5))
                             .size(noshape_ui::xs(20.))
-                            .opacity(0.5).map(noshape_ui::page_cancel_box)
+                            .opacity(noshape_ui::whole(0.5)).map(noshape_ui::page_cancel_box)
                             .cursor_pointer()
                             .tooltip(crate::ui::tooltip("Exit context"))
                             // Bootstrap `btn-close` (live 551: an 11 px ✕).
@@ -459,7 +459,7 @@ impl PartStudioView {
                                     .border_1()
                                     .border_color(rgb(0x888888))
                                     .bg(noshape_ui::role::surface_panel())
-                                    .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.6), offset: point(px(0.), px(0.)), blur_radius: px(3.), spread_radius: px(0.), inset: false }]),
+                                    .shadow(noshape_ui::control_shadow(0., 3., 0.6)),
                                 5.,
                             ))
                             .on_mouse_down(MouseButton::Left, cx.listener(move |this, ev: &MouseDownEvent, _, cx| set_slider(this, ev.position.x, cx)))
@@ -763,7 +763,7 @@ impl PartStudioView {
                         .border_color(noshape_ui::rule(noshape_ui::role::border_subtle()))
                         .map(noshape_ui::list_header)
                         .child(noshape_ui::header_name(div(), 0., 13., noshape_ui::medium()).text_color(noshape_ui::role::text_primary()).child("Hide/show context instances"))
-                        .child(div().id("hs-close").size(noshape_ui::sm(28.)).flex().items_center().justify_center().opacity(0.5).map(noshape_ui::page_cancel_box).cursor_pointer().child(noshape_ui::cancel_sign(crate::assets::icon("panel-close", 20., cx))).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                        .child(div().id("hs-close").size(noshape_ui::sm(28.)).flex().items_center().justify_center().opacity(noshape_ui::whole(0.5)).map(noshape_ui::page_cancel_box).cursor_pointer().child(noshape_ui::cancel_sign(crate::assets::icon("panel-close", 20., cx))).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                             if let Some(c) = &mut this.ui.in_context {
                                 c.hide_show_open = false;
                             }

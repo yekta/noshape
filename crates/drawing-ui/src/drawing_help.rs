@@ -444,7 +444,7 @@ impl DrawingEditor {
         let border = gpui_kit::rgb(0xc9cccf);
         let title = div().h(noshape_ui::md(25.)).px(noshape_ui::spaced(8.)).flex().items_center().bg(noshape_ui::head_fill(gpui_kit::rgb(0xcfdbe5))).border_b_1().border_color(noshape_ui::rule(gpui_kit::rgb(0xebebeb))).font_weight(noshape_ui::bold()).map(noshape_ui::help_name).child(name);
         let steps = h.steps.iter().enumerate().map(|(i, s)| h_flex().w_full().items_start().child(div().w(px(24.)).flex_none().flex().justify_end().pr(noshape_ui::spaced(4.)).child(format!("{}.", i + 1))).child(div().flex_1().min_w_0().whitespace_normal().child(*s)));
-        let body = v_flex().w_full().px(noshape_ui::spaced(8.)).py(noshape_ui::spaced(6.)).line_height(px(17.)).whitespace_normal().when(!h.intro.is_empty(), |d| d.child(h.intro)).children(steps);
+        let body = v_flex().w_full().px(noshape_ui::spaced(8.)).py(noshape_ui::spaced(6.)).line_height(noshape_ui::text_line(17.)).whitespace_normal().when(!h.intro.is_empty(), |d| d.child(h.intro)).children(steps);
         Some(
             div()
                 .absolute()
@@ -457,7 +457,7 @@ impl DrawingEditor {
                 .border_color(border)
                 .rounded(px(noshape_ui::t().radius.popup))
                 .overflow_hidden()
-                .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(5.)), blur_radius: px(10.), spread_radius: px(0.), inset: false }])
+                .shadow(noshape_ui::dialog_shadow(5., 10., 0.2))
                 .map(noshape_ui::page_card)
                 .text_size(noshape_ui::text_step(12.))
                 .text_color(noshape_ui::role::text_primary())

@@ -302,7 +302,7 @@ impl PartStudioView {
                 .right(px(0.))
                 .map(noshape_ui::beside_pane)
                 .bg(noshape_ui::role::surface_panel())
-                .shadow_md()
+                .shadow(noshape_ui::menu_shadow())
                 .map(noshape_ui::input_popup)
                 .text_color(pal.text)
                 // Enter commits; Esc leaves the dialog open (live).

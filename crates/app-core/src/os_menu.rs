@@ -925,7 +925,7 @@ impl Render for OsMenu {
                     noshape_ui::menu_row_box(div().id(id), text_x, right)
                         .map(|d| crate::ui_script::mark(d, || format!("menu:{menu_label}")))
                         .debug_selector(|| format!("menu:{menu_label}"))
-                        .when(wraps, |d| d.min_h(px(row_h)).py(noshape_ui::spaced(2.)).line_height(px(18.)))
+                        .when(wraps, |d| d.min_h(px(row_h)).py(noshape_ui::spaced(2.)).line_height(noshape_ui::text_line(18.)))
                         .when(!wraps, |d| d.h(px(row_h)).whitespace_nowrap())
                         .when(choices || tools, |d| d.rounded(choice_corner))
                         .text_size(px(text_sz))
@@ -1120,7 +1120,7 @@ impl Render for OsMenu {
             // lists; live ui-sm4-5f: "Butt joint - Direction 1" past its cell).
             .when_some(select, |d, w| if truncate { d.w(px(w)) } else { d.min_w(px(w)) }.rounded_none().p_0())
             // 0 5px 10px rgba(0,0,0,.2).
-            .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(5.)), blur_radius: px(10.), spread_radius: px(0.), inset: false }])
+            .shadow(noshape_ui::dialog_shadow(5., 10., 0.2))
             .when(documents, |d| d.shadow(Vec::new()).py(noshape_ui::spaced(1.)))
             .when(native, |d| d.shadow(Vec::new()).py(noshape_ui::spaced(1.)).border_color(gpui_kit::rgb_static(if noshape_scene::palette::is_dark() { 0x858585 } else { 0x767676 })))
             .when(choices, |d| d.border_0().popover_style(cx).p_1().gap_y_0p5().min_w(px(128.)))

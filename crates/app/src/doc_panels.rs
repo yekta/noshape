@@ -33,7 +33,7 @@ fn panel_header(title: &'static str) -> Div {
         .border_b_1()
         .border_color(noshape_ui::rule(noshape_ui::role::border_subtle()))
         .map(noshape_ui::side_header)
-        .child(div().flex_1().text_size(noshape_ui::text_step(14.)).line_height(px(21.)).font_weight(noshape_ui::bold()).text_color(pal.text).child(title))
+        .child(div().flex_1().text_size(noshape_ui::text_step(14.)).line_height(noshape_ui::text_line(21.)).font_weight(noshape_ui::bold()).text_color(pal.text).child(title))
 }
 
 /// A 20 px header icon with a tooltip.
@@ -63,7 +63,7 @@ fn panel_footer(help: &'static str, cx: &App) -> Div {
                 .id("panel-help")
                 .size(px(14.))
                 .mr(noshape_ui::spaced(3.))
-                .opacity(0.8)
+                .opacity(noshape_ui::whole(0.8))
                 .cursor_pointer()
                 .child(crate::assets::icon("help-filled", 14., cx))
                 .on_click(move |_, _, cx| noshape_app_core::help::open(help, cx)),
@@ -119,7 +119,7 @@ impl Render for NotesPanel {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let pal = p();
         let link = |id: &'static str, label: &'static str| {
-            div().id(id).map(|d| noshape_app_core::ui_script::mark(d, move || format!("button:Notes › {label}"))).text_size(noshape_ui::text_step(14.)).line_height(px(21.)).text_color(gpui_kit::rgb(0x094174)).cursor_pointer().hover(|d| d.underline()).child(label)
+            div().id(id).map(|d| noshape_app_core::ui_script::mark(d, move || format!("button:Notes › {label}"))).text_size(noshape_ui::text_step(14.)).line_height(noshape_ui::text_line(21.)).text_color(gpui_kit::rgb(0x094174)).cursor_pointer().hover(|d| d.underline()).child(label)
         };
         let close = header_icon("notes-close", "close", "Close").on_click(cx.listener(|_, _, _, cx| cx.emit(ClosePanel)));
         let header = match &self.editor {
@@ -162,7 +162,7 @@ impl Render for NotesPanel {
                             .left(px(15.))
                             .right(px(15.))
                             .text_size(noshape_ui::text_step(13.33))
-                            .line_height(px(21.))
+                            .line_height(noshape_ui::text_line(21.))
                             .text_color(noshape_ui::role::text_secondary())
                             .child("Add a description for your document, instructions, or notes for your collaborators here. This area supports Markdown."),
                     )
@@ -173,7 +173,7 @@ impl Render for NotesPanel {
                 .items_center()
                 .gap(px(noshape_ui::empty_gap(20.)))
                 .child(crate::ui::empty_art("notes-empty", svg().path(crate::assets::icon_path("notes-empty")).size(px(140.)).text_color(if gpui_kit::hex_theme_active() { crate::theme::p().illustration } else { gpui_kit::rgb(0xebebeb) })))
-                .child(noshape_ui::empty_text(div().text_size(noshape_ui::text_step(14.67)).line_height(px(22.)).text_color(pal.text_muted)).child("Instructions, description, or notes for this document"))
+                .child(noshape_ui::empty_text(div().text_size(noshape_ui::text_step(14.67)).line_height(noshape_ui::text_line(22.)).text_color(pal.text_muted)).child("Instructions, description, or notes for this document"))
                 .into_any_element(),
             None => markdown(&self.notes).into_any_element(),
         };
@@ -199,7 +199,7 @@ pub(crate) fn markdown(src: &str) -> Div {
         }
         let text = para.join(" ");
         para.clear();
-        out.child(div().text_size(noshape_ui::text_step(14.)).line_height(px(21.)).child(inline(&text)))
+        out.child(div().text_size(noshape_ui::text_step(14.)).line_height(noshape_ui::text_line(21.)).child(inline(&text)))
     };
     for line in src.lines() {
         let t = line.trim_end();
@@ -213,10 +213,10 @@ pub(crate) fn markdown(src: &str) -> Div {
             out = out.child(div().text_size(px(size)).font_weight(noshape_ui::bold()).child(inline(&t[m.len()..])));
         } else if let Some(rest) = bullet {
             out = flush(out, &mut para);
-            out = out.child(h_flex().items_start().gap(noshape_ui::spaced(8.)).pl(noshape_ui::spaced(10.)).text_size(noshape_ui::text_step(14.)).line_height(px(21.)).child("•").child(div().flex_1().min_w_0().child(inline(rest))));
+            out = out.child(h_flex().items_start().gap(noshape_ui::spaced(8.)).pl(noshape_ui::spaced(10.)).text_size(noshape_ui::text_step(14.)).line_height(noshape_ui::text_line(21.)).child("•").child(div().flex_1().min_w_0().child(inline(rest))));
         } else if let Some((n, rest)) = numbered {
             out = flush(out, &mut para);
-            out = out.child(h_flex().items_start().gap(noshape_ui::spaced(8.)).pl(noshape_ui::spaced(10.)).text_size(noshape_ui::text_step(14.)).line_height(px(21.)).child(format!("{n}.")).child(div().flex_1().min_w_0().child(inline(rest))));
+            out = out.child(h_flex().items_start().gap(noshape_ui::spaced(8.)).pl(noshape_ui::spaced(10.)).text_size(noshape_ui::text_step(14.)).line_height(noshape_ui::text_line(21.)).child(format!("{n}.")).child(div().flex_1().min_w_0().child(inline(rest))));
         } else {
             para.push(t.trim().to_string());
         }
@@ -314,7 +314,7 @@ impl PerformancePanel {
                     .cursor_pointer()
                     .child(div().size(px(20.)).p(noshape_ui::spaced(4.)).child(crate::ui::glyph(if open { "ui-chevron-down" } else { "ui-chevron-right" }, 12., pal.text)))
                     .child(crate::ui::glyph(icon, 20., pal.text))
-                    .child(div().flex_1().pl(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(14.67)).line_height(px(22.)).text_color(pal.text).child(title))
+                    .child(div().flex_1().pl(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(14.67)).line_height(noshape_ui::text_line(22.)).text_color(pal.text).child(title))
                     .children(state.map(|s| div().w(px(60.)).flex().justify_center().child(crate::assets::icon(s, 20., cx))))
                     .on_click(cx.listener(move |this, _, _, cx| {
                         if !this.folded.remove(key) {
@@ -348,7 +348,7 @@ impl PerformancePanel {
                         cx.notify();
                     }))
             })
-            .child(div().flex_1().when(!noshape_ui::floating(), |d| d.pt(noshape_ui::spaced(4.))).text_size(noshape_ui::text_step(13.33)).line_height(px(15.)).text_color(pal.text).child(label))
+            .child(div().flex_1().when(!noshape_ui::floating(), |d| d.pt(noshape_ui::spaced(4.))).text_size(noshape_ui::text_step(13.33)).line_height(noshape_ui::text_line(15.)).text_color(pal.text).child(label))
             .children(state.map(|s| div().w(px(60.)).flex().justify_center().child(crate::assets::icon(s, 20., cx))))
             .into_any_element()
     }
@@ -397,7 +397,7 @@ impl PerformancePanel {
                     .text_color(pal.text)
                     .child(h_flex().h(px(35.)).bg(noshape_ui::head_fill(noshape_ui::role::surface_quiet())).border_b_1().border_color(line).text_size(noshape_ui::text_step(12.)).font_weight(noshape_ui::bold()).map(noshape_ui::page_head).child(head_cell(name_id, head, 149., true, cx)).child(head_cell(count_id, "Count", 100., false, cx)))
                     .children(rows.into_iter().enumerate().map(|(i, (name, n))| {
-                        let cell = |w: f32, text: String| div().w(px(w)).h(noshape_ui::item_height(26.)).px(noshape_ui::room(6.)).py(noshape_ui::spaced(2.)).border_r_1().border_color(line).text_size(noshape_ui::text_step(12.)).line_height(px(21.6)).when(noshape_ui::floating(), |d| d.flex().items_center()).child(text);
+                        let cell = |w: f32, text: String| div().w(px(w)).h(noshape_ui::item_height(26.)).px(noshape_ui::room(6.)).py(noshape_ui::spaced(2.)).border_r_1().border_color(line).text_size(noshape_ui::text_step(12.)).line_height(noshape_ui::text_line(21.6)).when(noshape_ui::floating(), |d| d.flex().items_center()).child(text);
                         h_flex().when(i % 2 == 0, |d| d.bg(gpui_kit::rgba(0x00000005))).map(|d| noshape_ui::table_row(d, i == 0)).child(cell(149., name)).child(cell(100., n.to_string()))
                     })),
             )
@@ -463,7 +463,7 @@ impl Render for PerformancePanel {
                     .items_start()
                     .pl(noshape_ui::spaced(29.))
                     .text_size(noshape_ui::text_step(13.33))
-                    .line_height(px(20.))
+                    .line_height(noshape_ui::text_line(20.))
                     .child(div().w(px(118.)).flex_none().font_weight(noshape_ui::semibold()).child(k))
                     .child(div().flex_1().child(v))
                     .child(div().w(px(60.)).flex_none().flex().justify_center().pt(noshape_ui::spaced(3.)).when(bad, |d| d.child(crate::assets::icon("error", 20., cx))))

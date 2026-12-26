@@ -4155,7 +4155,7 @@ impl AssemblyView {
                 .bg(crate::theme::p().panel)
                 .border_1()
                 .border_color(noshape_ui::role::border_subtle())
-                .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(3.)), blur_radius: px(4.), spread_radius: px(0.), inset: false }])
+                .shadow(noshape_ui::control_shadow(3., 4., 0.2))
                 .map(noshape_ui::page_card)
                 .child(div().px(noshape_ui::spaced(6.)).py(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(12.)).font_weight(noshape_ui::medium()).text_color(pal.text).child("Select degree of freedom"));
             for ix in dofs {
@@ -6527,7 +6527,7 @@ fn filter_help() -> AnyElement {
         .border_1()
         .border_color(noshape_ui::role::border_subtle())
         .rounded(px(noshape_ui::t().radius.control))
-        .shadow_md()
+        .shadow(noshape_ui::menu_shadow())
         .map(noshape_ui::page_card)
         .text_size(noshape_ui::text_step(12.))
         .text_color(pal.text)

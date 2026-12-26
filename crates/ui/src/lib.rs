@@ -37,6 +37,7 @@ mod section;
 mod pane;
 mod segmented;
 mod shell;
+mod shadows;
 mod start;
 mod title_bar;
 #[cfg(test)]
@@ -70,9 +71,10 @@ pub use shell::*;
 pub use start::*;
 pub use title_bar::*;
 pub use toggle::*;
+pub use shadows::*;
 pub use tooltip::*;
 
-use gpui_kit::{AbsoluteLength, BoxShadow, DefiniteLength, Div, FontWeight, Hsla, InteractiveElement as _, Length, Pixels, Stateful, Styled, div, point, px};
+use gpui_kit::{AbsoluteLength, BoxShadow, DefiniteLength, Div, FontWeight, Hsla, InteractiveElement as _, Length, Pixels, SharedString, Stateful, Styled, div, point, px};
 pub use noshape_theme::{scoped, shipped};
 use noshape_theme::{Color, Shadow, ShadowLayer, Step, Theme};
 
@@ -500,6 +502,17 @@ pub fn spaced(own: f32) -> Pixels {
     let before = moved(steps[at]);
     let by = steps.get(at + 1).map_or(before, |&next| before + (moved(next) - before) * (size - steps[at].0) / (next.0 - steps[at].0));
     px((size + by).copysign(own))
+}
+
+/// The face of measured values and code, `own` in Classic.
+pub fn mono(own: &'static str) -> SharedString {
+    if floating() { t().font.mono[0].clone().into() } else { own.into() }
+}
+
+/// A line's height typed into a screen: `own` px, grown and shrunk with the theme's text.
+pub fn text_line(own: f32) -> Pixels {
+    let shipped = if floating() { 13. } else { 14. };
+    px(own * t().font.size.body / shipped)
 }
 
 /// The rounding of a circle, or of a bar with round ends.

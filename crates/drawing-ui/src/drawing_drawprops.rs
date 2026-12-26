@@ -715,7 +715,7 @@ impl DrawingEditor {
                             .bg(noshape_ui::role::surface_panel())
                             .border_1()
                             .border_color(noshape_ui::role::border_field())
-                            .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.18), offset: point(px(0.), px(3.)), blur_radius: px(6.), spread_radius: px(0.), inset: false }])
+                            .shadow(noshape_ui::popup_shadow(3., 6., 0.18))
                             .map(noshape_ui::page_menu)
                             .occlude()
                             .on_mouse_down_out(move |_, _, cx| {
@@ -969,7 +969,7 @@ impl DrawingEditor {
                         .bg(noshape_ui::role::surface_panel())
                         .border_1()
                         .border_color(noshape_ui::role::border_field())
-                        .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.18), offset: point(px(0.), px(3.)), blur_radius: px(6.), spread_radius: px(0.), inset: false }])
+                        .shadow(noshape_ui::popup_shadow(3., 6., 0.18))
                         .map(noshape_ui::page_menu)
                         .occlude()
                         .on_mouse_down_out(move |_, _, cx| {
@@ -1789,7 +1789,7 @@ impl DrawingEditor {
                 // Live: the title centred, 18.67 px / 500 `#1b5faa` on a 25 px line
                 // 5 px down, no close button (the right strip toggles the panel);
                 // the tabs 42 px down (1710).
-                .child(div().h(noshape_ui::lg(42.)).flex_none().pt(noshape_ui::spaced(5.)).flex().justify_center().child(div().h(px(25.)).line_height(px(25.)).text_size(px(18.67)).font_weight(noshape_ui::medium()).text_color(gpui_kit::rgb(0x1b5faa)).map(noshape_ui::page_title).child("Drawing properties")))
+                .child(div().h(noshape_ui::lg(42.)).flex_none().pt(noshape_ui::spaced(5.)).flex().justify_center().child(div().h(px(25.)).line_height(noshape_ui::text_line(25.)).text_size(px(18.67)).font_weight(noshape_ui::medium()).text_color(gpui_kit::rgb(0x1b5faa)).map(noshape_ui::page_title).child("Drawing properties")))
                 .child(tabs)
                 .child({
                     let (scroll, flag) = (self.drawing_props.scroll.clone(), self.drawing_props.overflow.clone());

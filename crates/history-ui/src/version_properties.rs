@@ -352,7 +352,7 @@ impl ItemProperties {
                     .min_w_0()
                     .flex_1()
                     // The version / workspace name is 500, tab names regular (live 73).
-                    .child(div().text_size(noshape_ui::text_step(13.33)).line_height(px(21.)).font_weight(if indent > 0. { noshape_ui::regular() } else { noshape_ui::medium() }).text_color(noshape_ui::role::text_primary()).truncate().child(crate::ui::user_text(name)))
+                    .child(div().text_size(noshape_ui::text_step(13.33)).line_height(noshape_ui::text_line(21.)).font_weight(if indent > 0. { noshape_ui::regular() } else { noshape_ui::medium() }).text_color(noshape_ui::role::text_primary()).truncate().child(crate::ui::user_text(name)))
                     .child(div().text_size(noshape_ui::text_step(12.)).italic().text_color(noshape_ui::role::text_secondary()).truncate().child(kind)),
             )
     }
@@ -441,7 +441,7 @@ impl Render for ItemProperties {
                 .items_center()
                 .justify_center()
                 .rounded(px(noshape_ui::t().radius.control))
-                .when(!on, |d| d.opacity(0.25))
+                .when(!on, |d| d.opacity(noshape_ui::faded(0.25)))
                 .when(on, |d| d.cursor_pointer().hover(|d| d.bg(noshape_ui::role::surface_well())))
                 .tooltip(crate::ui::tooltip(tip))
                 .child(svg().path(crate::assets::icon_path(icon)).size(px(20.)).text_color(noshape_ui::role::text_primary()))

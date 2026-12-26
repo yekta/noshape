@@ -87,7 +87,7 @@ impl DrawingEditor {
                 .map(|d| noshape_ui::padded(d, 260., 10.))
                 .pb(noshape_ui::spaced(8.))
                 .bg(pal.dialog_bg)
-                .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(5.)), blur_radius: px(10.), spread_radius: px(0.), inset: false }])
+                .shadow(noshape_ui::dialog_shadow(5., 10., 0.2))
                 .map(noshape_ui::page_dialog)
                 .text_color(noshape_ui::role::text_primary())
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())

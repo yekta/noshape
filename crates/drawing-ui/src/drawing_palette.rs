@@ -801,7 +801,7 @@ impl DrawingEditor {
                 .child(crate::ui_script::mark(div().id("dp-prec-tip"), { let t = format!("Precision: {prec_label}"); move || format!("button:{t}") }).tooltip(crate::ui::tooltip(format!("Precision: {prec_label}"))).child(pbutton("dp-prec", div().into_any_element(), 20., prec_items.clone(), true)));
             let tol_icon = v_flex()
                 .items_center()
-                .line_height(px(8.))
+                .line_height(noshape_ui::text_line(8.))
                 .child(div().text_size(px(7.)).text_color(gpui_kit::rgb(0x1b72c4)).child("+0.01"))
                 .child(div().text_size(noshape_ui::text_step(10.)).text_color(ink).child("1.500"))
                 .child(div().text_size(px(7.)).text_color(gpui_kit::rgb(0x1b72c4)).child("−0.01"))
@@ -897,7 +897,7 @@ impl DrawingEditor {
             let blue = gpui_kit::rgb(0x1b72c4);
             let oval = div().px(noshape_ui::spaced(3.)).rounded(noshape_ui::round()).border_1().border_color(blue).text_size(noshape_ui::text_step(11.)).text_color(ink).child("XX").into_any_element();
             // Live 460: the dimension palette's stacked [XX] over x.xx, 45 px.
-            let dual = v_flex().items_center().line_height(px(11.)).child(div().text_size(noshape_ui::text_step(12.)).text_color(blue).child("[XX]")).child(div().text_size(px(8.)).text_color(ink).child("x.xx")).into_any_element();
+            let dual = v_flex().items_center().line_height(noshape_ui::text_line(11.)).child(div().text_size(noshape_ui::text_step(12.)).text_color(blue).child("[XX]")).child(div().text_size(px(8.)).text_color(ink).child("x.xx")).into_any_element();
             toggles = toggles.child(icon_toggle("dp-insp", oval, "Inspection dimension", fmt.inspection_frame, |d| d.cur.format.inspection_frame = !d.cur.format.inspection_frame, cx)).child(crate::ui_script::mark(div().id("dp-dual-tip"), || "dropdown:Dual dimension".into()).tooltip(crate::ui::tooltip("Dual dimension")).child(pbutton("dp-dual", dual, 45., dual_items, false)));
             hole_override = Some(
                 div().pl(noshape_ui::spaced(8.)).child(crate::drawing_chrome::DrCheckbox::new("dp-override").label("Override precision/tolerance").checked(opts.override_tol).tooltip("Click to override the precision and tolerance from the hole feature").on_click(cx.listener(|this, v: &bool, _, cx| {
@@ -916,7 +916,7 @@ impl DrawingEditor {
             // (Greyed under a Basic tolerance, live hm1222-paltol.)
             let (rule, word) = if d.tol == "Basic" { (noshape_ui::role::text_hint(), noshape_ui::role::text_hint()) } else { (blue, ink) };
             let oval = div().px(noshape_ui::spaced(3.)).rounded(noshape_ui::round()).border_1().border_color(rule).text_size(noshape_ui::text_step(11.)).text_color(word).child("XX").into_any_element();
-            let dual = v_flex().items_center().line_height(px(11.)).child(div().text_size(noshape_ui::text_step(12.)).text_color(blue).child("[XX]")).child(div().text_size(px(8.)).text_color(ink).child("x.xx")).into_any_element();
+            let dual = v_flex().items_center().line_height(noshape_ui::text_line(11.)).child(div().text_size(noshape_ui::text_step(12.)).text_color(blue).child("[XX]")).child(div().text_size(px(8.)).text_color(ink).child("x.xx")).into_any_element();
             toggles = toggles
                 .child(icon_toggle("dp-reset", reset, "Reset text position", false, |d| {
                     if let AnnotationKind::RadialDimension { angle, .. } = &mut d.cur.kind {
@@ -1018,7 +1018,7 @@ impl DrawingEditor {
                     .text_color(ink)
                     .map(|e| noshape_ui::pane_switch(e, shown))
                     .child(if hole {
-                        v_flex().items_center().line_height(px(9.)).child(div().text_size(noshape_ui::text_step(10.)).underline().child("XX")).child(div().text_size(px(8.)).child("xx")).into_any_element()
+                        v_flex().items_center().line_height(noshape_ui::text_line(9.)).child(div().text_size(noshape_ui::text_step(10.)).underline().child("XX")).child(div().text_size(px(8.)).child("xx")).into_any_element()
                     } else {
                         div().child("H7").into_any_element()
                     })
@@ -1049,7 +1049,7 @@ impl DrawingEditor {
         };
         // A hole callout's (live drw-hcallout-fit 16 / 20): the Precision combo reads the value as shown, greyed; the
         // Tolerance list is live's icon, 1.500 between +0.01 and −0.01.
-        let tol_icon = v_flex().items_center().line_height(px(7.)).child(div().text_size(px(6.)).text_color(gpui_kit::rgb(0x1b72c4)).child("+0.01")).child(div().text_size(noshape_ui::text_step(10.)).line_height(px(10.)).text_color(ink).child("1.500")).child(div().text_size(px(6.)).text_color(gpui_kit::rgb(0x1b72c4)).child("−0.01")).into_any_element();
+        let tol_icon = v_flex().items_center().line_height(noshape_ui::text_line(7.)).child(div().text_size(px(6.)).text_color(gpui_kit::rgb(0x1b72c4)).child("+0.01")).child(div().text_size(noshape_ui::text_step(10.)).line_height(noshape_ui::text_line(10.)).text_color(ink).child("1.500")).child(div().text_size(px(6.)).text_color(gpui_kit::rgb(0x1b72c4)).child("−0.01")).into_any_element();
         let hole_prec = if hole_value.is_empty() { small(prec_label.clone()) } else { div().text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_hint()).child(hole_value.clone()).into_any_element() };
         let (fit_lists, fit_vis, fit_stack) = if show_tol && fit { let (l, v, s) = fit_parts(); (l, Some(v), Some(s)) } else { (Vec::new(), None, None) };
         let (row_fits, fit_row) = if hole {

@@ -840,7 +840,7 @@ impl PreferencesView {
             .justify_center()
             .map(|d| match noshape_ui::floating() {
                 true => noshape_ui::accept_box(d, !changed, true),
-                false => d.bg(noshape_ui::role::success_fill()).when(!changed, |d| d.opacity(0.2)),
+                false => d.bg(noshape_ui::role::success_fill()).when(!changed, |d| d.opacity(noshape_ui::faded(0.2))),
             })
             .when(changed, |d| d.cursor_pointer())
             .child(noshape_ui::accept_sign(Icon::new(IconName::Check).size(px(18.)).text_color(gpui_kit::rgb_static(0xffffff))))
@@ -909,7 +909,7 @@ impl PreferencesView {
                         .flex_1()
                         .min_w_0()
                         .text_size(noshape_ui::text_step(14.))
-                        .line_height(px(21.))
+                        .line_height(noshape_ui::text_line(21.))
                         .text_color(pal.text)
                         .child(sentence),
                 )
@@ -955,7 +955,7 @@ impl PreferencesView {
                 .bg(noshape_ui::role::surface_panel())
                 .border_1()
                 .border_color(rgb(0xd2d2d2))
-                .shadow_lg()
+                .shadow(noshape_ui::large_shadow())
                 .map(noshape_ui::page_popup)
                 .occlude()
                 .on_mouse_down_out(cx.listener(|this, _: &MouseDownEvent, _, cx| this.close_edit(cx)))
@@ -1050,7 +1050,7 @@ impl PreferencesView {
             .bg(noshape_ui::role::surface_panel())
             .border_1()
             .border_color(pal.border)
-            .shadow_sm()
+            .shadow(noshape_ui::small_shadow())
             .map(noshape_ui::page_box)
             .map(noshape_ui::grid_box)
             .when(preview_icons.is_empty(), |d| d.child(div().px(noshape_ui::room(6.)).py(noshape_ui::room(8.)).text_size(noshape_ui::text_step(13.)).italic().text_color(noshape_ui::role::text_hint()).map(noshape_ui::empty_line).when(noshape_ui::floating(), |d| d.h(px(noshape_ui::t().size.md.height)).py_0().flex().items_center()).child("No tools added")))
@@ -1191,7 +1191,7 @@ fn invalid_keys_popover(cx: &App) -> AnyElement {
         .border_1()
         .border_color(noshape_ui::role::border_field())
         .rounded(px(4.))
-        .shadow_md()
+        .shadow(noshape_ui::menu_shadow())
             .map(noshape_ui::page_popup)
         .child(div().px(noshape_ui::room(14.)).text_size(noshape_ui::text_step(13.33)).text_color(pal.text).child("The following keys are not valid entries:"))
         .child(v_flex().mt(noshape_ui::room(6.)).gap(noshape_ui::room(8.)).children(pairs.into_iter().map(|(a, b)| h_flex().child(cell(a)).child(cell(b)))))

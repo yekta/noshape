@@ -94,7 +94,7 @@ impl Render for SystemCheckPage {
                 .items_start()
                 .gap(noshape_ui::spaced(10.))
                 .text_size(noshape_ui::text_step(14.))
-                .line_height(px(21.))
+                .line_height(noshape_ui::text_line(21.))
                 .child(div().w(px(150.)).flex_none().font_weight(noshape_ui::semibold()).child(k))
                 .child(v_flex().flex_1().min_w_0().child(v).children(warn.map(|w| h_flex().items_start().gap(noshape_ui::spaced(6.)).text_color(pal.text_muted).child(div().flex_none().pt(noshape_ui::spaced(2.)).child(crate::assets::icon("warning", 16., cx))).child(div().flex_1().min_w_0().child(w)))))
         };

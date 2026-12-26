@@ -80,7 +80,7 @@ impl Render for MateFlyout {
             .whitespace_nowrap()
             .text_size(noshape_ui::text_step(12.))
             .text_color(ink)
-            .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(1.)), blur_radius: px(2.), spread_radius: px(0.), inset: false }])
+            .shadow(noshape_ui::control_shadow(1., 2., 0.2))
             .map(noshape_ui::tip_edge)
             .child(div().min_h(px(HEAD_H)).py(px((HEAD_H - HEAD_LINE) / 2.)).px(px(PAD)).flex().items_center().whitespace_normal().bg(gpui_kit::rgb(0xd0dbe5)).font_weight(noshape_ui::bold()).map(|d| noshape_ui::tip_top(d, self.rows.is_empty())).line_height(px(HEAD_LINE)).child(crate::ui::user_text(self.head.clone())))
             .children(body);

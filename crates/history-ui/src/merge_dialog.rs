@@ -329,7 +329,7 @@ fn open_mode(doc: Entity<DocModel>, source: Side, source_name: String, restore: 
                 .border_color(if on { rgb(BLUE).into() } else { gpui_kit::transparent_white() })
                 .map(|d| noshape_ui::page_tile(d, on))
                 .child(svg().path(crate::assets::icon_path(icon)).w(px(24.)).h(px(48.)).flex_none().text_color(color))
-                .child(v_flex().when(noshape_ui::floating(), |d| d.flex_1().min_w_0().pr(px(noshape_ui::t().space.sm))).text_size(noshape_ui::text_step(13.)).line_height(px(20.)).text_color(color).child(first).child(div().italic().child(count)).children(link))
+                .child(v_flex().when(noshape_ui::floating(), |d| d.flex_1().min_w_0().pr(px(noshape_ui::t().space.sm))).text_size(noshape_ui::text_step(13.)).line_height(noshape_ui::text_line(20.)).text_color(color).child(first).child(div().italic().child(count)).children(link))
                 .on_click(move |_, window, _| {
                     let mut st = state.borrow_mut();
                     st.overall = s;
@@ -340,7 +340,7 @@ fn open_mode(doc: Entity<DocModel>, source: Side, source_name: String, restore: 
         let overall = h_flex()
             .items_start()
             .pt(noshape_ui::room(9.))
-            .child(div().w(px(171.)).flex_none().pt(noshape_ui::room(2.)).text_size(noshape_ui::name_size(18.)).line_height(px(27.)).font_weight(noshape_ui::medium()).text_color(pal.text).child(if plan.restore { "Overall restore strategy" } else { "Overall merge strategy" }))
+            .child(div().w(px(171.)).flex_none().pt(noshape_ui::room(2.)).text_size(noshape_ui::name_size(18.)).line_height(noshape_ui::text_line(27.)).font_weight(noshape_ui::medium()).text_color(pal.text).child(if plan.restore { "Overall restore strategy" } else { "Overall merge strategy" }))
             .child(h_flex().map(|d| if floating { d.flex_1().min_w_0() } else { d.w(px(656.)) }).h(px(80.)).border_1().border_color(noshape_ui::role::border_field()).map(noshape_ui::page_tiles).children(cards.iter().map(|s| card(*s))));
         // The table.
         let change_cell = |c: Change, kept: Option<bool>, id: String, last: &Option<(String, i64)>| {
@@ -515,7 +515,7 @@ fn open_mode(doc: Entity<DocModel>, source: Side, source_name: String, restore: 
             .w_full()
             .min_h(px(432.))
             .child(div().px(pad).child(overall))
-            .child(div().px(pad).pt(noshape_ui::room(14.)).pb(noshape_ui::room(6.)).text_size(noshape_ui::name_size(18.)).line_height(px(27.)).font_weight(noshape_ui::medium()).text_color(pal.text).child("Tabs"))
+            .child(div().px(pad).pt(noshape_ui::room(14.)).pb(noshape_ui::room(6.)).text_size(noshape_ui::name_size(18.)).line_height(noshape_ui::text_line(27.)).font_weight(noshape_ui::medium()).text_color(pal.text).child("Tabs"))
             .child(header)
             .children(rows)
             .child(same_header)

@@ -382,7 +382,7 @@ impl Render for PropagationDialog {
                     .child(crate::assets::icon("part-studio", 22., cx))
                     .child(noshape_ui::modal_word(div().text_size(px(20.)).font_weight(noshape_ui::medium()).text_color(noshape_ui::role::accent_fill()), false).child(self.studio_name.clone()))
                     .child(div().flex_1())
-                    .child(div().id("prop-close").cursor_pointer().opacity(0.5).map(noshape_ui::page_cancel_box).child(noshape_ui::cancel_sign(crate::ui::glyph("close", 14., gpui_kit::rgb(0x000000)))).on_click(|_, window, cx| window.close_dialog(cx))),
+                    .child(div().id("prop-close").cursor_pointer().opacity(noshape_ui::whole(0.5)).map(noshape_ui::page_cancel_box).child(noshape_ui::cancel_sign(crate::ui::glyph("close", 14., gpui_kit::rgb(0x000000)))).on_click(|_, window, cx| window.close_dialog(cx))),
             )
             .child(div().h(px(1.)).bg(os::modal_rule()))
             .child(div().pt(noshape_ui::spaced(10.)).pb(noshape_ui::spaced(18.)).map(|d| {

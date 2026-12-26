@@ -825,8 +825,8 @@ fn open_with(doc: Entity<DocModel>, target: InsertTarget, state: DialogState, wi
                 v_flex()
                     .flex_1()
                     .min_w_0()
-                    .child(div().truncate().text_size(noshape_ui::text_step(14.67)).font_weight(noshape_ui::medium()).line_height(px(19.)).text_color(pal.text).child(doc_name))
-                    .child(h_flex().gap_1().opacity(noshape_ui::muted(0.5)).text_size(noshape_ui::text_step(12.)).line_height(px(15.6)).text_color(pal.text).child(crate::ui::glyph("branch", 10., pal.text)).child(own_label)),
+                    .child(div().truncate().text_size(noshape_ui::text_step(14.67)).font_weight(noshape_ui::medium()).line_height(noshape_ui::text_line(19.)).text_color(pal.text).child(doc_name))
+                    .child(h_flex().gap_1().opacity(noshape_ui::muted(0.5)).text_size(noshape_ui::text_step(12.)).line_height(noshape_ui::text_line(15.6)).text_color(pal.text).child(crate::ui::glyph("branch", 10., pal.text)).child(own_label)),
             )
             .child(square("ivs-create-version", "version", "Create version…", false).map(|d| crate::ui_script::mark(d, || "button:Create version…".into())).on_click(move |_, window, cx| crate::variable_hooks::create_version(doc_v.clone(), window, cx)))
             .child(square("ivs-version-graph", "version-graph", "Version graph", graph).map(|d| crate::ui_script::mark(d, || "button:Version graph".into())).on_click(move |_, window, _| {

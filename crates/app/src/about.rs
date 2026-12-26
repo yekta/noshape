@@ -56,7 +56,7 @@ pub fn open(window: &mut Window, cx: &mut App) {
                     .px(noshape_ui::spaced(30.))
                     .pt(noshape_ui::spaced(37.))
                     .text_size(noshape_ui::text_step(14.))
-                    .line_height(px(22.))
+                    .line_height(noshape_ui::text_line(22.))
                     .text_color(rgb(0x131313))
                     .child(
                         div().absolute().top(px(12.)).right(px(12.)).child(DialogClose::new().child(
@@ -68,7 +68,7 @@ pub fn open(window: &mut Window, cx: &mut App) {
                             .h(px(75.))
                             .gap(noshape_ui::spaced(14.))
                             .child(crate::assets::icon("noshape-logo", 64., cx))
-                            .child(div().text_size(px(44.)).line_height(px(52.)).text_color(rgb(0x3d4647)).child("Noshape")),
+                            .child(div().text_size(px(44.)).line_height(noshape_ui::text_line(52.)).text_color(rgb(0x3d4647)).child("Noshape")),
                     )
                     .child(div().mt(noshape_ui::spaced(20.)).debug_selector(|| "about-copyright".into()).child(COPYRIGHT))
                     .child(div().mt(noshape_ui::spaced(20.)).max_w(px(740.)).child(OCCT_NOTICE))

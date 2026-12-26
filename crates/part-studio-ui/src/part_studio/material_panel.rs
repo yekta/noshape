@@ -422,7 +422,7 @@ impl PartStudioView {
         let search = m.search.clone();
         let (custom_fields, units) = (m.custom_fields.clone(), m.units);
         let can_apply = if variable { false } else if custom { !custom_fields[0].read(cx).value().trim().is_empty() } else { picked.is_some() };
-        let label = |t: &str| div().flex_none().whitespace_nowrap().pl(noshape_ui::spaced(5.)).pt(noshape_ui::spaced(7.)).text_size(noshape_ui::text_step(12.)).line_height(px(16.)).text_color(noshape_ui::role::text_secondary()).child(t.to_string());
+        let label = |t: &str| div().flex_none().whitespace_nowrap().pl(noshape_ui::spaced(5.)).pt(noshape_ui::spaced(7.)).text_size(noshape_ui::text_step(12.)).line_height(noshape_ui::text_line(16.)).text_color(noshape_ui::role::text_secondary()).child(t.to_string());
         // A field to fill in: its name beside it, all fields as wide in the new look.
         let entry = |name: &str, field: gpui_kit::AnyElement| {
             if !noshape_ui::floating() {

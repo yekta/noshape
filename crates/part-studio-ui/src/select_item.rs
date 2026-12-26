@@ -1149,7 +1149,7 @@ impl SelectItemPanel {
             _ => Vec::new(),
         };
         let results = (!hits.is_empty()).then(|| {
-            let mut list = v_flex().id("sel-frame-results").occlude().absolute().top(noshape_ui::lg(38.)).left(px(6.)).right(px(6.)).max_h(px(330.)).overflow_y_scroll().bg(pal.panel).border_1().border_color(noshape_ui::role::border_field()).shadow_md().map(noshape_ui::page_menu);
+            let mut list = v_flex().id("sel-frame-results").occlude().absolute().top(noshape_ui::lg(38.)).left(px(6.)).right(px(6.)).max_h(px(330.)).overflow_y_scroll().bg(pal.panel).border_1().border_color(noshape_ui::role::border_field()).shadow(noshape_ui::menu_shadow()).map(noshape_ui::page_menu);
             for (i, (name, path, levels)) in hits.into_iter().enumerate() {
                 list = list.child(
                     v_flex()
@@ -1313,7 +1313,7 @@ impl SelectItemPanel {
         let hits = frame_library::search(&query);
         let results = (!hits.is_empty()).then(|| {
             let q = query.trim().to_lowercase();
-            let mut list = v_flex().id("sel-frame-results").occlude().absolute().top(noshape_ui::lg(38.)).left(px(6.)).right(px(6.)).max_h(px(330.)).overflow_y_scroll().bg(pal.panel).border_1().border_color(noshape_ui::role::border_field()).shadow_md().map(noshape_ui::page_menu);
+            let mut list = v_flex().id("sel-frame-results").occlude().absolute().top(noshape_ui::lg(38.)).left(px(6.)).right(px(6.)).max_h(px(330.)).overflow_y_scroll().bg(pal.panel).border_1().border_color(noshape_ui::role::border_field()).shadow(noshape_ui::menu_shadow()).map(noshape_ui::page_menu);
             for (i, (s, p)) in hits.iter().copied().enumerate() {
                 let at = p.to_lowercase().find(&q).unwrap_or(0);
                 let (a, m, b) = (p[..at].to_string(), p[at..at + q.len()].to_string(), p[at + q.len()..].to_string());
@@ -1919,7 +1919,7 @@ impl SelectItemPanel {
         let pal = p();
         let (changed, editing) = if preview { self.preview_changed(key, cfg) } else { self.config_changed(key, cfg) };
         // Live 741: labels only as wide as their text, the editor fills the rest.
-        let label = |t: String| div().pt(noshape_ui::spaced(7.)).px(noshape_ui::spaced(5.)).flex_none().text_size(noshape_ui::text_step(12.)).line_height(px(16.)).text_color(noshape_ui::role::text_secondary()).child(t);
+        let label = |t: String| div().pt(noshape_ui::spaced(7.)).px(noshape_ui::spaced(5.)).flex_none().text_size(noshape_ui::text_step(12.)).line_height(noshape_ui::text_line(16.)).text_color(noshape_ui::role::text_secondary()).child(t);
         let mut col = v_flex().pl(px(if preview { 6. } else { 40. })).pr(px(if preview { 6. } else { 26. }));
         for input in &cfg.inputs {
             // A library form's thickness is the sheet's (live 2497: a user's form shows no Thickness either).
@@ -1992,7 +1992,7 @@ impl SelectItemPanel {
         let key2 = key.to_string();
         // Live 407: the chips of what the Derived takes sit right of Generate (#d0dbe5, #333, a soft shadow).
         let chips = taken.into_iter().map(|n| {
-            noshape_ui::taken_chip(div().h(noshape_ui::md(29.)).px(noshape_ui::spaced(6.)).flex().items_center().rounded(px(noshape_ui::t().radius.control)).bg(gpui_kit::rgb(0xd0dbe5)).shadow_sm().text_size(noshape_ui::text_step(12.)).font_weight(noshape_ui::medium()).text_color(noshape_ui::role::text_primary()).child(crate::ui::user_text(n)))
+            noshape_ui::taken_chip(div().h(noshape_ui::md(29.)).px(noshape_ui::spaced(6.)).flex().items_center().rounded(px(noshape_ui::t().radius.control)).bg(gpui_kit::rgb(0xd0dbe5)).shadow(noshape_ui::small_shadow()).text_size(noshape_ui::text_step(12.)).font_weight(noshape_ui::medium()).text_color(noshape_ui::role::text_primary()).child(crate::ui::user_text(n)))
         });
         col.child(
             h_flex().gap(noshape_ui::spaced(8.)).pt(noshape_ui::spaced(2.)).pb(noshape_ui::spaced(2.)).child(
@@ -2090,8 +2090,8 @@ impl SelectItemPanel {
                 v_flex()
                     .flex_1()
                     .min_w_0()
-                    .child(div().truncate().text_size(noshape_ui::text_step(14.67)).font_weight(noshape_ui::medium()).line_height(px(19.)).child(crate::ui::user_text(name)))
-                    .child(h_flex().gap_1().opacity(noshape_ui::muted(0.5)).text_size(noshape_ui::text_step(12.)).line_height(px(15.6)).child(crate::ui::glyph("branch", 10., pal.text)).child(crate::ui::user_text(version))),
+                    .child(div().truncate().text_size(noshape_ui::text_step(14.67)).font_weight(noshape_ui::medium()).line_height(noshape_ui::text_line(19.)).child(crate::ui::user_text(name)))
+                    .child(h_flex().gap_1().opacity(noshape_ui::muted(0.5)).text_size(noshape_ui::text_step(12.)).line_height(noshape_ui::text_line(15.6)).child(crate::ui::glyph("branch", 10., pal.text)).child(crate::ui::user_text(version))),
             )
             .child(square("sel-create-version", "version", "Create version…", false, cx).on_click(cx.listener(move |_, _: &ClickEvent, _, cx| cx.emit(SelectItemEvent::CreateVersion(if other { path.clone() } else { None })))))
             .child(square("sel-version-graph", "version-graph", "Version graph", graph, cx).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
@@ -2365,8 +2365,8 @@ impl SelectItemPanel {
                         v_flex()
                             .flex_1()
                             .min_w_0()
-                            .child(div().truncate().text_size(noshape_ui::text_step(14.67)).font_weight(noshape_ui::medium()).line_height(px(19.)).child(crate::ui::user_text(d.name.clone())))
-                            .when(!version.is_empty(), |c| c.child(div().opacity(noshape_ui::greyed(0.5)).text_size(noshape_ui::text_step(12.)).line_height(px(15.6)).child(crate::ui::user_text(version)))),
+                            .child(div().truncate().text_size(noshape_ui::text_step(14.67)).font_weight(noshape_ui::medium()).line_height(noshape_ui::text_line(19.)).child(crate::ui::user_text(d.name.clone())))
+                            .when(!version.is_empty(), |c| c.child(div().opacity(noshape_ui::greyed(0.5)).text_size(noshape_ui::text_step(12.)).line_height(noshape_ui::text_line(15.6)).child(crate::ui::user_text(version)))),
                     )
                     .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.open_other_document(path.clone(), cx))),
             );
@@ -2401,7 +2401,7 @@ fn library_results(id: &'static str, query: &str, rows: Vec<LibraryRow>, (at, to
     let pick = std::rc::Rc::new(pick);
     (!rows.is_empty()).then(|| {
         let q = query.trim().to_lowercase();
-        let mut list = v_flex().id(id).debug_selector(move || id.into()).occlude().absolute().top(noshape_ui::lg(top)).left(px(6.)).right(px(6.)).max_h(px(height)).overflow_y_scroll().bg(pal.panel).border_1().border_color(noshape_ui::role::border_field()).shadow_md().map(noshape_ui::page_menu);
+        let mut list = v_flex().id(id).debug_selector(move || id.into()).occlude().absolute().top(noshape_ui::lg(top)).left(px(6.)).right(px(6.)).max_h(px(height)).overflow_y_scroll().bg(pal.panel).border_1().border_color(noshape_ui::role::border_field()).shadow(noshape_ui::menu_shadow()).map(noshape_ui::page_menu);
         for (i, hit) in rows.into_iter().enumerate() {
             let name = hit.name.clone();
             let (a, m, b) = match name.to_lowercase().find(&q) {
@@ -2573,13 +2573,13 @@ impl Render for SelectItemPanel {
                 // Three 100 px tabs: "Current / document" on two lines, centred (live D134 f15).
                 .when(three, |d| d.items_center().text_center())
                 .text_size(noshape_ui::text_step(12.))
-                .line_height(px(21.6))
+                .line_height(noshape_ui::text_line(21.6))
                 .cursor_pointer()
                 .when(on, |d| d.text_color(blue).font_weight(noshape_ui::medium()).border_b_2().border_color(blue))
                 .when(!on, |d| d.text_color(p().text))
                 .map(|d| noshape_ui::pane_tab(d, on))
                 // Three tabs: a two-word label on two lines (live D134 f15: "Current / document").
-                .when(three, |d| d.child(v_flex().items_center().line_height(px(21.6)).children(label.split(' ').map(|w| div().child(w)))))
+                .when(three, |d| d.child(v_flex().items_center().line_height(noshape_ui::text_line(21.6)).children(label.split(' ').map(|w| div().child(w)))))
                 .when(!three, |d| d.child(label))
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                     let to_other = id == "sel-other";
@@ -2653,7 +2653,7 @@ impl Render for SelectItemPanel {
                             .bg(noshape_ui::role::accent_soft())
                             .map(noshape_ui::page_notice)
                             .text_size(noshape_ui::text_step(14.))
-                            .line_height(px(21.6))
+                            .line_height(noshape_ui::text_line(21.6))
                             .text_color(gpui_kit::rgb(0x094174))
                             .child(format!("{changes} change{} since the last version.", if changes == 1 { "" } else { "s" }))
                             .child(
@@ -2672,7 +2672,7 @@ impl Render for SelectItemPanel {
                 }
                 let items = self.source_rows(&list, &query, window, cx);
                 if items.is_empty() && !loading {
-                    rows = rows.child(div().p(noshape_ui::spaced(10.)).text_size(noshape_ui::text_step(12.)).font_weight(noshape_ui::semibold()).line_height(px(28.)).text_color(pal.text).child(none));
+                    rows = rows.child(div().p(noshape_ui::spaced(10.)).text_size(noshape_ui::text_step(12.)).font_weight(noshape_ui::semibold()).line_height(noshape_ui::text_line(28.)).text_color(pal.text).child(none));
                 }
                 body = body.child(rows.children(items));
             }
@@ -2762,7 +2762,7 @@ impl Render for SelectItemPanel {
             .text_color(pal.text)
             .child(
                     noshape_ui::padded_header(noshape_ui::form_header(), 6.)
-                        .child(div().flex_1().line_height(px(28.)).child(title))
+                        .child(div().flex_1().line_height(noshape_ui::text_line(28.)).child(title))
                         .when_some(ok, |d, enabled| {
                             d.child(
                                 div()

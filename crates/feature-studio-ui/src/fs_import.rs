@@ -268,7 +268,7 @@ impl Render for ImportPanel {
                 .justify_center()
                 .text_center()
                 .text_size(noshape_ui::text_step(12.))
-                .line_height(px(18.))
+                .line_height(noshape_ui::text_line(18.))
                 .cursor_pointer()
                 .when(on, |d| d.text_color(blue).font_weight(noshape_ui::medium()).border_b_2().border_color(blue))
                 .when(!on, |d| d.text_color(pal.text))
@@ -320,7 +320,7 @@ impl Render for ImportPanel {
             })));
         // The new look ends the panel above the window's lower edge.
         let low = window.viewport_size().height - self.anchor.get().bottom() - px(noshape_ui::t().shell.side);
-        let mut body = v_flex().w(px(300.)).h(px(530.)).when(noshape_ui::floating(), |d| d.max_h(low)).bg(pal.panel).border_1().border_color(noshape_ui::role::border_subtle()).shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(6.)), blur_radius: px(12.), spread_radius: px(0.), inset: false }]).map(noshape_ui::page_card).child(header).child(sources);
+        let mut body = v_flex().w(px(300.)).h(px(530.)).when(noshape_ui::floating(), |d| d.max_h(low)).bg(pal.panel).border_1().border_color(noshape_ui::role::border_subtle()).shadow(noshape_ui::popup_shadow(6., 12., 0.2)).map(noshape_ui::page_card).child(header).child(sources);
 
         // Other documents without a document chosen: the document list.
         if self.other && self.other_doc.is_none() {
@@ -377,8 +377,8 @@ impl Render for ImportPanel {
                 v_flex()
                     .flex_1()
                     .min_w_0()
-                    .child(div().truncate().text_size(noshape_ui::text_step(14.67)).font_weight(noshape_ui::medium()).line_height(px(18.)).text_color(pal.text).child(crate::ui::user_text(name)))
-                    .child(h_flex().gap(px(noshape_ui::icon_gap(3.))).opacity(0.5).text_size(noshape_ui::text_step(14.)).line_height(px(18.)).child(crate::ui::glyph("branch", 10., pal.text)).child(place)),
+                    .child(div().truncate().text_size(noshape_ui::text_step(14.67)).font_weight(noshape_ui::medium()).line_height(noshape_ui::text_line(18.)).text_color(pal.text).child(crate::ui::user_text(name)))
+                    .child(h_flex().gap(px(noshape_ui::icon_gap(3.))).opacity(0.5).text_size(noshape_ui::text_step(14.)).line_height(noshape_ui::text_line(18.)).child(crate::ui::glyph("branch", 10., pal.text)).child(place)),
             )
             .when(!self.other, |d| d.child(square("fsimp-version", "version", "Create version…", false, cx).on_click(move |_, window, cx| crate::feature_studio_hooks::create_version(doc.clone(), window, cx))))
             .child(square("fsimp-graph", "version-graph", "Version graph", self.graph, cx).on_click(cx.listener(|t, _: &ClickEvent, _, cx| {

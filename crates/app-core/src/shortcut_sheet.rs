@@ -199,7 +199,7 @@ impl Render for ShortcutSheet {
                     .max_w(relative(0.95))
                     .h((vp.height - px(154.)).max(px(300.)))
                     .bg(noshape_ui::role::surface_panel())
-                    .shadow_lg()
+                    .shadow(noshape_ui::large_shadow())
                     .map(noshape_ui::page_modal)
                     // Clicks inside the sheet (search box, tabs) keep it open.
                     .on_click(|_, _, cx| cx.stop_propagation())

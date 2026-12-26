@@ -218,7 +218,7 @@ impl FeatureDialog {
         v_flex()
             .mx(noshape_ui::spaced(1.))
             .mt(noshape_ui::spaced(5.))
-            .child(div().h(px(22.)).px(noshape_ui::spaced(7.)).text_size(noshape_ui::text_step(12.)).line_height(px(21.6)).text_color(noshape_ui::role::text_secondary()).child(label))
+            .child(div().h(px(22.)).px(noshape_ui::spaced(7.)).text_size(noshape_ui::text_step(12.)).line_height(noshape_ui::text_line(21.6)).text_color(noshape_ui::role::text_secondary()).child(label))
             .child(
                 h_flex()
                     .id(SharedString::from(format!("ref-{path}")))
@@ -245,7 +245,7 @@ impl FeatureDialog {
                             .min_w_0()
                             .truncate()
                             .text_size(noshape_ui::text_step(14.))
-                            .line_height(px(21.))
+                            .line_height(noshape_ui::text_line(21.))
                             .text_color(if error.is_some() { pal.text_invalid } else { pal.text })
                             .when(empty, |d| d.opacity(noshape_ui::muted(0.6)))
                             .when(open, |d| d.font_weight(noshape_ui::medium()))

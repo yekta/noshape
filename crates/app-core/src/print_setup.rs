@@ -105,7 +105,7 @@ pub fn panel<V: 'static>(state: &PrintPanel, view: &Entity<V>, on: fn(&mut V, Ac
                         .items_center()
                         .justify_center()
                         .cursor_pointer()
-                        .opacity(0.5)
+                        .opacity(noshape_ui::whole(0.5))
                         .map(noshape_ui::page_cancel_box)
                         .child(noshape_ui::cancel_sign(crate::os_ui::glyph(crate::os_ui::GLYPH_CLOSE, 23., gpui_kit::rgb(0x333333))))
                         .on_click(act(Action::Close)),

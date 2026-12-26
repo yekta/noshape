@@ -285,7 +285,7 @@ impl AssemblyView {
             noshape_ui::measure_picks(active)
                 .mt(noshape_ui::spaced(5.))
                 .mb(px(0.))
-                .child(noshape_ui::measure_picks_name(empty).h_auto().when(empty, |d| d.pt(noshape_ui::spaced(6.)).pb(noshape_ui::spaced(5.)).line_height(px(13.33))).child(label.to_string()))
+                .child(noshape_ui::measure_picks_name(empty).h_auto().when(empty, |d| d.pt(noshape_ui::spaced(6.)).pb(noshape_ui::spaced(5.)).line_height(noshape_ui::text_line(13.33))).child(label.to_string()))
                 .children(items.into_iter().map(|t| noshape_ui::measure_pick(div(), 0).pr(noshape_ui::spaced(6.)).when(invalid, |d| d.text_color(pal.text_invalid)).child(div().flex_1().truncate().child(t)).child(div().px(noshape_ui::spaced(5.)).text_size(noshape_ui::text_step(16.67)).text_color(noshape_ui::role::text_secondary()).map(noshape_ui::take_out))))
         };
         let value = |v: String| noshape_ui::measure_result(div().flex_1().mr(side(5.))).text_color(pal.text).child(v);

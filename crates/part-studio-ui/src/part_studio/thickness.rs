@@ -515,7 +515,7 @@ impl PartStudioView {
         };
         // Swatches for values beyond user bounds, labeled with the data extremes.
         let outside = |show: bool, color: u32, value: f64| {
-            div().when(show, |d| d.child(h_flex().gap_1().child(div().text_size(noshape_ui::text_step(11.)).font_family("monospace").child(fmt_value(value))).child(div().w(px(8.)).h(px(22.)).bg(rgb_of(color)))))
+            div().when(show, |d| d.child(h_flex().gap_1().child(div().text_size(noshape_ui::text_step(11.)).font_family(noshape_ui::mono("monospace")).child(fmt_value(value))).child(div().w(px(8.)).h(px(22.)).bg(rgb_of(color)))))
         };
         let strip = h_flex()
             .items_end()
@@ -565,7 +565,7 @@ impl PartStudioView {
                 })
                 .into_any_element()
         };
-        let mut labels = h_flex().w(px(BAR + 6.)).justify_between().text_size(noshape_ui::text_step(12.)).font_family("monospace").text_color(pal.text).child(label(0, lo, cx));
+        let mut labels = h_flex().w(px(BAR + 6.)).justify_between().text_size(noshape_ui::text_step(12.)).font_family(noshape_ui::mono("monospace")).text_color(pal.text).child(label(0, lo, cx));
         for k in 1..5 {
             labels = labels.child(div().child(fmt_value(lo + (hi - lo) * k as f64 / 5.0)));
         }

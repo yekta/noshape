@@ -480,7 +480,7 @@ impl Render for FileTabView {
         if !matches!(*preview, Preview::Card) {
             // A viewable file fills the tab, no bar (live: Download and
             // Update… are in the tab's menu).
-            let mono = |d: Stateful<Div>| d.size_full().overflow_y_scroll().bg(noshape_ui::sheet(gpui_kit::rgb_static(0xffffff))).font_family("Inconsolata").text_size(noshape_ui::text_step(13.)).text_color(noshape_ui::ink(gpui_kit::rgb_static(0x000000)));
+            let mono = |d: Stateful<Div>| d.size_full().overflow_y_scroll().bg(noshape_ui::sheet(gpui_kit::rgb_static(0xffffff))).font_family(noshape_ui::mono("Inconsolata")).text_size(noshape_ui::text_step(13.)).text_color(noshape_ui::ink(gpui_kit::rgb_static(0x000000)));
             let page = match &*preview {
                 // At its size from the top left, on white (live).
                 Preview::Image(image) => div().id("file-image").size_full().overflow_scroll().bg(gpui_kit::rgb_static(0xffffff)).child(img(image.clone()).flex_none()).into_any_element(),
@@ -816,8 +816,8 @@ fn pick(doc: Entity<DocModel>, spec: PickSpec, window: &mut Window, cx: &mut App
             v_flex()
                 .flex_1()
                 .min_w_0()
-                .child(div().truncate().text_size(noshape_ui::text_step(14.67)).font_weight(noshape_ui::medium()).line_height(px(19.)).text_color(pal.text).child(crate::ui::user_text(doc_name)))
-                .child(h_flex().gap_1().opacity(noshape_ui::muted(0.5)).text_size(noshape_ui::text_step(12.)).line_height(px(15.6)).text_color(pal.text).child(crate::ui::glyph("branch", 10., pal.text)).child(branch)),
+                .child(div().truncate().text_size(noshape_ui::text_step(14.67)).font_weight(noshape_ui::medium()).line_height(noshape_ui::text_line(19.)).text_color(pal.text).child(crate::ui::user_text(doc_name)))
+                .child(h_flex().gap_1().opacity(noshape_ui::muted(0.5)).text_size(noshape_ui::text_step(12.)).line_height(noshape_ui::text_line(15.6)).text_color(pal.text).child(crate::ui::glyph("branch", 10., pal.text)).child(branch)),
         );
         let search_row = div().flex_none().px(px(noshape_ui::side_room(6.))).py(noshape_ui::spaced(6.)).child(crate::os_ui::search_field(&search, Input::new(&search).h(px(30.)).text_size(noshape_ui::text_step(13.)), cx));
         dialog
@@ -831,7 +831,7 @@ fn pick(doc: Entity<DocModel>, spec: PickSpec, window: &mut Window, cx: &mut App
             .rounded_none()
             .border_0()
             .bg(pal.panel)
-            .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(5.)), blur_radius: px(10.), spread_radius: px(0.), inset: false }])
+            .shadow(noshape_ui::dialog_shadow(5., 10., 0.2))
             .map(noshape_ui::page_dialog)
             .child(
                 v_flex()

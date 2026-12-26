@@ -2174,7 +2174,7 @@ impl Workspace {
                 .rounded_b(noshape_ui::corner(5.))
                 .bg(noshape_ui::role::surface_band())
                 .when(g.into.is_some(), |d| d.opacity(GHOST_OVER_FOLDER_OPACITY))
-                .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(5.)), blur_radius: px(10.), spread_radius: px(0.), inset: false }])
+                .shadow(noshape_ui::dialog_shadow(5., 10., 0.2))
                 .text_size(noshape_ui::text_step(14.))
                 .text_color(pal.text)
                 .map(noshape_ui::tab_ghost)

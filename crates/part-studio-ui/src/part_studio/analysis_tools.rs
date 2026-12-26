@@ -1222,7 +1222,7 @@ impl PartStudioView {
                 .when(active, |d| d.bg(crate::theme::p().query_active))
                 .map(|d| noshape_ui::pane_picks(d, active))
                 .cursor_pointer()
-                .child(div().pt(noshape_ui::spaced(6.)).px(noshape_ui::spaced(6.)).pb(px(if empty { 5. } else { 2. })).text_size(noshape_ui::text_step(12.)).line_height(px(13.33)).text_color(gpui_kit::rgb(if active { 0x555555 } else { 0x666666 })).child(caption))
+                .child(div().pt(noshape_ui::spaced(6.)).px(noshape_ui::spaced(6.)).pb(px(if empty { 5. } else { 2. })).text_size(noshape_ui::text_step(12.)).line_height(noshape_ui::text_line(13.33)).text_color(gpui_kit::rgb(if active { 0x555555 } else { 0x666666 })).child(caption))
                 .children(rows)
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                     if let Some(t) = &mut this.ui.analysis_tool {
@@ -1343,7 +1343,7 @@ impl PartStudioView {
                     .border_1()
                     .border_color(noshape_ui::role::border_subtle())
                     .map(noshape_ui::page_frame)
-                    .child(div().pt(noshape_ui::spaced(6.)).px(noshape_ui::spaced(6.)).pb(noshape_ui::spaced(2.)).text_size(noshape_ui::text_step(12.)).line_height(px(13.33)).text_color(noshape_ui::role::text_secondary()).child("Interferences"));
+                    .child(div().pt(noshape_ui::spaced(6.)).px(noshape_ui::spaced(6.)).pb(noshape_ui::spaced(2.)).text_size(noshape_ui::text_step(12.)).line_height(noshape_ui::text_line(13.33)).text_color(noshape_ui::role::text_secondary()).child("Interferences"));
                 if rows.is_empty() && !t.selection.is_empty() && t.result.is_some() {
                     list = list.child(row("at-intf-none".into(), "No interferences".into()));
                 }
@@ -1695,7 +1695,7 @@ impl PartStudioView {
                     .pr(noshape_ui::spaced(8.))
                     .rounded(noshape_ui::corner(5.))
                     .bg(gpui_kit::rgba(0xffffffbf))
-                    .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(1.)), blur_radius: px(4.), spread_radius: px(0.), inset: false }])
+                    .shadow(noshape_ui::control_shadow(1., 4., 0.2))
                     .map(noshape_ui::tip_edge)
                     .map(noshape_ui::tip_under)
                     .child(table)

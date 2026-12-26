@@ -232,7 +232,7 @@ fn show(paths: Vec<PathBuf>, page: bool, join: bool, on_ok: OnOk, window: &mut W
                     let line = |(bold, grey): (String, String)| {
                         h_flex()
                             .text_size(noshape_ui::text_step(14.))
-                            .line_height(px(21.))
+                            .line_height(noshape_ui::text_line(21.))
                             .whitespace_nowrap()
                             .when(!bold.is_empty(), |d| d.child(div().font_weight(noshape_ui::semibold()).text_color(pal.text).child(bold)))
                             .when(!grey.is_empty(), |d| d.child(div().text_color(pal.text_muted).child(grey)))

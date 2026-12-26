@@ -1478,7 +1478,7 @@ impl FeatureDialog {
                     .justify_center()
                     .items_end()
                     .text_size(noshape_ui::text_step(11.))
-                    .line_height(px(9.9))
+                    .line_height(noshape_ui::text_line(9.9))
                     .text_color(pal.text)
                     .opacity(noshape_ui::muted(0.5))
                     .children(lines.iter().map(|l| div().child(*l)));
@@ -2778,7 +2778,7 @@ impl FeatureDialog {
             .debug_selector(|| "create-variable".into())
             .occlude()
             .bg(noshape_ui::role::surface_panel())
-            .shadow_md()
+            .shadow(noshape_ui::menu_shadow())
             .map(|d| noshape_ui::narrow_popup(d, 220.))
             .text_color(pal.text)
             // Esc closes the popup only, the field's text selected (live vs45-errors s47: the Esc key's Cancel never
@@ -3753,7 +3753,7 @@ impl FeatureDialog {
                     .when(noshape_ui::labels_above(), |d| d.flex_row_reverse().justify_end())
                     .cursor_pointer()
                     .child(div().w(px(20.)).flex_none().flex().justify_center().child(crate::ui::glyph(if on { "expander-down" } else { "expander-right" }, 14., if error { color } else { noshape_ui::role::text_label() })))
-                    .child(div().when(!noshape_ui::labels_above(), |d| d.px(px(2. + form.bleed))).py(noshape_ui::spaced(5.)).text_size(noshape_ui::text_step(13.33)).line_height(px(17.33)).text_color(color).child(crate::ui::spec_text(s.label)))
+                    .child(div().when(!noshape_ui::labels_above(), |d| d.px(px(2. + form.bleed))).py(noshape_ui::spaced(5.)).text_size(noshape_ui::text_step(13.33)).line_height(noshape_ui::text_line(17.33)).text_color(color).child(crate::ui::spec_text(s.label)))
                     .on_mouse_down(MouseButton::Left, cx.listener(|this, _: &MouseDownEvent, _, _| this.keyboard_left = true))
                     .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.set_value(&path_s, ParamValue::Bool(!on), cx)))
                     .into_any_element()
@@ -3978,7 +3978,7 @@ impl FeatureDialog {
                         return Some(
                             v_flex()
                                 .w_full()
-                                .child(div().mx(noshape_ui::spaced(-2.)).px(noshape_ui::spaced(5.)).pt(noshape_ui::spaced(7.)).text_size(noshape_ui::text_step(12.)).line_height(px(16.)).text_color(pal.text_muted).child(crate::ui::spec_text(s.label)))
+                                .child(div().mx(noshape_ui::spaced(-2.)).px(noshape_ui::spaced(5.)).pt(noshape_ui::spaced(7.)).text_size(noshape_ui::text_step(12.)).line_height(noshape_ui::text_line(16.)).text_color(pal.text_muted).child(crate::ui::spec_text(s.label)))
                                 // Live: label 23 px + the select's 25 px box (48; the
                                 // 26 px select overflows it by 1).
                                 .child(row.min_h(noshape_ui::md(25.)).h(noshape_ui::md(25.)).child(dd).children(flips))
@@ -4301,8 +4301,8 @@ impl FeatureDialog {
                         // Live (dom/dialog-extrude-new): the empty field is 26 px
                         // with its border (label 24 px), #555 while active, #666
                         // otherwise (dom/dialog-circular-pattern "Axis of pattern").
-                        .when(empty, |d| d.pt(noshape_ui::spaced(7.)).pb(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(12.)).line_height(px(13.)).text_color(gpui_kit::rgb(if active { 0x555555 } else { 0x666666 })))
-                        .when(!empty, |d| d.pt(noshape_ui::spaced(7.)).text_size(noshape_ui::text_step(10.)).line_height(px(9.)).text_color(pal.text_muted))
+                        .when(empty, |d| d.pt(noshape_ui::spaced(7.)).pb(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(12.)).line_height(noshape_ui::text_line(13.)).text_color(gpui_kit::rgb(if active { 0x555555 } else { 0x666666 })))
+                        .when(!empty, |d| d.pt(noshape_ui::spaced(7.)).text_size(noshape_ui::text_step(10.)).line_height(noshape_ui::text_line(9.)).text_color(pal.text_muted))
                     })
                     // Live empty-query-1211: an invalid field's label is red while it is active.
                     .when(active && tip_error.is_some(), |d| d.text_color(pal.text_invalid))
@@ -4507,7 +4507,7 @@ impl FeatureDialog {
                         .when(items == 0 && noshape_ui::floating(), |d| d.justify_center())
                         .map(|d| noshape_ui::group_box(d, active, active || inner_active, error))
                         .cursor_pointer()
-                        .child(div().debug_selector(|| format!("qh-{path}")).track_focus(&arr_focus).px(noshape_ui::spaced(6.)).when(items == 0, |d| d.pt(noshape_ui::spaced(6.)).pb(noshape_ui::spaced(5.)).text_size(noshape_ui::text_step(12.)).line_height(px(13.33))).when(items > 0, |d| d.pt(noshape_ui::spaced(7.)).text_size(noshape_ui::text_step(10.)).line_height(px(9.))).text_color(pal.text_muted).child(crate::ui::spec_text(s.label)));
+                        .child(div().debug_selector(|| format!("qh-{path}")).track_focus(&arr_focus).px(noshape_ui::spaced(6.)).when(items == 0, |d| d.pt(noshape_ui::spaced(6.)).pb(noshape_ui::spaced(5.)).text_size(noshape_ui::text_step(12.)).line_height(noshape_ui::text_line(13.33))).when(items > 0, |d| d.pt(noshape_ui::spaced(7.)).text_size(noshape_ui::text_step(10.)).line_height(noshape_ui::text_line(9.))).text_color(pal.text_muted).child(crate::ui::spec_text(s.label)));
                     // Arrays may be reordered (live: unless PREVENT_ARRAY_REORDER)
                     // once they have 2+ items: the reorder button and mode.
                     let can_reorder = items >= 2 && !s.hints.has(Hints::PREVENT_ARRAY_REORDER);

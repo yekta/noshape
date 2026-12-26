@@ -404,7 +404,7 @@ impl CreateDrawingDialog {
         // dropdowns 120 x 24 with blue semibold text.
         let pal = p();
         let ct = self.ct;
-        let label = |w: f32, text: &'static str| div().w(px(w)).flex_none().text_right().text_size(noshape_ui::text_step(14.)).line_height(px(22.)).text_color(noshape_ui::role::text_primary()).child(text);
+        let label = |w: f32, text: &'static str| div().w(px(w)).flex_none().text_right().text_size(noshape_ui::text_step(14.)).line_height(noshape_ui::text_line(22.)).text_color(noshape_ui::role::text_primary()).child(text);
         let row = |w: f32, text: &'static str, body: AnyElement| h_flex().min_h(noshape_ui::md(35.)).gap(noshape_ui::spaced(16.)).items_center().child(label(w, text)).child(body);
         let choice = |id: String, text: &'static str, on: bool, cx: &mut Context<Self>, f: Box<dyn Fn(&mut CustomTemplate)>| {
             let name = format!("button:{id}");
@@ -508,7 +508,7 @@ impl CreateDrawingDialog {
                     .min_h(noshape_ui::xl(45.))
                     .gap(noshape_ui::spaced(16.))
                     .items_center()
-                    .child(div().w(px(133.)).flex_none().text_right().text_size(noshape_ui::text_step(14.)).line_height(px(22.)).text_color(noshape_ui::role::text_primary()).child("Decimal").child(div().child("separator")))
+                    .child(div().w(px(133.)).flex_none().text_right().text_size(noshape_ui::text_step(14.)).line_height(noshape_ui::text_line(22.)).text_color(noshape_ui::role::text_primary()).child("Decimal").child(div().child("separator")))
                     .child(noshape_ui::tabs_at(h_flex(), 0.).child(choice("cd-dec-period".into(), "Period (12.34)", !ct.comma, cx, Box::new(|t| t.comma = false))).child(choice("cd-dec-comma".into(), "Comma (12,34)", ct.comma, cx, Box::new(|t| t.comma = true)))),
             )
             .child(
@@ -646,7 +646,7 @@ impl Render for CreateDrawingDialog {
                     .h(px(597.))
                     .bg(pal.modal_bg)
                     .rounded(px(noshape_ui::t().radius.popup))
-                    .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.25), offset: point(px(0.), px(6.)), blur_radius: px(18.), spread_radius: px(0.), inset: false }])
+                    .shadow(noshape_ui::dialog_shadow(6., 18., 0.25))
                     .map(noshape_ui::page_modal)
                     .text_color(pal.text)
                     .child(

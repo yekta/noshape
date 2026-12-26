@@ -542,7 +542,7 @@ fn plain_box(id: impl Into<ElementId>, label: SharedString, tip: SharedString, a
                 .px(px(noshape_ui::field_room(6.)))
                 // Live (dom dialog-mate-connector): `pad 6px 6px 5px` on a
                 // 13.33 px line, 26 px with the border.
-                .when(empty, |d| d.pt(noshape_ui::spaced(6.)).pb(noshape_ui::spaced(5.)).line_height(px(13.33)).text_size(noshape_ui::text_step(12.)))
+                .when(empty, |d| d.pt(noshape_ui::spaced(6.)).pb(noshape_ui::spaced(5.)).line_height(noshape_ui::text_line(13.33)).text_size(noshape_ui::text_step(12.)))
                 .when(!empty, |d| d.pt(noshape_ui::spaced(2.)).text_size(noshape_ui::text_step(10.)))
                 .text_color(crate::theme::rgba(noshape_ui::t().modal.picks_text))
                 // Live: the label's tooltip is the label ("Mate connectors", "Instances").

@@ -160,7 +160,7 @@ impl AssemblyView {
                 .gap(noshape_ui::spaced(10.))
                 .map(noshape_ui::finder_detail)
                 .child(h_flex().gap(noshape_ui::spaced(6.)).child(crate::assets::icon(&icon_path(t.0), 28., cx)).child(div().text_size(noshape_ui::name_size(18.)).font_weight(noshape_ui::semibold()).text_color(pal.text).child(t.1)))
-                .child(div().text_size(noshape_ui::pane_text(14.)).when(!noshape_ui::floating(), |d| d.line_height(px(21.))).text_color(pal.text).child(crate::ui::tool_description(crate::tool_text::assembly_description(t.1).unwrap_or_default())))
+                .child(div().text_size(noshape_ui::pane_text(14.)).when(!noshape_ui::floating(), |d| d.line_height(noshape_ui::text_line(21.))).text_color(pal.text).child(crate::ui::tool_description(crate::tool_text::assembly_description(t.1).unwrap_or_default())))
         });
         let n = items.len();
         // "Did you mean:" + a pill per tool the search stands for (as in the

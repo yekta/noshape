@@ -6575,7 +6575,7 @@ impl AssemblyView {
                     .border_color(border)
                     .cursor_grab()
                     .text_size(px(9.33))
-                    .line_height(px(11.))
+                    .line_height(noshape_ui::text_line(11.))
                     .text_color(pal.text)
                     .map(noshape_ui::grip)
                     // The anchor of the toolbar where it stands (inside the graphics), so it moves at once.
@@ -6830,7 +6830,7 @@ impl AssemblyView {
                 .justify_center()
                 .text_center()
                 .text_size(noshape_ui::text_step(12.))
-                .line_height(px(21.6))
+                .line_height(noshape_ui::text_line(21.6))
                 .cursor_pointer()
                 .text_color(if on { pal.accent } else { pal.text })
                 .when(on, |d| d.font_weight(noshape_ui::medium()).border_b_2().border_color(pal.accent))
@@ -6885,8 +6885,8 @@ impl AssemblyView {
                             v_flex()
                                 .flex_1()
                                 .min_w_0()
-                                .child(div().truncate().text_size(noshape_ui::text_step(14.67)).font_weight(noshape_ui::medium()).line_height(px(19.)).child(crate::ui::user_text(doc_name)))
-                                .child(h_flex().gap_1().opacity(noshape_ui::muted(0.5)).text_size(noshape_ui::text_step(12.)).line_height(px(16.)).child(crate::ui::glyph("branch", 10., pal.text)).child("Main")),
+                                .child(div().truncate().text_size(noshape_ui::text_step(14.67)).font_weight(noshape_ui::medium()).line_height(noshape_ui::text_line(19.)).child(crate::ui::user_text(doc_name)))
+                                .child(h_flex().gap_1().opacity(noshape_ui::muted(0.5)).text_size(noshape_ui::text_step(12.)).line_height(noshape_ui::text_line(16.)).child(crate::ui::glyph("branch", 10., pal.text)).child("Main")),
                         )
                         // Live ver-insert-create-version: the Insert dialog closes for Create version's (Cancel leaves neither).
                         .child(square("ins-create-version", "version", "Create version…", cx).on_click(cx.listener(|this, _: &ClickEvent, w, cx| {

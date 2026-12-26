@@ -264,7 +264,7 @@ struct ColDrag(usize, SharedString);
 impl Render for ColDrag {
     fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
         let pal = p();
-        div().px(noshape_ui::spaced(8.)).py(noshape_ui::spaced(4.)).bg(pal.panel).border_1().border_color(rgb(0xeeeeee)).shadow_sm().text_size(noshape_ui::text_step(14.)).text_color(pal.text).map(|d| noshape_ui::drag_pill(d, false)).child(self.1.clone())
+        div().px(noshape_ui::spaced(8.)).py(noshape_ui::spaced(4.)).bg(pal.panel).border_1().border_color(rgb(0xeeeeee)).shadow(noshape_ui::small_shadow()).text_size(noshape_ui::text_step(14.)).text_color(pal.text).map(|d| noshape_ui::drag_pill(d, false)).child(self.1.clone())
     }
 }
 
@@ -2320,7 +2320,7 @@ impl StartView {
                 .child(section("Owner", vec!["me".into()]))
                 .child(section("Document description", if d.description.is_empty() { vec![] } else { vec![d.description.clone()] }))
                 // Where the file is on this computer: a link that shows it in its folder.
-                .child(section("Location", vec![]).child(div().text_size(noshape_ui::text_step(13.33)).line_height(px(20.)).child(folder_link("details-location", e.path.clone(), true))))
+                .child(section("Location", vec![]).child(div().text_size(noshape_ui::text_step(13.33)).line_height(noshape_ui::text_line(20.)).child(folder_link("details-location", e.path.clone(), true))))
                 .child(
                     v_flex()
                         .py(noshape_ui::spaced(6.))
@@ -3920,7 +3920,7 @@ impl StartView {
                 .when(checked, |d| d.child(crate::ui::glyph("check", 11., noshape_ui::on_accent(gpui_kit::rgb_static(0xffffff)))))
                 .when(partial && !checked, |d| d.child(div().w(px(8.)).h(px(2.)).bg(noshape_ui::role::surface_panel())))
         };
-        let mut panel = v_flex().w(px(194.)).py(noshape_ui::spaced(4.)).bg(pal.panel).border_1().border_color(rgb(0xeeeeee)).shadow_md().map(noshape_ui::page_menu).child(
+        let mut panel = v_flex().w(px(194.)).py(noshape_ui::spaced(4.)).bg(pal.panel).border_1().border_color(rgb(0xeeeeee)).shadow(noshape_ui::menu_shadow()).map(noshape_ui::page_menu).child(
             h_flex()
                 .h(px(40.))
                 .px(noshape_ui::spaced(8.))
@@ -4738,7 +4738,7 @@ impl Render for DocsDrag {
                 .gap(noshape_ui::spaced(10.))
                 .rounded(noshape_ui::round())
                 .bg(noshape_ui::role::accent_outline())
-                .shadow_md()
+                .shadow(noshape_ui::menu_shadow())
                 .text_size(noshape_ui::text_step(14.))
                 .font_weight(noshape_ui::bold())
                 .text_color(pal.text)
@@ -5365,7 +5365,7 @@ impl LabelPick {
         let matches: Vec<String> = self.all.iter().filter(|l| !chosen.contains(l) && (query.is_empty() || l.to_lowercase().contains(&query))).cloned().collect();
         let mut col = v_flex().relative().child(field);
         if focused && !none {
-            let mut list = noshape_ui::under(v_flex().absolute(), 36.).left_0().right_0().py(noshape_ui::spaced(4.)).rounded(px(noshape_ui::t().radius.control)).border_1().border_color(noshape_ui::role::border_field()).bg(noshape_ui::role::surface_panel()).shadow_md().map(noshape_ui::page_menu);
+            let mut list = noshape_ui::under(v_flex().absolute(), 36.).left_0().right_0().py(noshape_ui::spaced(4.)).rounded(px(noshape_ui::t().radius.control)).border_1().border_color(noshape_ui::role::border_field()).bg(noshape_ui::role::surface_panel()).shadow(noshape_ui::menu_shadow()).map(noshape_ui::page_menu);
             if matches.is_empty() {
                 list = list.child(noshape_ui::empty_line(div().h(noshape_ui::md(27.)).px(noshape_ui::spaced(10.)).flex().items_center().text_size(noshape_ui::text_step(14.)).text_color(pal.text_muted)).child("No matching labels"));
             }
@@ -5537,7 +5537,7 @@ impl Render for ThumbPopover {
             .border_1()
             .border_color(border)
             .rounded(px(noshape_ui::t().radius.popup))
-            .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(2.)), blur_radius: px(6.), spread_radius: px(0.), inset: false }])
+            .shadow(noshape_ui::popup_shadow(2., 6., 0.2))
             .map(noshape_ui::page_card)
             .map(|d| match &self.img {
                 Some(img) => d.child(gpui_kit::img(img.clone()).size_full().object_fit(ObjectFit::Contain)),

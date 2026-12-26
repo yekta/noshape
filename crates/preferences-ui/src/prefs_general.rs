@@ -465,15 +465,15 @@ impl LabsPrefsView {
             // Live 1873 / dk-pref-labs-modal-top (the same in both themes): 24 px
             // in, 13 px text on 19.5 px lines, paragraphs 10.5 px apart, 16 px
             // semibold subheadings, 5 px bullets 23.5 px apart.
-            let para = |t: &str| div().mt(noshape_ui::room(10.5)).text_size(noshape_ui::text_step(13.)).line_height(px(19.5)).text_color(pal.text).child(tr(t));
-            let heading = |t: &str| div().mt(noshape_ui::room(17.)).mb(noshape_ui::spaced(-4.5)).text_size(noshape_ui::name_size(16.)).line_height(px(19.)).font_weight(noshape_ui::semibold()).text_color(pal.text).child(tr(t));
+            let para = |t: &str| div().mt(noshape_ui::room(10.5)).text_size(noshape_ui::text_step(13.)).line_height(noshape_ui::text_line(19.5)).text_color(pal.text).child(tr(t));
+            let heading = |t: &str| div().mt(noshape_ui::room(17.)).mb(noshape_ui::spaced(-4.5)).text_size(noshape_ui::name_size(16.)).line_height(noshape_ui::text_line(19.)).font_weight(noshape_ui::semibold()).text_color(pal.text).child(tr(t));
             let bullet = |t: &str, first: bool| {
                 h_flex()
                     .items_start()
                     .mt(px(if first { 10.5 } else { 4. }))
                     .pl(noshape_ui::room(5.))
                     .child(div().w(px(16.)).h(px(19.5)).flex_none().flex().items_center().child(div().size(px(5.)).rounded(noshape_ui::round()).bg(pal.text)))
-                    .child(div().text_size(noshape_ui::text_step(13.)).line_height(px(19.5)).text_color(pal.text).child(tr(t)))
+                    .child(div().text_size(noshape_ui::text_step(13.)).line_height(noshape_ui::text_line(19.5)).text_color(pal.text).child(tr(t)))
             };
             os::modal_doc_page(dialog, tr("Enable access to Noshape Labs features?"), 600.)
                 .child(

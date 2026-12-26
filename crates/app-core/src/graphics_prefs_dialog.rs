@@ -225,7 +225,7 @@ impl GraphicsPrefsDialog {
                     .bg(noshape_ui::role::surface_panel())
                     .border_1()
                     .border_color(rgb(0x888888))
-                    .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.6), offset: point(px(0.), px(0.)), blur_radius: px(3.), spread_radius: px(0.), inset: false }]),
+                    .shadow(noshape_ui::control_shadow(0., 3., 0.6)),
                 7.,
             ))
             .child(canvas(move |b, _, _| t1.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full())
@@ -284,7 +284,7 @@ impl GraphicsPrefsDialog {
                     .pr(noshape_ui::spaced(4.))
                     .gap(noshape_ui::spaced(6.))
                     // Long labels wrap (live: "Section interference / color").
-                    .child(div().flex_1().max_w(px(150.)).text_size(noshape_ui::text_step(13.33)).line_height(px(22.)).text_color(pal.text_muted).child(c.label))
+                    .child(div().flex_1().max_w(px(150.)).text_size(noshape_ui::text_step(13.33)).line_height(noshape_ui::text_line(22.)).text_color(pal.text_muted).child(c.label))
                     .child(div().flex_1())
                     .child(
                         div()

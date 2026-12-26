@@ -340,7 +340,7 @@ impl AssemblyView {
                                 .flex()
                                 .items_center()
                                 .justify_center()
-                                .opacity(0.5)
+                                .opacity(noshape_ui::whole(0.5))
                                 .cursor_pointer()
                                 .map(noshape_ui::page_cancel_box)
                                 .child(noshape_ui::cancel_sign(crate::os_ui::glyph(crate::os_ui::GLYPH_CLOSE, 20., rgb(0x000000))))

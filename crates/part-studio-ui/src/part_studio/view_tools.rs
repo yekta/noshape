@@ -188,7 +188,7 @@ impl PartStudioView {
                 .gap(noshape_ui::spaced(10.))
                 .map(noshape_ui::finder_detail)
                 .child(h_flex().gap(noshape_ui::spaced(6.)).child(crate::assets::icon(&icon, 28., cx)).child(div().text_size(noshape_ui::name_size(18.)).font_weight(noshape_ui::semibold()).text_color(pal.text).child(name)))
-                .child(div().text_size(noshape_ui::pane_text(14.)).when(!noshape_ui::floating(), |d| d.line_height(px(21.))).text_color(pal.text).child(crate::ui::tool_description(&desc)))
+                .child(div().text_size(noshape_ui::pane_text(14.)).when(!noshape_ui::floating(), |d| d.line_height(noshape_ui::text_line(21.))).text_color(pal.text).child(crate::ui::tool_description(&desc)))
         });
         // Live (menus/tool-search-export.png, bundle CommandSuggestions):
         // "Did you mean:" + pill buttons for the synonyms of the search (the

@@ -235,7 +235,7 @@ impl DrawingEditor {
                         .w(px(330.))
                         .bg(pal.modal_bg)
                         .rounded(px(noshape_ui::t().radius.popup))
-                        .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.25), offset: point(px(0.), px(6.)), blur_radius: px(18.), spread_radius: px(0.), inset: false }])
+                        .shadow(noshape_ui::dialog_shadow(6., 18., 0.25))
                         .map(noshape_ui::page_modal)
                         .text_color(pal.text)
                         .child(h_flex().h(noshape_ui::md(36.)).px(px(noshape_ui::side_room(10.))).border_b_1().border_color(noshape_ui::seam(pal.border)).child(div().flex_1().text_size(noshape_ui::text_step(15.)).child("Color")))

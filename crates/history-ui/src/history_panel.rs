@@ -393,7 +393,7 @@ impl HistoryPanel {
             .border_1()
             .border_color(noshape_ui::role::border_subtle())
             .rounded(px(noshape_ui::t().radius.popup))
-            .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(6.)), blur_radius: px(12.), spread_radius: px(0.), inset: false }])
+            .shadow(noshape_ui::popup_shadow(6., 12., 0.2))
             .map(noshape_ui::page_menu)
             .on_mouse_down_out(cx.listener(|t, _: &MouseDownEvent, _, cx| {
                 t.close_branch_menu();
@@ -966,7 +966,7 @@ fn open_publish_dialog(doc: Entity<DocModel>, id: Option<noshape_store::VersionI
                     .pt(noshape_ui::room(4.))
                     .pb(noshape_ui::room(9.))
                     .text_size(noshape_ui::text_step(14.))
-                    .line_height(px(21.))
+                    .line_height(noshape_ui::text_line(21.))
                     .text_color(pal.text)
                     .child(div().child("Allow searches for published FeatureScript to find custom features and tables defined in this version"))
                     .child(v_flex().mt(noshape_ui::room(9.)).pl(noshape_ui::room(7.)).child(div().h(px(22.)).pl(noshape_ui::room(3.)).font_weight(noshape_ui::bold()).child("Requirements to publish:")).children(rows)),
@@ -1683,7 +1683,7 @@ impl Render for HistoryPanel {
                     .pt(noshape_ui::room(5.))
                     .cursor_pointer()
                     .text_size(noshape_ui::text_step(14.))
-                    .line_height(px(21.))
+                    .line_height(noshape_ui::text_line(21.))
                     .text_color(pal.text_muted)
                     // Live: #b2ddf6, dark #092046 (dk-9a0), not the list's #134e96.
                     .map(|d| noshape_ui::pane_line(d, selected, compare_side.is_none() && self.node_hover.as_deref() != Some(r.key.as_str()), [crate::theme::themed(0xb2ddf6, 0x092046), crate::theme::themed(0xdef1fb, 0x666666)]))
@@ -1919,7 +1919,7 @@ impl Render for HistoryPanel {
                     .items_start()
                     .pt(noshape_ui::room(5.))
                     .text_size(noshape_ui::text_step(14.))
-                    .line_height(px(21.))
+                    .line_height(noshape_ui::text_line(21.))
                     .child(div().w(px(GRAPH_W + 5.)).flex_none())
                     .child(
                         v_flex()

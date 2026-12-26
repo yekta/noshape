@@ -413,7 +413,7 @@ impl VisibilityDialog {
             .border_1()
             .border_color(noshape_ui::role::border_field())
             .rounded(px(noshape_ui::t().radius.popup))
-            .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.18), offset: point(px(0.), px(4.)), blur_radius: px(6.), spread_radius: px(0.), inset: false }])
+            .shadow(noshape_ui::popup_shadow(4., 6., 0.18))
             .map(noshape_ui::page_menu)
             .children(rows)
             .on_mouse_down_out(cx.listener(|this, _: &MouseDownEvent, _, cx| {
@@ -1073,7 +1073,7 @@ impl Render for VisibilityDialog {
                     .flex()
                     .items_center()
                     .justify_center()
-                    .opacity(0.5).map(noshape_ui::page_cancel_box)
+                    .opacity(noshape_ui::whole(0.5)).map(noshape_ui::page_cancel_box)
                     .cursor_pointer()
                     .when(!noshape_ui::floating(), |d| d.hover(|d| d.opacity(0.75)))
                     .child(noshape_ui::cancel_sign(crate::ui::glyph("close", 14., gpui_kit::rgb(0x000000))))

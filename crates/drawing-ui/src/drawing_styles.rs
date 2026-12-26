@@ -296,7 +296,7 @@ impl DrawingEditor {
                 .bg(gpui_kit::rgb(0xd9edf7))
                 .text_color(gpui_kit::rgb(0x31708f))
                 .map(noshape_ui::pane_hint)
-                .line_height(px(20.))
+                .line_height(noshape_ui::text_line(20.))
                 .child(div().text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::bold()).child("Select a dimension or annotation or hatch region to change its style"))
                 .child(div().text_size(noshape_ui::text_step(13.)).child("Select any dimension or annotation or hatch region to apply a different style from the drawing property."));
             // (Live's reading: live2 drw-styles-panel.)

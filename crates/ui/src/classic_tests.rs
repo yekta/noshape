@@ -4,7 +4,7 @@
 use crate::*;
 use gpui::TestAppContext;
 use gpui_kit::prelude::*;
-use gpui_kit::{AnyElement, Background, Bounds, Context, Modifiers, Pixels, Render, VisualTestContext, Window, WindowBounds, WindowOptions, div, point, px, size};
+use gpui_kit::{AnyElement, Background, Bounds, BoxShadow, Context, Modifiers, Pixels, Render, VisualTestContext, Window, WindowBounds, WindowOptions, div, hsla, point, px, size};
 
 struct Stage(fn() -> AnyElement);
 
@@ -371,5 +371,26 @@ fn typed_room_is_the_themes_steps() {
                 assert_eq!(spaced(own), px(own), "{name}");
             }
         });
+    }
+}
+
+#[test]
+fn typed_shadows_and_lines_stay_in_classic_and_are_the_themes_in_the_new_look() {
+    let typed = |y: f32, blur: f32, alpha: f32| vec![BoxShadow { color: hsla(0., 0., 0., alpha), offset: point(px(0.), px(y)), blur_radius: px(blur), spread_radius: px(0.), inset: false }];
+    for name in ["classic-light", "classic-dark"] {
+        noshape_theme::scoped(noshape_theme::shipped(name).unwrap(), || {
+            assert_eq!([control_shadow(1., 3., 0.2), popup_shadow(6., 12., 0.18), dialog_shadow(5., 10., 0.2)], [typed(1., 3., 0.2), typed(6., 12., 0.18), typed(5., 10., 0.2)], "{name}");
+            assert_eq!(Some(small_shadow()), div().shadow_sm().style().box_shadow.clone(), "{name}");
+            assert_eq!(Some(menu_shadow()), div().shadow_md().style().box_shadow.clone(), "{name}");
+            assert_eq!(Some(large_shadow()), div().shadow_lg().style().box_shadow.clone(), "{name}");
+        });
+    }
+    for name in ["light", "dark"] {
+        noshape_theme::scoped(noshape_theme::shipped(name).unwrap(), || {
+            assert_eq!([control_shadow(1., 3., 0.2), popup_shadow(6., 12., 0.18), dialog_shadow(5., 10., 0.2)], [shadow(|s| &s.control), shadow(|s| &s.popup), shadow(|s| &s.dialog)], "{name}");
+        });
+    }
+    for name in ["light", "dark", "classic-light", "classic-dark"] {
+        noshape_theme::scoped(noshape_theme::shipped(name).unwrap(), || assert_eq!([13., 18., 21.].map(text_line), [px(13.), px(18.), px(21.)], "{name}"));
     }
 }

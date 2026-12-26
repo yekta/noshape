@@ -145,7 +145,7 @@ fn sled_look(d: Div) -> Div {
         .justify_center()
         .text_size(noshape_ui::text_step(10.))
         .font_weight(noshape_ui::bold())
-        .line_height(px(10.))
+        .line_height(noshape_ui::text_line(10.))
         .text_color(noshape_ui::role::text_primary())
         .child("•••")
 }
@@ -292,7 +292,7 @@ pub fn panel<V: 'static>(
             root.pt(noshape_ui::spaced(10.))
                 .px(noshape_ui::spaced(10.))
                 .pb(noshape_ui::spaced(11.))
-                .child(div().h(px(21.)).text_center().text_size(noshape_ui::text_step(14.)).line_height(px(21.)).child("Drop items here to remove them from the toolbar"))
+                .child(div().h(px(21.)).text_center().text_size(noshape_ui::text_step(14.)).line_height(noshape_ui::text_line(21.)).child("Drop items here to remove them from the toolbar"))
                 .child(div().h(px(99.)).border_1().border_dashed().border_color(noshape_ui::role::danger_fill()).map(noshape_ui::drop_zone))
                 .into_any_element(),
         );
@@ -330,7 +330,7 @@ pub fn panel<V: 'static>(
             .pb(noshape_ui::spaced(9.))
             .items_center()
             .text_size(noshape_ui::text_step(14.))
-            .line_height(px(21.))
+            .line_height(noshape_ui::text_line(21.))
             .child(div().font_weight(noshape_ui::bold()).child("All items are already in the toolbar"))
             .child("Drop items here to remove them from the toolbar")
             .into_any_element()
@@ -353,7 +353,7 @@ pub fn panel<V: 'static>(
                 .map(noshape_ui::pane_head)
                 .map(noshape_ui::popup_bar)
                 .when(noshape_ui::floating(), |d| d.items_center())
-                .child(div().flex_1().p(noshape_ui::inset(5.)).text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::bold()).line_height(px(21.)).child("Tools"))
+                .child(div().flex_1().p(noshape_ui::inset(5.)).text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::bold()).line_height(noshape_ui::text_line(21.)).child("Tools"))
                 .child(div().w(px(198.)).mt(noshape_ui::inset(1.)).mr(noshape_ui::inset(3.)).child(crate::os_ui::search_field(&c.search, Input::new(&c.search).small().when(noshape_ui::floating(), |i| i.rounded(noshape_ui::corner(4.))).h(px(30.)).text_size(noshape_ui::text_step(14.)).pl(noshape_ui::spaced(5.)), cx))),
         )
         .child(body)

@@ -4903,7 +4903,7 @@ impl PartStudioView {
                 .border_1()
                 .border_color(noshape_ui::role::accent_fill())
                 .rounded(noshape_ui::sm_corner(2.))
-                .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(1.)), blur_radius: px(3.), spread_radius: px(0.), inset: false }])
+                .shadow(noshape_ui::control_shadow(1., 3., 0.2))
                 .map(noshape_ui::loose_field)
                 .child(Input::new(st).xsmall().appearance(false).text_size(noshape_ui::text_step(13.33)).text_align(TextAlign::Right).px(noshape_ui::value_side(3.)).h(px(25.)))
                 .when(focused && !noshape_ui::floating(), |d| d.child(div().absolute().left_0().right_0().bottom_0().h(px(2.)).bg(noshape_ui::role::accent_fill())))
@@ -6255,7 +6255,7 @@ impl PartStudioView {
                 m
             });
         let row = |label: &'static str, st: &Entity<InputState>| h_flex().gap_1().child(div().w(px(46.)).text_xs().text_color(pal.text_muted).child(label)).child(div().w(px(90.)).child(Input::new(st).xsmall()));
-        let mut col = v_flex().occlude().p_1p5().gap_1().w(px(170.)).rounded_md().bg(pal.panel_raised).border_1().border_color(pal.border_strong).shadow_md().map(noshape_ui::page_card);
+        let mut col = v_flex().occlude().p_1p5().gap_1().w(px(170.)).rounded_md().bg(pal.panel_raised).border_1().border_color(pal.border_strong).shadow(noshape_ui::menu_shadow()).map(noshape_ui::page_card);
         col = col.child(h_flex().gap_1().child(div().text_xs().text_color(pal.text_muted).child("Tolerance")).child(kinds));
         match cur {
             T::Symmetrical => col = col.child(row("±", &up)),
@@ -6413,7 +6413,7 @@ impl PartStudioView {
                 .map(noshape_ui::menu_button)
                 .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| this.dim_menu_action(cid, &action, window, cx)))
         };
-        let mut menu = v_flex().absolute().left(px(x)).top(px(y)).occlude().w(px(170.)).p_1().gap_0p5().rounded_md().bg(pal.panel_raised).border_1().border_color(pal.border_strong).shadow_lg().map(noshape_ui::page_menu);
+        let mut menu = v_flex().absolute().left(px(x)).top(px(y)).occlude().w(px(170.)).p_1().gap_0p5().rounded_md().bg(pal.panel_raised).border_1().border_color(pal.border_strong).shadow(noshape_ui::large_shadow()).map(noshape_ui::page_menu);
         // Onshape: dimensions toggle driving/driven; constraints only
         // delete. Configure dimension leads (live request 1703); a
         // configured dimension has only Unconfigure dimension.
@@ -7069,7 +7069,7 @@ impl PartStudioView {
             let item = |(label, text): (String, String)| {
                 let value = match text.split_once(' ') {
                     Some((num, unit)) if num.parse::<f64>().is_ok() => h_flex().gap(noshape_ui::spaced(2.)).child(noshape_ui::measure_number(num.to_string(), false).text_color(pal.text_muted)).child(div().child(unit.to_string())).into_any_element(),
-                    _ => div().font_family("monospace").child(text).into_any_element(),
+                    _ => div().font_family(noshape_ui::mono("monospace")).child(text).into_any_element(),
                 };
                 h_flex().gap_1().child(format!("{label}:")).child(value)
             };
@@ -7429,7 +7429,7 @@ impl PartStudioView {
                         .p(noshape_ui::spaced(2.))
                         .rounded(px(noshape_ui::t().radius.popup))
                         .bg(pal.panel)
-                        .shadow_md()
+                        .shadow(noshape_ui::menu_shadow())
                         .map(noshape_ui::page_card)
                         .occlude()
                         .child(gpui_kit::base::input::input_frame(crate::quantity_field::invalid_field(div().id("bez-deg-field").w(px(44.)).child(Input::new(st).xsmall()), invalid)))
@@ -8065,7 +8065,7 @@ impl PartStudioView {
                                 .border_1()
                                 .border_t_0()
                                 .border_color(edge)
-                                .shadow_md()
+                                .shadow(noshape_ui::menu_shadow())
                                 .child(div().mt(noshape_ui::spaced(2.)).child(field))
                                 .child(
                                     div()
@@ -8114,7 +8114,7 @@ impl PartStudioView {
                         .absolute()
                         .left(px(x - 51.0))
                         .top(px(y - 13.0))
-                        .map(|d| noshape_ui::drawing_field(d, |d| d.shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(1.)), blur_radius: px(3.), spread_radius: px(0.), inset: false }])))
+                        .map(|d| noshape_ui::drawing_field(d, |d| d.shadow(noshape_ui::control_shadow(1., 3., 0.2))))
                         .child(field)
                 };
                 let frame = frame
@@ -8348,7 +8348,7 @@ impl PartStudioView {
                     .bg(pal.panel_raised)
                     .border_1()
                     .border_color(pal.border_strong)
-                    .shadow_lg()
+                    .shadow(noshape_ui::large_shadow())
                     .map(noshape_ui::page_menu)
                     .child(Button::new("sk-pattern-edit").label("Edit pattern").ghost().xsmall().w_full().justify_start().map(noshape_ui::menu_button).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                         if let Some(ui) = this.ui_mut() {

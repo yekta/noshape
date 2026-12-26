@@ -128,7 +128,7 @@ impl Render for DrawingPrefsView {
                 v_flex()
                     .pl(noshape_ui::room(15.))
                     .pt(noshape_ui::room(16.))
-                    .child(div().h(px(21.)).text_size(noshape_ui::text_step(14.)).line_height(px(21.)).text_color(pal.text).map(noshape_ui::page_label).child("Background color of model space (imported DWG and DXF files)"))
+                    .child(div().h(px(21.)).text_size(noshape_ui::text_step(14.)).line_height(noshape_ui::text_line(21.)).text_color(pal.text).map(noshape_ui::page_label).child("Background color of model space (imported DWG and DXF files)"))
                     .child(div().mt(noshape_ui::room(9.)).child(select))
                     .child(
                         h_flex().mt(noshape_ui::room(24.)).child(
@@ -149,7 +149,7 @@ impl Render for DrawingPrefsView {
                                         .bg(gpui_kit::rgb_static(0x1651b0))
                                         .text_size(noshape_ui::text_step(14.))
                                         .text_color(gpui_kit::rgb_static(0xffffff))
-                                        .when(!changed, |d| d.opacity(0.4)),
+                                        .when(!changed, |d| d.opacity(noshape_ui::greyed(0.4))),
                                 })
                                 .when(changed, |d| d.cursor_pointer().on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.save(cx))))
                                 .child("Save drawing settings"),

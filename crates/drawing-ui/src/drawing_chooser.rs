@@ -1470,7 +1470,7 @@ impl DrawingEditor {
                 .py(noshape_ui::spaced(4.))
                 .joined()
                 .gap(noshape_ui::spaced(4.))
-                .child(v_flex().flex_1().min_w_0().child(div().truncate().text_size(noshape_ui::text_step(14.)).line_height(px(18.)).font_weight(noshape_ui::semibold()).child(crate::ui::user_text(doc_name))).child(h_flex().h(px(12.)).gap(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(13.)).text_color(noshape_ui::role::text_hint()).child(crate::assets::icon("branch", 12., cx)).child(place)))
+                .child(v_flex().flex_1().min_w_0().child(div().truncate().text_size(noshape_ui::text_step(14.)).line_height(noshape_ui::text_line(18.)).font_weight(noshape_ui::semibold()).child(crate::ui::user_text(doc_name))).child(h_flex().h(px(12.)).gap(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(13.)).text_color(noshape_ui::role::text_hint()).child(crate::assets::icon("branch", 12., cx)).child(place)))
                 // The drawing holds the keyboard under the modal: Esc gives it back to the drawing, not the search box (live
                 // ver-insert-create-version-esc).
                 .child(chooser_square("dr-ch-version", "version", "Create version…", false, cx).on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {

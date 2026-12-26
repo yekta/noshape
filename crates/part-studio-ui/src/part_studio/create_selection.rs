@@ -397,8 +397,8 @@ impl PartStudioView {
             .child(
                 div()
                     .px(noshape_ui::spaced(6.))
-                    .when(empty, |d| d.pt(noshape_ui::spaced(6.)).pb(noshape_ui::spaced(5.)).text_size(noshape_ui::text_step(12.)).line_height(px(13.33)))
-                    .when(!empty, |d| d.pt(noshape_ui::spaced(7.)).text_size(noshape_ui::text_step(10.)).line_height(px(10.)))
+                    .when(empty, |d| d.pt(noshape_ui::spaced(6.)).pb(noshape_ui::spaced(5.)).text_size(noshape_ui::text_step(12.)).line_height(noshape_ui::text_line(13.33)))
+                    .when(!empty, |d| d.pt(noshape_ui::spaced(7.)).text_size(noshape_ui::text_step(10.)).line_height(noshape_ui::text_line(10.)))
                     .text_color(pal.text_muted)
                     .child("Selection"),
             )
@@ -505,7 +505,7 @@ impl PartStudioView {
                 .child(self.render_cs_select(list, current, cs.list_open, cx))
                 .child(field)
                 .child(checkbox)
-                .child(div().h(px(21.)).px(noshape_ui::inset(3.)).text_size(noshape_ui::text_step(12.)).line_height(px(21.)).child(result))
+                .child(div().h(px(21.)).px(noshape_ui::inset(3.)).text_size(noshape_ui::text_step(12.)).line_height(noshape_ui::text_line(21.)).child(result))
                 .child(h_flex().h(noshape_ui::md(27.)).px(noshape_ui::inset(3.)).justify_center().child(add))
                 .child(
                     // ? help row (live 54b: 27 px, the ? centred 15.5 px down).
@@ -584,7 +584,7 @@ impl PartStudioView {
                                 .bg(noshape_ui::role::surface_panel())
                                 .border_1()
                                 .border_color(gpui_kit::rgb(0x767676))
-                                .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(2.)), blur_radius: px(4.), spread_radius: px(0.), inset: false }])
+                                .shadow(noshape_ui::control_shadow(2., 4., 0.2))
                                 .map(noshape_ui::page_menu)
                                 .children(rows)
                                 .on_mouse_down_out(cx.listener(|this, _: &MouseDownEvent, _, cx| {

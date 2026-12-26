@@ -2609,7 +2609,7 @@ impl PartStudioView {
                             .pb(noshape_ui::spaced(7.))
                             .px(noshape_ui::spaced(11.))
                             .text_size(noshape_ui::text_step(14.))
-                            .line_height(px(21.))
+                            .line_height(noshape_ui::text_line(21.))
                             .text_color(text)
                             .child("No measurements available for current selection."),
                     )

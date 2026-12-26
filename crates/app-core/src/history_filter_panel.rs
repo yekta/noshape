@@ -188,7 +188,7 @@ impl Render for HistoryFilterPanel {
             .border_1()
             .border_color(noshape_ui::role::border_subtle())
             .rounded(px(noshape_ui::t().radius.popup))
-            .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(6.)), blur_radius: px(12.), spread_radius: px(0.), inset: false }])
+            .shadow(noshape_ui::popup_shadow(6., 12., 0.2))
             .map(noshape_ui::page_card)
             .px(noshape_ui::spaced(5.))
             .when(noshape_ui::floating(), |d| d.py(px(noshape_ui::t().space.sm)))

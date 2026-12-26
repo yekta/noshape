@@ -1791,7 +1791,7 @@ pub fn initials_row_icon(name: &str, failing: bool, selected: bool) -> Div {
             .border_color(gpui_kit::rgb(0x999999))
             .rounded(px(noshape_ui::t().radius.small))
             .text_size(noshape_ui::text_step(10.))
-            .line_height(px(15.))
+            .line_height(noshape_ui::text_line(15.))
             .font_weight(if selected { noshape_ui::semibold() } else { noshape_ui::regular() })
             .text_color(gpui_kit::rgb(if failing { 0xaa252d } else { 0x333333 }))
             .child(feature_initials(name)),

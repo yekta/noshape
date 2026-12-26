@@ -228,7 +228,7 @@ impl PartStudioView {
                             .bg(noshape_ui::role::surface_panel())
                             .border_1()
                             .border_color(pal.menu_outline)
-                            .shadow_md()
+                            .shadow(noshape_ui::menu_shadow())
                             .map(noshape_ui::page_menu)
                             .children(CHARACTERISTIC_TYPES.iter().map(|t| {
                                 let t: &'static str = t;
@@ -328,7 +328,7 @@ impl PartStudioView {
                 .justify_center()
                 .cursor_pointer()
                 .text_size(noshape_ui::text_step(12.))
-                .line_height(px(22.))
+                .line_height(noshape_ui::text_line(22.))
                 .text_color(if tab == i { pal.accent } else { pal.text })
                 .when(tab == i, |d| d.border_b_2().border_color(pal.accent))
                 .map(|d| noshape_ui::pane_tab(d, tab == i))
@@ -443,7 +443,7 @@ impl PartStudioView {
                 .w(px(300.))
                 .h(px(560.))
                 .bg(noshape_ui::role::surface_panel())
-                .shadow_md()
+                .shadow(noshape_ui::menu_shadow())
                 .map(noshape_ui::page_dialog)
                 .text_color(pal.text)
                 .child(

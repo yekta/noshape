@@ -393,7 +393,7 @@ impl Render for FsNoticesPanel {
                     body = body.child(row_room().child(self.monitor_item(format!("fst-{studio}-{i}"), e, cx)));
                 }
                 if !g.output.is_empty() {
-                    body = body.child(v_flex().border_t_1().border_color(noshape_ui::rule(noshape_ui::role::surface_band())).pl(px(24. + edge())).pr(px(4. + edge().max(4.))).py(noshape_ui::room(8.)).font_family("monospace").text_size(noshape_ui::text_step(13.33)).children(g.output.lines().map(|l| div().whitespace_nowrap().text_color(pal.text).child(l.to_string())).collect::<Vec<_>>()));
+                    body = body.child(v_flex().border_t_1().border_color(noshape_ui::rule(noshape_ui::role::surface_band())).pl(px(24. + edge())).pr(px(4. + edge().max(4.))).py(noshape_ui::room(8.)).font_family(noshape_ui::mono("monospace")).text_size(noshape_ui::text_step(13.33)).children(g.output.lines().map(|l| div().whitespace_nowrap().text_color(pal.text).child(l.to_string())).collect::<Vec<_>>()));
                 }
             }
             sections.push(v_flex().border_b_1().border_color(noshape_ui::rule(noshape_ui::role::surface_band())).child(head).child(body).into_any_element());

@@ -4,8 +4,8 @@
     python3 tools/typed-looks.py [files…]      without files: every screen crate
 
 Run it on your own change when crates/app/tests/style_guard.rs refuses it, or after a rebase that took your side of a
-conflict. It rewrites room (gap, padding, margin), text sizes, font weights, round shapes, square corners and the colours
-a role of the theme has in every shipped theme; what needs an eye (heights, rounding, other colours, shadows, opacities)
+conflict. It rewrites room (gap, padding, margin), text sizes and lines, font weights, shadows, round shapes, square corners and the colours
+a role of the theme has in every shipped theme; what needs an eye (heights, rounding, other colours, opacities)
 it leaves."""
 import glob, os, re, sys
 
@@ -14,6 +14,11 @@ CRATES = ["app-core", "app", "part-studio-ui", "assembly-ui", "drawing-ui", "var
 PX = r"\((?:gpui_kit::|gpui::)?px\((-?\d[\d.]*)\)\)"
 ROOM = re.compile(r"\.(gap|gap_x|gap_y|p|px|py|pl|pr|pt|pb|m|mx|my|ml|mr|mt|mb)" + PX)
 TEXT = re.compile(r"\.text_size" + PX)
+LINE = re.compile(r"\.line_height" + PX)
+NUM = r"(-?[\d.]+)"
+SHADOW = re.compile(r"vec!\[(?:gpui_kit::|gpui::)?BoxShadow \{ color: (?:gpui_kit::)?hsla\(0\.?, 0\.?, 0\.?, " + NUM + r"\), offset: point\(px\(0\.?\), px\(" + NUM
+                    + r"\)\), blur_radius: px\(" + NUM + r"\), spread_radius: px\(0\.?\), inset: false \}\]")
+KIT_SHADOWS = {".shadow_sm()": "small", ".shadow_md()": "menu", ".shadow_lg()": "large"}
 SQUARE = re.compile(r"\.rounded(_[a-z]+)?\((?:gpui_kit::)?px\(0\.?0?\)\)")
 WEIGHT = re.compile(r"(?:(?:gpui_kit|gpui)::)?\bFontWeight::(NORMAL|MEDIUM|SEMIBOLD|BOLD)\b")
 WEIGHTS = {"NORMAL": "regular", "MEDIUM": "medium", "SEMIBOLD": "semibold", "BOLD": "bold"}
@@ -39,6 +44,12 @@ def text(m):
     return f".text_size(noshape_ui::text_step({m[1]}))" if 10 <= own < 17 or own == 18 else m[0]
 
 
+def shadow(m):
+    alpha, y, blur = m.groups()
+    kind = "control" if float(blur) <= 4 else "dialog" if float(blur) > 12 or (y, blur) == ("5.", "10.") else "popup"
+    return f"noshape_ui::{kind}_shadow({y}, {blur}, {alpha})"
+
+
 def colour(m):
     role = COLOURS.get(m[2])
     if role is None or role.split("_")[0] in OTHER.get(m[1], ()):
@@ -50,8 +61,13 @@ def line(code, paper):
     code = code if paper else COLOUR.sub(colour, code)
     code = ROOM.sub(room, code)
     code = TEXT.sub(text, code)
+    code = LINE.sub(lambda m: f".line_height(noshape_ui::text_line({m[1]}))", code)
+    code = SHADOW.sub(shadow, code)
+    for kit, kind in KIT_SHADOWS.items():
+        code = code.replace(kit, f".shadow(noshape_ui::{kind}_shadow())")
     code = SQUARE.sub(lambda m: f".rounded{m[1] or ''}(gpui_kit::px(0.))" if m[1] else ".rounded_none()", code)
     code = code.replace(".rounded_full()", ".rounded(noshape_ui::round())")
+    code = re.sub(r'\.font_family\("(Inconsolata|monospace|Roboto Mono)"\)', r'.font_family(noshape_ui::mono("\1"))', code)
     return WEIGHT.sub(lambda m: f"noshape_ui::{WEIGHTS[m[1]]}()", code)
 
 
@@ -76,7 +92,7 @@ def rewrite(path):
             l = line(l, path.endswith(PAPER))
         out.append(l)
     new = "\n".join(out)
-    for name in ("FontWeight", "px", "rgb"):
+    for name in ("FontWeight", "BoxShadow", "hsla", "point", "px", "rgb"):
         new = used_up(new, name) if name in old else new
     if new != old:
         open(path, "w", encoding="utf-8").write(new)

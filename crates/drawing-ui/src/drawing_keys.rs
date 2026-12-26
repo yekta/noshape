@@ -280,7 +280,7 @@ impl DrawingEditor {
                 .bg(noshape_ui::role::surface_panel())
                 .border_1()
                 .border_color(noshape_ui::role::border_field())
-                .shadow(vec![gpui_kit::BoxShadow { color: gpui_kit::hsla(0., 0., 0., 0.25), offset: point(px(0.), px(5.)), blur_radius: px(10.), spread_radius: px(0.), inset: false }])
+                .shadow(noshape_ui::dialog_shadow(5., 10., 0.25))
                 .map(noshape_ui::page_card)
                 .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .child(row)

@@ -1253,7 +1253,7 @@ impl PartStudioView {
                                         .mt(px(noshape_ui::empty_gap(-1.)))
                                         .items_center()
                                         .text_size(noshape_ui::text_step(13.33))
-                                        .line_height(px(20.8))
+                                        .line_height(noshape_ui::text_line(20.8))
                                         .text_color(pal.text_muted),
                                 )
                                     .child("Add variables to drive sketch and feature parameters in the Part")
@@ -1421,7 +1421,7 @@ impl PartStudioView {
                         .mt(px(noshape_ui::empty_gap(16.)))
                         .items_center()
                         .text_size(noshape_ui::text_step(13.33))
-                        .line_height(px(20.8))
+                        .line_height(noshape_ui::text_line(20.8))
                         .text_color(pal.text_muted),
                 )
                     .child("Add configurations to drive different design variants of a Part")
@@ -1639,7 +1639,7 @@ impl PartStudioView {
                         .border_1()
                         .border_color(pal.info_outline)
                         .text_size(noshape_ui::text_step(14.))
-                        .line_height(px(21.))
+                        .line_height(noshape_ui::text_line(21.))
                         .text_color(pal.info_text)
                         .child(div().font_weight(noshape_ui::bold()).child("No features are configured")),
                 ),
@@ -2100,7 +2100,7 @@ impl PartStudioView {
                                 .border_1()
                                 .border_color(pal.info_outline)
                                 .text_size(noshape_ui::text_step(14.))
-                                .line_height(px(21.))
+                                .line_height(noshape_ui::text_line(21.))
                                 .text_color(pal.info_text)
                                 .child(div().font_weight(noshape_ui::bold()).child(NO_FEATURES_CONFIGURED))
                                 .when(list, |d| d.child("Right click sketch dimensions, features, or feature parameters to configure them.")),
@@ -3175,7 +3175,7 @@ impl PartStudioView {
         let (illustration, size, gap) = art;
         let pal = p();
         // Live (part-studio/77): 20.8 px lines (21, 21, 21, 20, 21 at 1×).
-        let mut text = noshape_ui::empty_text(v_flex().mt(px(noshape_ui::empty_gap(gap))).items_center().text_size(noshape_ui::text_step(13.33)).line_height(px(20.8)).text_color(pal.text_muted));
+        let mut text = noshape_ui::empty_text(v_flex().mt(px(noshape_ui::empty_gap(gap))).items_center().text_size(noshape_ui::text_step(13.33)).line_height(noshape_ui::text_line(20.8)).text_color(pal.text_muted));
         for (i, l) in lines.iter().enumerate() {
             if i + 1 == lines.len() {
                 text = text.child(
@@ -3286,7 +3286,7 @@ impl PartStudioView {
                                             .bg(noshape_ui::role::surface_panel())
                                             .border_1()
                                             .border_color(pal.menu_outline)
-                                            .shadow_md()
+                                            .shadow(noshape_ui::menu_shadow())
                                             .map(noshape_ui::page_menu)
                                             .on_mouse_down_out(cx.listener(|this, _: &MouseDownEvent, _, cx| {
                                                 this.ui.inspection_more = false;

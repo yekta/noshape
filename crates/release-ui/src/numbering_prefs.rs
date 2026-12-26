@@ -330,7 +330,7 @@ impl Render for NumberingPrefsView {
                                 .text_size(noshape_ui::text_step(14.))
                                 .text_color(gpui_kit::rgb_static(0xffffff))
                                 .bg(gpui_kit::rgb_static(0x1651b0))
-                                .when(!changed, |d| d.opacity(0.4))
+                                .when(!changed, |d| d.opacity(noshape_ui::greyed(0.4)))
                                 .when(changed, |d| d.cursor_pointer())
                                 .map(|d| noshape_ui::page_primary(d, changed, None))
                                 .when(noshape_ui::floating(), |d| d.flex().items_center().py_0().h(px(noshape_ui::t().size.md.height)))

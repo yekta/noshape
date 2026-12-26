@@ -284,7 +284,7 @@ impl DrawingEditor {
             .border_color(gpui_kit::rgb(0xbce8f1))
             .map(noshape_ui::page_notice)
             .text_size(noshape_ui::text_step(14.))
-            .line_height(px(20.))
+            .line_height(noshape_ui::text_line(20.))
             .text_color(gpui_kit::rgb(0x31708f))
             .child(div().font_weight(noshape_ui::bold()).child(DATUMS_EMPTY.0))
             .child(div().child(DATUMS_EMPTY.1));
@@ -298,7 +298,7 @@ impl DrawingEditor {
             .border_color(gpui_kit::rgb(0xbce8f1))
             .map(noshape_ui::page_notice)
             .text_size(noshape_ui::text_step(14.))
-            .line_height(px(20.))
+            .line_height(noshape_ui::text_line(20.))
             .text_color(gpui_kit::rgb(0x31708f))
             .child(div().font_weight(noshape_ui::bold()).child(CHARS_EMPTY.0))
             .child(div().child(CHARS_EMPTY.1));
@@ -492,7 +492,7 @@ impl DrawingEditor {
                     .border_color(gpui_kit::rgb(0xbce8f1))
                     .map(noshape_ui::page_notice)
                     .text_size(noshape_ui::text_step(14.))
-                    .line_height(px(20.))
+                    .line_height(noshape_ui::text_line(20.))
                     .text_color(gpui_kit::rgb(0x31708f))
                     .child(div().font_weight(noshape_ui::bold()).child(headline))
                     .children(message.1.map(|t| div().child(t))),

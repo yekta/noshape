@@ -275,7 +275,7 @@ impl DateTimeField {
             .border_1()
             .border_color(noshape_ui::role::border_control())
             .rounded(px(noshape_ui::t().radius.popup))
-            .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(4.)), blur_radius: px(10.), spread_radius: px(0.), inset: false }])
+            .shadow(noshape_ui::popup_shadow(4., 10., 0.2))
             .map(noshape_ui::page_card)
             .text_size(noshape_ui::text_step(12.))
             .text_color(pal.text)

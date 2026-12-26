@@ -973,7 +973,7 @@ impl PartStudioView {
                                 .border_color(pal.accent)
                                 .bg(pal.row_hover)
                                 .cursor_pointer()
-                                .child(div().pt(noshape_ui::spaced(7.)).text_size(noshape_ui::text_step(10.)).line_height(px(9.)).text_color(pal.text_muted).child("Faces or features"))
+                                .child(div().pt(noshape_ui::spaced(7.)).text_size(noshape_ui::text_step(10.)).line_height(noshape_ui::text_line(9.)).text_color(pal.text_muted).child("Faces or features"))
                                 .children(chips.into_iter().enumerate().map(|(i, (r, text))| {
                                     h_flex()
                                         .h(px(18.))
@@ -1021,7 +1021,7 @@ impl PartStudioView {
                 .child(h_flex().h(noshape_ui::md(26.)).flex_none().pl(noshape_ui::spaced(6.)).child(noshape_ui::appearance_add().child("+")))
                 .when(is_part, |d| {
                     d.child(h_flex().h(noshape_ui::md(32.)).flex_none().px(noshape_ui::spaced(5.)).justify_between().child(div().text_size(noshape_ui::text_step(12.)).child("Tessellation quality")).child(tess_select))
-                        .child(div().h(px(19.)).flex_none().px(noshape_ui::spaced(5.)).pt(noshape_ui::spaced(3.)).text_size(noshape_ui::text_step(12.)).line_height(px(13.2)).child(tess_note))
+                        .child(div().h(px(19.)).flex_none().px(noshape_ui::spaced(5.)).pt(noshape_ui::spaced(3.)).text_size(noshape_ui::text_step(12.)).line_height(noshape_ui::text_line(13.2)).child(tess_note))
                 })
                 .child(div().flex_1())
                 .child(noshape_ui::appearance_foot().child(crate::ui::help_mark(0xaaaaaa)))
@@ -1358,7 +1358,7 @@ impl PartStudioView {
                 .items_center()
                 .justify_center()
                 .child(crate::ui::empty_art(icon, svg().path(crate::assets::icon_path(icon)).w(px(200.)).h(px(170.)).flex_none().text_color(pal.illustration)))
-                .child(noshape_ui::empty_text(div().mt(px(noshape_ui::empty_gap(20.))).text_size(noshape_ui::text_step(14.67)).line_height(px(22.)).text_color(pal.text_muted)).child(text))
+                .child(noshape_ui::empty_text(div().mt(px(noshape_ui::empty_gap(20.))).text_size(noshape_ui::text_step(14.67)).line_height(noshape_ui::text_line(22.)).text_color(pal.text_muted)).child(text))
         });
         v_flex()
             .when(empty.is_some(), |d| d.flex_1())

@@ -121,7 +121,7 @@ impl DrawingEditor {
                 .border_1()
                 .border_color(pal.border_strong)
                 .rounded_md()
-                .shadow_md()
+                .shadow(noshape_ui::menu_shadow())
                 .map(noshape_ui::page_dialog)
                 .text_sm()
                 .text_color(pal.text)

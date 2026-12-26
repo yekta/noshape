@@ -355,7 +355,7 @@ impl PartStudioView {
                 .map(|d| noshape_ui::form_placed(d, 0., 3.))
                 .w(px(120.))
                 .bg(noshape_ui::role::surface_panel())
-                .shadow_md()
+                .shadow(noshape_ui::menu_shadow())
                 .map(noshape_ui::page_dialog)
                 .text_color(pal.text)
                 .on_key_down(cx.listener(|this, e: &KeyDownEvent, _, cx| match e.keystroke.key.as_str() {

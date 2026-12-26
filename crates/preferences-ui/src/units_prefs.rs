@@ -173,7 +173,7 @@ impl Render for UnitsPrefsView {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let pal = p();
         let changed = self.edited != self.saved;
-        let label = |t: String| div().h(px(21.)).text_size(noshape_ui::text_step(14.)).line_height(px(21.)).text_color(pal.text).map(noshape_ui::page_label).child(t);
+        let label = |t: String| div().h(px(21.)).text_size(noshape_ui::text_step(14.)).line_height(noshape_ui::text_line(21.)).text_color(pal.text).map(noshape_ui::page_label).child(t);
         let mut rows: Vec<AnyElement> = Vec::new();
         for (i, (name, unit, dec)) in self.rows().into_iter().enumerate() {
             let (unit, dec) = (self.select(unit, format!("Units › {name}"), cx), self.select(dec, format!("Units › {name} › Display decimals"), cx));
@@ -212,7 +212,7 @@ impl Render for UnitsPrefsView {
                         h_flex()
                             // Live: 16 px (wider than the 14 px labels).
                             .text_size(noshape_ui::pane_text(16.))
-                            .line_height(px(24.))
+                            .line_height(noshape_ui::text_line(24.))
                             .text_color(pal.text)
                             .child("Change the default units for all newly created documents. Units for existing documents are not changed.\u{a0}")
                             .child(
@@ -247,7 +247,7 @@ impl Render for UnitsPrefsView {
                                         .bg(gpui_kit::rgb_static(0x1651b0))
                                         .text_size(noshape_ui::text_step(14.))
                                         .text_color(gpui_kit::rgb_static(0xffffff))
-                                        .when(!changed, |d| d.opacity(0.4)),
+                                        .when(!changed, |d| d.opacity(noshape_ui::greyed(0.4))),
                                 })
                                 .when(changed, |d| {
                                     d.cursor_pointer().on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
@@ -343,7 +343,7 @@ impl Render for DecimalPrefsView {
                                         .bg(gpui_kit::rgb_static(0x1651b0))
                                         .text_size(noshape_ui::text_step(14.))
                                         .text_color(gpui_kit::rgb_static(0xffffff))
-                                        .when(!changed, |d| d.opacity(0.4)),
+                                        .when(!changed, |d| d.opacity(noshape_ui::greyed(0.4))),
                                 })
                                 .when(changed, |d| {
                                     d.cursor_pointer().on_click(cx.listener(|this, _: &ClickEvent, window, cx| {

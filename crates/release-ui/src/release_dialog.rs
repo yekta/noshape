@@ -513,7 +513,7 @@ impl Render for AddItemsDialog {
                 Some(im) => slot.child(img(ImageSource::Render(im.clone())).w(px(w)).h(px(40.)).object_fit(ObjectFit::Contain)).into_any_element(),
                 None if matches!(it.kind, ItemKind::Part | ItemKind::Assembly | ItemKind::Drawing) => slot
                     .bg(noshape_ui::role::surface_well())
-                    .child(div().text_size(noshape_ui::text_step(10.)).line_height(px(11.)).text_center().text_color(noshape_ui::role::text_quiet()).child("Generating preview"))
+                    .child(div().text_size(noshape_ui::text_step(10.)).line_height(noshape_ui::text_line(11.)).text_center().text_color(noshape_ui::role::text_quiet()).child("Generating preview"))
                     .into_any_element(),
                 None => slot.child(crate::assets::icon(icon, 32., cx)).into_any_element(),
             }
@@ -1729,7 +1729,7 @@ impl ReleaseDialog {
                         cx.notify();
                     }))
                 });
-            let menu = v_flex().when(!noshape_ui::floating(), |d| d.mt(noshape_ui::spaced(32.))).w(px(380.)).bg(pal.panel).border_1().border_color(noshape_ui::role::border_field()).rounded(noshape_ui::corner(3.)).shadow_md().map(noshape_ui::page_menu).child(row);
+            let menu = v_flex().when(!noshape_ui::floating(), |d| d.mt(noshape_ui::spaced(32.))).w(px(380.)).bg(pal.panel).border_1().border_color(noshape_ui::role::border_field()).rounded(noshape_ui::corner(3.)).shadow(noshape_ui::menu_shadow()).map(noshape_ui::page_menu).child(row);
             let menu = deferred(anchored().child(menu)).with_priority(2);
             if noshape_ui::floating() { crate::ui::popup_anchor().child(menu).into_any_element() } else { menu.into_any_element() }
         });
@@ -2031,7 +2031,7 @@ impl Render for ReleaseDialog {
                 // Help: the button on the State header reverts every unchanged item.
                 d.child(
                     boxed("rel-revert-all".into(), "undo", "Revert unchanged items to last revision", cx)
-                        .when(!unchanged, |d| d.opacity(0.4).cursor_default())
+                        .when(!unchanged, |d| d.opacity(noshape_ui::greyed(0.4)).cursor_default())
                         .on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
                             let ids: Vec<usize> = this.rows.iter().enumerate().filter(|(_, r)| r.since == Some(SinceRelease::Unchanged) && !r.item.reverted).map(|(i, _)| i).collect();
                             for i in ids {
@@ -2046,7 +2046,7 @@ impl Render for ReleaseDialog {
                 let missing = self.rows.iter().any(|r| !r.item.reverted && r.part_number.read(cx).value().trim().is_empty());
                 d.child(
                     boxed("rel-gen-all".into(), "part-number", "Generate missing part numbers", cx)
-                        .when(!missing, |d| d.opacity(0.4).cursor_default())
+                        .when(!missing, |d| d.opacity(noshape_ui::greyed(0.4)).cursor_default())
                         .when(missing, |d| d.on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.generate_missing_part_numbers(window, cx)))),
                 )
             }))
@@ -2082,7 +2082,7 @@ impl Render for ReleaseDialog {
                         .border_1()
                         .border_color(noshape_ui::role::border_field())
                         .rounded(px(noshape_ui::t().radius.popup))
-                        .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.18), offset: point(px(0.), px(6.)), blur_radius: px(12.), spread_radius: px(0.), inset: false }])
+                        .shadow(noshape_ui::popup_shadow(6., 12., 0.18))
                         .map(noshape_ui::page_menu)
                         .child(
                             div()
@@ -2351,7 +2351,7 @@ impl Render for ReleaseDialog {
                             .border_color(noshape_ui::rule(noshape_ui::role::border_field()))
                             .child(crate::assets::icon("part-number", 18., cx))
                             .tooltip(crate::ui::tooltip("Generate next part number"))
-                            .when(!empty, |d| d.opacity(0.4))
+                            .when(!empty, |d| d.opacity(noshape_ui::greyed(0.4)))
                             .when(empty, |d| d.cursor_pointer().hover(|d| d.bg(noshape_ui::role::surface_band())).on_click(cx.listener(move |this, _: &ClickEvent, window, cx| this.generate_part_number(i, window, cx)))),
                     )
                 })))
@@ -2534,7 +2534,7 @@ impl Render for ReleaseDialog {
                                 d.child(
                                     boxed("rel-gen-name".into(), "part-number", "Generate next release name", cx)
                                         .rounded(noshape_ui::round())
-                                        .when(!name_empty, |d| d.opacity(0.4).cursor_default())
+                                        .when(!name_empty, |d| d.opacity(noshape_ui::greyed(0.4)).cursor_default())
                                         .when(name_empty, |d| {
                                             d.on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
                                                 if let Some(n) = next_number(|s| s.release_names.generate(0)) {
@@ -2598,7 +2598,7 @@ impl Render for ReleaseDialog {
                 .text_size(noshape_ui::text_step(14.))
                 .text_color(gpui_kit::rgb_static(0xffffff))
                 .bg(gpui_kit::rgb(bg))
-                .when(!enabled, |d| d.opacity(0.5))
+                .when(!enabled, |d| d.opacity(noshape_ui::greyed(0.5)))
                 .when(enabled, |d| d.cursor_pointer())
                 .map(|d| main_look(d, bg, enabled))
                 .child(text)
@@ -2620,7 +2620,7 @@ impl Render for ReleaseDialog {
                 .items_center()
                 .justify_center()
                 .rounded(px(noshape_ui::t().radius.control))
-                .when(!on, |d| d.opacity(0.3))
+                .when(!on, |d| d.opacity(noshape_ui::faded(0.3)))
                 .when(on, |d| d.border_1().border_color(noshape_ui::role::border_control()).cursor_pointer().hover(|d| d.bg(noshape_ui::role::surface_band())))
                 .map(noshape_ui::pane_button)
                 .child(crate::assets::icon(icon, 18., cx))
@@ -2666,7 +2666,7 @@ impl Render for ReleaseDialog {
                                     .border_1()
                                     .border_color(noshape_ui::role::border_field())
                                     .rounded(px(noshape_ui::t().radius.popup))
-                                    .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(5.)), blur_radius: px(10.), spread_radius: px(0.), inset: false }])
+                                    .shadow(noshape_ui::dialog_shadow(5., 10., 0.2))
                                     .map(noshape_ui::page_menu)
                                     .child(item("rel-draft-save", "Save draft").on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
                                         if this.save_draft(cx) {

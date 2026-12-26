@@ -632,7 +632,7 @@ impl VariableStudioView {
                         .mt(px(noshape_ui::empty_gap(18.)))
                         .items_center()
                         .text_size(noshape_ui::text_step(14.))
-                        .line_height(px(21.))
+                        .line_height(noshape_ui::text_line(21.))
                         .text_color(noshape_ui::role::text_secondary()),
                 )
                     .child("Add configurations to create different variants of the values")
@@ -985,7 +985,7 @@ impl VariableStudioView {
                 .top(px(3.))
                 .right(px(10.))
                 .bg(crate::theme::p().panel)
-                .shadow_md()
+                .shadow(noshape_ui::menu_shadow())
                 .map(noshape_ui::input_popup)
                 .text_color(pal.text)
                 .on_key_down(cx.listener(|this, e: &KeyDownEvent, _, cx| {

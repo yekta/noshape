@@ -1238,7 +1238,7 @@ fn render_code(s: &CompareSession, tab: TabId, a: &noshape_model::custom::Featur
                 .h(px(CODE_HEADER_H))
                 .flex_none()
                 .text_size(noshape_ui::text_step(14.))
-                .line_height(px(21.))
+                .line_height(noshape_ui::text_line(21.))
                 .font_weight(noshape_ui::semibold())
                 .text_color(noshape_ui::role::text_primary())
                 .child(header(s.base_label.clone()))

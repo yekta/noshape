@@ -344,7 +344,7 @@ impl AssemblyView {
                         // Live dom assembly-panel-configuration: 14 px #666 on 21 px
                         // lines in a 400 px box (its line breaks).
                         .text_size(noshape_ui::text_step(14.))
-                        .line_height(px(21.))
+                        .line_height(noshape_ui::text_line(21.))
                         .text_color(noshape_ui::role::text_secondary()),
                 )
                     .child("Add configurations to create multiple variants of an assembly")
@@ -767,7 +767,7 @@ impl AssemblyView {
                                 .border_1()
                                 .border_color(pal.info_outline)
                                 .text_size(noshape_ui::text_step(14.))
-                                .line_height(px(21.))
+                                .line_height(noshape_ui::text_line(21.))
                                 .text_color(pal.info_text)
                                 .child(div().font_weight(noshape_ui::bold()).child("No assembly features are configured"))
                                 .child("Right click patterns, mates, or instances to configure them."),

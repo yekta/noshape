@@ -71,7 +71,7 @@ impl MousePrefsView {
             .gap(noshape_ui::room(8.))
             .cursor_pointer()
             .text_size(noshape_ui::text_step(14.))
-            .line_height(px(21.))
+            .line_height(noshape_ui::text_line(21.))
             .text_color(pal.text)
             .map(noshape_ui::page_check)
             .child(PreferencesView::checkbox_box(on))
@@ -143,17 +143,17 @@ impl MousePrefsView {
                 .w(px(COL_W))
                 .flex()
                 .justify_center()
-                .when(!noshape_ui::floating(), |d| d.h(px(HEADER_H)).border_b_1().border_color(rgb(HEADER_RULE)).line_height(px(16.)))
+                .when(!noshape_ui::floating(), |d| d.h(px(HEADER_H)).border_b_1().border_color(rgb(HEADER_RULE)).line_height(noshape_ui::text_line(16.)))
                 .child(text)
         };
         let cell = |text: String| {
             let lines: Vec<String> = text.split('\n').map(|l| l.trim_end().to_string()).collect();
-            v_flex().w(px(COL_W)).h_full().pl(noshape_ui::room(10.)).items_center().justify_center().text_size(noshape_ui::text_step(14.)).line_height(px(21.)).children(lines.into_iter().map(|l| div().child(l)))
+            v_flex().w(px(COL_W)).h_full().pl(noshape_ui::room(10.)).items_center().justify_center().text_size(noshape_ui::text_step(14.)).line_height(noshape_ui::text_line(21.)).children(lines.into_iter().map(|l| div().child(l)))
         };
         let rows = table_rows(&self.edited).into_iter().map(|(name, d3, d2)| {
             h_flex()
                 .h(px(if name == "Pan" { PAN_ROW_H } else { ROW_H }))
-                .child(div().w(px(COL_W)).h_full().pl(noshape_ui::room(20.)).pt(noshape_ui::room(23.)).text_size(noshape_ui::name_size(16.)).font_weight(noshape_ui::semibold()).line_height(px(24.)).child(name))
+                .child(div().w(px(COL_W)).h_full().pl(noshape_ui::room(20.)).pt(noshape_ui::room(23.)).text_size(noshape_ui::name_size(16.)).font_weight(noshape_ui::semibold()).line_height(noshape_ui::text_line(24.)).child(name))
                 .child(cell(d3))
                 .child(cell(d2.to_string()))
         });
@@ -207,7 +207,7 @@ impl Render for MousePrefsView {
                 v_flex()
                     .pl(noshape_ui::room(15.))
                     .pt(noshape_ui::room(15.))
-                    .child(div().h(px(21.)).text_size(noshape_ui::text_step(14.)).line_height(px(21.)).text_color(pal.text).map(noshape_ui::page_label).child("View settings"))
+                    .child(div().h(px(21.)).text_size(noshape_ui::text_step(14.)).line_height(noshape_ui::text_line(21.)).text_color(pal.text).map(noshape_ui::page_label).child("View settings"))
                     .child(div().mt(noshape_ui::room(10.)).child(select))
                     .child(div().mt(noshape_ui::room(25.)).child(self.table()))
                     .child(
@@ -236,7 +236,7 @@ impl Render for MousePrefsView {
                                         .bg(gpui_kit::rgb_static(0x1651b0))
                                         .text_size(noshape_ui::text_step(14.))
                                         .text_color(gpui_kit::rgb_static(0xffffff))
-                                        .when(!changed, |d| d.opacity(0.4)),
+                                        .when(!changed, |d| d.opacity(noshape_ui::greyed(0.4))),
                                 })
                                 .when(changed, |d| d.cursor_pointer().on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.save(cx))))
                                 .child("Save mouse controls"),

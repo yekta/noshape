@@ -6634,7 +6634,7 @@ impl PartStudioView {
             .id("folder-prompt")
             .occlude()
             .bg(noshape_ui::role::surface_panel())
-            .shadow_md()
+            .shadow(noshape_ui::menu_shadow())
             .map(|d| noshape_ui::narrow_popup(d, 220.))
             .on_key_down(cx.listener(|this, e: &KeyDownEvent, window, cx| {
                 if e.keystroke.key == "escape" {
@@ -8906,7 +8906,7 @@ fn drag_pill(at: Point<Pixels>) -> gpui_kit::Div {
         .rounded(noshape_ui::round())
         .bg(p().accent)
         .text_size(noshape_ui::text_step(14.))
-        .line_height(px(21.))
+        .line_height(noshape_ui::text_line(21.))
         .font_weight(noshape_ui::medium())
         .text_color(noshape_ui::on_accent(gpui_kit::rgb_static(0xffffff)))
         .map(|d| noshape_ui::drag_pill(d, false))

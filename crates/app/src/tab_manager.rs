@@ -436,7 +436,7 @@ impl TabManager {
                 true => d.gap(px(noshape_ui::icon_gap(6.))).child(name_el),
                 false => d
                     .child(div().w(px(70.)).h(px(40.)).flex_none().flex().items_center().justify_center().child(os::page_icon(os::GLYPH_FOLDER, 30., pal.text, cx)))
-                    .child(v_flex().pl(noshape_ui::spaced(7.)).flex_1().min_w_0().child(h_flex().h(px(21.)).child(name_el)).child(div().h(px(19.)).text_size(noshape_ui::text_step(12.6)).line_height(px(18.9)).italic().text_color(pal.text_muted).child("Folder"))),
+                    .child(v_flex().pl(noshape_ui::spaced(7.)).flex_1().min_w_0().child(h_flex().h(px(21.)).child(name_el)).child(div().h(px(19.)).text_size(noshape_ui::text_step(12.6)).line_height(noshape_ui::text_line(18.9)).italic().text_color(pal.text_muted).child("Folder"))),
             })
             .on_click(cx.listener(move |this, e: &ClickEvent, window, cx| {
                 if e.modifiers().secondary() {
@@ -610,7 +610,7 @@ impl Render for TabManager {
                                 .flex_1()
                                 .min_w_0()
                                 .child(h_flex().h(px(21.)).gap(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(crate::assets::icon(icon, 20., cx)).child(div().truncate().when(sel, |d| d.font_weight(noshape_ui::bold())).child(crate::ui::user_text(name.clone()))))
-                                .child(div().h(px(19.)).text_size(noshape_ui::text_step(12.6)).line_height(px(18.9)).italic().text_color(pal.text_muted).child(label)),
+                                .child(div().h(px(19.)).text_size(noshape_ui::text_step(12.6)).line_height(noshape_ui::text_line(18.9)).italic().text_color(pal.text_muted).child(label)),
                         )
                     })
                     .tooltip(crate::ui::tooltip(format!("Click to navigate to {name}")))
@@ -848,7 +848,7 @@ impl TabManager {
             .border_1()
             .border_color(noshape_ui::role::border_subtle())
             .rounded(px(noshape_ui::t().radius.control))
-            .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(6.)), blur_radius: px(12.), spread_radius: px(0.), inset: false }])
+            .shadow(noshape_ui::popup_shadow(6., 12., 0.2))
             .map(noshape_ui::page_menu)
             .track_focus(&self.sort_focus)
             .on_key_down(cx.listener(|this, ev: &KeyDownEvent, _, cx| {

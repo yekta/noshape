@@ -961,7 +961,7 @@ impl AssemblyView {
                     .flex()
                     .items_center()
                     .justify_center()
-                    .opacity(0.5)
+                    .opacity(noshape_ui::whole(0.5))
                     .cursor_pointer()
                     .map(noshape_ui::page_cancel_box)
                     .child(noshape_ui::cancel_sign(os::glyph(os::GLYPH_CLOSE, 20., rgb(0x000000))))
@@ -3286,7 +3286,7 @@ impl AssemblyView {
                                     cx.notify();
                                 })),
                         )
-                        .child(div().w(px(23.)).flex_none().opacity(0.8).child(crate::assets::icon("explode", 17., cx)))
+                        .child(div().w(px(23.)).flex_none().opacity(noshape_ui::whole(0.8)).child(crate::assets::icon("explode", 17., cx)))
                         .child(name_el)
                         // Live2 asm-views.json rowClick: the row's name as its tooltip.
                         .tooltip(crate::ui::tooltip(name.clone()))
@@ -3804,8 +3804,8 @@ impl AssemblyView {
                     v_flex()
                         .flex_1()
                         .min_w_0()
-                        .child(div().truncate().text_size(noshape_ui::text_step(14.67)).font_weight(noshape_ui::medium()).line_height(px(19.)).child(crate::ui::user_text(doc_name)))
-                        .child(h_flex().gap_1().opacity(noshape_ui::muted(0.5)).text_size(noshape_ui::text_step(12.)).line_height(px(16.)).child(crate::ui::glyph("branch", 10., pal.text)).child("Main")),
+                        .child(div().truncate().text_size(noshape_ui::text_step(14.67)).font_weight(noshape_ui::medium()).line_height(noshape_ui::text_line(19.)).child(crate::ui::user_text(doc_name)))
+                        .child(h_flex().gap_1().opacity(noshape_ui::muted(0.5)).text_size(noshape_ui::text_step(12.)).line_height(noshape_ui::text_line(16.)).child(crate::ui::glyph("branch", 10., pal.text)).child("Main")),
                 ),
         );
         if let Some(e) = &entry {
@@ -5201,7 +5201,7 @@ impl AssemblyView {
             .border_1()
             .border_color(noshape_ui::role::border_subtle())
             .rounded(px(noshape_ui::t().radius.control))
-            .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(6.)), blur_radius: px(12.), spread_radius: px(0.), inset: false }])
+            .shadow(noshape_ui::popup_shadow(6., 12., 0.2))
             .map(noshape_ui::page_menu)
             .on_mouse_down_out(cx.listener(|this, _: &MouseDownEvent, _, cx| {
                 this.ui.insert_sort_menu = None;
@@ -5480,8 +5480,8 @@ impl AssemblyView {
                         v_flex()
                             .flex_1()
                             .min_w_0()
-                            .child(div().truncate().text_size(noshape_ui::text_step(14.67)).font_weight(noshape_ui::medium()).line_height(px(19.)).text_color(pal.text).child(crate::ui::user_text(d.name.clone())))
-                            .child(h_flex().gap_1().opacity(noshape_ui::muted(0.5)).text_size(noshape_ui::text_step(12.)).line_height(px(16.)).child(crate::ui::glyph("branch", 10., pal.text)).child(crate::ui::user_text(version))),
+                            .child(div().truncate().text_size(noshape_ui::text_step(14.67)).font_weight(noshape_ui::medium()).line_height(noshape_ui::text_line(19.)).text_color(pal.text).child(crate::ui::user_text(d.name.clone())))
+                            .child(h_flex().gap_1().opacity(noshape_ui::muted(0.5)).text_size(noshape_ui::text_step(12.)).line_height(noshape_ui::text_line(16.)).child(crate::ui::glyph("branch", 10., pal.text)).child(crate::ui::user_text(version))),
                     )
                     .child(square("ins-other-released", "legend-release", "View released items", d.released_view, cx).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                         if let Some(d) = &mut this.ui.insert_other_doc {
@@ -5990,8 +5990,8 @@ impl AssemblyView {
                         v_flex()
                             .flex_1()
                             .min_w_0()
-                            .child(div().truncate().text_size(noshape_ui::text_step(14.67)).font_weight(noshape_ui::medium()).line_height(px(19.)).text_color(pal.text).child(name_el))
-                            .children(version.map(|v| div().opacity(noshape_ui::muted(0.5)).text_size(noshape_ui::text_step(12.)).line_height(px(16.)).text_color(pal.text).child(v))),
+                            .child(div().truncate().text_size(noshape_ui::text_step(14.67)).font_weight(noshape_ui::medium()).line_height(noshape_ui::text_line(19.)).text_color(pal.text).child(name_el))
+                            .children(version.map(|v| div().opacity(noshape_ui::muted(0.5)).text_size(noshape_ui::text_step(12.)).line_height(noshape_ui::text_line(16.)).text_color(pal.text).child(v))),
                     )
                     .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.pick_other_document(path.clone(), cx))),
                 move || format!("list_row:{row_name}"),

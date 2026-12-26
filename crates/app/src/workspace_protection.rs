@@ -101,7 +101,7 @@ pub fn open_dialog(doc: Entity<DocModel>, branch: BranchId, window: &mut Window,
                             .bg(pal.info_fill)
                             .border_1()
                             .border_color(pal.info_outline)
-                            .line_height(px(21.))
+                            .line_height(noshape_ui::text_line(21.))
                             .text_color(info)
                             .child(div().font_weight(noshape_ui::bold()).child("Workspace protection restrictions"))
                             .child(div().child("Workspace protection applies restrictions to how a workspace can be edited. This option currently restricts the following actions in a workspace:"))

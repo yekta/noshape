@@ -240,7 +240,7 @@ fn slider<V: 'static>(spec: Slider, drag: SliderDrag<V>, set: SetT<V>, cx: &mut 
                 .bg(noshape_ui::role::surface_panel())
                 .border_1()
                 .border_color(rgb(0x888888))
-                .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.6), offset: point(px(0.), px(0.)), blur_radius: px(3.), spread_radius: px(0.), inset: false }]),
+                .shadow(noshape_ui::control_shadow(0., 3., 0.6)),
             7.5,
         ))
         .child(canvas(move |b, _, _| t1.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full())
