@@ -466,6 +466,20 @@ impl DrawingEditor {
                 _ => {}
             }
         }
+        // A held view is read by the orange lines inside its box, which stays where it was until the release: once it is
+        // pulled clear of that box only the view it lies over reads (live hm1224-drw-viewdrag s33-s36, two takes: Right
+        // held over Front, EDGE Front alone).
+        if let Drag::MoveViews { start, views, .. } = &self.drag
+            && !self.dragged_views().is_empty()
+        {
+            let m = [(self.cursor[0] - start[0]).abs(), (self.cursor[1] - start[1]).abs()];
+            let clear: Vec<String> = views
+                .iter()
+                .filter(|v| self.placement(**v).is_some_and(|b| m[0] > b.max[0] - b.min[0] || m[1] > b.max[1] - b.min[1]))
+                .map(|v| self.ui_view_name(*v))
+                .collect();
+            selection.retain(|(k, o)| k != "VIEW" || !clear.contains(o));
+        }
         // (Live's reader says EDGE, its edges lit, with every recorder since: dr441-insert-diagonal s9, bk471-drawing-view
         // s253, tm446-tab-menu-empty-then-view s14; only live2 2026-11-15.4's drw-insert-view-top-1to1 s7 read VIEW.)
         if let Tool::Projected { parent: Some(p) } = &self.tool
