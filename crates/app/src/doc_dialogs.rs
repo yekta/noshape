@@ -416,6 +416,7 @@ impl Render for WorkspaceUnits {
             body = body.child(
                 h_flex()
                     .id(("wu-group", g))
+                    .when(noshape_ui::floating(), |d| d.flex_none())
                     .h(px(32.))
                     .px(px(4.))
                     .gap(px(6.))

@@ -1011,7 +1011,7 @@ pub fn footer_button(id: &'static str, text: &'static str, primary: bool, enable
         .id(id)
         .debug_selector(move || id.to_string())
         .map(|d| crate::ui_script::mark(d, || format!("button:{text}")))
-        .h(px(34.))
+        .h(noshape_ui::md(34.))
         .px(px(10.5))
         .flex()
         .items_center()

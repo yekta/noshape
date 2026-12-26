@@ -3749,7 +3749,7 @@ impl FeatureDialog {
                     .w_full()
                     .ml(px(-form.bleed))
                     // Live: 17.33 px line + 5 px padding each side.
-                    .min_h(px(self.live_h(LIVE_CHECKBOX_ROW)))
+                    .min_h(noshape_ui::sm(self.live_h(LIVE_CHECKBOX_ROW)))
                     .when(noshape_ui::labels_above(), |d| d.flex_row_reverse().justify_end())
                     .cursor_pointer()
                     .child(div().w(px(20.)).flex_none().flex().justify_center().child(crate::ui::glyph(if on { "expander-down" } else { "expander-right" }, 14., if error { color } else { gpui_kit::rgb(0x555555) })))
