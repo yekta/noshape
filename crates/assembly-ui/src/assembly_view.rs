@@ -6571,7 +6571,7 @@ impl AssemblyView {
                     .pl(noshape_ui::spaced(6.))
                     // Live `ns-dialog-header`: white, 1 px `#d7d7d7` under it.
                     .bg(pal.panel)
-                    .map(|d| noshape_ui::line_under(d, noshape_ui::role::border_subtle()))
+                    .map(|d| noshape_ui::line_below(d, noshape_ui::role::border_subtle()))
                     .text_size(noshape_ui::text_step(13.))
                     .font_weight(noshape_ui::medium())
                     .map(noshape_ui::own_header)

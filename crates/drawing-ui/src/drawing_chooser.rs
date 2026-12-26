@@ -920,7 +920,7 @@ impl DrawingEditor {
                 .h(noshape_ui::md(32.))
                 .px(px(noshape_ui::side_room(6.)))
                 .gap(noshape_ui::spaced(4.))
-                .map(|d| noshape_ui::line_under(d, noshape_ui::role::surface_well()))
+                .map(|d| noshape_ui::line_below(d, noshape_ui::role::surface_well()))
                 .child(div().id("dr-ch-cat-back").cursor_pointer().child(crate::ui::glyph("ui-chevron-left", 14., pal.text)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                     this.chooser.other_cat = None;
                     this.chooser.other_query = None;
