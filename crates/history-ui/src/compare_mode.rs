@@ -448,6 +448,7 @@ pub fn render_bar(doc: &Entity<DocModel>, cx: &App) -> Option<AnyElement> {
                     .size(px(22.))
                     .flex_none()
                     .cursor_pointer()
+                    .map(noshape_ui::close_box)
                     .text_color(pal.text_muted)
                     .child(crate::assets::icon("help-filled", 22., cx))
                     .on_click(|_, _, cx| noshape_app_core::help::open("Compare", cx)),
@@ -619,7 +620,7 @@ pub fn render_panel(doc: &Entity<DocModel>, tab: TabId, cx: &App) -> Option<AnyE
             // Live cp-922: base icon at x 6, "≠" centred at 181, target icon at 204.
             let (ink, faint) = if noshape_ui::floating() { (pal.text, pal.text_muted) } else { (rgb(0x000000), rgb(0xaaaaaa)) };
             let name = |show: bool, w: Option<f32>| {
-                let c = h_flex().gap(noshape_ui::room(4.)).min_w_0();
+                let c = h_flex().gap(px(noshape_ui::icon_gap(4.))).min_w_0();
                 let c = match w {
                     Some(w) => c.w(px(w)).flex_none(),
                     None => c.flex_1(),
@@ -726,8 +727,8 @@ pub fn render_panel(doc: &Entity<DocModel>, tab: TabId, cx: &App) -> Option<AnyE
                     .map(|d| crate::ui_script::mark(d, || "checkbox:Only show differences".into()))
                     .h(noshape_ui::item_height(30.))
                     .flex_none()
-                    .px(noshape_ui::room(10.))
-                    .gap(noshape_ui::room(4.))
+                    .px(px(if noshape_ui::floating() { edge } else { 10. }))
+                    .gap(px(if noshape_ui::floating() { noshape_ui::t().tool.label_gap } else { 4. }))
                     .border_t_1()
                     .border_b_1()
                     .border_color(noshape_ui::rule(rgb(0xcccccc)))
@@ -913,7 +914,7 @@ fn dialog_column(f: &FeatureCompare, base: bool, cx: &App) -> AnyElement {
                 h_flex()
                     .h(noshape_ui::item_height(26.))
                     .px(noshape_ui::room(6.))
-                    .gap(noshape_ui::room(6.))
+                    .gap(px(6.))
                     .text_size(noshape_ui::text_step(13.33))
                     .text_color(pal.text)
                     .child(

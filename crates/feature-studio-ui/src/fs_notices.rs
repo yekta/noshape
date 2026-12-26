@@ -212,7 +212,7 @@ impl FsNoticesPanel {
             .h(noshape_ui::lg(41.))
             .px(px(4. + edge()))
             .joined()
-            .gap(noshape_ui::room(6.))
+            .gap(px(noshape_ui::icon_gap(6.)))
             .cursor_pointer()
             .child(div().opacity(if gray { 0.5 } else { 1. }).child(crate::ui::fold_arrow(open, os::glyph(if open { os::GLYPH_CHEVRON_DOWN } else { os::GLYPH_CHEVRON_RIGHT }, 12., text))))
             .child(div().opacity(if gray { 0.5 } else { 1. }).child(crate::assets::icon(icon, 18., cx)))

@@ -968,7 +968,7 @@ fn open_publish_dialog(doc: Entity<DocModel>, id: Option<noshape_store::VersionI
             } else {
                 div().size(px(16.)).flex_none().flex().items_center().justify_center().text_color(rgb(0xbd3039)).child(gpui_kit::component::Icon::empty().data(os::plain(os::GLYPH_CROSS_BOLD, 10.)).size(px(10.)))
             };
-            h_flex().h(px(22.)).gap(noshape_ui::room(4.)).child(mark).child(div().child(*text))
+            h_flex().h(px(22.)).gap(px(noshape_ui::icon_gap(4.))).child(mark).child(div().child(*text))
         });
         os::modal(dialog, format!("Publish custom features and tables at {}", name), 598.)
             .title(version_dialog_title_w("Publish custom features and tables at", &name, 598.))
@@ -1735,7 +1735,7 @@ impl Render for HistoryPanel {
                                             let selector = format!("hist-changes {}", r.name);
                                             move || selector
                                         })
-                                        .gap(noshape_ui::room(3.))
+                                        .gap(px(noshape_ui::icon_gap(3.)))
                                         .child(crate::ui::glyph(if open_changes { "ui-chevron-down" } else { "ui-chevron-right" }, 10., pal.text_muted))
                                         // Open, the link counts them (live history-feel-1117: "⌄ 15 changes").
                                         .child(div().truncate().when(open_changes, |d| d.hover(|d| d.underline())).child(if !open_changes { "Show changes…".to_string() } else if changes == 1 { "1 change".to_string() } else { format!("{changes} changes") }))
@@ -2001,7 +2001,7 @@ impl Render for HistoryPanel {
             let text = div().text_size(noshape_ui::text_step(14.)).font_weight(if faint { FontWeight::NORMAL } else { FontWeight::SEMIBOLD }).text_color(if faint { rgb(0x888888) } else { pal.text }).child(label);
             // The workspace label sits in the workspace chip.
             let text = if label == "Workspace" { text.px(noshape_ui::room(3.)).rounded(px(noshape_ui::t().radius.control)).border_1().border_color(pal.accent).bg(rgb(0xd0dbe5)).map(|d| lane_chip(d, 0)) } else { text };
-            h_flex().gap(noshape_ui::room(4.)).child(icon).child(text)
+            h_flex().gap(px(noshape_ui::icon_gap(4.))).child(icon).child(text)
         };
         // The page (live 2435 q2435-vh-30s): 105 px margins, the document's icon and name (24 px, 500) over a rule.
         let page_title = self.page.as_ref().map(|p| p.title.clone());
@@ -2025,7 +2025,7 @@ impl Render for HistoryPanel {
             })
             .when(!paged, |d| d.child(
                 h_flex()
-                    .h(px(37.))
+                    .h(noshape_ui::lg(37.))
                     .flex_none()
                     .pl(if noshape_ui::floating() { noshape_ui::room(10.) } else { noshape_ui::room(5.) })
                     .pr(noshape_ui::room(6.))
@@ -2080,7 +2080,7 @@ impl Render for HistoryPanel {
                 let header = || {
                     // Live DOM: the header row is 38 px, 1 px `#d0dbe5` under it, rows from y 187.
                     h_flex()
-                        .h(px(38.))
+                        .h(noshape_ui::lg(38.))
                         .mt(noshape_ui::room(3.))
                         .flex_none()
                         .items_end()
