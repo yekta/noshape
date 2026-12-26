@@ -5082,7 +5082,7 @@ impl AssemblyView {
             bar = bar.child(sep()).child(self.render_toolset(set, tools, ids, pos >= collapse_from, cx));
         }
         let bar = bar
-            .child(div().w(noshape_ui::spaced(10.)))
+            .child(crate::ui::search_tools_line().filter(|_| !prefs.hide_search).unwrap_or_else(|| div().w(noshape_ui::spaced(10.))))
             .when(!prefs.hide_search, |d| {
                 d.child(crate::ui::search_tools_toggle("asm-search", self.ui.tool_search.is_some()).on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
                     if this.ui.tool_search.is_some() {

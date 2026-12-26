@@ -4881,12 +4881,12 @@ impl PartStudioView {
             })
             .child(h_flex().debug_selector(|| "tb-tools-room".into()).h_full().flex_initial().min_w_0().overflow_hidden().child(bar))
             .when(!hidden, |d| {
-                d.child(
+                d.children(crate::ui::search_tools_line()).child(
                     crate::ui::search_tools_toggle("tb-search", self.palette.is_some())
                         .debug_selector(|| "tb-search".into())
                         .flex_none()
                         .relative()
-                        .ml(noshape_ui::spaced(10.))
+                        .ml(crate::ui::search_tools_margin())
                         .on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.toggle_palette(window, cx))),
                 )
             })

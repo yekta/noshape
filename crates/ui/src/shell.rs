@@ -427,14 +427,16 @@ pub fn tab_bar_button(cell: Button, open: bool, cx: &App) -> Button {
     tab_cell(cell.custom(look).w(px(tab.height + 2. * f32::from(crate::apart(0.)))).h(px(t.shell.tabs)))
 }
 
-/// [`tab_bar_button`] under the [`rail`], in line with its buttons.
+/// [`tab_bar_button`] under the [`rail`], in line with its buttons and as wide as its card: the next button starts there.
 pub fn rail_foot_button(cell: Button, open: bool, cx: &App) -> Button {
     if !floating() {
         return cell;
     }
     let shell = &t().shell;
-    let beside = (shell.rail - shell.side - shell.tab.height) / 2.;
-    tab_bar_button(cell, open, cx).ml(px(shell.side + beside - f32::from(crate::apart(0.))))
+    let wide = shell.rail - shell.side;
+    let beside = px((wide - shell.tab.height) / 2.);
+    let below = px((shell.tabs - shell.tab.height) / 2.);
+    tab_bar_button(cell, open, cx).ml(px(shell.side)).w(px(wide)).shape_inset(beside, below)
 }
 
 /// One of the document's tabs; `on` is the one shown.
