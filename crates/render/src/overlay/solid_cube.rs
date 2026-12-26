@@ -49,8 +49,10 @@ fn shaded(c: &SolidColors, inv: DQuat, n: DVec3) -> Rgba {
     let base = mix(c.shade, c.lit, ((half - 0.42) / 0.5).clamp(0.0, 1.0) as f32);
     // 0 on a face, 1 along the middle of an edge.
     let edge = ((1.0 - n.abs().max_element()) / 0.29).clamp(0.0, 1.0) as f32;
+    // Fades where a bevel turns edge-on: a hairline there breaks into dashes.
+    let seen = ((inv * n).z / 0.4).clamp(0.0, 1.0) as f32;
     let white = [1.0, 1.0, 1.0, base[3]];
-    mix(base, white, edge * c.rim)
+    mix(base, white, edge * seen * c.rim)
 }
 
 /// The surface point nearest `p`, and its normal, on the body grown by `grow` px.
@@ -105,10 +107,10 @@ fn hull(mut points: Vec<DVec2>) -> Vec<DVec2> {
     out
 }
 
-/// The body's outline on screen (px from the widget's centre, y up).
-fn silhouette(inv: DQuat) -> Vec<DVec2> {
+/// The outline on screen of the body grown by `grow` px (px from the widget's centre, y up).
+fn silhouette(inv: DQuat, grow: f64) -> Vec<DVec2> {
     let mut points = Vec::new();
-    body(inv, 0.0, |cell| points.extend(cell.map(|(p, _)| (inv * p).truncate())));
+    body(inv, grow, |cell| points.extend(cell.map(|(p, _)| (inv * p).truncate())));
     hull(points)
 }
 
@@ -213,16 +215,16 @@ pub(super) fn build(cube: &ViewCube, c: &SolidColors, rotation: DQuat, dpr: f32,
             out.fill(&place(poly), if cube.hover == Some(a.cell()) { c.hover_strong } else { c.arrow }, dpr);
         }
     }
-    for (grow, colour) in [(OUTLINE, Some(c.outline)), (0.0, None)] {
-        out.mesh(|vertices| {
-            body(inv, grow, |cell| {
-                vertices.push(cell.map(|(p, n)| {
-                    let q = at((inv * p).truncate()) * f64::from(dpr);
-                    ([q.x as f32, q.y as f32], colour.unwrap_or_else(|| shaded(c, inv, n)))
-                }));
-            });
+    // One shape: see-through cells that overlap would darken each other.
+    out.fill(&place(silhouette(inv, OUTLINE)), c.outline, dpr);
+    out.mesh(|vertices| {
+        body(inv, 0.0, |cell| {
+            vertices.push(cell.map(|(p, n)| {
+                let q = at((inv * p).truncate()) * f64::from(dpr);
+                ([q.x as f32, q.y as f32], shaded(c, inv, n))
+            }));
         });
-    }
+    });
 
     let near = |cell: CubeCell| (inv * cell.dir()).z > 1e-6;
     let hovered = cube.hover.filter(|cell| Arrow::of(*cell).is_none());
@@ -253,7 +255,7 @@ pub(super) fn build(cube: &ViewCube, c: &SolidColors, rotation: DQuat, dpr: f32,
         }
     }
 
-    let outline = silhouette(inv);
+    let outline = silhouette(inv, 0.0);
     let covered = |p: DVec2| point_in_poly(p, &outline);
     for (a, b, axis, hidden) in axis_runs_with(rotation, covered) {
         if !hidden {
@@ -340,7 +342,7 @@ mod tests {
                 assert!(!lit.is_empty(), "view {k}, {cell:?} lights nothing");
                 if Arrow::of(cell).is_none() && (rotation.inverse() * cell.dir()).z <= 1e-6 && cell.0.iter().filter(|x| **x != 0).count() == 1 {
                     // A face behind lights whole edges of the outline, and only those.
-                    let outline = silhouette(rotation.inverse());
+                    let outline = silhouette(rotation.inverse(), 0.0);
                     let off = |p: &DVec2| {
                         let v = DVec2::new(p.x - CENTER[0], CENTER[1] - p.y);
                         (0..outline.len()).map(|i| {
@@ -374,7 +376,7 @@ mod tests {
         let shown = |view: StandardView| {
             let rotation = Camera::rotation_for(view);
             let (inv, eye) = (rotation.inverse(), rotation * DVec3::Z);
-            let outline = silhouette(inv);
+            let outline = silhouette(inv, 0.0);
             axis_label_places_with(rotation, |p| letter_shown(rotation, &outline, eye, p)).map(|(_, alpha)| alpha)
         };
         assert_eq!(shown(StandardView::Isometric), [1.0, 0.0, 1.0]);
@@ -389,6 +391,23 @@ mod tests {
             let inv = Camera::rotation_for(view).inverse();
             let (u, v) = face_axes(n);
             assert!((inv * u).distance(DVec3::X) < 1e-9 && (inv * v).distance(DVec3::Y) < 1e-9, "{name}");
+        }
+    }
+
+    /// The outline is one even line: nowhere darker, even where the body's cells fold over its edge.
+    #[test]
+    fn the_outline_is_even() {
+        for (k, rotation) in views().into_iter().enumerate() {
+            let (inv, out) = (rotation.inverse(), drawn(rotation, None));
+            let (inner, outer) = (silhouette(inv, 0.0), silhouette(inv, OUTLINE));
+            for i in 0..100 * 100 {
+                let p = DVec2::new(f64::from(i % 100) - 49.7, f64::from(i / 100) - 49.6);
+                let [r, g, b] = out.pixel(DVec2::new(CENTER[0] + p.x, CENTER[1] - p.y));
+                let axis = (r - g).abs().max((g - b).abs()) > 0.01;
+                if point_in_poly(p, &outer) && !point_in_poly(p, &inner) && !axis {
+                    assert!((r - 0.87).abs() < 0.005, "view {k} at {p}: {r}");
+                }
+            }
         }
     }
 

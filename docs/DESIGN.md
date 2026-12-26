@@ -201,7 +201,7 @@ A click target never gets smaller than it is today. Text fits in all of the app'
 
 ## The 3D view
 
-Soft light on neutral parts, clean anti-aliased edges, a soft ground shadow, planes with rounded corners and a faint fill,
+Soft light from the upper left, on neutral parts and the view cube alike, clean anti-aliased edges, a soft ground shadow, planes with rounded corners and a faint fill,
 labels in the theme's font, and a new view cube (bevelled, evenly lit, readable labels, clear hover per face, edge and
 corner) with today's hit zones, arrows and menu. Shadow and light have a switch in the graphics settings.
 **Speed is a limit:** docs/PLAN.md 2.7's orbit target holds, at most 1 ms of GPU time more per frame on a Mac for the NIST

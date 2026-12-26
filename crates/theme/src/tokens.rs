@@ -1177,6 +1177,8 @@ tokens! {
         selected_text: Color,
         /// The same for a plane picked in an open dialog's field.
         picked: Color,
+        /// The room between a plane's edges and its name, px.
+        name_inset: f32,
         /// The corners' radius, a share of the shorter side; 0: square corners and today's border.
         corner: f32,
         /// The border's width in px.

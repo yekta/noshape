@@ -295,19 +295,25 @@ fn light_fragment(world: vec3<f32>, n: vec3<f32>, base: vec3<f32>, ambient: f32,
     return srgb_to_linear(clamp(lit, vec3(0.0), vec3(1.0)));
 }
 
+// Where the new look's key light comes from: the viewer's upper left, as on the view cube (overlay/solid_cube.rs).
+fn soft_key(right: vec3<f32>) -> vec3<f32> {
+    return normalize(right * -0.45 + g.camera_up.xyz * 0.55 - g.camera_fwd.xyz * 0.7);
+}
+
 // The new look's light (look.rs `Light`), over `light_fragment`'s by `soft_light`.
 fn soft_fragment(world: vec3<f32>, n: vec3<f32>, base: vec3<f32>, ambient: f32, diffuse: f32) -> vec3<f32> {
     let right = normalize(cross(g.camera_fwd.xyz, g.camera_up.xyz));
-    let light = normalize(right + g.camera_up.xyz - g.camera_fwd.xyz);
+    let light = soft_key(right);
+    let classic = normalize(right + g.camera_up.xyz - g.camera_fwd.xyz);
     let eye = normalize(g.camera_pos.xyz - world);
     let h = normalize(light + eye);
     let c = linear_to_srgb(base);
     let spec = pow(max(dot(n, h), 0.0), max(g.specular.w * 1000.0, 1.0)) * linear_to_srgb(g.specular.rgb);
-    let one = ambient + max(dot(n, light), 0.0) * diffuse;
+    let one = ambient + max(dot(n, classic), 0.0) * diffuse;
     // `ambient` and `diffuse` are 0.5 but for the shift of Show dimensions.
     let around = mix(g.look.ground, g.look.sky, n.z * 0.5 + 0.5) + ambient - 0.5;
     let key = max((dot(n, light) + g.look.wrap) / (1.0 + g.look.wrap), 0.0) * (g.look.key + diffuse - 0.5);
-    let fill = max(dot(n, normalize(g.camera_up.xyz * 0.3 - right - g.camera_fwd.xyz * 0.5)), 0.0) * g.look.fill;
+    let fill = max(dot(n, normalize(right + g.camera_up.xyz * 0.3 - g.camera_fwd.xyz * 0.5)), 0.0) * g.look.fill;
     let edge_on = 1.0 - clamp(dot(n, eye), 0.0, 1.0);
     let rim = edge_on * edge_on * edge_on * g.look.rim;
     let lit = c * mix(one, around + key + fill + rim, g.look.soft_light) + spec * mix(1.0, g.look.gloss, g.look.soft_light);
@@ -320,6 +326,7 @@ fn face_selected_dim(normal_in: vec3<f32>, front: bool) -> f32 {
     var n = normalize(normal_in);
     if (!front) { n = -n; }
     let right = normalize(cross(g.camera_fwd.xyz, g.camera_up.xyz));
+    if (g.look.soft_light != 0.0) { return mix(0.92, 1.0, smoothstep(0.05, 0.5, dot(n, soft_key(right)))); }
     let light = normalize(right + g.camera_up.xyz - g.camera_fwd.xyz);
     return mix(0.92, 1.0, smoothstep(0.05, 0.5, dot(n, light)));
 }

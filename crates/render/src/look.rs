@@ -77,7 +77,7 @@ pub struct CapLook {
 }
 
 /// The new look's light, in shares of the part's own colour (sRGB): what comes from the sky and the ground wherever a
-/// face points, a wrapped key light from the viewer's upper right, a fill from the left and a rim where a face turns
+/// face points, a wrapped key light from the viewer's upper left, a fill from the right and a rim where a face turns
 /// away.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Light {

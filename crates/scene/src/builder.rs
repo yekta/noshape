@@ -1449,25 +1449,33 @@ fn sketch_color(g: &crate::graphics_prefs::GraphicsPrefs, st: SketchEntityState,
 /// `PLANE_TEXT_HEIGHT_PX` 20, Flama; circmid-1698 0-top-view: cap 14 px, its ink 2 px in from the plane's corner and the
 /// baseline 17 px down). Logical px; our font's cap is 0.76 of its ascender.
 const PLANE_NAME_ASC_PX: f64 = 18.4;
-const PLANE_NAME_INSET_PX: f64 = 2.0;
 const PLANE_NAME_BASELINE_PX: f64 = 17.0;
+/// Our font's cap, a share of its ascender.
+const PLANE_NAME_CAP: f64 = 0.76;
+
+/// Where a name starts and how far down its baseline is for the same room before its first letter as above its capitals.
+fn even_name(contours: &[Vec<glam::DVec2>], inset: f64) -> (f64, f64) {
+    (contours.iter().flatten().fold(f64::MAX, |a, q| a.min(q.x)), inset + PLANE_NAME_CAP * PLANE_NAME_ASC_PX)
+}
 
 /// A plane's name in its plane, at its upper left corner, with a rim of `rim_width` px round it.
 fn plane_name(up: &Uploader, pl: &PlaneDisplay, ink: noshape_theme::Color, rim_width: f32) -> impl Iterator<Item = Instance> {
     let f = &pl.frame;
     let contours = plane_name_contours(&pl.name);
-    // In pixels from the corner, in the plane: the renderer sizes it for each frame's camera.
-    let to_px = |q: glam::DVec2| glam::DVec3::new(PLANE_NAME_INSET_PX + q.x * PLANE_NAME_ASC_PX, q.y * PLANE_NAME_ASC_PX - PLANE_NAME_BASELINE_PX, 0.0);
     let look = &theme::view().plane;
+    let inset = f64::from(look.name_inset);
+    let (left, baseline) = if crate::view_look::new_look() { even_name(&contours, inset) } else { (0.0, PLANE_NAME_BASELINE_PX) };
+    // In pixels from the corner, in the plane: the renderer sizes it for each frame's camera.
+    let to_px = |q: glam::DVec2| glam::DVec3::new(inset + (q.x - left) * PLANE_NAME_ASC_PX, q.y * PLANE_NAME_ASC_PX - baseline, 0.0);
     let rim = (rim_width > 0.0).then(|| noshape_render::overlay::rim_mesh(&contours, 2.0 * f64::from(rim_width) / PLANE_NAME_ASC_PX, to_px, glam::DVec3::Z)).flatten();
     let name = noshape_render::overlay::fill_mesh(&contours, to_px, glam::DVec3::Z);
     // Live shrinks the name's text box (the ink, 2 px padding, a 24 px line) only to fit the plane's half width and
     // half height.
-    let ink_w = contours.iter().flatten().fold(0.0_f64, |a, q| a.max(q.x)) * PLANE_NAME_ASC_PX;
-    let max = (pl.half_width / (ink_w + 4.0)).min(pl.half_height / 28.0) as f32;
+    let ink_w = contours.iter().flatten().fold(0.0_f64, |a, q| a.max(q.x - left)) * PLANE_NAME_ASC_PX;
+    let max = (pl.half_width / (ink_w + 2.0 * inset)).min(pl.half_height / (24.0 + 2.0 * inset)) as f32;
     // Inside a rounded corner.
-    let inset = 2.0 * pl.half_width.min(pl.half_height) * f64::from(look.corner) * 0.35;
-    let corner = (pl.corner(-1.0, 1.0) + (f.x - f.y) * inset).as_vec3();
+    let round = 2.0 * pl.half_width.min(pl.half_height) * f64::from(look.corner) * 0.35;
+    let corner = (pl.corner(-1.0, 1.0) + (f.x - f.y) * round).as_vec3();
     let frame = glam::Mat4::from_cols(f.x.as_vec3().extend(0.0), f.y.as_vec3().extend(0.0), f.normal.as_vec3().extend(0.0), corner.extend(1.0));
     // Just under 1: drawn with the see-through meshes, so it writes no depth and ambient occlusion leaves it alone (it
     // darkened the name by 8 per cent); parts in front still hide it.
@@ -2997,6 +3005,19 @@ mod plane_ring_tests {
         let centre = glam::Vec2::new(2.8, 0.8);
         let corner: Vec<f32> = ring.iter().map(|p| glam::Vec2::new(p[0], p[1])).filter(|p| p.cmpge(centre - 1e-6).all()).map(|p| p.distance(centre)).collect();
         assert!(corner.len() == 9 && corner.iter().all(|d| (d - 0.2).abs() < 1e-5), "{corner:?}");
+    }
+
+    /// A name in the new look's font has the same room to the plane's left edge as to its upper one.
+    #[test]
+    fn a_name_has_even_room() {
+        for name in ["Front", "Top", "Right", "Plane 1"] {
+            let contours = noshape_sketch::text::layout_label(name).polylines(6);
+            let (left, baseline) = super::even_name(&contours, 8.0);
+            let cap = contours[0].iter().fold(0.0_f64, |a, q| a.max(q.y));
+            let first = contours.iter().flatten().fold(f64::MAX, |a, q| a.min(q.x));
+            let (beside, above) = (8.0 + (first - left) * super::PLANE_NAME_ASC_PX, baseline - cap * super::PLANE_NAME_ASC_PX);
+            assert!((beside - 8.0).abs() < 0.01 && (above - 8.0).abs() < 0.6, "{name}: {beside} px beside, {above} above");
+        }
     }
 }
 
