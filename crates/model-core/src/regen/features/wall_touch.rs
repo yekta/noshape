@@ -7,12 +7,14 @@ use glam::DVec3;
 use noshape_kernel as k;
 use noshape_kernel::{Shape, ShapeType};
 
-/// A boss's wall touched by a picked edge at `at`; `out`: the way on past the last picked edge there.
+/// A boss's wall touched by a picked edge at `at`; `inward`: from the edge into the plate; `out`: the way on past the last
+/// picked edge there.
 pub struct TouchedWall {
     axis: DVec3,
     centre: DVec3,
     radius: f64,
     at: DVec3,
+    inward: DVec3,
     out: Option<DVec3>,
 }
 
@@ -60,7 +62,7 @@ fn walls(shape: &Shape, picked: &[usize]) -> FResult<Vec<TouchedWall>> {
                     continue;
                 }
                 let runs_on = vertex_edges[vi].iter().any(|&o| o as usize != e && picked.contains(&(o as usize)));
-                out.push(TouchedWall { axis, centre, radius, at, out: (!runs_on).then_some(-along) });
+                out.push(TouchedWall { axis, centre, radius, at, inward: -(n + m), out: (!runs_on).then_some(-along) });
                 break;
             }
         }
@@ -78,10 +80,11 @@ pub fn outside_walls(tool: &NamedShape, walls: &[TouchedWall], scale: f64) -> FR
         let mut kept = Vec::new();
         for piece in &pieces {
             let cells = k::split_by_plane(piece, &plane)?.shape.solids();
-            let touches = |c: &Shape| c.project_point(w.at).is_ok_and(|p| (p.point - w.at).length() < 10.0 * tol);
+            // (The tool overshoots the plate's faces, so the touching point is inside it.)
+            let past = w.at + (out + w.inward) * scale * 1e-5;
             let n = cells.len();
             for c in cells {
-                if n < 2 || (c.centroid()? - w.at).dot(out) < 0.0 || !touches(&c) {
+                if n < 2 || c.classify_point(past, 0.1 * tol)? != k::PointClass::Inside {
                     kept.push(c);
                 }
             }
