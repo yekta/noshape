@@ -1474,6 +1474,30 @@ fn the_translate_triads_xy_square_drags_x_and_y_and_keeps_the_focus(cx: &mut Tes
     assert_eq!((ux, uy), (0.0, 0.0), "after one Ctrl+Z in the dialog (dragged {dx} / {dy})");
 }
 
+/// qa HOLE-VERTICES-WORDING (live2 hm1225-holecall-topface s95): a sketch of one point clicked in the feature list
+/// reads "Vertices of Sketch 2" in Hole's field, as one of several points does.
+#[gpui::test]
+fn a_sketch_row_in_hole_reads_vertices_for_one_point_too(cx: &mut TestAppContext) {
+    let start = serde_json::json!({ "units": "mm", "features": [
+        { "type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": [{ "corner_rectangle": [[0, 0], [40, 30]] }] },
+        { "type": "extrude", "name": "Extrude 1", "params": { "entities": ["Sketch 1 region 0"], "endBound": "BLIND", "depth": "10 mm", "operationType": "NEW" } },
+        { "type": "newSketch", "name": "One", "plane": "Top", "shapes": [{ "point": [[10, 10]] }] },
+        { "type": "newSketch", "name": "Two", "plane": "Top", "shapes": [{ "point": [[20, 10]] }, { "point": [[30, 10]] }] }
+    ] });
+    let (window, view) = part_studio_from(cx, "dlg-hole-sketch-row", Some(start));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).display.sketches.len() == 3);
+    for name in ["One", "Two"] {
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("hole", w, cx))).unwrap();
+        draw(cx, window);
+        let sketch = cx.update(|cx| view.read(cx).display.sketches.iter().find(|s| s.name == name).expect(name).feature);
+        assert!(view.update(cx, |v, cx| v.pick_feature_into_dialog(sketch, cx)), "{name} goes into the field");
+        let chips = cx.update(|cx| view.read(cx).edit.as_ref().expect("the Hole dialog").dialog.read(cx).chip_labels("locations"));
+        assert_eq!(chips, [format!("Vertices of {name}")], "{name}");
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.cancel_edit(w, cx))).unwrap();
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).edit.is_none());
+    }
+}
+
 /// Live2 pattern-hole-1118 y (qa): Hole with no point: the title's tooltip ends "[Hole] did not regenerate properly: No
 /// hole points selected." (an error naming only a selection field doesn't append "A parameter value is not valid.").
 #[gpui::test]

@@ -5939,10 +5939,11 @@ fn configure_items(m: crate::os_menu::OsMenu, view: &Entity<FeatureDialog>, para
 
 /// Whether a sketch's picked vertices show as one "Vertices of Sketch N"
 /// row: the sketch was picked as a whole (its row) and every vertex is
-/// still there. Points clicked one by one stay separate chips (live qa5
+/// still there, its only one too (live2 hm1225-holecall-topface s95).
+/// Points clicked one by one stay separate chips (live qa5
 /// (10-25 p1) (2): two clicks give two "Vertex of Sketch 1" chips).
 fn groups_vertices(picked_as_whole: bool, vertices: usize, picked: usize) -> bool {
-    picked_as_whole && vertices >= 2 && picked == vertices
+    picked_as_whole && picked == vertices
 }
 
 /// A range tip's bound to 3 significant digits, cut rather than rounded (live errors-1123: Bend's 359.9° reads "359",
@@ -5978,6 +5979,9 @@ mod vertex_group_tests {
         assert!(groups_vertices(true, 2, 2));
         // One of them removed again: single chips.
         assert!(!groups_vertices(true, 2, 1));
+        // A sketch of one point reads the same from its row, and as a single chip when the point was clicked.
+        assert!(groups_vertices(true, 1, 1));
+        assert!(!groups_vertices(false, 1, 1));
     }
 }
 
