@@ -18931,12 +18931,84 @@ public:
   }
 };
 
+// The edges `r` doesn't share with the shape it was made from brought within their tolerances: their curves on their faces
+// agree, a vertex reaches its edges. What it shares with `from` is never written to: an earlier feature's part holds it
+// too, and a later feature built on that part came out otherwise than in a fresh session. (OCCT's forced SameParameter does
+// every edge over, in place.) A shared vertex or edge that needs a larger tolerance is replaced, in `rs`; nothing else is, so
+// the faces the feature left alone keep their display meshes (OCCT's own reshaping calls replace every plane's edges).
+static TopoDS_Shape fit_new_edges(const TopoDS_Shape& from, const TopoDS_Shape& r, BRepTools_ReShape& rs)
+{
+  ShapeIMap old, faces, parts;
+  TopExp::MapShapes(from, old);
+  TopExp::MapShapes(r, TopAbs_FACE, faces);
+  BRep_Builder    bb;
+  TopoDS_Compound changed;
+  bb.MakeCompound(changed);
+  for (int i = 1; i <= faces.Extent(); ++i)
+    if (!old.Contains(faces(i)))
+      bb.Add(changed, faces(i));
+  TopExp::MapShapes(changed, TopAbs_EDGE, parts);
+  for (int i = 1; i <= parts.Extent(); ++i)
+  {
+    if (old.Contains(parts(i)))
+      continue;
+    const TopoDS_Edge& e = TopoDS::Edge(parts(i));
+    bb.SameRange(e, false);
+    bb.SameParameter(e, false);
+    double reach = 0; // (its vertices may be shared ones: below)
+    BRepLib::SameParameter(e, 1e-7, reach, true);
+  }
+  TopExp::MapShapes(changed, TopAbs_VERTEX, parts);
+  // The tolerances they need, found on a copy.
+  BRepBuilderAPI_Copy copy(changed, false);
+  BRepLib::SameParameter(copy.Shape(), 1e-7, false);
+  BRepLib::UpdateTolerances(copy.Shape(), false);
+  for (int i = 1; i <= parts.Extent(); ++i)
+  {
+    const TopoDS_Shape& x      = parts(i);
+    const TopoDS_Shape  y      = copy.ModifiedShape(x);
+    const bool          vertex = x.ShapeType() == TopAbs_VERTEX;
+    const double        had    = vertex ? BRep_Tool::Tolerance(TopoDS::Vertex(x)) : BRep_Tool::Tolerance(TopoDS::Edge(x));
+    const double        needs  = vertex ? BRep_Tool::Tolerance(TopoDS::Vertex(y)) : BRep_Tool::Tolerance(TopoDS::Edge(y));
+    if (needs <= had * (1 + 1e-9))
+      continue;
+    TopoDS_Shape to = x;
+    if (old.Contains(x))
+    {
+      to = x.EmptyCopied();
+      for (TopoDS_Iterator it(x); it.More(); it.Next())
+        bb.Add(to, it.Value());
+      to.Closed(x.Closed());
+    }
+    if (vertex)
+      bb.UpdateVertex(TopoDS::Vertex(to), needs);
+    else
+      bb.UpdateEdge(TopoDS::Edge(to), needs);
+    if (!to.IsSame(x))
+      rs.Replace(x, to);
+  }
+  return rs.Apply(r);
+}
+
+// The images of a modifier's input after fit_new_edges.
+struct FittedImages
+{
+  BRepTools_Modifier& md;
+  FaceTweak&          tw;
+  BRepTools_ReShape&  rs;
+  TopoDS_Shape        ModifiedShape(const TopoDS_Shape& x)
+  {
+    const TopoDS_Shape r = tw.image(md, x);
+    return r.IsNull() ? r : rs.Apply(r);
+  }
+};
+
 // A face put onto its neighbour T's surface whose new edge with a face N runs on along T's own edge with N from their
 // shared vertex (the neighbour bulges past the deleted face: c2-impeller-loft's housing under the flange's end): the two
 // edges become one from the new corner to the far end of T's, the shared vertex goes, and the face and T are built as
 // one face on T's surface from their edges less those between them and the overlapped ones. 0 where no edges overlap
 // (the faces then unified), 1 built (`out`, its history in `h`), -1 where it couldn't be.
-static int onto_overlaps(const TopoDS_Shape& r, BRepTools_Modifier& md, const std::vector<std::pair<TopoDS_Face, TopoDS_Face>>& pairs,
+static int onto_overlaps(const TopoDS_Shape& from, const TopoDS_Shape& r, FittedImages& md, const std::vector<std::pair<TopoDS_Face, TopoDS_Face>>& pairs,
                          const std::vector<occ::handle<Geom_Surface>>& surf, TopoDS_Shape& out, HHist& h)
 {
   auto bad = [](const char* w) {
@@ -19166,15 +19238,14 @@ static int onto_overlaps(const TopoDS_Shape& r, BRepTools_Modifier& md, const st
   TopoDS_Solid so;
   bb.MakeSolid(so);
   bb.Add(so, sh);
-  BRepLib::SameParameter(so, 1e-7, true);
-  BRepLib::UpdateTolerances(so, false);
+  BRepTools_ReShape rs;
+  out = fit_new_edges(from, so, rs);
   h = new BRepTools_History();
   for (const auto& [olds, nf] : repl)
     for (const TopoDS_Shape& o : olds)
-      h->AddModified(o, nf);
+      h->AddModified(o, rs.Apply(nf));
   for (int i = 1; i <= gone.Extent(); ++i)
-    h->AddModified(gone(i), by.Find(gone(i)));
-  out = so;
+    h->AddModified(gone(i), rs.Apply(by.Find(gone(i))));
   return 1;
 }
 
@@ -19290,13 +19361,13 @@ bool delete_onto_neighbours(const TopoDS_Shape& solid, const std::vector<TopoDS_
     BRepTools_Modifier md(solid, tw);
     if (!md.IsDone())
       return no("modifier failed");
-    const TopoDS_Shape r = md.ModifiedShape(solid);
-    BRepLib::SameParameter(r, 1e-7, true);
-    BRepLib::UpdateTolerances(r, false);
+    BRepTools_ReShape  rs;
+    const TopoDS_Shape r = fit_new_edges(solid, md.ModifiedShape(solid), rs);
+    FittedImages       images{md, *tw, rs};
     // One face with the neighbour: only their edges may go (every other face and edge as it was).
     ShapeIMap mine;
     for (const auto& [f, to] : pairs)
-      for (const TopoDS_Shape& g : {md.ModifiedShape(f), md.ModifiedShape(to)})
+      for (const TopoDS_Shape& g : {images.ModifiedShape(f), images.ModifiedShape(to)})
         TopExp::MapShapes(g, TopAbs_EDGE, mine);
     ShapeIMap all;
     TopExp::MapShapes(r, TopAbs_EDGE, all);
@@ -19306,7 +19377,7 @@ bool delete_onto_neighbours(const TopoDS_Shape& solid, const std::vector<TopoDS_
         keep.Add(all(i));
     TopoDS_Shape res;
     HHist        uh;
-    const int    over = onto_overlaps(r, md, pairs, surf, res, uh);
+    const int    over = onto_overlaps(solid, r, images, pairs, surf, res, uh);
     if (over < 0)
       return no("overlapping edges not merged");
     if (over == 0)
@@ -19335,7 +19406,7 @@ bool delete_onto_neighbours(const TopoDS_Shape& solid, const std::vector<TopoDS_
     ShapeIMap gone;
     for (const auto& [f, to] : pairs)
       gone.Add(f);
-    HHist m = modifier_history(solid, md);
+    HHist m = modifier_history(solid, images);
     merge_into(m, uh);
     HHist h = new BRepTools_History();
     for (TopAbs_ShapeEnum k : {TopAbs_SOLID, TopAbs_FACE, TopAbs_EDGE, TopAbs_VERTEX})
@@ -19383,16 +19454,9 @@ static OpOut op_tweak_faces_unbudgeted(const OcShape& s, const OcShapeList& face
     fail_op("tweak: the modifier failed");
   if (!anywhere)
     tw->drop_left_tips(md);
-  const TopoDS_Shape r = tw->image(md, s.shape);
-  // The new edges' curves on their faces (projected) brought within the edges' tolerances.
-  BRepLib::SameParameter(r, 1e-7, true);
-  BRepLib::UpdateTolerances(r, false);
-  struct Image
-  {
-    FaceTweak&          tw;
-    BRepTools_Modifier& md;
-    TopoDS_Shape        ModifiedShape(const TopoDS_Shape& x) { return tw.image(md, x); }
-  } images{*tw, md};
+  BRepTools_ReShape  rs;
+  const TopoDS_Shape r = fit_new_edges(s.shape, tw->image(md, s.shape), rs);
+  FittedImages       images{md, *tw, rs};
   HHist h = modifier_history(s.shape, images);
   return make_result({s.shape}, r, h.get());
 }
