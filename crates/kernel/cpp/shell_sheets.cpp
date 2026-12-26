@@ -5804,6 +5804,25 @@ bool shell_by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>&
   return ok;
 }
 
+bool opens_smoothly(const TopoDS_Shape& part, const std::vector<TopoDS_Shape>& removed)
+{
+  ShapeIMap rm;
+  for (const TopoDS_Shape& f : removed)
+    rm.Add(f);
+  ShapeAncMap ef;
+  TopExp::MapShapesAndAncestors(part, TopAbs_EDGE, TopAbs_FACE, ef);
+  for (int i = 1; i <= ef.Extent(); ++i)
+  {
+    if (ef.FindFromIndex(i).Extent() != 2 || BRep_Tool::Degenerated(TopoDS::Edge(ef.FindKey(i))) || rm.Contains(ef.FindFromIndex(i).First()) == rm.Contains(ef.FindFromIndex(i).Last()))
+      continue;
+    double lo, hi;
+    normals_apart(TopoDS::Edge(ef.FindKey(i)), TopoDS::Face(ef.FindFromIndex(i).First()), TopoDS::Face(ef.FindFromIndex(i).Last()), lo, hi);
+    if (hi <= 1)
+      return true;
+  }
+  return false;
+}
+
 // Whether an outward wall has a point further off than it is thick where no edge lets it: nearest to the inside of a kept
 // face or to an edge its faces run on over smoothly (a slab's end left standing past its neighbours' offsets).
 bool sticks_out(const TopoDS_Shape& part, const std::vector<TopoDS_Shape>& removed, const TopoDS_Shape& wall, double t)

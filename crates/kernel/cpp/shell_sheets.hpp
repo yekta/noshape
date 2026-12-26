@@ -23,6 +23,9 @@ struct SheetTries
 bool shell_by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& removed, double t, TopoDS_Shape& result,
                      occ::handle<BRepTools_History>& history, std::vector<std::pair<TopoDS_Shape, TopoDS_Shape>>& faces, std::string& why, SheetTry which, SheetTries& left);
 
+// Whether a kept face runs on smoothly into a removed one.
+bool opens_smoothly(const TopoDS_Shape& part, const std::vector<TopoDS_Shape>& removed);
+
 // Whether an outward wall reaches further off the part than it is thick where no sharp edge lets it.
 bool sticks_out(const TopoDS_Shape& part, const std::vector<TopoDS_Shape>& removed, const TopoDS_Shape& wall, double t);
 
