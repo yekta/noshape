@@ -9830,6 +9830,43 @@ static bool build_fillet_bounded(BRepFilletAPI_MakeFillet& mk)
   return !work.w.hit && mk.IsDone();
 }
 
+// valid_changed of a finished blend `r` of `sc.shape` as it will be back at the part's own scale: only its new faces are
+// scaled back and checked.
+static bool valid_finished(const Scaled& sc, const TopoDS_Shape& r)
+{
+  const KernelTimer timer("blend.final_check");
+  if (sc.to.IsNull())
+    return valid_changed(sc.shape, r);
+  // (An edge the part came in with on one face only isn't the blend's: asm-isaac-ball's a2e4a2.)
+  if (r.IsNull() || (!closed_and_oriented(r) && closed_and_oriented(sc.shape)))
+    return false;
+  ShapeIMap old;
+  TopExp::MapShapes(sc.shape, TopAbs_FACE, old);
+  TopoDS_Compound changed;
+  BRep_Builder    B;
+  B.MakeCompound(changed);
+  int n = 0;
+  for (TopExp_Explorer e(r, TopAbs_FACE); e.More(); e.Next())
+    if (!old.Contains(e.Current()))
+    {
+      B.Add(changed, e.Current());
+      ++n;
+    }
+  if (n == 0)
+    return true;
+  gp_Trsf t;
+  t.SetScale(gp_Pnt(0, 0, 0), 1.0 / sc.factor);
+  const TopoDS_Shape back = BRepBuilderAPI_Transform(changed, t, true).Shape();
+  BudgetHold hold;
+  return BRepCheck_Analyzer(back, true, n > 16).IsValid();
+}
+
+static void note_invalid_blend(const char* what, const char* where)
+{
+  if (std::getenv("NOSHAPE_BLEND_DEBUG"))
+    std::fprintf(stderr, "invalid %s %s\n", what, where);
+}
+
 OpOut scaled_blend(const TopoDS_Shape& input, bool checked, double size, const char* what,
                    const MakeBuild& make, bool step_beside = false, const std::function<bool(bool)>& hopeless = {})
 {
@@ -9886,7 +9923,11 @@ OpOut scaled_blend(const TopoDS_Shape& input, bool checked, double size, const c
       // 0.8 mm: corners 0.4 mm off the floor they end on, 1.14 mm tolerance, which every later Boolean of ours declines).
       if ((std::isfinite(tighten_new_tolerances(input, r, accurate(input))) || !loose_vertices_overlap(input, r)) &&
           new_vertex_tolerance(input, r) <= size)
-        return as_is.finish(r, h);
+      {
+        if (valid_finished(as_is, r) || !valid_shape(input))
+          return as_is.finish(r, h);
+        note_invalid_blend(what, "as it is, finished");
+      }
     }
   }
   const KernelTimer timer("blend.scaled");
@@ -9894,9 +9935,26 @@ OpOut scaled_blend(const TopoDS_Shape& input, bool checked, double size, const c
   auto [r, h] = checked_blend(sc.shape, make(sc), checked, size * sc.factor, what, checked && sc.factor == 1.0 && as_is_failed, hopeless);
   if (checked)
   {
-    const KernelTimer timer("blend.scaled.finish");
-    finish_blend_faces(sc.shape, r, h);
-    join_split_lines(sc.shape, r, h);
+    const TopoDS_Shape built   = r;
+    const HHist        built_h = h;
+    {
+      const KernelTimer timer("blend.scaled.finish");
+      finish_blend_faces(sc.shape, r, h);
+      join_split_lines(sc.shape, r, h);
+    }
+    // (Its checks are at the working scale, before the finish: a boss's foot arc's round left a wall crossing itself,
+    // FILLET-FOOT-ONE-SIDE. An invalid part's blend stays as it is.)
+    if (!valid_finished(sc, r) && valid_shape(input))
+    {
+      note_invalid_blend(what, "finished at the working scale");
+      if (!valid_finished(sc, built))
+      {
+        note_invalid_blend(what, "as built too");
+        fail_op(std::string(what) + " failed");
+      }
+      r = built;
+      h = built_h;
+    }
   }
   return sc.finish(r, h);
 }
@@ -11952,6 +12010,268 @@ static std::optional<std::pair<TopoDS_Shape, HHist>> fillet_split_closed(
   }
 }
 
+// A fillet whose picks end where a cylinder's seam does (a plate's side running smoothly into a boss, the boss's seam
+// on the touching line): OCCT draws its corner there the long way round the cylinder, a body crossing itself. The same
+// fillet with the seam in the middle of the longest unpicked arc of that rim. Null where no cylinder is like that or
+// the seam's other end isn't on a whole unpicked circle.
+static std::optional<std::pair<TopoDS_Shape, HHist>> fillet_seam_moved(
+    const TopoDS_Shape& input, const std::vector<TopoDS_Edge>& es, const std::vector<double>& rs, double rmax)
+{
+  // (On a copy: the edges get curves on the new face.)
+  BRepBuilderAPI_Copy      copier(input, true, false);
+  const TopoDS_Shape       base = copier.Shape();
+  std::vector<TopoDS_Edge> es2;
+  ShapeIMap                picked, picked_ends;
+  for (const TopoDS_Edge& e : es)
+  {
+    es2.push_back(TopoDS::Edge(copier.ModifiedShape(e)));
+    picked.Add(es2.back());
+    TopExp::MapShapes(es2.back(), TopAbs_VERTEX, picked_ends);
+  }
+  ShapeAncMap e2f;
+  TopExp::MapShapesAndAncestors(base, TopAbs_EDGE, TopAbs_FACE, e2f);
+  occ::handle<BRepTools_ReShape>                                  reshape = new BRepTools_ReShape;
+  BRep_Builder                                                    B;
+  std::vector<std::pair<TopoDS_Shape, std::vector<TopoDS_Shape>>> made;
+  ShapeIMap                                                       busy;
+  for (TopExp_Explorer fx(base, TopAbs_FACE); fx.More(); fx.Next())
+  {
+    const TopoDS_Face                    a = TopoDS::Face(fx.Current().Oriented(TopAbs_FORWARD));
+    TopLoc_Location                      la;
+    occ::handle<Geom_CylindricalSurface> cs = occ::down_cast<Geom_CylindricalSurface>(BRep_Tool::Surface(a, la));
+    if (cs.IsNull() || a.NbChildren() != 1)
+      continue;
+    // Its seam, the whole circle at one end of it and the edges round its other end, as its wire uses them.
+    TopoDS_Edge              seam, ring;
+    std::vector<TopoDS_Edge> uses;
+    bool                     ok = true;
+    for (TopExp_Explorer x(a, TopAbs_EDGE); x.More() && ok; x.Next())
+    {
+      const TopoDS_Edge& e = TopoDS::Edge(x.Current());
+      TopoDS_Vertex      v0, v1;
+      TopExp::Vertices(e, v0, v1);
+      if (v0.IsNull() || v1.IsNull() || busy.Contains(e))
+        ok = false;
+      else if (BRep_Tool::IsClosed(e, a))
+      {
+        ok   = seam.IsNull() || seam.IsSame(e);
+        seam = e;
+      }
+      else if (v0.IsSame(v1))
+      {
+        ok   = ring.IsNull() && !picked.Contains(e) && BRepAdaptor_Curve(e).GetType() == GeomAbs_Circle;
+        ring = e;
+      }
+      else
+        uses.push_back(e);
+    }
+    if (!ok || seam.IsNull() || ring.IsNull() || uses.empty())
+      continue;
+    TopoDS_Vertex s0, s1;
+    TopExp::Vertices(seam, s0, s1);
+    const TopoDS_Vertex rv = TopExp::FirstVertex(ring);
+    if (!(s0.IsSame(rv) && picked_ends.Contains(s1)) && !(s1.IsSame(rv) && picked_ends.Contains(s0)))
+      continue;
+    // The arc to open: unpicked, at one height.
+    size_t arc  = uses.size();
+    double turn = 0;
+    for (size_t i = 0; i < uses.size(); ++i)
+    {
+      double                          f2, l2;
+      const occ::handle<Geom2d_Curve> pc = BRep_Tool::CurveOnSurface(uses[i], a, f2, l2);
+      if (pc.IsNull() || picked.Contains(uses[i]) || BRepAdaptor_Curve(uses[i]).GetType() != GeomAbs_Circle)
+        continue;
+      const gp_Vec2d d(pc->Value(f2), pc->Value(l2));
+      if (std::abs(d.Y()) <= Precision::Confusion() && std::abs(d.X()) > turn)
+      {
+        turn = std::abs(d.X());
+        arc  = i;
+      }
+    }
+    if (arc == uses.size())
+      continue;
+    const TopoDS_Edge                 open = TopoDS::Edge(uses[arc].Oriented(TopAbs_FORWARD));
+    double                            f, l, f2, l2;
+    const occ::handle<Geom_Curve>     c     = BRep_Tool::Curve(open, f, l);
+    const occ::handle<Geom2d_Curve>   on_a  = BRep_Tool::CurveOnSurface(open, a, f2, l2);
+    const double                      m     = 0.5 * (f + l);
+    const gp_Pnt2d                    mid   = on_a->Value(m);
+    const double                      alpha = mid.X(), v_arc = mid.Y();
+    const gp_Cylinder                 ca    = cs->Cylinder().Transformed(la.Transformation());
+    const double                      tol   = std::max({BRep_Tool::Tolerance(a), BRep_Tool::Tolerance(open), BRep_Tool::Tolerance(ring)});
+    // Its halves, on both its faces.
+    TopoDS_Vertex vm, o0, o1;
+    B.MakeVertex(vm, c->Value(m), tol);
+    TopExp::Vertices(open, o0, o1);
+    const auto half = [&](double from, double to, const TopoDS_Vertex& va, const TopoDS_Vertex& vb) {
+      TopoDS_Edge n;
+      B.MakeEdge(n, c, BRep_Tool::Tolerance(open));
+      B.Add(n, va.Oriented(TopAbs_FORWARD));
+      B.Add(n, vb.Oriented(TopAbs_REVERSED));
+      B.Range(n, from, to);
+      for (const TopoDS_Shape& x : e2f.FindFromKey(open))
+      {
+        double                          p0, p1;
+        const occ::handle<Geom2d_Curve> pc = BRep_Tool::CurveOnSurface(open, TopoDS::Face(x), p0, p1);
+        if (pc.IsNull())
+          continue;
+        B.UpdateEdge(n, pc, TopoDS::Face(x), BRep_Tool::Tolerance(open));
+        B.Range(n, TopoDS::Face(x), from, to);
+      }
+      B.SameRange(n, BRep_Tool::SameRange(open));
+      B.SameParameter(n, BRep_Tool::SameParameter(open));
+      return n;
+    };
+    const std::vector<TopoDS_Shape> halves = {half(f, m, o0, vm), half(m, l, vm, o1)};
+    // The whole circle again, its vertex at the same angle, its parameter the cylinder's u. (On a plane its curve
+    // there needs no writing.)
+    bool flat = true;
+    for (const TopoDS_Shape& x : e2f.FindFromKey(ring))
+      flat = flat && (x.IsSame(a) || BRepAdaptor_Surface(TopoDS::Face(x)).GetType() == GeomAbs_Plane);
+    if (!flat)
+      continue;
+    const gp_Ax3&             A = ca.Position();
+    const gp_Dir              n = gp_Dir(gp_Vec(A.XDirection()).Crossed(gp_Vec(A.YDirection())));
+    const BRepAdaptor_Curve   rc(ring);
+    double                    ru, v_ring;
+    ElSLib::Parameters(ca, rc.Value(rc.FirstParameter()), ru, v_ring);
+    TopoDS_Vertex vr;
+    B.MakeVertex(vr, ElSLib::Value(alpha, v_ring, ca), tol);
+    TopoDS_Edge circle;
+    B.MakeEdge(circle, new Geom_Circle(gp_Ax2(A.Location().Translated(gp_Vec(A.Direction()) * v_ring), n, A.XDirection()), ca.Radius()), tol);
+    B.Add(circle, vr.Oriented(TopAbs_FORWARD));
+    B.Add(circle, vr.Oriented(TopAbs_REVERSED));
+    B.Range(circle, alpha, alpha + 2 * M_PI);
+    // The new seam, up the axis.
+    const bool    up = v_ring < v_arc;
+    const double  lo = std::min(v_ring, v_arc), hi = std::max(v_ring, v_arc);
+    TopoDS_Edge   line;
+    B.MakeEdge(line, new Geom_Line(ElSLib::Value(alpha, lo, ca), A.Direction()), tol);
+    B.Add(line, (up ? vr : vm).Oriented(TopAbs_FORWARD));
+    B.Add(line, (up ? vm : vr).Oriented(TopAbs_REVERSED));
+    B.Range(line, 0, hi - lo);
+    TopoDS_Face F;
+    B.MakeFace(F, occ::down_cast<Geom_Surface>(cs->Copy()), la, BRep_Tool::Tolerance(a));
+    B.UpdateEdge(circle, new Geom2d_Line(gp_Pnt2d(0, v_ring), gp_Dir2d(1, 0)), F, tol);
+    B.Range(circle, F, alpha, alpha + 2 * M_PI);
+    B.UpdateEdge(line, new Geom2d_Line(gp_Pnt2d(alpha + 2 * M_PI, lo), gp_Dir2d(0, 1)), new Geom2d_Line(gp_Pnt2d(alpha, lo), gp_Dir2d(0, 1)), F, tol);
+    B.Range(line, F, 0, hi - lo);
+    // The other edges' curves a whole number of turns into (alpha, alpha + 2 pi).
+    const auto carried = [&](const TopoDS_Edge& e) {
+      double                    p0, p1;
+      occ::handle<Geom2d_Curve> pc = BRep_Tool::CurveOnSurface(e, a, p0, p1);
+      const double              k  = std::floor((alpha + 2 * M_PI - pc->Value(0.5 * (p0 + p1)).X()) / (2 * M_PI));
+      if (k != 0)
+        pc = occ::down_cast<Geom2d_Curve>(pc->Translated(gp_Vec2d(2 * M_PI * k, 0)));
+      B.UpdateEdge(e, pc, F, BRep_Tool::Tolerance(e));
+      B.Range(e, F, p0, p1);
+    };
+    TopoDS_Wire W;
+    B.MakeWire(W);
+    // (A face's outline runs anticlockwise on its surface: the lower end forwards, the seam up, the upper end back.)
+    const auto add_ring = [&] { B.Add(W, circle.Oriented(up ? TopAbs_FORWARD : TopAbs_REVERSED)); };
+    const auto add_rest = [&] {
+      std::vector<TopoDS_Edge> left;
+      for (size_t i = 0; i < uses.size(); ++i)
+        if (i != arc)
+          left.push_back(uses[i]);
+      const bool        fwd   = uses[arc].Orientation() == TopAbs_FORWARD;
+      const TopoDS_Edge first = TopoDS::Edge(halves[fwd ? 1 : 0].Oriented(uses[arc].Orientation()));
+      const TopoDS_Edge last  = TopoDS::Edge(halves[fwd ? 0 : 1].Oriented(uses[arc].Orientation()));
+      B.Add(W, first);
+      TopoDS_Vertex at = TopExp::LastVertex(first, true);
+      while (!left.empty())
+      {
+        const auto next = std::find_if(left.begin(), left.end(), [&](const TopoDS_Edge& e) { return TopExp::FirstVertex(e, true).IsSame(at); });
+        if (next == left.end())
+          return false;
+        at = TopExp::LastVertex(*next, true);
+        B.Add(W, *next);
+        left.erase(next);
+      }
+      B.Add(W, last);
+      return at.IsSame(TopExp::FirstVertex(last, true));
+    };
+    for (size_t i = 0; i < uses.size(); ++i)
+      if (i != arc)
+        carried(uses[i]);
+    for (const TopoDS_Shape& h : halves)
+      carried(TopoDS::Edge(h));
+    if (up)
+      add_ring();
+    else
+      ok = add_rest();
+    B.Add(W, line.Oriented(TopAbs_FORWARD));
+    if (up)
+      ok = add_rest();
+    else
+      add_ring();
+    B.Add(W, line.Oriented(TopAbs_REVERSED));
+    W.Closed(true);
+    B.Add(F, W);
+    if (!ok || !BRepCheck_Analyzer(F).IsValid())
+      continue;
+    TopoDS_Compound two;
+    B.MakeCompound(two);
+    for (const TopoDS_Shape& h : halves)
+      B.Add(two, h);
+    const bool same = rc.Circle().Axis().Direction().Dot(n) > 0;
+    reshape->Replace(open, two);
+    reshape->Replace(ring.Oriented(TopAbs_FORWARD), circle.Oriented(same ? TopAbs_FORWARD : TopAbs_REVERSED));
+    reshape->Replace(a, F);
+    made.push_back({open, halves});
+    made.push_back({ring, {circle}});
+    made.push_back({seam, {line}});
+    TopExp::MapShapes(a, TopAbs_EDGE, busy);
+  }
+  if (made.empty())
+    return std::nullopt;
+  try
+  {
+    const TopoDS_Shape cut = reshape->Apply(base);
+    if (!valid_shape(cut))
+      return std::nullopt;
+    const HHist rh = reshape->History();
+    HHist       h1 = new BRepTools_History();
+    for (TopAbs_ShapeEnum k : {TopAbs_FACE, TopAbs_EDGE, TopAbs_VERTEX})
+    {
+      ShapeIMap in;
+      TopExp::MapShapes(input, k, in);
+      for (int i = 1; i <= in.Extent(); ++i)
+      {
+        const TopoDS_Shape x    = copier.ModifiedShape(in(i));
+        const auto         mine = std::find_if(made.begin(), made.end(), [&](const auto& w) { return w.first.IsSame(x); });
+        if (mine != made.end())
+        {
+          for (const TopoDS_Shape& y : mine->second)
+            h1->AddModified(in(i), y);
+          continue;
+        }
+        const bool gone = !rh.IsNull() && rh->IsRemoved(x);
+        if (gone)
+          h1->Remove(in(i));
+        else if (rh.IsNull() || rh->Modified(x).IsEmpty())
+          h1->AddModified(in(i), x);
+        else
+          for (const TopoDS_Shape& y : rh->Modified(x))
+            h1->AddModified(in(i), y);
+      }
+    }
+    const Scaled sc(cut, working_scale());
+    auto [r, h]    = checked_blend(sc.shape, fillet_build(sc, es2, rs), true, rmax * sc.factor, "fillet");
+    auto [out, h2] = sc.unscaled(r, h.IsNull() ? HHist(new BRepTools_History()) : h);
+    return std::make_pair(out, compose(input, h1, h2));
+  }
+  catch (const Standard_Failure&)
+  {
+    return std::nullopt;
+  }
+  catch (const std::runtime_error&)
+  {
+    return std::nullopt;
+  }
+}
+
 // CPU seconds a fillet, chamfer, draft or face deletion may take (qa
 // FILLET-HANG: > 1 h in OCCT's blend approximation; DRAFT-HANG: > 20 min in
 // its defeaturing); NOSHAPE_BLEND_BUDGET overrides (tests).
@@ -12675,35 +12995,49 @@ static OpOut op_fillet_unbudgeted(const OcShape& s, const OcShapeList& edges, ru
     // impeller's flange spent 1.6 s in them), so it fails at once.
     const bool overflows = overflows_once();
     std::optional<std::pair<TopoDS_Shape, HHist>> past;
+    // (Its body checked like the round's own: a hole's rim split in two let the wrong one through.)
+    const auto sound = [&](std::optional<std::pair<TopoDS_Shape, HHist>> x) {
+      if (x && !valid_finished(Scaled(in, 1.0), x->first) && valid_shape(in))
+      {
+        note_invalid_blend("fillet", "by a fallback");
+        x.reset();
+      }
+      return x;
+    };
     if (!overflows)
     {
       const KernelTimer timer("blend.fallback.split_closed");
-      past = fillet_split_closed(in, es, rs, rmax);
+      past = sound(fillet_split_closed(in, es, rs, rmax));
     }
     if (!past && !overflows)
     {
       const KernelTimer timer("blend.fallback.over_smaller");
-      past = fillet_over_smaller_blends(in, es, rs);
+      past = sound(fillet_over_smaller_blends(in, es, rs));
     }
     if (!past && !overflows)
     {
       const KernelTimer timer("blend.fallback.past_end_faces");
-      past = fillet_past_end_faces(in, es, rs);
+      past = sound(fillet_past_end_faces(in, es, rs));
     }
     if (!past && !overflows)
     {
       const KernelTimer timer("blend.fallback.by_groups");
-      past = fillet_by_groups(in, es, rs);
+      past = sound(fillet_by_groups(in, es, rs));
     }
     if (!past && !overflows)
     {
       const KernelTimer timer("blend.fallback.as_cut");
-      past = fillet_as_cut(in, es, rs, false);
+      past = sound(fillet_as_cut(in, es, rs, false));
     }
     if (!past && !overflows)
     {
       const KernelTimer timer("blend.fallback.chains");
-      past = fillet_by_tools(in, es, rs, 3);
+      past = sound(fillet_by_tools(in, es, rs, 3));
+    }
+    if (!past && !overflows)
+    {
+      const KernelTimer timer("blend.fallback.seam_moved");
+      past = sound(fillet_seam_moved(in, es, rs, rmax));
     }
     if (!past && t_overflow_deferred)
       t_overflow_pending = overflows;
