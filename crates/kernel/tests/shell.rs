@@ -1612,7 +1612,7 @@ fn shell_corpus_probe() {
                 let w: Vec<&str> = head.split_whitespace().collect();
                 let (t, out) = (w[2].parse::<f64>().unwrap(), w[4] == "1");
                 let t0 = std::time::Instant::now();
-                let r = shell_solid(&solid, &rm, t, if out { ShellSide::Outside } else { ShellSide::Inside }, ShellMethod::Auto);
+                let r = shell_solid(&solid, &rm, t, if out { ShellSide::Outside } else { ShellSide::Inside }, if std::env::var_os("SHELL_SHEETS").is_some() { ShellMethod::Sheets } else { ShellMethod::Auto });
                 let ms = t0.elapsed().as_secs_f64() * 1e3;
                 let name = txt.file_stem().unwrap().to_string_lossy().to_string();
                 match r {

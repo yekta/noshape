@@ -16602,6 +16602,30 @@ bool hollow_a_wall_deep(const TopoDS_Shape& solid, const ShapeIMap& removed, con
   return any;
 }
 
+// The space around a part within a box well clear of a wall of `t` round it: its walls inward from the part's faces are
+// the part's walls outward. The box's own faces join `removed`.
+TopoDS_Shape space_around(const TopoDS_Shape& part, double t, std::vector<TopoDS_Shape>& removed)
+{
+  Bnd_Box b;
+  BRepBndLib::Add(part, b, false);
+  int shells = 0;
+  for (TopExp_Explorer x(part, TopAbs_SHELL); x.More(); x.Next())
+    ++shells;
+  if (b.IsVoid() || shells != 1)
+    return TopoDS_Shape();
+  const gp_Pnt lo = b.CornerMin(), hi = b.CornerMax();
+  const gp_XYZ out(12 * t, 12 * t, 12 * t);
+  const TopoDS_Solid box = BRepPrimAPI_MakeBox(gp_Pnt(lo.XYZ() - out), gp_Pnt(hi.XYZ() + out)).Solid();
+  const BRep_Builder bld;
+  TopoDS_Solid       r;
+  bld.MakeSolid(r);
+  bld.Add(r, BRepClass3d::OuterShell(box));
+  for (TopExp_Explorer x(box, TopAbs_FACE); x.More(); x.Next())
+    removed.push_back(x.Current());
+  bld.Add(r, TopExp_Explorer(part, TopAbs_SHELL).Current().Reversed());
+  return r;
+}
+
 OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, double thickness, bool outward,
                                 uint8_t method)
 {
@@ -16786,7 +16810,10 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
     // on a slow one, main's CI on Windows; its time is its own, 300 s only a hang guard.)
     const ScopedWork work(SHEET_WORK, true);
     const OwnTime    own(300);
-    const bool       ok = !outward && !removed.empty() && shell_by_sheets(base, removed, thickness, b.result, b.history, from, why, which, sheets_left);
+    // (Outward the walls inward of the space around the part.)
+    std::vector<TopoDS_Shape> open = removed;
+    const TopoDS_Shape        in   = outward && !removed.empty() ? space_around(base, thickness, open) : base;
+    const bool                ok   = !removed.empty() && !in.IsNull() && shell_by_sheets(in, open, thickness, b.result, b.history, from, why, which, sheets_left);
     if (work.w.hit)
       sheets_left = {false, false, {}};
     t_last_sheet_work += work.w.used;
