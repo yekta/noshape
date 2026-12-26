@@ -26,6 +26,10 @@ Updated 2026-12-26 21:01 UTC. Read docs/DECISIONS.md first; history (all states 
   a_line_whose_foot_is_on_a_third_turns_onto_a_perpendicular_as_live); the take player finds a sketch's region under a click in a feature's dialog (its regions are shown 1 um above the plane, the
   player took 0.1 um): about 80 takes that stop "in a dialog" should play on (hm1218-vperp, -bracket, ue470-*). Unit skasm-pq (ymini2, short: the sketch crate and its clippy; pq.txt). Play the
   "partly played" ones of e9.res again with it after b13's full run, not before: its baseline has the old player.
+- **State at 22:10:** all worktrees committed (skasm-next 29ef33a122 = b13, skasm-perp 23fdbb40e1, neither run yet in their last commits). skasm-tz and skasm-nf still wait in spark's slot, skasm-pq on
+  ymini2, skasm-labq on vibe2 (16 takes in left.txt, the last three hm1218-vperp--t1, -vperp2--t1, -bracket--t1). Next: read tz2.txt (scissor-lift's time after, before 25.6 s; report it to the lead at once),
+  pq.txt (fix skasm-perp if red), then rs.txt after 23:00 and settle INFENTO-MORE-ERRORS, then j5.txt after 01:05. In f0eedd compare Extrude 6 to Transform 5 first (live: 7, 9, 17, 22, 22 faces),
+  then Extrude 10 (33) and Fillet 1 (53) before Fillet 2 (79). Scripts: /root/tmp/skasm/inf3 (q.py and lv.py by feature number, refs.py by live's index).
 - **skasm-rs (ymini 23:00) also runs f0eedd, 74d3d6 and 1dc32b and eight c2-* models with bin-side against bin-new** (rs.txt: `DIFF` counts and the first seven; full in skasm-keep/pk/*.side.diff.log). What
   differs before a fillet is ours or the translator's; a fillet that alone differs goes to core or bool with its cause (INFENTO-MORE-ERRORS). spark's agents/skasm-exact is deleted (21:47).
 - **The 1,686 recordings that were in none of my lists have all played on edgecoin's build:** 1,469 match, 124 partly played, 93 differ (ec-unl.res; the takes in unl/). New: the
