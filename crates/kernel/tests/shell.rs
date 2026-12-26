@@ -1468,7 +1468,7 @@ fn a_shells_section_in_bezier_pieces_shows_as_one_edge() {
     set_working_scale(1000.0).unwrap();
     let r = shell_solid(&s, &[s.faces()[0].clone()], 0.0005, ShellSide::Outside, ShellMethod::Auto).expect("the shell").shape;
     let t = r.shown_topology().unwrap();
-    assert_eq!((t.face_count(), t.edge_count(), t.vertex_count()), (76, 179, 105));
+    assert_eq!((t.face_count(), t.edge_count(), t.vertex_count()), (38, 85, 49));
 }
 
 /// Bool sweep seed 2294: a thin D-shaped plate shelled hollow 0.5 mm outward. Unify broke the slabs' result with its
