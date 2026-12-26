@@ -5,7 +5,7 @@
 
 use super::*;
 use gpui_kit::{Pixels, px};
-use noshape_model::params::ParamValue;
+use noshape_model::params::{ParamKind, ParamValue};
 use serde_json::{Value, json};
 
 /// The ms between a walked pointer's moves (the app's ui_script.rs, LIVE_MOVE_MS).
@@ -338,24 +338,66 @@ impl Player {
     }
 }
 
+fn datum(name: &str) -> Option<DatumPlane> {
+    match name {
+        "Top" => Some(DatumPlane::Top),
+        "Front" => Some(DatumPlane::Front),
+        "Right" => Some(DatumPlane::Right),
+        _ => None,
+    }
+}
+
+/// What a click on `on` picks for a feature's dialog: a part by its name, else what lies at its place (mm).
+fn picked(v: &PartStudioView, on: &Value) -> Option<Reference> {
+    let near = |q: &[f32; 3], p: DVec3| glam::Vec3::from(*q).as_dvec3().distance(p);
+    if on["origin"].as_bool() == Some(true) {
+        return Some(Reference::Origin);
+    }
+    if let Some(plane) = on["plane"].as_str().or(on["feature"].as_str()).and_then(datum) {
+        return Some(Reference::Plane(plane));
+    }
+    if let Some(name) = on["part"].as_str() {
+        return v.display.bodies.iter().find(|b| b.name == name).map(|b| Reference::Body(b.id.clone()));
+    }
+    if let Some(p) = vec3(&on["vertex"]).map(|p| p * 1e-3) {
+        return v.display.bodies.iter().flat_map(|b| b.vertex_refs.iter().zip(&b.mesh.vertices)).find(|(_, q)| near(q, p) < 1e-5).map(|(r, _)| r.clone());
+    }
+    if let Some(p) = vec3(&on["edge"]).map(|p| p * 1e-3) {
+        let off = |a: DVec3, b: DVec3| (a + (b - a) * ((p - a).dot(b - a) / (b - a).length_squared().max(1e-18)).clamp(0.0, 1.0)).distance(p);
+        let edges = v.display.bodies.iter().flat_map(|b| b.edge_refs.iter().zip(&b.mesh.edges));
+        let at = |q: &[f32; 3]| glam::Vec3::from(*q).as_dvec3();
+        return edges
+            .map(|(r, line)| (r, line.windows(2).map(|w| off(at(&w[0]), at(&w[1]))).fold(f64::MAX, f64::min)))
+            .filter(|(_, d)| *d < 2e-4)
+            .min_by(|a, b| a.1.total_cmp(&b.1))
+            .map(|(r, _)| r.clone());
+    }
+    if let Some(p) = pair(&on["sketch_point"]) {
+        let regions = v.display.sketches.iter().rev().filter(|s| !s.hidden).flat_map(|s| s.regions.iter().map(move |r| (s, r)));
+        return regions
+            .filter(|(s, r)| over(s.frame.to_world(DVec2::new(p.0, p.1) * 1e-3), &r.positions, &r.indices))
+            .min_by(|a, b| a.1.area.total_cmp(&b.1.area))
+            .map(|(s, r)| Reference::SketchRegion { sketch: s.feature, key: r.key.clone() });
+    }
+    face_at(v, vec3(&on["face"])?)
+}
+
+/// Whether `p` lies on one of the flat triangles.
+fn over(p: DVec3, positions: &[[f32; 3]], indices: &[u32]) -> bool {
+    let at = |k: u32| glam::Vec3::from(positions[k as usize]).as_dvec3();
+    indices.as_chunks::<3>().0.iter().any(|&[a, c, d]| {
+        let (a, c, d) = (at(a), at(c), at(d));
+        let n = (c - a).cross(d - a);
+        let inside = |x: DVec3, y: DVec3| (y - x).cross(p - x).dot(n) >= -1e-12;
+        (p - a).dot(n.normalize_or_zero()).abs() < 1e-7 && inside(a, c) && inside(c, d) && inside(d, a)
+    })
+}
+
 /// The flat face of a part at `p` (mm).
 fn face_at(v: &PartStudioView, p: DVec3) -> Option<Reference> {
-    let p = p * 1e-3;
     v.display.bodies.iter().find_map(|b| {
-        let at = |k: u32| glam::Vec3::from(b.mesh.positions[k as usize]).as_dvec3();
-        b.face_refs.iter().zip(&b.mesh.face_ranges).find_map(|(r, &(first, count))| {
-            b.mesh.indices[first as usize..(first + count) as usize]
-                .as_chunks::<3>()
-                .0
-                .iter()
-                .any(|&[a, c, d]| {
-                    let (a, c, d) = (at(a), at(c), at(d));
-                    let n = (c - a).cross(d - a);
-                    let inside = |x: DVec3, y: DVec3| (y - x).cross(p - x).dot(n) >= -1e-12;
-                    (p - a).dot(n.normalize_or_zero()).abs() < 1e-7 && inside(a, c) && inside(c, d) && inside(d, a)
-                })
-                .then(|| r.clone())
-        })
+        let faces = b.face_refs.iter().zip(&b.mesh.face_ranges);
+        faces.into_iter().find(|(_, (first, count))| over(p * 1e-3, &b.mesh.positions, &b.mesh.indices[*first as usize..(*first + *count) as usize])).map(|(r, _)| r.clone())
     })
 }
 
@@ -404,7 +446,7 @@ impl Player {
     fn between(&mut self, cx: &mut TestAppContext, s: &Value, live: &Value) -> Option<Result<bool, String>> {
         let (what, on, view) = (s["do"].as_str().unwrap_or_default(), &s["on"], self.view.clone());
         let word = |k: &str| on[k].as_str();
-        if let ("click" | "dblclick", Some(name)) = (what, word("feature")) {
+        if let ("click" | "dblclick", Some(name)) = (what, word("feature").filter(|n| datum(n).is_none())) {
             let Some(id) = view.read_with(cx, |v, cx| v.studio(cx).and_then(|st| st.features.iter().find(|f| f.name == name).map(|f| f.id))) else {
                 return Some(Err(format!("no feature {name}")));
             };
@@ -416,8 +458,13 @@ impl Player {
             wait_until(cx, self.window, |cx| !view.read(cx).ui_busy() && (what == "click" || view.read(cx).sketch.is_some() || view.read(cx).edit.is_some()));
             return Some(Ok(view.read_with(cx, |v, _| v.sketch.is_some())));
         }
-        if let ("click", Some(tool @ ("Extrude" | "Variable"))) = (what, word("tool")) {
-            let kind = if tool == "Extrude" { "extrude" } else { "assignVariable" };
+        let named = |tool: &str| match tool {
+            "Variable" => Some("assignVariable"),
+            _ => noshape_model::features::all().find(|f| f.name == tool && f.id != "sketch").map(|f| f.id),
+        };
+        if let ("click", Some(tool)) = (what, word("menu").or(word("tool")))
+            && let Some(kind) = named(tool)
+        {
             self.field = (tool == "Variable").then_some("name");
             cx.update_window(self.window, |_, w, cx| view.update(cx, |v, cx| v.start_feature(kind, w, cx))).unwrap();
             draw(cx, self.window);
@@ -448,44 +495,45 @@ impl Player {
                 let (Some(field), Some(text)) = (self.field, s["text"].as_str()) else { return odd() };
                 set(cx, field, if field == "name" { ParamValue::Text(text.into()) } else { ParamValue::Expr(noshape_units::ExprValue::new(text)) });
             }
-            "click" if word("field").is_some() => {
-                self.field = Some(match word("field")? {
-                    "Depth" => "depth",
-                    "Name" => "name",
-                    "Value" => "lengthValue",
-                    _ => return odd(),
-                });
-            }
-            "click" if word("tab").is_some() => match word("tab")? {
-                "Solid" => {}
-                "New" => set(cx, "operationType", one("NEW")),
-                "Add" => set(cx, "operationType", one("ADD")),
-                "Remove" => set(cx, "operationType", one("REMOVE")),
-                "Intersect" => set(cx, "operationType", one("INTERSECT")),
-                _ => return odd(),
-            },
-            "click" if word("dropdown").is_some() => match word("pick").or_else(|| s["pick"].as_str()) {
-                Some("Blind") => set(cx, "endBound", one("BLIND")),
-                Some("Through all") => set(cx, "endBound", one("THROUGH_ALL")),
-                _ => return odd(),
-            },
-            "click" if word("checkbox") == Some("Symmetric") => {
-                let on = on["set"].as_bool().unwrap_or(!ticked(cx, "symmetric"));
-                set(cx, "symmetric", ParamValue::Bool(on));
-            }
-            "click" if word("button") == Some("Opposite direction") => {
-                let on = !ticked(cx, "oppositeDirection");
-                set(cx, "oppositeDirection", ParamValue::Bool(on));
-            }
             "click" if on.get("empty").is_some() => {}
-            "click" if on.get("face").is_some() => {
-                let Some(face) = vec3(&on["face"]).and_then(|p| view.read_with(cx, |v, _| face_at(v, p))) else { return odd() };
-                let mut held = dialog.read_with(cx, |d, _| d.feature.params.query("entities").to_vec());
-                match held.iter().position(|r| *r == face) {
-                    Some(i) => drop(held.remove(i)),
-                    None => held.push(face),
+            "click" if ["part", "face", "edge", "vertex", "sketch_point", "origin", "plane", "feature"].iter().any(|k| on.get(k).is_some()) => {
+                let Some(r) = view.read_with(cx, |v, _| picked(v, on)) else { return odd() };
+                cx.update_window(self.window, |_, _, cx| dialog.update(cx, |d, cx| d.add_pick(r, cx))).unwrap();
+            }
+            "click" => {
+                let Some(kind) = dialog.read_with(cx, |d, _| noshape_model::features::all().find(|f| f.id == d.feature.type_id)) else { return odd() };
+                let values = dialog.read_with(cx, |d, _| d.feature.params.clone());
+                let shown = |label: &str| kind.params.iter().find(|p| p.label == label && p.is_visible(&values));
+                let option = |name: &str| kind.params.iter().filter(|p| p.is_visible(&values)).find_map(|p| match &p.kind {
+                    ParamKind::Enum { options, .. } => options.iter().find(|o| o.1 == name).map(|o| (p.id, o.0)),
+                    _ => None,
+                });
+                if let Some(name) = word("field") {
+                    let id = match (name, shown(name)) {
+                        ("Name", None) => "name",
+                        ("Value", None) => "lengthValue",
+                        (_, Some(p)) => p.id,
+                        _ => return odd(),
+                    };
+                    match kind.param(id).map(|p| &p.kind) {
+                        Some(ParamKind::Query { .. }) => dialog.update(cx, |d, _| d.user_focus_query(id)),
+                        _ => self.field = Some(id),
+                    }
+                } else if let Some(name) = word("tab").or(word("pick")).or(s["pick"].as_str()) {
+                    match option(name) {
+                        Some((id, value)) => set(cx, id, one(value)),
+                        None if name == "Solid" => {}
+                        None => return odd(),
+                    }
+                } else if let Some(p) = word("checkbox").and_then(shown) {
+                    let on = on["set"].as_bool().unwrap_or(!ticked(cx, p.id));
+                    set(cx, p.id, ParamValue::Bool(on));
+                } else if word("button") == Some("Opposite direction") {
+                    let on = !ticked(cx, "oppositeDirection");
+                    set(cx, "oppositeDirection", ParamValue::Bool(on));
+                } else {
+                    return odd();
                 }
-                set(cx, "entities", ParamValue::Query(held));
             }
             _ => return odd(),
         }
@@ -514,12 +562,7 @@ fn opening(s: &Value, v: &PartStudioView) -> Option<(bool, Option<Reference>)> {
     if let Some(p) = vec3(&on["face"]) {
         return Some((false, Some(face_at(v, p)?)));
     }
-    let plane = match on["plane"].as_str()? {
-        "Top" => DatumPlane::Top,
-        "Front" => DatumPlane::Front,
-        "Right" => DatumPlane::Right,
-        _ => return None,
-    };
+    let plane = datum(on["plane"].as_str().or(on["feature"].as_str())?)?;
     Some((false, Some(Reference::Plane(plane))))
 }
 
