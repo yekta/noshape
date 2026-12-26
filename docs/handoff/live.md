@@ -1,4 +1,4 @@
-# live handoff (2026-12-26 12:20 UTC): RESUME HERE
+# live handoff (2026-12-26 12:50 UTC): RESUME HERE
 
 There is one live agent now (thread name "live (live2)"). This file: what is done today and what comes next. How to run the lanes, the
 rules in force and settled questions: docs/handoff/live2.md. Older text of this file: docs/handoff/archive/live.md.
@@ -13,12 +13,12 @@ After a drag that may do nothing, never send Ctrl+Z blindly. A declined call: sk
 - 1. SHELL-SETBACK-RIM and SHELL-WAVY-END-TIGHT answered to bool (two runs each; scripts c433/rimshell.js, wavy.js, reader rimrd.py; data live/bool/shell-setback-rim-1226, shell-wavy-end-1226).
 - 2. core's three answered; Move face Rotate confirmed in the UI (09:08, final: OK only below 90 degrees either way). hm1226-pocket-fillets t1 (L4; c433/pocketui.py) looks at the two pocket fillets again. The four-edge corner: live refuses all, nothing to take.
 - 3. REQUESTS.md: nothing open but the parked sheet-metal row 6572; the 51 rows never ticked were answered, now ticked.
-- **REST: open again since 12:00 (12-26).** One script every ~4 minutes (c433/restseq.sh, log in its task output), 650 ms between calls, stop at the first 429/503 and leave it until tomorrow. Done: mfoffrest plain and cham, the leftover tab. Running: chmerge up, up-a, blind, union (IDS=1), then c433/slabrest2.js (core-segv part: slabrest.js read an empty tab).
+- **REST: open again since 12:00 (12-26)**; at most one script every ~4 minutes, 650 ms between calls, stop at the first 429/503 and leave it until tomorrow. Nothing queued.
 - REST tabs left in the scratch document: "live2 rim t1/t2", "live2 wavy t1/t2" (and one failed "live2 wavy t1"), "live2 stepcorner t2" (8b40d278b7b9a98caf746de5). New scripts on ps-head.js delete their own tab.
 
-## On the lanes (12:20; l24 = /root/live2-scratch/l24, order in c420/L2.q and L4.q, running take in .q.now)
-- **L2:** ptvert t1 t2 (skasm 12:10; c433/ptvert.py), lprof-lierev, -liemir, -lieneg t1 (c433/lproft2.py), t2 of lprof mid21, lowrev, mir, neg, lieslow, lieshigh, par3g origin2, four, va..ve t1, six hm1226-re- (old takes qa still sees differ; c433/rerec4.py), mcdrag t2, mcclick t2, np135 t1, then the par3g t2s and the older list.
-- **L4:** pocket-order t1 (running; c433/pocketord.py), notesel3 t2, projnext t2, hm1226-re-tx161-copy-paste, -tx199-font-pick t1, edgeback t2, edgetop t2, re-sketch-mirror-box-select, symdrag t1, linedrag t1, 13 re-takes, then t2 of orddrag2-4, raddrag2, datumdrag.
+## On the lanes (12:50; l24 = /root/live2-scratch/l24, order in c420/L2.q and L4.q, running take in .q.now)
+- **L2:** ptvert1 t2 (running), ptvert3 t1, then t2 of lprof mid21, lowrev, mir, neg, lieslow, lieshigh, lierev, liemir, lieneg, then ptvert t2, ptvert2 t2, par3g origin2, four, va..ve t1, six hm1226-re- t1 (old takes qa still sees differ; c433/rerec4.py), mcdrag t2, mcclick t2, np135 t1, the par3g t2s, the older list, ptvert3 t2.
+- **L4:** notesel3 t2 (running), pocket-corner t1, projnext t2, hm1226-re-tx161-copy-paste and -tx199-font-pick t1, edgeback t2, edgetop t2, re-sketch-mirror-box-select, symdrag t1, linedrag t1, 13 re-takes, then t2 of orddrag2-4, raddrag2, datumdrag, pocket-corner t2.
 - A `burst` drag needs `to` = the press target plus `dpx`; it doesn't know `rel_px` ("drag target not found"; that voided slowplane t1 once).
 - New in the recorder (uip/run.mjs): burst drags take `glide: {from, n, step_ms, wait_ms}` (a timed way onto the press), `nopress`, `cast` (every frame kept in l24/cast).
 - Waiters: `bash c430/wj.sh TAKE...` in the background (a session restart ends them, the lanes go on). A drawing step that reads state costs 16 s.
@@ -29,16 +29,19 @@ After a drag that may do nothing, never send Ctrl+Z blindly. A declined call: sk
 ## In the land queue
 Nothing queued; 22c61538's five commits are on main and cleaned. Committed on live2-cov, not queued yet: lprof low, mid19, high (t1 t2), chmerge-c t2; more lprof pairs go with it.
 
-## Next, in this order (relay read to its end at 11:33; the last requests by others are skasm 07:35 and psui 07:37, both queued)
+## Next, in this order (relay read to its end at 12:50; open requests: skasm 12:42, psui 12:35)
+000. **FIRST: skasm 12:42 (relay line 4472, P1 for b12, due tonight 23:00): a tile's margin under a drawing tool.** Seed not written yet. One line (0,0)-(40,0), Show constraints off, L; walk over the line down to the place, rest 0.3 s and 2 s, read whether the tile is there and lit, click, second click 20 mm off, read, Escape, undo: on the tile, 2 and 4 px off its four edges; 4 px above it also with no tool, Circle, Corner rectangle. A level line's tiles sit 20 px below its middle, 20 px icons at 22 px pitch; tile boxes: js step c433/js/tiles.js, model seed c433/cornergly.py. Two takes, front of L2.
+001. **skasm 12:10, the lone Point:** posted 12:23 and 12:28 (never a Vertical). NOT posted yet: hm1226-ptvert2 t1: none either with the Origin rested on first, planes shown, or a line's end. All those drags let go right after the last move (hold_ms is the release time, 60 ms was too early to rest). hm1226-ptvert3 t1 (0 to 1200 ms rest before the release, and a plain slow drag) decides whether the missing rest is the reason: say so to skasm. Reader c433/ptrd.py TAKE.
+002. **psui 12:35 (relay line 4462): menus:** menukeys, menukeys-cam, menubehind, two short takes each, after skasm's. Seeds not written yet.
 00. **Move face Offset (lead 09:17/09:25, core 09:09):** done, all posted (relay 10:03, table) and in behaviours.md: neighbours extend, a swallowed chamfer is gone, never small walls. hm1226-mfoff, -mfoff-cham, -mfslab (t1 each) queued to land 10:03 (028120bb6b), then clean.py. Left: faces and edges read directly by REST once it is open: c433/mfoffrest.js (V=plain, V=cham; about 14 calls each); core's part (core-segv-1226.x_t, qa: synthetic) needs its import too. Data for core-segv to live/core/moveface-slab-1226/.
-00z. **core:** chamfer's first picked edge confirmed by t2 (posted 12:16). Pocket fillets: with 1 mm floor and walls (the UI's tray) both orders of picking give the error at 15 mm, REST's 21 mm floor was OK: pocket-order t1 also does the thick floor; read volumes and words, tell core, land pocket-fillets t1 and pocket-order t1, write behaviours.md.
-00y. **REST results to post:** chamfer merges (up, up-a, blind, union) and the core-segv part's counts, to core and qa. The chamfer block is posted: 1 and 3 mm inward 6 faces 12 edges, all else 7 / 15.
+00z. **core:** chamfer's first picked edge confirmed by t2 (posted). Pocket fillets: my UI takes pocket-fillets and pocket-order had picked the wrong edge (corrected 12:3x, dropped); REST stands: both at 15 mm OK 57841.9768 whatever the overflow box or order, 25 mm error. hm1226-pocket-corner t1 t2 (c433/pocketcor.py, L4) gives the UI's words; check b alone at 15 mm = 7041.4 mm3 first.
+00y. **REST:** all posted (chamfer block, ids of the chamfer merges, pocket at 15 mm). core-segv part: imports empty over REST in three ways, closed. Nothing more is waiting for REST.
 00a. **psui 09:28 / 09:37:** cylhold and cylholdup t1 posted (to the right: at once -6.344 degrees and 0.555 mm up, the same from 5 to 140 px; straight up: no turn, 0.0748 mm per px); second takes if psui builds on it. hm1226-asm42-seed58 t1 on L2 (reader c433/cylrd.py TAKE).
 00c. c433/todelete.txt is empty again (the tab went at 12:13).
 0. **The lost click:** done and landed but for dragcancel t2 (then land it and slowsel t1; holdclick's files go).
 0c. **SKETCH-MIDDLE-BACK-EDGE (skasm; seeds c433/edgeback.py, edgetop.py, reader c433/ebackrd.py TAKE):** both t1 posted (near edge wins, hidden end points count, a disc's centre isn't offered); then both t2, append c433/beh-edgeback.md, land. **Note after its drag (psui 04:21):** note, balloon: not selected (posted 06:3x); geometric tolerance and a note without leader: c433/notesel2.py.
 0e. **Text drags (psui 04:21):** notesel3 t1 posted (an unselected note or tolerance moves and stays unselected; a selected tolerance pulled by its symbol stays selected); two odd single cases need t2. Then land the notesel3 pair, clean notesel and notesel2.
-0f. **skasm, L profile:** uprights: the LEFTMOST free one keeps its length (seven profiles, built by skasm). Level lines: the LEFT one or the one drawn first keeps, not the topmost (lieslow, lieshigh); lierev, liemir, lieneg decide. Then the rule into behaviours.md (draft c433/beh-lprof.md), land the pairs.
+0f. **skasm, L profile: settled, posted:** the LEFT one of two free uprights or level lines keeps its length (twelve profiles). A waiter compares the nine second takes; if they agree append c433/beh-lprof.md to behaviours.md, land the pairs (px2sk.py, put.py), write to skasm only if one differs.
 0d. **Ordinate values (psui 23:57):** posted 05:24: 1:1, snaps level with the other value within 8 px (seed orddrag4, reader `c433/ordtx.py TAKE [away|undone]`); orddrag5 (half zoom): px of screen, posted 06:4x; beh-orddrag.md is ready. projnext, orddrag2 to 4, raddrag2: second takes, behaviours.md, land.
 4. **slottiles2 t2 (skasm 21:55, answered from t1):** confirm the same tiles light, write the rule (relay 22:16) into behaviours.md, land the pair.
 6. **sectend t1:** an end pulled 260 px out stopped 74 px outside the part: the limit; then t2, tell psui.
