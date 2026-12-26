@@ -2416,28 +2416,28 @@ bool sheets_of(Kept& K, const std::vector<Cut2d>& cuts, double run, std::vector<
   return true;
 }
 
+// A face's normal at a parameter of its edge, out of the part (its length is the surface's own there).
+gp_Vec outward_at(const TopoDS_Edge& e, const TopoDS_Face& f, double at)
+{
+  double a, b;
+  const occ::handle<Geom2d_Curve> c = BRep_Tool::CurveOnSurface(e, f, a, b);
+  const gp_Pnt2d q = c->Value(at);
+  gp_Pnt p;
+  gp_Vec du, dv;
+  BRep_Tool::Surface(f)->D1(q.X(), q.Y(), p, du, dv);
+  return f.Orientation() == TopAbs_REVERSED ? dv.Crossed(du) : du.Crossed(dv);
+}
+
 // The least and the greatest angle (degrees) between two faces' normals along their edge.
 void normals_apart(const TopoDS_Edge& e, const TopoDS_Face& A, const TopoDS_Face& B, double& lo, double& hi)
 {
   lo = 400, hi = -400;
+  double a, b;
+  BRep_Tool::Range(e, a, b);
   for (int k = 1; k < 8; ++k)
   {
-    gp_Vec n[2];
-    gp_Pnt p;
-    int    w = 0;
-    for (const TopoDS_Face& f : {A, B})
-    {
-      double a, b;
-      const occ::handle<Geom2d_Curve> c = BRep_Tool::CurveOnSurface(e, f, a, b);
-      const gp_Pnt2d q = c->Value(a + (b - a) * k / 8);
-      gp_Vec du, dv;
-      BRep_Tool::Surface(f)->D1(q.X(), q.Y(), p, du, dv);
-      n[w] = du.Crossed(dv);
-      if (f.Orientation() == TopAbs_REVERSED)
-        n[w].Reverse();
-      ++w;
-    }
-    const double g = n[0].Angle(n[1]) * 180 / M_PI;
+    const double at = a + (b - a) * k / 8;
+    const double g  = outward_at(e, A, at).Angle(outward_at(e, B, at)) * 180 / M_PI;
     lo = std::min(lo, g), hi = std::max(hi, g);
   }
 }
@@ -5679,7 +5679,7 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
       }
       // (The way a sheet faces tells only where no other face's sheet goes on from it: by the opening or a fold.)
       // (Further than the wall from every face it is past them all, whichever way it faces.)
-      if (sh != sheet_of.end() && close && sheets[(size_t)sh->second].outward != 0 && (passed || side || sheets[(size_t)sh->second].beyond))
+      if (sh != sheet_of.end() && (close || passed) && sheets[(size_t)sh->second].outward != 0 && (passed || side || sheets[(size_t)sh->second].beyond))
       {
         const gp_Dir own = x.Current().Orientation() == TopAbs_REVERSED ? n.Reversed() : n;
         // (Of two sheets in one plane the piece is the other's: that may face the other way.)
@@ -6122,6 +6122,34 @@ bool sticks_out(const TopoDS_Shape& part, const std::vector<TopoDS_Shape>& remov
   for (TopExp_Explorer x(wall, TopAbs_FACE); x.More(); x.Next())
     if (!own.Contains(x.Current()))
       faces.push_back(TopoDS::Face(x.Current()));
+  // (Where two kept faces meet sharply the wall fills the corner between their offsets, over a round next to it too.)
+  const auto in_a_sharp_corner = [&](const TopoDS_Shape& v, const gp_Pnt& p) {
+    for (size_t j = 0; j < kept.size(); ++j)
+    {
+      if (Bnd_Box(p, p).Distance(boxes[j]) > 2 * t)
+        continue;
+      const BRepExtrema_DistShapeShape d(v, kept[j]);
+      if (!d.IsDone() || d.NbSolution() < 1 || d.SupportTypeShape2(1) != BRepExtrema_IsOnEdge)
+        continue;
+      const int e = ef.FindIndex(d.SupportOnShape2(1));
+      if (e <= 0 || ef(e).Extent() != 2 || rm.Contains(ef(e).First()) || rm.Contains(ef(e).Last()))
+        continue;
+      const TopoDS_Edge on = TopoDS::Edge(ef.FindKey(e));
+      const TopoDS_Face A = TopoDS::Face(ef(e).First()), B = TopoDS::Face(ef(e).Last());
+      if (smooth_somewhere(on, A, B, 8))
+        continue;
+      double at;
+      d.ParOnEdgeS2(1, at);
+      const gp_Vec way(d.PointOnShape2(1), p);
+      const auto   within = [&](const TopoDS_Face& f) {
+        const gp_Vec n = outward_at(on, f, at);
+        return n.Magnitude() > 1e-12 && way.Dot(n) > 0 && way.Dot(n) < (t + 1e-6) * n.Magnitude();
+      };
+      if (within(A) && within(B))
+        return true;
+    }
+    return false;
+  };
   std::atomic<int> past{0};
   OSD_Parallel::For(0, (int)faces.size(), [&](int i) {
     const TopoDS_Face&        f = faces[(size_t)i];
@@ -6164,6 +6192,8 @@ bool sticks_out(const TopoDS_Shape& part, const std::vector<TopoDS_Shape>& remov
             const BRepExtrema_DistShapeShape d(v, r);
             return d.IsDone() && d.NbSolution() > 0 && d.Value() < least + 0.25 * t;
           }))
+        continue;
+      if (in_a_sharp_corner(v, p))
         continue;
       if (++past == 1 && std::getenv("NOSHAPE_SHELL_DEBUG"))
         std::fprintf(stderr, "shell: the wall sticks out at %.4f %.4f %.4f mm, %.4f mm off the part\n", p.X() * 1e3, p.Y() * 1e3, p.Z() * 1e3, least * 1e3);
