@@ -1360,7 +1360,7 @@ impl Render for MetaForm {
                 match (&self.multi, &self.card) {
                     (Some(m), _) => v_flex()
                         .w_full()
-                        .child(div().w_full().h(px(1.)).bg(rgb(0xdee2e6)))
+                        .child(div().w_full().h(px(1.)).bg(noshape_ui::rule(rgb(0xdee2e6))))
                         .child(parts_list(m, dirty, v_flex().w_full().child(form_header).child(scroll), cx))
                         .into_any_element(),
                     (None, None) => scroll.into_any_element(),

@@ -5386,7 +5386,7 @@ impl PartStudioView {
                 .map(noshape_ui::row_scale)
                 .map(noshape_ui::apart_both)
                 .hover(|d| d.bg(noshape_ui::pointed(gpui_kit::rgb(0xeaeaea))))
-                .when(on, |d| d.bg(gpui_kit::rgb(0xdcdcdc)))
+                .when(on, |d| d.bg(noshape_ui::switched(gpui_kit::rgb(0xdcdcdc))))
                 .child(crate::assets::icon(icon, 20., cx))
                 .tooltip(crate::ui::tooltip(tip))
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.cm_update(cx, |c| f(c))))

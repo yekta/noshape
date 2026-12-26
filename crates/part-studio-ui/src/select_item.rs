@@ -896,7 +896,7 @@ impl SelectItemPanel {
                     let icon = if body.index == u32::MAX { "sketch" } else { "part" };
                     // The studio picked whole: its parts are what the Derived takes, pale blue (live 407).
                     let implied = current == s.tab && body.index != u32::MAX;
-                    out.push(row(SharedString::from(format!("sel-part-{value}")), 36., None, &value, icon, name, on, cx).when(implied, |d| d.bg(gpui_kit::rgb(0xdef1fb))).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                    out.push(row(SharedString::from(format!("sel-part-{value}")), 36., None, &value, icon, name, on, cx).when(implied, |d| d.bg(noshape_ui::chosen(gpui_kit::rgb(0xdef1fb)))).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                         let cfg = this.cfg_edit.get(&studio).cloned().unwrap_or_default();
                         this.pick(join_value(&value, &cfg), cx);
                     })).into_any_element());
@@ -1359,7 +1359,7 @@ impl SelectItemPanel {
             inputs.push(ConfigInput { id: frame_library::ROUNDED.into(), name: frame_library::ROUNDED.into(), kind: ConfigInputKind::Checkbox { default: false }, visible_when: None, excluded: false });
         }
         let cfg = Configuration { inputs, configured: Vec::new() };
-        col = col.child(div().mx(px(6.)).my(px(4.)).h(px(1.)).bg(gpui_kit::rgb(0xd7d7d7))).child(self.config_editor(&key, &cfg, Vec::new(), true, window, cx));
+        col = col.child(div().mx(px(6.)).my(px(4.)).h(px(1.)).bg(noshape_ui::rule(gpui_kit::rgb(0xd7d7d7)))).child(self.config_editor(&key, &cfg, Vec::new(), true, window, cx));
         let (changed, editing) = self.preview_changed(&key, &cfg);
         // The preview is of the values Select would take (Generate preview updates it, live D134).
         let shown = if changed { self.lib_generated.get(&key).cloned().unwrap_or_else(|| cfg.defaults()) } else { editing.clone() };

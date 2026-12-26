@@ -199,7 +199,7 @@ fn studio_rows(ctx: &Rows, src: &noshape_model::Document, external: Option<vars:
                         .bottom_0()
                         .right_0()
                         .when(whole, |d| d.bg(pal.accent_soft))
-                        .when(!whole, |d| d.group_hover(SharedString::from(format!("ivs-row-{id}")), |d| d.bg(rgb(0xdef1fb)))),
+                        .when(!whole, |d| d.group_hover(SharedString::from(format!("ivs-row-{id}")), |d| d.bg(noshape_ui::pointed(rgb(0xdef1fb))))),
                 )
                 .child(
                     div()
@@ -319,7 +319,7 @@ fn studio_rows(ctx: &Rows, src: &noshape_model::Document, external: Option<vars:
                                 .bottom_0()
                                 .right_0()
                                 .when(picked, |d| d.bg(pal.accent_soft))
-                                .when(!picked, |d| d.group_hover(SharedString::from(format!("ivs-var-{id}-{n}")), |d| d.bg(rgb(0xdef1fb)))),
+                                .when(!picked, |d| d.group_hover(SharedString::from(format!("ivs-var-{id}-{n}")), |d| d.bg(noshape_ui::pointed(rgb(0xdef1fb))))),
                         )
                         // Live (part-studio/158, dom/dialog-insert-variable-studio):
                         // "(x) width", the 20 px variable icon 14 px before the name.
