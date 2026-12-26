@@ -5492,7 +5492,7 @@ impl AssemblyView {
                     .pl(noshape_ui::spaced(5.))
                     .pr(noshape_ui::spaced(5.))
                     .joined().gap(noshape_ui::spaced(3.))
-                    .map(|d| noshape_ui::line_under(d, noshape_ui::role::surface_well()))
+                    .map(|d| noshape_ui::line_below(d, noshape_ui::role::surface_well()))
                     .child(header_btn("ins-other-home", "home", "Go to document filters".into()).on_click(cx.listener(|this, _: &ClickEvent, w, cx| this.other_docs_back(true, w, cx))))
                     .child(header_btn("ins-other-back", "ui-chevron-left", back_tip.into()).on_click(cx.listener(|this, _: &ClickEvent, w, cx| this.other_docs_back(false, w, cx))))
                     .child(
@@ -5530,7 +5530,7 @@ impl AssemblyView {
                 // a 2 px line, the first version's dot over a root tick.
                 let legend_row = |a: (&'static str, &'static str), b: (&'static str, &'static str), cx: &App| {
                     let item = |(icon, label): (&'static str, &'static str), cx: &App| h_flex().gap(noshape_ui::spaced(2.)).child(crate::assets::icon(&icon_path(icon), 16., cx)).child(label);
-                    h_flex().h(noshape_ui::lg(40.)).pl(noshape_ui::spaced(4.)).gap(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(11.)).text_color(pal.text).map(|d| noshape_ui::line_under(d, noshape_ui::role::surface_well())).child(item(a, cx)).child(item(b, cx))
+                    h_flex().h(noshape_ui::lg(40.)).pl(noshape_ui::spaced(4.)).gap(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(11.)).text_color(pal.text).map(|d| noshape_ui::line_below(d, noshape_ui::role::surface_well())).child(item(a, cx)).child(item(b, cx))
                 };
                 col = col
                     .child(legend_row(("legend-workspace", "Workspace"), ("legend-version", "Version"), cx))
@@ -5634,7 +5634,7 @@ impl AssemblyView {
                         .p(noshape_ui::spaced(6.))
                         .joined()
                         .gap(noshape_ui::spaced(6.))
-                        .map(|d| noshape_ui::line_under(d, pal.border))
+                        .map(|d| noshape_ui::line_below(d, pal.border))
                         .child(toggle("ins-other-f-parts", "part", "Parts", fp, cx).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                             this.ui.insert_filter.0 = !this.ui.insert_filter.0;
                             cx.notify();
@@ -5846,7 +5846,7 @@ impl AssemblyView {
                     .pl(noshape_ui::spaced(2.))
                     .joined()
                     .gap(noshape_ui::spaced(3.))
-                    .map(|d| noshape_ui::line_under(d, noshape_ui::role::surface_well()))
+                    .map(|d| noshape_ui::line_below(d, noshape_ui::role::surface_well()))
                     .child(header_btn("ins-other-home", "home", "Go to document filters".into()).on_click(cx.listener(|this, _: &ClickEvent, w, cx| this.other_docs_back(true, w, cx))))
                     .child(header_btn("ins-other-back", "ui-chevron-left", "Filters".into()).on_click(cx.listener(|this, _: &ClickEvent, w, cx| this.other_docs_back(false, w, cx))))
                     .child(div().pl(noshape_ui::spaced(3.)).text_size(noshape_ui::text_step(14.67)).font_weight(noshape_ui::medium()).text_color(pal.text).child(match (&self.ui.insert_other_dir, c) {

@@ -85,7 +85,7 @@ impl Render for HistoryFilterPanel {
         let new = noshape_ui::floating();
         let (inset, row) = (if new { noshape_ui::t().space.md } else { 5. }, px(noshape_ui::row_gap(14.)));
         // The new look's labels stand level with their field.
-        let label = |t: &'static str| div().w(px(if new { 110. - 2. * inset } else { 100. })).flex_none().map(|d| if new { d.h(px(field_h)).flex().items_center() } else { d.pt(px(12.)).pl(px(4.)) }).text_size(px(11.)).text_color(rgb(0x666666)).child(t);
+        let label = |t: &'static str| div().w(px(if new { 110. - 2. * inset } else { 100. })).flex_none().map(|d| if new { d.h(px(field_h)).flex().items_center() } else { d.pt(noshape_ui::spaced(12.)).pl(noshape_ui::spaced(4.)) }).text_size(noshape_ui::text_step(11.)).text_color(noshape_ui::role::text_secondary()).child(t);
         // Select lists hang under their field (bounds recorded on paint).
         let (tab_anchor, by_anchor): (BoundsCell, BoundsCell) = Default::default();
         let under = |a: &BoundsCell| {
@@ -101,7 +101,7 @@ impl Render for HistoryFilterPanel {
                 .child(canvas(move |b, _, _| probe.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full())
                 .w(px(field_w))
                 .h(px(field_h))
-                .pl(px(8.))
+                .pl(noshape_ui::spaced(8.))
                 .pr(noshape_ui::room(6.))
                 .border_b_1()
                 .border_color(rgb(0xeaeaea))
@@ -221,9 +221,9 @@ impl Render for HistoryFilterPanel {
                                     .items_center()
                                     .rounded(noshape_ui::corner(3.5))
                                     .border_1()
-                                    .border_color(rgb(0xaaaaaa))
+                                    .border_color(noshape_ui::role::border_control())
                                     .text_size(noshape_ui::text_step(12.25))
-                                    .text_color(rgb(0x999999))
+                                    .text_color(noshape_ui::role::text_hint())
                                     .map(|d| noshape_ui::off_label(d, !any_kind, 0.4))
                                     .when(any_kind, |d| d.cursor_pointer().text_color(pal.text))
                                     .map(noshape_ui::pane_button)

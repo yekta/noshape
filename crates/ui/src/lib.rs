@@ -217,23 +217,13 @@ pub fn rule(own: impl Into<Hsla>) -> Hsla {
 
 /// A line under a part that reaches its card's edges. In a card it stops short of them (docs/DESIGN.md "No divider next
 /// to a card").
-pub fn line_under<E: Styled + ParentElement>(part: E, own: impl Into<Hsla>) -> E {
-    if floating() { part.child(short_line().bottom_0()) } else { part.border_b(px(t().size.border)).border_color(own.into()) }
+pub fn line_below<E: Styled + ParentElement>(part: E, own: impl Into<Hsla>) -> E {
+    if floating() { part.child(pane::card_line().bottom_0()) } else { part.border_b(px(t().size.border)).border_color(own.into()) }
 }
 
 /// The same above a part: a card's last row, or its foot.
-pub fn line_over<E: Styled + ParentElement>(part: E, own: impl Into<Hsla>) -> E {
-    if floating() { part.child(short_line().top_0()) } else { part.border_t(px(t().size.border)).border_color(own.into()) }
-}
-
-fn short_line() -> Div {
-    let t = t();
-    div().absolute().left(line_end()).right(line_end()).h(px(t.size.border)).bg(paint(t.border.subtle))
-}
-
-/// How far from its card's edge a line ends: where a row's text begins.
-pub(crate) fn line_end() -> Pixels {
-    px(t().row.side + t().space.sm)
+pub fn line_above<E: Styled + ParentElement>(part: E, own: impl Into<Hsla>) -> E {
+    if floating() { part.child(pane::card_line().top_0()) } else { part.border_t(px(t().size.border)).border_color(own.into()) }
 }
 
 /// The line a button or field a screen outlines itself gets under the pointer. Where fields are filled only a line that

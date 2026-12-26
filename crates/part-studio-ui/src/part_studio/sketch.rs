@@ -5491,7 +5491,7 @@ impl PartStudioView {
                 .h(noshape_ui::md(30.))
                 .justify_between()
                 .cursor_pointer()
-                .map(|d| noshape_ui::line_under(d, noshape_ui::role::border_subtle()))
+                .map(|d| noshape_ui::line_below(d, noshape_ui::role::border_subtle()))
                 .child(div().text_size(noshape_ui::text_step(13.33)).font_weight(noshape_ui::semibold()).child("Filters"))
                 .child(crate::os_ui::glyph(crate::os_ui::GLYPH_CARET, 8., noshape_ui::role::text_primary()))
                 .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.cm_update(cx, |c| c.collapsed = !c.collapsed))),
@@ -8310,7 +8310,7 @@ impl PartStudioView {
             let full = noshape_units::format_quantity(Quantity::new(r, Dim::LENGTH), &units);
             let text = format!("R{}", full.split(' ').next().unwrap_or_default());
             let w = crate::sketch_mode::label_width_px(&text) as f32;
-            out.push(div().absolute().left(px(x - w)).top(px(y - 11.)).h(px(22.)).flex().items_center().text_size(noshape_ui::text_step(16.)).text_color(rgb(drawn.ink.hex())).whitespace_nowrap().child(text).into_any_element());
+            out.push(div().absolute().left(px(x - w)).top(px(y - 11.)).h(noshape_ui::text_line(22.)).flex().items_center().text_size(noshape_ui::text_step(16.)).text_color(rgb(drawn.ink.hex())).whitespace_nowrap().child(text).into_any_element());
         }
 
         // ---- pending chamfer's distance labels ("5", no unit; live sketch/1960)
@@ -8319,7 +8319,7 @@ impl PartStudioView {
             let full = noshape_units::format_quantity(Quantity::new(d, Dim::LENGTH), &units);
             let text = full.split(' ').next().unwrap_or_default().to_string();
             let w = crate::sketch_mode::label_width_px(&text) as f32;
-            out.push(div().absolute().left(px(x - w * 0.5)).top(px(y - 11.)).h(px(22.)).flex().items_center().text_size(noshape_ui::text_step(16.)).text_color(rgb(drawn.ink.hex())).whitespace_nowrap().child(text).into_any_element());
+            out.push(div().absolute().left(px(x - w * 0.5)).top(px(y - 11.)).h(noshape_ui::text_line(22.)).flex().items_center().text_size(noshape_ui::text_step(16.)).text_color(rgb(drawn.ink.hex())).whitespace_nowrap().child(text).into_any_element());
         }
 
         // ---- pending slot's width ("Ø20", live sketch/304)
@@ -8329,7 +8329,7 @@ impl PartStudioView {
             let full = noshape_units::format_quantity(Quantity::new(d, Dim::LENGTH), &units);
             let text = format!("Ø{}", full.split(' ').next().unwrap_or_default());
             let w = crate::sketch_mode::label_width_px(&text) as f32;
-            out.push(div().absolute().left(px(x - w * 0.5)).top(px(y - 11.)).h(px(22.)).flex().items_center().text_size(noshape_ui::text_step(16.)).text_color(rgb(drawn.ink.hex())).whitespace_nowrap().child(text).into_any_element());
+            out.push(div().absolute().left(px(x - w * 0.5)).top(px(y - 11.)).h(noshape_ui::text_line(22.)).flex().items_center().text_size(noshape_ui::text_step(16.)).text_color(rgb(drawn.ink.hex())).whitespace_nowrap().child(text).into_any_element());
         }
 
         // ---- offset distance: its label between the curve and the copy (click
@@ -8386,7 +8386,7 @@ impl PartStudioView {
                     .absolute()
                     .left(px(x - 50.0))
                     .top(px(y - 12.0))
-                    .w(px(100.))
+                    .w(noshape_ui::text_width(100.))
                     .occlude()
                     .key_context("SketchEntry")
                     .on_action(cx.listener(|this, _: &SketchEntryCancel, window, cx| {

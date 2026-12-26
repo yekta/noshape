@@ -760,7 +760,7 @@ impl Render for TabManager {
                     .px(noshape_ui::room(6.))
                     .gap(noshape_ui::spaced(4.))
                     .flex_none()
-                    .map(|d| noshape_ui::line_under(d, pal.border))
+                    .map(|d| noshape_ui::line_below(d, pal.border))
                     .children(filters)
                     .child(div().flex_1())
                     .child(
