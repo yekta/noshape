@@ -1,8 +1,16 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-26 13:38 UTC. Read docs/DECISIONS.md first; history (all states until 12-26 07:30) is in docs/handoff/archive/skasm.md.
+Updated 2026-12-26 14:36 UTC. Read docs/DECISIONS.md first; history (all states until 12-26 07:30) is in docs/handoff/archive/skasm.md.
 
 ## Now
+
+- **State at 14:36, newer than everything below:**
+  - **P1 (agent/skasm-p1, worktree skasm-exact):** ymini2's second run is on (started about 14:30, scene green, the UI suite and the app follow; p1m.txt). Spark round 1 (1618687) is next there, round 2 after qa's mustB (about 16:45). **Lead 14:32: land P1 on green tests plus round 1; round 2 only confirms.** (14:22: green tests: queue it at once; stop the land and tell the lead if s124 or s208 is still lost or s138 or s222 selects. Only the stall test red: fix it, rerun it and its neighbours only.)
+  - **b12 (agent/skasm-b12, worktree skasm-next, now on P1's last commit; final):** p6 played all 274 takes: nothing worse but slowcreep, where live's takes disagree. The chamfer drag matches in every state while dragged; left: live moves one free end 0.4 mm at the release (hm1226-chadrag--t1 s367), not fitted. **Its one full run is y24 on ymini, still waiting behind three others:** its source copy, script and list were replaced with the final state (2,003 takes, y25.lst, clippy of the seven crates at the end; results v24, y24.txt). Then: rebase on main once P1 is in, land from skasm-next (`git checkout agent/skasm-b12` first), by 23:00.
+  - **b13 (agent/skasm-b13, on b12, checked out in skasm-next):** a trimmed line keeps the Symmetric with its copy (hm1224-ses-arcprofile s151). Its test waits in unit skasm-kr for a gap on vibe2 (kr.txt; log ~/tmp/skasm/sk1.log there); never run yet.
+  - **SKETCH-SECOND-LINE-END-NOT-TIED (lead 14:32, P1):** live's own recordings disagree, see the ticket; asked live2 (relay file, 14:35).
+  - Lead 14:22: runs on vibe2 use at most 4 processes at nice 19 (p6.sh is set so). Print only differing fields: `dd.py TAKE STEP`, `cv.py OLD NEW` in /root/tmp/skasm.
+  - What is left in the player's list was gone through at 14:28: the rest are the player's limits (no part edges), last digits, or takes where live disagrees with itself (hm1223-chainarc, feel-tilted s97: no rule in the grid).
 
 - **FIRST: P1, the click lost after press, 0.4 s hold, drag (lead 13:06 to 13:44): land by 20:00 on 12-26, alone, for the 05:00 cut.** holdstart t2, live / v0.4.117 / v0.4.116: s124 and s208 selects / lost / selects; s138 and s222 lost / lost / selects; s306 lost / selects / selects.
   - Branch **agent/skasm-p1, worktree skasm-exact**, five commits on main of 13:43 (skasm-ray is on main, c797abdd): moves timed by the OS's event times (vendored gpui on all three systems: the cut's CI run must cover it), a value dragged from a long press loses the next click, the take player with the stall test, a value's limit is 11 px (live2 hm1226-valueslow t1 = t2, settled 14:00: 9 px lost, 14 kept, at 10 px a value loses it and a Point doesn't; points and lines stay at 7), the replay's clock per thread.
