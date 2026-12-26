@@ -19,6 +19,10 @@ Updated 2026-12-26 15:26 UTC. Read docs/DECISIONS.md first; history (all states 
   - **Parallel partner, an exception (live2 15:14, hm1226-tie-parfree):** partner left or right of the pulled line: the pulled line's end far from it: partner stays, the
     line slides level; the near end: the partner keeps its FAR end. live2's guess: the point nearest the pulled end gives way (the line's own other
     end or one of the partner's). The take that decides comes next. Code: sketch/src/drag_hold.rs `leave_unturned_lines` and `square_shapes`. b13.
+  - **asm-infento-subs 1dc32b's Fillet 2 (core 12-26):** its edge query names four faces (the plate's cap, two merges, the boss's side); ours took the whole
+    plate face. b13's top commit (crates/ops/src/parity.rs, `extrude_name_from_tree`) takes the one edge those faces share; only when there is exactly one, else as
+    before. Not compiled. Check: rebuild Studio 1dc32b (ours 162.188 mm3 too much must drop to core's own 5.771), then the parity models (12 studios' worth of such names,
+    asm-scissor-lift too). NOSHAPE_PARITY_TRACE prints the faces. Core rebuilds the slivers itself.
   - hm1226-secondend's scenarios are ready, its live takes not recorded yet.
   - psui: edgemid-face s109 matches (the comparison read EDGE for a Point), `at_edge_midpoint` stays. edgecoin s206 left open: two edges one behind the
     other from above, live takes the lower one (z 0) in all 12 clicks, ours the upper one for the arc with the Midpoint tool (P3, same place seen from above).
