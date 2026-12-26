@@ -1,24 +1,29 @@
-# design: current state (2026-12-26 03:55 UTC)
+# design: current state (2026-12-26 04:24 UTC)
 
-## STATE 2026-12-26 03:55 UTC (newest; wins over what follows)
+## STATE 2026-12-26 04:24 UTC (newest; wins over what follows)
 - **First land** `657a9eac51` = `agent/design-scale` = `parked/design-scale` (noshape-wt/design-theme, clean): rebased without a conflict on main `8541e60e21`,
   which has look's panels (`7c556b05ee`). Syntax, exports, guard and colour table pass on it. Before the rebase (`96343dbcfd`) it was green in all UI crates
   (land1b, land1c: 2161 tests in the last nine crates, clippy 0). Not tested again since: the land queue does that. **Left: only the four Classic compares**
   (`design-landapps`, l1.out to l4.out, on spark after about 04:40; their two apps are both from before the rebase, so the pair fits). Clean → fetch,
   rebase, `touch -c`, `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` from design-theme in the background, tell look when it is on main.
-- **Screens** `a9ba21f9a2` = `agent/design-screens` = `parked/design-screens` (noshape-wt/design-ui, clean, on `657a9eac51`; also in `frozen` and in vibe2's
-  `~/agents/design-ui/src`). Syntax, exports, guard pass; **never compiled as a whole yet**. Tag before the rebase: `design-screens-before4`.
-- **vt1** (task `b201codd0`, `cx.sh vibe2 vt1`, log `/root/design-scratch/vt1.log`): cargo check of all UI crates, gallery and app, then the tests of ui, app-core,
-  start-ui, part-studio, assembly, drawing and variable studio. It waits for vibe2's one build slot behind psui-undo's part-studio tests (03:18, a build
-  from nothing). Don't start it again. The ymini2 ticket (tst4) is taken back. No clippy in it: clippy runs on a Mac once this compiles.
-  Next: `python3 probs.py vt1.log` (never with bash), fix, commit, bring `frozen` and the host's tree up to date, run again.
+- **Screens** `ea3bc2d1de` = `agent/design-screens` = `parked/design-screens` (noshape-wt/design-ui, clean, on `657a9eac51`; also in `frozen`). Merges into
+  today's main without a conflict, as does the first land. Syntax, exports, guard pass; **never compiled as a whole yet**.
+- **vm1** (task `bbuvu03ns`, `cx.sh ymini2 vm1`, log `vm1.log`; the vibe2 run is taken back): one ticket on ymini2 with clippy of all UI crates, gallery and app
+  (instead of the check: it finds the same errors), then the tests of ui, app-core, start-ui, part-studio, assembly, drawing, variable studio, crate by
+  crate. The Mac's tree has `ea3bc2d1de`. Next in line there behind skasm's v3-m.sh. Then: `python3 probs.py vm1.log`, fix, `park.sh`, run again.
+- **New pictures**: unit `design-pics4` (`pics4.sh`, `pics4.out`, `ring4.log`): builds `177761a732` on spark (waits behind bool-soon's build) → `ring4`, then 32 scenes
+  at 200 %, light and dark → `hd6/`. The old ticket (app `9c4d80129f`) is dropped. A compile error ends it: fix, then `systemd-run` pics4.sh again.
+  New or mended scenes: r-vars, r-material, r-export, r-sheet-props, r-cfg-more. Check those first with r-tool-menu, r-extrude, r-asm-pattern, r-hatch.
+- **Classic compare of the screens**, ready: `cmp5.sh` (lnew against ring4, four tickets, names ps1..4.txt → s1..4.out). Run it once ring4 is built and tested.
+- New since `a9ba21f9a2`: `quiet_icon` (ui/src/lib.rs: bare icon buttons light up as every small one; the configuration tables' menu buttons, notifications' cross);
+  drawing `corner_tile` (three dialogs drew it; its picture sat 1 px off centre), assembly `axis_tool` (mate and mate connector dialogs), Styles' swatch on
+  `page_swatch`, crosses of Hide parts and the material search on `take_out`, result box lines on sm (they kept 24). Test `a_bare_icon_button_is_a_small_one`.
 - New since `d50d602aa0` (scripts near.py, line.py read for assembly, drawing, variable studio; vibe2's waiting tree has them): `check_locked` (Export, checkbox
   configurations in both tables); a list row owns the gap to the next (`list_band`, `band_edge`: hover never falls between two features or instances; row now
   32 high with a 30 fill, was 30 + 2 margin); the drawing's Sheets rows fill as every list (`row_fill`, was square and 25 high), its drop line on `drop_line`;
   a wrong value's field has a red line all round (quantity_field.rs `invalid_box`, was a straight line over round corners); `row_in_use` (configuration tables,
   named positions); shortcut rows on lg. Look at each in a picture. Tests: ui step_tests.rs, app-core ui.rs `a_list_rows_gap_is_part_of_it`; the drawing's
   test `the_sheets_panels_rows_fill_as_lives` measures Classic. `park.sh "<message>"` commits, pushes parked, brings frozen and vibe2's tree up to date.
-- Not touched: the 26 px icon tool drawn twice (assembly_mate_dialog.rs `small_tool`, assembly_panels.rs `icon_tool`): look's `icon_toggle` may fit both.
 - New since `22caf21ca0`: Appearance has no fixed height in the new look (its last row would have been pushed out), its fields are 28 high and "1.00" fits
   (`appearance_tall`, `appearance_pair`, `appearance_field_name`, `appearance_alpha_width`); `drag_pill` sets the md step for every dragged name; `drop_line`,
   `drop_refused`, `drop_ring` (ui/src/pane.rs) draw where a dragged row lands in all eight lists; Repair's Synchronize view on `page_toggle`, the section
@@ -28,7 +33,6 @@
 - Left by hand on purpose: slider knobs, marks over the 3D view, Classic-only branches; assembly_panels.rs:2794 (mirror table) is a table row at md.
 - look knows: pane_switch for release_add_source.rs:312 and fs_import.rs:290, take_out for release_dialog.rs:1701, the Draft analysis panel (tell look when the
   screens are on main). `agent/look-drop` overlaps my branch in up to eight files (ui.rs, tab_manager.rs, assembly_panels.rs …): whoever lands second rebases.
-- Pictures: unit `design-pics` waits in spark's queue behind look's (29 scenes, light and dark, app `9c4d80129f`: without the new choice and tool menus).
 - Checks before every build: `bash chk.sh <tree>` (syntax, exports, guard side by side).
 - To check in the app: Esc in an added feature's right-click menu now closes both lists; a tools menu near the window's right edge; a letter key with it open.
 
