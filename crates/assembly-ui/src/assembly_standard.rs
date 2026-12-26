@@ -379,7 +379,7 @@ impl AssemblyView {
     /// blur (Enter does nothing); a click makes it a field.
     fn std_length_box(&mut self, current: String, disabled: bool, cx: &mut Context<Self>) -> AnyElement {
         let pal = p();
-        let base = div().id("std-length").w(px(146.)).h(px(26.)).flex_none().flex().items_center().pl(px(2.)).pr(px(20.)).border_b_1().text_size(px(12.));
+        let base = div().id("std-length").w(px(146.)).h(noshape_ui::md(26.)).flex_none().flex().items_center().pl(px(2.)).pr(px(20.)).border_b_1().text_size(px(12.));
         if let Some((input, _)) = &self.ui.std.length_edit {
             // Focused: the bottom border rgb(22, 81, 176).
             let field = gpui_kit::component::input::Input::new(input).xsmall().appearance(false).text_size(px(12.));
@@ -451,7 +451,7 @@ impl AssemblyView {
         // Live: rows of 12 px #333 labels in a 90 px column, 7 px in.
         let row = |name: &str, h: f32, field: AnyElement| {
             let mark = format!("field:{name}");
-            h_flex().h(px(h)).flex_none().px(px(7.)).child(div().w(px(90.)).flex_none().text_size(px(12.)).text_color(gpui_kit::rgb(0x333333)).child(name.to_string())).child(crate::ui_script::mark(div().child(field), move || mark)).into_any_element()
+            h_flex().h(px(h)).flex_none().px(px(noshape_ui::side_room(7.))).child(div().w(px(90.)).flex_none().text_size(px(12.)).text_color(gpui_kit::rgb(0x333333)).child(name.to_string())).child(crate::ui_script::mark(div().child(field), move || mark)).into_any_element()
         };
         let rule = || div().h(px(1.)).flex_none().bg(gpui_kit::rgb(0xd7d7d7)).into_any_element();
         // Group 1 (105 px, scrolls): Standard › Category › Class › Component, 181 px selects.
@@ -503,7 +503,7 @@ impl AssemblyView {
                 let on = value == standard::CHECKED;
                 crate::os_ui::checkbox(id, "", on)
                     .pl(px(0.))
-                    .when(locked, |d| d.opacity(0.5))
+                    .when(locked, |d| d.opacity(noshape_ui::greyed(0.5)))
                     .when(!locked, |d| d.on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.std_edit_spec(cx, |s| {
                         s.params.insert(label.clone(), if on { standard::UNCHECKED } else { standard::CHECKED }.into());
                     }))))
@@ -583,7 +583,7 @@ impl AssemblyView {
             body = body
                 .child(row("Part number", 27., field(number)))
                 .child(row("Description", 27., h_flex().child(field(description)).child(reset).into_any_element()))
-                .child(div().mx(px(7.)).mt(px(6.)).py(px(6.)).flex().justify_center().bg(gpui_kit::rgb(0xd9edf7)).border_1().border_color(gpui_kit::rgb(0xbce8f1)).rounded(px(noshape_ui::t().radius.control)).map(noshape_ui::page_notice).text_size(px(12.)).text_color(gpui_kit::rgb(0x1651b0)).child("Property changes apply company/user wide."))
+                .child(div().mx(px(noshape_ui::side_room(7.))).mt(px(6.)).py(px(6.)).flex().justify_center().bg(gpui_kit::rgb(0xd9edf7)).border_1().border_color(gpui_kit::rgb(0xbce8f1)).rounded(px(noshape_ui::t().radius.control)).map(noshape_ui::page_notice).text_size(px(12.)).text_color(gpui_kit::rgb(0x1651b0)).child("Property changes apply company/user wide."))
                 .child(
                     h_flex()
                         .justify_center()
@@ -683,8 +683,10 @@ impl AssemblyView {
                                 window.paint_path(path, grey);
                             }
                         };
-                        tri(window, 3.5, true);
-                        tri(window, h - 7.5, false);
+                        if !noshape_ui::floating() {
+                            tri(window, 3.5, true);
+                            tri(window, h - 7.5, false);
+                        }
                         let track = h - 2.0 * ARROW;
                         let thumb = (track * h / (h + max)).max(16.0);
                         let offset = -f32::from(paint.offset().y);
@@ -723,7 +725,7 @@ impl AssemblyView {
             cell(id, 42.)
                 .ml(px(-1.))
                 .when(last, |d| d.rounded_r(noshape_ui::corner(5.25)))
-                .child(div().when(!stack_on, |d| d.opacity(0.4)).child(crate::assets::icon(&icon_path(icon), 20., cx)))
+                .child(div().when(!stack_on, |d| d.opacity(noshape_ui::faded(0.4))).child(crate::assets::icon(&icon_path(icon), 20., cx)))
                 .when(stack_on, |d| d.cursor_pointer().hover(|d| d.bg(gpui_kit::rgb(0xeeeeee))).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.std_insert(mode, cx))))
         };
         let closest = crate::ui::with_rich_tooltip("std-closest-tip", "Insert closest to selection", "Pre-select planar faces that contains holes or standard content and click 'Insert closest to selection'", stack("std-closest", "stack-closest", Stack::Closest, false, cx));
@@ -753,7 +755,7 @@ impl AssemblyView {
             .text_color(pal.text)
             .child(head)
             .child(self.render_standard_content(true, cx))
-            .child(h_flex().h(px(22.)).px(px(4.)).justify_end().child(super::props::help_dot()))
+            .child(h_flex().h(px(22.)).px(px(noshape_ui::side_room(4.))).justify_end().child(super::props::help_dot()))
             .into_any_element()
     }
 

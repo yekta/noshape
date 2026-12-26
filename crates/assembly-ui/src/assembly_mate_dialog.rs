@@ -236,6 +236,26 @@ fn text_of(e: &Option<ExprValue>) -> String {
     e.as_ref().map(|e| e.text.clone()).unwrap_or_default()
 }
 
+/// A mate connector's axis button, `on` while its axis is turned. A theme without fills underlines the hovered one.
+pub(crate) fn axis_tool(id: &'static str, icon: AnyElement, tip: &'static str, on: bool) -> Stateful<Div> {
+    let pal = p();
+    div()
+        .id(id)
+        .debug_selector(move || id.into())
+        .size(noshape_ui::sm(26.))
+        .flex()
+        .items_center()
+        .justify_center()
+        .cursor_pointer()
+        .border_b_1()
+        .border_color(gpui_kit::transparent_white())
+        .rounded(noshape_ui::sm_corner(0.))
+        .hover(|d| d.bg(pal.panel_hover).border_color(noshape_ui::hover_line(gpui_kit::transparent_white(), pal.accent)))
+        .when(on, |d| d.bg(pal.panel_active))
+        .tooltip(crate::ui::tooltip(tip))
+        .child(icon)
+}
+
 impl MateDialog {
     /// In "Select parameters to configure" mode a parameter row is a pick
     /// target (click: configure it); configured rows get a dashed amber
@@ -1141,10 +1161,7 @@ impl MateDialog {
                                 .map(|d| crate::ui_script::mark(d, || format!("button:x:{label}:{row}")))
                                 .tooltip(crate::ui::tooltip(format!("Delete {text_del}")))
                                 // Live: a 16.67 px "×" (#666), 5 px padding.
-                                .px(px(5.))
-                                .text_size(px(16.67))
-                                .text_color(gpui_kit::rgb(0x666666))
-                                .child("×")
+                                .map(crate::os_ui::query_x)
                                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                                     cx.stop_propagation();
                                     this.clear_slot(field, cx);
@@ -1177,10 +1194,11 @@ impl MateDialog {
                         .absolute()
                         .top(px(1.))
                         .right(px(5.))
+                        .map(|d| noshape_ui::beside_name(d, 20.))
                         .cursor_pointer()
                         // Live: `os-param-query-list-reorder-button`, the 20 px
                         // reorder-items icon at opacity 0.5, "Reorder items".
-                        .opacity(0.5)
+                        .opacity(noshape_ui::muted(0.5))
                         .tooltip(crate::ui::tooltip("Reorder items"))
                         .child(crate::assets::icon("reorder-items-button", 20., cx))
                         .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
@@ -1209,7 +1227,7 @@ impl Render for MateDialog {
             sel.set_translated(true);
             sel.set_items(types.iter().map(|mt| (SharedString::from(mt.name()), SharedString::from(crate::i18n::spec(mt.name())))).collect(), t.name())
         });
-        let type_field = div().id("mate-type-field").debug_selector(|| "mate-type-field".into()).w(px(194.)).tooltip(crate::ui::tooltip("Mate type")).child(self.type_select.clone());
+        let type_field = div().id("mate-type-field").debug_selector(|| "mate-type-field".into()).w(noshape_ui::row_width(194.)).tooltip(crate::ui::tooltip("Mate type")).child(self.type_select.clone());
         let (ox, oy, oz, orot) = offset_axes(t);
         let has_offset = ox || oy || oz || orot;
         let lkeys = limit_keys(t);
@@ -1222,10 +1240,10 @@ impl Render for MateDialog {
             // (Each box unlabelled: the ui-parity runner finds it by its order, "field:#n".)
             let axis_row = |icon: &'static str, st: &Entity<crate::quantity_field::QuantityInput>, n: usize, cx: &App| {
                 h_flex()
-                    .w(px(194.))
-                    .h(px(29.))
-                    .child(div().size(px(26.)).flex_none().flex().items_center().justify_center().child(crate::assets::icon(icon, 26., cx)))
-                    .child(crate::ui_script::mark(div().w(px(168.)).h(px(26.)).child(st.clone()), move || format!("field:#{n}")))
+                    .w(noshape_ui::row_width(194.))
+                    .h(noshape_ui::md(29.))
+                    .child(div().size(noshape_ui::sm(26.)).flex_none().flex().items_center().justify_center().child(crate::assets::icon(icon, 26., cx)))
+                    .child(crate::ui_script::mark(div().w(px(168.)).flex_grow(1.).h(noshape_ui::md(26.)).child(st.clone()), move || format!("field:#{n}")))
             };
             let mut n = 0;
             if ox {
@@ -1245,7 +1263,7 @@ impl Render for MateDialog {
                 let view = cx.entity();
                 let select = div()
                     .id("mate-rot-axis")
-                    .w(px(194.))
+                    .w(noshape_ui::row_width(194.))
                     .h(px(26.))
                     .pl(px(6.))
                     .pr(px(6.))
@@ -1273,10 +1291,10 @@ impl Render for MateDialog {
                         menu
                     });
                 let angle = h_flex()
-                    .w(px(194.))
-                    .h(px(26.))
-                    .child(div().w(px(86.)).h_full().pl(px(5.)).pt(px(7.)).text_size(px(12.)).text_color(gpui_kit::rgb(0x666666)).child("Rotation angle"))
-                    .child(crate::ui_script::mark(div().w(px(108.)).h(px(26.)).child(self.offsets[3].clone()), || "field:Rotation angle".into()));
+                    .w(noshape_ui::row_width(194.))
+                    .h(noshape_ui::md(26.))
+                    .child(div().w(px(86.)).flex_none().h_full().pl(px(5.)).pt(px(7.)).text_size(px(12.)).text_color(gpui_kit::rgb(0x666666)).child("Rotation angle"))
+                    .child(crate::ui_script::mark(div().w(px(108.)).flex_grow(1.).h(noshape_ui::md(26.)).child(self.offsets[3].clone()), || "field:Rotation angle".into()));
                 // The runner names the unlabelled select by the axis it shows (live asm-fastened-rotate-z-90-ok).
                 offset_rows = offset_rows.child(crate::ui_script::mark(div().py(px(1.5)).child(select), move || format!("dropdown:{label}"))).child(self.cfg_param(noshape_model::assembly::config::param::ROTATION, angle, cx));
             }
@@ -1313,8 +1331,8 @@ impl Render for MateDialog {
                 crate::ui_script::mark(h_flex()
                     .id(SharedString::from(format!("mate-limit-{key}-{max}")))
                     // Live: a 194 x 29 row, the field ends 26 px before the dialog's edge.
-                    .w(px(194.))
-                    .h(px(29.))
+                    .w(noshape_ui::row_width(194.))
+                    .h(noshape_ui::md(29.))
                     // Crossed, the field's tooltip is the error (live2 errors-1119 a5).
                     .tooltip(crate::ui::tooltip(tip))
                     .child(crate::assets::icon(&icon_path(icon), 26., cx))
@@ -1359,40 +1377,22 @@ impl Render for MateDialog {
         let flip_shown = self.flip_icon_on();
         let full_row = !matches!(t, MateType::Tangent | MateType::Width);
         let (flip_icon, reorient_icon) = (crate::assets::icon(flip_icon_name(flip_shown), 20., cx), crate::assets::icon("realign-mate-dialog", 20., cx));
-        let small_tool = |id: &'static str, icon: AnyElement, tip: &'static str, on: bool| {
-            div()
-                .id(id)
-                .debug_selector(move || id.into())
-                .size(px(26.))
-                .flex()
-                .items_center()
-                .justify_center()
-                .cursor_pointer()
-                .border_b_1()
-                .border_color(gpui_kit::transparent_white())
-                .rounded(noshape_ui::corner(0.))
-                .hover(|d| d.bg(pal.panel_hover).border_color(noshape_ui::hover_line(gpui_kit::transparent_white(), pal.accent)))
-                .when(on, |d| d.bg(pal.panel_active))
-                .tooltip(crate::ui::tooltip(tip))
-                .child(icon)
-        };
         v_flex()
             .id("mate-dialog")
             .debug_selector(|| "mate-dialog".into())
             .key_context("FeatureDialog")
             .track_focus(&self.focus)
-            .w(px(220.))
             // Onshape feature dialog frame (§3.9): white at 95%, no border or
             // radius, shadow 0 5 10 rgba(0,0,0,.2).
             .bg(pal.dialog_bg)
-            .map(noshape_ui::form_edge)
+            .map(|d| noshape_ui::narrow_form(d, 220.))
             .text_color(pal.text)
             .on_action(cx.listener(|_, _: &crate::actions::Accept, _, cx| cx.emit(MateDialogEvent::Accept)))
             .on_action(cx.listener(|_, _: &crate::actions::Cancel, _, cx| cx.emit(MateDialogEvent::Cancel)))
             .on_action(cx.listener(|this, _: &crate::actions::FlipPrimaryAxis, _, cx| this.flip(cx)))
             .on_action(cx.listener(|_, _: &crate::actions::AcceptAndRepeat, _, cx| cx.emit(MateDialogEvent::AcceptAndNew)))
             .child(
-                noshape_ui::form_header()
+                noshape_ui::narrow_header()
                     .child(
                         div()
                             .id("mate-title")
@@ -1432,8 +1432,8 @@ impl Render for MateDialog {
                 v_flex()
                     .pb(px(2.))
                     // Live dom/dialog-mate-tangent-*, -width-*: no mate type select.
-                    .when(full_row, |d| d.child(div().h(px(28.)).child(type_field)))
-                    .children(query_boxes.into_iter().map(|q| div().px(px(3.)).pt(px(5.)).child(q)))
+                    .when(full_row, |d| d.child(div().h(noshape_ui::select_height(28.)).child(type_field)))
+                    .children(query_boxes.into_iter().map(|q| div().px(noshape_ui::inset(3.)).pt(px(5.)).child(q)))
                     .child(div().h(px(5.)))
                     .when(t == MateType::Tangent, |d| {
                         d.child(os::param_checkbox("mate-tangent-prop", "Tangent propagation", self.tangent_propagation).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
@@ -1472,12 +1472,12 @@ impl Render for MateDialog {
                     .child(
                         h_flex()
                             .h(px(match t { MateType::Width => 22., MateType::Tangent => 26., _ => 30. }))
-                            .px(px(3.))
+                            .px(noshape_ui::inset(3.))
                             .joined()
                             .gap(px(4.))
                             .when(t != MateType::Width, |d| {
                                 d.child(crate::ui_script::mark(
-                                    small_tool("mate-flip", flip_icon, "Flip primary axis (a)", false).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                                    axis_tool("mate-flip", flip_icon, "Flip primary axis (a)", false).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                                         // Live asm-revolute-flip-primary: the clicked icon keeps the focus.
                                         cx.emit(MateDialogEvent::CheckboxFocused(""));
                                         this.flip(cx)
@@ -1485,7 +1485,7 @@ impl Render for MateDialog {
                                     || "button:Opposite direction".into(),
                                 ))
                             })
-                            .when(full_row, |d| d.child(crate::ui_script::mark(small_tool("mate-reorient", reorient_icon, "Reorient secondary axis", !self.reorient.is_multiple_of(4)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                            .when(full_row, |d| d.child(crate::ui_script::mark(axis_tool("mate-reorient", reorient_icon, "Reorient secondary axis", !self.reorient.is_multiple_of(4)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                                 this.reorient = (this.reorient + 1) % 4;
                                 cx.emit(MateDialogEvent::Changed);
                                 cx.notify();
@@ -1497,12 +1497,12 @@ impl Render for MateDialog {
                                     div()
                                         .id("mate-animate")
                                         .debug_selector(|| "mate-animate".into())
-                                        .size(px(26.))
+                                        .size(noshape_ui::sm(26.))
                                         .flex()
                                         .items_center()
                                         .justify_center()
                                         .cursor_pointer()
-                                        .rounded(noshape_ui::corner(0.))
+                                        .rounded(noshape_ui::sm_corner(0.))
                                         .hover(|d| d.bg(pal.panel_hover))
                                         .when(self.animating, |d| d.bg(pal.panel_active))
                                         // Live: `ns-mate-play`, the play-dialog icon.
@@ -1546,7 +1546,7 @@ impl Render for MateDialog {
                                 div()
                                     .size(px(14.))
                                     .when(t == MateType::Tangent, |d| d.mt(px(4.)))
-                                    .mr(px(4.))
+                                    .mr(noshape_ui::inset(4.))
                                     .rounded_full()
                                     
                                     .flex()

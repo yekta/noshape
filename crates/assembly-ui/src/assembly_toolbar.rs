@@ -4,7 +4,6 @@
 //! (`assembly_toolbar.json`).
 
 use super::*;
-use gpui_kit::component::menu::DropdownMenu as _;
 
 // The tool sets, the user's toolbar and its file (shared with the agent
 // API's ui_toolbar).
@@ -136,12 +135,11 @@ impl AssemblyView {
             let view = cx.entity();
             let update_enabled = self.has_newer_references(cx);
             let face = tools.into_iter().next();
-            let caret = crate::ui::tool_caret(SharedString::from(format!("asm-tbm-{set}")), cx).dropdown_menu(move |mut menu, window, _| {
-                menu = crate::ui::fit_split_menu(menu.min_w(px(180.)), window);
+            let caret = crate::os_ui::tool_menu(crate::ui::tool_caret(SharedString::from(format!("asm-tbm-{set}")), cx), false, move |mut menu, _, _| {
                 for id in &ids {
                     let (name, icon) = tool_info(id);
                     let (v, id) = (view.clone(), *id);
-                    menu = menu.item(crate::ui::menu_tool_item(name, icon, None).disabled(id == "tb-update-refs" && !update_enabled).on_click(move |_, window, cx| v.update(cx, |this, cx| this.run_toolbar_tool(id, window, cx))));
+                    menu = menu.item(crate::ui::tool_item(name, icon, None).disabled(id == "tb-update-refs" && !update_enabled).on_click(move |_, window, cx| v.update(cx, |this, cx| this.run_toolbar_tool(id, window, cx))));
                 }
                 menu
             });

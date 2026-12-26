@@ -234,10 +234,10 @@ impl AssemblyView {
                             .child(crate::ui::input_with_placeholder(&st, "Search tools", cx).appearance(false).cleanable(true).text_size(noshape_ui::pane_text(14.)).pl(px(5.))),
                     ),
                 )
-                .when(self.ui.tool_query.trim().is_empty(), |d| d.child(div().h(px(42.)).flex().items_center().justify_center().text_size(noshape_ui::pane_text(14.)).font_weight(noshape_ui::bold()).text_color(pal.text).child("Start typing to search tools")))
+                .when(self.ui.tool_query.trim().is_empty(), |d| d.child(div().h(noshape_ui::lg(42.)).flex().items_center().justify_center().text_size(noshape_ui::pane_text(14.)).font_weight(noshape_ui::bold()).text_color(pal.text).child("Start typing to search tools")))
                 .children(suggestions)
                 .when(!self.ui.tool_query.trim().is_empty() && n == 0, |d| {
-                    d.child(noshape_ui::empty_line(div().h(px(42.)).flex().items_center().justify_center().text_size(noshape_ui::pane_text(14.)).text_color(pal.text)).child("No items match your search"))
+                    d.child(noshape_ui::empty_line(div().h(noshape_ui::lg(42.)).flex().items_center().justify_center().text_size(noshape_ui::pane_text(14.)).text_color(pal.text)).child("No items match your search"))
                 })
                 .when(!self.ui.tool_query.trim().is_empty() && n > 0, |d| {
                     d.child(
@@ -253,7 +253,7 @@ impl AssemblyView {
                 })
                 .child(
                     h_flex()
-                        .h(px(34.))
+                        .h(noshape_ui::md(34.))
                         .px(px(5.))
                         .gap(px(2.))
                         .bg(rgb(0xeeeeee))
@@ -270,7 +270,7 @@ impl AssemblyView {
                             cx.notify();
                         })))
                         // Live tool-search-01: the help mark after the checkbox, as the Part Studio's.
-                        .child(div().size(px(14.)).ml(px(6.)).rounded_full().flex().items_center().justify_center().text_size(px(11.)).font_weight(noshape_ui::bold()).child(crate::ui::glyph("help-dot", 15.6, crate::theme::help_dot(0xaaaaaa)))),
+                        .child(crate::ui::help_mark(0xaaaaaa).ml(px(6.))),
                 )
                 .into_any_element(),
         )

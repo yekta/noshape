@@ -1044,6 +1044,29 @@ fn a_clicked_mate_row_shows_its_flyout_again(cx: &mut TestAppContext) {
     cx.update(|cx| assert!(view.read(cx).selected_mate.is_some(), "the click selected the mate"));
 }
 
+/// A right-click menu has nothing drawn over it: the row's flyout goes as the menu opens and stays away while it's open.
+#[gpui::test]
+fn no_tooltip_stands_over_a_right_click_menu(cx: &mut TestAppContext) {
+    let (window, _view) = mated_blocks(cx, "mate-flyout-under-menu");
+    draw(cx, window);
+    let at = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("mate-row Fastened 1").expect("Fastened 1's row").center();
+    let shown = |cx: &mut TestAppContext| {
+        for _ in 0..40 {
+            cx.executor().advance_clock(std::time::Duration::from_millis(50));
+            draw(cx, window);
+        }
+        gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("mate-flyout").is_some()
+    };
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_move(at, None, Modifiers::default());
+    assert!(shown(cx), "the row's flyout by the pointer");
+    let mut w = gpui_kit::VisualTestContext::from_window(window, cx);
+    w.simulate_mouse_down(at, MouseButton::Right, Modifiers::default());
+    w.simulate_mouse_up(at, MouseButton::Right, Modifiers::default());
+    let over = shown(cx);
+    assert!(cx.update(|cx| crate::os_menu::is_open(cx)), "the row's menu open");
+    assert!(!over, "no flyout over the menu");
+}
+
 /// qa FEEL-GEAR-DIALOG-MATES-LOOK (live wf25 step 28): a relation dialog's mates show as a shown mate's: their parts lit
 /// and their connector triads; nothing once the field is emptied.
 #[gpui::test]

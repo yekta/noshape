@@ -257,7 +257,7 @@ impl AssemblyView {
         let view = cx.entity();
         // Column widths: live's grips (`ui::col_grip`, 140 px until dragged).
         let col_w = |c: &BomColumn| crate::ui::col_w("bom", &format!("{c:?}"), COL_W);
-        let cell = |w: f32| div().w(px(w)).h(px(ROW_H)).flex_none().flex().items_center().px(px(3.)).border_r_1().border_b_1().border_color(border).text_size(px(14.));
+        let cell = |w: f32| div().w(px(w)).h(noshape_ui::md(ROW_H)).flex_none().flex().items_center().px(px(noshape_ui::padded_side(3., 8.))).border_r_1().border_b_1().border_color(border).text_size(px(14.));
 
         // Header row: BOM type ▾ | Add column ▾ ⋯.
         let v = view.clone();
@@ -265,16 +265,16 @@ impl AssemblyView {
         let type_select = crate::os_ui::select_field("bom-type", BomType::ALL.iter().map(|t| t.label().to_string()).collect(), type_ix, move |i, _, cx| {
             v.update(cx, |this, cx| this.edit_bom("BOM type", cx, |b| b.bom_type = BomType::ALL[i]));
         })
-        .h(px(26.))
+        .h(noshape_ui::sm(26.))
         .w(px(120.))
         .pl(px(12.));
         let add_bounds: Rc<Cell<Bounds<Pixels>>> = Default::default();
         let more_bounds: Rc<Cell<Bounds<Pixels>>> = Default::default();
         let (ab, mb) = (add_bounds.clone(), more_bounds.clone());
         let header = h_flex()
-            .h(px(35.))
+            .h(noshape_ui::md(35.))
             .flex_none()
-            .px(px(6.))
+            .px(px(noshape_ui::side_room(6.)))
             .joined()
             .gap(px(1.))
             .bg(head_bg)
@@ -316,11 +316,12 @@ impl AssemblyView {
                     .relative()
                     .ml(px(4.))
                     .w(px(25.))
-                    .h(px(22.))
+                    .h(noshape_ui::sm(22.))
                     .flex()
                     .items_center()
                     .justify_center()
                     .cursor_pointer()
+                    .map(noshape_ui::quiet_icon)
                     .child(canvas(move |b, _, _| mb.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full())
                     .child(crate::assets::icon("more", 20., cx))
                     .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
@@ -490,25 +491,25 @@ impl AssemblyView {
             .child(
                 div().pt(px(4.)).child(
                     div()
-                        .h(px(26.))
+                        .h(noshape_ui::sm(26.))
                         .flex()
                         .items_center()
                         .justify_center()
                         .border_b_2()
                         .border_color(rgb(0x1651b0))
-                        .map(noshape_ui::page_title)
                         .text_size(px(13.33))
                         .font_weight(FontWeight::MEDIUM)
                         .text_color(pal.emphasis)
+                        .map(noshape_ui::pane_name)
                         .child("Bill of materials"),
                 ),
             )
             .child(div().pt(px(4.)).child(header))
             // Live: a horizontal scrollbar once the columns are wider than the pane.
-            .child(v_flex().id("bom-table").flex_1().min_h_0().overflow_scroll().child(v_flex().items_start().child(head).child(rows)))
+            .child(v_flex().id("bom-table").flex_1().min_h_0().overflow_scroll().child(v_flex().items_start().map(|d| noshape_ui::pane_tables(d, 0.)).child(head).child(rows)))
             .child(
                 h_flex()
-                    .h(px(40.))
+                    .h(noshape_ui::lg(40.))
                     .flex_none()
                     .bg(rgb(0xeeeeee))
                     .border_t_1()
@@ -516,7 +517,7 @@ impl AssemblyView {
                     .border_color(rgb(0xcccccc))
                     .map(noshape_ui::page_foot)
                     .child(div().flex_1())
-                    .child(div().pr(px(10.)).child(div().size(px(14.)).rounded_full().flex().items_center().justify_center().text_size(px(11.)).font_weight(noshape_ui::bold()).child(crate::ui::glyph("help-dot", 15.6, crate::theme::help_dot(0xaaaaaa))))),
+                    .child(div().pr(px(10.)).child(crate::ui::help_mark(0xaaaaaa))),
             )
             .text_color(pal.text)
             .into_any_element()
