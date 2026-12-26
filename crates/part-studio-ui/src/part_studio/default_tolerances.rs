@@ -286,7 +286,7 @@ impl PartStudioView {
         let pal = p();
         let row = |l: String, r: String, bold: bool| {
             h_flex()
-                .h(px(21.))
+                .h(noshape_ui::xs(21.))
                 .text_size(noshape_ui::text_step(14.))
                 .text_color(pal.text)
                 .child(div().flex_1().flex().justify_end().pr(noshape_ui::spaced(10.)).when(bold, |d| d.font_weight(noshape_ui::semibold())).child(l))

@@ -659,7 +659,7 @@ impl DrawingEditor {
                                 )
                                 .into_any_element(),
                         ))
-                        .child(h_flex().pl(px(noshape_ui::side_room(9.) + noshape_ui::padded_side(74., names))).pt(noshape_ui::spaced(3.)).pb(noshape_ui::spaced(4.)).child(div().h(px(22.)).px(noshape_ui::spaced(3.)).flex().items_center().rounded(noshape_ui::corner(2.)).bg(gpui_kit::rgb(0x9ccef0)).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_primary()).map(noshape_ui::drawing_badge).child("In progress")))
+                        .child(h_flex().pl(px(noshape_ui::side_room(9.) + noshape_ui::padded_side(74., names))).pt(noshape_ui::spaced(3.)).pb(noshape_ui::spaced(4.)).child(div().h(noshape_ui::sm(22.)).px(noshape_ui::spaced(3.)).flex().items_center().rounded(noshape_ui::corner(2.)).bg(gpui_kit::rgb(0x9ccef0)).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_primary()).map(noshape_ui::drawing_badge).child("In progress")))
                 })
                 .when_some(config_line, |v, text| v.child(row("Configurations", value().text_color(ink).child(text).into_any_element())))
                 // A cut list: Insert opens Select a composite part (live2 2278).

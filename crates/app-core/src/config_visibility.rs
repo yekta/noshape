@@ -479,7 +479,7 @@ impl VisibilityDialog {
         let c = self.condition(at);
         let rule_row = at.rule.is_some();
         let key = format!("{}-{:?}-{}", at.input, at.rule, at.cond);
-        let mut row = h_flex().w_full().min_h(px(38.)).items_center().pl(noshape_ui::spaced(10.)).text_size(noshape_ui::text_step(14.)).text_color(pal.text);
+        let mut row = h_flex().w_full().min_h(noshape_ui::lg(38.)).items_center().pl(noshape_ui::spaced(10.)).text_size(noshape_ui::text_step(14.)).text_color(pal.text);
         if rule_row && at.cond == 0 {
             let (k, r) = (at.input, at.rule.unwrap_or(0));
             row = row.child(div().mx(noshape_ui::spaced(8.)).child(self.select(SelectSpec { id: SharedString::from(format!("vis-when-{key}")), label: if always { "Always".into() } else { "When".into() }, width: 85., enabled: true, menu: Menu::When(k, r) }, || {

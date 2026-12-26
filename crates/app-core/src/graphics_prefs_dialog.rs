@@ -279,7 +279,7 @@ impl GraphicsPrefsDialog {
                 let hex = (c.get)(&graphics_prefs::get(cx));
                 let key = c.key;
                 h_flex()
-                    .min_h(px(38.))
+                    .min_h(noshape_ui::lg(38.))
                     .pl(noshape_ui::spaced(5.))
                     .pr(noshape_ui::spaced(4.))
                     .gap(noshape_ui::spaced(6.))

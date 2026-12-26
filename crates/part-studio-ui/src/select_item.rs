@@ -1981,7 +1981,7 @@ impl SelectItemPanel {
                         }
                     };
                     h_flex()
-                        .h(px(26.))
+                        .h(noshape_ui::md(26.))
                         .child(label(name.clone()))
                         .child(gpui_kit::base::input::input_frame(div().flex_1().border_b_1().border_color(noshape_ui::role::border_subtle()).map(noshape_ui::input_box).child(Input::new(&field).appearance(false).text_size(noshape_ui::text_step(13.33)).h(px(25.)).when(right, |i| i.text_align(TextAlign::Right)))))
                         .into_any_element()

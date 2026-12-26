@@ -418,7 +418,7 @@ impl PartStudioView {
             )
             .child(
                 h_flex()
-                    .h(px(22.))
+                    .h(noshape_ui::sm(22.))
                     .child(check("ctx-internal", "Show internal geometry", c.show_internal).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                         if let Some(c) = &mut this.ui.in_context {
                             c.show_internal = !c.show_internal;
@@ -772,7 +772,7 @@ impl PartStudioView {
                 )
                 .child(
                     h_flex()
-                        .h(px(38.))
+                        .h(noshape_ui::lg(38.))
                         .flex_none()
                         .px(px(noshape_ui::side_room(6.)))
                         .gap(noshape_ui::spaced(6.))

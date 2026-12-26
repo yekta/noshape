@@ -353,7 +353,7 @@ impl DrawingEditor {
                             b.child(
                                 h_flex()
                                     .mt(noshape_ui::spaced(2.))
-                                    .h(px(22.))
+                                    .h(noshape_ui::sm(22.))
                                     .px(noshape_ui::spaced(6.))
                                     .gap(noshape_ui::spaced(6.))
                                     .text_size(noshape_ui::text_step(12.))

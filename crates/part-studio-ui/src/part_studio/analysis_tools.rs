@@ -1277,7 +1277,7 @@ impl PartStudioView {
                         .h(noshape_ui::md(26.))
                         .text_size(noshape_ui::text_step(12.))
                         .child(div().w(px(28.)).text_color(pal.text_muted).child(label))
-                        .child(h_flex().flex_1().h(px(22.)).justify_end().border_b_1().border_color(noshape_ui::rule(noshape_ui::role::border_subtle())).text_size(noshape_ui::text_step(13.33)).text_color(pal.text).child(v)),
+                        .child(h_flex().flex_1().h(noshape_ui::xs(22.)).justify_end().border_b_1().border_color(noshape_ui::rule(noshape_ui::role::border_subtle())).text_size(noshape_ui::text_step(13.33)).text_color(pal.text).child(v)),
                 );
             }
             if o.surface {

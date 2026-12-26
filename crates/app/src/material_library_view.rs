@@ -171,7 +171,7 @@ impl Render for MaterialLibraryView {
             }
         }));
         let th = |w: Option<f32>| {
-            let d = h_flex().h(px(38.)).px(noshape_ui::spaced(10.)).border_r_1().border_color(noshape_ui::rule(noshape_ui::role::border_control())).text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::semibold()).text_color(pal.text);
+            let d = h_flex().h(noshape_ui::lg(38.)).px(noshape_ui::spaced(10.)).border_r_1().border_color(noshape_ui::rule(noshape_ui::role::border_control())).text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::semibold()).text_color(pal.text);
             match w {
                 Some(w) => d.w(px(w)).flex_none(),
                 None => d.flex_1(),

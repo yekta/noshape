@@ -1954,7 +1954,7 @@ impl Workspace {
                         // Tab › Rename / double-click: the name becomes a field.
                         // A 1 px rgb(22,81,176) square border, no focus ring, 4 px nearer the icon than the name (live2
                         // doc-feel-1119 L11, recheck-1119).
-                        Some((_, st, _)) => div().ml(noshape_ui::spaced(-4.)).w(px(157.)).h(px(21.)).border_1().border_color(noshape_ui::role::accent_fill()).bg(noshape_ui::role::surface_panel()).map(noshape_ui::rename_box).on_key_down(cx.listener(Self::tab_rename_escape)).child(gpui_kit::component::input::Input::new(st).appearance(false).h(px(19.)).text_size(noshape_ui::text_step(14.)).px(noshape_ui::spaced(2.)).text_color(pal.text)).into_any_element(),
+                        Some((_, st, _)) => div().ml(noshape_ui::spaced(-4.)).w(px(157.)).h(noshape_ui::sm(21.)).border_1().border_color(noshape_ui::role::accent_fill()).bg(noshape_ui::role::surface_panel()).map(noshape_ui::rename_box).on_key_down(cx.listener(Self::tab_rename_escape)).child(gpui_kit::component::input::Input::new(st).appearance(false).h(noshape_ui::sm(21.) - noshape_ui::hairline() * 2.).text_size(noshape_ui::text_step(14.)).px(noshape_ui::spaced(2.)).text_color(pal.text)).into_any_element(),
                         None => div().min_w_0().truncate().when(compare_off, |d| d.opacity(noshape_ui::greyed(0.5))).child(crate::ui::user_text(self.tab_label(id, name, cx))).into_any_element(),
                     })
                     .children(compare_dot.map(|dot| div().flex_none().ml(noshape_ui::spaced(3.)).when(compare_off, |d| d.opacity(0.55)).child(dot)))
@@ -3265,7 +3265,7 @@ impl Workspace {
     fn folder_label(&self, id: TabId, name: &str) -> AnyElement {
         let pal = p();
         match self.renaming_tab.as_ref().filter(|r| r.0 == id) {
-            Some((_, st, _)) => div().w(noshape_ui::length::field_xl()).child(gpui_kit::component::input::Input::new(st).h(px(22.)).text_size(noshape_ui::text_step(14.)).px(noshape_ui::spaced(3.)).text_color(pal.text)).into_any_element(),
+            Some((_, st, _)) => div().w(noshape_ui::length::field_xl()).child(gpui_kit::component::input::Input::new(st).h(noshape_ui::sm(22.)).text_size(noshape_ui::text_step(14.)).px(noshape_ui::spaced(3.)).text_color(pal.text)).into_any_element(),
             None => div().min_w_0().truncate().child(crate::ui::user_text(name.to_string())).into_any_element(),
         }
     }

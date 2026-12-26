@@ -292,7 +292,7 @@ pub fn panel<V: 'static>(
             root.pt(noshape_ui::spaced(10.))
                 .px(noshape_ui::spaced(10.))
                 .pb(noshape_ui::spaced(11.))
-                .child(div().h(px(21.)).text_center().text_size(noshape_ui::text_step(14.)).line_height(noshape_ui::text_line(21.)).child("Drop items here to remove them from the toolbar"))
+                .child(div().h(noshape_ui::xs(21.)).text_center().text_size(noshape_ui::text_step(14.)).line_height(noshape_ui::text_line(21.)).child("Drop items here to remove them from the toolbar"))
                 .child(div().h(px(99.)).border_1().border_dashed().border_color(noshape_ui::role::danger_fill()).map(noshape_ui::drop_zone))
                 .into_any_element(),
         );

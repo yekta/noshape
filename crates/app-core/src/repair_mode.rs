@@ -147,7 +147,7 @@ pub fn render_panel(doc: &Entity<DocModel>, graphics: Option<AnyElement>, cx: &A
                                 div()
                                     .id("repair-new-tab")
                                     .map(|d| crate::ui_script::mark(d, || "button:Open in new browser tab".into()))
-                                    .size(px(18.))
+                                    .size(noshape_ui::xs(18.))
                                     .cursor_pointer()
                                     .tooltip(crate::ui::tooltip("Open in new browser tab"))
                                     .child(crate::assets::icon("open-external", 18., cx))

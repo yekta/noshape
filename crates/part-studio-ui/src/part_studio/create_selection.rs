@@ -505,7 +505,7 @@ impl PartStudioView {
                 .child(self.render_cs_select(list, current, cs.list_open, cx))
                 .child(field)
                 .child(checkbox)
-                .child(div().h(px(21.)).px(noshape_ui::inset(3.)).text_size(noshape_ui::text_step(12.)).line_height(noshape_ui::text_line(21.)).child(result))
+                .child(div().h(noshape_ui::xs(21.)).px(noshape_ui::inset(3.)).text_size(noshape_ui::text_step(12.)).line_height(noshape_ui::text_line(21.)).child(result))
                 .child(h_flex().h(noshape_ui::md(27.)).px(noshape_ui::inset(3.)).justify_center().child(add))
                 .child(
                     // ? help row (live 54b: 27 px, the ? centred 15.5 px down).

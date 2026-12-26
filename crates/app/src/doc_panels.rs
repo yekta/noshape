@@ -489,7 +489,7 @@ impl Render for PerformancePanel {
                     .children(
                         ["Float textures", "Float buffer blending", "Float framebuffer rendering", "Anisotropic texture filtering", "32-bit indices", "High precision fragment shaders"].map(|k| {
                             h_flex()
-                                .h(px(22.))
+                                .h(noshape_ui::xs(22.))
                                 .pl(noshape_ui::spaced(29.))
                                 .text_size(noshape_ui::text_step(13.33))
                                 .child(div().flex_1().child(k))

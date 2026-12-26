@@ -5652,7 +5652,7 @@ impl PartStudioView {
         let separator = |idn: &'static str, up: bool, tip: String| {
             div()
                 .id(idn)
-                .h(px(23.))
+                .h(noshape_ui::sm(23.))
                 .flex()
                 .items_center()
                 .justify_center()
@@ -5755,7 +5755,7 @@ impl PartStudioView {
                         }))),
                 )
                 .child(me)
-                .child(div().h(px(23.)).flex().items_center().justify_center().bg(noshape_ui::role::surface_well()).border_t_1().border_b_1().border_color(noshape_ui::rule(noshape_ui::role::border_subtle())).text_size(noshape_ui::text_step(10.)).text_color(with_alpha(pal.text, 0.5)).map(noshape_ui::group_sign).child("▼"))
+                .child(div().h(noshape_ui::sm(23.)).flex().items_center().justify_center().bg(noshape_ui::role::surface_well()).border_t_1().border_b_1().border_color(noshape_ui::rule(noshape_ui::role::border_subtle())).text_size(noshape_ui::text_step(10.)).text_color(with_alpha(pal.text, 0.5)).map(noshape_ui::group_sign).child("▼"))
                 .children(rows)
                 .into_any_element(),
         )

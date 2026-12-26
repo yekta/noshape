@@ -765,7 +765,7 @@ impl MetaForm {
 pub fn label(text: impl Into<SharedString>, required: bool) -> Div {
     let text: SharedString = text.into();
     h_flex()
-        .h(px(21.))
+        .h(noshape_ui::xs(21.))
         .gap(noshape_ui::spaced(3.))
         .text_size(noshape_ui::text_step(14.))
         .font_weight(noshape_ui::semibold())
@@ -983,7 +983,7 @@ fn check_row_mixed(id: impl Into<ElementId>, text: impl Into<SharedString>, on: 
     h_flex()
         .id(id)
         .map(|d| crate::ui_script::mark(d, || format!("checkbox:{name}")))
-        .h(px(21.))
+        .h(noshape_ui::sm(21.))
         .gap(noshape_ui::spaced(6.))
         .cursor_pointer()
         .text_size(noshape_ui::text_step(14.))
