@@ -219,6 +219,23 @@ fn sharp_edges(shape: &k::Shape, edges: &[usize]) -> Vec<k::Shape> {
     edges.iter().filter(|&&e| links.convexity(e) != 0).filter_map(|&e| links.edges.get(e).cloned()).collect()
 }
 
+/// The directions `e` leaves `p` in, from each of its ends there (both for a closed edge).
+fn leaving(e: &k::Shape, p: glam::DVec3) -> Vec<glam::DVec3> {
+    let Ok(info) = e.edge_info() else { return Vec::new() };
+    let at = |t: f64| e.point_at(t).map(|q| (q - p).length()).unwrap_or(f64::MAX);
+    let near = at(info.first_param).min(at(info.last_param)) + 1e-9;
+    [(info.first_param, 1.0), (info.last_param, -1.0)]
+        .into_iter()
+        .filter(|&(t, _)| at(t) <= near * (1.0 + 1e-6))
+        .filter_map(|(t, s)| {
+            // (The tangent, not the curve's derivatives: an offset curve's third derivative can be undefined.)
+            let d = e.tangent_at(t).ok()?.normalize_or_zero();
+            let step = e.point_at(t + s * 1e-3 * (info.last_param - info.first_param)).ok()? - e.point_at(t).ok()?;
+            Some(if d.dot(step) < 0.0 { -d } else { d })
+        })
+        .collect()
+}
+
 /// Edges meeting at a shared vertex with parallel tangents (within ~1 degree), of one convexity: a chain stops where a
 /// concave edge runs on into a convex one (asm-isaac-ball's Fillet 2: a tab's underside rounded into the cylinder below
 /// it, the tab's corner rounds' convex bottom edges left out, as live).
@@ -296,25 +313,9 @@ impl TangentLinks {
     }
 
     fn neighbours(&self, ei: usize) -> Vec<usize> {
-        // The directions the edge leaves `p` in, from each of its ends there (both for a closed edge): a chain runs on
-        // where two edges leave a vertex opposite ways, or fold back on each other, but not over a face thinning to
-        // nothing between them (asm-scissor-lift 9cbb0e's Fillet 18: a wall's convex edge and the concave arc of a
-        // round tangent to its plate; fed22d's Fillet 2 runs on over its folds).
-        let leaving = |e: &k::Shape, p: glam::DVec3| -> Vec<glam::DVec3> {
-            let Ok(info) = e.edge_info() else { return Vec::new() };
-            let at = |t: f64| e.point_at(t).map(|q| (q - p).length()).unwrap_or(f64::MAX);
-            let near = at(info.first_param).min(at(info.last_param)) + 1e-9;
-            [(info.first_param, 1.0), (info.last_param, -1.0)]
-                .into_iter()
-                .filter(|&(t, _)| at(t) <= near * (1.0 + 1e-6))
-                .filter_map(|(t, s)| {
-                    // (The tangent, not the curve's derivatives: an offset curve's third derivative can be undefined.)
-                    let d = e.tangent_at(t).ok()?.normalize_or_zero();
-                    let step = e.point_at(t + s * 1e-3 * (info.last_param - info.first_param)).ok()? - e.point_at(t).ok()?;
-                    Some(if d.dot(step) < 0.0 { -d } else { d })
-                })
-                .collect()
-        };
+        // A chain runs on where two edges leave a vertex opposite ways, or fold back on each other, but not over a face
+        // thinning to nothing between them (asm-scissor-lift 9cbb0e's Fillet 18: a wall's convex edge and the concave arc
+        // of a round tangent to its plate; fed22d's Fillet 2 runs on over its folds).
         let mut out = Vec::new();
         let Some(e) = self.edges.get(ei) else { return out };
         for v in e.vertices() {
@@ -1581,6 +1582,9 @@ fn fillet_in(ev: &mut EvalCtx, how: FilletTry, did: &mut FilletDid) -> FResult<(
             // Concave lines whose round runs off their ends over other faces, overflow on: run on, trimmed by those
             // faces extended (c2-hunting-knife's Fillet 2, where OCCT's patch over the grind face leaves a bad solid).
             Err(_) if !width && ev.bool("allowEdgeOverflow") && all_lines(&shapes) && super::blend_section::section_blend(ev, bi, &edges, &super::blend_section::BlendSpec { overflow: true, ..unpropagated(radius) }).is_ok() => continue,
+            // Convex edges running smoothly into a boss's concave foot arc: OCCT's round at the part's own scale, its two
+            // corner patches (which make it invalid) replaced by live's canals (Infento's 1dc32b Fillet 2).
+            Err(_) if !width && foot_canals(ev, bi, &edges, radius).unwrap_or(false) => continue,
             // A chain OCCT can't end where its free ends run into a wall: rolling balls, run on and trimmed by the faces
             // they meet there (asm-welding-config's Fillet 5: a plate's outline whose ends run under a tube's rim). (The
             // tools made beside OCCT's try were given up when it failed.) (Not again at a V corner, tried before OCCT:
@@ -1668,6 +1672,28 @@ fn fillet_in(ev: &mut EvalCtx, how: FilletTry, did: &mut FilletDid) -> FResult<(
         return err("Failed to fillet selections.");
     }
     Ok(())
+}
+
+/// OCCT's unchecked round of `edges` with [`super::blend_section::canal_corners`] where a convex edge of them runs smoothly
+/// into a concave one; false where none does or no valid part comes out.
+fn foot_canals(ev: &mut EvalCtx, bi: usize, edges: &[usize], radius: f64) -> FResult<bool> {
+    let body = &ev.ctx.bodies[bi];
+    let Some(links) = TangentLinks::new(&body.shape) else { return Ok(false) };
+    let folded = |a: usize, b: usize| {
+        let (Some(a), Some(b)) = (links.edges.get(a), links.edges.get(b)) else { return false };
+        let ends = b.vertices();
+        a.vertices().iter().filter(|v| ends.iter().any(|w| w.is_same(v))).filter_map(|v| v.vertex_point().ok()).any(|p| leaving(a, p).iter().any(|t| leaving(b, p).iter().any(|u| t.dot(*u) > 0.9998)))
+    };
+    if !edges.iter().any(|&a| links.convexity(a) > 0 && edges.iter().any(|&b| links.convexity(b) < 0 && folded(a, b))) {
+        return Ok(false);
+    }
+    let shapes = edges.iter().map(|&e| body.shape.sub_shape(ShapeType::Edge, e)).collect::<Result<Vec<_>, _>>()?;
+    let res = k::fillet(&body.shape, &shapes, radius)?;
+    let names = body.shape_names();
+    let face_names = ev.name_result(&[&names], &res.history, &res.shape, &BTreeMap::new(), Some(&blend_role));
+    let Some((shape, face_names)) = super::blend_section::canal_corners(&res.shape, &face_names, radius)? else { return Ok(false) };
+    ev.replace_body(bi, shape, face_names);
+    Ok(true)
 }
 
 /// `shape` with the B-spline faces a round's chain ends on rebuilt on their surfaces carried on tangentially (G1) past

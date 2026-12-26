@@ -10684,7 +10684,7 @@ pub fn canal_corners(shape: &Shape, names: &[Name], r: f64) -> FResult<Option<(S
             None => break,
         }
     }
-    Ok(any.then_some((cur, cur_names)))
+    Ok((any && cur.is_valid()).then_some((cur, cur_names)))
 }
 
 fn canal_corner(shape: &Shape, names: &[Name], r: f64, scale: f64) -> FResult<Option<(Shape, Vec<Name>)>> {
@@ -10692,6 +10692,7 @@ fn canal_corner(shape: &Shape, names: &[Name], r: f64, scale: f64) -> FResult<Op
     let faces = shape.faces();
     let ef = shape.edge_faces()?;
     let edges = shape.edges();
+    let whole = shape.is_valid();
     let near = |a: DVec3, b: DVec3| a.distance(b) < tol * 100.0;
     let corners = |f: &Shape| -> Vec<DVec3> { f.vertices().iter().filter_map(|v| v.vertex_point().ok()).collect() };
     let shared = |a: &Shape, b: &Shape| -> Vec<DVec3> {
@@ -10819,7 +10820,8 @@ fn canal_corner(shape: &Shape, names: &[Name], r: f64, scale: f64) -> FResult<Op
             let sewn = k::sew(&parts, tol * 10.0, true)?.shape;
             let sewn = if sewn.is_valid() { sewn } else { sewn.fixed(tol * 10.0)? };
             let un = k::unify_same_domain_precise(&sewn)?.shape;
-            if !un.is_valid() || un.count(ShapeType::Solid) != 1 || un.count(ShapeType::Face) != shape.count(ShapeType::Face) {
+            // (OCCT's other corner may still make it invalid: checked once all are canals.)
+            if (!un.is_valid() && whole) || un.count(ShapeType::Solid) != 1 || un.count(ShapeType::Face) != shape.count(ShapeType::Face) {
                 return Ok(None);
             }
             // Each face named after the face it came from: the one a point inside it lies on, the canal the patch's.
