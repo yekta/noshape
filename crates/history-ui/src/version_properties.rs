@@ -469,6 +469,7 @@ impl Render for ItemProperties {
                                     .px(noshape_ui::room(15.))
                                     .border_b_1()
                                     .border_color(noshape_ui::rule(rgb(0xcccccc)))
+                                    .map(noshape_ui::line_under)
                                     .child(noshape_ui::modal_word(div().pl(noshape_ui::room(4.)).text_size(px(18.)).font_weight(FontWeight::MEDIUM).text_color(rgb(0x333333)).truncate(), false).child(heading)),
                             )
                             .child(div().id("item-form").flex_1().overflow_y_scroll().p(noshape_ui::room(15.)).child(form)),
@@ -480,6 +481,7 @@ impl Render for ItemProperties {
                     .px(noshape_ui::room(10.))
                     .border_t_1()
                     .border_color(noshape_ui::rule(rgb(0xdee2e6)))
+                    .map(noshape_ui::line_over)
                     .child(
                         h_flex()
                             .joined()

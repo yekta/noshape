@@ -1044,7 +1044,7 @@ impl StartView {
             .h(noshape_ui::md(36.))
             .px(noshape_ui::room(10.))
             .gap(px(noshape_ui::icon_gap(8.)))
-            .when(i > 0, |d| d.border_t_1().border_color(noshape_ui::rule(rgb(0xcccccc))))
+            .when(i > 0, |d| d.border_t_1().border_color(noshape_ui::rule(rgb(0xcccccc))).map(noshape_ui::line_over))
             .text_size(noshape_ui::text_step(14.))
             .text_color(pal.text)
             .child(os::page_icon(if *folder { os::GLYPH_FOLDER } else { os::GLYPH_DOCUMENT }, 18., pal.text, cx))
