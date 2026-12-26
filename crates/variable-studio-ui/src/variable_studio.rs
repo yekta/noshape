@@ -1644,7 +1644,7 @@ impl VariableStudioView {
                                         }
                                     }))
                                     .map(noshape_ui::input_box)
-                                    .child(Input::new(st).h(noshape_ui::item_height(26.)).appearance(false).text_size(noshape_ui::text_step(16.)).font_weight(noshape_ui::medium()).text_color(pal.text).pl(noshape_ui::spaced(3.))).into_any_element(),
+                                    .child(Input::new(st).h(noshape_ui::text_line(26.)).appearance(false).text_size(noshape_ui::text_step(16.)).font_weight(noshape_ui::medium()).text_color(pal.text).pl(noshape_ui::spaced(3.))).into_any_element(),
                                 // The title is its name's field: a click edits it (live vs-table-title-rename, vs-ps-inserted-drag).
                                 None => div()
                                     .id("vs-title")

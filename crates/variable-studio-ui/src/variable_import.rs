@@ -66,8 +66,8 @@ pub fn open(doc: Entity<DocModel>, tab: TabId, i: usize, window: &mut Window, cx
         let file_name = state.file.and_then(|t| doc.read(cx).session.doc.tab(t)).filter(|t| matches!(t.content, TabContent::File(_))).map(|t| t.name.clone());
         let preview = noshape_model::variables::import_value(&doc.read(cx).session.doc, &state).map(|v| v.to_string()).unwrap_or_else(|_| "?".into());
         let title = format!("#{} = {}", name.read(cx).value(), preview);
-        let underline = |st: &Entity<InputState>| gpui_kit::base::input::input_frame(div().flex_1().border_b_1().border_color(noshape_ui::role::border_field()).map(noshape_ui::input_box).child(Input::new(st).appearance(false).h(noshape_ui::item_height(26.)).text_size(noshape_ui::text_step(14.))));
-        let num_row = |label: &'static str, st: &Entity<InputState>| h_flex().h(noshape_ui::item_height(30.)).pl(noshape_ui::spaced(18.)).gap(noshape_ui::spaced(8.)).child(div().text_size(noshape_ui::text_step(13.33)).text_color(pal.text_muted).child(label)).child(div().w(noshape_ui::length::field_xs()).ml_auto().child(Input::new(st).appearance(false).h(noshape_ui::item_height(26.)).text_size(noshape_ui::text_step(14.)).text_right()));
+        let underline = |st: &Entity<InputState>| gpui_kit::base::input::input_frame(div().flex_1().border_b_1().border_color(noshape_ui::role::border_field()).map(noshape_ui::input_box).child(Input::new(st).appearance(false).h(noshape_ui::text_line(26.)).text_size(noshape_ui::text_step(14.))));
+        let num_row = |label: &'static str, st: &Entity<InputState>| h_flex().h(noshape_ui::item_height(30.)).pl(noshape_ui::spaced(18.)).gap(noshape_ui::spaced(8.)).child(div().text_size(noshape_ui::text_step(13.33)).text_color(pal.text_muted).child(label)).child(div().w(noshape_ui::length::field_xs()).ml_auto().child(Input::new(st).appearance(false).h(noshape_ui::text_line(26.)).text_size(noshape_ui::text_step(14.)).text_right()));
         let select = |id: &'static str, opts: Vec<String>, cur: usize, set: Rc<dyn Fn(usize)>| os::select_field(id, opts, cur, move |k, w, _| {
             set(k);
             w.refresh();
