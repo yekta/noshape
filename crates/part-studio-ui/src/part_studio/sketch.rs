@@ -21,7 +21,7 @@ use gpui_kit::*;
 use noshape_model::display::{FeatureStatus, PlaneFrame};
 use noshape_model::reference::{DatumPlane, FeatureId, Reference};
 use noshape_model::regen::RegenOptions;
-use noshape_model::sketch_feature::SketchData;
+use noshape_model::sketch_feature::{DimTolerance, SketchData, ToleranceKind};
 use noshape_render::{Drawable, Instance};
 use noshape_scene::dimension_labels::{LabelPlaces, carrying_labels};
 use noshape_scene::view_look;
@@ -346,13 +346,51 @@ fn diag_dialog(id: &'static str, title: &'static str, on_close: impl Fn(&ClickEv
         .absolute()
         .occlude()
         .bg(noshape_ui::form_fill())
-        .map(|d| noshape_ui::narrow_form(d, 220.))
+        .map(|d| noshape_ui::narrow_form(d, noshape_ui::card_width(220.)))
         .text_color(gpui_kit::rgb(0x333333))
         .child(
             noshape_ui::narrow_header()
                 .child(div().flex_1().child(title))
                 .child(div().id(SharedString::from(format!("{id}-close"))).map(|d| noshape_ui::cancel_box(d, false)).cursor_pointer().child(noshape_ui::cancel_sign(icon_px("close", 13.0, gpui_kit::rgb(0x777777)))).on_click(on_close)),
         )
+}
+
+/// A sketch dimension's tolerances, as its menu lists them.
+const TOLERANCES: [(ToleranceKind, &str); 7] = [
+    (ToleranceKind::None, "No tolerance"),
+    (ToleranceKind::Symmetrical, "Symmetrical"),
+    (ToleranceKind::Deviation, "Deviation"),
+    (ToleranceKind::Limits, "Limits"),
+    (ToleranceKind::Min, "Min"),
+    (ToleranceKind::Max, "Max"),
+    (ToleranceKind::Basic, "Basic"),
+];
+
+/// A sketch dimension's tolerance and precision: a card of settings under its value.
+fn tolerance_card(cid: noshape_sketch::ConstraintId, tol: DimTolerance, fields: [&Entity<InputState>; 2], view: Entity<PartStudioView>) -> AnyElement {
+    let of = view.clone();
+    let kinds = TOLERANCES.iter().map(|t| t.1.to_string()).collect();
+    let kind = crate::os_ui::select_field("sk-tol-kind", kinds, TOLERANCES.iter().position(|t| t.0 == tol.kind).unwrap_or(0), move |i, window, cx| {
+        of.update(cx, |this, cx| this.set_tolerance(cid, window, cx, |t| t.kind = TOLERANCES[i].0));
+    });
+    let decimals = std::iter::once("Workspace precision".to_string()).chain((0..=6).map(|n| format!("{:.n$}", 0.0))).collect();
+    let precision = crate::os_ui::select_field("sk-tol-prec", decimals, tol.precision.map_or(0, |n| usize::from(n) + 1), move |i, window, cx| {
+        view.update(cx, |this, cx| this.set_tolerance(cid, window, cx, |t| t.precision = i.checked_sub(1).map(|n| n as u8)));
+    });
+    let names: &[&'static str] = match tol.kind {
+        ToleranceKind::Symmetrical => &["±"],
+        ToleranceKind::Deviation | ToleranceKind::Limits => &["Upper", "Lower"],
+        _ => &[],
+    };
+    let values = names.iter().zip(fields).map(|(name, st)| crate::os_ui::param_row(*name, crate::os_ui::input_h(Input::new(st).appearance(false).px(noshape_ui::value_side(3.)), 24.)));
+    noshape_ui::narrow_form(v_flex(), noshape_ui::t().dimension.width - 2. * noshape_ui::side_room(0.))
+        .occlude()
+        .bg(noshape_ui::form_fill())
+        .pb(px(noshape_ui::side_room(0.)))
+        .child(crate::os_ui::param_row("Tolerance", kind))
+        .children(values)
+        .child(crate::os_ui::param_row("Precision", precision))
+        .into_any_element()
 }
 
 /// The dialogs' ? in the bottom right corner.
@@ -5267,7 +5305,7 @@ impl PartStudioView {
             div()
                 .id(SharedString::from(id))
                 // Live: six to a row, 37 px apart.
-                .w(px(34.))
+                .w(noshape_ui::lg(34.))
                 .h(noshape_ui::lg(37.))
                 .flex()
                 .items_center()
@@ -5458,7 +5496,7 @@ impl PartStudioView {
             ),
         );
         // Live: right of the Sketch dialog, level with its top.
-        Some(diag_dialog("cm-dialog", "Constraint manager", cx.listener(|this, _: &ClickEvent, _, cx| this.toggle_constraint_manager(cx))).top(px(3.)).left(noshape_ui::beside_form(221.)).child(body).child(diag_help()).into_any_element())
+        Some(diag_dialog("cm-dialog", "Constraint manager", cx.listener(|this, _: &ClickEvent, _, cx| this.toggle_constraint_manager(cx))).top(noshape_ui::form_top()).left(noshape_ui::beside_form(221.)).child(body).child(diag_help()).into_any_element())
     }
 
     /// Live (1715): a 220 px dialog under the Sketch dialog's diagnostics
@@ -5829,7 +5867,7 @@ impl PartStudioView {
             }
         }
         let panel = self.ui_ref()?.insert_panel.as_ref()?.0.clone();
-        let mut col = v_flex().absolute().top(px(3.)).left(px(0.)).child(panel);
+        let mut col = v_flex().absolute().top(noshape_ui::form_top()).left(px(noshape_ui::form_left(0.))).gap(px(noshape_ui::row_gap(0.))).child(panel);
         if !image {
             let ed = self.sketch.as_ref()?;
             // Live: Centimeter · Foot · Inch · Meter · Millimeter (the default) · Yard.
@@ -5853,10 +5891,10 @@ impl PartStudioView {
             }));
             col = col.child(
                 v_flex()
-                    .w(px(300.))
                     .occlude()
-                    .bg(p().dialog_bg)
-                    .px(px(6.))
+                    .bg(noshape_ui::form_fill())
+                    .map(|d| noshape_ui::padded(d, 300., 6.))
+                    .px(px(noshape_ui::side_room(6.)))
                     .pt(px(4.))
                     .gap(px(4.))
                     .map(noshape_ui::form_edge)
@@ -6113,21 +6151,16 @@ impl PartStudioView {
         let up = field(self, tol.upper, true, window, cx)?;
         let lo = field(self, tol.lower, false, window, cx)?;
         let view = cx.entity();
-        let kind_label = |k: T| match k {
-            T::None => "No tolerance",
-            T::Symmetrical => "Symmetrical",
-            T::Deviation => "Deviation",
-            T::Limits => "Limits",
-            T::Min => "Min",
-            T::Max => "Max",
-            T::Basic => "Basic",
-        };
+        if noshape_ui::floating() {
+            return Some(tolerance_card(cid, tol, [&up, &lo], view));
+        }
         let cur = tol.kind;
+        let named = |k: T| TOLERANCES.iter().find(|t| t.0 == k).map_or("", |t| t.1);
         let v1 = view.clone();
-        let kinds = crate::os_ui::choice_button(Button::new("sk-tol-kind").label(kind_label(cur)).ghost().xsmall().dropdown_caret(true), move |mut m, _, _| {
-            for k in [T::None, T::Symmetrical, T::Deviation, T::Limits, T::Min, T::Max, T::Basic] {
+        let kinds = crate::os_ui::choice_button(Button::new("sk-tol-kind").label(named(cur)).ghost().xsmall().dropdown_caret(true), move |mut m, _, _| {
+            for (k, label) in TOLERANCES {
                 let v = v1.clone();
-                m = m.item(OsMenuItem::new(kind_label(k)).checked(k == cur).on_click(move |_, window, cx| v.update(cx, |this, cx| this.set_tolerance(cid, window, cx, |t| t.kind = k))));
+                m = m.item(OsMenuItem::new(label).checked(k == cur).on_click(move |_, window, cx| v.update(cx, |this, cx| this.set_tolerance(cid, window, cx, |t| t.kind = k))));
             }
             m
         });
@@ -7231,7 +7264,7 @@ impl PartStudioView {
                 if let Some(panel) = tol_panel.take() {
                     // Drawn last, over the constraint glyphs (live: glyphs sit
                     // under its popups; SKETCH-GLYPH-LAYOUT-LOST).
-                    tol_popup = Some(div().absolute().left(px(x - 70.0)).top(px(y + 22.0)).child(panel).into_any_element());
+                    tol_popup = Some(div().absolute().left(px(x - noshape_ui::padded_side(70., noshape_ui::t().dimension.left))).top(px(y + 22.0)).child(panel).into_any_element());
                 }
                 continue;
             }

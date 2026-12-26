@@ -176,6 +176,16 @@ pub fn form_left(own: f32) -> f32 {
     if floating() { own + t().form.left } else { own }
 }
 
+/// The rows of a [`narrow_form`] that stands beside a feature dialog: as wide as the feature dialog's.
+pub fn card_width(own: f32) -> f32 {
+    if floating() { t().form.width - 2. * t().form.pad } else { own }
+}
+
+/// Where a dialog that opens like a feature dialog starts under the toolbar.
+pub fn form_top() -> Pixels {
+    px(t().form.top)
+}
+
 /// How wide a [`narrow_form`]'s row is: `own`, or the whole room where all settings are equally wide.
 pub fn row_width(own: f32) -> gpui_kit::DefiniteLength {
     if floating() { gpui_kit::relative(1.) } else { px(own).into() }

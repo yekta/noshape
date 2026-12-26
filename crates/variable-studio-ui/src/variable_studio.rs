@@ -859,7 +859,7 @@ pub fn type_cell(id: impl Into<ElementId>, options: Vec<String>, current: usize,
         .child(canvas(move |b, _, _| probe.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full())
         // Live (psb/t-807, dark/dk-961): an 8 x 4 solid ▾, 16 px under the
         // row's top rule, its right end 6 px from the cell's right rule.
-        .child(div().absolute().right(px(5.)).top(px(13.)).child(crate::os_ui::glyph(crate::os_ui::GLYPH_CARET, 8., pal.text)))
+        .child(div().absolute().right(px(5.)).top(px(noshape_ui::padded_side(13., (noshape_ui::t().size.md.height - 8.) / 2.))).child(crate::os_ui::glyph(crate::os_ui::GLYPH_CARET, 8., pal.text)))
         .child(
             // A plain cell (a kit Button centres its label): text 7 px in, as live.
             div()
