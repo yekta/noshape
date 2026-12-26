@@ -30,7 +30,7 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (12-26 20:07)
+## NOW (12-26 20:08)
 
 **psui-land1 is on main (4efc77b2f3 to b00932c2e1, 16:46)**, reported to the lead with its line for the release notes; four tickets ticked, the thin strips' row is in interaction-feel.md. The fallback isn't needed. psui-replay is in too (905debd422).
 
@@ -38,9 +38,9 @@ docs/DECISIONS.md (read first; it wins over anything here).
 **First ymini run (97345), red, my fault:** a missing import (`OpenDoc` in ops more.rs) kept ops, assembly-ui and part-studio-ui from compiling; assembly, model-data, scene, drawing green. Fixed in the commit itself.
 **psui-next9 = 84916503eb** (worktree psui-bom, on main fc1e6033ec, clean; keep it clean), for tonight: 67802f2b61 the BOM table's rows; 6605458f51 Apply named position's messages; 725e7882cd edges, planes, Origin stay selected after the sketch's check mark (with its row in sketch-hover-matrix.md); 804789e88d the port test's race; 39e4f59542 the tooltip test; 84916503eb the three rulings with their tests. live2's note on the top row's menu is checked: an empty menu never opens.
 **Compile check on spark** (allowed by the lead for this): psui-next9 clean at 19:56 (`cargo check --tests` of 6 crates, no errors). The same for psui-thin3 runs: unit psui-spchk, log spchk.log, "END rc"; script spchk.sh <worktree> <log>, spark ~/agents/psui-handoff.
-**Land check:** ymini2 stopped answering before 20:04 and ticket 97369 never started. Unit **psui-nb3** (nb3l.sh, log nb2.log) waits until it answers and queues the check there again (agents/psui-bom). The same check runs first under my ymini ticket 32345 (ny2.log). "LAND PART r 0" in either log is green; drop the other one then. Told the lead at 20:06: it has to start by about 21:00 for the 05:00 cut.
+**Land check:** ymini2 has not answered since 20:03, 97369 is lost, nothing of mine waits there. The check runs alone under ymini ticket **32345** (unit psui-ny2l, log ny2.log, sources agents/psui-bom), which the lead puts right after design's rail fix. "LAND PART r 0" = green: queue at once, 22:15 at the latest (lead 20:06).
 **Next cut: branch psui-thin3 = 3c23b437ec** (worktree psui-bom2, on psui-next9): e5377cae84 BOM-ITEM-CLICK-SORT (branch psui-bom2), 3c23b437ec the thin faces. Neither compiled yet. **Thin faces' four red tests, answered in the code:** the rule now asks for the face's edges on both sides of the pointer (it acted beside one edge of a wide face: both hover_matrix failures); in the two new tests the view changed while the pointer stayed on the same pixel, probably an old pick, so `onto` lets the view settle and moves in from beside.
-**Check of both on ymini:** ticket **32345** (unit psui-ny2l, ny2.log): after the land check above, agents/psui-bom2/next.sh (= ny2run.sh): clippy, assembly, assembly-ui, scene, model-data, ops, part-studio-ui, then the step test without the rule, which must fail.
+**Check of the next cut's two commits:** no ticket yet; after the land check queue agents/psui-bom2/next.sh on ymini (= ny2run.sh; sources agents/psui-bom2/src are 3c23b437ec): clippy, six crates, then the step test without the rule, which must fail.
 **TAKE-BREAK-LINE-INDEX (qa, P3), started:** live's own recording isn't in l24/rt/out any more and the take keeps no states; ours answers `selection` for a break line at drawing_ui_state.rs:62 and :879. Find live's s27 state first (qa's compare output has it).
 
 **A plain click on a thin face (hm1226-strip-faceoff t1, one take, read):** with no dialog the face is taken at 20.5 px, from 10.3 px down an edge: the front one down to 4.08 px, the upper one at 3.05 px; the hover always names the same. Ticket PICK-THIN-FACE has both limits; the new test a_plain_click_on_a_thin_step_takes_its_edge (in commit 5) puts the pointer as far from the step's middle as live's.
