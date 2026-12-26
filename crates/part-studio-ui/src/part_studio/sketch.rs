@@ -2080,6 +2080,16 @@ impl PartStudioView {
         // A curve through a point tied to the owner point, unless that is another curve's point (live te150-trim-arc),
         // not through a point held on the owner curve (live te150-trim-twice: a trimmed line's end on the upright).
         let lone = data.sketch.kind(owner) == Some(noshape_sketch::EntityKind::Point) && !data.sketch.entities().any(|e| e.id != picked && e.point_refs().contains(&owner));
+        // A corner's Coincident tile keeps its margin over the corner itself (live2 hm1225-corner-glyph: 4 to 7 px inside
+        // an L the tile and both lines light, not the point; 9 of 9).
+        let line_end = |e: noshape_sketch::EntityId| {
+            data.sketch.entities().any(|c| matches!(c.kind(), noshape_sketch::EntityKind::Line | noshape_sketch::EntityKind::Arc) && c.point_refs().contains(&e))
+        };
+        // (Two lines drawn on from one another share the corner's point.)
+        let shared = data.sketch.entities().filter(|c| matches!(c.kind(), noshape_sketch::EntityKind::Line | noshape_sketch::EntityKind::Arc) && c.point_refs().contains(&owner)).count() > 1;
+        if (tied.len() > 1 || shared) && tied.contains(&picked) && tied.iter().all(|t| line_end(*t)) {
+            return false;
+        }
         tied.iter().any(|t| (picked == *t && (*t != owner || refs(owner).is_empty())) || (refs(picked).contains(t) && (*t == owner || lone)) || refs(*t).contains(&picked))
     }
 

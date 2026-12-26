@@ -8833,6 +8833,8 @@ impl SketchEditor {
                 EditOutcome::changed()
             }
             Some(DragState::Glyph { constraint, entity, .. }) if self.show_constraints && self.constraint_glyphs(data).iter().any(|g| g.constraint == constraint && g.entity == entity && g.inert) => EditOutcome::none(),
+            // (Live2 hm1225-corner-glyph: a click on a tile with Sketch fillet or Sketch chamfer on does nothing.)
+            Some(DragState::Glyph { .. }) if matches!(self.tool, Tool::Fillet | Tool::Chamfer) => EditOutcome::none(),
             Some(DragState::Glyph { constraint, additive, .. }) => {
                 if additive && self.selected_constraints.contains(&constraint) {
                     self.selected_constraints.retain(|c| *c != constraint);
@@ -10182,9 +10184,10 @@ impl SketchEditor {
 
     /// Constraint glyph anchors for all geometric constraints.
     pub fn constraint_glyphs(&self, data: &SketchData) -> Vec<GlyphInfo> {
-        // None in Sketch fillet, so none takes a press there (live2 d551dcb6b5 ev1214-sketch-fillet-glyph-tile-r1: one
-        // line picked, no tile drawn, a +-45 px hover scan finds only sides and corners).
-        if self.tool == Tool::Fillet {
+        // None in Sketch fillet with Show constraints off, so none takes a press there (live2 d551dcb6b5
+        // ev1214-sketch-fillet-glyph-tile-r1: one line picked, no tile drawn, a +-45 px hover scan finds only sides and
+        // corners); on, they stay (hm1225-corner-glyph).
+        if self.tool == Tool::Fillet && !self.show_constraints {
             return Vec::new();
         }
         let sk = &data.sketch;

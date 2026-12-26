@@ -1863,6 +1863,43 @@ fn an_elliptical_arcs_plumb_end_is_picked_with_show_constraints_on(cx: &mut Test
     assert_eq!(picked, [Some(noshape_sketch::EntityKind::Point)], "{dump}");
 }
 
+/// Live2 hm1225-corner-glyph (Show constraints on): 5 px inside an L's corner the coincidence's tile lights and is
+/// selected, not the corner; 6 px outside the corner is. With Sketch fillet or Sketch chamfer the click on the tile does nothing.
+#[gpui::test]
+fn a_corners_tile_takes_the_click_inside_the_corner(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    let (window, view) = sketch_with(cx, "corner-tile", Tool::Line);
+    for at in [(400., 400.), (600., 400.), (600., 250.)] {
+        click(cx, window, &view, at);
+    }
+    keys(cx, window, &["escape"]);
+    keys(cx, window, &["escape"]);
+    cx.update(|cx| view.update(cx, |v, _| v.sketch.as_mut().unwrap().set_show_constraints(true)));
+    let corner = DVec2::new(600.0, 400.0);
+    for (tool, off, point, tile) in [
+        (Tool::Select, DVec2::splat(-5.0), 0, 1),
+        (Tool::Select, DVec2::splat(6.0), 1, 0),
+        (Tool::Fillet, DVec2::splat(-5.0), 0, 0),
+        (Tool::Chamfer, DVec2::splat(-5.0), 0, 0),
+    ] {
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(tool, w, cx))).unwrap();
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+        let pointer = Pointer::new(cx, window, &view);
+        pointer.click(cx, &view, DVec2::new(800.0, 550.0));
+        pointer.move_to(cx, &view, corner + off);
+        draw(cx, window);
+        pointer.click(cx, &view, corner + off);
+        let got = cx.update(|cx| {
+            let v = view.read(cx);
+            let ed = v.sketch.as_ref().unwrap();
+            (ed.tool, ed.selection.len(), ed.selected_constraints.len(), v.sketch_data(cx).unwrap().sketch.entities().filter(|e| e.kind() == noshape_sketch::EntityKind::Line).count())
+        });
+        let tiles = cx.update(|cx| view.read(cx).ui.glyph_boxes.clone());
+        assert_eq!(got, (tool, point, tile, 2), "{off:?}, the corner at {corner}, tiles {tiles:?}");
+    }
+}
+
 /// Show constraints on, a line's end and a circle's centre 3 px right of a Horizontal's second tile, off the point it
 /// stands for, are picked as the elliptical arc's end is (lead 12-22: points that can't be selected).
 #[gpui::test]
