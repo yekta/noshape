@@ -666,6 +666,7 @@ pub fn message_bubble(id: impl Into<ElementId>, kind: impl Into<BubbleKind>, mes
         .py(px(4.))
         .gap(px(10.))
         .text_size(px(14.))
+        .map(noshape_ui::message)
         .map(|d| noshape_ui::notice(d, tone))
         .child(crate::assets::icon(icon, 18., cx))
         .child(div().min_w_0().child(message))
@@ -684,6 +685,7 @@ pub fn message_bubble(id: impl Into<ElementId>, kind: impl Into<BubbleKind>, mes
                 .font_weight(noshape_ui::bold())
                 .text_color(noshape_ui::paint(tone.close))
                 .child("×")
+                .map(noshape_ui::message_close)
                 .on_click(on_close),
         )
 }
@@ -694,7 +696,7 @@ pub fn prompt_bubble(id: impl Into<ElementId>, message: impl IntoElement, cx: &A
     h_flex()
         .id(id)
         .occlude()
-        .h(px(34.))
+        .h(noshape_ui::lg(34.))
         .pl(px(16.))
         .pr(px(19.))
         .gap(px(6.))

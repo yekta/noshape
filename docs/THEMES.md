@@ -855,9 +855,9 @@ A message over the 3D view or a page.
 
 | Key | What it does | Light | Dark |
 |---|---|---|---|
-| `notice.radius` | Corner radius. | `radius.xl` |  |
+| `notice.radius` | Corner radius. | `size.lg.radius` |  |
 | `notice.shadow` | Shadow. | `{ blur = 3, color = black / 8%, y = 1 }, { blur = 24, color = black / 12%, y = 8 }` | `{ blur = 3, color = black / 35%, y = 1 }, { blur = 24, color = black / 40%, y = 8 }` |
-| `notice.prompt-radius` | Prompt: corner radius. | `radius.xl` |  |
+| `notice.prompt-radius` | Prompt: corner radius. | `size.lg.radius` |  |
 | `notice.prompt-shadow` | Prompt: shadow. | `{ blur = 3, color = black / 8%, y = 1 }, { blur = 24, color = black / 12%, y = 8 }` | `{ blur = 3, color = black / 35%, y = 1 }, { blur = 24, color = black / 40%, y = 8 }` |
 
 ### notice.info
@@ -949,16 +949,16 @@ A dialog in the middle of the window.
 | `modal.line` | Outline or dividing line. | `border.subtle` |  |
 | `modal.form-line` | The outline of one that draws its own title row (a release candidate). | `border.subtle` |  |
 | `modal.rule` | Under its header and over its buttons. | `white / 0%` |  |
-| `modal.header` | The title row's height. | `52` |  |
+| `modal.header` | The title row's height. | `size.xl.height` |  |
 | `modal.left` | Room at the left. | `16` |  |
-| `modal.right` | Room at the right. | `12` |  |
+| `modal.right` | Room at the right. | `8` |  |
 | `modal.title` | The title's text size. | `font.size.title` |  |
 | `modal.weight` | Font weight. | `font.weight.bold` |  |
 | `modal.ink` | Text and icons. | `text.primary` |  |
 | `modal.page-weight` | The title on the Documents page. | `font.weight.bold` |  |
 | `modal.page-ink` | Page: text and icons. | `text.primary` |  |
-| `modal.close` | The size of its ✕ button. | `28` |  |
-| `modal.close-radius` | Close: corner radius. | `radius.control` |  |
+| `modal.close` | The size of its ✕ button. | `size.md.height` |  |
+| `modal.close-radius` | Close: corner radius. | `size.md.radius` |  |
 | `modal.close-mark` | Close: sign in it. | `text.secondary` |  |
 | `modal.close-mark-hover` | Close: sign in it, while the pointer is on it. | `text.primary` |  |
 | `modal.close-hover` | Close: while the pointer is on it. | `state.hover` |  |
@@ -970,7 +970,7 @@ A dialog in the middle of the window.
 | `modal.name-weight` | Name: font weight. | `font.weight.medium` |  |
 | `modal.foot-gap` | Foot: room between its parts. | `8` |  |
 | `modal.foot-x` | Foot: room at the sides. | `16` |  |
-| `modal.foot-y` | Foot: room above and below. | `14` |  |
+| `modal.foot-y` | Foot: room above and below. | `16` |  |
 | `modal.note-radius` | Note: corner radius. | `radius.control` |  |
 | `modal.picks-radius` | The box that lists what is picked. | `radius.control` |  |
 | `modal.picks-fill` | Picks: background. | `surface.control` |  |

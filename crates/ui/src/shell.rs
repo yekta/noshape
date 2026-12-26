@@ -249,7 +249,7 @@ pub fn edge_strip(strip: Div, cells: usize, right: f32) -> Div {
     let t = t();
     let (pad, gap, n) = (t.space.xs, t.space.xxs, cells as f32);
     let height = n * t.size.control + (n - 1.) * gap + 2. * pad;
-    strip.joined().mt(px(-height / 2.)).right(px(right + t.shell.side)).p(px(pad)).gap(px(gap)).rounded(px(t.radius.panel)).bg(paint(t.surface.panel)).shadow(shadow(|s| &s.panel))
+    strip.joined().mt(px(-height / 2.)).right(px(right + t.shell.side)).p(px(pad)).gap(px(gap)).rounded(px(t.size.md.radius + pad)).bg(paint(t.surface.panel)).shadow(shadow(|s| &s.panel))
 }
 
 /// A button of an [`edge_strip`] that has its own size, line and hover.
@@ -477,6 +477,31 @@ pub fn workspace_name<E: Styled>(name: E) -> E {
         return name.mt(px(6.)).text_size(px(16.));
     }
     name.px(px(t.space.sm)).py(px(t.space.xxs)).rounded(px(t.radius.small)).bg(paint(t.state.hover)).text_size(px(t.font.size.label)).font_weight(FontWeight(t.font.weight.medium))
+}
+
+/// A message's room: as high as a large item, its ✕ as far from three edges as its corner asks for.
+pub fn message<E: Styled>(card: E) -> E {
+    if !floating() {
+        return card;
+    }
+    let (t, room) = (t(), message_room());
+    card.min_h(px(t.size.lg.height)).pl(px(t.size.lg.side)).pr(px(t.size.sm.height + room + t.space.sm))
+}
+
+/// The ✕ of a [`message`].
+pub fn message_close(cell: Stateful<Div>) -> Stateful<Div> {
+    if !floating() {
+        return cell;
+    }
+    let (t, room) = (t(), message_room());
+    let hover = paint(t.state.hover);
+    cell.size(px(t.size.sm.height)).bottom_auto().top(px(room)).right(px(room)).justify_center().rounded(px(t.size.sm.radius)).text_size(px(t.size.sm.icon)).hover(move |d| d.bg(hover))
+}
+
+/// The room between a message's edge and its ✕, inside the message's line.
+fn message_room() -> f32 {
+    let t = t();
+    (t.size.lg.height - t.size.sm.height) / 2. - t.size.border
 }
 
 /// The colours, corners and shadow of a message.

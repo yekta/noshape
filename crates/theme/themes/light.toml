@@ -582,16 +582,16 @@ radius = "radius.panel"
 line = "border.subtle"
 form-line = "border.subtle"
 rule = "white / 0%"
-header = 52
+header = "size.xl.height"
 left = 16
-right = 12
+right = 8
 title = "font.size.title"
 weight = "font.weight.bold"
 ink = "text.primary"
 page-weight = "font.weight.bold"
 page-ink = "text.primary"
-close = 28
-close-radius = "radius.control"
+close = "size.md.height"
+close-radius = "size.md.radius"
 close-mark = "text.secondary"
 close-mark-hover = "text.primary"
 close-hover = "state.hover"
@@ -603,7 +603,7 @@ text = "font.size.body"
 name-weight = "font.weight.medium"
 foot-gap = 8
 foot-x = 16
-foot-y = 14
+foot-y = 16
 note-radius = "radius.control"
 picks-radius = "radius.control"
 picks-fill = "surface.control"
@@ -742,9 +742,9 @@ action-radius = "size.sm.radius"
 cancel-line = "white / 0%"
 
 [notice]
-radius = "radius.xl"
+radius = "size.lg.radius"
 shadow = [{ y = 1, blur = 3, color = "black / 8%" }, { y = 8, blur = 24, color = "black / 12%" }]
-prompt-radius = "radius.xl"
+prompt-radius = "size.lg.radius"
 prompt-shadow = [{ y = 1, blur = 3, color = "black / 8%" }, { y = 8, blur = 24, color = "black / 12%" }]
 
 [notice.info]
