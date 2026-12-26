@@ -584,6 +584,8 @@ pub struct AssemblyView {
     hover: Option<AsmPickTarget>,
     /// Hovered manipulator handle and overlay item (origin / connector).
     manip_hover: Option<ManipHandle>,
+    /// A press with the triad open, before the pick there is back: its drag waits for it (`PressPick`).
+    press_unsure: Option<DVec2>,
     /// The last press's position and the triad before it: a triad the click shows or moves under the still pointer
     /// is drawn unlit until the pointer moves (live asm/hover-list-1122 a04).
     manip_click: Option<(DVec2, Option<Frame>)>,
@@ -868,6 +870,7 @@ impl AssemblyView {
             list_hover_mate: None,
             hover: None,
             manip_hover: None,
+            press_unsure: None,
             manip_click: None,
             glyph_over_part: false,
             glyph_press: None,
@@ -4034,61 +4037,7 @@ impl AssemblyView {
                     self.say_waiting(cx);
                     return;
                 }
-                if let (Some(h), Some(f)) = (self.manip_hover, self.manipulator(cx)) {
-                    let ids = self.manip_targets(cx);
-                    let top = ids[0];
-                    let axes = [f.x(), f.y(), f.z()];
-                    let axis = match h {
-                        ManipHandle::Axis(k) | ManipHandle::Plane(k) => axes[k],
-                        ManipHandle::Ring(k) => axes[ManipHandle::ring_axis(k)],
-                        ManipHandle::Center => self.viewport.read(cx).camera.forward(),
-                    };
-                    let pose = self.result.solved.placement(top).map(|p| placement_to_frame(&p)).unwrap_or_default();
-                    let local = pose.inverse().transform_point(f.origin);
-                    let (start, base) = self.triad_drag_goes_on(h, axis, &ids).unwrap_or_else(|| (ids.iter().filter_map(|id| self.result.solved.placement(*id).map(|p| (*id, p))).collect(), 0.0));
-                    let ring_v0 = if matches!(h, ManipHandle::Ring(_)) { self.ring_vector(*position, f.origin, axis, cx).unwrap_or(DVec3::X) } else { DVec3::ZERO };
-                    // An arrow keeps its grab point on the axis (live manip-feel-1118 m9: the first update reads 0 mm).
-                    let grab0 = match h {
-                        ManipHandle::Plane(_) | ManipHandle::Center => self.ray_plane(*position, f.origin, axis, cx).unwrap_or(f.origin),
-                        ManipHandle::Axis(_) => {
-                            let (o, dir) = self.viewport.read(cx).ray(*position);
-                            f.origin + axis * axis_param(f.origin, axis, o, dir).unwrap_or(0.0)
-                        }
-                        ManipHandle::Ring(_) => DVec3::ZERO,
-                    };
-                    // (Else the box goes when the drag starts: a click on the triad leaves it, live hm1224-asm-triaddrag s20.)
-                    if self.explode_edit {
-                        self.manip_value = None;
-                    }
-                    self.drag = Some(DragState {
-                        top,
-                        press: *position,
-                        pressed_at: std::time::Instant::now(),
-                        started: false,
-                        local,
-                        plane_point: f.origin,
-                        plane_normal: axis,
-                        pending: None,
-                        busy: false,
-                        handle: Some(h),
-                        ids,
-                        start,
-                        ring_v0,
-                        value: base,
-                        base,
-                        grab0,
-                        offset: DVec3::ZERO,
-                        triad_preview: None,
-                        ball_snap: None,
-                        ball_at: None,
-                        explode: self.explode_edit,
-                        nested: None,
-                        solved: None,
-                        origin: self.result.solved.placements.iter().cloned().collect(),
-                        landed: true,
-                        released: false,
-                        no_box: false,
-                    });
+                if self.start_manip_drag(*position, cx) {
                     return;
                 }
                 // An inserted instance being placed: its click places it
@@ -4106,6 +4055,11 @@ impl AssemblyView {
                 if self.snap.is_some() {
                     self.start_snap_drag(*position, cx);
                     return;
+                }
+                // (The ray below knows no triad.)
+                if self.hover.is_none() && self.manipulator(cx).is_some() && self.viewport.read(cx).pick_under_pointer().is_none() {
+                    self.press_unsure = Some(*position);
+                    self.viewport.update(cx, |v, cx| v.pick_press(*position, cx));
                 }
                 // What is under the press, also before the pick buffer's hover caught up (a press right after the
                 // pointer got there: asm-drag-free-part).
@@ -4178,6 +4132,20 @@ impl AssemblyView {
                     no_box: false,
                 });
             }
+            ViewportEvent::PressPick { position, pick } if self.press_unsure == Some(*position) => {
+                self.press_unsure = None;
+                let Some(OverlayPick::Manip(h)) = self.overlay(*pick) else { return };
+                let pressed_at = self.drag.as_ref().map(|d| d.pressed_at);
+                self.manip_hover = Some(h);
+                self.hover = None;
+                if self.start_manip_drag(*position, cx)
+                    && let (Some(d), Some(at)) = (&mut self.drag, pressed_at)
+                {
+                    d.pressed_at = at;
+                }
+                self.refresh_scene(false, cx);
+            }
+            ViewportEvent::ToolDrag { .. } if self.press_unsure.is_some() => {}
             ViewportEvent::ToolDrag { position, .. } => {
                 self.manip_click = None;
                 if self.drag_section(*position, window.modifiers().shift, cx) {
@@ -4276,6 +4244,7 @@ impl AssemblyView {
                 }
             }
             ViewportEvent::ToolUp { modifiers, .. } => {
+                self.press_unsure = None;
                 if self.end_section_drag(window, cx) {
                     return;
                 }
@@ -4485,6 +4454,66 @@ impl AssemblyView {
         let others: Vec<InstanceId> = self.selected_free(cx).into_iter().filter(|id| *id != top).collect();
         let fixed = self.assembly(cx).and_then(|a| a.instance(top)).is_none_or(|i| i.fixed);
         std::iter::once(top).filter(|_| !fixed || others.is_empty()).chain(others.iter().copied()).collect()
+    }
+
+    /// A press on the lit triad handle takes it.
+    fn start_manip_drag(&mut self, position: DVec2, cx: &mut Context<Self>) -> bool {
+        let (Some(h), Some(f)) = (self.manip_hover, self.manipulator(cx)) else { return false };
+        let ids = self.manip_targets(cx);
+        let top = ids[0];
+        let axes = [f.x(), f.y(), f.z()];
+        let axis = match h {
+            ManipHandle::Axis(k) | ManipHandle::Plane(k) => axes[k],
+            ManipHandle::Ring(k) => axes[ManipHandle::ring_axis(k)],
+            ManipHandle::Center => self.viewport.read(cx).camera.forward(),
+        };
+        let pose = self.result.solved.placement(top).map(|p| placement_to_frame(&p)).unwrap_or_default();
+        let local = pose.inverse().transform_point(f.origin);
+        let (start, base) = self.triad_drag_goes_on(h, axis, &ids).unwrap_or_else(|| (ids.iter().filter_map(|id| self.result.solved.placement(*id).map(|p| (*id, p))).collect(), 0.0));
+        let ring_v0 = if matches!(h, ManipHandle::Ring(_)) { self.ring_vector(position, f.origin, axis, cx).unwrap_or(DVec3::X) } else { DVec3::ZERO };
+        // An arrow keeps its grab point on the axis (live manip-feel-1118 m9: the first update reads 0 mm).
+        let grab0 = match h {
+            ManipHandle::Plane(_) | ManipHandle::Center => self.ray_plane(position, f.origin, axis, cx).unwrap_or(f.origin),
+            ManipHandle::Axis(_) => {
+                let (o, dir) = self.viewport.read(cx).ray(position);
+                f.origin + axis * axis_param(f.origin, axis, o, dir).unwrap_or(0.0)
+            }
+            ManipHandle::Ring(_) => DVec3::ZERO,
+        };
+        // (Else the box goes when the drag starts: a click on the triad leaves it, live hm1224-asm-triaddrag s20.)
+        if self.explode_edit {
+            self.manip_value = None;
+        }
+        self.drag = Some(DragState {
+            top,
+            press: position,
+            pressed_at: std::time::Instant::now(),
+            started: false,
+            local,
+            plane_point: f.origin,
+            plane_normal: axis,
+            pending: None,
+            busy: false,
+            handle: Some(h),
+            ids,
+            start,
+            ring_v0,
+            value: base,
+            base,
+            grab0,
+            offset: DVec3::ZERO,
+            triad_preview: None,
+            ball_snap: None,
+            ball_at: None,
+            explode: self.explode_edit,
+            nested: None,
+            solved: None,
+            origin: self.result.solved.placements.iter().cloned().collect(),
+            landed: true,
+            released: false,
+            no_box: false,
+        });
+        true
     }
 
     /// A left-drag from empty space with something selected (live "nav2

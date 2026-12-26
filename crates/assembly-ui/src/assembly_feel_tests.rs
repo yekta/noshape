@@ -3843,6 +3843,37 @@ fn a_triad_arrow_pressed_while_its_frame_is_picked_again_drags(cx: &mut TestAppC
     assert_eq!(cx.update(|cx| view.read(cx).drag.as_ref().and_then(|d| d.handle)), Some(handle), "the arrow is held");
 }
 
+/// A triad arrow pressed the moment the pointer gets there, before anything is lit: the arrow is dragged once the pick at
+/// the press is back, not the part under it, also when the pointer glides in from over the part (TRIAD-PRESS-BEFORE-LIT).
+#[gpui::test]
+fn a_triad_arrow_pressed_before_it_lights_drags(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    let handle = crate::assembly_scene::ManipHandle::Axis(0);
+    for (name, glides) in [("triad-press-before-lit", false), ("triad-press-after-glide", true)] {
+        let (window, view, _, centre) = part_2_picked_as_live(cx, name);
+        let from = cx.update(|cx| view.read(cx).viewport.read(cx).project(view.read(cx).manipulator(cx).expect("a triad").origin).unwrap()) + DVec2::new(50.2, 14.5);
+        let start = if glides { centre + DVec2::new(-60.0, 40.0) } else { from + DVec2::new(-300.0, 200.0) };
+        move_to(cx, window, &view, start);
+        settle(cx, window, &view);
+        assert_eq!(cx.update(|cx| view.read(cx).hover.is_some()), glides, "{name}: over the part or beside it");
+        let way: Vec<DVec2> = if glides { (1..=8).map(|k| start.lerp(from, k as f64 / 8.0)).collect() } else { vec![from] };
+        let [down, on] = [from, from + DVec2::new(40.0, 0.0)].map(|p| at_window(cx, &view, p));
+        for p in way {
+            let p = at_window(cx, &view, p);
+            gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_move(p, None, Modifiers::default());
+        }
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_down(down, MouseButton::Left, Modifiers::default());
+        assert!(cx.update(|cx| view.read(cx).press_unsure.is_some() && view.read(cx).manip_hover.is_none()), "{name}: pressed before the arrow is lit");
+        std::thread::sleep(std::time::Duration::from_millis(60));
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_move(on, Some(MouseButton::Left), Modifiers::default());
+        assert!(!cx.update(|cx| view.read(cx).drag.as_ref().is_some_and(|d| d.started)), "{name}: nothing moves before the answer");
+        wait_until(cx, window, &view, |v, _| v.press_unsure.is_none());
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_move(on, Some(MouseButton::Left), Modifiers::default());
+        assert_eq!(cx.update(|cx| view.read(cx).drag.as_ref().map(|d| (d.handle, d.started))), Some((Some(handle), true)), "{name}: the arrow is dragged");
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_up(on, MouseButton::Left, Modifiers::default());
+    }
+}
+
 /// Live2 hm1225-nohover-a and -b: a press right after a jump of the pointer takes what lies there, never what was lit
 /// before: the part under it is dragged, a mate dialog's connector is the one a hovered click there picks.
 #[gpui::test]

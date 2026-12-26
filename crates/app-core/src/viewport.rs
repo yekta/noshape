@@ -193,6 +193,8 @@ pub enum ViewportEvent {
     BoxSelect { ids: Vec<u32>, modifiers: Modifiers, crossing: bool, rect: (DVec2, DVec2) },
     /// Left-button press/drag/release while a tool captured the pointer.
     ToolDown { position: DVec2, modifiers: Modifiers, click_count: usize },
+    /// What lies at a press, answered after it (`Viewport::pick_press`).
+    PressPick { position: DVec2, pick: Option<u32> },
     ToolDrag { position: DVec2 },
     ToolUp { position: DVec2, modifiers: Modifiers },
     /// Pointer moved (viewport-local logical pixels), for tool previews.
@@ -235,6 +237,8 @@ enum PickPurpose {
     /// `order`: the click's place among clicks, answered in it.
     Click { position: DVec2, modifiers: Modifiers, click_count: usize, order: u64 },
     ContextMenu { position: DVec2, window_position: Point<Pixels> },
+    /// A tool's press on what isn't known yet.
+    Press { position: DVec2 },
     Box { a: DVec2, b: DVec2, crossing: bool, modifiers: Modifiers },
     /// Visible-depth samples for the rotate centre (nothing under the cursor).
     DepthPivot,
@@ -1934,7 +1938,7 @@ impl Viewport {
             }
         };
         let current = epoch == self.pick_epoch;
-        let click = matches!(purpose, PickPurpose::Click { .. } | PickPurpose::ContextMenu { .. });
+        let click = matches!(purpose, PickPurpose::Click { .. } | PickPurpose::ContextMenu { .. } | PickPurpose::Press { .. });
         let retry_failed = click && buf.is_none() && self.click_pick_failures < CLICK_PICK_RETRIES;
         if click {
             self.click_pick_failures = if retry_failed { self.click_pick_failures + 1 } else { 0 };
@@ -1952,7 +1956,7 @@ impl Viewport {
         // A click's ids read through tables of a scene or view it wasn't drawn in take something else (a plane): asked
         // again in the current one. A failed pick (no frame for the target yet, a lost readback) is asked again after
         // the next frame, never answered as a click on nothing.
-        if let PickPurpose::Click { position, .. } | PickPurpose::ContextMenu { position, .. } = &purpose
+        if let PickPurpose::Click { position, .. } | PickPurpose::ContextMenu { position, .. } | PickPurpose::Press { position } = &purpose
             && (layout_epoch != self.pick_layout_epoch || self.frame_behind() || retry_failed)
         {
             let p = *position;
@@ -2030,6 +2034,10 @@ impl Viewport {
             PickPurpose::ContextMenu { position, window_position } => {
                 let pick = pick_in(&buf, position);
                 cx.emit(ViewportEvent::ContextMenu { pick, position: window_position });
+            }
+            PickPurpose::Press { position } => {
+                let pick = pick_in(&buf, position);
+                cx.emit(ViewportEvent::PressPick { position, pick });
             }
             PickPurpose::Box { a, b, crossing, modifiers } => {
                 let ids = match &buf {
@@ -3399,6 +3407,15 @@ impl Viewport {
             _ => {}
         }
         cx.notify();
+    }
+
+    /// Asks what lies at a tool's press the hover's pick hasn't reached yet; `PressPick` answers.
+    pub fn pick_press(&mut self, p: DVec2, cx: &mut Context<Self>) {
+        if self.frame_behind() {
+            return self.pick_after_frame(p, PickPurpose::Press { position: p }, cx);
+        }
+        let (x, y) = self.device_px(p);
+        self.request_pick(PickRect::around(x, y, PICK_HALF), PickPurpose::Press { position: p });
     }
 
     /// A click (left button, or a one-finger tap) at a viewport point; also a tool's press that didn't drag, handed back
