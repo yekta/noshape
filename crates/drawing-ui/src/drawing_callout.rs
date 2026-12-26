@@ -617,7 +617,7 @@ impl DrawingEditor {
                         .map(noshape_ui::page_notice)
                         .text_size(px(12.))
                         .child("Select BOM instances")
-                        .child(Button::new("stack-bom-done").label("Done").small().on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                        .child(Button::new("stack-bom-done").label("Done").small().h(noshape_ui::sm(24.)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                             if let Some(d) = &mut this.stack_dlg {
                                 d.from_bom = false;
                             }

@@ -738,6 +738,7 @@ impl DrawingEditor {
                             .label("Done")
                             .primary()
                             .small()
+                            .h(noshape_ui::md(24.))
                             .disabled(ready.is_none())
                             .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                                 if let Some(t) = ready.clone() {

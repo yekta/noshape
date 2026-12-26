@@ -145,8 +145,8 @@ impl DrawingEditor {
                         .joined()
                         .gap_2()
                         .justify_end()
-                        .child(Button::new("dr-panel-cancel").label("Cancel").ghost().small().on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.cancel_panel(cx))))
-                        .child(Button::new("dr-panel-ok").label("OK").primary().small().on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.apply_panel(cx)))),
+                        .child(Button::new("dr-panel-cancel").label("Cancel").ghost().small().h(noshape_ui::md(24.)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.cancel_panel(cx))))
+                        .child(Button::new("dr-panel-ok").label("OK").primary().small().h(noshape_ui::md(24.)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.apply_panel(cx)))),
                 ))
                 .into_any_element(),
         )

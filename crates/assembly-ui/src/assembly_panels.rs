@@ -3144,7 +3144,7 @@ impl AssemblyView {
                 .flex_1()
                 .gap_1()
                 .child(div().flex_1().child(Input::new(st).xsmall()))
-                .child(Button::new("rename-ok").icon(Icon::empty().path(icon_path("check"))).primary().xsmall().on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.commit_rename(cx))))
+                .child(Button::new("rename-ok").icon(Icon::empty().path(icon_path("check"))).primary().xsmall().map(|b| noshape_ui::icon_square(b, 20., 20.)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.commit_rename(cx))))
                 .into_any_element(),
         )
     }

@@ -8350,7 +8350,7 @@ impl PartStudioView {
                     .border_color(pal.border_strong)
                     .shadow_lg()
                     .map(noshape_ui::page_menu)
-                    .child(Button::new("sk-pattern-edit").label("Edit pattern").ghost().xsmall().w_full().justify_start().on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                    .child(Button::new("sk-pattern-edit").label("Edit pattern").ghost().xsmall().w_full().justify_start().map(noshape_ui::menu_button).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                         if let Some(ui) = this.ui_mut() {
                             ui.pattern_menu = None;
                         }
