@@ -346,7 +346,8 @@ impl Player {
             }
             "move" if s["rel_px"].is_array() => {
                 let to = pair(&live["atExact"]).or_else(|| pair(&live["at"])).ok_or("a move without its pixels")?;
-                self.glide(cx, to, to, live["moves"].as_u64().map(|n| n as usize), &gaps, Modifiers::default());
+                // (The browser's pointer events carry whole pixels: a line dragged to 1195.5, 462.75 ends at 1195, 462.)
+                self.glide(cx, (to.0.floor(), to.1.floor()), to, live["moves"].as_u64().map(|n| n as usize), &gaps, Modifiers::default());
             }
             "move" if on.get("sketch_point").is_some() => {
                 let (at, to) = self.target(cx, on, live).ok_or(format!("{what} {on}"))?;
@@ -917,11 +918,12 @@ fn a_stall_as_a_drag_starts_keeps_the_next_click(cx: &mut TestAppContext) {
 /// row, which takes its row neighbour's level (s73's nothing from the circle above it, three circles old). ue470 s102: a
 /// chain closed level onto the block's edge it started on is HORIZONTAL and on the edge. sketch-dim-ellipse-axes s18: a
 /// Dimension tried from an ellipse to a plane and escaped leaves nothing the next one could take for the ellipse.
+/// sk28-trim-drag-through-undo s24: a line started 4 px above the tile of the line the pointer came over is drawn.
 #[gpui::test]
 fn a_takes_clicks_give_lives_constraints(cx: &mut TestAppContext) {
     let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/ui-parity");
     let starts: Value = serde_json::from_str(&std::fs::read_to_string(dir.join("starts.json")).unwrap()).unwrap();
-    for (take, at) in [("hm1217-dimreach-c1--t1", &[58, 66, 70, 74, 78][..]), ("ue470-delete-right-redraw", &[96, 99, 102]), ("sketch-dim-ellipse-axes", &[17, 18, 19])] {
+    for (take, at) in [("hm1217-dimreach-c1--t1", &[58, 66, 70, 74, 78][..]), ("ue470-delete-right-redraw", &[96, 99, 102]), ("sketch-dim-ellipse-axes", &[17, 18, 19]), ("sk28-trim-drag-through-undo", &[12, 18, 24])] {
         let read = |f: String| -> Value { serde_json::from_str(&std::fs::read_to_string(dir.join(f)).unwrap()).unwrap() };
         let mut scenario = read(format!("{take}.json"));
         scenario["steps"].as_array_mut().unwrap().truncate(at[at.len() - 1]);

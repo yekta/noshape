@@ -31308,7 +31308,7 @@ mod tests {
     }
 
     /// Live sk28-trim-drag-through-undo s24: a line drawn across three level lines whose middles lie a third of a pixel
-    /// apart, its start plumb with one middle and its end with another, is drawn.
+    /// apart, its start plumb with one middle and its end with another, is drawn, Perpendicular to the one it started by.
     #[test]
     fn a_line_from_under_one_middle_to_over_another_is_drawn() {
         let (mut ed, mut d) = editor(Tool::Select);
@@ -31335,6 +31335,7 @@ mod tests {
         let kinds: Vec<_> = d.sketch.constraints().skip(before).map(|c| c.kind.clone()).collect();
         let lines = d.sketch.entities().filter(|e| e.kind() == EntityKind::Line).count();
         assert_eq!(lines, 4, "{snap:?} {kinds:?}");
+        assert!(kinds.iter().any(|k| matches!(k, ConstraintKind::Perpendicular { .. })), "{snap:?} {kinds:?}");
     }
 
     /// Live2 hm1217-midorg-b s38 (2 takes): with a point on the Origin (coincident with it) rested on, a walk along its
