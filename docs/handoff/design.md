@@ -1,17 +1,26 @@
-# design: current state (2026-12-26 18:49 UTC)
+# design: current state (2026-12-26 19:27 UTC)
 
-## STATE 18:49 UTC (wins over everything below)
+## STATE 19:27 UTC (wins over everything below)
 
-- **FIRST: qa's P1 NEW-LOOK-RAIL-MOVES-UNDER-POINTER** (new look; not begun). Cause confirmed: `toolbar_over_rail()` (app/src/workspace.rs:2277) has `!left_panel_open()`, so `rail_column` (ui/src/shell.rs:122) loses its `pt(toolbar)` for every left panel (tab manager, history, drafts, doc panel). Fix on `agent/design-open`: the toolbar runs over the rail AND the panel (`toolbar_slot`'s negative margin also takes PANEL_WIDTH, `toolbar_room` = whole window), the panel starts below the toolbar like the rail; so neither rail nor toolbar moves. Pages without a toolbar stay as they are. Test: each panel opened and closed, light and dark, no rail button's bounds change. Name the commit to qa when it lands.
-- **Lead's order (18:4x)**: 1. measuring + 200 % pictures of the split button and corners, clippy, ui tests, queue by 22:00 for 05:00 if green; send the count left and the crops' paths. 2. heights: only rows, buttons, fields: DONE below. 3. look's three: DONE by look. 4. then the typed-in values, most-seen screens first.
-- **Screens are on main** (`cd9c41bf`); look told in note-design-to-look.txt (18:50). To delete by exact name: vibe2 `~/agents/design-ui`. **Look switch `366f09fc`** is being tested by the queue.
-- **Points 2 and 3 = `1259e3bf07`** (`agent/design-open` = parked/design-open, worktree design-ui): `28e2a18dd5` plus a heights.py that counts items only (no change to the app; the built `ringop` still fits). Waiting: units `design-swop` and `design-opic` on spark (behind core's model test since 18:24), ymini `op1.log` (third in the queue).
-  Then: count of popups against 57 before, crops of op-split and op-menu-hover, Classic compare, full tests (`after.sh`), rebase, land.sh.
-- **Heights**: 106 places were mostly signs, links and pick lists. With NOT_ITEMS in heights.py 12 are left of 2,051 kinds: 6 of mine, all fixed (dialog Close 34, Notes' Apply and Cancel 21, custom table's Done 21, workspace unit groups 23; the new measuring must show it), 6 look's (version graph 44, obsolete tiles 37, a document's name 21, change graph's names 21; in the note).
-- **look's three** (S toolbar in dark, compare slider, mouse table): fixed by look in `68a99a750b` (agent/look-pages), look lands them.
-- **Typed looks = `67bfdc9c00`** (`agent/design-typed` = parked/design-after2, on `1259e3bf07`), NOT compiled. New: `crates/ui/src/quick.rs`, the S toolbar as one part in all three studios (a drawing's wrapped at four a row in the new look; test `the_s_toolbars_tools_stand_five_to_a_row`; Classic's sizes kept: 175x62 test in sketch_ui_tests); vs-title, cm-auto, notes' links on the five sizes. Guard 2,026. ymini2's waiting copy (unit `design-typed`, `dt1.log`) has it up to `ddc3abc334`; sync `git diff --name-only ddc3abc334 HEAD` if it still waits.
-  Meeting look-pages in behaviors.rs `render_mini_toolbar`: keep mine, with look's `form_ground` line dropped (quick_bar fills).
-- Next in the typed values: sketch.rs 89, workspace.rs 63, select_item.rs, drawing_drawprops.rs 44, assembly_view.rs 42; `app/src/ui_script.rs` (32) is no look: a named rule.
+- **Lead's order (19:1x)**: 1. qa's P1 (rail), queue by 22:00. 2. sort the 84 surfaces; `28e2a18dd5` lands with 1 if none comes from it. 3. the 200 % pictures (opic) of split
+  buttons and worst corners: look, send the paths. 4. the real ones of the 84, drawings first; then the typed-in values.
+- **To land: `ed30697a6d`** (`agent/design-open` = parked/design-open, worktree design-ui) = rail fix + `28e2a18dd5` + heights.py. NEW-LOOK-RAIL-MOVES-UNDER-POINTER: the toolbar
+  runs over the rail and its open panel, which starts below it (`rail_top()`, `toolbar_slot`, `toolbar_room` in ui/src/shell.rs; `toolbar_over_rail` in workspace.rs).
+  Test: `workspace_tests::opening_a_left_panel_moves_no_rail_button`. NOT compiled yet. RUNNING: unit `design-rail` (ymini: clippy, that test, all ui crates', the app's and ops' tests)
+  -> `/root/design-scratch/da2.log`, `rail.out`; unit `design-ringop` (the app on spark, waits behind core-foot's build) -> `ringop.log`. opic (waiting too) takes whichever ringop is there.
+  Green: rail in the app's pictures (light and dark, history open), Classic compare, rebase on main (the switch `366f09fc` below it is still in its tests: land after it), land.sh by
+  22:00; name the commit to qa when it lands (also the dark menu's hover and the filled split button).
+- **The 84**: none comes from this commit. popups.py now leaves out rows behind the surface, scrolled out of a list or cut by it, signs under 28 px, a table's edge-to-edge rows, and
+  counts a surface's 1 px line. Same yardstick: 36 surfaces before, **22 now** (spark `~/tmp/design/pop-heights.txt`). Fixed in code on design-typed: chooser's Import…, Sheet properties'
+  template and link buttons, relation's last row, mate dialog's foot icons (28 -> 32). Not real: drawing's Measure button behind the Styles / MBD panel, notes' 20 px sign.
+  Left, mine: chooser's list without Import (1 px under its last row, drw-cut-list-table-properties), inspection's second select 2 px too far right (`cell(166.)`), `vs-insert-all-help`
+  (12 around 8 + 2) and its button pair, performance panel's rows (1 px), custom toolbar's popup (0), camera panel's menu (1), graphics preferences' Reset (2).
+  Look's: Documents page, FeatureScript notices' header, history's header buttons (32 at 2).
+- **Typed looks = `8f259ef328`** (`agent/design-typed` = parked/design-after2, on `ed30697a6d`), NOT compiled; unit `design-typed` (ymini2) waits with an older copy -> `dt1.log`, `dt1.out`.
+  `quick.rs` = the S toolbar in all three studios; over look's `68a99a750b` keep mine without look's `form_ground` line. Next: sketch.rs 89, workspace.rs 63, select_item.rs,
+  drawing_drawprops.rs 44, assembly_view.rs 42; `app/src/ui_script.rs` (32) is no look: a named rule.
+- **Screens** on main (`cd9c41bf`): delete vibe2 `~/agents/design-ui` by exact name. **Look switch `366f09fc`**: in its tests, nothing red.
+- look's three (S toolbar in dark, compare slider, mouse table) land with look's `68a99a750b`.
 
 ## STATE 18:35 UTC (what the part above doesn't change still holds)
 - **Lead's order of ~17:53 (newest)**: Preferences pictures approved. 1. queue the look switch right behind the screens, by 22:00 for the 05:00 cut: DONE. 2. split buttons
