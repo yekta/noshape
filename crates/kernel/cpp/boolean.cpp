@@ -16389,8 +16389,20 @@ OpOut op_enclose(const OcShapeList& shapes)
   if (shapes.items.empty())
     fail_invalid("enclose needs shapes");
   check_all(shapes.items, "enclose input");
+  // MakerVolume adds curves to its input's edges: it works on one copy of all the shapes (what they share stays shared).
+  BRep_Builder    B;
+  TopoDS_Compound all;
+  B.MakeCompound(all);
+  for (const TopoDS_Shape& s : shapes.items)
+    B.Add(all, s);
+  BRepBuilderAPI_Copy       copied(all, false, false);
+  std::vector<TopoDS_Shape> own;
+  for (TopoDS_Iterator it(copied.Shape()); it.More(); it.Next())
+    own.push_back(it.Value());
+  if (own.size() != shapes.items.size())
+    fail_op("enclose failed: its input couldn't be copied");
   BOPAlgo_MakerVolume mv;
-  mv.SetArguments(to_list(shapes.items));
+  mv.SetArguments(to_list(own));
   mv.SetIntersect(true);
   mv.SetRunParallel(bop_parallel());
   mv.Perform();
@@ -16402,8 +16414,8 @@ OpOut op_enclose(const OcShapeList& shapes)
     ++n;
   if (n == 0)
     fail_op("selections do not enclose a region");
-  HHist hist = new BRepTools_History(to_list(shapes.items), mv);
-  return make_result(shapes.items, res, hist.get());
+  HHist hist = new BRepTools_History(to_list(own), mv);
+  return make_result(own, res, hist.get());
 }
 
 static gp_Trsf trsf_of(rust::Slice<const double> m)
