@@ -767,10 +767,19 @@ fn play(cx: &mut TestAppContext, start: Option<Value>, take: &Value, live: &Valu
                 Some((c, pl)) => {
                     command |= c;
                     plane = plane.or(pl);
+                    // (A part the player couldn't build: what differs from here on isn't the sketch's.)
+                    let parts = live["state"]["parts"].as_array().map_or(0, Vec::len);
+                    let ours = view.read_with(cx, |v, _| v.display.bodies.len());
                     if command && let Some(pl) = plane.clone() {
-                        sketch_on(cx, window, &view, pl);
+                        if ours < parts {
+                            Err(format!("{ours} parts, {parts} in live, as the sketch opens"))
+                        } else {
+                            sketch_on(cx, window, &view, pl);
+                            Ok(())
+                        }
+                    } else {
+                        Ok(())
                     }
-                    Ok(())
                 }
                 None => Err(format!("before the sketch: {s}")),
             }
