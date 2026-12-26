@@ -205,6 +205,30 @@ fn tools_cut_off(cx: &mut TestAppContext, window: AnyWindowHandle, from: usize, 
 }
 
 #[gpui::test]
+fn a_tall_dialog_ends_above_the_tab_bar(cx: &mut TestAppContext) {
+    if !in_theme("a_tall_dialog_ends_above_the_tab_bar") {
+        return;
+    }
+    let (window, view, _, _) = block_part(cx, "new-look-tall-dialog");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("hole", w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let end = |cx: &mut TestAppContext, height: f32| {
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_resize(gpui_kit::size(px(1280.), px(height)));
+        draw(cx, window);
+        draw(cx, window);
+        gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("feature-dialog").expect("the Hole dialog").bottom()
+    };
+    let whole = end(cx, 1400.);
+    let room = whole - px(100.);
+    let low = f32::from(room) + noshape_ui::t().shell.tabs;
+    assert_eq!(end(cx, low).round(), room.round(), "a window 100 px too low for the dialog cuts it above the tabs");
+    behaviors::set_feature_dialog_pos(point(px(300.), px(3.)));
+    let moved = end(cx, low);
+    behaviors::reset_feature_dialog_pos();
+    assert!(moved <= room + px(3.5), "dragged aside it is as tall: to {moved:?} of {room:?}");
+}
+
+#[gpui::test]
 fn every_box_of_the_part_studio_stands_on_the_scale(cx: &mut TestAppContext) {
     if !in_theme("every_box_of_the_part_studio_stands_on_the_scale") {
         return;

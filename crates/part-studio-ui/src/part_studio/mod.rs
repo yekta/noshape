@@ -8667,16 +8667,12 @@ impl PartStudioView {
         // Live (shortcuts-sk-1118): a Section view dialog over a sketch greys the sketch dialog.
         let greyed = self.sketch.is_some() && self.ui.section_dialog.is_some();
         let d = div()
-            .absolute()
-            .left(left)
-            .top(top)
             .child(e.dialog.clone())
             .when(greyed, |d| d.opacity(noshape_ui::greyed(0.4)).child(div().id("dialog-greyed").absolute().inset_0().occlude()))
             .child(canvas(move |b, _, _| size.set(b.size), |_, _, _, _| {}).absolute().inset_0());
         // An in-feature mate connector's editor sits right of it, level with it (live 1851: 467 vs the Hole's 246).
-        let nested = self.ui.sub_dialog.as_ref().map(|(n, _)| div().absolute().left(left + px(noshape_ui::t().form.width + noshape_ui::t().size.border)).top(top).child(n.clone()));
-        // (A zero-size anchor: nothing between the dialogs covers the graphics.)
-        Some(div().absolute().top_0().left_0().size_0().child(d).children(nested).into_any_element())
+        let nested = self.ui.sub_dialog.as_ref().map(|(n, _)| noshape_ui::form_held(div().child(n.clone()), left + px(noshape_ui::t().form.width + noshape_ui::t().size.border), top));
+        Some(noshape_ui::form_layer().child(noshape_ui::form_held(d, left, top)).children(nested).into_any_element())
     }
 
     /// What is drawn over the feature dialog.
@@ -10017,7 +10013,7 @@ impl Render for PartStudioView {
                             .on_drag_move(cx.listener(|this, e: &DragMoveEvent<crate::feature_dialog::DialogMove>, _, cx| {
                                 let grab = *e.drag(cx).0.lock();
                                 let p = e.event.position - e.bounds.origin - grab;
-                                behaviors::set_feature_dialog_pos(behaviors::place_feature_dialog(point(p.x, p.y), this.ui.dialog_size.get(), e.bounds.size));
+                                behaviors::set_feature_dialog_pos(behaviors::place_feature_dialog(point(p.x, p.y), this.ui.dialog_size.get(), size(e.bounds.size.width, e.bounds.size.height - noshape_ui::form_end())));
                                 cx.notify();
                             }))
                             .on_drop(cx.listener(|_, _: &crate::feature_dialog::DialogMove, _, cx| behaviors::save_feature_dialog_pos(cx)))
