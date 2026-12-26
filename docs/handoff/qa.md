@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-26 14:31)
+# QA handoff (agent qa; current state only, updated 2026-12-26 14:47)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,30 +7,31 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (2026-12-26 14:31 UTC)
+## RESUME HERE (2026-12-26 14:47 UTC)
 
 **GO for v0.4.117 given to the lead at 14:29** (main 7aa7d5f6fd, release branch 615040850f, CI 51943602575 green on all three systems); pinned in compat/cut-pin. Numbers: /root/qa-scratch/compat/verdict117-draft.txt; mustA's 42 misses with cause and ticket: compat/mustA-misses.txt. On waking: `date -u`, `tail -n +3390 /tmp/lead/qa-alerts | cut -c1-300`; bin/wait5.sh runs in the background (one at a time; start it again when it has fired).
 
-**v0.4.117's release build has been running since 14:29 (tag on 615040850f) and publishes by itself at about 17:15. Send the lead one line by 16:45: "publish" or "stop"; anything worse than v0.4.116 at once.** Still needed for it: patches and mustB.
+**v0.4.117's release build has been running since 14:29 (tag on 615040850f) and publishes by itself at about 17:15. Send the lead one line by 16:45: "publish" or "stop"; anything worse than v0.4.116 at once.** Still needed for it: mustB, and the Windows crash question below.
 | what | where | result |
 |---|---|---|
 | compat against v0.4.116: DONE 14:29, user, ticket, own and corpus documents all the same, NETSTORE 7/7 (hat15 differs from v0.4.43 as in earlier releases) | | compat/7aa7d5f6.txt |
 | app opens documents saved by v0.4.115: DONE 14:29, 12 of 12 the same | | compat/7aa7d5f6-reopenapp.txt |
-| patches: next on vibe2, after bool's Shell check | unit qa-patches-7aa7d5f6, 1798289332760628343.4078058 | compat/7aa7d5f6-patches.txt |
+| patches: DONE 14:30, clean (16 Boundary surfaces, 0 to look at) | | compat/7aa7d5f6-patches.txt |
 | mustB: after skasm's first play, no builds in between, about 15:25 to 16:45 | unit qa-b11takes, spark ...516264, ...516530 | suites/main1224/deffe82b-mustB.txt |
-| hm1225-drw-breakdrag t2 on v0.4.116: DONE, v0.4.117 is better (23 states); hm1224-thinmass t2 may still be playing, it holds nothing | unit qa-five, spark takes-deffe82b-on116-five | threeway.py, from spark takes-deffe82b-mustA/src |
+| hm1225-drw-breakdrag t2 and hm1224-thinmass t2 on v0.4.116: DONE, v0.4.117 is better (23 states) and the same | | threeway.py, from spark takes-deffe82b-mustA/src |
+| **Windows: v0.4.116 opened after its update from v0.4.115, drew the part and was gone about 4 s later, in 1 of 5 filmed updates** (run 51962217439; Mac and Linux 5 of 5). Cause not known; the lead was told at 14:46. Running: many starts with crash dumps, plain (GitHub run 51963119407) and as after an update (51963269881), v0.4.115 and v0.4.116, 75 each. v0.4.117 the same way once its Windows installer is in the release run's artifacts | branch parked/qa-win-starts, tmp-em/ws | "STARTS" lines in the logs, dumps in the artifacts |
 Later: triad and edge checks (qa-takes-7aa7d5f6), verify116b (qa-verify116b).
 
 **Accepted for v0.4.117:** hm1225-holdstart t2 s124 and s208 lost; two slower Move faces in c2-impeller-loft and its copy; the exempt fillet picks; the release-note line "Move face now reports an error where it used to leave an empty or broken part".
 
 **Next, in this order**
 1. Read the results above as they come. mustB: `bash bin/cmpnow.sh deffe82b mustB`, bin/twoway.py for each miss.
-2. **My Mac scripts (lead 14:21):** each run sets its own settings and documents folder under ~/noshape-host and stops with an error if either is missing. At 14:10 a relative path put three test files into the user's Documents/noshape on ymini2 for a minute; removed. That folder is never touched again: full paths, HOME=/Users/yekta/noshape-host.
-3. hm1225-drw-breakdrag t1/t2: the take names the second break line as our app counts it (TAKE-BREAK-LINE-INDEX).
-4. Tickets still to file: sketch-hover-over-d s110 (P3, skasm: a loose construction line stretched in an unsolvable sketch; v0.4.116 the same), hm1225-corner-cha s184 (P3, psui: tooltip again on the button just clicked).
+2. Mac scripts: DONE. ~/noshape-host/qaenv.sh on both Macs sets our own settings and documents folders (~/noshape-host/qa-home) and stops the run if one is missing; nscli.py does the same by itself on a Mac. A new Mac script sources it right after env.sh.
+3. The break line take is corrected and two tickets are written (SKETCH-UNSOLVABLE-LINE-STRETCHED, TOOLTIP-AGAIN-AFTER-CLICK), with the film for the update check: queued to land at 14:45 as cf0dee5d.
+4. Play hm1225-drw-breakdrag t1/t2 again, with point 5's takes.
 5. v0.4.116 not played yet: corner-cha, holecall-*, edgebox2, mfoff, mfslab. After publishing: `bash bin/cmpold116.sh deffe82bc7d957fe1602b6be3768e7d84f24bf88 mustA` plays every miss there (tell the lead its ticket).
-6. Classic comparison: hide or fix the "Modified" clock times (docs-import-modal-options, ver-restore-keep-cards); after v0.4.117 is out v0.4.116's app is the baseline (vibe2 has only mainfb6ed549 now).
-7. **After publishing:** installs and updates on three systems with a part and a drawing, on Windows, Mac and Linux, with recordings, the in-app update from v0.4.115 and from v0.4.116; tooltip films on the published app (`bin/tipab.sh`, here, with nothing else running on vibe); relcheck; bin/rel0116.sh as the model for the baselines.
+6. Classic comparison: DONE. `bin/lookv4.sh <sha>` compares with v0.4.117 (app main7aa7d5f6, pictures vibe2 ~/keep/qa/look-0.4.117, taken from today's run) and leaves out clock times and system details (suites/oldlook/hostv4.py MASKS), counting what it left out.
+7. **After publishing:** unit qa-rel0117 (bin/rel0117.sh) waits for the release run, reads its checks, then films the updates from v0.4.115 and v0.4.116 and v0.4.117's own install on Windows, Mac and Linux with a part and a drawing (films in compat/rel-0.4.117-evidence/films), then makes the baseline. By hand: tooltip films on the published app (`bin/tipab.sh`, here, with nothing else running on vibe), relcheck.
 8. **For the 05:00 cut of 12-27, on v0.4.117 and the new version:** holdstart t2, slowplane t1 (about 10 minutes a play), tieend t1/t2, unturned2 t1/t2, construction-states and dimension-states (SKETCH-SECOND-LINE-END-NOT-TIED). Also core's rail fix (the rail (-100, 0.0036, 3.1922) out: 61 faces) and MOVE-FACE-SESSION, psui's next3, design's screens, b12. OCCT patch 0048 is on all hosts since 14:27: a like-for-like build of v0.4.117 or older takes `.pre0048`.
 9. Worktree qa-bisect: delete it here (2 GB) and on vibe2 (~/agents/qa-bisect, 7 GB) once v0.4.117 is out. Arm qa-nightly for 12-27; `systemd-run --unit qa-compat-loop … bin/compat-loop3.sh 0.4.117`; baseC again (`sparktakes.sh 7d4b8303 main479a8b79 baseC suites/main1224/baseC.list 1`, then first114.py); spark's loopall.sh and loopplay.sh back from their -real.sh. vibe2 ~/keep/qa/apps/rel0.4.115 and rel0415 go after the reopen check; /root/qa-scratch/rel0415 and /root/qa-scratch/pull here.
 
