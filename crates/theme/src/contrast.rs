@@ -100,6 +100,13 @@ pub fn shortfalls(t: &Theme) -> Vec<Shortfall> {
     for (name, handle) in [("idle", &v.handle.idle), ("quiet", &v.handle.quiet), ("hovered", &v.handle.hovered), ("dragged", &v.handle.dragged)] {
         check(&format!("view3d.handle.{name}.outline"), handle.outline, "view3d.background", bg, GRAPHIC);
     }
+    for (name, axis) in [("x", v.axis.x), ("y", v.axis.y), ("z", v.axis.z)] {
+        check(&format!("view3d.axis.{name}"), axis, "view3d.background", bg, GRAPHIC);
+    }
+    let sign = &v.mate;
+    for (name, fill) in [("paper", sign.paper), ("fill", sign.fill), ("inactive", sign.inactive), ("hover", sign.hover), ("selected", sign.selected), ("hover-on-selected", sign.hover_on_selected)] {
+        check("view3d.mate.ink", sign.ink, &format!("view3d.mate.{name}"), fill, GRAPHIC);
+    }
     let sheet = &v.sheet;
     for (name, mark) in [
         ("hover", sheet.hover),
