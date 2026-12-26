@@ -530,7 +530,12 @@ impl Render for UpdatesPrefsView {
                             cx.notify();
                         })),
                 )
-                .child(div().pl(noshape_ui::under_name(16., 14., 8.)).pt(noshape_ui::room(2.)).text_size(noshape_ui::text_step(12.)).text_color(gpui_kit::rgb_static(if noshape_scene::palette::is_dark() { 0xbbbbbb } else { 0x777777 })).map(noshape_ui::page_note).child(tr("A banner says when an update is ready; it is installed when you restart Noshape."))),
+                .child(div().pl(noshape_ui::under_name(16., 14., 8.)).pt(noshape_ui::room(2.)).text_size(noshape_ui::text_step(12.)).text_color(note_grey()).map(noshape_ui::page_note).child(tr("A banner says when an update is ready; it is installed when you restart Noshape."))),
         )
     }
+}
+
+/// Classic's grey of a note under a setting.
+pub(crate) fn note_grey() -> gpui_kit::Rgba {
+    gpui_kit::rgb_static(if noshape_scene::palette::is_dark() { 0xbbbbbb } else { 0x777777 })
 }
