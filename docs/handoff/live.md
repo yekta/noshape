@@ -1,4 +1,4 @@
-# live handoff (2026-12-26 14:45 UTC): RESUME HERE
+# live handoff (2026-12-26 16:15 UTC): RESUME HERE
 
 There is one live agent now (thread name "live (live2)"). This file: what is done today and what comes next. How to run the lanes, the
 rules in force and settled questions: docs/handoff/live2.md. Older text of this file: docs/handoff/archive/live.md.
@@ -9,16 +9,16 @@ Next section. Now: second takes as they come, each posted to who waits for it; a
 Tabs: delete only a tab my own void take created and named in its file. Kept in the REST scratch document: "live2 corners t1", "live2 corners t2" (never delete), "live2 L corner ...", "live2 uvflat ...", "live2 floor t1/t2", "live2 tilt try/t1 to t6", "live2 wide round t1/t2", "live2 blade t1/t2", "live2 narrow rims t1/t2". In L4's document "start hole-plate Copy 1" (e20ed0eebb3f1ecaaa7a1625) and perhaps "Part 1 Drawing 1 (4)" are left: the drawing can't be told from the four that stay.
 After a drag that may do nothing, never send Ctrl+Z blindly. A declined call: skip that one action, name it, carry on. Queue finished takes to land as they come.
 
-## The lead's order of 13:41: skasm's slow value (done), psui's next6 takes (done), then partners tied only by Parallel or Perpendicular for b12 (23:00); skasm's P1 of 14:35 after those
+## The lead's order of 13:41 (slow value and next6 done; tied partners for b12 run now), 15:36 (partner before, at, past the free end: tie-parpast), then the requests below
 - 1. SHELL-SETBACK-RIM and SHELL-WAVY-END-TIGHT answered to bool (two runs each; scripts c433/rimshell.js, wavy.js, reader rimrd.py; data live/bool/shell-setback-rim-1226, shell-wavy-end-1226).
 - 2. core's three answered; Move face Rotate confirmed in the UI (09:08, final: OK only below 90 degrees either way). hm1226-pocket-fillets t1 (L4; c433/pocketui.py) looks at the two pocket fillets again. The four-edge corner: live refuses all, nothing to take.
 - 3. REQUESTS.md: nothing open but the parked sheet-metal row 6572; the 51 rows never ticked were answered, now ticked.
-- **REST: open again since 12:00 (12-26)**; at most one script every ~4 minutes, 650 ms between calls, stop at the first 429/503 and leave it until tomorrow. Nothing queued.
+- **REST: open**; at most one script every ~4 minutes, 650 ms between calls, stop at the first 429/503 and leave it until tomorrow. Nothing queued but the few body.js reads in lowwall t2 and mfslab-deep t2 (they write to l24/keep; that folder must exist).
 - REST tabs left in the scratch document: "live2 rim t1/t2", "live2 wavy t1/t2" (and one failed "live2 wavy t1"), "live2 stepcorner t2" (8b40d278b7b9a98caf746de5). New scripts on ps-head.js delete their own tab.
 
-## On the lanes (14:45; l24 = /root/live2-scratch/l24, order in c420/L2.q and L4.q, running take in .q.now)
-- **L2:** tilemargin-on t1 (running; no longer urgent), tie-parfree t1, tie-paron t1, secondend t1 t2, valueslow2 t2, mfslab-deep t1, horord t1, tie-par t2s, menukeys t1, balloonsel t2, mfslab-deep t2, horord t2, nine lprof t2, ptvert, par3g, the re- takes; `python3 c430/qed.py 2 show`.
-- **L4:** tie-perpon t1 (running), strip-region t1, strip-face t1, lowwall t1, tie-perp t2s, bompeek t1, chafree t1, chadrag t2, chafree t2, projnext t2, the re- takes, edgeback/edgetop t2, symdrag, linedrag. Not queued yet: t2 of strip-region, strip-face, lowwall (queue after reading t1).
+## On the lanes (16:15; l24 = /root/live2-scratch/l24, order in c420/L2.q and L4.q, running take in .q.now)
+- **L2:** tie-parpast t1 (running), secondend t2, tie-perpadd t1, tie-parfree t2, tie-paron t2, tie-pardist t2, tie-parpast t2, valueslow2 t2, horord t1, menukeys t1, balloonsel t2, horord t2, nine lprof t2, ptvert3 t1, ptvert, ptvert2, par3g, the hm1226-re- takes, np135, sectend, hm1225-re-, slottiles2, dragcancel, orddrag5, tilemargin t2s.
+- **L4:** strip-region t2 (next), strip-faceoff t1, strip-face t2, lowwall t2, strip-face2 t1, strip-face3 t1, tie-perpfree t2, tie-perpon t2, mfslab-deep t2, bompeek t1, both used22 re-takes, chafree t1, chadrag t2, chafree t2, projnext t2, the re- takes, edgeback/edgetop t2, symdrag, linedrag. Not queued yet: t2 of strip-faceoff, -face2, -face3.
 - A `burst` drag needs `to` = the press target plus `dpx`; it doesn't know `rel_px` ("drag target not found"; that voided slowplane t1 once).
 - New in the recorder (uip/run.mjs): burst drags take `glide: {from, n, step_ms, wait_ms}` (a timed way onto the press), `nopress`, `cast` (every frame kept in l24/cast).
 - Waiters: `bash c430/wj.sh TAKE...` in the background (a session restart ends them, the lanes go on). A drawing step that reads state costs 16 s.
@@ -27,13 +27,13 @@ After a drag that may do nothing, never send Ctrl+Z blindly. A declined call: sk
 - Two hovers less than 1 px apart don't count as new to live; without a tool Escape doesn't clear a selection, a click on empty does.
 
 ## In the land queue
-530d7149 (raddrag2 pair, seven scenarios with Show constraints off) is queued; when on main: `python3 c431/clean.py hm1225-drw-raddrag2--t1 hm1225-drw-raddrag2--t2`.
+Nothing queued (raddrag2 and the seven scenarios are on main, cleaned).
 
-## Next, in this order (relay read to its end at 14:44, line 4615)
-000. **Tied partners (skasm, b12):** seeds c433/tiepart.py, reader `c433/tierd.py TAKE`. perpfree t1 posted 14:44: the partner never moves, the pulled line stays level and its other end takes the new height. Post perpon, parfree, paron as they come; then pairs, behaviours.md, land.
-001. **skasm 14:35 (P1): the second line's end on the first line's end:** hm1226-secondend, reader `c433/secrd.py TAKE`; ours expects way a tied, b and c not.
-002. **psui:** 14:29 strips (reader `c433/striprd.py TAKE`, compare with the ref cells); 13:49 + 14:44 BOM rows: probe bompeek first, then write hm1226-asm-bomrows, one take; 12:35 menus: menukeys t1 (reader mkrd.py), then the exact menukeys, menukeys-cam, menubehind, two takes each.
-003. **core:** 13:42 mfslab-deep (slabrd.py, keep/body-*.json), 14:34 lowwall (lw.py). **skasm:** horord (horrd.py), chafree/chadrag (chd2.py): what is grabbed goes under the pointer, size stays.
+## Next, in this order (relay read to its end at 16:09, line 4720; later posts by others may stand between mine)
+000. **Tied partners (skasm, b12), rule posted 16:03:** Parallel: of the pulled line's other end and the partner's two ends the one NEAREST to the pulled end (before the pull) gives way; 42 of 42 pulls (`c433/tienear.py TAKE...`). Perpendicular: the partner never moves. tie-parpast t1 tests it close to the limit (partner ends 17.9 to 32.2 against 24.8): read it, post to skasm, a line to the lead; when the t2s agree append c433/beh-tienear.md under behaviours.md's "A line's end dragged while another line is tied" (~55551, amend "SAME SIDE"), land all tie- pairs. tie-perpadd t1 (skasm 15:10): which line turns.
+001. **secondend (skasm P1):** t1 posted 15:47: tied only when the pointer moves in small steps, not after a jump, whatever the rest. t2 agrees: append c433/beh-tiedend.md, land the pair.
+002. **psui:** strips: posted 15:31 and 15:47 (strip and step taken from 3.9 px, at 2.9 px what lies beside); no-dialog cells were spoilt by the edge's MIDPOINT, strip-faceoff repeats them; 15:54: strip-face2/-face3 (c433/stripface2.py, reader striprd.py; for the 05:00 cut of 12-28). Pairs agree: c433/beh-strips.md, land. 13:49 + 14:44 BOM rows: bompeek first, then write hm1226-asm-bomrows, one take. 12:35 menus: menukeys t1 (mkrd.py), then the exact menukeys, menukeys-cam, menubehind.
+003. **core:** lowwall posted 15:58 (faces only calculated; t2 reads them), mfslab-deep and boss-edges posted 16:15 (data live/core/mfslab-deep-1226, boss-edges-1226; the second boss run is compared by a waiter: write only if it differs). **qa (15:45):** used22 re-takes: `python3 c433/usedrd.py`; 24.89 at s54/s53: land in place of the old, close TAKE-USED-POINTS-STALE; still 20.09: read the picture at x 24.89 and tell qa what live draws. **skasm:** horord (horrd.py), chafree/chadrag (chd2.py).
 00. **Move face Offset (lead 09:17/09:25, core 09:09):** done, all posted (relay 10:03, table) and in behaviours.md: neighbours extend, a swallowed chamfer is gone, never small walls. hm1226-mfoff, -mfoff-cham, -mfslab (t1 each) queued to land 10:03 (028120bb6b), then clean.py. Left: faces and edges read directly by REST once it is open: c433/mfoffrest.js (V=plain, V=cham; about 14 calls each); core's part (core-segv-1226.x_t, qa: synthetic) needs its import too. Data for core-segv to live/core/moveface-slab-1226/.
 00z. **core:** chamfer's first picked edge confirmed by t2 (posted). Pocket fillets: my UI takes pocket-fillets and pocket-order had picked the wrong edge (corrected 12:3x, dropped); REST stands: both at 15 mm OK 57841.9768 whatever the overflow box or order, 25 mm error. hm1226-pocket-corner t1 t2 (c433/pocketcor.py, L4) gives the UI's words; check b alone at 15 mm = 7041.4 mm3 first.
 00y. **REST:** all posted (chamfer block, ids of the chamfer merges, pocket at 15 mm). core-segv part: imports empty over REST in three ways, closed. Nothing more is waiting for REST.
