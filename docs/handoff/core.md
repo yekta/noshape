@@ -2,17 +2,18 @@
 
 Rulings: docs/DECISIONS.md. Ids: /root/lead-scratch/roster.md only. History: docs/handoff/archive/core.md and this file's git log.
 
-## In order (lead, 12-25 23:44; state 23:52)
+## In order (lead, 12-25 23:44; state 12-26 00:10)
 1. **core-regr first: bool's stack is on main (6522ac040e). All its runs are started**, see below.
-2. **FILLET-FACE-CHAIN-VERTEX** (worktree core-chainv): cef5429a FAILED at 23:44 on `assembly_view::feel_tests::the_triads_x_arrow_drags_as_live` ("the value box stays after release"), a UI test in a crate it doesn't touch and that the commit can't reach through its own change (fillet picks only). Rebased, land.sh running again (log p47/land-chainv2.log, clippy at 23:52): check it says QUEUED. If the same test fails again, it isn't chance: look at it on main. 2 changed picks, both looked at by face.
+2. **FILLET-FACE-CHAIN-VERTEX** (worktree core-chainv): QUEUED again 23:54 as 1c67282d36, behind bool's d85c5a4b20. It failed at 23:44 on assembly-ui's `the_triads_x_arrow_drags_as_live`, which the commit can't reach: if the same test fails again, look at it on main. When landed: remove worktree, branch, parked/core-chainv, copies on ymini, ymini2, vibe2; rebase core-vertex without its first two commits.
 3. **KNIFE-KEPT-EDGE**: g++-13 done (green twice), QUEUED as d10c63c2c7, being retested in a batch of 4 on 37688c6c since 23:44 (worktree core-stand, branch core-marks). When landed: remove worktree, branch, parked/core-marks, copies on ymini, spark, vibe2 and vibe2 ~/tmp/core/{knife,knife-doc,g13io}.
-4. **FILLET-RANDOM-TPD**, then the blade, then the work jumps (core-vertex = parked/core-vertex 222c638768).
-Four worktrees now (core-regr added): back to three with the first land.
+4. **FILLET-RANDOM-TPD's test** (worktree and branch core-doomt = parked/core-doomt, on d85c5a4b20): 205 bool_patterns tests pass on spark. Once d85c5a4b20 is on main: rebase, land.sh, cause into the ticket.
+5. **The work jumps and the seam split together** (worktree core-jumps = parked/core-jumps), then the blade (core-vertex = parked/core-vertex).
+Six worktrees now (core-doomt, core-jumps added) and the gate's core-regr-gate: each goes with its land.
 
 ## core-regr (worktree and branch core-regr 398f593d14 = parked/core-regr; P1 FILLET-AFTER-DELETED)
 - Cause: DeclineMemo in kernel/src/boolean.rs lived for the whole session. Fix: `DeclineScope` around one feature's evaluation. Rule in DECISIONS 12-25 11:55. Rebased on 37688c6c; only the late-decline test conflicted (its reason is "a seam off a ruling" now).
 - Running since 23:49 as units, logs in core-scratch/p47: **core-rg-ymini** (.m1.sh: main `b` and the fix `v` built into ymini core-keep/rg, cf-straight-spline in turns against v0.4.113 = rg/r113, parity, shapes, times), **core-rg-ymini2** (.m2.sh: both builds, kernel, model, custom and model-core tests, all fillet picks), **core-gate-regr** (vibe2, bool's full gate for 398f593d14, gate-regr.log). Both Mac logs were still empty at 23:50 (waiting for the slot).
-- Next on ymini2, after the picks: `.p3.sh` (pairs in both orders with Shell's Boolean steps, then kept and reopened; takes its picks from the picks run). Scripts also in core-scratch/rg.
+- Next on ymini2, after the picks: `.p3.sh` (pairs in both orders with Shell's Boolean steps, then kept and reopened; takes its picks from the picks run). Scripts also in core-scratch/rg. ymini's .m1.sh also builds `d` = main with d85c5a4b20 (.dd.sh) and times cf-sheet-metal-model-plus, b against d in turns, twice: the glued fuse's time bool asked for.
 - Bars: cf-straight-spline at most 0.1 s or 20 % over v0.4.113; no Ok -> Error, no changed volume over all documents; pairs the same in both orders. Then clippy, land, close the ticket, report, and clean up (branches core-regr, core-regr-pre, parked, host copies, core-keep/rg, spark ~/tmp/core/pb).
 - Before the rebase: 4,216 picks none lost, 2 differ; 195 documents 0 differ, 0 slower; pairs 641 same.
 
@@ -22,18 +23,19 @@ Four worktrees now (core-regr added): back to three with the first land.
 - Guard: `sections` refuses a result whose picked sharp edge still stands (`left_sharp`). v0.4.113 gives a wrong Ok there. It should also refuse FILLET-OPEN-BODIES-0113 cases 1 and 2 (linear rail edge (-91.0196, -1.4909, 0.0869), 2 and 0.5 mm): not tried.
 - **Open at both ends of the foot's sides (y = +-26), two edits, never run yet; the compile error is fixed (a399a964e3) and run 8 is on spark (unit core-foot8, foot/r8.log and l8.log, p47/foot8.log):** (a) back end: the line's ball reaches the slanted joint on the upper wall 8.7 um before the vertex and the one on the lower wall 2.4 um after it, so its strip lay over the next wall. New closure `joint` in ball_tools: the line's round ends at the first crossing, the arc's gets one more section there on the pair (line's lower wall, arc's upper wall): live's 0.0004 mm2 sliver at each end. (b) front end: the round runs out over the front arc's walls and cuts four triangles of 0.0003 mm2, at most 0.12 um deep; the inside test steps 1 um into the material and missed them: `past_shallow_round` in blend_direct.cpp asks on which side of the round the point lies, only for tools of almost flat edges (`shallow`). Not understood yet: part face 2's 2.32 mm2 piece neither dropped nor joined. The test run waits on spark (core-scratch/foot/go.sh 7 -> r7.log, l7.log; run it again if it died). If the foot takes much longer, land the guard alone first (a wrong Ok becomes an Error: name each pick).
 - Then all picks (look at every changed one), shapes, parity, times; g++-13; no bool gate for the fillet builders alone.
-- FILLET-OPEN-BODIES-0113 case 3 (cli-draft-segv face (-60, 19.8202, 6.0473), 0.5 mm): OCCT's corner filling at the four-edge vertex (-60, 37, 0) is folded and the mesh drops a triangle; right is that both cylinders run on past the vertex and cross.
-- cli-suppress-stall's face (two rims' rounds overlap from 0.854 mm): live refuses too from there on (17:12, live/core/narrow-chamfer-rims-1225): settled, say so in the ticket. cli-delete-crash's face (cone sector between chamfered walls): right volume not worked out.
+- FILLET-OPEN-BODIES-0113 case 3 (cli-draft-segv face (-60, 19.8202, 6.0473), 0.5 mm): OCCT's corner filling at the four-edge vertex (-60, 37, 0) is folded and the mesh drops a triangle; right is that both cylinders run on past the vertex and cross. Written 00:05, not tried: `touching_corner_ahead` (blend_section.rs) sends such a corner to our rolling balls before OCCT. Unit core-seg1 (spark, .w8.sh, p47/seg1.log) builds the CLI and prints the body at 0.5, 1 and 2 mm after core-foot8.
+- cli-suppress-stall's face is settled and in the ticket. cli-delete-crash's face (cone sector between chamfered walls): right volume not worked out.
 
 ## FILLET-RANDOM-TPD (P2; cause proven 23:41)
 - `doomed` in crates/brep/src/boolean.rs stopped pieces a neighbour could have settled. Replay of the cut, 12 times each: main declined at 1 and 2 threads, took 8 of 12 at 12; with the fix taken every time, 18 faces and 43 edges. Main since 23:43 always declines (acb199e3ef). Notes, case and patch: core-scratch/tpd.
 - **bool's 2175fb83 fix (`has_neighbour`, its commit on parked/bool-doomed) is the same condition as mine; its gate is green and its land was started at 23:4x.** Don't apply doomed.patch.
-- Mine once that is on main: in a worktree on it `python3 /root/core-scratch/tpd/addtest.py` (kernel test a_piece_its_neighbour_settles_is_taken_on_any_number_of_threads: 1, 2, 12 threads and backwards; adds the case and rayon as a dev-dependency, so Cargo.lock must follow; NOT RUN YET), and time cf-sheet-metal-model-plus's glued fuse (672a3edb36: 0.57 -> 0.25 s of ours before OCCT's 1.0 s) with a build from before and after bool's land, in turns on one Mac (.pb3.py). core-regr's `b` build is from before it. Tell bool the test and the time are mine.
-- Second fault, ours, written as its own commit 222c638768 in core-vertex, NOT BUILT: `split_at_support_seams` cut across the first rail in the edges' order; now across the mean direction of both. Check: tpd's pick, all picks, shapes, parity.
+- The test adds the recorded cut and rayon as a dev-dependency (Cargo.lock with it).
+- Second fault, ours, in core-jumps: `split_at_support_seams` cut across the first rail in the edges' order; now across the mean direction of both. Check: tpd's pick, all picks, shapes, parity.
 - Reproduce: tpd/tpd.py <cli> <doc> <runs>.
 
-## FILLET-WORK-JUMPS (96d5fd99bc and the bounds in b540b74068)
+## FILLET-WORK-JUMPS (core-jumps: the count on all threads, its test, the seam split)
 - Cause: steps of pool threads weren't counted. Largest that came out over 221 documents: concave tries 194,377, square corners 44,754, rolled off 59,499, roll off 28,166, boolean.offset 151, defeature 90,157, draft 580; the bounds are at least 3 times that.
+- Unit core-jumps1 (spark, .j1.sh, p47/jumps1.log) runs the kernel and model tests. New test: the_same_cut_takes_the_same_steps_of_work_each_time (does it fail with main's count?).
 - Next: time the refused picks (at most 0.3 s over v0.4.113; c2-config-parts-nuts face (0.0304, -0.0493, 2.0303) spends its whole bound), own commit, picks, shapes, parity, times, g++-13, bool's gate (boolean.cpp).
 
 ## Next
