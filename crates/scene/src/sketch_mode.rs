@@ -12009,12 +12009,12 @@ impl SketchEditor {
         }
         if let Some((q, ents)) = &self.issue_highlight {
             let lit = crate::palette::view().highlight.selected;
-            let (band, dot) = (mark([0xf2, 0xff, 0x80, 200], lit), mark([0xf2, 0xe0, 0x30, 255], lit));
+            let (band, focus) = (mark([0xf2, 0xff, 0x80, 200], lit), mark([0xf2, 0xe0, 0x30, 255], lit));
             for e in ents {
                 let pts3: Vec<[f32; 3]> = data.sketch.tessellate(*e, self.world_per_px * 0.5).iter().map(|p| w(*p)).collect();
                 lines.push_polyline(&pts3, band, 0, band_px, on_top);
             }
-            points.points.push(PointSprite { position: w(*q), color: dot, pick_id: 0, size: 14.0, style: dot, _pad: 0 });
+            points.points.push(PointSprite { position: w(*q), color: focus, pick_id: 0, size: 14.0, style: dot, _pad: 0 });
         }
         // The sketch frame.
         {

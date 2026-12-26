@@ -7956,7 +7956,7 @@ impl PartStudioView {
                                 (false, lit) => t.map(|t| tile_box(t, &look)).child(tile_icon(g.icon, &look, !lit && !conflict, cx)),
                                 (true, false) => t.child(used_mark(None)),
                                 (true, true) => {
-                                    let (of, lit) = if selected { (0xfab601, view().highlight.selected) } else { (0xffc685, view().highlight.hover) };
+                                    let (of, lit) = if selected { (0xfab601, crate::theme::view().highlight.selected) } else { (0xffc685, crate::theme::view().highlight.hover) };
                                     t.child(used_mark(Some(if view_look::new_look() { lit.hex() } else { of })))
                                 }
                             })
