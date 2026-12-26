@@ -2929,12 +2929,28 @@ impl SketchEditor {
         !followed.iter().any(|e| on_mid(*e))
     }
 
-    /// The Line tool's start is plumb or level with a point; beside a line, plumb with a woken middle, doesn't count: the line
-    /// is Perpendicular (live sk28-trim-drag-through-undo s24; plumb with the Origin Vertical: hm1218-arcs s61).
-    fn line_start_aligned(&self) -> bool {
-        let Some(i) = self.clicks.first().and_then(|c| c.inference.as_ref()) else { return false };
+    /// The Line tool's start is plumb or level with a point. Plumb with a line's woken middle, beside the line, doesn't
+    /// count: the new line is Perpendicular to it (live sk28-trim-drag-through-undo s24); plumb with the Origin
+    /// (hm1218-arcs s61), or passing another line's middle on the way to `to` (hm1218-arcs s207), it is Vertical.
+    fn line_start_aligned(&self, sk: &Sketch, to: DVec2) -> bool {
+        let Some(start) = self.clicks.first() else { return false };
+        let Some(i) = &start.inference else { return false };
         let on_line = i.constraints.iter().any(|c| matches!(c, AutoConstraint::OnCurve(_)));
-        i.constraints.iter().any(|c| matches!(c, AutoConstraint::HorizontalWith(p) | AutoConstraint::VerticalWith(p) if on_line || !WOKEN_MIDS.contains(p)))
+        let passes_another = |own: EntityId, level: bool| {
+            sk.entities().filter(|e| e.id != own && wakes_mid(sk, e.id)).filter_map(|e| curve_mid(sk, e.id)).any(|m| {
+                let (off, along, far) = if level { (m.y - start.pos.y, m.x - start.pos.x, to.x - start.pos.x) } else { (m.x - start.pos.x, m.y - start.pos.y, to.y - start.pos.y) };
+                off.abs() <= 1e-9 && along * far > 0.0 && along.abs() <= far.abs()
+            })
+        };
+        i.constraints.iter().any(|c| {
+            let (p, level) = match c {
+                AutoConstraint::HorizontalWith(p) => (p, true),
+                AutoConstraint::VerticalWith(p) => (p, false),
+                _ => return false,
+            };
+            let mid = self.start_mid_links.iter().find(|l| l.0 == *p && WOKEN_MIDS.contains(p));
+            on_line || mid.is_none_or(|l| passes_another(l.2, level))
+        })
     }
 
     fn infer(&self, sk: &Sketch, p: DVec2, suppress: bool) -> Option<Inference> {
@@ -2998,7 +3014,7 @@ impl SketchEditor {
             constraints_shown: self.show_constraints,
             screen: self.screen_metric(),
             opened_below: self.opened_below,
-            start_aligned: self.tool == Tool::Line && self.chain_end.is_none() && self.line_start_aligned(),
+            start_aligned: self.tool == Tool::Line && self.chain_end.is_none() && self.line_start_aligned(sk, p),
             came_from: left.0,
             veered_from: left.1,
             start_from_off: self.start_from_off(sk),
@@ -31425,6 +31441,34 @@ mod tests {
         let lines = d.sketch.entities().filter(|e| e.kind() == EntityKind::Line).count();
         assert_eq!(lines, 4, "{snap:?} {kinds:?}");
         assert!(kinds.iter().any(|k| matches!(k, ConstraintKind::Perpendicular { .. })), "{snap:?} {kinds:?}");
+    }
+
+    /// Live2 hm1218-arcs s207, hm1223-arcsdrag s169: started plumb with one line's middle and ended over another's on the same
+    /// vertical, the line stands by the two middles, not Perpendicular.
+    #[test]
+    fn a_line_plumb_with_two_middles_takes_both() {
+        let (mut ed, mut d) = editor(Tool::Select);
+        ed.world_per_px = 0.29e-3;
+        for y in [0.0, 0.02] {
+            ed.set_tool(Tool::Line);
+            click(&mut ed, &mut d, v(0.01, y));
+            click(&mut ed, &mut d, v(0.03, y));
+            ed.set_tool(Tool::Select);
+        }
+        ed.set_tool(Tool::Line);
+        let (from, to) = (v(0.02, -0.005), v(0.02, 0.025));
+        for at in [v(0.02, 0.0), from] {
+            ed.pointer_move(&mut d, at, false, false);
+        }
+        click(&mut ed, &mut d, from);
+        let before = d.sketch.constraints().count();
+        for t in 1..=12 {
+            ed.pointer_move(&mut d, from.lerp(to, f64::from(t) / 12.0), false, false);
+        }
+        click(&mut ed, &mut d, to);
+        let kinds: Vec<_> = d.sketch.constraints().skip(before).map(|c| c.kind.clone()).collect();
+        assert_eq!(kinds.iter().filter(|k| matches!(k, ConstraintKind::Midpoint { .. })).count(), 2, "{kinds:?}");
+        assert!(!kinds.iter().any(|k| matches!(k, ConstraintKind::Perpendicular { .. })), "{kinds:?}");
     }
 
     /// Live2 hm1217-midorg-b s38 (2 takes): with a point on the Origin (coincident with it) rested on, a walk along its
