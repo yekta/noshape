@@ -270,6 +270,12 @@ const CARD_BOTTOM: f32 = 40.;
 
 /// A small button inside the card.
 fn card_button(id: &'static str, label: &'static str, primary: bool) -> Stateful<Div> {
+    if noshape_ui::floating() {
+        let t = noshape_ui::t();
+        let d = div().id(id).flex_none().cursor_pointer().child(label);
+        let d = if primary { noshape_ui::page_primary(d, true, None) } else { noshape_ui::page_row_button(d) };
+        return d.h(noshape_ui::sm(0.)).px(px(t.space.md)).flex().items_center().text_size(px(t.font.size.label));
+    }
     let d = div().id(id).flex_none().h(px(22.)).px(px(9.)).flex().items_center().rounded(px(noshape_ui::t().radius.control)).text_size(px(13.)).cursor_pointer().child(label);
     if primary {
         d.bg(gpui_kit::rgb(0x1651b0)).text_color(gpui_kit::rgb_static(0xffffff)).map(|d| noshape_ui::page_primary(d, true, Some(gpui_kit::rgb(0x0f3f8f).into())))
