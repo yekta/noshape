@@ -5419,6 +5419,10 @@ fn a_hovered_connector_chip_lights_its_face(cx: &mut TestAppContext) {
         v.refresh_scene(false, cx);
     }));
     assert!(query_lit(cx), "the first chip's face lit");
+    // A look change puts another row under the pointer.
+    cx.update(|cx| gpui_kit::component::Theme::global_mut(cx).tip = None);
+    cx.run_until_parked();
+    assert!(!query_lit(cx), "the face goes dark with the look change");
 }
 
 /// Live2 audit-1119 (m2–m7): Mirror strategy on a subassembly: Derived reads "Create new instance", and Update makes
