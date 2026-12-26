@@ -1132,7 +1132,7 @@ impl FeatureStudioView {
                 .child(div().flex_1())
                 .child(self.render_nav(cx))
                 .border_b_1()
-                .border_color(noshape_ui::rule(rgb(0xd7d7d7)))
+                .border_color(noshape_ui::bar_edge(rgb(0xd7d7d7)))
                 .into_any_element();
         }
         let branch = {
@@ -1178,7 +1178,7 @@ impl FeatureStudioView {
                     .child(back),
             )
             .border_b_1()
-            .border_color(noshape_ui::rule(rgb(0xd7d7d7)))
+            .border_color(noshape_ui::bar_edge(rgb(0xd7d7d7)))
             .into_any_element()
     }
 
@@ -2345,7 +2345,7 @@ impl FeatureStudioView {
             )
             .child(div().w(px(if self.tb.icons_only.is_some() { 2. } else { 18. })))
             .child(self.render_nav(cx));
-        toolbar.border_b_1().border_color(if noshape_ui::floating() { gpui_kit::transparent_black() } else { rgb(0xd7d7d7).into() }).into_any_element()
+        toolbar.border_b_1().border_color(noshape_ui::bar_edge(rgb(0xd7d7d7))).into_any_element()
     }
 }
 

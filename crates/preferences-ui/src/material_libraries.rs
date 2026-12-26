@@ -107,7 +107,7 @@ impl Render for AddLibraryDialog {
                 .id(SharedString::from(format!("matlib-nav-{i}")))
                 .h(noshape_ui::item_height(32.))
                 .px(noshape_ui::room(6.))
-                .gap(noshape_ui::room(6.))
+                .gap(px(noshape_ui::icon_gap(6.)))
                 .cursor_pointer()
                 .when(noshape_ui::floating(), |d| noshape_ui::page_pick(d, on))
                 .child(match noshape_ui::floating() {

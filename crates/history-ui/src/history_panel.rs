@@ -27,12 +27,7 @@ const LANES: [u32; 6] = [0x1651b0, 0xfab601, 0x3ad4a7, 0xb689be, 0x3e94ff, 0xb88
 
 /// A workspace's name in a chip of its lane's colour: a soft fill without an outline in the new look.
 pub(crate) fn lane_chip<E: Styled>(chip: E, lane: usize) -> E {
-    if !noshape_ui::floating() {
-        return chip;
-    }
-    let look = noshape_ui::t();
-    let fill = if lane == 0 { noshape_ui::paint(look.accent.soft) } else { Rgba { a: look.opacity.soft, ..rgb(lane_color(lane)) }.into() };
-    noshape_ui::name_chip(chip.border_color(gpui_kit::transparent_black()).bg(fill))
+    noshape_ui::lane_name(chip, (lane > 0).then(|| rgb(lane_color(lane)).into()))
 }
 
 /// A workspace lane's colour (graph lines and workspace chips).
@@ -403,7 +398,7 @@ impl HistoryPanel {
                     .id(label)
                     .map(|d| crate::ui_script::mark(d, || format!("menu:{label}")))
                     .debug_selector(move || format!("hist-branch-item {label}"))
-                    .h(px(22.))
+                    .h(noshape_ui::md(22.))
                     .pl(noshape_ui::room(17.))
                     .pr(noshape_ui::room(12.))
                     .flex()
@@ -1994,7 +1989,7 @@ impl Render for HistoryPanel {
                         .flex_none()
                         .gap(px(noshape_ui::icon_gap(6.)))
                         .border_b_1()
-                        .border_color(noshape_ui::rule(rgb(0xcccccc)))
+                        .border_color(noshape_ui::bar_edge(rgb(0xcccccc)))
                         .child(crate::assets::icon("document", 30., cx))
                         .child(div().text_size(px(24.)).font_weight(FontWeight::MEDIUM).text_color(pal.text).map(noshape_ui::page_section_name).child(crate::ui::user_text(title))),
                 )

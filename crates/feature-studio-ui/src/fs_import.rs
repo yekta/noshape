@@ -301,7 +301,7 @@ impl Render for ImportPanel {
             .border_b_1()
             .border_color(noshape_ui::rule(rgb(LINE)))
             .child(div().flex_1().text_size(noshape_ui::text_step(12.)).font_weight(noshape_ui::bold()).text_color(pal.text).child("Import"))
-            .child(div().id("fsimp-close").map(|d| crate::ui_script::mark(d, || "button:Close import".into())).cursor_pointer().child(os::glyph(os::GLYPH_CLOSE, 14., pal.text_faint)).on_click(cx.listener(|_, _: &ClickEvent, _, cx| cx.emit(ImportEvent::Close))));
+            .child(div().id("fsimp-close").map(|d| crate::ui_script::mark(d, || "button:Close import".into())).cursor_pointer().map(noshape_ui::close_box).child(os::glyph(os::GLYPH_CLOSE, 14., pal.text_faint)).on_click(cx.listener(|_, _: &ClickEvent, _, cx| cx.emit(ImportEvent::Close))));
         let sources = h_flex()
             .h(noshape_ui::item_height(28.))
             .flex_none()
@@ -364,7 +364,7 @@ impl Render for ImportPanel {
             .flex_none()
             .px(noshape_ui::room(6.))
             .joined()
-            .gap(noshape_ui::room(6.))
+            .gap(px(noshape_ui::icon_gap(6.)))
             .border_b_1()
             .border_color(noshape_ui::rule(rgb(LINE)))
             .when(self.other, |d| {

@@ -584,7 +584,7 @@ impl Render for AdvancedSearch {
             added = added.child(
                 h_flex()
                     .child(row(c, field))
-                    .child(div().id(SharedString::from(format!("adv-x-{i}"))).cursor_pointer().child(os::glyph(os::GLYPH_CLOSE, 12., pal.text_faint)).on_click(cx.listener(move |t, _: &ClickEvent, _, cx| {
+                    .child(div().id(SharedString::from(format!("adv-x-{i}"))).cursor_pointer().map(noshape_ui::close_box).child(os::glyph(os::GLYPH_CLOSE, 12., pal.text_faint)).on_click(cx.listener(move |t, _: &ClickEvent, _, cx| {
                         if i < t.extra.len() {
                             t.extra.remove(i);
                         }

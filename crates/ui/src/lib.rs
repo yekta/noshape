@@ -178,6 +178,15 @@ pub fn name_chip<E: Styled>(chip: E) -> E {
     chip.flex().items_center().h(px(step.height)).rounded(px(step.radius))
 }
 
+/// The [`name_chip`] of a workspace in a list of versions: a pale tone of its line's colour, the accent for Main.
+pub fn lane_name<E: Styled>(chip: E, line: Option<Hsla>) -> E {
+    if !floating() {
+        return chip;
+    }
+    let fill = line.map_or(paint(t().accent.soft), |c| c.opacity(t().opacity.soft));
+    name_chip(chip.border_color(gpui_kit::transparent_black()).bg(fill))
+}
+
 /// A line between a screen's parts or a table's cells whose colour is typed into the screen.
 pub fn rule(own: impl Into<Hsla>) -> Hsla {
     if floating() { paint(t().border.subtle) } else { own.into() }
@@ -232,6 +241,11 @@ pub fn chosen(own: impl Into<Hsla>) -> Hsla {
 /// The sheet a file's text or table is shown on, white in every Classic.
 pub fn sheet(own: impl Into<Hsla>) -> Hsla {
     if floating() { paint(t().surface.panel) } else { own.into() }
+}
+
+/// The line under a screen's top bar: the new look has the ground's space there.
+pub fn bar_edge(own: impl Into<Hsla>) -> Hsla {
+    if floating() { gpui_kit::transparent_black() } else { own.into() }
 }
 
 /// The ground around a card in the middle of a screen.

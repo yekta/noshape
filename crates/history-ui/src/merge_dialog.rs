@@ -391,7 +391,7 @@ fn open_mode(doc: Entity<DocModel>, source: Side, source_name: String, restore: 
                 .cursor_pointer()
                 // Live: no border, on the row's stripe (workflows-1123 18 s20); a tab whose strategy differs from
                 // the overall one gets a yellow corner (mg-908).
-                .rounded(px(noshape_ui::t().radius.control))
+                .rounded(noshape_ui::sm_corner(noshape_ui::t().radius.control))
                 .when(differs, |d| {
                     d.child(
                         canvas(|_, _, _| {}, |b, _, window, _| {

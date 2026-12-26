@@ -39,6 +39,15 @@ pub fn list_close(cell: Stateful<Div>, own: f32) -> Stateful<Div> {
     if floating() { cancel_box(cell, false) } else { cell.px(px(own)) }
 }
 
+/// The ✕ of a panel or a row that Classic draws as a bare mark: a small square button.
+pub fn close_box(cell: Stateful<Div>) -> Stateful<Div> {
+    if !floating() {
+        return cell;
+    }
+    let hover = paint(t().state.hover);
+    crate::icon_square(cell, 0., 0.).flex().flex_none().items_center().justify_center().hover(move |d| d.bg(hover))
+}
+
 /// A framed list in a dialog without room beside its rows.
 pub fn framed_inset<E: Styled>(list: E) -> E {
     if floating() { list.mx(px(t().form.pad)) } else { list }

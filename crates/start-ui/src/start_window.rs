@@ -1048,7 +1048,7 @@ impl StartView {
             .text_color(pal.text)
             .child(os::page_icon(if *folder { os::GLYPH_FOLDER } else { os::GLYPH_DOCUMENT }, 18., pal.text, cx))
             .child(div().flex_1().min_w_0().truncate().child(crate::ui::user_text(name.clone())))
-            .child(div().id(("sel-remove", i)).cursor_pointer().child(os::glyph(os::GLYPH_CLOSE, 14., rgb(0x666666))).on_click(move |_, _, cx| v.update(cx, |t, cx| t.deselect(&p1, cx))))
+            .child(div().id(("sel-remove", i)).cursor_pointer().map(noshape_ui::close_box).child(os::glyph(os::GLYPH_CLOSE, 14., rgb(0x666666))).on_click(move |_, _, cx| v.update(cx, |t, cx| t.deselect(&p1, cx))))
             .into_any_element()
     }
 
@@ -2505,7 +2505,7 @@ impl StartView {
                         };
                         graph = graph.child(dot);
                         let name_el = if r.workspace {
-                            div().px(px(3.)).rounded(px(noshape_ui::t().radius.control)).border_1().border_color(pal.accent).bg(rgb(0xd0dbe5)).font_weight(FontWeight::MEDIUM).child(crate::ui::user_text(r.name.clone()))
+                            div().px(px(3.)).rounded(px(noshape_ui::t().radius.control)).border_1().border_color(pal.accent).bg(rgb(0xd0dbe5)).map(|d| noshape_ui::lane_name(d, None)).font_weight(FontWeight::MEDIUM).child(crate::ui::user_text(r.name.clone()))
                         } else {
                             div().font_weight(FontWeight::MEDIUM).text_color(pal.text).child(crate::ui::user_text(r.name.clone()))
                         };
@@ -2626,6 +2626,7 @@ impl StartView {
                         div()
                             .id("doc-panel-close")
                             .cursor_pointer()
+                            .map(noshape_ui::close_box)
                             .child(os::glyph(os::GLYPH_CLOSE, 16., pal.text_faint))
                             .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                                 this.panel = None;
@@ -3699,6 +3700,7 @@ impl StartView {
             .bg(pal.info_fill)
             .border_1()
             .border_color(pal.info_outline)
+            .map(noshape_ui::name_chip)
             .text_size(px(11.))
             .text_color(pal.info_text)
             .child("Open")
@@ -4091,7 +4093,7 @@ impl StartView {
                             .flex_none()
                             .pl(px(16.))
                             .pr(px(15.))
-                            .gap(px(8.))
+                            .gap(px(noshape_ui::icon_gap(8.)))
                             .child(self.thumbnail(d, 64.0, noshape_ui::md(36.).into(), PIN_ROW, false, cx))
                             .child(div().flex_none().child(crate::assets::icon(icon, 16., cx)))
                             .child(name)
@@ -5253,7 +5255,7 @@ impl Location {
                                 .flex()
                                 .items_center()
                                 .justify_center()
-                                .rounded(px(noshape_ui::t().radius.control))
+                                .rounded(noshape_ui::sm_corner(noshape_ui::t().radius.control))
                                 .cursor_pointer()
                                 .hover(|d| d.bg(rgb(0xeaeaea)))
                                 .tooltip(crate::ui::tooltip("New folder"))
@@ -5279,7 +5281,7 @@ impl Location {
                             .flex()
                             .items_center()
                             .justify_center()
-                            .rounded(px(noshape_ui::t().radius.control))
+                            .rounded(noshape_ui::sm_corner(noshape_ui::t().radius.control))
                             .cursor_pointer()
                             .hover(|d| d.bg(rgb(0xeaeaea)))
                             .tooltip(crate::ui::tooltip("Sort"))
@@ -5347,7 +5349,7 @@ impl LabelPick {
                     .h(noshape_ui::sm(24.))
                     .px(px(6.))
                     .gap(px(4.))
-                    .rounded(px(noshape_ui::t().radius.control))
+                    .rounded(noshape_ui::sm_corner(noshape_ui::t().radius.control))
                     .bg(rgb(0xe9eef2))
                     .text_size(px(13.33))
                     .text_color(pal.text)

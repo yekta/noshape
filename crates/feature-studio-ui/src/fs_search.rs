@@ -466,6 +466,7 @@ impl Render for FsSearchPane {
                     .debug_selector(|| "fss-close".into())
                     .flex_none()
                     .cursor_pointer()
+                    .map(noshape_ui::close_box)
                     .child(os::glyph(os::GLYPH_CLOSE, 20., pal.text_muted))
                     .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                         this.groups.clear();
@@ -496,7 +497,7 @@ impl Render for FsSearchPane {
                 .h(noshape_ui::item_height(28.))
                 .px(noshape_ui::room(8.))
                 .joined()
-                .gap(noshape_ui::room(6.))
+                .gap(px(noshape_ui::icon_gap(6.)))
                 .child(div().id("fss-expand").cursor_pointer().child(os::page_icon(os::GLYPH_EXPAND_ALL, 18., pal.text, cx)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                     this.collapsed.clear();
                     cx.notify();
