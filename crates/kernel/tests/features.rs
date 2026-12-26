@@ -2626,7 +2626,7 @@ fn no_operation_writes_into_the_part_it_starts_from() {
                         ("unify_same_domain", Box::new(|| unify_same_domain(&part))),
                         ("join_edges", Box::new(|| join_edges(&part))),
                         ("unify_edges", Box::new(|| unify_edges(&part))),
-                        ("remove_strip_faces", Box::new(|| remove_strip_faces(&part, 1e-5))),
+                        ("remove_strip_faces", Box::new(|| noshape_kernel::boolean::remove_strip_faces(&part, 1e-5))),
                         ("divide_closed", Box::new(|| divide_closed(&part))),
                         ("merge_coincident_revolutions", Box::new(|| merge_coincident_revolutions(&part))),
                         ("offset_shape", Box::new(|| offset_shape(&part, d, JoinType::Intersection))),
