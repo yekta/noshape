@@ -79,7 +79,7 @@ pub use toggle::*;
 pub use shadows::*;
 pub use tooltip::*;
 
-use gpui_kit::{AbsoluteLength, BoxShadow, DefiniteLength, Div, FontWeight, Hsla, InteractiveElement as _, Length, Pixels, SharedString, Stateful, Styled, div, point, px};
+use gpui_kit::{AbsoluteLength, BoxShadow, DefiniteLength, Div, FontWeight, Hsla, InteractiveElement as _, Length, ParentElement, Pixels, SharedString, Stateful, Styled, div, point, px};
 pub use noshape_theme::{scoped, shipped};
 use noshape_theme::{Color, Shadow, ShadowLayer, Step, Theme};
 
@@ -213,6 +213,22 @@ pub fn line_number(own: impl Into<Hsla>) -> Hsla {
 /// A line between a screen's parts or a table's cells whose colour is typed into the screen.
 pub fn rule(own: impl Into<Hsla>) -> Hsla {
     if floating() { paint(t().border.subtle) } else { own.into() }
+}
+
+/// A line under a part that reaches its card's edges. In a card it stops short of them (docs/DESIGN.md "No divider next
+/// to a card").
+pub fn line_under<E: Styled + ParentElement>(part: E, own: impl Into<Hsla>) -> E {
+    if floating() { part.child(short_line().bottom_0()) } else { part.border_b(px(t().size.border)).border_color(own.into()) }
+}
+
+/// The same above a part: a card's last row, or its foot.
+pub fn line_over<E: Styled + ParentElement>(part: E, own: impl Into<Hsla>) -> E {
+    if floating() { part.child(short_line().top_0()) } else { part.border_t(px(t().size.border)).border_color(own.into()) }
+}
+
+fn short_line() -> Div {
+    let t = t();
+    div().absolute().left(px(t.form.pad)).right(px(t.form.pad)).h(px(t.size.border)).bg(paint(t.border.subtle))
 }
 
 /// The line a button or field a screen outlines itself gets under the pointer. Where fields are filled only a line that

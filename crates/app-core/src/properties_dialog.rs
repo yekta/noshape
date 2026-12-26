@@ -1337,8 +1337,7 @@ impl Render for MetaForm {
                 .h(px(if beside_list { 41. } else { 31. }))
                 .when(beside_list, |d| d.flex().items_center())
                 .px(noshape_ui::spaced(15.))
-                .border_b_1()
-                .border_color(noshape_ui::rule(noshape_ui::role::border_field()))
+                .map(|d| noshape_ui::line_under(d, noshape_ui::role::border_field()))
                 .child(noshape_ui::modal_word(div().pl(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(18.)).font_weight(noshape_ui::medium()).text_color(noshape_ui::role::text_primary()).truncate(), false).child(title.clone()))
         };
         let (header, form_header) = (header_row(false), header_row(true));
@@ -1369,8 +1368,7 @@ impl Render for MetaForm {
                             .h(noshape_ui::text_line(55.))
                             .pl(noshape_ui::spaced(12.))
                             .pr(noshape_ui::spaced(8.))
-                            .border_b_1()
-                            .border_color(noshape_ui::rule(noshape_ui::role::border_divider()))
+                            .map(|d| noshape_ui::line_under(d, noshape_ui::role::border_divider()))
                             .bg(noshape_ui::chosen(noshape_ui::role::accent_outline()))
                             .child(div().w(noshape_ui::length::slot_xs()).flex_none().child(crate::os_ui::glyph(crate::os_ui::GLYPH_COLLAPSED, 12., noshape_ui::role::text_primary())))
                             .child(div().w(noshape_ui::length::picture_width()).h(noshape_ui::length::picture_height()).flex_none().flex().items_center().justify_center().child(picture))
@@ -1395,8 +1393,7 @@ impl Render for MetaForm {
                 h_flex()
                     .h(px(62.))
                     .px(noshape_ui::spaced(10.))
-                    .border_t_1()
-                    .border_color(noshape_ui::rule(noshape_ui::role::border_rule()))
+                    .map(|d| noshape_ui::line_over(d, noshape_ui::role::border_rule()))
                     .child(
                         h_flex()
                             .joined()
@@ -1461,8 +1458,7 @@ fn parts_list(m: &Multi, dirty: bool, form: impl IntoElement, cx: &mut Context<M
             .map(noshape_ui::list_item)
             .pl(noshape_ui::spaced(24.))
             .pr(noshape_ui::spaced(8.))
-            .border_b_1()
-            .border_color(noshape_ui::rule(noshape_ui::role::border_divider()))
+            .map(|d| noshape_ui::line_under(d, noshape_ui::role::border_divider()))
             .cursor_pointer()
             .when(on, |d| d.bg(noshape_ui::chosen(noshape_ui::role::accent_outline())))
             .when(!on, |d| d.hover(|d| d.bg(noshape_ui::pointed(noshape_ui::role::accent_soft()))))
@@ -1496,8 +1492,7 @@ pub fn modal_header(title: &'static str, width: f32) -> Div {
         .w(px(width - 2.))
         .h(noshape_ui::text_line(57.))
         .px(noshape_ui::spaced(10.))
-        .border_b_1()
-        .border_color(noshape_ui::rule(noshape_ui::role::border_rule()))
+        .map(|d| noshape_ui::line_under(d, noshape_ui::role::border_rule()))
         .child(div().text_size(noshape_ui::text_step(24.)).font_weight(noshape_ui::medium()).text_color(noshape_ui::role::text_primary()).child(title))
 }
 
@@ -1790,8 +1785,7 @@ pub fn open_instance_properties(instance: String, designator: String, on_save: i
                         .joined()
                         .gap(noshape_ui::spaced(8.))
                         .justify_end()
-                        .border_t_1()
-                        .border_color(noshape_ui::rule(noshape_ui::role::border_rule()))
+                        .map(|d| noshape_ui::line_over(d, noshape_ui::role::border_rule()))
                         .child(footer_button("ip-save", "Save", true, dirty).on_click(move |_, window, cx| {
                             if dirty {
                                 let v = st2.read(cx).value().trim().to_string();

@@ -1007,7 +1007,7 @@ impl DrawingEditor {
         };
         let section = |title: &'static str| {
             rec_text(title);
-            div().h(noshape_ui::md(30.)).flex_none().pl(noshape_ui::spaced(14.)).flex().items_center().bg(gpui_kit::rgb(0xefefef)).border_t_1().border_color(noshape_ui::rule(noshape_ui::role::border_divider())).text_size(noshape_ui::text_step(13.33)).font_weight(noshape_ui::medium()).text_color(noshape_ui::role::text_primary()).mt(noshape_ui::spaced(4.)).mb(noshape_ui::spaced(8.)).child(title).into_any_element()
+            div().h(noshape_ui::md(30.)).flex_none().pl(noshape_ui::spaced(14.)).flex().items_center().bg(gpui_kit::rgb(0xefefef)).map(|d| noshape_ui::line_over(d, noshape_ui::role::border_divider())).text_size(noshape_ui::text_step(13.33)).font_weight(noshape_ui::medium()).text_color(noshape_ui::role::text_primary()).mt(noshape_ui::spaced(4.)).mb(noshape_ui::spaced(8.)).child(title).into_any_element()
         };
         let precision_items = |cur: Option<u8>, max: usize, set: fn(&mut DrawingProps, Option<u8>)| -> Vec<(String, bool, Act)> {
             (0..=max).map(|k| (precision_label(k), cur == Some(k as u8), std::rc::Rc::new(move |p: &mut DrawingProps| set(p, Some(k as u8))) as Act)).collect()
@@ -1952,8 +1952,7 @@ impl DrawingEditor {
         });
         v_flex()
             .flex_none()
-            .border_t_1()
-            .border_color(noshape_ui::rule(noshape_ui::role::border_divider()))
+            .map(|d| noshape_ui::line_over(d, noshape_ui::role::border_divider()))
             // Live drawing/160, 1710: an input-like row 4 px under the rule
             // (13.33 px italic, its ink 15 px in, a #ddd underline up to the
             // 26 px DWT button 8 px from the panel's edge), then a 41 px row with the
