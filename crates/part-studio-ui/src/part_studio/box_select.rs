@@ -78,8 +78,14 @@ impl Rect {
     }
 }
 
-/// Half a line's width in the pick buffer, px.
-const LINE_PICK_HALF_PX: f64 = 1.5;
+/// How far outside a crossing box a line is still taken, px: within its pixel up to 100 x 100 px (live2 hm1225-boxout-ps
+/// s34: a 60 x 60 box leaves an edge 1.2 px beyond it), a little more for a larger box, which live picks at a coarser
+/// scale (live2 boxpoint.json).
+fn line_reach(size: DVec2) -> f64 {
+    const MAX_SMALL_BOX_PX2: f64 = 10_000.0;
+    if (size.x * size.y).round() > MAX_SMALL_BOX_PX2 { 1.5 } else { 0.5 }
+}
+
 /// How near a window's lower right corner a line may leave it and still be taken: within the corner's pixel (live2
 /// hm1218-boxwin-corner: the end corner on a hidden edge takes it, 4 px off any way doesn't).
 const CORNER_PX: f64 = 1.0;
@@ -107,9 +113,9 @@ impl Shape {
                 && self.points.iter().any(|p| r.contains(*p))
                 && self.segments.iter().all(|(a, b)| r.leaves_at_end_corner(*a, *b));
         }
-        // A line is picked at its drawn width, so a crossing box reaches it from that close (live fl221-two-edges-drag:
-        // a 5 px box dragged from an edge takes that edge, not the face beside it).
-        let wide = Rect { lo: r.lo - DVec2::splat(LINE_PICK_HALF_PX), hi: r.hi + DVec2::splat(LINE_PICK_HALF_PX) };
+        // (A 5 px box dragged from an edge takes that edge, not the face beside it: live fl221-two-edges-drag.)
+        let reach = DVec2::splat(line_reach(r.hi - r.lo));
+        let wide = Rect { lo: r.lo - reach, hi: r.hi + reach };
         self.points.iter().any(|p| r.contains(*p)) || self.segments.iter().any(|(a, b)| wide.hits_segment(*a, *b)) || self.triangles.iter().any(|t| r.hits_triangle(*t))
     }
 }
@@ -215,6 +221,25 @@ mod tests {
         assert!(!over.taken(&r, false) && over.taken(&r, true));
     }
 
+    /// Live2 hm1225-boxout-ps s34 (t1 = t2): a crossing box round a block's lowest corner takes the three edges that meet
+    /// there; the two at the corner above it, 1.2 px beyond the box, stay out.
+    #[::core::prelude::v1::test]
+    fn a_small_crossing_box_leaves_an_edge_just_beyond_it() {
+        let r = rect(1188.0, 525.0, 1248.0, 585.0);
+        let line = |a: (f64, f64), b: (f64, f64)| {
+            let (a, b) = (DVec2::new(a.0, a.1), DVec2::new(b.0, b.1));
+            Shape { points: vec![a, b], segments: vec![(a, b)], triangles: Vec::new() }
+        };
+        let (low, high) = ((1208.4, 555.2), (1208.4, 523.8));
+        for (to, name) in [(high, "upright"), ((1082.6, 518.9), "bottom left"), ((1262.9, 508.1), "bottom right")] {
+            assert!(line(low, to).taken(&r, true), "{name}");
+        }
+        for (to, name) in [((1082.6, 487.4), "top left"), ((1262.9, 476.6), "top right")] {
+            assert!(!line(high, to).taken(&r, true), "{name}");
+        }
+        assert!(line(high, (1082.6, 487.4)).taken(&rect(1108.0, 525.0, 1248.0, 625.0), true), "a larger box reaches it");
+    }
+
     /// Live2 hm1218-boxwin-corner (t1 = t2): a window whose end corner lies on a hidden edge's projection takes the edge;
     /// with the corner 4 px up, down, left or right it doesn't.
     #[::core::prelude::v1::test]
@@ -235,12 +260,13 @@ mod tests {
     }
 
     #[::core::prelude::v1::test]
-    fn a_crossing_box_reaches_a_line_at_its_drawn_width() {
+    fn a_crossing_box_reaches_a_line_within_its_pixel() {
         let r = rect(0.0, 0.0, 5.0, 4.0);
         let v = |x: f64, y: f64| DVec2::new(x, y);
         let line = |y: f64| Shape { points: vec![v(-20.0, y), v(20.0, y)], segments: vec![(v(-20.0, y), v(20.0, y))], triangles: Vec::new() };
-        assert!(line(4.7).taken(&r, true));
-        assert!(!line(6.0).taken(&r, true));
-        assert!(!line(4.7).taken(&r, false));
+        // (Dragged from an edge, the box starts within the pixel's rounding of it.)
+        assert!(line(4.4).taken(&r, true));
+        assert!(!line(5.2).taken(&r, true));
+        assert!(!line(4.4).taken(&r, false));
     }
 }

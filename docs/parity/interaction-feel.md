@@ -2375,6 +2375,7 @@ Evidence: live/studios/fv-1121/ (times.json, recheck/); behaviours "studios fv-1
 | …Escape while the box is held | the box goes, the release selects nothing | hm1224-asm-box3 s143-146 | = (e66bdffd39) |
 | …a click on empty after the box | clears what the box caught, quick or slow box (no click is swallowed) | hm1225-boxout-asm4 | = |
 | Box in a sketch, then a click | swallowed only when the box began as a long press (still within 10 px at 0.5 s), else it acts at once | hm1225-boxhold2, -boxhold3 | = (41c4cfd0d3) |
+| Crossing box in a Part Studio, a line just beyond it | a 60 x 60 px box leaves two edges 1.2 px beyond it (its three edges and four faces only) | hm1225-boxout-ps s34 | = (`box_select.rs` `a_small_crossing_box_leaves_an_edge_just_beyond_it`; was 1.5 px of reach) |
 | Box in a Part Studio, then a click | after a box begun as a long press that took something the next click does nothing, the second clears; after a quick box, or one that takes nothing, the first clears | hm1225-boxout-ps | = (`feel_tests.rs`) |
 | A part under a Parallel or Planar mate dragged | it moves with the pointer and never turns when a move alone can follow; also pressed where it lies flush in the fixed part's face | hm1224-asm-ctrlbox2 s23, drag16-asm-parallel, -planar | = (e88629fd2a; tests in solver.rs, assembly_feel_tests.rs) |
 | An edge's middle, coming on in small steps | the midpoint is kept to 8 px, gone at 9; a jump beside it lights the whole edge until the next move | hm1225-edgemid-move, -edgemid-face | = (1d5c8f90b4, c65077c3ff) |
