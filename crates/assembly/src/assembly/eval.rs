@@ -3007,12 +3007,14 @@ impl AssemblyEvaluator {
                 // Positions of the subassembly's instances: its named position
                 // (Lock/follow position to), else solved from the positions
                 // stored in this assembly for them.
+                let own = || sub_prep.instances.iter().map(|(id, p)| (*id, *p)).collect::<HashMap<InstanceId, Placement>>();
                 let start: HashMap<InstanceId, Placement> = sub_prep.instances.iter().map(|(id, p)| (*id, nested.iter().find(|(c, _)| c == id).map(|(_, q)| *q).unwrap_or(*p))).collect();
                 let skip_dof = known_dof.is_some();
                 let mut solved = match &inst.lock {
-                    super::SubassemblyLock::Named(n) => match sub.named_positions.iter().find(|np| &np.name == n) {
+                    super::SubassemblyLock::Named(n) => match sub.named_position(n) {
                         Some(np) => sub_prep.solve_named_position(np),
-                        None => sub_prep.solve(&SolveOptions { start: Some(start), skip_dof, ..Default::default() }),
+                        // (Deleted: as the subassembly itself stands, not where it was before the lock.)
+                        None => sub_prep.solve(&SolveOptions { start: Some(own()), skip_dof, ..Default::default() }),
                     },
                     _ => sub_prep.solve(&SolveOptions { start: Some(start), skip_dof, ..Default::default() }),
                 };

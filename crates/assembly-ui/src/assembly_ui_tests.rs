@@ -157,6 +157,47 @@ fn sub_assembly_with(cx: &mut TestAppContext, name: &str, more: impl FnOnce(&mut
     open_assembly(cx, &path)
 }
 
+/// Live hm1226-nplock2: a lock follows its named position through a rename (the submenu shows the new name, ticked);
+/// with the position deleted its row is gone and Unlock stays.
+#[gpui::test]
+fn a_lock_follows_its_named_position_through_a_rename(cx: &mut TestAppContext) {
+    let (_window, view) = sub_assembly_with(cx, "sub-lock-rename", |ctx| {
+        for name in ["Open", "Shut"] {
+            call(ctx, "assembly_named_position", json!({ "tab": "Sub", "action": "add", "name": name }));
+        }
+        call(ctx, "assembly_lock", json!({ "tab": "Assembly 1", "instance": "Sub <1>", "lock": "Shut" }));
+        call(ctx, "assembly_named_position", json!({ "tab": "Sub", "action": "rename", "position": "Shut", "name": "77" }));
+        call(ctx, "assembly_named_position", json!({ "tab": "Sub", "action": "add", "name": "Shut" }));
+    });
+    let rows = |v: &AssemblyView, cx: &gpui_kit::App| {
+        let id = instance(v, "Sub <1>", cx);
+        let mut out = Vec::new();
+        for e in v.instance_menu(id, false, cx) {
+            match e {
+                super::behaviors::MenuEntry::Item { label, .. } if label == "Unlock" => out.push(label),
+                super::behaviors::MenuEntry::Sub { label, children } if label.starts_with("Lock/follow") => out.extend(children.iter().filter_map(|c| match c {
+                    super::behaviors::MenuEntry::Item { label, .. } => Some(label.clone()),
+                    _ => None,
+                })),
+                _ => {}
+            }
+        }
+        out
+    };
+    cx.update(|cx| assert_eq!(rows(view.read(cx), cx), ["Unlock", "Lock current position", "Sub Open", "✓ Sub 77", "Sub Shut"]));
+    cx.update(|cx| {
+        view.update(cx, |v, cx| {
+            v.edit_doc("Delete named position : 77", cx, |doc, _| {
+                let sub = doc.tabs.iter().find(|t| t.name == "Sub").unwrap().id;
+                if let Some(noshape_model::document::TabContent::Assembly(a)) = doc.tab_mut(sub).map(|t| &mut t.content) {
+                    a.named_positions.retain(|p| p.name != "77");
+                }
+            });
+            assert_eq!(rows(v, cx), ["Unlock", "Lock current position", "Sub Open", "Sub Shut"]);
+        })
+    });
+}
+
 /// Live (behaviours "DOF display"; qa IMP-ASM-ROW-ICON, an imported assembly of subassemblies): "Has degrees of
 /// freedom" shows on an unmated top-level part's row, never on a subassembly's, even with no mates.
 #[gpui::test]

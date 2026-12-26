@@ -7441,6 +7441,10 @@ fn assembly_instance_menu() {
     assert!(applied["named_positions"].as_array().is_some_and(|v| v.len() == 1), "{applied}");
     let st = call(&mut ctx, "assembly_list", json!({}));
     assert_eq!(st["instances"].as_array().unwrap().iter().find(|i| i["id"] == sub).unwrap()["lock"], "Open", "{st}");
+    // The position renamed: the lock follows it (live hm1226-nplock2).
+    call(&mut ctx, "assembly_named_position", json!({ "tab": "Assembly 2", "action": "rename", "position": "Open", "name": "Wide" }));
+    let st = call(&mut ctx, "assembly_list", json!({ "tab": "Assembly 1" }));
+    assert_eq!(st["instances"].as_array().unwrap().iter().find(|i| i["id"] == sub).unwrap()["lock"], "Wide", "{st}");
     let dv = call(&mut ctx, "assembly_dissolve_subassembly", json!({ "instances": [sub] }));
     assert_eq!(count(&dv), 3, "{dv}");
     assert!(last(&mut ctx).ends_with("Dissolve subassembly"));

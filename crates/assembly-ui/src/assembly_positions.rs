@@ -101,8 +101,8 @@ impl AssemblyView {
             }
             format!("Named position {k}")
         });
-        let np = NamedPosition { name: name.clone(), placements: self.result.solved.placements.clone(), mate_values: self.result.named_position_values(asm), sub_positions: Vec::new() };
-        self.edit(&format!("Insert : {name}"), cx, |a| a.named_positions.push(np));
+        let np = NamedPosition { name: name.clone(), key: None, placements: self.result.solved.placements.clone(), mate_values: self.result.named_position_values(asm), sub_positions: Vec::new() };
+        self.edit(&format!("Insert : {name}"), cx, |a| a.insert_named_position(usize::MAX, np));
         self.panel = Some(SidePanel::Positions);
         // Live (asm-named-position-apply): the new position is being edited, not applied (its menu keeps Apply).
         self.ui.np_editing = Some(n);
@@ -150,7 +150,7 @@ impl AssemblyView {
         // no undo step until the selector closes.
         let first = asm.named_positions.is_empty();
         if first {
-            let np = NamedPosition { name: "Named position 1".into(), placements: self.result.solved.placements.clone(), mate_values: self.result.named_position_values(asm), sub_positions: Vec::new() };
+            let np = NamedPosition { name: "Named position 1".into(), key: None, placements: self.result.solved.placements.clone(), mate_values: self.result.named_position_values(asm), sub_positions: Vec::new() };
             self.edit_not_undoable("Insert : Named position 1", cx, |a| a.named_positions.push(np));
             self.ui.np_editing = Some(0);
         } else if self.ui.np_editing.is_none() {
@@ -278,12 +278,14 @@ impl AssemblyView {
         cx.notify();
     }
 
-    /// The named positions of subassembly instance `id`'s own assembly (a column's Position list).
-    pub(super) fn sub_named_positions(&self, id: InstanceId, cx: &App) -> Vec<String> {
+    /// The named positions of subassembly instance `id`'s own assembly (a column's Position list): what a lock holds of
+    /// each, and its name.
+    pub(super) fn sub_named_positions(&self, id: InstanceId, cx: &App) -> Vec<(String, String)> {
         let Some(InstanceSource::Assembly { assembly, .. }) = self.assembly(cx).and_then(|a| a.instance(id)).map(|i| i.source.clone()) else { return Vec::new() };
+        let list = |a: &Assembly| a.named_positions.iter().map(|n| (n.key().to_string(), n.name.clone())).collect();
         match self.doc.read(cx).session.doc.tab(assembly).map(|t| &t.content) {
-            Some(TabContent::Assembly(a)) => a.named_positions.iter().map(|n| n.name.clone()).collect(),
-            _ => self.linked_assembly(id).map(|(_, a)| a.named_positions.iter().map(|n| n.name.clone()).collect()).unwrap_or_default(),
+            Some(TabContent::Assembly(a)) => list(a),
+            _ => self.linked_assembly(id).map(|(_, a)| list(&a)).unwrap_or_default(),
         }
     }
 
@@ -292,15 +294,14 @@ impl AssemblyView {
         let entries: Vec<MenuEntry> = self
             .sub_named_positions(sub, cx)
             .into_iter()
-            .map(|n| {
-                let n2 = n.clone();
+            .map(|(key, n)| {
                 MenuEntry::Item {
                     label: n,
                     icon: None,
                     disabled: false,
                     act: std::rc::Rc::new(move |t: &mut AssemblyView, _: &mut Window, cx: &mut Context<AssemblyView>| {
-                        let n = n2.clone();
-                        t.edit("Named position value", cx, move |a| noshape_ops::assembly::set_sub_position(a, row, sub, n));
+                        let key = key.clone();
+                        t.edit("Named position value", cx, move |a| noshape_ops::assembly::set_sub_position(a, row, sub, key));
                     }),
                 }
             })
@@ -338,7 +339,7 @@ impl AssemblyView {
         let source = np.name.clone();
         np.name = noshape_ops::assembly::duplicate_position_name(asm, &np.name);
         let name = np.name.clone();
-        self.edit_view_list(&format!("Duplicate named position : {name}"), AssemblyViewList::NamedPositions, ListChange::Inserted(i + 1), cx, |a| a.named_positions.insert(i + 1, np));
+        self.edit_view_list(&format!("Duplicate named position : {name}"), AssemblyViewList::NamedPositions, ListChange::Inserted(i + 1), cx, |a| a.insert_named_position(i + 1, np));
         self.np_toast(format!("{source} has been duplicated"), 4400, cx);
     }
 
@@ -409,7 +410,7 @@ impl AssemblyView {
             } else {
                 self.edit(&format!("Rename named position : {text}"), cx, |a| {
                     if let Some(np) = a.named_positions.get_mut(c.row) {
-                        np.name = text.clone();
+                        np.rename(text.clone());
                     }
                 });
             }
@@ -561,7 +562,7 @@ impl AssemblyView {
             // A subassembly's Position: one of its named positions; none yet is pink with a red outline.
             for (k, s) in subs.iter().enumerate() {
                 let s = *s;
-                let picked = np.sub_positions.iter().find(|(x, _)| *x == s).map(|(_, n)| n.clone());
+                let picked = np.sub_positions.iter().find(|(x, _)| *x == s).map(|(_, key)| self.sub_named_positions(s, cx).into_iter().find(|(k, _)| k == key).map_or_else(|| key.clone(), |(_, n)| n));
                 let required = picked.is_none();
                 row = row.child(
                     cell(sub_w[k])

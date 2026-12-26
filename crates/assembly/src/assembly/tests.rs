@@ -1877,7 +1877,7 @@ fn named_position_restores_driving_mate_values() {
     saved.apply_placements(s.clone(), None);
     let values = saved.named_position_values(&asm);
     assert_eq!(values.len(), 2, "revolute and slider values are stored");
-    let np = NamedPosition { name: "Open".into(), placements: s.placements.clone(), mate_values: values, sub_positions: Vec::new() };
+    let np = NamedPosition { name: "Open".into(), key: None, placements: s.placements.clone(), mate_values: values, sub_positions: Vec::new() };
     // Move away (both mates back to 0), then restore: the stored values come back
     // even from placements that do not match them.
     for (id, p) in &res.solved.placements {
@@ -3187,7 +3187,7 @@ fn flexible_subassembly_moves_in_parent_and_locks() {
         instances: vec![part_instance(1, "Block <1>", f.studios[0], body.clone(), DVec3::ZERO, true), part_instance(2, "Block <2>", f.studios[0], body.clone(), DVec3::new(0.0, 0.0, 0.015), false)],
         mates: vec![mate(10, MateType::Slider, conn(1, top.clone(), Inference::Centroid), conn(2, bottom.clone(), Inference::Centroid))],
         // Mate values in live's sense: 30 mm up reads -30 mm.
-        named_positions: vec![NamedPosition { name: "Up".into(), placements: vec![], mate_values: vec![(MateId(10), [0.0, 0.0, 0.0, -0.03])], sub_positions: Vec::new() }],
+        named_positions: vec![NamedPosition { name: "Up".into(), key: None, placements: vec![], mate_values: vec![(MateId(10), [0.0, 0.0, 0.0, -0.03])], sub_positions: Vec::new() }],
         ..Default::default()
     };
     let sub_tab = f.doc.add_tab("Sub", TabContent::Assembly(Box::new(sub)));
@@ -3235,6 +3235,29 @@ fn flexible_subassembly_moves_in_parent_and_locks() {
     let res = ev.evaluate(&f.doc, &asm, &SolveOptions::default(), None);
     let upper = res.occurrences.iter().find(|o| o.path == vec![InstanceId(5), InstanceId(2)]).unwrap();
     assert!((upper.transform.transform_point3(DVec3::ZERO).z - 0.05).abs() < 1e-3, "{}", upper.transform.transform_point3(DVec3::ZERO).z);
+    // The position renamed: the lock stays, also when a new one takes the old name; changed: the part moves; deleted: it
+    // stays where the subassembly has it (live hm1226-nplock2).
+    let upper = |ev: &mut AssemblyEvaluator, f: &Fixture, asm: &Assembly| {
+        let res = ev.evaluate(&f.doc, asm, &SolveOptions::default(), None);
+        res.occurrences.iter().find(|o| o.path == vec![InstanceId(5), InstanceId(2)]).unwrap().transform.transform_point3(DVec3::ZERO).z
+    };
+    let edit = |f: &mut Fixture, change: &dyn Fn(&mut Assembly)| match f.doc.tab_mut(sub_tab).map(|t| &mut t.content) {
+        Some(TabContent::Assembly(a)) => change(a),
+        _ => panic!("no subassembly"),
+    };
+    asm.instances[1].nested = vec![(InstanceId(2), Placement { translation: [0.0, 0.0, 0.012], ..Default::default() })];
+    edit(&mut f, &|a| {
+        a.named_positions[0].rename("Open".into());
+        a.insert_named_position(1, NamedPosition { name: "Up".into(), key: None, placements: vec![], mate_values: vec![(MateId(10), [0.0, 0.0, 0.0, -0.002])], sub_positions: Vec::new() });
+    });
+    assert!((upper(&mut ev, &f, &asm) - 0.05).abs() < 1e-3, "renamed: {}", upper(&mut ev, &f, &asm));
+    edit(&mut f, &|a| a.named_positions[0].mate_values[0].1[3] = -0.02);
+    assert!((upper(&mut ev, &f, &asm) - 0.04).abs() < 1e-3, "changed: {}", upper(&mut ev, &f, &asm));
+    edit(&mut f, &|a| {
+        a.named_positions.remove(0);
+        a.instances[1].placement.translation[2] = 0.03;
+    });
+    assert!((upper(&mut ev, &f, &asm) - 0.04).abs() < 1e-3, "deleted: {}", upper(&mut ev, &f, &asm));
 }
 
 #[test]

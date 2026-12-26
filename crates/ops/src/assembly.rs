@@ -623,7 +623,7 @@ pub fn next_named_position_name(a: &Assembly) -> String {
 /// A named position holding the current state (placements and the driving
 /// mates' values).
 pub fn capture_named_position(a: &Assembly, result: &AssemblyResult, name: String) -> NamedPosition {
-    NamedPosition { name, placements: result.solved.placements.clone(), mate_values: result.named_position_values(a), sub_positions: Vec::new() }
+    NamedPosition { name, key: None, placements: result.solved.placements.clone(), mate_values: result.named_position_values(a), sub_positions: Vec::new() }
 }
 
 /// Apply a position: its driving values are imposed (the other mates stay
@@ -656,27 +656,27 @@ pub fn add_to_named_positions(a: &mut Assembly, id: InstanceId, result: &Assembl
     let made = a.named_positions.is_empty().then(|| {
         let name = next_named_position_name(a);
         let np = capture_named_position(a, result, name);
-        a.named_positions.push(np);
+        a.insert_named_position(0, np);
         0
     });
     Ok((toast, made))
 }
 
-/// Position `i`'s choice for subassembly column `id`: one of the subassembly's named positions.
-pub fn set_sub_position(a: &mut Assembly, i: usize, id: InstanceId, name: String) {
+/// Position `i`'s choice for subassembly column `id`: one of the subassembly's named positions, by its key.
+pub fn set_sub_position(a: &mut Assembly, i: usize, id: InstanceId, key: String) {
     let Some(np) = a.named_positions.get_mut(i) else { return };
     match np.sub_positions.iter_mut().find(|(x, _)| *x == id) {
-        Some(e) => e.1 = name,
-        None => np.sub_positions.push((id, name)),
+        Some(e) => e.1 = key,
+        None => np.sub_positions.push((id, key)),
     }
 }
 
 /// Applying a named position locks each subassembly column to the position it picks.
 pub fn lock_subs_to(a: &mut Assembly, i: usize) {
     let Some(np) = a.named_positions.get(i).cloned() else { return };
-    for (id, name) in np.sub_positions {
+    for (id, key) in np.sub_positions {
         if a.position_subs.contains(&id) {
-            set_lock(a, id, SubassemblyLock::Named(name));
+            set_lock(a, id, SubassemblyLock::Named(key));
         }
     }
 }
@@ -1043,14 +1043,15 @@ pub fn set_reference_designator(a: &mut Assembly, id: InstanceId, value: &str) {
     }
 }
 
-/// Lock / follow position: the history entry and the message the view shows (`was`: the lock before).
-pub fn lock_description(name: &str, lock: &SubassemblyLock, was: &SubassemblyLock) -> (String, String) {
+/// Lock / follow position: the history entry and the message the view shows (`was`: the lock before;
+/// `position`: the name of the position it locks to).
+pub fn lock_description(name: &str, lock: &SubassemblyLock, was: &SubassemblyLock, position: Option<&str>) -> (String, String) {
     let message = match lock {
         SubassemblyLock::Flexible if matches!(was, SubassemblyLock::Named(_)) => "Assembly is unlocked from named position.".to_string(),
         // Live asm-menu-unlock: unlocking a subassembly locked at its current position.
         SubassemblyLock::Flexible => format!("{name} position unlocked."),
         SubassemblyLock::Current => format!("{name} locked at current position."),
-        SubassemblyLock::Named(n) => format!("{name} locked at named position {n}."),
+        SubassemblyLock::Named(key) => format!("{name} locked at named position {}.", position.unwrap_or(key)),
     };
     (format!("Lock/follow position : {name}"), message)
 }

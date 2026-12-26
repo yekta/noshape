@@ -270,7 +270,7 @@ fn named_position(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
         "add" => {
             let name = a.opt_str("name")?.map(|n| n.trim().to_string()).filter(|n| !n.is_empty()).unwrap_or_else(|| sa::next_named_position_name(&asm));
             let np = sa::capture_named_position(&asm, &result, name.clone());
-            commit(od, tab, &format!("Insert : {name}"), &result, |a| a.named_positions.push(np))?;
+            commit(od, tab, &format!("Insert : {name}"), &result, |a| a.insert_named_position(usize::MAX, np))?;
         }
         "update" => {
             let i = pos()?;
@@ -294,17 +294,18 @@ fn named_position(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
                 return Err(OpError::param("instance", "not a column of the named positions (assembly_add_to_named_positions first)"));
             }
             let name = a.opt_str("sub_position")?.ok_or_else(|| OpError::param("sub_position", "required"))?.to_string();
-            let theirs = sub_position_names(od, &asm, inst);
-            if !theirs.contains(&name) {
-                return Err(OpError::param("sub_position", &format!("not a named position of the subassembly ({})", if theirs.is_empty() { "it has none".to_string() } else { theirs.join(", ") })));
-            }
-            commit(od, tab, "Named position value", &result, |a| sa::set_sub_position(a, i, inst, name))?;
+            let theirs = positions_of(od, &asm, inst);
+            let Some(key) = theirs.iter().find(|p| p.name == name).map(|p| p.key().to_string()) else {
+                let names = theirs.iter().map(|p| p.name.as_str()).collect::<Vec<_>>();
+                return Err(OpError::param("sub_position", &format!("not a named position of the subassembly ({})", if names.is_empty() { "it has none".to_string() } else { names.join(", ") })));
+            };
+            commit(od, tab, "Named position value", &result, |a| sa::set_sub_position(a, i, inst, key))?;
         }
         "duplicate" => {
             let i = pos()?;
             let mut np = asm.named_positions[i].clone();
             np.name = sa::duplicate_position_name(&asm, &np.name);
-            commit_view_list(od, tab, &format!("Duplicate named position : {}", np.name), &result, AssemblyViewList::NamedPositions, ListChange::Inserted(i + 1), |a| a.named_positions.insert(i + 1, np))?;
+            commit_view_list(od, tab, &format!("Duplicate named position : {}", np.name), &result, AssemblyViewList::NamedPositions, ListChange::Inserted(i + 1), |a| a.insert_named_position(i + 1, np))?;
         }
         "delete" => {
             let i = pos()?;
@@ -319,7 +320,7 @@ fn named_position(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
             let name = a.opt_str("name")?.map(|n| n.trim().to_string()).filter(|n| !n.is_empty()).ok_or_else(|| OpError::param("name", "the new name"))?;
             commit(od, tab, &format!("Rename named position : {name}"), &result, |a| {
                 if let Some(p) = a.named_positions.get_mut(i) {
-                    p.name = name.clone();
+                    p.rename(name.clone());
                 }
             })?;
         }
@@ -347,10 +348,10 @@ fn named_position(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
 }
 
 /// The named positions of subassembly instance `id`'s own assembly (this document's tabs).
-fn sub_position_names(od: &OpenDoc, asm: &Assembly, id: noshape_model::assembly::InstanceId) -> Vec<String> {
+fn positions_of(od: &OpenDoc, asm: &Assembly, id: noshape_model::assembly::InstanceId) -> Vec<noshape_model::assembly::NamedPosition> {
     let Some(noshape_model::assembly::InstanceSource::Assembly { assembly, .. }) = asm.instance(id).map(|i| &i.source) else { return Vec::new() };
     match od.doc().tab(*assembly).map(|t| &t.content) {
-        Some(noshape_model::document::TabContent::Assembly(sub)) => sub.named_positions.iter().map(|n| n.name.clone()).collect(),
+        Some(noshape_model::document::TabContent::Assembly(sub)) => sub.named_positions.clone(),
         _ => Vec::new(),
     }
 }

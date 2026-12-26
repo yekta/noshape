@@ -5316,7 +5316,7 @@ impl AssemblyView {
             .when_some(inst.map(|i| i.lock.clone()).filter(|l| is_top && !l.is_flexible()), |d, lock| {
                 // Lock icon of a locked subassembly (click to unlock).
                 let tip = match &lock {
-                    SubassemblyLock::Named(n) => format!("Locked at named position {n}"),
+                    SubassemblyLock::Named(key) => format!("Locked at named position {}", self.lock_position_name(top, &lock, cx).unwrap_or_else(|| key.clone())),
                     _ => "Locked at current position".to_string(),
                 };
                 d.child(

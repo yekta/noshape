@@ -191,7 +191,7 @@ pub enum SubassemblyLock {
     Flexible,
     /// Locked at the current position (one rigid body).
     Current,
-    /// Locked at one of its named positions.
+    /// Locked at one of its named positions, by [`NamedPosition::key`].
     Named(String),
 }
 
@@ -565,6 +565,9 @@ impl Group {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct NamedPosition {
     pub name: String,
+    /// What a lock on it holds ([`SubassemblyLock::Named`]) once it no longer is its name: it stays through renames.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub key: Option<String>,
     pub placements: Vec<(InstanceId, Placement)>,
     /// Values of the driving mates (revolute / slider / cylindrical... free
     /// values: rotation about Z, translations X/Y/Z) when the position was
@@ -575,6 +578,19 @@ pub struct NamedPosition {
     /// without one is "Position is required.").
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub sub_positions: Vec<(InstanceId, String)>,
+}
+
+impl NamedPosition {
+    pub fn key(&self) -> &str {
+        self.key.as_deref().unwrap_or(&self.name)
+    }
+
+    /// The locks on it stay (live hm1226-nplock2).
+    pub fn rename(&mut self, name: String) {
+        let key = self.key().to_string();
+        self.key = (key != name).then_some(key);
+        self.name = name;
+    }
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -1244,6 +1260,21 @@ impl Assembly {
     pub fn instance(&self, id: InstanceId) -> Option<&Instance> {
         self.instances.iter().find(|i| i.id == id)
     }
+    pub fn named_position(&self, key: &str) -> Option<&NamedPosition> {
+        self.named_positions.iter().find(|p| p.key() == key)
+    }
+
+    /// Adds a new position at row `at`, with a key no other one has (a renamed one may hold its name).
+    pub fn insert_named_position(&mut self, at: usize, mut np: NamedPosition) {
+        np.key = None;
+        let mut k = 2;
+        while self.named_position(np.key()).is_some() {
+            np.key = Some(format!("{} #{k}", np.name));
+            k += 1;
+        }
+        self.named_positions.insert(at.min(self.named_positions.len()), np);
+    }
+
     pub fn instance_mut(&mut self, id: InstanceId) -> Option<&mut Instance> {
         self.instances.iter_mut().find(|i| i.id == id)
     }

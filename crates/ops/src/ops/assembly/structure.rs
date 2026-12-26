@@ -361,15 +361,16 @@ fn lock(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
         "flexible" => SubassemblyLock::Flexible,
         "current" => SubassemblyLock::Current,
         n => {
-            let positions: Vec<String> = match od.doc().tab(*sub_tab).map(|t| &t.content) {
-                Some(TabContent::Assembly(s)) => s.named_positions.iter().map(|p| p.name.clone()).collect(),
-                _ => Vec::new(),
+            let positions = match od.doc().tab(*sub_tab).map(|t| &t.content) {
+                Some(TabContent::Assembly(s)) => s.named_positions.as_slice(),
+                _ => &[],
             };
-            let p = positions.iter().find(|p| p.as_str() == n).ok_or_else(|| OpError::param("lock", &format!("\"flexible\", \"current\" or a named position of the subassembly ({})", positions.join(", "))))?;
-            SubassemblyLock::Named(p.clone())
+            let names = || positions.iter().map(|p| p.name.as_str()).collect::<Vec<_>>().join(", ");
+            let p = positions.iter().find(|p| p.name == n).ok_or_else(|| OpError::param("lock", &format!("\"flexible\", \"current\" or a named position of the subassembly ({})", names())))?;
+            SubassemblyLock::Named(p.key().to_string())
         }
     };
-    let (desc, message) = sa::lock_description(&inst.name, &lock, &inst.lock);
+    let (desc, message) = sa::lock_description(&inst.name, &lock, &inst.lock, Some(a.str("lock")?));
     let r = solve(od, tab, &SolveOptions::default())?;
     commit(od, tab, &desc, &r, |x| sa::set_lock(x, id, lock))?;
     let mut v = describe(od, tab)?;

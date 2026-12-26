@@ -325,6 +325,13 @@ fn describe(od: &mut OpenDoc, tab: TabId) -> Result<Value, OpError> {
                 "dof": r.solved.instance_dof.get(&i.id),
             });
             instance_extras(&mut v, i);
+            // A lock by its position's name now (none left of it: what it was).
+            if let (noshape_model::assembly::SubassemblyLock::Named(key), InstanceSource::Assembly { assembly, .. }) = (&i.lock, &i.source)
+                && let Some(TabContent::Assembly(sub)) = od.doc().tab(*assembly).map(|t| &t.content)
+                && let Some(p) = sub.named_position(key)
+            {
+                v["lock"] = json!(p.name);
+            }
             // The row's red error (live dm-1120: "Failed to resolve instance." after a configuration without its part).
             if let Some(e) = r.nodes.iter().find(|n| n.path == [i.id]).and_then(|n| n.error.as_deref()) {
                 v["error"] = json!(e);

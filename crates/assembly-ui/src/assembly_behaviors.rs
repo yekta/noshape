@@ -1756,19 +1756,31 @@ impl AssemblyView {
         }))
     }
 
+    /// The named positions a subassembly instance can lock to (key, name); `None`: not a subassembly.
+    pub(super) fn lock_positions(&self, inst: &Instance, cx: &App) -> Option<Vec<(String, String)>> {
+        let list = |a: &Assembly| a.named_positions.iter().map(|n| (n.key().to_string(), n.name.clone())).collect();
+        match &inst.source {
+            InstanceSource::Assembly { assembly, .. } => Some(match self.doc.read(cx).session.doc.tab(*assembly).map(|t| &t.content) {
+                Some(TabContent::Assembly(a)) => list(a),
+                _ => vec![],
+            }),
+            // Another document's Assembly: its named positions there.
+            _ => self.linked_assembly(inst.id).map(|(_, a)| list(&a)),
+        }
+    }
+
+    /// The name of the position a lock follows now.
+    pub(super) fn lock_position_name(&self, id: InstanceId, lock: &SubassemblyLock, cx: &App) -> Option<String> {
+        let SubassemblyLock::Named(key) = lock else { return None };
+        self.lock_positions(self.assembly(cx)?.instance(id)?, cx)?.into_iter().find(|(k, _)| k == key).map(|(_, n)| n)
+    }
+
     /// Source-specific instance entries: Lock/follow position (subassemblies),
     /// Edit standard content, Change configuration.
     fn instance_source_entries(&self, inst: &Instance, multi: bool, cx: &App) -> Vec<MenuEntry> {
         let mut m = Vec::new();
         let top = inst.id;
-        let sub_positions: Option<Vec<String>> = match &inst.source {
-            InstanceSource::Assembly { assembly, .. } => Some(match self.doc.read(cx).session.doc.tab(*assembly).map(|t| &t.content) {
-                Some(TabContent::Assembly(a)) => a.named_positions.iter().map(|n| n.name.clone()).collect(),
-                _ => vec![],
-            }),
-            // Another document's Assembly: its named positions there.
-            _ => self.linked_assembly(top).map(|(_, a)| a.named_positions.iter().map(|n| n.name.clone()).collect()),
-        };
+        let sub_positions = self.lock_positions(inst, cx);
         if let (false, Some(names)) = (multi, sub_positions) {
             // Live 2027: Add to named positions… (no dialog: a column of the Named positions table).
             if matches!(inst.source, InstanceSource::Assembly { .. }) {
@@ -1791,11 +1803,10 @@ impl AssemblyView {
             }
             // (The subassembly's name: its instance's without " <n>".)
             let sub = inst.name.rsplit_once(" <").map_or(inst.name.as_str(), |(b, _)| b).to_string();
-            for n in names {
-                let on = cur == SubassemblyLock::Named(n.clone());
-                let n2 = n.clone();
+            for (key, n) in names {
+                let on = cur == SubassemblyLock::Named(key.clone());
                 let label = format!("{sub} {n}");
-                children.push(item(if on { format!("✓ {label}") } else { label }, move |t, _, cx| t.set_sub_lock(top, SubassemblyLock::Named(n2.clone()), cx)));
+                children.push(item(if on { format!("✓ {label}") } else { label }, move |t, _, cx| t.set_sub_lock(top, SubassemblyLock::Named(key.clone()), cx)));
             }
             m.push(MenuEntry::Sub { label: "Lock/follow position to…".into(), children });
         }
@@ -2249,7 +2260,7 @@ impl AssemblyView {
     /// a named position (rigid), or unlock it (flexible).
     pub(super) fn set_sub_lock(&mut self, id: InstanceId, lock: SubassemblyLock, cx: &mut Context<Self>) {
         let Some((name, was)) = self.assembly(cx).and_then(|a| a.instance(id).map(|i| (i.name.clone(), i.lock.clone()))) else { return };
-        let (desc, message) = noshape_ops::assembly::lock_description(&name, &lock, &was);
+        let (desc, message) = noshape_ops::assembly::lock_description(&name, &lock, &was, self.lock_position_name(id, &lock, cx).as_deref());
         self.message = Some((false, message));
         self.edit(&desc, cx, |a| noshape_ops::assembly::set_lock(a, id, lock));
     }
