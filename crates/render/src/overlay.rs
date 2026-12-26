@@ -178,6 +178,7 @@ pub struct ViewCube {
     /// The widget's top-left corner in the frame, in device pixels (where
     /// GPUI lays it out: it may fall between pixels).
     pub origin: [f32; 2],
+    /// What lights: what the pointer picks, or (the solid cube) the edge under it ([`solid_cube::lit_at`]).
     pub hover: Option<view_cube::CubeCell>,
     /// Face labels: per face (outward normal), glyph contours in cube space.
     pub face_labels: Vec<([i8; 3], Contours)>,
@@ -673,7 +674,9 @@ pub mod view_cube {
     /// squares.
     /// How far from its centre a corner takes the pointer, in half edges (its disc is 0.24; live chrome-gaps 11-16:
     /// the knobs' hover regions 35–60 cells of 3 px, ours 52 at 0.41; live if358-cube-corner: (1829, 154) too).
-    const CORNER_HIT: f64 = 0.41;
+    pub(super) const CORNER_HIT: f64 = 0.41;
+    /// Where a corner's disc has its middle: this far from the cube's, in half edges along each axis.
+    pub(super) const CORNER_AT: f64 = 0.8;
     /// The cube takes the pointer this much higher than it is drawn (chrome-gaps' hover map: 733 of 831 cells alike, 706
     /// without; every recorded click then turns where live's does: `the_cubes_recorded_clicks_turn_as_live`).
     const HIT_UP_PX: f64 = 1.5;
@@ -709,7 +712,7 @@ pub mod view_cube {
             if (inv * d).z <= 1e-6 {
                 continue;
             }
-            let center = cell.dir() * (0.8 * h);
+            let center = cell.dir() * (CORNER_AT * h);
             let u = d.cross(DVec3::Z).normalize();
             let v = d.cross(u);
             let poly = (0..36)
@@ -732,7 +735,7 @@ pub mod view_cube {
         let shapes = cube_shapes(rotation);
         let inv = rotation.inverse();
         let top = shapes.iter().rev().find(|s| point_in_poly(p, &s.poly));
-        let corner = shapes.iter().filter(|s| s.cell.0.iter().all(|c| *c != 0)).map(|s| (s, (inv * (s.cell.dir() * (0.8 * HALF_EDGE))).truncate().distance(p))).find(|(_, d)| *d <= CORNER_HIT * HALF_EDGE);
+        let corner = shapes.iter().filter(|s| s.cell.0.iter().all(|c| *c != 0)).map(|s| (s, (inv * (s.cell.dir() * (CORNER_AT * HALF_EDGE))).truncate().distance(p))).find(|(_, d)| *d <= CORNER_HIT * HALF_EDGE);
         // (Not past its drawn disc in the gap along an edge between two near faces, where a hidden face's frame shows:
         // live batch 13 view-cube-left-outline, -lower-outline turn to that hidden face. The near corner, whose three
         // faces all face the viewer, and the silhouette keep the corner: live chrome-gaps' hover map.)

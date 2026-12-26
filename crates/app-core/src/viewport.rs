@@ -4353,7 +4353,8 @@ mod front_pick_tests {
 mod cube_pictures {
     use super::cube_face_labels;
     use glam::{DVec2, DVec3};
-    use noshape_render::overlay::view_cube::{Arrow, CubeCell, FACES, WIDGET_PX, widget_hit};
+    use noshape_render::overlay::solid_cube::lit_at;
+    use noshape_render::overlay::view_cube::{Arrow, CubeCell, FACES, WIDGET_PX};
     use noshape_render::overlay::{Overlay, ViewCube};
     use noshape_render::{Camera, Completed, FrameRequest, Renderer, Scene, StandardView, Style};
     use noshape_scene::{palette, view_look};
@@ -4379,12 +4380,12 @@ mod cube_pictures {
                 let mut sheet = vec![0u8; (w * h * 4) as usize];
                 for (row, rotation) in views.into_iter().enumerate() {
                     let (inv, grid) = (rotation.inverse(), (-140..=140).flat_map(|i| (-140..=140).map(move |j| DVec2::new(f64::from(i), f64::from(j)) * 0.5)));
-                    let hit: std::collections::HashSet<CubeCell> = grid.filter_map(|p| widget_hit(rotation, p)).collect();
+                    let hit: std::collections::HashSet<CubeCell> = grid.filter_map(|p| lit_at(rotation, p)).collect();
                     let depth = |c: CubeCell| (inv * c.dir().normalize()).z;
-                    let nearest = |cells: &mut dyn Iterator<Item = CubeCell>| cells.filter(|c| hit.contains(c)).max_by(|a, b| depth(*a).total_cmp(&depth(*b)));
+                    let nearest = |cells: &mut dyn Iterator<Item = CubeCell>| cells.filter(|c| hit.contains(c)).max_by(|a, b| depth(*a).total_cmp(&depth(*b)).then(a.0.cmp(&b.0)));
                     let faces = || FACES.map(|(n, _)| CubeCell(n)).into_iter();
                     let corners = (0..8).map(|i| CubeCell([1, 2, 4].map(|bit| if i & bit == 0 { -1 } else { 1 })));
-                    let states = [None, nearest(&mut faces()), nearest(&mut corners.into_iter()), nearest(&mut faces().filter(|c| depth(*c) <= 1e-6)), Some(Arrow::Right.cell())];
+                    let states = [None, nearest(&mut faces()), nearest(&mut corners.into_iter()), nearest(&mut hit.iter().copied().filter(|c| Arrow::of(*c).is_none() && c.0.contains(&0) && !faces().any(|f| f == *c))), Some(Arrow::Right.cell())];
                     for (column, hover) in states.into_iter().enumerate() {
                         let none = [0.0; 4];
                         let colors = noshape_render::overlay::CubeColors { face: none, frame: none, highlight: none, label: none, axes: [none; 3] };

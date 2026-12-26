@@ -12,6 +12,7 @@ use gpui_kit::*;
 
 // The cube's geometry is shared with its drawing in the 3D frame
 // (`noshape_render::overlay::view_cube`, `NOSHAPE_OVERLAY=wgpu`).
+use noshape_render::overlay::solid_cube::lit_at;
 pub use noshape_render::overlay::view_cube::{Arrow, CubeCell, WIDGET_PX, widget_hit};
 
 /// Onshape's LEFT_MOUSE_DRAG_DISTANCE_TOLERANCE (px moved, |dx| + |dy|).
@@ -231,7 +232,8 @@ pub fn view_cube<V: 'static>(menu: AnyElement, hooks: CubeHooks<V>, viewport: DV
         .on_mouse_move(cx.listener(move |this, e: &MouseMoveEvent, _, cx| {
             let rot = (hooks.rotation)(this, cx);
             let (hover, origin) = (hooks.state)(this);
-            let hit = origin.and_then(|o| widget_hit(rot, local(e.position, o)));
+            let lit = if crate::icon_roles::new_look() { lit_at } else { widget_hit };
+            let hit = origin.and_then(|o| lit(rot, local(e.position, o)));
             if hit != *hover {
                 *hover = hit;
                 cx.notify();
