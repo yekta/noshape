@@ -4986,7 +4986,8 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
         // (One that ends smoothly along a part of its way opens where that is furthest off.)
         const int           c      = K.closed[0] ? 0 : 1;
         const double        period = K.own[2 * c + 1] - K.own[2 * c];
-        std::vector<double> at;
+        std::vector<double>              at;
+        std::vector<std::vector<double>> ways; // (each smooth edge's, not taken back into the turn)
         for (int i = 1; i <= ef.Extent(); ++i)
         {
           const TopoDS_Edge& e = TopoDS::Edge(ef.FindKey(i));
@@ -4997,8 +4998,12 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
             continue;
           double                          s0, s1;
           const occ::handle<Geom2d_Curve> pc = BRep_Tool::CurveOnSurface(e, K.face, s0, s1);
+          ways.emplace_back();
           for (int j = 0; j <= 64 && !pc.IsNull(); ++j)
-            at.push_back(K.own[2 * c] + std::fmod(std::fmod(pc->Value(s0 + (s1 - s0) * j / 64).Coord(c + 1) - K.own[2 * c], period) + period, period));
+          {
+            ways.back().push_back(pc->Value(s0 + (s1 - s0) * j / 64).Coord(c + 1));
+            at.push_back(K.own[2 * c] + std::fmod(std::fmod(ways.back().back() - K.own[2 * c], period) + period, period));
+          }
         }
         if (at.empty())
           continue;
@@ -5007,6 +5012,26 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
         for (size_t j = 1; j < at.size(); ++j)
           if (at[j] - at[j - 1] > gap)
             gap = at[j] - at[j - 1], mid = 0.5 * (at[j] + at[j - 1]);
+        // (All the way round: at a corner no smooth edge runs across, or one's end is left on the other side of the opening.)
+        if (gap < 0.05 * period)
+        {
+          const auto from    = [&](double x, double u) { return x - u - period * std::round((x - u) / period); };
+          const auto crossed = [&](double u) {
+            return std::any_of(ways.begin(), ways.end(), [&](const std::vector<double>& w) {
+              for (size_t j = 1; j < w.size(); ++j)
+                if (const double d0 = from(w[j - 1], u), d1 = from(w[j], u); std::abs(d0) > 1e-6 && std::abs(d1) > 1e-6 && (d0 < 0) != (d1 < 0) && std::abs(d1 - d0) < 0.5 * period)
+                  return true;
+              return false;
+            });
+          };
+          std::vector<double> ends;
+          for (const std::vector<double>& w : ways)
+            if (!w.empty())
+              ends.push_back(w.front()), ends.push_back(w.back());
+          const auto clear = std::find_if_not(ends.begin(), ends.end(), crossed);
+          if (clear != ends.end())
+            mid = *clear;
+        }
         if (!open_at(K, c, mid, why))
           return broke_at({&K});
         more = K.opened >= 0;
