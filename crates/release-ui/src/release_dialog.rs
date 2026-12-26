@@ -2533,7 +2533,7 @@ impl Render for ReleaseDialog {
                     .when(self.mode != Mode::Review, |d| d.child(
                         h_flex()
                             .gap(noshape_ui::room(4.))
-                            .child(gpui_kit::base::input::input_frame(div().flex_1().h(noshape_ui::item_height(30.)).flex().items_center().border_1().rounded(px(noshape_ui::t().radius.control)).border_color(gpui_kit::rgb(0xcccccc)).map(|d| { let l = name_label.clone(); crate::ui_script::mark(d, move || format!("field:{l}")) }).map(noshape_ui::input_box).child(Input::new(&self.name).appearance(false).small().disabled(read_only).map(noshape_ui::field_inside))))
+                            .child(gpui_kit::base::input::input_frame(div().flex_1().h(noshape_ui::item_height(30.)).flex().items_center().border_1().rounded(px(noshape_ui::t().radius.control)).border_color(noshape_ui::role::border_control()).map(|d| { let l = name_label.clone(); crate::ui_script::mark(d, move || format!("field:{l}")) }).map(noshape_ui::input_box).child(Input::new(&self.name).appearance(false).small().disabled(read_only).map(noshape_ui::field_inside))))
                             // Numbering schemes › Release names: "Generate next
                             // release name" (not for obsoletions).
                             .when(self.seq_names && self.mode == Mode::Release, |d| {
@@ -2602,7 +2602,7 @@ impl Render for ReleaseDialog {
                 .px(noshape_ui::room(11.))
                 .rounded(px(noshape_ui::t().radius.control))
                 .text_size(noshape_ui::text_step(14.))
-                .text_color(gpui_kit::rgb_static(0xffffff))
+                .text_color(noshape_ui::role::text_on_accent())
                 .bg(gpui_kit::rgb(bg))
                 .when(!enabled, |d| d.opacity(noshape_ui::greyed(0.5)))
                 .when(enabled, |d| d.cursor_pointer())
@@ -2924,7 +2924,7 @@ impl Render for ReleaseDialog {
                                     this.props_view = None;
                                     cx.notify();
                                 })))
-                                .child(div().text_size(noshape_ui::text_step(14.)).font_weight(FontWeight::SEMIBOLD).map(noshape_ui::one_line).child(crate::ui::user_text(name))),
+                                .child(div().text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::semibold()).map(noshape_ui::one_line).child(crate::ui::user_text(name))),
                         )
                         .child(props),
                 ),
@@ -3247,8 +3247,8 @@ impl Render for ReleaseDraftsPanel {
                         .text_size(noshape_ui::text_step(14.))
                         .text_color(pal.text)
                         .child(noshape_ui::one_line(div()).child(crate::ui::user_text(d.name.clone())))
-                        .child(h_flex().gap_1().text_size(noshape_ui::text_step(13.)).child("by").child(div().font_weight(FontWeight::SEMIBOLD).child(user.clone())).child(div().text_color(pal.text_muted).child(crate::start_library::format_onshape_time(d.created))))
-                        .children(state.map(|s| div().text_size(noshape_ui::text_step(13.)).font_weight(FontWeight::SEMIBOLD).text_color(if s == noshape_model::release::CandidateState::Rejected { gpui_kit::rgb(0xbd3039) } else { gpui_kit::rgb(0x1651b0) }).child(s.label()))),
+                        .child(h_flex().gap_1().text_size(noshape_ui::text_step(13.)).child("by").child(div().font_weight(noshape_ui::semibold()).child(user.clone())).child(div().text_color(pal.text_muted).child(crate::start_library::format_onshape_time(d.created))))
+                        .children(state.map(|s| div().text_size(noshape_ui::text_step(13.)).font_weight(noshape_ui::semibold()).text_color(if s == noshape_model::release::CandidateState::Rejected { noshape_ui::role::danger_fill() } else { noshape_ui::role::accent_fill() }).child(s.label()))),
                 )
                 .on_click(cx.listener(move |this, ev: &ClickEvent, window, cx| {
                     this.selected = Some(name.clone());
@@ -3273,7 +3273,7 @@ impl Render for ReleaseDraftsPanel {
                     .pl(noshape_ui::panel_side(5.))
                     .pr(noshape_ui::room(6.))
                     .when(noshape_ui::floating(), |d| d.h(px(noshape_ui::t().form.header.height)))
-                    .child(div().flex_1().text_size(noshape_ui::text_step(14.)).font_weight(FontWeight::SEMIBOLD).text_color(pal.text).child("Release drafts"))
+                    .child(div().flex_1().text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::semibold()).text_color(pal.text).child("Release drafts"))
                     .child(crate::ui::icon_button("drafts-close", "close", 30., false, cx).tooltip("Close").on_click(|_, window, cx| window.dispatch_action(Box::new(crate::actions::ToggleReleaseDrafts), cx))),
             )
             .child(v_flex().id("drafts-list").flex_1().overflow_y_scroll().children(rows))
@@ -3377,7 +3377,7 @@ pub fn open_revision_history(doc: Entity<DocModel>, part_number: String, window:
                     }
                     None => {
                         let item = item.clone();
-                        d.child(div().id(SharedString::from(format!("rh-obs-{k}"))).px(noshape_ui::room(12.)).py(noshape_ui::room(6.)).rounded(px(noshape_ui::t().radius.control)).when(noshape_ui::floating(), |d| d.h(noshape_ui::md(0.)).py_0().flex().items_center()).cursor_pointer().text_size(noshape_ui::text_step(14.)).text_color(gpui_kit::rgb_static(0xffffff)).bg(gpui_kit::rgb(RED)).map(|d| noshape_ui::page_danger(d, true)).child("Obsolete revision").map(|d| crate::ui_script::mark(d, || "button:Obsolete revision".into())).on_click(move |_, window, cx| {
+                        d.child(div().id(SharedString::from(format!("rh-obs-{k}"))).px(noshape_ui::room(12.)).py(noshape_ui::room(6.)).rounded(px(noshape_ui::t().radius.control)).when(noshape_ui::floating(), |d| d.h(noshape_ui::md(0.)).py_0().flex().items_center()).cursor_pointer().text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_on_accent()).bg(gpui_kit::rgb(RED)).map(|d| noshape_ui::page_danger(d, true)).child("Obsolete revision").map(|d| crate::ui_script::mark(d, || "button:Obsolete revision".into())).on_click(move |_, window, cx| {
                             window.close_dialog(cx);
                             // (Its Obsoletion name starts empty, required: live rel-obsolete.)
                             if let Some(it) = item.clone() {

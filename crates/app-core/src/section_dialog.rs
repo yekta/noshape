@@ -135,7 +135,7 @@ pub fn render<V: 'static>(props: Props, key: &'static str, view: &Entity<V>, on:
         let (row, cross) = if noshape_ui::floating() {
             (crate::os_ui::query_row(id, label), crate::os_ui::query_x(cross))
         } else {
-            let row = h_flex().id(id).h(px(22.)).px(px(6.)).text_size(noshape_ui::pane_text(12.)).text_color(pal.text).child(div().flex_1().min_w_0().truncate().child(label));
+            let row = h_flex().id(id).h(px(22.)).px(noshape_ui::spaced(6.)).text_size(noshape_ui::pane_text(12.)).text_color(pal.text).child(div().flex_1().min_w_0().truncate().child(label));
             (row, cross.child(crate::ui::glyph("ui-clear", 9., pal.icon_tertiary)))
         };
         row.when(bold, |d| d.font_weight(noshape_ui::bold()))
@@ -262,7 +262,7 @@ pub fn render<V: 'static>(props: Props, key: &'static str, view: &Entity<V>, on:
             // apart; the plane button right after the field.
             v_flex()
                 .px(noshape_ui::section_side())
-                .pt(px(7.))
+                .pt(noshape_ui::spaced(7.))
                 .gap(px(if floating { noshape_ui::t().form.gap } else { 5. }))
                 .child(
                     h_flex().items_start().when(floating, |d| d.gap(px(noshape_ui::t().space.xs))).child(planes_field).child(
@@ -283,8 +283,8 @@ pub fn render<V: 'static>(props: Props, key: &'static str, view: &Entity<V>, on:
                     div().id("sec-selection-type-box").map(noshape_ui::section_select).tooltip(crate::ui::tooltip("Selection type")).child(s)
                 }))
                 // Live sv1212 dlg1: Items 7 px under the select, the help ? 9 px under Items and 4 px above the bottom.
-                .child(items_field.when(!floating, |d| d.mt(px(2.))))
-                .child(h_flex().justify_end().when(!floating, |d| d.mt(px(8.)).mb(px(3.))).when(floating, |d| d.pb(px(noshape_ui::t().space.sm))).child(crate::ui::glyph("help-dot", 15.6, crate::theme::help_dot(0x999999)))),
+                .child(items_field.when(!floating, |d| d.mt(noshape_ui::spaced(2.))))
+                .child(h_flex().justify_end().when(!floating, |d| d.mt(noshape_ui::spaced(8.)).mb(noshape_ui::spaced(3.))).when(floating, |d| d.pb(px(noshape_ui::t().space.sm))).child(crate::ui::glyph("help-dot", 15.6, crate::theme::help_dot(0x999999)))),
         )
         .into_any_element()
 }
