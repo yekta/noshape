@@ -31,10 +31,7 @@ fn icon_item(label: impl Into<String>, icon: &'static str, act: impl Fn(&mut Ass
 
 /// Fill a popup menu with entries; separators at the ends or doubled are dropped.
 /// Onshape's right-click menu ([`OsMenu`]: 12 px, 22 px rows).
-pub fn fill_menu(m: OsMenu, entries: Vec<MenuEntry>, view: Entity<AssemblyView>, window: &mut Window, cx: &mut Context<OsMenu>) -> OsMenu {
-    // Live (behaviours "psui (2026-10-27, P3) MENU-TRUNCATE"; ASM-MENU-WRAP):
-    // at most 250 px, a long item ends in "…" rather than wrapping.
-    let mut m = m.truncate_labels();
+pub fn fill_menu(mut m: OsMenu, entries: Vec<MenuEntry>, view: Entity<AssemblyView>, window: &mut Window, cx: &mut Context<OsMenu>) -> OsMenu {
     let mut cleaned: Vec<MenuEntry> = Vec::new();
     for e in entries {
         if matches!(e, MenuEntry::Sep) && cleaned.last().is_none_or(|l| matches!(l, MenuEntry::Sep)) {

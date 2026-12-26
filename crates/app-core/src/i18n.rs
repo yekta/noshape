@@ -224,6 +224,10 @@ pub fn names_an_entity(english: &str) -> bool {
     if table(CODE).contains_key(english) || !english.contains(' ') {
         return false;
     }
+    // Live puts these two together from the word and the name ("Unterdrücken Part 1 <1>"): no text of the table has them.
+    if english.starts_with("Suppress ") || english.starts_with("Unsuppress ") {
+        return true;
+    }
     let mut all = FORMATTED.get_or_init(Default::default).lock().unwrap_or_else(|e| e.into_inner());
     let f = all.entry(CODE).or_insert_with(|| Formatted::new(CODE));
     let named = |t: &&Template| t.names.iter().any(|n| {
@@ -418,6 +422,9 @@ mod tests {
         assert!(!names_an_entity("Show dependencies…"));
         assert!(!names_an_entity("Add mate connector to instance origin…"));
         assert!(!names_an_entity("Hide all instances"));
+        assert!(names_an_entity("Suppress Part 1 <1>"));
+        assert!(names_an_entity("Unsuppress Part 1 <1>"));
+        assert!(!names_an_entity("Suppress"));
     }
 
     #[test]

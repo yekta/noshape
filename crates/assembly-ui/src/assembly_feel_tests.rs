@@ -1443,6 +1443,46 @@ fn select_other_from_a_faces_menu_lists_that_face(cx: &mut TestAppContext) {
     assert_eq!(list["rows"], serde_json::json!(["Face of Part 2 <1>", "Part 2 <1>"]));
 }
 
+/// Live's right-click menus (behaviours.md, "All four menus share one widget"; workflows 06 s21, 07 s24): 250 px at most;
+/// a fixed label too long for it goes on in a second line, one with a name in it ends in "…"; opened above the pointer,
+/// the menu still ends at it.
+#[gpui::test]
+fn a_long_row_of_an_instance_menu_wraps_unless_it_holds_a_name(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    const LONG: &str = "Front housing with the wide cable opening";
+    let path = document(cx, "menu-wrap", |ctx| {
+        call(ctx, "part_rename", json!({ "part": "Part 2", "name": LONG }));
+        call(ctx, "assembly_insert", json!({ "source": "Part Studio 1", "part": "Part 1" }));
+        call(ctx, "assembly_insert", json!({ "source": "Part Studio 1", "part": LONG }));
+    });
+    let (window, view) = open_from_top_on(cx, &path, true, |v| v.result.occurrences.len() == 2);
+    let (lo, hi) = screen_box(cx, &view, &format!("{LONG} <1>"));
+    let position = at_window(cx, &view, (lo + hi) * 0.5);
+    let mut v = gpui_kit::VisualTestContext::from_window(window, cx);
+    v.simulate_mouse_down(position, MouseButton::Right, Modifiers::default());
+    v.simulate_mouse_up(position, MouseButton::Right, Modifiers::default());
+    wait_until(cx, window, &view, |v, _| v.ui.ctx_menu.is_some());
+    settle(cx, window, &view);
+    let counted = cx.update(|cx| view.read(cx).ui.ctx_menu.as_ref().map(|(_, m, _)| m.read(cx).context_height()).unwrap());
+    let rows = cx.update(|cx| view.read(cx).ui.ctx_menu.as_ref().map(|(_, m, _)| m.read(cx).labels()).unwrap());
+    let rows: Vec<String> = rows.iter().map(|r| r.split('\t').next().unwrap_or_default().to_string()).collect();
+    let mut v = gpui_kit::VisualTestContext::from_window(window, cx);
+    let mut row = |label: &str| v.debug_bounds(Box::leak(format!("menu:{label}").into_boxed_str())).unwrap_or_else(|| panic!("{label} drawn: {rows:?}"));
+    let one = row("Select other…").size.height;
+    let wrapped = row("Add mate connector to instance origin…");
+    assert!(wrapped.size.height > one, "two lines: {:?}, a row {one:?}", wrapped.size.height);
+    let named: Vec<&String> = rows.iter().filter(|r| r.contains(LONG)).collect();
+    assert!(named.len() > 1, "rows with the part's name: {rows:?}");
+    for r in named {
+        assert_eq!(row(r).size.height, one, "{r}: one line");
+    }
+    // What the menu is placed by is what it draws: its last row ends where the counted height says.
+    let (first, last) = (row(rows.first().unwrap()), row(rows.last().unwrap()));
+    let drawn = last.bottom() - first.top();
+    let ends = counted - drawn;
+    assert!(ends >= px(0.) && ends < one, "counted {counted:?}, its rows {drawn:?}");
+}
+
 /// Live sel-gestures-1122 asm-06 (qa FEEL-ASM-CTRL): Ctrl+click on an instance opens its context menu, selection kept.
 #[gpui::test]
 fn a_ctrl_click_on_a_part_opens_its_context_menu(cx: &mut TestAppContext) {

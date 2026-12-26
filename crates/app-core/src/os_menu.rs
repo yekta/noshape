@@ -26,6 +26,11 @@ fn menu_row_h() -> f32 {
 const NATIVE_ROWS: usize = 20;
 /// Text inset from the menu's left edge, and the icon's.
 const TEXT_X: f32 = 36.;
+/// A right-click menu's widest, the room right of its labels, and the lines of a label that goes on in a second one.
+const MENU_W: f32 = 250.;
+const PLAIN_SIDE: f32 = 10.;
+const WRAP_PAD: f32 = 2.;
+const WRAP_LINE: f32 = 18.;
 const ICON_X: f32 = 11.;
 const ICON: f32 = 16.;
 
@@ -212,6 +217,8 @@ pub struct OsMenu {
     /// Submenu rows' painted tops (window coordinates): a wrapped label above
     /// makes a row taller than the pitch.
     row_tops: Rc<std::cell::RefCell<std::collections::HashMap<usize, Pixels>>>,
+    /// How much a label on two lines adds to its row's height, by row.
+    taller: std::collections::HashMap<usize, f32>,
     _subs: Vec<Subscription>,
     /// The menu this one is a submenu of (Left returns to it).
     parent: Option<WeakEntity<OsMenu>>,
@@ -328,10 +335,11 @@ impl OsMenu {
     pub fn build(window: &mut Window, cx: &mut App, f: impl FnOnce(Self, &mut Window, &mut Context<Self>) -> Self) -> Entity<Self> {
         bind_keys(cx);
         cx.new(|cx| {
-            let mut menu = f(Self { items: Vec::new(), focus: cx.focus_handle(), hovered: None, hover_checked: false, bounds: Rc::new(Cell::new(Bounds::default())), row_tops: Default::default(), _subs: Vec::new(), parent: None, return_focus: None, flip: None, plain: false, documents: false, snippets: false, max_height: None, select: None, native: false, toolbar: false, dropdown: false, choices: false, tools: false, row_menus: Default::default(), row_menu: None, min_width: None, row_height: None, sep_margin: 0., text_inset: None, text_px: None, camera: false, on_escape: None, after_escape: None, on_delete: None, on_arrow: None, page: false, action_focus: None, ring: None, truncate: false, active_checked: false, onshape_select: false, unread: false, moved: false, tips: Default::default(), keep_open: Default::default(), scroll: ScrollHandle::new(), revealed: false }, window, cx);
+            let mut menu = f(Self { items: Vec::new(), focus: cx.focus_handle(), hovered: None, hover_checked: false, bounds: Rc::new(Cell::new(Bounds::default())), row_tops: Default::default(), taller: Default::default(), _subs: Vec::new(), parent: None, return_focus: None, flip: None, plain: false, documents: false, snippets: false, max_height: None, select: None, native: false, toolbar: false, dropdown: false, choices: false, tools: false, row_menus: Default::default(), row_menu: None, min_width: None, row_height: None, sep_margin: 0., text_inset: None, text_px: None, camera: false, on_escape: None, after_escape: None, on_delete: None, on_arrow: None, page: false, action_focus: None, ring: None, truncate: false, active_checked: false, onshape_select: false, unread: false, moved: false, tips: Default::default(), keep_open: Default::default(), scroll: ScrollHandle::new(), revealed: false }, window, cx);
             if menu.tools {
                 menu.row_height = Some(tool_row_height(window));
             }
+            menu.taller = menu.wrapped_rows(window, cx);
             menu
         })
     }
@@ -526,17 +534,15 @@ impl OsMenu {
     /// Icon-less list style (13 px text, 17 px inset), as on the documents page.
     /// A right-click menu's height (22 px rows, 1 px separators, its 1 px border), for placing it before it is drawn.
     pub fn context_height(&self) -> Pixels {
-        let (row, sep) = self.heights();
-        px(self.pad() + self.items.iter().map(|i| if matches!(i, OsMenuItem::Separator) { sep } else { row }).sum::<f32>())
+        px(self.content_height())
     }
 
     /// The row `y` below the menu's top edge (in its 1 px border) shows hovered, as a pointer resting there when it
     /// opens (live: a menu opened above the pointer has it on its last row).
     pub fn hover_at(&mut self, y: Pixels) {
-        let (row, sep) = self.heights();
         let mut top = self.pad() / 2.;
         for (ix, i) in self.items.iter().enumerate() {
-            let h = if matches!(i, OsMenuItem::Separator) { sep } else { row };
+            let h = self.height_of(ix);
             if !matches!(i, OsMenuItem::Separator) && f32::from(y) >= top && f32::from(y) < top + h {
                 self.hovered = Some(ix);
                 return;
@@ -547,8 +553,49 @@ impl OsMenu {
 
     /// Its rows' and separators' height inside the 1 px border (as [`OsMenu::hover_at`] lays them out).
     pub fn content_height(&self) -> f32 {
+        self.pad() + (0..self.items.len()).map(|ix| self.height_of(ix)).sum::<f32>()
+    }
+
+    fn height_of(&self, ix: usize) -> f32 {
         let (row, sep) = self.heights();
-        self.pad() + self.items.iter().map(|i| if matches!(i, OsMenuItem::Separator) { sep } else { row }).sum::<f32>()
+        if matches!(self.items[ix], OsMenuItem::Separator) { sep } else { row + self.taller.get(&ix).copied().unwrap_or(0.) }
+    }
+
+    /// A right-click menu: none of the lists' and dropdowns' styles.
+    fn plain_menu(&self) -> bool {
+        !self.dropdown && !self.snippets && self.select.is_none() && !self.toolbar && !self.choices && !self.tools
+    }
+
+    /// Fixed labels too long for the menu's width go on in a second line (live `.context-menu-list`).
+    fn wraps(&self) -> bool {
+        self.plain_menu() && !self.camera && !self.truncate
+    }
+
+    fn wrapped_rows(&self, window: &Window, cx: &App) -> std::collections::HashMap<usize, f32> {
+        if !self.wraps() || self.plain {
+            return Default::default();
+        }
+        let framed = self.framed();
+        let marked = self.items.iter().any(|i| matches!(i, OsMenuItem::Item { icon: Some(_), .. } | OsMenuItem::Item { checked: true, .. } | OsMenuItem::Submenu { icon: Some(_), .. }));
+        let looks = &noshape_ui::t().menu;
+        let (text_x, side, frame) = if framed {
+            (noshape_ui::menu_columns(ICON, marked).1, noshape_ui::t().size.md.side, looks.inset)
+        } else {
+            (self.text_inset.unwrap_or(if marked { TEXT_X } else { 17. }), PLAIN_SIDE, noshape_ui::t().size.border)
+        };
+        let size = if framed { looks.text } else { self.text_px.unwrap_or(looks.text) };
+        let room = px(MENU_W - 2. * frame - text_x - side);
+        let mut wrapper = cx.text_system().line_wrapper(window.text_style().font(), px(size));
+        let row = self.heights().0;
+        self.items.iter().enumerate().filter_map(|(ix, i)| {
+            let OsMenuItem::Item { label, user: false, .. } = i else { return None };
+            if label.contains('\t') {
+                return None;
+            }
+            let shown = crate::i18n::tr(label);
+            let more = wrapper.wrap_line(&[LineFragment::text(&shown)], room, IndentAdjustment::NoIndent).count();
+            (more > 0 && !crate::i18n::names_an_entity(label)).then(|| (ix, (2. * WRAP_PAD + (more + 1) as f32 * WRAP_LINE - row).max(0.)))
+        }).collect()
     }
 
     /// How tall a row and a separator are.
@@ -863,10 +910,10 @@ impl Render for OsMenu {
             native_scroll.set_offset(point(px(0.), px(-((at + 1 - NATIVE_ROWS) as f32 * row_h))));
         }
         let (text_x, text_sz) = if framed { (text_x, text_sz) } else { (self.text_inset.unwrap_or(text_x), self.text_px.unwrap_or(text_sz)) };
-        let plain_menu = !dropdown && !snippets && select.is_none() && !self.toolbar && !self.choices && !self.tools;
+        let plain_menu = self.plain_menu();
         let camera = self.camera;
         let truncate = self.truncate;
-        let right = if framed { side } else if choices { 8. } else if tools { 6. } else if plain_menu { 10. } else { 12. };
+        let right = if framed { side } else if choices { 8. } else if tools { 6. } else if plain_menu { PLAIN_SIDE } else { 12. };
         let active_checked = self.active_checked;
         let window_w = window.viewport_size().width;
         let (choice_fill, choice_text, choice_corner) = (cx.theme().accent, cx.theme().accent_foreground, cx.theme().radius.min(px(8.)));
@@ -878,9 +925,10 @@ impl Render for OsMenu {
         let row_tops: Vec<f32> = self
             .items
             .iter()
-            .scan(if plain_menu && !documents { 1.0f32 } else { 2.0 }, |y, i| {
+            .enumerate()
+            .scan(if plain_menu && !documents { 1.0f32 } else { 2.0 }, |y, (ix, i)| {
                 let top = *y;
-                *y += if matches!(i, OsMenuItem::Separator) { noshape_ui::menu_line_height(if dropdown { 7. } else { sep_margin }) } else { row_h };
+                *y += if matches!(i, OsMenuItem::Separator) { noshape_ui::menu_line_height(if dropdown { 7. } else { sep_margin }) } else { row_h + self.taller.get(&ix).copied().unwrap_or(0.) };
                 Some(top)
             })
             .collect();
@@ -889,6 +937,7 @@ impl Render for OsMenu {
         // A menu opened over the pointer highlights the row under it at once, as a browser's hover does without a
         // move (live ui-parity face-rclick-menu: the menu flipped up over the pointer, its row highlighted).
         let check_hover = !std::mem::replace(&mut self.hover_checked, true);
+        let wraps = self.wraps();
         let me = cx.entity().downgrade();
         let rows: Vec<AnyElement> = self
             .items
@@ -923,7 +972,6 @@ impl Render for OsMenu {
                 // Context menus (live `.context-menu-list`, at most 250 px):
                 // a long label wraps, 18 px lines in a row 2 px padded (22,
                 // 40 for two lines: "Add mate connector to instance origin…").
-                let wraps = plain_menu && !camera && !truncate;
                 let menu_label = match item {
                     OsMenuItem::Item { label, .. } | OsMenuItem::Submenu { label, .. } => label.split('\t').next().unwrap_or_default().to_string(),
                     OsMenuItem::Separator => String::new(),
@@ -932,7 +980,7 @@ impl Render for OsMenu {
                     noshape_ui::menu_row_box(div().id(id), text_x, right)
                         .map(|d| crate::ui_script::mark(d, || format!("menu:{menu_label}")))
                         .debug_selector(|| format!("menu:{menu_label}"))
-                        .when(wraps, |d| d.min_h(px(row_h)).py(px(2.)).line_height(px(18.)))
+                        .when(wraps, |d| d.min_h(px(row_h)).py(px(WRAP_PAD)).line_height(px(WRAP_LINE)))
                         .when(!wraps, |d| d.h(px(row_h)).whitespace_nowrap())
                         .when(choices || tools, |d| d.rounded(choice_corner))
                         .text_size(px(text_sz))
@@ -1112,7 +1160,7 @@ impl Render for OsMenu {
             }))
             .when(!plain_menu && !tools, |d| d.p(px(1.)))
             .when(plain_menu, |d| d.min_w(px(120.)))
-            .when(plain_menu && !camera, |d| d.max_w(px(250.)))
+            .when(plain_menu && !camera, |d| d.max_w(px(MENU_W)))
             .when(camera && self.parent.is_none(), |d| d.w(px(224.)))
             .bg(gpui_kit::rgb(0xffffff))
             .border_1()
