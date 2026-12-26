@@ -402,9 +402,10 @@ impl Player {
                 self.button(cx, a, gpui_kit::MouseButton::Left, true, 1, m);
                 self.held = Some(a);
                 let n = s["moves"].as_u64().unwrap_or(15) as usize;
-                // (As far apart as live's were: one within 50 ms of the press drags nothing, there and here.)
+                // (As far apart as live's were, the first from the press: one within 50 ms of it drags nothing, there and here.)
                 let held = live["tdown"].as_f64().zip(live["tup"].as_f64()).map_or(0.0, |(d, u)| u - d);
                 let gap = (held / (n + 1) as f64).min(400.0).max(s["interval_ms"].as_f64().unwrap_or(20.0));
+                self.wait(cx, gap.round() as u64);
                 self.glide(cx, b, b, Some(n), &vec![gap; n], m);
                 self.wait(cx, s["end_ms"].as_u64().unwrap_or(100));
                 if s["hold"].as_bool() != Some(true) {
