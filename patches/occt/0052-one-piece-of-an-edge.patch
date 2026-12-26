@@ -1,0 +1,147 @@
+diff -ru a/src/ModelingAlgorithms/TKBO/IntTools/IntTools_BeanFaceIntersector.cxx b/src/ModelingAlgorithms/TKBO/IntTools/IntTools_BeanFaceIntersector.cxx
+--- a/src/ModelingAlgorithms/TKBO/IntTools/IntTools_BeanFaceIntersector.cxx	2026-12-26 14:39:02.849709131 +0000
++++ b/src/ModelingAlgorithms/TKBO/IntTools/IntTools_BeanFaceIntersector.cxx	2026-12-26 14:39:02.996794826 +0000
+@@ -54,6 +54,15 @@
+ #include <TopoDS_Face.hxx>
+ #include <NCollection_IndexedMap.hxx>
+ 
++// noshape (patch 0052): the same as in IntCurveSurface_InterUtils.pxx.
++struct noshape_CurvePiece
++{
++  double First, Last;
++  int    NbFound;
++  double W, U, V;
++};
++noshape_CurvePiece*& noshape_curve_piece();
++
+ static bool SetEmptyResultRange(const double theParameter, IntTools_MarkedRangeSet& theMarkedRange);
+ 
+ static Bnd_Box GetSurfaceBox(const BRepAdaptor_Surface&         theSurf,
+@@ -570,7 +579,18 @@
+   occ::handle<BRepAdaptor_Curve>   aCurve   = new BRepAdaptor_Curve(myCurve);
+   occ::handle<BRepAdaptor_Surface> aSurface = new BRepAdaptor_Surface(mySurface);
+ 
+-  anExactIntersector.Perform(aCurve, aSurface);
++  // noshape (patch 0052): an edge cut into pieces came here once for each of them and was searched as a whole each time.
++  noshape_CurvePiece aPiece = {myFirstParameter, myLastParameter, 0, 0., 0., 0.};
++  struct Asking
++  {
++    noshape_CurvePiece* Before;
++    Asking(noshape_CurvePiece* thePiece) : Before(noshape_curve_piece()) { noshape_curve_piece() = thePiece; }
++    ~Asking() { noshape_curve_piece() = Before; }
++  };
++  {
++    Asking anAsking(&aPiece);
++    anExactIntersector.Perform(aCurve, aSurface);
++  }
+ 
+   if (anExactIntersector.IsDone())
+   {
+diff -ru a/src/ModelingAlgorithms/TKGeomAlgo/IntCurveSurface/IntCurveSurface_HInter.cxx b/src/ModelingAlgorithms/TKGeomAlgo/IntCurveSurface/IntCurveSurface_HInter.cxx
+--- a/src/ModelingAlgorithms/TKGeomAlgo/IntCurveSurface/IntCurveSurface_HInter.cxx	2026-12-26 14:39:02.855293255 +0000
++++ b/src/ModelingAlgorithms/TKGeomAlgo/IntCurveSurface/IntCurveSurface_HInter.cxx	2026-12-26 14:39:02.992645633 +0000
+@@ -39,6 +39,12 @@
+ 
+ #include "IntCurveSurface_Inter.pxx"
+ 
++noshape_CurvePiece*& noshape_curve_piece()
++{
++  static thread_local noshape_CurvePiece* THE_PIECE = nullptr;
++  return THE_PIECE;
++}
++
+ // Type aliases for readability
+ using TheCurve              = occ::handle<Adaptor3d_Curve>;
+ using TheCurveTool          = IntCurveSurface_TheHCurveTool;
+diff -ru a/src/ModelingAlgorithms/TKGeomAlgo/IntCurveSurface/IntCurveSurface_Inter.pxx b/src/ModelingAlgorithms/TKGeomAlgo/IntCurveSurface/IntCurveSurface_Inter.pxx
+--- a/src/ModelingAlgorithms/TKGeomAlgo/IntCurveSurface/IntCurveSurface_Inter.pxx	2026-12-26 14:39:02.862062386 +0000
++++ b/src/ModelingAlgorithms/TKGeomAlgo/IntCurveSurface/IntCurveSurface_Inter.pxx	2026-12-26 14:39:02.992123128 +0000
+@@ -771,7 +771,8 @@
+       wsup,
+       theCurve,
+       theSurface,
+-      aResultPoints);
++      aResultPoints,
++      (wsup - winf) / std::max(1, thePolygon.NbSegments()));
+ 
+   for (const IntCurveSurface_IntersectionPoint& aPoint : aResultPoints)
+   {
+@@ -834,7 +835,8 @@
+       wsup,
+       theCurve,
+       theSurface,
+-      aResultPoints);
++      aResultPoints,
++      (wsup - winf) / std::max(1, thePolygon.NbSegments()));
+ 
+   for (const IntCurveSurface_IntersectionPoint& aPoint : aResultPoints)
+   {
+diff -ru a/src/ModelingAlgorithms/TKGeomAlgo/IntCurveSurface/IntCurveSurface_InterUtils.pxx b/src/ModelingAlgorithms/TKGeomAlgo/IntCurveSurface/IntCurveSurface_InterUtils.pxx
+--- a/src/ModelingAlgorithms/TKGeomAlgo/IntCurveSurface/IntCurveSurface_InterUtils.pxx	2026-12-26 14:39:02.865747910 +0000
++++ b/src/ModelingAlgorithms/TKGeomAlgo/IntCurveSurface/IntCurveSurface_InterUtils.pxx	2026-12-26 14:39:02.991436236 +0000
+@@ -51,6 +51,16 @@
+ #include <NCollection_Array2.hxx>
+ #include <NCollection_Array1.hxx>
+ 
++// noshape (patch 0052): the piece of the curve whose crossings are wanted (null: all of it). Set by
++// IntTools_BeanFaceIntersector, which declares the same.
++struct noshape_CurvePiece
++{
++  double First, Last;
++  int    NbFound;
++  double W, U, V;
++};
++noshape_CurvePiece*& noshape_curve_piece();
++
+ namespace IntCurveSurface_InterUtils
+ {
+ 
+@@ -1462,7 +1472,8 @@
+                          const double                                                 theWsup,
+                          const CurveType&                                             theCurve,
+                          const SurfaceType&                                           theSurface,
+-                         NCollection_DynamicArray<IntCurveSurface_IntersectionPoint>& theResult)
++                         NCollection_DynamicArray<IntCurveSurface_IntersectionPoint>& theResult,
++                         const double                                                 theStep)
+ {
+   theResult.Clear();
+ 
+@@ -1475,8 +1486,22 @@
+   double ptol = 10 * Precision::PConfusion();
+   double su = 0, sv = 0, sw = 0;
+ 
++  // noshape (patch 0052): a start point more than two of the curve's steps outside the wanted piece isn't worked out.
++  // Whether the curve has a second crossing anywhere sets the caller's tolerance, so the first two are found as ever;
++  // the curve's own ends stay too (a crossing there may belong to the other end of a closed curve).
++  noshape_CurvePiece* const aPiece = noshape_curve_piece();
++  const double              aPad   = 2. * theStep;
++
+   for (int i = 0; i < NbStartPoints; i++)
+   {
++    if (aPiece && aPiece->NbFound > 1)
++    {
++      const double aW = thePoints.TabW(i);
++      if ((aW < aPiece->First - aPad || aW > aPiece->Last + aPad) && aW > theWinf + aPad && aW < theWsup - aPad)
++      {
++        continue;
++      }
++    }
+     double u = thePoints.TabU(i);
+     double v = thePoints.TabV(i);
+     double w = thePoints.TabW(i);
+@@ -1503,6 +1528,15 @@
+                                                                                aPoint))
+         {
+           theResult.Append(aPoint);
++          if (aPiece && aPiece->NbFound < 2
++              && (aPiece->NbFound == 0 || std::abs(aPoint.W() - aPiece->W) > 1.e-6
++                  || std::abs(aPoint.U() - aPiece->U) > 1.e-6 || std::abs(aPoint.V() - aPiece->V) > 1.e-6))
++          {
++            ++aPiece->NbFound;
++            aPiece->W = aPoint.W();
++            aPiece->U = aPoint.U();
++            aPiece->V = aPoint.V();
++          }
+         }
+       }
+     }
