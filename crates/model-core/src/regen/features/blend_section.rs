@@ -1736,22 +1736,22 @@ fn concave_run_faces(shape: &Shape, faces: &[Shape], ef: &[Vec<u32>], edges: &[u
     Ok(None)
 }
 
-/// `f`, a Boolean of a round's tools, given up past the steps of work [`with_tools_work`] leaves it: lofted tools along a
-/// thread's or a loft's wall touch it all the way, and OCCT's cut took minutes to come out bad (c2-config-parts-screws,
-/// c2-loft-paths-guides). Without a bound it isn't counted: counted work runs on one thread, 3 times as long
-/// (NOSHAPE_WORK_TRACE=1 counts and prints it all).
+/// `f`, a Boolean of a round's tools, given up past [`TOOL_WORK`] or the steps of work [`with_tools_work`] leaves it:
+/// lofted tools along a thread's or a loft's wall touch it all the way, and OCCT's cut took minutes to come out bad
+/// (c2-config-parts-screws, c2-loft-paths-guides). NOSHAPE_WORK_TRACE=1 prints the steps of each.
 fn tools_boolean<T>(f: impl FnOnce() -> FResult<T>) -> FResult<T> {
     let left = TOOLS_LEFT.get();
-    if left == u64::MAX && std::env::var_os("NOSHAPE_WORK_TRACE").is_none() {
-        return f();
-    }
-    let bound = left.min(u64::MAX / 2);
+    let bound = left.min(TOOL_WORK);
     let (r, used) = k::with_work_counted("fillet.tools", bound, f);
     if left != u64::MAX {
         TOOLS_LEFT.set(left.saturating_sub(used));
     }
     if used > bound { Err(fail("the rounds' Booleans took too much work")) } else { r }
 }
+
+/// The steps of work one Boolean of a round's tools may take (over all documents and their picked fillets the largest that
+/// came out took 983k, c2-tpd-fillet-variable; c2-config-parts-nuts's came to an error after 20 million).
+const TOOL_WORK: u64 = 4_000_000;
 
 thread_local! {
     static TOOLS_LEFT: std::cell::Cell<u64> = const { std::cell::Cell::new(u64::MAX) };
