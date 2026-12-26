@@ -4807,6 +4807,35 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
         if (!open_at_fold(K, why, true))
           return broke_at({&K});
         more = K.opened >= 0;
+        if (more || K.closed[0] == K.closed[1])
+          continue;
+        // (One that ends smoothly along a part of its way opens where that is furthest off.)
+        const int           c      = K.closed[0] ? 0 : 1;
+        const double        period = K.own[2 * c + 1] - K.own[2 * c];
+        std::vector<double> at;
+        for (int i = 1; i <= ef.Extent(); ++i)
+        {
+          const TopoDS_Edge& e = TopoDS::Edge(ef.FindKey(i));
+          if (ef.FindFromIndex(i).Extent() != 2 || BRep_Tool::Degenerated(e) || TopExp::FirstVertex(e).IsSame(TopExp::LastVertex(e)))
+            continue;
+          const TopoDS_Shape &a = ef.FindFromIndex(i).First(), &b = ef.FindFromIndex(i).Last();
+          if (a.IsSame(b) || (!a.IsSame(K.face) && !b.IsSame(K.face)) || !smooth_somewhere(e, TopoDS::Face(a), TopoDS::Face(b), 8))
+            continue;
+          double                          s0, s1;
+          const occ::handle<Geom2d_Curve> pc = BRep_Tool::CurveOnSurface(e, K.face, s0, s1);
+          for (int j = 0; j <= 64 && !pc.IsNull(); ++j)
+            at.push_back(K.own[2 * c] + std::fmod(std::fmod(pc->Value(s0 + (s1 - s0) * j / 64).Coord(c + 1) - K.own[2 * c], period) + period, period));
+        }
+        if (at.empty())
+          continue;
+        std::sort(at.begin(), at.end());
+        double gap = at.front() + period - at.back(), mid = at.back() + 0.5 * gap;
+        for (size_t j = 1; j < at.size(); ++j)
+          if (at[j] - at[j - 1] > gap)
+            gap = at[j] - at[j - 1], mid = 0.5 * (at[j] + at[j - 1]);
+        if (!open_at(K, c, mid, why))
+          return broke_at({&K});
+        more = K.opened >= 0;
       }
   }
   for (Kept& K : faces_kept)
