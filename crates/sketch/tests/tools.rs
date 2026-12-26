@@ -173,6 +173,40 @@ fn a_trimmed_mirrored_end_leaves_its_symmetric_to_the_point_on_it() {
     assert!(has(ConstraintKind::Symmetric { a: top, b: copied, axis }));
 }
 
+/// The same with the arc mirrored too, each by its own click (live2 hm1224-ses-arcprofile s151): every Symmetric stays.
+#[test]
+fn a_trimmed_mirrored_line_beside_a_mirrored_arc_keeps_every_symmetric() {
+    let mut sk = Sketch::new();
+    let axis = sk.add_line(v(20.0, -60.0), v(20.0, 50.0));
+    let top = sk.add_line(v(-20.0, 10.0), v(-88.0, 10.0));
+    let low = sk.add_line(v(-88.0, -40.0), v(-20.0, -40.0));
+    let arc = sk.add_arc(v(-20.0, -15.0), v(-20.0, -40.0), v(-20.0, 10.0));
+    let (te, le) = (sk.endpoints(top).unwrap().0, sk.endpoints(low).unwrap().1);
+    let (a0, a1) = sk.endpoints(arc).unwrap();
+    sk.add_constraint(ConstraintKind::Coincident { a: a1, b: te }).unwrap();
+    sk.add_constraint(ConstraintKind::Coincident { a: a0, b: le }).unwrap();
+    sk.add_constraint(ConstraintKind::Tangent { a: arc, b: top }).unwrap();
+    for e in [top, low, arc] {
+        sk.mirror(&[e], axis).unwrap();
+    }
+    let cut = sk.add_line(v(-70.0, 10.0), v(-70.0, -25.0));
+    sk.add_constraint(ConstraintKind::Coincident { a: sk.endpoints(cut).unwrap().0, b: top }).unwrap();
+    let count = |sk: &Sketch| sk.constraints().filter(|c| matches!(c.kind, ConstraintKind::Symmetric { .. })).count();
+    let before = count(&sk);
+    sk.trim(top, v(-60.0, 10.0)).unwrap();
+    assert_eq!(count(&sk), before);
+    sk.solve();
+    let (s, e) = sk.endpoints(top).unwrap();
+    let at = |p: EntityId, x: f64| sk.point(p).is_some_and(|q| q.distance(v(x, 10.0)) < 1e-6);
+    assert!(at(s, -70.0) && at(e, -88.0), "{:?} {:?}", sk.point(s), sk.point(e));
+    let copy = sk.constraints().find_map(|c| match c.kind {
+        ConstraintKind::Symmetric { a, b, .. } if a == top => Some(b),
+        _ => None,
+    });
+    let (s, e) = sk.endpoints(copy.unwrap()).unwrap();
+    assert!(at(s, 60.0) && at(e, 128.0), "{:?} {:?}", sk.point(s), sk.point(e));
+}
+
 /// Live ev1214-sketch-trim-horizontal-first-cross-left-part-13-click s30: a level line crossed at its midpoint point by an
 /// upright one, its left half trimmed away: the old end stays as a Point on the line, the midpoint point halfway between it
 /// and the other end.

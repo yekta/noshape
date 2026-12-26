@@ -205,8 +205,8 @@ impl Sketch {
                 ConstraintKind::Length { .. }
                 | ConstraintKind::ArcAngle { .. }
                 | ConstraintKind::Midpoint { .. }
-                | ConstraintKind::Symmetric { .. }
                 | ConstraintKind::Fix { .. } => true,
+                ConstraintKind::Symmetric { .. } => !is_line,
                 ConstraintKind::Equal { .. } => is_line,
                 _ => false,
             })
@@ -215,6 +215,13 @@ impl Sketch {
         for cid in ids {
             if self.remove_constraint(cid).is_ok() {
                 res.constraints_removed.push(cid);
+            }
+        }
+        // A trimmed line stays the mirror image of its copy, its ends free (live2 hm1224-ses-arcprofile s151).
+        let mirrored: Vec<ConstraintId> = self.constraints().filter(|c| is_line && matches!(c.kind, ConstraintKind::Symmetric { a, b, .. } if a == id || b == id)).map(|c| c.id).collect();
+        for cid in mirrored {
+            if let Some(c) = self.constraint_mut_silent(cid) {
+                c.hints.lines_only = true;
             }
         }
     }
