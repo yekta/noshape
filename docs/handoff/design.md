@@ -19,8 +19,8 @@
   here, NOT compiled: unit `design-da1` (ymini, ticket 97448, set aside by the lead behind skasm's b12 and bool's H) -> `da1.out`. Its copy was brought up to
   this commit at 15:59; its command has no ops: run ops `coverage::` with the next.
   The guard: 11,713 -> 4,824 -> 2,777 -> **2,129**: colour 762, size 1,050, height 145, radius 42, shadow 9, opacity 29, font 20, ring 36, dead-space 36.
-  Two kinds of fall since 2,777, say so with the number: about 260 are named tokens (31 new colours in `role::*`: border.pane-active, surface.info, text.refused
-  ...; `size.border-strong` = `strong_line()`; `glyph_step(own)`, `dot(own)`, `text_step` from 17 up is the heading), about 320 are widths and line heights
+  Two kinds of fall since 2,777, say so with the number: about 290 are named tokens (31 new colours in `role::*`: border.pane-active, surface.info, text.refused
+  ...; `size.border-strong` = `strong_line()`; `glyph_step(own)`, `dot(own)`, `text_step` from 17 up is the heading), about 360 are widths and line heights
   that stay typed but grow with the theme's text (`text_width(own)`, `text_line(own)`: the same px in the shipped themes).
   Changes the new look slightly: signs of 9, 11, 13, 15 are 10, 12, 14, 16; titles of 19 to 24 are 18. Needs pictures and its own Classic compare.
   After da1: UPDATE_DOCS for docs/THEMES.md once it meets design-switch.
