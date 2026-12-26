@@ -3067,6 +3067,10 @@ fn a_press_right_after_a_jump_takes_what_lies_there(cx: &mut TestAppContext) {
                     draw(cx, window);
                 }
             }
+            let left_behind = cx.update(|cx| view.read(cx).sketch_data(cx).unwrap().sketch.entities().count()) as i64 - steps as i64;
+            if left_behind != 0 {
+                wrong.push(format!("{tool:?} at {place:?}, hovered {hovered}: {left_behind} entities more after the Escapes"));
+            }
             cx.update_window(window, |_, _, cx| view.update(cx, |v, _| v.sketch.as_mut().unwrap().model_selection.clear())).unwrap();
             pointer.frames(cx, &view);
             got

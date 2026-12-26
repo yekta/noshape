@@ -499,6 +499,11 @@ fn icon_px(name: &str, size: f32, color: Rgba) -> Icon {
     Icon::empty().path(icon_path(name)).text_color(color).with_size(px(size))
 }
 
+/// Tools whose picks of a part's edges and corners make unseen copies in the sketch, which go with the tool when unused.
+fn picks_from_the_model(tool: Tool) -> bool {
+    matches!(tool, Tool::Dimension | Tool::Constraint(_) | Tool::Offset)
+}
+
 impl PartStudioView {
     /// Id of the sketch feature being edited (if the dialog is a sketch).
     /// A Sketch dialog is open with its plane field still empty.
@@ -3735,7 +3740,7 @@ impl PartStudioView {
         // one is the tool's: the box goes with the tool.
         let leave_dimension = self.dim_input.is_some() && (leave || self.ui.dim_box_typed) && self.sketch.as_ref().is_some_and(|s| s.tool == Tool::Dimension && s.dim_edit.is_some());
         let drew = self.sketch.as_ref().is_some_and(|s| s.tool.draws());
-        let had_picks = self.sketch.as_ref().is_some_and(|s| matches!(s.tool, Tool::Dimension | Tool::Offset));
+        let had_picks = self.sketch.as_ref().is_some_and(|s| picks_from_the_model(s.tool));
         let had_tool = self.sketch.as_ref().is_some_and(|s| s.tool != Tool::Select);
         let dim_picks = self.sketch.as_ref().filter(|s| s.tool == Tool::Dimension).map(|s| s.tool_picks()).unwrap_or_default();
         let under = self.ui.sketch_gpu_hover.and_then(|(_, id)| self.sketch_entity_of_pick(id?)).filter(|e| dim_picks.contains(e));
@@ -3746,8 +3751,8 @@ impl PartStudioView {
             self.viewport.update(cx, |v, _| v.say_hover_again());
         }
         // (A plane's line a Dimension took as its second pick, no dimension placed, goes with the Escape: it was
-        // nearer than an ellipse there at the next Dimension, live sketch-dim-ellipse-axes s17. So does a part's edge an
-        // Offset left undone took.)
+        // nearer than an ellipse there at the next Dimension, live sketch-dim-ellipse-axes s17. So does a part's edge a
+        // constraint tool or an Offset left undone took: the next click there took its unseen copy, not the edge, live2 hm1224-edgecoin s230.)
         if had_picks {
             self.with_sketch(cx, |_, data| crate::sketch_mode::prune_reference_only(data));
         }
@@ -3837,12 +3842,17 @@ impl PartStudioView {
             self.needs_regen = true;
         }
         let drew = self.sketch.as_ref().is_some_and(|s| s.tool.draws());
+        let picking = self.sketch.as_ref().map(|s| s.tool).filter(|t| picks_from_the_model(*t));
         let data = self.sketch_data(cx);
         if let Some(ed) = &mut self.sketch {
             if let Some(data) = &data {
                 ed.draw_as_shown(data, tool);
             }
             ed.set_tool(tool);
+        }
+        // (What the tool before took from the model and didn't use goes with it, as with Escape.)
+        if picking.is_some() && self.sketch.as_ref().is_some_and(|s| picking != Some(s.tool) && s.selection.is_empty() && s.tool_picks().is_empty()) {
+            self.with_sketch(cx, |_, data| crate::sketch_mode::prune_reference_only(data));
         }
         if drew != tool.draws() {
             self.viewport.update(cx, |v, _| v.say_hover_again());
