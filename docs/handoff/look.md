@@ -1,4 +1,4 @@
-# look: handoff (2026-12-26, 15:50 UTC)
+# look: handoff (2026-12-26, 18:45 UTC)
 
 Owns the icons, the 3D view's look and the view cube, sketch mode's look, and the new look of Documents, Preferences, company settings, history, releases,
 Feature Studio, section view, analysis panels, tool search and About (docs/DESIGN.md; briefs in `/root/lead-scratch/design/prompt-common.txt` and `prompt-look.txt`).
@@ -21,11 +21,9 @@ The new look shows only with `NOSHAPE_THEME=light|dark`; Classic stays pixel for
 ## The stack: cube -> sketch -> pages
 | Branch | Worktree | State |
 |---|---|---|
-| `agent/look-cube` | look-panels | lit pieces on main 15:46 (`9e9d7c6e`); the one tint `dabad1e9c1` on top, lands by itself once top3 is green |
-| `agent/look-sketch` | look-sketch | `24327bd83f`, on the tint; tests green before the tint |
-| `agent/look-pages` | look-pages | `017de64a1a` = the top of the stack; tests green before the tint, the last review commits are compiled by top3 (clippy) |
-
-After `agent/look-cube` has landed, rebase the sketch with `--onto origin/main dabad1e9c1`, then the pages with `--onto agent/look-sketch 24327bd83f`.
+| `agent/look-cube` | look-panels | names on main (`710aa3c0`); what lights lies on the cube's surface: queued 18:41 as `18e2f674` |
+| `agent/look-sketch` | look-sketch | 6 commits on `origin/main` of 18:44, bottom of the stack |
+| `agent/look-pages` | look-pages | the top (16 commits), style guard green; lands with `landv.sh look-pages` once the frame times below are no worse. By 22:00 for the 05:00 cut |
 
 ## Review of the pages against docs/DESIGN.md without a build (lead 14:58): done, last commit `017de64a1a`
 - Fixed: a document tile's picture concentric with the tile (16 outside, 8 inside, 8 px all round); the column list's checkbox is the theme's; view buttons 28 x 28; the feet of
@@ -36,23 +34,22 @@ After `agent/look-cube` has landed, rebase the sketch with `--onto origin/main d
 - 15:48: Documents' side buttons, the shortcut tabs in Preferences and in the sheet have no dead space (joined). No animations; every divider goes through the theme's helpers.
 - Empty, long and narrow states: `/root/look-scratch/edge-list.md` says which picture shows each.
 
-## The cube's light: one tint (lead 15:16), `dabad1e9c1`
-- Faces, edges and corners share `view3d.cube.solid.hover`, a see-through blue over the cube, so shading and rounding show. Names are drawn over it (`names_stay_whole`, seven views).
-- Measured in the lab at 200 %: light lit/unlit at least 1.68, name on lit 5.65; dark 1.53 (1 % of one corner below 1.5) and 4.80. `contrast.rs` holds 1.5 and 4.5.
-- The dark cube's brightest faces and its rim are darker: no single tint could meet both contrasts on them.
-- What lights is in docs/VIEW3D-LOOK.md. Lab: `cubelab/run.sh` (80 s, in the background), tests 13 s. Never run `cube5.sh`: it is the old ymini2 ticket.
+## The cube's light: on its surface (user, lead 18:19), `18e2f674`
+- `border()` walks round an edge's or a corner's piece on the rounded body, `seen()` keeps what faces the viewer and follows the outline where the piece turns behind. An edge's ends are cuts at
+  `EDGE_END`, a corner's sides at `CORNER_FROM`. Which edge lights still goes by the old flat band (`reach()`): `cube_lights.txt` holds it, `?` where two are as near.
+- A corner's patch keeps its size on the cube, the disc that picks it is round on screen: up to 8 px between pointer and patch on a steep face.
+- Lab: `cubelab` (`t.sh`: all cube tests side by side, 15 s; `SHEET=1`, `MAP=120`, `TIME=1`; `surf/oldsrc` = before). Sheets: `sheets/sheet-cube-surface-200-{light,dark}.png`.
 
 ## In flight (units, don't start again; background waits die after 2 h)
-- ymini2: `look-top3`, the one ticket for the whole stack (1798299129.15265): tests, clippy, the cube's sheets -> `top3.log`, `top3.finished`, `shots/cube-r7`.
-  `look-after3` then builds `sheets/sheet-cube-200-{light,dark}.png` (main left, new right), measures the contrasts and lands look-panels only if every part is green -> `after3.log`.
-- spark: `look-pg` is the one picture run: 83 new pictures first (`s17`, `win/pg2`), then 46 before (`s15`, `win/pg`); `look-top2` fetches the new ones. `s17` has the pages' review
-  up to 15:05, not the tint or `017de64a1a`. If the ticket's 1150 s cut jobs off, queue only the rest.
+- ymini2: `look-both` -> `both.finished`: frame and build time of a sketch open on its part (before and after in turns; the bench is `bench-sketch.rs`, not committed), then the cube's sheets
+  from the real renderer -> `shots/cube-{before,after}`.
+- spark: `look-sk4` -> `sk4.log`, `win/sk4`: the sketch scenes whole (hover, selected, value field, over-defined), two "before", and four narrow windows. 13 tickets before it at 18:42.
 
 ## Next
-1. `after3.log`: look at the sheets as crops, send the lead the paths. If something failed, fix it and queue one new ticket for the whole stack.
-2. The tint on main: rebase sketch and pages (above). Then delete ymini2 `agents/look-pages`. Frame time of a sketch with values on a part must not be worse (Mac, both apps in one run).
-3. Pictures: `win/pg2` against `win/pg`, sketch first (on a face and turned), then pages, then `edge-list.md`; judge the 22 px "≠ < >" marks of the compare list and the card corners
-   under the code compare; fix; Classic compare; crops to the lead; land sketch and pages, each green.
+1. `both.finished`: after no worse than before -> land look-pages. Worse -> fix first.
+2. `win/sk4`: check the states and the narrow windows at 200 %, fix, send the lead the paths. Seen and good in `win/pg2`: the sketch at rest, Documents, Preferences, history, compare, Feature Studio,
+   shortcuts (picture number = step number in `v3/sc/<scene>.json`). Not seen: the release dialog with long names (its scene typed into the part studio) and Preferences' rule and library dialogs.
+3. Clean up when landed: ymini2 `agents/look-pages`, `look-shots/cube`, `cubelab/{target,target-rel,surf}`, branches `agent/look-{cube,sketch,pages}-old`.
 4. When design-screens is on main: `pane_switch` (release_add_source.rs, fs_import.rs), `take_out` (release_dialog.rs, release_workflow.rs), the four panels of
    `agent/look-panels` (`75ed520661`), the update card's small buttons, the notices button's ring, concentric tiles. People popup of the release dialog: 1 px off its field?
 5. Clean-up: branches `agent/look-{cube,sketch,pages}-old`; ymini2 `look-before`, `look-shots/L*`, `look-shots/cube`; `cubelab/target`; `bin/s3` stays until design is done.
