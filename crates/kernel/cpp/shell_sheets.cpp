@@ -4473,7 +4473,21 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
   TopoDS_Compound    kept;
   BRep_Builder       bld;
   bld.MakeCompound(kept);
-  const double run = 4 * t;
+  // (As far as two faces' offsets take to meet round a sharp edge, 8.8 walls where 13 degrees are left between them.)
+  double      run   = 4 * t;
+  ShapeAncMap sharp;
+  TopExp::MapShapesAndAncestors(solid, TopAbs_EDGE, TopAbs_FACE, sharp);
+  for (int i = 1; i <= sharp.Extent(); ++i)
+  {
+    const TopoDS_Edge& e = TopoDS::Edge(sharp.FindKey(i));
+    if (BRep_Tool::Degenerated(e) || sharp(i).Extent() != 2 || sharp(i).First().IsSame(sharp(i).Last()) || rm.Contains(sharp(i).First()) || rm.Contains(sharp(i).Last()))
+      continue;
+    const TopoDS_Face A = TopoDS::Face(sharp(i).First()), B = TopoDS::Face(sharp(i).Last());
+    double            lo, hi;
+    normals_apart(e, A, B, lo, hi);
+    if (hi > 140 && hi < 172 && inward_edge(e, A, B))
+      run = std::max(run, t * (1 + 1.1 * std::tan(hi * M_PI / 360)));
+  }
   for (TopExp_Explorer x(solid, TopAbs_FACE); x.More(); x.Next())
   {
     const TopoDS_Face& f = TopoDS::Face(x.Current());
@@ -5275,7 +5289,7 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
         continue;
       }
       const TopoDS_Shape v = BRepBuilderAPI_MakeVertex(q).Vertex();
-      bool               near_one = false, passed = false, side = false;
+      bool               near_one = false, passed = false, side = false, close = false;
       const auto         sh = sheet_of.find(split.FindIndex(x.Current()));
       for (size_t k = 0; k < faces_kept.size() && !near_one; ++k)
       {
@@ -5289,11 +5303,13 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
           return why = "a point's distance failed", false;
         const TopoDS_Shape on = dd.SupportOnShape2(1);
         near_one              = dd.Value() < t - 1e-2 * eps && !open_parts.Contains(on) && on_its_side(dd, faces_kept[k].face, q);
+        close                 = close || dd.Value() < 1.01 * t;
         passed                = passed || (own && inward.Contains(on));
         side                  = side || (own && ended.Contains(on) && !on.IsSame(faces_kept[k].face));
       }
       // (The way a sheet faces tells only where no other face's sheet goes on from it: by the opening or a fold.)
-      if (sh != sheet_of.end() && sheets[(size_t)sh->second].outward != 0 && (passed || side || sheets[(size_t)sh->second].beyond))
+      // (Further than the wall from every face it is past them all, whichever way it faces.)
+      if (sh != sheet_of.end() && close && sheets[(size_t)sh->second].outward != 0 && (passed || side || sheets[(size_t)sh->second].beyond))
       {
         const gp_Dir own = x.Current().Orientation() == TopAbs_REVERSED ? n.Reversed() : n;
         if (own.XYZ().Dot(n.XYZ()) * sheets[(size_t)sh->second].outward < 0)
@@ -5727,7 +5743,11 @@ bool sticks_out(const TopoDS_Shape& part, const std::vector<TopoDS_Shape>& remov
       if (!inside && at.ShapeType() == TopAbs_EDGE)
         if (const int e = ef.FindIndex(at); e > 0 && ef(e).Extent() == 2 && !rm.Contains(ef(e).First()) && !rm.Contains(ef(e).Last()))
           inside = smooth_somewhere(TopoDS::Edge(at), TopoDS::Face(ef(e).First()), TopoDS::Face(ef(e).Last()), 8);
-      if (!inside)
+      // (By the opening the wall ends its own way.)
+      if (!inside || std::any_of(removed.begin(), removed.end(), [&](const TopoDS_Shape& r) {
+            const BRepExtrema_DistShapeShape d(v, r);
+            return d.IsDone() && d.NbSolution() > 0 && d.Value() < least + 0.25 * t;
+          }))
         continue;
       if (++past == 1 && std::getenv("NOSHAPE_SHELL_DEBUG"))
         std::fprintf(stderr, "shell: the wall sticks out at %.4f %.4f %.4f mm, %.4f mm off the part\n", p.X() * 1e3, p.Y() * 1e3, p.Z() * 1e3, least * 1e3);
