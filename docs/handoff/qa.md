@@ -17,7 +17,7 @@ may touch its card's edge: design measures all screens itself (its handoff 19:47
 | waits for that green, copies the app to vibe2, then Classic's 168 takes (lookv4.sh) | qa-switchgreen | alerts "qa cut switch", suites/oldlook/<sha8>.txt |
 | then restart.py (Preferences by clicks, six starts) and switch.py (six open states: states and pictures after New and back) | qa-afterswitch | vibe2 newlook/afterswitch.log |
 Dark mode on and off in an open sketch (app of eee70cc0): states the same, the picture afterwards the same to the pixel. Dividers in light (newlook/lines.py, 88 pictures): the line between
-the rail and the list touches the card's top and bottom in every studio; design's list has to hold it.
+the rail and the list touches the card's top and bottom in Part Studios and assemblies (36 of 36 takes), not in the drawings or the variable studio; dark: seen in one Part Studio picture. design's list has to hold it.
 
 **v0.4.117 is out since 17:03 and checked, all three systems fine** (all paths under /root/qa-scratch): the release's own checks and restarts green; fresh install, updates from v0.4.115 and v0.4.116, sketch and extrude in the installed app, saved and reopened: 9 of 9, films in compat/rel-0.4.117-evidence/films; Windows updates to it 139 of 139 (compat/win117-updates.txt); no feature Ok before and in error now, 195 documents; tooltips 432 to 483 ms; Fillet menu's corners parallel (rel117/fillet-0.4.117-light-200-crop.png). On waking: `date -u`, `tail -n +3417 /tmp/lead/qa-alerts | cut -c1-250`, keep one `bash bin/wait5.sh` waiting.
 
