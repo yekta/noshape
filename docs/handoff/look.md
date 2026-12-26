@@ -1,4 +1,4 @@
-# look: handoff (2026-12-26, 05:55 UTC)
+# look: handoff (2026-12-26, 06:30 UTC)
 
 Owns the icons, the 3D view's look and the view cube, and the new look of Documents, Preferences, company settings, history, releases, Feature Studio, section view, Isolate, the analysis panels, tool search, shortcuts, help
 (docs/DESIGN.md; briefs in `/root/lead-scratch/design/prompt-common.txt` and `prompt-look.txt`). The new look shows only with `NOSHAPE_THEME=light|dark`; Classic is to stay v0.4.111's, pixel for pixel.
@@ -23,20 +23,19 @@ Owns the icons, the 3D view's look and the view cube, and the new look of Docume
 - On main: the screens with the mended menu coverage test (`7c556b05ee`), the 58 feature icons (`70277cf6fa`).
 - `hd` (Classic against v0.4.111, two-tone and drag marks): 30 of 52 pictures the same; release settings and the resting pages looked at differ only in version number, path and clock. **Not proven:** the Documents drags
   (`dg-docs`, `dg-columns`), because v0.4.111 lets the button go there; they play again against `main777cfec5` inside `dg` (`win/dg/clu1` against `clu2`; mask the path, version and clock).
-- Units (don't start again; a result is there when its file is): **look-b15** (`dg` on spark, 24 plays -> `dg.finished`),
+- Units (don't start again; a result is there when its file is): 
   **look-view** (clippy and tests of `agent/look-view` on ymini2 -> `view.finished`). Spark's order: design's compares until about 06:00, asi, dg. Background waits die after 2 h, the units don't.
 - When pictures are in: look at them at 200 % (only what a script shows as changed), send the lead the best 4 or 5, light and dark (his order, 03:45).
 
-## NOW 2: icons, `agent/look-asm` (217 icons): in the land queue since 05:54 as `346a488c`
+## NOW 2: icons, `agent/look-asm` (217 icons): on main since 06:17 (`020c71461a`)
 - Looked at in the app at 200 %, light and dark (`asi`): toolbars, menus, lists, tabs, marks are clean. Four whole windows for the lead: `/root/look-scratch/show/icons217/`. Not covered: icons inside closed menus.
 - `asi.cmp` (Classic, main against v0.4.111), all from main, none from the icons: constraint tiles white in Classic dark (mine since 23 Dec, mended on `agent/look-view`), rows of the toolbar's dropdowns 36 px instead of
   32 or 34.5 (design's `tool_menu_row`; in `note-look-to-design.txt`), fewer automatic Verticals (skasm's rule), a hover that no longer stays on a part.
-- When it is on main: the look-panels worktree is free for the next branch.
+- The look-panels worktree is free for the next branch.
 
-## NOW 3: drag marks, `agent/look-drop` (`b22972da8e`, on the screens)
-- One component for lists: `noshape_ui::list_drop_line` (crates/ui/src/drop.rs): straight, ring whole, middle of the 2 px gap, over the rows. Clippy green and 2351 tests passed (without the two-tone commit on top, which passed its own).
-- Look at 200 %: line and ring in both trees the same, label clear of both, Documents' folder and columns; `hd.cmp` clean; then land. The top commit is two-tone (`agent/look-twotone`, `beaab9061e`): land that one alone
-  first (tests green, `hd` covers its Classic compare too), then the drag marks.
+## NOW 3: drag marks and two-tone: in the land queue since 06:30 as `c9c79e9d` (five commits, two-tone the first)
+- `dg` looked at at 200 %, light and dark: ring whole, line in the middle of the gap, label clear of both. Pictures: `/root/look-scratch/show/drag/`.
+- Classic: resting Documents pages the same but for the temp path. Documents' drags are proven by reading the code only (every changed place takes the old drawing in Classic): both comparison apps let the button go mid-drag.
 
 ## NOW 4: the rules on my screens, `agent/look-rules` (look-notes, five commits on design's `parked/design-scale` `657a9eac51`)
 - Lead's order of 03:45: Documents, Preferences, company settings, history, releases, Feature Studio against docs/DESIGN.md. Can land only after design's size commit.
@@ -53,7 +52,7 @@ Owns the icons, the 3D view's look and the view cube, and the new look of Docume
   Classic gives its old values through `view_look::mark` / `mark_line`; new tokens are in `classic.txt`. Axes and mate signs are now in `contrast.rs`.
 - Left typed on purpose: the analyses' colour scales (they are in their legends), the purple of an assembly context's references, black and white zebra stripes.
 - Added 05:50: the spline table beside the pointer is the shared card; Classic dark's constraint tiles (`[view3d.tile]` in classic-dark.toml and classic.txt, from v0.4.111's own dark table; of the 58 other candidates those of the 3D view are right, the rest are not checked).
-- First clippy run failed (a type in `view_look.rs`, mended). Units: **look-view** (tests -> `view.finished`), **look-vclip** (clippy again -> `vclip.finished`), **look-b18** (when both are green and `dg` is done: build on spark as
+- Tests green (06:11: theme, render, scene, Part Studio, assembly). First clippy run failed (a type in `view_look.rs`, mended). Units: **look-vclip** (clippy again -> `vclip.finished`), **look-b18** (when both are green and `dg` is done: build on spark as
   `bin/s14`, `v3/jobs-vw.txt`, `vw.cmp` -> `vw.compared`). Then look at 200 %; clean: land alone.
 
 ## NOW 4b: smaller
