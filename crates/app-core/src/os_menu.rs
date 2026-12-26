@@ -1444,6 +1444,7 @@ pub fn replace_content(window: &mut Window, view: AnyView, cx: &mut App) -> bool
 /// dropdown menus opened in this window draw in it (above its dialogs).
 /// Open every app window with this.
 pub fn open_window<V: Render>(options: WindowOptions, cx: &mut App, build: impl FnOnce(&mut Window, &mut App) -> Entity<V>) -> anyhow::Result<(AnyWindowHandle, Entity<V>)> {
+    gpui_kit::component::tooltip::set_text_tooltip(crate::ui::kit_tooltip);
     let mut built = None;
     let handle = cx.open_window(options, |window, cx| {
         let view = build(window, cx);

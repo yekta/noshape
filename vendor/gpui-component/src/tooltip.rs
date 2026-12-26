@@ -1,4 +1,4 @@
-use std::{cell::Cell, rc::Rc, time::Duration};
+use std::{cell::Cell, rc::Rc, sync::OnceLock, time::Duration};
 
 use gpui::{
     Action, AnyElement, AnyView, App, AppContext, Bounds, Context, InteractiveElement, IntoElement,
@@ -16,6 +16,14 @@ use crate::{
 
 pub(crate) fn init(_cx: &mut App) {
     // No app-level init needed: gpui draws the tooltips.
+}
+
+/// NOSHAPE PATCH: the app's own drawing of a tooltip of plain text, so a component's looks and behaves like every other
+/// (hidden under an open menu too).
+static TEXT_TOOLTIP: OnceLock<fn(SharedString, &mut Window, &mut App) -> AnyView> = OnceLock::new();
+
+pub fn set_text_tooltip(draw: fn(SharedString, &mut Window, &mut App) -> AnyView) {
+    let _ = TEXT_TOOLTIP.set(draw);
 }
 
 // ── Tooltip view (unchanged API) ────────────────────────────────────────────
@@ -74,7 +82,12 @@ impl Tooltip {
     }
 
     /// Build the tooltip and return it as an `AnyView`.
-    pub fn build(self, _: &mut Window, cx: &mut App) -> AnyView {
+    pub fn build(self, window: &mut Window, cx: &mut App) -> AnyView {
+        if let (TooltipContext::Text(Text::String(text)), None, None, Some(draw)) =
+            (&self.content, &self.key_binding, &self.action, TEXT_TOOLTIP.get())
+        {
+            return draw(text.clone(), window, cx);
+        }
         cx.new(|_| self).into()
     }
 }
@@ -101,7 +114,8 @@ impl Render for Tooltip {
             }
         };
 
-        div().child(
+        let text = matches!(self.content, TooltipContext::Text(_));
+        div().when(text, |this| this.debug_selector(|| "kit-tip".into())).child(
             // Wrap in a child, to ensure the left margin is applied to the tooltip
             BaseTooltip::new("tooltip-popup")
                 .h_flex()

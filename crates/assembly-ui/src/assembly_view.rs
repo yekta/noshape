@@ -5350,6 +5350,10 @@ impl AssemblyView {
                         // (Live hover-list-1122 a01: a ~15 px wide eye, qa FEEL-ASM-ROW-EYE-ICON.)
                         div()
                             .id(SharedString::from(format!("eye-{}", top.0)))
+                            .debug_selector({
+                                let s = format!("eye {name}");
+                                move || s
+                            })
                             .cursor_pointer()
                             .child(crate::assets::icon(if hidden { "eye-off" } else { "eye" }, 20., cx))
                             .tooltip(move |w, cx| gpui_kit::component::tooltip::Tooltip::new(if hidden { "Show" } else { "Hide" }).build(w, cx))

@@ -177,8 +177,14 @@ pub fn tooltip(text: impl Into<SharedString>) -> impl Fn(&mut Window, &mut App) 
     let text: SharedString = text.into();
     move |window, cx| {
         let t = html_spaces(&text);
-        styled_tooltip(Tooltip::element(move |w, _| tip_text(w, &t, t.clone())), text.clone(), window, cx)
+        styled_tooltip(Tooltip::element(move |w, _| tip_text(w, &t, t.clone())), Some(text.clone()), window, cx)
     }
+}
+
+/// [`tooltip`] for the kit's own (a Button's `.tooltip("…")`). A recording doesn't
+/// read it: live's are an element's native `title`, which its recorder can't read either.
+pub(crate) fn kit_tooltip(text: SharedString, window: &mut Window, cx: &mut App) -> AnyView {
+    styled_tooltip(Tooltip::element(move |w, _| tip_text(w, &text, text.clone())), None, window, cx)
 }
 
 /// A plain tooltip's text: a text longer than live's 400 px `.tooltip-inner` less its 7 px sides gets that width and wraps
@@ -213,7 +219,7 @@ pub fn bold_tooltip(text: &'static str, bold: &'static [std::ops::Range<usize>])
         styled_tooltip(Tooltip::element(move |w, cx| {
             let el = words(w, cx);
             tip_text(w, text, el)
-        }), text.into(), window, cx)
+        }), Some(text.into()), window, cx)
     }
 }
 
@@ -223,11 +229,11 @@ pub fn user_tooltip(text: impl Into<SharedString>) -> impl Fn(&mut Window, &mut 
     let text: SharedString = text.into();
     move |window, cx| {
         let t = text.clone();
-        styled_tooltip(Tooltip::element(move |w, _| tip_text(w, &t, user_text(t.clone()))), text.clone(), window, cx)
+        styled_tooltip(Tooltip::element(move |w, _| tip_text(w, &t, user_text(t.clone()))), Some(text.clone()), window, cx)
     }
 }
 
-fn styled_tooltip(tip: Tooltip, text: SharedString, window: &mut Window, cx: &mut App) -> AnyView {
+fn styled_tooltip(tip: Tooltip, text: Option<SharedString>, window: &mut Window, cx: &mut App) -> AnyView {
     {
         let t = noshape_ui::t();
         let tip = tip
@@ -251,13 +257,13 @@ fn styled_tooltip(tip: Tooltip, text: SharedString, window: &mut Window, cx: &mu
 /// A tooltip hidden while a context menu is open: a row's tooltip (shown
 /// once the pointer rests on the right-clicked row) was drawn over the
 /// menu's first items, e.g. "Open version Start" over "Open".
-struct MenuAwareTip(AnyView, SharedString);
+struct MenuAwareTip(AnyView, Option<SharedString>);
 
 impl Render for MenuAwareTip {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let shown = !crate::os_menu::is_open(cx);
-        if shown {
-            crate::ui_script::note_tooltip(&self.1);
+        if let Some(text) = self.1.as_ref().filter(|_| shown) {
+            crate::ui_script::note_tooltip(text);
         }
         div().when(shown, |d| d.child(self.0.clone()))
     }

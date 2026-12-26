@@ -6948,3 +6948,44 @@ fn a_sweep_over_the_instances_leaves_only_the_resting_ones_tooltip(cx: &mut Test
     };
     noshape_ui_test_support::tips::sweep(cx, window, &stops, gpui_kit::point(px(900.), px(500.)), &read);
 }
+
+/// The kit's own tooltips (a row's eye, a Button's) are drawn as every other, and none shows while a menu is open: over
+/// another row's icon beside it, or a pixel on from where it was opened.
+#[gpui::test]
+fn a_rows_icon_shows_no_tooltip_while_a_menu_is_open(cx: &mut TestAppContext) {
+    let path = pattern_document(cx, "tip-under-menu");
+    let mut ctx = Ctx::new();
+    call(&mut ctx, "document_open", json!({ "path": path.to_str().unwrap() }));
+    call(&mut ctx, "assembly_insert", json!({ "source": "Part Studio 1", "part": "Part 1" }));
+    drop(ctx);
+    let (window, _) = open_assembly_with_front(cx, &path);
+    draw(cx, window);
+    let to = |cx: &mut TestAppContext, p: Point<gpui_kit::Pixels>| {
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_move(p, None, Default::default());
+        cx.executor().advance_clock(std::time::Duration::from_millis(420));
+        draw(cx, window);
+        draw(cx, window);
+    };
+    let tip = |cx: &mut TestAppContext| gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("tip-text").is_some();
+    let kit = |cx: &mut TestAppContext| gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("kit-tip").is_some();
+    let eye = |cx: &mut TestAppContext, name: &str| {
+        let row = row_at(cx, window, name);
+        to(cx, row);
+        gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(Box::leak(format!("eye {name}").into_boxed_str())).unwrap_or_else(|| panic!("{name}'s eye")).center()
+    };
+    let (first, second) = (eye(cx, "Part 1 <1>"), eye(cx, "Part 1 <2>"));
+    to(cx, first);
+    assert!(tip(cx), "the eye's tooltip, drawn as every other");
+    assert!(!kit(cx), "not the kit's own look");
+    let mut v = gpui_kit::VisualTestContext::from_window(window, cx);
+    v.simulate_mouse_move(second, None, Default::default());
+    v.simulate_mouse_down(second, gpui_kit::MouseButton::Right, Default::default());
+    v.simulate_mouse_up(second, gpui_kit::MouseButton::Right, Default::default());
+    draw(cx, window);
+    assert!(cx.update(|cx| crate::os_menu::is_open(cx)), "the row's menu");
+    for (p, at) in [(second, "where it was opened"), (gpui_kit::point(second.x - px(1.), second.y), "a pixel on"), (first, "over the row above")] {
+        to(cx, p);
+        assert!(cx.update(|cx| crate::os_menu::is_open(cx)), "{at}: the menu stays");
+        assert!(!tip(cx) && !kit(cx), "{at}: a tooltip over the open menu");
+    }
+}
