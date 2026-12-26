@@ -644,6 +644,16 @@ private:
   std::unique_ptr<OcShape> copy;
 };
 
+// An operation's own copy of the shapes of several lists together: what they share, their copies share.
+struct OwnCopies
+{
+  explicit OwnCopies(std::initializer_list<const OcShapeList*> lists);
+  const OcShapeList& operator[](size_t i) const { return copies[i]; }
+
+private:
+  std::vector<OcShapeList> copies;
+};
+
 // Two B-splines end to end (the second starting where the first ends), exactly: the same degree (raised), the second's
 // knots shifted onto the first's end (no rescaling, unlike OCCT's CompCurve in 2D), joined C0, its weights scaled to
 // meet. For 3D (Geom) and 2D (Geom2d) curves alike, so curves of one edge keep one parameter.

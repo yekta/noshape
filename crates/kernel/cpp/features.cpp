@@ -1021,6 +1021,7 @@ std::vector<TopoDS_Shape> joined_pieces(const std::vector<TopoDS_Shape>& keep, H
     BRepAlgoAPI_Fuse fu;
     fu.SetArguments(single(group[0]));
     fu.SetTools(to_list(std::vector<TopoDS_Shape>(group.begin() + 1, group.end())));
+    fu.SetNonDestructive(true);
     fu.Build();
     if (fu.HasErrors())
     {
@@ -6813,10 +6814,13 @@ static bool sides_are_cylinders_or_cones(const TopoDS_Shape& s)
   return any;
 }
 
-OpOut op_loft(const OcShapeList& sections, bool solid, bool ruled, bool closed,
+OpOut op_loft(const OcShapeList& sections_in, bool solid, bool ruled, bool closed,
               rust::Slice<const double> start_points, rust::Slice<const double> conditions, const OcShape& path,
-              int32_t path_count, const OcShapeList& start_faces, const OcShapeList& end_faces)
+              int32_t path_count, const OcShapeList& start_faces_in, const OcShapeList& end_faces_in)
 {
+  // (A loft's finishing sets its edges' tolerances anew: a section is often an edge of a part.)
+  const OwnCopies    own({&sections_in, &start_faces_in, &end_faces_in});
+  const OcShapeList &sections = own[0], &start_faces = own[1], &end_faces = own[2];
   LoftEnds ends;
   if (conditions.size() >= 10)
   {
@@ -6886,8 +6890,10 @@ static OpOut loft_as_built(const OcShapeList& sections, rust::Slice<const double
   return HistoryBuilder({}, out).finish();
 }
 
-OpOut op_loft_tool(const OcShapeList& sections, bool closed, rust::Slice<const double> start_points, bool splined)
+OpOut op_loft_tool(const OcShapeList& sections_in, bool closed, rust::Slice<const double> start_points, bool splined)
 {
+  const OwnCopies    own({&sections_in});
+  const OcShapeList& sections = own[0];
   try
   {
     return loft_impl(sections, true, false, closed, start_points, LoftEnds{}, splined, TopoDS_Shape(), 0, true);
@@ -17118,12 +17124,14 @@ static std::optional<TopoDS_Face> cylinder_fill(const OcShapeList& edges, const 
   return std::nullopt;
 }
 
-OpOut op_fill(const OcShapeList& edges, const OcShapeList& supports,
+OpOut op_fill(const OcShapeList& edges_in, const OcShapeList& supports_in,
               rust::Slice<const int32_t> orders, rust::Slice<const double> points,
-              const OcShapeList& guides)
+              const OcShapeList& guides_in)
 {
-  if (edges.items.empty())
+  if (edges_in.items.empty())
     fail_invalid("fill needs boundary edges");
+  const OwnCopies    own({&edges_in, &supports_in, &guides_in});
+  const OcShapeList &edges = own[0], &supports = own[1], &guides = own[2];
   if (points.size() % 3 != 0)
     fail_invalid("fill points must be (x, y, z) triples");
   if (std::getenv("NOSHAPE_DUMP_OPS"))

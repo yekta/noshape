@@ -4115,6 +4115,32 @@ OwnCopy::OwnCopy(const OcShape& s) : in(s)
   copy = std::move(c);
 }
 
+OwnCopies::OwnCopies(std::initializer_list<const OcShapeList*> lists)
+{
+  TopoDS_Compound all;
+  BRep_Builder    b;
+  b.MakeCompound(all);
+  for (const OcShapeList* l : lists)
+    for (const TopoDS_Shape& x : l->items)
+      if (!x.IsNull())
+        b.Add(all, x);
+  BRepBuilderAPI_Copy cp(all, false, false);
+  if (cp.IsDone())
+    carry_kept_marks(all, [&](const TopoDS_Shape& x) { return std::vector<TopoDS_Shape>{cp.ModifiedShape(x)}; });
+  TopoDS_Iterator at(cp.IsDone() ? cp.Shape() : TopoDS_Shape(all));
+  for (const OcShapeList* l : lists)
+  {
+    OcShapeList& to = copies.emplace_back();
+    for (const TopoDS_Shape& x : l->items)
+    {
+      to.items.push_back(x.IsNull() ? x : at.Value());
+      if (!x.IsNull())
+        at.Next();
+    }
+    to.sources.assign(l->sources.size(), nullptr);
+  }
+}
+
 OcShapeList OwnCopy::subs(const OcShapeList& l) const
 {
   OcShapeList out;

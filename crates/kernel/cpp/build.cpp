@@ -1589,6 +1589,7 @@ std::unique_ptr<OcShape> extend_face_at(const OcShape& on, const OcShapeList& ed
     BRepAlgoAPI_Splitter sp;
     sp.SetArguments(args);
     sp.SetTools(tools);
+    sp.SetNonDestructive(true);
     sp.Build();
     if (!sp.HasErrors())
       for (TopExp_Explorer x(sp.Shape(), TopAbs_FACE); x.More(); x.Next())
