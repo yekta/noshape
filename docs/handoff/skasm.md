@@ -1,50 +1,28 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-26 21:01 UTC. Read docs/DECISIONS.md first; history (all states until 12-26 16:44) is in docs/handoff/archive/skasm.md.
+Updated 2026-12-26 23:00 UTC. Read docs/DECISIONS.md first; history (all states until 12-26 16:44) is in docs/handoff/archive/skasm.md.
 
 ## Now
 
-- **On main:** P1 (the click lost after press, hold, drag) and b12 (d0d76143, 17:28, both of its sentences in the v0.4.118 notes, eight tickets ticked).
-- **edgecoin is on main** (20:25: 48ee9be753, 6292bb20d7), ticket ticked, worktree and host copy gone. Stays different in edgecoin t1: s206 (P3), s213, s225 ... s297 (focus, b13).
-- **b13 = agent/skasm-b13 (worktree skasm-next), twenty commits, head 29ef33a122, rebased on main at 21:05; next cut.** What isn't proven yet:
-  1. The Parallel rule is **final and compared with the code (21:05): all four points match** (nearest before the pull, a tie within 0.01 mm; a fixed end left out, one on a third line
-     stays in; the partner's at a tie, of its two the right one; the giving end at the foot of the perpendicular, the partner's other end still). Tests hold live's pulls. The slide along
-     a third line (parfree, paron, pardist, parpast) has one take each: kept as it is, second takes tonight.
-  2. An assembly opened again from the store builds no source of a stored studio: assembly 192 green; the time after is still to be measured (before, on spark's
-     scissor-lift: 25.6 s with a full store, 29 s without). skasm-nf checks that its test fails without the fix.
-  3. Not compiled or run yet: a drawing tool's first click (tests only), Offset's arrow within 4 px, a pattern's spacing once, the packed query's circle side
-     (Infento), and new: a value in a tilted view takes the pointer over live's plate, slanted with the sketch (3a6dd21d67, SKETCH-TILTED-VALUE-MISSED), and a model pick kept after a sketch's check mark (29ef33a122).
-- **Running, don't start again** (systemctl is-active, results in /root/tmp/skasm): **timer skasm-j5, 01:05 on 12-27, ymini2: b13's
-  full check in one ticket** (sketch, scene, render's labels, the UI tests b13 touches, clippy of the seven crates; at most 40 minutes, 4 jobs, peak memory logged, a part is skipped and says
-  SKIPPED when the time is out; j5.txt; the lead: only once the 05:00 candidate is picked; skasm-j3 and -j4 were withdrawn for it);
-  skasm-tz (spark: scissor-lift after, tz2.txt), then skasm-nf (spark: the store test without and with its fix, sketch; nf.txt); skasm-labq (vibe2: what is
-  left of the app replays, in rounds, none above load 60; lab/app2.txt, the list left.txt on vibe2); timer skasm-rs (ymini 23:00:30: ops `parity::`, keeps bin-side).
-- **Then b13's full run:** whole UI crate with no filter, model-core, assembly, ops, and the takes on vibe2 (p9.sh PROGRAM SRC LIST OUT PARTS; lowest priority, pause above load 60).
-  List b12f/y27.lst (3,689 = the 2,003 and the 1,686); baselines e9.res and ec-unl.res (both edgecoin's build). Look at sketch-offset, sketch-offset-open-chain,
-  sketch-offset-too-large-inward, sc183-chamfer-drag, sk37-linear-pattern-then-dim-edit, sk38-linear-*, and every take with a value in a tilted view.
-- **Branch agent/skasm-perp (worktree skasm-perp, on top of b13), 21:55:** Perpendicular on a line whose foot is on a third line (`turn_tied_line`, crates/sketch/src/constructive.rs; test
-  a_line_whose_foot_is_on_a_third_turns_onto_a_perpendicular_as_live); the take player finds a sketch's region under a click in a feature's dialog (its regions are shown 1 um above the plane, the
-  player took 0.1 um): about 80 takes that stop "in a dialog" should play on (hm1218-vperp, -bracket, ue470-*). Unit skasm-pq (ymini2, short: the sketch crate and its clippy; pq.txt). Play the
-  "partly played" ones of e9.res again with it after b13's full run, not before: its baseline has the old player.
-- **State at 22:10:** all worktrees committed (skasm-next 29ef33a122 = b13, skasm-perp 23fdbb40e1, neither run yet in their last commits). skasm-tz and skasm-nf still wait in spark's slot, skasm-pq on
-  ymini2, skasm-labq on vibe2 (16 takes in left.txt, the last three hm1218-vperp--t1, -vperp2--t1, -bracket--t1). Next: read tz2.txt (scissor-lift's time after, before 25.6 s; report it to the lead at once),
-  pq.txt (fix skasm-perp if red), then rs.txt after 23:00 and settle INFENTO-MORE-ERRORS, then j5.txt after 01:05. In f0eedd compare Extrude 6 to Transform 5 first (live: 7, 9, 17, 22, 22 faces),
-  then Extrude 10 (33) and Fillet 1 (53) before Fillet 2 (79). Scripts: /root/tmp/skasm/inf3 (q.py and lv.py by feature number, refs.py by live's index).
-- **skasm-rs (ymini 23:00) also runs f0eedd, 74d3d6 and 1dc32b and eight c2-* models with bin-side against bin-new** (rs.txt: `DIFF` counts and the first seven; full in skasm-keep/pk/*.side.diff.log). What
-  differs before a fillet is ours or the translator's; a fillet that alone differs goes to core or bool with its cause (INFENTO-MORE-ERRORS). spark's agents/skasm-exact is deleted (21:47).
-- **The 1,686 recordings that were in none of my lists have all played on edgecoin's build:** 1,469 match, 124 partly played, 93 differ (ec-unl.res; the takes in unl/). New: the
-  pattern's spacing, and P3 SKETCH-POINT-ONTO-CIRCLE-TOP. Read and left: three lines made Parallel (known, no rule), el466-*, cp465*, dimown-*, rim590/rim592 (a click read
-  while the circle is still being drawn), used22-* s33/s34 (the player's model), skdim18-circle-rims-normal s19 (an exact tie, live's two takes differ), sh419 s29 (one old
-  take whose pointer jumps), tc586-rim-tangent s77 and tr165-* (known kinds, not traced further).
-- **Infento 1dc32b (20:01, ymini): 343 of 349 features differ with and without the pick fix, and it isn't the app: our translator** takes the disc of radius 25 for the
-  ring of 35 at feature 6 (Extrude 3), since it never read a packed query's side of a circle; everything after it is compared with the wrong hub. Fixed in b13 (da15f4dcdd, with a
-  test); unit skasm-rs builds and tests it on ymini (rs.txt) and keeps the release program as skasm-keep/pk/bin-side. Then a ticket of its own: 1dc32b with bin-side,
-  and the c2-config-parts-* models (parts-links, -screws, -standoffs, -pulleys, -linear-rail, c2-loft-paths-guides, c2-lofted-basic, cf-transform-pattern use the
-  same form). scissor-lift 2d82a0 (171) and d7ea10 (94) differ the same with and without the pick fix. Tell core once the new count is there.
-- **The Spline's lost first click: no fault** (constraint icons were shown; the take plays with them hidden since e844260eb5). P1's round 2 on spark is cancelled.
-- **live2 still to come:** second takes of parfree, paron, pardist, parpast (the ties and tie-block are final), chadrag t2,
-  the four bk471 retakes, a text's second click on a free point, a line's end and a corner. REQUESTS.md is closed; relay /root/lead-scratch/relay/live2-c153-0750.md.
-- skasm-b17 (app replays) is set aside on spark by the owner's order (~/.slot-aside-first): leave it.
+- v0.4.118's candidate is cut (1729fc2c75); main is open. Order (lead, 22:45): b13's full check, land b13, then skasm-perp, then the final Parallel rule (it is **in b13**: two commits; live2's second takes of parfree, paron and pardist equal the first in every state, parpast's is recorded now). Read INFENTO-MORE-ERRORS when skasm-rs ends.
+- **b13 = agent/skasm-b13 (worktree skasm-next), nineteen commits, head 0bc175a73e, rebased on main 22:50** (the model pick kept after a sketch's check mark dropped out: psui landed the same).
+  Unit **skasm-j6** (ymini2, j5.txt) runs its check: sketch, scene, render's labels, the UI tests it touches, clippy of the seven crates; a part is skipped (SKIPPED) after 40 minutes.
+- **agent/skasm-perp (worktree skasm-perp, on b13), five commits, head after 22:56's rebase:** Perpendicular with a third line, the player's region picks, Dimension takes a rim in the line's
+  box, the player's right-click menus, a Sweep without a solid stays on New (SWEEP-210, crates/custom host/ops.rs op_sweep). Its first run (ymini2, 22:54): 79 + 292 passed, **the
+  Perpendicular test itself failed** ("free third line": the level line moves, so `turn_tied_line` didn't place it). Unit **skasm-pv** (vibe2, pv.txt, logs ~/tmp/skasm/pv/*.log) first prints a
+  trace (dbg.log, lines TTL), then runs sketch, scene, app-core, UI, the Sweep tests, clippy.
+- **Takes for both at once:** ~/keep/skasm/fp.sh PROGRAM SRC LIST OUT PARTS on vibe2 (p9.sh was pruned with ~/tmp; fp.sh pauses itself above load 60) with y28.lst (3,707) and
+  skasm-perp's UI test program, against e9.res and ec-unl.res. Takes that were "partly played" there go further now: judge those apart. Look at sketch-offset*, sc183-chamfer-drag,
+  sk37-linear-pattern-then-dim-edit, sk38-linear-*, every value in a tilted view.
+- **Running, don't start again:** skasm-tz (spark, tz2.txt: scissor-lift's second opening after the fix; before 25.6 s with a full store, 29 s without; report to the lead at once), skasm-nf
+  (spark, nf.txt: the store test must fail without the fix), skasm-labq (vibe2, lab/app2.txt: app replays), timer skasm-rs (ymini 23:00:30, rs.txt: f0eedd, 74d3d6, 1dc32b and eight c2-*
+  models with bin-side against bin-new; full in skasm-keep/pk/*.side.diff.log). skasm-b17 (spark) is set aside by the owner's order: leave it.
+- **INFENTO-MORE-ERRORS, how to judge:** compare the features before the failing fillet first (f0eedd: Extrude 6, 7, 8, 9, Transform 5 have 7, 9, 17, 22, 22 faces in live, Extrude 10 33,
+  Fillet 1 53, Fillet 2 79). One that differs is ours or the translator's; a fillet that alone differs goes to core or bool with its cause. 1dc32b's Fillet 2 should go from 162.188 mm3 too much
+  to about -5.771. Scripts: /root/tmp/skasm/inf3 (q.py, lv.py, refs.py). scissor-lift 2d82a0 and d7ea10 differ because of Derived sources (SCISSOR-2D82-DERIVED, parked).
+- App replays so far (green main): cp465-paste-*, cp465p-*, tr185-dim-line, sw148-chain, ex135-fixed-part and -rotation match; sw210-reverse-chain is fixed in skasm-perp;
+  tr171-default-jsdrag-empty can't be replayed. By the rest close or work on ASM-MATE-DRAG-433, EXPLODE-TRIAD-DRAG, ASM-INSERT-TWO-CLICKS, DEPTH-0750, SKETCH-LINE-FROM-EDGE-VERTICAL.
+- live2 still to come: parpast t2, chadrag t2, a text's second click on a free point, a line's end and a corner. Relay /root/lead-scratch/relay/live2-c153-0750.md; REQUESTS.md is closed.
 
 ## The 93 of the 1,686 that differ, by cause (20:06; caus.py DIR NAMES in /root/tmp/skasm, d93.txt)
 
@@ -67,13 +45,6 @@ Updated 2026-12-26 21:01 UTC. Read docs/DECISIONS.md first; history (all states 
 | The recording's tool field or a lost click in old single takes (Construction and Offset read 4; Dimension's click lost 4; chamfer-typed, linear-pattern-typed-count, whose 72 younger takes agree with us, mirror-box-select) | 11 | the recording's |
 | Old takes whose pointer jumps to the click (sh419, hole17, rect-r-after-corner, trim-dimensioned, ta1218-vert-f26, offset jump-js) | 6 | the recording's |
 | hm1217-ellarc-below (known wrong recording) 2, an exact tie (skdim18-circle-rims-normal) 1, the player's model used22 6 | 9 | known |
-
-## 22:23
-
-- agent/skasm-perp (on b13, head d8c3d72741) also has: Dimension takes a rim in the line's box (SKETCH-DIMENSION-RIM-DIAGONAL), the player chooses rows of the sketch's
-  right-click menus. Its sketch tests are unit skasm-pq, its UI tests and clippy skasm-pu (after pq, ymini2; pu.txt).
-- vibe2's app replays (skasm-labq, lab/left.txt) also hold the takes of ASM-MATE-DRAG-433, ASM-INSERT-TWO-CLICKS (spline-part-ok), drw431-dim-frame-edge, ex135-*: close those tickets by them.
-- tk.py FIRST LAST in /root/tmp/skasm: the takes named in those lines of TICKETS.md with their newest results; tk2.txt: all open tickets.
 
 ## Next
 
