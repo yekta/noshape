@@ -30,28 +30,30 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (12-26 07:45)
+## NOW (12-26 08:50)
 
-**FIRST: land psui-next2 by 12:30 (lead, for the 17:00 cut).**
-- psui-next2 = 8 commits on main in worktree psui-uf3 (radius value, ordinate middle, Projected view, datum letter, asm42 test, break line, symbol font, a box keeps a dialog field's keyboard). Both earlier faults mended: ops e2e takes the hole's centre again after the break; clippy's filter_map.
-- Its full set runs on ymini2 from worktree psui-undo (detached at the same commit; unit psui-nx4, nx4.sh, nx4.log: "mended done", clippy, eight crates, ops, style_guard, "END rc"). Green: land from psui-uf3 as a unit (template land1.sh). Don't edit psui-undo before the sync is through.
-- **The edge reach is out of it:** branch psui-reach = the same plus three commits (reach, FLANGE test, matrix row). It lands only when pdv and v6 on spark show no take that matched and now doesn't.
-- psui-tiprow (tooltip row) is QUEUED cb964b8c; tell the lead when it is on main.
+**psui-next2 lands by itself when its tests are green (lead: by 12:30, for the 17:00 cut).**
+- 8 commits, a709e24de2, no conflict with main at 08:43: radius value, ordinate middle, Projected view, datum letter, asm42 test, break line, symbol font, a box keeps a dialog field's keyboard. The mended ops test, the clippy line and the box fix have NOT run yet.
+- The tests (unit psui-nx4, nx4.log) waited 66 min behind look on ymini2 and are next there. Its 7100 s limit counts the waiting, so its `timeout` (pid 1909432) is stopped with SIGSTOP: **there is no time limit on it now.** Once nx4.log says "guard done", `kill -CONT 1909432` (check the pid first); "END rc" comes only then and may say 124: judge by the "done, r" lines.
+- Unit psui-land2 (land2.sh, land2.log) waits for "guard done, r 0", then runs land.sh from psui-uf3. **Until land2.log says QUEUED: don't change psui-uf3, don't move psui-undo's HEAD** (it lands only the tested commit). If it isn't queued by 11:30, look why. Code meanwhile in a third worktree.
+- **The edge reach is out of it:** branch psui-reach (three commits: reach, FLANGE test, matrix row).
+- On main: psui-land1, the tooltip row (11d2a5d6).
 
-**all2's takes on spark** (~/tmp/psui/a2; its next ticket comes about 10:30; don't sync ~/agents/psui-uf3/src before "A2-DONE"): 65 of 162 played, 47 match, 18 differ. All 18 read:
-- 13 (hm1219-boxclick, -boxhist, -patseed-d, -sktools2-spline, hm1223-defbox, and pointpick, which ran into the time limit): the click lost after a slow box or drag in a sketch. The 60 px boxes sit on live's own limit (live2 01:48: judge no replay by them), the drags are skasm's rule. Nothing of mine.
-- ev1214-ps-fillet-box-select-*: REAL, mended in psui-next2 (a box that picks left the field without its keyboard).
-- ev1214-session-ps-selection-mechanics s60: ours picks the edge's midpoint (POINT of EDGE) at [40,15,10], live the edge. Open; main's own result decides whether the reach did it.
-- asm-insert-ok-pending: the recording (11-14) doesn't count the instance on the pointer, every take since 11-28 does. Ours right.
-- drag16-asm-cylindrical s13: the grab is exactly on the mate's axis (local 70,10), so the turn hangs on the pixel's rounding. The slide differs too (live 5.00 mm, ours 3.75): open, look at asm433-cyl-drag-*.
-- dxf485-insert-fix s15 (circle / arc) and asm42 s40: not read further.
-- The next ticket first plays five of these with main's app (a2/base/<name>, base.lst): compare before blaming a change.
+**all2's takes on spark** (~/tmp/psui/a2, going on; don't sync ~/agents/psui-uf3/src before "A2-DONE"): 77 of 162 played, 55 match, 22 differ. The first 18:
+- 12 (boxclick 2, boxhist 6, patseed-d t2, sktools2-spline t1, defbox t2; pointpick t1 ran into the time limit): the click lost after a slow box or drag in a sketch. The 60 px boxes sit on live's own limit (live2 01:48), the drags are skasm's rule. Read from the takes and the relay, not proven one by one.
+- **Five differ on main 5f8c9be3 at the same step, so psui-next2 and the reach didn't cause them** (a2/base/<name>): ev1214-ps-fillet-box-select-right-to-left (mended in psui-next2); ev1214-session-ps-selection-mechanics s60 (ours the edge's midpoint at [40,15,10], live the edge); dxf485-insert-fix s15 (live circle, ours arc); asm42-pattern-mated-seed s40; drag16-asm-cylindrical s13. Of these the last four are open, cause not read.
+- asm-insert-ok-pending: the recording (11-14) doesn't count the instance on the pointer, takes since 11-28 do. Asked live2 for a new one.
+- Four new, not read: hm1219-patseed-d3 t2 s53, hm1219-sktools2-spline t2 s163 (same step as its t1), hm1223-edgemid2 t1 s68 (tooltip text of Midpoint), hm1223-feel-states t2 s134.
+- psui-reach lands only when v6 and pdv show no take that matched before and now doesn't. The lead says the reach takes are on main (0268a726f8): play those too.
 
-**live2's answers, to be coded (relay 05:24, 05:41, 06:32, 06:44):**
-- Ordinate value pulled: within 8 px ON THE SCREEN of where the other value's middle stood before the pull it snaps level with it, already while held, both values, up/down and sideways (hm1225-drw-orddrag4, hm1226-drw-orddrag5).
-- A balloon or note whose text is dragged unselected is NOT selected afterwards (hm1226-drw-balloonsel, -notesel): TAKE-DRW-LEADER-SELECT s68; start_drag's `fresh` clears only dimensions.
+**Next, in the lead's order (08:46):**
+1. Ordinate value pulled: within 8 px ON THE SCREEN of where the other value's middle stood before the pull it snaps level with it, while held, both values, up/down and sideways (relay 05:24, 06:44; hm1225-drw-orddrag4, hm1226-drw-orddrag5).
+2. A balloon or note whose text is dragged unselected is NOT selected afterwards (relay 05:41, 06:32): TAKE-DRW-LEADER-SELECT s68; start_drag's `fresh` clears only dimensions.
+3. Cylinder drag against live's new numbers (30db88fa0d, two takes): grabbed beside the axis the part turns 6.34 degrees and slides 4.293 mm.
+4. selection-mechanics, dxf485, asm42 read to a cause.
+5. a2's results, psui-reach, DRW-SECTMID-CLICK, the rest of ASM-TAKES-1223 (asm41 s24, np135 s1, rp517 s14); the symbol font looked at once in the two gtol takes' shots.
 
-**Then:** symbol font looked at once in the two gtol takes' shots; ASM-TAKES-1223's rest (asm41 s24, np135 s1, rp517 s14); clean-up by exact name (ymini agents/psui-uf3, ymini2 agents/psui-undo after nx4).
+**Host copies:** vibe2 and ymini agents/psui-undo and psui-uf3 deleted 08:47 (vibe2 at 81 %, 75 GB freed on ymini). ymini2 agents/psui-undo goes when nx4 is through.
 
 **Release notes for psui-land1 (on main):** a balloon's leader end stays where it is dropped, on an edge or inside a face. An ordinate value pulled outwards takes its chain along and lines up by its middle. A selected cutting line keeps its colours under and off the pointer. A small box selection in a Part Studio leaves edges just beyond it. A box begun as a long press loses the next click only when the press was on a part's face or a shown plane. A triad's arrow pressed before it lights is dragged, not the part under it.
 
