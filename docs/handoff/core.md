@@ -1,10 +1,16 @@
 # core: state
 
-(12-26 22:46; written by core)
+(12-26 22:51; written by core)
 
 ## Now (logs in /root/core-scratch/p47, units core-<name>; a waiter: wait.sh <unit> <log>)
 On main: session fix, rail fix, parity lists, ue470's fillet dcbed055, the swallowed chamfer a4a1a50a.
-- **22:46, newest first (this counts over everything below):**
+- **22:51, newest first (this counts over everything below):**
+  - **ue470's chamfer half is QUEUED (cede22798e)** from core-ue470: land nothing else from that worktree until it has landed. Then remove the worktree, its copies on ymini and vibe2, and ymini core-keep/cq.
+  - **k1 is done (ymini, k1.log): the two-pass fix (62b1f68eb0) does NOT cure the boss plates with holes.** `a_rounded_boss_plate...` fails for all 8 rows with holes, `a_slot_whose...` for all 4, with the same volumes as before; `a_round_beside_a_boss...` ok. The rc of the foot's three tests: read k1.log ("## a_round_under", "## a_screws_foot", "## a_round_across").
+  - **Where it goes wrong (measured: plates with holes print no "canal" line, so `canal_corners` is never asked; plain plates do and come out right).** Read from the code, not traced: detail.rs ~1619, `split_blends(&res)` true -> `rolling_ball_blend` Ok -> `continue`, past `canal_corners` (~1671); an Err route (`rolling_ball_blend_any`) would skip it the same way. Next: print which one it is, and why a hole makes it so (which edge's round is in two faces). Then ask `canal_corners` on that way's result too, or take OCCT's body where its corners can be made canals. The bodies there have 15/30 for 15/28, so look at what surface their corner patches are.
+  - **Second find: a corner's splice changes the body it starts from.** On the plain plates `shape` is valid before the first `canal_corner` and invalid after it (the trace's second pass says "loose" although `shape.is_valid()` was asked again). `split_on` or `sew` writes into shared geometry. That is the lead's serious kind: find which one, let it work on its own copy, and add it to MOVE-FACE-SESSION's list. So the two-pass loop only gave the right plain plates because the second pass was loose; take the validity once before the loop.
+  - To repeat: core-ue470's tree on ymini has the build warm; hostkeep/local/core-sliv6/k1.sh (files from core-sliv6 in .bs, mk2.py adds the prints). 552 s for all of it. ymini core-keep/kk/{cli,all} hold it; traces in agents/core-ue470/src/.o.<test>.
+- **22:46, older (counts over what is below it):**
   - **v0.4.118's candidate is cut (1729fc2c75), main is open.** ue470's chamfer half (parked/core-ue470-cham, rebased cede22798e) is being queued on its own from core-ue470 (land-ue.log must end in QUEUED). q3.log: 5,413 chamfer picks, 0 differ (34 on cf-wave-spring never tried, as usual). Ticket closed in the commit. After it lands: remove the worktree, its host copies and ymini core-keep/cq, but not before k1 (next line) is done.
   - **Boss plates with holes, 23 mm3 short: likely cause.** The raw kernel body is short on the plain plate too (fns/p on spark: p12.5 -351.353, live -374.286): OCCT's corner patches are too shallow and `canal_corners` (blend_section.rs) replaces them. With the new check the body arrives valid, so `whole` asks each corner to be valid by itself; with a hole one isn't before the other is a canal too. Not confirmed yet.
   - **Fix written, not compiled when written: parked/core-sliv7 62b1f68eb0** (two passes: each corner valid by itself, then only the end result). To squash into the slivers' commit.
