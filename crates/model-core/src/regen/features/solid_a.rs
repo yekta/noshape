@@ -80,7 +80,7 @@ pub fn along_its_plane(profile: &Shape, normal: DVec3, path: &Shape) -> bool {
 /// on samples: only if the path bends tighter than the profile reaches from it, or comes back within twice that reach
 /// of itself further along. When neither, OCCT's self-intersection check (seconds on a helix of many turns:
 /// c2-helical-sweep's 8 turns 6.9 s, live's whole sweep 28 ms) can't find anything and is skipped.
-fn may_self_intersect(profile: &Shape, path: &Shape, tool: &Shape, scale: f64) -> bool {
+pub fn may_self_intersect(profile: &Shape, path: &Shape, tool: &Shape, scale: f64) -> bool {
     // (point, unit tangent, arc length from the path's start) along each edge, dense enough for the turns and the reach.
     let samples = |e: &Shape, n: usize| -> Option<Vec<(DVec3, DVec3)>> {
         let i = e.edge_info().ok()?;

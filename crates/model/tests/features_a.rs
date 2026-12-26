@@ -5048,7 +5048,8 @@ fn a_sweep_rebuilding_the_part_adds_to_it() {
 }
 
 /// Along its top back edge, in the front face's plane, the sweep meets itself (SWEEP_SELF_INT): std's heuristic finds
-/// no tool and the operation stays New (live sw93-path-apart s18).
+/// no tool and the operation stays New (live sw93-path-apart s18), also with the right edge beside it, in either order
+/// (sw210-reverse-chain s14). Along the right edge and down the corner it adds to the block (sw93-chain).
 #[test]
 fn a_sweep_along_its_own_plane_stays_new() {
     let mut t = T::new();
@@ -5056,16 +5057,20 @@ fn a_sweep_along_its_own_plane_stays_new() {
     let res = t.ok();
     let b = res.context.bodies[0].clone();
     let front = face_with_normal(&b, DVec3::NEG_Y);
-    let path = edge_near(&b, DVec3::new(0.02, 0.03, 0.01));
+    let [back, right, corner] = [(0.02, 0.03, 0.01), (0.04, 0.015, 0.01), (0.04, 0.03, 0.005)].map(|(x, y, z)| edge_near(&b, DVec3::new(x, y, z)));
     let sw = t.add("sweep", &[("profiles", q(vec![front.clone()]))]);
     let at = t.ps.features.iter().position(|f| f.id == sw).unwrap();
     let ctx = t.reg.regenerate(&t.ps, &ConfigValues::default(), &t.units, &RegenOptions { upto: Some(at), ..Default::default() }).context;
     let f = t.ps.features[at].clone();
     let old = f.params.clone();
-    let mut new = old.clone();
-    new.set("path", q(vec![path]));
-    let changed = noshape_model::custom::std_feature::editing_logic_in((*ctx).clone(), "sweep", f.id, &f.name, &t.units, &old, &new, &["profiles".to_string(), "path".to_string()], true).expect("std's editing logic ran");
-    assert!(changed.get("operationType").is_none_or(|v| *v == ParamValue::Enum("NEW".into())), "{changed:?}");
+    let cases = [("back", vec![back.clone()], "NEW"), ("back, right", vec![back.clone(), right.clone()], "NEW"), ("right, back", vec![right.clone(), back], "NEW"), ("right, corner", vec![right, corner], "ADD")];
+    for (name, path, want) in cases {
+        let mut new = old.clone();
+        new.set("path", q(path));
+        let changed = noshape_model::custom::std_feature::editing_logic_in((*ctx).clone(), "sweep", f.id, &f.name, &t.units, &old, &new, &["profiles".to_string(), "path".to_string()], true).expect("std's editing logic ran");
+        let op = changed.get("operationType").cloned().unwrap_or(ParamValue::Enum("NEW".into()));
+        assert_eq!(op, ParamValue::Enum(want.into()), "{name}: {changed:?}");
+    }
 }
 
 /// A thin Sweep of the front face along its right top edge: its inward 5 mm walls of the 10 mm face meet, std's heuristic

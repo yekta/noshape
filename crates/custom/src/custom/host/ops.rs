@@ -1761,11 +1761,33 @@ fn op_sweep(i: &mut Interp, a: Vec<Value>) -> R<Value> {
                 Some(m) => k::sweep(&p.shape, &wire, &k::SweepOptions { mode: m, ..o.clone() }).map(|r| (r, m)),
                 None => sweep_any_frame(&p.shape, &wire, o),
             };
-            let ((res, mode), used) = match run(&mitred) {
-                Ok(r) if r.0.shape.is_valid() && r.0.shape.count(ShapeType::Solid) > 0 => (r, &mitred),
-                _ => (run(&opts).map_err(|e| fe(format!("Sweep failed: {e}")))?, &opts),
+            let solid = |r: &k::OpResult| r.shape.count(ShapeType::Solid) > 0;
+            let whole = |r: &k::OpResult| solid(r) && r.shape.is_valid();
+            let pieces = || (!keep && !locked && lock_dir.is_none()).then(|| k::sweep_mitred_lines(&p.shape, &wire).ok()).flatten().filter(whole);
+            let (res, made) = match run(&mitred) {
+                Ok((r, mode)) if whole(&r) => (r, Some((mode, &mitred))),
+                _ => match run(&opts) {
+                    Ok((r, mode)) if whole(&r) => (r, Some((mode, &opts))),
+                    // Then piece by piece, as the Sweep feature. No solid at all is a failed sweep (live
+                    // sw210-reverse-chain: the operation stays New).
+                    second => match pieces() {
+                        Some(r) => (r, None),
+                        None => match second.map_err(|e| fe(format!("Sweep failed: {e}")))? {
+                            (r, mode) if solid(&r) => (r, Some((mode, &opts))),
+                            _ => return Err(fe("Sweep failed: no solid")),
+                        },
+                    },
+                },
             };
-            recipes.push(super::SweepRecipe { profile: p.shape.clone(), path: wire.clone(), opts: k::SweepOptions { mode, ..used.clone() } });
+            // Turned round a segment shorter than the profile reaches, OCCT's solid meets itself, which the Sweep feature
+            // refuses too (live sw210-reverse-chain s14: the operation stays New).
+            let straight = || wire.edges().iter().all(|e| matches!(e.edge_curve(), Ok(k::Curve::Line { .. })));
+            let meets_itself = made.is_some() && straight() && crate::regen::features::solid_a::may_self_intersect(&p.shape, &wire, &res.shape, 1.0) && res.shape.self_intersects();
+            let (res, made) = match meets_itself {
+                true => (pieces().ok_or_else(|| super::code_error("SWEEP_SELF_INT"))?, None),
+                false => (res, made),
+            };
+            recipes.push(made.map(|(mode, used)| super::SweepRecipe { profile: p.shape.clone(), path: wire.clone(), opts: k::SweepOptions { mode, ..used.clone() } }));
             let names = sweep_names(ev, &p, &res, true, true);
             tools.push(NamedShape::new(res.shape.clone(), names));
         }
@@ -1784,7 +1806,7 @@ fn op_sweep(i: &mut Interp, a: Vec<Value>) -> R<Value> {
         // One profile swept into one body: its recipe, for a Shell of it.
         let made: Vec<Shape> = ev.ctx.bodies.iter().filter(|b| !before.contains(&b.id)).map(|b| b.shape.clone()).collect();
         Ok(match (made.as_slice(), recipes.len()) {
-            ([one], 1) => recipes.pop().map(|r| (one.clone(), Arc::new(r))),
+            ([one], 1) => recipes.pop().flatten().map(|r| (one.clone(), Arc::new(r))),
             _ => None,
         })
     })?;
