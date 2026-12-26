@@ -13071,6 +13071,23 @@ TopoDS_Shape extended_slab(const TopoDS_Face& f, double d, double m, SourceMap& 
     }
     big = BRepBuilderAPI_MakeFace(s.Cylinder(), uc - du, uc + du, v0 - m, v1 + m).Face();
   }
+  else if (s.GetType() == GeomAbs_Cone || s.GetType() == GeomAbs_Torus)
+  {
+    // Run on by at most a radian and a half round each way; null where that closes on itself or comes to the apex.
+    const bool   cone = s.GetType() == GeomAbs_Cone;
+    const double near_v = std::min(m, 3 * std::abs(d));
+    const double r0 = cone ? s.Cone().RefRadius() + (v0 - near_v) * std::sin(s.Cone().SemiAngle())
+                           : s.Torus().MajorRadius() - s.Torus().MinorRadius();
+    const double r1 = cone ? s.Cone().RefRadius() + (v1 + near_v) * std::sin(s.Cone().SemiAngle()) : r0;
+    const double r  = std::min(r0, r1);
+    if (r <= 0.1 * std::abs(d))
+      return TopoDS_Shape();
+    const double du = std::min(m / r, 1.5), dv = cone ? near_v : std::min(m / s.Torus().MinorRadius(), 1.5);
+    if (u1 - u0 + 2 * du >= 2 * M_PI || (!cone && v1 - v0 + 2 * dv >= 2 * M_PI))
+      return TopoDS_Shape();
+    big = cone ? BRepBuilderAPI_MakeFace(s.Cone(), u0 - du, u1 + du, v0 - dv, v1 + dv).Face()
+               : BRepBuilderAPI_MakeFace(s.Torus(), u0 - du, u1 + du, v0 - dv, v1 + dv).Face();
+  }
   else
     return TopoDS_Shape();
   big.Orientation(f.Orientation());
@@ -13119,6 +13136,13 @@ gp_Vec into_face(const TopoDS_Edge& e, const TopoDS_Vertex& v, const gp_Vec& n)
     t.Reverse();
   const gp_Vec in = n.Crossed(t);
   return in.Magnitude() < 1e-12 ? in : in.Normalized();
+}
+
+// Whether a filler or corner by a face of this kind ends on the face's own offset by `d`, not on its tangent planes'
+// (outward a cone's and a torus's too: 0.02 to 0.1 mm too far out at a sprocket's 2 mm wall over 8 mm tori).
+bool offset_met(GeomAbs_SurfaceType k, double d)
+{
+  return k == GeomAbs_Plane || k == GeomAbs_Cylinder || (d > 0 && (k == GeomAbs_Cone || k == GeomAbs_Torus));
 }
 
 TopoDS_Shape within_offsets(const TopoDS_Shape& wide, const std::vector<TopoDS_Face>& faces, double d, double m, SourceMap& sources)
@@ -14404,8 +14428,7 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
     {
     }
     const GeomAbs_SurfaceType k1 = BRepAdaptor_Surface(f1).GetType(), k2 = BRepAdaptor_Surface(f2).GetType();
-    const auto                flat_or_round = [](GeomAbs_SurfaceType k) { return k == GeomAbs_Plane || k == GeomAbs_Cylinder; };
-    if (!fill.IsNull() && !r1 && !r2 && (k1 != GeomAbs_Plane || k2 != GeomAbs_Plane) && flat_or_round(k1) && flat_or_round(k2) &&
+    if (!fill.IsNull() && !r1 && !r2 && (k1 != GeomAbs_Plane || k2 != GeomAbs_Plane) && offset_met(k1, d) && offset_met(k2, d) &&
         !std::getenv("NOSHAPE_SHELL_TANGENT_MITRE"))
     {
       const Section base = section;
@@ -14603,15 +14626,15 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
     // (A cylinder's offset by its own surface, not its tangent plane: the corner reaching past it, within it after;
     // weld-fillet part 3's round's corners at its groove's top.)
     std::vector<TopoDS_Face> curved;
-    bool                     flat_or_round = true;
+    bool                     met = true;
     for (const TopoDS_Face& f : fs)
     {
       const GeomAbs_SurfaceType k = BRepAdaptor_Surface(f).GetType();
-      flat_or_round = flat_or_round && (k == GeomAbs_Plane || k == GeomAbs_Cylinder);
-      if (k == GeomAbs_Cylinder)
+      met = met && offset_met(k, d);
+      if (k != GeomAbs_Plane)
         curved.push_back(f);
     }
-    if (!flat_or_round || std::getenv("NOSHAPE_SHELL_TANGENT_MITRE"))
+    if (!met || std::getenv("NOSHAPE_SHELL_TANGENT_MITRE"))
       curved.clear();
     auto is_curved = [&](const TopoDS_Face& f) { return std::any_of(curved.begin(), curved.end(), [&](const TopoDS_Face& c) { return c.IsSame(f); }); };
     std::vector<std::pair<gp_Pnt, gp_Vec>> hs, wide;
