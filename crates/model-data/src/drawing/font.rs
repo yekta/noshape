@@ -515,6 +515,14 @@ pub fn text_box(t: &Text2) -> [[f64; 2]; 4] {
     [tr(x0, y0), tr(x1, y0), tr(x1, y1), tr(x0, y1)]
 }
 
+/// The middle of the text's glyphs on the sheet: `text_box` reaches lower, for the descenders.
+pub fn text_middle(t: &Text2) -> [f64; 2] {
+    let q = text_box(t);
+    let up = t.height * 0.15;
+    let mid = [0, 1].map(|k| q.iter().map(|p| p[k]).sum::<f64>() / q.len() as f64);
+    [mid[0] - t.angle.sin() * up, mid[1] + t.angle.cos() * up]
+}
+
 /// How far a sheet point is from the text's bounding box (0 inside).
 pub fn text_box_distance(t: &Text2, p: [f64; 2]) -> f64 {
     let w = text_width(&t.text, t.height);

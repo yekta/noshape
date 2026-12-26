@@ -2614,6 +2614,9 @@ impl DrawingEditor {
     /// Where a dragged dimension's text middle sits from the pointer: as grabbed along its line; across it, as far
     /// from the line as it is now (the line follows the pointer).
     fn dimension_grab(&self, orig: &Annotation, start: [f64; 2]) -> Option<[f64; 2]> {
+        if matches!(orig.kind, AnnotationKind::OrdinateGroup { .. }) {
+            return self.pk().ordinate_pressed_middle(orig, start).map(|m| sub(m, start));
+        }
         let m = self.text_mid(orig.id)?;
         let g = sub(m, start);
         let AnnotationKind::LinearDimension { view, a, b, offset, orientation, .. } = &orig.kind else { return Some(g) };

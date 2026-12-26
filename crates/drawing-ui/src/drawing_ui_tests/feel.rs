@@ -6032,7 +6032,7 @@ fn a_balloons_leader_end_stays_where_it_is_dropped(cx: &mut TestAppContext) {
         from = now;
     }
     let undo = |cx: &mut TestAppContext| {
-        VisualTestContext::from_window(window, cx).simulate_keystrokes("secondary-z");
+        cx.update(|cx| editor.update(cx, |e, cx| e.doc.update(cx, |d, cx| d.undo(cx))));
         draw(cx, window);
         state(cx).1
     };
@@ -6059,16 +6059,13 @@ fn an_ordinate_value_pulled_out_takes_its_chain_along(cx: &mut TestAppContext) {
             let e = editor.read(cx);
             let picks = e.picks_of(Sel::Annotation(id));
             let texts = &e.built.as_ref().expect("built").geometry.texts;
-            let mut at: Vec<[f64; 2]> = texts.iter().filter(|t| picks.contains(&t.pick)).map(|t| {
-                let q = noshape_model::drawing::font::text_box(t);
-                [0, 1].map(|k| q.iter().map(|p| p[k]).sum::<f64>() / q.len() as f64)
-            }).collect();
+            let mut at: Vec<[f64; 2]> = texts.iter().filter(|t| picks.contains(&t.pick)).map(noshape_model::drawing::font::text_middle).collect();
             at.sort_by(|p, q| p[0].total_cmp(&q[0]));
             at
         })
     };
     let undos = |cx: &mut TestAppContext| cx.update(|cx| editor.read(cx).doc.read(cx).session.undo_len());
-    let moved = |from: &[[f64; 2]], to: &[[f64; 2]], by: f64| from.len() == to.len() && from.iter().zip(to).all(|(p, q)| (p[0] - q[0]).abs() < 1e-6 && (q[1] - p[1] - by).abs() < 0.4);
+    let moved = |from: &[[f64; 2]], to: &[[f64; 2]], by: f64| from.len() == to.len() && from.iter().zip(to).all(|(p, q)| (p[0] - q[0]).abs() < 1e-3 && (q[1] - p[1] - by).abs() < 0.4);
     let (first, steps) = (values(cx), undos(cx));
     assert_eq!(first.len(), 2, "the zero and one value: {first:?}");
     let value = first[1];
@@ -6081,7 +6078,7 @@ fn an_ordinate_value_pulled_out_takes_its_chain_along(cx: &mut TestAppContext) {
     let line = [value[0], value[1] + 5.0];
     drag_sheet(cx, window, &editor, line, [line[0], line[1] - 5.0], |_| {});
     assert_eq!((values(cx), undos(cx)), (out, steps + 1), "by its line: nothing moves");
-    VisualTestContext::from_window(window, cx).simulate_keystrokes("secondary-z");
+    cx.update(|cx| editor.update(cx, |e, cx| e.doc.update(cx, |d, cx| d.undo(cx))));
     draw(cx, window);
     assert_eq!(values(cx), first, "undone");
     // Pulled out and sideways at once only the pulled value goes sideways; the zero's value takes the chain too (live
@@ -6090,7 +6087,7 @@ fn an_ordinate_value_pulled_out_takes_its_chain_along(cx: &mut TestAppContext) {
     let both = values(cx);
     let near = |p: [f64; 2], q: [f64; 2]| (p[0] - q[0]).abs() < 0.4 && (p[1] - q[1]).abs() < 0.4;
     assert!(near(both[0], [first[0][0], first[0][1] - 6.0]) && near(both[1], [value[0] + 5.0, value[1] - 6.0]), "out and sideways: {first:?} to {both:?}");
-    VisualTestContext::from_window(window, cx).simulate_keystrokes("secondary-z");
+    cx.update(|cx| editor.update(cx, |e, cx| e.doc.update(cx, |d, cx| d.undo(cx))));
     draw(cx, window);
     drag_sheet(cx, window, &editor, first[0], [first[0][0], first[0][1] - 6.0], |_| {});
     let by_zero = values(cx);

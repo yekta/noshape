@@ -483,6 +483,27 @@ impl SheetPick<'_> {
             .map(|(i, _)| (i, u))
     }
 
+    /// The middle of value `i` of the ordinate group `a` on the sheet; `None`: it isn't drawn.
+    fn ordinate_value_middle(&self, a: &Annotation, i: usize) -> Option<[f64; 2]> {
+        let OrdinateTexts { u, n, pts, at } = self.ordinate_texts(a)?;
+        let picks = self.picks_of(Sel::Annotation(a.id));
+        let g = &self.built?.geometry;
+        let (value, text) = g
+            .ordinate_values
+            .iter()
+            .filter_map(|v| Some((v, g.texts.get(v.texts.start)?)))
+            .filter(|(v, t)| picks.contains(&t.pick) && len(sub(v.feature, pts[i])) < 1e-6)
+            .min_by(|(v, _), (w, _)| (dot(v.leader, u) - at[i]).abs().total_cmp(&(dot(w.leader, u) - at[i]).abs()))?;
+        // (The sheet drawn may already show the pull: how far the value is from its leader's end stays the same.)
+        let (from, level) = (sub(noshape_model::drawing::font::text_middle(text), value.leader), dot(a.position, n));
+        Some([u[0] * at[i] + n[0] * level + from[0], u[1] * at[i] + n[1] * level + from[1]])
+    }
+
+    /// The middle of the value of the ordinate group `a` pressed at `s`.
+    pub fn ordinate_pressed_middle(&self, a: &Annotation, s: [f64; 2]) -> Option<[f64; 2]> {
+        self.ordinate_value_middle(a, self.ordinate_member_at(a, s)?.0)
+    }
+
     /// A jogged ordinate value of `a` whose knee (round grip) is at sheet point `s`: its index, the extension line's
     /// direction on the sheet and the side the values sit on (live request 1662).
     fn ordinate_knee_at(&self, a: &Annotation, s: [f64; 2]) -> Option<(usize, [f64; 2], f64)> {
