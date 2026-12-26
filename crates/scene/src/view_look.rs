@@ -173,7 +173,7 @@ fn rgb(c: Color) -> [f32; 3] {
 }
 
 fn srgb(c: Color) -> [f32; 3] {
-    [c.r, c.g, c.b]
+    [c.r, c.g, c.b].map(|v| f32::from(v) / 255.)
 }
 
 fn marks() -> Marks {
