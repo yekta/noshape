@@ -13,7 +13,7 @@ pub const EXAMPLES: &[(&str, &[&str])] = &[
     ("ui_notifications", &[r##"{}"##, r##"{"only_unread": true}"##, r##"{"action": "mark_all_read"}"##]),
     ("ui_list", &[r##"{"action": "collapse_all"}"##, r##"{"action": "filter", "text": ":variable \"width\""}"##, r##"{"tab": "Assembly 1", "action": "expand", "items": ["Subassembly 1 <1>"]}"##, r##"{"tab": "Assembly 1", "action": "find", "items": ["Part 1 <2>"]}"##]),
     ("ui_select", &[r##"{"action": "set", "refs": ["body:…"]}"##, r##"{"action": "related", "refs": ["face:…"], "criterion": "Tangent connected faces"}"##, r##"{"action": "select_other", "at": [640, 400], "index": 1}"##, r##"{"tab": "Assembly 1", "action": "same_configuration", "refs": ["Part 1 <1>"]}"##]),
-    ("ui_preferences", &[r##"{}"##, r##"{"graphics": {"fov_deg": 60, "line_width": 1.5, "sketch_constrained": "#202020"}}"##, r##"{"sketch_options": {"show_constraints": true}}"##]),
+    ("ui_preferences", &[r##"{}"##, r##"{"graphics": {"fov_deg": 60, "line_width": 1.5, "sketch_constrained": "#202020"}}"##, r##"{"sketch_options": {"show_constraints": true}}"##, r##"{"look": "new", "mode": "system"}"##]),
     ("ui_toolbar", &[r##"{}"##, r##"{"set": {"removed": ["helix"], "shortcut_tools": ["sketch", "extrude", "fillet"]}}"##, r##"{"tab": "Assembly 1", "set": {"removed": ["tb-gear"], "hide_search": true}}"##]),
     ("ui_search_tools", &[r##"{"text": "fil"}"##, r##"{"text": "rect", "sketch": true}"##, r##"{"tab": "Assembly 1", "text": "mate"}"##]),
     ("ui_shortcuts", &[r##"{"tab": "Sketch"}"##, r##"{"search": "fillet"}"##]),

@@ -43,6 +43,9 @@ pub fn show_saved(cx: &mut App) -> Result<(), String> {
 /// The saved look, before there is a window to redraw.
 pub fn start(cx: &mut App) -> Result<(), String> {
     let (look, shade) = ListPrefs::load().theming();
+    if matches!(look, Look::Own(_)) {
+        crate::theme::know_fonts(cx);
+    }
     let shown = crate::theme::show_saved(&look, shade.is_dark(system_dark(cx)));
     follow_file(look, cx);
     shown
@@ -221,6 +224,7 @@ impl ThemingPrefsView {
             .child(
                 h_flex()
                     .id(id)
+                    .debug_selector(|| format!("radio:{label}"))
                     .map(|d| {
                         let name = crate::ui_script::note_control(&label, "radio", serde_json::json!(on));
                         crate::ui_script::mark(d, || format!("checkbox:{name}"))
@@ -401,3 +405,7 @@ impl Render for ThemingPrefsView {
         )
     }
 }
+
+#[cfg(test)]
+#[path = "theming_tests.rs"]
+mod tests;
