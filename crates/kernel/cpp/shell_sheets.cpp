@@ -5438,7 +5438,10 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
       if (sh != sheet_of.end() && close && sheets[(size_t)sh->second].outward != 0 && (passed || side || sheets[(size_t)sh->second].beyond))
       {
         const gp_Dir own = x.Current().Orientation() == TopAbs_REVERSED ? n.Reversed() : n;
-        if (own.XYZ().Dot(n.XYZ()) * sheets[(size_t)sh->second].outward < 0)
+        // (Of two sheets in one plane the piece is the other's: that may face the other way.)
+        const auto   as = occ::down_cast<Geom_Plane>(BRep_Tool::Surface(TopoDS::Face(x.Current()))), of = occ::down_cast<Geom_Plane>(BRep_Tool::Surface(sheets[(size_t)sh->second].face));
+        const int    way = !as.IsNull() && !of.IsNull() && as->Axis().Direction().Dot(of->Axis().Direction()) * (as->Position().Direct() == of->Position().Direct() ? 1 : -1) < 0 ? -1 : 1;
+        if (own.XYZ().Dot(n.XYZ()) * sheets[(size_t)sh->second].outward * way < 0)
           ++(passed ? past : behind);
       }
       near_one ? ++within : ++beyond;
