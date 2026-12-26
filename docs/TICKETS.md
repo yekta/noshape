@@ -89,8 +89,7 @@ centre holds its parent (b3f5fcca6f), both seen in the app. hm1224-drw-sectline 
   isn't valid, -5569 mm³ for an area times distance of 196; with core-mf2 it is valid, 15 faces, but grows by 74 mm³. Lists: /root/qa-scratch/compat/mf-d8bd-1-x.txt.
 - [ ] P2 **MOVE-FACE-HANGS-3MM (core)** (side: ours; not new) Offset 3 mm still takes over 60 s, in v0.4.116 as with core-mf2: rust-zero-solid-f197, face (1.3322, -38.6931, 19.6261) inwards;
   c2-hex-bookcase-derived, face (4.8706, 90, 3.503) outwards.
-- [ ] P0 **MOVE-FACE-WRONG-BODIES (core)** (side: ours; new since v0.4.116, on main with core-mf2, feab41909a; holds the 17:00 cut of 12-26) Of 844 Move faces (flat and round
-- [ ] P1 **MOVE-FACE-SESSION (core)** (side: ours; v0.4.116 too) A Move face fails after other moves in the same session and builds in a fresh one. c2-housing-draft, Offset, Blind, 0.1 mm: 1. Move face on the face at (12.0197, -18.49, -0.2927) mm, outwards: Ok, 36 faces; 2. delete that feature; 3. Move face on (-13.6104, -11.5126, 0.8744), inwards: Error "Could not offset selected faces as requested." Step 3 alone in a new CLI: Ok, 40 faces, 1291.254 mm3. The same after step 1 on (0, 0, 0) inwards or on step 3's own face outwards: Ok. Also crash957-after-del-sk4: the part's volume drifts by about 0.01 mm3 from one move to the next. Not known yet: whether undo, reopening or a cache is involved. A feature's result must not depend on what was done before it (DECISIONS 12-25 11:55).
+- [x] fixed with core-mf4 (7fd7f7a8a6, 12-26 11:02; its parts code is 848eac7f's, which qa measured: the lead's four rules hold at 0.1, 1 and 3 mm) P0 **MOVE-FACE-WRONG-BODIES (core)** (side: ours; new since v0.4.116, on main with core-mf2, feab41909a; holds the 17:00 cut of 12-26) Of 844 Move faces (flat and round
   faces, 0.1 mm Offset, both directions) three that v0.4.116 builds right end as Ok with a wrong body: cli-draft-segv (-60, 19.8202, 6.0473) inwards, no part left; cli-chamfer-hang-pre
   (-60, 20, -11.5) inwards, +1159.84 mm³ for -68.00; cli-delete-crash (22.6805, 24.2207, 0) outwards, -1170.60 mm³ and 61 of 72 faces for +3.82. cli-chamfer-hang-pre (60, 20, 11.5)
   inwards was an Error and is as wrong, +1159.84. On documents copied from live, eight moves get side walls where the sloping neighbours followed before (c2-duct-multipart, six;
@@ -106,9 +105,33 @@ centre holds its parent (b3f5fcca6f), both seen in the app. hm1224-drw-sectline 
   qa 12-26 10:05, core-mf3 (22efdadef8, v0.4.116's way first): at 1 mm none of the 844 is worse by its body and none hangs; 33 go from Ok to Error, v0.4.116 left each of them without a part or with an invalid one
   (compat/mf-mf3-1-x.txt); six Errors or empty parts now build, valid. scissor-lift's Move face 2 builds, 3 parts, 68,712.206 mm³. 0.1 and 3 mm and the times are running.
   qa 12-26 10:16, core-mf3: 0.1 mm finished, none worse (38 changed, all judged), no hang. It still had v0.4.116's wrong bodies on c2-duct-multipart; core-mf4 is what lands (848eac7f, with the duct fix; the rail fix comes later), under the lead's four rules of 10:17 (docs/handoff/qa.md).
+  qa 12-26 11:04, core-mf4 against v0.4.116, 844 faces at 0.1, 1 and 3 mm: no body worse; the only hangs are v0.4.116's (MOVE-FACE-HANGS-3MM), the six other moves that hung there are valid; the drafted block 6 of 6 as live; infento as with core-mf3
+  (compat/mfrules-mf4.txt, mf-mf4-<mm>-x.txt, hang6.txt, deliberate-mf4.txt). For the release notes: Move face now reports an error where it used to leave an empty or broken part.
+  Changed on purpose, another body, valid in both: c2-duct-multipart (0, 429.1633, 325) 1 and 3 mm both ways, (-300, 429.1633, 325) 1 and 3 mm out, (-600, 332.0365, 378.565) 3 mm in; c2-housing-draft (12.0197, -18.49, -0.2927) 1 and 3 mm out: now area times distance.
+  Changed on purpose, Ok to Error (121 moves, 48 faces, 17 documents; v0.4.116 left an invalid part), face in mm, distance, way:
+  c2-config-parts-linear-rail: (-50.0, -3.6302, 4.9195) 1/3 both; (-50.0, 3.6302, 4.0805) 1/3 both
+  c2-config-parts-sprockets: (0.0, 0.0, 1.4) 3 out
+  c2-hgr-riser-weldment: (0.0, -22.733, 0.0) 3 in; (0.0, 0.0, 22.733) 3 in; (0.0, 22.733, 0.0) 3 in
+  c2-housing-draft: (12.3663, -13.1403, -0.32) 0.1 in
+  c2-surf-workshop-britatap: (0.0, 0.0, 100.0) 0.1/1/3 both; (133.7689, 0.0, 318.6671) 0.1/1 out, 3 both; (133.8976, 0.0, 317.1289) 0.1/1/3 both; (55.7072, 0.0, 291.73) 0.1/1/3 both; (85.8475, 16.7821, 312.2797) 0.1/1/3 both; (93.9197, 8.2864, 336.272) 0.1/1/3 both; (95.5441, -15.4605, 279.4235) 0.1/1/3 both
+  c2-valve-config: (0.5229, 46.5852, 3.7403) 3 in
+  clamp-hms: (0.0, -33.0, 13.1268) 3 in; (55.0, -7.0, 6.5) 0.1/1/3 in
+  cli-72L-died: (-53.1146, -1.1167, 20.0) 1/3 out; (-59.9637, -4.0, 0.0363) 0.1 in; (4.0, 39.9637, 0.0363) 0.1 in, 3 out
+  cli-draft-segv: (-1.233, 19.2015, 1.0) 0.1/1/3 both; (-60.0, 19.8202, 6.0473) 0.1/1 out, 3 both; (20.0, 19.9793, 6.1608) 0.1 in; (4.2127, 20.0, 20.0) 1/3 in
+  cli-suppress-stall: (30.4687, 39.4959, 0.01) 0.1/1 both, 3 out
+  draft-pool-hang-2133: (-30.4021, -3.3864, 21.33) 0.1 both, 1/3 in; (-60.0, -3.9523, 10.231) 0.1 out, 1/3 both; (20.0, 19.9466, 10.5572) 0.1 in
+  draft-pool-hang-b184: (-30.4021, -3.3864, 21.75) 0.1 both, 1/3 in; (-60.0, -3.9523, 10.441) 0.1 out, 1/3 both; (20.0, 19.9476, 10.7671) 0.1 in
+  motor-mount-jack: (0.0, 0.0, -3.0) 1/3 in; (0.0, 0.0, 60.4968) 1 in, 3 both
+  qa-1026-main: (-39.2888, 0.0, 9.2589) 3 in; (-40.0, 0.0, 4.0) 3 in; (0.0, -25.0, 4.0) 3 in; (0.0, 25.0, 4.0) 3 in; (39.2888, 0.0, 9.2589) 3 in
+  qa-1026-ps2-shell: (-40.0, 0.0, 4.0) 3 in; (0.0, -25.0, 4.0) 3 in; (0.0, 25.0, 4.0) 3 in; (39.2888, 0.0, 9.2589) 3 in
+  qa-1026-ps3-shell-hole: (-39.2888, 0.0, 9.2589) 3 in; (-40.0, 0.0, 4.0) 3 in; (0.0, -25.0, 4.0) 3 in; (0.0, 25.0, 4.0) 3 in; (39.2888, 0.0, 9.2589) 3 in
+  rust-zero-solid-f197: (1.3322, -38.6931, 19.6261) 3 out
+- [ ] P1 **MOVE-FACE-SESSION (core)** (side: ours; v0.4.116 too) A Move face fails after other moves in the same session and builds in a fresh one. c2-housing-draft, Offset, Blind, 0.1 mm: 1. Move face on the face at (12.0197, -18.49, -0.2927) mm, outwards: Ok, 36 faces; 2. delete that feature; 3. Move face on (-13.6104, -11.5126, 0.8744), inwards: Error "Could not offset selected faces as requested." Step 3 alone in a new CLI: Ok, 40 faces, 1291.254 mm3. The same after step 1 on (0, 0, 0) inwards or on step 3's own face outwards: Ok. Also crash957-after-del-sk4: the part's volume drifts by about 0.01 mm3 from one move to the next. Not known yet: whether undo, reopening or a cache is involved. A feature's result must not depend on what was done before it (DECISIONS 12-25 11:55).
 - [ ] P2 **MOVE-FACE-SLOWER-SECOND-WAY (core)** (side: ours; new with core-mf3; accepted for the 17:00 cut of 12-26 by name, lead 10:1x) Offset 1 mm, timed alone on ymini in turns with v0.4.116, median of 3, s:
   c2-config-parts-sprockets (0, 0, 1.4) outwards 2.03 -> 3.30 and inwards 1.95 -> 3.19, an Error in both; c2-config-parts-linear-rail (-100, 0.0036, 3.1922) outwards 0.41 -> 0.80, the same body, and a wrong one in v0.4.116 too (core 12-26: Reapply fillet takes the rail's rounds off and finds no edge to put them back on, 61 -> 49 faces, 78 mm³ too much; fix written). Probably the
   second way, tried where the first fails or misses the volume (not proven). 23 of 73 faces that looked slower are timed (compat/mf-mf3-slow.txt); core-mf4's are to be added here.
+  qa 12-26 11:03, core-mf4 (main), 55 that looked slower at any distance timed alone, 6 are, all at 1 mm, s: c2-config-parts-sprockets (0, 0, 1.4) out 1.05 -> 1.67, in 0.99 -> 1.61 (Error in both); c2-config-parts-linear-rail (-100, 0.0036, 3.1922) out 0.23 -> 0.43;
+  c2-loft-paths-guides (28.1899, -357.4453, 20.2586) in 0.43 -> 0.55, (-355.6, -40.8911, 15.875) in 0.13 -> 0.24; c2-surfaces-lofts-projected (17.06, 38.0349, -53.0149) in 0.09 -> 0.19 (compat/mf-mf4-slow.txt.slow).
 - [ ] P2 **MOVE-FACE-SWALLOWED-CHAMFER (core)** (side: ours; not new, v0.4.116, core-mf2 and core-mf3 alike; live2 12-26 10:03, hm1226-mfoff-cham--t1, one take) A block with a top of 40 x 30 mm, 20 mm deep,
   sides 5° outward going down, 1 mm chamfer on the top's front edge (26,511.375 mm³); the top offset 1 or 3 mm inwards, past the chamfer. Live: the chamfer is gone and the front side meets the moved top, 6 faces,
   25,325.194 and 22,875.935 mm³. Ours: Ok with 11 faces and small walls, 25,351.375 and 23,031.375. Outwards and at 0.1 mm inwards all agree. Live's rule: neighbours go on in their own surfaces, one that is
