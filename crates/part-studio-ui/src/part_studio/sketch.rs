@@ -7180,8 +7180,15 @@ impl PartStudioView {
             };
             let label_w = crate::sketch_mode::label_width_px(&text) as f32;
             // The pointer and a single click go through to what lies under it (live sc194-cpat-delete-seed s33-s34).
+            // A spacing's value is its own dimension: only its double-click is taken here.
+            let own = h == crate::sketch_mode::PatternHandle::LinearStep && data.patterns.iter().any(|p| p.id == id && crate::sketch_mode::spacing_dimension(&data, p).is_some());
+            let label = if own {
+                pattern_label_frame(y, 26.).w(px(label_w + PATTERN_LABEL_PAD * 2.))
+            } else {
+                pattern_label_box(y, 26., false).child(text)
+            };
             out.push(
-                pattern_label_box(y, 26., false)
+                label
                     .id(SharedString::from(format!("sk-pattern-{id}-{h:?}")))
                     .debug_selector(move || format!("sk-pattern-{id}-{h:?}"))
                     .left(px(x - label_w * 0.5 - PATTERN_LABEL_PAD))
@@ -7200,7 +7207,6 @@ impl PartStudioView {
                         }
                         this.open_count_edit(h, init.clone(), window, cx);
                     }))
-                    .child(text)
                     .into_any_element(),
             );
         }
@@ -9842,8 +9848,13 @@ fn pattern_label_box(y: f32, h: f32, picked: bool) -> Div {
     let rest = view_look::label_rim().unwrap_or(pick(0xf5f8fa, 0x3d3d3d));
     let fill = gpui_kit::rgb_static(if picked { chosen.0 } else { rest });
     let text = if picked { rgb(chosen.1) } else { rgba(view().sketch.defined) };
-    let label = div().absolute().top(px(y - h * 0.5)).h(px(h)).px(px(PATTERN_LABEL_PAD)).flex().items_center().bg(fill).text_size(px(16.)).text_color(text);
+    let label = pattern_label_frame(y, h).bg(fill).text_size(px(16.)).text_color(text);
     if picked { label } else { label.hover(|s| s.bg(rgb(hover.0)).text_color(rgb(hover.1))) }
+}
+
+/// Where a pattern's label stands, with nothing drawn.
+fn pattern_label_frame(y: f32, h: f32) -> Div {
+    div().absolute().top(px(y - h * 0.5)).h(px(h)).px(px(PATTERN_LABEL_PAD)).flex().items_center()
 }
 
 /// The outline of a dimension that has configurations.

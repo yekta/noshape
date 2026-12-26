@@ -9125,7 +9125,7 @@ impl SketchEditor {
         let groups = match self.tool {
             Tool::LinearPattern => Some(linear_grid_pattern(data, &ids,
                 (DVec2::from_angle(self.pattern_angle) * self.pattern_distance, self.pattern_count.max(1)),
-                (DVec2::from_angle(self.pattern_second_angle) * self.pattern_second_distance, self.pattern_second_count.max(1)), self.world_per_px)),
+                (DVec2::from_angle(self.pattern_second_angle) * self.pattern_second_distance, self.pattern_second_count.max(1)), self.label_wpp())),
             Tool::CircularPattern => Some(sk.circular_pattern_linked_groups(&ids, self.pattern_center, self.circular_count.max(1), self.circular_angle)),
             _ => None,
         };
@@ -9259,11 +9259,11 @@ impl SketchEditor {
             // Where the pattern tool put them (linear_count_label, linear_spacing_feet).
             let c = leading_point(&data.sketch, &seeds).unwrap_or(c);
             let dir = DVec2::from_angle(p.angle);
-            let diag = dir.rotate(DVec2::new(1.0, -1.0));
-            let across = if diag.dot(dir.perp()) >= 0.0 { dir.perp() } else { -dir.perp() };
+            let across = spacing_side(dir, false);
             let step = dir * p.distance;
+            let spacing = spacing_dimension(data, p).and_then(|d| data.dimension_labels.get(&d.0)).map(|l| DVec2::from(*l));
             out.push((p.id, PatternHandle::LinearCount, c + step + (dir * PATTERN_LABEL_ALONG_PX + across * PATTERN_DIM_PX) * wpp, p.count as f64));
-            out.push((p.id, PatternHandle::LinearStep, c + step * 0.5 + across * PATTERN_DIM_PX * wpp, p.distance));
+            out.push((p.id, PatternHandle::LinearStep, spacing.unwrap_or(c + step * 0.5 + across * PATTERN_DIM_PX * wpp), p.distance));
         }
         out
     }
@@ -9467,9 +9467,8 @@ impl SketchEditor {
     /// The spacing dimension of a linear pattern direction: its two feet
     /// (seed and first instance, moved to the label's side).
     fn linear_spacing_feet(&self, c: DVec2, second: bool) -> (DVec2, DVec2) {
-        let (dir, step, _, diag) = self.linear_direction(second);
-        let n = dir.perp();
-        let side = if diag.dot(n) >= 0.0 { n } else { -n } * self.label_wpp() * PATTERN_DIM_PX;
+        let (dir, step, _, _) = self.linear_direction(second);
+        let side = spacing_side(dir, second) * self.label_wpp() * PATTERN_DIM_PX;
         (c + side, c + step + side)
     }
 
@@ -12722,12 +12721,12 @@ fn linear_grid_pattern(data: &mut SketchData, seeds: &[EntityId], x: (DVec2, usi
         }
     };
     let mut groups = data.sketch.linear_pattern_groups(seeds, x.0, x.1)?;
-    let line = link_linear_pattern(data, seeds, &groups, x.0, wpp);
+    let line = link_linear_pattern(data, seeds, &groups, x.0, false, wpp);
     if y.1 > 1 {
         let mut row = seeds.to_vec();
         row.extend(groups.iter().flatten().copied());
         let mut rows = data.sketch.linear_pattern_groups(&row, y.0, y.1)?;
-        let second = link_linear_pattern(data, &row, &rows, y.0, wpp);
+        let second = link_linear_pattern(data, &row, &rows, y.0, true, wpp);
         with_line(data, &mut rows, second);
         groups.extend(rows);
     }
@@ -12978,6 +12977,18 @@ fn pattern_dimensions_after(data: &SketchData, last: Option<u32>) -> Vec<Constra
     made
 }
 
+/// The side of a linear pattern's direction its spacing stands on, in the tool and once made (live sketch-gaps3,
+/// sk38-linear-spacing-edit-later s43).
+fn spacing_side(dir: DVec2, second: bool) -> DVec2 {
+    if second { dir.perp() } else { -dir.perp() }
+}
+
+/// The dimension that holds a finished linear pattern's first spacing: its direction line's length.
+pub fn spacing_dimension(data: &SketchData, p: &noshape_model::sketch_feature::SketchPattern) -> Option<ConstraintId> {
+    let copies = p.instances.first()?;
+    data.sketch.constraints().find(|c| matches!(c.kind, ConstraintKind::Length { curve, .. } if copies.contains(&curve.0))).map(|c| c.id)
+}
+
 /// The point a linear pattern of `seeds` starts from: their leftmost, the lowest of a tie (live2 hm1218-patdir 1-6,
 /// patclick a-g).
 fn leading_point(sk: &Sketch, seeds: &[EntityId]) -> Option<DVec2> {
@@ -12986,7 +12997,7 @@ fn leading_point(sk: &Sketch, seeds: &[EntityId]) -> Option<DVec2> {
     own.reduce(|a, b| if b.x < a.x - 1e-9 || (b.x <= a.x + 1e-9 && b.y < a.y) { b } else { a })
 }
 
-fn link_linear_pattern(data: &mut SketchData, seeds: &[EntityId], groups: &[Vec<EntityId>], step: DVec2, wpp: f64) -> Option<EntityId> {
+fn link_linear_pattern(data: &mut SketchData, seeds: &[EntityId], groups: &[Vec<EntityId>], step: DVec2, second: bool, wpp: f64) -> Option<EntityId> {
     let sk = &mut data.sketch;
     let mut seed_points: Vec<EntityId> = seeds
         .iter()
@@ -13039,7 +13050,7 @@ fn link_linear_pattern(data: &mut SketchData, seeds: &[EntityId], groups: &[Vec<
     } else if step.x.abs() < 1e-12 {
         let _ = sk.add_constraint(ConstraintKind::Vertical { a: line, b: None });
     }
-    let label = p0 + step * 0.5 + step.try_normalize().unwrap_or(DVec2::X).perp() * wpp * 24.0;
+    let label = p0 + step * 0.5 + spacing_side(step.try_normalize().unwrap_or(DVec2::X), second) * wpp * PATTERN_DIM_PX;
     add_own_dimension(data, ConstraintKind::Length { curve: line, value: step.length() }, Some(label));
     Some(line)
 }
@@ -25963,6 +25974,28 @@ mod tests {
             assert!(ed.apply_pattern(&mut d).changed);
             let exprs: Vec<Option<String>> = d.sketch.constraints().filter(|c| matches!(c.kind, ConstraintKind::Length { .. })).map(|c| d.dimension_exprs.get(&c.id.0).map(|e| e.text.clone())).collect();
             assert_eq!(exprs, vec![if dragged { None } else { Some("15 mm".to_string()) }], "dragged {dragged}");
+        }
+    }
+
+    /// Live sk37-linear-pattern-then-dim-edit s69, sk38-linear-spacing-edit-later s43: a finished pattern shows its spacing
+    /// once, where the tool had it, below a level line; a circle's diameter above it keeps its own place.
+    #[test]
+    fn a_finished_patterns_spacing_stands_where_the_tool_had_it() {
+        for angle in [0.0, 90.0, 200.0f64] {
+            let (mut ed, mut d) = editor(Tool::LinearPattern);
+            ed.selection = vec![d.sketch.add_circle(v(0.01, 0.01), 0.002)];
+            (ed.pattern_distance, ed.pattern_angle) = (0.025, angle.to_radians());
+            let feet = ed.linear_spacing_feet(v(0.01, 0.01), false);
+            assert!(ed.apply_pattern(&mut d).changed);
+            ed.set_tool(Tool::Select);
+            let spacing = spacing_dimension(&d, &d.patterns[0]).expect("its dimension");
+            let at = DVec2::from(d.dimension_labels[&spacing.0]);
+            assert!((at - (feet.0 + feet.1) * 0.5).length() < 1e-9, "{angle}: {at} between {feet:?}");
+            let label = ed.finished_pattern_labels(&d).into_iter().find(|l| l.1 == PatternHandle::LinearStep).unwrap().2;
+            assert!((label - at).length() < 1e-9, "{angle}: the box to type in opens at the value: {label} {at}");
+            if angle == 0.0 {
+                assert!((at - v(0.0225, 0.01 - PATTERN_DIM_PX * PX)).length() < 1e-9, "below the line: {at}");
+            }
         }
     }
 
