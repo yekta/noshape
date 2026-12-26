@@ -687,7 +687,7 @@ fn pick(doc: Entity<DocModel>, spec: PickSpec, window: &mut Window, cx: &mut App
         };
         let tabs = h_flex().flex_none().border_b_1().border_color(noshape_ui::rule(gpui_kit::rgb(0xeeeeee))).map(|d| noshape_ui::tabs_at(d, noshape_ui::side_room(0.))).child(tab("pick-tab-current", "Current document", !other, false)).child(tab("pick-tab-other", "Other documents", other, true));
         let mut list = v_flex().id("pick-file-list").flex_1().min_h_0().overflow_y_scroll();
-        let row = |id: SharedString| h_flex().id(id).h(px(32.)).px(px(8.)).gap(px(8.)).text_size(px(13.)).cursor_pointer().map(noshape_ui::list_item).hover(|d| d.bg(gpui_kit::rgb(0xdef1fb)));
+        let row = |id: SharedString| h_flex().id(id).h(px(32.)).px(px(8.)).gap(px(8.)).text_size(px(13.)).cursor_pointer().map(noshape_ui::list_item).hover(|d| d.bg(noshape_ui::pointed(gpui_kit::rgb(0xdef1fb))));
         let files: Vec<(TabId, String, FileTab)> = if other {
             match &st.opened {
                 // An opened other document: ‹ back, then its files.
@@ -774,7 +774,7 @@ fn pick(doc: Entity<DocModel>, spec: PickSpec, window: &mut Window, cx: &mut App
                     .text_color(pal.text)
                     .cursor_pointer()
                     .map(noshape_ui::list_item)
-                    .hover(|d| d.bg(gpui_kit::rgb(0xdef1fb)))
+                    .hover(|d| d.bg(noshape_ui::pointed(gpui_kit::rgb(0xdef1fb))))
                     .tooltip(crate::ui::tooltip(f.size_label()))
                     .child(div().w(px(52.)).flex_none().flex().justify_center().child(crate::assets::icon(file_icon(&f), 28., cx)))
                     .child(div().flex_1().truncate().child(crate::ui::user_text(name)))

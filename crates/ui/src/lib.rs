@@ -238,6 +238,22 @@ pub fn chosen(own: impl Into<Hsla>) -> Hsla {
     if floating() { paint(t().state.selected) } else { own.into() }
 }
 
+/// The fill of a button that stays pressed in, as [`pane_switch`]'s, whose colour is typed into the screen.
+pub fn switched(own: impl Into<Hsla>) -> Hsla {
+    if floating() { paint(t().shell.rail_on) } else { own.into() }
+}
+
+/// The fill under the pointer of a row or a bare icon whose colour is typed into the screen.
+pub fn pointed(own: impl Into<Hsla>) -> Hsla {
+    if floating() { paint(t().state.hover) } else { own.into() }
+}
+
+/// The same for a [`pane_button`], which has a fill of its own.
+pub fn button_pointed(own: impl Into<Hsla>) -> Hsla {
+    let look = &t().button;
+    if floating() { paint(look.secondary_hover.over(look.secondary)) } else { own.into() }
+}
+
 /// The sheet a file's text or table is shown on, white in every Classic.
 pub fn sheet(own: impl Into<Hsla>) -> Hsla {
     if floating() { paint(t().surface.panel) } else { own.into() }

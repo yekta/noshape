@@ -146,7 +146,7 @@ fn reference_card(name: &str, version: Option<&str>, in_progress: bool, config: 
         .pr(px(11.))
         .pb(px(2.))
         .gap(px(6.))
-        .bg(rgb(0xcfdbe5))
+        .bg(noshape_ui::head_fill(rgb(0xcfdbe5)))
         .child(div().font_weight(FontWeight::SEMIBOLD).text_color(rgb(0x333333)).child(crate::ui::user_text(name.to_string())))
         .when(in_progress, |d| d.child(h_flex().h(px(17.)).px(px(3.)).rounded(px(3.)).bg(rgb(0x90cef1)).text_color(rgb(0x000000)).map(noshape_ui::drawing_badge).child("In progress")))
         .when_some(version, |d, v| {

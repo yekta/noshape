@@ -31,7 +31,7 @@ pub fn version_picker(name: &str, rows: &[String], picked: usize, on_back: impl 
                 .justify_center()
                 .rounded(px(noshape_ui::t().radius.control))
                 .cursor_pointer()
-                .hover(|d| d.bg(rgb(0xeeeeee)))
+                .hover(|d| d.bg(noshape_ui::pointed(rgb(0xeeeeee))))
                 .text_size(px(18.))
                 .text_color(pal.text)
                 .child("‹")
@@ -61,7 +61,7 @@ pub fn version_picker(name: &str, rows: &[String], picked: usize, on_back: impl 
                 .text_color(pal.text)
                 .when(k == picked, |d| d.bg(noshape_ui::chosen(rgb(0xb2ddf6))))
                 .map(noshape_ui::list_item)
-                .when(k != picked, |d| d.hover(|d| d.bg(rgb(0xf0f0f0))))
+                .when(k != picked, |d| d.hover(|d| d.bg(noshape_ui::pointed(rgb(0xf0f0f0)))))
                 .child(crate::assets::icon(icon, 16., cx))
                 .child(crate::ui::user_text(label.clone()))
                 .on_click(move |_, window, cx| pick(k, window, cx)),

@@ -218,7 +218,7 @@ impl PartStudioView {
                         .border_color(gpui_kit::rgb(0x999999))
                         .bg(gpui_kit::rgb(0xffffff))
                         .cursor_pointer()
-                        .hover(|d| d.bg(gpui_kit::rgb(0xeaeaea)))
+                        .hover(|d| d.bg(noshape_ui::button_pointed(gpui_kit::rgb(0xeaeaea))))
                         .text_size(px(12.))
                         .text_color(pal.text)
                         .map(noshape_ui::pane_button)

@@ -186,7 +186,7 @@ impl AssemblyView {
                             .id("arefl-opposite")
                             .map(|d| noshape_ui::field_button(d, 3.))
                             .cursor_pointer()
-                            .when(s.opposite, |d| d.bg(rgb(0xeaeaea)))
+                            .when(s.opposite, |d| d.bg(noshape_ui::switched(rgb(0xeaeaea))))
                             .tooltip(crate::ui::tooltip("Opposite direction"))
                             .child(crate::assets::icon("flip-circular-opposite", 20., cx))
                             .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {

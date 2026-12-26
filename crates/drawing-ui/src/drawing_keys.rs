@@ -258,7 +258,7 @@ impl DrawingEditor {
                     .justify_center()
                     .rounded(px(noshape_ui::t().radius.control))
                     .cursor_pointer()
-                    .hover(|d| d.bg(rgb(0xeaeaea)))
+                    .hover(|d| d.bg(noshape_ui::pointed(rgb(0xeaeaea))))
                     .child(crate::assets::icon(&crate::assets::icon_path(icon), 20., cx))
                     .on_mouse_down(
                         MouseButton::Left,

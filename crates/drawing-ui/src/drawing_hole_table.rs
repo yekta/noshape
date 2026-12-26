@@ -642,7 +642,7 @@ impl DrawingEditor {
                             .border_1()
                             .border_color(line)
                             .map(noshape_ui::pane_button)
-                            .when(on, |e| e.bg(gpui_kit::rgb(0xcfdbe5)))
+                            .when(on, |e| e.bg(noshape_ui::switched(gpui_kit::rgb(0xcfdbe5))))
                             .cursor_pointer()
                             .child(crate::assets::icon("flip-direction", 18., cx))
                             .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {

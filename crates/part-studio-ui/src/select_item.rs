@@ -756,7 +756,7 @@ impl SelectItemPanel {
                 .when(on, |d| d.bg(noshape_ui::chosen(gpui_kit::rgb(0xb2ddf6))))
                 // Live 407: a hovered row is pale blue (with the name as a tooltip).
                 .map(noshape_ui::list_item)
-                .when(!on, |d| d.hover(|d| d.bg(gpui_kit::rgb(0xdef1fb))))
+                .when(!on, |d| d.hover(|d| d.bg(noshape_ui::pointed(gpui_kit::rgb(0xdef1fb)))))
                 .cursor_pointer()
                 .children(expander)
                 .child(div().w(px(70.)).h(noshape_ui::lg(40.)).flex_none().flex().items_center().justify_center().child(picture))
@@ -981,7 +981,7 @@ impl SelectItemPanel {
                     .cursor_pointer()
                     .when(on, |d| d.bg(noshape_ui::chosen(gpui_kit::rgb(0xb2ddf6))))
                     .map(noshape_ui::list_item)
-                    .when(!on, |d| d.hover(|d| d.bg(gpui_kit::rgb(0xdef1fb))))
+                    .when(!on, |d| d.hover(|d| d.bg(noshape_ui::pointed(gpui_kit::rgb(0xdef1fb)))))
                     .tooltip(crate::ui::user_tooltip(name.clone()))
                     .child(crate::ui::initials_icon(name))
                     .child(div().flex_1().min_w_0().truncate().text_size(px(13.33)).font_weight(FontWeight::LIGHT).child(crate::ui::user_text(name.clone())))
@@ -1161,7 +1161,7 @@ impl SelectItemPanel {
                         .cursor_pointer()
                         .when(i == 0, |d| d.bg(gpui_kit::rgb(0xdef1fb)))
                         .map(noshape_ui::menu_row)
-                        .hover(|d| d.bg(gpui_kit::rgb(0xdef1fb)))
+                        .hover(|d| d.bg(noshape_ui::pointed(gpui_kit::rgb(0xdef1fb))))
                         .child(div().text_size(px(14.)).child(name))
                         .child(div().truncate().italic().text_size(px(13.)).text_color(gpui_kit::rgb(0x999999)).child(path))
                         .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
@@ -1328,7 +1328,7 @@ impl SelectItemPanel {
                         .cursor_pointer()
                         .when(i == 0, |d| d.bg(gpui_kit::rgb(0xdef1fb)))
                         .map(noshape_ui::menu_row)
-                        .hover(|d| d.bg(gpui_kit::rgb(0xdef1fb)))
+                        .hover(|d| d.bg(noshape_ui::pointed(gpui_kit::rgb(0xdef1fb))))
                         .child(div().size(px(44.)).flex_none().rounded_full().bg(gpui_kit::rgb(0xf3f3f3)).flex().items_center().justify_center().children(thumb.map(|t| gpui_kit::img(t).size(px(40.)))))
                         .child(
                             v_flex()
@@ -2330,7 +2330,7 @@ impl SelectItemPanel {
                             .flex_none()
                             .px(px(2.))
                             .map(noshape_ui::list_item)
-                            .hover(|d| d.bg(gpui_kit::rgb(0xdef1fb)))
+                            .hover(|d| d.bg(noshape_ui::pointed(gpui_kit::rgb(0xdef1fb))))
                             .tooltip(crate::ui::user_tooltip(name.clone()))
                             .child(div().w(px(74.)).h(noshape_ui::lg(40.)).flex_none().flex().items_center().justify_center().child(crate::ui::glyph("folder", 28., gpui_kit::rgb(0x666666))))
                             .child(div().flex_1().min_w_0().truncate().text_size(px(14.67)).font_weight(FontWeight::MEDIUM).child(crate::ui::user_text(name))),
@@ -2358,7 +2358,7 @@ impl SelectItemPanel {
                     .cursor_pointer()
                     .when(!has, |r| r.opacity(noshape_ui::greyed(0.35)))
                     .map(noshape_ui::list_item)
-                    .hover(|r| r.bg(gpui_kit::rgb(0xdef1fb)))
+                    .hover(|r| r.bg(noshape_ui::pointed(gpui_kit::rgb(0xdef1fb))))
                     .tooltip(crate::ui::tooltip(tip))
                     .child(div().w(px(74.)).h(noshape_ui::lg(40.)).flex_none().flex().items_center().justify_center().child(thumb))
                     .child(
@@ -2429,7 +2429,7 @@ fn library_results(id: &'static str, query: &str, rows: Vec<LibraryRow>, (at, to
                     .cursor_pointer()
                     .when(active, |d| d.bg(gpui_kit::rgb(0x1651b0)).child(div().absolute().debug_selector(move || format!("{id}-active-{i}"))))
                     .map(noshape_ui::menu_row)
-                    .when(!active, |d| d.hover(|d| d.bg(gpui_kit::rgb(0xdef1fb))))
+                    .when(!active, |d| d.hover(|d| d.bg(noshape_ui::pointed(gpui_kit::rgb(0xdef1fb)))))
                     .child(div().w(px(70.)).h(noshape_ui::lg(40.)).flex_none().flex().items_center().justify_center().child(match thumb {
                         Some(t) => gpui_kit::img(t).w(px(70.)).h(px(40.)).object_fit(ObjectFit::Contain).into_any_element(),
                         None => crate::assets::icon(icon, 20., cx),
@@ -2542,7 +2542,7 @@ fn nav(id: &'static str, icon: &'static str, tip: String) -> Stateful<Div> {
         .justify_center()
         .rounded(px(noshape_ui::t().radius.control))
         .cursor_pointer()
-        .hover(|d| d.bg(gpui_kit::rgb(0xeaeaea)))
+        .hover(|d| d.bg(noshape_ui::pointed(gpui_kit::rgb(0xeaeaea))))
         .tooltip(crate::ui::tooltip(tip))
         .child(crate::ui::glyph(icon, if icon == "ui-chevron-left" { 16. } else { 20. }, gpui_kit::rgb(0x333333)))
 }
@@ -2651,6 +2651,7 @@ impl Render for SelectItemPanel {
                             .border_1()
                             .border_color(gpui_kit::rgb(0xb2ddf6))
                             .bg(gpui_kit::rgb(0xdef1fb))
+                            .map(noshape_ui::page_notice)
                             .text_size(px(14.))
                             .line_height(px(21.6))
                             .text_color(gpui_kit::rgb(0x094174))

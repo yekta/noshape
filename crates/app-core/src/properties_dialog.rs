@@ -1048,7 +1048,7 @@ impl Render for MetaForm {
                     .justify_center()
                     .rounded(noshape_ui::sm_corner(3.))
                     .cursor_pointer()
-                    .hover(|d| d.bg(gpui_kit::rgb(0xeaeaea)))
+                    .hover(|d| d.bg(noshape_ui::pointed(gpui_kit::rgb(0xeaeaea))))
                     .child(crate::assets::icon("release-create", 20., cx))
                     .tooltip(crate::ui::tooltip("Create release candidate"))
                     .on_click(move |_, window, cx| {
@@ -1330,7 +1330,7 @@ impl Render for MetaForm {
                 .justify_center()
                 .rounded(px(noshape_ui::t().radius.control))
                 .when(!on, |d| d.opacity(noshape_ui::faded(0.25)))
-                .when(on, |d| d.cursor_pointer().hover(|d| d.bg(rgb(0xeeeeee))))
+                .when(on, |d| d.cursor_pointer().hover(|d| d.bg(noshape_ui::pointed(rgb(0xeeeeee)))))
                 .tooltip(crate::ui::tooltip(tip))
                 .child(svg().path(crate::assets::icon_path(icon)).size(px(20.)).text_color(rgb(0x333333)))
         };
@@ -1470,7 +1470,7 @@ fn parts_list(m: &Multi, dirty: bool, form: impl IntoElement, cx: &mut Context<M
             .border_color(noshape_ui::rule(rgb(0xdddddd)))
             .cursor_pointer()
             .when(on, |d| d.bg(noshape_ui::chosen(rgb(0xb2ddf6))))
-            .when(!on, |d| d.hover(|d| d.bg(rgb(0xdef1fb))))
+            .when(!on, |d| d.hover(|d| d.bg(noshape_ui::pointed(rgb(0xdef1fb)))))
             .child(div().w(px(70.)).h(px(40.)).flex_none().flex().items_center().justify_center().child(picture))
             .child(
                 v_flex()

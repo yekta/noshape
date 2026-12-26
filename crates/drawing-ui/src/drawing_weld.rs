@@ -335,7 +335,7 @@ impl DrawingEditor {
                 .justify_center()
                 .cursor_pointer()
                 .rounded(px(noshape_ui::t().radius.small))
-                .when(on, |d| d.bg(gpui_kit::rgb(0xcfdbe5)))
+                .when(on, |d| d.bg(noshape_ui::switched(gpui_kit::rgb(0xcfdbe5))))
                 .tooltip(crate::ui::tooltip(if f == WeldFlag::Up { "Upper flag symbol" } else { "Lower flag symbol" }))
                 .child(crate::ui::glyph(if f == WeldFlag::Up { "weld-flag-up" } else { "weld-flag-down" }, 16., ink))
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {

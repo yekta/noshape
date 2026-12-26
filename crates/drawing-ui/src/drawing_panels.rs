@@ -428,7 +428,7 @@ impl DrawingEditor {
                 .border_color(noshape_ui::rule(gpui_kit::rgb(0xeeeeee)))
                 .text_size(px(13.))
                 .text_color(gpui_kit::rgb(0x999999))
-                .hover(|d| d.bg(gpui_kit::rgb(0xf0f0f0)))
+                .hover(|d| d.bg(noshape_ui::pointed(gpui_kit::rgb(0xf0f0f0))))
                 .children(cells.into_iter().map(|c| div().w(px(140.)).px(px(3.)).child(crate::ui::user_text(c))))
                 .on_mouse_down(
                     MouseButton::Right,

@@ -635,7 +635,7 @@ fn open_with(doc: Entity<DocModel>, target: InsertTarget, state: DialogState, wi
                                 .text_size(px(14.))
                                 .cursor_pointer()
                                 .map(noshape_ui::list_item)
-                                .hover(|d| d.bg(rgb(0xdef1fb)))
+                                .hover(|d| d.bg(noshape_ui::pointed(rgb(0xdef1fb))))
                                 .child(os::glyph(if k == 0 { os::GLYPH_DOCUMENT } else { os::GLYPH_FOLDER }, 18., pal.text_muted))
                                 .child(div().flex_1().truncate().child(*label))
                                 .map(|d| crate::ui_script::mark(d, move || format!("panel_row:{label}")))
@@ -691,7 +691,7 @@ fn open_with(doc: Entity<DocModel>, target: InsertTarget, state: DialogState, wi
                                 .text_size(px(14.))
                                 .cursor_pointer()
                                 .map(noshape_ui::list_item)
-                                .hover(|d| d.bg(rgb(0xdef1fb)))
+                                .hover(|d| d.bg(noshape_ui::pointed(rgb(0xdef1fb))))
                                 .child(os::page_icon(os::GLYPH_DOCUMENT, 18., pal.text_muted, cx))
                                 .child(div().flex_1().truncate().child(crate::ui::user_text(name)))
                                 .on_click(move |_, window, _| {
@@ -765,7 +765,7 @@ fn open_with(doc: Entity<DocModel>, target: InsertTarget, state: DialogState, wi
                                     .cursor_pointer()
                                     .when(on, |d| d.bg(pal.accent_soft).font_weight(FontWeight::MEDIUM))
                                     .map(|d| noshape_ui::apart_down(d, 0.))
-                                    .hover(|d| d.bg(rgb(0xdef1fb)))
+                                    .hover(|d| d.bg(noshape_ui::pointed(rgb(0xdef1fb))))
                                     .child(crate::ui::user_text(v.label.clone()))
                                     .on_click(move |_, window, _| {
                                         st.borrow_mut().version = Some(mv.clone());
@@ -1028,7 +1028,7 @@ fn version_rows(state: &Rc<RefCell<DialogState>>, path: &std::path::Path, rows: 
             .cursor_pointer()
             .when(on, |d| d.bg(noshape_ui::chosen(rgb(0xb2ddf6))))
             .map(noshape_ui::list_item)
-            .hover(|d| d.bg(rgb(0xdef1fb)))
+            .hover(|d| d.bg(noshape_ui::pointed(rgb(0xdef1fb))))
             .child(label)
             .on_click(move |_, window, _| {
                 let mut s = st.borrow_mut();

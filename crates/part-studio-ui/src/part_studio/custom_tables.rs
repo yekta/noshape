@@ -577,7 +577,7 @@ impl PartStudioView {
                             .gap(px(6.))
                             .cursor_pointer()
                             .map(noshape_ui::list_item)
-                            .hover(|d| d.bg(gpui_kit::rgb(0xdef1fb)))
+                            .hover(|d| d.bg(noshape_ui::pointed(gpui_kit::rgb(0xdef1fb))))
                             .child(crate::ui::glyph(icon, 18., pal.text))
                             .child(div().text_size(px(14.)).text_color(pal.text).child(*label))
                             .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
@@ -622,7 +622,7 @@ impl PartStudioView {
                             .gap(px(6.))
                             .cursor_pointer()
                             .map(noshape_ui::list_item)
-                            .hover(|d| d.bg(gpui_kit::rgb(0xdef1fb)))
+                            .hover(|d| d.bg(noshape_ui::pointed(gpui_kit::rgb(0xdef1fb))))
                             .child(crate::os_ui::page_icon(crate::os_ui::GLYPH_DOCUMENT, 18., pal.text, cx))
                             .child(div().truncate().text_size(px(14.)).child(crate::ui::user_text(name)))
                             .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
@@ -713,7 +713,7 @@ impl PartStudioView {
                         .cursor_pointer()
                         .when(on, |r| r.bg(gpui_kit::rgb(0xb8dcf8)))
                         .map(noshape_ui::list_item)
-                        .hover(|r| r.bg(gpui_kit::rgb(0xdef1fb)))
+                        .hover(|r| r.bg(noshape_ui::pointed(gpui_kit::rgb(0xdef1fb))))
                         .child(div().w(px(140.)).h_full().relative().flex().items_center().justify_center().child(div().absolute().left(px(69.)).w(px(2.)).top_0().bottom_0().bg(blue)).child(div().size(px(9.)).rounded_full().bg(blue)))
                         .child(div().text_size(px(13.33)).child(crate::ui::user_text(v.label.clone())))
                         .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
@@ -743,6 +743,7 @@ impl PartStudioView {
                     .border_1()
                     .border_color(gpui_kit::rgb(0xb2ddf6))
                     .bg(gpui_kit::rgb(0xdef1fb))
+                    .map(noshape_ui::page_notice)
                     .text_size(px(14.))
                     .text_color(gpui_kit::rgb(0x094174))
                     .child(format!("{n} change{} since the last version.", if n == 1 { "" } else { "s" }))
@@ -792,7 +793,7 @@ impl PartStudioView {
                         .gap(px(14.))
                         .cursor_pointer()
                         .map(noshape_ui::list_item)
-                        .hover(|r| r.bg(gpui_kit::rgb(0xdef1fb)))
+                        .hover(|r| r.bg(noshape_ui::pointed(gpui_kit::rgb(0xdef1fb))))
                         .when(added, |r| r.opacity(noshape_ui::greyed(0.5)))
                         .tooltip(crate::ui::tooltip(display.clone()))
                         .child(ct::badge(&t.display))
