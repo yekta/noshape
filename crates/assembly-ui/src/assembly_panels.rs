@@ -1177,7 +1177,7 @@ impl AssemblyView {
                     return;
                 } else {
                     this.selected_mate = if this.selected_mate == Some(id) { None } else { Some(id) };
-                    this.selected.clear();
+                    this.select_only(Vec::new());
                 }
                 this.refresh_scene(false, cx);
                 cx.notify();
@@ -1566,7 +1566,7 @@ impl AssemblyView {
         // Live (behaviours "qa (2026-10-27, P2) ASM-PATTERN-EDIT-TAKES-SELECTION"):
         // an edit opens with its stored queries and ignores the selection,
         // which becomes the feature's own Instances while the dialog is open.
-        self.selected = s.seeds.clone();
+        self.select_only(s.seeds.clone());
         s.values_seen = s.value_fields().map(|q| q.read(cx).text().to_string());
         self.pattern = Some(s);
         self.update_pattern_preview(cx);
@@ -3945,7 +3945,7 @@ impl AssemblyView {
     /// Open the Replace instance dialog with these instances (none: the
     /// field is simply empty and active; live 833).
     pub(super) fn open_replace_with(&mut self, instances: Vec<InstanceId>, cx: &mut Context<Self>) {
-        self.selected = instances.clone();
+        self.select_only(instances.clone());
         self.replace_panel = Some(ReplaceSession { instances, all: false, replacement: None, picking: false, before: None });
         self.update_capture(cx);
         self.refresh_scene(false, cx);
@@ -3956,7 +3956,7 @@ impl AssemblyView {
         if let Some(s) = self.replace_panel.take() {
             // The preview goes with the dialog.
             self.ui.eval_requested |= s.replacement.is_some();
-            self.selected.clear();
+            self.select_only(Vec::new());
             self.update_capture(cx);
             self.refresh_scene(false, cx);
             cx.notify();
@@ -4010,7 +4010,7 @@ impl AssemblyView {
         for id in ids {
             self.replace_with_matching(id, all, source.clone(), base.clone(), before.clone(), cx);
         }
-        self.selected.clear();
+        self.select_only(Vec::new());
         self.update_capture(cx);
         cx.notify();
     }
@@ -4704,7 +4704,7 @@ impl AssemblyView {
         // Live writes angles as "55 deg" (805/810).
         let text = if rotation { noshape_units::format_quantity(Quantity::radians(step.rotation_angle), &units).replace('°', " deg") } else { noshape_units::format_quantity(Quantity::meters(t.length()), &units) };
         let (value, sub) = self.step_value_input(rotation, text, window, cx);
-        self.selected = step.instances.clone();
+        self.select_only(step.instances.clone());
         self.step_edit = Some(StepEdit {
             view: i,
             step: k,

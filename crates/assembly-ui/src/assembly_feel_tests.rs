@@ -4039,6 +4039,103 @@ fn a_press_right_after_a_jump_takes_what_lies_there(cx: &mut TestAppContext) {
     }
 }
 
+/// Live hm1226-asm-bomrows, -bomrows4: an Item cell's click selects its row and every part it counts beside the rows
+/// selected before, Ctrl takes one out, another cell's click leaves them; a header's double-click sorts and numbers anew.
+#[gpui::test]
+fn a_bom_item_click_selects_its_parts_and_a_header_sorts(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    let path = document(cx, "bom-items", |ctx| {
+        call(ctx, "tab_create", json!({ "kind": "assembly", "name": "Sub" }));
+        for part in ["Part 1", "Part 2"] {
+            call(ctx, "assembly_insert", json!({ "tab": "Sub", "source": "Part Studio 1", "part": part }));
+        }
+        for part in ["Part 1", "Part 1", "Part 2"] {
+            call(ctx, "assembly_insert", json!({ "tab": "Assembly 1", "source": "Part Studio 1", "part": part }));
+        }
+        call(ctx, "assembly_insert", json!({ "tab": "Assembly 1", "source": "Sub" }));
+        call(ctx, "assembly_bom_settings", json!({ "tab": "Assembly 1", "type": "flattened", "columns": ["Item", "Quantity", "Part number", "Name"], "show_top_level": true }));
+    });
+    let (window, view) = open_from_top_on(cx, &path, false, |v| v.result.occurrences.len() == 5);
+    cx.update(|cx| view.update(cx, |v, cx| {
+        v.clear_selection();
+        v.panel = Some(SidePanel::Bom);
+        cx.notify();
+    }));
+    settle(cx, window, &view);
+    let press = |cx: &mut TestAppContext, id: String, right: f32, keys: Modifiers| {
+        let id: &'static str = Box::leak(id.into_boxed_str());
+        let mut v = gpui_kit::VisualTestContext::from_window(window, cx);
+        let b = v.debug_bounds(id).unwrap_or_else(|| panic!("{id} drawn"));
+        let at = gpui_kit::point(b.left() + px(right), b.center().y);
+        v.simulate_mouse_move(at, None, Modifiers::default());
+        v.simulate_click(at, keys);
+        settle(cx, window, &view);
+    };
+    let row = |r: usize| format!("bom-row-{r}");
+    let state = |cx: &mut TestAppContext| cx.update(|cx| {
+        let v = view.read(cx);
+        let rows: Vec<String> = v.bom_lines(cx).iter().filter(|l| v.bom_row_selected(l)).map(|l| l.name.clone()).collect();
+        (rows, v.selected.len(), v.bom_selected_occurrences().len(), v.ui.root_selected)
+    });
+    let names = |all: &[&str]| all.iter().map(|n| n.to_string()).collect::<Vec<_>>();
+    let ctrl = Modifiers::secondary_key();
+
+    press(cx, row(0), 12., Modifiers::default());
+    assert_eq!(state(cx), (names(&["Part 1"]), 2, 1, false), "both of its instances and the one inside Sub");
+    let sub = cx.update(|cx| view.read(cx).assembly(cx).unwrap().instances.last().unwrap().id);
+    assert!(cx.update(|cx| view.read(cx).related_instances(cx).contains(&sub)), "Sub's row in the list is related");
+    press(cx, row(1), 12., Modifiers::default());
+    assert_eq!(state(cx), (names(&["Part 1", "Part 2"]), 3, 2, false), "a plain click adds");
+    press(cx, row(0), 12., ctrl);
+    assert_eq!(state(cx), (names(&["Part 2"]), 1, 1, false), "Ctrl takes one out");
+    press(cx, row(0), 152., Modifiers::default());
+    assert_eq!(state(cx), (names(&["Part 2"]), 1, 1, false), "another cell leaves the rows");
+    assert_eq!(cx.update(|cx| view.read(cx).ui.bom_selected.map(|c| c.0)), Some(0));
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_keystrokes("space");
+    settle(cx, window, &view);
+    assert_eq!(state(cx).0, names(&["Part 2"]), "Space after a press in the table");
+    press(cx, "bom-under".into(), 12., Modifiers::default());
+    assert_eq!(cx.update(|cx| view.read(cx).ui.bom_selected), None, "under the rows: no cell");
+    assert_eq!(state(cx).0, names(&["Part 2"]));
+
+    // Sorted Z to A, the numbers from the top; no undo step.
+    let items = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).bom_lines(cx).into_iter().map(|l| (l.item.unwrap_or_default(), l.name)).collect::<Vec<_>>());
+    let steps = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).doc.read(cx).session.undo_len());
+    let undo = steps(cx);
+    let name = noshape_model::assembly::bom::BomColumn::Name;
+    let pair = |i: &str, n: &str| (i.to_string(), n.to_string());
+    let mut v = gpui_kit::VisualTestContext::from_window(window, cx);
+    let position = v.debug_bounds("bom-h-Name").expect("the header drawn").center();
+    for click_count in [1, 2] {
+        v.simulate_event(gpui_kit::MouseDownEvent { button: MouseButton::Left, position, modifiers: Modifiers::default(), click_count, first_mouse: false });
+        v.simulate_event(gpui_kit::MouseUpEvent { button: MouseButton::Left, position, modifiers: Modifiers::default(), click_count });
+    }
+    settle(cx, window, &view);
+    assert_eq!(cx.update(|cx| view.read(cx).ui.bom_sort), Some((name, false)), "sorted by the double-click");
+    assert_eq!(items(cx), [pair("1", "Part 1"), pair("2", "Part 2"), pair("Assembly 1", "Assembly 1")]);
+    cx.update(|cx| view.update(cx, |v, cx| v.sort_bom(name, cx)));
+    assert_eq!(items(cx), [pair("1", "Part 2"), pair("2", "Part 1"), pair("Assembly 1", "Assembly 1")]);
+    assert_eq!(steps(cx), undo);
+    settle(cx, window, &view);
+
+    // The top level row: the assembly itself.
+    press(cx, row(2), 12., Modifiers::default());
+    assert_eq!((state(cx).1, state(cx).3), (4, true));
+    press(cx, row(2), 12., ctrl);
+    assert_eq!(state(cx), (names(&["Part 2"]), 1, 1, false));
+    cx.update(|cx| view.update(cx, |v, _| v.clear_selection()));
+    assert_eq!(state(cx), (Vec::new(), 0, 0, false));
+
+    // Part 2 only inside Sub: whatever takes the selection away takes its row's part too.
+    cx.update(|cx| view.update(cx, |v, cx| v.edit("Suppress", cx, |a| a.instances[2].suppressed = true)));
+    wait_until(cx, window, &view, |v, _| v.result.occurrences.len() == 4);
+    settle(cx, window, &view);
+    press(cx, row(0), 12., Modifiers::default());
+    assert_eq!(state(cx), (names(&["Part 2"]), 0, 1, false), "the one inside Sub");
+    cx.update(|cx| view.update(cx, |v, cx| v.open_interference_whole(cx)));
+    assert_eq!(state(cx), (Vec::new(), 0, 0, false), "Check interference opens with nothing lit");
+}
+
 /// The BOM table's rows as live's (help "Working with the BOM table"; its row menu in the web client): each kind of
 /// row's menu, the parts a hovered row lights, the row of a selected part, Suppress from this BOM and back.
 #[gpui::test]

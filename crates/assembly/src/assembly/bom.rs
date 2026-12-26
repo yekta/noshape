@@ -364,6 +364,62 @@ fn emit(uses: Vec<Use>, prefix: &str, depth: usize, settings: &BomSettings, out:
     }
 }
 
+/// The same row of the table before and after a change of what it shows.
+pub fn same_row(a: &BomLine, b: &BomLine) -> bool {
+    a.top_level == b.top_level && a.source == b.source && (a.top_level || a.instances.iter().any(|p| b.instances.contains(p)))
+}
+
+/// The rows sorted by a column, each level under its own parent, and numbered again from the top (live
+/// hm1226-asm-bomrows). Rows excluded from all BOMs and the top level assembly's row stay at the end.
+pub fn sort(doc: &Document, result: &AssemblyResult, lines: Vec<BomLine>, col: BomColumn, descending: bool) -> Vec<BomLine> {
+    let keyed = lines.into_iter().map(|l| {
+        let text = cell(doc, result, &l, col).text();
+        let number = matches!(col, BomColumn::Quantity | BomColumn::Mass).then(|| text.split_whitespace().next()?.parse::<f64>().ok()).flatten();
+        (number.unwrap_or(0.), text.to_lowercase(), l)
+    });
+    let mut out = Vec::new();
+    sort_level(keyed.collect(), "", descending, &mut out);
+    out
+}
+
+fn sort_level(rows: Vec<(f64, String, BomLine)>, prefix: &str, descending: bool, out: &mut Vec<BomLine>) {
+    let Some(depth) = rows.first().map(|r| r.2.depth) else { return };
+    let mut blocks: Vec<Vec<(f64, String, BomLine)>> = Vec::new();
+    for r in rows {
+        match blocks.last_mut() {
+            Some(b) if r.2.depth > depth => b.push(r),
+            _ => blocks.push(vec![r]),
+        }
+    }
+    let at_end = |l: &BomLine| l.top_level || l.item.as_deref() == Some("--");
+    blocks.sort_by(|a, b| {
+        let (a, b) = (&a[0], &b[0]);
+        let by_value = a.0.total_cmp(&b.0).then_with(|| a.1.cmp(&b.1));
+        at_end(&a.2).cmp(&at_end(&b.2)).then(if at_end(&a.2) {
+            std::cmp::Ordering::Equal
+        } else if descending {
+            by_value.reverse()
+        } else {
+            by_value
+        })
+    });
+    let mut n = 0;
+    for mut block in blocks {
+        let children = block.split_off(1);
+        let Some((_, _, mut head)) = block.pop() else { continue };
+        if at_end(&head) || head.item.as_deref() == Some("--*") {
+            out.push(head);
+            continue;
+        }
+        n += 1;
+        let item = if prefix.is_empty() { n.to_string() } else { format!("{prefix}.{n}") };
+        let star = if head.item.as_deref().is_some_and(|i| i.ends_with('*')) { "*" } else { "" };
+        head.item = Some(format!("{item}{star}"));
+        out.push(head);
+        sort_level(children, &item, descending, out);
+    }
+}
+
 /// The BOM rows of Assembly tab `tab` (solved as `result`).
 pub fn lines(doc: &Document, tab: TabId, result: &AssemblyResult, settings: &BomSettings) -> Vec<BomLine> {
     let Some(asm) = assembly_of(doc, tab) else { return Vec::new() };

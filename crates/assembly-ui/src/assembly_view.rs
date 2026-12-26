@@ -1488,6 +1488,8 @@ impl AssemblyView {
         let mut tops = self.selected_mate.filter(|id| self.pattern.as_ref().is_none_or(|p| p.editing != Some(*id))).map(|id| self.mate_instances(id, cx)).unwrap_or_default();
         tops.extend(self.selected.iter().copied().filter(|t| self.pattern.is_none() && self.picked_inside(*t)));
         tops.extend(self.mate_dialog_connectors(cx).into_iter().map(|(_, owner)| owner));
+        // Live hm1226-asm-bomrows: a selected BOM row counts a part inside.
+        tops.extend(self.ui.bom_rows.iter().flat_map(|l| &l.instances).filter(|p| p.len() > 1).map(|p| p[0]));
         tops
     }
 
@@ -1683,6 +1685,7 @@ impl AssemblyView {
             h.hover_tops.push(top);
         }
         h.hover_occurrences = self.bom_hovered_occurrences();
+        h.selected_occurrences = self.bom_selected_occurrences();
         h.selected_tops.extend(self.ui.step_hover.iter().copied());
         if let Some(m) = &self.ui.measure {
             h.selected_entities.extend(m.iter().cloned());
@@ -2316,7 +2319,7 @@ impl AssemblyView {
                 self.end_insert_step(cx);
             }
             self.ui.inserted_selection = ids.clone();
-            self.selected = ids;
+            self.select_only(ids);
             self.selected_mate = None;
             self.refresh_scene(false, cx);
             cx.notify();
@@ -2330,7 +2333,7 @@ impl AssemblyView {
     pub(super) fn follow_pointer(&mut self, ids: Vec<InstanceId>, cx: &mut Context<Self>) {
         // Live Onshape: the instance following the cursor is selected (amber),
         // and deselected once it is placed (assembly/04, 06).
-        self.selected = ids.clone();
+        self.select_only(ids.clone());
         // (Not solved yet just after its insert: its own placement, identity for standard content, so it turns back
         // to that off a snap: live 2736's bolt.)
         let stored = |id: &InstanceId| self.assembly(cx).and_then(|a| a.instance(*id)).map(|i| i.placement);
@@ -2781,7 +2784,7 @@ impl AssemblyView {
         self.insert_open = false;
         self.ui.mate_spent = None;
         // Live hs373: a mate opened with a face or a part selected drops the selection and opens empty.
-        self.selected.clear();
+        self.select_only(Vec::new());
         self.ui.entity_sel.clear();
         let Some(asm) = self.assembly(cx) else { return };
         let id = MateId(asm.next_id());
@@ -3251,7 +3254,7 @@ impl AssemblyView {
             && let Some(prev) = self.explode
         {
             self.ui.explode_open.insert(prev);
-            self.selected.clear();
+            self.select_only(Vec::new());
             self.ui.entity_sel.clear();
             self.selected_mate = None;
             self.triad = None;
@@ -3285,7 +3288,7 @@ impl AssemblyView {
         let name = format!("Explode {}", n + 1);
         let view = ExplodedView { name: name.clone(), steps: vec![] };
         self.edit(&format!("Insert : {name}"), cx, |a| a.exploded_views.push(view));
-        self.selected.clear();
+        self.select_only(Vec::new());
         self.selected_mate = None;
         self.explode_edit = true;
         self.panel = Some(SidePanel::Explode);
@@ -3776,14 +3779,14 @@ impl AssemblyView {
                     self.configure_pick_mate(id, window, cx);
                 } else {
                     self.selected_mate = id;
-                    self.selected.clear();
+                    self.select_only(Vec::new());
                     self.ui.origin_selected = false;
                 }
             }
             OverlayPick::Connector(i) => match self.overlay_connectors.get(i).cloned() {
                 Some(OverlayConnector::Assembly(id)) => {
                     self.selected_mate = Some(id);
-                    self.selected.clear();
+                    self.select_only(Vec::new());
                     self.ui.origin_selected = false;
                 }
                 // A part's connector: its entity, the move manipulator at its origin (live as2 mc-selected).
@@ -3791,7 +3794,7 @@ impl AssemblyView {
                     let Some(occ) = self.result.occurrences.iter().position(|o| o.path == path) else { return };
                     let at = self.connector_world_origin(i);
                     self.ui.entity_sel.clear();
-                    self.selected.clear();
+                    self.select_only(Vec::new());
                     self.select_entity(AsmPickTarget { path, reference, kind: PickKind::Connector, occ, anchor: None });
                     if let (Some(at), [top]) = (at, &self.selected[..])
                         && let Some(p) = self.result.solved.placement(*top)
@@ -4409,7 +4412,7 @@ impl AssemblyView {
                 {
                     // Mate indicator context menu (Edit, Animate...).
                     self.selected_mate = Some(id);
-                    self.selected.clear();
+                    self.select_only(Vec::new());
                     self.open_mate_menu(id, *position, window, cx);
                     return;
                 }
@@ -4738,10 +4741,16 @@ impl AssemblyView {
         self.selected_mate.filter(|id| self.result.connectors.iter().any(|c| c.id == *id))
     }
 
+    /// These instances selected in place of the others and of what the BOM table's rows count.
+    pub(super) fn select_only(&mut self, ids: Vec<InstanceId>) {
+        self.selected = ids;
+        self.ui.bom_rows.clear();
+    }
+
     /// Clear the instance and entity selection.
     pub(crate) fn clear_selection(&mut self) {
         self.ui.origin_selected = false;
-        self.selected.clear();
+        self.select_only(Vec::new());
         self.ui.range_patterns.clear();
         self.selected_mate = None;
         self.ui.more_mates.clear();
@@ -4777,11 +4786,13 @@ impl AssemblyView {
                         self.selected.push(top);
                     }
                 } else {
-                    self.selected = vec![top];
+                    self.select_only(vec![top]);
                     self.ui.origin_selected = false;
                 }
             }
-            None if !additive => self.selected.clear(),
+            None if !additive => {
+                self.select_only(Vec::new());
+            }
             None => {}
         }
         // A repositioned manipulator belongs to its instances until they are deselected.
@@ -5759,7 +5770,7 @@ impl AssemblyView {
                     this.ui.more_mates.clear();
                     this.selected_mate = if this.selected_mate == Some(id) { None } else { Some(id) };
                 }
-                this.selected.clear();
+                this.select_only(Vec::new());
                 this.refresh_scene(false, cx);
                 cx.notify();
             }));
@@ -5875,9 +5886,7 @@ impl AssemblyView {
                 ))
             })
             .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
-                this.selected = this.assembly(cx).map(|a| a.instances.iter().filter(|i| a.generated_by(i.id).is_none()).map(|i| i.id).collect()).unwrap_or_default();
-                this.selected_mate = None;
-                this.ui.root_selected = true;
+                this.select_root(cx);
                 this.refresh_scene(false, cx);
                 cx.notify();
             }))
@@ -5886,6 +5895,14 @@ impl AssemblyView {
                 fill_menu(menu, entries, view.clone(), window, cx)
             })
             .into_any_element()
+    }
+
+    /// The assembly itself selected, by its row in the list or in the BOM table.
+    pub(super) fn select_root(&mut self, cx: &App) {
+        let all = self.assembly(cx).map(|a| a.instances.iter().filter(|i| a.generated_by(i.id).is_none()).map(|i| i.id).collect()).unwrap_or_default();
+        self.select_only(all);
+        self.selected_mate = None;
+        self.ui.root_selected = true;
     }
 
     /// Read-only description of a mate's offsets and limits (row tooltip).
@@ -8332,7 +8349,7 @@ impl AssemblyView {
             // As its ✕, and the target isn't selected any more (live asm-menu-dynamic-suppression-edit-expression).
             self.ui.dynamic_suppression = None;
             self.ui.dyn_applied = None;
-            self.selected.clear();
+            self.select_only(Vec::new());
             self.selected_mate = None;
             window.focus(&self.focus, cx);
             self.refresh_scene(false, cx);
@@ -8343,7 +8360,7 @@ impl AssemblyView {
                 self.ui.cfg_toast = None;
             }
             // Live: cancelling leaves nothing selected (an edit's row, a new one's picks: asm-mirror-two-picks).
-            self.selected.clear();
+            self.select_only(Vec::new());
             self.selected_mate = None;
             cx.notify();
         } else if self.ui.group.is_some() {
@@ -8490,6 +8507,9 @@ impl AssemblyView {
             .on_action(cx.listener(|this, _: &FlipPrimaryAxis, window, cx| this.flip_or_reorient(true, window, cx)))
             .on_action(cx.listener(|this, _: &ReorientSecondaryAxis, window, cx| this.flip_or_reorient(false, window, cx)))
             .on_action(cx.listener(|this, _: &ClearSelection, _, cx| {
+                if this.panel == Some(SidePanel::Bom) && this.ui.bom_pressed {
+                    return;
+                }
                 this.clear_selection();
                 this.refresh_scene(false, cx);
                 cx.notify();

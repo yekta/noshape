@@ -4069,6 +4069,13 @@ fn bom_flattened_structured_exclusion_and_cell_edits() {
     assert_eq!(rows(&f.doc, &s), [("1".to_string(), 1), ("1.1".to_string(), 2)]);
     s.show_excluded = true;
     assert_eq!(rows(&f.doc, &s), [("--*".to_string(), 2), ("1".to_string(), 1), ("1.1".to_string(), 2)], "at its own place");
+    // Sorted: each level under its parent, numbered from the top, the suppressed row where its value puts it.
+    let sorted = |descending: bool| {
+        let lines = bom::sort(&f.doc, &res, bom::lines(&f.doc, top_tab, &res, &s), BomColumn::Quantity, descending);
+        lines.into_iter().map(|l| (l.item.unwrap_or_default(), l.quantity)).collect::<Vec<_>>()
+    };
+    assert_eq!(sorted(false), [("1".to_string(), 1), ("1.1".to_string(), 2), ("--*".to_string(), 2)]);
+    assert_eq!(sorted(true), [("--*".to_string(), 2), ("1".to_string(), 1), ("1.1".to_string(), 2)]);
     // Flattened, one of the part's two instances suppressed: one row, "1*", that counts the other.
     suppress(&mut f.doc, top_tab, &[2], false);
     s.bom_type = BomType::Flattened;

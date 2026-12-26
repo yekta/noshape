@@ -622,6 +622,8 @@ pub struct Highlights {
     pub hover_tops: Vec<noshape_model::assembly::InstanceId>,
     /// Occurrences (indexes in the result) lit the same way: the parts a hovered BOM row counts.
     pub hover_occurrences: Vec<usize>,
+    /// Occurrences drawn selected as a selected instance's: the parts inside subassemblies a selected BOM row counts.
+    pub selected_occurrences: Vec<usize>,
     /// The part whose own mate connector is hovered or selected: banded as a mate pick's part (live hover-matrix-1121
     /// as2-mc-*: #dab46b..#e9c177, qa FEEL-ASM-MC-LOOK), not the #ffa033 instance band a selected face gives it.
     pub mc_owner: Option<InstancePath>,
@@ -1285,7 +1287,7 @@ pub fn with_highlights(built: &AsmBuilt, result: &AssemblyResult, h: &Highlights
     // lighter than a selected face, outlined in light amber; its edges go
     // dark amber (live ins-902, qa5 A15).
     // Its outline shows through the parts in front (live2 11-14, explode edit mode too).
-    for span in built.spans.iter().filter(|s| h.selected_tops.contains(&s.top)) {
+    for span in built.spans.iter().filter(|s| h.selected_tops.contains(&s.top) || h.selected_occurrences.contains(&s.occ)) {
         for inst in &mut scene.instances[span.start..span.end.min(built.static_instances)] {
             inst.outline_through = true;
         }
@@ -1308,6 +1310,16 @@ pub fn with_highlights(built: &AsmBuilt, result: &AssemblyResult, h: &Highlights
         }
         for id in built.picks.edges_of(*top) {
             scene.add_flag(id, state::BODY);
+        }
+    }
+    for &i in &h.selected_occurrences {
+        let Some(o) = result.occurrences.get(i) else { continue };
+        for (id, t) in built.picks.at_path(&o.path).filter(|(_, t)| t.occ == i) {
+            match t.reference {
+                Reference::Face(_) => scene.add_flag(id, state::SELECTED | state::BODY | state::OUTLINE),
+                Reference::Edge(_) => scene.add_flag(id, state::BODY),
+                _ => {}
+            }
         }
     }
     let mut pts = PointData::default();

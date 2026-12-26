@@ -33,7 +33,12 @@ impl AssemblyView {
 
     pub(super) fn bom_lines(&self, cx: &App) -> Vec<BomLine> {
         let s = self.bom_settings(cx);
-        bom::lines(&self.doc.read(cx).session.doc, self.tab, &self.result, &s)
+        let doc = &self.doc.read(cx).session.doc;
+        let lines = bom::lines(doc, self.tab, &self.result, &s);
+        match self.ui.bom_sort.filter(|(c, _)| s.columns.contains(c)) {
+            Some((col, descending)) => bom::sort(doc, &self.result, lines, col, descending),
+            None => lines,
+        }
     }
 
     /// Change what the table shows: no undo step (live hm1226-asm-bomrows2: Ctrl+Z after Suppress from this BOM, Show
@@ -160,7 +165,7 @@ impl AssemblyView {
         let (text, name) = {
             let doc = &self.doc.read(cx).session.doc;
             let s = self.bom_settings(cx);
-            let lines = bom::lines(doc, self.tab, &self.result, &s);
+            let lines = self.bom_lines(cx);
             (bom::table_text(doc, &self.result, &lines, &s, true), doc.tab(self.tab).map(|t| t.name.clone()).unwrap_or_default())
         };
         let view = cx.entity();
@@ -176,13 +181,72 @@ impl AssemblyView {
     /// Suppress from this BOM (`on`) / Unsuppress in this BOM on a row: all the instances it counts. The rows below take
     /// new numbers; the open subassemblies stay open.
     fn suppress_bom_row(&mut self, line: &BomLine, on: bool, cx: &mut Context<Self>) {
-        let open: Vec<_> = self.bom_lines(cx).into_iter().filter(|l| l.item.as_ref().is_some_and(|i| self.ui.bom_expanded.contains(i))).filter_map(|l| l.instances.first().cloned()).collect();
         let ids: Vec<InstanceId> = line.instances.iter().filter_map(|p| p.first().copied()).collect();
         let desc = if on { format!("Suppress row from this BOM: {}", line.name) } else { format!("Unsuppress row in this BOM: {}", line.name) };
-        self.edit_bom(&desc, cx, |b| b.suppress(&ids, on));
+        self.keep_bom_open(cx, |this, cx| this.edit_bom(&desc, cx, |b| b.suppress(&ids, on)));
         self.ui.bom_selected = None;
-        self.ui.bom_expanded = self.bom_lines(cx).into_iter().filter(|l| l.has_children && l.instances.first().is_some_and(|p| open.contains(p))).filter_map(|l| l.item).collect();
         self.hover_bom_row(None, cx);
+    }
+
+    /// A change that numbers the rows anew: the open subassemblies stay open, the selected cell stays its row's.
+    fn keep_bom_open(&mut self, cx: &mut Context<Self>, change: impl FnOnce(&mut Self, &mut Context<Self>)) {
+        let before = self.bom_lines(cx);
+        let open: Vec<&BomLine> = before.iter().filter(|l| l.item.as_ref().is_some_and(|i| self.ui.bom_expanded.contains(i))).collect();
+        let cell = self.ui.bom_selected.and_then(|(r, c)| Some((before.get(r)?, c)));
+        change(self, cx);
+        let after = self.bom_lines(cx);
+        self.ui.bom_expanded = after.iter().filter(|l| l.has_children && open.iter().any(|o| bom::same_row(o, l))).filter_map(|l| l.item.clone()).collect();
+        self.ui.bom_selected = cell.and_then(|(line, c)| Some((after.iter().position(|l| bom::same_row(l, line))?, c)));
+    }
+
+    /// A double-click on a column's header (live hm1226-asm-bomrows): A to Z, again Z to A; no edit of the document.
+    pub(super) fn sort_bom(&mut self, col: BomColumn, cx: &mut Context<Self>) {
+        let descending = self.ui.bom_sort == Some((col, false));
+        self.keep_bom_open(cx, |this, _| this.ui.bom_sort = Some((col, descending)));
+        cx.notify();
+    }
+
+    /// A row is selected while all it stands for is.
+    pub(super) fn bom_row_selected(&self, line: &BomLine) -> bool {
+        self.ui.bom_rows.iter().any(|r| bom::same_row(r, line)) && self.bom_line_picked(line)
+    }
+
+    fn bom_line_picked(&self, line: &BomLine) -> bool {
+        (!line.top_level || self.ui.root_selected) && line.instances.iter().all(|p| p.len() > 1 || self.selected.contains(&p[0]))
+    }
+
+    /// A click on a row's Item cell (live hm1226-asm-bomrows, -bomrows4): the row and all the instances it counts are
+    /// selected beside what is; with Ctrl a selected row is taken out. The top level row selects the assembly itself.
+    fn click_bom_item(&mut self, line: &BomLine, toggle: bool, cx: &mut Context<Self>) {
+        self.ui.bom_selected = None;
+        cx.notify();
+        // A dialog that takes instances reads them from the list and the graphics area.
+        if self.mate.is_some() || self.pattern.is_some() || self.replace_panel.is_some() || self.ui.group.is_some() || self.ui.interference.is_some() {
+            return;
+        }
+        let tops = |l: &BomLine| l.instances.iter().filter(|p| p.len() == 1).map(|p| p[0]).collect::<Vec<_>>();
+        let on = self.bom_row_selected(line);
+        let mut rows = std::mem::take(&mut self.ui.bom_rows);
+        rows.retain(|r| self.bom_line_picked(r));
+        if on && toggle {
+            rows.retain(|r| !bom::same_row(r, line));
+            let kept: Vec<InstanceId> = rows.iter().flat_map(tops).collect();
+            let out = tops(line);
+            self.selected.retain(|i| kept.contains(i) || !(line.top_level || out.contains(i)));
+            self.ui.root_selected &= !line.top_level;
+        } else if !on {
+            rows.push(line.clone());
+            if line.top_level {
+                self.select_root(cx);
+            } else {
+                let new: Vec<InstanceId> = tops(line).into_iter().filter(|i| !self.selected.contains(i)).collect();
+                self.selected.extend(new);
+            }
+        }
+        self.ui.bom_rows = rows;
+        // Its row is under the pointer: the table doesn't scroll to it.
+        self.ui.bom_seen = self.selected.clone();
+        self.refresh_scene(false, cx);
     }
 
     fn hover_bom_row(&mut self, row: Option<(usize, BomLine)>, cx: &mut Context<Self>) {
@@ -195,7 +259,19 @@ impl AssemblyView {
 
     /// The parts of the BOM row under the pointer (a subassembly's all).
     pub(super) fn bom_hovered_occurrences(&self) -> Vec<usize> {
-        let Some((_, line)) = self.ui.bom_hover.as_ref().filter(|_| self.panel == Some(SidePanel::Bom)) else { return Vec::new() };
+        self.ui.bom_hover.as_ref().filter(|_| self.panel == Some(SidePanel::Bom)).map(|(_, line)| self.bom_occurrences(line)).unwrap_or_default()
+    }
+
+    /// The parts inside subassemblies the selected rows count (the others are selected instances).
+    pub(super) fn bom_selected_occurrences(&self) -> Vec<usize> {
+        let rows = self.ui.bom_rows.iter().filter(|l| self.bom_row_selected(l));
+        let mut parts: Vec<usize> = rows.flat_map(|l| self.bom_occurrences(l)).filter(|&i| !self.selected.contains(&self.result.occurrences[i].path[0])).collect();
+        parts.sort_unstable();
+        parts.dedup();
+        parts
+    }
+
+    fn bom_occurrences(&self, line: &BomLine) -> Vec<usize> {
         let body = match &line.source {
             BomSource::Part { body, .. } => Some(body),
             BomSource::External { body, .. } => body.as_ref(),
@@ -259,7 +335,7 @@ impl AssemblyView {
         let text = {
             let doc = &self.doc.read(cx).session.doc;
             let s = self.bom_settings(cx);
-            let lines = bom::lines(doc, self.tab, &self.result, &s);
+            let lines = self.bom_lines(cx);
             bom::table_text(doc, &self.result, &lines, &s, false)
         };
         cx.write_to_clipboard(ClipboardItem::new_string(text));
@@ -362,6 +438,7 @@ impl AssemblyView {
         let add_bounds: Rc<Cell<Bounds<Pixels>>> = Default::default();
         let more_bounds: Rc<Cell<Bounds<Pixels>>> = Default::default();
         let (ab, mb) = (add_bounds.clone(), more_bounds.clone());
+        let ink = rgb(0x333333);
         let header = h_flex()
             .h(noshape_ui::md(35.))
             .flex_none()
@@ -373,7 +450,7 @@ impl AssemblyView {
             .border_color(border)
             .map(noshape_ui::pane_head)
             .text_size(px(14.))
-            .text_color(rgb(0x333333))
+            .text_color(ink)
             .child(div().pr(px(10.)).child("BOM type:"))
             .child(type_select)
             .child(div().flex_1())
@@ -394,7 +471,7 @@ impl AssemblyView {
                     .tooltip(crate::ui::tooltip("Add columns to the BOM table"))
                     .child(canvas(move |b, _, _| ab.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full())
                     .child("Add column")
-                    .child(crate::os_ui::glyph(crate::os_ui::GLYPH_CARET, 8., rgb(0x333333)))
+                    .child(crate::os_ui::glyph(crate::os_ui::GLYPH_CARET, 8., ink))
                     .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
                         let b = add_bounds.get();
                         this.bom_add_column_menu(point(b.origin.x, b.origin.y + b.size.height), window, cx);
@@ -445,17 +522,34 @@ impl AssemblyView {
         for c in &s.columns {
             let menu = self.bom_header_menu(*c, &s, view.clone());
             let label = div().truncate().child(c.label());
+            let label = match self.ui.bom_sort.filter(|(by, _)| by == c) {
+                Some((_, z_first)) => {
+                    let mark = if z_first { crate::os_ui::GLYPH_CARET } else { crate::os_ui::GLYPH_CARET_UP };
+                    v_flex().items_center().child(label).child(crate::os_ui::glyph(mark, 8., ink))
+                }
+                None => label,
+            };
             // Mass carries Onshape's italic ƒ (computed) marker.
             let label = if *c == BomColumn::Mass { h_flex().gap(px(3.)).child(label).child(div().italic().font_weight(FontWeight::NORMAL).child("ƒ")).into_any_element() } else { label.into_any_element() };
             head = head.child(
                 cell(col_w(c))
                     .id(SharedString::from(format!("bom-h-{c:?}")))
+                    .debug_selector(|| format!("bom-h-{c:?}"))
                     .relative()
                     .child(crate::ui::col_grip("bom", &format!("{c:?}"), COL_W))
                     .justify_center()
                     .when(sel_col == Some(*c), |d| d.bg(noshape_ui::chosen(rgb(0xd7d7d7))))
                     .tooltip(crate::ui::tooltip(c.label()))
                     .child(label)
+                    // Item isn't sortable (live).
+                    .when(*c != BomColumn::Item, |d| {
+                        let c = *c;
+                        d.on_click(cx.listener(move |this, ev: &ClickEvent, _, cx| {
+                            if ev.click_count() > 0 && ev.click_count().is_multiple_of(2) {
+                                this.sort_bom(c, cx);
+                            }
+                        }))
+                    })
                     .os_context_menu(menu),
             );
         }
@@ -468,6 +562,7 @@ impl AssemblyView {
             }
             let item_key = line.item.clone().unwrap_or_default();
             // Live: the row of a part selected in the graphics area.
+            let chosen_row = self.bom_row_selected(line);
             let related = line.instances.iter().any(|p| matches!(p[..], [top] if self.selected.contains(&top)));
             drawn += 1;
             if bring.is_none() && line.instances.iter().any(|p| matches!(p[..], [top] if self.selected.contains(&top) && !self.ui.bom_seen.contains(&top))) {
@@ -488,6 +583,7 @@ impl AssemblyView {
                     // Editable cells: white, dark `#1c1c1c` (live dark/dk-942).
                     .when(!frozen && can_edit, |d| d.bg(pal.bg_senary))
                     .when(missing, |d| d.bg(rgb(0xf9ebec)))
+                    .when(chosen_row, |d| d.bg(noshape_ui::chosen(pal.accent_soft)))
                     .when(line.top_level, |d| d.font_weight(noshape_ui::bold()))
                     .when(is_sel, |d| noshape_ui::cell_frame(d, |d| d.border_2().border_color(rgb(0x1651b0))));
                 if let Some((_, _, st)) = editing.as_ref().filter(|(er, ec, _)| *er == r && ec == c) {
@@ -549,7 +645,11 @@ impl AssemblyView {
                         })
                     }
                     _ => el.on_click(cx.listener(move |this, ev: &ClickEvent, _, cx| {
-                        this.ui.bom_selected = Some((r, c2));
+                        if c2 == BomColumn::Item {
+                            this.click_bom_item(&line2, ev.modifiers().secondary(), cx);
+                        } else {
+                            this.ui.bom_selected = Some((r, c2));
+                        }
                         // Double-click a subassembly row: expand / collapse it.
                         if ev.click_count() >= 2 && structured && line2.has_children
                             && let Some(k) = line2.item.clone()
@@ -585,6 +685,15 @@ impl AssemblyView {
                 .os_context_menu(move |m, _, _| menu(m));
             table = table.child(row_el);
         }
+        // Live: a click under the rows clears the cell; the selected rows stay.
+        table = table.child(div().id("bom-under").debug_selector(|| "bom-under".into()).flex_1().w_full().on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+            this.ui.bom_selected = None;
+            cx.notify();
+        })));
+        // Live: Space after a press in the table doesn't clear the selection.
+        table = table
+            .on_mouse_down(MouseButton::Left, cx.listener(|this, _: &MouseDownEvent, _, _| this.ui.bom_pressed = true))
+            .on_mouse_down_out(cx.listener(|this, _: &MouseDownEvent, _, _| this.ui.bom_pressed = false));
         // Live: a part selected in the graphics area or the list brings its row into view.
         if let Some(i) = bring {
             self.ui.bom_scroll.scroll_to_item(i);

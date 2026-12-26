@@ -33,7 +33,7 @@ impl AssemblyView {
     pub(super) fn open_interference_with(&mut self, instances: Vec<InstanceId>, cx: &mut Context<Self>) {
         let seq = self.ui.interference.as_ref().map_or(0, |d| d.seq);
         // The dialog's picks are the selection (their list rows highlight).
-        self.selected = instances.clone();
+        self.select_only(instances.clone());
         self.ui.interference = Some(InterferenceDialog { instances, whole: false, include_standard: false, top_only: false, rows: Vec::new(), meshes: Vec::new(), hover: None, done: false, seq });
         self.recompute_interference(cx);
         self.update_capture(cx);
@@ -50,7 +50,7 @@ impl AssemblyView {
     pub(super) fn open_interference_whole(&mut self, cx: &mut Context<Self>) {
         let all: Vec<InstanceId> = self.assembly(cx).map(|a| a.instances.iter().filter(|i| !i.suppressed).map(|i| i.id).collect()).unwrap_or_default();
         self.open_interference_with(all, cx);
-        self.selected.clear();
+        self.select_only(Vec::new());
         if let Some(d) = &mut self.ui.interference {
             d.whole = true;
         }
@@ -67,7 +67,7 @@ impl AssemblyView {
 
     pub(super) fn close_interference(&mut self, cx: &mut Context<Self>) {
         if self.ui.interference.take().is_some() {
-            self.selected.clear();
+            self.select_only(Vec::new());
             self.update_capture(cx);
             self.rebuild_scene(false, cx);
             cx.notify();

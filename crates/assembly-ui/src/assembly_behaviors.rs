@@ -558,6 +558,11 @@ pub struct AsmUi {
     /// BOM Table: the selected cell (row, column) and expanded Structured items.
     pub bom_selected: Option<(usize, noshape_model::assembly::bom::BomColumn)>,
     pub bom_expanded: HashSet<String>,
+    /// BOM Table: the rows selected by their Item cells, and the column it is sorted by (`true`: Z to A).
+    pub bom_rows: Vec<noshape_model::assembly::bom::BomLine>,
+    pub bom_sort: Option<(noshape_model::assembly::bom::BomColumn, bool)>,
+    /// The last press was in the BOM table: Space keeps the selection.
+    pub bom_pressed: bool,
     /// BOM Table: the row under the pointer, its parts lit in the graphics area.
     pub bom_hover: Option<(usize, noshape_model::assembly::bom::BomLine)>,
     /// The BOM table's scroll, and the instances selected when it was last drawn: a newly selected one's row comes
@@ -1845,7 +1850,7 @@ impl AssemblyView {
         let Some(ids) = self.assembly(cx).map(|a| noshape_ops::assembly::same_configuration(a, top, same_part)) else { return };
         // (Its triad shown, a just-inserted instance's too: live workflows-1123 07 s25.)
         self.ui.inserted_selection.clear();
-        self.selected = ids;
+        self.select_only(ids);
         self.selected_mate = None;
         self.refresh_scene(false, cx);
         cx.notify();
@@ -2361,7 +2366,7 @@ impl AssemblyView {
         self.edit_doc(noshape_ops::assembly::MOVE_TO_NEW_SUBASSEMBLY, cx, |doc, tab| new_id = noshape_ops::assembly::move_to_new_subassembly(doc, tab, &ids));
         // Live (asm-menu-move-to-new-subassembly): nothing is selected after.
         if new_id.is_some() {
-            self.selected.clear();
+            self.select_only(Vec::new());
             self.selected_mate = None;
         }
     }
@@ -2416,7 +2421,7 @@ impl AssemblyView {
             }
         });
         if !moved.is_empty() {
-            self.selected = vec![sub_inst];
+            self.select_only(vec![sub_inst]);
             self.expanded.insert(vec![sub_inst]);
         }
     }
@@ -2427,7 +2432,7 @@ impl AssemblyView {
         self.edit_doc(noshape_ops::assembly::CREATE_EMPTY_SUBASSEMBLY, cx, |doc, tab| new_id = noshape_ops::assembly::create_empty_subassembly(doc, tab));
         // Live (asm-menu-create-empty-subassembly): nothing is selected after.
         if new_id.is_some() {
-            self.selected.clear();
+            self.select_only(Vec::new());
         }
     }
 
@@ -2441,7 +2446,7 @@ impl AssemblyView {
         self.edit_doc(noshape_ops::assembly::DISSOLVE_SUBASSEMBLY, cx, |doc, tab| {
             noshape_ops::assembly::dissolve_subassemblies(doc, tab, &ids);
         });
-        self.selected.clear();
+        self.select_only(Vec::new());
     }
 
     /// Top-level assembly row menu (Onshape: Rename, Show center of mass,
@@ -3498,7 +3503,7 @@ impl AssemblyView {
         if inserted && self.doc.read(cx).has_pending() {
             let before = self.assembly(cx).cloned();
             self.doc.update(cx, |d, cx| d.discard_pending(cx));
-            self.selected.clear();
+            self.select_only(Vec::new());
             self.show_insert_restore(before, cx);
         }
         self.close_insert(window, cx);
@@ -4764,7 +4769,7 @@ impl AssemblyView {
         self.clear_selection();
         match row {
             SelectOtherRow::Entity(t) => self.select_entity(t),
-            SelectOtherRow::Instance(id) => self.selected = vec![id],
+            SelectOtherRow::Instance(id) => self.select_only(vec![id]),
         }
         self.ui.scroll_to_selection = true;
         self.refresh_scene(false, cx);
