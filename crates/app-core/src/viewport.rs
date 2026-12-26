@@ -4327,11 +4327,13 @@ mod front_pick_tests {
 
 #[cfg(test)]
 mod cube_pictures {
-    use super::*;
+    use super::cube_face_labels;
+    use glam::{DVec2, DVec3};
     use noshape_render::overlay::view_cube::{Arrow, CubeCell, FACES, WIDGET_PX, widget_hit};
     use noshape_render::overlay::{Overlay, ViewCube};
     use noshape_render::{Camera, Completed, FrameRequest, Renderer, Scene, StandardView, Style};
     use noshape_scene::{palette, view_look};
+    use std::sync::Arc;
 
     /// The new look's view cube in five views (rows), at rest and with the pointer on a face, a corner, a gap and an arrow
     /// (columns), light and dark, at 100 % and 200 %: `<NOSHAPE_TEST_OUT>/cube-<look>[@2x].png`.
