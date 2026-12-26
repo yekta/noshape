@@ -7554,7 +7554,7 @@ impl PartStudioView {
                                     div()
                                         .id("sk-dim-ok")
                                         // Live: pale green (disabled) while the field is invalid.
-                                        .map(|d| noshape_ui::dimension_accept(d, dim_invalid, Icon::new(gpui_kit::component::IconName::Check).with_size(noshape_ui::glyph_step(16.)).text_color(gpui_kit::rgb_static(0xffffff))))
+                                        .map(|d| noshape_ui::dimension_accept(d, dim_invalid, Icon::new(gpui_kit::component::IconName::Check).with_size(noshape_ui::glyph_step(16.)).text_color(noshape_ui::role::text_on_accent())))
                                         .on_click(cx.listener({
                                             let st = st.clone();
                                             move |this, _: &ClickEvent, window, cx| {
@@ -7687,7 +7687,7 @@ impl PartStudioView {
                                 .map(noshape_ui::page_accept)
                                 .when(invalid, crate::ui::disabled_accept)
                                 .when(!invalid, |d| d.cursor_pointer().on_click(cx.listener(move |this, _: &ClickEvent, window, cx| this.commit_degree(id, window, cx))))
-                                .child(Icon::new(gpui_kit::component::IconName::Check).with_size(noshape_ui::glyph_step(16.)).text_color(noshape_ui::accept_ink(gpui_kit::rgb_static(0xffffff)))),
+                                .child(Icon::new(gpui_kit::component::IconName::Check).with_size(noshape_ui::glyph_step(16.)).text_color(noshape_ui::accept_ink(noshape_ui::role::text_on_accent()))),
                         )
                         .child(
                             button("bez-deg-cancel")
@@ -8335,7 +8335,7 @@ impl PartStudioView {
                                         .when(invalid, crate::ui::disabled_accept)
                                         .cursor_pointer()
                                         .when(!invalid, |d| d.hover(|d| d.bg(rgb(0x35bc35))))
-                                        .child(Icon::new(gpui_kit::component::IconName::Check).with_size(px(16.)).text_color(gpui_kit::rgb_static(0xffffff)))
+                                        .child(Icon::new(gpui_kit::component::IconName::Check).with_size(px(16.)).text_color(noshape_ui::role::text_on_accent()))
                                         .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
                                             let text = commit.read(cx).value().to_string();
                                             this.commit_otf_input(&text, window, cx);

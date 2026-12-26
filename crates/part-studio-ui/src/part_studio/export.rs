@@ -487,7 +487,7 @@ fn open_modal((base, title): (String, SharedString), assembly: bool, parts_only:
                     .child(crate::os_ui::field_label("File name"))
                     .child(crate::part_studio_hooks::export_rules_link("ex-rules"))
                     .child(div().flex_1())
-                    .child(crate::ui::help_mark_or(div().size(noshape_ui::length::glyph_lg()).rounded(noshape_ui::round()).bg(gpui_kit::rgb(0x555555)).flex().items_center().justify_center().text_size(noshape_ui::text_step(12.)).font_weight(noshape_ui::bold()).text_color(gpui_kit::rgb_static(0xffffff)).child("?"))),
+                    .child(crate::ui::help_mark_or(div().size(noshape_ui::length::glyph_lg()).rounded(noshape_ui::round()).bg(gpui_kit::rgb(0x555555)).flex().items_center().justify_center().text_size(noshape_ui::text_step(12.)).font_weight(noshape_ui::bold()).text_color(noshape_ui::role::text_on_accent()).child("?"))),
             )
             .child(crate::ui_script::mark(
                 div()
@@ -662,7 +662,7 @@ fn checkbox_row(id: &'static str, label: &'static str, on: bool, disabled: bool)
                 .border_1()
                 .border_color(if disabled { gpui_kit::rgb(0xd4d4d4) } else if on { pal.accent } else { gpui_kit::rgb(0xadadad) })
                 .bg(if disabled { gpui_kit::rgb(0xe5e5e5) } else if on { pal.accent } else { noshape_ui::role::surface_panel() })
-                .when(on, |d| d.child(crate::ui::glyph("check", 10., noshape_ui::check_ink(gpui_kit::rgb_static(0xffffff)))))
+                .when(on, |d| d.child(crate::ui::glyph("check", 10., noshape_ui::check_ink(noshape_ui::role::text_on_accent()))))
                 .map(|d| if disabled { noshape_ui::check_locked(d, on) } else { noshape_ui::check_frame(d, on) }),
         )
         .child(label)

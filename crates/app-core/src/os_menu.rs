@@ -1106,7 +1106,7 @@ impl Render for OsMenu {
                         // stays on one line, cut with "…"; fixed labels wrap.
                         .child(div().debug_selector(|| format!("name:{menu_label}")).when(tools, |d| d.mr(px(noshape_ui::t().space.xs))).when(wraps || truncate, |d| d.flex_1().min_w_0()).when(wraps && (*user || crate::i18n::names_an_entity(label)), |d| d.truncate()).child(label_el(label, *user)))
                         .when_some(note.clone(), |d, n| d.child(div().ml(noshape_ui::spaced(6.)).italic().text_color(crate::theme::rgba(looks.note)).child(crate::ui::user_text(n))))
-                        .when_some(badge.clone(), |d, (b, c)| d.child(div().ml(noshape_ui::spaced(4.)).px(noshape_ui::spaced(3.)).h(px(16.)).flex().items_center().rounded(px(noshape_ui::t().radius.small)).bg(gpui_kit::rgb(c)).text_size(noshape_ui::text_step(11.)).text_color(gpui_kit::rgb_static(0xffffff)).child(b)))
+                        .when_some(badge.clone(), |d, (b, c)| d.child(div().ml(noshape_ui::spaced(4.)).px(noshape_ui::spaced(3.)).h(px(16.)).flex().items_center().rounded(px(noshape_ui::t().radius.small)).bg(gpui_kit::rgb(c)).text_size(noshape_ui::text_step(11.)).text_color(noshape_ui::role::text_on_accent()).child(b)))
                         .when(!keys.is_empty(), |d| {
                             d.child(div().flex_1().min_w(px(if tools { noshape_ui::t().space.xs } else { 16. }))).child(if tools { noshape_ui::shortcut(&keys.join("+")) } else { noshape_ui::menu_keys(keys) })
                         })
