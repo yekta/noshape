@@ -2,29 +2,32 @@
 
 Rulings: docs/DECISIONS.md. Ids: /root/lead-scratch/roster.md only. History: docs/handoff/archive/core.md and this file's git log.
 
-## Now running (12-26 12:38; logs in /root/core-scratch/p47, units core-<name>; restart a waiter with wait.sh <unit> <log>)
-- ymini: y1 (parity, shapes, times of the session and the rail fix; decides both lands), then q1 (844 Move faces with both ways' reasons), then e1 (Infento rebuilt with the Extrude 51 fix).
-- ymini2: p2 (times nearly done, below; then the write check by meaning, core-keep/wr2/w/cmp.txt), then w1 and w2 from core-mface (v = session + rail fix, t = + copies, w = + swallowed chamfer, x = + pedal fix: CLIs, live's block and core-segv-1226's slanted plane on v and w, then parity, shapes, feature times; core-keep/sw), then n3 and n4 (core-jumps).
-- spark, behind qa: o1 (six parts of the write test over all operations, core-sess), c2 (the plane sections' test with and without the fix; Move face and Distance one tests with the pedal fix, core-mface), x1 (Extrude 51's small cases).
-- **Worktree core-jumps3 stands on 9584de4fb5 (Extrude 51) for x1 and e1; unit n3 checks core-jumps3 out again before it runs. Leave no uncommitted work in it.**
+## Now running (12-26 13:15; logs in /root/core-scratch/p47, units core-<name>; restart a waiter with wait.sh <unit> <log>)
+- ymini: y1 (parity, shapes, times of the session and the rail fix; decides both lands; stays on ymini, lead 12:57), then m1 (see Speed), then e1 (Infento with the Extrude 51 fix). q1 is stopped, m1 does its work.
+- ymini2: w1 (builds; v = session + rail fix copied from ymini core-keep/ss, w = + swallowed chamfer, t = + copies, x = + pedal fix), then w2 (parity, shapes, times: pairs v-w, w-t, t-x), then n3, n4 (core-jumps). **The order is now chamfer before copies, as the lead lands them.** w1's own script is in its waiting ticket; if it must be queued again, put 6134e8ada2 in core-mface first (its patches fit that commit).
+- spark, behind others: o1 (six parts of the write test), c2 (plane sections with and without the fix, then Move face and Distance one), x1 (Extrude 51's small cases). None had run at 13:10. **c2's kernel part: write to bool whether it passes or fails.**
+- **Worktree core-jumps3 stands on 9584de4fb5 for x1 and e1; n3 checks core-jumps3 out again. Leave no uncommitted work in it.**
 
-## Results since 12:33
-- **The slow Move faces alone in turns, v0.4.116 against v0.4.117 (ymini2, other jobs beside them): no slower.** CPU: screws (0.0003, -0.0324, -4.1122) 1 mm out 51.8 and 50.1 s against 48.5 and 50.7, in 80.3 and 80.6 against 79.9 and 79.4. All far over 5 s in both releases, the time to the Error too (22 to 45 s): MOVE-FACE-SLOWER-SECOND-WAY, next cut.
-- c1: the swallowed chamfer's test and all other Move and Delete face tests green; only distance_one red, on the code before the pedal fix, as expected.
-- **Mirror 1 of c2-genesis-trunk-hanger is probably no fault:** the "line that became a B-spline" is a curve on a face (2D), not an edge, and in the dumps before and after (core-scratch/mir) one edge only lists its two such curves the other way round; every edge has the same kinds and ranges. p2's comparison must confirm it (it must come out as "flags").
-- **Plane sections: cause proven.** A plane 0.05 to 0.19 micrometres off a corner made OCCT's section widen the part's own tolerances (1e-7 to 2.9e-7 on a box); with NonDestructive nothing changes. Branch origin/parked/core-sections bb6227d88c (one commit on main, with a test), bool told; needs c2's test, bool's gate, then its own land.
+## Speed: Move face within 5 s to its result or Error (lead 12:55), parked/core-mfspeed 3123054c15 (worktree core-mface)
+- c2-config-parts-screws, profiled here on v0.4.116 (this machine is slower and busy: 55, over 110 and 86 s): the cone (0, -1.5934, 3.9472) in 3 spends 54 of 55 s in OCCT's offset, which crosses every pair of faces anew and comes back invalid; the same cone 0.1 out isn't an Error: 55 s of offset thrown away, then the slabs' Boolean makes it in 0.1 s. The thread flank (0.0003, -0.0324, -4.1122) out 1: 21 s of slab Booleans, then the offset until its 30 s of CPU are over.
+- scissor-lift (core-scratch/mfo/moveface-404ddb.noshape) Studio 2d82a0 Move face 5, 5.0 s: OCCT's offset twice, 3.5 s.
+- Fix written, not compiled: `offset_within` and `offset_by_booleans` in direct.rs under k::with_work (steps, the same on every machine). OFFSET_WORK and SLAB_WORK stand at 100 million, so nothing stops yet. m1 prints the steps of all 844 faces at 0.1, 1 and 3 mm and of every document (ymini core-keep/mfw/play-*.json, docs.json) with both ways' reasons: set the limits well above the most any good result takes, and check what running the pairs one after the other costs.
+- Local tools: core-scratch/scr (prof.py one face, regen1.py one document, of.cpp the bare offset, dump/offsetfaces-12.brep).
+- Then: don't start the second way where the first one's reason says it can't help (404ddb's Move face 2, the sprockets).
+
+## Results
+- **p2: the writes by meaning** (ymini2 core-keep/wr2/w/cmp.txt). Mirror 1 of c2-genesis-trunk-hanger is only flags: no fault. Of the rest, 28 rows only add curves on faces (harmless); tolerances or ranges change in Loft (c2-surf-intro-* Loft 1: 5e-6 lowered to 1e-7; c2-hunting-knife, c2-surfaces-lofts-projected), Fill, Split part, Unfold, Ruled surface, Fillet (c2-impeller-loft, bracket03-mattie), Boolean 2 of c2-gamma-imported and c2-wire-clip-imported, Thicken of c2-surf-workshop-singulariti (fixed by the copies), the four sketches (fixed by core-sections), and one edge's range in three extrudes and a sweep.
+- **Loft's cause:** `natural_loft` sets every edge's tolerance anew, its sections' too, which are the part's own edges. parked/core-copies2 (on the copies): Loft and Fill work on their own copies, three small Booleans leave their input alone; g++-13 compiled boolean.cpp and features.cpp, nothing run. Causes of Split part, Unfold, Ruled surface, Fillet, Boolean 2 still open. For MOVE-FACE-SESSION's ticket.
+- To look at before the session fix lands: a body on its own copy shares no face with the one before, so the display meshes all its faces again after a Move face (regen/display.rs goes by the shared face); measure it on a big part. What a feature lights goes by the surface, so that is unchanged by reading (context.rs note_changes).
+- The slow Move faces alone in turns, v0.4.116 against v0.4.117: no slower. c1: the swallowed chamfer's test and all other Move and Delete face tests green.
+- Plane sections: cause proven, parked/core-sections bb6227d88c. bool gates it after H, 0048 and E, not for the 05:00 cut; it waits for c2 and for my feature_times.py over every document against main (not set up yet; ymini).
 
 ## For the 05:00 cut of 12-27, queued by 23:00 (each from its own branch point, in this order)
 1. d2a795fea4 session fix. a1 proved it on ymini: c2-housing-draft's second Move face is an Error on main and Ok with it, 40 faces, 1291.254 mm3, as in a fresh session. Waits for y1.
 2. 2c7d23ea36 rail fix (sha to lead and qa). Waits for y1.
-3. The copies for Offset face, Offset surface, Thicken: c267b1862c + f7677e75b6 + 0e25ab4c1b, to squash. Not run yet: o1, then parity, shapes, times. g++-13 compiled.
+3. (after 4.) The copies for Offset face, Offset surface, Thicken: c267b1862c + f7677e75b6 + 0e25ab4c1b, to squash. Not run yet: o1, then parity, shapes, times. g++-13 compiled.
 4. Swallowed chamfer e982fef01c (parked/core-swallow). c1 green; left: core-segv-1226's slanted plane, mfblock.py cham, parity, shapes, times.
 Not for that cut: 6134e8ada2 (pedal, c2 runs it), parked/core-sections (sections and Enclose, needs bool's gate, not run), 9584de4fb5 (Extrude 51's slits, parked/core-e51, needs .e1.sh on a Mac), core-jumps 607a87ac7f.
-
-## Operations that write into the part they start from
-p1 on 195 documents, 260 writes: 66 only a flag (harmless), 17 real without added curves, 177 where the text got longer: curves on faces added, whether tolerances changed too isn't known until p2.
-- Real: tolerances raised by Fill (c2-genesis-trunk-hanger, c2-surf-intro-fill), Split part (c2-hunting-knife, c2-surf-workshop-britatap), Unfold (c2-cov-sm-unfold-refold), Fillet (c2-impeller-loft Fillet Bohrung), a sketch (four c2-surf-intro-*); edge ranges in the last digits by extrude and sweep (c2-impeller-loft, cli-suppress-stall, c2-config-parts-nuts); a line made a B-spline by Mirror 1 of c2-genesis-trunk-hanger. Causes of Fill, Split, Unfold, Fillet, Mirror, the ranges: not found.
-- Found by reading: Thicken's simple offset puts its walls' curves on the sheet's own edges (BRepOffset_MakeSimpleOffset.cxx:631), fixed in 0e25ab4c1b; section_plane (likely the four sketches), section caps, the section by a plane at boolean.cpp:17190 and Enclose run without NonDestructive, fixed in 03a04fe7bd. Extrude, Loft, Sweep of a part's face build on its edges, so likely add curves there; the fuse at boolean.cpp:10887 and four Defeaturings in features.cpp aren't checked.
 
 ## Move face
 - **On main since 11:02 as 7fd7f7a8 (= 848eac7f); qa: all four of the lead's rules hold.** scissor-lift 404ddb's Move face 2 at 10.2 s (main before 5.0 s) is accepted for this cut only.
@@ -38,10 +41,6 @@ p1 on 195 documents, 260 writes: 66 only a flag (harmless), 17 real without adde
 
 ## In order (lead 11:00)
 1. The above. 2. Extrude 51, the pedal, core-jumps, the blade. vibe2: no runs of mine today but the land queue. One ticket on each Mac; 3 worktrees: core-mface, core-sess, core-wintest (goes when landed).
-
-## T2 blend_corpus_replay: explained, recorded again
-- With the neck cut off (necks_cut in features.cpp) the two 8-edge bodies come out as recorded. The 21-edge body's 0.017 mm3 is the measuring: v0.4.43's body and today's have the same mesh volume to 1e-4 mm3. The three .txt are replaced here (core-scratch/blend-corpus) and on vibe2 (~/keep/lead/blend-corpus); the old ones: blend-corpus-pre1226 beside it and vibe2 ~/keep/core. **Recorded on spark (ARM): look at the next nightly.**
-- 3b61446886 (core-mf3): a corpus test fails when its variable is set and the corpus is missing. The nightly doesn't set NOSHAPE_BOOL_CORPUS, NOSHAPE_MEASURE_CORPUS or SHELL_CORPUS, so brep_corpus_replay, measure_corpus_replay and shell_corpus_probe still pass there without a case.
 
 ## Extrude 51 and the pedal: origin/parked/core-e51 (worktree removed 11:00, its scripts in core-scratch/e51tree)
 - cedb418673 is the slit fix with its two tests (from parked/core-mface; a WIP title to reword). Before: 173 faces and 506 edges for live's 257 and 758, 42 teeth without one lens-shaped notch each; skasm's sketch slip or too much merging.
