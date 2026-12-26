@@ -2189,7 +2189,7 @@ impl StartView {
     fn render_strip(&self, cx: &mut Context<Self>) -> AnyElement {
         let btn = |id: &'static str, icon: &'static str, tip: &'static str, panel: DocPanel, cx: &mut Context<Self>| {
             let on = self.panel == Some(panel);
-            crate::ui::rail_button(id, icon, on, false, cx).map(|d| crate::ui_script::mark(d, move || format!("button:{tip}"))).tooltip(crate::ui::tooltip(tip)).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.toggle_panel(panel, cx)))
+            crate::ui::rail_button(id, icon, on, false, cx).map(|d| crate::ui_script::mark(d, move || format!("button:{tip}"))).map(|d| crate::ui::with_side_bar_tip(d, tip, noshape_ui::TipBar::Strip)).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.toggle_panel(panel, cx)))
         };
         v_flex()
             .w(px(40.))
@@ -2701,8 +2701,8 @@ impl StartView {
                 .joined()
                 .gap(px(3.))
                 .justify_end()
-                .child(div().id("props-undo-w").when(!changed_any, |d| d.opacity(0.25)).map(|d| crate::ui_script::mark(d, || "button:Properties › Undo".into())).child(crate::ui::icon_button("props-undo", "undo", 30., false, cx)).on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.props_undo(false, window, cx))))
-                .child(div().id("props-redo-w").when(!can_redo, |d| d.opacity(0.25)).map(|d| crate::ui_script::mark(d, || "button:Properties › Redo".into())).child(crate::ui::icon_button("props-redo", "redo", 30., false, cx)).on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.props_undo(true, window, cx))))
+                .child(div().id("props-undo-w").when(!changed_any, |d| d.opacity(noshape_ui::faded(0.25))).map(|d| crate::ui_script::mark(d, || "button:Properties › Undo".into())).child(crate::ui::icon_button("props-undo", "undo", 30., false, cx)).on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.props_undo(false, window, cx))))
+                .child(div().id("props-redo-w").when(!can_redo, |d| d.opacity(noshape_ui::faded(0.25))).map(|d| crate::ui_script::mark(d, || "button:Properties › Redo".into())).child(crate::ui::icon_button("props-redo", "redo", 30., false, cx)).on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.props_undo(true, window, cx))))
                 .child(os::primary_button("props-apply", "Apply").map(|d| crate::ui_script::mark(d, || "button:Properties › Apply".into())).map(|b| noshape_ui::off_button(b, !changed, 0.5)).on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
                     if changed {
                         this.apply_props(window, cx);
@@ -3001,7 +3001,7 @@ impl StartView {
                 // dropdown, 20 px `#555` icons 20 px in, 14 px `#555` text
                 // 48 px in; 150 px wide with 29.5 px rows.
                 let (v1, v2, v3, v4) = (view.clone(), view.clone(), view.clone(), view.clone());
-                let item = |g: &'static [u8], label: &'static str| OsMenuItem::new(label).icon(os::glyph(g, 20., rgb(0x555555)));
+                let item = |g: &'static [u8], label: &'static str| os::page_item(OsMenuItem::new(label), g, 20., rgb(0x555555));
                 menu.dropdown().min_width(150.).row_height(29.5).text_inset(48.).item(item(os::GLYPH_DOCUMENT, "Document…").on_click(move |_, window, cx| v1.update(cx, |t, cx| t.new_document(window, cx))))
                     .item(item(os::GLYPH_FOLDER, "Folder…").on_click(move |_, window, cx| v2.update(cx, |t, cx| t.new_folder(window, cx))))
                     .separator()
@@ -3301,7 +3301,7 @@ impl StartView {
                     .when(hovered && trashable, |d| {
                         let (f, name) = (f.clone(), name.clone());
                         d.child(
-                            h_flex().flex_none().h(px(28.)).px(px(6.)).rounded(px(14.)).bg(rgb(0xffffff)).child(
+                            h_flex().flex_none().h(px(28.)).px(px(6.)).rounded(px(14.)).bg(rgb(0xffffff)).map(noshape_ui::start_tile_tools).child(
                                 div()
                                     .id("folder-trash")
                                     .debug_selector(|| "folder-trash".into())
@@ -3958,7 +3958,7 @@ impl StartView {
                                 let name = c.label();
                                 crate::ui_script::mark(d, move || format!("col_grip:{name}"))
                             })
-                            .opacity(0.7)
+                            .opacity(noshape_ui::muted(0.7))
                             .cursor_grab()
                             .child(os::page_icon(os::GLYPH_GRIP, 16., pal.text, cx))
                             .on_drag(ColDrag(i, c.label().into()), |d, _, _, cx| cx.new(|_| d.clone())),
