@@ -3807,6 +3807,42 @@ fn a_pane_of_the_strip_darkens_the_part_and_closed_lights_it_at_the_first_move(c
     }
 }
 
+/// A triad arrow pressed as soon as it lights, the frame it lit in still being picked: the arrow is dragged, not the part
+/// (the_triads_x_arrow_drags_as_live, red on the land server 12-25).
+#[gpui::test]
+fn a_triad_arrow_pressed_while_its_frame_is_picked_again_drags(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    let (window, view, ..) = part_2_picked_as_live(cx, "triad-press-unsettled");
+    let handle = crate::assembly_scene::ManipHandle::Axis(0);
+    let from = cx.update(|cx| view.read(cx).viewport.read(cx).project(view.read(cx).manipulator(cx).expect("a triad").origin).unwrap()) + DVec2::new(50.2, 14.5);
+    move_to(cx, window, &view, from);
+    wait_until(cx, window, &view, |v, _| v.manip_hover == Some(handle));
+    let t = std::time::Instant::now();
+    let asked_again = |cx: &mut TestAppContext| {
+        cx.update(|cx| {
+            let vp = view.read(cx).viewport.read(cx);
+            !vp.hover_settled() && vp.pick_under_pointer().is_none()
+        })
+    };
+    for turn in 0.. {
+        if asked_again(cx) || !waiting(t) {
+            break;
+        }
+        cx.update(|cx| {
+            view.read(cx).gpu.deliver_frames();
+            if turn % 20 == 0 {
+                view.update(cx, |v, cx| v.refresh_scene(true, cx));
+            }
+        });
+        draw(cx, window);
+        cx.executor().advance_clock(std::time::Duration::from_millis(20));
+        std::thread::sleep(std::time::Duration::from_millis(10));
+    }
+    let down = at_window(cx, &view, from);
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_down(down, MouseButton::Left, Modifiers::default());
+    assert_eq!(cx.update(|cx| view.read(cx).drag.as_ref().and_then(|d| d.handle)), Some(handle), "the arrow is held");
+}
+
 /// Live2 hm1225-nohover-a and -b: a press right after a jump of the pointer takes what lies there, never what was lit
 /// before: the part under it is dragged, a mate dialog's connector is the one a hovered click there picks.
 #[gpui::test]
