@@ -2806,7 +2806,7 @@ impl FeatureDialog {
             .child(
                 noshape_ui::narrow_header()
                     .child(div().flex_1().child("Create variable"))
-                    .child(div().id("cv-ok").map(|d| crate::ui_script::mark(d, || "button:cv-ok".into())).map(|d| noshape_ui::accept_box(d, blocked, false)).cursor_pointer().child(noshape_ui::accept_sign(crate::ui::glyph("check", 16., gpui_kit::rgb_static(0xffffff)))).on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.commit_create_variable(window, cx))))
+                    .child(div().id("cv-ok").map(|d| crate::ui_script::mark(d, || "button:cv-ok".into())).map(|d| noshape_ui::accept_box(d, blocked, false)).cursor_pointer().child(noshape_ui::accept_sign(crate::ui::glyph("check", 16., noshape_ui::role::text_on_accent()))).on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.commit_create_variable(window, cx))))
                     .child(div().id("cv-cancel").map(|d| crate::ui_script::mark(d, || "button:cv-cancel".into())).map(|d| noshape_ui::cancel_box(d, false)).cursor_pointer().child(noshape_ui::cancel_sign(crate::ui::glyph("close", 14., noshape_ui::role::text_refused()))).on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.cancel_create_variable(window, cx)))),
             )
             .child(target)
@@ -3691,7 +3691,7 @@ impl FeatureDialog {
                         .id(SharedString::from(sel.clone()))
                         .debug_selector(move || sel)
                         .flex_1()
-                        .h(px(29.))
+                        .h(noshape_ui::item_height(29.))
                         .flex()
                         .items_center()
                         .justify_center()
@@ -4657,7 +4657,7 @@ impl FeatureDialog {
                             .top_0()
                             .right(noshape_ui::spaced(4.))
                             .w(noshape_ui::text_width(34.))
-                            .h(px(24.))
+                            .h(noshape_ui::item_height(24.))
                             .pt(noshape_ui::spaced(4.))
                             .flex()
                             .justify_center()

@@ -422,7 +422,7 @@ impl PartStudioView {
                     .flex()
                     .items_center()
                     .justify_center()
-                    .when(patterns, |d| d.child(Icon::new(IconName::Check).with_size(noshape_ui::glyph_step(10.)).text_color(noshape_ui::check_ink(gpui_kit::rgb_static(0xffffff)))))
+                    .when(patterns, |d| d.child(Icon::new(IconName::Check).with_size(noshape_ui::glyph_step(10.)).text_color(noshape_ui::check_ink(noshape_ui::role::text_on_accent()))))
                     .map(|d| noshape_ui::check_frame(d, patterns)),
             )
             .child(div().text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_secondary()).child("Select patterns"))

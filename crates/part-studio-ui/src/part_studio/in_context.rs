@@ -285,7 +285,7 @@ impl PartStudioView {
                         .border_1()
                         .border_color(if on { noshape_ui::role::accent_fill() } else { noshape_ui::role::text_quiet() })
                         .bg(if on { noshape_ui::role::accent_fill() } else { noshape_ui::role::surface_panel() })
-                        .when(on, |d| d.child(Icon::new(IconName::Check).size(noshape_ui::length::glyph_xs()).text_color(noshape_ui::check_ink(gpui_kit::rgb_static(0xffffff)))))
+                        .when(on, |d| d.child(Icon::new(IconName::Check).size(noshape_ui::length::glyph_xs()).text_color(noshape_ui::check_ink(noshape_ui::role::text_on_accent()))))
                         .map(|d| noshape_ui::check_frame(d, on)),
                 )
                 .child(div().text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_secondary()).child(label))
