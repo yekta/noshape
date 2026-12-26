@@ -6215,3 +6215,23 @@ in focus / dialog steps and gave no line on green: not compared.
 - Cleanup left: skasm-mac's copy on spark after tktip; worktrees skasm-land and skasm-nx with their copies after landing; vibe2's app-nx after the replays.
 
 (Older states, 12-22 17:05 to 12-23 01:50: the end of docs/handoff/archive/skasm.md.)
+
+**State 12-26 00:21.** Lead's order after the compaction: tilted-view clicks (done), then the
+differing takes, largest first, and live2's lost click after a held drag; b9 is queued when b8 is on main and its two runs are green.
+- **b8** (skasm-edgemid 3ea1f74c): its batch of 4 was red (00:18, no log kept), split; now with psui-uf3 in 1226-001856.
+- **Correction to every "N takes match" so far:** 1,287 of the 4,086 takes STOP early in the player and still count as match; 36,556 of 207,362 sketch states
+  (18 %) were never compared (stop.lst; b10q.res says "stopped at step"). Main stops: Extrude, a sketch opened again, Variable, the Text dialog, Construction.
+  **player_new.rs** (/root/tmp/skasm, not in the worktree) teaches the player those: `between` and `in_text` in take_player_tests.rs. Units skasm-pp (builds it on
+  spark, pp.txt), skasm-pqa (49 of the stopped takes -> ppa.log, ppa.res). When it plays: commit on b10's successor, play all of stop.lst (pq.sh LIST OUT).
+- **b10** (81a7ed37ea now; the level pull didn't compile before, a borrow): solver 359 tests green on spark. Unit skasm-b13 (vibe2) runs dbe (9 + 2 takes), b12v
+  (sketch, scene, take test), b12t (with / without each rule). Uncommitted in skasm-edgemid: a solver test for the next line.
+- **ea167-drag-top s30 (real, new):** an elliptical arc's end on its short axis, pulled along it, doesn't move in ours; live changes that radius. Test
+  `an_elliptical_arcs_end_on_an_axis_drags_that_radius` (constraints_more.rs), unit skasm-ella2 (spark, ella2.txt): tells solver from pick.
+- **How long a crossed thing stays awake (real, 6 takes):** hm1217-dimreach-c1 t1/t2 s73 (HORIZONTAL with a circle crossed three circles ago; ours keeps the last 10,
+  no recording behind that number) and hm1219-unwake2-chain2/-chain3 (a rest on an empty spot forgets the point the tool started on). Units skasm-wx, -wx2 (ymini):
+  variants n3, n5, n7, rim, estart over 1,184 takes -> wx2.log. Take the one that is worse nowhere, else list.
+- **Explained, no fix:** hm1224-rare-poly matches since b7; rim592 s68 is TANGENT to Sketch 1's line drawn on (r 4.2111 to four digits; the player shows no other sketch:
+  app replay); tc586-rim-tangent-circle-arc s31 the same kind; sp154-equal-arcs: one drawing, 28 least-change variants miss it, not fitted.
+- **DRAG-HOLD-CLICK again:** live2's 00:16 rule (a drag still within 10 px after 0.5 s loses the next click, = the box's rule, `click_after_long_press`) contradicts
+  hm1225-draghold's wait-600 and px-6..10; five cells asked (relay). One line at `Some(DragState::Geometry`, sketch_mode.rs ~8645, once that is in.
+

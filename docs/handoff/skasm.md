@@ -1,25 +1,36 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-26 01:52 UTC. Read docs/DECISIONS.md first; history is in docs/handoff/archive/skasm.md (read it only
+Updated 2026-12-26 02:15 UTC. Read docs/DECISIONS.md first; history is in docs/handoff/archive/skasm.md (read it only
 when a line here points there).
 
 ## Now
 
-**State 12-26 01:52 (read this first).** Lead's order: b9 lands with psui's fix, then b10, then the takes that stop early.
-- **b8, b9:** b8 failed alone on psui's triad fault (the_triads_ball_snaps_over_a_face...); not requeued, it rides in b9. b9 = 6d1549da00, in batch 1226-013249-3011882 (vibe2 ~/land/daemon.log).
-  Landed: one line for qa on what changed, tick the tickets, tell psui about b8's jump test. Red: look only whether the test is one of mine.
-- **skasm-next = agent/skasm-b11, 64da0123f4:** b9 + b10's five commits + other sketches' circles and arcs by place (tc586 s31, s53). A later land job from it must contain b9 (it does).
-- **skasm-edgemid is gone** (here, vibe2, spark); its ymini and ymini2 copies go when skasm-wx and skasm-pm end.
-- **Spark is the release's until about 02:45.** b10's checks (b14.sh -> b12v.txt, b12t.txt) and the 74 app replays (apprl.sh -> appr.log) were taken off; unit skasm-late starts both at 02:50
-  (`touch /root/tmp/skasm/spark.hold` holds them). Done: solver 79 + 281 pass. Open: the take test, each rule taken out.
-- **Wake variants (skasm-wx on ymini, then ymini is qa's):** against base over 1,184 takes: keeping 3 crossed things 2 better, 1 worse; 5: 2 better, 0 worse; 7: no change. rim and estart come in wx-*.res; 5 unless one of them is better.
-  Change and test ready: `python3 /root/tmp/skasm/wake/apply.py 5` in the worktree (not built; the test must fail with 10).
-- **Lost click (LONG-PRESS):** a still press counts only over a shown plane's square. Ready: `bash /root/tmp/skasm/hold/apply.sh` in the worktree (rule, two tests; not built).
-  Waits for live2's hm1225-slowplane (the edge, planes hidden with P); then -slowface (a part's face) and -slowcreep (drags that creep from the start).
-- **Player** (player_new.rs): plays on ymini2 (unit skasm-pm, in line) -> pm-one, pm-stopa, pm-stop .res. cmpv.sh now compares here (34 s for 1,184 takes).
-- **Corner inside (live2):** with no tool, Sketch fillet and Sketch chamfer the corner point is taken, as ours; hm1225-corner-glyph looks at the constraint tile for CHAMFER-INSIDE-CORNER.
+**State 12-26 02:15 (read this first).** Lead's order (02:00): b9 is checked with psui's arrow fix; b10's checks and my runs on ymini2; spark is qa's until about 03:00; ymini is qa's.
+Meanwhile the next open sketch or mates tickets by priority (what a user does daily first), code and tests first. Don't end the turn while there is code to write.
+- **b9** = 6d1549da00, with look-notes and psui-undo in retest batch 1226-020553-3669343 (vibe2 ~/land/daemon.log). b8 failed alone on psui's triad fault and rides in it.
+  Landed: one line for qa on what changed for the user, tick the tickets (b8's and b9's in docs/TICKETS.md), tell psui about b8's jump test. Red: look only whether the test is one of mine.
+- **skasm-next = agent/skasm-b11, e07f80adc0, clean**, on b9, one fix per commit: b10's five (Extend on itself, tile margin press, dimension on a tile's margin, level pull, elliptical arc tests);
+  64da0123f4 other sketches' circles by place (tc586); 67570cd68e five crossed things kept, not ten (n5: 2 better, 0 worse; 3: 1 worse; 7 and rim: no change);
+  6ba76985d4 the point under the pointer at `l` is forgotten by a later rest on an empty spot (its rough form fixed hm1219-unwake2-chain2, -chain3, 4 takes; its one worse take, ev1213-sketch-hover-start-then-end-at-both-aligned, is covered by the test);
+  f745cf1dff the lost click after a slow drag, only over a shown plane's square (live2 hm1225-slowplane, 24 of 24);
+  8f1c5a358d Undo off while Animate mate is open; e07f80adc0 a drag held still by its mates adds no Undo step (both ASM-MATE-DRAG-433). **None of the last six is built or tested yet.**
+- **Running: skasm-b16** (ymini2, last of 6 in line; b16-m.sh -> b16.txt): crate tests, UI suite, assembly-ui, all 4,090 takes (sel11.lst -> skasm-keep/b16q there, drawn ones b16g), then each rule taken out: its test must fail.
+  Don't start another rb.sh to ymini2 from skasm-next before it ends (it would overwrite the copy). Then: `tar` b16q here, `bash cmpv.sh b16q`, `python3 cmpres.py b11q.res b16q.res`: 0 worse, then land.sh after b9.
+- **skasm-pm** (ymini2, in line before it): the extended player over one, stopa, stop.lst -> pm.log, pm-one/-stopa/-stop.res. It uses agents/skasm-edgemid there; delete that copy when it ends.
+- **skasm-late** puts the 103 app replays (appr.lst, now with 30 assembly and text takes: asm433-*, ex135-*, tx161-copy-paste, tx199-font-*) into spark's slot at 03:05 -> appr.log. They judge ASM-MATE-DRAG-433, EXPLODE-TRIAD-DRAG, SKETCH-TEXT-161-199.
+- **Player, next to write** in /root/tmp/skasm/player_new.rs (not in the tree; commit it there once pm agrees). Stops it doesn't handle yet, of 1,287:
+  - clicks on a model edge or face in a sketch (about 70 takes, the whole used22-* family, daily Use): add "edge", "face", "vertex" to `spot` in step(); live's `at` is there, else project the point;
+  - "the take has no camera" (91 old sketch-* takes of 11-03 to 11-21, no camera in any state, but `at` beside `sketch_point`): fit scale and centre from two such steps;
+  - "move null" (25: `rel_px` with `at`; handled in player_new) and `move` onto a sketch_point (12, tz560-trim-hover-zoom-out s53): treat as a hover without rest;
+  - Fillet, Chamfer, Revolve, Hole, Sweep between two sketches (about 50); the Font dropdown (22); menus (12); Intersect (12).
+  Recordings outside the list with sketch states: only 4, now in sel11.lst.
+- **Old tickets whose takes match now, to tick:** SKETCH-FILLET-CHAMFER-181-183 (all takes); SKETCH-CIRCLE-RADIUS-FROM-CLICKS (never an app fault). DEPTH-0750 has only drawing's drw431-dim-frame-edge left;
+  SKETCH-POLYGON-ELLIPSE-CONIC only the ellipse rim drags (listed). us189-*, us201-* and used22-* stop early: not proof yet.
+- **live2 (relay):** still coming: hm1225-slowface (press on a part's face), -slowcreep (drags that creep from the start), hm1225-corner-glyph; asked 02:09: a long CLICK beside the square, and a slow box in a Part Studio beside it.
+- Scripts: cmpv.sh compares here (34 s for 1,184 takes); nomove.py = assembly drags that moved nothing; miss.py = takes outside the list; nocam.py = the takes without a camera.
+- ymini is clear of my runs but for agents/skasm-next. Tags and branches to delete after b9: skasm-b8-pre, agent/skasm-b6 to -b10.
 
-**State 12-26 00:52 (where it differs, 01:52 above holds).** Lead's order: land b9, then b10 and the tilted-view clicks (done), then the differing takes.
+**State 12-26 00:52 (where it differs, 02:15 above holds).** Lead's order: land b9, then b10 and the tilted-view clicks (done), then the differing takes.
 - **b9** (e2bd9ade67): tests green at the tip (sketch 79 + 279, scene, render, UI 1,447; b11s.txt), second full play 3,896 of 4,086, 0 worse. Queued from skasm-next at 00:51 on b8.
 - **b8** 3ea1f74c is checked alone since 00:38 (vibe2 slot 2, on psui-uf3). assembly-ui's the_triads_x_arrow_drags_as_live is psui's random red: don't chase it.
 - **b10** = a155172398 in skasm-edgemid (the two elliptical arc tests are in; they pass, so ea167-drag-top s30's fault is in the press in the view, not the solver).
@@ -28,25 +39,6 @@ when a line here points there).
 - **tc586 s31, s53 (real):** another sketch's circle isn't found by place before the hover is back, only its lines are. Patch with a test: /root/tmp/skasm/curves/curves.patch
   (unpicked_sketch_curve_snap, `sketch_rounds`), for b11, on b10, in skasm-next once b9 is queued. Not built yet; needs the full play (it touches every tool).
 - **Player with more steps** (player_new.rs): built on spark, runs on ymini2 (unit skasm-pm: one, stopa, stop.lst), psui's ticket goes first.
-
-**State 12-26 00:21.** Lead's order after the compaction: tilted-view clicks (done), then the
-differing takes, largest first, and live2's lost click after a held drag; b9 is queued when b8 is on main and its two runs are green.
-- **b8** (skasm-edgemid 3ea1f74c): its batch of 4 was red (00:18, no log kept), split; now with psui-uf3 in 1226-001856.
-- **Correction to every "N takes match" so far:** 1,287 of the 4,086 takes STOP early in the player and still count as match; 36,556 of 207,362 sketch states
-  (18 %) were never compared (stop.lst; b10q.res says "stopped at step"). Main stops: Extrude, a sketch opened again, Variable, the Text dialog, Construction.
-  **player_new.rs** (/root/tmp/skasm, not in the worktree) teaches the player those: `between` and `in_text` in take_player_tests.rs. Units skasm-pp (builds it on
-  spark, pp.txt), skasm-pqa (49 of the stopped takes -> ppa.log, ppa.res). When it plays: commit on b10's successor, play all of stop.lst (pq.sh LIST OUT).
-- **b10** (81a7ed37ea now; the level pull didn't compile before, a borrow): solver 359 tests green on spark. Unit skasm-b13 (vibe2) runs dbe (9 + 2 takes), b12v
-  (sketch, scene, take test), b12t (with / without each rule). Uncommitted in skasm-edgemid: a solver test for the next line.
-- **ea167-drag-top s30 (real, new):** an elliptical arc's end on its short axis, pulled along it, doesn't move in ours; live changes that radius. Test
-  `an_elliptical_arcs_end_on_an_axis_drags_that_radius` (constraints_more.rs), unit skasm-ella2 (spark, ella2.txt): tells solver from pick.
-- **How long a crossed thing stays awake (real, 6 takes):** hm1217-dimreach-c1 t1/t2 s73 (HORIZONTAL with a circle crossed three circles ago; ours keeps the last 10,
-  no recording behind that number) and hm1219-unwake2-chain2/-chain3 (a rest on an empty spot forgets the point the tool started on). Units skasm-wx, -wx2 (ymini):
-  variants n3, n5, n7, rim, estart over 1,184 takes -> wx2.log. Take the one that is worse nowhere, else list.
-- **Explained, no fix:** hm1224-rare-poly matches since b7; rim592 s68 is TANGENT to Sketch 1's line drawn on (r 4.2111 to four digits; the player shows no other sketch:
-  app replay); tc586-rim-tangent-circle-arc s31 the same kind; sp154-equal-arcs: one drawing, 28 least-change variants miss it, not fitted.
-- **DRAG-HOLD-CLICK again:** live2's 00:16 rule (a drag still within 10 px after 0.5 s loses the next click, = the box's rule, `click_after_long_press`) contradicts
-  hm1225-draghold's wait-600 and px-6..10; five cells asked (relay). One line at `Some(DragState::Geometry`, sketch_mode.rs ~8645, once that is in.
 
 **State 12-25 23:57.** Orders in force: b9's suite in parts where a Mac or spark has room, then queue b9 on b8; when b8 is on main tick its ticket and tell
 psui (the lead sees lands); then the tilted-view clicks (done, below). At most 40 lines per command, hand off at 180k.
