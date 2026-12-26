@@ -2873,6 +2873,7 @@ impl<'a> Translator<'a> {
             }
             if let Ok(found) = &text
                 && self.regions_area(found).is_some_and(|a| (a - want).abs() <= 1e-3 * want)
+                && !self.regions_elsewhere(k, &ids, found)
             {
                 return text;
             }
@@ -2970,6 +2971,40 @@ impl<'a> Translator<'a> {
             total += r["area"].as_f64()? * k * k;
         }
         (!ids.is_empty()).then_some(total)
+    }
+
+    /// Whether our regions `found` have another box than live's for its `ids`: a circle's other half has the same area
+    /// (asm-infento-subs' Extrude 9 took the half ring inside the block). Only a sketch along the axes has a box to
+    /// compare.
+    fn regions_elsewhere(&mut self, k: usize, ids: &[&str], found: &[String]) -> bool {
+        let grow = |b: Option<[[f64; 3]; 2]>, p: [f64; 3]| {
+            let [lo, hi] = b.unwrap_or([p, p]);
+            Some([std::array::from_fn(|i| lo[i].min(p[i])), std::array::from_fn(|i| hi[i].max(p[i]))])
+        };
+        let mut live = None;
+        for id in ids {
+            let Some([lo, hi]) = (0..=k).rev().find_map(|j| self.refs.get(&(j, id.to_string()))).and_then(|r| r.bbox) else { return false };
+            live = grow(grow(live, lo), hi);
+        }
+        let mut ours = None;
+        for id in found {
+            let Some(sketch) = id.strip_prefix("region:").and_then(|r| r.split(':').next()).map(str::to_string) else { return false };
+            let Some(g) = self.sketch_geometry(&sketch) else { return false };
+            let u = per_unit(&g["units"]);
+            let (Some(o), Some(x), Some(y)) = (f3(&g["frame"]["origin"]), f3(&g["frame"]["x"]), f3(&g["frame"]["y"])) else { return false };
+            if [x, y].iter().any(|d| d.iter().all(|c| c.abs() < 1.0 - 1e-9)) {
+                return false;
+            }
+            let Some(r) = g["regions"].as_array().and_then(|r| r.iter().find(|r| r["id"] == id.as_str())) else { return false };
+            for corner in ["min", "max"] {
+                let c = &r["bounds"][corner];
+                let (Some(cx), Some(cy)) = (c[0].as_f64(), c[1].as_f64()) else { return false };
+                ours = grow(ours, std::array::from_fn(|i| (o[i] + x[i] * cx + y[i] * cy) * u));
+            }
+        }
+        let (Some(live), Some(ours)) = (live, ours) else { return false };
+        let size = (0..3).map(|i| live[1][i] - live[0][i]).fold(0.0, f64::max);
+        (0..2).any(|e| (0..3).any(|i| (live[e][i] - ours[e][i]).abs() > 0.1 * size))
     }
 
     /// Whether a query's text names sketch curves its sketch doesn't have (written when the sketch held others: c2-duct-

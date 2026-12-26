@@ -6098,6 +6098,32 @@ fn a_region_named_with_the_lines_touching_it() {
     assert_eq!((r.matching, r.compared), (2, 2), "first difference: {:?}; untranslated: {:?}", r.first, r.untranslated);
 }
 
+/// A half ring whose text fits both halves of its circles is the one at live's place (asm-infento-subs' Extrude 9: the
+/// half inside the block was taken, its area the same, so the bearing block came out 16.8 cm³ too small).
+#[test]
+fn a_half_ring_is_the_half_at_lives_place() {
+    let sketch = "FTJqClctlslwXHL_4";
+    let packed = "&1da$eJxlUNtygjAQ/Zntow5BEH1ECBrlopu0o08OkkzNVAUBa+3XN2rtONOnzWbPZc++jFxYnFR9SVxObJC6yfcb/X7KW10ewrzNfZLY/yfiUik+AJHNszgbr8xTHVrdatX4xLcDK+nzDUhV608lo7rcmx+X53fQ5Uoe5UD/Gu4ADcfUULa6acv68isfIPUFy1IzKCtV35yZHNnApE84Id0+RGJ6DHZFu2t25+UkXjtnXaus4kM4XlPdhCTwGRXBZE1TwcSKK2g+VFts7wswyQv43mYsjqbJwhlEaF0zI0Ebe4806Nyqiy720cMBDnGDBUpUvOgScGeMfaV2vC39VwuJ9ZDgLmQYUjS1rM05QgvdwON9eKMo6PKuFBQmTEd2PdD7qtaHFguzPkuF4dFAhB3y5EqMLfeAJXM0CCTqJuhA5Af0CYJ27wfSB5VG";
+    let entities = json!([
+        segment("5KIIxN2LhoAU.0", (0.036, -0.02), (0.036, 0.02)),
+        circle("SIX3lQtSob0p", 0.02, (0.036, 0.0)),
+        circle("1E6BtxqIs3qV", 0.004, (0.036, 0.0)),
+        circle("zhOILFJMQ48F", 0.0115, (0.036, 0.0)),
+    ]);
+    let region = json!({ "btType": "BTMIndividualQuery-138", "deterministicIds": ["J1G"], "queryString": format!("query=qCompressed(1.0,\"{packed}\",id);") });
+    let (big, small) = (0.02f64, 0.0115f64);
+    let area = std::f64::consts::FRAC_PI_2 * (big * big - small * small);
+    let off = 2.0 * (big.powi(3) - small.powi(3)) / (3.0 * area);
+    for side in [1.0, -1.0] {
+        let (lo, hi) = (f64::min(0.036, 0.036 + side * big), f64::max(0.036, 0.036 + side * big));
+        let part = json!({ "name": "Part 1", "bodyType": "SOLID", "faces": 6, "edges": 12, "vertices": 8, "volume": area * 0.01, "centroid": [0.036 + side * off, 0.0, 0.005] });
+        let (features, live) = one_extrude(sketch, entities.clone(), region.clone(), part);
+        let refs = json!({ "index": 1, "id": "J1G", "kind": "SKETCH_REGION", "bodyType": "SKETCH", "area": area, "point": [0.036 + side * 0.01, 0.0, 0.0], "box": [[lo, -0.02, 0.0], [hi, 0.02, 0.0]] }).to_string();
+        let r = run_model(&format!("half-ring{side}"), &features, &live, &refs);
+        assert_eq!((r.matching, r.compared), (2, 2), "{side}: first difference: {:?}; untranslated: {:?}", r.first, r.untranslated);
+    }
+}
+
 /// Live asm-infento-subs 1dc32b's Extrude 3: a packed region query naming one circle, its number the region's side of it:
 /// 1 the disc inside (with a hole in it), -1 the ring round it.
 #[test]
