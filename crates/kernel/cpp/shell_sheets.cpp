@@ -3326,6 +3326,15 @@ void mark_dead(std::vector<Kept>& kept, const std::vector<TopoDS_Shape>& removed
     walls.push_back(K.face);
   for (const TopoDS_Shape& f : removed)
     away.push_back(TopoDS::Face(f));
+  // (The space around a part, for an outward Shell: removed faces of a box far from every kept one, all open between.)
+  Bnd_Box hull;
+  for (const TopoDS_Face& f : walls)
+    BRepBndLib::Add(f, hull, false);
+  const bool around = !hull.IsVoid() && std::any_of(away.begin(), away.end(), [&](const TopoDS_Face& f) {
+    Bnd_Box b;
+    BRepBndLib::Add(f, b, false);
+    return !b.IsVoid() && b.Distance(hull) > 6 * t;
+  });
   const auto on_walls = net(walls);
   lap("net");
   struct Off
@@ -3414,18 +3423,49 @@ void mark_dead(std::vector<Kept>& kept, const std::vector<TopoDS_Shape>& removed
     for (size_t i = 0; i < clear.size(); ++i)
       if (starts[i])
         next.push_back((int)i);
+    const bool none = next.empty();
     dead = kept.size();
     for (Kept& K : kept)
       K.dead = true;
     lap("starts");
     // (A point reached leaves its cube: none is asked about twice; done once every face is reached.)
-    while (!next.empty() && dead > 0)
+    const auto flood = [&] {
+      while (!next.empty() && dead > 0)
+      {
+        const size_t i = (size_t)next.back();
+        next.pop_back();
+        if (const size_t k = clear[i].face; k < kept.size() && kept[k].dead)
+          kept[k].dead = false, --dead;
+        sides.move_near((int)i, next);
+      }
+    };
+    flood();
+    // (In the space around a part, or where every wall runs tangent into the opening, a wall's offset is nowhere near it: a
+    // point that sees out along an axis is open too, 40 of each face's asked.)
+    if ((around || none) && dead > 0)
     {
-      const size_t i = (size_t)next.back();
-      next.pop_back();
-      if (const size_t k = clear[i].face; k < kept.size() && kept[k].dead)
-        kept[k].dead = false, --dead;
-      sides.move_near((int)i, next);
+      const gp_XYZ lo = hull.CornerMin().XYZ(), hi = hull.CornerMax().XYZ();
+      const auto   sees_out = [&](const gp_Pnt& from) {
+        for (int way = 0; way < 6; ++way)
+        {
+          gp_XYZ       p = from.XYZ();
+          const int    c = way / 2 + 1;
+          const double d = way % 2 ? t : -t;
+          while (p.Coord(c) > lo.Coord(c) - t && p.Coord(c) < hi.Coord(c) + t && !faces.any(gp_Pnt(p)))
+            p.SetCoord(c, p.Coord(c) + d);
+          if (p.Coord(c) <= lo.Coord(c) - t || p.Coord(c) >= hi.Coord(c) + t)
+            return true;
+        }
+        return false;
+      };
+      std::vector<std::vector<int>> of(kept.size());
+      for (size_t i = 0; i < clear.size(); ++i)
+        if (clear[i].face < kept.size())
+          of[clear[i].face].push_back((int)i);
+      for (size_t k = 0; k < kept.size() && dead > 0; ++k)
+        for (size_t m = 0; m < 40 && m < of[k].size() && kept[k].dead; ++m)
+          if (const int i = of[k][of[k].size() * m / std::min<size_t>(40, of[k].size())]; sees_out(clear[(size_t)i].p))
+            next.push_back(i), flood();
     }
     lap("reached");
     if (dead == 0 || &more != &asked[0])
