@@ -4497,10 +4497,12 @@ impl PartStudioView {
             .filter_map(|(v, r)| {
                 let at = DVec3::new(f64::from(v[0]), f64::from(v[1]), f64::from(v[2]));
                 let on = vp.project(at).filter(|on| crate::viewport::in_vertex_square(position, *on, 1.0))?;
-                self.seen_at(at, vp).then(|| (on.distance(position), r))
+                let depth = (at - vp.camera.eye()).dot(vp.camera.forward());
+                self.seen_at(at, vp).then(|| (on.distance(position), depth, r))
             })
-            .min_by(|a, b| a.0.total_cmp(&b.0))
-            .map(|x| x.1.clone())
+            // (Of corners at one place on screen the front one, as the hover's pick.)
+            .reduce(|best, c| if c.0 < best.0 - 0.15 || (c.0 <= best.0 + 0.15 && c.1 < best.1) { c } else { best })
+            .map(|x| x.2.clone())
     }
 
     /// The nearest curve of another shown sketch within an edge's reach of `position`, nothing in front of it.
@@ -4557,7 +4559,7 @@ impl PartStudioView {
         // Of the edges there, the nearest on screen (live ev1213-face-sketch-line-start-2p5-off-model-corner: the top
         // edge 3.6 px away, not the side 4.9 px away); of edges as near (meeting at a corner), the one running most
         // nearly across the screen (live sketch-tools-1123 use-convert: on the origin's corner the edge along x; the
-        // upright edge, seen end on, drew nothing: qa SKT-USE-HOVER).
+        // upright edge, seen end on, drew nothing: qa SKT-USE-HOVER). The front one of two behind each other (nearest first).
         let measure = |r: &Reference| -> Option<(f64, f64)> {
             let pl = self.display.bodies.iter().find_map(|b| b.edge_refs.iter().position(|e| e == r).and_then(|i| b.mesh.edges.get(i)))?;
             let pts: Vec<DVec2> = pl.iter().filter_map(|q| vp.project(DVec3::new(f64::from(q[0]), f64::from(q[1]), f64::from(q[2])))).collect();
@@ -4577,7 +4579,7 @@ impl PartStudioView {
         hits.into_iter()
             .filter(|h| h.depth <= first + tol * 2.0 && matches!(h.reference, Reference::Edge(_)))
             .filter_map(|h| Some((measure(&h.reference)?, h.reference)))
-            .reduce(|best, c| if c.0.0 < best.0.0 - 1.0 || (c.0.0 <= best.0.0 + 1.0 && c.0.1 > best.0.1) { c } else { best })
+            .reduce(|best, c| if c.0.0 < best.0.0 - 1.0 || (c.0.0 <= best.0.0 + 1.0 && c.0.1 > best.0.1 + 1e-3) { c } else { best })
             .map(|(_, r)| r)
     }
 

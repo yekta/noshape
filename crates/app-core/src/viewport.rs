@@ -103,9 +103,55 @@ impl PickRules {
             _ => (self.edge)(id, local, square, &project),
         };
         let id = b.pick_reaching_exact(at, self.reach, |id| (self.class)(id), |id| (self.body)(id), prio, exact)?;
+        let id = self.front(id, b, at, local, square, &prio);
         // An edge drawn over an earlier part's twin gives that part's, when it may be picked.
         let twin = (self.same)(id);
         Some(if twin != id && prio(twin) != i32::MIN { twin } else { id })
+    }
+
+    /// Of `id` and the edges (or vertices) drawn at its place on screen, one behind the other, the front one: rounding
+    /// alone puts one of them nearer the pointer or gives it a pixel (live2 hm1224-edgemid2 s487: a block seen square on,
+    /// its front edge's middle, never the hidden edge's).
+    fn front(&self, id: u32, b: &PickBuffer, at: (i32, i32), local: DVec2, square: (DVec2, f64), prio: &impl Fn(u32) -> i32) -> u32 {
+        const SAME_PLACE_PX: f64 = 0.15;
+        use noshape_render::PickClass;
+        let class = (self.class)(id);
+        if !matches!(class, PickClass::Edge | PickClass::Vertex | PickClass::Point) {
+            return id;
+        }
+        let project = |p: DVec3| self.camera.project(p, self.size, self.radius);
+        let depth = |p: DVec3| (p - self.camera.eye()).dot(self.camera.forward());
+        // Where it is on screen nearest the pointer, which way it runs there, and how deep.
+        let place = |id: u32| -> Option<(DVec2, DVec2, f64)> {
+            if class != PickClass::Edge {
+                let p = (self.point)(id)?;
+                return Some((project(p)?, DVec2::X, depth(p)));
+            }
+            let line = std::cell::RefCell::new(Vec::new());
+            (self.edge)(id, local, square, &|p| {
+                let q = project(p)?;
+                line.borrow_mut().push((p, q));
+                Some(q)
+            })?;
+            let line = line.into_inner();
+            let near = line.windows(2).filter_map(|w| {
+                let ((a, qa), (b, qb)) = (w[0], w[1]);
+                let along = qb - qa;
+                let t = ((local - qa).dot(along) / along.length_squared().max(1e-12)).clamp(0.0, 1.0);
+                Some((qa + along * t, along.try_normalize()?, depth(a.lerp(b, t))))
+            });
+            near.min_by(|a, b| a.0.distance(local).total_cmp(&b.0.distance(local)))
+        };
+        let Some((spot, way, own)) = place(id) else { return id };
+        let r = i64::from(self.reach.0) + 1;
+        let (x, y) = (i64::from(at.0), i64::from(at.1));
+        b.ids_in(x - r, y - r, x + r + 1, y + r + 1)
+            .into_iter()
+            .filter(|&o| o != id && (self.class)(o) == class && prio(o) == prio(id))
+            .filter_map(|o| place(o).map(|p| (o, p)))
+            .filter(|(_, (q, along, deep))| q.distance(spot) <= SAME_PLACE_PX && along.dot(way).abs() > 0.9999 && *deep < own - 1e-6 * self.radius)
+            .min_by(|a, b| a.1.2.total_cmp(&b.1.2))
+            .map_or(id, |o| o.0)
     }
 }
 
@@ -4205,5 +4251,56 @@ mod press_tests {
         // and 2.5 CSS px is past the menu's travel.
         assert!(press_becomes_drag(MouseButton::Left, 1.5, 2.0, ms(150), false));
         assert!(!right_release_opens_menu(2.5, 2.0, ms(200)));
+    }
+}
+
+#[cfg(test)]
+mod front_pick_tests {
+    use super::*;
+
+    /// Live2 hm1224-edgemid2 s487: two edges (or corners) of a block seen square on, one behind the other: whichever a
+    /// pixel or the rounding favours, the pick is the front one; an edge that only crosses there keeps its own.
+    #[::core::prelude::v1::test]
+    fn of_edges_one_behind_the_other_the_front_one_is_picked() {
+        use noshape_render::PickClass;
+        // 1: the front edge, 2: the one 5 mm behind it, 3: an upright edge crossing them in front; 4, 5: corners.
+        let lines = [[(-20.0, 0.0, 5.0), (20.0, 0.0, 5.0)], [(-20.0, 0.0, 0.0), (20.0, 0.0, 0.0)], [(1.0, -20.0, 9.0), (1.0, 20.0, 9.0)]];
+        let mm = |p: (f64, f64, f64)| DVec3::new(p.0, p.1, p.2) * 1e-3;
+        let mut camera = Camera { projection: noshape_render::camera::Projection::Orthographic, ..Camera::default() };
+        camera.set_view(noshape_render::StandardView::Top);
+        let rules = PickRules {
+            prio: Arc::new(|_| 1),
+            class: Arc::new(|id| if id < 4 { PickClass::Edge } else { PickClass::Point }),
+            body: Arc::new(|_| 1),
+            // (The hidden edge's distance a rounding shorter.)
+            edge: Arc::new(move |id, at, _, project| {
+                let l = lines.get(id as usize - 1)?;
+                let (a, b) = (project(mm(l[0]))?, project(mm(l[1]))?);
+                let along = (b - a).normalize();
+                let d = (at - a).perp_dot(along).abs();
+                Some((if id == 2 { d - 1e-4 } else { d }, a.distance(b), d))
+            }),
+            same: Arc::new(|id| id),
+            cover: None,
+            point: Arc::new(move |id| Some(mm((0.0, 0.0, if id == 4 { 5.0 } else { 0.0 })))),
+            camera,
+            size: DVec2::splat(41.0),
+            radius: 0.05,
+            scale: 1.0,
+            reach: (5, 5.0, f64::INFINITY, f64::INFINITY, 0),
+        };
+        let buffer = |at: &dyn Fn(usize, usize) -> u32| PickBuffer {
+            x0: 0, y0: 0, width: 41, height: 41, frame_width: 41, frame_height: 41,
+            ids: (0..41 * 41).map(|i| at(i % 41, i / 41)).collect(),
+            samples: vec![], samples_with_planes: vec![], view_proj: None,
+        };
+        let level = |front: u32, behind: u32| move |x: usize, y: usize| match y { 20 if x.is_multiple_of(2) => behind, 20 => front, _ => 0 };
+        for x in 10..30 {
+            let pointer = DVec2::new(f64::from(x), 20.0);
+            assert_eq!(rules.pick(&buffer(&level(1, 2)), pointer, |_| false), Some(1), "at {x}");
+            assert_eq!(rules.pick(&buffer(&level(1, 2)), pointer, |id| id == 1), Some(2), "at {x}, the front one not to be picked");
+        }
+        assert_eq!(rules.pick(&buffer(&|x, y| if (x, y) == (20, 20) { 5 } else if (x, y) == (21, 20) { 4 } else { 0 }), DVec2::splat(20.0), |_| false), Some(4));
+        assert_eq!(rules.front(1, &buffer(&|x, _| if x == 21 { 3 } else { 1 }), (20, 20), DVec2::splat(20.0), (DVec2::splat(20.5), 5.0), &|_| 1), 1);
     }
 }
