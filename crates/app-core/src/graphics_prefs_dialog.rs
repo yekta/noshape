@@ -462,6 +462,7 @@ impl Render for GraphicsPrefsDialog {
                     .h(noshape_ui::md(34.))
                     .flex_none()
                     .px(noshape_ui::spaced(6.))
+                    .map(noshape_ui::popup_bar)
                     .gap(noshape_ui::spaced(8.))
                     .justify_center()
                     .child(

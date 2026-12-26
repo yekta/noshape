@@ -494,6 +494,18 @@ pub fn whole(own: f32) -> f32 {
     if floating() { 1. } else { own }
 }
 
+/// The room under the last row of a list that ends its popup, line included; Classic has none.
+pub fn under_last_row() -> Pixels {
+    let t = t();
+    px(if floating() { t.menu.inset - t.size.border } else { 0. })
+}
+
+/// The room between a [`page_card`]'s line and the one box that fills it: the card's corner is the box's plus it.
+pub fn card_room(own: f32) -> Pixels {
+    let t = t();
+    px(if floating() { t.radius.popup - t.radius.md - t.size.border } else { own })
+}
+
 /// The room between a menu and the button that opened it, `own` in Classic.
 pub fn menu_gap(own: f32) -> Pixels {
     px(if floating() { t().space.xs } else { own })
