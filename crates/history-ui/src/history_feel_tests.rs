@@ -651,7 +651,7 @@ fn every_box_of_the_history_stands_on_the_scale(cx: &mut TestAppContext) {
     if noshape_ui_test_support::run_in_each_theme(module_path!(), "every_box_of_the_history_stands_on_the_scale", crate::theme::set_dark).is_some() {
         return;
     }
-    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap);
+    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset);
     for page in [false, true] {
         let what = if page { "page" } else { "panel" };
         let (window, _, _) = history_view(cx, &format!("on-scale-{what}"), 1, ["V1", "V2"], page);

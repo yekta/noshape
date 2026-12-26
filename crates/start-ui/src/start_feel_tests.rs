@@ -694,7 +694,7 @@ fn every_box_of_the_documents_page_stands_on_the_scale(cx: &mut TestAppContext) 
     let (window, view) = page(cx, "on-scale");
     // The app gives the library's menus our look at its start.
     cx.update(|cx| gpui_kit::component::Theme::global_mut(cx).menu = Some(noshape_ui::popup_menu_look()));
-    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap);
+    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset);
     for (mode, what) in [(ViewMode::List, "list"), (ViewMode::Grid, "tiles")] {
         cx.update(|cx| view.update(cx, |v, cx| {
             v.view = mode;
@@ -735,7 +735,7 @@ fn every_box_of_preferences_stands_on_the_scale(cx: &mut TestAppContext) {
         refresh_start_window: |_| {},
         apply_kit_theme: |_| {},
     });
-    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap);
+    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset);
     for page in [Page::Profile, Page::Preferences] {
         cx.update(|cx| show(page, cx));
         let window = *cx.windows().first().expect("its window");

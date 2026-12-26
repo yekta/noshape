@@ -3787,7 +3787,7 @@ fn every_box_of_the_drawing_stands_on_the_scale(cx: &mut TestAppContext) {
     let (window, _view) = drawing(cx, "new-look-scale");
     // The app gives the library's menus our look at its start.
     cx.update(|cx| gpui_kit::component::Theme::global_mut(cx).menu = Some(noshape_ui::popup_menu_look()));
-    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap);
+    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset);
     draw(cx, window);
     ruler.measure_hovered(cx, window, "the window", draw);
     ruler.measure_tools(cx, window, draw);

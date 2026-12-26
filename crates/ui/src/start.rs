@@ -142,7 +142,7 @@ pub fn start_caption<E: Styled>(caption: E) -> E {
 pub fn start_tile(tile: Stateful<Div>, folder: bool, on: bool, hovered: bool) -> Stateful<Div> {
     let (l, r) = (&s().tile, &s().table);
     let hover = paint(start_cell_hover());
-    let tile = tile.group(START_TILE).rounded(px(l.radius)).border(px(t().size.border)).cursor_pointer().text_size(px(r.text)).text_color(paint(t().bridge.text));
+    let tile = tile.group(START_TILE).rounded(px(if folder { l.folder_radius } else { l.radius })).border(px(t().size.border)).cursor_pointer().text_size(px(r.text)).text_color(paint(t().bridge.text));
     match (on, folder) {
         (true, _) => tile.bg(paint(r.on)).border_color(paint(r.on)),
         (_, false) => tile.bg(paint(l.fill)).border_color(paint(l.line)).hover(move |d| d.bg(hover)),

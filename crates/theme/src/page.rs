@@ -33,7 +33,7 @@ fill = \"#e0a03a\"
   ground, its line and its text. `state.selected`, `border.focus`, `text.link` and `icon.accent` have the same blue from the palette:
   name them too, as Sand does.
 - **The whole mood**: the greys of the palette. Panels, lines, texts and icons all refer to them, so eleven lines change every screen.
-- **Corners**: the five steps `radius.xs` to `radius.xl`. Whatever wraps a rounded shape gets its corner and the room around it.
+- **Corners**: the five steps `radius.xs` to `radius.xl`. A menu around rounded items gets their corner and the room around them.
 - **Text**: `font.ui`, `font.mono` and the steps of `font.size`.
 - **How roomy it is**: `size.md` is every button, field, menu item and row, `size.sm` the small ones; `space` is the room between them.
 - **The 3D view**: `view3d.background`, `view3d.highlight` (hovered and selected), `view3d.sketch`, `view3d.plane`, `view3d.light`.
