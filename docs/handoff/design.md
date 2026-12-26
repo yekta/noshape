@@ -1,6 +1,6 @@
-# design: current state (2026-12-26 14:56 UTC)
+# design: current state (2026-12-26 15:05 UTC)
 
-## STATE 14:56 UTC (wins over everything below)
+## STATE 15:05 UTC (wins over everything below)
 - **Screens: full tests green (2,371 passed, 0 failed), clippy clean**, of the old stack `61428ca35a`. That stack was made from a merge one main older than its
   base and would have undone main's docs/TICKETS.md and docs/handoff/core.md: **made anew on main `66663c4177`: `design-screens-land` = `ce80cc5c47`**, six
   commits, same tree as `design-merge` `3675182388`. ALWAYS merge origin/main into `design-merge` right before `stack.sh origin/main design-merge`, then look at
@@ -8,19 +8,26 @@
   Left: r2 on spark (unit `design-cmp6`, about 17:30), the last replay after it (apps `cbase8`, `ring8` are built), merge main, land by 23:00.
   Tell the lead by 21:00 if r2 can't run in time.
 - **Look switch = `ba77f4c074`** (parked/design-switch), rebased onto the new stack; theme's 21 tests and chk.sh pass here. Clippy AND all its tests are one
-  ticket, unit `design-sw3` (second on ymini2) -> `sw3.out`; its copy there is this commit, so it also checks the screens merged with today's main.
+  ticket, unit `design-sw3` (RUNNING on ymini2 since about 15:00) -> `sw3.out`; its copy there is this commit, so it also checks the screens merged with today's main.
   sw2 had stopped at an import clash in theming_tests.rs (fixed). Coverage may fail for docs/AGENT_API.md: UPDATE_DOCS, copy back. Tests of scene and app still to run.
 - App of the switch for spark: unit `design-swapp` -> `ringsw.log`, spark `~/tmp/design/ringsw` (its copy there is the state BEFORE the rebase, good for the
   pictures). Then `~/tmp/design/sw.sh` there through `~/bin/slot`: the Preferences page at 200 %, light and dark. Look at them, paths to the lead.
 - docs/THEMES.md: guide, every key, two finished themes (`sand.toml`, `midnight.toml`): done, on design-switch.
-- **Typed-in looks = `c5c51c73d5`** (agent/design-after, parked/design-after): the guard outside crates/ui and crates/theme **4,824 -> 4,055** (11,713 at the
-  start). Colour 1,498 -> 1,319: ten new keys (text.action/invalid/mark, surface.switched/picking, border.rule/pane/strong/related/editing), Classic light and
-  dark exactly as before, the new look the colour its `[bridge-hex]` gave. Height 602 -> 340: rows, fields and small buttons of 23 to 36 pt through
-  `item_height` (28 or 32 in the new look, Classic its own). 1 px lines through `hairline()`. Size 2,552 -> 2,224: what is left is widths, places and pictures.
-  Colours left: user's swatches, note colours, thickness scale, and about 200 values used once to eight times. Bare heights in look's crates (start-ui mostly) left to look.
-  Theme's tests pass here (`/root/design-scratch/tw2`), 597 rows in classic.txt; NOT compiled: first clippy and all ui tests are unit `design-da1` (ymini, second)
-  -> `da1.out`, its copy there is this commit. Then pictures: rows that stood at 24-26 or 34-36 pt move by up to 4 pt in the new look; shadows, faded buttons.
-  `heights.py`, `seth.py` in /root/design-scratch find such rows again. look knows that the script touched its crates (note file).
+- **Typed-in looks = `09236b7c7f`** (agent/design-after, parked/design-after), NOT compiled: unit `design-da1` (ymini, ticket 97448, still waiting at 15:04; its
+  copy there is this commit) -> `da1.out`. The guard outside crates/ui and crates/theme: 4,824 -> 4,055 -> **3,172** (11,713 at the start): colour 982, size 1,743,
+  height 275, radius 42, shadow 9, opacity 29, font 20, ring 36, dead-space 36. Of the last 883, 337 are colours that are data and no longer counted (rules
+  `PICKED_COLOURS`, 12 constants by file and name, and `PICTURES` = environment_maps.rs in style_guard.rs; a constant that is gone fails the test).
+  New theme sections `width` (field-xs … field-wide, setting, label-*, column, pane), `picture`, `glyph`, read by `noshape_ui::length::*`; distances from an edge up
+  to 24 pt through `spaced()`, 1 pt through `hairline()`; `help_row()` = a dialog's last line with the help mark (18 dialogs). Shipped themes: same values as before.
+  Before that: ten colour keys, heights of 23 to 36 pt through `item_height` (28 or 32 in the new look). Theme's 16 tests and chk.sh pass here.
+  After da1: UPDATE_DOCS for docs/THEMES.md on design-switch (new keys), pictures, own Classic compare.
+- **Rows against the five sizes (lead 14:59, item 2), read in the code, still to be MEASURED in the running app**: `item_height` gives only 28 or 32. Typed
+  heights off the scale that no `item_height` covers, to look at first: fields of 21/22 (workspace 1957 and 3268, tab_manager 871, doc_panels 492,
+  drawing_sketch_dim 111, drawing_props 942/971, sketch 4908/7283, behaviors 2873, select_item 1986), rows of 34/38/44/46/47 (material_panel 562/612,
+  custom_tables 564/734, in_context 775, version_picker 20, reflection 154, default_tolerances 326, sketch 5782), buttons of 22 (updates 273, drawing_images 235,
+  drawing_table_dlg 662), select_item's rows of 30. Many are set again by a component after `.h(..)`: ask `debug_bounds` in a ui test or shapes.py, not grep.
+- Left in the guard: `.w` 604 (20x40, 28x19, 24x17, 70x16), `.h` 440 (22, 40), windows' and canvases' sizes, history's six lane colours (`LANES`: a look, wants keys).
+  Scripts in /root/design-scratch: `sizes.py <tree>` (lists by method), `role_w.py`, `setlen.py`, `heights.py`, `seth.py`.
 - `tools/typed-looks.py [files]` does the mechanical part and can be run again: after a rebase conflict take main's side, then run it (one conflict with main
   now: assembly_panels.rs). New keys need their words on design-switch (they have them), then UPDATE_DOCS for docs/THEMES.md.
 
