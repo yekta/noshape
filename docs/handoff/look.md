@@ -1,4 +1,4 @@
-# look: handoff (2026-12-26, 14:49 UTC)
+# look: handoff (2026-12-26, 15:06 UTC)
 
 Owns the icons, the 3D view's look and the view cube, sketch mode's look, and the new look of Documents, Preferences, company settings, history, releases,
 Feature Studio, section view, analysis panels, tool search and About (docs/DESIGN.md; briefs in `/root/lead-scratch/design/prompt-common.txt` and `prompt-look.txt`).
@@ -23,9 +23,18 @@ The new look shows only with `NOSHAPE_THEME=light|dark`; Classic stays pixel for
 |---|---|---|
 | `agent/look-cube` | look-panels | six points done, sheets approved by the lead (14:14); on main since 14:45; the lit pieces are one commit on top of main |
 | `agent/look-sketch` | look-sketch | on the cube; guard green, clippy and tests green 14:28. Review 13:53: tiles 4 px and the box behind a value 6 px from the theme, frames concentric, a value's rim drawn 4 times, not 8 |
-| `agent/look-pages` | look-pages | on the sketch = the top of the stack; Documents, history, compare, version graph, Feature Studio, shortcuts, System check. Clippy and tests green 14:28, reviewed twice |
+| `agent/look-pages` | look-pages | on the sketch = the top of the stack; Documents, history, compare, version graph, Feature Studio, shortcuts, System check. Clippy and tests green 14:28; the two commits of 15:02 and 15:05 (below) are not compiled yet |
 
 After `agent/look-cube` has landed, rebase the sketch with `--onto origin/main <old cube head>`, then the pages with `--onto agent/look-sketch <old sketch head>`.
+
+## Review of the pages against docs/DESIGN.md without a build (lead 14:58): done, `6aff486169` and `405885fd36` on `agent/look-pages`
+- Fixed: a document tile's picture concentric with the tile (16 outside, 8 inside, 8 px all round); the column list's checkbox is the theme's; view buttons 28 x 28; the feet of
+  Add Items to Release, the release candidate and Material libraries as high as every dialog's (`noshape_ui::modal_foot`); the shortcut sheet's title row; the folder tile's trash button
+  (`start_tile_tools`); buttons side by side without dead space (export rules, profiles).
+- Long names end in an ellipsis where the row has a fixed height (`noshape_ui::one_line`): release lists, version and merge titles, compare, folder path. Add Items to Release fits a low window.
+- Left as it is: Properties dialogs' 62 px foot (app-core and version_properties count with it), the dialog title row is 52 in the theme while DESIGN.md says 48 (design's).
+- Both files are in the waiting copies on ymini2 and spark. Empty, long and narrow states: `/root/look-scratch/edge-list.md` says which picture shows each; scenes `pg-edge-*`
+  (`v3/mk-edge.py`), 8 more pictures jobs at the end of `jobs-pg2.txt`.
 
 ## The lit piece of the cube: done, one commit on `agent/look-cube`, not landed
 Every lit piece is one shape on screen (`lit`, `cap`, `band` in `solid_cube.rs`): a face's patch as large as what picks it; an edge's band 10 px wide (17 %), square and rounded at its ends;
@@ -41,7 +50,7 @@ a corner's cap round the disc that picks it, sides along the cube's edges (30 % 
 - ymini2: `look-cube6` (`cube-r6.log`: sheets, tests, clippy of the cube with the lit pieces), then `look-top1` (the whole stack: `top1.log`, `top1.finished`); delete `agents/look-pages` there
   when it has copied from it. The first run of the stack (95255) was green but for a cube test that was already fixed.
 - spark: `look-sk3` builds the top of the stack (sources in `agents/look-sketch/src`) -> `bin/s17`; `look-pg` is the one picture run: 46 before (`s15`) -> `win/pg`; `look-top2` then lets
-  57 after (`s17`) -> `win/pg2` follow in the same ticket. They wait for qa's run there.
+  65 after (`s17`) -> `win/pg2` follow in the same ticket. They wait for qa's run there.
 
 ## Next
 1. `cube-r6` green: sheets to the lead (`v3d/cubes.py`), then land the commit (look-panels).
