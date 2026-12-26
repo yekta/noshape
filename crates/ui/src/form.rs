@@ -525,6 +525,12 @@ pub fn input_box<E: Styled>(mut field: E) -> E {
     field.border(px(t.size.border)).border_color(line.unwrap_or_else(gpui_kit::transparent_black))
 }
 
+/// Beside what is typed in an [`input_box`], so that it starts where a dropdown's value does.
+pub fn typed_side(own: f32) -> Pixels {
+    let t = t();
+    px(if floating() { t.select.left - t.space.xs } else { own })
+}
+
 /// An [`input_box`] in a row of them: all as high, with text of one size.
 pub fn line_box<E: Styled>(mut field: E) -> E {
     if !floating() {
