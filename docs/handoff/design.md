@@ -1,20 +1,26 @@
-# design: current state (2026-12-26 22:17 UTC)
+# design: current state (2026-12-26 22:56 UTC)
 
-## STATE 22:17 UTC (wins over everything below)
+## STATE 22:56 UTC (wins over everything below)
 
-- **Next cut** (worktree design-typed, `agent/design-typed`) now sits on look's `agent/look-after` `38a5c1ee4d`: tip `c109bf2615`, chk.sh,
-  theme tests and guard pass. Where we met look's side stands. Unit `design-ty2` (ymini2, waits for its slot, `ty2.log`) runs clippy and the
-  tests of all ui crates and the app on exactly that commit. The run before the rebase: ui, theme and app-core passed, then it stopped at its size limit.
-  Still to do: read it, ops tests (`coverage::`), app on spark, Classic compare, pictures at 200 %; queue behind look after ~01:00.
-- **For the cut after next**, on top of it and not compiled yet (only chk.sh): `ba700bdd9d` the feet of Properties, Input visibility and
-  Propagate inputs take `modal_foot` (they were 58 to 64 high; to look at in the app, also Properties inside a page), `25e17dd6cd` heights,
-  widths and places through `text_line`, `text_width`, `spaced` (no change in either look). Guard SUM 1,943. If the next cut goes first, queue `c109bf2615`.
-- Next: colours that have no role yet (about 180, most used once), `rounded_md` & co (sketch.rs 6391, 6549, 8507, 8540), pictures' own sizes; then
-  Mirror strategy's table (`ms-row`), Material's underlined values, the folders' guide lines. Helpers: `one.py <file>`, `pat.py`,
-  `hh.py h|w from to`, `newtyped.py <old rev> <dirs>`, `scale.py <tree> [--go]` (all after `guard2/list.sh <tree>`).
-- **Spark**: `design-pxop` (rail pictures, Classic compare; `pxop.out`, `op2/`) is next in the slot; look at the crops, send the lead the paths (panel
-  open and closed, light and dark); any Classic pixel beyond the tickets: lead and qa at once. `design-railapp` and `design-tymeas` wait too.
-- qa's rail and split button checks: faults come first, on top of main, queued by 00:20.
+- v0.4.118's candidate is cut (`1729fc2c75`), main is open. **Order**: look lands `look-after` first (now `d0ea4b27e4`, the same 16 commits on newer main) and
+  tells its sha; I rebase on it, send the lead the pictures' paths, then queue without waiting for an answer.
+- **Next cut = tag `design-cut` = `6a34f169e6`** (worktree design-typed, `agent/design-typed`, on `d0ea4b27e4`; the BOM conflict with psui's related rows is resolved).
+  Queue exactly this commit, from a detached checkout or a branch of its own.
+- **ymini2, tree before the rebase (`ty2.log`), done**: every crate's tests pass (ui 62, theme 21, app-core 139, start-ui 41, assembly-ui 333, drawing-ui 271, feature-studio-ui 35,
+  part-studio-ui 1475, history-ui 20, release-ui 16, preferences-ui 12, app 70 + 7) but one: a field in Import variable was 30 px high. Clippy: only the wrong path in the
+  tall dialog's test. Both are fixed in the cut (text lines inside a field's box use `text_line`, not `item_height`), not run yet.
+- **Running: unit `design-ty3`** (ymini2, `ty3.log`, tree `design-cut`): tests of variable-studio-ui, assembly-ui, ui, app, part of part-studio-ui, ops `coverage::`, then clippy of all UI crates, app and ops.
+- **Running: unit `design-tyapp`** (spark; its copy was brought to `design-cut` while it waited) -> `~/tmp/design/ringty`; then unit **`design-cut`** (`cut/cutrun.sh` -> `cut/cut.out`), five slot tickets:
+  200 % pictures (`cut/pic/{light,dark}/<scene>`, the Hole dialog at 1280x800 in `cut/tall`), Classic against `ringop` (main `6f548acc4f`) in spark `px-cut1..3`. psui's BOM rows are newer than `ringop`: a difference there is theirs.
+  A picture that differs is taken three times more before it counts.
+- Then: look at the crops, pictures of what changed most, light and dark, to the lead; tick NEW-LOOK-TALL-DIALOG-OVER-TABS and NEW-LOOK-DARK-DIMENSION-BUTTON (`drw-dimension-hover-matrix` step 15).
+- **For the cut after next**, on top, only chk.sh passed: `51dc24b4ef` feet of Properties, Input visibility and Propagate inputs take `modal_foot` (look at Properties inside a page too),
+  `c4c6ddfd53` heights, widths and places through `text_line`, `text_width`, `spaced`. Guard SUM 1,943.
+- Rail and look switch: Classic settled with the lead and qa (the 16 px in r-material is the caret). `design-railapp` is gone. History icon: a few pixels differ between panel open and closed, P3 if it is more than the panel's state.
+- Next: typed-in looks, biggest file first (sketch.rs 57, workspace.rs 51, drawing_drawprops.rs 39, assembly_panels.rs 37, os_menu.rs 33); colours without a role (mostly used once), `rounded_md` & co
+  (sketch.rs 6391, 6549, 8507, 8540); `app/src/ui_script.rs` (32) is no look: a named rule. Then Mirror strategy's table (`ms-row`), Material's underlined values, the folders' guide lines.
+  Helpers, all after `guard2/list.sh <tree>`: `one.py <file>`, `pat.py`, `hh.py h|w from to`, `newtyped.py <old rev> <dirs>`, `scale.py <tree> [--go]`.
+- Unit `design-tymeas` (spark, waiting -> `tymeas.out`, `dividers.txt`): the lines that touch a card; the list goes to the lead. It measures whatever `ringty` is when its turn comes.
 
 ## STATE 21:45 UTC (what the part above doesn't change still holds)
 
