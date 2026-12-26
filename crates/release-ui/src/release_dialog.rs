@@ -699,6 +699,8 @@ impl Render for AddItemsDialog {
                     .border_t_1()
                     .border_b_1()
                     .border_color(noshape_ui::rule(gpui_kit::rgb(0xdddddd)))
+                    .map(noshape_ui::line_over)
+                    .map(noshape_ui::line_under)
                     .child(left)
                     .child(v_flex().id("add-picked").flex_1().h_full().overflow_y_scroll().children(picked)),
             )
@@ -1979,6 +1981,7 @@ impl Render for ReleaseDialog {
             .flex_none()
             .border_b_1()
             .border_color(noshape_ui::rule(gpui_kit::rgb(GRID)))
+            .map(noshape_ui::line_under)
             .text_size(noshape_ui::text_step(14.))
             .font_weight(FontWeight::SEMIBOLD)
             .text_color(pal.text)
@@ -2158,6 +2161,7 @@ impl Render for ReleaseDialog {
                 .gap_1()
                 .border_b_1()
                 .border_color(noshape_ui::rule(gpui_kit::rgb(GRID)))
+                .map(noshape_ui::line_under)
                 // One toggle per item type listed, in the list's order; Clear greyed until one is on.
                 .children(present_kinds.iter().map(|k| {
                     let icon = match k {
@@ -2910,6 +2914,7 @@ impl Render for ReleaseDialog {
                     v_flex()
                         .border_t_1()
                         .border_color(noshape_ui::rule(gpui_kit::rgb(GRID)))
+                        .map(noshape_ui::line_over)
                         .child(
                             h_flex()
                                 .h(px(40.))
@@ -2924,8 +2929,8 @@ impl Render for ReleaseDialog {
                         .child(props),
                 ),
                 None => d
-                    .when(!self.comments_view, |d| d.child(v_flex().border_t_1().border_b_1().border_color(noshape_ui::rule(gpui_kit::rgb(GRID))).child(header).children(filter_row).child(list)).child(form))
-                    .when(self.comments_view, |d| d.child(div().border_t_1().border_color(noshape_ui::rule(gpui_kit::rgb(GRID))).child(self.render_comments(cx))))
+                    .when(!self.comments_view, |d| d.child(v_flex().border_t_1().border_b_1().border_color(noshape_ui::rule(gpui_kit::rgb(GRID))).map(noshape_ui::line_over).map(noshape_ui::line_under).child(header).children(filter_row).child(list)).child(form))
+                    .when(self.comments_view, |d| d.child(div().border_t_1().border_color(noshape_ui::rule(gpui_kit::rgb(GRID))).map(noshape_ui::line_over).child(self.render_comments(cx))))
                     .child(h_flex().h(px(56.)).px(noshape_ui::room(12.)).gap(noshape_ui::room(8.)).border_t_1().border_color(os::modal_rule()).map(noshape_ui::modal_foot).child(left).child(div().flex_1().child(footer))),
             })
     }
@@ -3264,14 +3269,14 @@ impl Render for ReleaseDraftsPanel {
                 h_flex()
                     .h(noshape_ui::lg(37.))
                     .flex_none()
-                    .pl(noshape_ui::room(5.))
+                    .pl(if noshape_ui::floating() { noshape_ui::room(10.) } else { px(5.) })
                     .pr(noshape_ui::room(6.))
                     .child(div().flex_1().text_size(noshape_ui::text_step(14.)).font_weight(FontWeight::SEMIBOLD).text_color(pal.text).child("Release drafts"))
                     .child(crate::ui::icon_button("drafts-close", "close", 30., false, cx).tooltip("Close").on_click(|_, window, cx| window.dispatch_action(Box::new(crate::actions::ToggleReleaseDrafts), cx))),
             )
             .child(v_flex().id("drafts-list").flex_1().overflow_y_scroll().children(rows))
             // Live (release.json): the panel's footer hint.
-            .child(div().flex_none().px(noshape_ui::room(8.)).py(noshape_ui::room(6.)).border_t_1().border_color(noshape_ui::rule(gpui_kit::rgb(0xdddddd))).text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).child("Double click to open a draft"))
+            .child(div().flex_none().px(if noshape_ui::floating() { noshape_ui::room(10.) } else { px(8.) }).py(noshape_ui::room(6.)).border_t_1().border_color(noshape_ui::rule(gpui_kit::rgb(0xdddddd))).map(noshape_ui::line_over).text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).child("Double click to open a draft"))
     }
 }
 

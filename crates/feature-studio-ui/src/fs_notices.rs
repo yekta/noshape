@@ -380,7 +380,7 @@ impl Render for FsNoticesPanel {
                 }
             }
             let head = self.header(tab, "feature-studio", name.clone(), false, false, cx);
-            sections.push(v_flex().border_b_1().border_color(noshape_ui::rule(rgb(0xeaeaea))).child(head).child(body).into_any_element());
+            sections.push(v_flex().border_b_1().border_color(noshape_ui::rule(rgb(0xeaeaea))).map(noshape_ui::line_under).child(head).child(body).into_any_element());
         }
         // Custom tables that threw (live 652): "<table> (<Part Studio>)"
         // with the error, its stack and the table's println output.
@@ -393,10 +393,10 @@ impl Render for FsNoticesPanel {
                     body = body.child(row_room().child(self.monitor_item(format!("fst-{studio}-{i}"), e, cx)));
                 }
                 if !g.output.is_empty() {
-                    body = body.child(v_flex().border_t_1().border_color(noshape_ui::rule(rgb(0xeaeaea))).pl(px(24. + edge())).pr(px(4. + edge().max(4.))).py(noshape_ui::room(8.)).font_family("monospace").text_size(noshape_ui::text_step(13.33)).children(g.output.lines().map(|l| div().whitespace_nowrap().text_color(pal.text).child(l.to_string())).collect::<Vec<_>>()));
+                    body = body.child(v_flex().border_t_1().border_color(noshape_ui::rule(rgb(0xeaeaea))).map(noshape_ui::line_over).pl(px(24. + edge())).pr(px(4. + edge().max(4.))).py(noshape_ui::room(8.)).font_family("monospace").text_size(noshape_ui::text_step(13.33)).children(g.output.lines().map(|l| div().whitespace_nowrap().text_color(pal.text).child(l.to_string())).collect::<Vec<_>>()));
                 }
             }
-            sections.push(v_flex().border_b_1().border_color(noshape_ui::rule(rgb(0xeaeaea))).child(head).child(body).into_any_element());
+            sections.push(v_flex().border_b_1().border_color(noshape_ui::rule(rgb(0xeaeaea))).map(noshape_ui::line_under).child(head).child(body).into_any_element());
         }
         let studios: Vec<(TabId, String, bool)> = self.doc.read(cx).session.doc.ordered_tabs().iter().filter_map(|t| match t.content {
             TabContent::PartStudio(_) => Some((t.id, t.name.clone(), true)),
@@ -421,6 +421,7 @@ impl Render for FsNoticesPanel {
                 v_flex()
                     .border_t_1()
                     .border_color(noshape_ui::rule(rgb(0xeaeaea)))
+                    .map(noshape_ui::line_over)
                     .pl(px(24. + edge()))
                     .pr(px(4. + edge().max(4.)))
                     .py(noshape_ui::room(8.))
@@ -430,7 +431,7 @@ impl Render for FsNoticesPanel {
                     .children(printed.lines().map(|l| div().whitespace_nowrap().text_color(pal.text).child(l.to_string())).collect::<Vec<_>>())
                     .child(div().text_color(idle_ink()).child(text))
             });
-            sections.push(v_flex().border_b_1().border_color(noshape_ui::rule(rgb(0xeaeaea))).child(head).child(body).children(result).into_any_element());
+            sections.push(v_flex().border_b_1().border_color(noshape_ui::rule(rgb(0xeaeaea))).map(noshape_ui::line_under).child(head).child(body).children(result).into_any_element());
         }
         v_flex()
             .h(px(524.))
@@ -452,6 +453,7 @@ impl Render for FsNoticesPanel {
                     .gap(noshape_ui::room(6.))
                     .border_b_1()
                     .border_color(noshape_ui::rule(rgb(0xeaeaea)))
+                    .map(noshape_ui::line_under)
                     .child(noshape_ui::modal_word(div().text_size(px(18.)).font_weight(FontWeight::MEDIUM).text_color(pal.text), false).child("FeatureScript notices"))
                     .child(div().id("fsn-filter").map(|d| crate::ui_script::mark(d, || "button:Filter FeatureScript notices".into())).size(noshape_ui::item_height(30.)).flex().items_center().justify_center().rounded(px(noshape_ui::t().radius.control)).tooltip(crate::ui::tooltip("Filter FeatureScript notices")).cursor_pointer().child(crate::ui::glyph("filter", 20., pal.text)).on_click(cx.listener(|this, e: &ClickEvent, window, cx| this.open_filter_menu(e.position(), window, cx))))
                     .child(div().w(px(902.)).map(|d| crate::ui_script::mark(d, || "field:Filter notices".into())).child(noshape_ui::page_input(crate::os_ui::input_h(Input::new(&self.filter), noshape_ui::md(30.).into()).text_size(noshape_ui::text_step(14.)).pl(noshape_ui::room(5.)), false)))

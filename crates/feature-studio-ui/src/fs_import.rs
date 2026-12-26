@@ -300,6 +300,7 @@ impl Render for ImportPanel {
             .pr(noshape_ui::room(6.))
             .border_b_1()
             .border_color(noshape_ui::rule(rgb(LINE)))
+            .map(noshape_ui::line_under)
             .child(div().flex_1().text_size(noshape_ui::text_step(12.)).font_weight(noshape_ui::bold()).text_color(pal.text).child("Import"))
             .child(div().id("fsimp-close").map(|d| crate::ui_script::mark(d, || "button:Close import".into())).cursor_pointer().map(noshape_ui::close_box).child(os::glyph(os::GLYPH_CLOSE, 14., pal.text_faint)).on_click(cx.listener(|_, _: &ClickEvent, _, cx| cx.emit(ImportEvent::Close))));
         let sources = h_flex()
@@ -367,6 +368,7 @@ impl Render for ImportPanel {
             .gap(px(noshape_ui::icon_gap(6.)))
             .border_b_1()
             .border_color(noshape_ui::rule(rgb(LINE)))
+            .map(noshape_ui::line_under)
             .when(self.other, |d| {
                 d.child(div().id("fsimp-back").cursor_pointer().child(os::page_icon(os::GLYPH_BACK, 16., pal.text, cx)).on_click(cx.listener(|t, _: &ClickEvent, _, cx| {
                     t.other_doc = None;
