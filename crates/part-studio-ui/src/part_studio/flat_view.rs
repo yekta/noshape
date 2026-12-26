@@ -459,7 +459,7 @@ fn flat_parts(flat: &FlatPattern, color: [f32; 4], highlight: Option<usize>, hov
     for (a, b) in flat.flat_view_bend_lines() {
         // (Lifted over a selected bend's fill.)
         let lift = |q: glam::DVec3| (q + glam::DVec3::Z * 3e-5).as_vec3().to_array();
-        lines.push_polyline(&[lift(a), lift(b)], [0x33, 0x33, 0x33, 0xff], 0, 1.0, LineSegment::CENTER_LINE);
+        lines.push_polyline(&[lift(a), lift(b)], noshape_scene::view_look::mark([0x33, 0x33, 0x33, 0xff], crate::theme::view().edge.shaded), 0, 1.0, LineSegment::CENTER_LINE);
     }
     if !lines.segments.is_empty() {
         extra.push(Instance::new(Drawable::Lines(gpu.uploader().upload_lines(&lines))).per_primitive_color().unpickable().layer(12));

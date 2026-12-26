@@ -820,7 +820,7 @@ pub fn build(display: &StudioDisplay, opts: &SceneOptions, cache: &mut GpuCache,
         let mut color = crate::view_look::part_color(b.color);
         if opts.neutral_bodies && b.kind == BodyKind::Solid {
             // The overlap shows through nearly unchanged (live analysis/83).
-            color = theme::lin(0xd1d6da);
+            color = crate::view_look::mark_line(theme::lin(0xd1d6da), theme::view().part.first);
             color[3] = 0.2;
         }
         if opts.transparent_bodies || b.kind == BodyKind::Surface {
@@ -905,7 +905,7 @@ pub fn build(display: &StudioDisplay, opts: &SceneOptions, cache: &mut GpuCache,
             // (live G35, part-studio/551: #464646, 1 px), like edges hidden in
             // plain Shaded mode.
             if let Some(lines) = cached.mesh_lines.clone().filter(|_| opts.display_mode != DisplayMode::Shaded) {
-                let l = Instance::new(Drawable::Lines(lines)).with_color(theme::lin(MESH_LINE_COLOR)).unpickable().line_scale(opts.graphics.line_width).layer(1);
+                let l = Instance::new(Drawable::Lines(lines)).with_color(crate::view_look::mark_line(theme::lin(MESH_LINE_COLOR), theme::view().edge.shaded)).unpickable().line_scale(opts.graphics.line_width).layer(1);
                 scene.instances.push(if opts.section_skip.contains(&b.id) { l.ignore_clip() } else { l });
             }
             // Onshape's backface silhouettes: the outline band of opaque solids
@@ -1786,7 +1786,7 @@ pub fn with_highlights(built: &BuiltScene, display: &StudioDisplay, selection: &
             if !hovered {
                 let ends: Vec<glam::Vec3> = sk.points.iter().filter(|q| !q.standalone && !q.center && !q.handle && !q.tip && !q.external).map(|q| glam::Vec3::from(q.position)).collect();
                 for p in outline_corners(&outline, &ends) {
-                    overlay_pts.points.push(PointSprite { position: flat(p), color: [155, 155, 155, 255], pick_id: 0, size: 3.5, style: LineSegment::ON_TOP, _pad: 0 });
+                    overlay_pts.points.push(PointSprite { position: flat(p), color: crate::view_look::mark([155, 155, 155, 255], theme::view().sketch.inactive), pick_id: 0, size: 3.5, style: LineSegment::ON_TOP, _pad: 0 });
                 }
             }
             if !hovered && !regions_outlined {
@@ -2486,6 +2486,7 @@ impl noshape_render::camera_geometry::CameraGeometry for ConnectorGlyphs {
             let c = match look {
                 ConnectorLook::Hovered if crate::view_look::new_look() => theme::linear(lit.hover_fill),
                 ConnectorLook::Selected if crate::view_look::new_look() => theme::linear(lit.selected_fill),
+                _ if crate::view_look::new_look() => theme::linear(theme::view().mate.paper),
                 _ => theme::lin(u32::from(rgb[0]) << 16 | u32::from(rgb[1]) << 8 | u32::from(rgb[2])),
             };
             out.push(Instance::new(Drawable::Mesh(up.upload_mesh(&m))).with_color([c[0], c[1], c[2], alpha * self.opacity]).unlit().unpickable().pick_through().ignore_clip().on_top().layer(30));
@@ -2689,6 +2690,7 @@ impl InferenceMarks {
             return out;
         }
         const N: usize = 24;
+        let grey = crate::view_look::mark([0x9f, 0x9f, 0x9f, 255], theme::view().handle.idle.outline);
         let f = |p: DVec3| -> [f32; 3] { p.as_vec3().into() };
         let mut m = MeshData { positions: Vec::new(), normals: Vec::new(), pick_ids: Vec::new(), indices: Vec::new() };
         let mut rim = LineData::default();
@@ -2716,16 +2718,16 @@ impl InferenceMarks {
                 m.indices.extend([base, base + 1 + k, base + 1 + (k + 1) % n]);
             }
             let ring: Vec<[f32; 3]> = outline.iter().chain(outline.first()).map(|q| f(*q)).collect();
-            rim.push_polyline(&ring, [0x9f, 0x9f, 0x9f, 255], 0, 1.0, 0);
+            rim.push_polyline(&ring, grey, 0, 1.0, 0);
             if mk.shape == MarkShape::Point {
                 let inner: Vec<[f32; 3]> = outline.iter().chain(outline.first()).map(|q| f(o + (*q - o) * 0.5)).collect();
-                rim.push_polyline(&inner, [0x9f, 0x9f, 0x9f, 255], 0, 1.0, 0);
+                rim.push_polyline(&inner, grey, 0, 1.0, 0);
             }
         }
         let n = m.positions.len();
         m.normals = vec![[0.0, 0.0, 1.0]; n];
         m.pick_ids = vec![0; n];
-        let white = theme::lin(0xfdfdfd);
+        let white = crate::view_look::mark_line(theme::lin(0xfdfdfd), theme::view().mate.paper);
         let (mesh, rim) = (up.upload_mesh(&m), up.upload_lines(&rim));
         // Also on top, under the lines: a cylinder's far cap centre shows through its side (live mc-infer-1122 cyl10/14,
         // qa FEEL-MC-CAP-MARKER-HIDDEN); a visible one over its face's boundary line as before.

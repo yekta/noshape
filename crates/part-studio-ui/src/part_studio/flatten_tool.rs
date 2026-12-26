@@ -255,7 +255,7 @@ impl PartStudioView {
                     if s.show_flattened {
                         lines.push_polyline(&[f32v(placed[a as usize]), f32v(placed[b as usize])], facet, 0, 0.5, 0);
                     }
-                    lines.push_polyline(&[f32v(f.positions[a as usize]), f32v(f.positions[b as usize])], [70, 70, 70, 255], 0, 0.5, 0);
+                    lines.push_polyline(&[f32v(f.positions[a as usize]), f32v(f.positions[b as usize])], facet, 0, 0.5, 0);
                 }
             }
         } else if s.show_edges && s.show_flattened {

@@ -1092,6 +1092,7 @@ tokens! {
         tool: ToolBody,
         handle: Handles,
         mate: MateSign,
+        compare: CompareLook,
         sheet: SheetMarks,
         error: ErrorLook,
         debug: Debug3d,
@@ -1120,6 +1121,8 @@ tokens! {
         hover_fill: Color,
         selected_fill: Color,
         chip_fill: Color,
+        /// A hidden part whose row is selected.
+        ghost: Color,
         /// How it lies over a line or a point.
         mark: Mark,
     }
@@ -1248,7 +1251,13 @@ tokens! { Stroke { outline: Color, middle: Color } }
 
 tokens! {
     /// A mate's sign: its coloured part, that of an inactive mate, and the square behind a hovered or selected one.
-    MateSign { fill: Color, inactive: Color, hover: Color, selected: Color, hover_on_selected: Color }
+    /// `paper` and `ink` are its white parts and its strokes, and a connector's disc.
+    MateSign { fill: Color, inactive: Color, paper: Color, ink: Color, hover: Color, selected: Color, hover_on_selected: Color }
+}
+
+tokens! {
+    /// What only one of two compared versions has.
+    CompareLook { base: Color, target: Color }
 }
 
 tokens! {

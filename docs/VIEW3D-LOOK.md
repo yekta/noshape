@@ -73,6 +73,8 @@ draws. The view cube's face labels take the same font.
 **6. Hover, selected, hovered while selected.** Same state bits and passes, colours from the uniform block. Hovered while
 selected looks like selected, as in live (an edge outside a sketch adds its midpoint mark). In the new look a lit line or
 point covers what is under it and has a smooth edge (`Look::solid_marks`). No cost.
+In the new look a selected face, a whole selected part and a dialog's picked face all take `selected-fill` (Classic has an amber for each);
+a selected hidden part is `ghost`, a comparison's two sides are `[view3d.compare]`, white discs and their ink `[view3d.mate] paper, ink`.
 Lines, edges and points have their own ambers (`[view3d.highlight] hover, selected, chip`): in light dark enough for 3:1 on the
 background and on a plane (`contrast.rs`), in dark the pale ones. Faces, parts and regions keep the soft ones (`*-fill`).
 

@@ -4758,11 +4758,13 @@ impl PartStudioView {
                 continue;
             }
             if !hover.legs {
-                l.segments.push(dashed(a, b, [20, 20, 20, 255]));
+                l.segments.push(dashed(a, b, noshape_scene::view_look::mark([20, 20, 20, 255], crate::theme::view().origin)));
                 continue;
             }
             let mut at = a;
-            for (axis, color) in [(glam::DVec3::X, [0xbd, 0x30, 0x39, 255]), (glam::DVec3::Y, [0x00, 0x94, 0x00, 255]), (glam::DVec3::Z, [0x16, 0x51, 0xb0, 255])] {
+            let axes = &crate::theme::view().axis;
+            for (axis, color, own) in [(glam::DVec3::X, [0xbd, 0x30, 0x39, 255], axes.x), (glam::DVec3::Y, [0x00, 0x94, 0x00, 255], axes.y), (glam::DVec3::Z, [0x16, 0x51, 0xb0, 255], axes.z)] {
+                let color = noshape_scene::view_look::mark(color, own);
                 let step = axis * (b - a).dot(axis);
                 if step.length() > 1e-9 {
                     l.segments.push(dashed(at, at + step, color));

@@ -844,6 +844,7 @@ chip = "#7c8500"
 hover-fill = "#ffc685"
 selected-fill = "#ffa90a"
 chip-fill = "#f2ff80"
+ghost = "view3d.mate.selected"
 mark = "solid"
 
 [view3d.edge]
@@ -940,9 +941,15 @@ middle = "#a9c4f7"
 outline = "#2a5fc4"
 middle = "#2a5fc4"
 
+[view3d.compare]
+base = "#90cff1"
+target = "#dd5228"
+
 [view3d.mate]
 fill = "#a9c4f7"
 inactive = "#c9c9ce"
+paper = "#ffffff"
+ink = "view3d.edge.shaded"
 hover = "#ffebd3"
 selected = "#ffd591"
 hover-on-selected = "#ffc562"

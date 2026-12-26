@@ -618,16 +618,18 @@ pub(super) fn section_glyph(s: &SectionManip, hover: Option<SectionHandle>, drag
             let ring: Vec<[f32; 3]> = (0..=32).map(|k| at(r, k as f64 / 32.0 * std::f64::consts::TAU)).collect();
             disc.push_polyline(&ring, rim, 0, 1.0, LineSegment::ON_TOP);
         };
-        const WHITE: [u8; 4] = [0xfd, 0xfd, 0xfd, 255];
-        const GREY: [u8; 4] = [0x9f, 0x9f, 0x9f, 255];
+        let sign = &crate::theme::view().mate;
+        let white = noshape_scene::view_look::mark([0xfd, 0xfd, 0xfd, 255], sign.paper);
+        let black = noshape_scene::view_look::mark([0x10, 0x10, 0x10, 255], sign.ink);
+        let grey = noshape_scene::view_look::mark([0x9f, 0x9f, 0x9f, 255], crate::theme::view().handle.idle.outline);
         for q in &m.corners {
-            flat_disc(*q, 5.5, &|_| WHITE, GREY);
+            flat_disc(*q, 5.5, &|_| white, grey);
         }
         for q in &m.mids {
-            flat_disc(*q, 4.0, &|_| WHITE, GREY);
+            flat_disc(*q, 4.0, &|_| white, grey);
         }
-        let quarters = |a: f64| if ((a / std::f64::consts::FRAC_PI_2) as usize).is_multiple_of(2) { [0x10, 0x10, 0x10, 255] } else { WHITE };
-        flat_disc(m.centroid, 4.5, &quarters, [0x10, 0x10, 0x10, 255]);
+        let quarters = |a: f64| if ((a / std::f64::consts::FRAC_PI_2) as usize).is_multiple_of(2) { black } else { white };
+        flat_disc(m.centroid, 4.5, &quarters, black);
     }
     let mut back = LineData::default();
     let mut front = LineData::default();

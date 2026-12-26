@@ -471,7 +471,7 @@ pub fn build(result: &AssemblyResult, opts: &AsmSceneOptions, cache: &mut AsmGpu
                 }
                 // A mesh part's triangle lines, as in the Part Studio (not in plain Shaded).
                 if let Some(lines) = cached.mesh_lines.clone().filter(|_| mode != DisplayMode::Shaded) {
-                    scene.instances.push(Instance::new(Drawable::Lines(lines)).with_color(theme::lin(MESH_LINE_COLOR)).with_transform(t).unpickable().layer(1));
+                    scene.instances.push(Instance::new(Drawable::Lines(lines)).with_color(view_look::mark_line(theme::lin(MESH_LINE_COLOR), theme::view().edge.shaded)).with_transform(t).unpickable().layer(1));
                 }
             }
             if levels.len() > 1 {
@@ -489,7 +489,7 @@ pub fn build(result: &AssemblyResult, opts: &AsmSceneOptions, cache: &mut AsmGpu
             scene.instances.push(Instance::new(Drawable::Points(cached.vertices.clone())).with_transform(t).pick_base(vert_base).pick_only().layer(2));
             if sketch {
                 // The sketch's points as small gray dots.
-                let dots = PointData { points: o.mesh.vertices.iter().map(|p| PointSprite { position: *p, color: [0x99, 0x99, 0x99, 255], pick_id: 0, size: 4.0, style: 0, _pad: 0 }).collect() };
+                let dots = PointData { points: o.mesh.vertices.iter().map(|p| PointSprite { position: *p, color: view_look::mark([0x99, 0x99, 0x99, 255], theme::view().sketch.inactive), pick_id: 0, size: 4.0, style: 0, _pad: 0 }).collect() };
                 scene.instances.push(Instance::new(Drawable::Points(up.upload_points(&dots))).per_primitive_color().with_transform(t).unpickable().layer(2));
             }
         }
@@ -854,7 +854,7 @@ pub fn ghost_hidden(scene: &mut Scene, result: &AssemblyResult, top: noshape_mod
     let mut lines = LineData::default();
     for (o, mesh) in hidden_meshes(result, top, meshes, up) {
         let t = to_mat4(&o.transform);
-        scene.instances.push(Instance::new(Drawable::Mesh(mesh)).with_transform(t).with_color(theme::lin(0xffdfa5)).unlit().unpickable());
+        scene.instances.push(Instance::new(Drawable::Mesh(mesh)).with_transform(t).with_color(theme::linear(theme::view().highlight.ghost)).unlit().unpickable());
         for e in &o.mesh.edges {
             for w in e.windows(2) {
                 let [a, b] = [w[0], w[1]].map(|p| t.transform_point3(glam::Vec3::from(p)).into());
@@ -937,11 +937,9 @@ fn axis_colors() -> [[u8; 4]; 3] {
 const MANIP_HOVER: ([u8; 4], [u8; 4]) = ([0x52, 0x78, 0xa8, 255], [0x90, 0xac, 0xd6, 255]);
 /// Hovered manipulator handles (Onshape UI_HIGHLIGHT_COLOR).
 const HANDLE_HL: [u8; 4] = [0xff, 0xc2, 0x0e, 255];
-/// The ink of a mate's sign.
-const DARK: [u8; 4] = [0x33, 0x33, 0x33, 255];
 /// Points and lines that stand on the background.
 fn ink() -> [u8; 4] {
-    if view_look::new_look() { theme::view().origin.rgb8() } else { DARK }
+    if view_look::new_look() { theme::view().origin.rgb8() } else { theme::view().mate.ink.rgb8() }
 }
 
 /// Mate coordinate systems at screen size: each (frame, axis length in px, strong). Live's client draws a mate's axes
@@ -1073,7 +1071,7 @@ impl GlyphPen<'_> {
     fn dot(&mut self) {
         let p = (self.at)(0.0, 0.0);
         self.points.points.push(PointSprite { position: p, color: self.ink, pick_id: 0, size: 8.0, style: LineSegment::ON_TOP, _pad: 0 });
-        self.points.points.push(PointSprite { position: p, color: [255, 255, 255, 255], pick_id: 0, size: 6.0, style: LineSegment::ON_TOP, _pad: 0 });
+        self.points.points.push(PointSprite { position: p, color: theme::view().mate.paper.rgb8(), pick_id: 0, size: 6.0, style: LineSegment::ON_TOP, _pad: 0 });
     }
 }
 
@@ -1088,9 +1086,9 @@ impl MateGlyphs {
             let lift = n * (half * 0.02);
             let at = |a: f64, b: f64| -> [f32; 3] { (f.origin + lift + u * (a * half) + v * (b * half)).as_vec3().into() };
             let blue = if *st == MateGlyphState::Inactive { theme::view().mate.inactive.rgb8() } else { theme::view().mate.fill.rgb8() };
-            let ink = if *st == MateGlyphState::Error { theme::view().error.line.rgb8() } else { DARK };
+            let (white, dark) = (theme::view().mate.paper.rgb8(), theme::view().mate.ink.rgb8());
+            let ink = if *st == MateGlyphState::Error { theme::view().error.line.rgb8() } else { dark };
             let mut pen = GlyphPen { lines: &mut ol, points: &mut pts, at: &at, blue, ink };
-            const WHITE: [u8; 4] = [255, 255, 255, 255];
             if *hl != MateGlyphLit::No {
                 // A ~32 px square behind it: translucent white (live2: 45 %); a selected mate's light grey, light warm
                 // when hovered too (live asm-matrix-recheck-1128 (2): #d8d7c1 / #e2ce8a over Part 1's picked yellow).
@@ -1106,10 +1104,10 @@ impl MateGlyphs {
             match ty {
                 MateType::Fastened => {
                     pen.fill([(-0.62, -0.62), (0.62, -0.62), (0.62, 0.0), (-0.62, 0.0)], pen.blue);
-                    pen.fill([(-0.62, 0.0), (0.62, 0.0), (0.62, 0.62), (-0.62, 0.62)], WHITE);
-                    pen.fill([(-0.33, -0.37), (0.33, -0.37), (0.33, 0.0), (-0.33, 0.0)], WHITE);
+                    pen.fill([(-0.62, 0.0), (0.62, 0.0), (0.62, 0.62), (-0.62, 0.62)], white);
+                    pen.fill([(-0.33, -0.37), (0.33, -0.37), (0.33, 0.0), (-0.33, 0.0)], white);
                     pen.outline([(-0.62, -0.62), (0.62, -0.62), (0.62, 0.62), (-0.62, 0.62)]);
-                    pen.poly(&[(-0.62, 0.0), (-0.33, 0.0), (-0.33, -0.37), (0.33, -0.37), (0.33, 0.0), (0.62, 0.0)], DARK, 1.2);
+                    pen.poly(&[(-0.62, 0.0), (-0.33, 0.0), (-0.33, -0.37), (0.33, -0.37), (0.33, 0.0), (0.62, 0.0)], dark, 1.2);
                 }
                 MateType::Revolute | MateType::Cylindrical => {
                     pen.turn();
@@ -1131,14 +1129,14 @@ impl MateGlyphs {
                     pen.dot();
                 }
                 MateType::Planar => {
-                    pen.rect(-0.6, -0.65, 0.05, 0.0, WHITE);
+                    pen.rect(-0.6, -0.65, 0.05, 0.0, white);
                     pen.arrow((-0.25, -0.3), (-0.25, 0.6));
                     pen.arrow((-0.25, -0.3), (0.7, -0.3));
                 }
                 MateType::Parallel => {
                     for dy in [0.0, -0.95] {
                         let q = [(-0.75, 0.25 + dy), (0.3, 0.25 + dy), (0.75, 0.65 + dy), (-0.3, 0.65 + dy)];
-                        pen.fill(q, WHITE);
+                        pen.fill(q, white);
                         pen.outline(q);
                     }
                     pen.arrow((0.0, -0.15), (0.0, 0.5));
@@ -1198,15 +1196,15 @@ impl GroundGlyph {
         let (u, v, n) = (f.x(), f.y(), f.z());
         let lift = n * (0.3 * px);
         let at = |a: f64, b: f64| -> [f32; 3] { (f.origin + lift + u * (a * px) + v * (b * px)).as_vec3().into() };
-        const WHITE: [u8; 4] = [255, 255, 255, 255];
-        let mut pen = GlyphPen { lines: &mut lines, points: &mut points, at: &at, blue: WHITE, ink: DARK };
-        pen.fill([(8.5, -1.5), (37.5, -1.5), (37.5, 13.5), (8.5, 13.5)], WHITE);
+        let (white, dark) = (theme::view().mate.paper.rgb8(), theme::view().mate.ink.rgb8());
+        let mut pen = GlyphPen { lines: &mut lines, points: &mut points, at: &at, blue: white, ink: dark };
+        pen.fill([(8.5, -1.5), (37.5, -1.5), (37.5, 13.5), (8.5, 13.5)], white);
         let strokes: Vec<[(f64, f64); 2]> = [14.0, 19.0, 24.0, 29.0, 34.0].iter().map(|&x| [(x, 0.0), (x - 4.0, -10.0)]).collect();
         for s in &strokes {
-            pen.poly(s, WHITE, 3.5);
+            pen.poly(s, white, 3.5);
         }
         for s in &strokes {
-            pen.poly(s, DARK, 1.4);
+            pen.poly(s, dark, 1.4);
         }
         pen.outline([(10.0, 0.0), (36.0, 0.0), (36.0, 12.0), (10.0, 12.0)]);
         // Smooth edges as live's (qa FEEL-ASM-FIXED-GLYPH-AA).
@@ -1515,7 +1513,7 @@ pub fn with_highlights(built: &AsmBuilt, result: &AssemblyResult, h: &Highlights
     // The interfering material, red, drawn after the see-through parts
     // (its faces are coplanar with theirs; live assembly/736).
     for m in &h.red_meshes {
-        scene.instances.push(Instance::new(Drawable::Mesh(m.clone())).with_color(theme::lin(0xc71010)).over_transparent().unpickable().layer(19));
+        scene.instances.push(Instance::new(Drawable::Mesh(m.clone())).with_color(view_look::mark_line(theme::lin(0xc71010), theme::view().error.line)).over_transparent().unpickable().layer(19));
     }
     // Pickable overlays: origin, assembly mate connectors, manipulator.
     let mut ol = LineData::default();
@@ -1617,7 +1615,7 @@ pub fn with_highlights(built: &AsmBuilt, result: &AssemblyResult, h: &Highlights
             let (a0, a1) = (size * 0.2, size * 0.36);
             let q = |x: f64, y: f64| f.origin + u * x + v * y;
             stroke(&mut ol, &[q(a0, a0), q(a1, a0), q(a1, a1), q(a0, a1)], true, pid, phl);
-            let fill = if phl { [hovered_stroke.1[0], hovered_stroke.1[1], hovered_stroke.1[2], 40] } else if h.manip_dragging { [0xf7, 0xf7, 0xf8, 15] } else { [0xf7, 0xf7, 0xf8, 40] };
+            let fill = if phl { [hovered_stroke.1[0], hovered_stroke.1[1], hovered_stroke.1[2], 40] } else if h.manip_dragging { view_look::mark([0xf7, 0xf7, 0xf8, 15], theme::view().handle.idle.middle) } else { view_look::mark([0xf7, 0xf7, 0xf8, 40], theme::view().handle.idle.middle) };
             for i in 1..6 {
                 let y = a0 + (a1 - a0) * i as f64 / 6.0;
                 ol.segments.push(LineSegment { a: p3(q(a0, y)), b: p3(q(a1, y)), color: fill, pick_id: pid, width: 4.0, style: LineSegment::ON_TOP, dash_from: 0.0 });
@@ -1730,7 +1728,7 @@ fn lin_to_u8(c: [f32; 4]) -> [u8; 4] {
 /// rim, and a small triad (Z up from the centre, X and Y outside the disc).
 pub fn push_connector_glyph(lines: &mut LineData, f: &Frame, r: f64) {
     let (fill, rim, [red, green, blue]) = if view_look::new_look() {
-        ([255; 4], theme::view().edge.shaded.rgb8(), axis_colors())
+        (theme::view().mate.paper.rgb8(), theme::view().mate.ink.rgb8(), axis_colors())
     } else {
         ([187, 190, 134, 255], [42, 81, 105, 255], [[208, 24, 24, 255], [24, 168, 24, 255], [0, 0, 208, 255]])
     };

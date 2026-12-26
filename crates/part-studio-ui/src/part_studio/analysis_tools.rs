@@ -1016,7 +1016,7 @@ impl PartStudioView {
             let c = |k: usize| DVec3::new(if k & 1 == 0 { lo.x } else { hi.x }, if k & 2 == 0 { lo.y } else { hi.y }, if k & 4 == 0 { lo.z } else { hi.z });
             for (a, b) in [(0, 1), (2, 3), (4, 5), (6, 7), (0, 2), (1, 3), (4, 6), (5, 7), (0, 4), (1, 5), (2, 6), (3, 7)] {
                 // Live analysis/83: the query-hover yellow #f2ff80, ~6 px.
-                lines.push_polyline(&[f(c(a)), f(c(b))], [242, 255, 128, 255], 0, 6.0, LineSegment::ON_TOP);
+                lines.push_polyline(&[f(c(a)), f(c(b))], noshape_scene::view_look::mark([242, 255, 128, 255], crate::theme::view().highlight.chip), 0, 6.0, LineSegment::ON_TOP);
             }
         }
         let up = self.gpu.uploader();
@@ -1025,7 +1025,7 @@ impl PartStudioView {
         // Live analysis/82–83 shows it vivid: drawn after the see-through
         // parts (its faces are coplanar with theirs).
         for m in &res.interference_meshes {
-            out.push(Instance::new(Drawable::Mesh(m.clone())).with_color(crate::theme::lin(0xc71010)).over_transparent().unpickable().layer(34));
+            out.push(Instance::new(Drawable::Mesh(m.clone())).with_color(noshape_scene::view_look::mark_line(crate::theme::lin(0xc71010), crate::theme::view().error.line)).over_transparent().unpickable().layer(34));
         }
         // Curve joints: a dark ring around a light center; free ends a small red dot.
         let (mut rings, mut centers) = (PointData::default(), PointData::default());
@@ -1047,7 +1047,7 @@ impl PartStudioView {
             pts.points.push(PointSprite { position: f(p), color: c, pick_id: 0, size: 8.0, style: LineSegment::ON_TOP, _pad: 0 });
         }
         for p in &res.inflections {
-            pts.points.push(PointSprite { position: f(*p), color: [0, 0, 0, 255], pick_id: 0, size: 9.0, style: LineSegment::ON_TOP, _pad: 0 });
+            pts.points.push(PointSprite { position: f(*p), color: noshape_scene::view_look::mark([0, 0, 0, 255], crate::theme::view().origin), pick_id: 0, size: 9.0, style: LineSegment::ON_TOP, _pad: 0 });
         }
         if let Some((_, p)) = res.min_radius.filter(|_| t.options.min_radius && t.kind == ToolKind::CurveSurface) {
             pts.points.push(PointSprite { position: f(p), color: ENVELOPE, pick_id: 0, size: 9.0, style: LineSegment::ON_TOP, _pad: 0 });
@@ -1065,7 +1065,7 @@ impl PartStudioView {
                 }
                 if t.options.knots {
                     for p in &sp.knots {
-                        pts.points.push(PointSprite { position: f(*p), color: [0, 0, 0, 255], pick_id: 0, size: 7.0, style: LineSegment::ON_TOP, _pad: 0 });
+                        pts.points.push(PointSprite { position: f(*p), color: noshape_scene::view_look::mark([0, 0, 0, 255], crate::theme::view().origin), pick_id: 0, size: 7.0, style: LineSegment::ON_TOP, _pad: 0 });
                     }
                 }
             }

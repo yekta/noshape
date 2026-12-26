@@ -33,6 +33,9 @@ struct Look {
     cap_tint: f32,           // how much of the section plane's own colour lies over the cut
     gloss: f32,              // how much of the specular light the new look keeps
     compare_same: vec3<f32>, // what two compared versions share; 0: COMPARE_SAME
+    compare_base: vec3<f32>, // what only one of them has, in sRGB
+    compare_target: vec3<f32>,
+    ring_core: vec3<f32>,    // the light middle of a hovered ring
 };
 
 struct Globals {
@@ -373,8 +376,6 @@ fn zebra(world: vec3<f32>, normal: vec3<f32>, front: bool) -> vec3<f32> {
 
 // COMPARE_SAME_LIT_TINT, COMPARE_BASE_TINT, COMPARE_TARGET_TINT (sRGB).
 const COMPARE_SAME: vec3<f32> = vec3(1.0, 1.0, 1.0);
-const COMPARE_BASE: vec3<f32> = vec3(144.0, 207.0, 241.0) / 255.0;
-const COMPARE_TARGET: vec3<f32> = vec3(221.0, 82.0, 40.0) / 255.0;
 // compareFunctions: COMPARE_NEAR_ZERO, COMPARE_NORMAL_FACTOR.
 const COMPARE_NEAR_ZERO: f32 = 0.0004;
 const COMPARE_NORMAL_FACTOR: f32 = 0.98;
@@ -396,7 +397,7 @@ fn compare_tint(i: MeshOut, front: bool, own: vec3<f32>) -> vec3<f32> {
     let same = other.w >= 0.0 && abs(compare_depth(i.world) - other.w) < COMPARE_NEAR_ZERO && dot(n, other.xyz) > COMPARE_NORMAL_FACTOR;
     if (same && any(g.look.compare_same > vec3(0.0))) { return g.look.compare_same; }
     var tint = COMPARE_SAME;
-    if (!same) { tint = select(COMPARE_TARGET, COMPARE_BASE, layer == 1u); }
+    if (!same) { tint = select(g.look.compare_target, g.look.compare_base, layer == 1u); }
     return srgb_to_linear(tint);
 }
 
@@ -1538,7 +1539,7 @@ fn fs_point(i: PointOut) -> @location(0) vec4<f32> {
         let inner = select(0.66, 0.58, soft_core) * i.rpx;
         cov = cov * clamp(d - inner + 0.5, 0.0, 1.0);
         let core = clamp(1.0 - abs(d - 0.5 * (inner + i.rpx)) / (0.75 * g.viewport.z), 0.0, 1.0);
-        let cored = select(mix(rgb, vec3<f32>(1.0), 0.88 * core), mix(rgb, srgb_to_linear(vec3(0.6, 0.698, 0.855)), core), soft_core);
+        let cored = select(mix(rgb, vec3<f32>(1.0), 0.88 * core), mix(rgb, g.look.ring_core, core), soft_core);
         rgb = select(cored, rgb, (i.style & 2048u) != 0u);
     }
     // Style bit 16: a ring only, see-through inside (live midpoint markers:

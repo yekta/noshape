@@ -42,6 +42,10 @@ pub struct Look {
     pub soft_light: f32,
     /// How dark the parts' shadow on the ground is (0: none).
     pub ground_shadow: f32,
+    /// The light middle of a hovered ring (the move manipulator's centre).
+    pub ring_core: Rgb,
+    /// What only the base or only the target of two compared versions has, in sRGB.
+    pub compare: [Rgb; 2],
     /// What two compared versions share (None: Classic's white).
     pub compare_same: Option<Rgb>,
 }
@@ -104,6 +108,8 @@ impl Default for Look {
             light: Light::default(),
             soft_light: 0.0,
             ground_shadow: 0.0,
+            ring_core: [0.318_547, 0.445_146, 0.701_283],
+            compare: [[144.0 / 255.0, 207.0 / 255.0, 241.0 / 255.0], [221.0 / 255.0, 82.0 / 255.0, 40.0 / 255.0]],
             compare_same: None,
         }
     }
@@ -144,6 +150,12 @@ pub(crate) struct LookUniform {
     pad: [f32; 2],
     compare_same: Rgb,
     pad2: f32,
+    compare_base: Rgb,
+    pad3: f32,
+    compare_target: Rgb,
+    pad4: f32,
+    ring_core: Rgb,
+    pad5: f32,
 }
 
 impl LookUniform {
@@ -182,6 +194,12 @@ impl LookUniform {
             pad: [0.0; 2],
             compare_same: l.compare_same.unwrap_or_default(),
             pad2: 0.0,
+            compare_base: l.compare[0],
+            pad3: 0.0,
+            compare_target: l.compare[1],
+            pad4: 0.0,
+            ring_core: l.ring_core,
+            pad5: 0.0,
         }
     }
 }

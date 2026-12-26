@@ -54,6 +54,21 @@ pub fn handle(state: Handle, classic: Stroke) -> Stroke {
     ([r, g, b, a], [r2, g2, b2, a])
 }
 
+/// What Classic draws in `classic`, in the theme's `own` colour, as see-through as Classic's.
+pub fn mark(classic: [u8; 4], own: Color) -> [u8; 4] {
+    if !new_look() {
+        return classic;
+    }
+    let [r, g, b, _] = own.rgb8();
+    [r, g, b, classic[3]]
+}
+
+/// [`mark`] for a whole instance.
+pub fn mark_line(classic: [f32; 4], own: Color) -> [f32; 4] {
+    let [r, g, b, _] = if new_look() { linear(own) } else { classic };
+    [r, g, b, classic[3]]
+}
+
 /// A picked dot, ring or line that Classic draws in `classic`.
 pub fn lit(classic: [u8; 4]) -> [u8; 4] {
     if new_look() { view().highlight.selected.rgb8() } else { classic }
@@ -163,18 +178,29 @@ fn marks() -> Marks {
 }
 
 pub fn look() -> Look {
+    look_in(new_look())
+}
+
+fn look_in(new: bool) -> Look {
     let view = view();
     let (light, section) = (&view.light, &view.section);
+    let classic = Look::default();
+    let picked = |own| if new { rgb(view.highlight.selected_fill) } else { own };
     Look {
+        face_selected: picked(classic.face_selected),
+        body_selected: picked(classic.body_selected),
+        face_picked: picked(classic.face_picked),
+        ring_core: if new { rgb(view.handle.hovered.middle) } else { classic.ring_core },
+        compare: [view.compare.base, view.compare.target].map(|c| [c.r, c.g, c.b]),
         edge_ink: view.edge.ink,
-        marks: new_look().then(marks),
+        marks: new.then(marks),
         solid_marks: solid_marks(),
         cap: CapLook { edge: section.edge, ink: section.ink, hatch: section.hatch, tint: section.tint },
         light: Light { sky: light.sky, ground: light.ground, key: light.key, wrap: light.wrap, fill: light.fill, rim: light.rim, gloss: light.gloss },
         soft_light: light.soft,
         ground_shadow: light.shadow,
-        compare_same: new_look().then(|| rgb(view.part.first)),
-        ..Look::default()
+        compare_same: new.then(|| rgb(view.part.first)),
+        ..classic
     }
 }
 
@@ -190,5 +216,19 @@ mod tests {
         assert_eq!(current(&GraphicsPrefs::default()), Look::default());
         assert!(label_rim().is_none() && plane_border() == 0);
         assert_eq!(tile(false, false, false, false), TileLook { fill: 0xffffff, ink: 0x000000, edge: None, radius: 0.0 });
+    }
+
+    /// What is picked, and what a comparison shows, has the theme's colours in the new look, none of Classic's.
+    #[test]
+    fn picked_faces_and_parts_have_the_themes_colour() {
+        for name in ["light", "dark"] {
+            crate::palette::scoped(crate::palette::shipped(name).unwrap(), || {
+                let (look, view) = (look_in(true), view());
+                let fill = rgb(view.highlight.selected_fill);
+                assert_eq!((look.face_selected, look.body_selected, look.face_picked), (fill, fill, fill), "{name}");
+                assert_eq!(look.ring_core, rgb(view.handle.hovered.middle), "{name}");
+                assert_eq!(look.compare[0], [view.compare.base.r, view.compare.base.g, view.compare.base.b], "{name}");
+            });
+        }
     }
 }
