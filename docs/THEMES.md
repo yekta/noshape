@@ -1752,6 +1752,7 @@ The sizes an open sketch is drawn with, in logical px. Its curves' own width is 
 | `view3d.sketch-mark.hollow` | A point of its own and a spline's handle, and the ring they are. | `8` |  |
 | `view3d.sketch-mark.ring` | Ring width. | `2` |  |
 | `view3d.sketch-mark.lit` | Any point hovered, picked or snapped to. | `10` |  |
+| `view3d.sketch-mark.rim` | How far the rim on parts reaches past lines, points and values. | `1` |  |
 
 ### view3d.tile
 

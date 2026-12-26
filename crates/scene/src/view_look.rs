@@ -150,14 +150,11 @@ pub fn label_rim() -> Option<u32> {
     shown(view().callout.rim)
 }
 
-/// How far, in px, a sketch's rim reaches past its lines, points and values.
-pub const SKETCH_RIM_PX: f32 = 1.0;
-
 /// The rim under a sketch's lines and points where the document has parts: their colours are made for the ground, and on a
 /// part's face the rim holds them apart from it. `None` where there is none to draw.
 pub fn sketch_rim(lines: &LineData, points: &PointData) -> Option<(LineData, PointData)> {
     let [r, g, b, _] = crate::palette::rgb8(label_rim().filter(|_| new_look())?);
-    let more = 2.0 * SKETCH_RIM_PX;
+    let more = 2.0 * view().sketch_mark.rim;
     let lines = lines.segments.iter().filter(|s| s.color[3] > 0).map(|s| LineSegment { color: [r, g, b, s.color[3]], pick_id: 0, width: s.width + more, ..*s });
     // (A handle tip's depth, behind the lines: a point's own would hide the point.)
     let behind = |style: u32| style & !PointSprite::HOLLOW | PointSprite::HANDLE_TIP;

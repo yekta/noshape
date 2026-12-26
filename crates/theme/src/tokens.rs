@@ -1749,6 +1749,8 @@ tokens! {
         ring: f32,
         /// Any point hovered, picked or snapped to.
         lit: f32,
+        /// How far the rim on parts reaches past lines, points and values.
+        rim: f32,
     }
 }
 

@@ -6764,7 +6764,7 @@ impl PartStudioView {
                 origin += x * marker_w;
             }
             if bg.is_none() && let Some(rim) = rim {
-                let far = f64::from(view_look::SKETCH_RIM_PX) * wpp;
+                let far = f64::from(crate::theme::view().sketch_mark.rim) * wpp;
                 out.extend([(1.0, 1.0), (-1.0, 1.0), (-1.0, -1.0), (1.0, -1.0)].map(|(i, j)| fill(glyphs(&rest, origin + (x * i + y * j) * far), rgb(rim))));
             }
             out.push(fill(glyphs(&rest, origin), fg));
@@ -9884,7 +9884,7 @@ fn dimension_label_colors(ed: &SketchEditor, cid: noshape_sketch::ConstraintId, 
 
 /// A label's text again under itself, moved out all round in the rim's colour.
 fn ring_text(l: &mut noshape_render::overlay::Label, rim: u32, scale: f32) {
-    let d = (view_look::SKETCH_RIM_PX * scale).round() as i32;
+    let d = (crate::theme::view().sketch_mark.rim * scale).round() as i32;
     let c = rgb(rim);
     let around = [(-d, -d), (d, -d), (-d, d), (d, d)];
     let ring: Vec<_> = l.masks.iter().flat_map(|(m, at, _)| around.map(|(x, y)| (m.clone(), [at[0] + x, at[1] + y], [c.r, c.g, c.b, 1.0]))).collect();

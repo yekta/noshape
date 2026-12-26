@@ -102,7 +102,7 @@ the overlay are built. Rounded tiles use the overlay's rounded rectangles. No ne
 What the tools draw (`view_look::sketch`) and the tiles (`view_look::tile`: a quiet tile with a thin border, amber when
 hovered or selected) take the look's values; line states and dimensions come from the theme's `[view3d.sketch]` tokens.
 Its sizes are `[view3d.sketch-mark]`, the same for every line and point: `thin` (a lit one `thin-lit`), `band` round a lit
-curve, `dot`, `hollow` with a `ring`, `lit`. A line is whole device pixels wide (`LineSegment::EVEN`) and, straight across or
+curve, `dot`, `hollow` with a `ring`, `lit`, `rim`. A line is whole device pixels wide (`LineSegment::EVEN`) and, straight across or
 up the screen, lies on them (`STRAIGHT`), a point too when the sketch is seen straight on. This is drawing only: the pick
 pass keeps Classic's widths, so nothing is hit elsewhere. While parts show, lines, points and values get a rim of the ground's
 colour (`view_look::sketch_rim`, `sketch_on_parts`): blue and white lines alone have 1.2 to 2.4:1 on a dark part's face.

@@ -11446,11 +11446,11 @@ impl SketchEditor {
         if self.tool == Tool::Use {
             for pl in &self.use_preview {
                 wide.push((pl.clone(), mark(USE_HOVER_COLOR, crate::palette::view().highlight.hover), band_px));
-                wide.push((pl.clone(), mark(USE_HOVER_EDGE_COLOR, crate::palette::view().point.hover.ring), 2.5));
+                wide.push((pl.clone(), mark(USE_HOVER_EDGE_COLOR, crate::palette::view().point.hover.ring), view_look::size(2.5, own.thin_lit)));
                 let (Some(&a), Some(&b)) = (pl.first(), pl.last()) else { continue };
                 if a.distance(b) > self.world_per_px {
                     for q in [a, b] {
-                        points.points.push(PointSprite { position: w(q), color: preview_color, pick_id: 0, size: 4.0, style: dot, _pad: 0 });
+                        points.points.push(PointSprite { position: w(q), color: preview_color, pick_id: 0, size: view_look::size(4.0, own.dot), style: dot, _pad: 0 });
                     }
                 }
             }
@@ -11814,7 +11814,7 @@ impl SketchEditor {
                 if matches!(h, PatternHandle::LinearStep | PatternHandle::LinearSecondStep | PatternHandle::LinearCount | PatternHandle::LinearSecondCount | PatternHandle::CircularAngle) || self.tool == Tool::Transform {
                     continue;
                 }
-                let size = if active == Some(h) { 13.0 } else { 10.0 };
+                let size = lit_dot(if active == Some(h) { 13.0 } else { 10.0 });
                 points.points.push(PointSprite { position: w(q), color: if active == Some(h) { guide_color } else { handle_color }, pick_id: 0, size, style: dot, _pad: 0 });
             }
         }
@@ -11869,7 +11869,7 @@ impl SketchEditor {
                 }
             } else {
                 let pts3: Vec<[f32; 3]> = data.sketch.tessellate(*e, self.world_per_px * 0.5).iter().map(|p| w(*p)).collect();
-                lines.push_polyline(&pts3, mark([0xf2, 0xff, 0x80, 150], crate::palette::view().sketch_tool.related), 0, 5.0, on_top);
+                lines.push_polyline(&pts3, mark([0xf2, 0xff, 0x80, 150], crate::palette::view().sketch_tool.related), 0, band_px, on_top);
             }
         }
         // A hovered pattern glyph (live sketch/2222): every instance's curves
@@ -12014,7 +12014,7 @@ impl SketchEditor {
                 let pts3: Vec<[f32; 3]> = data.sketch.tessellate(*e, self.world_per_px * 0.5).iter().map(|p| w(*p)).collect();
                 lines.push_polyline(&pts3, band, 0, band_px, on_top);
             }
-            points.points.push(PointSprite { position: w(*q), color: focus, pick_id: 0, size: 14.0, style: dot, _pad: 0 });
+            points.points.push(PointSprite { position: w(*q), color: focus, pick_id: 0, size: lit_dot(14.0), style: dot, _pad: 0 });
         }
         // The sketch frame.
         {
