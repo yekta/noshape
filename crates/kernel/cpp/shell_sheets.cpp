@@ -39,6 +39,7 @@
 #include <gp_Pln.hxx>
 #include <BRepAdaptor_Curve.hxx>
 #include <BRepAdaptor_Surface.hxx>
+#include <BRepAlgoAPI_BuilderAlgo.hxx>
 #include <BRepAlgoAPI_Cut.hxx>
 #include <BRepAlgoAPI_Section.hxx>
 #include <BRepBndLib.hxx>
@@ -73,6 +74,11 @@
 #include <OSD_Parallel.hxx>
 #include <NCollection_Array2.hxx>
 #include <Geom2d_Line.hxx>
+#include <GeomAdaptor_Surface.hxx>
+#include <Geom_Circle.hxx>
+#include <Geom_Line.hxx>
+#include <gp_Circ.hxx>
+#include <gp_Lin.hxx>
 #include <GeomAPI.hxx>
 #include <GeomAPI_Interpolate.hxx>
 #include <Geom2dConvert.hxx>
@@ -842,10 +848,52 @@ bool cut_weld(Weld& w, const Kept& A, const Kept& B)
   return true;
 }
 
+// The line `uv` from a to b as `s`'s own iso-line at its own pace, where it is one and `s` a quadric or a torus: exact, and
+// without an end that a split's parameter falls a hair past (OCCT's fuse loses such a piece's curve on its face).
+bool own_line(const occ::handle<Geom_Surface>& s, const std::function<gp_Pnt2d(double)>& uv, double a, double b, gp_Pnt2d& at0, gp_Dir2d& way)
+{
+  const GeomAbs_SurfaceType type = GeomAdaptor_Surface(s).GetType();
+  if (type > GeomAbs_Torus || b - a < 1e-9)
+    return false;
+  const gp_Pnt2d p = uv(a);
+  const gp_Vec2d v = gp_Vec2d(p, uv(b)) / (b - a);
+  const bool     u = std::abs(v.X()) > std::abs(v.Y());
+  way              = u ? gp_Dir2d(v.X() > 0 ? 1 : -1, 0) : gp_Dir2d(0, v.Y() > 0 ? 1 : -1);
+  at0              = p.Translated(gp_Vec2d(way) * -a);
+  for (int i = 0; i <= 16; ++i)
+  {
+    const double t = a + (b - a) * i / 16;
+    if (at0.Translated(gp_Vec2d(way) * t).Distance(uv(t)) > 1e-11)
+      return false;
+  }
+  return true;
+}
+
 // A line of `s`'s parameters (`uv` at its own) from a to b as a curve in space, within 1e-8 (null: none).
 occ::handle<Geom_Curve> line_on(const occ::handle<Geom_Surface>& s, const std::function<gp_Pnt2d(double)>& uv, double a, double b)
 {
   auto on = [&](double t) { const gp_Pnt2d q = uv(t); return s->Value(q.X(), q.Y()); };
+  gp_Pnt2d at0;
+  gp_Dir2d way;
+  if (own_line(s, uv, a, b, at0, way))
+  {
+    const occ::handle<Geom_Curve> iso  = way.X() != 0 ? s->VIso(at0.Y()) : s->UIso(at0.X());
+    const bool                    back = way.X() + way.Y() < 0;
+    const gp_Pnt                  p    = s->Value(at0.X(), at0.Y());
+    occ::handle<Geom_Curve>       own;
+    if (const occ::handle<Geom_Circle> c = occ::down_cast<Geom_Circle>(iso); !c.IsNull() && c->Radius() > 1e-6)
+    {
+      const gp_Dir axis = c->Circ().Axis().Direction();
+      own = new Geom_Circle(gp_Ax2(c->Circ().Location(), back ? axis.Reversed() : axis, gp_Dir(gp_Vec(c->Circ().Location(), p))), c->Radius());
+    }
+    else if (const occ::handle<Geom_Line> l = occ::down_cast<Geom_Line>(iso); !l.IsNull())
+      own = new Geom_Line(p, back ? l->Lin().Direction().Reversed() : l->Lin().Direction());
+    bool same = !own.IsNull();
+    for (int i = 0; same && i <= 4; ++i)
+      same = own->Value(a + (b - a) * i / 4).Distance(on(a + (b - a) * i / 4)) < 1e-10;
+    if (same)
+      return own;
+  }
   std::vector<double> at;
   for (int i = 0; i <= 16; ++i)
     at.push_back(a + (b - a) * i / 16);
@@ -880,6 +928,10 @@ occ::handle<Geom_Curve> line_on(const occ::handle<Geom_Surface>& s, const std::f
 // The same line in `s`'s parameters, within 5e-8 of itself in space.
 occ::handle<Geom2d_Curve> line_in(const occ::handle<Geom_Surface>& s, const std::function<gp_Pnt2d(double)>& uv, double a, double b)
 {
+  gp_Pnt2d at0;
+  gp_Dir2d way;
+  if (own_line(s, uv, a, b, at0, way))
+    return occ::handle<Geom2d_Curve>(new Geom2d_Line(at0, way));
   std::vector<double> at;
   for (int i = 0; i <= 16; ++i)
     at.push_back(a + (b - a) * i / 16);
@@ -3835,6 +3887,88 @@ void mark_dead(std::vector<Kept>& kept, const std::vector<TopoDS_Shape>& removed
     std::fprintf(stderr, "sheets:   dead: %zu of %zu faces, %zu points, %zu sides, %zu cubes\n", dead, kept.size(), asked[0].size() + asked[1].size(), clear.size(), faces.cubes.size());
 }
 
+// The space round the part has the part's walls as its hollows. OCCT's volume maker loses its way with many of them (a
+// sprocket's teeth: hollows taken for cells of their own, inside out, the space there twice): each shell that is inside
+// out goes back into the least cell round it.
+void hollows_put_back(std::vector<TopoDS_Shape>& cells)
+{
+  struct Side
+  {
+    TopoDS_Shape              shell;
+    double                    volume = 0;
+    Bnd_Box                   box;
+    std::vector<TopoDS_Shape> hollows;
+  };
+  std::vector<Side> sides;
+  ShapeIMap         seen;
+  bool              lost = false;
+  for (const TopoDS_Shape& c : cells)
+  {
+    int out = 0;
+    for (TopExp_Explorer x(c, TopAbs_SHELL); x.More(); x.Next())
+    {
+      const double v = volume_of(x.Current());
+      out += v > 0;
+      const TopoDS_Shape first = TopExp_Explorer(x.Current(), TopAbs_FACE).Current();
+      const int          n     = seen.Extent();
+      // (A face has two sides: the same shell only if turned the same way.)
+      if (const auto same = [&] { return std::any_of(sides.begin(), sides.end(), [&](const Side& s) { return s.volume * v > 0 && TopExp_Explorer(s.shell, TopAbs_FACE).Current().IsEqual(first); }); };
+          seen.Add(first) <= n && same())
+      {
+        lost = true;
+        continue;
+      }
+      sides.push_back({x.Current(), v, {}, {}});
+      BRepBndLib::Add(x.Current(), sides.back().box, false);
+    }
+    lost = lost || out != 1;
+  }
+  if (!lost)
+    return;
+  std::sort(sides.begin(), sides.end(), [](const Side& a, const Side& b) { return a.volume > b.volume; });
+  if (sides.empty() || sides.front().volume <= 0)
+    return;
+  const auto holds = [](const Side& cell, const Side& hollow) {
+    double a[6], b[6];
+    cell.box.Get(a[0], a[1], a[2], a[3], a[4], a[5]), hollow.box.Get(b[0], b[1], b[2], b[3], b[4], b[5]);
+    for (int i = 0; i < 3; ++i)
+      if (b[i] < a[i] - 1e-6 || b[i + 3] > a[i + 3] + 1e-6)
+        return false;
+    gp_Pnt p;
+    gp_Dir n;
+    TopExp_Explorer f(hollow.shell, TopAbs_FACE);
+    if (!point_in(TopoDS::Face(f.Current()), p, n))
+      return false;
+    BRep_Builder bld;
+    TopoDS_Solid of;
+    bld.MakeSolid(of), bld.Add(of, cell.shell);
+    BRepClass3d_SolidClassifier in(of);
+    in.Perform(p, 1e-7);
+    return in.State() == TopAbs_IN;
+  };
+  size_t cell = 0; // (the space, the greatest)
+  for (Side& s : sides)
+    if (s.volume < 0 && -s.volume < sides.front().volume * (1 - 1e-6)) // (or it is the space's own, from outside)
+    {
+      cell = 0;
+      for (size_t k = sides.size(); k-- > 1 && cell == 0;)
+        if (sides[k].volume > -s.volume && holds(sides[k], s))
+          cell = k;
+      sides[cell].hollows.push_back(s.shell);
+    }
+  BRep_Builder bld;
+  cells.clear();
+  for (const Side& s : sides)
+    if (s.volume > 0)
+    {
+      TopoDS_Solid of;
+      bld.MakeSolid(of), bld.Add(of, s.shell);
+      for (const TopoDS_Shape& h : s.hollows)
+        bld.Add(of, h);
+      cells.push_back(of);
+    }
+}
+
 // Whether a removed face none of the `openings` lies on has a point further than the wall from every kept face (but by an
 // inward edge, where walls meet in a mitre): the hollow should open there. (One nearer all over, a thin rim, stays closed.)
 bool left_closed(const std::vector<TopoDS_Shape>& removed, const std::vector<TopoDS_Face>& openings, const std::vector<Kept>& kept, const ShapeIMap& inward, const ShapeIMap& open_parts, double t)
@@ -4690,6 +4824,82 @@ bool hollowed(const TopoDS_Shape& solid, const TopoDS_Shape& cavity, const std::
   if (!joined || !BRepCheck_Analyzer(out).IsValid())
     return false;
   wall = out;
+  return true;
+}
+
+// A solid less a cavity that lies within it: the faces that are of one of them alone, where their faces are split at one
+// another. (OCCT's cut asks which shell is whose hollow, and loses that way on a sprocket's: here none has to be known.)
+bool less_within(const TopoDS_Shape& solid, const TopoDS_Shape& cavity, BRepAlgoAPI_BuilderAlgo& all, TopoDS_Shape& wall, BRepTools_History& history)
+{
+  const BRep_Builder             bld;
+  NCollection_List<TopoDS_Shape> args;
+  std::vector<TopoDS_Face>       from[2];
+  for (int k = 0; k < 2; ++k)
+  {
+    TopoDS_Compound c;
+    bld.MakeCompound(c);
+    for (TopExp_Explorer x(k == 0 ? solid : cavity, TopAbs_FACE); x.More(); x.Next())
+      from[k].push_back(TopoDS::Face(x.Current())), bld.Add(c, x.Current());
+    args.Append(c);
+  }
+  all.SetArguments(args);
+  all.SetNonDestructive(true);
+  all.SetRunParallel(true);
+  all.Build();
+  if (all.HasErrors())
+    return false;
+  const auto now = [&](const TopoDS_Shape& s) {
+    NCollection_List<TopoDS_Shape> l = all.Modified(s);
+    if (l.IsEmpty() && !all.IsDeleted(s))
+      l.Append(s);
+    return l;
+  };
+  ShapeIMap of[2];
+  for (int k = 0; k < 2; ++k)
+    for (const TopoDS_Face& f : from[k])
+      for (const TopoDS_Shape& x : now(f))
+        of[k].Add(x);
+  TopoDS_Shell sh;
+  bld.MakeShell(sh);
+  ShapeIMap once;
+  for (int k = 0; k < 2; ++k)
+    for (const TopoDS_Face& f : from[k])
+      for (const TopoDS_Shape& x : now(f))
+      {
+        if (const int n = once.Extent(); of[1 - k].Contains(x) || once.Add(x) <= n)
+          continue;
+        if (BRep_Tool::Surface(TopoDS::Face(x)) != BRep_Tool::Surface(f))
+          return false;
+        bld.Add(sh, x.Oriented(k == 0 ? f.Orientation() : TopAbs::Reverse(f.Orientation())));
+      }
+  if (!BRep_Tool::IsClosed(sh))
+    return false;
+  sh.Closed(true);
+  TopoDS_Solid out;
+  bld.MakeSolid(out), bld.Add(out, sh);
+  if (!BRepCheck_Analyzer(out).IsValid())
+    return false;
+  wall = out;
+  ShapeIMap left;
+  TopExp::MapShapes(wall, left);
+  for (const TopAbs_ShapeEnum type : {TopAbs_FACE, TopAbs_EDGE, TopAbs_VERTEX})
+  {
+    ShapeIMap was;
+    TopExp::MapShapes(solid, type, was);
+    for (const TopoDS_Shape& s : was)
+    {
+      bool stays = false;
+      for (const TopoDS_Shape& x : now(s))
+        if (left.Contains(x))
+        {
+          stays = true;
+          if (!x.IsSame(s))
+            history.AddModified(s, x);
+        }
+      if (!stays)
+        history.Remove(s);
+    }
+  }
   return true;
 }
 
@@ -5916,10 +6126,17 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
     for (const TopoDS_Shape& x : m)
       sheet_of[split.Add(x)] = (int)k;
   }
-  for (TopExp_Explorer c(mv.Shape(), TopAbs_SOLID); c.More(); c.Next(), ++cells)
+  std::vector<TopoDS_Shape> solids;
+  for (TopExp_Explorer c(mv.Shape(), TopAbs_SOLID); c.More(); c.Next())
+    solids.push_back(c.Current());
+  if (outside)
+    hollows_put_back(solids);
+  lap("cells");
+  for (const TopoDS_Shape& c : solids)
   {
+    ++cells;
     int beyond = 0, within = 0, out = 0, behind = 0, past = 0;
-    for (TopExp_Explorer x(c.Current(), TopAbs_FACE); x.More() && (dbg || within + out + behind == 0); x.Next())
+    for (TopExp_Explorer x(c, TopAbs_FACE); x.More() && (dbg || within + out + behind == 0); x.Next())
     {
       gp_Pnt p;
       gp_Dir n;
@@ -5969,23 +6186,23 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
     if (dbg)
     {
       Bnd_Box b;
-      BRepBndLib::AddOptimal(c.Current(), b, false, false);
+      BRepBndLib::AddOptimal(c, b, false, false);
       double x0, y0, z0, x1, y1, z1;
       b.Get(x0, y0, z0, x1, y1, z1);
-      std::fprintf(stderr, "sheets:   cell %d: %.4f mm3 beyond %d within %d out %d behind %d, %.3f..%.3f %.3f..%.3f %.3f..%.3f of", cells, volume_of(c.Current()) * 1e9, beyond, within, out, behind, x0 * 1e3, x1 * 1e3, y0 * 1e3, y1 * 1e3, z0 * 1e3, z1 * 1e3);
-      for (TopExp_Explorer x(c.Current(), TopAbs_FACE); x.More(); x.Next())
+      std::fprintf(stderr, "sheets:   cell %d: %.4f mm3 beyond %d within %d out %d behind %d, %.3f..%.3f %.3f..%.3f %.3f..%.3f of", cells, volume_of(c) * 1e9, beyond, within, out, behind, x0 * 1e3, x1 * 1e3, y0 * 1e3, y1 * 1e3, z0 * 1e3, z1 * 1e3);
+      for (TopExp_Explorer x(c, TopAbs_FACE); x.More(); x.Next())
         std::fprintf(stderr, " %d", sheet_of.count(split.FindIndex(x.Current())) ? sheet_of[split.FindIndex(x.Current())] : -1);
       std::fprintf(stderr, "\n");
     }
     // (A crumb behind a sheet that runs on past an inward corner, there but by its edge: no hollow of live's.)
-    const bool crumb = past > 0 && !removed.empty() && volume_of(c.Current()) < 1e-2 * t * t * t;
+    const bool crumb = past > 0 && !removed.empty() && volume_of(c) < 1e-2 * t * t * t;
     if (dbg && crumb)
       std::fprintf(stderr, "sheets:   cell %d a crumb, left solid\n", cells);
     // (Outward, one that small past an edge of the opening, a hair from the wall on one side: as most of its sides are.)
     // (Or all the space round the wall, where at a corner of the opening one face's wall ends in the next one's side run on.)
-    const bool most = outside && within > 0 && out + behind == 0 && (beyond > 10 * within || (beyond > 2 * within && volume_of(c.Current()) < t * t * t));
+    const bool most = outside && within > 0 && out + behind == 0 && (beyond > 10 * within || (beyond > 2 * within && volume_of(c) < t * t * t));
     if (beyond > 0 && (within + out + behind == 0 || most) && !crumb)
-      cavity.push_back(c.Current());
+      cavity.push_back(c);
     else
       mixed += beyond > 0 && within + out > 0;
   }
@@ -6176,7 +6393,7 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
     return h;
   };
   // (Its faces one for each surface again, where the wall is valid with them so.)
-  std::unique_ptr<BRepAlgoAPI_Cut>              cut;
+  std::unique_ptr<BRepAlgoAPI_BuilderAlgo>      cut;
   std::unique_ptr<ShapeUpgrade_UnifySameDomain> un;
   double                                        all_of = 0;
   occ::handle<BRepTools_History>                direct;
@@ -6208,8 +6425,20 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
     direct.Nullify();
     lap("direct");
     all_of          = all_of != 0 ? all_of : volume_of(solid);
-    auto       c    = std::make_unique<BRepAlgoAPI_Cut>(solid, one);
-    const bool good = !c->HasErrors() && BRepCheck_Analyzer(c->Shape()).IsValid() && std::abs(volume_of(c->Shape()) + volume_of(one) - all_of) < 1e-3 * all_of;
+    // (Outward the space is a thousand walls: what is left of it told by the wall's own size.)
+    const double hollow   = volume_of(one), left = all_of - hollow;
+    const auto   adds_up  = [&](const TopoDS_Shape& w) { return BRepCheck_Analyzer(w).IsValid() && std::abs(volume_of(w) - left) < 1e-3 * (outside ? left : all_of); };
+    std::unique_ptr<BRepAlgoAPI_BuilderAlgo> c    = std::make_unique<BRepAlgoAPI_Cut>(solid, one);
+    bool                                     good = !c->HasErrors() && adds_up(c->Shape());
+    TopoDS_Shape                             body = good ? c->Shape() : TopoDS_Shape();
+    if (!good && outside)
+    {
+      c           = std::make_unique<BRepAlgoAPI_BuilderAlgo>();
+      direct      = new BRepTools_History;
+      good        = less_within(solid, one, *c, body, *direct) && adds_up(body);
+      if (!good)
+        direct.Nullify();
+    }
     if (dbg)
     {
       ShapeIMap m;
@@ -6218,14 +6447,14 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
     }
     if (!good)
       continue;
-    cut = std::move(c), result = cut->Shape();
+    cut = std::move(c), result = body;
     break;
   }
   if (result.IsNull())
     return why = "the cavity's cut failed", false;
   lap("cavity");
   history = new BRepTools_History;
-  history->Merge(cut ? cut->History() : direct);
+  history->Merge(direct.IsNull() ? cut->History() : direct);
   // (Each inner face from the kept face whose sheet it is.)
   {
     ShapeIMap walls, taken;
