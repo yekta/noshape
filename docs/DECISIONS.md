@@ -805,3 +805,9 @@ At 06:10 the daily apt upgrade of this machine restarted every systemd-run unit 
 - 12-26 12:40 (lead) Move face in v0.4.117 may be slower than v0.4.116 only on the faces named in MOVE-FACE-SLOWER-SECOND-WAY; the next release brings scissor-lift and the sprockets back under 5 s.
 - 12-26 13:06 **v0.4.117 goes out with two lost clicks after a held drag** (hm1225-holdstart t2 s124, s208: press, 0.4 s hold, drag, the next click selects nothing; a second click does). Live keeps these two clicks and so does v0.4.116; the other clicks v0.4.117 loses there (s138, s222) live loses too, where v0.4.116 selects, and at s306 both select where live loses the click. States off live: 18 in both on this take, 12 against 45 on slowplane t1. It needs a hold before the drag and changes no geometry. The fix (skasm c22de59c1d) changes the vendored gpui on all three systems, so it isn't added to a tested candidate: first in b12 for the 12-27 05:00 cut, queued to land by 20:00.
 - 12-26 15:53 (lead) THIN FACES are picked as live picks them (replaces the ruling of 12-23 01:39, which was made when live showed no rule): in hm1226-strip-face a step's face is taken down to 4.1 px on screen, and at 3.1 px the face beside it is. Lands once a second take agrees and one with other tools, slanted strips and both neighbours has shown where the limit lies; hover and click always name the same face.
+
+## 2026-12-26 18:19 What lights on the view cube follows the cube (user)
+
+What lights on the cube (face, edge, corner) lies on its surface and follows its edges and roundings, at any turn: an
+edge's piece ends parallel to the cube edge beside it on each face and bends over the bevel between them. Never a shape
+cut out flat on the screen. What a click picks stays live's. Owner: look, 05:00 cut of 12-27.
