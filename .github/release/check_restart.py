@@ -19,6 +19,7 @@ import os
 import shutil
 import subprocess
 import sys
+import threading
 import time
 
 from PIL import ImageGrab
@@ -170,6 +171,24 @@ def click(x, y):
         subprocess.run(["xdotool", "mousemove", str(x), str(y), "sleep", "0.3", "click", "1"], check=True)
 
 
+def film():
+    """The screen twice a second, a picture named by its milliseconds whenever it changed (NOSHAPE_CHECK_FILM: qa-os.yml's
+    update job; a film is made of them afterwards, so the runner needs no encoder)."""
+    folder, last = os.path.join(args.shots, "film"), None
+    os.makedirs(folder, exist_ok=True)
+    while True:
+        try:
+            img = grab().convert("RGB")
+            img.thumbnail((1280, 1280))
+            if img.tobytes() != last:
+                last = img.tobytes()
+                img.save(os.path.join(folder, f"{int((time.time() - t0) * 1000):08}.jpg"), quality=80)
+        except Exception as e:
+            say(f"film: {e}")
+            time.sleep(5)
+        time.sleep(0.5)
+
+
 # 1. The installed release and a document, then the app started as a user starts it.
 v = subprocess.run([args.exe, "--version"], capture_output=True, text=True, timeout=120).stdout.strip()
 say(f"installed: {v}; updating to v{args.want}")
@@ -185,6 +204,8 @@ if os.path.exists(args.log):
     os.remove(args.log)
 env = dict(os.environ, NOSHAPE_UPDATE_LOG=args.log, NOSHAPE_NO_SETUP_PROMPT="1")
 env.pop("NOSHAPE_NO_UPDATES", None)
+if os.environ.get("NOSHAPE_CHECK_FILM"):
+    threading.Thread(target=film, daemon=True).start()
 say(f"starting: {start_cmd}")
 subprocess.Popen(start_cmd, env=env, stdin=subprocess.DEVNULL, start_new_session=sys.platform != "win32")
 
