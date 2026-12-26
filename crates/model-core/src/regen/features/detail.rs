@@ -2343,7 +2343,7 @@ fn chamfer_in(ev: &mut EvalCtx) -> FResult<()> {
             continue;
         }
         // A boss's end arc whose chamfer leaves of the end plane only a disc: OCCT's stops short at the arc's ends (sweep
-        // seed 30: two end faces, 0.263176 mm³ where live's cone runs on round to 0.263121).
+        // seed 30: two end faces, 0.263176 mm³ where live's cone runs on round to 0.263121). And a boss's foot arc between its plate's sides.
         if matches!(super::blend_section::arc_chamfer_run_on(ev, bi, &edges, spec, &reference, true), Ok(true)) {
             continue;
         }

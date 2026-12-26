@@ -7344,7 +7344,8 @@ enum Stop {
 /// come out one valid solid with less volume. `closing`: only where each chamfer leaves of its plane a disc
 /// ([`cap_closes`]; OCCT's stops short at the arc's ends there), its run-ons meeting round the axis. A concave arc (a
 /// boss's foot on its plate) is added the same way, but only as far as the arc goes, the planes it meets trimming it to
-/// nothing at its ends (live core-bossplate-R25_0-hole: one cone face from side to side).
+/// nothing at its ends (live core-bossplate-R25_0-hole: one cone face from side to side); `closing` takes it where it runs
+/// smoothly into such planes at both ends (OCCT's went on along them: five faces, 5 mm3 too many).
 pub fn arc_chamfer_run_on(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: k::ChamferSpec, reference: &[Shape], closing: bool) -> FResult<bool> {
     use super::sheetmetal_util::body_named;
     use rayon::prelude::*;
@@ -7369,7 +7370,7 @@ pub fn arc_chamfer_run_on(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: k:
             _ => return Ok(false),
         };
         let Ok((rim, convex)) = rim_and_kind(shape, [&faces[pair[0]], &faces[pair[1]]], e, scale) else { return Ok(false) };
-        if closing && !convex || kind.is_some_and(|k| k != convex) {
+        if kind.is_some_and(|k| k != convex) {
             return Ok(false);
         }
         kind = Some(convex);
@@ -7398,7 +7399,16 @@ pub fn arc_chamfer_run_on(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: k:
             return Ok(false);
         }
         let closes = convex && cap_closes(&faces[pair[0]], &edge, &rim, d, tol)?;
-        if closing && !closes {
+        // A concave arc running smoothly into the plane's sides at both ends (a boss as wide as its plate).
+        let into_side = |q: DVec3| {
+            let radial = (q - rim.origin - rim.axis * (q - rim.origin).dot(rim.axis)).normalize();
+            faces.iter().enumerate().any(|(i, f)| {
+                !pair.contains(&i)
+                    && f.face_plane().ok().flatten().is_some_and(|pl| pl.normal.dot(radial).abs() > 1.0 - 1e-9)
+                    && f.contains_point(q, tol).unwrap_or(false)
+            })
+        };
+        if closing && !closes && (convex || ![info.start, info.end].into_iter().all(into_side)) {
             return Ok(false);
         }
         let ext = if closes { PI - half } else { (0.9 * (PI - half)).min(PI / 3.0) };
