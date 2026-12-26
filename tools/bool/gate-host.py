@@ -93,6 +93,10 @@ SLAB_VERTEX_OFF_PLANE = (
     "10798.734704 mm3 exact (3cca316c, its Common with the slabs: 89/199/106 vs 89/199/108, 10773.412446 mm3 "
     "exact; lead 12-01 21:0x); a public stand-in captured in live would replace it"
 )
+# (A plane against a tool's ruled side with one rail in it, ours since 12-26. Measured without either Boolean: points inside
+# the tube and the tool counted.)
+BENT = ("12-26: a quarter tube cut by a bent wedge: ours takes 6.830 mm3 off (6 faces, valid), OCCT nothing (the whole tube, "
+        "{} mm3); {} points put it at {} mm3 (bool_patterns::a_wedge_whose_ruling_lies_in_a_flat_side)")
 # (One document's cuts by copies of a filleted tool, ours since 12-25: the counts, validity and volume (within 1e-6) as OCCT's,
 # the history's corners or edges elsewhere. Measured on both bodies: how far from each corner its edges' curves end, and how
 # far each edge runs off its faces at 41 points.)
@@ -112,6 +116,8 @@ REPLAY_EXCEPTIONS = {
                         "the two halves' coplanar faces into one (26 faces), OCCT keeps them apart (28; its +X half "
                         "1362.607 mm2, the mirror 1362.610, edges equal); live merges them (live/bool/"
                         "mirror-union-tilted-plane-1201: a drafted block mirrored and unioned, one face across x=0)",
+    "4a71ecd0ff04906b": BENT.format("565.298", 4197, "6.81 +- 0.20"),
+    "62565707d99fed2e": BENT.format("376.803", 4527, "6.80 +- 0.19"),
     "0932bf41e582a797": CORNERS.format(20, 5, 11.8),
     "0d60a4979ee36f7d": CORNERS.format(32, 8, 4.8),
     "189304b4bc9824e5": EDGE.format(32, "0.008 um in ours, 2.7 in OCCT's"),
