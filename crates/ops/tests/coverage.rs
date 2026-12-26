@@ -122,6 +122,8 @@ fn menu_labels() -> BTreeSet<String> {
     files.push(("app".into(), core.join("notifications.rs")));
     // The documents page.
     files.push(("documents".into(), std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../start-ui/src/start_window.rs")));
+    // The history's filter, on that page and in a document.
+    files.extend(["documents", "document"].map(|area| (area.to_string(), core.join("history_filter_panel.rs"))));
     let mut out = BTreeSet::new();
     for (area, path) in files {
         let text = std::fs::read_to_string(&path).expect("read source");
