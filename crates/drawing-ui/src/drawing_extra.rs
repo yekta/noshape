@@ -1093,7 +1093,7 @@ impl DrawingEditor {
                             .flex()
                             .items_center()
                             .justify_center()
-                            .rounded(px(noshape_ui::t().radius.popup))
+                            .rounded(noshape_ui::corner(4.))
                             .map(|d| noshape_ui::pane_card_tool(d, |d| d.bg(noshape_ui::role::surface_panel()).shadow(noshape_ui::small_shadow()).hover(|d| d.bg(noshape_ui::role::surface_band()))))
                             .cursor_pointer()
                             .child(crate::assets::icon("sheet-insert", 20., cx))
