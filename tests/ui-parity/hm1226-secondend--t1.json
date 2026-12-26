@@ -1,0 +1,1366 @@
+{
+ "name": "hm1226-secondend--t1",
+ "about": "skasm 12-26 14:35 (SKETCH-SECOND-LINE-END-NOT-TIED): is line 2's end tied to line 1's end when l is pressed with the pointer still on it? tilted starting view, Show constraints off; a: the pointer goes in steps of 3 to 4 px; b: one jump per target, 2.5 s rest before each press; c: as b, 4.7 s before the last press. Twice round, each in a sketch of its own, cancelled. Synthetic.",
+ "source": "live2 (lead 12-23 14:4x): natural sketch sessions, synthetic",
+ "area": "sketch",
+ "start": "empty",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Sketch"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "plane": "Top"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "checkbox": "Show constraints",
+    "set": false
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "l"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "world": [
+     0,
+     10,
+     0
+    ]
+   },
+   "bare": true,
+   "path_steps": 22,
+   "rest_ms": 300
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "world": [
+     20,
+     10,
+     0
+    ]
+   },
+   "bare": true,
+   "path_steps": 22,
+   "rest_ms": 300
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "a1-one"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "l"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "a1-l"
+  },
+  {
+   "do": "click",
+   "on": {
+    "world": [
+     0,
+     20,
+     0
+    ]
+   },
+   "bare": true,
+   "path_steps": 22,
+   "rest_ms": 300
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "a1-third"
+  },
+  {
+   "do": "click",
+   "on": {
+    "world": [
+     20,
+     20,
+     0
+    ]
+   },
+   "bare": true,
+   "path_steps": 22,
+   "rest_ms": 300
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400,
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "a1-two"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 350,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 350,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c433/js/tiles.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     -30,
+     -30
+    ]
+   },
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "a1-end"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "button": "cancel"
+   },
+   "ms": 300,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "cancel"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Sketch"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "plane": "Top"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "l"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "world": [
+     0,
+     10,
+     0
+    ]
+   },
+   "bare": true,
+   "jump": true,
+   "rest_ms": 2500
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "world": [
+     20,
+     10,
+     0
+    ]
+   },
+   "bare": true,
+   "jump": true,
+   "rest_ms": 2500
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "b1-one"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "l"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "b1-l"
+  },
+  {
+   "do": "click",
+   "on": {
+    "world": [
+     0,
+     20,
+     0
+    ]
+   },
+   "bare": true,
+   "jump": true,
+   "rest_ms": 2500
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "b1-third"
+  },
+  {
+   "do": "click",
+   "on": {
+    "world": [
+     20,
+     20,
+     0
+    ]
+   },
+   "bare": true,
+   "jump": true,
+   "rest_ms": 2500
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400,
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "b1-two"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 350,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 350,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c433/js/tiles.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     -30,
+     -30
+    ]
+   },
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "b1-end"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "button": "cancel"
+   },
+   "ms": 300,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "cancel"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Sketch"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "plane": "Top"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "l"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "world": [
+     0,
+     10,
+     0
+    ]
+   },
+   "bare": true,
+   "jump": true,
+   "rest_ms": 2500
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "world": [
+     20,
+     10,
+     0
+    ]
+   },
+   "bare": true,
+   "jump": true,
+   "rest_ms": 2500
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "c1-one"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "l"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "c1-l"
+  },
+  {
+   "do": "click",
+   "on": {
+    "world": [
+     0,
+     20,
+     0
+    ]
+   },
+   "bare": true,
+   "jump": true,
+   "rest_ms": 2500
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "c1-third"
+  },
+  {
+   "do": "click",
+   "on": {
+    "world": [
+     20,
+     20,
+     0
+    ]
+   },
+   "bare": true,
+   "jump": true,
+   "rest_ms": 4700
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400,
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "c1-two"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 350,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 350,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c433/js/tiles.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     -30,
+     -30
+    ]
+   },
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "c1-end"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "button": "cancel"
+   },
+   "ms": 300,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "cancel"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Sketch"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "plane": "Top"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "l"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "world": [
+     0,
+     10,
+     0
+    ]
+   },
+   "bare": true,
+   "path_steps": 22,
+   "rest_ms": 300
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "world": [
+     20,
+     10,
+     0
+    ]
+   },
+   "bare": true,
+   "path_steps": 22,
+   "rest_ms": 300
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "a2-one"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "l"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "a2-l"
+  },
+  {
+   "do": "click",
+   "on": {
+    "world": [
+     0,
+     20,
+     0
+    ]
+   },
+   "bare": true,
+   "path_steps": 22,
+   "rest_ms": 300
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "a2-third"
+  },
+  {
+   "do": "click",
+   "on": {
+    "world": [
+     20,
+     20,
+     0
+    ]
+   },
+   "bare": true,
+   "path_steps": 22,
+   "rest_ms": 300
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400,
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "a2-two"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 350,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 350,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c433/js/tiles.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     -30,
+     -30
+    ]
+   },
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "a2-end"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "button": "cancel"
+   },
+   "ms": 300,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "cancel"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Sketch"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "plane": "Top"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "l"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "world": [
+     0,
+     10,
+     0
+    ]
+   },
+   "bare": true,
+   "jump": true,
+   "rest_ms": 2500
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "world": [
+     20,
+     10,
+     0
+    ]
+   },
+   "bare": true,
+   "jump": true,
+   "rest_ms": 2500
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "b2-one"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "l"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "b2-l"
+  },
+  {
+   "do": "click",
+   "on": {
+    "world": [
+     0,
+     20,
+     0
+    ]
+   },
+   "bare": true,
+   "jump": true,
+   "rest_ms": 2500
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "b2-third"
+  },
+  {
+   "do": "click",
+   "on": {
+    "world": [
+     20,
+     20,
+     0
+    ]
+   },
+   "bare": true,
+   "jump": true,
+   "rest_ms": 2500
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400,
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "b2-two"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 350,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 350,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c433/js/tiles.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     -30,
+     -30
+    ]
+   },
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "b2-end"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "button": "cancel"
+   },
+   "ms": 300,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "cancel"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Sketch"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "plane": "Top"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "l"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "world": [
+     0,
+     10,
+     0
+    ]
+   },
+   "bare": true,
+   "jump": true,
+   "rest_ms": 2500
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "world": [
+     20,
+     10,
+     0
+    ]
+   },
+   "bare": true,
+   "jump": true,
+   "rest_ms": 2500
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "c2-one"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "l"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "c2-l"
+  },
+  {
+   "do": "click",
+   "on": {
+    "world": [
+     0,
+     20,
+     0
+    ]
+   },
+   "bare": true,
+   "jump": true,
+   "rest_ms": 2500
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "c2-third"
+  },
+  {
+   "do": "click",
+   "on": {
+    "world": [
+     20,
+     20,
+     0
+    ]
+   },
+   "bare": true,
+   "jump": true,
+   "rest_ms": 4700
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400,
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "c2-two"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 350,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 350,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c433/js/tiles.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     -30,
+     -30
+    ]
+   },
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "c2-end"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "button": "cancel"
+   },
+   "ms": 300,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "cancel"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200,
+   "quick": true
+  }
+ ]
+}
