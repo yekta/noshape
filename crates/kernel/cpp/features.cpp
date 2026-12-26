@@ -9837,7 +9837,8 @@ static bool valid_finished(const Scaled& sc, const TopoDS_Shape& r)
   const KernelTimer timer("blend.final_check");
   if (sc.to.IsNull())
     return valid_changed(sc.shape, r);
-  if (r.IsNull() || !closed_and_oriented(r))
+  // (An edge the part came in with on one face only isn't the blend's: asm-isaac-ball's a2e4a2.)
+  if (r.IsNull() || (!closed_and_oriented(r) && closed_and_oriented(sc.shape)))
     return false;
   ShapeIMap old;
   TopExp::MapShapes(sc.shape, TopAbs_FACE, old);
