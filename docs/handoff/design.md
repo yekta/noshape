@@ -1,55 +1,29 @@
-# design: current state (2026-12-26 11:21 UTC)
+# design: current state (2026-12-26 11:58 UTC)
 
-## STATE 2026-12-26 11:07 UTC (newest; wins over what follows)
+## STATE 2026-12-26 11:58 UTC (newest; wins over what follows)
 
-- **To land: `fb5229bf35`** (`parked/design-screens`), not `f65ef48dd7` as written below. Both Macs are clean on it (clippy; ui, theme, app-core, start-ui, gallery, assembly,
-  drawing, variable-studio, Part Studio, all menu tests); a test merge with main of 10:59 had no conflicts.
-- **11:21: first replay half read: 625 of 685 pictures alike, two things to mend before the land, on `fb5229bf35`** (r1.out; crops in /root/design-scratch/x3):
-  1. cl-tool-menu-keys 11, 12 (light and dark): a letter typed while a split tool's menu is open closes it; before, it stayed open. Cause: os_menu.rs:1054, OsMenu's shortcut rule,
-     which the old library menus of tools didn't have. Mend: `if !this.page && !this.tools && ...`, with a test (letter leaves a tools menu open), then play the scene again.
-  2. cs62-tolerance 07 to 22 (light and dark): the Deviation row and everything under it in Constrained surface stand 1 px higher (Optimize's row unchanged). Not found yet: the base
-     app lnew is 96343dbcfd, older than the branch's base 97a749f391, so look first whether main did it (git log 96343dbcfd..97a749f391 on feature_dialog.rs, surface.rs, vendor),
-     then the diff of feature_dialog.rs around the group header (3396, 3764).
-  The rest is no fault: carets (1x16), one pixel in insert-dxf, sketch-text-bold-italic 04, 06, 33 (the 3D view still turning after n and f). cfg29-sml-variable-per-row was stopped by its
-  90 s limit in both themes: play it again alone. The three assembly scenes with the first zoom are alike now.
-- **Replays on spark** (unit `design-cmp6`): the first half runs since 11:04, the second comes right after look's plays or itself; results in /root/design-scratch/r1.out and r2.out (`grep "^same"`,
-  "DIFF name.theme NN.png N px"). Read r1 as soon as it is there, fix a real fault at once. Both clean: `stack.sh origin/main fb5229bf35` (six commits), touch -c, chk.sh,
-  cv/table.py, land.sh with vibe2, no need to ask. After 12:30 it goes into the 05:00 cut. Then tell look that `pane_switch` and `take_out` are on main.
-- **Walk through the app** (unit `design-walk`, spark ticket 1798283175498299321.240821, behind both halves): 283 scenes, light and dark, app of `fb5229bf35`, last four pictures of each in
-  spark `~/tmp/design/walk/{light,dark}/<scene>.<n>.png` + `.shapes`; output walk.out. Then copy them to /root/design-scratch/walk and run `oldcol.py walk 100` (colours no token of
-  the theme gives, only inside panels; 17 s for 92 pictures of 200 %) and `tools/ui-parity/shapes.py`: that gives the confirmed list. It resumes if cut.
-- **Where the old look is left (Lead 10:23), most used first.** Checked so far with oldcol.py on 92 pictures of 46 screens at 200 % (an older app, f6d77a8083): no old colour left except
-  the drawing value box's sky-blue focus glow, which the newer branch has mended already. The code list below is therefore much shorter than its 67 places: most of them only draw
-  Classic's line before a crates/ui helper replaces it. Really left, from the code (kitbtn.py: buttons of the old library with no helper; 19):
-  1. sketch: "Edit pattern" in the pattern's right-click menu (done on design-after); 2. drawing: Cancel/OK of the colour dialog and of the panels without a check mark, Done of
-  the custom table picker and of the BOM stack bar (done on design-after); Create Drawing's close (drawing_create.rs:662, 36x32, look at it), "more" of the inspection
-  list (drawing_panels.rs:168), line style's colour (drawing_linestyle.rs:213), sheet scale's arrow (drawing_sheetprops.rs:253); 3. assembly: the check of a rename (done),
-  the eyes of feature, connector and mate rows (assembly_behaviors.rs:2022, assembly_panels.rs:1104, assembly_view.rs:5643; 20 px, on the xs step), reflection's image
-  (assembly_reflection.rs:268); 4. analysis: the surface comb's table (analysis_tools.rs:1698: typed white and shadow). Not yet seen: everything the walk will show.
-- **`agent/design-after` = `38d4ce41c8`** (`parked/design-after`): Material, Change line style, Material's two tabs, the buttons above. Not compiled; syntax and guard pass. Needs a build, the Mac
-  tests of drawing-ui, part-studio-ui and assembly-ui, and a Classic compare of its own (material-*, *linestyle*, sketch pattern menu, drawing colour, custom table).
-  Not in the list (look's): Feature Studio, Preferences, Release, empty states, isolate_ui.rs.
-- **To land: `f65ef48dd7`** (`agent/design-screens` = `parked/design-screens` = `frozen`): the screens, six commits. Nothing newer goes in; the replays and the
-  Macs check exactly this. All four Classic compares are read (1383 pictures alike, one real fault, fixed: split tools' menu outline in dark).
-- **Running, don't start again**: unit `design-cmp6` (54 names in two halves, spark tickets ...3875745 and ...3875746, after look's two; results r1.out, r2.out,
-  pictures `~/tmp/design/px-r1`, `px-r2`); x1 (ymini: ui, theme, app-core, start, gallery, assembly, drawing, variable studio), x2 (ymini2: Part Studio, app
-  clippy); `python3 probs.py x1.log` lists problems. In the replays look at the three assembly scenes that differed by the first zoom
-  (asm-empty-menu-isometric, asm-menu-fix-instance, asm-show-mates-mode) and at cl-tool-menus, cl-tool-menu-keys in dark.
-- **Read the first half when it ends**, fix a fault at once. Both halves and both Macs clean -> fetch, `stack.sh origin/main f65ef48dd7`, land.sh
-  (`NOSHAPE_LAND_QUEUE_HOST=vibe2`), without asking. After 12:30 it is for the 05:00 cut. If one commit is the only thing not clean, land the other five.
-  Then tell look that `pane_switch` and `take_out` are on main.
-- **New work: `agent/design-after`** (`parked/design-after`, commit with `park2.sh "<message>"`; the worktree design-ui is on it) = `d7b1856c03`, on top of the screens,
-  syntax and guard pass, NOT compiled: Material (search text in line with the other fields, 8 px between the rows, + square, Custom and Variable on the shared
-  setting rows), Change line style's edges as pick rows. Lands after the screens, with its own Classic compare (material-*, *linestyle*).
-- **Pictures**: ring6 = `f65ef48dd7` at 200 %, `hidpi6.sh` on spark (ticket ...3948152, 46 scenes of l6.txt, light and dark -> `~/tmp/design/hd6`, log hidpi6.log). New
-  scenes t-* (local t200/, spark sv200/): tooltips t-rail, t-side, t-bar, t-head, t-tabmgr, t-title; drop lines t-drop, t-drop-asm, t-drop-tab; drawing toolbar
-  menus t-drmenu, t-drmenu2; t-note, t-skdim (sketch dimension's box: then add a click on its tolerance button by px), t-hcallout, t-hcallout-fit, t-linestyle,
-  t-mat-custom, t-mat-var. Then the best 4 or 5 as show-* in /root/lead-scratch/design/, paths to the lead.
-- **The lead's three faults and the BOM dialog**: all in `f65ef48dd7`. Seen: the guide line's foot has no tick. Tooltips, drop line, BOM: wait for hd6.
-- Looked at, 200 %, clean: configurations, tab manager, part menu, tab menu, face menu, sheet menu, pattern dialog, Export, hatch. Material: faults fixed, see above.
-- Old look left: Create Drawing's close button (a kit button of its own, drawing_create.rs:662: look at q-create-drawing), Material's values of the picked material (each
-  underlined). by-hand.md is read through except the mass table (assembly_panels.rs:2794); the crosses all use the shared one. dead.py: 59 places outside look's
-  crates, the first 24 read as mostly labels and forms.
+Order (lead 11:51): the screens go into tomorrow's 05:00 cut: **queued to land tonight by 23:00**. One replay with all fixes against an app of the branch's own base, then the old-look list.
+
+- **To land: `468ff54d99`** (`agent/design-screens` = `parked/design-screens` = `frozen`), base on main `97a749f391`. New since `fb5229bf35`, both with a test:
+  1. a letter leaves a split tool's list and a button's list of choices open, as the library's did (os_menu.rs; classic_menu_tests `a_letter_leaves_the_lists_of_tools_and_choices_open`);
+  2. the 1 px in Constrained surface was this branch's, not main's: `live_h` counts the fractions of a pixel from row to row and the picks field called it only while empty; now always
+     (feature_dialog.rs; ps_audit_feel_tests `a_pick_leaves_the_rows_below_as_high`, which reads the new debug selector `cbr-<param>`).
+- **Running (systemd units, don't start twice; none of it has ended yet)**: `design-mt8` tests of app-core and part-studio-ui on ymini (mt8.out, mt8.log), `design-mc8` clippy of both on
+  ymini2 (mc8.out), `design-apps8` (apps8.sh) builds on spark the base's app `97a749f391` -> `~/tmp/design/cbase8` and `468ff54d99` -> `ring8` (apps8.out; "BUILT" in cbase8.log, ring8.log).
+  `design-cmp6`: the second replay half, after qa's takes about 14:00, still old apps (`fb5229bf35` against `96343dbcfd`): r2.out only says what else to look at. `design-walk`: 283 scenes (walk.out).
+- **Then**: read r2.out; copy spark's pxcmp4.sh with `A=~/tmp/design/cbase8 B=~/tmp/design/ring8` and replay once: every scene that differed or didn't finish in r1.out and r2.out (with
+  cl-tool-menu-keys, cl-tool-menus, cs62-tolerance; cfg29-sml-variable-per-row alone, it hit the 90 s limit), light and dark, 3 apps, at most 40 minutes a job. Clean: `git fetch`,
+  `stack.sh origin/main 468ff54d99` (SAME TREE), `touch -c` the changed files, chk.sh, cv/table.py, land.sh with vibe2, no need to ask. Then tell look that `pane_switch` and `take_out` are on main.
+- r1.out's other differences are no fault: carets (1x16), one pixel in insert-dxf, sketch-text-bold-italic 04, 06, 33 (the view still turning).
+- **`agent/design-after` = `014a64ef27`** (`parked/design-after`, checked out in design-ui), on `468ff54d99`. **Not compiled**: only syntax and guard pass. In it: Material, Change line style,
+  the last push buttons, the eyes of assembly rows, a reflection's image, small list arrows in drawings, the comb's table; three new helpers in ui/src/lib.rs: `pointed(own)` (fill under the
+  pointer), `button_pointed(own)` (the same on a pane_button), `switched(own)` (pressed in, as pane_switch), used in about 50 rows and small buttons, 17 drawing toggles, the "N changes since the
+  last version" notes, Drawing properties' icon tabs. Needs: a build, Mac clippy and tests of ui, app-core, app, drawing-ui, assembly-ui, part-studio-ui, variable-studio-ui, its own Classic compare
+  (material-*, *linestyle*, drw-drawing-properties-panel, section, crop, note, pattern menu, custom table), pictures at 200 %.
+- **Old look still left, most used first**: Create Drawing's close (drawing_create.rs:662, 36x32, look at it); the mirror's strategy button (assembly_panels.rs, `dm-strategy`) and Mirror strategy's table;
+  buttons outlined 0xaaaaaa (assembly_panels.rs:3176, assembly_view.rs `mate-hud-solve`: check that a helper follows); `typed.py <tree>` (typed.out) lists typed fills and lines no helper follows: what
+  is left there is mostly drop marks, resize grips, focus lines. Unseen: whatever the walk shows: copy `~/tmp/design/walk/{light,dark}` to /root/design-scratch/walk, `oldcol.py walk 100`, shapes.py.
+  Not mine: Feature Studio, Preferences, Release, empty states, start screen, isolate_ui.rs.
 
 ## STATE 2026-12-26 08:50 UTC (what the part above doesn't change still holds)
 - **First land (sizes) is on main** as `807c3eb22c`; look knows. vibe2's copies (design-theme, design-ui) are deleted, `park.sh` no longer writes there.
