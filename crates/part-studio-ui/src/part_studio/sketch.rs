@@ -3833,6 +3833,10 @@ impl PartStudioView {
 
     /// Toolbar activation: constraint tools apply to the selection first.
     pub(super) fn activate_tool(&mut self, tool: Tool, window: &mut Window, cx: &mut Context<Self>) {
+        // (With no plane yet the tool takes the keyboard from the Sketch plane field, live2 hm1224-edgecoin s213.)
+        if self.sketch_without_plane(cx) {
+            window.focus(&self.focus, cx);
+        }
         if tool == Tool::Use && self.use_preselection(window, cx) {
             return;
         }

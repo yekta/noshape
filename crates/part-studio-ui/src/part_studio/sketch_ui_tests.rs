@@ -1091,6 +1091,11 @@ fn picking_the_sketch_plane_is_an_undo_step(cx: &mut TestAppContext) {
     // The sketch's model was reached: its state lists an empty sketch, not the unreached one's nulls (live s30).
     let sketch = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)).unwrap()["sketch"].clone();
     assert_eq!(sketch["entities"], serde_json::json!([]), "{sketch}");
+    // A tool pressed there leaves the field, which stays the one a pick fills (live2 hm1224-edgecoin s213, s215).
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(Tool::Constraint(crate::sketch_mode::ConstraintTool::Midpoint), w, cx))).unwrap();
+    draw(cx, window);
+    assert_eq!(focus(cx).1, None, "the field has let the keyboard go");
+    assert_eq!(cx.update(|cx| view.read(cx).edit.as_ref().unwrap().dialog.read(cx).active_query.clone()).as_deref(), Some("sketchPlane"));
 }
 
 /// Live 1853 (c): a plane selected before Sketch isn't an undo step.
