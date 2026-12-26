@@ -1,9 +1,9 @@
 noshape (patch 0050): two polygons are compared with each segment's box made once (they were made anew for every pair),
-and noshape's kernel can bound the work (noshape_curve_work, weak default as 0008): two pcurves that run beside each other
+and noshape's kernel can bound the work (noshape_curve_work, weak default as 0008, on Windows an alternate name): two pcurves that run beside each other
 along a wavy stretch are cut up ten levels deep, 35 s in one loft's offset (SHELL-REFUSAL-SOONER).
 --- a/src/ModelingAlgorithms/TKGeomAlgo/Intf/Intf_InterferencePolygon2d.cxx
 +++ b/src/ModelingAlgorithms/TKGeomAlgo/Intf/Intf_InterferencePolygon2d.cxx
-@@ -23,6 +23,40 @@
+@@ -23,6 +23,46 @@
  #include <Precision.hxx>
  #include <Standard_Integer.hxx>
  #include <NCollection_List.hxx>
@@ -19,6 +19,12 @@ along a wavy stretch are cut up ten levels deep, 35 s in one loft's offset (SHEL
 +{
 +  return 0;
 +}
++#elif defined(_MSC_VER)
++extern "C" int noshape_curve_work_none(int)
++{
++  return 0;
++}
++#pragma comment(linker, "/alternatename:noshape_curve_work=noshape_curve_work_none")
 +#endif
 +
 +// The segments' boxes, each made once instead of for every segment of the other polygon.
@@ -44,7 +50,7 @@ along a wavy stretch are cut up ten levels deep, 35 s in one loft's offset (SHEL
  
  // Angular precision (sinus) below that value two right segments
  // are considered as having a potential zone of tangency.
-@@ -142,12 +176,13 @@
+@@ -142,12 +182,13 @@
                                                const Intf_Polygon2d& Obje2)
  {
    Bnd_Box2d bSO;
@@ -59,7 +65,7 @@ along a wavy stretch are cut up ten levels deep, 35 s in one loft's offset (SHEL
    for (iObje1 = 1; iObje1 <= n1; iObje1++)
    {
      bSO.SetVoid();
-@@ -157,15 +192,13 @@
+@@ -157,15 +198,13 @@
      bSO.Enlarge(d1);
      if (!Obje2.Bounding().IsOut(bSO))
      {
@@ -80,7 +86,7 @@ along a wavy stretch are cut up ten levels deep, 35 s in one loft's offset (SHEL
            Intersect(iObje1, iObje2, p1b, p1e, p2b, p2e);
          }
        }
-@@ -178,12 +211,13 @@
+@@ -178,12 +217,13 @@
  void Intf_InterferencePolygon2d::Interference(const Intf_Polygon2d& Obje)
  {
    Bnd_Box2d bSO;
@@ -95,7 +101,7 @@ along a wavy stretch are cut up ten levels deep, 35 s in one loft's offset (SHEL
    for (iObje1 = 1; iObje1 <= n; iObje1++)
    {
      bSO.SetVoid();
-@@ -193,15 +227,13 @@
+@@ -193,15 +233,13 @@
      bSO.Enlarge(d);
      if (!Obje.Bounding().IsOut(bSO))
      {
