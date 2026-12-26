@@ -3176,6 +3176,71 @@ fn reopened_region_clicks_stay_a_chip_each_and_a_thickens_row_pick_reads_its_fac
     assert_eq!(reopened(cx, "Thicken 1"), vec!["Faces of Sketch 1".to_string()], "the one-region sketch picked from its row");
 }
 
+/// Live hm1224-thinmass s173 (hm1218-thinreach s485 too) and hm1226-strip-region: in Extrude's field a strip between two
+/// sketch lines on a block's top, 3.05 px wide, is all under its lines, and a click on its middle takes the region around
+/// it; 4.08 px wide or more, the strip. A strip with nothing around it is taken at any width.
+#[gpui::test]
+fn a_strip_its_lines_cover_gives_the_region_around_it(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    let start = serde_json::json!({ "units": "mm", "features": [
+        { "type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": [{ "corner_rectangle": [[0, 0], [50, 30]] }] },
+        { "type": "extrude", "name": "Extrude 1", "params": { "entities": ["Sketch 1 region 0"], "endBound": "BLIND", "depth": "15 mm", "operationType": "NEW" } },
+        { "type": "newSketch", "name": "Sketch 2", "plane": "face through [20, 15, 15]", "shapes": [{ "corner_rectangle": [[0, 0], [50, 1]] }] },
+        { "type": "newSketch", "name": "Sketch 3", "plane": "Top", "shapes": [{ "corner_rectangle": [[60, 0], [90, 1]] }] }
+    ] });
+    let (window, view) = part_studio_from(cx, "dlg-covered-strip", Some(start));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).display.sketches.len() == 3);
+    let pointer = Pointer::new(cx, window, &view);
+    let mut wrong = Vec::new();
+    // (The strip's middle, its width on screen, the area taken in mm².)
+    for (at, px, area) in [([25., 0.5, 15.], 3.05, 1450.), ([25., 0.5, 15.], 4.08, 50.), ([25., 0.5, 15.], 5.14, 50.), ([25., 0.5, 15.], 12.0, 50.), ([75., 0.5, 0.], 3.05, 30.), ([75., 0.5, 0.], 12.0, 30.)] {
+        let at = glam::DVec3::from(at) / 1000.;
+        cx.update(|cx| view.update(cx, |v, _| {
+            v.selected_features.clear();
+            v.selection.clear();
+        }));
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("extrude", w, cx))).unwrap();
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).edit.is_some());
+        cx.update(|cx| view.update(cx, |v, cx| v.viewport.update(cx, |vp, cx| {
+            let size = vp.size();
+            vp.camera.set_view(noshape_render::StandardView::Top);
+            // (`px` per mm; the fit leaves 15 % round the sphere.)
+            vp.camera.fit_sphere(at, size.y / px / 2000. / 1.15, size.x / size.y);
+            vp.request_frame(cx);
+        })));
+        draw(cx, window);
+        let (p, wide) = cx.update(|cx| {
+            let v = view.read(cx);
+            let vp = v.viewport.read(cx);
+            let q = |y: f64| vp.project(at + glam::DVec3::Y * y).expect("on screen");
+            (q(0.0), q(0.0005).distance(q(-0.0005)))
+        });
+        pointer.move_to(cx, &view, p);
+        let lit = cx.update(|cx| view.read(cx).highlighted_hover(cx));
+        pointer.click(cx, &view, p);
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+        let picked = cx.update(|cx| match view.read(cx).edit.as_ref().and_then(|e| e.dialog.read(cx).feature.params.get("entities").cloned()) {
+            Some(noshape_model::params::ParamValue::Query(refs)) => refs,
+            _ => Vec::new(),
+        });
+        let areas = |cx: &mut TestAppContext, refs: &[Reference]| cx.update(|cx| {
+            let v = view.read(cx);
+            refs.iter().map(|r| match r {
+                Reference::SketchRegion { sketch, key } => v.display.sketches.iter().find(|s| s.feature == *sketch).and_then(|s| s.regions.iter().find(|r| r.key == *key)).map_or(-1., |r| (r.area * 1e6).round()),
+                _ => -2.,
+            }).collect::<Vec<f64>>()
+        });
+        let (lit, taken) = (areas(cx, &lit), areas(cx, &picked));
+        if lit != [area] || taken != [area] {
+            wrong.push(format!("{wide:.2} px wide at {at:?}: lit {lit:?}, taken {taken:?}, not {area}"));
+        }
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.cancel_edit(w, cx))).unwrap();
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).edit.is_none());
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
 /// Live batch 33 region picks in Extrude, from the top as live's takes: (b33-reg-rect-in-rect-unpick-inner) a nested
 /// rectangle's row picks only the frame, "Faces of Sketch 2", and its inside clicked is added as "Face of Sketch 2";
 /// (b33-reg-face-circles-edit-pick-crescent) in the reopened Extrude of two overlapping circles on the block's top, a
