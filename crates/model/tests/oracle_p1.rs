@@ -1962,12 +1962,15 @@ fn sweep_along_an_l_of_edges_as_live() {
     assert_eq!(st.status, FeatureStatus::Ok, "{:?}", st.message);
     let vols: Vec<f64> = r.context.bodies.iter().map(|b| b.shape.volume().unwrap() * 1e9).collect();
     assert!(vols.len() == 2 && (vols[1] - 12000.0).abs() < 1e-3, "{vols:?}");
-    let back = [DVec3::new(40.0, 15.0, 10.0), DVec3::new(20.0, 30.0, 10.0)];
-    for (control, at_path) in [("NONE", false), ("KEEP_ORIENTATION", true)] {
-        let r = run(&back, control);
-        let st = r.display.features.last().unwrap();
-        assert_eq!(st.status, FeatureStatus::Error, "{control}");
-        assert_eq!(st.faulty.iter().any(|f| f == "path"), at_path, "{control} {:?}", st.faulty);
+    // (Picked in either order: sw210-reverse-chain picks the back edge first.)
+    let (side, back) = (DVec3::new(40.0, 15.0, 10.0), DVec3::new(20.0, 30.0, 10.0));
+    for path in [[side, back], [back, side]] {
+        for (control, at_path) in [("NONE", false), ("KEEP_ORIENTATION", true)] {
+            let r = run(&path, control);
+            let st = r.display.features.last().unwrap();
+            assert_eq!(st.status, FeatureStatus::Error, "{control} {path:?}");
+            assert_eq!(st.faulty.iter().any(|f| f == "path"), at_path, "{control} {path:?} {:?}", st.faulty);
+        }
     }
 }
 
