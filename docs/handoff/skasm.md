@@ -1,11 +1,25 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-26 00:52 UTC. Read docs/DECISIONS.md first; history is in docs/handoff/archive/skasm.md (read it only
+Updated 2026-12-26 01:52 UTC. Read docs/DECISIONS.md first; history is in docs/handoff/archive/skasm.md (read it only
 when a line here points there).
 
 ## Now
 
-**State 12-26 00:52 (read this first).** Lead's order: land b9, then b10 and the tilted-view clicks (done), then the differing takes.
+**State 12-26 01:52 (read this first).** Lead's order: b9 lands with psui's fix, then b10, then the takes that stop early.
+- **b8, b9:** b8 failed alone on psui's triad fault (the_triads_ball_snaps_over_a_face...); not requeued, it rides in b9. b9 = 6d1549da00, in batch 1226-013249-3011882 (vibe2 ~/land/daemon.log).
+  Landed: one line for qa on what changed, tick the tickets, tell psui about b8's jump test. Red: look only whether the test is one of mine.
+- **skasm-next = agent/skasm-b11, 64da0123f4:** b9 + b10's five commits + other sketches' circles and arcs by place (tc586 s31, s53). A later land job from it must contain b9 (it does).
+- **skasm-edgemid is gone** (here, vibe2, spark); its ymini and ymini2 copies go when skasm-wx and skasm-pm end.
+- **Spark is the release's until about 02:45.** b10's checks (b14.sh -> b12v.txt, b12t.txt) and the 74 app replays (apprl.sh -> appr.log) were taken off; unit skasm-late starts both at 02:50
+  (`touch /root/tmp/skasm/spark.hold` holds them). Done: solver 79 + 281 pass. Open: the take test, each rule taken out.
+- **Wake variants (skasm-wx on ymini, then ymini is qa's):** against base over 1,184 takes: keeping 3 crossed things 2 better, 1 worse; 5: 2 better, 0 worse; 7: no change. rim and estart come in wx-*.res; 5 unless one of them is better.
+  Change and test ready: `python3 /root/tmp/skasm/wake/apply.py 5` in the worktree (not built; the test must fail with 10).
+- **Lost click (LONG-PRESS):** a still press counts only over a shown plane's square. Ready: `bash /root/tmp/skasm/hold/apply.sh` in the worktree (rule, two tests; not built).
+  Waits for live2's hm1225-slowplane (the edge, planes hidden with P); then -slowface (a part's face) and -slowcreep (drags that creep from the start).
+- **Player** (player_new.rs): plays on ymini2 (unit skasm-pm, in line) -> pm-one, pm-stopa, pm-stop .res. cmpv.sh now compares here (34 s for 1,184 takes).
+- **Corner inside (live2):** with no tool, Sketch fillet and Sketch chamfer the corner point is taken, as ours; hm1225-corner-glyph looks at the constraint tile for CHAMFER-INSIDE-CORNER.
+
+**State 12-26 00:52 (where it differs, 01:52 above holds).** Lead's order: land b9, then b10 and the tilted-view clicks (done), then the differing takes.
 - **b9** (e2bd9ade67): tests green at the tip (sketch 79 + 279, scene, render, UI 1,447; b11s.txt), second full play 3,896 of 4,086, 0 worse. Queued from skasm-next at 00:51 on b8.
 - **b8** 3ea1f74c is checked alone since 00:38 (vibe2 slot 2, on psui-uf3). assembly-ui's the_triads_x_arrow_drags_as_live is psui's random red: don't chase it.
 - **b10** = a155172398 in skasm-edgemid (the two elliptical arc tests are in; they pass, so ea167-drag-top s30's fault is in the press in the view, not the solver).
