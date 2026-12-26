@@ -27,7 +27,7 @@ fill = "#e0a03a"
   ground, its line and its text. `state.selected`, `border.focus`, `text.link` and `icon.accent` have the same blue from the palette:
   name them too, as Sand does.
 - **The whole mood**: the greys of the palette. Panels, lines, texts and icons all refer to them, so eleven lines change every screen.
-- **Corners**: the five steps `radius.xs` to `radius.xl`. Whatever wraps a rounded shape gets its corner and the room around it.
+- **Corners**: the five steps `radius.xs` to `radius.xl`. A menu around rounded items gets their corner and the room around them.
 - **Text**: `font.ui`, `font.mono` and the steps of `font.size`.
 - **How roomy it is**: `size.md` is every button, field, menu item and row, `size.sm` the small ones; `space` is the room between them.
 - **The 3D view**: `view3d.background`, `view3d.highlight` (hovered and selected), `view3d.sketch`, `view3d.plane`, `view3d.light`.
@@ -448,8 +448,8 @@ The rounding's steps; what wraps an item adds its room (`radius.md + menu.inset`
 | `radius.xs` | Items of the size `size.xs`. | `4` |  |
 | `radius.sm` | Items of the size `size.sm`. | `6` |  |
 | `radius.md` | Items of the size `size.md`. | `8` |  |
-| `radius.lg` | Items of the size `size.lg`. | `12` |  |
-| `radius.xl` | Items of the size `size.xl`. | `16` |  |
+| `radius.lg` | Messages. Items stay at `radius.md`, however high they are. | `12` |  |
+| `radius.xl` | Tiles with a rounded picture in them. | `16` |  |
 | `radius.full` | Round things. | `999` |  |
 | `radius.small` | Checkboxes, chips, badges. | `radius.sm` |  |
 | `radius.control` | Buttons, fields, rows. | `radius.md` |  |
@@ -500,7 +500,7 @@ Rows with two lines or a picture, section and panel headers. One size of an item
 | Key | What it does | Light | Dark |
 |---|---|---|---|
 | `size.lg.height` | Height. | `40` |  |
-| `size.lg.radius` | Corner radius. | `radius.lg` |  |
+| `size.lg.radius` | Corner radius. | `radius.md` |  |
 | `size.lg.side` | Room at the sides. | `12` |  |
 | `size.lg.text` | Text size. | `font.size.body` |  |
 | `size.lg.icon` | Icon size. | `18` |  |
@@ -512,7 +512,7 @@ Dialog headers, large tiles' foot. One size of an item: height, rounding, side r
 | Key | What it does | Light | Dark |
 |---|---|---|---|
 | `size.xl.height` | Height. | `48` |  |
-| `size.xl.radius` | Corner radius. | `radius.xl` |  |
+| `size.xl.radius` | Corner radius. | `radius.md` |  |
 | `size.xl.side` | Room at the sides. | `16` |  |
 | `size.xl.text` | Text size. | `font.size.title` |  |
 | `size.xl.icon` | Icon size. | `18` |  |
@@ -855,9 +855,9 @@ A message over the 3D view or a page.
 
 | Key | What it does | Light | Dark |
 |---|---|---|---|
-| `notice.radius` | Corner radius. | `size.lg.radius` |  |
+| `notice.radius` | Corner radius. | `radius.lg` |  |
 | `notice.shadow` | Shadow. | `{ blur = 3, color = black / 8%, y = 1 }, { blur = 24, color = black / 12%, y = 8 }` | `{ blur = 3, color = black / 35%, y = 1 }, { blur = 24, color = black / 40%, y = 8 }` |
-| `notice.prompt-radius` | Prompt: corner radius. | `size.lg.radius` |  |
+| `notice.prompt-radius` | Prompt: corner radius. | `radius.lg` |  |
 | `notice.prompt-shadow` | Prompt: shadow. | `{ blur = 3, color = black / 8%, y = 1 }, { blur = 24, color = black / 12%, y = 8 }` | `{ blur = 3, color = black / 35%, y = 1 }, { blur = 24, color = black / 40%, y = 8 }` |
 
 ### notice.info
@@ -1284,7 +1284,8 @@ The Documents page.
 
 | Key | What it does | Light | Dark |
 |---|---|---|---|
-| `start.tile.radius` | Corner radius. | `radius.xl` |  |
+| `start.tile.radius` | A document's tile; its picture's corners run beside it. | `radius.xl` |  |
+| `start.tile.folder-radius` | A folder's tile, with no picture in it. | `radius.md` |  |
 | `start.tile.folder` | A folder's picture. | `surface.control` |  |
 | `start.tile.fill` | Background. | `surface.panel` |  |
 | `start.tile.line` | Outline or dividing line. | `border.subtle` |  |

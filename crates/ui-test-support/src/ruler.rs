@@ -8,13 +8,15 @@ pub struct Ruler {
     steps: [(f32, f32); 5],
     /// What the fill of an item in a list is lower than the item, so that two never touch.
     gap: f32,
+    /// Between a menu's or a small bar's edge and its items.
+    room: f32,
     /// The boxes off the scale: height, rounding and width in tenths, and what has the same place.
     off: BTreeMap<(i32, i32, i32), Vec<String>>,
 }
 
 impl Ruler {
-    pub fn new(steps: [(f32, f32); 5], gap: f32) -> Self {
-        Self { steps, gap, off: BTreeMap::new() }
+    pub fn new(steps: [(f32, f32); 5], gap: f32, room: f32) -> Self {
+        Self { steps, gap, room, off: BTreeMap::new() }
     }
 
     /// Notes every filled or outlined box of an item's height whose height isn't one of the five, or whose rounding isn't its
@@ -34,7 +36,9 @@ impl Ruler {
             let is = |a: f32, b: f32| (a - b).abs() < 0.1;
             // A segment stands inside its track by the gap on every side, its corner side by side with the track's.
             let segment = |h: f32, r: f32| is(h - 2. * self.gap, height) && is(r - self.gap, radius);
-            if self.steps.iter().any(|&(h, r)| (is(h, height) || is(h - self.gap, height)) && (round || is(r, radius)) || segment(h, r)) {
+            // What stands close around one row of items: their corner and the room.
+            let around = |h: f32, r: f32| (is(h, height - 2. * self.room) || is(h - self.gap, height - 2. * self.room)) && is(r + self.room, radius);
+            if self.steps.iter().any(|&(h, r)| (is(h, height) || is(h - self.gap, height)) && (round || is(r, radius)) || segment(h, r) || around(h, r)) {
                 continue;
             }
             let names = names.get_or_insert_with(|| VisualTestContext::from_window(window, cx).named_areas());
@@ -45,6 +49,10 @@ impl Ruler {
             let near = names.iter().min_by(|a, b| far(&a.1).total_cmp(&far(&b.1))).map(|(n, b)| format!("{n}~{:.0}", far(b))).unwrap_or_default();
             // A tooltip is as tall as its text.
             if near == "placed-tooltip~0" {
+                continue;
+            }
+            // The toolbar stands around its buttons: their corner and the room it leaves them.
+            if near == "toolbar-card~0" && self.steps.iter().any(|&(h, r)| height > h && is((height - h) / 2., radius - r)) {
                 continue;
             }
             let at = format!("{what} {near} at {:.0},{:.0}", f32::from(place.origin.x), f32::from(place.origin.y));

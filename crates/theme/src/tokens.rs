@@ -817,7 +817,10 @@ tokens! {
 
 tokens! {
     StartTile {
+        /// A document's tile; its picture's corners run beside it.
         radius: f32,
+        /// A folder's tile, with no picture in it.
+        folder_radius: f32,
         /// A folder's picture.
         folder: Color,
         fill: Color,
@@ -1177,9 +1180,9 @@ tokens! {
         sm: f32,
         /// Items of the size `size.md`.
         md: f32,
-        /// Items of the size `size.lg`.
+        /// Messages. Items stay at `radius.md`, however high they are.
         lg: f32,
-        /// Items of the size `size.xl`.
+        /// Tiles with a rounded picture in them.
         xl: f32,
         /// Round things.
         full: f32,

@@ -82,17 +82,17 @@ stand 4 px apart and 8 px after the text. Every dropdown is 32 px high like the 
 a split button's arrow is in the middle between the line and the button's edge (`split_arrow`, `split_box`). Every window, dialog and panel
 closes with one cross (`close_mark`). An icon or a word that doesn't fit whole is left out, never cut.
 
-**Rounding is a scale, and what wraps a shape is concentric with it** (user, 12-25). Every corner comes from the theme's `[radius]`; a
+**Rounding is a scale, and it stays small** (user, 12-25 and 12-26). Every corner comes from the theme's `[radius]`; a
 component never brings a number of its own, and none is left to the UI library's defaults.
-- The step is the item's size (next rule), whatever the item is: `xs` 4, `sm` 6, `md` 8, `lg` 12, `xl` 16, and `full` for round things.
-  Two items of one height always have one rounding.
-- What wraps items is the item's step with a plus: `md+` is the box around `md` items. Its radius is computed, never typed: the item's radius plus
-  the room between the two edges, a line between them included. A menu with 4 px room around `md` items is `md+` = 12; a card with 8 px room
-  around `md` rows is 16, the same as `xl`. The room is the same on all sides, so the two curves run side by side all the way round.
-- It holds for everything whose items fill it: menus, dropdowns, lists, popovers, segmented controls, tab bars, rails, toolbars, chip fields, and
-  a header or picture that reaches a card's corner. A small mark standing free inside an item (a key chip in a menu row) keeps its own step.
+- **Items** take their size's step (next rule), and it stops at `md`: 4 at 20 px, 6 at 28, 8 from 32 up. A higher one keeps 8: a row with two
+  lines or a picture, a folder's tile. Rounding never grows with the height without end. `full` is for round things.
+- **Concentric only where two rounded shapes stand close to each other at a corner**, 8 px of room or less: a menu or dropdown around its items,
+  a segmented control around its tabs, a field around its chips, a toolbar around its buttons, a document's tile around its picture, the focus
+  ring. There the outer radius is the inner one plus the room, a line between them included (a menu around `md` items: 8 + 4 = 12, a tile
+  around its picture: 8 + 8 = 16), and the room is the same on all sides. Lying in something rounded, or having only text and an icon
+  inside, is no reason for a bigger corner.
 - Joined parts (a split button's two halves) round only the outer corners, by the step of the whole.
-- Tests hold it: each wrapper's radius equals its item's plus the room, each item's step matches its height, and the guard refuses a typed-in radius.
+- Tests hold it: such a wrapper's radius equals its item's plus the room, no item is rounder than `md`, and the guard refuses a typed-in radius.
 
 **One focus ring** (user, 12-25). It is a wrapper too: 2 px of `border.focus` around the item, its rounding the item's plus the ring, drawn by one
 component as a real outline. Never a shadow with a spread (its corners keep the item's rounding), never a border typed in by a screen.
@@ -110,10 +110,10 @@ A field one types in shows its focus on its own 1 px edge, which has the field's
 | `sm` | 28 | table rows, chips in a field, small buttons inside a field or row |
 | `md` | 32 | buttons, fields, dropdowns, menu and dropdown items, list and tree rows, tabs, tool and rail buttons |
 | `lg` | 40 | rows with two lines or a picture, section and panel headers |
-| `xl` | 48 | dialog headers, large tiles' foot; anything taller takes its rounding |
+| `xl` | 48 | dialog headers, large tiles' foot |
 
 - The same kind of item has the same step everywhere: a menu item is `md` in every menu, a list row is `md` in every list.
-- A bar or box has no height of its own: it is its items plus the room around them (the toolbar: 32 + 2 x 8 = 48, rounding 8 + 8 = 16).
+- A bar or box has no height of its own: it is its items plus the room around them (the toolbar: 32 + 2 x 8 = 48).
 - Items side by side in one line share one step. Small marks (checkbox, radio, switch) have one size each, drawn in the middle of their row.
 - Only content that wraps or is drawn to scale (notes, pictures, a drawing's own tables) has a free height.
 - The guard counts typed-in heights as it does radii, and a gallery test measures every item: a height that is no step fails.

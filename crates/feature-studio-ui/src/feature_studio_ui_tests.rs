@@ -959,7 +959,7 @@ fn every_box_of_a_feature_studio_stands_on_the_scale(cx: &mut TestAppContext) {
     // The app gives the library's menus our look at its start.
     cx.update(|cx| gpui_kit::component::Theme::global_mut(cx).menu = Some(noshape_ui::popup_menu_look()));
     draw(cx, window);
-    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap);
+    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset);
     ruler.measure(cx, window, "the studio");
     ruler.measure_hovered(cx, window, "hovered", draw);
     ruler.measure_tools(cx, window, draw);

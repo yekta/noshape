@@ -477,7 +477,7 @@ fn every_box_of_the_variable_studio_stands_on_the_scale(cx: &mut TestAppContext)
     }
     let (window, view) = studio(cx, "new-look-scale");
     cx.update(|cx| gpui_kit::component::Theme::global_mut(cx).menu = Some(noshape_ui::popup_menu_look()));
-    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap);
+    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset);
     ruler.measure_hovered(cx, window, "the table", draw);
     cx.update(|cx| {
         view.update(cx, |v, cx| {
