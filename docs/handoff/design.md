@@ -1,6 +1,16 @@
-# design: current state (2026-12-26 22:56 UTC)
+# design: current state (2026-12-26 23:22 UTC)
 
-## STATE 22:56 UTC (wins over everything below)
+## STATE 23:22 UTC (wins over everything below)
+
+- **Next cut = tag `design-cut` = `b71db0aae7`**: `6a34f169e6` + the camera menu as wide as its longest row + a menu with no room under or over its button stands beside it (`OsMenu::beside`, new look only) + a look change clears a mate dialog's lit row. chk.sh passed; **not compiled yet**.
+- Both waiting copies hold it (checksums compared): ymini2's (unit `design-ty3`, `ty3.log`; its script now runs app-core's tests and the `camera_menu` ones too) and spark's (unit `design-tyapp`, stands aside until about 01:50 by the lead's order).
+- After the app, unit `design-cut` takes the pictures and the Classic comparison (`cut/cut.out`). view-cube-iso is in both now, also at 1280 x 800 (`cut/tall/{light,dark}/view-cube-iso`).
+- In this cut, to tick in TICKETS once played: NEW-LOOK-CAMERA-MENU-CUT, NEW-LOOK-DARK-DIMENSION-BUTTON, NEW-LOOK-TALL-DIALOG-OVER-TABS, LOOK-SWITCH-ROW-HOVER-STAYS.
+- **Cut after that = tip of `agent/design-typed` = `cd9cdaf622`** (only chk.sh): the dialog feet, 159 heights and places, and `noshape_ui::light()`, `strong_line()`, `whole()`, `corner()` for thin text, 2 px lines, faded marks and corners. The guard's sum is 1,879. The order differs from the cut (the two menu commits sit on top): rebase the branch on the cut once it has landed.
+- Left in my files: mostly Classic's one-off colours and sizes; next sketch.rs, workspace.rs, drawing_drawprops.rs, assembly_panels.rs.
+- Order: ty3 green, look-after on main, rebase, pictures, paths to the lead, queue.
+
+## STATE 22:56 UTC (what the part above doesn't change still holds)
 
 - v0.4.118's candidate is cut (`1729fc2c75`), main is open. **Order**: look lands `look-after` first (now `d0ea4b27e4`, the same 16 commits on newer main) and
   tells its sha; I rebase on it, send the lead the pictures' paths, then queue without waiting for an answer.
@@ -14,9 +24,6 @@
   200 % pictures (`cut/pic/{light,dark}/<scene>`, the Hole dialog at 1280x800 in `cut/tall`), Classic against `ringop` (main `6f548acc4f`) in spark `px-cut1..3`. psui's BOM rows are newer than `ringop`: a difference there is theirs.
   A picture that differs is taken three times more before it counts.
 - Then: look at the crops, pictures of what changed most, light and dark, to the lead; tick NEW-LOOK-TALL-DIALOG-OVER-TABS and NEW-LOOK-DARK-DIMENSION-BUTTON (`drw-dimension-hover-matrix` step 15).
-- **P2 NEW-LOOK-CAMERA-MENU-CUT** (qa, `cdcba935af`; view-cube-iso picture 2): the cut letter is fixed in the last commit of `agent/design-typed` (`os_menu.rs`: 224 px is a minimum in the new look), not compiled yet.
-  Open: at 1280x800 the menu has room neither under nor over its button, is pushed over it and opens with "Zoom to fit" lit; `place` / `set_flip` in `os_menu.rs`: let it stand beside the button then, and light no row
-  before the pointer moves. With a test; both go into the next cut if that isn't queued yet.
 - **For the cut after next**, on top, only chk.sh passed: `51dc24b4ef` feet of Properties, Input visibility and Propagate inputs take `modal_foot` (look at Properties inside a page too),
   `c4c6ddfd53` heights, widths and places through `text_line`, `text_width`, `spaced`. Guard SUM 1,943.
 - Rail and look switch: Classic settled with the lead and qa (the 16 px in r-material is the caret). `design-railapp` is gone. History icon: a few pixels differ between panel open and closed, P3 if it is more than the panel's state.
