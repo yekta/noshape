@@ -529,6 +529,18 @@ std::vector<XtPart> read_rhino_parts(const std::string& path);
 // integrals (OCCT's GProp is loose on faces bounded by B-spline curves: c2-impeller-loft's chamfer 26, mm³ off).
 double faces_volume_precise(const std::vector<TopoDS_Shape>& fs, const gp_XYZ& o);
 GProp_GProps volume_props(const TopoDS_Shape& s);
+// Volumes, as volume_props's, of shapes that share faces (two solids and their cut): a free-form face is integrated once.
+// All about one point, so what a gap between faces adds is the same in each.
+class SharedVolumes
+{
+  using Share = std::pair<double, bool>; // (and whether the face it was worked out for is reversed)
+  gp_XYZ                                                            o;
+  NCollection_DataMap<TopoDS_Shape, Share, TopTools_ShapeMapHasher> known;
+
+public:
+  explicit SharedVolumes(const TopoDS_Shape& around);
+  double of(const TopoDS_Shape& s);
+};
 TopoDS_Shape band_seam_at(const TopoDS_Shape& s, const TopoDS_Face& face, double alpha, occ::handle<BRepTools_History>& hist);
 // boolean.cpp: a progress indicator stopping an OCCT build at the thread's
 // cancel flag, the memory budget or a budget's deadline off Linux; pass
