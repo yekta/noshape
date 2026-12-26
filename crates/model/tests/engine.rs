@@ -2546,14 +2546,14 @@ fn a_remove_pattern_of_the_only_part_has_no_merge_scope() {
 #[test]
 fn a_deleted_feature_leaves_the_next_ones_boolean_alone() {
     let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../kernel/tests/data/booleans");
-    let c = noshape_kernel::bool_corpus::load(&dir, "71dac1decbc5653c").expect("a recorded cut");
+    let c = noshape_kernel::bool_corpus::load(&dir, "951b506a4120e56c").expect("a recorded cut");
     let solids: Vec<_> = c.objects.iter().chain(&c.tools).flat_map(|s| s.solids()).collect();
     let brep = String::from_utf8(noshape_kernel::Shape::compound(&solids).to_brep_bytes().unwrap()).unwrap();
     let mut t = T::new();
     t.add("importForeign", &[("blobData", ParamValue::Text(brep))]);
     let r = t.ok();
     let bodies: Vec<Reference> = r.context.bodies.iter().map(|b| Reference::Body(b.id.clone())).collect();
-    assert_eq!(bodies.len(), 9);
+    assert_eq!(bodies.len(), 1 + c.tools.iter().map(|t| t.solids().len()).sum::<usize>());
     let mut cut = || {
         let f = t.add("booleanBodies", &[("operationType", en("SUBTRACTION")), ("tools", q(bodies[1..].to_vec())), ("targets", q(bodies[..1].to_vec()))]);
         let r = t.ok();
@@ -2561,6 +2561,6 @@ fn a_deleted_feature_leaves_the_next_ones_boolean_alone() {
         (noshape_kernel::last_rust_decline(), r.context.bodies[0].shape.volume().unwrap())
     };
     let (first, again) = (cut(), cut());
-    assert_eq!(first.0, "a short section from a corner");
+    assert_eq!(first.0, "a seam off a ruling");
     assert_eq!(first, again);
 }
