@@ -4282,6 +4282,32 @@ impl<'a> Translator<'a> {
                 }
                 return Some(self.common_edge(&faces[0][0], &faces[1][0]));
             }
+            // More than two faces named for an edge: some name one face again, merged from several (asm-infento-subs 1dc32b's
+            // Fillet 2: a plate's cap and the two pads merged into it, then the boss's side; its foot arc). The one edge two of them share.
+            if matches!(get("queryType"), Some(Packed::Str(t)) if t == "INTERSECT")
+                && let Some(Packed::Array(sides)) = get("derivedFrom")
+                && sides.len() > 2
+                && get("entityType").is_some_and(|t| {
+                    let mut names = Vec::new();
+                    packed_strings(t, &mut names);
+                    names.iter().any(|n| n == "EDGE")
+                })
+            {
+                let named: Vec<Vec<String>> = sides.iter().filter_map(|side| self.named_faces(side)?.ok()).collect();
+                let mut edges = std::collections::BTreeSet::new();
+                for (i, one) in named.iter().enumerate() {
+                    for (a, b) in one.iter().flat_map(|a| named[i + 1..].iter().flatten().map(move |b| (a, b))).filter(|(a, b)| a != b) {
+                        let r = self.call("query_entities", json!({ "kind": "edges", "of": [a, b], "limit": 100 }));
+                        edges.extend(r.iter().flat_map(|r| r["edges"].as_array()).flatten().filter_map(|e| e["id"].as_str().map(str::to_string)));
+                    }
+                }
+                if std::env::var_os("NOSHAPE_PARITY_TRACE").is_some() {
+                    eprintln!("TRACE INTERSECT edge of {} sides: faces {named:?}, edges {edges:?}", sides.len());
+                }
+                if edges.len() == 1 {
+                    return edges.pop_first().map(Ok);
+                }
+            }
             // A vertex where three named faces meet (c2-hunting-knife's Fillet 7: a variable fillet's vertex, Extrude
             // 5's end cap, its swept face off an arc and Extrude 7's side).
             if matches!(get("queryType"), Some(Packed::Str(t)) if t == "INTERSECT")
