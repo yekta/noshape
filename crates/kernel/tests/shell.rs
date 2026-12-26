@@ -1489,7 +1489,7 @@ fn a_shell_keeps_the_filler_at_a_pockets_corner() {
 }
 
 /// Bool sweep seed 2262: a chamfered sliver shelled 0.5 mm outward. A wall's section comes in Bézier pieces, shown as
-/// one edge as its B-spline pieces are (76/179/105, as the same Shell of OCCT's copy of the part shows).
+/// one edge (with each wedge in eight straight pieces it was 76/179/105; both bodies right at 1,877 points).
 #[test]
 fn a_shells_section_in_bezier_pieces_shows_as_one_edge() {
     let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/shell");
