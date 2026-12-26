@@ -1,24 +1,44 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-26 15:44 UTC. Read docs/DECISIONS.md first; history (all states until 12-26 07:30) is in docs/handoff/archive/skasm.md.
+Updated 2026-12-26 16:44 UTC. Read docs/DECISIONS.md first; history (all states until 12-26 07:30) is in docs/handoff/archive/skasm.md.
 
 ## Now
 
-- **State at 15:44, newest:**
-  - **b12 = agent/skasm-b12, head 1e6b20a5ec (on P1 eb2013f8, whose land check on vibe2 still runs).** Still needs all of its own run: crate tests, clippy, the 667 takes
-    (b12f/y26.lst), sc183-chamfer-drag three times. All of that is one ticket, last of six in ymini's queue (unit skasm-y26, y26.txt), whose running job had held the
-    slot for 89 min at 15:44. Seen so far only through b13's build, which contains b12: the scene test for the dimension inside its outline passes.
-    **Planned, not started:** the 667 takes on vibe2 now (4 processes, nice 19; p8.sh there is the model with y26.lst; check out b12 in skasm-next for the rsync, then
-    b13 again), and the takes then out of skasm-keep/y26-m.sh while its ticket waits (write `.n`, then mv), sc183 three times kept. Compare: cmpv.sh, then `cv.py v24n` and v20.
-    Land by 23:00: rebase on main, land.sh in a unit.
-  - **b13 = agent/skasm-b13, head cae1783211 (checked out in skasm-next, clean):** quick tests on vibe2 green at 15:43 (scene 2, sketch chamfer 6, model-core measure 21, UI 81).
-    The no-tool edge test failed without the pruning and passes with it: edgecoin's cause is proven (the click takes the constraint tool's unseen copy, line and
-    arc alike). Still to do: narrow the chamfer drag (7c47ba2b7c, solver.rs `chamfers_by_corner`) to free lines and check sc183 s39, or leave it out; full run on ymini2.
-  - **Infento pick fix (b13's top commit, crates/ops/src/parity.rs):** not compiled, not run (the quick tests don't build ops). Check as below; core waits for the result, no hurry.
-  - **Parallel partner:** tie-paron (15:34) makes the same choice as tie-parfree; a partner's end on a third line slides along that line to the new direction, not to the
-    foot. Build nothing on the exception until live2's second takes agree (hm1226-tie-pardist, -parpast; lead). secondend t1 is being recorded.
-  - P1's round 2 on spark: third in the queue, unit skasm-p1t. skasm-b17 is set aside there, its watcher ended; units skasm-et and skasm-b13a are done.
-  - Deleted: agents/skasm-exact on ymini and ymini2, agents/skasm-next on ymini2.
+- **State at 16:44, newest (the older states below are history where they differ):**
+  - **P1 is on main (c385848a).** Round 2 on spark (unit skasm-p1t, waiting) only confirms: `python3 /root/tmp/skasm/p1tab.py 2` after fetching r2-new and r2-old.
+  - **b12 = agent/skasm-b12, queued as 35838868, in a land check since 16:42.** Green before: 667 takes (worse only slowcreep t1 s94 and t2 s211, and the four
+    bk471 takes at s139 on purpose), sc183-chamfer-drag 3 of 3, crate tests, clippy, 1,458 UI tests. The full UI crate found one real fault, fixed in b12's last commit:
+    Offset left with Escape kept the unseen copy of the edge it took (test a_press_right_after_a_jump_takes_what_lies_there); 72 offset takes unchanged after it.
+    **My older crate scripts ran only 270 of the UI crate's 1,472 tests: the filters `feel_tests::` and `take_player_tests::` match nothing (they are `ui_tests::feel::`).
+    Run the whole crate, no filter** (vibe2: 28 min beside a land check and a second suite; two suites at once wait for each other's GPU lock).
+    If it fails: `~/land/results/*-skasm-next-35838868*.out`. **skasm-next holds b13 now:** check out agent/skasm-b12 there before land.sh.
+    When it is on main: tick the tickets of the list below (b12), DIM-INSIDE-OUTLINE among them, ask live2 for the four bk471 retakes, tell qa, delete ymini's
+    agents/skasm-next (48 GB).
+  - **edgecoin on its own = agent/skasm-edgecoin (worktree skasm-exact), 16319b5ae3 and feaaafac36 on b12's b414cf835f:** a constraint tool's (and Offset's) unused copy
+    goes with the tool, by Escape or by another tool; a part edge's middle with no tool reaches as with one. Running on vibe2 by themselves: unit skasm-ecb
+    (/root/tmp/skasm/ecb.txt: app, clippy, whole UI crate, ends "ecb DONE") and skasm-e9 (e9.log: all 2,003 takes to ~/tmp/skasm/p1/e9/o, then qa's four takes in the
+    app, edgecoin's build and main's side by side: ec2.sh, results ~/tmp/skasm/p1/ec/r-new and r-old). Then: rsync e9/o to /root/tmp/skasm/e9, `bash cmpv.sh e9`,
+    `python3 cv.py v24n e9` and `cv.py v9 e9`. Green, and b12 on main: land.sh from skasm-exact in a unit (a rebase drops b12's commits), tick SKETCH-EDGE-CLICK-AFTER-TOOL.
+    Known to stay different in edgecoin t1: s206 (P3) and s213, s225 ... s297 (focus, fixed in b13).
+  - **b13 = agent/skasm-b13 (skasm-next), head d6cbd0fc75, on edgecoin, nine commits, one fix each:** trimmed line's Symmetric, edge-on plane, chamfer drag, value's press
+    10.8 px, tile's 20 pixels, a tool pressed with no plane takes the keyboard, arcs at 0.000 mm, Infento's pick, and the chamfer drag limited to lines with loose far ends
+    (on a closed outline the corner goes as far as the pointer: sc183 s39). The sketch crate had 289 of 290 green on ymini2; the one red was the new rectangle test's own
+    set-up (no ORIGIN there), now a Fix. Unit skasm-b13s (vibe2, b13s.txt, waits for the build slot) runs the sketch crate and clippy on ops. Then: the full run (sketch,
+    scene, whole UI crate, model-core, ops, the 2,003 takes with ~/tmp/skasm/p9.sh PROGRAM SRC LIST OUT PARTS, sc183, clippy).
+  - **The Spline click, P1 SKETCH-CLICK-LOST-SPLINE-START (qa 16:03, sketch-hover-face s21 and s33): not proven, don't start it yet.** Both plays had the constraints' icons
+    shown, live's pictures have them hidden, and a click on an icon would be lost the same way. qa plays both settings (spark 2887818; the take is corrected in e844260eb5).
+    Icons hidden and the clicks land: the row closes or drops. Still lost: next after edgecoin. The two lost clicks are over the block's top face; the same clicks on Top work.
+  - **Infento's pick fix (b13's 0a13cfd28e, crates/ops/src/parity.rs):** clippy compiles it in skasm-b13s; not run yet. Check on vibe2 with
+    `NOSHAPE_PARITY_ONLY=asm-infento-subs NOSHAPE_PARITY_MODELS=$HOME/parity/models NOSHAPE_PARITY_TRACE=1 <ops-bin> parity::parity_models --ignored --nocapture`:
+    Studio 1dc32b's Fillet 2 must go from 162.188 mm3 too much to about -5.771. Then the other models with an INTERSECT edge of more than two faces (12 or so, asm-scissor-lift
+    among them), before and after. /root/tmp/skasm/isect.py collects the 2,662 packed names (isect.pkl); isect2.py should list the models, but its parser fails on
+    every one so far (probably a prefix before the packed value; the format is crates/custom's host/packed.rs). Result to core, no hurry.
+  - **The second line's end (lead 14:32):** closed, ours is as live (hm1226-secondend t1: 115 of 115 states). live2 is asked to retake the two old recordings.
+  - **Parallel partner (b13 or later, build nothing yet):** hm1226-tie-pardist t1 is in, -parpast being recorded (`python3 /root/tmp/skasm/pard.py NAME` prints each pull).
+    Pulled line x 5.2 to 30, partner above it: inside its span (30 or 45 mm above, also with a short pulled line) the partner stays and the line slides level, at either end.
+    Long partner (-24.8 to 50.1): left end pulled, it stays; right end pulled, the line turns and the partner keeps its left end. Partner half past the left end
+    (-2.8 to 9.1): the line turns at either pull, the partner keeps its left end both times. That speaks against "keeps its far end" when the left end is pulled.
+  - Units: skasm-ecb, skasm-e9, skasm-b13s, skasm-p1t (running or waiting); skasm-b17 is set aside on spark.
 - **State at 15:26:**
   - **P1 (eb2013f8)** is in a land check (batch of 15:19).
   - **b12 = agent/skasm-b12, 1e6b20a5ec, on top of P1:** the chamfer drag (2a0c1ccafe) is out, in b13 now; DIM-INSIDE-OUTLINE is in with its test (inside,
