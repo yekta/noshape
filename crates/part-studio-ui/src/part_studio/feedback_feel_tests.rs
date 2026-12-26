@@ -463,7 +463,7 @@ fn an_open_row_tooltip_follows_its_feature_to_an_error(cx: &mut TestAppContext) 
     let tip_after = |cx: &mut TestAppContext, suppressed: bool| {
         view.update(cx, |v, cx| v.set_suppressed(vec![s2], suppressed, cx));
         wait_until(cx, window, |cx| !view.read(cx).ui_busy());
-        crate::ui_script::clear_tooltip();
+        forget_tooltip(cx, window);
         draw(cx, window);
         crate::ui_script::shown_tooltip()
     };
@@ -507,7 +507,7 @@ fn a_row_dragged_above_its_input_drops_its_old_tip(cx: &mut TestAppContext) {
     wait_until(cx, window, |cx| !view.read(cx).ui_busy());
     let rows: Vec<String> = cx.update(|cx| view.read(cx).studio(cx).unwrap().features.iter().map(|f| f.name.clone()).collect());
     dwell(cx, 3700);
-    crate::ui_script::clear_tooltip();
+    forget_tooltip(cx, window);
     draw(cx, window);
     let dropped = crate::ui_script::shown_tooltip();
     let on = bounds(cx, "feature:Extrude 2").center();
@@ -551,7 +551,7 @@ fn a_shown_row_tip_follows_its_feature(cx: &mut TestAppContext) {
     }));
     wait_until(cx, window, |cx| !view.read(cx).ui_busy());
     draw(cx, window);
-    crate::ui_script::clear_tooltip();
+    forget_tooltip(cx, window);
     draw(cx, window);
     let after = crate::ui_script::shown_tooltip();
     assert_eq!((before.as_deref().map(|t| t.starts_with("Extrude 1")), after.as_deref().map(|t| t.starts_with("Extrude 1 did not regenerate properly"))), (Some(true), Some(true)), "the tip before and after: {before:?}, {after:?}");
@@ -583,7 +583,7 @@ fn the_row_dropped_after_shows_no_tooltip_till_the_pointer_moves_elsewhere(cx: &
     cx.update(|cx| view.update(cx, |v, cx| v.drop_features(s2, to, true, cx)));
     wait_until(cx, window, |cx| !view.read(cx).ui_busy());
     draw(cx, window);
-    crate::ui_script::clear_tooltip();
+    forget_tooltip(cx, window);
     let (moved, target, other) = (bounds(cx, "feature:Sketch 2"), bounds(cx, "feature:Sketch 3"), bounds(cx, "feature:Sketch 1"));
     assert!(moved.contains(&drop_at), "Sketch 2 dropped under the pointer");
     at(cx, moved.center());
@@ -593,7 +593,7 @@ fn the_row_dropped_after_shows_no_tooltip_till_the_pointer_moves_elsewhere(cx: &
     at(cx, other.center());
     dwell(cx, 1800);
     assert_eq!(crate::ui_script::shown_tooltip().as_deref(), Some("Sketch 1 is not fully defined"), "another row");
-    crate::ui_script::clear_tooltip();
+    forget_tooltip(cx, window);
     at(cx, target.center());
     dwell(cx, 1800);
     assert_eq!(crate::ui_script::shown_tooltip().as_deref(), Some("Sketch 3 is not fully defined"), "back on it after another row");

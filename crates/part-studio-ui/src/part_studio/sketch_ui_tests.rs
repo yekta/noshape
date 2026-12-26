@@ -160,6 +160,14 @@ fn draw(cx: &mut TestAppContext, window: AnyWindowHandle) {
     cx.run_until_parked();
 }
 
+/// Forgets the tooltip drawn so far; one still up is noted again by the next frame, which draws every view anew. (An
+/// unchanged view isn't drawn again: with only the note cleared, a tooltip that came during a [`wait_until`] on a loaded
+/// host read as none.)
+fn forget_tooltip(cx: &mut TestAppContext, window: AnyWindowHandle) {
+    crate::ui_script::clear_tooltip();
+    cx.update_window(window, |_, w, _| w.refresh()).unwrap();
+}
+
 /// Closes every open window, so a test that opens one per case frees each case's GPU targets as it goes.
 fn close_windows(cx: &mut TestAppContext) {
     for window in cx.update(|cx| cx.windows()) {

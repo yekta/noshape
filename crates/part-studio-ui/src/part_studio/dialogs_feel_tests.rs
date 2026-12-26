@@ -4754,7 +4754,7 @@ fn a_pick_or_a_row_click_leaves_no_tooltip(cx: &mut TestAppContext) {
         vcx.simulate_event(gpui_kit::MouseUpEvent { position: at, button: gpui_kit::MouseButton::Left, modifiers: Modifiers::default(), click_count: 1 });
     };
     let rest = |cx: &mut TestAppContext| {
-        crate::ui_script::clear_tooltip();
+        forget_tooltip(cx, window);
         for _ in 0..100 {
             cx.executor().advance_clock(std::time::Duration::from_millis(10));
             draw(cx, window);

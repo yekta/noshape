@@ -372,7 +372,7 @@ fn rows() -> Vec<Row> {
         Row { id: "double-click / a quick one shows the name-only tip, a shown one goes", live: "pointer on the row ~50 ms, then a double-click: no hover tip; as the dialog opens a name-only tip 'Name [Type]' beside the row, fully shown 0.3-1.2 s later, staying; the tip already up (1.2 s lead): gone as the dialog opens, nothing back (live row-tip-dblclick-1124)", gap: false, check: |l, cx| {
             l.cold_hover(cx, "feature:Extrude 1", 50);
             l.double_click(cx, "feature:Extrude 1");
-            crate::ui_script::clear_tooltip();
+            forget_tooltip(cx, l.window);
             l.wait(cx, 1350);
             let quick = crate::ui_script::shown_tooltip();
             l.keys(cx, "escape");
@@ -382,7 +382,7 @@ fn rows() -> Vec<Row> {
             let before = crate::ui_script::shown_tooltip();
             l.double_click(cx, "feature:Extrude 1");
             l.wait(cx, 100);
-            crate::ui_script::clear_tooltip();
+            forget_tooltip(cx, l.window);
             l.wait(cx, 1500);
             let after = crate::ui_script::shown_tooltip();
             l.keys(cx, "escape");
@@ -522,7 +522,7 @@ fn rows() -> Vec<Row> {
             .unwrap();
             wait_until(cx, l.window, |cx| !l.view.read(cx).ui_busy());
             draw(cx, l.window);
-            crate::ui_script::clear_tooltip();
+            forget_tooltip(cx, l.window);
             l.click(cx, "part:Part 1", NONE);
             l.wait(cx, 1500);
             let tip = crate::ui_script::shown_tooltip();
@@ -1295,7 +1295,7 @@ fn rows() -> Vec<Row> {
             let h = f32::from(l.bounds(cx, "feature:Extrude 1").ok_or("no row")?.size.height);
             let (from, to) = (l.at(cx, "rollback"), l.at_y(cx, "feature:Extrude 1", h - 6.));
             l.drag(cx, from, to, true);
-            crate::ui_script::clear_tooltip();
+            forget_tooltip(cx, l.window);
             l.wait(cx, 800);
             let after = crate::ui_script::shown_tooltip();
             let h = f32::from(l.bounds(cx, "feature:Extrude 3").ok_or("no row")?.size.height);
@@ -1325,7 +1325,7 @@ fn rows() -> Vec<Row> {
                 (v.hover.clone(), v.ui.list_hover, v.ui.rollback_drop_dg.clone())
             });
             l.release(cx, to);
-            crate::ui_script::clear_tooltip();
+            forget_tooltip(cx, l.window);
             l.wait(cx, 800);
             let after = crate::ui_script::shown_tooltip();
             let h = f32::from(l.bounds(cx, "feature:Extrude 3").ok_or("no row")?.size.height);
@@ -1570,7 +1570,7 @@ fn rows() -> Vec<Row> {
             wait_until(cx, l.window, |cx| !l.view.read(cx).ui_busy());
             draw(cx, l.window);
             l.click(cx, "feature:Extrude 1", NONE);
-            crate::ui_script::clear_tooltip();
+            forget_tooltip(cx, l.window);
             l.wait(cx, 4500);
             let picked = cx.update(|cx| l.view.read(cx).edit.as_ref().map(|e| format!("{:?}", e.dialog.read(cx).feature.params.get("instanceFunction"))));
             let tip = crate::ui_script::shown_tooltip();
@@ -2010,7 +2010,7 @@ fn rows() -> Vec<Row> {
         Row { id: "edit / a quick double-click shows the row's name tip", live: "Extrude 1 double-clicked, the pointer still: its dialog opens and the name tip 'Extrude 1' shows beside the row (live workflow 10 step 1, qa FEEL-ROW-HOVER-IN-OWN-DIALOG; row-tip-dblclick-1124: never by the pointer)", gap: false, check: |l, cx| {
             l.cold_hover(cx, "feature:Extrude 1", 50);
             l.double_click(cx, "feature:Extrude 1");
-            crate::ui_script::clear_tooltip();
+            forget_tooltip(cx, l.window);
             l.wait(cx, 600);
             let tip = crate::ui_script::shown_tooltip();
             expect((l.editing(cx), tip), (Some("Extrude 1".to_string()), Some("Extrude 1".to_string())), "(editing, the name tip)")
