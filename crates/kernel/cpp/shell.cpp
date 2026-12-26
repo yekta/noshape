@@ -16917,6 +16917,15 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
       b                                = Built();
       tolerances.put_back();
     }
+    // (A slab's end left standing past its neighbours' offsets: draft-pool-hang-b184's wall with two fins 2.8 mm high at 1 mm.)
+    if (ok && outward && (std::strcmp(what, "slabs") == 0 || std::strcmp(what, "sheets") == 0) && sticks_out(base, removed, b.result, thickness))
+    {
+      if (dbg)
+        std::fprintf(stderr, "shell: %s left a wall that sticks out\n", what);
+      ok = from_sheets = from_unjoined = false;
+      b                                = Built();
+      tolerances.put_back();
+    }
     // (Nothing hollowed: the part back whole, or less a sliver elsewhere, motor-mount-jack at 2 mm, its walls thinner than two of the Shell's.
     // Never where 0.1% of it went: cli-chamfer-hang-pre's Shell 3 is closed in live too, its walls thinner behind shallow recesses.)
     if (ok && !outward && !removed.empty() && !opens_somewhere(base, removed_set, b.result, thickness) && volume_of(b.result) > 0.999 * volume_of(base) &&
