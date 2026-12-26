@@ -1513,7 +1513,8 @@ struct MenuLayer(AnyView);
 impl Render for MenuLayer {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let floating = FLOATING.get().and_then(|f| f(window, cx));
-        div().size_full().relative().children(noshape_ui::ground()).child(self.0.clone()).children(floating).children(render_host(window, cx))
+        let fill = (!noshape_ui::floating()).then(|| cx.theme().tokens.background);
+        div().size_full().relative().when_some(fill, |d, fill| d.bg(fill)).children(noshape_ui::ground()).child(self.0.clone()).children(floating).children(render_host(window, cx))
     }
 }
 
@@ -1584,9 +1585,9 @@ pub fn open_window<V: Render>(options: WindowOptions, cx: &mut App, build: impl 
         built = Some(view.clone());
         let layer = cx.new(|_| MenuLayer(view.into()));
         cx.new(|cx| {
-            let root = gpui_kit::base::Root::new(layer, window, cx);
-            // The new look's ground lies at the back; the root's own fill would cover it and the views' pictures.
-            if noshape_ui::floating() { root.bg(transparent_black()) } else { root }
+            // The layer fills the window as the look of the moment does; a fill of the root's own would stay after a switch
+            // and cover the new look's ground and the views' pictures, which lie at the back.
+            gpui_kit::base::Root::new(layer, window, cx).bg(transparent_black())
         })
     })?;
     Ok((handle.into(), built.expect("open_window ran its build closure")))
