@@ -78,7 +78,7 @@ pub fn open(doc: Entity<DocModel>, tab: TabId, i: usize, window: &mut Window, cx
             let os2 = open_sections.clone();
             let header = h_flex()
                 .id(sec_id)
-                .h(px(32.))
+                .h(noshape_ui::md(32.))
                 .gap(px(6.))
                 .cursor_pointer()
                 .child(os::glyph(if open { os::GLYPH_CHEVRON_DOWN } else { os::GLYPH_CHEVRON_RIGHT }, 14., pal.text))
@@ -107,7 +107,7 @@ pub fn open(doc: Entity<DocModel>, tab: TabId, i: usize, window: &mut Window, cx
                     CsvAccess::ByLabel => {
                         let i3 = imp.clone();
                         let regex = a.regex;
-                        body = body.child(h_flex().h(px(30.)).pl(px(18.)).gap(px(8.)).child(div().text_size(px(13.33)).text_color(pal.text_muted).child("Value")).child(underline(&fields.label))).child(div().pl(px(14.)).child(os::checkbox(if is_row { "imp-row-re" } else { "imp-col-re" }, "Regular expression", regex).on_click(move |_, w, _| {
+                        body = body.child(h_flex().h(noshape_ui::md(30.)).pl(px(18.)).gap(px(8.)).child(div().text_size(px(13.33)).text_color(pal.text_muted).child("Value")).child(underline(&fields.label))).child(div().pl(px(14.)).child(os::checkbox(if is_row { "imp-row-re" } else { "imp-col-re" }, "Regular expression", regex).on_click(move |_, w, _| {
                             let mut s = i3.borrow_mut();
                             let ax = if is_row { &mut s.row } else { &mut s.column };
                             ax.regex = !regex;
@@ -118,7 +118,7 @@ pub fn open(doc: Entity<DocModel>, tab: TabId, i: usize, window: &mut Window, cx
                 }
                 body = body.child(
                     h_flex()
-                        .h(px(34.))
+                        .h(noshape_ui::md(34.))
                         .pl(px(18.))
                         .gap(px(8.))
                         .child(div().text_size(px(13.33)).text_color(pal.text_muted).child("Result type"))
@@ -142,7 +142,7 @@ pub fn open(doc: Entity<DocModel>, tab: TabId, i: usize, window: &mut Window, cx
         let (d1, imp1) = (doc.clone(), imp.clone());
         let file_field = h_flex()
             .id("imp-file")
-            .h(px(34.))
+            .h(noshape_ui::md(34.))
             .px(px(8.))
             .gap(px(8.))
             .border_1()
@@ -177,7 +177,7 @@ pub fn open(doc: Entity<DocModel>, tab: TabId, i: usize, window: &mut Window, cx
             .when(conversion_on, |d| d.child(div().pl(px(18.)).child(underline(&conv))))
             .child(h_flex().gap(px(8.)).child(div().text_size(px(13.33)).text_color(pal.text_muted).child("Description")).child(underline(&desc)));
         let tabs = h_flex()
-            .h(px(32.))
+            .h(noshape_ui::md(32.))
             .border_b_1()
             .border_color(noshape_ui::rule(rgb(0xcccccc)))
             .text_size(px(14.))
@@ -193,7 +193,7 @@ pub fn open(doc: Entity<DocModel>, tab: TabId, i: usize, window: &mut Window, cx
             .title(
                 h_flex()
                     .w_full()
-                    .h(px(36.))
+                    .h(noshape_ui::lg(36.))
                     .pl(px(8.))
                     .gap(px(4.))
                     .child(div().flex_1().min_w_0().truncate().text_size(px(14.)).font_weight(noshape_ui::bold()).text_color(pal.text).child(title))

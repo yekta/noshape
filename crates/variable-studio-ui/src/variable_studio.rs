@@ -704,7 +704,9 @@ fn grid_tab(k: &str, back: bool, n: usize) -> Option<String> {
 
 /// Onshape's table metrics (live DOM): 140 px columns, 34 px rows, `#aaa`
 /// rules, `#eaeaea` title and header rows.
-const ROW_H: f32 = 34.;
+fn row_h() -> f32 {
+    f32::from(noshape_ui::md(34.))
+}
 const RULE: u32 = 0xaaaaaa;
 
 /// Whether a value is an expression (references a variable or computes),
@@ -797,7 +799,7 @@ struct VsRowDrag {
 impl Render for VsRowDrag {
     fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
         // Live vs-rowdrag-1122: a #1651b0 pill with the full name, 31 px high, 10 px right of the pointer and 5 px below.
-        let pill = div().debug_selector(|| "vs-row-ghost".into()).h(px(31.)).px(px(10.)).rounded(px(20.)).bg(rgb(0x1651b0)).text_color(rgb(0xffffff)).text_size(px(14.)).flex().items_center().whitespace_nowrap().map(|d| noshape_ui::drag_pill(d, false)).child(self.name.clone());
+        let pill = div().debug_selector(|| "vs-row-ghost".into()).h(noshape_ui::sm(31.)).px(px(10.)).rounded(px(20.)).bg(rgb(0x1651b0)).text_color(rgb(0xffffff)).text_size(px(14.)).flex().items_center().whitespace_nowrap().map(|d| noshape_ui::drag_pill(d, false)).child(self.name.clone());
         div().pl(self.offset.x + px(10.)).pt(self.offset.y + noshape_ui::pill_below(5.)).child(pill)
     }
 }
@@ -825,7 +827,7 @@ fn rows_on_screen(clip: Option<RowsClip>) -> (usize, usize) {
 
 fn rows_within(clip: Option<RowsClip>, margin: f32) -> (usize, usize) {
     let Some(c) = clip else { return (0, FIRST_ROWS) };
-    let row = |y: f32| ((y - c.top) / ROW_H).max(0.);
+    let row = |y: f32| ((y - c.top) / row_h()).max(0.);
     (row(c.clip.0 - margin).floor() as usize, row(c.clip.1 + margin).ceil() as usize)
 }
 
@@ -839,7 +841,7 @@ fn invalid_name(typed: &str) -> bool {
 }
 
 fn cell_div(c: usize) -> Div {
-    div().w(px(col_w(c))).h(px(ROW_H)).flex_none().flex().items_center().bg(p().bg_senary).border_r_1().border_b_1().border_color(noshape_ui::rule(rgb(RULE)))
+    div().w(px(col_w(c))).h(px(row_h())).flex_none().flex().items_center().bg(p().bg_senary).border_r_1().border_b_1().border_color(noshape_ui::rule(rgb(RULE)))
 }
 
 /// A variable table's "Variable type" cell: the type 7 px in, a ▾ in the text
@@ -857,7 +859,7 @@ pub fn type_cell(id: impl Into<ElementId>, options: Vec<String>, current: usize,
         .child(canvas(move |b, _, _| probe.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full())
         // Live (psb/t-807, dark/dk-961): an 8 x 4 solid ▾, 16 px under the
         // row's top rule, its right end 6 px from the cell's right rule.
-        .child(div().absolute().right(px(5.)).top(px(13.)).child(crate::os_ui::glyph(crate::os_ui::GLYPH_CARET, 8., pal.text)))
+        .child(div().absolute().right(px(5.)).top(px(noshape_ui::padded_side(13., (noshape_ui::t().size.md.height - 8.) / 2.))).child(crate::os_ui::glyph(crate::os_ui::GLYPH_CARET, 8., pal.text)))
         .child(
             // A plain cell (a kit Button centres its label): text 7 px in, as live.
             div()
@@ -867,7 +869,7 @@ pub fn type_cell(id: impl Into<ElementId>, options: Vec<String>, current: usize,
                 .items_center()
                 .cursor_pointer()
                 .pl(px(7.))
-                .pt(px(2.))
+                .pt(noshape_ui::nudge(2.))
                 .child(div().text_size(px(14.)).text_color(pal.text).child(label))
                 .on_click(move |_, window, cx| {
                     let (options, on_select, b) = (options.clone(), on_select.clone(), bounds.get());
@@ -968,7 +970,7 @@ impl VariableStudioView {
         let probe = self.footer_bounds.clone();
         let help_probe = self.help_bounds.clone();
         h_flex()
-            .h(px(40.))
+            .h(noshape_ui::lg(40.))
             .flex_none()
             .justify_center()
             .bg(rgb(0xeeeeee))
@@ -980,7 +982,7 @@ impl VariableStudioView {
                     .map(|d| crate::ui_script::mark(d, || "checkbox:Insert into all Part Studios and Assemblies".into()))
                     .child(canvas(move |b, _, _| probe.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full())
                     .custom(variant)
-                    .h(px(35.))
+                    .h(noshape_ui::md(35.))
                     .px(px(10.5))
                     .rounded_l(noshape_ui::corner(5.25))
                     .rounded_r(px(0.))
@@ -990,7 +992,7 @@ impl VariableStudioView {
                     .map(noshape_ui::pane_button)
                     .child(h_flex().gap(px(4.)).child(check).child(div().text_size(px(14.)).child("Insert into all Part Studios and Assemblies")))
                     // A configured studio can't be inserted everywhere (live vs-905: greyed).
-                    .when(configured, |b| gpui_kit::component::Disableable::disabled(b, true).opacity(0.5))
+                    .when(configured, |b| gpui_kit::component::Disableable::disabled(b, true).opacity(noshape_ui::greyed(0.5)))
                     // Not an undo step (live vs-cfg-*: Undo stays off after ticking it).
                     .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
                         // The checkbox takes the keyboard from any field (live vs-cfg-insert-all-disabled: focus none).
@@ -1014,7 +1016,7 @@ impl VariableStudioView {
                     .map(|d| crate::ui_script::mark(d, || "button:Insert into all help".into()))
                     .child(canvas(move |b, _, _| help_probe.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full())
                     .custom(variant)
-                    .h(px(35.))
+                    .h(noshape_ui::md(35.))
                     .w(px(49.))
                     .rounded_r(noshape_ui::corner(5.25))
                     .rounded_l(px(0.))
@@ -1022,6 +1024,7 @@ impl VariableStudioView {
                     .when(!self.help_open, |b| b.border_l_0())
                     .bg(rgb(0xffffff))
                     .border_color(if self.help_open { pal.accent } else { rgb(RULE) })
+                    .map(noshape_ui::pane_button)
                     // ▴: the popover opens upward (live document/12, 42).
                     .child(h_flex().gap(px(4.)).child(crate::assets::icon("help", 20., cx)).child(os::glyph(os::GLYPH_CARET_UP, 7., pal.text)))
                     .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
@@ -1209,7 +1212,7 @@ impl VariableStudioView {
                 continue;
             }
             if skipped > 0 {
-                rows.push(div().h(px(ROW_H * skipped as f32)).flex_none().into_any_element());
+                rows.push(div().h(px(row_h() * skipped as f32)).flex_none().into_any_element());
                 skipped = 0;
             }
             let name = self.cell(format!("n{i}"), v.name.clone(), window, cx, move |this, val, cx| this.rename_variable(i, val, cx));
@@ -1508,7 +1511,7 @@ impl VariableStudioView {
             );
         }
         if skipped > 0 {
-            rows.push(div().h(px(ROW_H * skipped as f32)).flex_none().into_any_element());
+            rows.push(div().h(px(row_h() * skipped as f32)).flex_none().into_any_element());
         }
         // The rows' place and the visible window around them, read as they're painted: a scroll or a resize that
         // shows rows not built draws again (within the margin, the rows built already show).
@@ -1535,7 +1538,7 @@ impl VariableStudioView {
         let probe = div().relative().w_full().h(px(0.)).child(probe).children(ghosts.into_iter().flat_map(|(row, name)| {
             ["Name", "Variable type", "Value", "Description"].into_iter().enumerate().map(move |(c, col)| {
                 let x: f32 = (0..c).map(col_w).sum();
-                let cell = div().absolute().top(px(ROW_H * row as f32)).left(px(x)).w(px(col_w(c))).h(px(ROW_H));
+                let cell = div().absolute().top(px(row_h() * row as f32)).left(px(x)).w(px(col_w(c))).h(px(row_h()));
                 crate::ui_script::mark(cell, || format!("var_cell:{name}:{col}"))
             })
         }));
@@ -1606,7 +1609,7 @@ impl VariableStudioView {
             .when(in_panel, |d| d.w_full())
             .child(
                 h_flex()
-                    .h(px(35.))
+                    .h(noshape_ui::md(35.))
                     .px(px(6.))
                     .bg(pal.table_header)
                     .border_1()
@@ -1616,7 +1619,7 @@ impl VariableStudioView {
                         h_flex()
                             .id("vs-collapse")
                             .joined()
-                            .gap(px(3.))
+                            .gap(px(noshape_ui::icon_gap(3.)))
                             .cursor_pointer()
                             // The fold glyph (the title beside it is its name's field).
                             .child(div().map(|d| crate::ui_script::mark(d, || collapse_mark)).child(crate::os_ui::glyph(if collapsed { crate::os_ui::GLYPH_COLLAPSED } else { crate::os_ui::GLYPH_EXPANDED }, 10., pal.text)))
@@ -1674,11 +1677,10 @@ impl VariableStudioView {
                             .map(|d| crate::ui_script::mark(d, || menu_mark))
                             .when(in_panel, |d| crate::ui_script::mark_first(d, || "panel_more:Variable table".into()))
                             .custom(plain)
-                            .w(px(25.))
-                            .h(px(22.))
                             .p_0()
+                            .map(|b| noshape_ui::icon_square(b, 25., 22.))
                             // Live: `#333` dots 7 px apart (the svg ignores the link colour).
-                            .child(div().mt(px(3.)).child(crate::os_ui::glyph(crate::os_ui::GLYPH_OVERFLOW, 20., pal.text)))
+                            .child(div().mt(noshape_ui::nudge(3.)).child(crate::os_ui::glyph(crate::os_ui::GLYPH_OVERFLOW, 20., pal.text)))
                             .on_click(move |e, window, cx| {
                                 let (more_view, host_menu) = (more_view.clone(), host_menu.clone());
                                 let has_inserted = !more_view.read(cx).inserted_views.is_empty();
@@ -1773,7 +1775,7 @@ impl VariableStudioView {
                             cx.notify();
                         })),
                 )
-                .children(self.col_drag.map(|(_, x)| div().absolute().top(px(35.)).bottom_0().left(px(x)).w(px(1.)).bg(noshape_ui::ink(rgb(0x000000)))))
+                .children(self.col_drag.map(|(_, x)| div().absolute().top(noshape_ui::md(35.)).bottom_0().left(px(x)).w(px(1.)).bg(noshape_ui::ink(rgb(0x000000)))))
                 .child(probe)
                 .on_drag_move(cx.listener(|this, e: &DragMoveEvent<VsRowDrag>, _, cx| {
                     let (Some(clip), Some(n)) = (this.rows_clip.get(), this.studio(cx).map(|s| s.variables.len())) else { return };
@@ -1784,8 +1786,8 @@ impl VariableStudioView {
                         }
                         return;
                     }
-                    let gap = ((f32::from(e.event.position.y) - clip.top) / ROW_H).round().clamp(0., n as f32);
-                    let at = (gap as usize, clip.top - f32::from(e.bounds.top()) + gap * ROW_H);
+                    let gap = ((f32::from(e.event.position.y) - clip.top) / row_h()).round().clamp(0., n as f32);
+                    let at = (gap as usize, clip.top - f32::from(e.bounds.top()) + gap * row_h());
                     if this.row_drop != Some(at) {
                         this.row_drop = Some(at);
                         cx.notify();
@@ -1804,7 +1806,9 @@ impl VariableStudioView {
                 }))
                 .children(self.row_drop.map(|(_, y)| {
                     // The drop line: 2 px blue across the table, a hollow dot at its left end.
-                    div().absolute().left_0().right_0().top(px(y - 1.)).h(px(2.)).bg(rgb(0x1651b0)).child(div().absolute().left(px(-3.)).top(px(-2.)).size(px(6.)).rounded_full().border_1().border_color(rgb(0x1651b0)).bg(rgb(0xffffff)))
+                    noshape_ui::drop_line(false, -y, || {
+                        div().absolute().left_0().right_0().top(px(y - 1.)).h(px(2.)).bg(rgb(0x1651b0)).child(div().absolute().left(px(-3.)).top(px(-2.)).size(px(6.)).rounded_full().border_1().border_color(rgb(0x1651b0)).bg(rgb(0xffffff)))
+                    })
                 }))
                 .key_context("VariableGrid")
                 .on_action(cx.listener(|this, _: &GridTab, window, cx| this.grid_tab_action(false, window, cx)))
@@ -1818,7 +1822,7 @@ impl VariableStudioView {
                 .when(only.is_none(), |t| {
                     // The add row's other columns are one borderless cell band
                     // (live dark/dk-961: `#1c1c1c` across them).
-                    t.child(h_flex().child(gpui_kit::base::input::input_frame(add_cell.border_l_1().when(name_focused, |d| d.border_2().border_color(rgb(0x1651b0))).map(|d| crate::ui_script::mark(d, || "var_cell:Name".into())).child(cell_input(&new_name)))).child(div().w(px(col_w(1) + col_w(2) + col_w(3))).h(px(ROW_H)).flex_none().bg(p().bg_senary)))
+                    t.child(h_flex().child(gpui_kit::base::input::input_frame(add_cell.border_l_1().when(name_focused, |d| d.border_2().border_color(rgb(0x1651b0))).map(|d| crate::ui_script::mark(d, || "var_cell:Name".into())).child(cell_input(&new_name)))).child(div().w(px(col_w(1) + col_w(2) + col_w(3))).h(px(row_h())).flex_none().bg(p().bg_senary)))
                 })
             });
         if self.host.is_some() {
@@ -1832,7 +1836,7 @@ impl VariableStudioView {
         let insert = Button::new("vs-insert")
             .map(|d| crate::ui_script::mark(d, || "button:Insert Variable Studio".into()))
             .custom(ButtonCustomVariant::new(cx).color(rgb(0xffffff).into()).foreground(pal.text.into()).hover(pal.panel_hover.into()).active(pal.panel_active.into()).shadow(false))
-            .h(px(35.))
+            .h(noshape_ui::md(35.))
             .px(px(10.5))
             .rounded(noshape_ui::corner(5.25))
             .border_1()
@@ -1855,8 +1859,8 @@ impl VariableStudioView {
             div()
                 .id("vs-cfg-box-toggle")
                 .occlude()
-                .w(px(33.))
-                .h(px(34.))
+                .w(noshape_ui::md(33.))
+                .h(noshape_ui::md(34.))
                 .ml(px(-1.))
                 .flex()
                 .items_center()
@@ -1884,13 +1888,14 @@ impl VariableStudioView {
                     cx.propagate();
                 }
             }))
-            .bg(rgb(0xffffff))
-            .child(crate::ui::toolbar().child(crate::ui::undo_redo(&self.doc, cx)))
+            .bg(if noshape_ui::floating() { noshape_ui::paint(noshape_ui::t().surface.app) } else { rgb(0xffffff).into() })
+            .child(noshape_ui::page_toolbar(crate::ui::toolbar().child(crate::ui::undo_redo(&self.doc, cx))))
             .child(
                 h_flex()
                     .flex_1()
                     .min_h_0()
                     .items_start()
+                    .map(noshape_ui::studio_sheet)
                     .children(config_box)
                     .child(
                         v_flex()
