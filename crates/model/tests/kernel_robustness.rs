@@ -999,6 +999,51 @@ fn a_round_beside_a_boss_stops_at_its_wall_as_live() {
     assert!(bad.is_empty(), "{}", bad.join("\n"));
 }
 
+/// Live boss-plate-fillet-1226: a tapered plate (R17 at one end, `r2` at the other, 11.5 mm thick) with an R17 boss
+/// standing 15 mm out of its flat side, that side rounded. A corner patch that goes wrong on the way back from the
+/// working scale must not pass as Ok (it came out 10,400 mm3 too big); a hole's rim takes its own round's cut only.
+#[test]
+fn a_rounded_boss_plate_keeps_its_volume_with_holes() {
+    use std::f64::consts::{FRAC_PI_4, PI, TAU};
+    // A convex round of radius r along a circle of radius a (Pappus).
+    let rim = |a: f64, r: f64| TAU * (a + r * (10.0 - 3.0 * PI) / (12.0 - 3.0 * PI)) * (1.0 - FRAC_PI_4) * r * r;
+    // Live's volumes with no hole: the end's radius, the round's, mm3.
+    let live = [(12.5, 1.0, -41.185), (12.5, 3.0, -374.286), (25.0, 1.0, -49.709), (25.0, 3.0, -450.341)];
+    let mut bad = Vec::new();
+    for (r2, radius, plain) in live {
+        let sn: f64 = (17.0 - r2) / 100.0;
+        let cs = (1.0 - sn * sn).sqrt();
+        let (a, b) = ((17.0 * sn, 17.0 * cs), (100.0 + r2 * sn, r2 * cs));
+        let mut base = T::new();
+        let (_, regions) = base.sketch(&[&[a, b, (b.0, -b.1), (a.0, -a.1)]], &[((0.0, 0.0), 17.0), ((100.0, 0.0), r2)]);
+        base.add("extrude", &[("entities", q(regions)), ("depth", e("11.5 mm")), ("operationType", en("NEW"))]);
+        let (_, regions) = base.sketch(&[], &[((0.0, 0.0), 17.0)]);
+        let boss = base.add("extrude", &[("entities", q(regions)), ("depth", e("15 mm")), ("oppositeDirection", ParamValue::Bool(true)), ("operationType", en("ADD")), ("defaultScope", ParamValue::Bool(true))]);
+        let r = base.ok(boss);
+        assert_eq!((r.context.bodies.len(), r.context.bodies[0].shape.faces().len()), (1, 7), "R{r2}");
+        for holes in [&[][..], &[((50.0, 0.0), 3.0)], &[((50.0, 0.0), 3.0), ((75.0, 0.0), 2.0)]] {
+            let mut t = base.fork();
+            if !holes.is_empty() {
+                t.holes(holes);
+            }
+            let before = volume(&t.regen());
+            let side = t.faces_where(|p| p.z.abs() < 1e-6 && p.x > 30.0);
+            assert_eq!(side.len(), 1, "R{r2}: the plate's flat side beside the boss");
+            let f = t.fillet(side, &format!("{radius} mm"));
+            let (st, msg, v) = status(&mut t, f);
+            let r = t.regen();
+            let body = &r.context.bodies[0].shape;
+            let got = (body.faces().len(), body.shown_topology().unwrap().edge_count());
+            let want = (13 + 2 * holes.len(), 25 + 3 * holes.len());
+            let cut = plain - holes.iter().map(|h| rim(h.1, radius)).sum::<f64>();
+            if st != FeatureStatus::Ok || got != want || !body.is_valid() || (v - before - cut).abs() > 0.15 {
+                bad.push(format!("R{r2}, {radius} mm, {} holes: {st:?} {msg:?} {got:?} {:.4} mm3, valid {}, not {want:?} {cut:.4}", holes.len(), v - before, body.is_valid()));
+            }
+        }
+    }
+    assert!(bad.is_empty(), "{}", bad.join("\n"));
+}
+
 /// Onshape G10: lofts between unlike profiles (defaults: no end conditions,
 /// match connections off), volumes in mm³. Through three sections the loft
 /// follows a natural cubic spline (crates/kernel/cpp/features.cpp natural_loft).
