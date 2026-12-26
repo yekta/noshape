@@ -945,7 +945,7 @@ A dialog in the middle of the window.
 
 | Key | What it does | Light | Dark |
 |---|---|---|---|
-| `modal.radius` | Corner radius. | `radius.panel` |  |
+| `modal.radius` | Corner radius. | `radius.lg` |  |
 | `modal.line` | Outline or dividing line. | `border.subtle` |  |
 | `modal.form-line` | The outline of one that draws its own title row (a release candidate). | `border.subtle` |  |
 | `modal.rule` | Under its header and over its buttons. | `white / 0%` |  |

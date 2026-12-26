@@ -92,6 +92,8 @@ component never brings a number of its own, and none is left to the UI library's
   ring. There the outer radius is the inner one plus the room, a line between them included (a menu around `md` items: 8 + 4 = 12, a tile
   around its picture: 8 + 8 = 16), and the room is the same on all sides. Lying in something rounded, or having only text and an icon
   inside, is no reason for a bigger corner.
+- **Dialogs and messages**, large and standing free, are `lg`, 12. A feature dialog and a side panel are 16: their rows and buttons stand 8 px from
+  the corner.
 - Joined parts (a split button's two halves) round only the outer corners, by the step of the whole.
 - Tests hold it: such a wrapper's radius equals its item's plus the room, no item is rounder than `md`, and the guard refuses a typed-in radius.
 

@@ -194,6 +194,7 @@ fn wrappers_are_their_items_and_the_room() {
         assert_eq!((t.size.toolbar, t.radius.panel), (md.height + 2. * t.space.sm, md.radius + t.space.sm), "{name}: the toolbar");
         assert_eq!((t.size.rail, t.shell.rail_button), (md.height + 2. * t.space.sm, md.height), "{name}: the rail");
         assert_eq!((t.start.tile.folder_radius, t.start.tile.radius), (md.radius, md.radius + t.space.sm), "{name}: tiles without and with a picture");
+        assert_eq!((t.modal.radius, t.notice.radius, t.form.radius), (t.radius.lg, t.radius.lg, t.radius.panel), "{name}: dialogs, messages, feature dialogs");
         assert_eq!((t.shell.tab.height, t.shell.tab.radius), (md.height, md.radius), "{name}: tabs");
         assert_eq!(t.dimension.radius, t.dimension.action_radius + (t.dimension.height - t.size.sm.height) / 2., "{name}: a dimension's field");
     }
