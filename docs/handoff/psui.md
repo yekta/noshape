@@ -30,19 +30,20 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (12-26 11:31)
+## NOW (12-26 11:47)
 
 psui-next2 is on main (9474119c). Orders in force: lead 11:21 (psui-cyl for the 05:00 cut of 12-27, its takes and skasm's mate drags clean first; the edge rule dropped; next3 by 12:20 or the next cut; then P1/P2 rows of TICKETS in my area; end the turn at 180k).
 
 **Branches, one on the other (all on e52ec1d0b5):**
 - **psui-next3 8023007838** ordinate value's 8 px snap, a leadered text dragged stays unselected. Its test was red twice (nx6, nx7) by its own cases, not by the app: a target that was no drag, then one that pushed the row past the view at the smaller zoom. Mended, not yet seen green.
 - **psui-next4 80ff4d1998** a mate connector's row in the assembly list shows its note (`connector_flyout`; only a failing one had it); a view held clear of its place reads as live's reader reads it (test side only). "(Suppressed)" and "(Hidden)" in the connector's note are taken over from a mate's, not measured in live.
-- **psui-next5 40afe29861** (worktree psui-undo, write code here) a plain note or a tolerance dragged isn't left selected (live2 hm1226-drw-notesel3 t1). Not tested; lands after live2's second take.
+- **psui-next5 40afe29861** a plain note or a tolerance dragged isn't left selected (live2 hm1226-drw-notesel3 t1). Lands after live2's second take.
 - **psui-cyl 13018b86fb** (on the older next3 da0c27bda7: rebase before landing) a part dragged on any mate but Ball is held at its centre's depth.
+- **psui-next6** (worktree psui-undo, write code here) = next5 + a part is dragged with the Mate connector dialog open, each drag the dialog's own Undo step, its check mark and one Undo take connector and drags together, the X puts the part back (live2 hm1225-asm-mcdrag t1; lands after its second take) + psui-cyl's commit on top. If a second take isn't in by the 05:00 cut, land psui-cyl's commit alone (cherry-pick onto main).
 
 **Running, unit → log in /root/psui-scratch:**
 - psui-nx8 (ymini, nx8.log): drawing-ui, assembly-ui, clippy of next3+next4. **psui-land5** (land5.log) then lands next4 with next3 in it, by itself, from psui-uf3: before 12:20, else after 17:05. Until it has ended leave psui-uf3 clean and don't move branch psui-next4. If nx8 is red: mend it in psui-undo first.
-- psui-cy2 (ymini2, cy2.log): the assembly crate's tests of psui-cyl. cy1: assembly-ui 325 passed, clippy clean, the assembly crate didn't compile (an import in my new test, mended).
+- psui-cyl's tests are all green (assembly-ui 325, assembly 192, clippy). **psui-nx9** (ymini2, nx9.log): assembly-ui, drawing-ui and clippy of psui-next6; it holds next3 and next4 too, so its drawing-ui result also judges the ordinate test.
 - spark, all waiting in the slot queue: cyb.sh builds psui-cyl's app, then plays cy.lst (89 takes; "CY-DONE" in ~/tmp/psui/cy/cy.out, results ok/v-<take>). Its tree ~/agents/psui-undo/src was only made exact at 11:28 (the earlier sync had hung): checked by md5; don't sync there before CY-DONE. c1 ("C1-DONE"), a2 (92 of 162; "SET-DONE v6", "A2-DONE"; don't sync ~/agents/psui-uf3/src before it), sf.sh: one picture of the tolerance dialog for the symbol font (~/tmp/psui/sf/f*.png, "SF-DONE" in sf/sf.out; app a2/vapp).
 
 **Next:**
@@ -63,7 +64,7 @@ psui-next2 is on main (9474119c). Orders in force: lead 11:21 (psui-cyl for the 
 
 **Waits for live2:** notesel3 t2 (and the two odd tolerance drags), rp517-chip-x's two short takes (which number a Replicate copy keeps; names are given in `Assembly::apply_generated`), mcdrag t2, second takes of datumdrag, orddrag3, raddrag2, projnext.
 
-**Worktrees:** psui-uf3 (land5's), psui-undo (psui-next5), psui-handoff. Old copies on spark still to delete, by exact name: ~/agents/psui-spark, old apps in ~/tmp/psui.
+**Worktrees:** psui-uf3 (land5's), psui-undo (psui-next6), psui-handoff. Old copies on spark still to delete, by exact name: ~/agents/psui-spark, old apps in ~/tmp/psui.
 
 **Release notes for psui-land1 (on main):** a balloon's leader end stays where it is dropped, on an edge or inside a face. An ordinate value pulled outwards takes its chain along and lines up by its middle. A selected cutting line keeps its colours under and off the pointer. A small box selection in a Part Studio leaves edges just beyond it. A box begun as a long press loses the next click only when the press was on a part's face or a shown plane. A triad's arrow pressed before it lights is dragged, not the part under it.
 
