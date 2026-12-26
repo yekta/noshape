@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-26 04:20)
+# QA handoff (agent qa; current state only, updated 2026-12-26 05:23)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,23 +7,28 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (2026-12-26 04:20 UTC)
+## RESUME HERE (2026-12-26 05:23 UTC)
 
-**v0.4.116 = e69cb64671, GO 02:01, tagged 02:58, release.yml building (run 51887171360), expected 05:00 to 05:45.** Main's parts code is the trial 45ed2e2c's (samekern SHELL-SAME, only Cargo.lock differs, at 777cfec5).
-- **Lead's rule for the published version:** nothing found so far stops it; only something worse than SKETCH-MIDDLE-BACK-EDGE would. Decisions: always a direct message to the lead.
-- **Waiting for the release (units):** qa-rel0116 (three systems, install and update 0.4.115 to 0.4.116, then the baseline on vibe2; compat/rel-0.4.116-install.log, evidence in compat/rel-0.4.116-evidence), qa-upd116 (from 0.4.114), qa-drwexp116, qa-relopen116, qa-tip116 (tooltip films of the published Linux app). When all are in: one message to the lead with version shown, v0.4.115 document opened, one part and one drawing drawn, update from two versions back, tooltips. Windows' update check opens an empty document for now (UPDATE-CHECK-DOCUMENT).
-- **SKETCH-MIDDLE-BACK-EDGE** (skasm, P1, passed on by the lead; fix comes in b11): both versions' results are in the ticket.
-- **qa-b7H:** four more takes on v0.4.115 (ctrlbox2, lowicons, lowlevel, dimfil) -> suites/main1224/5f8c9be3-b7H-vs115.txt; tell the lead only if one is worse in what it does.
-- Classic part 3: nothing new. 35 newer takes: 17 of 34 as live, none worse than v0.4.115.
+**v0.4.116 = e69cb64671, GO 02:01, tagged 02:58, release.yml run 51887171360: Linux and Windows done, macOS still building.** Once it's published the lead gets install and update results with evidence for all three systems.
+- **Waiting for the release (units):** qa-rel0116 (three systems, install and update 0.4.115 to 0.4.116, then the baseline on vibe2; compat/rel-0.4.116-install.log, evidence in compat/rel-0.4.116-evidence), qa-upd116 (from 0.4.114), qa-drwexp116, qa-relopen116, qa-tip116 (tooltip films, tmp-em/tipab/rel116.txt), qa-base116.
+- v0.4.116's Mac baseline is in (Shell picks 1688, fillet picks 80 documents, shapes 252); qa-base116 swaps in the published macOS CLI.
+- **SKETCH-MIDDLE-BACK-EDGE** (skasm, P1): both versions' results are in the ticket; the fix is skasm-middle, a land of its own.
 
-**First look at main 777cfec5 (lead 04:1x), on spark at nice 19:** unit qa-main777 (bin/main777.sh) builds main777cfec5 once b7H is done, then Classic against **v0.4.116's app main5f8c9be3** (777cfec5-first112, -rest1, -rest2), triadcheck.sh, 95 takes (suites/main1224/main777.list: skasm's b9, the unplayed second takes, live2's newest) -> 777cfec5-look1.txt; unit qa-cmp777 plays what differs on v0.4.116's app -> 777cfec5-vs116.txt. Tell the lead only what is worse than v0.4.116.
+**First look at main 777cfec5, on spark behind design and look:** qa-b9takes (41 takes, suites/main1224/777cfec5-b9.txt) and qa-screens777 (Classic, 56 takes, against v0.4.116's app; suites/oldlook/777cfec5-screens.txt). Everything longer was withdrawn. The triad arrow passed: 40 of 40 lit, 34 of 40 arriving. Tell the lead only what's worse than v0.4.116.
 
-**17:00 cut (the lead names the commit about 13:00):** samekern.sh against 45ed2e2c, corpora up to 6 processes, private documents on vibe2, Mac against Linux, times, Shell picks, fillets if the parts code changed, loopcheck.sh, triadcheck.sh, tipab.sh, Classic, edgemid2 once fixed. qa-undefer.timer removes compat/cut-defer and verdict-early at 15:35, before the 15:45 timer.
-- **Core's chain vertex (in main), accepted by the lead:** 85 fillet picks, 0 open edges, 0 wrong volumes; c2-duct-multipart 20 faces as live; never43 43 of 43; sizes 322 of 322, 0 worse, 35 better.
-- railfirst.sh and slow3.sh compare with v0.4.115; their documents are rebuilt from ymini ~/noshape-host/qa-keep/fslow-docs (bin/fslowprep.sh), since the idle cleanup removes qa-cut/fslow.
-- An empty result means "not measured": b7rel.sh and bin/cmpold.py say so now.
-- **Arrow presses** (triadcheck.sh): once lit 40 of 40 or red; right after arriving at least 21 of 40 (TRIAD-PRESS-BEFORE-LIT).
-- **Classic differences of 1 to 4 pixels don't hold** (hole callout reads as live; CLASSIC-BRANCH-ICON-PIXEL): `python3 bin/classicread.py <part> oldlook-<sha8>`.
+**17:00 cut (the lead names the commit about 13:00):** `bash bin/start117.sh check`; `python3 tmp-em/mk117.py; python3 tmp-em/mk117b.py`; `bash bin/start117.sh <sha> <CI>`. It starts everything: samekern, corpora (up to 6 processes), private documents on vibe2, Mac against Linux, times, Shell picks, fillets, loopcheck, triadcheck, tooltips, Classic, the short edge take, the takes (lastround117.sh) and the assemblies (asmopen117.sh). By newcomer:
+| land | what is checked for it |
+|---|---|
+| core-regr | Ok to Error over the corpora, fillet picks, never43, sizes |
+| skasm-middle | middle117.list (65 takes) and all edgemid takes, in must-117; hm1224-edgemid2: hover and click both take the front edge, also at end points and centres |
+| skasm-asmopen | asmopen117.sh: 237 documents and a synthetic one with derived parts (ymini2 qa-cut/asmopen/syn), opened cold by both CLIs: placements, masses, times |
+| bool's 33 s Shell | Shell picks, shapes, times |
+| bool's Linux fix | linshell117.sh <new cli> <v0.4.116 cli> on vibe2 (three Shells, three times each), Linux times |
+- Takes: must-117 (133, three tickets) first; rest-117 (153 old ones v0.4.116 never played, five tickets) only when must is done before 15:30.
+- Worktree qa-bisect stays: clis112.sh, maccand.sh and app-v2.sh build the candidate from it.
+- railfirst.sh and slow3.sh compare with v0.4.115; their documents are rebuilt from ymini ~/noshape-host/qa-keep/fslow-docs (bin/fslowprep.sh).
+- An empty result means "not measured". Arrow presses: once lit 40 of 40 or red; right after arriving at least 21 of 40 (TRIAD-PRESS-BEFORE-LIT).
+- **Classic differences of 1 to 4 pixels don't hold** (CLASSIC-BRANCH-ICON-PIXEL): `python3 bin/classicread.py <part> oldlook-<sha8>`.
 - **Tooltips:** `bin/tipab.sh <old app> <new app> 6 <name>` as a unit, here, with nothing else running on vibe.
 - Afterwards: arm qa-nightly for 12-27; qa-compat-loop (`systemd-run --unit qa-compat-loop … bin/compat-loop3.sh 0.4.116`) once its baseline is in; baseC again (`sparktakes.sh 7d4b8303 main479a8b79 baseC suites/main1224/baseC.list 1`, then first114.py).
 
