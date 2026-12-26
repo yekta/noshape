@@ -251,8 +251,9 @@ impl Player {
                 self.pointer = pair(&live["at"]).or(self.pointer);
             }
             "click" if on.get("tool").is_some() => {
-                let name = on["menu"].as_str().or(on["tool"].as_str()).unwrap_or_default().replace("Intersect", "Intersection");
-                let t = crate::part_studio::shortcut_cmds::sketch_tool(&name).ok_or(format!("tool {name}"))?;
+                let name = on["menu"].as_str().or(on["tool"].as_str()).unwrap_or_default();
+                let name = if name == "Intersect" { "Intersection" } else { name };
+                let t = crate::part_studio::shortcut_cmds::sketch_tool(name).ok_or(format!("tool {name}"))?;
                 let view = self.view.clone();
                 cx.update_window(self.window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(t, w, cx))).unwrap();
                 draw(cx, self.window);
