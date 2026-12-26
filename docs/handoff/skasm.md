@@ -1,11 +1,21 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-26 00:21 UTC. Read docs/DECISIONS.md first; history is in docs/handoff/archive/skasm.md (read it only
+Updated 2026-12-26 00:52 UTC. Read docs/DECISIONS.md first; history is in docs/handoff/archive/skasm.md (read it only
 when a line here points there).
 
 ## Now
 
-**State 12-26 00:21 (read this first; where it differs from the notes below, this counts).** Lead's order after the compaction: tilted-view clicks (done), then the
+**State 12-26 00:52 (read this first).** Lead's order: land b9, then b10 and the tilted-view clicks (done), then the differing takes.
+- **b9** (e2bd9ade67): tests green at the tip (sketch 79 + 279, scene, render, UI 1,447; b11s.txt), second full play 3,896 of 4,086, 0 worse. Queued from skasm-next at 00:51 on b8.
+- **b8** 3ea1f74c is checked alone since 00:38 (vibe2 slot 2, on psui-uf3). assembly-ui's the_triads_x_arrow_drags_as_live is psui's random red: don't chase it.
+- **b10** = a155172398 in skasm-edgemid (the two elliptical arc tests are in; they pass, so ea167-drag-top s30's fault is in the press in the view, not the solver).
+  Don't edit skasm-edgemid until unit skasm-b13 (vibe2) is done: its later runs copy the tree again.
+- **rim592 s68 settled, listed:** live takes Sketch 1's line there, but the sketch's own, nearer one at the same spot in hm1218-ext6, -parx, -parxr, -parx-hid1 (7 takes), as ours. No app replay.
+- **tc586 s31, s53 (real):** another sketch's circle isn't found by place before the hover is back, only its lines are. Patch with a test: /root/tmp/skasm/curves/curves.patch
+  (unpicked_sketch_curve_snap, `sketch_rounds`), for b11, on b10, in skasm-next once b9 is queued. Not built yet; needs the full play (it touches every tool).
+- **Player with more steps** (player_new.rs): built on spark, runs on ymini2 (unit skasm-pm: one, stopa, stop.lst), psui's ticket goes first.
+
+**State 12-26 00:21.** Lead's order after the compaction: tilted-view clicks (done), then the
 differing takes, largest first, and live2's lost click after a held drag; b9 is queued when b8 is on main and its two runs are green.
 - **b8** (skasm-edgemid 3ea1f74c): its batch of 4 was red (00:18, no log kept), split; now with psui-uf3 in 1226-001856.
 - **Correction to every "N takes match" so far:** 1,287 of the 4,086 takes STOP early in the player and still count as match; 36,556 of 207,362 sketch states
