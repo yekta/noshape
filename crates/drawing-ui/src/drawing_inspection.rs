@@ -456,7 +456,9 @@ impl DrawingEditor {
                 let field = h_flex().w(noshape_ui::text_width(72.)).pl(noshape_ui::spaced(1.)).pr(noshape_ui::spaced(4.)).child(div().flex_1().child(Input::new(h).appearance(false).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_primary()).xsmall())).child(crate::ui::menu_arrow("ui-select-caret", 8., noshape_ui::role::text_label()));
                 opts = opts.child(cell(74., crate::ui_script::wrap(field.into_any_element(), || "dropdown:Text height".into())));
             }
-            body = body.child(opts.child(cell(166., shapes.into_any_element())).child(cell(166., widths.into_any_element())));
+            // The new look's two selects share what the height leaves: the last ends where the panel's other fields do.
+            let select = |child: AnyElement| cell(166., child).when(noshape_ui::floating(), |d| d.flex_1().min_w_0());
+            body = body.child(opts.child(select(shapes.into_any_element())).child(select(widths.into_any_element())));
             // (The selects' options: left out of the text for later recorders, live drw-inspection-diameter s6.)
             let start = text.len();
             text.extend(shape_items.iter().map(|i| i.0.clone()));
