@@ -6163,6 +6163,16 @@ impl SketchEditor {
         t0 <= t1
     }
 
+    /// [`Self::dim_box_meets_segment`] for the rim of a circle or an arc, from angle `from` to `to` (live2 hm1217-flow s123:
+    /// 8.3 px inside a rim at 48 degrees misses it; ev1211-use-face-locate-hole s46: 6.7 px outside one at 45 takes it).
+    pub fn dim_box_meets_rim(&self, center: DVec2, radius: f64, (from, to): (f64, f64), p: DVec2, pointer: Option<DVec2>) -> bool {
+        const CHORD_OFF_PX: f64 = 0.02;
+        let step = 2.0 * (1.0 - (CHORD_OFF_PX * self.world_per_px / radius).min(0.5)).acos();
+        let n = ((to - from).abs() / step).ceil().clamp(1.0, 2000.0) as usize;
+        let at = |k: usize| center + radius * DVec2::from_angle(from + (to - from) * k as f64 / n as f64);
+        (0..n).any(|k| self.dim_box_meets_segment(at(k), at(k + 1), p, pointer))
+    }
+
     /// Whether the pointer on the pixel centred at `centre` (screen px) is in live's pick square of the sketch point at
     /// `q` (tarc581): within 8 px of it on both screen axes, one 8 px beside or above the pointer included, one 8 px below it
     /// not (live2 hm1224-dimfil s417, hm1218-patclick a, d, f, hm1223-polyscan s137: a corner 8 px to the right).

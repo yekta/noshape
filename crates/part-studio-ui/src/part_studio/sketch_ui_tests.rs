@@ -2885,6 +2885,42 @@ fn the_dimension_tool_picks_a_rim_or_a_line_to_6_px_above_and_5_below(cx: &mut T
     }
 }
 
+/// Live ev1211-use-face-locate-hole s46: 6.7 px outside a small circle's rim, at 45 degrees to it, the Dimension tool takes
+/// the circle; live2 hm1217-flow s123 (two takes): 8.3 px inside a larger one at 48 degrees it doesn't. An arc the same,
+/// where it has a rim.
+#[gpui::test]
+fn the_dimension_tool_reaches_a_rim_through_the_lines_box(cx: &mut TestAppContext) {
+    // The circle's radius, then the pointer's pixel from its centre, in screen px, and whether live takes the rim.
+    let takes = [(15.0, DVec2::new(-14.84, 16.0), true), (61.95, DVec2::new(36.37, -39.28), false)];
+    let (_, view) = sketch_with(cx, "dim-rim-diagonal", Tool::Dimension);
+    cx.update(|cx| view.update(cx, |v, _| {
+        let ed = v.sketch.as_mut().unwrap();
+        ed.screen_map = Some((DVec2::ZERO, DVec2::X * ed.world_per_px, DVec2::Y * ed.world_per_px));
+    }));
+    for (r, from, picked) in takes {
+        for whole in [true, false] {
+            let got = cx.update(|cx| view.update(cx, |v, cx| {
+                let (o, ex, ey) = v.sketch.as_ref().unwrap().screen_map.unwrap();
+                let plane = |s: DVec2| o + ex * s.x + ey * s.y;
+                let pixel = DVec2::new(600.5, 400.5);
+                let center = plane(pixel - from);
+                let radius = r * ex.length();
+                let e = v.with_sketch(cx, |_, d| {
+                    if whole {
+                        return d.sketch.add_circle(center, radius);
+                    }
+                    // Half the rim, the pointer's side of it.
+                    let mid = plane(pixel) - center;
+                    let end = mid.perp().normalize() * radius;
+                    d.sketch.add_arc(center, center - end, center + end)
+                }).unwrap();
+                v.in_sketch_reach(e, plane(pixel + DVec2::new(0.5, -0.5)), cx)
+            }));
+            assert_eq!(got, picked, "radius {r} px, whole {whole}");
+        }
+    }
+}
+
 /// Live2 hm1223-polyscan s113, s121, s129 (both takes): right of a polygon's side, its construction circle 1.7 px inside
 /// it, the Dimension tool takes the circle to 3 px, past the circle's reach the side, 4 and 5 px off.
 #[gpui::test]

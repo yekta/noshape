@@ -1387,7 +1387,7 @@ impl PartStudioView {
         // The Dimension tool lights and picks a curve in a square of half side 5.76 px round the point 1 px right of
         // the pointer's pixel and a quarter pixel below it, by what a click there draws (its pixel point, half a pixel
         // right and up): a level line or a rim to 6 px above and 5 below, a 45° line to 8 and 7 (live2 hm1217-dimreach
-        // a, b, c1; a distance missed 22). A line in a 10.4 x 12 px box (hm1217-dimslope2, hm1223-polyscan).
+        // a, b, c1; a distance missed 22). A line or a rim in a 10.4 x 12 px box (hm1217-dimslope2, hm1223-polyscan).
         let from_pixel = |p: DVec2, by: DVec2| match ed.screen_map {
             Some((o, ex, ey)) => {
                 let c = ed.pick_pixel_centre(p, Some(self.viewport.read(cx).pointer_position())) + by;
@@ -1418,6 +1418,11 @@ impl PartStudioView {
             }
             _ => false,
         };
+        let rim = match d.sketch.curve(e).filter(|_| d.sketch.entity(e).is_some_and(|x| !x.construction)) {
+            Some(noshape_sketch::Curve2::Circle { center, radius }) => Some((center, radius, (0.0, std::f64::consts::TAU))),
+            Some(noshape_sketch::Curve2::Arc { center, radius, start_angle, end_angle }) => Some((center, radius, (start_angle, end_angle))),
+            _ => None,
+        };
         const TOOL_REACH: f64 = 7.5;
         let screen = ed.screen_metric();
         match (d.sketch.point(e), screen) {
@@ -1441,8 +1446,14 @@ impl PartStudioView {
             // Inside a region straight out from the curve, not a square round the pointer: live2 11-17's slanted iso
             // lines light to 7 px across them, 8 gives the region (a square's reach is ~9.6 px across a 30° line).
             (None, Some(_)) if d.text_of_entity(e).is_some() => true,
-            // A circle's or an arc's rim by its true distance from that point, not the square: live2 hm1217-flow s123
-            // placed #d at 8.1 px inside a rim at 48°, which the square's corner reaches.
+            // A circle's or an arc's rim in the line's box too, looked at only near the pointer.
+            (None, Some(m)) if ed.tool == Tool::Dimension && let Some((c, r, span)) = rim => {
+                const NEAR_PX: f64 = 10.0;
+                d.sketch.screen_distance_to(e, p, &m).is_some_and(|x| x <= ed.world_per_px * NEAR_PX)
+                    && ed.dim_box_meets_rim(c, r, span, p, Some(self.viewport.read(cx).pointer_position()))
+            }
+            // A construction rim by its true distance (live2 hm1223-polyscan s121: a polygon's circle 5.5 px off, inside the
+            // box's corner, isn't taken).
             (None, Some(m)) if ed.tool == Tool::Dimension && matches!(d.sketch.kind(e), Some(noshape_sketch::EntityKind::Circle | noshape_sketch::EntityKind::Arc)) => {
                 d.sketch.screen_distance_to(e, dim_at(p), &m).is_some_and(|x| x <= curve_r)
             }
