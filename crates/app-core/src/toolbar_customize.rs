@@ -121,7 +121,7 @@ impl Render for ToolDrag {
             .px(px(6.))
             .gap(px(2.))
             .child(svg().path(self.icon.clone()).size(px(20.)).text_color(gpui_kit::rgb(0x333333)))
-            .when(self.ids.len() > 1, |d| d.child(crate::ui::glyph("ui-caret-down", 8., gpui_kit::rgb(0x333333))))
+            .when(self.ids.len() > 1, |d| d.child(crate::ui::menu_arrow("ui-caret-down", 8., gpui_kit::rgb(0x333333))))
     }
 }
 
@@ -186,6 +186,7 @@ pub fn toolset<V: 'static>(set: usize, content: impl IntoElement, sled: bool, fi
         .relative()
         .h(px(34.))
         .bg(gpui_kit::rgb(0xf5f5f5))
+        .map(noshape_ui::custom_group)
         .child(content)
         .when(sled, |d| {
             d.child(deferred(
@@ -195,6 +196,7 @@ pub fn toolset<V: 'static>(set: usize, content: impl IntoElement, sled: bool, fi
                     .left_0()
                     .right_0()
                     .top(px(34.))
+                    .map(noshape_ui::custom_handle)
                     .cursor(CursorStyle::Move)
                     .on_drag(ToolsetDrag { set }, |d, _, _, cx| cx.new(|_| d.clone()))
                     // A sled dragged along the sleds drops on this set too.
@@ -240,7 +242,7 @@ fn button(id: &'static str, label: &'static str, primary: bool, enabled: bool) -
         .text_size(px(14.67))
         .when(primary, |d| d.bg(gpui_kit::rgb(0x1651b0)).text_color(gpui_kit::rgb_static(0xffffff)))
         .when(!primary, |d| d.bg(gpui_kit::rgb(0xffffff)).border_1().border_color(gpui_kit::rgb(0xaaaaaa)).text_color(gpui_kit::rgb(0x333333)))
-        .when(!enabled, |d| d.opacity(0.25))
+        .when(!enabled, |d| d.opacity(noshape_ui::faded(0.25)))
         .when(enabled, |d| d.cursor_pointer())
         .map(|d| if primary { noshape_ui::page_primary(d, enabled, None) } else { noshape_ui::pane_button(d) })
         .child(label)
@@ -287,7 +289,7 @@ pub fn panel<V: 'static>(
                 .px(px(10.))
                 .pb(px(11.))
                 .child(div().h(px(21.)).text_center().text_size(px(14.)).line_height(px(21.)).child("Drop items here to remove them from the toolbar"))
-                .child(div().h(px(99.)).border_1().border_dashed().border_color(gpui_kit::rgb(0xbd3039)))
+                .child(div().h(px(99.)).border_1().border_dashed().border_color(gpui_kit::rgb(0xbd3039)).map(noshape_ui::drop_zone))
                 .into_any_element(),
         );
     }
@@ -306,7 +308,7 @@ pub fn panel<V: 'static>(
                 .w(px(186.))
                 .h(px(34.))
                 .gap(px(4.))
-                .when(in_bar, |d| d.opacity(0.4))
+                .when(in_bar, |d| d.opacity(noshape_ui::faded(0.4)))
                 .when(!in_bar, |d| {
                     d.cursor(CursorStyle::Move).on_drag(ToolDrag { ids, icon: t.icon.clone() }, |d, _, _, cx| {
                         DRAGGED.with(|g| g.set(Some((d.ids, false))));
@@ -344,8 +346,11 @@ pub fn panel<V: 'static>(
                 .px(px(3.))
                 .bg(gpui_kit::rgb(0xffffff))
                 .shadow(shadow(0., 1.))
-                .child(div().flex_1().p(px(5.)).text_size(px(14.)).font_weight(noshape_ui::bold()).line_height(px(21.)).child("Tools"))
-                .child(div().w(px(198.)).mt(px(1.)).mr(px(3.)).child(crate::os_ui::search_field(&c.search, Input::new(&c.search).small().when(noshape_ui::floating(), |i| i.rounded(noshape_ui::corner(4.))).h(px(30.)).text_size(px(14.)).pl(px(5.)), cx))),
+                .map(noshape_ui::pane_head)
+                .map(noshape_ui::popup_bar)
+                .when(noshape_ui::floating(), |d| d.items_center())
+                .child(div().flex_1().p(noshape_ui::inset(5.)).text_size(px(14.)).font_weight(noshape_ui::bold()).line_height(px(21.)).child("Tools"))
+                .child(div().w(px(198.)).mt(noshape_ui::inset(1.)).mr(noshape_ui::inset(3.)).child(crate::os_ui::search_field(&c.search, Input::new(&c.search).small().when(noshape_ui::floating(), |i| i.rounded(noshape_ui::corner(4.))).h(px(30.)).text_size(px(14.)).pl(px(5.)), cx))),
         )
         .child(body)
         .child(
@@ -355,7 +360,9 @@ pub fn panel<V: 'static>(
                 .px(px(3.))
                 .bg(gpui_kit::rgb(0xffffff))
                 .shadow(shadow(0., 1.))
-                .child(div().pl(px(7.)).child(crate::os_ui::checkbox("tb-show-all", "Show items already in toolbar", show_all).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                .map(noshape_ui::page_foot)
+                .map(noshape_ui::popup_bar)
+                .child(div().pl(noshape_ui::inset(7.)).child(crate::os_ui::checkbox("tb-show-all", "Show items already in toolbar", show_all).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                     if let Some(c) = field(this) {
                         c.show_all = !c.show_all;
                     }

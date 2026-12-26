@@ -1932,8 +1932,8 @@ impl AssemblyView {
             let active = this.pattern.as_ref().is_some_and(|p| p.active == Some(field));
             // Live 63: the first direction / plane, empty once Instances is filled, is red (as the recorder reads it).
             let missing = field == 0 && value.is_none() && !active && this.pattern.as_ref().is_some_and(|p| !p.seeds.is_empty());
-            let field_box = os::query_box(id, label, active, rows);
-            let field_box = if missing { os::query_box_error(field_box) } else { field_box };
+            let picking = if missing { noshape_ui::Picking::Error } else if active { noshape_ui::Picking::Active } else { noshape_ui::Picking::No };
+            let field_box = os::query_field(id, label, None, picking, rows);
             // Live: the field ends where the button starts, both top-aligned.
             h_flex()
                 .items_start()
@@ -2228,7 +2228,7 @@ impl AssemblyView {
                 // field's error (its label's tooltip).
                 let mate_tip = (kind == PatternDialogKind::Replicate && !s.scope_refs.is_empty() && s.mate.is_none()).then(|| SharedString::from("Missing mate to be matched."));
                 let mate_err = mate_tip.is_some();
-                body = body.child(crate::ui_script::mark(div().px(px(3.)).pt(px(5.)), || "field:Mate to be matched".into()).child(os::query_box_tip("pat-mate", "Mate to be matched", mate_tip, false, mate_rows).when(mate_err, os::query_box_error)));
+                body = body.child(crate::ui_script::mark(div().px(noshape_ui::inset(3.)).pt(px(5.)), || "field:Mate to be matched".into()).child(os::query_field("pat-mate", "Mate to be matched", mate_tip, if mate_err { noshape_ui::Picking::Error } else { noshape_ui::Picking::No }, mate_rows)));
                 if kind == PatternDialogKind::Replicate {
                     // Live ("qa5 assembly" 5, help: Replicate 6–7): the match
                     // scope, then "Parts to find match in" (red while empty).
@@ -2276,7 +2276,8 @@ impl AssemblyView {
                     let active = s.active == Some(2);
                     // Live (qa5 A19): empty, the field is red (label and border).
                     let scope_tip = s.scope_refs.is_empty().then(|| SharedString::from("A target scope must be selected."));
-                    body = body.child(crate::ui_script::mark(div().px(px(3.)).pt(px(5.)), move || format!("field:{parts_field}")).child(os::query_box_tip("rep-parts", parts_field, scope_tip, active, rows).when(s.scope_refs.is_empty(), os::query_box_error).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                    let picking = if s.scope_refs.is_empty() { noshape_ui::Picking::Error } else if active { noshape_ui::Picking::Active } else { noshape_ui::Picking::No };
+                    body = body.child(crate::ui_script::mark(div().px(noshape_ui::inset(3.)).pt(px(5.)), move || format!("field:{parts_field}")).child(os::query_field("rep-parts", parts_field, scope_tip, picking, rows).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                         if let Some(p) = &mut this.pattern {
                             p.active = Some(2);
                         }
@@ -2568,15 +2569,16 @@ impl AssemblyView {
                 div()
                     .absolute()
                     .left(px(pos.x as f32 + 8.))
-                    .top(px(pos.y as f32 - 13.))
+                    .top(px(pos.y as f32 - noshape_ui::handle_half()))
                     .w(px(75.))
-                    .h(px(26.))
+                    .h(px(2. * noshape_ui::handle_half()))
                     .px(px(3.))
                     .flex()
                     .items_center()
                     .justify_end()
                     .border_1()
                     .border_color(pal.accent)
+                    .when(noshape_ui::floating(), noshape_ui::handle_box)
                     .text_size(px(13.33))
                     // Its text selected as live's (manip-feel-1118 m9: "3.8 mm" / "30 deg" highlighted mid-drag).
                     .child(div().bg(pal.accent).text_color(rgb(0xffffff)).child(text))
@@ -2598,9 +2600,9 @@ impl AssemblyView {
                 .occlude()
                 .absolute()
                 .left(px(pos.x as f32 + 8.))
-                .top(px(pos.y as f32 - 13.))
+                .top(px(pos.y as f32 - noshape_ui::handle_half()))
                 .w(px(75.))
-                .h(px(26.))
+                .h(px(2. * noshape_ui::handle_half()))
                 .child(input.clone())
                 // Tab commits and the focus stays in the box (live).
                 .capture_key_down(cx.listener(move |_, e: &KeyDownEvent, window, cx| {

@@ -173,12 +173,15 @@ fn fill_kit_theme(cx: &mut App) {
     // twilight, live dom/dark-drawing-fs-vs.json) white at 3%.
     let active_cell = if dark { gpui_kit::rgba_static(0xffffff08) } else { gpui_kit::rgb(0xdcdcdc) };
     cx.set_global(gpui_kit::base::input::CodeGutterMetrics { min_digits: 1, number_inset: px(15.), right_margin: px(0.), fold_width: px(14.), text_gap: px(4.), active_background: Some(active_cell.into()), band_to_edge: noshape_ui::floating() });
+    cx.set_global(gpui_kit::component::input::FrameColors(noshape_ui::field_frame()));
+    cx.set_global(gpui_kit::component::select::CaretIcon(noshape_ui::choice_arrow().map(|side| (crate::assets::icon_path("tool-caret"), side))));
     cx.set_global(gpui_kit::base::FlipPopups(noshape_ui::floating()));
     Theme::update(cx, |t| {
         t.font_family = theme::ui_font().into();
         t.font_size = px(14.);
-        t.radius = px(4.);
-        t.radius_lg = px(5.);
+        let look = noshape_ui::t();
+        (t.radius, t.radius_lg) = if noshape_ui::floating() { (px(look.radius.control), px(look.radius.popup)) } else { (px(4.), px(5.)) };
+        t.menu = noshape_ui::floating().then(noshape_ui::popup_menu_look);
         t.shadow = false;
         t.floating = noshape_ui::floating();
         t.background = pal.app_bg.into();

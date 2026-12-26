@@ -342,10 +342,10 @@ impl VisibilityDialog {
             .text_size(px(14.))
             .map(|d| if enabled { noshape_ui::page_select(d, width, open) } else { d })
             .text_color(if invalid { gpui_kit::rgb(ERROR) } else { pal.text })
-            .when(!enabled, |d| d.opacity(0.5).cursor_not_allowed())
+            .when(!enabled, |d| d.opacity(noshape_ui::greyed(0.5)).cursor_not_allowed())
             .when(enabled, |d| d.cursor_pointer())
             .child(div().flex_1().min_w_0().truncate().child(label))
-            .child(crate::ui::glyph("ui-caret-down", 9., pal.text))
+            .child(crate::ui::menu_arrow("ui-caret-down", 9., pal.text))
             .when(enabled, |d| {
                 d.on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                     this.menu = if this.menu == Some(menu) { None } else { Some(menu) };
@@ -354,7 +354,7 @@ impl VisibilityDialog {
             });
         let mut wrap = div().relative().child(button);
         if open {
-            wrap = wrap.child(div().absolute().top(px(36.)).left_0().child(deferred(anchored().child(self.dropdown(width, items(), cx))).with_priority(POPOVER)));
+            wrap = wrap.child(crate::ui::popup_under(36.).child(deferred(anchored().child(self.dropdown(width, items(), cx))).with_priority(POPOVER)));
         }
         wrap.into_any_element()
     }
@@ -393,7 +393,7 @@ impl VisibilityDialog {
                     .pl(px(10.))
                     .text_size(px(14.))
                     .text_color(pal.text)
-                    .map(noshape_ui::list_item)
+                    .map(noshape_ui::menu_row)
                     .hover(|d| d.bg(gpui_kit::rgb(0xe9ecef)))
                     .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                         act(this);
@@ -439,7 +439,7 @@ impl VisibilityDialog {
             .map(noshape_ui::pane_button)
             .text_size(px(13.))
             .text_color(pal.text)
-            .when(!enabled, |d| d.opacity(0.5).cursor_not_allowed())
+            .when(!enabled, |d| d.opacity(noshape_ui::greyed(0.5)).cursor_not_allowed())
             .when(enabled, |d| {
                 d.cursor_pointer().hover(|d| d.bg(gpui_kit::rgb(0xeaeaea))).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                     act(this);
@@ -649,7 +649,7 @@ impl VisibilityDialog {
         let id2 = id.clone();
         let header = h_flex()
             .id(SharedString::from(format!("vis-head-{id}")))
-            .h(px(35.))
+            .h(noshape_ui::md(35.))
             .pl(px(10.))
             .gap(px(4.))
             .bg(gpui_kit::rgb(HEADER_FILL))
@@ -851,7 +851,7 @@ impl VisibilityDialog {
         if expanded {
             let unset = matches!(rule.show, ShownOptions::Unset);
             let n = if rule.always { 1 } else { rule.conditions.len() };
-            let mut body = v_flex().pb(px(10.)).pl(px(10.)).when(unset, |d| d.opacity(0.5));
+            let mut body = v_flex().pb(px(10.)).pl(px(10.)).when(unset, |d| d.opacity(noshape_ui::muted(0.5)));
             for c in 0..n {
                 body = body.child(self.render_condition(At { input: k, rule: Some(r), cond: c }, rule.always, cx));
             }
@@ -914,9 +914,9 @@ impl VisibilityDialog {
                         .border_b_1()
                         .border_color(gpui_kit::rgb(if open { TITLE } else { 0xd7d7d7 }))
                         .map(|d| if noshape_ui::floating() { noshape_ui::page_select(d, 100., open).flex_1() } else { d })
-                        .when(!v.visible, |d| d.opacity(0.75))
+                        .when(!v.visible, |d| d.opacity(noshape_ui::muted(0.75)))
                         .child(div().truncate().child(crate::ui::user_text(name)))
-                        .child(crate::ui::glyph("ui-caret-down", 9., pal.text))
+                        .child(crate::ui::menu_arrow("ui-caret-down", 9., pal.text))
                         .when(shown, |d| {
                             d.cursor_pointer().on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                                 this.menu = if this.menu == Some(Menu::Preview(k)) { None } else { Some(Menu::Preview(k)) };
@@ -934,7 +934,7 @@ impl VisibilityDialog {
                                 }) }
                             })
                             .collect();
-                        wrap = wrap.child(div().absolute().top(px(28.)).left_0().child(deferred(anchored().child(self.dropdown(150., items, cx))).with_priority(POPOVER)));
+                        wrap = wrap.child(crate::ui::popup_under(28.).child(deferred(anchored().child(self.dropdown(150., items, cx))).with_priority(POPOVER)));
                     }
                     row.child(div().w(px(70.)).truncate().text_size(px(12.)).text_color(pal.text_muted).child(crate::ui::user_text(input.name.clone()))).child(wrap)
                 }
@@ -1037,7 +1037,7 @@ impl Render for VisibilityDialog {
                     .flex()
                     .items_center()
                     .justify_center()
-                    .rounded(px(noshape_ui::t().radius.control))
+                    .rounded(px(noshape_ui::t().radius.control)).map(|d| noshape_ui::icon_square(d, 26., 26.))
                     .cursor_pointer()
                     .hover(|d| d.bg(pal.panel_hover))
                     .child(crate::assets::icon("more", 20., cx))
@@ -1047,7 +1047,7 @@ impl Render for VisibilityDialog {
                     })),
             );
             if open {
-                wrap = wrap.child(div().absolute().top(px(28.)).left_0().child(deferred(anchored().child(self.dropdown(150., items, cx))).with_priority(POPOVER)));
+                wrap = wrap.child(crate::ui::popup_under(28.).child(deferred(anchored().child(self.dropdown(150., items, cx))).with_priority(POPOVER)));
             }
             wrap
         });
@@ -1068,14 +1068,14 @@ impl Render for VisibilityDialog {
             .child(
                 div()
                     .id("vis-close")
-                    .size(px(24.))
+                    .map(|d| noshape_ui::icon_square(d, 24., 24.))
                     .flex()
                     .items_center()
                     .justify_center()
-                    .opacity(0.5)
+                    .opacity(0.5).map(noshape_ui::page_cancel_box)
                     .cursor_pointer()
-                    .hover(|d| d.opacity(0.75))
-                    .child(crate::ui::glyph("close", 14., gpui_kit::rgb(0x000000)))
+                    .when(!noshape_ui::floating(), |d| d.hover(|d| d.opacity(0.75)))
+                    .child(noshape_ui::cancel_sign(crate::ui::glyph("close", 14., gpui_kit::rgb(0x000000))))
                     .on_click(|_, window, cx| window.close_dialog(cx)),
             );
         // Left: the always-visible row, then one section per other input.
@@ -1125,8 +1125,8 @@ impl Render for VisibilityDialog {
                 .flex()
                 .items_center()
                 .justify_center()
-                .rounded(px(noshape_ui::t().radius.control))
-                .when(!on, |d| d.opacity(0.4))
+                .rounded(px(noshape_ui::t().radius.control)).map(|d| noshape_ui::icon_square(d, 28., 28.))
+                .when(!on, |d| d.opacity(noshape_ui::faded(0.4)))
                 .when(on, |d| d.cursor_pointer().hover(|d| d.bg(pal.panel_hover)))
                 .child(crate::assets::icon(icon, 20., cx))
                 .tooltip(crate::ui::tooltip(tip))

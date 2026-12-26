@@ -1,6 +1,6 @@
-use crate::{Glyph, State, apart_down, bold, glyph, line, paint, t};
+use crate::{Glyph, State, apart_down, bold, floating, glyph, line, paint, t};
 use gpui_kit::prelude::FluentBuilder as _;
-use gpui_kit::{relative, AnyElement, Div, ElementId, InteractiveElement as _, ParentElement as _, SharedString, Stateful, Styled as _, div, px};
+use gpui_kit::{relative, AnyElement, Div, ElementId, InteractiveElement as _, ParentElement as _, SharedString, Stateful, Styled, div, px};
 
 /// A line of a list or tree, `depth` levels in. The caller adds the icon, the name and what stands at the end.
 pub fn row(id: impl Into<ElementId>, depth: usize, state: State) -> Stateful<Div> {
@@ -66,10 +66,26 @@ pub fn count(number: usize) -> Div {
 pub fn open_mark() -> Div {
     let t = t();
     let ring = px(t.size.border);
-    div().size(px(t.space.sm) + ring * 2.).rounded_full().bg(paint(t.surface.panel)).flex().items_center().justify_center().child(
-        div().size(px(t.space.sm)).rounded_full().bg(paint(t.text.faint)).flex().items_center().justify_center()
-            .child(div().w(px(t.space.xs)).h(ring).bg(paint(t.surface.panel))),
-    )
+    corner_mark(t.text.faint).child(div().w(px(t.space.xs)).h(ring).bg(paint(t.surface.panel)))
+}
+
+/// The red disc with an exclamation mark on a row's icon while it is in error, where and as big as [`open_mark`].
+pub fn error_mark() -> Div {
+    let t = t();
+    let (bar, sign) = (px(t.size.border), paint(t.surface.panel));
+    corner_mark(t.danger.fill).flex_col().gap(bar).child(div().w(bar).h(px(t.space.xs - t.size.border)).bg(sign)).child(div().size(bar).bg(sign))
+}
+
+/// The box of a list icon that a mark stands out of by `out`: the name after it keeps its distance from the mark, and all
+/// names of the list one edge.
+pub fn mark_room<E: Styled>(icon: E, out: f32) -> E {
+    if floating() { icon.mr(px(out)) } else { icon }
+}
+
+fn corner_mark(fill: noshape_theme::Color) -> Div {
+    let t = t();
+    let size = t.space.sm + 2. * t.size.border;
+    div().size(px(size)).rounded_full().border(px(t.size.border)).border_color(paint(t.surface.panel)).bg(paint(fill)).flex().items_center().justify_center()
 }
 
 /// A hairline between two parts.

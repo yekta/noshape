@@ -89,12 +89,13 @@ pub fn panel<V: 'static>(state: &PrintPanel, view: &Entity<V>, on: fn(&mut V, Ac
         .w(px(220.))
         .h(px(132.))
         .bg(with_alpha(gpui_kit::rgb(0xffffff), 0.95))
-        .map(noshape_ui::form_edge)
+        .map(noshape_ui::page_flyout)
         .text_color(pal.text)
         .child(
             h_flex()
                 .h(px(29.))
-                .child(div().flex_1().pl(px(6.)).text_size(px(13.)).font_weight(FontWeight::MEDIUM).child("Print setup"))
+                .map(noshape_ui::list_header)
+                .child(noshape_ui::header_name(div(), 6., 13., FontWeight::MEDIUM).child("Print setup"))
                 .child(
                     div()
                         .id("print-close")
@@ -105,16 +106,21 @@ pub fn panel<V: 'static>(state: &PrintPanel, view: &Entity<V>, on: fn(&mut V, Ac
                         .justify_center()
                         .cursor_pointer()
                         .opacity(0.5)
-                        .child(crate::os_ui::glyph(crate::os_ui::GLYPH_CLOSE, 23., gpui_kit::rgb(0x333333)))
+                        .map(noshape_ui::page_cancel_box)
+                        .child(noshape_ui::cancel_sign(crate::os_ui::glyph(crate::os_ui::GLYPH_CLOSE, 23., gpui_kit::rgb(0x333333))))
                         .on_click(act(Action::Close)),
                 ),
         )
-        .child(div().w(px(194.)).child(crate::os_ui::select_field_flat("print-paper", pr::PAPERS.iter().map(|p| p.0.to_string()).collect(), Vec::new(), usize::MAX, paper, pick(Action::Paper))))
-        .child(div().w(px(194.)).child(crate::os_ui::select_field_flat("print-orientation", pr::ORIENTATIONS.iter().map(|o| o.to_string()).collect(), Vec::new(), usize::MAX, orientation, pick(Action::Orientation))))
-        .child(h_flex().mt(px(6.)).pl(px(6.)).gap(px(8.)).child(small("print-print", "Print").on_click(act(Action::Print))).child(small("print-download", "Download image").on_click(act(Action::Download))))
+        .child(
+            v_flex()
+                .map(noshape_ui::flyout_body)
+                .child(noshape_ui::flyout_row(div(), 194.).child(crate::os_ui::select_field_flat("print-paper", pr::PAPERS.iter().map(|p| p.0.to_string()).collect(), Vec::new(), usize::MAX, paper, pick(Action::Paper))))
+                .child(noshape_ui::flyout_row(div(), 194.).child(crate::os_ui::select_field_flat("print-orientation", pr::ORIENTATIONS.iter().map(|o| o.to_string()).collect(), Vec::new(), usize::MAX, orientation, pick(Action::Orientation))))
+                .child(h_flex().mt(noshape_ui::inset(6.)).pl(noshape_ui::inset(6.)).gap(px(8.)).child(small("print-print", "Print").on_click(act(Action::Print))).child(small("print-download", "Download image").on_click(act(Action::Download))))
+        )
         .child(div().flex_1())
         .child(
-            h_flex().h(px(22.)).justify_end().pr(px(4.)).child(
+            h_flex().h(px(22.)).justify_end().pr(px(noshape_ui::side_room(4.))).child(
                 div()
                     .id("print-help")
                     .map(|d| crate::ui_script::mark(d, || "button:Print setup help".into()))

@@ -23,6 +23,8 @@ mod icon;
 mod focus_tests;
 #[cfg(test)]
 mod joined_tests;
+#[cfg(test)]
+mod step_tests;
 mod measure;
 mod menu;
 mod modal;
@@ -42,7 +44,7 @@ mod toggle;
 mod tooltip;
 
 pub use appearance::*;
-pub use button::{Button, Kind, State, arrow_size, button, icon_button, icon_gap, off_button, off_label, off_mark, page_icon_button, quiet_button, sketch_split_tool_button, split_arrow, split_box, split_tool_button, tool_button, tool_caret, tool_group};
+pub use button::{Button, Kind, State, arrow_size, button, icon_button, icon_gap, off_button, off_label, off_main, off_mark, page_icon_button, quiet_button, sketch_split_tool_button, split_arrow, split_box, split_tool_button, tool_button, tool_caret, tool_group};
 pub use dimension::*;
 pub use drawing::*;
 pub use empty::*;
@@ -54,12 +56,12 @@ pub use form::*;
 pub use ground::{Behind, behind, ground, ground_fill};
 pub use icon::{Glyph, glyph};
 pub use measure::*;
-pub use menu::{key_fill, menu, menu_frame, menu_item, menu_line, menu_line_height, menu_row_corner, menu_separator, select_box, select_focus, shortcut, tool_menu_row};
+pub use menu::{key_fill, menu, menu_frame, menu_frame_ends, menu_item, menu_line, menu_line_height, menu_row_corner, menu_separator, popup_menu_look, select_box, select_focus, shortcut, tool_menu_row};
 pub use modal::*;
 pub use page::*;
 pub use panel::{dialog, dialog_header, panel, rail_button, toolbar, toolbar_separator};
 pub use progress::*;
-pub use row::{count, divider, open_mark, related_line, rollback_line, row, section_header};
+pub use row::{count, divider, error_mark, mark_room, open_mark, related_line, rollback_line, row, section_header};
 pub use section::*;
 pub use pane::*;
 pub use segmented::{segment, segment_track, segmented};
@@ -69,9 +71,9 @@ pub use title_bar::*;
 pub use toggle::*;
 pub use tooltip::*;
 
-use gpui_kit::{BoxShadow, Div, FontWeight, Hsla, Pixels, Styled, div, point, px};
+use gpui_kit::{AbsoluteLength, BoxShadow, DefiniteLength, Div, FontWeight, Hsla, Length, Pixels, Styled, div, point, px};
 pub use noshape_theme::{scoped, shipped};
-use noshape_theme::{Color, Shadow, ShadowLayer, Theme};
+use noshape_theme::{Color, Shadow, ShadowLayer, Step, Theme};
 
 /// The theme in effect; its light sibling inside `gpui_kit::with_light_colors`.
 pub fn t() -> &'static Theme {
@@ -125,12 +127,37 @@ pub fn apart_both<E: Styled>(item: E) -> E {
 
 /// A line of a list made by hand, whose lines meet: rounded fills, `item-gap` apart and a little inside the list.
 pub fn list_item<E: Styled>(row: E) -> E {
-    row.shape_inset(px(t().row.side), apart(0.)).rounded(px(t().row.radius))
+    row_inside(row, t().row.side)
+}
+
+/// A line of a menu made by hand, in the box of [`page_menu`] or [`menu_frame`]: as high as every menu's items.
+pub fn menu_row<E: Styled>(mut row: E) -> E {
+    if !floating() {
+        return row;
+    }
+    if own_height(&mut row).is_none() {
+        row = row.flex().items_center().min_h(px(t().menu.row)).py(px(0.));
+    }
+    row_inside(row, t().menu.inset - t().size.border)
+}
+
+/// A row on the step nearest its own height, its fill `side` inside the list and as far from the next one as items stand.
+fn row_inside<E: Styled>(row: E, side: f32) -> E {
+    let mut row = row_scale(row);
+    let radius = own_height(&mut row).filter(|_| floating()).and_then(|own| steps().into_iter().find(|(height, _)| *height == own)).map_or(t().row.radius, |step| step.1);
+    row.shape_inset(px(side), apart(0.)).rounded(px(radius))
 }
 
 /// How far inside an item each side of its fill is drawn, `gap` being the room already there.
 pub fn apart(gap: f32) -> Pixels {
     px(((t().size.item_gap - gap) / 2.).max(0.))
+}
+
+/// The room of a box with a line around items above each other: as much between their fills and its outer edge above and
+/// below as beside, so that its corner (theirs plus `room`) runs side by side with theirs.
+pub fn around_items<E: Styled>(frame: E, room: f32) -> E {
+    let inside = px(room - t().size.border);
+    frame.px(inside).py(inside - apart(0.))
 }
 
 /// A line between a screen's parts or a table's cells whose colour is typed into the screen.
@@ -150,6 +177,11 @@ pub fn fields_underlined() -> bool {
     t().field.style == noshape_theme::FieldStyle::Underlined
 }
 
+/// The fill behind a table's column names, typed into the screen.
+pub fn table_head(own: impl Into<Hsla>) -> Hsla {
+    if floating() { paint(t().surface.control) } else { own.into() }
+}
+
 /// A table's row that Classic stripes: a line above each but the first where the stripes' grey is the card's own.
 pub fn table_row<E: Styled>(row: E, first: bool) -> E {
     if !floating() {
@@ -159,14 +191,34 @@ pub fn table_row<E: Styled>(row: E, first: bool) -> E {
     if first { row } else { row.border_t(px(t().size.border)).border_color(paint(t().border.subtle)) }
 }
 
+/// The row of column names of a table inside a card, which has no frame where nothing is docked.
+pub fn table_top<E: Styled>(row: E) -> E {
+    if floating() { row.border_b(px(0.)).rounded(px(t().radius.control)) } else { row }
+}
+
 /// The fill behind the names beside a table's values, typed into the screen: the lines around them are enough where fields are filled.
 pub fn head_fill(own: impl Into<Hsla>) -> Hsla {
+    if floating() { gpui_kit::transparent_black() } else { own.into() }
+}
+
+/// The line between two parts of a dialog that keeps room between them where nothing is docked.
+pub fn seam(own: impl Into<Hsla>) -> Hsla {
     if floating() { gpui_kit::transparent_black() } else { own.into() }
 }
 
 /// The fill of a chosen row whose colour is typed into the screen.
 pub fn chosen(own: impl Into<Hsla>) -> Hsla {
     if floating() { paint(t().state.selected) } else { own.into() }
+}
+
+/// The sheet a file's text or table is shown on, white in every Classic.
+pub fn sheet(own: impl Into<Hsla>) -> Hsla {
+    if floating() { paint(t().surface.panel) } else { own.into() }
+}
+
+/// The ground around a card in the middle of a screen.
+pub fn around_card(own: impl Into<Hsla>) -> Hsla {
+    if floating() { gpui_kit::transparent_black() } else { own.into() }
 }
 
 /// Black text or a black line typed into a screen.
@@ -177,6 +229,124 @@ pub fn ink(own: impl Into<Hsla>) -> Hsla {
 /// The corner of a control that measures `own` where the theme doesn't ask for rounder ones.
 pub fn corner(own: f32) -> Pixels {
     px(own.max(t().radius.least))
+}
+
+fn tall(step: f32, own: f32) -> Pixels {
+    px(if floating() { step } else { own })
+}
+
+/// The five sizes' heights and roundings, for the tests that measure a screen.
+pub fn steps() -> [(f32, f32); 5] {
+    let s = &t().size;
+    [&s.xs, &s.sm, &s.md, &s.lg, &s.xl].map(|s| (s.height, s.radius))
+}
+
+/// A key, a badge or a small mark: xs high, `own` in Classic.
+pub fn xs(own: f32) -> Pixels {
+    tall(t().size.xs.height, own)
+}
+
+/// A chip, a table's row or a small button in a field or row: sm high, `own` in Classic.
+pub fn sm(own: f32) -> Pixels {
+    tall(t().size.sm.height, own)
+}
+
+/// A button, field, list row, tab or tool: md high, `own` in Classic.
+pub fn md(own: f32) -> Pixels {
+    tall(t().size.md.height, own)
+}
+
+/// A row of two lines or with a picture, a section's header: lg high, `own` in Classic.
+pub fn lg(own: f32) -> Pixels {
+    tall(t().size.lg.height, own)
+}
+
+/// A dialog's header or a large row: xl high, `own` in Classic.
+pub fn xl(own: f32) -> Pixels {
+    tall(t().size.xl.height, own)
+}
+
+/// The height a screen gave `item` itself.
+pub(crate) fn own_height<E: Styled>(item: &mut E) -> Option<f32> {
+    let style = item.style();
+    points(style.size.height).or(points(style.min_size.height))
+}
+
+fn points(length: Option<Length>) -> Option<f32> {
+    match length {
+        Some(Length::Definite(DefiniteLength::Absolute(AbsoluteLength::Pixels(p)))) => Some(f32::from(p)),
+        _ => None,
+    }
+}
+
+/// An item a screen measured itself, on the step nearest its own height, the higher of two. One without a height, lower than any item
+/// or higher than the steps stays as it is, and so do corners joined to another item.
+pub fn on_scale<E: Styled>(mut item: E, steps: &[&Step]) -> E {
+    let Some(own) = own_height(&mut item).filter(|_| floating()) else { return item };
+    if own < t().size.xs.height || steps.last().is_none_or(|most| own > 1.1 * most.height) {
+        return item;
+    }
+    let off = |s: &&&Step| (s.height - own).abs();
+    let Some(step) = steps.iter().rev().min_by(|a, b| off(a).total_cmp(&off(b))) else { return item };
+    let style = item.style();
+    let height = Some(px(step.height).into());
+    if points(style.size.width) == Some(own) {
+        style.size.width = height;
+    }
+    if style.size.height.is_some() {
+        style.size.height = height;
+    }
+    if style.min_size.height.is_some() {
+        style.min_size.height = height;
+    }
+    let radii = &mut style.corner_radii;
+    for corner in [&mut radii.top_left, &mut radii.top_right, &mut radii.bottom_left, &mut radii.bottom_right] {
+        if corner.is_some_and(|c| c != AbsoluteLength::Pixels(px(0.))) {
+            *corner = Some(px(step.radius).into());
+        }
+    }
+    item
+}
+
+/// [`on_scale`] for a push button: small ones stand in a field or a row.
+pub(crate) fn button_scale<E: Styled>(button: E) -> E {
+    let size = &t().size;
+    on_scale(button, &[&size.sm, &size.md])
+}
+
+/// [`on_scale`] for a row of a list with one line, with two or with a picture. A taller one holds more than an item.
+pub fn row_scale<E: Styled>(row: E) -> E {
+    let size = &t().size;
+    on_scale(row, &[&size.md, &size.lg, &size.xl])
+}
+
+/// A button that is only an icon, in a header or beside a field: an sm square, `width` by `height` in Classic.
+pub fn icon_square<E: Styled>(button: E, width: f32, height: f32) -> E {
+    if !floating() {
+        return button.w(px(width)).h(px(height));
+    }
+    let step = &t().size.sm;
+    button.size(px(step.height)).rounded(px(step.radius))
+}
+
+/// The opacity of something that can't be used, faded to `own` in Classic.
+pub fn faded(own: f32) -> f32 {
+    if floating() { t().opacity.disabled } else { own }
+}
+
+/// The opacity of text, or a control with a label, that can't be used: it can still be read. Faded to `own` in Classic.
+pub fn greyed(own: f32) -> f32 {
+    if floating() { t().opacity.label } else { own }
+}
+
+/// The opacity of a mark or note that stands back, faded to `own` in Classic.
+pub fn muted(own: f32) -> f32 {
+    if floating() { t().opacity.muted } else { own }
+}
+
+/// The opacity of a mark that only Classic fades, to `own`.
+pub fn whole(own: f32) -> f32 {
+    if floating() { 1. } else { own }
 }
 
 /// The room between a menu and the button that opened it, `own` in Classic.

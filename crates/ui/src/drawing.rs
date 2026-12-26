@@ -1,4 +1,5 @@
-use crate::{accept_box, cancel_box, fields_underlined, floating, form_header, input_box, layers, paint, t};
+use crate::{accept_box, cancel_box, fields_underlined, floating, form_header, input_box, layers, padded, paint, shadow, side_room, t};
+use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{Div, FontWeight, IntoElement, ParentElement as _, Stateful, Styled, div, px, transparent_black};
 use noshape_theme::Color;
 
@@ -24,10 +25,21 @@ pub fn drawing_bar(height: f32, left: f32) -> Div {
     div().flex().items_center().h(px(height)).pl(px(left))
 }
 
+/// How much higher a drawing's dialog is than with a header of `height` px.
+pub fn drawing_bar_more(height: f32) -> f32 {
+    if floating() { t().form.header.height - height } else { 0. }
+}
+
 /// The dialog's name in its header.
 pub fn drawing_title(name: impl IntoElement) -> Div {
     let name = div().flex_1().child(name);
     if floating() { name } else { name.text_size(px(t().drawing_dialog.text)).font_weight(FontWeight::MEDIUM) }
+}
+
+/// A drawing's dialog, `width` px where its settings have `own` px beside and under them: what the look adds makes it larger.
+pub fn drawing_room<E: Styled>(card: E, width: f32, own: f32) -> E {
+    let card = padded(card, width, own);
+    if floating() { card.pb(px(side_room(own) - own)) } else { card }
 }
 
 /// ✓ of a view's or an annotation's dialog.
@@ -69,19 +81,20 @@ pub fn drawing_picks(name: &'static str) -> Div {
         .border(px(t().size.border))
         .border_color(paint(look.line))
         .bg(paint(look.fill))
+        .when(floating(), |d| d.min_h(px(t().size.md.height)).justify_center())
         .child(div().text_size(px(look.name)).text_color(paint(t().bridge.text_muted)).child(name))
 }
 
 /// One pick: its name and the ✕ that takes it out.
 pub fn drawing_pick(name: impl IntoElement, remove: Stateful<Div>) -> Div {
     let remove = remove.h_full().flex().items_center().px(px(4.)).cursor_pointer().text_color(paint(t().bridge.text_muted));
-    div().flex().items_center().h(px(22.)).text_size(px(t().drawing_dialog.text)).child(div().flex_1().child(name)).child(remove.child("×"))
+    div().flex().items_center().h(crate::sm(22.)).text_size(px(t().drawing_dialog.text)).child(div().flex_1().child(name)).child(remove.child("×"))
 }
 
 /// A setting's row under the picks.
 pub fn drawing_setting() -> Div {
     let look = &t().drawing_dialog;
-    div().flex().items_center().h(px(26.)).border_b(px(t().size.border)).border_color(paint(look.picks.rule)).text_size(px(look.text - 1.))
+    div().flex().items_center().h(crate::sm(26.)).border_b(px(t().size.border)).border_color(paint(look.picks.rule)).text_size(px(look.text - 1.))
 }
 
 /// The frame around a tolerance's values. Themes with filled fields fill each value ([`tolerance_slot`]) instead.
@@ -96,4 +109,13 @@ pub fn tolerance_slot(slot: Div, focused: bool) -> Div {
     }
     let slot = if focused { slot.border_color(paint(t().border.focus)) } else { slot };
     input_box(slot).h_full().flex_1().flex().flex_col().justify_center()
+}
+
+/// The shown sheet's name over the drawing: a small card where the dialogs open, so that they cover it whole.
+pub fn sheet_name<E: Styled>(chip: E) -> E {
+    if !floating() {
+        return chip;
+    }
+    let t = t();
+    chip.top(px(t.space.xxs)).left(px(t.shell.gap + t.space.xxs)).px(px(t.space.sm)).rounded(px(t.size.xs.radius)).bg(paint(t.surface.panel)).shadow(shadow(|s| &s.panel))
 }

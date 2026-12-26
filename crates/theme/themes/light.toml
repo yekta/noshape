@@ -112,6 +112,7 @@ text = "accent.text"
 
 [opacity]
 disabled = 0.4
+label = 0.64
 muted = 0.6
 ghost = 0.5
 soft = 0.22
@@ -145,25 +146,68 @@ md = 12
 lg = 16
 xl = 24
 
+# The rounding's steps. What wraps items takes the item's step and the room between the edges ("radius.md + menu.inset").
 [radius]
-small = 5
-control = 8
-least = 8
-popup = 10
-panel = 13
+xs = 4
+sm = 6
+md = 8
+lg = 12
+xl = 16
+full = 999
+small = "radius.sm"
+control = "radius.md"
+least = "radius.md"
+popup = "radius.md + menu.inset"
+panel = "radius.md + space.sm"
 
 [size]
-control = 32
-control-small = 26
-row = 30
-toolbar = 46
-rail = 47
-icon-small = 14
-icon = 18
+control = "size.md.height"
+control-small = "size.sm.height"
+row = "size.md.height"
+toolbar = "size.md.height + space.sm + space.sm"
+rail = "size.md.height + space.sm + space.sm"
+icon-small = "size.sm.icon"
+icon = "size.md.icon"
 icon-tool = 24
 border = 1
 focus-ring = 2
 item-gap = 2
+
+# An item's five sizes: height, rounding, side room, text and icon go together. A component names a step, never a number of its own.
+[size.xs]
+height = 20
+radius = "radius.xs"
+side = 6
+text = "font.size.caption"
+icon = 12
+
+[size.sm]
+height = 28
+radius = "radius.sm"
+side = 8
+text = "font.size.label"
+icon = 14
+
+[size.md]
+height = 32
+radius = "radius.md"
+side = 10
+text = "font.size.body"
+icon = 18
+
+[size.lg]
+height = 40
+radius = "radius.lg"
+side = 12
+text = "font.size.body"
+icon = 18
+
+[size.xl]
+height = 48
+radius = "radius.xl"
+side = 16
+text = "font.size.title"
+icon = 18
 
 [shadow]
 control = [{ y = 1, blur = 2, color = "black / 10%" }]
@@ -199,17 +243,17 @@ thumb = "surface.panel"
 
 [shell]
 navbar = 40
-toolbar = 54
-rail = 60
+toolbar = "size.toolbar + shell.gap"
+rail = "shell.side + size.rail"
 list = 248
-tabs = 60
+tabs = "size.md.height + shell.side + shell.side"
 side = 12
 gap = 8
 navbar-fill = "surface.app"
 rail-fill = "surface.panel"
 rail-on = "state.pressed"
 rail-ink = "icon.primary"
-rail-button = 34
+rail-button = "size.md.height"
 strip-other = "surface.panel"
 strip-line = "border.subtle"
 brand = 16
@@ -222,12 +266,12 @@ notice = 102
 list-toggle-line = "border.subtle"
 list-toggle-hover = "state.hover"
 more-height = 12
-tabs-fill = "surface.app"
+tabs-fill = "surface.app / 0%"
 
 [shell.tab]
-height = 36
-top = 12
-radius = 10
+height = "size.md.height"
+top = "shell.side"
+radius = "size.md.radius"
 gap = 4
 fill = "white / 0%"
 on = "surface.panel"
@@ -238,7 +282,7 @@ shadow = []
 on-shadow = [{ y = 1, blur = 2, color = "black / 4%" }, { y = 4, blur = 16, color = "black / 5%" }]
 
 [search]
-height = 32
+height = "size.md.height"
 top = 0
 bottom = 6
 left = 8
@@ -250,12 +294,12 @@ toggle-line = "border.subtle"
 toggle-edge = "border.subtle"
 
 [list]
-row = 30
-side = 4
-top = 4
-bottom = 4
+row = "size.md.height"
+side = 3
+top = 2
+bottom = 2
 inset = 8
-row-radius = 6
+row-radius = "size.md.radius"
 radius = "radius.popup"
 fill = "surface.raised"
 shadow = [{ y = 1, blur = 3, color = "black / 8%" }, { y = 8, blur = 24, color = "black / 12%" }]
@@ -264,7 +308,7 @@ on = "state.pressed"
 on-text = "text.primary"
 
 [form]
-left = 10
+left = 8
 top = 0
 width = 288
 max-height = 880
@@ -283,7 +327,7 @@ toggle-end = 0
 level = "text.secondary"
 
 [form.header]
-height = 52
+height = "size.xl.height"
 left = 12
 right = 12
 gap = 6
@@ -315,7 +359,7 @@ hover = "state.hover"
 line = "white / 0%"
 
 [form.foot]
-height = 36
+height = "form.foot.button.height + space.sm + space.sm"
 left = 12
 right = 12
 gap = "space.sm"
@@ -334,8 +378,8 @@ help = "text.faint"
 
 [form.foot.button]
 width = 52
-height = 26
-radius = "radius.control"
+height = "size.sm.height"
+radius = "size.sm.radius"
 fill = "surface.control"
 on = "grey.200"
 line = "white / 0%"
@@ -344,7 +388,7 @@ weight = "font.weight.medium"
 
 [button]
 weight = "font.weight.medium"
-height = 32
+height = "size.md.height"
 padding = 14
 secondary = "surface.control"
 secondary-hover = "state.pressed"
@@ -354,9 +398,9 @@ cancel-hover = "state.pressed"
 cancel-text = "text.primary"
 off = "action.fill / 8%"
 off-text = "text.faint"
-secondary-off-text = "text.primary / 40%"
-cancel-off-text = "text.primary / 40%"
-danger-off-text = "text.on-accent"
+secondary-off-text = "text.faint"
+cancel-off-text = "text.faint"
+danger-off-text = "text.primary / 70%"
 danger-hover = "black / 10%"
 danger-pressed = "black / 22%"
 
@@ -378,16 +422,16 @@ line-margin = 8
 
 [row]
 hover = "state.hover"
-radius = 8
+radius = "size.md.radius"
 side = 4
 related-line = "black / 0%"
 edited-weight = "font.weight.medium"
 
 [menu]
-row = 28
+row = "size.md.height"
 text = 13
 inset = 4
-corner = 6
+corner = "size.md.radius"
 hover = "state.hover"
 checked = "accent.soft"
 separator = "border.subtle"
@@ -453,8 +497,8 @@ split = "border.subtle"
 split-line = 1
 
 [start.nav]
-height = 32
-label-height = 30
+height = "size.md.height"
+label-height = "size.md.height"
 side = 8
 inset = 12
 gap = 8
@@ -470,7 +514,7 @@ hover = "state.hover"
 [start.create]
 # The column's 220 px less 8 px on both sides, as the rows under it.
 width = 203
-height = 32
+height = "size.md.height"
 radius = "radius.control"
 fill = "action.fill"
 hover = "action.hover"
@@ -479,7 +523,7 @@ ring = "border.focus"
 
 [start.search]
 width = 420
-height = 32
+height = "size.md.height"
 radius = "radius.control"
 fill = "surface.panel"
 line = "border.subtle"
@@ -504,7 +548,7 @@ sort-other = "border.control"
 sort-idle = "text.faint"
 
 [start.tile]
-radius = "radius.popup"
+radius = "radius.xl"
 folder = "surface.control"
 fill = "surface.panel"
 line = "border.subtle"
@@ -528,7 +572,7 @@ value = 13
 value-weight = "font.weight.regular"
 line = "white / 0%"
 title-line = "white / 0%"
-title-height = 40
+title-height = "size.lg.height"
 title-side = 14
 gap = 6
 box-line = "border.subtle"
@@ -566,7 +610,7 @@ picks-fill = "surface.control"
 picks-line = "surface.control"
 picks-active = "border.focus"
 picks-text = "text.primary"
-check-radius = 4
+check-radius = "radius.xs"
 check-fill = "surface.panel"
 check-line = "border.control"
 check-on = "accent.fill"
@@ -574,7 +618,7 @@ check-on = "accent.fill"
 [appearance]
 ground = "surface.panel"
 frame = "white / 0%"
-swatch-radius = 4
+swatch-radius = "radius.xs"
 taken = "accent.fill"
 tab-line = "white / 0%"
 label = "text.secondary"
@@ -629,7 +673,8 @@ width = 252
 right = 12
 bottom = 12
 side = 12
-tall = 2
+row = "size.md.height"
+cell = "size.sm.height"
 name = 12
 name-ink = "text.secondary"
 text = 13
@@ -673,12 +718,15 @@ arrow = "text.secondary"
 width = 220
 left = 110
 bare-width = 150
-bare-height = 28
+bare-height = "size.sm.height"
 bare-left = 70
 grip = 12
-height = 36
+height = "size.sm.height + space.xs + space.xs"
+field-height = "size.sm.height"
+drawing-height = "size.sm.height"
+handle-height = "size.sm.height"
 gap = 4
-radius = "radius.panel"
+radius = "size.sm.radius + space.xs"
 fill = "surface.raised"
 line = "white / 0%"
 shadow = [{ y = 1, blur = 3, color = "black / 8%" }, { y = 8, blur = 24, color = "black / 12%" }]
@@ -690,13 +738,13 @@ tool = 28
 tool-opacity = 0.8
 tool-hover = "state.hover"
 action = 28
-action-radius = "radius.control"
+action-radius = "size.sm.radius"
 cancel-line = "white / 0%"
 
 [notice]
-radius = "radius.popup"
+radius = "radius.xl"
 shadow = [{ y = 1, blur = 3, color = "black / 8%" }, { y = 8, blur = 24, color = "black / 12%" }]
-prompt-radius = "radius.popup"
+prompt-radius = "radius.xl"
 prompt-shadow = [{ y = 1, blur = 3, color = "black / 8%" }, { y = 8, blur = 24, color = "black / 12%" }]
 
 [notice.info]
@@ -731,9 +779,9 @@ close = "text.faint"
 
 [keys]
 style = "filled"
-height = 18
-line = 18
-min-width = 18
+height = "size.xs.height"
+line = "size.xs.height"
+min-width = "size.xs.height"
 
 [empty]
 art = "place"
@@ -774,18 +822,18 @@ waiting = "text.faint"
 failed = "danger.text"
 
 [tooltip]
-height = 28
+height = "size.sm.height"
 padding = 8
 side = "space.sm"
 top = "space.xs"
 bottom = "space.xs"
-radius = 7
+radius = "size.sm.radius"
 width = 320
 shadow = [{ y = 1, blur = 2, color = "black / 12%" }, { y = 4, blur = 12, color = "black / 14%" }]
 
 [view3d]
 background = "surface.app"
-sheet-surround = "grey.200"
+sheet-surround = "surface.app"
 origin = "grey.800"
 unshaded-face = "#f3f3f4"
 
@@ -1111,6 +1159,7 @@ overlay-shadow = "black / 20%"
 [bridge-hex]
 "#00007f" = "accent.text"
 "#0000d0" = "view3d.sketch.under-defined"
+"#0000ee" = "accent.text"
 "#0075ff" = "accent.fill"
 "#0088cc" = "accent.text"
 "#009400" = "success.fill"
@@ -1180,14 +1229,17 @@ overlay-shadow = "black / 20%"
 "#9fd0f5" = "accent.soft"
 "#a2b9df" = "accent.outline"
 "#a2db7d" = "success.outline"
+"#a3a3a3" = "text.faint"
 "#aa252d" = "danger.text"
 "#aaaaaa" = "border.control"
 "#abcbff" = "accent.outline"
 "#adadad" = "border.control"
+"#b0b0b0" = "border.control"
 "#b0dcf4" = "accent.soft"
 "#b2ddf6" = "accent.outline"
 "#b3b3b3" = "text.faint"
 "#b5dcf5" = "accent.soft"
+"#b6b6b6" = "border.control"
 "#b8c4cf" = "border.control"
 "#b8dcf8" = "accent.soft"
 "#bbbbbb" = "border.control"
@@ -1196,7 +1248,10 @@ overlay-shadow = "black / 20%"
 "#bdbdbd" = "border.control"
 "#bfe1f5" = "accent.soft"
 "#c0c0c0" = "border.control"
+"#c1c1c1" = "border.control"
 "#c3c3c3" = "border.control"
+"#c7c7c7" = "surface.control"
+"#c8c8c8" = "border.control"
 "#c9c9c9" = "border.subtle"
 "#c9cccf" = "border.subtle"
 "#cad8ed" = "accent.soft"

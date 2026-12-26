@@ -101,19 +101,19 @@ pub fn render<V: 'static>(props: Props, input: &Entity<InputState>, key: &'stati
         .occlude()
         .on_action(move |_: &gpui_kit::component::input::Escape, w, cx| esc.update(cx, |this, cx| on(this, Action::Close, w, cx)))
         .child(crate::ui::panel_probe(key))
-        .w(px(265.))
+        .map(|d| noshape_ui::padded(d, 265., 5.))
         .bg(with_alpha(gpui_kit::rgb(0xffffff), 0.95))
         .map(noshape_ui::form_edge)
         .text_color(pal.text)
         .child(
-            noshape_ui::form_header()
+            noshape_ui::padded_header(noshape_ui::form_header(), 5.)
                 .child(crate::ui::panel_title(key, div().flex_1().child("Named views")))
                 .child(
                     div()
                         .id("nv-close")
                         .map(|d| noshape_ui::cancel_box(d, false))
                         .cursor_pointer()
-                        .opacity(0.5)
+                        .when(!noshape_ui::floating(), |d| d.opacity(0.5))
                         .child(noshape_ui::cancel_sign(crate::os_ui::glyph(crate::os_ui::GLYPH_CLOSE, 23., gpui_kit::rgb(0x333333))))
                         .on_click(act(Action::Close)),
                 ),
@@ -137,8 +137,9 @@ pub fn render<V: 'static>(props: Props, input: &Entity<InputState>, key: &'stati
                         .border_color(pal.accent)
                         .map(|d| crate::ui_script::mark(d, || "field:New view name".into()))
                         .map(noshape_ui::input_box)
-                        .child(crate::ui::input_with_placeholder(input, "New view name", cx).appearance(false).small().text_size(px(13.33)).pl(px(3.)))
-                        .child(div().absolute().left_0().right_0().bottom_0().h(px(1.)).bg(pal.accent)),
+                        .when(floating, |d| d.top_0().h(px(30.)).pt_0().flex().flex_col().justify_center())
+                        .child(crate::ui::input_with_placeholder(input, "New view name", cx).appearance(false).small().text_size(if floating { noshape_ui::typed_size(13.) } else { px(13.33) }).pl(px(3.)))
+                        .when(!floating, |d| d.child(div().absolute().left_0().right_0().bottom_0().h(px(1.)).bg(pal.accent))),
                 )
                 .child(square("nv-add", crate::ui::glyph("add-button", 20., add_color).into_any_element(), add_border).tooltip(crate::ui::tooltip("Add view")).on_click(act(Action::Add))),
         )

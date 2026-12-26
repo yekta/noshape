@@ -124,13 +124,18 @@ pub fn check_read(cell: Div, on: bool) -> Div {
     if !floating() { cell } else { check_frame(cell, false).when(on, |d| d.p(px(2.))) }
 }
 
+/// The height of a row with a [`param_value`].
+pub fn param_height() -> gpui_kit::Pixels {
+    px(if t().field.style == FieldStyle::Filled { t().size.md.height } else { 26. })
+}
+
 /// The value of a small dialog's setting, at its row's end.
 pub fn param_value(cell: Div) -> Div {
     let t = t();
     let hover = paint(t.modal.picks_active);
     if t.field.style == FieldStyle::Filled {
         let fill = paint(t.state.hover.over(t.surface.control));
-        return cell.h(px(24.)).px(px(t.space.xs)).rounded(px(t.radius.small)).bg(paint(t.surface.control)).hover(move |d| d.bg(fill));
+        return cell.h(px(t.size.sm.height)).px(px(t.space.xs)).rounded(px(t.radius.small)).bg(paint(t.surface.control)).hover(move |d| d.bg(fill));
     }
     cell.h(px(26.)).border_b(px(t.size.border)).border_color(paint(t.modal.picks_line)).hover(move |d| d.border_color(hover))
 }

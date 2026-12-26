@@ -1,7 +1,7 @@
-use crate::{Button, Glyph, apart_both, apart_down, field, floating, glyph, layers, line, medium, paint, shadow, t};
+use crate::{Button, Glyph, apart_across, apart_down, field, floating, glyph, layers, line, medium, paint, shadow, t};
 use gpui_kit::component::button::{ButtonCustomVariant, ButtonVariants as _};
 use gpui_kit::prelude::FluentBuilder as _;
-use gpui_kit::{AnyElement, BoxShadow, Div, ElementId, FontWeight, InteractiveElement as _, IntoElement, ParentElement as _, Pixels, Point, Stateful, StatefulInteractiveElement as _, Styled, div, point, px, relative};
+use gpui_kit::{AnyElement, BoxShadow, Div, ElementId, FontWeight, Hsla, InteractiveElement as _, IntoElement, ParentElement as _, Pixels, Point, Stateful, StatefulInteractiveElement as _, Styled, div, point, px, relative};
 use noshape_theme::{Color, FieldLabel, FieldStyle, MarkStyle, TabStyle};
 
 /// A feature dialog's frame.
@@ -14,7 +14,171 @@ pub fn form(frame: Stateful<Div>) -> Stateful<Div> {
 pub fn form_edge<E: Styled>(frame: E) -> E {
     let t = t();
     let frame = frame.shadow(layers(&t.form.shadow));
-    if floating() { frame.rounded(px(t.form.radius)) } else { frame }
+    if floating() { frame.rounded(px(t.form.radius)).border_color(gpui_kit::transparent_black()) } else { frame }
+}
+
+/// [`form_edge`] for a narrow dialog whose rows run to its edges at `width`: themes with room beside the settings add
+/// it around the rows. Its header is a [`narrow_header`], its fields' own room an [`inset`].
+pub fn narrow_form<E: Styled>(frame: E, width: f32) -> E {
+    let frame = form_edge(frame);
+    if !floating() {
+        return frame.w(px(width));
+    }
+    let look = &t().form;
+    frame.w(px(width + 2. * look.pad)).px(px(look.pad)).pb(px(look.bottom))
+}
+
+/// [`form_edge`] for a panel of rows that run to its edges.
+pub fn list_form<E: Styled>(frame: E) -> E {
+    let frame = form_edge(frame);
+    if floating() { frame.pb(px(t().form.gap)) } else { frame }
+}
+
+/// The ✕ of a [`list_header`]; `own` is its room in Classic.
+pub fn list_close(cell: Stateful<Div>, own: f32) -> Stateful<Div> {
+    if floating() { cancel_box(cell, false) } else { cell.px(px(own)) }
+}
+
+/// A framed list in a dialog without room beside its rows.
+pub fn framed_inset<E: Styled>(list: E) -> E {
+    if floating() { list.mx(px(t().form.pad)) } else { list }
+}
+
+/// A [`narrow_form`] that opens over a screen with a shadow of its own.
+pub fn narrow_popup<E: Styled>(frame: E, width: f32) -> E {
+    if floating() { narrow_form(frame, width) } else { frame.w(px(width)) }
+}
+
+/// The [`narrow_popup`] of a configuration's input: room for the five kinds of a variable, and as much under the last
+/// field as beside it.
+pub fn input_popup<E: Styled>(frame: E) -> E {
+    if !floating() {
+        return narrow_popup(frame, 220.);
+    }
+    let t = t();
+    narrow_popup(frame, 244.).pb(px(t.form.pad - t.space.xxs))
+}
+
+/// The bar at the top or the bottom of a card with a list between them.
+pub fn popup_bar<E: Styled>(bar: E) -> E {
+    let look = &t().form;
+    if floating() { bar.h(px(look.header.height)).py(px(0.)).px(px(look.pad)) } else { bar }
+}
+
+/// The [`form_header`] of a [`narrow_form`], from edge to edge.
+pub fn narrow_header() -> Div {
+    let header = form_header();
+    if floating() { header.mx(px(-t().form.pad)) } else { header }
+}
+
+/// A dialog of `width` whose rows keep `own` px beside them: themes with more room beside the settings add the rest.
+/// Its header goes from edge to edge by [`padded_header`].
+pub fn padded<E: Styled>(frame: E, width: f32, own: f32) -> E {
+    let more = side_room(own) - own;
+    let frame = frame.w(px(width + 2. * more));
+    if floating() { frame.px(px(more)) } else { frame }
+}
+
+/// Beside a row of a [`padded`] dialog of `pad` px that has `own` there in Classic, in line with the rest.
+pub fn padded_side(own: f32, pad: f32) -> f32 {
+    if floating() { pad } else { own }
+}
+
+/// The last row of a group in a [`padded`] dialog: its line ends in line with the settings, not at the dialog's edge.
+pub fn padded_last(row: Div, own: f32) -> Div {
+    if floating() { row.mx(px(own)) } else { row.px(px(own)) }
+}
+
+/// The header of a [`padded`] dialog with the same `own`.
+pub fn padded_header(header: Div, own: f32) -> Div {
+    if floating() { header.mx(px(own - side_room(own))) } else { header }
+}
+
+/// The name in a [`list_header`]; Classic sets it `left` px in, at `size` and `weight`.
+pub fn header_name(name: Div, left: f32, size: f32, weight: FontWeight) -> Div {
+    if floating() { name.flex_1() } else { name.flex_1().pl(px(left)).text_size(px(size)).font_weight(weight) }
+}
+
+/// [`list_header`] in a dialog that keeps `side` px around everything it holds.
+pub fn inner_header(header: Div, side: f32) -> Div {
+    if floating() { list_header(header).mx(px(-side)).mt(px(-side)) } else { header }
+}
+
+/// The height of a [`narrow_form`]'s row that holds a dropdown.
+pub fn select_height(own: f32) -> Pixels {
+    px(if floating() { t().size.control } else { own })
+}
+
+/// A [`narrow_form`]'s header that has its own height and text: themes with one header for all dialogs give it theirs.
+pub fn own_header(header: Div) -> Div {
+    if floating() { list_header(header).mx(px(-t().form.pad)) } else { header }
+}
+
+/// [`own_header`] for a [`list_form`].
+pub fn list_header(header: Div) -> Div {
+    if !floating() {
+        return header;
+    }
+    let look = &t().form.header;
+    header
+        .h(px(look.height))
+        .pl(px(look.left))
+        .pr(px(look.right))
+        .gap(px(look.gap))
+        .border_color(paint(look.line))
+        .bg(paint(look.fill))
+        .text_size(px(look.size))
+        .font_weight(FontWeight(look.weight))
+}
+
+/// The room a [`narrow_form`]'s field keeps beside itself, where the dialog has none.
+pub fn inset(own: f32) -> Pixels {
+    px(if floating() { 0. } else { own })
+}
+
+/// The room beside the text of a field that has `own` there in Classic, beside its line.
+pub fn field_room(own: f32) -> f32 {
+    if floating() { t().form.pad - t().size.border } else { own }
+}
+
+/// The tick Classic draws at the end of a folded-out group's line; the new look has the line alone.
+pub fn group_tick(tick: Div) -> Div {
+    if floating() { tick.invisible() } else { tick }
+}
+
+/// The room beside the settings of a dialog that has `own` there.
+pub fn side_room(own: f32) -> f32 {
+    if floating() { t().form.pad } else { own }
+}
+
+/// The width of a dialog, `width` px where it has `own` px beside its settings: what [`side_room`] adds makes it wider.
+pub fn roomy_width(width: f32, own: f32) -> f32 {
+    width + 2. * (side_room(own) - own)
+}
+
+/// Around a row that keeps `own` px beside itself where a dialog's settings have [`side_room`].
+pub fn room_beside<E: Styled>(row: E, own: f32) -> E {
+    if floating() { row.px(px(t().form.pad - own)) } else { row }
+}
+
+/// The room between the settings of a dialog that has `own` there.
+pub fn row_gap(own: f32) -> f32 {
+    if floating() { t().form.gap } else { own }
+}
+
+/// The left edge of a dialog where a feature dialog opens, `own` in Classic.
+pub fn form_left(own: f32) -> f32 {
+    if floating() { own + t().form.left } else { own }
+}
+
+/// How wide a [`narrow_form`]'s row is: `own`, or the whole room where all settings are equally wide.
+pub fn row_width(own: f32) -> gpui_kit::DefiniteLength {
+    if floating() { gpui_kit::relative(1.) } else { px(own).into() }
+}
+
+/// Around a [`row_width`] row with an icon at its end: it takes the room the icon leaves.
+pub fn beside_icon(row: Div) -> Div {
+    if floating() { row.flex_1().min_w_0() } else { row }
 }
 
 /// How wide a [`narrow_form`] of `width` is, for a dialog that pads its rows itself.
@@ -37,6 +201,12 @@ pub fn form_place() -> Point<Pixels> {
 pub fn form_placed<E: Styled>(frame: E, left: f32, top: f32) -> E {
     let at = if floating() { form_place() } else { point(px(left), px(top)) };
     frame.absolute().left(at.x).top(at.y)
+}
+
+/// The left edge of a panel beside the feature dialog, `own` where that dialog is 220 px wide at the area's left.
+pub fn beside_form(own: f32) -> Pixels {
+    let t = t();
+    px(if floating() { own - 220. + t.form.left + t.form.width + t.space.sm } else { own })
 }
 
 /// A dropdown of one of a table's levels, e.g. a hole's type and size, with its name.
@@ -88,7 +258,7 @@ pub fn form_cancel(id: impl Into<ElementId>, icon: impl FnOnce() -> AnyElement) 
     form_action(id, icon, Glyph::Close, paint(look.cancel_mark), [look.cancel, look.cancel_hover, look.cancel_pressed].map(paint))
 }
 
-fn form_action(id: impl Into<ElementId>, icon: impl FnOnce() -> AnyElement, sign: Glyph, mark: gpui_kit::Hsla, [fill, hover, pressed]: [gpui_kit::Hsla; 3]) -> Button {
+fn form_action(id: impl Into<ElementId>, icon: impl FnOnce() -> AnyElement, sign: Glyph, mark: Hsla, [fill, hover, pressed]: [Hsla; 3]) -> Button {
     let t = t();
     let look = &t.form.action;
     Button::new(id)
@@ -116,7 +286,7 @@ pub fn page_accept_box(cell: Stateful<Div>, blocked: bool) -> Stateful<Div> {
 
 /// [`cancel_box`] over a ✕ box whose Classic look its screen draws.
 pub fn page_cancel_box(cell: Stateful<Div>) -> Stateful<Div> {
-    if floating() { cancel_box(cell, false) } else { cell }
+    if floating() { cancel_box(cell, false).opacity(1.) } else { cell }
 }
 
 /// ✕ of a dialog that draws it as a box of its own, around [`cancel_sign`]; `lit` under the pointer.
@@ -165,7 +335,7 @@ pub fn form_tabs(tabs: impl IntoIterator<Item = Stateful<Div>>) -> Div {
     let row = div().flex().flex_wrap().joined().w_full().min_w_0().children(tabs);
     match t.form.tabs {
         TabStyle::Underlined => row.items_center(),
-        TabStyle::Segmented => row.min_h(px(t.size.control)).p(px(t.space.xxs)).rounded(px(t.radius.control)).bg(paint(t.segment.track)),
+        TabStyle::Segmented => row.min_h(px(t.size.control)).p(px(t.space.xxs)).gap_y(px(t.size.item_gap)).rounded(px(t.radius.control)).bg(paint(t.segment.track)),
     }
 }
 
@@ -192,11 +362,10 @@ pub fn form_tab(tab: Stateful<Div>, taken: bool, name: impl IntoElement) -> Stat
         }
         TabStyle::Segmented => {
             let hover = paint(t.state.hover);
-            // They may take several lines, so they stay apart both ways.
-            apart_both(tab)
+            apart_across(tab, 0.)
                 .px(px(t.space.xs))
-                .h(px(t.size.control - 2. * t.space.xxs))
-                .rounded(px(t.radius.control - t.space.xxs))
+                .h(px(t.size.sm.height))
+                .rounded(px(t.size.sm.radius))
                 .text_color(paint(if taken { t.text.primary } else { t.text.secondary }))
                 .when(taken, |d| d.bg(paint(t.segment.thumb)).shadow(shadow(|s| &s.control)))
                 .when(!taken, |d| d.font_weight(medium()).hover(move |d| d.bg(hover)))
@@ -259,8 +428,42 @@ pub fn value_box(value: Stateful<Div>, focused: bool, error: bool) -> Stateful<D
     value.when(filled, |d| d.flex().flex_col().justify_center().h(px(t().size.control)).px(px(t().space.sm)))
 }
 
+/// The fill and line of a text field that draws its own frame; `None`: the text field's own.
+pub fn field_frame() -> Option<(Hsla, Hsla)> {
+    floating().then(|| (paint(t().surface.control), gpui_kit::transparent_black()))
+}
+
+/// The size of the arrow in a choice's field; `None`: the field's own arrow.
+pub fn choice_arrow() -> Option<Pixels> {
+    floating().then(|| px(t().space.sm + t().space.xxs))
+}
+
+/// A box on the scale whose content, laid out for its own height, stays in the middle.
+fn on_step_middle<E: Styled>(mut field: E) -> E {
+    let own = crate::own_height(&mut field);
+    if own.is_none() {
+        return on_least_step(field);
+    }
+    let mut field = crate::button_scale(field);
+    let more = crate::own_height(&mut field).zip(own).map_or(0., |(now, own)| now - own);
+    let style = field.style();
+    let middle = style.display == Some(gpui_kit::Display::Flex) || style.padding.top.is_some();
+    if middle || more <= 0. { field } else { field.pt(px(more / 2.)) }
+}
+
+/// A box as high as its content: at least sm, with the content in the middle. A column of lines keeps its height.
+fn on_least_step<E: Styled>(mut field: E) -> E {
+    let style = field.style();
+    let row = style.display == Some(gpui_kit::Display::Flex);
+    if row && style.flex_direction == Some(gpui_kit::FlexDirection::Column) {
+        return field;
+    }
+    let field = if row { field.items_center() } else { field.flex().flex_col().justify_center() };
+    crate::button_scale(field.min_h(px(t().size.sm.height)))
+}
+
 /// The box of an input whose outline or underline `field` already has: themes with filled fields fill it instead, and
-/// outline it only while its line has a colour (the keyboard's, an error's).
+/// outline it only while its line has a colour (the keyboard's, an error's). A tint of its own stays, white doesn't.
 pub fn input_box<E: Styled>(mut field: E) -> E {
     let t = t();
     if t.field.style == FieldStyle::Underlined {
@@ -268,14 +471,125 @@ pub fn input_box<E: Styled>(mut field: E) -> E {
     }
     let style = field.style();
     let line = style.border_color.filter(|line| line.s > 0.25);
-    let tinted = line.is_some() && style.background.is_some();
+    let white = gpui_kit::Fill::from(gpui_kit::rgb(0xffffff));
+    let tinted = line.is_some() && style.background.as_ref().is_some_and(|own| *own != white);
     let tight = style.padding.left.is_none();
     let joined_right = style.corner_radii.top_left.is_some() && style.corner_radii.top_right.is_none();
     let radius = px(t.radius.control);
     let field = if joined_right { field.rounded_l(radius) } else { field.rounded(radius) };
+    let field = on_step_middle(field);
     let field = if tinted { field } else { field.bg(paint(t.surface.control)) };
     let field = if tight { field.px(px(t.space.xs)) } else { field };
     field.border(px(t.size.border)).border_color(line.unwrap_or_else(gpui_kit::transparent_black))
+}
+
+/// An [`input_box`] in a row of them: all as high, with text of one size.
+pub fn line_box<E: Styled>(mut field: E) -> E {
+    if !floating() {
+        return input_box(field);
+    }
+    let style = field.style();
+    style.size.height = None;
+    style.min_size.height = None;
+    as_small(input_box(field)).text_size(typed_size(0.))
+}
+
+/// An item sm high, with that step's rounding where it has any.
+fn as_small<E: Styled>(item: E) -> E {
+    let size = &t().size;
+    crate::on_scale(item.h(px(size.sm.height)), &[&size.sm])
+}
+
+/// The height of a row of a [`line_box`] and its name.
+pub fn line_row(own: f32) -> f32 {
+    let t = t();
+    if floating() { t.size.control_small + t.form.gap } else { own }
+}
+
+/// A button beside a [`line_box`], as high.
+pub fn line_height<E: Styled>(button: E) -> E {
+    if floating() { as_small(button) } else { button }
+}
+
+/// A button or dropdown that Classic outlines: an [`input_box`] where fields are filled.
+pub fn outlined(button: Button) -> Button {
+    if floating() { input_box(button.ghost()) } else { button.outline() }
+}
+
+/// [`crate::pane_picks`] in a column of [`line_box`]es.
+pub fn line_picks<E: Styled>(field: E, active: bool) -> E {
+    let field = crate::pane_picks(field, active);
+    if floating() { as_small(field).text_size(typed_size(0.)) } else { field }
+}
+
+/// The line between two groups of a list, with a sign in its middle that says how they belong together: where the list is
+/// a card, only the sign.
+pub fn group_sign<E: Styled>(line: E) -> E {
+    if floating() { line.bg(gpui_kit::transparent_black()).border(px(0.)).text_color(paint(t().text.secondary)) } else { line }
+}
+
+/// A line of such a list, which Classic tints.
+pub fn untinted<E: Styled>(line: E) -> E {
+    if floating() { line.bg(gpui_kit::transparent_black()) } else { line }
+}
+
+/// A strip of a card with a line at its edge, `room` px left and right: where lines keep the card's margin, the room is
+/// outside the line.
+pub fn lined_strip<E: Styled>(strip: E, room: f32) -> E {
+    if floating() { strip.mx(px(room)) } else { strip.px(px(room)) }
+}
+
+/// The [`line_box`] around a text field, which stands in its middle.
+pub fn line_field(field: Div) -> Div {
+    let field = line_box(field);
+    if floating() { field.flex().flex_col().justify_center() } else { field }
+}
+
+/// The height of a row of one setting, name beside field: the field of a feature dialog and the room to the next.
+pub fn setting_row(own: f32) -> f32 {
+    let t = t();
+    if floating() { t.size.control + t.form.gap } else { own }
+}
+
+/// The field of a [`setting_row`]: an [`input_box`] as high as a feature dialog's.
+pub fn setting_box(field: Div) -> Div {
+    let field = input_box(field);
+    if floating() { field_middle(field.h(px(setting_height(0.)))) } else { field }
+}
+
+/// The height of a [`setting_box`].
+pub fn setting_height(own: f32) -> f32 {
+    if floating() { t().size.control } else { own }
+}
+
+/// The push that sets a text of Classic where it was measured; elsewhere it stands in its line's middle.
+pub fn nudge(own: f32) -> Pixels {
+    px(if floating() { 0. } else { own })
+}
+
+/// The size of a field's text whose size is typed into the screen.
+pub fn typed_size(own: f32) -> gpui_kit::Pixels {
+    px(if floating() { t().drawing_dialog.text } else { own })
+}
+
+/// [`typed_size`] in a dialog whose other settings are in the size of labels.
+pub fn typed_label(own: f32) -> Pixels {
+    px(if floating() { t().font.size.label } else { own })
+}
+
+/// The size of a page's name that Classic sets at `own` in a field too low for it.
+pub fn name_size(own: f32) -> Pixels {
+    px(if floating() { t().modal.title } else { own })
+}
+
+/// The room between a setting's name of a fixed width and its field.
+pub fn name_gap() -> Pixels {
+    px(if floating() { t().space.sm } else { 0. })
+}
+
+/// A field's box with its text in the middle; Classic's sits at its top.
+pub fn field_middle(field: Div) -> Div {
+    if floating() { field.flex().flex_col().justify_center() } else { field }
 }
 
 /// The box of a dropdown: the value and the arrow in a row. `height` is a line's in themes that underline it.
@@ -448,7 +762,7 @@ pub enum Picking {
 pub fn picks_box(id: impl Into<ElementId>, picking: Picking, picks: Vec<AnyElement>) -> Stateful<Div> {
     let t = t();
     let empty = picks.is_empty();
-    let inner = px(t.space.xs - t.size.border);
+    let inner = px(t.space.xxs - t.size.border);
     field(picking == Picking::Active, picking == Picking::Error)
         .joined()
         .id(id)
@@ -467,6 +781,36 @@ pub fn pick_chip(chip: Stateful<Div>, wide: bool, error: bool, later: bool) -> S
         (false, false) => (t.accent.soft, t.text.selected),
     };
     chip.flex().items_center().min_w_0().max_w_full().when(wide, |d| d.w_full()).h(px(t.size.control_small)).pl(px(t.space.sm)).rounded(px(t.radius.small)).bg(paint(fill)).text_size(px(t.font.size.body)).text_color(paint(text))
+}
+
+/// The cross that takes a [`pick_chip`] out, to hold the sign: as high as the chip, so all of its end takes the click.
+pub fn pick_x(cell: Stateful<Div>) -> Stateful<Div> {
+    let side = px(t().size.control_small - 2. * t().size.border);
+    cell.flex_none().size(side).flex().items_center().justify_center().cursor_pointer()
+}
+
+/// A box like [`picks_box`] around what was found, a list of lines.
+pub fn found_box(lines: Vec<AnyElement>) -> Div {
+    let t = t();
+    let inner = px(t.space.xs - t.size.border);
+    div()
+        .flex()
+        .flex_col()
+        .min_h(px(t.size.control))
+        .p(inner)
+        .rounded(px(t.radius.control))
+        .border(px(t.size.border))
+        .border_color(paint(t.border.subtle))
+        .children(lines)
+}
+
+/// A button `height` high at the end of the line of a field's name that stands above the field; elsewhere it keeps its
+/// own place.
+pub fn beside_name<E: Styled>(button: E, height: f32) -> E {
+    match t().field.label {
+        FieldLabel::Inline => button,
+        FieldLabel::Stacked => button.top(px((label_line() - height) / 2.)).right_0(),
+    }
 }
 
 /// The box around a list of settings that repeat, such as a pattern's directions. `picks` while its own field takes the
@@ -524,9 +868,11 @@ pub fn side_button(button: Stateful<Div>, on: bool, underlined: bool) -> Statefu
 }
 
 /// What stands under the settings: the preview slider, buttons, help.
-pub fn form_foot() -> Div {
+/// `own` is the room Classic keeps above it; the new look keeps the dialog's side margin below it.
+pub fn form_foot(own: f32) -> Div {
     let look = &t().form.foot;
-    line(look.gap).flex_none().h(px(look.height)).pl(px(look.left)).pr(px(look.right))
+    let foot = line(look.gap).flex_none().h(px(look.height)).pl(px(look.left)).pr(px(look.right));
+    if crate::floating() { foot.pt(px(t().space.xs)).pb(px(look.left)) } else { foot.pt(px(own)) }
 }
 
 /// The small button beside a dialog's slider; `on` while it holds.
@@ -605,14 +951,4 @@ pub fn page_knob(knob: Div, middle: f32) -> Div {
 /// The height a [`slider`] takes.
 pub fn slider_height() -> f32 {
     t().form.foot.knob_size + 2.
-}
-
-/// The room beside the settings of a dialog that has `own` there.
-pub fn side_room(own: f32) -> f32 {
-    if floating() { t().form.pad } else { own }
-}
-
-/// The size of a page's name that Classic sets at `own` in a field too low for it.
-pub fn name_size(own: f32) -> Pixels {
-    px(if floating() { t().modal.title } else { own })
 }

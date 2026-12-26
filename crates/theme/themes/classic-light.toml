@@ -80,6 +80,7 @@ text = "#094174"
 
 [opacity]
 disabled = 0.4
+label = 0.64
 muted = 0.6
 ghost = 0.5
 soft = 0.3
@@ -114,6 +115,12 @@ lg = 16
 xl = 24
 
 [radius]
+xs = 2
+sm = 2
+md = 3
+lg = 4
+xl = 4
+full = 999
 small = 2
 control = 3
 least = 0
@@ -132,6 +139,41 @@ icon-tool = 20
 border = 1
 focus-ring = 2
 item-gap = 0
+
+[size.xs]
+height = 18
+radius = "radius.xs"
+side = 4
+text = "font.size.caption"
+icon = 12
+
+[size.sm]
+height = 22
+radius = "radius.sm"
+side = 6
+text = "font.size.label"
+icon = 12
+
+[size.md]
+height = 28
+radius = "radius.md"
+side = 8
+text = "font.size.body"
+icon = 16
+
+[size.lg]
+height = 36
+radius = "radius.lg"
+side = 8
+text = "font.size.body"
+icon = 16
+
+[size.xl]
+height = 44
+radius = "radius.xl"
+side = 12
+text = "font.size.title"
+icon = 16
 
 [shadow]
 control = []
@@ -596,7 +638,8 @@ width = 220
 right = 0
 bottom = 2
 side = 0
-tall = 0
+row = 0
+cell = 24
 name = 12
 name-ink = "bridge.text-muted"
 text = 13.33
@@ -644,6 +687,9 @@ bare-height = 26
 bare-left = 70
 grip = 13
 height = 34
+field-height = 24
+drawing-height = 28
+handle-height = 26
 gap = 4
 radius = 0
 fill = "#ffffff"

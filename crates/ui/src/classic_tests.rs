@@ -216,6 +216,66 @@ fn a_screens_own_buttons_take_the_look() {
     }
 }
 
+/// What follows the pointer keeps the screen's own colour in Classic, and is filled and shaped as the look's own in the others.
+/// What fades keeps its own strength in Classic; the new look has one for what can't be used and one for what stands back.
+#[test]
+fn one_strength_for_what_fades() {
+    themes(|_| assert_eq!([faded(0.25), greyed(0.4), muted(0.5), whole(0.86)], [0.25, 0.4, 0.5, 0.86]));
+    for theme in ["light", "dark"] {
+        noshape_theme::scoped(noshape_theme::shipped(theme).unwrap(), || {
+            assert_eq!([faded(0.25), greyed(0.25), whole(0.86)], [faded(0.5), greyed(0.5), 1.]);
+            assert!(faded(0.25) < greyed(0.25));
+            assert!(faded(0.25) < muted(0.5) && muted(0.5) < whole(0.86));
+        });
+    }
+}
+
+/// Picks and side panels: untouched in Classic.
+#[test]
+fn picks_and_side_panels_keep_classics_look() {
+    themes(|_| {
+        assert!(pane_pick(div()).style().background.is_none() && pane_pick(div()).style().corner_radii.top_left.is_none());
+        assert!(pane_side(div()).style().background.is_none());
+        assert!(side_header(div()).style().border_widths.top.is_none() && side_footer(div()).style().background.is_none());
+    });
+    noshape_theme::scoped(noshape_theme::shipped("light").unwrap(), || assert!(pane_pick(div()).style().background.is_some()));
+}
+
+/// A split button's halves: untouched in Classic, their outer ends round in the new look, the ends that meet square.
+#[test]
+fn split_buttons_end_round() {
+    let half = |first| pane_half(div().id("half"), first, gpui_kit::rgb(0xeaeaea));
+    themes(|_| {
+        let corners = |first| half(first).style().corner_radii.clone();
+        assert!([true, false].iter().all(|&first| corners(first).top_left.is_none() && corners(first).top_right.is_none()));
+    });
+    for theme in ["light", "dark"] {
+        noshape_theme::scoped(noshape_theme::shipped(theme).unwrap(), || {
+            let (mut name, mut arrow) = (half(true), half(false));
+            let (name, arrow) = (&name.style().corner_radii, &arrow.style().corner_radii);
+            assert!(name.top_left.is_some() && name.bottom_left.is_some() && name.top_right.is_none());
+            assert!(arrow.top_right.is_some() && arrow.bottom_right.is_some() && arrow.top_left.is_none());
+        });
+    }
+}
+
+#[test]
+fn what_is_dragged_takes_the_look() {
+    let drawn = || div().bg(gpui_kit::rgb_static(0x1651b0));
+    themes(|_| {
+        for mut ghost in [drag_pill(drawn(), false), tab_ghost(drawn())] {
+            assert_eq!(fill(&mut ghost), Some(hex(0x1651b0)));
+            assert!(ghost.style().corner_radii.top_left.is_none());
+        }
+    });
+    for theme in ["light", "dark"] {
+        noshape_theme::scoped(noshape_theme::shipped(theme).unwrap(), || {
+            assert_eq!(fill(&mut drag_pill(drawn(), false)), Some(paint(t().accent.fill).into()));
+            assert_eq!(fill(&mut tab_ghost(drawn())), Some(paint(t().shell.tab.on).into()));
+        });
+    }
+}
+
 /// A table's rows: striped in Classic, else a line above each but the first; its head has a line below only in Classic.
 #[test]
 fn a_tables_rows_keep_their_stripes_in_classic() {
@@ -230,6 +290,45 @@ fn a_tables_rows_keep_their_stripes_in_classic() {
         noshape_theme::scoped(noshape_theme::shipped(theme).unwrap(), || {
             assert_ne!(fill(&mut row(false)), Some(stripe.into()));
             assert!(top(true).is_none() && top(false).is_some() && page_head(div()).style().border_widths.bottom.is_some());
+        });
+    }
+}
+
+/// A field that is typed in has a coloured line: its fill stays where its box was white, a tint of its own stays too.
+#[test]
+fn a_field_typed_in_keeps_its_fill() {
+    let blue = gpui_kit::rgb(0x1651b0);
+    let field = |own: u32| input_box(div().border_color(blue).bg(gpui_kit::rgb(own)));
+    for theme in ["light", "dark"] {
+        noshape_theme::scoped(noshape_theme::shipped(theme).unwrap(), || {
+            assert_eq!(fill(&mut field(0xffffff)), Some(paint(t().surface.control).into()));
+            assert_eq!(fill(&mut field(0xf9ebec)), Some(gpui_kit::rgb(0xf9ebec).into()));
+        });
+    }
+}
+
+/// What only stands around or beside a card: nothing in Classic, whose lists keep their 5 px at a row's end.
+#[test]
+fn what_makes_room_for_cards_does_nothing_in_classic() {
+    let round = || pane_round(div()).style().corner_radii.top_left.is_some();
+    let room = || mark_room(div(), 6.).style().margin.right.is_some();
+    let field = || line_field(div().h(px(26.)).text_size(px(12.)));
+    themes(|_| {
+        assert_eq!(appearance_height(371.), form_height(371.));
+        assert!(toolbar_middle(div()).style().inset.bottom.is_none() && toolbar_banner(div()).style().background.is_none());
+        assert!(!round() && !room() && view_shade().is_none() && corner_shade().is_none() && field_frame().is_none());
+        assert_eq!((list_end(), pane_margin()), (5., 0.));
+        assert!(list_group(div()).style().margin.bottom.is_none() && list_group(div()).style().gap.height.is_none());
+        assert_eq!(pane_top(div(), 30.).style().size.height, Some(px(30.).into()));
+        assert_eq!(table_head(gpui_kit::rgb(0xeaeaea)), gpui_kit::rgb(0xeaeaea).into());
+        assert_eq!(field().style().size.height, Some(px(26.).into()));
+        assert_eq!(line_box(div()).style().size.height, None);
+    });
+    for theme in ["light", "dark"] {
+        noshape_theme::scoped(noshape_theme::shipped(theme).unwrap(), || {
+            assert!(round() && room() && view_shade().is_some() && corner_shade().is_some());
+            assert_eq!((list_end(), pane_margin()), (0., t().shell.side));
+            assert_eq!(field().style().size.height, Some(px(t().size.control_small).into()));
         });
     }
 }

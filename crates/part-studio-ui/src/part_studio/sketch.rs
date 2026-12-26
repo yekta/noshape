@@ -6862,7 +6862,7 @@ impl PartStudioView {
             if transform {
                 let text = transform_value_text(h, d, &units);
                 out.push(
-                    noshape_ui::handle_box(div().absolute().left(px(x - 37.5)).top(px(y - 13.)))
+                    noshape_ui::handle_box(div().absolute().left(px(x - 37.5)).top(px(y - noshape_ui::handle_half())))
                         .id(SharedString::from(format!("sk-xf-{h:?}")))
                         .px(px(6.))
                         .flex()
@@ -6912,7 +6912,7 @@ impl PartStudioView {
                 && *eh == h
                 && finished == Some(id)
             {
-                out.extend(pattern_box.take().map(|b| b.absolute().left(px(x - 40.)).top(px(y - 13.)).w(px(80.)).occlude().into_any_element()));
+                out.extend(pattern_box.take().map(|b| b.absolute().left(px(x - 40.)).top(px(y - noshape_ui::handle_half())).w(px(80.)).occlude().into_any_element()));
                 continue;
             }
             let (text, init) = match pattern_value_dim(h) {
