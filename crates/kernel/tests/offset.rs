@@ -235,3 +235,42 @@ fn a_face_move_past_its_budget_fails_and_the_next_one_builds() {
     assert!((vol_mm3(&tweak_faces(&b, &top, &up).unwrap().shape) - 9600.0).abs() < 1e-6);
     assert!((vol_mm3(&offset_faces(&b, &top, 2.0 * MM).unwrap().shape) - 9600.0).abs() < 1e-6);
 }
+
+/// A block's side through the axis of a drilled hole (half a cylinder and half its cone tip in it) and with a round
+/// hole's rim on it, moved 0.1 mm in: the plane cuts beside the cone's tip, and the rim stays one whole
+/// circle (asm-scissor-lift 404ddb's Move face 2: no solid).
+#[test]
+fn a_side_through_a_drilled_holes_axis_moved() {
+    let along = Plane::from_normal(mm(-1.0, 0.0, 5.0), DVec3::X);
+    let drill = make_cylinder(&along, 3.0 * MM, 21.0 * MM, std::f64::consts::TAU).unwrap();
+    let tip = make_cone(&Plane::from_normal(mm(20.0, 0.0, 5.0), DVec3::X), 3.0 * MM, 0.0, 2.0 * MM, std::f64::consts::TAU).unwrap();
+    let across = make_cylinder(&Plane::from_normal(mm(30.0, -1.0, 5.0), DVec3::Y), 2.0 * MM, 30.0 * MM, std::f64::consts::TAU).unwrap();
+    let block = |y: f64| {
+        let b = make_box_corners(mm(0.0, y, 0.0), mm(40.0, 20.0, 10.0)).unwrap();
+        [&drill, &tip, &across].iter().fold(b, |b, t| cut(&b, t).unwrap().shape)
+    };
+    let s = block(0.0);
+    let side = face_at(&s, |c| c.y.abs() < 1e-9);
+    let r = tweak_faces(&s, std::slice::from_ref(&side), &Transform::Matrix(glam::DMat4::from_translation(mm(0.0, 0.1, 0.0)))).unwrap().shape;
+    let want = vol_mm3(&block(0.1));
+    assert!(r.is_valid() && r.faces().len() == s.faces().len());
+    assert!((vol_mm3(&r) - want).abs() < 1e-3, "{} mm3, not {want}", vol_mm3(&r));
+}
+
+/// The flat end of a round boss under a round bar, moved out: four faces meet at its corners, which part in two (a rim
+/// and the bar's edge apart). Sliding the corners along with the plane is no answer: 5 mm off the edges that stay, it
+/// passed as valid with too little added (asm-scissor-lift 404ddb's Move face 1).
+#[test]
+fn a_boss_end_moved_off_the_corners_of_four_faces() {
+    let bar = make_cylinder(&Plane::from_normal(mm(-59.0, 0.0, 14.0), DVec3::X), 14.0 * MM, 118.0 * MM, std::f64::consts::TAU).unwrap();
+    let boss = |z: f64| {
+        let b = make_cylinder(&Plane::from_normal(mm(0.0, 0.0, z), DVec3::Z), 14.0 * MM, (14.0 - z) * MM, std::f64::consts::TAU).unwrap();
+        fuse(&bar, &b).unwrap().shape
+    };
+    let s = boss(0.0);
+    let end: Vec<Shape> = s.faces().into_iter().filter(|f| f.is_planar() && f.centroid().unwrap().z.abs() < 1e-9).collect();
+    assert!(!end.is_empty());
+    let Ok(r) = tweak_faces(&s, &end, &Transform::Matrix(glam::DMat4::from_translation(mm(0.0, 0.0, -5.0)))) else { return };
+    let want = vol_mm3(&boss(-5.0));
+    assert!((vol_mm3(&r.shape) / want - 1.0).abs() < 1e-6, "{} mm3, not {want}", vol_mm3(&r.shape));
+}
