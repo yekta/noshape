@@ -2748,6 +2748,41 @@ GProp_GProps volume_props(const TopoDS_Shape& s)
   return out;
 }
 
+SharedVolumes::SharedVolumes(const TopoDS_Shape& around)
+{
+  Bnd_Box box;
+  BRepBndLib::Add(around, box);
+  if (!box.IsVoid())
+    o = (box.CornerMin().XYZ() + box.CornerMax().XYZ()) / 2;
+}
+
+double SharedVolumes::of(const TopoDS_Shape& s)
+{
+  bool closed = !TopExp_Explorer(s, TopAbs_FACE, TopAbs_SHELL).More();
+  for (TopExp_Explorer e(s, TopAbs_SHELL); e.More() && closed; e.Next())
+    closed = BRep_Tool::IsClosed(e.Current());
+  if (!closed || has_mesh_faces(s) || analytic_only(s))
+    return volume_props(s).Mass();
+  std::vector<TopoDS_Face> fs, fresh;
+  for (TopExp_Explorer e(s, TopAbs_FACE); e.More(); e.Next())
+  {
+    fs.push_back(TopoDS::Face(e.Current()));
+    if (!known.IsBound(fs.back()) && known.Bind(fs.back(), Share(0.0, fs.back().Orientation() == TopAbs_REVERSED)))
+      fresh.push_back(fs.back());
+  }
+  const std::vector<Moments> each = each_moments(fresh, true, o);
+  for (size_t i = 0; i < fresh.size(); ++i)
+    known.ChangeFind(fresh[i]).first = each[i][0];
+  double v = 0;
+  for (const TopoDS_Face& f : fs)
+    if (f.Orientation() == TopAbs_FORWARD || f.Orientation() == TopAbs_REVERSED)
+    {
+      const auto& [share, reversed] = known.Find(f);
+      v += reversed == (f.Orientation() == TopAbs_REVERSED) ? share : -share;
+    }
+  return v;
+}
+
 // For the mass properties shown (centre of mass, inertia): OCCT's adaptive
 // integrator controls the error of the mass only, and at volume_props'
 // 1e-7 a revolved tube's Ixy read -870 mm⁵ for 0 and its Ixx / Iyy differed

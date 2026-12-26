@@ -659,12 +659,13 @@ bool by_offset(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remov
   // A correct offset lies inside the outer solid: the volumes must add up
   // (catches self-intersecting offsets that BRepCheck accepts).
   // (The inner first: an offset that came out empty fails without the others.)
-  const double vi = volume_of(inner);
+  SharedVolumes volumes(outer);
+  const double  vi = volumes.of(inner);
   // (Under a hundredth of a wall's cube, by_slabs' sliver: an offset collapsed to nothing, 3.5e-16 mm3 on shell-hang
   // Shell 5 after our Shell 3.)
   if (!(vi > 1e-2 * t * t * t))
     return no("the offset is empty");
-  const double vo = volume_of(outer), vr = volume_of(r);
+  const double vo = volumes.of(outer), vr = volumes.of(r);
   lap("volumes");
   if (std::getenv("NOSHAPE_SHELL_DEBUG"))
     std::fprintf(stderr, "offset: outer %.9g inner %.9g result %.9g mm3\n", vo * 1e9, vi * 1e9, vr * 1e9);
