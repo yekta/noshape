@@ -1,7 +1,7 @@
 //! The theme in effect, for GPUI: the values are the theme files' (`noshape-theme`, docs/DESIGN.md).
 
 use std::sync::atomic::{AtomicPtr, Ordering};
-use std::sync::{LazyLock, Mutex};
+use std::sync::{LazyLock, Mutex, OnceLock};
 
 use gpui_kit::Rgba;
 use noshape_scene::look_choice::{asked_by_env, own_look};
@@ -115,7 +115,25 @@ pub fn show(look: &Look, dark: bool) -> Result<(), String> {
 /// The user's own theme in `file` of the themes folder.
 pub fn read_own(file: &str) -> Result<Theme, String> {
     let own = own_look(file).ok_or_else(|| format!("{file} isn't in the themes folder any more"))?;
-    own.theme.map_err(|e| e.to_string())
+    let mut theme = own.theme.map_err(|e| e.to_string())?;
+    for families in [&mut theme.font.ui, &mut theme.font.mono] {
+        installed_first(families, FONTS.get().map_or(&[], Vec::as_slice));
+    }
+    Ok(theme)
+}
+
+static FONTS: OnceLock<Vec<String>> = OnceLock::new();
+
+/// The fonts of this computer and the app's own, asked for only once a theme of the user's own is to show.
+pub fn know_fonts(cx: &gpui_kit::App) {
+    FONTS.get_or_init(|| cx.text_system().all_font_names());
+}
+
+/// The first family that is installed comes first; with none of them installed the list stays.
+fn installed_first(families: &mut [String], fonts: &[String]) {
+    if let Some(at) = families.iter().position(|f| fonts.iter().any(|known| known.eq_ignore_ascii_case(f))) {
+        families[..=at].rotate_right(1);
+    }
 }
 
 /// Shows a theme of the user's own. Every change of it is kept for good: `p()` and `current()` hand out `'static`
@@ -189,6 +207,19 @@ pub use noshape_scene::palette::lin;
 
 /// sRGB bytes with full alpha (per-primitive renderer colors).
 pub use noshape_scene::palette::rgb8;
+
+#[cfg(test)]
+mod font_tests {
+    #[test]
+    fn the_first_installed_font_counts() {
+        let first = |fonts: &[&str]| {
+            let mut asked = ["Nowhere", "Inter", "Arial"].map(String::from);
+            super::installed_first(&mut asked, &fonts.iter().map(ToString::to_string).collect::<Vec<_>>());
+            asked[0].clone()
+        };
+        assert_eq!([first(&["Arial", "inter"]), first(&["Arial"]), first(&[])], ["Inter", "Arial", "Nowhere"]);
+    }
+}
 
 #[cfg(test)]
 mod dark_tests {

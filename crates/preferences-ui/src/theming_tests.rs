@@ -1,0 +1,198 @@
+//! Preferences › Theming in open windows. The look is the process's, so each test runs in one of its own.
+
+use super::*;
+use crate::preferences_hooks::{Hooks, register};
+use gpui_kit::{AnyWindowHandle, Modifiers, TestAppContext, VisualTestContext};
+use noshape_scene::{palette, view_look};
+use noshape_ui_test_support::run_alone;
+
+/// What a window's last frame was drawn in: the look, whether it is dark, the page's colour, a middle corner.
+type Drawn = (Look, bool, Rgba, f32);
+
+struct Page(Entity<ThemingPrefsView>);
+impl Render for Page {
+    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        div().size_full().child(self.0.clone())
+    }
+}
+
+/// Another window of the app, a document's.
+struct Other {
+    drawn: Option<Drawn>,
+}
+impl Render for Other {
+    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        self.drawn = Some((crate::theme::shown(), palette::is_dark(), p().text, noshape_theme::current().radius.md));
+        div().size_full()
+    }
+}
+
+struct OpenApp {
+    page: AnyWindowHandle,
+    others: [WindowHandle<Other>; 2],
+}
+
+fn open(cx: &mut TestAppContext) -> OpenApp {
+    register(Hooks {
+        part_studio_toolbar_tools: Vec::new,
+        sketch_prefs_rows: Vec::new,
+        default_sketch_shortcut_names: Vec::new,
+        refresh_start_window: |_| {},
+        apply_kit_theme: |_| {},
+    });
+    cx.update(gpui_kit::init);
+    cx.update(|cx| start(cx)).unwrap();
+    let page = cx.add_window(|_, cx| Page(cx.new(ThemingPrefsView::new))).into();
+    let others = [(); 2].map(|()| cx.add_window(|_, _| Other { drawn: None }));
+    cx.run_until_parked();
+    OpenApp { page, others }
+}
+
+impl OpenApp {
+    fn click(&self, control: &'static str, cx: &mut TestAppContext) {
+        let mut window = VisualTestContext::from_window(self.page, cx);
+        window.update(|window, _| window.refresh());
+        window.run_until_parked();
+        let at = window.debug_bounds(control).unwrap_or_else(|| panic!("{control} isn't on the page"));
+        window.simulate_click(at.origin + point(px(6.), at.size.height / 2.), Modifiers::none());
+        window.run_until_parked();
+    }
+
+    /// What both other windows were last drawn in: always the same.
+    fn drawn(&self, cx: &mut TestAppContext) -> Drawn {
+        let [a, b] = self.others.map(|w| w.read_with(cx, |w, _| w.drawn.clone()).unwrap().expect("drawn"));
+        assert_eq!(a, b, "every window shows the same look");
+        a
+    }
+}
+
+/// The watch over the theme file has looked `times` more.
+fn looked(times: u32, cx: &mut TestAppContext) {
+    for _ in 0..times {
+        cx.executor().advance_clock(LOOK_AGAIN);
+        cx.run_until_parked();
+    }
+}
+
+fn write_theme(file: &str, text: &str) {
+    std::fs::create_dir_all(themes_folder()).unwrap();
+    std::fs::write(themes_folder().join(file), text).unwrap();
+}
+
+#[gpui::test]
+fn a_saved_look_shows_in_every_open_window_and_is_kept(cx: &mut TestAppContext) {
+    if !run_alone(module_path!(), "a_saved_look_shows_in_every_open_window_and_is_kept", None) {
+        return;
+    }
+    let app = open(cx);
+    let classic = app.drawn(cx);
+    assert!(classic.0 == Look::Classic && !classic.1 && !view_look::new_look(), "Classic, light, until another is chosen");
+
+    app.click("radio:New", cx);
+    assert_eq!(app.drawn(cx), classic, "nothing changes before Save theme");
+    app.click("button:Theming › Save theme", cx);
+    let new = app.drawn(cx);
+    assert!(new.0 == Look::New && !new.1 && new.2 != classic.2, "{new:?}");
+    assert!(view_look::new_look() && noshape_ui::floating(), "the 3D view and the menus too");
+
+    app.click("radio:Dark mode", cx);
+    app.click("button:Theming › Save theme", cx);
+    let dark = app.drawn(cx);
+    assert!(dark.0 == Look::New && dark.1 && dark.2 != new.2, "{dark:?}");
+    assert_eq!(ListPrefs::load().theming(), (Look::New, Shade::Dark), "kept");
+
+    // The app started again.
+    crate::theme::show(&Look::Classic, false).unwrap();
+    cx.update(|cx| start(cx)).unwrap();
+    assert!(crate::theme::shown() == Look::New && palette::is_dark());
+
+    // The account menu's switch turns the look in effect, and saves nothing.
+    cx.update(|cx| show_dark(false, cx));
+    cx.run_until_parked();
+    assert_eq!(app.drawn(cx), new);
+    assert_eq!(ListPrefs::load().theming(), (Look::New, Shade::Dark));
+
+    app.click("radio:Classic", cx);
+    app.click("radio:Light mode", cx);
+    app.click("button:Theming › Save theme", cx);
+    assert_eq!(app.drawn(cx), classic, "back to Classic as it was");
+    assert!(!view_look::new_look());
+}
+
+#[gpui::test]
+fn what_an_agent_saves_shows_at_once_and_the_page_follows(cx: &mut TestAppContext) {
+    if !run_alone(module_path!(), "what_an_agent_saves_shows_at_once_and_the_page_follows", None) {
+        return;
+    }
+    let app = open(cx);
+    noshape_ops::prefs::set_look(Look::New);
+    noshape_ops::prefs::set_mode(Shade::Dark);
+    cx.update(reload);
+    cx.run_until_parked();
+    let drawn = app.drawn(cx);
+    assert!(drawn.0 == Look::New && drawn.1, "{drawn:?}");
+    looked(2, cx);
+    app.click("radio:Light mode", cx);
+    app.click("button:Theming › Save theme", cx);
+    let drawn = app.drawn(cx);
+    assert!(drawn.0 == Look::New && !drawn.1, "the page chose from what the agent saved: {drawn:?}");
+}
+
+#[gpui::test]
+fn noshape_theme_wins_over_the_saved_look(cx: &mut TestAppContext) {
+    if !run_alone(module_path!(), "noshape_theme_wins_over_the_saved_look", Some("dark")) {
+        return;
+    }
+    let app = open(cx);
+    let asked = app.drawn(cx);
+    assert!(asked.0 == Look::New && asked.1, "{asked:?}");
+    cx.update(|cx| save(Look::Classic, Shade::Light, cx)).unwrap();
+    cx.run_until_parked();
+    assert_eq!(app.drawn(cx), asked);
+    assert_eq!(ListPrefs::load().theming(), (Look::Classic, Shade::Light), "kept for a start without it");
+}
+
+#[gpui::test]
+fn a_theme_of_ones_own_shows_each_time_its_file_is_saved(cx: &mut TestAppContext) {
+    if !run_alone(module_path!(), "a_theme_of_ones_own_shows_each_time_its_file_is_saved", None) {
+        return;
+    }
+    let file = "night.toml";
+    write_theme(file, "name = \"Night\"\nextends = \"dark\"\n[radius]\nmd = 9\n");
+    let app = open(cx);
+    looked(2, cx);
+    app.click("radio:Night", cx);
+    app.click("button:Theming › Save theme", cx);
+    let own = app.drawn(cx);
+    assert!(own.0 == Look::Own(file.into()) && own.1 && own.3 == 9., "{own:?}");
+
+    write_theme(file, "name = \"Night\"\nextends = \"dark\"\n[radius]\nmd = 10\n");
+    looked(1, cx);
+    assert_eq!(app.drawn(cx).3, 10., "a saved change shows without a restart");
+
+    // A mistake: the last look stays, and the bell says once which key it is.
+    let faults = |cx: &mut TestAppContext| cx.update(|cx| crate::notifications::snapshot(cx).items.into_iter().map(|n| n.title + &n.body).collect::<Vec<_>>());
+    write_theme(file, "name = \"Night\"\nextends = \"dark\"\n[radius]\nmd = \"wide\"\n");
+    looked(6, cx);
+    let said = faults(cx);
+    assert!(said.len() == 1 && said[0].contains(file) && said[0].contains("radius.md"), "{said:?}");
+    assert_eq!(app.drawn(cx).3, 10.);
+
+    write_theme(file, "name = \"Night\"\nextends = \"light\"\n[radius]\nmd = 7\n");
+    looked(1, cx);
+    let light = app.drawn(cx);
+    assert!(!light.1 && light.3 == 7., "{light:?}");
+
+    // Its file is gone: said, and what shows stays; the next start has the new look.
+    std::fs::remove_file(themes_folder().join(file)).unwrap();
+    looked(3, cx);
+    assert_eq!((app.drawn(cx).3, faults(cx).len()), (7., 2));
+    let fault = cx.update(|cx| start(cx)).unwrap_err();
+    assert!(fault.contains(file) && crate::theme::shown() == Look::New, "{fault}");
+
+    // Another look chosen: the file is no longer watched.
+    cx.update(|cx| save(Look::Classic, Shade::Light, cx)).unwrap();
+    write_theme(file, "name = \"Night\"\nextends = \"dark\"\n");
+    looked(3, cx);
+    assert_eq!(app.drawn(cx).0, Look::Classic);
+}

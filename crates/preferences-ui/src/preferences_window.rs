@@ -612,7 +612,7 @@ impl PreferencesView {
         let pal = p();
         let label: SharedString = label.into();
         let name = crate::ui_script::note_control(&label, "button", serde_json::json!(enabled));
-        let button = div().id(id).map(|d| crate::ui_script::mark(d, || format!("button:{name}")));
+        let button = div().id(id).debug_selector(|| format!("button:{name}")).map(|d| crate::ui_script::mark(d, || format!("button:{name}")));
         if noshape_ui::floating() {
             return noshape_ui::page_button(button, enabled).child(label);
         }

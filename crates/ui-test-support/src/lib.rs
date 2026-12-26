@@ -15,21 +15,38 @@ pub mod tips;
 /// Runs `test` of the test module `module` in a process of its own for the new light theme and for the dark one (the look
 /// is the process's, `NOSHAPE_THEME`), and gives what each printed. None inside such a run, whose theme it sets.
 pub fn run_in_each_theme(module: &str, test: &str, set_dark: fn(bool)) -> Option<[String; 2]> {
-    const THEME: &str = "NOSHAPE_THEME";
     if let Ok(theme) = std::env::var(THEME) {
         set_dark(theme == "dark");
         return None;
     }
+    Some(["light", "dark"].map(|theme| run_again(module, test, |run| run.env(THEME, theme))))
+}
+
+const THEME: &str = "NOSHAPE_THEME";
+
+/// Runs `test` of the test module `module` in a process of its own, for a test that changes what the whole process
+/// shares: the look, the saved preferences. `theme`: `NOSHAPE_THEME` there. True inside that run.
+pub fn run_alone(module: &str, test: &str, theme: Option<&str>) -> bool {
+    const ALONE: &str = "NOSHAPE_TEST_ALONE";
+    if std::env::var_os(ALONE).is_some() {
+        return true;
+    }
+    run_again(module, test, |run| {
+        run.env(ALONE, "1").env_remove(THEME);
+        run.envs(theme.map(|theme| (THEME, theme)))
+    });
+    false
+}
+
+fn run_again(module: &str, test: &str, set: impl FnOnce(&mut std::process::Command) -> &mut std::process::Command) -> String {
     let name = format!("{}::{test}", module.split_once("::").map_or(module, |m| m.1));
-    Some(["light", "dark"].map(|theme| {
-        let mut run = std::process::Command::new(std::env::current_exe().unwrap());
-        // (Its folders never inside this process's, where the Documents page of a test beside this one lists them.)
-        run.args([&name, "--exact", "--nocapture"]).env(THEME, theme).env_remove("NOSHAPE_CONFIG_DIR").env_remove("NOSHAPE_DOCUMENTS_DIR");
-        let run = run.output().unwrap();
-        let said = String::from_utf8_lossy(&run.stdout).into_owned();
-        assert!(run.status.success() && said.contains("1 passed"), "{theme}: {said}{}", String::from_utf8_lossy(&run.stderr));
-        said
-    }))
+    let mut run = std::process::Command::new(std::env::current_exe().unwrap());
+    // (Its folders never inside this process's, where the Documents page of a test beside this one lists them.)
+    run.args([&name, "--exact", "--nocapture"]).env_remove("NOSHAPE_CONFIG_DIR").env_remove("NOSHAPE_DOCUMENTS_DIR");
+    let run = set(&mut run).output().unwrap();
+    let said = String::from_utf8_lossy(&run.stdout).into_owned();
+    assert!(run.status.success() && said.contains("1 passed"), "{name}: {said}{}", String::from_utf8_lossy(&run.stderr));
+    said
 }
 
 #[used]
