@@ -269,6 +269,10 @@ fn a_wrong_cut_by_a_folded_tool_is_not_tried_again() {
 /// calling thread alone, a rail's fillet took 1,555 to 11,435).
 #[test]
 fn the_same_cut_takes_the_same_steps_of_work_each_time() {
+    // (The working scale and which Boolean runs are the whole process's: other tests switch them.)
+    if !crate::bool_patterns::alone("crash_inputs::the_same_cut_takes_the_same_steps_of_work_each_time", &[]) {
+        return;
+    }
     let inputs = Shape::from_bin_bytes(include_bytes!("data/crash/folded-chamfer-tools.bin")).unwrap();
     let (objects, tools) = (inputs.children()[0].children(), inputs.children()[1].children());
     let steps = || noshape_kernel::with_work_counted("a cut by folded tools", u64::MAX, || {

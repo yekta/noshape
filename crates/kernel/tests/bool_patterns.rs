@@ -56,7 +56,7 @@ fn z_frame(o: DVec3) -> k::Plane {
 
 /// Whether this is the process to run test `name` in: one of its own with `envs` set, started here otherwise. A setting
 /// holds for a whole process, so the tests side by side with it in this one would get it too.
-fn alone(name: &str, envs: &[(&str, &str)]) -> bool {
+pub(crate) fn alone(name: &str, envs: &[(&str, &str)]) -> bool {
     const ALONE: &str = "NOSHAPE_TEST_ALONE";
     if std::env::var(ALONE).is_ok_and(|n| n == name) {
         return true;
