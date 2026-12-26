@@ -2871,6 +2871,9 @@ constexpr uint64_t SLAB_WORK = 4500000;
 // The offset sheets' work bound (op_shell_solid_unbudgeted), over all threads: a hose cup's 2.5 mm, the most of those
 // that build, takes 2.3 M steps.
 constexpr uint64_t SHEET_WORK = 8000000;
+// Theirs before the slabs, for an outward wall past its opening: those that build take up to 211,000 steps (a box with
+// filleted edges and holes); a sprocket's teeth, twice this and more, end in no body.
+constexpr uint64_t RIM_WORK = 450000;
 
 // While one lives a time budget running on this thread waits `more` seconds longer, and what the work took isn't on it.
 struct OwnTime
@@ -16827,7 +16830,7 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
     std::string                                        why;
     // (Bounded by its steps, the same on any machine: a free-form tube's Shell takes 11 s on a Mac, over the budget's 30
     // on a slow one, main's CI on Windows; its time is its own, 300 s only a hang guard.)
-    const ScopedWork work(SHEET_WORK, true);
+    const ScopedWork work(outward && method != 5 ? RIM_WORK : SHEET_WORK, true);
     const OwnTime    own(300);
     // (Outward the walls inward of the space around the part.)
     std::vector<TopoDS_Shape> open = removed;
