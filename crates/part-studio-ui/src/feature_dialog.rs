@@ -4560,7 +4560,7 @@ impl FeatureDialog {
                         // Live (ahc68-bnd-below, -loft-below): 24 px entries 31 px apart, the first 10 px under the title.
                         if collapse {
                             if k > 0 {
-                                field = field.child(div().h(px(1.)).bg(gpui_kit::rgba(0x00000033)));
+                                field = field.child(div().h(px(1.)).bg(noshape_ui::rule(gpui_kit::rgba(0x00000033))));
                             }
                             field = field.child(div().h(px(if k == 0 { 10. } else { 4. })));
                         }

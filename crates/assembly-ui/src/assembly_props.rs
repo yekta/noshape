@@ -1043,6 +1043,7 @@ impl AssemblyView {
                             .border_1()
                             .border_color(rgb(0x1651b0))
                             .bg(rgb(0xdef1fb))
+                            .map(|d| noshape_ui::pane_picks(d, true))
                             .child(div().px(px(6.)).pt(px(6.)).pb(px(2.)).text_size(px(12.)).text_color(rgb(0x555555)).child("Select origin/mate connector"))
                             .children(chip),
                     ),

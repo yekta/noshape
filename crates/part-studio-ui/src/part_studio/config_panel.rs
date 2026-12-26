@@ -754,8 +754,8 @@ impl PartStudioView {
                             .right_0()
                             .w(px(5.))
                             .cursor(CursorStyle::ResizeColumn)
-                            .when(dragging, |d| d.bg(gpui_kit::rgb(0xaaaaaa)))
-                            .hover(|d| d.bg(gpui_kit::rgb(0xaaaaaa)))
+                            .when(dragging, |d| d.bg(noshape_ui::column_grip(gpui_kit::rgb(0xaaaaaa))))
+                            .hover(|d| d.bg(noshape_ui::column_grip(gpui_kit::rgb(0xaaaaaa))))
                             .on_drag(VarColDrag(c), |d, _, _, cx| cx.new(|_| d.clone())),
                     )
                     .into_any_element()
@@ -793,9 +793,9 @@ impl PartStudioView {
             let bad = !v.trim().is_empty() && !noshape_model::variable_table::is_identifier(v.trim().trim_start_matches('#'));
             div()
                 .id(SharedString::from(format!("pvar-cell-{}", st.entity_id())))
-                .when(bad, |d| d.border_1().border_color(gpui_kit::rgb(0xbd3039)).tooltip(crate::ui::tooltip("Variable name must be a letter followed by a string of letters or numbers.")))
+                .when(bad, |d| d.border_1().border_color(noshape_ui::wrong_line(gpui_kit::rgb(0xbd3039))).tooltip(crate::ui::tooltip("Variable name must be a letter followed by a string of letters or numbers.")))
                 // The cell itself fills pink (its white covered the pink under it, VAR-NAME-PINK).
-                .child(if bad { input_cell_filled(st, 13.33, gpui_kit::rgb(0xf9ebec), ws[0]) } else { input_cell(st, ws[0]) })
+                .child(if bad { input_cell_filled(st, 13.33, noshape_ui::wrong(gpui_kit::rgb(0xf9ebec)).into(), ws[0]) } else { input_cell(st, ws[0]) })
         };
         let mut rows: Vec<AnyElement> = Vec::new();
         let row_names: Vec<String> = var_rows.iter().map(|r| r.name.clone()).collect();
@@ -3380,7 +3380,7 @@ impl PartStudioView {
             // header (live psb/tl-99a).
             .child(h_flex().border_l_1().border_color(grid).children(["Type", "Nominal value", "Tolerance", "Upper limit", "Lower limit"].into_iter().enumerate().map(|(col, h)| {
                 let hot = self.ui.insp.hover_cell.is_some_and(|(_, c)| c == col);
-                cell(h.to_string(), true).when(hot, |d| d.bg(gpui_kit::rgb(0xd5d5d5)))
+                cell(h.to_string(), true).when(hot, |d| d.bg(noshape_ui::pointed(gpui_kit::rgb(0xd5d5d5))))
             })))
             // Live 598 / 10-21 b: "Distance | 20.000 | ±0.000 | 20.000 |
             // 20.000", the type bold, numbers without their unit.
@@ -3394,7 +3394,7 @@ impl PartStudioView {
                 h_flex().border_l_1().border_color(grid).children([c.kind.to_string(), nominal, tol, upper, lower].into_iter().enumerate().map(|(col, text)| {
                     cell(text, false)
                         .id(SharedString::from(format!("insp-cell-{row}-{col}")))
-                        .when(col == 0, |d| d.font_weight(noshape_ui::bold()).when(hover.is_some_and(|(r, _)| r == row), |d| d.bg(gpui_kit::rgb(0xd5d5d5))))
+                        .when(col == 0, |d| d.font_weight(noshape_ui::bold()).when(hover.is_some_and(|(r, _)| r == row), |d| d.bg(noshape_ui::pointed(gpui_kit::rgb(0xd5d5d5)))))
                         .when(col == 1 && rolled_back, |d| d.bg(gpui_kit::rgb(0xf9ebec)))
                         // Click: a 2 px blue focus border, nothing selected.
                         .when(focus == Some((row, col)), |d| noshape_ui::cell_frame(d, |d| d.border_2().border_color(pal.accent)))
@@ -3494,8 +3494,8 @@ impl PartStudioView {
             // the first tool still starts at live's x (ink 1217).
             .pl(px(5.))
             .pr(px(6.))
-            .bg(gpui_kit::rgb(0xf5f5f5))
-            .child(div().absolute().left_0().right_0().bottom(px(1.)).h(px(1.)).bg(gpui_kit::rgb(0xd7d7d7)))
+            .bg(noshape_ui::head_fill(gpui_kit::rgb(0xf5f5f5)))
+            .child(div().absolute().left_0().right_0().bottom(px(1.)).h(px(1.)).bg(noshape_ui::rule(gpui_kit::rgb(0xd7d7d7))))
             // Esc ends the tool (the studio's Cancel action).
             // Live (dom/psb-r-inspection-1.json): the tools' centers sit 33,
             // 84, 120, 158, 194 and 230 px right of Datum's.

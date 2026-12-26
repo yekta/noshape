@@ -1157,7 +1157,7 @@ pub fn readonly_table(doc: &Entity<DocModel>, target: InsertTarget, r: &StudioRe
             h_flex()
                 .border_l_1()
                 .border_color(noshape_ui::rule(rgb(RULE)))
-                .bg(rgb(0xffffff))
+                .bg(noshape_ui::sheet(rgb(0xffffff)))
                 .text_size(px(14.))
                 .text_color(pal.text_muted)
                 .child(cell(0).child(crate::ui::user_text(v.name.clone())))

@@ -170,7 +170,7 @@ impl AssemblyView {
                         .rounded(px(noshape_ui::t().radius.small))
                         .border_1()
                         .border_color(if picking { pal.accent } else { rgb(0xd7d7d7) })
-                        .when(picking, |d| d.bg(rgb(0xdef1fb)))
+                        .when(picking, |d| d.bg(noshape_ui::chosen(rgb(0xdef1fb))))
                         .cursor_pointer()
                         .child(crate::assets::icon("image", 16., cx))
                         .child(div().flex_1().truncate().text_size(px(13.33)).text_color(if s.image.is_some() { rgb(0x555555) } else { rgb(0x999999) }).child(s.image.as_ref().map_or("Select image…".to_string(), |i| i.name().to_string())))

@@ -274,7 +274,7 @@ impl PartStudioView {
                 v.types.clear();
                 cx.notify();
             }));
-        h_flex().ml(px(16.)).gap(px(8.)).child(default_tol).child(types).child(derived).child(div().w(px(1.)).h(px(20.)).bg(rgb(0xcccccc))).child(reset)
+        h_flex().ml(px(16.)).gap(px(8.)).child(default_tol).child(types).child(derived).child(div().w(px(1.)).h(px(20.)).bg(noshape_ui::rule(rgb(0xcccccc)))).child(reset)
     }
 
     /// "▾ Default tolerances" (live 599): each group's title and sizes

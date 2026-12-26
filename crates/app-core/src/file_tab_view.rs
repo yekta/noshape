@@ -502,7 +502,7 @@ impl Render for FileTabView {
                                 h_flex()
                                     .w_full()
                                     .items_start()
-                                    .child(div().w(px(40.)).flex_none().pr(px(6.)).bg(gpui_kit::rgb(0xebebeb)).text_color(gpui_kit::rgb(0x333333)).flex().justify_end().child((i + 1).to_string()))
+                                    .child(div().w(px(40.)).flex_none().pr(px(6.)).bg(noshape_ui::head_fill(gpui_kit::rgb(0xebebeb))).text_color(noshape_ui::ink(gpui_kit::rgb(0x333333))).flex().justify_end().child((i + 1).to_string()))
                                     .child(div().flex_1().min_w_0().pl(px(4.)).whitespace_normal().child(StyledText::new(l.to_string()).with_highlights(json_highlights(l))))
                             }))
                             .flex_col(),

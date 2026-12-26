@@ -103,7 +103,7 @@ impl ReferencePanel {
                     act(a, window, cx);
                 };
                 let picker = crate::version_picker::version_picker(&name, &versions, picked, move |w, cx| leave(&back, ReferenceAct::Back, w, cx), move |k, w, cx| leave(&pick, ReferenceAct::Pick(k), w, cx), cx);
-                div().flex_1().min_h_0().bg(rgb(0xffffff)).child(picker).into_any_element()
+                div().flex_1().min_h_0().bg(noshape_ui::sheet(rgb(0xffffff))).child(picker).into_any_element()
             }
             None => {
                 let rows = self.rows.into_iter().enumerate().map(|(i, r)| row(i, r, tab == 1, &on, cx)).collect::<Vec<_>>();

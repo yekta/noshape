@@ -732,7 +732,7 @@ impl DrawingEditor {
         let by_ref = self.sheets_by_ref;
         let mut list = gpui_kit::component::v_flex().id("dr-sheets").flex_1().min_h_0().pt(px(2.)).overflow_y_scroll();
         // The strip at the tree's left (live drawing/1036).
-        let strip = div().absolute().left_0().top_0().bottom_0().w(px(2.)).bg(rgb(0xdbdbdb));
+        let strip = div().absolute().left_0().top_0().bottom_0().w(px(2.)).bg(noshape_ui::head_fill(rgb(0xdbdbdb)));
         // Sheets before `i` that are an imported model space (not numbered).
         let models: Vec<bool> = self.drawing.sheets.iter().map(|s| s.imported.as_ref().is_some_and(|m| m.model)).collect();
         let model_before = move |i: usize| models[..i.min(models.len())].iter().filter(|m| **m).count();

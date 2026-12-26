@@ -541,7 +541,7 @@ impl VariableStudioView {
             .id(id)
             .px(px(7.))
             .track_focus(&fh)
-            .when(selected, |d| noshape_ui::cell_frame(d, |d| d.border_2().border_color(rgb(0x1651b0)).px(px(6.))))
+            .when(selected, |d| noshape_ui::cell_frame(d, |d| d.border_2().border_color(noshape_ui::keyed(rgb(0x1651b0))).px(px(6.))))
             .child(div().min_w_0().truncate().child(crate::ui::user_text(shown)))
             .on_mouse_down(MouseButton::Left, cx.listener(move |this, _: &MouseDownEvent, window, cx| {
                 this.cell_selected = Some(k1.clone());
@@ -1188,7 +1188,7 @@ impl VariableStudioView {
                 h_flex()
                     .border_l_1()
                     .border_color(noshape_ui::rule(rgb(RULE)))
-                    .bg(rgb(0xffffff))
+                    .bg(noshape_ui::sheet(rgb(0xffffff)))
                     .text_size(px(14.))
                     .text_color(pal.text_muted)
                     .child(text(0, v.name.clone()))
@@ -1412,7 +1412,7 @@ impl VariableStudioView {
                     .when(draggable, |d| d.drag_threshold(5.5).on_drag(VsRowDrag { from: i, name: row_name, offset: Point::default() }, |d, offset, _, cx| cx.new(|_| VsRowDrag { offset, ..d.clone() })))
                     .border_l_1()
                     .border_color(noshape_ui::rule(rgb(RULE)))
-                    .bg(rgb(0xffffff))
+                    .bg(noshape_ui::sheet(rgb(0xffffff)))
                     .text_size(px(14.))
                     .text_color(pal.text)
                     // Name, Variable type and Value: the row menu. (Menus open in
@@ -1451,7 +1451,7 @@ impl VariableStudioView {
                                 // The search typed after a pick, over the cell (empty: unseen, still holding the keyboard).
                                 let search = self.type_search.as_ref().filter(|(r, _)| *r == i).map(|(_, st)| {
                                     let shown = !st.read(cx).value().is_empty();
-                                    div().absolute().inset_0().bg(pal.panel).when(!shown, |d| d.opacity(0.)).border_b_2().border_color(rgb(0x1651b0)).flex().items_center().child(cell_input(st))
+                                    div().absolute().inset_0().bg(pal.panel).when(!shown, |d| d.opacity(0.)).border_b_2().border_color(noshape_ui::keyed(rgb(0x1651b0))).flex().items_center().child(cell_input(st))
                                 });
                                 let cell = div()
                                     .id(("vs-kind-cell", i))
@@ -1750,8 +1750,8 @@ impl VariableStudioView {
                                             .right(px(2.))
                                             .w(px(4.))
                                             .cursor(CursorStyle::ResizeColumn)
-                                            .when(dragging, |d| d.bg(rgb(0xaaaaaa)))
-                                            .hover(|d| d.bg(rgb(0xaaaaaa)))
+                                            .when(dragging, |d| d.bg(noshape_ui::column_grip(rgb(0xaaaaaa))))
+                                            .hover(|d| d.bg(noshape_ui::column_grip(rgb(0xaaaaaa))))
                                             .on_drag(VsColDrag(c), |d, _, _, cx| cx.new(|_| d.clone())),
                                     )
                                 })
@@ -1822,7 +1822,7 @@ impl VariableStudioView {
                 .when(only.is_none(), |t| {
                     // The add row's other columns are one borderless cell band
                     // (live dark/dk-961: `#1c1c1c` across them).
-                    t.child(h_flex().child(gpui_kit::base::input::input_frame(add_cell.border_l_1().when(name_focused, |d| d.border_2().border_color(rgb(0x1651b0))).map(|d| crate::ui_script::mark(d, || "var_cell:Name".into())).child(cell_input(&new_name)))).child(div().w(px(col_w(1) + col_w(2) + col_w(3))).h(px(row_h())).flex_none().bg(p().bg_senary)))
+                    t.child(h_flex().child(gpui_kit::base::input::input_frame(add_cell.border_l_1().when(name_focused, |d| d.border_2().border_color(noshape_ui::keyed(rgb(0x1651b0)))).map(|d| crate::ui_script::mark(d, || "var_cell:Name".into())).child(cell_input(&new_name)))).child(div().w(px(col_w(1) + col_w(2) + col_w(3))).h(px(row_h())).flex_none().bg(p().bg_senary)))
                 })
             });
         if self.host.is_some() {

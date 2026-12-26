@@ -658,10 +658,11 @@ impl DrawingEditor {
             .border_b_1()
             .border_color(noshape_ui::rule(gpui_kit::rgb(0xdddddd)))
             // Focused (live 1731): a 2 px #1b5ea9 line instead.
-            .when(self.drawing_props.focused == Some(i) || self.drawing_props.wt_list == Some(i), |d| d.border_b_2().border_color(gpui_kit::rgb(0x1b5ea9)))
+            .when(self.drawing_props.focused == Some(i) || self.drawing_props.wt_list == Some(i), |d| d.border_b_2().border_color(noshape_ui::keyed(gpui_kit::rgb(0x1b5ea9))))
             .text_size(px(13.33))
             .text_color(gpui_kit::rgb(0x555555))
-            .when(f.invalid.get(), |i| i.bg(gpui_kit::rgba(INVALID_BG)));
+            .map(noshape_ui::input_box)
+            .when(f.invalid.get(), |i| i.bg(noshape_ui::wrong(gpui_kit::rgba(INVALID_BG))));
         let unitless = matches!(f.kind, FieldKind::Spin { unitless: true, .. });
         // The unit beside it follows the row's label in live's reading (live2 drw-properties-dimensions: "Text
         // height", "in").
@@ -770,7 +771,7 @@ impl DrawingEditor {
                     .id(SharedString::from(format!("dp-wt-spin-{i}")))
                     .w(px(w.unwrap_or(169.)))
                     .relative()
-                    .when(invalid, |d| d.bg(gpui_kit::rgba(INVALID_BG)).tooltip(crate::ui::tooltip(INVALID_TIP)))
+                    .when(invalid, |d| d.bg(noshape_ui::head_fill(gpui_kit::rgba(INVALID_BG))).tooltip(crate::ui::tooltip(INVALID_TIP)))
                     .capture_action(move |_: &gpui_kit::component::input::MoveUp, window, cx| {
                         step_up(true, window, cx);
                         cx.stop_propagation();
