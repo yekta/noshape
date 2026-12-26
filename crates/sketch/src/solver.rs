@@ -2522,6 +2522,21 @@ impl Sketch {
     /// Constraint states come from the last analysis if the sketch structure
     /// has not changed since.
     pub fn drag(&mut self, handles: &[(DragHandle, DVec2)]) -> SolveReport {
+        let square = self.square_shapes(handles);
+        if !square.is_empty() {
+            let mut slid = self.clone();
+            let held: Vec<_> = handles.iter().copied().chain(square).collect();
+            let report = slid.drag_leaving_lines(&held);
+            if report.is_solved() && report.drag_solved {
+                *self = slid;
+                return report;
+            }
+        }
+        self.drag_leaving_lines(handles)
+    }
+
+    /// The drag, with the lines it only turns by the way left where they were.
+    fn drag_leaving_lines(&mut self, handles: &[(DragHandle, DVec2)]) -> SolveReport {
         let lines = self.lines_only_turned(handles);
         let before = (!lines.is_empty()).then(|| self.clone());
         let report = self.drag_keeping_arcs(handles);

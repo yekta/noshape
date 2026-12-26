@@ -24,6 +24,8 @@ const MAX_HOLD_UNITS: usize = 4;
 pub(crate) struct DragGraph {
     units_of: HashMap<EntityId, Vec<EntityId>>,
     adj: HashMap<EntityId, Vec<EntityId>>,
+    /// `adj` without Parallel and Perpendicular, which only turn.
+    placed: HashMap<EntityId, Vec<EntityId>>,
     comp_size: HashMap<EntityId, usize>,
     /// Lines the rest only turns: ends of their own, tied by nothing but Parallel, Perpendicular, Horizontal or Vertical.
     loose_lines: Vec<(EntityId, [EntityId; 2])>,
@@ -65,22 +67,26 @@ impl Sketch {
         for e in self.entities().filter(|e| e.kind() == EntityKind::Point && !e.external) {
             g.units_of.entry(e.id).or_insert_with(|| vec![e.id]);
         }
-        let link = |g: &mut DragGraph, a: EntityId, b: EntityId| {
-            if a != b {
-                g.adj.entry(a).or_default().push(b);
-                g.adj.entry(b).or_default().push(a);
+        let link = |g: &mut DragGraph, a: EntityId, b: EntityId, places: bool| {
+            if a == b {
+                return;
+            }
+            for adj in [Some(&mut g.adj), places.then_some(&mut g.placed)].into_iter().flatten() {
+                adj.entry(a).or_default().push(b);
+                adj.entry(b).or_default().push(a);
             }
         };
         for us in g.units_of.values().filter(|us| us.len() > 1).cloned().collect::<Vec<_>>() {
             for w in us.windows(2) {
-                link(&mut g, w[0], w[1]);
+                link(&mut g, w[0], w[1], true);
             }
         }
         // Equal relates sizes, not places.
         for c in self.constraints().filter(|c| c.driving && !matches!(c.kind, ConstraintKind::Equal { .. })) {
             let us: Vec<EntityId> = c.kind.entities().iter().filter_map(|e| g.units_of.get(e)).flatten().copied().collect();
+            let places = !matches!(c.kind, ConstraintKind::Parallel { .. } | ConstraintKind::Perpendicular { .. });
             for w in us.windows(2) {
-                link(&mut g, w[0], w[1]);
+                link(&mut g, w[0], w[1], places);
             }
         }
         let mut held = HashSet::new();
@@ -115,6 +121,30 @@ impl Sketch {
         let g = Arc::new(g);
         self.cache.drag_graph = Some((self.cache.revision, g.clone()));
         g
+    }
+
+    /// The shapes a line of its own is Perpendicular to, held where they lie while its end is dragged: it slides level
+    /// with itself, they neither turn nor stretch, with or without a HORIZONTAL (live2 hm1225-unturned, hm1226-unturned2).
+    pub(crate) fn square_shapes(&mut self, handles: &[(DragHandle, glam::DVec2)]) -> Vec<(DragHandle, glam::DVec2)> {
+        let [(DragHandle::Point(p), _)] = handles else { return Vec::new() };
+        let g = self.drag_graph();
+        let Some(&[line]) = g.units_of.get(p).map(Vec::as_slice) else { return Vec::new() };
+        if !g.loose_lines.iter().any(|(l, _)| *l == line) {
+            return Vec::new();
+        }
+        let square = self.constraints().filter(|c| c.driving).filter_map(|c| match c.kind {
+            ConstraintKind::Perpendicular { a, b } if a == line => Some(b),
+            ConstraintKind::Perpendicular { a, b } if b == line => Some(a),
+            _ => None,
+        });
+        let shapes = walk(&g.placed, &square.collect::<Vec<_>>());
+        if shapes.len() > MAX_UNITS {
+            return Vec::new();
+        }
+        let points: HashSet<EntityId> = shapes.keys().filter_map(|u| self.entity(*u)).filter(|e| !e.external).flat_map(|e| e.point_refs().into_iter().chain((e.kind() == EntityKind::Point).then_some(e.id))).collect();
+        let mut points: Vec<EntityId> = points.into_iter().collect();
+        points.sort();
+        points.into_iter().filter_map(|q| Some((DragHandle::Point(q), self.point(q)?))).collect()
     }
 
     /// The loose lines a drag of `handles` doesn't take hold of, with where they lie.
@@ -444,17 +474,22 @@ impl DragGraph {
 
     /// Units reached from `from` with their distance in relations.
     fn reach(&self, from: &[EntityId]) -> HashMap<EntityId, usize> {
-        let mut dist: HashMap<EntityId, usize> = from.iter().map(|u| (*u, 0)).collect();
-        let mut queue: VecDeque<EntityId> = from.iter().copied().collect();
-        while let Some(u) = queue.pop_front() {
-            let d = dist[&u];
-            for v in self.adj.get(&u).into_iter().flatten() {
-                if !dist.contains_key(v) {
-                    dist.insert(*v, d + 1);
-                    queue.push_back(*v);
-                }
+        walk(&self.adj, from)
+    }
+}
+
+/// Units reached from `from` over `adj` with their distance.
+fn walk(adj: &HashMap<EntityId, Vec<EntityId>>, from: &[EntityId]) -> HashMap<EntityId, usize> {
+    let mut dist: HashMap<EntityId, usize> = from.iter().map(|u| (*u, 0)).collect();
+    let mut queue: VecDeque<EntityId> = from.iter().copied().collect();
+    while let Some(u) = queue.pop_front() {
+        let d = dist[&u];
+        for v in adj.get(&u).into_iter().flatten() {
+            if !dist.contains_key(v) {
+                dist.insert(*v, d + 1);
+                queue.push_back(*v);
             }
         }
-        dist
     }
+    dist
 }
