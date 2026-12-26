@@ -1,6 +1,18 @@
-# design: current state (2026-12-26 18:35 UTC)
+# design: current state (2026-12-26 18:49 UTC)
 
-## STATE 18:35 UTC (wins over everything below)
+## STATE 18:49 UTC (wins over everything below)
+
+- **Lead's order (18:4x)**: 1. measuring + 200 % pictures of the split button and corners, clippy, ui tests, queue by 22:00 for 05:00 if green; send the count left and the crops' paths. 2. heights: only rows, buttons, fields: DONE below. 3. look's three: DONE by look. 4. then the typed-in values, most-seen screens first.
+- **Screens are on main** (`cd9c41bf`); look told in note-design-to-look.txt (18:50). To delete by exact name: vibe2 `~/agents/design-ui`. **Look switch `366f09fc`** is being tested by the queue.
+- **Points 2 and 3 = `1259e3bf07`** (`agent/design-open` = parked/design-open, worktree design-ui): `28e2a18dd5` plus a heights.py that counts items only (no change to the app; the built `ringop` still fits). Waiting: units `design-swop` and `design-opic` on spark (behind core's model test since 18:24), ymini `op1.log` (third in the queue).
+  Then: count of popups against 57 before, crops of op-split and op-menu-hover, Classic compare, full tests (`after.sh`), rebase, land.sh.
+- **Heights**: 106 places were mostly signs, links and pick lists. With NOT_ITEMS in heights.py 12 are left of 2,051 kinds: 6 of mine, all fixed (dialog Close 34, Notes' Apply and Cancel 21, custom table's Done 21, workspace unit groups 23; the new measuring must show it), 6 look's (version graph 44, obsolete tiles 37, a document's name 21, change graph's names 21; in the note).
+- **look's three** (S toolbar in dark, compare slider, mouse table): fixed by look in `68a99a750b` (agent/look-pages), look lands them.
+- **Typed looks = `67bfdc9c00`** (`agent/design-typed` = parked/design-after2, on `1259e3bf07`), NOT compiled. New: `crates/ui/src/quick.rs`, the S toolbar as one part in all three studios (a drawing's wrapped at four a row in the new look; test `the_s_toolbars_tools_stand_five_to_a_row`; Classic's sizes kept: 175x62 test in sketch_ui_tests); vs-title, cm-auto, notes' links on the five sizes. Guard 2,026. ymini2's waiting copy (unit `design-typed`, `dt1.log`) has it up to `ddc3abc334`; sync `git diff --name-only ddc3abc334 HEAD` if it still waits.
+  Meeting look-pages in behaviors.rs `render_mini_toolbar`: keep mine, with look's `form_ground` line dropped (quick_bar fills).
+- Next in the typed values: sketch.rs 89, workspace.rs 63, select_item.rs, drawing_drawprops.rs 44, assembly_view.rs 42; `app/src/ui_script.rs` (32) is no look: a named rule.
+
+## STATE 18:35 UTC (what the part above doesn't change still holds)
 - **Lead's order of ~17:53 (newest)**: Preferences pictures approved. 1. queue the look switch right behind the screens, by 22:00 for the 05:00 cut: DONE. 2. split buttons
   filled whole while their menu is open (arrow half a step darker, outer corners round, inner square), one place in crates/ui. 3. the 57 corner/height lines: fix the real
   ones, build, measure again, send the count left and crops of the worst before/after. 4. the typed-in values left, screen by screen, what a user sees most first.
