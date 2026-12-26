@@ -1,4 +1,4 @@
-# live handoff (2026-12-26 08:49 UTC): RESUME HERE
+# live handoff (2026-12-26 08:55 UTC): RESUME HERE
 
 There is one live agent now (thread name "live (live2)"). This file: what is done today and what comes next. How to run the lanes, the
 rules in force and settled questions: docs/handoff/live2.md. Older text of this file: docs/handoff/archive/live.md.
@@ -16,9 +16,9 @@ After a drag that may do nothing, never send Ctrl+Z blindly. A declined call: sk
 - **REST is stopped since 07:41: a 429 (Retry-After 1 s) after about 170 calls in six scripts within 6 minutes. No REST until the lead allows it again; then at most one script every few minutes.** Not run for it: c433/stepcorner2.js (single edges; nobody waits for it).
 - REST tabs left in the scratch document: "live2 rim t1/t2", "live2 wavy t1/t2" (and one failed "live2 wavy t1"), "live2 stepcorner t2" (8b40d278b7b9a98caf746de5). New scripts on ps-head.js delete their own tab.
 
-## On the lanes (08:49; l24 = /root/live2-scratch/l24, order in c420/L2.q and L4.q, running take in .q.now)
-- **L2:** insert-esc-pending t2 (running), insert-ok-pending t1 t2 (psui 07:37), hm1226-moveface-angles t1, hm1226-nplock t1 (skasm's named position; c433/nplock.py), moveface-angles t2, unturned2 t2, asm-mcdrag t1, asm41-parallel, asm42-pattern-mated-seed, np135-drag-then-add, rp517-chip-x (t1 t2 each), drw-sectend t1, 13 old sketch takes again (hm1225-re-), then t2 of slottiles2, sectend, dragcancel, drw-balloonsel, drw-orddrag5.
-- **L4:** drw-centerdrag t1 (running), hm1226-drw-notesel3 t1, hm1226-pocket-fillets t1, re-sketch-mirror-box-select t1, symdrag t1, linedrag t1, 13 old sketch takes again, then t2 of projnext, orddrag2, raddrag2, orddrag3, orddrag4, datumdrag, edgeback, edgetop.
+## On the lanes (08:56; l24 = /root/live2-scratch/l24, order in c420/L2.q and L4.q, running take in .q.now)
+- **L2:** hm1226-moveface-angles t1 (running), hm1226-nplock t1 (skasm's named position; c433/nplock.py), moveface-angles t2, unturned2 t2, asm-mcdrag t1, asm41-parallel, asm42-pattern-mated-seed, np135-drag-then-add, rp517-chip-x (t1 t2 each), drw-sectend t1, 13 old sketch takes again (hm1225-re-), then t2 of slottiles2, sectend, dragcancel, drw-balloonsel, drw-orddrag5.
+- **L4:** drw-centerdrag t1 (running), hm1226-chmerge, -a, -b t1, hm1226-drw-notesel3 t1, hm1226-pocket-fillets t1, re-sketch-mirror-box-select t1, symdrag t1, linedrag t1, 13 old sketch takes again, then t2 of projnext, orddrag2, raddrag2, orddrag3, orddrag4, datumdrag, edgeback, edgetop.
 - A `burst` drag needs `to` = the press target plus `dpx`; it doesn't know `rel_px` ("drag target not found"; that voided slowplane t1 once).
 - New in the recorder (uip/run.mjs): burst drags take `glide: {from, n, step_ms, wait_ms}` (a timed way onto the press), `nopress`, `cast` (every frame kept in l24/cast).
 - Waiters: `bash c430/wj.sh TAKE...` in the background (a session restart ends them, the lanes go on). A drawing step that reads state costs 16 s.
@@ -27,13 +27,14 @@ After a drag that may do nothing, never send Ctrl+Z blindly. A declined call: sk
 - Two hovers less than 1 px apart don't count as new to live; without a tool Escape doesn't clear a selection, a click on empty does.
 
 ## In the land queue
-hm1226-tieend t1 t2 (8ff20ea0, queued 08:49; then clean.py). cyl80 is on main and cleaned.
+hm1226-tieend t1 t2 and the insert dialog's four (63e1801bba, queued 08:53; then clean.py).
 
 ## Next, in this order (relay read to its end at 08:43; the last requests by others are skasm 07:35 and psui 07:37, both queued)
 0. **The lost click:** done and landed but for dragcancel t2 (then land it and slowsel t1; holdclick's files go).
 0b. **unturned / tied lines:** final, posted 08:49, in behaviours.md. Left: unturned2 t2, compare, land that pair, delete the hm1225-unturned--t1 files by exact name.
 0c. **SKETCH-MIDDLE-BACK-EDGE (skasm; seeds c433/edgeback.py, edgetop.py, reader c433/ebackrd.py TAKE):** both t1 posted (near edge wins, hidden end points count, a disc's centre isn't offered); then both t2, append c433/beh-edgeback.md, land. **Note after its drag (psui 04:21):** note, balloon: not selected (posted 06:3x); geometric tolerance and a note without leader: c433/notesel2.py.
 0e. **Selected after a text drag (psui 04:21):** notesel2 t1 (posted 08:45): note with a leader: not selected; a geometric tolerance pulled by its symbol, unselected: doesn't move, is selected. The plain note wasn't placed, so notesel3 t1 asks it alone, with the tolerance by symbol and value cell; then its t2. notesel2 has no t2: don't land it.
+0f. **core 08:52 (which face takes Distance 1 where two extrudes share the faces):** UI takes hm1226-chmerge, -a, -b t1 first on L4 (c433/chmerge.py; the top face's area: 1110/1170 or 1080/1160 = lost 3 or 1 mm). The faces' ids by REST once it is open: c433/chmerge.js, V=up, up-a, blind (IDS=1: ids only, about 10 calls each) and V=union (about 25; asked core at 08:54 which edge the copy turns about). Never all in one go.
 0d. **Ordinate values (psui 23:57):** posted 05:24: 1:1, snaps level with the other value within 8 px (seed orddrag4, reader `c433/ordtx.py TAKE [away|undone]`); orddrag5 (half zoom): px of screen, posted 06:4x; beh-orddrag.md is ready. projnext, orddrag2 to 4, raddrag2: second takes, behaviours.md, land.
 4. **slottiles2 t2 (skasm 21:55, answered from t1):** confirm the same tiles light, write the rule (relay 22:16) into behaviours.md, land the pair.
 6. **sectend t1:** an end pulled 260 px out stopped 74 px outside the part: the limit; then t2, tell psui.
