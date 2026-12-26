@@ -16391,6 +16391,7 @@ OpOut op_enclose(const OcShapeList& shapes)
   check_all(shapes.items, "enclose input");
   BOPAlgo_MakerVolume mv;
   mv.SetArguments(to_list(shapes.items));
+  mv.SetNonDestructive(true);
   mv.SetIntersect(true);
   mv.SetRunParallel(bop_parallel());
   mv.Perform();
@@ -16904,6 +16905,7 @@ std::unique_ptr<OcShape> section_plane(const OcShape& s, const PlaneF& plane)
 {
   require_non_null(s.shape, "shape");
   BRepAlgoAPI_Section sec(s.shape, to_pln(plane), false);
+  sec.SetNonDestructive(true);
   sec.Approximation(true);
   // (With pcurves OCCT checks each curve's tolerance on them, not by projecting points on a B-spline face, an Extrema
   // grid each: c2-surf-intro's Profile for Tail Fin 300 ms -> 24.)
@@ -16935,7 +16937,11 @@ std::unique_ptr<OcShape> section_caps(const OcShape& s, const PlaneF& plane)
   BRepBuilderAPI_MakeFace mf(pl, u - D, u + D, v - D, v + D);
   if (!mf.IsDone())
     fail_op("could not build section plane face");
-  BRepAlgoAPI_Common com(s.shape, mf.Face());
+  BRepAlgoAPI_Common com; // (not the two-shape constructor: it builds at once)
+  com.SetArguments(to_list({s.shape}));
+  com.SetTools(to_list({mf.Face()}));
+  com.SetNonDestructive(true);
+  com.Build();
   if (com.HasErrors() || !com.IsDone())
     fail_op("section caps failed: " + algo_errors(com));
   return wrap(com.Shape());
@@ -17188,6 +17194,7 @@ bool project_line_along(const TopoDS_Shape& item, const TopoDS_Shape& target, co
   else if (target.ShapeType() != TopAbs_FACE && target.ShapeType() != TopAbs_SHELL && target.ShapeType() != TopAbs_SOLID && target.ShapeType() != TopAbs_COMPSOLID)
     return false;
   BRepAlgoAPI_Section sec(faces, gp_Pln(gp_Ax3(o, n, t)), false);
+  sec.SetNonDestructive(true);
   sec.Approximation(true);
   sec.ComputePCurveOn1(true);
   sec.ComputePCurveOn2(true);
