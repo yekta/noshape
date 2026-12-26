@@ -1039,33 +1039,43 @@ impl PartStudioView {
         if let Some(ed) = &self.sketch {
             ed.model_lines.get_or_init(|| model_straight_edges(&self.display, &ed.frame));
             ed.sketch_lines.get_or_init(|| other_sketch_lines(&self.display, &ed.frame, ed.feature));
+            ed.sketch_rounds.get_or_init(|| other_sketch_rounds(&self.display, &ed.frame, ed.feature));
         }
         let own = matches!(&self.hover, Some(Reference::SketchEntity { sketch, .. }) if Some(*sketch) == self.sketch.as_ref().map(|ed| ed.feature));
-        let lit = self.unhovered_snap(self.hover.as_ref().and_then(|r| self.model_snap_of(r, cursor, vp)), own, cursor, vp).or_else(|| self.unpicked_sketch_line_snap(cursor, vp));
+        let lit = self.unhovered_snap(self.hover.as_ref().and_then(|r| self.model_snap_of(r, cursor, vp)), own, cursor, vp).or_else(|| self.unpicked_sketch_curve_snap(cursor, vp));
         if matches!(lit, Some(ExternalSnap::Vertex { .. } | ExternalSnap::Edge { midpoint: true, .. })) {
             return lit;
         }
         self.centre_snap(cursor, vp).or(lit)
     }
 
-    /// Another shown sketch's line in the plane within a shown curve's reach of the pointer (live arc-reach-1203: 6.75 px)
+    /// Another shown sketch's curve in the plane within a shown curve's reach of the pointer (live arc-reach-1203: 6.75 px)
     /// while no pick covers the pointer yet: on a loaded host the moves come 300 ms apart and each GPU answer after the
     /// next move, so a line crossed on the way never lit (live2 hm1218-parx s161, PARALLEL to Sketch 1's line).
-    fn unpicked_sketch_line_snap(&self, cursor: DVec2, vp: &Viewport) -> Option<ExternalSnap> {
+    fn unpicked_sketch_curve_snap(&self, cursor: DVec2, vp: &Viewport) -> Option<ExternalSnap> {
         if vp.pick_at_pointer_without(&|_| false).is_some() {
             return None;
         }
         let ed = self.sketch.as_ref()?;
         let at = vp.project(ed.frame.to_world(cursor))?;
-        let (r, _) = ed
-            .sketch_lines
-            .get()?
-            .iter()
-            .filter_map(|(r, a, z)| {
-                let (a, z) = (vp.project(ed.frame.to_world(*a))?, vp.project(ed.frame.to_world(*z))?);
-                let t = ((at - a).dot(z - a) / (z - a).length_squared().max(1e-12)).clamp(0.0, 1.0);
-                Some((r, (a + (z - a) * t).distance(at)))
-            })
+        let screen = |q: DVec2| vp.project(ed.frame.to_world(q));
+        let off = |a: DVec2, z: DVec2| {
+            let t = ((at - a).dot(z - a) / (z - a).length_squared().max(1e-12)).clamp(0.0, 1.0);
+            (a + (z - a) * t).distance(at)
+        };
+        let lines = ed.sketch_lines.get()?.iter().filter_map(|(r, a, z)| Some((r, off(screen(*a)?, screen(*z)?))));
+        let rounds = ed.sketch_rounds.get()?.iter().filter_map(|(r, pts)| {
+            let mut last = screen(*pts.first()?)?;
+            let mut near = f64::INFINITY;
+            for q in &pts[1..] {
+                let next = screen(*q)?;
+                near = near.min(off(last, next));
+                last = next;
+            }
+            Some((r, near))
+        });
+        let (r, _) = lines
+            .chain(rounds)
             .filter(|&(_, d)| d <= 6.75)
             .min_by(|x, y| x.1.total_cmp(&y.1))?;
         self.model_snap_of(r, cursor, vp)
@@ -9882,24 +9892,35 @@ fn model_straight_edges(display: &noshape_model::display::StudioDisplay, frame: 
     out
 }
 
-/// The other shown sketches' straight lines lying in `frame`'s plane, in the sketch, by reference and ends.
-fn other_sketch_lines(display: &noshape_model::display::StudioDisplay, frame: &PlaneFrame, own: FeatureId) -> Vec<(Reference, DVec2, DVec2)> {
+/// The other shown sketches' curves lying in `frame`'s plane, in the sketch, by reference.
+fn other_sketch_curves(display: &noshape_model::display::StudioDisplay, frame: &PlaneFrame, own: FeatureId) -> Vec<(Reference, Vec<DVec2>)> {
     let mut out = Vec::new();
     for s in display.sketches.iter().filter(|s| s.feature != own && !s.hidden) {
         for c in s.curves.iter().filter(|c| !c.handle && c.points.len() >= 2) {
             let w: Vec<DVec3> = c.points.iter().map(|v| DVec3::new(v[0] as f64, v[1] as f64, v[2] as f64)).collect();
-            if !w.iter().all(|p| (frame.to_world(frame.to_local(*p)) - *p).length() < 1e-6) {
-                continue;
-            }
-            let q: Vec<DVec2> = w.iter().map(|p| frame.to_local(*p)).collect();
-            let (a, z) = (q[0], q[q.len() - 1]);
-            let Some(dir) = (z - a).try_normalize() else { continue };
-            if q.iter().all(|p| (*p - a).perp_dot(dir).abs() <= (z - a).length() * 1e-6) {
-                out.push((Reference::SketchEntity { sketch: s.feature, entity: c.entity }, a, z));
+            if w.iter().all(|p| (frame.to_world(frame.to_local(*p)) - *p).length() < 1e-6) {
+                out.push((Reference::SketchEntity { sketch: s.feature, entity: c.entity }, w.iter().map(|p| frame.to_local(*p)).collect()));
             }
         }
     }
     out
+}
+
+/// The ends of a curve drawn straight through `q`.
+fn straight_ends(q: &[DVec2]) -> Option<(DVec2, DVec2)> {
+    let (a, z) = (*q.first()?, *q.last()?);
+    let dir = (z - a).try_normalize()?;
+    q.iter().all(|p| (*p - a).perp_dot(dir).abs() <= (z - a).length() * 1e-6).then_some((a, z))
+}
+
+/// The other shown sketches' straight lines in the plane, by reference and ends.
+fn other_sketch_lines(display: &noshape_model::display::StudioDisplay, frame: &PlaneFrame, own: FeatureId) -> Vec<(Reference, DVec2, DVec2)> {
+    other_sketch_curves(display, frame, own).into_iter().filter_map(|(r, q)| straight_ends(&q).map(|(a, z)| (r, a, z))).collect()
+}
+
+/// The other shown sketches' curves in the plane that aren't straight.
+fn other_sketch_rounds(display: &noshape_model::display::StudioDisplay, frame: &PlaneFrame, own: FeatureId) -> Vec<(Reference, Vec<DVec2>)> {
+    other_sketch_curves(display, frame, own).into_iter().filter(|(_, q)| straight_ends(q).is_none()).collect()
 }
 
 /// A lone selected point's glyph row centre, from the point, given the pointer's offset from it (screen px, y down): ~38.5 px

@@ -3865,6 +3865,21 @@ fn a_circles_radius_where_two_circles_touch_goes_on_the_one_not_round_its_centre
     let u = (c2 - c).normalize();
     assert_eq!(on(cx, c + u * (r - wpp)), Some(second), "where they touch: on the second");
     assert_eq!(on(cx, c - u * (r + 0.5 * wpp)), None, "away from the second: nothing");
+    // The same by place alone, before any pick covers the pointer (the test window has no GPU).
+    let by_place = |cx: &mut TestAppContext, at: DVec2| {
+        let p = on_screen(cx, &view, at);
+        cx.update_window(window, |_, w, cx| {
+            view.update(cx, |v, cx| {
+                let vp = v.viewport.clone();
+                vp.update(cx, |vp, _| vp.place_pointer(p));
+                v.on_viewport_event(&vp, &ViewportEvent::PointerMove { position: p, modifiers: Modifiers::default() }, w, cx);
+                v.sketch.as_ref().and_then(|ed| ed.inference.as_ref().map(|i| i.kind))
+            })
+        })
+        .unwrap()
+    };
+    assert_eq!(by_place(cx, c + u * (r - wpp)), Some(noshape_sketch::InferenceKind::Tangent), "by place, where they touch");
+    assert_eq!(by_place(cx, c - u * (r + 0.5 * wpp)), None, "by place, away from the second");
 }
 
 /// Live tc583-circle-rim-past-line-end s36: a circle's centre 6.5 px right of another sketch's circle's quadrant and 0.7 px

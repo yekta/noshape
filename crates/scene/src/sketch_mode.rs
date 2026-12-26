@@ -1059,6 +1059,8 @@ pub struct SketchEditor {
     pub model_lines: std::sync::OnceLock<Vec<(noshape_model::reference::Reference, DVec2, DVec2)>>,
     /// The other shown sketches' straight lines in the sketch's plane, as [`Self::model_lines`] (the view fills it).
     pub sketch_lines: std::sync::OnceLock<Vec<(noshape_model::reference::Reference, DVec2, DVec2)>>,
+    /// The other shown sketches' curves that aren't straight, in the sketch's plane, as the points they are drawn through.
+    pub sketch_rounds: std::sync::OnceLock<Vec<(noshape_model::reference::Reference, Vec<DVec2>)>>,
     /// The model's vertices in the sketch's plane (the view fills it once a sketch is open; one behind a part snaps too).
     pub model_vertices: std::sync::OnceLock<Vec<(noshape_model::reference::Reference, DVec2)>>,
     pub selection: Vec<EntityId>,
@@ -2324,6 +2326,7 @@ impl SketchEditor {
             model_centres: std::sync::OnceLock::new(),
             model_lines: std::sync::OnceLock::new(),
             sketch_lines: std::sync::OnceLock::new(),
+            sketch_rounds: std::sync::OnceLock::new(),
             model_vertices: std::sync::OnceLock::new(),
             selection: Vec::new(),
             selected_pattern: None,
