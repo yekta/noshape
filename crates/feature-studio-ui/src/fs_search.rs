@@ -314,7 +314,7 @@ impl FsSearchPane {
                     .id(SharedString::from(format!("fss-g{gi}")))
                     .h(noshape_ui::item_height(28.))
                     .px(px(if noshape_ui::floating() { noshape_ui::t().row.side + noshape_ui::t().space.sm } else { 8. }))
-                    .gap(noshape_ui::room(6.))
+                    .gap(px(noshape_ui::icon_gap(6.)))
                     .flex_none()
                     .cursor_pointer()
                     .border_t_1()

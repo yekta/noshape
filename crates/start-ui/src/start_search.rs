@@ -611,7 +611,7 @@ impl Render for AdvancedSearch {
             .child(
                 h_flex()
                     .p(noshape_ui::room(10.))
-                    .gap(noshape_ui::room(3.))
+                    .gap(px(if noshape_ui::floating() { noshape_ui::t().space.sm } else { 3. }))
                     // Live: the search help page (here the guide's Documents section).
                     .child(div().id("adv-help").map(|d| crate::ui_script::mark(d, || "button:Advanced search help".into())).cursor_pointer().opacity(noshape_ui::muted(0.6)).child(crate::assets::icon("help", 20., cx)).on_click(|_, _, cx| noshape_app_core::help::open("Documents", cx)))
                     .child(div().flex_1())

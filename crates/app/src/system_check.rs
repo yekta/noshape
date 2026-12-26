@@ -96,7 +96,7 @@ impl Render for SystemCheckPage {
                 .text_size(noshape_ui::text_step(14.))
                 .line_height(px(21.))
                 .child(div().w(px(150.)).flex_none().font_weight(FontWeight::SEMIBOLD).child(k))
-                .child(v_flex().flex_1().min_w_0().child(v).children(warn.map(|w| h_flex().items_start().gap(noshape_ui::room(6.)).text_color(pal.text_muted).child(div().flex_none().pt(noshape_ui::room(2.)).child(crate::assets::icon("warning", 16., cx))).child(div().flex_1().min_w_0().child(w)))))
+                .child(v_flex().flex_1().min_w_0().child(v).children(warn.map(|w| h_flex().items_start().gap(px(noshape_ui::icon_gap(6.))).text_color(pal.text_muted).child(div().flex_none().pt(noshape_ui::room(2.)).child(crate::assets::icon("warning", 16., cx))).child(div().flex_1().min_w_0().child(w)))))
         };
         let gib = |b: u64| format!("{:.1} GB", b as f64 / GB as f64);
         let software = self.adapter.as_deref().is_some_and(si::is_software_adapter);

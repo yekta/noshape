@@ -969,7 +969,7 @@ impl StartView {
         let pal = p();
         let items = self.frame_selection_items();
         let view = cx.entity();
-        let heading = |label: String| h_flex().h(px(32.)).gap(noshape_ui::room(8.)).text_size(noshape_ui::text_step(17.33)).font_weight(FontWeight::SEMIBOLD).text_color(pal.text).map(noshape_ui::page_section_name).child(crate::ui::fold_arrow(true, os::glyph(os::GLYPH_CHEVRON_DOWN, 12., pal.text))).child(label);
+        let heading = |label: String| h_flex().h(px(32.)).gap(px(noshape_ui::icon_gap(8.))).text_size(noshape_ui::text_step(17.33)).font_weight(FontWeight::SEMIBOLD).text_color(pal.text).map(noshape_ui::page_section_name).child(crate::ui::fold_arrow(true, os::glyph(os::GLYPH_CHEVRON_DOWN, 12., pal.text))).child(label);
         // Only the rows in sight are built (2,000 selected took ~15 ms of layout a frame); the others are one spacer.
         let sel_row_h = f32::from(noshape_ui::md(36.));
         let built = rows_of(self.sel_clip.get(), 100., sel_row_h);
@@ -1011,7 +1011,7 @@ impl StartView {
             list.push(spacer(skipped));
         }
         let rows = v_flex().mt(noshape_ui::room(6.)).border_1().border_color(rgb(0xcccccc)).rounded(noshape_ui::corner(0.)).map(noshape_ui::page_frame).children(list);
-        let button = |id: &'static str| h_flex().id(id).debug_selector(move || id.into()).h(px(32.)).px(noshape_ui::room(10.)).gap(noshape_ui::room(6.)).rounded(px(noshape_ui::t().radius.control)).border_1().border_color(rgb(0xaaaaaa)).bg(rgb(0xffffff)).map(noshape_ui::pane_button).cursor_pointer().text_size(noshape_ui::text_step(14.)).text_color(pal.text).map(move |d| crate::ui_script::mark(d, move || format!("button:{}", if id == "sel-trash" { "Trash" } else { "Deselect all" })));
+        let button = |id: &'static str| h_flex().id(id).debug_selector(move || id.into()).h(px(32.)).px(noshape_ui::room(10.)).gap(px(noshape_ui::icon_gap(6.))).rounded(px(noshape_ui::t().radius.control)).border_1().border_color(rgb(0xaaaaaa)).bg(rgb(0xffffff)).map(noshape_ui::pane_button).cursor_pointer().text_size(noshape_ui::text_step(14.)).text_color(pal.text).map(move |d| crate::ui_script::mark(d, move || format!("button:{}", if id == "sel-trash" { "Trash" } else { "Deselect all" })));
         let (v1, v2) = (view.clone(), view.clone());
         let docs: Vec<PathBuf> = items.iter().filter(|i| !i.2).map(|i| i.0.clone()).collect();
         v_flex()
@@ -2330,7 +2330,7 @@ impl StartView {
                         .child(
                             h_flex()
                                 .id("details-labels-toggle")
-                                .gap(noshape_ui::room(6.))
+                                .gap(px(noshape_ui::icon_gap(6.)))
                                 .cursor_pointer()
                                 .map(noshape_ui::start_panel_heading)
                                 .child(os::glyph(if self.details_labels_open { os::GLYPH_EXPANDED } else { os::GLYPH_COLLAPSED }, 10., pal.text))
@@ -2517,7 +2517,7 @@ impl StartView {
                         let show = (!r.changes.is_empty()).then(|| {
                             h_flex()
                                 .id(SharedString::from(format!("vh-changes-{i}")))
-                                .gap(noshape_ui::room(3.))
+                                .gap(px(noshape_ui::icon_gap(3.)))
                                 .cursor_pointer()
                                 .child(os::glyph(if open { os::GLYPH_EXPANDED } else { os::GLYPH_COLLAPSED }, 10., pal.text_muted))
                                 .child(if open { "Hide changes…" } else { "Show changes…" })
@@ -2567,7 +2567,7 @@ impl StartView {
                 })))
                 // The legend (live documents/116, as the document's panel).
                 .child({
-                    let legend = |icon: &'static str, label: &'static str, faint: bool, cx: &mut Context<Self>| h_flex().gap(noshape_ui::room(4.)).text_size(noshape_ui::text_step(14.)).font_weight(FontWeight::SEMIBOLD).text_color(if faint { pal.text_faint } else { pal.text }).child(crate::assets::icon(icon, 20., cx)).child(label);
+                    let legend = |icon: &'static str, label: &'static str, faint: bool, cx: &mut Context<Self>| h_flex().gap(px(noshape_ui::icon_gap(4.))).text_size(noshape_ui::text_step(14.)).font_weight(FontWeight::SEMIBOLD).text_color(if faint { pal.text_faint } else { pal.text }).child(crate::assets::icon(icon, 20., cx)).child(label);
                     v_flex()
                         .flex_none()
                         .items_center()
@@ -3888,7 +3888,7 @@ impl StartView {
             .relative()
             .h(px(28.))
             .px(noshape_ui::room(7.))
-            .gap(noshape_ui::room(4.))
+            .gap(px(noshape_ui::icon_gap(4.)))
             .rounded(noshape_ui::sm_corner(3.5))
             .cursor_pointer()
             .hover(|d| d.bg(rgb(0xeaeaea)))
@@ -4736,7 +4736,7 @@ impl Render for DocsDrag {
                 .debug_selector(|| "docs-drag-ghost".into())
                 .h(px(48.))
                 .px(noshape_ui::room(18.))
-                .gap(noshape_ui::room(10.))
+                .gap(px(noshape_ui::icon_gap(10.)))
                 .rounded_full()
                 .bg(rgb(0xb2ddf6))
                 .shadow_md()
@@ -5349,7 +5349,7 @@ impl LabelPick {
                 h_flex()
                     .h(noshape_ui::sm(24.))
                     .px(noshape_ui::room(6.))
-                    .gap(noshape_ui::room(4.))
+                    .gap(px(noshape_ui::icon_gap(4.)))
                     .rounded(noshape_ui::sm_corner(noshape_ui::t().radius.control))
                     .bg(rgb(0xe9eef2))
                     .text_size(noshape_ui::text_step(13.33))

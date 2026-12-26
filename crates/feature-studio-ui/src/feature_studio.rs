@@ -1081,7 +1081,7 @@ impl FeatureStudioView {
                             h_flex()
                                 .h(px(20.))
                                 .px(noshape_ui::room(4.))
-                                .gap(noshape_ui::room(4.))
+                                .gap(px(noshape_ui::icon_gap(4.)))
                                 .child(crate::assets::icon("regen-timer", 14., cx))
                                 .child(div().text_size(noshape_ui::text_step(12.)).text_color(ink).child(total.clone()))
                                 .when(self.badge_hover, |d| d.child(div().text_size(noshape_ui::text_step(12.)).text_color(ink).whitespace_nowrap().child(long.trim_start_matches(&total).to_string()))),
@@ -1284,7 +1284,7 @@ impl FeatureStudioView {
         let below = ed.range_to_bounds(&entry.range).map_or(at.y + px(14.), |b| b.bottom());
         let tip = h_flex()
             .debug_selector(|| "fs-squiggle-tip".into())
-            .gap(noshape_ui::room(4.))
+            .gap(px(noshape_ui::icon_gap(4.)))
             .py(noshape_ui::room(3.))
             .px(noshape_ui::room(4.))
             .bg(rgb(0xf5f5f5))
