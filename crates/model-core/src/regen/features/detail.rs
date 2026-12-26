@@ -198,7 +198,7 @@ fn concave_rounds_first(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &sup
 }
 
 /// Those of `edges` with an angle between their two faces: neither a cylinder's seam nor a smooth edge.
-fn sharp_edges(shape: &k::Shape, edges: &[usize]) -> Vec<k::Shape> {
+pub(super) fn sharp_edges(shape: &k::Shape, edges: &[usize]) -> Vec<k::Shape> {
     let Some(links) = TangentLinks::new(shape) else { return vec![] };
     edges.iter().filter(|&&e| links.convexity(e) != 0).filter_map(|&e| links.edges.get(e).cloned()).collect()
 }
