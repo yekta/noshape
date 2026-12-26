@@ -2521,6 +2521,23 @@ impl Sketch {
     /// Constraint states come from the last analysis if the sketch structure
     /// has not changed since.
     pub fn drag(&mut self, handles: &[(DragHandle, DVec2)]) -> SolveReport {
+        let lines = self.lines_only_turned(handles);
+        let before = (!lines.is_empty()).then(|| self.clone());
+        let report = self.drag_keeping_arcs(handles);
+        let back = self.leave_unturned_lines(lines);
+        // Once more with them held where they stay: on the way they turned, the rest gave way to that too.
+        let Some(mut again) = before.filter(|_| !back.is_empty() && report.is_solved()) else { return report };
+        let held: Vec<_> = handles.iter().copied().chain(back).collect();
+        let report_again = again.drag_keeping_arcs(&held);
+        if !report_again.is_solved() {
+            return report;
+        }
+        *self = again;
+        report_again
+    }
+
+    /// The drag at once, or in steps where an arc would turn over.
+    fn drag_keeping_arcs(&mut self, handles: &[(DragHandle, DVec2)]) -> SolveReport {
         let smooth = self.smooth_arc_joints();
         if smooth.is_empty() {
             return self.drag_at_once(handles);

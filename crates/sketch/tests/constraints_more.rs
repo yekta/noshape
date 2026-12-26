@@ -473,6 +473,24 @@ fn a_drag_keeps_a_redundant_dimension_over_defining() {
     assert_eq!(r.conflicting(), &[dia], "{r:?}");
 }
 
+/// Live sk31-busy-drag-free-rect s46: a level line's end dragged up leaves the free line perpendicular to it as it was.
+#[test]
+fn a_dragged_level_line_leaves_the_free_line_perpendicular_to_it() {
+    let mut sk = Sketch::new();
+    let level = sk.add_line(v(5.1552, 5.0663), v(25.0649, 5.0663));
+    let other = sk.add_line(v(16.5322, 7.0217), v(16.5322, 13.0657));
+    sk.add_constraint(ConstraintKind::Horizontal { a: level, b: None }).unwrap();
+    sk.add_constraint(ConstraintKind::Perpendicular { a: level, b: other }).unwrap();
+    sk.solve();
+    let ends = |sk: &Sketch, l| sk.endpoints(l).map(|(a, b)| (sk.point(a).unwrap(), sk.point(b).unwrap())).unwrap();
+    let was = ends(&sk, other);
+    let p = sk.endpoints(level).unwrap().0;
+    assert!(sk.drag(&[(DragHandle::Point(p), v(8.1772, 9.1549))]).is_solved());
+    let ((a, b), now) = (ends(&sk, level), ends(&sk, other));
+    assert!((a - v(8.1772, 9.1549)).length() < 1e-6 && (b - v(25.0649, 9.1549)).length() < 1e-6, "{a:?} {b:?}");
+    assert!((now.0 - was.0).length() < 1e-9 && (now.1 - was.1).length() < 1e-9, "{now:?}");
+}
+
 #[test]
 fn circle_drag_changes_radius_and_drag_respects_dims() {
     let mut sk = Sketch::new();

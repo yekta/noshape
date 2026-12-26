@@ -4,7 +4,7 @@
 //! `Sketch::drag_weights` kept the centre instead).
 
 use crate::constraints::ConstraintKind;
-use crate::entities::EntityKind;
+use crate::entities::{EntityKind, Geometry};
 use crate::ids::EntityId;
 use crate::sketch::Sketch;
 use crate::solver::{run, solve_held, DragHandle, DragTarget, SolveOptions, SolveReport};
@@ -25,6 +25,8 @@ pub(crate) struct DragGraph {
     units_of: HashMap<EntityId, Vec<EntityId>>,
     adj: HashMap<EntityId, Vec<EntityId>>,
     comp_size: HashMap<EntityId, usize>,
+    /// Lines the rest only turns: ends of their own, tied by nothing but Parallel, Perpendicular, Horizontal or Vertical.
+    loose_lines: Vec<(EntityId, [EntityId; 2])>,
 }
 
 /// See [`Sketch::level_middles`]: the level pair, held along `axis`, and where the line's ends are along it.
@@ -81,6 +83,24 @@ impl Sketch {
                 link(&mut g, w[0], w[1]);
             }
         }
+        let mut held = HashSet::new();
+        let mut turned = HashSet::new();
+        for c in self.constraints().filter(|c| c.driving) {
+            match c.kind {
+                ConstraintKind::Parallel { a, b } | ConstraintKind::Perpendicular { a, b } => turned.extend([a, b]),
+                ConstraintKind::Horizontal { b: None, .. } | ConstraintKind::Vertical { b: None, .. } => {}
+                _ => held.extend(c.kind.entities()),
+            }
+        }
+        g.loose_lines = self
+            .entities()
+            .filter(|e| !e.external && turned.contains(&e.id) && !held.contains(&e.id))
+            .filter_map(|e| match e.geometry {
+                Geometry::Line { start, end } => Some((e.id, [start, end])),
+                _ => None,
+            })
+            .filter(|(_, ends)| ends.iter().all(|p| !held.contains(p) && g.units_of.get(p).is_some_and(|us| us.len() == 1)))
+            .collect();
         let units: Vec<EntityId> = g.units_of.values().flatten().copied().collect();
         for u in units {
             if g.comp_size.contains_key(&u) {
@@ -95,6 +115,35 @@ impl Sketch {
         let g = Arc::new(g);
         self.cache.drag_graph = Some((self.cache.revision, g.clone()));
         g
+    }
+
+    /// The loose lines a drag of `handles` doesn't take hold of, with where they lie.
+    pub(crate) fn lines_only_turned(&mut self, handles: &[(DragHandle, glam::DVec2)]) -> Vec<([EntityId; 2], [glam::DVec2; 2])> {
+        let graph = self.drag_graph();
+        let taken = |id: EntityId| handles.iter().any(|(h, _)| matches!(h, DragHandle::Point(q) | DragHandle::Entity { id: q, .. } if *q == id));
+        let loose = graph.loose_lines.iter().filter(|(line, ends)| !taken(*line) && !ends.iter().any(|p| taken(*p)));
+        loose.filter_map(|(_, ends)| Some((*ends, [self.point(ends[0])?, self.point(ends[1])?]))).collect()
+    }
+
+    /// A loose line that ends the drag as it was turned before it hasn't moved at all (live sk31-busy-drag-free-rect s46:
+    /// the line perpendicular to the level one dragged; the solve's way there stretched it by a sixth). The ends put back, each with its place.
+    pub(crate) fn leave_unturned_lines(&mut self, lines: Vec<([EntityId; 2], [glam::DVec2; 2])>) -> Vec<(DragHandle, glam::DVec2)> {
+        let mut back = Vec::new();
+        for (ends, was) in lines {
+            let (Some(a), Some(b)) = (self.point(ends[0]), self.point(ends[1])) else { continue };
+            let (now, before) = (b - a, was[1] - was[0]);
+            if now.perp_dot(before).abs() > 1e-9 * now.length() * before.length() || now.dot(before) <= 0.0 {
+                continue;
+            }
+            let moved = a.distance(was[0]).max(b.distance(was[1])) > 1e-12;
+            for (p, at) in ends.into_iter().zip(was) {
+                let _ = self.set_point(p, at);
+                if moved {
+                    back.push((DragHandle::Point(p), at));
+                }
+            }
+        }
+        back
     }
 
     /// When the dimension hold can't bring the dragged geometry to the
