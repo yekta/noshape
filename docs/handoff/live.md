@@ -1,4 +1,4 @@
-# live handoff (2026-12-25 04:49 UTC): RESUME HERE
+# live handoff (2026-12-25 07:09 UTC): RESUME HERE
 
 There is one live agent now (thread name "live (live2)"). This file: what is done today and what comes next. How to run the lanes, the
 rules in force and settled questions: docs/handoff/live2.md. Older text of this file: docs/handoff/archive/live.md.
@@ -9,9 +9,9 @@ Read sectcut t2 and projplace t2, then the Tag take and its second. All lanes bu
 Tabs: delete only a tab my own void take created and named in its file. Kept in the REST scratch document: "live2 corners t1", "live2 corners t2" (never delete), "live2 L corner ...", "live2 uvflat ...", "live2 floor t1/t2", "live2 tilt try/t1 to t6", "live2 wide round t1/t2", "live2 blade t1/t2", "live2 narrow rims t1/t2". In L4's document "start hole-plate Copy 1" (e20ed0eebb3f1ecaaa7a1625) and perhaps "Part 1 Drawing 1 (4)" are left: the drawing can't be told from the four that stay.
 After a drag that may do nothing, never send Ctrl+Z blindly. A declined call: skip that one action, name it, carry on. Queue finished takes to land as they come.
 
-## On the lanes (04:50; l24 = /root/live2-scratch/l24, order in c420/L2.q and L4.q, running take in .q.now)
-- **L2:** hm1226-unturned2 t1 (running), hm1226-drw-balloonsel t1, slowface t2, edgebox2 t1 t2, levelpull t2, breakdrag t2, asm-mcdrag t1, six old assembly takes again (two each, ASM-TAKES-1223), sectend t1, 13 old sketch takes again (hm1225-re-OLDNAME--t1), slottiles2 t2, sectend t2, dragcancel t2, unturned2 t2, balloonsel t2.
-- **L4:** orddrag4 t1 (running), hm1226-edgeback t1, hm1226-drw-notesel t1, corner-glyph / -inside / -cha t2, centerdrag t1, re-sketch-mirror-box-select t1, symdrag t1, linedrag t1, 13 old sketch takes again, then the second takes of projnext, orddrag2, raddrag2, orddrag3, orddrag4, datumdrag, notesel. edgeback t2 is to be queued once t1 is read.
+## On the lanes (07:10; l24 = /root/live2-scratch/l24, order in c420/L2.q and L4.q, running take in .q.now)
+- **L2:** edgebox2 t2 (running), levelpull t2, breakdrag t2, asm-mcdrag t1, six old assembly takes again (two each, ASM-TAKES-1223), sectend t1, 13 old sketch takes again (hm1225-re-OLDNAME--t1), slottiles2 t2, sectend t2, dragcancel t2, hm1226-unturned2 t2, balloonsel t2, orddrag5 t2.
+- **L4:** corner-glyph t2 (done or running), corner-inside / -cha t2, hm1226-drw-notesel2 t1, centerdrag t1, re-sketch-mirror-box-select t1, symdrag t1, linedrag t1, 13 old sketch takes again, then the second takes of projnext, orddrag2, raddrag2, orddrag3, orddrag4, datumdrag, edgeback, edgetop, notesel2.
 - A `burst` drag needs `to` = the press target plus `dpx`; it doesn't know `rel_px` ("drag target not found"; that voided slowplane t1 once).
 - New in the recorder (uip/run.mjs): burst drags take `glide: {from, n, step_ms, wait_ms}` (a timed way onto the press), `nopress`, `cast` (every frame kept in l24/cast).
 - Waiters: `bash c430/wj.sh TAKE...` in the background (a session restart ends them, the lanes go on). A drawing step that reads state costs 16 s.
@@ -23,18 +23,19 @@ After a drag that may do nothing, never send Ctrl+Z blindly. A declined call: sk
 Nothing. aeae07fabe (remembered Hole for the hole callout takes) is on main.
 
 ## Next, in this order (lead 04:4x; relay read to line 3995, the last request by others is psui 04:21)
-0. **The lost click:** slowplane, longclick, slowcreep are done (on main, rule in behaviours.md, told). Left: slowface t2, dragcancel t2, land them and slowsel t1; holdclick's files go.
+0. **The lost click:** done and landed but for dragcancel t2 (then land it and slowsel t1; holdclick's files go).
 0b. **unturned (skasm 02:30, posted from t1):** nothing tied to a level L1 moves; without HORIZONTAL the Perpendicular ones stay too, only Parallel turns. t1 drew no rectangle in its free part (the button showed the last tool), so hm1226-unturned2 (key g) t1 and t2 are the pair to land; `c433/unsum.py TAKE`.
-0c. **SKETCH-MIDDLE-BACK-EDGE (skasm, lead 04:4x; seed c433/edgeback.py, reader c433/ebackrd.py TAKE):** which of two edges behind each other lights and is taken: the plate's back edge runs on 20 mm further, so its middle and right end lie elsewhere; the measured z tells front (5) from back (0). **Note still selected after its drag (psui 04:21; c433/notesel.py):** compare the -plain, -picked and -away pictures by script.
-0d. **Ordinate values (psui 23:57):** pulled value's middle goes to 3 px above the pointer, the row with it; orddrag4 t1 says what a small pull snaps to (`c433/ordread.py TAKE placed`); then beh-orddrag.md's placeholder. projnext, orddrag2, raddrag2: second takes, behaviours.md, land.
+0c. **SKETCH-MIDDLE-BACK-EDGE (skasm; seeds c433/edgeback.py, edgetop.py, reader c433/ebackrd.py TAKE):** both t1 posted (near edge wins, hidden end points count, a disc's centre isn't offered); then both t2, append c433/beh-edgeback.md, land. **Note after its drag (psui 04:21):** note, balloon: not selected (posted 06:3x); geometric tolerance and a note without leader: c433/notesel2.py.
+0d. **Ordinate values (psui 23:57):** posted 05:24: 1:1, snaps level with the other value within 8 px (seed orddrag4, reader `c433/ordtx.py TAKE [away|undone]`); orddrag5 (half zoom): px of screen, posted 06:4x; beh-orddrag.md is ready. projnext, orddrag2 to 4, raddrag2: second takes, behaviours.md, land.
 0e. **CORNER-INSIDE:** answered (with Show constraints on, the coincidence's tile covers 4 to 7 px inside the corner); second takes, then c433/beh-corner.md, land corner-glyph and corner-cha, of corner-inside only t2.
 1. **levelpull (skasm 21:52, seed c433/levelpull.py, reader c433/lpread.py, pictures c433/ltrace.py):** the tied line slides along its own direction, its far end stays, all slopes, plumb and lone point (c433/beh-levelpull.md). Open: in t1 the second pull went 29 px for a pointer's 22, the third (down) dropped on y = 0 and the lines went down with it; two void tries didn't do that. t2 decides.
-2. **edgebox2 (skasm 21:54, seed c433/edgebox2.py):** what is lit and what the click takes, 3 to 7 px inside the edges x = 0 and y = 0, with Dimension and without a tool. First look (edgebox t1, posted 22:50): between 5.1 and 5.6 px.
+2. **edgebox2 (skasm 21:54):** posted 07:1x: 5 whole pixels, an 11 px box. After t2: the text at the end of c433/beh-edgeback.md into behaviours.md, land, delete hm1225-edgebox--t1 by exact name.
 4. **slottiles2 t2 (skasm 21:55, answered from t1):** confirm the same tiles light, write the rule (relay 22:16) into behaviours.md, land the pair.
 5. **breakdrag:** compare t2, tell psui, append c433/beh-breakdrag.md to behaviours.md, land.
 6. **sectend t1:** an end pulled 260 px out stopped 74 px outside the part: the limit; then t2, tell psui.
 7. **The hm1225-re- takes:** recmp.py; where the new one agrees with the old, tell skasm "confirmed"; where not, queue --t2 and land the new pair.
 8. **mcdrag, datumdrag, centerdrag, symdrag, linedrag:** read t1, queue t2. **ASM-TAKES-1223:** land the new pairs where the old one is wrong, say so in the ticket.
+9. **Named position of a subassembly (skasm 05:26, rare, last; one take):** an instance locked to a named position, that position renamed / deleted / changed in the subassembly's tab: the instance's menu, the lock, where the parts stand.
 - Offered, not asked for: core the words of FILLET-FACE-FOOT-LOOP case (b)'s error; skasm distances under 7.4 px inside an ellipse. bool, qa, design: nothing open.
 
 ## Answered since 21:50 (relay, behaviours.md; two takes alike each)
