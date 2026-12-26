@@ -19,6 +19,7 @@
 // from it.
 
 #include "internal.hpp"
+#include <utility>
 #include <atomic>
 #include <exception>
 #include <chrono>
@@ -2870,6 +2871,9 @@ constexpr uint64_t SLAB_WORK = 4500000;
 // The offset sheets' work bound (op_shell_solid_unbudgeted), over all threads: a hose cup's 2.5 mm, the most of those
 // that build, takes 2.3 M steps.
 constexpr uint64_t SHEET_WORK = 8000000;
+// Theirs before the slabs, for an outward wall past its opening: those that build take up to 211,000 steps (a box with
+// filleted edges and holes); a sprocket's teeth, twice this and more, end in no body.
+constexpr uint64_t RIM_WORK = 450000;
 
 // While one lives a time budget running on this thread waits `more` seconds longer, and what the work took isn't on it.
 struct OwnTime
@@ -16602,6 +16606,32 @@ bool hollow_a_wall_deep(const TopoDS_Shape& solid, const ShapeIMap& removed, con
   return any;
 }
 
+// The space around a part within a box well clear of a wall of `t` round it: its walls inward from the part's faces are
+// the part's walls outward. The box's own faces join `removed`.
+TopoDS_Shape space_around(const TopoDS_Shape& part, double t, std::vector<TopoDS_Shape>& removed)
+{
+  Bnd_Box b;
+  BRepBndLib::Add(part, b, false);
+  int shells = 0;
+  for (TopExp_Explorer x(part, TopAbs_SHELL); x.More(); x.Next())
+    ++shells;
+  if (b.IsVoid() || shells != 1)
+    return TopoDS_Shape();
+  const gp_Pnt lo = b.CornerMin(), hi = b.CornerMax();
+  // A slanted face's sheet is a rectangle in its own axes, whose corners reach past the part by up to its size.
+  const double clear = 12 * t + lo.Distance(hi);
+  const gp_XYZ out(clear, clear, clear);
+  const TopoDS_Solid box = BRepPrimAPI_MakeBox(gp_Pnt(lo.XYZ() - out), gp_Pnt(hi.XYZ() + out)).Solid();
+  const BRep_Builder bld;
+  TopoDS_Solid       r;
+  bld.MakeSolid(r);
+  bld.Add(r, BRepClass3d::OuterShell(box));
+  for (TopExp_Explorer x(box, TopAbs_FACE); x.More(); x.Next())
+    removed.push_back(x.Current());
+  bld.Add(r, TopExp_Explorer(part, TopAbs_SHELL).Current().Reversed());
+  return r;
+}
+
 OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, double thickness, bool outward,
                                 uint8_t method)
 {
@@ -16754,6 +16784,15 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
       b                                = Built();
       tolerances.put_back();
     }
+    // (A sheet run on past its neighbours' offsets: today's ways instead.)
+    if (ok && outward && std::strcmp(what, "sheets") == 0 && sticks_out(base, removed, b.result, thickness))
+    {
+      if (dbg)
+        std::fprintf(stderr, "shell: %s left a wall that sticks out\n", what);
+      ok = from_sheets = from_unjoined = false;
+      b                                = Built();
+      tolerances.put_back();
+    }
     // (Nothing hollowed: the part back whole, or less a sliver elsewhere, motor-mount-jack at 2 mm, its walls thinner than two of the Shell's.
     // Never where 0.1% of it went: cli-chamfer-hang-pre's Shell 3 is closed in live too, its walls thinner behind shallow recesses.)
     if (ok && !outward && !removed.empty() && !opens_somewhere(base, removed_set, b.result, thickness) && volume_of(b.result) > 0.999 * volume_of(base) &&
@@ -16779,15 +16818,27 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
   // (The faces' offset sheets: where an offset folds or a tube is free-form before the ways that lose
   // such a face, else after them all; without the sheets that bound no cavity as soon as that may help.)
   SheetTries sheets_left;
+  // (Outward only by a face its neighbour runs into smoothly, a filleted edge's: the wall ends in a flat rim from that edge
+  // out, past the opening (live: a box's bottom edges filleted, 7001.2182 mm3), where the slabs cut it off. Before them,
+  // and once: where the sheets can't, the slabs' body stays.)
+  bool       rims_tried   = false;
+  const bool past_opening = outward && method == 0 && !removed.empty() && opens_smoothly(base, removed);
   const auto by_sheets = [&](SheetTry which) {
+    if (outward && method != 5 && (!past_opening || which != SheetTry::Late || std::exchange(rims_tried, true)))
+      return false;
     std::vector<std::pair<TopoDS_Shape, TopoDS_Shape>> from;
     std::string                                        why;
     // (Bounded by its steps, the same on any machine: a free-form tube's Shell takes 11 s on a Mac, over the budget's 30
     // on a slow one, main's CI on Windows; its time is its own, 300 s only a hang guard.)
-    const ScopedWork work(SHEET_WORK, true);
+    const ScopedWork work(outward && method != 5 ? RIM_WORK : SHEET_WORK, true);
     const OwnTime    own(300);
-    const bool       ok = !outward && !removed.empty() && shell_by_sheets(base, removed, thickness, b.result, b.history, from, why, which, sheets_left);
-    if (work.w.hit)
+    // (Outward the walls inward of the space around the part.)
+    std::vector<TopoDS_Shape> open = removed;
+    const TopoDS_Shape        in   = outward && !removed.empty() ? space_around(base, thickness, open) : base;
+    const bool                ok   = !removed.empty() && !in.IsNull() && shell_by_sheets(in, open, thickness, b.result, b.history, from, why, which, sheets_left);
+    if (outward)
+      sheets_left = {}; // (what comes after them is as without them)
+    else if (work.w.hit)
       sheets_left = {false, false, {}};
     t_last_sheet_work += work.w.used;
     if (dbg)
@@ -16810,6 +16861,7 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
                     // 0-7 ms.)
                     (method == 0 && !std::getenv("NOSHAPE_SHELL_NO_QUADRICS") && timed("quadrics", [&] { return quadrics_tried = true, by_quadrics(base, removed, thickness, sign, b); })) ||
                     (method == 0 && timed("sheets", [&] { return by_sheets(SheetTry::Folding); })) ||
+                    (past_opening && timed("sheets", [&] { return by_sheets(SheetTry::Late); })) ||
                     (!simple && nothing_left(3500000)) ||
                     ((method == 0 || method == 1) && (offset_ok || method == 1) && timed("offset", [&] { return by_offset(base, removed, thickness, sign, b); })) ||
                     ((method == 0 || method == 3) && !std::getenv("NOSHAPE_SHELL_NO_PLANES") && timed("planes", [&] {
