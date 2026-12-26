@@ -375,7 +375,7 @@ impl PreferencesView {
             units: cx.new(|_| crate::units_prefs::UnitsPrefsView::new()),
             decimal: cx.new(|_| crate::units_prefs::DecimalPrefsView::default()),
             language: cx.new(|_| crate::prefs_general::LanguagePrefsView::default()),
-            theming: cx.new(|cx| crate::theming::ThemingPrefsView::new(cx)),
+            theming: cx.new(crate::theming::ThemingPrefsView::new),
             env_profile: cx.new(|_| crate::prefs_general::EnvProfilePrefsView::default()),
             labs: cx.new(|_| crate::prefs_general::LabsPrefsView),
             updates: cx.new(|_| crate::prefs_general::UpdatesPrefsView),

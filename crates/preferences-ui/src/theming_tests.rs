@@ -1,6 +1,7 @@
 //! Preferences › Theming in open windows. The look is the process's, so each test runs in one of its own.
 
 use super::*;
+use core::prelude::v1::test;
 use crate::preferences_hooks::{Hooks, register};
 use gpui_kit::{AnyWindowHandle, Modifiers, TestAppContext, VisualTestContext};
 use noshape_scene::{palette, view_look};

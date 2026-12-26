@@ -19,7 +19,7 @@ Preferences > Theming chooses the look: New, Classic, or a theme of your own. A 
 - **Numbers** are points (at 200 % two pixels each), or a sum of keys and numbers: `\"radius.md + 4\"`. They can't be negative; text is 6 to 64,
   a weight 100 to 900, an opacity 0 to 1.
 - **Shadows** are lists of layers: `[{ y = 1, blur = 2, color = \"black / 8%\" }]`, each with `x`, `y`, `blur`, `spread` and `color`. `[]` is none.
-- **Fonts** are lists of families, `[\"Inter\"]`: the first counts, and must be installed.
+- **Fonts** are lists of families, `[\"Inter\"]`: the first one that is installed counts.
 - Pick distances, hover delays and where a drag starts are behaviour, not look: no theme changes them.
 
 An example:
