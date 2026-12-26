@@ -1688,7 +1688,9 @@ fn foot_canals(ev: &mut EvalCtx, bi: usize, edges: &[usize], radius: f64) -> FRe
         return Ok(false);
     }
     let shapes = edges.iter().map(|&e| body.shape.sub_shape(ShapeType::Edge, e)).collect::<Result<Vec<_>, _>>()?;
+    eprintln!("foot canals: folded");
     let res = k::fillet(&body.shape, &shapes, radius)?;
+    eprintln!("foot canals: {} faces, valid {}", res.shape.count(ShapeType::Face), res.shape.is_valid());
     let names = body.shape_names();
     let face_names = ev.name_result(&[&names], &res.history, &res.shape, &BTreeMap::new(), Some(&blend_role));
     let Some((shape, face_names)) = super::blend_section::canal_corners(&res.shape, &face_names, radius)? else { return Ok(false) };

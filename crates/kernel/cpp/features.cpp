@@ -19739,6 +19739,45 @@ std::unique_ptr<OcShape> make_face_on_own_curves(const OcShape& on, const OcShap
 
 // reface_on (build.cpp) unchecked, a copy: the caller checks the shape it goes on to make (a V corner's body,
 // c2-impeller-loft's Fillet 29: each check of the whole part took a tenth of it).
+std::unique_ptr<OcShape> faces_wound_right(const OcShape& in)
+{
+  require_non_null(in.shape, "shape");
+  BRep_Builder    B;
+  TopoDS_Compound out;
+  B.MakeCompound(out);
+  TopoDS_Shape last;
+  for (TopExp_Explorer so(in.shape, TopAbs_SOLID); so.More(); so.Next())
+  {
+    TopoDS_Solid solid;
+    B.MakeSolid(solid);
+    for (TopExp_Explorer sh(so.Current(), TopAbs_SHELL); sh.More(); sh.Next())
+    {
+      TopoDS_Shell shell;
+      B.MakeShell(shell);
+      for (TopExp_Explorer x(sh.Current(), TopAbs_FACE); x.More(); x.Next())
+      {
+        TopoDS_Face  f = TopoDS::Face(x.Current());
+        GProp_GProps g;
+        BRepGProp::SurfaceProperties(f, g, 1e-6);
+        if (g.Mass() < 0)
+        {
+          const TopAbs_Orientation turned = TopAbs::Reverse(f.Orientation());
+          TopoDS_Face              n      = TopoDS::Face(f.EmptyCopied().Oriented(TopAbs_FORWARD));
+          for (TopoDS_Iterator w(f.Oriented(TopAbs_FORWARD)); w.More(); w.Next())
+            B.Add(n, w.Value().Reversed());
+          f = TopoDS::Face(n.Oriented(turned));
+        }
+        B.Add(shell, f);
+      }
+      shell.Closed(BRep_Tool::IsClosed(shell));
+      B.Add(solid, shell);
+    }
+    B.Add(out, solid);
+    last = solid;
+  }
+  return wrap(out.NbChildren() == 1 ? last : TopoDS_Shape(out));
+}
+
 std::unique_ptr<OcShape> reface_on_unchecked(const OcShape& in, uint32_t index, const OcShape& on)
 {
   BRepBuilderAPI_Copy cp(in.shape, true, false);
