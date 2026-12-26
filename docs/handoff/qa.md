@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-26 01:45)
+# QA handoff (agent qa; current state only, updated 2026-12-26 02:03)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,32 +7,17 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (12-26 01:45 UTC)
+## RESUME HERE (12-26 02:03 UTC)
 
-**THE 05:00 CUT. At 03:30 send the lead: red, unchecked (one line each), and the ONE commit to cut.** Timer qa-alarm-0320 reminds. Two candidates (both are my local merges, never pushed; refs in this repo):
-| | what it is | cut it when |
-|---|---|---|
-| **A: main** | trial **45ed2e2c8b** (refs/qa/trial0126) = main 54ba93835d + core-stand (on main since as 9fd0f130e1) + bool d85c5a4b + core-chainv 1c67282d + psui's arrow fix 4c6c9b74 | core's checks clean by 03:30 and all four are on main. First `bin/samekern.sh 45ed2e2c <main>`: must say SAME; else rerun what differs. Look at what else landed (look-panels, 776dfea9, skasm-next, look-notes are queued: interface) |
-| **B: branch** | trial **5f8c9be372** (refs/qa/branch0126) = f2ccdcfb6e + bool's three commits (d85c5a4b on top) + 4c6c9b74 | A isn't clean or not through. The lead makes the branch. Counts as covered once Mac against Linux of d85c5a4b is through (the corpora are), and arrow presses and drawing takes too |
-- If f2ccdcfb weren't good either: 89fd1dede8 with the same fixes. **6220c584 is out** (it has psui's faulty jump fix 7c6a4d8094, also in all later main; mended by 4c6c9b74).
+**GO sent at 02:02 for v0.4.116 = e69cb64671 (release/v0.4.116).** It is f2ccdcfb6e + bool's three commits + psui's arrow fix 4c6c9b74 + the version and the notes; the lead tags once CI (run 51879845904) is green. Main (core-stand, core-chainv, skasm b9, the icons) is not in it and gets its checks for the next cut.
+- **Clean:** Mac against Linux 191 documents, corpora and private documents same as v0.4.115, 0 Ok to Error, Shell picks, fillets, times (all on d85c5a4b / 4b11d03b, the same part-making code); arrows 40 of 40 lit, 36 of 40 arriving; sectline2, sectiondrag, detail3 match live (app 5f8c9be3 = the release's code).
+- **Known misses, no hold:** DRW-SECTMID-CLICK (psui, new since 0f18f2f7; v0.4.115 worse), boxout-ps from s34 (v0.4.115 from s16), edgemid2 t1's tooltip.
+- **Not checked on that commit, the lead knows:** Classic part 3 (playing on spark in the ticket of 01:44, alert by qa-cut5b, read with classicread.py), tooltip films, 35 newer takes (qa-b7rest, queued on spark, suites/main1224/5f8c9be3-b7all.txt).
 
-**B makes parts exactly as d85c5a4b (samekern SAME). Done on d85c5a4b, against v0.4.115, all clean:** 1,688 Shell picks 0 worse, 0 other bodies (8 over 120 s on the busy Mac: 52 to 115 s of CPU, as v0.4.115, tmp-em/slow8cpu-*.txt; the lead settled them); 12 timing rows; 4,288 features 0 slower, 253 documents 0 Ok to Error; private documents the same; corpora 196 documents, 4,580 features, 0 Ok to Error; network folder 7 of 7; hat15 against 0.4.43 as before.
-**Shell.cpp and the Boolean are the same in A**, so the Shell picks count there too; core changed io.cpp, blend_section.rs, cusp_blend.rs, detail.rs.
-
-**Runs under way (all systemd units here, results in files, alerts in /tmp/lead/qa-alerts, read up to line 3192):**
-| unit | proves | result |
-|---|---|---|
-| qa-mac-d85c5a4b | B: Mac against Linux (ymini's queue) | alert "MACDIFF d85c5a4b"; compat/mac |
-| qa-clis-trial | A's Mac CLI, first on ymini after skasm-edgemid's run (pid 692 there, about 02:00), slotq 1798248290.57724; Linux CLI done 01:40 | compat/abmac-build-45ed2e2c8b.log |
-| qa-fil-trial (bin/trialfil.sh) | A: core's fillet picks (candfil.sh), then the 43 picks, on ymini2 | compat/refix-45ed2e2c-*.txt; known: 2 on c2-rib-wrap, linear-rail and neg972 other bodies as on 4b11d03b |
-| qa-mac-trial | A: rows, feature times, Mac against Linux | compat/featspeed/45ed2e2c.txt |
-| qa-priv-trial | A: private documents | compat/45ed2e2c-priv.txt |
-| qa-compat-trial (bin/compat-ready.sh = compat-check.sh with the finished CLI) | A: all corpora, vibe2's slot, nice 19, 4 lanes (6 once bool's fix is on main) | compat/45ed2e2c.txt, -status.jsonl |
-| qa-sparkbuild | B's app on spark (cargo build pid 3320595, started 01:43). **If it fails tell the lead before queuing another** | spark ~/keep/qa/apps/main5f8c9be3 |
-| qa-triadcand | the arrow presses on that app, by itself | compat/triad-main5f8c9be3.txt |
-| spark slot ticket 1798233830918056355.1069986 (loopplay.sh, first in line; the lead checks at 02:15 that it started), watched by qa-cut5b | B: psui's drawing takes and newer takes + section line loop, then Classic part 3 (rest2.list, 98 takes with all drawing ones) | suites/main1224/5f8c9be3-b7.txt, compat/5f8c9be3-drawloop.txt, suites/oldlook/5f8c9be3-rest2.txt |
-- **okerr.py** finds no 0.4.115 column in compat/rel-0.4.115-status.jsonl; each candidate's own status file holds both sides: compare those, feature lists by position (names repeat: "Instructions").
-- **Order for core's checks if time is short (lead):** fillet picks and Ok to Error, then times, then corpora. On spark: app, drawing takes and arrow presses must be through; Classic part 3 may stay open.
+**Waiting for the release (units, alerts in /tmp/lead/qa-alerts, read up to line 3197):** qa-rel0116 (install and update 0.4.115 to 0.4.116 on three systems from release.yml's run, then the new baseline on vibe2: compat/rel-0.4.116-install.log), qa-upd116 (update from 0.4.114), qa-drwexp116 (drawing exports), qa-relopen116 (bin/relopenrel.sh: a part and drawing saved by 0.4.115 opened and drawn, Linux and macOS; Windows' update check only reopens an empty document). Tell the lead when all four are in.
+- compat/cut-defer and compat/verdict-early hold the cut timers back tonight: **remove cut-defer before the 15:45 timer.**
+- The five runs for main's trial 45ed2e2c were stopped on the lead's word at 01:50; its Linux CLI is on vibe2 (~/keep/qa/clis/45ed2e2c).
+- compat/rel-0.4.115-status.jsonl holds v0.4.115's own column now (194 documents; hat15 kept its old one). macpicks/reuse.txt = d85c5a4b.
 - **Arrow presses** (`bin/triadcheck.sh <app on spark>`, 40 + 40 real presses): once lit 40 of 40 or red (first repeat on an idle spark); right after arriving at least 21 of 40, which is v0.4.115 (all 20 jumps right, 19 of 20 glides miss; ticket TRIAD-PRESS-BEFORE-LIT). psui wants the numbers too, and sends the sha once 4c6c9b74 is on main.
 - **Classic, main f69f5635 against v0.4.115:** part 1 no change (18 of 18 plane clicks), part 2: 14 pictures off by 1 to 4 pixels (hole callout reads as live; CLASSIC-BRANCH-ICON-PIXEL). The lead: don't hold. `python3 bin/classicread.py <part> oldlook-<sha8>` tells real changes from what varies in one version.
 - **Tooltips:** load, not code, accepted. On the candidate 6 films each against 89fd1dede8, here, nothing else on vibe: `bin/tipab.sh <old app> <new app> 6 <name>` as a unit.
