@@ -27,7 +27,7 @@ type Entry = Option<(String, Option<&'static str>, bool, Set)>;
 const SPACINGS: [f64; 5] = [1.0, 1.5, 2.0, 2.5, 3.0];
 
 /// Note symbols (live: Insert symbol, one column, in this order).
-const SYMBOLS: [&str; 15] = ["°", "Ø", "℄", "⌵", "↧", "⌴", "□", "⌒", "⌓", "±", "Ⓤ", "Ⓘ", "✟", "✝", "▷"];
+pub const SYMBOLS: [&str; 15] = ["°", "Ø", "℄", "⌵", "↧", "⌴", "□", "⌒", "⌓", "±", "Ⓤ", "Ⓘ", "✟", "✝", "▷"];
 
 /// The `{key|format}` property token ending right at byte offset `at` (live:
 /// Text format / Date time format apply just after an inserted property).

@@ -22,7 +22,7 @@ use noshape_model::drawing::{AnnotationKind, GdtExtra, GdtLeader};
 pub use noshape_scene::drawing_tools::GDT_TYPES;
 
 /// The symbol palette (glyph, tooltip) in Onshape's order.
-const PALETTE: [(&str, &str); 28] = [
+pub const PALETTE: [(&str, &str); 28] = [
     ("Ø", "Specify diameter"),
     ("SØ", "Spherical diameter"),
     ("SR", "Spherical radius"),

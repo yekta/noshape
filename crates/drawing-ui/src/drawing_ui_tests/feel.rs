@@ -2225,6 +2225,15 @@ fn a_break_line_follows_the_pointer_and_two_clicks_break_the_view_at_once(cx: &m
     });
 }
 
+/// Every symbol the drawing dialogs offer is drawn on the sheet, not as a missing glyph's box; the app's symbol font is
+/// made from the same glyphs (GDT-SYMBOL-FONT).
+#[test]
+fn every_symbol_offered_has_a_glyph() {
+    use noshape_model::drawing::font::{fill_supported, has_glyph};
+    let offered = crate::drawing_gdt::PALETTE.iter().map(|s| s.0).chain(crate::drawing_gdt::GDT_TYPES.iter().map(|s| s.0)).chain(crate::drawing_callout::SYMBOLS.iter().map(|s| s.0)).chain(crate::drawing_note::SYMBOLS).chain(crate::drawing_palette::SYMBOLS);
+    let missing: String = offered.flat_map(str::chars).filter(|c| !has_glyph(*c) && !fill_supported(&c.to_string())).collect();
+    assert_eq!(missing, "");
+}
 
 /// Live hm1225-drw-breakdrag (two takes): one of a break's lines dragged moves alone. Held, only its orange ghost goes with
 /// the pointer; let go, the view is narrower or wider by the pull round its middle, the gap as wide as before, nothing

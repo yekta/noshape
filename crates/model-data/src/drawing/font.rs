@@ -141,6 +141,15 @@ const GLYPHS: &[(char, f64, &str)] = &[
     ('Ⓟ', 8.0, "@4,4.5,4,4,0,360;2.6,2 2.6,7 4.4,7 @4.4,5.9,1.1,1.1,90,-90 2.6,4.8"),
     ('Ⓕ', 8.0, "@4,4.5,4,4,0,360;5.6,7 2.6,7 2.6,2;2.6,4.6 5,4.6"),
     ('Ⓣ', 8.0, "@4,4.5,4,4,0,360;2.2,7 5.8,7;4,7 4,2"),
+    ('Ⓤ', 8.0, "@4,4.5,4,4,0,360;2.2,7 2.2,3.6 @4,3.6,1.8,1.6,180,360 5.8,7"),
+    ('Ⓘ', 8.0, "@4,4.5,4,4,0,360;2.9,7 5.1,7;4,7 4,2;2.9,2 5.1,2"),
+    ('▷', 7.0, "0,1 0,8 7,4.5 0,1"),
+    ('↔', 9.0, "0,4.5 9,4.5;2,6.5 0,4.5 2,2.5;7,6.5 9,4.5 7,2.5"),
+    ('⟷', 12.0, "0,4.5 12,4.5;2,6.5 0,4.5 2,2.5;10,6.5 12,4.5 10,2.5"),
+    ('⟼', 12.0, "0,4.5 12,4.5;0,6.5 0,2.5;10,6.5 12,4.5 10,2.5"),
+    ('▢', 7.0, "1.5,8 @5.5,6.5,1.5,1.5,90,0 @5.5,2.5,1.5,1.5,0,-90 @1.5,2.5,1.5,1.5,270,180 @1.5,6.5,1.5,1.5,180,90"),
+    ('✝', 5.0, "2.5,0 2.5,10;0,6.8 5,6.8"),
+    ('✟', 5.6, "2,0 3.6,0 3.6,6 5.6,6 5.6,7.6 3.6,7.6 3.6,10 2,10 2,7.6 0,7.6 0,6 2,6 2,0"),
     // Counterbore, countersink and depth take Drawing Symbols Sans' wider advances, the stroke centred in them
     // (live hole-types-plate-drawing 11-26: callout boxes 32.25 / 33.19 / 25.09 mm at 0.12 in).
     ('⌴', 21.5, "7.25,8 7.25,2 14.25,2 14.25,8"),
@@ -207,6 +216,12 @@ fn fallback() -> &'static Glyph {
 fn glyph(c: char) -> &'static Glyph {
     let g = glyphs();
     g.get(&c).or_else(|| c.to_uppercase().next().and_then(|u| g.get(&u))).unwrap_or_else(fallback)
+}
+
+/// Whether the stroke font draws `c` itself, not as a missing glyph's box.
+pub fn has_glyph(c: char) -> bool {
+    let g = glyphs();
+    g.contains_key(&c) || c.to_uppercase().next().is_some_and(|u| g.contains_key(&u))
 }
 
 /// The drawing's default font (Onshape: "Noto Sans ( Note )").

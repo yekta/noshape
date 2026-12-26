@@ -31,7 +31,7 @@ const ITEM: &str = "{bom.item}";
 const SIZES: [(u8, &str); 6] = [(0, "Tight Fit"), (1, "1 Character"), (2, "2 Characters"), (3, "3 Characters"), (4, "4 Characters"), (5, "5 Characters")];
 
 /// Insert symbol choices.
-const SYMBOLS: [(&str, &str); 10] = [("Ø", "Diameter"), ("°", "Degree"), ("±", "Plus/minus"), ("⌴", "Counterbore"), ("⌵", "Countersink"), ("↧", "Depth"), ("□", "Square"), ("⌒", "Arc length"), ("∠", "Angle"), ("℄", "Centerline")];
+pub const SYMBOLS: [(&str, &str); 10] = [("Ø", "Diameter"), ("°", "Degree"), ("±", "Plus/minus"), ("⌴", "Counterbore"), ("⌵", "Countersink"), ("↧", "Depth"), ("□", "Square"), ("⌒", "Arc length"), ("∠", "Angle"), ("℄", "Centerline")];
 
 /// A select choice of the dialog: label, checked, what it sets.
 type StyleChoice = (String, bool, std::rc::Rc<dyn Fn(&mut CalloutStyle)>);

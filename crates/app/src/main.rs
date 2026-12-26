@@ -106,6 +106,8 @@ fn load_fonts(cx: &mut App) {
         // Measure values (Onshape's `.measurement-value`: Inconsolata 14 px / 600).
         std::borrow::Cow::Borrowed(include_bytes!("../assets/fonts/Inconsolata-Regular.ttf")),
         std::borrow::Cow::Borrowed(include_bytes!("../assets/fonts/Inconsolata-Bold.ttf")),
+        // Tolerance, hole and note symbols, for systems without a symbol font (tools/fonts/make-symbol-font.py).
+        std::borrow::Cow::Borrowed(include_bytes!("../assets/fonts/NoshapeSymbols.ttf")),
     ];
     if let Err(e) = cx.text_system().add_fonts(fonts) {
         log::warn!("could not load the UI font: {e:#}");
