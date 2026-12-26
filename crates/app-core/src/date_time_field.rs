@@ -332,6 +332,7 @@ impl Render for DateTimeField {
             .track_focus(&self.focus)
             .relative()
             .size_full()
+            .map(noshape_ui::field_inside)
             .when(invalid, |d| d.bg(gpui_kit::rgb(0xfde7e9)))
             .on_key_down(cx.listener(Self::on_key))
             // A click elsewhere (a greyed button too) takes the keyboard away, as a browser's input loses it
