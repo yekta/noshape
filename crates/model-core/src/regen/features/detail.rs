@@ -2569,6 +2569,13 @@ pub fn distance_one_faces(ev: &EvalCtx, body: &crate::regen::context::Body, edge
         .map(|&e| body.shape.sub_shape(ShapeType::Edge, e).and_then(|s| s.edge_info()).map(|i| [i.start, i.end]))
         .collect::<Result<_, _>>()?;
     let touch = |i: usize, j: usize| ends[i].iter().any(|p| ends[j].iter().any(|q| p.distance(*q) < 1e-7));
+    if std::env::var_os("NOSHAPE_DIST_DEBUG").is_some() { // TEMP
+        for (i, f) in faces.iter().enumerate() {
+            for &g in f {
+                eprintln!("distance one: edge {i} {:?} face {g} key {:?} {:?} merged {:#?}", ends[i], key(g).0, key(g).1, ev.ctx.bodies.merged_into(&body.faces[g]));
+            }
+        }
+    }
     let first = |i: usize| if key(faces[i][0]) <= key(faces[i][1]) { 0 } else { 1 };
     let mut side: Vec<Option<usize>> = vec![None; edges.len()];
     let mut order: Vec<usize> = (0..edges.len()).collect();

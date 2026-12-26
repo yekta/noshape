@@ -597,6 +597,22 @@ impl Bodies {
         }
         chain
     }
+    /// The names of the faces merged into the face named `n`, through chained merges.
+    pub fn merged_into(&self, n: &Name) -> Vec<Name> {
+        let mut found: Vec<Name> = Vec::new();
+        let mut at = 0;
+        let mut into = n.clone();
+        loop {
+            for (from, _) in self.merges.iter().filter(|(_, to)| *to == into) {
+                if from != n && !found.contains(from) {
+                    found.push(from.clone());
+                }
+            }
+            let Some(next) = found.get(at) else { return found };
+            into = next.clone();
+            at += 1;
+        }
+    }
     /// (a face's name, the feature whose face was merged into it) for every merged face, through chained merges.
     pub fn merged_faces(&self) -> Vec<(TopoName, FeatureId)> {
         let next: HashMap<&TopoName, &TopoName> = self.merges.iter().map(|(a, b)| (&**a, &**b)).collect();
