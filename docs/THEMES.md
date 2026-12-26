@@ -1461,6 +1461,7 @@ Hovered, on a selected edge.
 | `view3d.plane.selected` | Laid over the fill of a selected plane. | `#ffc862 / 77%` |  |
 | `view3d.plane.selected-text` | The selected plane's name, on that fill. | `#4a3200` |  |
 | `view3d.plane.picked` | The same for a plane picked in an open dialog's field. | `#fad082 / 40%` |  |
+| `view3d.plane.name-inset` | The room between a plane's edges and its name, px. | `8` |  |
 | `view3d.plane.corner` | The corners' radius, a share of the shorter side; 0: square corners. | `0.015` |  |
 | `view3d.plane.width` | The border's width in px. | `1.25` |  |
 | `view3d.plane.handle` | What resizes a selected plane, at its corners: at rest, under the pointer, and the rim round it. | `accent.fill` |  |
@@ -1676,14 +1677,16 @@ The light on parts, in shares of a part's own colour.
 | Key | What it does | Light | Dark |
 |---|---|---|---|
 | `view3d.light.soft` | How much of this light shows; 0: one plain light. | `1` |  |
-| `view3d.light.sky` | From above. | `0.56` | `0.52` |
-| `view3d.light.ground` | Thrown back from below. | `0.54` | `0.3` |
-| `view3d.light.key` | The main light. | `0.44` | `0.42` |
-| `view3d.light.wrap` | How far the key light reaches round a part. | `0.3` | `0.25` |
-| `view3d.light.fill` | The light that softens the shadows. | `0.22` | `0.06` |
-| `view3d.light.rim` | Rim width. | `0.1` | `0.2` |
+| `view3d.light.sky` | From above. | `0.6` | `0.5` |
+| `view3d.light.ground` | Thrown back from below. | `0.58` | `0.35` |
+| `view3d.light.key` | The main light. | `0.45` | `0.48` |
+| `view3d.light.wrap` | How far the key light reaches round a part. | `0.2` | `0.12` |
+| `view3d.light.fill` | The light that softens the shadows. | `0.12` |  |
+| `view3d.light.rim` | Rim width. | `0.1` | `0.16` |
 | `view3d.light.gloss` | How much of the preferences' specular light shines, so that a pale part doesn't burn out to white. | `0.3` |  |
-| `view3d.light.shadow` | The parts' shadow on the ground. | `0.34` | `0.5` |
+| `view3d.light.shadow` | The parts' shadow on the ground. | `0.26` | `0.45` |
+| `view3d.light.contact` | How much darker it is where a part touches the ground. | `0.42` | `0.6` |
+| `view3d.light.pool` | How much lighter the ground is round the parts, so that their shadow shows on a dark one. | `0` | `0.07` |
 
 ### view3d.section
 
