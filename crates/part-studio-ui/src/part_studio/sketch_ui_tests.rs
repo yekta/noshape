@@ -849,6 +849,34 @@ fn a_circle_pastes_into_another_sketch_under_the_pointer(cx: &mut TestAppContext
     assert_eq!(constraints, 0, "no constraint added");
 }
 
+/// Live2 hm1225-slowsel, -slowplane (40 of 40): a still press on the Top plane's square is a long one; beside the square
+/// (73 mm out and 77, of 75) or with the planes hidden it isn't.
+#[gpui::test]
+fn a_still_press_is_a_long_one_only_over_a_planes_square(cx: &mut TestAppContext) {
+    let (window, view) = sketch_with(cx, "sk-hold-square", Tool::Select);
+    for (k, hidden, held) in [(0.97, false, true), (1.03, false, false), (0.97, true, false), (0.97, false, true)] {
+        let at = cx.update(|cx| {
+            let v = view.read(cx);
+            let top = v.display.planes.iter().find(|p| p.frame.normal.z.abs() > 0.9).expect("the Top plane");
+            let on = top.center + DVec2::new(top.half_width * k, top.half_height * 0.2);
+            v.viewport.read(cx).project(top.frame.to_world(on)).expect("in front of the camera")
+        });
+        let hold = cx
+            .update_window(window, |_, w, cx| {
+                view.update(cx, |v, cx| {
+                    std::sync::Arc::make_mut(&mut v.display).planes.iter_mut().for_each(|p| p.hidden = hidden);
+                    let vp = v.viewport.clone();
+                    v.on_viewport_event(&vp, &ViewportEvent::ToolDown { position: at, modifiers: Modifiers::default(), click_count: 1 }, w, cx);
+                    let hold = v.sketch.as_ref().is_some_and(|ed| ed.hold.is_some());
+                    v.on_viewport_event(&vp, &ViewportEvent::ToolUp { position: at, modifiers: Modifiers::default() }, w, cx);
+                    hold
+                })
+            })
+            .unwrap();
+        assert_eq!(hold, held, "{k} of the way to the square's edge, planes hidden: {hidden}");
+    }
+}
+
 /// Live2 hm1218-parx s157-s161 on a loaded host (qa, green cfb784d3af): Sketch 1's line crossed on the way with the
 /// moves 300 ms apart and no GPU answer before the next move still wakes, and a line drawn along it takes PARALLEL.
 /// (No pick covers the pointer here: the test window has no GPU.)

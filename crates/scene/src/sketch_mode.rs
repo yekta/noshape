@@ -902,9 +902,8 @@ pub enum PickList {
     Regions,
 }
 
-/// The next click does nothing: after a box or a glyph's drag begun as a long press ([`PressHold`]), wherever it lands
-/// (49 of 50 recorded; after any other it acts, 42 of 42). After a drag that moved geometry it acts: live
-/// drops a few, by no rule (live2 hm1225-draghold, -draghold2: 42 of 49 act).
+/// The next click does nothing: after a box, a glyph's drag or a drag of geometry begun as a long press ([`PressHold`]) over
+/// a plane's square, wherever it lands; after any other it acts (live2 hm1225-boxhold2, -holdstart, -draghold, -slowsel).
 #[derive(Clone, Debug, PartialEq)]
 pub enum BoxClick {
     Any,
@@ -8666,9 +8665,9 @@ impl SketchEditor {
                 // let go level with the Origin, HORIZONTAL added, the derivatives as drawn).
                 let spline_ends = data.sketch.loose_fit_spline_ends(handle);
                 // A drag that moved nothing swallows the next click (live2 hm1223-defbox s185, t1 = t2).
-                if drag_origin.as_ref().is_some_and(|o| o.entities().eq(data.sketch.entities())) {
-                    self.after_box = Some(BoxClick::Any);
-                }
+                // One that began as a long press too (live2 hm1225-holdstart, -slowsel, -slowplane).
+                let still = drag_origin.as_ref().is_some_and(|o| o.entities().eq(data.sketch.entities()));
+                self.after_box = if still { Some(BoxClick::Any) } else { self.click_after_long_press() };
                 // A point the drag couldn't move takes nothing from where the pointer let go (live drag16-sk-arc-center:
                 // a semicircle's centre held on its ends' midpoint, dragged off the axis: no HORIZONTAL added).
                 let stuck = |id: EntityId| drag_origin.as_ref().and_then(|o| o.point(id)).zip(data.sketch.point(id)).is_some_and(|(a, b)| a.distance(b) < self.world_per_px * 0.5);
@@ -28475,23 +28474,30 @@ mod tests {
         }
     }
 
-    /// Live2 hm1225-draghold (42 of 49 cells): the click after a geometry drag acts, on another entity or empty space,
-    /// with something selected or nothing.
+    /// Live2 hm1225-draghold, -holdstart, -slowsel: the click after a geometry drag acts, on another entity or empty space,
+    /// with something selected or nothing, unless the drag began as a long press; then it is lost and the next one acts.
     #[test]
-    fn the_click_after_a_geometry_drag_acts() {
+    fn the_click_after_a_geometry_drag_acts_unless_it_began_as_a_long_press() {
         let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
-        for (selected, on_circle) in [(true, false), (true, true), (false, true)] {
+        for (selected, on_circle, long) in [(true, false, false), (true, true, false), (false, true, false), (true, false, true), (true, true, true), (false, true, true)] {
             let (mut ed, mut d) = editor(Tool::Select);
             let line = d.sketch.add_line(mm(-20.0, 0.0), mm(20.0, 0.0));
             let circle = d.sketch.add_circle(mm(0.0, 40.0), 0.005);
             if selected {
                 ed.selection.push(line);
             }
+            ed.hold = if long { held_press(0.0) } else { None };
             drag(&mut ed, &mut d, mm(10.0, 0.0), mm(10.0, 4.0));
+            ed.hold = None;
             assert!((d.sketch.point(d.sketch.endpoints(line).unwrap().0).unwrap() - mm(-20.0, 0.0)).length() > 1e-3, "the line moved");
             let at = if on_circle { mm(5.0, 40.0) } else { mm(-40.0, -40.0) };
+            let before = ed.selection.clone();
             click(&mut ed, &mut d, at);
-            assert_eq!(ed.selection.contains(&circle), on_circle, "{selected}");
+            if long {
+                assert_eq!(ed.selection, before, "{selected} {on_circle}: lost");
+                click(&mut ed, &mut d, at);
+            }
+            assert_eq!(ed.selection.contains(&circle), on_circle, "{selected} {long}");
             assert!(on_circle || ed.selection.is_empty());
         }
     }

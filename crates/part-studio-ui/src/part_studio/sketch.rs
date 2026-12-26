@@ -2389,9 +2389,14 @@ impl PartStudioView {
             ed.screen_map = sketch_screen_map(vp.read(cx), ed);
         }
         let now = vp.read(cx).now();
+        // (Beside every shown plane's square a still press holds nothing: live2 hm1225-slowsel, -slowplane, 40 of 40.)
+        let over_plane = matches!(ev, ViewportEvent::ToolDown { position, .. } if {
+            let (o, d) = vp.read(cx).ray(pointer_pixel_point(*position));
+            !noshape_model::interaction::planes_along_ray(&self.display, o, d, 0.0).is_empty()
+        });
         if let Some(ed) = &mut self.sketch {
             match ev {
-                ViewportEvent::ToolDown { position, .. } => ed.hold = Some(PressHold::new(*position, now)),
+                ViewportEvent::ToolDown { position, .. } => ed.hold = over_plane.then(|| PressHold::new(*position, now)),
                 ViewportEvent::ToolDrag { position, .. } | ViewportEvent::ToolUp { position, .. } => {
                     if let Some(h) = &mut ed.hold {
                         h.moved(*position, now);
