@@ -26,6 +26,8 @@ struct Player {
     held: Option<(f64, f64)>,
     /// The open feature dialog's field the keys go to.
     field: Option<&'static str>,
+    /// The feature whose menu is open.
+    menu: Option<noshape_model::reference::FeatureId>,
 }
 
 fn pair(v: &Value) -> Option<(f64, f64)> {
@@ -359,42 +361,53 @@ fn datum(name: &str) -> Option<DatumPlane> {
     }
 }
 
-/// What a click on `on` picks for a feature's dialog: a part by its name, else what lies at its place (mm).
-fn picked(v: &PartStudioView, on: &Value) -> Option<Reference> {
-    let near = |q: &[f32; 3], p: DVec3| glam::Vec3::from(*q).as_dvec3().distance(p);
+/// What a click on `on` can pick for a feature's dialog, the likeliest first: a part by its name, else what lies at its
+/// place (mm), a sketch's region before the face it lies on.
+fn picked(v: &PartStudioView, on: &Value) -> Vec<Reference> {
+    const NEAR: f64 = 2e-4;
+    let at = |q: &[f32; 3]| glam::Vec3::from(*q).as_dvec3();
+    let off = |line: &[[f32; 3]], p: DVec3| {
+        let one = |a: DVec3, b: DVec3| (a + (b - a) * ((p - a).dot(b - a) / (b - a).length_squared().max(1e-18)).clamp(0.0, 1.0)).distance(p);
+        line.windows(2).map(|w| one(at(&w[0]), at(&w[1]))).fold(f64::MAX, f64::min)
+    };
+    let nearest = |all: Vec<(Reference, f64)>| all.into_iter().filter(|(_, d)| *d < NEAR).min_by(|a, b| a.1.total_cmp(&b.1)).map(|(r, _)| r);
+    let sketches = || v.display.sketches.iter().rev().filter(|s| !s.hidden);
+    let point = |p: DVec3| nearest(sketches().flat_map(|s| s.points.iter().map(move |q| (Reference::SketchEntity { sketch: s.feature, entity: q.entity }, at(&q.position).distance(p)))).collect());
+    let curve = |p: DVec3| {
+        let own = sketches().flat_map(|s| s.curves.iter().filter(|c| !c.external && !c.handle).map(move |c| (s.feature, c)));
+        nearest(own.map(|(sketch, c)| (Reference::SketchEntity { sketch, entity: c.entity }, off(&c.points, p))).collect())
+    };
+    let region = |p: DVec3| {
+        let under = sketches().flat_map(|s| s.regions.iter().map(move |r| (s.feature, r))).filter(|(_, r)| over(p, &r.positions, &r.indices));
+        under.min_by(|a, b| a.1.area.total_cmp(&b.1.area)).map(|(sketch, r)| Reference::SketchRegion { sketch, key: r.key.clone() })
+    };
+    let vertex = |p: DVec3| nearest(v.display.bodies.iter().flat_map(|b| b.vertex_refs.iter().zip(&b.mesh.vertices)).map(|(r, q)| (r.clone(), at(q).distance(p))).collect());
+    let edge = |p: DVec3| nearest(v.display.bodies.iter().flat_map(|b| b.edge_refs.iter().zip(&b.mesh.edges)).map(|(r, line)| (r.clone(), off(line, p))).collect());
+    let some = |all: Vec<Option<Reference>>| all.into_iter().flatten().collect();
     if on["origin"].as_bool() == Some(true) {
-        return Some(Reference::Origin);
+        return vec![Reference::Origin];
     }
     if let Some(plane) = on["plane"].as_str().or(on["feature"].as_str()).and_then(datum) {
-        return Some(Reference::Plane(plane));
+        return vec![Reference::Plane(plane)];
     }
     if let Some(name) = on["part"].as_str() {
-        return v.display.bodies.iter().find(|b| b.name == name).map(|b| Reference::Body(b.id.clone()));
+        return some(vec![v.display.bodies.iter().find(|b| b.name == name).map(|b| Reference::Body(b.id.clone()))]);
     }
-    if let Some(p) = vec3(&on["world"]) {
-        return ["vertex", "edge", "face"].iter().find_map(|kind| picked(v, &json!({ *kind: [p.x, p.y, p.z] })));
+    if let Some(q) = pair(&on["sketch_point"]) {
+        let Some(p) = sketches().next().map(|s| s.frame.to_world(DVec2::new(q.0, q.1) * 1e-3)) else { return Vec::new() };
+        return some(vec![point(p), curve(p), region(p)]);
     }
-    if let Some(p) = vec3(&on["vertex"]).map(|p| p * 1e-3) {
-        return v.display.bodies.iter().flat_map(|b| b.vertex_refs.iter().zip(&b.mesh.vertices)).find(|(_, q)| near(q, p) < 1e-5).map(|(r, _)| r.clone());
+    let place = |k: &str| vec3(&on[k]).map(|p| p * 1e-3);
+    if let Some(p) = place("vertex") {
+        return some(vec![vertex(p), point(p)]);
     }
-    if let Some(p) = vec3(&on["edge"]).map(|p| p * 1e-3) {
-        let off = |a: DVec3, b: DVec3| (a + (b - a) * ((p - a).dot(b - a) / (b - a).length_squared().max(1e-18)).clamp(0.0, 1.0)).distance(p);
-        let edges = v.display.bodies.iter().flat_map(|b| b.edge_refs.iter().zip(&b.mesh.edges));
-        let at = |q: &[f32; 3]| glam::Vec3::from(*q).as_dvec3();
-        return edges
-            .map(|(r, line)| (r, line.windows(2).map(|w| off(at(&w[0]), at(&w[1]))).fold(f64::MAX, f64::min)))
-            .filter(|(_, d)| *d < 2e-4)
-            .min_by(|a, b| a.1.total_cmp(&b.1))
-            .map(|(r, _)| r.clone());
+    if let Some(p) = place("edge") {
+        return some(vec![edge(p), curve(p)]);
     }
-    if let Some(p) = pair(&on["sketch_point"]) {
-        let regions = v.display.sketches.iter().rev().filter(|s| !s.hidden).flat_map(|s| s.regions.iter().map(move |r| (s, r)));
-        return regions
-            .filter(|(s, r)| over(s.frame.to_world(DVec2::new(p.0, p.1) * 1e-3), &r.positions, &r.indices))
-            .min_by(|a, b| a.1.area.total_cmp(&b.1.area))
-            .map(|(s, r)| Reference::SketchRegion { sketch: s.feature, key: r.key.clone() });
+    if let Some(p) = place("face") {
+        return some(vec![region(p), face_at(v, p * 1e3)]);
     }
-    face_at(v, vec3(&on["face"])?)
+    place("world").map_or(Vec::new(), |p| some(vec![vertex(p), point(p), edge(p), curve(p), region(p), face_at(v, p * 1e3)]))
 }
 
 /// Whether `p` lies on one of the flat triangles.
@@ -408,12 +421,28 @@ fn over(p: DVec3, positions: &[[f32; 3]], indices: &[u32]) -> bool {
     })
 }
 
-/// The flat face of a part at `p` (mm).
+/// The face of a part at `p` (mm): a flat one there, else the round one within half a mm.
 fn face_at(v: &PartStudioView, p: DVec3) -> Option<Reference> {
-    v.display.bodies.iter().find_map(|b| {
+    let flat = v.display.bodies.iter().find_map(|b| {
         let faces = b.face_refs.iter().zip(&b.mesh.face_ranges);
         faces.into_iter().find(|(_, (first, count))| over(p * 1e-3, &b.mesh.positions, &b.mesh.indices[*first as usize..(*first + *count) as usize])).map(|(r, _)| r.clone())
-    })
+    });
+    let round = || {
+        let faces = v.display.bodies.iter().flat_map(|b| b.face_refs.iter().zip(&b.mesh.face_ranges).map(move |f| (b, f)));
+        let away = faces.map(|(b, (r, (first, count)))| {
+            let corners = b.mesh.indices[*first as usize..(*first + *count) as usize].as_chunks::<3>().0.iter();
+            let off = |t: &[u32; 3]| {
+                let [a, c, d] = t.map(|k| glam::Vec3::from(b.mesh.positions[k as usize]).as_dvec3());
+                let n = (c - a).cross(d - a).normalize_or_zero();
+                let q = p * 1e-3 - n * (p * 1e-3 - a).dot(n);
+                let inside = |x: DVec3, y: DVec3| (y - x).cross(q - x).dot(n) >= -1e-9;
+                if inside(a, c) && inside(c, d) && inside(d, a) { q.distance(p * 1e-3) } else { f64::MAX }
+            };
+            (r, corners.map(off).fold(f64::MAX, f64::min))
+        });
+        away.filter(|(_, d)| *d < 5e-4).min_by(|a, b| a.1.total_cmp(&b.1)).map(|(r, _)| r.clone())
+    };
+    flat.or_else(round)
 }
 
 impl Player {
@@ -461,16 +490,40 @@ impl Player {
     fn between(&mut self, cx: &mut TestAppContext, s: &Value, live: &Value) -> Option<Result<bool, String>> {
         let (what, on, view) = (s["do"].as_str().unwrap_or_default(), &s["on"], self.view.clone());
         let word = |k: &str| on[k].as_str();
-        if let ("click" | "dblclick", Some(name)) = (what, word("feature").filter(|n| datum(n).is_none())) {
-            let Some(id) = view.read_with(cx, |v, cx| v.studio(cx).and_then(|st| st.features.iter().find(|f| f.name == name).map(|f| f.id))) else {
+        if let ("click" | "dblclick" | "rclick", Some(name)) = (what, word("feature").filter(|n| datum(n).is_none())) {
+            // (A Variable's row reads "#name = value".)
+            let variable = name.strip_prefix('#').and_then(|n| n.split_once(" = ")).map(|(n, _)| n);
+            let named = |f: &noshape_model::partstudio::Feature| f.name == name || variable.is_some_and(|n| f.params.text("name") == n);
+            let Some(id) = view.read_with(cx, |v, cx| v.studio(cx).and_then(|st| st.features.iter().find(|f| named(f)).map(|f| f.id))) else {
                 return Some(Err(format!("no feature {name}")));
             };
+            if what == "rclick" {
+                self.menu = Some(id);
+                return Some(Ok(view.read_with(cx, |v, _| v.sketch.is_some())));
+            }
             cx.update_window(self.window, |_, w, cx| {
                 view.update(cx, |v, cx| if what == "click" { v.click_feature(id, false, cx) } else { v.edit_feature(id, w, cx) });
             })
             .unwrap();
             draw(cx, self.window);
             wait_until(cx, self.window, |cx| !view.read(cx).ui_busy() && (what == "click" || view.read(cx).sketch.is_some() || view.read(cx).edit.is_some()));
+            return Some(Ok(view.read_with(cx, |v, _| v.sketch.is_some())));
+        }
+        if let ("click", Some(item), Some(id)) = (what, word("menu"), self.menu.take()) {
+            let known = cx.update_window(self.window, |_, w, cx| view.update(cx, |v, cx| {
+                match item {
+                    "Suppress" | "Unsuppress" => v.set_suppressed(vec![id], item == "Suppress", cx),
+                    "Delete" => v.delete_features(vec![id], cx),
+                    "Edit" | "Edit\u{2026}" => v.edit_feature(id, w, cx),
+                    _ => return false,
+                }
+                true
+            }));
+            if !known.unwrap() {
+                return Some(Err(format!("in a feature's menu: {s}")));
+            }
+            draw(cx, self.window);
+            wait_until(cx, self.window, |cx| !view.read(cx).ui_busy());
             return Some(Ok(view.read_with(cx, |v, _| v.sketch.is_some())));
         }
         let named = |tool: &str| match tool {
@@ -523,8 +576,15 @@ impl Player {
             }
             "click" if on.get("empty").is_some() => {}
             "click" if ["part", "face", "edge", "vertex", "sketch_point", "origin", "plane", "feature", "world"].iter().any(|k| on.get(k).is_some()) => {
-                let Some(r) = view.read_with(cx, |v, _| picked(v, on)) else { return odd() };
-                cx.update_window(self.window, |_, _, cx| dialog.update(cx, |d, cx| d.add_pick(r, cx))).unwrap();
+                let read = |cx: &mut TestAppContext| dialog.read_with(cx, |d, _| format!("{:?}", d.feature.params));
+                let before = read(cx);
+                let taken = view.read_with(cx, |v, _| picked(v, on)).into_iter().any(|r| {
+                    cx.update_window(self.window, |_, _, cx| dialog.update(cx, |d, cx| d.add_pick(r, cx))).unwrap();
+                    read(cx) != before
+                });
+                if !taken {
+                    return odd();
+                }
             }
             "click" => {
                 let Some(kind) = dialog.read_with(cx, |d, _| noshape_model::features::all().find(|f| f.id == d.feature.type_id)) else { return odd() };
@@ -603,7 +663,7 @@ fn play(cx: &mut TestAppContext, start: Option<Value>, take: &Value, live: &Valu
     // (As run.py's live_walks_paths: live2's own recorder, "live2 2026-12-08.10" on.)
     let version = recorder.split("live2 ").nth(1).and_then(|r| r.split_whitespace().next()).and_then(|r| r.split_once('.'));
     let walk = version.is_some_and(|(day, n)| (day, n.parse::<u32>().unwrap_or(0)) >= ("2026-12-08", 10)).then_some(10.0);
-    let mut p = Player { window, view: view.clone(), pointer: None, shift: (0.0, 0.0), width: live["app"]["viewport"][0].as_f64(), walk, round: recorded.get(..16).unwrap_or_default() >= "2026-11-26T14:05", held: None, field: None };
+    let mut p = Player { window, view: view.clone(), pointer: None, shift: (0.0, 0.0), width: live["app"]["viewport"][0].as_f64(), walk, round: recorded.get(..16).unwrap_or_default() >= "2026-11-26T14:05", held: None, field: None, menu: None };
     // (The oldest takes wrote no camera: they never leave the home view, whose scale their clicks show to 0.7 px.)
     let home = seen.iter().all(|s| s["state"]["camera"].is_null()).then(|| {
         let (px_per_mm, w, h) = if p.width.is_none() { (3.43, 1673.0, 886.0) } else { (3.7626, 1292.0, 973.0) };
