@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-26 13:44)
+# QA handoff (agent qa; current state only, updated 2026-12-26 14:29)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,69 +7,36 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (2026-12-26 13:44 UTC)
+## RESUME HERE (2026-12-26 14:29 UTC)
 
-**GO or HOLD for v0.4.117 is due at 14:30** (14:35 if only mustA's last takes are missing), to the lead with message_agent, then `bash bin/cand1223.sh verdict 7aa7d5f6fd794f22516cf8796d64b3585e1dfed6`. Candidate main 7aa7d5f6fd, release branch 615040850f,
-CI 51943602575 green on all three systems. **Nothing found so far holds it.** What hasn't played by then is named. Draft with all numbers: /root/qa-scratch/compat/verdict117-draft.txt. On waking: `date -u`, `tail -n +3375 /tmp/lead/qa-alerts | cut -c1-300`;
-bin/wait5.sh runs in the background (one at a time; start it again when it has fired).
+**GO for v0.4.117 given to the lead at 14:29** (main 7aa7d5f6fd, release branch 615040850f, CI 51943602575 green on all three systems); pinned in compat/cut-pin. Numbers: /root/qa-scratch/compat/verdict117-draft.txt; mustA's 42 misses with cause and ticket: compat/mustA-misses.txt. On waking: `date -u`, `tail -n +3389 /tmp/lead/qa-alerts | cut -c1-300`; bin/wait5.sh runs in the background (one at a time; start it again when it has fired).
 
-**Passed, nothing worse than v0.4.116** (numbers in the draft): shapes, 252 public and the five private documents (0 change status, 0 lost); private documents all the same; knurls 7 of 7 (the second run is withdrawn); Shell picks, fillet picks, never43, refused fillets, Linux Shells, Move face,
-timing rows, feature times (253 documents, two slower Move faces accepted), corpora, assemblies, tooltips; b11first; x3 (holdstart's s124 and s208 accepted by the lead); Classic parts 1 to 4: 0 real but the explained ones.
-
-**Still running:**
+**Needed before publishing; tell the lead at once if one is worse, and once when all are through:**
 | what | where | result |
 |---|---|---|
-| mustA: part 1's takes have all started (13:41), part 2 follows without a build, ends about 14:15 to 14:27 | unit qa-b11takes, spark ...136838.510095 | suites/main1224/deffe82b-mustA.txt; misses as they come from qa-peekwatch |
-| Classic run5 (since 13:32), then run6 | unit qa-oldlook-7aa7d5f6, vibe2 ...3506512, ...3626228 | vibe2 ~/agents/qa-parity/look-7aa7d5f6/host5.log, host6.log; suites/oldlook/7aa7d5f6.txt |
-| app opens documents saved by the published v0.4.115 (the first ticket measured nothing: v0.4.112's app is gone from vibe2) | unit qa-reopenb-7aa7d5f6, vibe2 1798292058331385058.456420, right after run6 | compat/7aa7d5f6-reopenapp.txt |
-| then Mac/Linux, compat, patches | units qa-mac-, qa-cand-, qa-patches-7aa7d5f6 | alerts; compat/mac, compat/7aa7d5f6-patches.txt |
-| after the verdict: mustB (only stops the publishing), triad and edge checks, verify116b | qa-b11takes, qa-takes-7aa7d5f6, qa-verify116b | alerts |
+| compat against v0.4.116: user, ticket and own documents all the same; corpus models since about 14:27, then what follows | unit qa-cand-7aa7d5f6, vibe2 | compat/7aa7d5f6.txt.8, then compat/7aa7d5f6.txt; hat15 differs from v0.4.43 as in earlier releases |
+| app opens documents saved by v0.4.115: 9 of 12 the same, 3 playing | unit qa-reopend-7aa7d5f6 (directly on vibe2, lead 14:21) | compat/7aa7d5f6-reopenapp.txt |
+| patches (after bool's outward Shell check and skasm's run) | unit qa-patches-7aa7d5f6, vibe2 1798289332760628343.4078058 | compat/7aa7d5f6-patches.txt |
+| mustB (after skasm's two plays and design's r2; stops the publishing only for something serious) | unit qa-b11takes, spark ...516264, ...516530 | suites/main1224/deffe82b-mustB.txt |
+| the last two takes on v0.4.116: hm1224-thinmass t2, hm1225-drw-breakdrag t2 (neither can hold) | unit qa-five, spark takes-deffe82b-on116-five | `python3 ../threeway.py ../out ../../takes-deffe82b-on116-five/out <take>` from spark takes-deffe82b-mustA/src |
+Later: triad and edge checks (qa-takes-7aa7d5f6), verify116b (qa-verify116b).
 
-spark after mustA: skasm's app build and its two plays, design's r2, mustB; my v0.4.116 plays come after skasm's proof (lead 13:39).
+**Accepted for v0.4.117:** hm1225-holdstart t2 s124 and s208 lost; two slower Move faces in c2-impeller-loft and its copy; the exempt fillet picks; the release-note line "Move face now reports an error where it used to leave an empty or broken part".
 
-**mustA, sorted so far (live, v0.4.117, v0.4.116; a miss counts only if live and v0.4.116 agree and v0.4.117 doesn't):**
-- Not new: tieend t1/t2, unturned2 t1: a line pulled turns a partner tied only by Parallel or Perpendicular about the wrong end, or where live leaves it. v0.4.116's sketch solver gives the same on all 28 pulls (/root/qa-scratch/pull, two separate builds, shown to differ on f8f8379b6d's own case). Ticket to file: "fixed in b12, still to be played in the app"; tieend t1/t2 and unturned2 t1/t2 are takes for the 05:00 cut.
-- Known: slowcreep t2 s211 (live's two takes disagree), armdrag2-e3/-e5/-f3 (SPLINE-ARM-DRAG-IN-APP).
-- The recording: mfoff-cham t1 relies on live's remembered Draft 5 deg and Chamfer "Two distances" (live2 to set both; mfoff and mfslab in part 2 probably alike).
-- Can't hold: longclick t1/t2 (live loses the click after a box begun with a 650 ms rest on a plane or face, ours keeps it).
-- v0.4.116's side open: corner-cha t1 s184 (tooltip again on the button just clicked), holecall-* ("Vertex"/"Vertices of Sketch 2" in the Hole field when the sketch is picked from the list), sketch-hover-over-d s110 (an unsolvable sketch: a typed 30 mm still stretches a loose line), sketch-hover-glyph-states s40, sketch-hover-construction-states s11, hm1226-drag16-asm-cyl80 t2 s13, hm1225-drw-breakdrag t2 s29 ("no break 1 on Front": perhaps the runner). The last four aren't looked at yet: do that first.
-- Next: `bash bin/cmpnow.sh deffe82b mustA` when a part ends (main's runner; the "x Close" messages go), `python3 ../twoway.py ../out <take>` and te2.py (line ends) in spark takes-deffe82b-mustA/src, then `bash bin/cmpold116.sh deffe82bc7d957fe1602b6be3768e7d84f24bf88 mustA` (tell the lead its ticket) and threeway.py.
-- One ticket per cause when the round is sorted; the rows land apart from this file.
+**Next, in this order**
+1. Read the results above as they come. mustB: `bash bin/cmpnow.sh deffe82b mustB`, bin/twoway.py for each miss.
+2. **My Mac scripts (lead 14:21):** each run sets its own settings and documents folder under ~/noshape-host and stops with an error if either is missing. At 14:10 a relative path put three test files into the user's Documents/noshape on ymini2 for a minute; removed. That folder is never touched again: full paths, HOME=/Users/yekta/noshape-host.
+3. hm1225-drw-breakdrag t1/t2: the take names the second break line as our app counts it (TAKE-BREAK-LINE-INDEX).
+4. Tickets still to file: sketch-hover-over-d s110 (P3, skasm: a loose construction line stretched in an unsolvable sketch; v0.4.116 the same), hm1225-corner-cha s184 (P3, psui: tooltip again on the button just clicked).
+5. v0.4.116 not played yet: corner-cha, holecall-*, edgebox2, mfoff, mfslab. After publishing: `bash bin/cmpold116.sh deffe82bc7d957fe1602b6be3768e7d84f24bf88 mustA` plays every miss there (tell the lead its ticket).
+6. Classic comparison: hide or fix the "Modified" clock times (docs-import-modal-options, ver-restore-keep-cards); after v0.4.117 is out v0.4.116's app is the baseline (vibe2 has only mainfb6ed549 now).
+7. **After publishing:** installs and updates on three systems with a part and a drawing, always from two versions back; tooltip films on the published app (`bin/tipab.sh`, here, with nothing else running on vibe); relcheck; bin/rel0116.sh as the model for the baselines.
+8. **For the 05:00 cut of 12-27, on v0.4.117 and the new version:** holdstart t2, slowplane t1 (about 10 minutes a play), tieend t1/t2, unturned2 t1/t2, construction-states and dimension-states (SKETCH-SECOND-LINE-END-NOT-TIED). Also core's rail fix (the rail (-100, 0.0036, 3.1922) out: 61 faces) and MOVE-FACE-SESSION, psui's next3, design's screens, b12. OCCT patch 0048 is on all hosts since 14:27: a like-for-like build of v0.4.117 or older takes `.pre0048`.
+9. Worktree qa-bisect: delete it here (2 GB) and on vibe2 (~/agents/qa-bisect, 7 GB) once v0.4.117 is out. Arm qa-nightly for 12-27; `systemd-run --unit qa-compat-loop … bin/compat-loop3.sh 0.4.117`; baseC again (`sparktakes.sh 7d4b8303 main479a8b79 baseC suites/main1224/baseC.list 1`, then first114.py); spark's loopall.sh and loopplay.sh back from their -real.sh. vibe2 ~/keep/qa/apps/rel0.4.115 and rel0415 go after the reopen check; /root/qa-scratch/rel0415 and /root/qa-scratch/pull here.
 
-**v0.4.116 = e69cb64671 is out (05:48), GO on Linux, macOS and Windows.** Its baselines are complete (`bash bin/start117.sh check` says ready).
-
-**The 17:00 list closes 12:30, the lead names the commit about 13:00.**
-1. **Move face: done, GO (lead 11:06).** core-mf4 is on main (7fd7f7a8a6, 11:02; the parts code of 848eac7f, which was measured): all four rules hold at 0.1, 1 and 3 mm, the revert isn't needed. Tickets MOVE-FACE-WRONG-BODIES (closed; holds the list of deliberate changes and the line
-   for the release notes), MOVE-FACE-SLOWER-SECOND-WAY, MOVE-FACE-HANGS-3MM. **Play the 844 again (bin/mfall.sh <full sha> <tag>, 1 mm) only if the kernel or Move face changes after 7fd7f7a8a6.** core's kernel test for Windows, skasm's b11, look's 3D colours, psui's drawing fixes, perhaps
-   design's screens and look's rules still come before 12:30; none should change a body. A later rail-fix CLI and the session fix (MOVE-FACE-SESSION) are for 05:00: the rail (-100, 0.0036, 3.1922) out should have 61 faces and about v0.4.116's time.
-2. **First look at main 2c61d0be87: finished, nothing worse than v0.4.116** (shapes too: 252 documents, 18,168 bodies, 0 differ; the private five run with the cut; knurls 7 of 7).
-3. **Round on main deffe82b (b11 and core-mf4 in; lead 11:08, 11:21).** spark: unit qa-b11takes queues five tickets once the app is built there: b11first (1), mustA (2), mustB (2); results suites/main1224/deffe82b-<name>.txt. They go right after design's r2.
-   **Send the lead the ticket numbers when the alert "b11 takes deffe82b: queued" comes.** b11first and mustA are needed before the tag; mustB only stops the publishing if it finds something serious. The Mac: unit qa-b11shapes builds the CLI and compares the 252 documents' shapes with v0.4.116 (b11 changed the sketch solver); compat/deffe82b-shapes-final.txt.
-   The ac1c0d75 round is withdrawn (Classic's parts 1 and 3 found nothing new). The **whole** Classic check runs once, on the named commit, no LOOKOF: order.a (118 takes design and look didn't compare, sketch scenes first), then order.b; about 21 minutes a part, six parts.
-4. **At the very end on spark:** verify116b again (DRW-ESC-ENDS-TOOL, ERR-SEL-RED-ALL-INPUTS): `bin/sparktakes.sh 63a93a012b main5f8c9be3 verify116b suites/main1224/verify2.list 1`. The short edge take is played by lastround117.sh (9092bc31 should miss, 0f18f2f7 passes; then a line in docs/TESTS.md).
-5. **Old rows:** done today with v0.4.116: 11 more, the old fillet speed rows measured again (only the impeller's four are left), rings-loft's edits. Next: takes of the open "to verify" rows when spark has room.
-
-The Mac: a move v0.4.116 never ends (cf-transform-pattern) needs a limit in every script; tmp-prof/mfx.py has 90 s now. ssh cut off by a timeout leaves the remote run going: look for it (`ps`, parent 1).
-
-**17:00 cut:** one command: `DRY=1 MUST=all bash bin/go117.sh <full sha>` shows what changed since deffe82b, then `MUST=all|none|drw bash bin/go117.sh <full sha> <CI>` (none = must-117 of deffe82b counts, only look, design or tests landed since; drw = the drawing takes again). By hand: linshell117.sh, the private documents, mfall.sh if it says the parts code changed there. It starts everything: samekern, corpora (up to 6 processes), private documents on vibe2, Mac against Linux, times, Shell picks, fillets, loopcheck, triadcheck, tooltips, the whole Classic check, the short edge take, asmopen.
-| land | what is checked for it |
-|---|---|
-| core-regr | Ok to Error over the corpora, fillet picks, never43, sizes |
-| skasm-middle | middle117.list (65 takes) and all edgemid takes, in must-117; hm1224-edgemid2: hover and click both take the front edge, also at end points and centres |
-| skasm-asmopen | asmopen117.sh: 237 documents and a synthetic one with derived parts, opened cold by both CLIs: placements, masses, times |
-| bool's 33 s Shell | Shell picks, shapes, times |
-| bool's Linux fix | by hand: linshell117.sh <new cli> <v0.4.116 cli> on vibe2 (three Shells, three times each), Linux times |
-| core's Move face | by hand: bin/mfall.sh <full sha> <tag> |
-| psui-land1 | triadcheck (an arrow pressed before it is lit), hm1225-boxout-ps, -drw-orddrag, -balloondrag |
-- Takes: must-117 (155, three tickets) first; rest-117 (153 old ones v0.4.116 never played, five tickets) only when must is done before 15:30.
-- Worktree qa-bisect stays until after the cut: clis112.sh, maccand.sh and app-v2.sh build the candidate from it. Then delete it here (2 GB) and on vibe2 (~/agents/qa-bisect, 7 GB).
-- An empty result means "not measured". Arrow presses: once lit 40 of 40 or red; right after arriving at least 21 of 40.
-- Known, no hold: sectmid s30, boxout-ps s34, hm1223-edgemid2 t1's tooltip, hm1225-holdstart t2 s124 and s208 (v0.4.117 only, SKETCH-CLICK-LOST-AFTER-HELD-DRAG), Classic pictures 1 to 4 pixels off (`python3 bin/classicread.py <part> oldlook-<sha8>`), the exempt picks (store/exempt33.json).
-- **Tooltips:** `bin/tipab.sh <old app> <new app> 6 <name>` as a unit, here, with nothing else running on vibe.
-- **After the release:** installs and updates on three systems with a part and a drawing (.github/release), always from two versions back; bin/rel0116.sh as the model for the baselines; the two saved looping documents stay in ~/keep/qa.
-- **Afterwards:** arm qa-nightly for 12-27; `systemd-run --unit qa-compat-loop … bin/compat-loop3.sh 0.4.116`; baseC again (`sparktakes.sh 7d4b8303 main479a8b79 baseC suites/main1224/baseC.list 1`, then first114.py); spark's loopall.sh and loopplay.sh back from their -real.sh.
-
-The waiter is bin/wait5.sh (in the background, one at a time; alerts /tmp/lead/qa-alerts). In Bash calls never `rm` with a variable in the path. Take every time from `date -u`.
+**How to read a take:** a miss counts against a version only if live and the last release agree and it doesn't. An empty result means "not measured". Arrow presses: once lit 40 of 40 or red; right after arriving at least 21 of 40. A new edge check goes into docs/TESTS.md once edgeshort's result is in (9092bc31 should miss, 0f18f2f7 passes).
+Known, no hold: sectmid s30, boxout-ps s34, hm1223-edgemid2 t1's tooltip, Classic pictures 1 to 4 pixels off (`python3 bin/classicread.py <part> oldlook-<sha8>`), the exempt picks (store/exempt33.json).
+Every script on the Mac needs a time limit: v0.4.116 never ends one move (cf-transform-pattern). ssh cut off by a timeout leaves the remote run going: look for it (`ps`, parent 1). In Bash calls never `rm` with a variable in the path. Take every time from `date -u`.
 
 **Notes that still matter**
 - Dark compares: a take's "theme": "dark" leaves the UI kit light; use "config_files": {"preferences.json": {"darkMode": true}} for both builds.
