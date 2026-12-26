@@ -125,18 +125,22 @@ impl Sketch {
         loose.filter_map(|(_, ends)| Some((*ends, [self.point(ends[0])?, self.point(ends[1])?]))).collect()
     }
 
-    /// A loose line that ends the drag as it was turned before it hasn't moved at all (live sk31-busy-drag-free-rect s46:
+    /// A loose line that ends the drag turned as it was before hasn't moved at all (live sk31-busy-drag-free-rect s46:
     /// the line perpendicular to the level one dragged; the solve's way there stretched it by a sixth). The ends put back, each with its place.
     pub(crate) fn leave_unturned_lines(&mut self, lines: Vec<([EntityId; 2], [glam::DVec2; 2])>) -> Vec<(DragHandle, glam::DVec2)> {
         let mut back = Vec::new();
         for (ends, was) in lines {
             let (Some(a), Some(b)) = (self.point(ends[0]), self.point(ends[1])) else { continue };
             let (now, before) = (b - a, was[1] - was[0]);
-            if now.perp_dot(before).abs() > 1e-9 * now.length() * before.length() || now.dot(before) <= 0.0 {
+            if now.dot(before) <= 0.0 {
                 continue;
             }
-            let moved = a.distance(was[0]).max(b.distance(was[1])) > 1e-12;
-            for (p, at) in ends.into_iter().zip(was) {
+            // Turned, it keeps its second end and its first goes the shortest way onto the new direction (live2
+            // hm1225-unturned, hm1226-unturned2).
+            let turned = now.perp_dot(before).abs() > 1e-9 * now.length() * before.length();
+            let to = if turned { [was[1] - before.project_onto(now), was[1]] } else { was };
+            let moved = a.distance(to[0]).max(b.distance(to[1])) > 1e-12;
+            for (p, at) in ends.into_iter().zip(to) {
                 let _ = self.set_point(p, at);
                 if moved {
                     back.push((DragHandle::Point(p), at));
