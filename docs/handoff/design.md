@@ -1,6 +1,22 @@
-# design: current state (2026-12-26 21:45 UTC)
+# design: current state (2026-12-26 22:17 UTC)
 
-## STATE 21:45 UTC (wins over everything below)
+## STATE 22:17 UTC (wins over everything below)
+
+- **Next cut** (worktree design-typed, `agent/design-typed`) now sits on look's `agent/look-after` `38a5c1ee4d`: tip `c109bf2615`, chk.sh,
+  theme tests and guard pass. Where we met look's side stands. Unit `design-ty2` (ymini2, waits for its slot, `ty2.log`) runs clippy and the
+  tests of all ui crates and the app on exactly that commit. The run before the rebase: ui, theme and app-core passed, then it stopped at its size limit.
+  Still to do: read it, ops tests (`coverage::`), app on spark, Classic compare, pictures at 200 %; queue behind look after ~01:00.
+- **For the cut after next**, on top of it and not compiled yet (only chk.sh): `ba700bdd9d` the feet of Properties, Input visibility and
+  Propagate inputs take `modal_foot` (they were 58 to 64 high; to look at in the app, also Properties inside a page), `25e17dd6cd` heights,
+  widths and places through `text_line`, `text_width`, `spaced` (no change in either look). Guard SUM 1,943. If the next cut goes first, queue `c109bf2615`.
+- Next: colours that have no role yet (about 180, most used once), `rounded_md` & co (sketch.rs 6391, 6549, 8507, 8540), pictures' own sizes; then
+  Mirror strategy's table (`ms-row`), Material's underlined values, the folders' guide lines. Helpers: `one.py <file>`, `pat.py`,
+  `hh.py h|w from to`, `newtyped.py <old rev> <dirs>`, `scale.py <tree> [--go]` (all after `guard2/list.sh <tree>`).
+- **Spark**: `design-pxop` (rail pictures, Classic compare; `pxop.out`, `op2/`) is next in the slot; look at the crops, send the lead the paths (panel
+  open and closed, light and dark); any Classic pixel beyond the tickets: lead and qa at once. `design-railapp` and `design-tymeas` wait too.
+- qa's rail and split button checks: faults come first, on top of main, queued by 00:20.
+
+## STATE 21:45 UTC (what the part above doesn't change still holds)
 
 - **On main**: the P0 (look switch emptied the view) `32d31280b0`; the rail fix with the split buttons `6f548acc4f`; look's 17 commits (last `aedf59f97e`). The P0's test fails without the fix, passes with it (ymini);
   clippy and the app's 70 tests clean. qa checks the switch with real clicks, then the rail and the split buttons.
