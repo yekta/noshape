@@ -228,7 +228,12 @@ pub fn line_over<E: Styled + ParentElement>(part: E, own: impl Into<Hsla>) -> E 
 
 fn short_line() -> Div {
     let t = t();
-    div().absolute().left(px(t.form.pad)).right(px(t.form.pad)).h(px(t.size.border)).bg(paint(t.border.subtle))
+    div().absolute().left(line_end()).right(line_end()).h(px(t.size.border)).bg(paint(t.border.subtle))
+}
+
+/// How far from its card's edge a line ends: where a row's text begins.
+pub(crate) fn line_end() -> Pixels {
+    px(t().row.side + t().space.sm)
 }
 
 /// The line a button or field a screen outlines itself gets under the pointer. Where fields are filled only a line that
