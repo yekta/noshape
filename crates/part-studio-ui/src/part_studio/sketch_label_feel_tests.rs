@@ -785,3 +785,76 @@ fn transforms_square_over_a_dimensions_value_drags(cx: &mut TestAppContext) {
     });
     assert!((moved - DVec2::new(60.0, 30.0)).length() < 6.0 && selection == vec![line], "{moved} {selection:?}");
 }
+
+/// Qa sketch-hover-face s21 (a spline's first click lost): a drawing tool's first click starts it right after the tool is
+/// chosen, with no move before it, whatever lies there that the pointer hasn't lit: a side's constraint icon (live
+/// ui-parity revolve-dialog-axis), a dimension's value (live: with Line on it never lights), or a value box still open.
+#[gpui::test]
+fn a_drawing_tools_first_click_starts_it_over_icons_values_and_an_open_box(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    let (window, view, spots) = rect_dimensioned(cx, "first-click-after-tool");
+    cx.update(|cx| view.update(cx, |v, cx| {
+        v.sketch.as_mut().unwrap().set_show_constraints(true);
+        cx.notify();
+    }));
+    draw(cx, window);
+    let pointer = Pointer::new(cx, window, &view);
+    let away = spots.corner + DVec2::new(60.0, -60.0);
+    let mut lost = Vec::new();
+    for tool in [Tool::Spline, Tool::Line, Tool::CornerRect, Tool::Circle, Tool::Arc3, Tool::Polygon] {
+        for place in ["empty", "icon", "value", "box open"] {
+            pointer.move_to(cx, &view, away);
+            if place == "box open" {
+                let dim = cx.update(|cx| view.read(cx).sketch_data(cx).unwrap().sketch.constraints().find(|c| c.kind.value().is_some()).unwrap().id);
+                cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.open_dim_edit(dim, w, cx))).unwrap();
+                draw(cx, window);
+            }
+            let at = match place {
+                "icon" => cx.update(|cx| view.read(cx).ui.glyph_boxes.first().map(|b| DVec2::new(f64::from(b.2) + 10.0, f64::from(b.3) + 10.0))).expect("an icon shown"),
+                "value" => label_at(cx, &view).expect("the width's value"),
+                _ => away + DVec2::new(-20.0, 10.0),
+            };
+            cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(tool, w, cx))).unwrap();
+            pointer.click(cx, &view, at);
+            let started = cx.update(|cx| view.read(cx).sketch.as_ref().is_some_and(|ed| ed.tool == tool && ed.mid_draw()));
+            if !started {
+                lost.push((tool, place));
+            }
+            keys(cx, window, &["escape", "escape"]);
+            cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(Tool::Select, w, cx))).unwrap();
+            draw(cx, window);
+        }
+    }
+    assert_eq!(lost, Vec::new(), "the first clicks that started nothing");
+}
+
+/// Qa sketch-hover-face s20 to s23 (a sketch on the block's top seen in the start view): a spline clicked over the face
+/// right after its tool starts there and takes each further click.
+#[gpui::test]
+fn a_splines_clicks_over_the_sketchs_own_face_all_count(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    let (window, view, _, _, a, b) = super::sketch_on_top_face(cx, "spline-over-face", Tool::Select);
+    let pointer = Pointer::new(cx, window, &view);
+    let middle = cx.update(|cx| {
+        let v = view.read(cx);
+        let ed = v.sketch.as_ref().unwrap();
+        let across = (b - a).perp() * 0.25;
+        let inside = |s: f64| v.viewport.read(cx).project(ed.frame.to_world((a + b) / 2.0 + across * s));
+        let own = |s: f64| inside(s).filter(|p| v.reference_at(*p, cx).is_some_and(|r| matches!(r, Reference::Face(_))));
+        own(1.0).or_else(|| own(-1.0)).expect("a place on the face")
+    });
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(Tool::Spline, w, cx))).unwrap();
+    for (dx, dy) in [(0.0, 0.0), (24.0, -2.0), (32.0, 9.0)] {
+        pointer.click(cx, &view, middle + DVec2::new(dx, dy));
+        assert!(cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().mid_draw()), "the spline goes on after the click at ({dx}, {dy})");
+    }
+    keys(cx, window, &["enter"]);
+    let points = cx.update(|cx| {
+        let d = view.read(cx).sketch_data(cx).unwrap();
+        let spline = d.sketch.entities().find(|e| e.kind() == noshape_sketch::EntityKind::FitSpline).map(|e| e.id);
+        spline.map(|_| d.sketch.entities().filter(|e| e.kind() == noshape_sketch::EntityKind::Point).count())
+    });
+    assert_eq!(points, Some(3), "a spline through the three clicks");
+}
