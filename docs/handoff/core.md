@@ -2,21 +2,26 @@
 
 Rulings: docs/DECISIONS.md. Ids: /root/lead-scratch/roster.md only. History: docs/handoff/archive/core.md and this file's git log.
 
-## In order (lead 05:1x; state 05:43)
-core-regr landed (ae37dceb42 to 91227a50f7), its trees, branches and host copies are gone, core-regr-gate too.
-1. **MOVE-FACE-OFFSET-HANGS**, 2. **Extrude 51**, 3. **INFENTO-PEDAL-FILLET**: all in core-mface (fec4a0278b = parked/core-mface, on main 91227a50f7), 4. **core-jumps**. Then the blade and the rest below.
+## In order (lead 05:4x; state 06:12)
+1. **core-mf1 (step one of MOVE-FACE-OFFSET-HANGS) lands first**, by 12:30 for the 17:00 cut; 2. Move face 2, Extrude 51, Fillet 3 in core-mface as each turns green; 3. INFENTO-1DC32B-PARTS (looked at, see below); 4. **core-jumps**: its ymini run queued again and the work-count test; 5. the blade and the rest.
 - Lead's ruling: never refuse what built rightly before; an error must come within seconds. vibe2: no runs of mine today but the land queue.
-- Worktrees: core-mface, core-jumps.
-- **Running (units; logs core-scratch/p47)**: core-s3 (spark, s3.log), core-g2 (ymini, g2.log), core-n1 (ymini2, n1.log). All three only waited in queues at 05:43; none has printed anything.
+- Worktrees: core-mf1, core-mface, core-jumps.
+- **Running (units; logs core-scratch/p47)**: core-g2 (ymini, g2.log: now **core-mf1 against main**, its source swapped into the waiting tree; two slower Move faces alone in turns, parity, shapes, times; output core-keep/mf1), core-n1 (ymini2, n1.log), core-s5 (spark, s5.log). None had printed anything at 06:10.
 
-## core-mface, four commits
-- **cc1adb93c5 = step one, ready but for the full run**: the corner is searched from where it was; Move face's tweak and offset run on the blends' CPU budget. Two tests in kernel tests offset.rs pass on spark; with main's search the notch test ends in "move face took too long" after 52 s, so both the hang and the limit are shown. **All 27 Move faces of the 221 documents: 0 differ** (.mv.py, .mvd.py). Not explained yet: five of them looked slower with both CLIs running at once (trunk-hanger's Move face 2: 39 to 148 ms, 4: 19 to 176, 5: 63 to 183; hgr-riser-weldment 405 to 634; wire-clip-imported 215 to 384): g2.log starts with the first two documents timed in turns. Over 20 % and 0.1 s it doesn't land.
-- **d35771f43a (WIP) = step two, Move face 2 builds**: rims with one vertex had the range [0, 0] and arcs over a curve's seam one that ran backwards; a projected curve lay a turn off on a round face; a cone's tip that the moved plane left kept its edge of no length. In a local probe (core-scratch/rail tw.cpp, tw.sh) both bodies are valid: 33,364.722 and 34,027.963 mm3 without the fillets; live with them 33,364.645 and 34,028.335. **Not run yet in the feature itself**, nor its test a_side_through_a_drilled_holes_axis_moved.
-- **13c9f81c49 (WIP) = Extrude 51**: the arc isn't shared by two regions. It is a bridge between two slivers inside one region, so the outline runs along it and back; pieces of one circle were joined over its ends, and only lines were cut out as slits. Now arcs too (eval.rs `runs_back`, `split_slits`). Tests in kernel_robustness.rs: the slivers; regions sharing an arc, a line and an arc, a circle within a circle. **None compiled yet.** The earlier edit to union_touching is dropped.
-- **fec4a0278b (WIP) = the Pedal**: Fillet 3 fails because **Chamfer 3 differs before it**. With its second edge flipped it gives live's 24 faces, 66 edges and 87,057.032 mm3 (live .042). Both edges are rims that Extrude 39 and 40 made, side and cap merged into older faces; live measures 23 mm along the extrude's side at both, `distance_one_faces` goes by the older merged face. Plan (not proven): rank the two faces by the extrude that made the rim, by the names merged into them (`Bodies::merged_into`, new). First run .s4.sh on spark: it prints those names (NOSHAPE_DIST_DEBUG, **temporary, take out**). Then see whether Fillet 3 builds.
-- Before landing: read s3.log (kernel offset tests, model kernel_robustness, Move face 2 and Extrude 51 in the real documents) and g2.log (all but the Pedal's commit against main: parity, shapes, times); g++-13; close the ticket rows. **Touch the edited files before each rb.sh run**: one spark run tested a stale build.
-- **The infento rows are on main now** (INFENTO-PEDAL-FILLET with Chamfer 3's cause, INFENTO-1DC32B-PARTS: Extrude 22, Extrude 26, Fillet 2; INFENTO-EXTRUDE-51-SLIT-ARC). The branch's TICKETS.md has the first two as well: at the next rebase keep main's rows only.
-- spark ~/tmp/core/mfcli: infento.noshape, live-steps.json, pd.py, fl.py (chamfer directions), cg.py (a part's faces). skasm was told it may drop its copy on vibe2; it rebuilds asm-infento-subs on ymini with its b11 fix and will say which of Extrude 42, Extrude 79 and Fillet 12 still fail, and whether the rows' numbers change.
+## core-mf1 = step one, b3c842a862 = parked/core-mf1, on main
+- The search from the corner and the time limit. All 27 Move faces of the 221 documents the same; its kernel tests pass on spark; **g++-13 compiles it**. Missing: g2.log clean (over 20 % and 0.1 s slower in one feature it doesn't land), then `land.sh`. Doesn't touch docs.
+
+## core-mface, 1a343ef4e7 = parked/core-mface (after step one: rebase, drop its first commit, keep main's INFENTO rows)
+- **Step two broke Move face 1 of the same document** (scissor-lift 404ddb: 73,951.7 mm3 and 14 faces in main and live, 71,899.1 and 15 on the branch, then Fillet 1 and 2 failed): a corner of four faces was slid 5 mm off the edges that stay, and the tolerances hid it. Now refused (`a corner leaves an edge that stays` in FaceTweak::prepare), so OCCT's offset makes it as before; test `a_boss_end_moved_off_the_corners_of_four_faces`. The local probe is right for all three (tw.sh; fc.cpp prints faces and edges). **All 27 Move faces must be compared again with step two in (.mv.py, .mvd.py).**
+- Kernel offset 10 and model kernel_robustness 83 passed on spark before that change (s3.log).
+- **Extrude 51 builds, but with 173 faces and 506 edges for live's 257 and 758**, 0.07 mm3 too much: each of 42 teeth has two lens-shaped holes joined by an arc run along and back, and one of the two is lost. Not explained yet; s5.log prints each hole's segments and pieces (NOSHAPE_SLIT_DEBUG, temporary).
+- **Pedal**: s5 writes Chamfer 3's face names to spark ~/tmp/core/mfcli/cd-err. Plan (not proven): rank an edge's two faces by the last extrude both have a (merged) name from, `Bodies::merged_into`. Then see whether Fillet 3 builds.
+- Take out before landing: NOSHAPE_DIST_DEBUG (detail.rs), NOSHAPE_SLIT_DEBUG and `lp_pairs` (eval.rs). **Touch the edited files before each rb.sh run.**
+
+## INFENTO-1DC32B-PARTS (the ticket has it all)
+- Extrude 22: no gap, the three parts more are composites that live's recording leaves out. Extrude 26: not the extrude, the rebuilt sketch is up to 0.9 um off live's (skasm, not told: over 200k). Fillet 2: real, 6 slivers where a boss's foot arc runs smoothly into straight edges; asked live2 for a synthetic one at 06:06.
+- Also seen: scissor-lift 404ddb's Fillet 2 has 22 faces and 27 edges, live 23 and 32.
+- Scripts: core-scratch/wtfiles/mface, on spark in ~/tmp/core/mfcli (infento.noshape, live-steps.json; two.py compares two CLIs feature by feature).
 
 ## core-jumps in short
 - Rebased on main 05:41 without conflicts, pushed to parked/core-jumps. core-n1: the kernel suite three times on ymini2 (the work count's test failed there once; on spark 0 of 19 runs failed, cause open), the tube's test, both CLIs, the picks. If the count varies it doesn't land.
@@ -59,7 +64,7 @@ FILLET-BESIDE-CURVED-WALL: the first attempt (core-jumps .cw/n/detail.rs, not co
 FILLET-BESIDE-CURVED-WALL, FILLET-REFUSAL-MINUTES, FILLET-FAIL-BOUND-SPEED, TRUNKHANGER-15-TJUNCTION-CONIC, FILL-PLATE-EDGE-KINDS, FILL-SHAPE-AREA, FILL-G0-LAYOUT, IMPELLER-47-SPEED; P3 RAIL-EDGE-FILLET-SMALL, REVOLVE-POLE-VERTEX, BOUNDARY-HELD-FREE-RIM's rest. BRITATAP-FILL-VOLUME stays parked.
 
 ## Waiting on others
-live2 (relay/live2-c153-0750.md): Move face's Rotate angles; the four-edge corner; two fillets in a pocket. Branches core-th, core-lnseam, core-fillg0 hold work that isn't on main: keep.
+live2 (relay/live2-c153-0750.md): Move face's Rotate angles; the four-edge corner; two fillets in a pocket; a boss tangent to its plate's edges (06:06). Branches core-th, core-lnseam, core-fillg0 hold work that isn't on main: keep.
 
 ## How to run
 - `NOSHAPE_RB_HOST=<host> tools/tiers/rb.sh bash <script>` from the worktree; env prefixes don't reach the host. Long jobs as a systemd unit; p47/wait.sh <unit> <log> waits.
