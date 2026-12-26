@@ -498,7 +498,7 @@ impl AddItemsDialog {
         let has_text = !self.browse.url.read(cx).value().trim().is_empty();
         let mut col = v_flex().child(
             h_flex()
-                .h(px(39.))
+                .h(noshape_ui::lg(39.))
                 .pt(noshape_ui::room(6.))
                 .px(noshape_ui::room(6.))
                 .child(div().w(px(32.)).h(noshape_ui::item_height(30.)).flex_none().flex().items_center().justify_center().child(crate::ui::glyph("filter", 20., if searching { blue } else { gpui_kit::rgb(0x666666) })))

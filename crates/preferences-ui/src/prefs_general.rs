@@ -329,6 +329,7 @@ impl Render for EnvProfilePrefsView {
         crate::ui_script::note_control("Create profile", "button", serde_json::json!(true));
         crate::ui_script::note_control("Delete profile", "button", serde_json::json!(to_delete.is_some()));
         let buttons = h_flex()
+            .joined()
             .gap(noshape_ui::room(4.))
             .child(os::primary_button("env-create-profile", tr("Create profile")).on_click(move |_, window, cx| Self::create_dialog(view_c.clone(), window, cx)))
             .child(

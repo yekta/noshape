@@ -40,6 +40,12 @@ pub fn modal_top(row: Div) -> Div {
     if floating() { row.h(px(look.header)).pl(px(look.left)).pr(px(look.right)) } else { row }
 }
 
+/// The row of buttons of a dialog that draws it itself, as high as a [`modal_footer`].
+pub fn modal_foot(row: Div) -> Div {
+    let look = &t().modal;
+    if floating() { row.h(px(t().size.md.height + 2. * look.foot_y)).px(px(look.foot_x)).gap(px(look.foot_gap)) } else { row }
+}
+
 /// A word of a title that has several, `lead` before the names it leads to; styled as the screen has it in Classic.
 pub fn modal_word<E: Styled>(word: E, lead: bool) -> E {
     if !floating() {

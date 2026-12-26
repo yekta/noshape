@@ -708,6 +708,7 @@ impl Render for AddItemsDialog {
                     .joined()
                     .gap_2()
                     .justify_end()
+                    .map(noshape_ui::modal_foot)
                     .child(os::primary_button("add-ok", "Add").tooltip(if self.obsolete { "Add selected items to Obsoletion" } else { "Add selected items to Release" }).on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
                         let items = std::mem::take(&mut this.picked);
                         let f = this.on_add.clone();
@@ -2924,7 +2925,7 @@ impl Render for ReleaseDialog {
                 None => d
                     .when(!self.comments_view, |d| d.child(v_flex().border_t_1().border_b_1().border_color(noshape_ui::rule(gpui_kit::rgb(GRID))).child(header).children(filter_row).child(list)).child(form))
                     .when(self.comments_view, |d| d.child(div().border_t_1().border_color(noshape_ui::rule(gpui_kit::rgb(GRID))).child(self.render_comments(cx))))
-                    .child(h_flex().h(px(56.)).px(noshape_ui::room(12.)).gap(noshape_ui::room(8.)).border_t_1().border_color(os::modal_rule()).child(left).child(div().flex_1().child(footer))),
+                    .child(h_flex().h(px(56.)).px(noshape_ui::room(12.)).gap(noshape_ui::room(8.)).border_t_1().border_color(os::modal_rule()).map(noshape_ui::modal_foot).child(left).child(div().flex_1().child(footer))),
             })
     }
 }
