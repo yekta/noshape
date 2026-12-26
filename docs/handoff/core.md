@@ -1,12 +1,13 @@
 # core: state
 
-(12-26 14:20; written by core)
+(12-26 14:34; written by core)
 
 ## Now running (logs in /root/core-scratch/p47, units core-<name>; a waiter: wait.sh <unit> <log>)
-- **y1 (ymini) is DONE (14:12): everything clean but one new test line.** Session fix (s) and rail fix (v) against main (b): parity 0 real differences (SCORE sums 16196 in all three; the few lines are the "regenerated in" ones), shapes 0 features differ in 221 documents, times 0 slower and 0 status changes b-v (60.2 s against 60.8 s); c2-housing-draft's second Move face b Error, s and v Ok, 40 faces, 1291.254 mm3. **FAILED: my new assertion in `moving_or_deleting_faces_never_writes_into_the_part`** (features_c.rs:7965; 25 others pass): moving the face at (0.1447, 19.2678, 20) by 0.1 mm makes two faces new that share no corner with it, (-0.0663, 21.5797, -20) and (-0.2225, 2, 0). The test stops at the first such face, so how many there are over the three parts isn't known. Not a wrong shape: two display meshes are made again.
-  - Ruled out: the parts themselves need no larger tolerance anywhere (core-scratch/scr/need.cpp: 0 vertices, 0 edges in all three), so it comes from the move. To check: does a lengthened edge get a tolerance over 1e-7, which its far, shared corner then has to follow (`fit_new_edges`, features.cpp 18944), or does the modifier make the far corner new before that?
-  - Then fix it (or, only if the raise is really needed, let the test count: few lost, most kept, and say why), run the test, and **queue 93666e98f6 with it, then c7a7cfea0e alone**. Neither is queued.
-  - Still to read on v: the rail itself (61 faces, about +5.5 mm3 at 0.1 mm, 0.45 s) and crash957-after-del-sk4's volumes from move to move.
+- **Session fix: worktree core-sess, branch core-sess-land; rail fix: worktree core-rail (new, a fourth one; remove when landed), branch core-rail-land. Both rebased, their land.sh (clippy first) started 14:33: read p47/land-sess.log and land-rail.log for QUEUED, then send the rail's sha to lead and qa.** The copies stay on parked/core-sess (local parked-core-sess-copies).
+  - y1's failed line: OCCT's modifier itself makes 10 of 814 untouched faces anew, before the session fix runs, which adds none (core-scratch/fne, a C++ probe linked to spark's kernel library). The test now counts them (under 1 in 20). With the final code 0 writes into the part in all three ways (moved, moved anywhere, deleted).
+  - Rail on v (ymini): 61 faces, +5.523 mm3 at 0.1 mm, +55.230 at 1 mm, -5.523 in, 0.24 to 0.32 s; without it 49 faces and +78.3 mm3, Ok. crash957-after-del-sk4: 117 moves the same with and without it, all valid.
+- **c2: the sections test passes with the fix (told bool 14:4x); the same test on main's code, which must fail, still runs: write to bool only if it does not fail.**
+- **FILLET-UE470-TWO-EDGES (P1): cause found, not fixed.** See the ticket. The rule to change is `round_overrun` in detail.rs (PastUnselected); core-scratch/u47/u.py repeats it with any CLI in seconds. Fix from a fresh worktree or on core-rail's once that has landed; own land.
 - **ymini2, one job per ticket (lead 13:49: at most about 40 minutes each):** w1 done, the step limit compiles ("## SP rc 0"). core-w1 now runs w2.sh v w (swallowed chamfer: parity, shapes, times; w2.log, "## W2 DONE v w"); core-w3 then w2.sh w t (copies; w3.log) and five step tickets (.m.sh build, 1, 0.1, 3, docs; m.log, "## M DONE docs"; ymini2 core-keep/mfm/play-*.json, docs.json). core-n3 waits for them, x1 and e1. The pedal (w2.sh t x) still needs its own ticket. .sp.rs and .dl.patch in core-mface are the step build's: keep them.
 - **c2 on spark now also holds the slanted plane's fix and test** (a_slanted_face_moved_in_leaves_no_walls_beside_it; two files shipped at 13:44, the old ones in .old); if it doesn't compile, the script's added end runs the tests again without it ("## C2 REST DONE").
 - e1 (ymini, after y1: Extrude 51 on Infento); n3 (ymini2, after w1, w2, x1 and e1: core-jumps; n4 follows it in the same unit).
@@ -38,8 +39,8 @@
 - Plane sections: cause proven, parked/core-sections bb6227d88c. bool gates it after H, 0048 and E, not for the 05:00 cut; it waits for c2 and for my feature_times.py over every document against main (not set up yet; ymini).
 
 ## For the 05:00 cut of 12-27, queued by 23:00 (each from its own branch point, in this order)
-1. 93666e98f6 session fix (written again, was d2a795fea4; a1's proof is of the old one). a1 proved it on ymini: c2-housing-draft's second Move face is an Error on main and Ok with it, 40 faces, 1291.254 mm3, as in a fresh session. Waits for y1.
-2. c7a7cfea0e rail fix (was 2c7d23ea36; sha to lead and qa). Waits for y1.
+1. Session fix (93666e98f6 with its test changed): being queued, above.
+2. Rail fix (c7a7cfea0e): being queued, above.
 3. (after 4.) The copies for Offset face, Offset surface, Thicken: 62338b5d0d + fc34b380de + 310d88ea81, to squash. Not run yet: o1, then parity, shapes, times. g++-13 compiled.
 4. Swallowed chamfer e982fef01c (parked/core-swallow). c1 green; w1: the block is live's exactly (6 faces, 25325.194 and 22875.935 mm3). It doesn't change core-segv-1226's slanted plane: 1 in leaves 94345.486 (live 94314.243), 3 in 89327.301 (live 89078.573), 33 faces, as before; that half of the ticket stays open. Left: parity, shapes, times (w2).
 Not for that cut: 6134e8ada2 (pedal, c2 runs it), parked/core-sections (sections and Enclose, needs bool's gate, not run), 9584de4fb5 (Extrude 51's slits, parked/core-e51, needs .e1.sh on a Mac), core-jumps 607a87ac7f.
@@ -47,7 +48,6 @@ Not for that cut: 6134e8ada2 (pedal, c2 runs it), parked/core-sections (sections
 ## Move face
 - **On main since 11:02 as 7fd7f7a8 (= 848eac7f); qa: all four of the lead's rules hold.** scissor-lift 404ddb's Move face 2 at 10.2 s (main before 5.0 s) is accepted for this cut only.
 - origin/parked/core-mf-revert, core-mf2, core-mf3: delete once the lead has named the cut's commit; then close MOVE-FACE-WRONG-BODIES.
-- The rail itself is still to be checked on v: 61 faces, about +5.5 mm3 at 0.1 mm, about 0.45 s; also crash957-after-del-sk4's volumes from move to move.
 - **Speed for the next cut (lead): scissor-lift's Move face 2 and the sprockets back under 5 s; the second way isn't started where the first one's reason says it can't work.** Next: play the 844 faces with d (core-keep/mfseg/play2.py) and read which reasons the second way ever cures.
 - Also open: cf-transform-pattern (-56.5983, -60.6661, 12.4381) out, 34 to 38 faces (small walls?); c2-housing-draft (-12, 17.49, 0) in 3 mm, 35 faces as in v0.4.116; Draft's and Replace face's `reblend` may lose rounds without an error; a synthetic part for the duct's face; a test that reaches the search's limit.
 
