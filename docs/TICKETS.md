@@ -1681,6 +1681,7 @@ Each fails alone with the same message on x86 too (vibe2, the land queue's test 
   degrees in uv, in place so the history stays). Live capture requested: REQUESTS "bool 12-09 11:16" (files
   live/bool/shell-1223-1209/).
   **Live capture (core 12-26, live/core/boss-foot-fillet-1226, two takes alike):** a tangent slot R17/R12.5 extruded 11.5 mm down and a boss R17 extruded 15 mm up from the same plane, Add: live 7 faces, 13 edges; ours 8 and 14, the shared R17 wall in two. Plate up and boss down: ours 7 and 13. The same in v0.4.89, 0.4.111, 0.4.113 and 0.4.116. On the split wall a 3 mm fillet of the plate's top face is an Error ("Failed to fillet selections."), live's is Ok: script core-scratch/bff/b.py.
+  **Cause of the boss's case (bool 12-26):** merge_cylinder_groups does take faces on opposite frames, but it made the boss's top circle again at the lower end of the slot's side line, whose upper end then lay on the new seam: given up. Now it takes a vertex with a clear line to the circle (parked/bool-oppose, its own full gate: face counts change where two such walls stayed apart). The Shell's walls above are another case and stay open.
 - [ ] P3 **SHELL-SLAB-SHORT-OF-OPENING (bool)**: live 2732 (live/bool/shell-2732-1209: 13 faces, inner wall one face
   712.25 mm2, 3757.4686 mm3): ours and OCCT's have a 4.27 mm2 flat strip at the inner wall's end (x -15.66 y 5.59, z
   2.19-11.8), so ours 14 faces (OCCT 15, its inner wall also in two). The outer wall's slab ends in a radial cap where
