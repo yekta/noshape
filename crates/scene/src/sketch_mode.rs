@@ -4601,6 +4601,7 @@ impl SketchEditor {
             && let (Some((q, u)), Some(t)) = (zone_line(&i), tangent.try_normalize())
             && u.perp_dot(t).abs() < 1e-6
             && (q - *position).perp_dot(t).abs() <= self.world_per_px * 0.5
+            && self.near_along(i.position, t)
         {
             let kind = if matches!(level, AutoConstraint::HorizontalLine) { InferenceKind::Horizontal } else { InferenceKind::Vertical };
             let at = i.position;
@@ -4624,6 +4625,7 @@ impl SketchEditor {
         // the opposite side, it is the MIDPOINT alone: live2 hm1223-tilefast s17, s31.)
         if let ExternalSnap::Edge { position, tangent, midpoint, reference } = &snap
             && let Some(combined) = self.inference.as_ref().filter(|i| i.kind != InferenceKind::Parallel).and_then(|i| self.direction_onto(i, *position, *tangent))
+            && self.near_along(combined.position, *tangent)
             && !(*midpoint && combined.position.distance(*position) < 1e-9)
         {
             let snap = if *midpoint { ExternalSnap::Edge { position: combined.position, tangent: *tangent, reference: reference.clone(), midpoint: false } } else { snap };
@@ -4668,6 +4670,12 @@ impl SketchEditor {
         self.crossing_in_reach(i, a + dir * ((on - a).perp_dot(tangent) / den))
     }
 
+    /// The pointer within a point's reach of `x`, measured along `line` on the screen.
+    fn near_along(&self, x: DVec2, line: DVec2) -> bool {
+        let m = self.screen_metric().unwrap_or(noshape_sketch::ScreenMetric(glam::DMat2::IDENTITY));
+        self.cursor.is_some_and(|c| (m.0 * (c - x)).dot((m.0 * line).normalize_or_zero()).abs() < self.world_per_px * INFERENCE_PX)
+    }
+
     /// [`Self::direction_onto`] for a curve `c` (the pointer near `on` on it): where the direction's line crosses it
     /// exactly (a line, a circle or arc: the crossing nearest the pointer; a tangent line touches at its point),
     /// along the curve's tangent there for other curves.
@@ -4678,10 +4686,7 @@ impl SketchEditor {
             // combo/perpendicular+line/along: 6 px along the line holds, 9 only on the line, though 9 px is 7.1 off
             // the square's direction, within its reach).
             Curve2::Line { a: la, b: lb } => {
-                let x = self.direction_onto(i, la, lb - la)?;
-                let m = self.screen_metric().unwrap_or(noshape_sketch::ScreenMetric(glam::DMat2::IDENTITY));
-                let t = (m.0 * (lb - la)).normalize_or_zero();
-                ((m.0 * (self.cursor? - x.position)).dot(t).abs() < self.world_per_px * INFERENCE_PX).then_some(x)
+                self.direction_onto(i, la, lb - la).filter(|x| self.near_along(x.position, lb - la))
             }
             Curve2::Circle { center, radius } | Curve2::Arc { center, radius, .. } => {
                 // |a + t dir - centre| = radius; a touching line's (near-zero) discriminant is its tangent point.
@@ -33134,6 +33139,26 @@ mod tests {
     fn a_chain_closing_level_onto_a_model_edge_is_horizontal() {
         for (under_px, wake_start, short) in [(3.0, false, false), (0.0, true, true), (0.0, true, false), (3.0, true, false), (0.0, false, false)] {
             chain_closing_onto_a_model_edge(under_px, wake_start, short);
+        }
+    }
+
+    /// Live ev1213-face-sketch-line-ends-near-model-edge-middle-and-on-edge s18 (a block's top in the start view): a line's
+    /// end clicked on the front edge 7.8 px along it from where the line would be Vertical is only on the edge; 5 px from
+    /// there it is Vertical too, as with the sketch's own lines.
+    #[test]
+    fn a_line_ends_vertical_on_a_model_edge_only_within_a_points_reach() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let edge = noshape_model::reference::Reference::SketchEntity { sketch: FeatureId(9), entity: 3 };
+        for (x, vertical) in [(32.02, false), (31.0, true)] {
+            let (mut ed, mut d) = editor(Tool::Line);
+            // (A pixel right and down in that view, on the sketch.)
+            ed.screen_map = Some((DVec2::ZERO, mm(0.23852, 0.13768), mm(0.27521, -0.47688)));
+            click(&mut ed, &mut d, mm(29.91, 15.39));
+            let at = mm(x, 0.71);
+            ed.pointer_move(&mut d, at, false, false);
+            ed.apply_external_snap(ExternalSnap::Edge { position: mm(x, 0.0), tangent: v(1.0, 0.0), reference: edge.clone(), midpoint: false });
+            let got = ed.inference.as_ref().is_some_and(|i| i.constraints.iter().any(|c| matches!(c, AutoConstraint::VerticalLine)));
+            assert_eq!((got, ed.external_snap.is_some()), (vertical, true), "the end at x {x}");
         }
     }
 
