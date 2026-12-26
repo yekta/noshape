@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-26 05:23)
+# QA handoff (agent qa; current state only, updated 2026-12-26 06:05)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,12 +7,12 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (2026-12-26 05:23 UTC)
+## RESUME HERE (2026-12-26 06:05 UTC)
 
-**v0.4.116 = e69cb64671, GO 02:01, tagged 02:58, release.yml run 51887171360: Linux and Windows done, macOS still building.** Once it's published the lead gets install and update results with evidence for all three systems.
-- **Waiting for the release (units):** qa-rel0116 (three systems, install and update 0.4.115 to 0.4.116, then the baseline on vibe2; compat/rel-0.4.116-install.log, evidence in compat/rel-0.4.116-evidence), qa-upd116 (from 0.4.114), qa-drwexp116, qa-relopen116, qa-tip116 (tooltip films, tmp-em/tipab/rel116.txt), qa-base116.
-- v0.4.116's Mac baseline is in (Shell picks 1688, fillet picks 80 documents, shapes 252); qa-base116 swaps in the published macOS CLI.
-- **SKETCH-MIDDLE-BACK-EDGE** (skasm, P1): both versions' results are in the ticket; the fix is skasm-middle, a land of its own.
+**v0.4.116 = e69cb64671 is out (05:48), GO on Linux, macOS and Windows** (install, update from 0.4.115 and 0.4.114, reopened documents, drawing exports, tooltip films). Only its 195 documents' baseline on vibe2 is still waiting for the slot (qa-rel0116; start117.sh check says when it's in).
+- **UPDATE-CHECK-DOCUMENT (mine, P1):** .github/release/update_document.py makes a part and a drawing with the previous release and asks the running app for them before and after the update. Green on all three systems from 0.4.115 (run 51905991503) and 0.4.114 (51906491131); queued 06:04 as c64c7cbf from parked/qa-update-check. Must be on main before the 17:00 commit; delete the parked branch then. A try without an update: updc/local.py.
+- **"To verify" rows:** done so far with v0.4.116's CLI: bool's four Shell rows, FILLET-RANDOM-STANDOFFS, OPS-TANGENT-MATE, CUT1214-SHELL4-BOP-GPF, three speed rows, old copies removed. qa-verify116 on spark plays the 99 takes that 26 more rows name on v0.4.116's app (suites/main1224/63a93a01-verify116.txt); then `python3 tmp-em/verres.py <that file>` prints them by row: tick or reopen. Then DRW-ESC-ENDS-TOOL's drw-dimension takes.
+- **Infento and Move face (core-mface, when on main):** ymini2 qa-cut/infento: `bash infrun.sh <cli> <tag>`; v0.4.116's state is in v116-*.json: Studio 1dc32b 5 errors (Fillet 3, Extrude 51, 42, 79, Fillet 12), 74d3d6 one (Fillet 10), f0eedd three (Fillet 3, Fillet 2, Chamfer 2); scissor-lift's Move face 2 over 120 s.
 
 **First look at main 777cfec5, on spark behind design and look:** qa-b9takes (41 takes, suites/main1224/777cfec5-b9.txt) and qa-screens777 (Classic, 56 takes, against v0.4.116's app; suites/oldlook/777cfec5-screens.txt). Everything longer was withdrawn. The triad arrow passed: 40 of 40 lit, 34 of 40 arriving. Tell the lead only what's worse than v0.4.116.
 
