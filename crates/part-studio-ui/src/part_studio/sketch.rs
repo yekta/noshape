@@ -2047,7 +2047,8 @@ impl PartStudioView {
     /// point coincident with it, or the ends of its line (live te152-glyph-rim: a circle's rim 1 px below its centre's
     /// glyph lights the circle), not to a curve through a point it is tied to (live te150-trim-arc: a line started on an
     /// arc's centre, on the arc 2 px right of their Coincident's tile the tile lights and Trim's click misses), its own
-    /// line or another curve, even one the constraint ties (live
+    /// line, the line whose end it stands for (live te150e-r1b, -r2b: Trim's click 3 px below that end's Horizontal tile
+    /// misses) or another curve, even one the constraint ties (live
     /// te152-glyph-dim: 3 px past the upright line's Vertical tile the tile lights; te150h-c7-glyphs, te150e-t7: on the
     /// level line too).
     fn glyph_yields_to(&self, glyph: noshape_sketch::ConstraintId, id: Option<u32>, cx: &App) -> bool {
@@ -2090,7 +2091,8 @@ impl PartStudioView {
         if (tied.len() > 1 || shared) && tied.contains(&picked) && tied.iter().all(|t| line_end(*t)) {
             return false;
         }
-        tied.iter().any(|t| (picked == *t && (*t != owner || refs(owner).is_empty())) || (refs(picked).contains(t) && (*t == owner || lone)) || refs(*t).contains(&picked))
+        let line = data.sketch.kind(picked) == Some(noshape_sketch::EntityKind::Line);
+        tied.iter().any(|t| (picked == *t && (*t != owner || refs(owner).is_empty())) || (refs(picked).contains(t) && if *t == owner { !line } else { lone }) || refs(*t).contains(&picked))
     }
 
     /// The sketch's own geometry (a point or a curve) picked under the pointer, close enough to take it from a label.
