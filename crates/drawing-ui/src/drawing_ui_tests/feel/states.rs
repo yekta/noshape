@@ -170,7 +170,7 @@ fn a_dragged_dimension_is_plain_and_hovered_again_on_release(cx: &mut TestAppCon
 }
 
 /// Live hm1224-drw-leaderdrag2 (s61-64): a note dragged by its text is orange while held, text and leader, with no box
-/// behind the text; released, it is as after a click on it (s66 and s73 pixel-identical).
+/// behind the text; released it isn't selected (hm1226-drw-notesel, -notesel2; under the pointer it looks as after a click).
 #[gpui::test]
 fn a_dragged_note_is_orange_with_its_leader(cx: &mut TestAppContext) {
     SUGGESTED.set(true);
@@ -196,7 +196,7 @@ fn a_dragged_note_is_orange_with_its_leader(cx: &mut TestAppContext) {
         }));
     });
     assert_eq!(during.borrow_mut().take(), Some((Some(note), true, false)), "held: the note orange, no box");
-    assert_eq!(cx.update(|cx| editor.read(cx).selection.clone()), vec![note], "released: as after a click on it");
+    assert!(cx.update(|cx| editor.read(cx).selection.is_empty()), "released: not selected");
 }
 
 /// Live dx q2489 (drw-note-move-to-title-block step 8): a note's Move to ▸ Title block clicked with the menu row over a
