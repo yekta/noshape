@@ -372,7 +372,8 @@ fn a_boss_on_a_slots_round_shares_its_wall_either_way_up() {
         for (first, second) in [(&plate, &boss), (&boss, &plate)] {
             let fused = fuse(first, second).unwrap().shape;
             let s = unify_same_domain(&fused).unwrap().shape;
-            assert_eq!((s.count(ShapeType::Face), s.count(ShapeType::Edge)), (7, 13), "boss {up}");
+            // (Live's 13 edges and the wall's seam.)
+            assert_eq!((s.count(ShapeType::Face), s.count(ShapeType::Edge)), (7, 14), "boss {up}");
             let (v, vf) = (s.volume().unwrap(), fused.volume().unwrap());
             assert!(s.is_valid() && (v - vf).abs() < 1e-9 * vf, "boss {up}: {v} against {vf}");
         }
