@@ -1,13 +1,16 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-26 20:56 UTC. Read docs/DECISIONS.md first; history (all states until 12-26 16:44) is in docs/handoff/archive/skasm.md.
+Updated 2026-12-26 21:01 UTC. Read docs/DECISIONS.md first; history (all states until 12-26 16:44) is in docs/handoff/archive/skasm.md.
 
 ## Now
 
 - **On main:** P1 (the click lost after press, hold, drag) and b12 (d0d76143, 17:28, both of its sentences in the v0.4.118 notes, eight tickets ticked).
 - **edgecoin is on main** (20:25: 48ee9be753, 6292bb20d7), ticket ticked, worktree and host copy gone. Stays different in edgecoin t1: s206 (P3), s213, s225 ... s297 (focus, b13).
 - **b13 = agent/skasm-b13 (worktree skasm-next), twenty commits, head 9e8d2fa7ff, rebased on main 6c936c4ddd at 20:49; next cut.** What isn't proven yet:
-  1. The rest of the Parallel rule (fixed end passed over, double tie the right end, a joined end slides along the third line): lands once live2's second takes agree.
+  1. The rest of the Parallel rule: **final by live2's 21:01 answer (relay) and DECISIONS 21:02, lands with b13 as it is if the code matches its four points.** Points 1 to 3 (nearest before
+     the pull, a fixed end left out, own and partner's tie the partner's, partner's two the right one) are the rule as written, with live's pulls as tests. Still to compare with the code
+     before landing: point 4 (the partner's end goes to the foot of the perpendicular from its old place onto the new direction, its other end stays) and that an end tied to a third
+     line stays a candidate. The slide along a third line (parfree, paron, pardist, parpast) has one take each, second takes tonight.
   2. An assembly opened again from the store builds no source of a stored studio: assembly 192 green; the time after is still to be measured (before, on spark's
      scissor-lift: 25.6 s with a full store, 29 s without). skasm-nf checks that its test fails without the fix.
   3. Not compiled or run yet: a drawing tool's first click (tests only), Offset's arrow within 4 px, a pattern's spacing once, the packed query's circle side
@@ -29,7 +32,7 @@ Updated 2026-12-26 20:56 UTC. Read docs/DECISIONS.md first; history (all states 
   and the c2-config-parts-* models (parts-links, -screws, -standoffs, -pulleys, -linear-rail, c2-loft-paths-guides, c2-lofted-basic, cf-transform-pattern use the
   same form). scissor-lift 2d82a0 (171) and d7ea10 (94) differ the same with and without the pick fix. Tell core once the new count is there.
 - **The Spline's lost first click: no fault** (constraint icons were shown; the take plays with them hidden since e844260eb5). P1's round 2 on spark is cancelled.
-- **live2 still to come:** second takes of parfree, paron, pardist, parpast and tie-block (tie-both, tie-equal and tieend: both takes the same, tests in b13), chadrag t2,
+- **live2 still to come:** second takes of parfree, paron, pardist, parpast (the ties and tie-block are final), chadrag t2,
   the four bk471 retakes, a text's second click on a free point, a line's end and a corner. REQUESTS.md is closed; relay /root/lead-scratch/relay/live2-c153-0750.md.
 - skasm-b17 (app replays) is set aside on spark by the owner's order (~/.slot-aside-first): leave it.
 
