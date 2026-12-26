@@ -42,9 +42,24 @@ pub struct MeshBuffers {
     /// [`Self::proxy`], made once.
     #[serde(skip)]
     pub proxy_memo: std::sync::OnceLock<Option<Arc<MeshBuffers>>>,
+    /// [`Self::face_boxes`], made once.
+    #[serde(skip)]
+    pub face_boxes_memo: std::sync::OnceLock<Vec<(DVec3, DVec3)>>,
 }
 
 impl MeshBuffers {
+    /// Each face's box, in `face_ranges` order (without triangles an inside-out one).
+    pub fn face_boxes(&self) -> &[(DVec3, DVec3)] {
+        self.face_boxes_memo.get_or_init(|| {
+            let point = |&i: &u32| self.positions.get(i as usize).map(|p| glam::Vec3::from(*p).as_dvec3());
+            let none = (DVec3::INFINITY, DVec3::NEG_INFINITY);
+            self.face_ranges
+                .iter()
+                .map(|&(first, n)| self.indices.get(first as usize..(first + n) as usize).unwrap_or(&[]).iter().filter_map(point).fold(none, |(lo, hi), p| (lo.min(p), hi.max(p))))
+                .collect()
+        })
+    }
+
     /// Fill [`Self::mesh_lines`] from the mesh faces of `shape` (the shape
     /// this mesh tessellates; its faces in `face_ranges` order).
     pub fn with_mesh_lines(mut self, shape: &noshape_kernel::Shape) -> Self {
@@ -762,6 +777,7 @@ impl MeshBuffers {
             vertices: self.vertices.iter().map(point).collect(),
             mesh_lines: self.mesh_lines.iter().map(point).collect(),
             proxy_memo: Default::default(),
+            face_boxes_memo: Default::default(),
         }
     }
 }
@@ -989,7 +1005,18 @@ mod tests {
             vertices: vec![],
             mesh_lines: vec![],
             proxy_memo: Default::default(),
+            face_boxes_memo: Default::default(),
         }
+    }
+
+    #[test]
+    fn a_box_for_each_face() {
+        let mut m = two_faces(true);
+        m.face_ranges.push((12, 0));
+        let boxes = m.face_boxes();
+        assert_eq!(boxes[0], (DVec3::new(-1.0, 0.0, 0.0), DVec3::new(0.0, 1.0, 0.0)));
+        assert_eq!(boxes[1], (DVec3::new(0.0, 0.0, -1.0), DVec3::new(0.0, 1.0, 0.0)));
+        assert!(boxes.len() == 3 && boxes[2].0.x > boxes[2].1.x, "the face without triangles: {:?}", boxes[2]);
     }
 
     #[test]

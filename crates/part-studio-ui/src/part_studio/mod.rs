@@ -3235,6 +3235,9 @@ impl PartStudioView {
                     // Under a preview the pick looks through it to the model before it: also where the GPU's pick
                     // stands (live hover-combined-1125 6-new-TFb: across the preview's side onto the face behind).
                     self.apply_hover_pick(gpu, vp, window, cx);
+                } else if self.sketch.is_none() && !vp.read(cx).box_drag() && self.faces_only_field(cx) && self.rehover(cx) {
+                    // Across an edge the GPU's pick can stand while the face at the pointer changes.
+                    self.refresh_scene(false, cx);
                 }
                 // A plane's resize ring under the pointer: darker, nothing
                 // pre-highlighted (live).
@@ -10737,7 +10740,7 @@ fn nearest_region_hit(display: &noshape_model::display::StudioDisplay, shown: &[
 /// depth.
 fn face_hits<'a>(display: &'a noshape_model::display::StudioDisplay, r: Option<&Reference>, o: glam::DVec3, d: glam::DVec3, mut found: impl FnMut(&'a Reference, f64)) {
     let hit = |a, b, c| ray_triangle_depth(o, d, a, b, c);
-    // (A body whose box the ray misses is skipped: a heavy part's triangles only when the pointer is over it.)
+    // (A body or a face whose box the ray misses is skipped: a heavy part's triangles only where the pointer is.)
     let misses = |(lo, hi): (glam::DVec3, glam::DVec3)| {
         let (lo, hi) = (lo - glam::DVec3::splat(1e-6), hi + glam::DVec3::splat(1e-6));
         let (mut near, mut far) = (f64::NEG_INFINITY, f64::INFINITY);
@@ -10756,8 +10759,9 @@ fn face_hits<'a>(display: &'a noshape_model::display::StudioDisplay, r: Option<&
     };
     for b in display.bodies.iter().filter(|b| !b.hidden && !b.bounds.is_some_and(misses)) {
         let p = |i: u32| b.mesh.positions.get(i as usize).map(|p| glam::Vec3::from(*p).as_dvec3());
+        let boxes = b.mesh.face_boxes();
         for (fi, f) in b.face_refs.iter().enumerate() {
-            if r.is_some_and(|r| r != f) {
+            if boxes.get(fi).is_none_or(|&at| misses(at)) || r.is_some_and(|r| r != f) {
                 continue;
             }
             let Some(idx) = b.mesh.face_ranges.get(fi).and_then(|&(first, n)| b.mesh.indices.get(first as usize..(first + n) as usize)) else { continue };

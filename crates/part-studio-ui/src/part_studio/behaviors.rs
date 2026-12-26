@@ -3910,6 +3910,7 @@ impl PartStudioView {
             }
             t => t,
         };
+        let t = t.map(|t| if ball(&t) || self.ui.alt_held { t } else { self.hover_face_exact(t, cx) });
         self.ui.hover_pick = t.filter(|t| ball(t) || self.field_takes(t, cx) != Some(false));
         self.update_hover(cx)
     }
@@ -3979,9 +3980,6 @@ impl PartStudioView {
             && self.field_takes(t, cx) == Some(false)
     }
 
-    /// A click in a field that takes faces but no edges, on a part's edge: the face of that part at the pointer's exact
-    /// point, on the edge itself the one above it, as Section view's (live rf92-with-edge: Part 2's top right edge in
-    /// Replace face's Faces to replace with takes its top face, not the side face the pick buffer had).
     /// Whether a click on `t` at `position` is the shown Origin's: on its glyph, on a part with a corner there, nothing
     /// in front of it (live ut460-vertex s33: Part 1's corner at the Origin clicked in Merge scope gives nothing;
     /// cs105-front-face s9 "Vertex of Origin"). The corner's own pick is under the glyph's cover, so an edge or face of
@@ -4011,12 +4009,36 @@ impl PartStudioView {
         !front
     }
 
+    /// Whether the active field takes faces but no edges.
+    pub(super) fn faces_only_field(&self, cx: &App) -> bool {
+        self.pick_kinds(cx).is_some_and(|k| k.contains(&PickKind::Face) && !k.contains(&PickKind::Edge))
+    }
+
+    /// [`Self::face_field_exact`] at the pointer; a face only the preview has there is the model's before it, as a click
+    /// takes it.
+    fn hover_face_exact(&self, t: PickTarget, cx: &App) -> PickTarget {
+        let pointer = self.viewport.read(cx).pointer_position();
+        let exact = self.face_field_exact(t.clone(), pointer, cx);
+        if exact.reference == t.reference || !self.preview_hides(&exact.reference, pointer, cx) {
+            return exact;
+        }
+        self.before_face_under(pointer, true, cx).unwrap_or(t)
+    }
+
+    /// The hover and a click in a field that takes faces but no edges, on a part's edge: the face of that part at the
+    /// pointer's exact point, on the edge itself the one above it, as Section view's (live rf92-with-edge: Part 2's top right edge in
+    /// Replace face's Faces to replace with takes its top face, not the side face the pick buffer had).
     pub(super) fn face_field_exact(&self, t: PickTarget, position: DVec2, cx: &App) -> PickTarget {
-        let Some(kinds) = self.pick_kinds(cx) else { return t };
-        if t.kind != PickKind::Face || !kinds.contains(&PickKind::Face) || kinds.contains(&PickKind::Edge) || !self.opts.section.is_empty() {
+        if t.kind != PickKind::Face || !self.faces_only_field(cx) || !self.opts.section.is_empty() {
             return t;
         }
         let (Some(built), Some(body)) = (self.built.as_ref(), self.body_of(&t.reference)) else { return t };
+        // (Nothing but this face drawn round the pointer: no ray through a heavy part's triangles at every move.)
+        let own = built.picks.ids_for(&t.reference);
+        let near = self.viewport.read(cx).ids_near_pointer(1.5);
+        if !near.is_empty() && near.iter().all(|i| own.contains(i)) {
+            return t;
+        }
         let (o, dir) = self.viewport.read(cx).ray(position - DVec2::new(0.0, 0.5));
         let mut face: Option<(f64, &Reference)> = None;
         super::face_hits(&self.display, None, o, dir, |r, d| {

@@ -116,6 +116,7 @@ pub fn tessellate_shape(shape: &noshape_kernel::Shape, quality: f64) -> Option<M
             vertices: keep_shown(t.vertices, &shown_vertices(shape)),
             mesh_lines: Vec::new(),
             proxy_memo: Default::default(),
+            face_boxes_memo: Default::default(),
         }
         .with_mesh_lines(shape),
     )
@@ -198,6 +199,7 @@ fn tessellate_body(shape: &noshape_kernel::Shape, name: &str, quality: f64, opts
                 vertices: keep_shown(t.vertices, &shown),
                 mesh_lines: Vec::new(),
                 proxy_memo: Default::default(),
+                face_boxes_memo: Default::default(),
             }
             .with_mesh_lines(shape),
         ),

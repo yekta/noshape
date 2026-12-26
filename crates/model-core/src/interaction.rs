@@ -1635,6 +1635,7 @@ mod tests {
             vertices: vec![],
             mesh_lines: vec![],
             proxy_memo: Default::default(),
+            face_boxes_memo: Default::default(),
         };
         let face = |s: u32| Reference::Face(TopoName::face(FeatureId(1), Role::New(s)));
         let edge = Reference::Edge(TopoName::edge(std::sync::Arc::new(TopoName::face(FeatureId(1), Role::New(1))), std::sync::Arc::new(TopoName::face(FeatureId(1), Role::New(2))), 0));
@@ -1678,6 +1679,7 @@ mod tests {
             vertices: vec![],
             mesh_lines: vec![],
             proxy_memo: Default::default(),
+            face_boxes_memo: Default::default(),
         };
         let name = |s: u32| std::sync::Arc::new(TopoName::face(FeatureId(1), Role::New(s)));
         let face = |s: u32| Reference::Face((*name(s)).clone());
@@ -1725,6 +1727,7 @@ mod tests {
             vertices: vec![],
             mesh_lines: vec![],
             proxy_memo: Default::default(),
+            face_boxes_memo: Default::default(),
         };
         let name = |s: u32| std::sync::Arc::new(TopoName::face(FeatureId(1), Role::New(s)));
         let face = |s: u32| Reference::Face((*name(s)).clone());

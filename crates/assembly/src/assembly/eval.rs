@@ -1478,6 +1478,7 @@ fn mirror_mesh(m: &MeshBuffers, p: DVec3, n: DVec3) -> MeshBuffers {
         vertices: m.vertices.iter().map(rp).collect(),
         mesh_lines: m.mesh_lines.iter().map(rp).collect(),
         proxy_memo: Default::default(),
+        face_boxes_memo: Default::default(),
     }
 }
 

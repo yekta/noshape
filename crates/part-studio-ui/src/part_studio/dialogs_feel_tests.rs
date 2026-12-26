@@ -3265,6 +3265,175 @@ fn a_strip_its_lines_cover_gives_the_region_around_it(cx: &mut TestAppContext) {
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }
 
+/// A block with a 1 mm wide step along its front edge and a groove as wide across its top, seen from the top (live2 hm1226-strip-face, -strip-faceoff).
+fn thin_step() -> serde_json::Value {
+    serde_json::json!({ "units": "mm", "features": [
+        { "type": "newSketch", "name": "Sketch 1", "plane": "Right", "shapes": [{ "corner_rectangle": [[0, 0], [30, 14]] }] },
+        { "type": "extrude", "name": "Extrude 1", "params": { "entities": ["Sketch 1 region 0"], "endBound": "BLIND", "depth": "50 mm", "operationType": "NEW" } },
+        { "type": "newSketch", "name": "Sketch 2", "plane": "Right", "shapes": [{ "corner_rectangle": [[1, 13], [30, 15]] }] },
+        { "type": "extrude", "name": "Extrude 2", "params": { "entities": ["Sketch 2 region 0"], "endBound": "BLIND", "depth": "50 mm", "operationType": "ADD", "defaultScope": true } },
+        { "type": "newSketch", "name": "Sketch 3", "plane": "Right", "shapes": [{ "corner_rectangle": [[14, 10], [15, 15]] }] },
+        { "type": "extrude", "name": "Extrude 3", "params": { "entities": ["Sketch 3 region 0"], "endBound": "BLIND", "depth": "50 mm", "operationType": "REMOVE", "defaultScope": true, "oppositeDirection": false } }
+    ] })
+}
+
+/// Look from the top at `px` per mm so that a whole pixel lies `below` px under model point `at` (m); that pixel.
+fn pixel_over(cx: &mut TestAppContext, window: gpui::AnyWindowHandle, view: &Entity<PartStudioView>, at: glam::DVec3, px: f64, below: f64) -> glam::DVec2 {
+    let look = |cx: &mut TestAppContext, centre: glam::DVec3| {
+        cx.update(|cx| view.update(cx, |v, cx| v.viewport.update(cx, |vp, cx| {
+            let size = vp.size();
+            vp.camera.set_view(noshape_render::StandardView::Top);
+            // (The fit leaves 15 % round the sphere.)
+            vp.camera.fit_sphere(centre, size.y / px / 2000. / 1.15, size.x / size.y);
+            vp.request_frame(cx);
+        })));
+        draw(cx, window);
+        cx.update(|cx| view.read(cx).viewport.read(cx).project(at).expect("on screen"))
+    };
+    let p = look(cx, at);
+    let by = p.round() - glam::DVec2::new(0., below) - p;
+    let p = look(cx, at + glam::DVec3::new(-by.x / px, by.y / px, 0.) / 1000.) + glam::DVec2::new(0., below);
+    assert!((p - p.round()).length() < 0.02, "on a whole pixel: {p:?}");
+    p.round()
+}
+
+/// The pointer onto `at` from beside it, once the changed view is drawn: its last place may be the same pixel, which picks nothing new.
+fn onto(cx: &mut TestAppContext, pointer: &Pointer, view: &Entity<PartStudioView>, at: glam::DVec2) {
+    pointer.settle(cx, view);
+    pointer.move_to(cx, view, at + glam::DVec2::new(0., 60.));
+    pointer.move_to(cx, view, at);
+}
+
+/// In a field for faces the hover lights the face the click then takes, at every pixel across an edge: the click takes the
+/// face right at the pointer, the hover lit the one the pick buffer had there.
+#[gpui::test]
+fn across_an_edge_the_hover_lights_the_face_the_click_takes(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    let (window, view) = part_studio_from(cx, "dlg-across-edge", Some(thin_step()));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).display.bodies.len() == 1);
+    let pointer = Pointer::new(cx, window, &view);
+    // The step's upper edge and the groove's two.
+    let edges = [(1., 15.), (14., 15.), (15., 15.)].map(|(y, z)| glam::DVec3::new(25., y, z) / 1000.);
+    let (mut wrong, mut faces) = (Vec::new(), Vec::new());
+    for (field, param) in [("shell", "entities"), ("moveFace", "moveFaces")] {
+        for (at, px) in edges.into_iter().flat_map(|at| [8.15, 20.55].map(|px| (at, px))) {
+            for below in [-1.37, -0.87, -0.63, -0.37, -0.12, 0.12, 0.37, 0.63, 0.87, 1.37] {
+                cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature(field, w, cx))).unwrap();
+                wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).edit.is_some());
+                let p = pixel_over(cx, window, &view, at, px, below);
+                onto(cx, &pointer, &view, p);
+                let lit = cx.update(|cx| view.read(cx).highlighted_hover(cx));
+                pointer.click(cx, &view, p);
+                wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+                let taken = cx.update(|cx| view.read(cx).edit.as_ref().map(|e| e.dialog.read(cx).feature.params.query(param).to_vec()).unwrap_or_default());
+                cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.cancel_edit(w, cx))).unwrap();
+                wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).edit.is_none());
+                if lit != taken || taken.len() != 1 {
+                    wrong.push(format!("{field}, {px} px per mm, {below} px below {at:?}: lit {lit:?}, taken {taken:?}"));
+                }
+                if !faces.contains(&taken) {
+                    faces.push(taken);
+                }
+            }
+        }
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+    assert!(faces.len() >= 3, "the step, the top and the groove: {faces:?}");
+}
+
+/// The same with a preview on screen: Shell and Move face with the bottom face picked already.
+#[gpui::test]
+fn across_an_edge_under_a_preview_the_hover_lights_the_face_the_click_takes(cx: &mut TestAppContext) {
+    use noshape_model::params::ParamValue;
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    let (window, view) = part_studio_from(cx, "dlg-across-edge-preview", Some(thin_step()));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).display.bodies.len() == 1);
+    let pointer = Pointer::new(cx, window, &view);
+    let length = |t: &str| ParamValue::Expr(noshape_units::ExprValue::new(t));
+    let fields = [("shell", "entities", vec![("thickness", length("0.7 mm"))]), ("moveFace", "moveFaces", vec![("moveFaceType", ParamValue::Enum("OFFSET".into())), ("offsetDistance", length("2 mm"))])];
+    // (Beside the bottom face's middle: Move face's arrow stands there and takes the hover and the click.)
+    let edges = [(1., 15.), (14., 15.), (15., 15.)].map(|(y, z)| glam::DVec3::new(40., y, z) / 1000.);
+    let (mut wrong, mut faces) = (Vec::new(), Vec::new());
+    for (field, param, values) in fields {
+        for at in edges {
+            for below in [-0.87, -0.37, -0.12, 0.12, 0.37, 0.87] {
+                cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature(field, w, cx))).unwrap();
+                wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).edit.is_some());
+                let dialog = cx.update(|cx| view.read(cx).edit.as_ref().expect("the dialog").dialog.clone());
+                dialog.update(cx, |d, _| values.iter().for_each(|(k, v)| d.feature.params.set(k, v.clone())));
+                let bottom = cx.update(|cx| {
+                    let v = view.read(cx);
+                    v.display.bodies[0].face_refs.iter().find(|f| v.frame_of_ref(f).is_some_and(|fr| fr.normal.z < -0.99)).cloned().expect("the bottom face")
+                });
+                assert!(cx.update(|cx| dialog.update(cx, |d, cx| d.add_pick(bottom, cx))), "{field}: takes the bottom face");
+                let previewed = |cx: &gpui_kit::App| {
+                    let v = view.read(cx);
+                    v.ui.preview_before.as_ref().is_some_and(|b| b.bodies[0].bounds != v.display.bodies[0].bounds || b.bodies[0].face_refs.len() != v.display.bodies[0].face_refs.len())
+                };
+                wait_until(cx, window, |cx| !view.read(cx).ui_busy() && previewed(cx));
+                let held = dialog.update(cx, |d, _| d.feature.params.query(param).to_vec());
+                assert_eq!(held.len(), 1, "{field}: the bottom face");
+                assert!(cx.update(|cx| previewed(cx)), "{field}: a preview on screen");
+                let p = pixel_over(cx, window, &view, at, 20.55, below);
+                onto(cx, &pointer, &view, p);
+                let lit = cx.update(|cx| view.read(cx).highlighted_hover(cx));
+                pointer.click(cx, &view, p);
+                wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+                let mut taken = dialog.update(cx, |d, _| d.feature.params.query(param).to_vec());
+                taken.retain(|r| !held.contains(r));
+                cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.cancel_edit(w, cx))).unwrap();
+                wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).edit.is_none());
+                if lit != taken || taken.len() != 1 {
+                    wrong.push(format!("{field}, {below} px below {at:?}: lit {lit:?}, taken {taken:?}"));
+                }
+                if !faces.contains(&taken) {
+                    faces.push(taken);
+                }
+            }
+        }
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+    assert!(faces.len() >= 3, "the step, the top and the groove: {faces:?}");
+}
+
+/// In a field for faces the highlight changes once across an edge, at the edge itself, at the same place both ways, and
+/// stays while the pointer rests there.
+#[gpui::test]
+fn across_an_edge_the_highlight_changes_once_and_rests(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    let (window, view) = part_studio_from(cx, "dlg-across-edge-rest", Some(thin_step()));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).display.bodies.len() == 1);
+    let pointer = Pointer::new(cx, window, &view);
+    for field in ["shell", "moveFace"] {
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature(field, w, cx))).unwrap();
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).edit.is_some());
+        for (y, z) in [(1., 15.), (14., 15.), (15., 15.)] {
+            let edge = pixel_over(cx, window, &view, glam::DVec3::new(25., y, z) / 1000., 20.55, 0.);
+            onto(cx, &pointer, &view, edge - glam::DVec2::new(0., 3.));
+            let steps: Vec<i32> = (-8..=8).collect();
+            let lit: Vec<Vec<Reference>> = steps.iter().chain(steps.iter().rev()).map(|i| {
+                pointer.move_to(cx, &view, edge + glam::DVec2::new(0., f64::from(*i) / 4.));
+                let first = cx.update(|cx| view.read(cx).highlighted_hover(cx));
+                assert_eq!(first.len(), 1, "{field}, {i}/4 px below y {y}: one face");
+                for _ in 0..3 {
+                    pointer.frames(cx, &view);
+                    assert_eq!(cx.update(|cx| view.read(cx).highlighted_hover(cx)), first, "{field}, resting {i}/4 px below y {y}");
+                }
+                first
+            }).collect();
+            let (down, up) = lit.split_at(steps.len());
+            assert!(down.iter().eq(up.iter().rev()), "{field}, y {y}: the same faces both ways: {down:?}\n{up:?}");
+            let changes: Vec<i32> = (1..down.len()).filter(|&i| down[i] != down[i - 1]).map(|i| steps[i]).collect();
+            assert!(matches!(changes[..], [at] if (-1..=3).contains(&at)), "{field}, y {y}: one change, at the edge: {changes:?} quarter px");
+        }
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.cancel_edit(w, cx))).unwrap();
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).edit.is_none());
+    }
+}
+
 /// Live batch 33 region picks in Extrude, from the top as live's takes: (b33-reg-rect-in-rect-unpick-inner) a nested
 /// rectangle's row picks only the frame, "Faces of Sketch 2", and its inside clicked is added as "Face of Sketch 2";
 /// (b33-reg-face-circles-edit-pick-crescent) in the reopened Extrude of two overlapping circles on the block's top, a
