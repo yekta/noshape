@@ -972,6 +972,36 @@ fn a_circle_tangent_to_an_ellipse_touches_it() {
     assert!(((near - center).length() - radius).abs() < 1e-9 && center.length() < 15e-3, "touches from within: {center:?} {radius}");
 }
 
+/// Live ea167-drag-top s30 and pg164-ellarc-drag-end s30: an end of an elliptical arc on one of its axes, dragged past
+/// its place or back along the axis, changes that axis's radius; the centre, the other radius and the other end stay.
+#[test]
+fn an_elliptical_arcs_end_on_an_axis_drags_that_radius() {
+    let (a, b) = (20.1017e-3, 8.1233e-3);
+    for (top, to, radii) in [(true, v(0.0, 14.1813e-3), (a, 14.1813e-3)), (true, v(0.0, 5e-3), (a, 5e-3)), (false, v(-13.7683e-3, 6e-3), (13.7683e-3, b))] {
+        let mut sk = Sketch::new();
+        let e = sk.add_elliptical_arc(v(0.0, 0.0), v(a, 0.0), b, PI / 2.0, PI);
+        let Geometry::EllipticalArc { center, start, end, .. } = sk.entity(e).unwrap().geometry else { panic!() };
+        sk.add_constraint(ConstraintKind::Fix { entity: center }).unwrap();
+        sk.add_constraint(ConstraintKind::Horizontal { a: e, b: None }).unwrap();
+        sk.add_constraint(ConstraintKind::Horizontal { a: end, b: Some(center) }).unwrap();
+        sk.add_constraint(ConstraintKind::Vertical { a: start, b: Some(center) }).unwrap();
+        solved(&mut sk);
+        let (p, other) = if top { (start, end) } else { (end, start) };
+        let (from, still) = (sk.point(p).unwrap(), sk.point(other).unwrap());
+        let h = |t| [(DragHandle::Point(p), t)];
+        let origin = sk.begin_drag(&h(from)).then(|| sk.clone());
+        for k in 1..=16 {
+            if let Some(o) = &origin {
+                sk.restore_geometry(o);
+            }
+            assert!(sk.drag(&h(from + (to - from) * (k as f64 / 16.0))).is_solved(), "step {k}");
+        }
+        let Geometry::EllipticalArc { major, minor, .. } = sk.entity(e).unwrap().geometry else { panic!() };
+        assert!((major.length() - radii.0).abs() < 1e-8 && (minor - radii.1).abs() < 1e-8, "top {top}: {} x {minor}, not {radii:?}", major.length());
+        assert!((sk.point(other).unwrap() - still).length() < 1e-8 && sk.point(center).unwrap().length() < 1e-9, "top {top}");
+    }
+}
+
 /// Live ea167-drag-rim s30: an elliptical arc's upper-left quarter (centre on the origin, axis HORIZONTAL, start VERTICAL
 /// and end HORIZONTAL with the centre) dragged by its rim from (-14.2, 5.74) to (-18, 9) grows both radii (26.19 and
 /// 12.52) through the pointer; the centre and the quarter span stay. (Before, the body drag tried to translate it and,

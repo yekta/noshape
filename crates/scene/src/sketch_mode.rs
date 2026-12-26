@@ -17233,6 +17233,26 @@ mod tests {
         assert!((a.distance(c) - 20.).abs() < 0.5 && (b.distance(c) - 20.).abs() < 0.5, "radius 20: {c} {a} {b}");
     }
 
+    /// Live ea167-drag-top s30 and pg164-ellarc-drag-end s30: an elliptical arc drawn on the Origin's axes, its end on the
+    /// short axis pulled up: that radius follows, the centre, the long radius and the other end stay.
+    #[test]
+    fn an_elliptical_arcs_end_on_its_short_axis_drags_that_radius() {
+        let (mut ed, mut d) = editor(Tool::EllipticalArc);
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        for q in [mm(0., 0.), mm(20., 0.), mm(0., 8.), mm(-20., 0.)] {
+            click(&mut ed, &mut d, q);
+        }
+        ed.set_tool(Tool::Select);
+        let radii = |d: &SketchData| d.sketch.entities().find_map(|e| match e.geometry {
+            noshape_sketch::Geometry::EllipticalArc { major, minor, .. } => Some((major.length() * 1e3, minor * 1e3)),
+            _ => None,
+        });
+        assert_eq!(radii(&d), Some((20., 8.)), "drawn");
+        drag(&mut ed, &mut d, mm(0., 8.), mm(0., 14.));
+        let (a, b) = radii(&d).unwrap();
+        assert!((a - 20.).abs() < 1e-6 && (b - 14.).abs() < 1e-6, "{a} x {b}, {:?}", d.sketch.constraints().map(|c| format!("{:?}", c.kind)).collect::<Vec<_>>());
+    }
+
     /// Live sketch-tools-1123 (arcs.md, SKT-VB-PLACE-LENGTH): a length typed mid-chain keeps the segment's end, the
     /// chain point, and moves its start.
     #[test]
