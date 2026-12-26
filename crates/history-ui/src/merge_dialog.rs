@@ -176,7 +176,7 @@ fn chip(name: &str, lane: usize, size: f32) -> Div {
         let mix = |v: f32| v + (1. - v) * 0.7;
         Rgba { r: mix(c.r), g: mix(c.g), b: mix(c.b), a: 1. }
     };
-    div().px(noshape_ui::room(3.)).rounded(px(noshape_ui::t().radius.control)).border_1().border_color(rgb(border)).bg(fill).map(|d| crate::history_panel::lane_chip(d, lane)).text_size(px(size)).font_weight(FontWeight::MEDIUM).text_color(rgb(0x333333)).child(crate::ui::user_text(name.to_string()))
+    div().px(noshape_ui::room(3.)).rounded(px(noshape_ui::t().radius.control)).border_1().border_color(rgb(border)).bg(fill).map(|d| crate::history_panel::lane_chip(d, lane)).map(noshape_ui::one_line).text_size(px(size)).font_weight(FontWeight::MEDIUM).text_color(rgb(0x333333)).child(crate::ui::user_text(name.to_string()))
 }
 
 /// The source's name: a workspace's chip, a version's name plain and bold (live workflows-1123 18 s20: "Rev B").
@@ -184,7 +184,7 @@ fn source_chip(plan: &Plan, size: f32) -> Div {
     if plan.from_branch.is_some() {
         return chip(&plan.source, plan.source_lane, size);
     }
-    div().text_size(px(size)).font_weight(noshape_ui::bold()).text_color(rgb(0x333333)).child(crate::ui::user_text(plan.source.clone()))
+    div().text_size(px(size)).font_weight(noshape_ui::bold()).text_color(rgb(0x333333)).map(noshape_ui::one_line).child(crate::ui::user_text(plan.source.clone()))
 }
 
 /// A strategy's icon for a row (icons2 from live: Keep shows the discard ×

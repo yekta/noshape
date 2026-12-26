@@ -536,7 +536,7 @@ impl Render for AddItemsDialog {
                             .cursor_pointer()
                             .child(div().w(px(16.)).flex().justify_center().child(crate::ui::glyph(if open { "ui-chevron-down" } else { "ui-chevron-right" }, 11., pal.text)))
                             .child(div().w(px(70.)).flex().justify_center().child(picture(&studio_item(tab, self.configs.get(&tab).cloned().unwrap_or_default()), 40., "part-studio", cx)))
-                            .child(div().text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(crate::ui::user_text(name)))
+                            .child(div().text_size(noshape_ui::text_step(14.)).text_color(pal.text).map(noshape_ui::one_line).child(crate::ui::user_text(name)))
                             .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                                 if let Some(i) = this.collapsed.iter().position(|x| *x == tab) {
                                     this.collapsed.remove(i);
@@ -569,7 +569,7 @@ impl Render for AddItemsDialog {
                                     .cursor_pointer()
                                     .map(|d| noshape_ui::pane_line(d, on, true, [blue, pal.row_hover]))
                                     .child(picture(&it, 70., "part", cx))
-                                    .child(div().text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(crate::ui::user_text(it.name.clone())))
+                                    .child(div().text_size(noshape_ui::text_step(14.)).text_color(pal.text).map(noshape_ui::one_line).child(crate::ui::user_text(it.name.clone())))
                                     .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.toggle(it.clone(), cx))),
                             );
                         }
@@ -589,7 +589,7 @@ impl Render for AddItemsDialog {
                             .cursor_pointer()
                             .map(|d| noshape_ui::pane_line(d, on, true, [blue, pal.row_hover]))
                             .child(picture(&it, 70., icon, cx))
-                            .child(div().text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(crate::ui::user_text(it.name.clone())))
+                            .child(div().text_size(noshape_ui::text_step(14.)).text_color(pal.text).map(noshape_ui::one_line).child(crate::ui::user_text(it.name.clone())))
                             .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.toggle(it.clone(), cx))),
                     );
                 }
@@ -612,7 +612,7 @@ impl Render for AddItemsDialog {
                 .gap(noshape_ui::room(4.))
                 .map(|d| noshape_ui::pane_line(d, true, false, [blue, blue]))
                 .child(picture(it, 70., icon, cx))
-                .child(div().flex_1().text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(crate::ui::user_text(it.name.clone())))
+                .child(div().flex_1().text_size(noshape_ui::text_step(14.)).text_color(pal.text).map(noshape_ui::one_line).child(crate::ui::user_text(it.name.clone())))
                 .child(div().id(SharedString::from(format!("add-x-{k}"))).cursor_pointer().child(Icon::new(IconName::Close).with_size(px(18.)).text_color(gpui_kit::rgb(0xbd3039))).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.toggle(it2.clone(), cx))))
         }).collect::<Vec<_>>();
         let tab_button = |i: usize, label: &'static str, cx: &mut Context<Self>| {
@@ -695,6 +695,7 @@ impl Render for AddItemsDialog {
             .child(
                 h_flex()
                     .h(px(510.))
+                    .when(noshape_ui::floating(), |d| d.max_h(window.viewport_size().height - px(ADD_AROUND_LIST)))
                     .border_t_1()
                     .border_b_1()
                     .border_color(noshape_ui::rule(gpui_kit::rgb(0xdddddd)))
@@ -2918,7 +2919,7 @@ impl Render for ReleaseDialog {
                                     this.props_view = None;
                                     cx.notify();
                                 })))
-                                .child(div().text_size(noshape_ui::text_step(14.)).font_weight(FontWeight::SEMIBOLD).child(crate::ui::user_text(name))),
+                                .child(div().text_size(noshape_ui::text_step(14.)).font_weight(FontWeight::SEMIBOLD).map(noshape_ui::one_line).child(crate::ui::user_text(name))),
                         )
                         .child(props),
                 ),
@@ -3055,6 +3056,8 @@ const RC_DEFAULT: (f32, f32) = (1092., 319.);
 const RC_MIN: (f32, f32) = (680., 80.);
 /// The room above, below and around the list: margins, title, column heads, form and buttons.
 const RC_AROUND_LIST: f32 = 417.;
+/// The same for the lists of "Add Items to Release": margins, title and buttons.
+const ADD_AROUND_LIST: f32 = 164.;
 /// What "Mark revision as re-releasable" adds to the form.
 const RC_RE_RELEASABLE: f32 = 42.;
 thread_local! {

@@ -586,7 +586,7 @@ pub fn render_panel(doc: &Entity<DocModel>, tab: TabId, cx: &App) -> Option<AnyE
     let side = |name: String, color: u32, units: String| {
         v_flex()
             .w(px(side_w))
-            .child(div().text_size(noshape_ui::name_size(18.)).font_weight(FontWeight::SEMIBOLD).text_color(rgb(color)).child(crate::ui::user_text(name)))
+            .child(div().text_size(noshape_ui::name_size(18.)).font_weight(FontWeight::SEMIBOLD).text_color(rgb(color)).map(noshape_ui::one_line).child(crate::ui::user_text(name)))
             .child(div().text_size(noshape_ui::text_step(12.)).text_color(rgb(0x595959)).child(units))
     };
     // Live cp-920/921: base | marker | target columns, 29 px rows. Changed:

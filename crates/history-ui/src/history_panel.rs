@@ -907,8 +907,8 @@ fn version_dialog_title_w(lead: &str, name: &str, width: f32) -> AnyElement {
 fn title_words(lead: &str, name: &str) -> Vec<AnyElement> {
     let pal = p();
     vec![
-        noshape_ui::modal_word(div().text_size(px(18.)).font_weight(FontWeight::NORMAL).text_color(pal.text_muted), true).child(lead.to_string()).into_any_element(),
-        noshape_ui::modal_word(div().text_size(px(18.)).font_weight(FontWeight::SEMIBOLD).text_color(pal.text), false).child(crate::ui::user_text(name.to_string())).into_any_element(),
+        noshape_ui::modal_word(div().text_size(px(18.)).font_weight(FontWeight::NORMAL).text_color(pal.text_muted), true).when(noshape_ui::floating(), |d| d.flex_none()).child(lead.to_string()).into_any_element(),
+        noshape_ui::modal_word(div().text_size(px(18.)).font_weight(FontWeight::SEMIBOLD).text_color(pal.text), false).map(noshape_ui::one_line).child(crate::ui::user_text(name.to_string())).into_any_element(),
     ]
 }
 
@@ -916,7 +916,7 @@ fn title_words(lead: &str, name: &str) -> Vec<AnyElement> {
 /// document 500, the workspace 16 px gray.
 fn version_dialog_title_in(doc_name: &str, workspace: &str) -> AnyElement {
     let mut words = title_words("Create version in", doc_name);
-    words.push(noshape_ui::modal_word(div().text_size(noshape_ui::text_step(16.)).font_weight(FontWeight::NORMAL).text_color(p().text_muted), true).child(crate::ui::user_text(workspace.to_string())).into_any_element());
+    words.push(noshape_ui::modal_word(div().text_size(noshape_ui::text_step(16.)).font_weight(FontWeight::NORMAL).text_color(p().text_muted), true).map(noshape_ui::one_line).child(crate::ui::user_text(workspace.to_string())).into_any_element());
     os::modal_words(950., 48., words).into_any_element()
 }
 

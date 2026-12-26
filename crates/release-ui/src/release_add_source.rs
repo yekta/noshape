@@ -476,7 +476,7 @@ impl AddItemsDialog {
                     .cursor_pointer()
                     .map(|r| noshape_ui::pane_line(r, on, true, [gpui_kit::rgb(0xb2ddf6), pal.panel_hover]))
                     .child(node(false, i + 1 == n))
-                    .child(div().flex_1().text_size(noshape_ui::text_step(13.33)).text_color(pal.text).child(crate::ui::user_text(v.label.clone())))
+                    .child(div().flex_1().text_size(noshape_ui::text_step(13.33)).text_color(pal.text).map(noshape_ui::one_line).child(crate::ui::user_text(v.label.clone())))
                     .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                         if let Some(s) = &mut this.source {
                             s.choose(Some(i));
