@@ -572,23 +572,21 @@ const POINT_AT_START_REST: std::time::Duration = std::time::Duration::from_milli
 /// How long after the click the Point tool's new point is there to wake: any later move within reach of it wakes it, no
 /// rest needed (live2 hm1224-pointlinger3 to -6: a 1 px move 200 ms after the click does, one at 160 ms doesn't).
 const PLACED_POINT_LAG: std::time::Duration = std::time::Duration::from_millis(180);
-/// The ui-parity runner's clock in ms: the waits it scripts, so a rest is timed as the take's input was, not by how
-/// fast a loaded host runs the replay (lead 12-20: a replay doesn't change with host load).
-static REPLAY_MS: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
-static REPLAY_ON: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+thread_local! {
+    /// The ui-parity runner's clock in ms: the waits it scripts, so a rest is timed as the take's input was, not by how
+    /// fast a loaded host runs the replay (lead 12-20: a replay doesn't change with host load).
+    /// The UI thread's own: tests side by side don't move each other's.
+    static REPLAY_MS: std::cell::Cell<Option<u64>> = const { std::cell::Cell::new(None) };
+}
 /// Moves the replay's clock on by a scripted wait (the ui-parity runner); from then on input rests are timed by it.
 pub fn advance_replay_clock(ms: u64) {
-    REPLAY_ON.store(true, std::sync::atomic::Ordering::Relaxed);
-    REPLAY_MS.fetch_add(ms, std::sync::atomic::Ordering::Relaxed);
+    REPLAY_MS.with(|t| t.set(Some(t.get().unwrap_or(0) + ms)));
 }
 /// When the input arrives: the replay's clock under the runner, else the host's.
 pub fn input_now() -> std::time::Instant {
     static BASE: std::sync::OnceLock<std::time::Instant> = std::sync::OnceLock::new();
     let base = *BASE.get_or_init(std::time::Instant::now);
-    if !REPLAY_ON.load(std::sync::atomic::Ordering::Relaxed) {
-        return std::time::Instant::now();
-    }
-    base + std::time::Duration::from_millis(REPLAY_MS.load(std::sync::atomic::Ordering::Relaxed))
+    REPLAY_MS.with(|t| t.get()).map_or_else(std::time::Instant::now, |ms| base + std::time::Duration::from_millis(ms))
 }
 /// How many crossed things a drawing tool remembers (live hm1217-dimreach-c1 s73: a circle made three circles ago gives
 /// nothing any more; with three kept, ev1213-sketch-hover-two-points-then-end-above-the-first loses its VERTICAL).
