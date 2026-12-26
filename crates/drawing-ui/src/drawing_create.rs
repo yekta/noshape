@@ -476,7 +476,7 @@ impl CreateDrawingDialog {
                 .items_center()
                 .justify_center()
                 .gap_1()
-                .rounded(px(noshape_ui::t().radius.popup))
+                .rounded(noshape_ui::corner(4.))
                 .text_size(noshape_ui::text_step(12.))
                 .bg(if on { noshape_ui::role::border_related() } else { pal.panel })
                 .when(on, |d| d.border_b(px(3.)).border_color(pal.accent).font_weight(noshape_ui::semibold()).text_color(pal.accent))
@@ -573,7 +573,7 @@ impl Render for CreateDrawingDialog {
                 .items_center()
                 .justify_center()
                 .gap_1()
-                .rounded(px(noshape_ui::t().radius.popup))
+                .rounded(noshape_ui::corner(4.))
                 .text_size(noshape_ui::text_step(12.))
                 // Live drawing/01: the chosen tile `#9ccef0` with a 2 px blue bottom edge,
                 // the other white with a 1 px `#ccc` outline.
