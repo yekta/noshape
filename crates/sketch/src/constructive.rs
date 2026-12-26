@@ -801,7 +801,7 @@ impl Sketch {
             // An L profile's inner upright, moved at one end by a changed height: whole, the step with it, when it is left of
             // the upright beyond the step, which then takes the change; right of it, it takes it itself (live2
             // hm1226-lprof-low, -mid19, -mid21, -high, -lowrev, -mir, -neg). Lying, a changed width: its level lines the
-            // same, the one further left whole (-lieslow, -lieshigh, -lierev, -liemir).
+            // same, the one further left whole (-lieslow, -lieshigh, -lierev, -liemir, -lieneg).
             let left_side = hv(u) && {
                 let sized = |x: EntityId| cons.iter().any(|(c, us)| us.contains(&x) && matches!(self.constraint(*c).map(|k| &k.kind), Some(ConstraintKind::Length { .. } | ConstraintKind::Distance { .. } | ConstraintKind::Equal { .. })));
                 let beyond = |x: EntityId, q: EntityId| {

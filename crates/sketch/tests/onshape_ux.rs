@@ -57,19 +57,21 @@ fn an_l_profiles_new_height_keeps_its_left_free_upright() {
 }
 
 /// The same profile lying, its width typed: the free level line further left keeps its length, the other takes the
-/// change, whichever is higher or drawn first (live2 hm1226-lprof-lieslow, -lieshigh, -lierev, -liemir).
+/// change, whichever is higher or drawn first (live2 hm1226-lprof-lieslow, -lieshigh, -lierev, -liemir, -lieneg).
 #[test]
 fn a_lying_l_profiles_new_width_keeps_its_left_free_level_line() {
     let low = [(0.0, 0.0), (0.0, 60.0), (8.2433, 60.0), (8.2433, 8.1), (40.09, 8.1), (40.09, 0.0)];
     let high = [(0.0, 0.0), (0.0, 10.0), (29.86, 10.0), (29.86, 50.0), (40.0, 50.0), (40.0, 0.0)];
     let reversed = [(0.0, 0.0), (40.09, 0.0), (40.09, 8.1), (8.2433, 8.1), (8.2433, 60.0), (0.0, 60.0)];
     let mirrored = [(0.0, 0.0), (40.09, 0.0), (40.09, 60.0), (32.13, 60.0), (32.13, 8.1), (0.0, 8.1)];
+    let negative = [(0.0, 0.0), (0.0, 60.0), (-7.97, 60.0), (-7.97, 8.1), (-39.82, 8.1), (-39.82, 0.0)];
     // (corners, the line the height is typed on, the one the width is typed on, the inner upright, where it stands at 45 and 35)
     for (name, corners, tall, wide, inner, live) in [
         ("low", low, 0, 5, 2, [8.2433, 8.2433]),
         ("high", high, 0, 5, 2, [29.86, 29.86]),
         ("reversed", reversed, 5, 0, 3, [8.2433, 8.2433]),
         ("mirrored", mirrored, 1, 0, 3, [32.13, 32.13]),
+        ("left of the Origin", negative, 0, 5, 2, [-13.15, -3.15]),
     ] {
         for (width, live) in [45.0, 35.0].into_iter().zip(live) {
             let mut sk = Sketch::new();
