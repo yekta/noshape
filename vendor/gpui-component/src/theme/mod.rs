@@ -152,8 +152,29 @@ pub struct MenuLook {
     pub radius: Pixels,
     /// The room between the rows' fills and the box's outer edge, its line included.
     pub room: Pixels,
+    /// The room in a row beside its icon or text.
+    pub side: Pixels,
+    /// The column of a menu with icons or ticks, its room to the names included.
+    pub column: Pixels,
     pub line: Hsla,
     pub shadow: std::sync::Arc<[gpui::BoxShadow]>,
+}
+
+/// NOSHAPE PATCH (agent design): the box of a checkbox; its fill while on is the primary colour.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct CheckLook {
+    pub side: Pixels,
+    pub mark: Pixels,
+    pub radius: Pixels,
+    pub fill: Hsla,
+    pub line: Hsla,
+}
+
+/// NOSHAPE PATCH (agent design): how a plain tooltip is drawn, and when something covers it (it isn't drawn then).
+#[derive(Debug, Clone)]
+pub struct TipLook {
+    pub style: Box<gpui::StyleRefinement>,
+    pub covered: fn(&App) -> bool,
 }
 
 /// The global theme configuration.
@@ -216,6 +237,12 @@ pub struct Theme {
     /// NOSHAPE PATCH (agent design): the app's own menu sizes, which every popup menu takes.
     #[serde(skip)]
     pub menu: Option<MenuLook>,
+    /// NOSHAPE PATCH (agent design): the app's own tooltip, which every plain tooltip takes.
+    #[serde(skip)]
+    pub tip: Option<TipLook>,
+    /// NOSHAPE PATCH (agent design): the app's own checkbox, which every checkbox takes.
+    #[serde(skip)]
+    pub check: Option<CheckLook>,
     pub transparent: Hsla,
     /// Show the scrollbar mode, default: Scrolling
     #[serde(alias = "scrollbar_show")]
@@ -823,6 +850,8 @@ impl From<&ThemeColor> for Theme {
             focus_ring: true,
             floating: false,
             menu: None,
+            tip: None,
+            check: None,
             scrollbar_mode: ScrollbarMode::default(),
             notification: NotificationSettings::default(),
             list: ListSettings::default(),

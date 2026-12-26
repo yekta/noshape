@@ -1,6 +1,6 @@
 //! Pieces of a studio's side panes that a screen lays out itself: laid over its own look, they leave Classic as it is.
 
-use crate::{apart_across, button_scale, floating, form_edge, group_box, side_button, key_fill, medium, menu_frame, modal, paint, shadow, t};
+use crate::{apart_across, apart_down, button_scale, floating, form_edge, group_box, side_button, key_fill, medium, menu_frame, modal, paint, shadow, t};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{BoxShadow, Div, Hsla, InteractiveElement, IntoElement, ParentElement as _, Pixels, Stateful, Styled, div, hsla, point, px, relative, rgb};
 use noshape_theme::{FieldStyle, TabStyle};
@@ -101,6 +101,11 @@ pub fn icon_toggle(id: &'static str, icon: impl IntoElement, on: bool) -> Statef
     page_toggle(cell, on).when(!on, |d| d.hover(|d| d.bg(rgb(0xeaeaea)))).child(icon)
 }
 
+/// The letter or picture on a button that Classic draws in `own`: the colour of the text beside it.
+pub fn tool_ink(own: impl Into<Hsla>) -> Hsla {
+    if floating() { paint(t().text.primary) } else { own.into() }
+}
+
 /// One of a few pictures to choose from, `on` when chosen.
 pub fn page_tile(cell: Stateful<Div>, on: bool) -> Stateful<Div> {
     if !floating() {
@@ -123,6 +128,12 @@ pub fn pane_button<E: Styled>(mut button: E) -> E {
     let plain = style.background.as_ref().and_then(|fill| fill.color().and_then(|fill| fill.as_solid())).is_none_or(|fill| fill.s < 0.25);
     let button = if plain { button.bg(paint(t.button.secondary)) } else { button };
     button_scale(button).border_color(line.unwrap_or_else(gpui_kit::transparent_black))
+}
+
+/// A [`pane_button`] that stays pressed in while `on`.
+pub fn pane_switch<E: Styled>(button: E, on: bool) -> E {
+    let button = pane_button(button);
+    if on && floating() { button.bg(paint(t().shell.rail_on)) } else { button }
 }
 
 /// The handle of a folded panel at the left edge of the work area: a card whose left side is the edge.
@@ -230,7 +241,7 @@ pub fn pane_line(line: Stateful<Div>, on: bool, free: bool, own: [impl Into<Hsla
 /// A split button a screen draws itself, around its two [`pane_half`]s.
 pub fn pane_split<E: Styled>(frame: E) -> E {
     let frame = pane_button(frame);
-    if floating() { frame.rounded(px(t().radius.control)) } else { frame }
+    if floating() { frame.border_0().rounded(px(t().radius.control)) } else { frame }
 }
 
 /// The name (`first`) or the arrow of a [`pane_split`], `own` under the pointer in Classic: its fill ends round where the
@@ -241,7 +252,7 @@ pub fn pane_half(half: Stateful<Div>, first: bool, own: impl Into<Hsla>) -> Stat
         return half.hover(move |d| d.bg(own));
     }
     let t = t();
-    let (hover, end) = (paint(t.button.secondary_hover.over(t.button.secondary)), px(t.radius.control - t.size.border));
+    let (hover, end) = (paint(t.button.secondary_hover.over(t.button.secondary)), px(t.radius.control));
     let half = if first { half.rounded_l(end) } else { half.rounded_r(end) };
     half.hover(move |d| d.bg(hover))
 }
@@ -259,6 +270,21 @@ pub fn page_second(button: Stateful<Div>) -> Stateful<Div> {
 /// Text on the accent colour, `own` in Classic.
 pub fn on_accent(own: impl Into<Hsla>) -> Hsla {
     if floating() { paint(t().text.on_accent) } else { own.into() }
+}
+
+/// The fill of a list's row, laid into it as an element of its own.
+pub fn row_fill(place: Div) -> Div {
+    apart_down(place.left_0().right_0().top_0().bottom_0().rounded(px(t().row.radius)), 0.)
+}
+
+/// The mark at the start of a table's row that is in use, `own` wide in Classic's `color`.
+pub fn row_in_use(own: f32, color: impl Into<Hsla>) -> Div {
+    let bar = div().absolute().left_0();
+    if !floating() {
+        return bar.top_0().bottom_0().w(px(own)).bg(color.into());
+    }
+    let t = t();
+    bar.top(px(t.space.xs)).bottom(px(t.space.xs)).w(px(t.space.xxs + t.size.border)).rounded_full().bg(paint(t.accent.fill))
 }
 
 /// A colour to choose or to change, `hex` as the drawing or the part gets it: Classic dark shows some in a colour of
@@ -317,6 +343,16 @@ pub fn page_banner<E: Styled>(bar: E) -> E {
     }
     let t = t();
     page_card(bar).border_t_0().rounded_t(px(0.)).bg(paint(t.surface.panel)).text_color(paint(t.text.primary))
+}
+
+/// A bar of its own colour, `own` px high in Classic, that ends with [`md`](crate::md) buttons: their height and the
+/// room around them.
+pub fn button_bar<E: Styled>(bar: E, own: f32) -> E {
+    if !floating() {
+        return bar.h(px(own));
+    }
+    let (step, room) = (&t().size.md, t().space.xs);
+    bar.h(px(step.height + 2. * room)).rounded(px(step.radius + room)).pr(px(room))
 }
 
 /// The bar that takes the toolbar's place while something is edited: on the toolbar's card, without a line of its own.

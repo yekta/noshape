@@ -998,8 +998,9 @@ fn check_row_mixed(id: impl Into<ElementId>, text: impl Into<SharedString>, on: 
                 .border_1()
                 .border_color(if on { rgb(0x1651b0) } else { rgb(0xaaaaaa) })
                 .bg(if on { rgb(0x1651b0) } else { rgb(0xffffff) })
-                .when(mixed, |d| d.child(div().w(px(8.)).h(px(2.)).bg(rgb(0xffffff))))
-                .when(on && !mixed, |d| d.child(gpui_kit::component::Icon::new(gpui_kit::component::IconName::Check).size(px(11.)).text_color(noshape_ui::on_accent(gpui_kit::rgb_static(0xffffff))))),
+                .when(mixed, |d| d.child(div().w(px(8.)).h(px(2.)).bg(noshape_ui::check_ink(rgb(0xffffff)))))
+                .when(on && !mixed, |d| d.child(gpui_kit::component::Icon::new(gpui_kit::component::IconName::Check).size(px(11.)).text_color(noshape_ui::check_ink(gpui_kit::rgb_static(0xffffff)))))
+                .map(|d| noshape_ui::check_frame(d, on)),
         )
         .child(text)
 }
@@ -1041,11 +1042,11 @@ impl Render for MetaForm {
             h_flex().child(
                 div()
                     .id("props-release")
-                    .size(px(26.))
+                    .size(noshape_ui::sm(26.))
                     .flex()
                     .items_center()
                     .justify_center()
-                    .rounded(px(noshape_ui::t().radius.control))
+                    .rounded(noshape_ui::sm_corner(3.))
                     .cursor_pointer()
                     .hover(|d| d.bg(gpui_kit::rgb(0xeaeaea)))
                     .child(crate::assets::icon("release-create", 20., cx))
@@ -1323,7 +1324,7 @@ impl Render for MetaForm {
         let undo_button = |id: &'static str, icon: &'static str, tip: &'static str, on: bool| {
             div()
                 .id(id)
-                .size(px(30.))
+                .size(noshape_ui::md(30.))
                 .flex()
                 .items_center()
                 .justify_center()
@@ -1461,7 +1462,8 @@ fn parts_list(m: &Multi, dirty: bool, form: impl IntoElement, cx: &mut Context<M
             .id(("meta-part-row", i))
             .map(|d| crate::ui_script::mark(d, || format!("row:{name}")))
             .w_full()
-            .h(px(55.))
+            .h(noshape_ui::xl(55.))
+            .map(noshape_ui::list_item)
             .pl(px(24.))
             .pr(px(8.))
             .border_b_1()

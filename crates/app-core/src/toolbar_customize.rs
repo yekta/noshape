@@ -210,7 +210,11 @@ pub fn toolset<V: 'static>(set: usize, content: impl IntoElement, sled: bool, fi
                     })),
             ))
         })
-        .drag_over::<ToolsetDrag>(|st, _, _, _| st.border_l_2().border_color(gpui_kit::rgb(0x1651b0)))
+        .map(|d| {
+            noshape_ui::drops_before::<ToolsetDrag, _>(d, format!("tbset-{set}"), 0., |st| {
+                st.border_l_2().border_color(gpui_kit::rgb(0x1651b0))
+            })
+        })
         .on_drop(cx.listener(move |this, d: &ToolsetDrag, _, cx| {
             if let Some(c) = field(this)
                 && d.set != set

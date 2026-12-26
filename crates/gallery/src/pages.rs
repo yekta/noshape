@@ -11,10 +11,11 @@ pub struct Page {
     pub draw: fn() -> Vec<Div>,
 }
 
-pub const PAGES: [Page; 6] = [
+pub const PAGES: [Page; 7] = [
     Page { name: "Buttons", height: 880., draw: buttons },
     Page { name: "Fields", height: 900., draw: fields },
     Page { name: "Lists", height: 760., draw: lists },
+    Page { name: "Menus", height: 900., draw: menus },
     Page { name: "Panels", height: 860., draw: panels },
     Page { name: "Empty and loading", height: 760., draw: waiting },
     Page { name: "Neighbours", height: 1720., draw: neighbours },
@@ -137,6 +138,44 @@ fn lists() -> Vec<Div> {
     vec![
         part("List", [feature_list().into_any_element()]),
         div().h_flex().items_start().gap(px(t().space.lg)).child(menu.flex_1()).child(div().flex_1().child(tips)),
+    ]
+}
+
+/// Every kind of menu: their rows, icons and names stand in the same places.
+fn menus() -> Vec<Div> {
+    let wide = || menu().w(px(240.));
+    let small = || glyph(Glyph::Search, t().size.icon_small, ink()).into_any_element();
+    let tick = |on: bool| if on { glyph(Glyph::Check, t().size.icon_small, ink()).into_any_element() } else { div().into_any_element() };
+    let command = |name: &'static str, icon: Option<AnyElement>, keys: &str, state| menu_item(id(name, state), icon, name, keys, false, state).into_any_element();
+    let right_click = wide().children([
+        command("Edit…", Some(small()), "", State::Idle),
+        command("Rename", Some(small()), "shift-n", State::Hover),
+        command("Add comment", Some(div().into_any_element()), "", State::Idle),
+        menu_separator().into_any_element(),
+        command("Paste", Some(small()), "ctrl+v", State::Disabled),
+        menu_item(id("remove", State::Idle), Some(small()), "Delete…", "delete", true, State::Idle).into_any_element(),
+    ]);
+    let plain = wide().children([
+        command("Zoom to fit", None, "f", State::Idle),
+        command("Isolate…", None, "", State::Hover),
+        menu_separator().into_any_element(),
+        command("Hide", None, "y", State::Idle),
+    ]);
+    let ticked = wide().children([("Shaded", true), ("Shaded without edges", false), ("Translucent", false)].map(|(name, on)| command(name, Some(tick(on)), "", if on { State::On } else { State::Idle })));
+    let tools = wide().children([("Extrude", "shift-e"), ("Revolve", ""), ("Sweep", "")].map(|(name, keys)| command(name, Some(sample_icon(ink())), keys, State::Idle)));
+    let choices = || ["Blind", "Up to next", "Up to face", "Through all"].into_iter().enumerate();
+    let options = dropdown_list().w(px(240.)).children(choices().map(|(i, name)| dropdown_row(div().id(("end", i)), i == 0).child(name)));
+    let opened = div().v_flex().items_start().gap(menu_gap(0.)).child(button("create", "Create", Kind::Primary, State::Idle)).child(wide().children([
+        command("Document…", Some(small()), "", State::Idle),
+        command("Folder…", Some(small()), "", State::Idle),
+        command("Import files…", Some(small()), "", State::Idle),
+    ]));
+    let field = div().v_flex().gap(menu_gap(0.)).child(dropdown_field(id("end-type", State::On), "Blind", true, false)).child(options);
+    let pair = |a: Div, b: Div| div().h_flex().items_start().gap(px(t().space.lg)).child(a.flex_1()).child(b.flex_1());
+    vec![
+        pair(part("Right-click menu", [right_click.into_any_element()]), part("Without icons", [plain.into_any_element()])),
+        pair(part("Menu of tools", [tools.into_any_element()]), part("With a tick", [ticked.into_any_element()])),
+        pair(part("Button with its menu", [opened.into_any_element()]), part("Field with its list", [field.into_any_element()])),
     ]
 }
 

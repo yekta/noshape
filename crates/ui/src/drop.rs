@@ -1,8 +1,8 @@
 use crate::{floating, paint, t};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
-    AnyElement, App, Bounds, Div, Element, ElementId, GlobalElementId, InspectorElementId, IntoElement, LayoutId, ParentElement, Pixels, Styled, Window,
-    div, px,
+    AnyElement, App, Bounds, Div, Element, ElementId, GlobalElementId, InspectorElementId, InteractiveElement, IntoElement, LayoutId,
+    ParentElement, Pixels, SharedString, StyleRefinement, Styled, Window, div, px,
 };
 use std::panic::Location;
 
@@ -27,14 +27,13 @@ pub fn drop_line(after: bool, out: f32, classic: impl FnOnce() -> Div) -> Div {
 /// The new look's drop line in a list, a row's child: in the middle of the gap above the row or (`after`) below it, over the
 /// row and its neighbours, cut only where the list is.
 pub fn list_drop_line(after: bool) -> ListDropLine {
-    ListDropLine { after, refused: false, out: ROW_GAP / 2., past: 0., under_pointer: false, child: None }
+    ListDropLine { after, refused: false, out: ROW_GAP / 2., under_pointer: false, child: None }
 }
 
 pub struct ListDropLine {
     after: bool,
     refused: bool,
     out: f32,
-    past: f32,
     under_pointer: bool,
     child: Option<AnyElement>,
 }
@@ -43,12 +42,6 @@ impl ListDropLine {
     /// Red: the item can't take the dragged one.
     pub fn refused(mut self, refused: bool) -> Self {
         self.refused = refused;
-        self
-    }
-
-    /// The row ends `past` px before the list's rows do elsewhere: the line goes on.
-    pub fn past(mut self, past: f32) -> Self {
-        self.past = past;
         self
     }
 
@@ -87,7 +80,7 @@ impl Element for ListDropLine {
 
     fn request_layout(&mut self, _: Option<&GlobalElementId>, _: Option<&InspectorElementId>, window: &mut Window, cx: &mut App) -> (LayoutId, ()) {
         let color = paint(if self.refused { t().danger.fill } else { t().border.focus });
-        let mut child = div().absolute().inset_0().child(line(color, self.after, self.out).right(px(-self.past))).into_any_element();
+        let mut child = div().absolute().inset_0().child(line(color, self.after, self.out)).into_any_element();
         let layout = child.request_layout(window, cx);
         self.child = Some(child);
         (layout, ())
@@ -110,6 +103,39 @@ pub fn pill_below(own: f32) -> Pixels {
 /// The edge a row draws itself in while something is dragged over it: Classic's alone, the new look has [`list_drop_line`] there.
 pub fn drop_edge<E: Styled>(row: E, classic: impl FnOnce(E) -> E) -> E {
     if floating() { row } else { classic(row) }
+}
+
+/// A row of the drag group `group` where a dragged `T` lands above it. Classic draws `classic` on the row instead.
+pub fn drops_above<T: 'static, E: Styled + InteractiveElement + ParentElement>(
+    row: E,
+    group: impl Into<SharedString>,
+    classic: impl Fn(StyleRefinement) -> StyleRefinement + 'static,
+) -> E {
+    drops_at::<T, E>(row, group.into(), |color| line(color, false, ROW_GAP / 2.), classic)
+}
+
+/// [`drops_above`] of an item in a line of items `gap` px apart: the dragged one lands left of it.
+pub fn drops_before<T: 'static, E: Styled + InteractiveElement + ParentElement>(
+    item: E,
+    group: impl Into<SharedString>,
+    gap: f32,
+    classic: impl Fn(StyleRefinement) -> StyleRefinement + 'static,
+) -> E {
+    let mark = move |color| div().absolute().top_0().bottom_0().left(px(-gap / 2. - 1.)).w(px(2.)).rounded_full().bg(color);
+    drops_at::<T, E>(item, group.into(), mark, classic)
+}
+
+fn drops_at<T: 'static, E: Styled + InteractiveElement + ParentElement>(
+    item: E,
+    group: SharedString,
+    mark: impl FnOnce(gpui_kit::Hsla) -> Div,
+    classic: impl Fn(StyleRefinement) -> StyleRefinement + 'static,
+) -> E {
+    if !floating() {
+        return item.drag_over::<T>(move |s, _, _, _| classic(s));
+    }
+    let mark = mark(paint(t().border.focus)).invisible().group_drag_over::<T>(group.clone(), |s| s.visible());
+    item.relative().group(group).child(mark)
 }
 
 fn line(color: gpui_kit::Hsla, after: bool, out: f32) -> Div {

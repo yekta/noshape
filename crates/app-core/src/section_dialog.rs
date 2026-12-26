@@ -267,10 +267,7 @@ pub fn render<V: 'static>(props: Props, key: &'static str, view: &Entity<V>, on:
                         // Live (part-studio/71): a 20 px plane sprite in the 26 px side button.
                         div()
                             .id("sec-view-plane")
-                            .size(px(26.))
-                            .flex()
-                            .items_center()
-                            .justify_center()
+                            .map(|d| noshape_ui::field_button(d, 0.))
                             .cursor_pointer()
                             .hover(|d| d.bg(pal.panel_hover))
                             .tooltip(crate::ui::tooltip("Select default plane"))

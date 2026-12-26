@@ -120,33 +120,34 @@ pub const SYNTAX_TIP: &str = "Syntax error in expression.";
 /// "Enter a valid expression.". `el` is the field's box (with a bottom
 /// border, positioned); unchanged when `invalid` is false.
 pub fn invalid_field(el: gpui_kit::Stateful<gpui_kit::Div>, invalid: bool) -> gpui_kit::Stateful<gpui_kit::Div> {
-    use gpui_kit::{ParentElement as _, StatefulInteractiveElement as _, Styled as _, div, px};
+    use gpui_kit::StatefulInteractiveElement as _;
     if !invalid {
         return el;
     }
+    invalid_box(el).tooltip(crate::ui::tooltip(INVALID_TIP))
+}
+
+/// The red of a field whose value doesn't evaluate: a line all round in the new look, Classic's two under it.
+fn invalid_box(field: gpui_kit::Stateful<gpui_kit::Div>) -> gpui_kit::Stateful<gpui_kit::Div> {
+    use gpui_kit::{ParentElement as _, Styled as _, div, px};
     let pal = crate::theme::p();
-    el.relative()
-        .bg(pal.error_fill)
-        .border_b_1()
-        .border_color(pal.error)
-        .child(div().absolute().left_0().right_0().bottom_0().h(px(1.)).bg(pal.error))
-        .tooltip(crate::ui::tooltip(INVALID_TIP))
+    let mut field = field.relative().bg(pal.error_fill).border_color(pal.error);
+    if !noshape_ui::floating() {
+        return field.border_b_1().child(div().absolute().left_0().right_0().bottom_0().h(px(1.)).bg(pal.error));
+    }
+    let field = if field.style().corner_radii.top_left.is_some() { field } else { field.rounded(noshape_ui::corner(0.)) };
+    field.border(px(noshape_ui::t().size.border))
 }
 
 /// [`invalid_field`] with the hover text of why the value doesn't evaluate
 /// ([`eval_message`]).
 pub fn invalid_field_tip(el: gpui_kit::Stateful<gpui_kit::Div>, invalid: bool, tip: String) -> gpui_kit::Stateful<gpui_kit::Div> {
     use gpui_kit::prelude::FluentBuilder as _;
-    use gpui_kit::{ParentElement as _, Styled as _, div, px};
+    use gpui_kit::px;
     if !invalid {
         return el;
     }
-    let pal = crate::theme::p();
-    el.relative()
-        .bg(pal.error_fill)
-        .border_b_1()
-        .border_color(pal.error)
-        .child(div().absolute().left_0().right_0().bottom_0().h(px(1.)).bg(pal.error))
+    invalid_box(el)
         // An empty tip: no tooltip (live 1722). Beside the dialog, as a selection box's (live errors-1123 fillet 0: the
         // range tip right of the dialog, not under the pointer).
         .map(|d| if tip.is_empty() { d } else { crate::ui::with_dialog_input_tooltip(d, tip, px(-1.)) })
@@ -496,6 +497,8 @@ impl gpui_kit::Render for QuantityInput {
             .filter(|c| c.replace(' ', "") != self.committed.trim().replace(' ', ""));
         let tsize = px(self.spec.text_px);
         let side = if self.spec.canvas { px(3.) } else { noshape_ui::value_side(3.) };
+        // A value under its name starts where the name does, as in a feature dialog.
+        let under_name = noshape_ui::floating() && !self.spec.canvas && !self.spec.tall;
         let st_click = self.state.clone();
         // Live: an unfocused box shows its name and value, "Offset Z distance: 0 mm" (hm1222-userflow5 s75).
         let tip = self.spec.label.as_ref().filter(|_| !focused && !invalid).map(|l| format!("{l}: {}", shown.as_deref().unwrap_or(&self.committed)).trim_end().to_string());
@@ -513,7 +516,7 @@ impl gpui_kit::Render for QuantityInput {
             // Live: the focused field has a 2 px blue underline (a 1 px
             // border plus a 1 px line above it).
             .when(focused && !invalid && !self.spec.canvas, |d| d.border_color(pal.accent).when(noshape_ui::fields_underlined(), |d| d.child(div().absolute().left_0().right_0().bottom_0().h(px(1.)).bg(pal.accent))))
-            .child(div().w_full().when(shown.is_some(), |d| d.opacity(0.)).child(Input::new(&self.state).small().appearance(false).text_size(tsize).px(side).text_align(TextAlign::Right)))
+            .child(div().w_full().when(shown.is_some(), |d| d.opacity(0.)).child(Input::new(&self.state).small().appearance(false).text_size(tsize).px(side).text_align(if under_name { TextAlign::Left } else { TextAlign::Right })))
             .when_some(shown, |d, c| {
                 d.child(
                     div()
@@ -523,7 +526,7 @@ impl gpui_kit::Render for QuantityInput {
                         .px(side)
                         .flex()
                         .items_center()
-                        .justify_end()
+                        .when(!under_name, |d| d.justify_end())
                         .text_size(tsize)
                         .text_color(pal.text)
                         .cursor_text()
@@ -546,8 +549,8 @@ impl gpui_kit::Render for QuantityInput {
             // Live: 75 x 26 px with the border.
             noshape_ui::handle_field(field, focused, invalid).flex().items_center()
         } else {
-            let field = field.px(px(0.)).shape_inset(px(0.), noshape_ui::apart(0.)).map(noshape_ui::input_box);
-            if self.spec.tall { field.h(noshape_ui::pane_row(0.)).flex().items_center() } else { field }
+            let field = field.px(px(0.)).when(!under_name, |d| d.shape_inset(px(0.), noshape_ui::apart(0.))).map(noshape_ui::input_box);
+            if self.spec.tall || under_name { field.h(noshape_ui::pane_row(0.)).flex().items_center() } else { field }
         };
         div()
             .id("qty")
