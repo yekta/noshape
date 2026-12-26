@@ -495,7 +495,7 @@ impl PartStudioView {
                 h_flex()
                     .pl(px(noshape_ui::padded_side(3., 5.)))
                     .pr(px(noshape_ui::padded_side(4., 5.)))
-                    .py(px(3.))
+                    .py(px(noshape_ui::padded_side(3., 4.)))
                     .joined()
                     .gap(px(noshape_ui::row_gap(1.)))
                     .child(
@@ -523,7 +523,7 @@ impl PartStudioView {
                     .child(
                         div()
                             .id("matlib-add")
-                            .w(px(36.))
+                            .w(noshape_ui::md(36.))
                             .h(px(32.))
                             .flex()
                             .items_center()
@@ -544,7 +544,7 @@ impl PartStudioView {
             }
             // The picker: "- None -" or the material, a caret. Open, it becomes
             // the search field (live assign-material-03: 34 px, blue border).
-            body = body.child(div().pl(px(noshape_ui::padded_side(2., 5.))).pr(px(noshape_ui::padded_side(4., 5.))).pt(px(2.)).pb(px(1.)).child(if list_open {
+            body = body.child(div().pl(px(noshape_ui::padded_side(2., 5.))).pr(px(noshape_ui::padded_side(4., 5.))).pt(px(noshape_ui::padded_side(2., 4.))).pb(px(noshape_ui::padded_side(1., 4.))).child(if list_open {
                 // ui-select keys: ↑/↓ move the active row, Enter picks it, Esc
                 // closes the list; the search input's ✕ (type=search) clears.
                 let s2 = search.clone();
@@ -583,7 +583,7 @@ impl PartStudioView {
                         cx.notify();
                     }))
                     .map(noshape_ui::input_box)
-                    .child(div().flex_1().child(Input::new(&search).text_size(px(14.)).appearance(false)))
+                    .child(div().flex_1().child(Input::new(&search).text_size(px(noshape_ui::padded_side(14., noshape_theme::t().font.size.body))).appearance(false).px(px(noshape_ui::padded_side(10., 0.)))))
                     .when(!query.is_empty(), |d| {
                         d.child(
                             div()
@@ -667,7 +667,7 @@ impl PartStudioView {
                             .h(noshape_ui::lg(44.))
                             .flex_none()
                             .justify_center()
-                            .px(px(20.))
+                            .px(px(noshape_ui::padded_side(20., 12.)))
                             .map(noshape_ui::list_item)
                             .cursor_pointer()
                             .when(i == active, |d| d.bg(noshape_ui::chosen(gpui_kit::rgb(0xb2ddf6))))
