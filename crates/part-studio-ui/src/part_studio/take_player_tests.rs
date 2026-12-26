@@ -335,6 +335,24 @@ impl Player {
                     cx.update_window(self.window, |_, _, cx| view.update(cx, |v, _| v.ui.sketch_hover_held_at = None)).unwrap();
                 }
             }
+            "click" if on["menu"].is_string() => {
+                let (view, row) = (self.view.clone(), on["menu"].as_str().unwrap_or_default());
+                let value = view.read_with(cx, |v, _| v.ui_ref().and_then(|u| u.dim_menu).map(|(id, ..)| id));
+                let menu = view.read_with(cx, |v, _| v.context_menu.as_ref().map(|(_, m, _)| m.clone()));
+                let ran = cx.update_window(self.window, |_, w, cx| match (value, menu) {
+                    (Some(id), _) if row.starts_with("Change to dri") => {
+                        view.update(cx, |v, cx| v.dim_menu_action(id, "driving", w, cx));
+                        true
+                    }
+                    (_, Some(m)) => m.update(cx, |m, cx| m.choose(row, w, cx)),
+                    _ => false,
+                });
+                if !ran.unwrap() {
+                    return Err(format!("{what} {on}"));
+                }
+                self.pointer = pair(&live["at"]).or(self.pointer);
+                self.wait(cx, 100);
+            }
             // (Zooms and turns: live's camera is taken after each step.)
             "wheel" => self.pointer = pair(&live["atExact"]).or_else(|| pair(&live["at"])).or(self.pointer),
             "hover" if ["tool", "button", "field", "feature", "tab", "menu", "dropdown"].iter().any(|k| on.get(k).is_some()) => {

@@ -217,7 +217,7 @@ pub(super) struct SketchUi {
     /// Hover reference the Use preview was computed for.
     use_preview_for: Option<Reference>,
     /// Open dimension context menu: constraint and viewport position.
-    dim_menu: Option<(noshape_sketch::ConstraintId, f32, f32)>,
+    pub(super) dim_menu: Option<(noshape_sketch::ConstraintId, f32, f32)>,
     /// The dimension whose label (in the frame) the pointer is over.
     label_hover: Option<noshape_sketch::ConstraintId>,
     /// The dimension whose dimension or extension line the pointer is on.
@@ -774,7 +774,7 @@ impl PartStudioView {
         self.sketch.as_ref().is_some_and(|ed| ed.tool.is_pattern() && ed.tool != crate::sketch_mode::Tool::Transform) && self.ui_ref().is_some_and(|u| u.count_edit.is_some())
     }
 
-    fn ui_ref(&self) -> Option<&SketchUi> {
+    pub(super) fn ui_ref(&self) -> Option<&SketchUi> {
         self.sketch.as_ref()?.ui.as_ref()?.downcast_ref::<SketchUi>()
     }
 
@@ -6411,7 +6411,7 @@ impl PartStudioView {
         }
     }
 
-    fn dim_menu_action(&mut self, cid: noshape_sketch::ConstraintId, action: &str, window: &mut Window, cx: &mut Context<Self>) {
+    pub(super) fn dim_menu_action(&mut self, cid: noshape_sketch::ConstraintId, action: &str, window: &mut Window, cx: &mut Context<Self>) {
         self.close_dim_menu(cx);
         match action {
             "edit" => self.open_dim_edit(cid, window, cx),

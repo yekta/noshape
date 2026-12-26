@@ -756,6 +756,13 @@ impl OsMenu {
         f(delta, window, cx);
     }
 
+    /// Runs the row called `label`, as a click on it does; false without one (the take player).
+    pub fn choose(&mut self, label: &str, window: &mut Window, cx: &mut Context<Self>) -> bool {
+        let Some(ix) = self.labels().iter().position(|l| l == label).filter(|ix| self.items[*ix].clickable()) else { return false };
+        self.activate(ix, window, cx);
+        true
+    }
+
     fn step(&mut self, delta: isize, cx: &mut Context<Self>) {
         let n = self.items.len() as isize;
         if n == 0 {
