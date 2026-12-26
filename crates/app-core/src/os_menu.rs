@@ -239,6 +239,8 @@ pub struct OsMenu {
     flip: Option<Point<Pixels>>,
     /// Opened from a button, not by a right-click (whose menus the keyboard has no say in: [`OsMenu::pointer_only`]).
     from_button: bool,
+    /// The button that opened it (new look only): with no room under or over it, the menu stands beside it.
+    button: Option<Bounds<Pixels>>,
     /// Onshape's icon-less list menus (documents page, Bootstrap
     /// `list-no-icons`): 13 px text 17 px from the edge.
     plain: bool,
@@ -319,6 +321,8 @@ pub struct OsMenu {
 /// Classic's list of tools: its least and its greatest width, its corners, and how much further in the name of an added
 /// feature starts.
 const TOOLS_W: (f32, f32) = (180., 500.);
+/// How much of the window's height a list of tools takes at most.
+const TOOLS_H: f32 = 0.75;
 const TOOLS_CORNER: f32 = 3.;
 const INITIALS_ROOM: f32 = 5.;
 
@@ -355,7 +359,7 @@ impl OsMenu {
     pub fn build(window: &mut Window, cx: &mut App, f: impl FnOnce(Self, &mut Window, &mut Context<Self>) -> Self) -> Entity<Self> {
         bind_keys(cx);
         cx.new(|cx| {
-            let mut menu = f(Self { items: Vec::new(), focus: cx.focus_handle(), hovered: None, hover_checked: false, bounds: Rc::new(Cell::new(Bounds::default())), row_tops: Default::default(), taller: Default::default(), _subs: Vec::new(), parent: None, return_focus: None, flip: None, from_button: false, plain: false, documents: false, snippets: false, max_height: None, select: None, native: false, toolbar: false, dropdown: false, choices: false, tools: false, row_menus: Default::default(), row_menu: None, min_width: None, row_height: None, sep_margin: 0., text_inset: None, text_px: None, camera: false, on_escape: None, after_escape: None, on_delete: None, on_arrow: None, page: false, action_focus: None, ring: None, truncate: false, active_checked: false, onshape_select: false, unread: false, moved: false, tips: Default::default(), keep_open: Default::default(), scroll: ScrollHandle::new(), revealed: false }, window, cx);
+            let mut menu = f(Self { items: Vec::new(), focus: cx.focus_handle(), hovered: None, hover_checked: false, bounds: Rc::new(Cell::new(Bounds::default())), row_tops: Default::default(), taller: Default::default(), _subs: Vec::new(), parent: None, return_focus: None, flip: None, from_button: false, button: None, plain: false, documents: false, snippets: false, max_height: None, select: None, native: false, toolbar: false, dropdown: false, choices: false, tools: false, row_menus: Default::default(), row_menu: None, min_width: None, row_height: None, sep_margin: 0., text_inset: None, text_px: None, camera: false, on_escape: None, after_escape: None, on_delete: None, on_arrow: None, page: false, action_focus: None, ring: None, truncate: false, active_checked: false, onshape_select: false, unread: false, moved: false, tips: Default::default(), keep_open: Default::default(), scroll: ScrollHandle::new(), revealed: false }, window, cx);
             if menu.tools {
                 menu.row_height = Some(tool_row_height(window));
             }
@@ -617,6 +621,20 @@ impl OsMenu {
             let more = wrapper.wrap_line(&[LineFragment::text(&shown)], room, IndentAdjustment::NoIndent).count();
             (more > 0 && !crate::i18n::names_an_entity(label)).then(|| (ix, (2. * pad + (more + 1) as f32 * line - row).max(0.)))
         }).collect()
+    }
+
+    /// Where the menu stands beside its button, and where on its other side, when `top..bottom` has no room for it under
+    /// or over the button: it never covers what opened it.
+    fn beside(&self, right: bool, top: Pixels, bottom: Pixels, window: &Window) -> Option<(Point<Pixels>, Point<Pixels>)> {
+        let b = self.button?;
+        let gap = noshape_ui::menu_gap(0.);
+        let tall = px(self.content_height()).min(if self.tools { window.viewport_size().height * TOOLS_H } else { bottom - top });
+        if b.bottom() + gap + tall <= bottom || b.top() - gap - tall >= top {
+            return None;
+        }
+        let (left_of, right_of) = (b.left() - gap, b.right() + gap);
+        let (x, other_x) = if right { (left_of, right_of) } else { (right_of, left_of) };
+        Some((point(x, b.top()), point(other_x, bottom)))
     }
 
     /// How tall a row and a separator are.
@@ -920,7 +938,7 @@ impl Render for OsMenu {
         let max_height = self.max_height;
         let (content, pad, room) = (self.content_height(), self.pad(), f32::from(window.viewport_size().height) - 2. * noshape_ui::t().space.xs);
         let line = noshape_ui::t().size.border;
-        let tools_h = f32::from(window.viewport_size().height) * 0.75;
+        let tools_h = f32::from(window.viewport_size().height) * TOOLS_H;
         let tallest = if self.tools { tools_h.min(room) } else { room };
         let sep_margin = self.sep_margin;
         let (row_h, icon_x, icon_sz, text_x, text_sz): (f32, f32, f32, f32, f32) = if snippets {
@@ -1365,7 +1383,10 @@ fn place(mut position: Point<Pixels>, anchor: Anchor, button: Option<Bounds<Pixe
         let (under, over) = (b.bottom() + gap, b.top() - gap);
         let (y, other_y) = if matches!(anchor, Anchor::BottomLeft | Anchor::BottomRight) { (over, under) } else { (under, over) };
         position = point(x, y);
-        menu.update(cx, |m, _| m.set_flip(point(other_x, other_y)));
+        menu.update(cx, |m, _| {
+            m.set_flip(point(other_x, other_y));
+            m.button = Some(b);
+        });
     }
     let sub = cx.subscribe(&menu, |_, _: &DismissEvent, cx| {
         cx.default_global::<OsMenuHost>().0 = None;
@@ -1658,8 +1679,13 @@ fn render_host(window: &Window, cx: &App) -> Vec<AnyElement> {
     }
     // Live: a menu that doesn't fit below the pointer opens above it when
     // there is more room there, its top clamped to the window (dk-974, dk-975).
-    let mut placed = anchored().anchor(*anchor).position(*pos).switch_anchor_or_snap().edge_room(if menu.read(cx).choices || menu.read(cx).tools { px(4.) } else { noshape_ui::window_room() });
-    if let Some(f) = menu.read(cx).flip {
+    let right = matches!(anchor, Anchor::TopRight | Anchor::BottomRight);
+    let room = noshape_ui::window_room();
+    let floor = menu_floor(window, pos.y, cx).min(window.viewport_size().height - room);
+    let beside = menu.read(cx).beside(right, room, floor, window);
+    let (anchor, pos) = beside.map_or((*anchor, *pos), |(at, _)| (if right { Anchor::TopRight } else { Anchor::TopLeft }, at));
+    let mut placed = anchored().anchor(anchor).position(pos).switch_anchor_or_snap().edge_room(if menu.read(cx).choices || menu.read(cx).tools { px(4.) } else { room });
+    if let Some(f) = beside.map(|(_, flip)| flip).or(menu.read(cx).flip) {
         placed = placed.flip_point(f);
     }
     // Live (wf40 s8): a menu opened above the document's tab bar doesn't run over it (the Part 1 row's menu opens above

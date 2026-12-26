@@ -322,7 +322,12 @@ impl MateDialog {
         }
         let limit_applied: HashMap<EntityId, String> = limits.values().flat_map(|(a, b)| [a, b]).map(|e| (e.entity_id(), e.read(cx).value().to_string())).collect();
         let offset_applied = offsets.each_ref().map(|q| q.read(cx).text().to_string());
-        let mut subs = Vec::new();
+        // A look change can put another row under a pointer at rest: the row that was there never says that it left.
+        let mut subs = vec![cx.observe_global::<gpui_kit::component::Theme>(|this: &mut Self, cx| {
+            if this.hovered_field.take().is_some() {
+                cx.emit(MateDialogEvent::HoverField);
+            }
+        })];
         // A committed offset previews; Enter with nothing new to apply
         // accepts the mate (like a feature dialog).
         for (i, q) in offsets.iter().enumerate() {
