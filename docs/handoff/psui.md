@@ -30,33 +30,29 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (12-26 04:06)
+## NOW (12-26 04:26)
 
 **Runs:**
-- **dr** (unit psui-dr, /root/psui-scratch/dr.log, vibe2, copy psui-undo, branch **psui-all2** ecbf8fba27; waited behind bool-lpar's kernel build): all of drawing-ui's tests ("DR rc"), assembly-ui's `a_patterns_copy` and `press` ("ASM rc"), all of crates/drawing ("DRAWING rc"), "END rc". Files were synced while it waited, up to the last commit.
-- **longp** (unit psui-longp, longp.log, ymini, copy psui-uf3, still in the queue): part-studio-ui, app-core, scene, clippy. While it waited I put psui-land1's files there, so it tests the long press AND the mended small-box test.
-- all1 (the combined run on vibe2) was stopped by me after drawing-ui: part-studio-ui 1451 green, one red (the old box test, mended on psui-land1); assembly-ui 323 green, one red; drawing-ui 259 green, six red. app-core, scene, drawing, ops and clippy never ran there. all2 is stopped, not started: `systemd-run -q --unit psui-all2 -E HOME=/root -E PATH="$PATH" bash /root/psui-scratch/all2.sh` once dr is green.
+- **dr** (psui-dr, dr.log, vibe2, holds the build slot since ~04:23): drawing-ui 264 green, 4 red (below); "ASM rc" (asm42's copy test, the press tests) and "DRAWING rc" follow.
+- **longp** (psui-longp, longp.log, ymini, running): "ONE rc 0" (box tests green, the mended small box is in part-studio-ui's run), then part-studio-ui, app-core, scene, clippy.
+- **l1m** (psui-l1m, l1m.log): starts by itself on ymini after longp: drawing-ui, assembly-ui, model-data, drawing, clippy, ops of worktree psui-uf3. Mend the reds in psui-uf3 BEFORE longp ends, else it runs with them (stop the unit and start l1m.sh again).
+- all2.sh not started: start it when dr's tests are green (its app builds take vibe2's one build slot).
 
-**all2.sh now does more:** builds vapp from psui-undo (with edge reach and the long press in it) and plays v6/v6.lst (160 takes: seven new drawing takes of live2's from v6/extra, my old list, everything spark's r1.lst had, the triad menus) in slot tickets of 25 min; then papp (v6/pickdiff.patch: notes every pick where the old and new edge rule differ) and starts pdv.sh there (300 takes: the 297 pick takes left, edgecoin, edgemidp, the flange session; results ~/tmp/psui/pdv/ok and diff). My r1.sh and pd-sp waits on spark are stopped for it, so nothing of mine waits there.
+**The four red drawing tests:**
+1. `an_ordinate_value_pulled_out...`: the 0.525 mm is gone; left is only the test's x tolerance (1e-6, the window's pixels are f32: 3e-6 off): use 1e-3. On psui-land1 too.
+2. `a_dragged_dimension_text_shows_its_x...` (feel.rs ~4535): MY new mend broke it: `text_mid` (drawing_tools.rs) now gives the glyphs' middle for every dimension, a linear one lined up by its box before and matched live. Mend: `text_mid` back to the box's middle; in `dimension_grab` only an ordinate uses the glyphs' middle, of the value PRESSED (`text_mid` takes the group's first text): a pub fn in scene's jog.rs from `ordinate_member_at` + `ordinate_value_middle`. On psui-land1 too (commit "a dragged dimension's value lines up ... by its glyphs' middle"; its subject must then speak of ordinates).
+3. `a_balloons_leader_end_stays...`: after the drop inside the face ONE undo changes nothing: the end is still where it was dropped (121.8, 214.31). Either the drop commits twice or the undo isn't drawn yet: look at session.undo_len() before and after each drop, and at `commit("Move by grip")` in on_mouse_up (~2274). If it commits twice that's a real fault (live: one step each). On psui-land1 too.
+4. `a_placed_view_clicked_is_projected_from_next` (drawing_ui_tests.rs:566, "beside the view just placed: nothing placed"): not read yet; the other two projected tests are green with `projection_chains`. Only on psui-next.
+The radial test is green (it now allows for the pointer lining up with other points).
 
-**The seven red tests of all1, none had ever run before:**
-- `a_patterns_copy_dragged...` (asm42): the test forgot to fix Part 1 (live's is fixed), so it is likely the test; mended on psui-all2, taken out of psui-land1. Not proven until ASM rc.
-- three projected-view tests: my change also hit Insert view's continuation, where the view just placed IS the next one's parent. Mended with `projection_chains` (true only after Insert view).
-- `a_balloons_leader_end_stays...`: after one undo the end isn't back on the edge. Not understood; the message now prints the points. **On psui-land1 too.**
-- `an_ordinate_value_pulled_out...`: x 0.525 mm off while held (0.15 of the text's height); `a_radial_dimensions_value...`: 0.527 / 0.458 mm off. Not understood; drag_sheet prints a "DBG" line with the cursor (take it out again). The ordinate chain is on psui-land1, the middle-to-pointer part isn't.
+**Branches (both in order, one commit per change):**
+- **psui-land1** (worktree psui-uf3): balloon, ordinate chain, rows, DRW-SECTMID-CLICK, small box, long press, the glyphs' middle, press before the arrow lights (was c4cae79e98) with its matrix row; both tickets ticked in it. live2 04:17: 48 of 48 presses took the arrow, "safe to build". Land with land1.sh as a unit once reds 1 to 3 are mended and longp + l1m are green; tell the lead (≤5 lines), add release-note lines.
+- **psui-next** (worktree psui-undo, on top of psui-land1): radial value, ordinate middle, Projected view with Insert view's chain, edge reach (4 commits with FLANGE), datum letter, asm42 test, break line, symbol font, and last a "WIP test prints" commit to drop (DBG in drag_sheet). Same code as psui-all3, the tree dr tests. psui-all2/-all3 are only kept until this has landed.
+- After land1's queue: all2.sh (v6 takes and pictures, then pdv: 300 pick takes) for the edge reach, FLANGE, ASM-TAKES-1223; full suites on the Macs, not on vibe2 (lead, 04:16).
 
-**psui-land1** (worktree psui-uf3, d84132dc5a, 6 commits: balloon, ordinate chain, rows, DRW-SECTMID-CLICK, small box, long press): NOT ready while the balloon and ordinate tests are red. Either mend them there, or take those two commits and their rows out and land the other three as soon as longp is green (land1.sh as a unit). Then tick DRW-SECTMID-CLICK.
+**Waits for live2:** second takes of asm-prelit, datumdrag, orddrag3, raddrag2, projnext; and is a note still selected after its text was dragged (asked in the relay; the old take's pictures are gone and the reader doesn't see notes): that is all that's left of TAKE-DRW-LEADER-SELECT.
 
-**New on psui-all2, compiled nowhere yet (two WIP commits to split into one per change before landing):**
-- a datum's letter dragged slides only along its leader (hm1225-drw-datumdrag t1; t2 open): b141584719.
-- a break line dragged moves alone, only its orange ghost while held, the view keeps its middle, the gap stays as wide (hm1225-drw-breakdrag, live2: two takes alike). In build.rs `placement_of` an off-centre break no longer shifts the view: look at crates/drawing's tests for it.
-- GDT-SYMBOL-FONT (was "lead to route", I took it): NoshapeSymbols.ttf made from our stroke glyphs by tools/fonts/make-symbol-font.py, loaded in main.rs; nine symbols the dialogs offer had no glyph and drew as a box on the sheet too, now drawn. Look at it once in the app on spark.
-
-**Waits for live2:** asm-prelit t1 is about 500 of 878 steps in: so far the press takes the arrow in every cell that moved (0, 50 and 150 ms alike), the part never moves freely; in 12 of 27 nothing moved (live loses the pull). That fits c4cae79e98. Second takes of orddrag3, raddrag2, projnext, datumdrag; first takes of symdrag, linedrag, centerdrag, mcdrag (live2's queue, I needn't ask).
-
-**Clean-up done:** ymini2 agents/psui-undo deleted (nothing of mine is left there). Worktrees: psui-uf3, psui-undo, psui-handoff.
-
-**Answer on the tooltips (qa, lead):** the 317 ms was the check's clock (it counted from the hover colour, drawn 33 to 159 ms late), not the app: 30 filmed first tooltips came 432 to 548 ms after the pointer, none early; qa's check is mended.
+**Symbol font:** look at it once in the app on spark before landing.
 
 **For tonight's release notes** (one line per change; all of these are on main):
 - Tooltips: the first shows after 0.4 s of rest, the next at once, they go at once, and never two at a time.
