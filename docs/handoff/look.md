@@ -1,4 +1,4 @@
-# look: handoff (2026-12-26, 13:07 UTC)
+# look: handoff (2026-12-26, 13:27 UTC)
 
 Owns the icons, the 3D view's look and the view cube, sketch mode's look, and the new look of Documents, Preferences, company settings, history, releases,
 Feature Studio, section view, analysis panels, tool search and About (docs/DESIGN.md; briefs in `/root/lead-scratch/design/prompt-common.txt` and `prompt-look.txt`).
@@ -17,31 +17,26 @@ The new look shows only with `NOSHAPE_THEME=light|dark`; Classic stays pixel for
 
 ## NOW: the view cube, the lead's six points on `cube-r3` (12:59)
 Order: cube first, then sketch mode on top of it, then the pages; all queued to land by 23:00. If the sketch isn't ready by then, the cube lands alone.
-Code: `agent/look-cube` (worktree look-panels), last commit `60220128ba`: **unfinished, has never been compiled as a whole or seen as a picture.** All in `crates/render/src/overlay/solid_cube.rs`.
-
-| # | The lead's point | Done in code | Left |
-|---|---|---|---|
-| 1 | Curved arrows: the head along the arc's direction at its tip, the line centred on its base | `arrow_polys`: base centred on the arc at 48 degrees, 9 px long, 9 px wide, `fill_exact` | look at 400 % |
-| 2 | Hovered corner from the front: the corner piece itself, outer edge follows the cube's rounding, inner corners the face patch's small radius | `tile()` | look |
-| 3 | Face, edge and corner patches fit like tiles: one inner radius, an even 1 px gap, drawn only | `tile()`: `TILE` 0.77 of the half edge, `TILE_GAP` 1, `TILE_ROUND` 2.5; `name_size` keeps names on the face's tile | look; is the longest name (Bottom) still readable? |
-| 4 | Light theme: Top near white, Front about #dcdee3, Right about #c9ccd2, Bottom about #b4b7be, from tokens, edges readable (dark is good, keep it) | new `SolidColors.shade` (how much of the light's shade the faces take); my sum: body #edeff4, shade 0.54 in light; dark keeps its body with shade 1 | **the token is missing:** `shade: f32` in `SolidCube` (crates/theme/src/tokens.rs:1343), light, dark and classic-light.toml, classic.txt if its test asks, `solid_colors()` in crates/app-core/src/view_cube.rs, and `in_light` in crates/theme/src/contrast.rs must use it; then measure the four faces, look at the edges |
-| 5 | Axis lines: the same gap in every view, about 2 px; round ends; the short green piece long enough to read | `axes_start` (gap `AXIS_OFF` 2.75 px to the line's middle), `axis_lines` (`AXIS_LEAST` 8 px), `bar`; letters move along | look in every view, also while turning (no jump) |
-| 6 | Tests compare the clickable areas before and after point by point | nothing yet; `widget_hit`, clicks, arrows and menu are untouched | a test against a map recorded from the code before (`6543e7314a`) |
-
-The highlighted face's uneven corners in the angled view are perspective: leave them.
-- `cubelab` (`/root/look-scratch/cubelab`, `run.sh <body> <shade> <rim> <outline>`): draws that file's cube on this machine, without names, to `o1.png` and `o2.png` (rows: seven views in light, then dark; columns: rest, face, corner, gap, arrow); `crop.py <out> <zoom> <row:col ...>` -> `pg/<out>.png`. Its first run was still building at 13:06.
-- Before side: `shots/cube-r1` (the old cube, at 100 and 200 %). The new sheets go to `cube-r5`: `cubeb.sh r5 ymini2`; then put that name in `v3d/cubes.py`.
-- Then: one ticket on ymini2 for the cube (tests and sheets), Classic compare, guard, sheets to the lead, `landv.sh look-panels`. I withdrew the tickets that tested the old code (`lm`, `cube4`, `sk2`); they need new runs.
+`agent/look-cube` (worktree look-panels), on main: all six points are done and looked at in light and dark, at 400 %, on this machine (`cubelab`, no names in its pictures):
+1. Curved arrows: the head lies along the arc, the line meets the middle of its base.
+2. and 3. `tile()`: faces, edges and corners are tiles with one inner radius and a drawn gap of 1 px; outer edges follow the cube.
+4. `view3d.cube.solid.shade` (new token): in light Top #f5f7fc, Front #dbdde2, Right #c8cace; dark as it was.
+5. Axes: the same gap in every view, round ends, the short piece at least 8 px; they no longer jump while the cube turns (9 px before, now 0.7 px per half degree).
+6. `every_spot_picks_what_it_always_did` compares every third pixel of seven views with `cube_targets.txt`, recorded from `6543e7314a`. Once by hand: every pixel of 27 views is the same.
+Speed (`ct.sh`, old new-look cube against this one, same run): 0.67 ms -> 0.30 ms at rest, 0.71 -> 0.41 with a lit face (Classic 0.33).
+**Left:** unit `cube5` on ymini2 -> `cube-r5.log`, `shots/cube-r5/`, `cube-r5.finished` (tests of theme, render, scene, app-core; sheets; clippy). Then look at the sheets (names on the
+faces, "Bottom"; letters at the axes), `python v3d/cubes.py sheet` -> `v3d/sheet-cube-{100,200-light,200-dark}.png` (old left, new right), send them to the lead, `landv.sh look-panels`.
 
 ## Also in flight
 | Branch | Worktree | State |
 |---|---|---|
-| `agent/look-sketch` | look-sketch | on the cube's commit `3d06111f88`: rebase onto the finished cube; never compiled successfully, no picture |
-| `agent/look-pages` | look-pages | Documents page, its search and the history filter on the theme's steps, one left edge in the side panels; not tested. Preferences, company settings, history and releases had no typed gaps or text sizes left |
+| `agent/look-sketch` | look-sketch | rebased onto the cube; never compiled successfully, no picture |
+| `agent/look-pages` | look-pages | Documents page, its search and the history filter on the theme's steps, one left edge in the side panels; the shortcuts and System check dialogs too; not tested. Preferences, company settings, history and releases had no typed gaps or text sizes left |
 
-Units active at 13:06 (`systemctl status look-<name>`, scripts in `/root/look-scratch`; don't start again; background waits die after 2 h, units don't):
-- ymini2: `pgt` (pages: clippy and tests -> `pgt.finished`).
-- spark: `sk1` (sketch before -> `win/sk1`), `sk3` (sketch app `bin/s17`, then `win/sk2`; its code can be refreshed while its log only says "waiting": `rsync -aR <files> spark:agents/look-sketch/src/`, look up the folder first), `pg` (pages before -> `win/pg`), `pgb` (after sk3: moves its folder to look-pages, app `bin/s18`, then `win/pg2`), `lp` (people popup), `ltd` (`win/lt`).
+Units active at 13:27 (`systemctl status look-<name>`, scripts in `/root/look-scratch`; don't start again; background waits die after 2 h, units don't):
+- ymini2, in this order: `pgt` (pages: clippy and tests -> `pgt.finished`), `cube5`, `sk2` (sketch: clippy and tests -> `sk2.finished`).
+- spark: `sk1` (sketch before -> `win/sk1`), `sk3` (sketch app `bin/s17`, then `win/sk2`), `pg` (pages before -> `win/pg`), `pgb` (after sk3: app `bin/s18`, then `win/pg2`), `lp`, `ltd`.
+- To start after them: `ks.sh pg3 5` and `ks.sh pg4 5` (shortcuts and System check, before and after).
 
 ## Next, after the cube
 1. Sketch: clippy and tests (`sk2.sh`), compare `win/sk1` and `win/sk2` (light, dark, 100 and 200 %, on a face and turned), Classic compare, sheets at 200 % to the lead, land.
