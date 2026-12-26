@@ -1,0 +1,29 @@
+--- a/src/ModelingAlgorithms/TKBO/BOPAlgo/BOPAlgo_BuilderFace.cxx	2026-12-26 03:05:40.557159325 +0000
++++ b/src/ModelingAlgorithms/TKBO/BOPAlgo/BOPAlgo_BuilderFace.cxx	2026-12-26 03:05:40.568194271 +0000
+@@ -657,7 +657,11 @@
+         BRepTools::AddUVBounds(myFace, aE, aBoxE);
+         // Make sure the index of edge in the map and
+         // of the box in the tree is the same
+-        aBoxTree.Add(anEdgesMap.Add(aE), Bnd_Tools::Bnd2BVH(aBoxE));
++        const int anIndex = anEdgesMap.Add(aE);
++        if (!aBoxE.IsVoid())
++        {
++          aBoxTree.Add(anIndex, Bnd_Tools::Bnd2BVH(aBoxE));
++        }
+       }
+     }
+   }
+--- a/src/ModelingAlgorithms/TKBO/BOPAlgo/BOPAlgo_BuilderSolid.cxx	2026-12-26 03:05:40.557005833 +0000
++++ b/src/ModelingAlgorithms/TKBO/BOPAlgo/BOPAlgo_BuilderSolid.cxx	2026-12-26 03:05:40.563646365 +0000
+@@ -280,7 +280,10 @@
+   for (; aIt.More(); aIt.Next())
+   {
+     const TopoDS_Shape& aSh = aIt.Value();
+-    myLoops.Append(aSh);
++    if (aSh.NbChildren() > 0)
++    {
++      myLoops.Append(aSh);
++    }
+   }
+   //=================================================
+   //
