@@ -429,6 +429,8 @@ run_batch() {
       # Red: halves go first (stacked like any batch, so in the train); the one at fault is the half that stays red, down to one.
       res_word=split; local h=$(( (n + 1) / 2 ))
       log "$bid: red ($reason): no single change from the error: splitting $n into $h + $(( n - h ))"
+      cp "$d/check.log" "$LD/results/$bid.red" 2>/dev/null
+      log "$bid: $(grep -E 'FAILED|panicked at' "$d/check.log" | grep -v '^LAND FAILED' | cut -c1-160 | sort -u | head -5 | paste -sd'|')"
       front split "${applied[@]:0:$h}"; front split "${applied[@]:$h}"
     fi
   fi
