@@ -2614,8 +2614,8 @@ fn parity_models() {
     dirs.sort();
     let mut results = Vec::new();
     let mut index = Vec::new();
-    // Documents left out of the score, with why (tests/parity-models/unscored.json).
-    let unscored: Vec<Value> = std::fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/parity-models/unscored.json")).ok().and_then(|t| serde_json::from_str(&t).ok()).unwrap_or_default();
+    // Documents left out of the score, with why; built in, so that a copied test program scores the same without its build folder.
+    let unscored: Vec<Value> = serde_json::from_str(include_str!("../../../tests/parity-models/unscored.json")).expect("tests/parity-models/unscored.json");
     for dir in dirs {
         let name = dir.file_name().unwrap().to_string_lossy().to_string();
         if only.as_ref().is_some_and(|o| !o.split(',').any(|x| x == name)) {
