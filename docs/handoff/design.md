@@ -2,7 +2,7 @@
 
 ## STATE 2026-12-26 10:12 UTC (newest; wins over what follows)
 
-- **10:33: to land is now `fb5229bf35`** (`f65ef48dd7` + one line in os_menu.rs), not `f65ef48dd7` as written below. x2 (ymini2) ended: clippy clean, Part Studio 1456 pass, 2 fail:
+- **10:26: to land is now `fb5229bf35`** (`f65ef48dd7` + one line in os_menu.rs), not `f65ef48dd7` as written below. x2 (ymini2) ended: clippy clean, Part Studio 1456 pass, 2 fail:
   Classic's tool lists took the theme's border (#d7d7d7 in light) instead of the library's #cccccc (#555555 in dark). Fixed; the two tests run again (x2b.log,
   ymini2). ring6 is rebuilt from the fixed tree (unit design-ring6, ring6.log) before the replays begin; if a replay started on the old one, only the light
   cl-tool-menus and cl-tool-menu-keys may differ: play these again. x1 (ymini) is next in its queue and has the fix.
