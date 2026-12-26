@@ -231,7 +231,7 @@ impl DrawingEditor {
                 .h(noshape_ui::md(28.))
                 .child(div().w(noshape_ui::text_width(85.)).flex_none().pl(noshape_ui::inset(5.)).text_size(noshape_ui::text_step(12.)).text_color(pal.text).child(label))
                 .child(div().flex_1().min_w_0().child(body))
-                .child(div().w(px(26.)).ml(noshape_ui::spaced(2.)).flex_none().children(extra))
+                .child(div().w(noshape_ui::md(26.)).ml(noshape_ui::spaced(2.)).flex_none().children(extra))
         };
         // Scale: the typed text, plus Onshape's list.
         let scale_items: Vec<(String, bool, Act)> = noshape_model::drawing::sheet::SCALE_LIST
@@ -273,13 +273,12 @@ impl DrawingEditor {
         let dwt = div().id("sp-dwt-tip").tooltip(crate::ui::tooltip("Select a DWT")).child(Button::new("sp-dwt")
             .ghost()
             .small()
-            .w(px(26.))
-            .h(noshape_ui::item_height(26.))
             .p_0()
             .border_1()
             .border_color(noshape_ui::role::border_frame())
             .rounded_none()
             .map(noshape_ui::pane_button)
+            .map(|b| noshape_ui::field_tool(b, 26.))
             .child(crate::assets::icon(&crate::assets::icon_path("title-block"), 18., cx))
             .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| this.select_dwt(si, window, cx))))
             .into_any_element();
@@ -400,7 +399,7 @@ impl DrawingEditor {
                 .ghost()
                 .small()
                 .p_0()
-                .map(|b| noshape_ui::icon_square(b, 26., 26.))
+                .map(|b| noshape_ui::field_tool(b, 26.))
                 .child(crate::assets::icon(&crate::assets::icon_path("link"), 16., cx))
                 .tooltip("Switch to reference")
                 .on_click(move |_, w, cx| crate::actions::request_activate_tab(tab, w, cx))
