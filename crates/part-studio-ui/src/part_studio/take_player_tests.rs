@@ -203,8 +203,8 @@ impl Player {
             "shot" | "js" => {}
             "key" => {
                 let key = s["key"].as_str().unwrap_or_default();
-                // (The view's own keys: live's camera is taken after each step.)
-                if matches!(key, "n" | "f" | "shift+7" | "shift+5") {
+                // (The view's own keys: live's camera is taken after each step, and our own turn or zoom would still run then.)
+                if matches!(key, "n" | "f" | "z" | "shift+z") || key.strip_prefix("shift+").is_some_and(|k| k.len() == 1 && k.as_bytes()[0].is_ascii_digit()) {
                     return Ok(());
                 }
                 let k = key.replace("mod+y", "ctrl-y").replace("mod+", "secondary-").to_lowercase();
