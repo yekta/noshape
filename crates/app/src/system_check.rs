@@ -92,11 +92,11 @@ impl Render for SystemCheckPage {
             h_flex()
                 .map(|d| if noshape_ui::floating() { d } else { d.min_h(px(30.)) })
                 .items_start()
-                .gap(px(10.))
-                .text_size(px(14.))
+                .gap(noshape_ui::room(10.))
+                .text_size(noshape_ui::text_step(14.))
                 .line_height(px(21.))
                 .child(div().w(px(150.)).flex_none().font_weight(FontWeight::SEMIBOLD).child(k))
-                .child(v_flex().flex_1().min_w_0().child(v).children(warn.map(|w| h_flex().items_start().gap(px(6.)).text_color(pal.text_muted).child(div().flex_none().pt(px(2.)).child(crate::assets::icon("warning", 16., cx))).child(div().flex_1().min_w_0().child(w)))))
+                .child(v_flex().flex_1().min_w_0().child(v).children(warn.map(|w| h_flex().items_start().gap(noshape_ui::room(6.)).text_color(pal.text_muted).child(div().flex_none().pt(noshape_ui::room(2.)).child(crate::assets::icon("warning", 16., cx))).child(div().flex_1().min_w_0().child(w)))))
         };
         let gib = |b: u64| format!("{:.1} GB", b as f64 / GB as f64);
         let software = self.adapter.as_deref().is_some_and(si::is_software_adapter);
@@ -130,7 +130,7 @@ impl Render for SystemCheckPage {
             .child(crate::files::small_window_bar("System check", cx))
             .child(
                 div().id("system-check").flex_1().min_h_0().map(noshape_ui::page_alone).overflow_y_scroll().child(
-                    v_flex().max_w(px(720.)).px(px(32.)).py(px(24.)).gap(px(if noshape_ui::floating() { noshape_ui::t().space.md } else { 4. })).child(div().pb(px(12.)).text_size(px(22.)).font_weight(FontWeight::SEMIBOLD).map(noshape_ui::page_section_name).child("System check")).children(rows),
+                    v_flex().max_w(px(720.)).px(px(32.)).py(noshape_ui::room(24.)).gap(px(if noshape_ui::floating() { noshape_ui::t().space.md } else { 4. })).child(div().pb(noshape_ui::room(12.)).text_size(noshape_ui::text_step(22.)).font_weight(FontWeight::SEMIBOLD).map(noshape_ui::page_section_name).child("System check")).children(rows),
                 ),
             )
     }
