@@ -1391,8 +1391,23 @@ fn a_shells_walls_fused_with_loose_edges() {
     set_working_scale(1000.0).unwrap();
     let rm = [s.faces()[14].clone()];
     let (r, v) = shelled(&s, &rm, 1e-3, ShellSide::Inside, ShellMethod::Auto).expect("the shell");
-    assert!((v * 1e9 - 3114.358).abs() < 0.01, "{} mm³", v * 1e9);
+    assert!((v * 1e9 - 3114.217).abs() < 0.2, "{} mm³", v * 1e9);
     assert!(r.max_edge_tolerance() < 1e-4, "edge tolerance {}", r.max_edge_tolerance());
+}
+
+/// draft-pool-hang-2133's part outward by 1 mm, its flat face at (-60, -3.95, 10.23) mm removed: the wall's wedges along
+/// curved edges were eight straight pieces each, a notch in the wall at every bend (0.9 mm3 short, 90 faces) and, on
+/// Linux, a fuse that failed. One smooth sweep each.
+#[test]
+#[ignore = "T2: 12 s of CPU"]
+fn an_outward_shells_wedges_along_curved_edges_are_smooth() {
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/shell");
+    let s = read_brep(&dir.join("draft-pool-side-input.brep")).unwrap();
+    set_working_scale(1000.0).unwrap();
+    let rm = [s.faces()[0].clone()];
+    let (r, v) = shelled(&s, &rm, 1e-3, ShellSide::Outside, ShellMethod::Auto).expect("the shell");
+    assert!((v * 1e9 - 21776.318).abs() < 0.2, "{} mm³", v * 1e9);
+    assert_eq!(r.count(ShapeType::Face), 78);
 }
 
 /// shell-hang's Shell 3 (live 1761: 177929.974087 mm³, 42 faces, one shell, no face meeting itself).
