@@ -13878,6 +13878,33 @@ static void narrow_new_vertices(const TopoDS_Shape& r, const TopoDS_Shape& part)
   }
 }
 
+// The edges of `s` looser than `over`, and ten times looser than their curves are apart, get the tolerance they need;
+// how many.
+int tighten_loose_edges(const TopoDS_Shape& s, double over)
+{
+  ShapeIMap edges;
+  TopExp::MapShapes(s, TopAbs_EDGE, edges);
+  ShapeAnalysis_Edge sae;
+  int                n = 0;
+  for (int i = 1; i <= edges.Extent(); ++i)
+  {
+    const TopoDS_Edge& e   = TopoDS::Edge(edges(i));
+    const double       tol = BRep_Tool::Tolerance(e);
+    if (BRep_Tool::Degenerated(e) || tol <= over)
+      continue;
+    double f, l, dev = 0;
+    if (BRep_Tool::Curve(e, f, l).IsNull())
+      continue;
+    sae.CheckSameParameter(e, dev);
+    const double need = std::max(1.5 * dev, Precision::Confusion());
+    if (tol <= 10 * need)
+      continue;
+    occ::down_cast<BRep_TEdge>(e.TShape())->Tolerance(need);
+    ++n;
+  }
+  return n;
+}
+
 // The result's own edges (none of `solid`'s) whose curve on a face strays past 1e-6 of the edge (a unified ellipse on a
 // hole's cylinder, 63 um off: OCCT's area and volume integrals follow those curves, fuzz shell f815832c's band
 // 25.406 mm2 for its 25.282 and the part 0.2 mm3 short) get that curve projected again; their tolerance follows.
@@ -15306,7 +15333,8 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
       double slabs_tol = 0;
       for (const TopoDS_Shape& x : tools)
         slabs_tol = std::max(slabs_tol, widest(x));
-      const double wide = widest(union_);
+      const double wide      = widest(union_);
+      int          tightened = 0;
       if (wide > 10 * slabs_tol)
       {
         ShapeIMap part;
@@ -15326,10 +15354,13 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
             for (int j = 1; j <= m.Extent(); ++j)
               put_back.emplace_back(m(j), k == TopAbs_VERTEX ? BRep_Tool::Tolerance(TopoDS::Vertex(m(j))) : k == TopAbs_EDGE ? BRep_Tool::Tolerance(TopoDS::Edge(m(j))) : BRep_Tool::Tolerance(TopoDS::Face(m(j))));
           }
+          // (Its edges too: 0.79 mm on edges 0.006 mm off, in a 1 mm wall, had the common try 111,607 pieces of one arc
+          // against a face a wall away, 113 s of CPU: cf-setback-fillet, SHELL-SETBACK-CPU-LIMIT.)
+          tightened = tighten_loose_edges(union_, 10 * slabs_tol);
           BRepLib::UpdateTolerances(union_, true);
         }
         if (dbg)
-          std::fprintf(stderr, "slabs: the fuse widened a vertex (%g mm, the slabs' %g): %s\n", wide * 1e3, slabs_tol * 1e3, shared ? "shared, kept" : "put back");
+          std::fprintf(stderr, "slabs: the fuse widened a vertex (%g mm, the slabs' %g): %s, %d edges tightened\n", wide * 1e3, slabs_tol * 1e3, shared ? "shared, kept" : "put back", tightened);
       }
     }
     lap("fuse");
@@ -15338,6 +15369,32 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
       occts = {union_, hu};
     if (dbg)
       std::fprintf(stderr, "slabs: %d tools, union volume %.6g\n", tools.Extent(), volume_of(union_));
+    // The union's Boolean with the part; where it fails or comes back empty or broken on tolerances put back, again on
+    // the fuse's own.
+    const auto on_union = [&](int op, const ShapeList& objects, const ShapeList& with, bool parallel, TopoDS_Shape& got, HHist& hist) {
+      const bool ok = quick_boolean(op, objects, with, parallel, got, hist, false, which);
+      if (put_back.empty() || (ok && volume_of(got) > 0 && valid_solid(got)))
+        return ok;
+      for (const auto& [x, tl] : put_back)
+        if (x.ShapeType() == TopAbs_VERTEX)
+          occ::down_cast<BRep_TVertex>(x.TShape())->Tolerance(tl);
+        else if (x.ShapeType() == TopAbs_EDGE)
+          occ::down_cast<BRep_TEdge>(x.TShape())->Tolerance(tl);
+        else
+          occ::down_cast<BRep_TFace>(x.TShape())->Tolerance(tl);
+      put_back.clear();
+      TopoDS_Shape second;
+      HHist        second_hist;
+      const bool   again = quick_boolean(op, objects, with, parallel, second, second_hist, false, which);
+      if (dbg)
+        std::fprintf(stderr, "slabs: the %s %s on the put-back union; on the fuse's tolerances: %s\n", op == 2 ? "common" : "cut", ok ? "empty or broken" : "failed", again ? "done" : "failed");
+      if (again)
+      {
+        got  = second;
+        hist = second_hist;
+      }
+      return ok || again;
+    };
     if (!pocket && sign < 0)
     {
       ShapeList a1, a2;
@@ -15346,7 +15403,7 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
       TopoDS_Shape co_out;
       HHist        co_hist;
       // (OCCT's in parallel: a quarter faster on qa's shell matrix, SHELL-SLOW.)
-      if (!quick_boolean(2, a1, a2, bop_parallel(), co_out, co_hist, false, which))
+      if (!on_union(2, a1, a2, bop_parallel(), co_out, co_hist))
       {
         if (dbg)
           std::fprintf(stderr, "slabs: common failed\n");
@@ -15356,25 +15413,6 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
       }
       r = co_out;
       hb = co_hist;
-      if (!put_back.empty() && !(volume_of(r) > 0 && valid_solid(r)))
-      {
-        for (const auto& [x, tl] : put_back)
-          if (x.ShapeType() == TopAbs_VERTEX)
-            occ::down_cast<BRep_TVertex>(x.TShape())->Tolerance(tl);
-          else if (x.ShapeType() == TopAbs_EDGE)
-            occ::down_cast<BRep_TEdge>(x.TShape())->Tolerance(tl);
-          else
-            occ::down_cast<BRep_TFace>(x.TShape())->Tolerance(tl);
-        put_back.clear();
-        const bool again = quick_boolean(2, a1, a2, bop_parallel(), co_out, co_hist, false, which);
-        if (dbg)
-          std::fprintf(stderr, "slabs: the common empty on the put-back union; on the fuse's tolerances: %s\n", again ? "done" : "failed");
-        if (again)
-        {
-          r  = co_out;
-          hb = co_hist;
-        }
-      }
     }
     else if (!pocket)
     {
@@ -15399,7 +15437,7 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
       }
       TopoDS_Shape cu_out;
       HHist        cu_hist;
-      if (!quick_boolean(1, objs, tls, false, cu_out, cu_hist, false, which))
+      if (!on_union(1, objs, tls, false, cu_out, cu_hist))
       {
         if (back_to_kept())
           break;
