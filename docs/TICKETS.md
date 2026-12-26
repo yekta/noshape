@@ -85,6 +85,10 @@ centre holds its parent (b3f5fcca6f), both seen in the app. hm1224-drw-sectline 
 - [x] P3 **TAKE-DRW-HELD-FRAME (psui)** (psui 12-25: the replay reads a view held in a drag as live's reader does; test_compare.py (frame_late_steps)) (side: the test, most likely) (hm1224-drw-sectiondrag s94 and s96, hm1224-drw-sectline2 s30 and s32, hm1225-drw-detail3 s113 and s115; also s107 to s110 of
   hm1224-drw-sectline) A whole view HELD in a drag reads EDGE of that view in live and VIEW in ours; after the release nothing is selected in either. `view_frame_late` and `light_frame_read` in
   tools/ui-parity/run.py know this reading for a click and for section and detail views, not for a pressed standard view. These are the only differences left in sectiondrag and sectline2.
+- [ ] P2 **MOVE-FACE-JACK-FOOT (core)** (side: ours; not new, no hold, lead 12-26) motor-mount-jack, the flat face at (0, 0, -3) offset 1 mm inwards: v0.4.116 says Ok and leaves a body that
+  isn't valid, -5569 mm³ for an area times distance of 196; with core-mf2 it is valid, 15 faces, but grows by 74 mm³. Lists: /root/qa-scratch/compat/mf-d8bd-1-x.txt.
+- [ ] P2 **MOVE-FACE-HANGS-3MM (core)** (side: ours; not new) Offset 3 mm still takes over 60 s, in v0.4.116 as with core-mf2: rust-zero-solid-f197, face (1.3322, -38.6931, 19.6261) inwards;
+  c2-hex-bookcase-derived, face (4.8706, 90, 3.503) outwards.
 - [ ] P0 **MOVE-FACE-WRONG-BODIES (core)** (side: ours; new since v0.4.116, on main with core-mf2, feab41909a; holds the 17:00 cut of 12-26) Of 844 Move faces (flat and round
   faces, 0.1 mm Offset, both directions) three that v0.4.116 builds right end as Ok with a wrong body: cli-draft-segv (-60, 19.8202, 6.0473) inwards, no part left; cli-chamfer-hang-pre
   (-60, 20, -11.5) inwards, +1159.84 mm³ for -68.00; cli-delete-crash (22.6805, 24.2207, 0) outwards, -1170.60 mm³ and 61 of 72 faces for +3.82. cli-chamfer-hang-pre (60, 20, 11.5)
