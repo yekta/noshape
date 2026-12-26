@@ -990,10 +990,10 @@ fn an_outward_wall_goes_on_past_a_smooth_opening_as_live() {
     check("cylinder, bottom", &tub, &faces_where(&tub, bottom), 4535.2597, 7);
 }
 
-/// Two blocks on a neck too thin to be hollow, the first opened by its round corner: both are hollowed, the second with
-/// nothing joining it to the opening (the offset sheets would leave it solid: only a plane opens them inwards).
+/// Two blocks on a neck too thin to be hollow, the first opened by its round corner or its flat bottom: both are hollowed,
+/// the second with nothing joining it to the opening (the offset sheets leave it solid, the slabs take it out).
 #[test]
-fn a_block_nothing_joins_to_a_round_opening_is_hollowed_too() {
+fn a_block_nothing_joins_to_the_opening_is_hollowed_too() {
     let blocks = [([0.0; 3], [0.04; 3]), ([0.04, 0.0185, 0.0185], [0.05, 0.0215, 0.0215]), ([0.05, 0.0, 0.0], [0.09, 0.04, 0.04])];
     let [a, neck, b] = blocks.map(|(from, to)| bx(from, to));
     let fuse = |a: &Shape, b: &Shape| boolean(BooleanOp::Fuse, std::slice::from_ref(a), std::slice::from_ref(b), &BooleanOptions::default()).unwrap().shape;
@@ -1003,10 +1003,15 @@ fn a_block_nothing_joins_to_a_round_opening_is_hollowed_too() {
     let s = fillet(&s, &upright(&s, 0.09), 0.001).unwrap().shape;
     let round = faces_where(&s, |c| c.x < 0.009 && c.y < 0.009);
     assert_eq!(round.len(), 1);
-    let r = shell_solid(&s, &round, 0.002, ShellSide::Inside, ShellMethod::Auto).unwrap().shape;
-    assert!(r.is_valid());
-    let hollow = (vol(&s) - vol(&r)) * 1e9;
-    assert!((hollow - 47179.4334 - 46656.0).abs() < 0.1, "{hollow}");
+    let flat = faces_where(&s, |c| c.x < 0.04 && c.z.abs() < 1e-9);
+    assert_eq!(flat.len(), 1);
+    let by_flat = 36.0 * 36.0 * 38.0 - (64.0 - 16.0 * std::f64::consts::PI) * 38.0;
+    for (opened, first) in [(round, 47179.4334), (flat, by_flat)] {
+        let r = shell_solid(&s, &opened, 0.002, ShellSide::Inside, ShellMethod::Auto).unwrap().shape;
+        assert!(r.is_valid());
+        let hollow = (vol(&s) - vol(&r)) * 1e9;
+        assert!((hollow - first - 46656.0).abs() < 0.1, "{hollow}, not {first} and 46656");
+    }
 }
 
 /// Spheres, tori and free-form faces taken directly: the tub's, the rounded pocket's and the free-form corner's Shell
