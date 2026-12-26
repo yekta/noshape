@@ -3905,11 +3905,13 @@ fn box_ids(buf: &PickBuffer, a: DVec2, b: DVec2, s: f64, crossing: bool) -> Vec<
 /// The view cube's face labels: glyph contours in cube space, in the UI
 /// language (live German "Oben", "Vorn", "Rechts"; laid out once per language).
 fn cube_face_labels() -> &'static Vec<([i8; 3], noshape_render::overlay::Contours)> {
+    use noshape_render::overlay::{solid_cube, view_cube};
     type Labels = Vec<([i8; 3], noshape_render::overlay::Contours)>;
     static LABELS: std::sync::OnceLock<std::sync::Mutex<HashMap<(&'static str, bool), &'static Labels>>> = std::sync::OnceLock::new();
     let code = crate::i18n::current();
     let mut cache = LABELS.get_or_init(Default::default).lock().unwrap_or_else(|e| e.into_inner());
-    cache.entry((code, noshape_scene::view_look::new_look())).or_insert_with(|| {
+    let new_look = noshape_scene::view_look::new_look();
+    cache.entry((code, new_look)).or_insert_with(|| {
         // The CJK languages need their Noto face (Liberation Sans has no CJK glyphs).
         let font = match code {
             "ja" => Some("Noto Sans Japanese"),
@@ -3918,12 +3920,13 @@ fn cube_face_labels() -> &'static Vec<([i8; 3], noshape_render::overlay::Contour
             "zh-TW" => Some("Noto Sans Chinese Traditional"),
             _ => None,
         };
-        let labels: Labels = noshape_render::overlay::view_cube::FACES
+        let labels: Labels = view_cube::FACES
             .iter()
             .map(|(n, name)| {
                 let name = crate::i18n::tr(name);
                 let layout = font.map_or_else(|| noshape_scene::view_look::label(&name), |f| noshape_sketch::text::layout_text(&name, f, false, false));
-                (*n, Arc::new(noshape_render::overlay::view_cube::face_label(*n, layout.width, &layout.polylines(5))))
+                let size = if new_look { solid_cube::name_size(layout.width) } else { view_cube::NAME_SIZE };
+                (*n, Arc::new(view_cube::face_label(*n, layout.width, size, &layout.polylines(5))))
             })
             .collect();
         Box::leak(Box::new(labels))

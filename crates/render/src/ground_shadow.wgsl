@@ -6,6 +6,7 @@ struct Quad {
     hi: vec2<f32>,
     ground: f32,
     strength: f32,
+    contact: f32,
 };
 
 @group(0) @binding(0) var<uniform> q: Quad;
@@ -18,26 +19,27 @@ struct Out {
     @location(1) @interpolate(flat) step: vec2<f32>,
 };
 
-// Six passes: along and across, close and then twice as wide each time.
+// Six passes: along and across, close and then twice as wide each time; the contact (green) a quarter as wide.
 @vertex
 fn vs_blur(@builtin(vertex_index) i: u32, @builtin(instance_index) pass_: u32) -> Out {
     let uv = vec2(f32((i << 1u) & 2u), f32(i & 2u));
     let along = select(vec2(0.0, 1.0), vec2(1.0, 0.0), (pass_ & 1u) == 0u);
-    let reach = 1.3 * f32(1u << (pass_ >> 1u));
+    let reach = 1.5 * f32(1u << (pass_ >> 1u));
     return Out(vec4(uv.x * 2.0 - 1.0, 1.0 - uv.y * 2.0, 0.0, 1.0), uv, along * reach / vec2<f32>(textureDimensions(map)));
 }
 
 @fragment
 fn fs_blur(i: Out) -> @location(0) vec4<f32> {
-    var sum = 0.0;
+    var sum = vec2(0.0);
     var weights = 0.0;
     for (var k = -3; k <= 3; k++) {
         let x = f32(k);
         let w = exp(-x * x / 3.5);
-        sum += w * textureSampleLevel(map, smooth_, i.uv + i.step * x, 0.0).r;
+        let at = i.step * x;
+        sum += w * vec2(textureSampleLevel(map, smooth_, i.uv + at, 0.0).r, textureSampleLevel(map, smooth_, i.uv + at * 0.25, 0.0).g);
         weights += w;
     }
-    return vec4(sum / weights, 0.0, 0.0, 1.0);
+    return vec4(sum / weights, 0.0, 1.0);
 }
 
 @vertex
@@ -51,5 +53,6 @@ fn vs_quad(@builtin(vertex_index) i: u32) -> Out {
 
 @fragment
 fn fs_quad(i: Out) -> @location(0) vec4<f32> {
-    return vec4(0.0, 0.0, 0.0, textureSampleLevel(map, smooth_, i.uv, 0.0).r * q.strength);
+    let dark = textureSampleLevel(map, smooth_, i.uv, 0.0).rg * vec2(q.strength, q.contact);
+    return vec4(0.0, 0.0, 0.0, 1.0 - (1.0 - dark.r) * (1.0 - dark.g));
 }

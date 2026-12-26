@@ -1,6 +1,6 @@
 //! The soft shadow the parts cast on the ground under them (docs/VIEW3D-LOOK.md): their height over their lowest point
-//! seen from below, kept as darkness in a small blurred texture that is only remade when what casts it changes, and
-//! drawn as one quad behind everything.
+//! seen from below, kept as darkness (soft, and a narrow one where they touch the ground) in a small blurred texture that
+//! is only remade when what casts it changes, and drawn as one quad behind everything.
 
 use crate::renderer::Globals;
 use crate::scene::{Drawable, Instance, Scene, compare, state};
@@ -10,7 +10,7 @@ use std::hash::{Hash, Hasher};
 use std::sync::{Arc, Weak};
 
 const SIZE: u32 = 256;
-pub(crate) const FORMAT: wgpu::TextureFormat = wgpu::TextureFormat::R8Unorm;
+pub(crate) const FORMAT: wgpu::TextureFormat = wgpu::TextureFormat::Rg8Unorm;
 /// The ground shown round the parts and the height over it where a part's shadow has faded to a third, as shares of
 /// their size.
 const MARGIN: f32 = 0.3;
@@ -30,8 +30,8 @@ struct Quad {
     lo: [f32; 2],
     hi: [f32; 2],
     ground: f32,
-    strength: f32,
-    pad: [f32; 2],
+    strength: [f32; 2],
+    pad: f32,
 }
 
 pub(crate) struct GroundShadow {
@@ -225,15 +225,15 @@ impl GroundShadow {
     }
 
     /// The frame's quad, unless the camera is level with the ground or under it.
-    pub fn quad(&mut self, device: &wgpu::Device, queue: &wgpu::Queue, frame: &Globals, strength: f32, msaa: u32, target: (wgpu::TextureFormat, wgpu::TextureFormat)) -> Option<GroundQuad> {
+    pub fn quad(&mut self, device: &wgpu::Device, queue: &wgpu::Queue, frame: &Globals, strength: [f32; 2], msaa: u32, target: (wgpu::TextureFormat, wgpu::TextureFormat)) -> Option<GroundQuad> {
         let (lo, hi) = self.place?;
         let t = ((-frame.camera_fwd[2] - FADE[0]) / (FADE[1] - FADE[0])).clamp(0.0, 1.0);
         let over = frame.camera_pos[3] < 0.5 || frame.camera_pos[2] > lo.z;
-        let strength = strength * t * t * (3.0 - 2.0 * t);
-        if !over || strength < 0.002 {
+        let strength = strength.map(|s| s * t * t * (3.0 - 2.0 * t));
+        if !over || strength[0] < 0.002 {
             return None;
         }
-        let quad = Quad { view_proj: frame.view_proj, lo: [lo.x, lo.y], hi: [hi.x, hi.y], ground: lo.z, strength, pad: [0.0; 2] };
+        let quad = Quad { view_proj: frame.view_proj, lo: [lo.x, lo.y], hi: [hi.x, hi.y], ground: lo.z, strength, pad: 0.0 };
         queue.write_buffer(&self.quad_uniform, 0, bytemuck::bytes_of(&quad));
         if self.quad.as_ref().is_none_or(|q| q.0 != msaa) {
             self.quad = Some((msaa, pipeline(device, &self.pipeline_layout, &self.module, ["vs_quad", "fs_quad"], target.0, Some(target.1), msaa)));

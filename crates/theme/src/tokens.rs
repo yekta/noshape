@@ -1374,6 +1374,8 @@ tokens! {
         gloss: f32,
         /// The parts' shadow on the ground.
         shadow: f32,
+        /// How much darker it is where a part touches the ground.
+        contact: f32,
     }
 }
 

@@ -159,7 +159,7 @@ pub fn tile(conflict: bool, external: bool, selected: bool, hovered: bool) -> Ti
 /// What the 3D view draws with now, under the user's Graphics preferences.
 pub fn current(g: &GraphicsPrefs) -> Look {
     let look = look();
-    Look { soft_light: look.soft_light * g.soft_light, ground_shadow: look.ground_shadow * g.ground_shadow, ..look }
+    Look { soft_light: look.soft_light * g.soft_light, ground_shadow: look.ground_shadow * g.ground_shadow, ground_contact: look.ground_contact * g.ground_shadow, ..look }
 }
 
 /// A lit line or point covers what is under it.
@@ -205,6 +205,7 @@ fn look_in(new: bool) -> Look {
         light: Light { sky: light.sky, ground: light.ground, key: light.key, wrap: light.wrap, fill: light.fill, rim: light.rim, gloss: light.gloss },
         soft_light: light.soft,
         ground_shadow: light.shadow,
+        ground_contact: light.contact,
         compare_same: new.then(|| rgb(view.part.first)),
         ..classic
     }

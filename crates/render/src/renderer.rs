@@ -3401,7 +3401,7 @@ impl Renderer {
             });
             self.queue.submit([encoder.finish()]);
         }
-        self.ground_shadow.as_mut()?.quad(&self.device, &self.queue, globals, style.look.ground_shadow, msaa, (COLOR_FORMAT, depth_format()))
+        self.ground_shadow.as_mut()?.quad(&self.device, &self.queue, globals, [style.look.ground_shadow, style.look.ground_contact], msaa, (COLOR_FORMAT, depth_format()))
     }
 
     /// Upload a pass's draw order; the instance bind group reading it.

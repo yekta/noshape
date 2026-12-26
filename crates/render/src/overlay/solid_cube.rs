@@ -39,6 +39,12 @@ const AXIS_WIDTH: f32 = 1.5;
 /// An axis letter's radius, px.
 const LETTER: f64 = 5.0;
 
+/// The size of a face's name `width` em wide ([`super::view_cube::face_label`]): readable at 100 %, a long one smaller so
+/// it stays on the face's flat part.
+pub fn name_size(width: f64) -> f64 {
+    (2.0 * (1.0 - BEVEL / HALF_EDGE) * 0.94 / width).min(0.5)
+}
+
 fn mix(a: Rgba, b: Rgba, t: f32) -> Rgba {
     std::array::from_fn(|i| a[i] + (b[i] - a[i]) * t)
 }
@@ -384,6 +390,14 @@ mod tests {
     }
 
     /// The view a click on a face gives shows its name upright.
+    #[test]
+    fn a_name_stays_on_the_flat_part_of_its_face() {
+        assert_eq!(name_size(2.6), 0.5);
+        for width in [1.9, 2.6, 3.65, 4.8] {
+            assert!(width * name_size(width) < 2.0 * (1.0 - BEVEL / HALF_EDGE));
+        }
+    }
+
     #[test]
     fn labels_are_upright_in_their_own_view() {
         use StandardView::{Back, Bottom, Front, Left, Right, Top};

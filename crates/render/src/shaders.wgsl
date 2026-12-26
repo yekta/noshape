@@ -410,14 +410,15 @@ fn compare_tint(i: MeshOut, front: bool, own: vec3<f32>) -> vec3<f32> {
     return srgb_to_linear(tint);
 }
 
-// The ground shadow's map (ground_shadow.rs): how close to the ground a part is, the closest kept.
+// The ground shadow's map (ground_shadow.rs): how close to the ground a part is, the closest kept, and in green whether
+// it touches it.
 @fragment
 fn fs_ground(i: MeshOut) -> @location(0) vec4<f32> {
     load_inst(i.slot);
     if ((state_of(i.pick) & HIDDEN) != 0u || clipped(i.world)) { discard; }
     // (A twentieth is nothing: the shadow ends before its map does.)
-    let close = exp((g.look.ground_z - i.world.z) / g.look.ground_reach);
-    return vec4(max(close - 0.05, 0.0) / 0.95, 0.0, 0.0, 1.0);
+    let up = (g.look.ground_z - i.world.z) / g.look.ground_reach;
+    return vec4((max(vec2(exp(up), exp(up * 6.0)) - 0.05, vec2(0.0)) / 0.95), 0.0, 1.0);
 }
 
 // A version's facing normal and depth (w < 0: nothing there).

@@ -41,6 +41,9 @@ fn pictures() {
             }
             let with_sketches = builder::build(&shown, &options, &mut off.cache, &up);
             let lit = builder::with_highlights(&with_sketches, &shown, &one_of_each(&shown), None, &[], Vec::new(), Highlighting::default(), &up);
+            let faces = model.display.bodies.iter().filter(|b| !b.hidden).max_by_key(|b| b.face_refs.len()).map(|b| b.face_refs.clone()).unwrap_or_default();
+            let chosen: Vec<_> = faces.iter().step_by(7).take(3).cloned().collect();
+            let chosen = builder::with_highlights(&built, &model.display, &chosen, faces.get(3), &[], Vec::new(), Highlighting::default(), &up);
             let mut scene = built.scene;
             let mut style = png::viewport_style(&GraphicsPrefs::default());
             style.background_top = match look {
@@ -52,14 +55,15 @@ fn pictures() {
             let (w, h) = (1600, 1000);
             let (lo, hi) = scene.bounds().expect("something to draw");
             let cut = noshape_render::ClipPlane { normal: glam::Vec3::X, d: (lo.x + hi.x) * 0.5, center: (lo + hi) * 0.5, tangent: glam::Vec3::Y };
-            for (view, down, clip) in [("", -0.8, None), ("-low", -0.12, None), ("-cut", -0.8, Some(cut)), ("-plane", -0.8, None), ("-lit", -0.8, None)] {
-                if matches!(view, "-plane" | "-lit") && file != FILES[0] {
+            for (view, down, clip) in [("", -0.8, None), ("-low", -0.12, None), ("-cut", -0.8, Some(cut)), ("-plane", -0.8, None), ("-lit", -0.8, None), ("-faces", -0.8, None)] {
+                if matches!(view, "-plane" | "-lit" | "-faces") && file != FILES[0] {
                     continue;
                 }
                 scene.clip = clip;
                 let scene = match view {
                     "-plane" => &picked,
                     "-lit" => &lit,
+                    "-faces" => &chosen,
                     _ => &scene,
                 };
                 let mut camera = Camera { rotation: Camera::look_rotation(DVec3::new(-1.0, 1.0, down).normalize(), DVec3::Z), ..Default::default() };

@@ -832,14 +832,16 @@ pub mod view_cube {
 
     /// Face label contours in cube space for `name` laid out by the caller:
     /// `polylines` are glyph contours in em units (baseline at y = 0) of a
-    /// line `width` em wide, centered on face `n`.
-    pub fn face_label(n: [i8; 3], width: f64, polylines: &[Vec<DVec2>]) -> Vec<Vec<DVec3>> {
+    /// line `width` em wide, centered on face `n`; `asc` is the ascender height
+    /// in cube units (a face spans -1..1).
+    pub fn face_label(n: [i8; 3], width: f64, asc: f64, polylines: &[Vec<DVec2>]) -> Vec<Vec<DVec3>> {
         let (right, up) = face_axes(n);
-        // Ascender height in cube units (a face spans -1..1).
-        let asc = 0.4;
         let base = CubeCell(n).dir() - right * (width * asc * 0.5) - up * (asc * 0.36);
         polylines.iter().map(|c| c.iter().map(|q| (base + right * (q.x * asc) + up * (q.y * asc)) * HALF_EDGE).collect()).collect()
     }
+
+    /// [`face_label`]'s `asc` on Classic's cube.
+    pub const NAME_SIZE: f64 = 0.4;
 
     /// Where an axis label goes and how opaque it is: pixels from the widget
     /// center (y up) and alpha (faded as the axis turns end-on, faint behind

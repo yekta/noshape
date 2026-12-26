@@ -36,10 +36,12 @@ ambient. Dark: the same light on `parts.default`, a lower key.
 
 **2. Ground shadow** (new file `ground_shadow.rs`).
 - *Making it, only when the parts change:* the opaque bodies seen straight from below the lowest point, at their coarsest
-  display level, into a 256 x 256 one-channel texture. The fragment writes `exp(-height / reach)` with a `Max` blend, so it
+  display level, into a 256 x 256 two-channel texture. The fragment writes `exp(-height / reach)`, and in green its sixth power for
+  where a part touches the ground, with a `Max` blend, so it
   needs no depth buffer and parts near the ground are darkest. Each point falls to the side by about half its height
   (`LEAN`), so a part standing flat on the ground shows more than a thin rim. Then six blur passes (7 taps each: along and
-  across, twice as wide each time) of the same size. The ground lies under the parts' lowest point; a tilted part's is found among
+  across, twice as wide each time; green a quarter as wide, so the shadow is dark and narrow at the part and soft further
+  out: `shadow` and `contact` in `[view3d.light]`) of the same size. The ground lies under the parts' lowest point; a tilted part's is found among
   26 of its outermost points, kept when its mesh is uploaded.
 - *Using it, every frame:* one quad at the ground plane right after the background, before the bodies: one texture sample
   per covered pixel. Tested against depth, writes none, so occlusion, picking and zoom to fit never see it.
