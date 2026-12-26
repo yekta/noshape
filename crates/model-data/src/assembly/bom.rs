@@ -1,6 +1,6 @@
 //! The BOM panel settings stored with an Assembly (the BOM itself is computed in noshape-model).
 
-use super::BomBehavior;
+use super::{BomBehavior, InstanceId};
 use serde::{Deserialize, Serialize};
 
 /// "BOM type" (native select: Flattened, Structured).
@@ -152,17 +152,29 @@ pub struct BomSettings {
     /// ⋯ › Show top level assembly row.
     #[serde(default)]
     pub show_top_level: bool,
+    /// Instances taken out of this Assembly's BOM alone (a Structured row's Suppress from this BOM), wherever the
+    /// Assembly is inserted.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub suppressed: Vec<InstanceId>,
 }
 
 impl Default for BomSettings {
     fn default() -> Self {
-        BomSettings { bom_type: BomType::Flattened, columns: BomColumn::DEFAULT.to_vec(), show_excluded: false, show_top_level: false }
+        BomSettings { bom_type: BomType::Flattened, columns: BomColumn::DEFAULT.to_vec(), show_excluded: false, show_top_level: false, suppressed: Vec::new() }
     }
 }
 
 impl BomSettings {
     pub fn is_default(&self) -> bool {
         *self == BomSettings::default()
+    }
+
+    /// A row's Suppress from this BOM (`on`) / Unsuppress in this BOM, of the instances it counts.
+    pub fn suppress(&mut self, instances: &[InstanceId], on: bool) {
+        self.suppressed.retain(|i| !instances.contains(i));
+        if on {
+            self.suppressed.extend_from_slice(instances);
+        }
     }
 
     /// Add column: appended at the right.

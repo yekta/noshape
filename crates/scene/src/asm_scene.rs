@@ -620,6 +620,8 @@ pub struct Highlights {
     /// Instances hovered as a whole (their row in the list): outlined in hover orange, no tint, their edges as at
     /// rest (live asm/feel-1117 c-a-rowhover; the Part Studio's hovered part).
     pub hover_tops: Vec<noshape_model::assembly::InstanceId>,
+    /// Occurrences (indexes in the result) lit the same way: the parts a hovered BOM row counts.
+    pub hover_occurrences: Vec<usize>,
     /// The part whose own mate connector is hovered or selected: banded as a mate pick's part (live hover-matrix-1121
     /// as2-mc-*: #dab46b..#e9c177, qa FEEL-ASM-MC-LOOK), not the #ffa033 instance band a selected face gives it.
     pub mc_owner: Option<InstancePath>,
@@ -1271,11 +1273,13 @@ pub fn with_highlights(built: &AsmBuilt, result: &AssemblyResult, h: &Highlights
             scene.add_flag(id, state::ACCENT);
         }
     }
-    for top in &h.hover_tops {
-        for &id in built.picks.faces_of(*top) {
-            scene.add_flag(id, state::HOVER | state::OUTLINE);
-            scene.hover_outline = true;
-        }
+    let rows = h.hover_occurrences.iter().filter_map(|&i| {
+        let path = &result.occurrences.get(i)?.path;
+        Some(built.picks.at_path(path).filter(move |(_, t)| t.occ == i && matches!(t.reference, Reference::Face(_))).map(|(id, _)| id))
+    });
+    for id in h.hover_tops.iter().flat_map(|top| built.picks.faces_of(*top)).copied().chain(rows.flatten()) {
+        scene.add_flag(id, state::HOVER | state::OUTLINE);
+        scene.hover_outline = true;
     }
     // A selected (or just inserted) instance: Onshape's whole-part amber,
     // lighter than a selected face, outlined in light amber; its edges go

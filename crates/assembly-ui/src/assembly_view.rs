@@ -1682,6 +1682,7 @@ impl AssemblyView {
         if let Some(top) = self.ui.list_hover {
             h.hover_tops.push(top);
         }
+        h.hover_occurrences = self.bom_hovered_occurrences();
         h.selected_tops.extend(self.ui.step_hover.iter().copied());
         if let Some(m) = &self.ui.measure {
             h.selected_entities.extend(m.iter().cloned());

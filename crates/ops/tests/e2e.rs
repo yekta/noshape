@@ -4139,6 +4139,17 @@ fn assembly_patterns_bom_interference() {
     let descs: Vec<&str> = hist["history"].as_array().unwrap().iter().map(|h| h["description"].as_str().unwrap()).collect();
     assert!(descs.contains(&"Assembly 1 :: Add column Material"), "{descs:?}");
 
+    // Suppress from this BOM: the pins' row goes, listed with "--*"; Unsuppress brings it back.
+    call(&mut ctx, "assembly_bom_settings", json!({ "suppress": [pin_i.clone()] }));
+    let rows = |ctx: &mut Ctx, hidden: bool| -> Vec<(String, u64)> {
+        let t = call(ctx, "assembly_bom", json!({ "type": "structured", "show_excluded": hidden }));
+        t["rows"].as_array().unwrap().iter().map(|r| (r["item"].as_str().unwrap().to_string(), r["quantity"].as_u64().unwrap())).collect()
+    };
+    assert_eq!(rows(&mut ctx, false), [("1".to_string(), 1)]);
+    assert_eq!(rows(&mut ctx, true), [("1".to_string(), 1), ("--*".to_string(), 3)]);
+    call(&mut ctx, "assembly_bom_settings", json!({ "unsuppress": [pin_i.clone()] }));
+    assert_eq!(rows(&mut ctx, true), [("1".to_string(), 1), ("2".to_string(), 3)]);
+
     // A pattern's copy stands for its pattern in a group (live 1681): the
     // copy alone is enough.
     let g = call(&mut ctx, "assembly_group", json!({ "instances": [copy_id] }));

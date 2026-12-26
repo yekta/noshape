@@ -215,6 +215,8 @@ pub fn ops() -> Vec<Op> {
                 opt("columns", json!({ "type": "array", "items": { "type": "string" } }), "The columns in order (Item is always first)."),
                 opt("show_excluded", json!({ "type": "boolean" }), "Show excluded and suppressed items."),
                 opt("show_top_level", json!({ "type": "boolean" }), "Show the top level assembly row."),
+                opt("suppress", json!({ "type": "array", "items": { "type": "string" } }), "Suppress from this BOM: the rows of these instances of the assembly itself (not a subassembly's)."),
+                opt("unsuppress", json!({ "type": "array", "items": { "type": "string" } }), "Unsuppress in this BOM: the rows of these instances."),
             ],
             mutates: true,
             destructive: false,
@@ -650,7 +652,7 @@ fn bom_table(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
         .iter()
         .map(|l| {
             let cells: serde_json::Map<String, Value> = settings.columns.iter().map(|c| (c.label().to_string(), json!(bom::cell(d, &result, l, *c).text()))).collect();
-            json!({ "item": l.item, "depth": l.depth, "name": l.name, "quantity": l.quantity, "excluded": l.excluded, "cells": cells })
+            json!({ "item": l.item, "depth": l.depth, "name": l.name, "quantity": l.quantity, "excluded": l.excluded, "suppressed": l.suppressed, "cells": cells })
         })
         .collect();
     let mut out = json!({ "type": settings.bom_type.label(), "columns": settings.columns.iter().map(|c| c.label()).collect::<Vec<_>>(), "rows": rows });
@@ -708,6 +710,22 @@ fn bom_settings(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
         let result = solve(od, tab, &SolveOptions::default())?;
         let s = s.clone();
         commit(od, tab, desc, &result, move |a| a.bom = s)?;
+    }
+    for (field, on) in [("suppress", true), ("unsuppress", false)] {
+        for (i, key) in a.get(field).and_then(Value::as_array).into_iter().flatten().enumerate() {
+            let id = find_instance(assembly(od, tab)?, key.as_str().unwrap_or_default(), &format!("{field}[{i}]"))?;
+            let result = solve(od, tab, &SolveOptions::default())?;
+            // The row as the panel lists it: all the instances it counts.
+            let shown = bom::BomSettings { bom_type: BomType::Structured, show_excluded: true, ..assembly(od, tab)?.bom.clone() };
+            let line = bom::lines(od.doc(), tab, &result, &shown).into_iter().find(|l| l.instances.iter().any(|p| p[..] == [id]));
+            let line = line.ok_or_else(|| OpError::param(&format!("{field}[{i}]"), "the instance has no row in the BOM"))?;
+            if line.suppressed == on || (on && line.excluded) {
+                continue;
+            }
+            let ids: Vec<InstanceId> = line.instances.iter().filter_map(|p| p.first().copied()).collect();
+            let desc = if on { format!("Suppress row from this BOM: {}", line.name) } else { format!("Unsuppress row in this BOM: {}", line.name) };
+            commit(od, tab, &desc, &result, move |a| a.bom.suppress(&ids, on))?;
+        }
     }
     let now = assembly(od, tab)?.bom.clone();
     Ok(json!({ "type": now.bom_type.label(), "columns": now.columns.iter().map(|c| c.label()).collect::<Vec<_>>(), "show_excluded": now.show_excluded, "show_top_level": now.show_top_level, "edits": steps.len() }).into())

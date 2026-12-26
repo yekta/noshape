@@ -10625,9 +10625,8 @@ were checked in code by asm; "(verify)" ones need a live check first.
   `assembly_explode_step` takes no explode-line entities; per-mate / group Show / Hide (coverage.rs maps "Show
   mates" to an op that only takes connectors); mate value typing, mate reorder, a connector's move from the mate dialog.
 - [ ] P2 ASM-AUDIT-P2 (asm) the audit's P2s: drawing explode-line edges kept on a step's direction reference; Reset
-  starting position does nothing; Apply named position never reports "Some Mate values could not be applied"; a
-  subassembly locked to a renamed named position silently goes flexible; BOM header sort, row menu (Suppress / Exclude
-  / Switch to Assembly / Open linked document), cross-highlighting, custom property columns, CSV write errors silent;
+  starting position does nothing; a subassembly locked to a renamed named position silently goes flexible; BOM header
+  sort (psui: waits for live's order, hm1226-asm-bomrows), custom property columns;
   subassembly / top-level BOM mass; Mirror of a subassembly (Derived "-Mirrored" assembly); other-document inserts
   with a configuration; the op's Part Studio insert default (rigid) vs the dialog's (each part); rigid Part Studio
   Edit… (include parts / sketches / surfaces); in-context Follow position to a named position, configuration of

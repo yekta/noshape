@@ -66,9 +66,11 @@ pub struct BomLine {
     pub quantity: usize,
     /// The instances the row counts.
     pub instances: Vec<InstancePath>,
-    /// Excluded from BOMs (only listed with Show excluded/suppressed, at
-    /// the end, Item "--").
+    /// Excluded from BOMs or suppressed in this one (only listed with Show
+    /// excluded/suppressed, at the end, Item "--" or "--*").
     pub excluded: bool,
+    /// Suppressed in its Assembly's BOM alone (Suppress from this BOM).
+    pub suppressed: bool,
     /// The top level assembly row.
     pub top_level: bool,
     /// Has child rows (Structured subassembly).
@@ -81,6 +83,8 @@ struct Use {
     name: String,
     path: InstancePath,
     excluded: bool,
+    /// Taken out of its Assembly's own BOM (`BomSettings::suppressed`).
+    suppressed: bool,
     /// Subassembly children (Structured).
     children: Vec<Use>,
     behavior: BomBehavior,
@@ -152,7 +156,7 @@ fn part_name(doc: &Document, result: &AssemblyResult, path: &InstancePath, studi
     studio.and_then(|s| part_props(doc, s, body, &ConfigValues::default())).and_then(|p| p.name.clone()).unwrap_or_else(|| "Part".into())
 }
 
-fn walk(doc: &Document, asm: &Assembly, prefix: &InstancePath, result: &AssemblyResult, suppressed_above: bool, depth: usize, out: &mut Vec<Use>) {
+fn walk(doc: &Document, asm: &Assembly, prefix: &InstancePath, result: &AssemblyResult, depth: usize, out: &mut Vec<Use>) {
     if depth > 16 {
         return;
     }
@@ -161,60 +165,60 @@ fn walk(doc: &Document, asm: &Assembly, prefix: &InstancePath, result: &Assembly
         path.push(inst.id);
         // A suppressed instance is not in the BOM at all, even with Show
         // excluded/suppressed (live).
-        if suppressed_above || inst.suppressed || result.node(&path).is_some_and(|n| n.suppressed) {
+        if inst.suppressed || result.node(&path).is_some_and(|n| n.suppressed) {
             continue;
         }
-        let suppressed = false;
+        let from = out.len();
         match &inst.source {
             InstanceSource::Part { studio, body, config } | InstanceSource::MirroredPart { studio, body, config, .. } => {
-                let excluded = suppressed || part_props(doc, *studio, body, config).is_some_and(|p| p.meta.exclude_from_bom);
+                let excluded = part_props(doc, *studio, body, config).is_some_and(|p| p.meta.exclude_from_bom);
                 let mirrored = matches!(inst.source, InstanceSource::MirroredPart { .. });
                 let mut name = part_name(doc, result, &path, Some(*studio), body);
                 if mirrored {
                     name = format!("{name} (mirrored)");
                 }
-                out.push(Use { source: BomSource::Part { studio: *studio, body: body.clone(), config: canonical_config(doc, *studio, config), mirrored }, name, path, excluded, children: Vec::new(), behavior: BomBehavior::default() });
+                out.push(Use { source: BomSource::Part { studio: *studio, body: body.clone(), config: canonical_config(doc, *studio, config), mirrored }, name, path, excluded, suppressed: false, children: Vec::new(), behavior: BomBehavior::default() });
             }
             InstanceSource::PartStudio { studio, config } => {
                 // Every solid / surface part of the rigid Part Studio instance.
                 for o in result.occurrences.iter().filter(|o| o.path == path) {
-                    let excluded = suppressed || part_props(doc, *studio, &o.body, config).is_some_and(|p| p.meta.exclude_from_bom);
-                    out.push(Use { source: BomSource::Part { studio: *studio, body: o.body.clone(), config: canonical_config(doc, *studio, config), mirrored: false }, name: o.body_name.clone(), path: path.clone(), excluded, children: Vec::new(), behavior: BomBehavior::default() });
+                    let excluded = part_props(doc, *studio, &o.body, config).is_some_and(|p| p.meta.exclude_from_bom);
+                    out.push(Use { source: BomSource::Part { studio: *studio, body: o.body.clone(), config: canonical_config(doc, *studio, config), mirrored: false }, name: o.body_name.clone(), path: path.clone(), excluded, suppressed: false, children: Vec::new(), behavior: BomBehavior::default() });
                 }
             }
             // A Derived mirror: each of its parts as drawn (a Transform copy the source's part, a Derived one the
             // "-Mirrored" Part Studio's).
             InstanceSource::DerivedMirror { .. } => {
                 for o in result.occurrences.iter().filter(|o| o.path.starts_with(&path)) {
-                    let excluded = suppressed || part_props(doc, o.studio, &o.body, &o.config).is_some_and(|p| p.meta.exclude_from_bom);
-                    out.push(Use { source: BomSource::Part { studio: o.studio, body: o.body.clone(), config: canonical_config(doc, o.studio, &o.config), mirrored: false }, name: o.body_name.clone(), path: o.path.clone(), excluded, children: Vec::new(), behavior: BomBehavior::default() });
+                    let excluded = part_props(doc, o.studio, &o.body, &o.config).is_some_and(|p| p.meta.exclude_from_bom);
+                    out.push(Use { source: BomSource::Part { studio: o.studio, body: o.body.clone(), config: canonical_config(doc, o.studio, &o.config), mirrored: false }, name: o.body_name.clone(), path: o.path.clone(), excluded, suppressed: false, children: Vec::new(), behavior: BomBehavior::default() });
                 }
             }
             InstanceSource::External { key, body: None, config } if result.node(&path).is_some_and(|n| n.linked.is_some()) => {
                 let Some((name, sub)) = result.node(&path).and_then(|n| n.linked.clone()) else { continue };
                 let mut children = Vec::new();
-                walk(doc, &sub, &path, result, suppressed, depth + 1, &mut children);
-                let excluded = suppressed || sub.properties.meta.exclude_from_bom;
-                out.push(Use { source: BomSource::ExternalAssembly { key: key.clone(), config: config.clone() }, name, path, excluded, children, behavior: sub.properties.bom_behavior });
+                walk(doc, &sub, &path, result, depth + 1, &mut children);
+                let excluded = sub.properties.meta.exclude_from_bom;
+                out.push(Use { source: BomSource::ExternalAssembly { key: key.clone(), config: config.clone() }, name, path, excluded, suppressed: false, children, behavior: sub.properties.bom_behavior });
             }
             InstanceSource::External { key, body, config } => {
                 // Its Exclude from all BOMs in its own document (ASM-BOM-EXTERNAL).
-                let excluded = |b: &BodyId| suppressed || external_props(result, key, b, config).is_some_and(|p| p.meta.exclude_from_bom);
+                let excluded = |b: &BodyId| external_props(result, key, b, config).is_some_and(|p| p.meta.exclude_from_bom);
                 match body {
                     Some(b) => {
                         let name = part_name(doc, result, &path, None, b);
-                        out.push(Use { source: BomSource::External { key: key.clone(), body: Some(b.clone()), config: config.clone() }, name, excluded: excluded(b), path, children: Vec::new(), behavior: BomBehavior::default() });
+                        out.push(Use { source: BomSource::External { key: key.clone(), body: Some(b.clone()), config: config.clone() }, name, excluded: excluded(b), path, suppressed: false, children: Vec::new(), behavior: BomBehavior::default() });
                     }
                     None => {
                         for o in result.occurrences.iter().filter(|o| o.path == path) {
-                            out.push(Use { source: BomSource::External { key: key.clone(), body: Some(o.body.clone()), config: config.clone() }, name: o.body_name.clone(), path: path.clone(), excluded: excluded(&o.body), children: Vec::new(), behavior: BomBehavior::default() });
+                            out.push(Use { source: BomSource::External { key: key.clone(), body: Some(o.body.clone()), config: config.clone() }, name: o.body_name.clone(), path: path.clone(), excluded: excluded(&o.body), suppressed: false, children: Vec::new(), behavior: BomBehavior::default() });
                         }
                     }
                 }
             }
             InstanceSource::Standard { spec } => {
                 let name = result.occurrences.iter().find(|o| o.path == path).map(|o| o.body_name.clone()).unwrap_or_else(|| spec.component.clone());
-                out.push(Use { source: BomSource::Standard(spec.clone()), name, path, excluded: suppressed, children: Vec::new(), behavior: BomBehavior::default() });
+                out.push(Use { source: BomSource::Standard(spec.clone()), name, path, excluded: false, suppressed: false, children: Vec::new(), behavior: BomBehavior::default() });
             }
             // Sketches are not BOM items.
             InstanceSource::Sketch { .. } => {}
@@ -230,11 +234,14 @@ fn walk(doc: &Document, asm: &Assembly, prefix: &InstancePath, result: &Assembly
                     (stored, ConfigValues::default())
                 };
                 let mut children = Vec::new();
-                walk(doc, sub, &path, result, suppressed, depth + 1, &mut children);
+                walk(doc, sub, &path, result, depth + 1, &mut children);
                 let name = doc.tab(*assembly).map(|t| t.name.clone()).unwrap_or_default();
-                let excluded = suppressed || sub.properties.meta.exclude_from_bom;
-                out.push(Use { source: BomSource::Assembly { tab: *assembly, config }, name, path, excluded, children, behavior: sub.properties.bom_behavior });
+                let excluded = sub.properties.meta.exclude_from_bom;
+                out.push(Use { source: BomSource::Assembly { tab: *assembly, config }, name, path, excluded, suppressed: false, children, behavior: sub.properties.bom_behavior });
             }
+        }
+        if asm.bom.suppressed.contains(&inst.id) {
+            out[from..].iter_mut().for_each(|u| u.suppressed = true);
         }
     }
 }
@@ -244,7 +251,7 @@ fn walk(doc: &Document, asm: &Assembly, prefix: &InstancePath, result: &Assembly
 fn group(uses: Vec<Use>) -> Vec<(Use, usize, Vec<InstancePath>)> {
     let mut rows: Vec<(Use, usize, Vec<InstancePath>)> = Vec::new();
     for u in uses {
-        if let Some(r) = rows.iter_mut().find(|r| r.0.source == u.source && r.0.excluded == u.excluded) {
+        if let Some(r) = rows.iter_mut().find(|r| r.0.source == u.source && r.0.excluded == u.excluded && r.0.suppressed == u.suppressed) {
             r.1 += 1;
             r.2.push(u.path);
         } else {
@@ -263,11 +270,12 @@ fn flatten(uses: Vec<Use>, out: &mut Vec<Use>) {
             if u.behavior == BomBehavior::AssemblyOnly {
                 out.push(Use { children: Vec::new(), ..u });
             } else {
-                let excluded = u.excluded;
+                let (excluded, suppressed) = (u.excluded, u.suppressed);
                 let mut kids = Vec::new();
                 flatten(u.children, &mut kids);
                 for mut k in kids {
                     k.excluded |= excluded;
+                    k.suppressed |= suppressed;
                     out.push(k);
                 }
             }
@@ -287,9 +295,10 @@ fn structure(uses: Vec<Use>) -> Vec<Use> {
             let kids = structure(std::mem::take(&mut u.children));
             match u.behavior {
                 BomBehavior::ComponentsOnly => {
-                    let excluded = u.excluded;
+                    let (excluded, suppressed) = (u.excluded, u.suppressed);
                     out.extend(kids.into_iter().map(|mut k| {
                         k.excluded |= excluded;
+                        k.suppressed |= suppressed;
                         k
                     }));
                 }
@@ -311,21 +320,23 @@ fn emit(uses: Vec<Use>, prefix: &str, depth: usize, settings: &BomSettings, out:
     let mut n = 0;
     let mut excluded_rows = Vec::new();
     for (u, qty, instances) in rows {
-        if u.excluded {
+        if u.excluded || u.suppressed {
             excluded_rows.push((u, qty, instances));
             continue;
         }
         n += 1;
         let item = if prefix.is_empty() { n.to_string() } else { format!("{prefix}.{n}") };
         let has_children = !u.children.is_empty();
-        out.push(BomLine { item: Some(item.clone()), depth, source: u.source, name: u.name, quantity: qty, instances, excluded: false, top_level: false, has_children });
+        out.push(BomLine { item: Some(item.clone()), depth, source: u.source, name: u.name, quantity: qty, instances, excluded: false, suppressed: false, top_level: false, has_children });
         if has_children {
             emit(u.children, &item, depth + 1, settings, out);
         }
     }
     if settings.show_excluded {
         for (u, qty, instances) in excluded_rows {
-            out.push(BomLine { item: Some("--".into()), depth, source: u.source, name: u.name, quantity: qty, instances, excluded: true, top_level: false, has_children: false });
+            // Live: Exclude from all BOMs wins over the row's own suppression.
+            let item = if u.excluded { "--" } else { "--*" };
+            out.push(BomLine { item: Some(item.into()), depth, source: u.source, name: u.name, quantity: qty, instances, excluded: true, suppressed: u.suppressed, top_level: false, has_children: false });
         }
     }
 }
@@ -334,7 +345,7 @@ fn emit(uses: Vec<Use>, prefix: &str, depth: usize, settings: &BomSettings, out:
 pub fn lines(doc: &Document, tab: TabId, result: &AssemblyResult, settings: &BomSettings) -> Vec<BomLine> {
     let Some(asm) = assembly_of(doc, tab) else { return Vec::new() };
     let mut uses = Vec::new();
-    walk(doc, asm, &Vec::new(), result, false, 0, &mut uses);
+    walk(doc, asm, &Vec::new(), result, 0, &mut uses);
     let uses = match settings.bom_type {
         BomType::Flattened => {
             let mut flat = Vec::new();
@@ -348,7 +359,7 @@ pub fn lines(doc: &Document, tab: TabId, result: &AssemblyResult, settings: &Bom
     // The top level assembly row goes at the bottom, its name as the Item.
     if settings.show_top_level {
         let name = doc.tab(tab).map(|t| t.name.clone()).unwrap_or_default();
-        out.push(BomLine { item: Some(name.clone()), depth: 0, source: BomSource::Assembly { tab, config: ConfigValues::default() }, name, quantity: 1, instances: Vec::new(), excluded: false, top_level: true, has_children: false });
+        out.push(BomLine { item: Some(name.clone()), depth: 0, source: BomSource::Assembly { tab, config: ConfigValues::default() }, name, quantity: 1, instances: Vec::new(), excluded: false, suppressed: false, top_level: true, has_children: false });
     }
     out
 }

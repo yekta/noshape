@@ -3999,3 +3999,148 @@ fn a_press_right_after_a_jump_takes_what_lies_there(cx: &mut TestAppContext) {
         assert_eq!(jumped, hovered, "{what}: after a jump");
     }
 }
+
+/// The BOM table's rows as live's (help "Working with the BOM table"; its row menu in the web client): each kind of
+/// row's menu, the parts a hovered row lights, the row of a selected part, Suppress from this BOM and back.
+#[gpui::test]
+fn a_bom_rows_menu_and_its_parts_in_the_graphics(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    let path = document(cx, "bom-rows", |ctx| {
+        let top = ctx.current_path().expect("the document").to_path_buf();
+        let src = top.with_file_name("linked.noshape");
+        for ext in ["", "-wal", "-shm"] {
+            let _ = std::fs::remove_file(format!("{}{ext}", src.display()));
+        }
+        call(ctx, "tab_create", json!({ "kind": "assembly", "name": "Sub" }));
+        for part in ["Part 1", "Part 2"] {
+            call(ctx, "assembly_insert", json!({ "tab": "Sub", "source": "Part Studio 1", "part": part }));
+        }
+        call(ctx, "document_create", json!({ "path": src.to_str().unwrap() }));
+        let sk = call(ctx, "sketch_create", json!({ "plane": "plane:top" }))["sketch"].clone();
+        let d = call(ctx, "sketch_draw", json!({ "sketch": sk, "shapes": [{ "tool": "corner_rectangle", "points": [[0, 40], [40, 60]] }] }));
+        call(ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": [d["regions"][0]["id"].clone()], "depth": "10 mm", "operationType": "NEW" } }));
+        call(ctx, "history_create_version", json!({ "name": "V1" }));
+        call(ctx, "document_open", json!({ "path": top.to_str().unwrap() }));
+        for _ in 0..2 {
+            call(ctx, "assembly_insert", json!({ "tab": "Assembly 1", "source": "Part Studio 1", "part": "Part 1" }));
+        }
+        call(ctx, "assembly_insert", json!({ "tab": "Assembly 1", "source": "Sub" }));
+        call(ctx, "assembly_insert", json!({ "tab": "Assembly 1", "source": "Part Studio 1", "part": "Part 1", "document": src.to_str().unwrap(), "version": "V1" }));
+        call(ctx, "assembly_bom_settings", json!({ "tab": "Assembly 1", "type": "structured", "show_excluded": true, "show_top_level": true }));
+    });
+    let (window, view) = open_from_top_on(cx, &path, false, |v| v.result.occurrences.len() == 5);
+    cx.update(|cx| view.update(cx, |v, cx| {
+        v.panel = Some(SidePanel::Bom);
+        cx.notify();
+    }));
+    settle(cx, window, &view);
+    use noshape_model::assembly::bom::BomSource;
+    let row = |cx: &mut TestAppContext, is: fn(&BomSource) -> bool, top: bool| {
+        cx.update(|cx| view.read(cx).bom_lines(cx).iter().position(|l| l.top_level == top && is(&l.source)).expect("the row"))
+    };
+    let part = |s: &BomSource| matches!(s, BomSource::Part { .. });
+    let sub = |s: &BomSource| matches!(s, BomSource::Assembly { .. });
+    let linked = |s: &BomSource| matches!(s, BomSource::External { .. });
+    let bounds = |cx: &mut TestAppContext, r: usize| {
+        let id: &'static str = Box::leak(format!("bom-row-{r}").into_boxed_str());
+        gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(id).unwrap_or_else(|| panic!("{id} drawn"))
+    };
+    let point_at = |cx: &mut TestAppContext, r: usize| {
+        let b = bounds(cx, r);
+        let at = gpui_kit::point(b.left() + px(12.), b.center().y);
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_move(at, None, Modifiers::default());
+        settle(cx, window, &view);
+        at
+    };
+    let menu = |cx: &mut TestAppContext, r: usize| {
+        let at = point_at(cx, r);
+        let mut v = gpui_kit::VisualTestContext::from_window(window, cx);
+        v.simulate_mouse_down(at, MouseButton::Right, Modifiers::default());
+        v.simulate_mouse_up(at, MouseButton::Right, Modifiers::default());
+        let labels = cx.update(|cx| crate::os_menu::open_labels(cx));
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_keystrokes("escape");
+        settle(cx, window, &view);
+        labels
+    };
+    let (p, s, l, t) = (row(cx, part, false), row(cx, sub, false), row(cx, linked, false), row(cx, sub, true));
+    assert_eq!(menu(cx, p), ["Switch to Part Studio", "Suppress from this BOM"]);
+    assert_eq!(menu(cx, s), ["Switch to Assembly", "Suppress from this BOM", "Expand Assembly"]);
+    assert_eq!(menu(cx, l), ["Open linked document", "Suppress from this BOM"]);
+    assert!(menu(cx, t).is_empty(), "the top level assembly's row has no menu");
+
+    // The pointer on a row: its parts lit, all of a subassembly's; off the table: none.
+    let lit = |cx: &mut TestAppContext| cx.update(|cx| {
+        let v = view.read(cx);
+        (v.bom_hovered_occurrences().len(), v.viewport.read(cx).scene().hover_outline)
+    });
+    for (r, parts, what) in [(p, 2, "a part placed twice"), (s, 2, "a subassembly"), (l, 1, "a linked part")] {
+        point_at(cx, r);
+        assert_eq!(lit(cx), (parts, true), "{what}");
+    }
+    let away = bounds(cx, t);
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_move(gpui_kit::point(away.left() + px(12.), away.bottom() + px(60.)), None, Modifiers::default());
+    settle(cx, window, &view);
+    assert_eq!(lit(cx), (0, false), "off the table");
+
+    // Suppressed: its row stays, "--*", with the way back; an open subassembly's own rows can't be suppressed here.
+    let press = |cx: &mut TestAppContext, r: usize, label: &str| {
+        let at = point_at(cx, r);
+        let mut v = gpui_kit::VisualTestContext::from_window(window, cx);
+        v.simulate_mouse_down(at, MouseButton::Right, Modifiers::default());
+        v.simulate_mouse_up(at, MouseButton::Right, Modifiers::default());
+        settle(cx, window, &view);
+        let id: &'static str = Box::leak(format!("menu:{label}").into_boxed_str());
+        let mut v = gpui_kit::VisualTestContext::from_window(window, cx);
+        let item = v.debug_bounds(id).unwrap_or_else(|| panic!("{id} drawn")).center();
+        v.simulate_mouse_move(item, None, Modifiers::default());
+        v.simulate_click(item, Modifiers::default());
+        settle(cx, window, &view);
+    };
+    let items = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).bom_lines(cx).into_iter().filter(|l| !l.top_level).map(|l| (l.item.unwrap_or_default(), l.quantity)).collect::<Vec<_>>());
+    press(cx, s, "Expand Assembly");
+    let before = items(cx);
+    let child = cx.update(|cx| view.read(cx).bom_lines(cx).iter().position(|l| l.depth == 1).expect("the subassembly's first row"));
+    assert_eq!(menu(cx, child), ["Switch to Part Studio"]);
+    press(cx, p, "Suppress from this BOM");
+    let off = row(cx, part, false).max(cx.update(|cx| view.read(cx).bom_lines(cx).iter().position(|l| l.suppressed).expect("the suppressed row")));
+    assert_eq!(items(cx).iter().filter(|(i, q)| i == "--*" && *q == 2).count(), 1, "both of its instances");
+    assert_eq!(menu(cx, off), ["Switch to Part Studio", "Unsuppress in this BOM"]);
+    press(cx, off, "Unsuppress in this BOM");
+    assert_eq!(items(cx), before);
+
+    // A part selected elsewhere brings its row into view (live: the table scrolls to the selected row).
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_resize(gpui_kit::size(px(1400.), px(330.)));
+    settle(cx, window, &view);
+    let l = row(cx, linked, false);
+    let shown = |cx: &mut TestAppContext, r: usize| {
+        let table = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("bom-table").expect("the table drawn");
+        let row = bounds(cx, r);
+        row.top() >= table.top() && row.bottom() <= table.bottom() + px(0.5)
+    };
+    assert!(!shown(cx, l), "the window shows the first rows only");
+    cx.update(|cx| view.update(cx, |v, cx| {
+        let id = v.bom_lines(cx)[l].instances[0][0];
+        v.selected = vec![id];
+        cx.notify();
+    }));
+    settle(cx, window, &view);
+    settle(cx, window, &view);
+    assert!(shown(cx, l), "the selected part's row");
+}
+
+/// A BOM's CSV that can't be written: a message, never silence.
+#[gpui::test]
+fn a_failed_bom_export_says_so(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    let (window, view) = mated_blocks(cx, "bom-csv");
+    let dir = noshape_ui_test_support::test_dir("noshape-asm-feel-bom-csv");
+    let good = dir.join("bom.csv");
+    cx.update(|cx| view.update(cx, |v, cx| v.write_bom_csv(&good, "Item\n", cx)));
+    assert_eq!(std::fs::read_to_string(&good).unwrap(), "Item\n");
+    assert!(cx.update(|cx| view.read(cx).message.is_none()), "written: nothing to say");
+    let bad = dir.join("no such folder").join("bom.csv");
+    cx.update(|cx| view.update(cx, |v, cx| v.write_bom_csv(&bad, "Item\n", cx)));
+    settle(cx, window, &view);
+    let said = cx.update(|cx| view.read(cx).message.clone()).expect("a message");
+    assert!(said.0 && said.1.starts_with("The BOM table was not exported to ") && said.1.contains("no such folder"), "{said:?}");
+}

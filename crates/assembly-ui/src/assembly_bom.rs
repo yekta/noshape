@@ -5,7 +5,7 @@
 //! excluded/suppressed, Show top level assembly row | Export to CSV), and
 //! the table (frozen bold Item column on `#eaeaea`, 140 x 34 cells, 1 px
 //! `#aaa` grid). Header right-click: Move left, Move right, Remove column;
-//! row right-click: Switch to Part Studio. Editable cells write the part's
+//! row right-click: `bom_row_menu`. Editable cells write the part's
 //! Properties (model: `noshape_model::assembly::bom`).
 
 use super::*;
@@ -31,7 +31,7 @@ impl AssemblyView {
         self.assembly(cx).map(|a| a.bom.clone()).unwrap_or_default()
     }
 
-    fn bom_lines(&self, cx: &App) -> Vec<BomLine> {
+    pub(super) fn bom_lines(&self, cx: &App) -> Vec<BomLine> {
         let s = self.bom_settings(cx);
         bom::lines(&self.doc.read(cx).session.doc, self.tab, &self.result, &s)
     }
@@ -156,11 +156,95 @@ impl AssemblyView {
             let lines = bom::lines(doc, self.tab, &self.result, &s);
             (bom::table_text(doc, &self.result, &lines, &s, true), doc.tab(self.tab).map(|t| t.name.clone()).unwrap_or_default())
         };
-        crate::file_dialogs::request_save_path("Export to CSV", bom::csv_file_name(&name), "csv", window, cx, move |path, _| {
-            if let Err(e) = std::fs::write(&path, text) {
-                log::error!("BOM export to {}: {e}", path.display());
+        let view = cx.entity();
+        crate::file_dialogs::request_save_path("Export to CSV", bom::csv_file_name(&name), "csv", window, cx, move |path, cx| view.update(cx, |this, cx| this.write_bom_csv(&path, &text, cx)));
+    }
+
+    pub(super) fn write_bom_csv(&mut self, path: &std::path::Path, text: &str, cx: &mut Context<Self>) {
+        let Err(e) = std::fs::write(path, text) else { return };
+        self.message = Some((true, format!("The BOM table was not exported to {}: {e}", path.display())));
+        cx.notify();
+    }
+
+    /// Suppress from this BOM (`on`) / Unsuppress in this BOM on a row: all the instances it counts. The rows below take
+    /// new numbers; the open subassemblies stay open.
+    fn suppress_bom_row(&mut self, line: &BomLine, on: bool, cx: &mut Context<Self>) {
+        let open: Vec<_> = self.bom_lines(cx).into_iter().filter(|l| l.item.as_ref().is_some_and(|i| self.ui.bom_expanded.contains(i))).filter_map(|l| l.instances.first().cloned()).collect();
+        let ids: Vec<InstanceId> = line.instances.iter().filter_map(|p| p.first().copied()).collect();
+        let desc = if on { format!("Suppress row from this BOM: {}", line.name) } else { format!("Unsuppress row in this BOM: {}", line.name) };
+        self.edit_bom(&desc, cx, |b| b.suppress(&ids, on));
+        self.ui.bom_selected = None;
+        self.ui.bom_expanded = self.bom_lines(cx).into_iter().filter(|l| l.has_children && l.instances.first().is_some_and(|p| open.contains(p))).filter_map(|l| l.item).collect();
+        self.hover_bom_row(None, cx);
+    }
+
+    fn hover_bom_row(&mut self, row: Option<(usize, BomLine)>, cx: &mut Context<Self>) {
+        if self.ui.bom_hover.as_ref().map(|h| h.0) == row.as_ref().map(|h| h.0) {
+            return;
+        }
+        self.ui.bom_hover = row;
+        self.refresh_scene(false, cx);
+    }
+
+    /// The parts of the BOM row under the pointer (a subassembly's all).
+    pub(super) fn bom_hovered_occurrences(&self) -> Vec<usize> {
+        let Some((_, line)) = self.ui.bom_hover.as_ref().filter(|_| self.panel == Some(SidePanel::Bom)) else { return Vec::new() };
+        let body = match &line.source {
+            BomSource::Part { body, .. } => Some(body),
+            BomSource::External { body, .. } => body.as_ref(),
+            _ => None,
+        };
+        let of_row = |o: &noshape_model::assembly::eval::PartOccurrence| line.instances.iter().any(|p| o.path.starts_with(p)) && body.is_none_or(|b| *b == o.body);
+        self.result.occurrences.iter().enumerate().filter(|(_, o)| of_row(o)).map(|(i, _)| i).collect()
+    }
+
+    /// A row's right-click menu, flat (live: the Assembly BOM's own rows can be suppressed in the Structured type, a
+    /// subassembly's only in its own BOM; a version offers neither).
+    fn bom_row_menu(&self, line: &BomLine, structured: bool, open: bool, view: Entity<Self>, cx: &App) -> impl Fn(crate::os_menu::OsMenu) -> crate::os_menu::OsMenu + 'static + use<> {
+        let line = line.clone();
+        let in_version = self.doc.read(cx).session.viewing.is_some();
+        use crate::os_menu::OsMenuItem;
+        move |m| {
+            let it = |item: OsMenuItem, f: MenuAct| {
+                let v = view.clone();
+                item.on_click(move |_, window, cx| v.update(cx, |this, cx| f(this, window, cx)))
+            };
+            let mut m = m.list_no_icons();
+            if line.top_level {
+                return m;
             }
-        });
+            match &line.source {
+                BomSource::External { key, .. } | BomSource::ExternalAssembly { key, .. } => {
+                    let key = key.clone();
+                    m = m.item(it(OsMenuItem::new("Open linked document"), Rc::new(move |this, _, cx| this.open_linked_document(&key, cx))));
+                }
+                BomSource::Part { studio, .. } => {
+                    let tab = *studio;
+                    m = m.item(it(OsMenuItem::new("Switch to Part Studio"), Rc::new(move |_, _, cx| cx.emit(AssemblyViewEvent::ActivateTab(tab)))));
+                }
+                BomSource::Assembly { tab, .. } => {
+                    let tab = *tab;
+                    m = m.item(it(OsMenuItem::new("Switch to Assembly"), Rc::new(move |_, _, cx| cx.emit(AssemblyViewEvent::ActivateTab(tab)))));
+                }
+                BomSource::Standard(_) => {}
+            }
+            if structured && !in_version && line.instances.iter().all(|p| p.len() == 1) && (line.suppressed || !line.excluded) {
+                let (l, on) = (line.clone(), !line.suppressed);
+                m = m.item(it(if on { OsMenuItem::new("Suppress from this BOM") } else { OsMenuItem::new("Unsuppress in this BOM") }, Rc::new(move |this, _, cx| this.suppress_bom_row(&l, on, cx))));
+            }
+            if let Some(key) = line.item.clone().filter(|_| structured && line.has_children) {
+                m = m.item(it(
+                    if open { OsMenuItem::new("Collapse Assembly") } else { OsMenuItem::new("Expand Assembly") },
+                    Rc::new(move |this, _, cx| {
+                        if !this.ui.bom_expanded.remove(&key) {
+                            this.ui.bom_expanded.insert(key.clone());
+                        }
+                        cx.notify();
+                    }),
+                ));
+            }
+            m
+        }
     }
 
     /// ⋯ › Copy table: tab separated, pastes into spreadsheets.
@@ -368,12 +452,20 @@ impl AssemblyView {
                     .os_context_menu(menu),
             );
         }
-        let mut rows = v_flex().border_l_1().border_color(border);
+        let mut table = v_flex().id("bom-table").debug_selector(|| "bom-table".into()).flex_1().min_h_0().items_start().overflow_scroll().track_scroll(&self.ui.bom_scroll).child(head.flex_none());
+        let mut drawn = 0;
+        let mut bring: Option<usize> = None;
         for (r, line) in lines.iter().enumerate() {
             if structured && line.depth > 0 && line.item.as_deref().is_some_and(&hidden_by_parent) {
                 continue;
             }
             let item_key = line.item.clone().unwrap_or_default();
+            // Live: the row of a part selected in the graphics area.
+            let related = line.instances.iter().any(|p| matches!(p[..], [top] if self.selected.contains(&top)));
+            drawn += 1;
+            if bring.is_none() && line.instances.iter().any(|p| matches!(p[..], [top] if self.selected.contains(&top) && !self.ui.bom_seen.contains(&top))) {
+                bring = Some(drawn);
+            }
             let mut row = h_flex();
             for c in &s.columns {
                 let content = bom::cell(&doc, &self.result, line, *c);
@@ -384,7 +476,7 @@ impl AssemblyView {
                 let mut el = cell(col_w(c))
                     .id(SharedString::from(format!("bom-{r}-{c:?}")))
                     .relative()
-                    .when(frozen, |d| d.bg(if selected.is_some_and(|(sr, _)| sr == r) { noshape_ui::chosen(rgb(0xd7d7d7)) } else { head_bg.into() }).font_weight(noshape_ui::bold()))
+                    .when(frozen, |d| d.bg(if related || selected.is_some_and(|(sr, _)| sr == r) { noshape_ui::chosen(rgb(0xd7d7d7)) } else { head_bg.into() }).font_weight(noshape_ui::bold()))
                     .when(!frozen && !can_edit, |d| d.bg(rgb(0xf5f5f5)))
                     // Editable cells: white, dark `#1c1c1c` (live dark/dk-942).
                     .when(!frozen && can_edit, |d| d.bg(pal.bg_senary))
@@ -463,21 +555,34 @@ impl AssemblyView {
                 };
                 row = row.child(el);
             }
-            // Row right-click: Switch to Part Studio (this document's parts).
-            // Live (dom/assembly-bom-extra-columns): an excluded row's tooltip.
-            let row_el = div().id(SharedString::from(format!("bom-row-{r}"))).child(row).when(line.excluded, |d| d.tooltip(crate::ui::tooltip("Excluded from all BOMs")));
-            let row_el = match &line.source {
-                BomSource::Part { studio, .. } => {
-                    let (studio, v) = (*studio, view.clone());
-                    row_el.os_context_menu(move |m, _, _| {
-                        let v = v.clone();
-                        m.list_no_icons().item(crate::os_menu::OsMenuItem::new("Switch to Part Studio").on_click(move |_, _, cx| v.update(cx, |_, cx| cx.emit(AssemblyViewEvent::ActivateTab(studio)))))
-                    })
-                }
-                _ => row_el,
-            };
-            rows = rows.child(row_el);
+            let tip = if line.suppressed && line.item.as_deref() == Some("--*") { "Suppressed from this BOM" } else { "Excluded from all BOMs" };
+            let menu = self.bom_row_menu(line, structured, expanded.contains(&item_key), view.clone(), cx);
+            let hovered = line.clone();
+            let row_el = div()
+                .id(SharedString::from(format!("bom-row-{r}")))
+                .debug_selector(move || format!("bom-row-{r}"))
+                .flex_none()
+                .border_l_1()
+                .border_color(border)
+                .child(row)
+                // Live (dom/assembly-bom-extra-columns): an excluded row's tooltip.
+                .when(line.excluded, |d| d.tooltip(crate::ui::tooltip(tip)))
+                // Live: the row's parts light in the graphics area while the pointer is on it.
+                .on_hover(cx.listener(move |this, on: &bool, _, cx| {
+                    if *on {
+                        this.hover_bom_row(Some((r, hovered.clone())), cx);
+                    } else if this.ui.bom_hover.as_ref().is_some_and(|h| h.0 == r) {
+                        this.hover_bom_row(None, cx);
+                    }
+                }))
+                .os_context_menu(move |m, _, _| menu(m));
+            table = table.child(row_el);
         }
+        // Live: a part selected in the graphics area or the list brings its row into view.
+        if let Some(i) = bring {
+            self.ui.bom_scroll.scroll_to_item(i);
+        }
+        self.ui.bom_seen = self.selected.clone();
 
         crate::ui::right_resizable(v_flex().id("bom-pane").relative(), 0.)
             .w(px(crate::ui::right_panel_w()))
@@ -506,7 +611,7 @@ impl AssemblyView {
             )
             .child(div().pt(px(4.)).child(header))
             // Live: a horizontal scrollbar once the columns are wider than the pane.
-            .child(v_flex().id("bom-table").flex_1().min_h_0().overflow_scroll().child(v_flex().items_start().map(|d| noshape_ui::pane_tables(d, 0.)).child(head).child(rows)))
+            .child(noshape_ui::pane_tables(table, 0.))
             .child(
                 h_flex()
                     .h(noshape_ui::lg(40.))

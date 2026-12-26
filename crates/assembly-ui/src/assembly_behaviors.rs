@@ -558,6 +558,12 @@ pub struct AsmUi {
     /// BOM Table: the selected cell (row, column) and expanded Structured items.
     pub bom_selected: Option<(usize, noshape_model::assembly::bom::BomColumn)>,
     pub bom_expanded: HashSet<String>,
+    /// BOM Table: the row under the pointer, its parts lit in the graphics area.
+    pub bom_hover: Option<(usize, noshape_model::assembly::bom::BomLine)>,
+    /// The BOM table's scroll, and the instances selected when it was last drawn: a newly selected one's row comes
+    /// into view.
+    pub bom_scroll: gpui_kit::ScrollHandle,
+    pub bom_seen: Vec<InstanceId>,
     /// Configurations: the current configuration (box above the instance
     /// list), the Configure assembly features mode, the "… added to
     /// Configuration" toast, the typed table cell, folded inputs, and the
@@ -1253,6 +1259,16 @@ impl AssemblyView {
 
     // ------------------------------------------------------------ context menus
 
+    /// Open linked document: the referenced version of `key`'s document, on the referenced tab.
+    pub(super) fn open_linked_document(&self, key: &str, cx: &mut Context<Self>) {
+        use noshape_model::assembly::eval::ExternalStudios as _;
+        let Some(r) = crate::derived::ExternalRef::parse(key) else { return };
+        let Ok(handle) = crate::assembly_hooks::open_version_window(r.path, r.microversion, self.gpu.clone(), cx) else { return };
+        if let Some((_, tab)) = AppExternal.studio(key) {
+            let _ = handle.update(cx, |_, window, cx| window.defer(cx, move |window, cx| crate::actions::request_activate_tab(tab, window, cx)));
+        }
+    }
+
     /// Instance context menu, in Onshape's order: the Instances list row
     /// menu, or (`graphics`) the menu of the selected instances in the
     /// graphics area (live Onshape, 2026-10-18).
@@ -1551,15 +1567,7 @@ impl AssemblyView {
                     let _ = handle.update(cx, |_, window, cx| window.defer(cx, move |window, cx| crate::actions::request_where_used(tab, body, window, cx)));
                 }));
             }
-            let gpu = self.gpu.clone();
-            open_linked = Some(item("Open linked document", move |_, _, cx| {
-                use noshape_model::assembly::eval::ExternalStudios as _;
-                // The referenced version, on the referenced tab.
-                let Ok(handle) = crate::assembly_hooks::open_version_window(r.path.clone(), r.microversion, gpu.clone(), cx) else { return };
-                if let Some((_, tab)) = AppExternal.studio(&key) {
-                    let _ = handle.update(cx, |_, window, cx| window.defer(cx, move |window, cx| crate::actions::request_activate_tab(tab, window, cx)));
-                }
-            }));
+            open_linked = Some(item("Open linked document", move |this, _, cx| this.open_linked_document(&key, cx)));
         }
         // The graphics menu: after Replace…, as live workflow 40 (a linked document's Part 1 <1>: Open linked
         // document, Where used for Part 1…).

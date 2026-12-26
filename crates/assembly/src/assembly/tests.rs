@@ -4059,6 +4059,23 @@ fn bom_flattened_structured_exclusion_and_cell_edits() {
     assert_eq!(st[1].name, "Assembly 2");
     assert!(st[1].has_children);
 
+    // Suppress from this BOM: the rows below move up, listed with Show excluded/suppressed as "--*".
+    let rows = |doc: &Document, s: &BomSettings| -> Vec<(String, usize)> { bom::lines(doc, top_tab, &res, s).into_iter().map(|l| (l.item.unwrap(), l.quantity)).collect() };
+    let suppress = |doc: &mut Document, tab: TabId, ids: &[u64], on: bool| {
+        let Some(TabContent::Assembly(a)) = doc.tab_mut(tab).map(|t| &mut t.content) else { panic!("an assembly") };
+        a.bom.suppress(&ids.iter().map(|i| InstanceId(*i)).collect::<Vec<_>>(), on);
+    };
+    suppress(&mut f.doc, top_tab, &[1, 2], true);
+    assert_eq!(rows(&f.doc, &s), [("1".to_string(), 1), ("1.1".to_string(), 2)]);
+    s.show_excluded = true;
+    assert_eq!(rows(&f.doc, &s), [("1".to_string(), 1), ("1.1".to_string(), 2), ("--*".to_string(), 2)]);
+    suppress(&mut f.doc, top_tab, &[1, 2], false);
+    // The subassembly's own list counts where it is inserted.
+    suppress(&mut f.doc, sub_tab, &[2], true);
+    assert_eq!(rows(&f.doc, &s), [("1".to_string(), 2), ("2".to_string(), 1), ("2.1".to_string(), 1), ("--*".to_string(), 1)]);
+    suppress(&mut f.doc, sub_tab, &[2], false);
+    s.show_excluded = false;
+
     // Subassembly BOM behavior "Show Assembly only": one item in both types.
     if let Some(TabContent::Assembly(a)) = f.doc.tab_mut(sub_tab).map(|t| &mut t.content) {
         a.properties.bom_behavior = BomBehavior::AssemblyOnly;
