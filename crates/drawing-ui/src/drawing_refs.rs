@@ -398,8 +398,7 @@ impl DrawingEditor {
                     h_flex()
                         .h(noshape_ui::md(29.))
                         .bg(noshape_ui::role::surface_panel())
-                        .border_b_1()
-                        .border_color(noshape_ui::rule(noshape_ui::role::border_subtle()))
+                        .map(|d| noshape_ui::line_under(d, noshape_ui::role::border_subtle()))
                         .map(noshape_ui::list_header)
                         .map(|d| noshape_ui::padded_header(d, 3.))
                         .child(noshape_ui::header_name(div(), 6., 13., noshape_ui::medium()).child("Reference manager"))
@@ -422,8 +421,7 @@ impl DrawingEditor {
                 .child(
                     h_flex()
                         .bg(noshape_ui::role::surface_panel())
-                        .border_b_1()
-                        .border_color(noshape_ui::rule(noshape_ui::role::surface_well()))
+                        .border_b_1().border_color(noshape_ui::rule(noshape_ui::role::surface_well()))
                         .map(|d| noshape_ui::tabs_at(d, 3.))
                         .child(tab_button("rm-tab-latest", "Update to latest", 0).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                             if let Some(m) = &mut this.ref_manager {
@@ -449,8 +447,7 @@ impl DrawingEditor {
                                 .h(noshape_ui::md(30.))
                                 .map(|d| noshape_ui::lined_strip(d, 3.))
                                 .gap(noshape_ui::spaced(4.))
-                                .border_b_1()
-                                .border_color(noshape_ui::rule(noshape_ui::role::surface_band()))
+                                .map(|d| noshape_ui::line_under(d, noshape_ui::role::surface_band()))
                                 .child(crate::assets::icon("inserted-version-update", 20., cx))
                                 .child(div().text_size(noshape_ui::text_step(12.)).child(info)),
                         )

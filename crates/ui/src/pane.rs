@@ -1,7 +1,7 @@
 //! Pieces of a studio's side panes that a screen lays out itself: laid over its own look, they leave Classic as it is.
 
 use crate::split::{Whole, held, whole};
-use crate::{apart_across, apart_down, button_scale, floating, form_edge, group_box, side_button, key_fill, medium, menu_frame, modal, paint, shadow, t};
+use crate::{apart_across, apart_down, button_scale, floating, form_edge, group_box, side_button, key_fill, line_over, line_under, medium, menu_frame, modal, paint, shadow, t};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{BoxShadow, Div, Hsla, InteractiveElement, IntoElement, ParentElement, Pixels, Stateful, Styled, div, hsla, point, px, relative, rgb};
 use noshape_theme::{FieldStyle, TabStyle};

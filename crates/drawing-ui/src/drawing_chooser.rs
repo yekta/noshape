@@ -920,8 +920,7 @@ impl DrawingEditor {
                 .h(noshape_ui::md(32.))
                 .px(px(noshape_ui::side_room(6.)))
                 .gap(noshape_ui::spaced(4.))
-                .border_b_1()
-                .border_color(noshape_ui::rule(noshape_ui::role::surface_well()))
+                .map(|d| noshape_ui::line_under(d, noshape_ui::role::surface_well()))
                 .child(div().id("dr-ch-cat-back").cursor_pointer().child(crate::ui::glyph("ui-chevron-left", 14., pal.text)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                     this.chooser.other_cat = None;
                     this.chooser.other_query = None;
@@ -1389,8 +1388,7 @@ impl DrawingEditor {
             );
         // The Part Studios | Assemblies sub-tabs (both document tabs).
         let sub_tabs = h_flex()
-            .border_b_1()
-            .border_color(noshape_ui::rule(noshape_ui::role::surface_well()))
+            .border_b_1().border_color(noshape_ui::rule(noshape_ui::role::surface_well()))
             .map(|d| noshape_ui::tabs_at(d, noshape_ui::side_room(0.)))
             // (Select a BOM: assemblies only.)
             .when(!self.chooser.bom, |h| {
@@ -1414,8 +1412,7 @@ impl DrawingEditor {
                 .h(px(noshape_ui::setting_row(24.)))
                 .px(px(noshape_ui::side_room(6.)))
                 .gap(noshape_ui::spaced(6.))
-                .border_t_1()
-                .border_color(noshape_ui::rule(noshape_ui::role::surface_well()))
+                .border_t_1().border_color(noshape_ui::rule(noshape_ui::role::surface_well()))
                 .cursor_pointer()
                 .text_size(noshape_ui::text_step(13.33))
                 .when(!noshape_ui::floating(), |d| d.hover(|d| d.bg(pal.row_hover)))

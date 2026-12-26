@@ -450,8 +450,7 @@ impl PartStudioView {
                     h_flex()
                         .h(noshape_ui::md(30.))
                         .pl(noshape_ui::spaced(6.))
-                        .border_b_1()
-                        .border_color(noshape_ui::rule(noshape_ui::role::border_subtle()))
+                        .map(|d| noshape_ui::line_under(d, noshape_ui::role::border_subtle()))
                         .map(noshape_ui::list_header)
                         .child(noshape_ui::header_name(div(), 0., 13.33, noshape_ui::semibold()).child("Select default tolerances"))
                         .child(div().id("dtol-close").w(noshape_ui::length::slot_lg()).h_full().flex().items_center().justify_center().map(noshape_ui::page_cancel_box).cursor_pointer().child(noshape_ui::cancel_sign(crate::ui::glyph("close", 12., noshape_ui::role::text_secondary()))).on_click(close)),

@@ -759,8 +759,7 @@ impl PartStudioView {
                         .h(noshape_ui::md(28.))
                         .flex_none()
                         .pl(noshape_ui::spaced(6.))
-                        .border_b_1()
-                        .border_color(noshape_ui::rule(noshape_ui::role::border_subtle()))
+                        .map(|d| noshape_ui::line_under(d, noshape_ui::role::border_subtle()))
                         .map(noshape_ui::list_header)
                         .child(noshape_ui::header_name(div(), 0., 13., noshape_ui::medium()).text_color(noshape_ui::role::text_primary()).child("Hide/show context instances"))
                         .child(div().id("hs-close").size(noshape_ui::sm(28.)).flex().items_center().justify_center().opacity(noshape_ui::whole(0.5)).map(noshape_ui::page_cancel_box).cursor_pointer().child(noshape_ui::cancel_sign(crate::assets::icon("panel-close", 20., cx))).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
