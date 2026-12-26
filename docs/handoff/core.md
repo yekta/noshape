@@ -2,11 +2,16 @@
 
 Rulings: docs/DECISIONS.md. Ids: /root/lead-scratch/roster.md only. History: docs/handoff/archive/core.md and this file's git log.
 
-## Now running (12-26 11:12; logs in /root/core-scratch/p47, units of the same name)
-1. **core-winland: the Windows CI fix, needed by 12:15.** offset::a_face_move_past_its_budget... on a plate with holes (tweak 40 x 40, offset 12 x 12), a test-only change, worktree core-wintest (ed9b57d3f9). In land.sh's clippy step at 11:09; see winland.log for QUEUED. Spark, moves alone: tweak 170 ms with 30 x 30 holes, 59 ms with 20 x 20; offset 257 ms with 10 x 10, 9.4 s with 30 x 30 (squares with the holes). **ymini's time (core-w1-ymini, waits behind psui; lines "ZZ") must be 100 ms or more for both sizes**; else more holes and land again from the same worktree. The same on spark: core-w2-spark. No other test uses with_blend_budget(1e-9) (boolean_groups.rs aside, which passes).
-2. **core-p1 (ymini2, waits): which features write into a body made before them** (lead 11:00: every such place into the ticket). .p1.sh and .probe.patch in core-sess: bodies' BRep text before and after every feature of every document, less the "checked" flags; "WRITES" lines by feature type, files in ymini2 core-keep/wr/w. Read so far in the C++: reface_on, reface_on_unchecked, op_merge_on_surfaces copy first (safe); to look at if the probe names them: blend_direct.cpp:2338, features.cpp:14949, boolean.cpp:16237, common.cpp:2975 (ShapeFix_Shape), OCCT's own builders.
-3. **core-a1 (ymini, starts after core-w1): .a1.sh** builds b = main, s = session fix, v = rail fix too, d = v with a log of both ways' times and reasons (NOSHAPE_TWEAK_DEBUG, .d.patch), parity tests for b, s, v, all in core-keep/ss; then the c2-housing-draft repro with b (must be an Error), s and v (Ok, 40 faces, 1291.254).
-4. **core-c1 (spark, after core-w2-spark): the swallowed chamfer's test** with the other Move face tests.
+## Now running (12-26 11:26; logs in /root/core-scratch/p47, units core-<name>; none had started by then)
+1. **Windows CI fix: f8d3d46d QUEUED 11:13** from worktree core-wintest (needed by 12:15). ymini, moves alone: tweak 40 x 40 holes 126 ms, offset 12 x 12 165 ms; a 50 ms budget still stops both (three steps of Windows' clock). Spark 420 and 383 ms. When landed: remove the worktree and its host copies.
+2. **p1 (ymini2): which features write into a body made before them**, over all documents (first run failed on a type name, fixed). Files in ymini2 core-keep/wr/w.
+3. **o1 (spark, .o1.sh in core-sess): the same question for each kernel operation**, test features::no_operation_writes_into_the_part_it_starts_from (about 45 operations on three parts; "WRITES"/"SEEN" lines). Never compiled yet.
+4. **a1 (ymini): .a1.sh** builds b = main, s = session fix, v = rail fix too, d = v with a log of both ways' reasons, in core-keep/ss, then the c2-housing-draft repro (b Error; s, v Ok, 40 faces, 1291.254). **y1 follows it by itself:** parity b/s/v, shapes b-s and s-v, times b-v.
+5. **c1 (spark): the swallowed chamfer's test. e1 follows it:** the pedal's test (below). (An old e1.log says "E1 DONE" until the new run writes it.)
+
+## Operations that write into the part they start from (lead: list them in MOVE-FACE-SESSION)
+- Read in the C++: Move face and Delete face (fixed by d2a795fea4). **Handed to OCCT's offset without a copy: op_offset_faces, op_offset_shape (Offset surface), Thicken of a closed surface: now on `OwnCopy`**, WIP c267b1862c in parked/core-sess, g++-13 clean, not run. Already on a copy: Shell, Draft, Thicken to one side and of angled sheets, reface_on, merge_on_surfaces. Not known: Booleans without NonDestructive (split, split_on, section, enclose, imprint), BRepFeat's rib and split, sewing: o1 and p1 tell.
+- It becomes a land of its own after the two of core-sess (o1's result first, then parity, shapes, times).
 
 ## Move face
 - **On main since 11:02 as 7fd7f7a8 (= 848eac7f); qa: all four of the lead's rules hold.** scissor-lift 404ddb's Move face 2 at 10.2 s (main before 5.0 s) is accepted for this cut only.
@@ -28,7 +33,7 @@ Rulings: docs/DECISIONS.md. Ids: /root/lead-scratch/roster.md only. History: doc
 ## Extrude 51 and the pedal: origin/parked/core-e51 (worktree removed 11:00, its scripts in core-scratch/e51tree)
 - cedb418673 is the slit fix with its two tests (from parked/core-mface; a WIP title to reword). Before: 173 faces and 506 edges for live's 257 and 758, 42 teeth without one lens-shaped notch each; skasm's sketch slip or too much merging.
 - **Unit core-e1 is over without a result:** I ended its parity_assemblies run at 09:56 to free ymini. The CLI and test binary are built in ymini agents/core-e51/target; run the rest of .e1.sh again (its last line, a wait loop on core-keep/mg/hold, can go).
-- **Pedal: waits for live** (relay file, 08:5x, "which face a two distances chamfer measures Distance 1 on"). At one of Chamfer 3's two edges we measure on the end face of Extrude 40, live on its side. Two edges of one document don't give the rule. `Bodies::merged_into` is in parked/core-mface fec4a0278b (take out NOSHAPE_DIST_DEBUG); 1a343ef4e7's NOSHAPE_SLIT_DEBUG print isn't needed.
+- **Pedal: live answered (relay file 10:16 to 10:49).** For one edge alone our order (`face_order_in`) fits all three drawings if a face merged of two extrudes counts as the older one's: key = the least over the face's name and `Bodies::merged_into` (parked/core-mface fec4a0278b, without NOSHAPE_DIST_DEBUG). A chain takes one side throughout, that of its x 0 edge, which was also the first picked; hm1226-chmerge-c (L4) tells which of the two it is. Test distance_one_on_faces_merged_of_two_extrudes in parked/core-swallow cc9d6407c4 (its own land), run e1.
 - **Touch the edited files before each rb.sh run.**
 
 ## INFENTO-1DC32B-PARTS (the ticket has it all)
@@ -38,7 +43,7 @@ Rulings: docs/DECISIONS.md. Ids: /root/lead-scratch/roster.md only. History: doc
 - Scripts: core-scratch/wtfiles/mface, on spark in ~/tmp/core/mfcli (infento.noshape, live-steps.json; two.py compares two CLIs feature by feature).
 
 ## core-jumps in short (parked/core-jumps, base 91227a50f7)
-- core-n2's picks are in (p47/n2.log): two halves, 11 and 25 differ, 8 and 15 Ok before and not now, by name bracket03-mattie, c2-housing-draft, c2-opt-sweep-lock-direction, c2-body-draft-naming, c2-opt-fillet-partial-asym-smooth...; a HANG for an Error on c2-config-parts-nuts (0.0304, -0.0493, 2.0303). To compare with the 23 known ones.
+- core-n2's picks (core-scratch/jmp/n2): the picks that were Ok and aren't now are exactly the 22 known ones. **Open: c2-config-parts-nuts (0.0304, -0.0493, 2.0303) still takes 48.6 s to its Error (main 0.5 s)**, most of it in OCCT's edge-face intersections (jmp/nuts-v.err, older profile): must be seconds before the land.
 - n1.log: kernel suite three times and the work count's test pass, the tube's too.
 - **Picks (4,156): 22 were Ok and are refused; in every one main leaves at least one picked edge sharp** (named with their neighbours in core-scratch/jmp/w.txt, all among the 23 of the night; c2-config-parts-linear-rail's builds now). **To do: list them in ticket FILLET-FACE-LOST-EDGE, on this branch.**
 - **c2-config-parts-nuts, face (0.0304, -0.0493, 2.0303) with propagation, was no hang but 66 s to its error (main 1.7 s)**: one edge-face pair along a thread takes up to a second and counted as one step. New commit: a cut's free-form edges on free-form faces are charged 1500 steps per span of the face (`free_form_spans`, boolean.cpp); the bad cuts have 860 to 6600 spans, those that came out 176 at most. Compiles with g++-13, **not run yet**: n2.log has its time, the slow refusals and all picks. A pick that n1 had Ok (core-scratch/jmp/pm0.json, pm1.json) and n2 refuses means the charge is too high.
