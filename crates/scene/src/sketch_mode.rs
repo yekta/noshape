@@ -32593,17 +32593,17 @@ mod tests {
     /// the chain's start woken (the replay's walk), its vertical alignment runs along the edge: dropped, the same two.
     #[test]
     fn a_chain_closing_level_onto_a_model_edge_is_horizontal() {
-        for (under_px, wake_start) in [(3.0, false), (0.0, true)] {
-            chain_closing_onto_a_model_edge(under_px, wake_start);
+        for (under_px, wake_start, short) in [(3.0, false, false), (0.0, true, true), (0.0, true, false), (3.0, true, false), (0.0, false, false)] {
+            chain_closing_onto_a_model_edge(under_px, wake_start, short);
         }
     }
 
-    fn chain_closing_onto_a_model_edge(under_px: f64, wake_start: bool) {
+    fn chain_closing_onto_a_model_edge(under_px: f64, wake_start: bool, short: bool) {
         let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
         let edge = noshape_model::reference::Reference::SketchEntity { sketch: FeatureId(9), entity: 3 };
         let (mut ed, mut d) = editor(Tool::Line);
-        // (Woken, the sketch's own copy of the edge stops short of the end: only the model's edge is under it there.)
-        let used = d.sketch.add_line(mm(30.0, -20.0), mm(30.0, if wake_start { -2.0 } else { 20.0 }));
+        // (Short, the sketch's own copy of the edge stops before the end: only the model's edge is under it there.)
+        let used = d.sketch.add_line(mm(30.0, -20.0), mm(30.0, if short { -2.0 } else { 20.0 }));
         d.sketch.entity_mut(used).unwrap().external = true;
         let on_edge = |ed: &mut SketchEditor, d: &mut SketchData, at: DVec2| {
             ed.pointer_move(d, at, false, false);
@@ -32626,7 +32626,7 @@ mod tests {
         let level = kinds.iter().filter(|k| matches!(k, ConstraintKind::Horizontal { .. })).count();
         let on_edge = kinds.iter().filter(|k| matches!(k, ConstraintKind::Coincident { b, .. } if *b == used)).count();
         let upright = kinds.iter().filter(|k| matches!(k, ConstraintKind::Vertical { .. })).count();
-        assert_eq!((level, on_edge, upright), (1, 2, 1), "{under_px} px under, start woken {wake_start}: {kinds:?}");
+        assert_eq!((level, on_edge, upright), (1, 2, 1), "{under_px} px under, start woken {wake_start}, short {short}: {kinds:?}");
     }
 
     /// Live sketch-rect-zero-size-click s3-s6: Corner rectangle clicked twice at (0, 0), then at (30, 20): the zero-size
