@@ -313,8 +313,11 @@ struct ScopedWork
   WorkBudget        w;
   WorkBudget* const outer;
   const int         pairs;
-  explicit ScopedWork(uint64_t limit, bool all_threads = false) : outer(t_work), pairs(noshape_bop_set_pairs_parallel_here(0))
+  // (`pairs_too`: the pairs stay as they were, on the pool, their steps counted there.)
+  explicit ScopedWork(uint64_t limit, bool all_threads = false, bool pairs_too = false) : outer(t_work), pairs(noshape_bop_set_pairs_parallel_here(0))
   {
+    if (pairs_too)
+      noshape_bop_set_pairs_parallel_here(pairs);
     w.limit       = limit;
     w.all_threads = all_threads;
     t_work        = &w;
