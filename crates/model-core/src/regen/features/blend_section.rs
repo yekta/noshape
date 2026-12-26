@@ -944,7 +944,8 @@ fn reached(part: &Shape, tools: Vec<NamedShape>, chain: &[ChainEdge], scale: f64
         if !away.iter().any(|b| b.min.cmplt(hi).all() && lo.cmplt(b.max).all()) {
             continue;
         }
-        let Ok(rest) = k::cut(&t.shape, part) else { continue };
+        // (Bounded as the tools' own cuts, but not off their steps: c2-config-parts-nuts's along its thread took 37 s to fail.)
+        let (Ok(rest), _) = k::with_work_counted("fillet.reached", TOOL_WORK, || k::cut(&t.shape, part)) else { continue };
         let pieces = rest.shape.solids();
         if pieces.len() < 2 {
             continue;
