@@ -1,10 +1,28 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-26 15:17 UTC. Read docs/DECISIONS.md first; history (all states until 12-26 07:30) is in docs/handoff/archive/skasm.md.
+Updated 2026-12-26 15:26 UTC. Read docs/DECISIONS.md first; history (all states until 12-26 07:30) is in docs/handoff/archive/skasm.md.
 
 ## Now
 
-- **State at 15:17, newer than everything below:**
+- **State at 15:26, newer than everything below (which holds where this doesn't say otherwise):**
+  - **P1 (eb2013f8)** is in a land check (batch of 15:19).
+  - **b12 = agent/skasm-b12, 1e6b20a5ec, on top of P1:** the chamfer drag (2a0c1ccafe) is out, in b13 now; DIM-INSIDE-OUTLINE is in with its test (inside,
+    outside, both orders, level, upright, slanted, a side already dimensioned). Not compiled yet. Its run waits in ymini's queue: unit skasm-y26,
+    /root/tmp/skasm/y26.txt, results skasm-keep/v26: all touched crates, clippy, the 667 takes with Dimension or a drag (b12f/y26.lst, 403 with a drag, all
+    chamfer and corner ones among them), sc183-chamfer-drag three times. Then: copy v26/out here, `cv.py v24n` and v20; expected worse only the two slowcreep takes;
+    bk471-hole-fillet, -shell-pattern, -drawing-view, -drawing-probe s139 differ on purpose. Green: rebase on main, land.sh in a unit by 23:00.
+    ymini's agents/skasm-next (48 GB) is that run's copy: delete it when b12 is on main.
+  - **b13 = agent/skasm-b13 (in skasm-next), split, one fix per commit, on b12:** trimmed line's Symmetric, edge-on plane, chamfer drag (must be narrowed to free lines
+    first: sc183 s39), value's press 10.8 px, tile's 20 pixels, a constraint tool's unseen copy pruned, middle with no tool, a tool pressed with no plane
+    takes the keyboard from the Sketch plane field (edgecoin s213 and seven more), arcs reading 0.000 mm list Min before Max. None compiled but the first two.
+    Unit skasm-et (vibe2, old tree without the pruning: "picked before" on the arc must fail there), then skasm-b13a runs the quick tests (b13a.txt).
+  - **Parallel partner, an exception (live2 15:14, hm1226-tie-parfree):** partner left or right of the pulled line: the pulled line's end far from it: partner stays, the
+    line slides level; the near end: the partner keeps its FAR end. live2's guess: the point nearest the pulled end gives way (the line's own other
+    end or one of the partner's). The take that decides comes next. Code: sketch/src/drag_hold.rs `leave_unturned_lines` and `square_shapes`. b13.
+  - hm1226-secondend's scenarios are ready, its live takes not recorded yet.
+  - psui: edgemid-face s109 matches (the comparison read EDGE for a Point), `at_edge_midpoint` stays. edgecoin s206 left open: two edges one behind the
+    other from above, live takes the lower one (z 0) in all 12 clicks, ours the upper one for the arc with the Midpoint tool (P3, same place seen from above).
+- **State at 15:17:**
   - **P1 (eb2013f8) is still queued.** Round 2 on spark as below.
   - **b12's full run (y24, ymini) is done, 15:13, crates green, one take worse:** UI suite, sketch, scene, app-core, assembly, model-data, assembly-ui, ops 0 failed; clippy 0;
     2,003 of 2,003 takes played. Against v20 (cv.py v20 v24n): the only takes worse are hm1225-slowcreep t1
