@@ -1,0 +1,48 @@
+noshape (patch 0053): the mesh of a face beside a much smaller one has a fixed limit, and noshape's kernel can stop its
+refinement. Each large triangle near the small face could double the mesh, one after the other: a Shell of a nut kept
+13 GB for one pair of faces (SHELL-NUTS-MEMORY).
+--- a/src/ModelingAlgorithms/TKGeomAlgo/IntPolyh/IntPolyh_Triangle.cxx
++++ b/src/ModelingAlgorithms/TKGeomAlgo/IntPolyh/IntPolyh_Triangle.cxx
+@@ -15,8 +15,24 @@
+ // commercial license or contractual agreement.
+ 
+ #include <IntPolyh_Triangle.hxx>
++#include <Standard_Failure.hxx>
+ 
++#include <algorithm>
+ #include <cstdio>
++
++// noshape: whether the caller's budget or cancel says stop (defined in noshape's kernel, boolean.cpp).
++extern "C" int noshape_should_break();
++#if defined(__GNUC__)
++extern "C" __attribute__((weak)) int noshape_should_break()
++{
++  return 0;
++}
++#endif
++
++// noshape: the most triangles of a face's mesh that are refined further. The bound below is twice what the mesh has
++// and holds for one triangle: beside a small or flat face each large triangle in turn doubled the mesh (a Shell of a
++// nut: 13 GB in one pair of faces).
++static constexpr int THE_MOST_TRIANGLES = 1000000;
+ #define MyTolerance 10.0e-7
+ #define MyConfusionPrecision 10.0e-12
+ #define SquareMyConfusionPrecision 10.0e-24
+@@ -565,12 +581,16 @@
+   // Criteria to stop splitting - double of the initial number of triangles,
+   // i.e. allow each triangle to be split at least once. Add a constant
+   // to allow the splits of triangles to be checked.
+-  const int MaxNbTT = 2 * FinTTInit + 1000;
++  const int MaxNbTT = FinTTInit < THE_MOST_TRIANGLES / 2 ? std::min(2 * FinTTInit + 1000, THE_MOST_TRIANGLES) : THE_MOST_TRIANGLES;
+   // Split the current triangle
+   MiddleRefinement(theTriangleNumber, theSurface, TPoints, TTriangles, TEdges);
+   // Refine the new triangles
+   for (int i = FinTTInit; i < TTriangles.NbItems() && i < MaxNbTT; ++i)
+   {
++    if (i % 1024 == 0 && noshape_should_break() != 0)
++    {
++      throw Standard_Failure("noshape: stopped");
++    }
+     IntPolyh_Triangle& aTriangle = TTriangles[i];
+     if (theBox.IsOut(aTriangle.BoundingBox(TPoints)))
+     {

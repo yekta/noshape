@@ -21,6 +21,13 @@
 #include <Geom_BSplineCurve.hxx>
 #include <Geom_TrimmedCurve.hxx>
 #include <IntPatch_Intersection.hxx>
+#include <IntPolyh_Couple.hxx>
+#include <IntPolyh_Edge.hxx>
+#include <IntPolyh_MaillageAffinage.hxx>
+#include <IntPolyh_Point.hxx>
+#include <IntPolyh_SectionLine.hxx>
+#include <IntPolyh_StartPoint.hxx>
+#include <IntPolyh_Triangle.hxx>
 #include <mutex>
 #include <thread>
 #include <map>
@@ -3636,6 +3643,42 @@ void crash_inside_kernel(uint8_t kind)
       built = cut.IsDone() && !cut.Shape().IsNull();
     });
     fail_op("budgets " + std::to_string(first) + " " + std::to_string(second) + (held < 4096 ? ", in time" : ", too late") + (built ? ", then built" : ", then nothing"));
+  }
+  else if (kind == 26)
+  {
+    // A roof beside a thin flat face through its ridge: each of the ridge's large triangles in turn may double the
+    // roof's mesh (5.2 million triangles without a limit). Then the same with hardly any time.
+    NCollection_Array2<gp_Pnt> poles(1, 3, 1, 2);
+    for (int k = 1; k <= 2; ++k)
+    {
+      const double z = k == 1 ? -100 : 100;
+      poles(1, k)    = gp_Pnt(0, -100, z);
+      poles(2, k)    = gp_Pnt(100, 0, z);
+      poles(3, k)    = gp_Pnt(0, 100, z);
+    }
+    NCollection_Array1<double> uk(1, 3), vk(1, 2);
+    NCollection_Array1<int>    um(1, 3), vm(1, 2);
+    uk(1) = 0, uk(2) = 0.47, uk(3) = 1, vk(1) = 0, vk(2) = 1;
+    um(1) = 2, um(2) = 1, um(3) = 2, vm(1) = 2, vm(2) = 2;
+    const occ::handle<Geom_Surface>      roof(new Geom_BSplineSurface(poles, uk, vk, um, vm, 1, 1));
+    const occ::handle<Geom_Surface>      flat(new Geom_Plane(gp_Ax3(gp_Pnt(100, 0, 0), gp_Dir(0, 1, 0), gp_Dir(0, 0, 1))));
+    const occ::handle<Adaptor3d_Surface> f1(new GeomAdaptor_Surface(roof, 0, 1, 0, 1));
+    const occ::handle<Adaptor3d_Surface> f2(new GeomAdaptor_Surface(flat, -90, 90, -90, 90));
+    const auto mesh = [&] {
+      IntPolyh_MaillageAffinage both(f1, 6, 200, f2, 150, 150, 0);
+      both.FillArrayOfPnt(1);
+      both.FillArrayOfPnt(2);
+      both.CommonBox();
+      both.FillArrayOfTriangles(1);
+      both.FillArrayOfTriangles(2);
+      both.FillArrayOfEdges(1);
+      both.FillArrayOfEdges(2);
+      both.TrianglesDeflectionsRefinementBSB();
+      return both.GetArrayOfTriangles(1).NbItems();
+    };
+    const int triangles = mesh();
+    const int reason    = run_budgeted(0.02, [&] { mesh(); });
+    fail_op("mesh " + std::to_string(triangles) + ", then stopped " + std::to_string(reason));
   }
 #ifdef __linux__
   else if (kind == 5)

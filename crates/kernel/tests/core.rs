@@ -670,6 +670,16 @@ fn a_time_limited_operation_ends_when_it_fills_the_memory() {
     assert!(e.contains("budgets 1 0, in time, then built"), "{e}");
 }
 
+/// SHELL-NUTS-MEMORY: the mesh of a face beside a much smaller flat one has a fixed limit, and a budget ends it on the
+/// way (patch 0053).
+#[test]
+fn a_faces_mesh_beside_a_thin_one_has_a_limit() {
+    let e = crash_inside_kernel(26).unwrap_err().to_string();
+    let triangles: usize = e.split("mesh ").nth(1).and_then(|r| r.split(',').next()).unwrap().parse().unwrap();
+    assert!((100_000..1_100_000).contains(&triangles), "{e}");
+    assert!(e.contains("then stopped 1"), "{e}");
+}
+
 /// SHELL-ENDLESS-ISO-CHECK: an endless loop on a pool's worker, whose launcher
 /// waits for it without using any CPU, ends with the budget too.
 #[cfg(target_os = "linux")]
