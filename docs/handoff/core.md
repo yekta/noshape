@@ -2,22 +2,22 @@
 
 Rulings: docs/DECISIONS.md. Ids: /root/lead-scratch/roster.md only. History: docs/handoff/archive/core.md and this file's git log.
 
-## Now running (12-26 11:36; logs in /root/core-scratch/p47, units core-<name>; none had started its build by then)
-1. **Windows CI fix f8d3d46d: in the land queue's batch since 11:34** (worktree core-wintest; needed by 12:15). When landed remove the worktree and its host copies.
-2. **p1 (ymini2): which features write into a body made before them**, over all documents. Files in ymini2 core-keep/wr/w.
-3. **o1 (spark, .o1.sh in core-sess): the same for about 45 kernel operations**, with the fix and then (features.cpp patched back by .c3.patch) without it: "WRITES"/"SEEN" lines. The first run failed to compile (remove_strip_faces), fixed.
-4. **a1 (ymini): .a1.sh** builds b = main, s = session fix, v = rail fix too, d = v with a log of both ways' reasons, in core-keep/ss, then the c2-housing-draft repro (b Error; s, v Ok, 40 faces, 1291.254). **y1 follows it by itself:** parity b/s/v, shapes b-s and s-v, times b-v.
-5. **c1 (spark): the swallowed chamfer's test with the other Move face tests, and the pedal's distance_one test on the OLD code** (synced before 255c6ae3b2: it must name the wrong edges). The first run failed in the test itself (an edge's centroid isn't its middle), fixed; the other 97 passed. Then run it again with 255c6ae3b2.
-- y1.log ends in an old "Y1 DONE" until the new run writes it.
+## Now running (12-26 12:15; logs in /root/core-scratch/p47, units core-<name>; restart a waiter with wait.sh <unit> <log>)
+- **The Macs take only qa's jobs until about 14:20; mine come back by themselves.** ymini: y1 (parity, shapes, times: b main, s session fix, v rail fix; y1.log holds an old run's end until it starts), then q1 (qa's 844 Move faces with CLI ss/d, which tells both ways' reasons and times; results core-keep/ss/d/play-*.json).
+- ymini2: p2 = first eight slow Move faces alone in turns, v0.4.116 against v0.4.117 (screws (0.0003, -0.0324, -4.1122) first; limit 5 s: tell qa and the lead if slower than v0.4.116), then the write check with the texts compared by meaning (.cmpwr.py; list in core-keep/wr2/w/cmp.txt). Then n3 (core-jumps on main: tests, CLIs, the nuts pick) and n4 (all fillet picks).
+- spark, behind qa: c1 (swallowed chamfer; distance_one still on the code before the pedal fix, so it must name the wrong edges) and o1 (the write test in six parts of 110 s at most, each its own ticket; on 0e25ab4c1b).
 
-## Found 11:36
-- **core-jumps, nuts' 48.6 s: cause found.** Recorded cuts (core-scratch/jmp/rec-n): `reached` (blend_section.rs, 74601fa990) cuts the tool by the part with no bound: 37.0 and 17.3 s, both fail. Fix: /root/core-scratch/jmp/reached.patch (its own bound of TOOL_WORK, not off the tools' steps); not applied or built. Apply it when a worktree is free, then all picks again.
-- **Pedal: written, not built: 255c6ae3b2 in core-swallow**: a face merged of two features' faces counts as the older one's (`merged_into`, `keys` in `distance_one_faces`). Its own land with the test cc9d6407c4. The chain's rule waits for live2's hm1226-chmerge-c.
-- **Move face's speed:** the plays of 10:48 hold no reasons; play2.py with d does. Rule to test on them: start the second way only where one of the first one's tweaks failed or moved the wrong volume by itself. c2-config-parts-screws (0.0003, -0.0324, -4.1122) 1 mm took 28.6 s to its Error in that loaded play: time it alone against v0.4.116, the limit is 5 s.
+## For the 05:00 cut of 12-27, queued by 23:00 (each from its own branch point, in this order)
+1. d2a795fea4 session fix. a1 proved it on ymini: c2-housing-draft's second Move face is an Error on main and Ok with it, 40 faces, 1291.254 mm3, as in a fresh session. Waits for y1.
+2. 2c7d23ea36 rail fix (sha to lead and qa). Waits for y1.
+3. The copies for Offset face, Offset surface, Thicken: c267b1862c + f7677e75b6 + 0e25ab4c1b, to squash. Not run yet: o1, then parity, shapes, times. g++-13 compiled.
+4. Swallowed chamfer e982fef01c (parked/core-swallow). Not green yet: c1, then core-segv-1226's slanted plane, mfblock.py cham, parity, shapes, times.
+Not for that cut: 6134e8ada2 (pedal, not built), 03a04fe7bd (sections and Enclose, needs bool's gate, not run), 9584de4fb5 (Extrude 51's slits, parked/core-e51, needs .e1.sh on a Mac), core-jumps 607a87ac7f.
 
-## Operations that write into the part they start from (lead: list them in MOVE-FACE-SESSION)
-- Read in the C++: Move face and Delete face (fixed by d2a795fea4). **Handed to OCCT's offset without a copy: op_offset_faces, op_offset_shape (Offset surface), Thicken of a closed surface: now on `OwnCopy`**, WIP c267b1862c + f7677e75b6 in parked/core-sess, g++-13 clean, not run. Already on a copy: Shell, Draft, Thicken to one side and of angled sheets, reface_on, merge_on_surfaces. Not known: Booleans without NonDestructive (split, split_on, section, enclose, imprint), BRepFeat's rib and split, sewing: o1 and p1 tell.
-- It becomes a land of its own after the two of core-sess (o1's result first, then parity, shapes, times).
+## Operations that write into the part they start from
+p1 on 195 documents, 260 writes: 66 only a flag (harmless), 17 real without added curves, 177 where the text got longer: curves on faces added, whether tolerances changed too isn't known until p2.
+- Real: tolerances raised by Fill (c2-genesis-trunk-hanger, c2-surf-intro-fill), Split part (c2-hunting-knife, c2-surf-workshop-britatap), Unfold (c2-cov-sm-unfold-refold), Fillet (c2-impeller-loft Fillet Bohrung), a sketch (four c2-surf-intro-*); edge ranges in the last digits by extrude and sweep (c2-impeller-loft, cli-suppress-stall, c2-config-parts-nuts); a line made a B-spline by Mirror 1 of c2-genesis-trunk-hanger. Causes of Fill, Split, Unfold, Fillet, Mirror, the ranges: not found.
+- Found by reading: Thicken's simple offset puts its walls' curves on the sheet's own edges (BRepOffset_MakeSimpleOffset.cxx:631), fixed in 0e25ab4c1b; section_plane (likely the four sketches), section caps, the section by a plane at boolean.cpp:17190 and Enclose run without NonDestructive, fixed in 03a04fe7bd. Extrude, Loft, Sweep of a part's face build on its edges, so likely add curves there; the fuse at boolean.cpp:10887 and four Defeaturings in features.cpp aren't checked.
 
 ## Move face
 - **On main since 11:02 as 7fd7f7a8 (= 848eac7f); qa: all four of the lead's rules hold.** scissor-lift 404ddb's Move face 2 at 10.2 s (main before 5.0 s) is accepted for this cut only.
@@ -48,7 +48,7 @@ Rulings: docs/DECISIONS.md. Ids: /root/lead-scratch/roster.md only. History: doc
 - Also seen: scissor-lift 404ddb's Fillet 2 has 22 faces and 27 edges, live 23 and 32.
 - Scripts: core-scratch/wtfiles/mface, on spark in ~/tmp/core/mfcli (infento.noshape, live-steps.json; two.py compares two CLIs feature by feature).
 
-## core-jumps in short (parked/core-jumps, base 91227a50f7)
+## core-jumps in short (parked/core-jumps 607a87ac7f, on main since 11:58 with the nuts fix: `reached`'s cut bounded)
 - core-n2's picks (core-scratch/jmp/n2): the picks that were Ok and aren't now are exactly the 22 known ones. **Open: c2-config-parts-nuts (0.0304, -0.0493, 2.0303) still takes 48.6 s to its Error (main 0.5 s)**, most of it in OCCT's edge-face intersections (jmp/nuts-v.err, older profile): must be seconds before the land.
 - n1.log: kernel suite three times and the work count's test pass, the tube's too.
 - **Picks (4,156): 22 were Ok and are refused; in every one main leaves at least one picked edge sharp** (named with their neighbours in core-scratch/jmp/w.txt, all among the 23 of the night; c2-config-parts-linear-rail's builds now). **To do: list them in ticket FILLET-FACE-LOST-EDGE, on this branch.**
