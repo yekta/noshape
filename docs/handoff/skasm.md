@@ -1,6 +1,6 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-26 13:23 UTC. Read docs/DECISIONS.md first; history (all states until 12-26 07:30) is in docs/handoff/archive/skasm.md.
+Updated 2026-12-26 13:38 UTC. Read docs/DECISIONS.md first; history (all states until 12-26 07:30) is in docs/handoff/archive/skasm.md.
 
 ## Now
 
@@ -9,6 +9,9 @@ Updated 2026-12-26 13:23 UTC. Read docs/DECISIONS.md first; history (all states 
   - Proven in the UI test (stall test fails without the event times), and in b12's full run on ymini2. Missing: holdstart t2 and slowplane t1 in the app with and without (skasm-p1sr). When it shows s124 and s208 selecting, s138, s222 and s306 lost: `tools/tiers/land.sh` from skasm-exact in a unit.
   - The lead (13:28) also wants a value dragged slowly without a hold to keep its next click: asked of live2 (13:31, hm1226-valueslow). It should be green before 20:00.
   - hm1225-slowcreep t1 s94 and t2 s211 differ from one of live's two takes each, where live's takes differ from each other (5 to 8 px at half a second).
+- **Lead 13:40, in force:** "your P1 goes first everywhere: spark 1618687 and 1620193 right after qa's mustA (about 14:25), ymini2 26372 as the next job. From qa's mustA, not new (v0.4.116's solver does the same on all 28 pulls): in tieend t1/t2 and unturned2 t1, when a line is pulled, a partner tied to it only by Parallel or Perpendicular turns about the wrong end, or turns where live leaves it alone. qa files the ticket; it is P1 for b12 after the lost click, since pulling lines is everyday work."
+  - The app for the two spark tickets still has to be built (build queue 1798291816607304161.1631825, last of seven at 13:34): if a ticket says "no app", queue it again (`~/tmp/skasm/p1t.sh`).
+  - The pulled line: b12 already holds five commits on just this (5cd53d569a, ec3e975bd8, def0f2876b, fe8ea75e9f, fb030dc4b9 before the rebase; hm1225-unturned, tieend). qa's mustA played main, without them. **First step: compare tieend t1, t2 and unturned2 t1 in b12's run (v23n.res, then y24) with live;** only what still differs there needs new work.
 - **The rest of b12 (queue by 23:00):** agent/skasm-b12, worktree skasm-next, on top of agent/skasm-p1, one commit per fix. Scene 713, sketch 287 and 79 green. Rebase it once P1 is on main. New since 13:06:
   0. **NOT READY: p5 (vibe2, 13:36, v5n.res, 218 takes) shows two faults, fix them first:**
      - **bd791ce100's rule in inference.rs (`ctx.start_aligned && starts_on(w)`) is wrong:** six takes that matched further now get PERPENDICULAR for live's VERTICAL (hm1218-arcs t1, t2 s61, hm1218-arcs-sk t1, t2 s61, hm1223-arcsdrag t1, t2 s57). One take (sk28 s24) wants Perpendicular. Find what tells them apart, or take the rule out; the commit's player part (whole pixels) stays.
