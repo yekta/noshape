@@ -130,6 +130,11 @@ pub fn list_item<E: Styled>(row: E) -> E {
     row_inside(row, t().row.side)
 }
 
+/// A user's name in a row or title of a fixed height: ends in "…" where the room does, never on a second line. Classic keeps it as it came.
+pub fn one_line<E: Styled>(name: E) -> E {
+    if floating() { name.min_w_0().truncate() } else { name }
+}
+
 /// A line of a menu made by hand, in the box of [`page_menu`] or [`menu_frame`]: as high as every menu's items.
 pub fn menu_row<E: Styled>(mut row: E) -> E {
     if !floating() {

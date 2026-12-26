@@ -3189,7 +3189,7 @@ impl StartView {
                 div().id(("crumb", i)).map(|d| {
                     let name = folder_label(&c);
                     crate::ui_script::mark(d, move || format!("crumb:{name}"))
-                }).child(folder_label(&c)).tooltip(crate::ui::user_tooltip(folder_label(&c))).when(i < last, |d| {
+                }).child(folder_label(&c)).when(noshape_ui::floating(), |d| d.min_w_0().truncate()).tooltip(crate::ui::user_tooltip(folder_label(&c))).when(i < last, |d| {
                     d.font_weight(FontWeight::NORMAL)
                         .text_color(crate::theme::rgba(noshape_ui::t().start.quiet))
                         .cursor_pointer()
