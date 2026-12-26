@@ -2,21 +2,64 @@
 
 # Themes of your own
 
-Preferences > Theming chooses the look: New, Classic, or a theme of your own. A theme is a text file ending in `.toml` in the folder
-`themes` of Noshape's settings folder; "Open the themes folder" on that page shows it. It appears in the list by its `name`.
+A theme is a text file that says which colours, corners, sizes, fonts and shadows Noshape draws with. Two finished ones, *Sand* and
+*Midnight*, stand below to start from.
+
+## Make one
+
+1. In Preferences > Theming click "Open the folder for your own themes". While the folder is empty, Noshape puts three files there:
+   `my-theme.toml`, a short one to fill in, and the finished `sand.toml` and `midnight.toml`.
+2. Copy one, or change it in place, with any text editor. The file's name must end in `.toml`; the list shows its `name`.
+3. Choose it in the same page's list and press "Save theme". Every open window shows it at once.
+4. Go on editing: each time you save the file, the open app changes with it.
+
+The smallest theme is three lines:
+
+```toml
+extends = "dark"
+[accent]
+fill = "#e0a03a"
+```
+
+## What to change first
+
+- **One colour**: `accent.fill` is the colour of what is on or chosen; `accent.soft`, `accent.outline` and `accent.text` are its light
+  ground, its line and its text. `state.selected`, `border.focus`, `text.link` and `icon.accent` have the same blue from the palette:
+  name them too, as Sand does.
+- **The whole mood**: the greys of the palette. Panels, lines, texts and icons all refer to them, so eleven lines change every screen.
+- **Corners**: the five steps `radius.xs` to `radius.xl`. Whatever wraps a rounded shape gets its corner and the room around it.
+- **Text**: `font.ui`, `font.mono` and the steps of `font.size`.
+- **How roomy it is**: `size.md` is every button, field, menu item and row, `size.sm` the small ones; `space` is the room between them.
+- **The 3D view**: `view3d.background`, `view3d.highlight` (hovered and selected), `view3d.sketch`, `view3d.plane`, `view3d.light`.
+- **One screen only**: the sections further down, such as `menu`, `form` (the dialogs of features), `shell` (toolbar, tabs, side bars),
+  `start` (the Documents page) or `dimension`. Name these last: they refer to the keys above and follow them.
+
+## How values are written
 
 - `extends = "light"` or `extends = "dark"` says which look it changes. Name only what you change; the rest stays, and follows: what
   refers to a colour you changed changes with it. A theme may also extend another file in the folder, by its name without `.toml`.
-- Saving the file changes the open app at once. A mistake is reported with its line and key, and the last good look stays.
 - **Colours** are `"#rrggbb"`, or another key's name (`"accent.fill"`, `"grey.200"` of the palette), with an opacity after a slash:
   `"accent.fill / 40%"`.
 - **Numbers** are points (at 200 % two pixels each), or a sum of keys and numbers: `"radius.md + 4"`. They can't be negative; text is 6 to 64,
   a weight 100 to 900, an opacity 0 to 1.
 - **Shadows** are lists of layers: `[{ y = 1, blur = 2, color = "black / 8%" }]`, each with `x`, `y`, `blur`, `spread` and `color`. `[]` is none.
 - **Fonts** are lists of families, `["Inter"]`: the first one that is installed counts.
+- A key is written with its section in front, `accent.fill = "#2f7d6b"` at the top of the file, or under a line `[accent]` without it.
 - Pick distances, hover delays and where a drag starts are behaviour, not look: no theme changes them.
 
-An example:
+## When something is wrong
+
+- A mistake never closes the app: the last good look stays, and the page and the bell say which file, line and key, as in
+  `my-theme.toml:7: text.primary: there is no "blu" to refer to`.
+- A key that doesn't exist is a mistake as well, with the nearest one there is as a guess.
+- Text should stand out from its ground at least 4.5 to 1, icons and lines that say something 3 to 1. Sand and Midnight keep to that;
+  Noshape doesn't stop a theme that doesn't.
+- `NOSHAPE_THEME`, when it is set, wins over the choice in Preferences.
+- Agents choose a theme with the op `ui_preferences` and `{"look": "sand.toml"}`; its reply lists the themes and what is wrong with them.
+
+## A file to start from
+
+`my-theme.toml`:
 
 ```toml
 # A theme of your own: name only what you change, everything else stays as in the theme it extends.
@@ -38,6 +81,127 @@ lg = 12
 # The first font that is installed counts.
 #[font]
 #ui = ["Inter"]
+```
+
+## Sand, a finished light theme
+
+`sand.toml`:
+
+```toml
+# Sand: a light theme with warm greys and a teal accent. Finished: use it as it is, or change it.
+# It names three things: the greys everything is made of, the accent, and where the accent marks what is chosen.
+name = "Sand"
+extends = "light"
+
+# The greys of Light under their own names, warmer. Panels, lines, texts and icons refer to them and follow.
+[palette]
+white = "#fffdf9"
+grey.50 = "#faf7f1"
+grey.100 = "#f4f0e8"
+grey.150 = "#ece6db"
+grey.200 = "#e2dbcd"
+grey.300 = "#d2c9b8"
+grey.500 = "#857d6f"
+grey.600 = "#686153"
+grey.700 = "#524c41"
+grey.800 = "#3d3830"
+grey.900 = "#2b2721"
+# New names, for the accent below.
+teal.50 = "#e3f0ed"
+teal.200 = "#acd3cb"
+teal.500 = "#1f7d72"
+teal.600 = "#196a60"
+teal.800 = "#124c45"
+
+[accent]
+fill = "teal.500"
+soft = "teal.50"
+outline = "teal.200"
+text = "teal.800"
+
+# What is chosen, what a hovered row belongs to, the frame around a focused field, links.
+[state]
+selected = "teal.50"
+related = "teal.500 / 6%"
+
+[border]
+focus = "teal.500"
+
+[text]
+selected = "teal.800"
+link = "teal.600"
+
+[icon]
+accent = "teal.500"
+
+# In the 3D view, a dialog's arrows that have nothing to drag: a little darker, to be seen on the warm ground.
+[view3d.handle.quiet]
+outline = "grey.500"
+```
+
+## Midnight, a finished dark theme
+
+`midnight.toml`:
+
+```toml
+# Midnight: a dark theme in deep blue with a violet accent, small corners and flat panels. Finished: use it as it is, or change it.
+name = "Midnight"
+extends = "dark"
+
+# The greys of Dark under their own names, bluer: 900 is behind everything, 850 the panels, 800 menus and fields, 700 the lines.
+[palette]
+grey.50 = "#f6f8fc"
+grey.100 = "#e6eaf3"
+grey.150 = "#d7ddea"
+grey.200 = "#bfc7d9"
+grey.300 = "#a9b3c9"
+grey.400 = "#8f9ab4"
+grey.500 = "#6f7b98"
+grey.600 = "#46516b"
+grey.700 = "#303a52"
+grey.800 = "#222b40"
+grey.850 = "#192033"
+grey.900 = "#0f1524"
+# New names, for the accent below.
+violet.200 = "#cfc3fb"
+violet.400 = "#a18bf5"
+violet.700 = "#54468f"
+violet.900 = "#2c2750"
+
+[accent]
+fill = "violet.400"
+soft = "violet.900"
+outline = "violet.700"
+text = "violet.200"
+
+[state]
+selected = "violet.900"
+related = "violet.400 / 9%"
+
+[border]
+focus = "violet.400"
+
+[text]
+selected = "violet.200"
+link = "violet.200"
+
+[icon]
+accent = "violet.400"
+
+# The steps of rounding. A menu's own corner is its row's corner and the room around it, so it follows.
+[radius]
+xs = 2
+sm = 3
+md = 4
+lg = 6
+xl = 8
+
+# One thin shadow under what floats; the line around it does the rest.
+[shadow]
+control = [{ y = 1, blur = 1, color = "black / 35%" }]
+panel = []
+popup = [{ y = 4, blur = 12, color = "black / 45%" }]
+dialog = [{ y = 8, blur = 32, color = "black / 55%" }]
 ```
 
 ## Palette
@@ -453,6 +617,7 @@ The document window around the 3D view.
 | `shell.list-toggle-line` | The button that hides or shows the list. | `border.subtle` |  |
 | `shell.list-toggle-hover` | List toggle: while the pointer is on it. | `state.hover` |  |
 | `shell.more-height` | How far up a list that goes on below fades into its panel. | `12` |  |
+| `shell.tabs-fill` | Tabs: background. | `surface.app / 0%` |  |
 
 ### shell.tab
 
@@ -471,14 +636,6 @@ The document's tabs under the 3D view.
 | `shell.tab.on-line` | While switched on or shown, outline or dividing line. | `white / 0%` |  |
 | `shell.tab.shadow` | Shadow. | `[]` |  |
 | `shell.tab.on-shadow` | On: shadow. | `{ blur = 2, color = black / 4%, y = 1 }, { blur = 16, color = black / 5%, y = 4 }` | `{ blur = 2, color = black / 20%, y = 1 }, { blur = 16, color = black / 20%, y = 4 }` |
-
-### shell
-
-The document window around the 3D view.
-
-| Key | What it does | Light | Dark |
-|---|---|---|---|
-| `shell.tabs-fill` | Tabs: background. | `surface.app / 0%` |  |
 
 ### search
 
@@ -1233,6 +1390,7 @@ What shows that something is loading or how far it is.
 | `view3d.background` | Behind the parts. | `surface.app` |  |
 | `view3d.sheet-surround` | The gray around a drawing's sheet. | `surface.app` |  |
 | `view3d.origin` | The origin and point bodies. | `grey.800` | `grey.200` |
+| `view3d.unshaded-face` | Every face in the hidden-line view. | `#f3f3f4` | `#161618` |
 
 ### view3d.highlight
 
@@ -1495,12 +1653,6 @@ The new look's bevelled cube; its axes are `view3d.axis`.
 | `view3d.cube.solid.hover` | While the pointer is on it. | `#a9c4f7` | `#3f63b0` |
 | `view3d.cube.solid.hover-strong` | A small piece (an edge, a corner) under the pointer. | `#5b8def` | `#7ba4f7` |
 | `view3d.cube.solid.arrow` | Arrow. | `#a0a5ae` | `#82858f` |
-
-### view3d
-
-| Key | What it does | Light | Dark |
-|---|---|---|---|
-| `view3d.unshaded-face` | Every face in the hidden-line view. | `#f3f3f4` | `#161618` |
 
 ### view3d.part
 

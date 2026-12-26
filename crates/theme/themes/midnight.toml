@@ -1,0 +1,58 @@
+# Midnight: a dark theme in deep blue with a violet accent, small corners and flat panels. Finished: use it as it is, or change it.
+name = "Midnight"
+extends = "dark"
+
+# The greys of Dark under their own names, bluer: 900 is behind everything, 850 the panels, 800 menus and fields, 700 the lines.
+[palette]
+grey.50 = "#f6f8fc"
+grey.100 = "#e6eaf3"
+grey.150 = "#d7ddea"
+grey.200 = "#bfc7d9"
+grey.300 = "#a9b3c9"
+grey.400 = "#8f9ab4"
+grey.500 = "#6f7b98"
+grey.600 = "#46516b"
+grey.700 = "#303a52"
+grey.800 = "#222b40"
+grey.850 = "#192033"
+grey.900 = "#0f1524"
+# New names, for the accent below.
+violet.200 = "#cfc3fb"
+violet.400 = "#a18bf5"
+violet.700 = "#54468f"
+violet.900 = "#2c2750"
+
+[accent]
+fill = "violet.400"
+soft = "violet.900"
+outline = "violet.700"
+text = "violet.200"
+
+[state]
+selected = "violet.900"
+related = "violet.400 / 9%"
+
+[border]
+focus = "violet.400"
+
+[text]
+selected = "violet.200"
+link = "violet.200"
+
+[icon]
+accent = "violet.400"
+
+# The steps of rounding. A menu's own corner is its row's corner and the room around it, so it follows.
+[radius]
+xs = 2
+sm = 3
+md = 4
+lg = 6
+xl = 8
+
+# One thin shadow under what floats; the line around it does the rest.
+[shadow]
+control = [{ y = 1, blur = 1, color = "black / 35%" }]
+panel = []
+popup = [{ y = 4, blur = 12, color = "black / 45%" }]
+dialog = [{ y = 8, blur = 32, color = "black / 55%" }]

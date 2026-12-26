@@ -6,8 +6,12 @@ use std::path::Path;
 use crate::parse::{Problem, ThemeError, parse_own};
 use crate::{Theme, shipped_source};
 
-/// A file to start from, put into a themes folder that is still empty.
-pub const EXAMPLE: (&str, &str) = ("my-theme.toml", include_str!("../themes/example.toml"));
+/// A file to start from and two finished themes, put into a themes folder that is still empty.
+pub const EXAMPLES: [(&str, &str); 3] = [
+    ("my-theme.toml", include_str!("../themes/example.toml")),
+    ("sand.toml", include_str!("../themes/sand.toml")),
+    ("midnight.toml", include_str!("../themes/midnight.toml")),
+];
 
 const MOST_BYTES: u64 = 1 << 20;
 

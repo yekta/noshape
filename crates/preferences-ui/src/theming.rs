@@ -275,7 +275,7 @@ fn listed(own: noshape_theme::Own) -> Listed {
     Listed { file: own.id, name: own.name, dark }
 }
 
-/// Shows the themes folder, with a file to start from in one that is still empty.
+/// Shows the themes folder, with files to start from in one that is still empty.
 fn open_folder(cx: &mut App) {
     cx.spawn(async move |cx| {
         let made = cx
@@ -283,8 +283,9 @@ fn open_folder(cx: &mut App) {
                 let folder = themes_folder();
                 std::fs::create_dir_all(&folder)?;
                 if std::fs::read_dir(&folder)?.next().is_none() {
-                    let (name, text) = noshape_theme::EXAMPLE;
-                    std::fs::write(folder.join(name), text)?;
+                    for (name, text) in noshape_theme::EXAMPLES {
+                        std::fs::write(folder.join(name), text)?;
+                    }
                 }
                 std::io::Result::Ok(folder)
             })

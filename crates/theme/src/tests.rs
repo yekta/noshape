@@ -215,7 +215,7 @@ fn the_page_of_themes_lists_every_key() {
 }
 
 mod own {
-    use crate::{EXAMPLE, Mode, own, own_themes, shipped};
+    use crate::{EXAMPLES, Mode, own, own_themes, shipped};
     use std::path::PathBuf;
 
     struct Folder(PathBuf);
@@ -245,13 +245,24 @@ mod own {
 
     #[test]
     fn a_theme_of_ones_own_changes_what_it_names_and_what_follows_from_it() {
-        let folder = Folder::new("names", &[("sea.toml", "extends = \"dark\"\n[accent]\nfill = \"#2f7d6b\"\n"), ("deep.toml", "name = \"Deep\"\nextends = \"sea\"\n[radius]\nmd = 10\n"), EXAMPLE, ("notes.txt", "no theme")]);
+        let folder = Folder::new("names", &[("sea.toml", "extends = \"dark\"\n[accent]\nfill = \"#2f7d6b\"\n"), ("deep.toml", "name = \"Deep\"\nextends = \"sea\"\n[radius]\nmd = 10\n"), EXAMPLES[0], ("notes.txt", "no theme")]);
         let all = own_themes(&folder.0);
         assert_eq!(all.iter().map(|t| (t.name.as_str(), t.id.as_str())).collect::<Vec<_>>(), [("Deep", "deep.toml"), ("My theme", "my-theme.toml"), ("sea", "sea.toml")]);
         let (deep, dark) = (all[0].theme.as_ref().unwrap(), shipped("dark").unwrap());
         assert_eq!((deep.mode, deep.accent.fill, deep.radius.md, deep.radius.sm), (Mode::Dark, crate::Color::parse("#2f7d6b").unwrap(), 10., dark.radius.sm));
         assert_eq!(deep.size.md.radius, 10., "a corner that refers to the changed one follows");
         assert_eq!(all[1].theme.as_ref().unwrap().mode, Mode::Light);
+    }
+
+    #[test]
+    fn the_finished_themes_can_be_read() {
+        let folder = Folder::new("finished", &EXAMPLES);
+        let all = own_themes(&folder.0);
+        assert_eq!(all.iter().map(|t| (t.name.as_str(), t.theme.as_ref().unwrap().mode)).collect::<Vec<_>>(), [("Midnight", Mode::Dark), ("My theme", Mode::Light), ("Sand", Mode::Light)]);
+        for own in &all {
+            let faint = crate::shortfalls(own.theme.as_ref().unwrap());
+            assert!(faint.is_empty(), "{}: {faint:#?}", own.name);
+        }
     }
 
     #[test]
