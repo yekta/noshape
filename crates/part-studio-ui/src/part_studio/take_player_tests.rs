@@ -460,7 +460,8 @@ impl Player {
         match what {
             "click" if word("field") == Some("Text") => self.field = Some("text"),
             "key" if typing && s["key"] == "mod+a" => edit(cx, &|e| e.text_string.clear()),
-            "type" if typing => edit(cx, &|e| e.text_string.push_str(s["text"].as_str().unwrap_or_default())),
+            // (The box stops at 250 characters.)
+            "type" if typing => edit(cx, &|e| e.text_string.extend(s["text"].as_str().unwrap_or_default().chars().take(250_usize.saturating_sub(e.text_string.chars().count())).collect::<Vec<_>>())),
             "click" if word("dropdown").is_some() => {
                 let Some(font) = word("pick") else { return Some(Err(format!("in the text: {s}"))) };
                 edit(cx, &|e| e.text_font = font.into());
