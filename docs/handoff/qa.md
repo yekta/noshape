@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-26 16:21)
+# QA handoff (agent qa; current state only, updated 2026-12-26 17:49)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,23 +7,21 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (2026-12-26 16:21 UTC)
+## RESUME HERE (2026-12-26 17:49 UTC)
 
-**v0.4.117 goes out (GO 14:29, "publish" 16:04).** Main 7aa7d5f6fd, release branch 615040850f, release run 51961303185: Linux and Windows built, the Mac still compiling at 16:20; it publishes by itself. On waking: `date -u`, `tail -n +3405 /tmp/lead/qa-alerts | cut -c1-250`, then keep one `bash bin/wait5.sh` waiting. All paths below are under /root/qa-scratch.
-Verdict and reasons: compat/verdict117-draft.txt. mustB 63 of 83 as live; 13 of its misses played on v0.4.116: 11 the same, 2 better, 0 worse.
+**v0.4.117 is out since 17:03 and checked, all three systems fine** (all paths under /root/qa-scratch): the release's own checks and restarts green; fresh install, updates from v0.4.115 and v0.4.116, sketch and extrude in the installed app, saved and reopened: 9 of 9, films in compat/rel-0.4.117-evidence/films; Windows updates to it 139 of 139 (compat/win117-updates.txt); no feature Ok before and in error now, 195 documents; tooltips 432 to 483 ms; Fillet menu's corners parallel (rel117/fillet-0.4.117-light-200-crop.png). On waking: `date -u`, `tail -n +3417 /tmp/lead/qa-alerts | cut -c1-250`, keep one `bash bin/wait5.sh` waiting.
 
-**When it is out (starts by itself, read the alerts):**
+**Running**
 | what | unit | result |
 |---|---|---|
-| the release's own checks, then films of the updates from v0.4.115 and v0.4.116 and of a fresh install, 3 systems; in the installed app a saved document is opened, a sketch and an extrude added, saved and reopened | qa-rel0117 | compat/rel-0.4.117-install.log, compat/rel-0.4.117-evidence/films |
-| about 130 updates to v0.4.117 on 6 Windows machines, 3 from each version | qa-win117up | compat/win117-updates.txt |
-| ten takes v0.4.117 hasn't played, as tonight's baseline | qa-base117 (spark) | suites/main1224/*-base117.txt |
-By hand: watch the films, the Fillet menu from the published app with NOSHAPE_THEME=light (bin/tipapp.sh + bin/menuhover.sh, arrow at 542,113; from the release's Linux build at 16:0x the corners ran parallel, gap 4 px), tooltip films (bin/tipab.sh, here), bin/relcheck. **Then write to the lead when all three systems are fine, or at once if one isn't.** On a lost Windows app: exit status, dump and log are in the run's `real-<n>` artifacts.
+| the new look against Classic (lead 16:5x): 44 everyday takes in Classic and light, 15 in dark, 13 at 1280 x 800, one app on vibe2 | qa-newlook | vibe2 ~/keep/qa/newlook: pass.txt, r1/{classic,light,dark}, small/light; `python3 diff.py r1 classic light` there; pictures per step beside the states |
+| then hover sweeps for dead space, light and dark | qa-nlsweep | newlook/sweep-light.txt, sweep-dark.txt |
+| ten takes on v0.4.117 as tonight's baseline | qa-base117 (spark) | suites/main1224/*-base117.txt |
+Read what differs, play it again in Classic (look classic2) before it counts: load moves tooltips and drags. Then cut text, cut icons, menus leaving the window by picture. Heights: design's heights.py results, not measured again. Behaviour goes to psui, toolbars, dialogs and menus to design, pages, cube and sketch to look; the list to the lead when the pass is through. Found so far: NEW-LOOK-DARK-MENU-NO-HOVER (design's fix 71240cbda7, check it in a build).
 
 **The 05:00 cut of 12-27: compat/cut0500-plan.txt** (two rounds, every check with its time, what each expected land needs). Lands close at 23:00, H at 01:00; final commit on main by 02:15 or no verdict by 04:30. Takes: suites/main1224/{mustA,mustB,cut0500-new}.list. Classic: `bin/lookv4.sh <sha>`. Candidate checks: bin/cand1225.sh (its baseline is bin/lastrel.sh's version: must say 0.4.117 first). Windows starts: branch parked/qa-win-starts.
 
 **Open questions**
-- sketch-hover-face s21, s33 (SKETCH-CLICK-LOST-SPLINE-START): unit qa-hoverface, spark ticket 2887818, plays it with the constraints' icons hidden and shown; answer in tmp-em/hf.txt. Clicks land when hidden: the cause was the icons, correct or lower the ticket, tell the lead. Otherwise it goes to skasm.
 - used22 (TAKE-USED-POINTS-STALE): live2 records both takes again, result in relay file live2-c153-0750.md. 24.89: close the row; still 20.09: don't compare the used lines' points from s54 (probe: s53).
 - WINDOWS-APP-GONE-AFTER-UPDATE: 1 of 187, crashed or closed not known; log compat/win-lost/job.log, film compat/film-trial/up115-Windows.mp4 (keep both).
 
