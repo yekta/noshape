@@ -16,6 +16,9 @@ pub trait DerivedProvider: Send + Sync + std::fmt::Debug {
     }
     /// A hash that changes whenever the source's result may change.
     fn version(&self, tab: &str) -> u64;
+    /// A source just regenerated elsewhere (in its default configuration), for [`Self::context`] to give instead of
+    /// regenerating it again.
+    fn offer(&self, _tab: &str, _regen: &super::Regenerator, _context: &Arc<Context>) {}
     /// A file tab of another document or version (`ext:` keys), for
     /// FeatureScript reference parameters.
     fn file(&self, _key: &str) -> Option<crate::file_tab::FileTab> {

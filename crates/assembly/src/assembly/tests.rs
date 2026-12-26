@@ -4554,6 +4554,74 @@ fn derived_parts_are_insertable() {
     assert!(!r.display.bodies.is_empty(), "listed in the Insert dialog");
 }
 
+/// [`DocSources`] that keeps what the evaluator offers and counts what it still has to regenerate itself.
+struct OfferedSources {
+    doc: DocSources,
+    offered: std::sync::Mutex<std::collections::HashMap<String, std::sync::Arc<crate::regen::context::Context>>>,
+    regenerated: std::sync::Arc<std::sync::Mutex<Vec<String>>>,
+}
+
+impl std::fmt::Debug for OfferedSources {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("OfferedSources")
+    }
+}
+
+impl crate::regen::derived::DerivedProvider for OfferedSources {
+    fn context(&self, tab: &str) -> Option<std::sync::Arc<crate::regen::context::Context>> {
+        if let Some(c) = self.offered.lock().unwrap().get(tab) {
+            return Some(c.clone());
+        }
+        self.regenerated.lock().unwrap().push(tab.to_string());
+        let c = self.doc.context(tab)?;
+        self.offered.lock().unwrap().insert(tab.to_string(), c.clone());
+        Some(c)
+    }
+    fn offer(&self, tab: &str, _regen: &Regenerator, context: &std::sync::Arc<crate::regen::context::Context>) {
+        self.offered.lock().unwrap().insert(tab.to_string(), context.clone());
+    }
+    fn version(&self, _tab: &str) -> u64 {
+        0
+    }
+}
+
+/// A cold open regenerates a studio's sources before it: one the assembly inserts too serves both, another is
+/// regenerated once for all that derive from it, and studios that derive from each other don't hang it.
+#[test]
+fn derived_studios_wait_for_their_sources_once() {
+    let mut f = doc_with(vec![block_studio(), plate_with_hole()]);
+    let units = UnitPrefs::default();
+    let derive = |from: &[TabId]| {
+        let mut ps = PartStudio::new();
+        for tab in from {
+            let mut d = ps.new_feature("importDerived", &units).unwrap();
+            d.params.set("partStudio", ParamValue::Text(tab.to_string()));
+            ps.features.push(d);
+        }
+        ps
+    };
+    let (inserted, only_source) = (f.studios[0], f.studios[1]);
+    let both = f.doc.add_tab("Both", TabContent::PartStudio(derive(&[only_source, inserted])));
+    let plate = f.doc.add_tab("Plate", TabContent::PartStudio(derive(&[only_source])));
+    let one = f.doc.add_tab("One", TabContent::PartStudio(PartStudio::new()));
+    let other = f.doc.add_tab("Other", TabContent::PartStudio(derive(&[one])));
+    let circle = derive(&[other]);
+    f.doc.tab_mut(one).unwrap().content = TabContent::PartStudio(circle);
+
+    let regenerated = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
+    let mut ev = AssemblyEvaluator::new();
+    let count = regenerated.clone();
+    ev.set_studio_options(std::sync::Arc::new(move |d: &Document| RegenOptions {
+        derived: Some(std::sync::Arc::new(OfferedSources { doc: DocSources(d.clone()), offered: Default::default(), regenerated: count.clone() })),
+        ..Default::default()
+    }));
+    ev.prewarm(&f.doc, [both, plate, one, other, inserted].map(|t| (t, ConfigValues::default())).to_vec());
+    assert_eq!(*regenerated.lock().unwrap(), [only_source.to_string()]);
+    let bodies = |ev: &mut AssemblyEvaluator, tab| ev.studio(&f.doc, tab, &ConfigValues::default()).unwrap().context.bodies.len();
+    assert_eq!((bodies(&mut ev, both), bodies(&mut ev, plate), bodies(&mut ev, inserted)), (2, 1, 1));
+    assert_eq!(regenerated.lock().unwrap().len(), 1, "taken from the cache");
+}
+
 /// An evaluation makes the sources' regeneration options once, however many Part Studios need them (making them
 /// clones the document and compiles its Feature Studios: per studio, asm-infento-subs' rebuild took 3× as long).
 #[test]

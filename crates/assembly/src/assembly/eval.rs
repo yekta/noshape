@@ -1270,6 +1270,7 @@ type MirrorKey = (TabId, String, BodyId, [u64; 6]);
 /// A flexible level for the solve: (path from the top-level subassembly instance to the subassembly instance, its
 /// content, its children's start frames relative to the top-level instance).
 type FlexLevel = (Vec<InstanceId>, Assembly, HashMap<InstanceId, Frame>);
+type Provider = Option<Arc<dyn crate::regen::derived::DerivedProvider>>;
 type SubassemblyOut<'a> = (&'a mut InstanceNode, &'a mut Vec<LeafInstance>, &'a mut Prepared, &'a mut Vec<FlexLevel>);
 
 /// A Derived mirror's strategy ([`InstanceSource::DerivedMirror`]): its leaves are its assembly's, reflected.
@@ -2337,6 +2338,137 @@ pub fn nearest_inference(points: &[InferencePoint], p: DVec3) -> Option<usize> {
     points.iter().enumerate().min_by(|(_, a), (_, b)| a.frame.origin.distance(p).total_cmp(&b.frame.origin.distance(p))).map(|(i, _)| i)
 }
 
+/// A step of [`AssemblyEvaluator::prewarm`]: a Part Studio regenerated once the steps it waits for are done.
+struct Prewarm<'a> {
+    tab: TabId,
+    ps: &'a crate::partstudio::PartStudio,
+    opts: RegenOptions,
+    waits: Vec<usize>,
+    /// None: a studio only derived from.
+    inserted: Option<Inserted>,
+}
+
+/// A studio the assembly inserts, in a configuration.
+struct Inserted {
+    key: (TabId, String),
+    cfg: ConfigValues,
+    hash: u64,
+    entry: StudioCacheEntry,
+}
+
+impl Prewarm<'_> {
+    fn is_default(&self) -> bool {
+        self.inserted.as_ref().is_none_or(|s| s.cfg == self.ps.configuration.defaults())
+    }
+
+    fn run(&mut self, units: &noshape_units::UnitPrefs, provider: &Provider) {
+        let Some(Inserted { cfg, hash, entry, .. }) = &mut self.inserted else {
+            if let Some(p) = provider {
+                p.context(&self.tab.to_string());
+            }
+            return;
+        };
+        entry.result = Arc::new(entry.regen.regenerate(self.ps, cfg, units, &self.opts));
+        if let Some(store) = self.opts.store.clone() {
+            crate::regen::persist::keep(store, &entry.result);
+        }
+        entry.hash = *hash;
+        offer_source(self.tab, self.ps, cfg, provider.as_ref(), entry);
+    }
+}
+
+/// Hands a studio just regenerated to the studios that derive from it, which would regenerate it for themselves.
+fn offer_source(tab: TabId, ps: &crate::partstudio::PartStudio, cfg: &ConfigValues, provider: Option<&Arc<dyn crate::regen::derived::DerivedProvider>>, entry: &StudioCacheEntry) {
+    if let Some(p) = provider
+        && !entry.result.from_store
+        && !entry.result.cancelled
+        && *cfg == ps.configuration.defaults()
+    {
+        p.offer(&tab.to_string(), &entry.regen, &entry.result.context);
+    }
+}
+
+/// Adds the studios of `doc` that `steps` derive from, and what each step waits for.
+fn add_sources<'a>(doc: &'a Document, steps: &mut Vec<Prewarm<'a>>) {
+    let mut i = 0;
+    while i < steps.len() {
+        let sources: Vec<String> = steps[i].ps.features.iter().filter_map(crate::features::importing::source_studio).collect();
+        for source in sources {
+            let Some((tab, ps)) = doc.tabs.iter().find(|t| t.id.to_string() == source).and_then(|t| match &t.content {
+                TabContent::PartStudio(ps) => Some((t.id, ps)),
+                _ => None,
+            }) else {
+                continue;
+            };
+            let at = steps.iter().position(|s| s.tab == tab && s.is_default()).unwrap_or_else(|| {
+                steps.push(Prewarm { tab, ps, opts: steps[i].opts.clone(), waits: Vec::new(), inserted: None });
+                steps.len() - 1
+            });
+            if !steps[i].waits.contains(&at) {
+                steps[i].waits.push(at);
+            }
+        }
+        i += 1;
+    }
+}
+
+/// Runs `steps` side by side, each after those it waits for, the longest feature lists first. Steps that wait for each
+/// other in a circle don't run.
+fn run_prewarm(steps: &mut [Prewarm], units: &noshape_units::UnitPrefs) {
+    // (One provider for all, so that a studio regenerated here serves every studio derived from it.)
+    let provider: Provider = steps.iter().find_map(|s| s.opts.derived.clone());
+    struct Queue<'q, 'a> {
+        waiting: Vec<(usize, &'q mut Prewarm<'a>)>,
+        done: Vec<bool>,
+        running: usize,
+    }
+    /// Counts a step as done however it ends: a panic in it must not leave the others waiting.
+    struct Finish<'f, 'q, 'a>(&'f std::sync::Mutex<Queue<'q, 'a>>, &'f std::sync::Condvar, usize);
+    impl Drop for Finish<'_, '_, '_> {
+        fn drop(&mut self) {
+            let mut q = self.0.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+            q.running -= 1;
+            q.done[self.2] = true;
+            self.1.notify_all();
+        }
+    }
+    // On threads of their own, not rayon's: a regeneration waits on work it gives rayon (a fillet's rolling-ball
+    // tools, a Feature Studio's run), which never ran with every rayon worker busy regenerating (macOS CI's 3 cores:
+    // the drawing crate's assembly tests hung 11-19).
+    let count = steps.len();
+    let threads = std::thread::available_parallelism().map_or(2, |n| n.get()).min(count);
+    let mut waiting: Vec<_> = steps.iter_mut().enumerate().collect();
+    waiting.sort_by_key(|(_, s)| std::cmp::Reverse(s.ps.features.len()));
+    let queue = std::sync::Mutex::new(Queue { waiting, done: vec![false; count], running: 0 });
+    let changed = std::sync::Condvar::new();
+    std::thread::scope(|s| {
+        for _ in 0..threads {
+            let (queue, changed, provider) = (&queue, &changed, &provider);
+            let run = move || {
+                loop {
+                    let (i, step) = {
+                        let mut q = queue.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+                        loop {
+                            let ready = q.waiting.iter().position(|(_, s)| s.waits.iter().all(|&w| q.done[w]));
+                            if let Some(at) = ready {
+                                q.running += 1;
+                                break q.waiting.remove(at);
+                            }
+                            if q.running == 0 {
+                                return;
+                            }
+                            q = changed.wait(q).unwrap_or_else(std::sync::PoisonError::into_inner);
+                        }
+                    };
+                    let _finish = Finish(queue, changed, i);
+                    step.run(units, provider);
+                }
+            };
+            let _ = std::thread::Builder::new().name("noshape-prewarm".into()).stack_size(8 << 20).spawn_scoped(s, run);
+        }
+    });
+}
+
 impl AssemblyEvaluator {
     pub fn new() -> Self {
         Self::default()
@@ -2383,6 +2515,7 @@ impl AssemblyEvaluator {
             }
             entry.result = Arc::new(r);
             entry.hash = hash;
+            offer_source(tab, ps, &cfg, self.sources_opts.as_ref().and_then(|o| o.derived.as_ref()), entry);
         }
         Some(entry.result.clone())
     }
@@ -2430,8 +2563,7 @@ impl AssemblyEvaluator {
 
     /// Regenerates side by side the Part Studios `asm` and its sub-assemblies insert that aren't cached, before
     /// [`Self::prepare_inner`] takes them one at a time (asm-xdev-subs' cold open: its 58 studios one after another took
-    /// 7.5–8 s on vibe2, side by side 3.4–3.6 s). Those that need other studios (derived parts, custom features) are left
-    /// to it.
+    /// 7.5–8 s on vibe2, side by side 3.4–3.6 s).
     fn prewarm_studios(&mut self, doc: &Document, asm: &Assembly) {
         let mut uses: Vec<(TabId, ConfigValues)> = Vec::new();
         studio_uses(doc, asm, &mut uses, &mut Vec::new());
@@ -2440,9 +2572,11 @@ impl AssemblyEvaluator {
 
     /// Regenerates side by side the Part Studios in `uses` (in those configurations) that aren't cached, for
     /// [`Self::studio`] to take one at a time after (an assembly's Insert catalog lists every Part Studio of the
-    /// document). Those that need other studios are left to it.
+    /// document). A studio with derived parts waits for the studios they come from; those that derive from each other in
+    /// a circle are left to [`Self::studio`].
     pub fn prewarm(&mut self, doc: &Document, uses: Vec<(TabId, ConfigValues)>) {
-        let mut jobs = Vec::new();
+        let evaluating = std::mem::replace(&mut self.evaluating, true);
+        let mut steps: Vec<Prewarm> = Vec::new();
         let mut seen = std::collections::HashSet::new();
         for (tab, config) in uses {
             let Some(TabContent::PartStudio(ps)) = doc.tab(tab).map(|t| &t.content) else { continue };
@@ -2451,42 +2585,25 @@ impl AssemblyEvaluator {
             if !seen.insert(key.clone()) {
                 continue;
             }
-            let (hash, opts, needs_sources) = self.studio_inputs(doc, tab, ps);
-            if needs_sources || self.studios.get(&key).is_some_and(|e| e.hash == hash) {
+            let (hash, opts, _) = self.studio_inputs(doc, tab, ps);
+            if self.studios.get(&key).is_some_and(|e| e.hash == hash) {
                 continue;
             }
             let entry = self.studios.remove(&key).unwrap_or_else(|| StudioCacheEntry { hash: hash ^ 1, regen: Regenerator::new(), result: Arc::new(RegenResult::default()) });
-            jobs.push((key, ps, cfg, opts, hash, entry));
+            steps.push(Prewarm { tab, ps, opts, waits: Vec::new(), inserted: Some(Inserted { key, cfg, hash, entry }) });
         }
-        if jobs.len() < 2 {
-            for (key, _, _, _, _, entry) in jobs {
-                self.studios.insert(key, entry);
-            }
-            return;
+        self.evaluating = evaluating;
+        if !evaluating {
+            self.sources_opts = None;
         }
-        // On threads of their own, not rayon's: a regeneration waits on work it gives rayon (a fillet's rolling-ball
-        // tools, a Feature Studio's run), which never ran with every rayon worker busy regenerating (macOS CI's 3 cores:
-        // the drawing crate's assembly tests hung 11-19).
-        let units = &doc.settings.units;
-        let threads = std::thread::available_parallelism().map_or(2, |n| n.get()).min(jobs.len());
-        let queue = std::sync::Mutex::new(jobs.iter_mut());
-        std::thread::scope(|s| {
-            for _ in 0..threads {
-                let queue = &queue;
-                let run = move || {
-                    while let Some((_, ps, cfg, opts, hash, entry)) = queue.lock().ok().and_then(|mut q| q.next()) {
-                        entry.result = Arc::new(entry.regen.regenerate(ps, cfg, units, opts));
-                        if let Some(store) = opts.store.clone() {
-                            crate::regen::persist::keep(store, &entry.result);
-                        }
-                        entry.hash = *hash;
-                    }
-                };
-                let _ = std::thread::Builder::new().name("noshape-prewarm".into()).stack_size(8 << 20).spawn_scoped(s, run);
+        if steps.len() >= 2 {
+            add_sources(doc, &mut steps);
+            run_prewarm(&mut steps, &doc.settings.units);
+        }
+        for step in steps {
+            if let Some(s) = step.inserted {
+                self.studios.insert(s.key, s.entry);
             }
-        });
-        for (key, _, _, _, _, entry) in jobs {
-            self.studios.insert(key, entry);
         }
     }
 

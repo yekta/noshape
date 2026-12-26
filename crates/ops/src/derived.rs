@@ -51,8 +51,17 @@ pub fn assembly_evaluator_with_store(cache: StudioCache, store: Option<Arc<dyn n
 pub struct DocStudios {
     doc: Arc<Document>,
     cache: Arc<Mutex<HashMap<String, Regenerator>>>,
-    /// Tabs currently being regenerated (cycle detection).
-    active: Arc<Mutex<HashSet<String>>>,
+    /// The tabs whose regeneration asks this provider (cycle detection; side by side, each has its own).
+    active: HashSet<String>,
+    /// What was asked for `doc` so far, shared with the sources' own providers.
+    known: Arc<Known>,
+}
+
+/// A document's source versions and default contexts: both stay the same while the document does.
+#[derive(Default)]
+struct Known {
+    versions: Mutex<HashMap<String, u64>>,
+    contexts: Mutex<HashMap<String, Arc<Context>>>,
 }
 
 impl std::fmt::Debug for DocStudios {
@@ -63,7 +72,46 @@ impl std::fmt::Debug for DocStudios {
 
 impl DocStudios {
     pub fn new(doc: Document, cache: StudioCache) -> Arc<Self> {
-        Arc::new(Self { doc: Arc::new(doc), cache, active: Default::default() })
+        Arc::new(Self { doc: Arc::new(doc), cache, active: Default::default(), known: Default::default() })
+    }
+
+    /// The provider of `tab`'s own sources; None when `tab` is being regenerated already (a circular reference).
+    fn within(&self, tab: &str) -> Option<Arc<Self>> {
+        let mut active = self.active.clone();
+        active.insert(tab.to_string()).then(|| Arc::new(Self { doc: self.doc.clone(), cache: self.cache.clone(), active, known: self.known.clone() }))
+    }
+
+    fn version_within(&self, tab: &str, active: &mut HashSet<String>) -> u64 {
+        let mut h = std::collections::hash_map::DefaultHasher::new();
+        if tab.starts_with("ext:") || tab.contains('/') {
+            // Pinned: the key fully identifies the content.
+            tab.hash(&mut h);
+            return h.finish();
+        }
+        if let Some(ps) = self.studio(tab) {
+            serde_json::to_string(ps).unwrap_or_default().hash(&mut h);
+            // Nested derived sources and variable studios also matter.
+            for t in &self.doc.tabs {
+                if let TabContent::VariableStudio(v) = &t.content {
+                    serde_json::to_string(v).unwrap_or_default().hash(&mut h);
+                }
+                // Custom features of the source depend on Feature Studios.
+                if let TabContent::FeatureStudio(f) = &t.content {
+                    f.source.hash(&mut h);
+                }
+                // Its Decals' images and reference parameters' files: File tabs, their bytes.
+                if let TabContent::File(f) = &t.content {
+                    (t.id, noshape_model::custom::file_content_hash(f)).hash(&mut h);
+                }
+            }
+            for src in ps.features.iter().filter_map(noshape_model::features::importing::source_studio) {
+                if src != tab && active.insert(src.clone()) {
+                    self.version_within(&src, active).hash(&mut h);
+                    active.remove(&src);
+                }
+            }
+        }
+        h.finish()
     }
 
     fn studio(&self, tab: &str) -> Option<&noshape_model::PartStudio> {
@@ -290,7 +338,7 @@ pub fn external_context(r: &ExternalRef) -> Option<Arc<Context>> {
     }
     EXT_DEPTH.with(|d| d.set(d.get() + 1));
     let ctx = external_snapshot(&r.path, r.microversion).ok().and_then(|doc| {
-        let provider = DocStudios { doc, cache: Default::default(), active: Default::default() };
+        let provider = DocStudios { doc, cache: Default::default(), active: Default::default(), known: Default::default() };
         provider.context(&r.tab)
     });
     EXT_DEPTH.with(|d| d.set(d.get() - 1));
@@ -310,7 +358,7 @@ pub fn external_context_configured(r: &ExternalRef, values: &noshape_model::conf
     }
     EXT_DEPTH.with(|d| d.set(d.get() + 1));
     let ctx = external_snapshot(&r.path, r.microversion).ok().and_then(|doc| {
-        let provider = DocStudios { doc, cache: Default::default(), active: Default::default() };
+        let provider = DocStudios { doc, cache: Default::default(), active: Default::default(), known: Default::default() };
         provider.context_configured(&r.tab, values)
     });
     EXT_DEPTH.with(|d| d.set(d.get() - 1));
@@ -324,7 +372,7 @@ impl DocStudios {
         let studio = self.studio(tab)?.clone();
         let opts = RegenOptions {
             document_variables: self.doc.tabs.iter().find(|t| t.id.to_string() == tab).map(|t| noshape_model::variables::element_variables(&self.doc, t.id)).unwrap_or_default(),
-            derived: Some(Arc::new(DocStudios { doc: self.doc.clone(), cache: self.cache.clone(), active: self.active.clone() })),
+            derived: Some(self.within(tab)?),
             custom_features: Some(noshape_model::custom::DocumentScripts::from_document(&self.doc)),
             context_only: true,
             ..Default::default()
@@ -384,12 +432,13 @@ impl DerivedProvider for DocStudios {
             return external_context(&r);
         }
         let studio = self.studio(tab)?.clone();
-        if !self.active.lock().insert(tab.to_string()) {
-            return None; // circular reference
+        let sources = self.within(tab)?;
+        if let Some(known) = self.known.contexts.lock().get(tab) {
+            return Some(known.clone());
         }
         let opts = RegenOptions {
             document_variables: self.doc.tabs.iter().find(|t| t.id.to_string() == tab).map(|t| noshape_model::variables::element_variables(&self.doc, t.id)).unwrap_or_default(),
-            derived: Some(Arc::new(DocStudios { doc: self.doc.clone(), cache: self.cache.clone(), active: self.active.clone() })),
+            derived: Some(sources),
             custom_features: Some(noshape_model::custom::DocumentScripts::from_document(&self.doc)),
             context_only: true,
             ..Default::default()
@@ -397,7 +446,10 @@ impl DerivedProvider for DocStudios {
         let mut reg = self.cache.lock().remove(tab).unwrap_or_default();
         let r = reg.regenerate(&studio, &studio.configuration.defaults(), &self.doc.settings.units, &opts);
         self.cache.lock().insert(tab.to_string(), reg);
-        self.active.lock().remove(tab);
+        // (Asked for by a studio being regenerated, a circle may have cut it short.)
+        if self.active.is_empty() {
+            self.known.contexts.lock().insert(tab.to_string(), r.context.clone());
+        }
         Some(r.context)
     }
 
@@ -411,12 +463,10 @@ impl DerivedProvider for DocStudios {
         // Cached per configuration like the default one.
         let key = format!("{tab}#{}", serde_json::to_string(&values.0).unwrap_or_default());
         let studio = self.studio(tab)?.clone();
-        if !self.active.lock().insert(tab.to_string()) {
-            return None; // circular reference
-        }
+        let sources = self.within(tab)?;
         let opts = RegenOptions {
             document_variables: self.doc.tabs.iter().find(|t| t.id.to_string() == tab).map(|t| noshape_model::variables::element_variables(&self.doc, t.id)).unwrap_or_default(),
-            derived: Some(Arc::new(DocStudios { doc: self.doc.clone(), cache: self.cache.clone(), active: self.active.clone() })),
+            derived: Some(sources),
             custom_features: Some(noshape_model::custom::DocumentScripts::from_document(&self.doc)),
             context_only: true,
             ..Default::default()
@@ -428,41 +478,21 @@ impl DerivedProvider for DocStudios {
         let mut reg = self.cache.lock().remove(&key).unwrap_or_default();
         let r = reg.regenerate(&studio, &config, &self.doc.settings.units, &opts);
         self.cache.lock().insert(key, reg);
-        self.active.lock().remove(tab);
         Some(r.context)
     }
 
     fn version(&self, tab: &str) -> u64 {
-        let mut h = std::collections::hash_map::DefaultHasher::new();
-        if tab.starts_with("ext:") || tab.contains('/') {
-            // Pinned: the key fully identifies the content.
-            tab.hash(&mut h);
-            return h.finish();
+        if let Some(v) = self.known.versions.lock().get(tab) {
+            return *v;
         }
-        if let Some(ps) = self.studio(tab) {
-            serde_json::to_string(ps).unwrap_or_default().hash(&mut h);
-            // Nested derived sources and variable studios also matter.
-            for t in &self.doc.tabs {
-                if let TabContent::VariableStudio(v) = &t.content {
-                    serde_json::to_string(v).unwrap_or_default().hash(&mut h);
-                }
-                // Custom features of the source depend on Feature Studios.
-                if let TabContent::FeatureStudio(f) = &t.content {
-                    f.source.hash(&mut h);
-                }
-                // Its Decals' images and reference parameters' files: File tabs, their bytes.
-                if let TabContent::File(f) = &t.content {
-                    (t.id, noshape_model::custom::file_content_hash(f)).hash(&mut h);
-                }
-            }
-            for src in ps.features.iter().filter_map(noshape_model::features::importing::source_studio) {
-                if src != tab && self.active.lock().insert(src.clone()) {
-                    self.version(&src).hash(&mut h);
-                    self.active.lock().remove(&src);
-                }
-            }
-        }
-        h.finish()
+        let v = self.version_within(tab, &mut HashSet::new());
+        self.known.versions.lock().insert(tab.to_string(), v);
+        v
+    }
+
+    fn offer(&self, tab: &str, regen: &Regenerator, context: &Arc<Context>) {
+        self.cache.lock().entry(tab.to_string()).or_insert_with(|| regen.snapshot());
+        self.known.contexts.lock().insert(tab.to_string(), context.clone());
     }
 }
 
