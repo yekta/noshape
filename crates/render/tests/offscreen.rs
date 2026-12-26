@@ -2341,6 +2341,46 @@ fn a_parts_slanted_edges_are_even() {
     assert!(new < 0.08 && new < classic, "{new} of an edge comes and goes, Classic's {classic}");
 }
 
+/// The new look's part edge on a face that goes on past it at a slant (a curved wall's tangent edge) is as whole as on
+/// one seen face-on: neither half of its width is behind the face.
+#[test]
+fn a_part_edge_on_a_slanted_face_is_whole() {
+    let _gpu = GPU.lock().unwrap_or_else(|e| e.into_inner());
+    let Some(mut r) = gpu_or_skip(Renderer::new()) else { return };
+    let mesh = r.upload_mesh(&primitives::box_mesh([-0.02, -0.02, -0.005], [0.02, 0.02, 0.0], 1));
+    let mut lines = LineData::default();
+    lines.push_polyline(&[[-0.018, -0.003, 0.0], [0.018, 0.003, 0.0]], [0, 0, 0, 255], 10, 1.0, LineSegment::CORE);
+    let lines = r.upload_lines(&lines);
+    let (w, h) = (300u32, 200u32);
+    for dpr in [1.0f32, 2.0] {
+        // The share of the face's light the edge takes in each column, with the face seen at `tilt` degrees.
+        let mut ink = |tilt: f64| {
+            let (sin, cos) = tilt.to_radians().sin_cos();
+            let mut cam = Camera { rotation: Camera::look_rotation(glam::DVec3::new(0.0, sin, -cos), glam::DVec3::Y), ..Default::default() };
+            cam.fit_box(glam::DVec3::new(-0.02, -0.02, 0.0), glam::DVec3::new(0.02, 0.02, 0.0), w as f64 / h as f64);
+            let mut style = Style::default();
+            style.look.solid_marks = true;
+            let mut frame = |edge: bool| {
+                let mut scene = Scene::default();
+                scene.instances.push(Instance::new(Drawable::Mesh(mesh.clone())).with_color(srgb(0xcc, 0xcc, 0xcc)));
+                if edge {
+                    scene.instances.push(Instance::new(Drawable::Lines(lines.clone())).per_primitive_color().layer(1).part_edges());
+                }
+                r.render(RenderParams { scene: &scene, camera: &cam, width: w, height: h, device_pixel_ratio: dpr, style: &style, pick: false }).unwrap().bgra
+            };
+            let (with, without) = (frame(true), frame(false));
+            let green = |b: &[u8], x: u32, y: u32| f32::from(b[((y * w + x) * 4 + 1) as usize]);
+            let taken = |x: u32| (0..h).map(|y| 1.0 - green(&with, x, y) / green(&without, x, y).max(1.0)).sum::<f32>();
+            (110..190).map(taken).fold((f32::MAX, 0.0f32), |(a, b), v| (a.min(v), b.max(v)))
+        };
+        let (_, whole) = ink(0.0);
+        for tilt in [35.0, 55.0, 65.0] {
+            let (lo, hi) = ink(tilt);
+            assert!(lo > 0.88 * whole && hi < 1.12 * whole, "dpr {dpr}, a face at {tilt} degrees: {lo} to {hi} of an edge's {whole}");
+        }
+    }
+}
+
 /// A hovered part behind another (live2 11-14, feel/hidden-part-selection.png: a list row's or a face's hover): its
 /// outline follows its whole silhouette, drawn over the part in front where that hides it.
 #[test]

@@ -1194,6 +1194,9 @@ fn line_vertex(index: u32, l: LineIn, state_mask: u32, state_add: u32) -> LineOu
     // (Picked lines too: the face side of an edge's pick band is in reach as much as the background side.)
     // (A picked band no nearer than a 3 px one's: a vertex's pick disc at the line's end stays in front of it.)
     if (lit || picking || (l.style & 32u) != 0u) { lift = 1.5 * select(half, min(half, max(1.5 * g.viewport.z, 0.5)), picking && width < 9.0); }
+    // An even part edge by its half width: on a curved wall half of it was behind its own face, which rises toward the
+    // eye there, and the rest came and went with the mesh's facets. (No silhouette: it ends where another part begins.)
+    if (even_edge && (l.style & 1073741824u) == 0u) { lift = max(lift, half); }
     // Bits 2 + 5 (a sketch's lit curves, drawn after its points): nearer than its unlit points' discs (lifted by their
     // size + 1.5 px, 7 px at most), farther than its lit ones' (11 px and up).
     if ((inst.params.x & 36u) == 36u && !picking) { lift = max(lift, 9.0 * g.viewport.z + 1.5); }
