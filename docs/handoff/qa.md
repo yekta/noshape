@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-25 22:59)
+# QA handoff (agent qa; current state only, updated 2026-12-26 00:04)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,37 +7,18 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (12-25 22:59 UTC)
+## RESUME HERE (12-26 00:04 UTC)
 
-**THE 05:00 CUT (lead 22:59; the candidate comes from main around 04:00).** New since v0.4.115: skasm b6 and b7, tooltips, uncut shadows and the 40 px title bar, live2's level lines, OCCT patch 0047 with the standoffs fix (46da86ae16), and whatever lands before.
-- **Now, on a green main (8918c6a875 or later):** sectline's two takes, b7's takes, tooltips and title bar in the app; Classic unchanged (only tooltips may differ). Done so far: sectline, loopcheck and tooltips on 89fd1dede8; title bar and shadows on 8918c6a875 (/root/green/noshape). Open: sectline and tooltips on 8918c6a875 or later; b7's takes and Classic (both queued on spark, on 89fd1dede8, see below).
-- **vibe2 is bool's until bool says its gate is through;** use spark. compat/hold-vibe2 holds my own scripts back.
-- **About 03:30: tell the lead what is red or unchecked, one line each.** If bool's gate isn't green by 04:00, the lead cuts from the last commit before bool's stack: **keep one checked build from before it** (vibe2 app main89fd1ded, spark main89fd1ded once built; both are before the stack).
-- 01:45: stop unit qa-nightly if bool's gate still runs, and tell the lead. 03:30: would the 03:45 cut timer meet the gate on vibe2?
-- Candidate: `bin/start116.sh check`, then `bin/start116.sh <sha>` (its takes and look runs go to vibe2: only when that is free).
+**THE 05:00 CUT (lead 12-25 23:5x).** bool's stack is on main (6522ac040e, 23:43). The commit to check is the main with bool's d85c5a4b (2175fb83's fix) as soon as it lands; the fallback is a checked build from before the stack. **About 03:30: red or unchecked to the lead, one line each** (timer qa-alarm-0320). 01:43 (qa-alarm-0145): if a gate or bool's jobs still need vibe2, stop unit qa-nightly and tell the lead.
+- **Before the stack (fallback):** 89fd1dede8 (vibe2 app main89fd1ded) and 6220c58422 (spark app main6220c584; also has OCCT 0047, the standoffs fix, the Restore toast). On 6220c584: sectline t1 and t2 play to the end, 78 of 82 states each, only DRW-SECTION-CUT-TO-LINE and TAKE-DRW-HELD-FRAME; 13 of 17 newer takes as live, 2 known, 2 played again (hm1224-asm-dialoghover--t2 s45: live 20, ours 10; hm1224-dimfil--t1 s471, a tooltip's second line). Tooltips ok (78df506c). Title bar and shadows ok (8918c6a8). Shell picks of 4b11d03b (same model code): unit qa-picks-4b11d03b, then qa-afterpicks.
+- **c2-config-parts-sprockets outwards, Error -> over 120 s: load, not code.** Side by side by CPU time (tmp-em/sprocpu.txt): 77.7 and 97.1 s old, 78.0 and 91.4 s new.
+- **The stack:** all that makes parts is measured on d85c5a4b itself (kernel, brep and model-core as main will have them; compare with `bin/samekern.sh d85c5a4b <candidate>`; core-chainv 1c67282d and core-stand d10c63c2 in the queue change it again: then only what they touch). Its Mac CLI builds in my ticket on ymini (walk/ab5.py builds first, **put ab5-real.py back afterwards**), unit qa-d85copy brings it to ymini2, qa-nextpicks starts the 1,688 picks after 4b11d03b's; Linux CLI and private documents: qa-clis-d85c5a4b, qa-priv-d85c5a4b; every corpus Ok -> Error: qa-compat-d85c. Then start `bin/last113.sh <full sha> mac` (PREV=0.4.115).
+- **spark:** my next two tickets build main f69f5635 (stack, focus ring) and check Classic against v0.4.115 (first112, rest1, rest2), the section loop and the rest of b7's takes: unit qa-cut5b, results suites/oldlook/f69f5635-*.txt, compat/f69f5635-drawloop.txt, suites/main1224/f69f5635-b7.txt. qa-aftermiss and qa-edgeshort2 behind them. qa-loop115's and qa-baseC's alerts mean nothing now.
+- Afterwards: start qa-compat-loop again (`systemd-run --unit qa-compat-loop … bin/compat-loop3.sh 0.4.115`), restC's play for v0.4.113 (qa-baseC) queued anew, `python3 bin/first114.py`.
+- Candidate: `bin/start116.sh check`, then `bin/start116.sh <sha>`; the old look first. After the release: three installs, `bin/updfrom.sh <new> 0.4.114`, `bin/drwexportrel.sh <new> 0.4.115`.
 
-**v0.4.115 is out (22:54:15) and GO on all three systems:** installs, updates from 0.4.114 and 0.4.113, the page's sentence, exports the same (sent to the lead 22:57). The next candidate's baseline is ready (`bin/start116.sh check`). Every release from now on: `bin/updfrom.sh <new> <two versions back>` as a unit (docs/TESTS.md). compat/cut-defer is removed; compat/hold-vibe2 is set until bool's gate is through (**remove it then**, and look at 03:30 whether the 03:45 cut timer would meet the gate on vibe2).
-Afterwards restart qa-compat-loop (command below): it builds on vibe2, so not before.
-**New look on green 8918c6a875, in the app, light and dark:** title bar 40 px, logo, name, menu and document on its middle line, card shadows fade out uncut on all sides (tmp-em/newlook/shadow.py; bin/tipapp.sh starts an app here on its own display).
-**restC is in:** part 1 (7 takes) 1 match, the rest as their first takes or to compare with v0.4.113 (unit qa-baseC, queued on spark), then `python3 bin/first114.py` again.
-
-**Done:** the 45 section and detail takes on v0.4.115 (35 match, the rest as in v0.4.114; sectline only plays to the end on v0.4.115, because of the loop), sheet switching (same in both), b6 0f18f2f710 in the app (lowlevel's seven steps and edgemid as live), the misses filed one row per cause (70e768c22f).
-
-**On spark:** unit qa-b6 waits for restC's two parts (part 2 plays since 20:23, part 1 in the rel115 takes' ticket) -> suites/main1224/7d4b8303-restC.txt; then `python3 bin/first114.py` (FURTHER = worse). Unit qa-older: 49 older takes on main9092bc31 -> suites/main1224/9092bc31-older.txt. Then v0.4.113's older takes (againslot.sh, bin/againread.sh) if still wanted.
-
-**vibe2 (lead 22:33): bool's gate for the 05:00 cut goes first; nothing of mine in the slot there until bool says its five parts are through, and nothing outside the slot.** Then again: `systemd-run -q --unit qa-oldlook-<sha8> -p MemoryMax=2G -p MemorySwapMax=0 -E HOME=/root -E PATH=$PATH /usr/bin/bash /root/qa-scratch/bin/lookv3.sh <sha>` (stopped before it began), if spark's old look isn't enough. **qa-nightly (02:00 on 12-26) uses vibe2: if the gate still runs at 01:45, stop that unit and tell the lead.** v0.4.114's 195 documents: OKERR 0 against v0.4.113; copied as v0.4.115's.
-
-**The loop's mend is good on main 89fd1dede8** (vibe2 app main89fd1ded): the four sectline takes play to the end (240 of 252 states, the rest ticketed), loopcheck 0/0/0; tooltips filmed: ok (compat/89fd1ded-tips.txt).
-Unit qa-missgreen: part 1 of the missed takes (46) plays on vibe2 -> suites/main1224/89fd1ded-misses.txt; parts 2 and 3 went to spark, so they read "not played" there.
-**spark, by themselves:** qa-loopgreen's ticket builds 89fd1dede8 (build-src.sha; its command line still names 1f271f33) and plays tmp-em/after-misses.list (160: takes new since v0.4.114 and the moved ones) -> loop-main89fd1ded/misses.txt; qa-aftermiss the rest -> suites/main1224/89fd1ded-{misses,aftermiss}.txt (**it overwrites vibe2's -misses.txt: read that first**); qa-loopafter; qa-lookgreen: the old look against v0.4.115, three tickets (only tooltips may differ).
-**Also queued on spark:** qa-edgeshort (keep-takes/qa1225-edgemid-short, 103 steps, on five apps; run `bin/edgeshort.sh <app>` for every candidate if it tells the versions apart), qa-loop115 (loopspark on v0.4.115), qa-baseC (restC on v0.4.113's stand-in).
-restC part 2: 7 takes, 0 match, nothing yet that v0.4.113 is known to do better (its play is qa-baseC).
-**Once v0.4.115 is out, by themselves:** qa-drwexport (PDF, DXF, DWG, pictures of the same drawing from both CLIs; every release: bin/drwexportrel.sh <new> <old>), qa-base115 (the macOS CLI to both Macs). **The next candidate: `bin/start116.sh check`, then `bin/start116.sh <sha>`**
-(baseline v0.4.115 = 9092bc31's results, the model code is the same; still missing: v0.4.115 itself and its macOS CLI). start116 now runs lastround116.sh: loopcheck, tiprun.sh (tooltips on film), new-116.list (206 takes), touched1 and 2.
-vibe2 cleaned: 83 % to 77 %.
-Unit qa-shapegreen: 252 public documents' shapes, main 1f271f33 (skasm's b7 in it) against v0.4.115, waits for ymini2's slot (compat/walks-1f271f33.log).
-The 45 changed fillets at 2 and 0.5 mm: volumes right (filvol, 0 wrong). Alerts read up to line 3118 of /tmp/lead/qa-alerts; the waiter is bin/wait5.sh.
-**Commands (lead 21:2x):** in Bash calls never `rm` with a variable in the path: full paths written out, one rm for all; fixed scratch names instead of mktemp.
+**v0.4.115 is out (12-25 22:54:15) and GO on all three systems.**
+Alerts read up to line 3155 of /tmp/lead/qa-alerts; the waiter is bin/wait5.sh. In Bash calls never `rm` with a variable in the path.
 
 **Order (lead 20:3x):** v0.4.115's installers before everything else once they are up, then restC, the 49 older takes. The lead passed the new tickets on to psui and skasm.
 
