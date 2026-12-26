@@ -30,7 +30,7 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (12-26 12:03)
+## NOW (12-26 12:01)
 
 psui-next2 is on main (9474119c). Orders in force: lead 11:59 (v0.4.117 is cut without next3/next4: land them any time once green. For the 05:00 cut of 12-27, queued by 23:00: next3, next4, psui-cyl after its 79 takes and skasm's mate drags, next6 as live2's second takes allow. Then P2 rows of my area, oldest first, and a second look at what the user complained about: snapping, tooltips, menus in both themes. End the turn at 180k; waiting is no reason to end it).
 
@@ -44,7 +44,7 @@ psui-next2 is on main (9474119c). Orders in force: lead 11:59 (v0.4.117 is cut w
 **Running, unit → log in /root/psui-scratch:**
 - psui-nx8 (ymini, nx8.log): drawing-ui, assembly-ui, clippy of next3+next4. **psui-land5** (land5.log) then lands next4 with next3 in it, by itself, from psui-uf3, at any time. Until it has ended leave psui-uf3 clean and don't move branch psui-next4. If nx8 is red: mend it in psui-undo first.
 - psui-cyl's tests are all green (assembly-ui 325, assembly 192, clippy). **psui-nx9** (ymini2, nx9.log): assembly-ui, drawing-ui and clippy of psui-next6; it holds next3 and next4 too, so its drawing-ui result also judges the ordinate test.
-- spark, all waiting in the slot queue: cyb.sh builds psui-cyl's app, then plays cy.lst (92 takes; "CY-DONE" in ~/tmp/psui/cy/cy.out, results ok/v-<take>). Its tree ~/agents/psui-undo/src was only made exact at 11:28 (the earlier sync had hung): checked by md5; don't sync there before CY-DONE. c1 ("C1-DONE"), a2 (92 of 162; "SET-DONE v6", "A2-DONE"; don't sync ~/agents/psui-uf3/src before it), sf.sh: one picture of the tolerance dialog for the symbol font (~/tmp/psui/sf/f*.png, "SF-DONE" in sf/sf.out; app a2/vapp).
+- spark, all waiting in the slot queue: cyb.sh builds psui-cyl's app, then plays cy.lst (93 takes; "CY-DONE" in ~/tmp/psui/cy/cy.out, results ok/v-<take>). Its tree ~/agents/psui-undo/src was only made exact at 11:28 (the earlier sync had hung): checked by md5; don't sync there before CY-DONE. c1 ("C1-DONE"), a2 (92 of 162; "SET-DONE v6", "A2-DONE"; don't sync ~/agents/psui-uf3/src before it), sf.sh: one picture of the tolerance dialog for the symbol font (~/tmp/psui/sf/f*.png, "SF-DONE" in sf/sf.out; app a2/vapp).
 
 **Next:**
 1. nx8/land5 through: tick ASM-CONNECTOR-ROW-NOTE, TAKE-DRW-LEADER-SELECT (s68); delete the landed copies by exact name (ymini agents/psui-undo, ymini2's after cy2, vibe2 ~/agents/psui-uf3 and psui-undo).
@@ -55,9 +55,9 @@ psui-next2 is on main (9474119c). Orders in force: lead 11:59 (v0.4.117 is cut w
 6. PICKS-1223 (userflow6), DIALOG-FIELDS-1223, TAKES-1225-SELECT (pointpick): the takes my 1200 s limit stopped are played again alone: pointpick t1/t2, userflow6 t1/t2, boxhold3 t2. ASM-SELECT-OTHER-POPUP (TICKETS ~3121, asm is parked): check on main.
 
 **Read to a cause, don't trace again:**
-- qa's "x Close" (hm1225-levelpull s81): the runner's, not the app's: it cut the close button's text only off the last of two notices. Mended in 47fde21a (branch psui-cmp, queued 11:58), with a rule for live's lost clicks on a plane (its s83, hm1226-tieend s93). The take's next difference is s367, LEVEL-TIED-END-SLIDES (skasm).
+- qa's "x Close" (hm1225-levelpull s81): the runner's, not the app's: it cut the close button's text only off the last of two notices. Mended in 47fde21a (on main), with a rule for live's lost clicks on a plane (its s83, hm1226-tieend s93). The take's next difference is s367, LEVEL-TIED-END-SLIDES (skasm).
 - hm1226-mcclick t1: how near a click picks a mate connector agrees with ours at all eight points (by calculation from our tested reach, 22 px across and 15 down).
-- DRW-INSERT-VIEW-PLACED-VIEW-SELECTED: coded long ago (drawing_ui_state.rs ~439 and ~483); 14 takes read EDGE alone. cy.lst plays three of them; tick if they match.
+- DRW-INSERT-VIEW-PLACED-VIEW-SELECTED: coded long ago (drawing_ui_state.rs ~439 and ~483); 14 takes read EDGE alone. cy.lst plays three of them; tick if they match. The same for ASM-SELECT-OTHER-POPUP (asm-face-menu-select-other, last line of cy.lst; the menu item is wired, tests in assembly_feel_tests.rs ~1311 and ~1369).
 - hm1224-drw-viewdrag s34: one view is dragged in both; live's reader goes by the orange lines in a view's old box.
 - hm1219-boxhist (n0, p7, n2 t2, pp*): live loses the click after a box of 2436 ms or more and takes it up to 2415 ms: our long press rule at its limit, the replay draws the box in 1.3 s.
 - hm1219-patseed-d3 t2 s53: one take of three, ours agrees with t1 and t3.
