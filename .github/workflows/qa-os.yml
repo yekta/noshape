@@ -35,6 +35,8 @@ jobs:
     if: inputs.update_from != ''
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
+    env:
+      NOSHAPE_CHECK_FILM: '1'
     strategy:
       fail-fast: false
       matrix:
