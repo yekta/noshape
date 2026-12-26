@@ -19,6 +19,7 @@
 // from it.
 
 #include "internal.hpp"
+#include <utility>
 #include <atomic>
 #include <exception>
 #include <chrono>
@@ -16780,8 +16781,8 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
       b                                = Built();
       tolerances.put_back();
     }
-    // (A slab's end left standing past its neighbours' offsets: draft-pool-hang-b184's wall with two fins 2.8 mm high at 1 mm.)
-    if (ok && outward && (std::strcmp(what, "slabs") == 0 || std::strcmp(what, "sheets") == 0) && sticks_out(base, removed, b.result, thickness))
+    // (A sheet run on past its neighbours' offsets: today's ways instead.)
+    if (ok && outward && std::strcmp(what, "sheets") == 0 && sticks_out(base, removed, b.result, thickness))
     {
       if (dbg)
         std::fprintf(stderr, "shell: %s left a wall that sticks out\n", what);
@@ -16814,7 +16815,14 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
   // (The faces' offset sheets: where an offset folds or a tube is free-form before the ways that lose
   // such a face, else after them all; without the sheets that bound no cavity as soon as that may help.)
   SheetTries sheets_left;
+  // (Outward only by a face its neighbour runs into smoothly, a filleted edge's: the wall ends in a flat rim from that edge
+  // out, past the opening (live: a box's bottom edges filleted, 7001.2182 mm3), where the slabs cut it off. Before them,
+  // and once: where the sheets can't, the slabs' body stays.)
+  bool       rims_tried   = false;
+  const bool past_opening = outward && method == 0 && !removed.empty() && opens_smoothly(base, removed);
   const auto by_sheets = [&](SheetTry which) {
+    if (outward && method != 5 && (!past_opening || which != SheetTry::Late || std::exchange(rims_tried, true)))
+      return false;
     std::vector<std::pair<TopoDS_Shape, TopoDS_Shape>> from;
     std::string                                        why;
     // (Bounded by its steps, the same on any machine: a free-form tube's Shell takes 11 s on a Mac, over the budget's 30
@@ -16825,7 +16833,9 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
     std::vector<TopoDS_Shape> open = removed;
     const TopoDS_Shape        in   = outward && !removed.empty() ? space_around(base, thickness, open) : base;
     const bool                ok   = !removed.empty() && !in.IsNull() && shell_by_sheets(in, open, thickness, b.result, b.history, from, why, which, sheets_left);
-    if (work.w.hit)
+    if (outward)
+      sheets_left = {}; // (what comes after them is as without them)
+    else if (work.w.hit)
       sheets_left = {false, false, {}};
     t_last_sheet_work += work.w.used;
     if (dbg)
@@ -16848,9 +16858,7 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
                     // 0-7 ms.)
                     (method == 0 && !std::getenv("NOSHAPE_SHELL_NO_QUADRICS") && timed("quadrics", [&] { return quadrics_tried = true, by_quadrics(base, removed, thickness, sign, b); })) ||
                     (method == 0 && timed("sheets", [&] { return by_sheets(SheetTry::Folding); })) ||
-                    // (Outward by a face its neighbour runs into smoothly, a filleted edge's: the wall ends in a flat rim from that edge
-                    // out, past the opening (live: a box's bottom edges filleted, 7001.2182 mm3), where the slabs cut it off.)
-                    (method == 0 && outward && opens_smoothly(base, removed) && timed("sheets", [&] { return by_sheets(SheetTry::Late); })) ||
+                    (past_opening && timed("sheets", [&] { return by_sheets(SheetTry::Late); })) ||
                     (!simple && nothing_left(3500000)) ||
                     ((method == 0 || method == 1) && (offset_ok || method == 1) && timed("offset", [&] { return by_offset(base, removed, thickness, sign, b); })) ||
                     ((method == 0 || method == 3) && !std::getenv("NOSHAPE_SHELL_NO_PLANES") && timed("planes", [&] {

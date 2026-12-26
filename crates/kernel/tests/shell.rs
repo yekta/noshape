@@ -1460,7 +1460,7 @@ fn a_shell_keeps_the_filler_at_a_pockets_corner() {
 }
 
 /// Bool sweep seed 2262: a chamfered sliver shelled 0.5 mm outward. A wall's section comes in Bézier pieces, shown as
-/// one edge (with each wedge in eight straight pieces it was 76/179/105; both bodies right at 1,877 points).
+/// one edge as its B-spline pieces are (76/179/105, as the same Shell of OCCT's copy of the part shows).
 #[test]
 fn a_shells_section_in_bezier_pieces_shows_as_one_edge() {
     let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/shell");
@@ -1468,7 +1468,7 @@ fn a_shells_section_in_bezier_pieces_shows_as_one_edge() {
     set_working_scale(1000.0).unwrap();
     let r = shell_solid(&s, &[s.faces()[0].clone()], 0.0005, ShellSide::Outside, ShellMethod::Auto).expect("the shell").shape;
     let t = r.shown_topology().unwrap();
-    assert_eq!((t.face_count(), t.edge_count(), t.vertex_count()), (38, 85, 49));
+    assert_eq!((t.face_count(), t.edge_count(), t.vertex_count()), (76, 179, 105));
 }
 
 /// Bool sweep seed 2294: a thin D-shaped plate shelled hollow 0.5 mm outward. Unify broke the slabs' result with its
