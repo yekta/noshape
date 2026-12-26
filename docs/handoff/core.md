@@ -2,22 +2,21 @@
 
 Rulings: docs/DECISIONS.md. Ids: /root/lead-scratch/roster.md only. History: docs/handoff/archive/core.md and this file's git log.
 
-## In order (lead, 12-26 02:0x; state 02:16)
-Lead, same message: ymini2 rather than spark until 03:00; never refuse what built rightly before; an error must come within seconds. While runs are out, write the next item.
-1. **FILLET-RANDOM-TPD's test** (worktree core-doomt, 2 commits on 8fceda0b: the test, the ticket closed): land.sh started 02:06 (clippy, then QUEUED; check with `git log`/the daemon log, run land.sh again if it isn't queued). When landed: tell bool, also that its sheet metal case costs no time (71.6/73.5 and 75.1/74.1 ms, main against its fix); remove worktree, branch, parked/core-doomt, vibe2 ~/tmp/core/tpd.
-2. **core-regr**: gate and both Mac runs (below); land when green.
-3. **core-jumps** (worktree, parked/core-jumps b9e8b10bec): see its section.
-4. **cli-draft-segv's corner** (FILLET-OPEN-BODIES-0113 3): unit core-sg2 on spark, p47/sg2.log.
-5. **FILLET-REFUSAL-MINUTES**: see its section.
-- Landed: KNIFE-KEPT-EDGE (9fd0f130), the chain vertex (8fceda0b), bool's d85c5a4b (103e2c1c). core-chainv's branches are gone; core-vertex goes on without its first two commits.
-- Worktrees: core-regr, core-jumps, core-doomt, core-regr-gate (goes with the gate). Parked: core-vertex; untracked scripts in core-scratch/wtfiles/<name>.
+## In order (lead, 12-26 02:1x; state 02:41)
+Lead: never refuse what built rightly before; an error must come within seconds. While runs are out, write the next item.
+1. **FILLET-RANDOM-TPD's test**: QUEUED 02:19 as 116b0d20 (worktree core-doomt). When landed: tell bool, also that its sheet metal case costs no time (71.6/73.5 and 75.1/74.1 ms, main and fix); remove worktree, branch, parked/core-doomt, vibe2 ~/tmp/core/tpd.
+2. **core-regr**: everything green but the gate's verdict; read it, then land.sh at once.
+3. **core-jumps** (worktree, parked/core-jumps eb17dc865b): see its section.
+4. **cli-draft-segv's corner** (FILLET-OPEN-BODIES-0113 3): .sgm.sh in core-jumps's ymini2 run (spark's build queue stood for an hour; core-sg2 stopped). In jm-ymini2.log up to "## SG DONE", the second half "## TRY": suspicion: `junction` gives edge i's ball at the four-edge corner (-60, 37, 0) though it isn't on both edges' supports.
+5. **FILLET-REFUSAL-MINUTES**: measured, bound set; see its section.
+- Worktrees: core-regr, core-jumps, core-doomt, core-regr-gate (goes with the gate). Parked: core-vertex (without its first two commits, on main); untracked scripts in core-scratch/wtfiles/<name>.
 
-## core-regr (worktree and branch core-regr 398f593d14 = parked/core-regr; P1 FILLET-AFTER-DELETED)
-- Cause: DeclineMemo in kernel/src/boolean.rs lived for the whole session. Fix: `DeclineScope` around one feature's evaluation. Rule in DECISIONS 12-25 11:55. Rebased on 37688c6c; only the late-decline test conflicted (its reason is "a seam off a ruling" now).
-- **ymini done and clean** (p47/rg-ymini.log): parity 235 models, scores equal; 221 documents, 3702 features, none lost, 6 differ, all cf-straight-spline Ok > Ok with the same faces, volume 1e-7 apart (our Boolean now taken); cf-straight-spline 7,560 ms in v0.4.113, 4,985 main, 4,171 with the fix.
-- Running: **core-gate-regr** (vibe2, gate-regr.log: all replays done, the suite since 02:05, then the verdict; ends "GATE DONE rc N", rc 3 = CHECK, knurls not run, accepted), **core-rg-ymini2** (rg-ymini2.log: kernel, model, custom tests; read their rc lines; then model-core, then picks), **core-rg-ymini** (rg-p4.log, .p4.sh since 02:09: picks, the pairs in both orders, 48 repeats of PARTING-LINE-VOLUME-VARIES: "PL" lines).
-- Bars: cf-straight-spline at most 0.1 s or 20 % over v0.4.113; no Ok -> Error, no changed volume over all documents; pairs the same in both orders. Then clippy, land, close the ticket, report, and clean up (branches core-regr, core-regr-pre, parked, host copies, core-keep/rg, spark ~/tmp/core/pb).
-- Before the rebase: 4,216 picks none lost, 2 differ; 195 documents 0 differ, 0 slower; pairs 641 same.
+## core-regr (worktree and branch core-regr 70d1186912 = parked/core-regr; P1 FILLET-AFTER-DELETED)
+- Cause: DeclineMemo lived for the whole session; now `DeclineScope` around one feature. Rebased on main 02:4x, ticket closed in it, 3 commits.
+- Clean: parity 235 models, scores equal; 221 documents' features (only cf-straight-spline's volumes 1e-7 apart), times 7,560 ms v0.4.113, 4,985 main, 4,171 fix; all fillet picks on both Macs: one differs, the ticket's own edge, Error -> Ok; tests of kernel, model, custom, model-core green (its own test needed another recorded cut, since bool's 8b11c06d takes the old one: 20b6473d, passed on ymini2).
+- Pairs in both orders: 725 results the same; six refused Shells differ in the number of direct tries, cf-setback-fillet's Shell in its status: the 30 s of CPU a Shell may take, not the deleted feature (new row SHELL-SETBACK-CPU-LIMIT for bool).
+- Running: **core-gate-regr** (vibe2, gate-regr.log; suite done, the verdict's part waits for the slot; "GATE DONE rc N", rc 3 = CHECK, knurls not run, accepted; it ran on 398f593d14, the same crates but for the test); core-rg-ymini (rg-p4.log: kept and reopened pairs, then "PL" lines for PARTING-LINE-VOLUME-VARIES).
+- Then land, report, clean up (branches core-regr, core-regr-pre, parked, host copies, spark ~/tmp/core/pb; core-keep/rg only when core-jumps's runs are over, they take `b` from it).
 
 ## Blade: FILLET-FACE-FOOT-LOOP and FILLET-FACE-LOST-EDGE
 - Live (live/core/fillet-foot-loop-1225): the side face rounds the top loop and the foot's sides and back arc; the front arc stays sharp, 17.206 mm. Areas over [30.077, 30.077, 10.1678, 14.0489], under [1.623, 1.623, 4.5995]. Test: features_a a_blades_side_is_rounded_with_its_almost_flat_foot_edge.
@@ -33,14 +32,16 @@ Lead, same message: ymini2 rather than spark until 03:00; never refuse what buil
 - 625b9830 counts work on all threads; 1272301a its test (does it fail with main's count? sg2.log's end says); 8dd13981 the seam split across both rails' mean direction (tpd's second fault); 6fc87c0f the guard; fa85fbad 4 million steps per Boolean; **b9e8b10b (02:10, not built yet)** mends the two refused tests:
   - `a_partial_fillet_ends_at_a_datum_plane`: the guard now looks at the middle of the part to round, not of the edge (`left_at`, detail's `sharp_among`).
   - `fillet_edges_apart_run_on_only_at_the_chains_ends` pinned a **wrong body**: 25 mm on two edges gave the second one's round alone (16122.149 mm3) and left the first sharp, v0.4.114 too. One after the other they give 23764.630 in either order, and picked together at 5 and 15 mm both are rounded. Cause: `trimmed_run_on` kept the tool's stub in the wall past its end (x 0..1) and dropped the 58 mm along the edge; it now fails without the piece along the edge, so the next way (rolling balls) should build both. The test asks for 23764.630. If the pick then errors, build it: a saved document (rust-zero-solid-f197) has it, so no error may land. Repro: core-scratch/r25 (one2.py 25 ab, two.py). Live asked at 02:08 (live/core/fillet-pocket-two-1226/).
-- Unit **core-guard1** (spark, waits for core-sg2, .k1.sh, guard1.log): the four tests, model --test all, model-core --lib, release CLI. Then **core-jm-ymini** (.m1.sh: slow refusals, parity, shapes, times) and **core-jm-ymini2** (.m2.sh: .cw.sh, picks) start by themselves if guard1.log has rc 0 three times ("not started: ..." otherwise: start them again).
+- eb17dc86 (02:4x, not built yet): TOOL_WORK 1.2 million; a removal of end faces that ran out of work isn't tried again on the same body (features.cpp, `spent`; check in the trace that the 150,000 steps come once).
+- Unit **core-jm2** (ymini2, jm-ymini2.log, waits for the slot): .k3.sh (guard, model, model-core, kernel tests; "K3 DONE bad 0" or it stops), build, .sgm.sh, .cw.sh, picks, .ctm.sh (the count test with main's counting, should fail). Unit **core-jm1** (ymini, jm-ymini.log) starts after K3 and core-rg-ymini: slow refusals, parity, shapes, times.
 - Largest steps that came out over 221 documents: concave tries 194,377, square corners 44,754, rolled off 59,499, roll off 28,166, boolean.offset 151, defeature 90,157, draft 580.
 - Then: every changed pick by name, no Ok -> Error in saved documents, refused picks at most 0.3 s over v0.4.113 (c2-config-parts-nuts face (0.0304, -0.0493, 2.0303)), g++-13, bool's gate (boolean.cpp), tickets (a new row for the pocket's two fillets, with b9e8b10b).
 
 ## FILLET-REFUSAL-MINUTES
-- One cut by the round's tools takes nearly all of it. Steps, largest that came out: 982,503 (c2-tpd-fillet-variable) and 943,776 (c2-opt-loft-periodic-trim-thin), next 486,779; c2-loft-paths-guides's refused one 13.6 million.
-- **Steps don't cost the same**: on one core tpd's 982,000 take 6 s, the guides' run at a third of that speed, so 4 million there is about 75 s, 2 million 38 s. Before that cut its other tries take 15 s (screws 10 s), two or more of them `blend.past_end.defeature` spending 150,000 steps, 4 to 5 s each.
-- A profile of both cuts was started at 02:14 (core-scratch/refuse: run1.sh, guides.perf, screws.perf; `perf report -i`); decide from it: a bound weighed by the surfaces, or a decline before the cut where a tool lies along a lofted wall.
+- It is one OCCT cut each: screws 33.0 million steps (387 s), nuts 20.1 (168 s), guides 13.6 (120 s), split 5.0 (43 s); one core of ymini2. The largest that came out right: 982,503 (tpd, 2 s) and 943,776 (periodic), next 486,779. So 1.2 million steps: 10 to 15 s there.
+- Steps cost 2 us on planes and extrusions, 8 to 12 us on these: the time is in edge/face sections (BOPAlgo PerformEF, IntTools_BeanFaceIntersector) of edges along two-way rational splines; the face/face sections take a tenth. A weight by the surfaces' degrees doesn't separate them (tpd's tools have degree 6x8 too). In guides one or two pairs take all the steps, in split and nuts many do, so a bound per pair helps guides alone.
+- Real cure, next: a round on a lofted wall without a Boolean (blend_direct for spline supports): the tool's rail is known to lie on the wall. These picks would then build. Shells near their 30 s limit spend their time in the same sections.
+- Probes: core-scratch/rail bop.cpp (steps per phase of a recorded cut), efp.cpp (edge/face pairs), ffp.cpp (face/face pairs); recorded cuts in core-scratch/rate/rec.
 
 ## Next
 FILLET-BESIDE-CURVED-WALL: the first attempt (core-jumps .cw/n/detail.rs, not committed: balls rolling on the curved wall itself) is built and tried by .cw.sh on ymini2 with the 12 picks and neg972's test; the result is in jm-ymini2.log.
