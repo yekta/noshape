@@ -32,6 +32,7 @@ fn panel_header(title: &'static str) -> Div {
         .border_t_1()
         .border_b_1()
         .border_color(noshape_ui::rule(gpui_kit::rgb(0xd7d7d7)))
+        .map(noshape_ui::side_header)
         .child(div().flex_1().text_size(px(14.)).line_height(px(21.)).font_weight(noshape_ui::bold()).text_color(pal.text).child(title))
 }
 
@@ -56,6 +57,7 @@ fn panel_footer(help: &'static str, cx: &App) -> Div {
         .border_t_1()
         .border_b_1()
         .border_color(noshape_ui::rule(gpui_kit::rgb(0xcccccc)))
+        .map(noshape_ui::side_footer)
         .child(
             div()
                 .id("panel-help")
@@ -307,9 +309,8 @@ impl PerformancePanel {
             .child(
                 h_flex()
                     .id(key)
-                    .h(px(36.))
-                    .pt(px(7.))
-                    .items_start()
+                    .h(noshape_ui::lg(36.))
+                    .when(!noshape_ui::floating(), |d| d.pt(px(7.)).items_start())
                     .cursor_pointer()
                     .child(div().size(px(20.)).p(px(4.)).child(crate::ui::glyph(if open { "ui-chevron-down" } else { "ui-chevron-right" }, 12., pal.text)))
                     .child(crate::ui::glyph(icon, 20., pal.text))
@@ -334,9 +335,9 @@ impl PerformancePanel {
         h_flex()
             .id(SharedString::from(format!("perf-sub-{label}")))
             .when(key.is_none(), |d| d.h(px(32.)).items_center())
-            .min_h(px(26.))
+            .min_h(noshape_ui::md(26.))
             .pl(px(if key.is_some() { 10. } else { 15. }))
-            .items_start()
+            .when(!noshape_ui::floating(), |d| d.items_start())
             .when_some(key, |d, k| {
                 d.cursor_pointer()
                     .child(div().size(px(20.)).p(px(4.)).child(crate::ui::glyph(if open { "ui-chevron-down" } else { "ui-chevron-right" }, 12., pal.text)))
@@ -347,7 +348,7 @@ impl PerformancePanel {
                         cx.notify();
                     }))
             })
-            .child(div().flex_1().pt(px(4.)).text_size(px(13.33)).line_height(px(15.)).text_color(pal.text).child(label))
+            .child(div().flex_1().when(!noshape_ui::floating(), |d| d.pt(px(4.))).text_size(px(13.33)).line_height(px(15.)).text_color(pal.text).child(label))
             .children(state.map(|s| div().w(px(60.)).flex().justify_center().child(crate::assets::icon(s, 20., cx))))
             .into_any_element()
     }
@@ -362,7 +363,8 @@ impl PerformancePanel {
             let o = if by_name { a.0.cmp(&b.0) } else { a.1.cmp(&b.1).then_with(|| b.0.cmp(&a.0)) };
             if desc { o.reverse() } else { o }
         });
-        let line = noshape_ui::rule(gpui_kit::rgb(0xaaaaaa));
+        let grid = gpui_kit::rgb(0xaaaaaa);
+        let (line, frame) = (noshape_ui::rule(grid), noshape_ui::seam(grid));
         let head_cell = |id: &'static str, label: &'static str, w: f32, name_col: bool, cx: &mut Context<Self>| {
             let icon = (by_name == name_col).then_some(if desc { "sort-desc" } else { "sort-asc" });
             h_flex()
@@ -370,7 +372,7 @@ impl PerformancePanel {
                 .w(px(w))
                 .h(noshape_ui::item_height(34.))
                 .border_r_1()
-                .border_color(line)
+                .border_color(if name_col { line } else { frame })
                 .cursor_pointer()
                 .child(div().flex_1().px(noshape_ui::room(6.)).child(label))
                 .child(div().size(px(30.)).flex().items_center().justify_center().children(icon.map(|i| crate::ui::glyph(i, 20., pal.text))))
@@ -391,7 +393,7 @@ impl PerformancePanel {
                     .w(px(250.))
                     .border_1()
                     .border_r_0()
-                    .border_color(line)
+                    .border_color(frame)
                     .text_color(pal.text)
                     .child(h_flex().h(px(35.)).bg(noshape_ui::head_fill(gpui_kit::rgb(0xf5f5f5))).border_b_1().border_color(line).text_size(px(12.)).font_weight(noshape_ui::bold()).map(noshape_ui::page_head).child(head_cell(name_id, head, 149., true, cx)).child(head_cell(count_id, "Count", 100., false, cx)))
                     .children(rows.into_iter().enumerate().map(|(i, (name, n))| {
@@ -575,10 +577,10 @@ impl Render for WhereUsedPanel {
             body = body.child(
                 h_flex()
                     .id(SharedString::from(format!("whereused-{id}")))
-                    .h(px(26.))
+                    .h(noshape_ui::md(26.))
                     .px(px(4.))
                     .gap(px(6.))
-                    .rounded(px(noshape_ui::t().radius.small))
+                    .rounded(noshape_ui::corner(noshape_ui::t().radius.small))
                     .cursor_pointer()
                     .map(|d| noshape_ui::apart_down(d, 0.))
                     .hover(|d| d.bg(pal.panel_hover))

@@ -184,6 +184,8 @@ fn fill_kit_theme(cx: &mut App) {
         let look = noshape_ui::t();
         (t.radius, t.radius_lg) = if noshape_ui::floating() { (px(look.radius.control), px(look.radius.popup)) } else { (px(4.), px(5.)) };
         t.menu = noshape_ui::floating().then(noshape_ui::popup_menu_look);
+        t.tip = noshape_ui::floating().then(os_menu::plain_tip);
+        t.check = noshape_ui::floating().then(noshape_ui::library_check);
         t.shadow = false;
         t.floating = noshape_ui::floating();
         t.background = pal.app_bg.into();
@@ -238,8 +240,13 @@ fn fill_kit_theme(cx: &mut App) {
         t.scrollbar_thumb_hover = gpui_kit::rgb(0xa8a8a8).into();
         t.selection = gpui_kit::rgb(0xb2ddf6).into();
         // Feature dialog preview slider: #777 track, white thumb (§1.6).
-        t.slider_bar = gpui_kit::rgb(0x777777).into();
-        t.slider_thumb = gpui_kit::rgb(0xffffff).into();
+        let [track, knob] = if noshape_ui::floating() {
+            [look.form.foot.track_on, look.form.foot.knob].map(noshape_ui::paint)
+        } else {
+            [0x777777, 0xffffff].map(|own| gpui_kit::rgb(own).into())
+        };
+        t.slider_bar = track;
+        t.slider_thumb = knob;
         // Modal backdrop: Bootstrap's 50% black, as Onshape's modals.
         t.overlay = gpui_kit::rgba(0x00000080).into();
         // Feature Studio code editor (Onshape's Ace editor, help images):

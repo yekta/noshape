@@ -1684,11 +1684,13 @@ impl Workspace {
         let open_name = open.and_then(|f| d.folder(f).map(|x| x.name.clone()));
         let view = cx.entity();
         let cell = |id: &'static str, cx: &App| {
+            let hover = if noshape_ui::floating() { noshape_ui::paint(noshape_ui::t().state.hover) } else { gpui_kit::rgb(0xbababa).into() };
             Button::new(id)
-                .custom(gpui_kit::component::button::ButtonCustomVariant::new(cx).color(gpui_kit::transparent_white()).hover(gpui_kit::rgb(0xbababa).into()).active(gpui_kit::rgb(0xbababa).into()).shadow(false))
+                .custom(gpui_kit::component::button::ButtonCustomVariant::new(cx).color(gpui_kit::transparent_white()).hover(hover).active(hover).shadow(false))
                 .h(px(crate::ui::tab_bar_h()))
                 .p_0()
                 .rounded(px(0.))
+                .map(noshape_ui::tab_cell)
         };
         // Onshape: the tab-search cell (continuing the left rail, `#fafafa`
         // with a 1 px right border) opens the Tab manager (Alt+T).
@@ -1824,7 +1826,7 @@ impl Workspace {
                 let probe = bounds.clone();
                 // Live: 87 wide, "…" centred left of the 12 px padding and 2 px
                 // high; its dropdown opens upward from the crumb's left edge.
-                let crumb = breadcrumb("tab-crumbs", grey, Some(grey), false).w(px(87.)).pr(px(12.)).pb(px(8.)).justify_center().map(|d| noshape_app_core::ui_script::mark(d, || "crumb:…".into()));
+                let crumb = breadcrumb("tab-crumbs", grey, Some(grey), false).w(px(87.)).pr(px(12.)).when(!noshape_ui::floating(), |d| d.pb(px(8.))).justify_center().map(|d| noshape_app_core::ui_script::mark(d, || "crumb:…".into()));
                 row = row.child(crumb.child(canvas(move |b, _, _| probe.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full()).child("…").on_click(move |_, window, cx| {
                     let (crumbs, v) = (crumbs.clone(), v.clone());
                     let menu = crate::os_menu::OsMenu::build(window, cx, move |mut m, _, _| {
@@ -1947,13 +1949,13 @@ impl Workspace {
                                 .child(crate::assets::icon("inserted-version-update", 16., cx)),
                         )
                     })
-                    .child(div().flex_none().when(compare_off, |d| d.opacity(0.5)).child(crate::assets::icon(tab_icon(kind), 20., cx)))
+                    .child(div().flex_none().when(compare_off, |d| d.opacity(noshape_ui::faded(0.5))).child(crate::assets::icon(tab_icon(kind), 20., cx)))
                     .child(match self.renaming_tab.as_ref().filter(|r| r.0 == id) {
                         // Tab › Rename / double-click: the name becomes a field.
                         // A 1 px rgb(22,81,176) square border, no focus ring, 4 px nearer the icon than the name (live2
                         // doc-feel-1119 L11, recheck-1119).
-                        Some((_, st, _)) => div().ml(px(-4.)).w(px(157.)).h(px(21.)).border_1().border_color(gpui_kit::rgb(0x1651b0)).bg(gpui_kit::rgb(0xffffff)).on_key_down(cx.listener(Self::tab_rename_escape)).child(gpui_kit::component::input::Input::new(st).appearance(false).h(px(19.)).text_size(px(14.)).px(px(2.)).text_color(pal.text)).into_any_element(),
-                        None => div().min_w_0().truncate().when(compare_off, |d| d.opacity(0.5)).child(crate::ui::user_text(self.tab_label(id, name, cx))).into_any_element(),
+                        Some((_, st, _)) => div().ml(px(-4.)).w(px(157.)).h(px(21.)).border_1().border_color(gpui_kit::rgb(0x1651b0)).bg(gpui_kit::rgb(0xffffff)).map(noshape_ui::rename_box).on_key_down(cx.listener(Self::tab_rename_escape)).child(gpui_kit::component::input::Input::new(st).appearance(false).h(px(19.)).text_size(px(14.)).px(px(2.)).text_color(pal.text)).into_any_element(),
+                        None => div().min_w_0().truncate().when(compare_off, |d| d.opacity(noshape_ui::greyed(0.5))).child(crate::ui::user_text(self.tab_label(id, name, cx))).into_any_element(),
                     })
                     .children(compare_dot.map(|dot| div().flex_none().ml(px(3.)).when(compare_off, |d| d.opacity(0.55)).child(dot)))
                     .child(canvas(move |b, _, _| probe.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full())
@@ -2175,6 +2177,7 @@ impl Workspace {
                 .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(5.)), blur_radius: px(10.), spread_radius: px(0.), inset: false }])
                 .text_size(px(14.))
                 .text_color(pal.text)
+                .map(noshape_ui::tab_ghost)
                 .child(div().flex_none().child(match g.icon {
                     Some(i) => crate::assets::icon(i, 20., cx),
                     None => os::page_icon(os::GLYPH_FOLDER, 20., pal.text, cx),
@@ -2221,7 +2224,7 @@ impl Workspace {
                 .flex()
                 .items_center()
                 .justify_center()
-                .when(!enabled, |d| d.opacity(0.4))
+                .when(!enabled, |d| d.opacity(noshape_ui::faded(0.4)))
                 .child(crate::ui::glyph(if left { "ui-chevron-left" } else { "ui-chevron-right" }, 22., gpui_kit::rgb(0x555555)))
                 .tip(if left { "Scroll left (RMB: to first)" } else { "Scroll right (RMB: to last)" }, TipSide::Above)
                 .on_mouse_down(MouseButton::Left, cx.listener(move |this, _: &MouseDownEvent, _, cx| this.scroll_tabs(left, false, cx)))
@@ -2297,7 +2300,7 @@ impl Workspace {
         let buttons = noshape_ui::rail()
             .child(
                 crate::ui::rail_button("rail-history", "history", history_open, true, cx).pl(px(1.))
-                    .tip("Versions and history", TipSide::Right)
+                    .tip("Versions and history", TipSide::Bar(noshape_ui::TipBar::Rail))
                     .map(|d| noshape_app_core::ui_script::mark(d, || "button:Versions and history".into()))
                     .on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.toggle_history(window, cx))),
             )
@@ -2305,7 +2308,7 @@ impl Workspace {
             // Comments).
             .when(!paused && !at_version, |d| d.child(
                 crate::ui::rail_button("rail-version", "version", false, true, cx).pl(px(1.))
-                    .tip("Create version…", TipSide::Right)
+                    .tip("Create version…", TipSide::Bar(noshape_ui::TipBar::Rail))
                     .map(|d| noshape_app_core::ui_script::mark(d, || "button:Create version…".into()))
                     .on_click(cx.listener(|this, _: &ClickEvent, window, cx| crate::history_panel::open_create_version(this.doc.clone(), window, cx))),
             ))
@@ -2313,13 +2316,13 @@ impl Workspace {
             // Document notes, (Where used), Performance, (AI Advisor).
             .child(
                 crate::ui::rail_button("rail-notes", "doc-notes", notes_open, true, cx).pl(px(1.))
-                    .tip("Document notes", TipSide::Right)
+                    .tip("Document notes", TipSide::Bar(noshape_ui::TipBar::Rail))
                     .map(|d| noshape_app_core::ui_script::mark(d, || "button:Document notes".into()))
                     .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.toggle_doc_panel(true, cx))),
             )
             .child(
                 crate::ui::rail_button("rail-where-used", "where-used", where_open, true, cx).pl(px(1.))
-                    .tip("Where used", TipSide::Right)
+                    .tip("Where used", TipSide::Bar(noshape_ui::TipBar::Rail))
                     .map(|d| noshape_app_core::ui_script::mark(d, || "button:Where used".into()))
                     .on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.toggle_where_used(window, cx))),
             )
@@ -2327,14 +2330,14 @@ impl Workspace {
                 crate::ui::rail_button("rail-performance", "performance", perf_open, true, cx).pl(px(1.))
                     // A software renderer is a performance error (live: a red badge).
                     .when(perf_error, |d| d.child(div().absolute().left(px(22.)).top(px(16.)).size(px(11.)).rounded_full().bg(gpui_kit::rgb_static(0xffffff)).child(crate::assets::icon("error", 11., cx))))
-                    .tip(if perf_error { "Performance errors detected" } else { "Performance" }, TipSide::Right)
+                    .tip(if perf_error { "Performance errors detected" } else { "Performance" }, TipSide::Bar(noshape_ui::TipBar::Rail))
                     .map(|d| noshape_app_core::ui_script::mark(d, || "button:Performance".into()))
                     .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.toggle_doc_panel(false, cx))),
             )
             // Release management (help releasedraftspanel.png).
             .child(
                 crate::ui::rail_button("rail-release-drafts", "release-drafts", self.release_drafts.is_some(), true, cx).pl(px(1.))
-                    .tip("Release drafts", TipSide::Right)
+                    .tip("Release drafts", TipSide::Bar(noshape_ui::TipBar::Rail))
                     .map(|d| noshape_app_core::ui_script::mark(d, || "button:Release drafts".into()))
                     .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.toggle_release_drafts(cx))),
             );
@@ -3698,6 +3701,9 @@ fn start_tab_drag(ws: WeakEntity<Workspace>) -> impl Fn(&TabDrag, Point<Pixels>,
 /// previous crumb's point is drawn over it 2 px left of the notch. Crumbs
 /// are 18 px apart, the `last` none.
 fn breadcrumb(id: impl Into<ElementId>, bg: Rgba, prev: Option<Rgba>, last: bool) -> Stateful<Div> {
+    if noshape_ui::floating() {
+        return noshape_ui::document_tab(h_flex().id(id).relative().flex_none().pl(px(10.)).mr(px(noshape_ui::t().shell.tab.gap)).cursor_pointer(), false);
+    }
     let pal = p();
     let shadow = || vec![BoxShadow { color: hsla(0., 0., 0., 0.247), offset: point(px(-1.), px(1.)), blur_radius: px(2.), spread_radius: px(-1.), inset: false }];
     let point_at = |color: Rgba| {
@@ -3822,8 +3828,8 @@ trait TabContextMenuExt: InteractiveElement + Sized {
             if !menu.read(cx).is_empty() {
                 let h = window.viewport_size().height;
                 let b = tab.get();
-                let x = if b.size.width > px(0.) { b.left() } else { e.position.x };
-                crate::os_menu::open_anchored(point(x, h - px(crate::ui::tab_bar_h())), Anchor::BottomLeft, menu, window, cx);
+                let b = if b.size.width > px(0.) { b } else { Bounds::new(e.position, b.size) };
+                crate::os_menu::open_over(b, h - px(crate::ui::tab_bar_h()), false, menu, window, cx);
             }
         })
     }
