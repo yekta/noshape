@@ -8814,7 +8814,8 @@ impl PartStudioView {
         // green check (or Enter) closes the sketch.
         let toolbar = crate::ui::toolbar()
             .child(bar)
-            .child(crate::ui::search_tools_toggle("sk-search", self.palette.is_some()).ml(noshape_ui::spaced(10.)).on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.toggle_palette(window, cx))));
+            .children(crate::ui::search_tools_line())
+            .child(crate::ui::search_tools_toggle("sk-search", self.palette.is_some()).ml(crate::ui::search_tools_margin()).on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.toggle_palette(window, cx))));
         if disabled {
             return div().relative().child(toolbar.opacity(noshape_ui::faded(0.25))).child(div().id("sk-toolbar-off").absolute().inset_0().occlude()).into_any_element();
         }
