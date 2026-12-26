@@ -347,6 +347,12 @@ pub fn move_rigid(ev: &mut EvalCtx, bi: usize, faces: &[usize], m: &DMat4) -> FR
     Ok(())
 }
 
+/// How far a Move face's second try may be from the volume its planes sweep, between their areas before and after: a tenth.
+const SWEEP_SLACK: f64 = 0.1;
+/// What its first try may change of the volume the planes sweep at the areas they had (neighbours can slope a lot, and
+/// this body stays where the second try is no better).
+const FIRST_SWEEP: RangeInclusive<f64> = 0.5..=2.0;
+
 /// How a Move face finds where its tweaks' corners go, and what the kernel is asked and told on the way.
 struct Tweaks {
     /// From where each corner was, no other way tried (the second try, [`move_face`]); else over the edges' whole curves.
@@ -383,7 +389,7 @@ impl Tweaks {
         }
     }
     /// Whether `change` is what the planes sweep, their areas going from the ones they had to the ones they have in `is`
-    /// (sloping neighbours), within a tenth.
+    /// (sloping neighbours), within [`SWEEP_SLACK`].
     fn right_change(&self, is: &[Shape], change: f64) -> bool {
         let faces: Vec<(DVec3, DVec3, f64)> = is
             .iter()
@@ -396,7 +402,7 @@ impl Tweaks {
         let (mut least, mut most) = (0.0, 0.0);
         for &(o, n, was, by) in self.onto.borrow().iter() {
             let now: f64 = faces.iter().filter(|(p, m, _)| on_plane(o, n, *p, *m)).map(|f| f.2).sum();
-            let (a, b) = (0.9 * was.min(now) * by, 1.1 * was.max(now) * by);
+            let (a, b) = ((1.0 - SWEEP_SLACK) * was.min(now) * by, (1.0 + SWEEP_SLACK) * was.max(now) * by);
             least += a.min(b);
             most += a.max(b);
         }
@@ -608,8 +614,7 @@ fn left_by(ev: &EvalCtx, before: &Bodies, by: &Tweaks) -> Left {
     let Some(swept) = by.swept.get().filter(|v| *v != 0.0) else { return Left::Good };
     let one = |v: &[Shape]| if let [s] = v { s.clone() } else { Shape::compound(v) };
     let (a, b) = (one(&was), one(&is));
-    // (The first try's body stays where the second is no better, so it is measured roughly.)
-    let right = |v: k::Result<f64>| v.is_ok_and(|v| if by.near { by.right_change(&is, v) } else { (0.5..=2.0).contains(&(v / swept)) });
+    let right = |v: k::Result<f64>| v.is_ok_and(|v| if by.near { by.right_change(&is, v) } else { FIRST_SWEEP.contains(&(v / swept)) });
     // (By the plain estimate first: exact volumes of B-spline faces are slow.)
     if right(k::volume_change_estimate(&a, &b)) || right(k::volume_change(&a, &b)) { Left::Good } else { Left::WrongVolume }
 }
