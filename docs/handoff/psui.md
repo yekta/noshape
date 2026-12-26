@@ -30,16 +30,19 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (12-26 05:23)
+## NOW (12-26 05:54)
 
-**Running by themselves (all logs in /root/psui-scratch):**
-- **psui-land1** (worktree psui-uf3): every crate green on ymini; land1.sh runs its precheck and queues it (land1.log "QUEUED").
-- **The unsteady tooltip row** (lead, first): probe on ymini2, unit psui-tipp, tipp.log (branch psui-tiprow in worktree psui-undo, commit "WIP tip probe", test `zz_tip_probe`: prints dialog, busy, held, name tip and tip after every event, plain, with extra clock after the double-click, with real pauses, and with 64 busy threads).
-  - Read so far: `edit_feature` opens the dialog in the click itself, so the dialog isn't what is late. But `wait_until` moves the test clock 20 ms per 10 ms of real time, so a slow host spends tooltip time inside it, before `clear_tooltip()`.
-  - Cause not proven until the probe has run. Then: mend, run the matrix tests on a Mac, land alone (branch from main), tell the lead.
-- **psui-next2** (rebased onto psui-land1, 10 commits, no WIP left; psui-next kept until it lands): full tests on ymini, unit psui-nx, nx.log. The Projected view test was the TEST's fault: its first click hit the sheet's own second view; now it places above, where the sheet is free.
-- **all2's takes on spark**: ~/tmp/psui/a2 (a2.sh, a2.out; from ~/agents/psui-uf3/src = psui-next2: don't sync it before "A2-DONE"): builds vapp and papp, then v6.lst (162 takes, "SET-DONE v6"), pdv.lst (300 picks, notes in pdv/diff). A take's result is v6/ok/<name>, the log of one that differs v6/<name>.log. They decide edge reach + FLANGE, ASM-TAKES-1223, PICKS-1223, DIALOG-FIELDS-1223, TAKES-1225-SELECT.
-- **Symbol font:** two gtol takes were added to v6.lst; look once at the type list's symbols in their shots.
+**FIRST: the unsteady tooltip row (lead): cause proven, mended, tests running.**
+- Cause (probe on ymini2, tipp.log cases 3 and 4): the TEST, not the app. The name tip stays up, but a tooltip is only noted when its view is drawn, and an unchanged view isn't drawn again. `wait_until` moves the test clock with real time, so on a slow host the last redraw comes before the row's `clear_tooltip()`, and the row reads None.
+- Mend: `forget_tooltip(cx, window)` in sketch_ui_tests.rs (clears the note and refreshes the window, as the scenario runner does), used in the 13 places of part-studio-ui that clear without moving the pointer after it (list, feedback, dialogs). Assembly, drawing, history and start tests all move the pointer after clearing or have no real wait: read, nothing to change.
+- Branch psui-tiprow in worktree psui-undo: "WIP tip probe" and the mend on top. Unit psui-tiprow, tiprow.log (ymini2): "PROBE rc" (cases 3 and 4 must now read the tip: `^P[34] +`), "FULL rc" (whole lib suite), "ALL rc" (clippy). It is still in its line.
+- When green: delete `zz_tip_probe` at the end of list_feel_tests.rs, squash both commits into one (subject as the mend's), land it alone from psui-undo as a unit, tell the lead.
+
+**Running by themselves (logs in /root/psui-scratch):**
+- **psui-land1** (worktree psui-uf3): QUEUED cdcbc4a2 at 05:27, not on main yet at 05:52; it should be the batch in check on vibe2 (1226-053419).
+- **psui-next2** (rebased onto psui-land1, 10 commits, no WIP; psui-next is its backup): full tests on ymini, unit psui-nx, nx.log ("<crate> done, r", "ALL rc", "END rc"); still in its line. The Projected view test was the TEST's fault: its first click hit the sheet's own second view; now it places above, where the sheet is free; that mend hasn't run yet. Once land1 is on main and this is green: rebase onto main, land.
+- **all2's takes on spark**: ~/tmp/psui/a2 (a2.sh, a2.out; source ~/agents/psui-uf3/src = psui-next2: don't sync it before "A2-DONE"). Both apps are built; the first ticket waits in the slot since 05:32 behind four others. v6.lst 162 takes ("SET-DONE v6"), then pdv.lst 300 picks (notes in pdv/diff). A result is v6/ok/<name>, the log of one that differs v6/<name>.log. They decide edge reach + FLANGE, ASM-TAKES-1223, PICKS-1223, DIALOG-FIELDS-1223, TAKES-1225-SELECT.
+- **Symbol font:** two gtol takes are in v6.lst; look once at the type list's symbols in their shots.
 
 **Release notes for psui-land1 once it lands:** a balloon's leader end stays where it is dropped, on an edge or inside a face. An ordinate value pulled outwards takes its chain along and lines up by its middle. A selected cutting line keeps its colours under and off the pointer. A small box selection in a Part Studio leaves edges just beyond it. A box begun as a long press loses the next click only when the press was on a part's face or a shown plane. A triad's arrow pressed before it lights is dragged, not the part under it.
 
