@@ -1,18 +1,22 @@
 # core: state
 
-(12-26 14:34; written by core)
+(12-26 14:54; written by core)
 
-## Now running (logs in /root/core-scratch/p47, units core-<name>; a waiter: wait.sh <unit> <log>)
-- **Session fix: worktree core-sess, branch core-sess-land; rail fix: worktree core-rail (new, a fourth one; remove when landed), branch core-rail-land. Both rebased, their land.sh (clippy first) started 14:33: read p47/land-sess.log and land-rail.log for QUEUED, then send the rail's sha to lead and qa.** The copies stay on parked/core-sess (local parked-core-sess-copies).
-  - y1's failed line: OCCT's modifier itself makes 10 of 814 untouched faces anew, before the session fix runs, which adds none (core-scratch/fne, a C++ probe linked to spark's kernel library). The test now counts them (under 1 in 20). With the final code 0 writes into the part in all three ways (moved, moved anywhere, deleted).
-  - Rail on v (ymini): 61 faces, +5.523 mm3 at 0.1 mm, +55.230 at 1 mm, -5.523 in, 0.24 to 0.32 s; without it 49 faces and +78.3 mm3, Ok. crash957-after-del-sk4: 117 moves the same with and without it, all valid.
-- **c2: the sections test passes with the fix (told bool 14:4x); the same test on main's code, which must fail, still runs: write to bool only if it does not fail.**
-- **FILLET-UE470-TWO-EDGES (P1): cause found, not fixed.** See the ticket. The rule to change is `round_overrun` in detail.rs (PastUnselected); core-scratch/u47/u.py repeats it with any CLI in seconds. Fix from a fresh worktree or on core-rail's once that has landed; own land.
-- **ymini2, one job per ticket (lead 13:49: at most about 40 minutes each):** w1 done, the step limit compiles ("## SP rc 0"). core-w1 now runs w2.sh v w (swallowed chamfer: parity, shapes, times; w2.log, "## W2 DONE v w"); core-w3 then w2.sh w t (copies; w3.log) and five step tickets (.m.sh build, 1, 0.1, 3, docs; m.log, "## M DONE docs"; ymini2 core-keep/mfm/play-*.json, docs.json). core-n3 waits for them, x1 and e1. The pedal (w2.sh t x) still needs its own ticket. .sp.rs and .dl.patch in core-mface are the step build's: keep them.
-- **c2 on spark now also holds the slanted plane's fix and test** (a_slanted_face_moved_in_leaves_no_walls_beside_it; two files shipped at 13:44, the old ones in .old); if it doesn't compile, the script's added end runs the tests again without it ("## C2 REST DONE").
-- e1 (ymini, after y1: Extrude 51 on Infento); n3 (ymini2, after w1, w2, x1 and e1: core-jumps; n4 follows it in the same unit).
-- spark, all waiting for a cargo slot at 13:22: c2 (sections: **tell bool pass or fail**; chamfer, distance one), x1 (Extrude 51's small cases), o1 (the write test's six parts; built from the old session fix, still right for the copies).
-- **Worktree core-jumps3 stands on 9584de4fb5 for x1 and e1; n3 checks core-jumps3 out again. Leave no uncommitted work in it.**
+## Now (logs in /root/core-scratch/p47, units core-<name>; a waiter: wait.sh <unit> <log>)
+Order for the 05:00 cut, queued by 23:00: session fix and rail fix (queued: 622be108 from core-sess, 9ec1d92b74 from core-rail), then the ue470 fillet, the swallowed chamfer, the copies.
+- **FILLET-UE470-TWO-EDGES (P1): written, not run.** Worktree core-ue470, branch core-ue470-land (= parked/core-ue470): `round_overrun` refuses fillets past an unpicked edge only where the two rounds also meet; the chamfer's rule stays until
+  live2 answers (hm1226-lowwall, relay). Crate tests on spark: unit core-u2, u2.log ("## T1 DONE"). Case, parity, shapes, times on ymini against main + session + rail: .u1.sh, run in e1's place in the queue, so its log is **e1.log**
+  ("## U1 DONE"; case.py: both ends at R12 must give -2463.287 mm3, volumes and faces of v and u beside each other).
+  Lead: the change only turns an Error into Ok, so check every one that changes (closed body, both rounds at full radius, no other face gone) and send the lead document, feature, volume before and after. 65 fillet / chamfer Errors stand in 14 of
+  the 221 documents (core-keep/ss/u/fails.py lists them). Lands without asking when that's right.
+- **Swallowed chamfer: shapes (195 documents, 0 differ) and times (0 slower) green; parity NOT yet.** The sums were 16467 without and 16196 with it. Cause: the test reads tests/parity-models/unscored.json from the folder it was built in and goes on
+  silently without it (parity.rs:2618); agents/core-sess is gone from ymini2. Two whole runs without it and one with it (.pv.sh) start core-w3's ticket: w3.log, "## PV DONE". **Queue only if the lines agree** (lead), not after 23:00.
+  Branch core-swal-land (worktree core-swal) stands on both queued fixes: run core-scratch/p47/swal.sh in the background, it waits for them on main, rebases to one commit and lands. It was stopped on purpose; don't start it before the lines agree.
+- **Copies:** the rest of w3.log (w against t, "## W2 DONE w t"), and o1.log (the write test's six parts on spark; the_block_it passed). Then squash 62338b5d0d + fc34b380de + 310d88ea81 (parked/core-sess).
+- **Steps of all 844 faces:** after that ticket, m.log ("## M DONE docs"): set OFFSET_WORK and SLAB_WORK well above what any good result takes, send the lead the limits with that most.
+- c2 (spark): the sections test passes with the fix; the same on main's code must fail (write to bool only if it doesn't), then the model tests of the chamfer, distance one and the slanted plane.
+- Extrude 51 on Infento gave its place on ymini to ue470: queue .e1.sh of core-jumps3 (9584de4fb5) again. x1 (its small cases) passed: 133, 0 failed. **n3 waits for w1, w3, x1 and e1, then checks core-jumps3 out itself: no uncommitted work there.**
+- Worktrees: core-sess, core-rail (remove both with their host copies once landed), core-mface, core-jumps3, core-swal, core-ue470. Over three only until the lands are through.
 
 ## The display after a Move face (lead 13:17): the session fix as it was could not land
 - The display keeps a face's mesh by the face object (mesh.cpp's cache). OCCT's reshaping SameParameter and UpdateTolerances, which d2a795fea4 used, replace every edge on a plane and every vertex, even where no tolerance grows: on 150 parts of the Boolean corpus nothing had been done to, 28,389 of 29,610 faces came back as new ones (core-scratch/scr/shr.cpp), so each Move face would have had the whole part meshed again. Not timed.
