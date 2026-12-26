@@ -267,6 +267,10 @@ for attempt in range(6):
     x, y = int(at[0] / s), int(at[1] / s)
     say(f"Restart at {x},{y}")
     click(x, y)
+    if os.environ.get("CLICKS", "").startswith("double-"):
+        time.sleep(int(os.environ["CLICKS"].split("-")[1]) / 1000)
+        click(x, y)
+        say("clicked twice")
     deadline = time.time() + 15
     while time.time() < deadline and "restarting into" not in read_log():
         time.sleep(1)
