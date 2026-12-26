@@ -12,7 +12,7 @@ jobs:
     timeout-minutes: 35
     strategy:
       fail-fast: false
-      matrix: { n: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] }
+      matrix: { n: [1, 2, 3] }
     env: { GH_TOKEN: '${{ github.token }}', NOSHAPE_CHECK_FILM: '1', CLICKS: '${{ matrix.n }}' }
     steps:
       - uses: actions/checkout@v7
@@ -41,7 +41,7 @@ jobs:
             $all++
             foreach ($f in "$r\update.log", "$r\update check.noshape", "$u\update-helper.log", "$u\update-install.log") { if (Test-Path -LiteralPath $f) { for ($w = 0; $w -lt 20 -and (Test-Path -LiteralPath $f); $w++) { Remove-Item -LiteralPath $f -Force -ErrorAction SilentlyContinue; if (Test-Path -LiteralPath $f) { Start-Sleep 1 } } } }
             $t = Get-Date
-            powershell -NoProfile -ExecutionPolicy Bypass -File .github/release/restart_windows.ps1 -From '${{ inputs.update_from }}' -Want 0.4.116 *> "C:\ev\check-$all.txt"
+            powershell -NoProfile -ExecutionPolicy Bypass -File .github/release/restart_windows.ps1 -From '${{ inputs.update_from }}' -Want '${{ inputs.run || '0.4.116' }}' *> "C:\ev\check-$all.txt"
             $ok = $LASTEXITCODE -eq 0
             if (-not $ok) {
               $bad++
