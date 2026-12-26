@@ -1192,8 +1192,8 @@ impl MateDialog {
                         .id("mate-swap")
                         .debug_selector(|| "mate-swap".into())
                         .absolute()
-                        .top(px(1.))
-                        .right(px(5.))
+                        .top(noshape_ui::hairline())
+                        .right(noshape_ui::spaced(5.))
                         .map(|d| noshape_ui::beside_name(d, 20.))
                         .cursor_pointer()
                         // Live: `os-param-query-list-reorder-button`, the 20 px
@@ -1544,7 +1544,7 @@ impl Render for MateDialog {
                             .child(div().flex_1())
                             .child(
                                 div()
-                                    .size(px(14.))
+                                    .size(noshape_ui::length::glyph_md())
                                     .when(t == MateType::Tangent, |d| d.mt(noshape_ui::spaced(4.)))
                                     .mr(noshape_ui::inset(4.))
                                     .rounded(noshape_ui::round())

@@ -1358,7 +1358,7 @@ impl DrawingEditor {
                     cx.notify();
                 }
             }))
-            .w(px(300.))
+            .w(noshape_ui::length::pane())
             .max_h(px(582.))
             .flex_none()
             .bg(pal.dialog_bg)
@@ -1369,7 +1369,7 @@ impl DrawingEditor {
                 noshape_ui::drawing_bar(30., 4.)
                     .border_b_1().border_color(noshape_ui::paint(noshape_ui::t().drawing_dialog.line))
                     .child(noshape_ui::drawing_title(self.chooser_title()))
-                    .child(div().id("dr-chooser-close").debug_selector(|| "dr-chooser-close".into()).map(|d| if noshape_ui::floating() { noshape_ui::drawing_cancel(d) } else { d.relative().top(px(1.)).left(px(-1.)).w(px(28.)).h(noshape_ui::md(27.)).flex().items_center().justify_center() }).cursor_pointer().child(noshape_ui::cancel_sign(crate::ui::glyph("panel-close", 24., noshape_ui::role::text_hint()))).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                    .child(div().id("dr-chooser-close").debug_selector(|| "dr-chooser-close".into()).map(|d| if noshape_ui::floating() { noshape_ui::drawing_cancel(d) } else { d.relative().top(noshape_ui::hairline()).left(-noshape_ui::hairline()).w(px(28.)).h(noshape_ui::md(27.)).flex().items_center().justify_center() }).cursor_pointer().child(noshape_ui::cancel_sign(crate::ui::glyph("panel-close", 24., noshape_ui::role::text_hint()))).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                         (this.chooser.composite, this.chooser.bom) = (false, false);
                         this.close_studio_chooser();
                         this.insert.chooser = None;
@@ -1593,7 +1593,7 @@ pub(crate) const NO_SEARCH_MATCH: &str = "No parts or sketches match current sea
 /// A studio row's expander (live iv-4, ch-5): a thin dark › or ⌄.
 fn chooser_chevron(open: bool) -> Div {
     let (name, size) = if open { ("ui-chevron-down", 10.) } else { ("ui-chevron-right", 14.) };
-    div().size(px(14.)).flex_none().flex().items_center().justify_center().child(crate::ui::glyph(name, size, noshape_ui::role::text_primary()))
+    div().size(noshape_ui::length::glyph_md()).flex_none().flex().items_center().justify_center().child(crate::ui::glyph(name, size, noshape_ui::role::text_primary()))
 }
 
 fn chooser_square(id: &'static str, icon: &'static str, tip: &'static str, on: bool, cx: &App) -> Stateful<Div> {

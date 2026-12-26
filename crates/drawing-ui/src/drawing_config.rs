@@ -227,7 +227,7 @@ impl DrawingEditor {
                         .label(label)
                         .ghost()
                         .xsmall()
-                        .w(px(120.))
+                        .w(noshape_ui::length::field_lg())
                         .dropdown_caret(true)
                         .border_b_1()
                         .border_color(noshape_ui::role::border_divider())
@@ -268,7 +268,7 @@ impl DrawingEditor {
                 ConfigInputKind::Variable { .. } | ConfigInputKind::Text { .. } => {
                     if let Some((_, st)) = d.fields.iter().find(|(id, _)| *id == iid) {
                         texts.extend([input.name.clone(), st.read(cx).value().to_string()]);
-                        rows.push(row(input.name.clone(), Input::new(st).xsmall().w(px(120.)).into_any_element()));
+                        rows.push(row(input.name.clone(), Input::new(st).xsmall().w(noshape_ui::length::field_lg()).into_any_element()));
                     }
                 }
             }

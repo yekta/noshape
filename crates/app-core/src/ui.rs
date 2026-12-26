@@ -650,7 +650,7 @@ pub fn with_dialog_title_tooltip(el: Stateful<Div>, text: impl Into<SharedString
     let anchor: std::rc::Rc<std::cell::Cell<Bounds<Pixels>>> = Default::default();
     let a2 = anchor.clone();
     el.relative()
-        .child(canvas(move |b, _, _| a2.set(b), |_, _, _, _| {}).absolute().top(px(-2.)).left_0().right(px(28.)).h(px(26.)))
+        .child(canvas(move |b, _, _| a2.set(b), |_, _, _, _| {}).absolute().top(noshape_ui::spaced(-2.)).left_0().right(px(28.)).h(px(26.)))
         .tooltip(move |_, cx| {
             let (text, anchor) = (text.clone(), anchor.get());
             cx.new(|_| PlacedTooltip { text, side: TipSide::Right, anchor, pressed: Default::default(), expanded: None, user: false, upright: false, recorded: true, live: None }).into()
@@ -1005,7 +1005,7 @@ pub fn search_tools_box(id: impl Into<ElementId>, open: bool, keys: bool) -> Sta
             .flex()
             .items_center()
             .justify_center()
-            .map(|d| if floating { noshape_ui::key_fill(d) } else { d.pt(noshape_ui::spaced(2.)).relative().top(px(2.)).rounded(px(noshape_ui::t().radius.small)).border_1().border_b_2().border_color(pal.field_outline) })
+            .map(|d| if floating { noshape_ui::key_fill(d) } else { d.pt(noshape_ui::spaced(2.)).relative().top(noshape_ui::spaced(2.)).rounded(px(noshape_ui::t().radius.small)).border_1().border_b_2().border_color(pal.field_outline) })
             .text_size(noshape_ui::text_step(11.))
             .text_color(pal.text)
             .child(t)
@@ -1156,7 +1156,7 @@ const MARK_IN: f32 = 2.;
 /// The yellow triangle over a list icon whose feature has a warning. Classic: live's place (part-studio 2071, 2458).
 pub fn warning_mark(cx: &App) -> Div {
     let left = if noshape_ui::floating() { 6. } else { 9. };
-    div().absolute().left(px(left)).top(px(8.)).child(assets::icon("list-warning-overlay", 12., cx))
+    div().absolute().left(px(left)).top(noshape_ui::spaced(8.)).child(assets::icon("list-warning-overlay", 12., cx))
 }
 
 /// The mark over a list icon of a sketch that isn't fully defined. Classic: Onshape's 12 px blue disc, `at` that place.
@@ -1173,9 +1173,9 @@ pub fn underdefined_mark(at: gpui_kit::Point<Pixels>, cx: &App) -> Div {
 pub fn error_mark(out: f32, cx: &App) -> Div {
     let mark = div().absolute();
     if noshape_ui::floating() {
-        return mark.right(px(MARK_IN - out)).bottom(px(-3.)).child(noshape_ui::error_mark());
+        return mark.right(px(MARK_IN - out)).bottom(noshape_ui::spaced(-3.)).child(noshape_ui::error_mark());
     }
-    mark.right(px(-4.)).bottom(px(-4.)).child(assets::icon("error", 10., cx))
+    mark.right(noshape_ui::spaced(-4.)).bottom(noshape_ui::spaced(-4.)).child(assets::icon("error", 10., cx))
 }
 
 /// Collapsible caret (▾/▸) in a 16 px column (§4.11).
@@ -1268,7 +1268,7 @@ pub fn glyph(name: &str, size: f32, color: impl Into<Hsla>) -> Svg {
 
 /// The "?" at the foot of a dialog or panel, `grey` in Classic.
 pub fn help_mark(grey: u32) -> Div {
-    div().size(px(14.)).rounded(noshape_ui::round()).flex().items_center().justify_center().child(glyph("help-dot", 15.6, crate::theme::help_dot(grey)))
+    div().size(noshape_ui::length::glyph_md()).rounded(noshape_ui::round()).flex().items_center().justify_center().child(glyph("help-dot", 15.6, crate::theme::help_dot(grey)))
 }
 
 /// A [`help_mark`] whose disc Classic draws itself.
@@ -1738,7 +1738,7 @@ pub fn drop_line(after: bool, out: f32) -> Div {
             .right_0()
             .h(ring)
             .map(|d| if after { d.bottom(at) } else { d.top(at) })
-            .child(div().absolute().left(px(5.)).right_0().top(px(2.)).h(px(2.)).bg(accent))
+            .child(div().absolute().left(noshape_ui::spaced(5.)).right_0().top(noshape_ui::spaced(2.)).h(px(2.)).bg(accent))
             .child(div().absolute().left_0().top_0().size(ring).rounded(noshape_ui::round()).border_2().border_color(accent).bg(gpui_kit::rgb(0xcad8ed)))
     })
 }
@@ -1763,7 +1763,7 @@ pub fn feature_initials(name: &str) -> String {
 pub fn initials_icon(name: &str) -> Div {
     div()
         .flex_none()
-        .size(px(20.))
+        .size(noshape_ui::length::glyph_xl())
         .flex()
         .items_center()
         .justify_center()
@@ -1780,7 +1780,7 @@ pub fn initials_icon(name: &str) -> Div {
 /// centred in the 20 px icon slot, 1 px `#999` border (never red), radius 2, see-through; the initials 10 px `#333`,
 /// the row's red `#AA252D` while it fails, semibold while the row is selected.
 pub fn initials_row_icon(name: &str, failing: bool, selected: bool) -> Div {
-    div().flex_none().size(px(20.)).flex().items_center().justify_center().child(
+    div().flex_none().size(noshape_ui::length::glyph_xl()).flex().items_center().justify_center().child(
         div()
             .w(px(17.))
             .h(px(15.))

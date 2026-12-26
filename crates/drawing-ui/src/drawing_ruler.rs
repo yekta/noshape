@@ -172,7 +172,7 @@ impl DrawingEditor {
         let marker = |x: Pixels, top: bool, glyph: &'static str| {
             // Kept inside the ruler: at an indent of 0 the markers sit at the band's ends (live2 recheck-1119).
             let d = div().absolute().left((x - px(4.)).max(px(0.)).min(px(ruler_w - 9.))).w(px(9.)).h(px(10.)).flex().justify_center().text_size(noshape_ui::text_step(10.)).text_color(gpui_kit::rgb(0x5c5c5c)).child(glyph);
-            if top { d.top(px(-1.)) } else { d.bottom(px(-1.)) }
+            if top { d.top(-noshape_ui::hairline()) } else { d.bottom(-noshape_ui::hairline()) }
         };
         ruler = ruler
             .child(marker(px_of(st.first_indent), true, "▼"))
@@ -205,7 +205,7 @@ impl DrawingEditor {
             if dragging_off && dragged == Some(i) {
                 continue;
             }
-            ruler = ruler.child(div().absolute().left(px_of(t.pos) - px(4.)).top(px(5.)).w(px(9.)).flex().justify_center().text_size(noshape_ui::text_step(11.)).font_weight(noshape_ui::bold()).text_color(ink).child(glyph(t.kind)));
+            ruler = ruler.child(div().absolute().left(px_of(t.pos) - px(4.)).top(noshape_ui::spaced(5.)).w(px(9.)).flex().justify_center().text_size(noshape_ui::text_step(11.)).font_weight(noshape_ui::bold()).text_color(ink).child(glyph(t.kind)));
         }
         // Bounds, and the drag's mouse moves / release anywhere in the window.
         let bounds = self.ruler.bounds.clone();
@@ -257,7 +257,7 @@ impl DrawingEditor {
             .child(
                 div()
                     .id("note-tab-kind")
-                    .size(px(20.))
+                    .size(noshape_ui::length::glyph_xl())
                     .flex()
                     .items_center()
                     .justify_center()

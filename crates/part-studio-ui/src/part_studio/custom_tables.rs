@@ -172,7 +172,7 @@ impl PartStudioView {
         let selector = h_flex()
             .id("ct-selector")
             .map(|d| crate::ui_script::mark(d, || "button:Table selector".into()))
-            .w(px(220.))
+            .w(noshape_ui::length::field_wide())
             .h(noshape_ui::item_height(33.))
             .px(noshape_ui::spaced(5.))
             .gap(noshape_ui::spaced(4.))
@@ -545,7 +545,7 @@ impl PartStudioView {
                         .border_t_1()
                         .border_color(noshape_ui::seam(noshape_ui::role::surface_well()))
                         .child(div().id("cta-learn").flex_1().text_size(noshape_ui::text_step(13.)).text_color(noshape_ui::role::text_action()).cursor_pointer().child("Learn about FeatureScript").on_click(|_, _, cx| noshape_app_core::help::open("Custom tables", cx)))
-                        .child(crate::ui::help_mark_or(div().size(px(12.)).rounded(noshape_ui::round()).bg(gpui_kit::rgb(GRID)).flex().items_center().justify_center().text_size(px(9.)).font_weight(noshape_ui::bold()).text_color(gpui_kit::white()).child("?"))),
+                        .child(crate::ui::help_mark_or(div().size(noshape_ui::length::glyph_sm()).rounded(noshape_ui::round()).bg(gpui_kit::rgb(GRID)).flex().items_center().justify_center().text_size(px(9.)).font_weight(noshape_ui::bold()).text_color(gpui_kit::white()).child("?"))),
                 )
                 .into_any_element(),
         )
@@ -703,7 +703,7 @@ impl PartStudioView {
         if graph {
             // Legend, then Main (italic grey, hollow, not selectable) and the versions.
             col = col.child(h_flex().h(noshape_ui::md(30.)).px(noshape_ui::spaced(6.)).gap(noshape_ui::spaced(10.)).text_size(noshape_ui::text_step(12.)).child("○ Workspace").child("● Version"));
-            col = col.child(h_flex().h(noshape_ui::md(36.)).child(div().w(px(140.)).flex().justify_center().child(div().size(px(13.)).rounded(noshape_ui::round()).border_2().border_color(blue).bg(crate::theme::p().panel))).child(div().text_size(noshape_ui::text_step(13.33)).italic().text_color(noshape_ui::role::text_quiet()).child("Main")));
+            col = col.child(h_flex().h(noshape_ui::md(36.)).child(div().w(noshape_ui::length::column()).flex().justify_center().child(div().size(px(13.)).rounded(noshape_ui::round()).border_2().border_color(blue).bg(crate::theme::p().panel))).child(div().text_size(noshape_ui::text_step(13.33)).italic().text_color(noshape_ui::role::text_quiet()).child("Main")));
             for (i, v) in d.versions.iter().enumerate() {
                 let on = d.version == Some(i);
                 col = col.child(

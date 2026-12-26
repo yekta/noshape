@@ -161,7 +161,7 @@ impl DrawingEditor {
                 cx.notify();
             });
         })
-        .w(px(130.))
+        .w(noshape_ui::length::setting())
         .h(noshape_ui::md(26.))
         .text_size(noshape_ui::text_step(13.));
         let ed3 = ed.clone();
@@ -397,7 +397,7 @@ impl DrawingEditor {
                 cx.notify();
             });
         })
-        .w(px(130.))
+        .w(noshape_ui::length::setting())
         .h(noshape_ui::md(26.))
         .text_size(noshape_ui::text_step(13.));
         // The MBD requirements (Part Studio datums) and which are shown
@@ -406,7 +406,7 @@ impl DrawingEditor {
         let rows = self.mbd_status_rows(current, current.checked_sub(2).and_then(|k| model_tabs.get(k).copied()), cx);
         let missing: Vec<&noshape_model::drawing::mbd::MbdRow> = rows.iter().filter(|r| !r.visible).collect();
         let header = |cells: &[&'static str]| {
-            h_flex().h(noshape_ui::md(30.)).bg(noshape_ui::role::surface_quiet()).border_b_1().border_color(noshape_ui::rule(noshape_ui::role::border_divider())).children(cells.iter().map(|c| div().w(px(140.)).px(noshape_ui::spaced(3.)).text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::bold()).text_color(noshape_ui::role::text_primary()).child(*c)))
+            h_flex().h(noshape_ui::md(30.)).bg(noshape_ui::role::surface_quiet()).border_b_1().border_color(noshape_ui::rule(noshape_ui::role::border_divider())).children(cells.iter().map(|c| div().w(noshape_ui::length::column()).px(noshape_ui::spaced(3.)).text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::bold()).text_color(noshape_ui::role::text_primary()).child(*c)))
         };
         // Missing datums in Datums (Name), missing dimensions in
         // Characteristics (Type, Nominal Value, Tolerance, Upper / Lower
@@ -429,7 +429,7 @@ impl DrawingEditor {
                 .text_size(noshape_ui::text_step(13.))
                 .text_color(noshape_ui::role::text_hint())
                 .hover(|d| d.bg(noshape_ui::pointed(gpui_kit::rgb(0xf0f0f0))))
-                .children(cells.into_iter().map(|c| div().w(px(140.)).px(noshape_ui::spaced(3.)).child(crate::ui::user_text(c))))
+                .children(cells.into_iter().map(|c| div().w(noshape_ui::length::column()).px(noshape_ui::spaced(3.)).child(crate::ui::user_text(c))))
                 .on_mouse_down(
                     MouseButton::Right,
                     cx.listener(move |_, e: &MouseDownEvent, window, cx| {

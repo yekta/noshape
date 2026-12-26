@@ -451,7 +451,7 @@ impl AssemblyView {
         // Live: rows of 12 px #333 labels in a 90 px column, 7 px in.
         let row = |name: &str, h: f32, field: AnyElement| {
             let mark = format!("field:{name}");
-            h_flex().h(px(h)).flex_none().px(px(noshape_ui::side_room(7.))).child(div().w(px(90.)).flex_none().text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_primary()).child(name.to_string())).child(crate::ui_script::mark(div().child(field), move || mark)).into_any_element()
+            h_flex().h(px(h)).flex_none().px(px(noshape_ui::side_room(7.))).child(div().w(noshape_ui::length::label_sm()).flex_none().text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_primary()).child(name.to_string())).child(crate::ui_script::mark(div().child(field), move || mark)).into_any_element()
         };
         let rule = || div().h(noshape_ui::hairline()).flex_none().bg(noshape_ui::rule(noshape_ui::role::border_subtle())).into_any_element();
         // Group 1 (105 px, scrolls): Standard › Category › Class › Component, 181 px selects.
@@ -659,7 +659,7 @@ impl AssemblyView {
             .id(id)
             .absolute()
             .top_0()
-            .right(px(5.))
+            .right(noshape_ui::spaced(5.))
             .w(px(8.))
             .h(px(h))
             .child(
@@ -749,7 +749,7 @@ impl AssemblyView {
         v_flex()
             .id("std-edit-panel")
             .occlude()
-            .w(px(300.))
+            .w(noshape_ui::length::pane())
             .bg(pal.dialog_bg)
             .map(noshape_ui::form_edge)
             .text_color(pal.text)

@@ -398,7 +398,7 @@ impl PartStudioView {
         } else {
             Icon::new(IconName::Loader).with_size(px(14.)).text_color(pal.accent).into_any_element()
         };
-        let note = h_flex().absolute().left(px(8.)).bottom(px(8.)).gap_2().px(noshape_ui::spaced(8.)).py(noshape_ui::spaced(4.)).bg(pal.dialog_bg).rounded(px(noshape_ui::t().radius.small)).text_size(noshape_ui::text_step(12.)).text_color(pal.text);
+        let note = h_flex().absolute().left(noshape_ui::spaced(8.)).bottom(noshape_ui::spaced(8.)).gap_2().px(noshape_ui::spaced(8.)).py(noshape_ui::spaced(4.)).bg(pal.dialog_bg).rounded(px(noshape_ui::t().radius.small)).text_size(noshape_ui::text_step(12.)).text_color(pal.text);
         Some(noshape_ui::progress_note(note).child(turning).child(msg).into_any_element())
     }
 

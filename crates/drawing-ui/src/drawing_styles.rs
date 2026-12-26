@@ -593,7 +593,7 @@ impl DrawingEditor {
                     .map(noshape_ui::page_foot)
                     .child(div().id(id).size(noshape_ui::sm(28.)).flex().items_center().justify_center().rounded(noshape_ui::sm_corner(3.)).bg(crate::drawing_view::panel_ground()).cursor_pointer().child(crate::assets::icon("refresh", 20., cx)).on_click(revert))
                     .child(div().flex_1().text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_secondary()).child("Revert to drawing properties"))
-                    .child(div().size(px(14.)).child(crate::assets::icon("help-filled", 14., cx))),
+                    .child(div().size(noshape_ui::length::glyph_md()).child(crate::assets::icon("help-filled", 14., cx))),
             )
             .into_any_element()
     }

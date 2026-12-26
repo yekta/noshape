@@ -471,8 +471,8 @@ impl Render for ReleasePrefsView {
             v_flex().pl(noshape_ui::under_name(19., 14., 8.)).pb(noshape_ui::room(4.)).gap(noshape_ui::room(6.)).children(self.names.iter().enumerate().map(|(i, st)| {
                 h_flex()
                     .gap(noshape_ui::room(10.))
-                    .child(div().w(px(130.)).text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(rs::DISPLAY_NAME_FIELDS[i]))
-                    .child(gpui_kit::base::input::input_frame(div().w(px(300.)).h(noshape_ui::item_height(32.)).border_1().rounded(noshape_ui::corner(4.)).border_color(noshape_ui::role::border_control()).flex().items_center().map(noshape_ui::input_box).child(Input::new(st).appearance(false).px(noshape_ui::room(10.)))))
+                    .child(div().w(noshape_ui::length::setting()).text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(rs::DISPLAY_NAME_FIELDS[i]))
+                    .child(gpui_kit::base::input::input_frame(div().w(noshape_ui::length::pane()).h(noshape_ui::item_height(32.)).border_1().rounded(noshape_ui::corner(4.)).border_color(noshape_ui::role::border_control()).flex().items_center().map(noshape_ui::input_box).child(Input::new(st).appearance(false).px(noshape_ui::room(10.)))))
             }))
         });
         let candidate = section("Create Release candidate dialog", None).child(

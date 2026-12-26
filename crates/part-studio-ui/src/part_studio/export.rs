@@ -487,7 +487,7 @@ fn open_modal((base, title): (String, SharedString), assembly: bool, parts_only:
                     .child(crate::os_ui::field_label("File name"))
                     .child(crate::part_studio_hooks::export_rules_link("ex-rules"))
                     .child(div().flex_1())
-                    .child(crate::ui::help_mark_or(div().size(px(16.)).rounded(noshape_ui::round()).bg(gpui_kit::rgb(0x555555)).flex().items_center().justify_center().text_size(noshape_ui::text_step(12.)).font_weight(noshape_ui::bold()).text_color(gpui_kit::rgb_static(0xffffff)).child("?"))),
+                    .child(crate::ui::help_mark_or(div().size(noshape_ui::length::glyph_lg()).rounded(noshape_ui::round()).bg(gpui_kit::rgb(0x555555)).flex().items_center().justify_center().text_size(noshape_ui::text_step(12.)).font_weight(noshape_ui::bold()).text_color(gpui_kit::rgb_static(0xffffff)).child("?"))),
             )
             .child(crate::ui_script::mark(
                 div()
@@ -653,7 +653,7 @@ fn checkbox_row(id: &'static str, label: &'static str, on: bool, disabled: bool)
         .text_color(pal.text)
         .child(
             div()
-                .size(px(14.))
+                .size(noshape_ui::length::glyph_md())
                 .flex_none()
                 .flex()
                 .items_center()

@@ -73,7 +73,7 @@ pub fn render(id: &'static str, doc: &Entity<DocModel>, text: String, extras: Ve
         div()
             .id("vb-help")
             .map(|d| crate::ui_script::mark(d, || "button:Versions help".into()))
-            .size(px(16.))
+            .size(noshape_ui::length::glyph_lg())
             .rounded(noshape_ui::round())
             .flex()
             .items_center()

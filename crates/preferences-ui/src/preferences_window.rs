@@ -947,7 +947,7 @@ impl PreferencesView {
             v_flex()
                 .id("kb-edit-popup")
                 .absolute()
-                .top(px(15.))
+                .top(noshape_ui::spaced(15.))
                 .left(px(left))
                 .w(px(POPUP_W))
                 .pt(noshape_ui::spaced(41.))
@@ -959,7 +959,7 @@ impl PreferencesView {
                 .map(noshape_ui::page_popup)
                 .occlude()
                 .on_mouse_down_out(cx.listener(|this, _: &MouseDownEvent, _, cx| this.close_edit(cx)))
-                .child(h_flex().absolute().top(px(10.)).right(px(14.)).gap(noshape_ui::room(8.)).child(ok).child(close))
+                .child(h_flex().absolute().top(noshape_ui::spaced(10.)).right(noshape_ui::spaced(14.)).gap(noshape_ui::room(8.)).child(ok).child(close))
                 .child(div().h(noshape_ui::item_height(30.)).flex().justify_center().items_center().text_size(px(20.)).text_color(pal.text).child(format!("Edit shortcut: {}", entry.name)))
                 .child(div().mt(noshape_ui::room(3.)).h(px(20.)).flex().justify_center().items_center().text_size(noshape_ui::text_step(14.7)).text_color(pal.text).when(!disable, |d| d.child("Press desired key combination and confirm")))
                 .child(h_flex().mt(noshape_ui::room(22.)).justify_center().child(div().w(px(24.))).child(field).child(info))
@@ -985,7 +985,7 @@ impl PreferencesView {
                 });
             }
         })
-        .w(px(150.))
+        .w(noshape_ui::length::field_xl())
         .map(|d| crate::ui_script::mark(d, || format!("field:{toolbar}")));
         // Tools that can be on the 5x2 S toolbar (id, name, icon), and the ones shown.
         use crate::preferences_hooks as sc;

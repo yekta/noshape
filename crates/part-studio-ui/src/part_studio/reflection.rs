@@ -271,7 +271,7 @@ impl PartStudioView {
                 .absolute()
                 .top(px(0.))
                 .left(px(226.))
-                .w(px(300.))
+                .w(noshape_ui::length::pane())
                 .h(px(558.))
                 .bg(pal.dialog_bg)
                 .map(noshape_ui::form_edge)

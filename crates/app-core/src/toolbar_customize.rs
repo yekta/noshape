@@ -120,7 +120,7 @@ impl Render for ToolDrag {
             .h(noshape_ui::item_height(32.))
             .px(noshape_ui::spaced(6.))
             .gap(noshape_ui::spaced(2.))
-            .child(svg().path(self.icon.clone()).size(px(20.)).text_color(noshape_ui::role::text_primary()))
+            .child(svg().path(self.icon.clone()).size(noshape_ui::length::glyph_xl()).text_color(noshape_ui::role::text_primary()))
             .when(self.ids.len() > 1, |d| d.child(crate::ui::menu_arrow("ui-caret-down", 8., noshape_ui::role::text_primary())))
     }
 }
@@ -319,7 +319,7 @@ pub fn panel<V: 'static>(
                         cx.new(|_| d.clone())
                     })
                 })
-                .child(svg().path(t.icon.clone()).size(px(20.)).flex_none().text_color(noshape_ui::role::text_primary()))
+                .child(svg().path(t.icon.clone()).size(noshape_ui::length::glyph_xl()).flex_none().text_color(noshape_ui::role::text_primary()))
                 .child(div().truncate().text_size(noshape_ui::text_step(14.)).child(t.label.clone())),
         );
     }

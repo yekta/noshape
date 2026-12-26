@@ -858,10 +858,10 @@ impl DrawingEditor {
                             .into_any_element(),
                     );
                     if let Some(o) = offset {
-                        rows.push(Self::label_row("Offset", h_flex().gap_2().child(Input::new(o).xsmall().w(px(80.))).child(div().text_xs().text_color(pal.text_faint).child(units)).into_any_element()));
+                        rows.push(Self::label_row("Offset", h_flex().gap_2().child(Input::new(o).xsmall().w(noshape_ui::length::field_sm())).child(div().text_xs().text_color(pal.text_faint).child(units)).into_any_element()));
                     }
                 } else {
-                    rows.push(Self::label_row("Depth", h_flex().gap_2().child(Input::new(depth).xsmall().w(px(80.))).child(div().text_xs().text_color(pal.text_faint).child(units)).into_any_element()));
+                    rows.push(Self::label_row("Depth", h_flex().gap_2().child(Input::new(depth).xsmall().w(noshape_ui::length::field_sm())).child(div().text_xs().text_color(pal.text_faint).child(units)).into_any_element()));
                 }
                 if assembly {
                     let field = div()
@@ -892,8 +892,8 @@ impl DrawingEditor {
                     "Resize"
                 },
                 vec![
-                    Self::label_row("Column width", h_flex().gap_2().child(Input::new(width).xsmall().w(px(80.))).child(div().text_xs().text_color(pal.text_faint).child("mm")).into_any_element()),
-                    Self::label_row("Row height", h_flex().gap_2().child(Input::new(height).xsmall().w(px(80.))).child(div().text_xs().text_color(pal.text_faint).child("mm")).into_any_element()),
+                    Self::label_row("Column width", h_flex().gap_2().child(Input::new(width).xsmall().w(noshape_ui::length::field_sm())).child(div().text_xs().text_color(pal.text_faint).child("mm")).into_any_element()),
+                    Self::label_row("Row height", h_flex().gap_2().child(Input::new(height).xsmall().w(noshape_ui::length::field_sm())).child(div().text_xs().text_color(pal.text_faint).child("mm")).into_any_element()),
                 ],
             ),
             Panel::DatumTarget { label, area, width, height, .. } => {
@@ -911,12 +911,12 @@ impl DrawingEditor {
                     })
                     .collect();
                 let mut rows = vec![
-                    Self::label_row("Label", Input::new(label).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).small().w(px(100.)).into_any_element()),
+                    Self::label_row("Label", Input::new(label).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).small().w(noshape_ui::length::label_md()).into_any_element()),
                     Self::label_row("Target area", Button::new("dr-dt-area").label(AREAS[area]).small().map(noshape_ui::outlined).dropdown_caret(true).os_dropdown_menu("dr-dt-area-dd", true, move |m, w, cx| fill_os_menu(m, &entries, &ed, w, cx)).into_any_element()),
                 ];
                 match area {
                     1 => rows.push(Self::label_row("Diameter", h_flex().gap_2().child(Input::new(width).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).xsmall().w(px(70.))).child(div().text_xs().text_color(pal.text_faint).child(units)).into_any_element())),
-                    2 => rows.push(Self::label_row("Width × height", h_flex().gap_1().child(Input::new(width).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).xsmall().w(px(60.))).child(Input::new(height).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).xsmall().w(px(60.))).child(div().text_xs().text_color(pal.text_faint).child(units)).into_any_element())),
+                    2 => rows.push(Self::label_row("Width × height", h_flex().gap_1().child(Input::new(width).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).xsmall().w(noshape_ui::length::field_xs())).child(Input::new(height).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).xsmall().w(noshape_ui::length::field_xs())).child(div().text_xs().text_color(pal.text_faint).child(units)).into_any_element())),
                     _ => {}
                 }
                 ("Datum target", rows)

@@ -550,8 +550,8 @@ impl DrawingEditor {
                                 this.edit_datum(|d| d.area_size = v, cx)
                             })))
                         })
-                        .when(area_size && sized, |e| e.child(div().text_size(noshape_ui::text_step(13.)).child(if d.area == 2 { "∅" } else { "" })).child(div().w(px(80.)).border_b_1().border_color(noshape_ui::role::border_field()).map(noshape_ui::input_box).child(Input::new(&d.size_a).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).appearance(false).xsmall())))
-                        .when(area_size && d.area == 3, |e| e.child(div().w(px(80.)).border_b_1().border_color(noshape_ui::role::border_field()).map(noshape_ui::input_box).child(Input::new(&d.size_b).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).appearance(false).xsmall())))
+                        .when(area_size && sized, |e| e.child(div().text_size(noshape_ui::text_step(13.)).child(if d.area == 2 { "∅" } else { "" })).child(div().w(noshape_ui::length::field_sm()).border_b_1().border_color(noshape_ui::role::border_field()).map(noshape_ui::input_box).child(Input::new(&d.size_a).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).appearance(false).xsmall())))
+                        .when(area_size && d.area == 3, |e| e.child(div().w(noshape_ui::length::field_sm()).border_b_1().border_color(noshape_ui::role::border_field()).map(noshape_ui::input_box).child(Input::new(&d.size_b).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).appearance(false).xsmall())))
                         .when(area_size && sized, |e| {
                             // Its precision ▾ (help datum: "Area size … with precision").
                             let cur = d.size_precision;
@@ -670,7 +670,7 @@ impl DrawingEditor {
                     };
                     let flip = |id: (&'static str, usize), label: &'static str, on: bool, x: bool, cx: &mut Context<Self>| {
                         v_flex().w(px(25.)).items_center().child(div().text_size(noshape_ui::text_step(10.)).whitespace_nowrap().child(label)).child(
-                            div().id(id).tooltip(crate::ui::tooltip("Opposite direction")).size(px(20.)).flex().items_center().justify_center().rounded(px(noshape_ui::t().radius.small)).border_1().border_color(noshape_ui::role::border_field()).bg(gpui_kit::rgb(if on { 0xdfe7ee } else { 0xffffff })).map(noshape_ui::pane_button).cursor_pointer().child(crate::assets::icon_inked("flip-direction", 16., 0x616b73, cx)).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                            div().id(id).tooltip(crate::ui::tooltip("Opposite direction")).size(noshape_ui::length::glyph_xl()).flex().items_center().justify_center().rounded(px(noshape_ui::t().radius.small)).border_1().border_color(noshape_ui::role::border_field()).bg(gpui_kit::rgb(if on { 0xdfe7ee } else { 0xffffff })).map(noshape_ui::pane_button).cursor_pointer().child(crate::assets::icon_inked("flip-direction", 16., 0x616b73, cx)).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                                 if let Some(d) = &mut this.datum_dlg
                                     && let Some(r) = d.rows.get_mut(k)
                                 {
@@ -704,7 +704,7 @@ impl DrawingEditor {
                                     .relative()
                                     // Its chip's × clears it (live2 drw-datum-target-hide-dim).
                                     .when(opts.origin.is_some(), |d| {
-                                        d.child(div().id(("dt-origin-x", k)).absolute().right(px(4.)).bottom(px(3.)).px(noshape_ui::spaced(4.)).text_color(gpui_kit::rgb(0x9a9a9a)).cursor_pointer().map(noshape_ui::take_out).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                                        d.child(div().id(("dt-origin-x", k)).absolute().right(noshape_ui::spaced(4.)).bottom(noshape_ui::spaced(3.)).px(noshape_ui::spaced(4.)).text_color(gpui_kit::rgb(0x9a9a9a)).cursor_pointer().map(noshape_ui::take_out).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                                             cx.stop_propagation();
                                             if let Some(r) = this.datum_dlg.as_mut().and_then(|d| d.rows.get_mut(k)) {
                                                 let o = r.ann.target.get_or_insert_with(Default::default);
@@ -765,7 +765,7 @@ impl DrawingEditor {
                                         div()
                                             .id(id)
                                             .tooltip(crate::ui::tooltip(tip))
-                                            .size(px(20.))
+                                            .size(noshape_ui::length::glyph_xl())
                                             .flex()
                                             .items_center()
                                             .justify_center()

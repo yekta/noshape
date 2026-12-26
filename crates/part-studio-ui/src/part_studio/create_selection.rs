@@ -414,7 +414,7 @@ impl PartStudioView {
             .cursor_pointer()
             .child(
                 div()
-                    .size(px(12.))
+                    .size(noshape_ui::length::glyph_sm())
                     .rounded(noshape_ui::corner(3.))
                     .border_1()
                     .border_color(if patterns { pal.accent } else { noshape_ui::role::border_field() })
@@ -514,7 +514,7 @@ impl PartStudioView {
                         .pt(noshape_ui::spaced(4.))
                         .pr(noshape_ui::spaced(4.))
                         .justify_end()
-                        .child(crate::ui::help_mark_or(div().size(px(14.)).rounded(noshape_ui::round()).bg(with_alpha(pal.text, 0.55)).flex().items_center().justify_center().text_size(noshape_ui::text_step(10.)).text_color(pal.dialog_bg).child("?"))),
+                        .child(crate::ui::help_mark_or(div().size(noshape_ui::length::glyph_md()).rounded(noshape_ui::round()).bg(with_alpha(pal.text, 0.55)).flex().items_center().justify_center().text_size(noshape_ui::text_step(10.)).text_color(pal.dialog_bg).child("?"))),
                 )
                 .into_any_element(),
         )

@@ -764,7 +764,7 @@ impl DrawingEditor {
                 let arrow = |id: String, up: bool| {
                     let step = step.clone();
                     let glyph = crate::os_ui::glyph(if up { SELECT_CARET_UP } else { SELECT_CARET }, 8., gpui_kit::rgb_static(0x777777));
-                    div().id(SharedString::from(id)).absolute().right_0().top(px(if up { 0. } else { 12.5 })).h(px(12.5)).w(px(20.)).cursor_pointer().child(div().absolute().right(px(6.)).top(px(if up { 5.5 } else { -1.5 })).child(glyph)).on_click(move |_, window, cx| step(up, window, cx))
+                    div().id(SharedString::from(id)).absolute().right_0().top(px(if up { 0. } else { 12.5 })).h(px(12.5)).w(px(20.)).cursor_pointer().child(div().absolute().right(noshape_ui::spaced(6.)).top(px(if up { 5.5 } else { -1.5 })).child(glyph)).on_click(move |_, window, cx| step(up, window, cx))
                 };
                 let (step_up, step_dn) = (step.clone(), step.clone());
                 let boxed = div()
@@ -1703,7 +1703,7 @@ impl DrawingEditor {
                     div()
                         .relative()
                         .child(check("dp-isolid", "Solid fill", props.inspection_solid_fill, |p, v| p.inspection_solid_fill = v, cx))
-                        .child(div().absolute().left(px(104.)).top(px(1.)).child(swatch(
+                        .child(div().absolute().left(px(104.)).top(noshape_ui::hairline()).child(swatch(
                             "dp-ifcolor",
                             Some(props.inspection_fill_color.unwrap_or(noshape_model::drawing::sheet::INSPECTION_FILL)),
                             std::rc::Rc::new(|p: &mut DrawingProps, c| p.inspection_fill_color = c),
@@ -1849,7 +1849,7 @@ impl DrawingEditor {
                 .justify_center()
                 .bg(gpui_kit::rgb(if on { 0xcfdbe5 } else { 0xf5f5f5 }))
                 .map(|d| noshape_ui::page_toggle(d, on))
-                .when(on && !noshape_ui::floating(), |d| d.child(div().absolute().top(px(1.)).left(px(1.)).right(px(1.)).bottom(px(1.)).border_1().border_color(gpui_kit::rgb(0x1b5faa))))
+                .when(on && !noshape_ui::floating(), |d| d.child(div().absolute().top(noshape_ui::hairline()).left(noshape_ui::hairline()).right(noshape_ui::hairline()).bottom(noshape_ui::hairline()).border_1().border_color(gpui_kit::rgb(0x1b5faa))))
                 .child(div().text_size(noshape_ui::letter_size(22.)).font_weight(noshape_ui::bold()).when(italic, |d| d.italic()).text_color(noshape_ui::role::text_primary()).child(glyph))
                 .when(shx, |d| d.opacity(noshape_ui::faded(0.4)))
                 .when(!shx, |d| {
@@ -1884,7 +1884,7 @@ impl DrawingEditor {
                 .cursor_pointer()
                 .bg(gpui_kit::rgb(if on { 0xcfdbe5 } else { 0xf5f5f5 }))
                 .map(|d| noshape_ui::page_toggle(d, on))
-                .when(on && !noshape_ui::floating(), |d| d.child(div().absolute().top(px(1.)).left(px(1.)).right(px(1.)).bottom(px(1.)).border_1().border_color(gpui_kit::rgb(0x1b5faa))))
+                .when(on && !noshape_ui::floating(), |d| d.child(div().absolute().top(noshape_ui::hairline()).left(noshape_ui::hairline()).right(noshape_ui::hairline()).bottom(noshape_ui::hairline()).border_1().border_color(gpui_kit::rgb(0x1b5faa))))
                 .child(div().text_size(noshape_ui::letter_size(22.)).font_weight(noshape_ui::bold()).when(italic, |d| d.italic()).text_color(noshape_ui::role::text_primary()).child(glyph))
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                     this.set_drawing_prop(&move |p| {
@@ -1988,7 +1988,7 @@ impl DrawingEditor {
                         let v = *v;
                         this.set_drawing_prop(&move |p| p.locked = v, cx)
                     }))))
-                    .child(div().size(px(14.)).mt(noshape_ui::spaced(4.)).child(crate::assets::icon("help-filled", 14., cx))),
+                    .child(div().size(noshape_ui::length::glyph_md()).mt(noshape_ui::spaced(4.)).child(crate::assets::icon("help-filled", 14., cx))),
             )
             .into_any_element()
     }

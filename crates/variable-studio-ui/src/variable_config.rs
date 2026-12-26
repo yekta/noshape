@@ -38,7 +38,7 @@ type Commit = std::rc::Rc<dyn Fn(&mut VsConfiguration, String)>;
 
 /// The dotted outline over a configured cell.
 pub(super) fn configured_outline() -> Div {
-    div().absolute().top(px(2.)).left(px(2.)).right(px(2.)).bottom(px(2.)).border_1().border_dashed().border_color(rgb(CONFIGURED))
+    div().absolute().top(noshape_ui::spaced(2.)).left(noshape_ui::spaced(2.)).right(noshape_ui::spaced(2.)).bottom(noshape_ui::spaced(2.)).border_1().border_dashed().border_color(rgb(CONFIGURED))
 }
 
 /// Where a configuration table row stands (its menu offers only what would change something).
@@ -523,7 +523,7 @@ impl VariableStudioView {
                 } else if key == "true" {
                     div().opacity(noshape_ui::faded(0.5)).child(crate::assets::icon("checked-checkbox", 14., cx)).into_any_element()
                 } else {
-                    div().size(px(12.)).rounded(noshape_ui::mark_corner(2.)).bg(rgb(0xb0b0b0)).into_any_element()
+                    div().size(noshape_ui::length::glyph_sm()).rounded(noshape_ui::mark_corner(2.)).bg(rgb(0xb0b0b0)).into_any_element()
                 };
                 div().flex().items_center().child(box_).into_any_element()
             };
@@ -982,8 +982,8 @@ impl VariableStudioView {
                 .id("vs-input-dialog")
                 .occlude()
                 .absolute()
-                .top(px(3.))
-                .right(px(10.))
+                .top(noshape_ui::spaced(3.))
+                .right(noshape_ui::spaced(10.))
                 .bg(crate::theme::p().panel)
                 .shadow(noshape_ui::menu_shadow())
                 .map(noshape_ui::input_popup)

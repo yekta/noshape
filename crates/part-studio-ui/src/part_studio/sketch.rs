@@ -5231,7 +5231,7 @@ impl PartStudioView {
                 .child(crate::assets::icon("sketch-diagnostics", 18., cx))
                 // Live (dom/dialog-sketch-empty): 3 px under the footer's top.
                 .relative()
-                .top(px(-1.))
+                .top(-noshape_ui::hairline())
                 .map(|b| if noshape_ui::floating() { b.ghost() } else { b.outline().rounded(noshape_ui::corner(3.5)).border_color(pal.border_strong) })
                 .map(|b| noshape_ui::icon_square(b, 22., 22.))
                 .p_0()
@@ -5426,7 +5426,7 @@ impl PartStudioView {
                         .items_center()
                         .when(auto, |d| d.justify_end())
                         .px(noshape_ui::spaced(2.))
-                        .child(div().size(px(14.)).rounded(noshape_ui::round()).bg(noshape_ui::role::surface_panel())),
+                        .child(div().size(noshape_ui::length::glyph_md()).rounded(noshape_ui::round()).bg(noshape_ui::role::surface_panel())),
                     auto,
                 ))
                 .child(div().text_size(noshape_ui::text_step(13.33)).child("Automatically select constraints"))
@@ -6903,7 +6903,7 @@ impl PartStudioView {
                         .absolute()
                         .left(px(ax - 7.))
                         .top(px(ay - 7.))
-                        .size(px(14.))
+                        .size(noshape_ui::length::glyph_md())
                         .cursor_pointer()
                         .occlude()
                         .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
@@ -7344,7 +7344,7 @@ impl PartStudioView {
             }
             let (bg, fg) = dimension_label_colors(ed, cid, driving);
             // Centred on the value as laid out (live hm1217-dim-look).
-            out.push(div().absolute().left(px(x - 150.0)).w(px(300.)).top(px(y - 13.5)).flex().justify_center().child(
+            out.push(div().absolute().left(px(x - 150.0)).w(noshape_ui::length::pane()).top(px(y - 13.5)).flex().justify_center().child(
                 div()
                     .id(SharedString::from(format!("dim-{}", cid.0)))
                     // Live sketch/24: 27 px high, centred on the value.
@@ -7753,7 +7753,7 @@ impl PartStudioView {
                         .absolute()
                         .left(px(bx))
                         .top(px(by))
-                        .size(px(20.))
+                        .size(noshape_ui::length::glyph_xl())
                         .flex()
                         .items_center()
                         .justify_center()
@@ -7795,14 +7795,14 @@ impl PartStudioView {
                     .child(
                         div()
                             .id(SharedString::from(format!("glyph-tile-{}-{}", cid.0, g.entity.0)))
-                            .size(px(20.))
+                            .size(noshape_ui::length::glyph_xl())
                             .flex()
                             .items_center()
                             .justify_center()
                             .map(|t| match (ring, hovered || selected) {
                                 (false, _) => t.map(|t| tile_box(t, &look)).child(icon_px(g.icon, 18.0, gpui_kit::rgb_static(look.ink))),
                                 (true, false) => t.child(div().size(px(9.)).rounded(noshape_ui::round()).border_2().border_color(noshape_ui::ink(rgb(0x000000))).bg(noshape_ui::role::surface_panel())),
-                                (true, true) => t.child(div().size(px(12.)).rounded(noshape_ui::round()).bg(rgb(if selected { 0xfab601 } else { 0xffc685 }))),
+                                (true, true) => t.child(div().size(noshape_ui::length::glyph_sm()).rounded(noshape_ui::round()).bg(rgb(if selected { 0xfab601 } else { 0xffc685 }))),
                             })
                             // On the tile itself the glyph takes back a hover its clear margin gave way.
                             .on_hover(cx.listener(move |this, h: &bool, _, cx| {
@@ -7920,7 +7920,7 @@ impl PartStudioView {
                     .absolute()
                     .left(px(x))
                     .top(px(y))
-                    .size(px(20.))
+                    .size(noshape_ui::length::glyph_xl())
                     .flex()
                     .items_center()
                     .justify_center()
@@ -8010,7 +8010,7 @@ impl PartStudioView {
                 let floating = noshape_ui::floating();
                 let field = div()
                     .relative()
-                    .w(px(100.))
+                    .w(noshape_ui::length::field_md())
                     .h(px(if rho_box { 24. } else { 26. }))
                     .when(!floating, |d| d.border_b_1())
                     .border_color(if focused && !invalid { line } else { noshape_ui::role::border_subtle() })
@@ -8205,7 +8205,7 @@ impl PartStudioView {
         {
             // Live (sketch/12, hm1217-dim-look): like a placed value, 16 px black centred on the cursor, no box.
             let text = crate::sketch_mode::dim_value_text(&kind, v / crate::sketch_mode::dim_display_scale(&kind), &units);
-            out.push(div().absolute().left(px(x - 150.0)).w(px(300.)).top(px(y - 11.0)).h(px(22.)).flex().items_center().justify_center().text_size(noshape_ui::text_step(16.)).text_color(rgb(drawn.ink.hex())).whitespace_nowrap().child(text).into_any_element());
+            out.push(div().absolute().left(px(x - 150.0)).w(noshape_ui::length::pane()).top(px(y - 11.0)).h(px(22.)).flex().items_center().justify_center().text_size(noshape_ui::text_step(16.)).text_color(rgb(drawn.ink.hex())).whitespace_nowrap().child(text).into_any_element());
         }
 
         // ---- pending fillet's radius label ("R5" up-left of its leader; live sketch/1934)
@@ -8375,7 +8375,7 @@ impl PartStudioView {
             if matches!(m.as_str(), crate::sketch_mode::MIRROR_LINE_PROMPT | crate::sketch_mode::MIRROR_ENTITIES_PROMPT) {
                 // Live (feel/mirror 03, 05): Onshape's tool prompt, 6 px under the toolbar, centred over the graphics
                 // area right of the list.
-                out.push(div().absolute().top(px(6.)).left_0().right_0().flex().justify_center().child(crate::os_ui::prompt_bubble("sketch-prompt", m, cx)).into_any_element());
+                out.push(div().absolute().top(noshape_ui::spaced(6.)).left_0().right_0().flex().justify_center().child(crate::os_ui::prompt_bubble("sketch-prompt", m, cx)).into_any_element());
             } else {
                 out.push(div().absolute().bottom_3().left(px(340.)).px_2().py_1().rounded_md().bg(with_alpha(pal.panel_raised, 0.9)).text_xs().text_color(pal.text_muted).map(noshape_ui::pointer_note).child(m).into_any_element());
             }

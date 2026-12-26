@@ -1061,7 +1061,7 @@ impl Workspace {
                     .child(match self.renaming_doc.as_ref() {
                         Some((st, _, started)) => div()
                             .flex_none()
-                            .w(px(300.))
+                            .w(noshape_ui::length::pane())
                             // A double-click's second press (on the field the first one opened) keeps it all selected.
                             .capture_any_mouse_down({
                                 let started = *started;
@@ -1810,7 +1810,7 @@ impl Workspace {
                 breadcrumb("tab-home", grey, None, false)
                     .pl(noshape_ui::spaced(8.))
                     .pr(noshape_ui::spaced(5.))
-                    .child(div().size(px(20.)).flex().items_center().justify_center().child(os::page_icon(os::GLYPH_HOME, 18., pal.text_muted, cx)))
+                    .child(div().size(noshape_ui::length::glyph_xl()).flex().items_center().justify_center().child(os::page_icon(os::GLYPH_HOME, 18., pal.text_muted, cx)))
                     .tooltip(crate::ui::tooltip("All tabs"))
                     .map(|d| noshape_app_core::ui_script::mark(d, || "button:All tabs".into()))
                     // Not a drop target: a tab dropped on it stays in its folder (live doc-folder-drag-to-all-tabs,
@@ -2329,7 +2329,7 @@ impl Workspace {
             .child(
                 crate::ui::rail_button("rail-performance", "performance", perf_open, true, cx).pl(noshape_ui::spaced(1.))
                     // A software renderer is a performance error (live: a red badge).
-                    .when(perf_error, |d| d.child(div().absolute().left(px(22.)).top(px(16.)).size(px(11.)).rounded(noshape_ui::round()).bg(gpui_kit::rgb_static(0xffffff)).child(crate::assets::icon("error", 11., cx))))
+                    .when(perf_error, |d| d.child(div().absolute().left(noshape_ui::spaced(22.)).top(noshape_ui::spaced(16.)).size(px(11.)).rounded(noshape_ui::round()).bg(gpui_kit::rgb_static(0xffffff)).child(crate::assets::icon("error", 11., cx))))
                     .tip(if perf_error { "Performance errors detected" } else { "Performance" }, TipSide::Bar(noshape_ui::TipBar::Rail))
                     .map(|d| noshape_app_core::ui_script::mark(d, || "button:Performance".into()))
                     .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.toggle_doc_panel(false, cx))),
@@ -2944,7 +2944,7 @@ impl Workspace {
         Some(
             div()
                 .absolute()
-                .top(px(8.))
+                .top(noshape_ui::spaced(8.))
                 .left_0()
                 .right_0()
                 .flex()
@@ -3265,7 +3265,7 @@ impl Workspace {
     fn folder_label(&self, id: TabId, name: &str) -> AnyElement {
         let pal = p();
         match self.renaming_tab.as_ref().filter(|r| r.0 == id) {
-            Some((_, st, _)) => div().w(px(150.)).child(gpui_kit::component::input::Input::new(st).h(px(22.)).text_size(noshape_ui::text_step(14.)).px(noshape_ui::spaced(3.)).text_color(pal.text)).into_any_element(),
+            Some((_, st, _)) => div().w(noshape_ui::length::field_xl()).child(gpui_kit::component::input::Input::new(st).h(px(22.)).text_size(noshape_ui::text_step(14.)).px(noshape_ui::spaced(3.)).text_color(pal.text)).into_any_element(),
             None => div().min_w_0().truncate().child(crate::ui::user_text(name.to_string())).into_any_element(),
         }
     }
@@ -3738,10 +3738,10 @@ fn breadcrumb(id: impl Into<ElementId>, bg: Rgba, prev: Option<Rgba>, last: bool
         .text_color(pal.text_muted)
         .cursor_pointer()
         .when_some(prev, |d, prev| {
-            d.child(div().absolute().top_0().left(px(-16.)).w(px(17.)).h(px(27.)).bg(bg).shadow(shadow()).child(point_at(pal.tab_bar).left_0()))
-                .child(point_at(prev).left(px(-18.)))
+            d.child(div().absolute().top_0().left(noshape_ui::spaced(-16.)).w(px(17.)).h(px(27.)).bg(bg).shadow(shadow()).child(point_at(pal.tab_bar).left_0()))
+                .child(point_at(prev).left(noshape_ui::spaced(-18.)))
         })
-        .child(point_at(bg).right(px(-8.)))
+        .child(point_at(bg).right(noshape_ui::spaced(-8.)))
 }
 
 /// The folder icon: an outline, filled in dark (live tab bar).

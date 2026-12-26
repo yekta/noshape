@@ -206,7 +206,7 @@ impl AssemblyView {
             div()
                 .id("asm-tool-search")
                 .absolute()
-                .top(px(10.))
+                .top(noshape_ui::spaced(10.))
                 .right(px(noshape_ui::pane_margin()))
                 .w(px(600.))
                 .occlude()

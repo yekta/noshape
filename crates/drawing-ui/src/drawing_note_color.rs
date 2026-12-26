@@ -161,7 +161,7 @@ impl DrawingEditor {
             let dark = (c[0] as u32 + c[1] as u32 + c[2] as u32) < 384;
             div()
                 .id(id)
-                .size(px(16.))
+                .size(noshape_ui::length::glyph_lg())
                 .flex()
                 .items_center()
                 .justify_center()
@@ -236,7 +236,7 @@ impl DrawingEditor {
         for (i, c) in customs.into_iter().enumerate() {
             custom_row = custom_row.child(swatch(SharedString::from(format!("nc-custom-{i}")), c, cx));
         }
-        custom_row = custom_row.child(div().id("nc-add").size(px(16.)).flex().items_center().justify_center().border_1().border_color(noshape_ui::role::border_strong()).rounded(noshape_ui::corner(0.)).map(noshape_ui::pane_button).text_size(noshape_ui::text_step(13.)).text_color(noshape_ui::role::text_mark()).cursor_pointer().child("+").on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+        custom_row = custom_row.child(div().id("nc-add").size(noshape_ui::length::glyph_lg()).flex().items_center().justify_center().border_1().border_color(noshape_ui::role::border_strong()).rounded(noshape_ui::corner(0.)).map(noshape_ui::pane_button).text_size(noshape_ui::text_step(13.)).text_color(noshape_ui::role::text_mark()).cursor_pointer().child("+").on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
             this.edit("Save custom color", cx, |dr| {
                 if !dr.props.custom_colors.contains(&color) {
                     dr.props.custom_colors.push(color);
@@ -244,7 +244,7 @@ impl DrawingEditor {
             });
         })));
         body = body.child(div().mt(noshape_ui::spaced(8.)).text_size(noshape_ui::text_step(13.)).text_color(noshape_ui::role::text_mark()).child("Custom colors")).child(custom_row);
-        body = body.child(h_flex().justify_end().pb(noshape_ui::spaced(4.)).child(div().size(px(16.)).rounded(noshape_ui::round()).flex().items_center().justify_center().text_size(noshape_ui::text_step(11.)).font_weight(noshape_ui::bold()).child(crate::ui::glyph("help-dot", 17.8, crate::theme::help_dot(0x999999)))));
+        body = body.child(h_flex().justify_end().pb(noshape_ui::spaced(4.)).child(div().size(noshape_ui::length::glyph_lg()).rounded(noshape_ui::round()).flex().items_center().justify_center().text_size(noshape_ui::text_step(11.)).font_weight(noshape_ui::bold()).child(crate::ui::glyph("help-dot", 17.8, crate::theme::help_dot(0x999999)))));
         Some(
             v_flex()
                 .id("dr-note-color")

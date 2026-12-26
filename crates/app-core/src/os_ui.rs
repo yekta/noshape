@@ -321,7 +321,7 @@ pub fn modal_words(width: f32, height: f32, words: impl IntoIterator<Item = AnyE
     let cross = if floating {
         modal_cross("modal-close")
     } else {
-        let mark = Icon::empty().data(GLYPH_CLOSE).size(px(16.));
+        let mark = Icon::empty().data(GLYPH_CLOSE).size(noshape_ui::length::glyph_lg());
         div().flex_none().child(DialogClose::new().child(div().id("modal-close").size(px(look.close)).flex().items_center().justify_center().cursor_pointer().text_color(p().text_faint).child(mark)))
     };
     noshape_ui::modal_header().when(!floating, |d| d.w(px(width - 2.)).h(px(height))).gap(px(look.gap)).children(words).child(div().flex_1()).child(cross)
@@ -330,7 +330,7 @@ pub fn modal_words(width: f32, height: f32, words: impl IntoIterator<Item = AnyE
 /// The ✕ that closes a modal.
 pub fn modal_cross(id: &'static str) -> Div {
     div().flex_none().child(DialogClose::new().child(
-        noshape_ui::modal_close(div().id(id).map(|d| crate::ui_script::mark(d, || "button:close".into()))).child(Icon::empty().data(plain(GLYPH_MODAL_CLOSE, 16.)).size(px(16.))),
+        noshape_ui::modal_close(div().id(id).map(|d| crate::ui_script::mark(d, || "button:close".into()))).child(Icon::empty().data(plain(GLYPH_MODAL_CLOSE, 16.)).size(noshape_ui::length::glyph_lg())),
     ))
 }
 
@@ -619,7 +619,7 @@ pub fn high_quality_bar(on_disable: impl Fn(&ClickEvent, &mut Window, &mut App) 
         .text_size(noshape_ui::text_step(13.))
         .text_color(noshape_ui::role::text_primary())
         .map(noshape_ui::page_banner)
-        .child(div().flex_1().relative().top(px(-1.)).child("Viewing in high quality. Performance can decrease."))
+        .child(div().flex_1().relative().top(-noshape_ui::hairline()).child("Viewing in high quality. Performance can decrease."))
         .child(
             div()
                 .id("hq-off")
@@ -634,7 +634,7 @@ pub fn high_quality_bar(on_disable: impl Fn(&ClickEvent, &mut Window, &mut App) 
                 .rounded(px(noshape_ui::t().radius.control))
                 .map(noshape_ui::pane_button)
                 .cursor_pointer()
-                .child(div().relative().top(px(-1.)).child("Disable"))
+                .child(div().relative().top(-noshape_ui::hairline()).child("Disable"))
                 .on_click(on_disable),
         )
 }
@@ -674,7 +674,7 @@ pub fn message_bubble(id: impl Into<ElementId>, kind: impl Into<BubbleKind>, mes
                 .id("bubble-x")
                 .debug_selector(|| "bubble-x".into())
                 .absolute()
-                .right(px(5.))
+                .right(noshape_ui::spaced(5.))
                 .top(px(0.))
                 .bottom(px(0.))
                 .flex()

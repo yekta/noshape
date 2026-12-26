@@ -2259,7 +2259,7 @@ impl PartStudioView {
                 if noshape_ui::switches() {
                     return noshape_ui::toggle_inline(noshape_ui::toggle(id, "Override", false, false, noshape_ui::State::Disabled));
                 }
-                h_flex().id(id).h(noshape_ui::measure_tall(27.)).pl(noshape_ui::spaced(4.)).gap(noshape_ui::spaced(4.)).text_size(noshape_ui::measure_text()).text_color(pal.text_muted).child(div().size(px(12.)).rounded(noshape_ui::corner(3.)).bg(noshape_ui::role::border_strong())).child("Override")
+                h_flex().id(id).h(noshape_ui::measure_tall(27.)).pl(noshape_ui::spaced(4.)).gap(noshape_ui::spaced(4.)).text_size(noshape_ui::measure_text()).text_color(pal.text_muted).child(div().size(noshape_ui::length::glyph_sm()).rounded(noshape_ui::corner(3.)).bg(noshape_ui::role::border_strong())).child("Override")
             };
             // Live (part-studio/121): the letter in #999, a coloured arrow glyph.
             let axis = |i: usize| {

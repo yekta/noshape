@@ -859,7 +859,7 @@ pub fn type_cell(id: impl Into<ElementId>, options: Vec<String>, current: usize,
         .child(canvas(move |b, _, _| probe.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full())
         // Live (psb/t-807, dark/dk-961): an 8 x 4 solid ▾, 16 px under the
         // row's top rule, its right end 6 px from the cell's right rule.
-        .child(div().absolute().right(px(5.)).top(px(noshape_ui::padded_side(13., (noshape_ui::t().size.md.height - 8.) / 2.))).child(crate::os_ui::glyph(crate::os_ui::GLYPH_CARET, 8., pal.text)))
+        .child(div().absolute().right(noshape_ui::spaced(5.)).top(px(noshape_ui::padded_side(13., (noshape_ui::t().size.md.height - 8.) / 2.))).child(crate::os_ui::glyph(crate::os_ui::GLYPH_CARET, 8., pal.text)))
         .child(
             // A plain cell (a kit Button centres its label): text 7 px in, as live.
             div()
@@ -963,7 +963,7 @@ impl VariableStudioView {
         let variant = ButtonCustomVariant::new(cx).color(noshape_ui::role::surface_panel().into()).foreground(pal.text.into()).hover(pal.panel_hover.into()).active(pal.panel_active.into()).shadow(false);
         // Live: `svg-icon-comments-checked-checkbox` (green #009400, the tick overshoots the box).
         let check = if on {
-            div().size(px(20.)).child(crate::assets::icon("checked-checkbox", 20., cx)).into_any_element()
+            div().size(noshape_ui::length::glyph_xl()).child(crate::assets::icon("checked-checkbox", 20., cx)).into_any_element()
         } else {
             div().size(px(20.)).flex().items_center().justify_center().child(noshape_ui::check_frame(div().size(px(13.)).rounded(noshape_ui::corner(2.)).border_1().border_color(rgb(0x888888)), false)).into_any_element()
         };
@@ -1430,7 +1430,7 @@ impl VariableStudioView {
                                     .relative()
                                     .map(|d| crate::ui_script::mark(d, || format!("var_cell:{}:Name", v.name)))
                                     .child(name_cell)
-                                    .when(overwritten.contains(&v.name), |d| d.child(div().id(("vs-over", i)).absolute().right(px(8.)).top(px(12.)).tooltip(crate::ui::tooltip("Overwritten in another variable table.")).child(crate::ui::glyph("info", 10., noshape_ui::role::text_secondary())))),
+                                    .when(overwritten.contains(&v.name), |d| d.child(div().id(("vs-over", i)).absolute().right(noshape_ui::spaced(8.)).top(noshape_ui::spaced(12.)).tooltip(crate::ui::tooltip("Overwritten in another variable table.")).child(crate::ui::glyph("info", 10., noshape_ui::role::text_secondary())))),
                             ))
                             .child({
                                 let current = TYPE_KINDS.iter().position(|k| *k == kind).unwrap_or(0);
@@ -1747,7 +1747,7 @@ impl VariableStudioView {
                                             .top_0()
                                             .bottom_0()
                                             // Live2 studios.json: the cursor turns only 3-6 px inside the edge.
-                                            .right(px(2.))
+                                            .right(noshape_ui::spaced(2.))
                                             .w(px(4.))
                                             .cursor(CursorStyle::ResizeColumn)
                                             .when(dragging, |d| d.bg(noshape_ui::column_grip(noshape_ui::role::border_control())))
@@ -1807,7 +1807,7 @@ impl VariableStudioView {
                 .children(self.row_drop.map(|(_, y)| {
                     // The drop line: 2 px blue across the table, a hollow dot at its left end.
                     noshape_ui::drop_line(false, -y, || {
-                        div().absolute().left_0().right_0().top(px(y - 1.)).h(px(2.)).bg(noshape_ui::role::accent_fill()).child(div().absolute().left(px(-3.)).top(px(-2.)).size(px(6.)).rounded(noshape_ui::round()).border_1().border_color(noshape_ui::role::accent_fill()).bg(noshape_ui::role::surface_panel()))
+                        div().absolute().left_0().right_0().top(px(y - 1.)).h(px(2.)).bg(noshape_ui::role::accent_fill()).child(div().absolute().left(noshape_ui::spaced(-3.)).top(noshape_ui::spaced(-2.)).size(px(6.)).rounded(noshape_ui::round()).border_1().border_color(noshape_ui::role::accent_fill()).bg(noshape_ui::role::surface_panel()))
                     })
                 }))
                 .key_context("VariableGrid")

@@ -988,7 +988,7 @@ impl PartStudioView {
                 let v = edit_view.clone();
                 return div()
                     .id(SharedString::from(format!("sm-edit-cell-{row}-{col}")))
-                    .w(px(140.))
+                    .w(noshape_ui::length::column())
                     .h(noshape_ui::md(34.))
                     .flex_none()
                     .flex()
@@ -1069,7 +1069,7 @@ impl PartStudioView {
                 .child(cell(140., readonly, false, plain(r.angle).into(), Some((0, i, 3))))
                 .child(cell(140., readonly, false, r.up.map_or("", |u| if u { "Up" } else { "Down" }).into(), Some((0, i, 4))))
                 .child(edit_cell(i, 5, plain(r.k_factor)))
-                .when(row_on, |d| d.child(div().absolute().top(px(-1.)).left(px(-1.)).right_0().bottom_0().map(|d| noshape_ui::cell_editor(d, true, noshape_ui::role::accent_fill()))))
+                .when(row_on, |d| d.child(div().absolute().top(-noshape_ui::hairline()).left(-noshape_ui::hairline()).right_0().bottom_0().map(|d| noshape_ui::cell_editor(d, true, noshape_ui::role::accent_fill()))))
         });
         let scroll = self.ui.sm_bends_scroll.clone();
         // The table scrolls inside the panel's width (its columns are wider).
@@ -1082,7 +1082,7 @@ impl PartStudioView {
         // While its list is open the cell is an empty blue box (live workflows-1123 03 s23).
         let select_cell = |text: &'static str, open: bool, boxed: String| {
             div()
-                .w(px(140.))
+                .w(noshape_ui::length::column())
                 .h(noshape_ui::md(34.))
                 .flex_none()
                 .flex()
@@ -1093,7 +1093,7 @@ impl PartStudioView {
                 .border_b_1()
                 .border_color(grid)
                 .bg(editable)
-                .when(open, |d| d.relative().child(div().debug_selector(move || boxed.clone()).absolute().top(px(-1.)).left(px(-1.)).right_0().bottom_0().map(|d| noshape_ui::cell_editor(d, true, noshape_ui::role::accent_fill()))))
+                .when(open, |d| d.relative().child(div().debug_selector(move || boxed.clone()).absolute().top(-noshape_ui::hairline()).left(-noshape_ui::hairline()).right_0().bottom_0().map(|d| noshape_ui::cell_editor(d, true, noshape_ui::role::accent_fill()))))
                 .when(!open, |d| d.child(div().flex_1().truncate().child(text)).child(crate::ui::menu_arrow("ui-select-caret", 7., noshape_ui::role::text_primary())))
         };
         let lists_open: Vec<[bool; 2]> = (0..joints.len()).map(|i| ["sm-joint-type", "sm-joint-style"].map(|k| crate::os_ui::dropdown_open(&format!("{k}-{i}"), cx))).collect();

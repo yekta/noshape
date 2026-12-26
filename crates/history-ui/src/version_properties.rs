@@ -345,7 +345,7 @@ impl ItemProperties {
                         toggle(e, window, cx)
                     })
             }))
-            .child(div().w(px(70.)).h(px(40.)).flex_none().flex().items_center().justify_center().child(picture))
+            .child(div().w(noshape_ui::length::picture_width()).h(noshape_ui::length::picture_height()).flex_none().flex().items_center().justify_center().child(picture))
             .child(
                 v_flex()
                     .pl(noshape_ui::room(4.))
@@ -386,7 +386,7 @@ impl Render for ItemProperties {
         if self.expanded {
             for (ix, t) in self.tabs.iter().enumerate() {
                 let picture = match self.thumbs.get(&t.id) {
-                    Some(image) => img(ImageSource::Render(image.clone())).w(px(70.)).h(px(40.)).object_fit(ObjectFit::Contain).into_any_element(),
+                    Some(image) => img(ImageSource::Render(image.clone())).w(noshape_ui::length::picture_width()).h(noshape_ui::length::picture_height()).object_fit(ObjectFit::Contain).into_any_element(),
                     None => crate::assets::icon(t.icon, 30., cx),
                 };
                 let id = t.id;
@@ -444,7 +444,7 @@ impl Render for ItemProperties {
                 .when(!on, |d| d.opacity(noshape_ui::faded(0.25)))
                 .when(on, |d| d.cursor_pointer().hover(|d| d.bg(noshape_ui::role::surface_well())))
                 .tooltip(crate::ui::tooltip(tip))
-                .child(svg().path(crate::assets::icon_path(icon)).size(px(20.)).text_color(noshape_ui::role::text_primary()))
+                .child(svg().path(crate::assets::icon_path(icon)).size(noshape_ui::length::glyph_xl()).text_color(noshape_ui::role::text_primary()))
         };
         let body_h = props_size().1 - 121.;
         v_flex()
@@ -455,7 +455,7 @@ impl Render for ItemProperties {
                     .w_full()
                     .h(px(body_h))
                     .items_start()
-                    .child(div().w(px(300.)).h_full().flex_none().bg(noshape_ui::head_fill(noshape_ui::role::surface_quiet())).border_r_1().border_color(noshape_ui::rule(noshape_ui::role::border_field())).child(tree))
+                    .child(div().w(noshape_ui::length::pane()).h_full().flex_none().bg(noshape_ui::head_fill(noshape_ui::role::surface_quiet())).border_r_1().border_color(noshape_ui::rule(noshape_ui::role::border_field())).child(tree))
                     .child(
                         v_flex()
                             .flex_1()

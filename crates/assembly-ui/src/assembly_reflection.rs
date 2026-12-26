@@ -323,7 +323,7 @@ impl AssemblyView {
             v_flex()
                 .id("arefl-picker")
                 .occlude()
-                .w(px(300.))
+                .w(noshape_ui::length::pane())
                 .h(px(558.))
                 .bg(pal.dialog_bg)
                 .map(noshape_ui::form_edge)

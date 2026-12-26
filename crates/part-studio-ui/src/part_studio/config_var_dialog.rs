@@ -298,7 +298,7 @@ impl PartStudioView {
                 .id("variable-input")
                 .occlude()
                 .absolute()
-                .top(px(3.))
+                .top(noshape_ui::spaced(3.))
                 .right(px(0.))
                 .map(noshape_ui::beside_pane)
                 .bg(noshape_ui::role::surface_panel())

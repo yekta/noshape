@@ -213,14 +213,14 @@ impl GraphicsPrefsDialog {
             .mt(noshape_ui::spaced(2.))
             .mb(noshape_ui::spaced(6.))
             .cursor_pointer()
-            .child(noshape_ui::page_track(div().absolute().left_0().right_0().top(px(6.)).h(px(2.)).bg(noshape_ui::role::text_mark()), t, 7.))
+            .child(noshape_ui::page_track(div().absolute().left_0().right_0().top(noshape_ui::spaced(6.)).h(px(2.)).bg(noshape_ui::role::text_mark()), t, 7.))
             .child(noshape_ui::page_knob(
                 div()
                     .absolute()
-                    .top(px(1.))
+                    .top(noshape_ui::hairline())
                     .left(relative(t))
                     .ml(noshape_ui::spaced(-6.))
-                    .size(px(12.))
+                    .size(noshape_ui::length::glyph_sm())
                     .rounded(noshape_ui::round())
                     .bg(noshape_ui::role::surface_panel())
                     .border_1()
@@ -241,7 +241,7 @@ impl GraphicsPrefsDialog {
     fn info(hint: &'static str) -> impl IntoElement {
         div()
             .id(SharedString::from(format!("gp-info-{hint}")))
-            .size(px(14.))
+            .size(noshape_ui::length::glyph_md())
             .flex_none()
             .rounded(noshape_ui::round())
             .border_1()
@@ -289,7 +289,7 @@ impl GraphicsPrefsDialog {
                     .child(
                         div()
                             .id(SharedString::from(format!("gp-swatch-{key}")))
-                            .w(px(100.))
+                            .w(noshape_ui::length::label_md())
                             .h(noshape_ui::item_height(28.))
                             .rounded(noshape_ui::corner(4.))
                             .border_1()
@@ -331,7 +331,7 @@ impl GraphicsPrefsDialog {
         let swatches = PICKER.iter().map(|&hex| {
             div()
                 .id(SharedString::from(format!("gp-pick-{hex:06x}")))
-                .size(px(20.))
+                .size(noshape_ui::length::glyph_xl())
                 .rounded(px(noshape_ui::t().radius.control))
                 .border_1()
                 .border_color(if hex == current { pal.accent } else { noshape_ui::role::border_control() })
@@ -385,7 +385,7 @@ impl Render for GraphicsPrefsDialog {
                     })),
             );
             if open {
-                let mut group = v_flex().relative().pl(noshape_ui::spaced(24.)).child(div().absolute().left(px(10.)).top_0().bottom_0().w(noshape_ui::hairline()).bg(pal.border));
+                let mut group = v_flex().relative().pl(noshape_ui::spaced(24.)).child(div().absolute().left(noshape_ui::spaced(10.)).top_0().bottom_0().w(noshape_ui::hairline()).bg(pal.border));
                 for row in rows.iter().filter(|r| r.shown()) {
                     let key = match row {
                         Row::Num(n) => n.key,

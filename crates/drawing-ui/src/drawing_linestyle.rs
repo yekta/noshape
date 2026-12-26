@@ -209,7 +209,7 @@ impl DrawingEditor {
                         ),
                 )
                 .child(row("Linestyle", select("ls-pattern", d.pattern.name().into(), 150., patterns).into_any_element()))
-                .child(row("Dashes", div().w(px(150.)).when(solid, |b| b.opacity(noshape_ui::greyed(0.4))).child(Input::new(&d.dashes).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).small()).into_any_element()))
+                .child(row("Dashes", div().w(noshape_ui::length::field_xl()).when(solid, |b| b.opacity(noshape_ui::greyed(0.4))).child(Input::new(&d.dashes).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).small()).into_any_element()))
                 .child(row("Thickness", h_flex().gap(noshape_ui::spaced(6.)).child(select("ls-thick", format!("{:.2} mm", d.thickness), 110., thicknesses)).child(Button::new("ls-color").ghost().xsmall().h(noshape_ui::md(20.)).child(swatch).os_dropdown_menu("ls-color-dd", true, {
                     let ed = ed.clone();
                     move |mut m, _, _| {

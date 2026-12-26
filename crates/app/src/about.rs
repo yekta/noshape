@@ -59,7 +59,7 @@ pub fn open(window: &mut Window, cx: &mut App) {
                     .line_height(noshape_ui::text_line(22.))
                     .text_color(rgb(0x131313))
                     .child(
-                        div().absolute().top(px(12.)).right(px(12.)).child(DialogClose::new().child(
+                        div().absolute().top(noshape_ui::spaced(12.)).right(noshape_ui::spaced(12.)).child(DialogClose::new().child(
                             div().id("about-close").size(noshape_ui::item_height(24.)).flex().items_center().justify_center().cursor_pointer().text_color(noshape_ui::role::text_hint()).hover(|d| d.text_color(noshape_ui::role::text_secondary())).child(Icon::empty().data(crate::os_ui::GLYPH_MODAL_CLOSE).size(px(18.))),
                         )),
                     )

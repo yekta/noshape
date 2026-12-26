@@ -127,7 +127,7 @@ pub fn render_panel(doc: &Entity<DocModel>, graphics: Option<AnyElement>, cx: &A
             )
             .child(
                 div().flex_1().min_h_0().relative().map(|d| crate::ui_script::mark(d, || "button:Repair graphics".into())).children(graphics).child(
-                    div().absolute().top(px(6.)).left_0().right_0().flex().justify_center().child(
+                    div().absolute().top(noshape_ui::spaced(6.)).left_0().right_0().flex().justify_center().child(
                         h_flex()
                             .h(noshape_ui::item_height(30.))
                             .px(noshape_ui::spaced(20.))
@@ -158,7 +158,7 @@ pub fn render_panel(doc: &Entity<DocModel>, graphics: Option<AnyElement>, cx: &A
                                         })
                                     })
                             })
-                            .child(div().size(px(20.)).child(crate::assets::icon("help-filled", 20., cx))),
+                            .child(div().size(noshape_ui::length::glyph_xl()).child(crate::assets::icon("help-filled", 20., cx))),
                     ),
                 ),
             )
@@ -168,8 +168,8 @@ pub fn render_panel(doc: &Entity<DocModel>, graphics: Option<AnyElement>, cx: &A
                     .id("repair-sync")
                     .map(|d| crate::ui_script::mark(d, || "button:Synchronize view".into()))
                     .absolute()
-                    .left(px(10.))
-                    .bottom(px(8.))
+                    .left(noshape_ui::spaced(10.))
+                    .bottom(noshape_ui::spaced(8.))
                     .size(noshape_ui::md(30.))
                     .rounded(noshape_ui::round())
                     .flex()

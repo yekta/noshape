@@ -127,12 +127,12 @@ fn sheets_row(id: impl Into<SharedString>, fill: SheetsFill) -> Stateful<Div> {
         .text_color(p().text)
         .when_some(base, |d, (color, mark)| {
             let place = div().absolute();
-            let place = if floating { noshape_ui::row_fill(place) } else { place.left(px(left)).right(px(1.)).top_0().bottom_0() };
+            let place = if floating { noshape_ui::row_fill(place) } else { place.left(px(left)).right(noshape_ui::hairline()).top_0().bottom_0() };
             d.child(place.bg(color).debug_selector(|| mark))
         })
         .when(!fill.menu_open, |d| {
             let place = div().absolute();
-            let place = if floating { noshape_ui::row_fill(place) } else { place.left(px(hover_left)).right(px(1.)).top_0().h(px(hover_h)) };
+            let place = if floating { noshape_ui::row_fill(place) } else { place.left(px(hover_left)).right(noshape_ui::hairline()).top_0().h(px(hover_h)) };
             d.child(place.hover(move |d| d.bg(hover)).debug_selector(|| hover_mark))
         })
 }
@@ -661,8 +661,8 @@ impl DrawingEditor {
             .id("dr-sheet-chip")
             .map(|d| if panel_open { d } else { crate::ui_script::mark(d, || format!("sheet_tab:{label}")) })
             .absolute()
-            .top(px(4.))
-            .left(px(4.))
+            .top(noshape_ui::spaced(4.))
+            .left(noshape_ui::spaced(4.))
             .h(px(20.))
             .px(noshape_ui::spaced(5.))
             .flex()
@@ -782,15 +782,15 @@ impl DrawingEditor {
                     }
                 }))
                 // Live: a blue line across the panel where the rows go.
-                .when(drop_at == Some(i), |r| r.child(noshape_ui::drop_line(false, 0., || div().absolute().left_0().right_0().top(px(-1.)).h(px(2.)).bg(blue))))
-                .when(drop_at == Some(n_sheets) && i + 1 == n_sheets, |r| r.child(noshape_ui::drop_line(true, 0., || div().absolute().left_0().right_0().bottom(px(-1.)).h(px(2.)).bg(blue))))
+                .when(drop_at == Some(i), |r| r.child(noshape_ui::drop_line(false, 0., || div().absolute().left_0().right_0().top(-noshape_ui::hairline()).h(px(2.)).bg(blue))))
+                .when(drop_at == Some(n_sheets) && i + 1 == n_sheets, |r| r.child(noshape_ui::drop_line(true, 0., || div().absolute().left_0().right_0().bottom(-noshape_ui::hairline()).h(px(2.)).bg(blue))))
                 // Live drawing/281: chevron at x 18, page icon at 37, name at 60.
                 .pl(noshape_ui::spaced(13.))
                 .cursor_pointer()
                 .when(active, |d| {
                     d.text_color(blue)
                         .font_weight(noshape_ui::semibold())
-                        .when(!noshape_ui::floating(), |d| d.child(div().absolute().left(px(3.)).right(px(2.)).bottom_0().h(noshape_ui::hairline()).bg(noshape_ui::role::border_related())))
+                        .when(!noshape_ui::floating(), |d| d.child(div().absolute().left(noshape_ui::spaced(3.)).right(noshape_ui::spaced(2.)).bottom_0().h(noshape_ui::hairline()).bg(noshape_ui::role::border_related())))
                 })
                 .child(match sheet_caret(s) {
                     Some(open) => crate::ui::caret(open),
@@ -805,7 +805,7 @@ impl DrawingEditor {
                     _ => format!("{} ({})", s.name, i + 1 - model_before(i)),
                 }))
                 .when(s.imported.as_ref().is_some_and(|m| m.locked), |d| d.text_color(noshape_ui::role::text_secondary()))
-                .when(active, |d| d.child(div().absolute().left(px(3.)).top(px(1.)).h(noshape_ui::md(24.)).w(px(4.)).bg(blue)))
+                .when(active, |d| d.child(div().absolute().left(noshape_ui::spaced(3.)).top(noshape_ui::hairline()).h(noshape_ui::md(24.)).w(px(4.)).bg(blue)))
                 // Live: a click selects the row (Ctrl+click adds), a
                 // double-click makes the sheet active.
                 .on_click(cx.listener(move |this, e: &ClickEvent, window, cx| {
@@ -866,10 +866,10 @@ impl DrawingEditor {
             let menu_open = selected && this.frame_menu.as_ref().is_some_and(|m| crate::os_menu::is_open_menu(m, cx));
             let click_key = key.clone();
             sheets_row(key, SheetsFill { level, selected, tinted, whole_hover: true, menu_open })
-                .when(tinted && !selected && !noshape_ui::floating(), |d| d.child(div().absolute().left(px(2. + 20. * level as f32)).right(px(1.)).bottom_0().h(noshape_ui::hairline()).bg(rgb(0xd5dfe7))))
+                .when(tinted && !selected && !noshape_ui::floating(), |d| d.child(div().absolute().left(px(2. + 20. * level as f32)).right(noshape_ui::hairline()).bottom_0().h(noshape_ui::hairline()).bg(rgb(0xd5dfe7))))
                 .map(|d| crate::ui_script::mark(d, || format!("sheet_ref:{mark}")))
                 .cursor_pointer()
-                .when_some(card, |d, card| d.child(div().absolute().right(px(1.)).top_0().w(px(0.)).child(deferred(anchored().child(card)).with_priority(1))))
+                .when_some(card, |d, card| d.child(div().absolute().right(noshape_ui::hairline()).top_0().w(px(0.)).child(deferred(anchored().child(card)).with_priority(1))))
                 .on_hover(cx.listener(move |this, on: &bool, window, cx| {
                     let k = Some(hover_key.clone());
                     // Its menu closed with Esc, the pointer where the right-click was: still hovered (live
@@ -1087,8 +1087,8 @@ impl DrawingEditor {
                             .id("dr-add-sheet")
                             .map(|d| crate::ui_script::mark(d, || "button:Insert sheet".into()))
                             .absolute()
-                            .right(px(2.))
-                            .top(px(4.))
+                            .right(noshape_ui::spaced(2.))
+                            .top(noshape_ui::spaced(4.))
                             .size(noshape_ui::sm(29.))
                             .flex()
                             .items_center()
@@ -2523,8 +2523,8 @@ impl DrawingEditor {
         let pal = p();
         let panel = self.panel.as_ref()?;
         Some(match panel {
-            Panel::SheetName { input, .. } => ("Rename sheet", vec![Input::new(input).small().w(px(220.)).into_any_element()]),
-            Panel::Rotation { input, .. } => ("View rotation", vec![Self::label_row("Angle (°)", Input::new(input).small().w(px(120.)).into_any_element())]),
+            Panel::SheetName { input, .. } => ("Rename sheet", vec![Input::new(input).small().w(noshape_ui::length::field_wide()).into_any_element()]),
+            Panel::Rotation { input, .. } => ("View rotation", vec![Self::label_row("Angle (°)", Input::new(input).small().w(noshape_ui::length::field_lg()).into_any_element())]),
             Panel::Cell { input, row, col, .. } => (
                 "Edit cell",
                 vec![
@@ -2551,7 +2551,7 @@ impl DrawingEditor {
                                 this.cell_step(step, window, cx);
                             }
                         }))
-                        .child(Textarea::new(input).w(px(300.)))
+                        .child(Textarea::new(input).w(noshape_ui::length::pane()))
                         .into_any_element(),
                 ],
             ),

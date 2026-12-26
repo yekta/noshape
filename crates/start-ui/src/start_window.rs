@@ -2435,7 +2435,7 @@ impl StartView {
                         .border_color(noshape_ui::role::border_pane())
                         .map(noshape_ui::page_head)
                         .child(div().w(px(100.)).flex_none())
-                        .child(div().w(px(120.)).flex_none().child("Name"))
+                        .child(div().w(noshape_ui::length::label_lg()).flex_none().child("Name"))
                         .child(div().child("Modified")),
                 )
                 .child(div().id("vh-rows").flex_1().min_h_0().overflow_y_scroll().child(v_flex().children({
@@ -2486,7 +2486,7 @@ impl StartView {
                         // A branch's foot: from the version's dot across to its lane.
                         for (lane, sp) in spans.iter().enumerate() {
                             if lane > 0 && sp.is_some_and(|(_, b)| b == i) && rows.iter().any(|r| r.lane == lane && r.from == Some(i)) {
-                                graph = graph.child(div().absolute().left(px(x(0))).top(px(15.5)).h(noshape_ui::hairline()).w(px(x(lane) - x(0))).bg(blue));
+                                graph = graph.child(div().absolute().left(px(x(0))).top(noshape_ui::spaced(15.5)).h(noshape_ui::hairline()).w(px(x(lane) - x(0))).bg(blue));
                             }
                         }
                         for (lane, sp) in spans.iter().enumerate() {
@@ -2495,13 +2495,13 @@ impl StartView {
                                 graph = graph.child(div().absolute().left(px(x(lane) - 0.5)).top_0().h(px(16.)).w(noshape_ui::hairline()).bg(blue));
                             }
                             if i >= a && i < b {
-                                graph = graph.child(div().absolute().left(px(x(lane) - 0.5)).top(px(16.)).bottom_0().w(noshape_ui::hairline()).bg(blue));
+                                graph = graph.child(div().absolute().left(px(x(lane) - 0.5)).top(noshape_ui::spaced(16.)).bottom_0().w(noshape_ui::hairline()).bg(blue));
                             }
                         }
                         let dot = if r.workspace {
-                            div().absolute().left(px(x(r.lane) - 6.)).top(px(10.)).size(px(12.)).rounded(noshape_ui::round()).border_1().border_color(blue).bg(noshape_ui::role::surface_panel())
+                            div().absolute().left(px(x(r.lane) - 6.)).top(noshape_ui::spaced(10.)).size(noshape_ui::length::glyph_sm()).rounded(noshape_ui::round()).border_1().border_color(blue).bg(noshape_ui::role::surface_panel())
                         } else {
-                            div().absolute().left(px(x(r.lane) - 4.)).top(px(12.)).size(px(8.)).rounded(noshape_ui::round()).bg(blue)
+                            div().absolute().left(px(x(r.lane) - 4.)).top(noshape_ui::spaced(12.)).size(px(8.)).rounded(noshape_ui::round()).bg(blue)
                         };
                         graph = graph.child(dot);
                         let name_el = if r.workspace {
@@ -2556,7 +2556,7 @@ impl StartView {
                                     .child(
                                         h_flex()
                                             .items_start()
-                                            .child(v_flex().w(px(120.)).flex_none().child(h_flex().child(name_el)).children(show))
+                                            .child(v_flex().w(noshape_ui::length::label_lg()).flex_none().child(h_flex().child(name_el)).children(show))
                                             .child(v_flex().min_w_0().child(div().truncate().child(who(&r.author))).child(div().truncate().child(lib::format_onshape_time(r.time)))),
                                     )
                                     .children(changes),
@@ -3306,7 +3306,7 @@ impl StartView {
                                     .id("folder-trash")
                                     .debug_selector(|| "folder-trash".into())
                                     .map(|d| crate::ui_script::mark(d, || "row_icon:Send to trash".into()))
-                                    .size(px(20.))
+                                    .size(noshape_ui::length::glyph_xl())
                                     .cursor_pointer()
                                     .tooltip(crate::ui::tooltip("Send to trash"))
                                     .child(os::page_icon(os::GLYPH_TRASH, 20., pal.text, cx))
@@ -3908,7 +3908,7 @@ impl StartView {
         let all = on == self.columns.len();
         let box_ = |checked: bool, partial: bool| {
             div()
-                .size(px(16.))
+                .size(noshape_ui::length::glyph_lg())
                 .flex_none()
                 .flex()
                 .items_center()
@@ -4665,7 +4665,7 @@ impl Render for StartView {
                     let (view, ids) = (cx.entity(), t.restore.clone());
                     os::message_bubble_with_link("start-toast", t.kind, text, "Restore", move |_, window, cx| view.update(cx, |this, cx| this.restore_all(&ids, window, cx)), close, cx)
                 };
-                crate::ui_script::mark_message(div().absolute().top(px(8.)).left_0().right_0().flex().justify_center().child(bubble), || said)
+                crate::ui_script::mark_message(div().absolute().top(noshape_ui::spaced(8.)).left_0().right_0().flex().justify_center().child(bubble), || said)
             }))
     }
 }

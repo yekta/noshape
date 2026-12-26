@@ -57,7 +57,7 @@ fn graph_column(key: &str, node: (f32, f32), branch: SharedString, on_hover: imp
         .flex_none()
         .cursor_default()
         .on_click(|_, _, cx| cx.stop_propagation())
-        .child(div().id(SharedString::from(sel.clone())).debug_selector(move || sel.clone()).absolute().left(px(node.0 - 6.)).top(px(node.1 - 6.)).size(px(12.)).on_hover(on_hover).tooltip(crate::ui::tooltip(branch)))
+        .child(div().id(SharedString::from(sel.clone())).debug_selector(move || sel.clone()).absolute().left(px(node.0 - 6.)).top(px(node.1 - 6.)).size(noshape_ui::length::glyph_sm()).on_hover(on_hover).tooltip(crate::ui::tooltip(branch)))
 }
 
 fn change_h() -> f32 {
@@ -928,7 +928,7 @@ fn publish_row(on: Rc<std::cell::Cell<bool>>, cx: &App) -> AnyElement {
         .child(os::checkbox("publish-fs-box", "", checked))
         .child(div().text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::bold()).text_color(pal.text).child("Publish custom features and tables"))
         .child(div().flex_1().text_size(noshape_ui::text_step(14.)).italic().text_color(pal.text).child("Allow searches for published FeatureScript to find custom features and tables defined in this version"))
-        .child(div().id("publish-fs-help").size(px(16.)).flex_none().tooltip(crate::ui::tooltip("Published custom features and tables can be found with the advanced search's Published FeatureScript criterion")).child(crate::assets::icon("help-faint", 16., cx)))
+        .child(div().id("publish-fs-help").size(noshape_ui::length::glyph_lg()).flex_none().tooltip(crate::ui::tooltip("Published custom features and tables can be found with the advanced search's Published FeatureScript criterion")).child(crate::assets::icon("help-faint", 16., cx)))
         .on_click(move |_, window, _| {
             on.set(!on.get());
             window.refresh();
@@ -951,9 +951,9 @@ fn open_publish_dialog(doc: Entity<DocModel>, id: Option<noshape_store::VersionI
         let pal = p();
         let rows = checks.iter().map(|(text, ok)| {
             let mark = if *ok {
-                div().size(px(16.)).flex_none().text_color(noshape_ui::role::success_fill()).child(gpui_kit::component::Icon::empty().data(os::plain(os::GLYPH_CHECK_BOLD, 16.)).size(px(16.)))
+                div().size(noshape_ui::length::glyph_lg()).flex_none().text_color(noshape_ui::role::success_fill()).child(gpui_kit::component::Icon::empty().data(os::plain(os::GLYPH_CHECK_BOLD, 16.)).size(noshape_ui::length::glyph_lg()))
             } else {
-                div().size(px(16.)).flex_none().flex().items_center().justify_center().text_color(noshape_ui::role::danger_fill()).child(gpui_kit::component::Icon::empty().data(os::plain(os::GLYPH_CROSS_BOLD, 10.)).size(px(10.)))
+                div().size(noshape_ui::length::glyph_lg()).flex_none().flex().items_center().justify_center().text_color(noshape_ui::role::danger_fill()).child(gpui_kit::component::Icon::empty().data(os::plain(os::GLYPH_CROSS_BOLD, 10.)).size(noshape_ui::length::glyph_xs()))
             };
             h_flex().h(px(22.)).gap(noshape_ui::room(4.)).child(mark).child(div().child(*text))
         });
@@ -973,7 +973,7 @@ fn open_publish_dialog(doc: Entity<DocModel>, id: Option<noshape_store::VersionI
             )
             .footer(
                 os::modal_footer()
-                    .child(div().size(px(16.)).flex_none().child(crate::assets::icon("help-faint", 16., cx)))
+                    .child(div().size(noshape_ui::length::glyph_lg()).flex_none().child(crate::assets::icon("help-faint", 16., cx)))
                     .child(div().flex_1())
                     // Live's disabled primary is the blue at 40 % (162,185,223); `on_ok` ignores it.
                     .child(os::modal_ok(div().child(noshape_ui::off_button(os::primary_button("ok", "Publish custom features and tables"), !ready, 0.4))))
@@ -1103,7 +1103,7 @@ fn version_dialog_body(name: &Entity<InputState>, desc: &Entity<TextareaState>, 
     os::note_modal_input(Some("Description"), &desc.read(cx).value());
     os::modal_body()
         .gap(noshape_ui::room(10.))
-        .child(h_flex().gap(noshape_ui::room(4.)).child(label("Name:")).child(div().w(px(300.)).child(os::input_h(name_input, noshape_ui::md(34.).into()).text_size(noshape_ui::text_step(14.)))))
+        .child(h_flex().gap(noshape_ui::room(4.)).child(label("Name:")).child(div().w(noshape_ui::length::pane()).child(os::input_h(name_input, noshape_ui::md(34.).into()).text_size(noshape_ui::text_step(14.)))))
         // The name rule (live ws-1118 b2, docver-1121): a red line under the field, both Create buttons off.
         .when(bad, |d| {
             d.child(div().mt(noshape_ui::spaced(-6.)).text_size(noshape_ui::text_step(14.)).text_color(pal.error).child("Name is required and cannot exceed 256 characters.").map(|d| crate::ui_script::mark_message(d, || "Name is required and cannot exceed 256 characters.".into())))

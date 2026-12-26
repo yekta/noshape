@@ -241,7 +241,7 @@ impl Render for ShortcutSheet {
                                     .id("sc-popout")
                                     .map(|d| crate::ui_script::mark(d, || "button:Pop out keyboard shortcuts".into()))
                                     // Live menus/616: 21 px after the search box, 6 px above centre.
-                                    .when(!new, |d| d.ml(noshape_ui::spaced(17.)).relative().top(px(-4.)))
+                                    .when(!new, |d| d.ml(noshape_ui::spaced(17.)).relative().top(noshape_ui::spaced(-4.)))
                                     .when(new, noshape_ui::modal_close)
                                     .cursor_pointer()
                                     .child(crate::assets::icon("popout-arrow", 14., cx))
@@ -254,7 +254,7 @@ impl Render for ShortcutSheet {
                             .child(
                                 div()
                                     .id("sc-close")
-                                    .when(!new, |d| d.ml(noshape_ui::spaced(-5.)).relative().top(px(-3.)))
+                                    .when(!new, |d| d.ml(noshape_ui::spaced(-5.)).relative().top(noshape_ui::spaced(-3.)))
                                     .when(new, noshape_ui::modal_close)
                                     .cursor_pointer()
                                     // Live (menus/616): the modal's × 10 x 10, darkest 136, 9 px after ↗.

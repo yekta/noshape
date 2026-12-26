@@ -324,7 +324,7 @@ pub fn tab_status(doc: &Entity<DocModel>, tab: TabId, cx: &App) -> Option<TabSta
 /// unchanged tab gets the white dot too, still enabled (help
 /// fs-compare-01: "Part Studio 1 ○").
 pub fn tab_dot(id: impl Into<ElementId>, status: TabStatus, base_label: &str) -> AnyElement {
-    let dot = div().id(id).size(px(10.)).flex_none().rounded(noshape_ui::round());
+    let dot = div().id(id).size(noshape_ui::length::glyph_xs()).flex_none().rounded(noshape_ui::round());
     let white = |d: Stateful<Div>| d.bg(noshape_ui::role::surface_panel()).border_1().border_color(rgb(0xc0c0c0));
     let (dot, tip) = match status {
         TabStatus::Same => (white(dot), "Compare has found no differences.".to_string()),
@@ -478,8 +478,8 @@ pub fn render_slider(doc: &Entity<DocModel>, cx: &App) -> Option<AnyElement> {
                     .w(px(TRACK))
                     .h(px(14.))
                     .cursor_pointer()
-                    .child(noshape_ui::page_track(div().absolute().top(px(6.)).left_0().w(px(TRACK)).h(px(2.)).bg(noshape_ui::role::text_mark()), at / TRACK, 7.))
-                    .child(noshape_ui::page_knob(div().absolute().top(px(1.)).left(px(at)).ml(noshape_ui::spaced(-6.)).size(px(12.)).rounded(noshape_ui::round()).bg(noshape_ui::role::surface_panel()).border_1().border_color(rgb(0x888888)), 7.))
+                    .child(noshape_ui::page_track(div().absolute().top(noshape_ui::spaced(6.)).left_0().w(px(TRACK)).h(px(2.)).bg(noshape_ui::role::text_mark()), at / TRACK, 7.))
+                    .child(noshape_ui::page_knob(div().absolute().top(noshape_ui::hairline()).left(px(at)).ml(noshape_ui::spaced(-6.)).size(noshape_ui::length::glyph_sm()).rounded(noshape_ui::round()).bg(noshape_ui::role::surface_panel()).border_1().border_color(rgb(0x888888)), 7.))
                     .child(
                         canvas(|_, _, _| {}, move |bounds, _, window, _| {
                             let set = set2.clone();

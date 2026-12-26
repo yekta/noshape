@@ -5289,7 +5289,7 @@ impl AssemblyView {
                         })),
                 )
             })
-            .when(dyn_suppressed && is_top, |d| d.child(svg().path(icon_path("function")).size(px(14.)).flex_none().text_color(pal.text_faint)))
+            .when(dyn_suppressed && is_top, |d| d.child(svg().path(icon_path("function")).size(noshape_ui::length::glyph_md()).flex_none().text_color(pal.text_faint)))
             // Live (extras-1118 and every capture): "Has degrees of freedom", no count.
             .when(shows_dof_glyph(kind, dof, fixed || dyn_suppressed), |d| {
                 d.child(div().id(SharedString::from(format!("dof-{}", top.0))).flex_none().child(crate::assets::icon(&icon_path("list-free"), 20., cx)).tooltip(move |w, cx| gpui_kit::component::tooltip::Tooltip::new("Has degrees of freedom").build(w, cx)))
@@ -5805,7 +5805,7 @@ impl AssemblyView {
                     .justify_center()
                     .relative()
                     .child(crate::assets::icon(&icon_path("assembly"), 16., cx))
-                    .when(has_error, |d| d.child(div().id("asm-error").absolute().right(px(if noshape_ui::floating() { 0. } else { -3. })).bottom(px(-3.)).child(crate::assets::icon(&icon_path("regen-error"), 12., cx)).tooltip(crate::ui::tooltip(error_tip)))),
+                    .when(has_error, |d| d.child(div().id("asm-error").absolute().right(px(if noshape_ui::floating() { 0. } else { -3. })).bottom(noshape_ui::spaced(-3.)).child(crate::assets::icon(&icon_path("regen-error"), 12., cx)).tooltip(crate::ui::tooltip(error_tip)))),
             )
             .child(match self.rename_field(behaviors::RenameRow::Instance(InstanceId::ORIGIN), cx) {
                 Some(field) => field,
@@ -6389,8 +6389,8 @@ impl AssemblyView {
                     .relative()
                     .w_full()
                     .children(mate_rows.into_iter().map(|r| div().w_full().pl(noshape_ui::spaced(17.)).child(r)))
-                    .child(div().absolute().left(px(9.)).top_0().bottom_0().w(noshape_ui::hairline()).bg(noshape_ui::role::border_subtle()))
-                    .child(noshape_ui::group_tick(div().absolute().left(px(5.)).bottom_0().w(px(8.)).h(noshape_ui::hairline()).bg(noshape_ui::role::border_subtle())))
+                    .child(div().absolute().left(noshape_ui::spaced(9.)).top_0().bottom_0().w(noshape_ui::hairline()).bg(noshape_ui::role::border_subtle()))
+                    .child(noshape_ui::group_tick(div().absolute().left(noshape_ui::spaced(5.)).bottom_0().w(px(8.)).h(noshape_ui::hairline()).bg(noshape_ui::role::border_subtle())))
                     .into_any_element(),
             );
         }
@@ -6514,7 +6514,7 @@ impl AssemblyView {
                     .active(gpui_kit::transparent_white())
                     .shadow(false),
             )
-            .w(px(120.))
+            .w(noshape_ui::length::field_lg())
             .h(px(26.))
             .px(noshape_ui::spaced(6.))
             .rounded_none()
@@ -6680,7 +6680,7 @@ impl AssemblyView {
                 .when(lit, |d| d.hover(|d| d.bg(pal.row_hover)))
                 .child(div().w(px(14.)).h_full().flex_none().flex().items_center().children(expander))
                 .child(div().w(px(70.)).h(noshape_ui::lg(40.)).flex_none().flex().items_center().justify_center().child(match thumb {
-                    Some(img) => gpui_kit::img(img).w(px(70.)).h(px(40.)).object_fit(ObjectFit::Contain).into_any_element(),
+                    Some(img) => gpui_kit::img(img).w(noshape_ui::length::picture_width()).h(noshape_ui::length::picture_height()).object_fit(ObjectFit::Contain).into_any_element(),
                     None => crate::assets::icon(&icon_path(icon), 28., cx).into_any_element(),
                 }))
                 // Live (assembly/03): hovering a row shows its name in a tooltip.
@@ -6721,7 +6721,7 @@ impl AssemblyView {
                 let expander = (!self.insert_rigid).then(|| {
                     div()
                         .id(SharedString::from(format!("ins-ps-exp-{}", s.tab)))
-                        .size(px(14.))
+                        .size(noshape_ui::length::glyph_md())
                         .flex()
                         .items_center()
                         .justify_center()
@@ -6795,7 +6795,7 @@ impl AssemblyView {
             .id(if picking { "rep-picker" } else { "insert-panel" })
             .when(picking, |d| d.occlude().h(px(559.)))
             .when(!picking, |d| d.h(px(587.)))
-            .w(px(300.))
+            .w(noshape_ui::length::pane())
             .max_h_full()
             .bg(pal.dialog_bg)
             .map(noshape_ui::form_edge)
@@ -7597,7 +7597,7 @@ impl AssemblyView {
             out.push(
                 div()
                     .absolute()
-                    .top(px(9.))
+                    .top(noshape_ui::spaced(9.))
                     .left_0()
                     .right_0()
                     // Centered on the window (live), not the graphics area.
@@ -7615,7 +7615,7 @@ impl AssemblyView {
             out.push(
                 div()
                     .absolute()
-                    .top(px(9.))
+                    .top(noshape_ui::spaced(9.))
                     .left_0()
                     .right_0()
                     .pr(px(crate::ui::rail_w() + if self.ui.list_collapsed { 0. } else { crate::ui::left_panel_w(self.tab) }))
@@ -7658,7 +7658,7 @@ impl AssemblyView {
             out.push(
                 div()
                     .absolute()
-                    .top(px(9.))
+                    .top(noshape_ui::spaced(9.))
                     .left_0()
                     .right_0()
                     .pr(px(crate::ui::rail_w() + if self.ui.list_collapsed { 0. } else { crate::ui::left_panel_w(self.tab) }))
@@ -7731,7 +7731,7 @@ impl AssemblyView {
         // 14 px down as the Part Studio's (live VC8: the ▾ button at y 218 and its
         // menu at 246 in both).
         let right = 15. + self.ui.dock_w;
-        div().absolute().top(px(14.)).right(px(right)).child(cube).into_any_element()
+        div().absolute().top(noshape_ui::spaced(14.)).right(px(right)).child(cube).into_any_element()
     }
 
     /// Whether a 712 px pane is docked at the right (BOM, Configurations,

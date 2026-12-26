@@ -25,7 +25,7 @@ use std::cell::Cell;
 use std::rc::Rc;
 
 fn img_element(img: std::sync::Arc<RenderImage>) -> impl IntoElement {
-    gpui_kit::img(img).w(px(70.)).h(px(40.)).object_fit(ObjectFit::Contain)
+    gpui_kit::img(img).w(noshape_ui::length::picture_width()).h(noshape_ui::length::picture_height()).object_fit(ObjectFit::Contain)
 }
 
 /// Height of the closed select with its 1 px underline (live: 26 px in a
@@ -350,7 +350,7 @@ impl OsSelect {
             };
             noshape_ui::dropdown_row(div().id(row), on)
                 .map(|d| crate::ui_script::mark(d, || format!("list_row:{name}")))
-                .when(pictured, |d| d.h(px(40.)).pl(noshape_ui::spaced(4.)).gap(noshape_ui::spaced(8.)).child(div().w(px(70.)).h(px(40.)).flex_none().children(picture.map(img_element))))
+                .when(pictured, |d| d.h(px(40.)).pl(noshape_ui::spaced(4.)).gap(noshape_ui::spaced(8.)).child(div().w(noshape_ui::length::picture_width()).h(noshape_ui::length::picture_height()).flex_none().children(picture.map(img_element))))
                 .text_size(px(noshape_ui::t().font.size.body))
                 .child(text)
                 .on_hover(cx.listener(move |this, h: &bool, _, cx| {
@@ -441,7 +441,7 @@ impl Render for OsSelect {
                             d.child(
                                 div()
                                     .id("os-select-clear")
-                                    .size(px(20.))
+                                    .size(noshape_ui::length::glyph_xl())
                                     .mr(noshape_ui::spaced(1.))
                                     .mb(noshape_ui::spaced(1.))
                                     .flex()

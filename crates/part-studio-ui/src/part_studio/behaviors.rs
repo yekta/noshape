@@ -4127,7 +4127,7 @@ impl PartStudioView {
             cx,
         );
         // Live: at the graphics area's top left, like the other panel dialogs.
-        Some(crate::ui::moved_panel(div().absolute().top(px(3.)).left_0().debug_selector(|| "ps-isolate".into()).child(dialog), self.ui.panels.get("ps-isolate")))
+        Some(crate::ui::moved_panel(div().absolute().top(noshape_ui::spaced(3.)).left_0().debug_selector(|| "ps-isolate".into()).child(dialog), self.ui.panels.get("ps-isolate")))
     }
 
     // ------------------------------------------------------------ camera
@@ -5674,7 +5674,7 @@ impl PartStudioView {
                 .id("dependencies")
                 .occlude()
                 .map(|d| noshape_ui::form_placed(d, 0., 0.))
-                .w(px(300.))
+                .w(noshape_ui::length::pane())
                 .bg(pal.dialog_bg)
                 .map(noshape_ui::list_form)
                 .child(
@@ -5735,7 +5735,7 @@ impl PartStudioView {
                 .id("plane-dependencies")
                 .occlude()
                 .map(|d| noshape_ui::form_placed(d, 0., 0.))
-                .w(px(300.))
+                .w(noshape_ui::length::pane())
                 .bg(pal.dialog_bg)
                 .map(noshape_ui::list_form)
                 .child(

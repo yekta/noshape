@@ -214,7 +214,7 @@ impl DrawingEditor {
         let style = d.style;
         let ed = cx.entity();
         let shown = STYLES.iter().find(|s| s.1 == style).map(|s| s.0).unwrap_or("Zig zag");
-        let styles = Button::new("brk-style").label(STYLES.iter().find(|s| s.1 == style).map(|s| s.0).unwrap_or("Zig zag")).ghost().small().w(px(130.)).dropdown_caret(true).map(noshape_ui::input_box).os_dropdown_menu("brk-style-dd", true, move |mut m, _, _| {
+        let styles = Button::new("brk-style").label(STYLES.iter().find(|s| s.1 == style).map(|s| s.0).unwrap_or("Zig zag")).ghost().small().w(noshape_ui::length::setting()).dropdown_caret(true).map(noshape_ui::input_box).os_dropdown_menu("brk-style-dd", true, move |mut m, _, _| {
             for (n, st) in STYLES {
                 let e = ed.clone();
                 m = m.item(crate::os_menu::OsMenuItem::new(n).checked(st == style).on_click(move |_, _, cx| {
@@ -229,7 +229,7 @@ impl DrawingEditor {
             }
             m
         }).map(|d| crate::ui_script::mark(d, move || format!("dropdown:{shown}")));
-        let row = |label: &'static str, body: AnyElement| h_flex().h(noshape_ui::item_height(30.)).px(noshape_ui::inset(6.)).child(div().w(px(90.)).text_size(noshape_ui::text_step(12.)).child(label)).child(body).into_any_element();
+        let row = |label: &'static str, body: AnyElement| h_flex().h(noshape_ui::item_height(30.)).px(noshape_ui::inset(6.)).child(div().w(noshape_ui::length::label_sm()).text_size(noshape_ui::text_step(12.)).child(label)).child(body).into_any_element();
         Some(
             v_flex()
                 .id("dr-break-dlg")
@@ -268,7 +268,7 @@ impl DrawingEditor {
                         .p(noshape_ui::spaced(3.))
                         .when(tabs, |d| d.child(h_flex().map(|d| noshape_ui::tabs_at(d, 0.)).child(tab("brk-v", "Vertical", vertical, true, cx)).child(tab("brk-h", "Horizontal", !vertical, false, cx))))
                         .child(row("Break line", styles.into_any_element()))
-                        .child(row("Gap distance", div().w(px(130.)).child(Input::new(&d.gap_input).small().text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).pl(noshape_ui::spaced(2.))).into_any_element()))
+                        .child(row("Gap distance", div().w(noshape_ui::length::setting()).child(Input::new(&d.gap_input).small().text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).pl(noshape_ui::spaced(2.))).into_any_element()))
                         .child(div().px(noshape_ui::inset(6.)).py(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).child("Click in the view to place the two break lines")),
                 )
                 .into_any_element(),

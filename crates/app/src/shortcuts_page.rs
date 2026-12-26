@@ -114,7 +114,7 @@ impl Render for ShortcutsPage {
             .text_color(pal.text)
             // The window's own bar (moving, closing); live is a browser popup.
             .child(crate::files::small_window_bar("Keyboard shortcuts", cx))
-            .child(div().flex_none().h(px(45.)).px(px(if noshape_ui::floating() { noshape_ui::t().space.lg } else { 10. })).flex().items_center().text_size(px(19.)).text_color(crate::theme::themed(0x555555, 0xd7d7d7)).map(noshape_ui::page_section_name).child(div().relative().top(px(3.)).child("Keyboard shortcuts")))
+            .child(div().flex_none().h(px(45.)).px(px(if noshape_ui::floating() { noshape_ui::t().space.lg } else { 10. })).flex().items_center().text_size(px(19.)).text_color(crate::theme::themed(0x555555, 0xd7d7d7)).map(noshape_ui::page_section_name).child(div().relative().top(noshape_ui::spaced(3.)).child("Keyboard shortcuts")))
             // Chrome's scrollbar on the page's right edge (live: the columns are half of what is left).
             .child(
                 div()

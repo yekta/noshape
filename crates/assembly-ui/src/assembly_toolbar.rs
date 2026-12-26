@@ -188,6 +188,6 @@ impl AssemblyView {
             window,
             cx,
         )?;
-        Some(div().absolute().top(px(10.)).left_0().child(panel).into_any_element())
+        Some(div().absolute().top(noshape_ui::spaced(10.)).left_0().child(panel).into_any_element())
     }
 }

@@ -227,7 +227,7 @@ impl Render for NumberingPrefsView {
             .w(px(600.))
             .h(px(height))
             .child(div().absolute().left(px(x_prefix)).w(px(75.)).top_0().flex().justify_center().child(bold("Prefix")))
-            .child(div().absolute().left(px(x_preview)).w(px(130.)).top_0().flex().justify_center().child(bold("Preview")))
+            .child(div().absolute().left(px(x_preview)).w(noshape_ui::length::setting()).top_0().flex().justify_center().child(bold("Preview")))
             .child(div().absolute().left(px(x_min - 10.)).w(px(66.)).top(px(mid - 17.0 - 26.0)).flex().justify_center().child(bold("Min length")))
             .child(div().absolute().left(px(x_next)).w(px(46.)).top(px(mid - 17.0 - 26.0)).flex().justify_center().child(bold("Next")))
             .child(div().absolute().left(px(x_min)).top(px(mid - 17.0)).child(gpui_kit::base::input::input_frame(chart_box(46.).justify_center().child(Input::new(&inp.min_length).appearance(false).small()))))
@@ -240,7 +240,7 @@ impl Render for NumberingPrefsView {
         for (r, label) in types.iter().enumerate() {
             let y = center(r);
             chart = chart
-                .child(div().absolute().left(px(10.)).top(px(y - 10.)).child(bold(label)))
+                .child(div().absolute().left(noshape_ui::spaced(10.)).top(px(y - 10.)).child(bold(label)))
                 .when_some(inp.prefixes.get(r), |d, st| d.child(div().absolute().left(px(x_prefix)).top(px(y - 17.)).child(gpui_kit::base::input::input_frame(chart_box(75.).child(Input::new(st).appearance(false).small())))))
                 .child(hline(x_prefix + 75.0, x_lbracket, y))
                 .child(hline(x_rbracket, x_preview, y))

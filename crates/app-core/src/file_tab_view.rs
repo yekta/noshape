@@ -343,7 +343,7 @@ impl FileTabView {
         let thumbnails = self.pdf_thumbnails.then(|| {
             div()
                 .id("pdf-thumbnails-list")
-                .w(px(300.))
+                .w(noshape_ui::length::pane())
                 .flex_none()
                 .h_full()
                 .overflow_y_scroll()
@@ -550,7 +550,7 @@ impl Render for FileTabView {
             .bg(noshape_ui::around_card(noshape_ui::role::text_hint()))
             .child(
                 v_flex()
-                    .w(px(300.))
+                    .w(noshape_ui::length::pane())
                     .py(noshape_ui::spaced(36.))
                     .px(noshape_ui::spaced(20.))
                     .gap(noshape_ui::spaced(10.))
@@ -798,7 +798,7 @@ fn pick(doc: Entity<DocModel>, spec: PickSpec, window: &mut Window, cx: &mut App
             .border_color(noshape_ui::rule(noshape_ui::role::border_subtle()))
             .map(noshape_ui::list_header)
             .child(noshape_ui::header_name(div(), 0., 13., noshape_ui::medium()).text_color(pal.text).child(title))
-            .child(div().flex_none().child(gpui_kit::component::dialog::DialogClose::new().child(div().id("pick-close").map(|d| if noshape_ui::floating() { noshape_ui::page_cancel_box(d) } else { d.size(px(20.)).flex().items_center().justify_center().text_color(pal.text_faint).hover(|d| d.text_color(pal.text_muted)) }).cursor_pointer().child(noshape_ui::cancel_sign(gpui_kit::component::Icon::empty().data(crate::os_ui::plain(crate::os_ui::GLYPH_MODAL_CLOSE, 14.)).size(px(14.)))))));
+            .child(div().flex_none().child(gpui_kit::component::dialog::DialogClose::new().child(div().id("pick-close").map(|d| if noshape_ui::floating() { noshape_ui::page_cancel_box(d) } else { d.size(noshape_ui::length::glyph_xl()).flex().items_center().justify_center().text_color(pal.text_faint).hover(|d| d.text_color(pal.text_muted)) }).cursor_pointer().child(noshape_ui::cancel_sign(gpui_kit::component::Icon::empty().data(crate::os_ui::plain(crate::os_ui::GLYPH_MODAL_CLOSE, 14.)).size(noshape_ui::length::glyph_md()))))));
         let (doc_name, branch) = {
             let d = doc.read(cx);
             (d.name(), d.session.store.branch(d.session.branch).map(|b| b.name).unwrap_or_else(|_| "Main".into()))
@@ -821,7 +821,7 @@ fn pick(doc: Entity<DocModel>, spec: PickSpec, window: &mut Window, cx: &mut App
         );
         let search_row = div().flex_none().px(px(noshape_ui::side_room(6.))).py(noshape_ui::spaced(6.)).child(crate::os_ui::search_field(&search, Input::new(&search).h(noshape_ui::item_height(30.)).text_size(noshape_ui::text_step(13.)), cx));
         dialog
-            .w(px(300.))
+            .w(noshape_ui::length::pane())
             .margin_left(px(290.))
             .margin_top(px(78.))
             .overlay(false)

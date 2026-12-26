@@ -1491,8 +1491,8 @@ impl FeatureDialog {
             .w(px(20.))
             .flex_none()
             .relative()
-            .child(div().absolute().left(px(10.)).top_0().bottom_0().w(noshape_ui::hairline()).bg(pal.border))
-            .child(noshape_ui::group_tick(div().absolute().left(px(10.)).bottom_0().w(px(5.)).h(noshape_ui::hairline()).bg(pal.border)));
+            .child(div().absolute().left(noshape_ui::spaced(10.)).top_0().bottom_0().w(noshape_ui::hairline()).bg(pal.border))
+            .child(noshape_ui::group_tick(div().absolute().left(noshape_ui::spaced(10.)).bottom_0().w(px(5.)).h(noshape_ui::hairline()).bg(pal.border)));
         h_flex().w_full().items_stretch().child(indent).child(col).into_any_element()
     }
 
@@ -1535,7 +1535,7 @@ impl FeatureDialog {
             .id(SharedString::from(format!("reorder-{path}")))
             .absolute()
             .top_0()
-            .right(px(2.))
+            .right(noshape_ui::spaced(2.))
             .h(noshape_ui::item_height(24.))
             .w(px(if on { 29. } else { 20. }))
             .map(|d| noshape_ui::beside_name(d, 24.))
@@ -3430,8 +3430,8 @@ impl FeatureDialog {
                     div()
                         .relative()
                         .pl(noshape_ui::spaced(20.))
-                        .child(div().absolute().left(px(8.)).top_0().bottom_0().w(noshape_ui::hairline()).bg(p().border))
-                        .when(level >= next, |d| d.child(noshape_ui::group_tick(div().absolute().left(px(3.)).bottom_0().w(px(10.)).h(noshape_ui::hairline()).bg(p().border))))
+                        .child(div().absolute().left(noshape_ui::spaced(8.)).top_0().bottom_0().w(noshape_ui::hairline()).bg(p().border))
+                        .when(level >= next, |d| d.child(noshape_ui::group_tick(div().absolute().left(noshape_ui::spaced(3.)).bottom_0().w(px(10.)).h(noshape_ui::hairline()).bg(p().border))))
                         .child(r)
                         .into_any_element()
                 })
@@ -4039,7 +4039,7 @@ impl FeatureDialog {
                         } else {
                             // Live (extrude-01): the icon's ink 8 px under the row top, 5 px after the field and before the
                             // 26 px right column.
-                            d.mt(px(6. + icon_dy)).ml(noshape_ui::spaced(5.)).mr(noshape_ui::spaced(4.)).size(px(20.)).flex_none().rounded(px(noshape_ui::t().radius.control)).when(on, |d| d.bg(noshape_ui::role::surface_band())).when(!on, |d| d.hover(|d| d.bg(pal.panel_hover)))
+                            d.mt(px(6. + icon_dy)).ml(noshape_ui::spaced(5.)).mr(noshape_ui::spaced(4.)).size(noshape_ui::length::glyph_xl()).flex_none().rounded(px(noshape_ui::t().radius.control)).when(on, |d| d.bg(noshape_ui::role::surface_band())).when(!on, |d| d.hover(|d| d.bg(pal.panel_hover)))
                         })
                         .child(crate::assets::icon("tolerance", 20., cx))
                         .tooltip(crate::ui::tooltip("Tolerance options"))
@@ -4219,7 +4219,7 @@ impl FeatureDialog {
                                     .flex()
                                     .justify_center()
                                     .relative()
-                                    .top(px(1.))
+                                    .top(noshape_ui::hairline())
                                     // Live (dialogs/extrude-03): Onshape's × glyph, 8 x 7 px ink, #666.
                                     .child(crate::ui::glyph("ui-clear", 8., crate::theme::p().icon_tertiary).group_hover("field-x", |s| s.text_color(pal.error)))
                                     .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
@@ -4627,7 +4627,7 @@ impl FeatureDialog {
                                         .flex()
                                         .justify_center()
                                         .relative()
-                                        .top(px(1.))
+                                        .top(noshape_ui::hairline())
                                         // Live (dialogs/extrude-03): Onshape's × glyph, 8 x 7 px ink, #666.
                                         .child(crate::ui::glyph("ui-clear", 8., crate::theme::p().icon_tertiary).group_hover("field-x", |s| s.text_color(pal.error)))
                                         .on_click(cx.listener(remove(k))),
@@ -4655,7 +4655,7 @@ impl FeatureDialog {
                             .id(SharedString::from(format!("clr-{path}")))
                             .absolute()
                             .top_0()
-                            .right(px(4.))
+                            .right(noshape_ui::spaced(4.))
                             .w(px(34.))
                             .h(px(24.))
                             .pt(noshape_ui::spaced(4.))
@@ -5718,7 +5718,7 @@ impl Render for FeatureDialog {
                             // Live: a 12 px `#a0a0a0` disc, its centre 1 px
                             // above the slider track, 11 px from the frame's
                             // right edge (dialogs/*-01-open: disc x 449–461).
-                            .size(px(12.))
+                            .size(noshape_ui::length::glyph_sm())
                             .relative()
                             // Live (dom/dialog-sketch-empty): in the Sketch
                             // dialog's 25 px footer the help sits 10 px down.

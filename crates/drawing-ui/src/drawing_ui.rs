@@ -34,7 +34,7 @@ impl DrawingEditor {
         let bubble = self.status.clone().map(|msg| {
             let kind = if msg.contains("failed") || msg.contains("Error") { crate::ui::AlertKind::Error } else { crate::ui::AlertKind::Info };
             let ed = cx.entity();
-            div().absolute().top(px(8.)).left_0().right_0().flex().justify_center().child(crate::os_ui::message_bubble("dr-toast", kind, msg, move |_, _, cx| {
+            div().absolute().top(noshape_ui::spaced(8.)).left_0().right_0().flex().justify_center().child(crate::os_ui::message_bubble("dr-toast", kind, msg, move |_, _, cx| {
                 ed.update(cx, |this, cx| {
                     this.status = None;
                     cx.notify();
@@ -46,8 +46,8 @@ impl DrawingEditor {
         let quiet = (!parts.is_empty()).then(|| {
             div()
                 .absolute()
-                .bottom(px(6.))
-                .left(px(10.))
+                .bottom(noshape_ui::spaced(6.))
+                .left(noshape_ui::spaced(10.))
                 .px(noshape_ui::spaced(6.))
                 .py(noshape_ui::spaced(2.))
                 .rounded(px(noshape_ui::t().radius.control))
@@ -86,7 +86,7 @@ impl DrawingEditor {
                 "Title block (fields like {part.name}, {sheet.scale} allowed)",
                 inputs
                     .iter()
-                    .map(|(k, st)| h_flex().gap_2().child(div().w(px(90.)).text_xs().text_color(pal.text_muted).child(k.clone())).child(Input::new(st).xsmall().w(px(220.))).into_any_element())
+                    .map(|(k, st)| h_flex().gap_2().child(div().w(px(90.)).text_xs().text_color(pal.text_muted).child(k.clone())).child(Input::new(st).xsmall().w(noshape_ui::length::field_wide())).into_any_element())
                     .collect(),
             ),
         };

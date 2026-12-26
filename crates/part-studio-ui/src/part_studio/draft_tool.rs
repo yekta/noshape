@@ -130,7 +130,7 @@ impl PartStudioView {
         Some(
             div()
                 .absolute()
-                .top(px(8.))
+                .top(noshape_ui::spaced(8.))
                 .left_0()
                 .right_0()
                 .flex()

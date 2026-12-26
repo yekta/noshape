@@ -868,9 +868,9 @@ impl PartStudioView {
             .cursor_pointer()
             .tooltip(crate::ui::tooltip("Change part transparency"))
             .child(canvas(move |b, _, _| t1.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full())
-            .child(noshape_ui::appearance_track(div().absolute().left_0().right_0().top(px(9.))))
+            .child(noshape_ui::appearance_track(div().absolute().left_0().right_0().top(noshape_ui::spaced(9.))))
             .child(
-                noshape_ui::appearance_knob(div().absolute().top(px(5.)).left(relative(alpha)).ml(noshape_ui::spaced(-6.))),
+                noshape_ui::appearance_knob(div().absolute().top(noshape_ui::spaced(5.)).left(relative(alpha)).ml(noshape_ui::spaced(-6.))),
             )
             .on_mouse_down(MouseButton::Left, cx.listener(move |this, ev: &MouseDownEvent, w, cx| {
                 if let Some(e) = &mut this.ui.appearance_edit {
@@ -931,7 +931,7 @@ impl PartStudioView {
                 // (Live appearance-1123 q1: (972, 79) beside the panel, (241, 560) from the list: 5 px over the list's
                 // edge, 2 px up from the bottom.)
                 .map(|d| match (self.right_panel.is_some(), faces.is_some()) {
-                    (true, _) => d.top(px(3.)).right(px(9.)),
+                    (true, _) => d.top(noshape_ui::spaced(3.)).right(noshape_ui::spaced(9.)),
                     (false, true) => {
                         let at = super::behaviors::feature_dialog_pos();
                         d.left(at.x).top(at.y)

@@ -129,8 +129,8 @@ pub fn render<V: 'static>(props: Props, input: &Entity<InputState>, key: &'stati
                 .child(
                     div()
                         .relative()
-                        .top(px(1.))
-                        .w(px(220.))
+                        .top(noshape_ui::hairline())
+                        .w(noshape_ui::length::field_wide())
                         .h(noshape_ui::item_height(27.))
                         .pt(noshape_ui::spaced(3.))
                         .border_b_1()
@@ -150,7 +150,7 @@ pub fn render<V: 'static>(props: Props, input: &Entity<InputState>, key: &'stati
                     .h(px(40.))
                     .px(noshape_ui::spaced(5.))
                     .gap(noshape_ui::spaced(5.))
-                    .child(div().w(px(220.)).child(select))
+                    .child(div().w(noshape_ui::length::field_wide()).child(select))
                     // Live psb/nv-911 / nv-915: a solid #333 ⊗ in an #aaa border once a
                     // view is picked, 40 % in a #ddd border before.
                     .child(

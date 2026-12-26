@@ -115,7 +115,7 @@ pub fn initials(name: &str) -> String {
 /// radius 3, 11 px text).
 pub fn badge(name: &str) -> Div {
     div()
-        .size(px(20.))
+        .size(noshape_ui::length::glyph_xl())
         .flex_none()
         .flex()
         .items_center()

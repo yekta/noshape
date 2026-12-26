@@ -1063,8 +1063,8 @@ impl FeatureStudioView {
                 .id("fs-prof-badge")
                 .map(|d| crate::ui_script::mark(d, || "profile_badge:total".into()))
                 .absolute()
-                .top(px(2.))
-                .left(px(2.))
+                .top(noshape_ui::spaced(2.))
+                .left(noshape_ui::spaced(2.))
                 .on_hover(cx.listener(|this, h: &bool, _, cx| {
                     if this.badge_hover != *h {
                         this.badge_hover = *h;
@@ -1892,7 +1892,7 @@ impl FeatureStudioView {
             .items_center()
             .px(noshape_ui::spaced(1.))
             .when(on, |d| d.justify_end())
-            .child(div().size(px(10.)).rounded(noshape_ui::round()).bg(if on { noshape_ui::role::surface_panel() } else { rgb(0xbbbbbb) }))
+            .child(div().size(noshape_ui::length::glyph_xs()).rounded(noshape_ui::round()).bg(if on { noshape_ui::role::surface_panel() } else { rgb(0xbbbbbb) }))
             .map(|own| noshape_ui::page_switch(own, on));
         let row = h_flex()
             .id("fs-co-complete")
@@ -2450,7 +2450,7 @@ impl Render for FeatureStudioView {
                         // Live document/70 (Ace): 13 px monospace on 16 px lines, the first
                         // line right under the toolbar. The kit editor keeps an 8 px top
                         // padding (its size's), clipped off here.
-                        div().absolute().top(px(-8.)).left_0().right_0().bottom_0().map(|d| crate::ui_script::mark(d, || "editor:code".into())).child(Editor::new(&self.editor).readonly(read_only).selection_color(ace_selection()).bordered(false).h_full().text_size(noshape_ui::text_step(14.)).line_height(noshape_ui::text_line(16.))),
+                        div().absolute().top(noshape_ui::spaced(-8.)).left_0().right_0().bottom_0().map(|d| crate::ui_script::mark(d, || "editor:code".into())).child(Editor::new(&self.editor).readonly(read_only).selection_color(ace_selection()).bordered(false).h_full().text_size(noshape_ui::text_step(14.)).line_height(noshape_ui::text_line(16.))),
                     )
                     .children(self.render_profile(cx))
                     // The diagnostic tooltip follows the pointer (re-render only

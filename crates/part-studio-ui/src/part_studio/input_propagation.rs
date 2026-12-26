@@ -331,7 +331,7 @@ impl Render for PropagationDialog {
                 .font_weight(noshape_ui::bold())
                 .relative()
                 .child("References")
-                .child(div().absolute().right(px(8.)).child(crate::ui::os_checkbox("prop-all-refs", "", self.all(&*everything)).on_click(Self::toggler(everything.clone(), cx)))),
+                .child(div().absolute().right(noshape_ui::spaced(8.)).child(crate::ui::os_checkbox("prop-all-refs", "", self.all(&*everything)).on_click(Self::toggler(everything.clone(), cx)))),
         );
         for (k, (_, name)) in self.inputs.iter().enumerate() {
             let column: std::rc::Rc<dyn Fn(usize, usize) -> bool> = std::rc::Rc::new(move |_, c| c == k);
@@ -340,7 +340,7 @@ impl Render for PropagationDialog {
                     .justify_center()
                     .font_weight(noshape_ui::bold())
                     .relative()
-                    .child(div().absolute().left(px(8.)).child(crate::ui::os_checkbox(("prop-col", k), "", self.all(&*column)).on_click(Self::toggler(column.clone(), cx))))
+                    .child(div().absolute().left(noshape_ui::spaced(8.)).child(crate::ui::os_checkbox(("prop-col", k), "", self.all(&*column)).on_click(Self::toggler(column.clone(), cx))))
                     .child(crate::ui::user_text(name.clone())),
             );
         }

@@ -2303,7 +2303,7 @@ impl AssemblyView {
         // dom/dialog-asm-*): over the last row when that is a checkbox,
         // else under an os-help-button-row-spacer (22 px with our 2 px pb).
         let help_over_last = matches!(kind, PatternDialogKind::Circular) || (kind == PatternDialogKind::Linear && !s.second);
-        body = body.relative().when(!help_over_last || noshape_ui::floating(), |d| d.child(div().h(px(20.)))).child(div().absolute().right(noshape_ui::inset(4.)).bottom(px(4.)).child(crate::ui::help_mark(0x999999)));
+        body = body.relative().when(!help_over_last || noshape_ui::floating(), |d| d.child(div().h(px(20.)))).child(div().absolute().right(noshape_ui::inset(4.)).bottom(noshape_ui::spaced(4.)).child(crate::ui::help_mark(0x999999)));
         let close = |this: &mut Self, cx: &mut Context<Self>| {
             if this.pattern.take().is_some_and(|p| !p.cfg_pending.is_empty()) {
                 // Its Configure goes with it, and the toast that said so (live asm-pattern-field-configure).
@@ -3482,7 +3482,7 @@ impl AssemblyView {
                 if let Some((_, b)) = self.ui.explode_rb_drop.filter(|(v, _)| *v == i) {
                     let y = b as f32 * 26. - 1.;
                     steps = steps.child(
-                        noshape_ui::drop_line(false, -y - 1., || div().absolute().top(px(y)).h(px(2.)).bg(blue).child(div().absolute().left(px(-4.)).top(px(-4.)).size(px(10.)).rounded(noshape_ui::round()).border_2().border_color(blue).bg(rgb(0xcad8ed)))),
+                        noshape_ui::drop_line(false, -y - 1., || div().absolute().top(px(y)).h(px(2.)).bg(blue).child(div().absolute().left(noshape_ui::spaced(-4.)).top(noshape_ui::spaced(-4.)).size(noshape_ui::length::glyph_xs()).rounded(noshape_ui::round()).border_2().border_color(blue).bg(rgb(0xcad8ed)))),
                     );
                 }
                 let steps = steps
@@ -3515,8 +3515,8 @@ impl AssemblyView {
                 // (also with no steps yet), ending in a 9 px tick.
                 let has_rows = n > 0 || (active && upto >= n);
                 tree = tree.child(steps.when(has_rows, |d| {
-                    d.child(div().absolute().left(px(16.)).top_0().bottom_0().w(noshape_ui::hairline()).bg(noshape_ui::role::border_subtle()))
-                        .child(noshape_ui::group_tick(div().absolute().left(px(12.)).bottom_0().w(px(9.)).h(noshape_ui::hairline()).bg(noshape_ui::role::border_subtle())))
+                    d.child(div().absolute().left(noshape_ui::spaced(16.)).top_0().bottom_0().w(noshape_ui::hairline()).bg(noshape_ui::role::border_subtle()))
+                        .child(noshape_ui::group_tick(div().absolute().left(noshape_ui::spaced(12.)).bottom_0().w(px(9.)).h(noshape_ui::hairline()).bg(noshape_ui::role::border_subtle())))
                 }));
             }
             pane = pane.child(tree);
@@ -3790,7 +3790,7 @@ impl AssemblyView {
                 .h(noshape_ui::lg(40.))
                 .pl(px(noshape_ui::side_room(4.) + indent))
                 .child(div().w(px(70.)).h(noshape_ui::lg(40.)).flex_none().flex().items_center().justify_center().child(match thumb {
-                    Some(img) => gpui_kit::img(img).w(px(70.)).h(px(40.)).object_fit(ObjectFit::Contain).into_any_element(),
+                    Some(img) => gpui_kit::img(img).w(noshape_ui::length::picture_width()).h(noshape_ui::length::picture_height()).object_fit(ObjectFit::Contain).into_any_element(),
                     None => crate::assets::icon(&icon_path(icon), 28., cx).into_any_element(),
                 }))
                 .child(div().flex_1().min_w_0().pl(noshape_ui::spaced(4.)).truncate().text_size(noshape_ui::text_step(13.33)).font_weight(FontWeight::LIGHT).when(faded, |d| d.text_color(pal.text_faint)).child(label))
@@ -3816,7 +3816,7 @@ impl AssemblyView {
                 .debug_selector(|| "cfg-caret".into())
                 .absolute()
                 .left(px(noshape_ui::side_room(3.)))
-                .top(px(13.))
+                .top(noshape_ui::spaced(13.))
                 .cursor_pointer()
                 .child(crate::ui::glyph(if collapsed { "expander-right" } else { "expander-down" }, 14., pal.icon_tertiary))
                 .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
@@ -3887,7 +3887,7 @@ impl AssemblyView {
                 window.focus(&this.focus, cx);
                 cx.notify();
             }))
-            .w(px(300.))
+            .w(noshape_ui::length::pane())
             .h(noshape_ui::form_height(558.))
             .bg(pal.dialog_bg)
             .map(noshape_ui::form_edge)
@@ -3916,7 +3916,7 @@ impl AssemblyView {
                     ),
             )
             .child(list)
-            .child(h_flex().h(noshape_ui::md(26.)).flex_none().justify_end().px(px(noshape_ui::side_room(6.))).bg(pal.panel).border_t_1().border_color(pal.border).map(noshape_ui::page_foot).child(div().id("cfg-help").track_focus(&help_focus).size(px(14.)).rounded(noshape_ui::round()).map(|d| noshape_ui::focus_ring(d, &help_focus, noshape_ui::shadow_ring(noshape_ui::role::accent_fill(), 1.5))).flex().items_center().justify_center().text_size(noshape_ui::text_step(10.)).font_weight(noshape_ui::bold()).child(crate::ui::glyph("help-dot", 15.6, crate::theme::help_dot(0x999999)))))
+            .child(h_flex().h(noshape_ui::md(26.)).flex_none().justify_end().px(px(noshape_ui::side_room(6.))).bg(pal.panel).border_t_1().border_color(pal.border).map(noshape_ui::page_foot).child(div().id("cfg-help").track_focus(&help_focus).size(noshape_ui::length::glyph_md()).rounded(noshape_ui::round()).map(|d| noshape_ui::focus_ring(d, &help_focus, noshape_ui::shadow_ring(noshape_ui::role::accent_fill(), 1.5))).flex().items_center().justify_center().text_size(noshape_ui::text_step(10.)).font_weight(noshape_ui::bold()).child(crate::ui::glyph("help-dot", 15.6, crate::theme::help_dot(0x999999)))))
             .into_any_element()
     }
 
@@ -4128,7 +4128,7 @@ impl Render for ExplodeRollbackDrag {
         // Live 820: a 100 × 31 blue pill "Rollback bar" under the cursor.
         div().pl((self.grab.x - px(50.)).max(px(0.))).pt((self.grab.y - px(15.)).max(px(0.))).child(
         div()
-            .w(px(100.))
+            .w(noshape_ui::length::label_md())
             .h(noshape_ui::md(31.))
             .flex()
             .items_center()
@@ -5519,7 +5519,7 @@ impl AssemblyView {
                 let node = |hollow: bool, last: bool, root: bool, mark: u8| {
                     let dot = match mark {
                         // A candidate's △ white inside, over the line.
-                        3 => div().relative().size(px(14.)).child(div().absolute().child(crate::ui::glyph("legend-release", 14., noshape_ui::role::surface_panel()))).child(div().absolute().child(crate::ui::glyph("legend-release-candidate", 14., blue))),
+                        3 => div().relative().size(noshape_ui::length::glyph_md()).child(div().absolute().child(crate::ui::glyph("legend-release", 14., noshape_ui::role::surface_panel()))).child(div().absolute().child(crate::ui::glyph("legend-release-candidate", 14., blue))),
                         1 | 2 => div().child(crate::ui::glyph("legend-release", 14., blue)),
                         _ => div().size(px(if hollow { 14. } else { 10. })).rounded(noshape_ui::round()).border_2().border_color(blue).bg(if hollow { noshape_ui::role::surface_panel() } else { blue }),
                     };
@@ -5697,7 +5697,7 @@ impl AssemblyView {
                     .hover(|d| d.bg(pal.row_hover))
                     .child(div().w(px(14.)).h_full().flex_none().flex().items_center().children(expander))
                     .child(div().w(px(70.)).h(noshape_ui::lg(40.)).flex_none().flex().items_center().justify_center().child(match thumb {
-                        Some(img) => gpui_kit::img(img).w(px(70.)).h(px(40.)).object_fit(ObjectFit::Contain).into_any_element(),
+                        Some(img) => gpui_kit::img(img).w(noshape_ui::length::picture_width()).h(noshape_ui::length::picture_height()).object_fit(ObjectFit::Contain).into_any_element(),
                         None => crate::assets::icon(&icon_path(icon), 28., cx).into_any_element(),
                     }))
                     .child(div().flex_1().min_w_0().pl(noshape_ui::spaced(4.)).truncate().text_size(noshape_ui::text_step(13.33)).font_weight(FontWeight::LIGHT).child(crate::ui::user_text(name)))
@@ -5959,7 +5959,7 @@ impl AssemblyView {
         for (i, d) in docs.into_iter().enumerate() {
             let path = d.path.clone();
             let thumb = match d.thumbnail.clone() {
-                Some(img) => gpui_kit::img(img).w(px(70.)).h(px(40.)).object_fit(ObjectFit::Contain).into_any_element(),
+                Some(img) => gpui_kit::img(img).w(noshape_ui::length::picture_width()).h(noshape_ui::length::picture_height()).object_fit(ObjectFit::Contain).into_any_element(),
                 None => crate::assets::icon(&icon_path("document"), 32., cx).into_any_element(),
             };
             // Search results: the matched text in blue (live 615).
@@ -6030,7 +6030,7 @@ impl AssemblyView {
                     .map(noshape_ui::list_item)
                     .hover(|d| d.bg(pal.row_hover))
                     .child(div().w(px(70.)).h(noshape_ui::lg(40.)).flex_none().flex().items_center().justify_center().child(match thumb {
-                        Some(img) => gpui_kit::img(img).w(px(70.)).h(px(40.)).object_fit(ObjectFit::Contain).into_any_element(),
+                        Some(img) => gpui_kit::img(img).w(noshape_ui::length::picture_width()).h(noshape_ui::length::picture_height()).object_fit(ObjectFit::Contain).into_any_element(),
                         None => crate::assets::icon(&icon_path(if r.assembly { "sub-assembly" } else { "part" }), 28., cx).into_any_element(),
                     }))
                     .child(
@@ -6230,7 +6230,7 @@ fn insert_search_clear(cx: &mut Context<AssemblyView>) -> Stateful<Div> {
     let cell = if noshape_ui::floating() {
         crate::os_ui::query_x(cell)
     } else {
-        cell.size(px(14.)).rounded(noshape_ui::round()).bg(gpui_kit::rgb(0xc8c8c8)).flex().items_center().justify_center().child(crate::ui::glyph("ui-clear", 7., noshape_ui::role::surface_panel()))
+        cell.size(noshape_ui::length::glyph_md()).rounded(noshape_ui::round()).bg(gpui_kit::rgb(0xc8c8c8)).flex().items_center().justify_center().child(crate::ui::glyph("ui-clear", 7., noshape_ui::role::surface_panel()))
     };
     cell
         .tooltip(crate::ui::tooltip("Clear search"))

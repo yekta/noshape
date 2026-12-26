@@ -28,10 +28,10 @@ pub(crate) fn corner_tile(id: impl Into<ElementId>, corner: TableCorner, on: boo
         .cursor_pointer()
         .border_1()
         .border_color(noshape_ui::role::border_frame())
-        .when(on && !noshape_ui::floating(), |e| e.bg(gpui_kit::rgb(0xe6e6e6)).border_color(noshape_ui::role::border_field()).child(div().absolute().left(px(-1.)).right(px(-1.)).bottom(px(-1.)).h(px(2.)).bg(p().accent)))
+        .when(on && !noshape_ui::floating(), |e| e.bg(gpui_kit::rgb(0xe6e6e6)).border_color(noshape_ui::role::border_field()).child(div().absolute().left(-noshape_ui::hairline()).right(-noshape_ui::hairline()).bottom(-noshape_ui::hairline()).h(px(2.)).bg(p().accent)))
         .map(|e| noshape_ui::page_tile(e, on))
         .child(crate::ui::glyph("table", 20., ink))
-        .child(div().absolute().size(px(4.)).rounded(noshape_ui::round()).bg(ink).when(top, |e| e.top(px(2.))).when(!top, |e| e.bottom(px(2.))).when(left, |e| e.left(px(2.))).when(!left, |e| e.right(px(2.))))
+        .child(div().absolute().size(px(4.)).rounded(noshape_ui::round()).bg(ink).when(top, |e| e.top(noshape_ui::spaced(2.))).when(!top, |e| e.bottom(noshape_ui::spaced(2.))).when(left, |e| e.left(noshape_ui::spaced(2.))).when(!left, |e| e.right(noshape_ui::spaced(2.))))
 }
 
 /// The open Table dialog.

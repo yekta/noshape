@@ -113,9 +113,9 @@ pub fn list_drop_line(after: bool) -> AnyElement {
     if noshape_ui::floating() {
         return noshape_ui::list_drop_line(after).into_any_element();
     }
-    let ring = div().absolute().left(px(-1.)).top(px(-3.)).size(px(8.)).rounded(noshape_ui::round()).border_1().border_color(rgb(LIST_DROP)).bg(noshape_ui::role::surface_panel());
+    let ring = div().absolute().left(-noshape_ui::hairline()).top(noshape_ui::spaced(-3.)).size(px(8.)).rounded(noshape_ui::round()).border_1().border_color(rgb(LIST_DROP)).bg(noshape_ui::role::surface_panel());
     let line = div().absolute().left_0().right_0().h(px(2.)).bg(rgb(LIST_DROP)).child(ring);
-    if after { line.bottom(px(-1.)) } else { line.top(px(-1.)) }.into_any_element()
+    if after { line.bottom(-noshape_ui::hairline()) } else { line.top(-noshape_ui::hairline()) }.into_any_element()
 }
 
 /// Mate feature row being dragged in the list (reorder).
@@ -2316,7 +2316,7 @@ impl AssemblyView {
                     .border_1()
                     .border_color(pal.border)
                     .map(noshape_ui::page_frame)
-                    .child(h_flex().h(noshape_ui::md(31.)).px(noshape_ui::spaced(6.)).gap(noshape_ui::spaced(2.)).bg(pal.panel_hover).map(noshape_ui::pane_head).font_weight(noshape_ui::semibold()).child(Icon::new(IconName::ChevronDown).size(px(12.))).child(title))
+                    .child(h_flex().h(noshape_ui::md(31.)).px(noshape_ui::spaced(6.)).gap(noshape_ui::spaced(2.)).bg(pal.panel_hover).map(noshape_ui::pane_head).font_weight(noshape_ui::semibold()).child(Icon::new(IconName::ChevronDown).size(noshape_ui::length::glyph_sm())).child(title))
                     .child(list)
             };
             let this = this.clone();
@@ -4401,7 +4401,7 @@ impl AssemblyView {
                             cx.notify();
                         }
                     }))
-                    .child(div().w(px(220.)).on_mouse_down(MouseButton::Left, cx.listener(|this, _: &MouseDownEvent, _, _| this.ui.ds_name_let_go = false)).child(Input::new(&st).xsmall()))
+                    .child(div().w(noshape_ui::length::field_wide()).on_mouse_down(MouseButton::Left, cx.listener(|this, _: &MouseDownEvent, _, _| this.ui.ds_name_let_go = false)).child(Input::new(&st).xsmall()))
                     .child(icon_button("ds-add", "add-button", "Add display state", true, cx).on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.add_display_state(window, cx)))),
             );
         }
@@ -5246,7 +5246,7 @@ impl AssemblyView {
             let hit = div().id(SharedString::from(format!("mv-{}-{ix}", id.0))).absolute().left(px(lo.x as f32 - 3.)).top(px(lo.y as f32 - 3.)).w(px((hi.x - lo.x) as f32 + 6.)).h(px((hi.y - lo.y) as f32 + 6.));
             out.push(
                 match editing {
-                    Some(st) => hit.child(div().w(px(80.)).bg(noshape_ui::role::surface_panel()).child(Input::new(&st).xsmall())),
+                    Some(st) => hit.child(div().w(noshape_ui::length::field_sm()).bg(noshape_ui::role::surface_panel()).child(Input::new(&st).xsmall())),
                     None => hit.cursor_pointer().on_click(cx.listener(move |this, ev: &ClickEvent, window, cx| {
                         if ev.click_count() >= 2 {
                             this.start_value_edit(id, ix, window, cx);

@@ -82,7 +82,7 @@ impl Render for HistoryFilterPanel {
         let field_w = if noshape_ui::floating() { 190. } else { 148. };
         let field_h = if noshape_ui::floating() { noshape_ui::t().size.control } else { 34. };
         // The new look's labels stand level with their field.
-        let label = |t: &'static str| div().w(px(100.)).flex_none().map(|d| if noshape_ui::floating() { d.h(px(field_h)).flex().items_center() } else { d.pt(noshape_ui::spaced(12.)) }).pl(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(11.)).text_color(noshape_ui::role::text_secondary()).child(t);
+        let label = |t: &'static str| div().w(noshape_ui::length::field_md()).flex_none().map(|d| if noshape_ui::floating() { d.h(px(field_h)).flex().items_center() } else { d.pt(noshape_ui::spaced(12.)) }).pl(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(11.)).text_color(noshape_ui::role::text_secondary()).child(t);
         // Select lists hang under their field (bounds recorded on paint).
         let (tab_anchor, by_anchor): (BoundsCell, BoundsCell) = Default::default();
         let under = |a: &BoundsCell| {

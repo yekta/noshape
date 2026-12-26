@@ -285,7 +285,7 @@ impl AddItemsDialog {
                     let iid = id.clone();
                     div()
                         .id(SharedString::from(format!("cfg-{}-{}", tab.0, id)))
-                        .size(px(14.))
+                        .size(noshape_ui::length::glyph_md())
                         .rounded(px(3.))
                         .border_1()
                         .border_color(if on { pal.accent } else { noshape_ui::role::border_field() })
@@ -606,7 +606,7 @@ impl Render for AddItemsDialog {
             };
             h_flex()
                 .id(SharedString::from(format!("add-picked-{k}")))
-                .w(px(300.))
+                .w(noshape_ui::length::pane())
                 .h(noshape_ui::lg(42.))
                 .pr(noshape_ui::room(12.))
                 .gap(noshape_ui::room(4.))
@@ -2256,15 +2256,15 @@ impl Render for ReleaseDialog {
                         // The row's item is new in this candidate (yellow mark, Help image); an associated drawing's
                         // mark is blue, indented under its part (live release-gaps-1118).
                         .when(editing && !reverted && !row.child, |d| d.child(crate::ui::glyph("ui-corner-mark", 9., gpui_kit::rgb(0xf5b400)).absolute().top_0().left_0()))
-                        .when(row.child, |d| d.child(crate::ui::glyph("ui-corner-mark", 9., noshape_ui::role::border_related()).absolute().top(px(4.)).left(px(20.))))
+                        .when(row.child, |d| d.child(crate::ui::glyph("ui-corner-mark", 9., noshape_ui::role::border_related()).absolute().top(noshape_ui::spaced(4.)).left(noshape_ui::spaced(20.))))
                         .when(parent_of, |d| {
                             let key = parent_key.clone();
                             d.child(
                                 div()
                                     .id(SharedString::from(format!("rel-fold-{i}")))
                                     .absolute()
-                                    .left(px(4.))
-                                    .top(px(15.))
+                                    .left(noshape_ui::spaced(4.))
+                                    .top(noshape_ui::spaced(15.))
                                     .w(px(16.))
                                     .h(px(16.))
                                     .flex()
@@ -2490,7 +2490,7 @@ impl Render for ReleaseDialog {
             }))
             .child(v_flex().id("rel-items").size_full().overflow_y_scroll().children(rows_el))
             .child(
-                div().id("rel-split").absolute().left_0().right_0().bottom(px(-3.)).h(px(6.)).cursor(CursorStyle::ResizeUpDown).on_drag(RcResize::Split, |d, _, _, cx| cx.new(|_| *d)).on_drag_move(|e: &DragMoveEvent<RcResize>, window, cx| {
+                div().id("rel-split").absolute().left_0().right_0().bottom(noshape_ui::spaced(-3.)).h(px(6.)).cursor(CursorStyle::ResizeUpDown).on_drag(RcResize::Split, |d, _, _, cx| cx.new(|_| *d)).on_drag_move(|e: &DragMoveEvent<RcResize>, window, cx| {
                     if *e.drag(cx) == RcResize::Split {
                         rc_resize_list(f32::from(e.event.position.y - e.bounds.center().y), window);
                     }
@@ -2661,7 +2661,7 @@ impl Render for ReleaseDialog {
                                     .absolute()
                                     .map(|d| noshape_ui::over(d, 34.))
                                     .left_0()
-                                    .w(px(130.))
+                                    .w(noshape_ui::length::setting())
                                     .bg(noshape_ui::role::surface_panel())
                                     .border_1()
                                     .border_color(noshape_ui::role::border_field())
@@ -3108,7 +3108,7 @@ fn rc_resize_handles() -> impl IntoElement {
         .size_full()
         .child(handle("rel-resize-e", RcResize::Width, CursorStyle::ResizeLeftRight).top_0().bottom_0().right_0().w(px(5.)))
         .child(handle("rel-resize-s", RcResize::Height, CursorStyle::ResizeUpDown).left_0().right_0().bottom_0().h(px(5.)))
-        .child(handle("rel-resize-se", RcResize::Corner, CursorStyle::ResizeUpLeftDownRight).right_0().bottom_0().size(px(10.)))
+        .child(handle("rel-resize-se", RcResize::Corner, CursorStyle::ResizeUpLeftDownRight).right_0().bottom_0().size(noshape_ui::length::glyph_xs()))
         .on_drag_move(|e: &DragMoveEvent<RcResize>, window, cx| {
             let kind = *e.drag(cx);
             if matches!(kind, RcResize::Width | RcResize::Corner) {

@@ -108,8 +108,8 @@ impl RenderOnce for DrCheckbox {
         let custom_box = || {
             div()
                 .relative()
-                .top(px(-1.))
-                .size(px(12.))
+                .top(-noshape_ui::hairline())
+                .size(noshape_ui::length::glyph_sm())
                 .flex_none()
                 .flex()
                 .items_center()

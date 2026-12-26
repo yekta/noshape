@@ -195,7 +195,7 @@ impl DrawingEditor {
                     .gap(noshape_ui::spaced(6.))
                     .child(div().size(noshape_ui::sm(28.)).bg(rgba(color)).border_1().border_color(noshape_ui::role::border_strong()).map(|d| noshape_ui::page_swatch(d, rgb_hex(color))))
                     .child(div().text_size(noshape_ui::text_step(12.)).child("Hex"))
-                    .child(div().w(px(80.)).child(Input::new(&d.hex).xsmall().text_size(noshape_ui::text_step(13.)).text_color(noshape_ui::ink(gpui_kit::rgb(0x000000))).pl(noshape_ui::spaced(2.))))
+                    .child(div().w(noshape_ui::length::field_sm()).child(Input::new(&d.hex).xsmall().text_size(noshape_ui::text_step(13.)).text_color(noshape_ui::ink(gpui_kit::rgb(0x000000))).pl(noshape_ui::spaced(2.))))
                     .child(div().text_size(noshape_ui::text_step(12.)).child("R"))
                     .child(div().w(px(40.)).child(Input::new(&d.rgb[0]).xsmall()))
                     .child(div().text_size(noshape_ui::text_step(12.)).child("G"))

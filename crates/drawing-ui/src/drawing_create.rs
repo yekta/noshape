@@ -432,7 +432,7 @@ impl CreateDrawingDialog {
             crate::ui_script::mark(div(), move || format!("dropdown:{id}"))
                 .id(id)
                 .relative()
-                .w(px(120.))
+                .w(noshape_ui::length::field_lg())
                 .h(noshape_ui::item_height(24.))
                 .flex()
                 .items_center()

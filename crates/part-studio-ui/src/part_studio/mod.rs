@@ -5553,11 +5553,11 @@ impl PartStudioView {
                         .on_drop(cx.listener(|this, _: &RollbackDrag, _, cx| this.drop_rollback(Some(0), cx)))
                         .on_drop(cx.listener(|this, d: &FeatureDrag, _, cx| this.drop_on_default_geometry(d, cx)))
                         // The clamped line keeps the hollow dot at its left end (qa FEEL-ROLLBACK-CLAMP-HOVER, live x~47).
-                        .when(cx.has_active_drag() && !noshape_ui::floating(), |d| d.child(rollback_drop_dot(pal.accent).bottom(px(-2.)).group_drag_over::<RollbackDrag>("dg-rows", |s| s.visible())))
+                        .when(cx.has_active_drag() && !noshape_ui::floating(), |d| d.child(rollback_drop_dot(pal.accent).bottom(noshape_ui::spaced(-2.)).group_drag_over::<RollbackDrag>("dg-rows", |s| s.visible())))
                         .map(|d| self.rollback_line(d, true, |l| l.at_edge(), cx))
                         // Live: the line ends in a 9 px tick; drawn over the rows.
-                        .child(div().absolute().left(px(9.)).top(px(2.)).bottom(px(1.)).w(noshape_ui::hairline()).bg(pal.border))
-                        .child(noshape_ui::group_tick(div().absolute().left(px(5.)).bottom(px(1.)).w(px(9.)).h(noshape_ui::hairline()).bg(pal.border)))
+                        .child(div().absolute().left(noshape_ui::spaced(9.)).top(noshape_ui::spaced(2.)).bottom(noshape_ui::hairline()).w(noshape_ui::hairline()).bg(pal.border))
+                        .child(noshape_ui::group_tick(div().absolute().left(noshape_ui::spaced(5.)).bottom(noshape_ui::hairline()).w(px(9.)).h(noshape_ui::hairline()).bg(pal.border)))
                         .into_any_element(),
                 );
             }
@@ -5873,7 +5873,7 @@ impl PartStudioView {
                                             if noshape_ui::floating() {
                                                 return crate::os_ui::query_x(d);
                                             }
-                                            d.size(px(16.)).mr(noshape_ui::spaced(4.)).rounded(noshape_ui::round()).bg(noshape_ui::role::border_divider()).flex().items_center().justify_center().child(crate::ui::glyph("ui-clear", 7., gpui_kit::rgb_static(0xffffff)))
+                                            d.size(noshape_ui::length::glyph_lg()).mr(noshape_ui::spaced(4.)).rounded(noshape_ui::round()).bg(noshape_ui::role::border_divider()).flex().items_center().justify_center().child(crate::ui::glyph("ui-clear", 7., gpui_kit::rgb_static(0xffffff)))
                                         })
                                         .on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
                                             this.set_filter("", window, cx);
@@ -8803,7 +8803,7 @@ impl PartStudioView {
         // from its right (live part-studio/53, pixel-matched); view and render
         // options live in its dropdown menu (§3.7).
         let cube = self.render_view_cube(cx);
-        div().absolute().top(px(14.)).right(px(15.)).child(cube).into_any_element()
+        div().absolute().top(noshape_ui::spaced(14.)).right(noshape_ui::spaced(15.)).child(cube).into_any_element()
     }
 }
 
@@ -9350,7 +9350,7 @@ impl PartStudioView {
     /// the dialog hides sketch names and the list toggle).
     fn render_underlay_slice(&mut self, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
         // Live: centered 8 px above the viewport's middle, like the right strip.
-        let mut underlay = vec![div().absolute().top_0().bottom(px(16.)).left_0().flex().items_center().child(self.render_list_toggle(cx)).into_any_element()];
+        let mut underlay = vec![div().absolute().top_0().bottom(noshape_ui::spaced(16.)).left_0().flex().items_center().child(self.render_list_toggle(cx)).into_any_element()];
         // (A sketch on the flat has them over the flat view: live 2468.)
         if self.flat_sketch_vp(cx).is_none() {
             underlay.extend(self.render_sketch_labels(window, cx));
@@ -9370,7 +9370,7 @@ impl PartStudioView {
         };
         // Live (part-studio/00, 77): the strip is centered 8 px above the
         // viewport's middle (4 or 5 buttons alike).
-        overlay.push(div().absolute().top_0().bottom(px(16.)).right_0().flex().items_center().child(self.render_panel_toggles(cx)).into_any_element());
+        overlay.push(div().absolute().top_0().bottom(noshape_ui::spaced(16.)).right_0().flex().items_center().child(self.render_panel_toggles(cx)).into_any_element());
         // Live (sketch/01, part-studio/230, 234): also while a sketch or a
         // feature dialog is open.
         overlay.push(self.render_evaluation_tools(cx));
@@ -9956,7 +9956,7 @@ impl Render for PartStudioView {
                                                 .absolute()
                                                 .left_0()
                                                 .right_0()
-                                                .top(px(-2.))
+                                                .top(noshape_ui::spaced(-2.))
                                                 .h(px(5.))
                                                 // Live: `div.os-splitter` is row-resize.
                                                 .cursor(CursorStyle::ResizeRow)
@@ -10039,7 +10039,7 @@ impl Render for PartStudioView {
                             .children(if self.loading_message().is_some() { None } else { self.render_pending_overlay(cx) })
                             .children(self.loading_message().map(noshape_app_core::display_cache::loading_overlay))
                             // Compare mode: the Main ○—— V3 blend slider, top centre (live 953).
-                            .children(crate::part_studio_hooks::compare_slider(&self.doc, cx).map(|slider| div().absolute().top(px(4.)).left_0().right_0().flex().justify_center().child(slider)))
+                            .children(crate::part_studio_hooks::compare_slider(&self.doc, cx).map(|slider| div().absolute().top(noshape_ui::spaced(4.)).left_0().right_0().flex().justify_center().child(slider)))
                             // Add custom features, right-aligned under the toolbar (live 2213).
                             .children(self.render_add_custom_features()),
                     )

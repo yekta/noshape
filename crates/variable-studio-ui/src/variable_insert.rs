@@ -194,7 +194,7 @@ fn studio_rows(ctx: &Rows, src: &noshape_model::Document, external: Option<vars:
                 .child(
                     div()
                         .absolute()
-                        .left(px(18.))
+                        .left(noshape_ui::spaced(18.))
                         .top_0()
                         .bottom_0()
                         .right_0()
@@ -923,7 +923,7 @@ fn open_with(doc: Entity<DocModel>, target: InsertTarget, state: DialogState, wi
             serde_json::json!({ "title": title, "titleState": title_state, "ok": ok, "kind": "feature", "tabs": tabs, "fields": fields, "error": null })
         });
         dialog
-            .w(px(300.))
+            .w(noshape_ui::length::pane())
             .margin_left(px(246.))
             .margin_top(px(79.))
             .overlay(false)

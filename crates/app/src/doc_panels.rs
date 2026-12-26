@@ -61,7 +61,7 @@ fn panel_footer(help: &'static str, cx: &App) -> Div {
         .child(
             div()
                 .id("panel-help")
-                .size(px(14.))
+                .size(noshape_ui::length::glyph_md())
                 .mr(noshape_ui::spaced(3.))
                 .opacity(noshape_ui::whole(0.8))
                 .cursor_pointer()
@@ -158,9 +158,9 @@ impl Render for NotesPanel {
                     d.child(
                         div()
                             .absolute()
-                            .top(px(22.))
-                            .left(px(15.))
-                            .right(px(15.))
+                            .top(noshape_ui::spaced(22.))
+                            .left(noshape_ui::spaced(15.))
+                            .right(noshape_ui::spaced(15.))
                             .text_size(noshape_ui::text_step(13.33))
                             .line_height(noshape_ui::text_line(21.))
                             .text_color(noshape_ui::role::text_secondary())
@@ -312,7 +312,7 @@ impl PerformancePanel {
                     .h(noshape_ui::lg(36.))
                     .when(!noshape_ui::floating(), |d| d.pt(noshape_ui::spaced(7.)).items_start())
                     .cursor_pointer()
-                    .child(div().size(px(20.)).p(noshape_ui::spaced(4.)).child(crate::ui::glyph(if open { "ui-chevron-down" } else { "ui-chevron-right" }, 12., pal.text)))
+                    .child(div().size(noshape_ui::length::glyph_xl()).p(noshape_ui::spaced(4.)).child(crate::ui::glyph(if open { "ui-chevron-down" } else { "ui-chevron-right" }, 12., pal.text)))
                     .child(crate::ui::glyph(icon, 20., pal.text))
                     .child(div().flex_1().pl(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(14.67)).line_height(noshape_ui::text_line(22.)).text_color(pal.text).child(title))
                     .children(state.map(|s| div().w(px(60.)).flex().justify_center().child(crate::assets::icon(s, 20., cx))))
@@ -340,7 +340,7 @@ impl PerformancePanel {
             .when(!noshape_ui::floating(), |d| d.items_start())
             .when_some(key, |d, k| {
                 d.cursor_pointer()
-                    .child(div().size(px(20.)).p(noshape_ui::spaced(4.)).child(crate::ui::glyph(if open { "ui-chevron-down" } else { "ui-chevron-right" }, 12., pal.text)))
+                    .child(div().size(noshape_ui::length::glyph_xl()).p(noshape_ui::spaced(4.)).child(crate::ui::glyph(if open { "ui-chevron-down" } else { "ui-chevron-right" }, 12., pal.text)))
                     .on_click(cx.listener(move |this, _, _, cx| {
                         if !this.opened.remove(k) {
                             this.opened.insert(k);

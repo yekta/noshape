@@ -743,7 +743,7 @@ impl SelectItemPanel {
         let row = |id: SharedString, indent: f32, expander: Option<AnyElement>, key: &str, icon: &'static str, name: String, on: bool, cx: &App| {
             // A picture of the Part Studio or part when rendered, else its icon.
             let picture = match thumbs.get(key) {
-                Some(img) => gpui_kit::img(img.clone()).w(px(70.)).h(px(40.)).object_fit(ObjectFit::Contain).into_any_element(),
+                Some(img) => gpui_kit::img(img.clone()).w(noshape_ui::length::picture_width()).h(noshape_ui::length::picture_height()).object_fit(ObjectFit::Contain).into_any_element(),
                 None => crate::assets::icon(icon, 30., cx),
             };
             let label = name.clone();
@@ -1149,7 +1149,7 @@ impl SelectItemPanel {
             _ => Vec::new(),
         };
         let results = (!hits.is_empty()).then(|| {
-            let mut list = v_flex().id("sel-frame-results").occlude().absolute().top(noshape_ui::lg(38.)).left(px(6.)).right(px(6.)).max_h(px(330.)).overflow_y_scroll().bg(pal.panel).border_1().border_color(noshape_ui::role::border_field()).shadow(noshape_ui::menu_shadow()).map(noshape_ui::page_menu);
+            let mut list = v_flex().id("sel-frame-results").occlude().absolute().top(noshape_ui::lg(38.)).left(noshape_ui::spaced(6.)).right(noshape_ui::spaced(6.)).max_h(px(330.)).overflow_y_scroll().bg(pal.panel).border_1().border_color(noshape_ui::role::border_field()).shadow(noshape_ui::menu_shadow()).map(noshape_ui::page_menu);
             for (i, (name, path, levels)) in hits.into_iter().enumerate() {
                 list = list.child(
                     v_flex()
@@ -1313,7 +1313,7 @@ impl SelectItemPanel {
         let hits = frame_library::search(&query);
         let results = (!hits.is_empty()).then(|| {
             let q = query.trim().to_lowercase();
-            let mut list = v_flex().id("sel-frame-results").occlude().absolute().top(noshape_ui::lg(38.)).left(px(6.)).right(px(6.)).max_h(px(330.)).overflow_y_scroll().bg(pal.panel).border_1().border_color(noshape_ui::role::border_field()).shadow(noshape_ui::menu_shadow()).map(noshape_ui::page_menu);
+            let mut list = v_flex().id("sel-frame-results").occlude().absolute().top(noshape_ui::lg(38.)).left(noshape_ui::spaced(6.)).right(noshape_ui::spaced(6.)).max_h(px(330.)).overflow_y_scroll().bg(pal.panel).border_1().border_color(noshape_ui::role::border_field()).shadow(noshape_ui::menu_shadow()).map(noshape_ui::page_menu);
             for (i, (s, p)) in hits.iter().copied().enumerate() {
                 let at = p.to_lowercase().find(&q).unwrap_or(0);
                 let (a, m, b) = (p[..at].to_string(), p[at..at + q.len()].to_string(), p[at + q.len()..].to_string());
@@ -1364,7 +1364,7 @@ impl SelectItemPanel {
         // The preview is of the values Select would take (Generate preview updates it, live D134).
         let shown = if changed { self.lib_generated.get(&key).cloned().unwrap_or_else(|| cfg.defaults()) } else { editing.clone() };
         if let Some(img) = self.frame_preview(&join_value(&key, &shown), 240., 136.) {
-            col = col.child(div().flex().justify_center().pt(noshape_ui::spaced(14.)).child(gpui_kit::img(img).w(px(240.)).h(px(136.))));
+            col = col.child(div().flex().justify_center().pt(noshape_ui::spaced(14.)).child(gpui_kit::img(img).w(noshape_ui::length::picture_large_width()).h(noshape_ui::length::picture_large_height())));
         }
         let select_button = div()
             .id("sel-frame-select")
@@ -1525,14 +1525,14 @@ impl SelectItemPanel {
                 });
                 col = col.child(row("Type", type_sel.into_any_element())).child(row("Image", image_sel.into_any_element()));
                 if let Some(img) = pick.as_ref().and_then(|v| self.img_pictures.get(v)) {
-                    col = col.child(div().pl(noshape_ui::spaced(30.)).pt(noshape_ui::spaced(6.)).child(gpui_kit::img(img.clone()).w(px(240.)).h(px(136.)).object_fit(ObjectFit::Contain)));
+                    col = col.child(div().pl(noshape_ui::spaced(30.)).pt(noshape_ui::spaced(6.)).child(gpui_kit::img(img.clone()).w(noshape_ui::length::picture_large_width()).h(noshape_ui::length::picture_large_height()).object_fit(ObjectFit::Contain)));
                 }
                 done_value = pick;
             }
             None => {
                 col = col.child(row("Type", fixed("Environment maps"))).child(row("Image", select.into_any_element()));
                 if let Some((_, img)) = &self.lib_image_thumb {
-                    col = col.child(div().pl(noshape_ui::spaced(30.)).pt(noshape_ui::spaced(6.)).child(gpui_kit::img(img.clone()).w(px(240.)).h(px(136.)).object_fit(ObjectFit::Contain)));
+                    col = col.child(div().pl(noshape_ui::spaced(30.)).pt(noshape_ui::spaced(6.)).child(gpui_kit::img(img.clone()).w(noshape_ui::length::picture_large_width()).h(noshape_ui::length::picture_large_height()).object_fit(ObjectFit::Contain)));
                 }
             }
         }
@@ -1876,7 +1876,7 @@ impl SelectItemPanel {
         let Some(cfg) = sources.iter().find(|s| s.tab == key).and_then(|s| s.configuration.clone()) else { return col.into_any_element() };
         col = col.child(self.config_editor(&key, &cfg, Vec::new(), true, window, cx));
         if let Some(img) = self.thumbs.get(&key) {
-            col = col.child(div().pl(noshape_ui::spaced(23.)).pt(noshape_ui::spaced(6.)).child(gpui_kit::img(img.clone()).w(px(240.)).h(px(136.)).object_fit(ObjectFit::Contain)));
+            col = col.child(div().pl(noshape_ui::spaced(23.)).pt(noshape_ui::spaced(6.)).child(gpui_kit::img(img.clone()).w(noshape_ui::length::picture_large_width()).h(noshape_ui::length::picture_large_height()).object_fit(ObjectFit::Contain)));
         }
         let (changed, editing) = self.preview_changed(&key, &cfg);
         let select_button = library_select_button(changed).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
@@ -2130,7 +2130,7 @@ impl SelectItemPanel {
                 .items_center()
                 .justify_center()
                 .child(div().absolute().left(px(69.)).w(px(2.)).top(px(if first { 18. } else { 0. })).bottom(px(if last { 9. } else { 0. })).bg(blue))
-                .when(last, |d| d.child(div().absolute().left(px(64.)).w(px(12.)).h(px(2.)).bottom(px(8.)).bg(blue)))
+                .when(last, |d| d.child(div().absolute().left(px(64.)).w(px(12.)).h(px(2.)).bottom(noshape_ui::spaced(8.)).bg(blue)))
                 .child(div().size(px(if hollow { 13. } else { 9. })).rounded(noshape_ui::round()).when(hollow, |d| d.border_2()).border_color(blue).bg(if hollow { noshape_ui::role::surface_panel() } else { blue }))
         };
         let mut col = v_flex().id("sel-graph").flex_1().min_h_0().overflow_y_scroll().child(
@@ -2144,7 +2144,7 @@ impl SelectItemPanel {
                 .border_color(noshape_ui::rule(noshape_ui::role::surface_well()))
                 .child(v_flex().items_center().child(div().size(px(9.)).rounded(noshape_ui::round()).border_2().border_color(pal.text)).child(div().w(px(2.)).h(px(5.)).bg(pal.text)))
                 .child("Workspace")
-                .child(div().ml(noshape_ui::spaced(6.)).w(px(8.)).h(px(14.)).relative().flex().items_center().justify_center().child(div().absolute().left(px(3.)).top_0().bottom_0().w(px(2.)).bg(pal.text)).child(div().size(px(7.)).rounded(noshape_ui::round()).bg(pal.text)))
+                .child(div().ml(noshape_ui::spaced(6.)).w(px(8.)).h(px(14.)).relative().flex().items_center().justify_center().child(div().absolute().left(noshape_ui::spaced(3.)).top_0().bottom_0().w(px(2.)).bg(pal.text)).child(div().size(px(7.)).rounded(noshape_ui::round()).bg(pal.text)))
                 .child("Version"),
         );
         let main_on = d.version.is_none();
@@ -2344,7 +2344,7 @@ impl SelectItemPanel {
         for (i, d) in docs.into_iter().enumerate() {
             let (version, has) = self.doc_info.get(&d.path).cloned().unwrap_or_default();
             let thumb = match d.thumbnail.clone() {
-                Some(img) => gpui_kit::img(img).w(px(70.)).h(px(40.)).object_fit(ObjectFit::Contain).into_any_element(),
+                Some(img) => gpui_kit::img(img).w(noshape_ui::length::picture_width()).h(noshape_ui::length::picture_height()).object_fit(ObjectFit::Contain).into_any_element(),
                 None => crate::assets::icon("document", 32., cx),
             };
             let path = d.path.clone();
@@ -2401,7 +2401,7 @@ fn library_results(id: &'static str, query: &str, rows: Vec<LibraryRow>, (at, to
     let pick = std::rc::Rc::new(pick);
     (!rows.is_empty()).then(|| {
         let q = query.trim().to_lowercase();
-        let mut list = v_flex().id(id).debug_selector(move || id.into()).occlude().absolute().top(noshape_ui::lg(top)).left(px(6.)).right(px(6.)).max_h(px(height)).overflow_y_scroll().bg(pal.panel).border_1().border_color(noshape_ui::role::border_field()).shadow(noshape_ui::menu_shadow()).map(noshape_ui::page_menu);
+        let mut list = v_flex().id(id).debug_selector(move || id.into()).occlude().absolute().top(noshape_ui::lg(top)).left(noshape_ui::spaced(6.)).right(noshape_ui::spaced(6.)).max_h(px(height)).overflow_y_scroll().bg(pal.panel).border_1().border_color(noshape_ui::role::border_field()).shadow(noshape_ui::menu_shadow()).map(noshape_ui::page_menu);
         for (i, hit) in rows.into_iter().enumerate() {
             let name = hit.name.clone();
             let (a, m, b) = match name.to_lowercase().find(&q) {
@@ -2431,7 +2431,7 @@ fn library_results(id: &'static str, query: &str, rows: Vec<LibraryRow>, (at, to
                     .map(noshape_ui::menu_row)
                     .when(!active, |d| d.hover(|d| d.bg(noshape_ui::pointed(noshape_ui::role::accent_soft()))))
                     .child(div().w(px(70.)).h(noshape_ui::lg(40.)).flex_none().flex().items_center().justify_center().child(match thumb {
-                        Some(t) => gpui_kit::img(t).w(px(70.)).h(px(40.)).object_fit(ObjectFit::Contain).into_any_element(),
+                        Some(t) => gpui_kit::img(t).w(noshape_ui::length::picture_width()).h(noshape_ui::length::picture_height()).object_fit(ObjectFit::Contain).into_any_element(),
                         None => crate::assets::icon(icon, 20., cx),
                     }))
                     .child(

@@ -203,7 +203,7 @@ fn show(paths: Vec<PathBuf>, page: bool, join: bool, on_ok: OnOk, window: &mut W
                 .child(
                     div()
                         .mt(noshape_ui::spaced(4.))
-                        .size(px(14.))
+                        .size(noshape_ui::length::glyph_md())
                         .flex_none()
                         .flex()
                         .items_center()

@@ -59,6 +59,9 @@ tokens! {
         space: Space,
         radius: Radius,
         size: Size,
+        width: Width,
+        picture: Picture,
+        glyph: GlyphSize,
         shadow: Shadow,
         motion: Motion,
         panel: PanelLook,
@@ -1067,6 +1070,66 @@ tokens! {
 tokens! {
     /// One size of an item: height, rounding, side room, text and icon go together.
     Step { height: f32, radius: f32, side: f32, text: f32, icon: f32 }
+}
+
+tokens! {
+    /// How wide things are that many places share, in points.
+    Width {
+        /// A field for a number of two or three digits.
+        field_xs: f32,
+        /// A field for a number with its unit.
+        field_sm: f32,
+        /// A field for a longer number, and a short dropdown.
+        field_md: f32,
+        /// A field for a word, and a dropdown.
+        field_lg: f32,
+        /// A field for a few words.
+        field_xl: f32,
+        /// A field that stands by itself in a small dialog: a name.
+        field_wide: f32,
+        /// A dropdown at the end of a setting's line.
+        setting: f32,
+        /// The names at the left of a dialog's settings: short ones.
+        label_sm: f32,
+        /// Such names in one or two words.
+        label_md: f32,
+        /// Such names in several words.
+        label_lg: f32,
+        /// A column of a table the user fills in.
+        column: f32,
+        /// A list that opens beside a dialog, a dialog's left side, a small dialog.
+        pane: f32,
+    }
+}
+
+tokens! {
+    /// Pictures of parts, tabs and documents, in points.
+    Picture {
+        /// A picture in a list, how wide.
+        width: f32,
+        /// A picture in a list, how high.
+        height: f32,
+        /// The picture of one part or tab in a dialog, how wide.
+        large_width: f32,
+        /// The picture of one part or tab in a dialog, how high.
+        large_height: f32,
+    }
+}
+
+tokens! {
+    /// The sides of small drawings that stand outside a button or a row, in points.
+    GlyphSize {
+        /// A list's small arrow, the smallest that can be told.
+        xs: f32,
+        /// Beside small text.
+        sm: f32,
+        /// Beside text.
+        md: f32,
+        /// A round badge, a cross that closes.
+        lg: f32,
+        /// An icon by itself: help, calculate, more.
+        xl: f32,
+    }
 }
 
 tokens! {

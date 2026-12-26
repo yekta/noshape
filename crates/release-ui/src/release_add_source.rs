@@ -587,7 +587,7 @@ impl AddItemsDialog {
         for (i, d) in docs.into_iter().enumerate() {
             let path = d.path.clone();
             let thumb = match d.thumbnail.clone() {
-                Some(im) => gpui_kit::img(im).w(px(70.)).h(px(40.)).object_fit(ObjectFit::Contain).into_any_element(),
+                Some(im) => gpui_kit::img(im).w(noshape_ui::length::picture_width()).h(noshape_ui::length::picture_height()).object_fit(ObjectFit::Contain).into_any_element(),
                 None => crate::assets::icon("document", 32., cx).into_any_element(),
             };
             col = col.child(

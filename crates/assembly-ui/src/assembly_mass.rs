@@ -510,7 +510,7 @@ impl AssemblyView {
             out.push(
                 div()
                     .absolute()
-                    .top(px(9.))
+                    .top(noshape_ui::spaced(9.))
                     .left_0()
                     .right_0()
                     .flex()

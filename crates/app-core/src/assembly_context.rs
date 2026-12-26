@@ -55,7 +55,7 @@ pub fn context_arrow_icon(solid: bool, dashed: bool) -> AnyElement {
     let ink = noshape_ui::role::text_primary();
     div()
         .relative()
-        .size(px(20.))
+        .size(noshape_ui::length::glyph_xl())
         .flex_none()
         .when(solid, |d| d.child(div().absolute().top_0().left_0().child(crate::ui::glyph("incontext-arrow-fill", 20., noshape_ui::role::border_editing()))))
         .child(div().absolute().top_0().left_0().child(crate::ui::glyph(if dashed { "incontext-arrow-dashed" } else { "incontext-arrow-outline" }, 20., ink)))

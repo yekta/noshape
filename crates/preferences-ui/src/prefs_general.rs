@@ -56,7 +56,7 @@ pub fn toast_overlay(cx: &App) -> Option<AnyElement> {
     Some(
         crate::ui_script::mark_message(div(), || said)
             .absolute()
-            .top(px(8.))
+            .top(noshape_ui::spaced(8.))
             .left_0()
             .right_0()
             .flex()
@@ -189,7 +189,7 @@ impl Default for ThemingPrefsView {
 /// `#ababab` ring (`#878787` in dark).
 fn radio(on: bool) -> Div {
     let dark = noshape_scene::palette::is_dark();
-    let d = div().size(px(14.)).flex_none().rounded(noshape_ui::round()).flex().items_center().justify_center();
+    let d = div().size(noshape_ui::length::glyph_md()).flex_none().rounded(noshape_ui::round()).flex().items_center().justify_center();
     if on {
         // Bootstrap's checked radio, both themes: a #0d6efd disc, white dot.
         d.bg(gpui_kit::rgb_static(0x0d6efd)).child(div().size(px(6.)).rounded(noshape_ui::round()).bg(gpui_kit::rgb_static(0xffffff)))

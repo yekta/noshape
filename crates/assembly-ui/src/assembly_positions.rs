@@ -706,7 +706,7 @@ impl AssemblyView {
         Some(
             div()
                 .absolute()
-                .top(px(9.))
+                .top(noshape_ui::spaced(9.))
                 .left_0()
                 .right_0()
                 // Centered on the window (live), not the graphics area.
@@ -784,7 +784,7 @@ impl AssemblyView {
                             .cursor_pointer()
                             .child(
                                 div()
-                                    .size(px(12.))
+                                    .size(noshape_ui::length::glyph_sm())
                                     .flex()
                                     .items_center()
                                     .justify_center()
@@ -792,7 +792,7 @@ impl AssemblyView {
                                     .border_1()
                                     .border_color(if on { noshape_ui::role::accent_fill() } else { noshape_ui::role::text_quiet() })
                                     .bg(if on { noshape_ui::role::accent_fill() } else { noshape_ui::role::surface_panel() })
-                                    .when(on, |d| d.child(Icon::new(IconName::Check).size(px(10.)).text_color(noshape_ui::check_ink(gpui_kit::rgb_static(0xffffff)))))
+                                    .when(on, |d| d.child(Icon::new(IconName::Check).size(noshape_ui::length::glyph_xs()).text_color(noshape_ui::check_ink(gpui_kit::rgb_static(0xffffff)))))
                                     .map(|d| noshape_ui::check_frame(d, on)),
                             )
                             .child(div().text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_secondary()).child(driver_dof(ix).0))

@@ -184,7 +184,7 @@ impl Render for UnitsPrefsView {
                     .mb(noshape_ui::room(12.))
                     .child(v_flex().w(px(UNIT_W)).child(label(shown_label(&name))).child(div().mt(noshape_ui::room(5.)).child(unit)))
                     .child(v_flex().ml(noshape_ui::room(22.)).w(px(DEC_W)).child(label(crate::i18n::tr("Display decimals"))).child(div().mt(noshape_ui::room(5.)).child(dec)))
-                    .child(div().ml(noshape_ui::room(12.)).mb(noshape_ui::room(7.)).size(px(20.)).child(crate::assets::icon("help-gray", 20., cx)))
+                    .child(div().ml(noshape_ui::room(12.)).mb(noshape_ui::room(7.)).size(noshape_ui::length::glyph_xl()).child(crate::assets::icon("help-gray", 20., cx)))
                     .into_any_element(),
             );
         }

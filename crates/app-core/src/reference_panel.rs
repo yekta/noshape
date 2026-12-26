@@ -206,13 +206,13 @@ fn row<F: Fn(&ClickEvent, &mut Window, &mut App) + 'static>(i: usize, r: Referen
                         .border_1()
                         .border_color(rgb(0x767676))
                         .bg(if r.checked { noshape_ui::role::accent_fill() } else { noshape_ui::role::surface_panel() })
-                        .when(r.checked, |d| d.child(Icon::new(IconName::Check).size(px(10.)).text_color(noshape_ui::check_ink(rgb_static(0xffffff)))))
+                        .when(r.checked, |d| d.child(Icon::new(IconName::Check).size(noshape_ui::length::glyph_xs()).text_color(noshape_ui::check_ink(rgb_static(0xffffff)))))
                         .map(|d| noshape_ui::check_frame(d, r.checked))
                         .on_click(on(ReferenceAct::Check(i))),
                 ),
             )
         })
-        .child(div().w(px(70.)).h(px(40.)).px(noshape_ui::spaced(2.)).flex_none().flex().items_center().justify_center().child(match r.thumbnail {
+        .child(div().w(noshape_ui::length::picture_width()).h(noshape_ui::length::picture_height()).px(noshape_ui::spaced(2.)).flex_none().flex().items_center().justify_center().child(match r.thumbnail {
             Some(image) => img(image).w(px(66.)).h(px(40.)).object_fit(ObjectFit::Contain).into_any_element(),
             None => crate::assets::icon("document", 32., cx).into_any_element(),
         }))

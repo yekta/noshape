@@ -277,7 +277,7 @@ impl PartStudioView {
                 .cursor_pointer()
                 .child(
                     div()
-                        .size(px(12.))
+                        .size(noshape_ui::length::glyph_sm())
                         .flex()
                         .items_center()
                         .justify_center()
@@ -285,7 +285,7 @@ impl PartStudioView {
                         .border_1()
                         .border_color(if on { noshape_ui::role::accent_fill() } else { noshape_ui::role::text_quiet() })
                         .bg(if on { noshape_ui::role::accent_fill() } else { noshape_ui::role::surface_panel() })
-                        .when(on, |d| d.child(Icon::new(IconName::Check).size(px(10.)).text_color(noshape_ui::check_ink(gpui_kit::rgb_static(0xffffff)))))
+                        .when(on, |d| d.child(Icon::new(IconName::Check).size(noshape_ui::length::glyph_xs()).text_color(noshape_ui::check_ink(gpui_kit::rgb_static(0xffffff)))))
                         .map(|d| noshape_ui::check_frame(d, on)),
                 )
                 .child(div().text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_secondary()).child(label))
@@ -447,11 +447,11 @@ impl PartStudioView {
                             .h(px(10.))
                             .w_full()
                             .child(canvas(move |b, _, _| probe.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full())
-                            .child(noshape_ui::page_track(div().absolute().top(px(4.)).left_0().right_0().h(noshape_ui::hairline()).bg(rgb(0x888888)), slider, 5.))
+                            .child(noshape_ui::page_track(div().absolute().top(noshape_ui::spaced(4.)).left_0().right_0().h(noshape_ui::hairline()).bg(rgb(0x888888)), slider, 5.))
                             .child(noshape_ui::page_knob(
                                 div()
                                     .absolute()
-                                    .top(px(1.))
+                                    .top(noshape_ui::hairline())
                                     .left(relative(slider))
                                     .ml(noshape_ui::spaced(-5.5))
                                     .size(px(11.))

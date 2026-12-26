@@ -967,7 +967,7 @@ fn edited_corner(el: impl IntoElement, on: bool) -> Div {
         .relative()
         .w_full()
         .child(el)
-        .when(on, |d| d.child(div().absolute().top(px(2.)).left(px(2.)).child(crate::os_ui::glyph(crate::os_ui::GLYPH_DIRTY_CORNER, 15., rgb(0xfab603)))))
+        .when(on, |d| d.child(div().absolute().top(noshape_ui::spaced(2.)).left(noshape_ui::spaced(2.)).child(crate::os_ui::glyph(crate::os_ui::GLYPH_DIRTY_CORNER, 15., rgb(0xfab603)))))
 }
 
 /// A Bootstrap checkbox row ("☐ Not revision managed").
@@ -990,7 +990,7 @@ fn check_row_mixed(id: impl Into<ElementId>, text: impl Into<SharedString>, on: 
         .text_color(noshape_ui::role::text_primary())
         .child(
             div()
-                .size(px(14.))
+                .size(noshape_ui::length::glyph_md())
                 .flex()
                 .items_center()
                 .justify_center()
@@ -1199,7 +1199,7 @@ impl Render for MetaForm {
                         h_flex()
                             .gap(noshape_ui::spaced(6.))
                             .child(label("Mass", false))
-                            .child(svg().path(crate::assets::icon_path("function")).size(px(14.)).text_color(noshape_ui::role::text_primary()))
+                            .child(svg().path(crate::assets::icon_path("function")).size(noshape_ui::length::glyph_md()).text_color(noshape_ui::role::text_primary()))
                             .when(self.mass_failed, |d| d.child(div().text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_invalid()).child("Computation failed")))
                             .child(div().w(px(10.)))
                             .child(if self.read_only.contains(&"Override") {
@@ -1250,7 +1250,7 @@ impl Render for MetaForm {
                                     .map(noshape_ui::pane_button)
                                     .tooltip(crate::ui::tooltip("Calculate value"))
                                     .map(|d| crate::ui_script::mark(d, || "button:Calculate value".into()))
-                                    .child(svg().path(crate::assets::icon_path("calculate-button")).size(px(20.)).text_color(noshape_ui::role::text_primary()))
+                                    .child(svg().path(crate::assets::icon_path("calculate-button")).size(noshape_ui::length::glyph_xl()).text_color(noshape_ui::role::text_primary()))
                                     .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
                                         // Without a material Onshape reports "Computation
                                         // failed" / "No material assigned." and hides the button.
@@ -1332,7 +1332,7 @@ impl Render for MetaForm {
                 .when(!on, |d| d.opacity(noshape_ui::faded(0.25)))
                 .when(on, |d| d.cursor_pointer().hover(|d| d.bg(noshape_ui::pointed(noshape_ui::role::surface_well()))))
                 .tooltip(crate::ui::tooltip(tip))
-                .child(svg().path(crate::assets::icon_path(icon)).size(px(20.)).text_color(noshape_ui::role::text_primary()))
+                .child(svg().path(crate::assets::icon_path(icon)).size(noshape_ui::length::glyph_xl()).text_color(noshape_ui::role::text_primary()))
         };
         let title = self.header();
         // (Beside several parts' list: 41 px from the rule above, the name in its middle, live q2962.)
@@ -1366,7 +1366,7 @@ impl Render for MetaForm {
                     (None, None) => scroll.into_any_element(),
                     (None, Some(card)) => {
                         let picture = match &card.thumb {
-                            Some(image) => img(ImageSource::Render(image.clone())).w(px(70.)).h(px(40.)).object_fit(ObjectFit::Contain).into_any_element(),
+                            Some(image) => img(ImageSource::Render(image.clone())).w(noshape_ui::length::picture_width()).h(noshape_ui::length::picture_height()).object_fit(ObjectFit::Contain).into_any_element(),
                             None => crate::assets::icon("part-studio", 30., cx),
                         };
                         let row = h_flex()
@@ -1378,7 +1378,7 @@ impl Render for MetaForm {
                             .border_color(noshape_ui::rule(noshape_ui::role::border_divider()))
                             .bg(noshape_ui::chosen(noshape_ui::role::accent_outline()))
                             .child(div().w(px(12.)).flex_none().child(crate::os_ui::glyph(crate::os_ui::GLYPH_COLLAPSED, 12., noshape_ui::role::text_primary())))
-                            .child(div().w(px(70.)).h(px(40.)).flex_none().flex().items_center().justify_center().child(picture))
+                            .child(div().w(noshape_ui::length::picture_width()).h(noshape_ui::length::picture_height()).flex_none().flex().items_center().justify_center().child(picture))
                             .child(
                                 v_flex()
                                     .pl(noshape_ui::spaced(4.))
@@ -1390,7 +1390,7 @@ impl Render for MetaForm {
                         h_flex()
                             .w_full()
                             .items_start()
-                            .child(div().w(px(300.)).h(px(props_size().1 - 163.5)).flex_none().bg(noshape_ui::role::surface_quiet()).border_r_1().border_color(noshape_ui::rule(noshape_ui::role::border_field())).child(row))
+                            .child(div().w(noshape_ui::length::pane()).h(px(props_size().1 - 163.5)).flex_none().bg(noshape_ui::role::surface_quiet()).border_r_1().border_color(noshape_ui::rule(noshape_ui::role::border_field())).child(row))
                             .child(div().flex_1().min_w_0().child(scroll))
                             .into_any_element()
                     }
@@ -1454,7 +1454,7 @@ fn parts_list(m: &Multi, dirty: bool, form: impl IntoElement, cx: &mut Context<M
     let h = px(props_size().1 - 122.5);
     let rows = m.names.iter().enumerate().map(|(i, name)| {
         let picture = match m.thumbs.get(i).cloned().flatten() {
-            Some(image) => img(ImageSource::Render(image)).w(px(70.)).h(px(40.)).object_fit(ObjectFit::Contain).into_any_element(),
+            Some(image) => img(ImageSource::Render(image)).w(noshape_ui::length::picture_width()).h(noshape_ui::length::picture_height()).object_fit(ObjectFit::Contain).into_any_element(),
             None => crate::assets::icon("part", 30., cx),
         };
         let on = m.shown.contains(&i);
@@ -1471,7 +1471,7 @@ fn parts_list(m: &Multi, dirty: bool, form: impl IntoElement, cx: &mut Context<M
             .cursor_pointer()
             .when(on, |d| d.bg(noshape_ui::chosen(noshape_ui::role::accent_outline())))
             .when(!on, |d| d.hover(|d| d.bg(noshape_ui::pointed(noshape_ui::role::accent_soft()))))
-            .child(div().w(px(70.)).h(px(40.)).flex_none().flex().items_center().justify_center().child(picture))
+            .child(div().w(noshape_ui::length::picture_width()).h(noshape_ui::length::picture_height()).flex_none().flex().items_center().justify_center().child(picture))
             .child(
                 v_flex()
                     .pl(noshape_ui::spaced(4.))
@@ -1487,7 +1487,7 @@ fn parts_list(m: &Multi, dirty: bool, form: impl IntoElement, cx: &mut Context<M
     h_flex()
         .w_full()
         .items_start()
-        .child(div().id("meta-parts").w(px(300.)).h(h).flex_none().overflow_y_scroll().bg(noshape_ui::role::surface_quiet()).border_r_1().border_color(noshape_ui::rule(noshape_ui::role::border_field())).children(rows))
+        .child(div().id("meta-parts").w(noshape_ui::length::pane()).h(h).flex_none().overflow_y_scroll().bg(noshape_ui::role::surface_quiet()).border_r_1().border_color(noshape_ui::rule(noshape_ui::role::border_field())).children(rows))
         .child(div().flex_1().min_w_0().child(form))
         .into_any_element()
 }
@@ -1862,7 +1862,7 @@ pub fn resizable_props(dialog: gpui_kit::component::dialog::Dialog) -> gpui_kit:
             .size_full()
             .child(handle("props-resize-ew", true, false, CursorStyle::ResizeLeftRight).top_0().bottom_0().right_0().w(px(5.)))
             .child(handle("props-resize-ns", false, true, CursorStyle::ResizeUpDown).left_0().right_0().bottom_0().h(px(5.)))
-            .child(handle("props-resize-se", true, true, CursorStyle::ResizeUpLeftDownRight).right_0().bottom_0().size(px(10.)))
+            .child(handle("props-resize-se", true, true, CursorStyle::ResizeUpLeftDownRight).right_0().bottom_0().size(noshape_ui::length::glyph_xs()))
             .on_drag_move(|e: &DragMoveEvent<ModalResize>, window, cx| {
                 let d = e.drag(cx);
                 let (mut w, mut h) = props_size();

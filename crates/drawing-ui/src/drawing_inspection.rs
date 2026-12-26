@@ -418,7 +418,7 @@ impl DrawingEditor {
             }
             m
         });
-        let row = |label: &'static str, body: AnyElement| h_flex().h(noshape_ui::md(30.)).px(noshape_ui::inset(6.)).child(div().w(px(90.)).text_size(noshape_ui::text_step(12.)).child(label)).child(body).into_any_element();
+        let row = |label: &'static str, body: AnyElement| h_flex().h(noshape_ui::md(30.)).px(noshape_ui::inset(6.)).child(div().w(noshape_ui::length::label_sm()).text_size(noshape_ui::text_step(12.)).child(label)).child(body).into_any_element();
         let mut body = v_flex().p(noshape_ui::spaced(3.));
         let mut text: Vec<String> = vec![(if reorder.is_some() { "Reorder inspection items" } else { "Inspection item" }).into()];
         let mut options = 0..0;
@@ -466,7 +466,7 @@ impl DrawingEditor {
                 // Live 2132: Scope ▾ (Drawing · Current sheet · Views) + Preview.
                 let labels = ["Drawing", "Current sheet", "Views"];
                 let ed3 = ed.clone();
-                let scope_btn = Button::new("insp-scope").label(labels[scope as usize]).ghost().small().w(px(120.)).dropdown_caret(true).map(noshape_ui::input_box).os_dropdown_menu("insp-scope-dd", true, move |mut m, _, _| {
+                let scope_btn = Button::new("insp-scope").label(labels[scope as usize]).ghost().small().w(noshape_ui::length::field_lg()).dropdown_caret(true).map(noshape_ui::input_box).os_dropdown_menu("insp-scope-dd", true, move |mut m, _, _| {
                     for (i, l) in labels.iter().enumerate() {
                         let e = ed3.clone();
                         m = m.item(crate::os_menu::OsMenuItem::new(*l).checked(i as u8 == scope).on_click(move |_, _, cx| {

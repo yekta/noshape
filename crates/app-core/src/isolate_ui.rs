@@ -148,7 +148,7 @@ pub fn dialog<V: 'static>(d: IsoDialog<V>, cx: &mut Context<V>) -> AnyElement {
                 .when(!floating, |r| r.mt(noshape_ui::spaced(5.)).when(isolate, |r| r.mb(noshape_ui::spaced(5.))).h(px(18.)).items_start())
                 .when(floating, |r| r.gap(px(noshape_ui::t().space.lg)).pb(px(noshape_ui::t().space.sm)))
                 .child(div().flex_1().when(!floating, |d| d.pt(noshape_ui::spaced(3.))).child(slider(Slider { key: d.key, name: "expand", t: d.expand, tip: d.expand_tip, track: Track::Line }, d.drag, d.set_expand, cx)))
-                .child(div().when(!floating, |d| d.mt(noshape_ui::spaced(5.)).mr(noshape_ui::spaced(4.))).size(px(14.)).rounded(noshape_ui::round()).flex().items_center().justify_center().text_size(noshape_ui::text_step(11.)).font_weight(noshape_ui::bold()).child(crate::ui::glyph("help-dot", 15.6, crate::theme::help_dot(0xaaaaaa)))),
+                .child(div().when(!floating, |d| d.mt(noshape_ui::spaced(5.)).mr(noshape_ui::spaced(4.))).size(noshape_ui::length::glyph_md()).rounded(noshape_ui::round()).flex().items_center().justify_center().text_size(noshape_ui::text_step(11.)).font_weight(noshape_ui::bold()).child(crate::ui::glyph("help-dot", 15.6, crate::theme::help_dot(0xaaaaaa)))),
         );
     v_flex()
         .id(SharedString::from(format!("{}-dialog", d.key)))
@@ -220,19 +220,19 @@ fn slider<V: 'static>(spec: Slider, drag: SliderDrag<V>, set: SetT<V>, cx: &mut 
                 .absolute()
                 .left_0()
                 .right_0()
-                .top(px(4.))
+                .top(noshape_ui::spaced(4.))
                 .h(px(7.))
                 .rounded(noshape_ui::round())
                 .overflow_hidden()
                 .child(div().absolute().top_0().bottom_0().left_0().w(relative(0.1)).bg(noshape_ui::role::text_mark()))
                 .child(div().absolute().top_0().bottom_0().left(relative(0.1)).right_0().bg(linear_gradient(90., linear_color_stop(rgb(0x3e94ff), 0.), linear_color_stop(noshape_ui::role::surface_panel(), 1.))))
                 .child(div().absolute().top_0().left_0().size_full().rounded(noshape_ui::round()).border_2().border_color(noshape_ui::role::text_mark())),
-            Track::Line => noshape_ui::page_track(div().absolute().left_0().right_0().top(px(6.)).h(px(2.)).bg(noshape_ui::role::text_mark()), t, 7.5),
+            Track::Line => noshape_ui::page_track(div().absolute().left_0().right_0().top(noshape_ui::spaced(6.)).h(px(2.)).bg(noshape_ui::role::text_mark()), t, 7.5),
         })
         .child(noshape_ui::page_knob(
             div()
                 .absolute()
-                .top(px(2.))
+                .top(noshape_ui::spaced(2.))
                 .left(relative(t))
                 .ml(noshape_ui::spaced(-6.))
                 .size(px(11.))

@@ -142,9 +142,9 @@ fn start_tm_drag(view: WeakEntity<TabManager>, id: TabId) -> impl Fn(&TmDrag, Po
 /// The insertion line (2 px, a small ring at its left end, live2 tm-between-rows) at the top or bottom of a row.
 fn tm_drop_line(after: bool) -> Div {
     noshape_ui::drop_line(after, 0., || {
-        let ring = div().absolute().left(px(-1.)).top(px(-3.)).size(px(8.)).rounded(noshape_ui::round()).border_1().border_color(rgb(TM_DROP_LINE)).bg(noshape_ui::role::surface_panel());
+        let ring = div().absolute().left(-noshape_ui::hairline()).top(noshape_ui::spaced(-3.)).size(px(8.)).rounded(noshape_ui::round()).border_1().border_color(rgb(TM_DROP_LINE)).bg(noshape_ui::role::surface_panel());
         let line = div().absolute().left_0().right_0().h(px(2.)).bg(rgb(TM_DROP_LINE)).child(ring);
-        if after { line.bottom(px(-1.)) } else { line.top(px(-1.)) }
+        if after { line.bottom(-noshape_ui::hairline()) } else { line.top(-noshape_ui::hairline()) }
     })
 }
 
@@ -425,7 +425,7 @@ impl TabManager {
             .when(cx.has_active_drag(), |d| d.on_drag_move::<TmDrag>(cx.listener(move |this, e: &DragMoveEvent<TmDrag>, _, cx| this.drag_over_row(id, true, e, cx))))
             // Into: a light-blue fill, a dark-blue 1 px frame and a » at the left edge (live2 tm-onto-folder-row).
             .when(zone == Some(TmDrop::Into), |d| {
-                noshape_ui::drop_into(d, |d| d.bg(noshape_ui::role::accent_soft()).border_1().border_color(rgb(TM_DROP_LINE))).child(div().absolute().left(px(1.)).top_0().bottom_0().flex().items_center().text_size(noshape_ui::text_step(13.)).text_color(rgb(TM_DROP_LINE)).child("»"))
+                noshape_ui::drop_into(d, |d| d.bg(noshape_ui::role::accent_soft()).border_1().border_color(rgb(TM_DROP_LINE))).child(div().absolute().left(noshape_ui::hairline()).top_0().bottom_0().flex().items_center().text_size(noshape_ui::text_step(13.)).text_color(rgb(TM_DROP_LINE)).child("»"))
             })
             .when_some(zone.filter(|z| *z != TmDrop::Into), |d, z| d.child(tm_drop_line(z == TmDrop::After)))
             .on_drop(cx.listener(move |this, drag: &TmDrag, _, cx| match this.drop_at {
@@ -435,7 +435,7 @@ impl TabManager {
             .map(|d| match compact {
                 true => d.gap(px(noshape_ui::icon_gap(6.))).child(name_el),
                 false => d
-                    .child(div().w(px(70.)).h(px(40.)).flex_none().flex().items_center().justify_center().child(os::page_icon(os::GLYPH_FOLDER, 30., pal.text, cx)))
+                    .child(div().w(noshape_ui::length::picture_width()).h(noshape_ui::length::picture_height()).flex_none().flex().items_center().justify_center().child(os::page_icon(os::GLYPH_FOLDER, 30., pal.text, cx)))
                     .child(v_flex().pl(noshape_ui::spaced(7.)).flex_1().min_w_0().child(h_flex().h(px(21.)).child(name_el)).child(div().h(px(19.)).text_size(noshape_ui::text_step(12.6)).line_height(noshape_ui::text_line(18.9)).italic().text_color(pal.text_muted).child("Folder"))),
             })
             .on_click(cx.listener(move |this, e: &ClickEvent, window, cx| {
@@ -600,8 +600,8 @@ impl Render for TabManager {
                     .when(!sel, |d| d.hover(|d| d.bg(pal.panel_hover)))
                     .when(compact, |d| d.gap(px(noshape_ui::icon_gap(6.))).text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(crate::assets::icon(icon, 20., cx)).child(div().truncate().when(sel, |d| d.font_weight(noshape_ui::bold())).child(crate::ui::user_text(name.clone()))))
                     .when(!compact, |d| {
-                        d.child(div().w(px(70.)).h(px(40.)).flex_none().flex().items_center().justify_center().child(match self.thumbs.images.get(&id) {
-                            Some(img) => gpui_kit::img(img.clone()).w(px(70.)).h(px(40.)).object_fit(ObjectFit::Contain).into_any_element(),
+                        d.child(div().w(noshape_ui::length::picture_width()).h(noshape_ui::length::picture_height()).flex_none().flex().items_center().justify_center().child(match self.thumbs.images.get(&id) {
+                            Some(img) => gpui_kit::img(img.clone()).w(noshape_ui::length::picture_width()).h(noshape_ui::length::picture_height()).object_fit(ObjectFit::Contain).into_any_element(),
                             None => crate::assets::icon(icon, 30., cx),
                         }))
                         .child(

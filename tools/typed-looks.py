@@ -4,7 +4,7 @@
     python3 tools/typed-looks.py [files…]      without files: every screen crate
 
 Run it on your own change when crates/app/tests/style_guard.rs refuses it, or after a rebase that took your side of a
-conflict. It rewrites room (gap, padding, margin), text sizes and lines, font weights, 1 px lines, shadows, round shapes, square corners and the colours
+conflict. It rewrites room (gap, padding, margin), small distances from an edge, pictures of parts and tabs, text sizes and lines, font weights, 1 px lines, shadows, round shapes, square corners and the colours
 a role of the theme has in every shipped theme; what needs an eye (heights, rounding, other colours, opacities)
 it leaves."""
 import glob, os, re, sys
@@ -13,6 +13,8 @@ CRATES = ["app-core", "app", "part-studio-ui", "assembly-ui", "drawing-ui", "var
           "history-ui", "release-ui", "start-ui", "preferences-ui"]
 PX = r"\((?:gpui_kit::|gpui::)?px\((-?\d[\d.]*)\)\)"
 ROOM = re.compile(r"\.(gap|gap_x|gap_y|p|px|py|pl|pr|pt|pb|m|mx|my|ml|mr|mt|mb)" + PX)
+PLACE = re.compile(r"\.(top|left|right|bottom)" + PX)
+PICTURE = re.compile(r"\.w\((?:gpui_kit::)?px\((70|240)\.0?\)\)\.h\((?:gpui_kit::)?px\((40|136)\.0?\)\)")
 TEXT = re.compile(r"\.text_size" + PX)
 LINE = re.compile(r"\.line_height" + PX)
 NUM = r"(-?[\d.]+)"
@@ -45,6 +47,18 @@ def room(m):
     return m[0] if float(m[2]) == 0 else f".{m[1]}(noshape_ui::spaced({m[2]}))"
 
 
+def place(m):
+    own = float(m[2])
+    if abs(own) == 1:
+        return f".{m[1]}({'-' if own < 0 else ''}noshape_ui::hairline())"
+    return f".{m[1]}(noshape_ui::spaced({m[2]}))" if 0 < abs(own) <= 24 else m[0]
+
+
+def picture(m):
+    of = {("70", "40"): "", ("240", "136"): "large_"}.get((m[1], m[2]))
+    return m[0] if of is None else f".w(noshape_ui::length::picture_{of}width()).h(noshape_ui::length::picture_{of}height())"
+
+
 def text(m):
     own = float(m[1])
     return f".text_size(noshape_ui::text_step({m[1]}))" if 10 <= own < 17 or own == 18 else m[0]
@@ -68,6 +82,8 @@ def colour(m):
 def line(code, paper):
     code = code if paper else COLOUR.sub(colour, code)
     code = ROOM.sub(room, code)
+    code = code if paper else PLACE.sub(place, code)
+    code = PICTURE.sub(picture, code)
     code = TEXT.sub(text, code)
     code = LINE.sub(lambda m: f".line_height(noshape_ui::text_line({m[1]}))", code)
     code = SHADOW.sub(shadow, code)

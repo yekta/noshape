@@ -211,7 +211,7 @@ impl AssemblyView {
         Some(
             div()
                 .absolute()
-                .top(px(9.))
+                .top(noshape_ui::spaced(9.))
                 .left_0()
                 .right_0()
                 // Centered on the window (live), not the graphics area.
@@ -753,7 +753,7 @@ impl AssemblyView {
                             cell(name_w)
                                 .relative()
                                 .child(el)
-                                .when(!editing, |d| d.child(div().absolute().left(px(6.)).top_0().bottom_0().flex().items_center().italic().text_size(noshape_ui::text_step(14.)).text_color(pal.text_faint).child("Name"))),
+                                .when(!editing, |d| d.child(div().absolute().left(noshape_ui::spaced(6.)).top_0().bottom_0().flex().items_center().italic().text_size(noshape_ui::text_step(14.)).text_color(pal.text_faint).child("Name"))),
                         ),
                     );
                 }
