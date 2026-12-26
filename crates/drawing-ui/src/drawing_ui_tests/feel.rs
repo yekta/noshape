@@ -1987,6 +1987,36 @@ fn a_right_click_on_a_leader_selects_its_note_and_drops_the_hover(cx: &mut TestA
     assert_eq!(hover, None, "the menu has the pointer: nothing hovered on the sheet");
 }
 
+/// Live hm1224-drw-viewdrag s33-s36 (two takes): a view held reads selected, and no longer once it is pulled clear of the
+/// place it had: live's reader looks there until the release.
+#[gpui::test]
+fn a_view_held_clear_of_its_place_reads_nothing(cx: &mut TestAppContext) {
+    SUGGESTED.set(true);
+    let (window, editor) = drawing(cx, "feel-drag-clear");
+    real_sheet(cx, window, &editor);
+    let (id, name, min, max) = cx.update(|cx| {
+        let e = editor.read(cx);
+        let v = &e.current_sheet().views[0];
+        let pl = e.placement(v.id).expect("the view placed");
+        (v.id, e.ui_view_name(v.id), pl.min, pl.max)
+    });
+    let mid = [(min[0] + max[0]) / 2.0, (min[1] + max[1]) / 2.0];
+    let reads = |cx: &mut TestAppContext| {
+        let e = editor.read_with(cx, |e, cx| e.ui_drawing_state(cx)["selection"].clone());
+        e.as_array().expect("a list").iter().any(|x| x["kind"] == "VIEW" && x["owner"] == name.as_str())
+    };
+    for (share, held) in [(0.5, true), (1.2, false)] {
+        let mut read = None;
+        drag_sheet(cx, window, &editor, mid, [mid[0] + (max[0] - min[0]) * share, mid[1]], |cx| {
+            assert!(cx.update(|cx| editor.read(cx).dragged_views().contains(&id)), "held");
+            read = Some(reads(cx));
+        });
+        assert_eq!(read, Some(held), "pulled {share} of its width");
+        cx.update(|cx| editor.update(cx, |e, cx| e.doc.update(cx, |d, cx| d.undo(cx))));
+        draw(cx, window);
+    }
+}
+
 /// Live drawing-feel-1118 (drag2, C2): while a view is dragged only it moves, the views aligned with it follow on
 /// release; Esc while dragging leaves the preview until the release, which puts the view back.
 #[gpui::test]
