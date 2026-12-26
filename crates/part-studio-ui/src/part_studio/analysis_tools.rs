@@ -1696,6 +1696,8 @@ impl PartStudioView {
                     .rounded(noshape_ui::corner(5.))
                     .bg(gpui_kit::rgba(0xffffffbf))
                     .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(1.)), blur_radius: px(4.), spread_radius: px(0.), inset: false }])
+                    .map(noshape_ui::tip_edge)
+                    .map(noshape_ui::tip_under)
                     .child(table)
                     .into_any_element(),
             );
