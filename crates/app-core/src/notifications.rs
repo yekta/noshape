@@ -175,7 +175,7 @@ pub fn bell_button(open: bool, toggle: impl Fn(&mut Window, &mut App) + 'static,
         .tooltip(crate::ui::tooltip("Notifications"))
         .child(crate::assets::icon("bell", 20., cx))
         .children(badge(count).map(|b| {
-            div().absolute().top(noshape_ui::spaced(2.)).right(px(0.)).min_w(px(15.)).h(noshape_ui::text_line(15.)).px(noshape_ui::spaced(3.)).rounded(noshape_ui::round()).bg(noshape_ui::role::accent_fill()).flex().items_center().justify_center().text_size(noshape_ui::text_step(10.)).font_weight(noshape_ui::bold()).text_color(noshape_ui::on_accent(gpui_kit::rgb_static(0xffffff))).child(b)
+            div().absolute().top(noshape_ui::spaced(2.)).right(px(0.)).min_w(px(15.)).h(noshape_ui::text_line(15.)).px(noshape_ui::spaced(3.)).rounded(noshape_ui::round()).bg(noshape_ui::role::accent_fill()).flex().items_center().justify_center().text_size(noshape_ui::text_step(10.)).font_weight(noshape_ui::bold()).text_color(noshape_ui::on_accent(noshape_ui::role::text_on_accent())).child(b)
         }))
         .on_click(move |_, window, cx| toggle(window, cx))
         .into_any_element()
@@ -211,7 +211,7 @@ pub fn panel(on_close: impl Fn(&mut Window, &mut App) + 'static, cx: &App) -> An
                         .gap(noshape_ui::spaced(6.))
                         .child(div().size(noshape_ui::dot(7.)).flex_none().rounded(noshape_ui::round()).when(n.unread, |d| d.bg(blue)))
                         .child(crate::ui::fold_arrow(n.open, crate::ui::glyph(if n.open { "ui-caret-down" } else { "ui-caret-right" }, 9., pal.text)))
-                        .when(n.failed, |d| d.child(div().size(noshape_ui::length::glyph_md()).flex_none().rounded(noshape_ui::round()).bg(gpui_kit::rgb(0xd9534f)).flex().items_center().justify_center().text_size(noshape_ui::text_step(10.)).font_weight(noshape_ui::bold()).text_color(noshape_ui::on_accent(gpui_kit::rgb_static(0xffffff))).child("i")))
+                        .when(n.failed, |d| d.child(div().size(noshape_ui::length::glyph_md()).flex_none().rounded(noshape_ui::round()).bg(gpui_kit::rgb(0xd9534f)).flex().items_center().justify_center().text_size(noshape_ui::text_step(10.)).font_weight(noshape_ui::bold()).text_color(noshape_ui::on_accent(noshape_ui::role::text_on_accent())).child("i")))
                         .child(div().flex_1().min_w_0().truncate().text_size(noshape_ui::text_step(13.)).font_weight(noshape_ui::bold()).text_color(pal.text).child(crate::ui::user_text(n.title.clone())))
                         .child(div().flex_none().text_size(noshape_ui::text_step(11.)).text_color(pal.text_muted).child(time_label(n.time, now))),
                 )

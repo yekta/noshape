@@ -458,7 +458,7 @@ impl Render for WorkspaceUnits {
                             .bg(noshape_ui::role::success_fill())
                             .map(|d| noshape_ui::page_accept_box(d, false))
                             .cursor_pointer()
-                            .child(noshape_ui::accept_sign(crate::ui::glyph("check", 18., gpui_kit::rgb_static(0xffffff))))
+                            .child(noshape_ui::accept_sign(crate::ui::glyph("check", 18., noshape_ui::role::text_on_accent())))
                             .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.apply(cx))),
                     )
                     .child(

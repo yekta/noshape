@@ -208,7 +208,7 @@ impl PartStudioView {
             .text_color(pal.text)
             .child("Types")
             .when(!ticked.is_empty(), |d| {
-                d.child(div().min_w(px(16.)).h(noshape_ui::text_line(16.)).px(noshape_ui::spaced(4.)).rounded(noshape_ui::round()).bg(pal.accent).text_color(noshape_ui::on_accent(gpui_kit::rgb_static(0xffffff))).text_size(noshape_ui::text_step(11.)).flex().items_center().justify_center().child(ticked.len().to_string()))
+                d.child(div().min_w(px(16.)).h(noshape_ui::text_line(16.)).px(noshape_ui::spaced(4.)).rounded(noshape_ui::round()).bg(pal.accent).text_color(noshape_ui::on_accent(noshape_ui::role::text_on_accent())).text_size(noshape_ui::text_step(11.)).flex().items_center().justify_center().child(ticked.len().to_string()))
             })
             .child(crate::ui::menu_arrow("ui-caret-down", 6., noshape_ui::role::text_secondary()))
             .child(canvas(move |b, _, _| probe.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full())

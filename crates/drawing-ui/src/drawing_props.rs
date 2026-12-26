@@ -927,8 +927,8 @@ impl DrawingEditor {
         let field_ink = noshape_ui::role::text_label();
         let line = noshape_ui::role::border_divider();
         let label = |w: f32, t: &'static str| div().w(px(w)).flex_none().pl(noshape_ui::inset(5.)).pt(noshape_ui::spaced(7.)).text_size(noshape_ui::text_step(12.)).text_color(ink).child(t);
-        let info_row = |t: &'static str, body: AnyElement| h_flex().items_start().min_h(px(25.)).child(label(76., t)).child(div().flex_1().min_w_0().pl(noshape_ui::spaced(5.)).pt(noshape_ui::spaced(7.)).text_size(noshape_ui::text_step(12.)).text_color(ink).child(body)).into_any_element();
-        let row = |t: &'static str, body: AnyElement| h_flex().items_start().min_h(px(26.)).child(label(136., t)).child(crate::ui_script::mark(div().w(noshape_ui::length::field_lg()).flex_none().mt(noshape_ui::spaced(1.)), || format!("field:{t}")).child(body)).into_any_element();
+        let info_row = |t: &'static str, body: AnyElement| h_flex().items_start().min_h(noshape_ui::item_height(25.)).child(label(76., t)).child(div().flex_1().min_w_0().pl(noshape_ui::spaced(5.)).pt(noshape_ui::spaced(7.)).text_size(noshape_ui::text_step(12.)).text_color(ink).child(body)).into_any_element();
+        let row = |t: &'static str, body: AnyElement| h_flex().items_start().min_h(noshape_ui::item_height(26.)).child(label(136., t)).child(crate::ui_script::mark(div().w(noshape_ui::length::field_lg()).flex_none().mt(noshape_ui::spaced(1.)), || format!("field:{t}")).child(body)).into_any_element();
         let text = |s: String| div().truncate().child(s).into_any_element();
         let value = |s: String| div().pl(noshape_ui::spaced(5.)).pt(noshape_ui::spaced(6.)).text_size(noshape_ui::text_step(12.)).text_color(ink).child(s).into_any_element();
         let view = cx.entity();
@@ -939,7 +939,7 @@ impl DrawingEditor {
             let view = view.clone();
             let shown = current.clone();
             // The value at 13.33 px, clipped without an ellipsis (live 1448: "Best performan"); a label would take the button's 11 px.
-            let b = Button::new(id).accessibility_label(current.clone()).child(div().min_w_0().overflow_hidden().whitespace_nowrap().text_size(noshape_ui::text_step(13.33)).child(current)).ghost().xsmall().w_full().h(px(25.)).rounded_none().border_b_1().border_color(line).text_color(field_ink).dropdown_caret(true);
+            let b = Button::new(id).accessibility_label(current.clone()).child(div().min_w_0().overflow_hidden().whitespace_nowrap().text_size(noshape_ui::text_step(13.33)).child(current)).ghost().xsmall().w_full().h(noshape_ui::item_height(25.)).rounded_none().border_b_1().border_color(line).text_color(field_ink).dropdown_caret(true);
             let b = if lit && id == "vp-orient" { b.border_b_2().border_color(gpui_kit::rgb(FIRST_FIELD_LIT)) } else { b };
             let b = noshape_ui::input_box(b);
             if !enabled {
@@ -968,7 +968,7 @@ impl DrawingEditor {
             .map(|b| crate::ui_script::mark(b, move || format!("dropdown:{shown}")))
             .into_any_element()
         };
-        let field = |input: &Entity<InputState>| h_flex().h(px(25.)).border_b_1().border_color(line).text_color(field_ink).map(noshape_ui::input_box).child(div().flex_1().child(Input::new(input).appearance(false).xsmall().text_size(noshape_ui::text_step(13.33)))).into_any_element();
+        let field = |input: &Entity<InputState>| h_flex().h(noshape_ui::item_height(25.)).border_b_1().border_color(line).text_color(field_ink).map(noshape_ui::input_box).child(div().flex_1().child(Input::new(input).appearance(false).xsmall().text_size(noshape_ui::text_step(13.33)))).into_any_element();
         // Multi-line (Enter starts a new line): a view label's Prefix / Suffix.
         // Prefix / Suffix: a boxed field three lines high (live workflows-1123 08 s16).
         let area_field = |input: &Entity<TextareaState>| div().min_h(px(50.)).px(noshape_ui::spaced(3.)).border_1().rounded(px(noshape_ui::t().radius.small)).border_color(line).text_color(field_ink).map(noshape_ui::input_box).child(Textarea::new(input).appearance(false).xsmall().text_size(noshape_ui::text_step(13.33))).into_any_element();
@@ -1133,7 +1133,7 @@ impl DrawingEditor {
                 menu
             })
         };
-        rows.push(row("Scale", h_flex().h(px(26.)).border_b_1().border_color(line).text_color(field_ink).map(noshape_ui::input_box).child(div().flex_1().child(Input::new(&props.scale_input).appearance(false).xsmall().text_size(noshape_ui::text_step(13.33)))).child(scale_menu).into_any_element()));
+        rows.push(row("Scale", h_flex().h(noshape_ui::item_height(26.)).border_b_1().border_color(line).text_color(field_ink).map(noshape_ui::input_box).child(div().flex_1().child(Input::new(&props.scale_input).appearance(false).xsmall().text_size(noshape_ui::text_step(13.33)))).child(scale_menu).into_any_element()));
         let check = |id: &'static str, t: &'static str, on: bool, f: fn(&mut ViewProps, bool), cx: &mut Context<Self>| {
             // A rotated view can't be re-aligned with its parent (help H:views).
             let locked = id == "vp-unaligned" && on && (apart || v.rotation.abs() > 1e-9);
@@ -1166,7 +1166,7 @@ impl DrawingEditor {
                 div()
                     .id("vp-rot-reverse")
                     .tooltip(crate::ui::tooltip("Opposite direction"))
-                    .size(px(26.))
+                    .size(noshape_ui::item_height(26.))
                     .flex()
                     .items_center()
                     .justify_center()
@@ -1186,7 +1186,7 @@ impl DrawingEditor {
                     }),
             )
             .into_any_element();
-        rows.push(h_flex().items_start().min_h(px(28.)).child(label(136., "Rotation angle")).child(rotation).into_any_element());
+        rows.push(h_flex().items_start().min_h(noshape_ui::item_height(28.)).child(label(136., "Rotation angle")).child(rotation).into_any_element());
         let tangent_items = [TangentMode::Hidden, TangentMode::Solid, TangentMode::Phantom]
             .into_iter()
             .map(|m| {
