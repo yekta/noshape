@@ -931,7 +931,8 @@ pub struct PressHold {
 
 impl PressHold {
     const TIME: Duration = Duration::from_millis(500);
-    const BOX_PX: f64 = 11.0;
+    /// (11 px gone, a value dragged at one even speed: the click after it counts, live2 hm1226-valueslow2 all 3 times.)
+    const BOX_PX: f64 = 10.8;
     const DRAG_PX: f64 = 7.0;
 
     pub fn new(at: DVec2, now: Instant) -> Self {
@@ -23783,6 +23784,7 @@ mod tests {
         };
         for (path, long) in [
             (vec![(490, 10.0, 0.0), (1000, 80.0, 0.0)], true),
+            (vec![(490, 11.0, 0.0), (500, 12.0, 0.0), (1000, 80.0, 0.0)], false),
             (vec![(490, 12.0, 0.0), (1000, 80.0, 0.0)], false),
             (vec![(490, 0.0, 10.0), (1000, 0.0, 80.0)], true),
             (vec![(490, 0.0, 12.0), (1000, 0.0, 80.0)], false),
