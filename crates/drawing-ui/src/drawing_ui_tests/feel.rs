@@ -6200,6 +6200,38 @@ fn an_ordinate_value_pulled_out_takes_its_chain_along(cx: &mut TestAppContext) {
         cx.update(|cx| editor.update(cx, |e, cx| e.doc.update(cx, |d, cx| d.undo(cx))));
         draw(cx, window);
     }
+    // Within 8 px on the screen of the other value's old level it snaps level with it, held and let go, sideways too, at
+    // any zoom (live hm1225-drw-orddrag4, hm1226-drw-orddrag5).
+    let zoom = cx.update(|cx| editor.read(cx).zoom);
+    let same = |now: &[[f64; 2]]| now.len() == first.len() && now.iter().zip(&first).all(|(p, q)| (p[0] - q[0]).abs() < 1e-6 && (p[1] - q[1]).abs() < 1e-6);
+    let mut wrong = Vec::new();
+    for zoom in [zoom, zoom / 2.0] {
+        cx.update(|cx| editor.update(cx, |e, cx| { e.zoom = zoom; cx.notify() }));
+        draw(cx, window);
+        for (k, other) in [(1, 0), (0, 1)] {
+            // (Sideways too, and at any zoom further than a press may slip: the longer value's middle starts lower, so
+            // straight down could end where it began. Off the level outwards only: inwards, at the smaller zoom, the row
+            // would pass the view.)
+            for (px, side, snaps) in [(7.5, 9.0, true), (-7.5, 9.0, true), (3.0, -9.0, true), (-8.5, 9.0, false), (-9.0, -9.0, false)] {
+                let level = first[other][1];
+                let to = [first[k][0] + side, level + px / zoom];
+                drag_sheet(cx, window, &editor, first[k], to, |cx| held = values(cx));
+                let want = if snaps { level } else { to[1] };
+                for (when, now) in [("held", held.clone()), ("let go", values(cx))] {
+                    if (now[k][1] - want).abs() > 1e-3 || (now[other][1] - first[other][1] - (want - first[k][1])).abs() > 1e-3 {
+                        wrong.push(format!("zoom {zoom}, value {k} {px} px off the other's level, {when}: {first:?} to {now:?}, not at {want} with the row"));
+                    }
+                }
+                // (Snapped back to where it was, it left nothing to undo.)
+                if !same(&values(cx)) {
+                    cx.update(|cx| editor.update(cx, |e, cx| e.doc.update(cx, |d, cx| d.undo(cx))));
+                    draw(cx, window);
+                }
+                assert!(same(&values(cx)), "back where it was: {first:?} to {:?}", values(cx));
+            }
+        }
+    }
+    assert!(wrong.is_empty(), "{wrong:#?}");
 }
 
 /// Live hm1225-drw-raddrag2 s20-s124: a radius's or a diameter's value taken anywhere moves with the pointer, round the

@@ -44,6 +44,10 @@ pub struct AutoArm {
     pub ext: f64,
 }
 
+/// How near another value's old level a pulled ordinate value snaps level with it (live hm1225-drw-orddrag4: at 7.5 px,
+/// not at 8.5; hm1226-drw-orddrag5: as many at half the zoom).
+const ORDINATE_LEVEL_SNAP_PX: f64 = 8.0;
+
 /// An ordinate group laid out on the sheet: measured axis `u`, leader direction `n`, the members `pts` and their value
 /// texts' positions along `u`.
 struct OrdinateTexts {
@@ -510,6 +514,18 @@ impl SheetPick<'_> {
         Some([u[0] * at[i] + n[0] * level + from[0], u[1] * at[i] + n[1] * level + from[1]])
     }
 
+    /// Where the middle of value `i` of the ordinate group `a` goes with the pointer at `c`: level with another value's
+    /// middle as it was before the pull when that's close, else to the pointer (live hm1225-drw-orddrag4).
+    fn level_with_the_values(&self, a: &Annotation, i: usize, c: [f64; 2]) -> [f64; 2] {
+        let Some(OrdinateTexts { n, pts, .. }) = self.ordinate_texts(a) else { return c };
+        (0..pts.len())
+            .filter(|&k| k != i)
+            .filter_map(|k| Some(dot(self.ordinate_value_middle(a, k)?, n) - dot(c, n)))
+            .filter(|off| off.abs() <= self.tol_mm(ORDINATE_LEVEL_SNAP_PX))
+            .min_by(|p, q| p.abs().total_cmp(&q.abs()))
+            .map_or(c, |off| [c[0] + n[0] * off, c[1] + n[1] * off])
+    }
+
     /// The middle of the value of the ordinate group `a` pressed at `s`.
     pub fn ordinate_pressed_middle(&self, a: &Annotation, s: [f64; 2]) -> Option<[f64; 2]> {
         self.ordinate_value_middle(a, self.ordinate_member_at(a, s)?.0)
@@ -687,7 +703,7 @@ impl SheetPick<'_> {
                 let (i, u) = self.ordinate_member_at(orig, start).expect("checked");
                 shifts.resize(points.len(), 0.0);
                 // Its middle goes to the pointer, wherever on it the press was (live hm1225-drw-orddrag3).
-                let to = self.ordinate_value_middle(orig, i).map_or(d, |m| sub(c, m));
+                let to = self.ordinate_value_middle(orig, i).map_or(d, |m| sub(self.level_with_the_values(orig, i, c), m));
                 let along = dot(to, u);
                 shifts[i] += along;
                 a.position = [orig.position[0] + to[0] - u[0] * along, orig.position[1] + to[1] - u[1] * along];
