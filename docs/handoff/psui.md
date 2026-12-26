@@ -30,22 +30,20 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (12-26 01:21)
+## NOW (12-26 01:25)
 
-psui-drw (50570b1eab, the drawing tickets) is QUEUED on vibe2 since 23:1x, not landed at 23:33. When it is on main: delete ymini ~/noshape-host/agents/psui-uf3 only after the balloon tests there, vibe2 ~/agents/psui-uf3, and the open duplicate of DRW-SECTION-CUT-TO-LINE in docs/TICKETS.md.
 **Answer on the tooltips (qa, lead):** the 317 ms was the check's clock (it counted from the hover colour, drawn 33 to 159 ms late), not the app: 30 filmed first tooltips came 432 to 548 ms after the pointer, none early; qa's check is mended.
 
-**For tonight's release notes** (one line per change; the last block only if psui-drw lands in time):
+**For tonight's release notes** (one line per change; all of these are on main):
 - Tooltips: the first shows after 0.4 s of rest, the next at once, they go at once, and never two at a time.
 - Drawings: a section line tied to a model edge no longer keeps the drawing computing without end, and its dragged end stays where it is let go.
 - Sketch: with Dimension, Coincident or Midpoint an edge's middle is easier to take.
 - A click right after a quick move of the pointer takes what lies under it, never what was lit before.
 - Cancelling a sketch shows its message with Restore while the next one asks for a plane.
-- (psui-drw) Drawings: dragging a view leaves its detail view where it is; a detail circle is selected on its own; a section line's arrows select it; a section line that ends inside the part cuts only the strip it covers.
+- Drawings: dragging a view leaves its detail view where it is; a detail circle is selected on its own; a section line's arrows select it; a section line that ends inside the part cuts only the strip it covers, and its end can be pulled past the other one.
 
-**On main:** the loop, tooltips (48f234bf), psui-triad (15b994688e), psui-jump (2cb02885; its vibe2 copy is deleted, its ymini2 copy is in use, see 1). For the next report to the lead: the tooltips' frame time (0.27 ms median, p95 0.32 ms, 200 features, release).
+**On main:** the loop, tooltips (48f234bf), psui-drw (f2ccdcfb, the drawing tickets; its vibe2 copy is deleted), psui-triad (15b994688e), psui-jump (2cb02885; its vibe2 copy is deleted, its ymini2 copy is in use, see 1). For the next report to the lead: the tooltips' frame time (0.27 ms median, p95 0.32 ms, 200 features, release).
 
-**Landing by itself:** psui-drw (qa's five drawing tickets, 50570b1eab, worktree psui-uf3): unit psui-land in land.sh's clippy, log /root/psui-scratch/land-drw.log ("QUEUED", "END rc"). On main: delete ymini ~/noshape-host/agents/psui-uf3 (30 GB) and vibe2 ~/agents/psui-uf3 by exact name, and the open duplicate of DRW-SECTION-CUT-TO-LINE in docs/TICKETS.md.
 
 **1. Ring's angle: settled, no change.** The replay presses live's own pixel, 105.4 px from the centre our triad has; a live centre 1 to 4 px off the clicked pixel (2 px measured in triad5's shots) gives all of live's ring values (20, 25, 100, 55, 17.699, 15, 30) by our own rule. ringfit3.py. The wip test is dropped, TAKE-ASM-TRIAD-FIELD ticked.
 
@@ -53,8 +51,7 @@ psui-drw (50570b1eab, the drawing tickets) is QUEUED on vibe2 since 23:1x, not l
 - Mend: QUEUED 01:20 as 4c6c9b74 (worktree psui-undo, branch psui-press); all four crates and 80 repeat rounds of the triad tests green on ymini2 (/root/psui-scratch/triads.sh runs them inside a held slot).
 - When it is on main: send qa the sha (press a triad arrow the moment it lights: the arrow drags; the same glide as in qa's press.py, no worse than 2 or 3 of 8). Then stop unit psui-planb if it still waits, delete worktree and branch psui-planb and ymini ~/noshape-host/agents/psui-planb by exact name.
 - If it goes red by its own fault: plan B is the revert (worktree psui-planb, 9c6a221f41; unit psui-planb waits on ymini, planb.log; land with /root/psui-scratch/land-planb.sh as a unit).
-- After the cut, with live2: a press before the arrow lights drags the part (3 of 8 on v0.4.115, 2 of 8 on main; qa files the ticket). Ask what live does there first.
-- psui-drw (qa's drawing tickets) is on main as f2ccdcfb: its clean-up is open (vibe2 ~/agents/psui-uf3; the open duplicate of DRW-SECTION-CUT-TO-LINE).
+- Asked of live2 (relay 01:2x): what a press before the arrow lights does in live (0, 50, 150 ms, 10 times each; TRIAD-PRESS-BEFORE-LIT). Then match it; not for the 05:00 cut. Also asked: does the click lost after a held box in a Part Studio (6f395b9b2a) hang on the press being over a plane (hm1225-slowplane).
 
 **0b. A radius's or diameter's value dragged in a drawing** (live2 hm1225-drw-raddrag2 t1; t2 queued): ours put the leader's knee under the pointer, so the value jumped about 12 mm beside it; now it moves 1:1 (2185cd92e7 on psui-balloon in worktree psui-uf3: `radial_drop` in crates/scene/src/drawing_tools/jog.rs, test `a_radial_dimensions_value_moves_with_the_pointer`). Not compiled yet: it is in the copy that unit psui-balloon2 tests on ymini (balloon2.log). Lands with the balloon after t2 agrees. Left open until t2: a value inside the hole pressed (live took the hole's edge once), a radius pulled out of the hole. Release note: "A radius or diameter value follows the pointer when dragged."
 
@@ -62,7 +59,8 @@ psui-drw (50570b1eab, the drawing tickets) is QUEUED on vibe2 since 23:1x, not l
 - the balloon's leader end stays on an edge or inside a face (hm1225-drw-balloondrag; test `a_balloons_leader_end_stays_where_it_is_dropped`);
 - an ordinate value pulled outwards takes its whole chain along, as live (hm1225-drw-orddrag t1; before, nothing moved; test `an_ordinate_value_pulled_out_takes_its_chain_along`).
 Full tests of drawing-ui, scene, ops and clippy wait on ymini (unit psui-balloon, balloon.log, lines "... rc N"); both changes are in that copy (the second rsynced in while the ticket waited); neither test has run yet. Green, and orddrag's t2 agrees: land.sh as a unit from psui-uf3. Release notes: "A callout's arrow can be dropped anywhere on a view: on an edge or inside a face." and "Pulling one ordinate value moves the whole chain."
-Asked of live2 (relay 23:57): does Projected view go on from the view just placed (ours) or without a parent? All takes fit both. And the ordinate value pulled sideways.
+- Projected view doesn't go on from the view just placed (27facc534d, hm1225-drw-projnext t1; its files are in ymini's copy too).
+- All of psui-balloon lands together when balloon2.log is green and the second takes (projnext, orddrag2, raddrag2) agree; without them only ba9dd28742 may go. For the release after tonight's: "A callout's arrow can be dropped anywhere on a view: on an edge or inside a face.", "Pulling one ordinate value moves the whole chain.", "A radius or diameter value follows the pointer when dragged.", "Projected view waits for you to click the view to go on from."
 
 **3. Edge reach, which is the mend of FLANGE-EDIT-HISTORY-ERROR** (branch psui-reach in worktree psui-undo, b06ec54c28): the flange take goes from an error at s126 (135 of 158) with the old rule to a full match. 37 takes played by both rules: none worse, 5 better; of the 12 other takes with a differing pick 10 match in full with the new rule; left are hm1224-edgecoin--t1 and -edgemidp--t1 (old and new now near the front of r1.lst) and the 297 takes the pick comparison hasn't played (pd-sp.sh, waits in spark's slot; names in ~/tmp/psui/left.txt). Full tests of render (green), app-core, part-studio-ui, assembly-ui and clippy run on ymini2 (unit psui-reach, reach.log). Land when both are green. Release after tonight's.
 
