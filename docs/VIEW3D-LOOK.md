@@ -138,7 +138,12 @@ In a drag the shadow is made again every frame: 0.3 to 0.7 ms (one coarse draw o
 0.03). With a 512 x 512 map it was about 1.1 ms, over the limit together with the light; the pictures differ by at most 3
 levels of 255.
 Since 12-26 a drag keeps the heights of the parts that stay (a copy of one 256 x 256 map) and draws only what moves, as long as
-the parts' box stays the same.
+the parts' box stays the same: at 3200 x 2000 the shadow takes 0.38 ms a frame (0.67 before), the whole frame 9.7 ms (10.4).
+Turning is as fast as before the contact shadow and the even edges (9.1 and 9.2 ms).
+
+The GPU's clock drifts by more than these differences from one run to the next. Compare two ways of drawing in alternate frames of
+one run: so measured, every part of the assembly hovered at 3200 x 2000, the smooth outline takes 1.9 to 2.9 ms a frame less than
+the hard one (7.9 to 9.3 against 9.7 to 12.2 ms), and as much at 1600 x 1000.
 
 ## Order
 
