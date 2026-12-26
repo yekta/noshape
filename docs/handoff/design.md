@@ -1,6 +1,6 @@
-# design: current state (2026-12-26 15:27 UTC)
+# design: current state (2026-12-26 16:00 UTC)
 
-## STATE 15:27 UTC (wins over everything below)
+## STATE 16:00 UTC (wins over everything below)
 - **Screens**: `design-screens-land` = `bcf9fe8d4c` (parked/design-screens-land), six commits on main `588f363081`, same tree as `design-merge`. The old stack's
   full tests were green (2,371 passed), clippy clean, but WITHOUT ops: the ops list missed "partStudio:Workspace precision" (sketch tolerance menu); fixed in this
   stack, checked by `design-sw4` below. Left: r2 on spark (unit `design-cmp6` -> `r2.out`), the last replay after it (apps `cbase8`, `ring8` are built), land by
@@ -11,23 +11,30 @@
   tests and chk.sh pass here. ONE ticket on ymini2, unit `design-sw4` (third behind core, psui, look at 15:20) -> `sw4.out`, `sw4.log`: clippy, ops coverage with
   UPDATE_DOCS=1, then all tests of theme, scene, app-core, ops, preferences, start, drawing, app. Its docs/AGENT_API.md comes back as
   `/root/design-scratch/AGENT_API.new.md`: copy it into the worktree, commit. Tag before the rebase: `design-switch-before-rebase2`.
-- App of the switch for spark: unit `design-swapp` -> `ringsw.log`, spark `~/tmp/design/ringsw` (from the state before the rebases: good for the pictures). Then
-  `~/tmp/design/sw.sh` there through `~/bin/slot`: the Preferences page at 200 %, light and dark. Look at them, paths to the lead.
-- **Typed-in looks = `13345a6341`** (agent/design-after, parked/design-after): rebased onto `bcf9fe8d4c` (own commits start after the screens' six; tag
-  `design-after-before-rebase` = `09236b7c7f`), theme's 16 tests and chk.sh pass here, NOT compiled: unit `design-da1` (ymini, ticket 97448, waiting) -> `da1.out`.
-  Its copy there was brought up to this commit at 15:25; its command is the old one, without ops: run ops `coverage::` with the next.
-  The guard: 11,713 -> 4,824 -> 3,172 -> **2,777**: colour 982, size 1,442, height 181, radius 42, shadow 9, opacity 29, font 20, ring 36, dead-space 36.
-  Not counted by named rules: `PICKED_COLOURS`, `PICTURES`, and now files named `*_bench.rs` (scenes a speed run measures).
-  New keys: `width.slot-*` (12, 20, 24, 28: columns of ticks and arrows), `popup`, `panel`, `form`, `panel-wide`, `finder`, `finder-list`, `page`; `window.*`
-  (`length::page_window()`, `document_window()`, `least_window()`); `glyph.dot`, `dot-lg` (`noshape_ui::dot(own)`). Same values as before in the shipped
-  themes, except dots of 7 and 9 in the new look (6 and 8). `tools/typed-looks.py` also does heights that are a step, spacers and slots.
-  After da1: UPDATE_DOCS for docs/THEMES.md once it meets design-switch, pictures, own Classic compare.
+- App of the switch for spark: unit `design-swapp` -> `ringsw.log`, spark `~/tmp/design/ringsw` (good for the pictures; the list of clickable items is
+  patched into that copy on spark only). Then unit `design-swh` -> `swh.out` takes ONE slot ticket by itself: `sw.sh` (Preferences at 200 %, light and dark)
+  and the heights of all ten screen groups; results come to `/root/design-scratch/swh/out/*.png` and `swh/heights-<group>.txt`. Look at the pictures, then
+  paths to the lead.
+- **Typed-in looks = `00fcc290b3`** (agent/design-after, parked/design-after; tag `design-after-before-rebase`): theme's 16 tests, guard and chk.sh pass
+  here, NOT compiled: unit `design-da1` (ymini, ticket 97448, set aside by the lead behind skasm's b12 and bool's H) -> `da1.out`. Its copy was brought up to
+  this commit at 15:59; its command has no ops: run ops `coverage::` with the next.
+  The guard: 11,713 -> 4,824 -> 2,777 -> **2,129**: colour 762, size 1,050, height 145, radius 42, shadow 9, opacity 29, font 20, ring 36, dead-space 36.
+  Two kinds of fall since 2,777, say so with the number: about 260 are named tokens (31 new colours in `role::*`: border.pane-active, surface.info, text.refused
+  ...; `size.border-strong` = `strong_line()`; `glyph_step(own)`, `dot(own)`, `text_step` from 17 up is the heading), about 320 are widths and line heights
+  that stay typed but grow with the theme's text (`text_width(own)`, `text_line(own)`: the same px in the shipped themes).
+  Changes the new look slightly: signs of 9, 11, 13, 15 are 10, 12, 14, 16; titles of 19 to 24 are 18. Needs pictures and its own Classic compare.
+  After da1: UPDATE_DOCS for docs/THEMES.md once it meets design-switch.
+  Tools: `guard2/list.sh <tree>` writes every counted place to `guard2/list.txt`, `guard2/s.py KIND REGEX [n]` shows them, `newroles.py` + `addroles.py` add
+  colours, `roleize.py`, `lens.py <tree> [--go]` convert. All leave look's crates and files out.
+- **`tools/ui-parity/heights.py <folder>`** (lead 15:45, item 2) lists clickable items that aren't 20, 28, 32, 40 or 48 high, with the code line that makes them;
+  debug builds write them into the `.shapes` files (`Window::pressed_items`, vendor/gpui-pre). Not run yet. By hand on spark: `~/bin/slot bash
+  ~/tmp/design/heights.sh <group>` (groups in `~/tmp/design/heights.txt`, 14 scenes each, five apps, meant to stay under a minute).
 - **Rows against the five sizes (lead 14:59, item 2): fixed in the code, still to be MEASURED in the running app** (`debug_bounds` or shapes.py). All 65 clickable
   boxes at an odd typed height were read (`offbox.py`; `offstep.py` lists every height): most get a step from a component. 29 places didn't and now do: read-only
   lines of 21/22 on xs, check rows, small buttons, rename fields and chips of 21 to 26 on sm, rows of 38 on lg. Left on purpose: values on the canvas (22, 27),
   sheet and folder tabs (27), headers and bars (37, 41 to 58), look's section panel, the "CLEAR" of a list's header (feature_dialog 4660, 24).
-- Left in the guard: widths used once or twice (200 different ones), canvases, history's six lane colours (`LANES`: a look, wants keys), about 200 colours used
-  1 to 8 times. Scripts: `ctx.py METHOD VALUE [n]` shows the places of one size, `sizes.py <tree>`, `gsum.py <style_guard.txt>`.
+- Left in the guard outside look's crates: canvases, positions, `ui_script.rs`, os_menu.rs and ui.rs (about 50 together), colours used 1 to 3 times. In look's
+  crates about 600: feature-studio, history, release, preferences, start (history's `LANES` want keys).
 - Space: `agents/design-ui` on ymini2 deleted (lead). On ymini its target is 60 GB: clear it after 97448 if the next run doesn't need it.
 
 ## LOOK SWITCH (lead 12:43; branch `agent/design-switch`, worktree design-switch, on `design-screens-land`): the plan
