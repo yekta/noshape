@@ -292,6 +292,18 @@ assert run.compare(_l, {"steps": [{"step": 1, "state": {"message": None}}]})[2] 
 _l["steps"].insert(0, {"step": 0, "do": {"do": "pick_files", "files": ["a.step"]}, "state": {"message": None}})
 assert run.compare(_l, {"steps": [{"step": 0, "state": {"message": None}}, {"step": 1, "state": {"message": None}}]})[2] is not None
 
+# Two notices under each other each end in their close button's text (hm1225-levelpull s81).
+_l = {"steps": [{"step": 1, "do": {"do": "click", "on": {"tool": "Sketch"}}, "state": {"message": "Select a sketch plane × Close / Sketch 1 has been canceled. Restore × Close"}}]}
+assert run.compare(_l, {"steps": [{"step": 1, "state": {"message": "Select a sketch plane / Sketch 1 has been canceled. Restore"}}]})[2] is None
+assert run.compare(_l, {"steps": [{"step": 1, "state": {"message": "Sketch 1 has been canceled. Restore"}}]})[2] is not None
+
+# A click on a default plane that live lost isn't compared until its next click picks the plane (hm1225-levelpull s83).
+_ask = {"dialog": {"title": "Sketch 1", "titleState": "error", "fields": [{"label": "Sketch plane", "kind": "query", "items": [], "state": "error"}]}}
+_got = {"dialog": {"title": "Sketch 1", "titleState": "ok", "fields": [{"label": "Sketch plane", "kind": "query", "items": ["Top plane"], "state": "ok"}]}}
+_l = {"steps": [{"step": 1, "do": {"do": "click", "on": {"plane": "Top"}}, "state": _ask}, {"step": 2, "do": {"do": "click", "on": {"sketch_point": [0, 0]}}, "state": _got}]}
+assert run.compare(_l, {"steps": [{"step": 1, "state": _got}, {"step": 2, "state": _got}]})[2] is None
+assert run.compare(_l, {"steps": [{"step": 1, "state": _got}, {"step": 2, "state": _ask}]})[2] is not None
+
 # A checkbox step live's runner made no mouse call for doesn't compare the tooltip (df144-presel s13); a clicked one does.
 _cb = {"do": "click", "on": {"checkbox": "Delete fillet faces", "set": True}}
 _l = {"steps": [{"step": 1, "do": _cb, "via": "already ticked: no click", "state": {"tooltip": "Delete fillet faces"}}]}

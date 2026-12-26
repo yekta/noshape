@@ -1085,6 +1085,30 @@ def section_tabs_as_now(dialog):
     fields.insert(at, {"label": None, "kind": "enum", "text": chosen, "state": "ok"})
 
 
+def lost_plane_click(steps):
+    """The steps from a click on a default plane that live lost (its Sketch dialog still asks for the plane; 11 of 254
+    such clicks, all in hm1225-levelpull and hm1226-tieend) to the click that picks it."""
+    def asks(state):
+        dialog = (state or {}).get("dialog") or {}
+        fields = dialog.get("fields") or [{}]
+        return str(dialog.get("title", "")).startswith("Sketch") and fields[0].get("label") == "Sketch plane" and not fields[0].get("items")
+    lost, on = set(), False
+    for s in steps:
+        do = s.get("do") if isinstance(s.get("do"), dict) else {}
+        if do.get("do") == "click" and isinstance(do.get("on"), dict) and do["on"].get("plane"):
+            on = asks(s.get("state"))
+        elif s.get("state") and not asks(s["state"]):
+            on = False
+        if on:
+            lost.add(f"step {s.get('step')}")
+    return lost
+
+
+def without_close(message):
+    """Live's notices without the text of each one's close button."""
+    return " / ".join(m.strip().removesuffix("× Close").strip() for m in message.split(" / "))
+
+
 def normalize_live(state):
     """Live's state in the agreed form: cloud-only menu rows dropped, no highlighted row as null (live: -1)."""
     if isinstance(state, dict):
@@ -1142,7 +1166,7 @@ def normalize_live(state):
         doc["switcher"] = None
     # The bubble's close button is part of live's text ("Select a sketch plane × Close").
     if isinstance((state or {}).get("message"), str):
-        state["message"] = state["message"].removesuffix("× Close").strip()
+        state["message"] = without_close(state["message"])
     # A flip button's state is its icon in live's DOM ("…-opposite": not flipped); its "checked" isn't kept.
     for f in ((state or {}).get("dialog") or {}).get("fields") or []:
         if f.get("kind") == "toggle" and str(f.get("label", "")).startswith("icon:"):
@@ -2706,7 +2730,7 @@ def compare(live, ours, whole_document=True):
     for i, st in enumerate(steps[:-1]):
         m = (steps[i + 1].get("state") or {}).get("message")
         if isinstance(m, str):
-            late_message[f"step {st.get('step')}"] = re.sub(r" × Close$", "", m)
+            late_message[f"step {st.get('step')}"] = without_close(m)
     # The pointer rests where a menu item was clicked until a step moves it (a wait or a key doesn't).
     resting, rest = set(), False
     for s in steps:
@@ -2732,6 +2756,7 @@ def compare(live, ours, whole_document=True):
         if paint is not None:
             deleted_paint[f"step {s.get('step')}"] = paint
         before = ((s.get("state") or {}).get("drawing") or {}).get("selection")
+    lost_plane = lost_plane_click(steps)
     frame_late = frame_late_steps(steps)
     # The steps since a click on a dialog's button, until the next click or key; a hover or a shot moves no focus
     # (button_focused; mistake-extrude-open-sketch s17: the failing Extrude's row hovered after ✓; ip117-cyl s14: the
@@ -2799,6 +2824,8 @@ def compare(live, ours, whole_document=True):
         a = unknown_picks(a, b)
         a, b = camera_compared(a), camera_compared(b)
         last_digit_camera(a, b)
+        if name in lost_plane:
+            a = b = None
         a, b = export_fields_by_label(a), export_fields_by_label(b)
         a, b = fs_version_line(a, live.get("scenario"), True), fs_version_line(b, live.get("scenario"), False)
         bl = (b or {}).get("list")
