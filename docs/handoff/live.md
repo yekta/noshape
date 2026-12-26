@@ -1,4 +1,4 @@
-# live handoff (2026-12-26 10:04 UTC): RESUME HERE
+# live handoff (2026-12-26 10:08 UTC): RESUME HERE
 
 There is one live agent now (thread name "live (live2)"). This file: what is done today and what comes next. How to run the lanes, the
 rules in force and settled questions: docs/handoff/live2.md. Older text of this file: docs/handoff/archive/live.md.
@@ -9,16 +9,16 @@ Next section. Now: second takes as they come, each posted to who waits for it; a
 Tabs: delete only a tab my own void take created and named in its file. Kept in the REST scratch document: "live2 corners t1", "live2 corners t2" (never delete), "live2 L corner ...", "live2 uvflat ...", "live2 floor t1/t2", "live2 tilt try/t1 to t6", "live2 wide round t1/t2", "live2 blade t1/t2", "live2 narrow rims t1/t2". In L4's document "start hole-plate Copy 1" (e20ed0eebb3f1ecaaa7a1625) and perhaps "Part 1 Drawing 1 (4)" are left: the drawing can't be told from the four that stay.
 After a drag that may do nothing, never send Ctrl+Z blindly. A declined call: skip that one action, name it, carry on. Queue finished takes to land as they come.
 
-## The lead's order of 09:25: the Move face takes first (below, 0), L2 goes on, then core's questions, then REQUESTS.md. Before it 08:46: second takes (tied lines, notes, insert dialog), core's three, REQUESTS.md. REST: ONE single call at 12:00 UTC at the earliest; refused = leave it until tomorrow
+## The lead's order of 10:05 (below, 00z), before it 08:46: second takes (tied lines, notes, insert dialog), core's three, REQUESTS.md. REST: ONE single call at 12:00 UTC at the earliest; refused = leave it until tomorrow
 - 1. SHELL-SETBACK-RIM and SHELL-WAVY-END-TIGHT answered to bool (two runs each; scripts c433/rimshell.js, wavy.js, reader rimrd.py; data live/bool/shell-setback-rim-1226, shell-wavy-end-1226).
 - 2. core's three answered; Move face Rotate confirmed in the UI (09:08, final: OK only below 90 degrees either way). hm1226-pocket-fillets t1 (L4; c433/pocketui.py) looks at the two pocket fillets again. The four-edge corner: live refuses all, nothing to take.
 - 3. REQUESTS.md: nothing open but the parked sheet-metal row 6572; the 51 rows never ticked were answered, now ticked.
 - **REST is stopped since 07:41: a 429 (Retry-After 1 s) after about 170 calls in six scripts within 6 minutes. No REST until the lead allows it again; then at most one script every few minutes.** Not run for it: c433/stepcorner2.js (single edges; nobody waits for it).
 - REST tabs left in the scratch document: "live2 rim t1/t2", "live2 wavy t1/t2" (and one failed "live2 wavy t1"), "live2 stepcorner t2" (8b40d278b7b9a98caf746de5). New scripts on ps-head.js delete their own tab.
 
-## On the lanes (10:04; l24 = /root/live2-scratch/l24, order in c420/L2.q and L4.q, running take in .q.now)
-- **L2:** hm1226-cylhold t1 (running), cylholdup t1, hm1226-nplock2 t1, asm42-seed58 t1 (nplock2: skasm's named position; c433/nplock2.py; the first one never took the lock: the pointer's way to the submenu's third row closed it), asm-mcdrag t1, asm41-parallel, asm42-pattern-mated-seed, np135-drag-then-add, rp517-chip-x (t1 t2 each), drw-sectend t1, 13 old sketch takes again (hm1225-re-), then t2 of slottiles2, sectend, dragcancel, drw-balloonsel, drw-orddrag5.
-- **L4:** hm1226-chmerge-a, -b t1, hm1226-drw-notesel3 t1, hm1226-pocket-fillets t1, re-sketch-mirror-box-select t1, symdrag t1, linedrag t1, 13 old sketch takes again, then t2 of projnext, orddrag2, raddrag2, orddrag3, orddrag4, datumdrag, edgeback, edgetop.
+## On the lanes (10:08; l24 = /root/live2-scratch/l24, order in c420/L2.q and L4.q, running take in .q.now)
+- **L2:** hm1226-asm42-seed58 t1 (running), mfslab-in1 t1, hm1226-nplock2 t1 (nplock2: skasm's named position; c433/nplock2.py; the first one never took the lock: the pointer's way to the submenu's third row closed it), asm-mcdrag t1, asm41-parallel, asm42-pattern-mated-seed, np135-drag-then-add, rp517-chip-x (t1 t2 each), drw-sectend t1, 13 old sketch takes again (hm1225-re-), then t2 of slottiles2, sectend, dragcancel, drw-balloonsel, drw-orddrag5.
+- **L4:** hm1226-chmerge-a t1 (running), mfoff-cham-in1 t1, chmerge-b t1, hm1226-drw-notesel3 t1, hm1226-pocket-fillets t1, re-sketch-mirror-box-select t1, symdrag t1, linedrag t1, 13 old sketch takes again, then t2 of projnext, orddrag2, raddrag2, orddrag3, orddrag4, datumdrag, edgeback, edgetop.
 - A `burst` drag needs `to` = the press target plus `dpx`; it doesn't know `rel_px` ("drag target not found"; that voided slowplane t1 once).
 - New in the recorder (uip/run.mjs): burst drags take `glide: {from, n, step_ms, wait_ms}` (a timed way onto the press), `nopress`, `cast` (every frame kept in l24/cast).
 - Waiters: `bash c430/wj.sh TAKE...` in the background (a session restart ends them, the lanes go on). A drawing step that reads state costs 16 s.
@@ -29,9 +29,11 @@ After a drag that may do nothing, never send Ctrl+Z blindly. A declined call: sk
 ## In the land queue
 hm1226-unturned2 t1 t2 and the three Move face takes (028120bb6b, 10:03); then clean.py.
 
-## Next, in this order (relay read to its end at 08:43; the last requests by others are skasm 07:35 and psui 07:37, both queued)
+## Next, in this order (relay read to its end at 10:08; the last requests by others are skasm 07:35 and psui 07:37, both queued)
 00. **Move face Offset (lead 09:17/09:25, core 09:09):** done, all posted (relay 10:03, table) and in behaviours.md: neighbours extend, a swallowed chamfer is gone, never small walls. hm1226-mfoff, -mfoff-cham, -mfslab (t1 each) queued to land 10:03 (028120bb6b), then clean.py. Left: faces and edges read directly by REST once it is open: c433/mfoffrest.js (V=plain, V=cham; about 14 calls each); core's part (core-segv-1226.x_t, qa: synthetic) needs its import too. Data for core-segv to live/core/moveface-slab-1226/.
-00a. **psui 09:28 / 09:37:** hm1226-cylhold t1, cylholdup t1 (c433/cylhold.py: Part 2's transform at each stop of one held press), hm1226-asm42-seed58 t1 on L2.
+00z. **Lead, 10:05:** second takes of the two findings that change our build: hm1226-mfoff-cham-in1 t1 (L4, first after chmerge-a; c433/mfoff1.py; expect 25325.194 mm3, 6 faces) and hm1226-mfslab-in1 t1 (L2; c433/mfslab1.py; expect 94314.243 from 96963.675). Readers: c433/mfoffrd.py TAKE, slabrd.py TAKE. Same numbers: tell core and the lead "confirmed", land both, change "one take" in behaviours.md. L2 after that: skasm's takes; L4: core's chamfer drawings. v0.4.116 doesn't hold the cut; core has a ticket.
+00y. **REST at 12:00 UTC, one single call first; stop at the first refusal (then tomorrow).** If open, spaced: `bash c410/run.sh $PWD/c433/mfoffrest.js` with V=plain, then V=cham, then c433/slabrest.js (about 25 calls), then chmerge.js with IDS=1, then c433/todelete.txt. Written, syntax checked, never run.
+00a. **psui 09:28 / 09:37:** cylhold and cylholdup t1 posted (to the right: at once -6.344 degrees and 0.555 mm up, the same from 5 to 140 px; straight up: no turn, 0.0748 mm per px); second takes if psui builds on it. hm1226-asm42-seed58 t1 on L2 (reader c433/cylrd.py TAKE).
 00c. **To delete once REST is open, by exact id after a look at the name:** c433/todelete.txt (one tab copy of a void take on L4).
 0. **The lost click:** done and landed but for dragcancel t2 (then land it and slowsel t1; holdclick's files go).
 0c. **SKETCH-MIDDLE-BACK-EDGE (skasm; seeds c433/edgeback.py, edgetop.py, reader c433/ebackrd.py TAKE):** both t1 posted (near edge wins, hidden end points count, a disc's centre isn't offered); then both t2, append c433/beh-edgeback.md, land. **Note after its drag (psui 04:21):** note, balloon: not selected (posted 06:3x); geometric tolerance and a note without leader: c433/notesel2.py.
