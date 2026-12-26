@@ -211,7 +211,7 @@ impl Render for WatermarksForm {
                 .gap(noshape_ui::room(20.))
                 .h(px(48.))
                 .child(div().w(px(230.)).flex().justify_end().text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::bold()).text_color(pal.text).child(rs::Watermarks::LABELS[i]))
-                .child(gpui_kit::base::input::input_frame(div().w(px(230.)).h(noshape_ui::item_height(34.)).border_1().rounded(noshape_ui::corner(4.)).border_color(rgb(0xaaaaaa)).flex().items_center().map(noshape_ui::input_box).child(Input::new(st).appearance(false).px(noshape_ui::room(10.)).text_size(noshape_ui::text_step(14.)))))
+                .child(gpui_kit::base::input::input_frame(div().w(px(230.)).h(noshape_ui::item_height(34.)).border_1().rounded(noshape_ui::corner(4.)).border_color(rgb(0xaaaaaa)).flex().items_center().map(noshape_ui::input_box).child(Input::new(st).appearance(false).px(noshape_ui::typed_side(10.)).text_size(noshape_ui::text_step(14.)))))
         });
         v_flex()
             .child(v_flex().py(noshape_ui::room(10.)).children(rows))
@@ -332,7 +332,7 @@ impl Render for ReleasePrefsView {
                         .child(div().text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::bold()).text_color(rgb(0xaa252d)).child("Name *"))
                         .when(name_empty, |d| d.child(div().text_size(noshape_ui::text_step(12.)).text_color(rgb(0xaa252d)).child("Required field must not be empty."))),
                 )
-                .child(gpui_kit::base::input::input_frame(div().mt(noshape_ui::room(4.)).h(noshape_ui::item_height(32.)).border_1().rounded(noshape_ui::corner(4.)).border_color(rgb(0xaaaaaa)).flex().items_center().map(noshape_ui::input_box).map(|d| if name_empty { noshape_ui::page_input(d, true) } else { d }).child(Input::new(&n.name).appearance(false).px(noshape_ui::room(10.)))))
+                .child(gpui_kit::base::input::input_frame(div().mt(noshape_ui::room(4.)).h(noshape_ui::item_height(32.)).border_1().rounded(noshape_ui::corner(4.)).border_color(rgb(0xaaaaaa)).flex().items_center().map(noshape_ui::input_box).map(|d| if name_empty { noshape_ui::page_input(d, true) } else { d }).child(Input::new(&n.name).appearance(false).px(noshape_ui::typed_side(10.)))))
                 .child(h_flex().pt(noshape_ui::room(8.)).gap(noshape_ui::room(4.)).text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(div().font_weight(noshape_ui::bold()).child("Revision list")).child("(Select a text file with one revision per line)"))
                 .child(
                     div()
@@ -400,12 +400,12 @@ impl Render for ReleasePrefsView {
                             .pt(noshape_ui::room(10.))
                             .gap(noshape_ui::room(6.))
                             .child(div().text_size(noshape_ui::text_step(13.)).text_color(pal.text).child("Revision scheme id:"))
-                            .child(div().px(noshape_ui::room(10.)).py(noshape_ui::room(6.)).rounded(noshape_ui::corner(4.)).bg(rgb(0xeeeeee)).border_1().border_color(rgb(0xcccccc)).when(noshape_ui::floating(), |d| d.h(px(noshape_ui::t().size.control)).py_0().flex().items_center()).map(noshape_ui::input_box).text_size(noshape_ui::text_step(13.)).text_color(pal.text_muted).child(scheme_id))
+                            .child(div().px(noshape_ui::room(10.)).py(noshape_ui::room(6.)).rounded(noshape_ui::corner(4.)).bg(rgb(0xeeeeee)).border_1().border_color(rgb(0xcccccc)).when(noshape_ui::floating(), |d| d.h(px(noshape_ui::t().size.control)).py_0().px(px(noshape_ui::t().select.left)).flex().items_center()).map(noshape_ui::input_box).text_size(noshape_ui::text_step(13.)).text_color(pal.text_muted).child(scheme_id))
                             .child(os::primary_button("rm-scheme-copy", "Copy to clipboard").on_click(move |_, _, cx| cx.write_to_clipboard(ClipboardItem::new_string(id_copy.clone())))),
                     )
                 })
                 .child(label("Unreleased revision suffix:"))
-                .child(gpui_kit::base::input::input_frame(div().w(px(167.)).h(noshape_ui::item_height(32.)).border_1().rounded(noshape_ui::corner(4.)).border_color(rgb(0xaaaaaa)).flex().items_center().map(noshape_ui::input_box).child(Input::new(&self.suffix).appearance(false).px(noshape_ui::room(10.)))))
+                .child(gpui_kit::base::input::input_frame(div().w(px(167.)).h(noshape_ui::item_height(32.)).border_1().rounded(noshape_ui::corner(4.)).border_color(rgb(0xaaaaaa)).flex().items_center().map(noshape_ui::input_box).child(Input::new(&self.suffix).appearance(false).px(noshape_ui::typed_side(10.)))))
                 .child(crate::revision_template::template_list(&self.saved.revision_table, template_saved, cx))
                 .child(
                     div()
@@ -472,7 +472,7 @@ impl Render for ReleasePrefsView {
                 h_flex()
                     .gap(noshape_ui::room(10.))
                     .child(div().w(px(130.)).text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(rs::DISPLAY_NAME_FIELDS[i]))
-                    .child(gpui_kit::base::input::input_frame(div().w(px(300.)).h(noshape_ui::item_height(32.)).border_1().rounded(noshape_ui::corner(4.)).border_color(rgb(0xaaaaaa)).flex().items_center().map(noshape_ui::input_box).child(Input::new(st).appearance(false).px(noshape_ui::room(10.)))))
+                    .child(gpui_kit::base::input::input_frame(div().w(px(300.)).h(noshape_ui::item_height(32.)).border_1().rounded(noshape_ui::corner(4.)).border_color(rgb(0xaaaaaa)).flex().items_center().map(noshape_ui::input_box).child(Input::new(st).appearance(false).px(noshape_ui::typed_side(10.)))))
             }))
         });
         let candidate = section("Create Release candidate dialog", None).child(

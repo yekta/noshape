@@ -297,7 +297,7 @@ impl Render for TemplateEditor {
                         v_flex()
                             .gap(noshape_ui::room(5.))
                             .child(os::field_label("Name"))
-                            .child(gpui_kit::base::input::input_frame(div().h(noshape_ui::item_height(34.)).border_1().rounded(noshape_ui::corner(4.)).border_color(rgb(0xaaaaaa)).flex().items_center().map(noshape_ui::input_box).child(Input::new(&self.name).appearance(false).px(noshape_ui::room(10.)).text_size(noshape_ui::text_step(14.)))))
+                            .child(gpui_kit::base::input::input_frame(div().h(noshape_ui::item_height(34.)).border_1().rounded(noshape_ui::corner(4.)).border_color(rgb(0xaaaaaa)).flex().items_center().map(noshape_ui::input_box).child(Input::new(&self.name).appearance(false).px(noshape_ui::typed_side(10.)).text_size(noshape_ui::text_step(14.)))))
                             .child(status),
                     )
                     .child(
