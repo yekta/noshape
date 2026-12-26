@@ -1,4 +1,4 @@
-# look: handoff (2026-12-26, 00:26 UTC)
+# look: handoff (2026-12-26, 00:56 UTC)
 
 Owns the icons, the 3D view's look and the view cube, and the new look of Documents, Preferences, company settings, history, releases, Feature Studio, section view, Isolate, the analysis panels, tool search, shortcuts, help
 (docs/DESIGN.md; briefs in `/root/lead-scratch/design/prompt-common.txt` and `prompt-look.txt`). The new look shows only with `NOSHAPE_THEME=light|dark`; Classic is to stay v0.4.111's, pixel for pixel.
@@ -19,38 +19,25 @@ Owns the icons, the 3D view's look and the view cube, and the new look of Docume
 
 **Context:** `grep -n` first, at most 40 lines cut at 160 characters, `git diff --stat` instead of the diff; a picture only when a script has shown that it changed.
 
-## NOW 1: queued to land (watch `land-split.log`, `land-shell2.log` in `/root/look-scratch`; `land.sh --status` run in each worktree)
-- **Screens `130b0d3252`** (branch `agent/look-split`), queued 00:02. My rebase had lost a closing brace in `crates/ui/src/lib.rs`; mended. Clippy passed, the queue runs the tests (none by hand since the rebase).
-- **Icons** (branch `agent/look-feature18`, worktree look-notes): the first 15 (`59edc5c7`) were being checked, then shell, rib, revolve, mirror, boolean, then the **final shell** (`7bc51d9a3f`: walls 2, back wall 1.5,
-  smaller cavity, equal to `/root/keep/lead/icons9/shell.svg`). It was being queued at 00:25 (6 min of clippy); no QUEUED in `land-shell2.log`: land again. The earlier shells are void.
+## NOW 1: queued to land (`land.sh --status` in each worktree)
+- **Screens `130b0d3252`** (`agent/look-split`, status in look-panels), queued 26 Dec 00:02; the queue runs the tests (none by hand since the rebase).
+- **The 18 feature icons in their final form `194d7b1c`** (`agent/look-feature18`, status in look-notes), queued 00:39; equal to `/root/keep/lead/icons-final/*.svg`.
 
 ## NOW 2: my screens' pictures
-- `fin` is in: `/root/look-scratch/win/fin/p8x2/{light,dark}/<scene>/NN.png` (3200 x 2000, 12 scenes, crops with `v.py`, which reads that folder now). Seen at 200 %: Preferences, company settings, history, Create
-  version, Create release candidate, Feature Studio compare, Documents, tool search. **Not yet seen at 200 %:** export rule format, release history, section view, empty history's text, the other theme of each.
-- **Found, not mended:** three places 2 to 4 px out of line in the new look: the history search field (`history_panel.rs` ~:2108, inset 12, title and buttons 10), the descriptions under Light/Dark mode
-  (`prefs_general.rs` ~:230, 24 instead of 22), the second line in the release table (`release_dialog.rs` ~:2302, 24 instead of 20). `/root/look-scratch/align.patch` does it with typed `px(..)`, which the style guard
-  refuses (sizes may only become fewer): build the inset from the theme's sizes, or bring title and buttons to 12. In dark a disabled button is lighter than an enabled one (Release against Close): design's component, tell design.
-- `hc1`, `hc2` (Classic compare) run after `fin` in the same background job; the only wanted difference is Search history's filter lists opening under their field, as live. The screens land before it by the lead's order;
-  if it differs, mend on main.
-- When mended and seen: whole windows with `keep.py`, then ONE message to the lead with the paths, light and dark, of Preferences, company settings, history, releases, Feature Studio, Documents, Create version, empty history.
-- **Two-tone** `agent/look-twotone` (`beaab9061e`): clippy green, tests `2t-t` still waiting on ymini2; green and Classic clean, then land alone.
-- **Drag marks** `agent/look-drop` (`d2cbaf496c`, on `130b0d3252`, in look-panels): an import was missing (mended, not compiled since). Running: `dr.sh` (clippy `dr-c`, tests `dr-t`, ymini2), `b12d.sh` (app and eight
-  `dg` pictures on spark, `b12d.log`). Then look at 200 %, Classic compare, land.
+- `fin` (`/root/look-scratch/win/fin/p8x2/{light,dark}/<scene>/NN.png`, 3200 x 2000) is looked through in both themes: sound but for four insets, mended in `f6ee0d6973` (`agent/look-drop`, look-panels:
+  `noshape_ui::under_name`). The Classic compare of the screens (`hc1`, `hc2`) shows no difference but the blinking caret.
+- Waiting on spark as one ticket: `dg` (the drag marks' eight) with `fin2` (the 14 whose insets changed) inside it, app `bin/s12`; then `hd`, the Classic compare of `s12` with v0.4.111 (`hd.cmp`).
+- Then: look at 200 %, whole windows with `keep.py`, ONE message to the lead with the paths, light and dark, of Preferences, company settings, history, releases, Feature Studio, Documents, Create version, empty history.
+- For design (it is over 200k): in dark a disabled button is lighter than an enabled one (`#333336` against `#2c2c30` on `#232326`; Apply and Close in the release review); in light it is `#eeeeef` against `#f3f3f4`.
+- **Two-tone** `agent/look-twotone` (`beaab9061e`): clippy green, tests `2t-t` wait on ymini2; green and Classic clean, then land alone.
+- **Drag marks** `agent/look-drop` (`b457739ba2`, then the insets): compiled on spark; clippy `dr-c`, tests `dr-t` wait on ymini2 (`dr.sh`; the copy there has the insets too). Pictures and `hd` clean, then land.
 
-## NOW 3: the icons (58 and the assembly's 23): drawn, reviewed twice, no GO yet; nothing committed, nothing shown to the lead
-**The rules, all from the lead:** DESIGN.md "Icons" on main; radius by the corner's angle; `/root/keep/lead/icons9/notes.md` is the construction for every icon on the block: take BLOCK as it is; what runs along its outline is
-the outline moved in by d (`BL.buffer(-d)` gives exactly those kinks, radii and centres); gap = the dark shape moved out by 1; dark inner corners about 1.35, never under 1; tips 0.35; level and upright edges on whole units;
-bands flat and even. **Newest (00:24): the dark piece doesn't fill the block (about half of it or less), and what lies further back may be a little thinner.**
-- **Still to apply to my block icons:** the "about half" rule. Look at delete-face, decal, replace-face, sketch, body-draft, mate-connector, pcb-start, pcb-end, modify-fillet, bend-relief, projected-curve, and pin-slot and
-  mate-connector-assembly in the assembly.
-- Generator `/root/look-scratch/g58`: `t3.py` (over `t2.py`, `t1.py`, `r8.py`) writes the 58 to `out/`; `h7.py` (over `h6.py`) writes 16 or so of the assembly's 23 to `outa/` (`h6.py` the rest: run `h6.py` first, then `h7.py`).
-  Python `/root/look-scratch/icons-venv/bin/python3 -B`. `D=<folder> bash pics.sh <px> <cols> <out.png> <l|d> <names>` draws a sheet, `chk.py <files>` measures gap and frame, `n2` the assembly's names, `n3` the 24 changed last,
-  names of the 58 in `/root/look-scratch/f56/p7.names`; `mixb/` is the folder the reviewer reads (copy `out`, `outa` and the models there).
-- After the last pictures I changed three numbers in `t3.py`/`h7.py` that aren't drawn yet: insert's block to 15.2, sheet-metal-end's tick smaller (its gap measured 0.8), revolute's dot follows its gap. Run both, then `chk.py`.
-- pin-slot isn't centred yet (walls 1.7 and 1.3; the slot belongs at 12,12 with a 4.3 radius).
-- Reviews: the first (58) and the second (23, then 27) said NO GO, every MUST and nearly every SHOULD is mended. A third reviewer had the 24 of `n3` when this was written (pictures in `rvc/`, before the "half" rule); its report
-  comes to my thread. After the changes: a fresh strict reviewer (own subagent, 400 % and 16/20/24 px, light and dark) until GO; only then the sheet goes to the lead, then commit and land.
-- open SHOULDs left on purpose: display-states says "layers", helix reads as bands, cylindrical shows sliding only.
+## NOW 3: the 58 icons: GO from an independent reviewer (00:53, no MUST left); committed, not queued
+- `agent/look-58` (`63ad47b256`, look-notes, on the 18). The sheet went to the lead at 00:54: `/root/look-scratch/for-lead/features58.png`. On the lead's yes: `land.sh` from look-notes.
+- **The assembly's 26 are not mine any more** (the lead, 00:35: the Blender agent draws them); my drafts stay in `g58/outa`.
+- Rules: docs/DESIGN.md "Icons" with "Balance of the block icons" (lines cut out of a dark piece 1.5 wide, neat numbers, dark about half), `/root/keep/lead/icons9/notes.md` for the block. In doubt model it in Blender (`model.py` there).
+- Generator `/root/look-scratch/g58`: `t5.py` (over `t4.py`, `t3.py`, `t2.py`, `t1.py`; about 25 s) writes the 58 to `out/`; Python `/root/look-scratch/icons-venv/bin/python3 -B`. `D=<folder> bash pics.sh <px> <cols> <out.png> <l|d> <names>`
+  draws a sheet, `sheet.py` the lead's, `chk.py <files>` measures gap and frame, `/root/keep/lead/icons7/corners.py` the corners; names in `/root/look-scratch/f56/p7.names`; the reviewer reads `mixb/` and `rvd/`.
 
 ## NOW 4: waits for design's branches
 - Section view, Draft, Flatten and the analysis panels (`section_dialog.rs`, `draft_tool.rs`, `flatten_tool.rs`, `analysis_tools.rs`) draw their picks with design's pick boxes: take these four files from `agent/look-panels`
@@ -116,7 +103,7 @@ The style guard runs here in seconds: `cd crates/app; LOWER_STYLE_GUARD=1 CARGO_
 ## Worktrees
 
 - `/root/look-scratch/guard.sh <worktree>` builds and runs the style guard there.
-- look-panels (on `agent/look-drop`), look-next (detached on it, for spark's build), look-notes (on `agent/look-feature18` until the final shell is queued). Remove look-next and its copies (`~/agents/look-next` on spark and vibe2) when no build uses it.
+- look-panels (on `agent/look-drop`), look-notes (on `agent/look-58`), look-next (on `agent/look-handoff`, for the handoff and spark's builds). Remove look-next and its copies (`~/agents/look-next` on spark and vibe2) when no build uses it.
 - `agent/look-window` stays in git for its pictures-only commits (the shadow, the `NOSHAPE_PICTURES` switch); never to land.
 - `agent/look-revert` (`1211020d21`) takes back the first 21 commits; only for a failure that can't be fixed.
 
