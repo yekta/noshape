@@ -1,4 +1,4 @@
-# look: handoff (2026-12-26, 04:16 UTC)
+# look: handoff (2026-12-26, 04:49 UTC)
 
 Owns the icons, the 3D view's look and the view cube, and the new look of Documents, Preferences, company settings, history, releases, Feature Studio, section view, Isolate, the analysis panels, tool search, shortcuts, help
 (docs/DESIGN.md; briefs in `/root/lead-scratch/design/prompt-common.txt` and `prompt-look.txt`). The new look shows only with `NOSHAPE_THEME=light|dark`; Classic is to stay v0.4.111's, pixel for pixel.
@@ -21,27 +21,28 @@ Owns the icons, the 3D view's look and the view cube, and the new look of Docume
 
 ## NOW 1: landed, and what runs (nothing of mine is in the land queue)
 - On main: the screens with the mended menu coverage test (`7c556b05ee`), the 58 feature icons (`70277cf6fa`).
-- Units (don't start again; a result is there when its file is): **look-b15** (app of `agent/look-drop` with two-tone is on spark as `bin/s12`; pictures `dg`, 8 scenes, light and dark -> `dg.finished`), **look-hd** (Classic compare
-  `hd`, played again by itself if it ran before s12 was new -> `hd.compared`, `hd.cmp`), **look-asi** (217 icons in the app, `bin/s13` -> `asi.compared`, `asi.cmp`, `win/asi/{p8,p8x2}/{light,dark}`), **look-scale** (below).
-  Spark runs qa's jobs first. Background waits die after 2 h, the units don't.
+- `hd` (Classic against v0.4.111, two-tone and drag marks): 30 of 52 pictures the same; release settings and the resting pages looked at differ only in version number, path and clock. **Not proven:** the Documents drags
+  (`dg-docs`, `dg-columns`), because v0.4.111 lets the button go there; they play again against `main777cfec5` inside `dg` (`win/dg/clu1` against `clu2`; mask the path, version and clock).
+- Units (don't start again; a result is there when its file is): **look-asi** (217 icons in the app -> `asi.compared`, `asi.cmp`, `win/asi/{p8,p8x2}/{light,dark}`), **look-b15** (`dg` on spark, 24 plays -> `dg.finished`),
+  **look-scale** and **look-rules** (below). Spark's order: design's compares until about 05:20, asi, dg. Background waits die after 2 h, the units don't.
 - When pictures are in: look at them at 200 % (only what a script shows as changed), send the lead the best 4 or 5, light and dark (his order, 03:45).
 
-## NOW 2: icons, `agent/look-asm` (`9206bd4d42`, worktree look-notes, on main), not queued
+## NOW 2: icons, `agent/look-asm` (`f95d75af07`, on main of 04:29, checked out in look-panels), not queued
 - The assembly's 26 and the other 191, every file the approved one; style guard and menu list green. `b053a92e` is on main, so: once `asi` is looked at (sketch toolbar, constraint list and marks, drawing toolbar,
-  view menu, tabs, document bar, 16 px lists) and `asi.cmp` is clean, check the branch out in look-notes and land. look-notes stays until then.
+  view menu, tabs, document bar, 16 px lists) and `asi.cmp` is clean, rebase and land from look-panels.
 
-## NOW 3: drag marks, `agent/look-drop` (`b22972da8e`, worktree look-panels, on the screens)
+## NOW 3: drag marks, `agent/look-drop` (`b22972da8e`, on the screens)
 - One component for lists: `noshape_ui::list_drop_line` (crates/ui/src/drop.rs): straight, ring whole, middle of the 2 px gap, over the rows. Clippy green and 2351 tests passed (without the two-tone commit on top, which passed its own).
 - Look at 200 %: line and ring in both trees the same, label clear of both, Documents' folder and columns; `hd.cmp` clean; then land. The top commit is two-tone (`agent/look-twotone`, `beaab9061e`): land that one alone
   first (tests green, `hd` covers its Classic compare too), then the drag marks.
 
-## NOW 4: the five sizes on my screens, `agent/look-rules` (look-notes, two commits on design's `parked/design-scale` `657a9eac51`)
-- Lead's order of 03:45: Documents, Preferences, company settings, history, releases, Feature Studio against docs/DESIGN.md. Can land only after design's size commit; the Classic compare is still to be made.
-- First commit: about 35 heights on 28/32/40/48, seven icon gaps, the Versions tab's toggles are the shared one, and tests `every_box_of_..._stands_on_the_scale` (design's ruler, light and dark) in start-ui (Documents and Preferences),
-  history-ui, release-ui (company settings and the dialog), feature-studio-ui. Second commit: the 14 places the first run found.
-- **Red now: the style guard** (one typed radius too many each in history-ui `lane_chip`, preferences-ui `render_toolbars`, start-ui `render_add_columns`): put them behind a function of crates/ui (like `icon_square`), then `guard.sh look-notes`.
-- Run again: `systemd-run ... scale2.sh ymini2` (all four crates side by side), result `scale.finished`, places `grep ^OFF scale.log`. The second run was started at 04:14. Then the whole crates' tests and clippy.
-- Rules checked by reading: dividers, instant states, dead gaps: nothing found. Not mine: history's row heights (`row_h`, `change_h`) are in design's next branch. Left open: footer bars of 56 to 64 px, `fs_import` tabs 46.
+## NOW 4: the rules on my screens, `agent/look-rules` (look-notes, five commits on design's `parked/design-scale` `657a9eac51`)
+- Lead's order of 03:45: Documents, Preferences, company settings, history, releases, Feature Studio against docs/DESIGN.md. Can land only after design's size commit.
+- Written, style guard green, **the last three commits not compiled yet**: heights and corners on the five sizes, icons 6 px from labels, bare ✕ marks are small buttons (`close_box`), Import's kinds on the tabs' ground (`tall_tabs`),
+  no line under Feature Studio's version bars and the history page's title (`bar_edge`), workspace names in one chip (`lane_name`), Import's rows without a dead gap. Tests `every_box_of_..._stands_on_the_scale` in four crates.
+- Open: two boxes in Feature Studio (31 px and 45 px high, opened from the toolbar): the test now prints their fill. No fades found; footer bars of 56 to 64 px are bars, not items.
+- Runs on ymini2, two tickets: `scale.finished` (sizes; `grep ^OFF scale.log`), then `rules.finished` (clippy and all tests of seven crates, `rules.sh`). After that a Classic compare.
+- Release's hand-made menus: design changes them itself (`menu_row`, on design-screens).
 - Shared code it touches, tell design (if below 200k): `search_end`, `page_key` (key caps now 20), `start_head` (32 and its line).
 
 ## NOW 4b: smaller
