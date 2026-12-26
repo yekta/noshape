@@ -160,6 +160,9 @@ A click target never gets smaller than it is today. Text fits in all of the app'
 - **A flat drawing of a 3D thing** (user, 12-26): shape, edge directions and kinks come from the real solid in the fillet icon's view; the outline round
   the dark piece is a flat stroke, 1 unit wide everywhere, never foreshortened. Edges that belong together are exactly parallel, a border round a dark piece
   is an even band on every side, slants included, and nested corners turn round one centre.
+- **Balance of the block icons** (user, 12-26): the frame is 24 x 24, the drawing fills 3 to 21. The dark piece never fills the block: about half of it
+  (the shell's walls are 2, its back wall 1: what lies at the back may be thinner). Every cut bends at the block's own kink. An arrow or line cut out of
+  a dark piece is 1.5 wide, stands in the middle by eye and has 1.5 of room above and below. Sizes are neat numbers (1, 1.5, 2), never 1.6.
 - **Rounding follows the corner's angle** (user, 12-25: one radius everywhere made a blob of the shell's narrow tip): every corner of a dark
   piece loses the same length of edge, 1.1 units, so its radius is 1.1 x tan(angle / 2), at least 0.42 and at most 1.6: 45 degrees 0.46, 90 degrees
   1.1, 135 degrees 1.6. A narrow corner stays nearly sharp, as the tips of the fillet icon do. Straight edge stays visible between two corners.
