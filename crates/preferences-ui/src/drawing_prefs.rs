@@ -67,8 +67,8 @@ impl DrawingPrefsView {
             .justify_between()
             .rounded(px(3.))
             .border_1()
-            .border_color(if self.open.is_some() { rgb(0x1651b0) } else { rgb(0xaaaaaa) })
-            .bg(rgb(0xffffff))
+            .border_color(if self.open.is_some() { noshape_ui::role::accent_fill() } else { noshape_ui::role::border_control() })
+            .bg(noshape_ui::role::surface_panel())
             .cursor_pointer()
             .text_size(noshape_ui::text_step(14.))
             .text_color(pal.text)
@@ -122,13 +122,13 @@ impl Render for DrawingPrefsView {
                     .border_b_1()
                     .border_color(pal.text)
                     .map(noshape_ui::page_section)
-                    .child(div().text_size(px(18.)).font_weight(FontWeight::MEDIUM).text_color(pal.text).map(noshape_ui::page_section_name).child("Drawings")),
+                    .child(div().text_size(noshape_ui::text_step(18.)).font_weight(noshape_ui::medium()).text_color(pal.text).map(noshape_ui::page_section_name).child("Drawings")),
             )
             .child(
                 v_flex()
                     .pl(noshape_ui::room(15.))
                     .pt(noshape_ui::room(16.))
-                    .child(div().h(px(21.)).text_size(noshape_ui::text_step(14.)).line_height(px(21.)).text_color(pal.text).map(noshape_ui::page_label).child("Background color of model space (imported DWG and DXF files)"))
+                    .child(div().h(px(21.)).text_size(noshape_ui::text_step(14.)).line_height(noshape_ui::text_line(21.)).text_color(pal.text).map(noshape_ui::page_label).child("Background color of model space (imported DWG and DXF files)"))
                     .child(div().mt(noshape_ui::room(9.)).child(select))
                     .child(
                         h_flex().mt(noshape_ui::room(24.)).child(
@@ -148,8 +148,8 @@ impl Render for DrawingPrefsView {
                                         .rounded(px(3.))
                                         .bg(gpui_kit::rgb_static(0x1651b0))
                                         .text_size(noshape_ui::text_step(14.))
-                                        .text_color(gpui_kit::rgb_static(0xffffff))
-                                        .when(!changed, |d| d.opacity(0.4)),
+                                        .text_color(noshape_ui::role::text_on_accent())
+                                        .when(!changed, |d| d.opacity(noshape_ui::greyed(0.4))),
                                 })
                                 .when(changed, |d| d.cursor_pointer().on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.save(cx))))
                                 .child("Save drawing settings"),

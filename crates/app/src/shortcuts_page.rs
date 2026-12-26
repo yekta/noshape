@@ -31,7 +31,7 @@ pub struct ShortcutsPage {
 /// tab has the browser window's size, behaviours "icons2 (10-23) keyboard
 /// shortcuts POP-OUT page"), else 1280 × 900.
 pub fn page_size(opener: Option<Size<Pixels>>) -> Size<Pixels> {
-    opener.filter(|s| s.width > px(0.) && s.height > px(0.)).unwrap_or(size(px(1280.), px(900.)))
+    opener.filter(|s| s.width > px(0.) && s.height > px(0.)).unwrap_or(noshape_ui::length::page_window())
 }
 
 /// Opens the page at the opener window's size, or brings an open one to the
@@ -63,10 +63,10 @@ pub fn show(opener: Option<Size<Pixels>>, cx: &mut App) {
 /// A row's key chips (alternatives split by "/"), as in the shortcut map.
 fn keys(r: &SheetRow) -> Div {
     let pal = p();
-    let mut row = h_flex().gap(px(4.)).justify_end();
+    let mut row = h_flex().gap(noshape_ui::spaced(4.)).justify_end();
     for (i, group) in r.keys.iter().enumerate() {
         if i > 0 {
-            row = row.child(div().px(px(2.)).text_size(px(16.)).text_color(pal.text).child("/"));
+            row = row.child(div().px(noshape_ui::spaced(2.)).text_size(noshape_ui::text_step(16.)).text_color(pal.text).child("/"));
         }
         for k in group {
             row = row.child(crate::preferences_window::key_chip(k.clone(), r.style));
@@ -81,12 +81,12 @@ fn section(tab: Tab, custom: &shortcuts::Shortcuts, cx: &App) -> Div {
         h_flex()
             .h(noshape_ui::lg(39.))
             .flex_none()
-            .gap(px(14.))
+            .gap(noshape_ui::spaced(14.))
             .child(div().w(relative(0.396)).flex_none().child(keys(&r)))
             .child(
                 h_flex()
                     .flex_1()
-                    .text_size(px(14.))
+                    .text_size(noshape_ui::text_step(14.))
                     .text_color(pal.text)
                     .child(r.name)
                     // Live: the lock's 20 px box right after the name (4 px blank before the glyph).
@@ -96,9 +96,9 @@ fn section(tab: Tab, custom: &shortcuts::Shortcuts, cx: &App) -> Div {
     });
     v_flex()
         .pt(px(if noshape_ui::floating() { noshape_ui::t().space.md } else { 2. }))
-        .pb(px(16.))
+        .pb(noshape_ui::spaced(16.))
         // Live: the title over the actions' column, blue, 16 px, 34 px above the first row.
-        .child(h_flex().h(px(30.)).gap(px(13.)).child(div().w(relative(0.396)).flex_none()).child(div().text_size(px(16.)).font_weight(FontWeight::SEMIBOLD).text_color(pal.emphasis).map(noshape_ui::page_section_name).child(tab.label())))
+        .child(h_flex().h(noshape_ui::item_height(30.)).gap(noshape_ui::spaced(13.)).child(div().w(relative(0.396)).flex_none()).child(div().text_size(noshape_ui::text_step(16.)).font_weight(noshape_ui::semibold()).text_color(pal.emphasis).map(noshape_ui::page_section_name).child(tab.label())))
         .children(rows)
 }
 
@@ -109,12 +109,12 @@ impl Render for ShortcutsPage {
         let columns = COLUMNS.iter().map(|tabs| v_flex().w(relative(0.5)).flex_none().children(tabs.iter().map(|t| section(*t, &custom, cx))));
         v_flex()
             .size_full()
-            .bg(gpui_kit::rgb(0xffffff))
+            .bg(noshape_ui::role::surface_panel())
             .map(noshape_ui::page_ground)
             .text_color(pal.text)
             // The window's own bar (moving, closing); live is a browser popup.
             .child(crate::files::small_window_bar("Keyboard shortcuts", cx))
-            .child(div().flex_none().h(px(45.)).px(px(if noshape_ui::floating() { noshape_ui::t().space.lg } else { 10. })).flex().items_center().text_size(px(19.)).text_color(crate::theme::themed(0x555555, 0xd7d7d7)).map(noshape_ui::page_section_name).child(div().relative().top(px(3.)).child("Keyboard shortcuts")))
+            .child(div().flex_none().h(noshape_ui::text_line(45.)).px(px(if noshape_ui::floating() { noshape_ui::t().space.lg } else { 10. })).flex().items_center().text_size(noshape_ui::text_step(19.)).text_color(crate::theme::themed(0x555555, 0xd7d7d7)).map(noshape_ui::page_section_name).child(div().relative().top(noshape_ui::spaced(3.)).child("Keyboard shortcuts")))
             // Chrome's scrollbar on the page's right edge (live: the columns are half of what is left).
             .child(
                 div()
@@ -131,8 +131,8 @@ impl Render for ShortcutsPage {
                     })),
             )
             // Live: the legend 10 px under the bar's top line (not centred).
-            .child(div().flex_none().h(px(72.)).pt(px(10.)).when(!noshape_ui::floating(), |d| d.border_t_1().border_color(pal.border)).flex().items_start().justify_center().child(noshape_app_core::shortcut_sheet::legend(cx)))
-            .child(h_flex().flex_none().h(px(29.)).when(!noshape_ui::floating(), |d| d.border_t_1().border_color(crate::theme::themed(0xd0dbe5, 0x555555))).px(px(if noshape_ui::floating() { noshape_ui::t().space.lg } else { 240. })).justify_end().text_size(px(11.)).text_color(pal.text_muted).child(format!("({})", crate::VERSION)))
+            .child(div().flex_none().h(px(72.)).pt(noshape_ui::spaced(10.)).when(!noshape_ui::floating(), |d| d.border_t_1().border_color(pal.border)).flex().items_start().justify_center().child(noshape_app_core::shortcut_sheet::legend(cx)))
+            .child(h_flex().flex_none().h(noshape_ui::item_height(29.)).when(!noshape_ui::floating(), |d| d.border_t_1().border_color(crate::theme::themed(0xd0dbe5, 0x555555))).px(px(if noshape_ui::floating() { noshape_ui::t().space.lg } else { 240. })).justify_end().text_size(noshape_ui::text_step(11.)).text_color(pal.text_muted).child(format!("({})", crate::VERSION)))
     }
 }
 

@@ -110,7 +110,7 @@ impl Render for HistoryFilterPanel {
                 .map(|d| noshape_ui::page_select(d, field_w, false))
                 .text_color(pal.text)
                 .child(div().flex_1().min_w_0().truncate().child(text))
-                .child(if noshape_ui::floating() { os::select_arrow() } else { os::glyph(os::GLYPH_CARET, 10., rgb(0x666666)) })
+                .child(if noshape_ui::floating() { os::select_arrow() } else { os::glyph(os::GLYPH_CARET, 10., noshape_ui::role::text_secondary()) })
         };
         let tab_name = edit.tab.and_then(|t| self.tabs.iter().find(|x| x.0 == t)).map(|t| t.1.clone()).unwrap_or_else(|| "Any".into());
         let view = cx.entity();
@@ -189,9 +189,9 @@ impl Render for HistoryFilterPanel {
             .w(px(112. + field_w))
             .bg(pal.panel)
             .border_1()
-            .border_color(rgb(0xd7d7d7))
+            .border_color(noshape_ui::role::border_subtle())
             .rounded(px(noshape_ui::t().radius.popup))
-            .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(6.)), blur_radius: px(12.), spread_radius: px(0.), inset: false }])
+            .shadow(noshape_ui::popup_shadow(6., 12., 0.2))
             .map(noshape_ui::page_card)
             .px(px(inset))
             .when(new, |d| d.py(px(inset)))

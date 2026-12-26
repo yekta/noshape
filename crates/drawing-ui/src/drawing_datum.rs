@@ -405,11 +405,11 @@ impl DrawingEditor {
                     .flex()
                     .items_center()
                     .border_1()
-                    .border_color(gpui_kit::rgb(0xcccccc))
+                    .border_color(noshape_ui::role::border_field())
                     .rounded_l(px(noshape_ui::t().radius.small))
-                    .px(px(4.))
+                    .px(noshape_ui::spaced(4.))
                     .map(noshape_ui::input_box)
-                    .child(Input::new(st).text_size(px(12.)).text_color(gpui_kit::rgb(0x555555)).appearance(false).xsmall().text_center()),
+                    .child(Input::new(st).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_label()).appearance(false).xsmall().text_center()),
             )
             .child(self.target_precision(row, i, cur, st.read(cx).value().trim().is_empty(), cx))
             .into_any_element()
@@ -418,7 +418,7 @@ impl DrawingEditor {
     /// Live (uip drw-datum-target-panel-lists s22-24): beside an empty field the ▾ opens no list.
     fn target_precision(&self, row: usize, i: usize, cur: Option<u8>, empty: bool, cx: &mut Context<Self>) -> AnyElement {
         let ed = cx.entity();
-        let button = Button::new(SharedString::from(format!("dt-prec-{row}-{i}"))).ghost().w(px(20.)).h(px(25.)).border_1().border_l_0().border_color(gpui_kit::rgb(0xcccccc)).rounded_r(px(noshape_ui::t().radius.small)).rounded_l(px(0.)).bg(gpui_kit::rgb(0xffffff)).map(noshape_ui::pane_button).p_0().child(crate::os_ui::glyph(crate::os_ui::GLYPH_CARET, 8., noshape_ui::ink(gpui_kit::rgb(0x000000))));
+        let button = Button::new(SharedString::from(format!("dt-prec-{row}-{i}"))).ghost().w(noshape_ui::length::slot_sm()).h(noshape_ui::item_height(25.)).border_1().border_l_0().border_color(noshape_ui::role::border_field()).rounded_r(px(noshape_ui::t().radius.small)).rounded_l(gpui_kit::px(0.)).bg(noshape_ui::role::surface_panel()).map(noshape_ui::pane_button).p_0().child(crate::os_ui::glyph(crate::os_ui::GLYPH_CARET, 8., noshape_ui::role::text_strong()));
         if empty {
             return div().id(SharedString::from(format!("dt-prec-tip-{row}-{i}"))).debug_selector(move || format!("dt-prec-{row}-{i}")).tooltip(crate::ui::tooltip("Precision")).child(button).into_any_element();
         }
@@ -454,13 +454,13 @@ impl DrawingEditor {
         let texts: Vec<&str> = [(!d.rows.is_empty(), "Opposite direction"), (!d.rows.is_empty(), "Precision"), (empty, "This field cannot be empty")].into_iter().filter_map(|(on, t)| on.then_some(t)).collect();
         crate::ui_script::note_dialog(|| crate::drawing_panels::panel_text(serde_json::json!({ "kind": "drawing-panel", "title": "Datum", "texts": texts }), datum_dlg_texts(d)));
         let pal = p();
-        let ink = gpui_kit::rgb(0x333333);
+        let ink = noshape_ui::role::text_primary();
         let ed = cx.entity();
-        let blue = gpui_kit::rgb(0x1651b0);
+        let blue = noshape_ui::role::accent_fill();
         let tab = d.tab;
         // The other tab greys while a pick is pending (live drw-dims-1123 datum.md).
         let pending = matches!(self.tool, Tool::Datum { anchor: Some(_) } | Tool::DatumTarget { anchor: Some(_) });
-        let tabs = h_flex().border_b_1().border_color(gpui_kit::rgb(0xe0e0e0)).map(|d| noshape_ui::tabs_at(d, 8.)).children([(0u8, "Datum"), (1, "Datum target")].into_iter().map(|(t, name)| {
+        let tabs = h_flex().border_b_1().border_color(noshape_ui::role::border_row()).map(|d| noshape_ui::tabs_at(d, 8.)).children([(0u8, "Datum"), (1, "Datum target")].into_iter().map(|(t, name)| {
             let on = t == tab;
             let greyed = pending && !on;
             div()
@@ -472,7 +472,7 @@ impl DrawingEditor {
                 .flex()
                 .items_center()
                 .justify_center()
-                .text_size(px(13.))
+                .text_size(noshape_ui::text_step(13.))
                 .when(!greyed, |e| e.cursor_pointer())
                 .when(on, |e| e.text_color(blue).border_b_2().border_color(blue))
                 .map(|d| noshape_ui::pane_tab(d, on))
@@ -490,12 +490,12 @@ impl DrawingEditor {
                 }))
                 .into_any_element()
         }));
-        let row = |label: &'static str, body: AnyElement| h_flex().h(noshape_ui::lg(40.)).px(px(8.)).gap(px(6.)).child(div().w(px(72.)).text_size(px(12.)).child(label)).child(body).into_any_element();
+        let row = |label: &'static str, body: AnyElement| h_flex().h(noshape_ui::lg(40.)).px(noshape_ui::spaced(8.)).gap(noshape_ui::spaced(6.)).child(div().w(noshape_ui::text_width(72.)).text_size(noshape_ui::text_step(12.)).child(label)).child(body).into_any_element();
         type Act = std::rc::Rc<dyn Fn(&mut DatumDlg)>;
         type OnToggle = Box<dyn Fn(&mut DrawingEditor, &mut Window, &mut Context<DrawingEditor>)>;
         let icon_menu = |id: &'static str, glyph: String, items: Vec<(String, String, bool, Act)>| -> AnyElement {
             let ed = ed.clone();
-            Button::new(id).ghost().small().w(px(50.)).h(px(30.)).border_1().border_color(gpui_kit::rgb(0xcccccc)).rounded(noshape_ui::corner(4.)).map(noshape_ui::input_box).dropdown_caret(true).child(div().text_size(px(16.)).child(glyph)).os_dropdown_menu(SharedString::from(format!("{id}-dd")), true, move |mut m, _, _| {
+            Button::new(id).ghost().small().w(noshape_ui::text_width(50.)).h(noshape_ui::item_height(30.)).border_1().border_color(noshape_ui::role::border_field()).rounded(noshape_ui::corner(4.)).map(noshape_ui::input_box).dropdown_caret(true).child(div().text_size(noshape_ui::text_step(16.)).child(glyph)).os_dropdown_menu(SharedString::from(format!("{id}-dd")), true, move |mut m, _, _| {
                 for (g, l, on, f) in &items {
                     let (e, f) = (ed.clone(), f.clone());
                     m = m.item(crate::os_menu::OsMenuItem::new(l.clone()).glyph(g).checked(*on).on_click(move |_, _, cx| e.update(cx, |t, cx| t.edit_datum(|d| f(d), cx))));
@@ -510,7 +510,7 @@ impl DrawingEditor {
             // tooltip, the field has none.
             let empty = d.label_text.is_empty();
             body = body.child(
-                h_flex().h(noshape_ui::md(30.)).px(px(8.)).gap(px(6.)).child(div().text_size(px(12.)).child("Label")).child(
+                h_flex().h(noshape_ui::md(30.)).px(noshape_ui::spaced(8.)).gap(noshape_ui::spaced(6.)).child(div().text_size(noshape_ui::text_step(12.)).child("Label")).child(
                     div()
                         .id("dt-label")
                         .debug_selector(|| "dt-label".into())
@@ -520,7 +520,7 @@ impl DrawingEditor {
                         .when(noshape_ui::floating(), |e| e.h(noshape_ui::md(0.)))
                         .map(noshape_ui::input_box)
                         .when(empty, |e| e.border_b_2().border_color(gpui_kit::rgb(sheet_marks().dangling.hex())).bg(gpui_kit::rgba(crate::drawing_wt::INVALID_BG)))
-                        .child(Input::new(&d.label).text_size(px(13.33)).text_color(gpui_kit::rgb(0x555555)).appearance(false).xsmall()),
+                        .child(Input::new(&d.label).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).appearance(false).xsmall()),
                 ),
             );
         } else {
@@ -541,25 +541,25 @@ impl DrawingEditor {
                 .child(row("Style:", div().id("dt-style-tip").tooltip(crate::ui::tooltip("Datum style")).child(icon_menu("dt-style", style_glyph(d.style).into(), styles)).into_any_element()))
                 .child(
                     h_flex()
-                        .h(px(30.))
-                        .px(px(8.))
-                        .gap(px(6.))
-                        .when(d.area == 2, |e| e.child(div().text_size(px(12.)).child("Area size:")))
+                        .h(noshape_ui::item_height(30.))
+                        .px(noshape_ui::spaced(8.))
+                        .gap(noshape_ui::spaced(6.))
+                        .when(d.area == 2, |e| e.child(div().text_size(noshape_ui::text_step(12.)).child("Area size:")))
                         .when(d.area != 2, |e| {
                             e.child(crate::drawing_chrome::DrCheckbox::new("dt-size").label("Area size:").checked(area_size).on_click(cx.listener(|this, v: &bool, _, cx| {
                                 let v = *v;
                                 this.edit_datum(|d| d.area_size = v, cx)
                             })))
                         })
-                        .when(area_size && sized, |e| e.child(div().text_size(px(13.)).child(if d.area == 2 { "∅" } else { "" })).child(div().w(px(80.)).border_b_1().border_color(gpui_kit::rgb(0xcccccc)).map(noshape_ui::input_box).child(Input::new(&d.size_a).text_size(px(13.33)).text_color(gpui_kit::rgb(0x555555)).appearance(false).xsmall())))
-                        .when(area_size && d.area == 3, |e| e.child(div().w(px(80.)).border_b_1().border_color(gpui_kit::rgb(0xcccccc)).map(noshape_ui::input_box).child(Input::new(&d.size_b).text_size(px(13.33)).text_color(gpui_kit::rgb(0x555555)).appearance(false).xsmall())))
+                        .when(area_size && sized, |e| e.child(div().text_size(noshape_ui::text_step(13.)).child(if d.area == 2 { "∅" } else { "" })).child(div().w(noshape_ui::length::field_sm()).border_b_1().border_color(noshape_ui::role::border_field()).map(noshape_ui::input_box).child(Input::new(&d.size_a).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).appearance(false).xsmall())))
+                        .when(area_size && d.area == 3, |e| e.child(div().w(noshape_ui::length::field_sm()).border_b_1().border_color(noshape_ui::role::border_field()).map(noshape_ui::input_box).child(Input::new(&d.size_b).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).appearance(false).xsmall())))
                         .when(area_size && sized, |e| {
                             // Its precision ▾ (help datum: "Area size … with precision").
                             let cur = d.size_precision;
                             let items: Vec<(String, String, bool, Act)> = PRECISIONS.iter().map(|&(l, p)| (String::new(), l.to_string(), cur == p, std::rc::Rc::new(move |d: &mut DatumDlg| d.size_precision = p) as Act)).collect();
                             let label = PRECISIONS.iter().find(|x| x.1 == cur).map(|x| x.0).unwrap_or("(Drawing)").to_string();
                             let ed = ed.clone();
-                            e.child(Button::new("dt-size-prec").ghost().w(px(96.)).h(px(30.)).border_1().border_color(gpui_kit::rgb(0xcccccc)).rounded(noshape_ui::corner(4.)).map(noshape_ui::input_box).dropdown_caret(true).child(div().text_size(px(12.)).child(label)).os_dropdown_menu("dt-size-prec-dd", true, move |mut m, _, _| {
+                            e.child(Button::new("dt-size-prec").ghost().w(noshape_ui::text_width(96.)).h(noshape_ui::item_height(30.)).border_1().border_color(noshape_ui::role::border_field()).rounded(noshape_ui::corner(4.)).map(noshape_ui::input_box).dropdown_caret(true).child(div().text_size(noshape_ui::text_step(12.)).child(label)).os_dropdown_menu("dt-size-prec-dd", true, move |mut m, _, _| {
                                 for (_, l, on, f) in &items {
                                     let (e, f) = (ed.clone(), f.clone());
                                     m = m.item(crate::os_menu::OsMenuItem::new(l.clone()).checked(*on).on_click(move |_, _, cx| e.update(cx, |t, cx| t.edit_datum(|d| f(d), cx))));
@@ -577,12 +577,12 @@ impl DrawingEditor {
                 .min_h_0()
                 .overflow_y_scroll()
                 .track_scroll(&d.scroll)
-                .px(px(6.))
-                .py(px(4.))
+                .px(noshape_ui::spaced(6.))
+                .py(noshape_ui::spaced(4.))
                 .when(overflow, |e| e.pr(px(gpui_kit::component::menu::NATIVE_SCROLLBAR_WIDTH)))
-                .when(d.rows.is_empty(), |e| e.bg(gpui_kit::rgb(0xd9eef9)))
+                .when(d.rows.is_empty(), |e| e.bg(noshape_ui::chosen(noshape_ui::role::surface_next())))
                 .map(|e| noshape_ui::pane_picks(e, d.rows.is_empty()))
-                .child(div().text_size(px(if d.rows.is_empty() { 12. } else { 10. })).text_color(gpui_kit::rgb(0x5c6670)).child("Targets"));
+                .child(div().text_size(px(if d.rows.is_empty() { 12. } else { 10. })).text_color(noshape_ui::role::text_heading()).child("Targets"));
             for (k, r) in d.rows.iter().enumerate() {
                 let open = d.open == Some(k);
                 // Instances: "A1-A4" (live 1699).
@@ -595,14 +595,14 @@ impl DrawingEditor {
                 list = list.child(
                     h_flex()
                         .id(("dt-row", k))
-                        .mt(px(3.))
+                        .mt(noshape_ui::spaced(3.))
                         .h(noshape_ui::md(26.))
                         .joined()
-                        .gap(px(4.))
+                        .gap(noshape_ui::spaced(4.))
                         .cursor_pointer()
                         .child(crate::ui::caret(open))
-                        .child(div().flex_1().text_size(px(13.)).child(crate::ui::user_text(name.clone())))
-                        .child(div().id(("dt-row-x", k)).tooltip(crate::ui::tooltip(format!("Delete {name}"))).px(px(4.)).text_color(gpui_kit::rgb(0x9a9a9a)).map(noshape_ui::take_out).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                        .child(div().flex_1().text_size(noshape_ui::text_step(13.)).child(crate::ui::user_text(name.clone())))
+                        .child(div().id(("dt-row-x", k)).tooltip(crate::ui::tooltip(format!("Delete {name}"))).px(noshape_ui::spaced(4.)).text_color(noshape_ui::role::text_sign()).map(noshape_ui::take_out).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                             this.edit_datum(
                                 |d| {
                                     if k < d.rows.len() {
@@ -628,7 +628,7 @@ impl DrawingEditor {
                     let mode_btn = {
                         let ed = ed.clone();
                         // Live's Wt dropdown: 13.33 px, #555 (as the hole table's).
-                        Button::new(("dt-mode", k)).ghost().xsmall().w_full().accessibility_label(mode_name).child(div().text_size(px(13.33)).child(mode_name)).text_color(gpui_kit::rgb(0x555555)).dropdown_caret(true).map(noshape_ui::input_box).os_dropdown_menu(SharedString::from(format!("dt-mode-dd-{k}")), true, move |mut m, _, _| {
+                        Button::new(("dt-mode", k)).ghost().xsmall().w_full().accessibility_label(mode_name).child(div().text_size(noshape_ui::text_step(13.33)).child(mode_name)).text_color(noshape_ui::role::text_label()).dropdown_caret(true).map(noshape_ui::input_box).os_dropdown_menu(SharedString::from(format!("dt-mode-dd-{k}")), true, move |mut m, _, _| {
                             for (l, on, v) in &modes {
                                 let (e, v) = (ed.clone(), *v);
                                 m = m.item(crate::os_menu::OsMenuItem::new(l.clone()).checked(*on).on_click(move |_, window, cx| {
@@ -656,22 +656,22 @@ impl DrawingEditor {
                         div()
                             .id(id)
                             .tooltip(crate::ui::tooltip(tip))
-                            .my(px(2.))
-                            .px(px(6.))
-                            .py(px(3.))
-                            .min_h(px(24.))
+                            .my(noshape_ui::spaced(2.))
+                            .px(noshape_ui::spaced(6.))
+                            .py(noshape_ui::spaced(3.))
+                            .min_h(noshape_ui::item_height(24.))
                             .rounded(px(noshape_ui::t().radius.small))
                             .border_1()
-                            .border_color(gpui_kit::rgb(if active { 0x1b5faa } else { 0xdddddd }))
+                            .border_color(if active { noshape_ui::role::border_pane_active() } else { noshape_ui::role::border_divider() })
                             .map(noshape_ui::input_box)
-                            .when(active, |e| e.bg(gpui_kit::rgb(0xd9eef9)))
+                            .when(active, |e| e.bg(noshape_ui::chosen(noshape_ui::role::surface_next())))
                             .cursor_pointer()
-                            .child(div().text_size(px(if value.is_some() { 10. } else { 11. })).text_color(gpui_kit::rgb(0x8a8a8a)).child(caption))
-                            .children(value.map(|v| div().text_size(px(13.)).child(v)))
+                            .child(div().text_size(px(if value.is_some() { 10. } else { 11. })).text_color(noshape_ui::role::text_unit()).child(caption))
+                            .children(value.map(|v| div().text_size(noshape_ui::text_step(13.)).child(v)))
                     };
                     let flip = |id: (&'static str, usize), label: &'static str, on: bool, x: bool, cx: &mut Context<Self>| {
-                        v_flex().w(px(25.)).items_center().child(div().text_size(px(10.)).whitespace_nowrap().child(label)).child(
-                            div().id(id).tooltip(crate::ui::tooltip("Opposite direction")).size(px(20.)).flex().items_center().justify_center().rounded(px(noshape_ui::t().radius.small)).border_1().border_color(gpui_kit::rgb(0xcccccc)).bg(gpui_kit::rgb(if on { 0xdfe7ee } else { 0xffffff })).map(noshape_ui::pane_button).cursor_pointer().child(crate::assets::icon_inked("flip-direction", 16., 0x616b73, cx)).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                        v_flex().w(px(25.)).items_center().child(div().text_size(noshape_ui::text_step(10.)).whitespace_nowrap().child(label)).child(
+                            div().id(id).tooltip(crate::ui::tooltip("Opposite direction")).size(noshape_ui::length::glyph_xl()).flex().items_center().justify_center().rounded(px(noshape_ui::t().radius.small)).border_1().border_color(noshape_ui::role::border_field()).bg(if on { noshape_ui::role::surface_tool_on() } else { noshape_ui::role::surface_panel() }).map(noshape_ui::pane_button).cursor_pointer().child(crate::assets::icon_inked("flip-direction", 16., 0x616b73, cx)).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                                 if let Some(d) = &mut this.datum_dlg
                                     && let Some(r) = d.rows.get_mut(k)
                                 {
@@ -688,24 +688,24 @@ impl DrawingEditor {
                     };
                     // An emptied Label is red; the header's tooltip says why (live2 drw-datum-target-panel-tips s24-25).
                     let empty = r.label.read(cx).value().trim().is_empty();
-                    let label_row = h_flex().h(px(26.)).gap(px(6.)).child(div().text_size(px(12.)).child("Label")).child(div().flex_1().border_b_1().border_color(if empty { gpui_kit::rgb(0xd9534f) } else { blue }).map(noshape_ui::input_box).child(Input::new(&r.label).text_size(px(13.33)).text_color(gpui_kit::rgb(0x555555)).appearance(false).xsmall()));
+                    let label_row = h_flex().h(noshape_ui::item_height(26.)).gap(noshape_ui::spaced(6.)).child(div().text_size(noshape_ui::text_step(12.)).child("Label")).child(div().flex_1().border_b_1().border_color(if empty { gpui_kit::rgb(0xd9534f) } else { blue }).map(noshape_ui::input_box).child(Input::new(&r.label).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).appearance(false).xsmall()));
                     // A Custom area's row is its Label only: no origin, no
                     // positions (live 1699 (e)).
                     if matches!(r.ann.kind, AnnotationKind::DatumTarget { area: DatumTargetArea::Custom, .. }) {
-                        list = list.child(v_flex().pl(px(10.)).child(label_row));
+                        list = list.child(v_flex().pl(noshape_ui::spaced(10.)).child(label_row));
                         continue;
                     }
                     list = list.child(
                         v_flex()
-                            .pl(px(10.))
+                            .pl(noshape_ui::spaced(10.))
                             .child(label_row)
-                            .child(crate::ui_script::mark(div().mt(px(4.)).mb(px(5.)).border_b_1().border_color(noshape_ui::rule(gpui_kit::rgb(0xcccccc))), move || format!("dropdown:{}", mode_name)).child(mode_btn))
+                            .child(crate::ui_script::mark(div().mt(noshape_ui::spaced(4.)).mb(noshape_ui::spaced(5.)).border_b_1().border_color(noshape_ui::rule(noshape_ui::role::border_field())), move || format!("dropdown:{}", mode_name)).child(mode_btn))
                             .child(
                                 field_box(("dt-origin", k), "Origin", opts.origin.map(|_| "Point".to_string()), picking)
                                     .relative()
                                     // Its chip's × clears it (live2 drw-datum-target-hide-dim).
                                     .when(opts.origin.is_some(), |d| {
-                                        d.child(div().id(("dt-origin-x", k)).absolute().right(px(4.)).bottom(px(3.)).px(px(4.)).text_color(gpui_kit::rgb(0x9a9a9a)).cursor_pointer().map(noshape_ui::take_out).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                                        d.child(div().id(("dt-origin-x", k)).absolute().right(noshape_ui::spaced(4.)).bottom(noshape_ui::spaced(3.)).px(noshape_ui::spaced(4.)).text_color(noshape_ui::role::text_sign()).cursor_pointer().map(noshape_ui::take_out).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                                             cx.stop_propagation();
                                             if let Some(r) = this.datum_dlg.as_mut().and_then(|d| d.rows.get_mut(k)) {
                                                 let o = r.ann.target.get_or_insert_with(Default::default);
@@ -728,7 +728,7 @@ impl DrawingEditor {
                             // Flip and Rotate (live 1699).
                             .when(!opts.angular, |e| {
                                 e
-                                .child(h_flex().pt(px(3.)).pb(px(1.)).joined().gap(px(4.)).child(crate::ui::caret(true)).child(div().text_size(px(12.)).child("X position")))
+                                .child(h_flex().pt(noshape_ui::spaced(3.)).pb(noshape_ui::spaced(1.)).joined().gap(noshape_ui::spaced(4.)).child(crate::ui::caret(true)).child(div().text_size(noshape_ui::text_step(12.)).child("X position")))
                                 .when(opts.x_dir.is_none() || !r.dir_y, |e| {
                                     e.child(field_box(("dt-xdir", k), "X direction", opts.x_dir.filter(|_| !r.dir_y).map(|_| "Edge".to_string()), d.picking_dir == Some((k, false))).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                                         if let Some(d) = &mut this.datum_dlg {
@@ -738,8 +738,8 @@ impl DrawingEditor {
                                         cx.notify();
                                     })))
                                 })
-                                .child(h_flex().mt(px(2.)).h(noshape_ui::md(26.)).gap(px(6.)).child(div().text_size(px(12.)).child("Distance:")).child(self.target_distance(&r.x, k, 0, opts.precisions[0], cx)))
-                                .child(h_flex().pt(px(2.)).pb(px(1.)).gap(px(4.)).child(crate::ui::caret(true)).child(div().text_size(px(12.)).child("Y position")))
+                                .child(h_flex().mt(noshape_ui::spaced(2.)).h(noshape_ui::md(26.)).gap(noshape_ui::spaced(6.)).child(div().text_size(noshape_ui::text_step(12.)).child("Distance:")).child(self.target_distance(&r.x, k, 0, opts.precisions[0], cx)))
+                                .child(h_flex().pt(noshape_ui::spaced(2.)).pb(noshape_ui::spaced(1.)).gap(noshape_ui::spaced(4.)).child(crate::ui::caret(true)).child(div().text_size(noshape_ui::text_step(12.)).child("Y position")))
                                 // Setting one direction hides the other (live 1699, as
                                 // the hole table's).
                                 .when(opts.x_dir.is_none() || r.dir_y, |e| {
@@ -751,8 +751,8 @@ impl DrawingEditor {
                                         cx.notify();
                                     })))
                                 })
-                                .child(h_flex().mt(px(2.)).h(noshape_ui::md(26.)).gap(px(6.)).child(div().text_size(px(12.)).child("Distance:")).child(self.target_distance(&r.y, k, 1, opts.precisions[1], cx)))
-                                .child(h_flex().pt(px(2.)).child(flip(("dt-flipx", k), "X", opts.flip_x, true, cx)).child(flip(("dt-flipy", k), "Y", opts.flip_y, false, cx)))
+                                .child(h_flex().mt(noshape_ui::spaced(2.)).h(noshape_ui::md(26.)).gap(noshape_ui::spaced(6.)).child(div().text_size(noshape_ui::text_step(12.)).child("Distance:")).child(self.target_distance(&r.y, k, 1, opts.precisions[1], cx)))
+                                .child(h_flex().pt(noshape_ui::spaced(2.)).child(flip(("dt-flipx", k), "X", opts.flip_x, true, cx)).child(flip(("dt-flipy", k), "Y", opts.flip_y, false, cx)))
                             })
                             .when(opts.angular, |e| {
                                 let invalid = opts.origin.is_some() && !matches!(opts.origin_ref, Some(noshape_model::drawing::PointRef::Center { .. }));
@@ -762,26 +762,26 @@ impl DrawingEditor {
                                 let toggle = |id: (&'static str, usize), label: &'static str, on: bool, cx: &mut Context<Self>, f: OnToggle| {
                                     let tip = if label == "Flip" { "Flip measurement from reference line" } else { "Rotate angle measurement" };
                                     let icon = if label == "Flip" { "flip-direction" } else { "flip-circular-opposite" };
-                                    v_flex().w(px(25.)).items_center().child(div().text_size(px(10.)).whitespace_nowrap().child(label)).child(
+                                    v_flex().w(px(25.)).items_center().child(div().text_size(noshape_ui::text_step(10.)).whitespace_nowrap().child(label)).child(
                                         div()
                                             .id(id)
                                             .tooltip(crate::ui::tooltip(tip))
-                                            .size(px(20.))
+                                            .size(noshape_ui::length::glyph_xl())
                                             .flex()
                                             .items_center()
                                             .justify_center()
                                             .rounded(px(noshape_ui::t().radius.small))
                                             .border_1()
-                                            .border_color(gpui_kit::rgb(if has_origin { 0xcccccc } else { 0xe0e0e0 }))
-                                            .bg(gpui_kit::rgb(if on { 0xdfe7ee } else { 0xffffff }))
+                                            .border_color(if has_origin { noshape_ui::role::border_field() } else { noshape_ui::role::border_row() })
+                                            .bg(if on { noshape_ui::role::surface_tool_on() } else { noshape_ui::role::surface_panel() })
                                             .map(noshape_ui::pane_button)
                                             .child(crate::assets::icon_inked(icon, 16., if has_origin { 0x616b73 } else { 0xb4b9bd }, cx))
                                             .when(has_origin, |e| e.cursor_pointer().on_click(cx.listener(move |this, _: &ClickEvent, window, cx| f(this, window, cx)))),
                                     )
                                 };
-                                e.when(invalid, |e| e.child(div().text_size(px(11.)).text_color(gpui_kit::rgb(0xd0021b)).child("Invalid origin selected. Angle datum target origin must be an arc or circle center.")))
-                                    .child(h_flex().mt(px(5.)).h(noshape_ui::md(26.)).gap(px(6.)).child(div().text_size(px(12.)).child("Diameter distance:")).child(self.target_distance(&r.x, k, 0, opts.precisions[0], cx)))
-                                    .child(h_flex().mt(px(2.)).h(noshape_ui::md(26.)).child(crate::drawing_chrome::DrCheckbox::new(("dt-radial", k)).label("Radial lines").checked(opts.radial_lines).on_click(cx.listener(move |this, v: &bool, _, cx| {
+                                e.when(invalid, |e| e.child(div().text_size(noshape_ui::text_step(11.)).text_color(gpui_kit::rgb(0xd0021b)).child("Invalid origin selected. Angle datum target origin must be an arc or circle center.")))
+                                    .child(h_flex().mt(noshape_ui::spaced(5.)).h(noshape_ui::md(26.)).gap(noshape_ui::spaced(6.)).child(div().text_size(noshape_ui::text_step(12.)).child("Diameter distance:")).child(self.target_distance(&r.x, k, 0, opts.precisions[0], cx)))
+                                    .child(h_flex().mt(noshape_ui::spaced(2.)).h(noshape_ui::md(26.)).child(crate::drawing_chrome::DrCheckbox::new(("dt-radial", k)).label("Radial lines").checked(opts.radial_lines).on_click(cx.listener(move |this, v: &bool, _, cx| {
                                         let v = *v;
                                         if let Some(r) = this.datum_dlg.as_mut().and_then(|d| d.rows.get_mut(k)) {
                                             r.ann.target.get_or_insert_with(Default::default).radial_lines = v;
@@ -795,39 +795,39 @@ impl DrawingEditor {
                                         }
                                         cx.notify();
                                     })))
-                                    .child(h_flex().mt(px(2.)).h(noshape_ui::md(26.)).gap(px(6.)).child(div().text_size(px(12.)).child("Angle:")).child(self.target_distance(&r.y, k, 1, opts.precisions[1], cx)))
+                                    .child(h_flex().mt(noshape_ui::spaced(2.)).h(noshape_ui::md(26.)).gap(noshape_ui::spaced(6.)).child(div().text_size(noshape_ui::text_step(12.)).child("Angle:")).child(self.target_distance(&r.y, k, 1, opts.precisions[1], cx)))
                                     // An underlined field (emptied: a grey 1, no error; its DOM's "This field cannot be empty" is never
                                     // shown, live drw-datum-empty-field s22-23) and its Opposite direction button
                                     // (FlipInstancesDirection), on with an origin and two or more instances (a34-1699 10 / 14).
                                     .child({
                                         let rev_on = has_origin && opts.instances > 1;
                                         h_flex()
-                                            .mt(px(2.))
+                                            .mt(noshape_ui::spaced(2.))
                                             .h(noshape_ui::md(26.))
-                                            .gap(px(6.))
-                                            .child(div().text_size(px(12.)).child("Instance count:"))
+                                            .gap(noshape_ui::spaced(6.))
+                                            .child(div().text_size(noshape_ui::text_step(12.)).child("Instance count:"))
                                             .child(
                                                 div()
                                                     .id(("dt-count", k))
                                                     .debug_selector(move || format!("dt-count-{k}"))
                                                     .flex_1()
                                                     .border_b_1()
-                                                    .border_color(noshape_ui::rule(gpui_kit::rgb(0xcccccc)))
-                                                    .px(px(4.))
+                                                    .border_color(noshape_ui::rule(noshape_ui::role::border_field()))
+                                                    .px(noshape_ui::spaced(4.))
                                                     .map(noshape_ui::input_box)
-                                                    .child(Input::new(&r.count).text_size(px(13.33)).text_color(gpui_kit::rgb(if has_origin { 0x555555 } else { 0xaaaaaa })).appearance(false).xsmall().disabled(!has_origin)),
+                                                    .child(Input::new(&r.count).text_size(noshape_ui::text_step(13.33)).text_color(if has_origin { noshape_ui::role::text_label() } else { noshape_ui::role::border_control() }).appearance(false).xsmall().disabled(!has_origin)),
                                             )
                                             .child(
                                                 div()
                                                     .id(("dt-irev", k))
                                                     .tooltip(crate::ui::tooltip("Opposite direction"))
-                                                    .size(px(25.))
+                                                    .size(noshape_ui::item_height(25.))
                                                     .flex()
                                                     .items_center()
                                                     .justify_center()
                                                     .rounded(px(noshape_ui::t().radius.small))
                                                     .border_1()
-                                                    .border_color(gpui_kit::rgb(0xcccccc))
+                                                    .border_color(noshape_ui::role::border_field())
                                                     .bg(gpui_kit::rgb(if !rev_on { 0xf0f0f0 } else if opts.instances_reverse { 0xdfe7ee } else { 0xffffff }))
                                                     .map(noshape_ui::pane_button)
                                                     .child(crate::assets::icon_inked("flip-circular-opposite", 18., if rev_on { 0x616b73 } else { 0xb4b9bd }, cx))
@@ -845,8 +845,8 @@ impl DrawingEditor {
                                     .child(
                                         // Live panel-lists s21: the buttons' centres 30 px apart.
                                         h_flex()
-                                            .pt(px(2.))
-                                            .gap(px(5.))
+                                            .pt(noshape_ui::spaced(2.))
+                                            .gap(noshape_ui::spaced(5.))
                                             .child(toggle(("dt-aflip", k), "Flip", opts.angle_flip, cx, Box::new(move |this, _, cx| {
                                                 if let Some(r) = this.datum_dlg.as_mut().and_then(|d| d.rows.get_mut(k)) {
                                                     let o = r.ann.target.get_or_insert_with(Default::default);
@@ -874,12 +874,12 @@ impl DrawingEditor {
                     .flex()
                     .flex_col()
                     .max_h(px(400.))
-                    .mx(px(4.))
-                    .mb(px(3.))
-                    .rounded(px(2.))
+                    .mx(noshape_ui::spaced(4.))
+                    .mb(noshape_ui::spaced(3.))
+                    .rounded(noshape_ui::corner(2.))
                     .border_1()
-                    .border_color(gpui_kit::rgb(0x1b5faa))
-                    .when(noshape_ui::floating(), |d| d.mx(px(8.)).border_0())
+                    .border_color(noshape_ui::role::border_pane_active())
+                    .when(noshape_ui::floating(), |d| d.mx(noshape_ui::spaced(8.)).border_0())
                     .child(list)
                     .when(overflow, |e| e.child(gpui_kit::component::menu::native_scrollbar(&d.scroll, cx)))
                     .on_drag_move(cx.listener(|this, e: &DragMoveEvent<gpui_kit::component::menu::NativeThumbDrag>, window, cx| {
@@ -936,13 +936,13 @@ impl DrawingEditor {
                 .child(
                     h_flex()
                         .h(noshape_ui::md(30.))
-                        .pl(px(11.))
+                        .pl(noshape_ui::spaced(11.))
                         .map(noshape_ui::list_header)
                         .map(|d| noshape_ui::padded_header(d, 8.))
                         // An emptied Label: the title red, its tooltip the error, a target's naming it (live
                         // drw-datum-empty-field s7-8: "This field cannot be empty"; live2 explore: "A1: This field cannot be
                         // empty").
-                        .child(div().id("dt-title").debug_selector(|| "dt-title".into()).flex_1().when(!noshape_ui::floating(), |d| d.text_size(px(13.)).font_weight(FontWeight::MEDIUM)).when_some(invalid_title, |e, t| e.text_color(gpui_kit::rgb(sheet_marks().dangling.hex())).tooltip(crate::ui::tooltip(t))).child("Datum"))
+                        .child(div().id("dt-title").debug_selector(|| "dt-title".into()).flex_1().when(!noshape_ui::floating(), |d| d.text_size(noshape_ui::text_step(13.)).font_weight(noshape_ui::medium())).when_some(invalid_title, |e, t| e.text_color(gpui_kit::rgb(sheet_marks().dangling.hex())).tooltip(crate::ui::tooltip(t))).child("Datum"))
                         .child(div().id("dt-ok").map(|d| noshape_ui::drawing_apply(d, !can_accept)).cursor_pointer().child(crate::drawing_chrome::ok_check(18.)).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                             if can_accept {
                                 this.close_datum_dlg(true, cx)
@@ -951,7 +951,7 @@ impl DrawingEditor {
                         .child(div().id("dt-close").map(noshape_ui::drawing_cancel).cursor_pointer().child(crate::drawing_chrome::cancel_x(cx)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_datum_dlg(false, cx)))),
                 )
                 .child(tabs)
-                .child(div().pt(px(4.)).child(body))
+                .child(div().pt(noshape_ui::spaced(4.)).child(body))
                 .into_any_element(),
         )
     }

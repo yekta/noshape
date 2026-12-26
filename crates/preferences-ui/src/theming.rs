@@ -302,10 +302,10 @@ fn open_folder(cx: &mut App) {
 /// `#ababab` ring (`#878787` in dark).
 fn radio(on: bool) -> Div {
     let dark = noshape_scene::palette::is_dark();
-    let d = div().size(px(14.)).flex_none().rounded_full().flex().items_center().justify_center();
+    let d = div().size(noshape_ui::length::glyph_md()).flex_none().rounded(noshape_ui::round()).flex().items_center().justify_center();
     if on {
         // Bootstrap's checked radio, both themes: a #0d6efd disc, white dot.
-        d.bg(gpui_kit::rgb_static(0x0d6efd)).child(div().size(px(6.)).rounded_full().bg(gpui_kit::rgb_static(0xffffff)))
+        d.bg(gpui_kit::rgb_static(0x0d6efd)).child(div().size(noshape_ui::dot(6.)).rounded(noshape_ui::round()).bg(gpui_kit::rgb_static(0xffffff)))
     } else {
         d.border_1().border_color(gpui_kit::rgb_static(if dark { 0x878787 } else { 0xababab }))
     }
@@ -324,7 +324,7 @@ impl Render for ThemingPrefsView {
         // Live dk-900: a blue "beta" pill and a (?) after "Dark mode".
         let beta = h_flex()
             .gap(noshape_ui::room(6.))
-            .child(div().px(noshape_ui::room(5.)).h(px(16.)).flex().items_center().rounded(px(8.)).bg(gpui_kit::rgb_static(0x1651b0)).text_size(noshape_ui::text_step(10.)).font_weight(FontWeight::BOLD).text_color(gpui_kit::rgb_static(0xffffff)).map(noshape_ui::page_badge).child("beta"))
+            .child(div().px(noshape_ui::room(5.)).h(px(16.)).flex().items_center().rounded(noshape_ui::round()).bg(gpui_kit::rgb_static(0x1651b0)).text_size(noshape_ui::text_step(10.)).font_weight(noshape_ui::bold()).text_color(gpui_kit::rgb_static(0xffffff)).map(noshape_ui::page_badge).child("beta"))
             .child(help("pref-dark-help", "Dark mode is a limited feature and is currently not available in Drawings, PCB Studio and any external apps.", cx))
             .into_any_element();
 

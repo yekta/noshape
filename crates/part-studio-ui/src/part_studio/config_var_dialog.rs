@@ -205,7 +205,7 @@ impl PartStudioView {
         let d = self.ui.var_input.as_ref()?;
         let pal = p();
         let (errs, ok) = d.errors(&units, cx);
-        let blue = gpui_kit::rgb(0x1651b0);
+        let blue = noshape_ui::role::accent_fill();
         let checkbox = d.checkbox;
         let title = match &d.editing {
             Some(_) => format!("Edit {}", d.edit_name),
@@ -222,9 +222,9 @@ impl PartStudioView {
                 .items_center()
                 .justify_center()
                 .cursor_pointer()
-                .text_size(px(12.))
-                .when(on, |d| d.font_weight(FontWeight::MEDIUM).text_color(blue).border_b_2().border_color(blue))
-                .when(!on, |d| d.text_color(pal.text).border_b_1().border_color(gpui_kit::rgb(0xd7d7d7)))
+                .text_size(noshape_ui::text_step(12.))
+                .when(on, |d| d.font_weight(noshape_ui::medium()).text_color(blue).border_b_2().border_color(blue))
+                .when(!on, |d| d.text_color(pal.text).border_b_1().border_color(noshape_ui::role::border_subtle()))
                 .map(|d| noshape_ui::pane_tab(d, on))
                 .child(label)
                 .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
@@ -249,16 +249,16 @@ impl PartStudioView {
                 .map(|d| crate::ui_script::mark(d, move || format!("field:{label}")))
                 .h(px(noshape_ui::setting_row(28.)))
                 .px(noshape_ui::inset(5.))
-                .child(div().w(px(64.)).flex_none().text_size(px(12.)).text_color(gpui_kit::rgb(0x666666)).child(label))
+                .child(div().w(noshape_ui::text_width(64.)).flex_none().text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary()).child(label))
                 .child(gpui_kit::base::input::input_frame(
                     div()
                         .flex_1()
                         .min_w_0()
                         .border_b_1()
-                        .border_color(if err.is_some() { gpui_kit::rgb(0xbd3039) } else { gpui_kit::rgb(0xd7d7d7) })
-                        .when(err.is_some(), |d| d.bg(gpui_kit::rgb(0xf9ebec)))
+                        .border_color(if err.is_some() { noshape_ui::role::danger_fill() } else { noshape_ui::role::border_subtle() })
+                        .when(err.is_some(), |d| d.bg(noshape_ui::role::danger_soft()))
                         .map(noshape_ui::setting_box)
-                        .child(Input::new(st).small().appearance(false).text_size(px(13.33))),
+                        .child(Input::new(st).small().appearance(false).text_size(noshape_ui::text_step(13.33))),
                 ))
                 // An empty message: the error look without a tooltip.
                 .when_some(err.filter(|e| !e.is_empty()), |d, e| d.tooltip(crate::ui::tooltip(e)))
@@ -298,11 +298,11 @@ impl PartStudioView {
                 .id("variable-input")
                 .occlude()
                 .absolute()
-                .top(px(3.))
+                .top(noshape_ui::spaced(3.))
                 .right(px(0.))
                 .map(noshape_ui::beside_pane)
-                .bg(gpui_kit::rgb(0xffffff))
-                .shadow_md()
+                .bg(noshape_ui::role::surface_panel())
+                .shadow(noshape_ui::menu_shadow())
                 .map(noshape_ui::input_popup)
                 .text_color(pal.text)
                 // Enter commits; Esc leaves the dialog open (live).
@@ -328,9 +328,9 @@ impl PartStudioView {
                 }))
                 .child(
                     noshape_ui::narrow_header()
-                        .child(div().flex_1().when(!ok, |d| d.text_color(gpui_kit::rgb(0xaa252d))).child(title))
+                        .child(div().flex_1().when(!ok, |d| d.text_color(noshape_ui::role::text_invalid())).child(title))
                         .child(div().id("vi-ok").map(|d| crate::ui_script::mark(d, || "button:ok".into())).map(|d| noshape_ui::accept_box(d, !ok, false)).cursor_pointer().child(noshape_ui::accept_sign(crate::ui::glyph("check", 16., gpui_kit::rgb_static(0xffffff)))).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.commit_variable_input(cx))))
-                        .child(div().id("vi-cancel").map(|d| crate::ui_script::mark(d, || "button:cancel".into())).map(|d| noshape_ui::cancel_box(d, false)).cursor_pointer().child(noshape_ui::cancel_sign(crate::ui::glyph("close", 14., gpui_kit::rgb(0xd52b1e)))).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                        .child(div().id("vi-cancel").map(|d| crate::ui_script::mark(d, || "button:cancel".into())).map(|d| noshape_ui::cancel_box(d, false)).cursor_pointer().child(noshape_ui::cancel_sign(crate::ui::glyph("close", 14., noshape_ui::role::text_refused()))).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                             this.ui.var_input = None;
                             cx.notify();
                         }))),

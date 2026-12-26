@@ -307,9 +307,9 @@ impl AddItemsDialog {
                 .justify_center()
                 .rounded(px(noshape_ui::t().radius.control))
                 .border_1()
-                .border_color(gpui_kit::rgb(0xaaaaaa))
+                .border_color(noshape_ui::role::border_control())
                 .cursor_pointer()
-                .when(on, |d| d.bg(gpui_kit::rgb(0xeaeaea)))
+                .when(on, |d| d.bg(noshape_ui::role::surface_band()))
                 .hover(|d| d.bg(pal.panel_hover))
                 .map(|d| noshape_ui::pane_switch(d, on))
                 .child(crate::assets::icon(icon, 20., cx))
@@ -322,7 +322,7 @@ impl AddItemsDialog {
             .joined()
             .gap(noshape_ui::room(4.))
             .border_b_1()
-            .border_color(noshape_ui::rule(gpui_kit::rgb(0xdddddd)))
+            .border_color(noshape_ui::rule(noshape_ui::role::border_divider()))
             .when(other, |d| {
                 d.child(
                     div()
@@ -345,7 +345,7 @@ impl AddItemsDialog {
                 v_flex()
                     .flex_1()
                     .min_w_0()
-                    .child(div().truncate().text_size(noshape_ui::text_step(14.)).font_weight(FontWeight::SEMIBOLD).text_color(pal.text).child(crate::ui::user_text(name)))
+                    .child(div().truncate().text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::semibold()).text_color(pal.text).child(crate::ui::user_text(name)))
                     .child(h_flex().gap(noshape_ui::room(3.)).text_size(noshape_ui::text_step(13.)).text_color(pal.text_muted).child(crate::assets::icon("version-graph", 12., cx)).child(sub)),
             )
             .child(square("add-create-version", "version", "Create version…", false, cx).on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.create_version(window, cx))))
@@ -375,11 +375,11 @@ impl AddItemsDialog {
                 .p(noshape_ui::room(4.))
                 .rounded(noshape_ui::corner(5.25))
                 .border_1()
-                .border_color(gpui_kit::rgb(0xb2ddf6))
-                .bg(gpui_kit::rgb(0xdef1fb))
+                .border_color(noshape_ui::role::accent_outline())
+                .bg(noshape_ui::role::accent_soft())
                 .text_size(noshape_ui::text_step(14.))
-                .text_color(gpui_kit::rgb(0x094174))
-                .child(div().px(px(1.)).child(format!("{n} change{} since the last version.", if n == 1 { "" } else { "s" })))
+                .text_color(noshape_ui::role::text_action())
+                .child(div().px(noshape_ui::spaced(1.)).child(format!("{n} change{} since the last version.", if n == 1 { "" } else { "s" })))
                 .child(
                     div()
                         .id("add-other-create-link")
@@ -387,7 +387,7 @@ impl AddItemsDialog {
                         .pb(noshape_ui::room(2.))
                         .flex()
                         .justify_center()
-                        .font_weight(FontWeight::SEMIBOLD)
+                        .font_weight(noshape_ui::semibold())
                         .underline()
                         .cursor_pointer()
                         .child(format!("Create a version in {name}."))
@@ -421,7 +421,7 @@ impl AddItemsDialog {
     pub(super) fn render_graph(&mut self, cx: &mut Context<Self>) -> Option<AnyElement> {
         let s = self.source.as_ref().filter(|s| s.graph)?;
         let pal = p();
-        let blue = gpui_kit::rgb(0x1651b0);
+        let blue = noshape_ui::role::accent_fill();
         let node = |hollow: bool, last: bool| {
             div()
                 .w(px(70.))
@@ -431,7 +431,7 @@ impl AddItemsDialog {
                 .items_center()
                 .justify_center()
                 .child(div().absolute().left(px(34.5)).w(px(1.5)).top(px(if hollow { 18. } else { 0. })).bottom(px(if last { 18. } else { 0. })).bg(blue))
-                .child(div().size(px(if hollow { 13. } else { 9. })).rounded_full().border_1().border_color(blue).bg(if hollow { gpui_kit::rgb(0xffffff) } else { blue }))
+                .child(div().size(px(if hollow { 13. } else { 9. })).rounded(noshape_ui::round()).border_1().border_color(blue).bg(if hollow { noshape_ui::role::surface_panel() } else { blue }))
         };
         let mut col = v_flex().child(
             h_flex()
@@ -441,10 +441,10 @@ impl AddItemsDialog {
                 .text_size(noshape_ui::text_step(11.))
                 .text_color(pal.text)
                 .border_b_1()
-                .border_color(noshape_ui::rule(gpui_kit::rgb(0xeeeeee)))
-                .child(div().size(px(9.)).rounded_full().border_1().border_color(pal.text))
+                .border_color(noshape_ui::rule(noshape_ui::role::surface_well()))
+                .child(div().size(noshape_ui::dot(9.)).rounded(noshape_ui::round()).border_1().border_color(pal.text))
                 .child("Workspace")
-                .child(div().ml(noshape_ui::room(4.)).size(px(7.)).rounded_full().bg(pal.text))
+                .child(div().ml(noshape_ui::room(4.)).size(px(7.)).rounded(noshape_ui::round()).bg(pal.text))
                 .child("Version"),
         );
         let this_doc = s.this_doc;
@@ -454,9 +454,9 @@ impl AddItemsDialog {
                 .id("add-graph-main")
                 .h(noshape_ui::item_height(36.))
                 .when(this_doc, |d| d.cursor_pointer())
-                .map(|d| noshape_ui::pane_line(d, this_doc && on_main, this_doc, [gpui_kit::rgb(0xb2ddf6), pal.panel_hover]))
+                .map(|d| noshape_ui::pane_line(d, this_doc && on_main, this_doc, [noshape_ui::role::accent_outline(), pal.panel_hover]))
                 .child(node(true, s.versions.is_empty()))
-                .child(div().flex_1().text_size(noshape_ui::text_step(13.33)).italic().text_color(gpui_kit::rgb(0x999999)).child("Main"))
+                .child(div().flex_1().text_size(noshape_ui::text_step(13.33)).italic().text_color(noshape_ui::role::text_hint()).child("Main"))
                 .when(this_doc, |d| {
                     d.on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                         // The workspace is the plain Current document list.
@@ -474,7 +474,7 @@ impl AddItemsDialog {
                     .id(SharedString::from(format!("add-graph-v-{i}")))
                     .h(noshape_ui::item_height(36.))
                     .cursor_pointer()
-                    .map(|r| noshape_ui::pane_line(r, on, true, [gpui_kit::rgb(0xb2ddf6), pal.panel_hover]))
+                    .map(|r| noshape_ui::pane_line(r, on, true, [noshape_ui::role::accent_outline(), pal.panel_hover]))
                     .child(node(false, i + 1 == n))
                     .child(div().flex_1().text_size(noshape_ui::text_step(13.33)).text_color(pal.text).map(noshape_ui::one_line).child(crate::ui::user_text(v.label.clone())))
                     .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
@@ -493,7 +493,7 @@ impl AddItemsDialog {
     /// filters, a filter's (or the search's) documents.
     pub(super) fn render_browser(&mut self, cx: &mut Context<Self>) -> AnyElement {
         let pal = p();
-        let blue = gpui_kit::rgb(0x1651b0);
+        let blue = noshape_ui::role::accent_fill();
         let searching = self.browse.query.is_some();
         let has_text = !self.browse.url.read(cx).value().trim().is_empty();
         let mut col = v_flex().child(
@@ -501,8 +501,8 @@ impl AddItemsDialog {
                 .h(noshape_ui::lg(39.))
                 .pt(noshape_ui::room(6.))
                 .px(noshape_ui::room(6.))
-                .child(div().w(px(32.)).h(noshape_ui::item_height(30.)).flex_none().flex().items_center().justify_center().child(crate::ui::glyph("filter", 20., if searching { blue } else { gpui_kit::rgb(0x666666) })))
-                .child(gpui_kit::base::input::input_frame(div().ml(noshape_ui::room(6.)).flex_1().h(noshape_ui::item_height(30.)).rounded_l(px(noshape_ui::t().radius.control)).border_1().border_color(gpui_kit::rgb(0xcccccc)).map(noshape_ui::input_box).child(Input::new(&self.browse.url).appearance(false).cleanable(true).small())))
+                .child(div().w(px(32.)).h(noshape_ui::item_height(30.)).flex_none().flex().items_center().justify_center().child(crate::ui::glyph("filter", 20., if searching { blue } else { noshape_ui::role::text_secondary() })))
+                .child(gpui_kit::base::input::input_frame(div().ml(noshape_ui::room(6.)).flex_1().h(noshape_ui::item_height(30.)).rounded_l(px(noshape_ui::t().radius.control)).border_1().border_color(noshape_ui::role::border_field()).map(noshape_ui::input_box).child(Input::new(&self.browse.url).appearance(false).cleanable(true).small())))
                 .child(
                     div()
                         .id("add-other-search")
@@ -514,15 +514,15 @@ impl AddItemsDialog {
                         .rounded_r(px(noshape_ui::t().radius.control))
                         .border_1()
                         .border_l_0()
-                        .border_color(if has_text { gpui_kit::rgb(0x90cef1) } else { gpui_kit::rgb(0xeaeaea) })
+                        .border_color(if has_text { noshape_ui::role::border_related() } else { noshape_ui::role::surface_band() })
                         .map(noshape_ui::pane_button)
                         .cursor_pointer()
-                        .child(crate::ui::glyph("search", 20., if has_text { blue } else { gpui_kit::rgb(0xcccccc) }))
+                        .child(crate::ui::glyph("search", 20., if has_text { blue } else { noshape_ui::role::border_field() }))
                         .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.search_documents(cx))),
                 ),
         );
         if let Some(e) = &self.error {
-            col = col.child(noshape_ui::pane_error(div().px(noshape_ui::room(10.)).py(noshape_ui::room(4.)).text_size(noshape_ui::text_step(12.)).text_color(gpui_kit::rgb(0xbd3039))).child(e.clone()));
+            col = col.child(noshape_ui::pane_error(div().px(noshape_ui::room(10.)).py(noshape_ui::room(4.)).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::danger_fill())).child(e.clone()));
         }
         let Some((filter, query)) = self.browse.query.clone().map(|q| (None, Some(q))).or_else(|| self.browse.filter.map(|c| (Some(c), None))) else {
             for (i, (label, icon)) in FILTERS.iter().enumerate() {
@@ -555,9 +555,9 @@ impl AddItemsDialog {
                 .gap(noshape_ui::room(4.))
                 .cursor_pointer()
                 .border_b_1()
-                .border_color(noshape_ui::rule(gpui_kit::rgb(0xeeeeee)))
+                .border_color(noshape_ui::rule(noshape_ui::role::surface_well()))
                 .child(crate::ui::glyph("chevron-left", 14., pal.text))
-                .child(div().text_size(noshape_ui::text_step(14.67)).font_weight(FontWeight::MEDIUM).text_color(pal.text).child(match (filter, &query) {
+                .child(div().text_size(noshape_ui::text_step(14.67)).font_weight(noshape_ui::medium()).text_color(pal.text).child(match (filter, &query) {
                     (Some(c), _) => FILTERS[c].0.to_string(),
                     (_, Some(q)) => format!("Results for \"{q}\""),
                     _ => String::new(),
@@ -582,12 +582,12 @@ impl AddItemsDialog {
             _ => docs.sort_by_key(|d| std::cmp::Reverse(d.modified)),
         }
         if docs.is_empty() && self.browse.docs.as_ref().is_some_and(|d| !d.is_empty()) {
-            col = col.child(noshape_ui::empty_line(div().pl(noshape_ui::room(10.)).h(noshape_ui::item_height(28.)).flex().items_center().text_size(noshape_ui::text_step(12.)).font_weight(FontWeight::SEMIBOLD).text_color(pal.text)).child("No documents found"));
+            col = col.child(noshape_ui::empty_line(div().pl(noshape_ui::room(10.)).h(noshape_ui::item_height(28.)).flex().items_center().text_size(noshape_ui::text_step(12.)).font_weight(noshape_ui::semibold()).text_color(pal.text)).child("No documents found"));
         }
         for (i, d) in docs.into_iter().enumerate() {
             let path = d.path.clone();
             let thumb = match d.thumbnail.clone() {
-                Some(im) => gpui_kit::img(im).w(px(70.)).h(px(40.)).object_fit(ObjectFit::Contain).into_any_element(),
+                Some(im) => gpui_kit::img(im).w(noshape_ui::length::picture_width()).h(noshape_ui::length::picture_height()).object_fit(ObjectFit::Contain).into_any_element(),
                 None => crate::assets::icon("document", 32., cx).into_any_element(),
             };
             col = col.child(
@@ -599,7 +599,7 @@ impl AddItemsDialog {
                     .map(|d| noshape_ui::pane_line(d, false, true, [pal.panel_hover; 2]))
                     .tooltip(crate::ui::user_tooltip(d.name.clone()))
                     .child(div().w(px(74.)).h(px(40.)).flex_none().flex().items_center().justify_center().child(thumb))
-                    .child(div().flex_1().min_w_0().truncate().text_size(noshape_ui::text_step(14.67)).font_weight(FontWeight::MEDIUM).text_color(pal.text).child(crate::ui::user_text(d.name.clone())))
+                    .child(div().flex_1().min_w_0().truncate().text_size(noshape_ui::text_step(14.67)).font_weight(noshape_ui::medium()).text_color(pal.text).child(crate::ui::user_text(d.name.clone())))
                     .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.pick_document(path.clone(), cx))),
             );
         }

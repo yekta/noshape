@@ -54,7 +54,7 @@ fn split(name: SharedString, main: Button, caret: Button) -> Div {
     if noshape_ui::floating() {
         return crate::ui::tool_group(name, main.w(cell()).h(cell()), caret.w(px(crate::ui::TOOL_CARET_W)).h(cell()));
     }
-    crate::ui::tool_group(name, main.w(px(CELL)).h(px(CELL)), caret.w(px(CARET_W)).h(px(CELL))).ml(px(1.)).mr(px(2.))
+    crate::ui::tool_group(name, main.w(px(CELL)).h(px(CELL)), caret.w(px(CARET_W)).h(px(CELL))).ml(noshape_ui::spaced(1.)).mr(noshape_ui::spaced(2.))
 }
 
 /// The running drawing tool's button (live drawing/20–22, 127: `#d1dde6`,
@@ -334,7 +334,7 @@ impl DrawingEditor {
         let grown = f32::from(cell()) / CELL;
         let (medium, compact) = (container < 1707. * grown, container < 1373. * grown);
         let mut bar = crate::ui::toolbar()
-            .when(!noshape_ui::floating(), |b| b.pl(px(4.)))
+            .when(!noshape_ui::floating(), |b| b.pl(noshape_ui::spaced(4.)))
             .child(crate::ui::undo_redo_with(&self.doc, f32::from(cell()), ("Undo (ctrl+z)", "Redo (ctrl+y)"), cx))
             .child(sep())
             .child(crate::ui_script::wrap(
@@ -342,7 +342,7 @@ impl DrawingEditor {
                 div().id("tbh-dr-update").flex_none().on_hover(cx.listener(|this, on: &bool, window, cx| this.tool_hover("Update from this workspace (ctrl+q)", *on, window, cx))).child(crate::ui::tool_button("dr-update", "drawing-update", false, cx)
                     .w(cell())
                     .h(cell())
-                    .when(out_of_date, |b| b.bg(gpui_kit::rgb(0xfcda7f)).border_2().border_color(gpui_kit::rgb(0xfab601)))
+                    .when(out_of_date, |b| b.bg(noshape_ui::role::border_warning()).border_2().border_color(noshape_ui::role::border_editing()))
                     .opacity(if imported { noshape_ui::faded(0.3) } else if up_to_date { noshape_ui::faded(0.4) } else { 1.0 })
                     .when(help != Some("Update from this workspace (ctrl+q)"), |b| b.tooltip("Update from this workspace (ctrl+q)").tooltip_show_delay(crate::drawing_help::tip_delay()))
                     .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {

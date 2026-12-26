@@ -238,7 +238,7 @@ impl Render for TabCard {
             Some(None) if self.thumbs.read(cx).is_assembly(self.tab, cx) => crate::assets::icon("tab-card-empty-assembly", 100., cx).into_any_element(),
             _ => div().into_any_element(),
         };
-        let shadow = vec![BoxShadow { color: hsla(0., 0., 0., 0.15), offset: point(px(0.), px(1.)), blur_radius: px(4.), spread_radius: px(0.), inset: false }];
+        let shadow = noshape_ui::control_shadow(1., 4., 0.15);
         let card = div()
             .relative()
             .w(px(CARD_W))
@@ -246,9 +246,9 @@ impl Render for TabCard {
             .flex()
             .items_center()
             .justify_center()
-            .bg(gpui_kit::rgb(0xffffff))
+            .bg(noshape_ui::role::surface_panel())
             .border_1()
-            .border_color(gpui_kit::rgb(0xd7d7d7))
+            .border_color(noshape_ui::role::border_subtle())
             .rounded(px(noshape_ui::t().radius.popup))
             .shadow(shadow)
             .map(noshape_ui::page_card)

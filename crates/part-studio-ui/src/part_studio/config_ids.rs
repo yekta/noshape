@@ -70,7 +70,7 @@ impl PartStudioView {
         // The keyboard moves into the dialog (not a panel cell behind it).
         id.update(cx, |s, cx| s.focus(window, cx));
         let dialog = cx.new(|_| FsIdsDialog { studio_name, input_name: inp.name.clone(), input_id: inp.id.clone(), default_display, others, id, options, on_confirm });
-        window.open_dialog(cx, move |d, _, _| d.w(px(598.)).margin_top(px(80.)).close_button(false).p_0().gap_0().rounded(px(noshape_ui::t().radius.popup)).child(dialog.clone()));
+        window.open_dialog(cx, move |d, _, _| d.w(noshape_ui::text_width(598.)).margin_top(px(80.)).close_button(false).p_0().gap_0().rounded(px(noshape_ui::t().radius.popup)).child(dialog.clone()));
     }
 
     /// Apply new ids: the configuration and the chosen values follow.
@@ -108,7 +108,7 @@ impl FsIdsDialog {
 impl Render for FsIdsDialog {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let pal = p();
-        let grid = noshape_ui::rule(gpui_kit::rgb(0xaaaaaa));
+        let grid = noshape_ui::rule(noshape_ui::role::border_control());
         let multiple = !self.options.is_empty();
         let new_id = self.new_id(cx);
         let renames = self.renames(cx);
@@ -117,8 +117,8 @@ impl Render for FsIdsDialog {
         let errors = id_error(&new_id).is_some() || self.options.iter().any(|(_, _, st)| id_error(&st.read(cx).value()).is_some());
         // A duplicate only disables the button (live 10-20 n: no message).
         let can_confirm = self.duplicate(cx).is_none() && (id_change || option_change) && !errors;
-        let cell = |w: f32| h_flex().w(px(w)).h(noshape_ui::md(34.)).flex_none().px(px(4.)).border_r_1().border_b_1().border_color(grid).text_size(px(14.)).text_color(pal.text);
-        let head = |w: f32, t: &str| cell(w).bg(noshape_ui::table_head(gpui_kit::rgb(0xeaeaea))).justify_center().font_weight(noshape_ui::bold()).child(t.to_string());
+        let cell = |w: f32| h_flex().w(px(w)).h(noshape_ui::md(34.)).flex_none().px(noshape_ui::spaced(4.)).border_r_1().border_b_1().border_color(grid).text_size(noshape_ui::text_step(14.)).text_color(pal.text);
+        let head = |w: f32, t: &str| cell(w).bg(noshape_ui::table_head(noshape_ui::role::surface_band())).justify_center().font_weight(noshape_ui::bold()).child(t.to_string());
         // An id cell: editable; while invalid only its tooltip says why (live
         // 10-20 n: no red text or border).
         // The focused cell has a blue outline (live 524).
@@ -128,14 +128,14 @@ impl Render for FsIdsDialog {
             let focused = st.read(cx).focus_handle(cx).is_focused(window);
             cell(300.)
                 .when(focused, |d| d.border_1().border_color(pal.accent))
-                .child(div().id(SharedString::from(format!("fsid-{}", st.entity_id()))).flex_1().when_some(err, |d, e| d.tooltip(crate::ui::tooltip(e))).child(Input::new(st).appearance(false).text_size(px(13.33))))
+                .child(div().id(SharedString::from(format!("fsid-{}", st.entity_id()))).flex_1().when_some(err, |d, e| d.tooltip(crate::ui::tooltip(e))).child(Input::new(st).appearance(false).text_size(noshape_ui::text_step(13.33))))
         };
         let table = |title: &str, name_head: &str, rows: Vec<(String, AnyElement)>| {
             let mut t = v_flex().border_l_1().border_t_1().border_color(grid).child(h_flex().child(head(200., name_head)).child(head(300., "Internal FeatureScript ID")));
             for (name, editor) in rows {
-                t = t.child(h_flex().child(cell(200.).bg(noshape_ui::head_fill(gpui_kit::rgb(0xf5f5f5))).child(crate::ui::user_text(name))).child(editor));
+                t = t.child(h_flex().child(cell(200.).bg(noshape_ui::head_fill(noshape_ui::role::surface_quiet())).child(crate::ui::user_text(name))).child(editor));
             }
-            v_flex().gap(px(4.)).when(multiple, |d| d.child(div().text_size(px(14.)).font_weight(noshape_ui::bold()).text_color(gpui_kit::rgb(0x1651b0)).child(title.to_string()))).child(t)
+            v_flex().gap(noshape_ui::spaced(4.)).when(multiple, |d| d.child(div().text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::bold()).text_color(noshape_ui::role::accent_fill()).child(title.to_string()))).child(t)
         };
         let id_rows = vec![(self.input_name.clone(), id_cell(&self.id, cx).into_any_element())];
         let option_rows: Vec<(String, AnyElement)> = self.options.iter().map(|(_, name, st)| (name.clone(), id_cell(st, cx).into_any_element())).collect();
@@ -157,7 +157,7 @@ impl Render for FsIdsDialog {
         } else {
             None
         };
-        let warning = warning_text.map(|text| h_flex().gap(px(12.)).px(px(16.)).py(px(14.)).rounded(noshape_ui::corner(4.)).bg(pal.warn_fill).border_1().border_color(pal.warn_outline).map(noshape_ui::page_notice).text_size(px(13.)).text_color(pal.text).child(crate::assets::icon("warning", 24., cx)).child(div().flex_1().min_w_0().child(text)));
+        let warning = warning_text.map(|text| h_flex().gap(noshape_ui::spaced(12.)).px(noshape_ui::spaced(16.)).py(noshape_ui::spaced(14.)).rounded(noshape_ui::corner(4.)).bg(pal.warn_fill).border_1().border_color(pal.warn_outline).map(noshape_ui::page_notice).text_size(noshape_ui::text_step(13.)).text_color(pal.text).child(crate::assets::icon("warning", 24., cx)).child(div().flex_1().min_w_0().child(text)));
         let on_confirm = self.on_confirm.clone();
         // The parity suite's modal: each row's name and id as inputs, the buttons and the headings (live
         // config-input-menu-edit-ids).
@@ -175,20 +175,20 @@ impl Render for FsIdsDialog {
             .w_full()
             .child(
                 v_flex()
-                    .px(px(16.))
-                    .pt(px(16.))
-                    .pb(px(12.))
-                    .gap(px(8.))
-                    .child(noshape_ui::modal_word(div().text_size(px(20.)).font_weight(FontWeight::MEDIUM).text_color(gpui_kit::rgb(0x1651b0)), false).child(title))
-                    .child(div().text_size(px(14.)).text_color(pal.text).child(info)),
+                    .px(noshape_ui::spaced(16.))
+                    .pt(noshape_ui::spaced(16.))
+                    .pb(noshape_ui::spaced(12.))
+                    .gap(noshape_ui::spaced(8.))
+                    .child(noshape_ui::modal_word(div().text_size(noshape_ui::text_step(20.)).font_weight(noshape_ui::medium()).text_color(noshape_ui::role::accent_fill()), false).child(title))
+                    .child(div().text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(info)),
             )
-            .child(div().h(px(1.)).bg(os::modal_rule()))
-            .child(v_flex().p(px(16.)).gap(px(12.)).child(table("Input ID", "Name", id_rows)).when(multiple, |d| d.child(table("Row IDs", "Row name", option_rows))))
+            .child(div().h(noshape_ui::hairline()).bg(os::modal_rule()))
+            .child(v_flex().p(noshape_ui::spaced(16.)).gap(noshape_ui::spaced(12.)).child(table("Input ID", "Name", id_rows)).when(multiple, |d| d.child(table("Row IDs", "Row name", option_rows))))
             .child(
                 v_flex()
-                    .px(px(16.))
-                    .py(px(12.))
-                    .gap(px(8.))
+                    .px(noshape_ui::spaced(16.))
+                    .py(noshape_ui::spaced(12.))
+                    .gap(noshape_ui::spaced(8.))
                     .border_t_1()
                     .border_color(os::modal_rule())
                     .children(warning)
@@ -196,7 +196,7 @@ impl Render for FsIdsDialog {
                         h_flex()
                             .justify_end()
                             .joined()
-                            .gap(px(8.))
+                            .gap(noshape_ui::spaced(8.))
                             .child(os::primary_button("fsid-ok", if multiple { "Break references and change IDs" } else { "Break references and change ID" }).disabled(!can_confirm).on_click(move |_, window, cx| {
                                 on_confirm(new_id.clone(), renames.clone(), cx);
                                 window.close_dialog(cx);

@@ -162,7 +162,7 @@ impl Render for ShortcutSheet {
                     .text_size(noshape_ui::text_step(14.))
                     .relative()
                     .text_color(if on { pal.emphasis } else { pal.text })
-                    .when(on, |d| d.font_weight(FontWeight::MEDIUM))
+                    .when(on, |d| d.font_weight(noshape_ui::medium()))
                     .child(t.label())
                     // Live: the active tab's 2 px underline sits on the bar's 1 px line.
                     .when(on, |d| d.child(div().absolute().left_0().right_0().bottom_0().h(px(3.)).bg(pal.emphasis)))
@@ -195,11 +195,11 @@ impl Render for ShortcutSheet {
             .child(
                 v_flex()
                     .id("shortcut-panel")
-                    .w(px(1000.))
+                    .w(noshape_ui::length::page())
                     .max_w(relative(0.95))
                     .h((vp.height - px(154.)).max(px(300.)))
-                    .bg(gpui_kit::rgb(0xffffff))
-                    .shadow_lg()
+                    .bg(noshape_ui::role::surface_panel())
+                    .shadow(noshape_ui::large_shadow())
                     .map(noshape_ui::page_modal)
                     // Clicks inside the sheet (search box, tabs) keep it open.
                     .on_click(|_, _, cx| cx.stop_propagation())
@@ -234,7 +234,7 @@ impl Render for ShortcutSheet {
                                     }),
                             )
                             .child(div().flex_1())
-                            .child(div().w(px(198.)).h(px(34.)).map(|d| crate::ui_script::mark(d, || "field:Search shortcuts".into())).child(crate::os_ui::search_field(&self.search, noshape_ui::page_input(Input::new(&self.search).h(px(34.)), false), cx)))
+                            .child(div().w(noshape_ui::length::finder_list()).h(noshape_ui::item_height(34.)).map(|d| crate::ui_script::mark(d, || "field:Search shortcuts".into())).child(crate::os_ui::search_field(&self.search, noshape_ui::page_input(Input::new(&self.search).h(noshape_ui::item_height(34.)), false), cx)))
                             // Live (menus/616): ↗ opens the page in its own window.
                             .child(
                                 div()
@@ -254,19 +254,19 @@ impl Render for ShortcutSheet {
                             .child(
                                 div()
                                     .id("sc-close")
-                                    .when(!new, |d| d.ml(px(-5.)).relative().top(px(-3.)))
+                                    .when(!new, |d| d.ml(noshape_ui::spaced(-5.)).relative().top(noshape_ui::spaced(-3.)))
                                     .when(new, noshape_ui::modal_close)
                                     .cursor_pointer()
                                     // Live (menus/616): the modal's × 10 x 10, darkest 136, 9 px after ↗.
                                     .opacity(0.95)
-                                    .child(crate::ui::glyph("close", 19., if new { noshape_ui::paint(modal.close_mark) } else { gpui_kit::rgb(0x333333).into() }))
+                                    .child(crate::ui::glyph("close", 19., if new { noshape_ui::paint(modal.close_mark) } else { noshape_ui::role::text_primary().into() }))
                                     .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close(cx))),
                             ),
                     )
                     .child(h_flex()
                             .flex_none()
                             .border_b_1()
-                            .border_color(noshape_ui::rule(gpui_kit::rgb(0xd7d7d7)))
+                            .border_color(noshape_ui::rule(noshape_ui::role::border_subtle()))
                             .map(noshape_ui::page_line)
                             .gap(noshape_ui::room(17.))
                             .map(|d| if new { d.joined().w_full().h(px(modal.header)).justify_center() } else { d.w(px(599.)).mx_auto().pt(noshape_ui::room(16.)) })
@@ -297,7 +297,7 @@ impl Render for ShortcutSheet {
                                     .pt(noshape_ui::room(3.))
                                     .pb(noshape_ui::room(8.))
                                     .pr(px(gpui_kit::component::menu::NATIVE_SCROLLBAR_WIDTH))
-                                    .child(v_flex().when(new, |d| d.w(px(599.)).mx_auto()).children(body)),
+                                    .child(v_flex().when(new, |d| d.w(noshape_ui::text_width(599.)).mx_auto()).children(body)),
                             )
                             .map(|d| if new { d.vertical_scrollbar(&self.scroll) } else { d.when(long, |d| d.child(gpui_kit::component::menu::native_scrollbar(&self.scroll, cx))) })
                             .on_drag_move(cx.listener(|this, e: &DragMoveEvent<gpui_kit::component::menu::NativeThumbDrag>, window, cx| {

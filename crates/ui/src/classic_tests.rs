@@ -4,7 +4,7 @@
 use crate::*;
 use gpui::TestAppContext;
 use gpui_kit::prelude::*;
-use gpui_kit::{AnyElement, Background, Bounds, Context, Modifiers, Pixels, Render, VisualTestContext, Window, WindowBounds, WindowOptions, div, point, px, size};
+use gpui_kit::{AnyElement, Background, Bounds, BoxShadow, Context, Modifiers, Pixels, Render, VisualTestContext, Window, WindowBounds, WindowOptions, div, hsla, point, px, size};
 
 struct Stage(fn() -> AnyElement);
 
@@ -330,5 +330,68 @@ fn what_makes_room_for_cards_does_nothing_in_classic() {
             assert_eq!((list_end(), pane_margin()), (0., t().shell.side));
             assert_eq!(field().style().size.height, Some(px(t().size.control_small).into()));
         });
+    }
+}
+
+/// A colour typed into a screen stays that colour in Classic, and is the theme's in light and dark.
+#[test]
+fn typed_colours_stay_in_classic_and_follow_the_theme_elsewhere() {
+    let own: gpui_kit::Hsla = gpui_kit::rgb_static(0x1651b0).into();
+    type Take = fn(gpui_kit::Hsla) -> gpui_kit::Hsla;
+    let takes: [(&str, Take); 12] = [
+        ("pointed", pointed),
+        ("button_pointed", button_pointed),
+        ("switched", switched),
+        ("chosen", chosen),
+        ("related", related),
+        ("wrong", wrong),
+        ("wrong_line", wrong_line),
+        ("keyed", keyed),
+        ("column_grip", column_grip),
+        ("sheet", sheet),
+        ("rule", rule),
+        ("veil", veil),
+    ];
+    themes(|_| {
+        for (name, take) in takes {
+            assert_eq!(take(own), own, "{name}");
+        }
+    });
+    let drawn = |theme: &str| noshape_theme::scoped(noshape_theme::shipped(theme).unwrap(), || takes.map(|(_, take)| take(own)));
+    for ((name, _), (light, dark)) in takes.into_iter().zip(drawn("light").into_iter().zip(drawn("dark"))) {
+        assert!(light != own && dark != own, "{name}: {light:?} {dark:?}");
+    }
+}
+
+/// Room typed into a screen is drawn as typed in every shipped theme, and stays so for what takes room away.
+#[test]
+fn typed_room_is_the_themes_steps() {
+    for name in ["light", "dark", "classic-light", "classic-dark"] {
+        noshape_theme::scoped(noshape_theme::shipped(name).unwrap(), || {
+            for own in [-7., -4., 0., 1., 3., 5.25, 8., 10., 14., 17., 23., 24., 90.] {
+                assert_eq!(spaced(own), px(own), "{name}");
+            }
+        });
+    }
+}
+
+#[test]
+fn typed_shadows_and_lines_stay_in_classic_and_are_the_themes_in_the_new_look() {
+    let typed = |y: f32, blur: f32, alpha: f32| vec![BoxShadow { color: hsla(0., 0., 0., alpha), offset: point(px(0.), px(y)), blur_radius: px(blur), spread_radius: px(0.), inset: false }];
+    for name in ["classic-light", "classic-dark"] {
+        noshape_theme::scoped(noshape_theme::shipped(name).unwrap(), || {
+            assert_eq!([control_shadow(1., 3., 0.2), popup_shadow(6., 12., 0.18), dialog_shadow(5., 10., 0.2)], [typed(1., 3., 0.2), typed(6., 12., 0.18), typed(5., 10., 0.2)], "{name}");
+            assert_eq!(Some(small_shadow()), div().shadow_sm().style().box_shadow.clone(), "{name}");
+            assert_eq!(Some(menu_shadow()), div().shadow_md().style().box_shadow.clone(), "{name}");
+            assert_eq!(Some(large_shadow()), div().shadow_lg().style().box_shadow.clone(), "{name}");
+        });
+    }
+    for name in ["light", "dark"] {
+        noshape_theme::scoped(noshape_theme::shipped(name).unwrap(), || {
+            assert_eq!([control_shadow(1., 3., 0.2), popup_shadow(6., 12., 0.18), dialog_shadow(5., 10., 0.2)], [shadow(|s| &s.control), shadow(|s| &s.popup), shadow(|s| &s.dialog)], "{name}");
+        });
+    }
+    for name in ["light", "dark", "classic-light", "classic-dark"] {
+        noshape_theme::scoped(noshape_theme::shipped(name).unwrap(), || assert_eq!([13., 18., 21.].map(text_line), [px(13.), px(18.), px(21.)], "{name}"));
     }
 }

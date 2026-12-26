@@ -478,35 +478,35 @@ fn open_modal((base, title): (String, SharedString), assembly: bool, parts_only:
         let empty = file.read(cx).value().trim().is_empty();
         let mut body = crate::os_ui::modal_body()
             .pt(px(BODY_PT))
-            .pb(px(22.))
+            .pb(noshape_ui::spaced(22.))
             .gap(px(0.))
             .child(
                 h_flex()
-                    .gap(px(4.))
+                    .gap(noshape_ui::spaced(4.))
                     .items_end()
                     .child(crate::os_ui::field_label("File name"))
                     .child(crate::part_studio_hooks::export_rules_link("ex-rules"))
                     .child(div().flex_1())
-                    .child(crate::ui::help_mark_or(div().size(px(16.)).rounded_full().bg(gpui_kit::rgb(0x555555)).flex().items_center().justify_center().text_size(px(12.)).font_weight(noshape_ui::bold()).text_color(gpui_kit::rgb_static(0xffffff)).child("?"))),
+                    .child(crate::ui::help_mark_or(div().size(noshape_ui::length::glyph_lg()).rounded(noshape_ui::round()).bg(gpui_kit::rgb(0x555555)).flex().items_center().justify_center().text_size(noshape_ui::text_step(12.)).font_weight(noshape_ui::bold()).text_color(gpui_kit::rgb_static(0xffffff)).child("?"))),
             )
             .child(crate::ui_script::mark(
                 div()
                     .debug_selector(|| "ex-file".into())
                     .mt(px(INPUT_MT))
-                    .h(px(34.))
-                    .px(px(1.))
+                    .h(noshape_ui::item_height(34.))
+                    .px(noshape_ui::spaced(1.))
                     .flex()
                     .items_center()
                     .border_1()
-                    .border_color(gpui_kit::rgb(if empty { 0xdc3545 } else { 0xaaaaaa }))
+                    .border_color(if empty { noshape_ui::role::text_missing() } else { noshape_ui::role::border_control() })
                     .rounded(noshape_ui::corner(4.))
                     .bg(pal.panel)
                     .map(noshape_ui::input_box)
-                    .child(Input::new(&file).appearance(false).text_size(px(14.))),
+                    .child(Input::new(&file).appearance(false).text_size(noshape_ui::text_step(14.))),
                 || "field:File name".to_string(),
             ))
-            .when(empty, |d| d.child(div().mt(px(4.)).text_size(px(12.)).text_color(gpui_kit::rgb(0xdc3545)).child("Valid file name is required.")))
-            .when(f == PartFormat::Obj, |d| d.child(div().mt(px(4.)).text_size(px(12.)).text_color(pal.text_muted).child("(OBJ names using spaces may not be supported by other systems)")));
+            .when(empty, |d| d.child(div().mt(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_missing()).child("Valid file name is required.")))
+            .when(f == PartFormat::Obj, |d| d.child(div().mt(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).child("(OBJ names using spaces may not be supported by other systems)")));
         let mut prev_check = false;
         for row in rows {
             let st = st.clone();
@@ -538,14 +538,14 @@ fn open_modal((base, title): (String, SharedString), assembly: bool, parts_only:
                         div()
                             .mt(px(mt))
                             .child(crate::os_ui::field_label(label.clone()))
-                            .child(crate::ui_script::mark(div().mt(px(FIELD_MT)).h(px(34.)).px(px(1.)).flex().items_center().border_1().border_color(gpui_kit::rgb(border)).rounded(noshape_ui::corner(4.)).bg(pal.panel).map(noshape_ui::input_box).child(Input::new(&input).appearance(false).text_size(px(14.))), move || format!("field:{label}")))
-                            .when_some(error, |d, e| d.child(div().mt(px(4.)).text_size(px(12.)).text_color(gpui_kit::rgb(0xdc3545)).child(e))),
+                            .child(crate::ui_script::mark(div().mt(px(FIELD_MT)).h(noshape_ui::item_height(34.)).px(noshape_ui::spaced(1.)).flex().items_center().border_1().border_color(gpui_kit::rgb(border)).rounded(noshape_ui::corner(4.)).bg(pal.panel).map(noshape_ui::input_box).child(Input::new(&input).appearance(false).text_size(noshape_ui::text_step(14.))), move || format!("field:{label}")))
+                            .when_some(error, |d, e| d.child(div().mt(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_missing()).child(e))),
                     )
                 }
                 // (As the drawing Export's note under Format: drawing_export.rs.)
                 Row::Note(text) => {
                     prev_check = false;
-                    body.child(div().pt(px(6.)).text_size(px(13.33)).child(text))
+                    body.child(div().pt(noshape_ui::spaced(6.)).text_size(noshape_ui::text_step(13.33)).child(text))
                 }
                 Row::Check { id, label, on, disabled: true, .. } => {
                     let mt = check_mt(prev_check, id);
@@ -560,7 +560,7 @@ fn open_modal((base, title): (String, SharedString), assembly: bool, parts_only:
                         w.refresh();
                     });
                     if id == "ex-apply-rules" {
-                        body.child(h_flex().mt(px(mt)).gap(px(8.)).child(row).child(crate::part_studio_hooks::export_rules_link("ex-rules-contents")))
+                        body.child(h_flex().mt(px(mt)).gap(noshape_ui::spaced(8.)).child(row).child(crate::part_studio_hooks::export_rules_link("ex-rules-contents")))
                     } else {
                         body.child(div().mt(px(mt)).child(row))
                     }
@@ -648,20 +648,20 @@ fn checkbox_row(id: &'static str, label: &'static str, on: bool, disabled: bool)
         .debug_selector(move || id.into())
         .id(id)
         .h(noshape_ui::md(27.))
-        .gap(px(8.))
-        .text_size(px(14.))
+        .gap(noshape_ui::spaced(8.))
+        .text_size(noshape_ui::text_step(14.))
         .text_color(pal.text)
         .child(
             div()
-                .size(px(14.))
+                .size(noshape_ui::length::glyph_md())
                 .flex_none()
                 .flex()
                 .items_center()
                 .justify_center()
-                .rounded(px(3.))
+                .rounded(noshape_ui::corner(3.))
                 .border_1()
                 .border_color(if disabled { gpui_kit::rgb(0xd4d4d4) } else if on { pal.accent } else { gpui_kit::rgb(0xadadad) })
-                .bg(if disabled { gpui_kit::rgb(0xe5e5e5) } else if on { pal.accent } else { gpui_kit::rgb(0xffffff) })
+                .bg(if disabled { gpui_kit::rgb(0xe5e5e5) } else if on { pal.accent } else { noshape_ui::role::surface_panel() })
                 .when(on, |d| d.child(crate::ui::glyph("check", 10., noshape_ui::check_ink(gpui_kit::rgb_static(0xffffff)))))
                 .map(|d| if disabled { noshape_ui::check_locked(d, on) } else { noshape_ui::check_frame(d, on) }),
         )

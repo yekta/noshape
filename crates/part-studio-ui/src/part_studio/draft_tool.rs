@@ -124,17 +124,17 @@ impl PartStudioView {
         }
         let pal = p();
         let swatch = |c: [u8; 4], label: &'static str| {
-            h_flex().gap_2().child(div().w(px(28.)).h(px(20.)).bg(gpui_kit::Rgba { r: c[0] as f32 / 255.0, g: c[1] as f32 / 255.0, b: c[2] as f32 / 255.0, a: 1.0 })).child(div().text_size(px(14.)).text_color(pal.text).child(label))
+            h_flex().gap_2().child(div().w(noshape_ui::length::slot_lg()).h(noshape_ui::xs(20.)).bg(gpui_kit::Rgba { r: c[0] as f32 / 255.0, g: c[1] as f32 / 255.0, b: c[2] as f32 / 255.0, a: 1.0 })).child(div().text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(label))
         };
         Some(
             div()
                 .absolute()
-                .top(px(8.))
+                .top(noshape_ui::spaced(8.))
                 .left_0()
                 .right_0()
                 .flex()
                 .justify_center()
-                .child(h_flex().gap(px(28.)).child(swatch(DRAFT_STEEP, "Steep")).child(swatch(DRAFT_UNDERCUT, "Undercut")).child(swatch(DRAFT_SIDE1, "Side 1")).child(swatch(DRAFT_SIDE2, "Side 2")))
+                .child(h_flex().gap(noshape_ui::spaced(28.)).child(swatch(DRAFT_STEEP, "Steep")).child(swatch(DRAFT_UNDERCUT, "Undercut")).child(swatch(DRAFT_SIDE1, "Side 1")).child(swatch(DRAFT_SIDE2, "Side 2")))
                 .into_any_element(),
         )
     }
@@ -163,12 +163,12 @@ impl PartStudioView {
                 .absolute()
                 .left(px(at.x as f32 + 14.))
                 .top(px(at.y as f32 + 14.))
-                .px(px(4.))
-                .py(px(1.))
-                .bg(gpui_kit::rgb(0xffffff))
+                .px(noshape_ui::spaced(4.))
+                .py(noshape_ui::spaced(1.))
+                .bg(noshape_ui::role::surface_panel())
                 .border_1()
-                .border_color(gpui_kit::rgb(0xbdbdbd))
-                .text_size(px(12.))
+                .border_color(noshape_ui::role::border_picked())
+                .text_size(noshape_ui::text_step(12.))
                 .text_color(pal.text)
                 .map(noshape_ui::pointer_note)
                 .child(format!("{}°", noshape_units::to_fixed(angle, 2)))
@@ -252,7 +252,7 @@ impl PartStudioView {
                 .border_color(if active { pal.accent } else { gpui_kit::rgb(0xd7d7d7) })
                 .bg(if active { crate::theme::p().query_active } else { gpui_kit::rgb(0xffffff) })
                 .cursor_pointer()
-                .child(div().px(px(6.)).when(empty, |d| d.py(px(6.)).text_size(px(12.))).when(!empty, |d| d.pt(px(2.)).text_size(px(10.))).text_color(pal.text_muted).child(caption))
+                .child(div().px(noshape_ui::spaced(6.)).when(empty, |d| d.py(noshape_ui::spaced(6.)).text_size(noshape_ui::text_step(12.))).when(!empty, |d| d.pt(noshape_ui::spaced(2.)).text_size(noshape_ui::text_step(10.))).text_color(pal.text_muted).child(caption))
                 .children(rows)
                 .on_click(click)
         };
@@ -260,9 +260,9 @@ impl PartStudioView {
         let flipped = d.flipped;
         Some(
             v_flex()
-                .p(px(4.))
+                .p(noshape_ui::spaced(4.))
                 .joined()
-                .gap(px(6.))
+                .gap(noshape_ui::spaced(6.))
                 .map(|d| if noshape_ui::floating() { noshape_ui::pane_form(d).px(px(0.)).pb(px(0.)) } else { d })
                 .child(
                     h_flex()
@@ -272,8 +272,8 @@ impl PartStudioView {
                             div()
                                 .id("dr-flip")
                                 .cursor_pointer()
-                                .rounded(px(2.))
-                                .when(flipped, |d| d.bg(gpui_kit::rgb(0xdef1fb)))
+                                .rounded(noshape_ui::corner(2.))
+                                .when(flipped, |d| d.bg(noshape_ui::role::accent_soft()))
                                 .map(|d| noshape_ui::pane_flip(d, flipped))
                                 .child(crate::assets::icon("flip-direction-opposite", 20., cx))
                                 .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
