@@ -5321,7 +5321,7 @@ pub struct OtherDoc {
     pub released_view: bool,
 }
 
-/// A configured Part Studio of the opened document. Its choices are kept under `slot`, apart from those of a tab of the
+/// A configured Part Studio or Assembly of the opened document. Its choices are kept under `slot`, apart from those of a tab of the
 /// current document with the same id (a copy, or a version of the current document itself).
 #[derive(Clone)]
 pub struct OtherConfigured {
@@ -5381,11 +5381,14 @@ impl OtherDoc {
         self.configured = snapshot
             .iter()
             .flat_map(|d| &d.tabs)
-            .filter_map(|t| match &t.content {
-                noshape_model::TabContent::PartStudio(ps) if !ps.configuration.inputs.is_empty() => {
-                    Some(OtherConfigured { slot: slot_of(&self.key(&t.id.to_string())?), tab: t.id, name: t.name.clone(), inputs: ps.configuration.inputs.clone() })
-                }
-                _ => None,
+            .filter_map(|t| {
+                let inputs = match &t.content {
+                    noshape_model::TabContent::PartStudio(ps) => &ps.configuration.inputs,
+                    noshape_model::TabContent::Assembly(a) => &a.configuration.inputs,
+                    _ => return None,
+                };
+                (!inputs.is_empty()).then_some(())?;
+                Some(OtherConfigured { slot: slot_of(&self.key(&t.id.to_string())?), tab: t.id, name: t.name.clone(), inputs: inputs.clone() })
             })
             .collect();
         self.tabs = snapshot
@@ -5926,9 +5929,9 @@ impl AssemblyView {
                 }
             }
             // (A row stays untinted while the pointer is on its configuration button, as in the current document.)
-            let quiet = d.configured.iter().find(|c| self.ui.insert_cfg_btn_hover == Some(c.slot)).map(|c| format!("ins-other-s-{}", c.tab));
+            let quiet = d.configured.iter().find(|c| self.ui.insert_cfg_btn_hover == Some(c.slot)).map(|c| (format!("ins-other-s-{}", c.tab), format!("ins-other-a-{}", c.tab)));
             let item_row = |id: SharedString, indent: f32, expander: Option<AnyElement>, icon: &'static str, thumb: Option<Arc<RenderImage>>, name: String, cx: &App| {
-                let quiet = quiet.as_deref() == Some(id.as_ref());
+                let quiet = quiet.as_ref().is_some_and(|(s, a)| s == id.as_ref() || a == id.as_ref());
                 let selector = format!("ins-other-row {name}");
                 h_flex()
                     .id(id)
@@ -5950,11 +5953,17 @@ impl AssemblyView {
                 let key = d.key(&t);
                 if is_asm {
                     let (k2, n2) = (key.clone(), name.clone());
+                    let slot = d.slot(&t);
+                    let config = slot.map(|s| self.insert_config_of(s)).unwrap_or_default();
+                    let cfg_button = slot.and_then(|s| self.insert_config_button(s, false, cx));
                     col = col.child(item_row(SharedString::from(format!("ins-other-a-{t}")), 0., None, "sub-assembly", None, name, cx).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                         if let Some(k) = k2.clone() {
-                            this.insert_external_assembly(k, n2.clone(), cx);
+                            this.insert_external_assembly(k, config.clone(), n2.clone(), cx);
                         }
-                    })));
+                    })).children(cfg_button.map(|b| h_flex().flex_none().pr_1().child(b))));
+                    if let Some(el) = slot.and_then(|s| self.render_insert_config(s, cx)) {
+                        col = col.child(div().pl(noshape_ui::spaced(50.)).pr_2().child(el));
+                    }
                     continue;
                 }
                 let open = !d.collapsed.contains(&t);
@@ -6299,7 +6308,7 @@ impl AssemblyView {
                     .child(crate::assets::icon(&icon_path("legend-release"), 20., cx))
                     .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                         if r.assembly {
-                            this.insert_external_assembly(key.clone(), r.name.clone(), cx);
+                            this.insert_external_assembly(key.clone(), ConfigValues::default(), r.name.clone(), cx);
                         } else {
                             this.insert_external(key.clone(), r.part.clone(), ConfigValues::default(), r.name.clone(), cx);
                         }
@@ -6355,15 +6364,15 @@ impl AssemblyView {
     /// Insert › Other documents › Assemblies: the other document's Assembly
     /// as one subassembly instance, pinned to the chosen version (it lists
     /// in the Reference manager like the other document's parts).
-    fn insert_external_assembly(&mut self, key: String, name: String, cx: &mut Context<Self>) {
-        if self.pick_replacement(InstanceSource::External { key: key.clone(), body: None, config: ConfigValues::default() }, name.clone(), cx) {
+    fn insert_external_assembly(&mut self, key: String, config: ConfigValues, name: String, cx: &mut Context<Self>) {
+        if self.pick_replacement(InstanceSource::External { key: key.clone(), body: None, config: config.clone() }, name.clone(), cx) {
             return;
         }
         self.gather_picked(cx);
         let id = self.edit_insert(&format!("Insert : {name} (other document)"), cx, |a| {
             let id = InstanceId(a.next_id());
             let n = a.next_instance_name(&name);
-            a.instances.push(Instance::new(id, n, InstanceSource::External { key: key.clone(), body: None, config: ConfigValues::default() }, Placement::default()));
+            a.instances.push(Instance::new(id, n, InstanceSource::External { key: key.clone(), body: None, config }, Placement::default()));
             id
         });
         if let Some(id) = id {
