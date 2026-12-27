@@ -1652,6 +1652,43 @@ double turns(double x)
   return std::fmod(std::fmod(x, 2 * M_PI) + 2 * M_PI, 2 * M_PI);
 }
 
+// Whether a curve's piece lies on a face's surface within `tol`: a plane, cylinder, cone or flat free-form one.
+bool on_elementary(const TopoDS_Face& f, const Geom_Curve& c, double t0, double t1, double tol)
+{
+  const BRepAdaptor_Surface s(f, false);
+  gp_Pln                    flat;
+  if (s.GetType() == GeomAbs_Plane)
+    flat = s.Plane();
+  else if (s.GetType() != GeomAbs_Cylinder && s.GetType() != GeomAbs_Cone)
+  {
+    const GeomLib_IsPlanarSurface planar(BRep_Tool::Surface(f), tol);
+    if (!planar.IsPlanar())
+      return false;
+    flat = planar.Plan();
+  }
+  for (int k = 0; k <= 32; ++k)
+  {
+    const gp_Pnt p = c.Value(t0 + (t1 - t0) * k / 32);
+    double       u = 0, v = 0, d = 0;
+    switch (s.GetType())
+    {
+      case GeomAbs_Cylinder:
+        ElSLib::Parameters(s.Cylinder(), p, u, v);
+        d = ElSLib::Value(u, v, s.Cylinder()).Distance(p);
+        break;
+      case GeomAbs_Cone:
+        ElSLib::Parameters(s.Cone(), p, u, v);
+        d = ElSLib::Value(u, v, s.Cone()).Distance(p);
+        break;
+      default:
+        d = flat.Distance(p);
+    }
+    if (d > tol)
+      return false;
+  }
+  return true;
+}
+
 const char* ellipse_edge(const BrepResult& r, const std::vector<const OcShape*>& srcs, size_t i, const gp_Pnt& p0,
                          const gp_Pnt& p1, bool closed, double tol, Sections& sections, EllEdge& out)
 {
@@ -1842,11 +1879,7 @@ const char* ellipse_edge(const BrepResult& r, const std::vector<const OcShape*>&
   // 6.3e-4 rad on 0.2 mm rounds). Ours then, its curves on the faces projected.
   const double minor = r.ellipse_minor[i];
   const gp_Dir xd(cv[7], cv[8], cv[9]);
-  for (const IntTools_Curve& ic : it->second)
-  {
-    const occ::handle<Geom_Circle> ci = occ::down_cast<Geom_Circle>(basis_of(ic.Curve()));
-    if (ci.IsNull() || ci->Circ().Location().Distance(ctr) > tol || std::abs(ci->Radius() - minor) > tol)
-      continue;
+  auto ours = [&](double curve_tol) {
     const occ::handle<Geom_Ellipse> el = new Geom_Ellipse(gp_Elips(gp_Ax2(ctr, n, xd), cv[10], minor));
     const double t0 = ElCLib::Parameter(el->Elips(), p0);
     double       d  = turns(ElCLib::Parameter(el->Elips(), p1) - t0);
@@ -1858,9 +1891,21 @@ const char* ellipse_edge(const BrepResult& r, const std::vector<const OcShape*>&
     out.t0      = t0;
     out.t1      = t0 + d;
     out.own     = true;
-    out.tol     = std::max({ic.Tolerance(), BRep_Tool::Tolerance(fa), BRep_Tool::Tolerance(fb)});
+    out.tol     = std::max({curve_tol, BRep_Tool::Tolerance(fa), BRep_Tool::Tolerance(fb)});
+  };
+  for (const IntTools_Curve& ic : it->second)
+  {
+    const occ::handle<Geom_Circle> ci = occ::down_cast<Geom_Circle>(basis_of(ic.Curve()));
+    if (ci.IsNull() || ci->Circ().Location().Distance(ctr) > tol || std::abs(ci->Radius() - minor) > tol)
+      continue;
+    ours(ic.Tolerance());
     return nullptr;
   }
+  // OCCT has no such ellipse (none found between the faces, or approximated): ours, where it lies on both surfaces.
+  ours(0);
+  if (on_elementary(fa, *out.curve, out.t0, out.t1, tol) && on_elementary(fb, *out.curve, out.t0, out.t1, tol))
+    return nullptr;
+  out = EllEdge();
   return "an ellipse unlike OCCT's sections";
 }
 
@@ -7541,31 +7586,42 @@ static rust::String occt_sections(uint32_t a_arg, uint32_t a_face, uint32_t b_ar
       continue;
     const double first = c->FirstParameter(), last = c->LastParameter();
     occ::handle<Geom_BSplineCurve> bs = occ::down_cast<Geom_BSplineCurve>(basis_of(c));
-    if (bs.IsNull() && !occ::down_cast<Geom_Conic>(basis_of(c)).IsNull())
+    if (bs.IsNull() && occ::down_cast<Geom_Line>(basis_of(c)).IsNull())
     {
       // A circle or ellipse (a torus's section by a plane): for the Boolean's geometry a cubic through 65 of its
-      // points at its own parameters (within ~1e-10 of it); the edge is built on the conic itself.
-      const int                         n = 64;
-      occ::handle<NCollection_HArray1<gp_Pnt>> pts = new NCollection_HArray1<gp_Pnt>(1, n + 1);
-      occ::handle<NCollection_HArray1<double>> prm = new NCollection_HArray1<double>(1, n + 1);
-      for (int k = 0; k <= n; ++k)
+      // points at its own parameters (within ~1e-10 of it); the edge is built on the curve itself. Any other (a line of
+      // an offset face along one parameter): through as many as keep the cubic on it.
+      const bool conic = !occ::down_cast<Geom_Conic>(basis_of(c)).IsNull();
+      for (int n = 64; bs.IsNull() && n <= (conic ? 64 : 1024); n *= 2)
       {
-        const double t = first + (last - first) * k / n;
-        pts->SetValue(k + 1, c->Value(t));
-        prm->SetValue(k + 1, t);
+        occ::handle<NCollection_HArray1<gp_Pnt>> pts = new NCollection_HArray1<gp_Pnt>(1, n + 1);
+        occ::handle<NCollection_HArray1<double>> prm = new NCollection_HArray1<double>(1, n + 1);
+        for (int k = 0; k <= n; ++k)
+        {
+          const double t = first + (last - first) * k / n;
+          pts->SetValue(k + 1, c->Value(t));
+          prm->SetValue(k + 1, t);
+        }
+        GeomAPI_Interpolate fit(pts, prm, false, 1e-12);
+        fit.Perform();
+        if (!fit.IsDone())
+          break;
+        double off = 0;
+        for (int k = 0; !conic && k < n; ++k)
+        {
+          const double t = first + (last - first) * (k + 0.5) / n;
+          off            = std::max(off, fit.Curve()->Value(t).Distance(c->Value(t)));
+        }
+        if (off <= 1e-8)
+          bs = fit.Curve();
       }
-      GeomAPI_Interpolate fit(pts, prm, false, 1e-12);
-      fit.Perform();
-      if (!fit.IsDone())
+      if (bs.IsNull())
         return rust::String("a section OCCT makes as a conic");
-      bs = fit.Curve();
     }
     if (bs.IsNull())
     {
       // A line as a degree 1 B-spline over its range (the same parameters).
       const occ::handle<Geom_Line> l = occ::down_cast<Geom_Line>(basis_of(c));
-      if (l.IsNull())
-        return rust::String("a section OCCT makes as a conic");
       NCollection_Array1<gp_Pnt> poles(1, 2);
       poles(1) = l->Value(first);
       poles(2) = l->Value(last);
