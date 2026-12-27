@@ -58,6 +58,12 @@ copy; the small `.fs` cases are synthetic and may be typed into live). "main" = 
   Plate 40 x 40 x 10, boss R8 at (9, 20), r 3: live 10 faces, 20 edges, 18509.8110 mm³, ours 11, 23, 18509.731. Free-form part, r 3: live 7, 9, +86.304 mm³ (rounds 313.5252 and 65.1861 mm²); main gives the same body with overflow on and off, and the fix for overflow ON will make OFF an Error on that part.
 - [ ] P2 **FILLET-KNIFEHANDLE-CONIC-SLIVERS (core)** (main; core 12-27 06:08) c2-surf-workshop-knifehandle's Fillet 1 (conic, a lofted handle's rim) has 6 faces and 14 edges here, three of them slivers (0.2129, 0.0414, 0.0381 mm²), in 17.3 s on vibe; live has 6 faces and 10 edges, the round in 4 patches, no slivers.
   Cut at the loft's seam (blend_direct.cpp `at_the_seam`) our round comes out in 3 clean faces in about 2 s, but takes off 155.1 mm³ by our quick volume where main's takes off 120.8 and live 166.92. Which of our two bodies is nearer isn't proven, so the seam cut stays off for rounds that remove material.
+- [ ] P0 **FS-SPLIT-SLIT-FAILS-A-SAVED-MODEL (skasm; for 0.4.119, blocks the 17:00 release of 12-27)** (since 570b114464 in cd934f02dd, not in 0.4.118)
+  opSplitPart fails when its sheet ends inside the body, as live. The user's goggles model has such a cut ("Goggles shells", the seam, 74 of 201
+  points of its border inside the block) and the next cut finishes the slit: on main it fails and 13 later features with it. The slit stays now and
+  SPLIT_FAILED is the operation's info; a feature that catches the error still gets it, as live. Case: a_second_split_finishes_the_first_ones_slit.
+- [ ] P1 **FS-LONG-LINES-SLOW (skasm; for 0.4.119)** a Feature Studio with very long lines (the goggles model's 8.7 MB of data) takes minutes to edit or
+  commit: the lexer counted every token's column from its line's start (98% of the time). Counted on from the last token now.
 - [ ] P1 **CUSTOM-FEATURE-60-S-LIMIT (skasm)** (0.4.117 and 0.4.118; the user's goggles model, qa 12-27) "Goggles shells" needs 82 s of work; one custom
   feature has 60 s by the clock (custom/run.rs:25), so on a busy machine it ends in "Regeneration timed out" and 11 later features fail with it.
   The same document must give the same result on every machine: the limit counts work, not the clock, and only stops what doesn't end; live's
