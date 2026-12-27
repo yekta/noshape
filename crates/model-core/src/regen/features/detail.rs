@@ -1399,6 +1399,10 @@ fn fillet_in(ev: &mut EvalCtx, how: FilletTry, did: &mut FilletDid) -> FResult<(
         if ev.bool("allowEdgeOverflow") && super::blend_section::face_rim_overflow_blend(ev, bi, &edges, &sizes, super::blend_section::RimBlend::Round).unwrap_or(false) {
             continue;
         }
+        // Concave loops whose round runs past a sharp edge of a face, overflow on: trimmed by the face past it, as live's.
+        if ev.bool("allowEdgeOverflow") && !width && special.is_none() && radii.len() == 1 && matches!(super::blend_section::foot_overflow_blend(ev, bi, &edges, radius), Ok(true)) {
+            continue;
+        }
         // Boss rims whose wall is shorter than the round, overflow off: the ball rolls over the wall's far edge.
         if !ev.bool("allowEdgeOverflow") && super::blend_section::cliff_rim_blend(ev, bi, &edges, &radii)? {
             continue;

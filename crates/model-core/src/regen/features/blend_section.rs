@@ -3294,6 +3294,137 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
     Ok(())
 }
 
+/// The round of closed concave edges that runs past a sharp edge of a face it rests on, Allow edge overflow on: as
+/// Onshape's, the face past that edge, carried on in its own surface, trims the round (live overedge-1227: a boss's foot
+/// 1 mm from a plate's side). `Ok(false)`, nothing done, where the round stays on its faces.
+pub fn foot_overflow_blend(ev: &mut EvalCtx, bi: usize, edges: &[usize], r: f64) -> FResult<bool> {
+    use super::sheetmetal_util::{body_named, bool_named_with};
+    let body = ev.ctx.bodies[bi].clone();
+    let shape = &body.shape;
+    if shape.count(ShapeType::Solid) != 1 {
+        return Ok(false);
+    }
+    let scale = shape.bounding_box(false)?.diagonal().max(1e-9);
+    let tol = scale * 1e-7;
+    let chain = chain_from(shape, edges, false, None)?;
+    if !chain.iter().all(|c| chain.iter().filter(|o| (o.start - c.end).length() < tol).count() == 1) {
+        return Ok(false);
+    }
+    let (ef, faces, all) = (shape.edge_faces()?, shape.faces(), shape.edges());
+    let rounded: Vec<usize> = chain.iter().map(|c| c.index).collect();
+    let concave = |e: usize| super::cusp_blend::convexity(shape, &faces, &ef[e], &all[e], scale * 1e-5) == Some(false);
+    if rounded.iter().any(|&e| ef[e].len() != 2) || !rounded.iter().all(|&e| concave(e)) {
+        return Ok(false);
+    }
+    let supports: Vec<u32> = rounded.iter().flat_map(|&e| ef[e].iter().copied()).collect();
+    // The sharp edges within the round's reach, with the points of each that are.
+    let foot = k::compound(&chain.iter().map(|c| c.shape.clone()).collect::<Vec<_>>())?;
+    let mut far: Vec<(usize, Vec<DVec3>)> = Vec::new();
+    for (e, fs) in ef.iter().enumerate() {
+        let [a, b] = fs[..] else { continue };
+        if rounded.contains(&e) || supports.contains(&a) == supports.contains(&b) {
+            continue;
+        }
+        if k::distance(&all[e], &foot)?.distance >= 2.0 * r || super::cusp_blend::convexity(shape, &faces, fs, &all[e], scale * 1e-5) != Some(true) {
+            continue;
+        }
+        let info = all[e].edge_info()?;
+        const N: usize = 64;
+        let points = (0..=N).map(|i| all[e].point_at(info.first_param + (info.last_param - info.first_param) * i as f64 / N as f64)).collect::<Result<Vec<_>, _>>()?;
+        far.push((if supports.contains(&a) { b } else { a } as usize, points));
+    }
+    if far.is_empty() {
+        return Ok(false);
+    }
+    let (tools, _, of) = with_concave_balls(|| ball_tools(shape, &chain, &ef, &faces, ([r; 2], Section::Circular, false, false), scale, None))?;
+    let within = |t: &Shape, q: DVec3, tol: f64| k::make_vertex(q).and_then(|v| k::distance(&v, t)).is_ok_and(|d| d.distance <= tol);
+    let near = 1e-3 * r;
+    let mut walls = Vec::new();
+    let mut over: Vec<(usize, DVec3)> = Vec::new();
+    for (f, points) in &far {
+        let inside: Vec<DVec3> = points.iter().copied().filter(|q| tools.iter().any(|t| within(t, *q, near))).collect();
+        if inside.is_empty() {
+            continue;
+        }
+        let w = walls.len();
+        over.extend(inside.iter().map(|q| (w, *q)));
+        walls.push(match faces[*f].face_surface()? {
+            k::Surface::BSpline { .. } => {
+                let mut reach = inside.clone();
+                for t in &tools {
+                    for e in t.edges() {
+                        let i = e.edge_info()?;
+                        reach.extend((0..=16).filter_map(|j| e.point_at(i.first_param + (i.last_param - i.first_param) * j as f64 / 16.0).ok()).filter(|q| inside.iter().any(|p| (*q - *p).length() < 2.0 * r)));
+                    }
+                }
+                k::extend_face_part_over(&faces[*f], &reach, r)?
+            }
+            _ => k::extend_face(&faces[*f], 4.0 * r)?,
+        });
+    }
+    if walls.is_empty() {
+        return Ok(false);
+    }
+    let debug = std::env::var_os("NOSHAPE_BLEND_DEBUG").is_some();
+    // How far a piece's points reach out of a wall, at most (negative: into the part).
+    let side = |p: &Shape, w: &Shape| -> f64 {
+        let mut far = 0.0f64;
+        for e in p.edges() {
+            let Ok(i) = e.edge_info() else { continue };
+            for j in 0..=8 {
+                let Ok(q) = e.point_at(i.first_param + (i.last_param - i.first_param) * j as f64 / 8.0) else { continue };
+                let Ok(d) = w.project_point(q).and_then(|pr| Ok((q - pr.point).dot(w.normal_at_point(q)?.normalize()))) else { continue };
+                if d.abs() > far.abs() {
+                    far = d;
+                }
+            }
+        }
+        far
+    };
+    let feature = ev.feature;
+    let mut adds = Vec::new();
+    let mut cut_off = 0.0;
+    for (tool, &(ci, ..)) in tools.iter().zip(&of) {
+        let generated = Arc::new(TopoName::face(feature, Role::Generated(body.edges[chain[ci].index].clone())));
+        for piece in k::split(std::slice::from_ref(tool), &walls, &k::BooleanOptions::default())?.shape.solids() {
+            let hangs = over.iter().any(|(w, q)| within(&piece, *q, near) && side(&piece, &walls[*w]) > 0.0);
+            let volume = piece.volume()?.abs();
+            if debug {
+                eprintln!("foot overflow: a piece of {:.6} mm3, {}", volume * 1e9, if hangs { "cut off" } else { "kept" });
+            }
+            if hangs {
+                cut_off += volume;
+                continue;
+            }
+            let names = vec![generated.clone(); piece.faces().len()];
+            adds.push(NamedShape::new(piece, names));
+        }
+    }
+    if cut_off < 1e-6 * r.powi(3) || adds.is_empty() {
+        return Ok(false);
+    }
+    let added: f64 = adds.iter().map(|t| t.shape.volume().unwrap_or(0.0).abs()).sum();
+    let named = body_named(&body);
+    let (s, n) = bool_named_with(ev, k::BooleanOp::Fuse, &named, &adds, &k::BooleanOptions { tools_touch: true, takes_open: true, ..Default::default() })?;
+    if debug {
+        eprintln!("foot overflow: fused: {} open edges, {} solids, {:+.6} mm3 for {:.6}", s.open_edges()?, s.count(ShapeType::Solid), (s.volume()? - shape.volume()?) * 1e9, added * 1e9);
+    }
+    if s.open_edges()? > 0 || s.count(ShapeType::Solid) != 1 {
+        return Err(fail("a foot's round past an edge left the part open"));
+    }
+    let grown = s.volume()? - shape.volume()?;
+    if (grown - added).abs() > 0.05 * added {
+        return Err(fail("a foot's round past an edge was lost"));
+    }
+    let un = k::unify_same_domain(&s)?;
+    let names = ev.name_result(&[&crate::regen::eval::names_for(&s, n)], &un.history, &un.shape, &BTreeMap::new(), None);
+    if !un.shape.is_valid() || un.shape.count(ShapeType::Solid) != 1 {
+        return Err(fail("a foot's round past an edge isn't one valid solid"));
+    }
+    ev.replace_body(bi, un.shape, names);
+    Ok(true)
+}
+
 /// Whether an edge of `shape` still runs through the middle of one of `edges`, rounded in it from `before`. (As many as
 /// before: a composite's other part has its own edge there where the two touch.)
 pub(super) fn left_sharp(before: &Shape, shape: &Shape, edges: &[Shape]) -> bool {

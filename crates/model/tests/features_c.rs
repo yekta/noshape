@@ -6356,6 +6356,42 @@ fn a_round_along_a_tube_its_transition_and_a_free_form_wall_goes_round_the_nose(
     assert!((357.0..360.1).contains(&added), "{added}");
 }
 
+/// A boss's foot 1 mm from a plate's side, R3 round it (live overedge-1227): with Allow edge overflow the side, carried on
+/// up in its own plane, trims the round; without it the side stays and the round rolls over the plate's edge.
+#[test]
+fn a_foots_round_past_a_plates_edge_is_trimmed_by_its_side() {
+    use noshape_kernel as k;
+    let plate = k::make_box_corners(DVec3::new(0.0, 0.0, -10.0) * 1e-3, DVec3::new(40.0, 40.0, 0.0) * 1e-3).unwrap();
+    let axis = k::Plane::new(DVec3::new(9.0, 20.0, 0.0) * 1e-3, DVec3::Z, DVec3::X);
+    let part = k::fuse(&plate, &k::make_cylinder(&axis, mm(8.0), mm(12.0), 2.0 * PI).unwrap()).unwrap().shape;
+    let brep = String::from_utf8(part.to_brep_bytes().unwrap()).unwrap();
+    for (overflow, volume, side) in [(true, 18515.2532, 404.8248), (false, 18509.8110, 400.0)] {
+        let brep = brep.clone();
+        let mut s = Studio::new();
+        s.add("importForeign", move |p| p.set("blobData", ParamValue::Text(brep)));
+        let r = s.ok();
+        let b = &r.context.bodies[0];
+        let foot = b.shape.edges().iter().position(|e| e.bounding_box(true).is_ok_and(|x| x.max.z.abs() < 1e-6 && x.min.z.abs() < 1e-6 && (x.max.x - x.min.x - mm(16.0)).abs() < 1e-5)).unwrap();
+        let pick = Reference::Edge((*b.edges[foot]).clone());
+        s.add("fillet", move |p| {
+            p.set("entities", ParamValue::Query(vec![pick]));
+            p.set("radius", expr("3 mm"));
+            p.set("allowEdgeOverflow", ParamValue::Bool(overflow));
+        });
+        let r = s.ok();
+        let shape = &r.context.bodies[0].shape;
+        assert!(shape.is_valid() && shape.open_edges().unwrap() == 0);
+        let v = shape.volume().unwrap() * 1e9;
+        assert!((v - volume).abs() < 0.1, "overflow {overflow}: {v} mm3");
+        let at_side = |f: &k::Shape| f.bounding_box(true).is_ok_and(|x| x.max.x < 1e-6);
+        let sides: Vec<f64> = shape.faces().iter().filter(|f| at_side(f)).map(|f| f.area().unwrap() * 1e6).collect();
+        assert!(sides.len() == 1 && (sides[0] - side).abs() < 0.01, "overflow {overflow}: {sides:?}");
+        if overflow {
+            assert_eq!((shape.faces().len(), shape.shown_topology().unwrap().edge_count()), (9, 17));
+        }
+    }
+}
+
 /// A lofted post out of a lofted body's side, its flank nearly level with the body's (149 to 172 degrees along it) and its corners tight:
 /// one closed edge between two free-form faces, R3 round it (FILLET-R3-REFUSED-SINCE-113). The round's tool only touches
 /// both faces, so its fuse wove in and out of them and the fillet was refused.
