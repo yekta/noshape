@@ -844,6 +844,7 @@ pub(crate) mod ffi {
         fn set_budget_scope(flag: usize) -> usize;
         /// Which way this thread's last op_boolean went (BOOLEAN-SPEEDUP corpus).
         fn last_boolean_path() -> String;
+        fn last_union_unlike() -> Vec<f64>;
         /// Which way this thread's last op_unify went: "known", "scoped", "whole".
         fn last_unify_path() -> String;
         /// Which way this thread's last op_shell_solid built its shell: "regions", "offset", "slabs".
