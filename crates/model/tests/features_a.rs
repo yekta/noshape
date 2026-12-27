@@ -2562,6 +2562,67 @@ fn feature_pattern_of_a_boolean_subtraction() {
     assert!(near(removed, 3.0 * pocket, 1e-3), "{removed}");
 }
 
+/// A rib or a groove all round a post (or a rib all round a bore), with its foot rounded, patterned: each copy adds or
+/// removes as much as the first, with Reapply features or without (a rib's copies came without their rounds, a groove's
+/// not at all).
+#[test]
+fn a_rib_or_a_groove_all_round_patterns_with_its_rounds() {
+    let outline = |sk: &mut noshape_sketch::Sketch, w: f64, h: f64, r: f64| {
+        let (x, y) = (w / 2.0, h / 2.0);
+        let ends = [(r - x, -y), (x - r, -y), (x, r - y), (x, y - r), (x - r, y), (r - x, y), (-x, y - r), (-x, r - y)].map(|p| DVec2::new(p.0, p.1) * 1e-3);
+        let centers = [(x - r, r - y), (x - r, y - r), (r - x, y - r), (r - x, r - y)].map(|p| DVec2::new(p.0, p.1) * 1e-3);
+        for i in 0..4 {
+            sk.add_line(ends[2 * i], ends[2 * i + 1]);
+            sk.add_arc(centers[i], ends[2 * i + 1], ends[(2 * i + 2) % 8]);
+        }
+    };
+    // The post's outline (or the bore's, in a round shaft), the ring's other one, the ring's foot on the front.
+    let post = (40.0, 16.0, 2.5);
+    for (op, ring, foot, bored) in [("ADD", (41.4, 17.4, 3.2), 8.0, false), ("REMOVE", (38.6, 14.6, 1.8), 7.3, false), ("ADD", (38.6, 14.6, 1.8), 8.0, true)] {
+        for reapply in [true, false] {
+            let mut t = T::new();
+            let mut sk = noshape_sketch::Sketch::new();
+            outline(&mut sk, post.0, post.1, post.2);
+            if bored {
+                sk.add_circle(DVec2::ZERO, 30e-3);
+            }
+            let id = t.sketch(Reference::Plane(DatumPlane::Top), sk);
+            let body = t.regions(id).remove(0);
+            t.extrude(body, "40 mm", "NEW");
+            let plain = t.ok().context.bodies[0].shape.volume().unwrap();
+            let level = t.add("cPlane", &[("entities", q(vec![Reference::Plane(DatumPlane::Top)])), ("offset", e("5 mm"))]);
+            let mut sk = noshape_sketch::Sketch::new();
+            outline(&mut sk, post.0, post.1, post.2);
+            outline(&mut sk, ring.0, ring.1, ring.2);
+            let id = t.sketch(Reference::FeaturePlane(level), sk);
+            let region = t.regions(id).pop().unwrap();
+            let ring = t.extrude(region, "1.6 mm", op);
+            let one = t.ok().context.bodies[0].shape.volume().unwrap() - plain;
+            assert!((one * 1e9).abs() > 50.0 && (one * 1e9).abs() < 200.0 && (one > 0.0) == (op == "ADD"), "{op}, bored {bored}: the ring {}", one * 1e9);
+            let feet = [5.0, 6.6].map(|z| edge_near(&t.ok().context.bodies[0], DVec3::new(0.0, -foot, z) * 1e-3));
+            let round = t.add("fillet", &[("entities", q(feet.to_vec())), ("radius", e("0.4 mm")), ("tangentPropagation", b(true)), ("allowEdgeOverflow", b(true))]);
+            let first = t.ok().context.bodies[0].shape.volume().unwrap() - plain;
+            let copied = [ring, round].map(Reference::Feature).to_vec();
+            t.add(
+                "linearPattern",
+                &[
+                    ("patternType", en("FEATURE")),
+                    ("instanceFunction", q(copied)),
+                    ("directionOne", q(vec![Reference::Plane(DatumPlane::Top)])),
+                    ("distance", e("5 mm")),
+                    ("instanceCount", e("5")),
+                    ("fullFeaturePattern", b(reapply)),
+                ],
+            );
+            let r = t.ok();
+            let all = r.context.bodies[0].shape.volume().unwrap() - plain;
+            assert_eq!(r.context.bodies.len(), 1);
+            assert!(r.context.bodies[0].shape.is_valid());
+            assert!((all - 5.0 * first).abs() < 1e-4 * first.abs(), "{op}, bored {bored}, reapply {reapply}: {} mm3 for five of {}", all * 1e9, first * 1e9);
+        }
+    }
+}
+
 #[test]
 fn pattern_instance_references_survive_upstream_edit() {
     let mut t = T::new();
