@@ -2385,6 +2385,71 @@ fn the_mate_toolbar_stands_by_the_second_pick_and_its_grip_moves_it(cx: &mut Tes
     assert!(cx.update(|cx| view.read(cx).mate.is_none() && view.read(cx).result.mates.is_empty()), "Escape twice cancels the mate");
 }
 
+/// A list row whose right-click menu is open keeps its fill and what it lights in the view, wherever the pointer goes,
+/// until the menu closes (live and v0.4.118): the Origin, an instance, a mate and a mate connector.
+#[gpui::test]
+fn an_open_row_menu_keeps_what_its_row_lights(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    let path = document(cx, "menu-row-lit", |ctx| {
+        call(ctx, "assembly_insert", json!({ "source": "Part Studio 1", "part": "Part 1" }));
+        call(ctx, "assembly_insert", json!({ "source": "Part Studio 1", "part": "Part 2" }));
+        let top = |ctx: &mut Ctx, i: &str| call(ctx, "assembly_entities", json!({ "instance": i, "kind": "faces", "normal": [0, 0, 1] }))["faces"][0]["id"].clone();
+        let (a, b) = (top(ctx, "Part 1 <1>"), top(ctx, "Part 2 <1>"));
+        call(ctx, "assembly_mate", json!({ "type": "fastened", "a": { "instance": "Part 1 <1>", "entity": a }, "b": { "instance": "Part 2 <1>", "entity": b }, "offset": { "x": "70 mm" } }));
+        call(ctx, "assembly_mate_connector", json!({ "on": { "instance": "Part 1 <1>", "entity": a, "inference": "center" } }));
+    });
+    let (window, view) = open_from_top(cx, &path, 2);
+    let (mate, connector) = cx.update(|cx| {
+        let asm = view.read(cx).assembly(cx).unwrap();
+        (asm.mates[0].name.clone(), asm.connectors[0].name.clone())
+    });
+    let rows = ["asm-origin-row".to_string(), "inst-row Part 2 <1>".into(), format!("mate-row {mate}"), format!("amc-row {connector}")];
+    // (The Origin lit, the instance lit, a mate or connector lit, any part outlined in the view.)
+    let lit = |cx: &mut TestAppContext| {
+        settle(cx, window, &view);
+        cx.executor().advance_clock(std::time::Duration::from_millis(400));
+        settle(cx, window, &view);
+        cx.update(|cx| {
+            let v = view.read(cx);
+            (v.origin_lit(), v.lit_instance().is_some(), v.lit_mate().is_some(), v.viewport.read(cx).scene().hover_outline)
+        })
+    };
+    // (Empty graphics, the bottom left corner.)
+    let away = cx.update(|cx| {
+        let vp = view.read(cx).viewport.read(cx);
+        vp.origin() + gpui_kit::point(px(15.), px(vp.size().y as f32 - 15.))
+    });
+    let mut wrong = Vec::new();
+    for (k, row) in rows.iter().enumerate() {
+        let id: &'static str = Box::leak(row.clone().into_boxed_str());
+        let mut v = gpui_kit::VisualTestContext::from_window(window, cx);
+        let b = v.debug_bounds(id).unwrap_or_else(|| panic!("{id} drawn"));
+        let at = gpui_kit::point(b.left() + px(60.), b.center().y);
+        v.simulate_mouse_move(at, None, Modifiers::default());
+        v.simulate_mouse_down(at, MouseButton::Right, Modifiers::default());
+        v.simulate_mouse_up(at, MouseButton::Right, Modifiers::default());
+        v.simulate_mouse_move(away, None, Modifiers::default());
+        let got = lit(cx);
+        assert!(cx.update(|cx| crate::os_menu::is_open(cx)), "{row}: its menu");
+        // (A connector's row lights its own triad, and outlines no second part's.)
+        if (got.0, got.1, got.2) != (k == 0, k == 1, k >= 2) || ((k == 1 || k == 2) && !got.3) {
+            wrong.push(format!("{row}: with its menu open {got:?}"));
+        }
+        let mut v = gpui_kit::VisualTestContext::from_window(window, cx);
+        if k % 2 == 0 {
+            v.simulate_keystrokes("escape");
+        } else {
+            v.simulate_click(away, Modifiers::default());
+        }
+        let got = lit(cx);
+        assert!(!cx.update(|cx| crate::os_menu::is_open(cx)), "{row}: its menu closed");
+        if got != (false, false, false, false) {
+            wrong.push(format!("{row}: its menu closed {got:?}"));
+        }
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
 /// Live reach-1118 (feel 3D): a mate connector lights 22–23 px across and 14–15 px down from its origin on a top
 /// face's centre in the isometric view, 22 across and 16–21 down on a vertex, and wins over the vertex throughout.
 #[gpui::test]

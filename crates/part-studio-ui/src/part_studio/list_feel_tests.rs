@@ -2947,6 +2947,75 @@ fn a_right_clicks_menu_and_the_camera_menu_choose_nothing_by_key(cx: &mut TestAp
     assert_eq!(wrong, Vec::<String>::new());
 }
 
+/// A row whose right-click menu is open keeps its fill and what it lights in the view, wherever the pointer goes, until
+/// the menu closes (live and v0.4.118; the layer behind the menu ends the row's own hover).
+#[gpui_kit::test]
+fn an_open_row_menu_keeps_what_its_row_lights(cx: &mut TestAppContext) {
+    let l = studio(cx, "fl-menu-row-lit", 1.);
+    let (sketch, part) = cx.update(|cx| {
+        l.view.update(cx, |v, cx| {
+            let sketch = v.studio(cx).unwrap().features.iter().find(|f| f.name == "Sketch 1").unwrap().id;
+            v.set_visibility(&[Reference::Sketch(sketch)], true, cx);
+            (sketch, v.display.bodies[2].id.clone())
+        })
+    });
+    wait_until(cx, l.window, |cx| {
+        let v = l.view.read(cx);
+        !v.ui_busy() && v.display.sketches.iter().any(|s| s.feature == sketch && s.hidden)
+    });
+    let part_row = format!("part-row-{part}");
+    let plane = |p| Some(Reference::Plane(p));
+    let rows: [(&str, Option<Reference>); 5] = [
+        // Upwards: a menu covers the rows below its own.
+        ("feature:Front", plane(noshape_model::reference::DatumPlane::Front)),
+        ("feature:Top", plane(noshape_model::reference::DatumPlane::Top)),
+        ("feature:Origin", Some(Reference::Origin)),
+        (part_row.as_str(), Some(Reference::Body(part.clone()))),
+        // The hidden sketch: drawn for as long as its row is lit.
+        ("feature:Sketch 1", None),
+    ];
+    let lit = |cx: &mut TestAppContext| -> Vec<&str> {
+        cx.executor().advance_clock(std::time::Duration::from_millis(150));
+        draw(cx, l.window);
+        cx.update(|cx| {
+            let v = l.view.read(cx);
+            let hover = v.highlighted_hover(cx);
+            let on = |r: &Option<Reference>| match r {
+                Some(r) => hover.contains(r) && v.ui.menu_ref.as_ref() == Some(r),
+                None => v.sketches_shown_for_now().contains(&sketch) && v.row_hover_filled(sketch, cx),
+            };
+            rows.iter().filter(|(_, r)| on(r)).map(|(n, _)| *n).collect()
+        })
+    };
+    let away = l.canvas(cx);
+    let mut wrong = Vec::new();
+    for (row, _) in &rows {
+        // Each right click but the first closes the menu before it: that row goes dark, this one lights.
+        l.right_click(cx, row);
+        assert!(cx.update(|cx| crate::os_menu::is_open(cx)), "{row}: its menu");
+        l.event(cx, MouseMoveEvent { position: away, pressed_button: None, modifiers: NONE });
+        let got = lit(cx);
+        if got != [*row] {
+            wrong.push(format!("{row}: lit with its menu open {got:?}"));
+        }
+    }
+    for way in ["Escape", "a click beside it"] {
+        match way {
+            "Escape" => l.keys(cx, "escape"),
+            _ => {
+                l.right_click(cx, "feature:Top");
+                l.press(cx, away, MouseButton::Left, NONE, 1);
+            }
+        }
+        let left = lit(cx);
+        let hover = cx.update(|cx| l.view.read(cx).highlighted_hover(cx));
+        if !left.is_empty() || !hover.is_empty() || cx.update(|cx| crate::os_menu::is_open(cx)) {
+            wrong.push(format!("the menu closed by {way}: {left:?} {hover:?} still lit"));
+        }
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
 /// Behind an open right-click menu nothing lights (live hm1227-menubehind: a feature's row, a part's row, a button), a
 /// click there only closes the menu, and a right click on another row opens that row's menu.
 #[gpui_kit::test]

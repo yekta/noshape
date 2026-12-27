@@ -20,7 +20,7 @@ impl PartStudioView {
         if selection.contains(r) {
             return ConnectorLook::Selected;
         }
-        let row = matches!(r, Reference::MateConnector { feature, .. } if self.ui.list_hover == Some(*feature));
+        let row = matches!(r, Reference::MateConnector { feature, .. } if self.lit_feature_row() == Some(*feature));
         if row || self.hover.as_ref() == Some(r) { ConnectorLook::Hovered } else { ConnectorLook::Rest }
     }
 

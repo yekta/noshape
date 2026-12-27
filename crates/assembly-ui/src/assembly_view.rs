@@ -1676,10 +1676,10 @@ impl AssemblyView {
         }
         // A relation dialog's mates as shown ones: their instances lit, their triads (live wf25 step 28, Gear 1).
         let relation_mates = self.relation.as_ref().map(|r| [r.a, r.b]).unwrap_or_default();
-        for mid in [shown_mate, self.list_hover_mate].into_iter().chain(relation_mates).flatten() {
+        for mid in [shown_mate, self.lit_mate()].into_iter().chain(relation_mates).flatten() {
             // A hovered mate row outlines its parts, as an instance row (live errors-1123 mates *-vp: faces plain, edges
             // #ffc685; behaviours "Hovering a mate row also outlines its mated parts orange").
-            if Some(mid) == self.list_hover_mate && shown_mate != Some(mid) && !relation_mates.contains(&Some(mid)) {
+            if Some(mid) == self.lit_mate() && shown_mate != Some(mid) && !relation_mates.contains(&Some(mid)) {
                 h.hover_tops.extend(self.mate_instances(mid, cx));
             } else if selected_mate.as_ref().is_none_or(|m| m.id != mid) {
                 h.accent_tops.extend(self.mate_instances(mid, cx));
@@ -1696,12 +1696,15 @@ impl AssemblyView {
         // Shown mates draw their glyphs alone at rest, no connector triads (live2 mate-glyphs 11-17: the triad only
         // once the mate is selected).
         // Instance row hovered in the list: outlined in the graphics area, not tinted (live asm/feel-1117).
-        if let Some(top) = self.ui.list_hover {
+        if let Some(top) = self.lit_instance() {
             h.hover_tops.push(top);
         }
         h.hover_occurrences = self.bom_hovered_occurrences();
         h.selected_occurrences = self.bom_selected_occurrences();
-        h.selected_tops.extend(self.ui.step_hover.iter().copied());
+        h.selected_tops.extend(match &self.ui.menu_row {
+            Some(MenuRow::ExplodeStep(_, _, ids)) => ids.clone(),
+            _ => self.ui.step_hover.clone(),
+        });
         if let Some(m) = &self.ui.measure {
             h.selected_entities.extend(m.iter().cloned());
         }
@@ -1766,7 +1769,7 @@ impl AssemblyView {
             Some((14.0, OriginLook::Picked))
         } else if self.ui.origin_selected {
             Some((14.0, OriginLook::Selected))
-        } else if self.ui.origin_row_hover {
+        } else if self.origin_lit() {
             Some((18.0, OriginLook::Hovered))
         } else {
             viewport_hover.then_some((14.0, OriginLook::Hovered))
@@ -2105,7 +2108,7 @@ impl AssemblyView {
             std::sync::Arc::new(assembly_scene::ScreenTriads { items }) as std::sync::Arc<dyn noshape_render::camera_geometry::CameraGeometry>
         });
         let mut scene = assembly_scene::with_highlights(built, &self.result, &h, self.gpu.uploader());
-        if let Some(top) = self.ui.list_hover {
+        if let Some(top) = self.lit_instance() {
             assembly_scene::outline_hidden(&mut scene, built, &self.result, top, &mut self.outline_meshes, self.gpu.uploader());
         }
         for &top in &self.selected {
@@ -2688,6 +2691,39 @@ impl AssemblyView {
             });
         })
         .detach();
+    }
+
+    /// `row`'s menu opens: the row and what it lights stay lit until the menu closes.
+    pub(super) fn hold_menu_row(&mut self, row: MenuRow, cx: &mut Context<Self>) {
+        self.ui.menu_row = Some(row);
+        self.refresh_scene(false, cx);
+        cx.notify();
+    }
+
+    pub(super) fn menu_on(&self, row: &MenuRow) -> bool {
+        self.ui.menu_row.as_ref() == Some(row)
+    }
+
+    fn origin_lit(&self) -> bool {
+        self.ui.origin_row_hover || self.menu_on(&MenuRow::Origin)
+    }
+
+    /// The instance its row lights: the one whose menu is open, else the one under the pointer.
+    fn lit_instance(&self) -> Option<InstanceId> {
+        match &self.ui.menu_row {
+            Some(MenuRow::Instance(path)) => path.first().copied(),
+            Some(_) => None,
+            None => self.ui.list_hover,
+        }
+    }
+
+    /// The mate, connector or pattern its row lights, as [`Self::lit_instance`].
+    fn lit_mate(&self) -> Option<MateId> {
+        match &self.ui.menu_row {
+            Some(MenuRow::Mate(id)) => Some(*id),
+            Some(_) => None,
+            None => self.list_hover_mate,
+        }
     }
 
     fn light_list_row(&mut self, row: ListRow, lit: bool, cx: &mut Context<Self>) {
@@ -5363,6 +5399,7 @@ impl AssemblyView {
             .text_color(color)
             .when(selected, |d| d.bg(pal.accent_soft))
             .when(!selected && is_top && self.related_instances(cx).contains(&top), related_row)
+            .when(!selected && self.menu_on(&MenuRow::Instance(path.clone())), |d| d.bg(pal.row_hover))
             .when(!selected, |d| d.hover(|d| d.bg(pal.row_hover)))
             .child(
                 div()
@@ -5532,6 +5569,7 @@ impl AssemblyView {
             let p4 = path.clone();
             return row
                 .os_context_menu(move |menu, window, cx| {
+                    view.update(cx, |v, cx| v.hold_menu_row(MenuRow::Instance(p4.clone()), cx));
                     let entries = view.read(cx).nested_instance_menu(p4.clone(), cx);
                     fill_menu(menu, entries, view.clone(), window, cx)
                 })
@@ -5584,6 +5622,7 @@ impl AssemblyView {
         row.os_context_menu(move |menu, window, cx| {
             // Live (audit 1943 (2)): with instances selected, the right-clicked row joins them.
             view.update(cx, |v, cx| {
+                v.hold_menu_row(MenuRow::Instance(vec![top]), cx);
                 if !v.selected.is_empty() && !v.selected.contains(&top) {
                     v.selected.push(top);
                     v.refresh_scene(false, cx);
@@ -5750,6 +5789,7 @@ impl AssemblyView {
             // A selected mate feature's row has the related line too, also a new one's (live assembly/305, feel3-1118 r8,
             // conflict/cf-2, gear/gr-0); an instance's doesn't.
             .when(selected, |d| crate::ui::related_line(d.bg(pal.accent_soft)))
+            .when(!selected && self.menu_on(&MenuRow::Mate(id)), |d| d.bg(pal.row_hover))
             .when(!selected, |d| d.hover(|d| d.bg(pal.row_hover)))
             .child(div().id(SharedString::from(format!("mexp-{}", id.0))).w(px(if flat { 0. } else { 12. })).when(can_expand, |d| {
                 d.child(crate::ui::glyph(if expanded { "expander-down" } else { "expander-right" }, 14., pal.icon_tertiary)).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
@@ -5854,6 +5894,7 @@ impl AssemblyView {
         let view = cx.entity();
         let main = row
             .os_context_menu(move |menu, window, cx| {
+                view.update(cx, |v, cx| v.hold_menu_row(MenuRow::Mate(id), cx));
                 let v = view.read(cx);
                 let many: Vec<MateId> = v.selected_mate.into_iter().flat_map(|s| std::iter::once(s).chain(v.ui.more_mates.iter().copied())).collect();
                 let entries = if many.len() > 1 && many.contains(&id) { v.mates_menu(many, cx) } else { v.mate_menu(id, cx) };
@@ -5931,6 +5972,7 @@ impl AssemblyView {
             .text_size(px(crate::ui::ROW_TEXT))
             .text_color(pal.text)
             .when(all_selected, |d| d.bg(pal.accent_soft))
+            .when(self.menu_on(&MenuRow::Root), |d| d.bg(pal.panel_hover))
             .hover(|d| d.bg(pal.panel_hover))
             // Live (request 1559, cf-6): the error badge (the red ⬇ disc) sits
             // on the icon's lower right, 12 px from 7 px into it (errors-1123
@@ -5968,6 +6010,7 @@ impl AssemblyView {
                 cx.notify();
             }))
             .os_context_menu(move |menu, window, cx| {
+                view.update(cx, |v, cx| v.hold_menu_row(MenuRow::Root, cx));
                 let entries = view.read(cx).assembly_menu(cx);
                 fill_menu(menu, entries, view.clone(), window, cx)
             })
@@ -8647,6 +8690,10 @@ impl Render for AssemblyView {
         }
         if self.panel == Some(SidePanel::Variables) {
             self.sync_var_tables(window, cx);
+        }
+        if self.ui.menu_row.is_some() && !crate::os_menu::is_open(cx) {
+            self.ui.menu_row = None;
+            self.refresh_scene(false, cx);
         }
         let slices = self.slices(cx);
         let list_head = self.render_list_head(cx);
