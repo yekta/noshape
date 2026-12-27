@@ -566,13 +566,10 @@ fn mate_value(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     let dim = if ix == 0 { noshape_units::Dim::ANGLE } else { noshape_units::Dim::LENGTH };
     let v = super::positions::quantity(a.get("value").expect("required"), dim, &units, "value")?;
     let r = solve(od, tab, &SolveOptions::default())?;
-    let ms = r.mates.iter().find(|x| x.id == id).ok_or_else(|| OpError::param("mate", "the mate doesn't solve"))?;
-    let (Some(fa), Some(fb)) = (ms.frame_a, ms.frame_b) else { return Err(OpError::param("mate", "its mate connectors don't resolve")) };
-    // As the app's value box: the typed value is Onshape's, the matching solver values held (all translations together).
-    let goal = sa::solver_values_for(&fa, &fb, ms.values, ix, v);
-    let holds: Vec<(MateId, usize, f64)> = dofs.iter().map(|(k, _)| *k).filter(|k| (ix == 0) == (*k == 0)).map(|k| (id, k, goal[k])).collect();
-    let start = r.solved.placements.iter().cloned().collect();
-    let solved = r.prepared.solve(&SolveOptions { hold_values: holds, start: Some(start), nested_start: Some(r.solved.nested.clone()), ..Default::default() });
+    if !r.mates.iter().any(|x| x.id == id) {
+        return Err(OpError::param("mate", "the mate doesn't solve"));
+    }
+    let solved = sa::solve_mate_value(&r, id, m.mate_type, ix, v).ok_or_else(|| OpError::param("mate", "its mate connectors don't resolve"))?;
     let name = m.name.clone();
     super::positions::commit_solved(od, tab, &format!("Move : {name}"), r, solved, |_| {})?;
     Ok(describe(od, tab)?.into())
