@@ -13,7 +13,7 @@ pub fn page_tabs<E: Styled + InteractiveElement>(row: E) -> E {
         return row;
     }
     let line = px(t.space.xxs);
-    row.joined().w_auto().mx(px(t.space.sm)).my(px(t.space.xs)).p(line).gap_0().border_0().rounded(px(t.radius.control)).bg(paint(t.segment.track))
+    row.joined().w_auto().mx(px(t.space.sm)).my(px(t.space.xs)).py(line).px(line - crate::apart(0.)).gap_0().border_0().rounded(px(t.radius.control)).bg(paint(t.segment.track))
 }
 
 /// [`page_tabs`] whose names take two lines, `own` high in Classic.
@@ -437,6 +437,14 @@ pub fn pane_head<E: Styled + ParentElement>(bar: E) -> E {
         return bar;
     }
     line_under(bar.bg(gpui_kit::transparent_black()).shadow(Vec::new()).border(px(0.)))
+}
+
+/// The bar over a table that draws its own lines: the line under it is the table's first, in `line`, from corner to corner.
+pub fn table_title<E: Styled>(bar: E, line: impl Into<Hsla>) -> E {
+    if !floating() {
+        return bar;
+    }
+    bar.bg(gpui_kit::transparent_black()).shadow(Vec::new()).border(px(0.)).border_b(px(t().size.border)).border_color(line.into())
 }
 
 /// A panel along the window's right edge: a card with the other cards' margin, without a line.

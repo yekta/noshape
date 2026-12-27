@@ -1613,7 +1613,7 @@ impl VariableStudioView {
                     .bg(pal.table_header)
                     .border_1()
                     .border_color(noshape_ui::rule(noshape_ui::role::border_control()))
-                    .map(noshape_ui::pane_head)
+                    .map(|d| noshape_ui::table_title(d, noshape_ui::rule(noshape_ui::role::border_control())))
                     .child(
                         h_flex()
                             .id("vs-collapse")
