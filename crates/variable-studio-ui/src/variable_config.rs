@@ -1146,7 +1146,7 @@ impl VariableStudioView {
         let others = cfg.inputs.iter().filter(|i| i.id != input).map(|i| i.id.clone()).collect();
         let view = cx.entity().downgrade();
         let dialog = cx.new(|_| IdsDialog { view, studio_name, input_name: inp.name.clone(), input_id: inp.id.clone(), default_display, others, id, rows });
-        window.open_dialog(cx, move |d, _, _| d.w(px(598.)).margin_top(px(80.)).close_button(false).p_0().gap_0().rounded(px(noshape_ui::t().radius.popup)).child(dialog.clone()));
+        window.open_dialog(cx, move |d, _, _| d.w(px(598.)).margin_top(px(80.)).close_button(false).p_0().gap_0().rounded(px(noshape_ui::t().radius.popup)).map(noshape_ui::modal_frame).child(dialog.clone()));
     }
 }
 

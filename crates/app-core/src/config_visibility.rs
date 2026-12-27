@@ -112,7 +112,7 @@ pub fn open(cfg: Configuration, values: ConfigValues, input: Option<String>, on_
         redo: Vec::new(),
         on_save: Rc::new(on_save),
     });
-    window.open_dialog(cx, move |dialog, _, _| dialog.w(px(1145.)).margin_top(px(40.)).close_button(false).p_0().gap_0().rounded(px(noshape_ui::t().radius.popup)).child(view.clone()));
+    window.open_dialog(cx, move |dialog, _, _| dialog.w(px(1145.)).margin_top(px(40.)).close_button(false).p_0().gap_0().rounded(px(noshape_ui::t().radius.popup)).map(noshape_ui::modal_frame).child(view.clone()));
 }
 
 fn blank() -> Condition {
@@ -1091,15 +1091,14 @@ impl Render for VisibilityDialog {
                 h_flex()
                     .mt(px(15.))
                     .h(px(35.))
-                    .pl(px(10.))
-                    .pr(px(5.))
+                    .when(!noshape_ui::floating(), |d| d.pl(px(10.)).pr(px(5.)))
                     .justify_between()
                     .bg(gpui_kit::rgb(HEADER_FILL))
                     .border_1()
                     .border_color(gpui_kit::rgb(BORDER))
                     .map(noshape_ui::pane_head)
                     .rounded_b(noshape_ui::corner(5.))
-                    .child(div().ml(px(5.)).text_size(px(16.)).text_color(pal.text).map(noshape_ui::page_section_name).truncate().child(names))
+                    .child(div().when(!noshape_ui::floating(), |d| d.ml(px(5.))).text_size(px(16.)).text_color(pal.text).map(noshape_ui::page_section_name).truncate().child(names))
                     .child(div().id("vis-always-info").child(crate::assets::icon("performance-info", 15., cx)).tooltip(crate::ui::tooltip("These configuration inputs will always be visible"))),
             );
         }

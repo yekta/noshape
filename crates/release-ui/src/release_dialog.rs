@@ -667,7 +667,7 @@ impl Render for AddItemsDialog {
                 }))
         };
         let kind_tabs = h_flex().border_b_1().border_color(gpui_kit::rgb(0xdddddd)).map(noshape_ui::page_tabs).children(ADD_KINDS.iter().enumerate().map(|(i, (l, _))| tab_button(i, l, cx)).collect::<Vec<_>>());
-        let mut left = v_flex().w(px(400.)).h_full().border_r_1().border_color(noshape_ui::rule(gpui_kit::rgb(0xdddddd)));
+        let mut left = v_flex().w(px(400.)).h_full().pl(noshape_ui::modal_beside(6.)).border_r_1().border_color(noshape_ui::rule(gpui_kit::rgb(0xdddddd)));
         // Release management › "Allow adding items from other documents"; off, the document's title row comes first
         // (live rel-1121b rl-b-add).
         if !self.obsolete && release_settings().allow_other_documents {
@@ -2230,7 +2230,7 @@ impl Render for ReleaseDialog {
                     .rounded(px(noshape_ui::t().radius.control))
                     .border_color(if bad { red } else { gpui_kit::rgb(0xcccccc) })
                     .map(noshape_ui::input_box)
-                    .child(Input::new(st).appearance(false).small().disabled(read_only || locked || self.mode == Mode::Obsolete))
+                    .child(Input::new(st).appearance(false).small().px(noshape_ui::typed_side(8.)).disabled(read_only || locked || self.mode == Mode::Obsolete))
                     .when(marked, |d| d.child(noshape_ui::field_mark(crate::ui::glyph("ui-corner-mark", 9., gpui_kit::rgb(0xf5b400)).absolute().top_0().left_0())))
             };
             let pn_modified = editing && pn != row.initial_pn;
@@ -2262,7 +2262,7 @@ impl Render for ReleaseDialog {
                         .gap(noshape_ui::room(8.))
                         // The row's item is new in this candidate (yellow mark, Help image); an associated drawing's
                         // mark is blue, indented under its part (live release-gaps-1118).
-                        .when(editing && !reverted && !row.child, |d| d.child(crate::ui::glyph("ui-corner-mark", 9., gpui_kit::rgb(0xf5b400)).absolute().top_0().left_0()))
+                        .when(editing && !reverted && !row.child, |d| d.child(crate::ui::glyph("ui-corner-mark", 9., gpui_kit::rgb(0xf5b400)).absolute().top_0().left(noshape_ui::modal_side(0.))))
                         .when(row.child, |d| d.child(crate::ui::glyph("ui-corner-mark", 9., gpui_kit::rgb(0x90cef1)).absolute().top(px(4.)).left(px(20.))))
                         .when(parent_of, |d| {
                             let key = parent_key.clone();
