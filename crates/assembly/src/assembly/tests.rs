@@ -2697,6 +2697,24 @@ fn spline_face_inferences_are_its_edges_points() {
         let mid = pts.iter().find(|p| (p.frame.origin - DVec3::new(0.052, 0.015, z)).length() < 2e-4).unwrap_or_else(|| panic!("the midpoint at z {z}: {:#?}", show()));
         assert!(mid.frame.z().dot(DVec3::Y * y) > 1.0 - 1e-6, "z {z}: {:#?}", mid.frame.z());
     }
+    // Live2 hm1227-asm-mc-spline-far, -far2 (29 px to a mm up): the middle of the far, hidden upright edge wherever the
+    // pointer is, beside the near one too, unless a middle or an end is close.
+    let on_screen = |p: DVec3| DVec2::new((p.x + p.y) * std::f64::consts::FRAC_1_SQRT_2, (p.x - p.y) * 0.408 - p.z * 0.816) * 35900.0;
+    let s = super::inference::OnScreen { on: &side, points: pts.iter().map(|p| (&p.reference, Some(on_screen(p.frame.origin)))).collect() };
+    let far = DVec3::new(0.04, 0.03, 0.01);
+    for (at, want) in [
+        ((52.0, 15.0, 10.0), far),
+        ((52.0, 15.0, 12.0), far),
+        ((44.5, 3.0, 10.0), far),
+        ((49.5, 8.5, 10.0), far),
+        ((44.5, 3.0, 18.5), far),
+        ((44.5, 3.0, 1.5), far),
+        ((52.0, 15.0, 18.5), DVec3::new(0.052, 0.015, 0.02)),
+        ((52.0, 15.0, 1.5), DVec3::new(0.052, 0.015, 0.0)),
+    ] {
+        let got = super::inference::choose(&s, on_screen(DVec3::from(at) * 1e-3), false).map(|i| pts[i].frame.origin);
+        assert!(got.is_some_and(|p| p.distance(want) < 2e-4), "at {at:?}: {:?}, not {:?}", got.map(|p| p * 1e3), want * 1e3);
+    }
     // Live asm-import-step-fastened-top-to-spline-face (s17): the spline's end at (40, 30, 0), Z along its tangent, X the
     // part's X off it (mated-frame-turn-1129: (0.6402, 0.7682, 0), which the Fastened turns MINUS_Y to +z).
     let b = &r.context.bodies[0];
