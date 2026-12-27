@@ -32,7 +32,17 @@ docs/DECISIONS.md (read first; it wins over anything here).
 
 ## NOW (12-27 15:52)
 
-### 16:33 UTC 12-27 (newest)
+### 16:48 UTC 12-27 (newest): the release fix comes first
+- **MENU-ROW-UNLIT holds release 0.4.119** (/root/lead-scratch/relay/psui-menu-row-unlit.md). Branch `psui-menu-row` = 6494269e9f on 9a3f2d5a75, pushed, checked out in worktree psui-bom. A row stays lit, with what it lights, while its right-click menu is open: `ui.menu_ref` / `ui.menu_folder` (Part Studio), `ui.menu_row` (assembly), cleared in render once the menu is closed. `single_hover` in part_studio/mod.rs keeps `list_hover` alone (lead: else Fillet 1's row outlines only one end).
+- **Running:** unit psui-mrp (ymini, part-studio-ui) and psui-mra (ymini2, assembly-ui); logs /root/psui-scratch/mr-part-studio-ui.log and mr-assembly-ui.log. "FIXED r 0" = new tests, clippy and full crate tests green with the fix; after it the new tests run without the fix and must FAIL. Outputs agents/psui-bom/out/mr-<crate>-(new|clippy|full|nofix).out. psui-mrs = compile check on spark (mrspark.log).
+- mod.rs and the test files were copied into the running source folders: if the "new" step fails on an old version, rerun the crate's tests only (mr.sh <host> <crate>, then mrsync.sh).
+- **Both "FIXED r 0": send the lead the sha at once** (CI starts from it), then the no-fix result. Then the same commit onto main by land.sh, as a unit.
+- To tell the lead: versions and history rows have no new test; the commit doesn't touch history-ui, qa's mrow.sh checks them.
+- **After that psui-nx2** (6c04214b9c): vb2's cfg29 line after 17:09, check out psui-nx2, landnx2.sh.
+- **psui-asm4's first commit (0ed7961354): green on ymini2** (assembly-ui 352, app 70 + 9, clippy). 4115ca6fc9 (spline side) still needs crates/assembly's tests, with the new asserts seen failing without the fix.
+- **live2 16:39, three takes agree: X and Y are the SECOND PICKED connector's, whichever part is fixed** = psui-asm3. Repeats are recording. Table in the relay under "ANSWER: a mate's X and Y". Its 16:40: suppress-unsuppress, mc-spline-far and mc-ring-far are queued.
+
+### 16:33 UTC 12-27
 - **psui-nx2 (6c04214b9c)**: both typed-value tests fail without the fix and pass with it, clippy clean (ymini, 16:20). Only cfg29 is left: unit psui-vb2 builds on vibe2 from 17:09 (log /root/psui-scratch/vb2.log). When cfg29 finds its tab at step 25: check out psui-nx2 in psui-bom, run /root/psui-scratch/landnx2.sh as unit psui-landnx2.
 - **psui-asm4 = 4115ca6fc9** (parked/psui-asm4): the triad ring (0ed7961354) + a mate on a spline's side takes its nearest end or edge middle from the first move on (cause of ASM-FASTENED-SPLINE-FACE-BOX: it has no middle of its own, ours fell back to its first straight edge). Its assembly unit test is not run yet. ymini2 unit psui-r6 checks 0ed7961354 only (clippy, assembly-ui, app; log r6.log, agents/psui-bom/out/r6*). Next run: assembly + clippy on 4115ca6fc9, then replay the asm-spline-* takes and the import one. Asked live2 (16:32) for the far case and a torus.
 - **live2 on X and Y (16:18, 16:26; one take each, repeats follow):** the first picked connector's place in the SECOND picked one's axes, as psui-asm3 has it. New: a limit typed in the Pin slot's dialog that the pose breaks solves from the lined-up pose (its turn goes back to 0 in the open dialog); not compared with ours yet.
