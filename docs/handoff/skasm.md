@@ -1,13 +1,23 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-27 04:25 UTC. Read docs/DECISIONS.md first; history (all states until 12-26 16:44) is in docs/handoff/archive/skasm.md.
+Updated 2026-12-27 04:46 UTC. Read docs/DECISIONS.md first; history (all states until 12-26 16:44) is in docs/handoff/archive/skasm.md.
 
 ## Now
 
 - **The lead (04:17): the go-ahead holds for everything on this list, always; never end a turn waiting for it, take the next ticket.** b13 LANDED at 04:00 as 8748555067, its copies are deleted, its tickets ticked.
+- **0. The lead (04:29), both before skasm-perp, both P0s for the 17:00 cut** (cases, synthetic: /root/keep/lead/integra-1227, `python3 run.py <case>`; details in docs/TICKETS.md):
+  - **FS-SPLIT-DELETES-PIECE (P0), lands with the split fixes as its own commit: ff7f8e972a on agent/skasm-split. WRITTEN, NOT COMPILED, NO TESTS YET.** `op_split_part` (custom/host/ops.rs) now takes the tools' ids before its loop.
+    Same fault found and fixed in the same commit: `op_boolean`'s face branch (~line 682) went up over several sheets, now from the last. Every other loop in custom/host and model-core/regen/features was looked at and
+    is safe (backwards, or can't come apart), except **the sheet metal Tab feature's cut through other parts** (features/sheetmetal_ops.rs ~663, `for (b2, slab) in targets`, and `bi` used after it): still to do, by id.
+    Tests to write in crates/model/tests/custom_features.rs beside `split_cube` / `split_cube_by` (~4900), keepTools false and unset: tool made before and after the target, two targets, two tools; a face Boolean over two
+    sheets. Then custom_features and clippy again (nothing on vibe2 outside its build slot; Macs or spark, one ticket). The six models' run on e01cb74e29 still counts (lead). **Don't queue the branch before these tests are green.**
+  - **FS-SKETCH-ENTITY-WIREOP (P1), lands on its own, not begun.** `sketchEntityQuery(id + "k" + "wireOp", EDGE, "line0")` finds nothing, so fCone fails. custom/host/query.rs `historical` (2358) takes `marker_of(&op)` of the
+    whole operationId; its "SKETCH_ENTITY" branch (~2462) needs the sketch's own id, without a last part "wireOp" (as the "IMPRINT" branch does with `split_last`), when no sketch has the full one. Cases sketch_id_*,
+    cone_two_radii (513.1 mm3), cone_pointed (261.8).
+  - After those: CUSTOM-FEATURE-60-S-LIMIT (P1), FS-SET-APPEARANCE (P2, live2 captures first).
 - **1. Split fixes (P0), agent/skasm-split e01cb74e29, worktree skasm-next, four commits:** custom_features 95 passed, clippy clean, model suite 889 of 890. The last one, the Shell test
   `kernel_robustness::a_cup_with_a_bent_hose_shells_in_the_studio_as_live`, I stopped by hand: let it run to its end in the land check. Left: six cf-* models on spark (unit skasm-sps, sps.txt, build 1425386, has
-  its own line in the lead's order.sh right after qa's release takes). No DIFF except cf-surface-pattern's 3, cf-part-draft above all: then queue at once from skasm-next (land.sh in a unit), without asking. If another
+  its own line in the lead's order.sh right after qa's release takes). No DIFF except cf-surface-pattern's 3, cf-part-draft above all: then, with item 0's P0 commit tested, queue at once from skasm-next (land.sh in a unit), without asking. If another
   differs, build the base too. After the precheck delete ~/agents/skasm-next/target on vibe2. Tick FS-SPLIT-PIECE-FINDS-SIBLINGS, FS-SPLIT-ATTRIBUTE-ONE-PIECE, FS-SPLIT-NO-CHANGE-SILENT, FS-SPLIT-FLAT-FACE-TOOL when landed.
 - **2. agent/skasm-perp 1abc0aaa27 (5 commits), on main dfc258b986 since 04:20, code read again:** queue as soon as skasm-j8's second ticket on ymini2 (51022: UI crate, model, clippy, J8BDONE in j8.txt) is green. Tick
   SKETCH-PERPENDICULAR-TURNS-TIED-LINE, SKETCH-DIMENSION-RIM-DIAGONAL, SWEEP-210.
