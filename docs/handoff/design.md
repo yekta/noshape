@@ -8,7 +8,9 @@
   Now that A really is picked, the four panels are measured with content for the first time: new red there is possible.
 - ymini's ticket (`b5sb5a29w`, log `dbg-start.log`) no longer prints DBG lines: it runs ui, theme and start-ui whole, then the first half of the
   box tests (40 min at most, ends "DBG-DONE"). It is set aside in ymini's queue: leave it.
-- spark: `cargo build` of the app STARTED 20:38 (log `nxapp.log`, APP-OK / APP-RED). ymini2 (mac2 half) waits, set aside too. cnrun waits.
+- **The new app is built** (20:42, spark `ringnx` = e84af0ca27). Unit `design-shoot20` (log `shoot20.log`, ends SHOOT-DONE) shoots on :590/:591, one run after another:
+  `nx20a` the missing pictures and fixed screens, `nx20b` own2/own3 again, `nx20c` the six new scenes, `nx20A`..`nx20G` the batches. Start no other nx6.sh run beside it.
+  Look at nx20a first, then paths to the lead. ymini2 (mac2 half) waits, set aside too. cnrun waits.
 - **Screens without a scene**: `titles.py` compares the dialogs' titles in the code with every scene (`sceneblob.txt`). New scenes in `own3/` and on spark
   in sv200: own3-cli-tool, own3-env-profile, own3-revision-template, own3-publish-fs, own3-release-pending, own3-release-reject (reject, then discard).
   Tried with the OLD app in `ow4/`: cli-tool, revision-template, publish-fs gave pictures (not looked at); env-profile gave none (see its log);
