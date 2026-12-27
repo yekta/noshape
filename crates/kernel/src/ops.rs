@@ -739,7 +739,14 @@ pub fn fillet_checked(shape: &Shape, edges: &[Shape], radii: &[f64]) -> Result<O
 /// blend, whose other faces lie on the part's faces), its blend faces generated from `rims` (one edge a tool).
 pub fn blend_direct(part: &Shape, tools: &[Shape], rims: &[Shape]) -> Result<OpResult> {
     let (t, r) = (vec_to_list(tools), vec_to_list(rims));
-    op(ffi::op_blend_direct(part.raw(), &t, &r, false))
+    op(ffi::op_blend_direct(part.raw(), &t, &r, false, false))
+}
+
+/// [`blend_direct`] with rounds that add to `part` (concave edges'): their touch curves cut at the seams of the faces
+/// they lie on.
+pub fn blend_direct_adding(part: &Shape, tools: &[Shape], rims: &[Shape]) -> Result<OpResult> {
+    let (t, r) = (vec_to_list(tools), vec_to_list(rims));
+    op(ffi::op_blend_direct(part.raw(), &t, &r, false, true))
 }
 
 /// `part` with a concave round of radius `r` along a plane and the walls below it, built with no Boolean: `faces` the
@@ -753,7 +760,7 @@ pub fn concave_run(part: &Shape, faces: &[Shape], r: f64, back: f64) -> Result<O
 /// [`blend_direct`] by tools run on past the corners they share, crossing there (asymmetric rounds' mitres).
 pub fn blend_direct_mitred(part: &Shape, tools: &[Shape], rims: &[Shape]) -> Result<OpResult> {
     let (t, r) = (vec_to_list(tools), vec_to_list(rims));
-    op(ffi::op_blend_direct(part.raw(), &t, &r, true))
+    op(ffi::op_blend_direct(part.raw(), &t, &r, true, false))
 }
 
 /// Whether noshape's own blend makes this fillet (nothing is kept: a caller deciding how to split one).
