@@ -1,27 +1,29 @@
-# design: current state (2026-12-27 16:39 UTC)
+# design: current state (2026-12-27 16:54 UTC)
 
 Rewritten 12-27; the history is in git (this file at `8d0499ae99`). Briefs: `/root/lead-scratch/design/prompt-common.txt`, `prompt-design.txt`; the plan is docs/DESIGN.md.
 I own `crates/theme`, `crates/ui`, `crates/gallery`, the guard, app-core's widgets, the screens' migration. look owns icons, view cube, the 3D view's look, empty pages, `preferences-ui` (I have it for the typed-in values), `ui/src/page.rs`, analysis panels, section, Isolate, title bar.
 
-## 12-27 16:39 (read first; wins over everything below)
-Next cut: worktree `design-next`, branch `agent/design-typed`, tip `175c74463c`, local only, NOT compiled, played or compared yet.
-**Lead's three points are in code (`175c74463c`), to be looked at in New, light and dark, at 200 %:**
-1. Side panel to list: `shell.gap` (8), the token a dialog beside its panel uses (`ui/src/shell.rs`: side_panel, toolbar_slot, toolbar_room).
-2. Constraint manager's switch at the row's end, label left; Notifications' "Only show unread" too. "Co-complete" in the Feature Studio's toolbar is a tool: left as it is.
-3. Variable Studio AND the Part Studio's own variable table: titles left (`noshape_ui::column_title`), titles, text and editors 12 px in from the line (`field_side`).
-**Same fault in about 12 more tables, not started (own commit, after the scenes):** centred titles, text 5 to 11 px in. config_panel.rs 1651, 1873, 2649;
-custom_tables.rs 310; input_propagation.rs 326; config_ids.rs 120; variable_config.rs 488, 491, 1188; assembly_config.rs 624, 1184; assembly_panels.rs 2933.
-Plan: helper `cell_side(own, before)` = `select.left` less what frame (2) and input (3) already take; frame fills the cell in New; column letters (config_panel 3357) stay centred.
-**Order from here:** app on spark (unit `design-nxapp`, log `nxapp.log`, started 16:36, waits for memory: spark's owner builds) -> play r-vars, r-cons,
-ver-branches-panel and the 11 scenes (r-asm, r-bom-props, r-table, drw-sheet-properties, drw-drawing-properties-panel, drw-datum-target-panel, q-chooser,
-t-linestyle, f-explode-bar, r-drawing, r-dr-custom) with `nx6.sh <new folder> '<scenes>'`; good ones to `next-13/` in batches, paths to the lead, don't wait for all 11.
-**Running:** `design-ty6-mac` waits for ymini's slot (its copy is at the tip); `design-ty6-linux` starts 17:09 on vibe2 (nothing there before 17:08): keep the
-worktree consistent then. `design-cnrun` (Classic comparison, then unseen screens) waits for spark's slot and plays whatever `ringnx` is by then: check the
-app's time against each PART's start; parts played before APP-OK used `89a8cadeca`.
-**Queued landing** `803175ca` (text room): first in vibe2's land queue from 17:08; look at its result first. look's `774be07555` is queued too and gets
-a new sha on main (look tells): then `git rebase --onto origin/main d73bbeaafc`. Queue design-next for 05:00 only when all is green; later than 22:00 it waits.
-**Pictures:** 13 scenes accepted by the lead in `/root/lead-scratch/design/next-13/`.
-**Never `mv` a file to /dev/null** (done at 16:36 as root: it replaced the device for 30 s; repaired, lead told). Delete by exact name with rm.
+## 12-27 16:54 (read first; wins over everything below)
+Next cut: worktree `design-next`, branch `agent/design-typed`, tip `8e8b92b39e`, local only. It compiles (app on spark, APP-OK 16:50, `ringnx`);
+no clippy, no box tests and no Classic comparison of it yet.
+**Lead's three points (`175c74463c`) are done and looked at**, light and dark at 200 % (`nx14a`): Versions panel to list measured 8 px; Constraint
+manager's switch right; Variable Studio's titles and cells 12 px in. New pictures in `next-13/`: list-versions, constraint-manager, variable-studio.
+**The other tables (`8e8b92b39e`)**: titles over the cells' text, both 12 px in: `column_title`, `column_mark` (a cell's check box), `cell_fill` (the editor's
+frame fills the cell, `ui/src/focus.rs`), `outside_field`. Configurations (Part Studio, assembly, Variable Studio), configured properties, internal IDs,
+input propagation, custom tables, usages; Mirror strategy only columns 4 to 6 (1 to 3 are centred throughout). In the app, not looked at in New yet: which
+of the unseen scenes show them has to be found (r-config/01 doesn't show the configuration table).
+**Next, in this order:**
+1. The 11 scenes play by themselves into `/root/design-scratch/nx14b` (light, dark; outside spark's slot, two apps; ends with FETCHED nx14b): r-asm,
+r-bom-props, r-table, drw-sheet-properties, drw-drawing-properties-panel, drw-datum-target-panel, q-chooser, t-linestyle, f-explode-bar, r-drawing,
+r-dr-custom. Look at crops (`n13/duo.py`, 60 %), good ones to `next-13/`, paths to the lead in batches.
+2. `803175ca` (text room) is first in vibe2's land queue from 17:08: its result comes first; a failure is the first task.
+3. `design-ty6-mac` waits for ymini's slot (behind psui's release fix), `design-ty6-linux` starts 17:09 on vibe2 with the worktree as it is then:
+fix red ones, never widen a rule; SIZE lines must stay under 5 GB.
+4. `design-cnrun` (Classic comparison, then the unseen screens): its ticket was set aside by the lead behind qa's window checks, back by 19:00 at the
+latest; leave it. PART 1 hadn't played before APP-OK 16:50, so all parts use the new app: check the times all the same.
+5. look's `774be07555` is queued and gets a new sha on main (look tells): then `git rebase --onto origin/main d73bbeaafc`, compare, land. For 05:00 only when
+all is green; later than 22:00 it waits.
+**Never `mv` a file to /dev/null**; delete by exact name with rm.
 
 ## 12-27 15:40 (older)
 - `design-next` = branch `agent/design-typed`, tip `ff1a0592c5`, on look's `agent/look-fields` (`d73bbeaafc`, not on main; look sends the sha it
