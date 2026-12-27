@@ -5,7 +5,6 @@ use glam::{DVec2, DVec3};
 use noshape_model::display::{PlaneFrame, SketchDisplay, SketchRegionDisplay};
 use noshape_render::{Camera, camera::Projection};
 use noshape_sketch::BBox;
-use std::borrow::Cow;
 
 /// How far a drawn curve may be off, in logical px (0.1 px of a double-density screen).
 pub const CURVE_SAG_PX: f64 = 0.05;
@@ -95,9 +94,12 @@ fn grown(b: &BBox, by: f64) -> BBox {
     BBox { min: b.min - more, max: b.max + more }
 }
 
-/// A sketch as it is drawn for a view: itself where its displayed points are fine enough.
+/// A sketch as it is drawn for a view: its displayed points where they are fine enough.
 pub struct SplitSketch<'a> {
-    sketch: Cow<'a, SketchDisplay>,
+    sketch: &'a SketchDisplay,
+    /// The curves and fills split finer, by their place in the sketch.
+    curves: Vec<Option<Vec<[f32; 3]>>>,
+    fills: Vec<Option<(Vec<[f32; 3]>, Vec<u32>)>>,
     view: Option<SplitView>,
 }
 
@@ -105,27 +107,28 @@ impl<'a> SplitSketch<'a> {
     /// `fills`: its regions too.
     pub fn of(sk: &'a SketchDisplay, seen_by: Option<(Camera, DVec2)>, fills: bool) -> Self {
         let curved = sk.curves.iter().any(|c| c.curve.is_some());
-        let Some((camera, size)) = seen_by.filter(|_| curved) else { return SplitSketch { sketch: Cow::Borrowed(sk), view: None } };
+        let mut split = SplitSketch { sketch: sk, curves: Vec::new(), fills: Vec::new(), view: None };
+        let Some((camera, size)) = seen_by.filter(|_| curved) else { return split };
         let view = SplitView::of(sk, &camera, size);
-        if view.sag >= sk.tolerance {
-            return SplitSketch { sketch: Cow::Borrowed(sk), view: Some(view) };
-        }
-        let mut finer = sk.clone();
-        for c in &mut finer.curves {
-            if let Some(points) = sk.curve_near(c, &view.near, view.sag) {
-                c.points = points;
+        if view.sag < sk.tolerance {
+            split.curves = sk.curves.iter().map(|c| sk.curve_near(c, &view.near, view.sag)).collect();
+            if fills {
+                split.fills = sk.regions.iter().map(|r| sk.region_near(r, &view.near, view.sag * FILL_SAG_PX / CURVE_SAG_PX)).collect();
             }
         }
-        for r in finer.regions.iter_mut().filter(|_| fills) {
-            if let Some((positions, indices)) = sk.region_near(r, &view.near, view.sag * FILL_SAG_PX / CURVE_SAG_PX) {
-                (r.positions, r.indices) = (positions, indices);
-            }
-        }
-        SplitSketch { sketch: Cow::Owned(finer), view: Some(view) }
+        split.view = Some(view);
+        split
     }
 
-    pub fn sketch(&self) -> &SketchDisplay {
-        &self.sketch
+    /// The points curve `k` of the sketch is drawn through.
+    pub fn curve(&self, k: usize) -> &[[f32; 3]] {
+        self.curves.get(k).and_then(|c| c.as_deref()).unwrap_or(&self.sketch.curves[k].points)
+    }
+
+    /// The triangles its region `k` is filled with.
+    pub fn fill(&self, k: usize) -> (&[[f32; 3]], &[u32]) {
+        let own = &self.sketch.regions[k];
+        self.fills.get(k).and_then(|f| f.as_ref()).map_or((&own.positions, &own.indices), |(p, i)| (p, i))
     }
 
     pub fn view(&self) -> Option<SplitView> {
@@ -198,14 +201,14 @@ mod tests {
         let sk = circle();
         for c in cameras() {
             let split = SplitSketch::of(&sk, Some((c, SIZE)), true);
-            let off = off_px(sides(&split.sketch().curves[0].points), &c);
+            let off = off_px(sides(split.curve(0)), &c);
             assert!(off <= CURVE_SAG_PX * 1.05, "{:?} at {}: {off} px off", c.projection, c.distance);
-            let points = split.sketch().curves[0].points.len();
+            let points = split.curve(0).len();
             assert!(points < 3000, "{points} points");
-            let fill = &split.sketch().regions[0];
+            let (at, fill) = split.fill(0);
             let edge = |i: &[u32; 3]| [(i[0], i[1]), (i[1], i[2]), (i[2], i[0])];
-            let sides: Vec<(u32, u32)> = fill.indices.as_chunks::<3>().0.iter().flat_map(edge).collect();
-            let outline = sides.iter().filter(|(a, b)| !sides.contains(&(*b, *a))).map(|(a, b)| [fill.positions[*a as usize], fill.positions[*b as usize]]);
+            let sides: Vec<(u32, u32)> = fill.as_chunks::<3>().0.iter().flat_map(edge).collect();
+            let outline = sides.iter().filter(|(a, b)| !sides.contains(&(*b, *a))).map(|(a, b)| [at[*a as usize], at[*b as usize]]);
             let off = off_px(outline, &c);
             assert!(off <= FILL_SAG_PX * 1.05, "{:?} at {}: the fill {off} px off", c.projection, c.distance);
         }

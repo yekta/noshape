@@ -439,6 +439,14 @@ pub fn pane_head<E: Styled + ParentElement>(bar: E) -> E {
     line_under(bar.bg(gpui_kit::transparent_black()).shadow(Vec::new()).border(px(0.)))
 }
 
+/// [`pane_head`] over a part of a dialog, which starts where its title does: the line as long as the part is wide.
+pub fn part_head<E: Styled + ParentElement>(bar: E) -> E {
+    if !floating() {
+        return bar;
+    }
+    bar.bg(gpui_kit::transparent_black()).shadow(Vec::new()).border(px(0.)).child(line_between(px(0.)).bottom_0())
+}
+
 /// A panel along the window's right edge: a card with the other cards' margin, without a line.
 pub fn pane_side<E: Styled>(panel: E) -> E {
     if !floating() {

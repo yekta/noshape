@@ -4358,7 +4358,7 @@ impl StartView {
         v_flex()
             .size_full()
             .pl(noshape_ui::room(10.))
-            .pr(px(if noshape_ui::floating() { 10. } else { 12. }))
+            .pr(if noshape_ui::floating() { noshape_ui::room(10.) } else { px(12.) })
             // The row above the table with Onshape's "+ Add" column button.
             // (live documents-list DOM: "+ Add" 57 px and the header 92 px below the page top)
             .child(h_flex().h(noshape_ui::lg(42.)).flex_none().items_start().pt(noshape_ui::room(4.)).pr(noshape_ui::room(14.)).child(div().flex_1()).child(self.render_add_columns(cx)))

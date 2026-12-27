@@ -885,7 +885,7 @@ impl VisibilityDialog {
             let row = h_flex()
                 .id(SharedString::from(format!("vis-pv-row-{id}")))
                 .min_h(px(34.))
-                .px(px(5.))
+                .when(!noshape_ui::floating(), |d| d.px(px(5.)))
                 .pb(px(5.))
                 .gap(px(6.))
                 .text_size(px(13.))
@@ -949,7 +949,7 @@ impl VisibilityDialog {
             .h_full()
             .child(div().id("vis-preview").flex_1().overflow_y_scroll().child(col))
             .child(
-                h_flex().h(noshape_ui::md(25.)).px(px(35.)).border_t_1().border_color(noshape_ui::seam(gpui_kit::rgb(BORDER))).child(crate::ui::os_checkbox("vis-show-hidden", "Show hidden inputs", show_hidden).text_size(px(14.)).text_color(pal.text).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                h_flex().h(noshape_ui::md(25.)).px(noshape_ui::modal_side(35.)).border_t_1().border_color(noshape_ui::seam(gpui_kit::rgb(BORDER))).child(crate::ui::os_checkbox("vis-show-hidden", "Show hidden inputs", show_hidden).text_size(px(14.)).text_color(pal.text).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                     this.show_hidden = !this.show_hidden;
                     cx.notify();
                 }))),
@@ -1096,7 +1096,7 @@ impl Render for VisibilityDialog {
                     .bg(gpui_kit::rgb(HEADER_FILL))
                     .border_1()
                     .border_color(gpui_kit::rgb(BORDER))
-                    .map(noshape_ui::pane_head)
+                    .map(noshape_ui::part_head)
                     .rounded_b(noshape_ui::corner(5.))
                     .child(div().when(!noshape_ui::floating(), |d| d.ml(px(5.))).text_size(px(16.)).text_color(pal.text).map(noshape_ui::page_section_name).truncate().child(names))
                     .child(div().id("vis-always-info").child(crate::assets::icon("performance-info", 15., cx)).tooltip(crate::ui::tooltip("These configuration inputs will always be visible"))),

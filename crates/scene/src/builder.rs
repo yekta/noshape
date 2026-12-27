@@ -1212,9 +1212,8 @@ pub fn build(display: &StudioDisplay, opts: &SceneOptions, cache: &mut GpuCache,
             }
             let split = SplitSketch::of(sk, opts.sketch_view, !opts.sketch_dragging);
             sketch_views.extend(split.view());
-            let sk = split.sketch();
             let mut lines = LineData::default();
-            for c in &sk.curves {
+            for (k, c) in sk.curves.iter().enumerate() {
                 // A spline's handle arm: only while the sketch is edited (live: the white handles show then).
                 if c.handle && !editing {
                     continue;
@@ -1231,7 +1230,7 @@ pub fn build(display: &StudioDisplay, opts: &SceneOptions, cache: &mut GpuCache,
                 let style = view_look::sketch_line() | sketch_curve_style(c, editing) | if through || opts.lit_through == Some(sk.feature) { LineSegment::ON_TOP } else { 0 };
                 // Graphics preferences: active 2 px, inactive 1 px by default.
                 let width = if c.handle { 1.0 } else if editing || through { opts.graphics.sketch_line_width } else { opts.graphics.inactive_line_width };
-                lines.push_polyline(&c.points, color, id, width, style);
+                lines.push_polyline(split.curve(k), color, id, width, style);
             }
             let mut points = PointData::default();
             // At rest a curve's end (a lone line's, a rectangle's corners) and a centre show as a ~4 px dot in the sketch's
@@ -1330,9 +1329,9 @@ pub fn build(display: &StudioDisplay, opts: &SceneOptions, cache: &mut GpuCache,
             if editing {
                 let oc = theme::rgb8(opts.graphics.sketch_under_occluded);
                 let mut hidden = LineData::default();
-                for c in sk.curves.iter().filter(|c| c.state == SketchEntityState::Under && !c.external && !c.handle) {
+                for (k, c) in sk.curves.iter().enumerate().filter(|(_, c)| c.state == SketchEntityState::Under && !c.external && !c.handle) {
                     let style = view_look::sketch_line() | if c.construction { LineSegment::CONSTRUCTION } else { 0 };
-                    hidden.push_polyline(&c.points, oc, 0, opts.graphics.sketch_line_width, style);
+                    hidden.push_polyline(split.curve(k), oc, 0, opts.graphics.sketch_line_width, style);
                 }
                 let hidden_pts = PointData {
                     points: sk.points.iter().filter(|p| p.state == SketchEntityState::Under).map(|p| PointSprite { position: p.position, color: oc, pick_id: 0, size: if p.standalone { 7.0 } else if p.handle { 3.5 } else { 7.0 }, style: 0, _pad: 0 }).collect(),
@@ -1347,8 +1346,8 @@ pub fn build(display: &StudioDisplay, opts: &SceneOptions, cache: &mut GpuCache,
                 // A shown sketch's curves behind a part: dashed in their colour (live workflow 11: a line under the
                 // plate's top face; Shift+H 1673: "dashed through the part").
                 let mut hidden = LineData::default();
-                for c in sk.curves.iter().filter(|c| !c.handle) {
-                    hidden.push_polyline(&c.points, sketch_curve_color(opts, sk, c), 0, opts.graphics.inactive_line_width, LineSegment::DASHED | view_look::sketch_line());
+                for (k, c) in sk.curves.iter().enumerate().filter(|(_, c)| !c.handle) {
+                    hidden.push_polyline(split.curve(k), sketch_curve_color(opts, sk, c), 0, opts.graphics.inactive_line_width, LineSegment::DASHED | view_look::sketch_line());
                 }
                 if !hidden.segments.is_empty() {
                     scene.instances.push(Instance::new(Drawable::Lines(up.upload_lines(&hidden))).per_primitive_color().unpickable().hidden_only().ignore_clip().layer(10));
@@ -1362,14 +1361,15 @@ pub fn build(display: &StudioDisplay, opts: &SceneOptions, cache: &mut GpuCache,
             // While editing, the face's imprinted pieces are picked but not filled (live of468-use-face: a click inside
             // the face picks it; only the sketch's own loops are filled).
             let mut imprinted = MeshData::default();
-            for r in &sk.regions {
+            for (k, r) in sk.regions.iter().enumerate() {
+                let (positions, indices) = split.fill(k);
                 let id = picks.push(PickTarget { reference: Reference::SketchRegion { sketch: sk.feature, key: r.key.clone() }, kind: PickKind::SketchRegion, anchor: None });
                 let m = if editing && r.imprinted { &mut imprinted } else { &mut mesh };
                 let base = m.positions.len() as u32;
-                m.positions.extend_from_slice(&r.positions);
-                m.normals.extend(std::iter::repeat_n(n, r.positions.len()));
-                m.pick_ids.extend(std::iter::repeat_n(id, r.positions.len()));
-                m.indices.extend(r.indices.iter().map(|i| i + base));
+                m.positions.extend_from_slice(positions);
+                m.normals.extend(std::iter::repeat_n(n, positions.len()));
+                m.pick_ids.extend(std::iter::repeat_n(id, positions.len()));
+                m.indices.extend(indices.iter().map(|i| i + base));
             }
             if !imprinted.indices.is_empty() {
                 scene.instances.push(Instance::new(Drawable::Mesh(up.upload_mesh(&imprinted))).with_color([0.0, 0.0, 0.0, 0.0]).pick_only().ignore_clip().layer(9));
@@ -1394,15 +1394,15 @@ pub fn build(display: &StudioDisplay, opts: &SceneOptions, cache: &mut GpuCache,
                 // Lo-extrude-open.png: (227,230,233) over the white background, the editing fill at a third). Not on a
                 // part's face (live behaviours "psui exited sketch dots and fill" c-1: its lines over the face's colour).
                 if !editing && !sk.on_face {
-                    let own: Vec<_> = sk.regions.iter().filter(|r| !r.imprinted).collect();
+                    let own: Vec<_> = sk.regions.iter().enumerate().filter(|(_, r)| !r.imprinted).map(|(k, _)| split.fill(k)).collect();
                     if !own.is_empty() {
                         let mut m = MeshData::default();
-                        for r in own {
+                        for (positions, indices) in own {
                             let base = m.positions.len() as u32;
-                            m.positions.extend_from_slice(&r.positions);
-                            m.normals.extend(std::iter::repeat_n(n, r.positions.len()));
-                            m.pick_ids.extend(std::iter::repeat_n(0, r.positions.len()));
-                            m.indices.extend(r.indices.iter().map(|i| i + base));
+                            m.positions.extend_from_slice(positions);
+                            m.normals.extend(std::iter::repeat_n(n, positions.len()));
+                            m.pick_ids.extend(std::iter::repeat_n(0, positions.len()));
+                            m.indices.extend(indices.iter().map(|i| i + base));
                         }
                         let c = theme::linear(theme::view().region.fill);
                         scene.instances.push(Instance::new(Drawable::Mesh(up.upload_mesh(&m))).with_color([c[0], c[1], c[2], theme::pick(0.33, 0.2)]).unlit().unpickable().ignore_clip().layer(9));
