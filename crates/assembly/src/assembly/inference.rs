@@ -24,7 +24,7 @@ pub struct OnScreen<'a> {
 /// mc-reach-1124's 1.8 s steps; mc-infer-1122's d=10 midpoint was its laggy sweep), over an arc the nearer of its
 /// centre and its midpoint. `entered`:
 /// the pointer has just come onto the entity, so the face's centroid (its points from the next move on: live2
-/// place-1118 21:05). Shift locks the entity, not the point: the same rule wherever the pointer is (mc-infer-1122
+/// place-1118 21:05); a spline face has none, so its edges' nearest at once. Shift locks the entity, not the point: the same rule wherever the pointer is (mc-infer-1122
 /// shift.png). Other entities (a vertex): the nearest point.
 pub fn choose(s: &OnScreen, pointer: DVec2, entered: bool) -> Option<usize> {
     let near = s.points.iter().enumerate().filter_map(|(i, (r, at))| Some((i, *r, (*at)? - pointer)));
@@ -40,7 +40,11 @@ pub fn choose(s: &OnScreen, pointer: DVec2, entered: bool) -> Option<usize> {
         let (da, db) = (a.2.length(), b.2.length());
         if (da - db).abs() < 0.5 { edge_reach(a.1).total_cmp(&edge_reach(b.1)).then(da.total_cmp(&db)) } else { da.total_cmp(&db) }
     };
-    let primary = s.points.first().is_some_and(|(r, _)| is_primary(r));
+    let first = s.points.first().map(|(r, _)| *r);
+    // A spline face has no point of its own, only its edges': the nearest from the first move on (live
+    // asm-import-step-fastened-top-to-spline-face-ok s15: one move onto it, then the click).
+    let edges_only = matches!((s.on, first), (Reference::Face(_), Some(Reference::Implicit { inference: Inference::Midpoint, .. })));
+    let primary = first.is_some_and(is_primary) && !edges_only;
     if !primary || !matches!(s.on, Reference::Face(_) | Reference::Edge(_)) {
         return near.min_by(nearest).map(|(i, ..)| i);
     }
@@ -156,6 +160,8 @@ mod tests {
         let s = OnScreen { on: &face, points };
         assert_eq!(choose(&s, DVec2::new(10.0, 5.0), false), Some(3), "nearer the spline: its end");
         assert_eq!(choose(&s, DVec2::new(35.0, -15.0), false), Some(1), "nearer the side: its end");
+        assert_eq!(choose(&s, DVec2::new(10.0, 5.0), true), Some(3), "just entered: the same, a spline face has no middle of its own");
+        assert_eq!(choose(&s, DVec2::new(-30.0, 90.0), false), Some(2), "80 px from every point: still the nearest");
     }
 
     /// qa FEEL-MC-ARC-PICK-VERTEX-ASM (hinge knuckle, a 270 degree arc): live takes the arc's centre even 4 mm from its
