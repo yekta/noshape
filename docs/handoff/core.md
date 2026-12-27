@@ -1,15 +1,18 @@
 # core: state
 
-(12-27 13:14; written by core)
+(12-27 13:34; written by core)
 
 ## Now (logs in /root/core-scratch/p47, units core-<name>; a waiter: wait.sh <unit> <log>)
 On main: session fix, rail fix, parity lists, ue470's fillet dcbed055, the swallowed chamfer a4a1a50a.
-- **12-27 13:14, before everything else: the M36 eye bolt (macOS CI red with 7eab2b93).**
-  - Cause: foot_overflow_blend (blend_section.rs): the shank's round reaches 3.8 um past the eye's flat; OCCT's split doesn't cut so thin a sliver off on a Mac, the lip stayed (9 faces for live's 12, 15 of 15 runs, any thread count). Not chance.
-  - Fix: a2548e6682 = origin/parked/core-r3-lip (worktree core-r3, on 7eab2b93): a round still past the edge after the split makes the new way decline. Test a_foots_round_some_um_past_a_plates_edge_leaves_no_lip (features_c.rs).
-  - Running: unit core-eye, ymini, .eyebolt.sh, log p47/eye.log. "POINT 1 DONE": eye bolt, the 8 of 4,900 picks 7eab2b93 changed, goggles R6 (Ok, about 2 s, 65,913.09 mm3), features_c, the assembly tests. "EYE DONE": all 4,900 picks against 7eab2b93's kept results, and how often the new way declined.
-  - Then: green by 14:00, land.sh, one line to the lead for each point; else the lead takes 7eab2b93 out. Don't land from core-r3 while 7eab2b93 is being checked (the same name replaces its job): wait until it is on main (about 13:50), or land from a new worktree name.
-  - Clean up after: ymini core-keep/r3/gp/xx (PRIVATE), r3b/x, r3b/xt-*, agents/core-r3/eye*; local /root/core-scratch/eye.
+- **12-27 13:34, newest: the M36 eye bolt, fixed; both commits stay in tonight's release.**
+  - The lead lands 7eab2b93's four changes and the fix a2548e6682 (origin/parked/core-r3-lip) as one stack from its own worktree: don't queue either. Not landed yet; look with git cherry or by subject. Nothing of mine is in the land queue.
+  - **The fault is on Linux too, not only on the Mac** (7eab2b93's batch went red in the land queue at 13:31). My own Linux run at 13:08 couldn't show it: it used cli-main, the build of the base 2d5fbc0965 without the fillet, so its 12 faces said nothing about 7eab2b93. I never ran the assembly tests with the fillet before landing, only model-core, model and kernel, and the fillet picks don't hold standard content. From now on a fillet change runs the assembly tests too (cargo test -p noshape-assembly, 43 s of tests), and a comparison names the build of each side.
+  - Cause: foot_overflow_blend (blend_section.rs): the shank's round reaches 5.3 um past the eye's flat (3.8 um in the box), OCCT's split doesn't cut so thin a sliver off, the lip stayed: 9 faces for live's 12, every time, at any thread count. Fix: a round still past the edge after the split makes the new way decline. Test a_foots_round_some_um_past_a_plates_edge_leaves_no_lip.
+  - Green on ymini (13:28): the bolt 9 of 9 at 3 thread settings, assembly 193, features_c 211, goggles Ok 2.3 s 65,913.0904 mm3 (R3 on fillet-2.brep: r3/c.py gog), the 8 of 4,900 picks 7eab2b93 changed identical.
+  - Open: all 4,900 picks with the fix (build x) against 7eab2b93's kept results: unit core-r3picks, ymini, r3picks.sh, log p47/r3picks.log, "R3PICKS DONE". Its ticket isn't in slotq at 13:34: the lead puts it behind qa's macOS build. Then one line to the lead: picks lost, picks that fell back.
+  - FILLET-WORK-COUNTED-BY-CHANCE: w1 is in (p47/w1.log): thread test passed; kernel tests on 1 and 8 threads count the same for every bound (sheets 2.09 M, defeature 71k, fillet 6.1k, draft 57). Tries that came out in the model tests: up to 20.7k of ThirdUnpickedSquare's (whole). Next: p47/w2-0..4.log and d1.log, then the limits.
+  - FILLET-MANY-RIMS: a_holes_rim_split_beside_its_walls_seam_rounds failed once in w1 (ymini2, limits x50) at features_c.rs:6419, picks.len() not 2, before any fillet: repeat it before queueing.
+  - Clean up after the release: ymini core-keep/r3/gp/xx (PRIVATE), r3b/x, the r3b/xt- and eye- folders, agents/core-r3; local /root/core-scratch/eye, worktree core-r3lip (made for a landing that was called off); spark ~/tmp/core/eye.
 - **12-27 13:00, newest: where it stands (this counts over everything below).**
   - **FILLET-WORK-COUNTED-BY-CHANCE (P1, in work, the most important for the next release): branch core-work = origin/parked/core-work (worktree core-rimseam, on top of the rims commit).** Every work bound now counts the pool's threads too (noshape_pool_capture always passes t_work; g++-13 clean). Test a_rounds_work_is_the_same_on_one_thread_and_on_eight (features_a.rs), not run yet. TO REMOVE before landing: the lines marked MEASURING (NOSHAPE_TRY_X lifts the tries' limits, "work: came").
   - The bounds, what each stops, the most a good one is known to take (counted on the calling thread only unless it says whole), the proposal until the whole counts are in:
