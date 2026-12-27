@@ -1,5 +1,20 @@
 # design: current state (2026-12-27 20:36 UTC)
 
+## 12-27 20:42 (newest)
+- Tip `e84af0ca27` (5ae24188a3 + the start page test). Copied to spark, ymini and ymini2 before their runs started; all three waiting runs test or build THIS tip.
+- **Start page picture**: the test was at fault by its numbers, not proven by a run yet. It clicked 500 px into the row, but with a panel open the list is
+  1100 - 220 - 340 - 40 = 500 px wide, so the click fell on the panel. It now clicks at 300 px and checks that A is selected. (The older note
+  "start-ui unchanged since b50e, which landed" was wrong: b50e90dc24 is NOT on main; the picture part of the test is this branch's own.)
+  Now that A really is picked, the four panels are measured with content for the first time: new red there is possible.
+- ymini's ticket (`b5sb5a29w`, log `dbg-start.log`) no longer prints DBG lines: it runs ui, theme and start-ui whole, then the first half of the
+  box tests (40 min at most, ends "DBG-DONE"). It is set aside in ymini's queue: leave it.
+- spark: `cargo build` of the app STARTED 20:38 (log `nxapp.log`, APP-OK / APP-RED). ymini2 (mac2 half) waits, set aside too. cnrun waits.
+- **Screens without a scene**: `titles.py` compares the dialogs' titles in the code with every scene (`sceneblob.txt`). New scenes in `own3/` and on spark
+  in sv200: own3-cli-tool, own3-env-profile, own3-revision-template, own3-publish-fs, own3-release-pending, own3-release-reject (reject, then discard).
+  Tried with the OLD app in `ow4/`: cli-tool, revision-template, publish-fs gave pictures (not looked at); env-profile gave none (see its log);
+  release-pending was still running; release-reject never run. Still none: What's new/Updates, imported variable's dialog, Reset part number type's question,
+  FeatureScript library's error, drag and drop, Isolate's sliders.
+
 ## 12-27 20:36 (read first; the sections below are older and hold where this one doesn't say otherwise)
 - **Tip `5ae24188a3`** (`agent/design-typed`, worktree design-next). Syntax and guard green, NOT compiled, on no host yet. Three `*.tmp.sh`
   files there belong to running jobs: don't add, don't delete before the jobs end.
