@@ -1013,6 +1013,26 @@ fn an_outward_wall_leaves_a_chamfered_holes_mouth_open() {
     assert!((mm3 - 15560.70).abs() < 0.5, "{mm3}");
 }
 
+/// A plate whose far end is a spline, tighter than the wall there: the end's offset crosses itself and is cut where it does
+/// (live, shell-wavy-end-1226: 9 mm, 34138.3808 mm³, 12 faces; by hand the same).
+#[test]
+fn an_end_tighter_than_the_wall_is_hollowed_as_far_as_the_wall_leaves_room() {
+    let mm = |x: f64, y: f64| DVec2::new(x, y) * 1e-3;
+    let poles = vec![mm(0.0, 60.0), mm(3.402986, 62.46458), mm(10.428755, 67.552924), mm(19.489521, 53.703392), mm(26.588929, 57.956499), mm(30.0, 60.0)];
+    let end = Segment2d::BSpline { poles, weights: None, knots: vec![0.0, 0.327960348369133, 0.67710340432501, 1.0], mults: vec![4, 1, 1, 4], degree: 3, periodic: false };
+    let line = |a: DVec2, b: DVec2| Segment2d::Line { a, b };
+    let outline = [line(mm(0.0, 0.0), mm(0.0, 60.0)), end, line(mm(30.0, 60.0), mm(30.0, 0.0)), line(mm(30.0, 0.0), mm(0.0, 0.0))];
+    let plate = extrude(&make_face_2d(&Plane::xy(), &outline, &[]).unwrap(), DVec3::Z * 0.02).unwrap().shape;
+    let part = cut(&plate, &cyl_z(0.006, 0.008, -0.001, 0.002, 0.03)).unwrap().shape;
+    let open = faces_where(&part, |c| c.y.abs() < 1e-7 || (c.x - 0.03).abs() < 1e-7);
+    assert_eq!(open.len(), 2);
+    let r = shell_solid(&part, &open, 0.009, ShellSide::Inside, ShellMethod::Auto).unwrap().shape;
+    assert!(r.is_valid());
+    let mm3 = r.volume().unwrap() * 1e9;
+    assert!((mm3 - 34138.38).abs() < 0.1, "{mm3}");
+    assert_eq!(r.faces().len(), 12);
+}
+
 /// Two blocks on a neck too thin to be hollow, the first opened by its round corner or its flat bottom: both are hollowed,
 /// the second with nothing joining it to the opening (the offset sheets leave it solid, the slabs take it out).
 #[test]
@@ -1520,6 +1540,9 @@ fn a_hole_rims_round_vanishes_in_a_thicker_wall() {
     let v = vol(&r) * 1e9;
     assert!((v - (27198.756 - 1.041)).abs() < 0.05, "{v} mm³");
     assert_eq!(r.count(ShapeType::Face), 22);
+    // The rim's circle is one arc there, not two with nothing else at their joint (SHELL-TWO-VALENT-VERTEX).
+    let joint = DVec3::new(0.009, 0.0199, 0.02);
+    assert!(!r.vertices().iter().any(|v| v.vertex_point().unwrap().distance(joint) < 2e-5), "the rim's arc is in two pieces");
 }
 
 /// The shell corpus's ae90ae72 (live2's fuzz Shells, face 4 removed, 0.1 mm inward): live 2501.403 mm³ (evVolume) in 54
@@ -3139,6 +3162,30 @@ fn a_shell_that_opens_nothing_is_an_error() {
     let hole = cut(&cup, &b([14.0, 0.1, 7.0], [15.0, 0.2, 7.1])).unwrap().shape;
     assert!(shell_opens_somewhere(&cup, &side, &hole, 2.0 * mm).unwrap(), "a hole in the cup's side");
     assert!(shell_opens_somewhere(&plate, &[&faces_where(&plate, |c| (c.y - 40.0 * mm).abs() < 1e-9)[..], &front].concat(), &slit, 2.0 * mm).unwrap(), "one of two faces");
+}
+
+/// Walls that touch along a sheet all over a part far larger than they are thick: the part as it was, as on a small one; any
+/// thicker an error (points a part of a wall apart gave up on these, and the slabs had nothing to leave).
+#[test]
+fn walls_that_touch_all_over_a_large_part_leave_it_as_it_is() {
+    set_working_scale(1000.0).unwrap();
+    let mm = 1e-3;
+    let b = |a: [f64; 3], b: [f64; 3]| bx(a.map(|x| x * mm), b.map(|x| x * mm));
+    let c = |x: f64, y: f64, z: f64, r: f64, h: f64| cyl_z(x * mm, y * mm, z * mm, r * mm, h * mm);
+    let plate = b([0.0; 3], [200.0, 150.0, 4.0]);
+    let holed = cut(&cut(&plate, &c(60.0, 60.0, -1.0, 20.0, 10.0)).unwrap().shape, &c(140.0, 90.0, -1.0, 5.0, 10.0)).unwrap().shape;
+    let cup = cut(&c(0.0, 0.0, 0.0, 50.0, 100.0), &c(0.0, 0.0, 2.0, 48.0, 100.0)).unwrap().shape;
+    let tray = cut(&b([0.0; 3], [200.0, 150.0, 100.0]), &b([4.0; 3], [196.0, 146.0, 200.0])).unwrap().shape;
+    let front = |s: &Shape| faces_where(s, |c| c.y.abs() < 1e-9);
+    let top = |s: &Shape, z: f64| faces_where(s, |c| (c.z - z * mm).abs() < 1e-9);
+    for (name, part, open, t) in [("plate", &plate, front(&plate), 2.0), ("plate from its top", &plate, top(&plate, 4.0), 4.0),
+        ("plate with holes", &holed, front(&holed), 2.0), ("cup", &cup, top(&cup, 100.0), 1.0), ("tray", &tray, top(&tray, 100.0), 2.0)] {
+        assert_eq!(open.len(), 1, "{name}");
+        let r = shell_solid(part, &open, t * mm, ShellSide::Inside, ShellMethod::Auto);
+        let same = r.as_ref().is_ok_and(|r| r.shape.faces().len() == part.faces().len() && (vol(&r.shape) - vol(part)).abs() * 1e9 < 1e-3);
+        assert!(same, "{name} {t} mm by {}", last_shell_ways());
+        assert!(shell_solid(part, &open, (t + 0.01) * mm, ShellSide::Inside, ShellMethod::Auto).is_err(), "{name} a little thicker by {}", last_shell_ways());
+    }
 }
 
 /// Walls that meet in a single point only are an error, as along a line (live
