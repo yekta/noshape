@@ -2957,6 +2957,28 @@ fn a_configured_references_hover_shows_its_card(cx: &mut TestAppContext) {
     assert!(bounds(cx, "ref-card").is_some(), "kept beside the open menu");
     // Its menu open, the row shows selected, not hovered (live2 drw-sheet-ref-change-config s2).
     assert!(bounds(cx, "sheets-selected:dr-sheet-ref-0-0").is_some() && bounds(cx, "sheets-hover:dr-sheet-ref-0-0").is_none(), "selected under its menu");
+    // The menu ends the row's hover while the pointer still stands there. A chosen command leaves no card over its dialog.
+    hover(cx, row.center());
+    let choose = |cx: &mut TestAppContext, label: &str| {
+        let menu = cx.update(|cx| crate::os_menu::open_menu(cx)).expect("the row's menu");
+        cx.update_window(window, |_, window, cx| menu.update(cx, |m, cx| m.choose(label, window, cx))).unwrap()
+    };
+    let away = gpui_kit::point(card.right() + px(300.), row.bottom() + px(200.));
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_move(row.center() + gpui_kit::point(px(30.), px(40.)), None, Modifiers::default());
+    assert!(choose(cx, "Change configuration..."), "the row's menu has it");
+    draw(cx, window);
+    assert!(bounds(cx, "ref-card").is_none(), "no card over the dialog");
+    // Closed with Escape the pointer still points at the row; moved off, the card goes.
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_keystrokes("escape");
+    hover(cx, away);
+    hover(cx, row.center());
+    assert!(bounds(cx, "ref-card").is_some(), "pointed at again");
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_down(row.center(), gpui_kit::MouseButton::Right, Modifiers::default());
+    draw(cx, window);
+    hover(cx, row.center());
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_keystrokes("escape");
+    hover(cx, away);
+    assert!(bounds(cx, "ref-card").is_none(), "gone with the pointer");
 }
 
 /// A tooltip's text with line breaks measures as its widest line (a one-line measure panicked on them).
