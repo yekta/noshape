@@ -2864,13 +2864,12 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
             Some(Ok((made, ..))) if made.len() == adds.len() => made,
             _ => adds.iter().map(|t| t.shape.clone()).collect(),
         };
-        // (Overflow off, the face past a sharp edge stays as it is: not this round, trimmed by it.)
-        if on_faces && !ev.bool("allowEdgeOverflow") && sharp_edges_in_reach(shape, &chain, &ef, &faces, spec.r1, scale)?.iter().any(|(_, points)| points.iter().any(|q| tools.iter().any(|t| holds_point(t, *q, 1e-3 * spec.r1)))) {
-            return Err(fail("the round runs past a sharp edge"));
-        }
+        // (Overflow off, the face past a sharp edge stays as it is: not this round, trimmed by it; the fuse's as before.)
+        let past_edge = on_faces && !ev.bool("allowEdgeOverflow") && sharp_edges_in_reach(shape, &chain, &ef, &faces, spec.r1, scale)?.iter().any(|(_, points)| points.iter().any(|q| tools.iter().any(|t| holds_point(t, *q, 1e-3 * spec.r1))));
         let rims = add_edges.iter().map(|&e| shape.sub_shape(ShapeType::Edge, e)).collect::<Result<Vec<_>, _>>()?;
-        match k::blend_direct_adding(shape, &tools, &rims) {
-            Ok(res) if res.shape.count(ShapeType::Solid) == 1 && (!free_end || within_tools(shape, &res.shape, k::BooleanOp::Fuse, &adds)) => {
+        let made = (!past_edge).then(|| k::blend_direct_adding(shape, &tools, &rims));
+        match made {
+            Some(Ok(res)) if res.shape.count(ShapeType::Solid) == 1 && (!free_end || within_tools(shape, &res.shape, k::BooleanOp::Fuse, &adds)) => {
                 let names = body.shape_names();
                 let face_names = ev.name_result(&[&names], &res.history, &res.shape, &BTreeMap::new(), Some(&|n: &Name| Role::Blend(n.clone())));
                 ev.replace_body(bi, res.shape, face_names);
@@ -2878,7 +2877,7 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
             }
             other => {
                 if std::env::var_os("NOSHAPE_BLEND_DEBUG").is_some() {
-                    eprintln!("section blend: the concave rounds' direct build declined: {:?}", other.map(|r| (r.shape.is_valid(), r.shape.count(ShapeType::Solid))).map_err(|e| e.to_string()));
+                    eprintln!("section blend: the concave rounds' direct build declined: {:?}", other.map(|o| o.map(|r| (r.shape.is_valid(), r.shape.count(ShapeType::Solid))).map_err(|e| e.to_string())));
                 }
             }
         }
@@ -5708,7 +5707,7 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
                 && let Some((fb, cb, tb, sb)) = &last_kept
                 && let Some(j) = (0..2).find(|&j| {
                     let d = (touch[j] - tb[j]).length();
-                    d > r && d > 1.5 * (centre - *cb).length()
+                    d > 0.5 * r && d > 1.5 * (centre - *cb).length()
                 })
             {
                 let span = if closed { (f - fb).rem_euclid(1.0) } else { f - fb };
