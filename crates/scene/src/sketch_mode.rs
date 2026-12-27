@@ -7696,6 +7696,14 @@ impl SketchEditor {
                     AutoConstraint::CoincidentPoint(q) => Some(q),
                     _ => None,
                 }));
+                let drawn = match self.text_clicks.as_slice() {
+                    [a, b, ..] => (a.pos.x - b.pos.x).abs(),
+                    _ => 0.0,
+                };
+                let wide = match corners.as_slice() {
+                    [a, b, ..] => data.sketch.point(*a).zip(data.sketch.point(*b)).map_or(0.0, |(a, b)| a.distance(b)),
+                    _ => 0.0,
+                };
                 for (k, c) in std::mem::take(&mut self.text_clicks).into_iter().enumerate() {
                     let Some(i) = first else { break };
                     let pt = corners[if k == 0 { i } else { (i + 2) % corners.len() }];
@@ -7719,13 +7727,24 @@ impl SketchEditor {
                     let was = (k > 0 && !kinds.is_empty() && data.sketch.solve().is_solved()).then(|| data.sketch.clone());
                     for kind in kinds {
                         // A free point comes to the corner; the text isn't stretched out to it (live sketch-hover-plane s49).
+                        // A text wider than the drawn box slides back to a lone point instead (live2 hm1227-text-end4).
                         if let ConstraintKind::Coincident { a, b } = kind
                             && k > 0
                             && data.sketch.entity(b).is_some_and(|e| !e.external)
                             && data.sketch.constraints_on(b).is_empty()
                             && let Some(corner) = data.sketch.point(a)
+                            && let Some(at) = data.sketch.point(b)
                         {
-                            let _ = data.sketch.set_point(b, corner);
+                            if wide > drawn && under_first.len() == 1 && data.sketch.users_of_point(b).is_empty() {
+                                // With the middles of its sides, which hold the corners back otherwise.
+                                for q in data.texts.iter().find(|t| t.id == id).into_iter().flat_map(|t| &t.box_points) {
+                                    if let Some(p) = data.sketch.point(EntityId(*q)) {
+                                        let _ = data.sketch.set_point(EntityId(*q), p + at - corner);
+                                    }
+                                }
+                            } else {
+                                let _ = data.sketch.set_point(b, corner);
+                            }
                         }
                         let _ = data.sketch.add_constraint(kind);
                     }
@@ -16902,6 +16921,33 @@ mod tests {
         ed.text_string = "Ab".into();
         assert!(ed.accept_text(&mut d).changed);
         assert!(d.sketch.constraints().any(|c| matches!(c.kind, ConstraintKind::Vertical { b: Some(b), .. } if b == end)), "VERTICAL to the line's end");
+    }
+
+    /// Live2 hm1226-text-end3 and hm1227-text-end4 (two takes each): a text drawn onto a lone point. Narrower than its box,
+    /// its start stays and the point comes to its end; wider, the point stays and the text slides back. A line's free end
+    /// always comes to it.
+    #[test]
+    fn a_text_wider_than_its_box_slides_back_from_a_lone_point() {
+        let (a, b) = (v(-0.0437755, 0.0139985), v(-0.0239595, 0.0240005));
+        for (text, line, slides) in [("H", false, false), ("HHHH", false, true), ("HHHH", true, false)] {
+            let (mut ed, mut d) = editor(Tool::Text);
+            let p = d.sketch.add_point(b);
+            if line {
+                let far = d.sketch.add_point(v(0.02, 0.05));
+                d.sketch.add_line_between(p, far).unwrap();
+            }
+            ed.place(&mut d, Click { pos: a, inference: None }, false);
+            let on = Inference { kind: InferenceKind::Endpoint, position: b, entity: Some(p), reference: None, constraints: vec![AutoConstraint::CoincidentPoint(p)], distance: 0.0, priority: 0 };
+            ed.place(&mut d, Click { pos: b, inference: Some(on) }, false);
+            ed.text_string = text.into();
+            assert!(ed.accept_text(&mut d).changed);
+            let at = d.sketch.point(p).unwrap() * 1e3;
+            let own: Vec<DVec2> = d.texts[0].box_points.iter().map(|q| d.sketch.point(EntityId(*q)).unwrap() * 1e3).collect();
+            let (start, end) = (own[0], own[2]);
+            assert!(at.distance(end) < 1e-3, "{text}: the point {at:?} is at the text's end {end:?}");
+            let (fixed, live) = if slides { (at, b * 1e3) } else { (start, a * 1e3) };
+            assert!(fixed.distance(live) < 0.01, "{text}, a line's end {line}: {fixed:?} stays at {live:?}; the box {own:?}");
+        }
     }
 
     /// Live sketch-hover-plane s42 to s49: a text's second click on a lone point, then "HH", narrower than the box: the
