@@ -1,27 +1,29 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-27 10:30 UTC. Read docs/DECISIONS.md first; history (all states until 12-26 16:44) is in docs/handoff/archive/skasm.md.
+Updated 2026-12-27 11:05 UTC. Read docs/DECISIONS.md first; history (all states until 12-26 16:44) is in docs/handoff/archive/skasm.md.
 
 ## Now
 
 - **The lead (04:17): the go-ahead holds for everything on this list, always; never end a turn waiting for it, take the next ticket.**
-- **In the land queue, all from worktree skasm-next:** 950ac060 (goggles seam fix, being checked since 09:47), 9e3805a9 (work limit, being checked since 10:04), 7dfc312a (long lines and
-  Split colour, waiting since 10:05). Landed: tick FS-SPLIT-SLIT-FAILS-A-SAVED-MODEL and GOGGLES-SPLIT-SEAM-INSIDE; CUSTOM-FEATURE-60-S-LIMIT; FS-LONG-LINES-SLOW and
-  FS-SET-APPEARANCE; one note line each to the lead; then the clean-up of the private goggles files (list below). A failure: seam first, then the limit, then the rest.
-- **CPU clock behind the work limit: agent/skasm-cpuclock 7054df1a46**, full tests green on ymini (clk.txt); approved by the lead. Queue it from skasm-next only when 7dfc312a is out of
-  ~/land/pending on vibe2 (else it swallows that job): `git checkout agent/skasm-cpuclock`, land.sh in a unit. Before 14:00 it is in tonight's release, no hurry.
-- **SKETCH-MIDPOINT-SNAP-8PX: agent/skasm-mid 99ec5a61b3** (on the clock): the middle's box is square to the screen, 8.75 px left, 6 right, 7.6 up and down (live2's grid; 45 degrees confirmed,
-  30 and 60 one take each: wait for their second takes before landing). Unit skasm-mid (ymini, mid/mid.txt, MIDDONE): solver tests, then 3,709 takes with a build that logs MIDDIFF where the old
-  and the new rule differ, by take (TAKE lines) in skasm-keep/mid/out/part*.log there. Play those takes' differences against main before landing.
-- **SKETCH-MIDDLE-BACK-EDGE (P1, reopened):** the mini take /root/tmp/skasm/em2/sc/em2-mini.json (120 steps) shows it in the app at step 89. `PickRules::front` (viewport.rs) doesn't
-  bring the front edge there. Unit skasm-em2 (after skasm-mid, ymini) plays it traced: em2/em2.txt (PICK, FRONT, MIDDLE, PLACED lines). s513 of the long take matches in the mini take, so it
-  hangs on what was picked before. The app takes 4 minutes for it here: build hosts only.
+- **Landed and ticked:** the goggles seam fix 3a8bdac9, the work limit 3d67f472. **In the land queue from skasm-next:** 7dfc312a (long lines and Split colour, checked since 10:49; landed: tick
+  FS-LONG-LINES-SLOW and FS-SET-APPEARANCE), ec3100a8 (the 10 minutes count the process's CPU time, checked since 11:04). When both are in: one message to the lead with the note lines of
+  the work limit, the long lines and the colour; then the clean-up of the private goggles files (list below) and TESTS-LEAVE-FOLDERS. A failure: the limit first, then the rest.
+- **SKETCH-MIDPOINT-SNAP-8PX: agent/skasm-mid f0790188ff** (on ec3100a8): live2 confirmed the box at 10:34 (its numbers count from the point the click stands for, 0.5 px right of and 0.46 px above the
+  pixel; ours from the pixel: every click fits). Solver tests green; 3,709 takes played (ymini skasm-keep/mid/run.txt; sel.py lists those the new reach touches: 151, 51 of them not a match, bad.lst).
+  Unit skasm-em2 plays live2's six hm1227-midreach takes (REACH lines) and bad.lst with the old rule and the new (OLDNEW lines: a diff). Nothing worse: land it from skasm-next.
+- **SKETCH-MIDDLE-BACK-EDGE (P1, reopened):** the mini take /root/tmp/skasm/em2/sc/em2-mini.json (120 steps) shows it in the app at step 89. `PickRules::front` (viewport.rs) doesn't bring the
+  front edge there; the click's own search leaves hidden edges out, so it's the lit edge that is wrong. Unit skasm-em2 plays it traced (em2/em2.txt: PICK, FRONT, MIDDLE, PLACED lines; ticket set
+  aside on ymini since 10:58 by the lead's order, comes back by itself). The app takes 4 minutes for it here: build hosts only.
+- **New, to confirm in the same run (REACH hm1226-edgeback, with graphics):** step 710: Coincident on a sketch point, then the Right plane seen edge on (JEC): live makes the constraint, ours
+  nothing; with nothing picked before (step 546) ours takes the plane as live. Confirmed: file it and fix it.
+- **dimown-diameter, -radius (TAKES-1225-SKETCH):** the rule is in the code and tested; three short takes (dimo/sc) are in skasm-jud's list on spark. dimown-dia-a: dimo/judge.py on ours' output, the
+  geometry mustn't change after step 60 (live's states hold more entities, so run.py's verdict means nothing there). Both good: tick the ticket.
 - **skasm-pcb (13 commits, rebased on main 10:26, checked out in worktree skasm-perp; old tip in tag skasm-pcb-old):** j10 is green (solver tests; takes differ by 0.0001 mm at most, but for
   hm1226-lprof-lieneg and -lowrev, edgeback s710, all new takes). Unit skasm-pcbt (ymini2, after skasm-ids; pcbt.txt, PCB1DONE, PCB2DONE): full tests, the parity tests, the T2 chamfer
   test, the UI crate. Green: land from skasm-perp and **tell core the chamfer rule is on main** (INFENTO-PEDAL-FILLET: 24 faces, 66 edges, 87,057.04 mm3). Then agent/skasm-horord 8bcc47b583 on it (HORDONE).
 - **L profile drawn the other way round (hm1226-lprof-lowrev, -lieneg):** the step's line is Perpendicular there, not Horizontal, and the rule in constructive.rs passed it over. Written, not
   compiled: /root/tmp/skasm/lp/lp.diff (patch -p1; solver and its test). skasm-pcbt's part 2 tries it after PCB2DONE (tests lpsketch, all lprof takes, LPDONE). Green: its own commit after skasm-pcb.
-- **skasm-ids (ymini2, ids.txt, IDSDONE):** split2 and ids; green: FS-SPLIT-CREATED-BY (agent/skasm-split2 54fc50eb13), then agent/skasm-ids b0621ec634.
+- **skasm-ids (ymini2, after skasm-pcbt; ids.txt, IDSDONE):** its first run tested nothing (the script's log folder was overwritten by libcheck's K; fixed). split2 and ids; green: FS-SPLIT-CREATED-BY (agent/skasm-split2 54fc50eb13), then agent/skasm-ids b0621ec634.
 - **TESTS-LEAVE-FOLDERS: agent/skasm-tmp**, rebased and tried (rb.sh, nested runs, exit codes). Land it from worktree skasm-handoff once the three release changes are on main: it changes land-checks.sh.
 - **skasm-jud (spark, waits for the slot; jud/jud.txt):** 41 app replays with qa's build of main 1729fc2c; they judge ASM-MATE-DRAG-433, EXPLODE-TRIAD-DRAG, SKETCH-FILLET-ARROW-458, DEPTH-0750,
   SKETCH-LINE-FROM-EDGE-VERTICAL, ASM-INSERT-TWO-CLICKS, ASM-FASTENED-EDGE-ORIENTATION, SKETCH-EDGE-BEHIND-EDGE.
@@ -29,8 +31,6 @@ Updated 2026-12-27 10:30 UTC. Read docs/DECISIONS.md first; history (all states 
 - **CONSTRAINED-SURFACE-NORMAL-EDGE** is fixed within 1% (248c543656, its kernel test); play cs105-normal-edge once, then tick it.
 - scissor-lift's second opening again on a quiet spark (tz2.txt: load 11 to 21, too busy to say). The store test must fail without its fix: still to do, any host.
 - SKETCH-DROP-LEVEL-NEEDS-REST waits for live2's rest times (hm1226-ptvert3 t2).
-- **If the seam fix isn't green:** the smallest cut is 570b114464's four lines in ops.rs and its test; all of cd934f02dd: 2dbabd1990, 53bb7138b5, 570b114464, f73c1ee5ab, a16d55079e, 3270cde896,
-  37b912e7a3, cd934f02dd.
 - Deleted 10:20: skasm-perp's copies on vibe2 and ymini, ymini's skasm-next debug/incremental. ymini2's copy and the worktree stay until skasm-pcb has landed.
 - **4. New from live2 (04:27, 04:37):** a chamfer or fillet dragged between two FREE lines (hm1226-chafree, two takes): the far ends stand still, the lines turn about them; tools.rs
   `a_dragged_chamfers_corner_goes_under_the_pointer` tests that already, play the take with skasm-pcb. **agent/skasm-horord 8bcc47b583 (one commit on skasm-pcb, NOT COMPILED):** Horizontal / Vertical on two points: the
