@@ -2,17 +2,21 @@
 
 Updated 2026-12-27 21:44 UTC. Read docs/DECISIONS.md first; history (all states until 12-26 16:44) is in docs/handoff/archive/skasm.md.
 
-## First of all (12-27 21:44, wins over what stands below)
-- **FS-SPLIT-CREATED-BY: tests green** (ymini, on 97b9d57550: model crates, the slow sheet metal and FeatureScript set 304, clippy). The four commits alone, rebased:
-  agent/skasm-stack-e **98d497b44a**, checked out in skasm-next. `land.sh` was started from there 21:38 and sat in its clippy precheck at the last look:
-  /root/tmp/skasm/stackd/land.txt (no `QUEUED` line = run land.sh again from skasm-next). Don't switch skasm-next's branch before it is queued and through.
-  Landed: tick FS-SPLIT-CREATED-BY, sha to the lead, a line to qa.
-- **Explode dialog click (EXPLODE-TRIAD-DRAG): not in that landing**, branch agent/skasm-explode 97b9d57550. 351 assembly-ui tests pass, its own new test fails, and the test is
-  wrong: it opens a window without the layer that draws the left dialogs. Fix in `a_click_beside_an_explode_steps_fields_takes_the_keyboard_off_them`
-  (assembly_ui_tests.rs): open with `open_assembly_with_front(cx, &pattern_document(cx, "explode-blank"))` for `pattern_assembly`. Not edited yet; rebase, run assembly-ui, land.
-- **Midpoint and arcs a48fe62558 (skasm-perp), ymini2 unit skasm-sa9:** solver and scene tests rc 0, the named takes rc 0, clippy rc 0, the four quarter-stop takes now
-  MATCH live. The 3,719 takes were still playing. Then compare: `cd /root/tmp/skasm/mid5; scp ymini2:noshape-host/skasm-keep/sa9/run.txt sa9-run.txt;
-  python3 ab2.py sa9-run.txt pmain-run.txt`. No take worse: the UI crate as a second ticket on ymini2 (ui8-host.tmp.sh, unit script mid5/ui8.sh), green: land.sh from skasm-perp.
+## First of all (12-27 22:40, wins over what stands below)
+- **FS-SPLIT-CREATED-BY: 98d497b44a queued 21:45, still checking at 22:16** (skasm-next, agent/skasm-stack-e; don't switch its branch before it is through).
+  Landed: tick FS-SPLIT-CREATED-BY, sha to the lead, a line to qa. Failed: first job.
+- **Midpoint and arcs: all green on a48fe62558** (solver, scene, clippy, UI crate 1,501 tests; 3,709 takes against real main: better 7, worse 0; the four quarter-stop takes
+  match). Rebased by hand to **2b1d875a83** (behaviors.rs: psui's hover_from_row and our edge_in_front both kept). `land.sh` runs as unit skasm-land9,
+  /root/tmp/skasm/land9.txt; no `QUEUED` line = start it again as a unit (its clippy precheck takes over 10 minutes: never under a foreground limit).
+- **The arc drags, by take:** the centre drag (d1655cb267) works: arccentre2 and 4 match (main up to 14 mm off), 5 and 6 are within 0.4 mm (main 16), 7 still 69 mm off
+  after a constraint live makes at s229 (main 80). **The rim drag and the profile's bottom drag do nothing in hm1224-ses-arcprofile**: same as main at s169 and s174 (top
+  thrown to y 702, the mirror axis pulled from x 20.1 to 50.8). They pass only on a profile without the mirrored copy. SKETCH-ARC-PROFILE-DRAG stays open.
+  The mirrored test: /root/tmp/skasm/mirrored-test.patch (onshape_ux.rs, not committed); its first run is unit skasm-arct, arct.txt, waiting for ymini's slot.
+- **SKETCH-SECOND-LENGTH-AFTER-ENTER is answered** (live2 22:26, six takes): live always makes the second length, driven, box open, no message. Drop the rule at
+  crates/scene/src/sketch_mode.rs ~10050 and turn its test round; dd458-redundant-dup of 12-07 is out of date.
+- **Explode dialog click (EXPLODE-TRIAD-DRAG):** 97b9d57550 is on branch **agent/skasm-stack-d** (agent/skasm-explode is an old, unrelated branch). Its own test is wrong: in
+  `a_click_beside_an_explode_steps_fields_takes_the_keyboard_off_them` (assembly_ui_tests.rs) open with
+  `open_assembly_with_front(cx, &pattern_document(cx, "explode-blank"))` for `pattern_assembly`. After stack-e: cherry-pick onto main, run assembly-ui, land.
 
 ## Newest of all (12-27 21:28, wins over what stands below)
 - **Piece names: LANDED bde015f377**, ticket ticked, lead and qa told. Copies deleted (vibe2 skasm-next, spark skasm-perp, ymini2 skasm-keep pn, sa6, sa7; ymini mid5, mid, em2).
