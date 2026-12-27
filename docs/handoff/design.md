@@ -1,6 +1,20 @@
 # design: current state (2026-12-27 23:18 UTC)
 
-## 12-27 23:23 (newest; the 23:18 section below still holds for the rest)
+## 12-27 23:37 (newest; the section below still holds for the rest)
+- Tip `f0e201a177`. red2 (spark, on `624b3d07bc`) DONE: app, drawing-ui, release-ui and variable-studio-ui's callers compile; all green but two:
+  - tab manager's search test: the TEST measured with the filter strip open between field and rows; now off. The strip is 40 px (was 41). `f0e201a177`, not rerun.
+  - drawing's box test: a field's text 10 px in instead of 13 (box 80 x 28, text at 28,185; seen from the tool at x 763 on, stays open). Not the callout's
+    height field as thought before. By reading not found (ruled out by sums: note, cell panel, callout, edge condition, detail).
+    `design-probe1` (waits for red3 + the app) prints the open panel and every field: `probe1.log`, lines PROBE, ends PROBE-DONE; look for frame 80 wide.
+    Its test `zz_probe_every_box` at the end of drawing_ui_tests.rs is UNCOMMITTED: remove it after reading (git checkout of that file), never commit it.
+  - No "lines that touch their card" in red2's list.
+- `624b3d07bc`: the CSV variable's dialog has our tabs; an Assembly folder under a dragged instance is marked as every other list's.
+- `design-nxapp3` (nxapp4.sh) waits for red3, then builds the pictures' app from the throwaway merge `39ed5fcc2b` = `624b3d07bc` + look's `640cb8b618` -> ringnx;
+  nx3rd waits for it. nxq3.list has a new line nx24-02: own3-weld-stagger, own3-vs-configurations, own3-vs-insert, vs-cfg-edit-internal-ids, asm-config-add-input.
+  Look's fixes in it are not proven until look's sp5 and mk5 are green.
+- Next: red3.log, probe1.log (fix the field), rerun the two reds + variable-studio, then nx24-01 / nx24-02 at 200 %.
+
+## 12-27 23:23 
 - Tip `6b65ddbbc2`, NOT COMPILED: it was synced into spark's waiting copy, so red2 (app, drawing-ui, release-ui) and red3 (the other
   screens' box tests) compile it. A compile error shows first in red2.log. Pictures' app (`ringnx`) does NOT hold these commits.
 - `2a5f41695a` Weld's Stagger Left / Right: page_radio before the name in the new look; Classic keeps the library's Radio.
