@@ -3,8 +3,9 @@
 
 use crate::reference::{Reference, Role, Source, TopoName};
 use crate::regen::context::{Body, Context};
+use crate::regen::eval::EvalCtx;
 use glam::DVec3;
-use noshape_kernel::{Orientation, Shape, ShapeType};
+use noshape_kernel::{Orientation, Shape, ShapeType, Surface};
 
 #[derive(Clone, Copy, PartialEq)]
 enum Cap {
@@ -73,7 +74,7 @@ fn side_edges(body: &Body, face: usize) -> Option<Vec<SideEdge<'_>>> {
 
 /// The side's first edge: the one on its sketch's plane, or once an edge of the side was rounded, the one before the last
 /// rounded one, counterclockwise from outside.
-pub(super) fn first_edge(ctx: &Context, body: &Body, face: usize) -> Option<usize> {
+pub fn first_edge(ctx: &Context, body: &Body, face: usize) -> Option<usize> {
     let mut edges = side_edges(body, face)?;
     edges.retain(|e| e.outer);
     let before = |e: &SideEdge| edges.iter().position(|p| p.index != e.index && p.to.distance(e.from) < 1e-7);
@@ -95,7 +96,7 @@ pub(super) fn first_edge(ctx: &Context, body: &Body, face: usize) -> Option<usiz
 
 /// The way live runs an edge of the side: round a cap as its sketch curve was drawn, up the side toward the sketch.
 /// None where it goes round with the side's loop (a rounded edge), or isn't known.
-pub(super) fn own_way(ctx: &Context, body: &Body, face: usize, edge: usize) -> Option<DVec3> {
+fn own_way(ctx: &Context, body: &Body, face: usize, edge: usize) -> Option<DVec3> {
     let edges = side_edges(body, face)?;
     let e = edges.iter().find(|e| e.index == edge)?;
     match e.beside {
@@ -123,8 +124,27 @@ pub(super) fn own_way(ctx: &Context, body: &Body, face: usize, edge: usize) -> O
     }
 }
 
+/// Z of a connector at the middle of a curved side's edge ((body, face) and (body, edge)): the edge's own way, else (a
+/// rounded edge; `own` off: a connector saved before the own way was known) the way the side's loop runs it (live
+/// spline-fillet-asm: the fillet's edge along its top -y).
+pub fn middle_way(ev: &EvalCtx, (bi, fi): (usize, usize), (be, ei): (usize, usize), own: bool) -> Option<DVec3> {
+    if own && be == bi && let Some(d) = own_way(&ev.ctx, &ev.ctx.bodies[bi], fi, ei) {
+        return Some(d);
+    }
+    let face = ev.face_shape(bi, fi).ok()?;
+    if !matches!(face.face_surface(), Ok(Surface::Bezier { .. } | Surface::BSpline { .. } | Surface::Extrusion { .. })) {
+        return None;
+    }
+    let edge = ev.edge_shape(be, ei).ok()?;
+    let i = edge.edge_info().ok()?;
+    let [_, d, ..] = edge.derivatives_at((i.first_param + i.last_param) * 0.5).ok()?;
+    // (An edge not bounding the face keeps the face's normal: a stored connector must still resolve.)
+    let back = face.edge_orientation_in(&edge).ok()? == Orientation::Reversed;
+    (d.length() > 1e-12).then(|| if back { -d } else { d }.normalize())
+}
+
 /// The alignment of a point on a side's edge that runs [`own_way`]; a saved connector aligned to the face itself keeps
 /// going round with its loop.
-pub(super) fn own_way_on(face: &Reference) -> Reference {
+pub fn own_way_on(face: &Reference) -> Reference {
     Reference::Implicit { on: Box::new(face.clone()), inference: crate::reference::Inference::Midpoint }
 }

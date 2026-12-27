@@ -94,7 +94,10 @@ impl ConnectorOrigin {
         match align {
             // (A curved side's edge running its own way: the side is the entity.)
             Some(Reference::Implicit { on: side, .. }) => Self { entity: (**side).clone(), inference: kind, secondary: Some((**on).clone()) },
+            Some(a) if *inference == I::VertexEnd => Self { entity: a.clone(), inference: kind, secondary: Some(point.clone()) },
             Some(a) => Self { entity: a.clone(), inference: kind, secondary: Some((**on).clone()) },
+            // An edge's far end: the point itself tells it from the near one.
+            None if *inference == I::VertexEnd => Self { entity: (**on).clone(), inference: kind, secondary: Some(point.clone()) },
             None => Self { entity: (**on).clone(), inference: kind, secondary: None },
         }
     }

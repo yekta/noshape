@@ -23,6 +23,7 @@ pub mod features;
 pub mod implicit;
 pub mod measure;
 pub mod persist;
+pub mod side;
 
 use crate::configured_properties::{configured_value, parse_color};
 use crate::in_context::ContextBodies;

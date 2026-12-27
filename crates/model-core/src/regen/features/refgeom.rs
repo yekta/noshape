@@ -254,6 +254,8 @@ fn origin_csys(ev: &EvalCtx, r: &Reference, inference: &str, secondary: &[Refere
                 let info = e.edge_info()?;
                 let at_start = (p - info.start).length() <= (p - info.end).length();
                 let t = e.tangent_at(if at_start { info.first_param } else { info.last_param })?;
+                // (A straight edge's far end reached from its curved side: Z into the edge, live rq-1128.)
+                let t = if matches!(info.curve, k::Curve::Line { .. }) && matches!(secondary.first(), Some(Reference::Implicit { .. })) { -t } else { t };
                 return Ok(Csys::new(p, t.normalize_or(DVec3::Z), None));
             }
             let mut c = edge_csys(&e, inference)?;
@@ -283,6 +285,14 @@ fn origin_csys(ev: &EvalCtx, r: &Reference, inference: &str, secondary: &[Refere
         }
         Reference::Face(_) => {
             let &(bi, fi) = ev.resolve_faces(one).first().ok_or_else(|| not_found("face"))?;
+            // Live2 hm1227-ps-mc-near: a curved side's edge gives the finished connector the preview's Z, along the edge.
+            if inference == "MID_POINT"
+                && let Some(edge @ Reference::Edge(_)) = secondary.first()
+                && let Some(&on) = ev.resolve_edges(std::slice::from_ref(edge)).first()
+                && let Some(way) = crate::regen::side::middle_way(ev, (bi, fi), on, true)
+            {
+                return Ok(Csys::new(edge_csys(&ev.edge_shape(on.0, on.1)?, inference)?.origin, way, None));
+            }
             let face = ev.face_shape(bi, fi)?;
             face_csys(ev, &face, inference, secondary)
         }
