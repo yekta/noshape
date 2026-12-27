@@ -72,7 +72,11 @@ copy; the small `.fs` cases are synthetic and may be typed into live). "main" = 
   union and cut for 20 of 115 combs and 21 of 29 long bars, up to 546 mm³ in it twice; turned out of the axes 1 of 21 bars. **Fix:** patch
   0055 (TKBO); with it all four of the goggles' Booleans are valid (first cut 77840.4, second 77840.3 mm³; mirror images). Needs its own full gate and library.
   **Why nothing noticed:** a union is held only between its biggest input and the sum of all; `cut_differs`' lines run for cuts alone.
-  `result_differs` (lines through the middles of the inputs' faces) tells such a union; whether it may run depends on its time.
+  A union of solids is now held against its inputs at points beside their faces (`joined_wrong`, boolean.cpp): one unlike them is made again at
+  1, 10 and 50 µm and kept only if it passes; cuts' retries pass `cut_differs` alike. Left with 0055: an edge that stays within its tolerance of
+  the wavy face between two crossings (bar 3 of seed 1: 26.05 and 31.08 mm on a 56 mm edge, never more than 5 µm off) gets one vertex for both, so
+  the union and the cut stay wrong at every tolerance; 1 of 28 long bars (each laid through two points of the face 1 to 6 mm apart). Tried and
+  left out: a vertex for each crossing in `IntTools_EdgeFace`; it mends that cut and three bars, but turns bar 6's cut, right today, wrong.
 - [ ] P3 **GOGGLES-SPLITS-AND-SPEED (core)** (reported, not reduced) Sheets said to cross the shell that leave one piece with Ok ("Goggles
   shells" s4 and k3, "Top vents" wc); a slot cut of 147 s, 5 s once the 390 x 256 point face was split first.
 - [ ] P3 **SECTION-HATCH-GOGGLES (psui)** (reported, no repro) Wrong hatching in a section view of the foam and the face plate. (psui 12-27 01:52: likely cause, not proven to be what was seen: the foam and the face plate overlap in thin strips, 0.1 to 9 mm wide, in every section measured, and where two parts share material a Part Studio's section draws a third hatch, as live does; both parts' exported meshes are closed. Which section was it?)
