@@ -1762,9 +1762,23 @@ thread_local! {
     static TOOLS_LEFT: std::cell::Cell<u64> = const { std::cell::Cell::new(u64::MAX) };
 }
 
+/// Whether a try's Booleans are counted against a bound here.
+fn bounded_work() -> bool {
+    TOOLS_LEFT.get() != u64::MAX
+}
+
 /// The steps of work a ball's round that rolled round and off the part may take (a rail's edge at 1 mm: 24k over all
 /// threads; at 2 mm it comes to an error after 5.8 million of one thread's, 50 s of c2-config-parts-linear-rail).
 const ROLLED_OFF_WORK: u64 = 75_000;
+
+/// The steps of work a try may put into one Boolean (the largest of one that came out took 141k, 57k of one v0.4.118
+/// builds too; c2-opt-loft-periodic-trim-thin's cut by one loft doesn't end in 259k).
+const ONE_BOOLEAN_WORK: u64 = 150_000;
+
+/// The same with more than [`MANY_LOFTS`] lofts among the tools (25 along a loft's wall at 3 mm didn't end in 2 million,
+/// c2-surfaces-lofts-projected; a try that comes out has at most four, its corners' tools beside them).
+const MANY_LOFTS_WORK: u64 = 30_000;
+const MANY_LOFTS: usize = 8;
 
 /// The steps of work left as they were, but for those used since.
 struct ToolsBound {
@@ -2034,6 +2048,7 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
     let general = chain.iter().any(|c| c.shape.edge_info().is_ok_and(|i| !matches!(i.curve, k::Curve::Line { .. } | k::Curve::Circle { .. })));
     let feature = ev.feature;
     let (mut cuts, mut adds) = (Vec::new(), Vec::new());
+    let mut loft_count = 0;
     // Each cut's chain edge (its rim, for the direct build).
     let mut cut_edges: Vec<usize> = Vec::new();
     let mut left_ends: Vec<Left> = Vec::new();
@@ -2540,9 +2555,14 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
             .collect::<Result<Vec<_>, _>>()?;
         // (Run-on tools past a sharp corner into the part, whole, for the second piece there: (corners, tool).)
         let mut run_past: Vec<(Vec<DVec3>, NamedShape)> = Vec::new();
+        loft_count = jobs.len();
         for ((pi, ci, secs, _, convex, (corners, beyond)), tool) in jobs.into_iter().zip(lofts) {
             if std::env::var_os("NOSHAPE_BLEND_DEBUG").is_some() {
                 eprintln!("section blend: loft of {} sections (closed {closed}, chain {} edges): valid {} volume {:?} faces {}", secs.len(), chain.len(), tool.shape.is_valid(), tool.shape.volume(), tool.shape.count(ShapeType::Face));
+            }
+            // (A try's loft that comes out inside out never cuts clean: a 3 mm round on a nut's 5 mm thread, 2.3 s of work.)
+            if bounded_work() && tool.shape.volume().is_ok_and(|v| v <= 0.0) {
+                return Err(fail("a round's tool came out inside out"));
             }
             // The face touching neither support is the blend face (a held blend's later pieces on one edge: its splits).
             let ename = body.edges[chain[ci].index].clone();
@@ -3098,7 +3118,9 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
             if tools.is_empty() {
                 continue;
             }
-            let (mut s, mut n) = tools_boolean(|| bool_named_with(ev, op, &named, &tools, &k::BooleanOptions { tools_touch, takes_open: true, ..Default::default() }))?;
+            let at_once = || tools_boolean(|| bool_named_with(ev, op, &named, &tools, &k::BooleanOptions { tools_touch, takes_open: true, ..Default::default() }));
+            let share = if loft_count > MANY_LOFTS { MANY_LOFTS_WORK } else { ONE_BOOLEAN_WORK };
+            let (mut s, mut n) = if bounded_work() { with_tools_work(share, at_once) } else { at_once() }?;
             // (Closed rounds crossing at a thin wall's bottom: OCCT's cut can leave the part as it was (c2-rings-loft's
             // Fillet 1 at Extrude 1 depth 10.4 mm); again with a tolerance of a 200th of the radius.)
             let unchanged = |s: &Shape| (named.shape.volume().unwrap_or(0.0) - s.volume().unwrap_or(0.0)).abs() < 1e-3 * tools.iter().map(|t| t.shape.volume().unwrap_or(0.0)).sum::<f64>();
