@@ -3054,6 +3054,10 @@ impl PartStudioView {
                         }
                     }
                 }
+                // A press with no move to its place first snaps where it is, not where the last move was.
+                if self.sketch.as_ref().is_some_and(|ed| ed.tool.draws() && ed.cursor.is_some_and(|c| c != p)) {
+                    self.snap_at(p, *modifiers, cx);
+                }
                 self.link_external_snaps(cx);
                 // A click in the canvas with a value box open drops the typed value and does what it does (live2 11-17
                 // value-box: mid-chain it places the next point, the segment keeping no dimension).
@@ -3191,14 +3195,7 @@ impl PartStudioView {
                 // A press-drag's release is its next click, model snaps included (live sk31-busy-edge-hv s65: the end on the
                 // face's edge, COINCIDENT).
                 if self.sketch.as_ref().is_some_and(|ed| ed.press_released_at(p)) {
-                    let (shift, alt) = (modifiers.shift, modifiers.alt);
-                    self.with_sketch(cx, |ed, data| ed.pointer_move(data, p, shift, alt));
-                    if !shift
-                        && let Some(snap) = self.model_snap(p, self.viewport.read(cx))
-                        && let Some(ed) = &mut self.sketch
-                    {
-                        ed.apply_external_snap(snap);
-                    }
+                    self.snap_at(p, *modifiers, cx);
                     self.link_external_snaps(cx);
                     if let Some(ed) = &mut self.sketch {
                         ed.release_inferred = true;
@@ -6699,6 +6696,18 @@ impl PartStudioView {
                     noshape_scene::sketch_mode::clip_outside_box([a, b], centre, plate).iter().any(|[a, b]| noshape_scene::sketch_mode::segment_distance(at, *a, *b) <= reach)
                 })
         })
+    }
+
+    /// The drawing tool's snap at a place of the sketch plane, model edges and corners included.
+    fn snap_at(&mut self, p: DVec2, modifiers: gpui_kit::Modifiers, cx: &mut Context<Self>) {
+        let (shift, alt) = (modifiers.shift, modifiers.alt);
+        self.with_sketch(cx, |ed, data| ed.pointer_move(data, p, shift, alt));
+        if !shift
+            && let Some(snap) = self.model_snap(p, self.viewport.read(cx))
+            && let Some(ed) = &mut self.sketch
+        {
+            ed.apply_external_snap(snap);
+        }
     }
 
     /// Whether the press on a dimension's value was in the rim round its plate: that lights and takes a click, a drag from
