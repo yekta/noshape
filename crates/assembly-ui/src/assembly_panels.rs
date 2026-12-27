@@ -426,12 +426,46 @@ pub struct ConfiguredElsewhere {
     pub sketches: Vec<String>,
 }
 
+/// A row under the inputs of Change configuration or Edit Part Studio instance; `of`: the part whose picture it shows.
+struct ConfigRow {
+    name: String,
+    /// "part", "surface-body" or "sketch": its icon.
+    kind: &'static str,
+    of: Option<(TabId, BodyId)>,
+}
+
+/// The bar of a dialog's type filters.
+fn filter_bar() -> Div {
+    h_flex().h(noshape_ui::lg(42.)).p(noshape_ui::spaced(6.)).joined().gap(noshape_ui::spaced(6.)).map(|d| noshape_ui::line_below(d, p().border))
+}
+
+/// A type filter's button (Parts, Sketches, Surfaces) in a dialog that inserts or edits instances.
+pub(super) fn type_filter(id: &'static str, icon: &'static str, tip: &'static str, on: bool, cx: &App) -> Stateful<Div> {
+    let pal = p();
+    div()
+        .id(id)
+        .debug_selector(move || id.into())
+        .size(noshape_ui::item_height(30.))
+        .flex()
+        .items_center()
+        .justify_center()
+        .rounded(px(noshape_ui::t().radius.control))
+        .cursor_pointer()
+        .when(on, |d| d.bg(noshape_ui::role::surface_band()).shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.25), offset: point(px(0.), px(1.)), blur_radius: px(1.), spread_radius: px(0.), inset: true }]))
+        .map(|d| noshape_ui::page_toggle(d, on))
+        .when(!on, |d| d.hover(|d| d.bg(pal.panel_hover)))
+        .child(crate::assets::icon(&icon_path(icon), 20., cx))
+        .tooltip(crate::ui::tooltip(tip))
+}
+
 pub struct ConfigSession {
     pub instance: InstanceId,
     /// Configuration inputs of the instance's Part Studio.
     pub inputs: Vec<noshape_model::configuration::ConfigInput>,
     pub values: ConfigValues,
     pub other: Option<ConfiguredElsewhere>,
+    /// Edit Part Studio instance: which kinds of bodies the whole Part Studio brings in (none: Change configuration).
+    pub contents: Option<StudioContents>,
     pub texts: Vec<(String, Entity<InputState>)>,
     /// Generate is enabled once an input changed (live: greyed at first).
     pub generate: bool,
@@ -3637,6 +3671,15 @@ impl AssemblyView {
     }
 
     pub(super) fn open_config(&mut self, top: InstanceId, window: &mut Window, cx: &mut Context<Self>) {
+        self.open_config_dialog(top, false, window, cx);
+    }
+
+    /// "Edit…" of a whole Part Studio's instance (live hm1227-asm-rigid-edit3): what of it comes in, and its configuration.
+    pub(super) fn open_edit_part_studio(&mut self, top: InstanceId, window: &mut Window, cx: &mut Context<Self>) {
+        self.open_config_dialog(top, true, window, cx);
+    }
+
+    fn open_config_dialog(&mut self, top: InstanceId, whole_studio: bool, window: &mut Window, cx: &mut Context<Self>) {
         let Some(inst) = self.assembly(cx).and_then(|a| a.instance(top).cloned()) else { return };
         if matches!(inst.source, InstanceSource::Standard { .. }) {
             self.edit_standard_instance(top, cx);
@@ -3651,7 +3694,7 @@ impl AssemblyView {
             let configured = OtherConfigured { slot: slot_of(key), tab: tab.id, name: tab.name, inputs: inputs.clone() };
             Some(ConfiguredElsewhere { configured, document: info.name, version, parts: Vec::new(), sketches: Vec::new() })
         });
-        if inputs.is_empty() {
+        if inputs.is_empty() && !whole_studio {
             self.message = Some((false, format!("{} is not configured.", inst.name)));
             cx.notify();
             return;
@@ -3681,14 +3724,17 @@ impl AssemblyView {
                     }
                     cx.notify();
                 }
-                InputEvent::Blur | InputEvent::PressEnter { .. } => this.commit_config_text(&id, window, cx),
+                InputEvent::Blur | InputEvent::PressEnter { .. } => {
+                    this.commit_config_text(&id, window, cx);
+                    this.preview_part_studio(cx);
+                }
                 InputEvent::Focus => {}
             }));
         }
         if let (Some(_), Some(key)) = (&other, inst.source.external_key()) {
             self.load_changing_parts(top, key.to_string(), values.clone(), cx);
         }
-        self.config_panel = Some(ConfigSession { instance: top, inputs, values, other, texts, generate: false, collapsed: false, focus: cx.focus_handle(), _subs: subs, select_focus, help_focus: cx.focus_handle().tab_stop(true) });
+        self.config_panel = Some(ConfigSession { instance: top, inputs, values, other, contents: whole_studio.then_some(inst.contents), texts, generate: false, collapsed: false, focus: cx.focus_handle(), _subs: subs, select_focus, help_focus: cx.focus_handle().tab_stop(true) });
         cx.notify();
     }
 
@@ -3756,7 +3802,32 @@ impl AssemblyView {
         }
     }
 
+    /// The open Edit Part Studio instance shows its result in the assembly (live hm1227-asm-rigid-edit4).
+    pub(super) fn preview_part_studio(&mut self, cx: &mut Context<Self>) {
+        self.ui.eval_requested |= self.config_panel.as_ref().is_some_and(|s| s.contents.is_some());
+        cx.notify();
+    }
+
+    /// `asm` as the open Edit Part Studio instance leaves it; false when that changes nothing.
+    pub(super) fn with_part_studio_edit(&self, asm: &mut Assembly, cx: &App) -> bool {
+        let Some((s, contents)) = self.config_panel.as_ref().and_then(|s| Some((s, s.contents?))) else { return false };
+        let Some(inst) = asm.instance(s.instance) else { return false };
+        let configuration = noshape_model::configuration::Configuration { inputs: s.inputs.clone(), configured: Vec::new() };
+        let (before, values) = (self.source_configuration(&inst.source, cx).1, self.config_panel_values(cx));
+        let config = (configuration.visibility(&before).1 != configuration.visibility(&values).1).then_some(values);
+        noshape_ops::assembly::edit_part_studio_instance(asm, s.instance, contents, config)
+    }
+
     pub(super) fn apply_config(&mut self, cx: &mut Context<Self>) {
+        if self.config_panel.as_ref().is_some_and(|s| s.contents.is_some()) {
+            let edited = self.edited_part_studio(cx);
+            self.config_panel = None;
+            if let Some(edited) = edited {
+                self.edit(noshape_ops::assembly::EDIT_PART_STUDIO_DESCRIPTION, cx, |a| *a = edited);
+            }
+            cx.notify();
+            return;
+        }
         let values = self.config_panel_values(cx);
         let Some(s) = self.config_panel.take() else { return };
         let name = self.assembly(cx).and_then(|a| a.instance(s.instance).map(|i| i.name.clone())).unwrap_or_default();
@@ -3764,6 +3835,24 @@ impl AssemblyView {
         self.edit(&noshape_ops::assembly::change_configuration_description(&name), cx, |a| {
             a.set_instance_config(id, values);
         });
+        cx.notify();
+    }
+
+    /// The assembly with the open Edit Part Studio instance's changes, if it makes any.
+    fn edited_part_studio(&self, cx: &App) -> Option<Assembly> {
+        let mut asm = self.assembly(cx)?.clone();
+        self.with_part_studio_edit(&mut asm, cx).then_some(asm)
+    }
+
+    /// ✕ and Esc of Change configuration and of Edit Part Studio instance, whose changes Restore brings back (live
+    /// hm1227-asm-rigid-edit3).
+    pub(super) fn cancel_config(&mut self, cx: &mut Context<Self>) {
+        let edited = self.edited_part_studio(cx);
+        let Some(s) = self.config_panel.take() else { return };
+        self.ui.eval_requested |= s.contents.is_some();
+        if edited.is_some() {
+            self.offer_restore(edited.map(|assembly| CancelledEdit { message: "Assembly instance editing has been cancelled.", step: noshape_ops::assembly::EDIT_PART_STUDIO_DESCRIPTION, assembly }), cx);
+        }
         cx.notify();
     }
 
@@ -3775,15 +3864,10 @@ impl AssemblyView {
     /// the studio, each shown input's name and value, then the parts and sketches.
     pub(super) fn config_panel_text(&self, cx: &App) -> Option<Vec<String>> {
         let s = self.config_panel.as_ref()?;
-        let studio = self.assembly(cx).and_then(|a| a.instance(s.instance)).and_then(|i| match &i.source {
-            InstanceSource::Part { studio, .. } | InstanceSource::PartStudio { studio, .. } | InstanceSource::MirroredPart { studio, .. } | InstanceSource::Sketch { studio, .. } => Some(*studio),
-            InstanceSource::Assembly { assembly, .. } => Some(*assembly),
-            _ => None,
-        });
-        let entry = studio.and_then(|t| self.catalog.studios.iter().find(|c| c.tab == t));
+        let entry = self.config_studio(s, cx);
         let mut text = match &s.other {
             Some(o) => vec![o.document.clone(), o.version.clone(), o.configured.name.clone()],
-            None => vec![self.doc.read(cx).name(), entry.map(|e| e.name.clone()).unwrap_or_default()],
+            None => vec![self.doc.read(cx).name(), entry.map(|e| e.name).unwrap_or_default()],
         };
         let (shown, effective) = noshape_model::configuration::Configuration { inputs: s.inputs.clone(), configured: Vec::new() }.visibility(&s.values);
         for (inp, vis) in s.inputs.iter().zip(&shown).filter(|(_, v)| v.visible) {
@@ -3802,14 +3886,45 @@ impl AssemblyView {
                 _ => {}
             }
         }
-        if let Some(e) = entry {
-            text.extend(e.parts.iter().map(|p| p.1.clone()));
-            text.extend(e.sketches.iter().map(|(_, n)| n.clone()));
-        }
-        if let Some(o) = &s.other {
-            text.extend(o.parts.iter().map(|p| p.0.clone()).chain(o.sketches.iter().cloned()));
-        }
+        text.extend(self.config_panel_rows(s, cx).into_iter().map(|r| r.name));
         Some(text)
+    }
+
+    /// The Part Studio or assembly of this document the open dialog's instance is made from.
+    fn config_studio(&self, s: &ConfigSession, cx: &App) -> Option<CatalogStudio> {
+        let studio = self.assembly(cx).and_then(|a| a.instance(s.instance)).and_then(|i| match &i.source {
+            InstanceSource::Part { studio, .. } | InstanceSource::PartStudio { studio, .. } | InstanceSource::MirroredPart { studio, .. } | InstanceSource::Sketch { studio, .. } => Some(*studio),
+            InstanceSource::Assembly { assembly, .. } => Some(*assembly),
+            _ => None,
+        })?;
+        self.catalog.studios.iter().find(|c| c.tab == studio).cloned()
+    }
+
+    /// The parts, surfaces and sketches listed under the inputs: in Edit Part Studio instance only the kinds whose
+    /// button is on, all of them with every button off (live hm1227-asm-rigid-edit3 off-Parts).
+    fn config_panel_rows(&self, s: &ConfigSession, cx: &App) -> Vec<ConfigRow> {
+        let sketch = |name: &String| ConfigRow { name: name.clone(), kind: "sketch", of: None };
+        let mut rows: Vec<ConfigRow> = match &s.other {
+            Some(o) => {
+                let part = |(name, surface): &(String, bool)| ConfigRow { name: name.clone(), kind: if *surface { "surface-body" } else { "part" }, of: None };
+                o.parts.iter().map(part).chain(o.sketches.iter().map(sketch)).collect()
+            }
+            None => {
+                let Some(e) = self.config_studio(s, cx) else { return Vec::new() };
+                let part = |p: &CatalogPart| ConfigRow { name: p.1.clone(), kind: if p.3 { "surface-body" } else { "part" }, of: Some((e.tab, p.0.clone())) };
+                e.parts.iter().map(part).chain(e.sketches.iter().map(|(_, n)| sketch(n))).collect()
+            }
+        };
+        let Some(c) = s.contents else { return rows };
+        if c.parts || c.surfaces || c.sketches {
+            rows.retain(|r| match r.kind {
+                "part" => c.parts,
+                "surface-body" => c.surfaces,
+                _ => c.sketches,
+            });
+        }
+        rows.sort_by_key(|r| ["part", "surface-body", "sketch"].iter().position(|k| *k == r.kind));
+        rows
     }
 
     pub(super) fn render_config_panel(&mut self, cx: &mut Context<Self>) -> AnyElement {
@@ -3844,7 +3959,7 @@ impl AssemblyView {
                                 s.values.0.insert(id, oid);
                                 s.generate = true;
                             }
-                            cx.notify();
+                            this.preview_part_studio(cx);
                         })
                     });
                     // Live 06 s22: the underline 27 px in from the dialog's right edge (the label gives way), 3 px above the row's middle.
@@ -3857,7 +3972,7 @@ impl AssemblyView {
                             s.values.0.insert(id.clone(), (!cur).to_string());
                             s.generate = true;
                         }
-                        cx.notify();
+                        this.preview_part_studio(cx);
                     })));
                 }
                 ConfigInputKind::Variable { .. } | ConfigInputKind::Text { .. } => {
@@ -3872,12 +3987,9 @@ impl AssemblyView {
         // (thumbnail, configuration button), its inputs, a Generate button,
         // the Part Studio's parts, the ? footer.
         let _ = name;
-        let studio = self.assembly(cx).and_then(|a| a.instance(s.instance)).and_then(|i| match &i.source {
-            InstanceSource::Part { studio, .. } | InstanceSource::PartStudio { studio, .. } | InstanceSource::MirroredPart { studio, .. } | InstanceSource::Sketch { studio, .. } => Some(*studio),
-            InstanceSource::Assembly { assembly, .. } => Some(*assembly),
-            _ => None,
-        });
-        let entry = studio.and_then(|t| self.catalog.studios.iter().find(|c| c.tab == t).cloned());
+        let entry = self.config_studio(s, cx);
+        let rows = if s.collapsed { Vec::new() } else { self.config_panel_rows(s, cx) };
+        let contents = s.contents;
         let generate_on = s.generate;
         let collapsed = s.collapsed;
         // Live (qa5 cf-052: a quantity input, Generate greyed; workflows-1123 06 s22: lists only, none): Generate is
@@ -3966,29 +4078,32 @@ impl AssemblyView {
                         if let Some(s) = &mut this.config_panel {
                             s.generate = false;
                         }
-                        cx.notify();
+                        this.preview_part_studio(cx);
                     })),
             )
         });
         if !collapsed {
             list = list.child(div().pl(px(noshape_ui::side_room(4.) + 36.)).pr(px(noshape_ui::side_room(8.))).child(body)).children(generate);
         }
-        if let Some(e) = entry.as_ref().filter(|_| !collapsed) {
-            for (k, part) in e.parts.iter().enumerate() {
-                list = list.child(thumb_row(SharedString::from(format!("cfg-part-{k}")), 40., if part.3 { "surface-body" } else { "part" }, self.insert_thumb(e.tab, &ConfigValues::default(), Some(&part.0)), part.1.clone(), true, cx));
-            }
-            for (k, (_, name)) in e.sketches.iter().enumerate() {
-                list = list.child(thumb_row(SharedString::from(format!("cfg-sketch-{k}")), 40., "sketch", None, name.clone(), true, cx));
-            }
+        for (k, r) in rows.into_iter().enumerate() {
+            let thumb = r.of.as_ref().and_then(|(tab, body)| self.insert_thumb(*tab, &ConfigValues::default(), Some(body)));
+            list = list.child(thumb_row(SharedString::from(format!("cfg-row-{k}")), 40., r.kind, thumb, r.name, true, cx));
         }
-        if let Some(o) = other.as_ref().filter(|_| !collapsed) {
-            for (k, (name, surface)) in o.parts.iter().enumerate() {
-                list = list.child(thumb_row(SharedString::from(format!("cfg-part-{k}")), 40., if *surface { "surface-body" } else { "part" }, None, name.clone(), true, cx));
-            }
-            for (k, name) in o.sketches.iter().enumerate() {
-                list = list.child(thumb_row(SharedString::from(format!("cfg-sketch-{k}")), 40., "sketch", None, name.clone(), true, cx));
-            }
-        }
+        let title = if contents.is_some() { noshape_ops::assembly::EDIT_PART_STUDIO_DESCRIPTION } else { "Change configuration" };
+        let filters = contents.map(|c| {
+            let button = |id: &'static str, icon: &'static str, tip: &'static str, on: bool, flip: fn(&mut StudioContents), cx: &mut Context<Self>| {
+                type_filter(id, icon, tip, on, cx).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                    if let Some(c) = this.config_panel.as_mut().and_then(|s| s.contents.as_mut()) {
+                        flip(c);
+                    }
+                    this.preview_part_studio(cx);
+                }))
+            };
+            filter_bar()
+                .child(button("cfg-f-parts", "part", "Parts", c.parts, |c| c.parts = !c.parts, cx))
+                .child(button("cfg-f-sketch", "insert-sketches", "Sketches", c.sketches, |c| c.sketches = !c.sketches, cx))
+                .child(button("cfg-f-surf", "surface-body", "Surfaces", c.surfaces, |c| c.surfaces = !c.surfaces, cx))
+        });
         v_flex()
             .id("config-dialog")
             .debug_selector(|| "config-dialog".into())
@@ -4000,9 +4115,8 @@ impl AssemblyView {
             .on_action(cx.listener(|this, _: &crate::actions::DialogTabPrev, window, cx| this.config_tab(false, window, cx)))
             .on_action(cx.listener(|this, _: &crate::actions::Accept, _, cx| this.apply_config(cx)))
             .on_action(cx.listener(|this, _: &crate::actions::Cancel, window, cx| {
-                this.config_panel = None;
+                this.cancel_config(cx);
                 window.focus(&this.focus, cx);
-                cx.notify();
             }))
             .w(noshape_ui::length::pane())
             .h(noshape_ui::form_height(558.))
@@ -4011,7 +4125,7 @@ impl AssemblyView {
             .text_color(pal.text)
             .child(
                 noshape_ui::form_header()
-                    .child(div().flex_1().truncate().child("Change configuration"))
+                    .child(div().flex_1().truncate().child(title))
                     .child(
                         div()
                             .id("cfg-ok")
@@ -4026,12 +4140,10 @@ impl AssemblyView {
                             .map(|d| noshape_ui::cancel_box(d, true))
                             .cursor_pointer()
                             .child(noshape_ui::cancel_sign(crate::assets::icon("dialog-cancel", 24., cx)))
-                            .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
-                                this.config_panel = None;
-                                cx.notify();
-                            })),
+                            .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.cancel_config(cx))),
                     ),
             )
+            .children(filters)
             .child(list)
             .child(h_flex().h(noshape_ui::md(26.)).flex_none().justify_end().px(px(noshape_ui::side_room(6.))).bg(pal.panel).border_t_1().border_color(pal.border).map(noshape_ui::page_foot).child(div().id("cfg-help").track_focus(&help_focus).size(noshape_ui::length::glyph_md()).rounded(noshape_ui::round()).map(|d| noshape_ui::focus_ring(d, &help_focus, noshape_ui::shadow_ring(noshape_ui::role::accent_fill(), 1.5))).flex().items_center().justify_center().text_size(noshape_ui::text_step(10.)).font_weight(noshape_ui::bold()).child(crate::ui::glyph("help-dot", 15.6, crate::theme::help_dot(0x999999)))))
             .into_any_element()
@@ -5743,39 +5855,18 @@ impl AssemblyView {
             // ob-pre-1: Parts on, Sketches; the Current document tab's toggles).
             let (fp, fk) = (self.ui.insert_filter.0, self.ui.insert_sketches);
             if tab == 0 {
-                let toggle = |id: &'static str, icon: &'static str, tip: &'static str, on: bool, cx: &App| {
-                    div()
-                        .id(id)
-                        .debug_selector(move || id.into())
-                        .size(noshape_ui::item_height(30.))
-                        .flex()
-                        .items_center()
-                        .justify_center()
-                        .rounded(px(noshape_ui::t().radius.control))
-                        .cursor_pointer()
-                        .when(on, |d| d.bg(noshape_ui::role::surface_band()).shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.25), offset: point(px(0.), px(1.)), blur_radius: px(1.), spread_radius: px(0.), inset: true }]))
-                        .map(|d| noshape_ui::page_toggle(d, on))
-                        .when(!on, |d| d.hover(|d| d.bg(pal.panel_hover)))
-                        .child(crate::assets::icon(&icon_path(icon), 20., cx))
-                        .tooltip(crate::ui::tooltip(tip))
-                };
                 col = col.child(
-                    h_flex()
-                        .h(noshape_ui::lg(42.))
-                        .p(noshape_ui::spaced(6.))
-                        .joined()
-                        .gap(noshape_ui::spaced(6.))
-                        .map(|d| noshape_ui::line_below(d, pal.border))
-                        .child(toggle("ins-other-f-parts", "part", "Parts", fp, cx).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                    filter_bar()
+                        .child(type_filter("ins-other-f-parts", "part", "Parts", fp, cx).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                             this.ui.insert_filter.0 = !this.ui.insert_filter.0;
                             cx.notify();
                         })))
-                        .child(toggle("ins-other-f-sketch", "insert-sketches", "Sketches", fk, cx).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                        .child(type_filter("ins-other-f-sketch", "insert-sketches", "Sketches", fk, cx).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                             this.ui.insert_sketches = !this.ui.insert_sketches;
                             cx.notify();
                         })))
                         .child(div().flex_1())
-                        .child(toggle("ins-other-rigid", "insert-rigid", "Insert entire Part Studio as rigid", self.insert_rigid, cx).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                        .child(type_filter("ins-other-rigid", "insert-rigid", "Insert entire Part Studio as rigid", self.insert_rigid, cx).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                             this.insert_rigid = !this.insert_rigid;
                             cx.notify();
                         }))),
@@ -6247,7 +6338,7 @@ impl AssemblyView {
                     for (body, name) in items {
                         let id = InstanceId(a.next_id());
                         let n = a.next_instance_name(&name);
-                        a.instances.push(Instance { id, name: n, source: InstanceSource::External { key: key.clone(), body, config: config.clone() }, placement: Placement::default(), fixed: false, hidden: false, suppressed: false, lock: SubassemblyLock::Flexible, nested: Vec::new(), nested_deep: Vec::new(), best_tessellation: false, reference_designator: None, unsuppressed_if: None });
+                        a.instances.push(Instance { id, name: n, source: InstanceSource::External { key: key.clone(), body, config: config.clone() }, placement: Placement::default(), fixed: false, hidden: false, suppressed: false, lock: SubassemblyLock::Flexible, nested: Vec::new(), nested_deep: Vec::new(), best_tessellation: false, contents: Default::default(), reference_designator: None, unsuppressed_if: None });
                         ids.push(id);
                     }
                     ids

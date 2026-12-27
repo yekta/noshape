@@ -73,6 +73,7 @@ pub fn add_demo_assembly(doc: &mut Document) {
         best_tessellation: false,
         reference_designator: None,
         unsuppressed_if: None,
+        contents: Default::default(),
     };
     let mate = |id: u64, name: &str, t: MateType, a, b| Mate::new(MateId(id), name.into(), t, a, b);
     let mut fastened = mate(4, "Fastened 1", MateType::Fastened, mc(1, top, Inference::Centroid), mc(2, bottom, Inference::Centroid));

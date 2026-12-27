@@ -60,6 +60,7 @@ fn derived_copy_is_the_mirror_image() {
         best_tessellation: false,
         reference_designator: None,
         unsuppressed_if: None,
+        contents: Default::default(),
     };
     let mut asm = Assembly { instances: vec![seed], connectors: vec![plane], ..Default::default() };
     asm.patterns.push(InstancePattern {

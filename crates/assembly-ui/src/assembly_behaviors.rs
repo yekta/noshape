@@ -283,6 +283,16 @@ pub enum ListRow {
     Mate(MateId),
 }
 
+/// A dialog's changes its ✕ / Esc took back, for the bubble's Restore.
+#[derive(Clone)]
+pub struct CancelledEdit {
+    pub message: &'static str,
+    /// The undo step Restore makes.
+    pub step: &'static str,
+    /// The assembly with the changes.
+    pub assembly: Assembly,
+}
+
 /// View state of the behaviours in this module.
 #[derive(Default)]
 pub struct AsmUi {
@@ -443,9 +453,9 @@ pub struct AsmUi {
     /// Instances inserted since the Insert dialog opened ("Inserted: N";
     /// undone ones drop out) and the Part Studios collapsed in its tree.
     pub insert_inserted: Vec<InstanceId>,
-    /// The assembly before the Insert dialog's ✕ / Esc took its instances back, while its "Assembly insertion has been
-    /// cancelled. Restore" bubble shows (live session-asm-1119 2b: it goes by itself after a few seconds).
-    pub insert_restore: Option<Assembly>,
+    /// What a dialog's ✕ / Esc took back, while its "… has been cancelled. Restore" bubble shows (live
+    /// session-asm-1119 2b: it goes by itself after a few seconds).
+    pub cancelled: Option<CancelledEdit>,
     /// The Redo the Insert dialog's Esc left (its dropped instance's step): closing the dialog drops it (live
     /// asm-insert-esc-pending).
     pub insert_redo: Option<noshape_store::MicroversionId>,
@@ -1357,8 +1367,12 @@ impl AssemblyView {
         // The face, edge or vertex under the pointer as the menu opens (the menu's items run after it moved).
         let pick = self.hover.clone().filter(|t| graphics && matches!(t.kind, PickKind::Face | PickKind::Edge | PickKind::Vertex));
         let mut m: Vec<MenuEntry> = Vec::new();
-        // Properties (list only): the part's metadata and the instance's own.
+        // Properties (list only): the part's metadata and the instance's own. A whole Part Studio's Edit… comes first
+        // (live hm1227-asm-rigid-edit3).
         if !graphics && !multi {
+            if noshape_ops::assembly::is_whole_part_studio(&inst.source) {
+                m.push(item("Edit…", move |t, w, cx| t.open_edit_part_studio(top, w, cx)));
+            }
             if matches!(inst.source, InstanceSource::Part { .. } | InstanceSource::Assembly { .. } | InstanceSource::PartStudio { .. } | InstanceSource::Standard { .. } | InstanceSource::External { body: Some(_), .. }) {
                 m.push(item("Properties…", move |t, w, cx| t.open_instance_metadata(top, w, cx)));
             }
@@ -3506,21 +3520,22 @@ impl AssemblyView {
             let before = self.assembly(cx).cloned();
             self.doc.update(cx, |d, cx| d.discard_pending(cx));
             self.select_only(Vec::new());
-            self.show_insert_restore(before, cx);
+            self.offer_restore(before.map(|assembly| CancelledEdit { message: "Assembly insertion has been cancelled.", step: "Insert", assembly }), cx);
         }
         self.close_insert(window, cx);
     }
 
-    /// The blue "Assembly insertion has been cancelled. Restore" bubble for 30 s, as a cancelled sketch's (live
-    /// asm418-insert-cancel-x: there 12 s on; vw395-orient-normal: there at 28 s, gone at 31).
-    fn show_insert_restore(&mut self, before: Option<Assembly>, cx: &mut Context<Self>) {
-        self.ui.insert_restore = before;
-        let serial = self.ui.insert_restore.as_ref().map(|a| a.instances.len());
+    /// The blue "… has been cancelled. Restore" bubble for 30 s, as a cancelled sketch's (live asm418-insert-cancel-x:
+    /// there 12 s on; vw395-orient-normal: there at 28 s, gone at 31).
+    pub(super) fn offer_restore(&mut self, cancelled: Option<CancelledEdit>, cx: &mut Context<Self>) {
+        self.ui.cancelled = cancelled;
+        let of = |c: &Option<CancelledEdit>| c.as_ref().map(|c| (c.message, c.assembly.instances.len()));
+        let shown = of(&self.ui.cancelled);
         cx.spawn(async move |this, cx| {
             cx.background_executor().timer(Duration::from_secs(30)).await;
             let _ = this.update(cx, |this: &mut Self, cx| {
-                if this.ui.insert_restore.as_ref().map(|a| a.instances.len()) == serial {
-                    this.ui.insert_restore = None;
+                if of(&this.ui.cancelled) == shown {
+                    this.ui.cancelled = None;
                     cx.notify();
                 }
             });
@@ -3528,10 +3543,10 @@ impl AssemblyView {
         .detach();
     }
 
-    /// Restore: the cancelled insertion's instances come back, one step.
-    pub(super) fn restore_insert(&mut self, cx: &mut Context<Self>) {
-        let Some(before) = self.ui.insert_restore.take() else { return };
-        self.edit("Insert", cx, |a| *a = before);
+    /// Restore: what was cancelled comes back, as one step.
+    pub(super) fn restore_cancelled(&mut self, cx: &mut Context<Self>) {
+        let Some(c) = self.ui.cancelled.take() else { return };
+        self.edit(c.step, cx, |a| *a = c.assembly);
         cx.notify();
     }
 
@@ -5035,7 +5050,7 @@ impl AssemblyView {
             }
         }
         s.generate |= changed;
-        cx.notify();
+        self.preview_part_studio(cx);
     }
 
     /// Configuration inputs of a configured Part Studio (shown when the
