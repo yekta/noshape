@@ -5247,6 +5247,7 @@ impl AssemblyView {
                     if !s.lines && s.active == 2 {
                         s.active = 0;
                     }
+                    s.focus = super::StepFocus::Field;
                 }
                 this.select_step_field();
                 this.reapply_display(cx);
@@ -5256,7 +5257,15 @@ impl AssemblyView {
         }
         v_flex()
             .id("se-dialog")
+            .debug_selector(|| "explode-step-dialog".into())
             .occlude()
+            // (A press beside its fields takes the keyboard off them: live ex135-two-instances s16.)
+            .on_mouse_down(MouseButton::Left, cx.listener(|this, _, _, cx| {
+                if let Some(s) = &mut this.step_edit {
+                    s.focus = super::StepFocus::Away;
+                    cx.notify();
+                }
+            }))
             .bg(pal.dialog_bg)
             .map(|d| noshape_ui::narrow_form(d, 220.))
             .text_color(pal.text)

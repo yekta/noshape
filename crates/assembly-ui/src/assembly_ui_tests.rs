@@ -7545,13 +7545,44 @@ fn an_explode_steps_flip_turns_it_round_and_is_kept(cx: &mut TestAppContext) {
             let vp = v.viewport.clone();
             assert_eq!(focus(v, cx).as_deref(), Some("field"), "the dialog's own field");
             v.on_viewport_event(&vp, &crate::viewport::ViewportEvent::ToolDown { position: glam::DVec2::new(700.0, 400.0), modifiers: gpui_kit::Modifiers::default(), click_count: 1 }, w, cx);
-            assert_ne!(focus(v, cx).as_deref(), Some("field"), "a press in the view (live ex135-two-instances s16)");
+            assert_ne!(focus(v, cx).as_deref(), Some("field"), "a press in the view (live ex135-rotation s18)");
             v.step_edit.as_mut().unwrap().instances.clear();
             v.accept_step_edit(cx);
             assert!(v.step_edit.is_none(), "an empty Instances field: ✓ closes the dialog (live ex135-rotation s22)");
         });
     })
     .unwrap();
+}
+
+/// Live ex135-two-instances s16 to s18: a click on the Explode step dialog beside its fields picks nothing and takes the
+/// keyboard off Instances.
+#[gpui::test]
+fn a_click_beside_an_explode_steps_fields_takes_the_keyboard_off_them(cx: &mut TestAppContext) {
+    use noshape_model::assembly::{ExplodeStep, ExplodedView};
+    let path = pattern_document(cx, "explode-blank");
+    let (window, view) = open_assembly_with_front(cx, &path);
+    cx.update_window(window, |_, w, cx| {
+        view.update(cx, |v, cx| {
+            let pin = instance(v, "Part 2 <1>", cx);
+            v.edit("Insert : Explode 1", cx, |a| a.exploded_views.push(ExplodedView { name: "Explode 1".into(), steps: vec![ExplodeStep::translate(vec![pin], [0.0, 0.0, 0.03])], ..Default::default() }));
+            v.activate_explode_from_menu(0, cx);
+            v.open_step_edit(0, false, w, cx);
+        });
+    })
+    .unwrap();
+    draw(cx, window);
+    let state = |cx: &mut TestAppContext| {
+        cx.update(|cx| {
+            let st = view.read(cx).ui_state(cx);
+            (st["focus"]["label"].as_str().map(str::to_string), st["selection"]["count"].as_u64())
+        })
+    };
+    assert_eq!(state(cx), (Some("Instances".into()), Some(1)), "opened");
+    let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+    let dialog = vcx.debug_bounds("explode-step-dialog").expect("the dialog");
+    vcx.simulate_click(dialog.bottom_left() + gpui_kit::point(gpui_kit::px(3.), gpui_kit::px(-3.)), gpui_kit::Modifiers::default());
+    vcx.run_until_parked();
+    assert_eq!(state(cx), (None, Some(1)), "after a click beside its fields");
 }
 
 /// Every item of the assembly's window, and of what its tools open, has one of the five sizes (docs/DESIGN.md).

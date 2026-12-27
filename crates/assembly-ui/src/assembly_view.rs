@@ -4045,8 +4045,7 @@ impl AssemblyView {
                 self.ui.mini_toolbar = None;
                 self.pointer = *position;
                 self.manip_click = Some((*position, self.manipulator(cx)));
-                // The keyboard leaves the Explode step dialog's field, a click on its triad too (live ex135-two-instances
-                // s15, s16).
+                // The keyboard leaves the Explode step dialog's field (live ex135-rotation s18).
                 if let Some(s) = &mut self.step_edit {
                     s.focus = StepFocus::Away;
                 }
@@ -4168,7 +4167,7 @@ impl AssemblyView {
                 let field = self.ui.mate_field_focus;
                 self.focus_from_viewport(window, cx);
                 self.ui.mate_field_focus = field && self.mate.is_some();
-                // (A press on the triad too: live ex135-two-instances s16.)
+                // (The Explode step dialog's too: live ex135-rotation s18.)
                 if let Some(s) = &mut self.step_edit {
                     s.focus = StepFocus::Away;
                 }
