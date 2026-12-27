@@ -869,7 +869,7 @@ impl VisibilityDialog {
         // Incomplete conditions don't count yet (Onshape disables the preview
         // until every condition is valid).
         let (vis, eff) = self.complete_only().visibility(&self.preview);
-        let mut col = v_flex().p(noshape_ui::spaced(25.)).joined().gap(noshape_ui::spaced(2.)).child(div().mb(noshape_ui::spaced(10.)).text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::bold()).text_color(pal.text).child("Configurations"));
+        let mut col = v_flex().p(noshape_ui::modal_side(25.)).joined().gap(noshape_ui::spaced(2.)).child(div().mb(noshape_ui::spaced(10.)).text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::bold()).text_color(pal.text).child("Configurations"));
         for (k, (input, v)) in self.cfg.inputs.iter().zip(&vis).enumerate() {
             if !v.visible && !self.show_hidden {
                 continue;
@@ -1078,7 +1078,7 @@ impl Render for VisibilityDialog {
                     .on_click(|_, window, cx| window.close_dialog(cx)),
             );
         // Left: the always-visible row, then one section per other input.
-        let mut left = v_flex().pl(noshape_ui::spaced(20.)).pr(noshape_ui::spaced(20.)).pt(noshape_ui::spaced(10.)).pb(noshape_ui::spaced(20.));
+        let mut left = v_flex().px(noshape_ui::modal_side(20.)).pt(noshape_ui::spaced(10.)).pb(noshape_ui::spaced(20.));
         let show_top = current_index.is_none_or(|k| always.contains(&k)) && !self.cfg.inputs.is_empty();
         if show_top {
             let names = match current_index {
@@ -1132,12 +1132,12 @@ impl Render for VisibilityDialog {
         };
         let footer = h_flex()
             .h(px(64.))
-            .px(noshape_ui::spaced(12.))
+            .px(noshape_ui::modal_side(12.))
             .joined()
             .gap(noshape_ui::spaced(4.))
             .border_t_1()
             .border_color(os::modal_rule())
-            .child(icon_btn("vis-help", "help", "Help", true, cx).mx(noshape_ui::spaced(8.)).on_click(|_, _, cx| crate::help::open("Configurations", cx)))
+            .child(icon_btn("vis-help", "help", "Help", true, cx).when(!noshape_ui::floating(), |d| d.mx(noshape_ui::spaced(8.))).on_click(|_, _, cx| crate::help::open("Configurations", cx)))
             .child(icon_btn("vis-undo", "undo", "Undo", can_undo, cx).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                 if let Some(prev) = this.undo.pop() {
                     this.redo.push(std::mem::replace(&mut this.cfg, prev));
