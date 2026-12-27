@@ -5889,7 +5889,7 @@ impl AssemblyView {
                 })).children(cfg_button.map(|b| h_flex().flex_none().pr_1().child(b))));
                 // (Live hm1227-asm-insert-otherdoc-config: as in the current document, above the parts.)
                 if open && let Some(el) = slot.and_then(|s| self.render_insert_config(s, cx)) {
-                    col = col.child(div().pl(px(50.)).pr_2().child(el));
+                    col = col.child(div().pl(noshape_ui::spaced(50.)).pr_2().child(el));
                 }
                 if open && show_parts {
                     for (i, (b, pname)) in d.parts.get(&(t.clone(), config.clone())).cloned().unwrap_or_default().into_iter().enumerate() {
