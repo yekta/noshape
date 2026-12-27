@@ -433,8 +433,9 @@ impl PickBuffer {
     /// from the pointer, px) puts clearly nearest: live corner-edge-pick-1202, 1 px along an edge from a corner takes that
     /// edge (gu78-rect s7: the upright, 1.02 px below the frame's corner), where the pixels tie. Lines within 0.15 px tie:
     /// at the corner's own pixel live's two lines are 0.06-0.08 px apart (the top edge lit); clicked at (1061, 523) s7's
-    /// upright is 0.34 px off and the top edge 0.59. Past `radius`, an edge reaches over its face while `exact` puts its line
-    /// within `far_exact` of the pick square (live draws it 1 px wide into its pick rectangle, the 11 × 11 px square:
+    /// upright is 0.34 px off and the top edge 0.59. Past `radius`, an edge reaches while `exact` puts its line within
+    /// `far_exact` of the pick square, over its own face, another part's and the background alike (live hm1224-reach2: a
+    /// hole's rim, a rim over another part's face; live draws it 1 px wide into its pick rectangle, the 11 × 11 px square:
     /// hm1218-thinreach takes a chamfer's rim 7.4 px off along the diagonal, the face from 8; pk-occ-ps-ellipse-back the
     /// face with the top ellipse's line 6.31 px off straight up); a line with an
     /// `exact` distance reaches as far as `line_exact` (live arc-reach-1203), its pixels looked for `line_scan` device px
@@ -464,8 +465,8 @@ impl PickBuffer {
             d
         };
         let exact_of = |id: u32| measured(id).map(|m| m.0);
-        // Over its own part's face, an edge whose line is known: its line's distance from the pick square.
-        let square_of = |id: u32| measured(id).map(|m| m.2).filter(|_| far_exact.is_finite() && under.is_some() && !other_body(id));
+        // An edge whose line is known: its line's distance from the pick square, whatever lies under the pointer.
+        let square_of = |id: u32| measured(id).map(|m| m.2).filter(|_| far_exact.is_finite());
         // (id, its priority, pixels hit, nearest squared distance); a few ids under the pointer. Each one's pixels' extent
         // across and down (dx, dy min and max).
         let mut hits: Vec<(u32, i32, u32, i32)> = Vec::new();
@@ -5206,7 +5207,7 @@ mod tests {
     /// of the pick square, whatever its pixels' distance (a rim 7.4 px off along the diagonal, 0.43 px past the square),
     /// and not from 0.91 px past it; over another part's face only within the radius.
     #[test]
-    fn an_edge_over_its_face_reaches_past_the_square_by_far_exact() {
+    fn an_edge_reaches_past_the_square_by_far_exact() {
         let (w, h) = (21u32, 21u32);
         let mut ids = vec![3u32; (w * h) as usize];
         // A diagonal edge through (16, 16): its nearest pixel 6 px across and down from the pointer at (10, 10).
@@ -5221,7 +5222,12 @@ mod tests {
         let pick = |square: f64, body9: u32| buf.pick_reaching_exact((10, 10), (5, 6.5, 0.6, 6.75, 7), class, |id| if id == 9 { body9 } else { 1 }, |id| i32::from(id == 9), |_| Some((7.4, 20.0, square)));
         assert_eq!(pick(0.43, 1), Some(9), "0.43 px past the square");
         assert_eq!(pick(0.91, 1), Some(3), "0.91 px past it: the face");
-        assert_eq!(pick(0.43, 2), Some(3), "over another part's face");
+        assert_eq!(pick(0.43, 2), Some(9), "over another part's face (live hm1224-reach2-over)");
+        assert_eq!(pick(0.91, 2), Some(3), "0.91 px past it over another part's face");
+        let bare = PickBuffer { ids: buf.ids.iter().map(|&id| if id == 3 { 0 } else { id }).collect(), ..buf };
+        let over_nothing = |square: f64| bare.pick_reaching_exact((10, 10), (5, 6.5, 0.6, 6.75, 7), class, |_| 1, |_| 1, |_| Some((7.4, 20.0, square)));
+        assert_eq!(over_nothing(0.43), Some(9), "over the background (live hm1224-reach2-hole)");
+        assert_eq!(over_nothing(0.91), None, "0.91 px past it over the background");
     }
 
     #[test]
