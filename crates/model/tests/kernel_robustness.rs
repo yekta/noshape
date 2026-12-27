@@ -5835,3 +5835,42 @@ fn a_variable_round_of_a_closed_loop_changes_all_the_way_round() {
     }
     assert!(bad.is_empty(), "{} wrong:\n{}", bad.len(), bad.join("\n"));
 }
+
+/// A box whose walls lean by 10 degrees, outwards or inwards, its upright corners rounded as much as its bottom edge: the
+/// ball rests in each corner, a sphere (live2 12-27, outwards: 140794.7026 and 137088.7207 mm³ to live's display accuracy;
+/// here the exact volumes, the union of all balls that fit). OCCT's corner patch sags, 2.5 to 97 mm³ short.
+#[test]
+fn a_leaning_corner_as_round_as_the_edge_is_a_sphere() {
+    let mut bad = Vec::new();
+    for opposite in [false, true] {
+        for corner in [4.0, 9.0] {
+            let mut t = T::new();
+            let x = t.block(80.0, 50.0, 30.0);
+            t.set(x, "hasDraft", ParamValue::Bool(true));
+            t.set(x, "draftAngle", e("10 deg"));
+            t.set(x, "draftPullDirection", ParamValue::Bool(opposite));
+            let outwards = volume(&t.regen()) > 120_000.0;
+            let want = match (outwards, corner == 4.0) {
+                (true, true) => 140_794.753,
+                (true, false) => 137_088.959,
+                (false, true) => 98_834.210,
+                (false, false) => 92_543.771,
+            };
+            let upright = t.edges_where(|i| (i.start.z - i.end.z).abs() > 0.029);
+            assert_eq!(upright.len(), 4);
+            t.add("fillet", &[("entities", q(upright)), ("radius", e(&format!("{corner} mm")))]);
+            let front = t.edges_where(|i| i.start.y.abs() < 1e-9 && i.end.y.abs() < 1e-9 && i.start.z.abs() < 1e-9 && i.end.z.abs() < 1e-9);
+            assert_eq!(front.len(), 1);
+            let f = t.add("fillet", &[("entities", q(front)), ("tangentPropagation", ParamValue::Bool(true)), ("radius", e(&format!("{corner} mm")))]);
+            let r = t.regen();
+            let state = r.display.features.iter().find(|s| s.id == f).expect("feature state");
+            let (v, shape) = (volume(&r), &r.context.bodies[0].shape);
+            let faces = shape.count(noshape_kernel::ShapeType::Face);
+            println!("R{corner} outwards {outwards}: {:?} {v:.4}, exact {want}, {faces} faces", state.status);
+            if state.status != FeatureStatus::Ok || !shape.is_valid() || (v - want).abs() > 0.3 || faces != 18 {
+                bad.push(format!("R{corner} outwards {outwards}: {:?} {v:.3}, exact {want}, {faces} faces", state.status));
+            }
+        }
+    }
+    assert!(bad.is_empty(), "{}", bad.join("\n"));
+}
