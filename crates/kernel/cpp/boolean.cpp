@@ -10734,6 +10734,10 @@ static TopoDS_Shape drop_strip_faces(const TopoDS_Shape& s, HHist& hist, std::ve
     }
     return worst;
   };
+  auto plane_out = [](const TopoDS_Face& f) {
+    const gp_Ax3 at = BRepAdaptor_Surface(f, false).Plane().Position();
+    return at.Direct() == (f.Orientation() != TopAbs_REVERSED) ? at.Direction() : at.Direction().Reversed();
+  };
   // (Its maps only once a face may be one: most results have none.)
   ShapeAncMap ef, ve;
   bool        mapped = false;
@@ -10798,9 +10802,9 @@ static TopoDS_Shape drop_strip_faces(const TopoDS_Shape& s, HHist& hist, std::ve
     // (Between two planes only: live keeps e54410's 2.3 um flat between two cylinders, Extrude 17.)
     if (!lens && (BRepAdaptor_Surface(f1, false).GetType() != GeomAbs_Plane || BRepAdaptor_Surface(f2, false).GetType() != GeomAbs_Plane))
       continue;
-    // (A step between parallel planes only, as live's: the PEM S nut's 7 um flat between two of its planes
-    // 138 degrees apart is one of live's 92 faces.)
-    if (!lens && !BRepAdaptor_Surface(f1, false).Plane().Axis().IsParallel(BRepAdaptor_Surface(f2, false).Plane().Axis(), 1e-6))
+    // (A step only, as live's, between planes that face the same way: the PEM S nut's 7 um flat between two of its planes
+    // 138 degrees apart is one of live's 92 faces, and a foil's walls stand between two that face away from each other.)
+    if (!lens && !plane_out(f1).IsEqual(plane_out(f2), 1e-6))
       continue;
     const double d = std::max(apart(keep, drop), apart(drop, keep));
     if (d > tol)
