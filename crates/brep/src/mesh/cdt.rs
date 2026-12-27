@@ -4,6 +4,7 @@
 //! the triangles inside kept by flooding from the boundary, a last Lawson pass. `None` whenever the input or the
 //! result isn't clean (the caller declines the face).
 
+use crate::fxhash::HashMap;
 use std::collections::VecDeque;
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -45,6 +46,8 @@ fn prev(e: usize) -> usize {
 }
 
 const NONE: usize = usize::MAX;
+/// The steps across the points of the grid they are triangulated on.
+pub const GRID: f64 = 4_194_304.0;
 
 /// Triangles t: vertices `v[3t..3t+2]` counter-clockwise; half-edge e runs from `v[e]` to `v[next(e)]`; `tw[e]`
 /// its twin (`NONE` on the outside).
@@ -379,17 +382,20 @@ pub fn triangulate(pts: &[Pt], rings: &[Vec<usize>]) -> Option<Vec<[u32; 3]>> {
 /// [`triangulate`] with `interior` points inside the polygon as vertices too (a curved face's nodes inside its
 /// boundary); each must be clearly inside (one outside, or on a ring, fails the whole).
 pub fn triangulate_with(pts: &[Pt], rings: &[Vec<usize>], interior: &[usize]) -> Option<Vec<[u32; 3]>> {
+    triangulate_rings(pts, rings, interior, false).or_else(|| triangulate_rings(pts, rings, interior, true))
+}
+
+/// `touching`: an outline that touches itself (a sliver at a vertex), its nodes on one grid point joined; none without.
+fn triangulate_rings(pts: &[Pt], rings: &[Vec<usize>], interior: &[usize], touching: bool) -> Option<Vec<[u32; 3]>> {
     if rings.is_empty() {
         return None;
     }
-    let mut nv = 0;
     let (mut min_x, mut min_y, mut max_x, mut max_y) = (f64::MAX, f64::MAX, f64::MIN, f64::MIN);
     let mut used = vec![false; pts.len()];
     for r in rings {
         if r.len() < 3 {
             return None;
         }
-        nv += r.len();
         for &i in r {
             // A node twice: not a simple polygon.
             if i >= pts.len() || used[i] {
@@ -442,11 +448,13 @@ pub fn triangulate_with(pts: &[Pt], rings: &[Vec<usize>], interior: &[usize]) ->
     }
     // Worked on a grid of 2^22 steps across the points, the enclosing triangle within a few widths of them:
     // every coordinate an integer under 2^24, so `orient`'s products stay under 2^52 and it is exact in
-    // doubles. Distinct points that land on one grid point fail the insertion (the face is declined).
+    // doubles. Distinct points that land on one grid point fail the insertion (joined when `touching`).
     let np = pts.len();
-    let grid = 4_194_304.0 / size;
+    let grid = GRID / size;
     let mut p: Vec<Pt> = pts.iter().map(|q| Pt { x: ((q.x - min_x) * grid).round(), y: ((q.y - min_y) * grid).round() }).collect();
-    let (cx, cy, big) = (((max_x - min_x) * grid / 2.0).round(), ((max_y - min_y) * grid / 2.0).round(), 4_194_304.0);
+    let (cx, cy, big) = (((max_x - min_x) * grid / 2.0).round(), ((max_y - min_y) * grid / 2.0).round(), GRID);
+    let twins = if touching { join_twins(&mut rr, &p)? } else { 0 };
+    let nv: usize = rr.iter().map(|r| r.len()).sum();
     p.push(Pt { x: cx - 2.0 * big, y: cy - big });
     p.push(Pt { x: cx + 2.0 * big, y: cy - big });
     p.push(Pt { x: cx, y: cy + 2.0 * big });
@@ -456,6 +464,7 @@ pub fn triangulate_with(pts: &[Pt], rings: &[Vec<usize>], interior: &[usize]) ->
     let mut order: Vec<(u32, usize)> = rr
         .iter()
         .flatten()
+        .filter(|&&i| std::mem::take(&mut used[i]))
         .chain(interior)
         .map(|&i| (spread(((pts[i].x - min_x) * s).clamp(0.0, 65535.0) as u32) | (spread(((pts[i].y - min_y) * s).clamp(0.0, 65535.0) as u32) << 1), i))
         .collect();
@@ -479,7 +488,7 @@ pub fn triangulate_with(pts: &[Pt], rings: &[Vec<usize>], interior: &[usize]) ->
     if let Some(k) = &key
         && let Some(tris) = cached(k)
     {
-        return checked(pts, tris, nv + 2 * interior.len(), rr.len(), want, size);
+        return checked(pts, tris, nv + 2 * interior.len(), (rr.len(), twins), want, size);
     }
     let nall = nv + interior.len();
     let mut m = Mesh { p, v: Vec::with_capacity(6 * nall + 12), tw: Vec::with_capacity(6 * nall + 12), vedge: vec![NONE; np + 3], fixed: Vec::with_capacity(6 * nall + 12), recovered: Vec::new(), st: Vec::new() };
@@ -546,16 +555,41 @@ pub fn triangulate_with(pts: &[Pt], rings: &[Vec<usize>], interior: &[usize]) ->
         }
         tris.push([a as u32, b as u32, c as u32]);
     }
-    let tris = checked(pts, tris, nv + 2 * interior.len(), rr.len(), want, size)?;
+    let tris = checked(pts, tris, nv + 2 * interior.len(), (rr.len(), twins), want, size)?;
     if let Some(k) = key {
         keep(k, &tris);
     }
     Some(tris)
 }
 
+/// The rings' nodes on one grid point as the first of them, once where they follow each other; how many are met again
+/// further on. `None` when there are none, or a ring comes to nothing.
+fn join_twins(rings: &mut [Vec<usize>], p: &[Pt]) -> Option<usize> {
+    let mut first = HashMap::default();
+    let mut twins = 0;
+    let before: usize = rings.iter().map(|r| r.len()).sum();
+    for r in rings.iter_mut() {
+        let at = |i: usize| (p[i].x as i64, p[i].y as i64);
+        r.dedup_by_key(|i| at(*i));
+        while r.len() > 1 && at(r[0]) == at(r[r.len() - 1]) {
+            r.pop();
+        }
+        if r.len() < 3 {
+            return None;
+        }
+        for i in r.iter_mut() {
+            let one = *first.entry(at(*i)).or_insert(*i);
+            twins += (one != *i) as usize;
+            *i = one;
+        }
+    }
+    (twins > 0 || rings.iter().map(|r| r.len()).sum::<usize>() < before).then_some(twins)
+}
+
 /// `tris` if they are counter-clockwise and every point is used: V + 2 H − 2 triangles covering the polygon (`nv`
-/// counts an interior point twice: B + 2 I + 2 H − 2).
-fn checked(pts: &[Pt], tris: Vec<[u32; 3]>, nv: usize, rings: usize, want: f64, size: f64) -> Option<Vec<[u32; 3]>> {
+/// counts an interior point twice: B + 2 I + 2 H − 2); two less for each node the outline meets again (`twins`) with
+/// its inside on two sides of it.
+fn checked(pts: &[Pt], tris: Vec<[u32; 3]>, nv: usize, (rings, twins): (usize, usize), want: f64, size: f64) -> Option<Vec<[u32; 3]>> {
     let mut sum = 0.0;
     for t in &tris {
         let ar = orient(pts[t[0] as usize], pts[t[1] as usize], pts[t[2] as usize]);
@@ -571,7 +605,137 @@ fn checked(pts: &[Pt], tris: Vec<[u32; 3]>, nv: usize, rings: usize, want: f64, 
         }
         sum += ar / 2.0;
     }
-    (tris.len() == nv + 2 * (rings - 1) - 2 && (sum - want).abs() <= 1e-9 * size * size).then_some(tris)
+    let most = nv + 2 * (rings - 1) - 2;
+    (tris.len() <= most && tris.len() + 2 * twins >= most && (sum - want).abs() <= 1e-9 * size * size).then_some(tris)
+}
+
+/// A point on the triangulation's grid.
+pub type Spot = (i64, i64);
+
+/// The sides (their ends on the grid) that cross or touch another they don't meet at an end, or run back over it, as pairs.
+/// `None` past `most` of them.
+pub fn crossings(sides: &[(Spot, Spot)], most: usize) -> Option<Vec<(usize, usize)>> {
+    let mut order: Vec<usize> = (0..sides.len()).filter(|&k| sides[k].0 != sides[k].1).collect();
+    order.sort_by_key(|&k| sides[k].0.0.min(sides[k].1.0));
+    let turn = |a: Spot, b: Spot, c: Spot| ((b.0 - a.0) * (c.1 - a.1) - (b.1 - a.1) * (c.0 - a.0)).signum();
+    let mut out = Vec::new();
+    for (n, &i) in order.iter().enumerate() {
+        let (a, b) = sides[i];
+        let (right, low, high) = (a.0.max(b.0), a.1.min(b.1), a.1.max(b.1));
+        for &j in order[n + 1..].iter().take_while(|&&j| sides[j].0.0.min(sides[j].1.0) <= right) {
+            let (c, d) = sides[j];
+            if c.1.max(d.1) < low || c.1.min(d.1) > high {
+                continue;
+            }
+            let meet = [(a, b, c, d), (a, b, d, c), (b, a, c, d), (b, a, d, c)].into_iter().find(|(p, _, q, _)| p == q);
+            let cross = match meet {
+                Some((p, x, _, y)) => turn(p, x, y) == 0 && (x.0 - p.0) * (y.0 - p.0) + (x.1 - p.1) * (y.1 - p.1) > 0,
+                None => turn(a, b, c) * turn(a, b, d) <= 0 && turn(c, d, a) * turn(c, d, b) <= 0,
+            };
+            if cross {
+                out.push((i, j));
+                if out.len() > most {
+                    return None;
+                }
+            }
+        }
+    }
+    Some(out)
+}
+
+/// A lobe an outline makes past a point it crosses or meets itself at is no bigger than this part of the face.
+const LOBE: f64 = 1e-3;
+
+/// [`triangulate_with`] for an outline that crosses itself whatever its steps (its edges cross on the surface, a sliver
+/// turned inside out at a vertex): each small lobe past a crossing cut off by a chord and triangulated on its own, wound
+/// as the outline runs, so that every side of the outline still has one triangle on it. `same`: two nodes at one point.
+pub fn triangulate_lobes(pts: &[Pt], rings: &[Vec<usize>], interior: &[usize], same: &dyn Fn(usize, usize) -> bool) -> Option<Vec<[u32; 3]>> {
+    let area = |r: &[usize]| (0..r.len()).map(|k| (pts[r[k]], pts[r[(k + 1) % r.len()]])).map(|(a, b)| a.x * b.y - b.x * a.y).sum::<f64>() / 2.0;
+    let (mut lo, mut hi) = (Pt { x: f64::MAX, y: f64::MAX }, Pt { x: f64::MIN, y: f64::MIN });
+    for q in rings.iter().flatten().map(|&i| pts[i]) {
+        lo = Pt { x: lo.x.min(q.x), y: lo.y.min(q.y) };
+        hi = Pt { x: hi.x.max(q.x), y: hi.y.max(q.y) };
+    }
+    let size = (hi.x - lo.x).max(hi.y - lo.y);
+    if size.is_nan() || size <= 0.0 || !size.is_finite() {
+        return None;
+    }
+    let spot = |i: usize| (((pts[i].x - lo.x) * (GRID / size)).round() as i64, ((pts[i].y - lo.y) * (GRID / size)).round() as i64);
+    let areas: Vec<f64> = rings.iter().map(|r| area(r)).collect();
+    let outer = (0..rings.len()).max_by(|&a, &b| areas[a].abs().total_cmp(&areas[b].abs()))?;
+    let (mut kept, mut tris) = (Vec::with_capacity(rings.len()), Vec::new());
+    for (l, r) in rings.iter().enumerate() {
+        let n = r.len();
+        let at: Vec<Spot> = r.iter().map(|&i| spot(i)).collect();
+        let long: Vec<f64> = (0..n).map(|k| (pts[r[k]], pts[r[(k + 1) % n]])).map(|(a, b)| (a.x - b.x).hypot(a.y - b.y)).collect();
+        let len = |(from, steps): (usize, usize)| (0..steps).map(|k| long[(from + k) % n]).sum::<f64>();
+        // Each crossing's lobe, the shorter way round: from the one of its two sides to the other, without the longer of
+        // them (it stays the ring's; both when they follow each other).
+        let mut ends: Vec<(usize, usize)> = crossings(&(0..n).map(|k| (at[k], at[(k + 1) % n])).collect::<Vec<_>>(), 4 * n)?;
+        ends.iter_mut().for_each(|e| *e = (e.0.min(e.1), e.0.max(e.1)));
+        let mut runs: Vec<(usize, usize)> = Vec::new();
+        for (a, b) in ends {
+            let (a, between, b) = if len((a + 1, b - a - 1)) <= len((b + 1, n - 1 - b + a)) { (a, b - a - 1, b) } else { (b, n - 1 - b + a, a) };
+            runs.push(match between {
+                0 => (a, 2),
+                _ if long[a] >= long[b] => (a + 1, between + 1),
+                _ => (a, between + 1),
+            });
+        }
+        let mut met: HashMap<Spot, usize> = Default::default();
+        for (k, q) in at.iter().enumerate() {
+            if let Some(j) = met.insert(*q, k) {
+                let ways = [(j, k - j), (k, n - k + j)];
+                runs.push(if len(ways[0]) <= len(ways[1]) { ways[0] } else { ways[1] });
+            }
+        }
+        let mut off = vec![false; n];
+        for (from, steps) in runs {
+            (0..steps.min(n)).for_each(|k| off[(from + k) % n] = true);
+        }
+        let start = (0..n).find(|&k| !off[k] && !off[(k + n - 1) % n])?;
+        let along = if (areas[l] > 0.0) == (l == outer) { 1.0 } else { -1.0 };
+        let wound = |[a, b, c]: [usize; 3]| if along > 0.0 { [a as u32, b as u32, c as u32] } else { [a as u32, c as u32, b as u32] };
+        let (mut ring, mut k) = (Vec::with_capacity(n), 0);
+        while k < n {
+            let i = (start + k) % n;
+            ring.push(r[i]);
+            k += 1;
+            if !off[i] {
+                continue;
+            }
+            let mut lobe = vec![r[i]];
+            while off[(start + k - 1) % n] {
+                lobe.push(r[(start + k) % n]);
+                k += 1;
+            }
+            // (`k` past the lobe's last node: the ring goes on from it.)
+            let last = lobe[lobe.len() - 1];
+            let one = spot(r[i]) == spot(last);
+            if one && same(r[i], last) {
+                lobe.pop();
+            } else if one {
+                tris.push(wound([r[i], last, r[(start + k) % n]]));
+            } else {
+                ring.push(last);
+            }
+            if lobe.len() < 3 {
+                continue;
+            }
+            let a = area(&lobe);
+            if a.is_nan() || a.abs() > LOBE * areas[l].abs() {
+                return None;
+            }
+            match triangulate_with(pts, std::slice::from_ref(&lobe), &[]) {
+                Some(t) if (a > 0.0) == (along > 0.0) => tris.extend(t),
+                Some(t) => tris.extend(t.into_iter().map(|[a, b, c]| [a, c, b])),
+                None => tris.extend((1..lobe.len() - 1).map(|k| wound([lobe[0], lobe[k], lobe[k + 1]]))),
+            }
+        }
+        kept.push(ring);
+    }
+    tris.extend(triangulate_with(pts, &kept, interior)?);
+    Some(tris)
 }
 
 /// Faces of this many boundary nodes or more are cached (a few dozen take microseconds).

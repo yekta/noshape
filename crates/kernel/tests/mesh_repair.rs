@@ -81,6 +81,19 @@ fn a_triangle_wound_against_its_neighbours_is_turned_back() {
     assert_eq!(folds_and_holes(&t), (0, 0));
 }
 
+/// Two tetrahedra on one side (a sliver's tip, where an outline comes back to its vertex): each side as often one way as
+/// the other, so none is wound wrong.
+#[test]
+fn triangles_that_share_a_side_two_each_way_stay() {
+    let mut t = Tessellation::default();
+    t.positions = vec![[0.0, 0.0, 0.0], [0.0, 0.0, 1.0], [1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [-1.0, 0.0, 0.0], [0.0, -1.0, 0.0]];
+    t.normals = vec![[0.0, 0.0, 1.0]; 6];
+    t.indices = [(0, 1, 2, 3), (0, 1, 4, 5)].into_iter().flat_map(|(a, b, c, d)| [a, b, d, a, d, c, a, c, b, b, c, d]).collect();
+    let before = t.indices.clone();
+    assert_eq!(orient_by_neighbours(&mut t), 0);
+    assert_eq!(t.indices, before);
+}
+
 /// The impeller's Medium STL (lead 11-25, 3D printing): BRepMesh left a triangle and its copy wound the other way on the
 /// bottom face, a fin of no volume (a non-manifold edge). Both go; the mesh is closed again; a closed mesh keeps all.
 #[test]

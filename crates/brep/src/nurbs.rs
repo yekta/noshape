@@ -182,6 +182,30 @@ fn basis_n<const N: usize>(knots: &[f64], s: usize, t: f64, p: usize) -> [f64; N
     n
 }
 
+/// The point and derivatives [S, Su, Sv, Suu, Suv, Svv] from the homogeneous ones (k along u, l along v): the quotient
+/// rule (A4.4).
+fn quotient(aw: [[DVec3; 3]; 3], w: [[f64; 3]; 3]) -> [DVec3; 6] {
+    let mut s = [[DVec3::ZERO; 3]; 3];
+    for k in 0..=2 {
+        for l in 0..=(2 - k) {
+            let mut v = aw[k][l];
+            for j in 1..=l {
+                v -= s[k][l - j] * (binom(l, j) * w[0][j]);
+            }
+            for i in 1..=k {
+                v -= s[k - i][l] * (binom(k, i) * w[i][0]);
+                let mut v2 = DVec3::ZERO;
+                for j in 1..=l {
+                    v2 += s[k - i][l - j] * (binom(l, j) * w[i][j]);
+                }
+                v -= v2 * binom(k, i);
+            }
+            s[k][l] = v / w[0][0];
+        }
+    }
+    [s[0][0], s[1][0], s[0][1], s[2][0], s[1][1], s[0][2]]
+}
+
 /// Binomial coefficient.
 fn binom(n: usize, k: usize) -> f64 {
     (0..k).fold(1.0, |acc, i| acc * (n - i) as f64 / (i + 1) as f64)
@@ -721,7 +745,7 @@ impl NurbsSurface {
     }
 
     /// [`NurbsSurface::derivs`] at each (u, v) of a grid, row by row (`us` along each of `vs`): each column's and
-    /// row's basis functions once, not at every point.
+    /// row's basis functions once, not at every point, and each row's sums over its own poles once for all columns.
     pub fn derivs_grid(&self, us: &[f64], vs: &[f64]) -> Vec<[DVec3; 6]> {
         let (p, q) = (self.udegree, self.vdegree);
         let columns: Vec<(usize, [[f64; M]; 3])> = us
@@ -732,10 +756,32 @@ impl NurbsSurface {
             })
             .collect();
         let mut out = Vec::with_capacity(us.len() * vs.len());
+        let used = columns.iter().fold((usize::MAX, 0), |(a, b), c| (a.min(c.0 - p), b.max(c.0)));
+        let mut row = vec![[(DVec3::ZERO, 0.0); 3]; self.nu];
         for &v in vs {
             let sv = span(&self.vknots, q, self.nv, v);
             let bv = basis_derivs(&self.vknots, sv, v, q, 2);
-            out.extend(columns.iter().map(|(su, bu)| self.derivs_from(*su, bu, sv, &bv)));
+            for (i, sums) in row.iter_mut().enumerate().take(used.1 + 1).skip(used.0) {
+                let first = i * self.nv + sv - q;
+                *sums = bv.map(|rv| {
+                    rv.iter().take(q + 1).enumerate().fold((DVec3::ZERO, 0.0), |(p, w), (b, &nb)| {
+                        let f = nb * self.weights.get(first + b).copied().unwrap_or(1.0);
+                        (p + self.poles[first + b] * f, w + f)
+                    })
+                });
+            }
+            out.extend(columns.iter().map(|(su, bu)| {
+                let (mut aw, mut w) = ([[DVec3::ZERO; 3]; 3], [[0.0; 3]; 3]);
+                for (k, ru) in bu.iter().enumerate() {
+                    for (&na, sums) in ru.iter().take(p + 1).zip(&row[su - p..]) {
+                        for (l, sum) in sums.iter().enumerate().take(3 - k) {
+                            aw[k][l] += sum.0 * na;
+                            w[k][l] += sum.1 * na;
+                        }
+                    }
+                }
+                quotient(aw, w)
+            }));
         }
         out
     }
@@ -743,7 +789,7 @@ impl NurbsSurface {
     /// The point and derivatives from the basis functions (and their derivatives) of its knot spans.
     fn derivs_from(&self, su: usize, bu: &[[f64; M]; 3], sv: usize, bv: &[[f64; M]; 3]) -> [DVec3; 6] {
         let (p, q) = (self.udegree, self.vdegree);
-        // Homogeneous derivatives SKL (k along u, l along v, k + l <= 2), then the quotient rule (A4.4).
+        // Homogeneous derivatives SKL (k along u, l along v, k + l <= 2).
         let mut aw = [[DVec3::ZERO; 3]; 3];
         let mut w = [[0.0; 3]; 3];
         for (k, ru) in bu.iter().enumerate() {
@@ -764,25 +810,7 @@ impl NurbsSurface {
                 }
             }
         }
-        let mut s = [[DVec3::ZERO; 3]; 3];
-        for k in 0..=2 {
-            for l in 0..=(2 - k) {
-                let mut v = aw[k][l];
-                for j in 1..=l {
-                    v -= s[k][l - j] * (binom(l, j) * w[0][j]);
-                }
-                for i in 1..=k {
-                    v -= s[k - i][l] * (binom(k, i) * w[i][0]);
-                    let mut v2 = DVec3::ZERO;
-                    for j in 1..=l {
-                        v2 += s[k - i][l - j] * (binom(l, j) * w[i][j]);
-                    }
-                    v -= v2 * binom(k, i);
-                }
-                s[k][l] = v / w[0][0];
-            }
-        }
-        [s[0][0], s[1][0], s[0][1], s[2][0], s[1][1], s[0][2]]
+        quotient(aw, w)
     }
 
     /// A box holding it over [u.0, u.1] × [v.0, v.1]: the hull of the control points of the knot spans there (None
@@ -1123,6 +1151,12 @@ mod tests {
             for (k, p) in g.iter().enumerate() {
                 let q = s.at(us[k / vs.len()], vs[k % vs.len()]);
                 assert!((*p - q).length() <= 1e-14 * (1.0 + q.length()), "{k}: {p} vs {q}");
+            }
+            let rows = s.derivs_grid(&us, &vs);
+            assert_eq!(rows.len(), us.len() * vs.len());
+            for (k, d) in rows.iter().enumerate() {
+                let alone = s.derivs(us[k % us.len()], vs[k / us.len()]);
+                assert!(d.iter().zip(alone).all(|(p, q)| (*p - q).length() <= 1e-13 * (1.0 + q.length())), "{k}: {d:?} vs {alone:?}");
             }
         }
         assert!(cyl.grid(&[0.5], &[]).is_empty());
