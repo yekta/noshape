@@ -2952,39 +2952,48 @@ fn a_right_clicks_menu_and_the_camera_menu_choose_nothing_by_key(cx: &mut TestAp
 #[gpui_kit::test]
 fn an_open_row_menu_keeps_what_its_row_lights(cx: &mut TestAppContext) {
     let l = studio(cx, "fl-menu-row-lit", 1.);
-    let (sketch, part) = cx.update(|cx| {
+    let (sketch, shown, part) = cx.update(|cx| {
         l.view.update(cx, |v, cx| {
-            let sketch = v.studio(cx).unwrap().features.iter().find(|f| f.name == "Sketch 1").unwrap().id;
+            let named = |name: &str| v.studio(cx).unwrap().features.iter().find(|f| f.name == name).unwrap().id;
+            let (sketch, shown) = (named("Sketch 1"), named("Sketch 2"));
             v.set_visibility(&[Reference::Sketch(sketch)], true, cx);
-            (sketch, v.display.bodies[2].id.clone())
+            v.set_visibility(&[Reference::Sketch(shown)], false, cx);
+            (sketch, shown, v.display.bodies[2].id.clone())
         })
     });
     wait_until(cx, l.window, |cx| {
         let v = l.view.read(cx);
-        !v.ui_busy() && v.display.sketches.iter().any(|s| s.feature == sketch && s.hidden)
+        !v.ui_busy() && [(sketch, true), (shown, false)].iter().all(|(id, hidden)| v.display.sketches.iter().any(|s| s.feature == *id && s.hidden == *hidden))
     });
     let part_row = format!("part-row-{part}");
     let plane = |p| Some(Reference::Plane(p));
-    let rows: [(&str, Option<Reference>); 5] = [
+    let rows: [(&str, Option<Reference>); 6] = [
         // Upwards: a menu covers the rows below its own.
         ("feature:Front", plane(noshape_model::reference::DatumPlane::Front)),
         ("feature:Top", plane(noshape_model::reference::DatumPlane::Top)),
         ("feature:Origin", Some(Reference::Origin)),
         (part_row.as_str(), Some(Reference::Body(part.clone()))),
+        ("feature:Sketch 2", None),
         // The hidden sketch: drawn for as long as its row is lit.
         ("feature:Sketch 1", None),
     ];
+    // A sketch's curves: how many are drawn, how many of them thick as under the pointer.
+    let curves = |v: &PartStudioView, cx: &App, id: FeatureId| {
+        let (scene, built) = (v.viewport.read(cx).scene(), v.built.as_ref().unwrap());
+        let drawn: Vec<u32> = built.picks.ids_where(|t| matches!(t.reference, Reference::SketchEntity { sketch, .. } if sketch == id)).collect();
+        (drawn.len(), drawn.iter().filter(|i| scene.states.get(**i as usize).is_some_and(|s| s & noshape_render::state::HOVER != 0)).count())
+    };
     let lit = |cx: &mut TestAppContext| -> Vec<&str> {
         cx.executor().advance_clock(std::time::Duration::from_millis(150));
         draw(cx, l.window);
         cx.update(|cx| {
             let v = l.view.read(cx);
             let hover = v.highlighted_hover(cx);
-            let on = |r: &Option<Reference>| match r {
-                Some(r) => hover.contains(r) && v.ui.menu_ref.as_ref() == Some(r),
-                None => v.sketches_shown_for_now().contains(&sketch) && v.row_hover_filled(sketch, cx),
-            };
-            rows.iter().filter(|(_, r)| on(r)).map(|(n, _)| *n).collect()
+            let on = |r: &Option<Reference>| r.as_ref().is_some_and(|r| hover.contains(r) && v.ui.menu_ref.as_ref() == Some(r));
+            let sketch_on = |id| v.row_hover_filled(id, cx) || curves(v, cx, id).1 > 0;
+            let mut got: Vec<&str> = rows.iter().filter(|(_, r)| on(r)).map(|(n, _)| *n).collect();
+            got.extend([("feature:Sketch 2", shown), ("feature:Sketch 1", sketch)].iter().filter(|(_, id)| sketch_on(*id)).map(|(n, _)| *n));
+            got
         })
     };
     let away = l.canvas(cx);
@@ -2997,6 +3006,12 @@ fn an_open_row_menu_keeps_what_its_row_lights(cx: &mut TestAppContext) {
         let got = lit(cx);
         if got != [*row] {
             wrong.push(format!("{row}: lit with its menu open {got:?}"));
+        }
+        let Some(id) = [("feature:Sketch 2", shown), ("feature:Sketch 1", sketch)].iter().find(|(n, _)| n == row).map(|(_, id)| *id) else { continue };
+        wait_until(cx, l.window, |cx| curves(l.view.read(cx), cx, id).0 > 0);
+        let (filled, (drawn, thick)) = cx.update(|cx| (l.view.read(cx).row_hover_filled(id, cx), curves(l.view.read(cx), cx, id)));
+        if !filled || drawn == 0 || thick != drawn {
+            wrong.push(format!("{row}: its row filled {filled}, {thick} of its {drawn} lines thick"));
         }
     }
     for way in ["Escape", "a click beside it"] {
