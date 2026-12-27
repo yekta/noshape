@@ -77,6 +77,9 @@ copy; the small `.fs` cases are synthetic and may be typed into live). "main" = 
   the wavy face between two crossings (bar 3 of seed 1: 26.05 and 31.08 mm on a 56 mm edge, never more than 5 µm off) gets one vertex for both, so
   the union and the cut stay wrong at every tolerance; 1 of 28 long bars (each laid through two points of the face 1 to 6 mm apart). Tried and
   left out: a vertex for each crossing in `IntTools_EdgeFace`; it mends that cut and three bars, but turns bar 6's cut, right today, wrong.
+  A union still unlike its inputs after every try keeps its body (DECISIONS 12-27 UNION-STILL-WRONG): the feature warns with the two
+  parts' names ("Part 1 and Part 2 may not be joined completely where they meet."), the log with their numbers and the place. The gate
+  lists the recorded unions of that kind (g55-points.py); each goes here by its case name and is fixed by itself.
 - [ ] P3 **GOGGLES-SPLITS-AND-SPEED (core)** (reported, not reduced) Sheets said to cross the shell that leave one piece with Ok ("Goggles
   shells" s4 and k3, "Top vents" wc); a slot cut of 147 s, 5 s once the 390 x 256 point face was split first.
 - [ ] P3 **SECTION-HATCH-GOGGLES (psui)** (reported, no repro) Wrong hatching in a section view of the foam and the face plate. (psui 12-27 01:52: likely cause, not proven to be what was seen: the foam and the face plate overlap in thin strips, 0.1 to 9 mm wide, in every section measured, and where two parts share material a Part Studio's section draws a third hatch, as live does; both parts' exported meshes are closed. Which section was it?)
