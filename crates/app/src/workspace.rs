@@ -3520,7 +3520,7 @@ impl Workspace {
                 this.activate(id, window, cx);
                 // Another document's version: Insert view on it.
                 if let (Some(e), Some(TabView::Drawing(v))) = (&external, this.views.get(&id)) {
-                    v.update(cx, |v, cx| v.choose_external(e.key.clone(), e.tab, e.part.clone(), e.label.clone(), cx));
+                    v.update(cx, |v, cx| v.choose_external(e.key.clone(), e.tab, e.part.clone(), Default::default(), e.label.clone(), cx));
                     return;
                 }
                 if let (false, Some(TabView::Drawing(v))) = (suggested, this.views.get(&id)) {
