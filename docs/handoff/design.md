@@ -1,7 +1,7 @@
 # design: current state (2026-12-27 22:22 UTC)
 
 ## 12-27 22:22 (newest)
-- Tip `58cd5e6d72` on `8014ce6b96` (Macs hold 8014ce6b96; syntax + guard ok, nothing compiled yet): Reference manager (document and drawing) line as wide as the
+- Tip `ea1ab58324` on `8014ce6b96` (Macs hold 8014ce6b96; syntax + guard ok, nothing compiled yet): Reference manager (document and drawing) line as wide as the
   tabs and room under it; Inspection's ⋯ is the small quiet button; Properties' item name in line with the settings. Tests:
   `in_the_new_look_the_reference_managers_documents_stand_clear_of_its_line` (app), `the_empty_inspection_panels_more_is_a_small_button` (part-studio-ui).
 - From 514539 (OLD app e84af0ca27) looked at light + dark, good: Section view, Constraint manager, Install command line tool, material library page + its Update dialog,
