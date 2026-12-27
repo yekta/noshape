@@ -204,6 +204,30 @@ impl Sketch {
         points.into_iter().filter_map(|q| Some((DragHandle::Point(q), self.point(q)?))).collect()
     }
 
+    /// A dragged level or upright line's targets without the place along it of its one filleted end: the fillet goes where
+    /// its corner puts it (live2 hm1224-ses-arcprofile s174: the bottom's plain end 6 mm to the right, the filleted one
+    /// 5.4). None for any other drag.
+    pub(crate) fn filleted_end_free(&self, handles: &[(DragHandle, glam::DVec2)], targets: &[DragTarget]) -> Option<Vec<DragTarget>> {
+        let [(DragHandle::Entity { id, .. }, _)] = *handles else { return None };
+        let (a, b) = self.endpoints(id)?;
+        let along = self.constraints().find_map(|k| match k.kind {
+            ConstraintKind::Horizontal { a, b: None } if a == id => Some(0),
+            ConstraintKind::Vertical { a, b: None } if a == id => Some(1),
+            _ => None,
+        })?;
+        let filleted = |p: EntityId| self.users_of_point(p).into_iter().any(|arc| {
+            self.kind(arc) == Some(EntityKind::Arc)
+                && self.constraints().any(|k| matches!(k.kind, ConstraintKind::Tangent { .. }) && [id, arc].iter().all(|e| k.kind.entities().contains(e)))
+                && self.radius_dimensioned(arc)
+        });
+        let end = match (filleted(a), filleted(b)) {
+            (true, false) => a,
+            (false, true) => b,
+            _ => return None,
+        };
+        Some(targets.iter().filter(|t| !matches!(t, DragTarget::Coord { point, comp, .. } if *point == end && *comp == along)).cloned().collect())
+    }
+
     /// Where an arc pulled by its rim goes when an end of it lies on a level or upright line it isn't tangent to: its centre
     /// stays and that end slides along the line, which keeps its place (live2 hm1224-ses-arcprofile s169: the half circle
     /// closing a profile, r24.9 -> 32, its top end 21 mm along the top side). None where no end does, or the circle doesn't

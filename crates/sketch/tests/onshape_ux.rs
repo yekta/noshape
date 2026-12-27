@@ -2450,6 +2450,18 @@ fn an_arcs_rim_pulled_slides_its_end_along_the_level_side() {
     }
 }
 
+/// Live2 hm1224-ses-arcprofile s174: the bottom pulled from (-20, -40) to (-14, -46) goes 6 mm right and down, the top
+/// side stays, the half circle grows to r28.2 with its top end within 1 mm of its place. Ours threw the top to y = 702.
+#[test]
+fn a_profiles_bottom_pulled_leaves_its_top() {
+    for (trimmed, steps) in [(true, 1), (true, 20), (false, 1), (false, 20)] {
+        let (mut sk, [bottom, _, b, c, m, _]) = arc_closed_profile(trimmed);
+        drag_in(&mut sk, bottom, DVec2::new(-20.0, -40.0) * 1e-3, DVec2::new(-13.968, -46.039) * 1e-3, steps);
+        for (p, live, within) in [(b, (-13.77, -45.85), 0.01), (c, (-19.17, 10.07), 1.0), (m, (-13.77, -17.63), 0.2)] {
+            let at = sk.point(p).unwrap() * 1e3;
+            assert!((at - DVec2::new(live.0, live.1)).length() < within, "trimmed {trimmed}, {steps} steps: {at:?}, live {live:?}");
+        }
+    }
 }
 
 }

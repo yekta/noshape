@@ -17,7 +17,7 @@
 use crate::constraints::ConstraintKind;
 use crate::drag_hold::LevelMiddle;
 use crate::dof::{analyze_component, SparseRow};
-use crate::entities::{EntityKind, Geometry};
+use crate::entities::{Entity, EntityKind, Geometry};
 use crate::equations::{Builder, Eq, EqKind, Lookup};
 use crate::geom::Curve2;
 use crate::ids::{ConstraintId, EntityId};
@@ -3001,7 +3001,7 @@ impl Sketch {
                 opts.light = self.entities().filter(|e| !e.external).map(|e| e.id).collect();
             }
         }
-        let targets = self.drag_targets(handles);
+        let mut targets = self.drag_targets(handles);
         if !opts.light.is_empty() {
             self.drag_graph();
         }
@@ -3021,7 +3021,16 @@ impl Sketch {
             self.settle_short_drag(&start, &opts, &targets, r)
         } else {
             if !(solve_held(self, &opts, &targets) && self.targets_met(&targets)) && !opts.still.is_empty() {
-                self.keep_far(&start, handles, &opts, &targets);
+                let slid = start.filleted_end_free(handles, &targets).and_then(|t| {
+                    let mut trial = start.clone();
+                    (solve_held(&mut trial, &opts, &t) && trial.targets_met(&t) && trial.collapsed_lines(&start).is_empty()).then_some((trial, t))
+                });
+                match slid {
+                    Some((trial, t)) => (*self, targets) = (trial, t),
+                    None => {
+                        self.keep_far(&start, handles, &opts, &targets);
+                    }
+                }
             }
             run_weighted(self, &opts, &targets, true)
         };
@@ -3551,6 +3560,23 @@ impl Sketch {
                 _ => false,
             });
         // (A level or upright one with an end on a curve: its ends slide along it, live2 hm1221-userflow4 s331.)
+        // A dimensioned line between two arcs goes along itself too (live2 hm1224-ses-arcprofile s174).
+        let between_arcs = [start, end].iter().all(|p| {
+            let mut on = self.entities().filter(|e| e.id != id && e.point_refs().contains(p)).peekable();
+            on.peek().is_some() && on.all(|e| matches!(e.geometry, Geometry::Arc { .. }))
+        });
+        // (A fillet leaves a line's length as the distance from its end to the old corner, a point on the line.)
+        let sharp = |p: EntityId| self.constraints().any(|c| matches!(c.kind, ConstraintKind::Coincident { a, b } if (a, b) == (p, id) || (b, a) == (p, id)));
+        let dimensioned = || {
+            self.constraints().any(|c| c.driving && match c.kind {
+                ConstraintKind::Length { curve, .. } => curve == id,
+                ConstraintKind::Distance { a, b, .. } => [(a, b), (b, a)].iter().any(|(e, p)| [start, end].contains(e) && ([start, end].contains(p) || sharp(*p))),
+                _ => false,
+            })
+        };
+        if between_arcs && dimensioned() {
+            return None;
+        }
         let slides = (n.x.abs() < 1e-9 || n.y.abs() < 1e-9)
             && !self.body_drag_held(id)
             && self.constraints().any(|c| match c.kind {
@@ -3598,7 +3624,7 @@ impl Sketch {
     /// A circle's or arc's radius is dimensioned, on it or on one it takes its radius from: an equal one, a pattern's
     /// seed, a slot's other cap (live2 hm1224-ses-slotplate2 s215, s235: a slot's cap and a pattern's copy dragged by
     /// their rims move with the pointer).
-    fn radius_dimensioned(&self, id: EntityId) -> bool {
+    pub(crate) fn radius_dimensioned(&self, id: EntityId) -> bool {
         let mut linked = vec![id];
         let mut next = 0;
         while let Some(&at) = linked.get(next) {
@@ -3756,10 +3782,17 @@ impl Sketch {
             return (Vec::new(), Vec::new());
         }
         let dimensioned = |e: EntityId| sized.contains(&e);
+        // A dimensioned fillet at a dragged line's end goes along with the line (live2 hm1224-ses-arcprofile s174: the
+        // profile's bottom pulled down, its lower R5 follows and the top stays).
+        let line_ends: HashSet<EntityId> = handles.iter().filter_map(|(h, _)| match *h {
+            DragHandle::Entity { id, .. } => self.endpoints(id),
+            DragHandle::Point(_) => None,
+        }).flat_map(|(s, e)| [s, e]).flat_map(|p| self.coincident_class(p).into_iter().chain([p])).collect();
+        let follows = |e: &Entity| e.kind() == EntityKind::Arc && e.point_refs().iter().any(|p| line_ends.contains(p));
         let (mut light, mut still) = (Vec::new(), Vec::new());
         for e in self.entities().filter(|e| e.kind() != EntityKind::Point && !e.external) {
             let pts = e.point_refs();
-            if dimensioned(e.id) && !dragged.contains(&e.id) && !pts.iter().any(|p| dragged.contains(p)) {
+            if dimensioned(e.id) && !dragged.contains(&e.id) && !follows(e) && !pts.iter().any(|p| dragged.contains(p)) {
                 still.extend(pts.iter().copied());
             } else {
                 light.push(e.id);
