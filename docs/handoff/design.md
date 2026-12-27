@@ -1,6 +1,14 @@
 # design: current state (2026-12-27 20:36 UTC)
 
-## 12-27 20:42 (newest)
+## 12-27 20:55 (newest)
+- Tip `7acea0b441` of agent/design-typed (not pushed to the queue). spark, ymini and ymini2 hold it in `design-next/src`. The picture app `ringnx` on spark is still e84af0ca27.
+- New since e84af0ca27: `input_box` (ui/form.rs) raises a side of 1-3 px to 4, so typed text starts where a dropdown's value does (Export stood at 9 px); `os_ui::label_help` (Export's ? level with its name); `pane_tool`, `edge_handle`, `tools_side` (ui/pane.rs): the drawing panel's tabs, the view chooser's filters and the Sheets button are 32 px squares; the Release review's person chip 4 px in. Tests: `what_is_typed_starts_where_a_dropdowns_value_does`, `an_icon_that_is_a_switch_stands_on_a_square` (ui), `every_box_of_export_stands_on_the_scale` (part-studio-ui). Only chk.sh has run: nothing compiled, no tests.
+- Pictures in next-13 (light, dark): drawing-view-menu, document-notes, explode-steps, drawing-properties (its tabs still 30 px wide there). Export: new picture with the next app.
+- ow4 (old app) looked at: cli-tool (its text is right in the new code), revision-template (look's, in the note), publish-fs fine, release-pending (chip fixed). Not shot: own3-env-profile.
+- Waiting: spark ticket 514539 in `.slot-aside-first`; unit design-nxfetch (nxfetch.log); ymini and ymini2 tickets set aside (dbg-start.log, ty6-mac2.log).
+- Next: look at nx21a and on as they arrive; not yet seen from nx16: own2-fs-docs, help, notices, shortcuts, tops of agent-setup and about; then compile and test the new commits.
+
+## 12-27 20:42 (second newest)
 - Tip `e84af0ca27` (5ae24188a3 + the start page test). Copied to spark, ymini and ymini2 before their runs started; all three waiting runs test or build THIS tip.
 - **Start page picture**: the test was at fault by its numbers, not proven by a run yet. It clicked 500 px into the row, but with a panel open the list is
   1100 - 220 - 340 - 40 = 500 px wide, so the click fell on the panel. It now clicks at 300 px and checks that A is selected. (The older note
@@ -116,38 +124,6 @@
   drawing-view-menu (drw-aligned-section-edit/08), document-notes (docs-notes-panel/02), export (r-export/02), then drawing-properties, exploded-views,
   constraint-manager with the tooltip, version-properties, feature-studio, release-required-fields again; 3) ty6-mac/ty6-mac2 logs, cnrun.log;
   4) queue after the 05:00 cut when all is green. look's look-last goes on top of this tip.
-
-## 12-27 18:27 (older)
-Tip `f4ead53ddf` (local; spark, ymini, ymini2 synced). Syntax, guard, dups green; nothing after `d83130752a` is compiled yet (spark's app build waits in line).
-- `46977d06af`: the lead's review: one `noshape_ui::badge` (20 high, corner 4, `badge_gap` 8) for "Main", "beta", "In progress" and menu states
-  (`drawing_badge` is gone: `page_badge`); the notes panel's icon under its title (`start_panel_icon`; start-ui: tell look); `corner_title` over the
-  table corners. "Insert custom table of ... ..." keeps its space before the dots: live has it (drawing_props.rs:343).
-- `f4ead53ddf`: Workspace units and Reference manager beside the list, level with it (`page_dialog_place`, `page_dialog_room`), units' names and fields in
-  one line; Drawing properties: one column of names per tab and one right edge (`names`, `ends` in drawing_drawprops.rs), swatches centred; Inspection
-  item: height field whole ("0.0800" was cut), wider dialog; Geometric tolerance: texts 12 from the field's edge.
-- next-13: all pictures cut to the window (`give.py <folder> scene/NN=name` copies and cuts). Added, seen at 200 %: insert-view, datum, table, drawing.
-  Ten for the user = part-menu, custom-feature, linked-part-menu, system-check, insert-view, datum, table, drawing + drawing-view-menu and document-notes
-  RETAKEN with the new app (drw-aligned-section-edit/08, docs-notes-panel/02).
-- Retake also: doc-units-density/03, drw-dprops-centermark-mark-size/07 (and tabs 1 to 7 of Drawing properties), drw-inspection-edit/07,
-  drw-gtol-type-list/03, r-bom-props/06, drw-detail-edit/06, a drawing's "In progress" badges, Releases menu's states.
-- look's `agent/look-last` (`6ec670b228`) sits on `5bdad19d84`: the last 30 typed-in looks are tokens; it lands after mine. Its picture branch is
-  `62110501`; look sends the sha it lands as.
-- n13/scan.py over a whole folder takes over 2 minutes: name the scenes.
-
-## 12-27 15:40 (older)
-- `design-next` = branch `agent/design-typed`, tip `ff1a0592c5`, on look's `agent/look-fields` (`d73bbeaafc`, not on main; look sends the sha it
-  lands as): then `git rebase --onto origin/main d73bbeaafc`. Syntax, guard, theme tests green; NOT compiled, no picture, no Classic comparison yet.
-- Typed-in looks: 30 left, all look's (viewport.rs 10, analysis_tools.rs 20). Mine are at 0. look knows which of its files I touched.
-- New: the ruler tests also measure where typed text begins in every field (12 px with the box's line; `Ruler::measure_typed`, `typed_sides()`,
-  `Window::note_area` in vendor/gpui-pre). Table cells (square corners) and text behind a sign are left out. First results come from ymini.
-- Waiting, each goes on by itself: `design-ty5` (ymini: clippy, ruler tests; its copy = tip), `design-nxnext` + `design-nxrest` (spark: app, then the
-  18 scenes and six lists into nx13d/e/f; the copy there = `89a8cadeca`, so with look's fields and the Release dialog; it lacks only the ruler and
-  the instance tooltip), `design-cnrun` (after them: Classic compared in six parts, then the 80 unseen scenes into un1..un3; log `cnrun.log`).
-  If spark's app has not started by 16:35 UTC: build it on vibe2.
-- Classic comparison: `~/tmp/design/cmpn.sh <1..6>` on spark, main's green app (`ringmain`, 06a6b5d602) against `ringnx`, 146 scenes, light and dark,
-  every step's window pixel by pixel. What differs is played again: `cmpn.sh <k> <name> <scenes>`; what then still differs is a fault.
-- To check in the pictures: Release dialog (Reject's line to its arrow, menu texts, picked rows, chips, bands), Scale's arrow in Sheet properties (2 px
-  left of the others), Adjust linestyle's gaps and its Dashes text.
 
 ## From 14:12
 
