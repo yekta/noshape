@@ -36,6 +36,8 @@ copy; the small `.fs` cases are synthetic and may be typed into live). "main" = 
   lofted body says Ok and gives the body back unchanged, the edge still sharp (5 faces, 248,024.2956 mm³ before and after). The
   rolling ball's fuse returned its input and only "valid, one solid" was asked. Synthetic, syn.py np=8 N=40 y=12.6 k=0.9. Wanted: the
   round itself (the direct build of FILLET-R3-REFUSED-SINCE-113 may give it), and never Ok without a round.
+- [ ] P1 **FILLET-VARIABLE-CLOSED-LOOP (core)** (main; a wrong body without an error; core 12-27, found with live core/round-corner-1227) A variable fillet round a closed outline (a box's top with rounded upright corners, 9.5 mm at the front's four points, 4 mm at the back's) is Ok with 9.5 mm all the way round: R9 109385.7708 mm³ for live's 111282.9582, all nine boxes of FILLET-LOOP-ROUND-CORNER alike (bottom and constant top are right within 0.13 mm³).
+  Cause: a closed run of edges went edge by edge; the first edge's fillet runs round the whole outline with its own law and the other edges are gone. Fix written, not built: parked/core-loopvar (one law round the run, as open runs have).
 - [ ] P1 **FILLET-MANY-RIMS (core)** (0.4.113 and main; the user's goggles, lead 12-27) native/rims_ok_alone_fail_together.noshape: R0.7 on
   the 52 top rims of dimples that don't touch. Each alone is Ok (52 of 52, his count). Together 1, 2, 4 rims take 9, 19, 20 s (busy
   host); 13 are "Failed to fillet selections." after 33 s by our own time limit, Ok without it (52 s, 120 faces); 52 fail without it too (120 s):
