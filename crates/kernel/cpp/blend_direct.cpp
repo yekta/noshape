@@ -836,8 +836,16 @@ std::vector<TopoDS_Face> split_face(const TopoDS_Face& face_in, const std::vecto
     for (Domain::Bound& bd : bounds)
       if (!d.cross(cuts[i].c2, cuts[i].f, cuts[i].l, bd.c2, bd.f, bd.l, [&](double t, double s) {
             const gp_Pnt p = cuts[i].c3->Value(t);
-            if (near_end(i, p) != nullptr)
+            if (const Split* e = near_end(i, p))
+            {
+              // (A closed cut starting beside the seam still ends at it: whole, it ran a hair past the face's parameters.)
+              if (cut_at[i][0].v.IsSame(cut_at[i][1].v))
+              {
+                BRep_Builder().UpdateVertex(e->v, 1.01 * BRep_Tool::Pnt(e->v).Distance(p));
+                extra.push_back({t, e->v});
+              }
               return;
+            }
             double                        bf, bl;
             const occ::handle<Geom_Curve> bc = BRep_Tool::Curve(bd.e, bf, bl);
             if (along_to_end(i, t, bc, bf, bl))
@@ -1036,6 +1044,81 @@ occ::handle<Geom2d_Curve> curve_by_feet(const occ::handle<Geom_Curve>& c3, doubl
   if (!ip.IsDone())
     return nullptr;
   return occ::handle<Geom2d_Curve>(ip.Curve());
+}
+
+// `c` cut where it crosses the seam of a surface closed without being periodic (a loft's), each piece with its curve on
+// its own side: projected whole, its curve there swung back across the face past the seam. `c` itself where it doesn't.
+std::vector<Cut> at_the_seam(const Cut& c, const occ::handle<Geom_Surface>& surf)
+{
+  const bool u = surf->IsUClosed() && !surf->IsUPeriodic(), v = !u && surf->IsVClosed() && !surf->IsVPeriodic();
+  if (!u && !v)
+    return {c};
+  double u0, u1, v0, v1;
+  surf->Bounds(u0, u1, v0, v1);
+  const double          lo = u ? u0 : v0, hi = u ? u1 : v1, round = hi - lo;
+  ShapeAnalysis_Surface sas(surf);
+  auto foot = [&](double t) { return sas.ValueOfUV(c.c3->Value(t), 1e-9); };
+  auto across = [&](const gp_Pnt2d& p) { return u ? p.X() : p.Y(); };
+  constexpr int       N = 64;
+  std::vector<double> at{c.f};
+  double              last = across(foot(c.f)), t0 = c.f;
+  for (int k = 1; k <= N; ++k)
+  {
+    const double t = c.f + (c.l - c.f) * k / N, x = across(foot(t));
+    if (std::abs(x - last) > 0.5 * round)
+    {
+      double a = t0, b = t;
+      for (int i = 0; i < 50 && b - a > 1e-12 * (c.l - c.f); ++i)
+      {
+        const double m = 0.5 * (a + b);
+        (std::abs(across(foot(m)) - last) > 0.5 * round ? b : a) = m;
+      }
+      at.push_back(0.5 * (a + b));
+    }
+    last = x;
+    t0   = t;
+  }
+  at.push_back(c.l);
+  if (at.size() == 2)
+    return {c};
+  std::vector<Cut> out;
+  for (size_t i = 0; i + 1 < at.size(); ++i)
+  {
+    Cut p = c;
+    p.f   = at[i];
+    p.l   = at[i + 1];
+    if (p.l - p.f < 1e-9 * (c.l - c.f))
+      continue;
+    occ::handle<NCollection_HArray1<gp_Pnt2d>> uv   = new NCollection_HArray1<gp_Pnt2d>(1, N + 1);
+    occ::handle<NCollection_HArray1<double>>   ts   = new NCollection_HArray1<double>(1, N + 1);
+    std::vector<gp_Pnt2d>                      q(N + 1);
+    for (int k = 0; k <= N; ++k)
+      q[k] = foot(p.f + (p.l - p.f) * k / N);
+    // (From the middle outwards: a point on the seam has a foot on both sides.)
+    auto beside = [&](int k, int from) {
+      double x = across(q[k]);
+      const double w = across(q[from]);
+      if (std::abs(x - w) > 0.5 * round)
+        x = w > 0.5 * (lo + hi) ? hi : lo;
+      u ? q[k].SetX(x) : q[k].SetY(x);
+    };
+    for (int k = N / 2 + 1; k <= N; ++k)
+      beside(k, k - 1);
+    for (int k = N / 2 - 1; k >= 0; --k)
+      beside(k, k + 1);
+    for (int k = 0; k <= N; ++k)
+    {
+      uv->SetValue(k + 1, q[k]);
+      ts->SetValue(k + 1, p.f + (p.l - p.f) * k / N);
+    }
+    Geom2dAPI_Interpolate ip(uv, ts, false, 1e-9);
+    ip.Perform();
+    if (!ip.IsDone())
+      return {c};
+    p.c2 = ip.Curve();
+    out.push_back(p);
+  }
+  return out;
 }
 
 // `e`'s 3D curve and its curve on `face` (projected when it has none there).
@@ -1414,7 +1497,8 @@ std::pair<TopoDS_Shape, occ::handle<BRepTools_History>> blend_direct(const TopoD
           c.tol = std::max(BRep_Tool::Tolerance(e), 1.5 * slack);
           if (slack == 0)
           {
-            on_part[j].push_back(c);
+            for (const Cut& p : at_the_seam(c, BRep_Tool::Surface(g)))
+              on_part[j].push_back(p);
             continue;
           }
           // (On a face the side only approximates: the stretches of the curve near its surface, each projected; a
@@ -1499,7 +1583,8 @@ std::pair<TopoDS_Shape, occ::handle<BRepTools_History>> blend_direct(const TopoD
               }
               if (part.c2.IsNull())
                 no("a touch curve with no curve on its face");
-              on_part[j].push_back(part);
+              for (const Cut& p : at_the_seam(part, sg))
+                on_part[j].push_back(p);
             }
             open = close;
           }
@@ -2052,10 +2137,17 @@ std::pair<TopoDS_Shape, occ::handle<BRepTools_History>> blend_direct(const TopoD
         continue;
       const TopoDS_Face          fw = TopoDS::Face(t.Oriented(TopAbs_FORWARD));
       GeomAPI_ProjectPointOnSurf pr(p, BRep_Tool::Surface(fw));
-      if (pr.NbPoints() == 0 || pr.LowerDistance() > 2 * eps + slack)
-        continue;
       double u, v;
-      pr.LowerDistanceParameters(u, v);
+      if (pr.NbPoints() > 0 && pr.LowerDistance() <= 2 * eps + slack)
+        pr.LowerDistanceParameters(u, v);
+      else
+      {
+        // (The projection can miss the foot beside `p` on a lofted side that runs all round, giving only the far wall's.)
+        ShapeAnalysis_Surface near_by(BRep_Tool::Surface(fw));
+        near_by.ValueOfUV(p, 0.1 * eps).Coord(u, v);
+        if (near_by.Value(u, v).Distance(p) > 2 * eps + slack)
+          continue;
+      }
       std::unique_ptr<BRepTopAdaptor_FClass2d>& cls = strip_cls[t.TShape().get()];
       if (!cls)
         cls = std::make_unique<BRepTopAdaptor_FClass2d>(fw, 1e-9);

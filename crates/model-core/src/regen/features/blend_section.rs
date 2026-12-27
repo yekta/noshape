@@ -1800,7 +1800,6 @@ pub(super) fn with_tools_work<T>(steps: u64, f: impl FnOnce() -> T) -> T {
 }
 
 fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball: bool, made: Option<BallTools>, at_middle: bool) -> FResult<()> {
-    use super::sheetmetal_util::{body_named, bool_named_with};
     let body = ev.ctx.bodies[bi].clone();
     let shape = &body.shape;
     let faces = shape.faces();
@@ -3318,7 +3317,7 @@ pub fn foot_overflow_blend(ev: &mut EvalCtx, bi: usize, edges: &[usize], r: f64)
     }
     let supports: Vec<u32> = rounded.iter().flat_map(|&e| ef[e].iter().copied()).collect();
     // The sharp edges within the round's reach, with the points of each that are.
-    let foot = k::compound(&chain.iter().map(|c| c.shape.clone()).collect::<Vec<_>>())?;
+    let foot = Shape::compound(&chain.iter().map(|c| c.shape.clone()).collect::<Vec<_>>());
     let mut far: Vec<(usize, Vec<DVec3>)> = Vec::new();
     for (e, fs) in ef.iter().enumerate() {
         let [a, b] = fs[..] else { continue };
@@ -3336,7 +3335,7 @@ pub fn foot_overflow_blend(ev: &mut EvalCtx, bi: usize, edges: &[usize], r: f64)
     if far.is_empty() {
         return Ok(false);
     }
-    let (tools, _, of) = with_concave_balls(|| ball_tools(shape, &chain, &ef, &faces, ([r; 2], Section::Circular, false, false), scale, None))?;
+    let (tools, ..) = with_concave_balls(|| with_sides_on_faces(|| ball_tools(shape, &chain, &ef, &faces, ([r; 2], Section::Circular, false, false), scale, None)))?;
     let within = |t: &Shape, q: DVec3, tol: f64| k::make_vertex(q).and_then(|v| k::distance(&v, t)).is_ok_and(|d| d.distance <= tol);
     let near = 1e-3 * r;
     let mut walls = Vec::new();
@@ -3381,11 +3380,9 @@ pub fn foot_overflow_blend(ev: &mut EvalCtx, bi: usize, edges: &[usize], r: f64)
         }
         far
     };
-    let feature = ev.feature;
     let mut adds = Vec::new();
     let mut cut_off = 0.0;
-    for (tool, &(ci, ..)) in tools.iter().zip(&of) {
-        let generated = Arc::new(TopoName::face(feature, Role::Generated(body.edges[chain[ci].index].clone())));
+    for tool in &tools {
         for piece in k::split(std::slice::from_ref(tool), &walls, &k::BooleanOptions::default())?.shape.solids() {
             let hangs = over.iter().any(|(w, q)| within(&piece, *q, near) && side(&piece, &walls[*w]) > 0.0);
             let volume = piece.volume()?.abs();
@@ -3394,30 +3391,28 @@ pub fn foot_overflow_blend(ev: &mut EvalCtx, bi: usize, edges: &[usize], r: f64)
             }
             if hangs {
                 cut_off += volume;
-                continue;
+            } else {
+                adds.push(piece);
             }
-            let names = vec![generated.clone(); piece.faces().len()];
-            adds.push(NamedShape::new(piece, names));
         }
     }
+    // (A plane past the edge has trimmed the tool already: the round's usual build.)
     if cut_off < 1e-6 * r.powi(3) || adds.is_empty() {
         return Ok(false);
     }
-    let added: f64 = adds.iter().map(|t| t.shape.volume().unwrap_or(0.0).abs()).sum();
-    let named = body_named(&body);
-    let (s, n) = bool_named_with(ev, k::BooleanOp::Fuse, &named, &adds, &k::BooleanOptions { tools_touch: true, takes_open: true, ..Default::default() })?;
+    let added: f64 = adds.iter().map(|t| t.volume().unwrap_or(0.0).abs()).sum();
+    let rims = rounded.iter().map(|&e| shape.sub_shape(ShapeType::Edge, e)).collect::<Result<Vec<_>, _>>()?;
+    let res = k::blend_direct(shape, &adds, &rims)?;
+    let grown = res.shape.volume()? - shape.volume()?;
     if debug {
-        eprintln!("foot overflow: fused: {} open edges, {} solids, {:+.6} mm3 for {:.6}", s.open_edges()?, s.count(ShapeType::Solid), (s.volume()? - shape.volume()?) * 1e9, added * 1e9);
+        eprintln!("foot overflow: {} solids, {:+.6} mm3 for {:.6}", res.shape.count(ShapeType::Solid), grown * 1e9, added * 1e9);
     }
-    if s.open_edges()? > 0 || s.count(ShapeType::Solid) != 1 {
-        return Err(fail("a foot's round past an edge left the part open"));
-    }
-    let grown = s.volume()? - shape.volume()?;
-    if (grown - added).abs() > 0.05 * added {
+    if res.shape.count(ShapeType::Solid) != 1 || (grown - added).abs() > 0.05 * added {
         return Err(fail("a foot's round past an edge was lost"));
     }
-    let un = k::unify_same_domain(&s)?;
-    let names = ev.name_result(&[&crate::regen::eval::names_for(&s, n)], &un.history, &un.shape, &BTreeMap::new(), None);
+    let names = ev.name_result(&[&body.shape_names()], &res.history, &res.shape, &BTreeMap::new(), Some(&|n: &Name| Role::Blend(n.clone())));
+    let un = k::unify_same_domain(&res.shape)?;
+    let names = ev.name_result(&[&crate::regen::eval::names_for(&res.shape, names)], &un.history, &un.shape, &BTreeMap::new(), None);
     if !un.shape.is_valid() || un.shape.count(ShapeType::Solid) != 1 {
         return Err(fail("a foot's round past an edge isn't one valid solid"));
     }
