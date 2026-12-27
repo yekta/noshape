@@ -6423,7 +6423,8 @@ fn a_foots_round_some_um_past_a_plates_edge_leaves_no_lip() {
 }
 
 /// A hole cut a hair off the line where a plate's flat top runs into an arc, its rim rounded: the line leaves the rim
-/// beside the seam of the hole's wall, and the rounds' cuts end there on that wall.
+/// beside the seam of the hole's wall, and the rounds' cuts end there on that wall. (Live many-rims-hole-1227: two rim
+/// edges, 10 faces, 23 edges, 31165.4343 mm3 at -0.04 and 31165.4408 at 0.04.)
 #[test]
 fn a_holes_rim_split_beside_its_walls_seam_rounds() {
     use noshape_kernel as k;
@@ -6460,9 +6461,9 @@ fn a_holes_rim_split_beside_its_walls_seam_rounds() {
         let r = s.ok();
         let shape = &r.context.bodies[0].shape;
         assert!(shape.is_valid() && shape.open_edges().unwrap() == 0, "{off}");
-        assert_eq!(shape.faces().len(), 10, "{off}");
+        assert_eq!((shape.faces().len(), shape.count(k::ShapeType::Edge)), (10, 23), "{off}");
         let v = shape.volume().unwrap() * 1e9;
-        assert!((v - 31165.42).abs() < 0.05, "{off}: {v} mm3");
+        assert!((v - 31165.4375).abs() < 0.05, "{off}: {v} mm3");
     }
 }
 

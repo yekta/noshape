@@ -1055,7 +1055,9 @@ pub fn fillet(ev: &mut EvalCtx) -> FResult<()> {
     let before = ev.ctx.clone();
     let once = |ev: &mut EvalCtx, how: FilletTry| {
         let mut did = FilletDid::default();
-        (in_onshape_words(fillet_in(ev, how, &mut did), "Failed to fillet selections."), did)
+        let done = fillet_in(ev, how, &mut did);
+        super::blend_section::forget_loop_tools();
+        (in_onshape_words(done, "Failed to fillet selections."), did)
     };
     let again = |ev: &mut EvalCtx, how: FilletTry| {
         ev.ctx = before.clone();
