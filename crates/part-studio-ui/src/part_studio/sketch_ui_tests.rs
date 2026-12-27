@@ -5859,6 +5859,47 @@ fn the_section_arrow_reaches_about_100_px_from_its_plane(cx: &mut TestAppContext
     });
 }
 
+/// Live hm1227-arrow-endon-section: looked at along its arrow, the Section view keeps the base circle only. The rings are
+/// there from 5.44 degrees on (not at 5), the arrow at 15 (not at 10); where they aren't drawn nothing takes the pointer.
+#[gpui::test]
+fn the_section_arrow_and_rings_are_gone_seen_end_on(cx: &mut TestAppContext) {
+    use super::super::section_manip::SectionHandle;
+    let (window, view) = sketch_with(cx, "section-end-on", Tool::CornerRect);
+    click(cx, window, &view, (500., 300.));
+    click(cx, window, &view, (650., 400.));
+    cx.update_window(window, |_, w, cx| {
+        view.update(cx, |v, cx| {
+            v.finish_sketch(w, cx);
+            v.section_through(Reference::Plane(DatumPlane::Top), w, cx);
+        })
+    })
+    .unwrap();
+    draw(cx, window);
+    let mut got = Vec::new();
+    for turned in [0_f64, 5., 5.44, 10., 15.] {
+        view.update(cx, |v, cx| {
+            let s = v.section_manip().expect("the section manipulator");
+            v.viewport.update(cx, |vp, cx| {
+                vp.camera.set_view(noshape_render::StandardView::Top);
+                vp.camera.rotation = (glam::DQuat::from_rotation_x(turned.to_radians()) * vp.camera.rotation).normalize();
+                vp.request_frame(cx);
+            });
+            let vp = v.viewport.read(cx);
+            let tip = s.arrow.base + s.arrow.dir * s.arrow.length;
+            let (p0, p1) = (vp.project(tip).unwrap(), vp.project(tip + vp.camera.right() * 1e-3).unwrap());
+            let wpp = 1e-3 / (p1 - p0).length();
+            let at = |p: glam::DVec3| v.section_handle_at(&s, vp.project(p).unwrap(), cx);
+            // (Out on the rings' axis line that lies across the turn: 16 px off the arrow at every angle.)
+            let across = if s.axes[0].dot(vp.camera.right()).abs() > 0.5 { 0 } else { 1 };
+            let ring = at(s.ring_center(wpp) + s.axes[across] * 18.0 * wpp) == Some(SectionHandle::Ring(across));
+            // 90 px up the arrow: past the base circle from 10 degrees on.
+            let arrow = at(tip + s.arrow.dir * 90.0 * wpp) == Some(SectionHandle::Arrow);
+            got.push((turned, ring, arrow, at(tip) == Some(SectionHandle::Base)));
+        });
+    }
+    assert_eq!(got, vec![(0., false, false, true), (5., false, false, true), (5.44, true, false, true), (10., true, false, true), (15., true, true, true)], "(degrees, a ring, the arrow, the base)");
+}
+
 /// MC-SELECT-NO-READOUT: a mate connector selected alone reads "Point:" at its
 /// origin (live "psui (2026-10-27, P2) interaction 3.4"); with something else
 /// selected too the readout measures the selection as before.

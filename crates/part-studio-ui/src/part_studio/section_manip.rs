@@ -16,6 +16,7 @@ use glam::{DQuat, DVec2, DVec3};
 use gpui_kit::*;
 use noshape_model::display::BodyDisplay;
 use noshape_model::reference::Reference;
+use noshape_render::camera_geometry::{ARROW_END_ON_DEG, SECTION_ARROW_END_ON_DEG, seen_end_on};
 use noshape_render::{Drawable, Instance, LineData, LineSegment};
 use noshape_scene::builder::PickKind;
 
@@ -70,6 +71,22 @@ pub(super) enum SectionHandle {
     Base,
     Arrow,
     Ring(usize),
+}
+
+impl SectionHandle {
+    /// Seen within this many degrees of the arrow's direction the handle is gone (None: always there).
+    pub(super) fn end_on_deg(self) -> Option<f64> {
+        match self {
+            Self::Base => None,
+            Self::Arrow => Some(SECTION_ARROW_END_ON_DEG),
+            Self::Ring(_) => Some(ARROW_END_ON_DEG),
+        }
+    }
+
+    /// Whether it is gone, the arrow pointing along `dir`, looking along `view`.
+    pub(super) fn gone(self, dir: DVec3, view: DVec3) -> bool {
+        self.end_on_deg().is_some_and(|deg| seen_end_on(view, dir, deg))
+    }
 }
 
 /// A ring drag (and the last one, for a typed angle).
@@ -201,17 +218,17 @@ impl PartStudioView {
     }
 
     /// Segments the viewport hit-tests (all handles).
-    pub(super) fn section_hit_segments(&self, s: &SectionManip, cx: &App) -> Vec<(DVec3, DVec3, f64)> {
+    pub(super) fn section_hit_segments(&self, s: &SectionManip, cx: &App) -> Vec<(SectionHandle, (DVec3, DVec3, f64))> {
         let tip = s.tip();
-        let mut out = vec![(tip, tip + s.arrow.dir * 1e-3, ARROW_PX)];
+        let mut out = vec![(SectionHandle::Arrow, (tip, tip + s.arrow.dir * 1e-3, ARROW_PX))];
         let Some(wpp) = self.section_wpp(tip, cx) else { return out };
         for k in 0..2 {
             let (pts, axis) = s.ring(k, wpp);
-            out.extend(pts.windows(2).map(|w| (w[0], w[1], 0.0)));
-            out.push((axis[0], axis[1], 0.0));
+            out.extend(pts.windows(2).map(|w| (SectionHandle::Ring(k), (w[0], w[1], 0.0))));
+            out.push((SectionHandle::Ring(k), (axis[0], axis[1], 0.0)));
         }
         let base = s.base_circle(self.section_wpp(s.arrow.base, cx).unwrap_or(wpp), self.viewport.read(cx).camera.forward());
-        out.extend(base.windows(2).map(|w| (w[0], w[1], 0.0)));
+        out.extend(base.windows(2).map(|w| (SectionHandle::Base, (w[0], w[1], 0.0))));
         out
     }
 
@@ -228,18 +245,20 @@ impl PartStudioView {
         let tip = s.tip();
         let wpp = self.section_wpp(tip, cx)?;
         // Live (qa4-r5-s9-5b): the glyph's exact centre, where the rings cross, highlights nothing.
-        if vp.project(s.ring_center(wpp)).is_some_and(|c| c.distance(p) < RING_DEAD_PX) {
+        let forward = vp.camera.forward();
+        if !SectionHandle::Ring(0).gone(s.arrow.dir, forward) && vp.project(s.ring_center(wpp)).is_some_and(|c| c.distance(p) < RING_DEAD_PX) {
             return None;
         }
-        let mut best: Vec<(SectionHandle, f64)> = vec![(SectionHandle::Arrow, seg(tip + s.arrow.dir * BASE_PX * wpp, tip + s.arrow.dir * ARROW_PX * wpp).unwrap_or(f64::INFINITY))];
+        // The arrow is drawn from the base disc up; a click at the disc's centre is a base press, not the arrow's flip
+        // (live sec456-arrow-base-click). Seen nearly end-on a ring's axis line crosses the disc too: the base comes first.
+        let base = vp.project(s.arrow.base).map_or(f64::INFINITY, |c| (c.distance(p) - BASE_PX).max(0.0));
+        let mut best: Vec<(SectionHandle, f64)> = vec![(SectionHandle::Base, base)];
+        best.push((SectionHandle::Arrow, seg(tip + s.arrow.dir * BASE_PX * wpp, tip + s.arrow.dir * ARROW_PX * wpp).unwrap_or(f64::INFINITY)));
         for k in 0..2 {
             let (pts, axis) = s.ring(k, wpp);
             best.push((SectionHandle::Ring(k), near(&pts).min(seg(axis[0], axis[1]).unwrap_or(f64::INFINITY))));
         }
-        // The arrow is drawn from the base disc up; a click at the disc's centre is a base press, not the arrow's flip
-        // (live sec456-arrow-base-click).
-        best.push((SectionHandle::Base, vp.project(s.arrow.base).map_or(f64::INFINITY, |c| (c.distance(p) - BASE_PX).max(0.0))));
-        best.into_iter().filter(|(_, d)| *d < 8.0).min_by(|a, b| a.1.total_cmp(&b.1)).map(|(h, _)| h)
+        best.into_iter().filter(|(h, d)| *d < 8.0 && !h.gone(s.arrow.dir, forward)).min_by(|a, b| a.1.total_cmp(&b.1)).map(|(h, _)| h)
     }
 
     /// Ring and base-circle drags (None: the arrow's, handled as before).
@@ -652,7 +671,7 @@ pub(super) fn section_glyph(s: &SectionManip, hover: Option<SectionHandle>, drag
         front.push_polyline(&p, core, 0, 1.5, LineSegment::ON_TOP | LineSegment::SMOOTH);
     };
     draw(&s.base_circle(bw, view.direction()), SectionHandle::Base);
-    for k in 0..2 {
+    for k in (0..2).filter(|&k| dragging == Some(SectionHandle::Ring(k)) || !SectionHandle::Ring(k).gone(s.arrow.dir, view.direction())) {
         let (pts, axis) = s.ring(k, wpp);
         draw(&pts, SectionHandle::Ring(k));
         draw(&axis, SectionHandle::Ring(k));

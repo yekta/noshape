@@ -8,6 +8,7 @@ use crate::viewport::{MANIP_REACH_ACROSS_PX, ViewportEvent};
 use glam::{DVec2, DVec3};
 use noshape_model::params::ParamValue;
 use noshape_model::reference::Reference;
+use noshape_render::camera_geometry::ARROW_END_ON_DEG;
 use noshape_render::{Drawable, Instance, LineData, LineSegment};
 use noshape_units::{Dim, Quantity};
 use gpui_kit::*;
@@ -717,7 +718,7 @@ impl PartStudioView {
             ((end, end + tangent * 1e-3, drawn + 3.0), RING_REACH_ACROSS_PX)
         };
         // How far across each grabs (none: an arrow's), and a Fillet arrow's shaft from its edge point.
-        let (mut across, mut shaft, mut arrows) = (Vec::new(), Vec::new(), Vec::new());
+        let (mut across, mut shaft, mut end_on) = (Vec::new(), Vec::new(), Vec::new());
         // In handle order (Viewport::manipulator_index_at: 0 the first, 1 the second end's).
         let handles: Vec<(DVec3, DVec3, f64)> = match self.current_manip(cx) {
             // The arrow glyph at the end of the length (see manipulator_overlay).
@@ -730,7 +731,10 @@ impl PartStudioView {
                     };
                     handles.push(hit);
                     across.push(reach);
-                    arrows.push(matches!(h, Handle::Arrow(_) | Handle::StdArrow(..)));
+                    end_on.push(match &h {
+                        Handle::Arrow(a) | Handle::StdArrow(a, _) => Some((a.dir, ARROW_END_ON_DEG)),
+                        _ => None,
+                    });
                     shaft.push(match &h {
                         Handle::Arrow(a) if a.small => Some(a.base),
                         _ => None,
@@ -745,9 +749,14 @@ impl PartStudioView {
                 h
             }
             Some(Manip::Section(s)) => {
-                let mut h = self.section_hit_segments(&s, cx);
-                h.extend(self.section_other_manips().iter().flat_map(|(_, o)| self.section_hit_segments(o, cx)));
-                h
+                let mut handles = Vec::new();
+                for s in std::iter::once(s).chain(self.section_other_manips().into_iter().map(|(_, o)| o)) {
+                    for (handle, segment) in self.section_hit_segments(&s, cx) {
+                        handles.push(segment);
+                        end_on.push(handle.end_on_deg().map(|deg| (s.arrow.dir, deg)));
+                    }
+                }
+                handles
             }
             None => Vec::new(),
         };
@@ -758,7 +767,7 @@ impl PartStudioView {
             v.manipulators = handles;
             v.manipulator_across = across;
             v.manipulator_shaft = shaft;
-            v.manipulator_arrow = arrows;
+            v.manipulator_end_on = end_on;
         });
     }
 
@@ -1462,17 +1471,24 @@ impl noshape_render::camera_geometry::CameraGeometry for ManipGeometry {
         match self.manip {
             // The hovered or dragged handle drawn last: Revolve's start angle arc runs over the first's.
             Manip::Handles(hs) => self.lit_last(&hs, |h, hover, drag| match h {
-                Handle::Arrow(a) | Handle::StdArrow(a, _) if !drag && view.sees_end_on(a.dir) => Vec::new(),
+                Handle::Arrow(a) | Handle::StdArrow(a, _) if !drag && view.sees_end_on(a.dir, ARROW_END_ON_DEG) => Vec::new(),
                 Handle::Arrow(a) | Handle::StdArrow(a, _) => arrow_glyph(a, None, hover, drag, view, up),
                 Handle::Arc(h) | Handle::StdArc(h, _) => arc_glyph(h, hover, drag, view, up),
             }),
             Manip::Triad(t) => super::triad::triad_glyph(&t, self.triad_hover, self.triad_dragging, self.triad_turn, view, up),
             Manip::Section(s) => {
                 use super::section_manip::SectionHandle;
-                let mut out = arrow_glyph(&s.arrow, Some(SECTION_STEM_PX), self.section_hover == Some(SectionHandle::Arrow), self.section_dragging == Some(SectionHandle::Arrow), view, up);
+                let arrow = |a: &Arrow, hover: Option<SectionHandle>, drag: Option<SectionHandle>| {
+                    let drag = drag == Some(SectionHandle::Arrow);
+                    if !drag && SectionHandle::Arrow.gone(a.dir, view.direction()) {
+                        return Vec::new();
+                    }
+                    arrow_glyph(a, Some(SECTION_STEM_PX), hover == Some(SectionHandle::Arrow), drag, view, up)
+                };
+                let mut out = arrow(&s.arrow, self.section_hover, self.section_dragging);
                 out.extend(super::section_manip::section_glyph(&s, self.section_hover, self.section_dragging, self.section_face.as_ref(), view, up));
                 for (o, hover) in &self.section_others {
-                    out.extend(arrow_glyph(&o.arrow, Some(SECTION_STEM_PX), *hover == Some(SectionHandle::Arrow), false, view, up));
+                    out.extend(arrow(&o.arrow, *hover, None));
                     out.extend(super::section_manip::section_glyph(o, *hover, None, None, view, up));
                 }
                 out
