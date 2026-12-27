@@ -95,11 +95,18 @@ pub(super) fn first_edge(ctx: &Context, body: &Body, face: usize) -> Option<usiz
 
 /// The way live runs an edge of the side: round a cap as its sketch curve was drawn, up the side toward the sketch.
 /// None where it goes round with the side's loop (a rounded edge), or isn't known.
-pub(super) fn own_way(body: &Body, face: usize, edge: usize) -> Option<DVec3> {
+pub(super) fn own_way(ctx: &Context, body: &Body, face: usize, edge: usize) -> Option<DVec3> {
     let edges = side_edges(body, face)?;
     let e = edges.iter().find(|e| e.index == edge)?;
     match e.beside {
-        Beside::Cap(_) => Some(e.along.normalize()),
+        Beside::Cap(_) => {
+            let TopoName::Face { role: Role::Side(Source::Sketch { sketch, entity, .. }), .. } = body.faces[face].root() else { return None };
+            let s = ctx.sketch_holding(*sketch, *entity)?;
+            let curve = s.sketch.curve(noshape_sketch::EntityId(*entity))?;
+            let drawn = curve.tangent(curve.closest(s.frame.to_local(e.middle)).0);
+            let drawn = s.frame.to_world(drawn) - s.frame.to_world(glam::DVec2::ZERO);
+            Some(e.along.normalize() * drawn.dot(e.along).signum())
+        }
         Beside::Side => {
             let middle = |cap: Cap| {
                 let on = |e: &&SideEdge| match e.beside {
