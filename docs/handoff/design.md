@@ -3,6 +3,19 @@
 Rewritten 12-27; the history is in git (this file at `8d0499ae99`). Briefs: `/root/lead-scratch/design/prompt-common.txt`, `prompt-design.txt`; the plan is docs/DESIGN.md.
 I own `crates/theme`, `crates/ui`, `crates/gallery`, the guard, app-core's widgets, the screens' migration. look owns icons, view cube, the 3D view's look, empty pages, `preferences-ui` (I have it for the typed-in values), `ui/src/page.rs`, analysis panels, section, Isolate, title bar.
 
+## 12-27 15:10 (read first; newer than everything below)
+Tip of design-next: `d610a1914c` (on `5a484e2efa`, `32ee47a19f`). Syntax and style guard green (SUM 207); NOT compiled, no unit test run, no picture seen.
+- Lead's rulings done: a Derived feature's arrow stands before its icon (its name one level in); a folder shows only its arrow; no list draws guide lines (`list_guide`).
+- Point 3: `Ruler` (ui-test-support) measures every setting's name (`form-label-N`) to its box, 4 px, inside each crate's `stands_on_the_scale` test.
+- Point 4: the list's tab is 6 px wide (gap 8 less 2), so it stands whole beside a dialog; click area as before. To judge in the picture.
+- Point 5: Section view's plane button level with the field (`beside_picks`). Look is NOT told yet.
+- Point 6: open; pictures come in `nx13f` (r-config r-bom-props ver-branches-panel r-table r-dr-custom r-part).
+- Exploded views: rows on the tree columns, inside the card (`pane_list`). Picks: one look (`pane_picks`, `pane_pick`, `pane_hint`, `pane_group`, `pick_line`).
+- Every dropdown is one component (the flat one had 8 px beside its text); Change configuration's split button ends with the fields. Its thumbnail columns are still wide.
+- Interference with both kinds of pair: fine, light and dark, in next-13/interference-{light,dark}.png.
+Running: units `design-nxnext` (spark: app of the tip, then 7 scenes into `nx13d`; log nxnext.log, nxapp.log), `design-nxrest` (then 11 scenes into `nx13e`, 6 into `nx13f`; log nxrest.log), `design-ty5` (ymini: clippy and tests of the tip; ty5.log). Both hosts' waiting copies are at the tip.
+Next: compile errors if any; look at nx13d/e/f at 200 %; Scale's arrow 2 px left (drawing_sheetprops.rs); values tooltip's room (assembly_flyout.rs); deliver all 18; tell look about section_dialog.rs and before the Release dialog; then release_dialog.rs (94).
+
 ## Since 15:00 (read first)
 Lead's order of 14:56: six faults in the next-13 pictures, then the eight screens not ready, all 18 again from one app, then the
 207 typed-in looks (Release dialog first; look keeps the 3D viewport and Measure).
