@@ -275,7 +275,7 @@ pub fn panel(on_close: impl Fn(&mut Window, &mut App) + 'static, cx: &App) -> An
         .border_color(noshape_ui::role::border_subtle())
         .rounded(px(noshape_ui::t().radius.popup))
         .shadow(noshape_ui::dialog_shadow(5., 10., 0.2))
-        .map(noshape_ui::page_card)
+        .map(noshape_ui::page_popover)
         .occlude()
         .child(
             h_flex()

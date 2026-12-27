@@ -1060,7 +1060,7 @@ impl VariableStudioView {
                     .border_1()
                     .border_color(noshape_ui::role::border_subtle())
                     .rounded(noshape_ui::corner(5.25))
-                    .map(noshape_ui::page_card)
+                    .map(noshape_ui::page_popover)
                     .on_mouse_down_out(cx.listener(|this, ev: &MouseDownEvent, _, cx| {
                         if this.help_bounds.get().contains(&ev.position) {
                             return;

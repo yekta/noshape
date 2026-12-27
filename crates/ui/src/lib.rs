@@ -495,7 +495,7 @@ pub fn under_last_row() -> Pixels {
     px(if floating() { t.menu.inset - t.size.border } else { 0. })
 }
 
-/// The room between a [`page_card`]'s line and the one box that fills it: the card's corner is the box's plus it.
+/// The room between a [`page_popover`]'s line and the one box that fills it: the card's corner is the box's plus it.
 pub fn card_room(own: f32) -> Pixels {
     let t = t();
     px(if floating() { t.radius.popup - t.radius.md - t.size.border } else { own })
