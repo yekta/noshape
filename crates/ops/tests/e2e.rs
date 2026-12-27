@@ -15442,3 +15442,42 @@ fn a_union_of_letters_apart_says_so_and_a_plate_under_them_joins_them() {
         assert_eq!(parts(&mut ctx).len(), squares.len());
     }
 }
+
+/// Edit… of a Part Studio inserted whole (live hm1227-asm-rigid-edit3 and -edit4): Parts on, Sketches and Surfaces off at
+/// first; a surface comes in only when it is turned on; one undo step, and none when nothing changed; all three off
+/// leaves the instance there with nothing in it.
+#[test]
+fn a_whole_part_studio_brings_in_what_its_edit_says() {
+    let mut ctx = Ctx::new();
+    block_with_hole(&mut ctx, "rigid-edit");
+    let sketch = call(&mut ctx, "sketch_create", json!({ "plane": "plane:top" }))["sketch"].as_str().unwrap().to_string();
+    call(&mut ctx, "sketch_draw", json!({ "sketch": sketch, "tool": "corner_rectangle", "points": [[60, 0], [80, 10]] }));
+    let ex = call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "bodyType": "SURFACE", "surfaceEntities": [format!("sketch:{sketch}")], "depth": "20 mm" } }));
+    assert_eq!(ex["feature_status"]["status"], "Ok", "{ex}");
+    call(&mut ctx, "tab_create", json!({ "kind": "assembly" }));
+    call(&mut ctx, "assembly_insert", json!({ "source": "Part Studio 1" }));
+    let list = |ctx: &mut Ctx| call(ctx, "assembly_list", json!({}))["instances"][0].clone();
+    let whole = list(&mut ctx)["id"].as_str().unwrap().to_string();
+    let faces = |ctx: &mut Ctx| call(ctx, "assembly_entities", json!({ "instance": whole, "kind": "faces" }))["faces"].as_array().unwrap().len();
+    assert_eq!(list(&mut ctx)["contents"], json!({ "parts": true, "sketches": false, "surfaces": false }));
+    assert_eq!(faces(&mut ctx), 7, "the block with its hole");
+
+    call(&mut ctx, "assembly_edit_part_studio", json!({ "instance": whole, "surfaces": true }));
+    assert_eq!(list(&mut ctx)["contents"], json!({ "parts": true, "sketches": false, "surfaces": true }));
+    assert_eq!(faces(&mut ctx), 11, "and the surface's four");
+    call(&mut ctx, "assembly_edit_part_studio", json!({ "instance": whole, "surfaces": true, "parts": true }));
+    call(&mut ctx, "history_undo", json!({}));
+    assert_eq!(list(&mut ctx)["contents"]["surfaces"], json!(false), "the edit that changed nothing made no step");
+    assert_eq!(faces(&mut ctx), 7);
+
+    call(&mut ctx, "assembly_edit_part_studio", json!({ "instance": whole, "parts": false }));
+    assert_eq!(list(&mut ctx)["id"].as_str(), Some(whole.as_str()), "it stays");
+    let none = try_call(&mut ctx, "assembly_entities", json!({ "instance": whole, "kind": "faces" })).unwrap_err();
+    assert!(none.message.contains("has no parts"), "with nothing in it: {none:?}");
+
+    let part = call(&mut ctx, "query_parts", json!({ "tab": "Part Studio 1" }))["parts"][0]["name"].as_str().unwrap().to_string();
+    call(&mut ctx, "assembly_insert", json!({ "source": "Part Studio 1", "part": part }));
+    let one = call(&mut ctx, "assembly_list", json!({}))["instances"][1]["id"].as_str().unwrap().to_string();
+    let e = try_call(&mut ctx, "assembly_edit_part_studio", json!({ "instance": one, "surfaces": true })).unwrap_err();
+    assert_eq!(e.param.as_deref(), Some("instance"), "{e:?}");
+}

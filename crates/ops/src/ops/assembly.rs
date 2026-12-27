@@ -405,6 +405,9 @@ fn instance_extras(v: &mut Value, i: &noshape_model::assembly::Instance) {
     if let Some(c) = config.filter(|c| !c.is_empty()) {
         v["configuration"] = json!(c.0);
     }
+    if crate::assembly::is_whole_part_studio(&i.source) {
+        v["contents"] = json!(i.contents);
+    }
     match &i.lock {
         noshape_model::assembly::SubassemblyLock::Flexible => {}
         noshape_model::assembly::SubassemblyLock::Current => v["lock"] = json!("current"),

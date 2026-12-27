@@ -5,7 +5,7 @@
 use noshape_model::assembly::analysis::{InstanceInterference, NotComputed};
 use noshape_model::assembly::eval::{AssemblyResult, ExternalStudios as _, InstancePath};
 use noshape_model::assembly::config::{self as acfg, ConfigTarget};
-use noshape_model::assembly::{AsmMateConnector, Assembly, Group, Instance, InstanceId, InstancePattern, InstanceSource, Mate, MateConnectorRef, MateId, MateType, NamedPosition, Placement, Relation, RelationType, SubassemblyLock};
+use noshape_model::assembly::{AsmMateConnector, Assembly, Group, Instance, InstanceId, InstancePattern, InstanceSource, Mate, MateConnectorRef, MateId, MateType, NamedPosition, Placement, Relation, RelationType, SubassemblyLock, StudioContents};
 use noshape_model::configuration::ConfigValues;
 use noshape_model::document::{Document, TabContent, TabId};
 use noshape_model::params::ParamValue;
@@ -66,7 +66,7 @@ pub fn insert_part(a: &mut Assembly, studio: TabId, studio_name: &str, part: Opt
     let step = size.map(|d| d / 8.0).unwrap_or(glam::DVec3::new(0.05 / 8.0, 0.0, 0.0));
     let placement = Placement { translation: (step * same).into(), rotation: [0.0, 0.0, 0.0, 1.0] };
     let name = a.next_instance_name(&base);
-    a.instances.push(Instance { id, name, source, placement, fixed: false, hidden: false, suppressed: false, lock: SubassemblyLock::Flexible, nested: Vec::new(), nested_deep: Vec::new(), best_tessellation: false, reference_designator: None, unsuppressed_if: None });
+    a.instances.push(Instance { id, name, source, placement, fixed: false, hidden: false, suppressed: false, lock: SubassemblyLock::Flexible, nested: Vec::new(), nested_deep: Vec::new(), best_tessellation: false, contents: Default::default(), reference_designator: None, unsuppressed_if: None });
     id
 }
 
@@ -1205,6 +1205,31 @@ pub fn add_folder(a: &mut Assembly, instances: &[InstanceId], features: &[MateId
 
 pub fn change_configuration_description(name: &str) -> String {
     format!("Change configuration : {name}")
+}
+
+pub const EDIT_PART_STUDIO_DESCRIPTION: &str = "Edit Part Studio instance";
+
+/// A Part Studio inserted as one rigid instance, of this document or of another one.
+pub fn is_whole_part_studio(source: &InstanceSource) -> bool {
+    match source {
+        InstanceSource::PartStudio { .. } => true,
+        InstanceSource::External { key, body: None, .. } => crate::derived::ExternalDocs.studio(key).is_some_and(|(doc, tab)| matches!(doc.tab(tab).map(|t| &t.content), Some(TabContent::PartStudio(_)))),
+        _ => false,
+    }
+}
+
+/// The ✓ of Edit Part Studio instance; false when it leaves everything as it was (no undo step then, live
+/// hm1227-asm-rigid-edit4).
+pub fn edit_part_studio_instance(asm: &mut Assembly, id: InstanceId, contents: StudioContents, config: Option<ConfigValues>) -> bool {
+    let Some(inst) = asm.instance_mut(id) else { return false };
+    let mut changed = std::mem::replace(&mut inst.contents, contents) != contents;
+    if let (Some(new), InstanceSource::PartStudio { config, .. } | InstanceSource::External { config, .. }) = (config, &mut inst.source)
+        && *config != new
+    {
+        *config = new;
+        changed = true;
+    }
+    changed
 }
 
 /// Does assembly `tab` (transitively) contain assembly `target`?
