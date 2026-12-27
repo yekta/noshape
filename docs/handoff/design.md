@@ -1,13 +1,15 @@
-# design: current state (2026-12-27 10:55 UTC)
+# design: current state (2026-12-27 11:22 UTC)
 
-## State 12-27 10:55 UTC (newest)
+## State 12-27 11:22 UTC (newest)
 - **The cut** `82821bdc30`: psui's `cd079693` ran before it and is through; the cut is being checked since 10:49 (vibe2, slot 1, batch 1227-104948). If it fails: before all else, back in the queue by 14:00.
-- **design-next** (tip `0faf5e40b2`, NOT compiled or seen since `bfb7f36402`; chk.sh and theme tests green, synced to spark and ymini). Since the lead's 13 points:
+- **design-next** (tip `23b243322c`, NOT compiled or seen since `bfb7f36402`; chk.sh and theme tests green, synced to spark and ymini). Since the lead's 13 points:
   - `24af610cb0`: the variable table's empty Name cell and its cell editors start where the names do (`cell_input(st, line)`); Create selection, Appearance's faces, Reflection's image in the shared fields (`query_box`, `line_box`); `note_box` = one room and text for all blue notes.
   - `0faf5e40b2`: `bridge.panel-hover`, `tool-hover`, `drawing.shape-hover`, `side-tab-hover` were `surface.control`, the fill of the buttons themselves: about 30 filled buttons had no hover. Now `state.hover`, filled ones `button_pointed`; theme test `hovers_show_on_every_surface`.
 - **Running**: unit `design-cxp` (`cxp.log`: app -> `ringnx`, then `nx13.sh`; qa's replays go first), then `design-nx2` (`nx2.log`: `nx2.sh`, 22 scenes -> `spark:tmp/design/nx2/`), `design-cxn` (clippy on spark, `cxn.log`), `design-ty5` (clippy and tests on ymini, `ty5.log`; `probs.py <log>` lists the errors).
+- **Pictures play outside the slot** (lead, 11:18): unit `design-pics` (`pics-out.sh`, `pics-out.log`) waits for BUILT in `cxp.log`, plays `nx13-do.sh`, then `nx2-do.sh` on spark, two apps at a time, and copies them to `/root/design-scratch/nx13/` and `nx2/` (`DONE nx13`, `DONE nx2`). The slot's own tickets then find `nx13.done`/`nx2.done` and do nothing.
 - **Then**: rsync `spark:tmp/design/nx13/` and `nx2/`; look at 200 %, light and dark: drw-datum-target-panel/03, drw-drawing-properties-panel/02, drw-sheet-properties/04, t-linestyle/04, q-chooser/06, f-select-other/03, r-asm, r-asm-pattern/01, t-bar, the rollback bar in f-explode-bar; whole windows to `/root/lead-scratch/design/next-13/`, folder to the lead. nx2: n-cs, n-reflect, q-app-face (fields), n-named, n-protect, n-matlib, n-vtable (notes), n-vsname (Name cell, cell editor), the rest dialogs never seen in both themes.
-- **Next in the list**: `frames.py` (run in a tree) lists frames drawn by hand without a shared part: 71 before these commits, most of them canvas marks. Icon buttons are still built by hand in ten places (32 or 28, rounding 8): one `icon_square`/`quiet_icon` for them.
+- `e4cefd6fed`, `458f820ce4`, `23b243322c`: `icon_tool(button, can, on, [chosen, hover])` draws the bare icon buttons (11 places), `pane_push(button, answers)` = `pane_button` + hover (41 filled buttons had none), Mirror strategy's button filled. To look for once compiled: a second `.hover` on one element panics in a debug build.
+- **Next in the list**: `frames.py` lists what is still drawn by hand: mostly canvas marks. Left: the custom tables' badge (`custom_tables.rs:115`) and `ui.rs` `initials_icon` are one thing drawn twice; default tolerances' Types button; the sort buttons with an open state (assembly_panels 5410, 5961).
 - Waits for look's `TextBoxLook`: Dashes 1.00, Sheet scale start 2-3 beside the others. Finds for look are in `note-design-to-look.txt`.
 - design-next conflicts with `agent/look-fields` in seven files (config_visibility, main.rs, config_ids, input_propagation, release_dialog, pane.rs, variable_config): whoever lands second rebases.
 - Everything after this block is older where it differs.
@@ -105,7 +107,6 @@
 - `tt.sh <tree>` writes docs/THEMES.md through one shared folder: run it for one tree at a time and look at `git status` of both worktrees afterwards (12-27: it put the next cut's page into the cut's tree; restored).
 - Corner rule: an item is never rounder than 8; the outer corner is inner + room only where two rounded shapes stand 8 px or less apart. Dialogs and messages 12, feature dialogs and side panels 16. `page_popover` 12, `page_card` 8.
 - History icon: a few pixels differ between panel open and closed, P3 if it is more than the panel's state.
-
 
 ## STATE 2026-12-26 08:50 UTC (what the part above doesn't change still holds)
 - **First land (sizes) is on main** as `807c3eb22c`; look knows. vibe2's copies (design-theme, design-ui) are deleted, `park.sh` no longer writes there.
