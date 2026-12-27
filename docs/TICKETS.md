@@ -65,6 +65,14 @@ copy; the small `.fs` cases are synthetic and may be typed into live). "main" = 
 - [ ] P2 **SHELL-FILLETED-SCULPT (bool)** native/shell_after_fillets.noshape, last feature: Shell inwards by 2 or 1.5 mm says "Could not shell
   part with selections." though the smallest outer radius is 4 mm (main ef43fad10b too, the whole document 46 s); without the fillets it
   builds in 0.4 s. Live unknown: rebuild a synthetic part of the same kind for live2 (this one is private).
+  CAUSE (bool 12-27): the part's 17 kept faces all join smoothly, but each gets a slab of its own, with its own side faces along the shared
+  smooth edges. OCCT has to unite pairs of nearly coincident free-form sides, and one of the 100 touching pairs comes back empty after 79 s
+  (patch 0055 doesn't help). TRIED, OCCT alone: all smoothly joined faces as one slab (OCCT's simple offset of the open shell, 2 s) is valid,
+  and so is its union with the four wedges at the openings (22,005.9 mm3, 25 s) and, without the wedges, its common with the part (13 s).
+  Offset faces made B-splines first: over 40 s, no use. PLAN: after SHELL-SETBACK-CPU-LIMIT's smooth wedges are in, this one slab as a last
+  way where the slabs fail, inside the 30 s limit; it isn't yet. Made-up parts of the same kind, both an error today, live asked (REQUESTS
+  12-27 03:04): a loft of four spline sections with R8 corners, with and without an R4 top loop (bool-scratch/live-steps/sculpt-*.step). On
+  the one with both, main stops after 1 s: OCCT throws on the offset of a surface with a kink and no other way is tried; not so on H's branch.
 - [ ] P2 **FILLET-LOOP-ROUND-CORNER (core)** (corrected by the reporter 12-27) goggles-1227/native. Corner / bottom radius: R4/R9: the bottom
   loop "Around the underside" fails (fillet_r9_round_r4.noshape). R5/R5, R6/R6, R6/R9, R9/R9, R12/R9: the bottom builds and "Around the top"
   fails, a variable fillet from 9.5 to 4 mm. R4/R4, R4/R6, R10/R9: all build. The pair to compare, only the corner differs:
