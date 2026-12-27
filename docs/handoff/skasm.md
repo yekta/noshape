@@ -2,6 +2,13 @@
 
 Updated 2026-12-27 14:54 UTC. Read docs/DECISIONS.md first; history (all states until 12-26 16:44) is in docs/handoff/archive/skasm.md.
 
+## Newest (12-27 15:10, wins over what stands below)
+- **SPLIT-PIECE-NAME-COLOUR:** agent/skasm-look is rebased on main and amended. Spark 15:04: both checks by code passed, the test then stopped at its own `assert_ok` (it counted the switched-off cut as failed): fixed in the test, the file sent to spark before SLOW compiled. PIECES' red line in look8.txt is that old one; judge SLOW, FULL and CLIPPY, and PIECES9 in clip9.txt. Then land.sh from skasm-next (NOT skasm-perp: it would swallow e2389980), but only after clip9.txt says "SWITCHED back".
+- **Unit skasm-clip9** replaces skasm-em3: after look8 it checks out look + pcb merged (detached, in skasm-next), runs clippy on both and the piece test (clip9.txt, CLIP9, PIECES9, CLIP9END), then em3.sh, back to agent/skasm-look, then judl.sh. hm1227-sk-dimtile t1, t2 are in jud.lst now.
+- **SKETCH-MIDDLE-BACK-EDGE, measured:** the view is orthographic, so front and back edge lie on one line and their middles at one place. At pixel 1075 ours takes the edge at z = 5, at 1074 and 1073 the front one, as live at all three. Not the middle's reach (8.25 of 9 px there) and not the click's own search (`model_edge_at` can only give the front edge or nothing): the edge comes from the GPU pick. Read in em3's trace the PICK line at that pixel: which ids are in the window, and whether `front` misses the front edge.
+- **SKETCH-DROP-LEVEL-NEEDS-REST:** hm1226-ptvert3 t1 and t2 agree (in /root/live2-scratch/l24/rt/out, lands soon; /root/tmp/skasm/pv3.py prints them): let go right after the last move no Vertical, from 100 ms on Vertical with the Origin, a lone Point too. `point_drop_target` (sketch_mode.rs ~8586) leaves the Origin out for a lone Point; the takes behind that (hm1226-ptvert) let go at once. First lay hm1225-slowplane s307 beside it (there the Point stays a pixel beside x = 0). Time through `input_now()`.
+- **A Point on a circle's top (hm1226-rimdrop t1, t2, on main):** way over the centre first and up to 4 px beside the plumb: COINCIDENT and VERTICAL, exactly above; 6 px COINCIDENT only; way clear of the centre: COINCIDENT only. Not compared with ours yet.
+
 ## Now
 - **vibe2: no builds or tests before 16:30 UTC** (the lead; qa's release takes). land.sh may queue (it skips its clippy while the hold lasts), checks start at 16:31.
 - **1. SPLIT-PIECE-NAME-COLOUR (05:00 release):** agent/skasm-look **34216bd419**. The renumbered pieces' colours by code now move along with them (eval.rs `new_piece_id`). Unit skasm-look8 (spark, worktree skasm-next, look8.txt, LOOK8END; logs spark
