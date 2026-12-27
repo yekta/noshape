@@ -495,7 +495,7 @@ impl DrawingEditor {
         type OnToggle = Box<dyn Fn(&mut DrawingEditor, &mut Window, &mut Context<DrawingEditor>)>;
         let icon_menu = |id: &'static str, glyph: String, items: Vec<(String, String, bool, Act)>| -> AnyElement {
             let ed = ed.clone();
-            Button::new(id).ghost().small().w(noshape_ui::text_width(50.)).h(noshape_ui::item_height(30.)).border_1().border_color(noshape_ui::role::border_field()).rounded(noshape_ui::corner(4.)).map(noshape_ui::input_box).dropdown_caret(true).child(div().text_size(noshape_ui::text_step(16.)).child(glyph)).os_dropdown_menu(SharedString::from(format!("{id}-dd")), true, move |mut m, _, _| {
+            Button::new(id).ghost().small().w(noshape_ui::text_width(50.)).h(noshape_ui::item_height(30.)).border_1().border_color(noshape_ui::role::border_field()).rounded(noshape_ui::corner(4.)).map(noshape_ui::choice_value).map(noshape_ui::input_box).dropdown_caret(true).child(div().text_size(noshape_ui::text_step(16.)).child(glyph)).os_dropdown_menu(SharedString::from(format!("{id}-dd")), true, move |mut m, _, _| {
                 for (g, l, on, f) in &items {
                     let (e, f) = (ed.clone(), f.clone());
                     m = m.item(crate::os_menu::OsMenuItem::new(l.clone()).glyph(g).checked(*on).on_click(move |_, _, cx| e.update(cx, |t, cx| t.edit_datum(|d| f(d), cx))));
@@ -559,7 +559,7 @@ impl DrawingEditor {
                             let items: Vec<(String, String, bool, Act)> = PRECISIONS.iter().map(|&(l, p)| (String::new(), l.to_string(), cur == p, std::rc::Rc::new(move |d: &mut DatumDlg| d.size_precision = p) as Act)).collect();
                             let label = PRECISIONS.iter().find(|x| x.1 == cur).map(|x| x.0).unwrap_or("(Drawing)").to_string();
                             let ed = ed.clone();
-                            e.child(Button::new("dt-size-prec").ghost().w(noshape_ui::text_width(96.)).h(noshape_ui::item_height(30.)).border_1().border_color(noshape_ui::role::border_field()).rounded(noshape_ui::corner(4.)).map(noshape_ui::input_box).dropdown_caret(true).child(div().text_size(noshape_ui::text_step(12.)).child(label)).os_dropdown_menu("dt-size-prec-dd", true, move |mut m, _, _| {
+                            e.child(Button::new("dt-size-prec").ghost().w(noshape_ui::text_width(96.)).h(noshape_ui::item_height(30.)).border_1().border_color(noshape_ui::role::border_field()).rounded(noshape_ui::corner(4.)).map(noshape_ui::choice_value).map(noshape_ui::input_box).dropdown_caret(true).child(div().text_size(noshape_ui::text_step(12.)).child(label)).os_dropdown_menu("dt-size-prec-dd", true, move |mut m, _, _| {
                                 for (_, l, on, f) in &items {
                                     let (e, f) = (ed.clone(), f.clone());
                                     m = m.item(crate::os_menu::OsMenuItem::new(l.clone()).checked(*on).on_click(move |_, _, cx| e.update(cx, |t, cx| t.edit_datum(|d| f(d), cx))));
@@ -628,7 +628,7 @@ impl DrawingEditor {
                     let mode_btn = {
                         let ed = ed.clone();
                         // Live's Wt dropdown: 13.33 px, #555 (as the hole table's).
-                        Button::new(("dt-mode", k)).ghost().xsmall().w_full().accessibility_label(mode_name).child(div().text_size(noshape_ui::text_step(13.33)).child(mode_name)).text_color(noshape_ui::role::text_label()).dropdown_caret(true).map(noshape_ui::input_box).os_dropdown_menu(SharedString::from(format!("dt-mode-dd-{k}")), true, move |mut m, _, _| {
+                        Button::new(("dt-mode", k)).ghost().xsmall().w_full().accessibility_label(mode_name).child(div().text_size(noshape_ui::text_step(13.33)).child(mode_name)).text_color(noshape_ui::role::text_label()).dropdown_caret(true).map(noshape_ui::choice_value).map(noshape_ui::input_box).os_dropdown_menu(SharedString::from(format!("dt-mode-dd-{k}")), true, move |mut m, _, _| {
                             for (l, on, v) in &modes {
                                 let (e, v) = (ed.clone(), *v);
                                 m = m.item(crate::os_menu::OsMenuItem::new(l.clone()).checked(*on).on_click(move |_, window, cx| {

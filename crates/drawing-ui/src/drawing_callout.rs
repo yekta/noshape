@@ -304,7 +304,7 @@ impl DrawingEditor {
         let select = |id: &'static str, label: String, w: f32, items: Vec<StyleChoice>| {
             let ed = ed.clone();
             let shown = label.clone();
-            Button::new(id).label(label).ghost().xsmall().w(px(w)).dropdown_caret(true).map(noshape_ui::line_box).os_dropdown_menu(SharedString::from(format!("{id}-dd")), true, move |mut m, _, _| {
+            Button::new(id).label(label).ghost().xsmall().w(px(w)).dropdown_caret(true).map(noshape_ui::choice_value).map(noshape_ui::line_box).os_dropdown_menu(SharedString::from(format!("{id}-dd")), true, move |mut m, _, _| {
                 for (l, on, f) in &items {
                     let (e, f) = (ed.clone(), f.clone());
                     m = m.item(crate::os_menu::OsMenuItem::new(l.clone()).checked(*on).on_click(move |_, _, cx| {
@@ -324,7 +324,7 @@ impl DrawingEditor {
         let size_label = SIZES.iter().find(|s| s.0 == style.chars).map(|s| s.1).unwrap_or("2 Characters");
         let symbols = {
             let ed = ed.clone();
-            Button::new("callout-symbol").label("Ø").ghost().xsmall().w(noshape_ui::text_width(45.)).dropdown_caret(true).map(noshape_ui::line_box).os_dropdown_menu("callout-symbol-dd", false, move |mut m, _, _| {
+            Button::new("callout-symbol").label("Ø").ghost().xsmall().w(noshape_ui::text_width(45.)).dropdown_caret(true).map(noshape_ui::choice_value).map(noshape_ui::line_box).os_dropdown_menu("callout-symbol-dd", false, move |mut m, _, _| {
                 for (sym, name) in SYMBOLS {
                     let e = ed.clone();
                     m = m.item(crate::os_menu::OsMenuItem::new(format!("{sym}  {name}")).on_click(move |_, window, cx| e.update(cx, |t, cx| t.callout_insert(sym, window, cx))));
@@ -617,7 +617,7 @@ impl DrawingEditor {
                         .map(noshape_ui::page_notice)
                         .text_size(noshape_ui::text_step(12.))
                         .child("Select BOM instances")
-                        .child(Button::new("stack-bom-done").label("Done").small().h(noshape_ui::sm(24.)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                        .child(Button::new("stack-bom-done").label("Done").small().h(noshape_ui::sm(21.)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                             if let Some(d) = &mut this.stack_dlg {
                                 d.from_bom = false;
                             }

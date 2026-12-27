@@ -1,7 +1,7 @@
 use crate::{Button, Glyph, apart_across, apart_down, field, floating, glyph, layers, line, medium, paint, shadow, t};
 use gpui_kit::component::button::{ButtonCustomVariant, ButtonVariants as _};
 use gpui_kit::prelude::FluentBuilder as _;
-use gpui_kit::{AnyElement, BoxShadow, Div, ElementId, FontWeight, Hsla, InteractiveElement as _, IntoElement, ParentElement as _, Pixels, Point, Stateful, StatefulInteractiveElement as _, Styled, div, point, px, relative};
+use gpui_kit::{AbsoluteLength, AnyElement, BoxShadow, DefiniteLength, Div, ElementId, FontWeight, Hsla, InteractiveElement as _, IntoElement, Length, ParentElement as _, Pixels, Point, Stateful, StatefulInteractiveElement as _, Styled, div, point, px, relative};
 use noshape_theme::{Color, FieldLabel, FieldStyle, MarkStyle, TabStyle};
 
 /// A feature dialog's frame.
@@ -612,6 +612,20 @@ pub fn field_inside<E: Styled>(content: E) -> E {
 /// The room an [`input_box`] leaves beside a [`field_inside`], `own` in Classic.
 pub fn outside_field(own: f32) -> Pixels {
     px(if floating() { 0. } else { own })
+}
+
+/// A button that shows a chosen value, before its [`input_box`]: the value starts where a dropdown's does. One no wider
+/// than a sign keeps the box's own room.
+pub fn choice_value<E: Styled>(mut button: E) -> E {
+    let t = t();
+    let narrow = match button.style().size.width {
+        Some(Length::Definite(DefiniteLength::Absolute(AbsoluteLength::Pixels(width)))) => width < px(96.),
+        _ => false,
+    };
+    if !floating() || narrow {
+        return button;
+    }
+    button.pl(px(t.select.left - t.size.border)).pr(px(t.select.right - t.size.border))
 }
 
 /// An [`input_box`] in a row of them: all as high, with text of one size.
