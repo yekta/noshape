@@ -1,11 +1,10 @@
 # design: current state (2026-12-27 07:22 UTC)
 
-## State 12-27 08:51 UTC (newest)
-- **Cut** (`design-typed`, `ff3733b784`): ymini2 green (tests, ops coverage, clippy). ymini's run (`design-ty4a`, UI crates' tests, log `ty4a.log`) waits behind core's and qa's tickets; the lead watches that it starts by 13:00. Green: move tag `design-cut`, land it (unit design-land0), by 14:00 UTC.
-- **design-next** (tip `2c3ae42bb9`), its build is first in line on spark (`cxn.sh`, own folder `agents/design-next/target`, log `/root/design-scratch/cxn.log`; the host's copy has the tip): nothing of it compiled yet.
-- All of the lead's 13 points are written but 11 (Folder icon, look's, noted twice): 7 theme colours for the arrows; 8 `Scene::desk` (`crates/render`, `dark_desk` in drawing_view.rs), tests `black_ink_is_light_beside_the_paper_of_a_dark_desk` (render, needs a GPU) and `ink_beside_the_paper_is_light_on_a_dark_desk_only` (drawing-ui); 13 Drawing properties a `pane_side` card, Sheets panel `beside_rail` (goes on from the rail: `rail_joined` in workspace.rs), rows with `shell.list-side` beside them, `list_indent`, no bar.
-- Also: `pane_picks` filled at rest (Datum's targets keep an outlined box, their own fields are filled), `combo_box` for Sheet properties' Scale.
-- Next: compile errors (`probs.py cxn.log`), sync, build again; once `ringnx` is there: `ssh spark '~/bin/slot bash ~/tmp/design/nx13.sh'` (18 scenes, the two faults among them, light and dark at 200 %, into spark `~/tmp/design/nx13/{light,dark}/<scene>/NN.png`; `pics.sh <app> <out> <scene>...` for others); `two.py out .5 light dark x0,y0,x1,y1` puts two crops side by side. Good ones to `/root/lead-scratch/design/next-13/`, the folder to the lead. ty5 on ymini after ty4a.
+## State 12-27 09:55 UTC (newest)
+- The cut: `design-typed`, tip `4739b2d31d`, 31 commits on psui's `cd079693` (the queue refused `40956179` for a conflict with it). Both Mac runs were green before that rebase; since then only syntax and guard. Its run on ymini (unit `design-ty6`, log `ty6.log`: clippy and tests of app-core and assembly-ui, check of the app) stands third in line; the lead's script lets it in by about 10:55.
+- When it ends `ALL-DONE` with CLIPPY-OK, CHECK-OK and every test green: land.sh from `design-typed` with `LAND_BIG_DELETE=1` (the deletions are checked: replaced lines), in the queue by 12:30. If psui's change landed under another sha, rebase on main first; if it fails, tell the lead at once.
+- design-next: rebased onto that cut, tip `7e1fed71d2` (42 commits), syntax and guard green, never compiled as a whole. Its app build and clippy wait on spark (unit `design-cxn`, `cxb.sh`, log `cxn.log`). Then `nx13.sh` through the slot, pictures at 200 %, light and dark, folder `/root/lead-scratch/design/next-13/` to the lead. Its Mac run (`ty5.sh`) starts after the cut is queued.
+- Everything after this block is older where it differs.
 
 ## State 12-27 08:21 UTC (older)
 
