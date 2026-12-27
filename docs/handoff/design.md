@@ -1,6 +1,14 @@
 # design: current state (2026-12-27 07:22 UTC)
 
-## State 12-27 08:21 UTC (newest)
+## State 12-27 08:42 UTC (newest)
+- **Cut** (`design-typed`, `ff3733b784`): ymini2's run is green (tests, ops coverage, clippy). ymini's (`design-ty4a`, UI crates' tests) waits behind skasm's and core's tickets, set aside by the lead. When green: land it, by 14:00 UTC.
+- **design-next** (tip `201fd80f9d`), its build waits on spark (`cxn.sh`, own folder `agents/design-next/target`, log `/root/design-scratch/cxn.log`; next in line): nothing of it compiled yet.
+- Point 7 (Insert view's arrows): two typed greys in the cut, theme colours here, so right in light and dark; to be seen in a picture.
+- Point 8: `Scene::desk` (`crates/render`: `Globals.desk`, `ink()` in shaders.wgsl): black ink beside the paper takes the text's grey where the ground is dark; `dark_desk` in drawing_view.rs; Classic and light never set it. Tests: `black_ink_is_light_beside_the_paper_of_a_dark_desk` (render, needs a GPU), `ink_beside_the_paper_is_light_on_a_dark_desk_only` (drawing-ui). Tell look and psui about the uniform.
+- Point 13: Drawing properties is a `pane_side` card, name at the left, plain headings, menus' arrows. Sheets panel: name at the left; **open**: its square right corners and the bar at the left of the row (`drawing_extra.rs` ~989 rows, `dr-sheets-panel`).
+- Then: compile errors, ty5 on ymini after ty4a, pictures light and dark of the list's screens (r-drawing, drw-drawing-properties-panel, q-chooser, drw-datum-target-panel), the two faults with `nxpic.sh`.
+
+## State 12-27 08:21 UTC (older)
 
 - **The cut** (worktree `design-typed`, tip `ff3733b784`): the lead has looked at all of `cut-1700` and lets it in as tested. Only the two Mac runs are left (units `design-ty4a` ymini, `design-ty4b` ymini2, logs `/root/design-scratch/ty4{a,b}.log`, both still empty: waiting for their slots). Both green: tag `design-cut`, land from that worktree, by 14:00 UTC. Nothing new goes into it.
 - **design-next** (tip `0df9e90223`, NOT compiled, only `chk.sh`; ty5 on ymini waits for the cut's run, it shares its target): the lead's list `/root/lead-scratch/design/review-1227.md`, written, no pictures yet:
@@ -13,15 +21,6 @@
 - Then: Mac tests green, move tag `design-cut`, land.sh from `design-typed` (unit design-land0), by 14:00.
 - Next cut `design-next`: rebased on `e3472e34fc`, tip `76fb48284d` (34 commits), first compile errors fixed, NOT compiled since; run ty5 on ymini once ty4 is through. `newh.py`: nothing. Scripts: `rc.sh` + `tokmerge.py` = a rebase whose conflicts are merged word by word.
 - Finds for `design-next`: Adjust linestyle's select texts smaller than its field text; Name placeholder 1 pt left of the names (Variable Studio); drawing properties' bands end 12 before the panel's right side; Insert view in dark: the free field's caret dim, the locked ones' bright; Datum's Targets field has no fill; Sheet properties: Scale 30 high beside 28, its text 4 further in; Material's list cuts its last row.
-
-## State 12-27 07:36 UTC (newer than what stands below)
-
-- `design-typed` tip `20bdd59d84`, never compiled. Its parent `ddfb941957` is in test: units `design-ty4a` (ymini) and `design-ty4b` (ymini2), logs `ty4a.log`, `ty4b.log`.
-- Classic retakes are in (`cut/rt.log`): the five big differences are timing. One real change was found and fixed: Adjust linestyle's colour button was 20 high, Classic's own is 17.5 (the swatch's bottom line shows). Seven small buttons in drawing dialogs were 24 instead of 21 in Classic: fixed too (`newh.py <base> <head>` lists heights the new version adds). Neither is compared in pictures yet.
-- Fixed since: Adjust linestyle's fields and rows, dropdown values in 33 drawing buttons (`choice_value`), the variable table's Name cell, the drawing's properties panel, long lists' scroll bar in the new look.
-- Looked at, light and dark, right: r-cons 10, r-named 03, r-tab-manager 02. r-dr-tol 08: right but for "1.500", 1.5 pt from its button's left edge.
-- To retake: t-linestyle, r-bom-props, r-vars, r-material, q-chooser, q-section, drw-drawing-properties-panel, a long dropdown (light and dark). r-sheet-props shows only the menu, never the dialog. Not looked at: drw-dimension-hover-matrix, view-cube-iso, r-text's other steps.
-- Next: read both logs, run the same two units again on `20bdd59d84`, then the app on spark (`cxs.sh`), retakes, the Classic compare with a drawing's colour dialog and panel buttons in it, paths to the lead, tag, tickets, land.sh. Queue by 14:00 UTC.
 
 ## State 07:22 UTC, 12-27 (newest; where it differs from below, this holds)
 
