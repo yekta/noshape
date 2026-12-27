@@ -474,6 +474,7 @@ int rust_mesh_faces(const ShapeIMap& faces, const ShapeIMap& edges, const ShapeI
   {
     std::array<double, 13> surface{};
     std::vector<uint32_t>  uses, loop_ends;
+    std::vector<uint32_t>  loose; // edges lying loose inside a flat face, meshed without them
     // A B-spline face's: each use's edge on it (BRepMesh's own fallback has its own).
     std::vector<occ::handle<Geom2d_BSplineCurve>> pcurves;
     occ::handle<Geom_BSplineSurface>              nurbs;
@@ -514,6 +515,11 @@ int rust_mesh_faces(const ShapeIMap& faces, const ShapeIMap& edges, const ShapeI
       for (TopoDS_Iterator ei(wi.Value()); ei.More(); ei.Next())
       {
         const int k = edges.FindIndex(ei.Value());
+        if (k > 0 && !pl.IsNull() && ei.Value().Orientation() == TopAbs_INTERNAL)
+        {
+          r.loose.push_back(static_cast<uint32_t>(k - 1));
+          continue;
+        }
         if (k <= 0 || (ei.Value().Orientation() != TopAbs_FORWARD && ei.Value().Orientation() != TopAbs_REVERSED))
         {
           ok = false;
@@ -522,7 +528,10 @@ int rust_mesh_faces(const ShapeIMap& faces, const ShapeIMap& edges, const ShapeI
         r.uses.push_back(static_cast<uint32_t>(2 * (k - 1) + (ei.Value().Orientation() == TopAbs_REVERSED ? 1 : 0)));
         r.pcurves.push_back(bss.IsNull() && r.revolved.IsNull() ? occ::handle<Geom2d_BSplineCurve>() : pcurve_of(TopoDS::Edge(ei.Value()), f));
       }
-      r.loop_ends.push_back(static_cast<uint32_t>(r.uses.size()));
+      if (r.uses.size() > (r.loop_ends.empty() ? 0 : r.loop_ends.back()))
+        r.loop_ends.push_back(static_cast<uint32_t>(r.uses.size()));
+      else if (r.loose.empty())
+        ok = false;
     }
     double* sv = r.surface.data();
     if (ok && !pl.IsNull())
@@ -581,6 +590,21 @@ int rust_mesh_faces(const ShapeIMap& faces, const ShapeIMap& edges, const ShapeI
     else
       sv[0] = 255; // meshed by BRepMesh
   });
+  // A loose edge's own line comes from another face that has it: without one BRepMesh keeps the face.
+  std::vector<char> lined;
+  for (const FaceIn& r : read)
+    if (!r.loose.empty())
+      lined.resize((size_t)edges.Extent(), 0);
+  if (!lined.empty())
+  {
+    for (const FaceIn& r : read)
+      if (r.surface[0] != 255)
+        for (const uint32_t u : r.uses)
+          lined[u >> 1] = 1;
+    for (FaceIn& r : read)
+      if (std::any_of(r.loose.begin(), r.loose.end(), [&](uint32_t e) { return !lined[e]; }))
+        r.surface[0] = 255;
+  }
   for (size_t j = 0; j < read.size(); ++j)
     if (read[j].surface[0] == 5)
     {
@@ -692,7 +716,8 @@ int rust_mesh_faces(const ShapeIMap& faces, const ShapeIMap& edges, const ShapeI
     else
       for (TopoDS_Iterator wi(f); wi.More(); wi.Next())
         for (TopoDS_Iterator ei(wi.Value()); ei.More(); ei.Next())
-          ks.push_back(edges.FindIndex(ei.Value()));
+          if (ei.Value().Orientation() != TopAbs_INTERNAL)
+            ks.push_back(edges.FindIndex(ei.Value()));
     for (const int k : ks)
     {
       // (A face meshed in place before a moved instance: its nodes are the edge's own.)
