@@ -26,6 +26,12 @@ bool shell_by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>&
 // `face` without the edges and vertices inside it (INTERNAL or EXTERNAL ones; whole wires of them dropped); null where it has none.
 TopoDS_Shape without_inner_edges(const TopoDS_Shape& face);
 
+// Whether a kept face runs on smoothly into a removed one.
+bool opens_smoothly(const TopoDS_Shape& part, const std::vector<TopoDS_Shape>& removed);
+
+// Whether an outward wall reaches further off the part than it is thick where no sharp edge lets it.
+bool sticks_out(const TopoDS_Shape& part, const std::vector<TopoDS_Shape>& removed, const TopoDS_Shape& wall, double t);
+
 // How far the points are from a face as a Shell's check of its wall measures it, on all threads or this one (tests).
 std::vector<double> sheet_distances(const TopoDS_Face& face, const std::vector<gp_Pnt>& points, bool threads);
 } // namespace noshape
