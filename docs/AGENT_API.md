@@ -2722,9 +2722,10 @@ Examples:
 | `doc` | string |  | Path of the .noshape document. Default: the current document (the last one created or opened). |
 | `tab` | string |  | Assembly tab, by name or id. Default: the tab the window shows if it is an Assembly (tab_activate, an import), else the first Assembly. |
 | `source` | string |  | Part Studio or Assembly tab (name or id) to insert from (in `document` when given); required but with `part_number`. |
-| `part` | string |  | A part of that Part Studio (`body:…` id or part name); default: the whole Part Studio as one instance. |
+| `part` | string |  | A part of that Part Studio (`body:…` id or part name); default: the whole Part Studio. |
+| `rigid` | boolean |  | The whole Part Studio (no `part`): true (default) as one instance (the dialog's "Insert entire Part Studio as rigid"); false each of its parts as an instance of its own, as the dialog does with that off; the reply lists them in `inserted`. |
 | `sketch` | string |  | A sketch of that Part Studio (feature id or name): the Insert dialog's sketches. |
-| `configuration` | object or string |  | Configuration of the source: {input id: value}, or the Insert dialog's "default" (Reset to default) / "last_viewed" (Set to last viewed: the configuration the source shows). |
+| `configuration` | object or string |  | Configuration of the source: {input id: value}, or the Insert dialog's "default" (Reset to default) / "last_viewed" (Set to last viewed: the configuration the source shows; not with `document`). |
 | `document` | string |  | Another .noshape document to insert from (with `version`). |
 | `version` | string |  | With `document`: the name of one of its versions (the dialog lists named versions). |
 | `part_number` | string |  | With `document`: View released items: its released part or assembly with this part number, inserted at the version it was released at (no `source` / `part` / `version`). |
@@ -3469,7 +3470,7 @@ Examples:
 
 Exploded views: add, rename, duplicate or delete a view or a step, reorder steps (edits the document (one undoable history entry); deletes or overwrites).
 
-The Exploded views panel: `add` creates "Explode N" (renamed to `name` if given); `rename` renames a view (or its `step`); `duplicate` copies a view after it ("<view> Copy 1", the row menu's Duplicate); `delete` deletes a view (or its `step`); `move` drags `step` to row `to` in the explode mode's step list ("Reorder : Explode steps"); `lines` (with `on`) is the view's Show all explode lines / Hide all explode lines (every step's lines; one edit with that name). Add steps with assembly_explode_step.
+The Exploded views panel: `add` creates "Explode N" (renamed to `name` if given); `rename` renames a view (or its `step`); `duplicate` copies a view after it ("<view> Copy 1", the row menu's Duplicate); `delete` deletes a view (or its `step`); `move` drags `step` to row `to` in the explode mode's step list ("Reorder : Explode steps"); `lines` (with `on`) is the view's Show all explode lines / Hide all explode lines (every step's lines; one edit with that name); `reset` is Reset starting position: the view starts from where the parts stood when it was added, after it from where they are now. Add steps with assembly_explode_step.
 
 Examples:
 
@@ -3482,7 +3483,7 @@ Examples:
 |---|---|---|---|
 | `doc` | string |  | Path of the .noshape document. Default: the current document (the last one created or opened). |
 | `tab` | string |  | Assembly tab, by name or id. Default: the tab the window shows if it is an Assembly (tab_activate, an import), else the first Assembly. |
-| `action` | one of `add`, `rename`, `duplicate`, `delete`, `move`, `lines` | required | What to do. |
+| `action` | one of `add`, `rename`, `duplicate`, `delete`, `move`, `lines`, `reset` | required | What to do. |
 | `on` | boolean |  | lines: show (true) or hide (false) all explode lines. |
 | `view` | string |  | The view: its name or 1-based row. |
 | `step` | integer |  | A step of the view (1-based). |
@@ -3896,7 +3897,7 @@ Examples:
 |---|---|---|---|
 | `doc` | string |  | Path of the .noshape document. Default: the current document (the last one created or opened). |
 | `tab` | string |  | Assembly tab, by name or id. Default: the first Assembly. |
-| `instance` | string | required | A part or Part Studio instance (id or name); another document's part opens that document (its Main), the context stored in its Part Studio (live 2464). |
+| `instance` | string | required | A part or Part Studio instance (id or name), or one inside subassemblies by path ("Sub <1>/Part 1 <1>"); another document's part opens that document (its Main), the context stored in its Part Studio (live 2464). |
 | `context` | string |  | An existing context of this assembly to edit in (default: a new one). |
 
 #### assembly_version_and_update
@@ -7202,6 +7203,7 @@ Examples:
 | `doc` | string |  | Path of the .noshape document. Default: the current document (the last one created or opened). |
 | `tab` | string |  | Part Studio tab, by name ("Part Studio 1") or id. Default: the tab the window shows if it is a Part Studio (tab_activate, an import), else the first Part Studio. |
 | `parts` | array of string |  | Part ids (`body:…`) or names; default all. |
+| `faces` | array of string |  | The Face tab instead: planar faces in one plane (`face:…` ids): `surface_area`, `perimeter`, `centroid`, the area moments about it (Lxx, Lxy, Lyy) and `Lzz`. |
 | `reference` | string |  | Mate connector id (`mc:…`) for the inertia axes. |
 | `configuration` | object |  | In this configuration: {input: option or value} by id or name (config_list); the other inputs as shown. |
 | `variance` | boolean |  | Show calculation variance: `variance` holds each value's ± bound (none for an overridden value). |
@@ -8077,7 +8079,7 @@ Examples:
 
 Commit a Feature Studio (or all) so Part Studios use its features (edits the document (one undoable history entry)).
 
-Commit (Ctrl+S) / Commit all (`all`): the draft becomes the source Part Studios use; one edit per Feature Studio ("Commit Feature Studio"). Returns the custom feature types now available to feature_add.
+Commit (Ctrl+S) / Commit all (`all`): the draft becomes the source Part Studios use; one edit per Feature Studio ("Commit Feature Studio"). Returns the custom feature types now available to feature_add and the compile notices (as featurestudio_edit, each with its `tab`): a source with errors is committed too.
 
 Examples:
 
