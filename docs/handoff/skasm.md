@@ -1,6 +1,32 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-27 20:55 UTC. Read docs/DECISIONS.md first; history (all states until 12-26 16:44) is in docs/handoff/archive/skasm.md.
+Updated 2026-12-27 21:14 UTC. Read docs/DECISIONS.md first; history (all states until 12-26 16:44) is in docs/handoff/archive/skasm.md.
+
+## Newest of all (12-27 21:14, wins over what stands below)
+- **Midpoint and arcs (agent/skasm-all2 a769d64f39, skasm-perp): RED, not queued.** By the lead's rule (all green by 21:45, nothing half-checked) they go into
+  the next release, unless a fix has been through solver tests, takes, clippy and the UI crate by then.
+  - ymini2 pmain, REAL main (be1dd4a4e9 + the player fix): done 21:04, 3,709 takes. Built 20:51:19, before ui8 copied its sources there at 20:51:41.
+  - ymini 91613 (sa8, a769d64f39): done 21:12. Named takes rc 0, 3,715 takes played, clippy rc 0, **solver and scene tests rc 101** (one failure).
+  - ymini2 66699 (ui8, whole UI crate, a769d64f39): started 21:04, still running at the last look. mid5/ui8.txt; host skasm-keep/ui8/ui.log.
+  - Compare again with `bash /root/tmp/skasm/mid5/final.sh`. Against real main: 7 takes better, **4 worse**, the six hm1227-midreach takes were not played on main
+    (the three t1 match on mine). Each worse take was played once per version; the lead wants both versions played once more before it is called a fault.
+  - **The failing test:** scene `a_middle_wakes_from_nearer_than_a_click_takes_it` (sketch_mode.rs 20241): at 8.5 px left of a level line's middle it expects the
+    click to snap to the middle. The corrected box ends at 8.05 px (live: 8 snaps, 9 doesn't), so that expectation is from the old box; that it wakes nothing
+    there (hm1218-vperp2) still stands. The loop stops at this case, so the last one has not run.
+  - **The 4 worse takes:** ev1215-probe-wake-stop-vs-walk-a-stop-quarter-150ms and -300ms, t1 and t2, step 29: ours adds a HORIZONTAL and ends the line at y 20.2393,
+    the height of the steep line's LOWER END (40.2033, 20.2393), not of its middle (24.2321). Live and main: no constraint, end at (20.6524, 22.1669).
+    sa7's output for 150ms t1 is the same, so the first box had it too; the wrong baseline hid it.
+    Cause NOT found. Known: the stop at pixel (1233, 438) is 4 px left of and 6.5 px below the middle (origin px (1082, 519.5), 0.275365 mm per px). By the
+    code my box snaps to the middle there and main's (7.63 px along, limit 7.5) doesn't; `wakes_middle` says no there. The lower end lies 0.05 px
+    outside the square `lit_from` lights points in. Read without finding it: the waking part of `pointer_move` (4150-4410), `lit_from`, `wake_mid`.
+    Next: a scene test that jumps (70, 20), (41.58, 22.44), (-5, 32), then clicks (-5, 32) and (20.65, 22.17), printing `woken`, `woken_mids` and the inference
+    after each move. States: /root/tmp/skasm/q/{main,sa7,mine}.json.
+  - sk550-trim-b-top step 15: the take player's fault; main and mine both match live there and both differ first at step 37 (SKETCH-TRIM-CLICK-BY-TILE).
+    sketch-split-at-crossing: main with the player fix matches in full, so SKETCH-SPLIT-PERPENDICULAR-AGAIN was the player's too: tick when the player fix lands.
+    sk28-trim-drag-through-undo matches on both. us201-tangent-circle: the same on both (step 62; t2, t3 match).
+- Piece names (1a35da94e6): not looked at again since 20:21; the lead said at the start of this turn that they were still in the land queue's tests.
+- agent/skasm-stack-d 97b9d57550: checked out in skasm-next, read through (custom host, split.rs, the Explode dialog), no fault found, not compiled. ymini has no
+  ticket of mine any more.
 
 ## Newest (12-27 20:55, wins over what stands below)
 - **Piece names (SPLIT-PIECE-NAME-COLOUR): green, QUEUED since 19:54** as 1a35da94e6 (= 4f07063e25 rebased), third behind psui-bom and 776dfea9 in
