@@ -13,6 +13,8 @@ copy; the small `.fs` cases are synthetic and may be typed into live). "main" = 
   slow_blend_fillet.noshape, "Blend R3", 3 mm on one closed 125.8 mm edge: v0.4.113 Ok (10 faces, 65918.80 mm³, 72 s on the Mac);
   v0.4.116, v0.4.117, 6f548acc4f and fa3c322697 Error "Unfilleted edge overlapped by fillet." (Mac 12 s, Linux 30 to 77 s, with
   NOSHAPE_BLEND_BUDGET=400 too). Ok on a saved document must stay Ok. After that its speed: 72 s for one edge.
+  core 03:35: cause proven: `even_spline` (d5e3896995, since v0.4.114); with it off the body is 0.4.113's to the last digit. That body is valid and round all
+  along, but the round overflows face 2's sharp edge and leaves a lip of 48 mm2 hanging past it. The first fix doesn't build it. live2 is asked what live does there.
 - [ ] P1 **FILLET-OK-UNCHANGED (core)** (main of 12-26; found 12-27) a 3 mm fillet on the closed concave edge where a lofted post leaves a
   lofted body says Ok and gives the body back unchanged, the edge still sharp (5 faces, 248,024.2956 mm³ before and after). The
   rolling ball's fuse returned its input and only "valid, one solid" was asked. Synthetic, syn.py np=8 N=40 y=12.6 k=0.9. Wanted: the
