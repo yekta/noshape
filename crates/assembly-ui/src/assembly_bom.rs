@@ -27,7 +27,7 @@ pub struct BomEdit {
 }
 
 impl AssemblyView {
-    fn bom_settings(&self, cx: &App) -> bom::BomSettings {
+    pub(super) fn bom_settings(&self, cx: &App) -> bom::BomSettings {
         self.assembly(cx).map(|a| a.bom.clone()).unwrap_or_default()
     }
 
@@ -388,13 +388,15 @@ impl AssemblyView {
         let s = self.bom_settings(cx);
         let view = cx.entity();
         let menu = crate::os_menu::OsMenu::build(window, cx, move |mut m, _, _| {
-            m = m.list_no_icons();
+            m = m.list_no_icons().picked_rows_leave();
             for c in BomColumn::ADDABLE.into_iter().filter(|c| !s.columns.contains(c)) {
                 let v = view.clone();
                 m = m.item(crate::os_menu::OsMenuItem::new(c.label()).on_click(move |_, _, cx| v.update(cx, |this, cx| this.edit_bom_columns(&format!("Add column {}", c.label()), cx, |b| b.add_column(c)))));
             }
             m
         });
+        // Escape leaves it open, a click on Add column closes it (live hm1226-asm-bomrows4 s63, hm1227-bom-mass s73).
+        crate::os_menu::mark_page_dropdown(&menu, cx);
         crate::os_menu::open_anchored(at, Anchor::TopLeft, menu, window, cx);
     }
 
@@ -457,6 +459,7 @@ impl AssemblyView {
             .child(
                 h_flex()
                     .id("bom-add-column")
+                    .debug_selector(|| "bom-add-column".into())
                     .map(|d| crate::ui_script::mark(d, || "panel_row:Add column".into()))
                     .relative()
                     .h(noshape_ui::item_height(23.))
@@ -473,7 +476,10 @@ impl AssemblyView {
                     .child(canvas(move |b, _, _| ab.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full())
                     .child("Add column")
                     .child(crate::os_ui::glyph(crate::os_ui::GLYPH_CARET, 8., ink))
-                    .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
+                    .on_click(cx.listener(move |this, e: &ClickEvent, window, cx| {
+                        if crate::os_menu::click_closed_menu(e, cx) {
+                            return;
+                        }
                         let b = add_bounds.get();
                         this.bom_add_column_menu(point(b.origin.x, b.origin.y + b.size.height), window, cx);
                     })),
