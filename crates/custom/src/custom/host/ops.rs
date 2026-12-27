@@ -1998,7 +1998,13 @@ fn op_helix(i: &mut Interp, a: Vec<Value>) -> R<Value> {
 fn op_split_part(i: &mut Interp, a: Vec<Value>) -> R<Value> {
     let (cx, id, def) = args(i, &a)?;
     let targets = evaluate_refs(i, &cx, def.get("targets"))?;
-    let tool_refs = evaluate_refs(i, &cx, def.get("tool"))?;
+    let mut tool_refs = evaluate_refs(i, &cx, def.get("tool"))?;
+    // (Of several sheets only the first cuts, the others stay: live2 12-27.)
+    let mut sheets = 0;
+    tool_refs.retain(|r| {
+        sheets += usize::from(matches!(r, Reference::Body(_)));
+        !matches!(r, Reference::Body(_)) || sheets == 1
+    });
     let keep_tools = def_bool(&def, "keepTools", false);
     let trimmed = def_bool(&def, "useTrimmed", false);
     // KEEP_FRONT: the pieces on the side the plane's normal points to (live

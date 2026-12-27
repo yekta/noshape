@@ -4927,8 +4927,8 @@ fn a_split_that_cuts_nothing_says_so() {
     assert_eq!(out, "SPLIT_FAILED\n1");
 }
 
-/// Without keepTools opSplitPart takes its tools away and leaves every piece, whichever was made first, over two targets
-/// and with two tools.
+/// Live (live2 12-27): without keepTools opSplitPart takes its tool away and leaves every piece, whichever was made first,
+/// over two targets too; of two tools only the first cuts, the second stays.
 #[test]
 fn a_split_without_its_tools_leaves_every_piece() {
     let left = r#"
@@ -4950,7 +4950,7 @@ fn a_split_without_its_tools_leaves_every_piece() {
             ("the tool after the target", "", "b", "w", "[ 3200 , 4800 ] 0"),
             ("the tool before the target", older, "c", "w", "[ 3200 , 4800 ] 0"),
             ("two targets", second, "qUnion([b, c])", "w", "[ 800 , 1200 , 3200 , 4800 ] 0"),
-            ("two tools", another, "b", r#"qUnion([w, qCreatedBy(id + "p", EntityType.BODY)])"#, "[ 1600 , 3200 , 3200 ] 0"),
+            ("two tools", another, "b", r#"qUnion([w, qCreatedBy(id + "p", EntityType.BODY)])"#, "[ 3200 , 4800 ] 1"),
         ] {
             let out = split_cube("8", "25", &format!(r#"{setup}
         opSplitPart(context, id + "s", {{ "targets" : {targets}, "tool" : {tool}{keep} }});{left}"#));
