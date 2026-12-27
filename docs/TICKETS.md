@@ -1265,6 +1265,9 @@ Each fails alone with the same message on x86 too (vibe2, the land queue's test 
   faces, 3170.947 mm³. Ours on 158529542e: 0.5 mm refused at the slab work bound (4.5 M steps, 23.8 s on a loaded
   vibe2); 0.1 mm fails every route in 1.5 s. Build both as live does. At 1 mm (lead 12-17, gate SHELLS_KNOWN): live
   49 faces, 115 edges, 18598.695 mm³; ours 48 faces, 131 edges (4 more than OCCT's alone, 127), 18615.428 mm³.
+  bool 12-27: 0.1 mm builds on parked/bool-step-rims: 83 faces, 3171.325 mm³, valid, 4 s in the direct builder alone
+  (0.378 mm³ over live, as 34128ac8 is: live's import). 0.5 mm is still refused: the 1 mm flange is as thick as its two
+  walls, so an edge of the inside vanishes. 1 mm still goes by the slabs.
 - [x] P1 **SHELL-FILLET-LOST (bool)** **Fixed 04d20d23ae (12-22 20:16): 8629.1409 mm³ and 15 faces at 2.5 mm, as live; 0.8 and 1.5 mm too.** (12-22, found on main): a 40 x 30 x 20 mm box with its top edges filleted 2 mm
   along the top / 1 mm down, shelled 2.5 mm without the top, returns OK with a wrong wall: 8362.5 mm³, 11 faces, the
   fillets gone and the rim 1 mm low. Live: 8629.1409 mm³, 15 faces (shell-fold-1222). Comes with Shell S1.
@@ -1276,6 +1279,8 @@ Each fails alone with the same message on x86 too (vibe2, the land queue's test 
   mm³, 36 ms. bf37's volume is only 4.9 mm³ under the body's 40314.591: check what live built before matching it.
   0f8 OK, 80 faces, 196 edges, 3178.177 mm³, 9 ms; ca43 OK, 80 faces, 204 edges, 3178.213 mm³, 13 ms (live's imports
   0.07 mm³ under ours). Build each as live does.
+  bool 12-27: three of the four build on main, by the direct builder: 34128ac8 82 faces, 3175.151 mm³; 0f8ff1a9 80 faces,
+  3178.226 mm³; ca43c447 80 faces, 3178.265 mm³. Left: bf37be35, whose walls fill the 1 mm flange.
 - [ ] P1 **SPEED-SHELL-96-SLABS (bool)** (lead 12-17 18:4x; does not hold the 158529542e land): 1b21da33's Shell takes
   5.7 s on the Mac (release; 3.43 M work steps, 96 slabs built twice) against live's 23 ms (regenTime, 22-24 ms x3). Of
   it, ours declines the 96-slab fuse only after 1.3 s (crates/brep arrange.rs "a non-manifold result"), and OCCT's
