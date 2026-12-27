@@ -32,7 +32,31 @@ docs/DECISIONS.md (read first; it wins over anything here).
 
 ## NOW (12-27 05:00)
 
-**05:28 12-27, newest first (wins over what stands below):**
+**05:58 12-27, newest first (wins over what stands below):**
+- **SECTION-HATCH-GOGGLES: cause found, look has the case (message 05:42).** It is the mesher: part b0's display mesh has 12 to 60 open
+  sides at every quality (134 of 207 faces ours, 73 go to BRepMesh; B-spline faces 0 and 2 are 5 to 11 % off in area); part s48 has
+  triangles of one torus face turned the wrong way (GAPS 3/3/44/25). look's new mesher (05:27) doesn't fix b0, and on s48 it brings
+  new faults (torus face 3: 11606 gaps, 461 ms for 13). Inferred, not shown by a ray count: that these very faces make the red pixels.
+  Outputs /root/psui-scratch/gg/prm (main) and pr (new). **When look sends a sha:** render the section again; then delete vibe2
+  ~/tmp/psui/gg and /root/psui-scratch/gg by exact name (look copies from there, so not before). Put the cause in the ticket (no names).
+- **In work: worktree psui-bom2, branch psui-insconf, top commit "wip ..." on 5f89878a9d (NOT compiled).** An instance from another
+  document that is configured (live2 05:27, 05:37, takes hm1227-asm-insert-otherdoc-config t1, t2 alike in menu and panel):
+  - done in code: `source_configuration(source)` in assembly_panels.rs; the row's menu has "Change configuration..." and the two
+    "Select instances with same ..." for External and configured Assembly instances (the Assembly case is my assumption, ask live2);
+    `same_configuration` (ops) knows both; the panel shows the other document's name and version, and its button uses `slot`.
+  - still to write: (1) `ConfigSession.other` as a struct with parts and sketches, filled in the background by
+    `evaluator.external_studio(key, config)` (as `load_other_parts`; sketches as in assembly_view.rs 1191), drawn under the inputs;
+    live's panel text: Change configuration / document / V1 / Part Studio 1 / Size / Large / Cfg block / Sketch 1 (the version is
+    missing in `config_panel_text`). (2) **Our own fault:** in the panel, "Reset to default" and "Set to last viewed" compare with
+    the Insert dialog's `insert_config`, not the panel's values, so on a Large instance Reset says "already match default" and does
+    nothing: `shown` in `insert_config_button` must read `config_panel` when it is open; test red first. (3) The row's tooltip: live
+    "Cfg block <1> Size Large", ours the name only: rows in `with_mate_flyout` (assembly_flyout.rs), worked out when it shows.
+    Which inputs are listed (defaults too?) asked of live2 05:42 as hm1227-asm-config-tip. (4) Tests, then squash the wip commit;
+    it lands after psui-face3, as its own commit.
+- Runs, seen 05:41: ymini2 slot is look's (18478), my f1 (81382) next; fchain.log empty. Spark's compile check (opchk3.out) had not started.
+- psui-face3 stays in worktree psui-bom, untouched, while psui-fchain runs. When f1 to f3 are green: AGENT_API.md, queue without asking.
+
+**05:28 12-27:**
 - **psui-face2 is now psui-face3** (5f89878a9d, 24 commits, rebased on main e900033f25, the landed copies dropped), checked out in
   worktree psui-bom; keep it there with whole commits only while psui-fchain runs. New on top: Insert > Other documents shows a
   configured Part Studio's inputs and inserts the configuration picked (test
@@ -43,13 +67,6 @@ docs/DECISIONS.md (read first; it wins over anything here).
   ended with 0 before trusting its result).
 - live2 05:18: for our own document's V1, the Part Studio's row shows "Size: Default" and "Set to last viewed configuration";
   placing with Large follows (which configuration the instance gets, "Change configuration...").
-- **SECTION-HATCH-GOGGLES:** the BRepMesh picture (r0_all) isn't mirrored: it is shifted 115 px to the right because something
-  about 200,000 px large isn't drawn there; 6,545 red pixels are in both pictures. So red stays with the other mesher too.
-  Running on vibe2 since 05:24: STEP of the five big parts and small part 48 (~/tmp/psui/gg/b0..b4.step, s48.step, stp.end,
-  stp.out). Next: look's probe on b0 and s48, vibe2 or local only (binary ~/agents/look-mesh/target/debug/deps/all-1539f3d8de8065c5,
-  = /root/look-scratch/probe-bin; call as in /root/look-scratch/lprobe4.sh, PROBE=<step>, then psum.py): "rust true" is look's NEW
-  mesher, "rust false" BRepMesh. Main's own mesher: NOSHAPE_MESH_DEBUG=1 with ~/green/noshape says which faces it declines.
-  Open edges there = the cause: give look the case (no private names). None: count front and back faces along a ray in the red.
 - AFTER f1-f3 are green: AGENT_API.md from ymini2, land psui-face3 without asking (lead 05:20).
 
 **In force (lead, 04:4x):** the hatch pictures' result, Move face's arrow, BOM sums with thin faces and sorting (f1 on ymini2), OP-FS-COMMIT-NOTICES (written). Straight on from this handoff, no waiting. End the turn at 180k.
@@ -66,9 +83,7 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - **Runs:** unit psui-fchain: f1 (waits for ymini2's slot; its source is c7f80e7c7c), then f2 (clippy, AGENT_API.md, units, assembly, drawing, drawing-ui, ops), f3 (render, model-data, assembly-ui, app-core, scene, cli, app); stops at the first red (fchain.log). f2 and f3 copy psui-bom when they start: whole commits only. Compile check on spark (remote ~/tmp/psui/opchk3.out, same source) waits behind qa's must takes.
 - **When landing:** AGENT_API.md from ymini2 agents/psui-bom/out/ into the branch; tick BOM-ITEM-CLICK-SORT, PICK-THIN-FACE, ASM-SELECT-OTHER-POPUP, ASM-MENU-WRAP-REVERSED, TAKE-BREAK-LINE-INDEX, OP-MASS-FACE-SECTION, OP-FS-COMMIT-NOTICES, and in ASM-AUDIT-P2: mass of a subassembly's and the top row, insert default, tangent cone/torus, Reset starting position, red explode steps, nested edit in context, standard content's properties, other documents' configuration (the op).
 
-**D. SECTION-HATCH-GOGGLES: likely cause found, being confirmed.** The red at x = 0 is no overlap: where it lies only one part is cut. Of 13,975 red pixels 11,983 stay with all 70 small parts out; the other 1,992 come from ONE small part (number 48 in small.json) that the section doesn't even cut: so its display mesh isn't closed, and what is missing in it counts as a second part over everything behind. That is look's MESH-BLACK-BIG-FACE / STL-OPEN-BIG-FACE (one face our mesher declines sends the part to BRepMesh, which leaves holes), being mended in agent/look-mesh. (The earlier "each big part alone: no red" says nothing: parts left out of a section are drawn whole and cover it.)
-- **hid.jsonl read (05:09), parts really hidden, red pixels:** every big part alone 0 to 13; of the pairs only 0 with 3 (13,418) and 0 with 4 (13,495) are red, every pair without 0 none (look at h_14 and h_23 in gg if in doubt). So big part 0 is the second one that counts where it isn't cut, besides small part 48. Not yet shown: that their display meshes are open. **r0_all.png (all parts, other mesher, 05:16): 6,629 red pixels, box x 577 to 824, against 13,975 in x 462 to 709.** So the red hangs on the display mesh, but the other mesher doesn't cure it; its box is the first one's mirror image about x = 643, not explained (look at that before blaming holes: is one picture mirrored?). To show it: export the two parts as STEP and run look's probe (/root/look-scratch/lprobe4.sh) with main's mesher; probe-bin there is look's own new one.
-- Next: say so in the ticket (no names), hand it to look's mesh fix; when that lands, the same picture must have no red but the real 1 mm2. Then delete vibe2 ~/tmp/psui/gg and /root/psui-scratch/gg by exact name.
+**D. SECTION-HATCH-GOGGLES:** see 05:58 above.
 
 **691c027e landed earlier (second copy, unknown command).** Release notes: "A second copy of a Part Studio placed with a click keeps its parts together." and "An unknown command on the command line is named instead of opening the app." ASM-INSERT-ROWS-AGAIN waits for hm1227-asm-insert-rows-again.
 
