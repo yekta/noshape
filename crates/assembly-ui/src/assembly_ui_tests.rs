@@ -2494,6 +2494,76 @@ fn a_typed_limit_turns_the_edited_mates_preview_into_range(cx: &mut TestAppConte
     assert!(view.read_with(cx, |v, _| v.mate.is_some()), "still editing (no Solve, no ✓)");
 }
 
+/// Live hm1225-asm-ball-limits s8 and asm41-ball s9, s35: a new Ball's Opposite direction turns the part over about the
+/// mate point's X axis and again back; Limits ticked in an edited Ball brings the turned part back in line.
+#[gpui::test]
+fn a_balls_opposite_direction_turns_the_part_over(cx: &mut TestAppContext) {
+    let (window, view) = pattern_assembly(cx, "ball-flip");
+    let settle = |cx: &mut TestAppContext| {
+        cx.executor().advance_clock(std::time::Duration::from_millis(100));
+        cx.run_until_parked();
+    };
+    let frames = |cx: &mut TestAppContext| {
+        cx.executor().advance_clock(std::time::Duration::from_millis(100));
+        cx.run_until_parked();
+        cx.update(|cx| {
+            let m = view.read(cx).result.mates.last().expect("the Ball").clone();
+            assert!(m.ok, "{:?}", m.message);
+            let (a, b) = (m.frame_a.unwrap(), m.frame_b.unwrap());
+            assert!((a.origin - b.origin).length() < 1e-8, "the connectors meet");
+            (a.rotation, b.rotation)
+        })
+    };
+    cx.update_window(window, |_, w, cx| {
+        view.update(cx, |v, cx| {
+            v.start_mate(MateType::Ball, w, cx);
+            let (a, b) = (face_connector(v, "Part 2 <1>", false, cx), face_connector(v, "Part 1 <1>", true, cx));
+            v.deliver_connector(a, w, cx);
+            v.deliver_connector(b, w, cx);
+        });
+    })
+    .unwrap();
+    let flip = |cx: &mut TestAppContext| {
+        cx.update(|cx| view.read(cx).mate.as_ref().unwrap().dialog.clone()).update(cx, |d, cx| d.flip(cx));
+    };
+    let (first, still) = frames(cx);
+    flip(cx);
+    let (over, on) = frames(cx);
+    assert!(on.angle_between(still) < 1e-6, "Part 1 stays");
+    let about_x = glam::DQuat::from_axis_angle(first * glam::DVec3::X, std::f64::consts::PI) * first;
+    assert!(over.angle_between(about_x) < 1e-6, "turned over about X: {first:?} -> {over:?}");
+    flip(cx);
+    assert!(frames(cx).0.angle_between(first) < 1e-6, "and back");
+    flip(cx);
+    settle(cx);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.accept_mate(w, cx))).unwrap();
+    settle(cx);
+    let turn = glam::DQuat::from_rotation_y(0.4) * glam::DQuat::from_rotation_z(0.7);
+    cx.update(|cx| {
+        view.update(cx, |v, cx| {
+            let id = instance(v, "Part 2 <1>", cx);
+            let centre = v.result.mates.last().unwrap().frame_b.unwrap().origin;
+            v.edit("Drag", cx, |asm| {
+                let p = &mut asm.instances.iter_mut().find(|i| i.id == id).unwrap().placement;
+                p.rotation = (turn * glam::DQuat::from_array(p.rotation)).to_array();
+                p.translation = (centre + turn * (glam::DVec3::from(p.translation) - centre)).to_array();
+            });
+        });
+    });
+    let turned = frames(cx).0;
+    assert!(turned.angle_between(over) > 0.5, "a Ball leaves the turn free");
+    cx.update_window(window, |_, w, cx| {
+        view.update(cx, |v, cx| {
+            let id = v.assembly(cx).unwrap().mates.last().unwrap().id;
+            v.edit_mate(id, w, cx);
+        })
+    })
+    .unwrap();
+    assert!(frames(cx).0.angle_between(turned) < 1e-6, "Edit alone moves nothing");
+    cx.update(|cx| view.read(cx).mate.as_ref().unwrap().dialog.clone()).update(cx, |d, cx| d.tick_limits(cx));
+    assert!(frames(cx).0.angle_between(over) < 1e-6, "back in line, still turned over");
+}
+
 /// Live hinge-drag-anchor-1130 and rev-drag-1127 (ASM-DRAG-REVOLUTE-ANGLE): a part left only turning about a Revolute
 /// is held where the pointer's ray crosses the screen-parallel plane through the part's centre, pressed off its centre
 /// too, and follows the pointer in the view plane; a free part keeps the view plane.

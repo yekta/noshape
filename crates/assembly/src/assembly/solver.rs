@@ -417,6 +417,9 @@ fn log_rot(q: DQuat) -> DVec3 {
     v / s * angle
 }
 
+/// [`SolverMate::hold`]'s index for a Ball's whole turn: its connectors' axes held in line.
+pub const BALL_TURN: usize = 4;
+
 /// Free values of a mate (rotation about Z, translations) as currently posed:
 /// live's sense, the first connector relative to the second, so `relative`
 /// (the second seen from the first) negated (oracle_asm S1: B's bottom 15 mm
@@ -790,6 +793,11 @@ fn term_residuals(p: &Problem, poses: &[Frame], t: Term, out: &mut Vec<f64>) {
             if !m.hold.is_empty() {
                 let v = mate_values(poses, m);
                 for (i, target) in &m.hold {
+                    if *i == BALL_TURN {
+                        let e = log_rot(relative(poses, m).rotation);
+                        out.extend_from_slice(&[e.x, e.y, e.z]);
+                        continue;
+                    }
                     out.push(if *i == 0 { wrap_angle(v[0] - target) } else { v[(*i).min(3)] - target });
                 }
             }
