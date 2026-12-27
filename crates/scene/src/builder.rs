@@ -8,6 +8,7 @@
 //! overlays are rebuilt on demand.
 
 use crate::palette as theme;
+use crate::sketch_split::{SplitSketch, SplitView};
 use crate::view_look;
 use glam::DVec3;
 use noshape_model::display::{BodyKind, PlaneDisplay, SharedMesh, SketchEntityState, StudioDisplay};
@@ -609,6 +610,8 @@ pub struct SceneOptions {
     pub show_origin: bool,
     /// Sketch being edited (drawn with constraint-state colors, others dimmed).
     pub editing_sketch: Option<FeatureId>,
+    /// The view sketches are drawn for (its camera, its size in px): their curves are split as finely as it shows.
+    pub sketch_view: Option<(noshape_render::Camera, glam::DVec2)>,
     /// Its geometry being dragged: its regions unfilled (live fc-1120 (2), back on release).
     pub sketch_dragging: bool,
     /// Sketches drawn through the parts as an edited one looks (constraint-state colours, its points): a double-clicked
@@ -742,6 +745,9 @@ pub enum DisplayMode {
     Translucent,
 }
 
+/// Highlighted regions by sketch and key, each split for a view.
+type SplitRegions = HashMap<(FeatureId, Vec<u32>), (SplitView, noshape_model::display::SketchRegionDisplay)>;
+
 pub struct BuiltScene {
     pub scene: Scene,
     pub picks: PickMap,
@@ -754,9 +760,32 @@ pub struct BuiltScene {
     pub consumed_from: u32,
     /// The Origin glyph's instances (its pickable copy and its on-top one).
     pub origin_glyphs: Vec<usize>,
+    /// The views the drawn sketches' curves are split for.
+    pub sketch_views: Vec<SplitView>,
+    /// Highlighted regions as last split for the view.
+    regions: std::sync::Mutex<SplitRegions>,
 }
 
 impl BuiltScene {
+    /// A region to highlight as finely as the view shows it, once for each step of the zoom.
+    fn region<'a>(&self, sk: &noshape_model::display::SketchDisplay, r: &'a noshape_model::display::SketchRegionDisplay, view: Option<(noshape_render::Camera, glam::DVec2)>) -> std::borrow::Cow<'a, noshape_model::display::SketchRegionDisplay> {
+        use std::borrow::Cow;
+        let Some((camera, size)) = view else { return Cow::Borrowed(r) };
+        let mut kept = self.regions.lock().unwrap_or_else(|e| e.into_inner());
+        let key = (sk.feature, r.key.clone());
+        if let Some((_, split)) = kept.get(&key).filter(|(v, _)| v.serves(&camera, size)) {
+            return Cow::Owned(split.clone());
+        }
+        let Some((view, split)) = SplitView::region(sk, r, &camera, size) else { return Cow::Borrowed(r) };
+        kept.insert(key, (view, split.clone()));
+        Cow::Owned(split)
+    }
+
+    /// Whether a drawn sketch's curves are split too coarsely for this view: to be built again.
+    pub fn sketches_too_coarse(&self, camera: &noshape_render::Camera, size: glam::DVec2) -> bool {
+        self.sketch_views.iter().any(|v| !v.serves(camera, size))
+    }
+
     /// Whether `r` is drawn here only as a consumed edge's pick (or not at all).
     pub fn consumed(&self, r: &Reference) -> bool {
         self.picks.ids_for(r).iter().all(|&id| id >= self.consumed_from)
@@ -775,6 +804,7 @@ pub fn build(display: &StudioDisplay, opts: &SceneOptions, cache: &mut GpuCache,
     // interference red where two parts overlap, as an assembly's (the earlier capture saw no overlap).
     let mut scene = Scene { section_interference: true, no_occlusion: matches!(opts.display_mode, DisplayMode::HiddenLine | DisplayMode::Translucent), no_ground_shadow: opts.editing_sketch.is_some(), ..Default::default() };
     let mut picks = PickMap::default();
+    let mut sketch_views = Vec::new();
 
     // ---------------------------------------------------------------- bodies
     cache.bodies.retain(|_, (w, _)| w.strong_count() > 0);
@@ -1180,6 +1210,9 @@ pub fn build(display: &StudioDisplay, opts: &SceneOptions, cache: &mut GpuCache,
             if !opts.show_sketches && !editing {
                 continue;
             }
+            let split = SplitSketch::of(sk, opts.sketch_view, !opts.sketch_dragging);
+            sketch_views.extend(split.view());
+            let sk = split.sketch();
             let mut lines = LineData::default();
             for c in &sk.curves {
                 // A spline's handle arm: only while the sketch is edited (live: the white handles show then).
@@ -1393,7 +1426,7 @@ pub fn build(display: &StudioDisplay, opts: &SceneOptions, cache: &mut GpuCache,
     }
     let static_instances = scene.instances.len();
     scene.states = vec![0; picks.len() + 1];
-    BuiltScene { scene, picks, static_instances, decals: decal_instances, consumed_from: u32::MAX, origin_glyphs }
+    BuiltScene { scene, picks, static_instances, decals: decal_instances, consumed_from: u32::MAX, origin_glyphs, sketch_views, regions: Default::default() }
 }
 
 /// While a dialog previews: the edges of `base` (the model before the feature) the preview no longer has, as pick-only
@@ -1724,11 +1757,13 @@ pub struct Highlighting<'a> {
     /// The hovered vertex is under a mate connector field's white corner mark: its disc depth-tested, the mark over its
     /// middle (live mc-infer-1122 ps-corner), as the assembly's `hover_vertex_open`.
     pub vertex_marked: bool,
+    /// [`SceneOptions::sketch_view`], for the highlighted regions.
+    pub sketch_view: Option<(noshape_render::Camera, glam::DVec2)>,
 }
 
 #[allow(clippy::too_many_arguments)]
 pub fn with_highlights(built: &BuiltScene, display: &StudioDisplay, selection: &[Reference], hover: Option<&Reference>, accent: &[Reference], extra: Vec<Instance>, mode: Highlighting, up: &Uploader) -> Scene {
-    let Highlighting { errors, dialog, untinted_parts, untinted_faces, regions_outlined, curves_hovered, faces_hovered, hovered_too, editing_sketch, vertex_marked } = mode;
+    let Highlighting { errors, dialog, untinted_parts, untinted_faces, regions_outlined, curves_hovered, faces_hovered, hovered_too, editing_sketch, vertex_marked, sketch_view } = mode;
     let _t = noshape_render::perf::scope("s.with_highlights");
     let mut scene = Scene { instances: built.scene.instances[..built.static_instances].to_vec(), states: vec![0; built.picks.len() + 1], clip: built.scene.clip, clip_extra: built.scene.clip_extra.clone(), clip_selected: built.scene.clip_selected, clip_hovered: [false; 3], compare: built.scene.compare, preview_mix: built.scene.preview_mix, section_interference: built.scene.section_interference, hover_outline: false, hover_outline_rgb: None, body_outline: false, body_outline_rgb: None, no_occlusion: built.scene.no_occlusion, no_ground_shadow: built.scene.no_ground_shadow };
     let mut overlay_pts = PointData::default();
@@ -1757,6 +1792,8 @@ pub fn with_highlights(built: &BuiltScene, display: &StudioDisplay, selection: &
             && let Some(sk) = display.sketches.iter().find(|s| s.feature == *sketch)
             && let Some(reg) = sk.regions.iter().find(|g| &g.key == key)
         {
+            let split = built.region(sk, reg, sketch_view);
+            let reg = &*split;
             // Live (dialogs/extrude-02, 04): a hovered region shows only
             // its boundary in light orange; a selected one is filled
             // amber with an amber boundary.
@@ -1779,7 +1816,10 @@ pub fn with_highlights(built: &BuiltScene, display: &StudioDisplay, selection: &
                         Reference::SketchRegion { sketch: s2, key: k2 } if s2 == sketch && k2 != key => sk.regions.iter().find(|g| &g.key == k2),
                         _ => None,
                     })
-                    .flat_map(|g| region_outline(&g.positions, &g.indices))
+                    .flat_map(|g| {
+                        let g = built.region(sk, g, sketch_view);
+                        region_outline(&g.positions, &g.indices)
+                    })
                     .collect()
             } else {
                 Vec::new()
@@ -2805,7 +2845,7 @@ fn outline_corners(segs: &[([f32; 3], [f32; 3])], ends: &[glam::Vec3]) -> Vec<[f
 /// The boundary of a triangulated region: the triangle edges used once
 /// (vertices matched by position, so split meshes work too).
 fn region_outline(positions: &[[f32; 3]], indices: &[u32]) -> Vec<([f32; 3], [f32; 3])> {
-    let q = |p: &[f32; 3]| [(p[0] * 1e6).round() as i64, (p[1] * 1e6).round() as i64, (p[2] * 1e6).round() as i64];
+    let q = |p: &[f32; 3]| p.map(|x| (f64::from(x) * 1e9).round() as i64);
     // Edge (quantized ends) -> (uses, ends).
     let mut count: HashMap<EdgeKey, (u32, [f32; 3], [f32; 3])> = HashMap::new();
     for t in indices.as_chunks::<3>().0 {
@@ -2966,7 +3006,7 @@ mod connector_zoom_tests {
     /// plus the pick square's 5: 23 across), lying in the connector's plane.
     #[test]
     fn a_shown_sketchs_curves_win_the_tie_with_the_edges_they_lie_on() {
-        let c = |construction: bool, handle: bool| noshape_model::display::SketchCurveDisplay { entity: 1, points: Vec::new(), construction, external: false, state: noshape_model::display::SketchEntityState::Under, handle };
+        let c = |construction: bool, handle: bool| noshape_model::display::SketchCurveDisplay { entity: 1, points: Vec::new(), construction, external: false, state: noshape_model::display::SketchEntityState::Under, handle, curve: None };
         for (curve, what) in [(c(false, false), "a line"), (c(true, false), "a construction line")] {
             assert!(super::sketch_curve_style(&curve, false) & noshape_render::LineSegment::LIFTED != 0, "{what} of a shown sketch: lifted");
             assert!(super::sketch_curve_style(&curve, true) & noshape_render::LineSegment::LIFTED == 0, "{what} of the edited sketch: as before");
@@ -3088,7 +3128,7 @@ mod curve_end_tests {
     use noshape_model::display::{SketchCurveDisplay, SketchEntityState};
 
     fn curve(points: &[[f32; 3]]) -> SketchCurveDisplay {
-        SketchCurveDisplay { entity: 0, points: points.to_vec(), construction: false, external: false, state: SketchEntityState::Under, handle: false }
+        SketchCurveDisplay { entity: 0, points: points.to_vec(), construction: false, external: false, state: SketchEntityState::Under, handle: false, curve: None }
     }
 
     /// Live behaviours "psui exited sketch dots and fill" (11-22): a lone line's ends and a rectangle's corners are drawn
@@ -3125,7 +3165,7 @@ mod sketch_look_tests {
         // Live sketch-hover-over-d: an over-defined construction line stays black.
         assert_eq!(rgb(sketch_color(&g, SketchEntityState::Over, true, true, false)).0, 0x000000, "construction over-defined");
         assert_eq!((g.sketch_line_width, g.inactive_line_width), (2.0, 1.0), "(active, inactive) width");
-        let curve = |construction| SketchCurveDisplay { entity: 1, points: vec![], construction, external: false, state: SketchEntityState::Under, handle: false };
+        let curve = |construction| SketchCurveDisplay { entity: 1, points: vec![], construction, external: false, state: SketchEntityState::Under, handle: false, curve: None };
         assert_ne!(sketch_curve_style(&curve(true), true) & LineSegment::CONSTRUCTION, 0, "construction dash-dot");
         assert_eq!(sketch_curve_style(&curve(false), true) & LineSegment::CONSTRUCTION, 0, "a plain line solid");
     }

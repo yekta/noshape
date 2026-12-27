@@ -667,6 +667,40 @@ fn a_slow_sketch_drags_off_the_ui_thread(cx: &mut TestAppContext) {
     assert!((at - want).length() < 1e-9, "the point under the pointer: {at} vs {want}");
 }
 
+/// The view zoomed far into a circle, in its sketch and out of it: the scene is built again with it split for that view,
+/// off the UI thread. What picks measure to stays as it was.
+#[gpui::test]
+fn a_circle_zoomed_into_is_split_for_the_view(cx: &mut TestAppContext) {
+    let (window, view) = sketch_on_top(cx);
+    let circle = cx.update(|cx| view.update(cx, |v, cx| v.with_sketch(cx, |_, data| data.sketch.add_circle(DVec2::ZERO, 0.05)))).unwrap();
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.regen_sync(w, cx))).unwrap();
+    let points = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).display.sketches.iter().flat_map(|s| &s.curves).find(|c| c.entity == circle.0).unwrap().points.len());
+    let coarse = |cx: &mut TestAppContext| {
+        cx.update(|cx| {
+            let v = view.read(cx);
+            let (camera, size) = v.sketch_view(cx);
+            v.built.as_ref().unwrap().sketches_too_coarse(&camera, size)
+        })
+    };
+    let zoom = |cx: &mut TestAppContext, half: f64| {
+        let (lo, hi) = (glam::DVec3::new(0.05 - half, -half, 0.0), glam::DVec3::new(0.05 + half, half, 0.0));
+        let (viewport, before) = view.read_with(cx, |v, _| (v.viewport.clone(), v.built_seq));
+        viewport.update(cx, |vp, cx| vp.zoom_to_bounds(lo, hi, cx));
+        wait_until(cx, window, |cx| !view.read(cx).viewport.read(cx).animating());
+        wait_until(cx, window, |cx| view.read(cx).ui.split_task.is_none());
+        assert!(view.read_with(cx, |v, _| v.built_seq) > before && !coarse(cx), "{half} m: split for this view");
+    };
+    zoom(cx, 0.06);
+    let shown = points(cx);
+    zoom(cx, 1e-3);
+    zoom(cx, 1e-5);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| { let _ = v.finish_sketch(w, cx); })).unwrap();
+    wait_until(cx, window, |cx| view.read(cx).sketch.is_none() && !view.read(cx).ui_busy());
+    zoom(cx, 0.06);
+    zoom(cx, 1e-4);
+    assert_eq!(points(cx), shown);
+}
+
 /// A sketch on Top laid out as live's speed-1125 grid (qa/speed-1125 raw/ts1.b.js): `rects` rectangles 10 x 6 mm at a
 /// 15 mm pitch in `cols` columns, each with its 10 mm width; S50 adds a circle and a line. Open for edit, zoomed to
 /// live's 0.188 mm/px about the first rectangle; its lower left corner and width dimension.
