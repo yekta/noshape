@@ -1,9 +1,25 @@
-# design: current state (2026-12-27 18:05 UTC)
+# design: current state (2026-12-27 18:27 UTC)
 
 Rewritten 12-27; the history is in git (this file at `8d0499ae99`). Briefs: `/root/lead-scratch/design/prompt-common.txt`, `prompt-design.txt`; the plan is docs/DESIGN.md.
 I own `crates/theme`, `crates/ui`, `crates/gallery`, the guard, app-core's widgets, the screens' migration. look owns icons, view cube, the 3D view's look, empty pages, `preferences-ui` (I have it for the typed-in values), `ui/src/page.rs`, analysis panels, section, Isolate, title bar.
 
-## 12-27 18:05 (read first; wins over everything below)
+## 12-27 18:27 (read first; wins over everything below)
+Tip `f4ead53ddf` (local; spark, ymini, ymini2 synced). Syntax, guard, dups green; nothing after `d83130752a` is compiled yet (spark's app build waits in line).
+- `46977d06af`: the lead's review: one `noshape_ui::badge` (20 high, corner 4, `badge_gap` 8) for "Main", "beta", "In progress" and menu states
+  (`drawing_badge` is gone: `page_badge`); the notes panel's icon under its title (`start_panel_icon`; start-ui: tell look); `corner_title` over the
+  table corners. "Insert custom table of ... ..." keeps its space before the dots: live has it (drawing_props.rs:343).
+- `f4ead53ddf`: Workspace units and Reference manager beside the list, level with it (`page_dialog_place`, `page_dialog_room`), units' names and fields in
+  one line; Drawing properties: one column of names per tab and one right edge (`names`, `ends` in drawing_drawprops.rs), swatches centred; Inspection
+  item: height field whole ("0.0800" was cut), wider dialog; Geometric tolerance: texts 12 from the field's edge.
+- next-13: all pictures cut to the window (`give.py <folder> scene/NN=name` copies and cuts). Added, seen at 200 %: insert-view, datum, table, drawing.
+  Ten for the user = part-menu, custom-feature, linked-part-menu, system-check, insert-view, datum, table, drawing + drawing-view-menu and document-notes
+  RETAKEN with the new app (drw-aligned-section-edit/08, docs-notes-panel/02).
+- Retake also: doc-units-density/03, drw-dprops-centermark-mark-size/07 (and tabs 1 to 7 of Drawing properties), drw-inspection-edit/07,
+  drw-gtol-type-list/03, r-bom-props/06, drw-detail-edit/06, a drawing's "In progress" badges, Releases menu's states.
+- nv2 judged: s1, s2, s3 (s2's others fine). Left: s4..s7, then nv3. Seen in passing: Adjust linestyle's swatch ends 6 px before the fields' edge.
+- n13/scan.py over a whole folder takes over 2 minutes: name the scenes.
+
+## 12-27 18:05 (older)
 Tip `5bdad19d84` (local; spark, ymini, ymini2 synced; vibe2 not, and no tickets there). Syntax, guard, dups green. `d83130752a` compiled on spark
 (app of 18:01); the two commits after it are not compiled yet.
 - MBD icon: reviewed, the user has seen it, done.
