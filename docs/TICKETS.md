@@ -164,6 +164,20 @@ copy; the small `.fs` cases are synthetic and may be typed into live). "main" = 
   12-27 03:04): a loft of four spline sections with R8 corners, with and without an R4 top loop (bool-scratch/live-steps/sculpt-*.step). On
   the one with both, main stops after 1 s: OCCT throws on the offset of a surface with a kink and no other way is tried; not so on H's branch.
 - [ ] P2 **FILLET-LOOP-ROUND-CORNER (core)** (corrected by the reporter 12-27) goggles-1227/native. Corner / bottom radius: R4/R9: the bottom (live2 12-27 09:18, two runs: with the walls leaning 10 deg outwards live builds all four too: 4-9 138547.9382, 6-9 138099.4946, 4-4 140794.7026, 9-9 137088.7207 mm³, 18 faces, 36 edges each; ours is 2.46 and 44.08 mm³ short in 4-4 and 9-9. live/core/lean-corner-1227.)
+  CAUSE (bool 12-27): the part's 17 kept faces all join smoothly, but each got a slab of its own, with its own side faces along the shared
+  smooth edges. OCCT has to unite pairs of nearly coincident free-form sides, and one of the 100 touching pairs comes back empty after 79 s.
+  WAY (bool, crates/kernel/cpp/shell_smooth.cpp): the smoothly joined faces moved inward as one sheet (OCCT's simple offset of the open
+  shell, its faces made splines within 0.05 um), carried on past the openings along the kept faces' own surfaces, cut at the openings' planes
+  or faces, closed with the rims. Private part: 22,424.83 mm3, valid, 10.6 s in the driver; walls 2.000 mm within 0.2 um on made-up parts.
+  Sharp convex edges between smooth groups: one sheet per group, they run past each other and cut each other.
+  LIVE (12-27, live/bool/sculpt-1227): OK in all five cases. Ours inwards: 2 mm 27,373.38 (live 27,373.365), 1 mm 13,996.50 (13,996.640), sharp
+  top edge 2 mm 27,543.81 (27,544.347) mm3; the walls meet the opening within 0.00001 mm of live's.
+  Outwards (strips past sharp edges too, the rim on the opening's plane; before the slabs): 2 mm 29,901.74 (live 29,903.627) and 30,191.90
+  (30,192.167) mm3, every measured point of the round one 2.0000 mm from the part.
+  LEFT: the wall past the opening is a face of its own where live has one (43 faces against 35, 27 against 20, outwards 35 against 38);
+  sharp edges that aren't convex; outwards with curved or adjoining openings.
+  Tests a_smooth_wall_goes_on_past_curved_and_adjoining_openings, a_sculpted_parts_wall_goes_on_to_its_opening_as_live.
+- [ ] P2 **FILLET-LOOP-ROUND-CORNER (core)** (corrected by the reporter 12-27) goggles-1227/native. Corner / bottom radius: R4/R9: the bottom
   loop "Around the underside" fails (fillet_r9_round_r4.noshape). R5/R5, R6/R6, R6/R9, R9/R9, R12/R9: the bottom builds and "Around the top"
   fails, a variable fillet from 9.5 to 4 mm. R4/R4, R4/R6, R10/R9: all build. The pair to compare, only the corner differs:
   fillet_top_fails_corner_r9.noshape and fillet_top_works_corner_r10.noshape.
