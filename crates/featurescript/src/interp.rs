@@ -229,6 +229,8 @@ pub struct Interp {
     /// The regeneration's cancel (a newer edit made it stale, or the user's cancel): checked with the deadline.
     cancel: Option<Box<dyn Fn() -> bool + Send>>,
     silent: u32,
+    /// How many `try`s outside the std are running.
+    tried: u32,
     pub notices: Vec<Notice>,
     /// `print` / `println` output.
     pub output: String,
@@ -373,6 +375,7 @@ impl Interp {
             deadline: None,
             cancel: None,
             silent: 0,
+            tried: 0,
             notices: Vec::new(),
             output: String::new(),
             host: None,
@@ -406,6 +409,11 @@ impl Interp {
         if r.is_err() && self.stopped.is_none() && self.cancel.as_ref().is_some_and(|c| c()) {
             self.stopped = Some(Vec::new());
         }
+    }
+
+    /// Whether an error raised now is caught by the feature's own code (the std's trys pass it on).
+    pub fn caught(&self) -> bool {
+        self.tried > 0
     }
 
     fn cancelled(&mut self) -> R<()> {
@@ -1323,7 +1331,10 @@ impl Interp {
                 let depth = self.frames.len();
                 let base = self.base;
                 let (module, version) = (self.module.clone(), self.module_version);
+                let own = u32::from(!self.module.starts_with("onshape/std/"));
+                self.tried += own;
                 let r = self.exec_block(body);
+                self.tried -= own;
                 if *silent {
                     self.silent -= 1;
                 }
@@ -1595,7 +1606,10 @@ impl Interp {
                 }
                 let depth = self.frames.len();
                 let (base, module, version) = (self.base, self.module.clone(), self.module_version);
+                let own = u32::from(!self.module.starts_with("onshape/std/"));
+                self.tried += own;
                 let r = self.eval_in(x);
+                self.tried -= own;
                 if *silent {
                     self.silent -= 1;
                 }

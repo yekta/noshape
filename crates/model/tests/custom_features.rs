@@ -4962,6 +4962,28 @@ fn a_split_that_cuts_nothing_says_so() {
     assert_eq!(out, "SPLIT_FAILED\n1");
 }
 
+/// The user's goggles model (12-27): a sheet that ends inside the body leaves its slit when nothing catches the error (live
+/// fails there), and a second sheet that meets it takes the piece off.
+#[test]
+fn a_second_split_finishes_the_first_ones_slit() {
+    let out = split_cube("8", "12", r#"
+        opSplitPart(context, id + "s", { "targets" : b, "tool" : w, "keepTools" : true });
+        const status = getFeatureStatus(context, id + "s");
+        println(status.statusEnum ~ " " ~ status.statusType ~ " " ~ nb(context, b));
+        opPlane(context, id + "p", { "plane" : plane(vector(10, 0, 0) * millimeter, vector(1, 0, 0)), "width" : 100 * millimeter, "height" : 100 * millimeter });
+        opSplitPart(context, id + "t", { "targets" : b, "tool" : qCreatedBy(id + "p", EntityType.BODY), "keepTools" : true });
+        for (var piece in evaluateQuery(context, b))
+        {
+            println(round(evVolume(context, { "entities" : piece }) / millimeter ^ 3));
+        }"#);
+    let mut lines = out.lines();
+    assert_eq!(lines.next(), Some("SPLIT_FAILED INFO 1"));
+    let mut volumes: Vec<f64> = lines.map(|l| l.parse().unwrap()).collect();
+    volumes.sort_by(f64::total_cmp);
+    // the last piece keeps the rest of the slit, whose sides count a little in its volume
+    assert!(volumes.len() == 3 && volumes[..2] == [1600.0, 2400.0] && (volumes[2] - 4000.0).abs() < 40.0, "{volumes:?}");
+}
+
 /// Live (live2 12-27): without keepTools opSplitPart takes its tool away and leaves every piece, whichever was made first,
 /// over two targets too; of two tools only the first cuts, the second stays.
 #[test]
