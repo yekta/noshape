@@ -1049,6 +1049,7 @@ impl AssemblyView {
             .text_color(pal.text)
             // Origin of new Part Studio's pick: the row selected (live in-context-*).
             .when(origin_picked || self.ui.origin_selected, |d| d.bg(pal.accent_soft))
+            .when(!origin_picked && !self.ui.origin_selected && self.menu_on(&MenuRow::Origin), |d| d.bg(pal.row_hover))
             .when(!origin_picked && !self.ui.origin_selected, |d| d.hover(|d| d.bg(pal.row_hover)))
             .map(noshape_ui::list_item)
             .child(crate::ui::tree_icon("origin", self.ui.origin_hidden, cx))
@@ -1090,6 +1091,7 @@ impl AssemblyView {
                 let view = cx.entity();
                 let hidden = self.ui.origin_hidden;
                 move |menu, window, cx| {
+                    view.update(cx, |v, cx| v.hold_menu_row(MenuRow::Origin, cx));
                     let entries = vec![
                         behaviors::MenuEntry::Item {
                             label: "Create Part Studio in context…".into(),
@@ -1145,6 +1147,7 @@ impl AssemblyView {
             .map(pattern_row)
             .text_color(if c.suppressed || hidden { pal.text_faint } else if failed { pal.error } else { pal.text })
             .when(selected, |d| d.bg(pal.accent_soft))
+            .when(self.menu_on(&MenuRow::Mate(id)), |d| d.bg(pal.panel_hover))
             .hover(|d| d.bg(pal.panel_hover))
             .child(svg().path(icon_path("mate-connector-assembly")).size_3p5().text_color(if failed { pal.error } else { pal.text_muted }))
             .child(div().flex_1().truncate().child(crate::ui::user_text(c.name.clone())))
@@ -1198,6 +1201,7 @@ impl AssemblyView {
             }));
         let view = cx.entity();
         row.os_context_menu(move |menu, window, cx| {
+            view.update(cx, |v, cx| v.hold_menu_row(MenuRow::Mate(id), cx));
             let entries = view.read(cx).connector_menu(id, cx);
             fill_menu(menu, entries, view.clone(), window, cx)
         })
@@ -1298,6 +1302,7 @@ impl AssemblyView {
             .text_color(if suppressed { pal.text_faint } else if error.is_some() { pal.error } else { pal.text })
             .when(selected, |d| d.bg(pal.accent_soft))
             .when(related, crate::assembly_view::related_row)
+            .when(self.menu_on(&MenuRow::Mate(id)), |d| d.bg(pal.panel_hover))
             .hover(|d| d.bg(pal.panel_hover))
             .child(
                 div()
@@ -1347,6 +1352,7 @@ impl AssemblyView {
         let view = cx.entity();
         let row = row
             .os_context_menu(move |menu, window, cx| {
+                view.update(cx, |v, cx| v.hold_menu_row(MenuRow::Mate(id), cx));
                 let entries = view.read(cx).pattern_menu(id, cx);
                 fill_menu(menu, entries, view.clone(), window, cx)
             })
@@ -3302,6 +3308,7 @@ impl AssemblyView {
                         .border_color(if active && !noshape_ui::floating() { blue.into() } else { gpui_kit::transparent_black() })
                         // Live 819: the view in explode mode shows only blue text and the bar.
                         .when(if noshape_ui::floating() { row_sel || active } else { row_sel && !active }, |d| d.bg(pal.accent_soft))
+                        .when(!row_sel && !active && self.menu_on(&MenuRow::Exploded(i)), |d| d.bg(pal.row_hover))
                         .when(!row_sel && !active, |d| d.hover(|d| d.bg(pal.row_hover)))
                         .map(noshape_ui::list_item)
                         .child(
@@ -3345,7 +3352,8 @@ impl AssemblyView {
                         // starting position | Duplicate | Delete.
                         .os_context_menu({
                             let view = cx.entity();
-                            move |m, _, _| {
+                            move |m, _, cx| {
+                                view.update(cx, |v, cx| v.hold_menu_row(MenuRow::Exploded(i), cx));
                                 if !active {
                                     let (v0, v1, v2, v3, v4, n) = (view.clone(), view.clone(), view.clone(), view.clone(), view.clone(), name.clone());
                                     return m
@@ -3445,6 +3453,7 @@ impl AssemblyView {
                             .child(label.clone())
                             .into_any_element(),
                     };
+                    let lit = ids.clone();
                     steps = steps.child(
                         h_flex()
                             .id(SharedString::from(format!("ex-step-{i}-{k}")))
@@ -3452,6 +3461,7 @@ impl AssemblyView {
                             .h(px(crate::ui::row_h()))
                             .pl(px(5. + 20. + 15.))
                             .when(step_sel, |d| d.bg(pal.accent_soft))
+                            .when(!step_sel && matches!(&self.ui.menu_row, Some(MenuRow::ExplodeStep(a, b, _)) if (*a, *b) == (i, k)), |d| d.bg(pal.row_hover))
                             .when(!step_sel, |d| d.hover(|d| d.bg(pal.row_hover)))
                             .map(noshape_ui::list_item)
                             .tooltip(crate::ui::tooltip(label.clone()))
@@ -3484,8 +3494,9 @@ impl AssemblyView {
                             }))
                             // Live 815: Edit… | Rename | ⊗ Delete.
                             .os_context_menu({
-                                let view = cx.entity();
-                                move |m, _, _| {
+                                let (view, lit) = (cx.entity(), lit.clone());
+                                move |m, _, cx| {
+                                    view.update(cx, |v, cx| v.hold_menu_row(MenuRow::ExplodeStep(i, k, lit.clone()), cx));
                                     let (v1, v2, v3, n) = (view.clone(), view.clone(), view.clone(), step_name.clone());
                                     m.item(crate::os_menu::OsMenuItem::new("Edit…").on_click(move |_, window, cx| {
                                         v1.update(cx, |this, cx| {
