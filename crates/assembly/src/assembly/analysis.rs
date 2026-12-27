@@ -93,19 +93,15 @@ pub fn instance_interferences(result: &AssemblyResult, instances: &[InstanceId],
             }
         }
     }
-    let checked = crate::interference::interferences(&kernel);
+    let checked = crate::interference::interferences_where(&kernel, |a, b| occ[at[a]].path != occ[at[b]].path);
     let paths = |a: usize, b: usize| (occ[at[a]].path.clone(), occ[at[b]].path.clone());
     for overlap in checked.overlaps {
         let (a, b) = paths(overlap.a, overlap.b);
-        if a != b {
-            out.overlaps.push(InstanceInterference { a, b, overlap });
-        }
+        out.overlaps.push(InstanceInterference { a, b, overlap });
     }
     for n in checked.not_computed {
         let (a, b) = paths(n.a, n.b);
-        if a != b {
-            out.not_computed.push(NotComputed { a, b, reason: n.reason });
-        }
+        out.not_computed.push(NotComputed { a, b, reason: n.reason });
     }
     out
 }

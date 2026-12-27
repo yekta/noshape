@@ -36,14 +36,19 @@ pub struct Checked {
 
 /// Every pair of `shapes` whose solids overlap by more than a sliver, and every pair that can't be told.
 pub fn interferences(shapes: &[Shape]) -> Checked {
-    interferences_by(shapes, |a, b| noshape_kernel::common_sure(a, b).map(|c| c.shape))
+    interferences_where(shapes, |_, _| true)
 }
 
-fn interferences_by(shapes: &[Shape], common: impl Fn(&Shape, &Shape) -> noshape_kernel::Result<Shape>) -> Checked {
+/// The same for the pairs `wanted` takes.
+pub fn interferences_where(shapes: &[Shape], wanted: impl Fn(usize, usize) -> bool) -> Checked {
+    interferences_by(shapes, wanted, |a, b| noshape_kernel::common_sure(a, b).map(|c| c.shape))
+}
+
+fn interferences_by(shapes: &[Shape], wanted: impl Fn(usize, usize) -> bool, common: impl Fn(&Shape, &Shape) -> noshape_kernel::Result<Shape>) -> Checked {
     let mut out = Checked::default();
     let boxes: Vec<_> = shapes.iter().map(|s| s.bounding_box(false)).collect();
     for a in 0..shapes.len() {
-        for b in a + 1..shapes.len() {
+        for b in (a + 1..shapes.len()).filter(|&b| wanted(a, b)) {
             out.pairs += 1;
             match overlap(shapes, &boxes, (a, b), &common) {
                 Ok(found) => out.overlaps.extend(found),
@@ -114,7 +119,7 @@ mod tests {
         let b = |lo: f64, hi: f64| noshape_kernel::make_box_corners(DVec3::splat(lo), DVec3::splat(hi)).unwrap();
         let shapes = [b(0.0, 2.0), b(1.0, 3.0), b(1.5, 4.0), b(10.0, 11.0)];
         let volume = |s: &Shape| noshape_kernel::mass_properties(s).unwrap().mass;
-        let checked = interferences_by(&shapes, |x, y| {
+        let checked = interferences_by(&shapes, |_, _| true, |x, y| {
             if volume(x) == volume(&shapes[0]) && volume(y) == volume(&shapes[1]) {
                 return Err(noshape_kernel::KernelError::OperationFailed("no common".into()));
             }
@@ -122,6 +127,20 @@ mod tests {
         });
         let failed: Vec<_> = checked.not_computed.iter().map(|n| (n.a, n.b, n.reason.as_str())).collect();
         assert_eq!((checked.pairs, failed), (6, vec![(0, 1, "operation failed: no common")]));
+        assert_eq!(checked.overlaps.iter().map(|i| (i.a, i.b)).collect::<Vec<_>>(), [(0, 2), (1, 2)]);
+    }
+
+    /// Only the pairs asked for are computed: an unwanted one costs no common and is in no list.
+    #[test]
+    fn only_the_wanted_pairs_are_computed() {
+        let b = |lo: f64, hi: f64| noshape_kernel::make_box_corners(DVec3::splat(lo), DVec3::splat(hi)).unwrap();
+        let shapes = [b(0.0, 2.0), b(1.0, 3.0), b(1.5, 4.0)];
+        let commons = std::cell::Cell::new(0);
+        let checked = interferences_by(&shapes, |a, b| (a, b) != (0, 1), |x, y| {
+            commons.set(commons.get() + 1);
+            noshape_kernel::common(x, y).map(|c| c.shape)
+        });
+        assert_eq!((checked.pairs, commons.get(), checked.not_computed.len()), (2, 2, 0));
         assert_eq!(checked.overlaps.iter().map(|i| (i.a, i.b)).collect::<Vec<_>>(), [(0, 2), (1, 2)]);
     }
 
