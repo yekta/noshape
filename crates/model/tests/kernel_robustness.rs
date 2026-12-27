@@ -5488,3 +5488,40 @@ fn edges_run_as_lives_do() {
     let revolved = against.iter().filter(|(tag, _)| *tag == "d").count();
     assert!(slot <= 4 && revolved <= 2 && against.len() == slot + revolved, "{against:?}");
 }
+
+/// Live core/round-corner-1227: a box 80 x 50 x 30 mm with upright corners R, then its whole top outline, one variable
+/// fillet of 9.5 mm at the front side's four points and 4 mm at the back's: what it takes off. (Ours took 9.5 mm all the
+/// way round and said Ok.)
+#[test]
+fn a_variable_fillet_round_a_closed_outline_keeps_every_radius() {
+    let mut bad = Vec::new();
+    for (corner, live) in [(4.0, 2685.6), (5.0, 2673.282), (6.0, 2658.356), (9.0, 2599.748), (10.0, 2579.918), (12.0, 2547.41)] {
+        let mut t = T::new();
+        t.block(80.0, 50.0, 30.0);
+        let upright = t.edges_where(|i| (i.start.z - i.end.z).abs() > 0.029);
+        assert_eq!(upright.len(), 4);
+        t.add("fillet", &[("entities", q(upright)), ("radius", e(&format!("{corner} mm")))]);
+        let r = t.regen();
+        let (before, body) = (volume(&r), &r.context.bodies[0]);
+        let rows: Vec<_> = body.shape.vertices().iter().enumerate().filter_map(|(i, v)| v.vertex_point().ok().map(|p| (i, p))).filter(|(_, p)| (p.z - 0.03).abs() < 1e-9)
+            .map(|(i, p)| {
+                let mut row = noshape_model::params::ParamValues::default();
+                row.set("vertex", q(vec![Reference::Vertex((*body.vertices[i]).clone())]));
+                row.set("vertexRadius", e(if p.y < 0.025 { "9.5 mm" } else { "4 mm" }));
+                row
+            })
+            .collect();
+        assert_eq!(rows.len(), 8);
+        let front = t.edges_where(|i| i.start.y.abs() < 1e-9 && i.end.y.abs() < 1e-9 && (i.start.z - 0.03).abs() < 1e-9 && (i.end.z - 0.03).abs() < 1e-9);
+        assert_eq!(front.len(), 1);
+        let f = t.add("fillet", &[("entities", q(front)), ("tangentPropagation", ParamValue::Bool(true)), ("radius", e("9.5 mm")), ("isVariable", ParamValue::Bool(true)), ("vertexSettings", ParamValue::Array(rows))]);
+        let r = t.regen();
+        let state = r.display.features.iter().find(|s| s.id == f).expect("feature state");
+        let (off, shape) = (before - volume(&r), &r.context.bodies[0].shape);
+        println!("R{corner}: {:?} {:?} takes off {off:.4}, live {live}, {} faces", state.status, state.message, shape.count(noshape_kernel::ShapeType::Face));
+        if state.status != FeatureStatus::Ok || !shape.is_valid() || (off - live).abs() > 1.0 {
+            bad.push(format!("R{corner}: {:?} {off:.3}, live {live}", state.status));
+        }
+    }
+    assert!(bad.is_empty(), "{}", bad.join("\n"));
+}

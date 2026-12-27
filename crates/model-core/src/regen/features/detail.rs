@@ -1873,7 +1873,7 @@ pub(super) fn law_hermite(ends: (f64, f64), points: &mut Vec<(f64, f64)>, smooth
     } else if !smooth {
         for i in 1..n - 1 {
             let (a, b) = (chord[i - 1], chord[i]);
-            slope[i] = if a * b <= 0.0 { 0.0 } else if a.abs() < b.abs() { a } else { b };
+            slope[i] = slope_between(a, b);
         }
         // At an end: the chord's slope, or 1.5 times it next to a peak or dip
         // (Onshape G6/G11: the boundary is a cubic Bézier per span).
@@ -1885,6 +1885,20 @@ pub(super) fn law_hermite(ends: (f64, f64), points: &mut Vec<(f64, f64)>, smooth
 }
 
 
+
+/// A C1 law's slope at a point between two chords.
+fn slope_between(a: f64, b: f64) -> f64 {
+    if a * b <= 0.0 { 0.0 } else if a.abs() < b.abs() { a } else { b }
+}
+
+/// The law of a closed run: its first point is one between its last chord and its first.
+fn close_law((knots, slope): &mut super::blend_section::RadiusLaw) {
+    let chord = |i: usize| (knots[i + 1].1 - knots[i].1) / (knots[i + 1].0 - knots[i].0);
+    let last = knots.len() - 1;
+    let at = slope_between(chord(last - 1), chord(0));
+    slope[0] = at;
+    slope[last] = at;
+}
 
 /// The edge's normalized parameter (0 at its start) at `p` when `p` lies on it (within 1e-6 of its length).
 fn param_on_edge(edge: &k::Shape, info: &k::EdgeInfo, p: glam::DVec3) -> Option<f64> {
@@ -2075,8 +2089,7 @@ fn variable_fillet(ev: &mut EvalCtx, radius: f64) -> FResult<bool> {
         let mut singles: Vec<usize> = Vec::new();
         let mut multi: Vec<Vec<super::blend_section::RunEdge>> = Vec::new();
         for run in runs {
-            let closed = run.len() > 1 && (run[0].1 - run[run.len() - 1].2).length() < 1e-9;
-            if run.len() > 1 && !closed {
+            if run.len() > 1 {
                 multi.push(run);
             } else {
                 singles.extend(run.iter().map(|r| r.0));
@@ -2119,7 +2132,11 @@ fn variable_fillet(ev: &mut EvalCtx, radius: f64) -> FResult<bool> {
                 spans.push((at / total, (at + len) / total));
                 at += len;
             }
-            let law = law_hermite((radius_at(run[0].1), radius_at(run[run.len() - 1].2)), &mut points, smooth);
+            let mut law = law_hermite((radius_at(run[0].1), radius_at(run[run.len() - 1].2)), &mut points, smooth);
+            // Round a closed run (a box's top) the law goes on over its first point.
+            if !smooth && (run[0].1 - run[run.len() - 1].2).length() < 1e-9 {
+                close_law(&mut law);
+            }
             let knots = &law.0;
             let eval = |u: f64| hermite_at(&law, u);
             let mut laws_of_run = Vec::new();
