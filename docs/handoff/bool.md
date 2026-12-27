@@ -2,45 +2,43 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, rust_boolean.cpp, boolean.cpp's unify), the Shell builder (shell.cpp,
 shell_sheets.cpp, shell_smooth.cpp), Thicken, the speed of Booleans, Shell and Split. Rulings: docs/DECISIONS.md.
-History, and the long state up to 12-27 18:18: docs/handoff/archive/bool.md (grep it by ticket name). Updated 12-27 21:23 UTC.
+History, and the long state up to 12-27 18:18: docs/handoff/archive/bool.md (grep it by ticket name). Updated 12-27 22:42 UTC.
 Paths c2/… are in /root/bool-scratch; bool-keep on the Macs is ~/noshape-host/bool-keep; g1225 is vibe2 ~/tmp/bool/g1225.
 
-## RESUME HERE (12-27 22:14 UTC)
-0. FIRST WHEN IT COMES: THE GATE OF CORE'S SPEED FIX (0.4.119 waits for it). The commit will be core's f2d7607814 (origin/parked/
-   core-foot-cheap) PLUS A TEST CHANGE, so a new id: BUILD AND START ONLY WHEN CORE CONFIRMS THE FULL ID (lead, 21:52). b781b5a9f7
-   and older are dropped. VERDICT TO THE LEAD BY 03:30; anything worse at once.
-   - COMPARE WITH f3a10e43c0 (vibe2 g1225/trim/cli-base, has the bounds' trace). The run also covers 3c75834c46, 7e07346bb6 and skasm's
-     chamfer and sheet metal changes since. A difference: say which of the three it comes from.
-   - START: `systemd-run --unit=bool-trimfix -E HOME=/root -E PATH=$PATH bash -c "bash /root/bool-scratch/c2/gate/trim/fix.sh <sha> >
-     /root/bool-scratch/c2/gate/trim/fix.out 2>&1"`. Builds in vibe2 ~/agents/bool-lpar, the folder cli-doubt is built in too: only
-     after "BUILT doubt" in c2/doubt/v2.out, or stop unit bool-doubtv5 and its remote cargo first. One traced build, used for the times
-     too (lead). Then group 1 Shell picks, group 2 Fillet picks + bounds, dock, times. About 1 h 40, an estimate; never run yet.
-     group.sh starts its parts one by one, the next only at 9 GB free (lead).
-   - It needs main's records (kept-*.json) from unit bool-trimbase ("BASE END" in trim/base.out), whose tickets wait behind the picks.
-     When the fix comes before the picks end: stop bool-pk6 and its remote run, let the base run, then the fix.
+## RESUME HERE (12-27 22:42 UTC)
+0. FIRST: THE GATE OF CORE'S SPEED FIX (0.4.119 waits for it). 7915d0c8ed IS NOT FINAL (core and the lead, 22:37: pulley02-maxwell
+   Fillet 1, a round ending exactly on a sharp rim, 66 -> 134 ms). CORE SENDS THE NEW FULL ID ABOUT 23:05; one function will differ.
+   VERDICT TO CORE AND THE LEAD, both directly, BY 03:30; anything worse at once.
+   - NOW RUNNING, leave it: main's side, unit bool-trimbase (vibe2, group.sh base 1 since 22:34, then base 2; trim/base.out "BASE
+     END"), and the BUILD of 7915d0c8ed (unit bool-trimfix2, trim/fix.out), which keeps the folder warm; core copies that program
+     by itself and times 403 and 405 with it. Its runs DON'T start: they wait for the file c2/gate/trim/go, which isn't there.
+   - ON THE NEW ID: once "BUILT fix" is in trim/fix.out, `systemctl stop bool-trimfix2`; check that only blend_section.rs and tests
+     differ from 7915d0c8ed; `touch /root/bool-scratch/c2/gate/trim/go`; `systemd-run --unit=bool-trimfix3 -E HOME=/root -E PATH=$PATH
+     bash -c "bash /root/bool-scratch/c2/gate/trim/fix.sh <id> > /root/bool-scratch/c2/gate/trim/fix.out 2>&1"`. It builds, waits for
+     "BASE END" and go, then group 1 Shell picks, group 2 Fillet picks + bounds, dock, times ("FIX END"). About 1 h 40, an estimate.
+   - WHEN ITS RUNS START, TELL THE LEAD: it holds back the land queue's new checks. group.sh starts a part only at 9 GB free.
+   - BEFORE COMPARING: vibe2 fell to 2.2 GB free at 22:26 and 3.6 GB at 22:37, so look in main's records (trim/kept-*.json,
+     base-*.out) for picks ended by a signal (-15, -9) and take those again, else a disturbed pick counts as main's result.
+   - COMPARE WITH f3a10e43c0 (g1225/trim/cli-base, traced like the fix's). The run also covers 3c75834c46, 7e07346bb6, the rest of
+     core's fillet work (on main as f14683a1) and skasm's chamfer and sheet metal changes. A difference: say which it comes from.
    - VERDICT MUST GIVE: 403 and 405 for 0.4.118, main and the fix, and every other feature over 0.1 s slower.
-   - Numbers from core for b781b5a9f7 (not the final code): 403 59 -> 58 ms, 405 467 -> 512 ms. 7e07346bb6 has 405 at 782 against 425:
-     core timed a program with the same fillet files, so mine is not built any more.
+   - Numbers from core for b781b5a9f7 (not the final code): 403 59 -> 58 ms, 405 467 -> 512 ms.
+   - Withdrawn at 22:17 as the gate doesn't need them: bool-pv (the stack's picks) and bool-gouts (bool-outside's gate part). They
+     had been waiting for bool-g55c. g1225/kbin-b-outs is built from mixed sources: never use it.
    - 0055's gate part (unit bool-g55c, c2/o55/gate/hold2.sh) is WITHDRAWN for this fix: queue it again after the gate.
 1. CORE'S GATE IS GREEN (told core and the lead 21:06; accepted): f3a10e43c0 against main f087fd214a. core lands it as 7e07346bb6.
    - Picks: 12 WORSE, all Error in v0.4.111 too; the -9 was pickmatrix.py's own 120 s limit. Again on main and branch in turn, by
      processor time (c2/gate/pk4: pkrun.py, out1.txt, out2.txt, reader cmp.py): the same error on both, no real difference in time
      or memory. The 7 old Oks the run never reached: same bodies (ok.txt). Bounds: 231 documents, 924 runs, 8,238 statuses, 0 differ.
-   - PICKS AT 22:14: 262 of about 404 lines (202 picks, two versions), running. TELL THE LEAD AT 22:30 HOW FAR THEY ARE. Nothing
-     worse so far in the first 63 lines. A PICK THAT RAN THROUGH A MEMORY PAUSE DOESN'T COUNT (21:46:04 to 21:48:38, 21:54:59 to
-     21:55:08): cmp.py lists them as THROUGH A PAUSE; repeat them at the end, one lane: a list in g1225/pk4-re.list, OUT=$PWD/pk4-re.out
-     python3 pkslot.py 240 1 pk4-re.list main=$PWD/cli-b-coreg new=$PWD/cli-n-coreg. Two repeated already, alike on both:
-     draft-pool-hang-2133 -30.4021 out 1 mm (Ok; Error in the pause) and linear-rail -100.0 0.0036 out 1 mm (Error on both).
-     Read: scp vibe2 g1225/pk4-all.out to c2/gate/pk4/part.out, python3 cmp.py part.out.
-   - STILL OWED, to the lead by 04:30: one slot ticket on vibe2, pid 711725, behind qa's speed check (until about 21:44): the 25
-     picks that differ from v0.4.111 and the 177 it has no result for, main and branch in turn. Unit bool-pk6; vibe2
-     g1225/pkslot.sh, results g1225/pk4-all.out (it goes on where that ends; queue the script again if it stops). When
-     c2/gate/pk4/slot.out says "SLOT END": copy pk4-all.out here, `python3 c2/gate/pk4/cmp.py <file>`: DIFF, SLOWER, MEM and ONLY
-     lines are what counts. An Ok that becomes an Error, or another body: the lead takes the change out again. 8 pairs done: same.
-   - POINTS PART, before the next gate (lead): it judged NOTHING. Cause: its test bool_replay::recorded_results_looked_over isn't in
-     the binaries, and points.py doesn't split joined corpus names ("bool-corpus,corpus2"). Wanted: with no changed body it says "no
-     body changed, nothing to judge" and how many it compared; if it compared nothing it FAILS.
-   - Worktree bool-coreg now holds branch bool-doubt (item 5). Its vibe2 files (cli-b-coreg, cli-n-coreg) go after the 202 picks.
+   - THE 202 PICKS (main before core's gate, cli-b-coreg, against f3a10e43c0, cli-n-coreg): 185 have run on both, no Ok became an
+     Error. I ended the run at 22:26 for memory. The ones a pause fell into and the 17 left run after the gate by themselves: unit
+     bool-pklate (waits for "FIX END"; g1225/pklate.sh -> pk4-re.out, pk4-all.out; c2/gate/pk4/late.out "LATE END"). Read: copy the file
+     to c2/gate/pk4/part.out, `python3 cmp.py part.out`: DIFF, SLOWER, MEM and ONLY count.
+   - MAYBE WORSE, in work: c2-extension-spring, Shell 1 mm outwards, same error on both, but CPU and peak in one run: (-0.728 0 2)
+     38 -> 97 s, 1.2 -> 2.4 GB; (-0.7919 0.5 2.5) 31 -> 56 s, 1.1 -> 1.7 GB; (10.8019 0 1.8298) 55 -> 178 s, 1.8 -> 5.4 GB;
+     (11.8332 0 4.7423) 143 -> 134 s. Unit bool-pkre runs all four three times, one at a time (g1225/pk4-sp1..3.out; c2/gate/pk4/re.out
+     "RE END"). If it is real (lead): name the commit (first guess: the work counted on every thread, 13eaf8c74a) and send the case
+     with both numbers to core BEFORE 03:30; the lead then decides.
 2. SLIT EDGES: LANDED 21:37 as d04b2456 (7630ca5235). Now picks7's comparison against main as it is, save the tables, then the spark clean-up. picks6 clean. picks7 through: all 16 fail on main and slit alike,
    at most 15 % more CPU and 4 % more memory (told the lead; table c2/slit/pk/big7-final.jsonl, reader cmp7.sh). None over
    20 GB. Once LANDED: save the tables, then delete spark ~/agents/bool-slitp and my picks output folders there (lead), but
@@ -50,8 +48,8 @@ Paths c2/… are in /root/bool-scratch; bool-keep on the Macs is ~/noshape-host/
    stays solid). draft-pool-hang 2133 and b184: the right body isn't exported yet (c2/cl/bod/body.py took a 13-face body;
    the wanted one has 39 faces, 22,634.76 and 22,869.87 mm3). Linear rail (-70 0 4.675) 1 mm: c2/slit/wn's body misses 2
    of 327 points, near face 24's rim at z = 3; not judged. Fix the screws (right or an error), then the next release.
-4. (22:11: the Mac run of 6b9c6d4065 didn't compile: crates/kernel/tests/shell.rs:1286 compares last_shell_path(), a String, inside a
-   tuple with "quadrics": write "quadrics".to_string() or compare it alone; do it on bool-stack4, then run again.)
+4. (22:21: shell.rs:1286 fixed: 1439e5e62f = parked/bool-stack3, 6b9c6d4065 with that one line changed. Its kernel and brep tests are
+   queued on ymini: unit bool-stk2, c2/stk/mac.out "STK END". bool-stack4 still sits on 6b9c6d4065: rebase it.)
    STACK, next release: the cone fixes are finished, local branch bool-stack4 = 275d96991e on 6b9c6d4065 (not pushed).
    - Compared: made-up, kept and private Shells, in and out: only cone-ring and cone-side change (both right by points) and
      two private bodies lose two edges at the same volume. Runs left alone, ended (c2/cl/left.out): 13655d43da6b7386 the same
@@ -71,9 +69,13 @@ Paths c2/… are in /root/bool-scratch; bool-keep on the Macs is ~/noshape-host/
      cli-fillet-segv Part 1 with Parts 3, 4, 13, 14, 15; cli-draft-hang Part 2 with Part 3 (c2/doubt/out-mac.jsonl, reader named.py).
    - THE NEWLY NAMED PAIRS ARE RIGHT TO BE NAMED: by 4,000 points each the five of cli-fillet-segv share about 540 to 670 mm3 that
      Interference left out until now. The sixth (cli-draft-hang, record f8fef91e in c2/doubt/rec): see the state file's last lines.
-   - STILL OPEN: the goggles file with cli-doubt: unit bool-doubtv5 builds it on vibe2, then gog.sh -> c2/doubt/v2.out "V2 END",
-     gog.jsonl. Both pairs (1,196 and about 190 mm3) must be named. g++-13 syntax check of boolean.cpp is clean.
-   - Both good: `tools/tiers/land.sh` from bool-coreg. spark's runs of it are withdrawn.
+   - GOGGLES FILE GREEN 22:31 (c2/doubt/gog.jsonl): Lower shell x Face foam named in the assembly (= de7b0b7f), Face foam x Face
+     plate in the studio Face side (= ca6165a9; one rigid instance, so the assembly doesn't compare them). Lower shell x Face frame
+     named as before ("inside out"). Nothing that is apart is named. The sixth public pair overlaps too, about 29,363 mm3.
+   - LANDING: land.sh started 22:33 from bool-coreg, at 22:39 still in its clippy check: read c2/doubt/land.out ("QUEUED", "LAND rc").
+     Queued: tell the lead. Not queued: run it again, it must be in by 02:00.
+   - NEXT ON TOP, a new branch: c2/isect/patch.py (not built or tested) leaves out pairs of one rigid instance. The assembly's check of
+     this file took 276 s.
    AFTER IT, P2: interference_misses takes over 2 min (qa checks 0.4.118). Pairs run one after the other, single empty commons take
    up to 76 s, and assembly/analysis.rs instance_interferences also computes pairs of ONE rigid instance and drops them. Plan: skip
    those, run pairs side by side, a cheap check for "really apart" before OCCT.
