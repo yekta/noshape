@@ -1,0 +1,157 @@
+{
+ "name": "hm1227-asm-insert-esc2--t1",
+ "about": "psui 12-27 09:15 (3): Insert dialog, Part 1 and Part 2 clicked in the list, both on the pointer, then one Escape: the pointer in the view, nothing clicked; a second Escape; a new dialog",
+ "source": "live2 (lead 12-23 14:4x): natural sketch sessions, synthetic",
+ "area": "assembly",
+ "start": "doc-two-blocks",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "doc_tab": "Assembly 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 4000,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "i"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3500,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "list_row": "Part 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1300,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "list_row": "Part 2"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1300,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1000,
+     560
+    ]
+   },
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "carry1"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1350,
+     330
+    ]
+   },
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "carry2"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "esc1"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1000,
+     700
+    ]
+   },
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "after1"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "esc2"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1450,
+     760
+    ]
+   },
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "after2"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/asmpos.js"
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "undo"
+  }
+ ]
+}
