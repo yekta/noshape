@@ -30,9 +30,19 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (12-27 14:53)
+## NOW (12-27 15:02)
 
-### 14:53 UTC 12-27, newest
+### 15:02 UTC 12-27, newest
+
+- psui-nx2 is b00d18b865 (four commits, saved as parked/psui-nx2). New: cfg29-asm-change-configuration's step has `ours_on` with our name of the assembly's tab ("start config-blocks asm"); that name was the whole cause of TAKE-CFG29-TAB, not which tab opens.
+- psui-r4 (ymini2, waits) now runs psui-nx2's tree: assembly-ui, assembly, part-studio-ui in full, clippy, then the Group test without its fix (must fail). r4.log's first line still names the old sha. Green = queue psui-nx2 from psui-bom.
+- Qa's "lead routes" assembly tickets: nobody has them; I take them, those with a gesture first. Our runs: /root/psui-scratch/ad (from vibe2 takes-0088dfd7-design119/out), `python3 pr.py <take> <from> <to>` there prints both sides' places.
+  - ASM-REVOLUTE-OFFSET-FLIP: neither flip nor offset. The click on the hole's wall (z 18) gives the hole's top end in live, its middle in ours (so 10 mm). The app's rule is right (MC-CYL-AXIS-ENDS: first move middle, from the next move the nearest). Likely the runner: live's sends one more move at the spot before the press, ours has its first move there. Next: in crates/app/src/ui_script.rs's click (~1222, ~1522) check it and send the last move twice, 1 px and at least 50 ms apart. Eleven other takes click that wall at z 18 and end at the top in live.
+  - ASM-BALL-LIMITS-FLIP: real. Opposite direction on a Ball mate turns the part 180 degrees round the connector's X axis in live, ours does nothing (solver.rs:649 has only the three distances; the start pose of the preview has to turn).
+  - Then ASM-DRAG-LIMITS, ASM-DRAG-UNDO-ON, ASM-SUPPRESSED-INSTANCE-LIST (live's recorder counts a suppressed instance: likely the reading), ASM-TRIAD-RING-ANGLE.
+- live2 14:26, 14:35: Insert's Escape takes (hm1227-asm-insert-esc1, -esc2, -esc3) CONFIRMED, as coded in psui-nx.
+
+### 14:53 UTC 12-27
 
 - **psui-nx is queued: 937aaa844d** (seven commits, 14:49; checks start after the hold, 16:31). c4 on ymini is green:
   workspace check, clippy, units, model-data, scene, app-core, drawing-ui, part-studio-ui (1492), ops (620), AGENT_API
