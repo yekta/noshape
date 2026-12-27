@@ -2424,6 +2424,33 @@ fn step_and_iges_write_offset_surfaces_as_bsurfaces() {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
+/// Small faces cut out of one offset surface are written each over its own extent: round floors cut up to an offset wrote
+/// the whole surface once per floor (20 floors: 20,679 points, 1.9 MB). The pin's file reads back with its volume.
+#[test]
+fn a_small_face_of_an_offset_surface_is_written_over_its_own_extent() {
+    let mm = 1e-3;
+    let across = |x: f64, h: f64| make_interpolated_spline(&(0..=6).map(|k| DVec3::new(x, 10.0 * k as f64 - 30.0, h * (k as f64 * 1.3).sin()) * mm).collect::<Vec<_>>(), &[], false).unwrap();
+    let sheet = loft(&[across(-40.0, 1.0), across(-15.0, 4.0), across(15.0, -3.0), across(40.0, 2.0)], &LoftOptions::default()).unwrap().shape;
+    let wall = thicken(&sheet, 2.0 * mm, 0.0).unwrap().shape;
+    let bore = make_cylinder(&Plane::from_normal(DVec3::new(6.0, 4.0, -20.0) * mm, DVec3::Z), 2.0 * mm, 40.0 * mm, std::f64::consts::TAU).unwrap();
+    let pin = common(&wall, &bore).unwrap().shape;
+    let dir = std::env::temp_dir().join(format!("noshape-step-own-extent-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let points = |s: &Shape, name: &str| {
+        let file = dir.join(name);
+        write_step(&file, &[ExportShape { shape: s.clone(), name: None, color: None }], LengthUnit::Meter).unwrap();
+        let text = std::fs::read_to_string(&file).unwrap();
+        assert!(!text.contains("OFFSET_SURFACE(") && text.contains("B_SPLINE_SURFACE"));
+        let back: f64 = read_step(&file, LengthUnit::Meter).unwrap().iter().map(|b| b.shape.volume().unwrap()).sum();
+        let v = s.volume().unwrap();
+        assert!((back - v).abs() < 1e-5 * v, "{name}: {back} vs {v}");
+        text.matches("CARTESIAN_POINT").count()
+    };
+    let (whole, small) = (points(&wall, "wall.step"), points(&pin, "pin.step"));
+    assert!(small * 3 < whole, "the pin has {small} points, the whole wall {whole}");
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
 /// A face on a periodic extrusion across its start (half an elliptic prism, the ellipse's start in the face's middle)
 /// is written on a B-surface cut to the part it covers: converted closed but not periodic, its p-curves ran past the
 /// surface's seam and readers trimmed it wrong (c2-rings-loft's top band: Part 1 read back at 659 mm³ for 440.8).
