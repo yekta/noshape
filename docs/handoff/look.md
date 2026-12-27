@@ -1,4 +1,4 @@
-# look: handoff (2026-12-27, 23:15 UTC)
+# look: handoff (2026-12-27, 23:25 UTC)
 ## 0000. 23:00 UTC (wins over everything below)
 **23:20:** kmac green (44 mesh tests, brep clippy; only bool's gate is left for 9addee6312). Glyph ticket dropped (lead): psui's b7a04217fd did
 it; worktree look-glyphs and its branch are removed, the ticket is ticked. mk2's pictures (`win/mk2/`), both themes at 200 %: mk-thin (sharp tip, thin sheet), ds-extrude,
@@ -10,11 +10,17 @@ Two faults found and fixed on look-last (`736cccd184`, `f57d66f7bc`), tests writ
   didn't. In the new look a line with `pick_plane` follows its plane's depth. The arrow test now asks for the rim on both sides.
 - the section view's handle ended in a lump (two filled rings round one point): now one ball, the lit ring over it (`640cb8b618`, assembly and
   Part Studio). Scene mk-ball. Scenes an-curve, an-dev, lit-states corrected (they picked too little).
-Open, small: a cut face's outline (section_caps.wgsl, a pixel pass) steps in whole pixels in both looks; not started.
+Open, small: a cut face's outline (section_caps.wgsl, a pixel pass) steps in whole pixels in both looks; not started. Tried in `/root/look-scratch/cap5.py`: the share of
+  same-coloured pixels in 7 x 7 (sigma 1.2), its distance to one half over its gradient, gives a clean line (new look only, no blur passes).
 Running: `look-sp5` (spark: render tests + clippy of look-last -> sp5.finished), `look-mk5` (ymini2: part-studio-ui tests, app, pictures ->
 mk5.finished, `win/mk5/`), look-bandtime, then look-cof (needs look-mesh-gate on agent/look-coarse).
+Local waiters may be gone after a compaction: look for `/root/look-scratch/{sp5,mk5,bandtime,cof}.finished` first; restart nothing that is still active
+(`systemctl is-active look-sp5 look-mk5 look-bandtime look-cof`). Neither the fixes nor the new pictures are proven until sp5 and mk5 are green.
+In mk5 look first at mk-asmsel, dim-short, dim-over-lines (rim on both sides of a tilted line), mk-ball (rest, lit), lit-states, an-curve, an-dev, mk-asmsect.
+Design stays on hold for dark until they are clean.
 Next: read both, `python3 lit5.py mk5` (one sheet per theme, with a picked edge of its own now), pictures at 200 %, paths to the lead, tell design.
-After bandtime: cherry-pick 736cccd184's render part to look-faults (agent/look-marks), then land it.
+agent/look-marks (look-faults) has 736cccd184 too now (`4e09dcc859`): land it when bandtime and sp5 are green.
+The Mac's order is the lead's (`mac-order.sh`): leave the tickets alone.
 Branches (nothing landed):
 - `agent/look-last` (worktree look-sketch) `640cb8b618`: + `7cdb81600e` (Marks' new fields in the hairline test), `8bed9fd1c2` (a cut part's
   ground: `bounds` in ground_shadow.rs clips each caster's box by the section planes; height stays), `7d45ababeb` (hairline test's threshold).
