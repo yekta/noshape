@@ -1,10 +1,19 @@
 # core: state
 
-(12-27 02:44; written by core)
+(12-27 03:01; written by core)
 
 ## Now (logs in /root/core-scratch/p47, units core-<name>; a waiter: wait.sh <unit> <log>)
 On main: session fix, rail fix, parity lists, ue470's fillet dcbed055, the swallowed chamfer a4a1a50a.
-- **12-27 02:44, newest first (this counts over everything below). Order (lead): the P0, then LOFT-TWO-CLOSED-SPLINES and STEP-OFFSET-FACE-DENSE, then the list (slivers, foot, Infento P1s, FILLET-LOOP-ROUND-CORNER):**
+- **12-27 03:01, newest first (this counts over everything below). Order (lead): the P0, then the two P2s, then the list (slivers, foot, Infento P1s, FILLET-LOOP-ROUND-CORNER). End each turn at 180k:**
+  - **P0:** the build and test run waits alone in ymini's queue (p47/n1.log, "## R3 ALL DONE"). Nothing of the fillet is built or proven yet. live2 built the synthetic part (relay file, 02:50): one new face, 6 faces; 3 mm 248437.7693 -> 248580.3874 (+142.618), round 458.356 mm2; 1, 2 and 4 mm are there too. Our start is 248455.158, so compare the gain. r3e.txt in n1.log is that part.
+    - Second synthetic part (0.4.113 builds it, main refuses): none found yet. 0.4.113 refuses np=14 y=12.8 r4, np=14 y=14.5 k=0.8 r3, np=20 y=12 r5. np=10 N=60 y=12.5 r2 goes the goggles' way (tool good, direct build declined, long fuse) and was over 45 s in both. The search goes on with 240 s each: core-scratch/r3/sy3.sh, v3.txt, result v3.log ("## END"). live2 wants the numbers when one is found.
+    - Once n1 is green, the checks of the fillet ALONE are ready: branch core-r3-check (2d5fbc0965 + the fillet, against the kept base build ymini core-keep/ft/m). `git checkout core-r3-check` in core-r3, copy core-scratch/p47/r3chk/.p?.sh and .cmatrix.py into it, start p47/r3chk.sh as a systemd unit (p1 build, p4 shapes, p3 parity, p2 picks in 5 parts, p5 times in 2). The scripts have never run. Then land the fillet commit alone on main.
+  - **STEP-OFFSET-FACE-DENSE:** written, 7d0c002daa (third commit on parked/core-r3, io.cpp and a test in kernel/tests/export.rs). An offset surface is converted over its face's own extent. A probe with the same code on the reported part's body, in metres: 37,883 points to 873, file 4.45 to 0.68 MB, volume 22910.998 against 22911.005 mm3 read back valid, largest deviation 6.8e-8 m (before 2.4e-7). io.cpp compiles with g++-15; not with g++-13 yet, and the test has not been compiled. live2 is asked for live's own point counts.
+  - **LOFT-TWO-CLOSED-SPLINES:** unchanged (a1c82fc005, not built); live2 is asked for the same loft with projected curves. The three commits land apart, the fillet first.
+  - **Slivers and check:** rebased onto the new foot without conflicts: parked/core-sliv7 = 76f4a51698 (check) on db64f72744 (slivers) on 8edb960032 (foot) on 2d5fbc0965. Not built since.
+  - **FILLET-LOOP-ROUND-CORNER:** only the feature lists read (core-scratch/loop/fl.py). Five free-form lofts enclosed, a vertical corner round, a 9 mm bevel, then the loops. It fails mostly where the loop's radius is larger than the corner's. No cause traced.
+  - **Waiting:** HEAL fa4859e3 is still in the land check (since 02:17); f4 on ymini2; core-s1 and core-i1 on spark (alive, nothing built).
+- **12-27 02:44 Order (lead): the P0, then LOFT-TWO-CLOSED-SPLINES and STEP-OFFSET-FACE-DENSE, then the list (slivers, foot, Infento P1s, FILLET-LOOP-ROUND-CORNER):**
   - **P0 FILLET-R3-REFUSED-SINCE-113:** worktree core-r3 = parked/core-r3, two commits: 140e370e57 (fillet) and a1c82fc005 (loft). **They land apart, the fillet alone and first (lead).** Neither has been built or run in full; only features.cpp compiled with g++-13.
     - Found: OCCT's fillet fails, the rolling ball's tool is good, its fuse leaves the part open from v0.4.114 on (113 fused it). The tool's side starts at the contact, so the round's edge weaves in and out of the free-form walls. v0.4.113's body is valid, 10 faces, 65918.80 mm3, but 49 edges, 79 s in my run on ymini. Suspect (a guess): `even_spline` in ball_section_deep, new between the two; the commit isn't isolated.
     - Fix: for closed concave edges on a free-form face the direct build gets a second tool set with its sides ON the faces (`with_sides_on_faces`); the fuse's tools stay as they were.
