@@ -32,7 +32,7 @@ docs/DECISIONS.md (read first; it wins over anything here).
 
 ## NOW (12-27 05:00)
 
-**05:58 12-27, newest first (wins over what stands below):**
+**05:44 12-27, newest first (wins over what stands below):**
 - **SECTION-HATCH-GOGGLES: cause found, look has the case (message 05:42).** It is the mesher: part b0's display mesh has 12 to 60 open
   sides at every quality (134 of 207 faces ours, 73 go to BRepMesh; B-spline faces 0 and 2 are 5 to 11 % off in area); part s48 has
   triangles of one torus face turned the wrong way (GAPS 3/3/44/25). look's new mesher (05:27) doesn't fix b0, and on s48 it brings
@@ -83,7 +83,7 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - **Runs:** unit psui-fchain: f1 (waits for ymini2's slot; its source is c7f80e7c7c), then f2 (clippy, AGENT_API.md, units, assembly, drawing, drawing-ui, ops), f3 (render, model-data, assembly-ui, app-core, scene, cli, app); stops at the first red (fchain.log). f2 and f3 copy psui-bom when they start: whole commits only. Compile check on spark (remote ~/tmp/psui/opchk3.out, same source) waits behind qa's must takes.
 - **When landing:** AGENT_API.md from ymini2 agents/psui-bom/out/ into the branch; tick BOM-ITEM-CLICK-SORT, PICK-THIN-FACE, ASM-SELECT-OTHER-POPUP, ASM-MENU-WRAP-REVERSED, TAKE-BREAK-LINE-INDEX, OP-MASS-FACE-SECTION, OP-FS-COMMIT-NOTICES, and in ASM-AUDIT-P2: mass of a subassembly's and the top row, insert default, tangent cone/torus, Reset starting position, red explode steps, nested edit in context, standard content's properties, other documents' configuration (the op).
 
-**D. SECTION-HATCH-GOGGLES:** see 05:58 above.
+**D. SECTION-HATCH-GOGGLES:** see 05:44 above.
 
 **691c027e landed earlier (second copy, unknown command).** Release notes: "A second copy of a Part Studio placed with a click keeps its parts together." and "An unknown command on the command line is named instead of opening the app." ASM-INSERT-ROWS-AGAIN waits for hm1227-asm-insert-rows-again.
 
