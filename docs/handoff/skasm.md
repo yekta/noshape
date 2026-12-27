@@ -1,6 +1,6 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-27 04:21 UTC. Read docs/DECISIONS.md first; history (all states until 12-26 16:44) is in docs/handoff/archive/skasm.md.
+Updated 2026-12-27 04:25 UTC. Read docs/DECISIONS.md first; history (all states until 12-26 16:44) is in docs/handoff/archive/skasm.md.
 
 ## Now
 
@@ -11,16 +11,18 @@ Updated 2026-12-27 04:21 UTC. Read docs/DECISIONS.md first; history (all states 
   differs, build the base too. After the precheck delete ~/agents/skasm-next/target on vibe2. Tick FS-SPLIT-PIECE-FINDS-SIBLINGS, FS-SPLIT-ATTRIBUTE-ONE-PIECE, FS-SPLIT-NO-CHANGE-SILENT, FS-SPLIT-FLAT-FACE-TOOL when landed.
 - **2. agent/skasm-perp 1abc0aaa27 (5 commits), on main dfc258b986 since 04:20, code read again:** queue as soon as skasm-j8's second ticket on ymini2 (51022: UI crate, model, clippy, J8BDONE in j8.txt) is green. Tick
   SKETCH-PERPENDICULAR-TURNS-TIED-LINE, SKETCH-DIMENSION-RIM-DIAGONAL, SWEEP-210.
-- **3. agent/skasm-pcb 1b9c26008e (11 more on it; checked out in worktree skasm-perp):** after j8 and unit skasm-j9 (starts by itself after j8: scene and solver tests, among them the text wider than its box, whose fix isn't
+- **3. agent/skasm-pcb bf74b0ec15 (13 more on it, code read again; checked out in worktree skasm-perp):** after j8 and unit skasm-j9 (starts by itself after j8: scene and solver tests, among them the text wider than its box, whose fix isn't
   run yet; then perpthird, perpadd, perpfar, paron, parx, tie-block three times). Also run the T2 test `chamfer_distance_one_face_matches_onshape` by hand. **When the chamfer rule is on main tell core**
   (INFENTO-PEDAL-FILLET: 1dc32b's Chamfer 3, 24 faces, 66 edges, 87,057.04 mm3 in live).
-  - Its last commit is new: a hole a line cuts in two is no region of qSketchRegion(…, true) (1dc32b's Extrude 12, +5,026.5 mm3, row 31; rows 33 on hang on it). Not compiled yet: my waiting ticket on ymini (unit skasm-cw,
+  - New since 04:20, run by j9 with the solver tests (tools.rs): a fillet's arc between two free lines, dragged, puts its corner under the pointer (`fillet_corner_of`, solver.rs; live2 hm1226-chadrag s425, s454), and a test
+    alone, a line pulled by an end leaves its Perpendicular partner (hm1226-tie-perpfree, -perpon). If the test is red the rule is missing: write it. Then play hm1226-chadrag and hm1226-tie-perpon t1, t2 in the player.
+  - Also new: a hole a line cuts in two is no region of qSketchRegion(…, true) (1dc32b's Extrude 12, +5,026.5 mm3, row 31; rows 33 on hang on it). Not compiled yet: my waiting ticket on ymini (unit skasm-cw,
     46792) builds it, runs parity:: and then eight c2-*/cf-* models before and after (cwm.txt, CXDONE). Then 1dc32b again with bin-hd (cw-m.sh's lines, 334 rows before).
 - **4. agent/skasm-split2 (on the split stack, 5a93523321, not compiled):** FS-SPLIT-CREATED-BY, and the std Split by a sheet of one round face. Test it once the first stack is queued (watch c2-sm-rocker-enclosure-sm).
 - **The release (05:00) goes first on every host until then:** the lead's order.sh (spark) and mac-order.sh hold my tickets back. Leave them there, don't queue a second one. Nothing heavy on vibe2 before 04:30.
 - **Running, don't start again:** skasm-sps, skasm-tz (spark, tz2.txt: scissor-lift's second opening after the fix; before 25.6 s with a full store, 29 s without; report to the lead at once), skasm-nf (spark, nf.txt: the
   store test must fail without the fix), skasm-j8, skasm-j9 (ymini2), skasm-cw (ymini), timer skasm-labs (04:46, spark, two tickets, labs/res.txt; pace-*.txt settles load or slowdown for hm1224-dimown-diameter).
-- live2's Split dialog takes (hm1227-split-dialog, -dialog3): the words and states are ours already (features_b.rs); still to be played.
+- live2's Split dialog takes (hm1227-split-dialog, -dialog3): the words and states are ours already (features_b.rs); they and fl458-arrow-drag-* (SKETCH-FILLET-ARROW-458) are in skasm-labs' second list.
 - App replays so far (green main): cp465-paste-*, cp465p-*, tr185-dim-line, sw148-chain, ex135-fixed-part and -rotation match; sw210-reverse-chain is fixed in skasm-perp; tr171-default-jsdrag-empty can't be replayed.
   By the rest close or work on ASM-MATE-DRAG-433, EXPLODE-TRIAD-DRAG, ASM-INSERT-TWO-CLICKS, DEPTH-0750, SKETCH-LINE-FROM-EDGE-VERTICAL.
 - live2 still to come: parpast t2, chadrag t2. Relay /root/lead-scratch/relay/live2-c153-0750.md; REQUESTS.md is closed.
