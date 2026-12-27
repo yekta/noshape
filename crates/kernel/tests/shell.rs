@@ -3224,6 +3224,28 @@ fn a_moved_parts_shell_is_free_of_races() {
     }
 }
 
+/// A sculpted loft with rounded corners, its flat bottom taken off, its top edge sharp and rounded. Live's volumes and its
+/// inner wall where it meets the opening (at x = 0): its own surface goes on to there.
+#[test]
+fn a_sculpted_parts_wall_goes_on_to_its_opening_as_live() {
+    for (data, bottom, volume) in [
+        (&include_bytes!("data/shell/smooth-sculpt.bin")[..], 1, 27544.347),
+        (&include_bytes!("data/shell/smooth-sculpt-round.bin")[..], 3, 27373.365),
+    ] {
+        let part = Shape::from_bin_bytes(data).unwrap();
+        let r = shell_solid(&part, &[part.faces()[bottom].clone()], 0.002, ShellSide::Inside, ShellMethod::Auto).unwrap().shape;
+        assert_eq!(last_shell_path(), "smooth");
+        assert!(r.is_valid());
+        let mm3 = 1e9 * r.volume().unwrap();
+        assert!((mm3 - volume).abs() < 1.0, "{mm3} against live's {volume}");
+        let across = section_plane(&r, &Plane::new(DVec3::ZERO, DVec3::X, DVec3::Y)).unwrap();
+        let ends: Vec<DVec3> = across.vertices().iter().map(|v| v.vertex_point().unwrap()).filter(|p| p.z.abs() < 1e-8).collect();
+        for y in [-0.026847951, -0.024813934, 0.024282368, 0.026352001] {
+            assert!(ends.iter().any(|p| (p.y - y).abs() < 1e-7), "no wall at y = {y}: {ends:?}");
+        }
+    }
+}
+
 /// Mouths a smooth wall's offset doesn't end at: a bowl leaning out at its rim, the same bowl under a dome, and cut by a
 /// plane that meets its rim. The openings take no wall, so the last two are the bowl's wall within the same sphere and box.
 #[test]

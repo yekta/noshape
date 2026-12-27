@@ -1,5 +1,6 @@
-// The inner wall of a Shell whose kept faces all run smoothly into each other: their simple offset is one whole sheet. A
-// strip along each of its open edges, in the sheet's own direction, takes it past the opening; the openings' faces cut it.
+// The inner wall of a Shell from its smoothly joined kept faces: their simple offset is one whole sheet. A strip along each
+// of its edges at an opening, in the sheet's own direction, takes it past the opening; the openings' faces cut it. Sheets
+// that meet at a sharp convex edge run past each other and cut each other.
 #include "shell_smooth.hpp"
 #include "shell_sheets.hpp"
 
@@ -8,6 +9,7 @@
 #include <cmath>
 #include <iterator>
 #include <map>
+#include <memory>
 
 #include <BOPAlgo_Builder.hxx>
 #include <BOPTools_AlgoTools.hxx>
@@ -37,7 +39,9 @@
 #include <IntTools_Context.hxx>
 #include <NCollection_Array1.hxx>
 #include <NCollection_Array2.hxx>
+#include <NCollection_DataMap.hxx>
 #include <NCollection_HArray1.hxx>
+#include <NCollection_Map.hxx>
 #include <Standard_Failure.hxx>
 #include <TopExp.hxx>
 #include <TopExp_Explorer.hxx>
@@ -398,7 +402,7 @@ bool alike(Geom_BSplineCurve& a, Geom_BSplineCurve& b)
 struct Sheet
 {
   const TopoDS_Shape&          shell;
-  const TopoDS_Shell&          open;
+  const TopoDS_Shell&          open; // (this sheet's kept faces)
   const ShapeIMap&             removed;
   BRepOffset_MakeSimpleOffset& offset;
   const double                 t;
@@ -407,9 +411,9 @@ struct Sheet
   BRep_Builder                                      build;
   BRepTools_Modifier                                splines;
   ShapeAncMap                                       beside; // (the part's edges with their faces)
+  ShapeIMap                                         own;    // (this sheet's kept faces)
   TopoDS_Shell                                      sheet;
   std::vector<std::pair<TopoDS_Shape, TopoDS_Face>> parts; // (the sheet's faces with the kept face each goes on from)
-  ShapeIMap                                         ends;  // (the strips' far edges)
   std::vector<Opening>                              openings;
   std::vector<Mouth>                                mouths;
   std::map<const void*, Corner>                     corners;
@@ -464,6 +468,7 @@ struct Sheet
       if (m.IsNull() || m.ShapeType() != TopAbs_FACE)
         return no("a face has no offset");
       add(m, TopoDS::Face(f.Value()));
+      own.Add(f.Value());
     }
     return true;
   }
@@ -478,6 +483,8 @@ struct Sheet
       if (fl.Extent() != 2 || BRep_Tool::Degenerated(TopoDS::Edge(e.Current())))
         return no("an opening's edge isn't between two faces");
       const TopoDS_Face  kept = TopoDS::Face(removed.Contains(fl.First()) ? fl.Last() : fl.First());
+      if (!own.Contains(kept)) // (another sheet's)
+        continue;
       const TopoDS_Shape edge = image(e.Current()), on = image(kept);
       if (edge.IsNull() || edge.ShapeType() != TopAbs_EDGE || on.IsNull())
         return no("an opening's edge has no offset");
@@ -544,12 +551,13 @@ struct Sheet
   {
     ShapeIMap others;
     TopExp::MapShapes(b.on, TopAbs_EDGE, others);
+    const bool alone = &a == &b; // (the sheet's own sharp edge that ends here)
     for (TopExp_Explorer e(a.on, TopAbs_EDGE); e.More(); e.Next())
     {
       const TopoDS_Edge edge = TopoDS::Edge(e.Current().Oriented(TopAbs_FORWARD));
       TopoDS_Vertex     v0, v1;
       TopExp::Vertices(edge, v0, v1);
-      if (!others.Contains(edge) || v0.IsSame(v1) || !(v0.IsSame(v) || v1.IsSame(v)))
+      if (!others.Contains(edge) || v0.IsSame(v1) || !(v0.IsSame(v) || v1.IsSame(v)) || (alone && edge.IsSame(a.edge)))
         continue;
       const BRepAdaptor_Curve c(edge);
       gp_Pnt                  p;
@@ -565,16 +573,16 @@ struct Sheet
   // The way the two strips at a vertex share: on along the edge between their faces, or past both openings that meet there.
   bool way_at(const TopoDS_Vertex& v, Corner& c) const
   {
-    const Mouth &a = mouths[(size_t)c.mouths[0].first], &b = mouths[(size_t)c.mouths[1].first];
+    const Mouth &a = mouths[(size_t)c.mouths.front().first], &b = mouths[(size_t)c.mouths.back().first];
     const auto   end = [](const Mouth& m, int last) { double w[2]; BRep_Tool::Range(m.edge, w[0], w[1]); return w[last]; };
     gp_Vec       way_b, n, m, out_a, out_b;
-    if (!steepest(a, end(a, c.mouths[0].second), c.way, n, out_a) || !steepest(b, end(b, c.mouths[1].second), way_b, m, out_b))
+    if (!steepest(a, end(a, c.mouths[0].second), c.way, n, out_a) || !steepest(b, end(b, c.mouths.back().second), way_b, m, out_b))
       return false;
     const double ra = openings[(size_t)a.opening].reach, rb = openings[(size_t)b.opening].reach;
     if (a.opening == b.opening)
     {
       gp_Vec on;
-      if (!a.on.IsSame(b.on) && seam_out(a, b, v, on) && on.Dot(out_a) > 0.3)
+      if ((c.mouths.size() == 1 || !a.on.IsSame(b.on)) && seam_out(a, b, v, on) && on.Dot(out_a) > 0.3)
         c.way = on * (ra / on.Dot(out_a));
       return true;
     }
@@ -696,7 +704,7 @@ struct Sheet
         Corner& c = corners[at.TShape().get()];
         if (!c.side.IsNull())
           continue;
-        if (c.mouths.size() != 2)
+        if (c.mouths.size() > 2)
           return no("more than two of the openings' edges meet");
         if (!way_at(at, c))
           return no("two openings meet too sharply");
@@ -829,7 +837,6 @@ struct Sheet
     build.Add(end, TopExp::LastVertex(s0).Oriented(TopAbs_FORWARD));
     build.Add(end, TopExp::LastVertex(s1).Oriented(TopAbs_REVERSED));
     build.Range(end, w0, w1);
-    ends.Add(end);
 
     TopoDS_Face face;
     build.MakeFace(face, strip_on, 1e-9);
@@ -859,6 +866,26 @@ struct Sheet
     // (The way round of the sheet: the edge they share the other way in the strip than in the sheet's face.)
     add(face.Oriented(TopAbs::Reverse(way_round(m.on, m.edge))), m.kept);
     return true;
+  }
+
+  // The sheet's free edges, all beyond an opening or another sheet.
+  ShapeIMap ends() const
+  {
+    NCollection_DataMap<TopoDS_Shape, int, TopTools_ShapeMapHasher> times;
+    for (TopExp_Explorer e(sheet, TopAbs_EDGE); e.More(); e.Next())
+    {
+      if (BRep_Tool::Degenerated(TopoDS::Edge(e.Current())))
+        continue;
+      if (int* n = times.ChangeSeek(e.Current()))
+        ++*n;
+      else
+        times.Bind(e.Current(), 1);
+    }
+    ShapeIMap free;
+    for (TopExp_Explorer e(sheet, TopAbs_EDGE); e.More(); e.Next())
+      if (const int* n = times.Seek(e.Current()); n != nullptr && *n == 1)
+        free.Add(e.Current());
+    return free;
   }
 
   // The points across a strip at each parameter of its edge, on from the edge and from corner to corner.
@@ -973,16 +1000,55 @@ bool too_near(const std::vector<gp_Pnt>& cavity, const TopoDS_Face& kept, double
 
 } // namespace
 
-bool smooth_wall(const TopoDS_Shape& shell, const TopoDS_Shell& open, const ShapeIMap& removed, BRepOffset_MakeSimpleOffset& offset, double t,
-                 SmoothWall& out, std::string& why)
+std::vector<SmoothGroup> smooth_groups(const TopoDS_Shell& open, const ShapeIMap& sharp, double by)
 {
-  Sheet s(shell, open, removed, offset, t, why);
+  ShapeIMap   faces;
+  ShapeAncMap over;
+  for (TopoDS_Iterator f(open, false); f.More(); f.Next())
+    faces.Add(f.Value());
+  TopExp::MapShapesAndUniqueAncestors(open, TopAbs_EDGE, TopAbs_FACE, over);
+  std::vector<SmoothGroup> groups;
+  ShapeIMap                taken;
+  const BRep_Builder       build;
+  for (int first = 1; first <= faces.Extent(); ++first)
+  {
+    if (taken.Contains(faces(first)))
+      continue;
+    groups.emplace_back();
+    TopoDS_Shell& one = groups.back().open;
+    build.MakeShell(one);
+    int next = taken.Add(faces(first));
+    for (; next <= taken.Extent(); ++next)
+    {
+      const TopoDS_Shape face = taken(next);
+      build.Add(one, face);
+      for (TopExp_Explorer e(face, TopAbs_EDGE); e.More(); e.Next())
+        if (!sharp.Contains(e.Current()))
+          for (const TopoDS_Shape& f : over.FindFromKey(e.Current()))
+            taken.Add(faces(faces.FindIndex(f)));
+    }
+    groups.back().offset.Initialize(one, by);
+    groups.back().offset.Perform();
+  }
+  return groups;
+}
+
+bool smooth_wall(const TopoDS_Shape& shell, const TopoDS_Shell& open, const ShapeIMap& removed, std::vector<SmoothGroup>& groups, double t, SmoothWall& out,
+                 std::string& why)
+{
+  const auto no = [&](const char* reason) {
+    why = reason;
+    return false;
+  };
   if (!in_one_piece(open))
-    return s.no("the kept faces are in several pieces");
-  if (!s.offsets())
-    return false;
-  if (!s.strips())
-    return false;
+    return no("the kept faces are in several pieces");
+  std::vector<std::unique_ptr<Sheet>> sheets;
+  for (SmoothGroup& g : groups)
+  {
+    sheets.push_back(std::make_unique<Sheet>(shell, g.open, removed, g.offset, t, why));
+    if (!sheets.back()->offsets() || !sheets.back()->strips())
+      return false;
+  }
 
   BRep_Builder build;
   TopoDS_Shell lids;
@@ -991,25 +1057,35 @@ bool smooth_wall(const TopoDS_Shape& shell, const TopoDS_Shell& open, const Shap
     if (removed.Contains(f.Value()))
       build.Add(lids, f.Value());
   BOPAlgo_Builder cut;
-  cut.AddArgument(s.sheet);
+  for (const auto& s : sheets)
+    cut.AddArgument(s->sheet);
   cut.AddArgument(lids);
   cut.SetRunParallel(false);
   cut.SetNonDestructive(true);
   cut.Perform();
   if (cut.HasErrors())
-    return s.no("the openings' cut failed");
+    return no("the openings' cut failed");
 
   const occ::handle<IntTools_Context>              context = new IntTools_Context();
   std::vector<std::pair<TopoDS_Face, TopoDS_Face>> sheet, mouths;
-  for (const auto& [face, kept] : s.parts)
-    for (const TopoDS_Face& p : pieces_of(cut, face, context))
-      sheet.push_back({p, kept});
+  NCollection_Map<TopoDS_Shape, TopTools_ShapeMapHasher> seen;
+  ShapeIMap                                              cut_edges, past, own_edges;
+  for (const auto& s : sheets)
+  {
+    ShapeIMap edges;
+    for (const auto& [face, kept] : s->parts)
+      for (const TopoDS_Face& p : pieces_of(cut, face, context))
+        sheet.push_back({p, kept}), TopExp::MapShapes(p, TopAbs_EDGE, edges);
+    // (Where two sheets meet they cut each other.)
+    for (int i = 1; i <= edges.Extent(); ++i)
+      if (!seen.Add(edges(i)))
+        cut_edges.Add(edges(i));
+  }
   for (int i = 1; i <= removed.Extent(); ++i)
     for (const TopoDS_Face& p : pieces_of(cut, removed(i), context))
       mouths.push_back({TopoDS::Face(removed(i)), p});
 
-  // The sheet's pieces past the openings: from the strips' far edges on, over every edge but the cut's.
-  ShapeIMap cut_edges, past, own_edges;
+  // The sheets' pieces past an opening or another sheet: from the free edges on, over every edge but the cut's.
   for (const auto& [face, p] : mouths)
     TopExp::MapShapes(p, TopAbs_EDGE, cut_edges);
   ShapeAncMap over;
@@ -1023,8 +1099,12 @@ bool smooth_wall(const TopoDS_Shape& shell, const TopoDS_Shell& open, const Shap
           past.Add(f), todo.push_back(f);
   };
   ShapeIMap ends;
-  for (int i = 1; i <= s.ends.Extent(); ++i)
-    add_with_pieces(cut, s.ends(i), ends);
+  for (const auto& s : sheets)
+  {
+    const ShapeIMap free = s->ends();
+    for (int i = 1; i <= free.Extent(); ++i)
+      add_with_pieces(cut, free(i), ends);
+  }
   for (int i = 1; i <= ends.Extent(); ++i)
     goes(ends(i));
   while (!todo.empty())
@@ -1038,7 +1118,7 @@ bool smooth_wall(const TopoDS_Shape& shell, const TopoDS_Shell& open, const Shap
   // An opening's piece still bounded by one of its own edges is the wall's rim, the others are the cavity's mouth.
   for (int i = 1; i <= removed.Extent(); ++i)
     for (TopExp_Explorer e(removed(i), TopAbs_EDGE); e.More(); e.Next())
-      if (!s.between_openings(e.Current()))
+      if (!sheets.front()->between_openings(e.Current()))
         add_with_pieces(cut, e.Current(), own_edges);
 
   std::vector<gp_Pnt> cavity;
@@ -1055,10 +1135,12 @@ bool smooth_wall(const TopoDS_Shape& shell, const TopoDS_Shell& open, const Shap
     build.Add(closed, inner);
     out.inner.push_back({inner, kept});
   }
-  const double wall = t * (1 - 1e-3) - largest_edge_tolerance(s.sheet);
+  double wall = t * (1 - 1e-3);
+  for (const auto& s : sheets)
+    wall = std::min(wall, t * (1 - 1e-3) - largest_edge_tolerance(s->sheet));
   for (TopoDS_Iterator f(open, false); f.More(); f.Next())
     if (too_near(cavity, TopoDS::Face(f.Value()), wall))
-      return s.no("the offsets come too near another face");
+      return no("the offsets come too near another face");
   for (const auto& [face, p] : mouths)
   {
     bool rim = false;
@@ -1070,13 +1152,13 @@ bool smooth_wall(const TopoDS_Shape& shell, const TopoDS_Shell& open, const Shap
     out.rims.push_back({face, p});
   }
   if (!BRep_Tool::IsClosed(closed))
-    return s.no("the wall doesn't close");
+    return no("the wall doesn't close");
   closed.Closed(true);
   build.MakeSolid(out.wall);
   build.Add(out.wall, closed.Oriented(shell.Orientation()));
   if (largest_edge_tolerance(out.wall) > std::max(largest_edge_tolerance(shell), 0.05 * t))
-    return s.no("the wall's edges are too loose");
-  return BRepCheck_Analyzer(out.wall).IsValid() || s.no("the wall is invalid");
+    return no("the wall's edges are too loose");
+  return BRepCheck_Analyzer(out.wall).IsValid() || no("the wall is invalid");
 }
 
 } // namespace noshape

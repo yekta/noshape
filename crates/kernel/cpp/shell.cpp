@@ -4072,11 +4072,11 @@ bool on_plane(const TopoDS_Edge& e, const gp_Pln& plane, double size)
 
 // by_smooth where the offset has to go on past an opening to be cut by it: a sculpted, filleted part.
 bool by_smooth_past_openings(const TopoDS_Shape& solid, const TopoDS_Shape& shell, const TopoDS_Shell& open, const ShapeIMap& rm,
-                             const std::vector<TopoDS_Shape>& removed, BRepOffset_MakeSimpleOffset& offset, double t, Built& out)
+                             const std::vector<TopoDS_Shape>& removed, std::vector<SmoothGroup>& groups, double t, Built& out)
 {
   SmoothWall  made;
   std::string why;
-  if (!smooth_wall(shell, open, rm, offset, t, made, why))
+  if (!smooth_wall(shell, open, rm, groups, t, made, why))
   {
     if (std::getenv("NOSHAPE_SHELL_DEBUG") != nullptr)
       std::fprintf(stderr, "smooth: past the openings: %s\n", why.c_str());
@@ -4163,7 +4163,21 @@ bool by_smooth(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remov
     }
     return false;
   };
+  // How the second face at an edge of the first turns away from it at parameter w: under 0 where the edge is convex.
+  const double shell_way = old_shell.Orientation() == TopAbs_REVERSED ? -1 : 1;
+  auto         turn      = [&](const TopoDS_Edge& e, const TopoDS_Face& f, double w, const gp_Dir& n1, const gp_Dir& n2) {
+    gp_Pnt p;
+    gp_Vec on;
+    BRepAdaptor_Curve(TopoDS::Edge(e.Oriented(TopAbs_FORWARD))).D1(w, p, on);
+    double way = shell_way;
+    for (TopExp_Explorer x(f, TopAbs_EDGE); x.More(); x.Next())
+      if (x.Current().IsSame(e))
+        way *= x.Current().Orientation() == TopAbs_REVERSED ? -1 : 1;
+    return gp_Vec(n1).Crossed(on).Dot(gp_Vec(n2)) * way / std::max(on.Magnitude(), 1e-12);
+  };
   ShapeAncMap ef;
+  ShapeIMap   sharp; // (the kept faces' convex edges)
+  bool        round = false; // (a free-form face runs smoothly into another)
   TopExp::MapShapesAndUniqueAncestors(so, TopAbs_EDGE, TopAbs_FACE, ef);
   for (int i = 1; i <= ef.Extent(); ++i)
   {
@@ -4174,7 +4188,8 @@ bool by_smooth(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remov
     past_openings |= r1 && r2;
     if (r1 || r2)
       continue;
-    const TopoDS_Edge& e = TopoDS::Edge(ef.FindKey(i));
+    const TopoDS_Edge& e      = TopoDS::Edge(ef.FindKey(i));
+    int                convex = 0;
     double             w0, w1;
     BRep_Tool::Range(e, w0, w1);
     for (int k = 0; k <= 4; ++k)
@@ -4183,10 +4198,25 @@ bool by_smooth(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remov
       if (!normal(e, TopoDS::Face(fl.First()), w0 + (w1 - w0) * k / 4, n1) || !normal(e, TopoDS::Face(fl.Last()), w0 + (w1 - w0) * k / 4, n2))
         return no("no normal at a kept edge");
       // (Tangent to within what opens a gap under OCCT's confusion across the wall: a sweep's joints, 4e-5 rad.)
-      if (n1.Angle(n2) * t > Precision::Confusion() || n1.Angle(n2) > 1e-3)
-        return no("kept faces meet at an angle");
+      if (n1.Angle(n2) * t <= Precision::Confusion() && n1.Angle(n2) <= 1e-3)
+        continue;
+      if (turn(e, TopoDS::Face(fl.First()), w0 + (w1 - w0) * k / 4, n1, n2) > -0.1)
+        return no("kept faces meet at an angle that isn't convex");
+      ++convex;
     }
+    if (convex == 5)
+      sharp.Add(e);
+    else if (convex > 0)
+      return no("a kept edge is smooth in places");
+    else
+      for (const TopoDS_Shape& f : fl)
+      {
+        const GeomAbs_SurfaceType k = BRepAdaptor_Surface(TopoDS::Face(f), false).GetType();
+        round |= k == GeomAbs_BSplineSurface || k == GeomAbs_BezierSurface || k == GeomAbs_OffsetSurface || k == GeomAbs_OtherSurface;
+      }
   }
+  if (!sharp.IsEmpty() && !round)
+    return no("kept faces meet at an angle");
   BRep_Builder bld;
   TopoDS_Shell open;
   bld.MakeShell(open);
@@ -4194,12 +4224,12 @@ bool by_smooth(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remov
     if (!rm.Contains(it.Value()))
       bld.Add(open, it.Value());
   // How many kept faces the offset moved in (against their outward normal) and out.
-  auto inward = [&](BRepOffset_MakeSimpleOffset& m, int& in, int& out_) {
+  auto inward = [&](SmoothGroup& g, int& in, int& out_) {
     in = out_ = 0;
-    for (TopoDS_Iterator it(open, false); it.More(); it.Next())
+    for (TopoDS_Iterator it(g.open, false); it.More(); it.Next())
     {
       const TopoDS_Face& f   = TopoDS::Face(it.Value());
-      const TopoDS_Shape img = m.Generated(f.Oriented(TopAbs_FORWARD));
+      const TopoDS_Shape img = g.offset.Generated(f.Oriented(TopAbs_FORWARD));
       if (img.IsNull() || img.ShapeType() != TopAbs_FACE)
         continue;
       BRepAdaptor_Surface s(f), o(TopoDS::Face(img));
@@ -4214,14 +4244,17 @@ bool by_smooth(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remov
     }
   };
   // (The simple offset follows the faces' orientations in the open shell, not the shell's in the solid.)
-  BRepOffset_MakeSimpleOffset mk(open, (old_shell.Orientation() == TopAbs_REVERSED ? -sign : sign) * t);
-  mk.Perform();
-  if (mk.GetError() != BRepOffsetSimple_OK)
-    return no("the simple offset failed");
-  int n_in = 0, n_out = 0;
-  inward(mk, n_in, n_out);
-  if (n_in == 0 || n_out > 0)
-    return no("the offset is not inward");
+  std::vector<SmoothGroup> groups = smooth_groups(open, sharp, (old_shell.Orientation() == TopAbs_REVERSED ? -sign : sign) * t);
+  for (SmoothGroup& g : groups)
+  {
+    if (g.offset.GetError() != BRepOffsetSimple_OK)
+      return no("the simple offset failed");
+    int n_in = 0, n_out = 0;
+    inward(g, n_in, n_out);
+    if (n_in == 0 || n_out > 0)
+      return no("the offset is not inward");
+  }
+  BRepOffset_MakeSimpleOffset& mk = groups.front().offset;
   Bnd_Box bb;
   BRepBndLib::Add(so, bb, false);
   const double size = std::sqrt(bb.SquareExtent());
@@ -4230,8 +4263,8 @@ bool by_smooth(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remov
     for (TopExp_Explorer e(f, TopAbs_EDGE); e.More() && !past_openings; e.Next())
       if (const TopoDS_Shape img = mk.Generated(e.Current().Oriented(TopAbs_FORWARD)); !img.IsNull() && img.ShapeType() == TopAbs_EDGE)
         past_openings = !on_plane(TopoDS::Edge(img), BRepAdaptor_Surface(TopoDS::Face(f)).Plane(), size);
-  if (past_openings)
-    return by_smooth_past_openings(solid, old_shell, open, rm, removed, mk, t, out) || no("no wall past its openings");
+  if (past_openings || !sharp.IsEmpty())
+    return by_smooth_past_openings(solid, old_shell, open, rm, removed, groups, t, out) || no("no wall past its openings");
   // The offsets as B-splines (an offset surface took BRepMesh 20-30 s a hose, and its boxes seconds).
   occ::handle<ShapeCustom_ConvertToBSpline> conv = new ShapeCustom_ConvertToBSpline();
   conv->SetExtrusionMode(false);
