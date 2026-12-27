@@ -1,20 +1,21 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-27 20:20 UTC. Read docs/DECISIONS.md first; history (all states until 12-26 16:44) is in docs/handoff/archive/skasm.md.
+Updated 2026-12-27 20:55 UTC. Read docs/DECISIONS.md first; history (all states until 12-26 16:44) is in docs/handoff/archive/skasm.md.
 
-## Newest (12-27 20:20, wins over what stands below)
+## Newest (12-27 20:55, wins over what stands below)
 - **Piece names (SPLIT-PIECE-NAME-COLOUR): green, QUEUED since 19:54** as 1a35da94e6 (= 4f07063e25 rebased), third behind psui-bom and 776dfea9 in
   vibe2 ~/land/pending; no run needed. The `skasm-next` in ~/land/failed is an old one (08:26). After landing: sha to the lead, a line to qa, tick.
-- **Midpoint and arcs: agent/skasm-all2 937c17ee15 (skasm-perp), NOT ready for 22:00** unless the ymini run is green by then; else the next release.
-  - Run: ymini ticket 1798401145.42439 (unit skasm-uia, uia.txt), not started at 20:19, alone in the queue behind the running job. It checks
-    its files, tries the SKV variants a to d on sk28 step 24 (v-a.log to v-d.log in skasm-keep/uia: VARIANT, CHOSEN), then the sketch, scene and whole UI tests.
-  - Then: write the chosen variant into sketch_mode.rs, take out SKV and SKTRACE (uncommitted in skasm-perp: sketch_mode.rs and
-    take_player_tests.rs), fixup into 979675ae28, rebase onto the piece names, solver tests + UI pair + player + clippy, land.
-  - Player on ymini2 (sa6, tree BEFORE 112e0931d7, the variants and 937c17ee15): 3,709 takes, 18 better, 2 worse (us201-tangent-circle, sk550-trim-b-top), clippy clean.
-    In that run the solver test `a_profiles_bottom_pulled_leaves_its_top` failed (fixed in 112e0931d7, not run yet) and sk28 step 24 (open).
-  - **sk550's cause:** no regression: our output is the same before and after the change (HORIZONTAL at step 15). live2 recorded the take again
-    today with a pointer that travels (1ff1c10a0f), and live now gives PERPENDICULAR to a block edge where the old take had HORIZONTAL.
-    An older difference of ours, still open. us201: its t2 and t3 match; only the old take differs.
+- **Midpoint and arcs: agent/skasm-all2 0734604a75 (skasm-perp), queue only if every run below is green by 21:45-22:00; else the next release (lead).**
+  - ymini2 24862 and ymini 42439 (tree c0bd59e53c and before) were green but for sk28 step 24, in all four waking variants. Cause: the box round a
+    line's middle sat half a pixel off. Exact offsets from live's coordinates (/root/tmp/skasm/fit2.py, origin px (1082, 519.5)): 8 px left snaps, 8.62
+    left with 7.42 below doesn't; 7 below snaps, 7.25 doesn't; 7.75 above snaps, 8.75 doesn't. Now the square a pointer lights points in (0734604a75).
+    The SKV variants and the Origin exception are gone, no recording needs them.
+  - Running: ymini sa8 (named takes, 3,715 takes, solver + scene tests, clippy; mid5/sa8.txt, results in skasm-keep/sa8), ymini2 pmain (REAL main be1dd4a4e9 +
+    the player fix, 3,709 takes; mid5/pmain.txt), then by itself ymini2 ui8 (whole UI crate; mid5/ui8.txt).
+  - **mid/both.txt is NOT main**: that build already had the first box. Every "worse than main" count up to 20:47 was against it. Compare with
+    pmain's run.txt instead: change `main=` in /root/tmp/skasm/mid5/ab.py.
+  - **sk550 step 15:** the take player left its pointer on the face after the click on Show constraints, so it never crossed the block's edge as live's
+    did. Fixed in c0bd59e53c; my version now gives live's PERPENDICULAR; main's side comes from pmain. Step 37 is a difference of its own, before and after (SKETCH-TRIM-CLICK-BY-TILE).
   - **Arcs:** live2's rule is in: the left end stays unless the right one lies more than 21.1 degrees lower; one above the other: the lower stays. All 64 drags fit.
   - 937c17ee15: a constraint's tile is hit up to 24 px right of its left edge (hm1227-sk-dimtile s96); play t1 and t2 in the app after it.
 - **agent/skasm-stack-d is now 97b9d57550** (skasm-next, untested): the 4 FS-SPLIT-CREATED-BY commits + a click on the Explode step dialog beside its
@@ -26,9 +27,9 @@ Updated 2026-12-27 20:20 UTC. Read docs/DECISIONS.md first; history (all states 
 - asm-insert-spline-part-ok s4: ours 1.129 mm (x) and 0.146 mm (z) off. By the numbers live's box round the part is 2.26 mm wider and 0.29 mm taller
   than ours; my reading: a loose box round spline and fillet faces. One take; proposal: leave it.
   asm-spline-revolute-pin-to-spline-face-ok s5: the connector on a spline side, psui's rework.
-- **The drawing step (drw431-dim-frame-edge s10, DEPTH-0750): just begun, no cause yet.** Dimension tool, click on the sheet's frame at (9.8, 120), on Front's edge
-  at [0, 0, 5], then at (35, 125); after Escape live has a dimension "7.740" at (34.6, 125.1). What ours has there I haven't looked up:
-  the newest replay's log doesn't hold it, so replay it first (two more takes: -reads, -reads2).
+- **The drawing step (drw431-dim-frame-edge s10): handed over 20:33** (relay live2-c153-0750.md). Live lists the frame line's 7.740 only after Escape, ours once
+  placed; both retakes left out the placing click. live2 is asked for a new take; a fault would be psui's.
+- Clean-up: spark's skasm-next copy is gone (44 GB). ymini2 agents/skasm-perp (33 GB target) and skasm-keep/{sa6,sa7,pmain,pn} go once the runs above are read.
 - c2-cov2-sm-hem-jog and c2-sm-loft-basic: studied before, rare, optional. Every other open P1 has another owner.
 - Spark's judn is DONE. Without a result at the 540 s limit: hm1218-vperp--t2, -vperp2 t1 and t2, hm1224-edgecoin t1 and t2 (cut them or give them longer);
   em2-mini, em2-rev never ran (judn.sh needs -e, not -x).
