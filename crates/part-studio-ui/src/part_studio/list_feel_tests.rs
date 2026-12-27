@@ -2981,7 +2981,8 @@ fn an_open_row_menu_keeps_what_its_row_lights(cx: &mut TestAppContext) {
             let v = l.view.read(cx);
             let hover = v.highlighted_hover(cx);
             let on = |r: &Option<Reference>| match r {
-                Some(r) => hover.contains(r) && v.ui.menu_ref.as_ref() == Some(r),
+                // (A part's row alone stays lit, its outline goes.)
+                Some(r) => hover.contains(r) != matches!(r, Reference::Body(_)) && v.ui.menu_ref.as_ref() == Some(r),
                 None => v.sketches_shown_for_now().contains(&sketch) && v.row_hover_filled(sketch, cx),
             };
             rows.iter().filter(|(_, r)| on(r)).map(|(n, _)| *n).collect()
