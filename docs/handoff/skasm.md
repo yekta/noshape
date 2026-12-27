@@ -1,6 +1,6 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-27 13:47 UTC. Read docs/DECISIONS.md first; history (all states until 12-26 16:44) is in docs/handoff/archive/skasm.md.
+Updated 2026-12-27 13:59 UTC. Read docs/DECISIONS.md first; history (all states until 12-26 16:44) is in docs/handoff/archive/skasm.md.
 
 ## Now
 - **State 12-27 13:47.** aece49ef2d (FS-FOLD-AFTER-SPLIT-FAILS) is in the release branch and reaches main with the lead's stack 612f0a23db (queued 13:33, about 14:20). **Once that's on main I may queue the corner break and the
@@ -13,14 +13,16 @@ Updated 2026-12-27 13:47 UTC. Read docs/DECISIONS.md first; history (all states 
   skasm-rr3; rr4/rr4.txt, RR4END) measures it with 16 to 128 sections and lists the faces at 8 mm (log skasm-keep/rr4/s32.log) against live's (round-relief-1227/relief-t1.json). It edits worktree skasm-perp: before using that
   worktree restore crates/custom/src/custom/host/sheetmetal.rs and crates/model/tests/sheetmetal_std.rs there. Don't widen the test's 0.01 mm³ without the cause.
 - **Flange on both pieces (agent/skasm-stack-c2):** its test's notch failed as an Extrude ("failed: None") also with the merge scope; rr4 cuts in both directions (rr4/std-flange.rs = the clean file). Green there: commit it.
-- **Plane seen edge on (stack-c2):** coincident_takes_a_plane_seen_edge_on is ok on vibe2; the rest of the UI crate ran at 13:47 (1335 of 1504 ok, none failed). Then the app replay of hm1226-edgeback (t1, t2).
-- **Slow sheet metal / FeatureScript tests of agent/skasm-try:** in skasm-rr3 (rr3/rr3.txt, SLOWDONE).
+- **Plane seen edge on (stack-c2):** the whole UI crate is green (1490 passed, 13:50). Next the app replay of hm1226-edgeback (t1, t2) on spark. Dimension: live2's first run says the plane lights and is taken up to 5 or 6 px over
+  a face, with or without a pick, the face never; Coincident the same. **Code nothing for that before live2's second run and its clean Coincident take.**
+- **Slow sheet metal / FeatureScript tests of agent/skasm-try:** 250 passed, the 2 failed are the relief volumes and the flange test above (13:48; they take 81 s).
 - **Corner break (agent/skasm-cbreak ab373b3730):** skasm-cbk2 (ymini, about 17 tickets there) → skasm-mid2 (midpoint box).
 - **Chamfer stack:** agent/skasm-pcb d7da81a1a5; lp/lp.diff goes in as its own commit; tell core when it's on main. **agent/skasm-horord efb2de4f5b** on top: only its test was wrong (the point is drawn AFTER the line, as in live's
   take; main's rule in `level_lines` turns what was drawn later); needs one run of the scene tests.
 - agent/skasm-ids and agent/skasm-split2 are green, their slow tests still to run.
 - **skasm-em3 and skasm-jud** (spark, after 15:00): start again with em3/em3.sh and jud/jud.sh (the deletes are written out now).
-- **Missing dimension:** no code until live2's next take.
+- **Missing dimension (12-26 20:57), solved by live2 (hm1227-sk-dimtile t1 = t2):** a second click on a constraint tile, or 5 px beside its edge, places no dimension; 16 px beside it does. Main has that rule since b11
+  (sketch.rs ~8116, DIMENSION-ON-TILE-MARGIN), so nothing to code yet: play both takes once they're on main, then see why the old take differed (its red tile, over-defined sketch, 2 to 3 px from the click).
 - **SKETCH-MIDDLE-BACK-EDGE (P1): the cause written here at 12:10 was WRONG.** The view there is from below (N pressed twice, direction +z), so id 8 (z 0, CapStart) IS the front edge and the Mac
   player picks it right at all three places. Don't write the "look among the part's edges" fix. The fault shows only in the app: /root/tmp/skasm/em2/o1 (Linux), step 88 gives z 5.000, steps 101 and 114 z 0.
   Suspect: `midpoint_armed` in `update_hover` (behaviors.rs ~5121-5149): a snapped edge stays armed while the pointer is in the middle's window, also when the raw pick is no edge. Not shown yet.
