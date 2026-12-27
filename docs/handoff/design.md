@@ -1,4 +1,4 @@
-# design: current state (2026-12-27 00:21 UTC)
+# design: current state (2026-12-27 00:47 UTC)
 
 ## FIRST (12-27 00:21 UTC, wins over everything below)
 
@@ -8,6 +8,9 @@
 - **Popups sorted**: 12 (`page_popover`) for the notifications, the history filter and a Variable Studio's help (a rounded box 3 px inside it); look had done the calendar, colours, degree of freedom, sketch tolerance, Bezier degree. The rest keeps 8 (`page_card`): filter help, drawing tool help, exploding note, file card, tab preview, tab switcher (its tiles stand 10 px in).
 - **Cut after that = `agent/design-typed` = `16a2445ba7`** (tag `design-typed-full`), four commits on `design-cut`: dialog feet; 159 heights and places; thin text, thick lines, faded marks; Mirror strategy's table with room to its card's edges and Material's values without a line under each. Syntax and guard only. Guard's sum 1,879. The folders' guide lines have no tick any more: check in a picture.
 - To tick in TICKETS once played: NEW-LOOK-CAMERA-MENU-CUT, NEW-LOOK-DARK-DIMENSION-BUTTON, NEW-LOOK-TALL-DIALOG-OVER-TABS, LOOK-SWITCH-ROW-HOVER-STAYS.
+- **Now, lead's order 00:47** (needs no machine): the typed-in looks on `agent/design-typed`, in this order: sketch.rs, workspace.rs, drawing_drawprops.rs, assembly_panels.rs, each a commit of its own, chk.sh after each. Not started. `design-cut` and both waiting copies stay as they are.
+- The lead's corners are in the land check again as **`b43d0d0df8`** (was `cf2553e847`): `ruler.rs` has one more exception, the toolbar card around its buttons. My cut and look's `2b3c127ceb` still stand on the old one, so on ymini2 a `stands_on_the_scale` test that fails on the toolbar's card alone is this, not a fault; the rebase brings the exception.
+- Waiters (restart only these when they die after 2 h, never the units): design-tyapp's started 00:35; design-ty3's and design-cut's die about 00:53. An error in `tyapp.out` older than its unit's end is from an earlier run.
 - Order: ty3 green, look-after on main, rebase, pictures, paths to the lead, queue `design-cut` alone (the branch goes on afterwards). Then sketch.rs, workspace.rs, drawing_drawprops.rs, assembly_panels.rs: mostly Classic's one-off colours and sizes.
 - **Corner rule**: an item is never rounder than 8, however high; the outer corner is inner + room only where two rounded shapes stand 8 px or less apart. Dialogs and messages 12, feature dialogs and side panels 16.
 
