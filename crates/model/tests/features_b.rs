@@ -3239,10 +3239,11 @@ fn surface_extrude_add_joins_the_surface_it_meets() {
 }
 
 /// Split of a sheet by a tube through its middle keeps one side: the piece with the hole on one, the disc on the other
-/// (c2-surf-workshop-split's Split 2: both pieces' centres lie inside the tube, so both went with Keep front).
+/// (c2-surf-workshop-split's Split 2: both pieces' centres lie inside the tube, so both went with Keep front). A tube that
+/// ends before the sheet cuts it too, with its whole cylinder, unless trimmed (live2 12-27).
 #[test]
 fn split_of_a_sheet_by_a_tube_keeps_one_side() {
-    let run = |front: bool| {
+    let run = |front: bool, depth: &'static str, trimmed: bool| {
         let mut s = Studio::new();
         sheet_of(&mut s, DatumPlane::Front, (-0.05, 0.01), (0.05, 0.01), "100 mm", true, false);
         let mut sk = noshape_sketch::Sketch::new();
@@ -3251,7 +3252,7 @@ fn split_of_a_sheet_by_a_tube_keeps_one_side() {
         s.add("extrude", move |p| {
             p.set("bodyType", ParamValue::Enum("SURFACE".into()));
             p.set("surfaceEntities", ParamValue::Query(vec![Reference::SketchEntity { sketch: sk, entity: c }]));
-            p.set("depth", expr("30 mm"));
+            p.set("depth", expr(depth));
         });
         let r = s.ok();
         let ids: Vec<BodyId> = r.context.bodies.iter().map(|b| b.id.clone()).collect();
@@ -3261,16 +3262,19 @@ fn split_of_a_sheet_by_a_tube_keeps_one_side() {
             p.set("tool", ParamValue::Query(vec![Reference::Body(ids[1].clone())]));
             p.set("keepBothSides", ParamValue::Bool(false));
             p.set("keepFront", ParamValue::Bool(front));
+            p.set("useTrimmed", ParamValue::Bool(trimmed));
         });
         let r = s.ok();
         r.context.bodies.iter().filter(|b| b.kind == BodyKind::Surface && b.shape.faces().len() == 1).map(|b| b.shape.faces()[0].area().unwrap()).collect::<Vec<f64>>()
     };
-    let (a, b) = (run(true), run(false));
     let disc = PI * 0.01f64.powi(2);
-    assert!(a.len() == 1 && b.len() == 1, "{a:?} {b:?}");
-    let mut got = [a[0], b[0]];
-    got.sort_by(f64::total_cmp);
-    assert!(near(got[0], disc, 1e-6) && near(got[1], 0.01 - disc, 1e-6), "{got:?}");
+    for (depth, trimmed) in [("30 mm", false), ("30 mm", true), ("5 mm", false)] {
+        let (a, b) = (run(true, depth, trimmed), run(false, depth, trimmed));
+        assert!(a.len() == 1 && b.len() == 1, "{depth} {trimmed}: {a:?} {b:?}");
+        let mut got = [a[0], b[0]];
+        got.sort_by(f64::total_cmp);
+        assert!(near(got[0], disc, 1e-6) && near(got[1], 0.01 - disc, 1e-6), "{depth} {trimmed}: {got:?}");
+    }
 }
 
 /// Live core sheet-split-piece-order-1130: a strip split by a surface lists first the piece holding the strip's start

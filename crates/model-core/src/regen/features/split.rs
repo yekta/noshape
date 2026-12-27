@@ -40,11 +40,12 @@ fn resolve_tool(ev: &EvalCtx, r: &Reference, trimmed: bool) -> FResult<Tool> {
                 return err("Incorrect input for tool type.");
             }
             let faces = rebrand(ev, b.faces.clone());
-            let plane = if b.shape.count(ShapeType::Face) == 1 && !trimmed { b.shape.faces()[0].face_plane()? } else { None };
-            if let Some(pl) = plane {
+            let endless = if trimmed { None } else { endless_tool(ev, &b.shape)? };
+            if let (Some(_), Some(pl)) = (&endless, b.shape.faces().first().map(|f| f.face_plane()).transpose()?.flatten()) {
                 return Ok(Tool { body: Some(b.id.clone()), ..plane_tool(pl)? });
             }
-            Ok(Tool { names: names_for(&b.shape, faces), shape: b.shape.clone(), plane: None, body: Some(b.id.clone()) })
+            let shape = endless.unwrap_or_else(|| b.shape.clone());
+            Ok(Tool { names: names_for(&shape, faces), shape, plane: None, body: Some(b.id.clone()) })
         }
         Reference::Face(_) => {
             let (bi, fi) = *ev.resolve_faces(std::slice::from_ref(r)).first().ok_or_else(|| crate::regen::eval::FeatureError::at(&["tool"], "Select entity to split with."))?;
