@@ -6599,16 +6599,8 @@ static OpOut loft_impl(const OcShapeList& sections, bool solid, bool ruled, bool
   // loft (c2-loft-guide-curves-wave-washer's ring), and any other.
   if (solid)
   {
-    std::optional<bool> in = faces_face_in(out);
-    if (!in && !natural && !closed)
-      in = solid_inside_out(out);
-    if (!in)
-    {
-      GProp_GProps g;
-      BRepGProp::VolumeProperties(out, g);
-      in = g.Mass() < 0;
-    }
-    if (*in)
+    const std::optional<bool> in = faces_face_in(out);
+    if (in ? *in : solid_inside_out(out))
       out.Reverse();
   }
   {
@@ -7821,9 +7813,7 @@ static TopoDS_Shape repaired(const TopoDS_Shape& input, const TopoDS_Shape& r, H
   TopExp::MapShapes(s, TopAbs_FACE, fixed_faces);
   if (solids.Extent() != 1 || fixed_faces.Extent() != faces.Extent())
     return {};
-  GProp_GProps p;
-  BRepGProp::VolumeProperties(s, p);
-  if (p.Mass() <= 0 || !valid_shape(s))
+  if (solid_inside_out(solids(1)) || !valid_shape(s))
     return {};
   HHist step = new BRepTools_History(to_list(std::vector<TopoDS_Shape>{r}), cp);
   step->Merge(ctx->History());
@@ -14951,9 +14941,7 @@ static bool delete_prism_rounds(const TopoDS_Shape& solid, const std::vector<Top
     fix.FixSameParameter(e);
   ShapeIMap rm;
   TopExp::MapShapes(result, TopAbs_FACE, rm);
-  GProp_GProps g;
-  BRepGProp::VolumeProperties(result, g);
-  if (result.IsNull() || rm.Extent() != fm.Extent() - dels || g.Mass() <= 0 || !BRepCheck_Analyzer(result).IsValid())
+  if (result.IsNull() || rm.Extent() != fm.Extent() - dels || shape_inside_out(OcShape(result)) || !BRepCheck_Analyzer(result).IsValid())
     return false;
   hist = new BRepTools_History();
   ShapeIMap em;
