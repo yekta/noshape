@@ -3,6 +3,14 @@
 Updated 2026-12-27 11:05 UTC. Read docs/DECISIONS.md first; history (all states until 12-26 16:44) is in docs/handoff/archive/skasm.md.
 
 ## Now
+- **P0 FS-FOLD-AFTER-SPLIT-FAILS (blocks 0.4.119, lead: queued by 14:00, the sha to the lead AND qa): agent/skasm-fold 5501f68655** on main (worktree skasm-next). Cause: since 53bb7138b5 a
+  solid's edge keeps its sheet metal association attribute under its CURRENT name when a cut renames it; `accept.rs` `definition_type` (does a pick suit its field's Filter) looked under the pick's
+  saved name, found nothing and dropped the pick (Fold SM 1's fixed edge; also Flange and every std field with SheetMetalDefinitionEntityType). Fix: the names of what the pick finds now. The split fixes stay.
+  Tests in crates/model/tests/sheetmetal_std.rs: an_edge_picked_before_a_cut_renamed_it_stays_picked (custom feature and Flange), a_flange_refuses_a_renamed_wall_face_and_an_edge_cut_away.
+  Run: ticket 64301 on ymini (unit skasm-em2, its script replaced; em2/em2.txt: P0BUILD, P0 lines, TESTOLD must fail, TESTNEW green, NEXTDONE). It runs skasm-keep/p0/next.sh as soon as one is
+  there (8 minutes idle at most; touch skasm-keep/p0/stop to end it). Then: the document (fold.py; wanted 32 faces, 82 edges, 9226.68 mm³), the public sheet metal / custom documents, land.sh from skasm-next.
+- **To queue again after the P0** (ymini, their ticket went to it): em2 (/root/tmp/skasm/em2/em2-host.tmp.sh: midpoint REACH and OLDNEW, the hidden-edge trace) and skasm-cbk (`systemd-run … cbk.sh`, needs
+  agent/skasm-cbreak checked out in skasm-next). SKETCH-EDGE-BEHIND-EDGE and SKETCH-MIDDLE-BACK-EDGE look like one fault: the view is from below and ours takes the farther edge.
 
 - **The lead (04:17): the go-ahead holds for everything on this list, always; never end a turn waiting for it, take the next ticket.**
 - **Landed and ticked:** the goggles seam fix 3a8bdac9, the work limit 3d67f472. **In the land queue from skasm-next:** 7dfc312a (long lines and Split colour, checked since 10:49; landed: tick
