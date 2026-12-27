@@ -7287,6 +7287,35 @@ fn every_box_of_the_assembly_stands_on_the_scale(cx: &mut TestAppContext) {
     ruler.assert_on_scale();
 }
 
+/// What is typed in the Insert dialog's search field, and its placeholder, has the field's width in every theme.
+#[gpui::test]
+fn the_insert_dialogs_search_shows_its_text(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "the_insert_dialogs_search_shows_its_text", crate::theme::set_dark).is_some() {
+        return;
+    }
+    let path = two_parts_document(cx, "insert-search-text", |_| ());
+    let (window, view) = open_assembly_with_front(cx, &path);
+    cx.update_window(window, |_, w, cx| {
+        view.update(cx, |v, cx| {
+            v.ui.insert_memory = Some(noshape_ops::prefs::InsertMemory::default());
+            v.toggle_insert(w, cx);
+        })
+    })
+    .unwrap();
+    let mut text = None;
+    for _ in 0..200 {
+        draw(cx, window);
+        text = cx.update(|cx| view.read(cx).ui.insert_search.as_ref().and_then(|s| s.read(cx).text_bounds()));
+        if text.is_some() {
+            break;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(10));
+    }
+    let open = cx.update(|cx| view.read(cx).insert_open);
+    let text = text.unwrap_or_else(|| panic!("the search field isn't drawn (dialog open: {open})"));
+    assert!(f32::from(text.size.width) > 150., "the text has no room: {text:?}");
+}
+
 /// docs/DESIGN.md "Tooltips" over twelve instance rows.
 #[gpui::test]
 fn a_sweep_over_the_instances_leaves_only_the_resting_ones_tooltip(cx: &mut TestAppContext) {

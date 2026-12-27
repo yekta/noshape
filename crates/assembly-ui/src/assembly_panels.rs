@@ -3821,7 +3821,7 @@ impl AssemblyView {
         let help_focus = s.help_focus.clone();
         let select_focus = s.select_focus.clone();
         let name = self.assembly(cx).and_then(|a| a.instance(s.instance).map(|i| i.name.clone())).unwrap_or_default();
-        let mut body = v_flex().pt(noshape_ui::spaced(3.)).pb(noshape_ui::spaced(4.));
+        let mut body = v_flex().gap(px(noshape_ui::row_gap(0.))).pt(noshape_ui::spaced(3.)).pb(noshape_ui::spaced(4.));
         // Visibility conditions: hidden inputs and options don't show.
         let (shown, effective) = noshape_model::configuration::Configuration { inputs: inputs.clone(), configured: Vec::new() }.visibility(&s.values);
         let view = cx.entity();
@@ -5520,7 +5520,7 @@ impl AssemblyView {
                         .relative()
                         .flex_1()
                         .min_w_0()
-                        .child(crate::ui_script::mark(div().child(crate::ui::input_with_placeholder(st, ph, cx).h(noshape_ui::item_height(30.)).text_size(noshape_ui::text_step(12.)).pl(noshape_ui::spaced(5.)).map(noshape_ui::input_box).when(!st.read(cx).value().is_empty(), |i| i.suffix(insert_search_clear(cx)))), move || format!("field:{ph}"))),
+                        .child(crate::ui_script::mark(div().child(crate::os_ui::input_h(crate::ui::input_with_placeholder(st, ph, cx), f32::from(noshape_ui::item_height(30.))).text_size(noshape_ui::text_step(12.)).pl(noshape_ui::spaced(5.)).map(noshape_ui::input_box).when(!st.read(cx).value().is_empty(), |i| i.suffix(insert_search_clear(cx)))), move || format!("field:{ph}"))),
                 )
                 .children(sort)
                 .children(menu)
