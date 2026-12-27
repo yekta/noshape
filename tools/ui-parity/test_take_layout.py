@@ -50,3 +50,16 @@ live.close()
 if (got := run.triad_as_live(triad, live.name)) != [{"do": "click", "on": {"px": [1457, 716]}}, triad[1]]:
     print(f"the triad's presses: {got}")
 Path(live.name).unlink()
+# A pixel hovered while a part is held: as many whole pixels from ours' own press as live's went from live's (hm1226-cylhold).
+held = [
+    {"do": "drag", "from": {"face": [80, 10, 0], "instance": "Part 2 <1>"}, "to": {"rel_px": [5, 0]}, "hold": True},
+    {"do": "hover", "on": {"px": [958.76, 212.92]}, "ms": 100},
+    {"do": "release"},
+    {"do": "hover", "on": {"px": [958.76, 212.92]}, "ms": 100},
+]
+live = tempfile.NamedTemporaryFile("w", suffix=".json", delete=False)
+json.dump({"steps": [{"do": held[0], "dragPx": [[948.7615, 212.9161, "canvas"], [953.7615, 212.9161]]}] + [{"do": s} for s in held[1:]]}, live)
+live.close()
+if (got := run.held_pixels_as_live(held, live.name)) != [held[0], {"do": "move", "ms": 100, "rel_px": [10, 0]}, *held[2:]]:
+    print(f"a held hover: {got}")
+Path(live.name).unlink()
