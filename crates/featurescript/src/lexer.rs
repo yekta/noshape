@@ -121,10 +121,15 @@ pub fn lex(src: &str) -> Result<Vec<Token>, LexError> {
     let mut i = 0usize;
     let mut line = 1u32;
     let mut line_start = 0usize;
-    // Column of byte offset `at` (characters since the line start, 1-based).
-    let col_of = |line_start: usize, at: usize| -> u32 {
-        let s = &src[line_start..at];
-        if s.is_ascii() { s.len() as u32 + 1 } else { s.chars().count() as u32 + 1 }
+    // Column of byte offset `at` (characters since the line start, 1-based), counted on from the last one asked for: a
+    // line of data can be megabytes long.
+    let mut counted = (0usize, 1u32);
+    let mut col_of = |line_start: usize, at: usize| -> u32 {
+        if counted.0 < line_start {
+            counted = (line_start, 1);
+        }
+        counted = (at, counted.1 + src[counted.0..at].chars().count() as u32);
+        counted.1
     };
     while i < bytes.len() {
         let c = bytes[i];
@@ -339,6 +344,11 @@ mod tests {
         assert_eq!(t[1].pos, Pos { line: 2, col: 3 });
         assert_eq!(t[1].tok, Tok::Str("\u{263A}\n".into()));
         assert_eq!(t[2].pos, Pos { line: 2, col: 14 });
+        // Characters count, not bytes, over tokens, comments and a string's own line end.
+        let t = lex("\"é\" /* ü */ a /*\n*/ b é").unwrap_err();
+        assert_eq!(t.pos, Pos { line: 2, col: 6 });
+        let t = lex(&"1, ".repeat(400_000)).unwrap();
+        assert_eq!(t.last().map(|t| t.pos), Some(Pos { line: 1, col: 1_200_001 }));
     }
 
     #[test]

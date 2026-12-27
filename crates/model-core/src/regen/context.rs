@@ -138,6 +138,24 @@ impl Body {
         }
     }
 
+    /// The same body under another id.
+    pub(crate) fn with_id(&self, id: BodyId) -> Self {
+        Self {
+            id,
+            name: self.name.clone(),
+            kind: self.kind,
+            shape: self.shape.clone(),
+            faces: self.faces.clone(),
+            edges: self.edges.clone(),
+            vertices: self.vertices.clone(),
+            color: self.color,
+            composite: self.composite.clone(),
+            face_lookup: OnceLock::new(),
+            edge_lookup: OnceLock::new(),
+            vertex_lookup: OnceLock::new(),
+        }
+    }
+
     /// [`Body::new`] with the edge and vertex names already derived from the
     /// faces' ([`super::eval::names_for`], as `new` derives them): a part's
     /// 5000 edges and 3300 vertices named once, not twice.

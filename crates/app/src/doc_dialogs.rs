@@ -50,10 +50,10 @@ pub fn document_details(doc: Entity<DocModel>, window: &mut Window, cx: &mut App
         os::modal(dialog, "Document details", 600.)
             .child(
                 os::modal_body()
-                    .child(h_flex().gap(px(6.)).child(div().text_size(px(14.)).font_weight(FontWeight::SEMIBOLD).text_color(pal.text).child("Enter a document description:")).child(div().text_size(px(12.)).text_color(pal.text_muted).child("Maximum of 10000 characters")))
+                    .child(h_flex().gap(noshape_ui::spaced(6.)).child(div().text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::semibold()).text_color(pal.text).child("Enter a document description:")).child(div().text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).child("Maximum of 10000 characters")))
                     .child({
                         os::note_modal_input(Some("Enter a document description"), &desc_st.read(cx).value());
-                        noshape_ui::page_input(Textarea::new(&desc_st).h(px(96.)).text_size(px(14.)), false)
+                        noshape_ui::page_input(Textarea::new(&desc_st).h(px(96.)).text_size(noshape_ui::text_step(14.)), false)
                     })
                     .child({
                         let nrm = nrm.clone();
@@ -94,14 +94,14 @@ pub fn restore_deleted_workspaces(doc: Entity<DocModel>, window: &mut Window, cx
             vec![os::info_box("No deleted workspaces found in this document.").into_any_element()]
         } else {
             let by = doc.read(cx).session.store.author().to_string();
-            let line = |r: gpui_kit::Div| r.h(px(36.)).flex_none().items_center().border_b_1().border_color(pal.border).text_size(px(14.)).text_color(pal.text);
-            let head = line(h_flex()).debug_selector(|| "restore-ws-head".into()).font_weight(noshape_ui::bold()).child(div().w(px(34.)).flex_none()).child(div().w(px(183.)).flex_none().child("Name")).child(div().w(px(183.)).flex_none().child("Deleted by")).child(div().flex_1().child("Deleted at"));
+            let line = |r: gpui_kit::Div| r.h(noshape_ui::item_height(36.)).flex_none().items_center().border_b_1().border_color(pal.border).text_size(noshape_ui::text_step(14.)).text_color(pal.text);
+            let head = line(h_flex()).debug_selector(|| "restore-ws-head".into()).font_weight(noshape_ui::bold()).child(div().w(noshape_ui::text_width(34.)).flex_none()).child(div().w(noshape_ui::text_width(183.)).flex_none().child("Name")).child(div().w(noshape_ui::text_width(183.)).flex_none().child("Deleted by")).child(div().flex_1().child("Deleted at"));
             let mut rows = vec![os::info_box("Workspaces can be restored within 30 days of deletion.").into_any_element(), head.into_any_element()];
             rows.extend(deleted.into_iter().map(|b| {
                 let (picked, id) = (picked.clone(), b.id);
                 let on = picked.borrow().contains(&id);
                 line(h_flex())
-                    .child(div().w(px(217.)).flex_none().child(os::user_checkbox(SharedString::from(format!("restore-{}", id.0)), b.name.clone(), on).on_click(move |_, window, _| {
+                    .child(div().w(noshape_ui::text_width(217.)).flex_none().child(os::user_checkbox(SharedString::from(format!("restore-{}", id.0)), b.name.clone(), on).on_click(move |_, window, _| {
                         let mut p = picked.borrow_mut();
                         if let Some(i) = p.iter().position(|x| *x == id) {
                             p.remove(i);
@@ -110,7 +110,7 @@ pub fn restore_deleted_workspaces(doc: Entity<DocModel>, window: &mut Window, cx
                         }
                         window.refresh();
                     })))
-                    .child(div().w(px(183.)).flex_none().truncate().child(by.clone()))
+                    .child(div().w(noshape_ui::text_width(183.)).flex_none().truncate().child(by.clone()))
                     .child(div().flex_1().child(crate::start_library::format_onshape_time(b.deleted_at.unwrap_or(b.created))))
                     .into_any_element()
             }));
@@ -162,7 +162,7 @@ fn copy_dialog(doc: Entity<DocModel>, mv: Option<noshape_store::MicroversionId>,
             .child(
                 os::modal_body()
                     .child(os::field_label("Document name"))
-                    .child(os::input_h(os::modal_input(Some("Document name"), &name_st, cx), 32.).text_size(px(14.)))
+                    .child(os::input_h(os::modal_input(Some("Document name"), &name_st, cx), 32.).text_size(noshape_ui::text_step(14.)))
                     .child(os::field_label("Copy document to"))
                     .child(location.render(cx)),
             )
@@ -318,17 +318,17 @@ impl WorkspaceUnits {
             .w(px(w))
             .map(|d| noshape_app_core::ui_script::mark(d, || format!("field:{label}")))
             .border_b_1()
-            .border_color(rgb(0xd7d7d7))
+            .border_color(noshape_ui::role::border_subtle())
             .map(noshape_ui::input_box)
             .child(
                 Button::new(id)
                     .custom(plain)
                     .w_full()
-                    .h(px(26.))
+                    .h(noshape_ui::item_height(26.))
                     .rounded_none()
                     .justify_start()
-                    .pl(px(6.))
-                    .child(h_flex().w(px(w - 12.)).child(div().flex_1().text_size(px(13.33)).text_color(pal.text).child(shown)).child(os::glyph(os::GLYPH_CARET, 7., pal.text)))
+                    .pl(noshape_ui::spaced(6.))
+                    .child(h_flex().w(px(w - 12.)).child(div().flex_1().text_size(noshape_ui::text_step(13.33)).text_color(pal.text).child(shown)).child(os::glyph(os::GLYPH_CARET, 7., pal.text)))
                     .os_dropdown_menu(SharedString::from(format!("{id2}-dd")), true, move |mut m, _, _| {
                         for (i, o) in options.iter().enumerate() {
                             let (view, set) = (view.clone(), set.clone());
@@ -349,12 +349,12 @@ impl WorkspaceUnits {
         let pal = p();
         h_flex()
             .id(key)
-            .px(px(10.))
-            .pb(px(10.))
-            .gap(px(3.))
+            .px(noshape_ui::spaced(10.))
+            .pb(noshape_ui::spaced(10.))
+            .gap(noshape_ui::spaced(3.))
             .items_end()
-            .child(v_flex().child(div().pl(px(5.)).pt(px(5.)).text_size(px(12.)).text_color(pal.text_muted).child(label)).child(unit))
-            .child(v_flex().child(div().pl(px(5.)).pt(px(5.)).text_size(px(12.)).text_color(pal.text_muted).child("Display decimals")).child(decimals))
+            .child(v_flex().child(div().pl(noshape_ui::spaced(5.)).pt(noshape_ui::spaced(5.)).text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).child(label)).child(unit))
+            .child(v_flex().child(div().pl(noshape_ui::spaced(5.)).pt(noshape_ui::spaced(5.)).text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).child("Display decimals")).child(decimals))
             .into_any_element()
     }
 }
@@ -417,9 +417,9 @@ impl Render for WorkspaceUnits {
                 h_flex()
                     .id(("wu-group", g))
                     .when(noshape_ui::floating(), |d| d.flex_none())
-                    .h(px(32.))
-                    .px(px(4.))
-                    .gap(px(6.))
+                    .h(noshape_ui::item_height(32.))
+                    .px(noshape_ui::spaced(4.))
+                    .gap(noshape_ui::spaced(6.))
                     .cursor_pointer()
                     .child(crate::ui::glyph(if open { "ui-chevron-down" } else { "ui-chevron-right" }, 10., pal.text))
                     .child(div().text_size(noshape_ui::name_size(16.)).text_color(pal.text).child(titles[g]))
@@ -435,37 +435,36 @@ impl Render for WorkspaceUnits {
         v_flex()
             .id("workspace-units")
             .occlude()
-            .w(px(338.))
+            .w(noshape_ui::text_width(338.))
             .bg(noshape_ui::form_fill())
-            .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(5.)), blur_radius: px(10.), spread_radius: px(0.), inset: false }])
+            .shadow(noshape_ui::dialog_shadow(5., 10., 0.2))
             .map(noshape_ui::page_modal)
             .child(
                 h_flex()
-                    .h(px(29.))
-                    .bg(rgb(0xffffff))
-                    .border_b_1()
-                    .border_color(noshape_ui::rule(rgb(0xd7d7d7)))
+                    .h(noshape_ui::item_height(29.))
+                    .bg(noshape_ui::role::surface_panel())
+                    .map(|d| noshape_ui::line_below(d, noshape_ui::role::border_subtle()))
                     .map(noshape_ui::list_header)
-                    .child(noshape_ui::header_name(div(), 6., 13., FontWeight::MEDIUM).text_color(pal.text).child("Workspace units"))
+                    .child(noshape_ui::header_name(div(), 6., 13., noshape_ui::medium()).text_color(pal.text).child("Workspace units"))
                     .child(
                         div()
                             .id("wu-ok")
                             .map(|d| noshape_app_core::ui_script::mark(d, || "button:ok".into()))
-                            .size(px(28.))
+                            .size(noshape_ui::item_height(28.))
                             .flex()
                             .items_center()
                             .justify_center()
-                            .bg(rgb(0x009400))
+                            .bg(noshape_ui::role::success_fill())
                             .map(|d| noshape_ui::page_accept_box(d, false))
                             .cursor_pointer()
-                            .child(noshape_ui::accept_sign(crate::ui::glyph("check", 18., gpui_kit::rgb_static(0xffffff))))
+                            .child(noshape_ui::accept_sign(crate::ui::glyph("check", 18., noshape_ui::role::text_on_accent())))
                             .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.apply(cx))),
                     )
                     .child(
                         div()
                             .id("wu-cancel")
                             .map(|d| noshape_app_core::ui_script::mark(d, || "button:cancel".into()))
-                            .size(px(28.))
+                            .size(noshape_ui::item_height(28.))
                             .flex()
                             .items_center()
                             .justify_center()
@@ -714,9 +713,9 @@ pub fn move_to_document(doc: Entity<DocModel>, tabs: Vec<noshape_model::document
             let st = state.clone();
             div()
                 .id(id)
-                .px(px(12.))
-                .py(px(8.))
-                .text_size(px(14.))
+                .px(noshape_ui::spaced(12.))
+                .py(noshape_ui::spaced(8.))
+                .text_size(noshape_ui::text_step(14.))
                 .cursor_pointer()
                 .text_color(if on { pal.accent } else { pal.text })
                 .when(on, |d| d.border_b_2().border_color(pal.accent))
@@ -740,14 +739,14 @@ pub fn move_to_document(doc: Entity<DocModel>, tabs: Vec<noshape_model::document
                     let on = picked.as_ref() == Some(&target);
                     h_flex()
                         .id(("mtd", k))
-                        .h(px(32.))
-                        .px(px(10.))
-                        .gap(px(6.))
-                        .text_size(px(14.))
+                        .h(noshape_ui::item_height(32.))
+                        .px(noshape_ui::spaced(10.))
+                        .gap(noshape_ui::spaced(6.))
+                        .text_size(noshape_ui::text_step(14.))
                         .cursor_pointer()
                         .when(on, |d| d.bg(pal.accent_soft))
                         .map(noshape_ui::list_item)
-                        .when(!on, |d| d.hover(|d| d.bg(rgb(0xdef1fb))))
+                        .when(!on, |d| d.hover(|d| d.bg(noshape_ui::pointed(noshape_ui::role::accent_soft()))))
                         .child(os::page_icon(os::GLYPH_DOCUMENT, 18., pal.text_muted, cx))
                         .child(div().flex_1().truncate().child(crate::ui::user_text(name.clone())))
                         .map(|d| noshape_app_core::ui_script::mark(d, move || format!("list_row:{name}")))
@@ -767,19 +766,19 @@ pub fn move_to_document(doc: Entity<DocModel>, tabs: Vec<noshape_model::document
             let s = state.borrow();
             (s.all_refs, s.details)
         };
-        let moved = v_flex().pt(px(8.)).gap(px(2.)).child(div().text_size(px(13.)).text_color(pal.text_muted).child(count)).children(names.iter().map(|n| div().pl(px(8.)).text_size(px(14.)).child(crate::ui::user_text(n.clone()))));
+        let moved = v_flex().pt(noshape_ui::spaced(8.)).gap(noshape_ui::spaced(2.)).child(div().text_size(noshape_ui::text_step(13.)).text_color(pal.text_muted).child(count)).children(names.iter().map(|n| div().pl(noshape_ui::spaced(8.)).text_size(noshape_ui::text_step(14.)).child(crate::ui::user_text(n.clone()))));
         let references: Option<AnyElement> = if !ref_names.is_empty() {
             let n = ref_names.len();
             let line = if n == 1 { "1 referenced tab will be moved".to_string() } else { format!("{n} referenced tabs will be moved") };
             let (st_d, st_c) = (state.clone(), state.clone());
             Some(
                 v_flex()
-                    .pt(px(8.))
-                    .gap(px(2.))
+                    .pt(noshape_ui::spaced(8.))
+                    .gap(noshape_ui::spaced(2.))
                     .child(
                         h_flex()
-                            .gap(px(6.))
-                            .text_size(px(13.))
+                            .gap(noshape_ui::spaced(6.))
+                            .text_size(noshape_ui::text_step(13.))
                             .child(div().text_color(pal.text_muted).child(line))
                             .child(
                                 div()
@@ -795,7 +794,7 @@ pub fn move_to_document(doc: Entity<DocModel>, tabs: Vec<noshape_model::document
                                     }),
                             ),
                     )
-                    .when(details, |d| d.children(ref_names.iter().map(|n| div().pl(px(8.)).text_size(px(14.)).child(crate::ui::user_text(n.clone())))))
+                    .when(details, |d| d.children(ref_names.iter().map(|n| div().pl(noshape_ui::spaced(8.)).text_size(noshape_ui::text_step(14.)).child(crate::ui::user_text(n.clone())))))
                     .child(os::checkbox("mtd-all-refs", "Move all referenced tabs", all_refs).on_click(move |_, window, _| {
                         let on = st_c.borrow().all_refs;
                         st_c.borrow_mut().all_refs = !on;
@@ -804,7 +803,7 @@ pub fn move_to_document(doc: Entity<DocModel>, tabs: Vec<noshape_model::document
                     .into_any_element(),
             )
         } else if used_elsewhere {
-            Some(os::info_box("One or more tabs being moved contain workspace references. All referenced tabs will be moved as part of this operation.").mt(px(8.)).into_any_element())
+            Some(os::info_box("One or more tabs being moved contain workspace references. All referenced tabs will be moved as part of this operation.").mt(noshape_ui::spaced(8.)).into_any_element())
         } else {
             None
         };
@@ -812,8 +811,8 @@ pub fn move_to_document(doc: Entity<DocModel>, tabs: Vec<noshape_model::document
         os::modal(dialog, "Move to document", 460.)
             .child(
                 os::modal_body()
-                    .child(h_flex().border_b_1().border_color(noshape_ui::rule(rgb(0xeeeeee))).map(noshape_ui::page_tabs).child(tab("mtd-new", "New document", !other, false)).child(tab("mtd-other", "Other documents", other, true)))
-                    .when(!other, |d| d.child(os::field_label("Document name")).child(os::input_h(os::modal_input(Some("Document name"), &name_st, cx), 32.).text_size(px(14.))))
+                    .child(h_flex().border_b_1().border_color(noshape_ui::rule(noshape_ui::role::surface_well())).map(noshape_ui::page_tabs).child(tab("mtd-new", "New document", !other, false)).child(tab("mtd-other", "Other documents", other, true)))
+                    .when(!other, |d| d.child(os::field_label("Document name")).child(os::input_h(os::modal_input(Some("Document name"), &name_st, cx), 32.).text_size(noshape_ui::text_step(14.))))
                     .when(other, |d| d.child(v_flex().id("mtd-rows").max_h(px(300.)).overflow_y_scroll().children(rows)))
                     .child(moved)
                     // (Noted here: the block was built before the modal.)

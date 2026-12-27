@@ -28,7 +28,7 @@ pub fn ops() -> Vec<Op> {
             verb: "edit_in_context",
             summary: "Edit in context: open an instance's Part Studio with the assembly around it as context geometry",
             description: "Instance › Edit in context (help: Modeling in context): the instance's Part Studio shows the rest of the assembly, placed around the part, as its Assembly context. Without `context`, a new snapshot \"Context N\" (Edit in context, or Create new context once the Part Studio has contexts); with `context`, that existing context of this assembly (Edit Context N). List its geometry with query_entities `context: true` and reference it in features; a context no feature references goes away on context_exit. Not undoable, like the app. Replies with the Part Studio and the context (context_list's fields).",
-            fields: vec![doc_field(), asm_tab(), req("instance", s(), "A part or Part Studio instance (id or name); another document's part opens that document (its Main), the context stored in its Part Studio (live 2464)."), opt("context", s(), "An existing context of this assembly to edit in (default: a new one).")],
+            fields: vec![doc_field(), asm_tab(), req("instance", s(), "A part or Part Studio instance (id or name), or one inside subassemblies by path (\"Sub <1>/Part 1 <1>\"); another document's part opens that document (its Main), the context stored in its Part Studio (live 2464)."), opt("context", s(), "An existing context of this assembly to edit in (default: a new one).")],
             mutates: true,
             destructive: false,
             run: edit_in_context,
@@ -201,11 +201,15 @@ fn studio_reply(od: &mut OpenDoc, studio: TabId, id: u32) -> Result<OpOutput, Op
 fn edit_in_context(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     let (od, tab) = asm_target(ctx, a)?;
     let asm = assembly_of(od.doc(), tab).cloned().expect("assembly");
-    let top = find_instance(&asm, a.str("instance")?, "instance")?;
+    // Also a part inside subassemblies, by its path.
+    let path = super::assembly::find_occurrence(od.doc(), &asm, a.str("instance")?, "instance")?;
+    let holder = super::assembly::occurrence_holder(od.doc(), &asm, &path).expect("found");
+    let own = *path.last().expect("found");
+    let source = holder.instance(own).expect("found").source.clone();
     // Another document's part (live 2464): the context goes into that document's Part Studio, on its Main.
-    if let InstanceSource::External { key, body: Some(_), .. } = &asm.instance(top).expect("found").source {
+    if let InstanceSource::External { key, body: Some(_), .. } = &source {
         let r = crate::derived::ExternalRef::parse(key).ok_or_else(|| OpError::param("instance", "its reference can't be read"))?;
-        if asm.pinned_references.contains(&top) {
+        if holder.pinned_references.contains(&own) {
             return Err(OpError::param("instance", "its reference is pinned: Unpin reference first"));
         }
         let result = solve_assembly(od, tab, &asm, &SolveOptions::default());
@@ -213,13 +217,13 @@ fn edit_in_context(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
         let src = ctx.open(&r.path)?;
         let studio = src.doc().tabs.iter().find(|t| t.id.to_string() == r.tab).map(|t| t.id).ok_or_else(|| OpError::param("instance", "its Part Studio is no longer in the other document"))?;
         let ps = doc::studio(src.doc(), studio)?.clone();
-        let (id, new) = ic::context_for(&ps, &result, tab, Some(&vec![top]), None, glam::DMat4::IDENTITY, &name_of).ok_or_else(|| OpError::param("instance", "the instance has no geometry to edit in context"))?;
+        let (id, new) = ic::context_for(&ps, &result, tab, Some(&path), None, glam::DMat4::IDENTITY, &name_of).ok_or_else(|| OpError::param("instance", "the instance has no geometry to edit in context"))?;
         edit_studio_not_undoable(src, studio, "Edit in context", |ps| ic::install(ps, id, new))?;
         let mut out = studio_reply(src, studio, id)?;
         out.value["document"] = json!(r.path.display().to_string());
         return Ok(out);
     }
-    let studio = match &asm.instance(top).expect("found").source {
+    let studio = match &source {
         InstanceSource::Part { studio, .. } | InstanceSource::PartStudio { studio, .. } => *studio,
         _ => return Err(OpError::param("instance", "Edit in context is for part and Part Studio instances")),
     };
@@ -234,7 +238,7 @@ fn edit_in_context(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     };
     let result = solve_assembly(od, tab, &asm, &SolveOptions::default());
     let name_of = |p: &noshape_model::assembly::eval::InstancePath| asm.instance(p[0]).map(|i| i.name.clone()).unwrap_or_default();
-    let (id, new) = ic::context_for(&ps, &result, tab, Some(&vec![top]), existing, glam::DMat4::IDENTITY, &name_of).ok_or_else(|| OpError::param("instance", "the instance has no geometry to edit in context"))?;
+    let (id, new) = ic::context_for(&ps, &result, tab, Some(&path), existing, glam::DMat4::IDENTITY, &name_of).ok_or_else(|| OpError::param("instance", "the instance has no geometry to edit in context"))?;
     edit_studio_not_undoable(od, studio, "Edit in context", |ps| ic::install(ps, id, new))?;
     studio_reply(od, studio, id)
 }

@@ -324,10 +324,10 @@ impl PartStudioView {
                 .flex()
                 .items_center()
                 .justify_center()
-                .text_size(px(12.))
+                .text_size(noshape_ui::text_step(12.))
                 .cursor_pointer()
-                .when(on, |d| d.text_color(pal.accent).font_weight(FontWeight::MEDIUM))
-                .when(on && !noshape_ui::floating(), |d| d.child(div().absolute().left_0().right_0().bottom_0().h(px(2.)).bg(pal.accent)))
+                .when(on, |d| d.text_color(pal.accent).font_weight(noshape_ui::medium()))
+                .when(on && !noshape_ui::floating(), |d| d.child(div().absolute().left_0().right_0().bottom_0().h(noshape_ui::strong_line()).bg(pal.accent)))
                 .when(!on, |d| d.text_color(pal.text))
                 .map(|d| noshape_ui::pane_tab(d, on))
                 .child(label)
@@ -348,12 +348,12 @@ impl PartStudioView {
                 h_flex()
                     .id(SharedString::from(format!("cs-seed-{i}")))
                     .h(noshape_ui::md(23.))
-                    .pl(px(6.))
-                    .pr(px(4.))
-                    .text_size(px(13.33))
-                    .text_color(gpui_kit::rgb(0x555555))
+                    .pl(noshape_ui::spaced(6.))
+                    .pr(noshape_ui::spaced(4.))
+                    .text_size(noshape_ui::text_step(13.33))
+                    .text_color(noshape_ui::role::text_label())
                     .map(noshape_ui::list_item)
-                    .hover(|d| d.bg(with_alpha(gpui_kit::rgb(0xffffff), 0.35)))
+                    .hover(|d| d.bg(with_alpha(noshape_ui::role::surface_panel(), 0.35)))
                     .on_hover(cx.listener(move |this, on: &bool, _, cx| {
                         let want = on.then(|| r3.clone());
                         if this.ui.query_hover != want {
@@ -386,7 +386,7 @@ impl PartStudioView {
             .id("cs-selection")
             .track_focus(&cs.focus)
             .mx(noshape_ui::inset(3.))
-            .mt(px(5.))
+            .mt(noshape_ui::spaced(5.))
             .min_h(noshape_ui::md(26.))
             .max_h(px(160.))
             .overflow_y_scroll()
@@ -396,9 +396,9 @@ impl PartStudioView {
             .bg(pal.row_hover)
             .child(
                 div()
-                    .px(px(6.))
-                    .when(empty, |d| d.pt(px(6.)).pb(px(5.)).text_size(px(12.)).line_height(px(13.33)))
-                    .when(!empty, |d| d.pt(px(7.)).text_size(px(10.)).line_height(px(10.)))
+                    .px(noshape_ui::spaced(6.))
+                    .when(empty, |d| d.pt(noshape_ui::spaced(6.)).pb(noshape_ui::spaced(5.)).text_size(noshape_ui::text_step(12.)).line_height(noshape_ui::text_line(13.33)))
+                    .when(!empty, |d| d.pt(noshape_ui::spaced(7.)).text_size(noshape_ui::text_step(10.)).line_height(noshape_ui::text_line(10.)))
                     .text_color(pal.text_muted)
                     .child("Selection"),
             )
@@ -408,24 +408,24 @@ impl PartStudioView {
             .id("cs-patterns")
             .h(noshape_ui::md(27.))
             // Live 54b: 6 px under the Selection field.
-            .mt(px(6.))
-            .px(px(4.))
-            .gap(px(4.))
+            .mt(noshape_ui::spaced(6.))
+            .px(noshape_ui::spaced(4.))
+            .gap(noshape_ui::spaced(4.))
             .cursor_pointer()
             .child(
                 div()
-                    .size(px(12.))
-                    .rounded(px(3.))
+                    .size(noshape_ui::length::glyph_sm())
+                    .rounded(noshape_ui::corner(3.))
                     .border_1()
-                    .border_color(if patterns { pal.accent } else { gpui_kit::rgb(0xcccccc) })
-                    .bg(if patterns { pal.accent } else { gpui_kit::rgb(0xffffff) })
+                    .border_color(if patterns { pal.accent } else { noshape_ui::role::border_field() })
+                    .bg(if patterns { pal.accent } else { noshape_ui::role::surface_panel() })
                     .flex()
                     .items_center()
                     .justify_center()
-                    .when(patterns, |d| d.child(Icon::new(IconName::Check).with_size(px(10.)).text_color(noshape_ui::check_ink(gpui_kit::rgb_static(0xffffff)))))
+                    .when(patterns, |d| d.child(Icon::new(IconName::Check).with_size(noshape_ui::glyph_step(10.)).text_color(noshape_ui::check_ink(noshape_ui::role::text_on_accent()))))
                     .map(|d| noshape_ui::check_frame(d, patterns)),
             )
-            .child(div().text_size(px(13.33)).text_color(gpui_kit::rgb(0x666666)).child("Select patterns"))
+            .child(div().text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_secondary()).child("Select patterns"))
             .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                 if let Some(cs) = &mut this.ui.create_selection {
                     cs.patterns = !cs.patterns;
@@ -435,19 +435,19 @@ impl PartStudioView {
         let enabled = n > 0;
         let add = crate::ui_script::mark(div().id("cs-add"), || "button:Add selection".into())
             .debug_selector(|| "cs-add".into())
-            .w(px(135.))
-            .h(px(27.))
+            .w(noshape_ui::text_width(135.))
+            .h(noshape_ui::item_height(27.))
             .flex()
             .items_center()
             .justify_center()
             .rounded(noshape_ui::corner(3.5))
             .border_1()
-            .border_color(gpui_kit::rgb(0xaaaaaa))
-            .bg(gpui_kit::rgb(0xffffff))
-            .text_size(px(12.25))
-            .text_color(gpui_kit::rgb(0x333333))
-            .when(!enabled, |d| noshape_ui::off_label(d.text_color(gpui_kit::rgb(0x999999)), true, 0.4))
-            .when(enabled, |d| d.cursor_pointer().hover(|d| d.bg(gpui_kit::rgb(0xf2f2f2))).on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
+            .border_color(noshape_ui::role::border_control())
+            .bg(noshape_ui::role::surface_panel())
+            .text_size(noshape_ui::text_step(12.25))
+            .text_color(noshape_ui::role::text_primary())
+            .when(!enabled, |d| noshape_ui::off_label(d.text_color(noshape_ui::role::text_hint()), true, 0.4))
+            .when(enabled, |d| d.cursor_pointer().hover(|d| d.bg(noshape_ui::button_pointed(gpui_kit::rgb(0xf2f2f2)))).on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
                 this.cs_add(cx);
                 if let Some(f) = this.ui.create_selection.as_ref().map(|c| c.focus.clone()) {
                     window.focus(&f, cx);
@@ -496,8 +496,7 @@ impl PartStudioView {
                 .child(
                     h_flex()
                         .w_full()
-                        .border_b_1()
-                        .border_color(noshape_ui::rule(gpui_kit::rgb(0xeeeeee)))
+                        .border_b_1().border_color(noshape_ui::rule(noshape_ui::role::surface_well()))
                         .map(|d| noshape_ui::tabs_at(d, 0.))
                         .child(tab("Faces", !edges, false, cx))
                         .child(tab("Edges", edges, true, cx)),
@@ -505,16 +504,16 @@ impl PartStudioView {
                 .child(self.render_cs_select(list, current, cs.list_open, cx))
                 .child(field)
                 .child(checkbox)
-                .child(div().h(px(21.)).px(noshape_ui::inset(3.)).text_size(px(12.)).line_height(px(21.)).child(result))
+                .child(div().h(noshape_ui::xs(21.)).px(noshape_ui::inset(3.)).text_size(noshape_ui::text_step(12.)).line_height(noshape_ui::text_line(21.)).child(result))
                 .child(h_flex().h(noshape_ui::md(27.)).px(noshape_ui::inset(3.)).justify_center().child(add))
                 .child(
                     // ? help row (live 54b: 27 px, the ? centred 15.5 px down).
                     h_flex()
                         .h(noshape_ui::md(27.))
-                        .pt(px(4.))
-                        .pr(px(4.))
+                        .pt(noshape_ui::spaced(4.))
+                        .pr(noshape_ui::spaced(4.))
                         .justify_end()
-                        .child(crate::ui::help_mark_or(div().size(px(14.)).rounded_full().bg(with_alpha(pal.text, 0.55)).flex().items_center().justify_center().text_size(px(10.)).text_color(pal.dialog_bg).child("?"))),
+                        .child(crate::ui::help_mark_or(div().size(noshape_ui::length::glyph_md()).rounded(noshape_ui::round()).bg(with_alpha(pal.text, 0.55)).flex().items_center().justify_center().text_size(noshape_ui::text_step(10.)).text_color(pal.dialog_bg).child("?"))),
                 )
                 .into_any_element(),
         )
@@ -529,12 +528,12 @@ impl PartStudioView {
             let (k, on) = (*k, *k == current);
             div()
                 .id(SharedString::from(format!("cs-opt-{label}")))
-                .h(px(20.))
-                .px(px(6.))
+                .h(noshape_ui::xs(20.))
+                .px(noshape_ui::spaced(6.))
                 .flex()
                 .items_center()
-                .text_size(px(13.33))
-                .text_color(noshape_ui::ink(gpui_kit::rgb(0x000000)))
+                .text_size(noshape_ui::text_step(13.33))
+                .text_color(noshape_ui::role::text_strong())
                 .map(noshape_ui::menu_row)
                 .map(|d| noshape_ui::page_option(d, on, highlight, gpui_kit::rgb_static(0xffffff)))
                 .child(*label)
@@ -556,14 +555,13 @@ impl PartStudioView {
                 h_flex()
                     .id("cs-kind")
                     .h(noshape_ui::md(26.))
-                    .pl(px(6.))
-                    .bg(gpui_kit::rgb(0xffffff))
-                    .border_b_1()
-                    .border_color(noshape_ui::rule(gpui_kit::rgb(0xd7d7d7)))
+                    .pl(noshape_ui::spaced(6.))
+                    .bg(noshape_ui::role::surface_panel())
+                    .map(|d| noshape_ui::line_below(d, noshape_ui::role::border_subtle()))
                     .cursor_pointer()
-                    .child(div().flex_1().text_size(px(13.33)).text_color(noshape_ui::ink(gpui_kit::rgb(0x000000))).child(kind_label(current)))
+                    .child(div().flex_1().text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_strong()).child(kind_label(current)))
                     // Live 54b: an 8 x 5 px #777 caret, its right end 6 px in from the select's.
-                    .child(crate::ui::menu_arrow("ui-caret-down", 20., gpui_kit::rgb(0x777777)))
+                    .child(crate::ui::menu_arrow("ui-caret-down", 20., noshape_ui::role::text_mark()))
                     .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                         if let Some(cs) = &mut this.ui.create_selection {
                             cs.list_open = !cs.list_open;
@@ -580,11 +578,11 @@ impl PartStudioView {
                                 .id("cs-kind-list")
                                 .occlude()
                                 .w(px(if noshape_ui::floating() { 220. } else { 194. }))
-                                .py(px(1.))
-                                .bg(gpui_kit::rgb(0xffffff))
+                                .py(noshape_ui::spaced(1.))
+                                .bg(noshape_ui::role::surface_panel())
                                 .border_1()
-                                .border_color(gpui_kit::rgb(0x767676))
-                                .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(2.)), blur_radius: px(4.), spread_radius: px(0.), inset: false }])
+                                .border_color(noshape_ui::role::border_tick_off())
+                                .shadow(noshape_ui::control_shadow(2., 4., 0.2))
                                 .map(noshape_ui::page_menu)
                                 .children(rows)
                                 .on_mouse_down_out(cx.listener(|this, _: &MouseDownEvent, _, cx| {

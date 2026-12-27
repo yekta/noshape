@@ -63,6 +63,7 @@
 #include <Poly_Triangulation.hxx>
 #include <BRepTopAdaptor_FClass2d.hxx>
 #include <BRep_Builder.hxx>
+#include <Geom_ConicalSurface.hxx>
 #include <BRep_Tool.hxx>
 #include <ElSLib.hxx>
 #include <GProp_GProps.hxx>
@@ -132,6 +133,53 @@ struct Sheet
   occ::handle<Geom_Surface> round = {};
   bool                      rim   = false; // where a wall ends beside a removed face it runs into smoothly
 };
+
+// OCCT's own, which offsets a cone in a left-handed frame (a mirrored part's) to the wrong side.
+occ::handle<Geom_Surface> offset_of(const occ::handle<Geom_Surface>& on, const double by, BRepOffset_Status& st)
+{
+  const auto cone = occ::down_cast<Geom_ConicalSurface>(on);
+  return BRepOffset::Surface(on, !cone.IsNull() && !cone->Position().Direct() ? -by : by, st);
+}
+
+// A sheet on a surface closed round on itself where another sheet's edge lies too, on a copy of its own: the fuse takes
+// that edge as it runs there, a whole turn off this sheet, and its pieces come out turned.
+void own_surfaces(std::vector<Sheet>& sheets)
+{
+  ShapeIMap edges;
+  for (const Sheet& s : sheets)
+    TopExp::MapShapes(s.face, TopAbs_EDGE, edges);
+  for (Sheet& s : sheets)
+  {
+    TopLoc_Location                 at;
+    const occ::handle<Geom_Surface> on = BRep_Tool::Surface(s.face, at);
+    if (on.IsNull() || (!on->IsUPeriodic() && !on->IsVPeriodic()))
+      continue;
+    ShapeIMap mine;
+    TopExp::MapShapes(s.face, TopAbs_EDGE, mine);
+    bool   shared = false;
+    double a, b;
+    for (int i = 1; i <= edges.Extent() && !shared; ++i)
+      shared = !mine.Contains(edges(i)) && !BRep_Tool::CurveOnSurface(TopoDS::Edge(edges(i)), on, at, a, b).IsNull();
+    if (!shared)
+      continue;
+    const occ::handle<Geom_Surface> own = occ::down_cast<Geom_Surface>(on->Copy());
+    const BRep_Builder              bld;
+    TopoDS_Face                     f;
+    bld.MakeFace(f, own, at, BRep_Tool::Tolerance(s.face));
+    for (int i = 1; i <= mine.Extent(); ++i)
+    {
+      const TopoDS_Edge               e  = TopoDS::Edge(mine(i).Oriented(TopAbs_FORWARD));
+      const occ::handle<Geom2d_Curve> c1 = BRep_Tool::CurveOnSurface(e, on, at, a, b);
+      if (BRep_Tool::IsClosed(e, on, at))
+        bld.UpdateEdge(e, c1, BRep_Tool::CurveOnSurface(TopoDS::Edge(e.Reversed()), on, at, a, b), own, at, BRep_Tool::Tolerance(e));
+      else
+        bld.UpdateEdge(e, c1, own, at, BRep_Tool::Tolerance(e));
+    }
+    for (TopoDS_Iterator w(s.face.Oriented(TopAbs_FORWARD)); w.More(); w.Next())
+      bld.Add(f, w.Value());
+    s.face = TopoDS::Face(f.Oriented(s.face.Orientation()));
+  }
+}
 
 double volume_of(const TopoDS_Shape& s)
 {
@@ -445,7 +493,7 @@ bool kept_of(const TopoDS_Face& f, double t, double run, Kept& k, std::string& w
   }
   BRepOffset_Status st;
   k.base = g, k.d = d;
-  k.off = BRepOffset::Surface(g, d, st);
+  k.off = offset_of(g, d, st);
   if (k.off.IsNull() || st == BRepOffset_Degenerated)
     return why = "a face's offset degenerate", false;
   return true;
@@ -1578,7 +1626,7 @@ bool open_at(Kept& K, int c, double at, std::string& why)
   K.opened = c, K.from = at, K.period = period, K.first = K.own[2 * c], K.closed[c] = false;
   K.own[2 * c] = K.box[2 * c] = B[2 * c], K.own[2 * c + 1] = K.box[2 * c + 1] = B[2 * c + 1];
   BRepOffset_Status st;
-  K.base = g, K.off = BRepOffset::Surface(g, K.d, st);
+  K.base = g, K.off = offset_of(g, K.d, st);
   return !K.off.IsNull() || (why = "a face's offset degenerate", false);
 }
 
@@ -4703,80 +4751,6 @@ struct Tried
   std::vector<char>        dead;
 };
 
-// A sheet on a surface closed round on itself where another sheet's edge lies too, on a copy of its own: the fuse takes
-// that edge as it runs there, a whole turn off this sheet, and its pieces come out turned.
-static void own_surfaces(std::vector<Sheet>& sheets)
-{
-  ShapeIMap edges;
-  for (const Sheet& s : sheets)
-    TopExp::MapShapes(s.face, TopAbs_EDGE, edges);
-  for (Sheet& s : sheets)
-  {
-    TopLoc_Location                 at;
-    const occ::handle<Geom_Surface> on = BRep_Tool::Surface(s.face, at);
-    if (on.IsNull() || (!on->IsUPeriodic() && !on->IsVPeriodic()))
-      continue;
-    ShapeIMap mine;
-    TopExp::MapShapes(s.face, TopAbs_EDGE, mine);
-    bool   shared = false;
-    double a, b;
-    for (int i = 1; i <= edges.Extent() && !shared; ++i)
-      shared = !mine.Contains(edges(i)) && !BRep_Tool::CurveOnSurface(TopoDS::Edge(edges(i)), on, at, a, b).IsNull();
-    if (!shared)
-      continue;
-    const occ::handle<Geom_Surface> own = occ::down_cast<Geom_Surface>(on->Copy());
-    const BRep_Builder              bld;
-    TopoDS_Face                     f;
-    bld.MakeFace(f, own, at, BRep_Tool::Tolerance(s.face));
-    for (int i = 1; i <= mine.Extent(); ++i)
-    {
-      const TopoDS_Edge               e  = TopoDS::Edge(mine(i).Oriented(TopAbs_FORWARD));
-      const occ::handle<Geom2d_Curve> c1 = BRep_Tool::CurveOnSurface(e, on, at, a, b);
-      if (BRep_Tool::IsClosed(e, on, at))
-        bld.UpdateEdge(e, c1, BRep_Tool::CurveOnSurface(TopoDS::Edge(e.Reversed()), on, at, a, b), own, at, BRep_Tool::Tolerance(e));
-      else
-        bld.UpdateEdge(e, c1, own, at, BRep_Tool::Tolerance(e));
-    }
-    for (TopoDS_Iterator w(s.face.Oriented(TopAbs_FORWARD)); w.More(); w.Next())
-      bld.Add(f, w.Value());
-    s.face = TopoDS::Face(f.Oriented(s.face.Orientation()));
-  }
-}
-
-// Whether two sheets on one surface closed round on itself meet along an edge that runs a whole turn off one of them: the
-// fuse keeps one curve for both, so one sheet always comes out turned inside out (own_surfaces keeps them apart).
-static bool a_turn_apart(const std::vector<Sheet>& sheets)
-{
-  struct Side
-  {
-    size_t        sheet;
-    Geom_Surface* on;
-    gp_Pnt2d      a, b;
-  };
-  std::vector<Side> sides;
-  for (size_t k = 0; k < sheets.size(); ++k)
-  {
-    TopLoc_Location                 at;
-    const occ::handle<Geom_Surface> on = BRep_Tool::Surface(sheets[k].face, at);
-    if (on.IsNull() || !on->IsUPeriodic())
-      continue;
-    for (TopExp_Explorer x(sheets[k].face, TopAbs_EDGE); x.More(); x.Next())
-    {
-      const TopoDS_Edge e = TopoDS::Edge(x.Current().Oriented(TopAbs_FORWARD));
-      double            a, b;
-      if (const occ::handle<Geom2d_Curve> c = BRep_Tool::CurveOnSurface(e, on, at, a, b); !c.IsNull() && !BRep_Tool::IsClosed(e, on, at))
-        sides.push_back({k, on.get(), c->Value(a), c->Value(b)});
-    }
-  }
-  const auto apart = [](const gp_Pnt2d& p, const gp_Pnt2d& q, double turn) { return std::abs(std::abs(p.X() - q.X()) - turn) < 1e-9 && std::abs(p.Y() - q.Y()) < 1e-9; };
-  for (const Side& p : sides)
-    for (const Side& q : sides)
-      if (p.sheet < q.sheet && p.on == q.on)
-        if (const double turn = p.on->UPeriod(); (apart(p.a, q.a, turn) && apart(p.b, q.b, turn)) || (apart(p.a, q.b, turn) && apart(p.b, q.a, turn)))
-          return true;
-  return false;
-}
-
 // `less`: without the sheets that bound no cavity.
 // The sheets a removed face opens the part by: its plane, cylinder or cone run on past it by `run` (one wider than half a
 // turn in two), a free-form one as it is, where the part turns off it everywhere (a wall can't end past it).
@@ -5736,10 +5710,7 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
   lap("made");
   tried.settled = !plain;
   NCollection_List<TopoDS_Shape> args;
-  if (space_around_walls(faces_kept, removed, t)) // (inward some then built with half the hollow left solid)
-    own_surfaces(sheets);
-  else if (a_turn_apart(sheets))
-    return why = "two sheets meet a whole turn apart", false;
+  own_surfaces(sheets);
   for (const Sheet& s : sheets)
     args.Append(s.face);
   // The sheets cut by one another: each one's pieces make up all of it, or a cavity's side would be open (the fuse drops

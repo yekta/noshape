@@ -49,6 +49,9 @@ carry meaning 3:1. Disabled items and an icon's pale secondary tone are exempt: 
 
 **3D highlights stay warm** (amber): under-defined sketch lines are blue, so a blue selection would be lost among them.
 
+**Sketch ink follows what lies behind it**, not the theme: dark inks on a light part, light inks on a dark one, also in the
+other theme; never light text with a dark outline on a light part (DECISIONS SKETCH-INK-BY-WHAT-LIES-BEHIND).
+
 ## Components
 
 Button (primary, secondary, ghost, danger), icon button, split and group tool buttons, toolbar, text / number / quantity
@@ -73,7 +76,7 @@ and strip buttons, segmented choices, chips and cards; not to table rows and oth
 
 **No divider next to a card** (user, 12-25). On the window's ground space alone separates: no line between cards, above a footer or under a
 top bar, and never one that touches a card or runs along its edge. A divider lives inside one card, between two groups of its content, and
-ends short of the card's edges on both sides, where the card's texts stand (`line_over`, `line_under`). Beside the rail that is one inset,
+ends short of the card's edges on both sides, where the card's texts stand (`line_over`, `line_under`; `line_above`, `line_below` where Classic draws a line of its own colour). Beside the rail that is one inset,
 12, for a panel's name, its fields and its texts (`panel_side`); only the fill of a row reaches past it. The card itself has no line around it, only its fill and shadow. Bars and footers of a page of cards have the ground's own colour, and every card
 keeps the same distance to the window's edge on all sides that it reaches: `shell.side`, 12, in every window. A line stops short of any control that sits on
 it (6 px on both sides), and runs through that control's middle; the control has a fill and an edge that show in light and dark.

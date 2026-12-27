@@ -9,6 +9,18 @@ use crate::renderer::Uploader;
 use crate::scene::Instance;
 use glam::{DVec2, DVec3};
 
+/// Seen within this many degrees of its direction, a feature's arrow (and the Section view's turning rings) isn't drawn
+/// and takes no pointer (live hm1227-moveface-arrow-endon2, -arrow-endon-section: hidden up to 5.0, drawn from 5.44).
+pub const ARROW_END_ON_DEG: f64 = 5.2;
+/// The Section view's arrow has a wider one (live hm1227-arrow-endon-section, -section2: hidden at 10.0 degrees, drawn
+/// from 10.87).
+pub const SECTION_ARROW_END_ON_DEG: f64 = 10.4;
+
+/// Whether looking along `view` sees something pointing along `dir` end-on, within `deg` degrees.
+pub fn seen_end_on(view: DVec3, dir: DVec3, deg: f64) -> bool {
+    view.normalize_or_zero().dot(dir.normalize_or_zero()).abs() > deg.to_radians().cos()
+}
+
 /// The view a frame is rendered for.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct View {
@@ -36,6 +48,11 @@ impl View {
     /// The viewing direction (from the eye towards the target).
     pub fn direction(&self) -> DVec3 {
         (self.camera.target - self.camera.eye()).normalize_or_zero()
+    }
+
+    /// Whether an arrow along `dir` is seen end-on, within `deg` degrees.
+    pub fn sees_end_on(&self, dir: DVec3, deg: f64) -> bool {
+        seen_end_on(self.direction(), dir, deg)
     }
 }
 

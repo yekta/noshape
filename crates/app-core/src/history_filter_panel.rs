@@ -85,7 +85,7 @@ impl Render for HistoryFilterPanel {
         let new = noshape_ui::floating();
         let (inset, row) = (if new { noshape_ui::t().space.md } else { 5. }, px(noshape_ui::row_gap(14.)));
         // The new look's labels stand level with their field.
-        let label = |t: &'static str| div().w(px(if new { 110. - 2. * inset } else { 100. })).flex_none().map(|d| if new { d.h(px(field_h)).flex().items_center() } else { d.pt(px(12.)).pl(px(4.)) }).text_size(px(11.)).text_color(rgb(0x666666)).child(t);
+        let label = |t: &'static str| div().w(px(if new { 110. - 2. * inset } else { 100. })).flex_none().map(|d| if new { d.h(px(field_h)).flex().items_center() } else { d.pt(noshape_ui::spaced(12.)).pl(noshape_ui::spaced(4.)) }).text_size(noshape_ui::text_step(11.)).text_color(noshape_ui::role::text_secondary()).child(t);
         // Select lists hang under their field (bounds recorded on paint).
         let (tab_anchor, by_anchor): (BoundsCell, BoundsCell) = Default::default();
         let under = |a: &BoundsCell| {
@@ -101,7 +101,7 @@ impl Render for HistoryFilterPanel {
                 .child(canvas(move |b, _, _| probe.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full())
                 .w(px(field_w))
                 .h(px(field_h))
-                .pl(px(8.))
+                .pl(noshape_ui::spaced(8.))
                 .pr(noshape_ui::room(6.))
                 .border_b_1()
                 .border_color(rgb(0xeaeaea))
@@ -110,7 +110,7 @@ impl Render for HistoryFilterPanel {
                 .map(|d| noshape_ui::page_select(d, field_w, false))
                 .text_color(pal.text)
                 .child(div().flex_1().min_w_0().truncate().child(text))
-                .child(if noshape_ui::floating() { os::select_arrow() } else { os::glyph(os::GLYPH_CARET, 10., rgb(0x666666)) })
+                .child(if noshape_ui::floating() { os::select_arrow() } else { os::glyph(os::GLYPH_CARET, 10., noshape_ui::role::text_secondary()) })
         };
         let tab_name = edit.tab.and_then(|t| self.tabs.iter().find(|x| x.0 == t)).map(|t| t.1.clone()).unwrap_or_else(|| "Any".into());
         let view = cx.entity();
@@ -189,10 +189,10 @@ impl Render for HistoryFilterPanel {
             .w(px(112. + field_w))
             .bg(pal.panel)
             .border_1()
-            .border_color(rgb(0xd7d7d7))
+            .border_color(noshape_ui::role::border_subtle())
             .rounded(px(noshape_ui::t().radius.popup))
-            .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(6.)), blur_radius: px(12.), spread_radius: px(0.), inset: false }])
-            .map(noshape_ui::page_card)
+            .shadow(noshape_ui::popup_shadow(6., 12., 0.2))
+            .map(noshape_ui::page_popover)
             .px(px(inset))
             .when(new, |d| d.py(px(inset)))
             .text_color(pal.text)
@@ -221,9 +221,9 @@ impl Render for HistoryFilterPanel {
                                     .items_center()
                                     .rounded(noshape_ui::corner(3.5))
                                     .border_1()
-                                    .border_color(rgb(0xaaaaaa))
+                                    .border_color(noshape_ui::role::border_control())
                                     .text_size(noshape_ui::text_step(12.25))
-                                    .text_color(rgb(0x999999))
+                                    .text_color(noshape_ui::role::text_hint())
                                     .map(|d| noshape_ui::off_label(d, !any_kind, 0.4))
                                     .when(any_kind, |d| d.cursor_pointer().text_color(pal.text))
                                     .map(noshape_ui::pane_button)

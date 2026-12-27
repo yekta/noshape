@@ -493,7 +493,7 @@ impl Render for AdvancedSearch {
                 .cursor_pointer()
                 .map(|d| noshape_ui::page_select(d, 238., false))
                 .child(div().flex_1().min_w_0().truncate().when(placeholder, |d| d.italic().text_color(pal.text_faint)).child(text))
-                .child(if noshape_ui::floating() { os::select_arrow() } else { os::glyph(os::GLYPH_CARET, 9., rgb(0x666666)) })
+                .child(if noshape_ui::floating() { os::select_arrow() } else { os::glyph(os::GLYPH_CARET, 9., noshape_ui::role::text_secondary()) })
         };
         let types_text = if self.types.is_empty() { "All".to_string() } else { self.types.join(", ") };
         let v1 = view.clone();
@@ -595,12 +595,12 @@ impl Render for AdvancedSearch {
         v_flex()
             .id("adv-search")
             .occlude()
-            .w(px(360.))
-            .bg(rgb(0xffffff))
+            .w(noshape_ui::length::panel())
+            .bg(noshape_ui::role::surface_panel())
             .border_1()
-            .border_color(rgb(0xd7d7d7))
+            .border_color(noshape_ui::role::border_subtle())
             .rounded(px(noshape_ui::t().radius.popup))
-            .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(6.)), blur_radius: px(12.), spread_radius: px(0.), inset: false }])
+            .shadow(noshape_ui::popup_shadow(6., 12., 0.2))
             .map(noshape_ui::page_popover)
             .pt(noshape_ui::room(8.))
             .text_color(pal.text)

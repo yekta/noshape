@@ -5,7 +5,9 @@ boxes at its edge and the room between them (docs/DESIGN.md "Rounding is a scale
 
   tools/ui-parity/popups.py [--all] <file.shapes or folder>...
 
-Prints those where the outer rounding isn't the inner one plus the room; with --all every kind of surface.
+Prints those where the outer rounding isn't the inner one plus the room (the surface's line of 1 px included), and what
+stands nearer to a side than a menu's room; with --all every kind of surface. Left out: small signs, rows scrolled out
+of a list's view or cut by it, what lies behind the surface, and a table's rows from edge to edge.
 """
 import os
 import sys
@@ -18,15 +20,31 @@ STEPS = {20: 4, 28: 6, 32: 8, 40: 12, 48: 16}
 
 # A box further in than this doesn't run beside its surface's corner: it keeps its own step.
 BESIDE = 8.1
+# The least room to a surface's side (space.xs), and the smallest thing that is an item.
+ROOM, ITEM = 4, 28
 
 
 def rows(path):
-    """(height, width, x, y, how far inside its fill is drawn: across, down) of what can be clicked."""
+    """(height, width, x, y, how far inside its fill is drawn: across, down) of what can be clicked and stands whole in
+    the view of its list."""
     for line in open(path):
         if line.startswith("i "):
             n = line.split()
-            x, y, w, h, dx, dy = map(float, n[1:5] + n[10:12])
-            yield h, w, x, y, dx, dy
+            # (A build of before 12-26 has the code line where the fill's distance is now.)
+            n[10:12] = n[10:12] if ".rs:" not in "".join(n[10:12]) else [0, 0]
+            x, y, w, h, cx, cy, cw, ch, dx, dy = map(float, n[1:9] + n[10:12])
+            if x > cx - 1 and y > cy - 1 and x + w < cx + cw + 1 and y + h < cy + ch + 1:
+                yield h, w, x, y, dx, dy
+
+
+def behind(outer, path):
+    """What could be clicked at the surface's place in the last screen before it: it lies behind."""
+    folder, name = os.path.split(path)
+    for before in sorted((f for f in os.listdir(folder) if f.endswith(".shapes") and f < name), reverse=True):
+        boxes = read(os.path.join(folder, before))[0]
+        if not any(all(abs(b[k] - outer[k]) < 1 for k in "xywh") for b in boxes):
+            return {row[:4] for row in rows(os.path.join(folder, before))}
+    return set()
 
 
 def surfaces(boxes, shadows, window):
@@ -55,8 +73,11 @@ def own(outer, boxes, all_surfaces):
 def at_edge(outer, boxes, path):
     """The outermost items of a surface with a rounding: (room, rounding, where). An item nothing is painted for (a row
     the pointer isn't over) counts with its height's rounding."""
-    held = [b for b in boxes if inside(b, outer) and b["w"] * b["h"] < outer["w"] * outer["h"] * 0.98 and max(b["r"]) > 0 and min(b["w"], b["h"]) >= 12 and not full(b)]
+    held = [b for b in boxes if inside(b, outer) and b["w"] * b["h"] < outer["w"] * outer["h"] * 0.98 and max(b["r"]) > 0 and min(b["w"], b["h"]) >= ITEM - 0.5 and not full(b)]
+    hidden = behind(outer, path)
     for h, w, x, y, dx, dy in rows(path):
+        if (h, w, x, y) in hidden:
+            continue
         step = next((r for size, r in STEPS.items() if abs(h - size) < 0.3), None)
         row = dict(x=x + dx, y=y + dy, w=w - 2 * dx, h=h - 2 * dy, r=[step] * 4)
         if step and w >= h and inside(row, outer) and not any(inside(row, b) or inside(b, row) for b in held):
@@ -68,6 +89,8 @@ def at_edge(outer, boxes, path):
         right, below = outer["w"] - left - b["w"], outer["h"] - top - b["h"]
         across, down = min(left, right), min(top, below)
         corner = max(across, down) < max(outer["r"]) + 0.1
+        if not corner and max(left, right) < 1.5:
+            continue
         yield min(across, down), max(b["r"]), "corner" if corner else "side", f"{b['w']:g}x{b['h']:g} at {left:g},{top:g}"
 
 
@@ -85,9 +108,9 @@ def main():
             if not edge:
                 kinds[("nothing at its edge", outer, "-", "-", "")].add((size, where, ""))
             for room, inner, place, item in edge:
-                off = abs(outer - inner - room) >= 0.6
+                off = abs(outer - inner - room) > 1.1 if place == "corner" else room < ROOM - 0.1
                 word = f"OFF in its {place}" if off else "ok"
-                kinds[(word, outer, f"{inner:g}", f"{room:.3g}", f", wants {inner + room:.3g}" if off else "")].add((size, where, item))
+                kinds[(word, outer, f"{inner:g}", f"{room:.3g}", f", wants {inner + room:.3g}" if off and place == "corner" else "")].add((size, where, item))
                 if off:
                     wrong.add(size)
     for (word, outer, inner, room, wants), at in sorted(kinds.items(), key=lambda k: (k[0][0] == "ok", k[0][0], k[0][1], k[0][2:])):

@@ -7,7 +7,7 @@ use crate::error::OpError;
 use crate::ops::{config_arg, doc_field, s, strings};
 use crate::registry::{Args, Op, OpOutput, opt, req};
 use crate::{Ctx, OpenDoc, assembly as sa};
-use noshape_model::assembly::eval::{AssemblyResult, SolveOptions};
+use noshape_model::assembly::eval::{AssemblyResult, ExternalStudios, SolveOptions};
 use noshape_model::assembly::ops::InstanceClipboard;
 use noshape_model::assembly::{Assembly, InstanceId, InstanceSource, MateId, SubassemblyLock};
 use noshape_model::document::{TabContent, TabId};
@@ -332,14 +332,13 @@ fn set_configuration(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     let asm = assembly(od, tab)?;
     let id = find_instance(asm, a.str("instance")?, "instance")?;
     let name = asm.instance(id).map(|i| i.name.clone()).unwrap_or_default();
-    let src = match asm.instance(id).map(|i| &i.source) {
-        Some(InstanceSource::Part { studio, .. } | InstanceSource::PartStudio { studio, .. }) => Some(*studio),
-        Some(InstanceSource::Assembly { assembly, .. }) => Some(*assembly),
-        _ => None,
-    };
-    let values = match src {
-        Some(src) => crate::ops::source_config_arg(od, src, a)?,
-        None => config_arg(a)?,
+    let values = match asm.instance(id).map(|i| &i.source) {
+        Some(InstanceSource::Part { studio: src, .. } | InstanceSource::PartStudio { studio: src, .. } | InstanceSource::Assembly { assembly: src, .. }) => crate::ops::source_config_arg(od, *src, a)?,
+        Some(InstanceSource::External { key, .. }) => match crate::derived::ExternalDocs.studio(key) {
+            Some((doc, src)) => crate::ops::source_config_in(&doc, src, a)?,
+            None => return Err(OpError::param("instance", "the document it comes from can't be read")),
+        },
+        _ => config_arg(a)?,
     };
     let r = solve(od, tab, &SolveOptions::default())?;
     let ok = commit(od, tab, &sa::change_configuration_description(&name), &r, |x| x.set_instance_config(id, values))?;

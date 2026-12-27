@@ -593,10 +593,14 @@ impl NamedPosition {
     }
 }
 
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct ExplodedView {
     pub name: String,
     pub steps: Vec<ExplodeStep>,
+    /// Where the instances stood when the view was made, or at its last Reset starting position (live
+    /// hm1226-explode-reset); one that isn't here starts from its place in the assembly.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub start: Vec<(InstanceId, Placement)>,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -641,6 +645,11 @@ impl ExplodeStep {
 }
 
 impl ExplodedView {
+    /// The places the steps start from, `now` being the assembly's own.
+    pub fn starting_from(&self, now: &[(InstanceId, Placement)]) -> Vec<(InstanceId, Placement)> {
+        now.iter().map(|(id, p)| (*id, self.start.iter().find(|(i, _)| i == id).map_or(*p, |(_, s)| *s))).collect()
+    }
+
     /// Move step `from` to index `to` (steps in between shift by one).
     pub fn move_step(&mut self, from: usize, to: usize) -> bool {
         if from >= self.steps.len() || to >= self.steps.len() || from == to {

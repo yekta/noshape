@@ -53,15 +53,17 @@ impl DrawingEditor {
             let frame = self.geoms.get(&id).and_then(|g| g.frame).ok_or("the view isn't built yet")?;
             self.placement(id).ok_or("the view isn't built yet")?.to_sheet(frame.project(p))
         } else if let Some(b) = t.get("break_line") {
-            // A break's first line (its middle), by the view's name and the break's index (live2 2188: a model point
-            // there moves with the break).
+            // A break line (its middle), by the view's name and the line's index: 0 and 1 the first break's two (live2 2188:
+            // a model point there moves with the break).
             let name = b.get("view").and_then(Value::as_str).ok_or("break_line: a view name")?;
             let index = b.get("index").and_then(Value::as_u64).unwrap_or(0) as usize;
             let view = self.view_named(name)?;
-            let built = self.built.as_ref().ok_or("the sheet isn't built yet")?;
-            let pick = built.picks.iter().position(|p| *p == PickTarget::BreakLine { view, index }).ok_or_else(|| format!("no break {index} on {name}"))? as u32;
-            let line = built.geometry.lines.iter().find(|l| l.pick == pick).ok_or("the break isn't drawn")?;
-            *line.points.get(line.points.len() / 2).ok_or("an empty line")?
+            let lines = self.break_lines(view, index / 2).ok_or_else(|| format!("no break line {index} on {name}"))?;
+            let line = &lines[index % 2];
+            match line.as_slice() {
+                [a, b] => [(a[0] + b[0]) / 2.0, (a[1] + b[1]) / 2.0],
+                points => *points.get(points.len() / 2).ok_or("an empty line")?,
+            }
         } else if let Some(axis) = t.get("hole_axis").and_then(Value::as_str) {
             // The sheet's first hole table's origin indicator: the middle of its X or Y arrow (one pick, its menu has
             // the flips).
@@ -467,15 +469,15 @@ impl DrawingEditor {
             }
         }
         // A held view is read by the orange lines inside its box, which stays where it was until the release: once it is
-        // pulled clear of that box only the view it lies over reads (live hm1224-drw-viewdrag s33-s36, two takes: Right
-        // held over Front, EDGE Front alone).
+        // pulled with its frame clear of that box only the view it lies over reads (live hm1224-drw-viewdrag, two takes:
+        // s33-s36 Right held over Front, EDGE Front alone; s2-s4 Front pulled 40 px up, its frame 68 px high, EDGE Front).
         if let Drag::MoveViews { start, views, .. } = &self.drag
             && !self.dragged_views().is_empty()
         {
             let m = [(self.cursor[0] - start[0]).abs(), (self.cursor[1] - start[1]).abs()];
             let clear: Vec<String> = views
                 .iter()
-                .filter(|v| self.placement(**v).is_some_and(|b| m[0] > b.max[0] - b.min[0] || m[1] > b.max[1] - b.min[1]))
+                .filter(|v| self.placement(**v).map(|b| noshape_scene::drawing_tools::view_frame_box(b.min, b.max)).is_some_and(|(a, c)| m[0] > c[0] - a[0] || m[1] > c[1] - a[1]))
                 .map(|v| self.ui_view_name(*v))
                 .collect();
             selection.retain(|(k, o)| k != "VIEW" || !clear.contains(o));
@@ -810,6 +812,13 @@ impl DrawingEditor {
             // (Not with table cells picked: live2 drw-table-cells-remove s11, Remove ▸ Columns clicked over Isometric.)
             if let Some(v) = hovered.filter(|_| self.cell_sel.is_none()) {
                 selection.push(("EDGE+".into(), self.ui_view_name(v)));
+            }
+        }
+        // A break line under the pointer reads as an edge of its view (live hm1226-drw-breakhover s20-s48).
+        if let Some(Sel::Break(v, _)) = self.hover.and_then(|h| self.sel_of_pick(h)) {
+            let edge = ("EDGE".into(), self.ui_view_name(v));
+            if !selection.contains(&edge) {
+                selection.push(edge);
             }
         }
         // A leader's end held over an edge: that edge lit (live2 hm1225-drw-balloondrag s54-56, s83-85, -leaderdrag2 s40);

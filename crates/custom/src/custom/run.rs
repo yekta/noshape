@@ -21,8 +21,12 @@ use std::collections::HashMap;
 use std::sync::{Arc, LazyLock};
 use std::time::{Duration, Instant};
 
-/// Regeneration time limit for one feature.
-const TIME_LIMIT: Duration = Duration::from_secs(60);
+/// The most work one feature (or a table) may do, in the interpreter's steps: it stops a script that doesn't end, at the
+/// same place on every machine. (By the clock, 60 s, a long feature failed on a busy machine and all after it with it.)
+pub const WORK_LIMIT: u64 = 600_000_000;
+/// Behind [`WORK_LIMIT`], for a script that calls the slowest kernel operations without end: far longer than any
+/// feature that ends takes; the process's CPU time has to pass it too, so waiting on a busy machine doesn't count.
+pub const TIME_LIMIT: Duration = Duration::from_secs(600);
 /// The longest a dialog's FeatureScript function (editing logic, a
 /// manipulator change function) may run: then the kernel work it is in is
 /// cancelled and the function fails, the fields staying as they are
@@ -345,7 +349,8 @@ pub(crate) fn run_feature(ev: &mut EvalCtx, cell: &Arc<GlobalCell>, params: &[Pa
                     noshape_featurescript::value::set_shown_counters(counters);
                     host::set_derived(derived);
                     let mut i = Interp::new();
-                    i.set_deadline(Some(Instant::now() + TIME_LIMIT));
+                    i.set_work_limit(WORK_LIMIT);
+                    i.set_time_limit(TIME_LIMIT);
                     i.set_cancel(cancel.clone().map(|c| Box::new(move || c.aborted()) as Box<dyn Fn() -> bool + Send>));
                     // NOSHAPE_FS_PROFILE=1: each custom feature's slowest lines on stderr, as the dialog's editing logic
                     // (=fn: its functions and natives, the closures running).
@@ -365,7 +370,7 @@ pub(crate) fn run_feature(ev: &mut EvalCtx, cell: &Arc<GlobalCell>, params: &[Pa
                     let mut lines: Vec<(Arc<str>, u32, std::time::Duration)> = i.profile.take().map(|p| p.times.into_iter().map(|((m, l), t)| (m, l, t)).collect()).unwrap_or_default();
                     if print {
                         lines.sort_by_key(|l| std::cmp::Reverse(l.2));
-                        eprintln!("[fs profile] {feature_id:?}: {:?}", t.elapsed());
+                        eprintln!("[fs profile] {feature_id:?}: {:?}, {} steps", t.elapsed(), i.steps());
                         for (m, l, d) in lines.iter().take(30) {
                             eprintln!("  {d:>10.2?} {m}:{l}");
                         }

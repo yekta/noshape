@@ -30,118 +30,88 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (12-27 09:45)
+## NOW (12-27 14:20)
 
-**09:45 12-27, newest first (wins over what stands below):**
-- **Orders (lead):** go straight on after the compaction. INTERFERENCE-ERROR-SAYS-NONE queued by 14:00 UTC is in tonight's release,
-  otherwise the next. 40 lines per command, end at 180k.
-- **Queued:** psui-face3 as cd079693 (worktree psui-bom, keep it clean), behind skasm's stack.
-- **Stack on psui-face3 0ed260e76b, all in psui-bom2's repository:** psui-insconf 44764bda8c, psui-interf 86aaf75afc, **psui-viewkey
-  7e7a0b7dcf** (a fault found by the full run: in an assembly the view key closed the menu and did nothing, because the key's way was
-  set before the focus moved; now `os_menu::send_again` gives it out anew in both studios; the test runs with the menu drawn in front and
-  not), psui-rigid 629561fe22, psui-rows 49ed0b6ed8, **psui-confmass b2e8a8275d** (checked out in psui-bom2; WIP, being compiled).
-- **Runs for the release (tree 7e7a0b7dcf):** ymini2 **psui-g2** (g2.log, g2run.sh: view key and both interference dialogs with and
-  without the change, clippy, AGENT_API7.md in agents/psui-bom/out, app-core and assembly-ui in full). ymini **psui-f7** (f7.log says
-  f2fd5883d9, but tree and script were replaced at 10:0x: now interference units, model-core, assembly, ops, part-studio-ui in full).
-  Both green: put AGENT_API7.md into its commit, land psui-viewkey (holds insconf, interf, viewkey) after cd079693 has landed, or
-  stacked on it. Red wanted in "WITHOUT".
-- **psui-rigid + psui-rows, run r1 on ymini2 (tree 975b82731a):** compile, clippy, coverage, assembly in full green; ops 616 passed, 1 red
-  and assembly-ui 345 passed, 2 red: faults of the two new tests (corrected and folded in: a wrong argument; `assembly_entities` answers
-  an error for an empty instance) and the view key (above). The rows test was green WITHOUT its change, so it now moves the pointer
-  between two picks: it has to be seen red without `gather_picked`. The workspace compiles on spark (975b82731a, rc 0). Next: run
-  r1run.sh again (script and unit psui-r1 as they are; sync from psui-rows), AGENT_API.md, a P2 ticket for "Edit…" of a whole Part
-  Studio, proper commits instead of WIP. live2 has queued our four 09:15 questions on lane 2.
-- **CONFIGURED-MATERIAL-MASS, psui-confmass:** written, not compiled yet (spark unit psui-opchk6, opchk6.log): `PropertyRow.density`,
-  `configured_properties::{part_properties_in, studio_in, set_material_density}`, `bom::occurrence_props` (also other documents' parts),
-  used by the Part Studio's and the assembly's Mass properties, centre of mass, drawings' part info, URDF export and
-  `query_mass_properties`; `part_configured_properties` set takes input and option names; test
-  `a_configured_material_or_mass_is_what_the_part_weighs` (e2e.rs). To do: tests, a UI check of the Mass properties dialog, AGENT_API.md.
-- **spark:** rp (339 takes) and sf wait in the slot queue; the lead freed the disk.
+### 14:20 UTC 12-27, newest
 
-**09:16 12-27, newest first (wins over what stands below):**
-- **Orders (lead, after the 09:1x compaction):** interference messages and their tests, then the P3 replay readout (768970ab6d, is in
-  psui-face3), then the next P1s of mine. What isn't queued by 14:00 UTC goes into the next release. ≤40 lines at 160 characters per
-  command, end at 180k.
-- **Queued:** psui-face3 as cd079693 (worktree psui-bom, keep it clean).
-- **Runs, none has started (their logs are in /root/psui-scratch):** ymini **psui-f7** (f7.log; view key, interference; the lead moved
-  its ticket into slotq.aside, it comes back by itself). ymini2 **psui-r1** (r1.log, r1run.sh; the tree of psui-rows fcaf2c8ddf, so
-  psui-rigid too: compile, clippy, the new tests with and without the change, AGENT_API_r1.md, ops/assembly/assembly-ui in full; a
-  compile error ends it at once). spark **psui-opchk6** (opchk6.log; I put the psui-rows tree there while it waited, so it checks
-  fcaf2c8ddf although its log says 19151ad021). spark **rp** (rpwait.log) and **sf** (~/tmp/psui/sf.out, "SF-DONE": the tolerance dialog
-  with qa's main1729fc2c; one crop of the last ~/tmp/psui/sf/f*.png, then tick GDT-SYMBOL-FONT).
-- **psui-rigid:** live2 answered the last open point (09:07, edit5/edit6): surfaces and sketches are drawn at once when their filter goes
-  on, gone at once when it goes off, there after the check; ours does that by the code, add it to the dialog's test. Asked of live2
-  (09:15 in the relay): Restore after ✕, "Edit…" in the graphics menu, Esc with several picked, a configured subassembly's menu.
-- **New, next to code: CONFIGURED-MATERIAL-MASS** (docs/TICKETS.md, with the plan); its own branch on psui-rows, no code written yet.
-- Closed: ISOLATE-SHOW-INTERNAL-GEOMETRY (its test is on main).
+- **psui-nx is rebased onto main: 04e66d8748** (seven commits, conflicts resolved, both rustc guards pass; saved as
+  origin `parked/psui-nx`: delete that branch when it has landed). The lead's stack is on main as 870365061a. **Land it
+  by about 20:00** (05:00 release) with land.sh as a unit, once the check, mass tests and r4 are green.
+- **Runs on this tree:** spark mt.sh (units and part-studio-ui mass; model-data's 2 passed), then mt2.sh (workspace check
+  --tests, mass tests; ~/tmp/psui/mt2.log), both behind other builds. **Leave the check on spark or use
+  a Mac ticket, NOT vibe2 (lead 14:2x: vibe2 is kept clear for qa's release takes until 16:30; don't start v2.sh).**
+  land.sh may queue meanwhile, its checks start at 16:31. ymini: c4 (unit psui-c4, copy renewed 14:16). ymini2: r4 (unit psui-r4, r4.log:
+  assembly-ui, assembly in full, mass, clippy).
+- **Don't edit psui-bom before r4.log says SYNCED.** Then `python3 /root/psui-scratch/exn.py` in its root:
+  EXPLODE-STEP-NAME (the step has its name from the first change on, its row is marked for the player, one new test);
+  not compiled yet, an own commit; it may follow after the land.
+- psui-bom2 is removed (landed). **psui-bom stays until psui-nx has landed**, then remove it (disk 82 %). vibe2
+  ~/agents/psui-bom2 (3.5 GB) can go too.
+- **When the green build holds 870365061a** (/root/green/SHA): interference check on /root/psui-scratch/ggi/m.noshape
+  (private), tick INTERFERENCE-ERROR-SAYS-NONE, delete /root/psui-scratch/ggi (vibe2's copy is gone).
+- **Next tickets (qa, 12-27, TICKETS 205-218):** ASM-INSERT-PENDING-ORDER, ASM-MENU-ROWS-1227, PART-PROPERTIES-CATEGORY,
+  TAKE-CFG29-TAB. ASM-MATE-DIALOG-DRAG is on main (c6af836da9, test `drags_with_a_mate_connectors_dialog_open_are_the_dialogs`):
+  tick it. /root/psui-scratch/st.py `<take> <from> <to> <state keys>` prints a live take's steps.
+- Insert dialog's rows: coded and tested in psui-nx, nothing left to code.
 
-**08:58 12-27, before that:**
-- **psui-face3 is QUEUED as cd079693** (27 commits, both checks and the precheck green; g1 rc 0: ops 616, assembly-ui 342, app 77). Not landed yet. Keep psui-bom clean until it is; don't queue from psui-bom before that. Once on main: one release-note line to the lead, tick its tickets, then psui-insconf, psui-interf, psui-viewkey each on its own (after f7 is read).
-- **f7 on ymini** (interference with its three corrected tests, insconf's clippy, view key): running since 08:45, nothing read yet.
-- **psui-rigid = 19151ad021:** the dialog "Edit Part Studio instance" is written (Change configuration's dialog with the three filter buttons, preview, one step, Restore), "Edit…" first in the row's menu, no freedom icon when nothing comes in, UI test `a_whole_part_studio_is_edited_in_its_dialog`; style_guard green. NOT compiled: unit psui-opchk6 checks this tree on spark (opchk6.log). Guess, not in live's takes: Restore puts the change back as one step (as Insert's does), and the message shows only when something was changed. Ask live2. Missing: tests run, AGENT_API.md, a P2 ticket; the graphics menu has no "Edit…" (not recorded).
-- **psui-rows = fcaf2c8ddf** (on psui-rigid, checked out in psui-bom2): ASM-INSERT-ROWS-AGAIN. Parts picked since the last click follow together, the last picked's box centre at the pointer; copies are counted per dialog; after a click only the dialog's first part stands off. Test `parts_picked_row_by_row_are_dropped_together`. NOT compiled. Guesses: Esc drops everything on the pointer; standard content is placed by itself. The op `assembly_insert` still counts all copies in the assembly.
-- **spark rp** (339 takes for the cylinder drag and the edge reach): its build waits in cargo's queue.
+### 13:37 UTC 12-27
 
-**08:47 12-27, before that (wins over what stands below):**
-- **psui-face3 = 0ed260e76b (worktree psui-bom, clean, 27 commits on main of 08:38) isn't queued yet.** The full run of the old tree
-  (f3y, ymini) is read: all green but three small faults of ours, corrected and folded in: the assembly's sketch point test aimed
-  outside the window; one colour and one size too many typed in (style_guard compiled and run here by rustc: green now); the fourth
-  red, AGENT_API.md, is in the branch's top commit. **Waiting for two results of the corrected tree:** unit psui-g1 on ymini2 (g1.log:
-  compile check of the workspace, then ops, assembly-ui and the app in full) and the compile check on spark (opchk6.log; its first
-  line names the old sha, but the corrected tree was synced before it started). Both "END rc 0": queue at once from psui-bom,
-  land.sh as a unit, one release-note line to the lead. If ymini2's compile check is green, spark's adds nothing. At 13:00 take
-  out what is still red, all queued by 14:00.
-- The held drawing view (TAKE-DRW-HELD-VIEW-READ, the lead's "P3 replay readout") is in psui-face3; its takes are in rp.lst below.
-- **Replays on spark: a2 and cy were LOST** on the evening of 12-26 (their processes gone, no DONE line; cy never played one take, its
-  base app was deleted since). New in their place: **rp** (spark ~/tmp/psui/rp: rp.sh, rp.lst 339 takes, results ok/<take>, app built
-  from branch psui-replay = eb207c2581 = psui-face3 + the cylinder drag + the edge reach, source ~/agents/psui-uf3/src: don't sync
-  there until RP-DONE). Local unit psui-rpwait writes "END …" to rpwait.log, also when the script is gone. A take that differs is
-  played with qa's newest main app (main1729fc2c) before it counts. Clean = psui-land2 and psui-reach land (rebased picks
-  are on psui-replay: 69fbd1f537 drag, 3e82dd0087 test, 0c6cea409b reach, eb207c2581 docs). "CY-DONE" and "ONE-DONE" below mean RP-DONE now;
-  ~/agents/psui-undo on spark isn't needed any more.
-- qa: 0 of the 207 clicks differ on green 465b4e0f36: FACE-FIELD-HOVER-ACROSS-EDGE is closed.
-- **Interference (f5 on ymini2 ended rc 1), three faults of ours, all corrected and folded in, NOT run again yet:** the plate test
-  asked OCCT for a box thinner than it makes (now 0.001 mm); the assembly dialog's test had no front layer, where the bubble is drawn
-  (now open_assembly_with_front); clippy field_reassign_with_default in assembly/analysis.rs. Green there: assembly, ops,
-  part-studio-ui's dialog, the coverage test; model-core in full but for the plate. Red without the change as wanted: model-core,
-  assembly, ops. The assembly dialog's red run doesn't count (it failed for the layer), part-studio-ui's wasn't made.
-- **Known difference (P3, write it in when INTERFERENCE-ERROR-SAYS-NONE is ticked):** a plate 0.0001 mm thick through a block: live lists
-  it, main's CLI finds nothing (0.0001, 0.00011 and 0.0002 mm none, 0.001 mm found). Script: /root/psui-scratch/plate/p.py.
-- **The stack in psui-bom2, rebased on psui-face3 0ed260e76b, each its own land after it:** psui-insconf 44764bda8c (f4 on ymini2 read, rc 1:
-  its own 9 tests green, 1 red without the change as wanted; assembly and drawing in full green; the reds in ops (2) and assembly-ui (3) are
-  tests corrected since; its CLIPPY never got past assembly/analysis.rs, so ops' and assembly-ui's clippy is unproven until f7), psui-interf 86aaf75afc, psui-viewkey d9ef828d1c. **f7 on ymini** (f7.log; waits, order there: skasm,
-  core, qa, then we) has this rebased tree and now also: AGENT_API7.md, model-core, assembly and ops in full, the two interference
-  dialogs' tests with and without the change. The view key and the three corrections are compiled there for the first time.
-- **psui-rigid 7da10e2447 (checked out in psui-bom2; WIP on psui-viewkey, not compiled): "Edit…" for a rigid Part Studio.** Done:
-  `StudioContents` (parts on, sketches and surfaces off) as `Instance::contents`; the evaluator brings in solids, surfaces and the
-  SHOWN sketches by it, other documents' studios too; the BOM leaves wires out; the op `assembly_edit_part_studio` (ops/assembly/
-  structure.rs, `edit_part_studio_instance` and `is_whole_part_studio` in ops/src/assembly.rs for the dialog too), `contents` in assembly_list, an example, the
-  e2e test a_whole_part_studio_brings_in_what_its_edit_says. Missing: the coverage.rs row with the dialog, the dialog "Edit Part Studio instance" (relay live2 file line 5815; row menu order at
-  line 5758: "Edit…" first, no "Replace instances…"), the DoF icon gone when nothing comes in, the ticket (P2). Surfaces came in
-  before and don't by default now, as live. When live draws a surface or a sketch: hm1227-asm-rigid-edit5; ours draws a
-  sketch only if it isn't hidden (a guess).
-- **ASM-INSERT-ROWS-AGAIN:** hm1227-asm-insert-rows-again3 t1 is read (live2-scratch/l24/rt/read), t2 not yet; no code before t2.
-- Both Macs until 15:00 UTC, one ticket each.
+- **psui-nx (worktree psui-bom) = 45457d75b0**, now seven commits on 8a1d5bf5ff: as below (the four from the configured
+  mass on have new names), plus UI-GLYPHS-IN-NO-FONT: 29 of the interface's own arrows and marks added to
+  NoshapeSymbols.ttf (`INTERFACE` in tools/fonts/make-symbol-font.py), test crates/app/tests/interface_glyphs.rs (green
+  here with rustc alone, red with the old font; design's cut 948c13cc writes no other missing character). When landed: tick it.
+- **Typed mass, both points of 13:00 checked:** the box read "4.409 lb" after "2 kg" + Enter, now all seven decimals;
+  unticking puts the computed mass back (was right). A mass typed in a configuration without a row stays the part's own
+  (live 13:09). Tests added; the tests not run yet, c4 does.
+- **Runs:** c4 (ymini, unit psui-c4) still waits in the Mac's queue behind the release (free from ~15:00); its copy there
+  is 45457d75b0's tree (c4.log's first line names the older one). Wait bj33quh3x prints it.
+- **spark:** its guard stopped all our jobs ~13:25: rp (154 of 339 takes done, outputs kept in ~/tmp/psui/rp) and the
+  compile check are out of the queue. Start rp again after qa's release takes (~16:00), one ticket at a time.
+- design fixed the Insert dialog's search text
+  (0b2f5f463d, new look): expect it in the rebase, assembly's Insert dialog.
+- live2 13:18: rigid Edit…'s second run confirmed (hm1227-asm-rigid-more). Relay read to line 6074.
+- **Next:** read c4; then the next open P2/P3 of mine, or the rebase of psui-nx once the branch is cut.
 
-**07:55 12-27, newest first (wins over what stands below):**
-- **When f6, f2y and f3y are green:** AGENT_API.md from ymini agents/psui-bom/out into the branch, then queue psui-face3 with land.sh as a unit,
-  without asking (by 14:00 for the 17:00 release), one release-note line to the lead, tick the tickets.
-- Spark: psui-interf's stack compiled there clean (06:53; without the app crate); ~/tmp/psui/opchk4.out checks the app crate with
-  the runner fix ("END4 rc").
-- **psui-face3's top commit:** TOOLTIP-AGAIN-AFTER-CLICK: the app was right, the replay runner came to
-  the tool anew from 40 px above; it stays put now (ui_script.rs, both runners). Tick when hm1225-corner-cha t1/t2 match.
-- **psui-interf = f7d0098a56:** plus a test from live's hm1227-asm-interference-odd-parts (a 0.0001 mm plate through a block is
-  listed; live listed all pairs without a message, so neither bubble was seen on screen). Synced to ymini2 psui-bom2.
-- **psui-interf (a9dba30e5b): live's words are in.** Both dialogs show live's bubble while they're open: red "An error
-  occurred while checking for interferences." when no pair could be computed, else yellow "Some interferences may be missing. Try again
-  with a subset of instances."; the failed pairs stay listed in red with the reason; the two ops answer `not_computed` and `message`
-  (`noshape_ops::assembly::interference_message(pairs, not_computed)`, `Checked.pairs`). One difference from live, on purpose: with a failed
-  pair and none found the list doesn't say "No interferences". Synced at 06:23 to ymini2 agents/psui-bom2/src and to spark
-  ~/agents/psui-handoff/src, both before their runs began. Not compiled yet. Main finds the overlaps of the private file: nothing for bool.
-- **psui-face3's 095cb0dc27:** new on top, TAKE-DRW-HELD-VIEW-READ: a held view reads selected while its frame (17.7 mm high at
-  least) still meets its old place; f2 runs drawing-ui in full with it (f1b took the state before it, fine: drawing only). psui-insconf and
-  psui-interf stand on the old e350311e37: rebase them after the land.
-- f1b still waits on ymini2 (pid 23871 has the slot since 06:14 UTC, 4 tickets of others and mine behind).
+### 12:52 UTC 12-27
+
+- **psui-nx (worktree psui-bom) = 8df8642c28**, six commits on 8a1d5bf5ff, all fixups folded in: 50210ec20d rigid Edit… (with AGENT_API.md), 0b4b73d3ec Insert row by row, e055df51a8 configured mass (typed mass, exponent unit), 525acc8c9a other document's Assembly, ef553c6a16 BOM Add column, 8df8642c28 callout arrow. It lands after 15:15 when the lead says so (release branch cut first); then `rebase --onto origin/main 8a1d5bf5ff`, conflicts with design's cut expected (px -> noshape_ui::spaced, rgb -> role).
+- **Insert dialog's rows are done** (0b4b73d3ec, tests `parts_picked_row_by_row_are_dropped_together`, `escape_drops_only_the_last_row_picked`): nothing left to code there.
+- **Callout arrow on the bare sheet (live hm1227-drw-calloutbare t1, second run records):** the callout belongs to the sheet then (SHEET_VIEW, `move_leader_end`): no view takes it along, its BOM item reads "----", back on the part it reads the item again. Tests: feel `a_balloons_leader_end_stays_where_it_is_dropped`, e2e `a_callout_on_the_bare_sheet_loses_its_item_and_its_view` (new, not compiled yet).
+- **Runs:** c3 (ymini, tree without the last changes): units, model-data, drawing, app-core, start-ui, drawing-ui green, part-studio-ui running. Unit psui-c4 (c4w.sh, c4.sh, c4run.sh, log c4.log) starts by itself when c3 ends: workspace check of 8df8642c28, clippy, the touched crates in full, the two callout tests without the fix (must fail). opchk8 on spark is an older tree: no longer needed, let it end.
+- **Typed mass, live2 13:00 (hm1227-cfg-mass4 t1, relay):** the tick writes it into Large's cell ("4.409 lb"), as `set_mass_override` does. Checked at 13:37 (above): after "2 kg" + Enter the field reads "4.4092453 lb"; unticking puts the computed 0.554 lb back in the field at once.
+- **Next:** read c4 (syncing done 13:0x, waits for ymini's slot); the two checks above; ticket UI-GLYPHS-IN-NO-FONT (P3: about 30 interface characters in no bundled font; Noshape Symbols is made by tools/fonts/make-symbol-font.py, registered in crates/app/src/main.rs, test pattern `every_symbol_offered_has_a_glyph` in drawing-ui feel.rs): own icons or glyphs in that font, a test over all sources. Rows still to write when landed: rigid Edit…, Add column, callout arrow (interaction-feel.md:2395).
+
+**11:24 UTC 12-27, newest (wins over what is below):**
+- **Tonight (queued by 14:00):** `psui-vkland` (worktree psui-bom2; three commits: insconf, interference, view keys) is in land.sh's precheck since 11:22 (unit psui-landvk3, landvk.log). ymini's full run: assembly 193, part-studio-ui green; model-core's one red was my own new test of a 0.001 mm plate (taken out, see next), ops' one red an old AGENT_API.md in that tree (current in the branch). When QUEUED: line to the lead for the notes. When landed: tick INTERFERENCE-ERROR-SAYS-NONE, `assembly_interference` on vibe2's private copy, delete the ggi copies.
+- **Ticket BOOL-FOIL-LOSES-WALLS (bool, P2)**, told bool: a Boolean's result 0.01 mm thick or less loses its walls (`drop_strip_faces`, no look at which way the two planes face); also on main. The test is in /root/psui-scratch/plate_test.rs and the ticket.
+- **Next release: `psui-nx` (worktree psui-bom, 175f80dfd1), five commits on psui-vkland (8a1d5bf5ff):** rigid Edit… (39610d7024), Insert row by row with Escape (03678c050e), configured mass (62b116605f), other document's Assembly (54c994a56b), BOM Add column (175f80dfd1). Not compiled yet. After the land: rebase `--onto origin/main 8a1d5bf5ff`. Runs: c3 (ymini: workspace check, then units, model-data, drawing, app-core, start-ui, drawing-ui, part-studio-ui; c3.log), opchk7 (spark, waits in cargo's queue; same tree), r2 (ymini2, starts by itself when opchk7 is rc 0; new tests with and without, clippy, assembly, ops, assembly-ui). If spark stays busy, start r2run.sh without it (stop psui-r2 first).
+- live2 answered Restore (10:55): ours does the same; undo and redo added to the test. Still open there: configured Mass and Material (its next take), the second Escape runs.
+- **Replays:** a raw `selection.count` in drawings says nothing (live reads 0 in 7810 of 7818 states). Real ones: viewdrag2 t1 s52-54: Isometric selected, Front dragged by its edge: live reads EDGE for both while held, ours VIEW Isometric only (drawing_ui_state.rs ~466: the dragged view, 60 x 40 px off its place, should still read EDGE; check whether ours draws it lit). balloondrag t1 s83-88: a drag from Front's (30, 12) to (8, 20) with nothing selected: live lights Front's edge while held and selects nothing, ours ends with Front selected: ours likely wrong, look at the press and the release in drawing-ui.
+
+**10:20 12-27, wins over what stands below:**
+- **For tonight (queued by 14:00, red at 13:00 comes out): psui-viewkey2 = 3e40ef67cb** (psui-viewkey with its assembly test corrected: it never
+  bound the view keys, the app was right). g3 (ymini2) ends rc 1 for that one test only. **g4** (g4run.sh, g4.log, right after g3 on ymini2) runs
+  it with and without the change, clippy, and reads g3's results: any other red makes g4 red. **Unit psui-landvk2** (landvk.log) queues
+  it when g4 and f7 (ymini, set aside, comes back by itself) are rc 0, r2 and c2 have synced and cd079693 is on main; gives up at 13:35, then
+  queue by hand (branch psui-vkland in psui-bom2). Then tick INTERFERENCE-ERROR-SAYS-NONE (0.0001 mm plate as P3).
+- psui-bom2 stands on psui-confmass 827f3782dc: **leave it there** until r2.log (after g4) and c2.log (after f7) show SYNCED. The branches rigid, rows,
+  confmass, asmconf still sit on the old psui-viewkey 1bf0ca0307: rebase with `--onto <new> 1bf0ca0307`.
+- **psui-asmconf f06e6b8306**: test `another_documents_assembly_comes_in_the_configuration_picked` written, nothing compiled yet.
+- **Queued 2477bfd7** (branch psui-rule in psui-handoff, tools only): the compare takes every held drawing view as EDGE. hm1224-drw-viewdrag
+  t1/t2 match with it.
+- **spark rp, 43 of 339.** Match: menubehind t2, menubehind2 t1, menubehind-scroll t1, asm-bomclose t1/t2, b33-…-crescent. Open:
+  - drw-viewdrag2 t1/t2 s52-54: Isometric selected, Front dragged by its edge: live reads both orange while held, ours only Isometric.
+    Check which view ours moves there.
+  - drw-balloondrag t1/t2 s83-85: a balloon's tip held over Front: live reads Front's EDGE, ours nothing.
+  - menubehind3 t1: a context menu still listed in ours, live none; bom-mass t1/t2 and asm-bomrows4 t1: a list differs. None looked at yet.
+  - stopped by rp.sh's 400 s a take, so no result: corner-cha t1/t2, thinreach and -rb t1/t2, strip-region t1/t2, mfoff t1, holecall-topface
+    t1, thinmass t2. Play them again in tickets of their own with 1100 s each once RP-DONE stands.
+- opchk6 (workspace check, confmass) still waits for spark. live2 hasn't answered the five questions (relay 09:22, 09:56).
+
+**rp on spark (from 08:47):** ~/tmp/psui/rp: rp.sh, rp.lst 339 takes, results ok/<take>, app from branch psui-replay = eb207c2581, source
+~/agents/psui-uf3/src (don't sync there until RP-DONE). Local unit psui-rpwait writes "END …" to rpwait.log. A take that differs is played with
+qa's newest main app (main1729fc2c) before it counts. Clean = the cylinder drag and the edge reach land (69fbd1f537, 3e82dd0087, 0c6cea409b,
+eb207c2581). "CY-DONE" and "ONE-DONE" below mean RP-DONE; spark's ~/agents/psui-undo isn't needed any more.
 
 **05:53 12-27:**
 - **SECTION-HATCH-GOGGLES: cause found, look has the case (message 05:42).** It is the mesher: part b0's display mesh has 12 to 60 open

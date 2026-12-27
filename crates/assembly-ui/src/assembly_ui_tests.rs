@@ -184,7 +184,14 @@ fn a_lock_follows_its_named_position_through_a_rename(cx: &mut TestAppContext) {
         }
         out
     };
-    cx.update(|cx| assert_eq!(rows(view.read(cx), cx), ["Unlock", "Lock current position", "Sub Open", "✓ Sub 77", "Sub Shut"]));
+    let tip = |v: &AssemblyView, cx: &gpui_kit::App| {
+        let id = instance(v, "Sub <1>", cx);
+        v.lock_tip(id, &v.assembly(cx).unwrap().instance(id).unwrap().lock, cx)
+    };
+    cx.update(|cx| {
+        assert_eq!(rows(view.read(cx), cx), ["Unlock", "Lock current position", "Sub Open", "✓ Sub 77", "Sub Shut"]);
+        assert_eq!(tip(view.read(cx), cx), "Locked at named position 77");
+    });
     cx.update(|cx| {
         view.update(cx, |v, cx| {
             v.edit_doc("Delete named position : 77", cx, |doc, _| {
@@ -194,6 +201,7 @@ fn a_lock_follows_its_named_position_through_a_rename(cx: &mut TestAppContext) {
                 }
             });
             assert_eq!(rows(v, cx), ["Unlock", "Lock current position", "Sub Open", "Sub Shut"]);
+            assert_eq!(tip(v, cx), "Named position not found.");
         })
     });
 }
@@ -2688,7 +2696,7 @@ fn esc_on_a_new_explode_step_removes_it_and_ends_the_editing(cx: &mut TestAppCon
         view.update(cx, |v, cx| {
             let pin = instance(v, "Part 2 <1>", cx);
             let step: noshape_model::assembly::ExplodeStep = serde_json::from_value(json!({ "instances": [pin], "translation": [0.0, 0.0, 0.0], "rotation_axis": null, "rotation_angle": 0.0 })).unwrap();
-            v.edit("Insert : Explode 1", cx, |a| a.exploded_views.push(noshape_model::assembly::ExplodedView { name: "Explode 1".into(), steps: vec![] }));
+            v.edit("Insert : Explode 1", cx, |a| a.exploded_views.push(noshape_model::assembly::ExplodedView { name: "Explode 1".into(), steps: vec![], ..Default::default() }));
             v.activate_explode_from_menu(0, cx);
             let steps = |v: &AssemblyView, cx: &gpui_kit::App| v.assembly(cx).unwrap().exploded_views[0].steps.len();
             for (enter, left) in [(true, 1), (false, 1)] {
@@ -2717,7 +2725,7 @@ fn activating_an_exploded_view_jumps_to_it_and_to_fit(cx: &mut TestAppContext) {
         view.update(cx, |v, cx| {
             let pin = instance(v, "Part 2 <1>", cx);
             let step: noshape_model::assembly::ExplodeStep = serde_json::from_value(json!({ "instances": [pin], "translation": [0.0, 0.0, 0.5], "rotation_axis": null, "rotation_angle": 0.0 })).unwrap();
-            v.edit("Insert : Explode 1", cx, |a| a.exploded_views.push(noshape_model::assembly::ExplodedView { name: "Explode 1".into(), steps: vec![step] }));
+            v.edit("Insert : Explode 1", cx, |a| a.exploded_views.push(noshape_model::assembly::ExplodedView { name: "Explode 1".into(), steps: vec![step], ..Default::default() }));
             let before = v.result.instance_bounds(pin).unwrap();
             let distance = v.viewport.read(cx).camera.distance;
             v.activate_explode_from_menu(0, cx);
@@ -2777,7 +2785,7 @@ fn an_exploded_views_row_click_only_selects_and_a_hovered_step_lights_its_parts(
     let pin = cx.update(|cx| instance(view.read(cx), "Part 2 <1>", cx));
     cx.update(|cx| view.update(cx, |v, cx| {
         let step: noshape_model::assembly::ExplodeStep = serde_json::from_value(json!({ "instances": [pin], "translation": [0.0, 0.0, 0.5], "rotation_axis": null, "rotation_angle": 0.0 })).unwrap();
-        v.edit("Insert : Explode 1", cx, |a| a.exploded_views.push(noshape_model::assembly::ExplodedView { name: "Explode 1".into(), steps: vec![step] }));
+        v.edit("Insert : Explode 1", cx, |a| a.exploded_views.push(noshape_model::assembly::ExplodedView { name: "Explode 1".into(), steps: vec![step], ..Default::default() }));
         v.panel = Some(super::SidePanel::Explode);
         cx.notify();
     }));
@@ -2796,6 +2804,47 @@ fn an_exploded_views_row_click_only_selects_and_a_hovered_step_lights_its_parts(
     gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_move(step.center(), None, gpui_kit::Modifiers::none());
     draw(cx, window);
     assert_eq!(cx.update(|cx| view.read(cx).ui.step_hover.clone()), vec![pin], "the hovered step lights its instance");
+}
+
+/// Onshape help "Exploded views": a step with an instance the assembly is without is red, and its view with it; the
+/// other steps aren't, and with the instance back none is.
+#[gpui::test]
+fn an_explode_step_without_its_instance_is_red_with_its_view(cx: &mut TestAppContext) {
+    let path = pattern_document(cx, "explode-red");
+    let (window, view) = open_assembly_with_front(cx, &path);
+    let (first, second) = cx.update(|cx| (instance(view.read(cx), "Part 1 <1>", cx), instance(view.read(cx), "Part 2 <1>", cx)));
+    let step = |id| noshape_model::assembly::ExplodeStep::translate(vec![id], [0.0, 0.0, 0.5]);
+    cx.update(|cx| view.update(cx, |v, cx| {
+        v.edit("Insert : Explode 1", cx, |a| a.exploded_views.push(noshape_model::assembly::ExplodedView { name: "Explode 1".into(), steps: vec![step(first), step(second)], ..Default::default() }));
+        v.panel = Some(super::SidePanel::Explode);
+        v.ui.explode_open.insert(0);
+        cx.notify();
+    }));
+    let red = |cx: &mut TestAppContext| {
+        draw(cx, window);
+        let mut w = gpui_kit::VisualTestContext::from_window(window, cx);
+        [("ex-name-0", "ex-name-0 error"), ("ex-step-name-0-0", "ex-step-name-0-0 error"), ("ex-step-name-0-1", "ex-step-name-0-1 error")].map(|(plain, error)| {
+            let (plain, error) = (w.debug_bounds(plain).is_some(), w.debug_bounds(error).is_some());
+            assert!(plain != error, "the row is drawn once");
+            error
+        })
+    };
+    assert_eq!(red(cx), [false, false, false], "both instances there");
+    cx.update(|cx| view.update(cx, |v, cx| v.set_suppressed(vec![second], true, cx)));
+    assert_eq!(red(cx), [true, false, true], "Part 2 <1> suppressed");
+    let error = |cx: &mut TestAppContext, k: usize| cx.update(|cx| {
+        let v = view.read(cx);
+        v.explode_step_error(&v.assembly(cx).unwrap().exploded_views[0].steps[k], cx)
+    });
+    assert_eq!([error(cx, 0), error(cx, 1)], [None, Some("One or more explode step instances are suppressed.")]);
+    cx.update(|cx| view.update(cx, |v, cx| v.activate_explode(Some(0), cx)));
+    assert_eq!(red(cx), [false, false, true], "the active view's name stays blue (live hm1227-explode-missing)");
+    cx.update(|cx| view.update(cx, |v, cx| v.activate_explode(None, cx)));
+    cx.update(|cx| view.update(cx, |v, cx| v.set_suppressed(vec![second], false, cx)));
+    assert_eq!(red(cx), [false, false, false], "Part 2 <1> back");
+    cx.update(|cx| view.update(cx, |v, cx| v.edit("Delete : Part 2 <1>", cx, |a| a.instances.retain(|i| i.id != second))));
+    assert_eq!(red(cx), [true, false, true], "Part 2 <1> deleted");
+    assert_eq!([error(cx, 0), error(cx, 1)], [None, Some("Failed to resolve all instances.")]);
 }
 
 /// Interaction-feel "Section view…" / "Section: a face click" / "Section Esc": opened with nothing under the pointer
@@ -4199,6 +4248,51 @@ fn two_parts_document(cx: &mut TestAppContext, name: &str, make: impl FnOnce(&mu
     path
 }
 
+/// Interference detection never says "No interferences" when a pair couldn't be computed: the dialog names the pair, the
+/// reason in its tooltip, under live's red bubble (INTERFERENCE-ERROR-SAYS-NONE: two parts sharing 1,155 mm³ read as none).
+#[gpui::test]
+fn interference_detection_names_a_pair_it_cant_compute(cx: &mut TestAppContext) {
+    let path = two_parts_document(cx, "interference-failed", |_| ());
+    let (window, view) = open_assembly_with_front(cx, &path);
+    let check = |cx: &mut TestAppContext| {
+        cx.update(|cx| view.update(cx, |v, cx| v.open_interference_whole(cx)));
+        for _ in 0..200 {
+            draw(cx, window);
+            if cx.update(|cx| view.read(cx).ui.interference.as_ref().unwrap().done) {
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(10));
+        }
+        draw(cx, window);
+        cx.update(|cx| {
+            let v = view.read(cx);
+            let d = v.ui.interference.as_ref().unwrap();
+            assert!(d.done, "the check ends");
+            (v.interference_texts(d, cx), d.not_computed.iter().map(|n| n.reason.clone()).collect::<Vec<_>>())
+        })
+    };
+    let bubble = |cx: &mut TestAppContext| {
+        draw(cx, window);
+        let shown = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("toast-prompt").is_some();
+        let text = cx.update_window(window, |_, _, cx| view.read(cx).ui_state(cx)["message"].as_str().map(str::to_string)).unwrap();
+        (shown, text)
+    };
+    assert_eq!(check(cx), (vec!["No interferences".to_string()], vec![]), "the two parts are apart");
+    assert_eq!(bubble(cx), (false, None));
+    view.update(cx, |v, cx| {
+        v.close_interference(cx);
+        // Part 2 loses its shape and its box: nothing can tell whether it meets Part 1.
+        let mut result = (*v.result).clone();
+        result.occurrences[1].body.index = 99;
+        result.occurrences[1].local_bounds = None;
+        v.result = std::sync::Arc::new(result);
+    });
+    assert_eq!(check(cx), (vec!["Part 1 <1> and Part 2 <1>: couldn't be computed".to_string()], vec!["the part isn't in its Part Studio".to_string()]));
+    assert_eq!(bubble(cx), (true, Some("An error occurred while checking for interferences.".to_string())), "the only pair failed");
+    view.update(cx, |v, cx| v.close_interference(cx));
+    assert_eq!(bubble(cx), (false, None), "the bubble goes with its dialog");
+}
+
 /// Live2 errors-1119 a2: with two parts fixed, the amber warning sits on each fixed icon and on the root row's (its name
 /// cut short so the icon shows), with no second warning beside; the rows span the list, so a row's flyout starts at the
 /// list's right edge.
@@ -5000,6 +5094,140 @@ fn an_other_documents_studios_sort_by_name_as_the_current_documents(cx: &mut Tes
     assert_eq!(first(cx), "Part Studio 1", "Z → A");
 }
 
+/// Live hm1227-asm-insert-otherdoc-config: a configured Part Studio of another document shows its inputs under its row and
+/// the "Set to last viewed configuration" button, as in the current document; it comes in with the values picked there,
+/// and the choice isn't the current document's (here the same document's version, its tabs with the same ids).
+#[gpui::test]
+fn another_documents_part_studio_comes_in_the_configuration_picked(cx: &mut TestAppContext) {
+    let src = two_parts_document(cx, "ins-other-config-src", |ctx| {
+        call(ctx, "config_add_input", json!({ "tab": "Part Studio 1", "kind": "list", "name": "Size" }));
+        call(ctx, "history_create_version", json!({ "name": "V1" }));
+    });
+    let (window, view) = open_assembly_with_front(cx, &src);
+    cx.update_window(window, |_, w, cx| {
+        view.update(cx, |v, cx| {
+            v.ui.insert_memory = Some(noshape_ops::prefs::InsertMemory::default());
+            v.toggle_insert(w, cx);
+            v.ui.insert_source = 1;
+            v.pick_other_document(src.clone(), cx);
+        })
+    })
+    .unwrap();
+    draw(cx, window);
+    let (slot, tab, input) = cx.update(|cx| {
+        let v = view.read(cx);
+        let c = v.ui.insert_other_doc.as_ref().unwrap().configured.first().expect("Part Studio 1 is configured");
+        assert_eq!((c.name.as_str(), c.inputs.len()), ("Part Studio 1", 1));
+        (c.slot, c.tab, c.inputs[0].id.clone())
+    });
+    assert_ne!(slot, tab, "its choices are kept apart from the current document's");
+    cx.update(|cx| {
+        let v = view.read(cx);
+        assert!(v.ui.insert_cfg_selects.contains_key(&(slot, input.clone())), "its input shows under the row");
+        assert_eq!(v.ui.insert_other_doc.as_ref().unwrap().parts.keys().map(|(_, c)| c.is_empty()).collect::<Vec<_>>(), vec![true], "its parts, in the default configuration");
+    });
+    let picked = noshape_model::configuration::ConfigValues([(input, "picked".to_string())].into());
+    cx.update(|cx| view.update(cx, |v, cx| {
+        v.ui.insert_config.insert(slot, picked.clone());
+        cx.notify();
+    }));
+    draw(cx, window);
+    cx.run_until_parked();
+    let (before, listed) = cx.update(|cx| {
+        let v = view.read(cx);
+        (v.assembly(cx).unwrap().instances.len(), v.ui.insert_other_doc.as_ref().unwrap().parts.keys().any(|(_, c)| *c == picked))
+    });
+    assert!(listed, "the parts listed are the picked configuration's");
+    draw(cx, window);
+    let row = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("ins-other-row Part 1").expect("Part 1 listed").center();
+    let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+    vcx.simulate_click(row, gpui_kit::Modifiers::default());
+    cx.run_until_parked();
+    let new = cx.update(|cx| view.read(cx).assembly(cx).unwrap().instances[before..].iter().map(|i| i.source.clone()).collect::<Vec<_>>());
+    assert!(matches!(&new[..], [noshape_model::assembly::InstanceSource::External { config, body: Some(_), .. }] if *config == picked), "{new:?}");
+    cx.update(|cx| assert!(!view.read(cx).ui.insert_config.contains_key(&tab), "the current document's own choice is untouched"));
+}
+
+/// Live hm1227-asm-insert-otherdoc-config: Change configuration… of another document's part opens on the values it has,
+/// under that document's name and version, with the parts below; its ▾ Reset to default and ✓ bring the default.
+#[gpui::test]
+fn another_documents_part_changes_its_configuration(cx: &mut TestAppContext) {
+    let src = two_parts_document(cx, "cfg-other-src", |ctx| {
+        call(ctx, "config_add_input", json!({ "tab": "Part Studio 1", "kind": "list", "name": "Size" }));
+        call(ctx, "config_add_option", json!({ "tab": "Part Studio 1", "input": "Size", "name": "Large" }));
+        call(ctx, "config_add_input", json!({ "tab": "Part Studio 1", "kind": "variable", "name": "d", "value": "10 mm", "range": ["1 mm", "100 mm"] }));
+        call(ctx, "history_create_version", json!({ "name": "V1" }));
+    });
+    let path = two_parts_document(cx, "cfg-other", |ctx| {
+        call(ctx, "assembly_insert", json!({ "source": "Part Studio 1", "part": "Part 1", "document": src.to_str().unwrap(), "version": "V1", "configuration": { "Size": "Large" } }));
+    });
+    let (window, view) = open_assembly_with_front(cx, &path);
+    draw(cx, window);
+    let name = cx.update(|cx| view.read(cx).assembly(cx).unwrap().instances.iter().find(|i| i.source.external_key().is_some()).expect("the other document's part").name.clone());
+    let row = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(format!("inst-row {name}").leak()).expect("its row").center();
+    crate::ui_script::clear_tooltip();
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_move(row, None, gpui_kit::Modifiers::default());
+    for _ in 0..40 {
+        cx.executor().advance_clock(std::time::Duration::from_millis(50));
+        draw(cx, window);
+    }
+    assert_eq!(crate::ui_script::shown_tooltip(), Some(format!("{name} Size Large d 10 mm")));
+    let top = cx.update_window(window, |_, w, cx| {
+        view.update(cx, |v, cx| {
+            let top = v.assembly(cx).unwrap().instances.iter().find(|i| i.source.external_key().is_some()).unwrap().id;
+            v.open_config(top, w, cx);
+            top
+        })
+    })
+    .unwrap();
+    draw(cx, window);
+    cx.run_until_parked();
+    let text = cx.update(|cx| view.read(cx).config_panel_text(cx).expect("Change configuration is open"));
+    let shown = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).instance_configuration_shown(top, cx));
+    use crate::assembly_flyout::FlyRow;
+    let rows = |size: &str, d: &str| [FlyRow::Value("Size".into(), size.into()), FlyRow::Value("d".into(), d.into())];
+    assert_eq!(shown(cx), rows("Large", "10 mm"), "its row's tooltip: every input, those at their default too");
+    assert_eq!(text[1..], ["V1", "Part Studio 1", "Size", "Large", "d", "10 mm", "Part 1", "Part 2", "Sketch 1"].map(String::from), "{text:?}");
+    // ▾ Reset to default, with a value typed and not yet committed.
+    let set = |cx: &mut TestAppContext, text: &str| {
+        cx.update_window(window, |_, w, cx| {
+            let field = view.read(cx).config_panel.as_ref().unwrap().texts[0].1.clone();
+            field.update(cx, |st, cx| st.set_value(text.to_string(), w, cx));
+        })
+        .unwrap();
+    };
+    set(cx, "25");
+    let reset = |cx: &mut TestAppContext| {
+        draw(cx, window);
+        let caret = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("cfg-values-caret").expect("the button's caret").center();
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(caret, gpui_kit::Modifiers::none());
+        draw(cx, window);
+        let row = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("menu:Reset to default").expect("the caret's menu").center();
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(row, gpui_kit::Modifiers::none());
+        draw(cx, window);
+        cx.update(|cx| view.read(cx).ui.cfg_toast.clone())
+    };
+    assert_eq!(reset(cx).as_deref(), Some("Configuration parameters matched to default value."));
+    let text = cx.update(|cx| view.read(cx).config_panel_text(cx).unwrap());
+    assert_eq!(text[3..7], ["Size", "Default", "d", "10 mm"].map(String::from), "{text:?}");
+    assert_eq!(reset(cx).as_deref(), Some("Configuration parameters already match default value."));
+    cx.update(|cx| assert!(view.read(cx).ui.insert_config.is_empty(), "what Insert has picked is untouched"));
+    // ✓ gives a typed number the workspace's unit.
+    set(cx, "25");
+    cx.update(|cx| view.update(cx, |v, cx| v.apply_config(cx)));
+    cx.run_until_parked();
+    let config = cx.update(|cx| match &view.read(cx).assembly(cx).unwrap().instance(top).unwrap().source {
+        noshape_model::assembly::InstanceSource::External { config, .. } => config.clone(),
+        other => panic!("{other:?}"),
+    });
+    let (inputs, _) = cx.update(|cx| {
+        let v = view.read(cx);
+        v.source_configuration(&v.assembly(cx).unwrap().instance(top).unwrap().source.clone(), cx)
+    });
+    assert_eq!(config.0.get(&inputs[1].id).map(String::as_str), Some("25 mm"));
+    assert_eq!(shown(cx), rows("Default", "25 mm"));
+}
+
 /// Live parity-open-1120 ob (ASM-INSERT-RELEASED-ITEMS, INSERT-OTHER-DOC-GRAPH-MARKS): an opened other document's
 /// Part Studios open with their parts under the Parts / Sketches / rigid row; ▲ View released items lists its released
 /// parts as "name [part number] (revision)" and drops obsoleted revisions ("No Part Studios found." once none is left);
@@ -5191,6 +5419,10 @@ fn a_hovered_connector_chip_lights_its_face(cx: &mut TestAppContext) {
         v.refresh_scene(false, cx);
     }));
     assert!(query_lit(cx), "the first chip's face lit");
+    // A look change puts another row under the pointer.
+    cx.update(|cx| gpui_kit::component::Theme::global_mut(cx).tip = None);
+    cx.run_until_parked();
+    assert!(!query_lit(cx), "the face goes dark with the look change");
 }
 
 /// Live2 audit-1119 (m2–m7): Mirror strategy on a subassembly: Derived reads "Create new instance", and Update makes
@@ -5370,7 +5602,7 @@ fn a_short_explode_arrow_drag_makes_a_0_mm_step(cx: &mut TestAppContext) {
     let (window, view) = pattern_assembly(cx, "explode-short");
     cx.update_window(window, |_, w, cx| {
         view.update(cx, |v, cx| {
-            v.edit("Insert : Explode 1", cx, |a| a.exploded_views.push(noshape_model::assembly::ExplodedView { name: "Explode 1".into(), steps: vec![] }));
+            v.edit("Insert : Explode 1", cx, |a| a.exploded_views.push(noshape_model::assembly::ExplodedView { name: "Explode 1".into(), steps: vec![], ..Default::default() }));
             v.activate_explode_from_menu(0, cx);
             assert!(v.explode_edit, "editing Explode 1");
             let pin = instance(v, "Part 2 <1>", cx);
@@ -7002,7 +7234,7 @@ fn an_explode_steps_flip_turns_it_round_and_is_kept(cx: &mut TestAppContext) {
     cx.update_window(window, |_, w, cx| {
         view.update(cx, |v, cx| {
             let pin = instance(v, "Part 2 <1>", cx);
-            v.edit("Insert : Explode 1", cx, |a| a.exploded_views.push(ExplodedView { name: "Explode 1".into(), steps: vec![ExplodeStep::translate(vec![pin], [0.0, 0.0, 0.03])] }));
+            v.edit("Insert : Explode 1", cx, |a| a.exploded_views.push(ExplodedView { name: "Explode 1".into(), steps: vec![ExplodeStep::translate(vec![pin], [0.0, 0.0, 0.03])], ..Default::default() }));
             v.activate_explode_from_menu(0, cx);
             v.open_step_edit(0, false, w, cx);
             let shown = |v: &AssemblyView, cx: &gpui_kit::App| {

@@ -154,7 +154,7 @@ fn show(paths: Vec<PathBuf>, page: bool, join: bool, on_ok: OnOk, window: &mut W
     window.open_dialog(cx, move |dialog, window, cx| {
         let pal = p();
         let c = choice.get();
-        let (text_system, label_font) = (cx.text_system().clone(), Font { weight: FontWeight::SEMIBOLD, ..window.text_style().font() });
+        let (text_system, label_font) = (cx.text_system().clone(), Font { weight: noshape_ui::semibold(), ..window.text_style().font() });
         let tile = |id: &'static str, selected: bool, title: &'static str, note: Option<&'static str>, icon: &'static str, (combine, split): (bool, bool), choice: Rc<Cell<Choice>>| {
             // Live (dom/dialog-import-*.txt): each tile shows one 150 px
             // picture (a file, an arrow, the Part Studio and Assembly tab
@@ -168,18 +168,18 @@ fn show(paths: Vec<PathBuf>, page: bool, join: bool, on_ok: OnOk, window: &mut W
             v_flex()
                 .id(id)
                 .map(|d| noshape_app_core::ui_script::mark(d, move || format!("button:{title}")))
-                .w(px(180.))
+                .w(noshape_ui::text_width(180.))
                 .h(px(230.))
                 .flex_none()
                 .rounded(noshape_ui::corner(5.))
                 .border_2()
-                .border_color(rgb(if selected { 0xb2ddf6 } else { 0xcccccc }))
-                .when(selected, |d| d.bg(rgb(0xeaeaea)))
+                .border_color(if selected { noshape_ui::role::accent_outline() } else { noshape_ui::role::border_field() })
+                .when(selected, |d| d.bg(noshape_ui::role::surface_band()))
                 .map(|d| noshape_ui::page_tile(d, selected))
                 .cursor_pointer()
                 .child(picture)
-                .child(div().px(px(4.)).text_center().text_size(px(14.)).font_weight(FontWeight::SEMIBOLD).text_color(pal.text).child(title))
-                .children(note.map(|n| div().text_center().text_size(px(10.)).text_color(pal.text).child(n)))
+                .child(div().px(noshape_ui::spaced(4.)).text_center().text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::semibold()).text_color(pal.text).child(title))
+                .children(note.map(|n| div().text_center().text_size(noshape_ui::text_step(10.)).text_color(pal.text).child(n)))
                 .on_click(move |_, window, _| {
                     choice.set(Choice { combine, split, ..choice.get() });
                     window.refresh();
@@ -198,21 +198,21 @@ fn show(paths: Vec<PathBuf>, page: bool, join: bool, on_ok: OnOk, window: &mut W
                 .map(|d| noshape_app_core::ui_script::mark(d, move || format!("checkbox:{label}")))
                 .w_full()
                 .items_start()
-                .gap(px(7.))
+                .gap(noshape_ui::spaced(7.))
                 .cursor_pointer()
                 .child(
                     div()
-                        .mt(px(4.))
-                        .size(px(14.))
+                        .mt(noshape_ui::spaced(4.))
+                        .size(noshape_ui::length::glyph_md())
                         .flex_none()
                         .flex()
                         .items_center()
                         .justify_center()
-                        .rounded(px(3.5))
+                        .rounded(noshape_ui::corner(3.5))
                         .border_1()
                         .border_color(rgb(if on { 0x0d6efd } else { 0xaaaaaa }))
                         .bg(rgb(if on { 0x0d6efd } else { 0xffffff }))
-                        .when(on, |d| d.child(gpui_kit::component::Icon::new(gpui_kit::component::IconName::Check).size(px(11.)).text_color(noshape_ui::check_ink(gpui_kit::rgb_static(0xffffff)))))
+                        .when(on, |d| d.child(gpui_kit::component::Icon::new(gpui_kit::component::IconName::Check).size(noshape_ui::glyph_step(11.)).text_color(noshape_ui::check_ink(noshape_ui::role::text_on_accent()))))
                         .map(|d| noshape_ui::check_frame(d, on)),
                 )
                 // GPUI has no inline boxes: wrap the label with the ? as a
@@ -231,10 +231,10 @@ fn show(paths: Vec<PathBuf>, page: bool, join: bool, on_ok: OnOk, window: &mut W
                     // The muted part regular weight and grey (live).
                     let line = |(bold, grey): (String, String)| {
                         h_flex()
-                            .text_size(px(14.))
-                            .line_height(px(21.))
+                            .text_size(noshape_ui::text_step(14.))
+                            .line_height(noshape_ui::text_line(21.))
                             .whitespace_nowrap()
-                            .when(!bold.is_empty(), |d| d.child(div().font_weight(FontWeight::SEMIBOLD).text_color(pal.text).child(bold)))
+                            .when(!bold.is_empty(), |d| d.child(div().font_weight(noshape_ui::semibold()).text_color(pal.text).child(bold)))
                             .when(!grey.is_empty(), |d| d.child(div().text_color(pal.text_muted).child(grey)))
                     };
                     v_flex()
@@ -246,7 +246,7 @@ fn show(paths: Vec<PathBuf>, page: bool, join: bool, on_ok: OnOk, window: &mut W
                                 .items_end()
                                 .gap(px(TIP_GAP))
                                 .when(!last.0.is_empty() || !last.1.is_empty(), |d| d.child(line(last)))
-                                .when(!tip.is_empty(), |d| d.child(div().id(SharedString::from(format!("{id}-tip"))).mb(px(1.)).size(px(TIP_SIZE)).flex_none().rounded_full().border_1().border_color(rgb(0xcccccc)).flex().items_center().justify_center().text_size(px(11.)).text_color(rgb(0xaaaaaa)).child("?").tooltip(crate::ui::tooltip(tip)))),
+                                .when(!tip.is_empty(), |d| d.child(div().id(SharedString::from(format!("{id}-tip"))).mb(noshape_ui::spaced(1.)).size(px(TIP_SIZE)).flex_none().rounded(noshape_ui::round()).border_1().border_color(noshape_ui::rule(noshape_ui::role::border_field())).flex().items_center().justify_center().text_size(noshape_ui::text_step(11.)).text_color(noshape_ui::role::border_control()).child("?").tooltip(crate::ui::tooltip(tip)))),
                         )
                 })
                 .on_click(move |_, window, _| {
@@ -263,9 +263,9 @@ fn show(paths: Vec<PathBuf>, page: bool, join: bool, on_ok: OnOk, window: &mut W
                 // Live document/77: the tiles 12 px under the header.
                 // Live: the footer rule 27 px under the last checkbox row's text.
                 os::modal_body()
-                    .pt(px(4.))
-                    .pb(px(16.))
-                    .gap(px(8.))
+                    .pt(noshape_ui::spaced(4.))
+                    .pb(noshape_ui::spaced(16.))
+                    .gap(noshape_ui::spaced(8.))
                     .when(bare, |d| {
                         d.child(
                             // Live: help (cshid=importfiles).
@@ -273,7 +273,7 @@ fn show(paths: Vec<PathBuf>, page: bool, join: bool, on_ok: OnOk, window: &mut W
                         )
                         .child(
                             v_flex()
-                                .gap(px(13.))
+                                .gap(noshape_ui::spaced(13.))
                                 .child(check("imp-upload", "Upload only", None, "", c.upload_only, |c, v| c.upload_only = v, choice.clone()))
                                 .when(density, |d| d.child(check("imp-dens", "Import material density", None, "Material density defined on models will be imported.", c.density, |c, v| c.density = v, choice.clone()))),
                         )
@@ -281,14 +281,14 @@ fn show(paths: Vec<PathBuf>, page: bool, join: bool, on_ok: OnOk, window: &mut W
                     .when(!bare && !native && !stl, |d| {
                         d.child(
                             h_flex()
-                                .gap(px(14.))
+                                .gap(noshape_ui::spaced(14.))
                                 .child(tile("imp-single", !c.combine && !c.split, if page { "Import to a single document" } else { "Import to this document" }, None, "import-tile-single", (false, false), choice.clone()))
                                 .when(page, |d| d.child(tile("imp-multi", c.split, "Split into multiple documents", Some("Groups subassemblies with their parts in the same document"), "import-tile-multi", (false, true), choice.clone())))
                                 .child(tile("imp-flatten", c.combine, "Combine to a single Part Studio", Some("Use with small assemblies"), "import-tile-combine", (true, false), choice.clone())),
                         )
                     })
                     // Live document/77: the checkbox rows are 34 px apart.
-                    .when(!bare, |d| d.child(v_flex().gap(px(13.)).when(!stl, |d| d.child(check("imp-app", "Import appearances", None, "Appearances defined on models will be imported.", c.appearances, |c, v| c.appearances = v, choice.clone())))
+                    .when(!bare, |d| d.child(v_flex().gap(noshape_ui::spaced(13.)).when(!stl, |d| d.child(check("imp-app", "Import appearances", None, "Appearances defined on models will be imported.", c.appearances, |c, v| c.appearances = v, choice.clone())))
                     .when(density, |d| d.child(check("imp-dens", "Import material density", None, "Material density defined on models will be imported.", c.density, |c, v| c.density = v, choice.clone())))
                     .child(check("imp-yup", "Orient imported models with Y Axis Up", None, "Models built in an environment with Y-axis up, such as SOLIDWORKS, Creo, or Inventor, will keep their original orientation upon import.", c.y_up, |c, v| c.y_up = v, choice.clone()))
                     // The cards swap the list (live2 2403): Split has one document per part or assembly in the composite
@@ -302,7 +302,7 @@ fn show(paths: Vec<PathBuf>, page: bool, join: bool, on_ok: OnOk, window: &mut W
                         let ch = choice.clone();
                         os::note_modal_select("Units", MESH_UNITS.get(c.unit).map_or("", |(n, _)| n));
                         d.child(
-                            v_flex().gap(px(6.)).child(div().text_size(px(14.)).font_weight(FontWeight::SEMIBOLD).text_color(pal.text).child("Units")).child(noshape_app_core::ui_script::mark(div().w(px(212.)), || "dropdown:Units".into()).child(crate::os_ui::select_field(
+                            v_flex().gap(noshape_ui::spaced(6.)).child(div().text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::semibold()).text_color(pal.text).child("Units")).child(noshape_app_core::ui_script::mark(div().w(noshape_ui::text_width(212.)), || "dropdown:Units".into()).child(crate::os_ui::select_field(
                                 "imp-units",
                                 MESH_UNITS.iter().map(|(n, _)| n.to_string()).collect(),
                                 c.unit,
@@ -313,7 +313,7 @@ fn show(paths: Vec<PathBuf>, page: bool, join: bool, on_ok: OnOk, window: &mut W
             )
             // Live document/77: 13 px over the buttons, 10 under them.
             // A bare assembly's Import is disabled until Upload only is ticked (live upload-only-1118).
-            .footer(os::modal_footer().pb(px(10.)).child(os::modal_ok(div().child(os::dimmed(os::primary_button("ok", "Import"), bare && !c.upload_only)))).child(os::modal_cancel(os::cancel_button("cancel", "Cancel", cx))))
+            .footer(os::modal_footer().pb(noshape_ui::spaced(10.)).child(os::modal_ok(div().child(os::dimmed(os::primary_button("ok", "Import"), bare && !c.upload_only)))).child(os::modal_cancel(os::cancel_button("cancel", "Cancel", cx))))
             .on_ok(move |_, window, cx| {
                 let (c, on_ok) = (ch.get(), on_ok.clone());
                 if bare && !c.upload_only {

@@ -99,15 +99,15 @@ impl PartStudioView {
         let me = self.doc.read(cx).session.path.clone();
         let menu_list = |id: &'static str, items: Vec<String>, current: usize, pick: fn(&mut PartStudioView, usize), cx: &mut Context<Self>| {
             // Deferred: the rows below would paint over it.
-            let list = v_flex().id(id).occlude().min_w(px(160.)).py(px(4.)).bg(gpui_kit::rgb(0xffffff)).border_1().border_color(pal.border).shadow_md().map(noshape_ui::page_menu).children(items.into_iter().enumerate().map(|(i, t)| {
+            let list = v_flex().id(id).occlude().min_w(noshape_ui::text_width(160.)).py(noshape_ui::spaced(4.)).bg(noshape_ui::role::surface_panel()).border_1().border_color(pal.border).shadow(noshape_ui::menu_shadow()).map(noshape_ui::page_menu).children(items.into_iter().enumerate().map(|(i, t)| {
                 div()
                     .id(SharedString::from(format!("{id}-{i}")))
-                    .px(px(10.))
+                    .px(noshape_ui::spaced(10.))
                     .h(noshape_ui::md(24.))
                     .flex()
                     .items_center()
-                    .text_size(px(12.))
-                    .when(i == current, |d| d.font_weight(FontWeight::MEDIUM))
+                    .text_size(noshape_ui::text_step(12.))
+                    .when(i == current, |d| d.font_weight(noshape_ui::medium()))
                     .map(noshape_ui::menu_row)
                     .hover(|d| d.bg(pal.panel_hover))
                     .cursor_pointer()
@@ -119,30 +119,30 @@ impl PartStudioView {
             }));
             crate::ui::popup_under(26.).child(deferred(anchored().snap_to_window_with_margin(noshape_ui::window_room()).child(list)).with_priority(1))
         };
-        let mut body = v_flex().flex_1().min_h_0().px(px(10.)).pt(px(8.)).gap(px(6.));
+        let mut body = v_flex().flex_1().min_h_0().px(noshape_ui::spaced(10.)).pt(noshape_ui::spaced(8.)).gap(noshape_ui::spaced(6.));
         // The part and the version selector.
         let current = versions.iter().position(|v| *v == version).unwrap_or(0);
         body = body.child(
             h_flex()
-                .gap(px(8.))
+                .gap(noshape_ui::spaced(8.))
                 .child(crate::assets::icon("part", 16., cx))
-                .child(div().flex_1().truncate().text_size(px(13.)).font_weight(FontWeight::MEDIUM).child(part.clone()))
+                .child(div().flex_1().truncate().text_size(noshape_ui::text_step(13.)).font_weight(noshape_ui::medium()).child(part.clone()))
                 .child(
                     div()
                         .id("wu-version")
                         .relative()
-                        .h(px(24.))
-                        .px(px(8.))
+                        .h(noshape_ui::item_height(24.))
+                        .px(noshape_ui::spaced(8.))
                         .flex()
                         .items_center()
-                        .gap(px(4.))
+                        .gap(noshape_ui::spaced(4.))
                         .border_1()
                         .border_color(pal.border)
                         .map(noshape_ui::input_box)
-                        .text_size(px(12.))
+                        .text_size(noshape_ui::text_step(12.))
                         .cursor_pointer()
                         .child(version.clone())
-                        .child(crate::ui::menu_arrow("ui-select-caret", 8., gpui_kit::rgb(0x777777)))
+                        .child(crate::ui::menu_arrow("ui-select-caret", 8., noshape_ui::role::text_mark()))
                         .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                             if let Some(w) = &mut this.ui.where_used {
                                 w.version_open = !w.version_open;
@@ -161,16 +161,16 @@ impl PartStudioView {
                 ),
         );
         if loading {
-            body = body.child(noshape_ui::empty_line(div().text_size(px(12.)).text_color(pal.text_muted)).child("Searching…"));
+            body = body.child(noshape_ui::empty_line(div().text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted)).child("Searching…"));
         } else if !used_anywhere {
             // Live: the part used nowhere.
-            body = body.child(div().text_size(px(12.)).text_color(pal.text_muted).child(format!("{part} is not used in any versions.")));
+            body = body.child(div().text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).child(format!("{part} is not used in any versions.")));
         } else {
             body = body.child(
                 h_flex()
                     .joined()
-                    .gap(px(6.))
-                    .child(div().text_size(px(12.)).font_weight(FontWeight::MEDIUM).child("Results:"))
+                    .gap(noshape_ui::spaced(6.))
+                    .child(div().text_size(noshape_ui::text_step(12.)).font_weight(noshape_ui::medium()).child("Results:"))
                     .child(div().id("wu-refresh").cursor_pointer().child(crate::ui::glyph("refresh", 14., pal.text_muted)).tooltip(crate::ui::tooltip("Refresh")).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.refresh_where_used(cx))))
                     .child(div().flex_1())
                     .child(
@@ -178,14 +178,14 @@ impl PartStudioView {
                             .id("wu-filter")
                             .relative()
                             .h(noshape_ui::md(24.))
-                            .px(px(8.))
+                            .px(noshape_ui::spaced(8.))
                             .flex()
                             .items_center()
-                            .gap(px(4.))
-                            .text_size(px(12.))
+                            .gap(noshape_ui::spaced(4.))
+                            .text_size(noshape_ui::text_step(12.))
                             .cursor_pointer()
                             .child(FILTERS[filter])
-                            .child(crate::ui::menu_arrow("ui-select-caret", 8., gpui_kit::rgb(0x777777)))
+                            .child(crate::ui::menu_arrow("ui-select-caret", 8., noshape_ui::role::text_mark()))
                             .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                                 if let Some(w) = &mut this.ui.where_used {
                                     w.filter_open = !w.filter_open;
@@ -215,10 +215,10 @@ impl PartStudioView {
                     h_flex()
                         .id(SharedString::from(format!("wu-row-{i}")))
                         .h(noshape_ui::md(28.))
-                        .px(px(4.))
+                        .px(noshape_ui::spaced(4.))
                         .joined()
-                        .gap(px(6.))
-                        .text_size(px(12.))
+                        .gap(noshape_ui::spaced(6.))
+                        .text_size(noshape_ui::text_step(12.))
                         .when(selected == Some(i), |d| d.bg(pal.accent_soft))
                         .map(noshape_ui::list_item)
                         .hover(|d| d.bg(pal.panel_hover))
@@ -227,7 +227,7 @@ impl PartStudioView {
                         .child(crate::assets::icon(icon, 16., cx))
                         .child(div().flex_1().truncate().child(u.element.clone()))
                         .child(div().text_color(pal.text_muted).child(u.version.clone()))
-                        .child(div().px(px(6.)).rounded(px(8.)).bg(gpui_kit::rgb(0xe8e8e8)).text_size(px(11.)).map(noshape_ui::page_badge).child("In progress"))
+                        .child(div().px(noshape_ui::spaced(6.)).rounded(noshape_ui::round()).bg(gpui_kit::rgb(0xe8e8e8)).text_size(noshape_ui::text_step(11.)).map(noshape_ui::page_badge).child("In progress"))
                         .tooltip(crate::ui::tooltip(tip))
                         .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                             if let Some(w) = &mut this.ui.where_used {
@@ -263,7 +263,7 @@ impl PartStudioView {
                 .text_color(pal.text)
                 .child(
                     noshape_ui::padded_header(noshape_ui::form_header(), 4.)
-                        .child(div().flex_1().pl(px(2.)).child("Where used"))
+                        .child(div().flex_1().pl(noshape_ui::spaced(2.)).child("Where used"))
                         .child(
                             div()
                                 .id("wu-close")

@@ -1324,6 +1324,11 @@ fn a_ui_script_world_target_is_a_model_point(cx: &mut TestAppContext) {
         let d = (lo + hi) * 0.5e3;
         assert_ne!(world, v.ui_target_point(&json!({ "world": [d.x, d.y, d.z] }), cx).unwrap(), "another point elsewhere");
         assert!(v.ui_target_point(&json!({ "world": [1.0] }), cx).unwrap_err().contains("world"), "a short point named");
+        // (No sketch: a point of the Top plane, as live's recorder counts it in an assembly.)
+        let on_top = v.ui_target_point(&json!({ "sketch_point": [c.x, c.y] }), cx);
+        assert!(on_top.is_ok(), "{on_top:?}");
+        assert_eq!(on_top, v.ui_target_point(&json!({ "world": [c.x, c.y, 0.0] }), cx));
+        assert!(v.ui_target_point(&json!({ "sketch_point": [1.0] }), cx).unwrap_err().contains("sketch_point"));
     });
 }
 
@@ -1415,6 +1420,105 @@ fn select_other_on_a_selected_face_lists_the_face(cx: &mut TestAppContext) {
         // Live's recorder lists it as "select-other" too (asm-face-menu-select-other 11-26).
         assert_eq!(v.ui_state(cx)["list"], serde_json::json!({ "kind": "select-other", "rows": labels, "highlighted": null }));
     });
+}
+
+/// Live asm-face-menu-select-other: Select other… from a face's context menu lists the face the menu was opened on, then
+/// its part.
+#[gpui::test]
+fn select_other_from_a_faces_menu_lists_that_face(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    let (window, view) = mated_blocks_fixed_on(cx, "selother-face-menu", false, true);
+    let (lo, hi) = screen_box(cx, &view, "Part 2 <1>");
+    let at = (lo + hi) * 0.5 + DVec2::new((hi.x - lo.x) * 0.25, (hi.y - lo.y) * 0.25);
+    move_to(cx, window, &view, at);
+    settle(cx, window, &view);
+    let position = at_window(cx, &view, at);
+    let mut v = gpui_kit::VisualTestContext::from_window(window, cx);
+    v.simulate_mouse_down(position, MouseButton::Right, Modifiers::default());
+    v.simulate_mouse_up(position, MouseButton::Right, Modifiers::default());
+    wait_until(cx, window, &view, |v, _| v.ui.ctx_menu.is_some());
+    settle(cx, window, &view);
+    let mut v = gpui_kit::VisualTestContext::from_window(window, cx);
+    let row = v.debug_bounds("menu:Select other…").expect("Select other… drawn").center();
+    v.simulate_mouse_move(row, None, Modifiers::default());
+    v.simulate_click(row, Modifiers::default());
+    settle(cx, window, &view);
+    let list = cx.update(|cx| view.read(cx).ui_state(cx)["list"].clone());
+    assert_eq!(list["kind"], "select-other", "the popup open: {list}");
+    assert_eq!(list["rows"], serde_json::json!(["Face of Part 2 <1>", "Part 2 <1>"]));
+}
+
+/// A shortcut with the graphics menu open closes it and does its work in the same press (live hm1227-menubehind3: Shift+1).
+#[gpui::test]
+fn a_view_key_closes_the_graphics_menu_and_turns_the_view(cx: &mut TestAppContext) {
+    let path = document(cx, "menu-view-key", |ctx| {
+        call(ctx, "assembly_insert", json!({ "source": "Part Studio 1", "part": "Part 1" }));
+    });
+    // (The app binds the view keys in its Workspace context.)
+    cx.update(|cx| cx.bind_keys([gpui_kit::KeyBinding::new("shift-1", crate::actions::ViewFront, None), gpui_kit::KeyBinding::new("shift-7", crate::actions::ViewIsometric, None)]));
+    // The menu drawn in the front layer, as in the app, and not at all: the key still reaches the view.
+    for front in [true, false] {
+        view_keys_with_the_graphics_menu_open(cx, &path, front);
+    }
+}
+
+fn view_keys_with_the_graphics_menu_open(cx: &mut TestAppContext, path: &std::path::Path, front: bool) {
+    let (window, view) = open_from_top_on(cx, path, front, |v| v.result.occurrences.len() == 1);
+    let mut got = Vec::new();
+    for key in ["shift-7", "shift-1", "shift-7"] {
+        let top = cx.update(|cx| view.read(cx).assembly(cx).unwrap().instances[0].id);
+        let position = gpui_kit::point(px(700.), px(400.));
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.open_graphics_menu(Some(top), position, w, cx))).unwrap();
+        settle(cx, window, &view);
+        assert!(cx.update(|cx| view.read(cx).ui.ctx_menu.is_some()), "the menu before {key}");
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_keystrokes(key);
+        wait_until(cx, window, &view, |v, cx| !v.viewport.read(cx).camera_moving());
+        settle(cx, window, &view);
+        let f = cx.update(|cx| view.read(cx).viewport.read(cx).camera.forward());
+        got.push((cx.update(|cx| view.read(cx).ui.ctx_menu.is_some()), [f.x, f.y, f.z].map(|c| (c * 1e3).round() as i32)));
+    }
+    let (ahead, isometric) = ([0, 1000, 0], [-577, 577, -577]);
+    assert_eq!(got, vec![(false, isometric), (false, ahead), (false, isometric)], "(menu open, the view's direction), drawn in front: {front}");
+}
+
+/// Live's right-click menus (behaviours.md, "All four menus share one widget"; workflows 06 s21, 07 s24): 250 px at most;
+/// a fixed label too long for it goes on in a second line, one with a name in it ends in "…"; opened above the pointer,
+/// the menu still ends at it.
+#[gpui::test]
+fn a_long_row_of_an_instance_menu_wraps_unless_it_holds_a_name(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    const LONG: &str = "Front housing with the wide cable opening";
+    let path = document(cx, "menu-wrap", |ctx| {
+        call(ctx, "part_rename", json!({ "part": "Part 2", "name": LONG }));
+        call(ctx, "assembly_insert", json!({ "source": "Part Studio 1", "part": "Part 1" }));
+        call(ctx, "assembly_insert", json!({ "source": "Part Studio 1", "part": LONG }));
+    });
+    let (window, view) = open_from_top_on(cx, &path, true, |v| v.result.occurrences.len() == 2);
+    let (lo, hi) = screen_box(cx, &view, &format!("{LONG} <1>"));
+    let position = at_window(cx, &view, (lo + hi) * 0.5);
+    let mut v = gpui_kit::VisualTestContext::from_window(window, cx);
+    v.simulate_mouse_down(position, MouseButton::Right, Modifiers::default());
+    v.simulate_mouse_up(position, MouseButton::Right, Modifiers::default());
+    wait_until(cx, window, &view, |v, _| v.ui.ctx_menu.is_some());
+    settle(cx, window, &view);
+    let counted = cx.update(|cx| view.read(cx).ui.ctx_menu.as_ref().map(|(_, m, _)| m.read(cx).context_height()).unwrap());
+    let rows = cx.update(|cx| view.read(cx).ui.ctx_menu.as_ref().map(|(_, m, _)| m.read(cx).labels()).unwrap());
+    let rows: Vec<String> = rows.iter().map(|r| r.split('\t').next().unwrap_or_default().to_string()).collect();
+    let mut v = gpui_kit::VisualTestContext::from_window(window, cx);
+    let mut row = |label: &str| v.debug_bounds(Box::leak(format!("menu:{label}").into_boxed_str())).unwrap_or_else(|| panic!("{label} drawn: {rows:?}"));
+    let one = row("Select other…").size.height;
+    let wrapped = row("Add mate connector to instance origin…");
+    assert!(wrapped.size.height > one, "two lines: {:?}, a row {one:?}", wrapped.size.height);
+    let named: Vec<&String> = rows.iter().filter(|r| r.contains(LONG)).collect();
+    assert!(named.len() > 1, "rows with the part's name: {rows:?}");
+    for r in named {
+        assert_eq!(row(r).size.height, one, "{r}: one line");
+    }
+    // What the menu is placed by is what it draws: its last row ends where the counted height says.
+    let (first, last) = (row(rows.first().unwrap()), row(rows.last().unwrap()));
+    let drawn = last.bottom() - first.top();
+    let ends = counted - drawn;
+    assert!(ends >= px(0.) && ends < one, "counted {counted:?}, its rows {drawn:?}");
 }
 
 /// Live sel-gestures-1122 asm-06 (qa FEEL-ASM-CTRL): Ctrl+click on an instance opens its context menu, selection kept.
@@ -3648,6 +3752,46 @@ fn instance(cx: &mut TestAppContext, view: &Entity<AssemblyView>, name: &str) ->
     cx.update(|cx| view.read(cx).assembly(cx).and_then(|a| a.instances.iter().find(|i| i.name == name)).unwrap().id)
 }
 
+/// An exploded view starts from where the parts stood when it was made; Reset starting position makes that their present
+/// places, moving nothing by itself, and one undo takes it back (live hm1226-explode-reset, two takes).
+#[gpui::test]
+fn an_exploded_view_starts_from_where_the_parts_stood(cx: &mut TestAppContext) {
+    let (window, view) = stacked_blocks(cx, "explode-start");
+    let two = instance(cx, &view, "Part 2 <1>");
+    let low = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).result.instance_bounds(two).unwrap().0 * 1e3);
+    let near = |a: glam::DVec3, b: [f64; 3]| (a - glam::DVec3::from(b)).length() < 1e-3;
+    let shown = |cx: &mut TestAppContext, on: Option<usize>| {
+        cx.update(|cx| view.update(cx, |v, cx| v.activate_explode(on, cx)));
+        settle(cx, window, &view);
+        low(cx)
+    };
+    let made = low(cx);
+    cx.update(|cx| view.update(cx, |v, cx| {
+        v.add_exploded_view(cx);
+        v.push_explode_step(noshape_model::assembly::ExplodeStep::translate(vec![two], [0., 0., 0.03]), cx);
+    }));
+    settle(cx, window, &view);
+    assert!(near(shown(cx, None), made.into()), "Done puts it back");
+    cx.update(|cx| view.update(cx, |v, cx| v.edit("Move", cx, |a| a.instances.iter_mut().filter(|i| i.id == two).for_each(|i| i.placement.translation[1] += 0.04))));
+    settle(cx, window, &view);
+    let moved = low(cx);
+    assert!(near(moved, [made.x, made.y + 40., made.z]), "moved: {moved:?}");
+    let up = |p: glam::DVec3| [p.x, p.y, p.z + 30.];
+    let at = shown(cx, Some(0));
+    assert!(near(at, up(made)), "from where it was made: {at:?}");
+    assert!(near(shown(cx, None), moved.into()), "Done: where it was moved to");
+    cx.update(|cx| view.update(cx, |v, cx| v.reset_explode_start(0, cx)));
+    settle(cx, window, &view);
+    assert!(near(low(cx), moved.into()), "the reset moves nothing");
+    let at = shown(cx, Some(0));
+    assert!(near(at, up(moved)), "from its present place: {at:?}");
+    shown(cx, None);
+    cx.update(|cx| view.read(cx).doc.clone().update(cx, |d, cx| d.undo(cx)));
+    settle(cx, window, &view);
+    let at = shown(cx, Some(0));
+    assert!(near(at, up(made)), "one undo takes the reset back: {at:?}");
+}
+
 /// A model point (mm) on screen.
 fn screen(cx: &mut TestAppContext, view: &Entity<AssemblyView>, mm: [f64; 3]) -> DVec2 {
     cx.update(|cx| view.read(cx).viewport.read(cx).project(glam::DVec3::from(mm) * 1e-3).unwrap())
@@ -4037,6 +4181,103 @@ fn a_press_right_after_a_jump_takes_what_lies_there(cx: &mut TestAppContext) {
         assert!(hovered.is_some(), "{what}: a hovered click picks a connector");
         assert_eq!(jumped, hovered, "{what}: after a jump");
     }
+}
+
+/// Live hm1226-asm-bomrows, -bomrows4: an Item cell's click selects its row and every part it counts beside the rows
+/// selected before, Ctrl takes one out, another cell's click leaves them; a header's double-click sorts and numbers anew.
+#[gpui::test]
+fn a_bom_item_click_selects_its_parts_and_a_header_sorts(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    let path = document(cx, "bom-items", |ctx| {
+        call(ctx, "tab_create", json!({ "kind": "assembly", "name": "Sub" }));
+        for part in ["Part 1", "Part 2"] {
+            call(ctx, "assembly_insert", json!({ "tab": "Sub", "source": "Part Studio 1", "part": part }));
+        }
+        for part in ["Part 1", "Part 1", "Part 2"] {
+            call(ctx, "assembly_insert", json!({ "tab": "Assembly 1", "source": "Part Studio 1", "part": part }));
+        }
+        call(ctx, "assembly_insert", json!({ "tab": "Assembly 1", "source": "Sub" }));
+        call(ctx, "assembly_bom_settings", json!({ "tab": "Assembly 1", "type": "flattened", "columns": ["Item", "Quantity", "Part number", "Name"], "show_top_level": true }));
+    });
+    let (window, view) = open_from_top_on(cx, &path, true, |v| v.result.occurrences.len() == 5);
+    cx.update(|cx| view.update(cx, |v, cx| {
+        v.clear_selection();
+        v.panel = Some(SidePanel::Bom);
+        cx.notify();
+    }));
+    settle(cx, window, &view);
+    let press = |cx: &mut TestAppContext, id: String, right: f32, keys: Modifiers| {
+        let id: &'static str = Box::leak(id.into_boxed_str());
+        let mut v = gpui_kit::VisualTestContext::from_window(window, cx);
+        let b = v.debug_bounds(id).unwrap_or_else(|| panic!("{id} drawn"));
+        let at = gpui_kit::point(b.left() + px(right), b.center().y);
+        v.simulate_mouse_move(at, None, Modifiers::default());
+        v.simulate_click(at, keys);
+        settle(cx, window, &view);
+    };
+    let row = |r: usize| format!("bom-row-{r}");
+    let state = |cx: &mut TestAppContext| cx.update(|cx| {
+        let v = view.read(cx);
+        let rows: Vec<String> = v.bom_lines(cx).iter().filter(|l| v.bom_row_selected(l)).map(|l| l.name.clone()).collect();
+        (rows, v.selected.len(), v.bom_selected_occurrences().len(), v.ui.root_selected)
+    });
+    let names = |all: &[&str]| all.iter().map(|n| n.to_string()).collect::<Vec<_>>();
+    let ctrl = Modifiers::secondary_key();
+
+    press(cx, row(0), 12., Modifiers::default());
+    assert_eq!(state(cx), (names(&["Part 1"]), 2, 1, false), "both of its instances and the one inside Sub");
+    let sub = cx.update(|cx| view.read(cx).assembly(cx).unwrap().instances.last().unwrap().id);
+    assert!(cx.update(|cx| view.read(cx).related_instances(cx).contains(&sub)), "Sub's row in the list is related");
+    press(cx, row(1), 12., Modifiers::default());
+    assert_eq!(state(cx), (names(&["Part 1", "Part 2"]), 3, 2, false), "a plain click adds");
+    press(cx, row(0), 12., ctrl);
+    assert_eq!(state(cx), (names(&["Part 2"]), 1, 1, false), "Ctrl takes one out");
+    press(cx, row(0), 152., Modifiers::default());
+    assert_eq!(state(cx), (names(&["Part 2"]), 1, 1, false), "another cell leaves the rows");
+    assert_eq!(cx.update(|cx| view.read(cx).ui.bom_selected.map(|c| c.0)), Some(0));
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_keystrokes("space");
+    settle(cx, window, &view);
+    assert_eq!(state(cx).0, names(&["Part 2"]), "Space after a press in the table");
+    press(cx, "bom-under".into(), 12., Modifiers::default());
+    assert_eq!(cx.update(|cx| view.read(cx).ui.bom_selected), None, "under the rows: no cell");
+    assert_eq!(state(cx).0, names(&["Part 2"]));
+
+    // Sorted Z to A, the numbers from the top; no undo step.
+    let items = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).bom_lines(cx).into_iter().map(|l| (l.item.unwrap_or_default(), l.name)).collect::<Vec<_>>());
+    let steps = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).doc.read(cx).session.undo_len());
+    let undo = steps(cx);
+    let name = noshape_model::assembly::bom::BomColumn::Name;
+    let pair = |i: &str, n: &str| (i.to_string(), n.to_string());
+    let mut v = gpui_kit::VisualTestContext::from_window(window, cx);
+    let position = v.debug_bounds("bom-h-Name").expect("the header drawn").center();
+    for click_count in [1, 2] {
+        v.simulate_event(gpui_kit::MouseDownEvent { button: MouseButton::Left, position, modifiers: Modifiers::default(), click_count, first_mouse: false });
+        v.simulate_event(gpui_kit::MouseUpEvent { button: MouseButton::Left, position, modifiers: Modifiers::default(), click_count });
+    }
+    settle(cx, window, &view);
+    assert_eq!(cx.update(|cx| view.read(cx).ui.bom_sort), Some((name, false)), "sorted by the double-click");
+    assert_eq!(items(cx), [pair("1", "Part 1"), pair("2", "Part 2"), pair("Assembly 1", "Assembly 1")]);
+    cx.update(|cx| view.update(cx, |v, cx| v.sort_bom(name, cx)));
+    assert_eq!(items(cx), [pair("1", "Part 2"), pair("2", "Part 1"), pair("Assembly 1", "Assembly 1")]);
+    assert_eq!(steps(cx), undo);
+    settle(cx, window, &view);
+
+    // The top level row: the assembly itself.
+    press(cx, row(2), 12., Modifiers::default());
+    assert_eq!((state(cx).1, state(cx).3), (4, true));
+    press(cx, row(2), 12., ctrl);
+    assert_eq!(state(cx), (names(&["Part 2"]), 1, 1, false));
+    cx.update(|cx| view.update(cx, |v, _| v.clear_selection()));
+    assert_eq!(state(cx), (Vec::new(), 0, 0, false));
+
+    // Part 2 only inside Sub: whatever takes the selection away takes its row's part too.
+    cx.update(|cx| view.update(cx, |v, cx| v.edit("Suppress", cx, |a| a.instances[2].suppressed = true)));
+    wait_until(cx, window, &view, |v, _| v.result.occurrences.len() == 4);
+    settle(cx, window, &view);
+    press(cx, row(0), 12., Modifiers::default());
+    assert_eq!(state(cx), (names(&["Part 2"]), 0, 1, false), "the one inside Sub");
+    cx.update(|cx| view.update(cx, |v, cx| v.open_interference_whole(cx)));
+    assert_eq!(state(cx), (Vec::new(), 0, 0, false), "Check interference opens with nothing lit");
 }
 
 /// The BOM table's rows as live's (help "Working with the BOM table"; its row menu in the web client): each kind of

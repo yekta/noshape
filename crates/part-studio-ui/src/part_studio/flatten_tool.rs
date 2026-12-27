@@ -324,7 +324,7 @@ impl PartStudioView {
                         (crate::os_ui::query_row(id, labeler(r)), crate::os_ui::query_x(cross))
                     } else {
                         let mark = crate::ui::glyph("ui-clear", 9., crate::theme::p().icon_tertiary);
-                        let row = h_flex().id(id).group("flrow").h(noshape_ui::sm(23.)).px(px(6.)).text_size(px(12.)).child(div().flex_1().truncate().child(labeler(r)));
+                        let row = h_flex().id(id).group("flrow").h(noshape_ui::sm(23.)).px(noshape_ui::spaced(6.)).text_size(noshape_ui::text_step(12.)).child(div().flex_1().truncate().child(labeler(r)));
                         (row, cross.opacity(0.).group_hover("flrow", |d| d.opacity(1.)).child(mark))
                     };
                     row
@@ -364,10 +364,10 @@ impl PartStudioView {
                 .min_h(noshape_ui::md(28.))
                 .rounded(px(noshape_ui::t().radius.small))
                 .border_1()
-                .border_color(if active { pal.accent } else { gpui_kit::rgb(0xd7d7d7) })
-                .bg(if active { crate::theme::p().query_active } else { gpui_kit::rgb(0xffffff) })
+                .border_color(if active { pal.accent } else { noshape_ui::role::border_subtle() })
+                .bg(if active { crate::theme::p().query_active } else { noshape_ui::role::surface_panel() })
                 .cursor_pointer()
-                .child(div().px(px(6.)).when(empty, |d| d.py(px(6.)).text_size(px(12.))).when(!empty, |d| d.pt(px(2.)).text_size(px(10.))).text_color(pal.text_muted).child(caption))
+                .child(div().px(noshape_ui::spaced(6.)).when(empty, |d| d.py(noshape_ui::spaced(6.)).text_size(noshape_ui::text_step(12.))).when(!empty, |d| d.pt(noshape_ui::spaced(2.)).text_size(noshape_ui::text_step(10.))).text_color(pal.text_muted).child(caption))
                 .children(rows)
                 .on_click(click)
         };
@@ -375,13 +375,13 @@ impl PartStudioView {
         let cs_button = |idx: u8, cx: &mut Context<Self>| {
             div()
                 .id(SharedString::from(format!("fl-cs-{idx}")))
-                .size(px(26.))
+                .size(noshape_ui::item_height(26.))
                 .flex_none()
                 .flex()
                 .items_center()
                 .justify_center()
                 .cursor_pointer()
-                .hover(|d| d.bg(gpui_kit::rgb(0xeaeaea)))
+                .when(!noshape_ui::floating(), |d| d.hover(|d| d.bg(noshape_ui::pointed(noshape_ui::role::surface_band()))))
                 .map(|d| noshape_ui::pane_flip(d, false))
                 .child(crate::assets::icon("create-selection", 20., cx))
                 .tooltip(crate::ui::tooltip("Create selection"))
@@ -409,8 +409,8 @@ impl PartStudioView {
         let (facets, edges, checker, distortion, flattened, export, format, inner) = (s.show_facets, s.show_edges, s.show_checker, s.show_distortion, s.show_flattened, s.show_export, s.format, s.inner_edges);
         let view = cx.entity();
         let mut body = v_flex()
-            .p(px(4.))
-            .gap(px(6.))
+            .p(noshape_ui::spaced(4.))
+            .gap(noshape_ui::spaced(6.))
             .map(|d| if noshape_ui::floating() { noshape_ui::pane_form(d).px(px(0.)).pb(px(0.)) } else { d })
             .child(h_flex().gap_1().items_start().child(field(0, "Faces to flatten", faces, cx)).child(cs_button(0, cx)))
             .child(h_flex().gap_1().items_start().child(field(1, "Rip edges", rips, cx)).child(cs_button(1, cx)))
@@ -435,7 +435,7 @@ impl PartStudioView {
             let v = view.clone();
             body = body
                 .child(
-                    h_flex().h(noshape_ui::pane_row(26.)).gap_2().text_size(noshape_ui::pane_text(12.)).child(div().flex_none().text_color(pal.text_muted).child("Export format")).child(div().flex_1().child(crate::os_ui::choice_button(Button::new("fl-format").ghost().xsmall().w_full().child(h_flex().w_full().child(div().flex_1().child(EXPORT_FORMATS[format])).child(crate::ui::menu_arrow("drawing-tool-caret", 12., gpui_kit::rgb(0x333333)))), move |mut m, _, _| {
+                    h_flex().h(noshape_ui::pane_row(26.)).gap_2().text_size(noshape_ui::pane_text(12.)).child(div().flex_none().text_color(pal.text_muted).child("Export format")).child(div().flex_1().child(crate::os_ui::choice_button(Button::new("fl-format").ghost().xsmall().w_full().child(h_flex().w_full().child(div().flex_1().child(EXPORT_FORMATS[format])).child(crate::ui::menu_arrow("drawing-tool-caret", 12., noshape_ui::role::text_primary()))), move |mut m, _, _| {
                         for (i, name) in EXPORT_FORMATS.iter().enumerate() {
                             let v = v.clone();
                             m = m.item(OsMenuItem::new(*name).checked(i == format).on_click(move |_, _, cx| {
@@ -455,7 +455,7 @@ impl PartStudioView {
         // [Flatten] (and [Export] with the export controls).
         body = body.child(
             h_flex()
-                .pt(px(2.))
+                .pt(noshape_ui::spaced(2.))
                 .joined()
                 .gap_2()
                 .child(Button::new("fl-run").label("Flatten").map(noshape_ui::outlined).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.run_flatten(cx))))

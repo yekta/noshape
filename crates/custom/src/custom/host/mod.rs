@@ -982,6 +982,22 @@ pub fn rename_created(ctx: &mut Context, marker: FeatureId, bits: u32, feature: 
         *b = Arc::new(nb);
     }
     ctx.bodies.rename_aliases(|n| mentions(n, marker).then(|| wrap_name(n, marker, feature)));
+    // The faces it coloured go by their new names too.
+    for (body, face, _) in &mut ctx.face_appearance {
+        if mentions(face, marker) {
+            *face = wrap_name(face, marker, feature);
+        }
+        if body.feature == marker {
+            *body = wrap_body_id(body, marker, bits, feature);
+        }
+    }
+    // Which part a piece or a copy came from (its colour and name) goes by the new ids too.
+    let made: Vec<BodyId> = ctx.part_source.keys().filter(|b| b.feature == marker).cloned().collect();
+    for b in made {
+        if let Some((from, named)) = ctx.part_source.remove(&b) {
+            ctx.part_source.insert(wrap_body_id(&b, marker, bits, feature), (wrap_body_id(&from, marker, bits, feature), named));
+        }
+    }
 }
 
 // ---------------------------------------------------------------- natives
@@ -1058,10 +1074,16 @@ pub fn run_op<T>(i: &mut Interp, cx: &FsContext, id: &[Arc<str>], failure: &str,
     run_op_with(i, cx, id, failure, &crate::params::ParamValues::default(), f)
 }
 
+/// What an operation counts of a feature's work ([`crate::custom::run::WORK_LIMIT`]), and each face of the bodies it
+/// made or changed.
+const OPERATION_STEPS: u64 = 20_000;
+const FACE_STEPS: u64 = 1_000;
+
 /// [`run_op`] with parameters: an operation implemented by a built-in
 /// feature's evaluator (its definition translated to that feature's
 /// parameters).
 pub fn run_op_with<T>(i: &mut Interp, cx: &FsContext, id: &[Arc<str>], failure: &str, params: &crate::params::ParamValues, f: impl FnOnce(&mut EvalCtx) -> Result<T, FeatureError>) -> R<T> {
+    i.spend(OPERATION_STEPS);
     let mut st = cx.state.lock();
     let Some(marker) = st.begin_op(id) else {
         drop(st);
@@ -1138,6 +1160,8 @@ pub fn run_op_with<T>(i: &mut Interp, cx: &FsContext, id: &[Arc<str>], failure: 
                 st.touched.insert(b.clone(), seq);
                 st.body_ops.insert(b, id.to_vec());
             }
+            let made = ctx.bodies.iter().filter(|b| !snapshot.bodies.iter().any(|o| Arc::ptr_eq(o, b)));
+            i.spend(FACE_STEPS * made.map(|b| b.faces.len() as u64).sum::<u64>());
             // Bodies the operation changed (their attributes may need to follow renames).
             let changed: HashSet<BodyId> = ctx.bodies.iter().filter(|b| snapshot.bodies.iter().any(|o| o.id == b.id && !Arc::ptr_eq(o, b))).map(|b| b.id.clone()).collect();
             for b in &changed {

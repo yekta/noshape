@@ -242,14 +242,13 @@ pub(crate) fn axis_tool(id: &'static str, icon: AnyElement, tip: &'static str, o
     div()
         .id(id)
         .debug_selector(move || id.into())
-        .size(noshape_ui::sm(26.))
+        .map(|d| noshape_ui::field_tool(d, 26.))
         .flex()
         .items_center()
         .justify_center()
         .cursor_pointer()
         .border_b_1()
         .border_color(gpui_kit::transparent_white())
-        .rounded(noshape_ui::sm_corner(0.))
         .hover(|d| d.bg(pal.panel_hover).border_color(noshape_ui::hover_line(gpui_kit::transparent_white(), pal.accent)))
         .when(on, |d| d.bg(pal.panel_active))
         .tooltip(crate::ui::tooltip(tip))
@@ -269,7 +268,7 @@ impl MateDialog {
             .border_color(gpui_kit::transparent_white())
             .child(el)
             // Live2 config.json (configured-field.png): 2 px #fab601 dots, 2 px apart.
-            .when(on, |d| d.child(noshape_app_core::dotted::dotted_outline(gpui_kit::rgb(0xfab601), 2.)))
+            .when(on, |d| d.child(noshape_app_core::dotted::dotted_outline(noshape_ui::role::border_editing(), 2.)))
             .child(
                 div()
                     .id(SharedString::from(format!("mate-cfg-{param}")))
@@ -323,7 +322,12 @@ impl MateDialog {
         }
         let limit_applied: HashMap<EntityId, String> = limits.values().flat_map(|(a, b)| [a, b]).map(|e| (e.entity_id(), e.read(cx).value().to_string())).collect();
         let offset_applied = offsets.each_ref().map(|q| q.read(cx).text().to_string());
-        let mut subs = Vec::new();
+        // A look change can put another row under a pointer at rest: the row that was there never says that it left.
+        let mut subs = vec![cx.observe_global::<gpui_kit::component::Theme>(|this: &mut Self, cx| {
+            if this.hovered_field.take().is_some() {
+                cx.emit(MateDialogEvent::HoverField);
+            }
+        })];
         // A committed offset previews; Enter with nothing new to apply
         // accepts the mate (like a feature dialog).
         for (i, q) in offsets.iter().enumerate() {
@@ -1135,7 +1139,7 @@ impl MateDialog {
                     }))
                     .when(bold, |d| d.font_weight(noshape_ui::bold()))
                     .when(lost.is_some() || unresolved, |d| d.text_color(pal.text_invalid))
-                    .when(self.dimmed.contains(&field), |d| d.text_color(gpui_kit::rgb(0x999999)))
+                    .when(self.dimmed.contains(&field), |d| d.text_color(noshape_ui::role::text_hint()))
                     .hover(|d| d.bg(pal.row_hover))
                     // The connector glyph opens the connector for editing.
                     .when(self.mate_type != MateType::Tangent, |d| {
@@ -1192,8 +1196,8 @@ impl MateDialog {
                         .id("mate-swap")
                         .debug_selector(|| "mate-swap".into())
                         .absolute()
-                        .top(px(1.))
-                        .right(px(5.))
+                        .top(noshape_ui::hairline())
+                        .right(noshape_ui::spaced(5.))
                         .map(|d| noshape_ui::beside_name(d, 20.))
                         .cursor_pointer()
                         // Live: `os-param-query-list-reorder-button`, the 20 px
@@ -1243,7 +1247,7 @@ impl Render for MateDialog {
                     .w(noshape_ui::row_width(194.))
                     .h(noshape_ui::md(29.))
                     .child(div().size(noshape_ui::sm(26.)).flex_none().flex().items_center().justify_center().child(crate::assets::icon(icon, 26., cx)))
-                    .child(crate::ui_script::mark(div().w(px(168.)).flex_grow(1.).h(noshape_ui::md(26.)).child(st.clone()), move || format!("field:#{n}")))
+                    .child(crate::ui_script::mark(div().w(noshape_ui::text_width(168.)).flex_grow(1.).h(noshape_ui::md(26.)).child(st.clone()), move || format!("field:#{n}")))
             };
             let mut n = 0;
             if ox {
@@ -1264,9 +1268,9 @@ impl Render for MateDialog {
                 let select = div()
                     .id("mate-rot-axis")
                     .w(noshape_ui::row_width(194.))
-                    .h(px(26.))
-                    .pl(px(6.))
-                    .pr(px(6.))
+                    .h(noshape_ui::item_height(26.))
+                    .pl(noshape_ui::spaced(6.))
+                    .pr(noshape_ui::spaced(6.))
                     .flex()
                     .items_center()
                     .border_b_1()
@@ -1274,7 +1278,7 @@ impl Render for MateDialog {
                     .map(noshape_ui::input_box)
                     .cursor_pointer()
                     .tooltip(crate::ui::tooltip("Rotation axis"))
-                    .child(h_flex().w_full().child(div().flex_1().text_size(px(14.)).text_color(pal.text).child(label)).child(os::glyph(os::GLYPH_CARET, 8., gpui_kit::rgb(0x333333))))
+                    .child(h_flex().w_full().child(div().flex_1().text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(label)).child(os::glyph(os::GLYPH_CARET, 8., noshape_ui::role::text_primary())))
                     .os_dropdown_menu("mate-rot-axis-dd", true, move |mut menu, _, _| {
                         for (k, l) in ["Rotate about X", "Rotate about Y", "Rotate about Z"].into_iter().enumerate() {
                             let v = view.clone();
@@ -1293,10 +1297,10 @@ impl Render for MateDialog {
                 let angle = h_flex()
                     .w(noshape_ui::row_width(194.))
                     .h(noshape_ui::md(26.))
-                    .child(div().w(px(86.)).flex_none().h_full().pl(px(5.)).pt(px(7.)).text_size(px(12.)).text_color(gpui_kit::rgb(0x666666)).child("Rotation angle"))
-                    .child(crate::ui_script::mark(div().w(px(108.)).flex_grow(1.).h(noshape_ui::md(26.)).child(self.offsets[3].clone()), || "field:Rotation angle".into()));
+                    .child(div().w(noshape_ui::text_width(86.)).flex_none().h_full().pl(noshape_ui::spaced(5.)).pt(noshape_ui::spaced(7.)).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary()).child("Rotation angle"))
+                    .child(crate::ui_script::mark(div().w(noshape_ui::text_width(108.)).flex_grow(1.).h(noshape_ui::md(26.)).child(self.offsets[3].clone()), || "field:Rotation angle".into()));
                 // The runner names the unlabelled select by the axis it shows (live asm-fastened-rotate-z-90-ok).
-                offset_rows = offset_rows.child(crate::ui_script::mark(div().py(px(1.5)).child(select), move || format!("dropdown:{label}"))).child(self.cfg_param(noshape_model::assembly::config::param::ROTATION, angle, cx));
+                offset_rows = offset_rows.child(crate::ui_script::mark(div().py(noshape_ui::spaced(1.5)).child(select), move || format!("dropdown:{label}"))).child(self.cfg_param(noshape_model::assembly::config::param::ROTATION, angle, cx));
             }
         }
         let mut limit_rows = v_flex();
@@ -1342,9 +1346,9 @@ impl Render for MateDialog {
                             .border_b_1()
                             .border_color(pal.border)
                             // Live E11: min above max turns both pink (#f9ebec, 2 px #bd3039).
-                            .when(pink, |d| d.bg(gpui_kit::rgb(0xf9ebec)).border_b_2().border_color(gpui_kit::rgb(0xbd3039)))
+                            .when(pink, |d| d.bg(noshape_ui::role::danger_soft()).border_b_2().border_color(noshape_ui::role::danger_fill()))
                             .map(noshape_ui::input_box)
-                            .child(crate::os_ui::input_h(Input::new(st).appearance(false).text_size(px(13.33)).px(px(3.)).text_right(), 25.)),
+                            .child(crate::os_ui::input_h(Input::new(st).appearance(false).text_size(noshape_ui::text_step(13.33)).px(noshape_ui::spaced(3.)).text_right(), 25.)),
                     )), move || target)
             };
             // Unlabelled too: the runner's "field:#n" after the offset boxes (live asm-planar-limits-z-ok: #4 is Z's minimum).
@@ -1430,11 +1434,11 @@ impl Render for MateDialog {
                 // at the top-left (28 px row), each query box 3 px in and 5 px
                 // below, 5 px before the 27 px checkbox rows (no gaps).
                 v_flex()
-                    .pb(px(2.))
+                    .pb(noshape_ui::spaced(2.))
                     // Live dom/dialog-mate-tangent-*, -width-*: no mate type select.
                     .when(full_row, |d| d.child(div().h(noshape_ui::select_height(28.)).child(type_field)))
-                    .children(query_boxes.into_iter().map(|q| div().px(noshape_ui::inset(3.)).pt(px(5.)).child(q)))
-                    .child(div().h(px(5.)))
+                    .children(query_boxes.into_iter().map(|q| div().px(noshape_ui::inset(3.)).pt(noshape_ui::spaced(5.)).child(q)))
+                    .child(div().h(noshape_ui::spaced(5.)))
                     .when(t == MateType::Tangent, |d| {
                         d.child(os::param_checkbox("mate-tangent-prop", "Tangent propagation", self.tangent_propagation).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                             this.note_toggle();
@@ -1471,10 +1475,10 @@ impl Render for MateDialog {
                     // row (os-help-button-row-spacer, 22 px).
                     .child(
                         h_flex()
-                            .h(px(match t { MateType::Width => 22., MateType::Tangent => 26., _ => 30. }))
+                            .h(noshape_ui::md(match t { MateType::Width => 22., MateType::Tangent => 26., _ => 30. }))
                             .px(noshape_ui::inset(3.))
                             .joined()
-                            .gap(px(4.))
+                            .gap(noshape_ui::spaced(4.))
                             .when(t != MateType::Width, |d| {
                                 d.child(crate::ui_script::mark(
                                     axis_tool("mate-flip", flip_icon, "Flip primary axis (a)", false).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
@@ -1497,12 +1501,11 @@ impl Render for MateDialog {
                                     div()
                                         .id("mate-animate")
                                         .debug_selector(|| "mate-animate".into())
-                                        .size(noshape_ui::sm(26.))
+                                        .map(|d| noshape_ui::field_tool(d, 26.))
                                         .flex()
                                         .items_center()
                                         .justify_center()
                                         .cursor_pointer()
-                                        .rounded(noshape_ui::sm_corner(0.))
                                         .hover(|d| d.bg(pal.panel_hover))
                                         .when(self.animating, |d| d.bg(pal.panel_active))
                                         // Live: `ns-mate-play`, the play-dialog icon.
@@ -1525,17 +1528,17 @@ impl Render for MateDialog {
                                     .id("mate-solve")
                                     .debug_selector(|| "mate-solve".into())
                                     .h(px(21.))
-                                    .px(px(10.))
+                                    .px(noshape_ui::spaced(10.))
                                     .flex()
                                     .items_center()
-                                    .bg(gpui_kit::rgb(0xffffff))
+                                    .bg(noshape_ui::role::surface_panel())
                                     .border_1()
-                                    .border_color(gpui_kit::rgb(0xaaaaaa))
+                                    .border_color(noshape_ui::role::border_control())
                                     .rounded(noshape_ui::corner(3.5))
-                                    .text_size(px(12.25))
+                                    .text_size(noshape_ui::text_step(12.25))
                                     .text_color(crate::theme::p().text)
                                     .cursor_pointer()
-                                    .hover(|d| d.bg(gpui_kit::rgb(0xe6e6e6)))
+                                    .hover(|d| d.bg(noshape_ui::button_pointed(noshape_ui::role::surface_strip())))
                                     .map(noshape_ui::pane_button)
                                     .child("Solve")
                                     .tooltip(crate::ui::tooltip("Solve full assembly"))
@@ -1544,15 +1547,15 @@ impl Render for MateDialog {
                             .child(div().flex_1())
                             .child(
                                 div()
-                                    .size(px(14.))
-                                    .when(t == MateType::Tangent, |d| d.mt(px(4.)))
+                                    .size(noshape_ui::length::glyph_md())
+                                    .when(t == MateType::Tangent, |d| d.mt(noshape_ui::spaced(4.)))
                                     .mr(noshape_ui::inset(4.))
-                                    .rounded_full()
+                                    .rounded(noshape_ui::round())
                                     
                                     .flex()
                                     .items_center()
                                     .justify_center()
-                                    .text_size(px(10.))
+                                    .text_size(noshape_ui::text_step(10.))
                                     .font_weight(noshape_ui::bold())
                                     
                                     .child(crate::ui::glyph("help-dot", 15.6, crate::theme::help_dot(0x999999))),

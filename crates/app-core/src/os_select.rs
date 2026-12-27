@@ -18,14 +18,14 @@
 use crate::theme::p;
 use gpui_kit::component::ActiveTheme as _;
 use gpui_kit::component::input::{Input, InputEvent, InputState};
-use gpui_kit::component::{h_flex, v_flex};
+use gpui_kit::component::{h_flex, scroll::ScrollableElement as _, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 use std::cell::Cell;
 use std::rc::Rc;
 
 fn img_element(img: std::sync::Arc<RenderImage>) -> impl IntoElement {
-    gpui_kit::img(img).w(px(70.)).h(px(40.)).object_fit(ObjectFit::Contain)
+    gpui_kit::img(img).w(noshape_ui::length::picture_width()).h(noshape_ui::length::picture_height()).object_fit(ObjectFit::Contain)
 }
 
 /// Height of the closed select with its 1 px underline (live: 26 px in a
@@ -344,13 +344,13 @@ impl OsSelect {
             let picture = self.pictures.get(&self.items[i].0).cloned();
             let on = row == hl;
             let text: AnyElement = match range {
-                Some(r) => StyledText::new(label).with_highlights([(r, HighlightStyle { font_weight: Some(FontWeight::BOLD), ..Default::default() })]).into_any_element(),
+                Some(r) => StyledText::new(label).with_highlights([(r, HighlightStyle { font_weight: Some(noshape_ui::bold()), ..Default::default() })]).into_any_element(),
                 None if self.translated => crate::ui::user_text(label).into_any_element(),
                 None => label.into_any_element(),
             };
             noshape_ui::dropdown_row(div().id(row), on)
                 .map(|d| crate::ui_script::mark(d, || format!("list_row:{name}")))
-                .when(pictured, |d| d.h(px(40.)).pl(px(4.)).gap(px(8.)).child(div().w(px(70.)).h(px(40.)).flex_none().children(picture.map(img_element))))
+                .when(pictured, |d| d.h(noshape_ui::lg(40.)).pl(noshape_ui::spaced(4.)).gap(noshape_ui::spaced(8.)).child(div().w(noshape_ui::length::picture_width()).h(noshape_ui::length::picture_height()).flex_none().children(picture.map(img_element))))
                 .text_size(px(noshape_ui::t().font.size.body))
                 .child(text)
                 .on_hover(cx.listener(move |this, h: &bool, _, cx| {
@@ -393,7 +393,7 @@ impl OsSelect {
                             .children(rows)
                             .child(div().w_0().h(px(look.bottom)).flex_none()),
                     )
-                    .when(overflow, |d| d.child(gpui_kit::component::menu::native_scrollbar(&self.scroll, cx)))
+                    .map(|d| if noshape_ui::floating() { d.vertical_scrollbar(&self.scroll) } else { d.when(overflow, |d| d.child(gpui_kit::component::menu::native_scrollbar(&self.scroll, cx))) })
                     .on_drag_move(cx.listener(|this, e: &DragMoveEvent<gpui_kit::component::menu::NativeThumbDrag>, window, cx| {
                         gpui_kit::component::menu::native_scrollbar_drag(&this.scroll, e.event.position.y);
                         window.refresh();
@@ -427,7 +427,7 @@ impl OsSelect {
 impl Render for OsSelect {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let probe = self.bounds.clone();
-        let accent = gpui_kit::rgb(0x1651b0);
+        let accent = noshape_ui::role::accent_fill();
         let field = match &self.search {
             None => self.render_closed(window, cx),
             Some(st) => v_flex()
@@ -441,9 +441,9 @@ impl Render for OsSelect {
                             d.child(
                                 div()
                                     .id("os-select-clear")
-                                    .size(px(20.))
-                                    .mr(px(1.))
-                                    .mb(px(1.))
+                                    .size(noshape_ui::length::glyph_xl())
+                                    .mr(noshape_ui::spaced(1.))
+                                    .mb(noshape_ui::spaced(1.))
                                     .flex()
                                     .items_center()
                                     .justify_center()

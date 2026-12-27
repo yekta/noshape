@@ -94,6 +94,82 @@ fn a_part_name_with_html_is_refused() {
     assert_eq!(names, vec![json!("Bracket <A")]);
 }
 
+const CUT_PARTS: &str = r#"FeatureScript 3095;
+import(path : "onshape/std/geometry.fs", version : "3095.0");
+annotation { "Feature Type Name" : "Cut parts" }
+export const cutParts = defineFeature(function(context is Context, id is Id, definition is map)
+    precondition
+    {
+        annotation { "Name" : "Parts", "Filter" : EntityType.BODY && BodyType.SOLID }
+        definition.parts is Query;
+    }
+    {
+        opSplitPart(context, id + "s", { "targets" : definition.parts, "tool" : qCreatedBy(makeId("Right"), EntityType.FACE), "keepTools" : true });
+    });
+"#;
+
+/// A custom feature's split cuts one bar, whose new piece gets a name, a colour and a mate; then it cuts two and three
+/// bars, picked in either order: the piece keeps them all, and the other bars' pieces have ids and names of their own.
+#[test]
+fn a_split_bars_piece_keeps_its_name_and_mate_when_more_bars_are_cut() {
+    let path = scratch("split-ids.noshape");
+    let mut ctx = Ctx::new();
+    call(&mut ctx, "document_create", json!({ "path": path }));
+    call(&mut ctx, "sketch_create", json!({ "plane": "plane:top" }));
+    for y in [0, 30, 60] {
+        call(&mut ctx, "sketch_draw", json!({ "sketch": "Sketch 1", "tool": "center_rectangle", "points": [[0, y], [30, y + 4]] }));
+    }
+    let regions = call(&mut ctx, "sketch_get", json!({ "sketch": "Sketch 1" }))["regions"].clone();
+    for r in regions.as_array().unwrap() {
+        call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": [r["id"]], "depth": "10 mm", "operationType": "NEW" } }));
+    }
+    call(&mut ctx, "tab_create", json!({ "kind": "featurestudio" }));
+    call(&mut ctx, "featurestudio_edit", json!({ "source": CUT_PARTS }));
+    let types = call(&mut ctx, "featurestudio_commit", json!({}))["feature_types"].clone();
+    let ty = types.as_array().unwrap().iter().find(|t| t["name"] == "Cut parts").unwrap()["type"].clone();
+    let studio = "Part Studio 1";
+    let parts = |ctx: &mut Ctx| call(ctx, "query_parts", json!({ "tab": studio }))["parts"].as_array().unwrap().clone();
+    let id = |p: &Value| p["id"].as_str().unwrap().to_string();
+    let mut bars = parts(&mut ctx);
+    bars.sort_by(|a, b| num(&a["centroid"][1]).total_cmp(&num(&b["centroid"][1])));
+    let bars: Vec<String> = bars.iter().map(id).collect();
+    assert_eq!(bars.len(), 3);
+
+    call(&mut ctx, "feature_add", json!({ "tab": studio, "type": ty, "params": { "parts": [bars[0]] } }));
+    let piece = parts(&mut ctx).iter().map(id).find(|p| !bars.contains(p)).unwrap();
+    call(&mut ctx, "part_rename", json!({ "tab": studio, "part": piece, "name": "Left half" }));
+    call(&mut ctx, "part_set_appearance", json!({ "tab": studio, "parts": [piece], "color": "#c03030" }));
+    let mut sides = Vec::new();
+    for part in [&bars[0], &piece] {
+        let i = call(&mut ctx, "assembly_insert", json!({ "source": studio, "part": part }))["instance"].clone();
+        let top = call(&mut ctx, "assembly_entities", json!({ "instance": i, "kind": "faces", "normal": [0, 0, 1] }))["faces"][0]["id"].clone();
+        sides.push(json!({ "instance": i, "entity": top }));
+    }
+    let m = call(&mut ctx, "assembly_mate", json!({ "type": "fastened", "a": sides[1], "b": sides[0] }));
+    assert_eq!(m["mate_ok"], true, "{m}");
+    let at = |ctx: &mut Ctx| parts(ctx).into_iter().find(|p| p["id"] == piece.as_str()).unwrap();
+    let before = at(&mut ctx);
+    assert_eq!(before["name"], "Left half");
+    let mates = |ctx: &mut Ctx| call(ctx, "assembly_list", json!({}))["mates"].clone();
+    let mated = mates(&mut ctx);
+    assert_eq!(mated.as_array().unwrap().len(), 1, "{mated}");
+
+    for picks in [vec![0, 1], vec![1, 0], vec![0, 1, 2], vec![2, 1, 0]] {
+        let picked: Vec<&String> = picks.iter().map(|i| &bars[*i]).collect();
+        call(&mut ctx, "feature_edit", json!({ "tab": studio, "feature": "Cut parts 1", "params": { "parts": picked } }));
+        let now = parts(&mut ctx);
+        let ids: std::collections::BTreeSet<String> = now.iter().map(id).collect();
+        assert_eq!((now.len(), ids.len()), (3 + picks.len(), 3 + picks.len()), "{picks:?}");
+        let kept = at(&mut ctx);
+        for key in ["name", "color", "centroid"] {
+            assert_eq!(kept[key], before[key], "{picks:?} {key}");
+        }
+        assert_eq!(now.iter().filter(|p| p["name"] == "Left half").count(), 1, "{picks:?}");
+        assert_eq!(now.iter().filter(|p| p["color"] == before["color"]).count(), 1, "{picks:?}");
+        assert_eq!(mates(&mut ctx), mated, "{picks:?}");
+    }
+}
+
 /// Live circle-rim-modes-1129: between two circles a distance measures near or far on each, so near_far is the
 /// first's near rim to the second's far one (r 8 and r 4, 35 apart: 31 mm).
 #[test]
@@ -1878,6 +1954,31 @@ fn a_part_cut_apart_follows_the_parts_left_alone_as_live() {
         assert_eq!(listed(&mut ctx, &[[10.0, 20.0], [20.0, 80.0]]), ["Part 1", "Part 2"], "(F) rust {rust}");
     }
     noshape_kernel::set_rust_boolean(None);
+}
+
+/// The Insert dialog with "Insert entire Part Studio as rigid" off: every part its own instance, a repeat moved as one.
+#[test]
+fn a_whole_part_studio_is_inserted_part_by_part() {
+    let mut ctx = Ctx::new();
+    block_with_hole(&mut ctx, "insert-parts.noshape");
+    let pin = call(&mut ctx, "sketch_create", json!({ "plane": "plane:top" }))["sketch"].as_str().unwrap().to_string();
+    call(&mut ctx, "sketch_draw", json!({ "sketch": pin, "tool": "circle", "points": [[60, 0], [65, 0]] }));
+    let disc = call(&mut ctx, "sketch_get", json!({ "sketch": pin }))["regions"][0]["id"].clone();
+    call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": [disc], "depth": "50 mm", "operationType": "NEW" } }));
+    let insert = |ctx: &mut Ctx, extra: Value| {
+        let mut args = json!({ "source": "Part Studio 1" });
+        args.as_object_mut().unwrap().extend(extra.as_object().unwrap().clone());
+        try_call(ctx, "assembly_insert", args)
+    };
+    let one = insert(&mut ctx, json!({ "rigid": false })).unwrap();
+    assert_eq!(one["inserted"].as_array().unwrap().len(), 2, "{one}");
+    let two = insert(&mut ctx, json!({ "rigid": false })).unwrap();
+    let at: Vec<(&str, &Value)> = two["instances"].as_array().unwrap().iter().map(|i| (i["name"].as_str().unwrap(), &i["translation"])).collect();
+    assert_eq!(at.iter().map(|p| p.0).collect::<Vec<_>>(), ["Part 1 <1>", "Part 2 <1>", "Part 1 <2>", "Part 2 <2>"]);
+    assert!(at[0].1 == at[1].1 && at[2].1 == at[3].1 && at[0].1 != at[2].1, "{at:?}");
+    let whole = insert(&mut ctx, json!({})).unwrap();
+    assert_eq!((whole["name"].as_str(), whole["instances"].as_array().unwrap().len()), (Some("Part Studio 1 <1>"), 5));
+    assert!(insert(&mut ctx, json!({ "rigid": false, "part": "Part 1" })).unwrap_err().message.contains("whole Part Studio"));
 }
 
 /// A block 80 x 40 x 20 with a Ø10 through hole at its center.
@@ -4359,11 +4460,20 @@ export const block = defineFeature(function(context is Context, id is Id, defini
     let bad = call(&mut ctx, "featurestudio_edit", json!({ "source": "FeatureScript 3095;\nexport const x = ;\n" }));
     let err = bad["notices"].as_array().unwrap().iter().find(|n| n["severity"] == "error").unwrap_or_else(|| panic!("{bad}")).clone();
     assert_eq!(err["line"], 2, "{bad}");
+    // The commit says so too, and again when there is nothing left to commit; a clean source has nothing to say.
+    for committed in [1, 0] {
+        let c = call(&mut ctx, "featurestudio_commit", json!({}));
+        assert_eq!(c["committed"], committed, "{c}");
+        let said = c["notices"].as_array().unwrap().iter().find(|n| n["severity"] == "error").unwrap_or_else(|| panic!("{c}"));
+        assert_eq!((&said["line"], &said["message"]), (&err["line"], &err["message"]), "{c}");
+        assert_eq!(said["tab"], "Feature Studio 1", "{c}");
+    }
     // A studio importing another tab: its notices resolve the import, as
     // the editor's (the corpus's studios import each other by element).
     let lib = call(&mut ctx, "tab_create", json!({ "kind": "featurestudio", "name": "Lib" }))["tab"]["id"].as_str().unwrap().to_string();
     call(&mut ctx, "featurestudio_edit", json!({ "tab": lib, "source": "FeatureScript 3095;\nexport const LIB_WIDTH = 7;\n" }));
-    call(&mut ctx, "featurestudio_commit", json!({ "tab": lib }));
+    let c = call(&mut ctx, "featurestudio_commit", json!({ "tab": lib }));
+    assert_eq!(c["notices"], json!([]), "{c}");
     let user = call(&mut ctx, "tab_create", json!({ "kind": "featurestudio", "name": "User" }))["tab"]["id"].as_str().unwrap().to_string();
     let src = format!("FeatureScript 3095;\nimport(path : \"{lib}\", version : \"\");\nexport const W = LIB_WIDTH + 1;\n");
     let r = call(&mut ctx, "featurestudio_edit", json!({ "tab": user, "source": src }));
@@ -8138,6 +8248,35 @@ fn part_studio_menu_ops() {
     assert_eq!(e.param.as_deref(), Some("to"), "{e:?}");
 }
 
+/// An exploded view keeps the places its parts had when it was made, until Reset starting position.
+#[test]
+fn an_exploded_view_starts_from_where_the_parts_stood() {
+    let mut ctx = Ctx::new();
+    block_with_hole(&mut ctx, "asm-explode-start.noshape");
+    call(&mut ctx, "assembly_insert", json!({ "source": "Part Studio 1" }));
+    let b = call(&mut ctx, "assembly_insert", json!({ "source": "Part Studio 1" }))["instance"].as_str().unwrap().to_string();
+    call(&mut ctx, "assembly_exploded_view", json!({ "action": "add" }));
+    call(&mut ctx, "assembly_explode_step", json!({ "view": "Explode 1", "instances": [b], "direction": [0, 0, 1], "distance": "30 mm" }));
+    let offset = |ctx: &mut Ctx| {
+        let dv = call(ctx, "view_display", json!({ "tab": "Assembly 1", "exploded_view": "Explode 1" }));
+        call(ctx, "view_display", json!({ "tab": "Assembly 1", "exploded_view": null }));
+        assert_eq!(dv["exploded"].as_array().map(Vec::len), Some(1), "{dv}");
+        assert!((num(&dv["exploded"][0]["offset"][2]) - 30.0).abs() < 1e-6, "from where the view starts: {dv}");
+    };
+    let start = |ctx: &mut Ctx| {
+        let doc = ctx.doc(None).unwrap().doc().clone();
+        let a = doc.tabs.iter().find_map(|t| match &t.content { noshape_model::TabContent::Assembly(a) => Some(a), _ => None }).unwrap();
+        a.exploded_views[0].start.iter().map(|(_, p)| p.translation[0] * 1e3).fold(0.0, f64::max)
+    };
+    let made = start(&mut ctx);
+    call(&mut ctx, "assembly_transform", json!({ "instance": b, "translation": ["100 mm", 0, 0] }));
+    offset(&mut ctx);
+    assert!((start(&mut ctx) - made).abs() < 1e-9, "a moved part leaves the view's start");
+    call(&mut ctx, "assembly_exploded_view", json!({ "action": "reset", "view": "Explode 1" }));
+    offset(&mut ctx);
+    assert!((start(&mut ctx) - 100.0).abs() < 1e-6 && made < 99.0, "reset: its present place");
+}
+
 /// render_image of an assembly: what the Assembly view shows, with a section.
 #[test]
 fn render_an_assembly() {
@@ -8707,6 +8846,48 @@ fn assembly_inserts_another_documents_assembly_at_a_version() {
     assert_eq!(hist["history"][0]["description"], "Assembly 1 :: Insert : Part Studio 1 (other document)", "{hist}");
 }
 
+/// Another document's configured part: inserted, replaced and set by the input's and the option's names, as this
+/// document's own are.
+#[test]
+fn another_documents_part_comes_in_the_asked_configuration() {
+    let mut ctx = Ctx::new();
+    let lib = scratch("other-doc-config-lib.noshape");
+    let lib = lib.to_str().unwrap();
+    call(&mut ctx, "document_create", json!({ "path": lib }));
+    let sk = call(&mut ctx, "sketch_create", json!({ "plane": "plane:top" }))["sketch"].as_str().unwrap().to_string();
+    call(&mut ctx, "sketch_draw", json!({ "sketch": sk, "tool": "corner_rectangle", "points": [[0, 0], [40, 20]] }));
+    let region = call(&mut ctx, "sketch_get", json!({ "sketch": sk }))["regions"][0]["id"].clone();
+    let ext = call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": [region], "depth": "10 mm" } }))["feature"].clone();
+    call(&mut ctx, "config_add_input", json!({ "kind": "list", "name": "Size" }));
+    call(&mut ctx, "config_add_option", json!({ "input": "Size", "name": "Large" }));
+    call(&mut ctx, "config_configure", json!({ "feature": ext, "param": "depth", "input": "Size" }));
+    call(&mut ctx, "config_set_value", json!({ "feature": ext, "param": "depth", "configuration": "Large", "value": "30 mm" }));
+    call(&mut ctx, "history_create_version", json!({ "name": "V1" }));
+    call(&mut ctx, "document_create", json!({ "path": scratch("other-doc-config-top.noshape").to_str().unwrap() }));
+    let height = |ctx: &mut Ctx, inst: &Value| num(&call(ctx, "assembly_mass_properties", json!({ "instances": [inst] }))["volume"]) / (40.0 * 20.0);
+    let from = |more: Value| {
+        let mut v = json!({ "source": "Part Studio 1", "part": "Part 1", "document": lib, "version": "V1" });
+        v.as_object_mut().unwrap().extend(more.as_object().unwrap().clone());
+        v
+    };
+    let e = try_call(&mut ctx, "assembly_insert", from(json!({ "configuration": { "Size": "Huge" } }))).unwrap_err();
+    assert!(e.param.as_deref().is_some_and(|p| p.starts_with("configuration")), "{e:?}");
+    let e = try_call(&mut ctx, "assembly_insert", from(json!({ "configuration": "last_viewed" }))).unwrap_err();
+    assert_eq!(e.param.as_deref(), Some("configuration"), "{e:?}");
+    let large = call(&mut ctx, "assembly_insert", from(json!({ "configuration": { "Size": "Large" } })))["instance"].clone();
+    let plain = call(&mut ctx, "assembly_insert", from(json!({})))["instance"].clone();
+    let reset = call(&mut ctx, "assembly_insert", from(json!({ "configuration": "default" })))["instance"].clone();
+    assert_eq!([&large, &plain, &reset].map(|i| height(&mut ctx, i).round()), [30.0, 10.0, 10.0]);
+    call(&mut ctx, "assembly_replace", from(json!({ "instance": plain, "configuration": { "Size": "Large" } })));
+    call(&mut ctx, "assembly_set_configuration", json!({ "instance": reset, "configuration": { "Size": "Large" } }));
+    call(&mut ctx, "assembly_set_configuration", json!({ "instance": large, "configuration": { "Size": "Default" } }));
+    assert_eq!([&large, &plain, &reset].map(|i| height(&mut ctx, i).round()), [10.0, 30.0, 30.0]);
+    // Instances with same configuration: one set to the default and one that never had another.
+    let untouched = call(&mut ctx, "assembly_insert", from(json!({})))["instance"].clone();
+    let same = |ctx: &mut Ctx, inst: &Value| call(ctx, "ui_select", json!({ "tab": "Assembly 1", "action": "same_configuration", "refs": [inst] }))["selected"].clone();
+    assert_eq!((same(&mut ctx, &large), same(&mut ctx, &plain)), (json!([large, untouched]), json!([plain, reset])));
+}
+
 /// Insert and Replace › Other documents › View released items: a released part by its part number (and revision),
 /// at the version it was released at.
 #[test]
@@ -9029,6 +9210,33 @@ fn drawing_bom_split_and_unsplit() {
 /// feature, Update / Rename / Exit / Show / Delete, Set as primary
 /// instance, and Create Part Studio in context with Insert and go to
 /// assembly.
+/// Edit in context on a part inside a subassembly, as its row's menu in the app: the rest of the assembly stands round
+/// that one place of the part, the same part's other place included.
+#[test]
+fn edit_in_context_takes_a_part_inside_a_subassembly() {
+    let mut ctx = Ctx::new();
+    block_with_hole(&mut ctx, "in_context_nested.noshape");
+    call(&mut ctx, "tab_create", json!({ "kind": "assembly", "name": "Sub" }));
+    call(&mut ctx, "assembly_insert", json!({ "tab": "Sub", "source": "Part Studio 1", "part": "Part 1" }));
+    for _ in 0..2 {
+        call(&mut ctx, "assembly_insert", json!({ "tab": "Assembly 1", "source": "Sub" }));
+    }
+    call(&mut ctx, "assembly_transform", json!({ "tab": "Assembly 1", "instance": "Sub <2>", "translation": ["0 mm", "100 mm", "0 mm"] }));
+    let lowest_y = |ctx: &mut Ctx| {
+        let faces = call(ctx, "query_entities", json!({ "tab": "Part Studio 1", "kind": "faces", "context": true, "surface": "plane", "normal": [0, 0, 1] }));
+        num(&faces["faces"][0]["centroid"][1])
+    };
+    let mut seen = Vec::new();
+    for at in ["Sub <1> > Part 1 <1>", "Sub <2>/Part 1 <1>"] {
+        let r = call(&mut ctx, "assembly_edit_in_context", json!({ "tab": "Assembly 1", "instance": at }));
+        assert_eq!((r["part_studio"].clone(), r["context"]["instances"].as_array().map(Vec::len)), (json!("Part Studio 1"), Some(1)), "{at}: {r}");
+        seen.push(lowest_y(&mut ctx));
+    }
+    assert!((seen[0] - seen[1] - 200.0).abs() < 1e-6, "the other block stands 100 mm behind the first and 100 mm before the second: {seen:?}");
+    let e = try_call(&mut ctx, "assembly_edit_in_context", json!({ "tab": "Assembly 1", "instance": "Sub <1>" })).unwrap_err();
+    assert_eq!(e.param.as_deref(), Some("instance"), "a subassembly itself: {e:?}");
+}
+
 #[test]
 fn edit_in_context_and_part_studio_in_context() {
     let mut ctx = Ctx::new();
@@ -12412,6 +12620,13 @@ fn assembly_measure_and_mass_properties() {
     assert!(near(got(&f), [800.0, 120.0, 320000.0 / 3.0, 160000.0, 1280000.0 / 3.0, 1600000.0 / 3.0]), "about the Origin: {f}");
     let e = try_call(&mut ctx, "assembly_mass_properties", json!({ "tab": "Assembly 1", "faces": [top1, { "instance": "Part 1 <2>", "entity": bottom }] })).unwrap_err();
     assert_eq!(e.param.as_deref(), Some("faces"), "{e:?}");
+    // The same tab in the Part Studio.
+    let f = call(&mut ctx, "query_mass_properties", json!({ "faces": [top] }));
+    assert!(near(got(&f), [800.0, 120.0, 80000.0 / 3.0, 0.0, 320000.0 / 3.0, 400000.0 / 3.0]), "in the Part Studio: {f}");
+    let e = try_call(&mut ctx, "query_mass_properties", json!({ "faces": [top, bottom] })).unwrap_err();
+    assert_eq!((e.param.as_deref(), e.message.contains("not coplanar")), (Some("faces"), true), "{e:?}");
+    let e = try_call(&mut ctx, "query_mass_properties", json!({ "faces": [top], "parts": ["Part 1"] })).unwrap_err();
+    assert_eq!(e.param.as_deref(), Some("parts"), "{e:?}");
     call(&mut ctx, "assembly_properties", json!({ "tab": "Assembly 1", "mass_override": 7.5 }));
     let mp = call(&mut ctx, "assembly_mass_properties", json!({ "tab": "Assembly 1" }));
     assert!((num(&mp["mass_kg"]) - 7.5).abs() < 1e-9 && mp["mass_overridden"] == true, "{mp}");

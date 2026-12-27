@@ -242,23 +242,11 @@ impl DrawingEditor {
     pub fn render_shortcut_toolbar(&mut self, cx: &mut Context<Self>) -> Option<AnyElement> {
         let at = self.shortcut_toolbar?;
         let shown = noshape_ops::prefs::ToolbarPrefs::load().drawing_shortcut_tools(&DEFAULT_SHORTCUT_TOOLS);
-        let mut row = gpui_kit::component::h_flex().w(px(175.)).flex_wrap().px(px(2.));
-        // Live drawing-shortcut-toolbar: an emptied toolbar says so.
-        if !SHORTCUT_CATALOGUE.iter().any(|t| shown.iter().any(|n| n == t.0)) {
-            row = row.child(div().p(px(8.)).text_size(px(12.)).text_color(rgb(0x888888)).child("No tools added"));
-        }
-        for &(name, icon, act) in SHORTCUT_CATALOGUE.iter().filter(|t| shown.iter().any(|n| n == t.0)) {
-            row = row.child(
-                div()
-                    .id(SharedString::from(format!("dr-mini-{name}")))
-                    .size(noshape_ui::md(30.))
-                    .m(px(2.))
-                    .flex()
-                    .items_center()
-                    .justify_center()
-                    .rounded(px(noshape_ui::t().radius.control))
-                    .cursor_pointer()
-                    .hover(|d| d.bg(rgb(0xeaeaea)))
+        let tools: Vec<AnyElement> = SHORTCUT_CATALOGUE
+            .iter()
+            .filter(|t| shown.iter().any(|n| n == t.0))
+            .map(|&(name, icon, act)| {
+                noshape_ui::quick_tool(SharedString::from(format!("dr-mini-{name}")))
                     .child(crate::assets::icon(&crate::assets::icon_path(icon), 20., cx))
                     .on_mouse_down(
                         MouseButton::Left,
@@ -267,9 +255,17 @@ impl DrawingEditor {
                             this.shortcut_toolbar = None;
                             act(this, window, cx);
                         }),
-                    ),
-            );
-        }
+                    )
+                    .into_any_element()
+            })
+            .collect();
+        // Live drawing-shortcut-toolbar: an emptied toolbar says so.
+        let inside = if tools.is_empty() {
+            let words = div().p(noshape_ui::spaced(8.)).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_quiet()).child("No tools added");
+            noshape_ui::quick_page(div(), 2., 0.).child(words)
+        } else {
+            noshape_ui::quick_page(noshape_ui::quick_rows(tools, 4., 4.), 4., 2.)
+        };
         Some(
             div()
                 .id("dr-shortcut-toolbar")
@@ -277,13 +273,13 @@ impl DrawingEditor {
                 .absolute()
                 .left(px(at[0] as f32))
                 .top(px(at[1] as f32))
-                .bg(rgb(0xffffff))
+                .bg(noshape_ui::role::surface_panel())
                 .border_1()
-                .border_color(rgb(0xcccccc))
-                .shadow(vec![gpui_kit::BoxShadow { color: gpui_kit::hsla(0., 0., 0., 0.25), offset: point(px(0.), px(5.)), blur_radius: px(10.), spread_radius: px(0.), inset: false }])
-                .map(noshape_ui::page_popover)
+                .border_color(noshape_ui::role::border_field())
+                .shadow(noshape_ui::dialog_shadow(5., 10., 0.25))
+                .map(noshape_ui::quick_bar)
                 .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
-                .child(row)
+                .child(inside)
                 .into_any_element(),
         )
     }
@@ -388,10 +384,10 @@ impl DrawingEditor {
         // Under Show dual unit: "Measurements (Projected geometry)", the labels right-aligned in one column with the
         // values beside them, then after a blank line "Relation: …" (live measure-1119).
         let results = (!rows.is_empty()).then(|| {
-            let labels = rows.iter().fold(v_flex().items_end().pl(px(10.)), |c, (k, _)| c.child(format!("{k}:")));
+            let labels = rows.iter().fold(v_flex().items_end().pl(noshape_ui::spaced(10.)), |c, (k, _)| c.child(format!("{k}:")));
             let values = rows.iter().fold(v_flex(), |c, (_, v)| c.child(v.clone()));
-            v_flex().px(noshape_ui::inset(8.)).pt(px(4.)).pb(px(6.)).text_size(px(noshape_ui::t().drawing_dialog.text)).child(div().child("Measurements (Projected geometry)")).child(h_flex().gap(px(8.)).child(labels).child(values))
-                .when_some(relation, |c, r| c.child(div().pt(px(18.)).child(format!("Relation: {r}"))))
+            v_flex().px(noshape_ui::inset(8.)).pt(noshape_ui::spaced(4.)).pb(noshape_ui::spaced(6.)).text_size(px(noshape_ui::t().drawing_dialog.text)).child(div().child("Measurements (Projected geometry)")).child(h_flex().gap(noshape_ui::spaced(8.)).child(labels).child(values))
+                .when_some(relation, |c, r| c.child(div().pt(noshape_ui::spaced(18.)).child(format!("Relation: {r}"))))
         });
         // Live2 wake-1118 (mu1c.png, mu-mm-units.png): live's fixed order, the drawing's own unit suffixed "(Drawing)"
         // in its place; the box's tooltip "Units".
@@ -400,7 +396,7 @@ impl DrawingEditor {
         let current = self.measure_unit.unwrap_or(own);
         let unit = labels[current].clone();
         let ed = cx.entity();
-        let units = Button::new("measure-unit").label(unit.clone()).ghost().small().w_full().dropdown_caret(true).tooltip("Units").map(noshape_ui::input_box).os_dropdown_menu("measure-unit-dd", true, move |mut m, _, _| {
+        let units = Button::new("measure-unit").label(unit.clone()).ghost().small().w_full().dropdown_caret(true).tooltip("Units").map(noshape_ui::choice_value).map(noshape_ui::input_box).os_dropdown_menu("measure-unit-dd", true, move |mut m, _, _| {
             for (i, l) in labels.iter().enumerate() {
                 let e = ed.clone();
                 m = m.item(crate::os_menu::OsMenuItem::new(l.clone()).checked(i == current).on_click(move |_, _, cx| {
@@ -413,7 +409,7 @@ impl DrawingEditor {
             m
         });
         let dual = self.measure_dual;
-        let dual_box = div().h(px(26.)).px(noshape_ui::inset(4.)).flex().items_center().child(crate::drawing_chrome::DrCheckbox::new("measure-dual").label("Show dual unit").checked(dual).on_click(cx.listener(|this, v: &bool, _, cx| {
+        let dual_box = div().h(noshape_ui::item_height(26.)).px(noshape_ui::inset(4.)).flex().items_center().child(crate::drawing_chrome::DrCheckbox::new("measure-dual").label("Show dual unit").checked(dual).on_click(cx.listener(|this, v: &bool, _, cx| {
             this.measure_dual = *v;
             cx.notify();
         })));
@@ -437,7 +433,7 @@ impl DrawingEditor {
                         .child(noshape_ui::drawing_title("Measure"))
                         .child(div().id("measure-close").map(noshape_ui::drawing_cancel).cursor_pointer().child(crate::drawing_chrome::cancel_x(cx)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.toggle_measure(cx)))),
                 )
-                .child(v_flex().p(px(3.)).child(field).child(noshape_ui::drawing_setting().child(units)).child(dual_box).children(results))
+                .child(v_flex().p(noshape_ui::spaced(3.)).child(field).child(noshape_ui::drawing_setting().child(units)).child(dual_box).children(results))
                 .into_any_element(),
         )
     }

@@ -106,6 +106,6 @@ pub const CORE: &[Core] = &[
     c("drawing_export", "Export a drawing: PDF (every sheet), DWG, DXF, SVG, PNG, JPEG, TIFF (format options: ops_describe).", &[("drawing", ""), ("format", ""), ("file", "")]),
     // FeatureScript.
     c("featurestudio_edit", "Replace a Feature Studio's FeatureScript source (a draft until committed); returns compile notices.", &[("source", ""), ("tab", "Feature Studio tab; default the first.")]),
-    c("featurestudio_commit", "Commit Feature Studios so Part Studios use their custom features; returns the feature types (`custom:…` ids for feature_add).", &[("tab", "Feature Studio tab; default the first."), ("all", "")]),
+    c("featurestudio_commit", "Commit Feature Studios so Part Studios use their custom features; returns the feature types (`custom:…` ids for feature_add) and compile notices.", &[("tab", "Feature Studio tab; default the first."), ("all", "")]),
     c("featurestudio_monitor", "A Part Studio's FeatureScript Monitor: compile warnings, each custom feature's runtime notices (message, stack line:col and module (function)) and println output.", &[("part_studio", "")]),
 ];

@@ -3353,8 +3353,8 @@ fn across_an_edge_under_a_preview_the_hover_lights_the_face_the_click_takes(cx: 
     let pointer = Pointer::new(cx, window, &view);
     let length = |t: &str| ParamValue::Expr(noshape_units::ExprValue::new(t));
     let fields = [("shell", "entities", vec![("thickness", length("0.7 mm"))]), ("moveFace", "moveFaces", vec![("moveFaceType", ParamValue::Enum("OFFSET".into())), ("offsetDistance", length("2 mm"))])];
-    // (Beside the bottom face's middle: Move face's arrow stands there and takes the hover and the click.)
-    let edges = [(1., 15.), (14., 15.), (15., 15.)].map(|(y, z)| glam::DVec3::new(40., y, z) / 1000.);
+    // (At the bottom face's middle: Move face's arrow stands there end-on, not drawn, and takes nothing.)
+    let edges = [(1., 15.), (14., 15.), (15., 15.)].map(|(y, z)| glam::DVec3::new(25., y, z) / 1000.);
     let (mut wrong, mut faces) = (Vec::new(), Vec::new());
     for (field, param, values) in fields {
         for at in edges {
@@ -3398,6 +3398,57 @@ fn across_an_edge_under_a_preview_the_hover_lights_the_face_the_click_takes(cx: 
     assert!(faces.len() >= 3, "the step, the top and the groove: {faces:?}");
 }
 
+/// Move face's arrow is gone while seen end-on and takes neither hover nor click; from 5.44 degrees on it wins both over the
+/// face in front of it (live hm1227-moveface-arrow-behind2, -endon2).
+#[gpui::test]
+fn move_faces_arrow_seen_end_on_takes_nothing(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    let (window, view) = part_studio_from(cx, "dlg-arrow-end-on", Some(thin_step()));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).display.bodies.len() == 1);
+    let pointer = Pointer::new(cx, window, &view);
+    for (turned, wins) in [(0_f64, false), (5., false), (5.44, true), (15., true)] {
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("moveFace", w, cx))).unwrap();
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).edit.is_some());
+        let dialog = cx.update(|cx| view.read(cx).edit.as_ref().expect("the dialog").dialog.clone());
+        dialog.update(cx, |d, _| {
+            d.feature.params.set("moveFaceType", noshape_model::params::ParamValue::Enum("OFFSET".into()));
+            d.feature.params.set("offsetDistance", noshape_model::params::ParamValue::Expr(noshape_units::ExprValue::new("2 mm")));
+        });
+        let bottom = cx.update(|cx| {
+            let v = view.read(cx);
+            v.display.bodies[0].face_refs.iter().find(|f| v.frame_of_ref(f).is_some_and(|fr| fr.normal.z < -0.99)).cloned().expect("the bottom face")
+        });
+        assert!(cx.update(|cx| dialog.update(cx, |d, cx| d.add_pick(bottom, cx))), "takes the bottom face");
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+        cx.update(|cx| view.update(cx, |v, cx| v.viewport.update(cx, |vp, cx| {
+            let size = vp.size();
+            vp.camera.set_view(noshape_render::StandardView::Top);
+            vp.camera.rotation = (glam::DQuat::from_rotation_x(turned.to_radians()) * vp.camera.rotation).normalize();
+            vp.camera.fit_sphere(glam::DVec3::new(25., 7.5, 0.) / 1000., 0.02, size.x / size.y);
+            vp.request_frame(cx);
+        })));
+        draw(cx, window);
+        // Just off the arrow's foot, along the way it points.
+        let p = cx.update(|cx| {
+            let vp = view.read(cx).viewport.read(cx);
+            let &(a, b, _) = vp.manipulators.first().expect("the arrow's handle");
+            let (a, b) = (vp.project(a).expect("on screen"), vp.project(b).expect("on screen"));
+            a + (b - a).normalize_or_zero() * 4.
+        });
+        onto(cx, &pointer, &view, p);
+        let (on_arrow, lit) = cx.update(|cx| (view.read(cx).ui.manip_hover.is_some(), view.read(cx).highlighted_hover(cx)));
+        assert_eq!(on_arrow, wins, "{turned} degrees: the arrow lights");
+        pointer.click(cx, &view, p);
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+        let picked = dialog.update(cx, |d, _| d.feature.params.query("moveFaces").to_vec());
+        assert_eq!(picked.len(), if wins { 1 } else { 2 }, "{turned} degrees: a click takes the face in front");
+        assert!(wins || lit.len() == 1 && picked.contains(&lit[0]), "{turned} degrees: lit {lit:?}, picked {picked:?}");
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.cancel_edit(w, cx))).unwrap();
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).edit.is_none());
+    }
+}
+
 /// In a field for faces the highlight changes once across an edge, at the edge itself, at the same place both ways, and
 /// stays while the pointer rests there.
 #[gpui::test]
@@ -3432,6 +3483,105 @@ fn across_an_edge_the_highlight_changes_once_and_rests(cx: &mut TestAppContext) 
         cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.cancel_edit(w, cx))).unwrap();
         wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).edit.is_none());
     }
+}
+
+/// With no dialog open a click on that step takes one of its edges at every width from 10 px down, the face only at 20
+/// (live hm1226-strip-faceoff: the front edge down to 4 px; under 3.8 px the exact pixel decides which, DECISIONS "THIN FACES");
+/// the hover lights what the click takes. The pointer lies on whole pixels, the step's middle as far from them as live's.
+#[gpui::test]
+fn a_plain_click_on_a_thin_step_takes_its_edge(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    let (window, view) = part_studio_from(cx, "sel-thin-step", Some(thin_step()));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).display.bodies.len() == 1);
+    let pointer = Pointer::new(cx, window, &view);
+    let mm = |x: f64, y: f64, z: f64| glam::DVec3::new(x, y, z) / 1000.;
+    let take = |cx: &mut TestAppContext, at: glam::DVec3, px: f64, below: f64| -> Vec<Reference> {
+        cx.update(|cx| view.update(cx, |v, _| {
+            v.selected_features.clear();
+            v.selection.clear();
+            // (The face clicked twice in a row within 450 ms is double-clicked, which ends with nothing selected.)
+            v.ui.last_click = None;
+        }));
+        let p = pixel_over(cx, window, &view, at, px, below);
+        onto(cx, &pointer, &view, p);
+        let lit = cx.update(|cx| view.read(cx).highlighted_hover(cx));
+        pointer.click(cx, &view, p);
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+        let taken = cx.update(|cx| view.read(cx).selection.clone());
+        assert_eq!(lit, taken, "{px} px: the hover and the click");
+        taken
+    };
+    let front = take(cx, mm(12., 0., 14.), 40., 0.);
+    let upper = take(cx, mm(12., 1., 15.), 40., 0.);
+    let face = take(cx, mm(12., 0.5, 14.), 40., 0.);
+    assert!(front.len() == 1 && upper.len() == 1 && face.len() == 1 && front != upper && front != face && upper != face, "{front:?} {upper:?} {face:?}");
+    let mut wrong = Vec::new();
+    for x in [12., 38.] {
+        for (px, below, want) in [(20.55, -0.18, Some(&face)), (10.27, 0.16, Some(&front)), (8.15, 0.43, Some(&front)), (6.11, -0.30, Some(&front)), (5.14, -0.17, Some(&front)),
+            (4.08, -0.03, Some(&front)), (3.85, 0.48, Some(&front)), (3.63, -0.46, None), (3.43, -0.41, None), (3.24, -0.36, None), (3.05, 0.10, None)] {
+            let taken = take(cx, mm(x, 0.5, 14.), px, below);
+            if want.is_some_and(|w| taken != *w) || taken.len() != 1 {
+                wrong.push(format!("x {x}, {px} px: {taken:?}, not {want:?}"));
+            }
+        }
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
+/// Live hm1226-strip-face, -strip-face2: a 1 mm step along a block's top edge seen from the top. With a field for faces
+/// open a step under 3.2 px wide lights and takes the face beside it; a wider one, the step.
+#[gpui::test]
+fn a_step_under_3_2_px_gives_the_face_beside_it(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    let (window, view) = part_studio_from(cx, "dlg-covered-step", Some(thin_step()));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).display.bodies.len() == 1);
+    let pointer = Pointer::new(cx, window, &view);
+    let mm = |x: f64, y: f64, z: f64| glam::DVec3::new(x, y, z) / 1000.;
+    let (step, top, groove) = (mm(25., 0.5, 14.), mm(25., 1.8, 15.), mm(25., 14.5, 10.));
+    let mut wrong = Vec::new();
+    for (field, param) in [("shell", "entities"), ("extrude", "entities"), ("moveFace", "moveFaces")] {
+        let take = |cx: &mut TestAppContext, at: glam::DVec3, px: f64, above: f64| -> (Vec<Reference>, Vec<Reference>) {
+            cx.update(|cx| view.update(cx, |v, _| {
+                v.selected_features.clear();
+                v.selection.clear();
+            }));
+            cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature(field, w, cx))).unwrap();
+            wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).edit.is_some());
+            let p = pixel_over(cx, window, &view, at, px, above);
+            onto(cx, &pointer, &view, p);
+            let lit = cx.update(|cx| view.read(cx).highlighted_hover(cx));
+            pointer.click(cx, &view, p);
+            wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+            let taken = cx.update(|cx| match view.read(cx).edit.as_ref().and_then(|e| e.dialog.read(cx).feature.params.get(param).cloned()) {
+                Some(noshape_model::params::ParamValue::Query(refs)) => refs,
+                _ => Vec::new(),
+            });
+            cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.cancel_edit(w, cx))).unwrap();
+            wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).edit.is_none());
+            (lit, taken)
+        };
+        let one = |cx: &mut TestAppContext, at: glam::DVec3| {
+            let taken = take(cx, at, 40., 0.).1;
+            assert_eq!(taken.len(), 1, "{field}: a face at {at:?}, 40 px per mm");
+            taken
+        };
+        let (on_step, on_top, floor) = (one(cx, step), one(cx, top), one(cx, groove));
+        assert!(on_step != on_top && on_top != floor && floor != on_step, "{field}: {on_step:?} {on_top:?} {floor:?}");
+        // (How far the pointer lies below the step's middle, and below the groove's: on it, 1 px up, 1 px down.)
+        for (at, px, below, want) in [
+            (step, 3.05, 0.10, &on_top), (step, 3.24, -0.36, &on_step), (step, 3.43, -0.41, &on_step), (step, 3.63, -0.46, &on_step),
+            (step, 3.85, 0.48, &on_step), (step, 4.08, 0.42, &on_step), (step, 4.08, -0.03, &on_step), (step, 4.32, 0.36, &on_step),
+            (step, 5.14, -0.17, &on_step), (step, 8.15, 0.43, &on_step), (groove, 3.24, 0.37, &floor), (groove, 3.24, -0.63, &floor), (groove, 2.60, 0.10, &on_top),
+        ] {
+            let (lit, taken) = take(cx, at, px, below);
+            if lit != *want || taken != *want {
+                wrong.push(format!("{field}, {px} px at {at:?}: lit {lit:?}, taken {taken:?}, not {want:?}"));
+            }
+        }
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }
 
 /// Live batch 33 region picks in Extrude, from the top as live's takes: (b33-reg-rect-in-rect-unpick-inner) a nested

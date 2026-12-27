@@ -6,9 +6,9 @@ use crate::error::OpError;
 use crate::ops::{doc_field, s};
 use crate::registry::{Args, Op, OpOutput, opt, req};
 use crate::{Ctx, OpenDoc, assembly as sa};
-use noshape_model::assembly::analysis::{instance_interferences, matched_targets};
+use noshape_model::assembly::analysis::{Checked, InstanceInterference, instance_interferences, matched_targets};
 use noshape_model::assembly::bom::{self, BomColumn, BomType};
-use noshape_model::assembly::eval::SolveOptions;
+use noshape_model::assembly::eval::{AssemblyResult, SolveOptions};
 use noshape_model::assembly::{Assembly, InstanceId, InstancePattern, InstanceSource, LinearDirection, MateId, MirrorPlacement, PatternKind, ReplicateScope, ScopeEntity};
 use noshape_model::document::{TabContent, TabId};
 use noshape_units::ExprValue;
@@ -226,7 +226,7 @@ pub fn ops() -> Vec<Op> {
             group: "assembly",
             verb: "interference",
             summary: "Interference detection: overlaps between instances",
-            description: "Analysis tools › Interference detection: the overlapping solid parts among the given top-level instances (default: all), with the overlap's volume and size. Parts of one Part Studio instance aren't checked against each other.",
+            description: "Analysis tools › Interference detection: the overlapping solid parts among the given top-level instances (default: all), with the overlap's volume and size. Parts of one Part Studio instance aren't checked against each other. A pair whose overlap can't be computed is listed in `not_computed` with the reason: only without such pairs does an empty `interferences` mean that nothing overlaps.",
             fields: vec![
                 doc_field(),
                 asm_field(),
@@ -748,23 +748,37 @@ fn bom_settings(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
 fn interference(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     let (od, tab) = target(ctx, a)?;
     let units = od.doc().settings.units;
-    let k = crate::ops::query::len_scale(&units);
     let asm = assembly(od, tab)?.clone();
     let ids: Vec<InstanceId> = match a.get("instances").and_then(Value::as_array) {
         Some(v) => v.iter().enumerate().map(|(i, x)| find_instance(&asm, x.as_str().unwrap_or_default(), &format!("instances[{i}]"))).collect::<Result<_, _>>()?,
         None => asm.instances.iter().map(|i| i.id).collect(),
     };
     let result = solve(od, tab, &SolveOptions::default())?;
-    let rows = if ids.is_empty() { Vec::new() } else { instance_interferences(&result, &ids, a.bool_or("include_standard", false)?) };
-    let shown = sa::interference_rows(&result, &rows, a.bool_or("top_only", false)?, &units);
-    let out: Vec<Value> = shown
+    let checked = instance_interferences(&result, &ids, a.bool_or("include_standard", false)?);
+    Ok(interference_answer(&result, &checked, a.bool_or("top_only", false)?, &units).into())
+}
+
+/// The overlaps, and apart from them the pairs that couldn't be computed: an empty `interferences` means "no overlap" only
+/// when `not_computed` is empty too.
+fn interference_answer(result: &AssemblyResult, checked: &Checked<InstanceInterference>, top_only: bool, units: &noshape_units::UnitPrefs) -> Value {
+    let k = crate::ops::query::len_scale(units);
+    let path = |p: &[InstanceId]| p.iter().map(|x| format!("inst:{}", x.0)).collect::<Vec<_>>();
+    let out: Vec<Value> = sa::interference_rows(result, &checked.overlaps, top_only, units)
         .iter()
         .map(|(i, label, size)| {
-            let r = &rows[*i];
-            json!({ "label": label, "size": size, "volume": r.overlap.volume * k * k * k, "a": r.a.iter().map(|x| format!("inst:{}", x.0)).collect::<Vec<_>>(), "b": r.b.iter().map(|x| format!("inst:{}", x.0)).collect::<Vec<_>>() })
+            let r = &checked.overlaps[*i];
+            json!({ "label": label, "size": size, "volume": r.overlap.volume * k * k * k, "a": path(&r.a), "b": path(&r.b) })
         })
         .collect();
-    Ok(json!({ "units": crate::ops::query::units_json(&units), "interferences": out, "count": out.len() }).into())
+    let failed: Vec<Value> = sa::not_computed_rows(result, &checked.not_computed, top_only)
+        .iter()
+        .map(|(i, label, reason)| {
+            let r = &checked.not_computed[*i];
+            json!({ "label": label, "reason": reason, "a": path(&r.a), "b": path(&r.b) })
+        })
+        .collect();
+    let message = sa::interference_message(checked.pairs, checked.not_computed.len()).map(|(_, m)| m);
+    json!({ "units": crate::ops::query::units_json(units), "interferences": out, "count": out.len(), "not_computed": failed, "message": message })
 }
 
 /// An edited pattern's values (for the fields a call leaves out).
@@ -1015,16 +1029,7 @@ fn mass_properties(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
             picks.push((o.path.clone(), r));
         }
         let f = noshape_model::assembly::analysis::face_section_properties(&result, &picks, frame.as_ref()).ok_or_else(|| OpError::param("faces", "Face selections are not coplanar"))?;
-        let k4 = k * k * k * k;
-        return Ok(json!({
-            "units": crate::ops::query::units_json(&units),
-            "surface_area": r6(f.area * k * k),
-            "perimeter": r6(f.perimeter * k),
-            "centroid": pt(f.centroid, k),
-            "area_moments": { "Lxx": r6(f.moments[0][0] * k4), "Lxy": r6(f.moments[0][1] * k4), "Lyy": r6(f.moments[1][1] * k4) },
-            "Lzz": r6(f.polar * k4),
-        })
-        .into());
+        return Ok(crate::ops::query::face_section_json(&f, &units).into());
     }
     let densities = noshape_model::assembly::analysis::part_densities(od.doc(), &asm, &result);
     let density = |o: &noshape_model::assembly::eval::PartOccurrence| densities.get(&(o.path.clone(), o.body.clone())).copied().flatten();
@@ -1123,4 +1128,42 @@ fn update_references(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     let mut v = describe(od, tab)?;
     v["updated"] = json!(updated);
     Ok(v.into())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// INTERFERENCE-ERROR-SAYS-NONE: a pair that couldn't be computed is answered with its reason, apart from the overlaps.
+    #[test]
+    fn a_pair_that_cant_be_computed_is_in_the_answer() {
+        let dir = std::env::temp_dir().join(format!("noshape-interference-failed-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let mut ctx = Ctx::new();
+        let mut call = |tool: &str, args: Value| crate::registry::run(&mut ctx, crate::registry::by_tool_name(tool).unwrap(), &args).unwrap().value;
+        call("document_create", json!({ "path": dir.join("a.noshape").to_str().unwrap() }));
+        let sketch = call("sketch_create", json!({ "plane": "plane:top" }))["sketch"].clone();
+        let drawn = call("sketch_draw", json!({ "sketch": sketch, "shapes": [{ "tool": "corner_rectangle", "points": [[0, 0], [40, 20]] }] }));
+        call("feature_add", json!({ "type": "extrude", "params": { "entities": [drawn["regions"][0]["id"]], "depth": "10 mm", "operationType": "NEW" } }));
+        for _ in 0..3 {
+            call("assembly_insert", json!({ "source": "Part Studio 1", "part": "Part 1" }));
+        }
+        let none = json!({});
+        let (od, tab) = target(&mut ctx, &Args { op: crate::registry::by_tool_name("assembly_interference").unwrap(), value: &none }).unwrap();
+        let units = od.doc().settings.units;
+        let mut result = solve(od, tab, &SolveOptions::default()).unwrap();
+        result.occurrences[1].body.index = 99;
+        let ids: Vec<InstanceId> = result.occurrences.iter().map(|o| o.path[0]).collect();
+        let answer = interference_answer(&result, &instance_interferences(&result, &ids, false), false, &units);
+        assert_eq!((&answer["count"], &answer["interferences"][0]["label"]), (&json!(1), &json!("Part 1 <1> and Part 1 <3>")), "{answer}");
+        let failed: Vec<_> = answer["not_computed"].as_array().unwrap().iter().map(|n| (n["label"].as_str().unwrap(), n["reason"].as_str().unwrap())).collect();
+        let why = "the part isn't in its Part Studio";
+        assert_eq!(failed, [("Part 1 <1> and Part 1 <2>", why), ("Part 1 <2> and Part 1 <3>", why)]);
+        assert_eq!(answer["message"], "Some interferences may be missing. Try again with a subset of instances.");
+        let pair = interference_answer(&result, &instance_interferences(&result, &ids[..2], false), false, &units);
+        assert_eq!(pair["message"], "An error occurred while checking for interferences.", "the only pair can't be computed");
+        let whole = interference_answer(&result, &instance_interferences(&result, &[ids[0], ids[2]], false), false, &units);
+        assert_eq!((&whole["message"], &whole["not_computed"], &whole["count"]), (&Value::Null, &json!([]), &json!(1)));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
 }

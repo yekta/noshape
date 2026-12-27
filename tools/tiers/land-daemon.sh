@@ -386,10 +386,14 @@ run_batch() {
       git -C "$repo" fetch -q origin "+refs/heads/$TARGET:refs/landq/$inst/target"
       git merge-base --is-ancestor HEAD "refs/landq/$inst/target" && { res=ok; break; }   # (it got there after all)
       # (Only commits that weren't in the checked stack: the batch under it, landed, was checked with this one.)
-      moved=$(for c in $(git rev-list --cherry-pick --left-only "refs/landq/$inst/target"...HEAD); do git show --name-only --format= "$c"; done | sort -u)
+      # (Told by author time and subject too: a commit whose docs/TICKETS.md part merged differently has another patch
+      # id, and a batch under it that landed so sent this one back. 12-27: an hour lost.)
+      moved=$(in_stack=$(git log --format='%at %s' "refs/landq/$inst/target"..HEAD)
+        for c in $(git rev-list --cherry-pick --left-only "refs/landq/$inst/target"...HEAD); do
+          grep -qxF -- "$(git show -s --format='%at %s' "$c")" <<< "$in_stack" || git show --name-only --format= "$c"; done | sort -u)
       [ -n "$moved" ] || sleep 10   # (rejected though main didn't move: GitHub or the relay; try again shortly)
       hit=$(overlap "$moved" "$(cat "$d/changed")")
-      if [ -n "$hit" ] || ! git rebase -q "refs/landq/$inst/target" > /dev/null 2>&1; then
+      if [ -n "$hit" ] || ! git rebase -q --onto "refs/landq/$inst/target" "$base" > /dev/null 2>&1; then   # (its own commits; those under it are on main)
         git rebase --abort 2>/dev/null
         reason="${hit:-rebase conflict after checking}"; [ -z "$hit" ] || reason="$TARGET changed $hit while checking"
         log "$bid: again from the front ($reason)"

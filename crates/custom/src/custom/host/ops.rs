@@ -2007,6 +2007,7 @@ fn op_split_part(i: &mut Interp, a: Vec<Value>) -> R<Value> {
     });
     let keep_tools = def_bool(&def, "keepTools", false);
     let trimmed = def_bool(&def, "useTrimmed", false);
+    let caught = i.caught();
     // KEEP_FRONT: the pieces on the side the plane's normal points to (live
     // "Split" ☐ Keep both sides); KEEP_BACK the others.
     let keep_side = match def_enum(&def, "keepType").as_deref() {
@@ -2049,7 +2050,7 @@ fn op_split_part(i: &mut Interp, a: Vec<Value>) -> R<Value> {
             return Err(super::code_error_faulty("SPLIT_SELECT_TOOL", &["tool"]));
         }
         let target_ids: Vec<BodyId> = ev.resolve_bodies(&targets).into_iter().map(|b| ev.ctx.bodies[b].id.clone()).collect();
-        let mut changed = false;
+        let (mut changed, mut slit) = (false, false);
         // Each target's pieces by their boxes' centres (which piece came from which target, once their ids are set).
         let mut centres: Vec<(BodyId, DVec3)> = Vec::new();
         let mut cut: Vec<BodyId> = Vec::new();
@@ -2058,9 +2059,13 @@ fn op_split_part(i: &mut Interp, a: Vec<Value>) -> R<Value> {
         for bi in ev.resolve_bodies(&targets).into_iter().rev() {
             let body = ev.ctx.bodies[bi].clone();
             let mut res = k::split(std::slice::from_ref(&body.shape), &tools, &Default::default())?;
-            // A tool that ends inside the solid only cuts a slit, left as an internal face or edge.
+            // A tool that ends inside the solid only cuts a slit, left as an internal face or edge. Live fails; a
+            // feature that doesn't catch it goes on here, since the next cut may finish the slit.
             if body.kind == BodyKind::Solid && res.shape.solids().len() < 2 && res.shape.faces().iter().chain(&res.shape.edges()).any(|s| s.orientation() == k::Orientation::Internal) {
-                return Err(super::code_error("SPLIT_FAILED"));
+                if caught {
+                    return Err(super::code_error("SPLIT_FAILED"));
+                }
+                slit = true;
             }
             // The old edges with their boxes: a middle is measured only against the edges whose box holds it (a
             // distance to all of a 328-face board's edges at once took 0.9 s per split, cf-fix-pcb).
@@ -2111,7 +2116,9 @@ fn op_split_part(i: &mut Interp, a: Vec<Value>) -> R<Value> {
         }
         // A tool that splits nothing: an info, nothing changes (live "fs
         // (10-25 06:15)").
-        if !changed {
+        if slit {
+            ev.infos.push(super::error_text("SPLIT_FAILED"));
+        } else if !changed {
             ev.infos.push(super::error_text("SPLIT_NO_CHANGE"));
         }
         if !keep_tools {

@@ -429,7 +429,7 @@ struct Look {
 }
 
 /// sRGB (0..1) as linear RGBA.
-fn linear(c: [f32; 3]) -> [f32; 4] {
+pub fn linear(c: [f32; 3]) -> [f32; 4] {
     let l = |v: f32| if v <= 0.04045 { v / 12.92 } else { ((v + 0.055) / 1.055).powf(2.4) };
     [l(c[0]), l(c[1]), l(c[2]), 1.0]
 }

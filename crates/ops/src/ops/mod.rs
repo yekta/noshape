@@ -302,9 +302,14 @@ pub(crate) fn config_arg(a: &Args) -> Result<noshape_model::configuration::Confi
 /// Part Studio's); other sources take it as given (qa API-ASM-CONFIG-NAMES:
 /// names were stored as keys and the default configuration used).
 pub(crate) fn source_config_arg(od: &OpenDoc, src: TabId, a: &Args) -> Result<noshape_model::configuration::ConfigValues, OpError> {
+    source_config_in(od.doc(), src, a)
+}
+
+/// The same for a source in `doc`, which may be another document's version.
+pub(crate) fn source_config_in(doc: &noshape_model::Document, src: TabId, a: &Args) -> Result<noshape_model::configuration::ConfigValues, OpError> {
     let Some(map) = a.object("configuration")? else { return Ok(Default::default()) };
-    match od.doc().tab(src).map(|t| &t.content) {
-        Some(TabContent::PartStudio(ps)) => configuration::studio_values(ps, &od.doc().settings.units, map, "configuration"),
+    match doc.tab(src).map(|t| &t.content) {
+        Some(TabContent::PartStudio(ps)) => configuration::studio_values(ps, &doc.settings.units, map, "configuration"),
         _ => config_arg(a),
     }
 }

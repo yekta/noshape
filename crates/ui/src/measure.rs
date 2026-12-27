@@ -1,6 +1,6 @@
 use crate::{floating, form_tab, form_tabs, medium, paint, t};
 use gpui_kit::prelude::FluentBuilder as _;
-use gpui_kit::{Div, FontWeight, Hsla, IntoElement, ParentElement as _, Pixels, Stateful, Styled, div, px};
+use gpui_kit::{Div, FontWeight, Hsla, IntoElement, ParentElement, Pixels, Stateful, Styled, div, px};
 use noshape_theme::{MeasureLook, NumberFace, TabStyle};
 
 fn m() -> &'static MeasureLook {
@@ -108,8 +108,8 @@ pub fn measure_tab(tab: Stateful<Div>, taken: bool, name: impl IntoElement) -> S
 }
 
 /// The band under the results, with the help.
-pub fn measure_foot<E: Styled>(band: E) -> E {
-    band.border_t(px(t().size.border)).border_color(paint(m().line)).bg(paint(m().foot))
+pub fn measure_foot<E: Styled + ParentElement>(band: E) -> E {
+    crate::line_above(band, paint(m().line)).bg(paint(m().foot))
 }
 
 /// The field of what is measured, `active` while it takes the next pick.

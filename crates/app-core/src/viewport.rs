@@ -728,6 +728,8 @@ pub struct Viewport {
     pub manipulator_across: Vec<f64>,
     /// Per handle, where its drawn shaft starts behind the glyph (a Fillet arrow's edge point): grabbable from there.
     pub manipulator_shaft: Vec<Option<DVec3>>,
+    /// Per handle, the direction and the degrees within which it is gone while seen end-on.
+    pub manipulator_end_on: Vec<Option<(DVec3, f64)>>,
     /// Pick ids that win ties in the pick radius (edges/points over faces).
     pub pick_priority: Arc<dyn Fn(u32) -> i32 + Send + Sync>,
     /// Whether a hit-tested overlay label gives way at a pointer place to what is drawn beside it (none: never).
@@ -1068,6 +1070,7 @@ impl Viewport {
             manipulators: Vec::new(),
             manipulator_across: Vec::new(),
             manipulator_shaft: Vec::new(),
+            manipulator_end_on: Vec::new(),
             pick_priority: Arc::new(|_| 0),
             label_yields: None,
             pick_class: Arc::new(|_| noshape_render::PickClass::Other),
@@ -1397,7 +1400,11 @@ impl Viewport {
     /// The handle under a position, and whether the position is behind its glyph.
     fn manipulator_hit(&self, p: DVec2) -> Option<(usize, bool)> {
         let mut best: Option<(usize, f64, bool)> = None;
+        let view = noshape_render::camera_geometry::View { camera: self.camera, size: self.size() };
         for (i, &(a, b, glyph_px)) in self.manipulators.iter().enumerate() {
+            if self.manipulator_end_on.get(i).copied().flatten().is_some_and(|(dir, deg)| view.sees_end_on(dir, deg)) {
+                continue;
+            }
             let (Some(a), Some(mut b)) = (self.project(a), self.project(b)) else { continue };
             // A screen-sized glyph: `glyph_px` long from `a` towards `b`.
             if glyph_px > 0.0 {
@@ -1844,6 +1851,12 @@ impl Viewport {
         // was asked), the same pick again later says nothing new.
         let pick = [self.pick_cache.as_ref(), self.hover_buf.as_ref()].into_iter().flatten().find(|b| b.covers(x, y, pick_read_px(self.scale)))?;
         Some(self.pick_rules().pick(pick, self.last_pos, skip))
+    }
+
+    /// The id drawn `by` CSS px from the pointer, from the last pick rectangle (0: nothing); None when it holds no such pixel.
+    pub fn id_beside_pointer(&self, by: DVec2) -> Option<u32> {
+        let (x, y) = self.device_px(self.last_pos + by);
+        [self.pick_cache.as_ref(), self.hover_buf.as_ref()].into_iter().flatten().find_map(|b| b.id_at(x, y))
     }
 
     /// The distinct ids drawn within `css_px` of the pointer, from the last pick rectangle; empty when none covers that.
@@ -2564,7 +2577,7 @@ impl Viewport {
         if self.cube.is_none() || self.axis_masks.as_ref().is_some_and(|m| m.0 == scale) {
             return;
         }
-        let font = Font { weight: FontWeight::MEDIUM, ..font(crate::theme::ui_font()) };
+        let font = Font { weight: noshape_ui::medium(), ..font(crate::theme::ui_font()) };
         let label = |name: &'static str, rgb: u32| -> Option<noshape_render::overlay::AxisLabel> {
             use noshape_render::overlay::{Mask, SUBPIXEL_VARIANTS_X};
             let color: Hsla = gpui_kit::rgb(rgb).into();

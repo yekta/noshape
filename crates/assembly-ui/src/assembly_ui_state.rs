@@ -105,6 +105,10 @@ impl AssemblyView {
         } else if let Some(p) = t.get("world") {
             // A model point on empty space or a manipulator (live's workflow scenarios).
             mm(p).ok_or("world: a model point [x, y, z] mm")?
+        } else if let Some(p) = t.get("sketch_point") {
+            // No sketch here: live's recorder counts on the Top plane (hm1225-asm-bomclose).
+            let at = |i: usize| p.get(i).and_then(Value::as_f64).map(|v| v * 1e-3).ok_or("sketch_point: [x, y] mm");
+            DVec3::new(at(0)?, at(1)?, 0.0)
         } else if let Some(p) = ["face", "edge", "vertex"].iter().find_map(|k| t.get(*k)) {
             let local = mm(p).ok_or("a model point: [x, y, z] mm")?;
             match t.get("instance").and_then(Value::as_str) {
@@ -625,6 +629,7 @@ impl AssemblyView {
         let page = page.or_else(|| self.panel_info_and_toast(cx));
         // Mass and section properties' no-material bubble (live mass-properties-asm-two-instances s3).
         let page = page.or_else(|| self.ui.mass.as_ref().filter(|m| m.warning_shown).map(|_| super::mass::NO_MATERIAL.to_string()));
+        let page = page.or_else(|| self.ui.interference.as_ref()?.message.map(|(_, m)| m.to_string()));
         let message = match (modal.as_ref().and_then(|d| d["info"].as_str()), page) {
             (Some(info), Some(m)) => Some(format!("{info} / {m}")),
             (Some(info), None) => Some(info.to_string()),
@@ -1049,7 +1054,7 @@ impl AssemblyView {
         // asm-mate-menu-animate.
         let closing = |title: &str, fields: Vec<Value>| json!({ "title": title, "titleState": "ok", "kind": "feature", "tabs": [], "fields": fields, "error": null });
         if let Some(d) = &self.ui.interference {
-            let rows: Vec<String> = if d.done && d.rows.is_empty() && !d.instances.is_empty() { vec!["No interferences".into()] } else { noshape_ops::assembly::interference_rows(&self.result, &d.rows, d.top_only, &self.units(cx)).into_iter().map(|(_, l, _)| l).collect() };
+            let rows = self.interference_texts(d, cx);
             out.push(closing("Interference detection", vec![query("Instances to analyze", self.interference_entries(d, cx), true, false), check("Include standard content", d.include_standard), check("Show top level only", d.top_only), query("Interferences", rows, false, false)]));
         }
         if let Some(a) = &self.anim {

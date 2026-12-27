@@ -84,13 +84,13 @@ impl ReferencePanel {
                 .debug_selector(move || id.into())
                 .map(|d| crate::ui_script::mark(d, move || format!("button:{label}")))
                 .flex_1()
-                .h(px(32.))
+                .h(noshape_ui::item_height(32.))
                 .flex()
                 .items_center()
                 .justify_center()
-                .text_size(px(12.))
+                .text_size(noshape_ui::text_step(12.))
                 .cursor_pointer()
-                .map(|d| if tab == ix { d.font_weight(FontWeight::MEDIUM).text_color(rgb(0x1651b0)).border_b_2().border_color(rgb(0x1651b0)) } else { d.text_color(rgb(0x333333)) })
+                .map(|d| if tab == ix { d.font_weight(noshape_ui::medium()).text_color(noshape_ui::role::accent_fill()).border_b_2().border_color(noshape_ui::role::accent_fill()) } else { d.text_color(noshape_ui::role::text_primary()) })
                 .map(|d| noshape_ui::pane_tab(d, tab == ix))
                 .child(label)
                 .on_click(on(ReferenceAct::Tab(ix)))
@@ -103,25 +103,24 @@ impl ReferencePanel {
                     act(a, window, cx);
                 };
                 let picker = crate::version_picker::version_picker(&name, &versions, picked, move |w, cx| leave(&back, ReferenceAct::Back, w, cx), move |k, w, cx| leave(&pick, ReferenceAct::Pick(k), w, cx), cx);
-                div().flex_1().min_h_0().bg(rgb(0xffffff)).child(picker).into_any_element()
+                div().flex_1().min_h_0().bg(noshape_ui::sheet(noshape_ui::role::surface_panel())).child(picker).into_any_element()
             }
             None => {
                 let rows = self.rows.into_iter().enumerate().map(|(i, r)| row(i, r, tab == 1, &on, cx)).collect::<Vec<_>>();
                 v_flex()
                     .flex_1()
                     .min_h_0()
-                    .bg(rgb(0xffffff))
-                    .pt(px(6.))
+                    .bg(noshape_ui::role::surface_panel())
+                    .pt(noshape_ui::spaced(6.))
                     .child(
                         h_flex()
-                            .h(px(30.))
+                            .h(noshape_ui::item_height(30.))
                             .map(|d| noshape_ui::lined_strip(d, 3.))
                             .gap(px(noshape_ui::icon_gap(0.)))
-                            .border_b_1()
-                            .border_color(noshape_ui::rule(rgb(0xeaeaea)))
+                            .map(|d| noshape_ui::line_below(d, noshape_ui::role::surface_band()))
                             // Live dialog-reference-manager: the two-tone 20 px icon, text right after it.
                             .child(crate::assets::icon("inserted-version-update", 20., cx))
-                            .child(div().text_size(px(12.)).text_color(rgb(0x333333)).child(info)),
+                            .child(div().text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_primary()).child(info)),
                     )
                     .child(v_flex().id("rm-rows").flex_1().min_h_0().overflow_y_scroll().children(rows))
                     .into_any_element()
@@ -154,35 +153,34 @@ impl ReferencePanel {
             )
             .child(
                 h_flex()
-                    .bg(rgb(0xffffff))
-                    .border_b_1()
-                    .border_color(noshape_ui::rule(rgb(0xeeeeee)))
+                    .bg(noshape_ui::role::surface_panel())
+                    .border_b_1().border_color(noshape_ui::rule(noshape_ui::role::surface_well()))
                     .map(|d| noshape_ui::tabs_at(d, 3.))
                     .child(tab_button("rm-tab-latest", "Update to latest", 0))
                     .child(tab_button("rm-tab-selective", "Selective update", 1)),
             )
             .child(body)
             .child(
-                h_flex().h(px(46.)).map(|d| if noshape_ui::floating() { d.mx(px(3.)) } else { d.px(px(5.)) }).justify_end().border_t_1().border_b_1().border_color(noshape_ui::rule(rgb(0xeaeaea))).child(
+                h_flex().h(px(46.)).map(|d| if noshape_ui::floating() { d.mx(noshape_ui::spaced(3.)) } else { d.px(noshape_ui::spaced(5.)) }).justify_end().map(|d| noshape_ui::line_above(d, noshape_ui::role::surface_band())).map(|d| noshape_ui::line_below(d, noshape_ui::role::surface_band())).child(
                     div()
                         .id("rm-update")
                         .debug_selector(|| "rm-update".into())
                         .map(|d| crate::ui_script::mark(d, move || format!("button:{update}")))
-                        .h(px(34.))
-                        .px(px(10.5))
+                        .h(noshape_ui::item_height(34.))
+                        .px(noshape_ui::spaced(10.5))
                         .flex()
                         .items_center()
                         .rounded(noshape_ui::corner(5.25))
                         // Disabled: a pale blue, the text still white (live drawing/294).
-                        .bg(if enabled { rgb(0x1651b0) } else { rgb(0xa2b9df) })
-                        .text_size(px(14.))
-                        .text_color(rgb_static(0xffffff))
+                        .bg(if enabled { noshape_ui::role::accent_fill() } else { rgb(0xa2b9df) })
+                        .text_size(noshape_ui::text_step(14.))
+                        .text_color(noshape_ui::role::text_on_accent())
                         .map(|d| noshape_ui::page_primary(d, enabled, None))
                         .child(update)
                         .when(enabled, |d| d.cursor_pointer().on_click(on(ReferenceAct::Update))),
                 ),
             )
-            .child(h_flex().h(px(22.)).justify_end().pr(px(if noshape_ui::floating() { 3. } else { 4. })).child(crate::ui::glyph("help-dot", 15.6, crate::theme::help_dot(0x888888))))
+            .child(h_flex().h(noshape_ui::help_row()).justify_end().pr(px(if noshape_ui::floating() { 3. } else { 4. })).child(crate::ui::glyph("help-dot", 15.6, crate::theme::help_dot(0x888888))))
             .into_any_element()
     }
 }
@@ -191,28 +189,28 @@ impl ReferencePanel {
 fn row<F: Fn(&ClickEvent, &mut Window, &mut App) + 'static>(i: usize, r: ReferenceRow, selective: bool, on: &impl Fn(ReferenceAct) -> F, cx: &App) -> AnyElement {
     let (box_name, graph_name) = (r.name.clone(), r.name.clone());
     h_flex()
-        .h(px(40.))
-        .my(px(2.))
+        .h(noshape_ui::lg(40.))
+        .my(noshape_ui::spaced(2.))
         .flex_none()
         .when(selective, |d| {
             d.child(
-                div().w(px(19.)).pl(px(4.)).child(
+                div().w(px(19.)).pl(noshape_ui::spaced(4.)).child(
                     div()
                         .id(SharedString::from(format!("rm-check-{i}")))
                         .debug_selector(move || format!("rm-check-{i}"))
                         .map(|e| crate::ui_script::mark(e, || format!("checkbox:{box_name}")))
                         .size(px(13.))
-                        .rounded(px(2.))
+                        .rounded(noshape_ui::corner(2.))
                         .border_1()
-                        .border_color(rgb(0x767676))
-                        .bg(if r.checked { rgb(0x1651b0) } else { rgb(0xffffff) })
-                        .when(r.checked, |d| d.child(Icon::new(IconName::Check).size(px(10.)).text_color(noshape_ui::check_ink(rgb_static(0xffffff)))))
+                        .border_color(noshape_ui::role::border_tick_off())
+                        .bg(if r.checked { noshape_ui::role::accent_fill() } else { noshape_ui::role::surface_panel() })
+                        .when(r.checked, |d| d.child(Icon::new(IconName::Check).size(noshape_ui::length::glyph_xs()).text_color(noshape_ui::check_ink(noshape_ui::role::text_on_accent()))))
                         .map(|d| noshape_ui::check_frame(d, r.checked))
                         .on_click(on(ReferenceAct::Check(i))),
                 ),
             )
         })
-        .child(div().w(px(70.)).h(px(40.)).px(px(2.)).flex_none().flex().items_center().justify_center().child(match r.thumbnail {
+        .child(div().w(noshape_ui::length::picture_width()).h(noshape_ui::length::picture_height()).px(noshape_ui::spaced(2.)).flex_none().flex().items_center().justify_center().child(match r.thumbnail {
             Some(image) => img(image).w(px(66.)).h(px(40.)).object_fit(ObjectFit::Contain).into_any_element(),
             None => crate::assets::icon("document", 32., cx).into_any_element(),
         }))
@@ -220,9 +218,9 @@ fn row<F: Fn(&ClickEvent, &mut Window, &mut App) + 'static>(i: usize, r: Referen
             v_flex()
                 .flex_1()
                 .min_w_0()
-                .pl(px(4.))
-                .child(div().text_size(px(14.67)).font_weight(FontWeight::MEDIUM).text_color(rgb(0x333333)).truncate().child(crate::ui::user_text(r.name)))
-                .child(div().text_size(px(12.)).opacity(noshape_ui::muted(0.5)).text_color(rgb(0x333333)).truncate().child(format!("{} ⇨ {}", r.current, r.to))),
+                .pl(noshape_ui::spaced(4.))
+                .child(div().text_size(noshape_ui::text_step(14.67)).font_weight(noshape_ui::medium()).text_color(noshape_ui::role::text_primary()).truncate().child(crate::ui::user_text(r.name)))
+                .child(div().text_size(noshape_ui::text_step(12.)).opacity(noshape_ui::muted(0.5)).text_color(noshape_ui::role::text_primary()).truncate().child(format!("{} ⇨ {}", r.current, r.to))),
         )
         .when(selective, |d| {
             d.child(
@@ -230,18 +228,18 @@ fn row<F: Fn(&ClickEvent, &mut Window, &mut App) + 'static>(i: usize, r: Referen
                     .id(SharedString::from(format!("rm-graph-{i}")))
                     .debug_selector(move || format!("rm-graph-{i}"))
                     .map(|e| crate::ui_script::mark(e, || format!("button:Version graph:{graph_name}")))
-                    .mr(px(21.))
-                    .size(px(30.))
+                    .mr(noshape_ui::spaced(21.))
+                    .size(noshape_ui::item_height(30.))
                     .flex()
                     .items_center()
                     .justify_center()
                     .rounded(px(noshape_ui::t().radius.control))
                     .border_1()
-                    .border_color(rgb(0xaaaaaa))
+                    .border_color(noshape_ui::role::border_control())
                     .cursor_pointer()
                     .map(noshape_ui::pane_button)
                     .tooltip(crate::ui::tooltip("Version graph"))
-                    .child(crate::ui::glyph("version-graph", 20., rgb(0x333333)))
+                    .child(crate::ui::glyph("version-graph", 20., noshape_ui::role::text_primary()))
                     .on_click(on(ReferenceAct::Graph(i))),
             )
         })

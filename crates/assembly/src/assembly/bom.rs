@@ -75,6 +75,8 @@ pub struct BomLine {
     pub top_level: bool,
     /// Has child rows (Structured subassembly).
     pub has_children: bool,
+    /// Mass of one piece in kg, worked out when the table has the Mass column; None where a part has none.
+    pub mass: Option<f64>,
 }
 
 /// One part / subassembly use found while walking the assembly tree.
@@ -88,6 +90,8 @@ struct Use {
     /// Subassembly children (Structured).
     children: Vec<Use>,
     behavior: BomBehavior,
+    /// In kg: an assembly's Mass override, then what [`weigh`] gives.
+    mass: Option<f64>,
 }
 
 /// A part's properties in configuration `config`: its own, with its configured properties for that configuration.
@@ -123,7 +127,16 @@ fn external_props<'a>(result: &'a AssemblyResult, key: &str, body: &BodyId, conf
 /// BOM row however their values were stored (qa5 CA6).
 pub fn canonical_config(doc: &Document, studio: TabId, config: &ConfigValues) -> ConfigValues {
     let Some(TabContent::PartStudio(ps)) = doc.tab(studio).map(|t| &t.content) else { return config.clone() };
-    let defaults = ps.configuration.defaults();
+    // Inputs excluded from properties count as their default in the BOM.
+    let excluded = |k: &str| ps.configuration.inputs.iter().any(|i| i.id == k && i.excluded);
+    let mut values = changed_values(&ps.configuration.inputs, config);
+    values.0.retain(|k, _| !excluded(k));
+    values
+}
+
+/// `config` without the entries that `inputs`' defaults give anyway (or that aren't among them).
+pub fn changed_values(inputs: &[crate::configuration::ConfigInput], config: &ConfigValues) -> ConfigValues {
+    let defaults = crate::configuration::Configuration { inputs: inputs.to_vec(), configured: Vec::new() }.defaults();
     // "10 mm" typed into a variable input equals a "10mm" default.
     let same = |a: &str, b: &str| {
         a.trim() == b.trim()
@@ -132,9 +145,7 @@ pub fn canonical_config(doc: &Document, studio: TabId, config: &ConfigValues) ->
                 _ => false,
             }
     };
-    // Inputs excluded from properties count as their default in the BOM.
-    let excluded = |k: &str| ps.configuration.inputs.iter().any(|i| i.id == k && i.excluded);
-    ConfigValues(config.0.iter().filter(|(k, v)| !excluded(k) && defaults.0.get(*k).is_some_and(|d| !same(d, v))).map(|(k, v)| (k.clone(), v.clone())).collect())
+    ConfigValues(config.0.iter().filter(|(k, v)| defaults.0.get(*k).is_some_and(|d| !same(d, v))).map(|(k, v)| (k.clone(), v.clone())).collect())
 }
 
 fn assembly_of(doc: &Document, tab: TabId) -> Option<&Assembly> {
@@ -177,13 +188,13 @@ fn walk(doc: &Document, asm: &Assembly, prefix: &InstancePath, result: &Assembly
                 if mirrored {
                     name = format!("{name} (mirrored)");
                 }
-                out.push(Use { source: BomSource::Part { studio: *studio, body: body.clone(), config: canonical_config(doc, *studio, config), mirrored }, name, path, excluded, suppressed: false, children: Vec::new(), behavior: BomBehavior::default() });
+                out.push(Use { source: BomSource::Part { studio: *studio, body: body.clone(), config: canonical_config(doc, *studio, config), mirrored }, name, path, excluded, suppressed: false, children: Vec::new(), behavior: BomBehavior::default(), mass: None });
             }
             InstanceSource::PartStudio { studio, config } => {
                 // Every solid / surface part of the rigid Part Studio instance.
                 for o in result.occurrences.iter().filter(|o| o.path == path) {
                     let excluded = part_props(doc, *studio, &o.body, config).is_some_and(|p| p.meta.exclude_from_bom);
-                    out.push(Use { source: BomSource::Part { studio: *studio, body: o.body.clone(), config: canonical_config(doc, *studio, config), mirrored: false }, name: o.body_name.clone(), path: path.clone(), excluded, suppressed: false, children: Vec::new(), behavior: BomBehavior::default() });
+                    out.push(Use { source: BomSource::Part { studio: *studio, body: o.body.clone(), config: canonical_config(doc, *studio, config), mirrored: false }, name: o.body_name.clone(), path: path.clone(), excluded, suppressed: false, children: Vec::new(), behavior: BomBehavior::default(), mass: None });
                 }
             }
             // A Derived mirror: each of its parts as drawn (a Transform copy the source's part, a Derived one the
@@ -191,7 +202,7 @@ fn walk(doc: &Document, asm: &Assembly, prefix: &InstancePath, result: &Assembly
             InstanceSource::DerivedMirror { .. } => {
                 for o in result.occurrences.iter().filter(|o| o.path.starts_with(&path)) {
                     let excluded = part_props(doc, o.studio, &o.body, &o.config).is_some_and(|p| p.meta.exclude_from_bom);
-                    out.push(Use { source: BomSource::Part { studio: o.studio, body: o.body.clone(), config: canonical_config(doc, o.studio, &o.config), mirrored: false }, name: o.body_name.clone(), path: o.path.clone(), excluded, suppressed: false, children: Vec::new(), behavior: BomBehavior::default() });
+                    out.push(Use { source: BomSource::Part { studio: o.studio, body: o.body.clone(), config: canonical_config(doc, o.studio, &o.config), mirrored: false }, name: o.body_name.clone(), path: o.path.clone(), excluded, suppressed: false, children: Vec::new(), behavior: BomBehavior::default(), mass: None });
                 }
             }
             InstanceSource::External { key, body: None, config } if result.node(&path).is_some_and(|n| n.linked.is_some()) => {
@@ -199,7 +210,7 @@ fn walk(doc: &Document, asm: &Assembly, prefix: &InstancePath, result: &Assembly
                 let mut children = Vec::new();
                 walk(doc, &sub, &path, result, depth + 1, &mut children);
                 let excluded = sub.properties.meta.exclude_from_bom;
-                out.push(Use { source: BomSource::ExternalAssembly { key: key.clone(), config: config.clone() }, name, path, excluded, suppressed: false, children, behavior: sub.properties.bom_behavior });
+                out.push(Use { source: BomSource::ExternalAssembly { key: key.clone(), config: config.clone() }, name, path, excluded, suppressed: false, children, behavior: sub.properties.bom_behavior, mass: sub.properties.mass_override });
             }
             InstanceSource::External { key, body, config } => {
                 // Its Exclude from all BOMs in its own document (ASM-BOM-EXTERNAL).
@@ -207,18 +218,18 @@ fn walk(doc: &Document, asm: &Assembly, prefix: &InstancePath, result: &Assembly
                 match body {
                     Some(b) => {
                         let name = part_name(doc, result, &path, None, b);
-                        out.push(Use { source: BomSource::External { key: key.clone(), body: Some(b.clone()), config: config.clone() }, name, excluded: excluded(b), path, suppressed: false, children: Vec::new(), behavior: BomBehavior::default() });
+                        out.push(Use { source: BomSource::External { key: key.clone(), body: Some(b.clone()), config: config.clone() }, name, excluded: excluded(b), path, suppressed: false, children: Vec::new(), behavior: BomBehavior::default(), mass: None });
                     }
                     None => {
                         for o in result.occurrences.iter().filter(|o| o.path == path) {
-                            out.push(Use { source: BomSource::External { key: key.clone(), body: Some(o.body.clone()), config: config.clone() }, name: o.body_name.clone(), path: path.clone(), excluded: excluded(&o.body), suppressed: false, children: Vec::new(), behavior: BomBehavior::default() });
+                            out.push(Use { source: BomSource::External { key: key.clone(), body: Some(o.body.clone()), config: config.clone() }, name: o.body_name.clone(), path: path.clone(), excluded: excluded(&o.body), suppressed: false, children: Vec::new(), behavior: BomBehavior::default(), mass: None });
                         }
                     }
                 }
             }
             InstanceSource::Standard { spec } => {
                 let name = result.occurrences.iter().find(|o| o.path == path).map(|o| o.body_name.clone()).unwrap_or_else(|| spec.component.clone());
-                out.push(Use { source: BomSource::Standard(spec.clone()), name, path, excluded: false, suppressed: false, children: Vec::new(), behavior: BomBehavior::default() });
+                out.push(Use { source: BomSource::Standard(spec.clone()), name, path, excluded: false, suppressed: false, children: Vec::new(), behavior: BomBehavior::default(), mass: None });
             }
             // Sketches are not BOM items.
             InstanceSource::Sketch { .. } => {}
@@ -237,7 +248,7 @@ fn walk(doc: &Document, asm: &Assembly, prefix: &InstancePath, result: &Assembly
                 walk(doc, sub, &path, result, depth + 1, &mut children);
                 let name = doc.tab(*assembly).map(|t| t.name.clone()).unwrap_or_default();
                 let excluded = sub.properties.meta.exclude_from_bom;
-                out.push(Use { source: BomSource::Assembly { tab: *assembly, config }, name, path, excluded, suppressed: false, children, behavior: sub.properties.bom_behavior });
+                out.push(Use { source: BomSource::Assembly { tab: *assembly, config }, name, path, excluded, suppressed: false, children, behavior: sub.properties.bom_behavior, mass: sub.properties.mass_override });
             }
         }
         if asm.bom.suppressed.contains(&inst.id) {
@@ -332,6 +343,7 @@ fn emit(uses: Vec<Use>, prefix: &str, depth: usize, settings: &BomSettings, out:
         suppressed,
         top_level: false,
         has_children: false,
+        mass: u.mass,
         source: u.source,
         name: u.name,
     };
@@ -364,11 +376,72 @@ fn emit(uses: Vec<Use>, prefix: &str, depth: usize, settings: &BomSettings, out:
     }
 }
 
+/// The same row of the table before and after a change of what it shows.
+pub fn same_row(a: &BomLine, b: &BomLine) -> bool {
+    a.top_level == b.top_level && a.source == b.source && (a.top_level || a.instances.iter().any(|p| b.instances.contains(p)))
+}
+
+/// The rows sorted by a column, each level under its own parent, and numbered again from the top (live
+/// hm1226-asm-bomrows). Rows excluded from all BOMs and the top level assembly's row stay at the end.
+pub fn sort(doc: &Document, result: &AssemblyResult, lines: Vec<BomLine>, col: BomColumn, descending: bool) -> Vec<BomLine> {
+    let keyed = lines.into_iter().map(|l| {
+        let text = cell(doc, result, &l, col).text();
+        let number = matches!(col, BomColumn::Quantity | BomColumn::Mass).then(|| text.split_whitespace().next()?.parse::<f64>().ok()).flatten();
+        (number.unwrap_or(0.), text.to_lowercase(), l)
+    });
+    let mut out = Vec::new();
+    sort_level(keyed.collect(), "", descending, &mut out);
+    out
+}
+
+fn sort_level(rows: Vec<(f64, String, BomLine)>, prefix: &str, descending: bool, out: &mut Vec<BomLine>) {
+    let Some(depth) = rows.first().map(|r| r.2.depth) else { return };
+    let mut blocks: Vec<Vec<(f64, String, BomLine)>> = Vec::new();
+    for r in rows {
+        match blocks.last_mut() {
+            Some(b) if r.2.depth > depth => b.push(r),
+            _ => blocks.push(vec![r]),
+        }
+    }
+    let at_end = |l: &BomLine| l.top_level || l.item.as_deref() == Some("--");
+    blocks.sort_by(|a, b| {
+        let (a, b) = (&a[0], &b[0]);
+        let by_value = a.0.total_cmp(&b.0).then_with(|| a.1.cmp(&b.1));
+        at_end(&a.2).cmp(&at_end(&b.2)).then(if at_end(&a.2) {
+            std::cmp::Ordering::Equal
+        } else if descending {
+            by_value.reverse()
+        } else {
+            by_value
+        })
+    });
+    let mut n = 0;
+    for mut block in blocks {
+        let children = block.split_off(1);
+        let Some((_, _, mut head)) = block.pop() else { continue };
+        if at_end(&head) || head.item.as_deref() == Some("--*") {
+            out.push(head);
+            continue;
+        }
+        n += 1;
+        let item = if prefix.is_empty() { n.to_string() } else { format!("{prefix}.{n}") };
+        let star = if head.item.as_deref().is_some_and(|i| i.ends_with('*')) { "*" } else { "" };
+        head.item = Some(format!("{item}{star}"));
+        out.push(head);
+        sort_level(children, &item, descending, out);
+    }
+}
+
 /// The BOM rows of Assembly tab `tab` (solved as `result`).
 pub fn lines(doc: &Document, tab: TabId, result: &AssemblyResult, settings: &BomSettings) -> Vec<BomLine> {
     let Some(asm) = assembly_of(doc, tab) else { return Vec::new() };
     let mut uses = Vec::new();
     walk(doc, asm, &Vec::new(), result, 0, &mut uses);
+    let mut mass = None;
+    if settings.columns.contains(&BomColumn::Mass) {
+        let bodies = result.occurrences.iter().map(|o| ((o.path.as_slice(), &o.body), o)).collect();
+        mass = asm.properties.mass_override.or(weigh_all(&mut uses, doc, result, &bodies).flatten());
+    }
     let uses = match settings.bom_type {
         BomType::Flattened => {
             let mut flat = Vec::new();
@@ -382,7 +455,7 @@ pub fn lines(doc: &Document, tab: TabId, result: &AssemblyResult, settings: &Bom
     // The top level assembly row goes at the bottom, its name as the Item.
     if settings.show_top_level {
         let name = doc.tab(tab).map(|t| t.name.clone()).unwrap_or_default();
-        out.push(BomLine { item: Some(name.clone()), depth: 0, source: BomSource::Assembly { tab, config: ConfigValues::default() }, name, quantity: 1, instances: Vec::new(), excluded: false, suppressed: false, top_level: true, has_children: false });
+        out.push(BomLine { item: Some(name.clone()), depth: 0, source: BomSource::Assembly { tab, config: ConfigValues::default() }, name, quantity: 1, instances: Vec::new(), excluded: false, suppressed: false, top_level: true, has_children: false, mass });
     }
     out
 }
@@ -413,23 +486,42 @@ impl BomCell {
     }
 }
 
-/// Mass of one part of a row ("No material" without a material).
-fn mass_text(result: &AssemblyResult, line: &BomLine, props: Option<&PartProperties>) -> String {
-    if let Some(m) = props.and_then(|p| p.mass_override) {
-        return format!("{} kg", noshape_units::to_fixed(m, 3));
-    }
-    let Some(density) = props.and_then(|p| p.material.as_ref().and(p.density)) else { return NO_VALUE.into() };
-    let Some(path) = line.instances.first() else { return String::new() };
-    let body = match &line.source {
-        BomSource::Part { body, .. } => body,
-        _ => return String::new(),
+/// Mass of one piece of a row, in the document's mass unit ("No value" without a material).
+fn mass_text(doc: &Document, line: &BomLine) -> String {
+    let (unit, per_kg) = doc.settings.units.mass();
+    line.mass.map_or_else(|| NO_VALUE.into(), |m| format!("{} {unit}", noshape_units::format_value(m * per_kg, 3)))
+}
+
+type Bodies<'a> = std::collections::HashMap<(&'a [super::InstanceId], &'a BodyId), &'a super::eval::PartOccurrence>;
+
+/// Gives each of `uses` its mass and returns their sum: Some(None) where one of them has none (live hm1227-bom-mass),
+/// None without a solid among them.
+fn weigh_all(uses: &mut [Use], doc: &Document, result: &AssemblyResult, bodies: &Bodies) -> Option<Option<f64>> {
+    uses.iter_mut().filter_map(|u| weigh(u, doc, result, bodies)).reduce(|a, b| Some(a? + b?))
+}
+
+/// Gives `u` its mass and returns it (Some(None): a part without a material); None when it isn't a solid.
+fn weigh(u: &mut Use, doc: &Document, result: &AssemblyResult, bodies: &Bodies) -> Option<Option<f64>> {
+    let (props, body) = match &u.source {
+        BomSource::Assembly { .. } | BomSource::ExternalAssembly { .. } => {
+            let sum = weigh_all(&mut u.children, doc, result, bodies);
+            if u.mass.is_some() {
+                return Some(u.mass);
+            }
+            u.mass = sum.flatten();
+            return sum;
+        }
+        BomSource::Part { studio, body, config, .. } => (part_props(doc, *studio, body, config), body),
+        BomSource::External { key, body: Some(body), config } => (external_props(result, key, body, config), body),
+        _ => return Some(None),
     };
-    let Some(o) = result.occurrences.iter().find(|o| &o.path == path && &o.body == body) else { return String::new() };
-    let d = |_: &BodyId| Some(density);
-    match crate::regen::measure::mass_properties(&o.context, std::slice::from_ref(&o.body), &d).and_then(|m| m.mass) {
-        Some(m) => format!("{} kg", noshape_units::to_fixed(m, 3)),
-        None => String::new(),
+    let o = bodies.get(&(u.path.as_slice(), body))?;
+    if !matches!(o.kind, crate::display::BodyKind::Solid) {
+        return None;
     }
+    let volume = || o.context.bodies.iter().find(|b| &b.id == body).and_then(|b| noshape_kernel::volume_properties(&b.shape).ok()).map(|p| p.mass);
+    u.mass = props.and_then(|p| p.mass_override.or_else(|| Some(p.material.as_ref().and(p.density)? * volume()?)));
+    Some(u.mass)
 }
 
 /// The content of `col` for `line`.
@@ -442,7 +534,7 @@ pub fn cell(doc: &Document, result: &AssemblyResult, line: &BomLine, col: BomCol
         BomColumn::Name => return BomCell::Text(line.name.clone()),
         // The top level row (live): N/A where an assembly has no value.
         BomColumn::Appearance | BomColumn::Material | BomColumn::TessellationQuality if line.top_level => return BomCell::Text(NOT_APPLICABLE.into()),
-        BomColumn::Mass if line.top_level => return BomCell::Text(NO_VALUE.into()),
+        BomColumn::Mass => return BomCell::Text(mass_text(doc, line)),
         _ => {}
     }
     // This document's parts, and another document's from its pinned copy (ASM-BOM-EXTERNAL).
@@ -480,10 +572,9 @@ pub fn cell(doc: &Document, result: &AssemblyResult, line: &BomLine, col: BomCol
                     Some(c) => BomCell::Color(c),
                     None => BomCell::Text("Default".into()),
                 },
-                BomColumn::Mass => BomCell::Text(mass_text(result, line, props)),
                 BomColumn::TessellationQuality => BomCell::Text(props.and_then(|p| p.tessellation).unwrap_or(crate::partstudio::TessQuality::Auto).label().into()),
                 BomColumn::SubassemblyBomBehavior => BomCell::Text(String::new()),
-                BomColumn::Item | BomColumn::Quantity | BomColumn::Name => unreachable!(),
+                BomColumn::Item | BomColumn::Quantity | BomColumn::Name | BomColumn::Mass => unreachable!(),
             }
         }
         BomSource::Assembly { .. } | BomSource::ExternalAssembly { .. } => {

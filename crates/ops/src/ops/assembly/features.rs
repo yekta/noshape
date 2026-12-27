@@ -404,16 +404,14 @@ fn replacement_here(od: &mut crate::OpenDoc, tab: TabId, a: &Args) -> Result<(In
     }
 }
 
-/// Another document's part, Part Studio or Assembly as an instance source, in the default configuration (as the
-/// Insert and Replace dialogs' Other documents take them): at a named `version` (`source`, `part`), or a released
+/// Another document's part, Part Studio or Assembly as an instance source (the Insert and Replace dialogs' Other
+/// documents), in the default configuration unless `configuration` says another: at a named `version` (`source`, `part`), or a released
 /// item by `part_number` (`revision`: default the newest) at the version it was released at (View released items).
 /// Returns the source, the instance's label and the item's name.
 pub(super) fn external_source(a: &Args, document: &str) -> Result<(InstanceSource, String, String), OpError> {
     use noshape_model::assembly::eval::AssemblyEvaluator;
-    for k in ["configuration", "sketch"] {
-        if a.get(k).is_some() {
-            return Err(OpError::param(k, "not with `document`: other documents give the default configuration's parts and assemblies"));
-        }
+    if a.get("sketch").is_some() {
+        return Err(OpError::param("sketch", "not with `document`: other documents give parts, Part Studios and assemblies"));
     }
     let version = match (a.opt_str("version")?, a.opt_str("part_number")?) {
         (Some(_), Some(_)) => return Err(OpError::param("part_number", "give `version` (with `source`) or a released item's `part_number`, not both")),
@@ -427,13 +425,18 @@ pub(super) fn external_source(a: &Args, document: &str) -> Result<(InstanceSourc
     let (path, v, snapshot) = crate::derived::named_version(document, version)?;
     let src = doc::find_tab(&snapshot, a.str("source")?).map_err(|e| e.with_param("source"))?;
     let t = snapshot.tab(src).ok_or_else(|| OpError::param("source", "no such tab in that version"))?;
+    let config = match a.get("configuration") {
+        Some(Value::String(s)) if s == "default" => Default::default(),
+        Some(Value::String(_)) => return Err(OpError::param("configuration", "with `document`: {input id: value} or \"default\"")),
+        _ => crate::ops::source_config_in(&snapshot, src, a)?,
+    };
     let key = crate::derived::ExternalRef { path, microversion: v.microversion, tab: src.to_string() }.key();
     let (body, label) = match &t.content {
         TabContent::PartStudio(_) => match a.opt_str("part")? {
             Some(p) => {
                 let mut ev = AssemblyEvaluator::default();
                 ev.set_external(std::sync::Arc::new(crate::derived::ExternalDocs));
-                let (_, r) = ev.external_studio(&key, &Default::default()).ok_or_else(|| OpError::param("source", "that version's Part Studio could not be read"))?;
+                let (_, r) = ev.external_studio(&key, &config).ok_or_else(|| OpError::param("source", "that version's Part Studio could not be read"))?;
                 let b = r.display.bodies.iter().find(|b| matches!(refs::parse_str(p), Some(Reference::Body(id)) if id == b.id) || b.name == p).ok_or_else(|| OpError::param("part", "no such part in that Part Studio"))?;
                 (Some(b.id.clone()), b.name.clone())
             }
@@ -443,12 +446,12 @@ pub(super) fn external_source(a: &Args, document: &str) -> Result<(InstanceSourc
         TabContent::Assembly(_) => (None, t.name.clone()),
         _ => return Err(OpError::param("source", "a Part Studio or Assembly of that document")),
     };
-    Ok((InstanceSource::External { key, body, config: Default::default() }, label, t.name.clone()))
+    Ok((InstanceSource::External { key, body, config }, label, t.name.clone()))
 }
 
 /// View released items: the released part or assembly with this part number (and revision), at its release's version.
 fn released_source(a: &Args, document: &str, part_number: &str) -> Result<(InstanceSource, String, String), OpError> {
-    for k in ["source", "part"] {
+    for k in ["source", "part", "configuration"] {
         if a.get(k).is_some() {
             return Err(OpError::param(k, "not with `part_number`: the released item is the part or assembly"));
         }

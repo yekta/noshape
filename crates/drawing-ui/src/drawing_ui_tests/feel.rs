@@ -1987,8 +1987,8 @@ fn a_right_click_on_a_leader_selects_its_note_and_drops_the_hover(cx: &mut TestA
     assert_eq!(hover, None, "the menu has the pointer: nothing hovered on the sheet");
 }
 
-/// Live hm1224-drw-viewdrag s33-s36 (two takes): a view held reads selected, and no longer once it is pulled clear of the
-/// place it had: live's reader looks there until the release.
+/// Live hm1224-drw-viewdrag s2-s4, s33-s36 (two takes): a view held reads selected, and no longer once its frame is pulled
+/// clear of the place it had: live's reader looks there until the release.
 #[gpui::test]
 fn a_view_held_clear_of_its_place_reads_nothing(cx: &mut TestAppContext) {
     SUGGESTED.set(true);
@@ -2005,13 +2005,16 @@ fn a_view_held_clear_of_its_place_reads_nothing(cx: &mut TestAppContext) {
         let e = editor.read_with(cx, |e, cx| e.ui_drawing_state(cx)["selection"].clone());
         e.as_array().expect("a list").iter().any(|x| x["kind"] == "VIEW" && x["owner"] == name.as_str())
     };
-    for (share, held) in [(0.5, true), (1.2, false)] {
+    let (a, c) = noshape_scene::drawing_tools::view_frame_box(min, max);
+    let (geometry, frame) = ([max[0] - min[0], max[1] - min[1]], [c[0] - a[0], c[1] - a[1]]);
+    assert!(frame[1] > geometry[1] * 1.05, "the frame is higher than the view: {frame:?}, {geometry:?}");
+    for (by, held) in [([geometry[0] * 0.5, 0.0], true), ([0.0, (geometry[1] + frame[1]) / 2.0], true), ([frame[0] * 1.1, 0.0], false), ([0.0, frame[1] * 1.1], false)] {
         let mut read = None;
-        drag_sheet(cx, window, &editor, mid, [mid[0] + (max[0] - min[0]) * share, mid[1]], |cx| {
+        drag_sheet(cx, window, &editor, mid, [mid[0] + by[0], mid[1] + by[1]], |cx| {
             assert!(cx.update(|cx| editor.read(cx).dragged_views().contains(&id)), "held");
             read = Some(reads(cx));
         });
-        assert_eq!(read, Some(held), "pulled {share} of its width");
+        assert_eq!(read, Some(held), "pulled by {by:?} mm");
         cx.update(|cx| editor.update(cx, |e, cx| e.doc.update(cx, |d, cx| d.undo(cx))));
         draw(cx, window);
     }
@@ -2308,6 +2311,38 @@ fn a_break_line_dragged_moves_alone_and_the_view_keeps_its_middle(cx: &mut TestA
         assert_eq!((undos(cx), cx.update(|cx| editor.read(cx).selection.len())), (steps + 1, 0), "one step, nothing selected");
         (was, shape(cx))
     };
+    // Hovered, either line lights both with a grip in the middle of each, and reads as an edge of the view; Delete does
+    // nothing then. Clicked, the break is selected, and Delete takes it away (live hm1226-drw-breakhover).
+    let middles = cx.update(|cx| editor.read(cx).break_lines(view, 0).expect("its lines")).map(|l| (l[0], l[l.len() - 1])).map(|(a, b)| [(a[0] + b[0]) / 2.0, (a[1] + b[1]) / 2.0]);
+    let state = |cx: &mut TestAppContext| {
+        cx.update(|cx| {
+            let e = editor.read(cx);
+            let b = e.built.as_ref().expect("built");
+            let lit = e.hover.and_then(|h| e.sel_of_pick(h));
+            let of = e.picks_of(Sel::Break(view, 0));
+            let mut grips: Vec<_> = b.geometry.grips.iter().filter(|g| of.contains(&g.pick)).map(|g| g.pos).collect();
+            grips.sort_by(|p, q| p[0].total_cmp(&q[0]));
+            (lit == Some(Sel::Break(view, 0)), grips, e.ui_drawing_state(cx)["selection"].as_array().map_or(0, Vec::len))
+        })
+    };
+    for m in middles {
+        let _ = lit_at(cx, window, &editor, m);
+        let (lit, grips, read) = state(cx);
+        assert!(lit && read == 1, "hovered at {m:?}: lit {lit}, {read} read as selected");
+        assert!(grips.len() == 2 && grips.iter().zip(&middles).all(|(g, m)| (g[0] - m[0]).abs() + (g[1] - m[1]).abs() < 1e-6), "a grip in the middle of each: {grips:?}");
+    }
+    let breaks = |cx: &mut TestAppContext| cx.update(|cx| editor.read(cx).current_sheet().view(view).expect("the view").breaks.len());
+    let delete = |cx: &mut TestAppContext| {
+        cx.update(|cx| editor.update(cx, |e, cx| e.delete_selection(cx)));
+        draw(cx, window);
+        breaks(cx)
+    };
+    assert_eq!(delete(cx), 1, "only hovered: Delete does nothing");
+    assert_eq!(click_at(cx, window, &editor, middles[1], Modifiers::default()), [Sel::Break(view, 0)]);
+    assert_eq!(delete(cx), 0, "selected: Delete takes the whole break");
+    cx.update(|cx| editor.read(cx).doc.clone().update(cx, |d, cx| d.undo(cx)));
+    draw(cx, window);
+    assert_eq!((breaks(cx), cx.update(|cx| editor.read(cx).selection.len())), (1, 0), "one Undo brings it back, not selected");
     let half = 5.0 / 2.0;
     let (was, now) = pull(cx, 0, [-5.0, 0.0]);
     assert!(near(now, [was[0] + half, was[1] - half, was[2] - half, was[3] - half]), "the first line to the left: narrower: {was:?} to {now:?}");
@@ -5816,8 +5851,13 @@ fn a_right_clicked_reference_row_stays_filled_until_escape(cx: &mut TestAppConte
     vcx.simulate_mouse_up(at, MouseButton::Right, Modifiers::default());
     draw(cx, window);
     let pressed = filled(cx);
-    cx.update(|cx| editor.update(cx, |e, cx| e.cancel(cx)));
-    draw(cx, window);
+    // One Escape closes the menu, the next is the drawing's.
+    cx.update(|cx| cx.bind_keys([gpui_kit::KeyBinding::new("escape", noshape_app_core::actions::Cancel, Some("Drawing && !Input"))]));
+    for menu_before in [true, false] {
+        assert_eq!(cx.update(|cx| crate::os_menu::is_open(cx)), menu_before);
+        VisualTestContext::from_window(window, cx).simulate_keystrokes("escape");
+        draw(cx, window);
+    }
     assert_eq!((before, pressed, filled(cx)), (false, true, false), "filled before, after the right press, after Escape");
     press(cx, window, "sheets-hover:dr-sheet-ref-0-0");
     assert_eq!((filled(cx), cx.update(|cx| editor.read(cx).ref_manager.is_some())), (true, false), "after a click: filled, no manager");

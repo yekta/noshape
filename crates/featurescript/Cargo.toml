@@ -12,3 +12,10 @@ serde_json.workspace = true
 zstd.workspace = true
 regex = "1"
 noshape-workspace-hack = { version = "0.1", path = "../workspace-hack" }
+
+# The process's CPU time (clock.rs).
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.62", features = ["Win32_Foundation", "Win32_System_Threading"] }

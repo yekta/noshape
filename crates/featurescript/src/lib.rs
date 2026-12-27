@@ -12,6 +12,7 @@
 
 pub mod annot;
 pub mod ast;
+mod clock;
 pub mod compile;
 pub mod interp;
 pub mod ir;

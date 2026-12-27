@@ -161,7 +161,7 @@ fn two_blocks_fastened_face_to_face() {
     let t = res.occurrences[1].transform.transform_point3(DVec3::ZERO);
     assert!((t - o).length() < 1e-9);
     // Stacked blocks touch but do not interfere.
-    assert!(interference(&res, 1e-12).is_empty());
+    assert!(interference(&res, 1e-12).overlaps.is_empty());
     // BOM: one row, quantity 2.
     let b = bom(&res);
     assert_eq!(b.len(), 1);
@@ -289,7 +289,7 @@ fn revolute_pin_in_plate_hole() {
     let pin_mid = res.occurrences[1].transform.transform_point3(DVec3::new(0.0, 0.0, 0.015));
     assert!(pin_mid.truncate().length() < 1e-6 && (pin_mid.z - 0.005).abs() < 1e-6, "pin mid {pin_mid:?}");
     // Pin and hole have equal radii: no interference.
-    assert!(interference(&res, 1e-10).is_empty());
+    assert!(interference(&res, 1e-10).overlaps.is_empty());
 
     // Drive the revolute to 90 degrees: the pin's local X axis turns about the hole axis.
     let solved = res.prepared.solve(&SolveOptions { drive: Some((MateId(10), std::f64::consts::FRAC_PI_2)), ..Default::default() });
@@ -509,19 +509,33 @@ fn interference_bom_and_explode() {
         ..Default::default()
     };
     let res = ev.evaluate(&f.doc, &asm, &SolveOptions::default(), None);
-    let hits = interference(&res, 1e-12);
+    let hits = interference(&res, 1e-12).overlaps;
     assert_eq!(hits.len(), 1, "{hits:?}");
     let expected = 0.04 * 0.02 * 0.005;
     assert!((hits[0].volume - expected).abs() < 1e-10, "{} vs {expected}", hits[0].volume);
     // The Interference detection dialog: only the instances to analyze, with
     // the overlap's box and mesh (live assembly/735–736).
-    let rows = super::analysis::instance_interferences(&res, &[InstanceId(1), InstanceId(2)], false);
+    let rows = super::analysis::instance_interferences(&res, &[InstanceId(1), InstanceId(2)], false).overlaps;
     assert_eq!(rows.len(), 1);
     assert_eq!((rows[0].a.clone(), rows[0].b.clone()), (vec![InstanceId(1)], vec![InstanceId(2)]));
     let (lo, hi) = rows[0].overlap.bounds;
     assert!(((hi - lo) - DVec3::new(0.04, 0.02, 0.005)).length() < 1e-6, "{lo:?} {hi:?}");
     assert!(!rows[0].overlap.indices.is_empty());
-    assert!(super::analysis::instance_interferences(&res, &[InstanceId(1), InstanceId(3)], false).is_empty());
+    let apart = super::analysis::instance_interferences(&res, &[InstanceId(1), InstanceId(3)], false);
+    assert!(apart.overlaps.is_empty() && apart.not_computed.is_empty(), "{apart:?}");
+    // A part without a shape: its pairs are named with the reason, not left out as if they didn't overlap; the one far
+    // away needs no shape to tell.
+    let mut broken = res.clone();
+    broken.occurrences[1].body = BodyId { feature: crate::reference::FeatureId(u64::MAX), index: 0 };
+    let why = "the part isn't in its Part Studio".to_string();
+    let named = |c: Vec<super::analysis::NotComputed>| c.into_iter().map(|n| (n.a, n.b, n.reason)).collect::<Vec<_>>();
+    let pair = vec![(vec![InstanceId(1)], vec![InstanceId(2)], why)];
+    let checked = super::analysis::instance_interferences(&broken, &[InstanceId(1), InstanceId(2), InstanceId(3)], false);
+    assert!(checked.overlaps.is_empty(), "{checked:?}");
+    assert_eq!(named(checked.not_computed), pair);
+    let checked = interference(&broken, 1e-12);
+    assert!(checked.overlaps.is_empty(), "{checked:?}");
+    assert_eq!(named(checked.not_computed), pair);
     let b = bom(&res);
     assert_eq!(b.len(), 1);
     assert_eq!(b[0].quantity, 3);
@@ -1749,7 +1763,7 @@ fn snap_explode_progress_replace_and_config() {
     assert!((origin_of(&res, 2) - DVec3::new(0.0, 0.0, 0.01)).length() < 1e-9, "already in place");
 
     // Exploded view played halfway through its second step.
-    let view = ExplodedView { name: "Explode 1".into(), steps: vec![ExplodeStep::translate(vec![InstanceId(2)], [0.0, 0.0, 0.04]), ExplodeStep::rotate(vec![InstanceId(2)], [0.0, 0.0, 1.0], std::f64::consts::PI, [0.0, 0.0, 0.0])] };
+    let view = ExplodedView { name: "Explode 1".into(), steps: vec![ExplodeStep::translate(vec![InstanceId(2)], [0.0, 0.0, 0.04]), ExplodeStep::rotate(vec![InstanceId(2)], [0.0, 0.0, 1.0], std::f64::consts::PI, [0.0, 0.0, 0.0])], ..Default::default() };
     let mut r2 = res.clone();
     r2.apply_placements_progress(res.solved.clone(), Some((&view, 1.5)));
     let o = r2.occurrences[1].transform.transform_point3(DVec3::ZERO);
@@ -1817,7 +1831,7 @@ fn explode_lines_and_step_reorder() {
         ..Default::default()
     };
     let res = ev.evaluate(&f.doc, &asm, &SolveOptions::default(), None);
-    let mut view = ExplodedView { name: "Explode 1".into(), steps: vec![ExplodeStep::translate(vec![InstanceId(2)], [0.0, 0.0, 0.05]), ExplodeStep::translate(vec![InstanceId(2)], [0.03, 0.0, 0.0])] };
+    let mut view = ExplodedView { name: "Explode 1".into(), steps: vec![ExplodeStep::translate(vec![InstanceId(2)], [0.0, 0.0, 0.05]), ExplodeStep::translate(vec![InstanceId(2)], [0.03, 0.0, 0.0])], ..Default::default() };
     // One line per step and instance, from the start to the exploded position.
     let lines = eval::explode_trails(&res, &view, f64::INFINITY);
     assert_eq!(lines.len(), 2);
@@ -1838,6 +1852,16 @@ fn explode_lines_and_step_reorder() {
     from_face.steps[0].line_refs = vec![conn(2, face_with(&regen, "CapEnd"), Inference::Centroid)];
     let l = eval::explode_trails(&res, &from_face, f64::INFINITY);
     assert!((l[0].0.z - 0.02).abs() < 1e-9 && (l[0].1.z - 0.07).abs() < 1e-9, "from the top face: {l:?}");
+    // A view with places of its own: the parts and the lines start there, the assembly's placements stay.
+    let mut own = from_face.clone();
+    own.start = vec![(InstanceId(2), Placement { translation: [0.0, 0.1, 0.0], ..Default::default() })];
+    let mut r3 = res.clone();
+    r3.apply_placements_progress(res.solved.clone(), Some((&own, 0.0)));
+    let (from, was) = (r3.instance_bounds(InstanceId(2)).unwrap().0, res.instance_bounds(InstanceId(2)).unwrap().0);
+    assert!((from - was - (DVec3::new(0.0, 0.1, 0.0) - DVec3::from(res.solved.placement(InstanceId(2)).unwrap().translation))).length() < 1e-9, "{from:?} {was:?}");
+    assert_eq!(r3.solved.placements, res.solved.placements);
+    r3.apply_placements_progress(res.solved.clone(), Some((&own, 1.0)));
+    assert!((r3.explode_trails[0].0.y - l[0].0.y - (from - was).y).abs() < 1e-9, "the line starts at the part");
     assert_eq!(view.steps[0].display_name(0), "Explode step 1");
     // Reordering steps.
     assert!(view.move_step(1, 0));
@@ -4014,6 +4038,59 @@ fn a_nested_occurrence_is_hidden_from_the_parent() {
     assert!(top_asm.occurrences.is_empty(), "back to the default: no entry kept");
 }
 
+/// Live hm1227-bom-mass: a subassembly's row and the top row show the sum of what they hold, one part without material
+/// blanks every sum above it, and Flattened a row's mass is of one piece.
+#[test]
+fn bom_mass_sums_what_a_subassembly_holds() {
+    use super::bom::{self, BomColumn, BomSettings, BomType};
+    let mut f = doc_with(vec![block_studio(), pin_studio()]);
+    let mut ev = AssemblyEvaluator::new();
+    let (block, _) = body_of(&mut ev, &f.doc, f.studios[0]);
+    let (pin, _) = body_of(&mut ev, &f.doc, f.studios[1]);
+    let sub = Assembly {
+        instances: vec![
+            part_instance(1, "Pin <1>", f.studios[1], pin.clone(), DVec3::ZERO, true),
+            part_instance(2, "Pin <2>", f.studios[1], pin.clone(), DVec3::new(0.05, 0.0, 0.0), true),
+        ],
+        ..Default::default()
+    };
+    let sub_tab = f.doc.add_tab("Assembly 2", TabContent::Assembly(Box::new(sub)));
+    let mut sub_inst = part_instance(5, "Assembly 2 <1>", f.studios[0], block.clone(), DVec3::new(0.2, 0.0, 0.0), true);
+    sub_inst.source = InstanceSource::Assembly { assembly: sub_tab, config: ConfigValues::default() };
+    let top = Assembly {
+        instances: vec![
+            part_instance(1, "Block <1>", f.studios[0], block.clone(), DVec3::ZERO, true),
+            part_instance(2, "Block <2>", f.studios[0], block.clone(), DVec3::new(0.1, 0.0, 0.0), true),
+            sub_inst,
+        ],
+        ..Default::default()
+    };
+    let top_tab = f.doc.add_tab("Assembly 1", TabContent::Assembly(Box::new(top.clone())));
+    let res = ev.evaluate(&f.doc, &top, &SolveOptions::default(), None);
+    let material = |doc: &mut Document, studio: TabId, body: &BodyId, name: &str, density: f64| {
+        let Some(TabContent::PartStudio(ps)) = doc.tab_mut(studio).map(|t| &mut t.content) else { panic!("no Part Studio") };
+        let p = ps.part_properties.entry(body.clone()).or_default();
+        (p.material, p.density) = (Some(name.into()), Some(density));
+    };
+    let masses = |doc: &Document, bom_type: BomType| -> Vec<String> {
+        let s = BomSettings { columns: vec![BomColumn::Name, BomColumn::Mass], show_top_level: true, bom_type, ..Default::default() };
+        bom::lines(doc, top_tab, &res, &s).iter().map(|l| bom::cell(doc, &res, l, BomColumn::Mass).text()).collect()
+    };
+    material(&mut f.doc, f.studios[0], &block, "Aluminum", 2700.0);
+    // Block, Assembly 2, its pin, the top row; pounds, as a new document's workspace units.
+    assert_eq!(masses(&f.doc, BomType::Structured), ["0.048 lb", "No value", "No value", "No value"]);
+    material(&mut f.doc, f.studios[1], &pin, "Steel", 7850.0);
+    assert_eq!(masses(&f.doc, BomType::Structured), ["0.048 lb", "0.082 lb", "0.041 lb", "0.177 lb"]);
+    assert_eq!(masses(&f.doc, BomType::Flattened), ["0.048 lb", "0.041 lb", "0.177 lb"]);
+    f.doc.settings.units.other[2].0 = 1;
+    assert_eq!(masses(&f.doc, BomType::Structured), ["21.6 g", "36.992 g", "18.496 g", "80.192 g"]);
+    // The subassembly's Mass override is its mass.
+    if let Some(TabContent::Assembly(a)) = f.doc.tab_mut(sub_tab).map(|t| &mut t.content) {
+        a.properties.mass_override = Some(0.1);
+    }
+    assert_eq!(masses(&f.doc, BomType::Structured), ["21.6 g", "100 g", "18.496 g", "143.2 g"]);
+}
+
 #[test]
 fn bom_flattened_structured_exclusion_and_cell_edits() {
     use super::bom::{self, BomColumn, BomSettings, BomType};
@@ -4069,6 +4146,13 @@ fn bom_flattened_structured_exclusion_and_cell_edits() {
     assert_eq!(rows(&f.doc, &s), [("1".to_string(), 1), ("1.1".to_string(), 2)]);
     s.show_excluded = true;
     assert_eq!(rows(&f.doc, &s), [("--*".to_string(), 2), ("1".to_string(), 1), ("1.1".to_string(), 2)], "at its own place");
+    // Sorted: each level under its parent, numbered from the top, the suppressed row where its value puts it.
+    let sorted = |descending: bool| {
+        let lines = bom::sort(&f.doc, &res, bom::lines(&f.doc, top_tab, &res, &s), BomColumn::Quantity, descending);
+        lines.into_iter().map(|l| (l.item.unwrap_or_default(), l.quantity)).collect::<Vec<_>>()
+    };
+    assert_eq!(sorted(false), [("1".to_string(), 1), ("1.1".to_string(), 2), ("--*".to_string(), 2)]);
+    assert_eq!(sorted(true), [("--*".to_string(), 2), ("1".to_string(), 1), ("1.1".to_string(), 2)]);
     // Flattened, one of the part's two instances suppressed: one row, "1*", that counts the other.
     suppress(&mut f.doc, top_tab, &[2], false);
     s.bom_type = BomType::Flattened;

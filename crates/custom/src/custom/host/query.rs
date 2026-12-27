@@ -2921,8 +2921,12 @@ fn bounded_faces(q: &QueryCx, seeds: Vec<Ent>) -> Vec<Ent> {
 
 // ---------------------------------------------------------------- natives
 
+/// What evaluating a query counts of a feature's work ([`crate::custom::run::WORK_LIMIT`]).
+const QUERY_STEPS: u64 = 3_000;
+
 /// Evaluate a query against a context to persistent references.
 pub fn evaluate_refs(i: &mut Interp, cx: &FsContext, query: &Value) -> R<Vec<Reference>> {
+    i.spend(QUERY_STEPS);
     let st = cx.state.lock();
     let q = QueryCx::new(&st);
     let ents = eval(i, &q, query)?;
@@ -2957,6 +2961,7 @@ pub fn live_order(q: &QueryCx, ents: &mut [Ent]) {
 
 /// Evaluate to entities and run `f` with the query context.
 pub fn with_ents<T>(i: &mut Interp, cx: &FsContext, query: &Value, f: impl FnOnce(&mut Interp, &QueryCx, Vec<Ent>) -> R<T>) -> R<T> {
+    i.spend(QUERY_STEPS);
     let st = cx.state.lock();
     let q = QueryCx::new(&st);
     let ents = eval(i, &q, query)?;

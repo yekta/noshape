@@ -12,6 +12,7 @@ use noshape_model::assembly::eval::{AssemblyResult, InstancePath, PartOccurrence
 use noshape_model::assembly::solver::Frame;
 use noshape_model::display::{BodyKind, MeshBuffers};
 use noshape_model::reference::Reference;
+use noshape_render::camera_geometry::{ARROW_END_ON_DEG, SECTION_ARROW_END_ON_DEG, seen_end_on};
 use noshape_render::renderer::Uploader;
 use noshape_render::{Drawable, Instance, LineData, LineSegment, LinesHandle, MeshData, MeshHandle, PointData, PointSprite, PointsHandle, Scene, state};
 use std::collections::{HashMap, HashSet};
@@ -622,6 +623,8 @@ pub struct Highlights {
     pub hover_tops: Vec<noshape_model::assembly::InstanceId>,
     /// Occurrences (indexes in the result) lit the same way: the parts a hovered BOM row counts.
     pub hover_occurrences: Vec<usize>,
+    /// Occurrences drawn selected as a selected instance's: the parts inside subassemblies a selected BOM row counts.
+    pub selected_occurrences: Vec<usize>,
     /// The part whose own mate connector is hovered or selected: banded as a mate pick's part (live hover-matrix-1121
     /// as2-mc-*: #dab46b..#e9c177, qa FEEL-ASM-MC-LOOK), not the #ffa033 instance band a selected face gives it.
     pub mc_owner: Option<InstancePath>,
@@ -1285,7 +1288,7 @@ pub fn with_highlights(built: &AsmBuilt, result: &AssemblyResult, h: &Highlights
     // lighter than a selected face, outlined in light amber; its edges go
     // dark amber (live ins-902, qa5 A15).
     // Its outline shows through the parts in front (live2 11-14, explode edit mode too).
-    for span in built.spans.iter().filter(|s| h.selected_tops.contains(&s.top)) {
+    for span in built.spans.iter().filter(|s| h.selected_tops.contains(&s.top) || h.selected_occurrences.contains(&s.occ)) {
         for inst in &mut scene.instances[span.start..span.end.min(built.static_instances)] {
             inst.outline_through = true;
         }
@@ -1308,6 +1311,16 @@ pub fn with_highlights(built: &AsmBuilt, result: &AssemblyResult, h: &Highlights
         }
         for id in built.picks.edges_of(*top) {
             scene.add_flag(id, state::BODY);
+        }
+    }
+    for &i in &h.selected_occurrences {
+        let Some(o) = result.occurrences.get(i) else { continue };
+        for (id, t) in built.picks.at_path(&o.path).filter(|(_, t)| t.occ == i) {
+            match t.reference {
+                Reference::Face(_) => scene.add_flag(id, state::SELECTED | state::BODY | state::OUTLINE),
+                Reference::Edge(_) => scene.add_flag(id, state::BODY),
+                _ => {}
+            }
         }
     }
     let mut pts = PointData::default();
@@ -1805,12 +1818,15 @@ fn push_section_glyph(ol: &mut LineData, built: &AsmBuilt, g: &SectionGlyph, d: 
     stroke(ol, SectionHandle::Base, &circle(g.base, side, up, SECTION_BASE_R_PX * w), true);
     // Shaft and head.
     let (b0, hb, tip) = (g.base + d * SECTION_BASE_R_PX * w, g.base + d * SECTION_HEAD_PX * w, g.base + d * SECTION_TIP_PX * w);
-    stroke(ol, SectionHandle::Arrow, &[b0, hb], false);
-    stroke(ol, SectionHandle::Arrow, &[hb + side * 10.0 * w, tip, hb - side * 10.0 * w], true);
+    let gone = |handle: SectionHandle, deg: f64| g.dragging != Some(handle) && seen_end_on(g.view, d, deg);
+    if !gone(SectionHandle::Arrow, SECTION_ARROW_END_ON_DEG) {
+        stroke(ol, SectionHandle::Arrow, &[b0, hb], false);
+        stroke(ol, SectionHandle::Arrow, &[hb + side * 10.0 * w, tip, hb - side * 10.0 * w], true);
+    }
     // The rings with their axis lines.
     let c = g.base + d * SECTION_RINGS_PX * w;
     for (k, axis) in [(0usize, g.y), (1, g.x)] {
-        let Some(a) = axis.try_normalize() else { continue };
+        let Some(a) = axis.try_normalize().filter(|_| !gone(SectionHandle::Ring(k), ARROW_END_ON_DEG)) else { continue };
         let v = a.cross(d);
         stroke(ol, SectionHandle::Ring(k), &circle(c, d, v, 6.0 * w), true);
         stroke(ol, SectionHandle::Ring(k), &[c - a * 20.0 * w, c + a * 20.0 * w], false);

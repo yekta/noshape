@@ -116,8 +116,8 @@ impl UnitsPrefsView {
             .justify_between()
             .rounded(px(5.25))
             .border_1()
-            .border_color(if open { rgb(0x1651b0) } else { rgb(0xaaaaaa) })
-            .bg(rgb(0xffffff))
+            .border_color(if open { noshape_ui::role::accent_fill() } else { noshape_ui::role::border_control() })
+            .bg(noshape_ui::role::surface_panel())
             .cursor_pointer()
             .text_size(noshape_ui::text_step(14.))
             .text_color(pal.text)
@@ -173,7 +173,7 @@ impl Render for UnitsPrefsView {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let pal = p();
         let changed = self.edited != self.saved;
-        let label = |t: String| div().h(px(21.)).text_size(noshape_ui::text_step(14.)).line_height(px(21.)).text_color(pal.text).map(noshape_ui::page_label).child(t);
+        let label = |t: String| div().h(px(21.)).text_size(noshape_ui::text_step(14.)).line_height(noshape_ui::text_line(21.)).text_color(pal.text).map(noshape_ui::page_label).child(t);
         let mut rows: Vec<AnyElement> = Vec::new();
         for (i, (name, unit, dec)) in self.rows().into_iter().enumerate() {
             let (unit, dec) = (self.select(unit, format!("Units › {name}"), cx), self.select(dec, format!("Units › {name} › Display decimals"), cx));
@@ -184,7 +184,7 @@ impl Render for UnitsPrefsView {
                     .mb(noshape_ui::room(12.))
                     .child(v_flex().w(px(UNIT_W)).child(label(shown_label(&name))).child(div().mt(noshape_ui::room(5.)).child(unit)))
                     .child(v_flex().ml(noshape_ui::room(22.)).w(px(DEC_W)).child(label(crate::i18n::tr("Display decimals"))).child(div().mt(noshape_ui::room(5.)).child(dec)))
-                    .child(div().ml(noshape_ui::room(12.)).mb(noshape_ui::room(7.)).size(px(20.)).child(crate::assets::icon("help-gray", 20., cx)))
+                    .child(div().ml(noshape_ui::room(12.)).mb(noshape_ui::room(7.)).size(noshape_ui::length::glyph_xl()).child(crate::assets::icon("help-gray", 20., cx)))
                     .into_any_element(),
             );
         }
@@ -202,7 +202,7 @@ impl Render for UnitsPrefsView {
                     .border_b_1()
                     .border_color(pal.text)
                     .map(noshape_ui::page_section)
-                    .child(div().text_size(px(18.)).font_weight(FontWeight::MEDIUM).text_color(pal.text).map(noshape_ui::page_section_name).child("Units")),
+                    .child(div().text_size(noshape_ui::text_step(18.)).font_weight(noshape_ui::medium()).text_color(pal.text).map(noshape_ui::page_section_name).child("Units")),
             )
             .child(
                 v_flex()
@@ -212,7 +212,7 @@ impl Render for UnitsPrefsView {
                         h_flex()
                             // Live: 16 px (wider than the 14 px labels).
                             .text_size(noshape_ui::pane_text(16.))
-                            .line_height(px(24.))
+                            .line_height(noshape_ui::text_line(24.))
                             .text_color(pal.text)
                             .when(noshape_ui::floating(), |d| d.flex_wrap())
                             .child("Change the default units for all newly created documents. Units for existing documents are not changed.\u{a0}")
@@ -247,8 +247,8 @@ impl Render for UnitsPrefsView {
                                         .rounded(px(5.25))
                                         .bg(gpui_kit::rgb_static(0x1651b0))
                                         .text_size(noshape_ui::text_step(14.))
-                                        .text_color(gpui_kit::rgb_static(0xffffff))
-                                        .when(!changed, |d| d.opacity(0.4)),
+                                        .text_color(noshape_ui::role::text_on_accent())
+                                        .when(!changed, |d| d.opacity(noshape_ui::greyed(0.4))),
                                 })
                                 .when(changed, |d| {
                                     d.cursor_pointer().on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
@@ -298,7 +298,7 @@ impl Render for DecimalPrefsView {
                     .border_b_1()
                     .border_color(pal.text)
                     .map(noshape_ui::page_section)
-                    .child(div().text_size(px(18.)).font_weight(FontWeight::MEDIUM).text_color(pal.text).map(noshape_ui::page_section_name).child("Decimal format")),
+                    .child(div().text_size(noshape_ui::text_step(18.)).font_weight(noshape_ui::medium()).text_color(pal.text).map(noshape_ui::page_section_name).child("Decimal format")),
             )
             .child(
                 v_flex()
@@ -343,8 +343,8 @@ impl Render for DecimalPrefsView {
                                         .rounded(px(5.25))
                                         .bg(gpui_kit::rgb_static(0x1651b0))
                                         .text_size(noshape_ui::text_step(14.))
-                                        .text_color(gpui_kit::rgb_static(0xffffff))
-                                        .when(!changed, |d| d.opacity(0.4)),
+                                        .text_color(noshape_ui::role::text_on_accent())
+                                        .when(!changed, |d| d.opacity(noshape_ui::greyed(0.4))),
                                 })
                                 .when(changed, |d| {
                                     d.cursor_pointer().on_click(cx.listener(|this, _: &ClickEvent, window, cx| {

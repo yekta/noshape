@@ -515,7 +515,7 @@ pub fn build(ctx: &Context, studio: &PartStudio, opts: &RegenOptions, meshes: &m
             Vec::new()
         } else {
             let alive: std::collections::HashSet<&crate::reference::BodyId> = ctx.bodies.iter().map(|o| &o.id).collect();
-            let ours = |id: &crate::reference::BodyId| *id == b.id || !alive.contains(id);
+            let ours = |id: &crate::reference::BodyId| *id == b.id || !alive.contains(id) || sources.iter().any(|s| s.0 == id);
             b.faces.iter().map(|n| ctx.face_appearance.iter().rev().find(|(id, f, _)| ours(id) && n.descends_from(f)).map(|(_, _, c)| *c)).collect()
         };
         let face_colors = if face_colors.iter().any(Option::is_some) { face_colors } else { Vec::new() };

@@ -211,7 +211,7 @@ impl AssemblyView {
         Some(
             div()
                 .absolute()
-                .top(px(9.))
+                .top(noshape_ui::spaced(9.))
                 .left_0()
                 .right_0()
                 // Centered on the window (live), not the graphics area.
@@ -232,7 +232,7 @@ impl AssemblyView {
 
     fn cfg_cell_text(&mut self, key: String, text: String, (size, weight): (Pixels, FontWeight), double: bool, commit: CfgCommit, cx: &mut Context<Self>) -> AnyElement {
         if let Some(e) = self.ui.cfg_edit.as_ref().filter(|e| e.key == key) {
-            return div().flex_1().min_w_0().child(Input::new(&e.input).appearance(false).text_size(size).font_weight(weight).pl(px(3.))).into_any_element();
+            return div().flex_1().min_w_0().child(Input::new(&e.input).appearance(false).text_size(size).font_weight(weight).pl(noshape_ui::spaced(3.))).into_any_element();
         }
         div()
             .id(SharedString::from(format!("acfg-{key}")))
@@ -291,19 +291,19 @@ impl AssemblyView {
 
     fn render_asm_config_empty(&mut self, cx: &mut Context<Self>) -> AnyElement {
         let pal = p();
-        let border = noshape_ui::rule(rgb(0xaaaaaa));
+        let border = noshape_ui::rule(noshape_ui::role::border_control());
         let view = cx.entity();
         let main = div()
             .id("acfg-configure")
             .h(noshape_ui::md(33.))
-            .px(px(10.5))
+            .px(noshape_ui::spaced(10.5))
             .flex()
             .items_center()
             .gap(px(noshape_ui::icon_gap(6.)))
             .cursor_pointer()
             .map(|d| noshape_ui::pane_half(d, true, pal.panel_hover))
             .child(crate::assets::icon("cfg-filter-list", 20., cx))
-            .child(div().text_size(px(14.)).text_color(pal.text).child("Configure Assembly"))
+            .child(div().text_size(noshape_ui::text_step(14.)).text_color(pal.text).child("Configure Assembly"))
             // Live (dom/assembly-panel-configuration).
             .tooltip(crate::ui::tooltip("Add configuration input to create multiple variants of this assembly"))
             .on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.add_asm_config_input("List", window, cx)))
@@ -325,7 +325,7 @@ impl AssemblyView {
             div()
                 .id(id)
                 .font_weight(noshape_ui::bold())
-                .text_color(rgb(0x094174))
+                .text_color(noshape_ui::role::text_action())
                 .underline()
                 .cursor_pointer()
                 .child(t)
@@ -333,7 +333,7 @@ impl AssemblyView {
         };
         v_flex()
             .items_center()
-            .pt(px(8.))
+            .pt(noshape_ui::spaced(8.))
             .child(h_flex().rounded(noshape_ui::corner(5.25)).border_1().border_color(border).bg(crate::theme::p().panel).map(noshape_ui::pane_split).child(main).child(caret))
             .child(div().mt(px(noshape_ui::empty_top(105.))).child(crate::ui::empty_art("config-illustration", crate::assets::icon("config-illustration", 160., cx))))
             .child(
@@ -343,9 +343,9 @@ impl AssemblyView {
                         .items_center()
                         // Live dom assembly-panel-configuration: 14 px #666 on 21 px
                         // lines in a 400 px box (its line breaks).
-                        .text_size(px(14.))
-                        .line_height(px(21.))
-                        .text_color(rgb(0x666666)),
+                        .text_size(noshape_ui::text_step(14.))
+                        .line_height(noshape_ui::text_line(21.))
+                        .text_color(noshape_ui::role::text_secondary()),
                 )
                     .child("Add configurations to create multiple variants of an assembly")
                     .child("using instance configurations, patterns, mates, mate connectors,")
@@ -483,7 +483,7 @@ impl AssemblyView {
 
     fn render_asm_config_input(&mut self, cfg: &acfg::AsmConfiguration, input: &ConfigInput, cx: &mut Context<Self>) -> AnyElement {
         let pal = p();
-        let grid = noshape_ui::rule(rgb(0xaaaaaa));
+        let grid = noshape_ui::rule(noshape_ui::role::border_control());
         let iid = input.id.clone();
         let folded = self.ui.cfg_folded.contains(&iid);
         let current = cfg.value_of(&self.ui.config_values, &iid).unwrap_or_default();
@@ -501,23 +501,23 @@ impl AssemblyView {
             let id = i2.clone();
             this.edit(noshape_ops::config::RENAME_INPUT, cx, |a| noshape_ops::asm_config::rename_input(a, &id, &v));
         });
-        let name_cell = self.cfg_cell_text(format!("in-name-{iid}"), input.name.clone(), (px(16.), FontWeight::MEDIUM), true, rename.clone(), cx);
+        let name_cell = self.cfg_cell_text(format!("in-name-{iid}"), input.name.clone(), (px(16.), noshape_ui::medium()), true, rename.clone(), cx);
         let header = h_flex()
             .h(noshape_ui::md(35.))
             .flex_none()
-            .px(px(6.))
+            .px(noshape_ui::spaced(6.))
             .joined()
-            .gap(px(4.))
-            .bg(rgb(0xeaeaea))
+            .gap(noshape_ui::spaced(4.))
+            .bg(noshape_ui::role::surface_band())
             .border_t_1()
             .border_b_1()
             .border_l_1()
             .border_color(grid)
-            .map(noshape_ui::pane_head)
+            .map(|d| noshape_ui::table_title(d, grid))
             .child(
                 div()
                     .id(SharedString::from(format!("acfg-fold-{iid}")))
-                    .w(px(12.))
+                    .w(noshape_ui::length::slot_xs())
                     .cursor_pointer()
                     .child(crate::ui::glyph(if folded { "ui-chevron-right" } else { "ui-chevron-down" }, 10., pal.text))
                     .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
@@ -527,16 +527,16 @@ impl AssemblyView {
                         cx.notify();
                     })),
             )
-            .child(div().flex_none().max_w(px(160.)).child(name_cell))
-            .child(div().flex_1().min_w_0().truncate().text_size(px(14.67)).font_weight(FontWeight::MEDIUM).text_color(rgb(0x999999)).child(format!("Default: {default_text}")))
+            .child(div().flex_none().max_w(noshape_ui::text_width(160.)).child(name_cell))
+            .child(div().flex_1().min_w_0().truncate().text_size(noshape_ui::text_step(14.67)).font_weight(noshape_ui::medium()).text_color(noshape_ui::role::text_hint()).child(format!("Default: {default_text}")))
             .when(configurable, |d| {
                 d.child(
                     h_flex()
                         .id(SharedString::from(format!("acfg-configure-{iid}")))
-                        .h(px(23.))
-                        .pl(px(6.))
-                        .pr(px(10.))
-                        .gap(px(2.))
+                        .h(noshape_ui::item_height(23.))
+                        .pl(noshape_ui::spaced(6.))
+                        .pr(noshape_ui::spaced(10.))
+                        .gap(noshape_ui::spaced(2.))
                         .bg(if picking { pal.panel_active } else { pal.panel })
                         .border_1()
                         .border_color(grid)
@@ -547,7 +547,7 @@ impl AssemblyView {
                         .hover(|d| d.bg(pal.panel_hover))
                         .tooltip(crate::ui::tooltip("Choose instances and mate parameters to be driven by this configuration input"))
                         .child(crate::ui::glyph("plus", 14., pal.text))
-                        .child(div().text_size(px(13.)).text_color(pal.text).child("Configure assembly features"))
+                        .child(div().text_size(noshape_ui::text_step(13.)).text_color(pal.text).child("Configure assembly features"))
                         .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
                             if this.ui.cfg_mode.is_none() {
                                 this.start_configure_features(i3.clone(), window, cx);
@@ -617,12 +617,12 @@ impl AssemblyView {
                         crate::os_menu::open_anchored(e.position(), Anchor::TopRight, menu, window, cx);
                     })
             });
-        let mut section = v_flex().mb(px(10.)).child(header);
+        let mut section = v_flex().mb(noshape_ui::spaced(10.)).child(header);
         if folded {
             return section.into_any_element();
         }
-        let cell = |w: f32| div().w(px(w)).h(noshape_ui::md(ROW_H)).flex_none().px(px(3.)).flex().items_center().border_r_1().border_b_1().border_color(grid).text_size(px(14.));
-        let head = |w: f32| cell(w).bg(noshape_ui::table_head(rgb(0xeaeaea))).justify_center().font_weight(noshape_ui::bold());
+        let cell = |w: f32| div().w(px(w)).h(noshape_ui::md(ROW_H)).flex_none().px(noshape_ui::spaced(3.)).flex().items_center().border_r_1().border_b_1().border_color(grid).text_size(noshape_ui::text_step(14.));
+        let head = |w: f32| cell(w).bg(noshape_ui::table_head(noshape_ui::role::surface_band())).justify_center().font_weight(noshape_ui::bold());
         // Column widths: live's grips (`ui::col_grip`), per input table.
         let table = format!("asm-config-{iid}");
         let name_w = crate::ui::col_w(&table, "name", NAME_W);
@@ -634,7 +634,7 @@ impl AssemblyView {
                     let a = a.clone();
                     this.edit(noshape_ops::config::EDIT_VARIABLE_INPUT, cx, |asm| noshape_ops::asm_config::set_variable_default(asm, &a, &v));
                 });
-                let value = self.cfg_cell_text(format!("var-def-{iid}"), default.text.clone(), (px(13.33), FontWeight::NORMAL), false, commit, cx);
+                let value = self.cfg_cell_text(format!("var-def-{iid}"), default.text.clone(), (px(13.33), noshape_ui::regular()), false, commit, cx);
                 let value_w = crate::ui::col_w(&table, "default", COL_W);
                 section = section.child(h_flex().border_l_1().border_color(grid).child(head(name_w).relative().child("Name").child(grip("name", NAME_W))).child(head(value_w).relative().child("Default value").child(grip("default", COL_W))));
                 section = section.child(h_flex().border_l_1().border_color(grid).child(cell(name_w).child(format!("#{}", input.id))).child(cell(value_w).child(value)));
@@ -677,7 +677,7 @@ impl AssemblyView {
                             }
                             this.edit(noshape_ops::config::RENAME_OPTION, cx, |asm| noshape_ops::asm_config::rename_option(asm, &a, &b, &v));
                         });
-                        self.cfg_cell_text(format!("opt-{iid}-{rk}"), rname.clone(), (px(13.33), if active { FontWeight::MEDIUM } else { FontWeight::NORMAL }), true, commit, cx)
+                        self.cfg_cell_text(format!("opt-{iid}-{rk}"), rname.clone(), (px(13.33), if active { noshape_ui::medium() } else { noshape_ui::regular() }), true, commit, cx)
                     } else {
                         rname.clone().into_any_element()
                     };
@@ -692,8 +692,8 @@ impl AssemblyView {
                                 .map(|d| crate::ui_script::mark(d, || format!("config_row:{rname}")))
                                 .relative()
                                 .cursor_pointer()
-                                .pl(px(6.))
-                                .when(active, |d| d.text_color(rgb(0x1651b0)).child(noshape_ui::row_in_use(3., rgb(0x1651b0))))
+                                .pl(noshape_ui::spaced(6.))
+                                .when(active, |d| d.text_color(noshape_ui::role::accent_fill()).child(noshape_ui::row_in_use(3., noshape_ui::role::accent_fill())))
                                 .child(name_el),
                         )
                         // Clicking a row makes it the current configuration.
@@ -747,27 +747,27 @@ impl AssemblyView {
                     let key = format!("opt-new-{iid}");
                     let commit = Self::add_option_commit(iid.clone());
                     let editing = self.ui.cfg_edit.as_ref().is_some_and(|e| e.key == key);
-                    let el = self.cfg_cell_text(key, String::new(), (px(13.33), FontWeight::NORMAL), false, commit, cx);
+                    let el = self.cfg_cell_text(key, String::new(), (px(13.33), noshape_ui::regular()), false, commit, cx);
                     section = section.child(
                         h_flex().border_l_1().border_color(grid).child(
                             cell(name_w)
                                 .relative()
                                 .child(el)
-                                .when(!editing, |d| d.child(div().absolute().left(px(6.)).top_0().bottom_0().flex().items_center().italic().text_size(px(14.)).text_color(pal.text_faint).child("Name"))),
+                                .when(!editing, |d| d.child(div().absolute().left(noshape_ui::spaced(6.)).top_0().bottom_0().flex().items_center().italic().text_size(noshape_ui::text_step(14.)).text_color(pal.text_faint).child("Name"))),
                         ),
                     );
                 }
                 if columns.is_empty() {
                     section = section.child(
-                        div().pt(px(5.)).pr(noshape_ui::inset(5.)).child(
+                        div().pt(noshape_ui::spaced(5.)).pr(noshape_ui::inset(5.)).child(
                             v_flex()
-                                .p(px(14.))
+                                .p(noshape_ui::spaced(14.))
                                 .rounded(noshape_ui::corner(5.25))
                                 .bg(pal.info_fill)
                                 .border_1()
                                 .border_color(pal.info_outline)
-                                .text_size(px(14.))
-                                .line_height(px(21.))
+                                .text_size(noshape_ui::text_step(14.))
+                                .line_height(noshape_ui::text_line(21.))
                                 .text_color(pal.info_text)
                                 .child(div().font_weight(noshape_ui::bold()).child("No assembly features are configured"))
                                 .child("Right click patterns, mates, or instances to configure them."),
@@ -814,11 +814,11 @@ impl AssemblyView {
                 .id(SharedString::from(format!("acv-sel-{ci}-{key}")))
                 .flex_1()
                 .h_full()
-                .px(px(3.))
+                .px(noshape_ui::spaced(3.))
                 .flex()
                 .items_center()
                 .cursor_pointer()
-                .child(h_flex().w_full().child(div().flex_1().truncate().text_size(px(14.)).child(label)).child(crate::os_ui::glyph(crate::os_ui::GLYPH_CARET, 8., rgb(0x333333))))
+                .child(h_flex().w_full().child(div().flex_1().truncate().text_size(noshape_ui::text_step(14.)).child(label)).child(crate::os_ui::glyph(crate::os_ui::GLYPH_CARET, 8., noshape_ui::role::text_primary())))
                 .os_dropdown_menu(SharedString::from(format!("acv-dd-{ci}-{key}")), true, move |mut menu, _, _| {
                     for (id, name) in options.clone() {
                         let (v, kk) = (view.clone(), kk.clone());
@@ -856,7 +856,7 @@ impl AssemblyView {
     /// typing on it replaces the value, Enter edits it, Esc unframes; a double-click edits with the value selected.
     fn cfg_value_text(&mut self, key: String, text: String, commit: CfgCommit, cx: &mut Context<Self>) -> AnyElement {
         if self.ui.cfg_edit.as_ref().is_some_and(|e| e.key == key) {
-            return self.cfg_cell_text(key, text, (px(13.33), FontWeight::NORMAL), false, commit, cx);
+            return self.cfg_cell_text(key, text, (px(13.33), noshape_ui::regular()), false, commit, cx);
         }
         let framed = self.ui.cfg_framed.as_ref().filter(|(k, ..)| *k == key).map(|(_, f, _)| f.clone());
         let (k1, k2, t1, t2, c1, c2) = (key.clone(), key.clone(), text.clone(), text.clone(), commit.clone(), commit);
@@ -867,7 +867,7 @@ impl AssemblyView {
             .h_full()
             .flex()
             .items_center()
-            .map(|d| noshape_ui::cell_editor(d, framed.is_some(), rgb(0x1651b0)))
+            .map(|d| noshape_ui::cell_editor(d, framed.is_some(), noshape_ui::role::accent_fill()))
             .when_some(framed, |d, f| {
                 // An "Input" context: the assembly's single-key shortcuts stay quiet while typing here.
                 d.key_context("Input").track_focus(&f).on_key_down(cx.listener(move |this, e: &KeyDownEvent, window, cx| {
@@ -889,7 +889,7 @@ impl AssemblyView {
                     cx.notify();
                 }))
             })
-            .child(div().min_w_0().truncate().pl(px(3.)).text_size(px(13.33)).child(text))
+            .child(div().min_w_0().truncate().pl(noshape_ui::spaced(3.)).text_size(noshape_ui::text_step(13.33)).child(text))
             .on_click(cx.listener(move |this, e: &ClickEvent, window, cx| {
                 cx.stop_propagation();
                 if e.click_count() >= 2 {
@@ -963,19 +963,19 @@ impl AssemblyView {
 
     fn render_add_asm_config_input(&mut self, cx: &mut Context<Self>) -> AnyElement {
         let pal = p();
-        let border = noshape_ui::rule(rgb(0xaaaaaa));
+        let border = noshape_ui::rule(noshape_ui::role::border_control());
         let view = cx.entity();
         let main = div()
             .id("acfg-add-input")
             .h(noshape_ui::md(28.))
-            .px(px(10.))
+            .px(noshape_ui::spaced(10.))
             .flex()
             .items_center()
             .gap(px(noshape_ui::icon_gap(6.)))
             .cursor_pointer()
             .map(|d| noshape_ui::pane_half(d, true, pal.panel_hover))
             .child(crate::assets::icon("cfg-filter-list", 20., cx))
-            .child(div().text_size(px(14.)).text_color(pal.text).child("Add configuration input"))
+            .child(div().text_size(noshape_ui::text_step(14.)).text_color(pal.text).child("Add configuration input"))
             .on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.add_asm_config_input("List", window, cx)))
             .map(|d| crate::ui_script::mark(d, || "button:Add configuration input to create multiple variants of this assembly".into()));
         let caret = div()
@@ -1022,10 +1022,10 @@ impl AssemblyView {
                 .items_center()
                 .justify_center()
                 .cursor_pointer()
-                .text_size(px(13.33))
-                .font_weight(FontWeight::MEDIUM)
-                .text_color(if on { rgb(0x1651b0) } else { rgb(0x333333) })
-                .when(on, |d| d.border_b_2().border_color(rgb(0x1651b0)))
+                .text_size(noshape_ui::text_step(13.33))
+                .font_weight(noshape_ui::medium())
+                .text_color(if on { noshape_ui::role::accent_fill() } else { noshape_ui::role::text_primary() })
+                .when(on, |d| d.border_b_2().border_color(noshape_ui::role::accent_fill()))
                 .map(|d| noshape_ui::pane_tab(d, on))
                 .child(label)
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
@@ -1040,10 +1040,10 @@ impl AssemblyView {
                 .items_center()
                 .justify_center()
                 .border_b_2()
-                .border_color(rgb(0x1651b0))
-                .text_size(px(13.33))
-                .font_weight(FontWeight::MEDIUM)
-                .text_color(rgb(0x1651b0))
+                .border_color(noshape_ui::role::accent_fill())
+                .text_size(noshape_ui::text_step(13.33))
+                .font_weight(noshape_ui::medium())
+                .text_color(noshape_ui::role::accent_fill())
                 .map(noshape_ui::page_title)
                 .child("Configurations")
                 .into_any_element()
@@ -1066,21 +1066,21 @@ impl AssemblyView {
                     .child(gpui_kit::base::input::input_frame(
                         div()
                             .relative()
-                            .h(px(30.))
+                            .h(noshape_ui::item_height(30.))
                             .border_1()
                             .border_color(pal.border_strong)
                             .rounded(px(noshape_ui::t().radius.small))
                             .flex()
                             .items_center()
                             .map(noshape_ui::input_box)
-                            .child(crate::ui::input_with_placeholder(f, "Filter inputs", cx).appearance(false).small().text_size(px(13.)).pl(px(6.))),
+                            .child(crate::ui::input_with_placeholder(f, "Filter inputs", cx).appearance(false).small().text_size(noshape_ui::text_step(13.)).pl(noshape_ui::spaced(6.))),
                     ))
                     .into_any_element(),
                 None => div().flex_1().into_any_element(),
             };
             let kinds = [("cfg-filter-list", "list"), ("cfg-filter-checkbox", "checkbox"), ("cfg-filter-variable", "configuration variable")];
             // (44 px with a 30 px box, as the Part Studio's: live workflow 24 s20.)
-            let mut row = h_flex().joined().h(noshape_ui::lg(44.)).gap(px(6.)).px(noshape_ui::inset(4.)).child(crate::ui::glyph("filter", 16., pal.text)).child(filter_el);
+            let mut row = h_flex().joined().h(noshape_ui::lg(44.)).gap(noshape_ui::spaced(6.)).px(noshape_ui::inset(4.)).child(crate::ui::glyph("filter", 16., pal.text)).child(filter_el);
             for (k, (icon, what)) in kinds.into_iter().enumerate() {
                 let only = self.ui.cfg_only_kinds[k];
                 row = row.child(
@@ -1153,7 +1153,7 @@ impl AssemblyView {
             }
             // Live2 config.json: a kind toggle (or the filter) leaving no input shows "No results found".
             if shown == 0 {
-                col = col.child(noshape_ui::empty_line(div().px(px(10.)).py(px(12.)).text_size(px(14.)).text_color(pal.text_muted)).child("No results found"));
+                col = col.child(noshape_ui::empty_line(div().px(noshape_ui::spaced(10.)).py(noshape_ui::spaced(12.)).text_size(noshape_ui::text_step(14.)).text_color(pal.text_muted)).child("No results found"));
             }
             col.into_any_element()
         };
@@ -1161,21 +1161,21 @@ impl AssemblyView {
             .w(px(crate::ui::right_panel_w()))
             .h_full()
             .occlude()
-            .bg(rgb(0xffffff))
-            .text_color(rgb(0x333333))
-            .child(div().pt(px(4.)).child(title))
+            .bg(noshape_ui::role::surface_panel())
+            .text_color(noshape_ui::role::text_primary())
+            .child(div().pt(noshape_ui::spaced(4.)).child(title))
             .child(v_flex().id("acfg-body").map(|d| noshape_ui::pane_tables(d, 0.)).flex_1().min_h_0().overflow_y_scroll().child(body))
             .child(
                 h_flex()
                     .h(noshape_ui::lg(40.))
                     .flex_none()
-                    .bg(rgb(0xeeeeee))
+                    .bg(noshape_ui::role::surface_well())
                     .border_t_1()
                     .border_l_1()
-                    .border_color(rgb(0xcccccc))
+                    .border_color(noshape_ui::role::border_field())
                     .map(noshape_ui::page_foot)
                     .child(div().flex_1().flex().justify_center().when(!empty, |d| d.child(self.render_add_asm_config_input(cx))))
-                    .child(div().pr(px(10.)).child(crate::ui::help_mark(0xaaaaaa))),
+                    .child(div().pr(noshape_ui::spaced(10.)).child(crate::ui::help_mark(0xaaaaaa))),
             )
             .into_any_element()
     }
@@ -1183,10 +1183,10 @@ impl AssemblyView {
     /// "Configured assembly properties": per configuration, the assembly's
     /// name in it.
     fn render_cfg_properties(&self, cfg: &acfg::AsmConfiguration, cx: &App) -> AnyElement {
-        let grid = noshape_ui::rule(rgb(0xaaaaaa));
+        let grid = noshape_ui::rule(noshape_ui::role::border_control());
         let name = self.doc.read(cx).session.doc.tab(self.tab).map(|t| t.name.clone()).unwrap_or_default();
-        let cell = |w: f32| div().w(px(w)).h(noshape_ui::md(34.)).flex_none().px(px(3.)).flex().items_center().border_r_1().border_b_1().border_color(grid).text_size(px(14.));
-        let mut col = v_flex().pt(px(6.)).child(h_flex().border_l_1().border_t_1().border_color(grid).child(cell(180.).bg(noshape_ui::table_head(rgb(0xeaeaea))).justify_center().font_weight(noshape_ui::bold()).child("Configuration")).child(cell(180.).bg(noshape_ui::table_head(rgb(0xeaeaea))).justify_center().font_weight(noshape_ui::bold()).child("Name")));
+        let cell = |w: f32| div().w(px(w)).h(noshape_ui::md(34.)).flex_none().px(noshape_ui::spaced(3.)).flex().items_center().border_r_1().border_b_1().border_color(grid).text_size(noshape_ui::text_step(14.));
+        let mut col = v_flex().pt(noshape_ui::spaced(6.)).child(h_flex().border_l_1().border_t_1().border_color(grid).child(cell(180.).bg(noshape_ui::table_head(noshape_ui::role::surface_band())).justify_center().font_weight(noshape_ui::bold()).child("Configuration")).child(cell(180.).bg(noshape_ui::table_head(noshape_ui::role::surface_band())).justify_center().font_weight(noshape_ui::bold()).child("Name")));
         if let Some(ConfigInput { kind: ConfigInputKind::List { options, .. }, .. }) = cfg.inputs.first() {
             for o in options {
                 col = col.child(h_flex().border_l_1().border_color(grid).child(cell(180.).child(crate::ui::user_text(o.name.clone()))).child(cell(180.).child(crate::ui::user_text(name.clone()))));
@@ -1204,7 +1204,7 @@ impl AssemblyView {
         if cfg.inputs.is_empty() {
             return None;
         }
-        let border = noshape_ui::rule(rgb(0xaaaaaa));
+        let border = noshape_ui::rule(noshape_ui::role::border_control());
         let view = cx.entity();
         let split = h_flex()
             .rounded(px(noshape_ui::t().radius.control))
@@ -1214,7 +1214,7 @@ impl AssemblyView {
             .child(
                 div()
                     .id("acfgbox-panel")
-                    .w(px(35.))
+                    .w(noshape_ui::text_width(35.))
                     .h(noshape_ui::md(28.))
                     .flex()
                     .items_center()
@@ -1230,7 +1230,7 @@ impl AssemblyView {
             .child(
                 div()
                     .id("acfgbox-more")
-                    .w(px(20.))
+                    .w(noshape_ui::length::slot_sm())
                     .h(noshape_ui::md(28.))
                     .flex()
                     .items_center()
@@ -1239,18 +1239,18 @@ impl AssemblyView {
                     .border_color(border)
                     .cursor_pointer()
                     .map(|d| noshape_ui::pane_half(d, false, pal.panel_hover))
-                    .child(crate::ui::menu_arrow("ui-dropdown-arrow", 10., gpui_kit::rgb(0x666666)))
+                    .child(crate::ui::menu_arrow("ui-dropdown-arrow", 10., noshape_ui::role::text_secondary()))
                     .on_click(move |e: &ClickEvent, window, cx| Self::kinds_menu(view.clone(), e.position(), Anchor::TopLeft, window, cx)),
             );
         let mut col = v_flex()
             .flex_none()
-            .px(px(4.))
-            .pt(px(4.))
-            .pb(px(6.))
+            .px(noshape_ui::spaced(4.))
+            .pt(noshape_ui::spaced(4.))
+            .pb(noshape_ui::spaced(6.))
             .border_b_1()
             .border_color(pal.border)
             .map(noshape_ui::list_group)
-            .child(h_flex().h(noshape_ui::md(30.)).justify_between().child(div().text_size(px(14.)).font_weight(noshape_ui::bold()).text_color(pal.text).child("Configurations")).child(split));
+            .child(h_flex().h(noshape_ui::md(30.)).justify_between().child(div().text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::bold()).text_color(pal.text).child("Configurations")).child(split));
         // Visibility conditions: hidden inputs and options don't show.
         let (shown, effective) = cfg.inputs_only().visibility(&self.ui.config_values);
         for (input, vis) in cfg.inputs.iter().zip(&shown) {
@@ -1279,13 +1279,13 @@ impl AssemblyView {
                         .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| this.set_active_config(&iid, (!on).to_string(), window, cx)))
                         .into_any_element()
                 }
-                ConfigInputKind::Variable { .. } | ConfigInputKind::Text { .. } => div().text_size(px(14.)).text_color(pal.text).child(current).into_any_element(),
+                ConfigInputKind::Variable { .. } | ConfigInputKind::Text { .. } => div().text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(current).into_any_element(),
             };
             col = col.child(
                 h_flex()
                     .min_h(noshape_ui::md(28.))
-                    .gap(px(4.))
-                    .child(div().flex_none().pl(px(3.)).text_size(px(12.)).text_color(pal.text_muted).truncate().child(crate::ui::user_text(input.name.clone())))
+                    .gap(noshape_ui::spaced(4.))
+                    .child(div().flex_none().pl(noshape_ui::spaced(3.)).text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).truncate().child(crate::ui::user_text(input.name.clone())))
                     .child(div().flex_1().min_w_0().child(control)),
             );
         }

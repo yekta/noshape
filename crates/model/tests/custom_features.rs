@@ -4791,6 +4791,101 @@ export const movedFace = defineFeature(function(context is Context, id is Id, de
     assert_eq!(lows, vec![0.0, 0.0, 30.0], "the board and the copy stay at z 0; the pin's face moved 20 and 10 mm up");
 }
 
+/// Live (live2 12-27): setProperty's APPEARANCE colours a part, or one face of it, with its alpha; the last one set counts;
+/// a colour in the part's own properties wins over the part's, not over the face's.
+#[test]
+fn a_feature_colours_its_part_and_its_faces() {
+    let fx = Fixture::new(&studio(r#"
+annotation { "Feature Type Name" : "Colours" }
+export const colours = defineFeature(function(context is Context, id is Id, definition is map)
+    precondition {}
+    {
+        fCuboid(context, id + "a", { "corner1" : vector(0, 0, 0) * millimeter, "corner2" : vector(20, 20, 20) * millimeter });
+        const part = qCreatedBy(id + "a", EntityType.BODY);
+        setProperty(context, { "entities" : qContainsPoint(qOwnedByBody(part, EntityType.FACE), vector(10, 10, 20) * millimeter), "propertyType" : PropertyType.APPEARANCE, "value" : color(0, 0, 1, 0.4) });
+        setProperty(context, { "entities" : part, "propertyType" : PropertyType.APPEARANCE, "value" : color(0, 1, 0) });
+        setProperty(context, { "entities" : part, "propertyType" : PropertyType.APPEARANCE, "value" : color(1, 0, 0, 0.4) });
+        println(getProperty(context, { "entity" : part, "propertyType" : PropertyType.APPEARANCE }).red);
+    });
+"#));
+    let mut ps = PartStudio::new();
+    ps.features.push(ps.new_feature(&fx.ty("colours"), &fx.units).unwrap());
+    let r = fx.regen(&mut Regenerator::new(), &ps);
+    assert_ok(&r);
+    let [body] = r.display.bodies.as_slice() else { panic!("{} parts", r.display.bodies.len()) };
+    let coloured = |b: &noshape_model::display::BodyDisplay| b.face_colors.iter().flatten().copied().collect::<Vec<_>>();
+    assert_eq!(body.color, [1.0, 0.0, 0.0, 0.4]);
+    assert_eq!(coloured(body), [[0.0, 0.0, 1.0, 0.4]]);
+    ps.part_properties.entry(body.id.clone()).or_default().appearance = Some(noshape_model::partstudio::Appearance { color: [0.0, 1.0, 0.0, 0.5] });
+    let r = fx.regen(&mut Regenerator::new(), &ps);
+    assert_eq!(r.display.bodies[0].color, [0.0, 1.0, 0.0, 0.5]);
+    assert_eq!(coloured(&r.display.bodies[0]), [[0.0, 0.0, 1.0, 0.4]]);
+}
+
+/// Live (live2 12-27, two runs): a face coloured by a feature keeps its colour through later ones, both halves of a split
+/// too, and the faces they make have none of their own; a coloured part's pieces all have its colour.
+#[test]
+fn a_coloured_face_keeps_its_colour_through_later_features() {
+    let later = [
+        ("fillet", r#"opFillet(context, id + "f", { "entities" : qContainsPoint(qEverything(EntityType.EDGE), v(10, 0, 20)), "radius" : 3 * millimeter });"#, 1, 1, 20.0),
+        ("remove", r#"fCuboid(context, id + "h", { "corner1" : v(5, 5, -5), "corner2" : v(10, 10, 25) });
+        opBoolean(context, id + "r", { "tools" : qCreatedBy(id + "h", EntityType.BODY), "targets" : part, "operationType" : BooleanOperationType.SUBTRACTION });"#, 1, 1, 20.0),
+        ("split", r#"opPlane(context, id + "p", { "plane" : plane(v(8, 0, 0), vector(1, 0, 0)) });
+        opSplitPart(context, id + "s", { "targets" : part, "tool" : qCreatedBy(id + "p", EntityType.BODY) });"#, 2, 2, 20.0),
+        ("add", r#"fCuboid(context, id + "h", { "corner1" : v(5, 5, 20), "corner2" : v(10, 10, 25) });
+        opBoolean(context, id + "u", { "tools" : qUnion([part, qCreatedBy(id + "h", EntityType.BODY)]), "operationType" : BooleanOperationType.UNION });"#, 1, 1, 20.0),
+        ("move", r#"opMoveFace(context, id + "m", { "moveFaces" : top, "transform" : transform(v(0, 0, 5)) });"#, 1, 1, 25.0),
+        ("replace", r#"opPlane(context, id + "p", { "plane" : plane(v(0, 0, 25), vector(0, 0, 1)) });
+        opReplaceFace(context, id + "r", { "replaceFaces" : top, "templateFace" : qCreatedBy(id + "p", EntityType.FACE) });
+        opDeleteBodies(context, id + "d", { "entities" : qCreatedBy(id + "p", EntityType.BODY) });"#, 1, 1, 25.0),
+    ];
+    for whole in [false, true] {
+        for (name, code, parts, faces, height) in later {
+            let fx = Fixture::new(&studio(&format!(r#"
+function v(x, y, z) {{ return vector(x, y, z) * millimeter; }}
+annotation {{ "Feature Type Name" : "Red" }}
+export const red = defineFeature(function(context is Context, id is Id, definition is map)
+    precondition {{}}
+    {{
+        fCuboid(context, id + "a", {{ "corner1" : v(0, 0, 0), "corner2" : v(20, 20, 20) }});
+        const part = qCreatedBy(id + "a", EntityType.BODY);
+        setProperty(context, {{ "entities" : {whole} ? part : qContainsPoint(qOwnedByBody(part, EntityType.FACE), v(10, 10, 20)), "propertyType" : PropertyType.APPEARANCE, "value" : color(1, 0, 0, 0.5) }});
+    }});
+annotation {{ "Feature Type Name" : "Later" }}
+export const later = defineFeature(function(context is Context, id is Id, definition is map)
+    precondition {{}}
+    {{
+        const part = qBodyType(qContainsPoint(qEverything(EntityType.BODY), v(1, 1, 1)), BodyType.SOLID);
+        const top = qContainsPoint(qOwnedByBody(part, EntityType.FACE), v(1, 1, 20));
+        {code}
+    }});
+"#)));
+            let mut ps = PartStudio::new();
+            for ty in ["red", "later"] {
+                let f = ps.new_feature(&fx.ty(ty), &fx.units).unwrap();
+                ps.features.push(f);
+            }
+            let r = fx.regen(&mut Regenerator::new(), &ps);
+            assert_ok(&r);
+            let red = [1.0, 0.0, 0.0, 0.5];
+            let solids: Vec<_> = r.display.bodies.iter().filter(|b| b.kind == noshape_model::display::BodyKind::Solid).collect();
+            assert_eq!(solids.len(), parts, "{name}");
+            let coloured: Vec<Option<[f32; 4]>> = solids.iter().flat_map(|b| b.face_colors.iter().copied()).filter(Option::is_some).collect();
+            if whole {
+                assert!(solids.iter().all(|b| b.color == red) && coloured.is_empty(), "{name}");
+                continue;
+            }
+            assert_eq!(coloured, vec![Some(red); faces], "{name}");
+            for b in solids {
+                assert!(b.color != red, "{name}");
+                let i = b.face_colors.iter().position(Option::is_some).unwrap();
+                let (low, high) = b.mesh.face_boxes()[i];
+                assert!((low.z - height * 1e-3).abs() < 1e-6 && (high.z - height * 1e-3).abs() < 1e-6, "{name}: {low} {high}");
+            }
+        }
+    }
+}
+
 /// `sketchEntityQuery` finds a curve under the sketch's id and under its `wireOp`, a dot in the curve's name or not; std's
 /// fCone names its axis so.
 #[test]
@@ -4960,6 +5055,28 @@ fn a_split_that_cuts_nothing_says_so() {
         }
         println(nb(context, qAllNonMeshSolidBodies()));"#);
     assert_eq!(out, "SPLIT_FAILED\n1");
+}
+
+/// The user's goggles model (12-27): a sheet that ends inside the body leaves its slit when nothing catches the error (live
+/// fails there), and a second sheet that meets it takes the piece off.
+#[test]
+fn a_second_split_finishes_the_first_ones_slit() {
+    let out = split_cube("8", "12", r#"
+        opSplitPart(context, id + "s", { "targets" : b, "tool" : w, "keepTools" : true });
+        const status = getFeatureStatus(context, id + "s");
+        println(status.statusEnum ~ " " ~ status.statusType ~ " " ~ nb(context, b));
+        opPlane(context, id + "p", { "plane" : plane(vector(10, 0, 0) * millimeter, vector(1, 0, 0)), "width" : 100 * millimeter, "height" : 100 * millimeter });
+        opSplitPart(context, id + "t", { "targets" : b, "tool" : qCreatedBy(id + "p", EntityType.BODY), "keepTools" : true });
+        for (var piece in evaluateQuery(context, b))
+        {
+            println(round(evVolume(context, { "entities" : piece }) / millimeter ^ 3));
+        }"#);
+    let mut lines = out.lines();
+    assert_eq!(lines.next(), Some("SPLIT_FAILED INFO 1"));
+    let mut volumes: Vec<f64> = lines.map(|l| l.parse().unwrap()).collect();
+    volumes.sort_by(f64::total_cmp);
+    // the last piece keeps the rest of the slit, whose sides count a little in its volume
+    assert!(volumes.len() == 3 && volumes[..2] == [1600.0, 2400.0] && (volumes[2] - 4000.0).abs() < 40.0, "{volumes:?}");
 }
 
 /// Live (live2 12-27): without keepTools opSplitPart takes its tool away and leaves every piece, whichever was made first,

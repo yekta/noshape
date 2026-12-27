@@ -4,6 +4,7 @@
 //! offline) and the build in the footer.
 
 use crate::os_menu::{OsMenu, OsMenuItem};
+use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::component::WindowExt as _;
 use gpui_kit::component::dialog::DialogClose;
 use gpui_kit::component::{Icon, h_flex};
@@ -53,28 +54,28 @@ pub fn open(window: &mut Window, cx: &mut App) {
                 div()
                     .relative()
                     .h(px(472.))
-                    .px(px(30.))
-                    .pt(px(37.))
-                    .text_size(px(14.))
-                    .line_height(px(22.))
+                    .px(noshape_ui::spaced(30.))
+                    .pt(noshape_ui::spaced(37.))
+                    .text_size(noshape_ui::text_step(14.))
+                    .line_height(noshape_ui::text_line(22.))
                     .text_color(rgb(0x131313))
                     .child(
-                        div().absolute().top(px(12.)).right(px(12.)).child(DialogClose::new().child(
-                            div().id("about-close").size(px(24.)).flex().items_center().justify_center().cursor_pointer().text_color(rgb(0x999999)).hover(|d| d.text_color(rgb(0x666666))).child(Icon::empty().data(crate::os_ui::GLYPH_MODAL_CLOSE).size(px(18.))),
+                        div().absolute().top(noshape_ui::spaced(12.)).right(noshape_ui::spaced(12.)).child(DialogClose::new().child(
+                            div().id("about-close").size(noshape_ui::item_height(24.)).flex().items_center().justify_center().cursor_pointer().text_color(noshape_ui::role::text_hint()).hover(|d| d.text_color(noshape_ui::role::text_secondary())).child(Icon::empty().data(crate::os_ui::GLYPH_MODAL_CLOSE).size(noshape_ui::glyph_step(18.))),
                         )),
                     )
                     .child(
                         h_flex()
                             .h(px(75.))
-                            .gap(px(14.))
+                            .gap(noshape_ui::spaced(14.))
                             .child(crate::assets::icon("noshape-logo", 64., cx))
-                            .child(div().text_size(px(44.)).line_height(px(52.)).text_color(rgb(0x3d4647)).child("Noshape")),
+                            .child(div().text_size(noshape_ui::text_step(44.)).line_height(noshape_ui::text_line(52.)).text_color(rgb(0x3d4647)).child("Noshape")),
                     )
-                    .child(div().mt(px(20.)).debug_selector(|| "about-copyright".into()).child(COPYRIGHT))
-                    .child(div().mt(px(20.)).max_w(px(740.)).child(OCCT_NOTICE))
+                    .child(div().mt(noshape_ui::spaced(20.)).debug_selector(|| "about-copyright".into()).child(COPYRIGHT))
+                    .child(div().mt(noshape_ui::spaced(20.)).max_w(px(740.)).child(OCCT_NOTICE))
                     .child(
                         div()
-                            .mt(px(20.))
+                            .mt(noshape_ui::spaced(20.))
                             .flex()
                             .flex_wrap()
                             .child(notices_link(rgb(0x0000ee).into()))
@@ -84,12 +85,11 @@ pub fn open(window: &mut Window, cx: &mut App) {
             .footer(
                 h_flex()
                     .w_full()
-                    .h(px(52.))
+                    .h(noshape_ui::text_line(52.))
                     .justify_center()
-                    .border_t_1()
-                    .border_color(noshape_ui::rule(rgb(0xdee2e6)))
-                    .text_size(px(14.))
-                    .text_color(rgb(0x666666))
+                    .map(|d| noshape_ui::line_above(d, noshape_ui::role::border_rule()))
+                    .text_size(noshape_ui::text_step(14.))
+                    .text_color(noshape_ui::role::text_secondary())
                     .debug_selector(|| "about-version".into())
                     .child(crate::build_label()),
             )

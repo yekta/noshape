@@ -5842,7 +5842,8 @@ fn ring_rims_round_and_notch_arcs_chamfer_as_live() {
 }
 
 /// c2-surf-workshop-knifehandle's Fillet 1: a 4.5 mm conic (rho 0.5) round on the rim where the lofted handle meets its
-/// cap, both free-form: the round's tool with its sides on those faces made OCCT's cut invalid (live 6 faces).
+/// cap, both free-form: the round's tool with its sides on those faces made OCCT's cut invalid. One clean round: this older
+/// handle's rim has no bump tighter than the ball (the document's own has two, its round 4 faces, 6 and 10 in all, as live's).
 #[test]
 fn a_conic_round_on_a_lofted_handles_rim_cuts_valid() {
     let brep = include_str!("data/knifehandle-handle.brep").to_string();
@@ -5871,7 +5872,8 @@ fn a_conic_round_on_a_lofted_handles_rim_cuts_valid() {
     let body = &r.context.bodies[0].shape;
     assert!(body.is_valid());
     assert_eq!(body.count(noshape_kernel::ShapeType::Solid), 1);
-    assert_eq!(body.faces().len(), 6);
+    assert_eq!(body.faces().len(), 3);
+    assert!(body.faces().iter().all(|f| f.area().unwrap() > 1e-4), "a sliver");
     let removed = (before - volume(&r, 0)) * 1e9;
     assert!(removed > 100.0 && removed < 200.0, "removed {removed} mm³ (live 166.9 from its handle)");
 }
@@ -6354,6 +6356,260 @@ fn a_round_along_a_tube_its_transition_and_a_free_form_wall_goes_round_the_nose(
     let added = volume(&r, 0) * 1e9 - before;
     // (The ball's reach is 360.04 mm³; the patches where the bell leaves the tube fill a little less.)
     assert!((357.0..360.1).contains(&added), "{added}");
+}
+
+/// A boss's foot 1 mm from a plate's side, R3 round it (live overedge-1227): with Allow edge overflow the side, carried on
+/// up in its own plane, trims the round.
+#[test]
+fn a_foots_round_past_a_plates_edge_is_trimmed_by_its_side() {
+    use noshape_kernel as k;
+    let plate = k::make_box_corners(DVec3::new(0.0, 0.0, -10.0) * 1e-3, DVec3::new(40.0, 40.0, 0.0) * 1e-3).unwrap();
+    let axis = k::Plane::new(DVec3::new(9.0, 20.0, 0.0) * 1e-3, DVec3::Z, DVec3::X);
+    let part = k::fuse(&plate, &k::make_cylinder(&axis, mm(8.0), mm(12.0), 2.0 * PI).unwrap()).unwrap().shape;
+    let brep = String::from_utf8(part.to_brep_bytes().unwrap()).unwrap();
+    let mut s = Studio::new();
+    s.add("importForeign", move |p| p.set("blobData", ParamValue::Text(brep)));
+    let r = s.ok();
+    let b = &r.context.bodies[0];
+    let foot = b.shape.edges().iter().position(|e| e.bounding_box(true).is_ok_and(|x| x.max.z.abs() < 1e-6 && x.min.z.abs() < 1e-6 && (x.max.x - x.min.x - mm(16.0)).abs() < 1e-5)).unwrap();
+    let pick = Reference::Edge((*b.edges[foot]).clone());
+    s.add("fillet", move |p| {
+        p.set("entities", ParamValue::Query(vec![pick]));
+        p.set("radius", expr("3 mm"));
+        p.set("allowEdgeOverflow", ParamValue::Bool(true));
+    });
+    let r = s.ok();
+    let shape = &r.context.bodies[0].shape;
+    assert!(shape.is_valid() && shape.open_edges().unwrap() == 0);
+    let v = shape.volume().unwrap() * 1e9;
+    assert!((v - 18515.2532).abs() < 0.1, "{v} mm3");
+    let at_side = |f: &k::Shape| f.bounding_box(true).is_ok_and(|x| x.max.x < 1e-6);
+    let sides: Vec<f64> = shape.faces().iter().filter(|f| at_side(f)).map(|f| f.area().unwrap() * 1e6).collect();
+    assert!(sides.len() == 1 && (sides[0] - 404.8248).abs() < 0.01, "{sides:?}");
+    assert_eq!((shape.faces().len(), shape.shown_topology().unwrap().edge_count()), (9, 17));
+}
+
+/// The same foot nearer its round's size from the side, the round only some um past the edge: no lip stands out of the
+/// plate's side (DIN 444's M36 eye bolt kept one of 4 um on a Mac, where the sliver wasn't cut off).
+#[test]
+fn a_foots_round_some_um_past_a_plates_edge_leaves_no_lip() {
+    use noshape_kernel as k;
+    let mut wrong = Vec::new();
+    for past in [0.5, 2.0, 4.0, 10.0, 50.0] {
+        let plate = k::make_box_corners(DVec3::new(0.0, 0.0, -10.0) * 1e-3, DVec3::new(40.0, 40.0, 0.0) * 1e-3).unwrap();
+        let axis = k::Plane::new(DVec3::new(11.0 - past * 1e-3, 20.0, 0.0) * 1e-3, DVec3::Z, DVec3::X);
+        let part = k::fuse(&plate, &k::make_cylinder(&axis, mm(8.0), mm(12.0), 2.0 * PI).unwrap()).unwrap().shape;
+        let brep = String::from_utf8(part.to_brep_bytes().unwrap()).unwrap();
+        let mut s = Studio::new();
+        s.add("importForeign", move |p| p.set("blobData", ParamValue::Text(brep)));
+        let r = s.ok();
+        let b = &r.context.bodies[0];
+        let foot = b.shape.edges().iter().position(|e| e.bounding_box(true).is_ok_and(|x| x.max.z.abs() < 1e-6 && x.min.z.abs() < 1e-6 && (x.max.x - x.min.x - mm(16.0)).abs() < 1e-5)).unwrap();
+        let pick = Reference::Edge((*b.edges[foot]).clone());
+        s.add("fillet", move |p| {
+            p.set("entities", ParamValue::Query(vec![pick]));
+            p.set("radius", expr("3 mm"));
+            p.set("allowEdgeOverflow", ParamValue::Bool(true));
+        });
+        let r = s.ok();
+        let shape = &r.context.bodies[0].shape;
+        let (lip, added) = (-shape.bounding_box(true).unwrap().min.x * 1e6, (shape.volume().unwrap() - part.volume().unwrap()) * 1e9);
+        // (The round's whole ring but for the sliver past the side: 105.2156 mm³.)
+        if !shape.is_valid() || shape.open_edges().unwrap() != 0 || lip > 0.3 || (added - 105.2156).abs() > 0.1 {
+            wrong.push(format!("{past} um past: valid {}, a lip of {lip:.3} um, {added:.4} mm³ added, {} faces", shape.is_valid(), shape.faces().len()));
+        }
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
+/// The whole top face of an L plate with a flush 45° gusset (live gusset-1227): the two foot rounds meet round the
+/// gusset's corner in a mitre, and the outline's rounds run over their ends in tori.
+#[test]
+fn two_foot_rounds_at_a_gussets_corner_meet_in_a_mitre_with_the_whole_face_picked() {
+    use noshape_kernel as k;
+    type Extruded = (&'static [(f64, f64)], &'static str, &'static str);
+    for (whole_face, faces, edges, volume) in [(false, 12, 30, 72758.2148), (true, 18, 43, 72597.3847)] {
+        let mut s = Studio::new();
+        let outlines: [Extruded; 2] = [
+            (&[(0.0, 0.0), (60.0, 0.0), (60.0, 10.0), (10.0, 10.0), (10.0, 50.0), (0.0, 50.0)], "70 mm", "NEW"),
+            (&[(10.0, 10.0), (40.0, 10.0), (10.0, 40.0)], "6 mm", "ADD"),
+        ];
+        for (outline, depth, op) in outlines {
+            let mut sk = noshape_sketch::Sketch::new();
+            polyline(&mut sk, outline, true);
+            let sid = s.sketch(Reference::Plane(DatumPlane::Right), sk);
+            let region = s.region(sid);
+            s.add("extrude", move |p| {
+                p.set("entities", q(region));
+                p.set("depth", expr(depth));
+                p.set("operationType", en(op));
+                p.set("defaultScope", ParamValue::Bool(true));
+            });
+        }
+        let r = s.ok();
+        let b = &r.context.bodies[0];
+        let near = |p: DVec3, at: [f64; 3]| (p - DVec3::from_array(at) * 1e-3).length() < 1e-6;
+        let picks: Vec<Reference> = if whole_face {
+            let level = |f: &k::Shape| f.bounding_box(true).is_ok_and(|x| (x.min.z - mm(10.0)).abs() < 1e-6 && (x.max.z - mm(10.0)).abs() < 1e-6);
+            b.shape.faces().iter().enumerate().filter(|(_, f)| level(f)).map(|(i, _)| Reference::Face((*b.faces[i]).clone())).collect()
+        } else {
+            let foot = |e: &k::Shape| e.bounding_box(true).is_ok_and(|x| near((x.min + x.max) * 0.5, [6.0, 25.0, 10.0]) || near((x.min + x.max) * 0.5, [3.0, 40.0, 10.0]));
+            b.shape.edges().iter().enumerate().filter(|(_, e)| foot(e)).map(|(i, _)| Reference::Edge((*b.edges[i]).clone())).collect()
+        };
+        assert_eq!(picks.len(), if whole_face { 1 } else { 2 });
+        s.add("fillet", move |p| {
+            p.set("entities", ParamValue::Query(picks));
+            p.set("radius", expr("3 mm"));
+        });
+        let r = s.ok();
+        let shape = &r.context.bodies[0].shape;
+        assert!(shape.is_valid() && shape.open_edges().unwrap() == 0);
+        let v = shape.volume().unwrap() * 1e9;
+        assert!((v - volume).abs() < 0.05, "whole face {whole_face}: {v} mm3");
+        assert_eq!((shape.faces().len(), shape.shown_topology().unwrap().edge_count()), (faces, edges), "whole face {whole_face}");
+    }
+}
+
+/// A pocket's long edge beside a 0.29 mm bevel, 1 mm round, its far end on a wall that leans over it: the round runs past
+/// the bevel, trimmed by the pocket's side, and on into the wall, not cut off square in a step before it.
+#[test]
+fn a_round_past_a_narrow_bevel_ends_on_the_leaning_wall_it_runs_into() {
+    use noshape_kernel as k;
+    let prism = |points: &[DVec3], by: DVec3| -> k::Shape {
+        let at = |i: usize| points[i % points.len()] * 1e-3;
+        let sides: Vec<k::Shape> = (0..points.len()).map(|i| k::make_line(at(i), at(i + 1)).unwrap()).collect();
+        k::extrude(&k::make_face_from_wire(&k::make_wire(&sides).unwrap(), true).unwrap(), by * 1e-3).unwrap().shape
+    };
+    let bevel = 1.0 - 0.5f64.sqrt();
+    let xz = [(-20.0, 0.0), (20.0, 0.0), (20.0, 10.0 - bevel), (20.0 - bevel, 10.0), (-20.0, 10.0)].map(|(x, z)| DVec3::new(x, -1.0, z));
+    let yz = [(-1.0, 0.0), (45.0, 0.0), (35.0, 10.0), (-1.0, 10.0)].map(|(y, z)| DVec3::new(-25.0, y, z));
+    let block = [(-30.0, -10.0), (30.0, -10.0), (30.0, 20.0), (-30.0, 20.0)].map(|(x, z)| DVec3::new(x, 0.0, z));
+    let pocket = k::common(&prism(&xz, DVec3::Y * 60.0), &prism(&yz, DVec3::X * 50.0)).unwrap().shape;
+    let part = k::cut(&prism(&block, DVec3::Y * 60.0), &pocket).unwrap().shape;
+    let (v0, n0) = (part.volume().unwrap(), part.faces().len());
+    let brep = String::from_utf8(part.to_brep_bytes().unwrap()).unwrap();
+    let mut s = Studio::new();
+    s.add("importForeign", move |p| p.set("blobData", ParamValue::Text(brep)));
+    let r = s.ok();
+    let b = &r.context.bodies[0];
+    let mid = DVec3::new(20.0 - bevel, 17.5, 10.0) * 1e-3;
+    let picks: Vec<Reference> = b.shape.edges().iter().enumerate().filter(|(_, e)| e.bounding_box(true).is_ok_and(|x| ((x.min + x.max) * 0.5 - mid).length() < 1e-6)).map(|(i, _)| Reference::Edge((*b.edges[i]).clone())).collect();
+    assert_eq!(picks.len(), 1);
+    s.add("fillet", move |p| {
+        p.set("entities", ParamValue::Query(picks));
+        p.set("radius", expr("1 mm"));
+    });
+    let r = s.ok();
+    let shape = &r.context.bodies[0].shape;
+    assert!(shape.is_valid());
+    // The pocket's corner outside the ball's circle, each point of it as long as the pocket is at its height.
+    let (n, left) = (20000, 20.0 - 0.5f64.sqrt());
+    let want: f64 = (0..n)
+        .map(|i| {
+            let (x, dx) = (left + (20.0 - left) * (i as f64 + 0.5) / n as f64, (20.0 - left) / n as f64);
+            let (top, arc) = (10.0f64.min(30.0 - bevel - x), 9.0 + (1.0 - (x - left).powi(2)).sqrt());
+            (top - arc) * (45.0 - (top + arc) / 2.0) * dx
+        })
+        .sum();
+    let got = (shape.volume().unwrap() - v0) * 1e9;
+    assert!((got - want).abs() < 1e-4, "{got} mm3, not {want}");
+    assert_eq!(shape.faces().len(), n0, "the bevel gone, a round in its place, no step");
+}
+
+/// Thirteen R3 dimples in a lofted body, their rims rounded together (live rims52-1227's part: all 52 in about a second).
+/// One rim the fast build declined (a ring starting beside its hole's seam, a tool running all round its hole, a rim
+/// left in two edges) sent every rim to OCCT, over the time limit. (FILLET-MANY-RIMS.)
+#[test]
+fn the_round_rims_of_many_dimples_in_a_lofted_face_build_together() {
+    use noshape_kernel as k;
+    let ring = |&(x, a, b): &(f64, f64, f64)| -> Vec<DVec3> {
+        let on = |v: f64, r: f64| r * v.abs().powf(2.0 / 2.4).copysign(v);
+        (0..80).map(|i| PI + 2.0 * PI * i as f64 / 80.0).map(|t| DVec3::new(x, on(t.cos(), a), on(t.sin(), b)) * 1e-3).collect()
+    };
+    let rings: Vec<Vec<DVec3>> = [(-70.0, 34.0, 22.0), (-25.0, 40.0, 27.0), (25.0, 39.0, 26.0), (70.0, 32.0, 20.0)].iter().map(ring).collect();
+    let starts: Vec<DVec3> = rings.iter().map(|r| r[0]).collect();
+    let wires: Vec<k::Shape> = rings.iter().map(|r| k::make_wire(&[k::make_interpolated_spline(r, &[], true).unwrap()]).unwrap()).collect();
+    let mut part = k::loft_tool(&wires, false, &starts, true).unwrap().shape;
+    let dimples = (0..12).map(|i| (-54.0 + 9.0 * (i / 4) as f64, -13.5 + 9.0 * (i % 4) as f64)).chain([(9.0, -4.5)]);
+    for (x, y) in dimples {
+        let axis = k::Plane::new(DVec3::new(x, y, 17.0) * 1e-3, DVec3::Z, DVec3::NEG_X);
+        part = k::cut(&part, &k::make_cylinder(&axis, mm(3.0), mm(23.0), 2.0 * PI).unwrap()).unwrap().shape;
+    }
+    let part = k::unify_same_domain(&part).unwrap().shape;
+    let (v0, n0) = (part.volume().unwrap(), part.faces().len());
+    let brep = String::from_utf8(part.to_brep_bytes().unwrap()).unwrap();
+    let mut s = Studio::new();
+    s.add("importForeign", move |p| p.set("blobData", ParamValue::Text(brep)));
+    let r = s.ok();
+    let b = &r.context.bodies[0];
+    let (edges, ef) = (b.shape.edges(), b.shape.edge_faces().unwrap());
+    let rim = |i: usize| ef[i].len() == 2 && edges[i].bounding_box(true).is_ok_and(|x| x.min.z > mm(17.5) && x.max.x - x.min.x < mm(6.5) && x.max.y - x.min.y < mm(6.5));
+    let picks: Vec<Reference> = (0..edges.len()).filter(|&i| rim(i)).map(|i| Reference::Edge((*b.edges[i]).clone())).collect();
+    assert!(picks.len() >= 13, "{}", picks.len());
+    s.add("fillet", move |p| {
+        p.set("entities", ParamValue::Query(picks));
+        p.set("radius", expr("0.7 mm"));
+    });
+    let r = s.ok();
+    let shape = &r.context.bodies[0].shape;
+    assert!(shape.is_valid() && shape.open_edges().unwrap() == 0);
+    assert_eq!(shape.faces().len(), n0 + 13);
+    // (Live's 52 take 117.696 mm³, 2.26 each.)
+    let each = (v0 - shape.volume().unwrap()) * 1e9 / 13.0;
+    assert!((2.0..2.6).contains(&each), "{each} mm3 a rim");
+}
+
+/// A lofted body cut level at z 17.4 and a lofted post out of its side, whose foot comes to 1.5 mm from the cut's sharp
+/// edge (live overedge-1227, the free-form part): with Allow edge overflow the cut's plane, carried on, trims the round;
+/// without it the plane stays and the round rolls over its edge. (FILLET-R3-REFUSED-SINCE-113.)
+#[test]
+fn a_lofted_posts_round_past_a_sharp_edge_is_trimmed_by_the_face_there() {
+    use noshape_kernel as k;
+    // A closed outline |x/a|^n + |y/b|^n = 1 from angle `from` on.
+    let outline = |a: f64, b: f64, n: f64, count: usize, from: f64| -> Vec<DVec2> {
+        let on = |v: f64, r: f64| r * v.abs().powf(2.0 / n).copysign(v);
+        (0..count).map(|i| from + 2.0 * PI * i as f64 / count as f64).map(|t| DVec2::new(on(t.cos(), a), on(t.sin(), b))).collect()
+    };
+    let loft = |rings: Vec<Vec<DVec3>>| {
+        let starts: Vec<DVec3> = rings.iter().map(|r| r[0]).collect();
+        let wires: Vec<k::Shape> = rings.iter().map(|r| k::make_wire(&[k::make_interpolated_spline(r, &[], true).unwrap()]).unwrap()).collect();
+        k::loft_tool(&wires, false, &starts, true).unwrap().shape
+    };
+    let body = loft([(-30.0, 34.0, 26.0), (-10.0, 40.0, 30.0), (12.0, 38.0, 31.0), (32.0, 30.0, 24.0)].iter().map(|&(z, a, b)| outline(a, b, 2.4, 16, PI).iter().map(|p| p.extend(z) * 1e-3).collect()).collect());
+    let above = k::make_box_corners(DVec3::new(-80.0, -80.0, 17.4) * 1e-3, DVec3::new(80.0, 80.0, 77.4) * 1e-3).unwrap();
+    let body = k::cut(&body, &above).unwrap().shape;
+    let post = loft([(20.0, 14.4, 12.6), (38.0, 15.3, 13.05), (50.0, 17.1, 14.4), (60.0, 18.0, 14.4)].iter().map(|&(x, a, b)| outline(a, b, 20.0, 80, 0.0).iter().map(|p| DVec3::new(x, p.x + 2.0, p.y + 2.0 + 0.12 * (x - 20.0)) * 1e-3).collect()).collect());
+    let part = k::fuse(&body, &post).unwrap().shape;
+    assert!(part.is_valid() && part.faces().len() == 5, "{}", part.faces().len());
+    let flat = |f: &k::Shape| f.bounding_box(true).is_ok_and(|x| x.min.z > mm(17.399));
+    let cut = |s: &k::Shape| s.faces().iter().filter(|f| flat(f)).map(|f| f.area().unwrap() * 1e6).sum::<f64>();
+    let before = cut(&part);
+    let brep = String::from_utf8(part.to_brep_bytes().unwrap()).unwrap();
+    // (Live's, in mm²: what the cut gains on its 3606.4196, and the round. At 3 mm a strip of 0.2 mm² may stay by itself.)
+    for (radius, gain, round, most) in [("3 mm", 32.8338, 367.4551, 7), ("2 mm", 11.3206, 259.5120, 6)] {
+        let brep = brep.clone();
+        let mut s = Studio::new();
+        s.add("importForeign", move |p| p.set("blobData", ParamValue::Text(brep)));
+        let r = s.ok();
+        let b = &r.context.bodies[0];
+        // The post's foot: neither on the post's end nor on the body's.
+        let at_an_end = |e: &k::Shape| e.bounding_box(true).is_ok_and(|x| x.min.x > mm(59.0) || x.max.z < mm(-29.0) || x.min.z > mm(17.3));
+        let (edges, ef) = (b.shape.edges(), b.shape.edge_faces().unwrap());
+        let picks: Vec<Reference> = (0..edges.len()).filter(|&i| !at_an_end(&edges[i]) && ef[i].len() == 2).map(|i| Reference::Edge((*b.edges[i]).clone())).collect();
+        assert_eq!(picks.len(), 1);
+        s.add("fillet", move |p| {
+            p.set("entities", ParamValue::Query(picks));
+            p.set("radius", expr(radius));
+        });
+        let r = s.ok();
+        let shape = &r.context.bodies[0].shape;
+        assert!(shape.is_valid() && shape.open_edges().unwrap() == 0);
+        let gained = cut(shape) - before;
+        assert!((gained - gain).abs() < 0.03 * gain, "{radius}: the cut gained {gained} mm2, live {gain}");
+        let areas: Vec<f64> = shape.faces().iter().map(|f| f.area().unwrap() * 1e6).collect();
+        assert!(areas.iter().any(|a| (a - round).abs() < 0.01 * round), "{radius}: {areas:?}, live's round {round}");
+        assert!((6..=most).contains(&areas.len()), "{radius}: {} faces", areas.len());
+    }
 }
 
 /// The round of a Ø12 shaft into a Ø24 ball with flats 14 apart (as live's DIN 444 eye bolts): its R3 ball touches the

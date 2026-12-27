@@ -1,13 +1,13 @@
 use crate::{Button, Glyph, apart_across, apart_down, field, floating, glyph, layers, line, medium, paint, shadow, t};
 use gpui_kit::component::button::{ButtonCustomVariant, ButtonVariants as _};
 use gpui_kit::prelude::FluentBuilder as _;
-use gpui_kit::{AnyElement, BoxShadow, Div, ElementId, FontWeight, Hsla, InteractiveElement as _, IntoElement, ParentElement as _, Pixels, Point, Stateful, StatefulInteractiveElement as _, Styled, div, point, px, relative};
+use gpui_kit::{AbsoluteLength, AnyElement, BoxShadow, DefiniteLength, Div, ElementId, FontWeight, Hsla, InteractiveElement as _, IntoElement, Length, ParentElement as _, Pixels, Point, Stateful, StatefulInteractiveElement as _, Styled, div, point, px, relative};
 use noshape_theme::{Color, FieldLabel, FieldStyle, MarkStyle, TabStyle};
 
 /// A feature dialog's frame.
 pub fn form(frame: Stateful<Div>) -> Stateful<Div> {
     let t = t();
-    frame.max_h(px(t.form.max_height)).rounded(px(t.form.radius)).bg(paint(t.form.fill)).text_color(paint(t.text.primary)).shadow(layers(&t.form.shadow))
+    frame.max_h(px(t.form.max_height)).min_h_0().rounded(px(t.form.radius)).bg(paint(t.form.fill)).text_color(paint(t.text.primary)).shadow(layers(&t.form.shadow))
 }
 
 /// The corners and shadow of a dialog that lays itself out.
@@ -263,6 +263,27 @@ pub fn form_place() -> Point<Pixels> {
 pub fn form_placed<E: Styled>(frame: E, left: f32, top: f32) -> E {
     let at = if floating() { form_place() } else { point(px(left), px(top)) };
     frame.absolute().left(at.x).top(at.y)
+}
+
+/// The dialogs of an area that reaches behind the tab bar: `dialog` at `left` and `top`, no taller than the room above
+/// the tabs wherever it was dragged; its settings scroll. Its parent is a [`form_layer`].
+pub fn form_held(dialog: Div, left: Pixels, top: Pixels) -> Div {
+    if !floating() {
+        return dialog.absolute().left(left).top(top);
+    }
+    let first = form_place().y;
+    let room = div().absolute().left_0().top(first).bottom(form_end()).w_0();
+    room.child(dialog.absolute().left(left).top(top - first).flex().flex_col().max_h_full())
+}
+
+/// Holds the [`form_held`] dialogs of an area: as tall as it, with no width, so nothing covers the graphics.
+pub fn form_layer() -> Div {
+    div().absolute().top_0().bottom_0().left_0().w_0()
+}
+
+/// How far above the bottom of the area a dialog ends: the tab bar's room where it stands over the area.
+pub fn form_end() -> Pixels {
+    px(if floating() { t().shell.tabs } else { 0. })
 }
 
 /// The left edge of a panel beside the feature dialog, `own` where that dialog is 220 px wide at the area's left.
@@ -591,6 +612,20 @@ pub fn field_inside<E: Styled>(content: E) -> E {
 /// The room an [`input_box`] leaves beside a [`field_inside`], `own` in Classic.
 pub fn outside_field(own: f32) -> Pixels {
     px(if floating() { 0. } else { own })
+}
+
+/// A button that shows a chosen value, before its [`input_box`]: the value starts where a dropdown's does. One no wider
+/// than a sign keeps the box's own room.
+pub fn choice_value<E: Styled>(mut button: E) -> E {
+    let t = t();
+    let narrow = match button.style().size.width {
+        Some(Length::Definite(DefiniteLength::Absolute(AbsoluteLength::Pixels(width)))) => width < px(96.),
+        _ => false,
+    };
+    if !floating() || narrow {
+        return button;
+    }
+    button.pl(px(t.select.left - t.size.border)).pr(px(t.select.right - t.size.border))
 }
 
 /// An [`input_box`] in a row of them: all as high, with text of one size.

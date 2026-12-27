@@ -13,7 +13,7 @@ use parking_lot::{ReentrantMutex, RwLock};
 use std::cell::RefCell;
 use std::collections::HashMap;
 use std::sync::{Arc, LazyLock};
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
 #[path = "interp_closure.rs"]
 pub(crate) mod closure;
@@ -77,6 +77,13 @@ pub struct Notice {
     pub pos: Pos,
     pub trace: Vec<TraceFrame>,
 }
+
+/// How many steps a run takes between two looks at whether to stop.
+const CHECK_EVERY: u64 = 0x4000;
+/// What calling a function counts, in steps (its arguments' types, its preconditions and its frame).
+const CALL_STEPS: u64 = 40;
+/// How much joined text counts one step.
+const BYTES_PER_STEP: u64 = 256;
 
 // ---------------------------------------------------------------- natives
 
@@ -226,9 +233,17 @@ pub struct Interp {
     pub pos: Pos,
     steps: u64,
     deadline: Option<Instant>,
+    /// The process's CPU time the deadline waits for too ([`Interp::set_time_limit`]).
+    pub(crate) cpu_deadline: Option<Duration>,
+    /// The step at which a tick next looks whether to stop.
+    check_at: u64,
+    /// The steps a run may take in all ([`Interp::set_work_limit`]).
+    work_limit: u64,
     /// The regeneration's cancel (a newer edit made it stale, or the user's cancel): checked with the deadline.
     cancel: Option<Box<dyn Fn() -> bool + Send>>,
     silent: u32,
+    /// How many `try`s outside the std are running.
+    tried: u32,
     pub notices: Vec<Notice>,
     /// `print` / `println` output.
     pub output: String,
@@ -371,8 +386,12 @@ impl Interp {
             pos: Pos::default(),
             steps: 0,
             deadline: None,
+            cpu_deadline: None,
+            check_at: CHECK_EVERY,
+            work_limit: u64::MAX,
             cancel: None,
             silent: 0,
+            tried: 0,
             notices: Vec::new(),
             output: String::new(),
             host: None,
@@ -392,6 +411,45 @@ impl Interp {
     /// Abort evaluation with an error after `deadline`.
     pub fn set_deadline(&mut self, deadline: Option<Instant>) {
         self.deadline = deadline;
+        self.cpu_deadline = None;
+    }
+
+    /// Abort evaluation with the deadline's error once `limit` has passed and the process has worked that long
+    /// too: a busy machine, where a run waits more than it works, doesn't fail a run that is only slow there.
+    pub fn set_time_limit(&mut self, limit: Duration) {
+        self.deadline = Some(Instant::now() + limit);
+        self.cpu_deadline = crate::clock::process_cpu_time().map(|t| t + limit);
+    }
+
+    fn timed_out(&self) -> bool {
+        self.deadline.is_some_and(|d| Instant::now() > d)
+            && self.cpu_deadline.is_none_or(|d| crate::clock::process_cpu_time().is_none_or(|t| t > d))
+    }
+
+    /// Abort evaluation with the deadline's error after `steps` steps: a limit that falls at the same place on every
+    /// machine, however busy it is. A step is a statement, a call or an expression node; natives add theirs with
+    /// [`Interp::spend`].
+    pub fn set_work_limit(&mut self, steps: u64) {
+        self.work_limit = steps;
+    }
+
+    /// The steps taken so far.
+    pub fn steps(&self) -> u64 {
+        self.steps
+    }
+
+    /// Count a native's work as `steps` steps.
+    pub fn spend(&mut self, steps: u64) {
+        self.steps += steps;
+    }
+
+    fn within_work_limit(&mut self) -> R<()> {
+        if self.steps <= self.work_limit {
+            return Ok(());
+        }
+        self.work_limit = u64::MAX;
+        self.stopped.get_or_insert_default();
+        Err(self.error("Regeneration timed out"))
     }
 
     /// Abort evaluation ("Regeneration cancelled") once `cancel` says so: looked at as often as the deadline
@@ -406,6 +464,11 @@ impl Interp {
         if r.is_err() && self.stopped.is_none() && self.cancel.as_ref().is_some_and(|c| c()) {
             self.stopped = Some(Vec::new());
         }
+    }
+
+    /// Whether an error raised now is caught by the feature's own code (the std's trys pass it on).
+    pub fn caught(&self) -> bool {
+        self.tried > 0
     }
 
     fn cancelled(&mut self) -> R<()> {
@@ -524,9 +587,7 @@ impl Interp {
     /// detection over many faces, qa MIRROR-HANG-402).
     pub fn check_deadline(&mut self) -> R<()> {
         self.cancelled()?;
-        if let Some(d) = self.deadline
-            && Instant::now() > d
-        {
+        if self.timed_out() {
             self.deadline = None;
             self.stopped.get_or_insert_default();
             return Err(self.error("Regeneration timed out"));
@@ -536,13 +597,13 @@ impl Interp {
 
     fn tick(&mut self) -> R<()> {
         self.steps += 1;
-        if self.steps & 0x3FFF == 0 {
-            self.cancelled()?;
+        if self.steps < self.check_at {
+            return Ok(());
         }
-        if self.steps & 0xFFFF == 0
-            && let Some(d) = self.deadline
-            && Instant::now() > d
-        {
+        self.check_at = self.steps + CHECK_EVERY;
+        self.cancelled()?;
+        self.within_work_limit()?;
+        if self.timed_out() {
             self.deadline = None;
             self.stopped.get_or_insert_default();
             return Err(self.error("Regeneration timed out"));
@@ -637,6 +698,7 @@ impl Interp {
 
     /// Call the best overload of `set` for the arguments on the stack from `base`.
     fn call_set_at(&mut self, set: &Arc<OverloadSet>, base: usize) -> R<Value> {
+        self.spend(CALL_STEPS);
         // (A std function answered from the cache's own entry: no copy of its declaration.)
         self.check_generation();
         if let Some((sig, n)) = signature(&self.stack[base..])
@@ -1323,7 +1385,10 @@ impl Interp {
                 let depth = self.frames.len();
                 let base = self.base;
                 let (module, version) = (self.module.clone(), self.module_version);
+                let own = u32::from(!self.module.starts_with("onshape/std/"));
+                self.tried += own;
                 let r = self.exec_block(body);
+                self.tried -= own;
                 if *silent {
                     self.silent -= 1;
                 }
@@ -1595,7 +1660,10 @@ impl Interp {
                 }
                 let depth = self.frames.len();
                 let (base, module, version) = (self.base, self.module.clone(), self.module_version);
+                let own = u32::from(!self.module.starts_with("onshape/std/"));
+                self.tried += own;
                 let r = self.eval_in(x);
+                self.tried -= own;
                 if *silent {
                     self.silent -= 1;
                 }
@@ -1824,6 +1892,7 @@ impl Interp {
             BinOp::Cat => {
                 let mut s = to_display(&a);
                 s.push_str(&to_display(&b));
+                self.spend(s.len() as u64 / BYTES_PER_STEP);
                 return Ok(Value::str(s));
             }
             _ => {}

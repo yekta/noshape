@@ -442,9 +442,9 @@ impl DrawingEditor {
         let h = help(tip)?;
         let name = tip.split(" (").next().unwrap_or(tip);
         let border = gpui_kit::rgb(0xc9cccf);
-        let title = div().h(noshape_ui::md(25.)).px(px(8.)).flex().items_center().bg(gpui_kit::rgb(0xcfdbe5)).border_b_1().border_color(noshape_ui::rule(gpui_kit::rgb(0xebebeb))).font_weight(noshape_ui::bold()).map(noshape_ui::help_name).child(name);
-        let steps = h.steps.iter().enumerate().map(|(i, s)| h_flex().w_full().items_start().child(div().w(px(24.)).flex_none().flex().justify_end().pr(px(4.)).child(format!("{}.", i + 1))).child(div().flex_1().min_w_0().whitespace_normal().child(*s)));
-        let body = v_flex().w_full().px(px(8.)).py(px(6.)).line_height(px(17.)).whitespace_normal().when(!h.intro.is_empty(), |d| d.child(h.intro)).children(steps);
+        let title = div().h(noshape_ui::md(25.)).px(noshape_ui::spaced(8.)).flex().items_center().bg(noshape_ui::head_fill(noshape_ui::role::surface_switched())).map(|d| noshape_ui::line_below(d, gpui_kit::rgb(0xebebeb))).font_weight(noshape_ui::bold()).map(noshape_ui::help_name).child(name);
+        let steps = h.steps.iter().enumerate().map(|(i, s)| h_flex().w_full().items_start().child(div().w(noshape_ui::length::slot_md()).flex_none().flex().justify_end().pr(noshape_ui::spaced(4.)).child(format!("{}.", i + 1))).child(div().flex_1().min_w_0().whitespace_normal().child(*s)));
+        let body = v_flex().w_full().px(noshape_ui::spaced(8.)).py(noshape_ui::spaced(6.)).line_height(noshape_ui::text_line(17.)).whitespace_normal().when(!h.intro.is_empty(), |d| d.child(h.intro)).children(steps);
         Some(
             div()
                 .absolute()
@@ -452,15 +452,15 @@ impl DrawingEditor {
                 .left_0()
                 .w(px(WIDTH))
                 .debug_selector(|| "tool-help".into())
-                .bg(gpui_kit::rgb(0xffffff))
+                .bg(noshape_ui::role::surface_panel())
                 .border_1()
                 .border_color(border)
                 .rounded(px(noshape_ui::t().radius.popup))
                 .overflow_hidden()
-                .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(5.)), blur_radius: px(10.), spread_radius: px(0.), inset: false }])
+                .shadow(noshape_ui::dialog_shadow(5., 10., 0.2))
                 .map(noshape_ui::page_card)
-                .text_size(px(12.))
-                .text_color(gpui_kit::rgb(0x333333))
+                .text_size(noshape_ui::text_step(12.))
+                .text_color(noshape_ui::role::text_primary())
                 .child(title)
                 .child(body)
                 .into_any_element(),

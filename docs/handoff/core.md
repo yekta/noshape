@@ -1,15 +1,39 @@
 # core: state
 
-(12-27 09:24; written by core)
+(12-27 14:16; written by core)
 
 ## Now (logs in /root/core-scratch/p47, units core-<name>; a waiter: wait.sh <unit> <log>)
 On main: session fix, rail fix, parity lists, ue470's fillet dcbed055, the swallowed chamfer a4a1a50a.
-- **12-27 09:23, newest: where it stands.** Goggles fillet (core-r3, core-r3-land): the checks so far are clean (p8 plays, picks parts 0 to 2 but the
-  shell picks never tried, shapes 0 of 3702 differ, no status changes in the times). The times found one slow document, c2-impeller-loft's Fillet
-  Ansaugflansch zum Gehaeuse, 0.47 to 1.4 s: the new look for a fuse that gave the part back (blend_section.rs, FILLET-OK-UNCHANGED) measured
-  the whole part twice a fuse. Fixed in the worktree, NOT committed or built yet: `left_sharp` is asked first, the volume only when the edge is
-  still there. ymini builds it as r3b/g: .p10.sh (q10t.log: build, times in turns, tests, plays), then unit core-qa3 runs .p11.sh (q11.log:
-  shapes f against g, parity, all times; "G DONE" in qa3.log). Queue by 14:00 when q10t, q11, q2-3, q2-4, q3, q7 are clean: amend the commit.
+- **12-27 14:16, newest (this counts over everything below): one branch for three tickets, parked/core-count = 6095acf788 on main 870365061a (worktree core-r3).**
+  - The eye bolt and the round past an edge are on main: 3165cf73b1, 870365061a. All 4,900 picks replayed with them: nothing lost but crash957's chance pick, nothing fell back.
+  - Commits: (1, 2) every bound counts all threads; (3) FILLET-FAILS-SLOWER-VALVE: boxes first in foot_overflow_blend and sharp_edges_in_reach, not measured yet, with timers (lap lines); (4) FILLET-MANY-RIMS; (5) limits ThirdUnpicked 200k, ThirdUnpickedSquare 125k, ROLL_OFF_WORK 20k. TAKE OUT before landing: every line marked MEASURING (blend_section.rs ToolsBound::new and Drop, the lap lines; detail.rs "work: came"). Squash to two commits: work + valve, then rims.
+  - Largest tries that built, whole counts, first 1,056 picks: ThirdUnpickedSquare 40.5k, ROLL_OFF 6.5k; crash957 65k at ThirdUnpicked. ROLLED_OFF_WORK and PAST_END_DEFEATURE_WORK (39.6k of 150k) are undecided: read p47/w2-1..4.log and d1.log (units core-w3b on ymini2, core-w3a3 on ymini; python3 tries.py <w/t dir> on the Mac gives the same table while it runs).
+  - Units core-cb (vibe2, CLI with timers, copied to p47/cli-lap) and core-t1 (.t1.sh there: rims test 60 times, because it failed once with picks.len() not 2; fillet, foot, slab and assembly tests; p47/t1.log "T1 DONE"). g++-13 runs on this machine: /root/core-scratch/g13/g.sh <worktree> <files>; all five files rc 0, once more after the last change.
+  - Valve pick here: p47/pick.py 2 c2-valve-config faces -0.1422,47.1775,4.1817 3 0 <cli>...; wanted: at most 0.3 s over v0.4.118 (ymini 0.92 s, now 2.33), the goggles still 65,913.0904 mm3.
+  - Lead's conditions: crash957 48 of 48 Ok on 1, 2, 3 and 8 threads; the 115 picks of p47/turns.json (over the bar in one run, or not measured) in turns against v0.4.118 on one Mac with p47/turns.py, plus qa's two (the valve at 3 mm, c2-surfaces-lofts-projected (14.2936, 2.1725, 12.5)); the five not measured first. Tell the lead and qa only about picks that are lost or slower.
+  - Then: all picks, times, shapes, parity, assembly tests, bool's gate (boolean.cpp, shell.cpp), tickets, land. The separate picks of the rims build are dropped: one full run with the joined build. After that SOLID-CROSSING-ITSELF-VALID (parked/core-enclose). Leave spark to qa.
+- **12-27 13:00: where it stood.**
+  - **FILLET-WORK-COUNTED-BY-CHANCE (P1, in work, the most important for the next release): branch core-work = origin/parked/core-work (worktree core-rimseam, on top of the rims commit).** Every work bound now counts the pool's threads too (noshape_pool_capture always passes t_work; g++-13 clean). Test a_rounds_work_is_the_same_on_one_thread_and_on_eight (features_a.rs), not run yet. TO REMOVE before landing: the lines marked MEASURING (NOSHAPE_TRY_X lifts the tries' limits, "work: came").
+  - The bounds, what each stops, the most a good one is known to take (counted on the calling thread only unless it says whole), the proposal until the whole counts are in:
+    - ThirdUnpicked 20k (detail.rs, stands in for OCCT's error): 10k; crash957 63.5k whole. At least 3 times the largest that comes out.
+    - ThirdUnpickedSquare 80k (before OCCT): 39k. The same rule.
+    - ROLL_OFF_WORK 15k: 3.6k. The same rule.
+    - ROLLED_OFF_WORK 40k (blend_section.rs): 11.6k, once over 15k; an error there comes only after 5.8 M. The same rule.
+    - FILLET_WORK 50k (OCCT's fillet): 5.4k; a runaway one passes 203k. Stays unless the walk shows more than 17k.
+    - PAST_END_DEFEATURE_WORK 150k: 2.7k in the blend corpus, 39.6k on crash957. Probably has to grow.
+    - DEFEATURE_WORK 300k (serial, counted whole already): 274k is the known largest, 1.55 M the known runaway. Close, so watch it.
+    - DRAFT_WORK 20k: 152. SELF_INTER_WORK 200k: 33k. OFFSET_WORK 200k: not known. SECTION_WORK 500k (serial): 37k. HLR 1 M: 409k. SLAB_WORK 4.5 M: 1.5 M. SHEET_WORK 8 M: 2.3 M whole. All stay unless the counts say otherwise.
+  - Measuring: p47/w1.log (ymini2: build w, the thread test, the fillet tests with the limits x50, the kernel tests on 1 and 8 threads with every bound's counts compared), p47/w2-0..4.log (all fillet picks x50, the largest try that came out per limit), p47/d1.log (ymini: every saved document on 1 and 8 threads, counts compared, largest per bound). The kernel's T2 test a_96_slab_fuzz_shell_stays_well_inside_the_slab_work_bound expects at most 1,656,000 steps: run it by hand, whole counts may be higher.
+  - Then: limits and their comments, all picks and times against main (bar 20 % or 0.1 s), parity, shapes, bool's gate (boolean.cpp, shell.cpp), land.
+  - Units: core-w3b (ymini2: w1, picks 0 to 2, rims picks 0 and 1, then loft and STEP, p47/q10.log), core-w3a2 (ymini, from 14:35: d1, picks 3 and 4, rims picks 2 to 4).
+  - **FILLET-MANY-RIMS (P1):** build n's checks are clean (model tests, the 52 rims, shapes, parity, times); left: fillet picks (p47/n1-0..4.log), scan3.py with n, rebase once 7eab2b93 is on main, g13e, ticket. Queue only when the lead says the release branch is cut (about 15:15).
+  - Queued to land: 7eab2b93 (core-r3); all 4,992 fillet picks clean. SOLID-CROSSING-ITSELF-VALID: parked/core-enclose compiles with g++-13; left: a build, a synthetic test, the walk over documents with Enclose, bool's gate.
+
+
+
+
+
+
 - FILLET-VARIABLE-CLOSED-LOOP: cause found. Where the round (9.5) is larger than the corner (R), OCCT fills the corner with a sagging patch.
   `exact_vertex_blends` (cpp/vertex_blend.cpp) puts in Onshape's face, a ball of the corner's radius rolling between the two rounds, but
   only between two cylinders of one radius (`corner_of`); a variable round's face is free-form, so the patch stays (constant 9.5 is right:

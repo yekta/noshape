@@ -2712,6 +2712,9 @@ pub fn assemble_sheet(drawing: &Drawing, si: usize, views: &HashMap<ViewId, Arc<
                     let (s0, s1) = (pt(o0), pt(o1));
                     let pts = break_line_points(s0, s1, nrm, style);
                     g.lines.push(Polyline2 { points: pts, style: LineStyle::Thin, closed: false, pick });
+                    if !br.inherited {
+                        g.grips.push(super::sheet::Grip { pick, pos: [(s0[0] + s1[0]) / 2.0, (s0[1] + s1[1]) / 2.0], kind: super::sheet::GripKind::End });
+                    }
                 }
             }
             // Drawing properties › Views › Break views › Break lines.

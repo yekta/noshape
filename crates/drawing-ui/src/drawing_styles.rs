@@ -59,7 +59,7 @@ impl DrawingEditor {
         }
         let input = self.styles_gap[k].as_ref().map(|g| g.1.clone());
         let step = if self.drawing.units_mm { 0.25 } else { 0.254 };
-        let ink = gpui_kit::rgb(0x333333);
+        let ink = noshape_ui::role::text_primary();
         let stepper = |id: (&'static str, usize), glyph: &'static str, d: f64, cx: &mut Context<Self>| {
             div().id(id).h(px(11.)).w(px(14.)).flex().items_center().justify_center().cursor_pointer().text_size(px(8.)).text_color(ink).child(glyph).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                 let next = (value_mm + d).max(0.0);
@@ -68,10 +68,10 @@ impl DrawingEditor {
             }))
         };
         h_flex()
-            .w(px(200.))
-            .h(px(26.))
+            .w(noshape_ui::text_width(200.))
+            .h(noshape_ui::item_height(26.))
             .border_b_1()
-            .border_color(gpui_kit::rgb(0xdddddd))
+            .border_color(noshape_ui::role::border_divider())
             .map(noshape_ui::input_box)
             .children(input.map(|g| crate::ui_script::mark(div(), move || format!("field:{}", ["Text gap", "Geometry gap", "Extension past line"][k.min(2)])).flex_1().child(Input::new(&g).appearance(false).small())))
             .child(v_flex().child(stepper(("st-up", k), "▲", step, cx)).child(stepper(("st-down", k), "▼", -step, cx)))
@@ -109,7 +109,7 @@ impl DrawingEditor {
         let ed = cx.entity();
         let select = |id: &'static str, label: String, icons: bool, items: Vec<(String, bool, HatchEdit, Option<String>)>| -> AnyElement {
             let ed = ed.clone();
-            Button::new(id).label(label).ghost().small().w(px(160.)).dropdown_caret(true).border_b_1().border_color(gpui_kit::rgb(0xdddddd)).rounded(px(0.)).map(noshape_ui::input_box).os_dropdown_menu(SharedString::from(format!("{id}-dd")), true, move |mut m, _, _| {
+            Button::new(id).label(label).ghost().small().w(noshape_ui::text_width(160.)).dropdown_caret(true).border_b_1().border_color(noshape_ui::role::border_divider()).rounded_none().map(noshape_ui::choice_value).map(noshape_ui::input_box).os_dropdown_menu(SharedString::from(format!("{id}-dd")), true, move |mut m, _, _| {
                 if icons {
                     m = m.select_list(160.);
                 }
@@ -125,7 +125,7 @@ impl DrawingEditor {
             })
             .into_any_element()
         };
-        let row = |label: &'static str, body: AnyElement| h_flex().h(noshape_ui::md(33.)).px(px(12.)).child(div().flex_1().text_size(px(13.33)).text_color(pal.text_muted).child(label)).child(body).into_any_element();
+        let row = |label: &'static str, body: AnyElement| h_flex().h(noshape_ui::md(33.)).px(noshape_ui::spaced(12.)).child(div().flex_1().text_size(noshape_ui::text_step(13.33)).text_color(pal.text_muted).child(label)).child(body).into_any_element();
         let groups: Vec<(String, bool, HatchEdit, Option<String>)> = GROUPS
             .iter()
             .enumerate()
@@ -205,7 +205,7 @@ impl DrawingEditor {
         let cur = self.current_sheet().sketch.style(noshape_sketch::EntityId(first));
         let select = |id: &'static str, label: String, items: Vec<(String, bool, SkEdit)>| -> AnyElement {
             let ed = ed.clone();
-            Button::new(id).label(label).ghost().small().w(px(160.)).dropdown_caret(true).border_b_1().border_color(gpui_kit::rgb(0xdddddd)).rounded(px(0.)).map(noshape_ui::input_box).os_dropdown_menu(SharedString::from(format!("{id}-dd")), true, move |mut m, _, _| {
+            Button::new(id).label(label).ghost().small().w(noshape_ui::text_width(160.)).dropdown_caret(true).border_b_1().border_color(noshape_ui::role::border_divider()).rounded_none().map(noshape_ui::choice_value).map(noshape_ui::input_box).os_dropdown_menu(SharedString::from(format!("{id}-dd")), true, move |mut m, _, _| {
                 for (l, on, f) in &items {
                     let (e, f) = (ed.clone(), f.clone());
                     m = m.item(crate::os_menu::OsMenuItem::new(l.clone()).checked(*on).on_click(move |_, _, cx| e.update(cx, |t, cx| t.edit_sketch_styles(f.clone(), cx))));
@@ -214,7 +214,7 @@ impl DrawingEditor {
             })
             .into_any_element()
         };
-        let row = |label: &'static str, body: AnyElement| h_flex().h(noshape_ui::md(33.)).px(px(12.)).child(div().flex_1().text_size(px(13.33)).text_color(pal.text_muted).child(label)).child(body).into_any_element();
+        let row = |label: &'static str, body: AnyElement| h_flex().h(noshape_ui::md(33.)).px(noshape_ui::spaced(12.)).child(div().flex_1().text_size(noshape_ui::text_step(13.33)).text_color(pal.text_muted).child(label)).child(body).into_any_element();
         let lines: Vec<(String, bool, SkEdit)> = SketchLine::ALL.iter().map(|&l| (l.name().to_string(), cur.line == l, std::rc::Rc::new(move |x: &mut SketchStyle| x.line = l) as SkEdit)).collect();
         let colors: Vec<(String, bool, SkEdit)> = crate::drawing_drawprops::COLORS
             .iter()
@@ -287,18 +287,18 @@ impl DrawingEditor {
             // and a 13 px body on 20 px lines.
             let info = div()
                 .ml(px(noshape_ui::side_room(4.)))
-                .mt(px(4.))
+                .mt(noshape_ui::spaced(4.))
                 .mr(px(noshape_ui::side_room(7.)))
-                .p(px(15.))
+                .p(noshape_ui::spaced(15.))
                 .rounded(noshape_ui::corner(4.))
                 .border_1()
-                .border_color(gpui_kit::rgb(0xbce8f1))
-                .bg(gpui_kit::rgb(0xd9edf7))
-                .text_color(gpui_kit::rgb(0x31708f))
+                .border_color(noshape_ui::role::border_info())
+                .bg(noshape_ui::role::surface_info())
+                .text_color(noshape_ui::role::text_info())
                 .map(noshape_ui::pane_hint)
-                .line_height(px(20.))
-                .child(div().text_size(px(14.)).font_weight(noshape_ui::bold()).child("Select a dimension or annotation or hatch region to change its style"))
-                .child(div().text_size(px(13.)).child("Select any dimension or annotation or hatch region to apply a different style from the drawing property."));
+                .line_height(noshape_ui::text_line(20.))
+                .child(div().text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::bold()).child("Select a dimension or annotation or hatch region to change its style"))
+                .child(div().text_size(noshape_ui::text_step(13.)).child("Select any dimension or annotation or hatch region to apply a different style from the drawing property."));
             // (Live's reading: live2 drw-styles-panel.)
             crate::ui_script::note_dialog(|| {
                 serde_json::json!({ "kind": "drawing-panel", "title": "Styles", "text": ["Styles", "Select a dimension or annotation or hatch region to change its style", "Select any dimension or annotation or hatch region to apply a different style from the drawing property.", "Revert to drawing properties"] })
@@ -310,14 +310,14 @@ impl DrawingEditor {
         let first = sel[0].clone();
         let own = first.style.clone().map(|b| *b).unwrap_or_default();
         let ed = cx.entity();
-        let ink = gpui_kit::rgb(0x333333);
+        let ink = noshape_ui::role::text_primary();
         // Live 474 (dom/drawing-styles-*): label left, the control at 145 px; a
         // select is underlined with a ▾; sizes are a number ▾ then the unit.
         // (Found by its value, as live's runner finds a <select>.)
         let select = |id: &'static str, label: String, w: f32, items: Vec<(String, bool, Edit)>| -> AnyElement {
             let ed = ed.clone();
             let name = format!("dropdown:{label}");
-            let button = Button::new(id).label(label).ghost().small().w(px(w)).dropdown_caret(true).border_b_1().border_color(gpui_kit::rgb(0xdddddd)).rounded(px(0.)).map(noshape_ui::input_box).os_dropdown_menu(SharedString::from(format!("{id}-dd")), true, move |mut m, _, _| {
+            let button = Button::new(id).label(label).ghost().small().w(px(w)).dropdown_caret(true).border_b_1().border_color(noshape_ui::role::border_divider()).rounded_none().map(noshape_ui::choice_value).map(noshape_ui::input_box).os_dropdown_menu(SharedString::from(format!("{id}-dd")), true, move |mut m, _, _| {
                 for (l, on, f) in &items {
                     let (e, f) = (ed.clone(), f.clone());
                     m = m.item(crate::os_menu::OsMenuItem::new(l.clone()).checked(*on).on_click(move |_, _, cx| e.update(cx, |t, cx| t.edit_styles(f.clone(), cx))));
@@ -326,7 +326,7 @@ impl DrawingEditor {
             });
             crate::ui_script::wrap(button.into_any_element(), move || name)
         };
-        let row = |label: &'static str, body: AnyElement| h_flex().h(noshape_ui::md(33.)).px(px(12.)).child(div().w(px(122.)).flex_none().text_size(px(13.33)).text_color(ink).child(label)).child(body).into_any_element();
+        let row = |label: &'static str, body: AnyElement| h_flex().h(noshape_ui::md(33.)).px(noshape_ui::spaced(12.)).child(div().w(noshape_ui::text_width(122.)).flex_none().text_size(noshape_ui::text_step(13.33)).text_color(ink).child(label)).child(body).into_any_element();
         let st = |f: fn(&mut AnnStyle)| -> Edit {
             std::rc::Rc::new(move |a: &mut Annotation| f(a.style.get_or_insert_with(Default::default)))
         };
@@ -334,7 +334,7 @@ impl DrawingEditor {
         let u = noshape_model::drawing::format::length_units(&self.drawing, &noshape_model::drawing::DimFormat::default());
         let digits = if self.drawing.units_mm { 2 } else { 4 };
         let num = |mm: f64| noshape_model::drawing::format::format_number(mm / 1000.0 / u.meters(), Some(digits), 4);
-        let unit = |e: AnyElement| h_flex().gap(px(10.)).child(e).child(div().text_size(px(13.33)).text_color(ink).child(u.symbol())).into_any_element();
+        let unit = |e: AnyElement| h_flex().gap(noshape_ui::spaced(10.)).child(e).child(div().text_size(noshape_ui::text_step(13.33)).text_color(ink).child(u.symbol())).into_any_element();
         // Font (plain value).
         let font_items: Vec<(String, bool, Edit)> = FONT_FAMILIES
             .iter()
@@ -408,7 +408,7 @@ impl DrawingEditor {
             .collect();
         let arrow_picker = {
             let ed = ed.clone();
-            Button::new("st-arrow-type").ghost().small().dropdown_caret(true).child(div().text_size(px(12.)).text_color(ink).child(format!("—{}", glyph(cur_type)))).map(noshape_ui::input_box).os_dropdown_menu("st-arrow-type-dd", true, move |mut m, _, _| {
+            Button::new("st-arrow-type").ghost().small().dropdown_caret(true).child(div().text_size(noshape_ui::text_step(12.)).text_color(ink).child(format!("—{}", glyph(cur_type)))).map(noshape_ui::choice_value).map(noshape_ui::input_box).os_dropdown_menu("st-arrow-type-dd", true, move |mut m, _, _| {
                 for (l, on, f) in &arrow_types {
                     let (e, f) = (ed.clone(), f.clone());
                     m = m.item(crate::os_menu::OsMenuItem::new(l.clone()).checked(*on).on_click(move |_, _, cx| e.update(cx, |t, cx| t.edit_styles(f.clone(), cx))));
@@ -418,11 +418,11 @@ impl DrawingEditor {
             .into_any_element()
         };
         let mut body = v_flex()
-            .pt(px(14.))
+            .pt(noshape_ui::spaced(14.))
             .child(row("Font", select("st-font", font_label.clone(), 220., font_items)))
             .child(row("Text height", unit(select("st-height", h_label, 80., presets(own.height, base_h, set_height)))))
             .child(row("Color", swatch))
-            .child(row("Arrowhead", h_flex().gap(px(10.)).child(unit(select("st-arrow", a_label, 80., presets(own.arrow, base_arrow, set_arrow)))).child(arrow_picker).into_any_element()));
+            .child(row("Arrowhead", h_flex().gap(noshape_ui::spaced(10.)).child(unit(select("st-arrow", a_label, 80., presets(own.arrow, base_arrow, set_arrow)))).child(arrow_picker).into_any_element()));
         if dims {
             // Text justification keeps "(Drawing)" on the inherited value
             // (live 474: "Center (Drawing)"); alignment shows plain values.
@@ -453,7 +453,7 @@ impl DrawingEditor {
             let ext_row = self.style_spin(2, first.id, own.extension.unwrap_or(props.dim_extension), |s, v| s.extension = Some(v), window, cx);
             let linear = sel.iter().all(|a| matches!(a.kind, AnnotationKind::LinearDimension { .. }));
             let ext_check = |k: usize, label: &'static str, cx: &mut Context<Self>| {
-                div().h(noshape_ui::md(24.)).px(px(10.)).flex().items_center().child(crate::drawing_chrome::DrCheckbox::new(("st-ext", k)).native().label(label).checked(!own.hide_ext[k]).on_click(cx.listener(move |this, v: &bool, _, cx| {
+                div().h(noshape_ui::md(24.)).px(noshape_ui::spaced(10.)).flex().items_center().child(crate::drawing_chrome::DrCheckbox::new(("st-ext", k)).native().label(label).checked(!own.hide_ext[k]).on_click(cx.listener(move |this, v: &bool, _, cx| {
                     let show = *v;
                     this.edit_styles(std::rc::Rc::new(move |a: &mut Annotation| a.style.get_or_insert_with(Default::default).hide_ext[k] = !show), cx);
                 })))
@@ -501,11 +501,11 @@ impl DrawingEditor {
                 // Radius and diameter dimensions have no Geometry gap / Extension past line rows (live drw-styles-radial s12).
                 .when(!radii, |b| b.child(row("Geometry gap", unit(geo_row))).child(row("Extension past line", unit(ext_row))))
                 .when(linear, |b| b.child(ext_check(0, "Show first extension line", cx)).child(ext_check(1, "Show second extension line", cx)))
-                .child(div().h(noshape_ui::md(33.)).px(px(10.)).flex().items_center().child(crate::drawing_chrome::DrCheckbox::new("st-break").native().label("Break dimension").checked(broken).on_click(cx.listener(move |this, v: &bool, _, cx| {
+                .child(div().h(noshape_ui::md(33.)).px(noshape_ui::spaced(10.)).flex().items_center().child(crate::drawing_chrome::DrCheckbox::new("st-break").native().label("Break dimension").checked(broken).on_click(cx.listener(move |this, v: &bool, _, cx| {
                     let v = *v;
                     this.edit_styles(std::rc::Rc::new(move |a: &mut Annotation| a.unbroken = !v), cx);
                 }))))
-                .when(radii, |b| b.child(div().h(noshape_ui::md(33.)).px(px(10.)).flex().items_center().child(crate::drawing_chrome::DrCheckbox::new("st-dimline").native().label("Show dimension line").checked(dim_line).on_click(cx.listener(move |this, v: &bool, _, cx| {
+                .when(radii, |b| b.child(div().h(noshape_ui::md(33.)).px(noshape_ui::spaced(10.)).flex().items_center().child(crate::drawing_chrome::DrCheckbox::new("st-dimline").native().label("Show dimension line").checked(dim_line).on_click(cx.listener(move |this, v: &bool, _, cx| {
                     if !radial {
                         return;
                     }
@@ -586,14 +586,13 @@ impl DrawingEditor {
                     .h(noshape_ui::xl(40.))
                     .pl(px(noshape_ui::corner_room(4.)))
                     .pr(px(noshape_ui::side_room(9.)))
-                    .gap(px(5.))
-                    .border_t_1()
-                    .border_color(noshape_ui::rule(gpui_kit::rgb(0xdcdcdc)))
+                    .gap(noshape_ui::spaced(5.))
+                    .border_t_1().border_color(noshape_ui::rule(gpui_kit::rgb(0xdcdcdc)))
                     .bg(gpui_kit::rgb(0xf9f9f9))
                     .map(noshape_ui::page_foot)
                     .child(div().id(id).size(noshape_ui::sm(28.)).flex().items_center().justify_center().rounded(noshape_ui::sm_corner(3.)).bg(crate::drawing_view::panel_ground()).cursor_pointer().child(crate::assets::icon("refresh", 20., cx)).on_click(revert))
-                    .child(div().flex_1().text_size(px(13.33)).text_color(gpui_kit::rgb(0x666666)).child("Revert to drawing properties"))
-                    .child(div().size(px(14.)).child(crate::assets::icon("help-filled", 14., cx))),
+                    .child(div().flex_1().text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_secondary()).child("Revert to drawing properties"))
+                    .child(div().size(noshape_ui::length::glyph_md()).child(crate::assets::icon("help-filled", 14., cx))),
             )
             .into_any_element()
     }

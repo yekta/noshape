@@ -255,8 +255,8 @@ impl DrawingEditor {
         let m = self.ref_manager.as_ref()?;
         let pal = p();
         let tab = m.tab;
-        let blue = gpui_kit::rgb(0x1651b0);
-        let ink = gpui_kit::rgb(0x333333);
+        let blue = noshape_ui::role::accent_fill();
+        let ink = noshape_ui::role::text_primary();
         let tab_button = |id: &'static str, label: &'static str, ix: u8| {
             let on = tab == ix;
             div()
@@ -267,9 +267,9 @@ impl DrawingEditor {
                 .flex()
                 .items_center()
                 .justify_center()
-                .text_size(px(12.))
+                .text_size(noshape_ui::text_step(12.))
                 .cursor_pointer()
-                .when(on, |d| d.font_weight(FontWeight::MEDIUM).text_color(blue).border_b_2().border_color(blue))
+                .when(on, |d| d.font_weight(noshape_ui::medium()).text_color(blue).border_b_2().border_color(blue))
                 .when(!on, |d| d.text_color(ink))
                 .map(|d| noshape_ui::pane_tab(d, on))
                 .child(label)
@@ -285,9 +285,9 @@ impl DrawingEditor {
             list = list.child(
                 h_flex()
                     .h(noshape_ui::lg(40.))
-                    .my(px(2.))
+                    .my(noshape_ui::spaced(2.))
                     .when(tab == 1, |r| {
-                        r.child(div().w(px(19.)).pl(px(4.)).map(|e| runner_marks(e, "checkbox:", &d.name, own)).child(crate::drawing_chrome::DrCheckbox::new(("rm-check", i)).native().checked(checked).on_click(cx.listener(move |this, v: &bool, _, cx| {
+                        r.child(div().w(px(19.)).pl(noshape_ui::spaced(4.)).map(|e| runner_marks(e, "checkbox:", &d.name, own)).child(crate::drawing_chrome::DrCheckbox::new(("rm-check", i)).native().checked(checked).on_click(cx.listener(move |this, v: &bool, _, cx| {
                             if let Some(m) = &mut this.ref_manager {
                                 if *v {
                                     m.checked.insert(i);
@@ -298,7 +298,7 @@ impl DrawingEditor {
                             cx.notify();
                         }))))
                     })
-                    .child(div().w(px(70.)).h(noshape_ui::lg(40.)).px(px(2.)).flex_none().flex().items_center().justify_center().child(match d.thumbnail.clone() {
+                    .child(div().w(noshape_ui::text_width(70.)).h(noshape_ui::lg(40.)).px(noshape_ui::spaced(2.)).flex_none().flex().items_center().justify_center().child(match d.thumbnail.clone() {
                         Some(img) => gpui_kit::img(img).w(px(66.)).h(px(40.)).object_fit(ObjectFit::Contain).into_any_element(),
                         None => crate::assets::icon("document", 32., cx).into_any_element(),
                     }))
@@ -306,24 +306,24 @@ impl DrawingEditor {
                         v_flex()
                             .flex_1()
                             .min_w_0()
-                            .pl(px(4.))
-                            .child(div().text_size(px(14.67)).font_weight(FontWeight::MEDIUM).text_color(ink).truncate().child(crate::ui::user_text(d.name.clone())))
-                            .child(div().text_size(px(12.)).opacity(noshape_ui::muted(0.5)).text_color(ink).truncate().child(format!("{} ⇨ {to}", d.current))),
+                            .pl(noshape_ui::spaced(4.))
+                            .child(div().text_size(noshape_ui::text_step(14.67)).font_weight(noshape_ui::medium()).text_color(ink).truncate().child(crate::ui::user_text(d.name.clone())))
+                            .child(div().text_size(noshape_ui::text_step(12.)).opacity(noshape_ui::muted(0.5)).text_color(ink).truncate().child(format!("{} ⇨ {to}", d.current))),
                     )
                     .when(tab == 1, |r| {
                         r.child(
                             div()
                                 .id(SharedString::from(format!("rm-graph-{i}")))
                                 .map(|e| runner_marks(e, "button:Version graph:", &d.name, own))
-                                .mr(px(21.))
-                                .size(px(30.))
+                                .mr(noshape_ui::spaced(21.))
+                                .size(noshape_ui::item_height(30.))
                                 .flex()
                                 .flex_none()
                                 .items_center()
                                 .justify_center()
                                 .rounded(px(noshape_ui::t().radius.control))
                                 .border_1()
-                                .border_color(gpui_kit::rgb(0xaaaaaa))
+                                .border_color(noshape_ui::role::border_control())
                                 .cursor_pointer()
                                 .map(noshape_ui::pane_button)
                                 .tooltip(crate::ui::tooltip("Version graph"))
@@ -388,7 +388,7 @@ impl DrawingEditor {
                 .h(px(430.))
                 .bg(pal.dialog_bg)
                 .text_color(ink)
-                .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(5.)), blur_radius: px(10.), spread_radius: px(0.), inset: false }])
+                .shadow(noshape_ui::dialog_shadow(5., 10., 0.2))
                 .map(noshape_ui::page_dialog)
                 .occlude()
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
@@ -397,12 +397,11 @@ impl DrawingEditor {
                 .child(
                     h_flex()
                         .h(noshape_ui::md(29.))
-                        .bg(gpui_kit::rgb(0xffffff))
-                        .border_b_1()
-                        .border_color(noshape_ui::rule(gpui_kit::rgb(0xd7d7d7)))
+                        .bg(noshape_ui::role::surface_panel())
+                        .map(|d| noshape_ui::line_below(d, noshape_ui::role::border_subtle()))
                         .map(noshape_ui::list_header)
                         .map(|d| noshape_ui::padded_header(d, 3.))
-                        .child(noshape_ui::header_name(div(), 6., 13., FontWeight::MEDIUM).child("Reference manager"))
+                        .child(noshape_ui::header_name(div(), 6., 13., noshape_ui::medium()).child("Reference manager"))
                         .child(
                             div()
                                 .id("rm-close")
@@ -421,9 +420,8 @@ impl DrawingEditor {
                 )
                 .child(
                     h_flex()
-                        .bg(gpui_kit::rgb(0xffffff))
-                        .border_b_1()
-                        .border_color(noshape_ui::rule(gpui_kit::rgb(0xeeeeee)))
+                        .bg(noshape_ui::role::surface_panel())
+                        .border_b_1().border_color(noshape_ui::rule(noshape_ui::role::surface_well()))
                         .map(|d| noshape_ui::tabs_at(d, 3.))
                         .child(tab_button("rm-tab-latest", "Update to latest", 0).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                             if let Some(m) = &mut this.ref_manager {
@@ -442,34 +440,33 @@ impl DrawingEditor {
                     v_flex()
                         .flex_1()
                         .min_h_0()
-                        .bg(gpui_kit::rgb(0xffffff))
-                        .pt(px(6.))
+                        .bg(noshape_ui::role::surface_panel())
+                        .pt(noshape_ui::spaced(6.))
                         .child(
                             h_flex()
                                 .h(noshape_ui::md(30.))
                                 .map(|d| noshape_ui::lined_strip(d, 3.))
-                                .gap(px(4.))
-                                .border_b_1()
-                                .border_color(noshape_ui::rule(gpui_kit::rgb(0xeaeaea)))
+                                .gap(noshape_ui::spaced(4.))
+                                .map(|d| noshape_ui::line_below(d, noshape_ui::role::surface_band()))
                                 .child(crate::assets::icon("inserted-version-update", 20., cx))
-                                .child(div().text_size(px(12.)).child(info)),
+                                .child(div().text_size(noshape_ui::text_step(12.)).child(info)),
                         )
                         .child(list),
                 )
                 .child(
-                    h_flex().h(noshape_ui::xl(46.)).map(|d| if noshape_ui::floating() { d.mx(px(3.)) } else { d.px(px(5.)) }).justify_end().border_t_1().border_color(noshape_ui::seam(gpui_kit::rgb(0xeaeaea))).bg(gpui_kit::rgb(0xffffff)).child(
+                    h_flex().h(noshape_ui::xl(46.)).map(|d| if noshape_ui::floating() { d.mx(noshape_ui::spaced(3.)) } else { d.px(noshape_ui::spaced(5.)) }).justify_end().border_t_1().border_color(noshape_ui::seam(noshape_ui::role::surface_band())).bg(noshape_ui::role::surface_panel()).child(
                         div()
                             .id("rm-update")
                             .map(|d| crate::ui_script::mark(d, move || format!("button:{}", if tab == 0 { "Update all" } else { "Update selected" })))
-                            .h(px(34.))
-                            .px(px(10.5))
+                            .h(noshape_ui::item_height(34.))
+                            .px(noshape_ui::spaced(10.5))
                             .flex()
                             .items_center()
                             .rounded(noshape_ui::corner(5.25))
                             // Disabled: a pale blue, the text still white (live drawing/294).
                             .bg(if enabled { blue } else { gpui_kit::rgb(0xa2b9df) })
-                            .text_size(px(14.))
-                            .text_color(gpui_kit::rgb_static(0xffffff))
+                            .text_size(noshape_ui::text_step(14.))
+                            .text_color(noshape_ui::role::text_on_accent())
                             .when(enabled, |d| d.cursor_pointer())
                             .map(|d| noshape_ui::page_primary(d, enabled, None))
                             .child(if tab == 0 { "Update all" } else { "Update selected" })
@@ -481,7 +478,7 @@ impl DrawingEditor {
                     ),
                 )
                 // Live drawing/294: a strip with the help "?" under the button.
-                .child(h_flex().h(px(22.)).justify_end().map(|d| if noshape_ui::floating() { d.mx(px(3.)) } else { d.pr(px(4.)) }).border_t_1().border_color(noshape_ui::seam(gpui_kit::rgb(0xeaeaea))).bg(gpui_kit::rgb(0xffffff)).child(crate::ui::glyph("help-dot", 15.6, crate::theme::help_dot(0x888888))))
+                .child(h_flex().h(noshape_ui::help_row()).justify_end().map(|d| if noshape_ui::floating() { d.mx(noshape_ui::spaced(3.)) } else { d.pr(noshape_ui::spaced(4.)) }).border_t_1().border_color(noshape_ui::seam(noshape_ui::role::surface_band())).bg(noshape_ui::role::surface_panel()).child(crate::ui::glyph("help-dot", 15.6, crate::theme::help_dot(0x888888))))
                 .into_any_element(),
         )
     }
