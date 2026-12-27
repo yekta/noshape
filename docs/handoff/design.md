@@ -1,6 +1,17 @@
-# design: current state (2026-12-27 21:58 UTC)
+# design: current state (2026-12-27 22:22 UTC)
 
-## 12-27 21:58 (newest)
+## 12-27 22:22 (newest)
+- Tip `58cd5e6d72` on `8014ce6b96` (Macs hold 8014ce6b96; syntax + guard ok, nothing compiled yet): Reference manager (document and drawing) line as wide as the
+  tabs and room under it; Inspection's ⋯ is the small quiet button; Properties' item name in line with the settings. Tests:
+  `in_the_new_look_the_reference_managers_documents_stand_clear_of_its_line` (app), `the_empty_inspection_panels_more_is_a_small_button` (part-studio-ui).
+- From 514539 (OLD app e84af0ca27) looked at light + dark, good: Section view, Constraint manager, Install command line tool, material library page + its Update dialog,
+  Create version, tab / part rename and menus with long names. Not given to next-13 yet: `own3-cli-tool/03`, `own3-matlib-update/10`, `own3-long-tab/15`.
+  Still to look at: own3-focus-properties/15, own3-focus-version/10, own3-empty-assembly/12, own3-env-profile, own3-revision-template, own3-publish-fs,
+  own3-release-reject (sheets p1..p4.png in design-scratch), nx21-01 and on (batch.txt).
+- 514539 was at nx21-07 at 22:19; the app build (design-nxapp) waits behind it, then sptest, then nx2nd.
+- ymini2 76302 RUNS since ~22:16 (ty6-mac2.log: read it when it ends); ymini 6311 waits. Dead ticket 21591 was mine: removed; 23525 and 44138 are not mine, left.
+
+## 12-27 21:58
 - Tip `8014ce6b96` (ymini, ymini2 hold it). New: `87940d0b42` Documents page: both groups' tiles as close under their headings; Drawing properties' "?" under
   the middle of the template's button (one box test each, named in_the_new_look_…); `8014ce6b96` What's new's text on the modal's margin, its button marked for scenes.
 - Lead looked at next-13: drawing-view-menu and document-notes good. To shoot again: explode-steps with look's outline fix, drawing-properties, Help window alone.
