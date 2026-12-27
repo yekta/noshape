@@ -24,6 +24,9 @@
 #include <BRepTools.hxx>
 #include <BRepTools_Modification.hxx>
 #include <BRepTools_Modifier.hxx>
+#include <BRepBuilderAPI_MakeFace.hxx>
+#include <Geom_Plane.hxx>
+#include <Precision.hxx>
 #include <BRep_Builder.hxx>
 #include <BRep_Tool.hxx>
 #include <BSplCLib.hxx>
@@ -315,12 +318,13 @@ TopAbs_Orientation way_round(const TopoDS_Shape& face, const TopoDS_Shape& edge)
   return TopAbs_FORWARD;
 }
 
-// An opening: how far the strips along it go, out of the part.
+// What a strip runs past: an opening, or outwards the offset of the kept face beyond a sharp edge.
 struct Opening
 {
   TopoDS_Face plain; // (facing its own surface's way)
   bool        turned;
-  double      reach;
+  double      level; // (how far out of the part it lies)
+  double      reach; // (how far the strips along it go that way)
 };
 
 // One edge of an opening: the sheet's edge that is its offset, on the sheet's face `on`, the offset of `kept`.
@@ -406,6 +410,7 @@ struct Sheet
   const ShapeIMap&             removed;
   BRepOffset_MakeSimpleOffset& offset;
   const double                 t;
+  const bool                   outward;
   std::string&                 why;
 
   BRep_Builder                                      build;
@@ -418,8 +423,9 @@ struct Sheet
   std::vector<Mouth>                                mouths;
   std::map<const void*, Corner>                     corners;
 
-  Sheet(const TopoDS_Shape& shell, const TopoDS_Shell& open, const ShapeIMap& removed, BRepOffset_MakeSimpleOffset& offset, double t, std::string& why)
-      : shell(shell), open(open), removed(removed), offset(offset), t(t), why(why)
+  Sheet(const TopoDS_Shape& shell, const TopoDS_Shell& open, const ShapeIMap& removed, BRepOffset_MakeSimpleOffset& offset, double t, bool outward,
+        std::string& why)
+      : shell(shell), open(open), removed(removed), offset(offset), t(t), outward(outward), why(why)
   {
   }
 
@@ -478,13 +484,11 @@ struct Sheet
     for (TopExp_Explorer e(opening, TopAbs_EDGE); e.More(); e.Next())
     {
       const ShapeList& fl = beside.FindFromKey(e.Current());
-      if (between_openings(e.Current())) // (or its own seam)
+      const TopoDS_Face kept = TopoDS::Face(fl.First().IsSame(opening) ? fl.Last() : fl.First());
+      if (!own.Contains(kept)) // (another sheet's, another opening or its own seam)
         continue;
       if (fl.Extent() != 2 || BRep_Tool::Degenerated(TopoDS::Edge(e.Current())))
         return no("an opening's edge isn't between two faces");
-      const TopoDS_Face  kept = TopoDS::Face(removed.Contains(fl.First()) ? fl.Last() : fl.First());
-      if (!own.Contains(kept)) // (another sheet's)
-        continue;
       const TopoDS_Shape edge = image(e.Current()), on = image(kept);
       if (edge.IsNull() || edge.ShapeType() != TopAbs_EDGE || on.IsNull())
         return no("an opening's edge has no offset");
@@ -521,14 +525,21 @@ struct Sheet
   // The openings with their edges; a strip goes as far past its opening as the farthest offset falls short and half a wall more.
   bool find_mouths()
   {
-    for (int i = 1; i <= removed.Extent(); ++i)
+    ShapeIMap past = removed;
+    for (TopExp_Explorer e(open, TopAbs_EDGE); outward && e.More(); e.Next())
+      for (const TopoDS_Shape& f : beside.FindFromKey(e.Current()))
+        if (!own.Contains(f))
+          past.Add(f);
+    for (int i = 1; i <= past.Extent(); ++i)
     {
-      const TopoDS_Face face  = TopoDS::Face(removed(i));
+      const TopoDS_Face face  = TopoDS::Face(past(i));
       const size_t      first = mouths.size();
-      openings.push_back({TopoDS::Face(face.Oriented(TopAbs_FORWARD)), (face.Orientation() == TopAbs_REVERSED) != (shell.Orientation() == TopAbs_REVERSED), 0});
+      const double      level = removed.Contains(face) ? 0 : t;
+      openings.push_back(
+        {TopoDS::Face(face.Oriented(TopAbs_FORWARD)), (face.Orientation() == TopAbs_REVERSED) != (shell.Orientation() == TopAbs_REVERSED), level, 0});
       if (!mouths_of(face, i - 1))
         return false;
-      double shortest = 0;
+      double shortest = level;
       for (size_t k = first; k < mouths.size(); ++k)
       {
         const BRepAdaptor_Curve moved(mouths[k].edge), own(mouths[k].own);
@@ -541,7 +552,7 @@ struct Sheet
           shortest = std::min(shortest, gp_Vec(own.Value(w), moved.Value(w)).Dot(out));
         }
       }
-      openings.back().reach = 0.5 * t - shortest;
+      openings.back().reach = 0.5 * t + level - shortest;
     }
     return true;
   }
@@ -998,6 +1009,56 @@ bool too_near(const std::vector<gp_Pnt>& cavity, const TopoDS_Face& kept, double
   return false;
 }
 
+// Each opening's plane round the opening, well past the wall, and within its holes: bounded by the opening's own edges.
+bool planes_past(const TopoDS_Shape& shell, const ShapeIMap& removed, double t, const Sheet& s, std::vector<TopoDS_Shell>& planes)
+{
+  const BRep_Builder build;
+  Bnd_Box            box;
+  BRepBndLib::Add(shell, box, false);
+  const double size = std::sqrt(box.SquareExtent()) + 4 * t;
+  for (int i = 1; i <= removed.Extent(); ++i)
+  {
+    const TopoDS_Face         f = TopoDS::Face(removed(i).Oriented(TopAbs_FORWARD));
+    const BRepAdaptor_Surface on(f);
+    if (on.GetType() != GeomAbs_Plane)
+      return false;
+    for (TopExp_Explorer e(f, TopAbs_EDGE); e.More(); e.Next())
+      if (s.between_openings(e.Current()))
+        return false;
+    build.MakeShell(planes.emplace_back());
+    const TopoDS_Wire outer = BRepTools::OuterWire(f);
+    const double      u = 0.5 * (on.FirstUParameter() + on.LastUParameter()), v = 0.5 * (on.FirstVParameter() + on.LastVParameter());
+    for (TopoDS_Iterator w(f); w.More(); w.Next())
+    {
+      if (w.Value().ShapeType() != TopAbs_WIRE)
+        continue;
+      TopoDS_Face past;
+      if (w.Value().IsSame(outer))
+        past = BRepBuilderAPI_MakeFace(on.Plane(), u - size, u + size, v - size, v + size).Face();
+      else
+        build.MakeFace(past, new Geom_Plane(on.Plane()), Precision::Confusion());
+      build.Add(past, w.Value().Reversed());
+      build.Add(planes.back(), past.Oriented(removed(i).Orientation()));
+    }
+  }
+  return true;
+}
+
+// Whether an opening's plane cut the wall's sheets where no rim is.
+bool cut_elsewhere(const SmoothWall& wall, const std::vector<std::pair<TopoDS_Face, TopoDS_Face>>& mouths)
+{
+  ShapeIMap rims, walls;
+  for (const auto& [face, p] : wall.rims)
+    TopExp::MapShapes(p, TopAbs_EDGE, rims);
+  for (const auto& [p, kept] : wall.inner)
+    TopExp::MapShapes(p, TopAbs_EDGE, walls);
+  for (const auto& [face, p] : mouths)
+    for (TopExp_Explorer e(p, TopAbs_EDGE); e.More(); e.Next())
+      if (walls.Contains(e.Current()) && !rims.Contains(e.Current()))
+        return true;
+  return false;
+}
+
 } // namespace
 
 std::vector<SmoothGroup> smooth_groups(const TopoDS_Shell& open, const ShapeIMap& sharp, double by)
@@ -1033,8 +1094,8 @@ std::vector<SmoothGroup> smooth_groups(const TopoDS_Shell& open, const ShapeIMap
   return groups;
 }
 
-bool smooth_wall(const TopoDS_Shape& shell, const TopoDS_Shell& open, const ShapeIMap& removed, std::vector<SmoothGroup>& groups, double t, SmoothWall& out,
-                 std::string& why)
+bool smooth_wall(const TopoDS_Shape& shell, const TopoDS_Shell& open, const ShapeIMap& removed, std::vector<SmoothGroup>& groups, double t, bool outward,
+                 SmoothWall& out, std::string& why)
 {
   const auto no = [&](const char* reason) {
     why = reason;
@@ -1045,7 +1106,7 @@ bool smooth_wall(const TopoDS_Shape& shell, const TopoDS_Shell& open, const Shap
   std::vector<std::unique_ptr<Sheet>> sheets;
   for (SmoothGroup& g : groups)
   {
-    sheets.push_back(std::make_unique<Sheet>(shell, g.open, removed, g.offset, t, why));
+    sheets.push_back(std::make_unique<Sheet>(shell, g.open, removed, g.offset, t, outward, why));
     if (!sheets.back()->offsets() || !sheets.back()->strips())
       return false;
   }
@@ -1056,10 +1117,17 @@ bool smooth_wall(const TopoDS_Shape& shell, const TopoDS_Shell& open, const Shap
   for (TopoDS_Iterator f(shell, false); f.More(); f.Next())
     if (removed.Contains(f.Value()))
       build.Add(lids, f.Value());
+  // (Outwards the rim lies round the opening, on its plane.)
+  std::vector<TopoDS_Shell> planes;
+  if (outward && !planes_past(shell, removed, t, *sheets.front(), planes))
+    return no("an outward wall's openings are curved or touch each other");
   BOPAlgo_Builder cut;
   for (const auto& s : sheets)
     cut.AddArgument(s->sheet);
-  cut.AddArgument(lids);
+  if (!outward)
+    cut.AddArgument(lids);
+  for (const TopoDS_Shell& p : planes)
+    cut.AddArgument(p);
   cut.SetRunParallel(false);
   cut.SetNonDestructive(true);
   cut.Perform();
@@ -1082,8 +1150,9 @@ bool smooth_wall(const TopoDS_Shape& shell, const TopoDS_Shell& open, const Shap
         cut_edges.Add(edges(i));
   }
   for (int i = 1; i <= removed.Extent(); ++i)
-    for (const TopoDS_Face& p : pieces_of(cut, removed(i), context))
-      mouths.push_back({TopoDS::Face(removed(i)), p});
+    for (TopExp_Explorer f(outward ? TopoDS_Shape(planes[(size_t)i - 1]) : removed(i), TopAbs_FACE); f.More(); f.Next())
+      for (const TopoDS_Face& p : pieces_of(cut, f.Current(), context))
+        mouths.push_back({TopoDS::Face(removed(i)), p});
 
   // The sheets' pieces past an opening or another sheet: from the free edges on, over every edge but the cut's.
   for (const auto& [face, p] : mouths)
@@ -1125,13 +1194,13 @@ bool smooth_wall(const TopoDS_Shape& shell, const TopoDS_Shell& open, const Shap
   TopoDS_Shell        closed;
   build.MakeShell(closed);
   for (TopoDS_Iterator f(open, false); f.More(); f.Next())
-    build.Add(closed, f.Value());
+    build.Add(closed, outward ? f.Value().Reversed() : f.Value());
   for (const auto& [p, kept] : sheet)
   {
     if (past.Contains(p))
       continue;
     spread_over(p, t, cavity);
-    const TopoDS_Face inner = TopoDS::Face(p.Reversed());
+    const TopoDS_Face inner = TopoDS::Face(outward ? TopoDS_Shape(p) : p.Reversed());
     build.Add(closed, inner);
     out.inner.push_back({inner, kept});
   }
@@ -1153,6 +1222,8 @@ bool smooth_wall(const TopoDS_Shape& shell, const TopoDS_Shell& open, const Shap
   }
   if (!BRep_Tool::IsClosed(closed))
     return no("the wall doesn't close");
+  if (outward && cut_elsewhere(out, mouths))
+    return no("an opening's plane meets the wall elsewhere");
   closed.Closed(true);
   build.MakeSolid(out.wall);
   build.Add(out.wall, closed.Oriented(shell.Orientation()));

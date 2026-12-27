@@ -28,7 +28,8 @@ struct SmoothGroup
 std::vector<SmoothGroup> smooth_groups(const TopoDS_Shell& open, const ShapeIMap& sharp, double by);
 // The wall of thickness `t` of the solid bounded by `shell` without its faces `removed`, from the simple offsets of the
 // others (`open`, all of them in `groups`, which meet at sharp convex edges): run on past each opening and cut by the
-// openings' own faces, which may be curved and may meet each other. False with the reason in `why` where it can't.
-bool smooth_wall(const TopoDS_Shape& shell, const TopoDS_Shell& open, const ShapeIMap& removed, std::vector<SmoothGroup>& groups, double t, SmoothWall& out,
-                 std::string& why);
+// openings' own faces, which may be curved and may meet each other; outwards cut by their planes. False with the reason
+// in `why` where it can't.
+bool smooth_wall(const TopoDS_Shape& shell, const TopoDS_Shell& open, const ShapeIMap& removed, std::vector<SmoothGroup>& groups, double t, bool outward,
+                 SmoothWall& out, std::string& why);
 } // namespace noshape
