@@ -818,6 +818,7 @@ public:
   // How much of all directions from a point its faces cover from inside, by their points (all of a solid's: 1 inside, 0 outside).
   double covered(const gp_XYZ& q) const { return cover(q, 0, pts.size()) / (4 * M_PI); }
   size_t size() const { return pts.size(); }
+  const gp_XYZ& point(int i) const { return pts[(size_t)i].p; }
 
 private:
   struct Group // (the points either side of a middle one and it)
@@ -979,6 +980,289 @@ bool face_samples(const TopoDS_Face& f, double step, size_t most, std::vector<Ne
   return true;
 }
 
+// A solid's faces by their own surfaces, planes, cylinders, cones, spheres and tori: how far a point is from them, and
+// whether a cube lies all over within a wall of the kept ones (points of them miss that on a large plate).
+class ExactFaces
+{
+public:
+  // None where a face is of another kind, or its outline too long for points `step` apart.
+  static std::optional<ExactFaces> of(const TopoDS_Shape& solid, const ShapeIMap& removed, double step)
+  {
+    ExactFaces all;
+    all.step_    = step;
+    size_t most  = 50000;
+    for (TopExp_Explorer x(solid, TopAbs_FACE); x.More(); x.Next())
+    {
+      const TopoDS_Face&  f = TopoDS::Face(x.Current());
+      BRepAdaptor_Surface s(f);
+      if (s.GetType() > GeomAbs_Torus)
+        return {};
+      std::vector<NearestPoint::Sample> outline;
+      for (TopExp_Explorer y(f, TopAbs_EDGE); y.More(); y.Next())
+      {
+        const TopoDS_Edge& e = TopoDS::Edge(y.Current());
+        if (BRep_Tool::Degenerated(e) || BRep_Tool::IsClosed(e, f))
+          continue;
+        const BRepAdaptor_Curve c(e);
+        const double            p0 = c.FirstParameter(), p1 = c.LastParameter();
+        const size_t            from = outline.size();
+        // (More where the parameter runs unevenly: none two farther apart than `step`.)
+        double apart = 2 * step;
+        for (double n = std::max(1.0, std::ceil(GCPnts_AbscissaPoint::Length(c) / step)); apart > step * 1.001; n *= 2)
+        {
+          if (!(n > 0) || n > (double)most)
+            return {};
+          outline.resize(from);
+          apart = 0;
+          for (int k = 0; k <= (int)n; ++k)
+          {
+            outline.push_back({c.Value(p0 + (p1 - p0) * k / n).XYZ(), gp_XYZ()});
+            if (k > 0)
+              apart = std::max(apart, (outline.back().p - outline[outline.size() - 2].p).Modulus());
+          }
+        }
+        most -= std::min(most, outline.size() - from);
+      }
+      Bnd_Box box;
+      BRepBndLib::Add(f, box);
+      all.faces_.push_back({s, std::make_unique<BRepTopAdaptor_FClass2d>(f, 1e-9), NearestPoint(std::move(outline)), box.CornerMin().XYZ(), box.CornerMax().XYZ(),
+                            f.Orientation() == TopAbs_REVERSED ? -1.0 : 1.0, !removed.Contains(f)});
+      if (all.faces_.back().kept)
+        all.stack(all.faces_.size() - 1);
+    }
+    return all;
+  }
+  struct Near
+  {
+    double kept_most = 1e100, kept_least = 1e100; // (between which its distance from the kept faces is)
+    double least = 1e100;                         // (no face is nearer)
+    int    way   = 0;                             // (outside 1, inside -1, 0 where it can't tell)
+  };
+  Near at(const gp_XYZ& c, size_t& work) const
+  {
+    Near                                                 n;
+    double                                               most = 1e100;
+    thread_local std::vector<std::pair<double, double>> seen; // (no nearer than, the cosine to the face's outside)
+    seen.clear();
+    for (const Face& f : faces_)
+    {
+      gp_XYZ out;
+      for (int k = 1; k <= 3; ++k)
+        out.SetCoord(k, std::max({f.lo.Coord(k) - c.Coord(k), c.Coord(k) - f.hi.Coord(k), 0.0}));
+      const double box = out.Modulus();
+      if (box > most && (!f.kept || box > n.kept_most))
+        continue;
+      work += 60;
+      double upto, from;
+      gp_XYZ p;
+      if (const auto q = foot(f, c))
+      {
+        p    = f.s.Value(q->X(), q->Y()).XYZ();
+        upto = from = (c - p).Modulus();
+      }
+      // (Off the face's inside: its outline is nearest.)
+      else if (const auto [k, d] = f.outline.at(c, 1e50); k >= 0)
+      {
+        p    = f.outline.point(k);
+        upto = d;
+        from = std::max(0.0, d - 0.51 * step_);
+      }
+      else
+        continue;
+      const gp_XYZ way = outside(f, p);
+      seen.push_back({from, upto > 0 ? (c - p).Dot(way) / upto : 0});
+      if (way.SquareModulus() < 0.5) // (at a cone's tip: it can't tell)
+        seen.back() = {from, 1}, seen.push_back({from, -1});
+      if (f.kept)
+      {
+        n.kept_most  = std::min(n.kept_most, upto);
+        n.kept_least = std::min(n.kept_least, from);
+      }
+      n.least = std::min(n.least, from);
+      most    = std::min(most, upto);
+    }
+    // (Of all faces that may meet in the nearest point: a point in front of every one is outside, one behind every one
+    // inside: the areas of the cone they are there, each times its cosine, add up to that side's sign.)
+    double lo = 1, hi = -1;
+    for (const auto& [from, cosine] : seen)
+      if (from <= most)
+        lo = std::min(lo, cosine), hi = std::max(hi, cosine);
+    n.way = lo > -0.02 && hi > 0.3 ? 1 : hi < 0.02 && lo < -0.3 ? -1 : 0;
+    return n;
+  }
+  // Whether every point of the cube round `c` (half its side `r`) lies within `t` of a kept face's inside: by parallel
+  // planes, or cylinders or spheres round one middle, together.
+  bool cover(const gp_XYZ& c, double r, double t, size_t& work) const
+  {
+    const double half = r * std::sqrt(3.0);
+    for (const Stack& g : stacks_)
+    {
+      const gp_XYZ to = c - g.at;
+      const double x  = g.kind == GeomAbs_Plane ? to.Dot(g.way) : g.kind == GeomAbs_Cylinder ? to.Crossed(g.way).Modulus() : to.Modulus();
+      const double e  = g.kind == GeomAbs_Plane ? r * (std::abs(g.way.X()) + std::abs(g.way.Y()) + std::abs(g.way.Z())) : half;
+      std::vector<std::pair<double, double>> over;
+      for (const auto& [height, i] : g.faces)
+      {
+        if (std::abs(height - x) >= t + e)
+          continue;
+        // (The feet of the cube's points lie this near its middle's.)
+        const double round = g.kind == GeomAbs_Plane ? half : x > 1.01 * half ? half * std::max(1.0, height / (x - half)) : -1;
+        if (round < 0)
+          continue;
+        work += 60;
+        const Face& f = faces_[i];
+        const auto  q = foot(f, c);
+        if (q && f.outline.at(f.s.Value(q->X(), q->Y()).XYZ(), round + step_).first < 0)
+          over.push_back({height - t, height + t});
+      }
+      std::sort(over.begin(), over.end());
+      double upto = x - e;
+      for (const auto& [a, b] : over)
+        if (a <= upto)
+          upto = std::max(upto, b);
+      if (upto >= x + e)
+        return true;
+    }
+    return false;
+  }
+
+private:
+  struct Face
+  {
+    BRepAdaptor_Surface                      s;
+    std::unique_ptr<BRepTopAdaptor_FClass2d> in;
+    NearestPoint                             outline;
+    gp_XYZ                                   lo, hi;
+    double                                   side;
+    bool                                     kept;
+  };
+  struct Stack // (kept faces side by side, by their height along `way`, or their radius)
+  {
+    GeomAbs_SurfaceType                    kind;
+    gp_XYZ                                 at, way;
+    std::vector<std::pair<double, size_t>> faces;
+  };
+  std::vector<Face>  faces_;
+  std::vector<Stack> stacks_;
+  double             step_ = 0;
+
+  static gp_Pnt2d along(const Face& f, const gp_XYZ& c)
+  {
+    double u = 0, v = 0;
+    switch (f.s.GetType())
+    {
+      case GeomAbs_Plane: ElSLib::Parameters(f.s.Plane(), c, u, v); break;
+      case GeomAbs_Cylinder: ElSLib::Parameters(f.s.Cylinder(), c, u, v); break;
+      case GeomAbs_Cone: ElSLib::Parameters(f.s.Cone(), c, u, v); break;
+      case GeomAbs_Sphere: ElSLib::Parameters(f.s.Sphere(), c, u, v); break;
+      default: ElSLib::Parameters(f.s.Torus(), c, u, v); break;
+    }
+    return {u, v};
+  }
+  static std::optional<gp_Pnt2d> foot(const Face& f, const gp_XYZ& c)
+  {
+    const gp_Pnt2d q = along(f, c);
+    return f.in->Perform(q) == TopAbs_IN ? std::optional(q) : std::nullopt;
+  }
+  // The way out of the solid at a face's point (none at a cone's tip).
+  static gp_XYZ outside(const Face& f, const gp_XYZ& p)
+  {
+    const gp_Pnt2d q = along(f, p);
+    gp_Pnt         at;
+    gp_Vec         du, dv;
+    f.s.D1(q.X(), q.Y(), at, du, dv);
+    const gp_XYZ n = du.XYZ().Crossed(dv.XYZ()) * f.side;
+    return n.Modulus() > 1e-9 * du.Magnitude() * dv.Magnitude() && n.Modulus() > 0 ? n / n.Modulus() : gp_XYZ();
+  }
+  void stack(size_t i)
+  {
+    const BRepAdaptor_Surface& s    = faces_[i].s;
+    const GeomAbs_SurfaceType  kind = s.GetType();
+    if (kind != GeomAbs_Plane && kind != GeomAbs_Cylinder && kind != GeomAbs_Sphere)
+      return;
+    const gp_XYZ at  = (kind == GeomAbs_Plane ? s.Plane().Location() : kind == GeomAbs_Cylinder ? s.Cylinder().Location() : s.Sphere().Location()).XYZ();
+    const gp_XYZ way = kind == GeomAbs_Plane ? s.Plane().Axis().Direction().XYZ() : kind == GeomAbs_Cylinder ? s.Cylinder().Axis().Direction().XYZ() : gp_XYZ(0, 0, 1);
+    const double radius = kind == GeomAbs_Cylinder ? s.Cylinder().Radius() : kind == GeomAbs_Sphere ? s.Sphere().Radius() : 0;
+    const double near_  = 1e-6 * step_;
+    for (Stack& g : stacks_)
+    {
+      const gp_XYZ to = at - g.at;
+      if (g.kind != kind || (kind != GeomAbs_Sphere && way.Crossed(g.way).Modulus() > 1e-9) || (kind == GeomAbs_Cylinder && to.Crossed(g.way).Modulus() > near_) ||
+          (kind == GeomAbs_Sphere && to.Modulus() > near_))
+        continue;
+      g.faces.push_back({kind == GeomAbs_Plane ? to.Dot(g.way) : radius, i});
+      return;
+    }
+    stacks_.push_back({kind, at, way, {{radius, i}}});
+  }
+};
+
+// `walls_fill_part` by the faces' own surfaces; none where it can't tell in `most_work`.
+std::optional<bool> exact_walls_fill_part(const TopoDS_Shape& solid, const ShapeIMap& removed, double t, size_t most_work)
+{
+  const std::optional<ExactFaces> faces = ExactFaces::of(solid, removed, t / 6);
+  if (!faces)
+    return {};
+  Bnd_Box box;
+  BRepBndLib::Add(solid, box);
+  const gp_XYZ lo = box.CornerMin().XYZ(), hi = box.CornerMax().XYZ();
+  // (A hair less than a wall, so that walls that only touch don't count.)
+  const double wall = t * (1 - 1e-5);
+  struct Cube
+  {
+    gp_XYZ c;
+    double r;
+    bool   inside;
+  };
+  struct Ball // (off all faces, outside or inside as its middle is)
+  {
+    gp_XYZ c;
+    double r   = 0;
+    int    way = 0;
+  };
+  std::array<Ball, 512> told_of;
+  size_t                balls = 0, work = 0;
+  std::vector<Cube>     cubes{{(lo + hi) / 2, std::max({hi.X() - lo.X(), hi.Y() - lo.Y(), hi.Z() - lo.Z()}) / 2 * 1.0001, false}}, next;
+  while (!cubes.empty())
+  {
+    next.clear();
+    for (const Cube& c : cubes)
+    {
+      const double half = c.r * std::sqrt(3.0);
+      if ((work += 100) > most_work)
+        return {};
+      if (faces->cover(c.c, c.r, wall, work))
+        continue;
+      const ExactFaces::Near d = faces->at(c.c, work);
+      if (d.kept_most + half < wall)
+        continue;
+      bool inside = c.inside;
+      if (!inside && d.least > 1e-3 * t)
+      {
+        int way = d.way;
+        for (size_t i = 1; i <= std::min(balls, told_of.size()) && way == 0; ++i)
+          if (const Ball& b = told_of[(balls - i) % told_of.size()]; (c.c - b.c).SquareModulus() < (b.r + d.least) * (b.r + d.least))
+            way = b.way;
+        if (way != 0)
+          told_of[balls++ % told_of.size()] = {c.c, d.least, way};
+        if (way > 0 && d.least > half)
+          continue;
+        inside = way < 0 && d.least > half;
+        if (way < 0 && d.kept_least > t)
+          return false;
+      }
+      else if (inside && d.kept_least > t)
+        return false;
+      if (c.r < 0.02 * t)
+        return {};
+      for (int i = 0; i < 8; ++i)
+        next.push_back({c.c + gp_XYZ(i & 1 ? 1 : -1, i & 2 ? 1 : -1, i & 4 ? 1 : -1) * (c.r / 2), c.r / 2, inside});
+    }
+    cubes.swap(next);
+  }
+  return true;
+}
+
 // Whether an inward shell's walls fill the part: no point of it is a wall away from every kept face, so nothing is left to
 // hollow (live c82c: a tray of 0.5 mm walls at 12 mm, "Could not shell part with selections."; a cube from half its width, live
 // 1765; motor-mount-jack at 2 mm took the slabs a minute). Cubes over the part, halved until each is seen to be outside, or within a wall of a kept face's point
@@ -988,6 +1272,8 @@ bool walls_fill_part(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>&
   ShapeIMap rm;
   for (const TopoDS_Shape& f : removed)
     rm.Add(f);
+  if (const auto told = exact_walls_fill_part(solid, rm, t, most_work))
+    return *told;
   Bnd_Box box;
   BRepBndLib::Add(solid, box);
   double x0, y0, z0, x1, y1, z1;

@@ -3141,6 +3141,30 @@ fn a_shell_that_opens_nothing_is_an_error() {
     assert!(shell_opens_somewhere(&plate, &[&faces_where(&plate, |c| (c.y - 40.0 * mm).abs() < 1e-9)[..], &front].concat(), &slit, 2.0 * mm).unwrap(), "one of two faces");
 }
 
+/// Walls that touch along a sheet all over a part far larger than they are thick: the part as it was, as on a small one; any
+/// thicker an error (points a part of a wall apart gave up on these, and the slabs had nothing to leave).
+#[test]
+fn walls_that_touch_all_over_a_large_part_leave_it_as_it_is() {
+    set_working_scale(1000.0).unwrap();
+    let mm = 1e-3;
+    let b = |a: [f64; 3], b: [f64; 3]| bx(a.map(|x| x * mm), b.map(|x| x * mm));
+    let c = |x: f64, y: f64, z: f64, r: f64, h: f64| cyl_z(x * mm, y * mm, z * mm, r * mm, h * mm);
+    let plate = b([0.0; 3], [200.0, 150.0, 4.0]);
+    let holed = cut(&cut(&plate, &c(60.0, 60.0, -1.0, 20.0, 10.0)).unwrap().shape, &c(140.0, 90.0, -1.0, 5.0, 10.0)).unwrap().shape;
+    let cup = cut(&c(0.0, 0.0, 0.0, 50.0, 100.0), &c(0.0, 0.0, 2.0, 48.0, 100.0)).unwrap().shape;
+    let tray = cut(&b([0.0; 3], [200.0, 150.0, 100.0]), &b([4.0; 3], [196.0, 146.0, 200.0])).unwrap().shape;
+    let front = |s: &Shape| faces_where(s, |c| c.y.abs() < 1e-9);
+    let top = |s: &Shape, z: f64| faces_where(s, |c| (c.z - z * mm).abs() < 1e-9);
+    for (name, part, open, t) in [("plate", &plate, front(&plate), 2.0), ("plate from its top", &plate, top(&plate, 4.0), 4.0),
+        ("plate with holes", &holed, front(&holed), 2.0), ("cup", &cup, top(&cup, 100.0), 1.0), ("tray", &tray, top(&tray, 100.0), 2.0)] {
+        assert_eq!(open.len(), 1, "{name}");
+        let r = shell_solid(part, &open, t * mm, ShellSide::Inside, ShellMethod::Auto);
+        let same = r.as_ref().is_ok_and(|r| r.shape.faces().len() == part.faces().len() && (vol(&r.shape) - vol(part)).abs() * 1e9 < 1e-3);
+        assert!(same, "{name} {t} mm by {}", last_shell_ways());
+        assert!(shell_solid(part, &open, (t + 0.01) * mm, ShellSide::Inside, ShellMethod::Auto).is_err(), "{name} a little thicker by {}", last_shell_ways());
+    }
+}
+
 /// Walls that meet in a single point only are an error, as along a line (live
 /// shell-walls-touch-1224: cones and a half ball opened at their flat base).
 #[test]
