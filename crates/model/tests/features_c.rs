@@ -6392,6 +6392,48 @@ fn a_foots_round_past_a_plates_edge_is_trimmed_by_its_side() {
     }
 }
 
+/// Thirteen R3 dimples in a lofted body, their rims rounded together (live rims52-1227's part: all 52 in about a second).
+/// One rim the fast build declined (a ring starting beside its hole's seam, a tool running all round its hole, a rim
+/// left in two edges) sent every rim to OCCT, over the time limit. (FILLET-MANY-RIMS.)
+#[test]
+fn the_round_rims_of_many_dimples_in_a_lofted_face_build_together() {
+    use noshape_kernel as k;
+    let ring = |&(x, a, b): &(f64, f64, f64)| -> Vec<DVec3> {
+        let on = |v: f64, r: f64| r * v.abs().powf(2.0 / 2.4).copysign(v);
+        (0..80).map(|i| PI + 2.0 * PI * i as f64 / 80.0).map(|t| DVec3::new(x, on(t.cos(), a), on(t.sin(), b)) * 1e-3).collect()
+    };
+    let rings: Vec<Vec<DVec3>> = [(-70.0, 34.0, 22.0), (-25.0, 40.0, 27.0), (25.0, 39.0, 26.0), (70.0, 32.0, 20.0)].iter().map(ring).collect();
+    let starts: Vec<DVec3> = rings.iter().map(|r| r[0]).collect();
+    let wires: Vec<k::Shape> = rings.iter().map(|r| k::make_wire(&[k::make_interpolated_spline(r, &[], true).unwrap()]).unwrap()).collect();
+    let mut part = k::loft_tool(&wires, false, &starts, true).unwrap().shape;
+    let dimples = (0..12).map(|i| (-54.0 + 9.0 * (i / 4) as f64, -13.5 + 9.0 * (i % 4) as f64)).chain([(9.0, -4.5)]);
+    for (x, y) in dimples {
+        let axis = k::Plane::new(DVec3::new(x, y, 17.0) * 1e-3, DVec3::Z, DVec3::NEG_X);
+        part = k::cut(&part, &k::make_cylinder(&axis, mm(3.0), mm(23.0), 2.0 * PI).unwrap()).unwrap().shape;
+    }
+    let (v0, n0) = (part.volume().unwrap(), part.faces().len());
+    let brep = String::from_utf8(part.to_brep_bytes().unwrap()).unwrap();
+    let mut s = Studio::new();
+    s.add("importForeign", move |p| p.set("blobData", ParamValue::Text(brep)));
+    let r = s.ok();
+    let b = &r.context.bodies[0];
+    let (edges, ef) = (b.shape.edges(), b.shape.edge_faces().unwrap());
+    let rim = |i: usize| ef[i].len() == 2 && edges[i].bounding_box(true).is_ok_and(|x| x.min.z > mm(17.5) && x.max.x - x.min.x < mm(6.5) && x.max.y - x.min.y < mm(6.5));
+    let picks: Vec<Reference> = (0..edges.len()).filter(|&i| rim(i)).map(|i| Reference::Edge((*b.edges[i]).clone())).collect();
+    assert!((13..=14).contains(&picks.len()), "{}", picks.len());
+    s.add("fillet", move |p| {
+        p.set("entities", ParamValue::Query(picks));
+        p.set("radius", expr("0.7 mm"));
+    });
+    let r = s.ok();
+    let shape = &r.context.bodies[0].shape;
+    assert!(shape.is_valid() && shape.open_edges().unwrap() == 0);
+    assert_eq!(shape.faces().len(), n0 + 13);
+    // (Live's 52 take 117.696 mm³, 2.26 each.)
+    let each = (v0 - shape.volume().unwrap()) * 1e9 / 13.0;
+    assert!((2.0..2.6).contains(&each), "{each} mm3 a rim");
+}
+
 /// A lofted body cut level at z 17.4 and a lofted post out of its side, whose foot comes to 1.5 mm from the cut's sharp
 /// edge (live overedge-1227, the free-form part): with Allow edge overflow the cut's plane, carried on, trims the round;
 /// without it the plane stays and the round rolls over its edge. (FILLET-R3-REFUSED-SINCE-113.)

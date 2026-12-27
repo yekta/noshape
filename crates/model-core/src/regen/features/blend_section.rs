@@ -3125,6 +3125,10 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
             if !open && !kept {
                 return Err(fail("the rounds' Booleans lost the part"));
             }
+            // (OCCT's fuse can give the part back as it was, valid, the picked edge still sharp: FILLET-OK-UNCHANGED.)
+            if !open && op == k::BooleanOp::Fuse && unchanged(&s) {
+                return Err(fail("the rounds' fuse left the part as it was"));
+            }
             // (A concave round's loft a hair off a free-form wall leaves skins of a few um apart from the part: dropped
             // (c2-impeller-loft's #38 loft side, 0.01 mm3 along 30 mm).)
             if op == k::BooleanOp::Fuse && uncut.shape.count(ShapeType::Solid) == 1 && s.count(ShapeType::Solid) > 1 {
