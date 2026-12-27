@@ -17,6 +17,14 @@ copy; the small `.fs` cases are synthetic and may be typed into live). "main" = 
   lofted body says Ok and gives the body back unchanged, the edge still sharp (5 faces, 248,024.2956 mm³ before and after). The
   rolling ball's fuse returned its input and only "valid, one solid" was asked. Synthetic, syn.py np=8 N=40 y=12.6 k=0.9. Wanted: the
   round itself (the direct build of FILLET-R3-REFUSED-SINCE-113 may give it), and never Ok without a round.
+- [ ] P1 **FILLET-MANY-RIMS (core)** (0.4.113 and main; the user's goggles, lead 12-27) native/rims_ok_alone_fail_together.noshape: R0.7 on
+  the 52 top rims of dimples that don't touch. Each alone is Ok (52 of 52, his count). Together 1, 2, 4 rims take 9, 19, 20 s (busy
+  host); 13 are "Failed to fillet selections." after 33 s by our own time limit, Ok without it (52 s, 120 faces); 52 fail without it too (120 s):
+  a second cause. 40 % of the time is Extrema_GenExtPS (BuildGrid, Perform): the closest-point grid of the whole loft face. Wanted: rims that
+  share no face but the big one cost alike each, one failing rim never takes the others' limit, and all 52 build.
+- [ ] P2 **FILLET-OVER-CUTS-SLOW (core)** (0.4.113 and main) native/edge_fillet_over_scoops_slow.noshape: R6 on the outline edge (0, 120.5, 24.6)
+  runs over four cone cuts: right (22 faces, 123,467.54 mm³) but 69 s on the Mac, 45 to 84 s here; 0.1 s with the cuts after it (his time).
+  The same Extrema grid is on top.
 - [ ] P2 **LOFT-TWO-CLOSED-SPLINES (core)** (main too) native/closed_curve_loft_fails.noshape: a surface Loft of two closed interpolated
   splines of 50 points fails; with every point of the first moved 10 % towards the second it builds, as open halves too.
 - [ ] P2 **STEP-OFFSET-FACE-DENSE (core)** (main too) native/step_size_offset_floor.noshape: 20 round floors cut up to an offset surface make
