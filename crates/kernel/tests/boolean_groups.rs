@@ -697,6 +697,26 @@ fn a_step_up_to_ten_microns_between_two_fused_blocks_is_gone() {
     }
 }
 
+/// Only a step's face goes: the walls of a foil up to 10 um thick (they stand between two faces that face away from each
+/// other) and the floor of a slot as narrow (its walls face each other) stay, and with them the volume.
+#[test]
+fn a_foils_walls_and_a_narrow_slots_floor_stay() {
+    let _ = set_working_scale(1000.0);
+    let b = |lo: [f64; 3], hi: [f64; 3]| make_box_corners(DVec3::from(lo) * 1e-3, DVec3::from(hi) * 1e-3).unwrap();
+    let block = b([0.0; 3], [40.0, 40.0, 20.0]);
+    for um in [1.0, 5.0, 10.0, 50.0] {
+        let foil = common(&block, &b([10.0, 10.0, 10.0], [60.0, 30.0, 10.0 + um * 1e-3])).unwrap().shape;
+        let v = 600.0 * um * 1e-3 * 1e-9;
+        assert_eq!(counts(&foil), (6, 12, 8), "foil {um} um");
+        assert!(foil.is_valid() && (foil.volume().unwrap() - v).abs() < 1e-3 * v, "foil {um} um: {} of {v}", foil.volume().unwrap());
+    }
+    for um in [5.0, 10.0, 50.0] {
+        let cut = boolean(BooleanOp::Cut, &[block.clone()], &[b([-1.0, 20.0, 10.0], [41.0, 20.0 + um * 1e-3, 21.0])], &BooleanOptions::default()).unwrap().shape;
+        assert_eq!(counts(&cut), (10, 24, 16), "slot {um} um");
+        assert!(cut.is_valid(), "slot {um} um");
+    }
+}
+
 /// A step only partly under 10 um stays (asm-isaac-ball a04711's Extrude 4: live keeps a 0.05 mm² face 1 to 110 um
 /// wide): the second block's top rising from 1 um over the first's at y = 0 to 110 um at y = 10 mm.
 #[test]
