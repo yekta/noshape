@@ -1785,6 +1785,15 @@ impl AssemblyView {
         self.lock_positions(self.assembly(cx)?.instance(id)?, cx)?.into_iter().find(|(k, _)| k == key).map(|(_, n)| n)
     }
 
+    /// The lock icon's tooltip; it stays with its position deleted (live hm1226-lock-deleted, two takes).
+    pub(super) fn lock_tip(&self, id: InstanceId, lock: &SubassemblyLock, cx: &App) -> String {
+        match (lock, self.lock_position_name(id, lock, cx)) {
+            (SubassemblyLock::Named(_), Some(name)) => format!("Locked at named position {name}"),
+            (SubassemblyLock::Named(_), None) => "Named position not found.".to_string(),
+            _ => "Locked at current position".to_string(),
+        }
+    }
+
     /// Source-specific instance entries: Lock/follow position (subassemblies),
     /// Edit standard content, Change configuration.
     fn instance_source_entries(&self, inst: &Instance, multi: bool, cx: &App) -> Vec<MenuEntry> {

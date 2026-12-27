@@ -184,7 +184,14 @@ fn a_lock_follows_its_named_position_through_a_rename(cx: &mut TestAppContext) {
         }
         out
     };
-    cx.update(|cx| assert_eq!(rows(view.read(cx), cx), ["Unlock", "Lock current position", "Sub Open", "✓ Sub 77", "Sub Shut"]));
+    let tip = |v: &AssemblyView, cx: &gpui_kit::App| {
+        let id = instance(v, "Sub <1>", cx);
+        v.lock_tip(id, &v.assembly(cx).unwrap().instance(id).unwrap().lock, cx)
+    };
+    cx.update(|cx| {
+        assert_eq!(rows(view.read(cx), cx), ["Unlock", "Lock current position", "Sub Open", "✓ Sub 77", "Sub Shut"]);
+        assert_eq!(tip(view.read(cx), cx), "Locked at named position 77");
+    });
     cx.update(|cx| {
         view.update(cx, |v, cx| {
             v.edit_doc("Delete named position : 77", cx, |doc, _| {
@@ -194,6 +201,7 @@ fn a_lock_follows_its_named_position_through_a_rename(cx: &mut TestAppContext) {
                 }
             });
             assert_eq!(rows(v, cx), ["Unlock", "Lock current position", "Sub Open", "Sub Shut"]);
+            assert_eq!(tip(v, cx), "Named position not found.");
         })
     });
 }
