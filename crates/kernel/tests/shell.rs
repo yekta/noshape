@@ -1001,16 +1001,26 @@ fn an_outward_wall_leaves_a_chamfered_holes_mouth_open() {
     let mouth = edges_where(&b, |i| i.start.y.abs() < 1e-9 && i.end.y.abs() < 1e-9 && (i.start - DVec3::new(0.03, 0.0, 0.012)).length() < 0.002);
     assert_eq!(mouth.len(), 1);
     let part = chamfer(&b, &mouth, ChamferSpec::Equal(0.00015), &[]).unwrap().shape;
-    let r = shell_solid(&part, &faces_where(&part, |c| c.z.abs() < 1e-9), 0.002, ShellSide::Outside, ShellMethod::Auto).unwrap().shape;
-    assert!(r.is_valid());
-    let at = |x: f64, y: f64| r.classify_point(DVec3::new(x, y, 0.012), 1e-7).unwrap();
-    assert!(matches!(at(0.034, -0.0016), PointClass::Inside));
-    assert!(matches!(at(0.03, -0.0016), PointClass::Outside));
+    // (However the part lies: turned 30 degrees, or mirrored, the space outside once counted as inside the hole's mouth.)
+    let turned = Transform::Rotate { origin: DVec3::ZERO, axis: DVec3::Z, angle: std::f64::consts::FRAC_PI_6 };
+    let mirrored = Transform::Mirror(Plane::from_normal(DVec3::ZERO, DVec3::X));
+    chamfered_mouth_open(&part, "as made", |p| p);
+    for (how, by) in [("turned", turned), ("mirrored", mirrored)] {
+        chamfered_mouth_open(&part.transformed(&by).unwrap(), how, |p| by.matrix().transform_point3(p));
+    }
+}
+
+fn chamfered_mouth_open(part: &Shape, how: &str, lies: impl Fn(DVec3) -> DVec3) {
+    let r = shell_solid(part, &faces_where(part, |c| c.z.abs() < 1e-9), 0.002, ShellSide::Outside, ShellMethod::Auto).unwrap().shape;
+    assert!(r.is_valid(), "{how}");
+    let at = |x: f64, y: f64| r.classify_point(lies(DVec3::new(x, y, 0.012)), 1e-7).unwrap();
+    assert!(matches!(at(0.034, -0.0016), PointClass::Inside), "{how}");
+    assert!(matches!(at(0.03, -0.0016), PointClass::Outside), "{how}");
     for y in [-0.0007, 0.001, 0.02, 0.041] {
-        assert!(matches!(at(0.03, y), PointClass::Inside), "the hole is filled at {y}");
+        assert!(matches!(at(0.03, y), PointClass::Inside), "{how}: the hole is filled at {y}");
     }
     let mm3 = r.volume().unwrap() * 1e9;
-    assert!((mm3 - 15560.70).abs() < 0.5, "{mm3}");
+    assert!((mm3 - 15560.70).abs() < 0.5, "{how}: {mm3}");
 }
 
 /// A plate whose far end is a spline, tighter than the wall there: the end's offset crosses itself and is cut where it does
@@ -1273,7 +1283,7 @@ fn a_pointed_cone_opened_at_its_base_is_hollowed_up_to_its_fill() {
             ShellSide::Outside => volume(0.04 + t / slant.sin()) - volume(0.04),
             _ => volume(0.04) - volume(0.04 - t / slant.sin()),
         };
-        assert_eq!((last_shell_path(), r.count(ShapeType::Face), r.is_valid()), ("quadrics", 3, true), "{t}");
+        assert_eq!((last_shell_path().as_str(), r.count(ShapeType::Face), r.is_valid()), ("quadrics", 3, true), "{t}");
         assert!((vol(&r) * 1e9 - want).abs() < 1e-3, "{t}: {} not {want} mm³", vol(&r) * 1e9);
     }
     assert!(shell_solid(&cone, &base, 18e-3, ShellSide::Inside, ShellMethod::Auto).is_err());
