@@ -14140,11 +14140,13 @@ fn glyph_entities(sk: &Sketch, k: &ConstraintKind) -> Vec<EntityId> {
     }
 }
 
-/// Whether arc `arc` was drawn by the Tangent arc tool from an end of `from`: it starts or ends there and carries no
-/// radius (a sketch fillet's does) nor offset (a slot's cap).
+/// Whether arc `arc` was drawn by the Tangent arc tool from an end of `from`: it is the later of the two (a line drawn on
+/// from an arc has the Tangent's tile itself: live2 hm1223-feel-hook s287, picked there and deleted), starts or ends there
+/// and carries no radius (a sketch fillet's does) nor offset (a slot's cap).
 fn tangent_arc_of(sk: &Sketch, from: EntityId, arc: EntityId) -> bool {
     let (Some((s, e)), Some((p, q))) = (sk.endpoints(arc), sk.endpoints(from)) else { return false };
     sk.kind(arc) == Some(EntityKind::Arc)
+        && arc.0 > from.0
         && [s, e].iter().any(|x| *x == p || *x == q)
         && !sk.constraints().any(|c| match c.kind {
             ConstraintKind::Radius { curve, .. } | ConstraintKind::Diameter { curve, .. } => curve == arc,
@@ -17221,6 +17223,20 @@ mod tests {
             ed.tool_up(&mut d, at);
             assert_eq!(ed.selected_constraints, picked, "pressed on the glyph on {e:?}");
         }
+        // A line drawn on from the arc's end: its Tangent on the line, picked there.
+        let (start, end) = d.sketch.endpoints(arc).unwrap();
+        let from = if start == d.sketch.endpoints(line).unwrap().1 { end } else { start };
+        let to = d.sketch.add_point(v(0.01, 0.02));
+        let next = d.sketch.add_line_between(from, to).unwrap();
+        let tangent = d.sketch.add_constraint(ConstraintKind::Tangent { a: next, b: arc }).unwrap();
+        let tiles: Vec<_> = ed.constraint_glyphs(&d).into_iter().filter(|g| g.constraint == tangent).map(|g| (g.entity, g.copy)).collect();
+        assert_eq!(tiles, vec![(next, false)]);
+        ed.hover_constraint = Some(tangent);
+        ed.pressed_glyph = Some((tangent, next, false));
+        ed.selected_constraints.clear();
+        ed.tool_down(&mut d, v(0.02, 0.02), None, false, false);
+        ed.tool_up(&mut d, v(0.02, 0.02));
+        assert_eq!(ed.selected_constraints, vec![tangent]);
     }
 
     /// The user's report (lead 12-18, live2 hm1218-glyphs): a click on the snapped centre's Concentric tile with the
