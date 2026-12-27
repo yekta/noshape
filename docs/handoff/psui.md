@@ -41,8 +41,10 @@ docs/DECISIONS.md (read first; it wins over anything here).
   **FILLET-RUNS-ON-AT-A-CORNER (core)**: OCCT carries a fillet on to an edge up to 5.7 degrees off, live doesn't at 2.94 (local repro:
   /root/psui-scratch/ss/a.jsonl with `/root/green/noshape batch`, a second). live2: case 1 confirmed (two takes), case 3 first take, both as we do.
 - **psui-s1** (s1.log) runs by itself after m6 if "== spline" is green: red without the first edge, clippy, full suites in 4 parts.
+- **20:51:** psui-nx3b and psui-key are in the land queue. `psui-spline` 0e6249d6e1 (side.rs is now model-core's `regen/side.rs`; NOT compiled yet): a Part Studio's Mate connector on a curved side runs along the edge (live2 20:43, 20:45), and one at an edge's far end no longer lands at the near end; psui-s1 runs it after m6 with three red controls (edge, way, end).
+- m6: spline side green (5 tests), "without tick" red as wanted; the suites run. n4 part 1 green; its "without cover" is red as the menu's 1 px border covers the row's press at the same x (test now counts it, ac70d1ae25); part 3 proves it: cover red with "under the open menu", left (59 px) green.
 - **MENU-ROW-ASM-FOLDER** is in psui-nx3b, **MENU-ROW-MATE-MARK** in psui-next4 (n4 waits on ymini2 behind qa and skasm): tick after landing.
-- TAKE-BREAK-LINE-INDEX: hover is on main (7e1dae64dc); replay hm1225-drw-breakdrag. PS-CONNECTOR-CURVED-SIDE-TURNS: waits for live2.
+- TAKE-BREAK-LINE-INDEX: hover is on main (7e1dae64dc); replay hm1225-drw-breakdrag. PS-CONNECTOR-CURVED-SIDE-TURNS: coded on psui-spline 0e6249d6e1, see the top.
 - skasm asks (relay 20:3x): if live places drw431-dim-frame-edge's dimension only at Escape, that is ours to fix; live2 takes it again.
 - spark: ab5's build in the queue, rn4 after it. All after psui-key lands after the 05:00 release is cut.
 
