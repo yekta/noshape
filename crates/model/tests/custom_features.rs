@@ -4791,6 +4791,41 @@ export const movedFace = defineFeature(function(context is Context, id is Id, de
     assert_eq!(lows, vec![0.0, 0.0, 30.0], "the board and the copy stay at z 0; the pin's face moved 20 and 10 mm up");
 }
 
+/// `sketchEntityQuery` finds a curve under the sketch's id and under its `wireOp`, a dot in the curve's name or not; std's
+/// fCone names its axis so.
+#[test]
+fn a_sketch_curve_is_found_under_the_sketchs_wire_op() {
+    let fx = Fixture::new(&studio(r#"
+function v(x, y, z) { return vector(x, y, z) * millimeter; }
+function nb(context, q) { return size(evaluateQuery(context, q)); }
+
+annotation { "Feature Type Name" : "Wire op" }
+export const wireOp = defineFeature(function(context is Context, id is Id, definition is map)
+    precondition {}
+    {
+        const sk = newSketchOnPlane(context, id + "k", { "sketchPlane" : plane(v(0, 0, 0), vector(0, 0, 1)) });
+        skLineSegment(sk, "line0", { "start" : vector(0, 0) * millimeter, "end" : vector(0, 10) * millimeter });
+        skLineSegment(sk, "line.1", { "start" : vector(0, 10) * millimeter, "end" : vector(5, 10) * millimeter });
+        skSolve(sk);
+        for (var name in ["line0", "line.1", "line2"])
+            println(nb(context, sketchEntityQuery(id + "k", EntityType.EDGE, name)) ~ " " ~ nb(context, sketchEntityQuery(id + "k" + "wireOp", EntityType.EDGE, name)) ~ " "
+                ~ nb(context, sketchEntityQuery(id + "k" + "wireOp", EntityType.VERTEX, name ~ ".start")) ~ " " ~ nb(context, sketchEntityQuery(id + "k" + "imprint", EntityType.EDGE, name)));
+        for (var top in [3, 0])
+        {
+            const cone = id + ("c" ~ top);
+            fCone(context, cone, { "bottomCenter" : v(0, 0, 0), "topCenter" : v(0, 0, 10), "bottomRadius" : 5 * millimeter, "topRadius" : top * millimeter });
+            println(roundToPrecision(evVolume(context, { "entities" : qCreatedBy(cone, EntityType.BODY) }) / millimeter ^ 3, 1));
+        }
+    });
+"#));
+    let mut ps = PartStudio::new();
+    ps.features.push(ps.new_feature(&fx.ty("wireOp"), &fx.units).unwrap());
+    let r = fx.regen(&mut Regenerator::new(), &ps);
+    assert_ok(&r);
+    let out = custom::run::output_of(ps.features[0].id).expect("the run's output").output;
+    assert_eq!(out.trim().lines().collect::<Vec<_>>(), ["1 1 1 0", "1 1 1 0", "0 0 0 0", "513.1", "261.8"]);
+}
+
 /// A 20 mm cube `b`, a sheet over the part of it from x -5 to `$to` mm (20: the whole cube) at `$z` mm, then `$body`.
 const SPLIT_CUBE: &str = r#"
 function v(x, y, z) { return vector(x, y, z) * millimeter; }

@@ -2460,6 +2460,11 @@ fn historical(q: &QueryCx, query: &Value) -> Vec<Ent> {
             }
         }
         "SKETCH_ENTITY" => {
+            // (`sketchId + "wireOp"`: the sketch's own curves, as std's fCone names them.)
+            let marker = match op.split_last() {
+                Some((last, sketch)) if &**last == "wireOp" && !q.st.ctx.sketches.iter().any(|x| x.feature == marker) => super::marker_of(sketch),
+                _ => marker,
+            };
             // (The sketch's piece holding the entity's body.)
             let piece = |e: u32| q.st.ctx.sketches.iter().position(|x| x.feature == marker && x.holds(e));
             let name = query.get("sketchEntityId").as_str().unwrap_or_default();
