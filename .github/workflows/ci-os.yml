@@ -143,6 +143,7 @@ jobs:
 
       # With the vendored crates' builds beside target/ (rust-cache keeps registry crates only), keyed on vendor/.
       - uses: Swatinem/rust-cache@v2
+        id: rust
         with:
           key: occt-V8_0_1-vendored-${{ hashFiles('vendor/**') }}
           cache-directories: target-vendored
@@ -203,6 +204,17 @@ jobs:
       - name: Clippy (-D warnings)
         if: runner.os == 'Linux' && matrix.part == 1
         run: cargo clippy --locked --workspace --all-targets -- -D warnings
+
+      # Before the new caches are saved, so the quota never holds both (prune_caches.py).
+      - name: Delete the caches this job replaces
+        if: always() && env.NOSHAPE_SAVE_CACHES == 'true' && github.ref == 'refs/heads/main' && matrix.part == 1
+        continue-on-error: true
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUST_SAVES: ${{ job.status == 'success' && steps.rust.outputs.cache-hit != 'true' }}
+          CCACHE_SAVES: ${{ steps.ccache.outputs.dir != '' && steps.ccache.outputs.hit != 'true' }}
+        run: $(command -v python3 || command -v python) .github/ci/prune_caches.py --before-save test
 
       - name: Save the C/C++ cache
         if: always() && env.NOSHAPE_SAVE_CACHES == 'true' && matrix.part == 1 && steps.ccache.outputs.dir != '' && steps.ccache.outputs.hit != 'true'
@@ -281,6 +293,7 @@ jobs:
 
       # With the vendored crates' builds beside target/ (rust-cache keeps registry crates only), keyed on vendor/.
       - uses: Swatinem/rust-cache@v2
+        id: rust
         with:
           key: occt-V8_0_1-vendored-${{ hashFiles('vendor/**') }}
           cache-directories: target-vendored
@@ -299,6 +312,17 @@ jobs:
           name: noshape-${{ runner.os }}-${{ runner.arch }}
           path: target/release/${{ inputs.exe }}
           if-no-files-found: error
+
+      # Before the new caches are saved, so the quota never holds both (prune_caches.py).
+      - name: Delete the caches this job replaces
+        if: always() && env.NOSHAPE_SAVE_CACHES == 'true' && github.ref == 'refs/heads/main'
+        continue-on-error: true
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUST_SAVES: ${{ job.status == 'success' && steps.rust.outputs.cache-hit != 'true' }}
+          CCACHE_SAVES: ${{ steps.ccache.outputs.dir != '' && steps.ccache.outputs.hit != 'true' }}
+        run: $(command -v python3 || command -v python) .github/ci/prune_caches.py --before-save release
 
       - name: Save the C/C++ cache
         if: always() && env.NOSHAPE_SAVE_CACHES == 'true' && steps.ccache.outputs.dir != '' && steps.ccache.outputs.hit != 'true'

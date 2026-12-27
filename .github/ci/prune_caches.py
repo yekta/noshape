@@ -7,6 +7,11 @@ Caches of release tags are deleted (no later run can read them), and any cache n
 CI no longer makes, a branch's).
 
   python3 prune_caches.py [--dry-run]       (GH_TOKEN with actions: write, GITHUB_REPOSITORY)
+  python3 prune_caches.py --before-save <test|release> [--dry-run]
+      In a job about to save (ci-os.yml): deletes this OS's caches of that job which the new ones replace, so old and
+      new never stand side by side. Over the quota GitHub evicts whatever was used longest ago, OpenCascade's builds
+      too (12-27: 40 to 70 minutes each to make again). RUNNER_OS, GITHUB_REF; RUST_SAVES / CCACHE_SAVES = true where
+      that cache is saved.
 """
 import datetime
 import json
@@ -38,6 +43,30 @@ def kind(key):
     return re.sub(r"(-[0-9a-f]{8,})+$", "", key)
 
 
+def mb(n):
+    return f"{n / 2**20:,.0f} MB"
+
+
+def delete(c, why):
+    print(f"delete {mb(c['size_in_bytes']):>9}  {why:12}  {c['ref']}  {c['key']}")
+    if not dry:
+        api("-X", "DELETE", f"repos/{repo}/actions/caches/{c['id']}")
+
+
+if "--before-save" in sys.argv:
+    job = sys.argv[sys.argv.index("--before-save") + 1]
+    os_name = os.environ["RUNNER_OS"]
+    platform = {"macOS": "Darwin", "Windows": "Windows_NT"}.get(os_name, os_name)
+    made = []
+    if os.environ.get("RUST_SAVES") == "true":
+        made.append(rf"v0-rust-.*-{job}-{platform}-")
+    if os.environ.get("CCACHE_SAVES") == "true":
+        made.append(rf"cargo-ccache-{os_name}-.*-{job}-")
+    for c in caches:
+        if c["ref"] == os.environ["GITHUB_REF"] and any(re.match(m, c["key"]) for m in made):
+            delete(c, "replaced now")
+    sys.exit()
+
 now = datetime.datetime.now(datetime.timezone.utc)
 newest = {}
 for c in caches:
@@ -55,11 +84,8 @@ for c in caches:
     elif age > datetime.timedelta(days=2):
         drop.append((c, "unused"))
 
-mb = lambda n: f"{n / 2**20:,.0f} MB"
 total = sum(c["size_in_bytes"] for c in caches)
 freed = sum(c["size_in_bytes"] for c, _ in drop)
 for c, why in drop:
-    print(f"delete {mb(c['size_in_bytes']):>9}  {why:12}  {c['ref']}  {c['key']}")
-    if not dry:
-        api("-X", "DELETE", f"repos/{repo}/actions/caches/{c['id']}")
+    delete(c, why)
 print(f"{len(caches)} caches, {mb(total)}; deleted {len(drop)}, {mb(freed)}; {mb(total - freed)} left")

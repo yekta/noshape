@@ -71,7 +71,9 @@ memory, vibex6, vibex7 and vibex8 8 cores and 29 GB each. vibe2 also runs the la
 minute; else built through ccache whose cache falls back to the previous patch set's, so a patch change rebuilds in
 1-3 minutes, not 22-43), then **Test** (T1 or T2, clippy on Linux) and **Release build** (a compile check without LTO;
 release.yml builds the shipped binary) side by side. The big caches (rust-cache, OCCT's ccache) are saved from main
-only and `prune-caches` keeps one of each kind, so the 10 GB cache quota holds; branches and tags restore main's. To
+only and `prune-caches` keeps one of each kind, so the 10 GB cache quota holds; a job deletes the caches it replaces
+just before it saves its own (`prune_caches.py --before-save`), as old and new side by side went over the quota and
+GitHub then dropped OpenCascade's (12-27). Branches and tags restore main's. To
 measure warm runs on a branch: `gh workflow run ci.yml --ref <branch> -f save_caches=true` (delete the branch's
 caches afterwards: `gh cache list --ref refs/heads/<branch>`).
 

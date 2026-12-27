@@ -82,6 +82,9 @@ jobs:
   linux:
     name: Linux x86_64
     needs: resolve
+    permissions:
+      actions: write # a job deletes the caches it replaces
+      contents: read
     uses: ./.github/workflows/ci-os.yml
     with:
       os: ubuntu-24.04 # validated image; ubuntu-latest moves to 26.04 from 2026-10-19
@@ -93,6 +96,9 @@ jobs:
   macos:
     name: macOS arm64
     needs: resolve
+    permissions:
+      actions: write # a job deletes the caches it replaces
+      contents: read
     uses: ./.github/workflows/ci-os.yml
     with:
       os: macos-latest
@@ -104,6 +110,9 @@ jobs:
   windows:
     name: Windows x86_64 (MSVC)
     needs: resolve
+    permissions:
+      actions: write # a job deletes the caches it replaces
+      contents: read
     uses: ./.github/workflows/ci-os.yml
     with:
       os: windows-latest
