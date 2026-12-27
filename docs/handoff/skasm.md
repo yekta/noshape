@@ -31,7 +31,9 @@ Updated 2026-12-27 11:05 UTC. Read docs/DECISIONS.md first; history (all states 
   test, the UI crate. Green: land from skasm-perp and **tell core the chamfer rule is on main** (INFENTO-PEDAL-FILLET: 24 faces, 66 edges, 87,057.04 mm3). Then agent/skasm-horord 8bcc47b583 on it (HORDONE).
 - **L profile drawn the other way round (hm1226-lprof-lowrev, -lieneg):** the step's line is Perpendicular there, not Horizontal, and the rule in constructive.rs passed it over. Written, not
   compiled: /root/tmp/skasm/lp/lp.diff (patch -p1; solver and its test). skasm-pcbt's part 2 tries it after PCB2DONE (tests lpsketch, all lprof takes, LPDONE). Green: its own commit after skasm-pcb.
-- **Chamfer stack (skasm-pcb):** PCB1DONE is green (11:2x: the model crates 895 + 168 + 137, parity 152, the T2 chamfer test); part 2 (sketch, UI, takes) has its ticket on ymini2.
+- **Chamfer stack (skasm-pcb d7da81a1a5, worktree skasm-perp): ALL GREEN 12:14** (model crates 895, parity 152, the T2 chamfer test, sketch and scene, the UI crate, takes: only 0.0001 mm). The L profile fix
+  on top (/root/tmp/skasm/lp/lp.diff) is green too: solver tests and all hm1226-lprof takes match. Not queued on purpose: it changes chamfers of saved documents, so AFTER tonight's cut. Then: run the T2
+  sheet metal tests once (it has the flex PCB's Finish), commit lp.diff as its own commit, land.sh from skasm-perp, tell core the chamfer rule is on main (INFENTO-PEDAL-FILLET waits for it).
 - **Corner break's Curvature section: agent/skasm-cbreak 91021cdc78** (on skasm-mid; checked out in worktree skasm-next, don't switch it while unit skasm-cbk waits). Unit skasm-cbk (ymini,
   after skasm-em2; cbk.txt: tests break / all / clippy, the parity model, CBKDONE). Not compiled before. Green: lands together with skasm-mid (one commit each); if skasm-mid needs a change,
   cherry-pick 91021cdc78 onto the new one. MODELS-1222-SHEET-METAL then has hem-jog and loft-basic left.
