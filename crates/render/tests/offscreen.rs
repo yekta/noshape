@@ -2279,6 +2279,80 @@ fn a_hovered_parts_outline_is_even() {
     }
 }
 
+/// The new look's outline of a picked part, walked all round from every side: each pixel along the part's image holds it,
+/// at sharp corners and along a part thinner than a pixel too, and it is all one line.
+#[test]
+fn a_picked_parts_outline_is_closed_from_every_side() {
+    let _gpu = GPU.lock().unwrap_or_else(|e| e.into_inner());
+    let Some(mut r) = gpu_or_skip(Renderer::new()) else { return };
+    // Upright prisms by their base: a block, blades of 40 and 12 degrees, a sheet.
+    let blade = |deg: f32| vec![[-0.02, 0.0], [0.02, -0.04 * (deg / 2.0).to_radians().tan()], [0.02, 0.04 * (deg / 2.0).to_radians().tan()]];
+    let plate = |half: f32| vec![[-0.02, -half], [0.02, -half], [0.02, half], [-0.02, half]];
+    for (name, base) in [("block", plate(0.012)), ("40 degrees", blade(40.0)), ("12 degrees", blade(12.0)), ("sheet", plate(0.0001))] {
+        let mesh = r.upload_mesh(&prism(&base, 0.012));
+        for turn in 0..12 {
+            let (w, h, dpr) = (240u32, 180u32, if turn % 2 == 0 { 1.0 } else { 2.0 });
+            let a = f64::from(turn) * 0.55 + 0.2;
+            let tilt = if turn % 3 == 0 { -0.05 } else { -0.6 };
+            let mut cam = Camera { rotation: Camera::look_rotation(glam::DVec3::new(a.cos(), a.sin(), tilt), glam::DVec3::Z), ..Default::default() };
+            cam.fit_box(glam::DVec3::new(-0.03, -0.03, -0.02), glam::DVec3::new(0.03, 0.03, 0.03), f64::from(w) / f64::from(h));
+            let mut style = Style { background_top: [1.0; 4], background_bottom: [1.0; 4], ..Style::default() };
+            style.look.solid_marks = true;
+            let mut frame = |outlined: bool| {
+                let mut scene = Scene::default();
+                scene.instances.push(Instance::new(Drawable::Mesh(mesh.clone())).with_color([0.0, 0.0, 0.0, 1.0]).unlit());
+                scene.set_state(1, if outlined { state::OUTLINE | state::BAND } else { 0 });
+                scene.body_outline = outlined;
+                r.render(RenderParams { scene: &scene, camera: &cam, width: w, height: h, device_pixel_ratio: dpr, style: &style, pick: false }).unwrap().bgra
+            };
+            let (part, lit) = (frame(false), frame(true));
+            let at = |x: u32, y: u32| ((y * w + x) * 4) as usize;
+            let bare = |x: u32, y: u32| part[at(x, y)] == 255;
+            // Blue falls to 76 and red stays high in the outline alone.
+            let held = |x: u32, y: u32| lit[at(x, y)] < 150 && lit[at(x, y) + 2] > 200;
+            let inside = |x: u32, y: u32| (1..w - 1).contains(&x) && (1..h - 1).contains(&y);
+            let round: Vec<(u32, u32)> = (1..h - 1).flat_map(|y| (1..w - 1).map(move |x| (x, y))).filter(|&(x, y)| !bare(x, y) && (bare(x - 1, y) || bare(x + 1, y) || bare(x, y - 1) || bare(x, y + 1))).collect();
+            assert!(round.len() > 40, "{name}, turn {turn}: the part shows");
+            let gap = round.iter().find(|&&(x, y)| !held(x, y));
+            assert_eq!(gap, None, "{name}, turn {turn}: a gap");
+            let (mut seen, mut next) = (std::collections::HashSet::from([round[0]]), vec![round[0]]);
+            while let Some((x, y)) = next.pop() {
+                for (u, v) in (y - 1..=y + 1).flat_map(|v| (x - 1..=x + 1).map(move |u| (u, v))) {
+                    if inside(u, v) && held(u, v) && seen.insert((u, v)) {
+                        next.push((u, v));
+                    }
+                }
+            }
+            assert!(round.iter().all(|p| seen.contains(p)), "{name}, turn {turn}: the outline is in pieces");
+        }
+    }
+}
+
+/// An upright prism on a convex base, counterclockwise from above, its pick id 1.
+fn prism(base: &[[f32; 2]], height: f32) -> MeshData {
+    let mut m = MeshData { positions: Vec::new(), normals: Vec::new(), pick_ids: Vec::new(), indices: Vec::new() };
+    let mut face = |corners: Vec<glam::Vec3>| {
+        let first = m.positions.len() as u32;
+        let n = (corners[1] - corners[0]).cross(corners[2] - corners[0]).normalize();
+        for k in 1..corners.len() as u32 - 1 {
+            m.indices.extend([first, first + k, first + k + 1]);
+        }
+        for c in corners {
+            m.positions.push(c.into());
+            m.normals.push(n.into());
+            m.pick_ids.push(1);
+        }
+    };
+    let up = |p: &[f32; 2], z: f32| glam::Vec3::new(p[0], p[1], z);
+    face(base.iter().map(|p| up(p, height)).collect());
+    face(base.iter().rev().map(|p| up(p, 0.0)).collect());
+    for (k, p) in base.iter().enumerate() {
+        let q = &base[(k + 1) % base.len()];
+        face(vec![up(p, 0.0), up(q, 0.0), up(q, height), up(p, height)]);
+    }
+    m
+}
+
 /// A part dragged between others: their shadow is kept and only the moved part's drawn again, and it looks as one drawn
 /// from nothing.
 #[test]

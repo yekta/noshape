@@ -14,6 +14,7 @@ struct U {
 
 @group(0) @binding(0) var<uniform> u: U;
 @group(0) @binding(1) var mask: texture_2d<f32>;
+@group(0) @binding(2) var tiles: texture_2d<f32>;
 
 @vertex
 fn vs_hover_outline(@builtin(vertex_index) vi: u32) -> @builtin(position) vec4<f32> {
@@ -21,44 +22,54 @@ fn vs_hover_outline(@builtin(vertex_index) vi: u32) -> @builtin(position) vec4<f
     return vec4(p[vi], 0.0, 1.0);
 }
 
-fn on_screen(q: vec2<i32>) -> bool {
-    return all(q >= vec2(0)) && all(q < vec2<i32>(u.p.xy));
-}
+const TILE: i32 = 8;
 
-// The band where it is smooth: how far a pixel is from the boundary, by how much of its surroundings is covered.
-fn smooth_band(p: vec2<i32>) -> vec4<f32> {
-    let own = textureLoad(mask, p, 0);
-    // Most pixels are far from it: four reads all round tell, just past the band's reach (2.1 px for each `apart`).
-    let apart = i32(ceil(u.p.z / 1.6));
-    var near = own.r > 0.0 && own.r < 1.0;
-    for (var k = 0; k < 4 && !near; k++) {
-        let side = array<vec2<i32>, 4>(vec2(2, 1), vec2(-1, 2), vec2(-2, -1), vec2(1, -2))[k];
-        near = on_screen(p + side * apart) && textureLoad(mask, p + side * apart, 0).r != own.r;
-    }
-    if (!near) { return vec4(0.0); }
-    let soft = (u.p.z + 0.5) / 1.25;
-    let n = i32(ceil(2.2 * soft));
-    var marks = own;
-    var covered = 0.0;
-    var weights = 0.0;
-    for (var dy = -n; dy <= n; dy++) {
-        for (var dx = -n; dx <= n; dx++) {
-            let q = p + vec2(dx, dy);
-            if (!on_screen(q)) { continue; }
-            let m = textureLoad(mask, q, 0);
-            let d2 = f32(dx * dx + dy * dy);
-            let w = exp(-0.5 * d2 / (soft * soft));
-            covered += w * m.r;
-            weights += w;
-            if (d2 <= (u.p.z + 0.7) * (u.p.z + 0.7)) { marks = max(marks, m); }
+/// A tile of the mask: its most (r) and its least (g) covered pixel, so that a part thinner than a pixel is seen too.
+@fragment
+fn fs_tiles(@builtin(position) pos: vec4<f32>) -> @location(0) vec4<f32> {
+    let from_px = vec2<i32>(pos.xy) * TILE;
+    let to_px = min(from_px + TILE, vec2<i32>(u.p.xy));
+    var most = 0.0;
+    var least = 1.0;
+    for (var y = from_px.y; y < to_px.y; y++) {
+        for (var x = from_px.x; x < to_px.x; x++) {
+            let covered = textureLoad(mask, vec2(x, y), 0).r;
+            most = max(most, covered);
+            least = min(least, covered);
         }
     }
-    // The share covered at a distance from a straight boundary is the normal distribution's, near a logistic curve.
-    let share = clamp(covered / weights, 0.001, 0.999);
-    let away = soft * log(share / (1.0 - share)) / 1.7;
-    // A part thinner than the band is all band.
-    let thin = own.r * (1.0 - smoothstep(0.45, 0.6, share));
-    let shown = max(clamp(u.p.z + 0.5 - abs(away), 0.0, 1.0), thin);
+    return vec4(most, least, 0.0, 1.0);
+}
+
+// The band where it is smooth: how far a pixel is from the nearest one across the boundary, by how much of that one is
+// covered. So it runs round every corner, however sharp, and round a part thinner than a pixel.
+fn smooth_band(p: vec2<i32>) -> vec4<f32> {
+    let reach = i32(ceil(u.p.z + 1.0));
+    let first = max(p - reach, vec2(0));
+    let last = min(p + reach, vec2<i32>(u.p.xy) - 1);
+    var most = 0.0;
+    var least = 1.0;
+    for (var y = first.y / TILE; y <= last.y / TILE; y++) {
+        for (var x = first.x / TILE; x <= last.x / TILE; x++) {
+            let tile = textureLoad(tiles, vec2(x, y), 0);
+            most = max(most, tile.r);
+            least = min(least, tile.g);
+        }
+    }
+    if (most == 0.0 || least == 1.0) { return vec4(0.0); }
+    let own = textureLoad(mask, p, 0);
+    var marks = own;
+    var away = 1e6;
+    for (var y = first.y; y <= last.y; y++) {
+        for (var x = first.x; x <= last.x; x++) {
+            let m = textureLoad(mask, vec2(x, y), 0);
+            let d = length(vec2<f32>(vec2(x, y) - p));
+            let across = select(1.0 - m.r, m.r, own.r < 0.5);
+            if (across > 0.0) { away = min(away, d + 0.5 - across); }
+            if (d <= u.p.z + 0.7) { marks = max(marks, m); }
+        }
+    }
+    let shown = clamp(u.p.z + 0.5 - away, 0.0, 1.0);
     let instance = marks.b > 0.0;
     if (marks.g > 0.0 && !instance) { return vec4(0.0); }
     let color = select(select(select(u.color, u.picked, marks.a > 0.0), u.instance, instance), u.face, marks.g > 0.0);
