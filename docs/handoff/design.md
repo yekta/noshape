@@ -1,4 +1,17 @@
-# design: current state (2026-12-27 22:47 UTC)
+# design: current state (2026-12-27 22:55 UTC)
+
+## 12-27 22:55 (newest)
+- Tip `24c06e752f` (agent/design-typed). chk.sh: syntax ok, guard 2 passed. Its reds' tests wait on spark behind qa's run: unit `design-red`, `/root/design-scratch/red.log`, ends "EXIT reds" / RED-DONE (it was synced with the Classic list's room written in app-core instead of `ui::choice_room`: same drawing, don't rerun for that).
+- one.log (tip `0692efa0f0`) DONE 22:50: theme + ui all green; screens red in five crates, everything else that was filtered in is green (history, preferences, feature-studio, assembly, variable-studio, app-core):
+  - `classic_menu_tests::a_list_of_choices_is_drawn_as_the_librarys`: REAL fault in Classic from `b50e90dc24` (the list's room was fixed px instead of the library's rem): fixed with `ui::choice_room`.
+  - Documents page's box test: the page's search text began 13 in, now `field_side(12.)` = 12.
+  - Review's comment row: "(comment history)" ran 56 px past the field with the test's font; the row now wraps in the new look. Look at it in the picture (own3-release-reject/20).
+  - Test wrong, changed: tab manager's search field (compares with the rows' fills, which stand `row.side` inside the row), Workspace units (measures the two dropdowns, selectors `wu-Length default unit` / `wu-Length display decimals`), Properties (only fields within 16 px of the label's left; the list's filter field was counted).
+  - STILL OPEN: `in_the_new_look_new_documents_name_shows_the_keyboard`: prompt-name's line is transparent although `prompt_name` focuses the field in a `window.defer`. `focused` is false when the dialog is drawn: either the dialog takes the keyboard after it, or the test's frame is older. First print `is_focused` in the test after the two draws; look at start_window.rs 5458 to 5525. The screen may be wrong too.
+- The drawing's 10 px field: a box 80 by 28 at 18,~181, nothing named round it but root-layers (so NOT Prefix/Suffix of the dimension palette by its name, not Edge condition 74, not Note's height 75). Text sides: select.left is 11, so a field's text must begin 12 in; a bare `.xsmall()` input gives 4, `.small()` 8, `typed_side(0.)` 7. Unit `design-two` (ymini2, waits behind look's run) prints lines "NEAR tool at 763 …" with every named area near the field: read `/root/design-scratch/two.log`; its ruler.rs has that print only on ymini2, the branch doesn't.
+- The two part-studio reds of the merged copy (dimension arrow, rim head) are not in my branch's run: they come with look's part, and look was running exactly those two at 22:47.
+- `design-nx2nd` (spark pictures, waits), `design-dbg-ymini` (ymini, waits). `drw1.sh` / `cls1.sh`: run one test from the binary already built on spark, no cargo.
+- Next: red.log, two.log, New document's focus, then the pictures' app of the new tip (tab-manager, workspace-units), then the six groups.
 
 ## 12-27 22:47 (newest; the clock of the sections below ran ahead)
 - Tip `0692efa0f0` (agent/design-typed, worktree /root/projects/noshape-wt/design-next). NOT compiled when written: unit `design-one` builds and tests it on spark (`/root/design-scratch/one.log`, ends ONE-DONE): theme + ui in full, then all screens' crates + the app with the filters in `one.sh`. Read it first. Don't sync to spark while it runs.
