@@ -1,4 +1,4 @@
-# look: handoff (2026-12-26, 23:50 UTC)
+# look: handoff (2026-12-27, 00:36 UTC)
 
 Owns the icons, the 3D view's look and the view cube, sketch mode's look, and the new look of Documents, Preferences, company settings, history, releases,
 Feature Studio, section view, analysis panels, tool search and About (docs/DESIGN.md; briefs in `/root/lead-scratch/design/prompt-common.txt` and `prompt-look.txt`).
@@ -19,14 +19,15 @@ The new look shows only with `NOSHAPE_THEME=light|dark` or the choice in Prefere
 | Branch | Worktree | State |
 |---|---|---|
 | (on main) | - | the pages, the cube's light and its test on a tie (`1729fc2c75`) |
-| `agent/look-after` | look-sketch | `cbee285dba`, 18 commits on the lead's `989771c4a7` (corners, in its land check): sketch, version graph and import switches, panels, round joints, narrow windows, releases, 12 px insets, cards at 8, dialogs at 12. Theme tests and guard green; not compiled beyond the theme since the last two commits. **Next cut** |
+| `agent/look-after` | look-sketch | `2b3c127ceb`, 18 commits on the lead's `cf2553e847` (corners, queued): sketch, version graph and import switches, panels, round joints, narrow windows, releases, 12 px insets, cards at 8, dialogs at 12. Theme tests and guard green; not compiled beyond the theme since the last two commits. **Next cut** |
 
 `agent/look-after-before`, `agent/look-after-old`, `agent/look-top`, `agent/look-stack` are backups.
 In crates/ui: `page_card` is 8 (text or a picture in it), `page_popover` 12 (buttons, fields or rows close to its corners), `form_edge` 16 (feature dialogs).
 
 ## In flight (units, don't start again; background waits die after 2 h)
-- ymini2 `look-pgm`, ticket 1798327111.84854 (the lead orders the queue there) -> `pgm.finished`, `win/pgm/<theme>/<scene>/NN.png`: builds `cbee285dba` with a scratch patch that saves each
+- ymini2 `look-pgm`, ticket 1798327111.84854 (the lead orders the queue there) -> `pgm.finished`, `win/pgm/<theme>/<scene>/NN.png`: builds `2b3c127ceb` with a scratch patch that saves each
   window's picture (`v3/host/macpatch.py`, never committed, not yet proven to compile), then 36 scenes, at most 20 minutes. Scenes marked LATE need a second ticket.
+- ymini2 `look-scale`, ticket 1798330272.68425 -> `scale.finished`: `stands_on_the_scale` in the eight ui crates, on `2b3c127ceb`. Green before look-after is queued.
 - spark `look-chk8` (slot ticket 4133092): the older pictures; stop it once the Mac's are usable. `look-sk4` waits aside.
 - `look-whole.timer`, 05:10 UTC on 27 December: `whole.sh` on ymini2 -> `whole.finished`: Classic against New in the 3D view, 12 rounds, the part alone and with its sketch open.
   The bench (`look-sketch/.y/whole.rs`) has been read through, not compiled. It needs the worktree look-sketch and ymini2 `agents/look-panels`.
@@ -35,6 +36,10 @@ Sketch frame times (ymini2, 12 rounds, Classic's lines -> new, medians): fins-40
 takes about 0.05 ms more per hover step on the 400-curve plate; the lead took it as it is.
 
 ## Next
+0. **P1 MESH-BLACK-BIG-FACE** (TICKETS, "lead 12-27"; the user's report), right after look-after is queued. Large trimmed B-spline faces drawn black or partly missing at some tessellation
+   qualities. Start with plt_notongue.noshape: 10 faces, reported black at medium and very_fine, right at fine. Files: vibe2 `~/lead-private/goggles-1227` (`tess.py`: the view and the pixel count).
+   **Private**: work on a mode-700 copy, vibe2 or local only, never spark or a Mac, nothing heavy on local. First: the mesh or the normals, ours or BRepMesh's (`NOSHAPE_MESH_RUST=0`).
+   Then fix the cause, with a test on a synthetic face of the same kind. A change in crates/brep passes `tools/bool/gate.sh` before it lands.
 1. `pgm.finished`: check the pictures, stop `look-chk8`, rebase on main once `989771c4a7` is there (`git rebase --exec /root/look-scratch/page.sh origin/main`), theme test, guard, then
    `systemd-run -q --unit=look-land -E HOME=/root -E PATH="$PATH" bash /root/look-scratch/landv.sh look-sketch`.
 2. Read `whole.finished`.
