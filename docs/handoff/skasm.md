@@ -9,9 +9,20 @@ Updated 2026-12-27 11:05 UTC. Read docs/DECISIONS.md first; history (all states 
   When landed: tick the ticket; delete ymini skasm-keep/p0, vibe2 ~/keep/skasm/fold, local /root/tmp/skasm/{fold,p0t}.
 - **SM-ROUND-RELIEF-FAILS (P1, new ticket): a sized round corner relief is an Error at most sizes,** in v0.4.118 too; found by the T2 test an_under_sized_corner_relief_warns, red on the Mac only (12 mm). Next after the two sketch tickets.
 - Asked of live2 in the relay file (11:55): a Flange on an edge a later cut splits in two, one piece or both (ours one).
-- **SKETCH-MIDDLE-BACK-EDGE (P1), cause traced 12:10 (/root/tmp/skasm/em2/em2-1210.txt, PICK / FRONT lines): the pick buffer round the pointer holds only the hidden edge (id 8), never the front one,
-  and `PickRules::front` (app-core viewport.rs) compares only ids it finds in the buffer (`ids_in`).** Fix to write: look for the front twin among the edges themselves (same place on screen, nearer), not in the
-  buffer; a test with a buffer that has only the hidden id. Probably SKETCH-EDGE-BEHIND-EDGE too (view from below). Then replay em2-mini and the long take.
+- **Corner break (agent/skasm-cbreak ab373b3730, now on aece49ef2d, no longer on skasm-mid):** crates' tests and clippy green 12:2x. Unit skasm-cbk2 (ymini, cbk2.txt, CBK2DONE): its parity model and all slow
+  sheet metal / FeatureScript tests. Green (only an_under_sized_corner_relief_warns may fail): land it for the next release, once aece49ef2d is on main.
+- **Order from the lead (12:2x):** 1 SKETCH-MIDDLE-BACK-EDGE, then the plane seen edge on; 2 the midpoint box (hm1218-vperp2, the four wake-stop takes) before anything lands; 3 SM-ROUND-RELIEF-FAILS;
+  4 the chamfer stack goes in after the release branch is cut (about 15:15, the lead says when). qa passed all 253 documents with the fold fix; nothing more from me for tonight.
+- /root/tmp/skasm/gog and idssrc are deleted (5 GB).
+- **SKETCH-MIDDLE-BACK-EDGE (P1): the cause written here at 12:10 was WRONG.** The view there is from below (N pressed twice, direction +z), so id 8 (z 0, CapStart) IS the front edge and the Mac
+  player picks it right at all three places. Don't write the "look among the part's edges" fix. The fault shows only in the app: /root/tmp/skasm/em2/o1 (Linux), step 88 gives z 5.000, steps 101 and 114 z 0.
+  Suspect: `midpoint_armed` in `update_hover` (behaviors.rs ~5121-5149): a snapped edge stays armed while the pointer is in the middle's window, also when the raw pick is no edge. Not shown yet.
+  Unit skasm-em3 builds a traced app on spark (em3/em3-patch.tmp.py: PICK, HOVER, MIDDLE lines; em3.txt, EM3BUILT) into ~/tmp/skasm/jud/app-em3; my waiting job skasm-jud plays em2-mini with it if the
+  app is there when it starts (jud/out/em3/em2-mini.json.stderr, "DONE3"); if it wasn't, one slot ticket of its own. Then read the HOVER lines round step 87-88: which edge is armed, and since when.
+- **SKETCH-COINCIDENT-PLANE-EDGE-ON (P1, new ticket; hm1226-edgeback s709, both takes):** Coincident, a sketch point picked, then (0, 30) on the Right plane's trace over the disc's face: live COINCIDENT with
+  JEC, the point goes to x = 0; ours nothing. With nothing picked ours takes the plane there as live does (s544). Read so far: the click path takes a lit plane, `pick_kinds` doesn't filter;
+  left: `dimension_skips_plane`'s off_outline (2 px), `external_entity`, or the hover after a pick. Next: a UI test like `the_dimensions_second_click_on_an_edge_on_planes_trace_picks_the_plane` with
+  Tool::Constraint(Coincident) and a point, with and without a face under the pointer; print which condition refuses it.
 - **SKETCH-MIDPOINT-SNAP-8PX (skasm-mid):** the six reach takes: 30 and 45 degrees match, 60 differs at s83 (live COINCIDENT, ours HORIZONTAL; 100 of 108 states, both takes): look at it before landing. The old and
   new rule compared over bad.lst: after OLDNEW in the same file: **WORSE, don't land f0790188ff as it is**: ev1215-probe-wake-stop…quarter-150ms and -300ms (both takes each) match with the old rule and get a constraint too many at s29 with the new one, hm1218-vperp2 loses 18 states. The box must not hold there (a point woken by a stop?): read those takes first. hm1226-edgeback s710 confirmed with graphics, both takes (live makes the Coincident with the plane seen edge on, ours nothing): file it, fix it.
 - Unit skasm-cbk (ymini) runs the corner break's tests; skasm-cbreak stays checked out in skasm-next until CBKDONE.
