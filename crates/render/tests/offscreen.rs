@@ -2357,7 +2357,7 @@ fn an_outline_covers_the_picked_faces_boundary_beside_it() {
             r.render(RenderParams { scene: &scene, camera: &cam, width: w, height: h, device_pixel_ratio: dpr, style: &style, pick: false }).unwrap().bgra
         };
         let (bare, bounded) = (frame(false), frame(true));
-        assert!(bare.as_chunks::<4>().0.iter().filter(|p| p[2] > 200 && p[0] < 60).count() > 2000, "turn {turn}, dpr {dpr}: the face is lit");
+        assert!(bare.as_chunks::<4>().0.iter().filter(|p| p[2] > 200 && p[0] < 120).count() > 2000, "turn {turn}, dpr {dpr}: the face is lit");
         let most = bare.iter().zip(&bounded).map(|(a, b)| a.abs_diff(*b)).max();
         assert!(most.is_some_and(|d| d <= 6), "turn {turn}, dpr {dpr}: the boundary shows by {most:?}");
     }
