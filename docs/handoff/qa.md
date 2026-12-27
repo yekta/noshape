@@ -9,6 +9,13 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 
 ## RESUME HERE (2026-12-27 14:10 UTC)
 
+**State 14:50 UTC 12-27 (newer than the lines below):** verdict on 9a3f2d5a75 due 16:30. Lead's rule: GO if take groups 1-4 are played with none worse and the unplayed takes are listed by name; go on playing after 16:30, tell the lead at once if one is worse before the tag at 17:00.
+- Takes, 256 in all (31 played 14:49, 0 worse): vibe2 unit qa-rel119v (slot, compat/rel119v.ord, 3 tickets) and qa-rel119w (2 apps beside, compat/rel119w.ord), results ~/agents/qa-parity/takes-9a3f2d5a-rel119{v,w}/out/results.txt; spark unit qa-rel119s (compat/rel119s.ord, sketches first, app 5aeafcf4), tickets 1798382933098555226.1877906 and 1798382934320453572.1878504, results takes-5aeafcf4-rel119s/out/results.txt. A spark miss counts only when replayed on vibe2. Groups: bin/takegrp.py, bin/regroup.py. compat/rel119x.ord is not used any more. Unplayed = the three .ord files minus the results' names. vibe2 is kept clear by the lead until 16:30.
+- Done, all PASS: private documents (28, 0 Ok->Error; big goggles file measured on ymini: 176 of 176 Ok, level over two pairs), 253 public documents, fillet sample (192), 3 mm rounds (628 + 1,036), slow19, Insert check, live's 23 Insert takes, 128 assembly takes on 0088dfd7, notes lines on the unknown command and transparency. Allowed: c2-valve-config 3 mm fillet.
+- CI 52117966481: at 14:43 only macOS Test 2 and Windows Tests 1 and 3 open, the rest green. Three-system tests: the lead sends the result.
+- Not checked by 16:30: Classic's whole window (qa-cw119b starts all six parts once rel119v and rel119w end), slower Shells (qa-shells2, ymini, set aside), the timed cut check (compat/cut-defer, removed 17:05), question dialogs and Import at 12, install and update until the release is built.
+- New ticket CONFIGURED-VARIABLE-ROW-VALUE (P2, psui). Waiter: bash bin/wait5.sh qa-rel119v qa-rel119w qa-rel119s.
+
 **The 17:00 cut (v0.4.119) against v0.4.118 (fa3c322697). Verdict to the lead by 16:30, GO or NO GO, naming 9a3f2d5a75 and what wasn't checked.**
 - Release branch release/v0.4.119, final: **9a3f2d5a75** (CI run 52117966481). In the crates it differs from the tested **5aeafcf4bf** only in assembly-ui (three layout lines, a test) and the version; checked. compat/cut-pin, cut-first and stack-sha hold it.
 - skasm's fix for renaming a split's first piece is NOT in: the notes' "Known faults" line about it stays. RELEASE_NOTES.md was the lead's draft word for word at 13:52 (the lead added a line on the time limit since).
