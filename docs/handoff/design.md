@@ -31,7 +31,7 @@
 - `twoh.py` (run in a tree) lists elements that may get two hovers.
 - **look**: release_prefs, numbering_prefs, release_add_source, revision_template, custom_props, release_thumbs are mine;
   `agent/look-fields` also changes `start_window.rs` and `behaviors.rs`: whoever lands second rebases.
-- Export's title row is 48 high (checked in the picture): no fault.
+- Export's title row (look's "52 instead of 48"): 48 by the code, still to be measured in r-export's picture.
 - Values changed in the new look by design-typed, still to see: assembly dialogs' column, code compare, mate tooltip, drawing
   dialogs' gaps, Zoom to selection beside the dialog, feature and instance list edges, Details with labels, all Preferences pages,
   release settings, numbering's drawing, revision template while dragging, version dots, Tab manager, Print setup.
