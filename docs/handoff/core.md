@@ -1,15 +1,16 @@
 # core: state
 
-(12-27 09:24; written by core)
+(12-27 09:54; written by core)
 
 ## Now (logs in /root/core-scratch/p47, units core-<name>; a waiter: wait.sh <unit> <log>)
 On main: session fix, rail fix, parity lists, ue470's fillet dcbed055, the swallowed chamfer a4a1a50a.
-- **12-27 09:23, newest: where it stands.** Goggles fillet (core-r3, core-r3-land): the checks so far are clean (p8 plays, picks parts 0 to 2 but the
-  shell picks never tried, shapes 0 of 3702 differ, no status changes in the times). The times found one slow document, c2-impeller-loft's Fillet
-  Ansaugflansch zum Gehaeuse, 0.47 to 1.4 s: the new look for a fuse that gave the part back (blend_section.rs, FILLET-OK-UNCHANGED) measured
-  the whole part twice a fuse. Fixed in the worktree, NOT committed or built yet: `left_sharp` is asked first, the volume only when the edge is
-  still there. ymini builds it as r3b/g: .p10.sh (q10t.log: build, times in turns, tests, plays), then unit core-qa3 runs .p11.sh (q11.log:
-  shapes f against g, parity, all times; "G DONE" in qa3.log). Queue by 14:00 when q10t, q11, q2-3, q2-4, q3, q7 are clean: amend the commit.
+- **12-27 09:55, newest: where it stands (goggles fillet, to be queued by 14:00 UTC)**
+  - core-r3 (parked/core-r3-land bcafa11016 + the uncommitted speed edit in blend_section.rs): clean so far: parity 524 lines alike (sum 16201), plates 20 of 20, picks 0 to 2, shapes 0 of 3702, no status changes in the times. The user's own rims file, main -> ours: 1 rim 0.7 -> 0.4 s, 13 rims 8.8 -> 5.0 s, all 52 still "Failed to fillet selections." 19.3 -> 10.6 s; the edge over the scoops Ok 5.3 / 5.4 s.
+  - Running: ymini .p10.sh (build g is built, its tests run; p47/q10t.log), then .p11.sh by core-qa3 (q11.log, "G DONE" in qa3.log); ymini2 q2-3, then q2-4, .p9, .l1.
+  - When clean: p47/tkfin.py docs/TICKETS.md (ready, tried on a copy; tkfin.rims has the real numbers; adds FILLET-STEP-UNDER-RADIUS and both corner causes), doubled rows, amend, fetch, rebase, land.sh, QUEUED; then the lead: one sentence and the goggles numbers. Then the private copies on ymini go.
+  - **FILLET-VARIABLE-CLOSED-LOOP: the fix is written** (parked/core-loopvar f5ce9b992e, worktree core-ue470; not for tonight): vertex_blend.cpp `Rolled`/`rolled_of` find the ball's corner face numerically, `closed_corner` carries the rounds on where OCCT leaves a fourth edge (R9), called after the variable fillet. g++-13 clean. Local probe /root/core-scratch/vb (go.sh builds it, `vb <R>`), mesh volume off / live: R4 2685.56 / 2685.6, R5 2673.39 / 2673.282, R6 2658.71 / 2658.356, R9 2600.77 / 2599.748, all valid. Not replaced yet: R 9.4 to 9.49 against 9.5. The six-box test waits on spark (unit core-v3, the new sources copied in; p47/v3.log), then .v2.sh on ymini.
+  - FILLET-LOOP-ROUND-CORNER: live builds all four drafted boxes (numbers in tkfin.py). Plan: an exact tool body (loop cylinders, corner cylinders, `Rolled` faces, sewn) in common with the part; the Rust core's roll_corner takes square walls only.
+
 - FILLET-VARIABLE-CLOSED-LOOP: cause found. Where the round (9.5) is larger than the corner (R), OCCT fills the corner with a sagging patch.
   `exact_vertex_blends` (cpp/vertex_blend.cpp) puts in Onshape's face, a ball of the corner's radius rolling between the two rounds, but
   only between two cylinders of one radius (`corner_of`); a variable round's face is free-form, so the patch stays (constant 9.5 is right:
