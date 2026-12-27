@@ -279,12 +279,11 @@ pub const MIDPOINT_REACH: f64 = 6.0 / 7.5;
 /// A lone sketch Point's square on screen next to a curve's point's, half 9 px (live2 sk1216-inf-vtx-point, -line-point:
 /// 8.4 px off snaps, 9.6 doesn't; a Point 8.4 px off beats a model vertex 6 px off).
 const LONE_POINT_SQUARE: f64 = 9.0 / 7.5;
-/// On screen a midpoint is a box square to the screen, whatever its curve's direction: the pointer up to 7.6 px above
-/// or below the middle, 8.75 px left of it and 6 px right of it (live2 hm1227-midreach30, -45, -60, two takes each,
-/// clicked pixel by pixel: 7.5 px below snaps, 7.7 doesn't; 8.5 left does, 9.5 doesn't; 5.5 right does, 6.5 doesn't; live/feel
-/// sketch-gaps 1a, sketch-snaps "arc midpoint", "block edge midpoint": 6 px right snaps, 7 doesn't).
-const MIDPOINT_UPRIGHT: f64 = 7.6 / 7.5;
-const MIDPOINT_POINTER_LEFT: f64 = 8.75 / 7.5;
+/// On screen a midpoint is a square of 7.5 px each way round a point (0.55, 0.45) px right of and below the pointer, whatever
+/// its curve's direction, the one a pointer lights points in (live2 hm1227-midreach30, -45, -60, two takes each, the pointer
+/// from the middle: 8 px left snaps, 9 doesn't; 7 below snaps, 7.25 doesn't; 7.75 above snaps, 8.75 doesn't; 6 right does,
+/// 7 doesn't; sk28-trim-drag-through-undo s23: 8.62 left and 7.42 below doesn't).
+const MIDPOINT_SQUARE_AT: DVec2 = DVec2::new(0.55 / 7.5, 0.45 / 7.5);
 
 /// Whether the pointer at `v` on screen from the middle of a curve running along `along` wakes that middle, the snap radius
 /// `r`: a box along the curve, narrower than the one a click snaps in (live2 ev1215-probe-wake-stop-vs-walk-a-stop-quarter-*:
@@ -421,11 +420,11 @@ pub fn infer(sk: &Sketch, cursor: DVec2, ctx: &InferenceContext) -> Vec<Inferenc
         Some(m) => m.box_len(v) < r * LONE_POINT_SQUARE && left_ok(v),
         None => v.length() <= r_point,
     };
-    // A curve's middle: a box on screen (`MIDPOINT_UPRIGHT`, `MIDPOINT_POINTER_LEFT`).
+    // A curve's middle: a box on screen (`MIDPOINT_SQUARE_AT`).
     let in_mid = |v: DVec2| match ctx.screen {
         Some(m) => {
-            let w = m.0 * v;
-            w.y.abs() < r * MIDPOINT_UPRIGHT && w.x < r * MIDPOINT_POINTER_LEFT && left_ok(v)
+            let w = m.0 * v - MIDPOINT_SQUARE_AT * r;
+            w.abs().max_element() < r && left_ok(v)
         }
         None => v.length() <= r_mid,
     };
@@ -490,7 +489,7 @@ pub fn infer(sk: &Sketch, cursor: DVec2, ctx: &InferenceContext) -> Vec<Inferenc
             _ => {
                 let Some(c) = sk.curve(e.id) else { continue };
                 // (`curve_in_reach` measures from half a pixel off the pointer on both axes.)
-                let widest = MIDPOINT_POINTER_LEFT.max(1.0 + std::f64::consts::FRAC_1_SQRT_2 / SNAP_RADIUS_PX);
+                let widest = (1.0 + MIDPOINT_SQUARE_AT.max_element()).max(1.0 + std::f64::consts::FRAC_1_SQRT_2 / SNAP_RADIUS_PX);
                 if !c.bbox().expanded(ctx.screen.map_or(r, |m| m.reach(r * widest))).contains(cursor) {
                     continue;
                 }
@@ -1736,17 +1735,17 @@ mod tests {
     }
 
     /// A middle's box is square to the screen, whatever the line's direction, and lies to the pointer's right: live2
-    /// 12-27, lines at 30, 45 and 60 deg clicked round their middle. The offsets are the pointer's from the middle, in
+    /// 12-27, lines at 30, 45 and 60 deg clicked round their middle, and sk28-trim-drag-through-undo s23 in the isometric view. The offsets are the pointer's from the middle, in
     /// px, x right, y down.
     #[test]
     fn a_lines_middle_is_a_box_square_to_the_screen() {
         let screen = Some(crate::geom::ScreenMetric(glam::DMat2::from_diagonal(v(1.0, -1.0))));
         let ctx = InferenceContext { tool: SketchTool::Line, snap_radius: 7.5, origin: false, screen, ..Default::default() };
         for (deg, right, down, takes) in [
-            (45.0, 5.5, -6.5, true), (45.0, 6.5, -6.5, false), (45.0, -7.5, 7.5, true), (45.0, -7.5, 8.5, false),
-            (30.0, 5.5, -2.5, true), (30.0, 6.5, -3.5, false), (30.0, -8.5, 4.5, true), (30.0, -9.5, 5.5, false),
-            (60.0, 4.2, -7.3, true), (60.0, 4.8, -8.3, false), (60.0, -3.9, 6.7, true), (60.0, -4.4, 7.7, false),
-            (0.0, 6.0, 0.0, true), (0.0, 7.0, 0.0, false), (0.0, -8.5, 0.0, true), (0.0, 0.0, 8.5, false),
+            (45.0, 6.0, -7.0, true), (45.0, 7.0, -7.0, false), (45.0, -7.0, 7.0, true), (45.0, -7.0, 8.0, false),
+            (30.0, 6.0, -3.0, true), (30.0, 7.0, -4.0, false), (30.0, -8.0, 4.0, true), (30.0, -9.0, 5.0, false),
+            (60.0, 5.0, -7.75, true), (60.0, 5.0, -8.75, false), (60.0, -4.0, 6.25, true), (60.0, -4.0, 7.25, false),
+            (-16.1, -8.62, 7.42, false), (0.0, 6.0, 0.0, true), (0.0, 7.0, 0.0, false),
         ] {
             let mut sk = Sketch::new();
             let half = DVec2::from_angle(f64::to_radians(deg)) * 100.0;
