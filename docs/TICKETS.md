@@ -62,7 +62,7 @@ copy; the small `.fs` cases are synthetic and may be typed into live). "main" = 
   opSplitPart fails when its sheet ends inside the body, as live. The user's goggles model has such a cut ("Goggles shells", the seam, 74 of 201
   points of its border inside the block) and the next cut finishes the slit: on main it fails and 13 later features with it. The slit stays now and
   SPLIT_FAILED is the operation's info; a feature that catches the error still gets it, as live. Case: a_second_split_finishes_the_first_ones_slit.
-- [ ] P1 **FS-LONG-LINES-SLOW (skasm; for 0.4.119)** a Feature Studio with very long lines (the goggles model's 8.7 MB of data) takes minutes to edit or
+- [x] P1 (on main 12-27 12:53, c3402a53d8) **FS-LONG-LINES-SLOW (skasm; for 0.4.119)** a Feature Studio with very long lines (the goggles model's 8.7 MB of data) takes minutes to edit or
   commit: the lexer counted every token's column from its line's start (98% of the time). Counted on from the last token now.
 - [x] FIXED on main 3d67f472 (skasm 12-27: a feature stops after 600 million steps, or 10 minutes; next, the 10 minutes count only when the process has worked them too, 7054df1a46 being queued; qa runs the goggles model on main) P1 **CUSTOM-FEATURE-60-S-LIMIT (skasm)** (skasm 12-27: on vibe2 at load 23 to 52 the longest of 16 goggles features took 96 s, for 39 s of CPU; one waited 4 times as long as it worked. The slowest feature takes 109 s of CPU on the lead's machine. So the 10-minute clock behind the work limit counts the process's CPU time too: agent/skasm-cpuclock, after the limit) (0.4.117 and 0.4.118; the user's goggles model, qa 12-27) "Goggles shells" needs 82 s of work; one custom
   feature has 60 s by the clock (custom/run.rs:25), so on a busy machine it ends in "Regeneration timed out" and 11 later features fail with it.
@@ -96,7 +96,7 @@ copy; the small `.fs` cases are synthetic and may be typed into live). "main" = 
 - [x] P1 **FS-SKETCH-ENTITY-WIREOP (skasm)** (landed 12-27 07:25, cd5cb2bf23) `sketchEntityQuery(id + "k" + "wireOp", EntityType.EDGE, "line0")` finds nothing (0 for 1), with or without a dot
   in the name; so fCone always fails ("Cannot resolve entities", its evLine). Likely (not tried): `historical` in custom/host/query.rs looks the sketch up under
   the id with "wireOp" as its last part, `sketch_names` has it without. Cases sketch_id_*, cone_two_radii (513.1 mm³), cone_pointed (261.8).
-- [ ] P2 **FS-SET-APPEARANCE (skasm)** setProperty with PropertyType.APPEARANCE does nothing and says nothing (set_property only keeps
+- [x] P2 (on main 12-27 12:53, e75428f0a6) **FS-SET-APPEARANCE (skasm)** setProperty with PropertyType.APPEARANCE does nothing and says nothing (set_property only keeps
   it as an attribute); the part stays its default colour. Case appearance_from_code. Live: body, face, alpha, and against a colour set in the UI.
   **Live (live2 12-27, two runs alike):** answered with skasm, behaviours.md "A later feature on a part coloured from code".
 - [x] (psui 12-27: on main 9552761b54, e2e test green.) P3 **OP-FS-COMMIT-NOTICES (psui)** featurestudio_commit of source with errors answers `{"committed": 1, "feature_types": []}` only: it
