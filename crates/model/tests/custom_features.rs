@@ -4927,6 +4927,38 @@ fn a_split_that_cuts_nothing_says_so() {
     assert_eq!(out, "SPLIT_FAILED\n1");
 }
 
+/// Without keepTools opSplitPart takes its tools away and leaves every piece, whichever was made first, over two targets
+/// and with two tools.
+#[test]
+fn a_split_without_its_tools_leaves_every_piece() {
+    let left = r#"
+        var volumes = [];
+        for (var part in evaluateQuery(context, qAllNonMeshSolidBodies()))
+            volumes = append(volumes, round(evVolume(context, { "entities" : part }) / millimeter ^ 3));
+        println(sort(volumes, function(p, q) { return p - q; }) ~ " " ~ nb(context, qBodyType(qEverything(EntityType.BODY), BodyType.SHEET)));"#;
+    let older = r#"
+        fCuboid(context, id + "c", { "corner1" : v(0, 0, 0), "corner2" : v(20, 20, 20) });
+        opDeleteBodies(context, id + "d", { "entities" : b });
+        const c = qCreatedBy(id + "c", EntityType.BODY);"#;
+    let second = r#"
+        fCuboid(context, id + "c", { "corner1" : v(0, 0, 0), "corner2" : v(10, 10, 20) });
+        const c = qCreatedBy(id + "c", EntityType.BODY);"#;
+    let another = r#"
+        opPattern(context, id + "p", { "entities" : w, "transforms" : [transform(v(0, 0, 4))], "instanceNames" : ["up"] });"#;
+    for keep in ["", r#", "keepTools" : false"#] {
+        for (case, setup, targets, tool, want) in [
+            ("the tool after the target", "", "b", "w", "[ 3200 , 4800 ] 0"),
+            ("the tool before the target", older, "c", "w", "[ 3200 , 4800 ] 0"),
+            ("two targets", second, "qUnion([b, c])", "w", "[ 800 , 1200 , 3200 , 4800 ] 0"),
+            ("two tools", another, "b", r#"qUnion([w, qCreatedBy(id + "p", EntityType.BODY)])"#, "[ 1600 , 3200 , 3200 ] 0"),
+        ] {
+            let out = split_cube("8", "25", &format!(r#"{setup}
+        opSplitPart(context, id + "s", {{ "targets" : {targets}, "tool" : {tool}{keep} }});{left}"#));
+            assert_eq!(out, want, "{case}{keep}");
+        }
+    }
+}
+
 /// What opSplitPart says of the cube cut by `tool`, which `setup` makes, and the volumes left, sorted.
 fn split_cube_by(setup: &str, tool: &str, more: &str) -> String {
     let out = split_cube("50", "25", &format!(

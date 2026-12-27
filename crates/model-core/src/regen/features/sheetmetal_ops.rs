@@ -8,9 +8,10 @@
 //! the kernel's defeaturing (restoring the virtual sharp) and re-bends.
 //! Rips are thin slabs cut through the corner.
 
+use super::helpers_a::index_of_body;
 use super::sheetmetal_util::*;
 use crate::naming::Name;
-use crate::reference::{Reference, Role, TopoName};
+use crate::reference::{BodyId, Reference, Role, TopoName};
 use crate::regen::context::Body;
 use crate::regen::eval::{EvalCtx, FResult, FeatureError, NamedShape, err, sweep_names};
 use crate::sheetmetal::{Bend, BendKind, BendReliefStyle, Rip, SheetMetalData, Wall};
@@ -606,7 +607,8 @@ pub fn tab(ev: &mut EvalCtx) -> FResult<()> {
     if profiles.is_empty() {
         return crate::regen::eval::err_at(&["tabFaces"], "Select a face for the tab.");
     }
-    let scope: Vec<(usize, usize)> = ev.resolve_faces(ev.query("booleanUnionScope"));
+    // (Bodies by id throughout: one a cut splits in two moves those after it on by one.)
+    let scope: Vec<(BodyId, usize)> = ev.resolve_faces(ev.query("booleanUnionScope")).into_iter().map(|(b, f)| (ev.ctx.bodies[b].id.clone(), f)).collect();
     let offset = ev.length("booleanOffset").unwrap_or(0.0);
     let subtract = ev.query("booleanSubtractScope").to_vec();
     for p in &profiles {
@@ -618,7 +620,7 @@ pub fn tab(ev: &mut EvalCtx) -> FResult<()> {
             for (wi, w) in data.walls.iter().enumerate() {
                 for (names, on_ref) in [(&w.faces, true), (&w.back, false)] {
                     for fi in faces_named(&body, names) {
-                        if !scope.is_empty() && !scope.contains(&(bi, fi)) {
+                        if !scope.is_empty() && !scope.iter().any(|(b, f)| *b == body.id && *f == fi) {
                             continue;
                         }
                         let Some((c, n)) = plane_of(&body.shape.sub_shape(ShapeType::Face, fi)?) else { continue };
@@ -631,6 +633,7 @@ pub fn tab(ev: &mut EvalCtx) -> FResult<()> {
             }
         }
         let Some((bi, wi, on_ref, n)) = found else { return crate::regen::eval::err_at(&["tabFaces"], "Highlighted tabs have no parallel wall to join.") };
+        let wall_body = ev.ctx.bodies[bi].id.clone();
         let mut data = (*active_data(ev, bi)?).clone();
         let t = data.thickness;
         let res = k::extrude(&p.shape, -n * t)?;
@@ -660,7 +663,8 @@ pub fn tab(ev: &mut EvalCtx) -> FResult<()> {
                     .collect(),
                 _ => ev.resolve_bodies(one).into_iter().map(|b2| (b2, None)).collect(),
             };
-            for (b2, slab) in targets {
+            let targets: Vec<(BodyId, Option<Shape>)> = targets.into_iter().map(|(b2, slab)| (ev.ctx.bodies[b2].id.clone(), slab)).collect();
+            for (id, slab) in targets {
                 let region = match slab {
                     Some(s) => k::common(&grown, &s)?.shape,
                     None => grown.clone(),
@@ -668,12 +672,14 @@ pub fn tab(ev: &mut EvalCtx) -> FResult<()> {
                 if region.count(ShapeType::Solid) == 0 {
                     continue;
                 }
+                let Some(b2) = index_of_body(ev, &id) else { continue };
                 let body = ev.ctx.bodies[b2].clone();
                 let tool = tool_named(region, |i| side_name(feature, &key, 200 + i as u16));
                 let (s, names) = bool_named(ev, k::BooleanOp::Cut, &body_named(&body), &[tool])?;
                 ev.replace_body(b2, s, names);
             }
         }
+        let Some(bi) = index_of_body(ev, &wall_body) else { continue };
         let body = ev.ctx.bodies[bi].clone();
         let (shape, names) = bool_named(ev, k::BooleanOp::Fuse, &body_named(&body), &[prism])?;
         if solid_count(&shape) != 1 {

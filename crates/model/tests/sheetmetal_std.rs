@@ -2138,6 +2138,59 @@ fn tab_beside_the_plate_as_live() {
     }
 }
 
+/// A Tab whose subtraction scope holds a bar older than the plate cuts the bar in two and still joins the plate, though
+/// the bar's new piece moved the plate on in the list.
+#[test]
+#[ignore = "T2: sheet metal / frames (P3), long std regenerations"]
+fn a_tab_that_cuts_an_older_bar_in_two_joins_its_own_plate() {
+    let mut s = Studio::new();
+    let sketched = |s: &mut Studio, x: [f64; 2], y: [f64; 2]| {
+        let mut sk = noshape_sketch::Sketch::new();
+        let p = [(x[0], y[0]), (x[1], y[0]), (x[1], y[1]), (x[0], y[1])].map(|(x, y)| sk.add_point(glam::DVec2::new(mm(x), mm(y))));
+        for i in 0..4 {
+            sk.add_line_between(p[i], p[(i + 1) % 4]).unwrap();
+        }
+        let sketch = s.add("sketch", |pv| {
+            pv.set("sketchPlane", ParamValue::Query(vec![Reference::Plane(DatumPlane::Top)]));
+            pv.set("sketch", ParamValue::Sketch(std::sync::Arc::new(SketchData { sketch: sk, ..Default::default() })));
+        });
+        let r = s.ok();
+        let sk = r.display.sketches.iter().find(|x| x.feature == sketch).expect("sketch");
+        let key = sk.regions.iter().max_by(|a, b| a.area.total_cmp(&b.area)).expect("region").key.clone();
+        Reference::SketchRegion { sketch, key }
+    };
+    let bar = sketched(&mut s, [65.0, 70.0], [0.0, 40.0]);
+    s.add("extrude", |p| {
+        p.set("entities", ParamValue::Query(vec![bar]));
+        p.set("depth", expr("2 mm"));
+    });
+    let r = s.ok();
+    let bar = r.context.bodies[0].id.clone();
+    let region = sketched(&mut s, [0.0, 60.0], [0.0, 40.0]);
+    s.add("sheetMetalStart", |p| {
+        p.set("process", en("THICKEN"));
+        p.set("regions", ParamValue::Query(vec![region]));
+        p.set("thickness", expr("2 mm"));
+        p.set("radius", expr("2 mm"));
+    });
+    let tab = sketched(&mut s, [60.0, 75.0], [10.0, 30.0]);
+    let r = s.ok();
+    let plate = r.context.bodies.iter().find(|b| b.id != bar && b.kind == BodyKind::Solid).expect("the plate");
+    let below = noshape_kernel::make_vertex(DVec3::new(30.0, 20.0, 0.0) * 1e-3).unwrap();
+    let on = plate.shape.faces().iter().position(|f| noshape_kernel::distance(&below, f).is_ok_and(|d| d.distance < 1e-9)).expect("its lower face");
+    let bottom = Reference::Face((*plate.faces[on]).clone());
+    s.add("sheetMetalTab", |p| {
+        p.set("tabFaces", ParamValue::Query(vec![tab]));
+        p.set("booleanUnionScope", ParamValue::Query(vec![bottom]));
+        p.set("booleanSubtractScope", ParamValue::Query(vec![Reference::Body(bar)]));
+        p.set("booleanOffset", expr("0 mm"));
+    });
+    let r = s.ok();
+    let mut volumes: Vec<i64> = r.context.bodies.iter().map(|b| (b.shape.volume().unwrap() * 1e9).round() as i64).collect();
+    volumes.sort();
+    assert_eq!(volumes, [100, 100, 5400], "the bar's two ends and the plate with its tab");
+}
+
 /// SM-CBORE-THEN-FLANGE: a counterbore Hole (Ø4 through, Ø8 × 1 from the
 /// top) on an active sheet metal part stays when a later Flange rebuilds
 /// it (its tool registered on the wall, as std's Hole does); the flat shows
