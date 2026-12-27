@@ -1,6 +1,37 @@
-# design: current state (2026-12-27 20:24 UTC)
+# design: current state (2026-12-27 20:36 UTC)
 
-## 12-27 20:24 (read first; 20:09 below still holds)
+## 12-27 20:36 (read first; the sections below are older and hold where this one doesn't say otherwise)
+- **Tip `5ae24188a3`** (`agent/design-typed`, worktree design-next). Syntax and guard green, NOT compiled, on no host yet. Three `*.tmp.sh`
+  files there belong to running jobs: don't add, don't delete before the jobs end.
+- **Start page picture (red test, cause not known)**: `every_box_of_the_documents_page_stands_on_the_scale` (start-ui, start_feel_tests.rs:724)
+  failed on ymini at 79a03d61fc in its first theme with "details-picture not drawn" (selector start_window.rs:2317). The Details panel draws it
+  only when `selected_entry()` and `details_of()` (reads the .noshape file the test writes) both give something and at most one row is selected.
+  start-ui is unchanged since b50e90dc24, which landed, so perhaps only on the Mac: not proven. A run with a DBG line (selected path, panel, number
+  selected, paths, the file's read error, three times, light) waits on ymini: `dbg-start.tmp.sh`, output `/root/design-scratch/dbg-start.log`.
+  To check: selected None = the click missed the row (left + 500 px); a read error = the file; else the drawing. The script puts the test file back.
+- **Builds**: design-nxagain (spark, the app), design-ty6-mac2 (ymini2, second half of the box tests) and design-cnrun (Classic comparison,
+  ticket 2810730) are waiting, no result; spark and ymini2 hold `b51f6b9db9`, so `5ae24188a3` needs its own compile and tests. ymini's half at
+  79a03d61fc: app, preferences, history, release, feature-studio, part-studio green, start-ui red. Sync only when a host's run has ended:
+  `syncn.sh b51f6b9db9 <host>`.
+- In 5ae24188a3, both looks: `noshape_ui::tab_leaves` (Tab leaves a field of several lines instead of typing spaces: Create version, version properties,
+  release notes and comments, document details and notes, weld, drawing properties, dimension palette); `noshape_ui::FocusScroll` (Properties scrolls
+  to the field Tab goes to), test `a_form_shows_the_field_tab_goes_to` in ui/src/focus_tests.rs, not run. New look only: Display states' name fields
+  and side room, tolerance fields (feature dialog, sketch), Bézier degree via `kit_field`/`kit_number`; the material Update table starts under its title.
+- **Screens without pictures**: 152 suite scenes in `batch.txt` (A to G) wait for the new app. The 17 own3 scenes are shot with the old app (`ow3/`).
+  Looked at larger: long-names, focus-extrude, -toolbar, -properties, -version, matlib-update, matlib-error, release-override, release-close,
+  empty-assembly, empty-studio. Only small, last step: empty-search, import-error, revision-tools, start-views, watermarks. long-names stopped
+  halfway (its second right click hit the feature of the same name): `own3-long-part` and `own3-long-tab` replace it, on spark in sv200, not shot.
+- Pressed and disabled: only searched. Shared buttons have pressed fills and disabled fading; hover-only divs outside them not read one by one.
+- Seen, not fixed: Tab shows no focus on the Preferences page (look's; look not told). Redo while disabled takes the focus, with a pale ring;
+  live's behaviour not checked.
+- `sheet.py <folder> <scene> <theme> <out> <width>` (n13/): every step of a scene in one sheet.
+
+### Next
+1. dbg-start.log, then the start page test. 2. Sync, compile and test 5ae24188a3 (ui, app-core, assembly, drawing, history, release, part-studio, app).
+3. New app: the missing pictures (list under 20:09 Next, 2), the fixed screens, own3-long-part/-tab, then batches A to G; paths to the lead.
+4. Clippy, ops tests, Classic comparison green, then queue after the 05:00 cut; the final sha to look, with the Preferences finding.
+
+## 12-27 20:24 (older)
 - Tip `b51f6b9db9` (design-next): a modal's title and the names in five lists cut with … (`noshape_ui::long_name`, new look only: a long document
   name pushed the title's cross out), a selected configuration row of a Variable Studio framed by `cell_frame` (its text moved 2 px). Syntax and guard
   green, NOT compiled. Synced to spark and ymini2. ymini holds `79a03d61fc` on purpose: its box tests began to compile at about 20:18. My sync reached
