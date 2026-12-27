@@ -2754,6 +2754,101 @@ fn a_pattern_or_mirror_of_sheet_metal_carries_its_form_and_hole() {
     }
 }
 
+/// An 80 × 60 × 2 plate, picks taken from it, then the rectangle cut out through all.
+fn plate_cut_after_picks<const N: usize>(corners: [(f64, f64); 2], pick: impl Fn(&RegenResult) -> [Reference; N]) -> (Studio, RegenResult, [Reference; N]) {
+    let mut s = Studio::new();
+    let region = s.rectangle(80.0, 60.0);
+    s.add("sheetMetalStart", move |p| {
+        p.set("process", en("THICKEN"));
+        p.set("regions", ParamValue::Query(vec![region]));
+        p.set("thickness", expr("2 mm"));
+    });
+    let picks = pick(&s.ok());
+    let mut sk = noshape_sketch::Sketch::new();
+    let [(x0, y0), (x1, y1)] = corners;
+    let p = [(x0, y0), (x1, y0), (x1, y1), (x0, y1)].map(|(x, y)| sk.add_point(glam::DVec2::new(mm(x), mm(y))));
+    for i in 0..4 {
+        sk.add_line_between(p[i], p[(i + 1) % 4]).unwrap();
+    }
+    let sketch = s.add("sketch", |pv| {
+        pv.set("sketchPlane", ParamValue::Query(vec![Reference::Plane(DatumPlane::Top)]));
+        pv.set("sketch", ParamValue::Sketch(std::sync::Arc::new(SketchData { sketch: sk, ..Default::default() })));
+    });
+    let r = s.ok();
+    let key = r.display.sketches.iter().find(|x| x.feature == sketch).expect("sketch").regions[0].key.clone();
+    s.add("extrude", |p| {
+        p.set("entities", ParamValue::Query(vec![Reference::SketchRegion { sketch, key }]));
+        p.set("operationType", en("REMOVE"));
+        p.set("defaultScope", ParamValue::Bool(true));
+        p.set("endBound", en("THROUGH_ALL"));
+        p.set("hasSecondDirection", ParamValue::Bool(true));
+        p.set("secondDirectionBound", en("THROUGH_ALL"));
+    });
+    let r = s.ok();
+    (s, r, picks)
+}
+
+/// An edge picked before a cut renamed it is found by a Flange and by a custom feature's sheet metal field: its attribute
+/// goes by its name now (cf-sheet-metal-overcut-dogbone's Fold SM 1: "Cannot resolve entities."). A field for walls alone
+/// refuses it as before.
+#[test]
+fn an_edge_picked_before_a_cut_renamed_it_stays_picked() {
+    let (mut s, r, [picked]) = plate_cut_after_picks([(30.0, -10.0), (50.0, 10.0)], |r| [edge_at(r, DVec3::new(40.0, 0.0, 2.0))]);
+    let now = [15.0, 65.0].map(|x| edge_at(&r, DVec3::new(x, 0.0, 2.0)));
+    assert!(!now.contains(&picked), "the cut renamed the edge: {picked:?}, now {now:?}");
+
+    let mut doc = noshape_model::Document::new();
+    let source = r#"FeatureScript 3095;
+import(path : "onshape/std/geometry.fs", version : "3095.0");
+annotation { "Feature Type Name" : "Picked" }
+export const picked = defineFeature(function(context is Context, id is Id, definition is map)
+    precondition
+    {
+        annotation { "Name" : "Edge or face", "Filter" : SheetMetalDefinitionEntityType.FACE || SheetMetalDefinitionEntityType.EDGE }
+        definition.side is Query;
+        annotation { "Name" : "Wall", "Filter" : SheetMetalDefinitionEntityType.FACE }
+        definition.wall is Query;
+    }
+    {
+        throw regenError("edge " ~ !isQueryEmpty(context, definition.side) ~ ", wall " ~ !isQueryEmpty(context, definition.wall));
+    });
+"#;
+    let fs = doc.add_tab("Feature Studio 1", noshape_model::TabContent::FeatureStudio(noshape_model::custom::FeatureStudio::new(source)));
+    let opts = RegenOptions { custom_features: Some(noshape_model::custom::DocumentScripts::from_document(&doc)), ..Default::default() };
+    s.add(&noshape_model::custom::type_id(fs, "picked"), |p| {
+        p.set("side", ParamValue::Query(vec![picked.clone()]));
+        p.set("wall", ParamValue::Query(vec![picked.clone()]));
+    });
+    let r = Regenerator::new().regenerate(&s.ps, &ConfigValues::default(), &s.units, &opts);
+    assert_eq!(r.display.features.last().unwrap().message.as_deref(), Some("edge true, wall false"));
+    s.ps.features.pop();
+
+    s.add("sheetMetalFlange", |p| p.set("edges", ParamValue::Query(vec![picked])));
+    let r = s.ok();
+    let data = r.context.sheet_metal.get(&r.context.bodies[part(&r)].id).expect("data");
+    assert!(!data.bends.is_empty(), "the edge flanged");
+}
+
+/// Picks that don't suit a Flange stay refused after a cut: a wall's face, and an edge the cut took away.
+#[test]
+fn a_flange_refuses_a_wall_face_and_an_edge_cut_away() {
+    let wall = |r: &RegenResult| {
+        let b = &r.context.bodies[part(r)];
+        let top = b.shape.faces().iter().position(|f| f.centroid().is_ok_and(|c| (c.z - mm(2.0)).abs() < 1e-9)).expect("top");
+        Reference::Face((*b.faces[top]).clone())
+    };
+    let refused = |mut s: Studio, pick: Reference| {
+        s.add("sheetMetalFlange", |p| p.set("edges", ParamValue::Query(vec![pick])));
+        let r = Regenerator::new().regenerate(&s.ps, &ConfigValues::default(), &s.units, &RegenOptions::default());
+        let f = r.display.features.last().unwrap();
+        assert_eq!((f.status, f.message.as_deref()), (FeatureStatus::Error, Some("Select edges to flange.")));
+    };
+    let (s, _, [picked]) = plate_cut_after_picks([(-10.0, 25.0), (90.0, 35.0)], |r| [wall(r)]);
+    refused(s, picked);
+    let (s, _, [picked]) = plate_cut_after_picks([(-10.0, -10.0), (90.0, 10.0)], |r| [edge_at(r, DVec3::new(40.0, 0.0, 2.0))]);
+    refused(s, picked);
+}
+
 /// A cut through all across a sheet metal plate leaves two sheet metal parts (live c2-sm-rocker-enclosure-sm's Extrude 3
 /// splits its part in two; std's eachSheetStillExists: each piece of the definition sheet is still tracked, with walls).
 #[test]
