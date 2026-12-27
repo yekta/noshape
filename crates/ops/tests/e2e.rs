@@ -8797,6 +8797,58 @@ fn a_distance_typed_into_a_planar_mate_moves_the_part_that_way() {
     }
 }
 
+/// A file saved by v0.4.118, whose mates measured X and Y along the first part's axes: turned parts on a Planar with X
+/// and Y limits, a Pin slot, a Parallel with limits and a Planar without, in two named positions. Opened, moved to
+/// each position, edited without a change and saved again, every part stands where v0.4.118 put it.
+#[test]
+fn an_older_files_mates_leave_every_part_where_it_stood() {
+    let saved = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/mate-axes-v0.4.118.noshape");
+    let path = scratch("mate-axes.noshape");
+    std::fs::copy(saved, &path).unwrap();
+    // Parts 2 to 5: translation (mm) and rotation, as v0.4.118 listed them.
+    let positions: [(&str, [[f64; 7]; 4]); 2] = [
+        ("One", [
+            [14.914098, -10.142708, 0.0, 0.0, 0.0, 0.474523, 0.880243],
+            [22.96369, -4.866733, 0.0, 0.0, 0.0, 0.5, 0.866025],
+            [14.91071, -10.142368, 1e-06, 0.0, 0.0, 0.474476, 0.880268],
+            [9.225204, -10.093212, 0.0, 0.0, 0.0, 0.490649, 0.871357],
+        ]),
+        ("Two", [
+            [0.955545, 19.787904, 0.0, 0.0, 0.0, -0.407758, 0.91309],
+            [-7.742351, 20.224375, 0.0, 0.0, 0.0, -0.342018, 0.939693],
+            [0.619721, 18.385922, -2.5e-05, 0.0, 0.0, -0.374114, 0.927383],
+            [-4.157799, 24.412568, 0.0, 0.0, 0.0, -0.366558, 0.930395],
+        ]),
+    ];
+    let mut ctx = Ctx::new();
+    let stands = |ctx: &mut Ctx, (name, want): (&str, [[f64; 7]; 4]), when: &str| {
+        let l = call(ctx, "assembly_list", json!({}));
+        for (k, want) in want.iter().enumerate() {
+            let part = format!("Part 1 <{}>", k + 2);
+            let i = l["instances"].as_array().unwrap().iter().find(|i| i["name"] == part.as_str()).unwrap();
+            let got: Vec<f64> = ["translation", "rotation"].iter().flat_map(|f| i[f].as_array().unwrap().iter().map(num).collect::<Vec<_>>()).collect();
+            let moved = (glam::DVec3::from_slice(&got[..3]) - glam::DVec3::from_slice(&want[..3])).length();
+            let turned = glam::DQuat::from_slice(&got[3..]).normalize().angle_between(glam::DQuat::from_slice(&want[3..]).normalize());
+            assert!(moved < 1e-3 && turned < 1e-5, "{when}, position {name}: {part} moved {moved} mm and turned {turned} rad");
+        }
+    };
+    call(&mut ctx, "document_open", json!({ "path": path.to_str().unwrap() }));
+    stands(&mut ctx, positions[0], "opened");
+    for p in [positions[1], positions[0], positions[1]] {
+        call(&mut ctx, "assembly_named_position", json!({ "action": "apply", "position": p.0 }));
+        stands(&mut ctx, p, "applied");
+        for mate in ["Planar 1", "Pin slot 1", "Parallel 1", "Planar 2"] {
+            call(&mut ctx, "assembly_mate", json!({ "mate": mate }));
+            stands(&mut ctx, p, &format!("{mate} edited without a change"));
+        }
+    }
+    let mut again = Ctx::new();
+    call(&mut again, "document_open", json!({ "path": path.to_str().unwrap() }));
+    stands(&mut again, positions[1], "saved and opened again");
+    call(&mut again, "assembly_named_position", json!({ "action": "apply", "position": "One" }));
+    stands(&mut again, positions[0], "saved, opened again and applied");
+}
+
 /// Suppress from this BOM (live hm1226-asm-bomrows, -bomrows2): shown again, a suppressed row stands at its own place and
 /// the others keep their numbers; Flattened, a part also in a subassembly has one row, "1*", without the suppressed
 /// instances; Undo takes back the assembly's edit before it; the saved document opens with the same rows.

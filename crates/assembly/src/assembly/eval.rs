@@ -511,6 +511,11 @@ fn quarter_rot(k: u8) -> DQuat {
 }
 
 impl Prepared {
+    /// [`SolverMate::xy_turn`] of mate `id`, turned by `angle`.
+    pub fn xy_turn(&self, id: MateId, angle: f64) -> Option<DQuat> {
+        self.mates.iter().find(|(m, ..)| *m == id).map(|(.., m)| m.xy_turn(angle))
+    }
+
     /// Rigid pieces the failing mates around `fastened` span: the bodies of
     /// the failing mates joined to it through shared bodies, with bodies a
     /// failing Fastened other than it joins counted as one, fixed ones as
@@ -1837,6 +1842,7 @@ fn fill_solver_mate(m: &super::Mate, sm: &mut SolverMate, units: &UnitPrefs) {
     sm.flip_primary = m.flip_primary;
     sm.reorient = m.reorient_secondary;
     sm.limits = limits;
+    sm.xy_on_second = m.xy_on_second;
 }
 
 /// Merge instance configuration over the studio defaults.

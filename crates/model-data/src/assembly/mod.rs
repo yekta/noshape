@@ -461,6 +461,10 @@ pub struct Mate {
     /// Dynamic suppression: suppressed while this expression is false.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub unsuppressed_if: Option<String>,
+    /// X and Y of a Pin slot, Planar or Parallel (limits, the slot, saved values) run along the second connector's axes,
+    /// as in live. False in files saved up to v0.4.119: along the first's, kept so that their parts stay where they are.
+    #[serde(default)]
+    pub xy_on_second: bool,
 }
 
 fn default_true() -> bool {
@@ -495,8 +499,16 @@ impl Mate {
             tangent_propagation: true,
             hidden: false,
             unsuppressed_if: None,
+            xy_on_second: true,
         }
     }
+
+    /// The axes of `old`, the mate this one is an edit of: a file's older mate keeps its own until its type or its
+    /// connectors change.
+    pub fn keep_axes_of(&mut self, old: &Mate) {
+        self.xy_on_second = old.xy_on_second || (old.mate_type, &old.a, &old.b) != (self.mate_type, &self.a, &self.b);
+    }
+
     /// All connectors of the mate.
     pub fn connectors(&self) -> impl Iterator<Item = &MateConnectorRef> {
         [&self.a, &self.b].into_iter().chain(self.extra.iter())

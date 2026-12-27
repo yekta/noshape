@@ -438,7 +438,10 @@ impl Document {
                 let mut tab = serde_json::from_slice::<Tab>(data)?;
                 match &mut tab.content {
                     TabContent::PartStudio(ps) => ps.upgrade_saved_params(),
-                    TabContent::Assembly(a) => a.upgrade_config_variable_ids(),
+                    TabContent::Assembly(a) => {
+                        a.upgrade_config_variable_ids();
+                        a.upgrade_mate_axes();
+                    }
                     TabContent::Drawing(d) => d.upgrade_title_lines(),
                     _ => {}
                 }
