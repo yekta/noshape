@@ -343,7 +343,7 @@ Side: not looked at yet unless the row says so. The step and both values are the
 
 ## design 12-25: symbols without a font
 
-- [ ] P3 **UI-GLYPHS-IN-NO-FONT (psui; the lead may split it)** (side: ours, both looks; qa 12-27, read from the sources and the bundled font files, not seen on
+- [ ] P3 **UI-GLYPHS-IN-NO-FONT (look, lead 12-27)** (side: ours, both looks; qa 12-27, read from the sources and the bundled font files, not seen on
   a screen) GDT-SYMBOL-FONT's fault in other places: some buttons and marks are text characters that none of the bundled fonts holds, so they come from the system's
   fonts, differ between the systems and are an empty box where no font has them. About 30, among them: ⇅ and ≡ (a callout's stacked items, drawing_callout.rs),
   ⊖ ⊲ (drawing_datum.rs), ◄ ◁ (arrow types, drawing_styles.rs), ⌊ ⌋ ⫰ (the ruler's tabs), ↺ (drawing_linestyle.rs), ▲ ▼ (part_studio/behaviors.rs), ↳ (where_used.rs),
