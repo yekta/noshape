@@ -10,12 +10,11 @@ use crate::regen::context::Context;
 use noshape_featurescript::interp::{Interp, Notice};
 use noshape_featurescript::value::{Value, to_display};
 use noshape_units::{Dim, Quantity, UnitPrefs};
-use std::time::{Duration, Instant};
+use std::time::Instant;
 
 /// The Custom tables panel's text when a table throws.
 pub const TABLE_ERRORS: &str = "FeatureScript execution produced table errors. See the FeatureScript notices pane for more information.";
 
-const TIME_LIMIT: Duration = Duration::from_secs(60);
 const STACK_SIZE: usize = 256 << 20;
 
 /// The table data (a hole table is one too, made by the model core).
@@ -52,7 +51,8 @@ pub fn evaluate_table(provider: &dyn super::CustomFeatureProvider, studio_tab: &
             .spawn_scoped(s, || {
                 noshape_featurescript::value::set_shown_counters(counters);
                 let mut i = Interp::new();
-                i.set_deadline(Some(Instant::now() + TIME_LIMIT));
+                i.set_work_limit(super::run::WORK_LIMIT);
+                i.set_deadline(Some(Instant::now() + super::run::TIME_LIMIT));
                 let r = i.global(&def.cell).and_then(|f| i.call_value(&f, vec![ctx_value, Value::map(Default::default())]));
                 let tables = match r {
                     Ok(v) => read_tables(&mut i, &cx, &v, &units),

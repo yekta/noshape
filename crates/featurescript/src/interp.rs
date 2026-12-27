@@ -78,6 +78,13 @@ pub struct Notice {
     pub trace: Vec<TraceFrame>,
 }
 
+/// How many steps a run takes between two looks at whether to stop.
+const CHECK_EVERY: u64 = 0x4000;
+/// What calling a function counts, in steps (its arguments' types, its preconditions and its frame).
+const CALL_STEPS: u64 = 40;
+/// How much joined text counts one step.
+const BYTES_PER_STEP: u64 = 256;
+
 // ---------------------------------------------------------------- natives
 
 static HOST_NATIVES: LazyLock<RwLock<HashMap<&'static str, NativeFn>>> = LazyLock::new(Default::default);
@@ -226,6 +233,10 @@ pub struct Interp {
     pub pos: Pos,
     steps: u64,
     deadline: Option<Instant>,
+    /// The step at which a tick next looks whether to stop.
+    check_at: u64,
+    /// The steps a run may take in all ([`Interp::set_work_limit`]).
+    work_limit: u64,
     /// The regeneration's cancel (a newer edit made it stale, or the user's cancel): checked with the deadline.
     cancel: Option<Box<dyn Fn() -> bool + Send>>,
     silent: u32,
@@ -373,6 +384,8 @@ impl Interp {
             pos: Pos::default(),
             steps: 0,
             deadline: None,
+            check_at: CHECK_EVERY,
+            work_limit: u64::MAX,
             cancel: None,
             silent: 0,
             tried: 0,
@@ -395,6 +408,32 @@ impl Interp {
     /// Abort evaluation with an error after `deadline`.
     pub fn set_deadline(&mut self, deadline: Option<Instant>) {
         self.deadline = deadline;
+    }
+
+    /// Abort evaluation with the deadline's error after `steps` steps: a limit that falls at the same place on every
+    /// machine, however busy it is. A step is a statement, a call or an expression node; natives add theirs with
+    /// [`Interp::spend`].
+    pub fn set_work_limit(&mut self, steps: u64) {
+        self.work_limit = steps;
+    }
+
+    /// The steps taken so far.
+    pub fn steps(&self) -> u64 {
+        self.steps
+    }
+
+    /// Count a native's work as `steps` steps.
+    pub fn spend(&mut self, steps: u64) {
+        self.steps += steps;
+    }
+
+    fn within_work_limit(&mut self) -> R<()> {
+        if self.steps <= self.work_limit {
+            return Ok(());
+        }
+        self.work_limit = u64::MAX;
+        self.stopped.get_or_insert_default();
+        Err(self.error("Regeneration timed out"))
     }
 
     /// Abort evaluation ("Regeneration cancelled") once `cancel` says so: looked at as often as the deadline
@@ -544,11 +583,13 @@ impl Interp {
 
     fn tick(&mut self) -> R<()> {
         self.steps += 1;
-        if self.steps & 0x3FFF == 0 {
-            self.cancelled()?;
+        if self.steps < self.check_at {
+            return Ok(());
         }
-        if self.steps & 0xFFFF == 0
-            && let Some(d) = self.deadline
+        self.check_at = self.steps + CHECK_EVERY;
+        self.cancelled()?;
+        self.within_work_limit()?;
+        if let Some(d) = self.deadline
             && Instant::now() > d
         {
             self.deadline = None;
@@ -645,6 +686,7 @@ impl Interp {
 
     /// Call the best overload of `set` for the arguments on the stack from `base`.
     fn call_set_at(&mut self, set: &Arc<OverloadSet>, base: usize) -> R<Value> {
+        self.spend(CALL_STEPS);
         // (A std function answered from the cache's own entry: no copy of its declaration.)
         self.check_generation();
         if let Some((sig, n)) = signature(&self.stack[base..])
@@ -1838,6 +1880,7 @@ impl Interp {
             BinOp::Cat => {
                 let mut s = to_display(&a);
                 s.push_str(&to_display(&b));
+                self.spend(s.len() as u64 / BYTES_PER_STEP);
                 return Ok(Value::str(s));
             }
             _ => {}

@@ -371,6 +371,26 @@ fn infinite_loops_hit_the_deadline() {
     assert_eq!(e.message(), "Regeneration timed out");
 }
 
+/// A work limit stops a loop that doesn't end at the same step in every run, through `try`; a native's work counts.
+#[test]
+fn a_work_limit_stops_at_the_same_step_every_time() {
+    let full = "FeatureScript 3095;\nfunction f() { var i = 0; try { while (true) { i += 1; } } catch { return i; } }\nfunction g() { var i = 0; while (i < 1000) { i += 1; } return i; }";
+    let m = compile_module("work", full, &NoImports).unwrap();
+    let run = |name: &str, spent: u64| {
+        let mut i = Interp::new();
+        i.set_work_limit(200_000);
+        i.spend(spent);
+        let r = i.call_set(&m.functions(name).unwrap(), vec![]).map_err(|e| e.message().to_string());
+        (r, i.steps())
+    };
+    let first = run("f", 0);
+    assert_eq!(first.0.as_ref().unwrap_err(), "Regeneration timed out");
+    assert_eq!(first, run("f", 0));
+    assert!(first.1 < 220_000, "{} steps", first.1);
+    assert!(run("g", 0).0.is_ok() && run("g", 150_000).0.is_ok());
+    assert_eq!(run("g", 200_001).0.unwrap_err(), "Regeneration timed out");
+}
+
 /// A cancelled run's frames (a big array in one) come back to be freed off the run's thread, not as the calls unwind.
 #[test]
 fn a_cancelled_run_hands_back_its_frames() {
