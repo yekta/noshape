@@ -1,17 +1,19 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-27 16:50 UTC. Read docs/DECISIONS.md first; history (all states until 12-26 16:44) is in docs/handoff/archive/skasm.md.
+Updated 2026-12-27 17:54 UTC. Read docs/DECISIONS.md first; history (all states until 12-26 16:44) is in docs/handoff/archive/skasm.md.
 
-## Newest (12-27 16:50, wins over what stands below)
-- **vibe2 stays with qa until 17:08**, the land queue too; release 0.4.119 about 19:00. psui's release fix goes first on ymini and ymini2: both my tickets there are set aside by the lead's order and come back by themselves.
-- **Queued to land:** 4501a36593 (split flange, edge-on plane, round relief; from skasm-next; both edge-on tests passed on ymini2) and e238998051 (corner break + chamfer; from skasm-perp). While 4501a36593 is pending, a land from skasm-next must contain its 4 commits.
-- **SPLIT-PIECE-NAME-COLOUR** (agent/skasm-look 61a1dde220, checked out in skasm-next): the slow set waits first of our builds on spark (look8.txt has OPS rc 0). A waker ends 17:09: not started by then: stop units skasm-look8 and skasm-clip9, end the waiter on spark, `look9.sh tests files` as a unit; else only `look9.sh files` (v0.4.118 files). Then land.sh from skasm-next.
-- **Four commits after it:** agent/skasm-stack-d bfa7471f2e, now rebased on 61a1dde220 (same patches, not tested there).
-- **agent/skasm-midbox ef5402b703** (7 on 4501a36593's base: midpoint box, drop rules, the front edge, the Tangent's tile), nothing compiled yet. The waiting ymini ticket (unit skasm-mid2, 1798382647.8652) now holds exactly this tree (checked by content) and the script mid2/midbox-host.sh: sketch and scene tests, the edge tests, the player over 3,717 takes, the UI crate; logs in skasm-keep/mid. Compare run2.txt with mid2/cmp2.py; then clippy (scene, part-studio-ui), land.
-  - Front edge: a click takes the lit middle, or goes by position once the sketch has a copy of the edge; only the lit one can give the edge behind, which fits "wrong at the first place visited". update_hover now takes the front one of two edges at one place, whichever the pick gave. Why the pick gives the back one is still open: judq (em2-mini, em2-rev), then the trace.
-  - hm1223-feel-hook s287: the click (1283, 286) is 2.4 px left of and 20 px below the middle of the line drawn on from the arc. `tangent_arc_of` took the arc for the later one, so the line had only the inert copy; now the later one must be the arc. s296 matches (Horizontal's tile).
-- **SKETCH-ARC-PROFILE-DRAG:** uncommitted in skasm-perp (backup rmu/arc-wip.diff): `rim_along_lines` + two tests + a probe to remove. Unit skasm-pv6 (ymini2 ticket 1798389065.87615) runs the probe and the crate's tests, output rmu/pv.txt. Then the bottom drag; suspects: the lower fillet held still though it shares the dragged line's end, keep_far's 4 tries.
-- **Played states over 0.5 mm:** gone through. dimown-radius s58 and rare-onto s141: live draws nothing on a valid click (its failure, not copied); par3: no rule, stays listed; ellipses: only the order of points.
+## Newest (12-27 17:54, wins over what stands below)
+- **In the land queue's tests since 17:08:** e238998051 (corner break and chamfer, from skasm-perp) and 4501a36593 (split flange, plane edge on, round relief, from skasm-next). A red one is fixed first, from the same worktree name.
+  After e2389980: tell core the chamfer rule is on main (INFENTO-PEDAL-FILLET). After 4501a365: tick SM-FLANGE-SPLIT-EDGE, SKETCH-COINCIDENT-PLANE-EDGE-ON, SM-ROUND-RELIEF-FAILS, play the three edge-on takes.
+- **SPLIT-PIECE-NAME-COLOUR** (05:00 release): agent/skasm-look-c3 **69ec5a31a4** = e141e17855 on 4501a36593. PIECES, OPS and the slow set are green (spark, vibe2). Left: unit skasm-arc1 (ymini2, rmu/arc1.txt, my waiting ticket now
+  holds look + arc drag merged): SKETCH, CLI, CKB (files by v0.4.118 and main opened; released Mac CLI), NINE, PIECES, FULL, CLIPPY, SLOW, PNDONE. Then fetch skasm-keep/pn/w/new.json to /root/tmp/skasm/pn, old.json is in old.tgz, run judge.py there (bad 0);
+  nine.jsonl's "new" against "old" (5aeafcf4) of vibe2's earlier nine-look jsonl. Green: check out skasm-look-c3 in skasm-next, land.sh from there.
+- **SKETCH-ARC-PROFILE-DRAG:** the same ticket's SKETCH part. Green: rmu/split.py makes agent/skasm-arcfix (one commit per fix, without the probe) from skasm-perp's uncommitted files; now 8c0c0e467c. Then the player over mid/takes.lst and the scene tests (old rmu/arc1-host.tmp.sh), cmp2.py, land from skasm-perp.
+- **agent/skasm-midbox e19c68fa76** (7 commits on 4501a36593: midpoint box, waking reach, drop needs rest, rim drop above the centre, front edge, Tangent tile, Min dist before Max dist): checked out in skasm-next, unit skasm-box5 on spark (box5.txt: SCENE, UI, CLIPPY). The player run is skasm-mid2 on ymini (set aside; its host copy holds these files).
+- **MEASURE-ARCS-MIN-MAX:** the readout inside a sketch is `selection_readout` in scene/sketch_mode.rs, not model-core's measure.rs; fixed in midbox's last commit.
+- **SKETCH-ARC-CENTRE-DRAG:** live keeps the counter-clockwise START of a Center point arc, whichever end was clicked first (hm1227-arccentre--t1, hm1224-rare-drag). The 11-17 capture of a 3 point arc kept the END (`lives_drag`). Wait for live2's hm1227-arccentre2 (3 point arcs) before changing `Geometry::Arc if p == center`.
+- **agent/skasm-stack-d 5d672519ae** after the piece names (slow set first). skasm-judq (spark replays) after bool's and qa's, about 20:30; the traced app build em3 -> judl.sh was stopped, start it again if the back edge's cause still matters.
+- FS-DEFAULT-PLANES-ARE-SHEETS: looked at, changes every qEverything query; not before a release.
 
 ## Now
 - **vibe2: no builds or tests before 16:30 UTC** (the lead; qa's release takes). land.sh may queue (it skips its clippy while the hold lasts), checks start at 16:31.
