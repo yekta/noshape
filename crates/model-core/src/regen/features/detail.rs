@@ -166,7 +166,12 @@ fn concave_rounds_first(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &sup
         ev.ctx.bodies[bi] = before.clone();
         Ok(Some(false))
     };
-    if super::blend_section::section_blend(ev, bi, &concave, spec).is_err() || ev.ctx.bodies.len() != bodies {
+    // (Two concave picks round an outside corner, as a flush gusset's foot: their rounds run on to a mitre, where sections end
+    // in caps.)
+    let mitred = beside_unpicked
+        && links.vertex_edges.iter().any(|ve| ve.len() == 3 && ve.iter().filter(|&&e| convexity.get(&(e as usize)) == Some(&-1)).count() == 2 && ve.iter().any(|&e| !edges.contains(&(e as usize)) && links.convexity(e as usize) == 1));
+    let rounded = if mitred { rounds_with_mitres(ev, bi, &concave, spec.r1) } else { super::blend_section::section_blend(ev, bi, &concave, spec) };
+    if rounded.is_err() || ev.ctx.bodies.len() != bodies {
         return restore(ev);
     }
     let now = ev.ctx.bodies[bi].shape.clone();
@@ -211,6 +216,19 @@ fn concave_rounds_first(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &sup
         }
     }
     Ok(Some(true))
+}
+
+/// OCCT's rounds of straight edges, one valid solid.
+fn rounds_with_mitres(ev: &mut EvalCtx, bi: usize, edges: &[usize], r: f64) -> FResult<()> {
+    let body = ev.ctx.bodies[bi].clone();
+    let shapes = edges.iter().map(|&e| body.shape.sub_shape(ShapeType::Edge, e)).collect::<Result<Vec<_>, _>>()?;
+    let res = k::fillet_checked(&body.shape, &shapes, &vec![r; shapes.len()])?;
+    if res.shape.count(ShapeType::Solid) != 1 || !res.shape.is_valid() {
+        return err("the rounds with their mitres aren't one valid solid");
+    }
+    let names = ev.name_result(&[&body.shape_names()], &res.history, &res.shape, &BTreeMap::new(), Some(&blend_role));
+    ev.replace_body(bi, res.shape, names);
+    Ok(())
 }
 
 /// Those of `edges` with an angle between their two faces: neither a cylinder's seam nor a smooth edge.
