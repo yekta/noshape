@@ -30,9 +30,17 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (12-27 12:29)
+## NOW (12-27 12:52)
 
-### 12:29 UTC 12-27, newest
+### 12:52 UTC 12-27, newest
+
+- **psui-nx (worktree psui-bom) = 8df8642c28**, six commits on 8a1d5bf5ff, all fixups folded in: 50210ec20d rigid Edit… (with AGENT_API.md), 0b4b73d3ec Insert row by row, e055df51a8 configured mass (typed mass, exponent unit), 525acc8c9a other document's Assembly, ef553c6a16 BOM Add column, 8df8642c28 callout arrow. It lands after 15:15 when the lead says so (release branch cut first); then `rebase --onto origin/main 8a1d5bf5ff`, conflicts with design's cut expected (px -> noshape_ui::spaced, rgb -> role).
+- **Insert dialog's rows are done** (0b4b73d3ec, tests `parts_picked_row_by_row_are_dropped_together`, `escape_drops_only_the_last_row_picked`): nothing left to code there.
+- **Callout arrow on the bare sheet (live hm1227-drw-calloutbare t1, second run records):** the callout belongs to the sheet then (SHEET_VIEW, `move_leader_end`): no view takes it along, its BOM item reads "----", back on the part it reads the item again. Tests: feel `a_balloons_leader_end_stays_where_it_is_dropped`, e2e `a_callout_on_the_bare_sheet_loses_its_item_and_its_view` (new, not compiled yet).
+- **Runs:** c3 (ymini, tree without the last changes): units, model-data, drawing, app-core, start-ui, drawing-ui green, part-studio-ui running. Unit psui-c4 (c4w.sh, c4.sh, c4run.sh, log c4.log) starts by itself when c3 ends: workspace check of 8df8642c28, clippy, the touched crates in full, the two callout tests without the fix (must fail). opchk8 on spark is an older tree: no longer needed, let it end.
+- **Next:** read c4; typed mass in Mass properties with Large active when live2 has it; ticket UI-GLYPHS-IN-NO-FONT (P3: about 30 interface characters in no bundled font; Noshape Symbols is made by tools/fonts/make-symbol-font.py, registered in crates/app/src/main.rs, test pattern `every_symbol_offered_has_a_glyph` in drawing-ui feel.rs): own icons or glyphs in that font, a test over all sources. Rows still to write when landed: rigid Edit…, Add column, callout arrow (interaction-feel.md:2395).
+
+### 12:29 UTC 12-27
 
 - **design's cut 948c13cc read against my three commits (df1683957e = 8a1d5bf5ff, patch for patch) and this morning's
   files: nothing of mine lost**, only colours, sizes and shared components (quick tools, table heads) changed.
