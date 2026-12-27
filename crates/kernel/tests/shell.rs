@@ -3075,3 +3075,22 @@ fn a_moved_parts_shell_is_free_of_races() {
         assert!(close(v, first), "{v} after {first}");
     }
 }
+
+/// Two blocks joined by a bar thinner than two walls: the one the opening can't reach gets a closed hollow (live, REST
+/// 12-27: 8054 to 4470 and 6325.5968 to 3510.7298 at 2 mm; at 1 mm the bar is hollow through, 2538 and 1993.3405).
+#[test]
+fn a_block_behind_a_thin_bar_is_hollowed_too() {
+    set_working_scale(1000.0).unwrap();
+    let bx = |a: f64, z0: f64, z1: f64| make_box_corners(DVec3::new(-a, -a, z0) * 1e-3, DVec3::new(a, a, z1) * 1e-3).unwrap();
+    let cy = |r: f64, z0: f64, z1: f64| make_cylinder(&Plane::from_normal(DVec3::new(0.0, 0.0, z0 * 1e-3), DVec3::Z), r * 1e-3, (z1 - z0) * 1e-3, std::f64::consts::TAU).unwrap();
+    let join = |a: Shape, b: Shape, c: Shape| fuse(&fuse(&a, &b).unwrap().shape, &c).unwrap().shape;
+    let square = join(bx(10.0, 0.0, 10.0), bx(1.5, 10.0, 16.0), bx(10.0, 16.0, 26.0));
+    let round = join(cy(10.0, 0.0, 10.0), cy(1.5, 10.0, 16.0), cy(10.0, 16.0, 26.0));
+    for (name, part, t, live) in [("square", &square, 2.0, 4470.0), ("square", &square, 1.0, 2538.0), ("round", &round, 2.0, 3510.7298), ("round", &round, 1.0, 1993.3405)] {
+        let all = part.faces();
+        let top = all.iter().position(|f| (f.centroid().unwrap().z - 0.026).abs() < 1e-7).unwrap();
+        let r = shell_solid(part, &all[top..=top], t * 1e-3, ShellSide::Inside, ShellMethod::Auto).unwrap();
+        let v = vol(&r.shape) * 1e9;
+        assert!((v - live).abs() < 1e-3, "{name} {t} mm: {v}, live {live}");
+    }
+}
