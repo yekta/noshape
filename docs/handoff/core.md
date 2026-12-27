@@ -1,15 +1,18 @@
 # core: state
 
-(12-27 09:54; written by core)
+(12-27 10:25; written by core)
 
 ## Now (logs in /root/core-scratch/p47, units core-<name>; a waiter: wait.sh <unit> <log>)
 On main: session fix, rail fix, parity lists, ue470's fillet dcbed055, the swallowed chamfer a4a1a50a.
-- **12-27 09:55, newest: where it stands (goggles fillet, to be queued by 14:00 UTC)**
-  - core-r3 (parked/core-r3-land bcafa11016 + the uncommitted speed edit in blend_section.rs): clean so far: parity 524 lines alike (sum 16201), plates 20 of 20, picks 0 to 2, shapes 0 of 3702, no status changes in the times. The user's own rims file, main -> ours: 1 rim 0.7 -> 0.4 s, 13 rims 8.8 -> 5.0 s, all 52 still "Failed to fillet selections." 19.3 -> 10.6 s; the edge over the scoops Ok 5.3 / 5.4 s.
-  - Running: ymini .p10.sh (build g is built, its tests run; p47/q10t.log), then .p11.sh by core-qa3 (q11.log, "G DONE" in qa3.log); ymini2 q2-3, then q2-4, .p9, .l1.
-  - When clean: p47/tkfin.py docs/TICKETS.md (ready, tried on a copy; tkfin.rims has the real numbers; adds FILLET-STEP-UNDER-RADIUS and both corner causes), doubled rows, amend, fetch, rebase, land.sh, QUEUED; then the lead: one sentence and the goggles numbers. Then the private copies on ymini go.
-  - **FILLET-VARIABLE-CLOSED-LOOP: the fix is written** (parked/core-loopvar f5ce9b992e, worktree core-ue470; not for tonight): vertex_blend.cpp `Rolled`/`rolled_of` find the ball's corner face numerically, `closed_corner` carries the rounds on where OCCT leaves a fourth edge (R9), called after the variable fillet. g++-13 clean. Local probe /root/core-scratch/vb (go.sh builds it, `vb <R>`), mesh volume off / live: R4 2685.56 / 2685.6, R5 2673.39 / 2673.282, R6 2658.71 / 2658.356, R9 2600.77 / 2599.748, all valid. Not replaced yet: R 9.4 to 9.49 against 9.5. The six-box test waits on spark (unit core-v3, the new sources copied in; p47/v3.log), then .v2.sh on ymini.
-  - FILLET-LOOP-ROUND-CORNER: live builds all four drafted boxes (numbers in tkfin.py). Plan: an exact tool body (loop cylinders, corner cylinders, `Rolled` faces, sewn) in common with the part; the Rust core's roll_corner takes square walls only.
+- **12-27 10:26, newest: where it stands (this counts over everything below). Goal: the goggles fillet queued by 14:00 UTC for the 17:00 cut.**
+  - **Picks parts 0-4 done.** One real loss, found and fixed: crash957-after-del-sk4, face (-4.9918, 0.5, 10.5842), Ok on main and Error with ours. Cause: in concave_rounds_first (detail.rs) a corner where OCCT cannot build the mitre failed at once; now it goes on to section_blend as main does (`let rounded = mitred && rounds_with_mitres(..).is_ok()`). Uncommitted in core-r3, with the edit in blend_section.rs (left_sharp first).
+  - **Build g (before that fix) is clean on ymini (q11.log):** 0 of 3,702 features differ in shape from f, parity 524 lines, sum 16201, same as main, 0 slower and 0 status changes in 3,702 features.
+  - **Running by themselves:** core-qh: .p12.sh on ymini, the landing build h (tests, goggles, shapes, parity) -> q12.log, "H DONE" in qh.log. core-qi: copies h to ymini2, then all fillet picks m against h in 5 tickets -> q13-0..4.log, "I DONE" in qi.log. core-qj: after H, .p14.sh on ymini, build n = h with the rims fix -> q14.log, "J DONE" in qj.log. core-qe1 (loft, .l1.sh) is stopped: start r3two/e.sh again after I.
+  - **To land, when q12 and q13 are clean and .p14.sh has synced (J's ticket waiting or running):** in core-r3: `git checkout origin/main -- docs/handoff/bool.md` after the rebase (my commit reverts bool's handoff by accident, that file must not be in it), amend with both edits, tkfin.py on docs/TICKETS.md, doubled rows, g++-13, push parked/core-r3-land, land.sh. bracket24 (32 faces for 38, ours right) and cli-suppress-stall are the known differing picks. Then the sentence and numbers to the lead.
+  - **FILLET-MANY-RIMS: cause found.** One of the 52 rims (the one at 27.6, 84.55, -24.99) has a cut that ends 0.015 mm beside its hole's seam; the vertex tolerance was not raised to it, the wall was not split, and all 52 fell back to OCCT. Fix: 4 lines in blend_direct.cpp (/root/keep/core/rim-seam-1227.diff): all 52 build in one go in a replay, 165 faces, valid (12 s here, not timed on a Mac). Its own land after the goggles fillet, with q14 and the picks (n against m) read. No test yet: look for a synthetic hole that declines with h and builds with n (rim-split-1227/two.py places holes).
+  - FILLET-LOST-SINCE-113: at 3 mm the four duct-multipart picks and crash957 (51.7832, 11, -1.8577) are Ok and valid in 0.4.113, main and ours (q9.log), main and ours alike; which body is live's isn't known.
+  - v3 (closed variable loop) still waits in spark's cargo queue.
+
 
 - FILLET-VARIABLE-CLOSED-LOOP: cause found. Where the round (9.5) is larger than the corner (R), OCCT fills the corner with a sagging patch.
   `exact_vertex_blends` (cpp/vertex_blend.cpp) puts in Onshape's face, a ball of the corner's radius rolling between the two rounds, but
