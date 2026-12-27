@@ -764,33 +764,21 @@ pub fn duplicate_position_name(a: &Assembly, name: &str) -> String {
     format!("{name} Copy {k}")
 }
 
-/// A mate's values as Onshape shows them (bundle `calculateMateValues`): the
-/// first connector in the second's frame, `[rotation about Z, x, y, z]`.
-pub fn onshape_mate_values(a: &noshape_model::assembly::solver::Frame, b: &noshape_model::assembly::solver::Frame) -> [f64; 4] {
-    let (bx, by, bz) = (b.rotation * glam::DVec3::X, b.rotation * glam::DVec3::Y, b.rotation * glam::DVec3::Z);
-    let ax = a.rotation * glam::DVec3::X;
-    let d = a.origin - b.origin;
-    [ax.dot(by).atan2(ax.dot(bx)), d.dot(bx), d.dot(by), d.dot(bz)]
-}
-
-/// Our solver values (`solver::mate_values`, `ours` now, X and Y along the first connector's axes turned by `xy_turn`)
-/// that put Onshape's value `ix` at `v`, the other shown values unchanged. The rotation shown is the solver's own.
-pub fn solver_values_for(a: &noshape_model::assembly::solver::Frame, b: &noshape_model::assembly::solver::Frame, ours: [f64; 4], xy_turn: glam::DQuat, ix: usize, v: f64) -> [f64; 4] {
-    if ix == 0 {
-        return [v, ours[1], ours[2], ours[3]];
-    }
-    let mut on = onshape_mate_values(a, b);
-    on[ix] = v;
-    let d = b.rotation * glam::DVec3::new(on[1], on[2], on[3]);
-    let out = xy_turn * (a.rotation.inverse() * d);
-    [ours[0], out.x, out.y, out.z]
+/// The directions a mate's shown distances ([`noshape_model::assembly::solver::mate_values`]) run along: how far the first
+/// connector lies from the second, along the first one's arrow, as its limits count (live hm1227-asm-slidersign-*: 10 mm
+/// down a hole reads +10 when the connectors face each other, whichever was picked first).
+pub fn mate_value_axes(r: &AssemblyResult, id: MateId) -> Option<[glam::DVec3; 3]> {
+    let ms = r.mates.iter().find(|m| m.id == id)?;
+    let turn = ms.frame_a?.rotation * r.prepared.xy_turn(id, ms.values[0])?.inverse();
+    Some([turn * glam::DVec3::X, turn * glam::DVec3::Y, turn * glam::DVec3::Z])
 }
 
 /// The parts moved so that mate `id`'s shown value `ix` becomes `v`. Its other values stay, unless the other mates don't
 /// let them: then only that one is asked for (a distance together with the other distances).
 pub fn solve_mate_value(r: &AssemblyResult, id: MateId, mate_type: MateType, ix: usize, v: f64) -> Option<Solved> {
     let ms = r.mates.iter().find(|m| m.id == id)?;
-    let target = solver_values_for(&ms.frame_a?, &ms.frame_b?, ms.values, r.prepared.xy_turn(id, ms.values[0])?, ix, v);
+    let mut target = ms.values;
+    target[ix] = v;
     let start: std::collections::HashMap<InstanceId, Placement> = r.solved.placements.iter().cloned().collect();
     let solve = |all: bool| {
         let held = mate_dofs(mate_type).iter().map(|(k, _)| *k).filter(|k| all || (ix == 0) == (*k == 0));
@@ -866,32 +854,6 @@ pub fn next_exploded_view_name(a: &Assembly) -> String {
 
 #[cfg(test)]
 mod tests {
-    /// A distance typed into a mate's value box is the one shown afterwards, not its negative, whichever way the
-    /// connectors face and however the first one is turned; the others stay.
-    #[test]
-    fn a_typed_mate_value_is_the_one_shown() {
-        use glam::{DQuat, DVec3};
-        use noshape_model::assembly::solver::{mate_values, Frame, SolverMate};
-        let b = Frame::new(DVec3::new(0.01, -0.02, 0.03), DQuat::from_rotation_x(0.4) * DQuat::from_rotation_y(-0.7));
-        let turns = [DQuat::IDENTITY, DQuat::from_rotation_z(0.9), DQuat::from_rotation_x(std::f64::consts::PI) * DQuat::from_rotation_z(-2.0)];
-        for (n, turn) in turns.into_iter().enumerate() {
-            for flip_primary in [false, true] {
-                let m = SolverMate { b: 1, flip_primary, ..SolverMate::new(MateType::Parallel, 0, Frame::default(), 1, Frame::default()) };
-                let a = Frame::new(b.origin + b.rotation * DVec3::new(0.004, -0.007, 0.012), b.rotation * turn);
-                let ours = mate_values(&[a, b], &m);
-                for (ix, v) in [(1, 0.02_f64), (2, -0.015), (3, 0.05)] {
-                    let mut shown = onshape_mate_values(&a, &b);
-                    shown[ix] = v;
-                    let there = Frame::new(b.origin + b.rotation * DVec3::new(shown[1], shown[2], shown[3]), a.rotation);
-                    let (want, target) = (mate_values(&[there, b], &m), solver_values_for(&a, &b, ours, m.xy_turn(ours[0]), ix, v));
-                    for k in 1..4 {
-                        assert!((want[k] - target[k]).abs() < 1e-12, "turn {n}, flip {flip_primary}, {ix} typed: {k} is held at {} for {}", target[k], want[k]);
-                    }
-                }
-            }
-        }
-    }
-
     /// Live (behaviours "qa4 round 5 s3 mate flip" (4), assembly/760–780): the
     /// Z axes agree when they point the same way and when they are
     /// perpendicular; opposed ones flip.
