@@ -237,7 +237,7 @@ fn a_menu_never_covers_the_button_that_opened_it(cx: &mut TestAppContext) {
     let (window, _, _, _) = block_part(cx, "new-look-menu-beside");
     let gap = noshape_ui::menu_gap(0.);
     for (height, beside) in [(1400., false), (800., true)] {
-        let mut shown = gpui_kit::VisualTestContext::from_window(window, cx);
+        let shown = gpui_kit::VisualTestContext::from_window(window, cx);
         shown.simulate_resize(gpui_kit::size(px(1280.), px(height)));
         draw(cx, window);
         let button = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("camera-menu").expect("the camera menu's button");
