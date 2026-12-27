@@ -676,8 +676,18 @@ fn a_time_limited_operation_ends_when_it_fills_the_memory() {
 fn a_faces_mesh_beside_a_thin_one_has_a_limit() {
     let e = crash_inside_kernel(26).unwrap_err().to_string();
     let triangles: usize = e.split("mesh ").nth(1).and_then(|r| r.split(',').next()).unwrap().parse().unwrap();
-    assert!((100_000..1_100_000).contains(&triangles), "{e}");
+    assert!((100_000..300_000).contains(&triangles), "{e}");
     assert!(e.contains("then stopped 1"), "{e}");
+}
+
+/// SHELL-REFUSAL-SOONER: a bound on OCCT's exact searches where a curve meets a surface ends them (patch 0054); without one
+/// they are only counted.
+#[test]
+fn the_exact_searches_of_a_curve_along_a_face_have_a_bound() {
+    let e = crash_inside_kernel(27).unwrap_err().to_string();
+    let counts: Vec<usize> = e.split(|c: char| !c.is_ascii_digit()).filter_map(|n| n.parse().ok()).collect();
+    assert!(counts[0] > 10 && e.contains(" free, "), "{e}");
+    assert!(counts[1] == 4 && e.contains(" stopped"), "{e}");
 }
 
 /// SHELL-ENDLESS-ISO-CHECK: an endless loop on a pool's worker, whose launcher

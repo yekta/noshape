@@ -16,6 +16,7 @@
 #include <GeomAPI_PointsToBSplineSurface.hxx>
 #include <GeomAdaptor_Curve.hxx>
 #include <GeomAdaptor_Surface.hxx>
+#include <IntCurveSurface_HInter.hxx>
 #include <NCollection_Array2.hxx>
 #include <ProjLib_ProjectedCurve.hxx>
 #include <Geom_BSplineCurve.hxx>
@@ -3679,6 +3680,34 @@ void crash_inside_kernel(uint8_t kind)
     const int triangles = mesh();
     const int reason    = run_budgeted(0.02, [&] { mesh(); });
     fail_op("mesh " + std::to_string(triangles) + ", then stopped " + std::to_string(reason));
+  }
+  else if (kind == 27)
+  {
+    // A line that lies along a wavy face straight along it, a hair off: OCCT searches an exact meeting from every
+    // crossing its polygons find, until the caller's bound for these searches is spent (patch 0054).
+    NCollection_Array2<gp_Pnt> poles(1, 9, 1, 4);
+    for (int i = 1; i <= 9; ++i)
+      for (int k = 1; k <= 4; ++k)
+        poles(i, k) = gp_Pnt(10 * i, 10 * k, i % 2 == 0 ? 3 : 0);
+    NCollection_Array1<double> uk(1, 7), vk(1, 2);
+    NCollection_Array1<int>    um(1, 7), vm(1, 2);
+    for (int i = 1; i <= 7; ++i)
+      uk(i) = i, um(i) = i == 1 || i == 7 ? 4 : 1;
+    vk(1) = 0, vk(2) = 1, vm(1) = vm(2) = 4;
+    const occ::handle<Geom_BSplineSurface> wavy(new Geom_BSplineSurface(poles, uk, vk, um, vm, 3, 3));
+    const gp_Pnt                           at = wavy->Value(3.4, 0);
+    const occ::handle<Adaptor3d_Surface>   face(new GeomAdaptor_Surface(wavy));
+    const occ::handle<Adaptor3d_Curve>     line(
+      new GeomAdaptor_Curve(new Geom_Line(gp_Pnt(at.X(), 10, at.Z() - 1e-5), gp_Dir(0, 30, 2e-5)), 0, 30));
+    const auto searches = [&](uint64_t limit) {
+      ScopedWork work(UINT64_MAX);
+      work.w.exact_limit = limit;
+      IntCurveSurface_HInter meet;
+      meet.Perform(line, face);
+      return std::to_string(work.w.exact.load()) + (work.w.hit ? " stopped" : " free");
+    };
+    const std::string all = searches(UINT64_MAX);
+    fail_op("searches " + all + ", " + searches(3));
   }
 #ifdef __linux__
   else if (kind == 5)
