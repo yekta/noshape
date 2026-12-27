@@ -1,9 +1,25 @@
-# design: current state (2026-12-27 17:05 UTC)
+# design: current state (2026-12-27 17:28 UTC)
 
 Rewritten 12-27; the history is in git (this file at `8d0499ae99`). Briefs: `/root/lead-scratch/design/prompt-common.txt`, `prompt-design.txt`; the plan is docs/DESIGN.md.
 I own `crates/theme`, `crates/ui`, `crates/gallery`, the guard, app-core's widgets, the screens' migration. look owns icons, view cube, the 3D view's look, empty pages, `preferences-ui` (I have it for the typed-in values), `ui/src/page.rs`, analysis panels, section, Isolate, title bar.
 
-## 12-27 17:05 (read first; wins over everything below)
+## 12-27 17:28 (read first; wins over everything below)
+Tip of `agent/design-typed` (worktree `design-next`): `ee85388245`, local only; spark, ymini, vibe2 copies synced. Syntax, guard, theme tests green;
+no compile, clippy, box tests or Classic comparison of it yet.
+- `6416739093` (lead's two points): Exploded views' rows 8 px inside the card (`pane_list` = `shell.list-side`); `flat/mbd-status.svg` was the same
+  drawing as `inspection-table`, now its own; Part Studio's Inspection table button takes `inspection-table` in New. look asked for the second review
+  (note-design-to-look.txt; sheet `next-13/icon-mbd-status.png`): not for the user before that.
+- `ee85388245`: Versions' rows 8 px too (`side_line`), Customize's and Notifications' texts at the card's 12 (`card_side_room`, `bar_text_room`).
+- `r-drawing` looked at, good. `own-*` scenes (`nvown`) looked at: company, numbering, release settings, branch filter good. `own-references` opens
+  nothing (the button isn't "Reference manager" at that place: take ver-linked-* for it). Tell look: Release management's first line stands lower
+  under its card's top than Numbering schemes'.
+**Running**: spark app build (`nxapp.log`, waits for its turn since 17:03; nothing compiled by 17:25, so it takes the tip); then unit `design-nx15`
+(`nx15chain.log`, `nx15b.sh`): the dialogs again plus f-explode-bar, r-drawing, r-part, drw-drawing-properties-panel into `nx15`. Unit `design-un2`
+(`unchain.log`): the unseen screens with the app of 16:50 into `nv1..nv3` (FETCHED per part), displays :594/:595. `803175ca` is being checked on
+vibe2 (batch 1227-170800). `design-ty6-linux`, `design-ty6-mac`, `design-cnrun` wait for their slots.
+**Next**: `803175ca`'s result; look at `nv1`; when `nx15` is there measure (dialog top 192 as the panel, gaps 16 real px), replace in `next-13/`; Interference by hand.
+
+## 12-27 17:05 (older)
 Next cut: worktree `design-next`, branch `agent/design-typed`, tip `8f0b509485`, local only (ymini, spark synced; vibe2 gets it at 17:09).
 Theme tests, syntax and guard green; no clippy, box tests or Classic comparison of it yet.
 **The lead's edge (constraint-manager-dark)**: in dark, dialogs and drawing dialogs drew a 1 px ring around themselves (`spread = 1` in
@@ -118,16 +134,6 @@ Lead's order of 14:56: six faults in the next-13 pictures, then the eight screen
 - To check in the first build: `let mut fold` in render_feature_row (borrow), classic_tests' `room`, dialogs with `query_box`.
 - Unit `design-nxnext` still builds and plays 088d498921 into nx13d; `lost2/` and `link2/` are played, not looked at.
 - c6ee981c2b is on main (cd8b067848); 803175ca waits in the queue for 16:31.
-
-## Since 14:44
-
-- **vibe2: no builds or tests of mine there until 16:30 UTC** (qa's release takes). My workspace check there is stopped.
-- **Queued**: the Insert commit `c6ee981c2b` (being checked since 14:22) and the text-room fix `803175ca` (starts 16:31).
-  Its tests are green on ymini2 (`ty10.log`). A field in a box of no size is hidden on purpose and is skipped.
-- **Pictures played** with the app of 14:34 (`design-next` at `1ff72e9b93`): `nx13c/cut-{light,dark}/`, `lost1/`.
-  Not looked at yet: all of `nx13c/`. In `lost1/` the red bubble, the amber bubble and the row on two lines are right; the pair that
-  overlaps shows as failed too (fault of the picture patch, mended in `nxapp-host.sh`): build again on spark with
-  `nxapp.sh`, which also takes in `99fe987fdc`, then `nxchain.sh` with new folder names.
 
 ## From 14:12
 
