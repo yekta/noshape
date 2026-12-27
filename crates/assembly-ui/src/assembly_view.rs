@@ -5488,7 +5488,14 @@ impl AssemblyView {
                 })
                 .into_any_element();
         }
-        let row = if crate::os_menu::is_open(cx) { row } else { crate::assembly_flyout::with_row_tip(row, row_tip.to_string()) };
+        let row = if crate::os_menu::is_open(cx) {
+            row
+        } else if is_top && error.as_ref().is_none_or(|e| e.is_empty()) {
+            let v = cx.entity();
+            crate::assembly_flyout::with_instance_tip(row, row_tip.to_string(), move |cx| v.read(cx).instance_configuration_shown(top, cx))
+        } else {
+            crate::assembly_flyout::with_row_tip(row, row_tip.to_string())
+        };
         // Drag and drop: reorder (drives BOM order), joining the target's folder.
         let row = row
             .relative()
@@ -6824,7 +6831,7 @@ impl AssemblyView {
                         }))
                         .into_any_element()
                 });
-                let cfg_button = self.insert_config_button(s.tab, cx);
+                let cfg_button = self.insert_config_button(s.tab, false, cx);
                 body = body.child(item_row(SharedString::from(format!("ins-ps-{}", s.tab)), 0., expander, "part-studio", self.insert_dialog_thumb(s.tab, None), s.name.clone(), cx).children(cfg_button.map(|b| h_flex().flex_none().child(b).child(div().w(px(4.))))).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.insert_studio_parts(s2.clone(), cx))));
                 if open && let Some(el) = self.render_insert_config(s.tab, cx) {
                     body = body.child(div().pl(px(50.)).pr_2().child(el));
@@ -6860,7 +6867,7 @@ impl AssemblyView {
             }
             for (tab, name) in list {
                 let n2 = name.clone();
-                let cfg_button = self.insert_config_button(tab, cx);
+                let cfg_button = self.insert_config_button(tab, false, cx);
                 body = body.child(item_row(SharedString::from(format!("ins-asm-{tab}")), 0., None, "assembly", None, name, cx).children(cfg_button.map(|b| h_flex().flex_none().child(b).child(div().w(px(4.))))).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.insert_assembly(tab, n2.clone(), cx))));
                 // A configured assembly: its configuration inputs before inserting.
                 if let Some(el) = self.render_insert_config(tab, cx) {

@@ -168,7 +168,7 @@ fn select(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
         (Kind::Assembly, "same_configuration") => {
             let asm = super::assembly::assembly(od, tab)?;
             let top = super::assembly::find_instance(asm, given.first().ok_or_else(|| OpError::param("refs", "the instance"))?, "refs[0]")?;
-            crate::assembly::same_configuration(asm, top, a.bool_or("same_part", false)?).iter().map(|id| format!("inst:{}", id.0)).collect()
+            crate::assembly::same_configuration(&od.session.doc, asm, top, a.bool_or("same_part", false)?).iter().map(|id| format!("inst:{}", id.0)).collect()
         }
         _ => return Err(OpError::param("action", "related and select_other are a Part Studio's; same_configuration an Assembly's")),
     };
