@@ -30,21 +30,26 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (12-27 06:26)
+## NOW (12-27 07:21)
 
-**07:18 12-27, newest first (wins over what stands below):**
-- **f1b ended 07:11, red (3 tests); section view's and the arrows' tests are green. fchainc goes on with f5 (interference), then f4
-  (configurations); f2 and f3 did not run.** To fix on psui-face3 (4c82fd3713, clean), then f1b again, f2, f3, part-studio-ui in full:
-  1. `a_right_clicks_menu_and_the_camera_menu_choose_nothing_by_key`: only "graphics / space" (menu stays open). Real fault, cause
-     read in the code, not proven: the graphics menu is drawn inside the studio, where "space" is bound to ClearSelection
-     (actions.rs:218), and a binding runs before OsMenu's on_key_down. Bind "space" in the menu's own context as "tab" is (a MenuSpace
-     action: pointer_only → dismiss, else cx.propagate()) in os_menu.rs.
-  2. `nothing_lights_behind_an_open_right_click_menu`: "graphics: a middle drag: open true, moved false": likely the test, which
-     presses at `canvas()`, the point the menu was opened at: press and scroll well beside the menu instead. "camera: a middle drag:
-     open false, moved true": cause not known (row's menu passes the same step; the layer is drawn for the camera menu too);
-     look there first with a print of the view after the press, each move and the release.
-  3. `a_long_row_of_an_instance_menu_wraps…`: "Select other…" is in the menu's labels, but debug_bounds finds no such row (it does in
-     `select_other_from_a_faces_menu…`). Not known why; first see whether any row is found (menu:Hide), and whether it scrolls.
+**07:21 12-27, newest first (wins over what stands below):**
+- **Deadline: psui-face3 queued by 14:00 for the 17:00 release; what of the three red menu tests isn't done by then comes out.**
+- **The three red tests: fixes written, NOT compiled, uncommitted in worktree psui-bom (on 4c82fd3713), synced to ymini2 psui-bom/src:**
+  1. Space: a MenuSpace action in the menu's own key context (os_menu.rs); the old Space branch in on_key_down is gone.
+  2. The wheel and the middle drag now start at canvas() - (100, 260), asserted to lie beside the menu (`OsMenu::contains` is pub).
+     Live (hm1227-menubehind2 s23, a feature row's menu only): the menu closes, the view stays. Camera menu's "moved true" still
+     unexplained: `zz_camera_drag` (temporary) prints view, menu and viewport after each step ("ZZ" lines).
+  3. Assembly's long row: temporary "ZZ" prints of every row's bounds, window size and counted height. Window 1200 x 800, 31 rows.
+  **Remove `zz_camera_drag` and the ZZ prints before the commit.**
+- **Run: unit psui-fchainc holds one ymini2 ticket (third in line at 07:20) whose script is now iter.sh** (put in place of f5run.sh; log
+  f5.log): "ROUND 1 DONE", then clippy, then again as often as `bash /root/psui-scratch/itsync.sh again` syncs a new state (28 min;
+  `touch ~/noshape-host/agents/psui-bom/stop` there ends it). Outputs on ymini2 agents/psui-bom/out/r<n>-{ps,asm}.out. After it the
+  chain goes on by itself with f4.sh = f2, f6 (part-studio-ui in full), f3, f5real (interference), f4real (configurations). f2, f6 and
+  f3 sync worktree psui-bom at their start: have the final state in it, or run them again. The without-fix check of the three tests
+  is f1brun.sh's second half. psui-face3 merges cleanly with main (07:22).
+- Asked live2 (relay, hm1227-menubehind3): middle drag beside the camera and the graphics menu; a shortcut key with the graphics menu open.
+- **Seen in the code, not proven:** a one-letter shortcut with the graphics menu open does its work but leaves the menu open (the
+  studio's binding runs first; on a list row's menu it closes, msa436-two-instance-rows). Next small one, after live2's take.
 - Spark: psui-interf's stack compiled there clean (06:53; without the app crate); ~/tmp/psui/opchk4.out checks the app crate with
   the runner fix ("END4 rc").
 - **psui-face3's top commit:** TOOLTIP-AGAIN-AFTER-CLICK: the app was right, the replay runner came to
