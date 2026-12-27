@@ -19679,6 +19679,85 @@ std::unique_ptr<OcShape> make_face_on_own_curves(const OcShape& on, const OcShap
   return wrap(fix.Face());
 }
 
+// Every face whose wires run the wrong way round its surface (as sewing may leave one) turned with its wires.
+std::unique_ptr<OcShape> faces_wound_right(const OcShape& in)
+{
+  require_non_null(in.shape, "shape");
+  BRep_Builder    B;
+  TopoDS_Compound out;
+  B.MakeCompound(out);
+  TopoDS_Shape last;
+  for (TopExp_Explorer so(in.shape, TopAbs_SOLID); so.More(); so.Next())
+  {
+    TopoDS_Solid solid;
+    B.MakeSolid(solid);
+    for (TopExp_Explorer sh(so.Current(), TopAbs_SHELL); sh.More(); sh.Next())
+    {
+      TopoDS_Shell shell;
+      B.MakeShell(shell);
+      for (TopExp_Explorer x(sh.Current(), TopAbs_FACE); x.More(); x.Next())
+      {
+        TopoDS_Face  f = TopoDS::Face(x.Current());
+        GProp_GProps g;
+        BRepGProp::SurfaceProperties(f, g, 1e-6);
+        if (g.Mass() < 0)
+        {
+          const TopAbs_Orientation turned = TopAbs::Reverse(f.Orientation());
+          TopoDS_Face              n      = TopoDS::Face(f.EmptyCopied().Oriented(TopAbs_FORWARD));
+          for (TopoDS_Iterator w(f.Oriented(TopAbs_FORWARD)); w.More(); w.Next())
+            B.Add(n, w.Value().Reversed());
+          f = TopoDS::Face(n.Oriented(turned));
+        }
+        B.Add(shell, f);
+      }
+      shell.Closed(BRep_Tool::IsClosed(shell));
+      B.Add(solid, shell);
+    }
+    B.Add(out, solid);
+    last = solid;
+  }
+  return wrap(out.NbChildren() == 1 ? last : TopoDS_Shape(out));
+}
+
+// OCCT tells a hole by the middle of its wire's first edge: where the hole touches the outline just there (a slot's
+// round and a boss's foot round meeting at a point) it takes a good face for a bad one. Such wires start elsewhere.
+std::unique_ptr<OcShape> hole_wires_restarted(const OcShape& in)
+{
+  require_non_null(in.shape, "shape");
+  BRep_Builder                  B;
+  occ::handle<BRepTools_ReShape> changed = new BRepTools_ReShape;
+  for (TopExp_Explorer x(in.shape, TopAbs_FACE); x.More(); x.Next())
+  {
+    const TopoDS_Shape f = x.Current().Oriented(TopAbs_FORWARD);
+    if (f.NbChildren() < 2 || BRepCheck_Analyzer(f).IsValid())
+      continue;
+    int most = 0;
+    for (TopoDS_Iterator w(f); w.More(); w.Next())
+      most = std::max(most, w.Value().NbChildren());
+    for (int by = 1; by < most; ++by)
+    {
+      TopoDS_Shape n = f.EmptyCopied();
+      for (TopoDS_Iterator w(f); w.More(); w.Next())
+      {
+        const TopoDS_Shape        wire = w.Value().Oriented(TopAbs_FORWARD);
+        std::vector<TopoDS_Shape> edges;
+        for (TopoDS_Iterator e(wire); e.More(); e.Next())
+          edges.push_back(e.Value());
+        TopoDS_Shape turned = wire.EmptyCopied();
+        for (size_t i = 0; i < edges.size(); ++i)
+          B.Add(turned, edges[(i + by) % edges.size()]);
+        turned.Closed(wire.Closed());
+        B.Add(n, turned.Oriented(w.Value().Orientation()));
+      }
+      if (!BRepCheck_Analyzer(n).IsValid())
+        continue;
+      changed->Replace(f, n);
+      break;
+    }
+  }
+  return wrap(changed->Apply(in.shape));
+}
+
 // reface_on (build.cpp) unchecked, a copy: the caller checks the shape it goes on to make (a V corner's body,
 // c2-impeller-loft's Fillet 29: each check of the whole part took a tenth of it).
 std::unique_ptr<OcShape> reface_on_unchecked(const OcShape& in, uint32_t index, const OcShape& on)

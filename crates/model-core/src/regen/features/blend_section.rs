@@ -11023,19 +11023,24 @@ pub fn canal_corners(shape: &Shape, names: &[Name], r: f64) -> FResult<Option<(S
     let scale = shape.bounding_box(false).map(|b| b.diagonal()).unwrap_or(1.0).max(1e-9);
     let (mut cur, mut cur_names) = (shape.clone(), names.to_vec());
     let mut any = false;
-    for _ in 0..16 {
-        match canal_corner(&cur, &cur_names, r, scale)? {
-            Some((s, n)) => {
-                (cur, cur_names) = (s, n);
-                any = true;
-            }
-            None => break,
+    // (First each corner by itself; then those that only come out valid once their neighbours are canals too.)
+    for each_valid in [true, false] {
+        let (mut s, mut n) = (cur.clone(), cur_names.clone());
+        let mut more = false;
+        for _ in 0..16 {
+            let Some(next) = canal_corner(&s, &n, r, scale, each_valid && shape.is_valid())? else { break };
+            (s, n) = next;
+            more = true;
+        }
+        if more && s.is_valid() {
+            (cur, cur_names) = (s, n);
+            any = true;
         }
     }
     Ok(any.then_some((cur, cur_names)))
 }
 
-fn canal_corner(shape: &Shape, names: &[Name], r: f64, scale: f64) -> FResult<Option<(Shape, Vec<Name>)>> {
+fn canal_corner(shape: &Shape, names: &[Name], r: f64, scale: f64, whole: bool) -> FResult<Option<(Shape, Vec<Name>)>> {
     let tol = scale * 1e-7;
     let faces = shape.faces();
     let ef = shape.edge_faces()?;
@@ -11066,17 +11071,19 @@ fn canal_corner(shape: &Shape, names: &[Name], r: f64, scale: f64) -> FResult<Op
         if nb.len() != 4 {
             continue;
         }
-        let (mut round, mut tube, mut plane, mut torus) = (None, None, None, None);
+        let (mut round, mut tube, mut plane, mut torus, mut walked) = (None, None, None, None, None);
         for &f in &nb {
             match faces[f].face_surface() {
                 Ok(k::Surface::Cylinder { origin, axis, radius, .. }) if (radius - r).abs() < tol => round = Some((f, origin, axis.normalize())),
                 Ok(k::Surface::Cylinder { origin, axis, radius, .. }) if radius > r => tube = Some((f, origin, axis.normalize(), radius)),
                 Ok(k::Surface::Plane(_)) => plane = Some(f),
                 Ok(k::Surface::Torus { minor_radius, .. }) if (minor_radius - r).abs() < tol => torus = Some(f),
+                // (OCCT walks a tube's foot between two corners: the torus as a B-spline.)
+                Ok(k::Surface::BSpline { .. }) => walked = Some(f),
                 _ => {}
             }
         }
-        let (Some((ri, ro, d)), Some((ti, to, a, rc)), Some(li), Some(ni)) = (round, tube, plane, torus) else { continue };
+        let (Some((ri, ro, d)), Some((ti, to, a, rc)), Some(li), Some(ni)) = (round, tube, plane, torus.or(walked)) else { continue };
         let (rf, tf, lf, nf_) = (&faces[ri], &faces[ti], &faces[li], &faces[ni]);
         let one = |v: Vec<DVec3>| if v.len() == 1 { Some(v[0]) } else { None };
         let at = |x: &Shape, y: &Shape| one(shared(patch, x).into_iter().filter(|p| corners(y).iter().any(|q| near(*p, *q))).collect());
@@ -11114,6 +11121,13 @@ fn canal_corner(shape: &Shape, names: &[Name], r: f64, scale: f64) -> FResult<Op
             continue;
         }
         let c0 = cs[0];
+        let ends_round = |e: Shape| {
+            let i = e.edge_info()?;
+            Ok::<_, k::KernelError>([0.25, 0.5, 0.75].iter().map(|t| e.point_at(i.first_param + (i.last_param - i.first_param) * t)).collect::<k::Result<Vec<_>>>()?.iter().all(|p| (p.distance(c0) - r).abs() < tol * 1e3))
+        };
+        if torus.is_none() && !edge_between(patch, pa, pc).is_some_and(|e| ends_round(e).unwrap_or(false)) {
+            continue;
+        }
         let on_round = |c: DVec3| foot(c) + (c - foot(c)) * 0.5;
         let on_tube = |c: DVec3| {
             let ft = to + a * (c - to).dot(a);
@@ -11130,7 +11144,7 @@ fn canal_corner(shape: &Shape, names: &[Name], r: f64, scale: f64) -> FResult<Op
             // The plane less the triangle D B E under the round run on.
             let db = k::make_line(pd, pb)?;
             let split = k::split_on(shape, std::slice::from_ref(&db), tol)?.shape;
-            let split = if split.is_valid() { split } else { split.fixed(tol * 10.0)? };
+            let split = if !whole || split.is_valid() { split } else { split.fixed(tol * 10.0)? };
             let sf = split.faces();
             let tri = (pd + pb + pe) / 3.0;
             let Some(tri_i) = sf.iter().position(|f| matches!(f.face_surface(), Ok(k::Surface::Plane(_))) && f.contains_point(tri, tol).unwrap_or(false)) else { return Ok(None) };
@@ -11141,7 +11155,19 @@ fn canal_corner(shape: &Shape, names: &[Name], r: f64, scale: f64) -> FResult<Op
             let cr = k::make_edge_on(&sf[rs], &cr_pts)?;
             let ct = k::make_edge_on(&sf[ts], &ct_pts)?;
             let round_whole = k::face_with_edge_replaced(&sf[rs], &ad, &[db, cr.clone()])?;
-            let tube_whole = k::face_with_edge_replaced(&sf[ts], &ec, &[be, ct.clone()])?;
+            // (A boss's wall that already borders the plane there, the round running into its foot: the piece up to the canal
+            // beside it, joined with it below.)
+            // (A face made from a wire that runs the wrong way round comes out inside out.)
+            let bounded = |on: &Shape, wire: Shape| -> Result<Shape, k::KernelError> {
+                let f = k::make_face_on(on, &wire)?;
+                if f.area()? < 0.0 { k::make_face_on(on, &wire.reversed()?) } else { Ok(f) }
+            };
+            let bordered = sf.iter().enumerate().any(|(i, f)| i != tri_i && f.edges().iter().any(|e| e.is_same(&be)));
+            let tubes = if bordered {
+                vec![sf[ts].clone(), bounded(&sf[ts], k::make_wire(&[be, ec, ct.clone()])?)?]
+            } else {
+                vec![k::face_with_edge_replaced(&sf[ts], &ec, &[be, ct.clone()])?]
+            };
             // The canal: on a pipe of radius r round the centres (from a little before A), between the contact curves
             // and the ball's arc at A.
             let Some(pts) = path(-4, 4 * n as i64, 4 * n as i64) else { return Ok(None) };
@@ -11155,7 +11181,7 @@ fn canal_corner(shape: &Shape, names: &[Name], r: f64, scale: f64) -> FResult<Op
             let pipe = k::sweep_pipe(&prof, &k::make_wire(&[spine])?)?.shape;
             let Some(side) = pipe.faces().into_iter().max_by(|x, y| x.area().unwrap_or(0.0).total_cmp(&y.area().unwrap_or(0.0))) else { return Ok(None) };
             let arc = k::make_arc_3pts(pa, c0 + ((pa + pc) * 0.5 - c0).normalize() * r, pc)?;
-            let canal = k::make_face_on(&side, &k::make_wire(&[cr, ct, arc])?)?;
+            let canal = bounded(&side, k::make_wire(&[cr, ct, arc])?)?;
             // Sewn: the rest as they were, the round and the tube whole, the canal.
             let mut parts: Vec<Shape> = Vec::new();
             for (i, f) in sf.iter().enumerate() {
@@ -11163,11 +11189,19 @@ fn canal_corner(shape: &Shape, names: &[Name], r: f64, scale: f64) -> FResult<Op
                     parts.push(f.clone());
                 }
             }
-            parts.extend([round_whole, tube_whole, canal]);
+            parts.extend([round_whole, canal]);
+            parts.extend(tubes);
             let sewn = k::sew(&parts, tol * 10.0, true)?.shape;
-            let sewn = if sewn.is_valid() { sewn } else { sewn.fixed(tol * 10.0)? };
+            let sewn = k::faces_wound_right(&sewn)?;
+            let sewn = if !whole || sewn.is_valid() { sewn } else { sewn.fixed(tol * 10.0)? };
             let un = k::unify_same_domain_precise(&sewn)?.shape;
-            if !un.is_valid() || un.count(ShapeType::Solid) != 1 || un.count(ShapeType::Face) != shape.count(ShapeType::Face) {
+            let un = if un.is_valid() { un } else { k::hole_wires_restarted(&un)? };
+            // (OCCT's other corner may still make it invalid: checked once all are canals.)
+            // (The two patches lie within a radius of each other.)
+            if (un.volume()? - shape.volume()?).abs() > patch.area()? * r {
+                return Ok(None);
+            }
+            if (!un.is_valid() && whole) || un.count(ShapeType::Solid) != 1 || un.count(ShapeType::Face) != shape.count(ShapeType::Face) {
                 return Ok(None);
             }
             // Each face named after the face it came from: the one a point inside it lies on, the canal the patch's.
