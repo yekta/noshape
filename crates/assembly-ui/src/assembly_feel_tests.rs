@@ -1324,6 +1324,11 @@ fn a_ui_script_world_target_is_a_model_point(cx: &mut TestAppContext) {
         let d = (lo + hi) * 0.5e3;
         assert_ne!(world, v.ui_target_point(&json!({ "world": [d.x, d.y, d.z] }), cx).unwrap(), "another point elsewhere");
         assert!(v.ui_target_point(&json!({ "world": [1.0] }), cx).unwrap_err().contains("world"), "a short point named");
+        // (No sketch: a point of the Top plane, as live's recorder counts it in an assembly.)
+        let on_top = v.ui_target_point(&json!({ "sketch_point": [c.x, c.y] }), cx);
+        assert!(on_top.is_ok(), "{on_top:?}");
+        assert_eq!(on_top, v.ui_target_point(&json!({ "world": [c.x, c.y, 0.0] }), cx));
+        assert!(v.ui_target_point(&json!({ "sketch_point": [1.0] }), cx).unwrap_err().contains("sketch_point"));
     });
 }
 

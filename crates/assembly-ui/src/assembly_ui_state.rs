@@ -105,6 +105,10 @@ impl AssemblyView {
         } else if let Some(p) = t.get("world") {
             // A model point on empty space or a manipulator (live's workflow scenarios).
             mm(p).ok_or("world: a model point [x, y, z] mm")?
+        } else if let Some(p) = t.get("sketch_point") {
+            // No sketch here: live's recorder counts on the Top plane (hm1225-asm-bomclose).
+            let at = |i: usize| p.get(i).and_then(Value::as_f64).map(|v| v * 1e-3).ok_or("sketch_point: [x, y] mm");
+            DVec3::new(at(0)?, at(1)?, 0.0)
         } else if let Some(p) = ["face", "edge", "vertex"].iter().find_map(|k| t.get(*k)) {
             let local = mm(p).ok_or("a model point: [x, y, z] mm")?;
             match t.get("instance").and_then(Value::as_str) {

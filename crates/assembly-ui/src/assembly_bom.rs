@@ -452,11 +452,12 @@ impl AssemblyView {
             .text_size(px(14.))
             .text_color(ink)
             .child(div().pr(px(10.)).child("BOM type:"))
-            .child(type_select)
+            .child(crate::ui_script::mark(type_select, || "dropdown:BOM type".into()))
             .child(div().flex_1())
             .child(
                 h_flex()
                     .id("bom-add-column")
+                    .map(|d| crate::ui_script::mark(d, || "panel_row:Add column".into()))
                     .relative()
                     .h(px(23.))
                     .px(px(10.))
@@ -590,6 +591,9 @@ impl AssemblyView {
                     rows_cell_input(&mut el, st);
                     row = row.child(noshape_ui::cell_editor(el, true, rgb(0x1651b0)));
                     continue;
+                }
+                if let BomCell::Text(t) = &content {
+                    el = crate::ui_script::mark_first(el, || format!("panel_row:{t}"));
                 }
                 el = match &content {
                     BomCell::Text(t) if frozen && structured && line.has_children => {
