@@ -30,19 +30,29 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (12-27 13:49)
+## NOW (12-27 14:20)
 
-### 13:49 UTC 12-27, newest
+### 14:20 UTC 12-27, newest
 
-- **Lead 13:45: the release branch is cut (9a3f2d5a75); psui-nx may land for the next release.** Queue it as soon as
-  612f0a23db (the lead's stack, holds my three commits) is on main (~14:20) and the typed-mass tests are green.
-- **First: rebase psui-nx** (45457d75b0): `git rebase --onto 612f0a23db 8a1d5bf5ff` (can start before it is on main;
-  later `--onto origin/main 612f0a23db`). Conflicts seen with merge-tree: app-core os_menu.rs, properties_dialog.rs,
-  app/tests/style_guard.rs, assembly_panels.rs, assembly_view.rs. Then run the two guards with rustc alone
-  (/root/psui-scratch/sg/m.rs: style_guard + interface_glyphs), land.sh as a unit.
-- **Typed-mass tests:** in spark's build queue (behind qa's build), ~/tmp/psui/mt.sh, log mt.log there, on 45457d75b0
-  in ~/agents/psui-handoff; unit psui-mtwait writes the result to /root/psui-scratch/mtwait.log. ymini's c4 runs the
-  whole set from ~15:00. vibe2 was too loaded (load 50).
+- **psui-nx is rebased onto main: 04e66d8748** (seven commits, conflicts resolved, both rustc guards pass; saved as
+  origin `parked/psui-nx`: delete that branch when it has landed). The lead's stack is on main as 870365061a. **Land it
+  by about 20:00** (05:00 release) with land.sh as a unit, once the check, mass tests and r4 are green.
+- **Runs on this tree:** spark mt.sh (units and part-studio-ui mass; model-data's 2 passed), then mt2.sh (workspace check
+  --tests, mass tests; ~/tmp/psui/mt2.log), both behind other builds. **Not started by 14:40: run it on vibe2 instead**
+  (`systemd-run … --unit psui-v2 … bash /root/psui-scratch/v2.sh`, log v2.log) and take the spark ticket out (stop
+  mt.sh and mt2.sh there by literal pid). ymini: c4 (unit psui-c4, copy renewed 14:16). ymini2: r4 (unit psui-r4, r4.log:
+  assembly-ui, assembly in full, mass, clippy).
+- **Don't edit psui-bom before r4.log says SYNCED.** Then `python3 /root/psui-scratch/exn.py` in its root:
+  EXPLODE-STEP-NAME (the step has its name from the first change on, its row is marked for the player, one new test);
+  not compiled yet, an own commit; it may follow after the land.
+- psui-bom2 is removed (landed). **psui-bom stays until psui-nx has landed**, then remove it (disk 82 %). vibe2
+  ~/agents/psui-bom2 (3.5 GB) can go too.
+- **When the green build holds 870365061a** (/root/green/SHA): interference check on /root/psui-scratch/ggi/m.noshape
+  (private), tick INTERFERENCE-ERROR-SAYS-NONE, delete /root/psui-scratch/ggi (vibe2's copy is gone).
+- **Next tickets (qa, 12-27, TICKETS 205-218):** ASM-INSERT-PENDING-ORDER, ASM-MENU-ROWS-1227, PART-PROPERTIES-CATEGORY,
+  TAKE-CFG29-TAB. ASM-MATE-DIALOG-DRAG is on main (c6af836da9, test `drags_with_a_mate_connectors_dialog_open_are_the_dialogs`):
+  tick it. /root/psui-scratch/st.py `<take> <from> <to> <state keys>` prints a live take's steps.
+- Insert dialog's rows: coded and tested in psui-nx, nothing left to code.
 
 ### 13:37 UTC 12-27
 
@@ -70,37 +80,6 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - **Runs:** c3 (ymini, tree without the last changes): units, model-data, drawing, app-core, start-ui, drawing-ui green, part-studio-ui running. Unit psui-c4 (c4w.sh, c4.sh, c4run.sh, log c4.log) starts by itself when c3 ends: workspace check of 8df8642c28, clippy, the touched crates in full, the two callout tests without the fix (must fail). opchk8 on spark is an older tree: no longer needed, let it end.
 - **Typed mass, live2 13:00 (hm1227-cfg-mass4 t1, relay):** the tick writes it into Large's cell ("4.409 lb"), as `set_mass_override` does. Checked at 13:37 (above): after "2 kg" + Enter the field reads "4.4092453 lb"; unticking puts the computed 0.554 lb back in the field at once.
 - **Next:** read c4 (syncing done 13:0x, waits for ymini's slot); the two checks above; ticket UI-GLYPHS-IN-NO-FONT (P3: about 30 interface characters in no bundled font; Noshape Symbols is made by tools/fonts/make-symbol-font.py, registered in crates/app/src/main.rs, test pattern `every_symbol_offered_has_a_glyph` in drawing-ui feel.rs): own icons or glyphs in that font, a test over all sources. Rows still to write when landed: rigid Edit…, Add column, callout arrow (interaction-feel.md:2395).
-
-### 12:29 UTC 12-27
-
-- **design's cut 948c13cc read against my three commits (df1683957e = 8a1d5bf5ff, patch for patch) and this morning's
-  files: nothing of mine lost**, only colours, sizes and shared components (quick tools, table heads) changed.
-- 8a1d5bf5 still waits in the land queue. If it fails: fix first.
-- OP-MASS-FACE-SECTION's Part Studio side is on main already (f1cdaec9cd), nothing to do.
-- **psui-nx = the six commits (b4f134d9c8) + one fixup, NOT COMPILED YET**, for the configured-mass commit, from
-  live2's 12:05 answer: Properties… of a part whose Material/Mass has a cell for the active configuration shows both with
-  "… is configured. …" tooltips, no Override, Calculate value only while the cell is computed; Mass properties' ✓ writes
-  the cell (`configured_properties::set_mass_override`; unticked = empty), `part_set_properties mass_override` too; the
-  cell shows three decimals (`mass_cell_text`) but keeps the value in full. Also: Save in Properties… no longer rounds an
-  untouched Override, and `parse_mass` reads "3.307e-4 lb". Tests: measure_feel_tests
-  `mass_properties_follow_the_configured_material_and_mass`, e2e `a_configured_material_or_mass_is_what_the_part_weighs`.
-- **r2 (ymini2) ended 12:32: all green on b4f134d9c8** (without the fixup): check, clippy, assembly 193, ops 619,
-  assembly-ui 350, the 8 new tests red without the change. AGENT_API_r2.md in agents/psui-bom/out there: into the right
-  commit. Its drawing-ui, part-studio-ui, model-data, units part is c3's (ymini).
-- **Next:** opchk7 on spark now compiles this tree with the fixup (synced 12:35; wait bfjj46rm6 prints it); then a small unit test for `parse_mass` with an exponent,
-  copy to both Macs' agents/psui-bom/src before their runs start (else run again), then fold the fixup
-  (`rebase --autosquash 8a1d5bf5ff`). r2 (ymini2) and c3 (ymini) wait behind the release's runs until 15:00.
-- live2 still records: a value TYPED in Mass properties in Large (ours writes it into the cell), the callout's arrow
-  on the bare sheet (two questions of 11:57). Then the Insert dialog's rows.
-
-### 12:00 UTC 12-27
-- **Tonight:** 8a1d5bf5 (psui-bom2) is in the land queue behind core's fillet. If its check fails, fix it first, queued again by 14:00.
-- BOOL-FOIL-LOSES-WALLS is old (v0.4.118 the same), P1, bool's fix is parked; nothing for me.
-- **psui-nx (psui-bom), next release:** a sixth commit: a callout's arrow stays on the bare sheet beside the part and can be pulled again (balloondrag s68-s88), and the replays' readout names a view held by its edge (viewdrag2 s52-s54). Neither compiled nor tested yet.
-- **Runs:** c3 on ymini is set aside by the lead behind skasm's urgent fix (ticket 33367; its src has the sixth commit; runs drawing-ui in full). r2 on ymini2 starts without spark's check (r2d.sh; its src is 175f80dfd1). opchk7 on spark still waits behind qa's replays. rp: 60 of 339.
-- bomrows4's click on the top row's Item cell is already coded (`click_bom_item`); play that take again with psui-nx.
-- Asked live2 (relay, 11:57): does an arrow left on the bare sheet go along with the view, and what does its item number show then.
-
 
 **11:24 UTC 12-27, newest (wins over what is below):**
 - **Tonight (queued by 14:00):** `psui-vkland` (worktree psui-bom2; three commits: insconf, interference, view keys) is in land.sh's precheck since 11:22 (unit psui-landvk3, landvk.log). ymini's full run: assembly 193, part-studio-ui green; model-core's one red was my own new test of a 0.001 mm plate (taken out, see next), ops' one red an old AGENT_API.md in that tree (current in the branch). When QUEUED: line to the lead for the notes. When landed: tick INTERFERENCE-ERROR-SAYS-NONE, `assembly_interference` on vibe2's private copy, delete the ggi copies.
