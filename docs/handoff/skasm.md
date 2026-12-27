@@ -12,6 +12,7 @@ Updated 2026-12-27 11:05 UTC. Read docs/DECISIONS.md first; history (all states 
 - **Corner break (agent/skasm-cbreak ab373b3730, now on aece49ef2d, no longer on skasm-mid):** crates' tests and clippy green 12:2x. Unit skasm-cbk2 (ymini, cbk2.txt, CBK2DONE): its parity model and all slow
   sheet metal / FeatureScript tests. Green (only an_under_sized_corner_relief_warns may fail): land it for the next release, once aece49ef2d is on main.
 - **Order from the lead (12:2x):** 1 SKETCH-MIDDLE-BACK-EDGE, then the plane seen edge on; 2 the midpoint box (hm1218-vperp2, the four wake-stop takes) before anything lands; 3 SM-ROUND-RELIEF-FAILS;
+- **Waiting runs (13:05):** vibe2: skasm-eon (two sketch tests) → skasm-rr (round reliefs) → skasm-flsp (agent/skasm-flange, SM-FLANGE-SPLIT-EDGE; flsp/flsp.txt, FLEND) → ymini, after skasm-cbk2 too: skasm-mid2 (switches the worktree skasm-next to agent/skasm-mid2 itself; mid2/mid2.txt, MID2END). Don't switch skasm-next while these run. Flange: before queuing also the slow sheet metal and FeatureScript tests.
   4 the chamfer stack goes in after the release branch is cut (about 15:15, the lead says when). qa passed all 253 documents with the fold fix; nothing more from me for tonight.
 - /root/tmp/skasm/gog and idssrc are deleted (5 GB).
 - **SKETCH-MIDDLE-BACK-EDGE (P1): the cause written here at 12:10 was WRONG.** The view there is from below (N pressed twice, direction +z), so id 8 (z 0, CapStart) IS the front edge and the Mac
