@@ -952,8 +952,7 @@ pub fn part_densities(doc: &crate::document::Document, asm: &Assembly, result: &
     use std::collections::HashMap;
     let volume = |o: &PartOccurrence| o.context.bodies.iter().find(|b| b.id == o.body).and_then(|b| k::mass_properties(&b.shape).ok()).map_or(0.0, |p| p.mass);
     let own = |o: &PartOccurrence, v: f64| -> Option<f64> {
-        let TabContent::PartStudio(ps) = &doc.tab(o.studio)?.content else { return None };
-        let p = ps.part_properties.get(&o.body)?;
+        let p = super::bom::occurrence_props(doc, result, o)?;
         match p.mass_override {
             Some(m) if v > 0.0 => Some(m / v),
             _ => p.density,
@@ -963,8 +962,14 @@ pub fn part_densities(doc: &crate::document::Document, asm: &Assembly, result: &
     let sub_override = |path: &InstancePath| -> Option<(usize, f64)> {
         let mut here = asm;
         for (n, id) in path.iter().enumerate().take(path.len().saturating_sub(1)) {
-            let super::InstanceSource::Assembly { assembly, .. } = &here.instance(*id)?.source else { return None };
-            let TabContent::Assembly(sub) = &doc.tab(*assembly)?.content else { return None };
+            let sub = match &here.instance(*id)?.source {
+                super::InstanceSource::Assembly { assembly, .. } => match &doc.tab(*assembly)?.content {
+                    TabContent::Assembly(sub) => sub,
+                    _ => return None,
+                },
+                // Another document's Assembly.
+                _ => &*result.node(&path[..=n])?.linked.as_ref()?.1,
+            };
             if let Some(m) = sub.properties.mass_override {
                 return Some((n + 1, m));
             }
@@ -1012,13 +1017,11 @@ pub type PartOverrides = (Option<DVec3>, Option<glam::DMat3>);
 /// Each part occurrence's centre of mass and inertia overrides (live2 mass-override-1119: the part's overrides carry
 /// into the assembly); only those with one.
 pub fn part_overrides(doc: &crate::document::Document, result: &AssemblyResult) -> std::collections::HashMap<(InstancePath, BodyId), PartOverrides> {
-    use crate::document::TabContent;
     result
         .occurrences
         .iter()
         .filter_map(|o| {
-            let TabContent::PartStudio(ps) = &doc.tab(o.studio)?.content else { return None };
-            let p = ps.part_properties.get(&o.body)?;
+            let p = super::bom::occurrence_props(doc, result, o)?;
             let v: PartOverrides = (p.com_override.map(DVec3::from), p.inertia_override.map(|a| glam::DMat3::from_cols_array(&a)));
             (v.0.is_some() || v.1.is_some()).then(|| ((o.path.clone(), o.body.clone()), v))
         })

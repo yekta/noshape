@@ -335,7 +335,10 @@ impl PartStudioView {
             return;
         }
         if let Some((part, row)) = m.cp_cell {
-            self.edit_config("Edit configured properties", cx, |ps| noshape_model::configured_properties::set_cell(ps, &part, row, "Material", &name));
+            self.edit_config("Edit configured properties", cx, |ps| {
+                noshape_model::configured_properties::set_cell(ps, &part, row, "Material", &name);
+                noshape_model::configured_properties::set_material_density(ps, &part, &name, density);
+            });
             self.config_dirty(cx);
             return;
         }

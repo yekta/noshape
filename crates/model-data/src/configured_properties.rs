@@ -10,6 +10,7 @@ use crate::configuration::{ConfigInputKind, ConfigValues, Configuration};
 use crate::partstudio::{PartProperties, PartStudio};
 use crate::reference::BodyId;
 use serde::{Deserialize, Serialize};
+use std::borrow::Cow;
 use std::collections::BTreeMap;
 
 /// Add property ▾, in the order the columns always take (live 601).
@@ -72,6 +73,9 @@ pub struct PropertyRow {
     pub config: ConfigValues,
     /// Property → value as typed ("true"/"false" for checkboxes).
     pub values: BTreeMap<String, String>,
+    /// The "Material" cell's density, kg/m³ (None: not known).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub density: Option<f64>,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -124,6 +128,7 @@ pub fn base_value(props: Option<&PartProperties>, prop: &str) -> String {
         "Project" => s(&p.meta.project),
         "Product line" => s(&p.meta.product_line),
         "Material" => s(&p.material),
+        "Mass" => p.mass_override.map(|m| format!("{m} kg")).unwrap_or_default(),
         _ => String::new(),
     }
 }
@@ -147,8 +152,9 @@ pub fn add_property(ps: &mut PartStudio, part: &BodyId, prop: &str, active: &Con
     if table(ps, part).is_none() {
         let (_, effective) = ps.configuration.visibility(active);
         let config = ConfigValues(input_columns(&ps.configuration).iter().map(|i| (i.id.clone(), effective.0.get(&i.id).cloned().unwrap_or_else(|| input_default(i)))).collect());
-        ps.property_tables.push(PropertyTable { part: part.clone(), properties: Vec::new(), rows: vec![PropertyRow { config, values: BTreeMap::new() }] });
+        ps.property_tables.push(PropertyTable { part: part.clone(), properties: Vec::new(), rows: vec![PropertyRow { config, values: BTreeMap::new(), density: None }] });
     }
+    let density = ps.part_properties.get(part).and_then(|p| p.density);
     let Some(t) = table_mut(ps, part) else { return };
     if t.properties.iter().any(|p| p == prop) {
         return;
@@ -156,6 +162,9 @@ pub fn add_property(ps: &mut PartStudio, part: &BodyId, prop: &str, active: &Con
     t.properties.push(prop.to_string());
     for r in &mut t.rows {
         r.values.insert(prop.to_string(), base.clone());
+        if prop == "Material" {
+            r.density = density;
+        }
     }
 }
 
@@ -177,10 +186,10 @@ pub fn configure_property(ps: &mut PartStudio, part: &BodyId, prop: &str, active
                 .map(|o| {
                     let mut c = config.clone();
                     c.0.insert(id.clone(), o);
-                    PropertyRow { config: c, values: BTreeMap::new() }
+                    PropertyRow { config: c, values: BTreeMap::new(), density: None }
                 })
                 .collect(),
-            None => vec![PropertyRow { config, values: BTreeMap::new() }],
+            None => vec![PropertyRow { config, values: BTreeMap::new(), density: None }],
         };
         ps.property_tables.push(PropertyTable { part: part.clone(), properties: Vec::new(), rows });
     }
@@ -203,8 +212,27 @@ pub fn delete_table(ps: &mut PartStudio, part: &BodyId) {
 }
 
 pub fn set_cell(ps: &mut PartStudio, part: &BodyId, row: usize, prop: &str, value: &str) {
+    let density = if prop == "Material" { known_density(ps, value) } else { None };
     if let Some(r) = table_mut(ps, part).and_then(|t| t.rows.get_mut(row)) {
         r.values.insert(prop.to_string(), value.to_string());
+        if prop == "Material" {
+            r.density = density;
+        }
+    }
+}
+
+/// `material`'s density as this Part Studio's parts or their configured properties already have it.
+fn known_density(ps: &PartStudio, material: &str) -> Option<f64> {
+    let own = ps.part_properties.values().filter(|p| p.material.as_deref() == Some(material)).find_map(|p| p.density);
+    let rows = || ps.property_tables.iter().flat_map(|t| &t.rows).filter(|r| r.values.get("Material").is_some_and(|m| m == material)).find_map(|r| r.density);
+    own.or_else(rows)
+}
+
+/// The density (kg/m³) of `part`'s "Material" cells that name `material`, which a library gave.
+pub fn set_material_density(ps: &mut PartStudio, part: &BodyId, material: &str, density: f64) {
+    let Some(t) = table_mut(ps, part) else { return };
+    for r in t.rows.iter_mut().filter(|r| r.values.get("Material").is_some_and(|m| m == material)) {
+        r.density = Some(density);
     }
 }
 
@@ -226,19 +254,46 @@ pub fn set_for_configuration(ps: &mut PartStudio, part: &BodyId, prop: &str, con
     let cols: Vec<(String, String)> = input_columns(&ps.configuration).iter().map(|i| (i.id.clone(), effective.0.get(&i.id).cloned().unwrap_or_else(|| input_default(i)))).collect();
     let row = table(ps, part).and_then(|t| t.properties.iter().any(|p| p == prop).then(|| t.rows.iter().position(|r| cols.iter().all(|(id, v)| r.config.0.get(id) == Some(v)))));
     let Some(row) = row else { return false };
+    let density = if prop == "Material" { known_density(ps, value) } else { None };
     let Some(t) = table_mut(ps, part) else { return false };
     let i = match row {
         Some(i) => i,
         None => {
             // New rows start from the first row's values (the part's own
             // values when the table was made).
-            let values = t.rows.first().map(|r| r.values.clone()).unwrap_or_default();
-            t.rows.push(PropertyRow { config: ConfigValues(cols.into_iter().collect()), values });
+            let (values, density) = t.rows.first().map(|r| (r.values.clone(), r.density)).unwrap_or_default();
+            t.rows.push(PropertyRow { config: ConfigValues(cols.into_iter().collect()), values, density });
             t.rows.len() - 1
         }
     };
     t.rows[i].values.insert(prop.to_string(), value.to_string());
+    if prop == "Material" {
+        t.rows[i].density = density;
+    }
     true
+}
+
+/// Mass properties' Override (kg; None: computed) of `part` in configuration `active`: in its "Mass" cell for that
+/// configuration when it has one, written in `unit` (its name, units per kg), else its own.
+pub fn set_mass_override(ps: &mut PartStudio, part: &BodyId, active: &ConfigValues, kg: Option<f64>, unit: (&str, f64)) {
+    if configured_value(ps, part, "Mass", active).is_none() {
+        ps.part_properties.entry(part.clone()).or_default().mass_override = kg;
+        return;
+    }
+    // (Nine digits, not the last bits of the unit's factor.)
+    let text = kg.map(|m| format!("{:.8e}", m * unit.1).parse::<f64>().unwrap_or(m * unit.1)).map(|m| format!("{m} {}", unit.0)).unwrap_or_default();
+    set_for_configuration(ps, part, "Mass", active, &text);
+}
+
+/// A "Mass" cell as it's shown: a number of more than three decimals to three ("0.55394712 lb" → "0.554 lb").
+pub fn mass_cell_text(value: &str) -> String {
+    match value.split_once(' ') {
+        Some((n, unit)) if n.split_once('.').is_some_and(|(_, d)| d.len() > 3) => match n.parse::<f64>() {
+            Ok(x) => format!("{} {unit}", noshape_units::format_value(x, 3)),
+            Err(_) => value.to_string(),
+        },
+        _ => value.to_string(),
+    }
 }
 
 /// The row that applies to configuration `active`.
@@ -263,8 +318,7 @@ pub fn configured_value(ps: &PartStudio, part: &BodyId, prop: &str, active: &Con
 }
 
 /// `part`'s properties in configuration `active`: its own, with its configured table's values for that configuration
-/// (None: nothing is configured for it). Appearance, Mass and Tessellation quality are read where they're drawn or
-/// measured.
+/// (None: nothing is configured for it). Appearance and Tessellation quality are read where they're drawn.
 pub fn properties_in(ps: &PartStudio, part: &BodyId, active: &ConfigValues) -> Option<PartProperties> {
     let t = table(ps, part)?;
     let row = applying_row(&ps.configuration, t, active)?;
@@ -280,7 +334,13 @@ pub fn properties_in(ps: &PartStudio, part: &BodyId, active: &ConfigValues) -> O
             "Vendor" => p.meta.vendor = text,
             "Project" => p.meta.project = text,
             "Product line" => p.meta.product_line = text,
-            "Material" => p.material = text,
+            "Material" => {
+                // A row of an older document has no density: its own material's, when it names that.
+                p.density = row.density.or(p.density.filter(|_| p.material == text)).filter(|_| text.is_some());
+                p.material = text;
+            }
+            // Empty is "Computed" (live 637).
+            "Mass" => p.mass_override = noshape_units::parse_mass(v),
             "Title 1" => p.meta.title1 = text,
             "Title 2" => p.meta.title2 = text,
             "Title 3" => p.meta.title3 = text,
@@ -291,6 +351,22 @@ pub fn properties_in(ps: &PartStudio, part: &BodyId, active: &ConfigValues) -> O
         }
     }
     Some(p)
+}
+
+/// `part`'s properties in configuration `active`, configured or not.
+pub fn part_properties_in<'a>(ps: &'a PartStudio, part: &BodyId, active: &ConfigValues) -> Option<Cow<'a, PartProperties>> {
+    properties_in(ps, part, active).map(Cow::Owned).or_else(|| ps.part_properties.get(part).map(Cow::Borrowed))
+}
+
+/// `ps` with every part's properties as they are in configuration `active`.
+pub fn studio_in<'a>(ps: &'a PartStudio, active: &ConfigValues) -> Cow<'a, PartStudio> {
+    let configured: Vec<_> = ps.property_tables.iter().filter_map(|t| Some((t.part.clone(), properties_in(ps, &t.part, active)?))).collect();
+    if configured.is_empty() {
+        return Cow::Borrowed(ps);
+    }
+    let mut ps = ps.clone();
+    ps.part_properties.extend(configured);
+    Cow::Owned(ps)
 }
 
 /// ⋯ › Copy table: tab-separated, headers first (live: `Size\tShape\tPart
@@ -355,6 +431,26 @@ mod tests {
 
     fn cv(pairs: &[(&str, &str)]) -> ConfigValues {
         ConfigValues(pairs.iter().map(|(a, b)| (a.to_string(), b.to_string())).collect())
+    }
+
+    /// Live hm1227-cfg-mass4: a mass typed in a configuration without a row is the part's own; the row's "Computed"
+    /// stays, and its configuration doesn't show the typed one.
+    #[test]
+    fn a_mass_typed_without_a_row_stays_out_of_the_table() {
+        let mut ps = PartStudio::default();
+        ps.configuration.inputs = vec![list("Size", &["Small", "Large"])];
+        let part = BodyId { feature: crate::reference::FeatureId(1), index: 0 };
+        let (small, large) = (cv(&[("Size", "Small")]), cv(&[("Size", "Large")]));
+        add_property(&mut ps, &part, "Mass", &large, "Part 1");
+        let unit = ("kg", 1.0);
+        set_mass_override(&mut ps, &part, &small, Some(1.0), unit);
+        let mass = |ps: &PartStudio, active: &ConfigValues| part_properties_in(ps, &part, active).and_then(|p| p.mass_override);
+        assert_eq!((mass(&ps, &small), mass(&ps, &large)), (Some(1.0), None));
+        assert_eq!((table(&ps, &part).unwrap().rows.len(), configured_value(&ps, &part, "Mass", &large).as_deref()), (1, Some("")));
+        set_mass_override(&mut ps, &part, &large, Some(3.0), unit);
+        assert_eq!((mass(&ps, &small), mass(&ps, &large)), (Some(1.0), Some(3.0)));
+        set_mass_override(&mut ps, &part, &large, None, unit);
+        assert_eq!((mass(&ps, &small), mass(&ps, &large)), (Some(1.0), None));
     }
 
     #[test]

@@ -5,6 +5,7 @@
 //! test fails when a row's status moves either way.
 
 use super::*;
+use gpui_kit::component::WindowExt as _;
 use gpui_kit::{MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent, point};
 
 fn document() -> serde_json::Value {
@@ -475,6 +476,93 @@ fn mass_opens_over_the_lists_right_part(cx: &mut TestAppContext) {
     let mut vcx = gpui_kit::VisualTestContext::from_window(b.window, cx);
     let (dialog, area) = (vcx.debug_bounds("mass-dialog").expect("the Mass dialog"), vcx.debug_bounds("viewport-area").expect("the graphics area"));
     assert_eq!((f32::from(area.left() - dialog.left()), f32::from(dialog.top() - area.top())), (32.0, 3.0), "(px over the list, px under the toolbar)");
+}
+
+/// A part's configured Material (Configure part properties) is what Mass properties and its Properties… show in each
+/// configuration, a configured Mass over it.
+#[gpui::test]
+fn mass_properties_follow_the_configured_material_and_mass(cx: &mut TestAppContext) {
+    use noshape_model::configured_properties as props;
+    let b = Bench::open(cx, "mass-configured", 1.0);
+    let Ok(Reference::Body(part)) = b.reference(cx, E::Part("Part 2")) else { panic!("Part 2") };
+    let input = cx.update_window(b.window, |_, w, cx| b.view.update(cx, |v, cx| {
+        let mut input = String::new();
+        v.edit_config("Configure", cx, |ps| {
+            input = noshape_ops::config::add_input(ps, "List");
+            noshape_ops::config::add_option(ps, &input, "Large".into());
+            let p = ps.part_properties.entry(part.clone()).or_default();
+            (p.material, p.density) = (Some("Aluminum - 6061".into()), Some(2720.0));
+            for prop in ["Material", "Mass"] {
+                props::configure_property(ps, &part, prop, &Default::default(), "Part 2");
+            }
+            props::set_cell(ps, &part, 1, "Material", "Steel");
+            props::set_material_density(ps, &part, "Steel", 7850.0);
+        });
+        v.selection = vec![Reference::Body(part.clone())];
+        v.open_mass(cx);
+        v.schedule_regen(w, cx);
+        input
+    }))
+    .unwrap();
+    let per_kg = cx.update(|cx| b.view.read(cx).doc.read(cx).session.doc.settings.units.mass().1);
+    // (6000 mm³ in the mass shown, to its three decimals.)
+    let shows = |cx: &mut TestAppContext, kg: f64| {
+        let mass = |cx: &gpui_kit::App| {
+            let state = b.view.read(cx).ui.mass_state.clone().unwrap_or_default();
+            let fields = state["fields"].as_array().cloned().unwrap_or_default();
+            let at = fields.iter().position(|f| f["label"] == "Volume").unwrap_or(1) - 1;
+            fields.get(at).and_then(|f| f["text"].as_str()?.split_whitespace().next()?.parse::<f64>().ok())
+        };
+        let near = |m: Option<f64>| m.is_some_and(|m| (m - kg * per_kg).abs() < 6e-4);
+        wait_until(cx, b.window, |cx| near(mass(cx)));
+        let m = cx.update(|cx| mass(cx));
+        assert!(near(m), "{m:?} shown, wanted {}", kg * per_kg);
+    };
+    let switch = |cx: &mut TestAppContext, to: &str| {
+        cx.update_window(b.window, |_, w, cx| b.view.update(cx, |v, cx| v.set_config_value(&input, to.into(), w, cx))).unwrap();
+        wait_until(cx, b.window, |cx| !b.view.read(cx).ui_busy());
+    };
+    // Properties…' Material, whether it has an Override, and its Mass.
+    let material = |cx: &mut TestAppContext| {
+        cx.update_window(b.window, |_, w, cx| b.view.update(cx, |v, cx| v.open_part_meta(part.clone(), w, cx))).unwrap();
+        draw(cx, b.window);
+        let form = crate::properties_dialog::open_form().expect("Properties…");
+        let fields = cx.update(|cx| form.read(cx).embedded_fields(cx));
+        cx.update_window(b.window, |_, w, cx| w.close_dialog(cx)).unwrap();
+        let read = |label: &str| fields.iter().find(|f| f["label"] == label).map(|f| f["value"].clone());
+        (read("Material").unwrap_or_default(), read("Override").is_some(), read("Mass").unwrap_or_default())
+    };
+    let cell = |cx: &mut TestAppContext| cx.update(|cx| b.view.read(cx).studio(cx).and_then(|ps| props::table(ps, &part)?.rows[1].values.get("Mass").cloned())).unwrap_or_default();
+    let own = |cx: &mut TestAppContext| cx.update(|cx| b.view.read(cx).studio(cx).and_then(|ps| ps.part_properties.get(&part)?.mass_override));
+    // Mass properties' Override clicked, then its ✓.
+    let toggled = |cx: &mut TestAppContext| {
+        cx.update(|cx| b.view.update(cx, |v, cx| v.open_mass(cx)));
+        wait_until(cx, b.window, |cx| b.view.read(cx).ui.mass_state.is_some() && !b.view.read(cx).ui_busy());
+        draw(cx, b.window);
+        let at = gpui_kit::VisualTestContext::from_window(b.window, cx).debug_bounds("mass-override").expect("Override").center();
+        gpui_kit::VisualTestContext::from_window(b.window, cx).simulate_click(at, Modifiers::default());
+        draw(cx, b.window);
+        cx.update(|cx| b.view.update(cx, |v, cx| v.accept_mass_dialog(cx)));
+    };
+    shows(cx, 6e-6 * 2720.0);
+    assert_eq!(material(cx), ("Aluminum - 6061".into(), false, "".into()), "a computed cell");
+    switch(cx, "Large");
+    shows(cx, 6e-6 * 7850.0);
+    assert_eq!(material(cx).0, "Steel");
+    cx.update(|cx| b.view.update(cx, |v, cx| v.edit_config("Configure", cx, |ps| props::set_cell(ps, &part, 1, "Mass", "0.5 kg"))));
+    shows(cx, 0.5);
+    // Live (configured Material and Mass, 12-27): the cell's mass in the user's unit and no Override in Properties…;
+    // Mass properties' ✓ writes the cell: Override unticked, it's computed again; ticked, the mass shown.
+    let (sym, per) = cx.update(|cx| b.view.read(cx).doc.read(cx).session.doc.settings.units.mass());
+    assert_eq!(material(cx), ("Steel".into(), false, format!("{} {sym}", crate::properties_dialog::mass_number(0.5 * per)).into()));
+    toggled(cx);
+    assert_eq!((cell(cx), own(cx)), (String::new(), None), "Override unticked");
+    toggled(cx);
+    let kg = noshape_units::parse_mass(&cell(cx)).unwrap_or_default();
+    assert!((kg - 6e-6 * 7850.0).abs() < 1e-8 && own(cx).is_none(), "Override ticked: {:?}", cell(cx));
+    cx.update(|cx| b.view.update(cx, |v, cx| v.open_mass(cx)));
+    switch(cx, "Default");
+    shows(cx, 6e-6 * 2720.0);
 }
 
 /// Live (10-27, section-1118): the Section view dialog opens at (396, 179): 150 px right of and 100 px below the feature
@@ -1019,6 +1107,13 @@ fn the_mass_override_box_lists_its_units(cx: &mut TestAppContext) {
     assert!((kg(cx) - 0.453_592_37).abs() < 1e-9, "the unit completed, not applied yet: {}", kg(cx));
     press(cx, "enter");
     assert!((kg(cx) - 2.0).abs() < 1e-9, "{}", kg(cx));
+    // Live hm1227-cfg-mass4: the box then reads all seven decimals ("4.4092453 lb"); unticked, the computed mass again.
+    let (sym, per_kg) = cx.update(|cx| b.view.read(cx).doc.read(cx).session.doc.settings.units.mass());
+    let shown = |cx: &mut TestAppContext| cx.update(|cx| b.view.read(cx).ui.mass_override_input.as_ref().map(|(i, _)| i.read(cx).value().to_string())).unwrap_or_default();
+    assert_eq!(shown(cx), format!("{} {sym}", noshape_units::format_value(2.0 * per_kg, 7)));
+    click(cx, "mass-override");
+    let unticked = cx.update(|cx| { let ui = &b.view.read(cx).ui; (ui.mass_override_input.is_none(), ui.mass_override_edit.as_ref().map(|(_, kg)| *kg)) });
+    assert_eq!(unticked, (true, Some(None)));
 }
 
 /// live2 mass-override-1119: on one part with a material the Center of mass and inertia Override boxes enable (a part

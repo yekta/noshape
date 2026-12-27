@@ -1080,8 +1080,10 @@ impl PartStudioView {
         // Live (assembly/1246: "2 lb"): masses in the document's mass unit.
         let (msym, mfac) = crate::properties_dialog::mass_unit(&self.doc.read(cx).session.doc.settings.units);
         // The computed mass off the UI thread (a big imported part takes seconds): "Calculating…" until it comes.
-        let mass = self.context.clone().filter(|_| props.material.is_some()).map(|ctx| {
-            let (density, of) = (props.density, body.clone());
+        let shown = self.studio(cx).and_then(|s| noshape_model::configured_properties::part_properties_in(s, &body, &self.config_values)).map(|p| (p.material.clone(), p.density, p.mass_override));
+        let (material, density, mass_override) = shown.unwrap_or_default();
+        let mass = self.context.clone().filter(|_| material.is_some()).map(|ctx| {
+            let of = body.clone();
             cx.background_spawn(async move {
                 let m = noshape_model::regen::measure::mass_properties(&ctx, std::slice::from_ref(&of), &|_: &BodyId| density)?.mass?;
                 Some(format!("{} {msym}", crate::properties_dialog::mass_number(m * mfac)))
@@ -1089,7 +1091,7 @@ impl PartStudioView {
         });
         let spec = MetaSpec {
             category: "Onshape Part",
-            material: Some(props.material.clone().unwrap_or_else(|| "Unassigned".into())),
+            material: Some(material.unwrap_or_else(|| "Unassigned".into())),
             computed_mass: None,
             bom_options: None,
             drawing_info: None,
@@ -1101,7 +1103,7 @@ impl PartStudioView {
                 // (Release__typical_release_workflow).
                 revision: props.revision.clone().unwrap_or_default(),
                 meta: props.meta.clone(),
-                mass_override: props.mass_override.map(|m| format!("{} {msym}", crate::properties_dialog::mass_number(m * mfac))),
+                mass_override: mass_override.map(|m| format!("{} {msym}", crate::properties_dialog::mass_number(m * mfac))),
                 bom: 0,
                 drawing: None,
             },
@@ -1138,6 +1140,15 @@ impl PartStudioView {
                 }
             }
         }
+        // Their cells are what the row shows already (live hm1227: no Override with a Mass cell).
+        if let Some(ps) = self.studio(cx) {
+            configured.extend(["Material", "Mass"].into_iter().filter(|f| noshape_model::configured_properties::configured_value(ps, &body, f, &self.config_values).is_some()));
+        }
+        // The mass kept: the part's own while its cell is configured, or in full while the rounded text shown is left.
+        let mass_kept = {
+            let (own, shown, cell) = (props.mass_override, spec.values.mass_override.clone(), configured.contains(&"Mass"));
+            move |typed: &Option<String>| if cell || *typed == shown { own } else { typed.as_deref().and_then(crate::properties_dialog::parse_mass) }
+        };
         // In a version: its own properties, live's locked fields greyed, no Reset all (live2 11_studios_abc (c)).
         if self.doc.read(cx).session.viewing.is_some() {
             let (doc, body) = (self.doc.clone(), body.clone());
@@ -1151,7 +1162,7 @@ impl PartStudioView {
                         part_number: v.part_number.clone(),
                         revision: v.revision.clone(),
                         meta: v.meta.clone(),
-                        mass_override: v.mass_override.as_deref().and_then(crate::properties_dialog::parse_mass),
+                        mass_override: mass_kept(&v.mass_override),
                     };
                     doc.update(cx, |d, cx| match noshape_ops::version_props::set_part_values(&mut d.session, tab, &body, &values) {
                         Ok(()) => d.reloaded(cx),
@@ -1175,7 +1186,7 @@ impl PartStudioView {
                     part_number: v.part_number.clone(),
                     revision: v.revision.clone(),
                     meta: v.meta.clone(),
-                    mass_override: v.mass_override.as_deref().and_then(crate::properties_dialog::parse_mass),
+                    mass_override: mass_kept(&v.mass_override),
                 };
                 doc.update(cx, |d, cx| {
                     let desc = noshape_ops::studio::properties_description(&v.name);
@@ -1213,22 +1224,28 @@ impl PartStudioView {
         let mut values = Vec::new();
         let mut reset_to = Vec::new();
         let mut materials = Vec::new();
+        // Each part's own mass, and whether a cell holds it here (Configure part properties).
+        let mut masses = Vec::new();
         for body in &bodies {
             let props = self.studio(cx).and_then(|s| s.part_properties.get(body).cloned()).unwrap_or_default();
             let name = self.display.body(body).map(|b| b.name.clone()).unwrap_or_default();
             let default_name = self.context.as_ref().and_then(|c| c.bodies.iter().find(|x| &x.id == body).map(|x| x.name.clone())).unwrap_or_else(|| name.clone());
+            let weighs = self.studio(cx).and_then(|s| noshape_model::configured_properties::part_properties_in(s, body, &self.config_values)?.mass_override);
+            let cell = self.studio(cx).is_some_and(|s| noshape_model::configured_properties::configured_value(s, body, "Mass", &self.config_values).is_some());
+            masses.push((props.mass_override, weighs.map(mass_text), cell));
             values.push(MetaValues {
                 name: name.clone(),
                 description: props.description.clone().unwrap_or_default(),
                 part_number: props.part_number.clone().unwrap_or_default(),
                 revision: props.revision.clone().unwrap_or_default(),
                 meta: props.meta.clone(),
-                mass_override: props.mass_override.map(mass_text),
+                mass_override: weighs.map(mass_text),
                 bom: 0,
                 drawing: None,
             });
             reset_to.push(MetaValues { name: default_name, ..MetaValues::default() });
-            materials.push(props.material.clone().unwrap_or_else(|| "Unassigned".into()));
+            let material = self.studio(cx).and_then(|s| noshape_model::configured_properties::part_properties_in(s, body, &self.config_values)?.material.clone());
+            materials.push(material.unwrap_or_else(|| "Unassigned".into()));
             names.push(name);
         }
         let material = if materials.iter().all(|m| *m == materials[0]) { materials[0].clone() } else { String::new() };
@@ -1244,13 +1261,14 @@ impl PartStudioView {
                 let edits: Vec<(BodyId, noshape_ops::studio::PartPropertyValues)> = written
                     .into_iter()
                     .filter_map(|(i, v)| {
+                        let (own, shown, cell) = masses.get(i)?;
                         let values = noshape_ops::studio::PartPropertyValues {
                             name: v.name.clone(),
                             description: v.description.clone(),
                             part_number: v.part_number.clone(),
                             revision: v.revision.clone(),
                             meta: v.meta.clone(),
-                            mass_override: v.mass_override.as_deref().and_then(crate::properties_dialog::parse_mass),
+                            mass_override: if *cell || v.mass_override == *shown { *own } else { v.mass_override.as_deref().and_then(crate::properties_dialog::parse_mass) },
                         };
                         Some((bodies.get(i)?.clone(), values))
                     })
@@ -1906,7 +1924,7 @@ impl PartStudioView {
             let bodies = mass_parts(&self.display, self.selection.iter().filter_map(|r| self.owning_body(r)));
             // Inertia about the reference field's mate connector.
             let reference = self.ui.mass_reference.as_ref().and_then(|r| self.display.connectors.iter().find(|c| &c.reference == r)).cloned();
-            let mut studio = self.studio(cx).cloned().unwrap_or_default();
+            let mut studio = self.studio(cx).map(|s| noshape_model::configured_properties::studio_in(s, &self.config_values).into_owned()).unwrap_or_default();
             let frame = reference.as_ref().map(|c| (c.origin, c.x, c.z.cross(c.x), c.z));
             // Mass Override (live ui-mass/10–15) and the centre's and inertia's (live2 mass-override-1119) apply to
             // one part: its stored overrides, or those just changed in the dialog.
@@ -3051,7 +3069,8 @@ impl PartStudioView {
     /// `note_unmaterialed_parts`).
     /// The Mass box typed into (live ui-mass/12–13): Enter applies a mass
     /// ("1" → 1 in the document's mass unit; a unit converts) and keeps the box with its value
-    /// selected; leaving it applies too; text that isn't a mass stays.
+    /// selected, to seven decimals until the dialog opens again (live hm1227-cfg-mass4: "2 kg" → "4.4092453 lb");
+    /// leaving it applies too; text that isn't a mass stays.
     fn edit_mass_override(&mut self, body: BodyId, kg: f64, text: String, window: &mut Window, cx: &mut Context<Self>) {
         use gpui_kit::component::input::{InputEvent, InputState};
         let input = cx.new(|cx| InputState::new(window, cx).default_value(text));
@@ -3080,7 +3099,7 @@ impl PartStudioView {
             if let Some(v) = parsed {
                 this.ui.mass_override_edit = Some((body.clone(), Some(v)));
                 if enter {
-                    let shown = format!("{} {msym}", mass_number(v * mfac, v * mfac));
+                    let shown = format!("{} {msym}", noshape_units::format_value(v * mfac, 7));
                     st.update(cx, |s, cx| {
                         s.set_value(shown, window, cx);
                         s.select_all(window, cx);
@@ -3160,10 +3179,11 @@ impl PartStudioView {
         let body = mass.as_ref().map(|e| e.0.clone()).or_else(|| com.as_ref().map(|e| e.0.clone())).or_else(|| inertia.as_ref().map(|e| e.0.clone()));
         if let Some(body) = body {
             let name = self.display.body(&body).map(|b| b.name.clone()).unwrap_or_default();
+            let (config, unit) = (self.config_values.clone(), crate::properties_dialog::mass_unit(&self.doc.read(cx).session.doc.settings.units));
             self.doc.update(cx, |doc, cx| {
                 doc.edit_studio(self.tab, &noshape_ops::studio::properties_description(&name), cx, |ps| {
                     if let Some((b, kg)) = mass {
-                        ps.part_properties.entry(b).or_default().mass_override = kg;
+                        noshape_model::configured_properties::set_mass_override(ps, &b, &config, kg, unit);
                     }
                     if let Some((b, c)) = com {
                         ps.part_properties.entry(b).or_default().com_override = c;
@@ -3186,7 +3206,7 @@ impl PartStudioView {
         self.ui.com_task = None;
         // Worked out off the UI thread (a big imported part takes seconds): the marker comes when it is known.
         if !shown && let Some(ctx) = self.context.clone() {
-            let density = self.studio(cx).and_then(|s| s.part_properties.get(body)).and_then(|p| p.density);
+            let density = self.studio(cx).and_then(|s| noshape_model::configured_properties::part_properties_in(s, body, &self.config_values)).and_then(|p| p.density);
             let (of, b) = (body.clone(), body.clone());
             let task = cx.spawn(async move |this, cx| {
                 let at = cx.background_spawn(async move { noshape_model::regen::measure::mass_properties(&ctx, std::slice::from_ref(&of), &|_| density).map(|mp| mp.center_of_mass) }).await;
@@ -3261,7 +3281,7 @@ impl PartStudioView {
         if !measured_set_changed(&mut self.ui.material_checked, measured) {
             return;
         }
-        let props = self.studio(cx).map(|s| s.part_properties.clone()).unwrap_or_default();
+        let props = self.studio(cx).map(|s| noshape_model::configured_properties::studio_in(s, &self.config_values).part_properties.clone()).unwrap_or_default();
         if !no_material_notice_due(measured, |b| props.get(b).and_then(|p| p.density)) {
             return;
         }
