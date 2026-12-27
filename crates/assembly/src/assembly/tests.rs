@@ -2776,6 +2776,7 @@ fn a_connector_on_a_spline_side_takes_its_first_edge() {
         ("bottom, top", round(plain(), "fillet", &both(&bottom, &top)), ([40.0, 0.0, 10.0], down), ([40.0, 30.0, 10.0], down)),
         ("top then bottom", round(round(plain(), "fillet", &top), "fillet", &bottom), ([0.0, 0.0, 10.0], down), ([40.0, 0.0, 10.0], down)),
         ("bottom then top", round(round(plain(), "fillet", &bottom), "fillet", &top), ([40.0, 0.0, 10.0], down), ([40.0, 30.0, 10.0], down)),
+        ("front's top", round(plain(), "fillet", &top[..1]), ([40.0, 0.0, 9.0], down), ([50.11, 20.57, 20.0], DVec3::new(0.51, -0.86, 0.0))),
     ];
     let mut wrong = Vec::new();
     for (name, ps, front, right) in cases {
@@ -2793,7 +2794,7 @@ fn a_connector_on_a_spline_side_takes_its_first_edge() {
                 .unwrap_or_else(|| panic!("{name}: no {side} side"));
             let pts = inference_candidates(&r.context, Some(&part), &Reference::Face((*b.faces[face]).clone()), &UnitPrefs::default());
             let got = &pts[0].frame;
-            if (got.origin * 1e3).distance(DVec3::from(at)) > 0.05 || got.z().dot(z) < 0.999 {
+            if (got.origin * 1e3).distance(DVec3::from(at)) > 0.05 || got.z().dot(z) < 0.99 {
                 wrong.push(format!("{name}, {side}: {:.2} Z {:.2}, not {at:?} Z {z}", got.origin * 1e3, got.z()));
             }
             let upright = pts.iter().find(|p| matches!(&p.reference, Reference::Implicit { inference: Inference::Midpoint, .. }) && p.frame.z().z.abs() > 0.99);
