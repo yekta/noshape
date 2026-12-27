@@ -182,6 +182,7 @@ copy; the small `.fs` cases are synthetic and may be typed into live). "main" = 
 
 ## qa 12-26: documents of the model suite that differ from live and had no row (suite of 12-22, qa-scratch/suites/parity-1222/models.log)
 
+- [ ] P1 **SM-ROUND-RELIEF-FAILS (skasm)** (side: ours; skasm 12-27; in v0.4.118 too, not new in 0.4.119) A sized round corner relief is an Error ("Sheet metal model cannot be built.") at most sizes. 60 x 40 plate, 2 mm, R 2, 20 mm flanges on two adjacent edges, Corner at (2, 2, 2), Sized round: 1 mm warns as it should; 8, 10, 11, 13 and 15 mm are Errors; 12 mm is Ok on Linux and an Error on the Mac. The square one builds at 8 to 15 mm. The same in the CLIs 7aa7d5f6 (12-26 11:33), 6f548acc, 3a34ae01 and e0b3e147 on vibe2; on the Mac 12 mm fails in every build since 12-26 22:12 UTC (older ones not tried), so before the split commits. The T2 test an_under_sized_corner_relief_warns uses 12 mm, so the nightly on Linux stays green and the Mac's is red. Not checked yet: which sizes live builds. Script: /root/tmp/skasm/relief.py CLI DIR.
 - [ ] P2 **MODELS-1222-SHEET-METAL (skasm)** (side: ours) First difference per document, live beside it:
   c2-sm-loft-basic (3 of 4) Sheet metal loft 1: 38/76/40 faces/edges/vertices, live 40/82/44; volume 67199.700376 mm³, live 67195.466857; area 85987.740091 mm²,;
   c2-cov2-sm-hem-jog (3 of 13) Hem straight opposite closed: 29/56/29 faces/edges/vertices, live 29/61/34;

@@ -3,12 +3,12 @@
 Updated 2026-12-27 11:05 UTC. Read docs/DECISIONS.md first; history (all states until 12-26 16:44) is in docs/handoff/archive/skasm.md.
 
 ## Now
-- **P0 FS-FOLD-AFTER-SPLIT-FAILS (blocks 0.4.119, lead: queued by 14:00, the sha to the lead AND qa): agent/skasm-fold 5501f68655** on main (worktree skasm-next). Cause: since 53bb7138b5 a
-  solid's edge keeps its sheet metal association attribute under its CURRENT name when a cut renames it; `accept.rs` `definition_type` (does a pick suit its field's Filter) looked under the pick's
-  saved name, found nothing and dropped the pick (Fold SM 1's fixed edge; also Flange and every std field with SheetMetalDefinitionEntityType). Fix: the names of what the pick finds now. The split fixes stay.
-  Tests in crates/model/tests/sheetmetal_std.rs: an_edge_picked_before_a_cut_renamed_it_stays_picked (custom feature and Flange), a_flange_refuses_a_renamed_wall_face_and_an_edge_cut_away.
-  Run: ticket 64301 on ymini (unit skasm-em2, its script replaced; em2/em2.txt: P0BUILD, P0 lines, TESTOLD must fail, TESTNEW green, NEXTDONE). It runs skasm-keep/p0/next.sh as soon as one is
-  there (8 minutes idle at most; touch skasm-keep/p0/stop to end it). Then: the document (fold.py; wanted 32 faces, 82 edges, 9226.68 mm³), the public sheet metal / custom documents, land.sh from skasm-next.
+- **P0 FS-FOLD-AFTER-SPLIT-FAILS: QUEUED aece49ef2d (11:58, agent/skasm-fold, one commit on main).** Cause: since 53bb7138b5 a solid's edge keeps its sheet metal attribute under its CURRENT name when a
+  cut renames it; accept.rs `definition_type` looked under the pick's saved name and dropped the pick. The document is as v0.4.118's again (32 / 82 / 9226.6846), noshape-custom and -model green (897), the 81
+  public sheet metal / custom documents on ymini differ from live in 7, the same 7 without the fix. A parity run reads documents with today's names, so it can't see such a fault: only a SAVED document can (qa's 191).
+  When landed: tick the ticket; delete ymini skasm-keep/p0, vibe2 ~/keep/skasm/fold, local /root/tmp/skasm/{fold,p0t}.
+- **SM-ROUND-RELIEF-FAILS (P1, new ticket): a sized round corner relief is an Error at most sizes,** in v0.4.118 too; found by the T2 test an_under_sized_corner_relief_warns, red on the Mac only (12 mm). Next after the two sketch tickets.
+- Asked of live2 in the relay file (11:55): a Flange on an edge a later cut splits in two, one piece or both (ours one).
 - **To queue again after the P0** (ymini, their ticket went to it): em2 (/root/tmp/skasm/em2/em2-host.tmp.sh: midpoint REACH and OLDNEW, the hidden-edge trace) and skasm-cbk (`systemd-run … cbk.sh`, needs
   agent/skasm-cbreak checked out in skasm-next). SKETCH-EDGE-BEHIND-EDGE and SKETCH-MIDDLE-BACK-EDGE look like one fault: the view is from below and ours takes the farther edge.
 
