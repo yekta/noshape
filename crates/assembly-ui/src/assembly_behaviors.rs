@@ -5049,7 +5049,7 @@ impl AssemblyView {
         }
         let pal = p();
         let values = self.ui.insert_config.get(&studio).cloned().unwrap_or_default();
-        let mut col = v_flex().py(noshape_ui::spaced(2.)).gap(noshape_ui::spaced(2.));
+        let mut col = v_flex().py(noshape_ui::spaced(2.)).gap(px(noshape_ui::row_gap(2.)));
         let label = |name: String| div().w(noshape_ui::text_width(44.)).flex_none().truncate().text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).child(name);
         // Visibility conditions: hidden inputs and options don't show.
         let (shown, effective) = noshape_model::configuration::Configuration { inputs: inputs.clone(), configured: Vec::new() }.visibility(&values);
@@ -5087,7 +5087,7 @@ impl AssemblyView {
                         }
                     };
                     sel.update(cx, |s, _| s.set_items(items, cur));
-                    col = col.child(h_flex().min_h(noshape_ui::md(28.)).items_start().child(div().pl(noshape_ui::spaced(5.)).pt(noshape_ui::spaced(6.)).flex_none().text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).child(crate::ui::user_text(inp.name.clone()))).child(div().id(SharedString::from(format!("inscfg-tt-{studio}-{}", id))).flex_1().min_w_0().tooltip(crate::ui::tooltip(tip)).child(sel)));
+                    col = col.child(h_flex().min_h(noshape_ui::md(28.)).gap(px(noshape_ui::row_gap(0.))).items_start().child(div().pl(noshape_ui::spaced(5.)).pt(noshape_ui::spaced(6.)).flex_none().text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).child(crate::ui::user_text(inp.name.clone()))).child(div().id(SharedString::from(format!("inscfg-tt-{studio}-{}", id))).flex_1().min_w_0().tooltip(crate::ui::tooltip(tip)).child(sel)));
                 }
                 ConfigInputKind::Checkbox { .. } => {
                     let cur = effective.0.get(&inp.id).is_some_and(|v| v == "true");
