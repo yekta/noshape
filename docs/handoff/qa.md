@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-27 06:52)
+# QA handoff (agent qa; current state only, updated 2026-12-27 07:21)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,14 +7,16 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (2026-12-27 06:52 UTC)
+## RESUME HERE (2026-12-27 07:21 UTC)
 
-**v0.4.118 = fa3c322697** (tagged 04:26 after my GO, the lead confirmed 06:19). Release run 52056630225: built, signed, Linux and macOS checks green, the Windows check running at 06:52; it publishes by itself. Paths are under /root/qa-scratch. Verdict: compat/verdict-0.4.118.md, with the 60 takes played after the tag (none really worse). 126 takes were never played, by name: compat/unplayed-0.4.118.txt.
+**v0.4.118 = fa3c322697** is out since 06:57 and checked: clean install and in-app update from 0.4.117 fine on Windows, macOS and Linux (compat/rel-0.4.118-install.log, evidence compat/rel-0.4.118-evidence). New rows: MAC-WINDOW-TALLER-AFTER-RESTART, IMPORT-FAULTY-PART-NOT-MARKED (P3).
 
-**Running**
-- qa-rel0118 (bin/rel0118.sh): when the release is out, clean install and in-app update from 0.4.117 on three systems, films from 0.4.116 and 0.4.117, then the documents. Log compat/rel-0.4.118-install.log, evidence compat/rel-0.4.118-evidence. Send the lead those paths; then 150 Windows starts (parked/qa-win-starts) and about 130 Windows updates.
-- qa-v2-hover (bin/v2hover2.sh, bin/v2ticket.sh): green 8d2ad8c1c7 on vibe2 against v0.4.118, waits for "GATE END" in bool's /root/bool-scratch/c2/o53/gate.out, then tickets of 40 minutes in ~/agents/qa-parity/takes-green-hover: the 207-click test with NOSHAPE_REQUIRE_GPU=1 (psui's a046938a), skasm's three fixes (8 takes), thin faces, tie-both (s223: matches, close; else a ticket for skasm), then compat/p17.ord. Results compat/green-hover.txt, an alert after each ticket. Tell psui and skasm the outcome.
-- qa-shapes-6f548acc: the seven knurls on ymini2. One `bash bin/wait5.sh qa-v2-hover qa-shapes-6f548acc` in the background.
+**Running** (all paths under /root/qa-scratch; every part writes a "qa cut" line to /tmp/lead/qa-alerts, `bash bin/wait5.sh <units>` wakes on them)
+- qa-rel0118: update films from 0.4.116 and 0.4.117, then the 0.4.118 documents. After the films: 150 Windows starts, 130 Windows updates.
+- qa-click207: psui's own 207 clicks (Shell, Extrude, Move face) on 97bb65752d, on ymini behind core's ticket: compat/click207-97bb6575.txt. The repo's own hover test plays only 120 of them and passed.
+- qa-v2-beside: takes on vibe2 beside the slot (lead: at most 2 apps, load under 30, 8 GB free, no timings): hv.ord on the green into compat/green-hover.txt, then p17.ord and rest.ord on v0.4.118 into compat/base118.txt.
+- Split fixes (cd934f02dd, in green 3a34ae01ca) against v0.4.118: qa-clis-3a34 and qa-clilin-3a34 build the CLIs, qa-twin-split runs the 190 public documents by both versions on ymini2, qa-twin-priv the private ones on vibe2 (bin/twin.sh, twinsig.py, twindiff.py): compat/twin-split-3a34ae01*.txt. It also looks for two parts with one id.
+- qa-bigland: a "big change" line when bool's library or core's goggles round reaches a green: then `bin/twin.sh <old> <new> <tag>`, picks and 3 mm rounds.
 
 **The 17:00 cut (v0.4.119) against v0.4.118:** order in compat/plan-1700.md, takes compat/p17.ord (111). The four big changes first: bool's OCCT library (0053, 0054), skasm's split fixes (c3c7f25d), core's goggles round, design's screens; none of them was on main at 06:50. spark is design's until 15:00, so vibe2 (behind bool's gate) and ymini2. ymini2 starts with documents, picks and 3 mm rounds as soon as a green holds one of them; the last release's own numbers are those of 1729fc2c (same code). Move compat/cut-pin and cut-first to the candidate; timers 15:45 and 16:50. skasm's list for checks and notes (8748555067): a click without a move before it, Parallel's turn, pattern spacing asked once, Offset from the click, tilted dimension's value, OK drops the picked edge, Measure's smallest and largest distance of two arcs. Question dialogs and Import measure 12.
 
@@ -25,9 +27,7 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 2. walkpriv again on vibe2 (`~/bin/slot bash ~/tmp/qa/walkpriv/run.sh`, ticket number to the lead): the candidate's five private documents.
 3. Classic dark on the whole window: vibe2 classicwide/hostv4.py with THEMES=dark, SCREEN=2480x1200 (2900x1500 for the Documents pages).
 4. Boundary surfaces (bin/patchwalk.sh); c2-housing-draft Shell in turns when ymini is quiet; part 4 of the picks (101); the 17 skipped Shell picks on v0.4.117, one at a time under 5 GB.
-5. hm1225-mfslab t1 s11: live marks the import as an error, ours says Ok. No ticket yet, look into it.
 6. Every cut: bin/okerr-all.py, picks-all.py, matrix-all.py and the 3 mm rounds (bin/round113m.zsh, round1m.zsh) against several releases back.
-7. Once v0.4.118 is checked: delete r3/fa3czip here and the app main6f548acc on vibe2.
 
 **Keep until core says so:** the 3 mm rounds, ymini2 agents/qa-cut/round113, vibe2 ~/tmp/qa/round113 (copy in ~/keep/qa/round113). Ticket FILLET-LOST-SINCE-113 (P1, core): 8 rounds, all refused in 0.4.117 too.
 
