@@ -2,14 +2,16 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, rust_boolean.cpp, boolean.cpp's unify), the Shell builder (shell.cpp,
 shell_sheets.cpp, shell_smooth.cpp), Thicken, the speed of Booleans, Shell and Split. Rulings: docs/DECISIONS.md.
-History, and the long state up to 12-27 18:18: docs/handoff/archive/bool.md (grep it by ticket name). Updated 12-27 18:51 UTC.
+History, and the long state up to 12-27 18:18: docs/handoff/archive/bool.md (grep it by ticket name). Updated 12-27 18:59 UTC.
 Paths c2/… are in /root/bool-scratch; bool-keep on the Macs is ~/noshape-host/bool-keep; g1225 is vibe2 ~/tmp/bool/g1225.
 
-## RESUME HERE (12-27 18:51 UTC)
+## RESUME HERE (12-27 18:59 UTC)
 1. CORE'S GATE on f3a10e43c0 (counts for core's landing commit), vibe2, unit bool-coreg since 18:40. Verdict to core
    and the lead BEFORE 22:00; core lands on it. Read c2/gate/coreg.out, coreg/bool.out (bool, knurls, heavy),
    coreg/parity.out (parity, shells, points, verdict), then picks1, picks2 ("GATE END coreg"). While a ticket runs, its
    parts write to g1225/run-coreg/part-*.out.
+   - TICKET 1 GREEN 18:55 (bool, knurls, heavy: rc 0). Ticket 2 (parity, pid 3417075) waits behind qa's uip2v75 and look's
+     leftrun; the lead was asked at 18:56 to put it next and the two pick tickets right after it, else 22:00 is missed.
    - This gate only (lead 18:16): nice 5, no pause for load, paused below 4 GB free until over 7 GB. Misses seen while
      the load is over 60 (HOST line) are run once more, alone, at the end.
    - isright.sh compares every binary with its commit before each part ("WRONG BINARY" stops it).
@@ -40,24 +42,27 @@ Limits: at most 3 worktrees, 40 lines of 160 characters per command, the turn en
   five sprockets stay Ok; loftmir 2 mm stays an error unless live2 confirms it.
 - bool-gouts: bool-outside's gate after 0055's, c2/gate/outs.out. bool-outsm: its Mac tests, c2/outs/mac3.out.
 - bool-newton2 (ymini2): c2/newton/go.out "NEWTON END"; fetch bool-keep/newton/{nm.jsonl,nm.err,diag-*.err} by hand.
-- bool-mdiag (ymini): c2/mouth/mac/diag.out "MDIAG END"; then bool-stk: c2/stk/mac.out "STK END".
+- bool-stk (ymini): all kernel tests + clippy of the stack 6b9c6d4065, c2/stk/mac.out "STK END". It starts after "MDIAG
+  END" in c2/mouth/mac/diag.out; bool-mdiag is withdrawn (its pid 21877 ended by me): if that line is missing, append it.
+- bool-cell (here, after bool-hol): the 211 private Shells with 6b9c6d4065 (ws.cell) against the stack before it,
+  /root/tmp/bool/cell/end.txt; no difference expected.
 - bool-g56 (spark): 0056's memory numbers, c2/slit/g56/go.out "G56 END".
-- bool-jf, bool-hol (this machine, core 15): c2/slot/jf/res.txt "JF END", c2/hol/res.tsv "HOL END".
+- bool-jf, bool-hol (this machine, core 15; jf so far: faces 1, 6 to 11 newly build, none lost): c2/slot/jf/res.txt "JF END", c2/hol/res.tsv "HOL END".
 - The lead's order units set tickets aside (slotq.aside, ~/.slot-aside*): leave them alone.
 - CI of parked/bool-outside-ci2 starts again by itself after the release's CI.
 
 ## WORKTREES (exactly three)
 - bool-coreg (f3a10e43c0): core's gate; remove when it has ended. Then g55c makes bool-loose, gouts bool-regroup.
-- bool-soon (afd3d28737 = parked/bool-stack3): keep clean until bool-stk has started. The header links in c2/ball/inc,
+- bool-soon (6b9c6d4065 = parked/bool-stack3): keep clean until bool-stk has started. The header links in c2/ball/inc,
   c2/g/inc, c2/g/inc2 point at it: repoint them before it goes.
 - bool-newton (89235c25d4 = parked/bool-newton): also borrowed for handoff lands and the slit land.
 
 ## BRANCHES (all pushed)
 - **parked/bool-stack3** = 77f1dda76a + one tmp commit (slit + round; drop it once both landed) + H, F, sculpt and
   fixes. Next release: private 211 Shells, made-up set, Mac tests, clippy, CI, feature_times, full gate.
-  - RED on ymini in 781a8e4ba1: shell::an_outward_wall_leaves_a_chamfered_holes_mouth_open. The right body comes from the
-    sheets (25 faces, 15,560.70 mm3, both local drivers); the failure looks like the old slab body, so the sheets gave
-    up on the Mac. diag.out must say where. First suspect: with_its_tip's comparison at 1e-7.
+  - The red chamfered-hole test is FIXED in 6b9c6d4065 (cells_of in shell_sheets.cpp): OCCT put a boundary lying round the
+    hole's small pocket into that pocket, depending on how the part lies. 15 of 15 turned, moved and mirrored copies are
+    right here (c2/mouth/mv.sh; 7 were wrong before), g++ 13 compiles it; the Mac's tests are still to run.
   - Notes for landing: n1 also becomes an error, draft-pool-hang goes back to today's body. Release-note line: "Shells to
     the outside of a part whose opened face runs smoothly into a rounded edge now go on past the opening, as in Onshape".
 - **parked/bool-outside** 86e605bb21: BOOL-FOIL-LOSES-WALLS (tell psui), CUT-HOLE-RIM-TWO-EDGES (tell core),
@@ -85,7 +90,8 @@ SHELL-LOFTMIR-1MM-RIM-TWICE, SHELL-JACK-THIN-SPOTS (c2/jt/VERDICT.txt), the neck
 - SHELL-INWARD-HALF-HOLLOW: housing-draft's bottom face takes 51 s; only if it comes under 30 s.
 - SHELL-OUTWARD-LEAVES-SLIVER (build it), SHELL-SPROCKET-OUTWARD, SHELL-OUTWARD-CORNER-GAP, SHELL-FUSE-EMPTY-SHELL,
   the picks still wrong in SHELL-OUTWARD-SMOOTH-RIM, sculpt's strips and concave sharp edges.
-- rb.sh: with NOSHAPE_RB_ONLY=1 every later step must check the host too and end with 255.
+- **parked/bool-rbonly** 48f799c1c2 (rb.sh: NOSHAPE_RB_ONLY=1 never builds here; vibe2 before here otherwise): tested
+  with a stand-in ssh and once on spark. Land it after core's gate, so its check doesn't load vibe2.
 - Other callers that trust OCCT's solid classifier alone; the overlap test into shellpicks.sh; corpus gaps.
 
 ## RULES THAT BIND ME (details in DECISIONS)
@@ -110,7 +116,7 @@ SHELL-LOFTMIR-1MM-RIM-TWICE, SHELL-JACK-THIN-SPOTS (c2/jt/VERDICT.txt), the neck
 - Mac tests: rb.sh with NOSHAPE_RB_ONLY=1 and NOSHAPE_RB_HOST, always as a systemd unit writing to a file. Swapped OCCT
   library: `touch crates/kernel/build.rs`.
 - Handoff land: in bool-newton `git checkout -B bool-hand2 origin/main`, commit, land.sh as unit bool-land-hoNNN with
-  NOSHAPE_LAND_QUEUE_HOST=vibe2, then back to bool-newton. Next number: ho246. This file stays short: old state goes
+  NOSHAPE_LAND_QUEUE_HOST=vibe2, then back to bool-newton. Next number: ho247. This file stays short: old state goes
   to the archive, not into longer lines.
 
 ## CLEAN UP (exact paths, after searching queued tickets)
