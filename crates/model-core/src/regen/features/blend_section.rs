@@ -2865,7 +2865,7 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
             _ => adds.iter().map(|t| t.shape.clone()).collect(),
         };
         // (Overflow off, the face past a sharp edge stays as it is: not this round, trimmed by it.)
-        if on_faces && !ev.bool("allowEdgeOverflow") && sharp_edges_in_reach(shape, &chain, &ef, &faces, spec.r1, scale)?.iter().any(|(_, points)| points.iter().any(|q| tools.iter().any(|t| within(t, *q, 1e-3 * spec.r1)))) {
+        if on_faces && !ev.bool("allowEdgeOverflow") && sharp_edges_in_reach(shape, &chain, &ef, &faces, spec.r1, scale)?.iter().any(|(_, points)| points.iter().any(|q| tools.iter().any(|t| holds_point(t, *q, 1e-3 * spec.r1)))) {
             return Err(fail("the round runs past a sharp edge"));
         }
         let rims = add_edges.iter().map(|&e| shape.sub_shape(ShapeType::Edge, e)).collect::<Result<Vec<_>, _>>()?;
@@ -3325,7 +3325,7 @@ fn sharp_edges_in_reach(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], fac
     Ok(far)
 }
 
-fn within(t: &Shape, q: DVec3, tol: f64) -> bool {
+fn holds_point(t: &Shape, q: DVec3, tol: f64) -> bool {
     k::make_vertex(q).and_then(|v| k::distance(&v, t)).is_ok_and(|d| d.distance <= tol)
 }
 
@@ -3350,7 +3350,6 @@ pub fn foot_overflow_blend(ev: &mut EvalCtx, bi: usize, edges: &[usize], r: f64)
     if rounded.iter().any(|&e| ef[e].len() != 2) || !rounded.iter().all(|&e| concave(e)) {
         return Ok(false);
     }
-    let supports: Vec<u32> = rounded.iter().flat_map(|&e| ef[e].iter().copied()).collect();
     let far = sharp_edges_in_reach(shape, &chain, &ef, &faces, r, scale)?;
     if far.is_empty() {
         return Ok(false);
@@ -3360,7 +3359,7 @@ pub fn foot_overflow_blend(ev: &mut EvalCtx, bi: usize, edges: &[usize], r: f64)
     let mut walls = Vec::new();
     let mut over: Vec<(usize, DVec3)> = Vec::new();
     for (f, points) in &far {
-        let inside: Vec<DVec3> = points.iter().copied().filter(|q| tools.iter().any(|t| within(t, *q, near))).collect();
+        let inside: Vec<DVec3> = points.iter().copied().filter(|q| tools.iter().any(|t| holds_point(t, *q, near))).collect();
         if inside.is_empty() {
             continue;
         }
@@ -3402,7 +3401,7 @@ pub fn foot_overflow_blend(ev: &mut EvalCtx, bi: usize, edges: &[usize], r: f64)
     let mut adds = Vec::new();
     for tool in &tools {
         for piece in k::split(std::slice::from_ref(tool), &walls, &k::BooleanOptions::default())?.shape.solids() {
-            let hangs = over.iter().any(|(w, q)| within(&piece, *q, near) && side(&piece, &walls[*w]) > 0.0);
+            let hangs = over.iter().any(|(w, q)| holds_point(&piece, *q, near) && side(&piece, &walls[*w]) > 0.0);
             let volume = piece.volume()?.abs();
             if debug {
                 eprintln!("foot overflow: a piece of {:.6} mm3, {}", volume * 1e9, if hangs { "cut off" } else { "kept" });
