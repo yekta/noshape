@@ -198,6 +198,10 @@ copy; the small `.fs` cases are synthetic and may be typed into live). "main" = 
   shells" s4 and k3, "Top vents" wc); a slot cut of 147 s, 5 s once the 390 x 256 point face was split first.
 - [ ] P3 **SECTION-HATCH-GOGGLES (psui)** (reported, no repro) Wrong hatching in a section view of the foam and the face plate. (psui 12-27 01:52: likely cause, not proven to be what was seen: the foam and the face plate overlap in thin strips, 0.1 to 9 mm wide, in every section measured, and where two parts share material a Part Studio's section draws a third hatch, as live does; both parts' exported meshes are closed. Which section was it?) **Cause (psui 12-27 05:42):** the display mesher. One part's mesh has open sides at every quality, another's has triangles of a thin round turned the wrong way; the section's caps count such a part twice and draw it red. look has the case and writes the fix; psui renders the section again with it.
 
+## qa 12-27: v0.4.119's candidate against v0.4.118, Classic's whole window
+
+- [ ] P1 **MENU-ROW-UNLIT (psui)** (side: ours; NEW in 9a3f2d5a75, v0.4.118 is as live; vibe2, three plays of each version alike) Right-click a row in the feature or parts list: the row loses its highlight as the menu opens, and its plane or part in the view goes dark. In live both stay lit while the menu is open and the pointer hasn't moved (live/menus/rmb-ps-featurelist-plane-top.png, -extrude.png, rmb-ps-composite-partslist-row.png, 10-18). Takes: sketch-row-copy-paste-onto-front steps 2 and 6, appearance-part-mixer-tab step 2 (pictures only, no take reads this state). Cause, read in the code: d4944241cb's `os_menu::layer_behind` also ends the hover of the row that was clicked. Moving on to another row must still light nothing (hm1227-menubehind). The assembly has the same layer; its lists aren't checked yet.
+
 ## qa 12-27: assembly takes that miss the same step in v0.4.118 and v0.4.119 (none is new; Classic, vibe2, release code 5aeafcf4bf)
 
 Side: not looked at yet unless the row says so. The step and both values are the take's own.
