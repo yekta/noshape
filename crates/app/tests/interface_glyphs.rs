@@ -31,6 +31,7 @@ fn characters(font: &[u8]) -> BTreeSet<char> {
 
 /// The characters above ASCII in a source's texts, with their lines: comments and its own tests left out.
 fn written(source: &str) -> Vec<(char, usize)> {
+    let source = source.replace("\r\n", "\n");
     let source = source.split("#[cfg(test)]\nmod ").next().unwrap_or_default();
     let mut found = Vec::new();
     for (line, text) in source.lines().enumerate() {
@@ -88,4 +89,5 @@ fn every_character_the_interface_writes_has_a_glyph() {
 fn it_sees_what_is_written() {
     let source = "// ⊞\nlet a = \"x // ↳\"; // ⊟\nlet b = ('\"', '\\u{21B5}', \"\\\\\"); // ⊠\n#[cfg(test)]\nmod tests { \"⊡\" }";
     assert_eq!(written(source), [('↳', 2), ('↵', 3)]);
+    assert_eq!(written(&source.replace('\n', "\r\n")), written(source));
 }
