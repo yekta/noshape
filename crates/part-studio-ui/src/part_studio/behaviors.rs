@@ -869,8 +869,11 @@ pub struct UiState {
     /// A sketch row whose menu closed with no left click since: live keeps the sketch selected, unshown, and other
     /// rows' own menus offer Section view… through it (behaviours "psui (11-20 19:11)").
     pub menu_left: Option<FeatureId>,
-    /// Part whose Parts-list row menu is open: its eye hidden meanwhile (live2 nav-feel-1119).
-    pub part_menu: Option<noshape_model::BodyId>,
+    /// The default plane, Origin, part or construction plane whose row menu is open: its row and geometry stay lit, a
+    /// part's eye is hidden meanwhile (live2 nav-feel-1119).
+    pub menu_ref: Option<Reference>,
+    /// The folder whose row menu is open: its row stays filled.
+    pub menu_folder: Option<u32>,
     /// Dialog picks the preview consumed (a fillet's edges), drawn from the
     /// model before the feature: (picks, accent picks, before-model, lines).
     pub consumed_lines: Option<ConsumedLines>,
@@ -1330,7 +1333,8 @@ impl UiState {
             menu_focus: None,
             list_menu: None,
             menu_left: None,
-            part_menu: None,
+            menu_ref: None,
+            menu_folder: None,
             consumed_lines: None,
             shown_dims: None,
             plane_ring_hover: None,
@@ -1574,7 +1578,24 @@ impl PartStudioView {
             return None;
         }
         let editing = self.edit.as_ref().map(|e| e.dialog.read(cx).feature.id);
-        self.ui.list_hover.or(self.ui.list_menu).or(self.ui.insp.hover_feature).filter(|f| Some(*f) != editing)
+        self.lit_feature_row().or(self.ui.insp.hover_feature).filter(|f| Some(*f) != editing)
+    }
+
+    /// The feature whose row lights: under the pointer, or with its menu open.
+    pub(super) fn lit_feature_row(&self) -> Option<FeatureId> {
+        self.ui.list_hover.or(self.ui.list_menu)
+    }
+
+    /// The entity hovered, in the view or by its row: the one whose row menu is open before any other.
+    fn hovered_entity(&self) -> Option<&Reference> {
+        self.ui.menu_ref.as_ref().or(self.hover.as_ref())
+    }
+
+    /// `r`'s row menu opens: the row and what it lights stay lit until the menu closes.
+    pub(super) fn hold_menu_row(&mut self, r: Reference, cx: &mut Context<Self>) {
+        self.ui.menu_ref = Some(r);
+        self.refresh_scene(false, cx);
+        cx.notify();
     }
 
     /// Hover target in the graphics area, expanded like the selection.
@@ -1611,7 +1632,7 @@ impl PartStudioView {
             return vec![r.clone()];
         }
         // Select items to insert: a face pre-highlights its part, a curve its sketch.
-        if let Some(item) = self.hover.as_ref().filter(|_| self.insert_go_open()).and_then(|r| self.insert_go_item(r)) {
+        if let Some(item) = self.hovered_entity().filter(|_| self.insert_go_open()).and_then(|r| self.insert_go_item(r)) {
             return match item {
                 Reference::Body(b) => self.body_geometry(&b),
                 Reference::Sketch(f) => self.feature_geometry(f),
@@ -1633,10 +1654,10 @@ impl PartStudioView {
         }
         // A sketch's region or curve under a whole-sketch field (Tag's Sketch profile) lights the sketch it picks.
         let filter = self.edit.as_ref().and_then(|e| e.dialog.read(cx).active_filter()).map(|(_, f, _)| f);
-        if let Some(Reference::Sketch(f) | Reference::Feature(f)) = self.hover.as_ref().zip(filter).and_then(|(r, f)| sketch_for_field(r, f)) {
+        if let Some(Reference::Sketch(f) | Reference::Feature(f)) = self.hovered_entity().zip(filter).and_then(|(r, f)| sketch_for_field(r, f)) {
             return self.feature_geometry(f);
         }
-        match &self.hover {
+        match self.hovered_entity() {
             Some(r) if self.dimension_skips_plane(r, self.viewport.read(cx).pointer_position(), cx) => Vec::new(),
             Some(r @ Reference::Body(_)) => vec![r.clone()],
             Some(Reference::Implicit { on, inference: noshape_model::reference::Inference::Midpoint }) if self.ui.midpoint_band => vec![(**on).clone()],
@@ -1693,7 +1714,7 @@ impl PartStudioView {
     /// while a sketch is open (live sk-hover-matrix-1123).
     pub(super) fn sketches_shown_for_now(&self) -> Vec<FeatureId> {
         let mut out = self.dblclick_sketches();
-        out.extend(self.ui.list_hover.filter(|_| self.sketch.is_none()));
+        out.extend(self.lit_feature_row().filter(|_| self.sketch.is_none()));
         out.retain(|f| self.display.sketches.iter().any(|s| s.hidden && s.feature == *f));
         out.sort();
         out.dedup();

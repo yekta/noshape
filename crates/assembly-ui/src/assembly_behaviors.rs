@@ -283,6 +283,19 @@ pub enum ListRow {
     Mate(MateId),
 }
 
+/// The instance-list row whose right-click menu is open: it stays filled, and what it lights stays lit.
+#[derive(Clone, PartialEq, Eq, Debug)]
+pub enum MenuRow {
+    Origin,
+    Root,
+    /// An instance by its path, the top instance first.
+    Instance(Vec<InstanceId>),
+    /// A mate, a mate connector or a pattern.
+    Mate(MateId),
+    Exploded(usize),
+    ExplodeStep(usize, usize, Vec<InstanceId>),
+}
+
 /// View state of the behaviours in this module.
 #[derive(Default)]
 pub struct AsmUi {
@@ -299,6 +312,7 @@ pub struct AsmUi {
     pub filter_focused: bool,
     /// Instance row under the cursor in the list (highlighted in the viewport).
     pub list_hover: Option<InstanceId>,
+    pub menu_row: Option<MenuRow>,
     /// The instance or mate row under the pointer, and the row light still to come with its timer.
     pub list_pointer: Option<ListRow>,
     pub list_light_next: Option<(ListRow, Task<()>)>,
