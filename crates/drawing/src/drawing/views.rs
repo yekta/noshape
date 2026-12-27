@@ -141,14 +141,14 @@ pub struct StructuredBomRow {
 }
 
 /// The Structured BOM rows of an assembly tab.
-fn structured_bom(doc: &Document, tab: crate::document::TabId, result: &AssemblyResult) -> Vec<StructuredBomRow> {
-    use crate::assembly::bom::{BomCell, BomColumn, BomSettings, BomType, cell, lines};
+fn structured_bom(doc: &Document, tab: crate::document::TabId, asm: &crate::assembly::Assembly, result: &AssemblyResult) -> Vec<StructuredBomRow> {
+    use crate::assembly::bom::{BomCell, BomColumn, BomSettings, BomType, cell, lines_of};
     let settings = BomSettings { bom_type: BomType::Structured, ..Default::default() };
     let text = |c: BomCell| match c {
         BomCell::Text(t) => t,
         _ => String::new(),
     };
-    lines(doc, tab, result, &settings)
+    lines_of(doc, tab, asm, result, &settings)
         .iter()
         .filter(|l| !l.excluded && !l.top_level)
         .map(|l| StructuredBomRow {
@@ -247,6 +247,9 @@ pub fn source_hash(doc: &Document, key: &SourceKey) -> Option<u64> {
         TabContent::Assembly(asm) => {
             let mut h = std::collections::hash_map::DefaultHasher::new();
             serde_json::to_vec(asm).unwrap_or_default().hash(&mut h);
+            if asm.has_configured() {
+                key.config.hash(&mut h);
+            }
             key.explode.hash(&mut h);
             key.position.hash(&mut h);
             key.display.hash(&mut h);
@@ -453,7 +456,9 @@ fn evaluate_source(doc: &Document, key: &SourceKey, hash: u64, regen: &mut Regen
             let r = regen.regenerate(ps, &key.config, &doc.settings.units, &opts);
             Some(studio_model(&crate::configured_properties::studio_in(ps, &key.config), &tab.name, hash, r.context))
         }
-        TabContent::Assembly(asm) => {
+        TabContent::Assembly(stored) => {
+            let configured = stored.has_configured().then(|| stored.configured(&key.config));
+            let asm = configured.as_ref().unwrap_or(stored);
             // A named position: its placements and mate values; a display
             // state that no longer exists can't be resolved (the view fails).
             let opts = match key.position.and_then(|i| asm.named_positions.get(i)) {
@@ -470,7 +475,7 @@ fn evaluate_source(doc: &Document, key: &SourceKey, hash: u64, regen: &mut Regen
             }
             let result = assemblies.evaluate(doc, asm, &opts, key.explode);
             let settings = crate::assembly::bom::BomSettings { bom_type: crate::assembly::bom::BomType::Flattened, show_excluded: false, ..asm.bom.clone() };
-            let mut lines: Vec<crate::assembly::bom::BomLine> = crate::assembly::bom::lines(doc, key.tab, &result, &settings).into_iter().filter(|l| !l.excluded && !l.top_level).collect();
+            let mut lines: Vec<crate::assembly::bom::BomLine> = crate::assembly::bom::lines_of(doc, key.tab, asm, &result, &settings).into_iter().filter(|l| !l.excluded && !l.top_level).collect();
             // Subassemblies set to "Show Assembly only" are one row each
             // (live behaviours "Bill of materials panel in full" (2); drawing.md TB14).
             let collapsed: Vec<Collapsed> = lines
@@ -488,7 +493,7 @@ fn evaluate_source(doc: &Document, key: &SourceKey, hash: u64, regen: &mut Regen
                 })
                 .collect();
             let mut s = assembly_source(doc, &result, hash, tab.name.clone(), hidden.as_deref(), &collapsed);
-            s.bom_structured = structured_bom(doc, key.tab, &result);
+            s.bom_structured = structured_bom(doc, key.tab, asm, &result);
             // The assembly BOM's own columns, each row matched to its line
             // by name and quantity (live request 1627: Follow assembly).
             s.bom_columns = asm.bom.columns.iter().map(|c| c.label().to_string()).collect();

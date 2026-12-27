@@ -4383,6 +4383,51 @@ fn drawing_bom_merges_instances_in_the_same_configuration() {
     assert_eq!(grew.len(), 1, "{rows:?} -> {after:?}");
 }
 
+/// A configured assembly's view and its BOM hold the instances of the view's configuration: one the assembly stores as
+/// suppressed and only "All" shows, and with no configuration given the default's.
+#[test]
+fn a_configured_assemblys_view_and_bom_show_its_configuration() {
+    use crate::assembly::config::{AsmConfiguredParam, ConfigTarget, param};
+    use crate::configuration::{ConfigInput, ConfigInputKind, ListOption};
+    use crate::params::ParamValue;
+    let (mut doc, _) = demo();
+    let asm = assembly_tab(&doc);
+    let Some(TabContent::Assembly(a)) = doc.tab_mut(asm).map(|t| &mut t.content) else { panic!() };
+    let last = a.instances.last_mut().unwrap();
+    last.suppressed = true;
+    let id = last.id;
+    let option = |n: &str| ListOption { id: n.into(), name: n.into() };
+    a.configuration.inputs.push(ConfigInput {
+        id: "variant".into(),
+        name: "Variant".into(),
+        kind: ConfigInputKind::List { options: vec![option("few"), option("all")], default: "few".into() },
+        visible_when: None,
+        excluded: false,
+    });
+    let values = [("few".to_string(), ParamValue::Bool(false)), ("all".to_string(), ParamValue::Bool(true))].into();
+    a.configuration.configured.push(AsmConfiguredParam { input: "variant".into(), target: ConfigTarget::Instance(id), param: param::UNSUPPRESSED.into(), values });
+    let mut drawing = Drawing::default();
+    let few = base_view(1, asm, ViewOrientation::Isometric, [100.0, 150.0]);
+    let mut all = base_view(2, asm, ViewOrientation::Isometric, [250.0, 150.0]);
+    if let ViewKind::Base { config, .. } = &mut all.kind {
+        config.0.insert("variant".into(), "all".into());
+    }
+    drawing.sheets[0].views = vec![few, all];
+    let count = |sources: &Sources, id| {
+        let (key, _) = views::view_source(&drawing.sheets[0], ViewId(id)).unwrap();
+        let s = &sources[&key];
+        (s.parts.len(), s.bom.iter().map(|r| r.quantity).sum::<usize>(), s.bom_structured.iter().filter(|r| r.depth == 0).map(|r| r.quantity).sum::<usize>())
+    };
+    let sources = regenerate_sources(&doc, &drawing);
+    let (few, all) = (count(&sources, 1), count(&sources, 2));
+    assert!(all.0 > few.0 && all.1 > few.1 && all.2 == few.2 + 1, "few {few:?}, all {all:?}");
+    // The stored state doesn't matter where the configuration sets it.
+    let Some(TabContent::Assembly(a)) = doc.tab_mut(asm).map(|t| &mut t.content) else { panic!() };
+    a.instance_mut(id).unwrap().suppressed = false;
+    let sources = regenerate_sources(&doc, &drawing);
+    assert_eq!((count(&sources, 1), count(&sources, 2)), (few, all));
+}
+
 /// Live asb 10-22 b: an auto centermark is a continuous cross ±a and,
 /// with Extended lines, four center lines from a + g to r + a + g, where a
 /// and g are Mark size and Gap size plus a hidden 0.045 in.

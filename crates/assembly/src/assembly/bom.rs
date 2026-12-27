@@ -441,6 +441,11 @@ fn sort_level(rows: Vec<(f64, String, BomLine)>, prefix: &str, descending: bool,
 /// The BOM rows of Assembly tab `tab` (solved as `result`).
 pub fn lines(doc: &Document, tab: TabId, result: &AssemblyResult, settings: &BomSettings) -> Vec<BomLine> {
     let Some(asm) = assembly_of(doc, tab) else { return Vec::new() };
+    lines_of(doc, tab, asm, result, settings)
+}
+
+/// The same for `asm`, the assembly of `tab` in the configuration `result` shows.
+pub fn lines_of(doc: &Document, tab: TabId, asm: &Assembly, result: &AssemblyResult, settings: &BomSettings) -> Vec<BomLine> {
     let mut uses = Vec::new();
     walk(doc, asm, &Vec::new(), result, 0, &mut uses);
     let mut mass = None;
