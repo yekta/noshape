@@ -2864,6 +2864,10 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
             Some(Ok((made, ..))) if made.len() == adds.len() => made,
             _ => adds.iter().map(|t| t.shape.clone()).collect(),
         };
+        // (Overflow off, the face past a sharp edge stays as it is: not this round, trimmed by it.)
+        if on_faces && !ev.bool("allowEdgeOverflow") && sharp_edges_in_reach(shape, &chain, &ef, &faces, spec.r1, scale)?.iter().any(|(_, points)| points.iter().any(|q| tools.iter().any(|t| within(t, *q, 1e-3 * spec.r1)))) {
+            return Err(fail("the round runs past a sharp edge"));
+        }
         let rims = add_edges.iter().map(|&e| shape.sub_shape(ShapeType::Edge, e)).collect::<Result<Vec<_>, _>>()?;
         match k::blend_direct(shape, &tools, &rims) {
             Ok(res) if res.shape.count(ShapeType::Solid) == 1 && (!free_end || within_tools(shape, &res.shape, k::BooleanOp::Fuse, &adds)) => {
@@ -3298,6 +3302,33 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
     Ok(())
 }
 
+/// The sharp edges a round of closed concave edges (`chain`) may run past: those of the faces it rests on, within its
+/// reach. Each with the face past it and points along it.
+fn sharp_edges_in_reach(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shape], r: f64, scale: f64) -> FResult<Vec<(usize, Vec<DVec3>)>> {
+    let all = shape.edges();
+    let supports: Vec<u32> = chain.iter().flat_map(|c| ef[c.index].iter().copied()).collect();
+    let foot = Shape::compound(&chain.iter().map(|c| c.shape.clone()).collect::<Vec<_>>());
+    let mut far = Vec::new();
+    for (e, fs) in ef.iter().enumerate() {
+        let [a, b] = fs[..] else { continue };
+        if chain.iter().any(|c| c.index == e) || supports.contains(&a) == supports.contains(&b) {
+            continue;
+        }
+        if k::distance(&all[e], &foot)?.distance >= 2.0 * r || super::cusp_blend::convexity(shape, faces, fs, &all[e], scale * 1e-5) != Some(true) {
+            continue;
+        }
+        let info = all[e].edge_info()?;
+        const N: usize = 64;
+        let points = (0..=N).map(|i| all[e].point_at(info.first_param + (info.last_param - info.first_param) * i as f64 / N as f64)).collect::<Result<Vec<_>, _>>()?;
+        far.push((if supports.contains(&a) { b } else { a } as usize, points));
+    }
+    Ok(far)
+}
+
+fn within(t: &Shape, q: DVec3, tol: f64) -> bool {
+    k::make_vertex(q).and_then(|v| k::distance(&v, t)).is_ok_and(|d| d.distance <= tol)
+}
+
 /// The round of closed concave edges that runs past a sharp edge of a face it rests on, Allow edge overflow on: as
 /// Onshape's, the face past that edge, carried on in its own surface, trims the round (live overedge-1227: a boss's foot
 /// 1 mm from a plate's side). `Ok(false)`, nothing done, where the round stays on its faces.
@@ -3320,27 +3351,11 @@ pub fn foot_overflow_blend(ev: &mut EvalCtx, bi: usize, edges: &[usize], r: f64)
         return Ok(false);
     }
     let supports: Vec<u32> = rounded.iter().flat_map(|&e| ef[e].iter().copied()).collect();
-    // The sharp edges within the round's reach, with the points of each that are.
-    let foot = Shape::compound(&chain.iter().map(|c| c.shape.clone()).collect::<Vec<_>>());
-    let mut far: Vec<(usize, Vec<DVec3>)> = Vec::new();
-    for (e, fs) in ef.iter().enumerate() {
-        let [a, b] = fs[..] else { continue };
-        if rounded.contains(&e) || supports.contains(&a) == supports.contains(&b) {
-            continue;
-        }
-        if k::distance(&all[e], &foot)?.distance >= 2.0 * r || super::cusp_blend::convexity(shape, &faces, fs, &all[e], scale * 1e-5) != Some(true) {
-            continue;
-        }
-        let info = all[e].edge_info()?;
-        const N: usize = 64;
-        let points = (0..=N).map(|i| all[e].point_at(info.first_param + (info.last_param - info.first_param) * i as f64 / N as f64)).collect::<Result<Vec<_>, _>>()?;
-        far.push((if supports.contains(&a) { b } else { a } as usize, points));
-    }
+    let far = sharp_edges_in_reach(shape, &chain, &ef, &faces, r, scale)?;
     if far.is_empty() {
         return Ok(false);
     }
     let (tools, ..) = with_concave_balls(|| with_sides_on_faces(|| ball_tools(shape, &chain, &ef, &faces, ([r; 2], Section::Circular, false, false), scale, None)))?;
-    let within = |t: &Shape, q: DVec3, tol: f64| k::make_vertex(q).and_then(|v| k::distance(&v, t)).is_ok_and(|d| d.distance <= tol);
     let near = 1e-3 * r;
     let mut walls = Vec::new();
     let mut over: Vec<(usize, DVec3)> = Vec::new();
@@ -3385,7 +3400,6 @@ pub fn foot_overflow_blend(ev: &mut EvalCtx, bi: usize, edges: &[usize], r: f64)
         far
     };
     let mut adds = Vec::new();
-    let mut cut_off = 0.0;
     for tool in &tools {
         for piece in k::split(std::slice::from_ref(tool), &walls, &k::BooleanOptions::default())?.shape.solids() {
             let hangs = over.iter().any(|(w, q)| within(&piece, *q, near) && side(&piece, &walls[*w]) > 0.0);
@@ -3393,15 +3407,12 @@ pub fn foot_overflow_blend(ev: &mut EvalCtx, bi: usize, edges: &[usize], r: f64)
             if debug {
                 eprintln!("foot overflow: a piece of {:.6} mm3, {}", volume * 1e9, if hangs { "cut off" } else { "kept" });
             }
-            if hangs {
-                cut_off += volume;
-            } else {
+            if !hangs {
                 adds.push(piece);
             }
         }
     }
-    // (A plane past the edge has trimmed the tool already: the round's usual build.)
-    if cut_off < 1e-6 * r.powi(3) || adds.is_empty() {
+    if adds.is_empty() {
         return Ok(false);
     }
     let added: f64 = adds.iter().map(|t| t.volume().unwrap_or(0.0).abs()).sum();
@@ -3416,11 +3427,21 @@ pub fn foot_overflow_blend(ev: &mut EvalCtx, bi: usize, edges: &[usize], r: f64)
     }
     let names = ev.name_result(&[&body.shape_names()], &res.history, &res.shape, &BTreeMap::new(), Some(&|n: &Name| Role::Blend(n.clone())));
     let un = k::unify_same_domain(&res.shape)?;
-    let names = ev.name_result(&[&crate::regen::eval::names_for(&res.shape, names)], &un.history, &un.shape, &BTreeMap::new(), None);
-    if !un.shape.is_valid() || un.shape.count(ShapeType::Solid) != 1 {
+    let mut names = ev.name_result(&[&crate::regen::eval::names_for(&res.shape, names)], &un.history, &un.shape, &BTreeMap::new(), None);
+    let mut shape = un.shape;
+    // The face past the edge and the piece it was carried on by, on two surfaces so far.
+    walls.retain(|w| matches!(w.face_surface(), Ok(k::Surface::BSpline { .. })));
+    if !walls.is_empty() {
+        let merged = k::merge_on_surfaces(&shape, &walls, tol)?;
+        if !merged.shape.is_same(&shape) {
+            names = ev.name_result(&[&crate::regen::eval::names_for(&shape, names)], &merged.history, &merged.shape, &BTreeMap::new(), None);
+            shape = merged.shape;
+        }
+    }
+    if !shape.is_valid() || shape.count(ShapeType::Solid) != 1 {
         return Err(fail("a foot's round past an edge isn't one valid solid"));
     }
-    ev.replace_body(bi, un.shape, names);
+    ev.replace_body(bi, shape, names);
     Ok(true)
 }
 

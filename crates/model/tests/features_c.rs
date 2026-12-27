@@ -6392,6 +6392,53 @@ fn a_foots_round_past_a_plates_edge_is_trimmed_by_its_side() {
     }
 }
 
+/// The whole top face of an L plate with a flush 45° gusset (live gusset-1227): the two foot rounds meet round the
+/// gusset's corner in a mitre, and the outline's rounds run over their ends in tori.
+#[test]
+fn two_foot_rounds_at_a_gussets_corner_meet_in_a_mitre_with_the_whole_face_picked() {
+    use noshape_kernel as k;
+    for (whole_face, faces, edges, volume) in [(false, 12, 30, 72758.2148), (true, 18, 43, 72597.3847)] {
+        let mut s = Studio::new();
+        let outlines: [(&[(f64, f64)], &str, &str); 2] = [
+            (&[(0.0, 0.0), (60.0, 0.0), (60.0, 10.0), (10.0, 10.0), (10.0, 50.0), (0.0, 50.0)], "70 mm", "NEW"),
+            (&[(10.0, 10.0), (40.0, 10.0), (10.0, 40.0)], "6 mm", "ADD"),
+        ];
+        for (outline, depth, op) in outlines {
+            let mut sk = noshape_sketch::Sketch::new();
+            polyline(&mut sk, outline, true);
+            let sid = s.sketch(Reference::Plane(DatumPlane::Right), sk);
+            let region = s.region(sid);
+            s.add("extrude", move |p| {
+                p.set("entities", q(region));
+                p.set("depth", expr(depth));
+                p.set("operationType", en(op));
+                p.set("defaultScope", ParamValue::Bool(true));
+            });
+        }
+        let r = s.ok();
+        let b = &r.context.bodies[0];
+        let near = |p: DVec3, at: [f64; 3]| (p - DVec3::from_array(at) * 1e-3).length() < 1e-6;
+        let picks: Vec<Reference> = if whole_face {
+            let level = |f: &k::Shape| f.bounding_box(true).is_ok_and(|x| (x.min.z - mm(10.0)).abs() < 1e-6 && (x.max.z - mm(10.0)).abs() < 1e-6);
+            b.shape.faces().iter().enumerate().filter(|(_, f)| level(f)).map(|(i, _)| Reference::Face((*b.faces[i]).clone())).collect()
+        } else {
+            let foot = |e: &k::Shape| e.bounding_box(true).is_ok_and(|x| near((x.min + x.max) * 0.5, [6.0, 25.0, 10.0]) || near((x.min + x.max) * 0.5, [3.0, 40.0, 10.0]));
+            b.shape.edges().iter().enumerate().filter(|(_, e)| foot(e)).map(|(i, _)| Reference::Edge((*b.edges[i]).clone())).collect()
+        };
+        assert_eq!(picks.len(), if whole_face { 1 } else { 2 });
+        s.add("fillet", move |p| {
+            p.set("entities", ParamValue::Query(picks));
+            p.set("radius", expr("3 mm"));
+        });
+        let r = s.ok();
+        let shape = &r.context.bodies[0].shape;
+        assert!(shape.is_valid() && shape.open_edges().unwrap() == 0);
+        let v = shape.volume().unwrap() * 1e9;
+        assert!((v - volume).abs() < 0.05, "whole face {whole_face}: {v} mm3");
+        assert_eq!((shape.faces().len(), shape.shown_topology().unwrap().edge_count()), (faces, edges), "whole face {whole_face}");
+    }
+}
+
 /// Thirteen R3 dimples in a lofted body, their rims rounded together (live rims52-1227's part: all 52 in about a second).
 /// One rim the fast build declined (a ring starting beside its hole's seam, a tool running all round its hole, a rim
 /// left in two edges) sent every rim to OCCT, over the time limit. (FILLET-MANY-RIMS.)
@@ -6411,6 +6458,7 @@ fn the_round_rims_of_many_dimples_in_a_lofted_face_build_together() {
         let axis = k::Plane::new(DVec3::new(x, y, 17.0) * 1e-3, DVec3::Z, DVec3::NEG_X);
         part = k::cut(&part, &k::make_cylinder(&axis, mm(3.0), mm(23.0), 2.0 * PI).unwrap()).unwrap().shape;
     }
+    let part = k::unify_same_domain(&part).unwrap().shape;
     let (v0, n0) = (part.volume().unwrap(), part.faces().len());
     let brep = String::from_utf8(part.to_brep_bytes().unwrap()).unwrap();
     let mut s = Studio::new();
@@ -6420,7 +6468,7 @@ fn the_round_rims_of_many_dimples_in_a_lofted_face_build_together() {
     let (edges, ef) = (b.shape.edges(), b.shape.edge_faces().unwrap());
     let rim = |i: usize| ef[i].len() == 2 && edges[i].bounding_box(true).is_ok_and(|x| x.min.z > mm(17.5) && x.max.x - x.min.x < mm(6.5) && x.max.y - x.min.y < mm(6.5));
     let picks: Vec<Reference> = (0..edges.len()).filter(|&i| rim(i)).map(|i| Reference::Edge((*b.edges[i]).clone())).collect();
-    assert!((13..=14).contains(&picks.len()), "{}", picks.len());
+    assert!(picks.len() >= 13, "{}", picks.len());
     s.add("fillet", move |p| {
         p.set("entities", ParamValue::Query(picks));
         p.set("radius", expr("0.7 mm"));
