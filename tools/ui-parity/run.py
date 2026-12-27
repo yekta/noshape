@@ -542,10 +542,33 @@ def triad_as_live(steps, live):
     return out if out != steps else None
 
 
+def held_pixels_as_live(steps, live):
+    """A hover at a window pixel while a part's drag is held (hm1226-cylhold): ours holds the part up to a pixel from
+    live's pixel, and a pin near its farthest reach turns 5 degrees in one. Ours goes as many whole pixels from its own
+    press as live's went from live's (`dragPx`). None when nothing changes."""
+    try:
+        d = json.loads(Path(live).read_text())
+    except (OSError, ValueError, TypeError):
+        return None
+    out = json.loads(json.dumps(steps))
+    press = None
+    for s, l in zip(out, d.get("steps") or []):
+        px = (s.get("on") or {}).get("px") if s.get("do") == "hover" else None
+        if s.get("do") == "drag":
+            held = s.get("hold") and "instance" in (s.get("from") or {})
+            press = (l.get("dragPx") or [None])[0] if held else None
+        elif s.get("do") == "release":
+            press = None
+        elif press and px:
+            s.pop("on")
+            s.update({"do": "move", "rel_px": [math.floor(a) - math.floor(b) for a, b in zip(px, press[:2])]})
+    return out if out != steps else None
+
+
 def steps_as_live(steps, live):
     """A scenario's steps as its take (`live`, a file) recorded them, each rewrite over the last. None when none changes."""
     out = None
-    for rewrite in (select_other_rows_as_live, popup_buttons_as_live, hover_rests_as_live, tab_drops_as_live, assembly_points_as_live, triad_as_live):
+    for rewrite in (select_other_rows_as_live, popup_buttons_as_live, hover_rests_as_live, tab_drops_as_live, assembly_points_as_live, triad_as_live, held_pixels_as_live):
         out = rewrite(out or steps, live) or out
     return out
 
