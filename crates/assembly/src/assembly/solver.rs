@@ -940,11 +940,12 @@ fn residuals(p: &Problem, poses: &[Frame], out: &mut Vec<f64>) {
 /// free bodies' 6 pose parameters each. A body's columns re-evaluate only
 /// the terms that read it (a 20-link chain: 2 of 19 mates per body).
 fn jacobian(p: &Problem, poses: &[Frame], free: &[usize], r: &[f64], scale: f64, eps: f64) -> DMatrix<f64> {
-    jacobian_rows(p, poses, free, r, scale, eps).0
+    jacobian_rows(p, poses, free, &[], r, scale, eps).0
 }
 
-/// [`jacobian`] and, for each free body, the row spans (start, length) its columns can fill.
-fn jacobian_rows(p: &Problem, poses: &[Frame], free: &[usize], r: &[f64], scale: f64, eps: f64) -> (DMatrix<f64>, Vec<Vec<(usize, usize)>>) {
+/// [`jacobian`] and, for each free body, the row spans (start, length) its columns can fill. `about`: the point each free
+/// body's turns are taken about, in its own frame (empty: its origin).
+fn jacobian_rows(p: &Problem, poses: &[Frame], free: &[usize], about: &[DVec3], r: &[f64], scale: f64, eps: f64) -> (DMatrix<f64>, Vec<Vec<(usize, usize)>>) {
     let mut spans = Vec::new();
     let mut by_body: Vec<Vec<usize>> = vec![Vec::new(); poses.len()];
     let mut row = 0;
@@ -973,7 +974,7 @@ fn jacobian_rows(p: &Problem, poses: &[Frame], free: &[usize], r: &[f64], scale:
         for j in 0..6 {
             let mut d = [0.0; 6];
             d[j] = if j < 3 { eps * scale } else { eps };
-            work[bi] = apply_delta(&poses[bi], &d);
+            work[bi] = apply_delta_about(&poses[bi], &d, about.get(k).copied().unwrap_or(DVec3::ZERO));
             let copies = &p.driven.dependents[bi];
             if !copies.is_empty() {
                 p.driven.place(p.mates, &mut work, Some(bi));
@@ -1173,11 +1174,17 @@ fn block6(m: &DMatrix<f64>, i: usize, j: usize) -> nalgebra::Matrix6<f64> {
 }
 
 fn apply_delta(pose: &Frame, d: &[f64]) -> Frame {
+    apply_delta_about(pose, d, DVec3::ZERO)
+}
+
+/// The pose moved by `d`'s first three and turned by its last three about its own point `about`.
+fn apply_delta_about(pose: &Frame, d: &[f64], about: DVec3) -> Frame {
     let dt = DVec3::new(d[0], d[1], d[2]);
     let dr = DVec3::new(d[3], d[4], d[5]);
     let angle = dr.length();
     let q = if angle > 1e-15 { DQuat::from_axis_angle(dr / angle, angle) } else { DQuat::IDENTITY };
-    Frame { rotation: (q * pose.rotation).normalize(), origin: pose.origin + dt }
+    let arm = pose.rotation * about;
+    Frame { rotation: (q * pose.rotation).normalize(), origin: pose.origin + dt + (arm - q * arm) }
 }
 
 /// Solve in place. Returns convergence info.
@@ -1546,7 +1553,7 @@ fn solve_dragged_only(bodies: &mut [SolverBody], mates: &[SolverMate], relations
             // mate a little, a gain growing with the group), and a constant,
             // tiny damping: relative damping would smother a coupled motion
             // the mates make stiff on the diagonal (a gear).
-            let (mut jac, rows) = jacobian_rows(&problem, &poses, free, &res, scale, 1e-7);
+            let (mut jac, rows) = jacobian_rows(&problem, &poses, free, &[], &res, scale, 1e-7);
             let drag_rows = 3 * terms.iter().filter(|t| matches!(t, Term::Drag(_))).count();
             for row in res.len() - drag_rows..res.len() {
                 res[row] *= 1e-3;
@@ -2458,6 +2465,11 @@ fn levenberg_marquardt(problem: &Problem, poses: &mut Vec<Frame>, free: &[usize]
     // directions the only curvature is the drag term's (DRAG_WEIGHT² = 1e-4),
     // so a drag starts nearly undamped (else each step follows ~10 % of it).
     let mut lambda = if dragged { 1e-9 } else { 1e-3 };
+    // A dragged group with a relation turns each body about its mates' connectors: about an origin 70 mm off its axis a
+    // turn swings the origin along an arc, which its steps follow at a creep (a screw stopped at 152 of live's 400 deg, a
+    // rack's slider 0.1 mm short: asm42-screw-typed, asm42-rack-drag-slider-reverse).
+    let related = dragged && problem.terms.iter().any(|t| matches!(t, Term::Relation(_)));
+    let about: Vec<DVec3> = if related { free.iter().map(|&b| anchor(problem, b)).collect() } else { Vec::new() };
     let mut cost: f64 = r.iter().map(|v| v * v).sum();
     // The stay rows (last in a group's terms) aren't progress: stalling is
     // judged on the drag and mate rows alone.
@@ -2479,7 +2491,7 @@ fn levenberg_marquardt(problem: &Problem, poses: &mut Vec<Frame>, free: &[usize]
         if !dragged && history.len() > 5 && cost.sqrt() > bound && cost > 0.99 * history[history.len() - 6] {
             break;
         }
-        let (jac, rows) = jacobian_rows(problem, poses, free, &r, scale, eps);
+        let (jac, rows) = jacobian_rows(problem, poses, free, &about, &r, scale, eps);
         let (jtj, g) = normal_equations(&jac, &rows, &r);
         let mut improved = false;
         let mut stalled = false;
@@ -2501,7 +2513,7 @@ fn levenberg_marquardt(problem: &Problem, poses: &mut Vec<Frame>, free: &[usize]
                     for j in 0..6 {
                         d[j] = delta[k * 6 + j] * if j < 3 { scale } else { 1.0 };
                     }
-                    to[bi] = apply_delta(&from[bi], &d);
+                    to[bi] = apply_delta_about(&from[bi], &d, about.get(k).copied().unwrap_or(DVec3::ZERO));
                 }
                 problem.driven.place(problem.mates, &mut to, None);
                 to
@@ -3443,6 +3455,75 @@ mod tests {
         let travel = (bodies[1].pose.origin.z - poses0[1].origin.z).abs();
         assert!(turns > 1.5, "{turns} turns");
         assert!((travel - turns * pitch).abs() < 1e-6, "travel {} mm after {turns} turns", travel * 1e3);
+    }
+
+    /// Live's drags of parts in a relation, the grabbed point nearest the pointer on screen at the turn found from the
+    /// start (asm42-screw-typed s41: 400.43 deg up a 10 mm screw; asm42-rack-drag-slider-reverse s60: 9.158 mm of a
+    /// 20 mm a turn rack; asm42-gear-typed s62, asm43-gear-ratio1 s64 and s80), however far the part's origin lies from
+    /// its axis (70 mm in the takes).
+    #[test]
+    fn a_related_drag_lands_as_live_with_the_origin_far_off_the_axis() {
+        let view = DVec3::new(-0.433013, 0.75, -0.5).normalize();
+        let up = DVec3::new(-0.25, 0.433013, 0.866025).normalize();
+        let right = view.cross(up);
+        let px = 0.064755e-3;
+        for off in [DVec3::ZERO, DVec3::new(-0.07, 0.01, 0.01), DVec3::new(-0.35, 0.05, 0.05)] {
+            let local = |x: DVec3, z: DVec3| Frame::from_axes(-off, z, x);
+            let fixed = |x: DVec3, z: DVec3| Frame::from_axes(DVec3::ZERO, z, x);
+            let start = || vec![body(DVec3::ZERO, true), body(off, false), body(off, false)];
+            let (x, y, z) = (DVec3::X, DVec3::Y, DVec3::Z);
+            // Drags body 1 in the app's four substeps; how far it moved along `x` and `z` and turned about `z`.
+            let drag = |mates: &[SolverMate], rel: SolverRelation, held: DVec3, way: (f64, f64)| {
+                let mut bodies = start();
+                bodies.truncate(1 + mates.len());
+                let (mut turned, mut last) = ([0.0; 2], [0.0; 2]);
+                for k in 1..=4 {
+                    let target = held + (right * way.0 - up * way.1) * px * (k as f64 / 4.0);
+                    solve(&mut bodies, mates, std::slice::from_ref(&rel), &[DragTarget { body: 1, local_point: held - off, target, along: Some(view) }]);
+                    for (i, b) in bodies[1..].iter().enumerate() {
+                        let v = b.pose.rotation * DVec3::X;
+                        let a = v.y.atan2(v.x);
+                        turned[i] += wrap_angle(a - last[i]);
+                        last[i] = a;
+                    }
+                }
+                let at = bodies[1].pose.transform_point(-off);
+                (at * 1e3, turned.map(f64::to_degrees))
+            };
+            let relation = |kind, ratio, mate_b, value_b, reverse, base: (f64, f64)| SolverRelation { kind, mate_a: 0, mate_b, ratio, reverse, base_a: base.0, base_b: base.1, value_a: 0, value_b, a_start: base.0, turns: 0.0 };
+            let values = |mates: &[SolverMate]| {
+                let poses: Vec<Frame> = start().iter().map(|b| b.pose).collect();
+                mates.iter().map(|m| mate_values(&poses, m)).collect::<Vec<_>>()
+            };
+
+            // The screw, right-handed the other way: a turn of -1 lifts.
+            let mates = [mate(MateType::Cylindrical, 0, fixed(x, z), 1, local(x, z))];
+            let v = values(&mates)[0];
+            let pitch = 0.01 / std::f64::consts::TAU;
+            let lifts = |reverse: bool| {
+                let turned = Frame { rotation: DQuat::from_rotation_z(-0.1), origin: DQuat::from_rotation_z(-0.1) * off + z * 0.1 * pitch };
+                relation_residual(&[start()[0].pose, turned], &mates, &relation(RelationKind::Screw, pitch, 0, 3, reverse, (v[0], v[3]))).abs() < 1e-9
+            };
+            let reverse = [false, true].into_iter().find(|r| lifts(*r)).expect("one way lifts");
+            let (at, _) = drag(&mates, relation(RelationKind::Screw, pitch, 0, 3, reverse, (v[0], v[3])), DVec3::new(-1.073, 1.9197, 0.0) * 1e-3, (0.0, -200.0));
+            assert!((at.z - 11.123).abs() < 0.005, "origin {off}: the screw went up {:.3} mm", at.z);
+
+            // The rack's slider, held anywhere: body 2 turns with it.
+            let mates = [mate(MateType::Slider, 0, fixed(y, x), 1, local(y, x)), mate(MateType::Revolute, 0, fixed(x, z), 2, local(x, z))];
+            let v = values(&mates);
+            let rack = SolverRelation { mate_a: 1, ..relation(RelationKind::RackAndPinion, 0.02 / std::f64::consts::TAU, 0, 3, false, (v[1][0], v[0][3])) };
+            let (at, turned) = drag(&mates, rack, DVec3::ZERO, (150.0, -60.0));
+            assert!((at.x - 9.158).abs() < 0.002 && (turned[1].abs() - 164.838).abs() < 0.05, "origin {off}: the slider went {:.3} mm, its pinion {:.2} deg", at.x, turned[1]);
+
+            // The gears.
+            let mates = [mate(MateType::Revolute, 0, fixed(x, z), 1, local(x, z)), mate(MateType::Revolute, 0, fixed(x, z), 2, local(x, z))];
+            let v = values(&mates);
+            let (corner, end) = (DVec3::new(1.3591, 1.3335, 0.8232) * 1e-3, DVec3::new(-6.6435, -1.6418, 3.2907) * 1e-3);
+            for (ratio, held, way, live) in [(2.0, corner, (200.0, -60.0), -5.696), (1.0, corner, (-200.0, 60.0), 176.193), (1.0, end, (0.0, 150.0), 68.165)] {
+                let (_, turned) = drag(&mates, relation(RelationKind::Gear, ratio, 1, 0, false, (v[0][0], v[1][0])), held, way);
+                assert!((turned[0] - live).abs() < 0.1 && (turned[1].abs() - ratio * live.abs()).abs() < 0.2, "origin {off}: the gear turned {:.3} deg, live {live}; its partner {:.3}", turned[0], turned[1]);
+            }
+        }
     }
 
     /// A 1:2 gear (ratio 0.5) driven most of a turn has turned half as far, not back to where it started.
