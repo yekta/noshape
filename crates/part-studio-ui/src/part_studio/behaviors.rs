@@ -1586,9 +1586,10 @@ impl PartStudioView {
         self.ui.list_hover.or(self.ui.list_menu)
     }
 
-    /// The entity hovered, in the view or by its row: the one whose row menu is open before any other.
+    /// The entity hovered, in the view or by its row: the one whose row menu is open before any other. (A part's outline
+    /// goes as its menu opens, its row stays filled: live hm1227-rowmenu-ps.)
     fn hovered_entity(&self) -> Option<&Reference> {
-        self.ui.menu_ref.as_ref().or(self.hover.as_ref())
+        self.ui.menu_ref.as_ref().filter(|r| !matches!(r, Reference::Body(_))).or(self.hover.as_ref())
     }
 
     /// `r`'s row menu opens: the row and what it lights stay lit until the menu closes.
