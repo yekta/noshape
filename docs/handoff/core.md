@@ -1,10 +1,17 @@
 # core: state
 
-(12-27 00:34; written by core)
+(12-27 01:04; written by core)
 
 ## Now (logs in /root/core-scratch/p47, units core-<name>; a waiter: wait.sh <unit> <log>)
 On main: session fix, rail fix, parity lists, ue470's fillet dcbed055, the swallowed chamfer a4a1a50a.
-- **12-27 00:34, newest first (this counts over everything below):**
+- **12-27 01:04, newest first (this counts over everything below; the order is the 00:34 block's):**
+  - **Queues:** ymini2's ticket of core-f1 (heal, main's side; pid 29450) was moved to slotq.aside by the lead's side, so f1b.log is still empty; core-f2 and the time check follow it. Don't start a second one. core-footmac's .n1 still waits on ymini (n1.log has only its first line; the qa timing held the slot at 00:40, skasm-perp was before it).
+  - **Slivers' slot:** only R25 with the slot from 30 fails, where the slot's round just touches the foot's round. The code gives no answer by reading: `canal_corner` leaves without a word in nine places. **core-s1** (unit, spark, starts itself at 01:50; core-sliv6's .s1.sh with .dbg/ = prints only, never lands) runs `a_slot_whose` with "CC ..." lines and BREP dumps in spark tmp/core/slotd: p47/s1.log ("## S1 DONE"; the s1.log of 12-26 18:42 is an old one). This is attempt 1 of the 2 allowed.
+  - **The chamfer rule is skasm's** (5ec6807992): V2211, the merged faces (6134e8ada2) and the first picked edge. The pedal's (a) below is no longer mine; wait for skasm's land.
+  - **New P1 FILLET-CORNER-BESIDE-SLOT, parked/core-clamp 3a009b36a5** (one commit on main of 01:0x, no worktree; f0eedd's Fillet 3): two rounds at a sharp outside corner fail where a face there is narrower than the round. Four causes, all in the ticket's row. C++ compiled with g++-15 and played in a probe: all six rounds valid, -101.456 mm3 (live -101.400), 31 faces (live 29: two 0.009 mm2 triangles at a 0.04 mm step). **Not done: the Rust part (`junction` in blend_section.rs) and the test were never compiled**; g++-13, model + kernel tests, all picks, parity, shapes, times. Synthetic part: main's CLI refuses 2 mm and builds 1.5 mm (core-scratch/clamp/syn.py; integral vol.py: -111.00 at 2 mm); live2 asked for it (relay, 01:0x).
+    Probe: core-scratch/bd (top2.cpp makes the tools by hand; `./top2c ../inf/f0/dmp/blend_direct-15.brep 2 stab 2`; cc3.sh/ld3.sh), edits ed1-ed3.py and copies in core-scratch/clamp.
+  - **f0eedd's Fillet 2, only looked at:** "Part 7", 53 faces, 1 mm on 19 edges of the star's flat face x = 0 and one R38 face (face 8, 82.1 mm2, whose other rim already has a 1 mm round, a torus at x -4.65); live 79/178/96, 14679.2048 from 14742.2571. Scripts core-scratch/inf/f0: s2.py `<edge numbers>:<mm>` (each run on its own copy), Fillet2.json; CLI core-scratch/scr/cli-main (main of 12-26 evening). Next: which picks fail alone, then together.
+- **12-27 00:34:**
   - **Order (lead):** 1. HEAL-CHANGES-INPUT first, with its times against main before it's queued. 2. The slivers' slot (below). 3. The foot. 4. parked/core-e51. 5. The pedal. 6. INFENTO-1DC32B-PARTS and skasm's f0eedd fillets. Last of all: **GOGGLES-SPLITS-AND-SPEED (P3**, TICKETS "lead 12-27"; private, vibe2 ~/lead-private/goggles-1227/model, only as a mode-700 copy, vibe2 or local).
   - **Heal, core-fixcopy 2d5fbc0965 (don't touch the tree while core-f1/f2 run):** v's build and both tests rc 0 (f1v.log). core-f1 waits for its ymini2 turn to build main's side (f1b.log; `healing_leaves` must FAIL there), then core-f2 runs parity, shapes, times (f2.log, f4.log).
   - **Slivers, k3.log (ymini, 00:24, tree d10481087d):** `a_rounded_boss_plate` rc 0, no input changed. **`a_slot_whose` still red:** "R25, slot from 30" is Ok, valid, 21 faces, but -636.0037 mm3 for -659.3061: the same 23.3 mm3, so a slot's rim takes another route than a hole's (`with_canals` missing there). `a_screws_foot` and `a_round_across` were red too: that tree has the foot before cef1527917's tests; core-footmac tells.
