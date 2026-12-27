@@ -53,6 +53,9 @@ pub fn chamfer() -> FeatureType {
     let mut p = vec![ParamSpec::query("entities", "Entities to chamfer", QueryFilter::EDGE | QueryFilter::ANY_FACE).hints(Hints::INITIAL_FOCUS)];
     p.extend(chamfer_options(always));
     p.push(ParamSpec::bool("tangentPropagation", "Tangent propagation", true));
+    // The FeatureScript version it was made at (Onshape's asVersion; empty: today's): before V2211 Distance 1 lay on the
+    // face left of the edge.
+    p.push(hidden(ParamSpec::text("asVersion", "Version", "")));
     FeatureType::new("chamfer", "Chamfer", Category::Detail, p).describe("Bevel sharp edges")
 }
 

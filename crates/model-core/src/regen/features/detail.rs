@@ -2580,6 +2580,61 @@ fn rim_flipped(shape: &k::Shape, edges: &[usize], i: usize, overrides: &BTreeSet
     (flips % 2 == 1) != opposite
 }
 
+/// V2211_CHAMFER_IMPROVEMENTS: a chamfer made before measures Distance 1 on the face left of its edge (live2
+/// chamfer-side-1226: 40 cells over V1803-V2210, two runs).
+const CHAMFER_OLDER_FACE_VERSION: u32 = 2211;
+
+/// Which of an extrusion edge's two `faces` lies on its left, seen from outside along it: a cap's edge runs as its sketch
+/// curve is drawn, one between two sides against the extrude's direction. None for other edges (not measured in live).
+fn left_face(ev: &EvalCtx, body: &crate::regen::context::Body, edge: usize, faces: [usize; 2]) -> Option<usize> {
+    use crate::reference::{Source, TopoName};
+    let role = |f: usize| match body.faces[f].root() {
+        TopoName::Face { feature, role } => Some((*feature, role)),
+        _ => None,
+    };
+    let is_cap = |r: &Role| matches!(r, Role::CapStart(_) | Role::CapEnd(_));
+    let extruded = |id| ev.features.iter().any(|f| f.id == id && f.type_id == "extrude" && matches!(f.params.enum_("operationType"), "NEW" | "ADD" | ""));
+    let face = |f: usize| body.shape.sub_shape(ShapeType::Face, f).ok();
+    let info = body.shape.sub_shape(ShapeType::Edge, edge).ok()?;
+    let ends = info.edge_info().ok()?;
+    let t = 0.5 * (ends.first_param + ends.last_param);
+    let (p, tangent) = (info.point_at(t).ok()?, info.tangent_at(t).ok()?);
+    let ((fa, ra), (fb, rb)) = (role(faces[0])?, role(faces[1])?);
+    if fa != fb || !extruded(fa) {
+        return None;
+    }
+    let along = match (ra, rb) {
+        (cap, Role::Side(Source::Sketch { sketch, entity, .. })) | (Role::Side(Source::Sketch { sketch, entity, .. }), cap) if is_cap(cap) => {
+            let s = ev.ctx.sketch_holding(*sketch, *entity)?;
+            let id = noshape_sketch::EntityId(*entity);
+            match s.sketch.curve(id)? {
+                noshape_sketch::Curve2::Line { a, b } => s.frame.to_world(b) - s.frame.to_world(a),
+                noshape_sketch::Curve2::Circle { center, .. } | noshape_sketch::Curve2::Arc { center, .. } => {
+                    let around = s.frame.normal.cross(p - s.frame.to_world(center));
+                    if s.sketch.entity(id)?.clockwise { -around } else { around }
+                }
+                _ => return None,
+            }
+        }
+        (Role::Side(_), Role::Side(_)) => (0..body.faces.len()).find_map(|f| match role(f)? {
+            (o, r) if o == fa && is_cap(r) => {
+                let cap = face(f)?;
+                let out = cap.normal_at_point(cap.centroid().ok()?).ok()?;
+                Some(if matches!(r, Role::CapStart(_)) { out } else { -out })
+            }
+            _ => None,
+        })?,
+        _ => return None,
+    };
+    let along = if along.dot(tangent) < 0.0 { -tangent } else { tangent }.try_normalize()?;
+    let step = 1e-4 * body.shape.bounding_box(false).ok()?.diagonal();
+    (0..2).find(|&k| {
+        face(faces[k]).is_some_and(|f| {
+            f.normal_at_point(p).is_ok_and(|n| f.contains_point(p + n.normalize().cross(along) * step, step * 1e-2).unwrap_or(false))
+        })
+    })
+}
+
 /// The face each edge's Distance 1 (or the distance of Distance and angle) is
 /// measured on, as Onshape picks it (live G30/G37): the edge's first face in
 /// Onshape's entity order; along a chain of connected edges the chain's first
@@ -2604,7 +2659,10 @@ pub fn distance_one_faces(ev: &EvalCtx, body: &crate::regen::context::Body, edge
         .map(|&e| body.shape.sub_shape(ShapeType::Edge, e).and_then(|s| s.edge_info()).map(|i| [i.start, i.end]))
         .collect::<Result<_, _>>()?;
     let touch = |i: usize, j: usize| ends[i].iter().any(|p| ends[j].iter().any(|q| p.distance(*q) < 1e-7));
-    let first = |i: usize| if key(faces[i][0]) <= key(faces[i][1]) { 0 } else { 1 };
+    let older = |i: usize| if key(faces[i][0]) <= key(faces[i][1]) { 0 } else { 1 };
+    let by_left = super::solid_a::feature_version(ev.params.text("asVersion")).is_some_and(|v| v < CHAMFER_OLDER_FACE_VERSION);
+    let left: Vec<Option<usize>> = (0..edges.len()).map(|i| if by_left { left_face(ev, body, edges[i], faces[i]) } else { None }).collect();
+    let first = |i: usize| left[i].unwrap_or_else(|| older(i));
     let mut side: Vec<Option<usize>> = vec![None; edges.len()];
     let mut order: Vec<usize> = (0..edges.len()).collect();
     // Edges in Onshape's order, approximated by their faces' order.
@@ -2612,6 +2670,7 @@ pub fn distance_one_faces(ev: &EvalCtx, body: &crate::regen::context::Body, edge
         let (a, b) = (key(faces[i][0]), key(faces[i][1]));
         if a <= b { (a, b) } else { (b, a) }
     });
+    order.sort_by_key(|&i| left[i].is_none());
     for &start in &order {
         if side[start].is_some() {
             continue;

@@ -3,7 +3,7 @@
 //! awkward inputs where OCCT's stock algorithms fail. Volumes are checked
 //! against exact values (built independently) or Onshape's mass properties.
 
-use glam::DVec2;
+use glam::{DVec2, DVec3};
 use noshape_model::configuration::ConfigValues;
 use noshape_model::display::FeatureStatus;
 use noshape_model::params::ParamValue;
@@ -1017,6 +1017,87 @@ fn loft_like_onshape() {
         // Parasolid's surface fit leaves 0.03 mm³ against the exact ruled solid (a).
         assert!((v - want).abs() < 0.03, "{name}: {v} vs {want}");
     }
+}
+
+/// Live2 chamfer-side-1226 (ver-t1/t2, cw-t1): which face Distance 1 lies on by the chamfer's version. Before V2211 the
+/// face left of the edge, a cap's edge running as it is drawn and an upright one against the extrude; from it on the
+/// older face (Infento f0eedd's Chamfer 2, V1803: 5 mm on the disc's flat top).
+#[test]
+fn a_chamfer_made_before_v2211_measures_distance_1_left_of_its_edge() {
+    const OLD: &str = "V1803_VERSION_BUMP";
+    const TODAY: &str = "";
+    // The profile, a point of the edge (mm, z as a share of the depth) and the face normal to look at.
+    let front = ("block", [20.0, 0.0, 1.0], DVec3::Z);
+    let back = ("block", [20.0, 20.0, 1.0], DVec3::Z);
+    let left = ("block", [0.0, 10.0, 1.0], DVec3::Z);
+    let near = ("block", [0.0, 0.0, 0.5], DVec3::Y);
+    let far = ("block", [40.0, 20.0, 0.5], DVec3::Y);
+    let hole = ("plate", [25.0, 10.0, 1.0], DVec3::Z);
+    let end = ("disc", [21.0, 0.0, 1.0], DVec3::Z);
+    let start = ("disc", [21.0, 0.0, 0.0], DVec3::Z);
+    // Whether Distance 1 lies on that face: version, drawn clockwise, extruded down, then each edge.
+    let cells = [
+        (OLD, false, false, vec![(front, true), (back, true), (left, true), (near, true), (far, true), (hole, false), (end, true), (start, false)]),
+        (OLD, false, true, vec![(front, false), (back, false), (left, false), (near, false), (far, false), (hole, true), (end, false), (start, true)]),
+        (OLD, true, false, vec![(front, false), (back, false), (left, false), (near, true), (far, true), (hole, true), (end, false), (start, true)]),
+        (OLD, true, true, vec![(front, true), (back, true), (left, true), (near, false), (far, false), (hole, false), (end, true), (start, false)]),
+        ("V2210_X", false, false, vec![(front, true), (end, true)]),
+        ("V2211_CHAMFER_IMPROVEMENTS", false, false, vec![(front, false), (end, false)]),
+        (TODAY, false, false, vec![(front, false), (back, true), (left, true), (near, true), (far, false), (hole, true), (end, false), (start, false)]),
+        (TODAY, false, true, vec![(front, false), (back, true), (left, true), (near, true), (far, false), (hole, true), (end, false), (start, false)]),
+    ];
+    let mut wrong = Vec::new();
+    for (version, clockwise, down, edges) in cells {
+        for ((profile, at, normal), on) in edges {
+            let mut t = T::new();
+            let mut sk = noshape_sketch::Sketch::new();
+            if profile != "disc" {
+                let mut p = [(0.0, 0.0), (40.0, 0.0), (40.0, 20.0), (0.0, 20.0)];
+                if clockwise {
+                    p.reverse();
+                }
+                let p = p.map(|(x, y)| sk.add_point(DVec2::new(x, y) * 1e-3));
+                for i in 0..4 {
+                    sk.add_line_between(p[i], p[(i + 1) % 4]).unwrap();
+                }
+            }
+            if let Some((c, r)) = [("plate", (DVec2::new(20.0, 10.0), 5.0)), ("disc", (DVec2::ZERO, 21.0))].into_iter().find(|x| x.0 == profile).map(|x| x.1) {
+                let c = sk.add_circle(c * 1e-3, r * 1e-3);
+                sk.set_clockwise(c, clockwise);
+            }
+            let s = t.add("sketch", &[("sketchPlane", q(vec![Reference::Plane(DatumPlane::Top)])), ("sketch", ParamValue::Sketch(std::sync::Arc::new(SketchData { sketch: sk, ..Default::default() })))]);
+            let r = t.regen();
+            let regions = &r.display.sketches.iter().find(|x| x.feature == s).unwrap().regions;
+            let region = regions.iter().max_by(|a, b| a.area.total_cmp(&b.area)).unwrap();
+            t.add("extrude", &[("entities", q(vec![Reference::SketchRegion { sketch: s, key: region.key.clone() }])), ("depth", e("10 mm")), ("operationType", en("NEW")), ("oppositeDirection", ParamValue::Bool(down))]);
+            let z = if down { -10.0 } else { 10.0 } * at[2];
+            let r = t.regen();
+            let shape = &r.context.bodies[0].shape;
+            let near_edge = |x: &noshape_kernel::Shape| x.edge_info().is_ok_and(|i| !i.degenerated && {
+                let p = DVec3::new(at[0], at[1], z);
+                (0..=4).any(|k| x.point_at(i.first_param + (i.last_param - i.first_param) * k as f64 / 4.0).is_ok_and(|q| (q * 1e3 - p).length() < 1e-6))
+                    && (at[2] == 0.5) == vertical(&i)
+            });
+            let found = shape.edges().iter().position(near_edge).unwrap_or_else(|| panic!("no edge at {at:?} of the {profile}"));
+            let edge = Reference::Edge((*r.context.bodies[0].edges[found]).clone());
+            let area = |r: &RegenResult| r.context.bodies[0].shape.faces().iter().filter(|f| f.face_plane().ok().flatten().is_some_and(|p| p.normal.dot(normal).abs() > 0.999)).map(|f| f.area().unwrap() * 1e6).sum::<f64>();
+            let before = area(&r);
+            let f = t.add("chamfer", &[("entities", q(vec![edge])), ("chamferType", en("TWO_OFFSETS")), ("width1", e("2 mm")), ("width2", e("1 mm")), ("asVersion", ParamValue::Text(version.into()))]);
+            let lost = before - area(&t.ok(f));
+            let pi = std::f64::consts::PI;
+            let strip = |d: f64| match profile {
+                "disc" => pi * (21.0 * 21.0 - (21.0 - d) * (21.0 - d)),
+                "plate" => pi * ((5.0 + d) * (5.0 + d) - 25.0),
+                _ if at[2] == 0.5 => 10.0 * d,
+                _ if at[0] == 0.0 => 20.0 * d,
+                _ => 40.0 * d,
+            };
+            if (lost - strip(if on { 2.0 } else { 1.0 })).abs() > 1e-6 {
+                wrong.push(format!("{version:?} clockwise {clockwise} down {down} {profile} {at:?}: {lost}"));
+            }
+        }
+    }
+    assert!(wrong.is_empty(), "{wrong:#?}");
 }
 
 /// Chamfer "Two distances": the face Distance 1 is measured on, as Onshape
