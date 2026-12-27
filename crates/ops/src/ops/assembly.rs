@@ -38,7 +38,8 @@ pub fn ops() -> Vec<Op> {
                 doc_field(),
                 asm_field(),
                 opt("source", s(), "Part Studio or Assembly tab (name or id) to insert from (in `document` when given); required but with `part_number`."),
-                opt("part", s(), "A part of that Part Studio (`body:…` id or part name); default: the whole Part Studio as one instance."),
+                opt("part", s(), "A part of that Part Studio (`body:…` id or part name); default: the whole Part Studio."),
+                opt("rigid", json!({ "type": "boolean" }), "The whole Part Studio (no `part`): true (default) as one instance (the dialog's \"Insert entire Part Studio as rigid\"); false each of its parts as an instance of its own, as the dialog does with that off; the reply lists them in `inserted`."),
                 opt("sketch", s(), "A sketch of that Part Studio (feature id or name): the Insert dialog's sketches."),
                 opt("configuration", json!({ "type": ["object", "string"] }), "Configuration of the source: {input id: value}, or the Insert dialog's \"default\" (Reset to default) / \"last_viewed\" (Set to last viewed: the configuration the source shows)."),
                 opt("document", s(), "Another .noshape document to insert from (with `version`)."),
@@ -422,6 +423,7 @@ fn instance_extras(v: &mut Value, i: &noshape_model::assembly::Instance) {
 
 fn insert(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     match (a.opt_str("document")?, a.opt_str("version")?) {
+        (Some(_), _) if a.get("rigid").is_some() => return Err(OpError::param("rigid", "for a Part Studio of this document (no `document`)")),
         (Some(document), _) => return insert_external(ctx, a, document),
         (None, Some(_)) => return Err(OpError::param("document", "required with `version`")),
         (None, None) if a.get("part_number").is_some() => return Err(OpError::param("document", "required with `part_number`")),
@@ -447,6 +449,22 @@ fn insert(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
             let f = ps.feature(sk).filter(|f| f.type_id == "sketch").ok_or_else(|| OpError::param("sketch", "not a sketch"))?;
             let name = f.name.clone();
             commit(od, tab, &format!("Insert : {name}"), &result, |asm| sa::insert_sketch(asm, src, sk, &name, config))?
+        }
+        Some(TabContent::PartStudio(_)) if !a.bool_or("rigid", true)? => {
+            if a.get("part").is_some() {
+                return Err(OpError::param("rigid", "for a whole Part Studio, without `part`"));
+            }
+            use noshape_model::display::BodyKind;
+            let r = od.regenerate(src, Some(&config))?;
+            let parts: Vec<sa::CatalogPart> = r.display.bodies.iter().filter(|b| matches!(b.kind, BodyKind::Solid | BodyKind::Surface)).map(|b| (b.id.clone(), b.name.clone(), b.bounds)).collect();
+            if parts.is_empty() {
+                return Err(OpError::param("source", "that Part Studio has no parts"));
+            }
+            let desc = sa::insert_description(&src_name, parts.last());
+            let ids = commit(od, tab, &desc, &result, |asm| sa::insert_studio_parts(asm, src, &src_name, parts, config))?;
+            let mut v = describe(od, tab)?;
+            v["inserted"] = json!(ids.iter().map(|i| format!("inst:{}", i.0)).collect::<Vec<_>>());
+            return Ok(v.into());
         }
         Some(TabContent::PartStudio(_)) => {
             let part = match a.opt_str("part")? {

@@ -1956,6 +1956,31 @@ fn a_part_cut_apart_follows_the_parts_left_alone_as_live() {
     noshape_kernel::set_rust_boolean(None);
 }
 
+/// The Insert dialog with "Insert entire Part Studio as rigid" off: every part its own instance, a repeat moved as one.
+#[test]
+fn a_whole_part_studio_is_inserted_part_by_part() {
+    let mut ctx = Ctx::new();
+    block_with_hole(&mut ctx, "insert-parts.noshape");
+    let pin = call(&mut ctx, "sketch_create", json!({ "plane": "plane:top" }))["sketch"].as_str().unwrap().to_string();
+    call(&mut ctx, "sketch_draw", json!({ "sketch": pin, "tool": "circle", "points": [[60, 0], [65, 0]] }));
+    let disc = call(&mut ctx, "sketch_get", json!({ "sketch": pin }))["regions"][0]["id"].clone();
+    call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": [disc], "depth": "50 mm", "operationType": "NEW" } }));
+    let insert = |ctx: &mut Ctx, extra: Value| {
+        let mut args = json!({ "source": "Part Studio 1" });
+        args.as_object_mut().unwrap().extend(extra.as_object().unwrap().clone());
+        try_call(ctx, "assembly_insert", args)
+    };
+    let one = insert(&mut ctx, json!({ "rigid": false })).unwrap();
+    assert_eq!(one["inserted"].as_array().unwrap().len(), 2, "{one}");
+    let two = insert(&mut ctx, json!({ "rigid": false })).unwrap();
+    let at: Vec<(&str, &Value)> = two["instances"].as_array().unwrap().iter().map(|i| (i["name"].as_str().unwrap(), &i["translation"])).collect();
+    assert_eq!(at.iter().map(|p| p.0).collect::<Vec<_>>(), ["Part 1 <1>", "Part 2 <1>", "Part 1 <2>", "Part 2 <2>"]);
+    assert!(at[0].1 == at[1].1 && at[2].1 == at[3].1 && at[0].1 != at[2].1, "{at:?}");
+    let whole = insert(&mut ctx, json!({})).unwrap();
+    assert_eq!((whole["name"].as_str(), whole["instances"].as_array().unwrap().len()), (Some("Part Studio 1 <1>"), 5));
+    assert!(insert(&mut ctx, json!({ "rigid": false, "part": "Part 1" })).unwrap_err().message.contains("whole Part Studio"));
+}
+
 /// A block 80 x 40 x 20 with a Ø10 through hole at its center.
 fn block_with_hole(ctx: &mut Ctx, file: &str) {
     let sk = new_sketch(ctx, file, "plane:top");
