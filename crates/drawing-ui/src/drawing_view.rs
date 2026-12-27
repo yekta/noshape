@@ -2601,6 +2601,16 @@ impl DrawingEditor {
 
     /// The pointer over a panel: nothing on the sheet under it stays lit (live drw-hcallout-fit 14: the palette over a
     /// view, no view frame), unless a drag goes on under it.
+    /// A reference row's card goes once its menu has closed and the pointer isn't where the row was right-clicked: the
+    /// layer behind the menu ended the row's hover, so no leave of its own comes (live drw-sheet-ref-change-config).
+    fn drop_left_reference_card(&mut self, window: &Window, cx: &App) {
+        if self.sheets_ref_menu_at.as_ref().is_none_or(|(_, at)| *at == window.mouse_position()) || self.frame_menu.as_ref().is_some_and(|m| crate::os_menu::is_open_menu(m, cx)) {
+            return;
+        }
+        self.sheets_ref_menu_at = None;
+        self.sheets_ref_hover = None;
+    }
+
     pub(crate) fn pointer_off_sheet(&mut self, _: &MouseMoveEvent, _: &mut Window, cx: &mut Context<Self>) {
         if !matches!(self.drag, Drag::None) {
             return;
@@ -2657,6 +2667,7 @@ impl DrawingEditor {
 
 impl Render for DrawingEditor {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        self.drop_left_reference_card(window, cx);
         // Live (dk-950): in dark mode only the shell is dark; the drawing's
         // toolbar, canvas, sheet and panels stay in the light theme.
         // In the new look only the paper stays light, with what is written on it (docs/DESIGN.md).
@@ -2940,6 +2951,11 @@ impl DrawingEditor {
             .bg(noshape_ui::ground_fill(pal.app_bg))
             .key_context("Drawing")
             .track_focus(&self.focus)
+            .on_mouse_move(cx.listener(|this, _: &MouseMoveEvent, _, cx| {
+                if this.sheets_ref_menu_at.is_some() {
+                    cx.notify();
+                }
+            }))
             // Esc closes the dialog whose field had the focus: the canvas
             // takes it back, so shortcuts (d, n, …) work at once (qa5 D5).
             .on_action(cx.listener(|this, _: &Cancel, window, cx| {
