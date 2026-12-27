@@ -42,6 +42,13 @@ docs/DECISIONS.md (read first; it wins over anything here).
   their fixes: red wanted; f6.log, outputs in agents/psui-bom/out on ymini2: full-ps.out, asm-height.out, beh-without.out), then f5real (interference,
   f5.log), f4real (configurations, f4.log). ymini, unit psui-fychain: f2y running (clippy was clean, units and assembly green), then f3y (syncs
   the final tree itself: render, model-data, assembly-ui, app-core, scene, cli, app; f3y.log).
+- **07:57: f2y ended red, two real failures, TO FIX FIRST (the break line's red is the wanted one, without its fix; the rest is green):**
+  1. drawing-ui `a_right_clicked_reference_row_stays_filled_until_escape` (feel.rs 5858): after a click (false, false). Guess, not checked:
+     the test calls `e.cancel` instead of pressing Escape, so the row's menu stays open and the new layer behind menus takes the
+     next click. Check that a real Escape closes the menu AND drops the fill (live drw-sheet-ref-change-config), then press it in the test.
+  2. ops e2e `an_exploded_view_starts_from_where_the_parts_stood` (e2e.rs 8201): "reset: its present place"; cause unknown: print
+     the starts before the move, after it and after the reset. If the op is wrong, fix the op, not the test.
+  Outputs on ymini agents/psui-bom/out/full-{drawing-ui,ops}.out. Then run both crates' tests again (ymini, after f3y, which runs since 07:55).
 - **When f6, f2y and f3y are green:** AGENT_API.md from ymini agents/psui-bom/out into the branch, then queue psui-face3 with land.sh as a unit,
   without asking (by 14:00 for the 17:00 release), one release-note line to the lead, tick the tickets.
 - **Lead:** both Macs until 15:00 UTC, one ticket each; psui-bom's and psui-bom2's tickets move up by themselves.
