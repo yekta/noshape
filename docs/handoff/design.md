@@ -1,38 +1,26 @@
-# design: current state (2026-12-27 17:46 UTC)
+# design: current state (2026-12-27 18:05 UTC)
 
 Rewritten 12-27; the history is in git (this file at `8d0499ae99`). Briefs: `/root/lead-scratch/design/prompt-common.txt`, `prompt-design.txt`; the plan is docs/DESIGN.md.
 I own `crates/theme`, `crates/ui`, `crates/gallery`, the guard, app-core's widgets, the screens' migration. look owns icons, view cube, the 3D view's look, empty pages, `preferences-ui` (I have it for the typed-in values), `ui/src/page.rs`, analysis panels, section, Isolate, title bar.
 
-## 12-27 17:46 (read first; wins over everything below)
-Tip `d83130752a` (local; spark and ymini synced, vibe2 NOT: do it by hand). Syntax, guard, dups green; not compiled, no theme/ui tests, no pictures.
-- `65bab9b4fa` MBD icon: reviewer's shapes, slab dark, arrow pale (reads at 16 in light); sheet `next-13/icon-mbd-status.png` goes to the reviewer.
-- `d83130752a`: `side_tabs`, `side_note` (pane.rs): Configurations' tabs and note, Named positions' note, table text (12, title left) 8 from both
-  edges; merge dialog's bands 8 in (`side_line`); Revision history's Close was 16 further in than the buttons over it.
-- `nv1` (27 scenes) all seen small, crops: `n13/pick.py <folder>` lists the steps that show something, `n13/lk.sh` makes the crops.
-  Good at 200 %, in next-13: release-candidate, workspace-protection, insert-search. Seen small only, crop before sending: Export Drawing
-  (drw-export-format-dxf/04), image menu (drw-image-properties/07), linked part's menu (ver-linked-change-to-version/03), view menu, System check.
-- Still to fix from nv1: material library page has no card (white to the window's edge, rail merged; its name 3 px from the table's line;
-  app/material_library_view.rs); Make transparent's slider knob hangs out of the text column at 0 (isolate_ui.rs); Edge condition's None text 6 not
-  12 and ticks 6 right of the dropdowns; Cell dialog's font text 6; Configuration visibility: label cut "Configurati..." with room beside it, its x
-  has a fill, other modals' has none; FeatureScript notices: funnel outside the field; other `pane_head` bars over tables that start at 8 (custom
-  tables, config_panel.rs 687, 2595, 3342). Release management's first line lower than Numbering schemes' (lead: mine now, preferences-ui).
-- Lead: batches of ten good ones; nothing more on vibe2 than the one ticket; `803175ca` in the land queue's first batch; look's is `62110501`, mine after.
-
-## 12-27 17:28 (older)
-Tip of `agent/design-typed` (worktree `design-next`): `ee85388245`, local only; spark, ymini, vibe2 copies synced. Syntax, guard, theme tests green;
-no compile, clippy, box tests or Classic comparison of it yet.
-- `6416739093` (lead's two points): Exploded views' rows 8 px inside the card (`pane_list` = `shell.list-side`); `flat/mbd-status.svg` was the same
-  drawing as `inspection-table`, now its own; Part Studio's Inspection table button takes `inspection-table` in New. look asked for the second review
-  (note-design-to-look.txt; sheet `next-13/icon-mbd-status.png`): not for the user before that.
-- `ee85388245`: Versions' rows 8 px too (`side_line`), Customize's and Notifications' texts at the card's 12 (`card_side_room`, `bar_text_room`).
-- `r-drawing` looked at, good. `own-*` scenes (`nvown`) looked at: company, numbering, release settings, branch filter good. `own-references` opens
-  nothing (the button isn't "Reference manager" at that place: take ver-linked-* for it). Tell look: Release management's first line stands lower
-  under its card's top than Numbering schemes'.
-**Running**: spark app build (`nxapp.log`, waits for its turn since 17:03; nothing compiled by 17:25, so it takes the tip); then unit `design-nx15`
-(`nx15chain.log`, `nx15b.sh`): the dialogs again plus f-explode-bar, r-drawing, r-part, drw-drawing-properties-panel into `nx15`. Unit `design-un2`
-(`unchain.log`): the unseen screens with the app of 16:50 into `nv1..nv3` (FETCHED per part), displays :594/:595. `803175ca` is being checked on
-vibe2 (batch 1227-170800). `design-ty6-linux`, `design-ty6-mac`, `design-cnrun` wait for their slots.
-**Next**: `803175ca`'s result; look at `nv1`; when `nx15` is there measure (dialog top 192 as the panel, gaps 16 real px), replace in `next-13/`; Interference by hand.
+## 12-27 18:05 (read first; wins over everything below)
+Tip `5bdad19d84` (local; spark, ymini, ymini2 synced; vibe2 not, and no tickets there). Syntax, guard, dups green. `d83130752a` compiled on spark
+(app of 18:01); the two commits after it are not compiled yet.
+- MBD icon: reviewed, the user has seen it, done.
+- `0dcc57b07f`: nv1's faults: material library on a card (`file_sheet`), title over its columns; `knob_track` (slider knob never past the texts);
+  Edge condition (`choice_word`, ticks under the dropdowns); Cell's font at 12; visibility conditions' label and plain close sign; config panel's three
+  other table bars `table_title`; Release management's first line (release_prefs.rs) up to Numbering schemes'. `5bdad19d84`: Export Drawing's gap.
+  Notices' funnel stays outside its field: it is a button with a menu, as in Configurations.
+- Tests: units `design-ty6-mac` (ymini) and `design-ty6-mac2` (ymini2, second half + theme) wait for their Mac slot; logs `ty6-mac.log`,
+  `ty6-mac2.log`. The 40 minutes start after the slot is won there. On vibe2 they count the wait: that is why the linux half died at 17:49.
+- `design-nx15` plays the dialogs; `design-nxagain` then builds the tip on spark (`nxapp.log`).
+- To retake with that app: doc-plus-create-material-library/02, chk21-transparent/04, drw-edge-condition/03, drw-custom-table-cell/13,
+  config-input-menu-visibility-conditions/02-04, asm-named-position-apply/05, ver-merge-both-edited-dialog/05, rel-revision-history/13,
+  own-release-settings, own-customize, own-notifications, drw-export-format-dxf/04, f-explode-bar, list-versions.
+- In next-13, seen at 200 %, new: drawing-view-menu, linked-part-menu, part-menu, system-check, document-notes, custom-feature. Four more make ten.
+- `nv2` (27) and `nv3` (27) fetched, not judged. nv2's sheets are made: `pk/s1.png`..`pk/s7.png` (s1 seen: nothing wrong, but its first three steps show
+  the closed dialog: take analysis-deviation-options/03, asm-insert-standard-content-tab/03, asm-replicate-match-features/03). Steps: `pk/nv2-*.txt`.
+- `803175ca` in the land queue's tests; look's `62110501` after it, mine after look's.
 
 ## 12-27 15:40 (older)
 - `design-next` = branch `agent/design-typed`, tip `ff1a0592c5`, on look's `agent/look-fields` (`d73bbeaafc`, not on main; look sends the sha it
