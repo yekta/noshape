@@ -5,7 +5,7 @@
 use super::{AfterTriadDrag, AsmPickTarget, AssemblyView, OverlayPick, PickKind, SidePanel};
 use crate::doc_model::DocModel;
 use crate::gpu::Gpu;
-use glam::DVec2;
+use glam::{DVec2, DVec3};
 use gpui_kit::{AnyWindowHandle, AppContext as _, Bounds, Entity, Modifiers, MouseButton, Point, TestAppContext, WindowBounds, WindowOptions, px, size};
 use noshape_model::assembly::InstanceId;
 use noshape_ops::{Ctx, registry};
@@ -2550,6 +2550,45 @@ fn an_inserted_instance_follows_the_pointer_and_a_click_drops_it(cx: &mut TestAp
     move_to(cx, window, &view, a);
     let after = centre(cx);
     assert!((after - dropped).length() < 1e-6, "it stays when the pointer moves on: {after:?}");
+}
+
+/// Live hm1226-asm-bomrows4 s15-s24: a Part Studio inserted a second time and dropped with a click keeps its parts as in
+/// the studio, their box's centre at the pointer; a third copy likewise.
+#[gpui::test]
+fn a_studio_inserted_again_is_dropped_as_one(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    let path = document(cx, "insert-studio-again", |ctx| {
+        call(ctx, "assembly_insert", json!({ "source": "Part Studio 1", "part": "Part 1" }));
+        call(ctx, "assembly_insert", json!({ "source": "Part Studio 1", "part": "Part 2" }));
+    });
+    let (window, view) = open_from_top(cx, &path, 2);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.toggle_insert(w, cx))).unwrap();
+    wait_until(cx, window, &view, |v, _| v.catalog.studios.iter().any(|s| s.name == "Part Studio 1" && s.parts.len() == 2));
+    for (at, copy) in [(DVec2::new(150.0, 100.0), 2), (DVec2::new(110.0, 180.0), 3)] {
+        cx.update(|cx| view.update(cx, |v, cx| {
+            let studio = v.catalog.studios.iter().find(|s| s.name == "Part Studio 1").unwrap().clone();
+            v.insert_studio_parts(studio, cx);
+        }));
+        let ids = cx.update(|cx| view.read(cx).placing.clone()).expect("on the pointer");
+        assert_eq!(ids.len(), 2, "both parts, copy {copy}");
+        let centre = |v: &AssemblyView, cx: &gpui_kit::App| {
+            let boxes = ids.iter().filter_map(|id| v.result.instance_bounds(*id)).reduce(|(a, b), (lo, hi)| (a.min(lo), b.max(hi)));
+            boxes.and_then(|(lo, hi)| v.viewport.read(cx).project((lo + hi) * 0.5))
+        };
+        wait_until(cx, window, &view, |v, _| ids.iter().all(|id| v.result.instance_bounds(*id).is_some()));
+        move_to(cx, window, &view, at);
+        wait_until(cx, window, &view, |v, cx| centre(v, cx).is_some_and(|c| (c - at).length() < 1.0));
+        let w = at_window(cx, &view, at);
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(w, Modifiers::default());
+        wait_until(cx, window, &view, |v, _| v.placing.is_none());
+        settle(cx, window, &view);
+        cx.update(|cx| {
+            let v = view.read(cx);
+            let places: Vec<DVec3> = ids.iter().map(|id| v.result.solved.placement(*id).unwrap().translation.into()).collect();
+            assert!((places[0] - places[1]).length() < 1e-9, "copy {copy}: one place for both parts, {places:?}");
+            assert!(places[0].length() > 1e-3, "copy {copy}: at the pointer, {places:?}");
+        });
+    }
 }
 
 /// Interaction-feel "Short press": a press and release on a free part without moving is a click; it takes the face

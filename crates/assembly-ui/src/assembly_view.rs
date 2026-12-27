@@ -2393,11 +2393,14 @@ impl AssemblyView {
         if self.insert_rigid {
             self.insert_and_place(s.tab, None, cx);
         } else {
-            let mut ids = Vec::new();
-            for part in s.parts {
-                ids.extend(self.insert_part(s.tab, Some(part), cx));
+            if s.parts.is_empty() {
+                return;
             }
-            self.start_placing(ids, cx);
+            let config = self.ui.insert_config.get(&s.tab).cloned().unwrap_or_default();
+            let parts: Vec<_> = s.parts.into_iter().map(|(b, n, bb, _)| (b, n, bb)).collect();
+            let desc = noshape_ops::assembly::insert_description(&s.name, parts.last());
+            let ids = self.edit_insert(&desc, cx, |a| noshape_ops::assembly::insert_studio_parts(a, s.tab, &s.name, parts, config));
+            self.start_placing(ids.unwrap_or_default(), cx);
         }
     }
 

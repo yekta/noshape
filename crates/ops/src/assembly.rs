@@ -70,6 +70,21 @@ pub fn insert_part(a: &mut Assembly, studio: TabId, studio_name: &str, part: Opt
     id
 }
 
+/// Insert dialog › every part of a Part Studio, as in the studio: they move as one, a repeat's offset the same for all
+/// (live hm1226-asm-bomrows4 s15-s24: the second copy dropped with a click, both parts at one place).
+pub fn insert_studio_parts(a: &mut Assembly, studio: TabId, studio_name: &str, parts: Vec<CatalogPart>, config: ConfigValues) -> Vec<InstanceId> {
+    let bounds = parts.iter().filter_map(|p| p.2).reduce(|(lo, hi), (l, h)| (lo.min(l), hi.max(h)));
+    let earlier = |b: &BodyId| a.instances.iter().filter(|i| matches!(&i.source, InstanceSource::Part { studio: s, body, config: c } if *s == studio && body == b && *c == config)).count();
+    let copies = parts.iter().map(|p| earlier(&p.0)).max().unwrap_or(0) as f64;
+    let step = bounds.map(|(lo, hi)| (hi - lo) / 8.0).unwrap_or(glam::DVec3::new(0.05 / 8.0, 0.0, 0.0));
+    let placement = Placement { translation: (step * copies).into(), rotation: [0.0, 0.0, 0.0, 1.0] };
+    let ids: Vec<InstanceId> = parts.into_iter().map(|p| insert_part(a, studio, studio_name, Some(p), config.clone())).collect();
+    for i in a.instances.iter_mut().filter(|i| ids.contains(&i.id)) {
+        i.placement = placement;
+    }
+    ids
+}
+
 /// Instance menu "Select instances with same configuration" (`same_part`
 /// false: any part of the same Part Studio in the same configuration) and
 /// "… with same part and same configuration" (live qa5 CA2).
@@ -922,6 +937,24 @@ mod tests {
         let ids = vec![insert_part(&mut b, studio, "Part Studio 1", Some(part(0, 0.04)), ConfigValues::default()), insert_part(&mut b, studio, "Part Studio 1", Some(part(1, 0.02)), ConfigValues::default())];
         assert!(inserted_into_empty(&b, &ids));
         assert!(ids.iter().all(|id| b.instance(*id).unwrap().placement == Placement::default()));
+    }
+
+    #[test]
+    fn a_studio_inserted_twice_keeps_its_parts_together() {
+        let mut a = Assembly::default();
+        let parts = || vec![part(0, 0.04), part(1, 0.02)];
+        let at = |a: &Assembly, ids: &[InstanceId]| ids.iter().map(|id| a.instance(*id).unwrap().placement).collect::<Vec<_>>();
+        let first = insert_studio_parts(&mut a, TabId(7), "Part Studio 1", parts(), ConfigValues::default());
+        assert_eq!(at(&a, &first), vec![Placement::default(); 2]);
+        let second = insert_studio_parts(&mut a, TabId(7), "Part Studio 1", parts(), ConfigValues::default());
+        let placed = at(&a, &second);
+        assert_eq!(placed[0], placed[1], "one place for both");
+        assert!((DVec3::from(placed[0].translation) - DVec3::new(0.005, 0.00125, 0.00125)).length() < 1e-12, "{placed:?}");
+        // With only one of them there already as well.
+        insert_part(&mut a, TabId(7), "Part Studio 1", Some(part(1, 0.02)), ConfigValues::default());
+        let third = insert_studio_parts(&mut a, TabId(7), "Part Studio 1", parts(), ConfigValues::default());
+        let placed = at(&a, &third);
+        assert_eq!(placed[0], placed[1], "one place for both");
     }
 
     /// qa5 A13: the relation dialog's defaults and Mate(s) entries as live.
