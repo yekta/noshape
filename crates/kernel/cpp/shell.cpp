@@ -15398,10 +15398,12 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
         // (A fuse short only of a piece of a slab is kept unless the one two at a time is whole: on qa's
         // bop-pairs-gpf-5267's Shell 4 the one fuse was flagged and the 17 slabs two at a time came back as one, its
         // Shell failed.)
-        const bool better = tree && (one_broken || (!broken(tr_out) && !uncovers_a_slab(tr_out)));
+        // (Smaller than its biggest slab, it isn't their union: a made-up neck's outward Shell was left with two slivers.)
+        const bool sound  = tree && solid_count(tr_out) > 0 && volume_of(tr_out) >= biggest * (1 - 1e-6);
+        const bool better = sound && (one_broken || (!broken(tr_out) && !uncovers_a_slab(tr_out)));
         if (dbg)
           std::fprintf(stderr, "slabs: the fuse came back empty, too small or without (a piece of) a slab; two at a time: %s%s\n",
-                       tree ? "done" : "failed", better ? "" : one_broken ? "" : " (not whole: the one fuse kept)");
+                       !tree ? "failed" : sound ? "done" : "smaller than its biggest slab", better ? "" : one_broken ? "" : " (not whole: the one fuse kept)");
         if (better)
         {
           fu_out    = tr_out;
