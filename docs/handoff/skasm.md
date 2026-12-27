@@ -1,16 +1,17 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-27 20:53 UTC. Read docs/DECISIONS.md first; history (all states until 12-26 16:44) is in docs/handoff/archive/skasm.md.
+Updated 2026-12-27 20:55 UTC. Read docs/DECISIONS.md first; history (all states until 12-26 16:44) is in docs/handoff/archive/skasm.md.
 
 ## Newest (12-27 20:55, wins over what stands below)
 - **Piece names (SPLIT-PIECE-NAME-COLOUR): green, QUEUED since 19:54** as 1a35da94e6 (= 4f07063e25 rebased), third behind psui-bom and 776dfea9 in
   vibe2 ~/land/pending; no run needed. The `skasm-next` in ~/land/failed is an old one (08:26). After landing: sha to the lead, a line to qa, tick.
-- **Midpoint and arcs: agent/skasm-all2 0734604a75 (skasm-perp), queue only if every run below is green by 21:45-22:00; else the next release (lead).**
+- **Midpoint and arcs: agent/skasm-all2 a769d64f39 (skasm-perp), queue only if every run below is green by 21:45-22:00; else the next release (lead).**
   - ymini2 24862 and ymini 42439 (tree c0bd59e53c and before) were green but for sk28 step 24, in all four waking variants. Cause: the box round a
     line's middle sat half a pixel off. Exact offsets from live's coordinates (/root/tmp/skasm/fit2.py, origin px (1082, 519.5)): 8 px left snaps, 8.62
-    left with 7.42 below doesn't; 7 below snaps, 7.25 doesn't; 7.75 above snaps, 8.75 doesn't. Now the square a pointer lights points in (0734604a75).
+    left with 7.42 below doesn't; 7 below snaps, 7.25 doesn't; 7.75 above snaps, 8.75 doesn't. Now the square a pointer lights points in (a769d64f39).
     The SKV variants and the Origin exception are gone, no recording needs them.
-  - **THREE runs, started by units here, no hand needed.** Commit under test: 0734604a75.
+  - **THREE runs, started by units here, no hand needed.** Commit under test: a769d64f39 (checked by checksum on both Macs; NOT 0734604a75, which still holds the Origin
+    exception in sketch_mode.rs). pmain's player was built before ui8 synced its sources over the same folder: it is real main.
     1. ymini2 pmain: REAL main (be1dd4a4e9 + the player fix), 3,709 takes; built 20:51, playing. mid5/pmain.txt, skasm-keep/pmain/run.txt.
     2. ymini 1798404591.91613 (sa8): named takes, 3,715 takes, solver + scene tests, clippy; about 26 min. mid5/sa8.txt, skasm-keep/sa8/run.txt.
     3. ymini2 1798404702.66699 (ui8): the whole UI crate, about 15 min, behind psui's 63725. mid5/ui8.txt, skasm-keep/ui8/ui.log.
@@ -23,7 +24,7 @@ Updated 2026-12-27 20:53 UTC. Read docs/DECISIONS.md first; history (all states 
     did. Fixed in c0bd59e53c; my version now gives live's PERPENDICULAR; main's side comes from pmain. Step 37 is a difference of its own, before and after (SKETCH-TRIM-CLICK-BY-TILE).
   - **Arcs:** live2's rule is in: the left end stays unless the right one lies more than 21.1 degrees lower; one above the other: the lower stays. All 64 drags fit.
   - 937c17ee15: a constraint's tile is hit up to 24 px right of its left edge (hm1227-sk-dimtile s96); play t1 and t2 in the app after it.
-- **agent/skasm-stack-d is now 97b9d57550** (branch only: skasm-next stands detached on 0734604a75 for sa8, check it out again after; untested): the 4 FS-SPLIT-CREATED-BY commits + a click on the Explode step dialog beside its
+- **agent/skasm-stack-d is now 97b9d57550** (branch only: checked out in skasm-next again; read through 12-27, untested): the 4 FS-SPLIT-CREATED-BY commits + a click on the Explode step dialog beside its
   fields takes the keyboard off them (ex135-two-instances s16: live's click at (456, 308) hits the dialog, not the part). After uia run
   /root/tmp/skasm/stackd-host.tmp.sh on ymini (copy it into skasm-next, rb.sh from there): model crates, slow set, assembly-ui, clippy, then
   asm-scissor-lift's opening with a release CLI already there (SPEED-ASM-OPEN: the old samples are from before 6939ddf9cf). Land after the piece names.
@@ -35,6 +36,9 @@ Updated 2026-12-27 20:53 UTC. Read docs/DECISIONS.md first; history (all states 
 - **The drawing step (drw431-dim-frame-edge s10): handed over 20:33** (relay live2-c153-0750.md). Live lists the frame line's 7.740 only after Escape, ours once
   placed; both retakes left out the placing click. live2 is asked for a new take; a fault would be psui's.
 - Clean-up: spark's skasm-next copy is gone (44 GB). ymini2 agents/skasm-perp (33 GB target) and skasm-keep/{sa6,sa7,pmain,pn} go once the runs above are read.
+- FS-DEFAULT-PLANES-ARE-SHEETS: looked at 12-27, left: live moves and deletes the default planes and the Origin for every later feature too, so it
+  reaches display, sketch planes and measure; what live's view shows of a deleted plane is not recorded.
+- SKETCH-SECOND-LENGTH-AFTER-ENTER: live2 asked for a second take (relay file, 20:58).
 - c2-cov2-sm-hem-jog and c2-sm-loft-basic: studied before, rare, optional. Every other open P1 has another owner.
 - Spark's judn is DONE. Without a result at the 540 s limit: hm1218-vperp--t2, -vperp2 t1 and t2, hm1224-edgecoin t1 and t2 (cut them or give them longer);
   em2-mini, em2-rev never ran (judn.sh needs -e, not -x).
