@@ -2,26 +2,31 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, rust_boolean.cpp, boolean.cpp's unify), the Shell builder (shell.cpp,
 shell_sheets.cpp, shell_smooth.cpp), Thicken, the speed of Booleans, Shell and Split. Rulings: docs/DECISIONS.md.
-History, and the long state up to 12-27 18:18: docs/handoff/archive/bool.md (grep it by ticket name). Updated 12-27 23:12 UTC.
+History, and the long state up to 12-27 18:18: docs/handoff/archive/bool.md (grep it by ticket name). Updated 12-27 23:50 UTC.
 Paths c2/… are in /root/bool-scratch; bool-keep on the Macs is ~/noshape-host/bool-keep; g1225 is vibe2 ~/tmp/bool/g1225.
 
-## RESUME HERE (12-27 23:12 UTC)
+## RESUME HERE (12-27 23:50 UTC)
 0. FIRST: THE GATE OF CORE'S SPEED FIX (0.4.119's cut waits for it). FINAL COMMIT **fcd512dd8f** (fcd512dd8fcbe519e671d7175312c017313171c0,
-   origin/parked/core-foot-cheap; only blend_section.rs and its test differ from 7915d0c8ed). core's tests all green (22:53).
-   VERDICT TO CORE AND THE LEAD, both directly, BY 03:30; anything worse at once.
-   - BUILT 23:09, checked: vibe2 g1225/trim/cli-fix, sha1 a655b5f7; main is trim/cli-base (f3a10e43c0), sha1 f8a6a480. qa and core have both.
-   - ORDER IN VIBE2'S SLOT: main's Fillet picks (group.sh base 2, since 23:10; unit bool-trimbase, trim/base.out "BASE END"), then qa's one
-     timing ticket (at most 40 min), then the fix side by itself: unit bool-trimfix5, trim/fix.out "GO", "group 1 rc", "group 2 rc",
-     "dock rc", "times rc", "FIX END". Expected from about 00:15 to about 02:00.
-   - WHEN THE FIX SIDE STARTS, TELL THE LEAD ("fix side started"): it stops new landing checks. Not through by 02:15: tell the lead AND qa
-     then. WHEN ITS LAST PART IS THROUGH, TELL QA: its bodies comparison (dock, AppleWatchDock, 40 min) is due by 03:30 too.
-   - AFTER "FIX END" by itself, unit bool-pkafter2 (c2/gate/pk4/after.sh): trim/redo.sh (every pick that hung, crashed, was ended from outside
-     or changed its status, alone, main then fix, by processor time: vibe2 trim/redo-shell.out, redo-fillet.out; trim/redo.log "REDO END"),
-     then the springs (pk4/re.out "RE END"), then the 202's rest (pk4/late.out "LATE END"). JUDGE WORSE PICKS BY redo-*.out.
-   - MAIN'S SHELL PICKS ARE IN (trim/kept-shell-1/2.json, 80 documents each, reader look.py): 12 HANG, one ended by -15, no crash. The picks
-     were paused 22:59:52-23:01:00, 23:02:44-52, 23:05:25-23:09:08 for memory (a pause can make a false HANG): redo.sh takes them all.
-   - MEMORY: unit bool-trimhold2 (trim/hold2.sh, trim/hold.out) pauses the gate's picks under 4 GB and while cli-fix links. The link was
-     ended twice by earlyoom (needs 5.5 GB); trim/linkw.sh waits for 10.5 GB, trim/link.sh links again without touching the sources.
+   origin/parked/core-foot-cheap). core's tests are green; qa's timing PASSED (dock, AppleWatchDock, groove, pulley, valve). Left: this gate
+   and qa's bodies comparison. VERDICT BY 03:30: green -> tell core (it lands then) AND the lead.
+   - FIX SIDE RUNS SINCE 23:25 (unit bool-trimfix5, trim/fix.out: "group 1 rc" = Shell picks, "group 2 rc" = Fillet picks + bounds, "dock rc",
+     "times rc", "FIX END"). Programs: vibe2 g1225/trim/cli-fix (sha1 a655b5f7), cli-base = main f3a10e43c0 (sha1 f8a6a480).
+   - MESSAGES DUE: the gate's own parts through ("times rc") -> tell the LEAD (it starts the landing checks again; they are stopped since
+     23:26) and QA (its bodies comparison, 40 min, is due by 03:30). Not through by 02:15 -> tell both then. A pick really WORSE -> the lead
+     at once: the pick, both results, the volumes. A pause of the picks over 5 minutes -> the lead.
+   - WORSE PICKS: unit bool-trimwatch (trim/watch.py) repeats each new HANG alone on both programs by processor time once 7 GB are free
+     (trim/repeat.out) and writes only real ones to trim/worse.out; judged ones by hand: trim/judged.txt. NONE is really worse so far:
+     screws (0.0003 -0.0324 -4.1122) out 1 mm was a pause (alone: same Error, 9.5 / 9.4 s). WAITING FOR THEIR REPEAT: valve-config
+     (-0.1422 47.1775 4.1817) out and (0.5229 46.5852 3.7403) in, chamfer-hang-pre (60 20 11.5) out, all 1 or 2 mm, Error -> HANG.
+     HANG on main but Ok with the fix: loftmir-loft (8 10 20) in, motor-mount-jack (-11.7571 0 25) in: no gain until main's are repeated and
+     the new bodies checked by points.
+   - MEMORY: unit bool-trimhold3 (vibe2 trim/hold2.sh, trim/hold.out) pauses the picks under 4 GB, on again above 7 or after 10 minutes.
+     Paused 23:18:57-23:19:12 (main's), 23:39:27-23:40:44, 23:43:26-23:45:47, and since 23:47:00. A pause over 2 minutes makes false HANGs.
+     Two landing batches were still running out on vibe2.
+   - AFTER "FIX END" by itself, unit bool-pkafter2 (c2/gate/pk4/after.sh): trim/redo.sh (every pick that hung, crashed or changed its status,
+     alone, main then fix: vibe2 trim/redo-shell.out, redo-fillet.out; trim/redo.log "REDO END"), then the springs (pk4/re.out "RE END"),
+     then the 202's rest (pk4/late.out "LATE END"). JUDGE WORSE PICKS BY redo-*.out. The lead wants the springs and the rest to run
+     alongside the landing checks.
    - COMPARE WITH f3a10e43c0. The run also covers 3c75834c46, 7e07346bb6, the rest of core's fillet work (on main as f14683a1) and skasm's
      chamfer and sheet metal changes. A difference: say which it comes from.
    - VERDICT MUST GIVE: 403 and 405 for 0.4.118, main and the fix, and every other feature over 0.1 s slower. The dock part measures 0.4.118 too.
@@ -62,13 +67,16 @@ Paths c2/… are in /root/bool-scratch; bool-keep on the Macs is ~/noshape-host/
      4,078.387. The same on main, holds nothing. The TOP removed inwards is 1,547.1023 (1 mm) and 2,807.4767 (2 mm),
      11 faces; 1,185.1608 and 2,220.5731 are the FLAT SIDE. No test or table of mine uses those two.
      Data: live/bool/shell-smooth-rim-1227/lofttop-t*.json, loftout-t*.json.
-4b. SEALED HOLLOWS (lead's ruling 23:1x, on main): a Shell also hollows what its opening can't reach, as live. SHELL-SEALED-HOLLOW:
-   two boxes joined by a thin square bar, 2 mm: Ok with the lower box solid (6,006; live 4,470). An old fault (0.4.116 to main alike).
-   FIXED: parked/bool-seal 76f6a12688 (by_offset took the first solid only; test a_block_behind_a_thin_bar_is_hollowed_too; 101 Shell tests
-   green on ymini, 34 slow ones not run; worktree bool-coreg). ITS OWN GATE AFTER 0.4.120; list every document whose volume changes, by name.
-   OPEN: the round one with filleted feet fails at 2 mm (live 3,515.3773; sheets: "a closed face's fold not along it"); by_sheets drops
-   sealed-off cells where faces fold (shell_sheets.cpp ~5150), against the ruling: look at that for the round hole's two screws too.
-   Slivers like the hose's 74 mm3 stay an open P3. Tool: c2/seal/seal.py <cli> <scratch file>.
+4b. SEALED HOLLOWS (lead's ruling 23:11): a Shell also hollows what its opening can't reach, as live. parked/bool-seal = f3e91f1996 (worktree
+   bool-coreg, branch bool-seal, 4 commits on 68ab92aeae). ITS OWN GATE AFTER v0.4.120, listing by name every document whose volume changes.
+   - All three of live's bodies right: 4470, 3510.7298, and the one with filleted feet 3515.3773. by_offset takes every solid; in the sheets a
+     sealed cell with room (a point 1.25 walls deep) stays a hollow, a foot fillet of a bar too thin to hollow bounds none, the two halves of a
+     closed face no longer share a surface (a plain cylinder's sheet lost its cuts, an old fault), each hollow is a solid of its own.
+   - 102 Shell tests green on ymini (c2/seal/mac3.out); the 34 T2 ones not run. TICKETS' row still says the filleted one fails: change it.
+   - Against main over 211 recorded + 728 made-up Shells: unit bool-sealcmp, c2/seal/cmp.out "CMP END"; read with c2/seal/diff.py
+     <res.tsv> (/root/tmp/bool/seal/res.tsv, c2/seal/hm/res.tsv). After 103: 3 differ, one to look at (1b21da33: 23 -> 4 s, same volume, 49 -> 50 faces,
+     132 -> 127 edges); one refusal 0.9 -> 1.6 s; one refusal at 45 s now over the 45 s limit.
+   - LOOP WITHOUT A MAC: in c2/slit `bash build.sh <worktree> ws` (65 s, compiled on spark), then `bash c2/seal/run.sh [B C D E F]`.
 5. P1 INTERFERENCE-ERROR-SAYS-NONE. FIRST STEP, TO BE QUEUED BY 02:00: branch bool-doubt = parked/bool-doubt **2ec6b317e3** (worktree
    bool-coreg). An empty common with OCCT's acquired-self-intersection warning gets the path "occt_doubtful"; common_sure makes it an
    error, only Interference calls that. 1a62ab7d43 was WRONG (asked the builder after b.reset(): signal 11 in OCCT commons, and the
