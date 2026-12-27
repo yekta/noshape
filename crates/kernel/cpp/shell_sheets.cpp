@@ -61,6 +61,7 @@
 #include <Poly_Triangulation.hxx>
 #include <BRepTopAdaptor_FClass2d.hxx>
 #include <BRep_Builder.hxx>
+#include <Geom_ConicalSurface.hxx>
 #include <BRep_Tool.hxx>
 #include <ElSLib.hxx>
 #include <GProp_GProps.hxx>
@@ -124,6 +125,53 @@ struct Sheet
   // (Half of a closed face's: the surface both halves lie on.)
   occ::handle<Geom_Surface> round = {};
 };
+
+// OCCT's own, which offsets a cone in a left-handed frame (a mirrored part's) to the wrong side.
+occ::handle<Geom_Surface> offset_of(const occ::handle<Geom_Surface>& on, const double by, BRepOffset_Status& st)
+{
+  const auto cone = occ::down_cast<Geom_ConicalSurface>(on);
+  return BRepOffset::Surface(on, !cone.IsNull() && !cone->Position().Direct() ? -by : by, st);
+}
+
+// A sheet on a surface closed round on itself where another sheet's edge lies too, on a copy of its own: the fuse takes
+// that edge as it runs there, a whole turn off this sheet, and its pieces come out turned.
+void own_surfaces(std::vector<Sheet>& sheets)
+{
+  ShapeIMap edges;
+  for (const Sheet& s : sheets)
+    TopExp::MapShapes(s.face, TopAbs_EDGE, edges);
+  for (Sheet& s : sheets)
+  {
+    TopLoc_Location                 at;
+    const occ::handle<Geom_Surface> on = BRep_Tool::Surface(s.face, at);
+    if (on.IsNull() || (!on->IsUPeriodic() && !on->IsVPeriodic()))
+      continue;
+    ShapeIMap mine;
+    TopExp::MapShapes(s.face, TopAbs_EDGE, mine);
+    bool   shared = false;
+    double a, b;
+    for (int i = 1; i <= edges.Extent() && !shared; ++i)
+      shared = !mine.Contains(edges(i)) && !BRep_Tool::CurveOnSurface(TopoDS::Edge(edges(i)), on, at, a, b).IsNull();
+    if (!shared)
+      continue;
+    const occ::handle<Geom_Surface> own = occ::down_cast<Geom_Surface>(on->Copy());
+    const BRep_Builder              bld;
+    TopoDS_Face                     f;
+    bld.MakeFace(f, own, at, BRep_Tool::Tolerance(s.face));
+    for (int i = 1; i <= mine.Extent(); ++i)
+    {
+      const TopoDS_Edge               e  = TopoDS::Edge(mine(i).Oriented(TopAbs_FORWARD));
+      const occ::handle<Geom2d_Curve> c1 = BRep_Tool::CurveOnSurface(e, on, at, a, b);
+      if (BRep_Tool::IsClosed(e, on, at))
+        bld.UpdateEdge(e, c1, BRep_Tool::CurveOnSurface(TopoDS::Edge(e.Reversed()), on, at, a, b), own, at, BRep_Tool::Tolerance(e));
+      else
+        bld.UpdateEdge(e, c1, own, at, BRep_Tool::Tolerance(e));
+    }
+    for (TopoDS_Iterator w(s.face.Oriented(TopAbs_FORWARD)); w.More(); w.Next())
+      bld.Add(f, w.Value());
+    s.face = TopoDS::Face(f.Oriented(s.face.Orientation()));
+  }
+}
 
 double volume_of(const TopoDS_Shape& s)
 {
@@ -328,7 +376,7 @@ bool kept_of(const TopoDS_Face& f, double t, double run, Kept& k, std::string& w
   }
   BRepOffset_Status st;
   k.base = g, k.d = d;
-  k.off = BRepOffset::Surface(g, d, st);
+  k.off = offset_of(g, d, st);
   if (k.off.IsNull() || st == BRepOffset_Degenerated)
     return why = "a face's offset degenerate", false;
   return true;
@@ -1460,7 +1508,7 @@ bool open_at(Kept& K, int c, double at, std::string& why)
   K.opened = c, K.from = at, K.period = period, K.first = K.own[2 * c], K.closed[c] = false;
   K.own[2 * c] = K.box[2 * c] = B[2 * c], K.own[2 * c + 1] = K.box[2 * c + 1] = B[2 * c + 1];
   BRepOffset_Status st;
-  K.base = g, K.off = BRepOffset::Surface(g, K.d, st);
+  K.base = g, K.off = offset_of(g, K.d, st);
   return !K.off.IsNull() || (why = "a face's offset degenerate", false);
 }
 
@@ -4808,6 +4856,7 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
   lap("made");
   tried.settled = !plain;
   NCollection_List<TopoDS_Shape> args;
+  own_surfaces(sheets);
   for (const Sheet& s : sheets)
     args.Append(s.face);
   // The sheets cut by one another: each one's pieces make up all of it, or a cavity's side would be open (the fuse drops
@@ -5296,6 +5345,21 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
           break;
         }
   }
+  // (Without the edges inside a face where another sheet ended in it: they bound nothing and mislead OCCT's point-in-solid
+  // test. A face that stands at several places stays one face.)
+  NCollection_DataMap<TopoDS_Shape, TopoDS_Shape, TopTools_ShapeMapHasher> bare;
+  const auto bared = [&](std::vector<TopoDS_Face> fs) {
+    for (TopoDS_Face& f : fs)
+    {
+      if (!bare.IsBound(f))
+        bare.Bind(f, without_inner_edges(f));
+      if (const TopoDS_Shape& b = bare.Find(f); !b.IsNull())
+        f = TopoDS::Face(b.Oriented(f.Orientation()));
+    }
+    return fs;
+  };
+  const std::vector<TopoDS_Face> own_bare = bared(own), round_bare = bared(in_round);
+  in_whole = bared(in_whole);
   auto hollow_of = [&](const std::vector<TopoDS_Face>& fs) {
     TopoDS_Shell sh;
     ShapeIMap    in;
@@ -5319,7 +5383,7 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
     if (as_one == 2 && wholes == 0)
       continue;
     if (as_one < 3)
-      in_whole = as_one == 2 ? in_round : own;
+      in_whole = as_one == 2 ? round_bare : own_bare;
     TopoDS_Shape one = hollow_of(in_whole);
     un.reset();
     if (as_one > 0)
@@ -5437,6 +5501,38 @@ static bool may_be_dead(const TopoDS_Face& f, const std::vector<std::pair<TopoDS
       return false;
   }
   return true;
+}
+
+TopoDS_Shape without_inner_edges(const TopoDS_Shape& face)
+{
+  const auto inside = [](const TopoDS_Shape& x) { return x.Orientation() == TopAbs_INTERNAL || x.Orientation() == TopAbs_EXTERNAL; };
+  bool       has    = false;
+  for (TopoDS_Iterator w(face); w.More() && !has; w.Next())
+  {
+    has = inside(w.Value());
+    for (TopoDS_Iterator x(w.Value()); x.More() && !has; x.Next())
+      has = inside(x.Value());
+  }
+  if (!has)
+    return {};
+  BRep_Builder bb;
+  TopoDS_Shape nf = face.EmptyCopied();
+  // (Children as placed (orientation and location composed): Add undoes the parent's own.)
+  for (TopoDS_Iterator w(face); w.More(); w.Next())
+  {
+    if (inside(w.Value()) || w.Value().ShapeType() != TopAbs_WIRE)
+      continue;
+    TopoDS_Shape nw = w.Value().EmptyCopied();
+    int          n  = 0;
+    for (TopoDS_Iterator x(w.Value()); x.More(); x.Next())
+      if (!inside(x.Value()))
+        bb.Add(nw, x.Value()), ++n;
+    if (n == 0)
+      continue;
+    nw.Closed(w.Value().Closed());
+    bb.Add(nf, nw);
+  }
+  return nf;
 }
 
 bool shell_by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& removed, double t, TopoDS_Shape& result,

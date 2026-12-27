@@ -2313,13 +2313,14 @@ fn a_closed_faces_invalid_half_keeps_its_wall_in_either_face_order() {
 /// hole's at one rim circle, one edge in live (43 faces, 26985.69 mm³). The countersink's two halves' slabs were
 /// revolved on frames half a turn apart, and whichever half unify took first set the wall's seam: opposite the hole's
 /// on ours, the rim split in two (105 edges, 63 vertices with seams). Both Booleans now keep the cone's own frame.
+/// (Two of the edges it had then, 2 mm each, stood inside faces and bounded nothing: 101 and 59 without them.)
 #[test]
 fn a_countersinks_offset_wall_keeps_its_seam_on_the_holes() {
     let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/shell");
     let s = read_brep(&dir.join("fuzz-8b2df1c3-input.brep")).unwrap();
     let r = shell_solid(&s, &[s.faces()[3].clone()], 2e-3, ShellSide::Inside, ShellMethod::Auto).unwrap().shape;
     assert!(r.is_valid());
-    assert_eq!((r.count(ShapeType::Face), r.count(ShapeType::Edge), r.count(ShapeType::Vertex)), (43, 103, 61));
+    assert_eq!((r.count(ShapeType::Face), r.count(ShapeType::Edge), r.count(ShapeType::Vertex)), (43, 101, 59));
     assert!((vol(&r) * 1e9 - 26985.69).abs() < 0.01, "{} mm³", vol(&r) * 1e9);
 }
 
@@ -2568,6 +2569,43 @@ fn a_shell_thicker_than_its_fillets_drops_what_folds() {
         let (v, n) = fold_case("fold-box", 4, t).unwrap();
         assert!((v - live).abs() < 1e-4 * live, "{t} mm: {v} for live's {live}");
         assert_eq!(n, faces, "{t} mm");
+    }
+}
+
+/// The same box with a round hole and with a tapered one from below, 5 mm deep, as built and mirrored (a cone's frame is
+/// left-handed then). Both holes' walls were lost, and the box's fillets with them (at 1.5 mm no Shell came at all).
+/// Live's walls without the hole, less the hole, and what the offset of its side and end fills above the floor.
+#[test]
+fn a_hole_in_a_part_whose_fillets_fold_keeps_its_wall() {
+    set_working_scale(1000.0).unwrap();
+    let s = read_brep(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/shell/fold-box.brep")).unwrap();
+    let at = |z: f64| Plane::from_normal(DVec3::new(0.02, 0.015, z), DVec3::Z);
+    let turn = std::f64::consts::TAU;
+    let holes = [
+        ("round", make_cylinder(&at(-1e-3), 3e-3, 6e-3, turn).unwrap(), 3.0, 3.0),
+        ("tapered", make_cone(&at(0.0), 6e-3, 3e-3, 5e-3, turn).unwrap(), 6.0, 3.0),
+    ];
+    let mirror = Transform::Mirror(Plane::from_normal(DVec3::ZERO, DVec3::X));
+    // (A round piece's volume between two radii.)
+    let piece = |a: f64, b: f64, h: f64| std::f64::consts::PI * h / 3.0 * (a * a + a * b + b * b);
+    for (name, hole, r0, r1) in &holes {
+        let part = cut(&s, hole).unwrap().shape;
+        for (t, live) in [(1.5, 5555.7408), (2.5, 8629.1409)] {
+            let slope: f64 = (r0 - r1) / 5.0;
+            // (The side's offset at the floor's top and at the hole's end's offset.)
+            let off = |z: f64| r0 - slope * z + t * (1.0 + slope * slope).sqrt();
+            let want = live - piece(*r0, *r1, 5.0) + piece(off(t), off(5.0 + t), 5.0);
+            for mirrored in [false, true] {
+                let part = if mirrored { part.transformed(&mirror).unwrap() } else { part.clone() };
+                let all = part.faces();
+                let top = all.iter().position(|f| (f.centroid().unwrap().z - 0.02).abs() < 1e-7).unwrap();
+                let r = shell_solid(&part, &all[top..=top], t * 1e-3, ShellSide::Inside, ShellMethod::Auto).unwrap();
+                let v = vol(&r.shape) * 1e9;
+                assert_eq!(last_shell_path(), "sheets", "{name} hole at {t} mm, mirrored {mirrored}");
+                assert!(r.shape.is_valid(), "{name} hole at {t} mm, mirrored {mirrored}");
+                assert!((v - want).abs() < 1e-4 * want, "{name} hole at {t} mm, mirrored {mirrored}: {v} for {want}");
+            }
+        }
     }
 }
 
