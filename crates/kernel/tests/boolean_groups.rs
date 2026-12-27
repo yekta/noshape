@@ -578,7 +578,7 @@ fn an_inside_out_solid_is_told() {
     assert!(c.reversed().unwrap().has_inside_out_solid());
 }
 
-/// A split whose pieces come out inside out (here its part is) turns them round: together they are the part.
+/// A part that is inside out is turned round before a split (OCCT left the wall loose in it, uncut).
 #[test]
 fn a_splits_inside_out_pieces_are_turned_round() {
     let b = make_box_corners(DVec3::ZERO, DVec3::new(10.0, 20.0, 30.0)).unwrap().reversed().unwrap();

@@ -14095,7 +14095,8 @@ static TopoDS_Shape pieces_right_way_out(const TopoDS_Shape& res, const std::vec
   auto volume = [](const TopoDS_Shape& s) {
     std::vector<TopoDS_Shape> faces;
     for (TopExp_Explorer x(s, TopAbs_FACE); x.More(); x.Next())
-      faces.push_back(x.Current());
+      if (x.Current().Orientation() == TopAbs_FORWARD || x.Current().Orientation() == TopAbs_REVERSED)
+        faces.push_back(x.Current());
     return faces_volume_precise(faces, gp_XYZ());
   };
   ShapeIMap pieces;
@@ -14199,15 +14200,37 @@ OpOut op_split(const OcShapeList& args, const OcShapeList& tools, const BoolOpts
     if (done)
       return make_result(concat(args.items, tools.items), with_shifted_curves_back(out, concat(args.items, tools.items)), h.get());
   }
-  BRepAlgoAPI_Splitter sp;
-  sp.SetArguments(to_list(a));
-  sp.SetTools(to_list(t));
-  apply_opts(sp, opts);
-  build_cancellable(sp);
-  if (sp.HasErrors() || !sp.IsDone())
-    fail_op("split failed: " + algo_errors(sp));
-  HHist        hist = new BRepTools_History(to_list(concat(a, t)), sp);
-  TopoDS_Shape res  = pieces_right_way_out(sp.Shape(), a);
+  std::unique_ptr<BRepAlgoAPI_Splitter> sp;
+  auto split = [&]() {
+    sp = std::make_unique<BRepAlgoAPI_Splitter>();
+    sp->SetArguments(to_list(a));
+    sp->SetTools(to_list(t));
+    apply_opts(*sp, opts);
+    build_cancellable(*sp);
+    if (sp->HasErrors() || !sp->IsDone())
+      fail_op("split failed: " + algo_errors(*sp));
+  };
+  split();
+  auto inside_out = [](const TopoDS_Shape& s) {
+    ShapeIMap solids;
+    TopExp::MapShapes(s, TopAbs_SOLID, solids);
+    for (int i = 1; i <= solids.Extent(); ++i)
+      if (solid_inside_out(solids(i)))
+        return true;
+    return false;
+  };
+  // (A part inside out itself isn't cut at all, the wall left loose inside it: split again turned round.)
+  if (inside_out(sp->Shape()))
+  {
+    bool turned = false;
+    for (TopoDS_Shape& x : a)
+      if (x.ShapeType() == TopAbs_SOLID && solid_inside_out(x))
+        x.Reverse(), turned = true;
+    if (turned)
+      split();
+  }
+  HHist        hist = new BRepTools_History(to_list(concat(a, t)), *sp);
+  TopoDS_Shape res  = pieces_right_way_out(sp->Shape(), a);
   if (opts.unify)
     res = unify(res, hist);
   res = remesh_facets(res, facets, hist);
