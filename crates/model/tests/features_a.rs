@@ -5961,6 +5961,49 @@ fn two_halves_of_an_edge_over_a_leaning_side_are_both_rounded() {
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }
 
+/// The limit of a round's tries counts the work of every thread: a bracket's inner corner takes the same steps with
+/// OCCT's pool of one thread and of eight (counted on the calling thread alone, a pick near the limit failed by chance).
+#[test]
+fn a_rounds_work_counts_the_same_on_one_thread_and_on_eight() {
+    const INSIDE: &str = "NOSHAPE_TEST_ROUND_WORK";
+    if std::env::var_os(INSIDE).is_some() {
+        let mut t = T::new();
+        let mut sk = noshape_sketch::Sketch::new();
+        let at = [(-60.0, 0.0), (60.0, 0.0), (60.0, 20.0), (20.0, 20.0), (0.7164, 42.9813), (-60.0, 42.9813)].map(|p| DVec2::new(p.0, p.1) * 1e-3);
+        for i in 0..at.len() {
+            sk.add_line(at[i], at[(i + 1) % at.len()]);
+        }
+        let id = t.sketch(Reference::Plane(DatumPlane::Right), sk);
+        let region = t.regions(id)[0].clone();
+        let x = t.extrude(region, "40 mm", "NEW");
+        t.set(x, "symmetric", b(true));
+        let picks = [(0.0, 0.02, 0.02), (0.02, 0.04, 0.02), (-0.02, 0.04, 0.02)].map(|p| edge_near(&t.ok().context.bodies[0], DVec3::from(p)));
+        t.add("fillet", &[("entities", q(picks.to_vec())), ("radius", e("2 mm"))]);
+        eprintln!("work: faces {}", t.ok().context.bodies[0].shape.faces().len());
+        return;
+    }
+    let name = std::thread::current().name().expect("a test's thread").to_string();
+    let run = |threads: &str| {
+        let out = std::process::Command::new(std::env::current_exe().unwrap())
+            .args([&name, "--exact", "--nocapture", "--test-threads", "1"])
+            .envs([(INSIDE, "1"), ("NOSHAPE_OCCT_THREADS", threads), ("NOSHAPE_BOP_PARALLEL", "1"), ("NOSHAPE_WORK_TRACE", "1")])
+            .output()
+            .unwrap();
+        let said = String::from_utf8_lossy(&out.stderr).into_owned();
+        assert!(out.status.success(), "{threads} threads: {said}");
+        assert!(said.lines().any(|l| l == "work: faces 13"), "{threads} threads: {said}");
+        let steps = said.lines().filter_map(|l| l.strip_prefix("work: fillet.try ")?.split(' ').next()?.parse::<u64>().ok()).sum::<u64>();
+        assert!(steps > 0, "{threads} threads, no try counted: {said}");
+        steps as f64
+    };
+    // (Up to 2 % apart from run to run: OCCT's maps are ordered by address.)
+    let one = run("1");
+    for _ in 0..3 {
+        let eight = run("8");
+        assert!((eight / one - 1.0).abs() < 0.1, "{eight} steps on eight threads, {one} on one");
+    }
+}
+
 /// The corner of an L-bracket's inner edge and the edges beside it on one leg, all of live's fillet-l-corner-1224: the
 /// concave round first, then the ball rolls round it and off the part along the other leg's side, a torus the leg's wall
 /// cuts. An arc of the inner round picked alone rolls off at both ends; the leg's edge alone would run into the other leg.
