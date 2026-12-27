@@ -316,6 +316,16 @@ impl Default for UnitPrefs {
 }
 
 impl UnitPrefs {
+    /// The mass unit (Workspace units › Mass: Kilogram, Gram, Pound, Ounce): (symbol, per kilogram).
+    pub fn mass(&self) -> (&'static str, f64) {
+        match self.other[2].0 {
+            1 => ("g", 1000.0),
+            2 => ("lb", 2.204_622_621_848_776),
+            3 => ("oz", 35.273_961_949_580_41),
+            _ => ("kg", 1.0),
+        }
+    }
+
     /// Conversion factor from a value expressed in the preferred units to SI
     /// for the given dimension (`mm^2` for areas, `deg` for angles, ...).
     pub fn si_factor(&self, dim: Dim) -> f64 {

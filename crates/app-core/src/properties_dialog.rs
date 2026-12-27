@@ -41,12 +41,7 @@ pub fn parse_mass(text: &str) -> Option<f64> {
 /// The user's mass unit (Workspace units › Mass: Kilogram, Gram, Pound,
 /// Ounce): (symbol, per kilogram).
 pub fn mass_unit(units: &noshape_units::UnitPrefs) -> (&'static str, f64) {
-    match units.other[2].0 {
-        1 => ("g", 1000.0),
-        2 => ("lb", 2.204_622_621_848_776),
-        3 => ("oz", 35.273_961_949_580_41),
-        _ => ("kg", 1.0),
-    }
+    units.mass()
 }
 
 /// A Mass and section properties value as Onshape writes it (live 738–739, formatValue): three decimals without

@@ -4024,6 +4024,59 @@ fn a_nested_occurrence_is_hidden_from_the_parent() {
     assert!(top_asm.occurrences.is_empty(), "back to the default: no entry kept");
 }
 
+/// Live hm1227-bom-mass: a subassembly's row and the top row show the sum of what they hold, one part without material
+/// blanks every sum above it, and Flattened a row's mass is of one piece.
+#[test]
+fn bom_mass_sums_what_a_subassembly_holds() {
+    use super::bom::{self, BomColumn, BomSettings, BomType};
+    let mut f = doc_with(vec![block_studio(), pin_studio()]);
+    let mut ev = AssemblyEvaluator::new();
+    let (block, _) = body_of(&mut ev, &f.doc, f.studios[0]);
+    let (pin, _) = body_of(&mut ev, &f.doc, f.studios[1]);
+    let sub = Assembly {
+        instances: vec![
+            part_instance(1, "Pin <1>", f.studios[1], pin.clone(), DVec3::ZERO, true),
+            part_instance(2, "Pin <2>", f.studios[1], pin.clone(), DVec3::new(0.05, 0.0, 0.0), true),
+        ],
+        ..Default::default()
+    };
+    let sub_tab = f.doc.add_tab("Assembly 2", TabContent::Assembly(Box::new(sub)));
+    let mut sub_inst = part_instance(5, "Assembly 2 <1>", f.studios[0], block.clone(), DVec3::new(0.2, 0.0, 0.0), true);
+    sub_inst.source = InstanceSource::Assembly { assembly: sub_tab, config: ConfigValues::default() };
+    let top = Assembly {
+        instances: vec![
+            part_instance(1, "Block <1>", f.studios[0], block.clone(), DVec3::ZERO, true),
+            part_instance(2, "Block <2>", f.studios[0], block.clone(), DVec3::new(0.1, 0.0, 0.0), true),
+            sub_inst,
+        ],
+        ..Default::default()
+    };
+    let top_tab = f.doc.add_tab("Assembly 1", TabContent::Assembly(Box::new(top.clone())));
+    let res = ev.evaluate(&f.doc, &top, &SolveOptions::default(), None);
+    let material = |doc: &mut Document, studio: TabId, body: &BodyId, name: &str, density: f64| {
+        let Some(TabContent::PartStudio(ps)) = doc.tab_mut(studio).map(|t| &mut t.content) else { panic!("no Part Studio") };
+        let p = ps.part_properties.entry(body.clone()).or_default();
+        (p.material, p.density) = (Some(name.into()), Some(density));
+    };
+    let masses = |doc: &Document, bom_type: BomType| -> Vec<String> {
+        let s = BomSettings { columns: vec![BomColumn::Name, BomColumn::Mass], show_top_level: true, bom_type, ..Default::default() };
+        bom::lines(doc, top_tab, &res, &s).iter().map(|l| bom::cell(doc, &res, l, BomColumn::Mass).text()).collect()
+    };
+    material(&mut f.doc, f.studios[0], &block, "Aluminum", 2700.0);
+    // Block, Assembly 2, its pin, the top row; pounds, as a new document's workspace units.
+    assert_eq!(masses(&f.doc, BomType::Structured), ["0.048 lb", "No value", "No value", "No value"]);
+    material(&mut f.doc, f.studios[1], &pin, "Steel", 7850.0);
+    assert_eq!(masses(&f.doc, BomType::Structured), ["0.048 lb", "0.082 lb", "0.041 lb", "0.177 lb"]);
+    assert_eq!(masses(&f.doc, BomType::Flattened), ["0.048 lb", "0.041 lb", "0.177 lb"]);
+    f.doc.settings.units.other[2].0 = 1;
+    assert_eq!(masses(&f.doc, BomType::Structured), ["21.6 g", "36.992 g", "18.496 g", "80.192 g"]);
+    // The subassembly's Mass override is its mass.
+    if let Some(TabContent::Assembly(a)) = f.doc.tab_mut(sub_tab).map(|t| &mut t.content) {
+        a.properties.mass_override = Some(0.1);
+    }
+    assert_eq!(masses(&f.doc, BomType::Structured), ["21.6 g", "100 g", "18.496 g", "143.2 g"]);
+}
+
 #[test]
 fn bom_flattened_structured_exclusion_and_cell_edits() {
     use super::bom::{self, BomColumn, BomSettings, BomType};
