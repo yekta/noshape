@@ -2,67 +2,51 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, rust_boolean.cpp, boolean.cpp's unify), the Shell builder (shell.cpp,
 shell_sheets.cpp, shell_smooth.cpp), Thicken, the speed of Booleans, Shell and Split. Rulings: docs/DECISIONS.md.
-History, and the long state up to 12-27 18:18: docs/handoff/archive/bool.md (grep it by ticket name). Updated 12-27 19:44 UTC.
+History, and the long state up to 12-27 18:18: docs/handoff/archive/bool.md (grep it by ticket name). Updated 12-27 20:27 UTC.
 Paths c2/… are in /root/bool-scratch; bool-keep on the Macs is ~/noshape-host/bool-keep; g1225 is vibe2 ~/tmp/bool/g1225.
 
-## RESUME HERE (12-27 19:44 UTC)
-1. CORE'S GATE on f3a10e43c0 (counts for core's landing commit), vibe2, unit bool-coreg. Verdict to core and the lead
-   BEFORE 22:00; core lands on it. Ticket 1 GREEN 18:55 (bool, knurls, heavy).
-   - Ticket 2 (parity, pid 3417075) runs since 19:32, binaries checked. Result: c2/gate/coreg/parity.out
-     (parity, shells, points, verdict); while it runs: g1225/run-coreg/part-*.out.
-   - Ticket 3 (both pick sizes in one, pid 3585715, unit bool-corepk) is right behind it: c2/gate/pk2/out.txt "PICKS
-     END". The gate's own picks1/picks2 tickets then only print those results and end ("GATE END coreg").
-   - The lead keeps other tickets away while a part-coreg.sh ticket waits or runs (until 22:30): keep that name.
-   - Misses seen while the load is over 60 (HOST line) are run once more, alone, at the end. "WRONG BINARY" stops it.
-   - A red case: name it to core AND the lead at once; is it only Enclose (its volume 109.2 mm3; 146.9 = broken mesh)?
-   - A lost Ok in the picks: check it with cli-b-coreg too (the picks run only the branch).
-   - Bounds check (unit bool-bndfirst, starts after the verdict): v0.4.119 against the branch on 1 and 8 threads,
-     c2/gate/bnd/first.out "FIRST END"; judge: python3 c2/gate/bnd/judge.py c2/gate/bnd/out1.jsonl. Nothing that built
-     may stop early. Its second half only if the verdict needs it; tell the lead then.
-2. CORE'S TIMING: GREEN (19:22, c2/coreft/ft.out): 221 documents, 3,702 features against v0.4.118, 0 slower, 0 status
-   changes, 31.8 against 31.4 s and 24.7 against 24.1 s. The lead knows; put it into the gate's verdict for core too.
-3. SPARK'S PICKS for slit edges + round hole (1,688). picks4 ended 19:40, peak 9.2 GB: 1,672 have results.
-   - Against v0.4.117's Mac record (c2/slit/pk/cmp.txt): 0 take less out, 1 differs in volume (which one: not looked at),
-     11 Ok -> Error (10 of the linear rail, motor-mount-jack (0 0 -1.5) 1 mm), 4 hang -> error, 9 error -> Ok.
-   - Slit edges alone against main, 35 picks: 4 differ, all only in edge counts (draft-pool-hang 2133 and b184 fewer,
-     loftmir-loft 2 mm twice one more: 54/55 and 51/52). Round hole: 3 new Oks of housing-draft in those 35, and
-     draft-pool-hang-2133 (25.406 38 10.816), nothing lost.
-   - LAST TICKET: picks6.sh, pid 3455273, first on spark behind skasm's job (the lead has the pid): 38 picks with main's
-     CLI and the slit edges' alone, 2 x 7 GB. It holds the rail and jack picks: they must be errors with main's CLI
-     (base2.jsonl) too. "ALL OVER" in fin2.out = everything is in; then python3 c2/slit/pk/verdict.py.
-   - 16 picks (sprockets, screws) never gave a result: left.list.
-   - New Oks by points: housing's four (faces 27, 14, 20, 19 of c2/half/hd.brep) run now, unit bool-hdpts, c2/cl/
-     housing.out "HD END". Still to do: linear rail (-70 0 4.675) 1 mm, two screws, draft-pool-hang 2133 and b184.
-   - At the end append "PK END" to pk/go.out (bool-g56 waits for it).
-4. SHELL-SHEETS-SLIT-EDGES (bool-slit 98c28c6f11 = parked/bool-slit; merges cleanly with main at 19:03): all green but
-   the picks. QUEUE BY 22:00 for the 05:00 release: check the branch out in worktree bool-newton, then
-   `bash c2/ball/land-go.sh <worktree> /root/bool-scratch/c2/slit/mac/mac-land.out slit 2`, read its log to QUEUED.
-5. SHELL-ROUND-HOLE-LOSES-FILLETS (P1; 603262b5b1 = parked/bool-round5 on core's branch, 4ff1054424 on main): into
-   05:00 only if the picks are green by 21:30, as its own commit after the slit edges; else the next release. Tell qa
-   which picks change on purpose.
-6. NEW, for the stack (next release), all only in the tree c2/cl (copy of 6b9c6d4065's crates/kernel/cpp), not committed:
-   a. offset-checks.diff: two checks in by_offset turn down OCCT's wrong bodies (cone-side: the opened cone closed over a
-      hollow, 1 mm; the cone left solid, 2 mm). DONE: points clean on both twins, no other body changes.
-   b. ring-fix.diff (on top of a): cone-ring face 6 outward was wrong on both twins; now 1,580.3343 and 3,826.0140 mm3,
-      exactly the volumes by hand. revolved_band dropped its band on mirrored parts (gp_Ax1::IsCoaxial wants both axes to
-      point alike; now on_one_axis) and ended flat instead of along the opened cone; in_front_of trims by a cone too.
-   c. OPEN, blocks b: with b, cone-side face 6 outward 2 mm on twin p is a WRONG body as Ok: 226.19 mm3 (only the disc on
-      top). Twin m gives 8,783.85, before b both 8,837.69. The slabs' fuse is right on both (union 8,793.45 mm3, 34
-      tools); the cut of the part from it (by_slabs, "Outward: the wall is outside the solid") then loses the wall, with
-      OCCT's Boolean as with ours. At 1 mm both twins give 4,070.56 (before 4,083.01): check these by points (wallo).
-      - Unit bool-conedump: c2/cl/dump.out "DUMP END" tries that cut five ways on both twins (cl/cut.cpp).
-      - Plan: a guard in by_slabs after the cut: where the cut's volume is under 0.9 of the union's, a point half a wall
-        over each kept face, in the union, outside the part and before the openings' planes, must be in the result; else
-        the way dump.out shows to work, else an error. (keeps_its_wall isn't asked outward: it refused right bodies.)
-      - The line marked TMPDUMP in c2/cl's shell.cpp is only for that dump: TAKE IT OUT.
-   d. Comparison before/after (unit bool-conecmp, driver c2/q/ws.ring = a + b): c2/cl/cmp.out "CMP END". Made-up set over:
-      only cone-ring and cone-side differ (the rest of its DIFF lines are times in error texts). Kept set in and out and
-      the 211 private Shells still run.
-   e. Then: commit a to c on the stack once bool-stk has ended, with cl/hollows (cone-side m/p, boss, pock, sink: rows for
-      expected.tsv from the test's own output, checked against c2/hol/res.tsv), cl/ring + cl/ring-test.rs,
-      cl/tickets.txt; g++ 13, Mac tests again. cone-ring face 5 outward (1,270.82 and 3,078.85): right body not known.
-   - The 211 private Shells don't change with 6b9c6d4065 (bool-cell ended, 0 differ). c2/soon/ef/walls reads all bodies;
-     "on rim" misses past an opening are fine.
+## RESUME HERE (12-27 20:27 UTC)
+1. CORE'S GATE on f3a10e43c0 (counts for core's landing commit), vibe2, unit bool-coreg. Verdict to core AND the lead
+   BEFORE 22:00, as soon as the picks are through; core lands on it.
+   - Ticket 1 GREEN 18:55 (bool, knurls, heavy). Ticket 2: shells rc 0 at 19:37; parity 108 of 122 shards at 20:26, no
+     verdict yet, paused 20:05-20:08 (3 GB free); then points and verdict: c2/gate/coreg/parity.out.
+   - Ticket 3 (picks, pid 3585715, unit bool-corepk) behind it: c2/gate/pk2/out.txt "PICKS END"; then "GATE END coreg" in
+     c2/gate/coreg.out. A lost Ok in the picks: check it with cli-b-coreg too.
+   - Bounds check (unit bool-bndfirst) starts by itself after the verdict: v0.4.119 against the branch on 1 and 8 threads,
+     c2/gate/bnd/first.out "FIRST END"; python3 c2/gate/bnd/judge.py c2/gate/bnd/out1.jsonl. Nothing that built may stop
+     early. Its second half only if the verdict needs it; tell the lead then.
+   - Misses under load over 60 are run once more, alone. A red case: name it to core and the lead at once; is it only
+     Enclose (109.2 mm3 right, 146.9 the broken mesh)? Free memory under 4 GB on vibe2: tell the lead with the pids.
+   - Timing GREEN (221 documents, 3,702 features against v0.4.118, 0 slower, 0 status changes): core isn't told yet.
+2. SLIT EDGES (SHELL-SHEETS-SLIT-EDGES): LAND STARTED 20:24, 7630ca5235 on branch bool-slit, log
+   /root/bool-scratch/land-slit.out. Read it until QUEUED (deadline 22:00), then tell the lead. If its check failed, fix
+   and land again from branch bool-slit.
+   - picks6 over 20:22, verdict clean: 71 picks with main's CLI and the slit edges' alone, no status differs, 8 bodies differ
+     only in edges, the same volumes. All 11 lost Oks are errors with main too (in SHELL-RAIL-OUR-FUSE-SLOW).
+   - picks7 (unit bool-big, spark ~/agents/bool-slitp/big.out, "BIG END" in c2/slit/pk/big.log): the 16 that went over 7 GB,
+     main and slit in turn. So far 3 pairs, all errors on both, CPU s and GB main / slit: sprockets (18.29 -12.22 0)
+     2 mm 111 / 114, 9.05 / 9.07; screws (-1.299 0.75 2.912) 1 mm 85 / 92, 7.77 / 7.33; sprockets (-18.29 12.22 0) 2 mm
+     109 / 105, 9.05 / 9.22. Send the lead the rest when it ends; where main goes over 20 GB too: a ticket with names.
+3. ROUND HOLE: NOT in the 05:00 release. The new Oks of the big run belong to it, not to the slit edges: the CLI was both
+   changes together. Housing's four are right. c2-config-parts-screws, 1 mm, two socket sides: WRONG (the shank's core
+   stays solid). draft-pool-hang 2133 and b184: the right body isn't exported yet (c2/cl/bod/body.py took a 13-face body;
+   the wanted one has 39 faces, 22,634.76 and 22,869.87 mm3). Linear rail (-70 0 4.675) 1 mm: c2/slit/wn's body misses 2
+   of 327 points, near face 24's rim at z = 3; not judged. Fix the screws (right or an error), then the next release.
+4. STACK, next release: the cone fixes are finished, local branch bool-stack4 = 275d96991e on 6b9c6d4065 (not pushed).
+   - Compared: made-up, kept and private Shells, in and out: only cone-ring and cone-side change (both right by points) and
+     two private bodies lose two edges at the same volume. Runs left alone: c2/cl/left.out "LEFT END" (13655d43da6b7386,
+     cone-side 7-0-2: no result in 100 s before and after).
+   - The stack's driver (c2/q/ws.fin) turns down the screws' 1 mm Shell only after 60 to 257 s: refusal too slow.
+   - Then: bool-soon on bool-stack4 once bool-stk ended, the five hollows' rows for expected.tsv from
+     made_up_shells_keep_their_hollows, push as parked/bool-stack4, g++ 13, kernel tests, Mac tests, corpora, gate.
+   - live2 (19:5x): loft-mirrored outward 2 mm, top removed: 4,078.9043 mm3, 11 faces; ours 4,078.967 and, mirrored,
+     4,078.387. The same on main, holds nothing. The TOP removed inwards is 1,547.1023 (1 mm) and 2,807.4767 (2 mm),
+     11 faces; 1,185.1608 and 2,220.5731 are the FLAT SIDE. No test or table of mine uses those two.
+     Data: live/bool/shell-smooth-rim-1227/lofttop-t*.json, loftout-t*.json.
+5. NEW P1 AFTER TONIGHT'S LANDINGS: INTERFERENCE-ERROR-SAYS-NONE. In the private goggles file 0.4.118 and today's
+   candidate find 0 of 2 overlaps; main of 12-26 found both (1,897.6 and 1,294.9 mm3). First the silent pair: its Boolean
+   answers "nothing in common". A check takes 8 minutes and 2.5 GB: cut the two parts into a small case first. The file
+   stays on vibe2 and this machine.
 Limits: at most 3 worktrees, 40 lines of 160 characters per command, the turn ends at 180k.
 
 ## WAITING UNITS (start nothing twice)
@@ -74,7 +58,7 @@ Limits: at most 3 worktrees, 40 lines of 160 characters per command, the turn en
 - bool-newton2 (ymini2): c2/newton/go.out "NEWTON END"; fetch bool-keep/newton/{nm.jsonl,nm.err,diag-*.err} by hand.
 - bool-stk (ymini): all kernel tests + clippy of the stack 6b9c6d4065, c2/stk/mac.out "STK END". It starts after "MDIAG
   END" in c2/mouth/mac/diag.out; bool-mdiag is withdrawn (its pid 21877 ended by me): if that line is missing, append it.
-- bool-g56 (spark): 0056's memory numbers, c2/slit/g56/go.out "G56 END".
+- bool-g56 (spark): 0056's memory numbers, c2/slit/g56/go.out "G56 END"; waits for BIG END, 36 GB free per pick.
 - bool-jf ended: the imported jack builds at faces 1 and 6 to 11 where it hit the limit before, none lost. bool-hol ended:
   504 made-up Shells, only what point 6 names is wrong or unlike its twin (c2/hol/res.tsv).
 - The lead's order units set tickets aside (slotq.aside, ~/.slot-aside*): leave them alone.
@@ -145,7 +129,7 @@ SHELL-LOFTMIR-1MM-RIM-TWICE, SHELL-JACK-THIN-SPOTS (c2/jt/VERDICT.txt), the neck
 - Mac tests: rb.sh with NOSHAPE_RB_ONLY=1 and NOSHAPE_RB_HOST, always as a systemd unit writing to a file. Swapped OCCT
   library: `touch crates/kernel/build.rs`.
 - Handoff land: in bool-newton `git checkout -B bool-hand2 origin/main`, commit, land.sh as unit bool-land-hoNNN with
-  NOSHAPE_LAND_QUEUE_HOST=vibe2, then back to bool-newton. Next number: ho249. This file stays short: old state goes
+  NOSHAPE_LAND_QUEUE_HOST=vibe2, then back to bool-newton. Next number: ho250. This file stays short: old state goes
   to the archive, not into longer lines.
 
 ## CLEAN UP (exact paths, after searching queued tickets)
