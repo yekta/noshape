@@ -30,9 +30,21 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (12-27 06:18)
+## NOW (12-27 06:26)
 
-**06:18 12-27, newest first (wins over what stands below):**
+**06:26 12-27, newest first (wins over what stands below):**
+- **psui-interf = a9dba30e5b now (was e49c906bf4): live's words are in.** Both dialogs show live's bubble while they're open: red "An error
+  occurred while checking for interferences." when no pair could be computed, else yellow "Some interferences may be missing. Try again
+  with a subset of instances."; the failed pairs stay listed in red with the reason; the two ops answer `not_computed` and `message`
+  (`noshape_ops::assembly::interference_message(pairs, not_computed)`, `Checked.pairs`). One difference from live, on purpose: with a failed
+  pair and none found the list doesn't say "No interferences". Synced at 06:23 to ymini2 agents/psui-bom2/src and to spark
+  ~/agents/psui-handoff/src, both before their runs began. Not compiled yet. Main finds the overlaps of the private file: nothing for bool.
+- **psui-face3 = 095cb0dc27 (25 commits):** new on top, TAKE-DRW-HELD-VIEW-READ: a held view reads selected while its frame (17.7 mm high at
+  least) still meets its old place; f2 runs drawing-ui in full with it (f1b took the state before it, fine: drawing only). psui-insconf and
+  psui-interf stand on the old e350311e37: rebase them after the land.
+- f1b still waits on ymini2 (pid 23871 has the slot since 06:14 UTC, 4 tickets of others and mine behind).
+
+**06:18 12-27:**
 - **Order now:** (1) INTERFERENCE-ERROR-SAYS-NONE (P1) and the results of the ymini2 runs; (2) the rest.
 - **psui-face3 = e350311e37 (worktree psui-bom), 24 commits.** f1 (ticket 81382) ended red at 06:11: 1483 passed, 4 failed in part-studio-ui
   in full, 1 in assembly-ui's picked tests; the thin-face tests are green with the rule and red without it. All five are changed, none has
