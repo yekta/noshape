@@ -30,9 +30,26 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (12-27 08:58)
+## NOW (12-27 09:16)
 
-**08:58 12-27, newest first (wins over what stands below):**
+**09:16 12-27, newest first (wins over what stands below):**
+- **Orders (lead, after the 09:1x compaction):** interference messages and their tests, then the P3 replay readout (768970ab6d, is in
+  psui-face3), then the next P1s of mine. What isn't queued by 14:00 UTC goes into the next release. ≤40 lines at 160 characters per
+  command, end at 180k.
+- **Queued:** psui-face3 as cd079693 (worktree psui-bom, keep it clean).
+- **Runs, none has started (their logs are in /root/psui-scratch):** ymini **psui-f7** (f7.log; view key, interference; the lead moved
+  its ticket into slotq.aside, it comes back by itself). ymini2 **psui-r1** (r1.log, r1run.sh; the tree of psui-rows fcaf2c8ddf, so
+  psui-rigid too: compile, clippy, the new tests with and without the change, AGENT_API_r1.md, ops/assembly/assembly-ui in full; a
+  compile error ends it at once). spark **psui-opchk6** (opchk6.log; I put the psui-rows tree there while it waited, so it checks
+  fcaf2c8ddf although its log says 19151ad021). spark **rp** (rpwait.log) and **sf** (~/tmp/psui/sf.out, "SF-DONE": the tolerance dialog
+  with qa's main1729fc2c; one crop of the last ~/tmp/psui/sf/f*.png, then tick GDT-SYMBOL-FONT).
+- **psui-rigid:** live2 answered the last open point (09:07, edit5/edit6): surfaces and sketches are drawn at once when their filter goes
+  on, gone at once when it goes off, there after the check; ours does that by the code, add it to the dialog's test. Asked of live2
+  (09:15 in the relay): Restore after ✕, "Edit…" in the graphics menu, Esc with several picked, a configured subassembly's menu.
+- **New, next to code: CONFIGURED-MATERIAL-MASS** (docs/TICKETS.md, with the plan); its own branch on psui-rows, no code written yet.
+- Closed: ISOLATE-SHOW-INTERNAL-GEOMETRY (its test is on main).
+
+**08:58 12-27, before that:**
 - **psui-face3 is QUEUED as cd079693** (27 commits, both checks and the precheck green; g1 rc 0: ops 616, assembly-ui 342, app 77). Not landed yet. Keep psui-bom clean until it is; don't queue from psui-bom before that. Once on main: one release-note line to the lead, tick its tickets, then psui-insconf, psui-interf, psui-viewkey each on its own (after f7 is read).
 - **f7 on ymini** (interference with its three corrected tests, insconf's clippy, view key): running since 08:45, nothing read yet.
 - **psui-rigid = 19151ad021:** the dialog "Edit Part Studio instance" is written (Change configuration's dialog with the three filter buttons, preview, one step, Restore), "Edit…" first in the row's menu, no freedom icon when nothing comes in, UI test `a_whole_part_studio_is_edited_in_its_dialog`; style_guard green. NOT compiled: unit psui-opchk6 checks this tree on spark (opchk6.log). Guess, not in live's takes: Restore puts the change back as one step (as Insert's does), and the message shows only when something was changed. Ask live2. Missing: tests run, AGENT_API.md, a P2 ticket; the graphics menu has no "Edit…" (not recorded).
