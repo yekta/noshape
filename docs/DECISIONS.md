@@ -844,3 +844,4 @@ holds the change that made it so.
   `sed` or a here-document, makes a prompt on the user's screen, which they forbade. Write every path in a delete out in
   full, by exact name; a script that must delete is written with the Write tool, not through the shell; better: write
   into a new folder per run and delete that one folder by its full name.
+- 2026-12-27 23:11 (lead) **A Shell also hollows what its opening can't reach** (replaces the ruling of 12-22 23:08 that keeps sealed-off hollows solid; live2's three bodies, two runs alike, live/bool/shell-sealed-hollow-1227): every part of the body with room behind its walls becomes a hollow, closed where a bar or neck is too thin to hollow. bool's parked/bool-seal through its own gate, after v0.4.120; the gate lists every document whose volume changes. Slivers of rounding size (12-22: 74 mm³ live left solid) stay an open P3.
