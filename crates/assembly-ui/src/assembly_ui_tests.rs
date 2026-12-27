@@ -5103,6 +5103,86 @@ fn another_documents_part_studio_comes_in_the_configuration_picked(cx: &mut Test
     cx.update(|cx| assert!(!view.read(cx).ui.insert_config.contains_key(&tab), "the current document's own choice is untouched"));
 }
 
+/// Live hm1227-asm-insert-otherdoc-config: Change configuration… of another document's part opens on the values it has,
+/// under that document's name and version, with the parts below; its ▾ Reset to default and ✓ bring the default.
+#[gpui::test]
+fn another_documents_part_changes_its_configuration(cx: &mut TestAppContext) {
+    let src = two_parts_document(cx, "cfg-other-src", |ctx| {
+        call(ctx, "config_add_input", json!({ "tab": "Part Studio 1", "kind": "list", "name": "Size" }));
+        call(ctx, "config_add_option", json!({ "tab": "Part Studio 1", "input": "Size", "name": "Large" }));
+        call(ctx, "config_add_input", json!({ "tab": "Part Studio 1", "kind": "variable", "name": "d", "value": "10 mm", "range": ["1 mm", "100 mm"] }));
+        call(ctx, "history_create_version", json!({ "name": "V1" }));
+    });
+    let path = two_parts_document(cx, "cfg-other", |ctx| {
+        call(ctx, "assembly_insert", json!({ "source": "Part Studio 1", "part": "Part 1", "document": src.to_str().unwrap(), "version": "V1", "configuration": { "Size": "Large" } }));
+    });
+    let (window, view) = open_assembly_with_front(cx, &path);
+    draw(cx, window);
+    let name = cx.update(|cx| view.read(cx).assembly(cx).unwrap().instances.iter().find(|i| i.source.external_key().is_some()).expect("the other document's part").name.clone());
+    let row = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(format!("inst-row {name}").leak()).expect("its row").center();
+    crate::ui_script::clear_tooltip();
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_move(row, None, gpui_kit::Modifiers::default());
+    for _ in 0..40 {
+        cx.executor().advance_clock(std::time::Duration::from_millis(50));
+        draw(cx, window);
+    }
+    assert_eq!(crate::ui_script::shown_tooltip(), Some(format!("{name} Size Large d 10 mm")));
+    let top = cx.update_window(window, |_, w, cx| {
+        view.update(cx, |v, cx| {
+            let top = v.assembly(cx).unwrap().instances.iter().find(|i| i.source.external_key().is_some()).unwrap().id;
+            v.open_config(top, w, cx);
+            top
+        })
+    })
+    .unwrap();
+    draw(cx, window);
+    cx.run_until_parked();
+    let text = cx.update(|cx| view.read(cx).config_panel_text(cx).expect("Change configuration is open"));
+    let shown = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).instance_configuration_shown(top, cx));
+    use crate::assembly_flyout::FlyRow;
+    let rows = |size: &str, d: &str| [FlyRow::Value("Size".into(), size.into()), FlyRow::Value("d".into(), d.into())];
+    assert_eq!(shown(cx), rows("Large", "10 mm"), "its row's tooltip: every input, those at their default too");
+    assert_eq!(text[1..], ["V1", "Part Studio 1", "Size", "Large", "d", "10 mm", "Part 1", "Part 2", "Sketch 1"].map(String::from), "{text:?}");
+    // ▾ Reset to default, with a value typed and not yet committed.
+    let set = |cx: &mut TestAppContext, text: &str| {
+        cx.update_window(window, |_, w, cx| {
+            let field = view.read(cx).config_panel.as_ref().unwrap().texts[0].1.clone();
+            field.update(cx, |st, cx| st.set_value(text.to_string(), w, cx));
+        })
+        .unwrap();
+    };
+    set(cx, "25");
+    let reset = |cx: &mut TestAppContext| {
+        draw(cx, window);
+        let caret = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("cfg-values-caret").expect("the button's caret").center();
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(caret, gpui_kit::Modifiers::none());
+        draw(cx, window);
+        let row = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("menu:Reset to default").expect("the caret's menu").center();
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(row, gpui_kit::Modifiers::none());
+        draw(cx, window);
+        cx.update(|cx| view.read(cx).ui.cfg_toast.clone())
+    };
+    assert_eq!(reset(cx).as_deref(), Some("Configuration parameters matched to default value."));
+    let text = cx.update(|cx| view.read(cx).config_panel_text(cx).unwrap());
+    assert_eq!(text[3..7], ["Size", "Default", "d", "10 mm"].map(String::from), "{text:?}");
+    assert_eq!(reset(cx).as_deref(), Some("Configuration parameters already match default value."));
+    cx.update(|cx| assert!(view.read(cx).ui.insert_config.is_empty(), "what Insert has picked is untouched"));
+    // ✓ gives a typed number the workspace's unit.
+    set(cx, "25");
+    cx.update(|cx| view.update(cx, |v, cx| v.apply_config(cx)));
+    cx.run_until_parked();
+    let config = cx.update(|cx| match &view.read(cx).assembly(cx).unwrap().instance(top).unwrap().source {
+        noshape_model::assembly::InstanceSource::External { config, .. } => config.clone(),
+        other => panic!("{other:?}"),
+    });
+    let (inputs, _) = cx.update(|cx| {
+        let v = view.read(cx);
+        v.source_configuration(&v.assembly(cx).unwrap().instance(top).unwrap().source.clone(), cx)
+    });
+    assert_eq!(config.0.get(&inputs[1].id).map(String::as_str), Some("25 mm"));
+    assert_eq!(shown(cx), rows("Default", "25 mm"));
+}
+
 /// Live parity-open-1120 ob (ASM-INSERT-RELEASED-ITEMS, INSERT-OTHER-DOC-GRAPH-MARKS): an opened other document's
 /// Part Studios open with their parts under the Parts / Sketches / rigid row; ▲ View released items lists its released
 /// parts as "name [part number] (revision)" and drops obsoleted revisions ("No Part Studios found." once none is left);

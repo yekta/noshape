@@ -414,11 +414,24 @@ pub struct ManipValue {
     _sub: Subscription,
 }
 
+/// What an instance from another document is made from, as Change configuration shows it.
+#[derive(Clone)]
+pub struct ConfiguredElsewhere {
+    pub configured: OtherConfigured,
+    pub document: String,
+    /// The version's name, or "Main".
+    pub version: String,
+    /// The parts (a surface: true) and sketches in the instance's configuration, once read.
+    pub parts: Vec<(String, bool)>,
+    pub sketches: Vec<String>,
+}
+
 pub struct ConfigSession {
     pub instance: InstanceId,
     /// Configuration inputs of the instance's Part Studio.
     pub inputs: Vec<noshape_model::configuration::ConfigInput>,
     pub values: ConfigValues,
+    pub other: Option<ConfiguredElsewhere>,
     pub texts: Vec<(String, Entity<InputState>)>,
     /// Generate is enabled once an input changed (live: greyed at first).
     pub generate: bool,
@@ -3585,30 +3598,57 @@ impl AssemblyView {
 
     // ------------------------------------------------------------ configuration / replace
 
+    /// The configuration inputs of what an instance is made from, and the values it has (none set: the default's).
+    pub(super) fn source_configuration(&self, source: &InstanceSource, cx: &App) -> (Vec<noshape_model::configuration::ConfigInput>, ConfigValues) {
+        use noshape_model::assembly::eval::ExternalStudios as _;
+        let inputs = |doc: &Document, tab: TabId| match doc.tab(tab).map(|t| &t.content) {
+            Some(TabContent::PartStudio(ps)) => ps.configuration.inputs.clone(),
+            Some(TabContent::Assembly(a)) => a.configuration.inputs.clone(),
+            _ => Vec::new(),
+        };
+        let own = &self.doc.read(cx).session.doc;
+        match source {
+            InstanceSource::Part { studio, config, .. } | InstanceSource::PartStudio { studio, config } | InstanceSource::MirroredPart { studio, config, .. } | InstanceSource::Sketch { studio, config, .. } => (inputs(own, *studio), config.clone()),
+            InstanceSource::Assembly { assembly, config } => (inputs(own, *assembly), config.clone()),
+            InstanceSource::External { key, config, .. } => (AppExternal.studio(key).map(|(d, t)| inputs(&d, t)).unwrap_or_default(), config.clone()),
+            InstanceSource::Standard { .. } | InstanceSource::DerivedMirror { .. } => Default::default(),
+        }
+    }
+
+    /// An instance's configuration inputs with their values, those at their default too, in their own order
+    /// (live hm1227-asm-config-tip).
+    pub(super) fn instance_configuration_shown(&self, id: InstanceId, cx: &App) -> Vec<crate::assembly_flyout::FlyRow> {
+        use crate::assembly_flyout::FlyRow;
+        let Some(inst) = self.assembly(cx).and_then(|a| a.instance(id)) else { return Vec::new() };
+        let (inputs, values) = self.source_configuration(&inst.source, cx);
+        let configuration = noshape_model::configuration::Configuration { inputs, configured: Vec::new() };
+        let (shown, effective) = configuration.visibility(&values);
+        let row = |inp: &noshape_model::configuration::ConfigInput| {
+            let value = effective.0.get(&inp.id).cloned().unwrap_or_default();
+            match &inp.kind {
+                ConfigInputKind::Checkbox { .. } => FlyRow::Check(inp.name.clone(), value == "true"),
+                ConfigInputKind::List { options, .. } => FlyRow::Value(inp.name.clone(), options.iter().find(|o| o.id == value).map(|o| o.name.clone()).unwrap_or_default()),
+                ConfigInputKind::Variable { .. } | ConfigInputKind::Text { .. } => FlyRow::Value(inp.name.clone(), value),
+            }
+        };
+        configuration.inputs.iter().zip(&shown).filter(|(_, v)| v.visible).map(|(inp, _)| row(inp)).collect()
+    }
+
     pub(super) fn open_config(&mut self, top: InstanceId, window: &mut Window, cx: &mut Context<Self>) {
         let Some(inst) = self.assembly(cx).and_then(|a| a.instance(top).cloned()) else { return };
-        let studio_inputs = |doc: &Document, tab: TabId| match doc.tab(tab).map(|t| &t.content) {
-            Some(TabContent::PartStudio(ps)) => ps.configuration.inputs.clone(),
-            // Another document's Assembly (External key on an Assembly tab).
-            Some(TabContent::Assembly(a)) => a.configuration.inputs.clone(),
-            _ => vec![],
-        };
-        let (inputs, values) = match &inst.source {
-            InstanceSource::Part { studio, config, .. } | InstanceSource::PartStudio { studio, config } | InstanceSource::MirroredPart { studio, config, .. } | InstanceSource::Sketch { studio, config, .. } => (studio_inputs(&self.doc.read(cx).session.doc, *studio), config.clone()),
-            InstanceSource::External { key, config, .. } => {
-                use noshape_model::assembly::eval::ExternalStudios as _;
-                (AppExternal.studio(key).map(|(d, t)| studio_inputs(&d, t)).unwrap_or_default(), config.clone())
-            }
-            InstanceSource::Assembly { assembly, config } => match self.doc.read(cx).session.doc.tab(*assembly).map(|t| &t.content) {
-                Some(TabContent::Assembly(a)) => (a.configuration.inputs.clone(), config.clone()),
-                _ => (vec![], config.clone()),
-            },
-            InstanceSource::Standard { .. } => {
-                self.edit_standard_instance(top, cx);
-                return;
-            }
-            InstanceSource::DerivedMirror { .. } => (vec![], Default::default()),
-        };
+        if matches!(inst.source, InstanceSource::Standard { .. }) {
+            self.edit_standard_instance(top, cx);
+            return;
+        }
+        let (inputs, values) = self.source_configuration(&inst.source, cx);
+        let other = inst.source.external_key().and_then(|key| {
+            let r = crate::derived::ExternalRef::parse(key)?;
+            let tab = crate::derived::external_tab(key)?;
+            let info = crate::derived::external_doc_info(&r.path).ok()?;
+            let version = info.versions.iter().find(|v| v.microversion == r.microversion && v.label != "Current state").map_or_else(|| "Main".into(), |v| v.label.clone());
+            let configured = OtherConfigured { slot: slot_of(key), tab: tab.id, name: tab.name, inputs: inputs.clone() };
+            Some(ConfiguredElsewhere { configured, document: info.name, version, parts: Vec::new(), sketches: Vec::new() })
+        });
         if inputs.is_empty() {
             self.message = Some((false, format!("{} is not configured.", inst.name)));
             cx.notify();
@@ -3643,8 +3683,33 @@ impl AssemblyView {
                 InputEvent::Focus => {}
             }));
         }
-        self.config_panel = Some(ConfigSession { instance: top, inputs, values, texts, generate: false, collapsed: false, focus: cx.focus_handle(), _subs: subs, select_focus, help_focus: cx.focus_handle().tab_stop(true) });
+        if let (Some(_), Some(key)) = (&other, inst.source.external_key()) {
+            self.load_changing_parts(top, key.to_string(), values.clone(), cx);
+        }
+        self.config_panel = Some(ConfigSession { instance: top, inputs, values, other, texts, generate: false, collapsed: false, focus: cx.focus_handle(), _subs: subs, select_focus, help_focus: cx.focus_handle().tab_stop(true) });
         cx.notify();
+    }
+
+    /// Lists what another document's Part Studio has in `config`, under the open Change configuration's inputs.
+    fn load_changing_parts(&mut self, top: InstanceId, key: String, config: ConfigValues, cx: &mut Context<Self>) {
+        let evaluator = self.evaluator.clone();
+        cx.spawn(async move |this, cx| {
+            let read = cx
+                .background_spawn(async move {
+                    let (_, r) = evaluator.lock().external_studio(&key, &config)?;
+                    let parts = r.display.bodies.iter().filter(|b| matches!(b.kind, BodyKind::Solid | BodyKind::Surface) && !b.hidden).map(|b| (b.name.clone(), b.kind == BodyKind::Surface)).collect();
+                    let sketches = r.context.sketches.iter().filter(|s| s.sketch.entities().any(|e| !e.construction)).map(|s| s.name.clone()).collect();
+                    Some((parts, sketches))
+                })
+                .await;
+            let Some((parts, sketches)) = read else { return };
+            let _ = this.update(cx, |this: &mut Self, cx| {
+                let Some(o) = this.config_panel.as_mut().filter(|s| s.instance == top).and_then(|s| s.other.as_mut()) else { return };
+                (o.parts, o.sketches) = (parts, sketches);
+                cx.notify();
+            });
+        })
+        .detach();
     }
 
     /// Tab / Shift+Tab in the Change configuration dialog (as in feature
@@ -3668,7 +3733,7 @@ impl AssemblyView {
 
     /// The text a variable input commits: a length or angle takes the
     /// workspace unit, numbers and text stay as typed.
-    fn config_commit_text(&self, id: &str, text: &str, cx: &App) -> String {
+    pub(super) fn config_commit_text(&self, id: &str, text: &str, cx: &App) -> String {
         use noshape_model::configuration::VariableKind;
         let Some(s) = &self.config_panel else { return text.to_string() };
         let dim = match s.inputs.iter().find(|i| i.id == id).map(|i| &i.kind) {
@@ -3689,13 +3754,9 @@ impl AssemblyView {
         }
     }
 
-    fn apply_config(&mut self, cx: &mut Context<Self>) {
+    pub(super) fn apply_config(&mut self, cx: &mut Context<Self>) {
+        let values = self.config_panel_values(cx);
         let Some(s) = self.config_panel.take() else { return };
-        let mut values = s.values.clone();
-        for (id, st) in &s.texts {
-            let text = st.read(cx).value().to_string();
-            values.0.insert(id.clone(), self.config_commit_text(id, &text, cx));
-        }
         let name = self.assembly(cx).and_then(|a| a.instance(s.instance).map(|i| i.name.clone())).unwrap_or_default();
         let id = s.instance;
         self.edit(&noshape_ops::assembly::change_configuration_description(&name), cx, |a| {
@@ -3718,7 +3779,10 @@ impl AssemblyView {
             _ => None,
         });
         let entry = studio.and_then(|t| self.catalog.studios.iter().find(|c| c.tab == t));
-        let mut text = vec![self.doc.read(cx).name(), entry.map(|e| e.name.clone()).unwrap_or_default()];
+        let mut text = match &s.other {
+            Some(o) => vec![o.document.clone(), o.version.clone(), o.configured.name.clone()],
+            None => vec![self.doc.read(cx).name(), entry.map(|e| e.name.clone()).unwrap_or_default()],
+        };
         let (shown, effective) = noshape_model::configuration::Configuration { inputs: s.inputs.clone(), configured: Vec::new() }.visibility(&s.values);
         for (inp, vis) in s.inputs.iter().zip(&shown).filter(|(_, v)| v.visible) {
             text.push(inp.name.clone());
@@ -3739,6 +3803,9 @@ impl AssemblyView {
         if let Some(e) = entry {
             text.extend(e.parts.iter().map(|p| p.1.clone()));
             text.extend(e.sketches.iter().map(|(_, n)| n.clone()));
+        }
+        if let Some(o) = &s.other {
+            text.extend(o.parts.iter().map(|p| p.0.clone()).chain(o.sketches.iter().cloned()));
         }
         Some(text)
     }
@@ -3826,7 +3893,9 @@ impl AssemblyView {
                 }))
                 .child(div().flex_1().min_w_0().pl(px(4.)).truncate().text_size(px(13.33)).font_weight(FontWeight::LIGHT).when(faded, |d| d.text_color(pal.text_faint)).child(label))
         };
-        let doc_name = self.doc.read(cx).name();
+        // Another document's: its name and the version (live2 hm1227-asm-insert-otherdoc-config).
+        let other = s.other.clone();
+        let (doc_name, version) = other.as_ref().map_or_else(|| (self.doc.read(cx).name(), None), |o| (o.document.clone(), Some(o.version.clone())));
         let mut list = v_flex().id("cfg-list").flex_1().min_h_0().overflow_y_scroll().child(
             h_flex()
                 .h(noshape_ui::lg(40.))
@@ -3836,11 +3905,18 @@ impl AssemblyView {
                         .flex_1()
                         .min_w_0()
                         .child(div().truncate().text_size(px(14.67)).font_weight(FontWeight::MEDIUM).line_height(px(19.)).child(crate::ui::user_text(doc_name)))
-                        .child(h_flex().gap_1().opacity(noshape_ui::muted(0.5)).text_size(px(12.)).line_height(px(16.)).child(crate::ui::glyph("branch", 10., pal.text)).child("Main")),
+                        .child(h_flex().gap_1().opacity(noshape_ui::muted(0.5)).text_size(px(12.)).line_height(px(16.)).map(|d| match version {
+                            Some(v) => d.child(crate::ui::user_text(v)),
+                            None => d.child(crate::ui::glyph("branch", 10., pal.text)).child("Main"),
+                        })),
                 ),
         );
-        if let Some(e) = &entry {
-            let cfg_button = self.insert_config_button(e.tab, cx);
+        let row = match &other {
+            Some(o) => Some((o.configured.slot, o.configured.name.clone())),
+            None => entry.as_ref().map(|e| (e.tab, e.name.clone())),
+        };
+        if let Some((slot, row_name)) = row {
+            let cfg_button = self.insert_config_button(slot, true, cx);
             // Live 06 s22: a ▾ at its left (x 5-14 in the dialog) folds what is under it.
             let caret = div()
                 .id("cfg-caret")
@@ -3857,7 +3933,7 @@ impl AssemblyView {
                     cx.notify();
                 }));
             list = list.child(
-                thumb_row("cfg-studio".into(), 14., "part-studio", self.insert_thumb(e.tab, &ConfigValues::default(), None), e.name.clone(), true, cx)
+                thumb_row("cfg-studio".into(), 14., "part-studio", self.insert_thumb(slot, &ConfigValues::default(), None), row_name, true, cx)
                     .relative()
                     .child(caret)
                     .children(cfg_button)
@@ -3900,6 +3976,14 @@ impl AssemblyView {
                 list = list.child(thumb_row(SharedString::from(format!("cfg-part-{k}")), 40., if part.3 { "surface-body" } else { "part" }, self.insert_thumb(e.tab, &ConfigValues::default(), Some(&part.0)), part.1.clone(), true, cx));
             }
             for (k, (_, name)) in e.sketches.iter().enumerate() {
+                list = list.child(thumb_row(SharedString::from(format!("cfg-sketch-{k}")), 40., "sketch", None, name.clone(), true, cx));
+            }
+        }
+        if let Some(o) = other.as_ref().filter(|_| !collapsed) {
+            for (k, (name, surface)) in o.parts.iter().enumerate() {
+                list = list.child(thumb_row(SharedString::from(format!("cfg-part-{k}")), 40., if *surface { "surface-body" } else { "part" }, None, name.clone(), true, cx));
+            }
+            for (k, name) in o.sketches.iter().enumerate() {
                 list = list.child(thumb_row(SharedString::from(format!("cfg-sketch-{k}")), 40., "sketch", None, name.clone(), true, cx));
             }
         }
@@ -5795,7 +5879,7 @@ impl AssemblyView {
                 let slot = d.slot(&t);
                 let config = slot.map(|s| self.insert_config_of(s)).unwrap_or_default();
                 let studio_thumb = key.as_deref().and_then(|k| self.external_thumb(k, &config, None));
-                let cfg_button = slot.and_then(|s| self.insert_config_button(s, cx));
+                let cfg_button = slot.and_then(|s| self.insert_config_button(s, false, cx));
                 let c2 = config.clone();
                 col = col.child(item_row(SharedString::from(format!("ins-other-s-{t}")), 0., Some(expander), "part-studio", studio_thumb, name, cx).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                     if let Some(k) = k2.clone() {
