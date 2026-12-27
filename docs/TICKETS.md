@@ -65,14 +65,14 @@ copy; the small `.fs` cases are synthetic and may be typed into live). "main" = 
 - [ ] P2 **STEP-OFFSET-FACE-DENSE (core)** (main too) native/step_size_offset_floor.noshape: 20 round floors cut up to an offset surface make
   a STEP of 1.87 MB, 21 B-spline surfaces and 20,679 points (the block without them 0.02 MB); a pad with 52 is 93 MB. io.cpp writes offset
   surfaces as B-splines, as live does: convert only the face's own extent, and compare the number of poles with live's file of a like part.
-- [ ] P0 **FS-SPLIT-PIECE-FINDS-SIBLINGS (skasm; live2 captures first)** After opSplitPart a transient query of the piece that kept the
+- [x] (fixed skasm, landed cd934f02 12-27) P0 **FS-SPLIT-PIECE-FINDS-SIBLINGS (skasm; live2 captures first)** After opSplitPart a transient query of the piece that kept the
   body's id finds its siblings too, so opDeleteBodies of one piece deletes both and the feature is Ok (main: 2 and 1 bodies, 0 left,
   1 expected). `split_from` in custom/host/query.rs `from_ref` (6941806b70, for a reference taken before the split: cf-part-draft must stay).
   A query evaluated after the split has to name one piece. Case transient_after_split.fs.
   **Live (live2 12-27, two runs):** 2 pieces, hit 1, each transient query finds 1 (1 and 1), rest 1 and 1, all[0]==all[1] false, 1 left after deleting one.
   Both pieces have new transient ids: a transient query taken before the split finds nothing afterwards (body, crossed face, crossed edge), also after
   a Boolean that cuts the body in two. `qCreatedBy(block)` and a picked part (`definition.part`) find both pieces. behaviours.md "what is left of queries".
-- [ ] P0 **FS-SPLIT-DELETES-PIECE (skasm; same land as the split fixes)** (0.4.113 and main 2322460b78; reported by the agent of the user's goggles model,
+- [x] (fixed skasm, landed cd934f02 12-27) P0 **FS-SPLIT-DELETES-PIECE (skasm; same land as the split fixes)** (0.4.113 and main 2322460b78; reported by the agent of the user's goggles model,
   lead ran it 12-27) opSplitPart with a sheet body as the tool and `keepTools` false or unset deletes a new piece and keeps the tool, status OK: box 8000 mm³
   cut at z = 8 leaves 1 solid of 4800 and the sheet; wanted 2 solids, 8000, no sheet (keepTools true is right). CAUSE: custom/host/ops.rs op_split_part keeps
   `tool_bodies` as indices and reads their ids after `replace_body` has put the piece in at `bi + 1`: any tool made after the target is off by one. Take the ids
@@ -98,17 +98,17 @@ copy; the small `.fs` cases are synthetic and may be typed into live). "main" = 
 - [ ] P1 **MESH-BLACK-BIG-FACE (look; a change in crates/brep passes bool's gate)** Large trimmed B-spline faces drawn black or partly
   missing at some tessellation qualities (reported near-black pixels: plt_notongue, 10 faces, medium 335743, very_fine 52739, others 22-66;
   plt_base very_fine, plt_full coarse). Not yet seen by us on main (fine is right there). First: own mesher or BRepMesh (NOSHAPE_MESH_RUST=0).
-- [ ] P1 **FS-SPLIT-ATTRIBUTE-ONE-PIECE (skasm; live2 captures first)** setAttribute by name on a body, then opSplitPart: the attribute is on
+- [x] (fixed skasm, landed cd934f02 12-27) P1 **FS-SPLIT-ATTRIBUTE-ONE-PIECE (skasm; live2 captures first)** setAttribute by name on a body, then opSplitPart: the attribute is on
   one of the 2 pieces (main). Live unknown. Case attribute_after_split.fs.
   **Live (live2 12-27, two runs):** on both pieces, by name and legacy unnamed; split faces and edges too, and the pieces a Boolean makes.
-- [ ] P2 **FS-SPLIT-NO-CHANGE-SILENT (skasm; live2 captures first)** opSplitPart that cuts nothing: the feature is Ok without a notice (main).
+- [x] (fixed skasm, landed cd934f02 12-27) P2 **FS-SPLIT-NO-CHANGE-SILENT (skasm; live2 captures first)** opSplitPart that cuts nothing: the feature is Ok without a notice (main).
   The operation itself has SPLIT_NO_CHANGE as an info; what live's feature shows, and for a sheet ending inside the body, is unknown.
   **Live (live2 12-27, two runs):** a sheet that misses: nothing thrown, the body whole, `getFeatureStatus(context, id + "s")` INFO SPLIT_NO_CHANGE, the
   custom feature OK, no notice (only the println line). A sheet that ends inside: one flat or one round face cuts as its whole plane / cylinder (with `useTrimmed`: SPLIT_FAILED);
   a spline face, a B-spline or two joined faces: SPLIT_FAILED both ways; uncaught the
   feature is in error, the notices panel says "@opSplitPart: SPLIT_FAILED" with its stack, no part is left; caught, the body is whole. The row's tooltip: "… did not regenerate properly: Tool entity cannot split the
   selected part/face." The std Split feature: INFO (row looks normal) and ERROR (row red).
-- [ ] P2 **FS-SPLIT-FLAT-FACE-TOOL (skasm; coded, lands with the split fixes)** opSplitPart with a flat face as the tool cut only under the face.
+- [x] (fixed skasm, landed cd934f02 12-27) P2 **FS-SPLIT-FLAT-FACE-TOOL (skasm; coded, lands with the split fixes)** opSplitPart with a flat face as the tool cut only under the face.
   **Live (live2 12-27, two runs):** it cuts with the face's whole plane wherever the face lies; with `useTrimmed` beside the body = INFO
   SPLIT_NO_CHANGE, over a part of it = SPLIT_FAILED, over all of it = cut. A sheet body as the tool: see live2's table in behaviours.md (flat and round one-face sheets are extended).
 - [x] (no fault, live2 12-27 02:03 and 02:08: live cuts with a flat or round one-face sheet's endless surface too, beside the part or ending inside it,
