@@ -42,6 +42,10 @@ copy; the small `.fs` cases are synthetic and may be typed into live). "main" = 
 - [ ] P2 **FILLET-OVER-CUTS-SLOW (core)** (0.4.113 and main) native/edge_fillet_over_scoops_slow.noshape: R6 on the outline edge (0, 120.5, 24.6)
   runs over four cone cuts: right (22 faces, 123,467.54 mm³) but 69 s on the Mac, 45 to 84 s here; 0.1 s with the cuts after it (his time).
   The same Extrema grid is on top.
+- [ ] P1 **CUSTOM-FEATURE-60-S-LIMIT (skasm)** (0.4.117 and 0.4.118; the user's goggles model, qa 12-27) "Goggles shells" needs 82 s of work; one custom
+  feature has 60 s by the clock (custom/run.rs:25), so on a busy machine it ends in "Regeneration timed out" and 11 later features fail with it.
+  The same document must give the same result on every machine: the limit counts work, not the clock, and only stops what doesn't end; live's
+  caps are no target (AGENTS.md). A long feature shows progress and can be cancelled.
 - [ ] P2 **LOFT-TWO-CLOSED-SPLINES (core)** (main too) native/closed_curve_loft_fails.noshape: a surface Loft of two closed interpolated
   splines of 50 points fails; with every point of the first moved 10 % towards the second it builds, as open halves too.
 - [ ] P2 **STEP-OFFSET-FACE-DENSE (core)** (main too) native/step_size_offset_floor.noshape: 20 round floors cut up to an offset surface make
