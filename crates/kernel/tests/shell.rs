@@ -3094,3 +3094,21 @@ fn a_block_behind_a_thin_bar_is_hollowed_too() {
         assert!((v - live).abs() < 1e-3, "{name} {t} mm: {v}, live {live}");
     }
 }
+
+/// The same, its lower block's upper rim rounded by less than the wall, so that the offsets fold: the sealed block's hollow
+/// is the plain cylinder still.
+#[test]
+fn a_rounded_block_behind_a_thin_bar_is_hollowed_too() {
+    set_working_scale(1000.0).unwrap();
+    let cy = |r: f64, z0: f64, z1: f64| make_cylinder(&Plane::from_normal(DVec3::new(0.0, 0.0, z0 * 1e-3), DVec3::Z), r * 1e-3, (z1 - z0) * 1e-3, std::f64::consts::TAU).unwrap();
+    let part = fuse(&fuse(&cy(10.0, 0.0, 10.0), &cy(1.5, 10.0, 16.0)).unwrap().shape, &cy(10.0, 16.0, 26.0)).unwrap().shape;
+    let rim = edges_where(&part, |e| (e.start.z - 0.010).abs() < 1e-7 && (e.start.truncate().length() - 0.010).abs() < 1e-7);
+    assert_eq!(rim.len(), 1);
+    let part = fillet(&part, &rim, 1e-3).unwrap().shape;
+    let all = part.faces();
+    let top = all.iter().position(|f| (f.centroid().unwrap().z - 0.026).abs() < 1e-7).unwrap();
+    let r = shell_solid(&part, &all[top..=top], 2e-3, ShellSide::Inside, ShellMethod::Auto).unwrap();
+    let hollow = (vol(&part) - vol(&r.shape)) * 1e9;
+    let two_cylinders = std::f64::consts::PI * 64.0 * (8.0 + 6.0);
+    assert!((hollow - two_cylinders).abs() < 1e-2, "{hollow} for {two_cylinders}");
+}
