@@ -279,13 +279,17 @@ fn an_open_cut_goes_back_to_who_asks_for_it() {
     }
 }
 
-/// The volumes of a plate and a tool from `data`, of their union and of the plate less the tool, in mm³, both valid.
-fn joined_and_cut(data: &[u8]) -> [f64; 4] {
+/// The volumes of a plate and a tool from `data`, of their union and of the plate less the tool, in mm³, both valid; the
+/// union `by` this path.
+fn joined_and_cut(data: &[u8], by: &str) -> [f64; 4] {
     let both = Shape::from_bin_bytes(data).unwrap().children();
     let volume = |s: &Shape| 1e9 * s.volume().unwrap();
     let run = |op| {
         let r = boolean(op, &both[..1], &both[1..], &BooleanOptions::default()).unwrap().shape;
         assert!(r.is_valid(), "{op:?}");
+        if op == BooleanOp::Fuse {
+            assert_eq!(last_boolean_path(), by);
+        }
         volume(&r)
     };
     [volume(&both[0]), volume(&both[1]), run(BooleanOp::Fuse), run(BooleanOp::Cut)]
@@ -296,7 +300,7 @@ fn joined_and_cut(data: &[u8]) -> [f64; 4] {
 /// took nothing.
 #[test]
 fn a_comb_sunk_into_a_wavy_plate_is_joined_and_cut_right() {
-    let [plate, comb, joined, cut] = joined_and_cut(include_bytes!("data/crash/comb-in-a-wavy-plate.bin"));
+    let [plate, comb, joined, cut] = joined_and_cut(include_bytes!("data/crash/comb-in-a-wavy-plate.bin"), "occt");
     assert!((joined - plate - 496.876).abs() < 0.05, "{:.3} mm³ added", joined - plate);
     assert!((joined - cut - comb).abs() < 0.05, "{:.3} mm³ added, {:.3} taken of {comb:.3}", joined - plate, plate - cut);
 }
@@ -305,7 +309,7 @@ fn a_comb_sunk_into_a_wavy_plate_is_joined_and_cut_right() {
 /// the second crossing was lost (patch 0055), both results left open.
 #[test]
 fn an_edge_that_meets_a_wavy_face_twice_close_together_is_cut_at_both() {
-    let [plate, bar, joined, cut] = joined_and_cut(include_bytes!("data/crash/bar-along-waves.bin"));
+    let [plate, bar, joined, cut] = joined_and_cut(include_bytes!("data/crash/bar-along-waves.bin"), "occt");
     assert!((plate - cut - 281.13).abs() < 0.2, "{:.3} mm³ taken", plate - cut);
     assert!((joined - cut - bar).abs() < 0.2, "{:.3} mm³ added, {:.3} taken of {bar:.3}", joined - plate, plate - cut);
 }
@@ -314,7 +318,7 @@ fn an_edge_that_meets_a_wavy_face_twice_close_together_is_cut_at_both() {
 /// valid, and is made again with a fuzzy value (joined_wrong).
 #[test]
 fn a_union_that_lost_its_tool_is_made_again() {
-    let [plate, comb, joined, cut] = joined_and_cut(include_bytes!("data/crash/comb-in-a-wavy-plate-near-its-corner.bin"));
+    let [plate, comb, joined, cut] = joined_and_cut(include_bytes!("data/crash/comb-in-a-wavy-plate-near-its-corner.bin"), "occt_fuzzy");
     assert!((joined - plate - 895.0).abs() < 0.5, "{:.3} mm³ added", joined - plate);
     assert!((joined - cut - comb).abs() < 0.2, "{:.3} mm³ added, {:.3} taken of {comb:.3}", joined - plate, plate - cut);
 }
