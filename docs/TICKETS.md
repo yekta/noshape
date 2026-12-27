@@ -201,11 +201,12 @@ copy; the small `.fs` cases are synthetic and may be typed into live). "main" = 
 - [ ] P3 **GOGGLES-SPLITS-AND-SPEED (core)** (reported, not reduced) Sheets said to cross the shell that leave one piece with Ok ("Goggles
   shells" s4 and k3, "Top vents" wc); a slot cut of 147 s, 5 s once the 390 x 256 point face was split first.
 - [ ] P3 **SECTION-HATCH-GOGGLES (psui)** (reported, no repro) Wrong hatching in a section view of the foam and the face plate. (psui 12-27 01:52: likely cause, not proven to be what was seen: the foam and the face plate overlap in thin strips, 0.1 to 9 mm wide, in every section measured, and where two parts share material a Part Studio's section draws a third hatch, as live does; both parts' exported meshes are closed. Which section was it?) **Cause (psui 12-27 05:42):** the display mesher. One part's mesh has open sides at every quality, another's has triangles of a thin round turned the wrong way; the section's caps count such a part twice and draw it red. look has the case and writes the fix; psui renders the section again with it.
-- [ ] P2 **GOGGLES-OPEN-TWO-MINUTES (bool)** (side: ours; not new: v0.4.118 118.6 and 139.7 s, v0.4.119's engine 122.7 and 126.5 s; qa 12-27) goggles-1227/native/interference_misses_1155mm3.noshape
+- [ ] P2 **GOGGLES-OPEN-TWO-MINUTES (bool; its fillets core)** (side: ours; not new: v0.4.118 118.6 and 139.7 s, v0.4.119's engine 122.7 and 126.5 s; qa 12-27) goggles-1227/native/interference_misses_1155mm3.noshape
   (PRIVATE) takes about 2 minutes to regenerate, 853 features, 222 s of CPU, vibe2 with other work beside it. Best of 2 rounds per feature in v0.4.119's engine, seconds: Front shell #89 Inner underside
   17.4, Lower shell #339 Housing lip 14.7, Antennas #492 Blade edge back 5.1, Front shell #238 Foam corner clearance 4.8, #225 Port hood ridge 4.4, Lower shell #357 Nose side edges 4.4, Battery
   pack #643 Lettering cut 4.2, Front shell #130 Join antenna necks 3.6, #247 TYPE-C cut 3.2, #165 Crown crest 3.2, #135 Trim at frame 2.4: these eleven are 67 of the 120 s. The rest is spread over
-  many features under 2.3 s. Work on a copy; time it alone, as the loads here differ.
+  many features under 2.3 s. By type (one run at load 60, 142 s): 53 fillets 78 s, 122 extrudes 28 s, 12 Booleans 15 s, 6 splits 7 s, 15 mirrors 6 s, 6 Encloses 6 s; by tab: Front shell 78 s,
+  Lower shell 33 s, the other six 31 s. So the fillets are core's part, the extrudes' cuts and the Booleans bool's. Work on a copy; time it alone, as the loads here differ.
 
 ## qa 12-27: v0.4.119's candidate against v0.4.118, Classic's whole window
 
