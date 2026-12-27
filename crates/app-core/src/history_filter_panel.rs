@@ -192,7 +192,7 @@ impl Render for HistoryFilterPanel {
             .border_color(noshape_ui::role::border_subtle())
             .rounded(px(noshape_ui::t().radius.popup))
             .shadow(noshape_ui::popup_shadow(6., 12., 0.2))
-            .map(noshape_ui::page_card)
+            .map(noshape_ui::page_popover)
             .px(px(inset))
             .when(new, |d| d.py(px(inset)))
             .text_color(pal.text)
