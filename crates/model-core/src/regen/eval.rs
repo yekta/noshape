@@ -10,7 +10,7 @@ use glam::{DMat4, DVec2, DVec3};
 use noshape_kernel as k;
 use noshape_kernel::{Shape, ShapeType};
 use noshape_units::{Dim, LayeredScope, Quantity, UnitPrefs, VariableScope};
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, HashMap, HashSet};
 use std::sync::Arc;
 
 #[derive(Debug, Clone)]
@@ -1720,6 +1720,22 @@ impl<'a> EvalCtx<'a> {
         Ok(())
     }
 
+    /// Ids for the pieces a body comes apart into, none of them taken: two bodies cut by one feature get pieces of
+    /// their own.
+    fn new_piece_ids(&self) -> impl FnMut() -> BodyId + use<> {
+        let feature = self.feature;
+        let own = self.ctx.bodies.iter().flat_map(|b| std::iter::once(&b.id).chain(b.composite.iter().flat_map(|c| &c.members)));
+        let taken: HashSet<u32> = own.filter(|id| id.feature == feature).map(|id| id.index).collect();
+        let mut next = 20_000;
+        move || {
+            while taken.contains(&next) {
+                next += 1;
+            }
+            next += 1;
+            BodyId { feature, index: next - 1 }
+        }
+    }
+
     /// Replace a body's shape after a local operation (fillet, shell...).
     pub fn replace_body(&mut self, bi: usize, shape: Shape, faces: Vec<Name>) {
         self.flush_aliases();
@@ -1731,14 +1747,15 @@ impl<'a> EvalCtx<'a> {
             let member_of: HashMap<&Name, usize> = old.faces.iter().zip(&c.face_members).map(|(n, m)| (n, *m as usize)).collect();
             let mut used = vec![false; c.members.len()];
             let mut members = Vec::with_capacity(pieces.len());
-            for (j, p) in pieces.into_iter().enumerate() {
+            let mut new_id = self.new_piece_ids();
+            for p in pieces {
                 let m = p.names.faces.iter().filter_map(|n| member_of.get(n)).find(|&&m| !used[m]).copied();
                 let (id, name) = match m {
                     Some(m) => {
                         used[m] = true;
                         (c.members[m].clone(), c.member_names.get(m).cloned().unwrap_or_else(|| self.ctx.alloc_part_name(old.kind)))
                     }
-                    None => (BodyId { feature: self.feature, index: 20_000 + j as u32 }, self.ctx.alloc_part_name(old.kind)),
+                    None => (new_id(), self.ctx.alloc_part_name(old.kind)),
                 };
                 members.push(Arc::new(Body::named(id, name, old.kind, p.shape, p.names, old.color, self.feature)));
             }
@@ -1749,9 +1766,13 @@ impl<'a> EvalCtx<'a> {
         if let Some(first) = iter.next() {
             self.ctx.bodies[bi] = Arc::new(Body::named(old.id.clone(), old.name.clone(), old.kind, first.shape, first.names, old.color, self.feature));
         }
+        if iter.len() == 0 {
+            return;
+        }
+        let mut new_id = self.new_piece_ids();
         for (j, p) in iter.enumerate() {
             let name = self.ctx.alloc_part_name(old.kind);
-            let id = BodyId { feature: self.feature, index: 20_000 + j as u32 };
+            let id = new_id();
             self.ctx.bodies.insert(bi + 1 + j, Arc::new(Body::named(id, name, old.kind, p.shape, p.names, old.color, self.feature)));
         }
     }
