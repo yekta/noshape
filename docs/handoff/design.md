@@ -1,6 +1,14 @@
-# design: current state (2026-12-27 23:02 UTC)
+# design: current state (2026-12-27 23:18 UTC)
 
-## 12-27 23:02 (newest)
+## 12-27 23:18 (newest)
+- Tip of `agent/design-typed`: `7c5dabf1b7` (small fields' text side in callout, note, cell and Release panels; tab manager's test measures the first row) and on top of it the ruler's line rule (`git log -1`).
+- Retest of `6916ef9118` on spark (red.log): all green, New document's typed-over name too, except the tab manager's search field test: the TEST was wrong (all rows had one name, it measured the last). Drawing's 10 px field = the callout panel's text height (`drawing_callout.rs` HEIGHT); fixed, proof in red2.log.
+- **Running**: `design-red2` (red2.log, ends RED2-DONE: app, drawing-ui, release-ui in full, with the line rule), then `design-red3` (red3.log, RED3-DONE: the other screens' box tests). Both wait behind qa's parts on spark. `design-nx2nd` (nx23-*), then `design-nx3rd` (nx24-*) with the new app: `ringnx` = 12-27 23:12, merge `221d1a65ef` with look's outline fixes, so nx23's scenes get it as well. `design-dbg-ymini` still waits on ymini.
+- **New rule in the ruler** (`crates/ui-test-support/src/ruler.rs` `measure_lines`): a line (filled quad up to 2 px, or a quad with one border) whose end is under 4 px from the edge of the smallest card round it (rounding over 11, at least 160 x 60) is a fault: "lines that touch their card". Not yet compiled. Read its findings in red2/red3; a table's own grid that touches its card counts too: decide each.
+- Pass over my screens' code for the user's rules (aud.py line|click, one.py, xs.py): heights and rounding of everything clickable go through a step; no typed-in cross, arrow, checkbox or tab outside Classic's branches. Left: Weld's two Stagger radios are the library's own, unpatched `Radio` (`drawing_weld.rs:443`): compare with the other radios, one component.
+- Question of behaviour (Classic too, for live): with Hatch region open, a click on another tool that isn't a sketch tool (Callout) leaves the hatch panel open under the new panel. What does Onshape do? Nothing changed.
+
+## 12-27 23:02
 - Tip `6916ef9118` (agent/design-typed). Not compiled; chk.sh (syntax, guard) green on `a72b3b74f7`, before the last one-line change.
 - New document's missing keyboard line was the TEST, by reading: a box's fill and its line are two quads with the same bounds, `ruler::fields` read the line's colour from the fill (always alpha 0). `TypedField.line` now comes from the line's quad. The test also types "Gear" over the selected "Untitled document" (through `WindowExt::focused_input`), so it proves focus + selection as live. To be proven by red.log.
 - Dimension palette's prefix, suffix and tolerance fields had no `typed_side(4.)` (text began about 9 in): fixed (`6916ef9118`). Prefix is 80 wide, so it may be the 10 px field, but no tool click is known to open the palette: near.log decides. Not it, by the sums: surface finish and weld (`kit_field` = 12), sketch dimension (12), GD&T (69 wide).
