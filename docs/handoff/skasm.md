@@ -1,29 +1,26 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-27 11:05 UTC. Read docs/DECISIONS.md first; history (all states until 12-26 16:44) is in docs/handoff/archive/skasm.md.
+Updated 2026-12-27 13:47 UTC. Read docs/DECISIONS.md first; history (all states until 12-26 16:44) is in docs/handoff/archive/skasm.md.
 
 ## Now
-- **P0 FS-FOLD-AFTER-SPLIT-FAILS: QUEUED aece49ef2d (11:58, agent/skasm-fold, one commit on main).** Cause: since 53bb7138b5 a solid's edge keeps its sheet metal attribute under its CURRENT name when a
-  cut renames it; accept.rs `definition_type` looked under the pick's saved name and dropped the pick. The document is as v0.4.118's again (32 / 82 / 9226.6846), noshape-custom and -model green (897), the 81
-  public sheet metal / custom documents on ymini differ from live in 7, the same 7 without the fix. A parity run reads documents with today's names, so it can't see such a fault: only a SAVED document can (qa's 191).
-  When landed: tick the ticket; delete ymini skasm-keep/p0, vibe2 ~/keep/skasm/fold, local /root/tmp/skasm/{fold,p0t}.
-- **SM-ROUND-RELIEF-FAILS (P1, new ticket): a sized round corner relief is an Error at most sizes,** in v0.4.118 too; found by the T2 test an_under_sized_corner_relief_warns, red on the Mac only (12 mm). Next after the two sketch tickets.
-- Asked of live2 in the relay file (11:55): a Flange on an edge a later cut splits in two, one piece or both (ours one).
-- **Corner break (agent/skasm-cbreak ab373b3730, now on aece49ef2d, no longer on skasm-mid):** crates' tests and clippy green 12:2x. Unit skasm-cbk2 (ymini, cbk2.txt, CBK2DONE): its parity model and all slow
-  sheet metal / FeatureScript tests. Green (only an_under_sized_corner_relief_warns may fail): land it for the next release, once aece49ef2d is on main.
-- **Order from the lead (12:2x):** 1 SKETCH-MIDDLE-BACK-EDGE, then the plane seen edge on; 2 the midpoint box (hm1218-vperp2, the four wake-stop takes) before anything lands; 3 SM-ROUND-RELIEF-FAILS;
-- **Waiting runs (13:20):** vibe2: skasm-rr (round reliefs, rr.txt, RREND; clean commit ready: agent/skasm-round2) → skasm-stc (agent/skasm-stack-c = split-edge flange + plane seen edge on; model sheetmetal tests, then the whole UI crate; flsp/stc.txt, STCEND) → ymini, after skasm-cbk2 too: skasm-mid2 (switches the worktree skasm-next to agent/skasm-mid2 itself; mid2/mid2.txt, MID2END). Don't switch skasm-next while these run; new commits go through a temporary index (GIT_INDEX_FILE, commit-tree). skasm-stack-c before queuing: the slow sheet metal and FeatureScript tests, and the app replay of hm1226-edgeback.
-- **SKETCH-MIDDLE-BACK-EDGE:** the UI test (in agent/skasm-stack-c) passes on lavapipe, so it doesn't show the fault: the traced app on spark (skasm-em3, skasm-jud) is next.
-- **State 12-27 13:26. Queue nothing to land before the lead says the 0.4.119 branch is cut.** vibe2 is for the release until about 16:30 (small, low-priority runs only); spark is full until about 15:00 (2 GB free, hold set at 13:24).
-- **SPLIT-PIECE-NAME-COLOUR** (05:00 release, the lead: no rush): written on agent/skasm-look (bc03ad5ce3, off main f6aa866bdc), not compiled yet. `PartProperties::pieces` keeps the pieces' look per cutting feature, `StudioDisplay::pieces` / `Context::pieces` say which part a piece is of, every writer of a name or colour calls `keep_pieces_look`. Tests `a_cuts_pieces_keep_their_parts_name_and_colour` (model) and `the_first_piece_of_a_cut_is_renamed_alone` (ops e2e). Unit skasm-eon (behind skasm-stc, vibe2, worktree skasm-next detached): /root/tmp/skasm/rr3/look.txt. Before landing: noshape-model, -custom, -ops, -assembly full tests, the slow split tests, the nine split documents unchanged, a file saved by the current main opens the same. Send the lead the sha.
-- **Unit skasm-rr3** (ymini2, waits for its slot; /root/tmp/skasm/rr3/rr3.txt): agent/skasm-try = agent/skasm-stack-c2 (flange, plane seen edge on, the flange test's scope set) + agent/skasm-round3 (round relief cutter stops short of the bend's axis). ROUNDDONE = the sizes, SLOWDONE = the slow sheet metal and FeatureScript tests. skasm-round and skasm-round2 failed at every size (13:15).
-- **skasm-stc** (vibe2): the flange test failed only for want of a merge scope in the test (fixed in stack-c2); its UI part still ran at 13:26 (flsp/stc.txt): the two new edge-on tests must be ok.
-- **skasm-ids is green** (model 894 + 167 passed, IDSDONE): agent/skasm-ids and agent/skasm-split2 may land after their slow tests. **agent/skasm-horord failed**: `horizontal_on_two_points_turns_the_second_about_the_first`, the point picked second stayed at (15.145, 7.022), live (13.849, 12.254); something moves the line's end before `level_points` (not `place_second_line` or `carry_free_line`): trace it on ymini2.
-- **skasm-em3 and skasm-jud ended without a run** (spark: ssh rc 255; the replays still waited for the slot). Start both again when spark is free (em3/em3.sh, jud/jud.sh; rewrite the variable deletes in them first).
-- skasm-cbk2 (ymini) still waits, then skasm-mid2.
-- **Missing dimension:** live2's four cases all place it; likely a red constraint tile 2 to 3 px from the second click. No code until live2's next take.
-  4 the chamfer stack goes in after the release branch is cut (about 15:15, the lead says when). qa passed all 253 documents with the fold fix; nothing more from me for tonight.
-- /root/tmp/skasm/gog and idssrc are deleted (5 GB).
+- **State 12-27 13:47.** aece49ef2d (FS-FOLD-AFTER-SPLIT-FAILS) is in the release branch and reaches main with the lead's stack 612f0a23db (queued 13:33, about 14:20). **Once that's on main I may queue the corner break and the
+  chamfer stack** (the lead, 13:37): rebase first, run the slow sheet metal and FeatureScript tests before each. vibe2: small runs at low priority until about 16:30; spark full until about 15:00.
+- When aece49ef2d is on main: tick the ticket; delete ymini skasm-keep/p0 (my files only, look first), vibe2 ~/keep/skasm/fold, local /root/tmp/skasm/fold and /root/tmp/skasm/p0t.
+- **SPLIT-PIECE-NAME-COLOUR** (05:00 release): agent/skasm-look bc03ad5ce3. Unit skasm-eon (rr3/look6.sh, vibe2, after skasm-stc; rr3/look.txt, LOOKEND) compiles it, runs its two tests, builds its CLI (~/tmp/skasm/ck/cli-look),
+  then ck.py (files saved by v0.4.118, main and the fix, each opened by the others: main itself fails only "new renamed 0" and "new renamed 2", as it should) and qa's nine split documents (nine.py: "differ 0"). Then the full
+  model, custom, ops, assembly(-ui) and part-studio-ui tests, the slow split tests, the sha to the lead, land. Files from v0.4.118 open as in main (later pieces have their own numbers there, SPLIT-PIECE-IDS).
+- **SM-ROUND-RELIEF-FAILS:** agent/skasm-round3 builds all six sizes with live's 25 faces and 53 edges; volumes 0.09 to 0.17 mm³ above live's (8 mm: 8468.3340, live 8468.1680), the base's is exact. Unit skasm-rr4 (ymini2, after
+  skasm-rr3; rr4/rr4.txt, RR4END) measures it with 16 to 128 sections and lists the faces at 8 mm (log skasm-keep/rr4/s32.log) against live's (round-relief-1227/relief-t1.json). It edits worktree skasm-perp: before using that
+  worktree restore crates/custom/src/custom/host/sheetmetal.rs and crates/model/tests/sheetmetal_std.rs there. Don't widen the test's 0.01 mm³ without the cause.
+- **Flange on both pieces (agent/skasm-stack-c2):** its test's notch failed as an Extrude ("failed: None") also with the merge scope; rr4 cuts in both directions (rr4/std-flange.rs = the clean file). Green there: commit it.
+- **Plane seen edge on (stack-c2):** coincident_takes_a_plane_seen_edge_on is ok on vibe2; the rest of the UI crate ran at 13:47 (1335 of 1504 ok, none failed). Then the app replay of hm1226-edgeback (t1, t2).
+- **Slow sheet metal / FeatureScript tests of agent/skasm-try:** in skasm-rr3 (rr3/rr3.txt, SLOWDONE).
+- **Corner break (agent/skasm-cbreak ab373b3730):** skasm-cbk2 (ymini, about 17 tickets there) → skasm-mid2 (midpoint box).
+- **Chamfer stack:** agent/skasm-pcb d7da81a1a5; lp/lp.diff goes in as its own commit; tell core when it's on main. **agent/skasm-horord efb2de4f5b** on top: only its test was wrong (the point is drawn AFTER the line, as in live's
+  take; main's rule in `level_lines` turns what was drawn later); needs one run of the scene tests.
+- agent/skasm-ids and agent/skasm-split2 are green, their slow tests still to run.
+- **skasm-em3 and skasm-jud** (spark, after 15:00): start again with em3/em3.sh and jud/jud.sh (the deletes are written out now).
+- **Missing dimension:** no code until live2's next take.
 - **SKETCH-MIDDLE-BACK-EDGE (P1): the cause written here at 12:10 was WRONG.** The view there is from below (N pressed twice, direction +z), so id 8 (z 0, CapStart) IS the front edge and the Mac
   player picks it right at all three places. Don't write the "look among the part's edges" fix. The fault shows only in the app: /root/tmp/skasm/em2/o1 (Linux), step 88 gives z 5.000, steps 101 and 114 z 0.
   Suspect: `midpoint_armed` in `update_hover` (behaviors.rs ~5121-5149): a snapped edge stays armed while the pointer is in the middle's window, also when the raw pick is no edge. Not shown yet.
