@@ -2409,6 +2409,18 @@ Evidence: live/studios/fv-1121/ (times.json, recheck/); behaviours "studios fv-1
 | Undo in a drawing | leaves nothing selected | hm1224-drw-sectiondrag s64, -sectline s49, -viewdrag2 s23 | = (db884d280a) |
 | Dimension's first edge after the click | stays orange (55 px of the line in both takes; the state reader misses it behind the dimension's glyphs) | hm1224-drw-box s15 | = |
 
+### feel-1227 (arrows seen end-on, right-click menus, a drawing's break line; live2's hm1225 to hm1227 takes, two each unless said) [psui]
+
+| Item | Live | Take | Status |
+|---|---|---|---|
+| Move face's and Extrude's arrow seen end-on | up to 5.0 degrees not drawn, the hover and the click take what is behind it; from 5.44 drawn, it wins the hover and a click turns the direction | hm1227-moveface-arrow-behind, -endon2 | = (`move_faces_arrow_seen_end_on_takes_nothing`) |
+| Section view's arrow seen end-on | not drawn up to 10.0 degrees, drawn and lit from 10.87 (one take); its turning rings as the arrows above; the round base always | hm1227-arrow-endon-section, -section2 | = (`the_section_arrow_and_rings_are_gone_seen_end_on`) |
+| Key in a feature row's right-click menu or the camera menu | an arrow closes it and turns the view 15 degrees; Space closes it; Home, End, Enter, Tab do nothing | hm1227-menukeys2, -menukeys-cam | = (`a_right_clicks_menu_and_the_camera_menu_choose_nothing_by_key`) |
+| Pointer beside an open right-click menu | no row, part, face or button lights, no tooltip, an arrow for a pointer; the camera menu too (one take) | hm1227-menubehind, -menubehind2 | = (`nothing_lights_behind_an_open_right_click_menu`) |
+| …a click there / a right click on another row or part | only closes the menu / opens that one's menu at once | hm1227-menubehind2 (one take) | = (the same test) |
+| …the wheel / a middle drag there | nothing, the menu stays, a long list doesn't scroll / closes the menu, the view stays | hm1227-menubehind2, -menubehind-scroll (one take each) | = (the same test; the list's scrolling has no test) |
+| Break line in a drawing | either line hovered lights both, each with a round grip in its middle; Delete while only hovered does nothing; a click selects the break, Delete then removes all of it, one undo brings it back unselected | hm1225-drw-breakdrag, hm1226-drw-breakhover | = (`a_break_line_dragged_moves_alone_and_the_view_keeps_its_middle`) |
+
 ## Fix queue (biggest feel impact first)
 1. ~~Sketch click vs drag 5 px; inferences (parallel, perpendicular, H 7 / V 6, alignment after a rest); arc colour;
    Ctrl+click~~ (psui 11-13).
