@@ -86,13 +86,13 @@ enum MixedCorners {
 }
 
 impl MixedCorners {
-    /// The steps of work a try may take, well above what the largest one that came out took (39k at square corners,
-    /// 10k at others): the last of them stands in for an error, which mustn't take seconds longer.
+    /// The steps of work a try may take, on all threads: three times what the largest one that came out took (40k at
+    /// square corners, 86k at others). The last of them stands in for an error, which mustn't take seconds longer.
     fn work(self) -> u64 {
         match self {
             MixedCorners::Picked => u64::MAX,
-            MixedCorners::ThirdUnpickedSquare => 80_000,
-            MixedCorners::ThirdUnpicked => 20_000,
+            MixedCorners::ThirdUnpickedSquare => 125_000,
+            MixedCorners::ThirdUnpicked => 260_000,
         }
     }
 }
@@ -371,8 +371,8 @@ enum AtConcaveArc {
     RunsIn,
 }
 
-/// The steps of work a round that rolls off at an arc may take (the largest one that came out took 3.6k).
-const ROLL_OFF_WORK: u64 = 15_000;
+/// The steps of work a round that rolls off at an arc may take (the largest one that came out took 6.5k).
+const ROLL_OFF_WORK: u64 = 20_000;
 
 fn at_concave_arc(shape: &k::Shape, edges: &[usize]) -> Option<AtConcaveArc> {
     let links = TangentLinks::new(shape)?;

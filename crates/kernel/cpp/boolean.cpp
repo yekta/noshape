@@ -429,7 +429,7 @@ struct PoolContext
   double                   left; // CPU seconds until the launcher's budget would jump (-1: it has none)
   const PoolContext*       clock;
   uint32_t                 settings;
-  WorkBudget*              work; // (a bound that counts all threads; when put back, the thread's own)
+  WorkBudget*              work; // (when put back, the thread's own)
 };
 thread_local PoolContext        t_pool_context{nullptr, nullptr, nullptr, 0, 0, -1, nullptr, 0, nullptr};
 thread_local const PoolContext* t_pool_clock = nullptr; // the job this thread is running a part of
@@ -438,7 +438,7 @@ thread_local const PoolContext* t_pool_clock = nullptr; // the job this thread i
 extern "C" void* noshape_pool_capture()
 {
   const uint32_t    settings = brep_thread_settings();
-  WorkBudget* const work     = t_work != nullptr && t_work->all_threads ? t_work : nullptr;
+  WorkBudget* const work     = t_work;
   if (t_cancel == nullptr && t_deadline == nullptr && t_spent == nullptr && settings == 0 && work == nullptr)
     return nullptr;
   double            left     = -1;
@@ -16858,7 +16858,7 @@ struct RustWork
 thread_local std::vector<std::unique_ptr<RustWork>> t_rust_work;
 } // namespace
 
-// A work bound on this thread until work_end (k::with_work), its OCCT pairs serial so every step is counted here.
+// A work bound on this thread until work_end (k::with_work), its OCCT pairs serial; the pool's threads count too.
 void work_begin(uint64_t steps)
 {
   auto r     = std::make_unique<RustWork>();
