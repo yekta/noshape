@@ -3360,6 +3360,16 @@ fn sharp_edges_in_reach(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], fac
     let lines = chain.iter().map(|c| points_along(&c.shape)).collect::<FResult<Vec<_>>>()?;
     let boxes = chain.iter().map(|c| c.shape.bounding_box(false)).collect::<Result<Vec<_>, _>>()?;
     let in_reach = |e: &Shape| e.bounding_box(false).map_or(true, |b| boxes.iter().any(|c| (b.min - c.max).max(c.min - b.max).max(DVec3::ZERO).length() < 2.0 * r));
+    // A face is never nearer than its surface: what that says of a plane or a cylinder, without a projection.
+    let walls = supports.iter().map(|&f| Ok((f, faces[f as usize].face_surface()?))).collect::<FResult<BTreeMap<u32, k::Surface>>>()?;
+    let at_least = |f: u32, c: DVec3| match walls.get(&f) {
+        Some(k::Surface::Plane(p)) => (c - p.origin).dot(p.normal.normalize()).abs(),
+        Some(k::Surface::Cylinder { origin, axis, radius, .. }) => ((c - *origin).cross(axis.normalize()).length() - radius).abs(),
+        _ => 0.0,
+    };
+    // (A plane's normal is the same everywhere.)
+    let planes = walls.iter().filter(|w| matches!(w.1, k::Surface::Plane(_)));
+    let flat = planes.map(|(&f, _)| Ok((f, faces[f as usize].normal_at_uv(0.0, 0.0)?.normalize()))).collect::<FResult<BTreeMap<u32, DVec3>>>()?;
     // Whether the ball resting on the face `on` at `q` cuts into the face across the picked edge (or misses it past its end).
     let covered = |on: u32, q: DVec3| -> FResult<bool> {
         let beside: Vec<(f64, u32)> = chain.iter().zip(&lines).filter_map(|(c, l)| ef[c.index].iter().find(|&&f| f != on).filter(|_| ef[c.index].contains(&on)).map(|&f| (off_line(l, q), f))).collect();
@@ -3367,17 +3377,32 @@ fn sharp_edges_in_reach(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], fac
         if nearest >= 4.0 * r {
             return Ok(false);
         }
-        let center = q + faces[on as usize].normal_at_point(q)?.normalize() * r;
-        let mut across: Vec<u32> = beside.iter().filter(|b| b.0 < nearest + r).map(|b| b.1).collect();
-        across.sort_unstable();
-        across.dedup();
-        for f in across {
-            let out = center - faces[f as usize].project_point(center)?.point;
-            if out.length() < 1.05 * r || out.normalize().dot(faces[f as usize].normal_at_point(center)?.normalize()) < 0.99 {
+        let up = match flat.get(&on) {
+            Some(n) => *n,
+            None => faces[on as usize].normal_at_point(q)?.normalize(),
+        };
+        let center = q + up * r;
+        // (One face squarely across, out of the ball's reach, is enough: those beside it are missed past their ends.)
+        let mut across: Vec<(f64, u32)> = beside.into_iter().filter(|b| b.0 < nearest + r).collect();
+        across.sort_unstable_by(|a, b| a.0.total_cmp(&b.0));
+        let (mut clear, mut asked) = (false, Vec::new());
+        for (_, f) in across {
+            if asked.contains(&f) || clear && at_least(f, center) > 1.06 * r {
+                continue;
+            }
+            asked.push(f);
+            let foot = faces[f as usize].project_point(center)?;
+            let out = center - foot.point;
+            if out.length() < 1.05 * r {
                 return Ok(true);
             }
+            let normal = match flat.get(&f) {
+                Some(n) => *n,
+                None => faces[f as usize].normal_at_uv(foot.u, foot.v)?.normalize(),
+            };
+            clear = clear || out.normalize().dot(normal) >= 0.99;
         }
-        Ok(false)
+        Ok(!clear)
     };
     let mut far = Vec::new();
     for (e, fs) in ef.iter().enumerate() {
@@ -3439,6 +3464,10 @@ pub fn foot_overflow_blend(ev: &mut EvalCtx, bi: usize, edges: &[usize], r: f64)
     if far.is_empty() {
         return Ok(false);
     }
+    let debug = std::env::var_os("NOSHAPE_BLEND_DEBUG").is_some();
+    if debug {
+        eprintln!("foot overflow: ball tools for a loop of {} edges", chain.len());
+    }
     let made = with_concave_balls(|| with_sides_on_faces(|| ball_tools(shape, &chain, &ef, &faces, ([r; 2], Section::Circular, false, false), scale, None)));
     let Ok((tools, conics, of)) = made else {
         keep_loop_tools(shape, &chain, &ef, &faces, r, made);
@@ -3473,7 +3502,6 @@ pub fn foot_overflow_blend(ev: &mut EvalCtx, bi: usize, edges: &[usize], r: f64)
         keep_loop_tools(shape, &chain, &ef, &faces, r, Ok((tools, conics, of)));
         return Ok(false);
     }
-    let debug = std::env::var_os("NOSHAPE_BLEND_DEBUG").is_some();
     // How far a piece's points reach out of a wall, at most (negative: into the part).
     let side = |p: &Shape, w: &Shape| -> f64 {
         let mut far = 0.0f64;
