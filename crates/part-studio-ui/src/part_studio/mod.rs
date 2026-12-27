@@ -1685,7 +1685,7 @@ impl PartStudioView {
         if self.ui.split_task.is_some() || !self.built.as_ref().is_some_and(|b| b.sketches_too_coarse(&camera, size)) {
             return;
         }
-        let opts = self.scene_options(cx);
+        let opts = SceneOptions { sketch_view_moves: true, ..self.scene_options(cx) };
         let job = SceneJob { shown: self.display_for_scene(), base: self.preview_base_job(&opts, cx), opts };
         let of = (self.display_seq, self.scene_gen, self.built_seq);
         let (cache, up) = (self.cache.clone(), self.gpu.uploader().clone());
