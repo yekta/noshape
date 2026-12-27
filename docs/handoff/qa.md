@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-27 22:20)
+# QA handoff (agent qa; current state only, updated 2026-12-27 23:29)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,20 +7,19 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (2026-12-27 22:20 UTC)
+## RESUME HERE (2026-12-27 23:29 UTC)
 
 **HOLD on v0.4.119 (4a5f765cbc), in TICKETS' newest blockers section; nothing is published or tagged. The next release is the 05:00 one** with core's fix, or without
 9d29cdd10a + 612f0a23db and the fillets built on them if no tested fix by 03:30 (lead). Taking both out of 4a5f765cbc gives no conflicts (tried 12-27).
-1. **Cause found and rebuilt plain** (TICKETS FILLET-TRIM-SLOW): a round on a closed concave run whose sharp rims lie within two radii. vibe2 ~/keep/qa/groove-column.noshape;
-   `python3 ~/keep/qa/ud119/ring.py <cli> <out> 0 <depth>`. core has it; its fix is origin/parked/core-foot-cheap, building on vibe2, due by 23:30, then bool checks it.
-2. **When a CLI with the fix exists, run on vibe2:** `~/bin/slot ~/keep/qa/fillet-private.sh <cli>` (dock, AppleWatchDock, column; PASS needed; also in docs/TESTS.md for every fillet
-   land; it FAILs the slow build; its trial on 5501f686, which must PASS, waits in the slot: unit qa-fpt, ~/keep/qa/ud119/fpt.log), then vp.sh's two documents
-   with that CLI against v0.4.118, the tests of the two commits, and shapes.py against 5aeafcf4. Bar: each feature within 20 % or 0.1 s of v0.4.118, bodies as v0.4.119's or
-   better. c2-valve-config's exception ends with the fix if it is the same cause. Take HOLD out of TICKETS only when it passes.
-3. **Private timing of v0.4.119's engine is settled** (lead 21:46; not going out): only dock and AppleWatchDock 403 and 405 are over the limit; shell_after_fillets' failing Shell +10 % is under it.
-   Still to come: **qa-ud2** behind bool's picks, 4 rounds of rack2 (feature 54, chamfer) and dimple_rims_curved -> ~/keep/qa/ud119/ud2a.jsonl, ud2.log. If the chamfer holds up: 5501f686 against
-   0088dfd7 first. core's fix is timed only on the build core confirms (bool has b781b5a9f7, not confirmed as final). GOGGLES-OPEN-TWO-MINUTES filed (bool, P2).
-4. **qa-vp** (vibe2 unit, queued behind it): c2-valve-config 3 and 1 mm and pulley02-maxwell on v0.4.118, 5501f686, 0088dfd7 -> ~/keep/qa/ud119/vp.log, VP-DONE. Tell the lead.
+1. **core's final fix is fcd512dd8f** (parked/core-foot-cheap; CLI vibe2 ~/keep/qa/clis/fcd512dd). Timed 23:20 with ~/keep/qa/fixtime.sh: PASS on dock, AppleWatchDock, column, pulley and
+   valve (compat/fixtime-fcd512dd.txt; lead agreed, the valve's exception is over). Bodies against 5aeafcf4: column, pulley, valve the same.
+2. **Open before HOLD comes out of TICKETS** (then without asking): bool's gate, and dock's and AppleWatchDock's bodies. When bool says its four parts are through (or by 02:30 at the latest), on vibe2 as
+   two slot tickets: `~/keep/qa/bodies.sh <that CLI>` -> ~/keep/qa/ud119/bodyfix.log (ends BODIES-DONE), then `~/keep/qa/ud119/ud2.sh` (rack2's chamfer, feature 54) -> ud2.log, UD2-DONE.
+   If the chamfer holds up: 5501f686 against 0088dfd7 first. Numbers to the lead by 03:30. A body that differs: document and feature to core and the lead.
+3. **v0.4.120** = main after the batch checked at 23:25 + core's fix + the lead's Windows test fix; psui's 15 commits are not in it. The lead sends the id: then bin/on0500.sh <sha>, bin/cand1225.sh <sha> <CI run>.
+   Its shapes compare with shapes/0.4.118-h (6f548acc's walks: same part-making code; also on ymini2 with a stand-in CLI). Splits by a round face may cut further than in v0.4.118 (skasm 78642c30e6): a changed document
+   goes to skasm and the lead with feature and both volumes; Ok -> Error or a lost part holds.
+4. **Real pointer:** vibe2 `~/keep/qa/xt/xtpass.sh <app under ~/keep/qa/apps>` as a user unit (5 min; rows, draw, toolslow against v0.4.118 and the held build; tried 22:56). Draft verdict compat/verdict-0500-draft.md.
 5. **Classic dark is done** (168 recordings, 0 not measured, nothing worse; lead told 21:27). Expected against v0.4.118: clock times, folder path, under a right-click menu an unlit row,
    no eye, no outline, menus 1 px lower or 18 px higher (a row that now wraps).
    Pictures that change from replay to replay, never new: ver-version-properties-tree 02 06 08 10 12, ver-toggle-merges 02 04 06, ver-merge-drawing-info 02 06 08,
