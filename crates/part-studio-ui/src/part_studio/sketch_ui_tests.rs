@@ -542,9 +542,12 @@ fn sketch_drags_hide_the_fills_and_undo_one_at_a_time_as_live(cx: &mut TestAppCo
     event(cx, ViewportEvent::ToolDrag { position: DVec2::new(620., 330.) });
     assert!(fills_hidden(cx), "the fills hidden while the corner is dragged");
     assert!(cx.update(|cx| view.read(cx).highlighted_hover(cx).is_empty()), "no hover orange while dragging");
+    let built = |cx: &mut TestAppContext| view.read_with(cx, |v, _| v.built_seq);
+    let before = built(cx);
     event(cx, ViewportEvent::ToolUp { position: DVec2::new(620., 330.), modifiers: Modifiers::default() });
     wait_until(cx, window, |cx| !view.read(cx).ui_busy());
     assert!(!fills_hidden(cx), "back on release");
+    assert_eq!(built(cx), before + 1, "the scene built once, its fills in it");
     let one = state(cx).expect("the sketch");
     assert!(one.0 != start.0 && one.1 == start.1, "the corner moved, no constraint added");
     drag(cx, window, &view, (500., 400.), (480., 420.), 4);
