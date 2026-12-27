@@ -2390,9 +2390,10 @@ pub fn hidden_edges_dashed(display: &StudioDisplay, faces: &[Reference], up: &Up
 /// and their curved faces' own silhouettes (live selection/10: a feature
 /// hovered in the list outlines its part with ~2 px of #ffc685 on the
 /// outline itself; the inner edges stay black). A face boundary used by one
-/// face only (a sheet's) always shows.
+/// face only (a sheet's) always shows, as does one against a face not in
+/// `faces` (live hm1227-rowmenu-one: a Fillet's row outlines its whole face).
 pub fn hover_silhouette(display: &StudioDisplay, faces: &[Reference], up: &Uploader) -> Option<Instance> {
-    silhouette(display, faces, theme::view().highlight.hover.hex(), 2.6, up)
+    silhouette_segments(display, faces, 2.6, true).map(|d| silhouette_instance(&d, theme::view().highlight.hover.hex(), up))
 }
 
 /// The silhouette of `faces` (see [`hover_silhouette`]) in `color`, `width` px.
@@ -2402,6 +2403,11 @@ pub fn silhouette(display: &StudioDisplay, faces: &[Reference], color: u32, widt
 
 /// [`silhouette`]'s segments, without the GPU (a background task's part: 20-28 ms for a whole part of c2-bottle-split).
 pub fn silhouette_data(display: &StudioDisplay, faces: &[Reference], width: f32) -> Option<SilhouetteData> {
+    silhouette_segments(display, faces, width, false)
+}
+
+/// `bounded`: the edges between `faces` and the body's other faces always show.
+fn silhouette_segments(display: &StudioDisplay, faces: &[Reference], width: f32, bounded: bool) -> Option<SilhouetteData> {
     let want: std::collections::HashSet<&Reference> = faces.iter().collect();
     let q = |p: &[f32; 3]| [(p[0] * 1e6).round() as i64, (p[1] * 1e6).round() as i64, (p[2] * 1e6).round() as i64];
     let mut out = SilhouetteData::default();
@@ -2439,7 +2445,7 @@ pub fn silhouette_data(display: &StudioDisplay, faces: &[Reference], width: f32)
         }
         for users in sides.values() {
             let Some(&(fi, n1, a, b)) = users.iter().find(|u| lit[u.0]) else { continue };
-            let n2 = users.iter().find(|u| u.0 != fi).map_or(-n1, |u| u.1);
+            let n2 = users.iter().find(|u| u.0 != fi && (lit[u.0] || !bounded)).map_or(-n1, |u| u.1);
             out.segments.push(SilhouetteSegment { a, b, n1: n1.into(), n2: n2.into(), pick_id: 0, width });
         }
     }
