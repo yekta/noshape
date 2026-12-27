@@ -278,6 +278,8 @@ struct LeafInstance {
     inner: DMat4,
     studio: TabId,
     body: Option<BodyId>,
+    /// A whole Part Studio (`body: None`): what of it comes in.
+    contents: super::StudioContents,
     config: ConfigValues,
     regen: Arc<RegenResult>,
     name: String,
@@ -2500,6 +2502,10 @@ impl AssemblyEvaluator {
     /// regenerates).
     pub fn sketch_studio(&mut self, doc: &Document, tab: TabId, sketch: FeatureId, config: &ConfigValues) -> Option<Arc<RegenResult>> {
         let r = self.studio(doc, tab, config)?;
+        self.sketch_of(r, tab, sketch, config)
+    }
+
+    fn sketch_of(&mut self, r: Arc<RegenResult>, tab: TabId, sketch: FeatureId, config: &ConfigValues) -> Option<Arc<RegenResult>> {
         let key = (tab, sketch, serde_json::to_string(config).unwrap_or_default());
         if let Some((src, built)) = self.sketch_bodies.get(&key)
             && Arc::ptr_eq(src, &r)
@@ -2509,6 +2515,22 @@ impl AssemblyEvaluator {
         let built = sketch_wire_result(&r, sketch).map(Arc::new);
         self.sketch_bodies.insert(key, (r, built.clone()));
         built
+    }
+
+    /// The shown sketches of a whole Part Studio brought in with its Sketches on ("Edit Part Studio instance"), each on
+    /// `studio`'s path.
+    fn shown_sketches(&mut self, studio: &LeafInstance) -> Vec<LeafInstance> {
+        if !studio.contents.sketches {
+            return Vec::new();
+        }
+        let shown: Vec<FeatureId> = studio.regen.display.sketches.iter().filter(|s| !s.hidden).map(|s| s.feature).collect();
+        shown
+            .into_iter()
+            .filter_map(|sketch| {
+                let regen = self.sketch_of(studio.regen.clone(), studio.studio, sketch, &studio.config)?;
+                Some(LeafInstance { body: Some(sketch_body_id(sketch)), regen, ..studio.clone() })
+            })
+            .collect()
     }
 
     /// Regenerate a Part Studio for a configuration (cached).
@@ -2800,7 +2822,12 @@ impl AssemblyEvaluator {
                 // An open composite isn't drawn in its Part Studio (its members
                 // are): the whole studio inserts the members only.
                 let open_composite = b.composite.as_ref().is_some_and(|c| !c.closed);
-                if leaf.body.is_none() && (b.hidden || open_composite || matches!(b.kind, BodyKind::Wire | BodyKind::Point)) {
+                let comes_in = match b.kind {
+                    BodyKind::Solid => leaf.contents.parts,
+                    BodyKind::Surface => leaf.contents.surfaces,
+                    BodyKind::Wire | BodyKind::Point => false,
+                };
+                if leaf.body.is_none() && (b.hidden || open_composite || !comes_in) {
                     continue;
                 }
                 let faces = face_colors
@@ -2928,7 +2955,9 @@ impl AssemblyEvaluator {
             .collect();
         for n in &mut nodes {
             let id = n.path[0];
-            n.dof = Some(if followers.contains(&id) { 0 } else { solved.instance_dof.get(&id).copied().unwrap_or(0) });
+            // Nothing of the Part Studio comes in: nothing to move (live hm1227-asm-rigid-edit3).
+            let empty = n.kind == NodeKind::PartStudio && !occurrences.iter().any(|o| o.path == n.path);
+            n.dof = Some(if empty || followers.contains(&id) { 0 } else { solved.instance_dof.get(&id).copied().unwrap_or(0) });
         }
         let mut pattern_errors = prepared.failed_patterns.clone();
         // A copy its mates would pull off the pattern (live 1754 (C)): the
@@ -3234,6 +3263,7 @@ impl AssemblyEvaluator {
                                     inner: DMat4::IDENTITY,
                                     studio: *studio,
                                     body: Some(body.clone()),
+                                    contents: inst.contents,
                                     config: config.clone(),
                                     regen: r,
                                     name: inst.name.clone(),
@@ -3260,6 +3290,7 @@ impl AssemblyEvaluator {
                                         inner: DMat4::IDENTITY,
                                         studio: *studio,
                                         body: Some(body.clone()),
+                                        contents: inst.contents,
                                         config: config.clone(),
                                         regen: m,
                                         name: inst.name.clone(),
@@ -3292,11 +3323,12 @@ impl AssemblyEvaluator {
                             if body.as_ref().is_some_and(|b| r.context.body(b).is_none()) {
                                 node.error = Some("Part no longer exists in this version of the other document".into());
                             } else if !suppressed {
-                                leaves.push(LeafInstance {
+                                let leaf = LeafInstance {
                                     path: vec![inst.id],
                                     inner: DMat4::IDENTITY,
                                     studio: tab,
                                     body: body.clone(),
+                                    contents: inst.contents,
                                     config: config.clone(),
                                     regen: r,
                                     name: inst.name.clone(),
@@ -3304,7 +3336,10 @@ impl AssemblyEvaluator {
                                     mirrored: false,
                                     external: Some(key.clone()),
                                     flex: None,
-                                });
+                                };
+                                let sketches = if leaf.body.is_none() { self.shown_sketches(&leaf) } else { Vec::new() };
+                                leaves.push(leaf);
+                                leaves.extend(sketches);
                             }
                         }
                         None => node.error = Some("The other document or its Part Studio could not be read".into()),
@@ -3320,6 +3355,7 @@ impl AssemblyEvaluator {
                                     inner: DMat4::IDENTITY,
                                     studio: super::standard::STANDARD_TAB,
                                     body: super::standard::part_body(&r),
+                                    contents: inst.contents,
                                     config: super::standard::config_values(spec),
                                     regen: r,
                                     name: inst.name.clone(),
@@ -3343,6 +3379,7 @@ impl AssemblyEvaluator {
                                     inner: DMat4::IDENTITY,
                                     studio: *studio,
                                     body: Some(sketch_body_id(*sketch)),
+                                    contents: inst.contents,
                                     config: config.clone(),
                                     regen: r,
                                     name: inst.name.clone(),
@@ -3361,11 +3398,12 @@ impl AssemblyEvaluator {
                     match self.studio(doc, *studio, config) {
                         Some(r) => {
                             if !suppressed {
-                                leaves.push(LeafInstance {
+                                let leaf = LeafInstance {
                                     path: vec![inst.id],
                                     inner: DMat4::IDENTITY,
                                     studio: *studio,
                                     body: None,
+                                    contents: inst.contents,
                                     config: config.clone(),
                                     regen: r,
                                     name: inst.name.clone(),
@@ -3373,7 +3411,10 @@ impl AssemblyEvaluator {
                                     mirrored: false,
                                     external: None,
                                     flex: None,
-                                });
+                                };
+                                let sketches = self.shown_sketches(&leaf);
+                                leaves.push(leaf);
+                                leaves.extend(sketches);
                             }
                         }
                         None => node.error = Some("Part Studio was deleted".into()),

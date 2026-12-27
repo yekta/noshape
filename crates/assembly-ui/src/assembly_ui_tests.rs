@@ -4157,17 +4157,17 @@ fn cancelling_an_insertion_offers_restore(cx: &mut TestAppContext) {
     assert_eq!(listed(cx), before + 1, "the dialog's instance listed before ✓");
     cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.cancel_insert(w, cx))).unwrap();
     assert_eq!(count(cx), before, "taken back");
-    assert!(cx.update(|cx| view.read(cx).ui.insert_restore.is_some()), "the cancelled bubble with Restore");
+    assert!(cx.update(|cx| view.read(cx).ui.cancelled.is_some()), "the cancelled bubble with Restore");
     assert_eq!(listed(cx), before);
     let message = cx.update(|cx| view.read(cx).ui_state(cx)["message"].clone());
     assert_eq!(message, "Assembly insertion has been cancelled. Restore", "live s11");
     draw(cx, window);
-    let offered = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).ui.insert_restore.is_some());
+    let offered = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).ui.cancelled.is_some());
     cx.executor().advance_clock(std::time::Duration::from_secs(28));
     assert!(offered(cx), "Restore still offered 28 s on");
-    cx.update(|cx| view.update(cx, |v, cx| v.restore_insert(cx)));
+    cx.update(|cx| view.update(cx, |v, cx| v.restore_cancelled(cx)));
     assert_eq!(count(cx), before + 1, "Restore brings it back");
-    assert!(cx.update(|cx| view.read(cx).ui.insert_restore.is_none()), "the bubble gone");
+    assert!(cx.update(|cx| view.read(cx).ui.cancelled.is_none()), "the bubble gone");
 }
 
 /// Live 1704 (skasm/snapinsert-1704): in Snap mode a pin placed with its explicit mate connector on the bottom rim (Z
@@ -5012,6 +5012,98 @@ fn change_configuration_of_a_list_has_no_generate_and_folds_under_its_caret(cx: 
         let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
         assert!(vcx.debug_bounds(sel).is_none() && vcx.debug_bounds("cfg-generate").is_none(), "folded");
     }
+}
+
+/// "Edit…" of a whole Part Studio's instance (live hm1227-asm-rigid-edit3 and -edit4): first in its row's menu; Parts,
+/// Sketches and Surfaces choose what comes in and what is listed (all three off: everything listed, nothing drawn, no
+/// degrees of freedom); shown while the dialog is open; ✓ is one undo step, none when nothing changed; ✕ offers Restore.
+#[gpui::test]
+fn a_whole_part_studio_is_edited_in_its_dialog(cx: &mut TestAppContext) {
+    let path = two_parts_document(cx, "edit-part-studio", |ctx| {
+        let sk = call(ctx, "sketch_create", json!({ "tab": "Part Studio 1", "plane": "plane:top" }))["sketch"].as_str().unwrap().to_string();
+        call(ctx, "sketch_draw", json!({ "tab": "Part Studio 1", "sketch": sk, "tool": "corner_rectangle", "points": [[100, 0], [120, 10]] }));
+        call(ctx, "feature_add", json!({ "tab": "Part Studio 1", "type": "extrude", "params": { "bodyType": "SURFACE", "surfaceEntities": [format!("sketch:{sk}")], "depth": "20 mm" } }));
+        let loose = call(ctx, "sketch_create", json!({ "tab": "Part Studio 1", "plane": "plane:top" }))["sketch"].as_str().unwrap().to_string();
+        call(ctx, "sketch_draw", json!({ "tab": "Part Studio 1", "sketch": loose, "tool": "corner_rectangle", "points": [[140, 0], [160, 10]] }));
+        call(ctx, "config_add_input", json!({ "tab": "Part Studio 1", "kind": "list", "name": "Size" }));
+        call(ctx, "config_add_option", json!({ "tab": "Part Studio 1", "input": "Size", "name": "Large" }));
+        call(ctx, "assembly_insert", json!({ "source": "Part Studio 1" }));
+    });
+    let (window, view) = open_assembly_with_front(cx, &path);
+    let whole = cx.update(|cx| view.read(cx).assembly(cx).unwrap().instances[2].id);
+    let one = cx.update(|cx| view.read(cx).assembly(cx).unwrap().instances[0].id);
+    let menu = |cx: &mut TestAppContext, id| cx.update(|cx| labels(&view.read(cx).instance_menu(id, false, cx)));
+    assert_eq!(menu(cx, whole)[0], "Edit…");
+    assert!(!menu(cx, one).iter().any(|l| l == "Edit…"), "a single part has none");
+
+    let bodies = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).result.occurrences.iter().filter(|o| o.path == [whole]).count());
+    let comes_in = |cx: &mut TestAppContext, n: usize, why: &str| {
+        for _ in 0..300 {
+            draw(cx, window);
+            cx.executor().advance_clock(std::time::Duration::from_millis(20));
+            if bodies(cx) == n {
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(10));
+        }
+        assert_eq!(bodies(cx), n, "{why}");
+    };
+    let open = |cx: &mut TestAppContext| {
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.open_edit_part_studio(whole, w, cx))).unwrap();
+        draw(cx, window);
+    };
+    let click = |cx: &mut TestAppContext, sel: &'static str| {
+        let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+        let at = vcx.debug_bounds(sel).unwrap_or_else(|| panic!("{sel} drawn")).center();
+        vcx.simulate_click(at, gpui_kit::Modifiers::none());
+        draw(cx, window);
+    };
+    let text = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).config_panel_text(cx).unwrap());
+    let last_step = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).doc.read(cx).session.undo_tops().0);
+    let names = |rows: &[&str]| rows.iter().map(|s| s.to_string()).collect::<Vec<_>>();
+
+    comes_in(cx, 2, "both parts");
+    let start = last_step(cx);
+    open(cx);
+    let t = text(cx);
+    assert_eq!(t[1..], names(&["Part Studio 1", "Size", "Default", "Part 1", "Part 2"]), "{t:?}");
+    // Drawn at once with its button on, gone at once with it off (live hm1227-asm-rigid-edit5).
+    click(cx, "cfg-f-sketch");
+    comes_in(cx, 3, "the sketch no feature used");
+    click(cx, "cfg-f-sketch");
+    comes_in(cx, 2, "and gone again");
+    click(cx, "cfg-f-surf");
+    assert_eq!(text(cx)[4..], names(&["Part 1", "Part 2", "Surface 1"]));
+    comes_in(cx, 3, "the surface shown while the dialog is open");
+    cx.update(|cx| view.update(cx, |v, cx| v.cancel_config(cx)));
+    comes_in(cx, 2, "✕ takes it back");
+    let message = cx.update(|cx| view.read(cx).ui_state(cx)["message"].clone());
+    assert_eq!((message, last_step(cx)), (json!("Assembly instance editing has been cancelled. Restore"), start));
+
+    cx.update(|cx| view.update(cx, |v, cx| v.restore_cancelled(cx)));
+    comes_in(cx, 3, "Restore brings the surface back");
+    let restored = last_step(cx);
+    assert_ne!(restored, start, "as a step");
+    let doc = cx.update(|cx| view.read(cx).doc.clone());
+    cx.update(|cx| doc.update(cx, |d, cx| d.undo(cx)));
+    comes_in(cx, 2, "one undo takes it back (live hm1227-asm-rigid-edit, Restore)");
+    cx.update(|cx| doc.update(cx, |d, cx| d.redo(cx)));
+    comes_in(cx, 3, "and one redo brings it again");
+    open(cx);
+    cx.update(|cx| view.update(cx, |v, cx| v.apply_config(cx)));
+    assert_eq!(last_step(cx), restored, "✓ with nothing changed makes no step");
+
+    open(cx);
+    click(cx, "cfg-f-surf");
+    click(cx, "cfg-f-parts");
+    assert_eq!(text(cx)[4..7], names(&["Part 1", "Part 2", "Surface 1"]), "every button off lists everything");
+    cx.update(|cx| view.update(cx, |v, cx| v.apply_config(cx)));
+    comes_in(cx, 0, "nothing comes in");
+    let dof = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).result.nodes.iter().find(|n| n.path == [whole]).and_then(|n| n.dof));
+    assert_eq!(dof(cx), Some(0), "and nothing can move");
+    cx.update(|cx| doc.update(cx, |d, cx| d.undo(cx)));
+    comes_in(cx, 3, "one undo brings all of it back");
+    assert!(dof(cx).is_some_and(|d| d > 0));
 }
 
 /// Live2 asm-dialogs-1119 q-ins / q-ins-sort: Insert's Part Studios are listed by name A → Z by default, the Sort

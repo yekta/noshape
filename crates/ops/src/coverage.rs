@@ -288,6 +288,7 @@ pub const MENUS: &[(&str, Cover)] = &[
     ("assembly:Edit named position", Op("assembly_named_position")),
     ("assembly:Edit section view…", Op("render_image")),
     ("assembly:Edit standard content instance…", Op("assembly_edit_standard")),
+    // A mate's, a pattern's; a whole Part Studio's is `assembly_edit_part_studio`.
     ("assembly:Edit…", Op("assembly_mate")),
     ("assembly:Exit isolate", Op("view_display")),
     ("assembly:Expand Assembly", Op("ui_list")),

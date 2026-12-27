@@ -625,7 +625,7 @@ impl AssemblyView {
         // An open modal's info line first, as live's recorder reads the page (asm-config-input-menu-input-propagation).
         let page = self.message.as_ref().map(|(_, m)| crate::doc_model::notice_text(&self.doc, m.clone(), cx));
         // The Insert dialog's ✕ bubble (live mistake-asm-import-step-insert-cancel s11).
-        let page = page.or_else(|| self.ui.insert_restore.as_ref().map(|_| "Assembly insertion has been cancelled. Restore".to_string()));
+        let page = page.or_else(|| self.ui.cancelled.as_ref().map(|c| format!("{} Restore", c.message)));
         let page = page.or_else(|| self.panel_info_and_toast(cx));
         // Mass and section properties' no-material bubble (live mass-properties-asm-two-instances s3).
         let page = page.or_else(|| self.ui.mass.as_ref().filter(|m| m.warning_shown).map(|_| super::mass::NO_MATERIAL.to_string()));
@@ -986,7 +986,8 @@ impl AssemblyView {
             out.push(panel("Edit standard content", text));
         }
         if let Some(text) = self.config_panel_text(cx) {
-            out.push(panel("Change configuration", text));
+            let edit = self.config_panel.as_ref().is_some_and(|s| s.contents.is_some());
+            out.push(panel(if edit { noshape_ops::assembly::EDIT_PART_STUDIO_DESCRIPTION } else { "Change configuration" }, text));
         }
         // Display states (live asm-display-states-create): the name box (its text, else its hint), then the empty note
         // or the states' select on the chosen one.

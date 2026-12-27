@@ -175,11 +175,35 @@ pub struct Instance {
     /// suppressed while it evaluates to false.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub unsuppressed_if: Option<String>,
+    /// A whole Part Studio as one instance: which of its things come in.
+    #[serde(default, skip_serializing_if = "StudioContents::is_default")]
+    pub contents: StudioContents,
+}
+
+/// "Edit Part Studio instance": what a whole Part Studio brings in (live hm1227-asm-rigid-edit3: Parts on, Sketches
+/// and Surfaces off).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct StudioContents {
+    pub parts: bool,
+    pub sketches: bool,
+    pub surfaces: bool,
+}
+
+impl Default for StudioContents {
+    fn default() -> Self {
+        StudioContents { parts: true, sketches: false, surfaces: false }
+    }
+}
+
+impl StudioContents {
+    pub fn is_default(&self) -> bool {
+        *self == StudioContents::default()
+    }
 }
 
 impl Instance {
     pub fn new(id: InstanceId, name: String, source: InstanceSource, placement: Placement) -> Self {
-        Instance { id, name, source, placement, fixed: false, hidden: false, suppressed: false, lock: SubassemblyLock::Flexible, nested: Vec::new(), nested_deep: Vec::new(), best_tessellation: false, reference_designator: None, unsuppressed_if: None }
+        Instance { id, name, source, placement, fixed: false, hidden: false, suppressed: false, lock: SubassemblyLock::Flexible, nested: Vec::new(), nested_deep: Vec::new(), best_tessellation: false, reference_designator: None, unsuppressed_if: None, contents: StudioContents::default() }
     }
 }
 
@@ -1626,7 +1650,7 @@ impl Assembly {
             let Some(src) = self.instance(seed).cloned() else { continue };
             let nid = InstanceId(self.next_id());
             let name = self.next_instance_name(Self::base_name(&src.name));
-            self.instances.push(Instance { id: nid, name, source: src.source.clone(), placement: placement.unwrap_or(src.placement), fixed: false, hidden: src.hidden, suppressed: false, lock: SubassemblyLock::Flexible, nested: Vec::new(), nested_deep: Vec::new(), best_tessellation: src.best_tessellation, reference_designator: None, unsuppressed_if: src.unsuppressed_if.clone() });
+            self.instances.push(Instance { id: nid, name, source: src.source.clone(), placement: placement.unwrap_or(src.placement), fixed: false, hidden: src.hidden, suppressed: false, lock: SubassemblyLock::Flexible, nested: Vec::new(), nested_deep: Vec::new(), best_tessellation: src.best_tessellation, contents: src.contents, reference_designator: None, unsuppressed_if: src.unsuppressed_if.clone() });
             let mut mate_id = None;
             if let (Some(sm), Some(t)) = (&seed_mate, &target) {
                 let mid = MateId(self.next_id());

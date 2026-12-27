@@ -9,7 +9,7 @@ use crate::registry::{Args, Op, OpOutput, opt, req};
 use crate::{Ctx, OpenDoc, assembly as sa};
 use noshape_model::assembly::eval::{AssemblyResult, ExternalStudios, SolveOptions};
 use noshape_model::assembly::ops::InstanceClipboard;
-use noshape_model::assembly::{Assembly, InstanceId, InstanceSource, MateId, SubassemblyLock};
+use noshape_model::assembly::{Assembly, InstanceId, InstanceSource, MateId, StudioContents, SubassemblyLock};
 use noshape_model::document::{TabContent, TabId};
 use serde_json::{Value, json};
 
@@ -109,6 +109,16 @@ pub fn ops() -> Vec<Op> {
             mutates: true,
             destructive: false,
             run: set_configuration,
+        },
+        Op {
+            group: "assembly",
+            verb: "edit_part_studio",
+            summary: "Change what an instance of a whole Part Studio brings in",
+            description: "Edit… of a Part Studio inserted as one rigid instance (Edit Part Studio instance): whether its parts, its sketches and its surfaces come in, and its configuration. One undo step; what isn't given stays, and with nothing changed no step is made.",
+            fields: vec![doc_field(), asm_field(), req("instance", s(), "Instance id or name of a whole Part Studio."), opt("parts", json!({ "type": "boolean" }), "Its parts come in (on when inserted)."), opt("sketches", json!({ "type": "boolean" }), "Its sketches come in (off when inserted)."), opt("surfaces", json!({ "type": "boolean" }), "Its surfaces come in (off when inserted)."), opt("configuration", json!({ "type": "object" }), "{input id: value} (list inputs: the configuration id; checkboxes: true / false).")],
+            mutates: true,
+            destructive: false,
+            run: edit_part_studio,
         },
         Op {
             group: "assembly",
@@ -327,23 +337,53 @@ fn copy(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     Ok(v.into())
 }
 
+/// The configuration given for `id`'s source, checked against the inputs it has.
+fn instance_config_arg(od: &OpenDoc, asm: &Assembly, id: InstanceId, a: &Args) -> Result<noshape_model::configuration::ConfigValues, OpError> {
+    match asm.instance(id).map(|i| &i.source) {
+        Some(InstanceSource::Part { studio: src, .. } | InstanceSource::PartStudio { studio: src, .. } | InstanceSource::Assembly { assembly: src, .. }) => crate::ops::source_config_arg(od, *src, a),
+        Some(InstanceSource::External { key, .. }) => match crate::derived::ExternalDocs.studio(key) {
+            Some((doc, src)) => crate::ops::source_config_in(&doc, src, a),
+            None => Err(OpError::param("instance", "the document it comes from can't be read")),
+        },
+        _ => config_arg(a),
+    }
+}
+
 fn set_configuration(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     let (od, tab) = target(ctx, a)?;
     let asm = assembly(od, tab)?;
     let id = find_instance(asm, a.str("instance")?, "instance")?;
     let name = asm.instance(id).map(|i| i.name.clone()).unwrap_or_default();
-    let values = match asm.instance(id).map(|i| &i.source) {
-        Some(InstanceSource::Part { studio: src, .. } | InstanceSource::PartStudio { studio: src, .. } | InstanceSource::Assembly { assembly: src, .. }) => crate::ops::source_config_arg(od, *src, a)?,
-        Some(InstanceSource::External { key, .. }) => match crate::derived::ExternalDocs.studio(key) {
-            Some((doc, src)) => crate::ops::source_config_in(&doc, src, a)?,
-            None => return Err(OpError::param("instance", "the document it comes from can't be read")),
-        },
-        _ => config_arg(a)?,
-    };
+    let values = instance_config_arg(od, asm, id, a)?;
     let r = solve(od, tab, &SolveOptions::default())?;
     let ok = commit(od, tab, &sa::change_configuration_description(&name), &r, |x| x.set_instance_config(id, values))?;
     if !ok {
         return Err(OpError::param("instance", "this instance has no configuration"));
+    }
+    Ok(describe(od, tab)?.into())
+}
+
+fn edit_part_studio(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
+    let (od, tab) = target(ctx, a)?;
+    let asm = assembly(od, tab)?;
+    let id = find_instance(asm, a.str("instance")?, "instance")?;
+    let inst = asm.instance(id).expect("found");
+    if !sa::is_whole_part_studio(&inst.source) {
+        return Err(OpError::param("instance", "not a whole Part Studio inserted as one instance"));
+    }
+    let given = |key: &str, now: bool| match a.get(key) {
+        None | Some(Value::Null) => Ok(now),
+        Some(v) => v.as_bool().ok_or_else(|| OpError::param(key, "true or false")),
+    };
+    let contents = StudioContents { parts: given("parts", inst.contents.parts)?, sketches: given("sketches", inst.contents.sketches)?, surfaces: given("surfaces", inst.contents.surfaces)? };
+    let config = match a.get("configuration") {
+        None | Some(Value::Null) => None,
+        Some(_) => Some(instance_config_arg(od, asm, id, a)?),
+    };
+    let mut after = asm.clone();
+    if sa::edit_part_studio_instance(&mut after, id, contents, config.clone()) {
+        let r = solve(od, tab, &SolveOptions::default())?;
+        commit(od, tab, sa::EDIT_PART_STUDIO_DESCRIPTION, &r, |x| sa::edit_part_studio_instance(x, id, contents, config))?;
     }
     Ok(describe(od, tab)?.into())
 }

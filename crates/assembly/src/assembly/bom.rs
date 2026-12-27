@@ -13,6 +13,7 @@ pub use noshape_model_data::assembly::bom::*;
 use crate::configuration::ConfigValues;
 use crate::document::{Document, TabContent, TabId};
 use crate::partstudio::{PartProperties, RELEASE_STATES};
+use crate::display::BodyKind;
 use crate::reference::BodyId;
 
 
@@ -192,7 +193,7 @@ fn walk(doc: &Document, asm: &Assembly, prefix: &InstancePath, result: &Assembly
             }
             InstanceSource::PartStudio { studio, config } => {
                 // Every solid / surface part of the rigid Part Studio instance.
-                for o in result.occurrences.iter().filter(|o| o.path == path) {
+                for o in result.occurrences.iter().filter(|o| o.path == path && o.kind != BodyKind::Wire) {
                     let excluded = part_props(doc, *studio, &o.body, config).is_some_and(|p| p.meta.exclude_from_bom);
                     out.push(Use { source: BomSource::Part { studio: *studio, body: o.body.clone(), config: canonical_config(doc, *studio, config), mirrored: false }, name: o.body_name.clone(), path: path.clone(), excluded, suppressed: false, children: Vec::new(), behavior: BomBehavior::default(), mass: None });
                 }
@@ -221,7 +222,7 @@ fn walk(doc: &Document, asm: &Assembly, prefix: &InstancePath, result: &Assembly
                         out.push(Use { source: BomSource::External { key: key.clone(), body: Some(b.clone()), config: config.clone() }, name, excluded: excluded(b), path, suppressed: false, children: Vec::new(), behavior: BomBehavior::default(), mass: None });
                     }
                     None => {
-                        for o in result.occurrences.iter().filter(|o| o.path == path) {
+                        for o in result.occurrences.iter().filter(|o| o.path == path && o.kind != BodyKind::Wire) {
                             out.push(Use { source: BomSource::External { key: key.clone(), body: Some(o.body.clone()), config: config.clone() }, name: o.body_name.clone(), path: path.clone(), excluded: excluded(&o.body), suppressed: false, children: Vec::new(), behavior: BomBehavior::default(), mass: None });
                         }
                     }

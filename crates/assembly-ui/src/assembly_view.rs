@@ -35,7 +35,7 @@ use noshape_model::assembly::analysis;
 use noshape_model::assembly::eval::{AssemblyEvaluator, AssemblyResult, InferencePoint, InstanceNode, NodeKind, SolveOptions, frame_to_placement, inference_candidates, placement_to_frame};
 use noshape_model::assembly::solver::Frame;
 use noshape_model::assembly::{
-    AsmMateConnector, Assembly, ExplodeStep, ExplodedView, Instance, InstanceId, InstancePattern, InstanceSource, Mate, MateConnectorRef, MateId, MateType, NamedPosition, PatternKind, Placement,
+    AsmMateConnector, Assembly, ExplodeStep, ExplodedView, Instance, InstanceId, InstancePattern, InstanceSource, Mate, MateConnectorRef, MateId, MateType, NamedPosition, PatternKind, Placement, StudioContents,
     Relation, RelationType, SubassemblyLock,
 };
 use noshape_model::configuration::ConfigValues;
@@ -1024,6 +1024,7 @@ impl AssemblyView {
                 asm.replace_instance(*id, source.clone(), base, s.all);
             }
         }
+        self.with_part_studio_edit(&mut asm, cx);
         // A pattern dialog previews its pattern while open (live qa5 6: the
         // pattern's copies appear as soon as it opens; qa5 A8).
         // A Replicate with no scope or no match shows no copies (live rp133-reedit-individual s26).
@@ -2426,7 +2427,7 @@ impl AssemblyView {
         let id = self.edit_insert(&format!("Insert : {name}"), cx, |a| {
             let id = InstanceId(a.next_id());
             let n = a.next_instance_name(&name);
-            a.instances.push(Instance { id, name: n, source: InstanceSource::Assembly { assembly: tab, config: config.clone() }, placement: Placement::default(), fixed: false, hidden: false, suppressed: false, lock: SubassemblyLock::Flexible, nested: Vec::new(), nested_deep: Vec::new(), best_tessellation: false, reference_designator: None, unsuppressed_if: None });
+            a.instances.push(Instance { id, name: n, source: InstanceSource::Assembly { assembly: tab, config: config.clone() }, placement: Placement::default(), fixed: false, hidden: false, suppressed: false, lock: SubassemblyLock::Flexible, nested: Vec::new(), nested_deep: Vec::new(), best_tessellation: false, contents: Default::default(), reference_designator: None, unsuppressed_if: None });
             id
         });
         if let Some(id) = id {
@@ -7024,22 +7025,6 @@ impl AssemblyView {
                 let fk = self.ui.insert_sketches;
                 let fc = self.ui.insert_composites;
                 let (fp, fs) = self.ui.insert_filter;
-                let toggle = |id: &'static str, icon: &'static str, tip: &'static str, on: bool, cx: &mut Context<Self>| {
-                    div()
-                        .id(id)
-                        .debug_selector(move || id.into())
-                        .size(noshape_ui::item_height(30.))
-                        .flex()
-                        .items_center()
-                        .justify_center()
-                        .rounded(px(noshape_ui::t().radius.control))
-                        .cursor_pointer()
-                        .when(on, |d| d.bg(noshape_ui::role::surface_band()).shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.25), offset: point(px(0.), px(1.)), blur_radius: px(1.), spread_radius: px(0.), inset: true }]))
-                        .map(|d| noshape_ui::page_toggle(d, on))
-                        .when(!on, |d| d.hover(|d| d.bg(pal.panel_hover)))
-                        .child(crate::assets::icon(&icon_path(icon), 20., cx))
-                        .tooltip(move |w, cx| gpui_kit::component::tooltip::Tooltip::new(tip).build(w, cx))
-                };
                 let rigid = self.insert_rigid;
                 // Replace instance's picker (live 840): Parts, Sketches,
                 // Surfaces, Flat patterns; no composite or rigid toggles.
@@ -7056,19 +7041,19 @@ impl AssemblyView {
                             .gap(noshape_ui::spaced(6.))
                             .border_b_1()
                             .border_color(noshape_ui::seam(pal.border))
-                            .child(toggle("rep-f-parts", "part", "Parts", fp, cx).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                            .child(panels::type_filter("rep-f-parts", "part", "Parts", fp, cx).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                                 this.ui.insert_filter.0 = !this.ui.insert_filter.0;
                                 cx.notify();
                             })))
-                            .child(toggle("rep-f-sketch", "insert-sketches", "Sketches", fk, cx).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                            .child(panels::type_filter("rep-f-sketch", "insert-sketches", "Sketches", fk, cx).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                                 this.ui.insert_sketches = !this.ui.insert_sketches;
                                 cx.notify();
                             })))
-                            .child(toggle("rep-f-surf", "surface-body", "Surfaces", fs, cx).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                            .child(panels::type_filter("rep-f-surf", "surface-body", "Surfaces", fs, cx).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                                 this.ui.insert_filter.1 = !this.ui.insert_filter.1;
                                 cx.notify();
                             })))
-                            .child(toggle("rep-f-flat", "flat-pattern", "Flat patterns", fl, cx).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                            .child(panels::type_filter("rep-f-flat", "flat-pattern", "Flat patterns", fl, cx).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                                 this.ui.insert_flat = !this.ui.insert_flat;
                                 cx.notify();
                             }))),
@@ -7084,36 +7069,36 @@ impl AssemblyView {
                         .gap(noshape_ui::spaced(6.))
                         .border_b_1()
                         .border_color(noshape_ui::seam(pal.border))
-                        .child(toggle("ins-f-parts", "part", "Parts", fp, cx).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                        .child(panels::type_filter("ins-f-parts", "part", "Parts", fp, cx).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                             this.ui.insert_filter.0 = !this.ui.insert_filter.0;
                             cx.notify();
                         })))
                         // Live 320: Parts, Composite parts (off), Sketches (off).
                         .when(has_composites, |d| {
-                            d.child(toggle("ins-f-composite", "composite-part", "Composite parts", fc, cx).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                            d.child(panels::type_filter("ins-f-composite", "composite-part", "Composite parts", fc, cx).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                                 this.ui.insert_composites = !this.ui.insert_composites;
                                 cx.notify();
                             })))
                         })
-                        .child(toggle("ins-f-sketch", "insert-sketches", "Sketches", fk, cx).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                        .child(panels::type_filter("ins-f-sketch", "insert-sketches", "Sketches", fk, cx).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                             this.ui.insert_sketches = !this.ui.insert_sketches;
                             cx.notify();
                         })))
                         // Flat patterns only with a sheet metal model (live workflows-1123 16 s2: Parts and Sketches alone).
                         .when(has_sheet_metal, |d| {
-                            d.child(toggle("ins-f-flat", "flat-pattern", "Flat patterns", fl, cx).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                            d.child(panels::type_filter("ins-f-flat", "flat-pattern", "Flat patterns", fl, cx).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                                 this.ui.insert_flat = !this.ui.insert_flat;
                                 cx.notify();
                             })))
                         })
                         .when(has_surfaces, |d| {
-                            d.child(toggle("ins-f-surf", "surface-body", "Surfaces", fs, cx).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                            d.child(panels::type_filter("ins-f-surf", "surface-body", "Surfaces", fs, cx).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                                 this.ui.insert_filter.1 = !this.ui.insert_filter.1;
                                 cx.notify();
                             })))
                         })
                         .child(div().flex_1())
-                        .child(toggle("insert-rigid", "insert-rigid", "Insert entire Part Studio as rigid", rigid, cx).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                        .child(panels::type_filter("insert-rigid", "insert-rigid", "Insert entire Part Studio as rigid", rigid, cx).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                             this.insert_rigid = !this.insert_rigid;
                             cx.notify();
                         }))),
@@ -7713,8 +7698,8 @@ impl AssemblyView {
                     .into_any_element(),
             );
         }
-        // The Insert dialog's ✕ / Esc (live session-asm-1119 2b): blue, top centre, with Restore.
-        if self.ui.insert_restore.is_some() {
+        // The Insert dialog's or Edit Part Studio instance's ✕ / Esc (live session-asm-1119 2b, hm1227-asm-rigid-edit3): blue, top centre, with Restore.
+        if let Some(message) = self.ui.cancelled.as_ref().map(|c| c.message) {
             let view = cx.entity();
             let close = cx.entity();
             out.push(
@@ -7729,12 +7714,12 @@ impl AssemblyView {
                     .child(crate::os_ui::message_bubble_with_link(
                         "asm-insert-cancelled",
                         crate::ui::AlertKind::Info,
-                        "Assembly insertion has been cancelled.",
+                        message,
                         "Restore",
-                        move |_: &ClickEvent, _: &mut Window, cx: &mut App| view.update(cx, |this, cx| this.restore_insert(cx)),
+                        move |_: &ClickEvent, _: &mut Window, cx: &mut App| view.update(cx, |this, cx| this.restore_cancelled(cx)),
                         move |_: &ClickEvent, _: &mut Window, cx: &mut App| {
                             close.update(cx, |this, cx| {
-                                this.ui.insert_restore = None;
+                                this.ui.cancelled = None;
                                 cx.notify();
                             })
                         },
@@ -8416,8 +8401,7 @@ impl AssemblyView {
         } else if self.config_panel.is_some() {
             // Change configuration opened from the menu leaves the focus on the page: Esc closes it there too (live
             // asm-menu-change-configuration).
-            self.config_panel = None;
-            cx.notify();
+            self.cancel_config(cx);
         } else if self.ui.dynamic_suppression.is_some() {
             self.ui.dynamic_suppression = None;
             cx.notify();

@@ -285,6 +285,7 @@ pub const EXAMPLES: &[(&str, &[&str])] = &[
     ("assembly_unpack_folder", &[r##"{"folder": "Fasteners"}"##]),
     ("assembly_copy", &[r##"{"instances": ["Bolt <1>"], "offset": ["30 mm", 0, 0]}"##]),
     ("assembly_set_configuration", &[r##"{"instance": "Bracket <1>", "configuration": {"Size": "Large"}}"##]),
+    ("assembly_edit_part_studio", &[r##"{"instance": "Part Studio 1 <1>", "surfaces": true, "configuration": {"Size": "Large"}}"##]),
     ("assembly_lock", &[r##"{"instance": "Arm <1>", "lock": "current"}"##, r##"{"instance": "Arm <1>", "lock": "flexible"}"##]),
     ("assembly_instance_properties", &[r##"{"instances": ["Resistor <1>"], "reference_designator": "R1"}"##]),
     ("assembly_dynamic_suppression", &[r##"{"instance": "Option <1>", "unsuppressed_if": "#withOption"}"##]),
