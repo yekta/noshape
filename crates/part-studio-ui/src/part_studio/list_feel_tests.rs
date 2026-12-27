@@ -750,9 +750,8 @@ fn rows() -> Vec<Row> {
                 });
             });
             l.right_click(cx, "feature:Sketch 1");
-            let k = l.menu(cx).iter().position(|r| r == "Roll to here").expect("Roll to here");
-            l.keys(cx, &vec!["down"; k + 1].join(" "));
-            l.keys(cx, "enter");
+            let roll = l.bounds(cx, "menu:Roll to here").expect("Roll to here").center();
+            l.press(cx, roll, MouseButton::Left, NONE, 1);
             draw(cx, l.window);
             expect(l.rolled_to(cx).as_deref(), Some("Sketch 1"), "the bar under")?;
             let menu = |cx: &mut TestAppContext, row: &str| {
@@ -2887,4 +2886,52 @@ fn only_a_subtract_boolean_row_offers_an_appearance(cx: &mut TestAppContext) {
         l.keys(cx, "escape");
     }
     assert_eq!(got, vec![("UNION", false), ("INTERSECTION", false), ("SUBTRACTION", true)]);
+}
+
+/// Live hm1227-menukeys2 and -menukeys-cam: a feature row's menu, the graphics' own and the camera menu take no choice by
+/// key. An arrow closes the menu and turns the view 15 degrees, Space closes it, Enter and Tab leave it as it is, also with
+/// the pointer resting on a row.
+#[gpui::test]
+fn a_right_clicks_menu_and_the_camera_menu_choose_nothing_by_key(cx: &mut TestAppContext) {
+    let l = studio(cx, "fl-menu-keys", 1.);
+    let open = |cx: &mut TestAppContext| cx.update(|cx| crate::os_menu::is_open(cx) || l.view.read(cx).context_menu.is_some());
+    let forward = |cx: &mut TestAppContext| {
+        let vp = cx.update(|cx| l.view.read(cx).viewport.clone());
+        wait_until(cx, l.window, |cx| !vp.read(cx).camera_moving());
+        cx.update(|cx| vp.read(cx).camera.forward())
+    };
+    let suppressed = |cx: &mut TestAppContext| cx.update(|cx| l.view.read(cx).studio(cx).is_some_and(|s| s.features[1].suppressed));
+    let mut wrong = Vec::new();
+    for menu in ["row", "row, on Suppress", "graphics", "camera"] {
+        for (key, closes, turns) in [("up", true, true), ("down", true, true), ("left", true, true), ("right", true, true), ("space", true, false), ("enter", false, false), ("tab", false, false)] {
+            match menu {
+                "graphics" => {
+                    let at = l.canvas(cx);
+                    l.press(cx, at, MouseButton::Right, NONE, 1);
+                }
+                "camera" => {
+                    let at = l.bounds(cx, "camera-menu").expect("the camera menu's button").center();
+                    l.press(cx, at, MouseButton::Left, NONE, 1);
+                }
+                _ => l.right_click(cx, "feature:Extrude 1"),
+            }
+            if menu.ends_with("Suppress") {
+                let at = l.bounds(cx, "menu:Suppress").expect("the menu's Suppress row").center();
+                l.event(cx, MouseMoveEvent { position: at, pressed_button: None, modifiers: NONE });
+            }
+            assert!(open(cx), "{menu}: no menu to press {key} in");
+            let before = forward(cx);
+            l.keys(cx, key);
+            let turned = before.angle_between(forward(cx)).to_degrees();
+            // (Left and right turn round the vertical: the view direction moves by less than the step's 15 degrees.)
+            let turns_right = if turns { turned > 5. } else { turned < 0.01 };
+            if open(cx) == closes || !turns_right || suppressed(cx) {
+                wrong.push(format!("{menu} / {key}: open {}, turned {turned:.2}, suppressed {}", open(cx), suppressed(cx)));
+            }
+            if open(cx) {
+                l.keys(cx, "escape");
+            }
+        }
+    }
+    assert_eq!(wrong, Vec::<String>::new());
 }

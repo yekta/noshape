@@ -9897,6 +9897,8 @@ impl Render for PartStudioView {
             // ↑ / ↓ step the bar once a click on it gave it the keyboard (live: not after a row click).
             .on_action(cx.listener(|this, _: &RollbackUp, _, cx| {
                 if this.ui.rollback_keyboard.as_ref() != Some(&this.selected_features) {
+                    // (The view's: it turns.)
+                    cx.propagate();
                     return;
                 }
                 let r = this.studio(cx).map(|s| s.rollback_index()).unwrap_or(0);
@@ -9906,6 +9908,8 @@ impl Render for PartStudioView {
             }))
             .on_action(cx.listener(|this, _: &RollbackDown, _, cx| {
                 if this.ui.rollback_keyboard.as_ref() != Some(&this.selected_features) {
+                    // (The view's: it turns.)
+                    cx.propagate();
                     return;
                 }
                 let (r, n) = this.studio(cx).map(|s| (s.rollback_index(), s.features.len())).unwrap_or((0, 0));

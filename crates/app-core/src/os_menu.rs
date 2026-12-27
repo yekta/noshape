@@ -36,7 +36,7 @@ const ICON: f32 = 16.;
 
 type Handler = Rc<dyn Fn(&ClickEvent, &mut Window, &mut App)>;
 
-actions!(os_menu, [MenuUp, MenuDown, MenuLeft, MenuRight, MenuConfirm, MenuDismiss]);
+actions!(os_menu, [MenuUp, MenuDown, MenuLeft, MenuRight, MenuConfirm, MenuDismiss, MenuTab, MenuSpace]);
 
 /// The menu keys are bound in this app (once per app, not per process: every UI test has its own).
 struct MenuKeysBound;
@@ -58,6 +58,9 @@ fn bind_keys(cx: &mut App) {
         KeyBinding::new("right", MenuRight, ctx),
         KeyBinding::new("enter", MenuConfirm, ctx),
         KeyBinding::new("escape", MenuDismiss, ctx),
+        KeyBinding::new("tab", MenuTab, ctx),
+        KeyBinding::new("shift-tab", MenuTab, ctx),
+        KeyBinding::new("space", MenuSpace, ctx),
     ]);
 }
 
@@ -228,6 +231,8 @@ pub struct OsMenu {
     /// A context menu that doesn't fit flips round the pointer, not where it was opened (live feel/chrome.json
     /// "context_menus": its right edge 1 px left of the pointer, its bottom 4 px below it).
     flip: Option<Point<Pixels>>,
+    /// Opened from a button, not by a right-click (whose menus the keyboard has no say in: [`OsMenu::pointer_only`]).
+    from_button: bool,
     /// Onshape's icon-less list menus (documents page, Bootstrap
     /// `list-no-icons`): 13 px text 17 px from the edge.
     plain: bool,
@@ -335,7 +340,7 @@ impl OsMenu {
     pub fn build(window: &mut Window, cx: &mut App, f: impl FnOnce(Self, &mut Window, &mut Context<Self>) -> Self) -> Entity<Self> {
         bind_keys(cx);
         cx.new(|cx| {
-            let mut menu = f(Self { items: Vec::new(), focus: cx.focus_handle(), hovered: None, hover_checked: false, bounds: Rc::new(Cell::new(Bounds::default())), row_tops: Default::default(), taller: Default::default(), _subs: Vec::new(), parent: None, return_focus: None, flip: None, plain: false, documents: false, snippets: false, max_height: None, select: None, native: false, toolbar: false, dropdown: false, choices: false, tools: false, row_menus: Default::default(), row_menu: None, min_width: None, row_height: None, sep_margin: 0., text_inset: None, text_px: None, camera: false, on_escape: None, after_escape: None, on_delete: None, on_arrow: None, page: false, action_focus: None, ring: None, truncate: false, active_checked: false, onshape_select: false, unread: false, moved: false, tips: Default::default(), keep_open: Default::default(), scroll: ScrollHandle::new(), revealed: false }, window, cx);
+            let mut menu = f(Self { items: Vec::new(), focus: cx.focus_handle(), hovered: None, hover_checked: false, bounds: Rc::new(Cell::new(Bounds::default())), row_tops: Default::default(), taller: Default::default(), _subs: Vec::new(), parent: None, return_focus: None, flip: None, from_button: false, plain: false, documents: false, snippets: false, max_height: None, select: None, native: false, toolbar: false, dropdown: false, choices: false, tools: false, row_menus: Default::default(), row_menu: None, min_width: None, row_height: None, sep_margin: 0., text_inset: None, text_px: None, camera: false, on_escape: None, after_escape: None, on_delete: None, on_arrow: None, page: false, action_focus: None, ring: None, truncate: false, active_checked: false, onshape_select: false, unread: false, moved: false, tips: Default::default(), keep_open: Default::default(), scroll: ScrollHandle::new(), revealed: false }, window, cx);
             if menu.tools {
                 menu.row_height = Some(tool_row_height(window));
             }
@@ -743,7 +748,7 @@ impl OsMenu {
     }
 
     /// Whether `pos` is over this menu or its open submenus.
-    fn contains(&self, pos: Point<Pixels>, cx: &App) -> bool {
+    pub fn contains(&self, pos: Point<Pixels>, cx: &App) -> bool {
         self.bounds.get().contains(&pos) || self.open_submenu().is_some_and(|m| m.read(cx).contains(pos, cx))
     }
 
@@ -797,7 +802,34 @@ impl OsMenu {
         }
     }
 
+    /// A right-click's menu and the camera menu, with their submenus: only the pointer lights and picks a row (live
+    /// hm1227-menukeys2, -menukeys-cam: an arrow key closes the menu and turns the view, Space closes it, Enter and Tab
+    /// do nothing).
+    fn pointer_only(&self, cx: &App) -> bool {
+        match self.parent.as_ref().and_then(|p| p.upgrade()) {
+            Some(parent) => parent.read(cx).pointer_only(cx),
+            None => self.camera || !self.from_button && self.plain_menu() && !self.documents && !self.page,
+        }
+    }
+
+    /// Close a menu the keyboard has no say in and hand the key to what had the keyboard before.
+    fn passes_on(&mut self, key: &str, window: &mut Window, cx: &mut Context<Self>) -> bool {
+        if !self.pointer_only(cx) {
+            return false;
+        }
+        self.dismiss(window, cx);
+        if let Ok(ks) = Keystroke::parse(key) {
+            window.defer(cx, move |w, cx| {
+                w.dispatch_keystroke(ks, cx);
+            });
+        }
+        true
+    }
+
     fn arrow(&mut self, delta: isize, window: &mut Window, cx: &mut Context<Self>) {
+        if self.passes_on(if delta > 0 { "down" } else { "up" }, window, cx) {
+            return;
+        }
         let Some(f) = self.on_arrow.clone() else { return self.step(delta, cx) };
         self.dismiss(window, cx);
         f(delta, window, cx);
@@ -1100,8 +1132,29 @@ impl Render for OsMenu {
             .occlude()
             .on_action(cx.listener(|this, _: &MenuDown, window, cx| this.arrow(1, window, cx)))
             .on_action(cx.listener(|this, _: &MenuUp, window, cx| this.arrow(-1, window, cx)))
-            .on_action(cx.listener(|this, _: &MenuRight, window, cx| this.open_into_submenu(window, cx)))
-            .on_action(cx.listener(|this, _: &MenuConfirm, window, cx| this.confirm(window, cx)))
+            .on_action(cx.listener(|this, _: &MenuRight, window, cx| {
+                if !this.passes_on("right", window, cx) {
+                    this.open_into_submenu(window, cx);
+                }
+            }))
+            .on_action(cx.listener(|this, _: &MenuConfirm, window, cx| {
+                if !this.pointer_only(cx) {
+                    this.confirm(window, cx);
+                }
+            }))
+            .on_action(cx.listener(|this, _: &MenuTab, _, cx| {
+                if !this.pointer_only(cx) {
+                    cx.propagate();
+                }
+            }))
+            // A key of its own: a menu drawn inside a studio would lose Space to the studio's Clear selection.
+            .on_action(cx.listener(|this, _: &MenuSpace, window, cx| {
+                if this.pointer_only(cx) {
+                    this.dismiss(window, cx);
+                } else {
+                    cx.propagate();
+                }
+            }))
             .on_key_down(cx.listener(|this, ev: &KeyDownEvent, window, cx| {
                 // A shortcut key closes the menu and does its work where the keyboard was (live msa436-two-instance-rows:
                 // `[` on an instance row's menu opens Measure). A split tool's list and a button's choices stay open.
@@ -1132,6 +1185,9 @@ impl Render for OsMenu {
                 }
             }))
             .on_action(cx.listener(|this, _: &MenuLeft, window, cx| {
+                if this.passes_on("left", window, cx) {
+                    return;
+                }
                 if let Some(parent) = this.parent.as_ref().and_then(|p| p.upgrade()) {
                     this.hovered = None;
                     window.focus(&parent.focus_handle(cx), cx);
@@ -1268,7 +1324,8 @@ pub fn open(position: Point<Pixels>, menu: Entity<OsMenu>, window: &mut Window, 
     let d = position - pointer;
     let flip = (d.x.abs() <= px(16.) && d.y.abs() <= px(16.)).then(|| pointer + point(px(-1.), px(4.)));
     menu.update(cx, |m, _| m.flip = flip);
-    open_anchored(position, Anchor::TopLeft, menu, window, cx);
+    open_anchored(position, Anchor::TopLeft, menu.clone(), window, cx);
+    menu.update(cx, |m, _| m.from_button = flip.is_none());
 }
 
 /// Show `menu` with its `anchor` corner at `position` (a dropdown under a
@@ -1302,7 +1359,7 @@ fn place(mut position: Point<Pixels>, anchor: Anchor, button: Option<Bounds<Pixe
     // The canvas's own cursor (the selection count) gives way to the arrow (CURSOR-COUNT-UNDER-MENU).
     crate::cursor::reset(window, cx);
     let prev = window.focused(cx);
-    menu.update(cx, |m, _| m.return_focus = prev);
+    menu.update(cx, |m, _| (m.return_focus, m.from_button) = (prev, true));
     gpui_kit::base::GlobalState::set_menu_holds_keyboard(cx, true);
     window.focus(&menu.focus_handle(cx), cx);
     let id = window.window_handle().window_id();
