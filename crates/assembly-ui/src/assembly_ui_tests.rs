@@ -481,6 +481,11 @@ fn the_instance_and_top_row_menus_are_lives(cx: &mut TestAppContext) {
                     "Delete",
                 ]
             );
+            // Its instance selected (live cfg29-asm-change-configuration).
+            v.selected = vec![p1];
+            let selected = labels(&v.instance_menu(p1, false, cx));
+            assert_eq!(selected[selected.len() - 4..], ["Create empty subassembly", "Clear selection", sep, "Delete"]);
+            v.selected.clear();
             // rmb-asm-two-instances-selected (one instance, nothing selected
             // before; "View normal to" needs a face under the pointer).
             assert_eq!(
@@ -5475,7 +5480,13 @@ fn another_documents_part_changes_its_configuration(cx: &mut TestAppContext) {
     cx.update(|cx| assert!(view.read(cx).ui.insert_config.is_empty(), "what Insert has picked is untouched"));
     // ✓ gives a typed number the workspace's unit.
     set(cx, "25");
-    cx.update(|cx| view.update(cx, |v, cx| v.apply_config(cx)));
+    cx.update(|cx| {
+        view.update(cx, |v, cx| {
+            v.selected = vec![top];
+            v.apply_config(cx);
+            assert!(v.selected.is_empty(), "a changed configuration leaves nothing selected");
+        })
+    });
     cx.run_until_parked();
     let config = cx.update(|cx| match &view.read(cx).assembly(cx).unwrap().instance(top).unwrap().source {
         noshape_model::assembly::InstanceSource::External { config, .. } => config.clone(),

@@ -3844,9 +3844,15 @@ impl AssemblyView {
         let Some(s) = self.config_panel.take() else { return };
         let name = self.assembly(cx).and_then(|a| a.instance(s.instance).map(|i| i.name.clone())).unwrap_or_default();
         let id = s.instance;
+        let before = self.assembly(cx).cloned();
         self.edit(&noshape_ops::assembly::change_configuration_description(&name), cx, |a| {
             a.set_instance_config(id, values);
         });
+        // Nothing stays selected after a change (live cfg29-asm-change-configuration).
+        if self.assembly(cx) != before.as_ref() {
+            self.clear_selection();
+            self.refresh_scene(false, cx);
+        }
         cx.notify();
     }
 
@@ -3975,7 +3981,7 @@ impl AssemblyView {
                         })
                     });
                     // Live 06 s22: the underline 27 px in from the dialog's right edge (the label gives way), 3 px above the row's middle.
-                    body = body.child(h_flex().h(noshape_ui::md(30.)).px(noshape_ui::inset(5.)).gap(noshape_ui::spaced(6.)).child(div().flex_1().min_w_0().truncate().text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).child(crate::ui::user_text(inp.name.clone()))).child(div().flex_none().w(noshape_ui::text_width(153.)).mr(noshape_ui::inset(14.)).relative().top(noshape_ui::inset(-3.)).child(select)));
+                    body = body.child(h_flex().h(noshape_ui::md(30.)).px(noshape_ui::inset(5.)).gap(noshape_ui::spaced(6.)).child(div().flex_1().min_w_0().truncate().text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).child(crate::ui::user_text(inp.name.clone()))).child(crate::ui_script::mark(div().flex_none().w(noshape_ui::text_width(153.)).mr(noshape_ui::inset(14.)).relative().top(noshape_ui::inset(-3.)).child(select), || format!("config_param:{}", inp.name))));
                 }
                 ConfigInputKind::Checkbox { .. } => {
                     let cur = effective.0.get(&inp.id).is_some_and(|v| v == "true");

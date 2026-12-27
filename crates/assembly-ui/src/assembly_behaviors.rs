@@ -1756,8 +1756,8 @@ impl AssemblyView {
             });
         }
         m.push(item("Create empty subassembly", |t, _, cx| t.create_empty_subassembly(cx)));
-        // Live2 fields.json (two instances): Clear selection before Delete.
-        if multi {
+        // Before Delete with the row's instance selected (live2 fields.json, two of them; cfg29-asm-change-configuration, one).
+        if multi || self.selected.contains(&top) {
             m.push(item("Clear selection", |t, _, cx| {
                 t.clear_selection();
                 t.refresh_scene(false, cx);
