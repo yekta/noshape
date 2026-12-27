@@ -578,6 +578,18 @@ fn an_inside_out_solid_is_told() {
     assert!(c.reversed().unwrap().has_inside_out_solid());
 }
 
+/// A split whose pieces come out inside out (here its part is) turns them round: together they are the part.
+#[test]
+fn a_splits_inside_out_pieces_are_turned_round() {
+    let b = make_box_corners(DVec3::ZERO, DVec3::new(10.0, 20.0, 30.0)).unwrap().reversed().unwrap();
+    // (A wall that bends, so that OCCT's splitter makes them.)
+    let wall = make_cylinder(&Plane::xy(), 12.0, 40.0, std::f64::consts::TAU).unwrap().translated(DVec3::new(0.0, 0.0, -5.0)).unwrap();
+    let side = wall.faces().into_iter().find(|f| f.face_plane().unwrap().is_none()).unwrap();
+    let pieces = noshape_kernel::split(&[b], &[side], &Default::default()).unwrap().shape.solids();
+    let volumes: Vec<f64> = pieces.iter().map(|p| p.volume().unwrap()).collect();
+    assert!(volumes.len() == 2 && volumes.iter().all(|v| *v > 0.0) && (volumes.iter().sum::<f64>() - 6000.0).abs() < 1e-6, "{volumes:?}");
+}
+
 /// c2-rings-loft's ring after Extrude 5, the engraving's faces only (the ring's seam taken off them by the unify): the
 /// engraving's edges left in pieces where the seam was, B-splines and ellipses, are one edge each, no vertex there
 /// (live 335 edges and 206 vertices on the ring, 7 more of each on ours).
