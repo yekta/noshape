@@ -279,13 +279,15 @@ fn an_open_cut_goes_back_to_who_asks_for_it() {
     }
 }
 
-/// The volumes of a plate and a tool from `data`, of their union and of the plate less the tool, in mm³, both valid; the
-/// union `by` this path.
+/// The volumes of a plate and a tool from `data`, of OCCT's union and of the plate less the tool, in mm³, both valid;
+/// the union `by` this path. (noshape's own Boolean, which builds them too, is off.)
 fn joined_and_cut(data: &[u8], by: &str) -> [f64; 4] {
     let both = Shape::from_bin_bytes(data).unwrap().children();
     let volume = |s: &Shape| 1e9 * s.volume().unwrap();
     let run = |op| {
+        set_rust_boolean(Some(false));
         let r = boolean(op, &both[..1], &both[1..], &BooleanOptions::default()).unwrap().shape;
+        set_rust_boolean(None);
         assert!(r.is_valid(), "{op:?}");
         if op == BooleanOp::Fuse {
             assert_eq!(last_boolean_path(), by);
@@ -328,12 +330,14 @@ fn a_union_that_lost_its_tool_is_made_again() {
 #[test]
 fn a_union_unlike_its_inputs_after_every_try_names_them() {
     let both = Shape::from_bin_bytes(include_bytes!("data/crash/bar-grazing-waves.bin")).unwrap().children();
+    set_rust_boolean(Some(false));
     let joined = boolean(BooleanOp::Fuse, &both[..1], &both[1..], &BooleanOptions::default()).unwrap().shape;
     let told = noshape_kernel::last_union_unlike();
     assert_eq!(told.is_some(), boolean::result_differs(BooleanOp::Fuse, &both[..1], &both[1..], &joined, 96));
     assert!(told.is_none_or(|w| w.face != w.other && w.face < 2 && w.other < 2), "{told:?}");
     boolean(BooleanOp::Cut, &both[..1], &both[1..], &BooleanOptions { unjudged: true, ..Default::default() }).unwrap();
     assert_eq!(noshape_kernel::last_union_unlike(), None);
+    set_rust_boolean(None);
 }
 
 /// A union without its tool, or with it laid into the object uncut (13.74 mm³ in it twice), is told from the right one.
