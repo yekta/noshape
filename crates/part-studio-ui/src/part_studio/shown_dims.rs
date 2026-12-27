@@ -10,8 +10,9 @@ use glam::{DVec2, DVec3};
 use gpui_kit::*;
 use noshape_model::display::PlaneFrame;
 use noshape_model::reference::FeatureId;
-use noshape_render::{Drawable, Instance, LineData, LineSegment};
+use noshape_render::{Drawable, Ink, Instance, LineData, LineSegment, PointData};
 use noshape_scene::dimension_labels::carrying_labels;
+use noshape_scene::view_look;
 
 /// Dimensions on display: the sketch and the hovered dimension.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -52,7 +53,7 @@ const HOVER_BOX: u32 = 0xaa9c85;
 
 /// A dimension's lines, its label's text and the box behind that.
 fn colors(hovered: bool) -> (u32, u32, u32) {
-    use noshape_scene::{palette, view_look};
+    use noshape_scene::palette;
     if !view_look::new_look() {
         let black = 0x000000;
         return (if hovered { HOVER_INK } else { black }, black, HOVER_BOX);
@@ -160,8 +161,10 @@ impl PartStudioView {
             let c = gpui_kit::rgb(hex);
             [c.r, c.g, c.b, c.a]
         };
+        let texts: Vec<_> = labels.iter().map(|l| (super::value_ink::Value::Shown(l.cid), l.origin + l.x * (0.5 * l.width) + l.y * (0.5 * DIGIT_H * l.asc))).collect();
+        let others = self.in_other_ink(&texts, cx);
         let mut out = Vec::new();
-        for l in labels {
+        for (l, other) in labels.into_iter().zip(others) {
             let hovered = shown.hover == Some(l.cid);
             if hovered {
                 // Live: about 0.45 of the ascender past the text along the
@@ -173,7 +176,7 @@ impl PartStudioView {
             }
             let layout = super::plane_text(&l.text);
             let contours: Vec<Vec<DVec3>> = layout.polylines.iter().filter(|c| c.len() >= 3).map(|c| c.iter().map(|q| l.origin + l.x * (q.x * l.asc) + l.y * (q.y * l.asc)).collect()).collect();
-            out.push(noshape_render::overlay::WorldFill { contours: std::sync::Arc::new(contours), color: rgba(colors(hovered).1) });
+            out.push(noshape_render::overlay::WorldFill { contours: std::sync::Arc::new(contours), color: rgba(if other && !hovered { crate::theme::view().other_ink.dimension.driving.hex() } else { colors(hovered).1 }) });
         }
         out
     }
@@ -189,7 +192,11 @@ impl PartStudioView {
             // Live: ~1.1 px of ink, as in the sketch (width − 0.4 px with our AA).
             lines.push_polyline(&[f(a), f(b)], if hover == Some(cid) { lit } else { plain }, 0, 1.5, LineSegment::ON_TOP);
         }
-        vec![Instance::new(Drawable::Lines(self.gpu.uploader().upload_lines(&lines))).per_primitive_color().unpickable().ignore_clip().layer(30)]
+        let drawn = |lines: &LineData, ink: Ink| Instance::new(Drawable::Lines(self.gpu.uploader().upload_lines(lines))).per_primitive_color().unpickable().ignore_clip().ink(ink).layer(30);
+        if !view_look::any_asks_other_ink(&self.display.bodies) {
+            return vec![drawn(&lines, Ink::Everywhere)];
+        }
+        vec![drawn(&lines, Ink::Own), drawn(&view_look::in_other_ink(&lines, &PointData::default()).0, Ink::Other)]
     }
 
     /// Dimension labels: hover turns them gold on tan; double-click edits the sketch.

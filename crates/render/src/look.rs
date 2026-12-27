@@ -54,6 +54,8 @@ pub struct Look {
     /// Lines and points under the pointer and picked ones, in the other ink ([`crate::Instance::ink`]).
     pub other_hover: Rgb,
     pub other_selected: Rgb,
+    /// The luminance from which on a part asks for the other ink; below zero, up to which it does (0: none does).
+    pub ink_split: f32,
     /// What only the base or only the target of two compared versions has, in sRGB.
     pub compare: [Rgb; 2],
     /// How much darker it is where a part touches the ground.
@@ -126,6 +128,7 @@ impl Default for Look {
             overlap: [220.0 / 255.0, 0.0, 0.0],
             other_hover: [0.0; 3],
             other_selected: [0.0; 3],
+            ink_split: 0.0,
             lit_point: 0.0,
             point_ring: 0.0,
             ring_core: [0.318_547, 0.445_146, 0.701_283],
@@ -183,7 +186,7 @@ pub(crate) struct LookUniform {
     overlap: Rgb,
     pad7: f32,
     other_hover: Rgb,
-    pad8: f32,
+    ink_split: f32,
     other_selected: Rgb,
     pad9: f32,
 }
@@ -235,7 +238,7 @@ impl LookUniform {
             overlap: l.overlap,
             pad7: 0.0,
             other_hover: l.other_hover,
-            pad8: 0.0,
+            ink_split: l.ink_split,
             other_selected: l.other_selected,
             pad9: 0.0,
         }

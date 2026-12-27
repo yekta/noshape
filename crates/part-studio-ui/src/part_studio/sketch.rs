@@ -5,6 +5,7 @@
 //! immediate.
 
 use super::PartStudioView;
+use super::value_ink::Value;
 use crate::actions::*;
 use crate::assets::icon_path;
 use crate::os_menu::{OsContextMenuExt as _, OsMenuItem};
@@ -3542,7 +3543,7 @@ impl PartStudioView {
             mesh.pick_ids.push(0);
         }
         mesh.indices = idx;
-        Some(Instance::new(Drawable::Mesh(self.gpu.uploader().upload_mesh(&mesh))).with_color(noshape_scene::palette::linear(noshape_scene::palette::view().sketch_tool.preview)).unlit().unpickable().ignore_clip().on_top().layer(32))
+        Some(Instance::new(Drawable::Mesh(self.gpu.uploader().upload_mesh(&mesh))).with_color(noshape_scene::palette::linear(self.text_ink(Value::Drawn(0), centre, crate::theme::view().sketch_tool.preview, cx))).unlit().unpickable().ignore_clip().on_top().layer(32))
     }
 
     /// Use tool: preview the projection of the hovered edge / face edges.
@@ -6705,6 +6706,13 @@ impl PartStudioView {
         out
     }
 
+    /// [`Self::placed_dimension_labels`], each with whether it takes the ink for the part it lies on.
+    fn inked_dimension_labels(&self, data: &SketchData, cx: &App) -> Vec<(PlacedDimension, bool)> {
+        let placed = self.placed_dimension_labels(data, cx);
+        let texts: Vec<_> = placed.iter().map(|d| (Value::Dimension(d.cid.0), d.anchor)).collect();
+        placed.into_iter().zip(self.in_other_ink(&texts, cx)).collect()
+    }
+
     /// Where the shown dimension label `want` is (viewport px), by its text ("25 mm") or value ("25", "R 5"): the
     /// ui-session `{"dimension": …}` target.
     pub(super) fn dimension_label_at(&self, want: &str, cx: &App) -> Result<(f32, f32), String> {
@@ -6853,17 +6861,17 @@ impl PartStudioView {
         let rect = |c: DVec3, hw: f64, hh: f64| vec![c - x * hw - y * hh, c + x * hw - y * hh, c + x * hw + y * hh, c - x * hw + y * hh];
         let glyphs = |t: &super::PlaneText, at: DVec3| t.polylines.iter().filter(|c| c.len() >= 3).map(|c| c.iter().map(|q| at + x * (q.x * asc) + y * (q.y * asc)).collect()).collect::<Vec<_>>();
         let mut out = Vec::new();
-        let rim = view_look::label_rim().filter(|_| view_look::new_look() && self.sketch_on_parts());
+        let on_parts = view_look::new_look() && self.sketch_on_parts();
         let corner = if view_look::new_look() { f64::from(value_corner()) * wpp } else { 0.0 };
         // A box's 1 px frame, its inner corners concentric with the outer ones.
         let frame = |c: DVec3, hw: f64, hh: f64| vec![rounded(rect(c, hw, hh), corner), rounded(rect(c, hw - wpp, hh - wpp), corner - wpp).into_iter().rev().collect()];
-        for PlacedDimension { cid, anchor, text, driving, configured, .. } in self.placed_dimension_labels(&data, cx) {
+        for (PlacedDimension { cid, anchor, text, driving, configured, .. }, other) in self.inked_dimension_labels(&data, cx) {
             if editing == Some(cid) {
                 continue;
             }
-            let (bg, fg) = dimension_label_colors(ed, cid, driving);
+            let (bg, fg) = dimension_label_colors(ed, cid, driving, other);
             let (marker, rest) = dim_label_marker(&text);
-            let marker = marker.map(|(t, color)| (super::plane_text(t), marker_color(color, bg.is_some(), fg)));
+            let marker = marker.map(|(t, color)| (super::plane_text(t), marker_color(color, bg.is_some(), fg, other)));
             let rest = super::plane_text(rest);
             let marker_w = marker.as_ref().map_or(0.0, |(t, _)| t.width * asc + 4.0 * wpp);
             let (hw, hh) = (0.5 * (marker_w + rest.width * asc) + 4.0 * wpp, 13.5 * wpp);
@@ -6879,7 +6887,7 @@ impl PartStudioView {
                 out.push(fill(glyphs(t, origin), *color));
                 origin += x * marker_w;
             }
-            if bg.is_none() && let Some(rim) = rim {
+            if bg.is_none() && let Some(rim) = text_rim(other).filter(|_| on_parts) {
                 let far = f64::from(crate::theme::view().sketch_mark.rim) * wpp;
                 out.extend([(1.0, 1.0), (-1.0, 1.0), (-1.0, -1.0), (1.0, -1.0)].map(|(i, j)| fill(glyphs(&rest, origin + (x * i + y * j) * far), rgb(rim))));
             }
@@ -6894,7 +6902,7 @@ impl PartStudioView {
             let full = noshape_units::format_quantity(Quantity::new(d, Dim::LENGTH), &units);
             let t = super::plane_text(full.split(' ').next().unwrap_or_default());
             let (anchor, hw, hh) = (ed.frame.to_world(at), 0.5 * t.width * asc + 2.0 * wpp, 11.0 * wpp);
-            let (hot, ink) = offset_label_colors(ed.offset_label_hot(&data.sketch));
+            let (hot, ink) = offset_label_colors(ed.offset_label_hot(&data.sketch), self.in_other_ink(&[(Value::Offset, anchor)], cx)[0]);
             if let Some((bg, edge)) = hot {
                 out.push(fill(frame(anchor, hw, hh), edge));
                 out.push(fill(vec![rounded(rect(anchor, hw - wpp, hh - wpp), corner - wpp)], bg));
@@ -6912,16 +6920,16 @@ impl PartStudioView {
         let editing = self.dim_input.as_ref().map(|(c, _, _)| *c);
         let in_plane = self.active_vp.is_none() && self.sketch_dims_in_plane(cx);
         let mut out = Vec::new();
-        for PlacedDimension { cid, anchor, text, driving, configured, .. } in self.placed_dimension_labels(&data, cx) {
+        for (PlacedDimension { cid, anchor, text, driving, configured, .. }, other) in self.inked_dimension_labels(&data, cx) {
             if editing == Some(cid) {
                 continue;
             }
-            let (bg, fg) = dimension_label_colors(ed, cid, driving);
-            let rim = view_look::label_rim().filter(|_| view_look::new_look() && self.sketch_on_parts());
+            let (bg, fg) = dimension_label_colors(ed, cid, driving, other);
+            let rim = text_rim(other).filter(|_| view_look::new_look() && self.sketch_on_parts());
             let (marker, rest) = dim_label_marker(&text);
             let mut leaves = Vec::new();
             if let Some((t, color)) = marker {
-                leaves.push(crate::overlay_labels::Leaf { text: t, italic: true, color: marker_color(color, bg.is_some(), fg).into(), margin_right: 4.0 });
+                leaves.push(crate::overlay_labels::Leaf { text: t, italic: true, color: marker_color(color, bg.is_some(), fg, other).into(), margin_right: 4.0 });
             }
             leaves.push(crate::overlay_labels::Leaf { text: rest, italic: false, color: fg.into(), margin_right: 0.0 });
             let b = crate::overlay_labels::RowBox {
@@ -7381,7 +7389,7 @@ impl PartStudioView {
         // constraint glyphs (live qa5 VB1: a fillet's tangent glyphs sit
         // under its radius box); appended after the glyphs below.
         let mut on_top: Vec<AnyElement> = Vec::new();
-        for PlacedDimension { cid, at: (x, y), text, driving, configured: is_configured, .. } in self.placed_dimension_labels(&data, cx) {
+        for (PlacedDimension { cid, at: (x, y), text, driving, configured: is_configured, .. }, other) in self.inked_dimension_labels(&data, cx) {
             if let Some((ec, st)) = &editing
                 && *ec == cid
             {
@@ -7621,7 +7629,7 @@ impl PartStudioView {
             if !gpui_labels {
                 continue;
             }
-            let (bg, fg) = dimension_label_colors(ed, cid, driving);
+            let (bg, fg) = dimension_label_colors(ed, cid, driving, other);
             // Centred on the value as laid out (live hm1217-dim-look).
             out.push(div().absolute().left(px(x - 150.0)).w(noshape_ui::length::pane()).top(px(y - 13.5)).flex().justify_center().child(
                 div()
@@ -7638,7 +7646,7 @@ impl PartStudioView {
                     .text_size(noshape_ui::text_step(16.))
                     .text_color(fg)
                     .whitespace_nowrap()
-                    .children(dim_label_parts(text, |color| marker_color(color, bg.is_some(), fg)))
+                    .children(dim_label_parts(text, |color| marker_color(color, bg.is_some(), fg, other)))
                     .on_hover(cx.listener(move |this, h: &bool, _, cx| {
                         let h = *h && !this.labels_inert() && !this.placing_dimension();
                         if let Some(u) = this.ui_mut() {
@@ -8168,6 +8176,7 @@ impl PartStudioView {
         self.ui.glyph_boxes = boxes;
         self.ui.point_row_pointers = row_pointers;
         self.ui.circle_row_slots = row_slots;
+        let ink_of = |text: Value, at: DVec2, c: noshape_theme::Color| crate::theme::rgba(self.text_ink(text, frame.to_world(at), c, cx));
 
         // ---- pattern glyphs (right-click: Edit pattern). Live (behaviours
         // "icons2 … sketch Linear pattern", sketch/2222): the glyph left of the
@@ -8418,7 +8427,7 @@ impl PartStudioView {
             // 90%, 1 px `#788188` border and gray 14 px text.
             if !active {
                 let w = crate::sketch_mode::label_width_px(&value) as f32 * 13.0 / 14.0;
-                out.push(div().absolute().left(px(x - w * 0.5)).top(px(y - 12.0)).text_size(noshape_ui::text_step(13.)).text_color(rgb(drawn.preview.hex())).whitespace_nowrap().child(value).into_any_element());
+                out.push(div().absolute().left(px(x - w * 0.5)).top(px(y - 12.0)).text_size(noshape_ui::text_step(13.)).text_color(ink_of(Value::Entry(i), pos, drawn.preview)).whitespace_nowrap().child(value).into_any_element());
                 continue;
             }
             if in_plane_box {
@@ -8450,10 +8459,10 @@ impl PartStudioView {
         // hm1219-sktools3 arc3 ptr-mid-up rows 514-523 on a chord at 518, circ3 click-b)
         // (A line's length lies in the sketch plane: `preview_length_in_plane`.)
         let in_plane = ed.preview_value_direction(&data).is_some();
-        for (pos, text) in ed.preview_values(&data, &units).into_iter().filter(|_| !in_plane) {
+        for (i, (pos, text)) in ed.preview_values(&data, &units).into_iter().filter(|_| !in_plane).enumerate() {
             let Some((x, y)) = project(pos) else { continue };
             let w = crate::sketch_mode::label_width_px(&text) as f32 * 13.0 / 14.0;
-            out.push(div().absolute().left(px(x - w * 0.5)).top(px(y - 12.0)).text_size(noshape_ui::text_step(13.)).text_color(rgb(drawn.preview.hex())).whitespace_nowrap().child(text).into_any_element());
+            out.push(div().absolute().left(px(x - w * 0.5)).top(px(y - 12.0)).text_size(noshape_ui::text_step(13.)).text_color(ink_of(Value::Drawn(i), pos, drawn.preview)).whitespace_nowrap().child(text).into_any_element());
         }
         // The committed polygon's Ø in a grey box (live skasm-poly-6: bg
         // (248,249,250), 1 px (158,166,172), text (97,107,115); a readout).
@@ -8489,7 +8498,7 @@ impl PartStudioView {
         {
             // Live (sketch/12, hm1217-dim-look): like a placed value, 16 px black centred on the cursor, no box.
             let text = crate::sketch_mode::dim_value_text(&kind, v / crate::sketch_mode::dim_display_scale(&kind), &units);
-            out.push(div().absolute().left(px(x - 150.0)).w(noshape_ui::length::pane()).top(px(y - 11.0)).h(noshape_ui::text_line(22.)).flex().items_center().justify_center().text_size(noshape_ui::text_step(16.)).text_color(rgb(drawn.ink.hex())).whitespace_nowrap().child(text).into_any_element());
+            out.push(div().absolute().left(px(x - 150.0)).w(noshape_ui::length::pane()).top(px(y - 11.0)).h(noshape_ui::text_line(22.)).flex().items_center().justify_center().text_size(noshape_ui::text_step(16.)).text_color(ink_of(Value::Placed, pos, drawn.ink)).whitespace_nowrap().child(text).into_any_element());
         }
 
         // ---- pending fillet's radius label ("R5" up-left of its leader; live sketch/1934)
@@ -8499,16 +8508,16 @@ impl PartStudioView {
             let full = noshape_units::format_quantity(Quantity::new(r, Dim::LENGTH), &units);
             let text = format!("R{}", full.split(' ').next().unwrap_or_default());
             let w = crate::sketch_mode::label_width_px(&text) as f32;
-            out.push(div().absolute().left(px(x - w)).top(px(y - 11.)).h(noshape_ui::text_line(22.)).flex().items_center().text_size(noshape_ui::text_step(16.)).text_color(rgb(drawn.ink.hex())).whitespace_nowrap().child(text).into_any_element());
+            out.push(div().absolute().left(px(x - w)).top(px(y - 11.)).h(noshape_ui::text_line(22.)).flex().items_center().text_size(noshape_ui::text_step(16.)).text_color(ink_of(Value::Fillet, at, drawn.ink)).whitespace_nowrap().child(text).into_any_element());
         }
 
         // ---- pending chamfer's distance labels ("5", no unit; live sketch/1960)
-        for (at, d) in ed.chamfer_value_labels() {
+        for (i, (at, d)) in ed.chamfer_value_labels().into_iter().enumerate() {
             let Some((x, y)) = project(at) else { continue };
             let full = noshape_units::format_quantity(Quantity::new(d, Dim::LENGTH), &units);
             let text = full.split(' ').next().unwrap_or_default().to_string();
             let w = crate::sketch_mode::label_width_px(&text) as f32;
-            out.push(div().absolute().left(px(x - w * 0.5)).top(px(y - 11.)).h(noshape_ui::text_line(22.)).flex().items_center().text_size(noshape_ui::text_step(16.)).text_color(rgb(drawn.ink.hex())).whitespace_nowrap().child(text).into_any_element());
+            out.push(div().absolute().left(px(x - w * 0.5)).top(px(y - 11.)).h(noshape_ui::text_line(22.)).flex().items_center().text_size(noshape_ui::text_step(16.)).text_color(ink_of(Value::Chamfer(i), at, drawn.ink)).whitespace_nowrap().child(text).into_any_element());
         }
 
         // ---- pending slot's width ("Ø20", live sketch/304)
@@ -8518,7 +8527,7 @@ impl PartStudioView {
             let full = noshape_units::format_quantity(Quantity::new(d, Dim::LENGTH), &units);
             let text = format!("Ø{}", full.split(' ').next().unwrap_or_default());
             let w = crate::sketch_mode::label_width_px(&text) as f32;
-            out.push(div().absolute().left(px(x - w * 0.5)).top(px(y - 11.)).h(noshape_ui::text_line(22.)).flex().items_center().text_size(noshape_ui::text_step(16.)).text_color(rgb(drawn.ink.hex())).whitespace_nowrap().child(text).into_any_element());
+            out.push(div().absolute().left(px(x - w * 0.5)).top(px(y - 11.)).h(noshape_ui::text_line(22.)).flex().items_center().text_size(noshape_ui::text_step(16.)).text_color(ink_of(Value::Slot, at, drawn.ink)).whitespace_nowrap().child(text).into_any_element());
         }
 
         // ---- offset distance: its label between the curve and the copy (click
@@ -8534,8 +8543,8 @@ impl PartStudioView {
             let text = full.split(' ').next().unwrap_or_default().to_string();
             let w = crate::sketch_mode::label_width_px(&text) as f32;
             let hot = !in_plane && ed.offset_label_hot(&data.sketch);
-            let (hot_box, hot_ink) = offset_label_colors(hot);
-            let ink = if hot && view_look::new_look() { hot_ink } else { rgb(drawn.ink.hex()) };
+            let (hot_box, hot_ink) = offset_label_colors(hot, false);
+            let ink = if hot && view_look::new_look() { hot_ink } else { ink_of(Value::Offset, at, drawn.ink) };
             out.push(
                 // Black, no box; hovered a tan box (live offset-look-1121).
                 div()
@@ -9923,10 +9932,10 @@ mod tests {
         let mut ed = SketchEditor::new(FeatureId(1), PlaneFrame::TOP);
         let (c, other) = (noshape_sketch::ConstraintId(7), noshape_sketch::ConstraintId(8));
         ed.conflicting.push(c);
-        assert_eq!(dimension_label_colors(&ed, c, true), (Some(rgb(0xd46c74)), rgb(0xcd0000)));
-        assert_eq!(dimension_label_colors(&ed, other, true), (None, rgb(0x000000)));
+        assert_eq!(dimension_label_colors(&ed, c, true, false), (Some(rgb(0xd46c74)), rgb(0xcd0000)));
+        assert_eq!(dimension_label_colors(&ed, other, true, false), (None, rgb(0x000000)));
         ed.selected_constraints.push(c);
-        assert_eq!(dimension_label_colors(&ed, c, true), (Some(rgb(0xd5a364)), rgb(0x000000)));
+        assert_eq!(dimension_label_colors(&ed, c, true, false), (Some(rgb(0xd5a364)), rgb(0x000000)));
     }
 
     #[test]
@@ -10010,8 +10019,19 @@ fn configured_line() -> Rgba {
     gpui_kit::rgb_static(noshape_ui::t().dimension.configured.hex())
 }
 
+/// A text's colour at rest; `other`: in the ink for the part it lies on.
+fn over_part(c: noshape_theme::Color, other: bool) -> Rgba {
+    crate::theme::rgba(if other { view_look::other_ink(c) } else { c })
+}
+
+/// The rim round a text on a part.
+fn text_rim(other: bool) -> Option<u32> {
+    view_look::label_rim().map(|rim| if other { crate::theme::view().other_ink.rim.hex() } else { rim })
+}
+
 /// In the new look a value's box is a constraint tile's.
-fn dimension_label_colors(ed: &SketchEditor, cid: noshape_sketch::ConstraintId, driving: bool) -> (Option<Rgba>, Rgba) {
+/// `other`: in the ink for the part it lies on.
+fn dimension_label_colors(ed: &SketchEditor, cid: noshape_sketch::ConstraintId, driving: bool, other: bool) -> (Option<Rgba>, Rgba) {
     if view_look::new_look() {
         let (conflict, selected, hovered) = (ed.conflicting.contains(&cid), ed.selected_constraints.contains(&cid), ed.hover_constraint == Some(cid));
         if conflict || selected || hovered {
@@ -10025,7 +10045,8 @@ fn dimension_label_colors(ed: &SketchEditor, cid: noshape_sketch::ConstraintId, 
         (Some(rgb(0xd5bd9e)), rgb(0x000000))
     } else {
         // Dark (live dk-933): white values, driven #ccc, conflicts #ff6b6b.
-        use crate::theme::{pick, rgba, view};
+        use crate::theme::{pick, view};
+        let rgba = |c| over_part(c, other);
         // An over-constraining dimension: red on a #d46c74 box (live batch 12 sketch-hover-over-a / -c).
         if ed.conflicting.contains(&cid) {
             return (pick(Some(rgb(0xd46c74)), None), rgba(view().sketch.conflict));
@@ -10093,23 +10114,23 @@ fn dim_label_of(hit: u64) -> Option<noshape_sketch::ConstraintId> {
 }
 
 /// Offset's distance as drawn in the sketch's plane: under the pointer its box's fill and edge, and its text.
-fn offset_label_colors(hot: bool) -> (Option<(Rgba, Rgba)>, Rgba) {
+fn offset_label_colors(hot: bool, other: bool) -> (Option<(Rgba, Rgba)>, Rgba) {
     if !view_look::new_look() {
         return (hot.then(|| (rgb(0xccb396), rgb(0xd99c3e))), rgb(0x000000));
     }
     if !hot {
-        return (None, rgb(noshape_scene::palette::view().sketch_tool.ink.hex()));
+        return (None, over_part(crate::theme::view().sketch_tool.ink, other));
     }
     let look = view_look::tile(false, false, false, true);
     (Some((rgb(look.fill), rgb(look.edge.unwrap_or(look.fill)))), rgb(look.ink))
 }
 
 /// A marker beside its value: in the new look a driven value's grey, on a lit box the value's own ink.
-fn marker_color(classic: u32, boxed: bool, value: Rgba) -> Rgba {
+fn marker_color(classic: u32, boxed: bool, value: Rgba, other: bool) -> Rgba {
     match (view_look::new_look(), boxed) {
         (false, _) => rgb(classic),
         (true, true) => value,
-        (true, false) => crate::theme::rgba(crate::theme::view().dimension.driven),
+        (true, false) => over_part(crate::theme::view().dimension.driven, other),
     }
 }
 

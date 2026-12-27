@@ -563,6 +563,7 @@ pub struct Viewport {
     /// timer for the hover refresh is running.
     pick_changed_at: Instant,
     hover_refresh_pending: bool,
+    camera_changed_at: Option<Instant>,
     /// Viewport bounds in window coordinates (logical pixels).
     bounds: Bounds<Pixels>,
     scale: f32,
@@ -993,6 +994,7 @@ impl Viewport {
             layouts: 0,
             pick_changed_at: Instant::now(),
             hover_refresh_pending: false,
+            camera_changed_at: None,
             bounds: Bounds::default(),
             scale: 1.0,
             seq: 0,
@@ -1364,6 +1366,14 @@ impl Viewport {
     /// A camera or geometry change's hover re-pick waits for the view to settle (60 ms of quiet, wall-clock time).
     pub fn hover_refresh_pending(&self) -> bool {
         self.hover_refresh_pending
+    }
+
+    /// How long after its last change the view counts as standing still.
+    const STILL: Duration = Duration::from_millis(60);
+
+    /// The view turns, moves or zooms, or did a moment ago.
+    pub fn view_moves(&self) -> bool {
+        self.drag == Drag::Nav || self.camera_moving() || self.camera_changed_at.is_some_and(|t| t.elapsed() < Self::STILL)
     }
 
     /// What is lit is the pick under the pointer: no hover pick in flight, none waiting for a fast move to pause.
@@ -1798,6 +1808,7 @@ impl Viewport {
         self.trace_camera();
         self.pick_dirty = true;
         self.pick_changed_at = Instant::now();
+        self.camera_changed_at = Some(self.pick_changed_at);
         cx.emit(ViewportEvent::CameraChanged);
         self.request_frame(cx);
     }

@@ -1,11 +1,13 @@
 //! What only Noshape's own look has. The look is the process's (`NOSHAPE_THEME`), so each theme has a run of its own.
 
 use super::feel::gpu_pointer;
-use super::hover_matrix::{Matrix, matrix_studio};
+use super::hover_matrix::{Matrix, matrix_studio, matrix_studio_from};
 use super::*;
+use crate::part_studio::value_ink::Value;
 use gpui_kit::component::v_flex;
 use gpui_kit::{Context, MouseButton, VisualTestContext, point};
 use noshape_theme::Color;
+use std::sync::Arc;
 
 /// Whether this is a theme's own run; else it starts `test` in one for each new theme.
 fn in_theme(test: &str) -> bool {
@@ -59,6 +61,94 @@ fn a_sketch_line_reads_on_the_printed_page(cx: &mut TestAppContext) {
     let line = m.screen(cx, [70., 5., 0.]);
     check(cx, "a line of the sketch being edited", line);
     assert!(faint.is_empty(), "below 3:1 on white: {faint:?}");
+}
+
+/// A sketch in the top of a block, one line from the middle of that face out over its edge.
+fn a_line_across_an_edge(cx: &mut TestAppContext, name: &str) -> Matrix {
+    let start = serde_json::json!({ "units": "mm", "features": [
+        { "type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": [{ "corner_rectangle": [[0, 0], [40, 30]] }] },
+        { "type": "extrude", "name": "Extrude 1", "params": { "entities": ["Sketch 1 region 0"], "endBound": "BLIND", "depth": "20 mm", "operationType": "NEW", "oppositeDirection": true } },
+        { "type": "newSketch", "name": "Sketch 2", "plane": "Top", "shapes": [{ "line": [[10, 15], [90, 15]] }] }
+    ] });
+    let m = matrix_studio_from(cx, name, start);
+    m.edit_sketch(cx);
+    m
+}
+
+/// The part in another colour (linear).
+fn paint(cx: &mut TestAppContext, m: &Matrix, c: [f32; 3]) {
+    cx.update_window(m.window, |_, _, cx| {
+        m.view.update(cx, |v, cx| {
+            Arc::make_mut(&mut v.display).bodies.iter_mut().for_each(|b| b.color = [c[0], c[1], c[2], 1.0]);
+            v.refresh_scene(true, cx);
+            cx.notify();
+        })
+    })
+    .unwrap();
+    m.park(cx);
+}
+
+const LIGHT_PART: [f32; 3] = [0.7, 0.7, 0.7];
+const DARK_PART: [f32; 3] = [0.02, 0.02, 0.02];
+
+#[gpui::test]
+fn a_sketch_line_reads_on_a_light_part_a_dark_part_and_beside_them(cx: &mut TestAppContext) {
+    if !in_theme("a_sketch_line_reads_on_a_light_part_a_dark_part_and_beside_them") {
+        return;
+    }
+    let Some(_gpu) = gpu_pointer() else { return };
+    let m = a_line_across_an_edge(cx, "new-look-ink");
+    let mut faint = Vec::new();
+    for (part, colour) in [("a light part", LIGHT_PART), ("a dark part", DARK_PART)] {
+        paint(cx, &m, colour);
+        let (w, _, px) = m.frame(cx);
+        let color = |at: DVec2| {
+            let [r, g, b] = px[at.y as usize * w as usize + at.x as usize];
+            Color::rgb(u32::from_be_bytes([0, r, g, b]))
+        };
+        for (place, x) in [(part, 25.), ("the background", 70.)] {
+            let at = m.screen(cx, [x, 15., 0.]);
+            let ground = color(m.screen(cx, [x, 22., 0.]));
+            let ratio = (-2..=2).map(|dy| color(at + DVec2::new(0., f64::from(dy))).contrast(ground)).fold(1.0, f32::max);
+            if ratio < 3.0 {
+                faint.push(format!("on {place}, beside {part}: {ratio:.2}"));
+            }
+        }
+    }
+    assert!(faint.is_empty(), "below 3:1: {faint:?}");
+}
+
+#[gpui::test]
+fn a_value_keeps_its_ink_while_the_view_turns(cx: &mut TestAppContext) {
+    if !in_theme("a_value_keeps_its_ink_while_the_view_turns") {
+        return;
+    }
+    let Some(_gpu) = gpu_pointer() else { return };
+    let m = a_line_across_an_edge(cx, "new-look-value-ink");
+    let texts = [(Value::Dimension(1), DVec3::new(0.025, 0.02, 0.)), (Value::Dimension(2), DVec3::new(0.07, 0.02, 0.))];
+    let other = |cx: &mut TestAppContext| cx.update(|cx| m.view.read(cx).in_other_ink(&texts, cx));
+    paint(cx, &m, DARK_PART);
+    let dark = other(cx);
+    paint(cx, &m, LIGHT_PART);
+    let light = other(cx);
+    assert_eq!((dark[0] != light[0], dark[1], light[1]), (true, false, false), "by the part under it; beside it the theme's own");
+    // Turned until the block's side lies behind the second value.
+    paint(cx, &m, if light[0] { LIGHT_PART } else { DARK_PART });
+    assert_eq!(other(cx), [true, false]);
+    let vp = m.pointer.vp.clone();
+    cx.update(|cx| vp.update(cx, |v, cx| v.animate_to_direction(DVec3::new(-0.95, 0., -0.31).normalize(), DVec3::Z, cx)));
+    let (t, mut steps) = (std::time::Instant::now(), 0);
+    loop {
+        let (moves, inks) = cx.update(|cx| (vp.read(cx).view_moves(), m.view.read(cx).in_other_ink(&texts, cx)));
+        if !moves || !waiting(t) {
+            assert_eq!((moves, inks), (false, vec![true, true]), "chosen again once it stands still");
+            break;
+        }
+        assert_eq!(inks, [true, false], "while it turns they stay");
+        steps += 1;
+        m.pointer.frames(cx, &m.view);
+    }
+    assert!(steps > 1, "it turned");
 }
 
 /// The colours the pixel at `at` had, one after the other, in the frames shown while `act` ran and for 0.6 s after.

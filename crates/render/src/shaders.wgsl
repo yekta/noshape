@@ -41,6 +41,7 @@ struct Look {
     hollow: vec3<f32>,       // inside a ring or a hollow point at rest
     overlap: vec3<f32>,      // two parts' material at one point of a cut, in sRGB
     other_hover: vec3<f32>,  // lines and points hovered and picked, in the other ink
+    ink_split: f32,          // luminance from (< 0: up to) which a part asks for it
     other_selected: vec3<f32>,
 };
 
@@ -846,6 +847,20 @@ fn fs_section_cap(i: CapOut) -> @location(0) vec4<f32> {
 }
 
 // The pick pass: a plane's caps pick as SECTION_CAP_PICK + its index where the mask holds material.
+// Marks the caps of parts that ask for the other ink.
+@fragment
+fn fs_section_cap_ink(i: CapOut) {
+    var planes = array<vec4<f32>, 3>(g.clip, g.clip2, g.clip3);
+    for (var k = 0u; k < g.flags.x; k = k + 1u) {
+        let pl = planes[k];
+        if (k != cap.index.x && dot(i.world, pl.xyz) - pl.w > CLIP_EPS) { discard; }
+    }
+    let s = cap_sample(vec2<i32>(floor(i.pos.xy)));
+    let split = g.look.ink_split;
+    let above = dot(srgb_to_linear(s.rgb), vec3(0.2126, 0.7152, 0.0722)) > abs(split);
+    if (s.a < 0.001 || split == 0.0 || above != (split > 0.0)) { discard; }
+}
+
 @fragment
 fn fs_section_cap_pick(i: CapOut) -> @location(0) u32 {
     var planes = array<vec4<f32>, 3>(g.clip, g.clip2, g.clip3);

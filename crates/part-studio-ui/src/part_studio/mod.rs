@@ -53,6 +53,7 @@ mod plane_handles;
 mod shown_dims;
 pub mod toolbar_prefs;
 pub mod view_cube;
+mod value_ink;
 mod view_tools;
 mod ui_script;
 mod in_context;
@@ -549,6 +550,9 @@ pub struct PartStudioView {
     /// What the list reads from the model every frame, kept between frames
     /// (see `ListCache`).
     list_cache: std::cell::RefCell<ListCache>,
+    /// The inks of the texts over the view (`value_ink.rs`), and the wait for it to stand still.
+    value_inks: std::cell::RefCell<value_ink::ValueInks>,
+    value_inks_wait: Option<Task<()>>,
     /// What the feature rows read from the list as a whole, set when the
     /// list renders.
     row_ctx: RowCtx,
@@ -748,6 +752,8 @@ impl PartStudioView {
             slices: None,
             filter_rows: (None, Vec::new()),
             list_cache: Default::default(),
+            value_inks: Default::default(),
+            value_inks_wait: None,
             row_ctx: RowCtx::default(),
             tool_cache: Default::default(),
             row_cache: Default::default(),
@@ -3231,6 +3237,7 @@ impl PartStudioView {
         }
         if matches!(ev, ViewportEvent::CameraChanged) {
             self.split_sketches(cx);
+            self.choose_value_inks_once_still(cx);
         }
         // Screen-sized geometry built here follows the zoom: resize it when
         // the scale changes, without re-rendering (perf; the manipulators'
@@ -8679,8 +8686,8 @@ impl PartStudioView {
         fills.extend(self.sketch_dimension_fills(cx));
         // The sketch's name, in its plane.
         let name = self.sketch_name_contours(cx);
-        if !name.is_empty() {
-            let c = crate::theme::rgba(crate::theme::view().sketch.name);
+        if let Some(at) = value_ink::middle(&name) {
+            let c = crate::theme::rgba(self.text_ink(value_ink::Value::Name, at, crate::theme::view().sketch.name, cx));
             fills.push(noshape_render::overlay::WorldFill { contours: std::sync::Arc::new(name), color: [c.r, c.g, c.b, c.a] });
         }
         // The boxes keep their screen size: their drag handles follow the camera (so does Move face's ring at its

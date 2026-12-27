@@ -155,10 +155,19 @@ pub fn asks_other_ink(part: [f32; 4]) -> bool {
     if !new_look() || part[3] < 0.999 {
         return false;
     }
-    let luminance = |c: [f32; 4]| 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
-    let contrast = |a: f32, b: f32| (a.max(b) + 0.05) / (a.min(b) + 0.05);
-    let on = |ink: Color| contrast(luminance(linear(ink)), luminance(part));
-    on(view().other_ink.sketch.defined) > on(view().sketch.defined)
+    let split = ink_split();
+    (luminance(part) > split.abs()) == (split > 0.0)
+}
+
+fn luminance(c: [f32; 4]) -> f32 {
+    0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
+}
+
+/// The luminance on which both inks have the same contrast; below zero when darker parts ask for the other one.
+fn ink_split() -> f32 {
+    let (own, other) = (luminance(linear(view().sketch.defined)), luminance(linear(view().other_ink.sketch.defined)));
+    let even = ((own + 0.05) * (other + 0.05)).sqrt() - 0.05;
+    if own > other { even } else { -even }
 }
 
 /// [`asks_other_ink`] for any of the parts shown.
@@ -289,8 +298,9 @@ fn look_in(new: bool) -> Look {
         hollow: if new { rgb(view.handle.idle.middle) } else { classic.hollow },
         compare: [srgb(view.compare.base), srgb(view.compare.target)],
         overlap: if new { srgb(view.error.line) } else { classic.overlap },
-        other_hover: rgb(view.other_ink.hover),
-        other_selected: rgb(view.other_ink.selected),
+        other_hover: if new { rgb(view.other_ink.hover) } else { classic.other_hover },
+        other_selected: if new { rgb(view.other_ink.selected) } else { classic.other_selected },
+        ink_split: if new { ink_split() } else { classic.ink_split },
         edge_ink: view.edge.ink,
         marks: new.then(marks),
         solid_marks: solid_marks(),

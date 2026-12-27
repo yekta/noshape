@@ -1787,6 +1787,13 @@ fn draw_lists(pass: &mut wgpu::RenderPass, lists: &DrawLists, instances: &[Insta
         if [&lists.lines, &lists.points].into_iter().flatten().any(|&i| instances[i].ink != Ink::Everywhere) {
             pass.set_stencil_reference(INK_BIT);
             draw(pass, &lists.ink_marks, &pipelines.mesh_ink_mark);
+            if let Some((group, planes)) = caps {
+                pass.set_pipeline(&pipelines.section_cap_ink);
+                for &k in planes {
+                    pass.set_bind_group(2, group, &[(k as u64 * crate::section_caps::PLANE_STRIDE) as u32]);
+                    pass.draw(0..6, 0..1);
+                }
+            }
             pass.set_stencil_reference(0);
         }
         inked(pass, &lists.lines, &pipelines.line, &pipelines.line_ink);
@@ -2508,6 +2515,7 @@ struct Pipelines {
     section_mask: Lazy,
     section_cap: Lazy,
     section_cap_pick: Lazy,
+    section_cap_ink: Lazy,
     /// A hovered whole part's mask (hover_outline.rs).
     mesh_hover_mask: Lazy,
     mesh_body_mask: Lazy,
@@ -2597,6 +2605,7 @@ impl Pipelines {
             &self.section_mask,
             &self.section_cap,
             &self.section_cap_pick,
+            &self.section_cap_ink,
             &self.mesh_hover_mask,
             &self.mesh_body_mask,
             &self.mesh_body_face,
@@ -3324,6 +3333,7 @@ impl Renderer {
         let line_hidden = lazy(LayoutKind::Main, P { label: "line-hidden", vs: "vs_line", fs: "fs_line", buffers: LINE_BUFFERS, format: COLOR_FORMAT, blend: alpha, depth: Some((false, wgpu::CompareFunction::Less)), bias: EDGE_DEPTH_BIAS, samples: msaa }, PLAIN);
         let line_hidden_self = lazy(LayoutKind::Main, P { label: "line-hidden-self", vs: "vs_line", fs: "fs_line", buffers: LINE_BUFFERS, format: COLOR_FORMAT, blend: alpha, depth: Some((false, wgpu::CompareFunction::Less)), bias: EDGE_DEPTH_BIAS, samples: msaa }, Extra { stencil: Stencil::Unmarked, ..PLAIN });
         let mesh_self_mark = lazy(LayoutKind::Main, P { label: "mesh-self-mark", vs: "vs_mesh", fs: "fs_self_mark", buffers: MESH_BUFFERS, format: COLOR_FORMAT, blend: None, depth: Some((false, ge)), bias: face, samples: msaa }, Extra { writes: wgpu::ColorWrites::empty(), cull: None, stencil: Stencil::Mark });
+        let section_cap_ink = lazy(LayoutKind::Cap, P { label: "section-cap-ink", vs: "vs_section_cap", fs: "fs_section_cap_ink", buffers: &[], format: COLOR_FORMAT, blend: None, depth: Some((false, ge)), bias: none, samples: msaa }, Extra { writes: wgpu::ColorWrites::empty(), stencil: Stencil::MarkInk, ..PLAIN });
         let mesh_ink_mark = lazy(LayoutKind::Main, P { label: "mesh-ink-mark", vs: "vs_mesh", fs: "fs_self_mark", buffers: MESH_BUFFERS, format: COLOR_FORMAT, blend: None, depth: Some((false, ge)), bias: face, samples: msaa }, Extra { writes: wgpu::ColorWrites::empty(), cull: None, stencil: Stencil::MarkInk });
         let line_ink = lazy(LayoutKind::Main, P { label: "line-ink", vs: line_vs(), fs: line_fs(), buffers: LINE_BUFFERS, format: COLOR_FORMAT, blend: alpha, depth: Some((false, ge)), bias: EDGE_DEPTH_BIAS, samples: msaa }, Extra { stencil: Stencil::OnInk, ..PLAIN });
         let point_ink = lazy(LayoutKind::Main, P { label: "point-ink", vs: "vs_point", fs: "fs_point", buffers: POINT_BUFFERS, format: COLOR_FORMAT, blend: alpha, depth: Some((true, ge)), bias: POINT_DEPTH_BIAS, samples: msaa }, Extra { stencil: Stencil::OnInk, ..PLAIN });
@@ -3368,6 +3378,7 @@ impl Renderer {
             section_mask,
             section_cap,
             section_cap_pick,
+            section_cap_ink,
             mesh_hover_mask,
             mesh_body_mask,
             mesh_body_face,
