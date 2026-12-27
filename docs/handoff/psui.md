@@ -47,9 +47,14 @@ docs/DECISIONS.md (read first; it wins over anything here).
   chain goes on by itself with f4.sh = f2, f6 (part-studio-ui in full), f3, f5real (interference), f4real (configurations). f2, f6 and
   f3 sync worktree psui-bom at their start: have the final state in it, or run them again. The without-fix check of the three tests
   is f1brun.sh's second half. psui-face3 merges cleanly with main (07:22).
-- Asked live2 (relay, hm1227-menubehind3): middle drag beside the camera and the graphics menu; a shortcut key with the graphics menu open.
-- **Seen in the code, not proven:** a one-letter shortcut with the graphics menu open does its work but leaves the menu open (the
-  studio's binding runs first; on a list row's menu it closes, msa436-two-instance-rows). Next small one, after live2's take.
+- **07:45: the lead holds the ymini2 ticket (slotq.aside, with skasm's and look's) since about 07:27; asked it when the ticket comes back
+  and whether ymini may be used.** The fixes with the temporary prints compile on spark (part-studio-ui, assembly-ui; opchk5, rc 0).
+- **live2, hm1227-menubehind3 (two takes, CONFIRMED):** a middle drag beside the camera menu or the empty graphics' menu closes the menu
+  and leaves the view alone, so a view that really moves in ours is an app fault. Shift+1 with either menu open closes it
+  and turns to Front in the same press (f and n were pressed with the menu already closed).
+- **Next, own commit after psui-face3 (not proven in ours yet):** with the graphics menu open a studio's one-key shortcut runs before the
+  menu's on_key_down, so the menu would stay open. Both studios already intercept keystrokes (part_studio/mod.rs:800, assembly_view.rs:753):
+  dismiss the open graphics menu there and let the key go on; test with shift-1.
 - Spark: psui-interf's stack compiled there clean (06:53; without the app crate); ~/tmp/psui/opchk4.out checks the app crate with
   the runner fix ("END4 rc").
 - **psui-face3's top commit:** TOOLTIP-AGAIN-AFTER-CLICK: the app was right, the replay runner came to
