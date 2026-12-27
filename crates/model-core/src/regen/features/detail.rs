@@ -2527,7 +2527,7 @@ pub fn face_order(ev: &EvalCtx, body: &crate::regen::context::Body, face: &Name)
 /// are those beside the caps this side borders): a feature's several pins each measure from their side (live
 /// c2-fan-blade-sweep's connector: four 0.7 mm pins, Chamfer 1's 0.4 mm down each pin's sides).
 fn face_order_in(ev: &EvalCtx, body: &crate::regen::context::Body, face: &Name, adjacency: Option<&[Vec<u32>]>) -> (usize, u8, Name) {
-    use crate::reference::TopoName;
+    use crate::reference::{Source, TopoName};
     // A custom feature's face: its operation's face inside it (`Generated` of it) ranks as that operation's does (the
     // Spur gear's tip cylinder, its blank extrude's side, before its end cap: asm-hand-drill-pinslot's gear chamfers).
     let op_face = |n: &Name| match n.root() {
@@ -2556,14 +2556,31 @@ fn face_order_in(ev: &EvalCtx, body: &crate::regen::context::Body, face: &Name, 
         });
         loop_sides.or_else(|| body.faces.iter().filter_map(side_of).min())
     };
+    // The first side stays the profile's first segment's: gone from the body it leaves none first, and merged into
+    // another face it still is (live2 hm1226-chmerge).
+    let is_first = |src: &Source| match src {
+        Source::Sketch { sketch, entity, .. } if !body.faces.contains(face) => !older_in_loop(ev, *sketch, *entity),
+        Source::Sketch { sketch, entity, .. } => first_side().as_ref() == Some(src) && !older_in_loop(ev, *sketch, *entity),
+        _ => first_side().as_ref() == Some(src),
+    };
     let class = match &role {
-        Role::Side(src) if first_side().as_ref() == Some(src) => 0,
+        Role::Side(src) if is_first(src) => 0,
         Role::CapStart(_) => 1,
         Role::CapEnd(_) => 2,
         Role::Side(_) => 3,
         _ => 4,
     };
     (position, class, face.clone())
+}
+
+/// Whether the profile loop of sketch curve `entity` has a curve drawn before it (one that bounds a single region: a side
+/// between two extruded regions was never made).
+fn older_in_loop(ev: &EvalCtx, sketch: crate::reference::FeatureId, entity: u32) -> bool {
+    let Some(s) = ev.ctx.sketch_holding(sketch, entity) else { return false };
+    let id = noshape_sketch::EntityId(entity);
+    let bounds_one = |e| s.regions.iter().filter(|r| r.entities().contains(&e)).count() == 1;
+    let loops = s.regions.iter().flat_map(|r| std::iter::once(&r.outer).chain(&r.holes));
+    loops.filter(|l| l.sources.iter().any(|x| x.entity == id)).any(|l| l.sources.iter().any(|x| x.entity < id && bounds_one(x.entity)))
 }
 
 /// Whether a rim's direction is flipped (its first edge `edges[i]`): an odd number of its edges (those between the same
