@@ -1,0 +1,460 @@
+{
+ "name": "hm1227-rowmenu-asmtwo--t2",
+ "about": "Assembly: a second row right-clicked while the first one's menu is open, then once more: instance and mate, mate and instance, two instances, Origin and instance",
+ "source": "live2 12-27 (lead, the held release: a row whose right-click menu is open), synthetic start",
+ "start": "two-blocks",
+ "area": "assembly",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Fastened mate"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     70,
+     10,
+     10
+    ],
+    "instance": "Part 2 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     20,
+     20
+    ],
+    "instance": "Part 1 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "key",
+   "key": "Space"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1500,
+     820
+    ]
+   },
+   "ms": 900
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "instance": "Part 2 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "im-1"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/rows.js"
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "feature": "Fastened 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "im-2"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/rows.js"
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "feature": "Fastened 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "im-3"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/rows.js"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1500,
+     820
+    ]
+   },
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "im-esc"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/rows.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1500,
+     820
+    ]
+   },
+   "ms": 900
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "feature": "Fastened 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "mi-1"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/rows.js"
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "instance": "Part 2 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "mi-2"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/rows.js"
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "instance": "Part 2 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "mi-3"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/rows.js"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1500,
+     820
+    ]
+   },
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "mi-esc"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/rows.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1500,
+     820
+    ]
+   },
+   "ms": 900
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "instance": "Part 1 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "ii-1"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/rows.js"
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "instance": "Part 2 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "ii-2"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/rows.js"
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "instance": "Part 2 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "ii-3"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/rows.js"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1500,
+     820
+    ]
+   },
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "ii-esc"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/rows.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1500,
+     820
+    ]
+   },
+   "ms": 900
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "feature": "Origin"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "oi-1"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/rows.js"
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "instance": "Part 1 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "oi-2"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/rows.js"
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "instance": "Part 1 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "oi-3"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/rows.js"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1500,
+     820
+    ]
+   },
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "oi-esc"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/rows.js"
+  }
+ ]
+}
