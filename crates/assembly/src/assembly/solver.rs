@@ -3484,6 +3484,8 @@ mod tests {
             let fixed = |x: DVec3, z: DVec3| Frame::from_axes(DVec3::ZERO, z, x);
             let start = || vec![body(DVec3::ZERO, true), body(off, false), body(off, false)];
             let (x, y, z) = (DVec3::X, DVec3::Y, DVec3::Z);
+            // The parts start as mated, their connectors' axes the same way.
+            let mate = |kind, la, b, lb| SolverMate { flip_primary: true, ..mate(kind, 0, la, b, lb) };
             // Drags body 1 in the app's four substeps; how far it moved along `x` and `z` and turned about `z`.
             let drag = |mates: &[SolverMate], rel: SolverRelation, held: DVec3, way: (f64, f64)| {
                 let mut bodies = start();
@@ -3509,7 +3511,7 @@ mod tests {
             };
 
             // The screw, right-handed the other way: a turn of -1 lifts.
-            let mates = [mate(MateType::Cylindrical, 0, fixed(x, z), 1, local(x, z))];
+            let mates = [mate(MateType::Cylindrical, fixed(x, z), 1, local(x, z))];
             let v = values(&mates)[0];
             let pitch = 0.01 / std::f64::consts::TAU;
             let lifts = |reverse: bool| {
@@ -3521,14 +3523,14 @@ mod tests {
             assert!((at.z - 11.123).abs() < 0.005, "origin {off}: the screw went up {:.3} mm", at.z);
 
             // The rack's slider, held anywhere: body 2 turns with it.
-            let mates = [mate(MateType::Slider, 0, fixed(y, x), 1, local(y, x)), mate(MateType::Revolute, 0, fixed(x, z), 2, local(x, z))];
+            let mates = [mate(MateType::Slider, fixed(y, x), 1, local(y, x)), mate(MateType::Revolute, fixed(x, z), 2, local(x, z))];
             let v = values(&mates);
             let rack = SolverRelation { mate_a: 1, ..relation(RelationKind::RackAndPinion, 0.02 / std::f64::consts::TAU, 0, 3, false, (v[1][0], v[0][3])) };
             let (at, turned) = drag(&mates, rack, DVec3::ZERO, (150.0, -60.0));
             assert!((at.x - 9.158).abs() < 0.002 && (turned[1].abs() - 164.838).abs() < 0.05, "origin {off}: the slider went {:.3} mm, its pinion {:.2} deg", at.x, turned[1]);
 
             // The gears.
-            let mates = [mate(MateType::Revolute, 0, fixed(x, z), 1, local(x, z)), mate(MateType::Revolute, 0, fixed(x, z), 2, local(x, z))];
+            let mates = [mate(MateType::Revolute, fixed(x, z), 1, local(x, z)), mate(MateType::Revolute, fixed(x, z), 2, local(x, z))];
             let v = values(&mates);
             let (corner, end) = (DVec3::new(1.3591, 1.3335, 0.8232) * 1e-3, DVec3::new(-6.6435, -1.6418, 3.2907) * 1e-3);
             for (ratio, held, way, live) in [(2.0, corner, (200.0, -60.0), -5.696), (1.0, corner, (-200.0, 60.0), 176.193), (1.0, end, (0.0, 150.0), 68.165)] {
