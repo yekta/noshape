@@ -773,43 +773,33 @@ pub fn onshape_mate_values(a: &noshape_model::assembly::solver::Frame, b: &nosha
     [ax.dot(by).atan2(ax.dot(bx)), d.dot(bx), d.dot(by), d.dot(bz)]
 }
 
-/// Our solver values (`solver::mate_values`: the second connector in the
-/// first's frame) that put Onshape's value `ix` at `v`, the other shown
-/// values unchanged. Rotation: the solver's value is the one shown;
-/// translations: the first connector's offset in the second's frame,
-/// expressed back in the first's.
+/// Our solver values (`solver::mate_values`: the first connector's offset along the second's axes as the mate lines
+/// them up, `ours` now) that put Onshape's value `ix` at `v`, the other shown values unchanged. The rotation shown is
+/// the solver's own.
 pub fn solver_values_for(a: &noshape_model::assembly::solver::Frame, b: &noshape_model::assembly::solver::Frame, ours: [f64; 4], ix: usize, v: f64) -> [f64; 4] {
-    let mut on = onshape_mate_values(a, b);
-    let mut out = ours;
-    // The rotation shown is the solver's own value (live's rotationZ).
     if ix == 0 {
-        out[0] = v;
-        return out;
+        return [v, ours[1], ours[2], ours[3]];
     }
+    let mut on = onshape_mate_values(a, b);
     on[ix] = v;
-    let (bx, by, bz) = (b.rotation * glam::DVec3::X, b.rotation * glam::DVec3::Y, b.rotation * glam::DVec3::Z);
-    let d = bx * on[1] + by * on[2] + bz * on[3];
-    for (k, axis) in [glam::DVec3::X, glam::DVec3::Y, glam::DVec3::Z].into_iter().enumerate() {
-        out[k + 1] = (a.rotation * axis).dot(d);
-    }
-    out
+    let d = b.rotation * glam::DVec3::new(on[1], on[2], on[3]);
+    let out = glam::DQuat::from_rotation_z(ours[0]) * (a.rotation.inverse() * d);
+    [ours[0], out.x, out.y, out.z]
 }
 
-/// The parts moved so that mate `id`'s shown value `ix` becomes `v`. A distance keeps the mate's turn and its other
-/// distances, unless the other mates don't let it: then only the distances are asked for.
+/// The parts moved so that mate `id`'s shown value `ix` becomes `v`. Its other values stay, unless the other mates don't
+/// let them: then only that one is asked for (a distance together with the other distances).
 pub fn solve_mate_value(r: &AssemblyResult, id: MateId, mate_type: MateType, ix: usize, v: f64) -> Option<Solved> {
     let ms = r.mates.iter().find(|m| m.id == id)?;
     let target = solver_values_for(&ms.frame_a?, &ms.frame_b?, ms.values, ix, v);
     let start: std::collections::HashMap<InstanceId, Placement> = r.solved.placements.iter().cloned().collect();
-    let solve = |turn: bool| {
-        let held = mate_dofs(mate_type).iter().map(|(k, _)| *k).filter(|k| if ix == 0 { *k == 0 } else { *k != 0 || turn });
+    let solve = |all: bool| {
+        let held = mate_dofs(mate_type).iter().map(|(k, _)| *k).filter(|k| all || (ix == 0) == (*k == 0));
         r.prepared.solve(&SolveOptions { hold_values: held.map(|k| (id, k, target[k])).collect(), start: Some(start.clone()), nested_start: Some(r.solved.nested.clone()), ..Default::default() })
     };
     let kept = solve(true);
-    if ix == 0 || kept.mate_values.get(&id).is_some_and(|got| (got[ix] - target[ix]).abs() < 1e-7) {
-        return Some(kept);
-    }
-    Some(solve(false))
+    let off = kept.mate_values.get(&id).map_or(f64::MAX, |got| if ix == 0 { ((got[0] - v) * 0.5).sin().abs() } else { (got[ix] - target[ix]).abs() });
+    Some(if off < 1e-7 { kept } else { solve(false) })
 }
 
 /// Reference manager › Update: instances (in `scope`, else all) referencing `key` re-pointed at `new_key`. The count.
