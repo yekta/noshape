@@ -1,4 +1,4 @@
-# design: current state (2026-12-27 13:44 UTC)
+# design: current state (2026-12-27 13:48 UTC)
 
 Rewritten 12-27; the history is in git (this file at `8d0499ae99`). Briefs: `/root/lead-scratch/design/prompt-common.txt`, `prompt-design.txt`; the plan is docs/DESIGN.md.
 I own `crates/theme`, `crates/ui`, `crates/gallery`, the guard, app-core's widgets, the screens' migration. look owns icons, view cube, the 3D view's look, empty pages, `preferences-ui` (I have it for the typed-in values), `ui/src/page.rs`, analysis panels, section, Isolate, title bar.
@@ -12,11 +12,13 @@ I own `crates/theme`, `crates/ui`, `crates/gallery`, the guard, app-core's widge
   **`0b2f5f463d`** (on `948c13cc`, worktree design-typed, not queued; the same in design-next as `d80ed3eab0`): Insert's
   search field showed no text (the kit's `Input::h` keeps the height to itself, so `input_box` makes a column: use
   `os_ui::input_h`), touching dropdowns in Change configuration, "Size" against its dropdown in Insert.
-  - **Insert fix proven** (13:44): pictures `/root/lead-scratch/design/insert-typed-{light,dark}.png`; the test passes with it and
-    fails without (text 0 px wide). `e3852209e2` = fix without test (for the release branch), **`067772e109`** = with the
-    corrected test, HEAD of design-typed, clippy clean. Queue it with land.sh for main **only when `948c13cc` has landed**
-    (the same worktree would fold the job in check). In design-next: `7684e67469`. nx2's pictures may show a wrong app
-    (display :490 was shared 13:40-13:42): check, replay.
+  - **Insert fix**: on the release branch (`9a3f2d5a75`). For main: `948c13cc` is inside the lead's stack `612f0a23db` (in check,
+    ~14:20). Once `git merge-base --is-ancestor 612f0a23db origin/main` holds: rebase design-typed (HEAD **`067772e109`**) and
+    queue only the three Insert commits after `948c13cc` (`0b2f5f463d`, `e3852209e2`, `067772e109`; one squashed commit is
+    cleaner) with land.sh. In design-next: `d80ed3eab0`, `7684e67469`.
+  - Proof: `/root/lead-scratch/design/insert-typed-{light,dark}.png`; the test fails without the fix (text 0 px wide).
+    Not yet seen in a picture: the gap between Change configuration's dropdowns (scene pn-linked, app `ringnx`).
+  - nx2's pictures may show a wrong app (display :490 shared 13:40-13:42): check, replay. Own scenes: `pn-do5.sh` (:590).
   - `pn/chain.py <tree>` lists every kit input passed through a look helper: no other field has the fault.
   - Values tooltip in the new look looked at: right; for the next cut: name 4 px in, rows 11, value lines end 5 px from the edge.
   - Picture of typed text with the fix (app `ringnx`): `pn/pn-typed1/cut-{light,dark}/pn-insert-typed/08.png`.
@@ -29,6 +31,12 @@ I own `crates/theme`, `crates/ui`, `crates/gallery`, the guard, app-core's widge
   200 % for `next-13/`. `nx2/` follows. ty5 (design-next's clippy and tests) waits on ymini again.
 
 ## Next, in this order
+
+0. After the compaction: the `next-13` pictures (`nx13/` is played and fetched, app `ringnx`; look at 200 %, copy whole windows to
+   `/root/lead-scratch/design/next-13/`, one line per picture to the lead); the Insert commits for main (above); Interference's
+   notes in a picture (a scratch build that sets a failed pair; spark builds only when the lead allows); the 0 px fault in
+   other fields: `pn/chain.py` found none by code, still to see in pictures: tab search, Search tools, Documents, Select other,
+   Insert in drawings.
 
 1. The cut's result; when landed: tag, remove landed copies on the hosts, tell look that `pane_switch` and `take_out` are on main.
 2. psui's screens (above).
