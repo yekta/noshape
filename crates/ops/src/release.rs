@@ -570,6 +570,8 @@ pub struct Released {
     pub assembly: bool,
     pub revision: String,
     pub part_number: String,
+    /// The configuration it was released in (each one is an item of its own).
+    pub config: ConfigValues,
     /// The version it was released at.
     pub microversion: noshape_store::MicroversionId,
 }
@@ -587,7 +589,7 @@ pub fn released_items(log: &ReleaseLog, microversion: &dyn Fn(&str) -> Option<no
             if !matches!(i.kind, ItemKind::Part | ItemKind::Assembly) || i.document.is_some() || i.reverted || obsolete.contains(&(i.part_number.as_str(), i.revision.as_str())) {
                 continue;
             }
-            out.push(Released { tab: i.tab, part: i.part.clone(), name: i.name.clone(), assembly: i.kind == ItemKind::Assembly, revision: i.revision.clone(), part_number: i.part_number.clone(), microversion: mv });
+            out.push(Released { tab: i.tab, part: i.part.clone(), name: i.name.clone(), assembly: i.kind == ItemKind::Assembly, revision: i.revision.clone(), part_number: i.part_number.clone(), config: i.config.clone(), microversion: mv });
         }
     }
     out
