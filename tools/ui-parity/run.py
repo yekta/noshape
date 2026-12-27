@@ -2490,12 +2490,13 @@ def empty_feature_list(a, b):
 
 
 def assembly_read_as_part_studio(a, b):
-    """Live's recorder that reads an Assembly with its Part Studio readers (no `assembly` key, tab46-delete-active-reorder
-    s7) reads its closed, empty Variable table; ours reads no variables outside Part Studios and Variable Studios."""
-    if not (isinstance(a, dict) and isinstance(b, dict)) or "assembly" in a or not isinstance(b.get("assembly"), dict):
+    """In an Assembly live's recorder reads the closed, empty Variable table of the Part Studio left before (no `assembly`
+    key: tab46-delete-active-reorder s7; with one: cfg29-asm-change-configuration s25); ours reads no variables outside
+    Part Studios and Variable Studios."""
+    if not (isinstance(a, dict) and isinstance(b, dict)) or not isinstance(b.get("assembly"), dict):
         return b
     v = a.get("variables")
-    if b.get("variables") is None and isinstance(v, dict) and not v.get("tables"):
+    if b.get("variables") is None and isinstance(v, dict) and not v.get("tables") and ("assembly" not in a or (v.get("configuration_panel") is False and not any(v.values()))):
         b["variables"] = v
     return b
 

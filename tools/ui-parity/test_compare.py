@@ -216,6 +216,11 @@ assert b["variables"] == table, b
 live_vars = {"tables": [], "configuration": None}
 b = run.assembly_read_as_part_studio({"variables": live_vars}, {"assembly": {"instances": []}, "variables": None})
 assert b["variables"] == live_vars, b
+closed = {"tables": [], "configuration": None, "insert_into_all": None, "configuration_panel": False, "help": None}
+b = run.assembly_read_as_part_studio({"assembly": {"instances": []}, "variables": closed}, {"assembly": {"instances": []}, "variables": None})
+assert b["variables"] == closed, b
+b = run.assembly_read_as_part_studio({"assembly": {"instances": []}, "variables": dict(closed, configuration_panel=True)}, {"assembly": {"instances": []}, "variables": None})
+assert b["variables"] is None, b
 b = run.assembly_read_as_part_studio({"assembly": {}, "variables": live_vars}, {"assembly": {"instances": []}, "variables": None})
 assert b["variables"] is None, b
 
