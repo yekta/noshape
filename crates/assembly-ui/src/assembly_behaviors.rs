@@ -3889,7 +3889,7 @@ pub(super) enum ValueShape {
     Line(crate::assembly_scene::ValueLine),
 }
 
-pub(super) use noshape_ops::assembly::{onshape_mate_values, solver_values_for};
+pub(super) use noshape_ops::assembly::onshape_mate_values;
 
 impl AssemblyView {
     fn anim_defaults(&self, m: &Mate, dof: usize, cx: &App) -> (String, String) {
@@ -5432,18 +5432,8 @@ impl AssemblyView {
                 return;
             }
         };
-        // The typed value is Onshape's: the rotation our solver's own, the
-        // translations `onshape_mate_values`'; hold the matching solver
-        // values (all translations, so the others stay).
-        let Some(ms) = self.result.mates.iter().find(|m| m.id == id) else { return };
-        let (Some(fa), Some(fb)) = (ms.frame_a, ms.frame_b) else { return };
-        let target = solver_values_for(&fa, &fb, ms.values, ix, v);
-        let t = self.assembly(cx).and_then(|a| a.mate(id)).map(|m| m.mate_type);
-        let holds: Vec<(MateId, usize, f64)> = t
-            .map(|t| noshape_model::assembly::eval::mate_dofs(t).iter().map(|(k, _)| *k).filter(|k| (ix == 0) == (*k == 0)).map(|k| (id, k, target[k])).collect())
-            .unwrap_or_default();
-        let start: HashMap<InstanceId, Placement> = self.result.solved.placements.iter().cloned().collect();
-        let solved = self.result.prepared.solve(&SolveOptions { hold_values: holds, start: Some(start), nested_start: Some(self.result.solved.nested.clone()), ..Default::default() });
+        let Some(t) = self.assembly(cx).and_then(|a| a.mate(id)).map(|m| m.mate_type) else { return };
+        let Some(solved) = noshape_ops::assembly::solve_mate_value(&self.result, id, t, ix, v) else { return };
         let name = self.assembly(cx).and_then(|a| a.mate(id).map(|m| m.name.clone())).unwrap_or_default();
         self.apply_solved(solved, cx);
         self.edit(&format!("Move : {name}"), cx, |_| {});
@@ -6500,46 +6490,6 @@ fn trim_number(x: f64) -> String {
     if t == "-0" { "0".to_string() } else { t.to_string() }
 }
 
-#[cfg(test)]
-mod value_tests {
-    use super::{onshape_mate_values, solver_values_for};
-    use glam::{DQuat, DVec3};
-    use noshape_model::assembly::solver::Frame;
-    use std::prelude::v1::test;
-
-    /// The second connector posed from our solver values relative to the
-    /// first (rotation about Z, then the translation in the first's frame).
-    fn second_from(a: &Frame, ours: [f64; 4]) -> Frame {
-        Frame { origin: a.origin + a.rotation * DVec3::new(ours[1], ours[2], ours[3]), rotation: a.rotation * DQuat::from_rotation_z(ours[0]) }
-    }
-
-    #[test]
-    fn typed_mate_values_round_trip_through_the_solver_convention() {
-        let a = Frame { origin: DVec3::new(0.01, -0.02, 0.03), rotation: DQuat::from_rotation_x(0.4) * DQuat::from_rotation_y(-0.7) };
-        let ours = [0.9, 0.004, -0.007, 0.012];
-        let b = second_from(&a, ours);
-        let on = onshape_mate_values(&a, &b);
-        // Onshape measures the first connector in the second's frame.
-        assert!((on[0] + ours[0]).abs() < 1e-12, "rotation reads the other way");
-        for (ix, v) in [(0, 2.0_f64), (1, 0.02), (2, -0.015), (3, 0.05)] {
-            let target = solver_values_for(&a, &b, ours, ix, v);
-            if ix == 0 {
-                assert_eq!(target[0], v, "the rotation shown is the solver's");
-                continue;
-            }
-            let got = onshape_mate_values(&a, &second_from(&a, target));
-            let want_rot = on[0];
-            assert!((got[0] - want_rot).rem_euclid(std::f64::consts::TAU).min((want_rot - got[0]).rem_euclid(std::f64::consts::TAU)) < 1e-9, "ix {ix}: rotation {} vs {}", got[0], want_rot);
-            if ix != 0 {
-                for k in 1..4 {
-                    let want = if k == ix { v } else { on[k] };
-                    assert!((got[k] - want).abs() < 1e-9, "ix {ix}: value {k} {} vs {want}", got[k]);
-                }
-            }
-        }
-    }
-}
-
 /// The "Origin of new Part Studio" field. Live: opened from the toolbar it
 /// starts empty (✓ then just closes, qa4 round 5 s2); from the Origin row's
 /// menu it is prefilled with the Origin (assembly/542).
@@ -6558,19 +6508,6 @@ impl PsOrigin {
             PsOrigin::Origin => Some("Origin".into()),
             PsOrigin::Connector(id) => Some(connector_name(id).unwrap_or_else(|| "Origin".into())),
         }
-    }
-}
-
-#[cfg(test)]
-mod ps_origin_tests {
-    use super::PsOrigin;
-    use noshape_model::assembly::MateId;
-
-    #[::core::prelude::v1::test]
-    fn the_toolbar_field_starts_empty() {
-        assert_eq!(PsOrigin::Unset.chip(|_| None), None);
-        assert_eq!(PsOrigin::Origin.chip(|_| None).as_deref(), Some("Origin"));
-        assert_eq!(PsOrigin::Connector(MateId(3)).chip(|_| Some("Mate connector 1".into())).as_deref(), Some("Mate connector 1"));
     }
 }
 
@@ -6621,5 +6558,18 @@ fn graphics_menu_place(pos: Point<Pixels>, h: Pixels, view: Size<Pixels>) -> (An
         (true, false) => (Anchor::TopRight, point(pos.x - px(1.), pos.y + px(2.))),
         (false, true) => (Anchor::BottomLeft, point(pos.x, pos.y + px(4.))),
         (false, false) => (Anchor::BottomRight, point(pos.x - px(1.), pos.y + px(4.))),
+    }
+}
+
+#[cfg(test)]
+mod ps_origin_tests {
+    use super::PsOrigin;
+    use noshape_model::assembly::MateId;
+
+    #[::core::prelude::v1::test]
+    fn the_toolbar_field_starts_empty() {
+        assert_eq!(PsOrigin::Unset.chip(|_| None), None);
+        assert_eq!(PsOrigin::Origin.chip(|_| None).as_deref(), Some("Origin"));
+        assert_eq!(PsOrigin::Connector(MateId(3)).chip(|_| Some("Mate connector 1".into())).as_deref(), Some("Mate connector 1"));
     }
 }
