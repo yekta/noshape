@@ -11264,6 +11264,28 @@ fn release_all_configurations_of_a_part() {
     assert_eq!(d["items"][0]["name"], "Part 1 (Large)", "a configuration other than the default names its row: {d}");
 }
 
+/// Live release-gaps-1118: each released configuration is an item of its own, and inserts that
+/// configuration.
+#[test]
+fn a_released_configuration_inserts_that_configuration() {
+    let mut ctx = Ctx::new();
+    call(&mut ctx, "company_release_settings", json!({ "set": { "managed_workflows": true } }));
+    block_with_hole(&mut ctx, "released-config-lib.noshape");
+    call(&mut ctx, "config_add_input", json!({ "kind": "list", "name": "Size" }));
+    let large = call(&mut ctx, "config_add_option", json!({ "input": "Size", "name": "Large" }))["option"].as_str().expect("the option's id").to_string();
+    call(&mut ctx, "release_create", json!({ "tab": "Part Studio 1", "name": "R1", "notes": "e2e", "parts": ["Part 1"], "all_configurations": true, "part_numbers": { "Part 1 / Size / Default": "P-S", "Part 1 / Size / Large": "P-L" } }));
+    let lib = std::env::temp_dir().join(format!("noshape-ops-e2e-{}", std::process::id())).join("released-config-lib.noshape");
+    call(&mut ctx, "document_create", json!({ "path": scratch("released-config-top.noshape").to_str().unwrap() }));
+    for (number, is_large) in [("P-L", true), ("P-S", false)] {
+        let r = call(&mut ctx, "assembly_insert", json!({ "document": lib.to_str().unwrap(), "part_number": number }));
+        let od = ctx.doc(None).unwrap();
+        let tab = noshape_ops::doc::find_tab(&od.session.doc, "Assembly 1").unwrap();
+        let noshape_model::TabContent::Assembly(asm) = &od.session.doc.tab(tab).unwrap().content else { panic!("an assembly") };
+        let noshape_model::assembly::InstanceSource::External { config, .. } = &asm.instances.last().unwrap().source else { panic!("another document's part: {r}") };
+        assert_eq!(config.0.values().any(|v| *v == large), is_large, "{number} comes in as {config:?}");
+    }
+}
+
 #[test]
 fn release_drafts_revert_and_generate() {
     let mut ctx = Ctx::new();
