@@ -692,15 +692,7 @@ fn relation_residual(bodies: &[Frame], mates: &[SolverMate], r: &SolverRelation)
     let vb = mate_values(bodies, &mates[r.mate_b]);
     let sign = if r.reverse { -1.0 } else { 1.0 };
     let db = if r.value_b == 0 { wrap_angle(vb[0] - r.base_b) } else { vb[r.value_b.min(3)] - r.base_b };
-    let da = match r.kind {
-        _ if r.value_a != 0 => va[r.value_a.min(3)] - r.base_a,
-        // The travel says which turn it is, however far one solve takes it.
-        RelationKind::RackAndPinion | RelationKind::Screw if r.ratio.abs() > 1e-12 => {
-            let da = wrap_angle(va[0] - r.base_a);
-            da + std::f64::consts::TAU * travelled_turns(db, sign * r.ratio, da)
-        }
-        _ => wrap_angle(r.a_start - r.base_a) + std::f64::consts::TAU * r.turns + wrap_angle(va[0] - r.a_start),
-    };
+    let da = if r.value_a == 0 { turned_from_base(r, va[0]) } else { va[r.value_a.min(3)] - r.base_a };
     // Live 2204: in identically oriented mate frames the follower goes the opposite way (B = −ratio·A), Reverse
     // direction flips it; the values are live's (`mate_values`).
     match r.kind {
@@ -709,16 +701,25 @@ fn relation_residual(bodies: &[Frame], mates: &[SolverMate], r: &SolverRelation)
     }
 }
 
-/// The whole turns a screw's or rack's travel `db` stands for beyond its angle `da`.
-fn travelled_turns(db: f64, ratio: f64, da: f64) -> f64 {
-    ((-db / ratio - da) / std::f64::consts::TAU).round()
+/// How far a rotational driver at angle `a`, under half a turn from `a_start`, has turned from its base, whole turns too.
+fn turned_from_base(r: &SolverRelation, a: f64) -> f64 {
+    wrap_angle(r.a_start - r.base_a) + std::f64::consts::TAU * r.turns + wrap_angle(a - r.a_start)
 }
 
-/// The relations as a solve from `bodies` takes them: each rotational driver's whole turns read from where the driven
+/// Counts a rotational driver's turns on from `poses`, under half a turn from where they were counted last.
+fn count_on(r: &mut SolverRelation, mates: &[SolverMate], poses: &[Frame]) {
+    if r.value_a != 0 {
+        return;
+    }
+    let a = mate_values(poses, &mates[r.mate_a])[0];
+    r.turns = ((turned_from_base(r, a) - wrap_angle(a - r.base_a)) / std::f64::consts::TAU).round();
+    r.a_start = a;
+}
+
+/// The relations as a solve from `poses` takes them: each rotational driver's whole turns read from where the driven
 /// side is (a screw's or rack's travel holds them; a gear's driven angle, nearest), so the solve carries the driver on
 /// past ±180° (a drag starts each solve from the last positions).
-fn started(bodies: &[SolverBody], mates: &[SolverMate], relations: &[SolverRelation]) -> Vec<SolverRelation> {
-    let poses: Vec<Frame> = bodies.iter().map(|b| b.pose).collect();
+fn started(poses: &[Frame], mates: &[SolverMate], relations: &[SolverRelation]) -> Vec<SolverRelation> {
     let turn = std::f64::consts::TAU;
     relations
         .iter()
@@ -727,14 +728,15 @@ fn started(bodies: &[SolverBody], mates: &[SolverMate], relations: &[SolverRelat
             if r.value_a != 0 || r.mate_a >= mates.len() || r.mate_b >= mates.len() {
                 return r;
             }
-            let a = mate_values(&poses, &mates[r.mate_a])[0];
-            let vb = mate_values(&poses, &mates[r.mate_b]);
+            let a = mate_values(poses, &mates[r.mate_a])[0];
+            let vb = mate_values(poses, &mates[r.mate_b]);
             let sign = if r.reverse { -1.0 } else { 1.0 };
             let da = wrap_angle(a - r.base_a);
             let db = if r.value_b == 0 { wrap_angle(vb[0] - r.base_b) } else { vb[r.value_b.min(3)] - r.base_b };
             r.a_start = a;
             r.turns = match r.kind {
                 RelationKind::Gear => (-8..=8).map(f64::from).min_by(|x, y| wrap_angle(db + sign * r.ratio * (da + turn * x)).abs().total_cmp(&wrap_angle(db + sign * r.ratio * (da + turn * y)).abs())).unwrap_or(0.0),
+                RelationKind::RackAndPinion | RelationKind::Screw if r.ratio.abs() > 1e-12 => ((-db / (sign * r.ratio) - da) / turn).round(),
                 _ => 0.0,
             };
             r
@@ -1275,7 +1277,7 @@ pub fn solve_with(bodies: &mut [SolverBody], mates: &[SolverMate], relations: &[
 /// [`solve_with`] reusing (and keeping) mates' residuals in `memo`; `mates`
 /// must be the list the memo was kept for.
 pub fn solve_with_memo(bodies: &mut [SolverBody], mates: &[SolverMate], relations: &[SolverRelation], drags: &[DragTarget], dof: bool, memo: Option<&std::cell::RefCell<MateMemo>>) -> SolveResult {
-    let relations = &started(bodies, mates, relations);
+    let relations = &started(&bodies.iter().map(|b| b.pose).collect::<Vec<_>>(), mates, relations);
     // A group in conflict moves nothing, not even the orientation pass's
     // half-turns below (live 1764 (3)).
     let given: Vec<Frame> = bodies.iter().map(|b| b.pose).collect();
@@ -1555,6 +1557,7 @@ fn solve_dragged_only(bodies: &mut [SolverBody], mates: &[SolverMate], relations
         let poses: Vec<Frame> = trial.iter().map(|b| b.pose).collect();
         let scale = characteristic_length(&poses, mates).max(1e-3);
         let held_bodies: &[SolverBody] = bodies;
+        let relations = &started(&poses, mates, relations);
         let (groups, _) = group_terms(held_bodies, mates, relations, drags, false, &driven);
         for (free, terms) in groups.iter().filter(|(_, ts)| ts.iter().any(|t| matches!(t, Term::Drag(_)))) {
             let problem = Problem { bodies: held_bodies, mates, relations, drags, driven: &driven, terms: terms.clone(), scale };
@@ -2305,7 +2308,7 @@ fn solve_driven(bodies: &mut [SolverBody], mates: &[SolverMate], relations: &[So
             max_r = max_r.max(mr);
             result.mate_ok[i] = !nan && mr < 1e-5 * status_scale.max(1.0);
         }
-        for rel in relations {
+        for rel in &started(&poses, mates, relations) {
             max_r = max_r.max(relation_residual(&poses, mates, rel).abs());
         }
         result.mate_unheld = vec![false; mates.len()];
@@ -2481,6 +2484,8 @@ fn levenberg_marquardt(problem: &Problem, poses: &mut Vec<Frame>, free: &[usize]
     // turn swings the origin along an arc, which its steps follow at a creep (a screw stopped at 152 of live's 400 deg, a
     // rack's slider 0.1 mm short: asm42-screw-typed, asm42-rack-drag-slider-reverse).
     let related = dragged && problem.terms.iter().any(|t| matches!(t, Term::Relation(_)));
+    // (Its drivers' turns are counted on from step to step, so one solve can take them past half a turn.)
+    let mut relations = if related { problem.relations.to_vec() } else { Vec::new() };
     let about: Vec<DVec3> = if related { free.iter().map(|&b| anchor(problem, b)).collect() } else { Vec::new() };
     let mut cost: f64 = r.iter().map(|v| v * v).sum();
     // The stay rows (last in a group's terms) aren't progress: stalling is
@@ -2499,6 +2504,9 @@ fn levenberg_marquardt(problem: &Problem, poses: &mut Vec<Frame>, free: &[usize]
         if cost.sqrt() < 1e-10 {
             break;
         }
+        relations.iter_mut().for_each(|r| count_on(r, problem.mates, poses));
+        let counted = Problem { relations: if related { &relations } else { problem.relations }, terms: problem.terms.clone(), ..*problem };
+        let problem = &counted;
         history.push(cost);
         if !dragged && history.len() > 5 && cost.sqrt() > bound && cost > 0.99 * history[history.len() - 6] {
             break;
@@ -3535,7 +3543,9 @@ mod tests {
             let (corner, end) = (DVec3::new(1.3591, 1.3335, 0.8232) * 1e-3, DVec3::new(-6.6435, -1.6418, 3.2907) * 1e-3);
             for (ratio, held, way, live) in [(2.0, corner, (200.0, -60.0), -5.696), (1.0, corner, (-200.0, 60.0), 176.193), (1.0, end, (0.0, 150.0), 68.165)] {
                 let (_, turned) = drag(&mates, relation(RelationKind::Gear, ratio, 1, 0, false, (v[0][0], v[1][0])), held, way);
-                assert!((turned[0] - live).abs() < 0.1 && (turned[1].abs() - ratio * live.abs()).abs() < 0.2, "origin {off}: the gear turned {:.3} deg, live {live}; its partner {:.3}", turned[0], turned[1]);
+                // (Live's readings are within a turn.)
+                let off_live = |a: f64, live: f64| wrap_angle((a - live).to_radians()).to_degrees().abs();
+                assert!(off_live(turned[0], live) < 0.1 && off_live(turned[1], -ratio * live) < 0.2, "origin {off}: the gear turned {:.3} deg, live {live}; its partner {:.3}", turned[0], turned[1]);
             }
         }
     }
