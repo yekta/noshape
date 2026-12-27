@@ -1251,6 +1251,13 @@ pub fn start(window: &mut Window, cx: &mut Context<Workspace>) {
                             }
                             sleep(cx, 50).await;
                         }
+                        // Live's runner clicks with a move of its own to where the pointer rests: a mate connector on a round
+                        // face goes from its axis's middle to the nearest end by it (asm-revolute-flip-offset-ok s3).
+                        if what != "hover" && rest.is_none() && asm.is_some() && target.get("face").is_some() {
+                            let mv = MouseMoveEvent { position: at + point(px(0.05), px(0.)), pressed_button, modifiers: Modifiers::default() };
+                            let _ = cx.update(|window, cx| window.dispatch_event(PlatformInput::MouseMove(mv), cx));
+                            sleep(cx, 100).await;
+                        }
                         // NOSHAPE_UIP_DUMP=1: what the graphics would pick under the resting pointer, before the press.
                         if std::env::var_os("NOSHAPE_UIP_DUMP").is_some()
                             && let Some(ps) = &ps
