@@ -255,6 +255,25 @@ fn every_box_of_an_open_sketch_stands_on_the_scale(cx: &mut TestAppContext) {
     ruler.assert_on_scale();
 }
 
+/// Drawing is the check: gpui stops at a button that is given two looks under the pointer.
+#[gpui::test]
+fn the_tools_with_a_panel_of_their_own_draw(cx: &mut TestAppContext) {
+    if !in_theme("the_tools_with_a_panel_of_their_own_draw") {
+        return;
+    }
+    let (window, view, _, _) = block_part(cx, "new-look-tool-panels");
+    let mut open = |tool: fn(&mut PartStudioView, &mut Window, &mut Context<PartStudioView>)| {
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| tool(v, w, cx))).unwrap();
+        draw(cx, window);
+    };
+    open(|v, w, cx| v.open_section_dialog(w, cx));
+    open(|v, w, cx| v.on_section_action(crate::section_dialog::Action::PlaneButton, w, cx));
+    open(|v, w, cx| v.on_section_action(crate::section_dialog::Action::PopupList, w, cx));
+    open(|v, w, cx| v.on_section_action(crate::section_dialog::Action::Cancel, w, cx));
+    open(|v, w, cx| v.open_flatten(w, cx));
+    open(|v, w, cx| v.open_draft(w, cx));
+}
+
 /// A view's picture, painted at the back of an app window.
 struct Picture;
 
