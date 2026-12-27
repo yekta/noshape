@@ -30,29 +30,38 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (12-27 15:22)
+## NOW (12-27 15:33)
 
-### 15:22 UTC 12-27, newest
+### 15:33 UTC 12-27, newest (replaces the 15:22 and 15:02 blocks)
 
-- **psui-nx2 = ae3741cece** (five commits, saved as parked/psui-nx2; needs green before queueing). Two test imports fixed: assembly-ui did not compile in r4 (its assembly-ui failure is that; assembly 193 passed there).
-- **ASM-BALL-LIMITS-FLIP coded** (ae3741cece): a new Ball's preview brings its connectors fully in line (solver `BALL_TURN` hold), so Opposite direction turns the part over; an edited Ball's at its limit's first change (asm41-ball s35). Test `a_balls_opposite_direction_turns_the_part_over`. Askew faces aren't recorded: asked live2 (relay 15:19).
-- Unit psui-b1 on ymini (b1.sh, b1run.sh, b1.log; waits for the slot): ae3741cece, assembly-ui, assembly and ops in full, clippy, then the four new tests without their fixes (all four must FAIL). Green = b1 "done, r 0" + r4's part-studio-ui and clippy clean. The spark job x1 is stopped, b1 replaces it.
-- **Worktree psui-bom is on branch psui-asm3 = c70378849e** (parked/psui-asm3): psui-nx2 + the replay runner's second move before a click on a face in an assembly (ASM-REVOLUTE-OFFSET-FLIP; NOT compiled yet). landnx.sh checks the branch name: check out psui-nx2 to queue it.
-- **ASM-DRAG-LIMITS, cause found, NOT coded:** live measures X and Y of Planar, Parallel and Pin slot (their limits, and the slot itself) in the SECOND connector's axes; ours in the first's, so they turn with the dragged part. All drags of hm1225-asm-planar-limits, -parallel-limits2, -pinslot-limits2/3 and asm41-pin-slot stay in the box measured so; in all of them the second part is also the fixed one.
-  - Fix, crates/assembly/src/assembly/solver.rs: `mate_values` returns -(r.rotation^-1 * r.origin) for x, y, z; PinSlot's residual uses the y of r.rotation^-1 * t; `fasten_at` offset = Rz(-v0) * (v1, v2, v3).
-  - `solver_values_for` (crates/ops/src/assembly.rs:781; app's value box assembly_behaviors.rs:5424, op assembly_mate_value) then: (a.rotation * Rz(-ours0))^-1 * d. It looks sign-wrong for x, y, z since 9d0f292faa (typed 5 mm goes to -5?): unproven, /root/psui-scratch/pv/pv.py was to show it but its assembly_mate/assembly_get calls answer errors (print them). Fix its unit test's `second_from` too.
-  - Ask live2: slot part picked first, then the pin; nothing fixed; and a quarter turn (Reorient): along whose X does the slot run?
-- Then ASM-DRAG-UNDO-ON, ASM-TRIAD-RING-ANGLE, ASM-SUPPRESSED-INSTANCE-LIST, ASM-DRAG-ANGLE.
-
-### 15:02 UTC 12-27
-
-- psui-nx2 is b00d18b865 (four commits, saved as parked/psui-nx2). New: cfg29-asm-change-configuration's step has `ours_on` with our name of the assembly's tab ("start config-blocks asm"); that name was the whole cause of TAKE-CFG29-TAB, not which tab opens.
-- psui-r4 (ymini2, waits) now runs psui-nx2's tree: assembly-ui, assembly, part-studio-ui in full, clippy, then the Group test without its fix (must fail). r4.log's first line still names the old sha. Green = queue psui-nx2 from psui-bom.
-- Qa's "lead routes" assembly tickets: nobody has them; I take them, those with a gesture first. Our runs: /root/psui-scratch/ad (from vibe2 takes-0088dfd7-design119/out), `python3 pr.py <take> <from> <to>` there prints both sides' places.
-  - ASM-REVOLUTE-OFFSET-FLIP: neither flip nor offset. The click on the hole's wall (z 18) gives the hole's top end in live, its middle in ours (so 10 mm). The app's rule is right (MC-CYL-AXIS-ENDS: first move middle, from the next move the nearest). Likely the runner: live's sends one more move at the spot before the press, ours has its first move there. Next: in crates/app/src/ui_script.rs's click (~1222, ~1522) check it and send the last move twice, 1 px and at least 50 ms apart. Eleven other takes click that wall at z 18 and end at the top in live.
-  - ASM-BALL-LIMITS-FLIP: real. Opposite direction on a Ball mate turns the part 180 degrees round the connector's X axis in live, ours does nothing (solver.rs:649 has only the three distances; the start pose of the preview has to turn).
-  - Then ASM-DRAG-LIMITS, ASM-DRAG-UNDO-ON, ASM-SUPPRESSED-INSTANCE-LIST (live's recorder counts a suppressed instance: likely the reading), ASM-TRIAD-RING-ANGLE.
-- live2 14:26, 14:35: Insert's Escape takes (hm1227-asm-insert-esc1, -esc2, -esc3) CONFIRMED, as coded in psui-nx.
+- r4 on ymini2 (b00d18b865): part-studio-ui 1493 passed, assembly 193 passed; assembly-ui's three test imports fixed since.
+- **P1 found and fixed: a distance typed into a mate's value box went the opposite way** (5 mm in X gave -5 mm; proven with
+  the released CLI on a Planar mate; angles were right). Commit 3875c50544 on **psui-nx2 (now six commits, tip 3875c50544**,
+  parked/psui-nx2): `noshape_ops::assembly::solve_mate_value`, shared by the app's box and `assembly_mate_value`; tests
+  `a_typed_mate_value_is_the_one_shown` (ops lib), `a_distance_typed_into_a_planar_mate_moves_the_part_that_way` (ops e2e).
+- Unit **psui-b1** on ymini (b1.sh, b1run.sh, b1.log; waits for the slot, its source is now 3875c50544): assembly-ui, assembly,
+  ops in full, clippy, then the new tests without their fixes: 4 + 2 must FAIL (b1-nofix, -nofix2, -nofix3). b1.log's first
+  line still names ae3741cece.
+- **spark ~/tmp/psui/mt3.sh** (log mt3.log, details mt3.out; ~/agents/psui-handoff src = 3875c50544): compiles assembly-ui's
+  tests, runs the two new ops tests. After it: `cargo build -p noshape` there (one job), then replay
+  cfg29-asm-change-configuration (must find its tab).
+- **Queue psui-nx2 when b1 is green and cfg29 finds its tab** (check it out in psui-bom, landnx.sh-like unit; by ~20:00).
+  Release note: typing a distance into a mate's value in the view moves the part the way typed.
+- **Worktree psui-bom is on psui-asm3 = 973abd7a5c** (parked/psui-asm3): psui-nx2 + the runner's second move (940a2cc0fd) +
+  **ASM-DRAG-LIMITS coded** (973abd7a5c): solver.rs `in_second` (mate_values, Pin slot's residual, fasten_at),
+  ops `solver_values_for`. NOTHING of the last two is compiled or tested. Still to do on it:
+  - unit tests from the takes: Planar / Parallel / Pin slot with the first part turned, X/Y stay in 0..10 along the second's
+    axes; `fasten_at(mate_values)` keeps the pose; a typed angle leaves X and Y;
+  - **saved named positions** (`NamedPosition.mate_values`, model-data assembly/mod.rs:590) were stored along the first's axes:
+    convert old files on load (new xy = Rz(v0) * old xy; per entry, no mate type needed), with a new field name or a flag;
+  - replays: planar-limits, parallel-limits2, pinslot-limits2/3, asm41-pin-slot, all mate drags;
+  - the label (X/Y/Z) reads along the second connector as picked, the limits along the lined-up one: opposite signs in Y and Z
+    for facing connectors. Not changed; asked live2.
+- Asked live2 (relay file's end, 15:28 and 15:33): slot part first / nothing fixed / typed 5 mm in X; Slider label at its limits.
+- Then ASM-DRAG-UNDO-ON, ASM-TRIAD-RING-ANGLE, ASM-SUPPRESSED-INSTANCE-LIST, ASM-DRAG-ANGLE, ASM-FASTENED-SPLINE-FACE-BOX
+  (steps in docs/TICKETS.md; qa's runs of these takes in /root/psui-scratch/ad, pr.py prints transforms).
+- ASM-REVOLUTE-OFFSET-FLIP = 940a2cc0fd (runner): replay asm-revolute-flip-offset-ok and the eleven takes that click the hole's
+  wall at z 18. ASM-BALL-LIMITS-FLIP = ae3741cece (in psui-nx2); askew faces asked of live2.
 
 ### 14:53 UTC 12-27
 
