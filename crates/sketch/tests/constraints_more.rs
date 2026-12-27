@@ -769,7 +769,11 @@ fn a_parallel_pairs_fixed_end_is_passed_over() {
     ];
     let mm = |p: [f64; 2]| v(p[0], p[1]) * 1e-3;
     let mut wrong = Vec::new();
-    for (lines, end, fixed, after) in cases {
+    // (A joint is a Coincident, or one point of both lines, as a line drawn from an end has it.)
+    for ((lines, end, fixed, after), shared) in cases.into_iter().flat_map(|c| [(c, false), (c, true)]) {
+        if shared && lines.len() < 3 {
+            continue;
+        }
         let mut sk = Sketch::new();
         let ids: Vec<_> = lines.iter().map(|l| sk.add_line(mm(l[0]), mm(l[1]))).collect();
         let ends = |sk: &Sketch, l: usize| sk.endpoints(ids[l]).map(|(a, b)| [a, b]).unwrap();
@@ -777,7 +781,11 @@ fn a_parallel_pairs_fixed_end_is_passed_over() {
         if let Some(third) = lines.get(2) {
             let at = (0..2).flat_map(|l| [(l, 0), (l, 1)]).find(|(l, e)| mm(lines[*l][*e]).distance(mm(third[0])) < 1e-6).unwrap();
             let (a, b) = (ends(&sk, at.0)[at.1], ends(&sk, 2)[0]);
-            sk.add_constraint(ConstraintKind::Coincident { a, b }).unwrap();
+            if shared {
+                sk.merge_points(b, a).unwrap();
+            } else {
+                sk.add_constraint(ConstraintKind::Coincident { a, b }).unwrap();
+            }
         }
         for (l, e) in fixed {
             let entity = ends(&sk, *l)[*e];
@@ -796,7 +804,7 @@ fn a_parallel_pairs_fixed_end_is_passed_over() {
         }
         let got: Vec<_> = (0..lines.len()).flat_map(|l| ends(&sk, l)).map(|p| sk.point(p).unwrap() * 1e3).collect();
         if after.concat().iter().zip(&got).any(|(a, b)| v(a[0], a[1]).distance(*b) > 0.06) {
-            wrong.push(format!("{lines:?}, end {end}, fixed {fixed:?}: {:?}, live {after:?}", got.iter().map(|p| (*p * 100.0).round() / 100.0).collect::<Vec<_>>()));
+            wrong.push(format!("{lines:?}, end {end}, fixed {fixed:?}, one point {shared}: {:?}, live {after:?}", got.iter().map(|p| (*p * 100.0).round() / 100.0).collect::<Vec<_>>()));
         }
     }
     assert!(wrong.is_empty(), "{} wrong\n{}", wrong.len(), wrong.join("\n"));

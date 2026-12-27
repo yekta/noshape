@@ -225,7 +225,7 @@ impl Sketch {
         let (a, b) = self.endpoints(partner)?;
         let from = self.point(*pulled)?;
         let gives = self.end_that_gives(*pulled, other, [a, b])?;
-        let (joint, far) = self.only_joined_line(gives)?;
+        let (joint, far) = self.only_joined_line(gives, if gives == other { line } else { partner })?;
         let (at, away) = (self.point(gives)?, self.point(far)?);
         let (still, along) = match gives == other {
             true => (vec![a, b], self.point(b)? - self.point(a)?),
@@ -245,21 +245,28 @@ impl Sketch {
         }
         let stay = still.into_iter().chain([far]).map(|p| Some((DragHandle::Point(p), self.point(p)?)));
         let mut held = stay.collect::<Option<Vec<_>>>()?;
-        held.extend([(DragHandle::Point(*pulled), *to), (DragHandle::Point(gives), slid), (DragHandle::Point(joint), slid)]);
+        held.extend([(DragHandle::Point(*pulled), *to), (DragHandle::Point(gives), slid)]);
+        if joint != gives {
+            held.push((DragHandle::Point(joint), slid));
+        }
         Some(held)
     }
 
-    /// The one line whose end is joined to the end `p` of another and nothing else is, as (that end, its far end); the line
-    /// itself Horizontal or Vertical at most.
-    fn only_joined_line(&self, p: EntityId) -> Option<(EntityId, EntityId)> {
-        let [c] = self.constraints_on(p)[..] else { return None };
-        let joint = match self.constraint(c)?.kind {
-            ConstraintKind::Coincident { a, b } if a == p => b,
-            ConstraintKind::Coincident { a, b } if b == p => a,
+    /// The one line whose end is joined to the end `p` of the line `own`, or is that point itself, and nothing else is, as
+    /// (that end, its far end); the line itself Horizontal or Vertical at most.
+    fn only_joined_line(&self, p: EntityId, own: EntityId) -> Option<(EntityId, EntityId)> {
+        let joint = match self.constraints_on(p)[..] {
+            [] => p,
+            [c] => match self.constraint(c)?.kind {
+                ConstraintKind::Coincident { a, b } if a == p => b,
+                ConstraintKind::Coincident { a, b } if b == p => a,
+                _ => return None,
+            },
             _ => return None,
         };
-        let [line] = self.users_of_point(joint)[..] else { return None };
-        if self.constraints_on(joint).len() != 1 || self.users_of_point(p).len() != 1 {
+        let users: Vec<EntityId> = self.users_of_point(joint).into_iter().filter(|l| *l != own).collect();
+        let [line] = users[..] else { return None };
+        if joint != p && (self.constraints_on(joint).len() != 1 || self.users_of_point(p).len() != 1) {
             return None;
         }
         let upright = |c| self.constraint(c).is_some_and(|c| matches!(c.kind, ConstraintKind::Horizontal { b: None, .. } | ConstraintKind::Vertical { b: None, .. }));
