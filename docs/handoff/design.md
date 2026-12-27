@@ -1,28 +1,30 @@
-# design: current state (2026-12-27 16:54 UTC)
+# design: current state (2026-12-27 17:05 UTC)
 
 Rewritten 12-27; the history is in git (this file at `8d0499ae99`). Briefs: `/root/lead-scratch/design/prompt-common.txt`, `prompt-design.txt`; the plan is docs/DESIGN.md.
 I own `crates/theme`, `crates/ui`, `crates/gallery`, the guard, app-core's widgets, the screens' migration. look owns icons, view cube, the 3D view's look, empty pages, `preferences-ui` (I have it for the typed-in values), `ui/src/page.rs`, analysis panels, section, Isolate, title bar.
 
-## 12-27 16:54 (read first; wins over everything below)
-Next cut: worktree `design-next`, branch `agent/design-typed`, tip `8e8b92b39e`, local only. It compiles (app on spark, APP-OK 16:50, `ringnx`);
-no clippy, no box tests and no Classic comparison of it yet.
-**Lead's three points (`175c74463c`) are done and looked at**, light and dark at 200 % (`nx14a`): Versions panel to list measured 8 px; Constraint
-manager's switch right; Variable Studio's titles and cells 12 px in. New pictures in `next-13/`: list-versions, constraint-manager, variable-studio.
-**The other tables (`8e8b92b39e`)**: titles over the cells' text, both 12 px in: `column_title`, `column_mark` (a cell's check box), `cell_fill` (the editor's
-frame fills the cell, `ui/src/focus.rs`), `outside_field`. Configurations (Part Studio, assembly, Variable Studio), configured properties, internal IDs,
-input propagation, custom tables, usages; Mirror strategy only columns 4 to 6 (1 to 3 are centred throughout). In the app, not looked at in New yet: which
-of the unseen scenes show them has to be found (r-config/01 doesn't show the configuration table).
+## 12-27 17:05 (read first; wins over everything below)
+Next cut: worktree `design-next`, branch `agent/design-typed`, tip `8f0b509485`, local only (ymini, spark synced; vibe2 gets it at 17:09).
+Theme tests, syntax and guard green; no clippy, box tests or Classic comparison of it yet.
+**The lead's edge (constraint-manager-dark)**: in dark, dialogs and drawing dialogs drew a 1 px ring around themselves (`spread = 1` in
+`form.shadow`, `drawing-dialog.shadow`), panels none. The ring is gone (light never had it); theme test `no_shadow_draws_a_ring`.
+**Also in `8f0b509485`**, found in `nx14b`: Table dialog's numbers stood low (`input_box` now centres text that stood on an underline; also
+Aligned section, Section); a card beside a drawing dialog stood 4 px off (`card_gap`, = shell.gap 8); checkbox to label 8 everywhere (`check_gap`).
+**Pictures**: good and in `next-13/` since 17:03: list-instances, exploded-views, drawing-properties (r-asm/01, f-explode-bar/20, panel/02).
 **Next, in this order:**
-1. The 11 scenes play by themselves into `/root/design-scratch/nx14b` (light, dark; outside spark's slot, two apps; ends with FETCHED nx14b): r-asm,
-r-bom-props, r-table, drw-sheet-properties, drw-drawing-properties-panel, drw-datum-target-panel, q-chooser, t-linestyle, f-explode-bar, r-drawing,
-r-dr-custom. Look at crops (`n13/duo.py`, 60 %), good ones to `next-13/`, paths to the lead in batches.
-2. `803175ca` (text room) is first in vibe2's land queue from 17:08: its result comes first; a failure is the first task.
-3. `design-ty6-mac` waits for ymini's slot (behind psui's release fix), `design-ty6-linux` starts 17:09 on vibe2 with the worktree as it is then:
-fix red ones, never widen a rule; SIZE lines must stay under 5 GB.
-4. `design-cnrun` (Classic comparison, then the unseen screens): its ticket was set aside by the lead behind qa's window checks, back by 19:00 at the
-latest; leave it. PART 1 hadn't played before APP-OK 16:50, so all parts use the new app: check the times all the same.
-5. look's `774be07555` is queued and gets a new sha on main (look tells): then `git rebase --onto origin/main d73bbeaafc`, compare, land. For 05:00 only when
+1. `803175ca` (text room) is first in vibe2's land queue from 17:08: its result comes first; a failure is the first task.
+2. `design-nx15` (unit; log `nx15chain.log`) waits for the app build (`nxapp.log`, started 17:02:59), then plays `nx15`: r-table, q-chooser,
+drw-datum-target-panel, t-linestyle, drw-sheet-properties, r-bom-props, r-dr-custom and, for the ring in dark, all dialogs already in `next-13/`
+(r-hole/01, r-asm-pattern/01, r-export/02, r-extrude/01, q-section/02, r-cons/10, r-vars/02, f-select-other/03; interference by hand).
+Measure: dialog top at 192 like the panel, gaps 16 real px, both themes; then look at crops, replace the files in `next-13/`, send the paths.
+r-table/03 and r-dr-custom/02 have a tooltip over the dialog: use r-table/01; for the custom table find a later step or another scene.
+3. The same unit then plays the unseen screens into `nu1`, `nu2`, `nu3`, `nuown` (`nx15.done` lists what is fetched): look at each, light and
+dark. `design-cnrun` would play them once more after its Classic parts: stop that unit once it has printed PART 6's result.
+4. `design-ty6-mac` (ymini's slot), `design-ty6-linux` (17:09, vibe2): fix red ones, never widen a rule; SIZE under 5 GB.
+5. `design-cnrun` (Classic comparison): ticket back by 19:00 at the latest; it then uses the app of 17:03 or later: right, that is the tip.
+6. look's `774be07555` gets a new sha on main (look tells): then `git rebase --onto origin/main d73bbeaafc`, compare, land. For 05:00 only when
 all is green; later than 22:00 it waits.
+7. Still not seen in New: the other tables of `8e8b92b39e` (configurations, configured properties, ids, propagation, custom tables, usages).
 **Never `mv` a file to /dev/null**; delete by exact name with rm.
 
 ## 12-27 15:40 (older)
