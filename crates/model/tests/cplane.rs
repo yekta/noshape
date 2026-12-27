@@ -158,6 +158,8 @@ fn offset_from_a_circular_edge() {
     let st = r.display.features.last().unwrap();
     assert_eq!(st.status, FeatureStatus::Error);
     assert_eq!(st.message.as_deref(), Some("Offset plane requires a plane, circle, ellipse, or arc to offset from."));
+    // Live hover-matrix-1128 plane-vertex, plane-origin: the field turns red, the pick itself doesn't.
+    assert_eq!((st.faulty.as_slice(), st.error_refs.len()), (&["entities".to_string()][..], 0));
 }
 
 #[test]

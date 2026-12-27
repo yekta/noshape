@@ -298,6 +298,14 @@ fn same_sketch(a: &context::SketchResult, b: &context::SketchResult) -> bool {
         && serde_json::to_vec(&a.sketch).ok().is_some_and(|x| serde_json::to_vec(&b.sketch).ok().is_some_and(|y| x == y))
 }
 
+/// Features whose errors redden the field and never its picks: their std files pass regenError no entities (Loft's and
+/// Draft's only for guides and parting edges), and live keeps the picks orange (errors-1123: Mirror, the patterns, Loft,
+/// Draft, Revolve; hover-matrix-1128: Plane).
+const REDDENS_FIELDS_ONLY: [&str; 15] = [
+    "cPlane", "fitSpline", "bridgingCurve", "projectCurves", "helix", "transform", "copyPart", "mirror", "linearPattern",
+    "circularPattern", "curvePattern", "revolve", "loft", "draft", "shell",
+];
+
 /// Entries of features a run no longer has (deleted, or a feature list from
 /// before an edit) stay this many runs, at most [`KEEP_GONE`] of them, so
 /// undoing a delete finds the feature evaluated (its key still chains its
@@ -800,7 +808,7 @@ impl Regenerator {
                                 state.error_parts = std::mem::take(&mut ev.error_bodies);
                                 state.error_refs = std::mem::take(&mut ev.error_refs);
                                 // Else the inputs of the parameters it names (a Flange's joint edge: live errors-1123 fl-joint2).
-                                if state.error_refs.is_empty() {
+                                if state.error_refs.is_empty() && !REDDENS_FIELDS_ONLY.contains(&f.type_id.as_str()) {
                                     state.error_refs = e.faulty.iter().flat_map(|p| ev.query(p).to_vec()).collect();
                                 }
                             }
