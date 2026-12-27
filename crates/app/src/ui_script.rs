@@ -1394,14 +1394,8 @@ pub fn start(window: &mut Window, cx: &mut Context<Workspace>) {
                         (Some(d), Ok(a)) => Ok(*a + d),
                         _ => cx.update(|_, cx| locate(&to, &ps, &asm, &drw, cx)).unwrap_or_else(|e| Err(e.to_string())),
                     };
-                    // (A browser gives a page whole pixels, rounded down: 1.6 px of travel is a degree on a triad's ring, and
-                    // the angle snaps, hm1224-asm-triaddrag s72.)
-                    let part = asm.is_some() && target.get("instance").is_some();
-                    let whole = |p: Point<Pixels>| match () {
-                        _ if target.get("triad").is_some() => p.map(|v| v.floor()),
-                        _ if part => live_part_px(p),
-                        _ => p,
-                    };
+                    let held = asm.is_some() && ["instance", "triad"].iter().any(|k| target.get(k).is_some());
+                    let whole = |p: Point<Pixels>| if held { live_held_px(p) } else { p };
                     let (from, to) = (from.map(whole), to.map(whole));
                     let then = step["then_click"].get("on").map(|on| cx.update(|_, cx| locate(on, &ps, &asm, &drw, cx)).unwrap_or_else(|e| Err(e.to_string()))).transpose();
                     match (from, to, then) {
@@ -2258,10 +2252,11 @@ fn rel_target(from: Point<Pixels>, start: Option<Point<Pixels>>, d: Point<Pixels
     }
 }
 
-/// Where live holds a dragged part for a pointer at `p`: at whole pixels, rounded down, half a pixel right and up. A pin held
+/// Where live holds a dragged part or triad handle for a pointer at `p`: at whole pixels, rounded down, half a pixel right and up. A pin held
 /// near its axis turns 0.2 to 0.6 degrees less or more without it (np135-delete, asm433-rev-drag-spin, asm40-pin-revolute-drag,
-/// asm453-revolute-drag-after-ok and asm42-replicate-drag are exact to 0.001 degrees with it).
-fn live_part_px(p: Point<Pixels>) -> Point<Pixels> {
+/// asm453-revolute-drag-after-ok and asm42-replicate-drag are exact to 0.001 degrees with it), and a
+/// triad's ring 0.23 degrees (hm1224-asm-triad5 s59, exact to 0.003; hm1224-asm-triaddrag s72 snaps to 20 only with it).
+fn live_held_px(p: Point<Pixels>) -> Point<Pixels> {
     point(p.x.floor() + px(0.5), p.y.floor() - px(0.5))
 }
 
@@ -2412,8 +2407,10 @@ mod tests {
     #[test]
     fn a_dragged_part_is_held_where_live_holds_it() {
         use gpui_kit::{point, px};
-        assert_eq!(super::live_part_px(point(px(744.0126), px(379.047))), point(px(744.5), px(378.5)));
-        assert_eq!(super::live_part_px(point(px(861.9), px(411.0))), point(px(861.5), px(410.5)));
+        assert_eq!(super::live_held_px(point(px(744.0126), px(379.047))), point(px(744.5), px(378.5)));
+        assert_eq!(super::live_held_px(point(px(861.9), px(411.0))), point(px(861.5), px(410.5)));
+        // hm1224-asm-triad5 s59: a ring let go at 72.699 degrees, not at the 72.473 of the pointer as aimed.
+        assert_eq!(super::live_held_px(point(px(1614.658), px(652.519))), point(px(1614.5), px(651.5)));
     }
 
     /// vw388-previous-view's retake: a 150x60 px right drag in 10 px moves, held still 300 ms before release (live batch 449).
