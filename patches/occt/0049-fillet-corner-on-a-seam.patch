@@ -1,0 +1,90 @@
+--- a/src/ModelingAlgorithms/TKFillet/ChFi3d/ChFi3d_Builder_0.cxx
++++ b/src/ModelingAlgorithms/TKFillet/ChFi3d/ChFi3d_Builder_0.cxx
+@@ -55,6 +55,7 @@
+ #include <GeomLProp_CLProps.hxx>
+ #include <Geom_Ellipse.hxx>
+ #include <Geom_Line.hxx>
++#include <Geom_ElementarySurface.hxx>
+ #include <Geom_RectangularTrimmedSurface.hxx>
+ #include <IntAna_QuadQuadGeo.hxx>
+ #include <IntCurveSurface_HInter.hxx>
+@@ -3656,6 +3657,42 @@
+ }
+ 
+ //=======================================================================
++// function : seamAway
++// purpose  : trsfsurf()'s surface of revolution with its seam turned opposite the
++//           middle of its u range (its points at u + a constant), null for others
++//=======================================================================
++static occ::handle<Geom_Surface> seamAway(const occ::handle<Geom_Surface>& theS)
++{
++  const occ::handle<Geom_RectangularTrimmedSurface> aTrim =
++    occ::down_cast<Geom_RectangularTrimmedSurface>(theS);
++  if (aTrim.IsNull() || !aTrim->BasisSurface()->IsUPeriodic())
++  {
++    return nullptr;
++  }
++  const occ::handle<Geom_ElementarySurface> aSurf =
++    occ::down_cast<Geom_ElementarySurface>(aTrim->BasisSurface()->Copy());
++  if (aSurf.IsNull())
++  {
++    return nullptr;
++  }
++  double u1, u2, v1, v2;
++  aTrim->Bounds(u1, u2, v1, v2);
++  const double  aHalf = std::min(0.5 * (u2 - u1), M_PI);
++  const double  aTurn = 0.5 * (u1 + u2) - M_PI;
++  const gp_Ax3& anOld = aSurf->Position();
++  gp_Ax3        aNew(anOld.Location(),
++              anOld.Direction(),
++              gp_Dir(anOld.XDirection().XYZ() * std::cos(aTurn)
++                     + anOld.YDirection().XYZ() * std::sin(aTurn)));
++  if (!anOld.Direct())
++  {
++    aNew.YReverse();
++  }
++  aSurf->SetPosition(aNew);
++  return new Geom_RectangularTrimmedSurface(aSurf, M_PI - aHalf, M_PI + aHalf, v1, v2);
++}
++
++//=======================================================================
+ // function : CurveCleaner
+ // purpose  : Makes a BSpline as much continued as possible
+ //           at a given tolerance
+@@ -3892,8 +3929,22 @@
+     occ::handle<Geom_Surface>        gs1 = trsfsurf(S1, dom1);
+     occ::handle<Geom_Surface>        gs2 = trsfsurf(S2, dom2);
+     int                              nbl;
+-    if (!gs1.IsNull() && !gs2.IsNull())
++    // A line starting on a surface's seam can be fitted through a point a period off the next
++    // one: far off both surfaces between its ends. Such a line is made again with the seams away
++    // from it, then walked below.
++    bool isLoose = false;
++    for (int aTry = 0; aTry < (isLoose ? 2 : 1) && !gs1.IsNull() && !gs2.IsNull(); ++aTry)
+     {
++      if (aTry == 1)
++      {
++        const occ::handle<Geom_Surface> t1 = seamAway(gs1), t2 = seamAway(gs2);
++        if (t1.IsNull() && t2.IsNull())
++        {
++          break;
++        }
++        gs1 = t1.IsNull() ? gs1 : t1;
++        gs2 = t2.IsNull() ? gs2 : t2;
++      }
+       GeomInt_IntSS inter;
+       //  Modified by skv - Fri Oct 24 14:24:47 2003 OCC4077 Begin
+       //       double tolap = 1.e-7;//car l approx de la wline est faite dans [0,1]
+@@ -4061,7 +4112,11 @@
+                 Pc2->Translate(gp_Vec2d(x, y));
+               }
+               tolreached = ChFi3d_EvalTolReached(S1, Pc1, S2, Pc2, C3d);
+-              return true;
++              if (tolreached <= distref)
++              {
++                return true;
++              }
++              isLoose = true;
+             }
+           }
+         }
