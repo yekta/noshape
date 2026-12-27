@@ -190,7 +190,13 @@ pub fn edge_nodes_with(vertices: &[DVec3], edge: &MeshEdge, defl: Deflection, nu
 /// than half the angular one (BRepMesh's tangential deflection takes half of each too).
 fn nurbs_edge_nodes(c: &NurbsCurve, a: DVec3, b: DVec3, t0: f64, t1: f64, defl: Deflection) -> Option<EdgeNodes> {
     let (lo, hi) = c.range();
-    if !(t0.is_finite() && t1.is_finite()) || t0.min(t1) < lo - 1e-9 * (hi - lo).abs().max(1.0) || t0.max(t1) > hi + 1e-9 * (hi - lo).abs().max(1.0) || (t1 - t0).abs() <= 0.0 {
+    // (An edge may end a hair past its curve's end, a STEP file's by 1.5e-7: the end itself then.)
+    let past = 1e-6 * (hi - lo).abs().max(1.0);
+    if !(t0.is_finite() && t1.is_finite()) || t0.min(t1) < lo - past || t0.max(t1) > hi + past {
+        return None;
+    }
+    let (t0, t1) = (t0.clamp(lo, hi), t1.clamp(lo, hi));
+    if t0 == t1 {
         return None;
     }
     // BRepMesh's split (BRepMesh_CurveTessellator, GCPnts_TangentialDeflection): half the deflections, a step turning
