@@ -2766,6 +2766,37 @@ fn ambient_occlusion_darkens_a_corner_unless_the_scene_has_none() {
     assert_eq!(lum(&scene, 0.375), off, "no occlusion when the scene has none");
 }
 
+/// A point on a face leaves no shade round it in the new look, in the face's own ink too; as Onshape's it does.
+#[test]
+fn a_point_shades_nothing_round_it_in_the_new_look() {
+    let _gpu = GPU.lock().unwrap_or_else(|e| e.into_inner());
+    let Some(mut r) = gpu_or_skip(Renderer::new()) else { return };
+    let floor = r.upload_mesh(&primitives::box_mesh([-0.05, -0.05, -0.01], [0.05, 0.05, 0.0], 1));
+    let point = PointSprite { position: [0.0; 3], color: UNDER_DEFINED, pick_id: 1, size: 6.7, style: PointSprite::SKETCH_POINT, _pad: 0 };
+    let points = r.upload_points(&PointData { points: vec![point] });
+    let mut cam = Camera { rotation: Camera::rotation_for(StandardView::Top), ..Default::default() };
+    let n = 200u32;
+    cam.fit_box(glam::DVec3::new(-0.05, -0.05, -0.01), glam::DVec3::new(0.05, 0.05, 0.0), 1.0);
+    // How much darker the face is 7 px beside the point than without it.
+    let mut shade = |solid_marks: bool, ink: Ink| {
+        let mut style = Style { ambient_occlusion: 0.375, ..Style::default() };
+        style.look.solid_marks = solid_marks;
+        let mut scene = Scene { instances: vec![Instance::new(Drawable::Mesh(floor.clone())).with_color([0.6, 0.6, 0.6, 1.0])], ..Default::default() };
+        let mut light = |scene: &Scene| {
+            let f = r.render(RenderParams { scene, camera: &cam, width: n, height: n, device_pixel_ratio: 1.0, style: &style, pick: false }).unwrap();
+            let o = ((n / 2 * n + n / 2 + 7) * 4) as usize;
+            f.bgra[o..o + 3].iter().map(|c| i32::from(*c)).sum::<i32>()
+        };
+        let bare = light(&scene);
+        scene.instances.push(Instance::new(Drawable::Points(points.clone())).per_primitive_color().layer(20).ink(ink));
+        bare - light(&scene)
+    };
+    assert!(shade(false, Ink::Everywhere) > 3, "as Onshape's: shaded round");
+    for ink in [Ink::Everywhere, Ink::Own] {
+        assert_eq!(shade(true, ink), 0, "{ink:?}");
+    }
+}
+
 /// One sketch point drawn alone in each state, the middle row of pixels (RGB) and its pixel ratio.
 fn sketch_point_rows(r: &mut Renderer, sprite: PointSprite, dpr: f32, st: u32) -> Vec<[u8; 3]> {
     let pts = r.upload_points(&PointData { points: vec![sprite] });
