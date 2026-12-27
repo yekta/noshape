@@ -8773,6 +8773,17 @@ impl PartStudioView {
             };
             crate::os_ui::message_bubble("plane-prompt", bubble_kind(&FeatureStatus::Info), NO_SKETCH_PLANE_BUBBLE, close, cx).into_any_element()
         });
+        let prompt = prompt.or_else(|| {
+            let (whole, text) = self.interference_message()?;
+            let close = cx.listener(|this, _: &ClickEvent, _, cx| {
+                if let Some(r) = this.ui.analysis_tool.as_mut().and_then(|t| t.result.as_mut()) {
+                    r.interference_message = None;
+                }
+                cx.notify();
+            });
+            let kind = if whole { FeatureStatus::Error } else { FeatureStatus::Warning };
+            Some(crate::os_ui::message_bubble("interference-message", bubble_kind(&kind), text, close, cx).into_any_element())
+        });
         if let Some(toasts) = crate::toasts::column_with_prompt(top, prompt) {
             let w = window.viewport_size().width;
             out.push(
@@ -8783,6 +8794,11 @@ impl PartStudioView {
             );
         }
         out
+    }
+
+    /// The open Interference detection's bubble when not every pair could be computed (whether none could, the text).
+    fn interference_message(&self) -> Option<(bool, &'static str)> {
+        self.ui.analysis_tool.as_ref()?.result.as_ref()?.interference_message
     }
 
     /// Whether the open Sketch dialog asks for a plane in its bubble.

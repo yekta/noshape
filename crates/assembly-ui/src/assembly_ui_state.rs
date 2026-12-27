@@ -629,6 +629,7 @@ impl AssemblyView {
         let page = page.or_else(|| self.panel_info_and_toast(cx));
         // Mass and section properties' no-material bubble (live mass-properties-asm-two-instances s3).
         let page = page.or_else(|| self.ui.mass.as_ref().filter(|m| m.warning_shown).map(|_| super::mass::NO_MATERIAL.to_string()));
+        let page = page.or_else(|| self.ui.interference.as_ref()?.message.map(|(_, m)| m.to_string()));
         let message = match (modal.as_ref().and_then(|d| d["info"].as_str()), page) {
             (Some(info), Some(m)) => Some(format!("{info} / {m}")),
             (Some(info), None) => Some(info.to_string()),
@@ -1053,7 +1054,7 @@ impl AssemblyView {
         // asm-mate-menu-animate.
         let closing = |title: &str, fields: Vec<Value>| json!({ "title": title, "titleState": "ok", "kind": "feature", "tabs": [], "fields": fields, "error": null });
         if let Some(d) = &self.ui.interference {
-            let rows: Vec<String> = if d.done && d.rows.is_empty() && !d.instances.is_empty() { vec!["No interferences".into()] } else { noshape_ops::assembly::interference_rows(&self.result, &d.rows, d.top_only, &self.units(cx)).into_iter().map(|(_, l, _)| l).collect() };
+            let rows = self.interference_texts(d, cx);
             out.push(closing("Interference detection", vec![query("Instances to analyze", self.interference_entries(d, cx), true, false), check("Include standard content", d.include_standard), check("Show top level only", d.top_only), query("Interferences", rows, false, false)]));
         }
         if let Some(a) = &self.anim {

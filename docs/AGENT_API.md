@@ -3183,7 +3183,7 @@ Examples:
 
 Interference detection: overlaps between instances.
 
-Analysis tools › Interference detection: the overlapping solid parts among the given top-level instances (default: all), with the overlap's volume and size. Parts of one Part Studio instance aren't checked against each other.
+Analysis tools › Interference detection: the overlapping solid parts among the given top-level instances (default: all), with the overlap's volume and size. Parts of one Part Studio instance aren't checked against each other. A pair whose overlap can't be computed is listed in `not_computed` with the reason: only without such pairs does an empty `interferences` mean that nothing overlaps.
 
 Examples:
 
@@ -7341,7 +7341,7 @@ Examples:
 
 Interference detection between parts.
 
-Every pair of the parts whose material overlaps, with the overlap volume and its bounding box.
+Every pair of the parts whose material overlaps, with the overlap volume and its bounding box. A pair whose overlap can't be computed is listed in `not_computed` with the reason: only without such pairs does an empty `interferences` mean that nothing overlaps.
 
 Examples:
 

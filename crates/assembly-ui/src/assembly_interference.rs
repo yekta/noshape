@@ -9,7 +9,7 @@
 //! overlapping material.
 
 use super::*;
-use noshape_model::assembly::analysis::{InstanceInterference, instance_interferences};
+use noshape_model::assembly::analysis::{InstanceInterference, NotComputed, instance_interferences};
 
 /// The open Interference detection dialog.
 pub struct InterferenceDialog {
@@ -19,6 +19,10 @@ pub struct InterferenceDialog {
     pub include_standard: bool,
     pub top_only: bool,
     pub rows: Vec<InstanceInterference>,
+    /// The pairs whose overlap couldn't be computed.
+    pub not_computed: Vec<NotComputed>,
+    /// Live's bubble about them, until its × (whether nothing could be computed, the text).
+    pub message: Option<(bool, &'static str)>,
     /// The overlaps' meshes (world coordinates), drawn red.
     pub meshes: Vec<noshape_render::MeshHandle>,
     /// Interferences row under the pointer (its box is outlined).
@@ -28,13 +32,20 @@ pub struct InterferenceDialog {
     seq: u64,
 }
 
+impl InterferenceDialog {
+    /// The check is done and every pair is apart.
+    fn nothing_found(&self) -> bool {
+        self.done && self.rows.is_empty() && self.not_computed.is_empty() && !self.instances.is_empty()
+    }
+}
+
 impl AssemblyView {
     /// Open the dialog with these instances to analyze.
     pub(super) fn open_interference_with(&mut self, instances: Vec<InstanceId>, cx: &mut Context<Self>) {
         let seq = self.ui.interference.as_ref().map_or(0, |d| d.seq);
         // The dialog's picks are the selection (their list rows highlight).
         self.select_only(instances.clone());
-        self.ui.interference = Some(InterferenceDialog { instances, whole: false, include_standard: false, top_only: false, rows: Vec::new(), meshes: Vec::new(), hover: None, done: false, seq });
+        self.ui.interference = Some(InterferenceDialog { instances, whole: false, include_standard: false, top_only: false, rows: Vec::new(), not_computed: Vec::new(), message: None, meshes: Vec::new(), hover: None, done: false, seq });
         self.recompute_interference(cx);
         self.update_capture(cx);
         cx.notify();
@@ -96,12 +107,14 @@ impl AssemblyView {
         let (seq, ids, include) = (d.seq, d.instances.clone(), d.include_standard);
         let result = self.result.clone();
         cx.spawn(async move |this, cx| {
-            let rows = cx.background_spawn(async move { if ids.is_empty() { Vec::new() } else { instance_interferences(&result, &ids, include) } }).await;
+            let checked = cx.background_spawn(async move { instance_interferences(&result, &ids, include) }).await;
             let _ = this.update(cx, |this: &mut Self, cx| {
                 let up = this.gpu.uploader();
                 let Some(d) = this.ui.interference.as_mut().filter(|d| d.seq == seq) else { return };
-                d.meshes = rows.iter().map(|r| up.upload_mesh_parts(&r.overlap.positions, &r.overlap.normals, &vec![0u32; r.overlap.positions.len()], &r.overlap.indices)).collect();
-                d.rows = rows;
+                d.meshes = checked.overlaps.iter().map(|r| up.upload_mesh_parts(&r.overlap.positions, &r.overlap.normals, &vec![0u32; r.overlap.positions.len()], &r.overlap.indices)).collect();
+                d.rows = checked.overlaps;
+                d.message = noshape_ops::assembly::interference_message(checked.pairs, checked.not_computed.len());
+                d.not_computed = checked.not_computed;
                 d.done = true;
                 d.hover = None;
                 this.rebuild_scene(false, cx);
@@ -129,6 +142,35 @@ impl AssemblyView {
     /// top-level instances with Show top level only.
     fn interference_rows(&self, d: &InterferenceDialog, cx: &App) -> Vec<(usize, String, String)> {
         noshape_ops::assembly::interference_rows(&self.result, &d.rows, d.top_only, &self.units(cx))
+    }
+
+    /// The rows of the pairs that couldn't be computed: (row, label, why).
+    fn not_computed_rows(&self, d: &InterferenceDialog) -> Vec<(usize, String, String)> {
+        noshape_ops::assembly::not_computed_rows(&self.result, &d.not_computed, d.top_only)
+            .into_iter()
+            .map(|(k, label, reason)| (k, noshape_ops::assembly::not_computed_label(&label), reason))
+            .collect()
+    }
+
+    /// The list's texts from top to bottom (the replays' state).
+    pub(super) fn interference_texts(&self, d: &InterferenceDialog, cx: &App) -> Vec<String> {
+        if d.nothing_found() {
+            return vec!["No interferences".into()];
+        }
+        self.interference_rows(d, cx).into_iter().chain(self.not_computed_rows(d)).map(|(_, label, _)| label).collect()
+    }
+
+    /// The open dialog's bubble when not every pair could be computed.
+    pub(super) fn interference_bubble(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
+        let (whole, text) = self.ui.interference.as_ref()?.message?;
+        let kind = if whole { crate::ui::AlertKind::Error } else { crate::ui::AlertKind::Warning };
+        let close = cx.listener(|this, _: &ClickEvent, _, cx| {
+            if let Some(d) = &mut this.ui.interference {
+                d.message = None;
+            }
+            cx.notify();
+        });
+        Some(crate::os_ui::message_bubble("aintf-message", kind, text, close, cx).into_any_element())
     }
 
     /// The 220 px dialog (live dom/dialog-interference-assembly-*.txt).
@@ -162,7 +204,7 @@ impl AssemblyView {
             .collect();
         // Live (the Part Studio's component, behaviours 419 / analysis 81):
         // a finished check without overlaps reads "No interferences".
-        let none = (d.done && d.rows.is_empty() && !d.instances.is_empty()).then(|| crate::os_ui::result_row("aintf-none", "No interferences").text_color(rgb(0x666666)).into_any_element());
+        let none = d.nothing_found().then(|| crate::os_ui::result_row("aintf-none", "No interferences").text_color(rgb(0x666666)).into_any_element());
         let rows: Vec<AnyElement> = none
             .into_iter()
             .chain(self.interference_rows(d, cx).into_iter()            .map(|(k, label, size)| {
@@ -179,6 +221,9 @@ impl AssemblyView {
                         }
                     }))
                     .into_any_element()
+            }))
+            .chain(self.not_computed_rows(d).into_iter().map(|(k, label, why)| {
+                crate::os_ui::result_row(SharedString::from(format!("aintf-failed-{k}")), label).text_color(pal.error).tooltip(crate::ui::tooltip(why)).into_any_element()
             }))
             .collect();
         // Include standard content changes what is analyzed; Show top level

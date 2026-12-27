@@ -23,12 +23,12 @@ pub struct Interference {
     pub volume: f64,
 }
 
-fn world_shape(o: &PartOccurrence) -> Option<k::Shape> {
-    let body = o.context.body(&o.body)?;
+fn world_shape(o: &PartOccurrence) -> Result<k::Shape, String> {
+    let body = o.context.body(&o.body).ok_or("the part isn't in its Part Studio")?;
     if o.transform.abs_diff_eq(glam::DMat4::IDENTITY, 1e-15) {
-        return Some(body.shape.clone());
+        return Ok(body.shape.clone());
     }
-    body.shape.transformed(&k::Transform::Matrix(o.transform)).ok()
+    body.shape.transformed(&k::Transform::Matrix(o.transform)).map_err(|e| e.to_string())
 }
 
 /// One row of the Interference detection dialog: the two part occurrences
@@ -40,25 +40,80 @@ pub struct InstanceInterference {
     pub overlap: crate::interference::Interference,
 }
 
+/// Two part occurrences whose overlap couldn't be computed, and why.
+#[derive(Clone, Debug)]
+pub struct NotComputed {
+    pub a: InstancePath,
+    pub b: InstancePath,
+    pub reason: String,
+}
+
+/// What interference detection found among an assembly's parts. A pair in neither list doesn't overlap.
+#[derive(Clone, Debug)]
+pub struct Checked<T> {
+    /// How many pairs were checked.
+    pub pairs: usize,
+    pub overlaps: Vec<T>,
+    pub not_computed: Vec<NotComputed>,
+}
+
+impl<T> Default for Checked<T> {
+    fn default() -> Self {
+        Self { pairs: 0, overlaps: Vec::new(), not_computed: Vec::new() }
+    }
+}
+
 /// Interference detection in an assembly (live assembly/735–736): overlaps
 /// between the solid parts of the top-level `instances` (parts of one rigid
 /// Part Studio instance are not checked against each other); standard
 /// content only with `include_standard`.
-pub fn instance_interferences(result: &AssemblyResult, instances: &[InstanceId], include_standard: bool) -> Vec<InstanceInterference> {
+pub fn instance_interferences(result: &AssemblyResult, instances: &[InstanceId], include_standard: bool) -> Checked<InstanceInterference> {
     let occ: Vec<&PartOccurrence> = result
         .occurrences
         .iter()
         .filter(|o| o.kind == BodyKind::Solid && instances.contains(&o.path[0]) && (include_standard || o.studio != super::standard::STANDARD_TAB))
         .collect();
-    let shapes: Vec<(usize, k::Shape)> = occ.iter().enumerate().filter_map(|(i, o)| world_shape(o).map(|s| (i, s))).collect();
-    let kernel: Vec<k::Shape> = shapes.iter().map(|(_, s)| s.clone()).collect();
-    crate::interference::interferences(&kernel)
-        .into_iter()
-        .filter_map(|overlap| {
-            let (a, b) = (occ[shapes[overlap.a].0], occ[shapes[overlap.b].0]);
-            (a.path != b.path).then(|| InstanceInterference { a: a.path.clone(), b: b.path.clone(), overlap })
-        })
-        .collect()
+    let pairs = occ.iter().enumerate().map(|(i, o)| occ[..i].iter().filter(|p| p.path != o.path).count()).sum();
+    let mut out = Checked { pairs, ..Checked::default() };
+    let mut kernel: Vec<k::Shape> = Vec::new();
+    let mut at: Vec<usize> = Vec::new();
+    for (i, o) in occ.iter().enumerate() {
+        match world_shape(o) {
+            Ok(s) => {
+                kernel.push(s);
+                at.push(i);
+            }
+            Err(reason) => {
+                // (The parts before it, and those after it that have a shape: a pair without either is named once.)
+                let others = occ.iter().enumerate().filter(|(j, p)| p.path != o.path && (*j < i || world_shape(p).is_ok()) && may_touch(o, p));
+                out.not_computed.extend(others.map(|(j, p)| {
+                    let (a, b) = if j < i { (p, o) } else { (o, p) };
+                    NotComputed { a: a.path.clone(), b: b.path.clone(), reason: reason.clone() }
+                }));
+            }
+        }
+    }
+    let checked = crate::interference::interferences(&kernel);
+    let paths = |a: usize, b: usize| (occ[at[a]].path.clone(), occ[at[b]].path.clone());
+    for overlap in checked.overlaps {
+        let (a, b) = paths(overlap.a, overlap.b);
+        if a != b {
+            out.overlaps.push(InstanceInterference { a, b, overlap });
+        }
+    }
+    for n in checked.not_computed {
+        let (a, b) = paths(n.a, n.b);
+        if a != b {
+            out.not_computed.push(NotComputed { a, b, reason: n.reason });
+        }
+    }
+    out
+}
+
+/// Whether two parts' boxes meet, as far as they are known.
+fn may_touch(a: &PartOccurrence, b: &PartOccurrence) -> bool {
+    let (Some(a), Some(b)) = (a.world_bounds(), b.world_bounds()) else { return true };
+    boxes_overlap(a, b, 0.0)
 }
 
 fn boxes_overlap(a: (DVec3, DVec3), b: (DVec3, DVec3), tol: f64) -> bool {
@@ -67,32 +122,32 @@ fn boxes_overlap(a: (DVec3, DVec3), b: (DVec3, DVec3), tol: f64) -> bool {
 
 /// Pairwise interference between solid occurrences of different top-level
 /// instances: bounding-box prefilter, then kernel common volume > `tol` (m³).
-pub fn interference(result: &AssemblyResult, tol: f64) -> Vec<Interference> {
+pub fn interference(result: &AssemblyResult, tol: f64) -> Checked<Interference> {
     let occ: Vec<&PartOccurrence> = result.occurrences.iter().filter(|o| o.kind == BodyKind::Solid).collect();
     let boxes: Vec<Option<(DVec3, DVec3)>> = occ.iter().map(|o| o.world_bounds()).collect();
-    let mut shapes: Vec<Option<Option<k::Shape>>> = vec![None; occ.len()];
-    let mut out = Vec::new();
+    let mut shapes: Vec<Option<Result<k::Shape, String>>> = vec![None; occ.len()];
+    let mut out = Checked::default();
     for i in 0..occ.len() {
         for j in (i + 1)..occ.len() {
             // Bodies of one rigid instance (same path) are not checked against each other.
             if occ[i].path == occ[j].path {
                 continue;
             }
-            let (Some(bi), Some(bj)) = (boxes[i], boxes[j]) else { continue };
-            if !boxes_overlap(bi, bj, -1e-9) {
+            out.pairs += 1;
+            if let (Some(bi), Some(bj)) = (boxes[i], boxes[j])
+                && !boxes_overlap(bi, bj, -1e-9)
+            {
                 continue;
             }
-            if shapes[i].is_none() {
-                shapes[i] = Some(world_shape(occ[i]));
-            }
-            if shapes[j].is_none() {
-                shapes[j] = Some(world_shape(occ[j]));
-            }
-            let (Some(Some(si)), Some(Some(sj))) = (&shapes[i], &shapes[j]) else { continue };
-            let Ok(c) = k::common(si, sj) else { continue };
-            let v = k::mass_properties(&c.shape).map_or(0.0, |p| p.mass);
-            if v > tol {
-                out.push(Interference { a: occ[i].path.clone(), a_body: occ[i].body.clone(), b: occ[j].path.clone(), b_body: occ[j].body.clone(), volume: v });
+            let mut shape = |n: usize| shapes[n].get_or_insert_with(|| world_shape(occ[n])).clone();
+            let volume = shape(i).and_then(|a| Ok((a, shape(j)?))).and_then(|(a, b)| {
+                let common = k::common(&a, &b).map_err(|e| e.to_string())?;
+                k::mass_properties(&common.shape).map(|p| p.mass).map_err(|e| e.to_string())
+            });
+            match volume {
+                Ok(v) if v > tol => out.overlaps.push(Interference { a: occ[i].path.clone(), a_body: occ[i].body.clone(), b: occ[j].path.clone(), b_body: occ[j].body.clone(), volume: v }),
+                Ok(_) => {}
+                Err(reason) => out.not_computed.push(NotComputed { a: occ[i].path.clone(), b: occ[j].path.clone(), reason }),
             }
         }
     }
