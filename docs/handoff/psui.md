@@ -30,9 +30,9 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (12-27 12:50)
+## NOW (12-27 12:29)
 
-### 12:50 UTC 12-27, newest
+### 12:29 UTC 12-27, newest
 
 - **design's cut 948c13cc read against my three commits (df1683957e = 8a1d5bf5ff, patch for patch) and this morning's
   files: nothing of mine lost**, only colours, sizes and shared components (quick tools, table heads) changed.
