@@ -94,6 +94,82 @@ fn a_part_name_with_html_is_refused() {
     assert_eq!(names, vec![json!("Bracket <A")]);
 }
 
+const CUT_PARTS: &str = r#"FeatureScript 3095;
+import(path : "onshape/std/geometry.fs", version : "3095.0");
+annotation { "Feature Type Name" : "Cut parts" }
+export const cutParts = defineFeature(function(context is Context, id is Id, definition is map)
+    precondition
+    {
+        annotation { "Name" : "Parts", "Filter" : EntityType.BODY && BodyType.SOLID }
+        definition.parts is Query;
+    }
+    {
+        opSplitPart(context, id + "s", { "targets" : definition.parts, "tool" : qCreatedBy(makeId("Right"), EntityType.FACE), "keepTools" : true });
+    });
+"#;
+
+/// A custom feature's split cuts one bar, whose new piece gets a name, a colour and a mate; then it cuts two and three
+/// bars, picked in either order: the piece keeps them all, and the other bars' pieces have ids and names of their own.
+#[test]
+fn a_split_bars_piece_keeps_its_name_and_mate_when_more_bars_are_cut() {
+    let path = scratch("split-ids.noshape");
+    let mut ctx = Ctx::new();
+    call(&mut ctx, "document_create", json!({ "path": path }));
+    call(&mut ctx, "sketch_create", json!({ "plane": "plane:top" }));
+    for y in [0, 30, 60] {
+        call(&mut ctx, "sketch_draw", json!({ "sketch": "Sketch 1", "tool": "center_rectangle", "points": [[0, y], [30, y + 4]] }));
+    }
+    let regions = call(&mut ctx, "sketch_get", json!({ "sketch": "Sketch 1" }))["regions"].clone();
+    for r in regions.as_array().unwrap() {
+        call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": [r["id"]], "depth": "10 mm", "operationType": "NEW" } }));
+    }
+    call(&mut ctx, "tab_create", json!({ "kind": "featurestudio" }));
+    call(&mut ctx, "featurestudio_edit", json!({ "source": CUT_PARTS }));
+    let types = call(&mut ctx, "featurestudio_commit", json!({}))["feature_types"].clone();
+    let ty = types.as_array().unwrap().iter().find(|t| t["name"] == "Cut parts").unwrap()["type"].clone();
+    let studio = "Part Studio 1";
+    let parts = |ctx: &mut Ctx| call(ctx, "query_parts", json!({ "tab": studio }))["parts"].as_array().unwrap().clone();
+    let id = |p: &Value| p["id"].as_str().unwrap().to_string();
+    let mut bars = parts(&mut ctx);
+    bars.sort_by(|a, b| num(&a["centroid"][1]).total_cmp(&num(&b["centroid"][1])));
+    let bars: Vec<String> = bars.iter().map(id).collect();
+    assert_eq!(bars.len(), 3);
+
+    call(&mut ctx, "feature_add", json!({ "tab": studio, "type": ty, "params": { "parts": [bars[0]] } }));
+    let piece = parts(&mut ctx).iter().map(id).find(|p| !bars.contains(p)).unwrap();
+    call(&mut ctx, "part_rename", json!({ "tab": studio, "part": piece, "name": "Left half" }));
+    call(&mut ctx, "part_set_appearance", json!({ "tab": studio, "parts": [piece], "color": "#c03030" }));
+    let mut sides = Vec::new();
+    for part in [&bars[0], &piece] {
+        let i = call(&mut ctx, "assembly_insert", json!({ "source": studio, "part": part }))["instance"].clone();
+        let top = call(&mut ctx, "assembly_entities", json!({ "instance": i, "kind": "faces", "normal": [0, 0, 1] }))["faces"][0]["id"].clone();
+        sides.push(json!({ "instance": i, "entity": top }));
+    }
+    let m = call(&mut ctx, "assembly_mate", json!({ "type": "fastened", "a": sides[1], "b": sides[0] }));
+    assert_eq!(m["mate_ok"], true, "{m}");
+    let at = |ctx: &mut Ctx| parts(ctx).into_iter().find(|p| p["id"] == piece.as_str()).unwrap();
+    let before = at(&mut ctx);
+    assert_eq!(before["name"], "Left half");
+    let mates = |ctx: &mut Ctx| call(ctx, "assembly_list", json!({}))["mates"].clone();
+    let mated = mates(&mut ctx);
+    assert_eq!(mated.as_array().unwrap().len(), 1, "{mated}");
+
+    for picks in [vec![0, 1], vec![1, 0], vec![0, 1, 2], vec![2, 1, 0]] {
+        let picked: Vec<&String> = picks.iter().map(|i| &bars[*i]).collect();
+        call(&mut ctx, "feature_edit", json!({ "tab": studio, "feature": "Cut parts 1", "params": { "parts": picked } }));
+        let now = parts(&mut ctx);
+        let ids: std::collections::BTreeSet<String> = now.iter().map(id).collect();
+        assert_eq!((now.len(), ids.len()), (3 + picks.len(), 3 + picks.len()), "{picks:?}");
+        let kept = at(&mut ctx);
+        for key in ["name", "color", "centroid"] {
+            assert_eq!(kept[key], before[key], "{picks:?} {key}");
+        }
+        assert_eq!(now.iter().filter(|p| p["name"] == "Left half").count(), 1, "{picks:?}");
+        assert_eq!(now.iter().filter(|p| p["color"] == before["color"]).count(), 1, "{picks:?}");
+        assert_eq!(mates(&mut ctx), mated, "{picks:?}");
+    }
+}
+
 /// Live circle-rim-modes-1129: between two circles a distance measures near or far on each, so near_far is the
 /// first's near rim to the second's far one (r 8 and r 4, 35 apart: 31 mm).
 #[test]

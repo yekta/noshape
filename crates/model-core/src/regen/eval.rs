@@ -166,6 +166,11 @@ impl<'a> std::ops::Deref for Features<'a> {
     }
 }
 
+/// The index of the first piece a body comes apart into (the others count on).
+const PIECES: u32 = 20_000;
+/// Where the indices start for pieces whose own is another body's.
+const MORE_PIECES: u32 = PIECES + 100;
+
 pub struct EvalCtx<'a> {
     /// (another name, the face's name) for merged faces named since the last [`EvalCtx::flush_aliases`]: put in the
     /// context's bodies (looked up only where a name finds nothing).
@@ -1720,20 +1725,47 @@ impl<'a> EvalCtx<'a> {
         Ok(())
     }
 
-    /// Ids for the pieces a body comes apart into, none of them taken: two bodies cut by one feature get pieces of
-    /// their own.
-    fn new_piece_ids(&self) -> impl FnMut() -> BodyId + use<> {
+    /// The index of a composite's member that came apart from it, by its `place`: 20,000 and its place, as saved
+    /// references know it, unless a body has that one; then the next free one from [`MORE_PIECES`] on.
+    fn new_member_ids(&self) -> impl FnMut(usize) -> BodyId + use<> {
         let feature = self.feature;
         let own = self.ctx.bodies.iter().flat_map(|b| std::iter::once(&b.id).chain(b.composite.iter().flat_map(|c| &c.members)));
-        let taken: HashSet<u32> = own.filter(|id| id.feature == feature).map(|id| id.index).collect();
-        let mut next = 20_000;
-        move || {
-            while taken.contains(&next) {
-                next += 1;
+        let mut taken: HashSet<u32> = own.filter(|id| id.feature == feature).map(|id| id.index).collect();
+        move |place| {
+            let mut index = PIECES + place as u32;
+            while !taken.insert(index) {
+                index = MORE_PIECES.max(index + 1);
             }
-            next += 1;
-            BodyId { feature, index: next - 1 }
+            BodyId { feature, index }
         }
+    }
+
+    /// The id of the piece that goes into the parts list at `at`: 20,000 and its `place` among its body's pieces, as saved
+    /// references know it. Where one feature cuts several bodies, the first body in the list has these numbers, whichever
+    /// was cut first, and the others' pieces have the numbers from [`MORE_PIECES`] on, in the list's order.
+    fn new_piece_id(&mut self, at: usize, place: usize) -> BodyId {
+        let feature = self.feature;
+        let own = |id: &&BodyId| id.feature == feature;
+        let members: HashSet<u32> = self.ctx.bodies.iter().filter_map(|b| b.composite.as_ref()).flat_map(|c| &c.members).filter(own).map(|id| id.index).collect();
+        // Who has a number: a body's place in the list, twice; the new piece is between two bodies.
+        let mut holders: HashMap<u32, usize> = self.ctx.bodies.iter().enumerate().filter(|(_, b)| own(&&b.id)).map(|(i, b)| (b.id.index, 2 * i)).collect();
+        let mut moved: Vec<(usize, u32)> = Vec::new();
+        let (mut who, mut index) = (2 * at - 1, PIECES + place as u32);
+        loop {
+            while members.contains(&index) || holders.get(&index).is_some_and(|h| *h < who) {
+                index = MORE_PIECES.max(index + 1);
+            }
+            moved.push((who, index));
+            let Some(later) = holders.insert(index, who) else { break };
+            who = later;
+            index = MORE_PIECES.max(index + 1);
+        }
+        let id = |index: u32| BodyId { feature, index };
+        for (who, index) in &moved[1..] {
+            let slot = &mut self.ctx.bodies[who / 2];
+            *slot = Arc::new(slot.with_id(id(*index)));
+        }
+        id(moved[0].1)
     }
 
     /// Replace a body's shape after a local operation (fillet, shell...).
@@ -1747,15 +1779,15 @@ impl<'a> EvalCtx<'a> {
             let member_of: HashMap<&Name, usize> = old.faces.iter().zip(&c.face_members).map(|(n, m)| (n, *m as usize)).collect();
             let mut used = vec![false; c.members.len()];
             let mut members = Vec::with_capacity(pieces.len());
-            let mut new_id = self.new_piece_ids();
-            for p in pieces {
+            let mut new_id = self.new_member_ids();
+            for (j, p) in pieces.into_iter().enumerate() {
                 let m = p.names.faces.iter().filter_map(|n| member_of.get(n)).find(|&&m| !used[m]).copied();
                 let (id, name) = match m {
                     Some(m) => {
                         used[m] = true;
                         (c.members[m].clone(), c.member_names.get(m).cloned().unwrap_or_else(|| self.ctx.alloc_part_name(old.kind)))
                     }
-                    None => (new_id(), self.ctx.alloc_part_name(old.kind)),
+                    None => (new_id(j), self.ctx.alloc_part_name(old.kind)),
                 };
                 members.push(Arc::new(Body::named(id, name, old.kind, p.shape, p.names, old.color, self.feature)));
             }
@@ -1766,13 +1798,9 @@ impl<'a> EvalCtx<'a> {
         if let Some(first) = iter.next() {
             self.ctx.bodies[bi] = Arc::new(Body::named(old.id.clone(), old.name.clone(), old.kind, first.shape, first.names, old.color, self.feature));
         }
-        if iter.len() == 0 {
-            return;
-        }
-        let mut new_id = self.new_piece_ids();
         for (j, p) in iter.enumerate() {
             let name = self.ctx.alloc_part_name(old.kind);
-            let id = new_id();
+            let id = self.new_piece_id(bi + 1 + j, j);
             self.ctx.bodies.insert(bi + 1 + j, Arc::new(Body::named(id, name, old.kind, p.shape, p.names, old.color, self.feature)));
         }
     }
@@ -2636,5 +2664,69 @@ mod cut_again_tests {
         assert_eq!(again.shape.count(ShapeType::Solid), 2);
         let volume = again.shape.volume().unwrap() * 1e9;
         assert!((volume - 10028.278).abs() < 0.5, "{volume}");
+    }
+}
+
+#[cfg(test)]
+mod piece_id_tests {
+    use super::super::context::{Body, Context};
+    use super::{EvalCtx, Name};
+    use crate::display::BodyKind;
+    use crate::reference::{BodyId, FeatureId, Role, TopoName};
+    use glam::DVec3;
+    use noshape_kernel::{Shape, construct::make_box_corners};
+    use std::sync::Arc;
+
+    const CUT: FeatureId = FeatureId(9);
+
+    /// A box from `x` to `x + 10`, its faces New(n) of `feature`.
+    fn block(x: f64, feature: u64, n: u32) -> (Shape, Vec<Name>) {
+        let shape = make_box_corners(DVec3::new(x, 0.0, 0.0), DVec3::new(x + 10.0, 10.0, 10.0)).unwrap();
+        (shape, (n..n + 6).map(|i| Arc::new(TopoName::face(FeatureId(feature), Role::New(i)))).collect())
+    }
+
+    fn body(id: BodyId, (shape, faces): (Shape, Vec<Name>)) -> Arc<Body> {
+        Arc::new(Body::new(id, "Part 1".into(), BodyKind::Solid, shape, faces, 0, FeatureId(1)))
+    }
+
+    /// The ids after `old` comes apart between other bodies of the same feature (a composite's members'): three blocks, the first with body 1's faces, the second
+    /// with none known, the third with body 2's.
+    fn cut(old: impl Fn(&[Arc<Body>]) -> Arc<Body>, before: &[u32], after: &[u32]) -> Vec<BodyId> {
+        let members = [body(BodyId { feature: FeatureId(1), index: 0 }, block(0.0, 1, 0)), body(BodyId { feature: FeatureId(2), index: 0 }, block(40.0, 2, 0))];
+        let mut ctx = Context::default();
+        let other = |i: usize, index: u32| body(BodyId { feature: CUT, index }, block(100.0 + 20.0 * i as f64, 3 + i as u64, 0));
+        before.iter().enumerate().for_each(|(i, index)| ctx.bodies.push(other(i, *index)));
+        ctx.bodies.push(old(&members));
+        after.iter().enumerate().for_each(|(i, index)| ctx.bodies.push(other(before.len() + i, *index)));
+        let (params, units, vars) = (Default::default(), Default::default(), Default::default());
+        let mut ev = EvalCtx::new(CUT, "Cut", &params, &units, ctx, &vars);
+        let parts = [block(0.0, 1, 0), block(20.0, 9, 0), block(40.0, 2, 0)];
+        let shape = Shape::compound(&parts.iter().map(|p| p.0.clone()).collect::<Vec<_>>());
+        ev.replace_body(before.len(), shape, parts.into_iter().flat_map(|p| p.1).collect());
+        match &ev.ctx.bodies[before.len()].composite {
+            Some(c) => c.members.clone(),
+            None => ev.ctx.bodies.iter().map(|b| b.id.clone()).collect(),
+        }
+    }
+
+    /// A piece's id is 20,000 and its place among the pieces (a saved name, colour, mate or later feature goes by it), in
+    /// a closed composite too, where it isn't the first. Of several bodies' pieces the first in the list has it.
+    #[test]
+    fn a_piece_keeps_the_number_of_its_place() {
+        let of = |feature: u64, index: u32| BodyId { feature: FeatureId(feature), index };
+        let closed = |m: &[Arc<Body>]| Arc::new(super::super::features::refgeom::composite_body(m, of(8, 0), "Composite part 1".into(), 0, FeatureId(8), true));
+        assert_eq!(cut(closed, &[], &[]), [of(1, 0), of(9, 20_001), of(2, 0)]);
+        assert_eq!(cut(closed, &[], &[20_000]), [of(1, 0), of(9, 20_001), of(2, 0)]);
+        assert_eq!(cut(closed, &[], &[20_001]), [of(1, 0), of(9, 20_100), of(2, 0)]);
+        let plain = |before: &[u32], after: &[u32]| {
+            let ids = cut(|m| m[0].clone(), before, after);
+            assert_eq!(ids[before.len()], of(1, 0));
+            ids.iter().filter(|id| id.feature == CUT).map(|id| id.index).collect::<Vec<_>>()
+        };
+        assert_eq!(plain(&[], &[]), [20_000, 20_001]);
+        assert_eq!(plain(&[], &[20_000]), [20_000, 20_001, 20_100]);
+        assert_eq!(plain(&[], &[20_000, 20_001, 20_100]), [20_000, 20_001, 20_100, 20_101, 20_102]);
+        assert_eq!(plain(&[20_000], &[]), [20_000, 20_100, 20_001]);
+        assert_eq!(plain(&[20_000], &[20_100]), [20_000, 20_100, 20_001, 20_101]);
     }
 }
