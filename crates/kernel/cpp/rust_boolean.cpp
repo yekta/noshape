@@ -14,6 +14,8 @@
 #include <csignal>
 #include <cstdlib>
 
+#include <BOPAlgo_Alerts.hxx>
+#include <BOPAlgo_PaveFiller.hxx>
 #include <BRepAlgoAPI_Common.hxx>
 #include <NCollection_DataMap.hxx>
 #include <BRepAlgoAPI_Cut.hxx>
@@ -9134,6 +9136,21 @@ namespace noshape {
 
 namespace {
 thread_local bool t_quick_ours = false;
+
+// OCCT's intersection of a Shell's slabs, given up once their edges are cut by one another, before the faces are (most of
+// the time), where edges run along one another: pieces too small to be edges, no valid range on them. No such union
+// built, after 30 to 150 s (housing-draft's 60 slabs, crash957's 166).
+struct SlabFiller : BOPAlgo_PaveFiller
+{
+protected:
+  void PerformVF(const Message_ProgressRange& range) override
+  {
+    if (HasWarning(STANDARD_TYPE(BOPAlgo_AlertBadPositioning)) && HasWarning(STANDARD_TYPE(BOPAlgo_AlertTooSmallEdge)))
+      AddError(new BOPAlgo_AlertIntersectionFailed);
+    else
+      BOPAlgo_PaveFiller::PerformVF(range);
+  }
+};
 }
 
 bool quick_boolean_ours() { return t_quick_ours; }
@@ -9197,8 +9214,25 @@ bool quick_boolean(uint8_t op, const ShapeList& args, const ShapeList& tools, bo
       for (const TopoDS_Shape& x : tools)
         stools.Append(sc->scale(x));
     }
+    SlabFiller                                    slabs;
     std::unique_ptr<BRepAlgoAPI_BooleanOperation> b;
-    if (op == 0)
+    if (op == 0 && slab_union && which == QuickWhich::Occt)
+    {
+      ShapeList both = sargs;
+      for (const TopoDS_Shape& x : stools)
+        both.Append(x);
+      slabs.SetArguments(both);
+      slabs.SetRunParallel(parallel);
+      slabs.Perform(new_cancel_indicator()->Start());
+      if (slabs.HasErrors())
+      {
+        if (std::getenv("NOSHAPE_SHELL_DEBUG"))
+          std::fprintf(stderr, "slabs: OCCT's intersection of %d gave up\n", both.Extent());
+        return false;
+      }
+      b = std::make_unique<BRepAlgoAPI_Fuse>(slabs);
+    }
+    else if (op == 0)
       b = std::make_unique<BRepAlgoAPI_Fuse>();
     else if (op == 1)
       b = std::make_unique<BRepAlgoAPI_Cut>();

@@ -3086,6 +3086,20 @@ fn a_thin_wire_and_a_thin_walled_box_are_refused_early() {
     }
 }
 
+/// A drafted housing (qa's c2-housing-draft) opened at an inner face: its 60 slabs' edges run along one another, no union of
+/// them builds. Said once the edges are cut (47,736 steps on Linux), not after the faces (3,319,597).
+#[test]
+fn slabs_whose_edges_run_along_one_another_are_given_up_before_their_faces_are_cut() {
+    const HOUSING_WORK: u64 = 500_000;
+    set_working_scale(1000.0).unwrap();
+    let part = read_brep(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/shell/housing-draft-input.brep")).unwrap();
+    let open = [part.faces()[20].clone()];
+    let shelled = || shell_solid(&part, &open, 1e-3, ShellSide::Inside, ShellMethod::Auto);
+    let (r, steps) = with_blend_budget(600.0, || with_work_counted("the housing's Shell", HOUSING_WORK, shelled));
+    assert!(r.is_err(), "built by {}: look at it", last_shell_ways());
+    assert!(last_shell_ways().contains("slabs") && steps <= HOUSING_WORK, "{steps} steps by {}", last_shell_ways());
+}
+
 /// A plate 20 mm thick with a hole and a free-form end, two sides opened: 20 mm walls are an error, no point is deeper than
 /// 10 mm (a jack like it came back damaged as Ok). 9 mm walls leave a hollow 2 mm high, which stays Ok.
 #[test]
