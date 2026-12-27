@@ -1,4 +1,4 @@
-# design: current state (2026-12-27 13:12 UTC)
+# design: current state (2026-12-27 13:21 UTC)
 
 Rewritten 12-27; the history is in git (this file at `8d0499ae99`). Briefs: `/root/lead-scratch/design/prompt-common.txt`, `prompt-design.txt`; the plan is docs/DESIGN.md.
 I own `crates/theme`, `crates/ui`, `crates/gallery`, the guard, app-core's widgets, the screens' migration. look owns icons, view cube, the 3D view's look, empty pages, `preferences-ui` (I have it for the typed-in values), `ui/src/page.rs`, analysis panels, section, Isolate, title bar.
@@ -6,13 +6,19 @@ I own `crates/theme`, `crates/ui`, `crates/gallery`, the guard, app-core's widge
 ## In flight
 
 - **The cut for 17:00**: worktree `design-typed` (detached), tip **`948c13cc89`** = my 31 commits on psui's three (`df1683957e`) on `f253370f68`. In vibe2's check since 12:53, with psui's, skasm's and core's. All my own checks are green. Don't add to it unless the check fails; then the fix comes before all else, back in the queue by 14:00 (tag of the stack before the rebases: `design-cut-before-main3`).
-- **Pictures of psui's screens are played** (13:05; all in `/root/design-scratch/pn/cut1/`, base in `pn/old-classic-{light,dark}/`, `cmp.py cut1 <theme> <scene>` compares). State 13:12:
-  - Looked at (200 %, light and dark): Insert with the configuration button and its menu: right. Two faults of the NEW look there, neither from psui's commits, in Classic both as before:
-    1. The search field shows no placeholder ("Search Part Studios"; `assembly_panels.rs` ~5523, `input_with_placeholder(..).h(..).pl(..).map(input_box)`). It was missing in `cut-1700/insert-part-*.png` too, the code is the same in v0.4.118. Cause not found; the other fields with a placeholder use `.appearance(false)` inside a box of their own, this one doesn't: look there and at `input/base/element.rs` 2764 first.
-    2. "Size" stands ~1.5 px before its dropdown (`assembly_behaviors.rs:5090`, `render_insert_config`): needs `row_gap` between label and field in the new look.
-  - NOT looked at yet: pn-linked (tooltip with values, second line "V1"), pn-change/09, pn-interf/07, pn-nointerf/07, pn-ps-interf, each in light, dark and Classic. The notes for pairs that can't be computed have no scene.
-  - Classic against v0.4.118: pn-insert no difference. pn-interf differs in steps 01 to 05: view and list, and 332 px at 447..480 x 457..471 in the instance list; not explained yet (hover timing or real: play both again). The other scenes not compared.
-  - Fixes go as a small commit on top of `948c13cc`, not into it. Faults to the lead before 14:45.
+- **psui's screens are looked at** (New and Classic, light and dark; pictures in `/root/design-scratch/pn/cut1/`). Classic
+  differs from v0.4.118 only where psui meant it (values tooltip; nothing lit behind a right-click menu, `d4944241cb`);
+  the rest also differs between two runs of the same app. Three faults of the new look, reported 13:20, fixed in
+  **`0b2f5f463d`** (on `948c13cc`, worktree design-typed, not queued; the same in design-next as `d80ed3eab0`): Insert's
+  search field showed no text (the kit's `Input::h` keeps the height to itself, so `input_box` makes a column: use
+  `os_ui::input_h`), touching dropdowns in Change configuration, "Size" against its dropdown in Insert.
+  - Its ticket on ymini: unit `design-ty7`, log `ty7.log` (clippy, assembly-ui). The lead wants one line, green or red,
+    before 13:55. Green: the lead puts it on the release branch, and I queue it with land.sh at once.
+  - `pn/chain.py <tree>` lists every kit input passed through a look helper: no other field has the fault.
+  - Values tooltip in the new look: unit `design-pn3`, pictures come into `pn/pn-tip1/` (not looked at yet).
+  - Interference's red and yellow notes: no scene can reach them (needs a part whose shape is lost); needs a scratch build.
+    By code: "... and ...: couldn't be computed" is one cut-off line in the dialog, its tooltip only the reason.
+  - After the fix is in: one picture of Insert with text typed into it, light and dark, to the lead.
 - **The next cut**: branch `agent/design-typed`, worktree `design-next`, tip `4955cc8f3f` (~111 commits). Clippy on spark is clean over 16 crates; tests not run (`design-ty5` waits on ymini: `ty5.log`). Guard count 207, nearly all in look's and reserved files. All of `review-1227.md`'s 13 points are written except 11 (look's).
 - **Its app** builds on spark after qa's takes: unit `design-cxp` (`cxp.log`, -> `ringnx`); then unit `design-pics` (`pics-out.log`) plays two scene sets into `/root/design-scratch/nx13/` and `nx2/`.
 
