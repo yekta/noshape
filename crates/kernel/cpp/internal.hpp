@@ -396,9 +396,10 @@ bool blend_split_raw();
 void note_blend_raw_returned();
 
 // Corner faces of a fillet over smaller corner fillets rebuilt as Parasolid's
-// rolling-ball vertex blends (vertex_blend.cpp); `s` unchanged (and the
+// rolling-ball vertex blends (vertex_blend.cpp), with `rolled` also those between
+// rounds of varying radius; `s` unchanged (and the
 // history null) when there are none or the result wouldn't be valid.
-TopoDS_Shape exact_vertex_blends(const TopoDS_Shape& s, occ::handle<BRepTools_History>& history);
+TopoDS_Shape exact_vertex_blends(const TopoDS_Shape& s, occ::handle<BRepTools_History>& history, bool rolled = false);
 
 // Mesh import (mesh_io.cpp): nodes closer than `weld` merged (0: STL's grid
 // merge), degenerate triangles dropped, T-junctions split (weld > 0); `pts`
