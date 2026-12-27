@@ -1,5 +1,15 @@
 # design: current state (2026-12-27 22:22 UTC)
 
+## 12-27 22:36 (newest)
+- 76302 (ymini2, box tests, second half of the crates) ended: 2 red. `a_mate_dialog_ends_above_the_tab_bar`: the test never drew the front layer (now `open_assembly_with_front`). `every_box_of_the_drawing_stands_on_the_scale`: typed text 10 px in instead of 12 at 28,185, first seen after the tools at 763 and 801 of the bar (Note/Callout end); not found yet, the ruler now names the box's size.
+- Unit `design-two` (two.sh, two-host.sh, two.log, ends ALL-DONE) runs both and the tests of the Reference manager and Inspection on ymini2. Its ticket 1798410590.92105 was put in slotq.aside by somebody else at 22:29, so it waits; its source is from BEFORE the newest commit: run release-ui (`in_the_new_look`) and the app's `imports_tiles` test in the next ticket.
+- App build on spark is good (`ringnx`, APP-OK 22:28:49). `design-sptest` compiles, `design-nx2nd` waits for spark's slot, both behind look's test.
+- Newest commit (nothing compiled): revision template dialog, Import dialog (tiles, plain check names), Review release's "(comment history)", three new tests.
+- `pack.py <out> <theme> <scale %> folder/scene[/NN] …` cuts each scene's dialog by itself and packs sheets (prints boxes; menus that all steps show are not found, give /NN).
+- 514539 ended 22:25, all fetched (nx21-01…10); LEFT: nx21-11…16 need another ticket (some of E, F, G in batch.txt).
+- Seen, still to do: New document / New folder (start_window.rs NamePrompt): the name field shows no blue outline while it has the keyboard, its text starts 3 px further in than the labels field's; Properties' fields are 1 px inside their labels and the lines (properties_dialog.rs 775-786, 1080, 1222); Folder tab's icon is outlined (fixed in look's newest).
+- Looked at from nx21-01…03 except: performance panel, workspace properties (above), CSV/image viewer, folder open, docs-doc-menu-details/labels/move-to, docs-row-menu, docs-columns-panel, docs-create-menu, notes preview. Then nx21-04…10.
+
 ## 12-27 22:22 (newest)
 - Tip `ea1ab58324` on `8014ce6b96` (Macs hold 8014ce6b96; syntax + guard ok, nothing compiled yet): Reference manager (document and drawing) line as wide as the
   tabs and room under it; Inspection's ⋯ is the small quiet button; Properties' item name in line with the settings. Tests:
