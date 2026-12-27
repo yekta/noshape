@@ -25,7 +25,7 @@ use std::time::{Duration, Instant};
 /// same place on every machine. (By the clock, 60 s, a long feature failed on a busy machine and all after it with it.)
 pub const WORK_LIMIT: u64 = 600_000_000;
 /// Behind [`WORK_LIMIT`], for a script that calls the slowest kernel operations without end: far longer than any
-/// feature that ends takes on a busy machine.
+/// feature that ends takes; the process's CPU time has to pass it too, so waiting on a busy machine doesn't count.
 pub const TIME_LIMIT: Duration = Duration::from_secs(600);
 /// The longest a dialog's FeatureScript function (editing logic, a
 /// manipulator change function) may run: then the kernel work it is in is
@@ -350,7 +350,7 @@ pub(crate) fn run_feature(ev: &mut EvalCtx, cell: &Arc<GlobalCell>, params: &[Pa
                     host::set_derived(derived);
                     let mut i = Interp::new();
                     i.set_work_limit(WORK_LIMIT);
-                    i.set_deadline(Some(Instant::now() + TIME_LIMIT));
+                    i.set_time_limit(TIME_LIMIT);
                     i.set_cancel(cancel.clone().map(|c| Box::new(move || c.aborted()) as Box<dyn Fn() -> bool + Send>));
                     // NOSHAPE_FS_PROFILE=1: each custom feature's slowest lines on stderr, as the dialog's editing logic
                     // (=fn: its functions and natives, the closures running).

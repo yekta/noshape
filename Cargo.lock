@@ -4841,11 +4841,13 @@ name = "noshape-featurescript"
 version = "0.0.0-dev"
 dependencies = [
  "ahash",
+ "libc",
  "log",
  "noshape-workspace-hack",
  "parking_lot",
  "regex",
  "serde_json",
+ "windows 0.62.2",
  "zstd",
 ]
 

@@ -371,6 +371,24 @@ fn infinite_loops_hit_the_deadline() {
     assert_eq!(e.message(), "Regeneration timed out");
 }
 
+/// On a busy machine the clock runs on while the process waits: a time limit stops a run only once the process has
+/// worked that long too.
+#[test]
+fn a_time_limit_waits_for_the_process_to_have_worked_that_long() {
+    let full = "FeatureScript 3095;\nfunction f() { var i = 0; while (i < 100000) { i += 1; } return i; }";
+    let m = compile_module("loop", full, &NoImports).unwrap();
+    let f = m.functions("f").unwrap();
+    let run = |worked: std::time::Duration| {
+        let mut i = Interp::new();
+        i.set_time_limit(std::time::Duration::ZERO);
+        assert!(i.cpu_deadline.is_some(), "the system tells the process's CPU time");
+        i.cpu_deadline = Some(worked);
+        i.call_set(&f, vec![]).map_err(|e| e.message().to_string())
+    };
+    assert!(run(std::time::Duration::MAX).is_ok());
+    assert_eq!(run(std::time::Duration::ZERO).unwrap_err(), "Regeneration timed out");
+}
+
 /// A work limit stops a loop that doesn't end at the same step in every run, through `try`; a native's work counts.
 #[test]
 fn a_work_limit_stops_at_the_same_step_every_time() {

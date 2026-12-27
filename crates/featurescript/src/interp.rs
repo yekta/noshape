@@ -13,7 +13,7 @@ use parking_lot::{ReentrantMutex, RwLock};
 use std::cell::RefCell;
 use std::collections::HashMap;
 use std::sync::{Arc, LazyLock};
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
 #[path = "interp_closure.rs"]
 pub(crate) mod closure;
@@ -233,6 +233,8 @@ pub struct Interp {
     pub pos: Pos,
     steps: u64,
     deadline: Option<Instant>,
+    /// The process's CPU time the deadline waits for too ([`Interp::set_time_limit`]).
+    pub(crate) cpu_deadline: Option<Duration>,
     /// The step at which a tick next looks whether to stop.
     check_at: u64,
     /// The steps a run may take in all ([`Interp::set_work_limit`]).
@@ -384,6 +386,7 @@ impl Interp {
             pos: Pos::default(),
             steps: 0,
             deadline: None,
+            cpu_deadline: None,
             check_at: CHECK_EVERY,
             work_limit: u64::MAX,
             cancel: None,
@@ -408,6 +411,19 @@ impl Interp {
     /// Abort evaluation with an error after `deadline`.
     pub fn set_deadline(&mut self, deadline: Option<Instant>) {
         self.deadline = deadline;
+        self.cpu_deadline = None;
+    }
+
+    /// Abort evaluation with the deadline's error once `limit` has passed and the process has worked that long
+    /// too: a busy machine, where a run waits more than it works, doesn't fail a run that is only slow there.
+    pub fn set_time_limit(&mut self, limit: Duration) {
+        self.deadline = Some(Instant::now() + limit);
+        self.cpu_deadline = crate::clock::process_cpu_time().map(|t| t + limit);
+    }
+
+    fn timed_out(&self) -> bool {
+        self.deadline.is_some_and(|d| Instant::now() > d)
+            && self.cpu_deadline.is_none_or(|d| crate::clock::process_cpu_time().is_none_or(|t| t > d))
     }
 
     /// Abort evaluation with the deadline's error after `steps` steps: a limit that falls at the same place on every
@@ -571,9 +587,7 @@ impl Interp {
     /// detection over many faces, qa MIRROR-HANG-402).
     pub fn check_deadline(&mut self) -> R<()> {
         self.cancelled()?;
-        if let Some(d) = self.deadline
-            && Instant::now() > d
-        {
+        if self.timed_out() {
             self.deadline = None;
             self.stopped.get_or_insert_default();
             return Err(self.error("Regeneration timed out"));
@@ -589,9 +603,7 @@ impl Interp {
         self.check_at = self.steps + CHECK_EVERY;
         self.cancelled()?;
         self.within_work_limit()?;
-        if let Some(d) = self.deadline
-            && Instant::now() > d
-        {
+        if self.timed_out() {
             self.deadline = None;
             self.stopped.get_or_insert_default();
             return Err(self.error("Regeneration timed out"));
