@@ -53,7 +53,7 @@ pub fn ops() -> Vec<Op> {
             group: "featurestudio",
             verb: "commit",
             summary: "Commit a Feature Studio (or all) so Part Studios use its features",
-            description: "Commit (Ctrl+S) / Commit all (`all`): the draft becomes the source Part Studios use; one edit per Feature Studio (\"Commit Feature Studio\"). Returns the custom feature types now available to feature_add.",
+            description: "Commit (Ctrl+S) / Commit all (`all`): the draft becomes the source Part Studios use; one edit per Feature Studio (\"Commit Feature Studio\"). Returns the custom feature types now available to feature_add and the compile notices (as featurestudio_edit, each with its `tab`): a source with errors is committed too.",
             fields: vec![super::doc_field(), tab_field(), opt("all", json!({ "type": "boolean" }), "Commit every Feature Studio with uncommitted changes.")],
             mutates: true,
             destructive: false,
@@ -289,7 +289,17 @@ fn commit(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
         })?;
     }
     let types: Vec<Value> = noshape_model::custom::DocumentScripts::from_document(od.doc()).feature_types().iter().map(|t| json!({ "type": t.id, "name": t.name })).collect();
-    Ok(json!({ "committed": tabs.len(), "feature_types": types }).into())
+    let mut notices = Vec::new();
+    let asked = if all { &tabs[..] } else { std::slice::from_ref(&tab) };
+    for t in asked {
+        let name = od.doc().tab(*t).map(|t| t.name.as_str()).unwrap_or_default();
+        let (found, _) = compiled(od.doc(), *t, studio(od, *t).text());
+        notices.extend(found.into_iter().map(|mut n| {
+            n["tab"] = json!(name);
+            n
+        }));
+    }
+    Ok(json!({ "committed": tabs.len(), "feature_types": types, "notices": notices }).into())
 }
 
 fn std_library(_: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {

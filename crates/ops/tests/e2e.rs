@@ -4460,11 +4460,20 @@ export const block = defineFeature(function(context is Context, id is Id, defini
     let bad = call(&mut ctx, "featurestudio_edit", json!({ "source": "FeatureScript 3095;\nexport const x = ;\n" }));
     let err = bad["notices"].as_array().unwrap().iter().find(|n| n["severity"] == "error").unwrap_or_else(|| panic!("{bad}")).clone();
     assert_eq!(err["line"], 2, "{bad}");
+    // The commit says so too, and again when there is nothing left to commit; a clean source has nothing to say.
+    for committed in [1, 0] {
+        let c = call(&mut ctx, "featurestudio_commit", json!({}));
+        assert_eq!(c["committed"], committed, "{c}");
+        let said = c["notices"].as_array().unwrap().iter().find(|n| n["severity"] == "error").unwrap_or_else(|| panic!("{c}"));
+        assert_eq!((&said["line"], &said["message"]), (&err["line"], &err["message"]), "{c}");
+        assert_eq!(said["tab"], "Feature Studio 1", "{c}");
+    }
     // A studio importing another tab: its notices resolve the import, as
     // the editor's (the corpus's studios import each other by element).
     let lib = call(&mut ctx, "tab_create", json!({ "kind": "featurestudio", "name": "Lib" }))["tab"]["id"].as_str().unwrap().to_string();
     call(&mut ctx, "featurestudio_edit", json!({ "tab": lib, "source": "FeatureScript 3095;\nexport const LIB_WIDTH = 7;\n" }));
-    call(&mut ctx, "featurestudio_commit", json!({ "tab": lib }));
+    let c = call(&mut ctx, "featurestudio_commit", json!({ "tab": lib }));
+    assert_eq!(c["notices"], json!([]), "{c}");
     let user = call(&mut ctx, "tab_create", json!({ "kind": "featurestudio", "name": "User" }))["tab"]["id"].as_str().unwrap().to_string();
     let src = format!("FeatureScript 3095;\nimport(path : \"{lib}\", version : \"\");\nexport const W = LIB_WIDTH + 1;\n");
     let r = call(&mut ctx, "featurestudio_edit", json!({ "tab": user, "source": src }));
