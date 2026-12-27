@@ -1,6 +1,20 @@
-# design: current state (2026-12-27 20:36 UTC)
+# design: current state (2026-12-27 21:58 UTC)
 
-## 12-27 21:20 (newest)
+## 12-27 21:58 (newest)
+- Tip `8014ce6b96` (ymini, ymini2 hold it). New: `87940d0b42` Documents page: both groups' tiles as close under their headings; Drawing properties' "?" under
+  the middle of the template's button (one box test each, named in_the_new_look_…); `8014ce6b96` What's new's text on the modal's margin, its button marked for scenes.
+- Lead looked at next-13: drawing-view-menu and document-notes good. To shoot again: explode-steps with look's outline fix, drawing-properties, Help window alone.
+- **Pictures' app** (unit `design-nxapp`, log nxapp.log, ends APP-OK / APP-RED): a throwaway merge `9dfdda4470` of `87940d0b42` and look-last `c475d4d90a`, worktree
+  `/root/design-scratch/mrg/design-next` (never land it; remove it with `git worktree remove` when the pictures are done). Result: spark `~/tmp/design/ringnx`.
+- **Box tests on spark** (unit `design-sptest`, log sptest.log, ends SPTEST-DONE): start by themselves after the app; cargo needs no slot ticket on spark. They test the merge.
+- **Ticket 514539** (set aside in `.slot-aside-first`, comes back by itself) reads its new list: nx21-22 (Export, explode bar, drawing properties, Help, start page, shortcuts,
+  fs-docs, about, agent-setup, notices), nx21-23 (view chooser, version list, merge dialog, Sheets button, Release review, Isolate), nx21-24-c (version list and merge
+  dialog in Classic), then nx21a and on. A second window (Help) is also shot alone as `NN-window.png` (`shim/import`). nxfetch fetches each folder.
+- `own3-whats-new` (own local update feed in nx7-do.sh) is ready on spark, in no list yet: it needs an app with `8014ce6b96`.
+- Both Mac tickets (6311 on ymini, 76302 on ymini2) are set aside in their queues; they come back by themselves.
+- Still without a scene: imported variable's dialog, Reset part number type's question, FeatureScript library's error, drag and drop.
+
+## 12-27 21:20
 - Tip `d250ebde26` (ymini and ymini2 hold it, spark still `7acea0b441`; next `syncn.sh`: spark from 7acea0b441, the Macs from d250ebde26). Nothing
   compiled or tested since e84af0ca27: read `dbg-start.log` (ymini, unit design-dbg-ymini) and `ty6-mac2.log` (ymini2) first.
 - `324c5746ee`: a branch's name on its cream chip is #333 in Classic dark, as live (dark/dk-9a0): version list with its lock, merge dialog,
@@ -12,7 +26,7 @@
 - Needs new pictures after the next app: Export, drawing-properties, shortcuts, fs-docs, about, agent-setup, notices, dark version list and merge
   dialog in Classic and new. Good: `next-13/help-*`.
 
-## 12-27 20:55 (newest)
+## 12-27 20:55
 - Tip `7acea0b441` of agent/design-typed (not pushed to the queue). spark, ymini and ymini2 hold it in `design-next/src`. The picture app `ringnx` on spark is still e84af0ca27.
 - New since e84af0ca27: `input_box` (ui/form.rs) raises a side of 1-3 px to 4, so typed text starts where a dropdown's value does (Export stood at 9 px); `os_ui::label_help` (Export's ? level with its name); `pane_tool`, `edge_handle`, `tools_side` (ui/pane.rs): the drawing panel's tabs, the view chooser's filters and the Sheets button are 32 px squares; the Release review's person chip 4 px in. Tests: `what_is_typed_starts_where_a_dropdowns_value_does`, `an_icon_that_is_a_switch_stands_on_a_square` (ui), `every_box_of_export_stands_on_the_scale` (part-studio-ui). Only chk.sh has run: nothing compiled, no tests.
 - Pictures in next-13 (light, dark): drawing-view-menu, document-notes, explode-steps, drawing-properties (its tabs still 30 px wide there). Export: new picture with the next app.
@@ -233,14 +247,3 @@ Light: faint text on the four surfaces, control outline, hovered button text, su
 faint text on the four surfaces, button text in three states, danger text on its soft fill, unshaded 3D edges.
 
 ## The token format, as decided
-
-- TOML, tables nested as the types are; keys are the field names with dashes. `extends = "<theme>"` gives only what differs, and
-  references see the values the extending theme changed. A theme that extends nothing must have every token.
-- A colour is `"#rgb"`, `"#rrggbb"`, `"#rrggbbaa"`, a palette colour (`"gray.200"`, from `[palette]`) or another token
-  (`"text.primary"`), with an optional opacity: `"… / 40%"`, `"… / 0.4"`, `"… / opacity.muted"`. A number may name another number.
-- A shadow is a list of layers `{ x, y, blur, spread, color }`; a font is a list of families, first match wins.
-- All problems of a file are reported at once, unknown keys with the nearest real one.
-- To add a token: a field in `tokens.rs` and its value in the themes that extend nothing. look adds `[view3d]` values this way.
-- `[icon]` has primary, secondary, accent, success, warning, danger, axis-x, axis-y, axis-z.
-- `[bridge]` holds today's 58 `theme::p()` roles and `[bridge-hex]` the typed-in colours by their Classic light value. Both go at
-  the switch-over.
