@@ -1,5 +1,17 @@
 # design: current state (2026-12-27 20:36 UTC)
 
+## 12-27 21:20 (newest)
+- Tip `d250ebde26` (ymini and ymini2 hold it, spark still `7acea0b441`; next `syncn.sh`: spark from 7acea0b441, the Macs from d250ebde26). Nothing
+  compiled or tested since e84af0ca27: read `dbg-start.log` (ymini, unit design-dbg-ymini) and `ty6-mac2.log` (ymini2) first.
+- `324c5746ee`: a branch's name on its cream chip is #333 in Classic dark, as live (dark/dk-9a0): version list with its lock, merge dialog,
+  Workspace protection; token `modal.branch-text`; the new look never had it (contrast of all six lanes now checked in theme's `shortfalls`).
+  Live's Main chip in dark is #d0dbe5 with #333 too, ours #4b5761 with white: readable, left as it is; our cream #fff4d6, live's #fff8e6.
+- `d250ebde26`: shortcuts: line under the tabs whole, title as other dialogs', legend's line short of the edges; std's view-only bar in the
+  toolbar's slot; the open tab is shown again when the tab bar's arrows appear (both looks); About's logo and cross on the text's edges.
+- Expected differences in the Classic comparison: dark pictures with a branch's name, pictures whose tabs overflow.
+- Needs new pictures after the next app: Export, drawing-properties, shortcuts, fs-docs, about, agent-setup, notices, dark version list and merge
+  dialog in Classic and new. Good: `next-13/help-*`.
+
 ## 12-27 20:55 (newest)
 - Tip `7acea0b441` of agent/design-typed (not pushed to the queue). spark, ymini and ymini2 hold it in `design-next/src`. The picture app `ringnx` on spark is still e84af0ca27.
 - New since e84af0ca27: `input_box` (ui/form.rs) raises a side of 1-3 px to 4, so typed text starts where a dropdown's value does (Export stood at 9 px); `os_ui::label_help` (Export's ? level with its name); `pane_tool`, `edge_handle`, `tools_side` (ui/pane.rs): the drawing panel's tabs, the view chooser's filters and the Sheets button are 32 px squares; the Release review's person chip 4 px in. Tests: `what_is_typed_starts_where_a_dropdowns_value_does`, `an_icon_that_is_a_switch_stands_on_a_square` (ui), `every_box_of_export_stands_on_the_scale` (part-studio-ui). Only chk.sh has run: nothing compiled, no tests.
