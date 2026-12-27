@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-27 11:49)
+# QA handoff (agent qa; current state only, updated 2026-12-27 12:38)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,23 +7,25 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (2026-12-27 11:49 UTC)
+## RESUME HERE (2026-12-27 12:38 UTC)
 
 **v0.4.118 = fa3c322697** is out and checked: install, in-app update and 9 of 9 films (0.4.116, 0.4.117, clean install) fine on Windows, macOS and Linux; 0 of 195 documents Ok to Error against 0.4.117; 132 real Windows updates and 150 plain starts, none lost the app. Evidence compat/rel-0.4.118-evidence, compat/win118-updates.txt.
 
-**One blocker for 17:00: FS-FOLD-AFTER-SPLIT-FAILS (P0, skasm).** cf-sheet-metal-overcut-dogbone's custom fold "Fold SM 1" fails with "Cannot resolve entities."; live and v0.4.118 Ok. Cause (skasm): since 53bb7138b5 a cut's renamed edge keeps its sheet metal attribute under the current name, but the check whether a pick suits its field looks under the saved name. Fix in crates/custom/src/custom/host/accept.rs, queued by 14:00 or put on the release branch until 15:00.
-- Unit qa-foldfix (bin/foldfix.sh) starts on the sha written to /root/qa-scratch/foldfix.sha (branch build) or on the first green with the fix: Linux CLI, that document (compat/fold-<sha8>.txt), the nine split documents (nine-<sha8>.txt), all 191 (twin-fold-<sha8>.txt), then the goggles model (seam-<sha8>.txt).
+**No open blocker for 17:00.** The sheet metal fold (FS-FOLD-AFTER-SPLIT-FAILS, skasm) passes on 5501f68655 (= aece49ef2d in the land queue): its own document as live, the nine split documents, all 253 saved documents (compat/twin-fold-5501f686.txt: 0 Ok to Error, 0 parts, ids, assemblies or drawings differ) and the goggles model (176 of 176 Ok, 92 parts). Tick the ticket once it is on main, and repeat that document on the release commit.
 
-**Settled today, on main:** split ids (0 Ok to Error on the nine documents, ticket closed; 191 documents on e0b3e147 against v0.4.118: only the fold above); 17 small goggles files the same on the branch build; BOOL-FOIL-LOSES-WALLS is as old as v0.4.118, no hold. The seam fix (3a8bdac9da) and the work limit (3d67f4724c) are both in green 8965b2be; the branch build had 176 of 176 Ok.
+**Settled today:** split ids and the goggles seam (both on main, tickets closed); BOOL-FOIL-LOSES-WALLS and the corner relief test (SM-ROUND-RELIEF-FAILS) are as old as v0.4.118, no hold; 3 mm rounds part 2 with the new OCCT library: 1,036 picks the same; Shell picks: 0 worse of 1,664.
+
+**Decision with the lead:** look's ee388f11 (finer sketch curves). look's own numbers: letting go of a corner in a sketch of 3,600 curves 249 -> 485 ms (vibe2 under load, order not swapped). Time `live_speed_1125_sketch_rows` for v0.4.118 and that sha on a Mac before it goes into a release. In Classic only sketch curves may differ (up to a pixel).
 
 **Reading results:** "not measured" is never harmless, open the side that finished. A killed CLI leaves a marker, and the next open of the same path rolls the Part Studio back: every read in a comparison gets a path of its own (bin/twinsig.py does).
 
 **Running** (paths under /root/qa-scratch; every part writes a "qa cut" line to /tmp/lead/qa-alerts, `bash bin/wait5.sh <units>` wakes on them)
-- qa-seamfix: goggles model on 8965b2be, vibe2 -> compat/seam-8965b2be.txt. 176 Ok: close GOGGLES-SPLIT-SEAM-INSIDE.
-- qa-macdocs: 190 documents on ymini2 -> compat/twin-main-8965b2be.txt; second timing of the 31 slower ones (only over 20 % and 0.1 s in both runs count).
-- qa-occt: c8b5b4e1 (patches 0053, 0054): 3 mm rounds on ymini (compat/round118-*), Shell picks on ymini2 (macpicks/new-c8b5b4e1.*).
+- qa-gogtime (+ qa-mmjwatch): ymini 1798374007.47274: motor-mount-jack's 3 mm rounds, four goggles files, 18 other rounds, 33 Shells, three runs in turns -> gogtime/{mmj,sum,fillets,shells}. motor-mount-jack still slower: numbers to the lead and bool at once.
+- ymini 1798374537.89551: 3 mm rounds part 1 (qa-occt) -> compat/round118-1-c8b5b4e1.txt; Shell picks nuts on ymini2 -> macpicks/nuts-c8b5b4e1.jsonl.
+- qa-slow13: ymini2 1798375001.63188: the 13 documents that were slower once, in turns, with c8b5b4e1 for four of them and each feature's time -> slow13/{sum.txt,feat.jsonl,l?.jsonl}. Still slower: name, both times, slowest feature to the lead before 14:00.
+- qa-gogasm: v0.4.118 alone on a goggles assembly (vibe2) -> compat/gogasm.txt. qa-core7: core's 7eab2b93 on the first green with it, or the sha in core7/sha -> core7/.
 - spark, in this order: qa-spticks (tick119, 40 takes), qa-spsui (psui119, 84), qa-spdesign (design119, 105, once design's cut is green), qa-spp17 (p17, 111, 13:45), qa-spticks2 (rest of tick119, new119). A miss is played on v0.4.118 at once; only WORSE-TWICE lines matter.
-- qa-v2-beside: takes on vibe2 beside the slot (at most 2 apps, load under 30, 8 GB free, no timings). qa-bigland: says when core's goggles round or bool's library reaches a green.
+- qa-v2-beside is stopped (13 of 111 played, compat/base118.txt); start bin/v2run.sh again after 17:00. qa-bigland: says when core's goggles round or bool's library reaches a green.
 - qa-mfh: MOVE-FACE-HANGS-3MM's two faces on ymini -> compat/mfh.txt.
 - Verdict by 16:30. After the release: SPEED-ASM-OPEN timing on the Mac; delete vibe2 ~/agents/qa-bisect's target after tonight's last CLI build.
 
