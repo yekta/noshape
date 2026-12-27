@@ -798,7 +798,14 @@ impl PartStudioView {
         this._subs.push(cx.observe_global::<crate::graphics_prefs::GraphicsGlobal>(|this, cx| this.apply_graphics_prefs(cx)));
         let weak = cx.weak_entity();
         this._subs.push(cx.intercept_keystrokes(move |e, window, cx| {
-            if weak.upgrade().is_some_and(|v| v.update(cx, |this, cx| this.pvar_cell_key(&e.keystroke, window, cx))) {
+            let Some(view) = weak.upgrade() else { return };
+            // A shortcut closes the graphics menu, then does its work.
+            if view.read(cx).context_menu.as_ref().is_some_and(|(_, menu, _)| menu.focus_handle(cx).contains_focused(window, cx) && menu.read(cx).closed_by_key(&e.keystroke)) {
+                view.update(cx, |this, cx| this.close_context_menu_in(window, cx));
+                crate::os_menu::send_again(&e.keystroke, window, cx);
+                return;
+            }
+            if view.update(cx, |this, cx| this.pvar_cell_key(&e.keystroke, window, cx)) {
                 cx.stop_propagation();
             }
         }));
