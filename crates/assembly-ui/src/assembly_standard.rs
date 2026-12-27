@@ -276,6 +276,8 @@ impl AssemblyView {
         let ids = self.edit_insert(&noshape_ops::assembly::insert_standard_description(&spec), cx, |a| noshape_ops::assembly::insert_standard(a, &spec, &holes, flip, mode));
         if let Some(ids) = ids {
             if holes.is_empty() {
+                // (By itself: it snaps to mate connectors.)
+                self.ui.insert_picked.clear();
                 self.start_placing(ids, cx);
             } else {
                 // The holes picked before are used up: nothing stays selected (live sc17-edge-preselect-insert,

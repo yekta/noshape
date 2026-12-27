@@ -2311,7 +2311,33 @@ impl AssemblyView {
         let desc = noshape_ops::assembly::insert_description(&studio_name, part.as_ref());
         // Configuration chosen in the Insert dialog (Onshape: set it before clicking the item).
         let config = self.ui.insert_config.get(&studio).cloned().unwrap_or_default();
-        self.edit_insert(&desc, cx, |a| noshape_ops::assembly::insert_part(a, studio, &studio_name, part, config))
+        // Live (hm1227-asm-insert-rows-again3 and -again4): further copies stand off from this dialog's earlier ones, once
+        // a click in the view has placed something only the dialog's first part's.
+        let (earlier, clicked) = (self.ui.insert_inserted.clone(), self.ui.insert_clicked);
+        let copies = move |source: &InstanceSource, a: &Assembly| {
+            let mut mine = earlier.iter().filter_map(|id| a.instance(*id)).map(|i| &i.source);
+            if clicked && mine.clone().next() != Some(source) {
+                return 0;
+            }
+            mine.by_ref().filter(|s| *s == source).count()
+        };
+        self.gather_picked(cx);
+        self.edit_insert(&desc, cx, |a| noshape_ops::assembly::insert_part_after(a, studio, &studio_name, part, config, copies))
+    }
+
+    /// Puts what is on the pointer back where it was inserted, before a further pick: all of it keeps its places to each
+    /// other (live hm1227-asm-insert-rows-again3).
+    pub(super) fn gather_picked(&mut self, cx: &mut Context<Self>) {
+        if !self.insert_open || self.placing.is_none() || self.ui.insert_picked.is_empty() {
+            return;
+        }
+        let mut solved = self.result.solved.clone();
+        for (id, pl) in &mut solved.placements {
+            if let Some((_, place)) = self.ui.insert_picked.iter().find(|(i, _)| i == id) {
+                *pl = *place;
+            }
+        }
+        self.apply_solved(solved, cx);
     }
 
     /// Start placing freshly inserted instances: they follow the cursor until a click.
@@ -2321,6 +2347,11 @@ impl AssemblyView {
         }
         if self.insert_open {
             self.ui.insert_inserted.extend(ids.iter().copied());
+            let places: Vec<_> = self.assembly(cx).map(|a| ids.iter().filter_map(|id| a.instance(*id)).map(|i| (i.id, i.placement)).collect()).unwrap_or_default();
+            self.ui.insert_picked.extend(places);
+            if let Some(a) = self.assembly(cx).cloned() {
+                self.ui.insert_picked.retain(|(id, _)| a.instance(*id).is_some());
+            }
         }
         // The first insert into an empty assembly stays at the origin
         // (origins aligned) and doesn't follow the cursor (live, help); it
@@ -2336,7 +2367,10 @@ impl AssemblyView {
             cx.notify();
             return;
         }
-        self.follow_pointer(ids, cx);
+        // Everything picked since the last click follows, the last picked's box centre under the pointer.
+        let all = if self.insert_open { self.ui.insert_picked.iter().map(|p| p.0).collect() } else { ids.clone() };
+        self.follow_pointer(all, cx);
+        self.ui.place_anchor = ids;
     }
 
     /// Instances following the cursor until a click; a paste places them under the pointer at once, into an empty
@@ -2349,6 +2383,7 @@ impl AssemblyView {
         // to that off a snap: live 2736's bolt.)
         let stored = |id: &InstanceId| self.assembly(cx).and_then(|a| a.instance(*id)).map(|i| i.placement);
         self.ui.place_rotations = ids.iter().filter_map(|id| self.result.solved.placement(*id).or_else(|| stored(id)).map(|p| (*id, p.rotation))).collect();
+        self.ui.place_anchor = ids.clone();
         self.placing = Some(ids);
         self.placing_point = None;
         self.ui.place_moved = false;
@@ -2393,6 +2428,7 @@ impl AssemblyView {
         if self.pick_replacement(InstanceSource::Sketch { studio, sketch, config: config.clone() }, name.clone(), cx) {
             return;
         }
+        self.gather_picked(cx);
         let id = self.edit_insert(&format!("Insert : {name}"), cx, |a| noshape_ops::assembly::insert_sketch(a, studio, sketch, &name, config));
         if let Some(id) = id {
             self.start_placing(vec![id], cx);
@@ -2413,6 +2449,7 @@ impl AssemblyView {
             let config = self.ui.insert_config.get(&s.tab).cloned().unwrap_or_default();
             let parts: Vec<_> = s.parts.into_iter().map(|(b, n, bb, _)| (b, n, bb)).collect();
             let desc = noshape_ops::assembly::insert_description(&s.name, parts.last());
+            self.gather_picked(cx);
             let ids = self.edit_insert(&desc, cx, |a| noshape_ops::assembly::insert_studio_parts(a, s.tab, &s.name, parts, config));
             self.start_placing(ids.unwrap_or_default(), cx);
         }
@@ -2424,6 +2461,7 @@ impl AssemblyView {
             return;
         }
         let config = self.ui.insert_config.get(&tab).cloned().unwrap_or_default();
+        self.gather_picked(cx);
         let id = self.edit_insert(&format!("Insert : {name}"), cx, |a| {
             let id = InstanceId(a.next_id());
             let n = a.next_instance_name(&name);
@@ -2482,13 +2520,7 @@ impl AssemblyView {
         self.ui.place_snap = None;
         let Some(p) = self.cursor_world_point(cx) else { return false };
         self.placing_point = Some(p);
-        let mut bb: Option<(DVec3, DVec3)> = None;
-        for id in &ids {
-            if let Some((a, b)) = self.result.instance_bounds(*id) {
-                bb = Some(bb.map(|(x, y)| (x.min(a), y.max(b))).unwrap_or((a, b)));
-            }
-        }
-        let Some((lo, hi)) = bb else { return false };
+        let Some((lo, hi)) = self.anchor_bounds() else { return false };
         let delta = p - self.std_mating_point(&ids, cx).unwrap_or((lo + hi) * 0.5);
         let unturn = ids.iter().any(|id| self.ui.place_rotations.iter().any(|(i, r)| i == id && self.result.solved.placement(*id).is_some_and(|p| p.rotation != *r)));
         if delta.length() < 1e-12 && !unturn {
@@ -2514,15 +2546,15 @@ impl AssemblyView {
         true
     }
 
+    /// The box around the instances whose centre follows the pointer.
+    fn anchor_bounds(&self) -> Option<(DVec3, DVec3)> {
+        let boxes = self.ui.place_anchor.iter().filter_map(|id| self.result.instance_bounds(*id));
+        boxes.reduce(|(lo, hi), (a, b)| (lo.min(a), hi.max(b)))
+    }
+
     /// [`update_placing`](Self::update_placing) after turning the instances back: their anchor to `p`.
     fn update_placing_after_unturn(&mut self, ids: &[InstanceId], p: DVec3, cx: &mut Context<Self>) -> bool {
-        let mut bb: Option<(DVec3, DVec3)> = None;
-        for id in ids {
-            if let Some((a, b)) = self.result.instance_bounds(*id) {
-                bb = Some(bb.map(|(x, y)| (x.min(a), y.max(b))).unwrap_or((a, b)));
-            }
-        }
-        let Some((lo, hi)) = bb else { return true };
+        let Some((lo, hi)) = self.anchor_bounds() else { return true };
         let delta = p - self.std_mating_point(ids, cx).unwrap_or((lo + hi) * 0.5);
         let mut solved = self.result.solved.clone();
         for (id, pl) in &mut solved.placements {
@@ -2556,6 +2588,8 @@ impl AssemblyView {
         let Some(ids) = self.placing.take() else { return };
         self.placing_point = None;
         self.message = None;
+        self.ui.insert_picked.clear();
+        self.ui.insert_clicked |= commit;
         if commit {
             let name = self.assembly(cx).and_then(|a| a.instance(ids[0]).map(|i| i.name.clone())).unwrap_or_default();
             match self.ui.place_snap.take() {

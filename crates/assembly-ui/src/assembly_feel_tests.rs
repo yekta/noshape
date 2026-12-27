@@ -2695,6 +2695,118 @@ fn a_studio_inserted_again_is_dropped_as_one(cx: &mut TestAppContext) {
     }
 }
 
+/// Escape with two rows' parts on the pointer (live, 12-27): only the last row's part goes, the other leaves the pointer
+/// and stays where it was inserted, the dialog open and nothing selected; the next Escape takes everything back.
+#[gpui::test]
+fn escape_drops_only_the_last_row_picked(cx: &mut TestAppContext) {
+    let path = document(cx, "insert-rows-escape", |ctx| {
+        call(ctx, "assembly_insert", json!({ "source": "Part Studio 1", "part": "Part 2" }));
+    });
+    let (window, view) = open_from_top(cx, &path, 1);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.toggle_insert(w, cx))).unwrap();
+    wait_until(cx, window, &view, |v, _| v.catalog.studios.iter().any(|s| s.name == "Part Studio 1" && s.parts.len() == 2));
+    let pick = |cx: &mut TestAppContext, part: usize| {
+        cx.update(|cx| view.update(cx, |v, cx| {
+            let s = v.catalog.studios.iter().find(|s| s.name == "Part Studio 1").unwrap().clone();
+            v.insert_and_place(s.tab, Some(s.parts[part].clone()), cx);
+            *v.ui.insert_inserted.last().unwrap()
+        }))
+    };
+    let first = pick(cx, 0);
+    wait_until(cx, window, &view, |v, _| v.result.instance_bounds(first).is_some());
+    move_to(cx, window, &view, DVec2::new(150.0, 100.0));
+    wait_until(cx, window, &view, |v, _| v.result.solved.placement(first).is_some_and(|p| DVec3::from(p.translation).length() > 1e-3));
+    assert!(cx.update(|cx| DVec3::from(view.read(cx).result.solved.placement(first).unwrap().translation).length()) > 1e-3, "on the pointer");
+    let last = pick(cx, 1);
+    let escape = |cx: &mut TestAppContext| cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.on_cancel(&crate::actions::Cancel, w, cx))).unwrap();
+    escape(cx);
+    settle(cx, window, &view);
+    cx.update(|cx| {
+        let v = view.read(cx);
+        let a = v.assembly(cx).unwrap();
+        assert!(a.instance(last).is_none() && a.instance(first).is_some(), "only the last row's part is gone");
+        assert!(DVec3::from(a.instance(first).unwrap().placement.translation).length() < 1e-9, "the first is where its row inserted it");
+        assert!(v.insert_open && v.placing.is_none() && v.selected.is_empty(), "the dialog open, nothing on the pointer or selected");
+        assert_eq!(v.inserted_count(cx), 1);
+    });
+    escape(cx);
+    settle(cx, window, &view);
+    cx.update(|cx| {
+        let v = view.read(cx);
+        assert!(!v.insert_open && v.assembly(cx).unwrap().instances.len() == 1, "the next Escape takes everything back");
+        assert_eq!(v.ui.cancelled.as_ref().map(|c| c.message), Some("Assembly insertion has been cancelled."));
+    });
+}
+
+/// Parts picked row by row in the Insert dialog (live hm1227-asm-insert-rows-again3 and -again4): all picked since the last
+/// click follow the pointer, the last one's box centre on it, the others in their places to it. A pair picked again: the
+/// part picked first in the dialog stands off by an eighth of its box for each earlier copy, the other never. ✓ without a
+/// click leaves each copy its eighths off its Part Studio place, and a new dialog counts from the start.
+#[gpui::test]
+fn parts_picked_row_by_row_are_dropped_together(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    let path = document(cx, "insert-rows-again", |ctx| {
+        call(ctx, "assembly_insert", json!({ "source": "Part Studio 1", "part": "Part 2" }));
+    });
+    let (window, view) = open_from_top(cx, &path, 1);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.toggle_insert(w, cx))).unwrap();
+    let studio_read = |cx: &mut TestAppContext| wait_until(cx, window, &view, |v, _| v.catalog.studios.iter().any(|s| s.name == "Part Studio 1" && s.parts.len() == 2));
+    studio_read(cx);
+    let pick = |cx: &mut TestAppContext, part: usize| {
+        cx.update(|cx| view.update(cx, |v, cx| {
+            let s = v.catalog.studios.iter().find(|s| s.name == "Part Studio 1").unwrap().clone();
+            v.insert_and_place(s.tab, Some(s.parts[part].clone()), cx);
+            *v.ui.insert_inserted.last().unwrap()
+        }))
+    };
+    let eighth = |cx: &mut TestAppContext, part: usize| cx.update(|cx| {
+        let v = view.read(cx);
+        let (lo, hi) = v.catalog.studios.iter().find(|s| s.name == "Part Studio 1").unwrap().parts[part].2.unwrap();
+        (hi - lo) / 8.0
+    });
+    let place = |cx: &mut TestAppContext, id: InstanceId| cx.update(|cx| DVec3::from(view.read(cx).result.solved.placement(id).unwrap().translation));
+    let shifts = [eighth(cx, 0), eighth(cx, 1)];
+    let drop_at = |cx: &mut TestAppContext, ids: &[InstanceId], at: DVec2| {
+        wait_until(cx, window, &view, |v, _| ids.iter().all(|id| v.result.instance_bounds(*id).is_some()));
+        let last = *ids.last().unwrap();
+        let centre = move |v: &AssemblyView, cx: &gpui_kit::App| v.result.instance_bounds(last).and_then(|(lo, hi)| v.viewport.read(cx).project((lo + hi) * 0.5));
+        move_to(cx, window, &view, at);
+        wait_until(cx, window, &view, |v, cx| centre(v, cx).is_some_and(|c| (c - at).length() < 1.0));
+        assert!(cx.update(|cx| centre(view.read(cx), cx).is_some_and(|c| (c - at).length() < 1.0)), "the last picked's centre at the pointer");
+        let w = at_window(cx, &view, at);
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(w, Modifiers::default());
+        wait_until(cx, window, &view, |v, _| v.placing.is_none());
+        settle(cx, window, &view);
+    };
+    // Part 1 first; the pair again the same way round, then the other way round.
+    for (copy, (order, at)) in [([0, 1], DVec2::new(150.0, 100.0)), ([0, 1], DVec2::new(110.0, 180.0)), ([1, 0], DVec2::new(220.0, 140.0))].into_iter().enumerate() {
+        // The first already hangs on the pointer, away from its place, when the second is picked.
+        let first = pick(cx, order[0]);
+        wait_until(cx, window, &view, |v, _| v.result.instance_bounds(first).is_some());
+        let before = place(cx, first);
+        move_to(cx, window, &view, at + DVec2::new(40.0, 30.0));
+        wait_until(cx, window, &view, |v, _| v.result.solved.placement(first).is_some_and(|p| (DVec3::from(p.translation) - before).length() > 1e-3));
+        assert!((place(cx, first) - before).length() > 1e-3, "pair {copy}: the first follows the pointer");
+        let ids = [first, pick(cx, order[1])];
+        drop_at(cx, &ids, at);
+        let of = |p: usize| ids[order.iter().position(|o| *o == p).unwrap()];
+        let apart = place(cx, of(0)) - place(cx, of(1));
+        assert!((apart - shifts[0] * copy as f64).length() < 1e-9, "pair {copy}: Part 1 off by {apart:?}, an eighth of its box is {:?}", shifts[0]);
+        assert!(place(cx, of(1)).length() > 1e-3, "pair {copy}: at the pointer");
+    }
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.close_insert(w, cx))).unwrap();
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.toggle_insert(w, cx))).unwrap();
+    studio_read(cx);
+    let ids = [1, 1, 0, 1].map(|p| pick(cx, p));
+    wait_until(cx, window, &view, |v, _| ids.iter().all(|id| v.result.instance_bounds(*id).is_some()));
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.close_insert(w, cx))).unwrap();
+    settle(cx, window, &view);
+    for (id, wanted) in ids.into_iter().zip([DVec3::ZERO, shifts[1], DVec3::ZERO, shifts[1] * 2.0]) {
+        let at = place(cx, id);
+        assert!((at - wanted).length() < 1e-9, "✓ without a click: {at:?}, wanted {wanted:?}");
+    }
+}
+
 /// Interaction-feel "Short press": a press and release on a free part without moving is a click; it takes the face
 /// under the pointer, and the triad stands at the click point; a drag of the triad's centre ball moves the triad, not
 /// the part.

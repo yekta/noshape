@@ -54,6 +54,11 @@ pub fn insert_description(studio_name: &str, part: Option<&CatalogPart>) -> Stri
 /// `config`. Later instances of the same item are offset along X so they
 /// don't overlap.
 pub fn insert_part(a: &mut Assembly, studio: TabId, studio_name: &str, part: Option<CatalogPart>, config: ConfigValues) -> InstanceId {
+    insert_part_after(a, studio, studio_name, part, config, |source, a| a.instances.iter().filter(|i| i.source == *source).count())
+}
+
+/// [`insert_part`] with `copies` earlier ones of the item to stand off from: the Insert dialog's own.
+pub fn insert_part_after(a: &mut Assembly, studio: TabId, studio_name: &str, part: Option<CatalogPart>, config: ConfigValues, copies: impl FnOnce(&InstanceSource, &Assembly) -> usize) -> InstanceId {
     let id = InstanceId(a.next_id());
     let (source, base, size) = match part {
         Some((b, n, bb)) => (InstanceSource::Part { studio, body: b, config }, n, bb.map(|(lo, hi)| hi - lo)),
@@ -62,7 +67,7 @@ pub fn insert_part(a: &mut Assembly, studio: TabId, studio_name: &str, part: Opt
     // Live (qa5 pass 7, A18): the same part again starts at +1/8 of its
     // bounding box per earlier instance (a 40 x 20 x 10 block: 5, 2.5,
     // 1.25 mm); a different part at the origin.
-    let same = a.instances.iter().filter(|i| i.source == source).count() as f64;
+    let same = copies(&source, a) as f64;
     let step = size.map(|d| d / 8.0).unwrap_or(glam::DVec3::new(0.05 / 8.0, 0.0, 0.0));
     let placement = Placement { translation: (step * same).into(), rotation: [0.0, 0.0, 0.0, 1.0] };
     let name = a.next_instance_name(&base);

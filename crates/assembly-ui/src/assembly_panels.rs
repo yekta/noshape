@@ -6333,6 +6333,7 @@ impl AssemblyView {
                     return;
                 }
                 let items: Vec<(Option<BodyId>, String)> = if rigid { vec![(None, studio_name.clone())] } else { parts.into_iter().filter(|(b, _)| only.as_ref().is_none_or(|o| o == b)).map(|(b, n)| (Some(b), n)).collect() };
+                this.gather_picked(cx);
                 let ids = this.edit_insert(&format!("Insert : {studio_name} (other document)"), cx, |a| {
                     let mut ids = Vec::new();
                     for (body, name) in items {
@@ -6358,6 +6359,7 @@ impl AssemblyView {
         if self.pick_replacement(InstanceSource::External { key: key.clone(), body: None, config: ConfigValues::default() }, name.clone(), cx) {
             return;
         }
+        self.gather_picked(cx);
         let id = self.edit_insert(&format!("Insert : {name} (other document)"), cx, |a| {
             let id = InstanceId(a.next_id());
             let n = a.next_instance_name(&name);
