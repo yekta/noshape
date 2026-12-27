@@ -7689,7 +7689,8 @@ impl AssemblyView {
                 .into_any_element(),
             );
         }
-        if let Some(toasts) = crate::toasts::column(top) {
+        let prompt = self.interference_bubble(cx);
+        if let Some(toasts) = crate::toasts::column_with_prompt(top, prompt) {
             out.push(
                 div()
                     .absolute()

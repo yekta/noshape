@@ -399,7 +399,7 @@ impl PartStudioView {
         // The canceled-sketch toast's Restore link is part of its text in live.
         let message = message.map(|m| if self.canceled_edit.as_ref().is_some_and(|c| c.3 == m) { format!("{m} Restore") } else { crate::doc_model::notice_text(&self.doc, m, cx) });
         // (Live reads the Sketch dialog's prompt before a notice: "Select a sketch plane / Sketch 1 has been canceled. Restore".)
-        let prompt = self.sketch_plane_prompt().then(|| super::NO_SKETCH_PLANE_BUBBLE.to_string());
+        let prompt = self.sketch_plane_prompt().then(|| super::NO_SKETCH_PLANE_BUBBLE.to_string()).or_else(|| self.interference_message().map(|(_, m)| m.to_string()));
         let message = Some(prompt.into_iter().chain(message).collect::<Vec<_>>().join(" / ")).filter(|m| !m.is_empty());
         // The parts list's heading, as drawn (render_parts_list).
         let parts_heading = format!("Parts ({})", self.display.bodies.iter().filter(|b| super::part_section(b) == "parts").count());

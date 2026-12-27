@@ -917,6 +917,38 @@ fn only_interference_detection_hides_the_summary(cx: &mut TestAppContext) {
     }
 }
 
+/// Interference detection names a pair it couldn't compute and doesn't read "No interferences" then
+/// (INTERFERENCE-ERROR-SAYS-NONE).
+#[gpui::test]
+fn interference_detection_names_a_pair_it_cant_compute(cx: &mut TestAppContext) {
+    use crate::part_studio::analysis_tools::ToolKind;
+    let b = Bench::open(cx, "interference-failed", 1.0);
+    cx.update_window(b.window, |_, w, cx| b.view.update(cx, |v, cx| v.toggle_analysis_tool(ToolKind::Interference, w, cx))).unwrap();
+    wait_until(cx, b.window, |cx| !b.view.read(cx).ui_busy());
+    let found = |cx: &mut TestAppContext| {
+        draw(cx, b.window);
+        cx.update(|cx| b.view.read(cx).analysis_panel_state(cx).expect("the dialog")["fields"][1]["items"].clone())
+    };
+    assert_eq!(found(cx), serde_json::json!(["No interferences"]));
+    b.view.update(cx, |v, cx| {
+        let mut result = v.ui.analysis_tool.as_ref().unwrap().result.clone().unwrap_or_default();
+        let failed = noshape_model::interference::NotComputed { a: 0, b: 1, reason: "no common".into() };
+        result.not_computed = vec![(failed, "Part 1".into(), "Part 2".into())];
+        result.interference_message = noshape_ops::assembly::interference_message(3, 1);
+        v.ui.analysis_tool.as_mut().unwrap().result = Some(result);
+        cx.notify();
+    });
+    assert_eq!(found(cx), serde_json::json!(["Part 1 and Part 2: couldn't be computed"]));
+    let bubble = |cx: &mut TestAppContext| {
+        draw(cx, b.window);
+        let shown = gpui_kit::VisualTestContext::from_window(b.window, cx).debug_bounds("toast-prompt").is_some();
+        (shown, cx.update_window(b.window, |_, w, cx| b.view.read(cx).ui_state(w, cx)["message"].clone()).unwrap())
+    };
+    assert_eq!(bubble(cx), (true, serde_json::json!("Some interferences may be missing. Try again with a subset of instances.")));
+    cx.update_window(b.window, |_, w, cx| b.view.update(cx, |v, cx| v.toggle_analysis_tool(ToolKind::Interference, w, cx))).unwrap();
+    assert_eq!(bubble(cx), (false, serde_json::Value::Null), "the bubble goes with its dialog");
+}
+
 /// qa ANALYSIS-READOUT-HIDDEN, live edge-menu-curve-analysis step 2: an edge's Curve/surface analysis from its context
 /// menu keeps the edge selected and its "Length" readout under the panel.
 #[gpui::test]
