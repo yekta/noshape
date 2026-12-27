@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-27 21:49)
+# QA handoff (agent qa; current state only, updated 2026-12-27 22:20)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,15 +7,14 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (2026-12-27 21:49 UTC)
+## RESUME HERE (2026-12-27 22:20 UTC)
 
 **HOLD on v0.4.119 (4a5f765cbc), in TICKETS' newest blockers section; nothing is published or tagged. The next release is the 05:00 one** with core's fix, or without
-9d29cdd10a + 612f0a23db and the fillets built on them if no tested fix by 03:30 (lead). Taking both out of 4a5f765cbc gives no conflicts (/root/qa-scratch/revtry.4oPY/t, nothing
-committed: `git worktree remove --force` that path when done).
+9d29cdd10a + 612f0a23db and the fillets built on them if no tested fix by 03:30 (lead). Taking both out of 4a5f765cbc gives no conflicts (tried 12-27).
 1. **Cause found and rebuilt plain** (TICKETS FILLET-TRIM-SLOW): a round on a closed concave run whose sharp rims lie within two radii. vibe2 ~/keep/qa/groove-column.noshape;
    `python3 ~/keep/qa/ud119/ring.py <cli> <out> 0 <depth>`. core has it; its fix is origin/parked/core-foot-cheap, building on vibe2, due by 23:30, then bool checks it.
 2. **When a CLI with the fix exists, run on vibe2:** `~/bin/slot ~/keep/qa/fillet-private.sh <cli>` (dock, AppleWatchDock, column; PASS needed; also in docs/TESTS.md for every fillet
-   land; it FAILs the slow build; its trial on 5501f686, which must PASS, was running at 21:23: output in the harness task b8xamqe58, or run it again), then vp.sh's two documents
+   land; it FAILs the slow build; its trial on 5501f686, which must PASS, waits in the slot: unit qa-fpt, ~/keep/qa/ud119/fpt.log), then vp.sh's two documents
    with that CLI against v0.4.118, the tests of the two commits, and shapes.py against 5aeafcf4. Bar: each feature within 20 % or 0.1 s of v0.4.118, bodies as v0.4.119's or
    better. c2-valve-config's exception ends with the fix if it is the same cause. Take HOLD out of TICKETS only when it passes.
 3. **Private timing of v0.4.119's engine is settled** (lead 21:46; not going out): only dock and AppleWatchDock 403 and 405 are over the limit; shell_after_fillets' failing Shell +10 % is under it.
@@ -30,6 +29,18 @@ committed: `git worktree remove --force` that path when done).
 6. Nothing left to file: a toolbar button unlit under its right-click menu is as live (live/part-studio/331z-toolbar-rmb-zoom3x.png); the 18 px menu is the wrapped row.
 7. **Install and update check:** qa-rel0119 is stopped. For the next release, once its tag is pushed: `systemd-run -q --unit qa-relnext -E HOME=/root -E PATH=$PATH /bin/bash
    /root/qa-scratch/bin/relnext.sh <version> <full sha>` (films from 0.4.117, 0.4.118 and fresh, 3 OSes; CLI to vibe2; ends RELNEXT-DONE). Not mac-smoke.sh.
+
+**Tonight by the clock (UTC; the sha times are what qa needs, not promises):**
+- vibe2's slot (lead 22:1x): bool's gate for core's fix first, as soon as it exists, then vp.sh, fillet-private.sh, ud2.sh. These three are queued since 21:13-21:29.
+- When core's fix build is confirmed: item 2 below on it. No tested fix by 03:30: 9d29cdd10a + 612f0a23db and the fillets built on them come out (lead).
+- By about 02:00 the candidate's sha, so that the private timing (two tickets of 40 min at most, the build and the queue) is with the lead by 04:00.
+- 03:45 check and 04:50 verdict by their timers. After the tag: relnext.sh. Verdict page: /root/qa-scratch/compat/verdict-0500-draft.md, every line NOT MEASURED until run.
+- **Main holds 62 changes the held 4a5f765cbc lacks** (compat/new0500.txt), and on0500.ord missed most of their recordings. compat/on0500b.ord has them (266 takes; 14
+  long ones left out, on0500b.long: play tie-block and asm-bomclose if there is time). They play ahead on spark on main bcc8848ab1, behind design's pictures: local unit
+  qa-pre0500b -> compat/pre0500b.log, suites/main1224/bcc8848a-pre0500b.txt, /tmp/lead/qa-alerts. On the candidate only what a later change touches is played again.
+- skasm's ac557433ae changes the side Distance 1 is measured on for chamfers saved before V2211: read the shapes of old documents with one, not only their statuses.
+- Disk here 82 % (22:20): the trial worktree, ins119/src, tmp-v2t-rel119y and 25 old suite folders are deleted. noshape-wt/qa-bisect stays: maincli.sh and app-v2.sh build the
+  candidate from it.
 
 **Plan for the 05:00 candidate (12-28).** Statuses, shapes and timing against v0.4.118 (the last release, bin/lastrel.sh finds it); recordings against main4a5f765c, whose
 differences from v0.4.118 are all judged. First of all item 2 above on the candidate's CLI.
