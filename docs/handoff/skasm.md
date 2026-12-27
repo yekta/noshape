@@ -2,7 +2,20 @@
 
 Updated 2026-12-27 19:59 UTC. Read docs/DECISIONS.md first; history (all states until 12-26 16:44) is in docs/handoff/archive/skasm.md.
 
-## Newest (12-27 19:59, wins over what stands below)
+## Newest (12-27 20:14, wins over what stands below)
+- **Piece names: QUEUED, waiting in vibe2 ~/land/pending** (1a35da94e6, no failure so far); needs no Mac ticket.
+- **ymini, ticket 1798401145.42439 (skasm-uia) is midpoint and arcs**, put first by the lead: at its start it checks its files' sums, tries the
+  four SKV variants on sk28 (logs skasm-keep/uia/v-a.log to v-d.log, "VARIANT x rc", "CHOSEN x" in /root/tmp/skasm/uia/uia.txt), then plays
+  the sketch, scene and whole UI tests with the chosen one. It holds 937c17ee15 too. Next: write the chosen variant into sketch_mode.rs,
+  take SKV, SKTRACE and the trace out, commit into 979675ae28 (fixup), rebase onto the piece names, solver tests + UI pair + player + clippy.
+- **ymini2, skasm-sa6** still plays the 3,709 takes (tree without the Length fix, the variants and 937c17ee15).
+- **New commit 937c17ee15 on agent/skasm-all2:** a constraint's tile is hit up to 24 px right of its left edge (live2 hm1227-sk-dimtile s96: a
+  dimension's click there places nothing; te150-trim-middle: off at 25); test `..._glyph_margin..` in sketch_glyph_feel_tests.rs, NOT RUN YET.
+  Play hm1227-sk-dimtile t1, t2 in the app afterwards (s96 was the first difference, 59 of 127 states).
+- Spark's judn is DONE: the last takes hit the 540 s limit without a result (hm1218-vperp--t2, -vperp2 t1 and t2, hm1224-edgecoin t1 and t2: 307
+  to 857 steps; cut them or give them longer); sk550-trim-b-top s37 as explained.
+
+## Before that (12-27 19:59)
 Everything for 05:00 is in the land queue by 22:00. Midpoint and arcs only if all is green, otherwise the next release.
 - **Piece names (SPLIT-PIECE-NAME-COLOUR): QUEUED 19:54 as 1a35da94e6** from worktree skasm-next (agent/skasm-look-l), job
   1798401259702576595-skasm-next-1a35da94 in vibe2 ~/land/pending, behind two batches being checked. No other run needed. After landing:
