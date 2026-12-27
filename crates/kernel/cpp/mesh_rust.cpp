@@ -391,10 +391,14 @@ int rust_mesh_faces(const ShapeIMap& faces, const ShapeIMap& edges, const ShapeI
   // BRepMesh's InParallel under the same lock).
   sub = std::make_unique<KernelTimer>("mesh.rust.in.edges");
   const int ne = edges.Extent();
-  in.edges.assign(2 * (size_t)ne, 0);
+  in.edges.assign(3 * (size_t)ne, 0);
+  // (The third number of each: the first edge of its shape, a pattern's copies' own.)
+  std::unordered_map<const void*, uint32_t> firsts;
+  for (int i = 1; i <= ne; ++i)
+    in.edges[3 * (size_t)(i - 1) + 2] = firsts.try_emplace(edges(i).TShape().get(), (uint32_t)(i - 1)).first->second;
   in.curves.assign(13 * (size_t)ne, 0.0);
   in_chunks(ne, parallel, [&](int i) {
-    uint32_t*         ev = &in.edges[2 * (size_t)(i - 1)];
+    uint32_t*         ev = &in.edges[3 * (size_t)(i - 1)];
     double*           cv = &in.curves[13 * (size_t)(i - 1)];
     const TopoDS_Edge e  = TopoDS::Edge(edges(i).Oriented(TopAbs_FORWARD));
     TopoDS_Vertex     v1, v2;

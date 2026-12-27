@@ -69,9 +69,11 @@ fn mesh_into(vertices: &[f64], edges: &[u32], curves: &[f64], surfaces: &[f64], 
     let t = std::time::Instant::now();
     let input = &MeshIn { vertices, edges, curves, surfaces, face_loops, loop_uses, uses, linear, angular };
     let vertices: Vec<DVec3> = input.vertices.as_chunks::<3>().0.iter().map(|c| DVec3::new(c[0], c[1], c[2])).collect();
-    let ne = input.edges.len() / 2;
+    // (Each edge's vertices and the first edge of its shape.)
+    let ends = input.edges.as_chunks::<3>().0;
+    let ne = ends.len();
     let nf = input.face_loops.len().saturating_sub(1);
-    if input.curves.len() != 13 * ne || input.surfaces.len() != 13 * nf || input.edges.iter().any(|&v| v as usize >= vertices.len()) {
+    if input.curves.len() != 13 * ne || input.surfaces.len() != 13 * nf || ends.iter().any(|e| e[0].max(e[1]) as usize >= vertices.len()) {
         return false;
     }
     // B-spline curves and surfaces (kind 5, at c[1] in `nurbs`), each parsed once.
@@ -109,7 +111,7 @@ fn mesh_into(vertices: &[f64], edges: &[u32], curves: &[f64], surfaces: &[f64], 
                 }
                 _ => None,
             };
-            MeshEdge { curve, v: [input.edges[2 * i], input.edges[2 * i + 1]], t0: c[11], t1: c[12] }
+            MeshEdge { curve, v: [ends[i][0], ends[i][1]], t0: c[11], t1: c[12] }
         })
         .collect();
     // Each use's curve on its face (a B-spline face's; at `pcurves`' place in `nurbs`, negative: none).
@@ -152,7 +154,9 @@ fn mesh_into(vertices: &[f64], edges: &[u32], curves: &[f64], surfaces: &[f64], 
     // Its steps in the kernel's profile (NOSHAPE_KERNEL_PROFILE).
     let note = |name: &str, d: std::time::Duration| crate::ffi::ffi::kernel_profile_note(name, d.as_secs_f64() * 1e3);
     note("mesh.rust.mesh.in", t.elapsed());
-    let m = mesh_body_with(&vertices, &edges, &faces, Deflection { linear: input.linear, angular: input.angular }, MeshNurbs { curves: &nurbs_curves, surfaces: &nurbs_surfaces, face_pcurves: &face_pcurves });
+    let copies: Vec<u32> = ends.iter().map(|e| e[2]).collect();
+    let nurbs = MeshNurbs { curves: &nurbs_curves, surfaces: &nurbs_surfaces, face_pcurves: &face_pcurves, copies: &copies };
+    let m = mesh_body_with(&vertices, &edges, &faces, Deflection { linear: input.linear, angular: input.angular }, nurbs);
     note("mesh.rust.mesh.edges", m.took[0]);
     note("mesh.rust.mesh.faces", m.took[1]);
     let t = std::time::Instant::now();

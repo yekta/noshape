@@ -82,7 +82,7 @@ copy; the small `.fs` cases are synthetic and may be typed into live). "main" = 
 - [ ] P2 **GOGGLES-MODEL-SPEED (core)** (reported, busy Mac) the 176-feature model: first query after document_open 3 to 7 minutes, a Feature Studio commit 2.5 to 7, one
   evDistance of two big spline faces (390 x 256 poles) minutes. Profile it: the five slowest features and evDistance first; a commit may only recompute features
   whose source changed.
-- [ ] P1 **MESH-BLACK-BIG-FACE (look; a change in crates/brep passes bool's gate)** Large trimmed B-spline faces drawn black or partly
+- [x] P1 **MESH-BLACK-BIG-FACE (look 12-27: our mesher gave these faces up and BRepMesh drew them black; it now meshes all 10 faces of each at every quality, closed, each face's area within the quality's error)** Large trimmed B-spline faces drawn black or partly
   missing at some tessellation qualities (reported near-black pixels: plt_notongue, 10 faces, medium 335743, very_fine 52739, others 22-66;
   plt_base very_fine, plt_full coarse). Not yet seen by us on main (fine is right there). First: own mesher or BRepMesh (NOSHAPE_MESH_RUST=0).
 - [ ] P1 **FS-SPLIT-ATTRIBUTE-ONE-PIECE (skasm; live2 captures first)** setAttribute by name on a body, then opSplitPart: the attribute is on
@@ -111,10 +111,10 @@ copy; the small `.fs` cases are synthetic and may be typed into live). "main" = 
 - [x] P2 **OP-APPEARANCE-NEEDS-COLOR (psui)** part_set_appearance refuses `tessellation` or `transparency` without `color`, and leaving out
   transparency or tessellation sets it back to its default: what isn't given stays as it is. (fixed psui, landed 2322460b78, with an e2e test)
 - [x] P3 **CLI-UNKNOWN-COMMAND-OPENS-APP (psui)** (reported) `noshape update --help` opens the app instead of naming the unknown command. (fixed psui, landed 691c027e: an unknown command is named and the program ends; a file by its path still opens; cli and launcher tests)
-- [ ] P1 **STL-OPEN-BIG-FACE (look, with MESH-BLACK-BIG-FACE)** b6v1.noshape (goggles-1227/bug7), Part 1: 146 faces, 129119.66 mm³, its STL
+- [x] P1 **STL-OPEN-BIG-FACE (look 12-27, with MESH-BLACK-BIG-FACE: 0 open edges at Fine, Medium and Coarse; an export that still has gaps says which part)** b6v1.noshape (goggles-1227/bug7), Part 1: 146 faces, 129119.66 mm³, its STL
   at Fine has 857 open edges and nothing says so; Coarse 66. Part 2 (59 faces, not in the join) 6 at Fine, 0 at Coarse. The same with
   NOSHAPE_MESH_RUST=0 and 1 (lead, ef43fad10b), so it is most likely a face our mesher leaves to BRepMesh. jn.py counts them (70 s a file).
-- [ ] P1 **MESH-FILLET-PINCH (look, with STL-OPEN-BIG-FACE)** goggles-1227/native/mesh_pinch_fillet.noshape: the mesh collapses where two
+- [x] P1 **MESH-FILLET-PINCH (look 12-27, with STL-OPEN-BIG-FACE: the narrow end's edges take finer steps and triangles are laid along the bend; the face there within 1.2 % at medium)** goggles-1227/native/mesh_pinch_fillet.noshape: the mesh collapses where two
   fillet faces meet (x 11, y -63.5, z 12.7), in the STL too (reported 0.47 mm off, the exact part right: 4.0 mm either side); high quality
   leaves a dark streak. display_mesh_fillet.noshape: bright and dark diamonds along a variable fillet (9.5 to 4 mm), high quality too.
 - [ ] P2 **SHELL-FILLETED-SCULPT (bool)** native/shell_after_fillets.noshape, last feature: Shell inwards by 2 or 1.5 mm says "Could not shell

@@ -175,7 +175,7 @@ pub fn tessellate_closed(shape: &Shape, linear_deflection: f64, angular_deflecti
 }
 
 /// An export mesh at Onshape's facet tolerances (the STL presets, live 2319: deflections under a micrometre in a file
-/// in metres): as [`tessellate_closed`], by BRepMesh alone on a copy 1000× up (OCCT's precision and the shape's own
+/// in metres): as [`tessellate_closed`], by BRepMesh on a copy 1000× up (OCCT's precision and the shape's own
 /// tolerances sit at 1e-7 m), then back to size. `min_size`: the shortest edge segment (an STL's Minimum facet width).
 pub fn tessellate_export(shape: &Shape, linear_deflection: f64, angular_deflection: f64, min_size: f64) -> Result<Tessellation> {
     const UP: f64 = 1000.0;
@@ -185,6 +185,14 @@ pub fn tessellate_export(shape: &Shape, linear_deflection: f64, angular_deflecti
     crate::mesh_repair::drop_cancelling_pairs(&mut t);
     crate::mesh_repair::repair_folded_faces(&big, &mut t);
     crate::mesh_repair::orient_by_neighbours(&mut t);
+    // BRepMesh leaves a face it can't triangulate out, or part of it (a closed B-spline wall, a slit narrower than its
+    // steps), or cuts a narrow one short (a fillet's end, a seventh of it): by the display's mesher then.
+    let ours = tessellate_closed(shape, linear_deflection, angular_deflection)?;
+    let (open, ours_open) = (crate::mesh_repair::open_sides(&t), crate::mesh_repair::open_sides(&ours));
+    let short = || ours.rust_faces == ours.faces.len() && ours_open == open && crate::mesh_repair::areas_differ(&t, UP * UP, &ours);
+    if ours_open < open || short() {
+        return Ok(ours);
+    }
     // (Divided in f64: the f32 a mesh at size would have, 20.0 → 0.02 exactly as written.)
     for p in t.positions.iter_mut().chain(t.edge_points.iter_mut()).chain(t.vertices.iter_mut()) {
         for c in p.iter_mut() {

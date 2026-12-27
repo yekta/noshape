@@ -13,6 +13,7 @@
 
 pub mod cdt;
 
+use crate::fxhash::{HashMap, HashSet};
 use crate::nurbs::{NurbsCurve, NurbsSurface};
 use crate::{Curve, Use};
 use glam::{DVec2, DVec3};
@@ -49,6 +50,9 @@ pub struct MeshNurbs<'a> {
     /// Per face, per loop, per use: its edge's curve on a B-spline face (in `curves`, (u, v, 0) at the edge's own
     /// parameters), where the kernel gave one.
     pub face_pcurves: &'a [Vec<Vec<Option<u32>>>],
+    /// Per edge the first of its copies (a pattern's: one face's mesh serves them all, so their steps are the same); empty:
+    /// each its own.
+    pub copies: &'a [u32],
 }
 
 /// An edge: its curve (`None`: one not meshed here) between vertices `v[0]` (at parameter `t0`) and `v[1]`
@@ -224,7 +228,8 @@ fn nurbs_edge_nodes(c: &NurbsCurve, a: DVec3, b: DVec3, t0: f64, t1: f64, defl: 
         let turn = px[1].angle_between(py[1]);
         let off = (pm[0] - 0.5 * (px[0] + py[0])).length();
         let skew = pm[1].angle_between(chord);
-        off <= lin && (turn.is_nan() || turn <= ang) && (skew.is_nan() || skew.min(std::f64::consts::PI - skew) <= 0.5 * ang)
+        // (A whole closed edge ends where it starts, its tangents alike: not one step.)
+        (pm[0] - px[0]).length() <= chord.length().max(1e-7) && off <= lin && (turn.is_nan() || turn <= ang) && (skew.is_nan() || skew.min(std::f64::consts::PI - skew) <= 0.5 * ang)
     };
     let mut params = vec![t0];
     let mut points = vec![a];
@@ -306,6 +311,8 @@ pub fn mesh_body(vertices: &[DVec3], edges: &[MeshEdge], faces: &[MeshFace], def
 
 /// [`mesh_body`] with the body's B-spline curves and surfaces.
 pub fn mesh_body_with(vertices: &[DVec3], edges: &[MeshEdge], faces: &[MeshFace], defl: Deflection, nurbs: MeshNurbs) -> BodyMesh {
+    let turned = with_loops_turned(edges, faces);
+    let faces = turned.as_deref().unwrap_or(faces);
     // A circle on a face declined here is split by BRepMesh for that face: the faces meshed here on it would
     // not share its nodes. Declined in turn, until none is left (before meshing, so none is meshed for
     // nothing; again after, for the faces that failed). Lines are split the same either way: only the other
@@ -316,7 +323,14 @@ pub fn mesh_body_with(vertices: &[DVec3], edges: &[MeshEdge], faces: &[MeshFace]
     }
     on_edge.sort_unstable();
     on_edge.dedup();
-    let on_edge: Vec<Vec<usize>> = on_edge.chunk_by(|a, b| a.0 == b.0).map(|c| c.iter().map(|&(_, i)| i).collect()).collect();
+    let mut on_edge: Vec<Vec<usize>> = on_edge.chunk_by(|a, b| a.0 == b.0).map(|c| c.iter().map(|&(_, i)| i).collect()).collect();
+    // (A vertex put where its curves end is so for every face at it, or for none.)
+    let moved = at_curves(vertices, edges, faces, defl, nurbs);
+    for &v in moved.iter().flat_map(|m| &m.moved) {
+        let at = |u: &Use| edges.get(u.edge as usize).is_some_and(|e| e.v.contains(&v));
+        on_edge.push((0..faces.len()).filter(|&i| faces[i].loops.iter().flatten().any(at)).collect());
+    }
+    let (vertices, edges) = moved.as_ref().map_or((vertices, edges), |m| (&m.vertices[..], &m.edges[..]));
     let settle = |ok: &mut [bool]| loop {
         let mut changed = false;
         for l in &on_edge {
@@ -379,6 +393,14 @@ pub fn mesh_body_with(vertices: &[DVec3], edges: &[MeshEdge], faces: &[MeshFace]
     for (e, n) in in_parallel(used.len(), run, |k| edge_nodes_with(vertices, &edges[used[k]], if seam(used[k]) { seam_defl } else { defl }, nurbs)) {
         out.edges[used[e]] = n;
     }
+    for (e, n) in moved.iter().flat_map(|m| &m.arcs) {
+        out.edges[*e] = Some(n.clone());
+    }
+    let (lo, hi) = out.edges.iter().flatten().flat_map(|n| &n.points).fold((DVec3::splat(f64::MAX), DVec3::splat(f64::MIN)), |(a, b), q| (a.min(*q), b.max(*q)));
+    let near = NEAR * (hi - lo).length();
+    for n in out.edges.iter_mut().flatten() {
+        thin(n, near);
+    }
     out.took[0] = t.elapsed();
     // A face on an edge not split here (a curve it doesn't take) is BRepMesh's: settled before any is meshed
     // for nothing.
@@ -393,8 +415,18 @@ pub fn mesh_body_with(vertices: &[DVec3], edges: &[MeshEdge], faces: &[MeshFace]
     // part's few tori and its plate's face round many holes can be most of the time, and started last they
     // kept the others' threads waiting. Cost by the boundary's nodes: a plane's triangulation ~1 µs a node,
     // a strip's ~0.15 µs a node of its rims (its longest use) by its sides (its shortest).
-    let edge_nodes = &out.edges;
-    let count = |u: &Use| edge_nodes.get(u.edge as usize).and_then(|n| n.as_ref()).map_or(0, |n| n.points.len());
+    let counts: Vec<usize> = out.edges.iter().map(|n| n.as_ref().map_or(0, |n| n.points.len())).collect();
+    let count = |u: &Use| counts.get(u.edge as usize).copied().unwrap_or(0);
+    let kept: Vec<std::sync::Mutex<Option<Steps>>> = faces.iter().map(|_| Default::default()).collect();
+    let mesh = |i: usize, nodes: &[Option<EdgeNodes>], last: bool| {
+        let taken = || kept[i].lock().unwrap_or_else(|e| e.into_inner());
+        let mut outline = Outline { last, steps: taken().take(), ..Default::default() };
+        let m = mesh_face(edges, &faces[i], nodes, defl, nurbs, nurbs.face_pcurves.get(i).map(|v| v.as_slice()), &mut outline);
+        let coarse = m.as_ref().map(|m| coarse_steps(edges, &faces[i], m, nodes, defl, nurbs)).unwrap_or_default();
+        *taken() = outline.steps.take().filter(|k| k.field.len() * faces.len() <= KEPT_CELLS);
+        (m, outline, coarse)
+    };
+    let mut crossed: Vec<Crossing> = Vec::new();
     let cost = |f: &MeshFace| -> f64 {
         let n = f.loops.iter().flatten().map(count);
         match f.surface {
@@ -405,26 +437,113 @@ pub fn mesh_body_with(vertices: &[DVec3], edges: &[MeshEdge], faces: &[MeshFace]
             }
         }
     };
+    // (A few cheap faces on this thread: starting the others takes longer.)
+    let at_once = |of: &[usize]| {
+        let long = of.iter().any(|&i| matches!(faces[i].surface, MeshSurface::Nurbs { .. })) || of.iter().map(|&i| cost(&faces[i])).sum::<f64>() > THREADS_FROM;
+        if long { 1 } else { of.len().max(1) }
+    };
     // B-spline faces after the others (settled): a part's thread or text, many times the rest, isn't meshed
-    // for nothing when a face beside it declines.
+    // for nothing when a face beside it declines. First the narrow planar ones, whose edges may take finer steps: the
+    // large faces beside them are meshed once.
+    let stage: Vec<usize> = faces.iter().map(|f| match f.surface {
+        MeshSurface::Nurbs { .. } => 2,
+        MeshSurface::Plane { .. } if may_lose(edges, f, &out.edges, defl) => 0,
+        _ => 1,
+    }).collect();
     let mut order: Vec<(f64, usize)> = Vec::new();
-    for later in [false, true] {
-        if later {
+    for now in 0..3 {
+        if now == 2 {
             for &(_, i) in &order {
                 ok[i] = out.faces[i].is_some();
             }
             settle(&mut ok);
         }
         let run: Vec<(f64, usize)> = {
-            let mut run: Vec<(f64, usize)> = (0..faces.len()).filter(|&i| ok[i] && matches!(faces[i].surface, MeshSurface::Nurbs { .. }) == later).map(|i| (cost(&faces[i]), i)).collect();
+            let mut run: Vec<(f64, usize)> = (0..faces.len()).filter(|&i| ok[i] && stage[i] == now).map(|i| (cost(&faces[i]), i)).collect();
             run.sort_by(|a, b| b.0.total_cmp(&a.0));
             run
         };
-        let mesh = |k: usize| mesh_face(vertices, edges, &faces[run[k].1], edge_nodes, defl, nurbs, nurbs.face_pcurves.get(run[k].1).map(|v| v.as_slice()));
-        for (k, m) in in_parallel(run.len(), 1, mesh) {
+        let mut coarse: Vec<Step> = Vec::new();
+        let (mut tangled, mut asked, mut behind) = (std::collections::BTreeSet::new(), std::collections::BTreeSet::new(), std::collections::BTreeSet::new());
+        for (k, (m, o, l)) in in_parallel(run.len(), at_once(&run.iter().map(|r| r.1).collect::<Vec<_>>()), |k| mesh(run[k].1, &out.edges, false)) {
             out.faces[run[k].1] = m;
+            if !(o.crossed.is_empty() && l.is_empty()) {
+                asked.insert(run[k].1);
+            }
+            crossed.extend(o.crossed);
+            coarse.extend(l);
+            if o.tangled {
+                tangled.insert(run[k].1);
+            }
         }
         order.extend(run);
+        // (Those that go to BRepMesh with a face that failed ask for nothing.)
+        let fell = |ok: &mut Vec<bool>, of: &[usize], faces: &[Option<FaceMesh>], tangled: &std::collections::BTreeSet<usize>| {
+            let failed: Vec<usize> = of.iter().copied().filter(|i| faces[*i].is_none() && !tangled.contains(i)).collect();
+            for &i in &failed {
+                ok[i] = false;
+            }
+            if !failed.is_empty() {
+                settle(ok);
+            }
+        };
+        fell(&mut ok, &order.iter().map(|o| o.1).collect::<Vec<_>>(), &out.faces, &tangled);
+        // A face whose outline crosses itself between its nodes (a slit narrower than its edges' steps sag), or whose
+        // edges' steps cut off more of it than the quality allows (a fillet's narrow end): those steps in halves and
+        // it again, until it asks no more; then the other faces on those edges, once (a narrow face's neighbours may be the
+        // part's largest), and what they ask. At last the outlines that cross however fine their steps.
+        let (mut round, mut sagged, mut turn, mut apart) = (0, 0, 0, CROSSED_ROUNDS);
+        loop {
+            let (mut crossing, mut sag) = (std::mem::take(&mut crossed), std::mem::take(&mut coarse));
+            if !(crossing.is_empty() && sag.is_empty()) && ok.contains(&false) {
+                let live: HashSet<u32> = faces.iter().zip(&ok).filter(|(_, ok)| **ok).flat_map(|(f, _)| f.loops.iter().flatten().map(|u| u.edge)).collect();
+                crossing.retain(|(a, b)| live.contains(&a.0) || live.contains(&b.0));
+                sag.retain(|s| live.contains(&s.0));
+            }
+            let sag = if sagged < COARSE_ROUNDS { &sag[..] } else { &[] };
+            // (Steps cut in halves for the area alone can cross the other side of a narrow ring.)
+            let crossing = if round < apart { &crossing[..] } else { &[] };
+            if !sag.is_empty() {
+                sagged += 1;
+                apart = apart.max(round + CROSSED_AGAIN);
+            }
+            let cut = halve(edges, &mut out.edges, crossing, sag, nurbs, near);
+            if std::env::var_os("NOSHAPE_MESH_DEBUG").is_some() && !cut.is_empty() {
+                eprintln!("mesh: edges {cut:?} split again");
+            }
+            if crate::cancelled() {
+                break;
+            }
+            round += 1;
+            behind.extend(order.iter().map(|&(_, i)| i).filter(|&i| ok[i] && faces[i].loops.iter().flatten().any(|u| cut.contains(&u.edge))));
+            behind.retain(|&i| ok[i]);
+            let last = behind.is_empty();
+            let wait = behind.iter().any(|i| asked.contains(i));
+            if !wait && !last && turn < NEIGHBOUR_TURNS {
+                (round, sagged, turn, apart) = (0, 0, turn + 1, CROSSED_ROUNDS);
+            }
+            let again: Vec<usize> = order.iter().map(|&(_, i)| i).filter(|i| if last { ok[*i] && tangled.contains(i) } else { behind.contains(i) && (!wait || asked.contains(i)) }).collect();
+            behind.retain(|i| !again.contains(i));
+            for (k, (m, o, l)) in in_parallel(again.len(), at_once(&again), |k| mesh(again[k], &out.edges, last)) {
+                out.faces[again[k]] = m;
+                if o.crossed.is_empty() && l.is_empty() {
+                    asked.remove(&again[k]);
+                } else {
+                    asked.insert(again[k]);
+                }
+                crossed.extend(o.crossed);
+                coarse.extend(l);
+                if o.tangled {
+                    tangled.insert(again[k]);
+                } else {
+                    tangled.remove(&again[k]);
+                }
+            }
+            fell(&mut ok, &again, &out.faces, &tangled);
+            if last {
+                break;
+            }
+        }
     }
     out.took[1] = t.elapsed();
     if std::env::var_os("NOSHAPE_MESH_DEBUG").is_some() {
@@ -452,6 +571,502 @@ pub fn mesh_body_with(vertices: &[DVec3], edges: &[MeshEdge], faces: &[MeshFace]
         }
     }
     out
+}
+
+/// An edge's nodes nearer each other than a face's triangulation tells apart (steps of nanometres up to a slight crease),
+/// one of them for every face on it: its ends, and the first of the rest.
+fn thin(n: &mut EdgeNodes, near: f64) {
+    let last = n.points.len() - 1;
+    if last < 2 || n.points.windows(2).all(|w| w[0].distance(w[1]) >= near) {
+        return;
+    }
+    let mut kept = vec![0];
+    for k in 1..last {
+        if n.points[k].distance(n.points[kept[kept.len() - 1]]) >= near && n.points[k].distance(n.points[last]) >= near {
+            kept.push(k);
+        }
+    }
+    kept.push(last);
+    n.params = kept.iter().map(|&k| n.params[k]).collect();
+    n.points = kept.iter().map(|&k| n.points[k]).collect();
+}
+
+/// An edge's step (the edge, its node the step goes on from), and two of a face's outline that cross.
+type Step = (u32, usize);
+type Crossing = (Step, Step);
+
+/// Rasters are kept for the faces' next round up to about this many cells (64 MB) in all.
+const KEPT_CELLS: usize = 1 << 22;
+
+/// Faces that cost less (µs) in all are meshed one after another.
+const THREADS_FROM: f64 = 200.0;
+
+/// What a face's outline asks for: its steps that cross; `last` once finer steps no longer set them apart (its lobes
+/// past the crossings are then cut off, [`cdt::triangulate_lobes`]).
+#[derive(Default)]
+struct Outline {
+    crossed: Vec<Crossing>,
+    last: bool,
+    /// Its triangulation failed.
+    tangled: bool,
+    /// Its grid's steps, for the next time.
+    steps: Option<Steps>,
+}
+
+/// An edge's node this far (m) off its face's surface may be an imported edge's or an intersection curve's own; further,
+/// the search for its parameters ended in another place (a coarse edge's nodes are far apart).
+const OFF_SURFACE: f64 = 2e-5;
+/// A loop whose ends are nearer than this of its size on the parameter plane closes.
+const LOOP_HAIR: f64 = 1e-3;
+/// Boundary nodes nearer than this (of the diagonal) stand for one.
+const NEAR: f64 = 1e-6;
+/// How often a crossing outline's steps are halved (64 times shorter) before the face is given up.
+const CROSSED_ROUNDS: usize = 6;
+/// How often steps that cut off too much of a face are: one whose outline crossed has its area only once it doesn't.
+const COARSE_ROUNDS: usize = 8;
+/// The part of a face's budget its edges' steps are cut to when they go over it.
+const SAG_LEFT: f64 = 0.6;
+/// How many more rounds after each of those may set apart the steps it made cross.
+const CROSSED_AGAIN: usize = 4;
+/// How often the neighbours of faces that asked for finer steps may ask for as many rounds of their own.
+const NEIGHBOUR_TURNS: usize = 2;
+/// More crossings than this: two sides of the outline on each other all along, which no finer step sets apart.
+const CROSSED_MOST: usize = 4096;
+/// A loop an edge makes over itself no bigger than this (m) is its curve's own fault, whatever its steps: left out.
+const TINY_LOOP: f64 = 1e-5;
+
+/// The edges' steps that cross in halves, on their curves; an edge's tiny loop over itself dropped. The edges changed.
+/// (A line's nodes stay its ends: BRepMesh splits it the same for the faces it meshes.)
+fn halve(edges: &[MeshEdge], nodes: &mut [Option<EdgeNodes>], crossed: &[Crossing], coarse: &[Step], nurbs: MeshNurbs, near: f64) -> std::collections::BTreeSet<u32> {
+    let mut steps: std::collections::BTreeMap<u32, (std::collections::BTreeSet<usize>, Option<(usize, usize)>)> = Default::default();
+    for &((e, j), (f, k)) in crossed {
+        let (first, last) = (j.min(k) + 1, j.max(k));
+        let points = nodes.get(e as usize).and_then(|n| n.as_ref()).and_then(|n| n.points.get(first - 1..=last + 1));
+        // (Two steps that follow each other: one turning back over the other, its point no loop unless a step is as short.)
+        let tiny = |p: &[DVec3]| match p {
+            [a, tip, b] => a.distance(*tip).min(b.distance(*tip)) <= TINY_LOOP,
+            _ => p[1..p.len() - 1].iter().all(|q| q.distance(p[1]) <= TINY_LOOP),
+        };
+        if e == f && points.is_some_and(tiny) {
+            let looped = &mut steps.entry(e).or_default().1;
+            // (The widest one: the others an edge has go the next time.)
+            if looped.is_none_or(|(a, b)| b - a < last - first) {
+                *looped = Some((first, last));
+            }
+            continue;
+        }
+        steps.entry(e).or_default().0.insert(j);
+        steps.entry(f).or_default().0.insert(k);
+    }
+    for &(e, k) in coarse {
+        steps.entry(e).or_default().0.insert(k);
+    }
+    if nurbs.copies.len() == edges.len() {
+        let count = |e: u32| nodes.get(e as usize).and_then(|n| n.as_ref()).map_or(0, |n| n.points.len());
+        let mut of_all: std::collections::BTreeMap<(u32, usize), (std::collections::BTreeSet<usize>, Option<(usize, usize)>)> = Default::default();
+        for (&e, (halves, looped)) in &steps {
+            let all = of_all.entry((nurbs.copies[e as usize], count(e))).or_default();
+            all.0.extend(halves);
+            all.1 = all.1.or(*looped);
+        }
+        for (e, &first) in (0u32..).zip(nurbs.copies) {
+            if let Some(all) = of_all.get(&(first, count(e))) {
+                steps.insert(e, all.clone());
+            }
+        }
+    }
+    let mut changed = std::collections::BTreeSet::new();
+    for (e, (halves, looped)) in steps {
+        let (Some(edge), Some(Some(n))) = (edges.get(e as usize), nodes.get_mut(e as usize)) else { continue };
+        // (A closed edge too coarse to go round anything, a tiny hole's, is no loop over itself: all its steps in halves.)
+        let round = n.points.first() == n.points.last();
+        let halves = match looped {
+            Some((a, b)) if !round || n.points.len() > b - a + 4 => {
+                n.params.drain(a..=b);
+                n.points.drain(a..=b);
+                changed.insert(e);
+                continue;
+            }
+            Some(_) => (0..n.points.len() - 1).collect(),
+            None => halves,
+        };
+        // (From its last step to its first: the ones before keep their numbers.)
+        for k in halves.into_iter().rev() {
+            let (Some(&a), Some(&b)) = (n.params.get(k), n.params.get(k + 1)) else { continue };
+            if let Some(p) = on_curve(edge, nurbs, 0.5 * (a + b)).filter(|p| p.distance(n.points[k]).min(p.distance(n.points[k + 1])) >= near) {
+                n.params.insert(k + 1, 0.5 * (a + b));
+                n.points.insert(k + 1, p);
+                changed.insert(e);
+            }
+        }
+    }
+    changed
+}
+
+/// The faces with each part of a loop that runs the wrong way run back: a few edges that leave the loop at a vertex and come
+/// back to it (a sliver beside a fillet's end), each of them used the same way by the face beyond it, where a solid's two
+/// faces use an edge once each way. `None` where there is none.
+fn with_loops_turned(edges: &[MeshEdge], faces: &[MeshFace]) -> Option<Vec<MeshFace>> {
+    let mut used: Vec<(u32, bool, usize)> = faces.iter().enumerate().flat_map(|(i, f)| f.loops.iter().flatten().map(move |u| (u.edge, u.reversed, i))).collect();
+    used.sort_unstable();
+    let same: Vec<u32> = used.chunk_by(|a, b| a.0 == b.0).filter(|c| matches!(c, [a, b] if a.1 == b.1 && a.2 != b.2)).map(|c| c[0].0).collect();
+    if same.is_empty() {
+        return None;
+    }
+    let mut out: Option<Vec<MeshFace>> = None;
+    for (i, f) in faces.iter().enumerate() {
+        for (l, uses) in f.loops.iter().enumerate() {
+            let wrong: Vec<usize> = (0..uses.len()).filter(|&k| same.binary_search(&uses[k].edge).is_ok()).collect();
+            let (mut from, mut to): (Vec<u32>, Vec<u32>) = wrong.iter().filter_map(|&k| edges.get(uses[k].edge as usize).map(|e| (e.v[0], e.v[1]))).unzip();
+            for (k, &w) in wrong.iter().enumerate().take(from.len()) {
+                if uses[w].reversed {
+                    std::mem::swap(&mut from[k], &mut to[k]);
+                }
+            }
+            from.sort_unstable();
+            to.sort_unstable();
+            // (It ends where it starts, and the rest of the loop is as it should be.)
+            if wrong.is_empty() || wrong.len() == uses.len() || from != to {
+                continue;
+            }
+            let uses = &mut out.get_or_insert_with(|| faces.to_vec())[i].loops[l];
+            for k in wrong {
+                uses[k].reversed = !uses[k].reversed;
+            }
+        }
+    }
+    out
+}
+
+/// A body whose vertices lie off the curves of their edges, with each put where those curves end.
+struct AtCurves {
+    vertices: Vec<DVec3>,
+    edges: Vec<MeshEdge>,
+    /// The nodes of the edges said to be points that are arcs.
+    arcs: Vec<(usize, EdgeNodes)>,
+    /// The vertices put elsewhere.
+    moved: Vec<u32>,
+}
+
+/// The vertices that lie off the curves of all their edges (a vertex whose tolerance spans the gap between surfaces that
+/// don't quite meet) put where those curves end: a node at the vertex itself would be off every face at it. Where they
+/// end in two places (a fillet pinched by a corner: its last section is said to be one point), one vertex at each and
+/// the edges between them, points until now, along their faces.
+fn at_curves(vertices: &[DVec3], edges: &[MeshEdge], faces: &[MeshFace], defl: Deflection, nurbs: MeshNurbs) -> Option<AtCurves> {
+    let end = |e: usize, k: usize| on_curve(&edges[e], nurbs, if k == 0 { edges[e].t0 } else { edges[e].t1 });
+    let ends = || (0..edges.len()).flat_map(|e| [(e, 0), (e, 1)]);
+    let off = |&(e, k): &(usize, usize)| vertices.get(edges[e].v[k] as usize).zip(end(e, k)).is_some_and(|(q, p)| q.distance(p) > OFF_SURFACE);
+    let mut at: Vec<u32> = ends().filter(off).map(|(e, k)| edges[e].v[k]).collect();
+    if at.is_empty() {
+        return None;
+    }
+    at.sort_unstable();
+    at.dedup();
+    let mut out = AtCurves { vertices: vertices.to_vec(), edges: edges.to_vec(), arcs: Vec::new(), moved: Vec::new() };
+    for v in at {
+        let here: Vec<(usize, usize)> = ends().filter(|&(e, k)| edges[e].v[k] == v).collect();
+        if let Some(places) = curve_ends(vertices[v as usize], &here, edges, end) {
+            let points: Vec<usize> = here.iter().filter(|&&(e, k)| k == 0 && edges[e].curve == Some(Curve::Degenerate)).map(|&(e, _)| e).collect();
+            let Some(arcs) = arcs_between(&places, vertices[v as usize], &points, edges, faces, defl, nurbs) else { continue };
+            let first = out.vertices.len() as u32;
+            let id = |place: usize| if place == 0 { v } else { first + place as u32 - 1 };
+            out.vertices[v as usize] = places[0].0;
+            out.vertices.extend(places[1..].iter().map(|p| p.0));
+            for (place, (_, ends)) in places.iter().enumerate() {
+                for &(e, k) in ends {
+                    out.edges[e].v[k] = id(place);
+                }
+            }
+            for (e, [a, b], nodes) in arcs {
+                out.edges[e].v = [id(a), id(b)];
+                if let Some(nodes) = nodes {
+                    out.edges[e].curve = Some(Curve::Line);
+                    out.arcs.push((e, nodes));
+                }
+            }
+            out.moved.push(v);
+        }
+    }
+    (!out.moved.is_empty()).then_some(out)
+}
+
+/// The places the curves at a vertex (at `q`) end in, each with the edges' ends there. `None` when one ends at the vertex.
+type Places = Vec<(DVec3, Vec<(usize, usize)>)>;
+fn curve_ends(q: DVec3, here: &[(usize, usize)], edges: &[MeshEdge], end: impl Fn(usize, usize) -> Option<DVec3>) -> Option<Places> {
+    let mut places: Vec<(DVec3, DVec3, Vec<(usize, usize)>)> = Vec::new();
+    for &(e, k) in here {
+        if edges[e].curve == Some(Curve::Degenerate) {
+            continue;
+        }
+        let p = end(e, k).filter(|p| p.distance(q) > OFF_SURFACE)?;
+        match places.iter_mut().find(|(first, ..)| first.distance(p) <= SAME_PLACE * p.distance(q)) {
+            Some((_, sum, ends)) => {
+                *sum += p;
+                ends.push((e, k));
+            }
+            None => places.push((p, p, vec![(e, k)])),
+        }
+    }
+    Some(places.into_iter().map(|(_, sum, ends)| (sum / ends.len() as f64, ends)).collect())
+}
+
+/// How far apart ends of curves in one place are, of their distance from their vertex.
+const SAME_PLACE: f64 = 0.1;
+
+/// Edges said to be points: the two places each runs between and, where they differ, its nodes.
+type Arcs = Vec<(usize, [usize; 2], Option<EdgeNodes>)>;
+
+/// The edges said to be points (`points`) at a vertex whose curves end in `places`: which two each runs between on its
+/// face, and its nodes there, the same for the ones between the same two. `None` when one runs elsewhere.
+fn arcs_between(places: &Places, q: DVec3, points: &[usize], edges: &[MeshEdge], faces: &[MeshFace], defl: Deflection, nurbs: MeshNurbs) -> Option<Arcs> {
+    if places.len() == 1 {
+        return Some(points.iter().map(|&e| (e, [0, 0], None)).collect());
+    }
+    const SAMPLES: usize = 64;
+    let mut out: Arcs = Vec::new();
+    let mut arcs = Vec::new();
+    for &e in points {
+        let (i, l, k) = faces.iter().enumerate().find_map(|(i, f)| f.loops.iter().enumerate().find_map(|(l, uses)| uses.iter().position(|u| u.edge as usize == e).map(|k| (i, l, k))))?;
+        let MeshSurface::Nurbs { index } = faces[i].surface else { return None };
+        let s = nurbs.surfaces.get(index as usize)?;
+        let c = nurbs.curves.get((*nurbs.face_pcurves.get(i)?.get(l)?.get(k)?)? as usize)?;
+        let (t0, t1) = (edges[e].t0, edges[e].t1);
+        let at = move |x: f64| {
+            let uv = c.at(t0 + x * (t1 - t0));
+            s.at(uv.x, uv.y)
+        };
+        let place = |p: DVec3| places.iter().position(|(a, _)| a.distance(p) <= SAME_PLACE * p.distance(q));
+        let between = [place(at(0.0))?, place(at(1.0))?];
+        out.push((e, between, None));
+        if between[0] != between[1] {
+            arcs.push((out.len() - 1, at));
+        }
+    }
+    let mut done = vec![false; arcs.len()];
+    for first in 0..arcs.len() {
+        if done[first] {
+            continue;
+        }
+        let [a, b] = out[arcs[first].0].1;
+        let same: Vec<usize> = (first..arcs.len()).filter(|&j| matches!(out[arcs[j].0].1, [x, y] if (x, y) == (a, b) || (x, y) == (b, a))).collect();
+        // As many equal steps as its turn and its sag ask for (half the deflections, as an edge's).
+        let line: Vec<DVec3> = (0..=SAMPLES).map(|k| (arcs[first].1)(k as f64 / SAMPLES as f64)).collect();
+        let turn: f64 = line.windows(3).map(|w| (w[1] - w[0]).angle_between(w[2] - w[1])).filter(|t| t.is_finite()).sum();
+        let long: f64 = line.windows(2).map(|w| w[0].distance(w[1])).sum();
+        let n = (turn / (0.5 * defl.angular)).max((long * turn / (4.0 * defl.linear)).sqrt()).ceil().clamp(1.0, 1e5) as usize;
+        let mut nodes: Vec<DVec3> = (0..=n).map(|k| (arcs[first].1)(k as f64 / n as f64)).collect();
+        let mut params: Vec<Vec<f64>> = Vec::new();
+        for &j in &same {
+            let at = arcs[j].1;
+            let line: Vec<DVec3> = (0..=SAMPLES).map(|k| at(k as f64 / SAMPLES as f64)).collect();
+            let forth = out[arcs[j].0].1 == [a, b];
+            let mut x: Vec<f64> = nodes.iter().map(|p| nearest_on(&line, at, *p)).collect();
+            (x[0], x[n]) = if forth { (0.0, 1.0) } else { (1.0, 0.0) };
+            if nodes.iter().zip(&x).any(|(p, &x)| at(x).distance(*p) > SAME_PLACE * places[a].0.distance(places[b].0)) {
+                return None;
+            }
+            params.push(x);
+        }
+        for k in 1..n {
+            nodes[k] = same.iter().zip(&params).map(|(&j, x)| (arcs[j].1)(x[k])).sum::<DVec3>() / same.len() as f64;
+        }
+        (nodes[0], nodes[n]) = (places[a].0, places[b].0);
+        for (&j, mut x) in same.iter().zip(params) {
+            done[j] = true;
+            let mut points = nodes.clone();
+            let (e, between, own) = &mut out[arcs[j].0];
+            if *between != [a, b] {
+                points.reverse();
+                x.reverse();
+            }
+            *own = Some(EdgeNodes { points, params: x.into_iter().map(|x| edges[*e].t0 + x * (edges[*e].t1 - edges[*e].t0)).collect() });
+        }
+    }
+    Some(out)
+}
+
+/// Where along `at` (0 to 1, `line` its points at equal steps) it is nearest to `p`.
+fn nearest_on(line: &[DVec3], at: impl Fn(f64) -> DVec3, p: DVec3) -> f64 {
+    let step = 1.0 / (line.len() - 1) as f64;
+    let k = (0..line.len()).min_by(|&i, &j| line[i].distance_squared(p).total_cmp(&line[j].distance_squared(p))).unwrap_or(0) as f64;
+    let (mut lo, mut hi) = (((k - 1.0) * step).max(0.0), ((k + 1.0) * step).min(1.0));
+    for _ in 0..60 {
+        let (a, b) = (lo + (hi - lo) / 3.0, hi - (hi - lo) / 3.0);
+        if at(a).distance_squared(p) <= at(b).distance_squared(p) {
+            hi = b;
+        } else {
+            lo = a;
+        }
+    }
+    0.5 * (lo + hi)
+}
+
+/// A point of an edge's curve (none on a line: its steps are its ends).
+fn on_curve(edge: &MeshEdge, nurbs: MeshNurbs, t: f64) -> Option<DVec3> {
+    match edge.curve {
+        Some(Curve::Nurbs { index, .. }) => nurbs.curves.get(index as usize).map(|c| c.at(t)),
+        Some(Curve::Circle { center, normal, xdir, radius }) => Some(center + radius * (t.cos() * xdir + t.sin() * normal.cross(xdir))),
+        Some(Curve::Ellipse { center, normal, xdir, major, minor, .. }) => Some(center + major * t.cos() * xdir + minor * t.sin() * normal.cross(xdir)),
+        _ => None,
+    }
+}
+
+/// How much of a face its edges' steps, or the triangles inside it, may cut off or add: what a ball loses at the
+/// quality's angle, or this.
+const AREA_OFF: f64 = 0.005;
+
+fn area_off(defl: Deflection) -> f64 {
+    let turn = (0.5 * defl.angular).min(std::f64::consts::FRAC_PI_2);
+    (2.0 * (1.0 - turn.sin() / turn)).max(AREA_OFF)
+}
+
+/// What a step of a round edge, a chord `long2` (squared) turning by `turn`, sags off a face at most: an eighth of the turn
+/// times its chord, two thirds of it on average.
+fn most_sag(long2: f64, turn: f64) -> f64 {
+    long2 * turn / 12.0
+}
+
+fn is_curved(edge: &MeshEdge) -> bool {
+    matches!(edge.curve, Some(Curve::Nurbs { .. } | Curve::Circle { .. } | Curve::Ellipse { .. }))
+}
+
+/// Whether a planar face's edges' steps could cut off too much of it ([`coarse_steps`]), from its outline alone.
+fn may_lose(edges: &[MeshEdge], face: &MeshFace, nodes: &[Option<EdgeNodes>], defl: Deflection) -> bool {
+    let turn = (0.5 * defl.angular).min(std::f64::consts::FRAC_PI_2);
+    let (mut twice, mut most) = (DVec3::ZERO, 0.0);
+    for u in face.loops.iter().flatten() {
+        let Some(Some(n)) = nodes.get(u.edge as usize) else { return false };
+        let from = n.points[0];
+        let swept: DVec3 = n.points.windows(2).map(|w| (w[0] - from).cross(w[1] - from)).sum::<DVec3>() + from.cross(n.points[n.points.len() - 1] - from);
+        twice += if u.reversed { -swept } else { swept };
+        if is_curved(&edges[u.edge as usize]) {
+            most += n.points.windows(2).map(|w| most_sag(w[0].distance_squared(w[1]), turn)).sum::<f64>();
+        }
+    }
+    most > twice.length() / 2.0 * area_off(defl) * 1.05
+}
+
+/// The steps of a face's edges that cut off (or add) more of its area than [`AREA_OFF`] says, the longest arcs first: a
+/// narrow face's, whose width a step's sag is much of.
+fn coarse_steps(edges: &[MeshEdge], face: &MeshFace, m: &FaceMesh, nodes: &[Option<EdgeNodes>], defl: Deflection, nurbs: MeshNurbs) -> Vec<Step> {
+    let turn = (0.5 * defl.angular).min(std::f64::consts::FRAC_PI_2);
+    let point = |i: u32| m.points[i as usize];
+    let area: f64 = m.triangles.iter().map(|t| (point(t[1]) - point(t[0])).cross(point(t[2]) - point(t[0])).length() / 2.0).sum();
+    let budget = area * area_off(defl) * 1.05;
+    let mut steps: Vec<(Step, u32, u32)> = Vec::new();
+    let mut most = 0.0;
+    for (uses, ids) in face.loops.iter().zip(&m.edge_nodes) {
+        for (u, ids) in uses.iter().zip(ids) {
+            if is_curved(&edges[u.edge as usize]) {
+                most += ids.windows(2).map(|w| most_sag(point(w[0]).distance_squared(point(w[1])), turn)).sum::<f64>();
+                steps.extend(ids.windows(2).enumerate().map(|(k, w)| ((u.edge, k), w[0], w[1])));
+            }
+        }
+    }
+    if most <= budget || steps.is_empty() {
+        return Vec::new();
+    }
+    // How much more a triangle covers than the surface under it: a narrow face's stands up from it, or lies turned over.
+    let normal = |i: u32| m.normals[i as usize];
+    let doubled = |t: &[u32; 3]| (point(t[1]) - point(t[0])).cross(point(t[2]) - point(t[0]));
+    let under = |t: &[u32; 3]| doubled(t).dot((normal(t[0]) + normal(t[1]) + normal(t[2])).normalize_or_zero()) / 2.0;
+    let way = 1f64.copysign(m.triangles.iter().map(under).sum());
+    // Each step's triangle, as wound, and the longest step at each node.
+    let key = |a: u32, b: u32| (a.min(b), a.max(b));
+    let mut on: HashMap<(u32, u32), Option<[u32; 3]>> = steps.iter().map(|&(_, a, b)| (key(a, b), None)).collect();
+    let long = |k: usize| point(steps[k].1).distance_squared(point(steps[k].2));
+    let mut longest: HashMap<u32, usize> = Default::default();
+    for (k, &(_, a, b)) in steps.iter().enumerate() {
+        for i in [a, b] {
+            let at = longest.entry(i).or_insert(k);
+            if long(k) > long(*at) {
+                *at = k;
+            }
+        }
+    }
+    // (What a triangle covers too much is its longest step's, or the one's it reaches to: how far along the bend it runs.)
+    let mut more = vec![0.0; steps.len()];
+    for t in &m.triangles {
+        for s in [0, 1, 2].map(|k| [t[k], t[(k + 1) % 3], t[(k + 2) % 3]]) {
+            if let Some(o) = on.get_mut(&key(s[0], s[1])) {
+                *o = Some(s);
+            }
+        }
+        if let Some(k) = t.iter().filter_map(|i| longest.get(i).copied()).max_by(|&a, &b| long(a).total_cmp(&long(b))) {
+            let normals = t.map(normal);
+            let mean = (normals[0] + normals[1] + normals[2]).normalize_or_zero();
+            // (A smooth bend's triangle leans from its corners' normals too, a third of this at most on a round.)
+            let bend: f64 = normals.iter().map(|n| n.reject_from_normalized(mean).length_squared()).sum::<f64>() / 16.0;
+            let flat = doubled(t).length() / 2.0;
+            more[k] += (flat - way * under(t) - bend * flat).max(0.0);
+        }
+    }
+    let mut over: Vec<Step> = Vec::new();
+    let lost: Vec<(Step, f64)> = steps
+        .iter()
+        .zip(more)
+        .filter_map(|(&((e, k), a, b), more)| {
+            let (n, [a, b, c]) = (nodes[e as usize].as_ref()?, on[&key(a, b)]?);
+            let mid = on_curve(&edges[e as usize], nurbs, 0.5 * (n.params.get(k)? + n.params.get(k + 1)?))?;
+            let up = way * (normal(a) + normal(b)).normalize_or_zero();
+            let (a, b) = (point(a), point(b));
+            let along = (b - a).normalize_or_zero();
+            let inward = (point(c) - a).reject_from_normalized(along);
+            let (high, long, off) = (inward.length(), a.distance(b), 0.5 * (a + b) - mid);
+            let sag = off.dot(inward.normalize_or_zero());
+            // (Its curve comes that near to the other side of a narrow face: a chord past it turns triangles over.)
+            if -sag > OVER * high && -sag * long * 2.0 / 3.0 > OVER_AREA * area {
+                over.push((e, k));
+            }
+            Some(((e, k), off.dot(up.cross(along)) * long * 2.0 / 3.0 - more))
+        })
+        .collect();
+    let off: f64 = lost.iter().map(|l| l.1).sum();
+    let of = |l: &(Step, f64)| l.1 * off.signum();
+    if off.is_nan() || off.abs() <= budget {
+        return over;
+    }
+    // The largest first: each with more than twice its share, or a quarter of the worst, and as many as bring the rest
+    // within the budget (a step in halves is off by a quarter of it), with those just like the last.
+    let mut most: Vec<(Step, f64)> = lost.iter().map(|l| (l.0, of(l))).filter(|l| l.1 > 0.0).collect();
+    most.sort_by(|a, b| b.1.total_cmp(&a.1));
+    let share = (2.0 * budget / lost.len() as f64).min(0.25 * most.first().map_or(0.0, |l| l.1));
+    let (mut need, mut last) = ((off.abs() - SAG_LEFT * budget) / 0.75, f64::INFINITY);
+    for (step, by) in most {
+        if need <= 0.0 && by < share.min(0.9 * last) {
+            break;
+        }
+        need -= by;
+        last = by;
+        over.push(step);
+    }
+    over
+}
+
+/// The steps of a face's outline (its nodes `at` on a plane) that cross or touch another they don't meet at a node, on
+/// the grid the triangulation works on.
+fn crossed_steps(at: &[cdt::Pt], face: &MeshFace, edge_nodes: &[Vec<Vec<u32>>]) -> Vec<Crossing> {
+    let (lo, hi) = edge_nodes.iter().flatten().flatten().fold((DVec2::splat(f64::MAX), DVec2::splat(f64::MIN)), |(a, b), &i| {
+        let q = DVec2::new(at[i as usize].x, at[i as usize].y);
+        (a.min(q), b.max(q))
+    });
+    let size = (hi - lo).max_element();
+    if !(size > 0.0 && size.is_finite()) {
+        return Vec::new();
+    }
+    let on_grid = |i: u32| {
+        let f = |x: f64, lo: f64| ((x - lo) * (cdt::GRID / size)).round() as i64;
+        (f(at[i as usize].x, lo.x), f(at[i as usize].y, lo.y))
+    };
+    let (mut sides, mut steps) = (Vec::new(), Vec::new());
+    for (uses, ids) in face.loops.iter().zip(edge_nodes) {
+        for (u, ids) in uses.iter().zip(ids) {
+            sides.extend(ids.windows(2).map(|w| (on_grid(w[0]), on_grid(w[1]))));
+            steps.extend((0..ids.len().saturating_sub(1)).map(|k| (u.edge, k)));
+        }
+    }
+    // (An edge used twice by the face lies on itself.)
+    cdt::crossings(&sides, CROSSED_MOST).unwrap_or_default().into_iter().map(|(a, b)| (steps[a], steps[b])).filter(|(a, b)| a != b).collect()
 }
 
 /// `f` of each of 0..n, in runs of `run` on scoped threads (not a shared pool, whose idle callers would take up
@@ -512,25 +1127,25 @@ fn window_min(grid: &[(f64, f64)], w: usize, h: usize, out_w: usize, out_h: usiz
 }
 
 /// One face, its edges' nodes from `nodes`.
-fn mesh_face(vertices: &[DVec3], edges: &[MeshEdge], face: &MeshFace, nodes: &[Option<EdgeNodes>], defl: Deflection, nurbs: MeshNurbs, pcurves: Option<&[Vec<Option<u32>>]>) -> Option<FaceMesh> {
+fn mesh_face(edges: &[MeshEdge], face: &MeshFace, nodes: &[Option<EdgeNodes>], defl: Deflection, nurbs: MeshNurbs, pcurves: Option<&[Vec<Option<u32>>]>, outline: &mut Outline) -> Option<FaceMesh> {
     match face.surface {
         MeshSurface::Nurbs { index } => {
             let s = nurbs.surfaces.get(index as usize)?;
             let pc = pcurves.map(|p| (p, nurbs.curves));
-            mesh_ruled(edges, face, s, nodes, pc).or_else(|| mesh_grid(edges, face, &GridNurbs { closed: s.closed_in_u(), s }, nodes, defl, pc))
+            mesh_ruled(edges, face, s, nodes, pc).or_else(|| mesh_grid(edges, face, &GridNurbs { closed: s.closed_in_u(), s }, nodes, defl, pc, outline))
         }
-        MeshSurface::Plane { origin, normal, xdir } => mesh_plane(vertices, edges, face, origin, normal, xdir, nodes),
+        MeshSurface::Plane { origin, normal, xdir } => mesh_plane(edges, face, origin, normal, xdir, nodes, outline),
         // A strip's rows, else (a piece bounded by other curves: a knurl's lands) a grid as a B-spline's.
-        MeshSurface::Cylinder { origin, axis, xdir, direct, radius } => mesh_revolved(edges, face, &Revolved::new(origin, axis, xdir, direct, radius, 0.0, 0.0), nodes, defl),
-        MeshSurface::Cone { origin, axis, xdir, direct, radius, angle } => mesh_revolved(edges, face, &Revolved::new(origin, axis, xdir, direct, radius, angle, 0.0), nodes, defl),
+        MeshSurface::Cylinder { origin, axis, xdir, direct, radius } => mesh_revolved(edges, face, &Revolved::new(origin, axis, xdir, direct, radius, 0.0, 0.0), nodes, defl, outline),
+        MeshSurface::Cone { origin, axis, xdir, direct, radius, angle } => mesh_revolved(edges, face, &Revolved::new(origin, axis, xdir, direct, radius, angle, 0.0), nodes, defl, outline),
         // A spindle or horn torus (the tube through its axis) isn't meshed here.
-        MeshSurface::Torus { origin, axis, xdir, direct, radius, minor } if minor > 0.0 && radius > minor => mesh_revolved(edges, face, &Revolved::new(origin, axis, xdir, direct, radius, 0.0, minor), nodes, defl),
+        MeshSurface::Torus { origin, axis, xdir, direct, radius, minor } if minor > 0.0 && radius > minor => mesh_revolved(edges, face, &Revolved::new(origin, axis, xdir, direct, radius, 0.0, minor), nodes, defl, outline),
         MeshSurface::Torus { .. } => None,
-        MeshSurface::Sphere { origin, axis, xdir, direct, radius } if radius > 0.0 => mesh_revolved(edges, face, &Revolved::new(origin, axis, xdir, direct, 0.0, 0.0, radius), nodes, defl),
+        MeshSurface::Sphere { origin, axis, xdir, direct, radius } if radius > 0.0 => mesh_revolved(edges, face, &Revolved::new(origin, axis, xdir, direct, 0.0, 0.0, radius), nodes, defl, outline),
         MeshSurface::Sphere { .. } => None,
         MeshSurface::Revolution { curve, origin, axis } => {
             let s = Revolution::new(nurbs.curves.get(curve as usize)?, origin, axis)?;
-            mesh_grid(edges, face, &s, nodes, defl, pcurves.map(|p| (p, nurbs.curves)))
+            mesh_grid(edges, face, &s, nodes, defl, pcurves.map(|p| (p, nurbs.curves)), outline)
         }
         MeshSurface::Other => None,
     }
@@ -619,7 +1234,7 @@ fn mesh_ruled(edges: &[MeshEdge], face: &MeshFace, s: &NurbsSurface, nodes: &[Op
     }
     let (points, per_use) = loop_nodes(edges, &face.loops[0], nodes)?;
     let edge_nodes: Vec<Vec<Vec<u32>>> = vec![per_use.iter().map(|idx| idx.iter().map(|&i| i as u32).collect()).collect()];
-    let uv = uv_from_curves(face, &edge_nodes, nodes, pcurves?, &GridNurbs { closed: s.closed_in_u(), s }, &points)?;
+    let uv = uv_from_curves(face, &edge_nodes, nodes, pcurves?, &GridNurbs { closed: s.closed_in_u(), s }, &points).filter(|c| c.1)?.0;
     let ((u0, u1), (v0, v1)) = s.range();
     let (tu, tv) = (1e-9 * (u1 - u0).abs().max(1.0), 1e-9 * (v1 - v0).abs().max(1.0));
     // Rims by their v, each its nodes by u; the sides straight (their two ends only).
@@ -670,8 +1285,8 @@ fn mesh_ruled(edges: &[MeshEdge], face: &MeshFace, s: &NurbsSurface, nodes: &[Op
     Some(FaceMesh { points, normals, triangles, edge_nodes })
 }
 
-fn mesh_revolved(edges: &[MeshEdge], face: &MeshFace, s: &Revolved, nodes: &[Option<EdgeNodes>], defl: Deflection) -> Option<FaceMesh> {
-    mesh_strip(edges, face, s, nodes, defl).or_else(|| mesh_grid(edges, face, s, nodes, defl, None))
+fn mesh_revolved(edges: &[MeshEdge], face: &MeshFace, s: &Revolved, nodes: &[Option<EdgeNodes>], defl: Deflection, outline: &mut Outline) -> Option<FaceMesh> {
+    mesh_strip(edges, face, s, nodes, defl).or_else(|| mesh_grid(edges, face, s, nodes, defl, None, outline))
 }
 
 /// A cylinder (`angle` 0), cone or torus (`minor` > 0, `radius` the major one; a sphere's 0) in OCCT's
@@ -1057,9 +1672,7 @@ fn loop_nodes(edges: &[MeshEdge], uses: &[Use], nodes: &[Option<EdgeNodes>]) -> 
     Some((pts, per_use))
 }
 
-#[allow(clippy::too_many_arguments)]
-fn mesh_plane(vertices: &[DVec3], edges: &[MeshEdge], face: &MeshFace, origin: DVec3, normal: DVec3, xdir: DVec3, nodes: &[Option<EdgeNodes>]) -> Option<FaceMesh> {
-    let _ = vertices;
+fn mesh_plane(edges: &[MeshEdge], face: &MeshFace, origin: DVec3, normal: DVec3, xdir: DVec3, nodes: &[Option<EdgeNodes>], outline: &mut Outline) -> Option<FaceMesh> {
     let ydir = normal.cross(xdir);
     let mut points: Vec<DVec3> = Vec::new();
     let mut rings: Vec<Vec<usize>> = Vec::with_capacity(face.loops.len());
@@ -1079,8 +1692,309 @@ fn mesh_plane(vertices: &[DVec3], edges: &[MeshEdge], face: &MeshFace, origin: D
             cdt::Pt { x: q.x, y: q.y }
         })
         .collect();
-    let triangles = cdt::triangulate(&uv, &rings)?;
+    let lobes = || outline.last.then(|| cdt::triangulate_lobes(&uv, &rings, &[], &|a, b| points[a] == points[b])).flatten();
+    let Some(triangles) = cdt::triangulate(&uv, &rings).or_else(lobes) else {
+        outline.tangled = true;
+        outline.crossed.extend(crossed_steps(&uv, face, &edge_nodes));
+        return None;
+    };
     Some(FaceMesh { normals: vec![normal; points.len()], points, triangles, edge_nodes })
+}
+
+/// How often a grid's too bent sides are cut in halves, and how far (metres) one is off the surface to be cut.
+const BENT_ROUNDS: usize = 3;
+const BENT_SAG: f64 = 1e-6;
+
+/// A side that runs along its face this part of the height of a triangle on it away from the surface's own line between
+/// its ends turns the triangles of a narrow face over each other, if that is more than this part of the face's area.
+const OVER: f64 = 0.5;
+const OVER_AREA: f64 = 0.002;
+
+/// The sides inside a triangulated face that span more of the surface's bend than the quality's angle (a
+/// narrow face, too narrow for the cells' corners, spanned from edge to edge), or that cut across a narrow face's own turn.
+fn too_bent(s: &impl GridSurface, nodes: &[DVec2], d1: &[[DVec3; 3]], normals: &[DVec3], triangles: &[[u32; 3]], angular: f64) -> Vec<(u32, u32)> {
+    let most = (1.25 * angular).min(std::f64::consts::PI).cos();
+    let at = |k: u32| d1[k as usize][0];
+    let doubled = |t: &[u32; 3]| (at(t[1]) - at(t[0])).cross(at(t[2]) - at(t[0])).length();
+    let least = OVER_AREA * triangles.iter().map(doubled).sum::<f64>() / 2.0;
+    // How far the surface's line between two nodes runs from the side along the face, by its ends' derivatives.
+    let aside = |a: u32, b: u32, along: DVec3| {
+        let by = nodes[b as usize] - nodes[a as usize];
+        let way = |k: u32| d1[k as usize][1] * by.x + d1[k as usize][2] * by.y;
+        let off = ((way(a) - way(b)) / 8.0).reject_from_normalized(along);
+        (off - off.dot(normals[a as usize]) * normals[a as usize]).length()
+    };
+    let of = |t: &[u32; 3]| [(t[0], t[1]), (t[1], t[2]), (t[2], t[0])];
+    let mut sides: Vec<(u32, u32)> = Vec::new();
+    for t in triangles {
+        let doubled = doubled(t);
+        for (a, b) in of(t) {
+            let bent = normals[a as usize].dot(normals[b as usize]) < most;
+            let long = at(a).distance(at(b));
+            let over = || {
+                let off = aside(a, b, (at(b) - at(a)) / long);
+                off * long > OVER * doubled && off * long * 2.0 / 3.0 > least
+            };
+            if bent || long > 0.0 && over() {
+                sides.push((a.min(b), a.max(b)));
+            }
+        }
+    }
+    if sides.is_empty() {
+        return Vec::new();
+    }
+    sides.sort_unstable();
+    sides.dedup();
+    // (A side of the outline has one triangle on it.)
+    let mut on = vec![0u8; sides.len()];
+    for (a, b) in triangles.iter().flat_map(of) {
+        if let Ok(k) = sides.binary_search(&(a.min(b), a.max(b))) {
+            on[k] = on[k].saturating_add(1);
+        }
+    }
+    let sags = |&(a, b): &(u32, u32)| {
+        let (p, q) = (at(a), at(b));
+        let mid = 0.5 * (nodes[a as usize] + nodes[b as usize]);
+        let along = (q - p).normalize_or_zero();
+        along != DVec3::ZERO && (s.at(mid.x, mid.y) - 0.5 * (p + q)).reject_from_normalized(along).length() > BENT_SAG
+    };
+    sides.into_iter().zip(on).filter(|(_, n)| *n == 2).map(|(s, _)| s).filter(sags).collect()
+}
+
+/// How much of a face its bend may cost, of what a round loses at the quality's angle, and the part of that angle a side
+/// of one that loses more may span.
+const BEND_OFF: f64 = 1.6;
+const SMALL_TURN: f64 = 0.6;
+
+/// Whether a face's triangles lose more of its area to its bend than [`BEND_OFF`] says (a wide fillet spanned from edge
+/// to edge), from how far their corners' normals (`d1`) are apart.
+fn too_flat(d1: &[[DVec3; 3]], normals: &[DVec3], triangles: &[[u32; 3]], angular: f64) -> bool {
+    let half = (0.5 * angular).min(std::f64::consts::FRAC_PI_2);
+    let (mut flat, mut lost) = (0.0, 0.0);
+    for t in triangles {
+        let [a, b, c] = t.map(|k| &d1[k as usize]);
+        let plane = (b[0] - a[0]).cross(c[0] - a[0]);
+        let area = plane.length();
+        let normals = t.map(|k| normals[k as usize]);
+        let mean = (normals[0] + normals[1] + normals[2]).normalize_or_zero();
+        // (A bend's slopes from the triangle's plane, squared, over it: its corners' about their mean, and the mean's own,
+        // which on a cylinder is half as much; more is a triangle that stands up from its face.)
+        let apart: f64 = normals.iter().map(|n| n.reject_from_normalized(mean).length_squared()).sum();
+        let own = if area > 0.0 { 12.0 * (plane / area).reject_from_normalized(mean).length_squared() } else { 0.0 };
+        flat += area;
+        lost += area * (apart + own.min(0.5 * apart)) / 24.0;
+    }
+    lost > BEND_OFF * flat * (1.0 - half.sin() / half)
+}
+
+/// Two triangles' common side swapped for the one between their other corners where the angles opposite it, as they are on
+/// the surface, are more than half a turn: the triangulation's plane is stretched or sheared against the surface, and long
+/// triangles across a bend stand up from it however fine they are (Schwarz's lantern). `at`: where a node is; only the
+/// sides of the triangles with a node `from` or later, and what their swaps reach.
+fn swap_sides(nodes: &[DVec2], at: impl Fn(u32) -> DVec3, from: u32, triangles: &mut [[u32; 3]]) {
+    let mut on: HashMap<(u32, u32), usize> = Default::default();
+    for (i, t) in triangles.iter().enumerate() {
+        for k in 0..3 {
+            on.insert((t[k], t[(k + 1) % 3]), i);
+        }
+    }
+    let cot = |a: u32, b: u32, c: u32| {
+        let (p, q) = (at(a) - at(c), at(b) - at(c));
+        p.dot(q) / p.cross(q).length()
+    };
+    let turn = |a: u32, b: u32, c: u32| (nodes[b as usize] - nodes[a as usize]).perp_dot(nodes[c as usize] - nodes[a as usize]);
+    let mut todo: Vec<(u32, u32)> = triangles.iter().filter(|t| t.iter().any(|&k| k >= from)).flat_map(|t| [(t[0], t[1]), (t[1], t[2]), (t[2], t[0])]).filter(|(a, b)| from > 0 || a < b).collect();
+    // (On chords, not along the surface, two swaps can undo each other: a few each.)
+    let mut left = 8 * todo.len();
+    while let Some((a, b)) = todo.pop() {
+        let (Some(&i), Some(&j)) = (on.get(&(a, b)), on.get(&(b, a))) else { continue };
+        let third = |t: [u32; 3]| t.into_iter().find(|&k| k != a && k != b);
+        let (Some(c), Some(d)) = (third(triangles[i]), third(triangles[j])) else { continue };
+        if left == 0 || c == d || on.contains_key(&(c, d)) || on.contains_key(&(d, c)) || cot(a, b, c) + cot(a, b, d) >= -1e-6 {
+            continue;
+        }
+        let (way, one, two) = (turn(a, b, c), turn(a, d, c), turn(d, b, c));
+        if one * way <= 0.0 || two * way <= 0.0 || one.abs().min(two.abs()) < 1e-6 * way.abs() {
+            continue;
+        }
+        left -= 1;
+        on.remove(&(a, b));
+        on.remove(&(b, a));
+        (triangles[i], triangles[j]) = ([a, d, c], [d, b, c]);
+        for (t, k) in [([a, d, c], i), ([d, b, c], j)] {
+            for n in 0..3 {
+                on.insert((t[n], t[(n + 1) % 3]), k);
+            }
+        }
+        todo.extend([(a, d), (d, b), (b, c), (c, a)].map(|(p, q)| (p.min(q), p.max(q))));
+    }
+}
+
+/// How often a grid's triangles that miss its area are cut.
+const OFF_ROUNDS: usize = 5;
+
+/// What a round has to bring a face's missed area down to for another.
+const OFF_FALLS: f64 = 0.7;
+
+/// The surface at the middles of sides, by their nodes (the lower first).
+type Middles = HashMap<(u32, u32), [DVec3; 3]>;
+
+fn middle(s: &impl GridSurface, nodes: &[DVec2], (a, b): (u32, u32)) -> [DVec3; 3] {
+    let q = 0.5 * (nodes[a as usize] + nodes[b as usize]);
+    s.d1(q.x, q.y)
+}
+
+fn normal_of(d1: &[DVec3; 3]) -> DVec3 {
+    d1[1].cross(d1[2]).normalize_or_zero()
+}
+
+fn flat(d1: &[[DVec3; 3]], t: &[u32; 3]) -> f64 {
+    let [a, b, c] = t.map(|k| d1[k as usize][0]);
+    (b - a).cross(c - a).length() / 2.0
+}
+
+fn flat_area(d1: &[[DVec3; 3]], triangles: &[[u32; 3]]) -> f64 {
+    triangles.iter().map(|t| flat(d1, t)).sum()
+}
+
+/// The longest sides (inside the face) of the triangles that make a face's area wrong by more than the
+/// part `most`: they stand up from it, or pass over a bend their corners don't show. Its area from its nodes'
+/// derivatives, and where that comes near `most`, from its sides' middles', its triangles' middles agreeing
+/// (else the surface's parameters bunch up more than these show). With how much too large the triangles are.
+fn off_area(s: &impl GridSurface, nodes: &[DVec2], d1: &[[DVec3; 3]], triangles: &[[u32; 3]], most: f64, middles: &mut Middles) -> Option<(f64, Vec<(u32, u32)>)> {
+    let scale = |d: &[DVec3; 3]| d[1].cross(d[2]).length();
+    let wide = |t: &[u32; 3]| {
+        let [a, b, c] = t.map(|k| nodes[k as usize]);
+        (b - a).perp_dot(c - a).abs() / 6.0
+    };
+    let key = |a: u32, b: u32| (a.min(b), a.max(b));
+    let of = |t: &[u32; 3]| [key(t[0], t[1]), key(t[1], t[2]), key(t[2], t[0])];
+    let area = flat_area(d1, triangles);
+    let rough: f64 = triangles.iter().map(|t| wide(t) * t.map(|k| scale(&d1[k as usize])).iter().sum::<f64>()).sum();
+    if (area - rough).abs() <= 0.8 * most * area {
+        return None;
+    }
+    let mut new: Vec<(u32, u32)> = triangles.iter().flat_map(of).filter(|side| !middles.contains_key(side)).collect();
+    new.sort_unstable();
+    new.dedup();
+    for (k, d) in in_parallel(new.len(), 4096, |k| middle(s, nodes, new[k])) {
+        middles.insert(new[k], d);
+    }
+    let more: Vec<f64> = triangles.iter().map(|t| flat(d1, t) - wide(t) * of(t).iter().map(|side| scale(&middles[side])).sum::<f64>()).collect();
+    let off: f64 = more.iter().sum();
+    if off.is_nan() || off.abs() <= most * area {
+        return None;
+    }
+    // (The rule exact for cubics: a 20th from the corners, 2/15 from the sides' middles, 9/20 from the triangle's.)
+    let inner = |t: &[u32; 3]| {
+        let q = t.iter().map(|&k| nodes[k as usize]).sum::<DVec2>() / 3.0;
+        scale(&s.d1(q.x, q.y))
+    };
+    let cubic = 0.15 * rough + 0.4 * (area - off) + 1.35 * triangles.iter().map(|t| wide(t) * inner(t)).sum::<f64>();
+    if (area - off - cubic).abs() > 0.25 * off.abs() {
+        return None;
+    }
+    let worst = more.iter().map(|m| m * off.signum()).fold(0.0, f64::max);
+    let share = (0.5 * most * area / more.len() as f64).min(0.25 * worst);
+    let mut on: HashMap<(u32, u32), u8> = Default::default();
+    for side in triangles.iter().flat_map(of) {
+        *on.entry(side).or_default() += 1;
+    }
+    let long = |&(a, b): &(u32, u32)| d1[a as usize][0].distance_squared(d1[b as usize][0]);
+    let mut sides: Vec<(u32, u32)> = Vec::new();
+    for (t, m) in triangles.iter().zip(&more) {
+        if m * off.signum() >= share {
+            sides.extend(of(t).into_iter().filter(|side| on[side] == 2).max_by(|a, b| long(a).total_cmp(&long(b))));
+        }
+    }
+    sides.sort_unstable();
+    sides.dedup();
+    Some((off, sides))
+}
+
+/// The triangles with `sides` (each its lower node first, in order) cut at their middles, nodes `first` and on.
+fn cut_sides(triangles: &[[u32; 3]], sides: &[(u32, u32)], first: u32) -> Vec<[u32; 3]> {
+    let middle = |a: u32, b: u32| sides.binary_search(&(a.min(b), a.max(b))).ok().map(|k| first + k as u32);
+    let mut out = Vec::with_capacity(triangles.len() + 2 * sides.len());
+    for &[a, b, c] in triangles {
+        match [middle(a, b), middle(b, c), middle(c, a)] {
+            [None, None, None] => out.push([a, b, c]),
+            [Some(m), Some(n), Some(o)] => out.extend([[a, m, o], [m, b, n], [o, n, c], [m, n, o]]),
+            cuts => {
+                // (Turned so that its first side is cut and its last isn't.)
+                let k = (0..3).find(|&k| cuts[k].is_some() && cuts[(k + 2) % 3].is_none()).unwrap_or(0);
+                let (t, m) = ([a, b, c], cuts[k].unwrap_or(first));
+                let [a, b, c] = [t[k], t[(k + 1) % 3], t[(k + 2) % 3]];
+                match cuts[(k + 1) % 3] {
+                    None => out.extend([[a, m, c], [m, b, c]]),
+                    Some(n) => out.extend([[m, b, n], [a, m, n], [a, n, c]]),
+                }
+            }
+        }
+    }
+    out
+}
+
+/// How often the nodes inside a grid that fold it are taken out.
+const FOLD_ROUNDS: usize = 4;
+
+/// The nodes inside a grid (past the boundary's `points`) that turn a triangle over: beyond the outline's chord, nearer to
+/// it than the edge's step sags, though inside on the parameter plane. Of each triangle turned, the one that stands
+/// furthest over its other side.
+fn folded(points: &[DVec3], d1: &[[DVec3; 3]], normals: &[DVec3], triangles: &[[u32; 3]]) -> Vec<u32> {
+    let at = |k: u32| points.get(k as usize).copied().unwrap_or(d1[k as usize][0]);
+    let mut out: Vec<u32> = triangles
+        .iter()
+        .filter(|t| {
+            let [a, b, c] = t.map(at);
+            (b - a).cross(c - a).dot(t.iter().map(|&k| normals[k as usize]).sum()) < 0.0
+        })
+        .filter_map(|&[a, b, c]| {
+            let inner = [(a, b, c), (b, c, a), (c, a, b)].into_iter().filter(|t| t.0 as usize >= points.len());
+            inner.max_by(|x, y| at(x.1).distance_squared(at(x.2)).total_cmp(&at(y.1).distance_squared(at(y.2)))).map(|t| t.0)
+        })
+        .collect();
+    out.sort_unstable();
+    out.dedup();
+    out
+}
+
+/// The triangles without the nodes `gone` (inside them, in order): the hole each leaves is triangulated on its own, and
+/// the nodes after it move up. `None` where a hole runs over itself.
+fn without(triangles: &[[u32; 3]], gone: &[u32], at: &dyn Fn(usize) -> cdt::Pt) -> Option<Vec<[u32; 3]>> {
+    let mut all = triangles.to_vec();
+    let mut live = vec![true; all.len()];
+    let mut on: Vec<Vec<usize>> = vec![Vec::new(); gone.len()];
+    let note = |t: &[u32; 3], i: usize, on: &mut Vec<Vec<usize>>| {
+        for k in t {
+            if let Ok(g) = gone.binary_search(k) {
+                on[g].push(i);
+            }
+        }
+    };
+    for (i, t) in all.iter().enumerate() {
+        note(t, i, &mut on);
+    }
+    for (g, &node) in gone.iter().enumerate() {
+        let star: Vec<usize> = std::mem::take(&mut on[g]).into_iter().filter(|&i| live[i]).collect();
+        // Each triangle's side across from the node, end to end.
+        let sides: Vec<(u32, u32)> = star.iter().filter_map(|&i| (0..3).find(|&k| all[i][k] == node).map(|k| (all[i][(k + 1) % 3], all[i][(k + 2) % 3]))).collect();
+        let mut ring = vec![sides.first()?.0];
+        while ring.len() < sides.len() {
+            ring.push(sides.iter().find(|s| s.0 == ring[ring.len() - 1])?.1);
+        }
+        let round: Vec<cdt::Pt> = ring.iter().map(|&k| at(k as usize)).collect();
+        let filled = cdt::triangulate(&round, &[(0..ring.len()).collect()]).filter(|t| t.len() + 2 == ring.len())?;
+        star.iter().for_each(|&i| live[i] = false);
+        for t in filled {
+            let t = t.map(|k| ring[k as usize]);
+            note(&t, all.len(), &mut on);
+            all.push(t);
+            live.push(true);
+        }
+    }
+    let up = |k: u32| k - gone.partition_point(|&g| g < k) as u32;
+    Some(all.into_iter().zip(live).filter(|(_, live)| *live).map(|(t, _)| t.map(up)).collect())
 }
 
 /// A B-spline face: its boundary nodes (its edges', shared with its neighbours) put on the surface's parameter
@@ -1092,8 +2006,8 @@ fn mesh_plane(vertices: &[DVec3], edges: &[MeshEdge], face: &MeshFace, origin: D
 /// A face's edges' curves on it (per loop, per use) and the curves they index.
 type FaceCurves<'a> = (&'a [Vec<Option<u32>>], &'a [NurbsCurve]);
 
-fn mesh_grid(edges: &[MeshEdge], face: &MeshFace, s: &impl GridSurface, nodes: &[Option<EdgeNodes>], defl: Deflection, pcurves: Option<FaceCurves>) -> Option<FaceMesh> {
-    let r = mesh_grid_why(edges, face, s, nodes, defl, pcurves);
+fn mesh_grid(edges: &[MeshEdge], face: &MeshFace, s: &impl GridSurface, nodes: &[Option<EdgeNodes>], defl: Deflection, pcurves: Option<FaceCurves>, outline: &mut Outline) -> Option<FaceMesh> {
+    let r = mesh_grid_why(edges, face, s, nodes, defl, pcurves, outline);
     if let Err(why) = &r
         && std::env::var_os("NOSHAPE_MESH_DEBUG").is_some()
     {
@@ -1144,6 +2058,14 @@ struct GridNurbs<'a> {
     closed: bool,
 }
 
+impl GridNurbs<'_> {
+    /// Closed round u: u past the seam, on the next turn, is the same place on the surface's own.
+    fn on_surface(&self, u: f64) -> f64 {
+        let ((u0, u1), _) = self.s.range();
+        if self.closed && u > u1 + 1e-9 * (u1 - u0) { u0 + (u - u1).min(u1 - u0) } else { u }
+    }
+}
+
 impl GridSurface for GridNurbs<'_> {
     fn name(&self) -> &'static str {
         "B-spline"
@@ -1158,16 +2080,20 @@ impl GridSurface for GridNurbs<'_> {
         if along_u { &self.s.uknots } else { &self.s.vknots }
     }
     fn derivs(&self, u: f64, v: f64) -> [DVec3; 6] {
-        self.s.derivs(u, v)
+        self.s.derivs(self.on_surface(u), v)
     }
     fn derivs_grid(&self, us: &[f64], vs: &[f64]) -> Vec<[DVec3; 6]> {
-        self.s.derivs_grid(us, vs)
+        if us.iter().all(|&u| self.on_surface(u) == u) {
+            return self.s.derivs_grid(us, vs);
+        }
+        let us: Vec<f64> = us.iter().map(|&u| self.on_surface(u)).collect();
+        self.s.derivs_grid(&us, vs)
     }
     fn at(&self, u: f64, v: f64) -> DVec3 {
-        self.s.at(u, v)
+        self.s.at(self.on_surface(u), v)
     }
     fn d1(&self, u: f64, v: f64) -> [DVec3; 3] {
-        self.s.d1(u, v)
+        self.s.d1(self.on_surface(u), v)
     }
     fn param_from(&self, p: DVec3, seed: DVec2) -> (DVec2, f64) {
         self.s.param_of(p, Some(seed))
@@ -1177,12 +2103,13 @@ impl GridSurface for GridNurbs<'_> {
     /// (Not every node a little off the surface: an intersection curve's are, and each searched afresh took 12-54 ms
     /// on a displacement map's tube.)
     fn param_of(&self, p: DVec3, seed: Option<DVec2>) -> (DVec2, f64) {
+        let seed = seed.map(|q| DVec2::new(self.on_surface(q.x), q.y));
         let mut r = self.s.param_of(p, seed);
         let Some(s) = seed else { return r };
         // (Open too: on a bumpy surface the iteration from the last node can settle in a dip beside it, a displaced
         // top's rim.)
         let step = (p - self.s.at(s.x, s.y)).length();
-        let off = (1e-9 * (1.0 + p.abs().max_element())).max(0.25 * step);
+        let off = (1e-9 * (1.0 + p.abs().max_element())).max((0.25 * step).min(OFF_SURFACE));
         if r.1 > off {
             // Near the seed first (a dip beside it: a few spans' samples, not the whole surface's, 14 ms a node on a
             // million-pole displacement map), then the whole surface if that's off too.
@@ -1282,9 +2209,10 @@ impl GridSurface for Revolved {
 /// [`mesh_grid`], or why it declines.
 /// The boundary nodes' parameters from their edges' curves on the face, each use's at its nodes' edge parameters: exact
 /// and without a search (a million-pole displacement map's 100 000 rim nodes took seconds to project, some into a dip
-/// of its bumps). None unless every use has one, every node lands in the surface's range and the ones checked on it.
+/// of its bumps), and whether the ones checked are on it (near enough to search from else: an imported face's curves).
+/// None unless every use has one and every node lands in the surface's range.
 #[allow(clippy::too_many_arguments)]
-fn uv_from_curves(face: &MeshFace, edge_nodes: &[Vec<Vec<u32>>], nodes: &[Option<EdgeNodes>], (pc, curves): FaceCurves, s: &impl GridSurface, points: &[DVec3]) -> Option<Vec<DVec2>> {
+fn uv_from_curves(face: &MeshFace, edge_nodes: &[Vec<Vec<u32>>], nodes: &[Option<EdgeNodes>], (pc, curves): FaceCurves, s: &impl GridSurface, points: &[DVec3]) -> Option<(Vec<DVec2>, bool)> {
     let mut uv = vec![DVec2::NAN; points.len()];
     for (l, uses) in face.loops.iter().enumerate() {
         for (k, u) in uses.iter().enumerate() {
@@ -1310,272 +2238,57 @@ fn uv_from_curves(face: &MeshFace, edge_nodes: &[Vec<Vec<u32>>], nodes: &[Option
         return None;
     }
     let every = (points.len() / 64).max(1);
-    for i in (0..points.len()).step_by(every) {
-        if (s.at(uv[i].x, uv[i].y) - points[i]).length() > 1e-5 * (1.0 + points[i].abs().max_element()) {
-            return None;
-        }
-    }
-    Some(uv)
+    let on = |i: usize| (s.at(uv[i].x, uv[i].y) - points[i]).length() <= 1e-5 * (1.0 + points[i].abs().max_element());
+    let all_on = (0..points.len()).step_by(every).all(on);
+    Some((uv, all_on))
 }
 
-fn mesh_grid_why(edges: &[MeshEdge], face: &MeshFace, s: &impl GridSurface, nodes: &[Option<EdgeNodes>], defl: Deflection, pcurves: Option<FaceCurves>) -> Result<FaceMesh, &'static str> {
-    let mut seen = std::collections::HashSet::new();
-    if !s.closed() && !face.loops.iter().flatten().all(|u| seen.insert(u.edge)) {
-        return Err("a seam");
-    }
-    if face.loops.iter().flatten().any(|u| edges.get(u.edge as usize).is_none()) {
-        return Err("an edge not meshed here");
-    }
-    let degenerate = |u: &Use| edges[u.edge as usize].curve == Some(Curve::Degenerate);
-    // An apex or pole has no parameters of its own: its edge's (along u) where the surface reads them so, else its
-    // curve's on the face (below).
-    let has_pole = face.loops.iter().flatten().any(degenerate);
-    if has_pole && !s.degenerate_edges_run_along_u() && pcurves.is_none() {
-        return Err("a degenerate edge");
-    }
-    let mut points: Vec<DVec3> = Vec::new();
-    let mut rings: Vec<Vec<usize>> = Vec::with_capacity(face.loops.len());
-    let mut edge_nodes: Vec<Vec<Vec<u32>>> = Vec::with_capacity(face.loops.len());
-    for l in &face.loops {
-        let (pts, per_use) = loop_nodes(edges, l, nodes).ok_or("an edge not meshed here")?;
-        let base = points.len();
-        rings.push((base..base + pts.len()).collect());
-        edge_nodes.push(per_use.into_iter().map(|idx| idx.into_iter().map(|i| (base + i) as u32).collect()).collect());
-        points.extend(pts);
-    }
-    // A pole's nodes: their u (the edge's parameters), one point but kept apart below.
-    let mut pole_u: Vec<Option<f64>> = vec![None; points.len()];
-    for (l, uses) in face.loops.iter().enumerate() {
-        for (k, u) in uses.iter().enumerate() {
-            if !degenerate(u) {
+/// Nodes in a row on one parameter where the surface is all but a point (a fillet running out to nothing: the ends of its
+/// last arc, nanometres apart, both projected to its middle): each at the side of the node beside it.
+fn apart_on_a_tip(s: &impl GridSurface, rings: &[Vec<usize>], points: &[DVec3], uv: &mut [DVec2], near: f64) {
+    for r in rings {
+        let n = r.len();
+        for k in 0..n {
+            let (a, b) = (r[k], r[(k + 1) % n]);
+            if n < 4 || (uv[a] - uv[b]).length() > 1e-9 * (1.0 + uv[a].length()) || points[a] == points[b] {
                 continue;
             }
-            let n = nodes.get(u.edge as usize).and_then(|n| n.as_ref()).ok_or("an edge not meshed here")?;
-            let ids = &edge_nodes[l][k];
-            if ids.len() != n.params.len() {
-                return Err("a degenerate edge");
-            }
-            for (&id, &t) in ids.iter().zip(&n.params) {
-                pole_u[id as usize] = Some(t);
-            }
-        }
-    }
-    // The boundary on the parameter plane, each node from the last's parameters.
-    let dbg_t = std::time::Instant::now();
-    let dbg = std::env::var_os("NOSHAPE_MESH_DEBUG").is_some();
-    let ((u0, u1), (v0, v1)) = s.range();
-    let off = (defl.linear * 0.25).max(1e-7);
-    let from_curves = pcurves.and_then(|pc| uv_from_curves(face, &edge_nodes, nodes, pc, s, &points));
-    let from_curves_used = from_curves.is_some();
-    let mut uv: Vec<DVec2> = Vec::with_capacity(points.len());
-    if let Some(u) = from_curves {
-        uv = u;
-    } else {
-        let mut seed = None;
-        for (k, p) in points.iter().enumerate() {
-            if k % 1024 == 1023 && crate::cancelled() {
-                return Err("cancelled");
-            }
-            let (mut q, mut d) = s.param_of(*p, seed);
-            // Also from the last step repeated (a rim's coarse nodes, a display preview's, are far apart: from the last
-            // node's parameters alone the iteration settled in a dip of a displacement map's bumps).
-            // (Not for a node a hair off it, as an imported edge's are: 3/1000 of the deflection.)
-            if k >= 2 && d > (1e-9 * (1.0 + p.abs().max_element())).max(0.003 * defl.linear) {
-                let ahead = uv[k - 1] * 2.0 - uv[k - 2];
-                let (q2, d2) = s.param_from(*p, ahead);
-                if d2 < d {
-                    (q, d) = (q2, d2);
-                }
-            }
-            if d.is_nan() || d > off || !q.is_finite() {
-                return Err("a boundary node off the surface");
-            }
-            if let Some(u) = pole_u[k].filter(|_| s.degenerate_edges_run_along_u()) {
-                q.x = u;
-            }
-            // A closed surface's first node on its seam: on the side its next node goes on from (a rim running towards
-            // smaller u from u0 crossed the whole period: a Replace face's displaced tube).
-            if k == 0 && s.closed() && points.len() > 1 {
-                let ((a, b), _) = s.range();
-                let eps = 1e-9 * (b - a).abs().max(1.0);
-                if (q.x - a).abs() <= eps || (q.x - b).abs() <= eps {
-                    let other = DVec2::new(if (q.x - a).abs() <= eps { b } else { a }, q.y);
-                    let step = |c: DVec2| (s.param_of(points[1], Some(c)).0 - c).length();
-                    if step(other) < step(q) {
-                        q = other;
-                    }
-                }
-            }
-            // On a closed surface a node on its seam is at either end of the period: the end nearest the last node (the
-            // projection gave a seam node u 0 where the rim before ran up to u 1 at a displacement map's coarse preview,
-            // and the loop didn't close: BRepMesh took the face, 650 s at 512²).
-            if k > 0 && s.closed() {
-                let ((a, b), _) = s.range();
-                let (period, eps) = (b - a, 1e-9 * (b - a).abs().max(1.0));
-                let last = uv[k - 1].x;
-                for c in [q.x - period, q.x + period] {
-                    if c >= a - eps && c <= b + eps && (c - last).abs() < (q.x - last).abs() {
-                        q.x = c;
-                    }
-                }
-            }
-            uv.push(q);
-            seed = Some(q);
-        }
-        // A run of nodes on a closed surface's seam (up a seam edge) on the side of the node after it (or before): the side
-        // the loop goes on from.
-        if s.closed() {
-            let ((a, b), _) = s.range();
-            let eps = 1e-9 * (b - a).abs().max(1.0);
-            let on_seam = |u: f64| (u - a).abs() <= eps || (u - b).abs() <= eps;
-            for r in &rings {
-                let mut k = 0;
-                while k < r.len() {
-                    if !on_seam(uv[r[k]].x) {
-                        k += 1;
-                        continue;
-                    }
-                    let start = k;
-                    while k < r.len() && on_seam(uv[r[k]].x) {
-                        k += 1;
-                    }
-                    let next = if k < r.len() { Some(uv[r[k]].x) } else { None };
-                    let before = if start > 0 { Some(uv[r[start - 1]].x) } else { r.iter().rev().map(|&i| uv[i].x).find(|&u| !on_seam(u)) };
-                    if let Some(u) = next.or(before) {
-                        let side = if (u - b).abs() < (u - a).abs() { b } else { a };
-                        for &i in &r[start..k] {
-                            uv[i].x = side;
-                        }
-                    }
+            for (i, beside) in [(a, r[(k + n - 1) % n]), (b, r[(k + 2) % n])] {
+                let (q, side) = (uv[i], uv[beside]);
+                let there = [DVec2::new(side.x, q.y), DVec2::new(q.x, side.y)];
+                if let Some(q) = there.into_iter().filter(|c| *c != q).find(|c| s.at(c.x, c.y).distance(points[i]) <= near) {
+                    uv[i] = q;
                 }
             }
         }
     }
-    // A closed surface: each loop by continuity across the seam (a step over half a period is one across it: a
-    // swept hose's wall walked its seam at u0 and then its rim towards smaller u, so the rim came out on the other
-    // side), then shifted by whole periods into the surface's range.
-    let periodic = s.closed() && u0.is_finite() && u1.is_finite() && u1 > u0;
-    if periodic {
-        let period = u1 - u0;
-        for r in &rings {
-            for k in 1..r.len() {
-                let d = uv[r[k]].x - uv[r[k - 1]].x;
-                uv[r[k]].x -= (d / period).round() * period;
-            }
-            // (A seam's nodes are a little either side of it: the nearest whole period.)
-            let min = r.iter().fold(f64::MAX, |m, &k| m.min(uv[k].x));
-            let shift = ((min - u0) / period).round() * period;
-            for &k in r {
-                uv[k].x -= shift;
-            }
-        }
+}
+
+/// The most cells of a grid.
+const MAX_CELLS: usize = 400_000;
+
+/// The steps a surface allows over a box of its parameters: `field`, a raster of `nu` × `nv` cells (scaled by `su`, `sv`),
+/// and how much longer than wide its typical cell is.
+struct Steps {
+    lo: DVec2,
+    hi: DVec2,
+    su: f64,
+    sv: f64,
+    nu: usize,
+    nv: usize,
+    stretch: f64,
+    field: Vec<(f64, f64)>,
+}
+
+impl Steps {
+    /// A box that differs from this one by less than half a cell (a face again, its outline's steps finer).
+    fn serves(&self, lo: DVec2, hi: DVec2) -> bool {
+        let most = 0.5 * (self.hi - self.lo) / DVec2::new(self.nu as f64, self.nv as f64);
+        (lo - self.lo).abs().cmple(most).all() && (hi - self.hi).abs().cmple(most).all()
     }
-    // A pole's run of nodes (a dome's apex, its degenerate edge along u) from the u of the node before it to the u of
-    // the node after it, the two uses of the seam it joins, by its edge's parameters: those are another period's
-    // where the loop read on by continuity round an unbounded revolution (hat8's Mac mini domes: the ring crossed
-    // itself, and the faces beside them went to BRepMesh, 13 s).
-    if !from_curves_used && s.degenerate_edges_run_along_u() {
-        for r in &rings {
-            let n = r.len();
-            let Some(first) = (0..n).find(|&j| pole_u[r[j]].is_none()) else { continue };
-            let at = |j: usize| r[(first + j) % n];
-            let mut j = 0;
-            while j < n {
-                if pole_u[at(j)].is_none() {
-                    j += 1;
-                    continue;
-                }
-                let start = j;
-                while j < n && pole_u[at(j)].is_some() {
-                    j += 1;
-                }
-                let run: Vec<usize> = (start..j).map(at).collect();
-                let (before, after) = (uv[at(start + n - 1)].x, uv[at(j)].x);
-                let (Some(t0), Some(t1)) = (pole_u[run[0]], pole_u[run[run.len() - 1]]) else { continue };
-                let off = (uv[run[0]].x - before).abs() > 1e-9 || (uv[run[run.len() - 1]].x - after).abs() > 1e-9;
-                if run.len() >= 2 && t1 != t0 && off {
-                    for &i in &run {
-                        let f = (pole_u[i].unwrap_or(t0) - t0) / (t1 - t0);
-                        uv[i].x = before + (after - before) * f;
-                    }
-                }
-            }
-        }
-    }
-    // A closed surface without a bounded u (a revolution): each hole by whole turns into its outer loop's span (each
-    // loop reads on from its own first node: 88 of 107 holes of hat8's Mac mini vent band came out a turn before it,
-    // and the triangulation refused the face).
-    if !from_curves_used && s.closed() && !periodic && rings.len() > 1 {
-        let span = |r: &Vec<usize>, uv: &[DVec2]| r.iter().fold((f64::MAX, f64::MIN), |(a, b), &i| (a.min(uv[i].x), b.max(uv[i].x)));
-        if let Some(outer) = (0..rings.len()).max_by(|&a, &b| {
-            let (sa, sb) = (span(&rings[a], &uv), span(&rings[b], &uv));
-            (sa.1 - sa.0).total_cmp(&(sb.1 - sb.0))
-        }) {
-            let (o0, o1) = span(&rings[outer], &uv);
-            for r in rings.iter().enumerate().filter(|(k, _)| *k != outer).map(|(_, r)| r) {
-                let (a, b) = span(r, &uv);
-                let turns = if b < o0 { ((o0 - a) / TAU).ceil() } else if a > o1 { -((b - o1) / TAU).ceil() } else { 0.0 };
-                if turns != 0.0 && b - a < TAU {
-                    for &i in r {
-                        uv[i].x += turns * TAU;
-                    }
-                }
-            }
-        }
-    }
-    // Each loop closes on the parameter plane (none round a closed surface's period).
-    for r in &rings {
-        // (A pole's u is its edge's, not its point's.)
-        if pole_u[r[0]].is_some() {
-            continue;
-        }
-        let last = uv[r[r.len() - 1]];
-        let (mut q, _) = s.param_of(points[r[0]], Some(last));
-        if periodic {
-            q.x -= ((q.x - last.x) / (u1 - u0)).round() * (u1 - u0);
-        }
-        if (q - uv[r[0]]).length() > 1e-6 * (1.0 + q.length()) {
-            return Err("a loop round the surface");
-        }
-        if periodic && r.iter().any(|&k| uv[k].x > u1 + 1e-4 * (u1 - u0) || uv[k].x < u0 - 1e-4 * (u1 - u0)) {
-            return Err("a loop across the seam");
-        }
-    }
-    // Boundary nodes closer than the triangulation tells apart (an edge split up to a slight crease in steps of
-    // nanometres: a swept hose's seam) stand for one: the one at the least point, so a seam's two uses keep the
-    // same.
-    let diag = points.iter().fold((DVec3::splat(f64::MAX), DVec3::splat(f64::MIN)), |(a, b), q| (a.min(*q), b.max(*q)));
-    let near = 1e-6 * (diag.1 - diag.0).length();
-    let least = |a: DVec3, b: DVec3| a.to_array().partial_cmp(&b.to_array()) == Some(std::cmp::Ordering::Less);
-    for r in rings.iter_mut() {
-        let n = r.len();
-        // Start after a gap, so no cluster wraps round the ring's start.
-        let Some(start) = (0..n).find(|&k| (points[r[k]] - points[r[(k + n - 1) % n]]).length() >= near) else { continue };
-        let walk: Vec<usize> = (0..n).map(|k| r[(start + k) % n]).collect();
-        let mut kept: Vec<usize> = Vec::with_capacity(n);
-        let mut cluster: Vec<usize> = Vec::new();
-        for (k, &i) in walk.iter().enumerate() {
-            cluster.push(i);
-            let next = walk.get(k + 1).copied();
-            if next.is_none_or(|j| (points[j] - points[i]).length() >= near || pole_u[i].is_some() || pole_u[j].is_some()) {
-                kept.push(*cluster.iter().reduce(|a, b| if least(points[*b], points[*a]) { b } else { a }).expect("one"));
-                cluster.clear();
-            }
-        }
-        if kept.len() >= 3 {
-            *r = kept;
-        }
-    }
-    let (mut lo, mut hi) = uv.iter().fold((DVec2::splat(f64::MAX), DVec2::splat(f64::MIN)), |(a, b), q| (a.min(*q), b.max(*q)));
-    // A seam's nodes a little past it don't widen the grid: a step of 1e-7 between them and the first knot made the
-    // other way's ten times that (a hose wall's 30000 rows).
-    if periodic {
-        (lo.x, hi.x) = (lo.x.max(u0), hi.x.min(u1));
-    }
-    if !(hi.x > lo.x && hi.y > lo.y) {
-        return Err("a flat parameter box");
-    }
-    let nb_points = points.len();
+}
+
+fn steps_over(s: &impl GridSurface, lo: DVec2, hi: DVec2, defl: Deflection) -> Result<Steps, &'static str> {
     // Scale: the mean first derivatives over the box.
     let samples = 5;
     let (mut su, mut sv, mut n) = (0.0, 0.0, 0.0);
@@ -1676,13 +2389,21 @@ fn mesh_grid_why(edges: &[MeshEdge], face: &MeshFace, s: &impl GridSurface, node
     // The face's typical cell shape (a long bend's: a sliver along its flat length, as BRepMesh's), the plane it is
     // triangulated on stretched so that one is square; a cell no more than ten times longer either way than that (a
     // boundary node amid cells far longer fanned triangles across several: a wavy tube's seam, 11° of turn).
-    let mut shapes: Vec<f64> = field.iter().map(|f| f.1 / f.0).collect();
-    let mid = shapes.len() / 2;
-    let typical = *shapes.select_nth_unstable_by(mid, f64::total_cmp).1;
+    let middle = |mut shapes: Vec<f64>| {
+        let mid = shapes.len() / 2;
+        *shapes.select_nth_unstable_by(mid, f64::total_cmp).1
+    };
+    let typical = middle(field.iter().map(|f| f.1 / f.0).collect());
+    // (Where the whole face is narrower than a cell could be, its width is no measure of how it bends: a triangle in a
+    // narrow band round a bend, as long as a cell along it, stood up on its side.)
+    let stretch = middle(field.iter().map(|f| match (f.0 >= w, f.1 >= h) {
+        (false, true) => (h / f.0).max(1.0),
+        (true, false) => (f.1 / w).min(1.0),
+        _ => f.1 / f.0,
+    }).collect());
     for f in &mut field {
         *f = (f.0.min(10.0 * f.1 / typical), f.1.min(10.0 * typical * f.0));
     }
-    let flat = |q: DVec2| DVec2::new(q.x * su, q.y * sv / typical);
     for _ in 0..4 {
         let mut changed = false;
         for pass in 0..4 {
@@ -1712,7 +2433,6 @@ fn mesh_grid_why(edges: &[MeshEdge], face: &MeshFace, s: &impl GridSurface, node
     // The cells: the box cut into as many as each part's steps ask (its raster cells' least), until none asks more.
     // Past the limit, no more cuts: a mesh coarser than the deflections ask rather than BRepMesh's (half an hour on a
     // 512 × 512 pole displacement map).
-    const MAX_CELLS: usize = 400_000;
     // (Over the limit, every step longer by the same factor: coarser evenly, not cut short somewhere.)
     let need: f64 = field.iter().map(|f| (cw / f.0) * (ch / f.1)).sum();
     if need > 0.4 * MAX_CELLS as f64 {
@@ -1721,6 +2441,300 @@ fn mesh_grid_why(edges: &[MeshEdge], face: &MeshFace, s: &impl GridSurface, node
             *f = (f.0 * k, f.1 * k);
         }
     }
+    Ok(Steps { lo, hi, su, sv, nu, nv, stretch, field })
+}
+
+fn mesh_grid_why(edges: &[MeshEdge], face: &MeshFace, s: &impl GridSurface, nodes: &[Option<EdgeNodes>], defl: Deflection, pcurves: Option<FaceCurves>, outline: &mut Outline) -> Result<FaceMesh, &'static str> {
+    let mut seen = HashSet::default();
+    if !s.closed() && !face.loops.iter().flatten().all(|u| seen.insert(u.edge)) {
+        return Err("a seam");
+    }
+    if face.loops.iter().flatten().any(|u| edges.get(u.edge as usize).is_none()) {
+        return Err("an edge not meshed here");
+    }
+    let degenerate = |u: &Use| edges[u.edge as usize].curve == Some(Curve::Degenerate);
+    // An apex or pole has no parameters of its own: its edge's (along u) where the surface reads them so, else its
+    // curve's on the face (below).
+    let has_pole = face.loops.iter().flatten().any(degenerate);
+    if has_pole && !s.degenerate_edges_run_along_u() && pcurves.is_none() {
+        return Err("a degenerate edge");
+    }
+    let mut points: Vec<DVec3> = Vec::new();
+    let mut rings: Vec<Vec<usize>> = Vec::with_capacity(face.loops.len());
+    let mut edge_nodes: Vec<Vec<Vec<u32>>> = Vec::with_capacity(face.loops.len());
+    for l in &face.loops {
+        let (pts, per_use) = loop_nodes(edges, l, nodes).ok_or("an edge not meshed here")?;
+        let base = points.len();
+        rings.push((base..base + pts.len()).collect());
+        edge_nodes.push(per_use.into_iter().map(|idx| idx.into_iter().map(|i| (base + i) as u32).collect()).collect());
+        points.extend(pts);
+    }
+    // A pole's nodes: their u (the edge's parameters), one point but kept apart below.
+    let mut pole_u: Vec<Option<f64>> = vec![None; points.len()];
+    for (l, uses) in face.loops.iter().enumerate() {
+        for (k, u) in uses.iter().enumerate() {
+            if !degenerate(u) {
+                continue;
+            }
+            let n = nodes.get(u.edge as usize).and_then(|n| n.as_ref()).ok_or("an edge not meshed here")?;
+            let ids = &edge_nodes[l][k];
+            if ids.len() != n.params.len() {
+                return Err("a degenerate edge");
+            }
+            for (&id, &t) in ids.iter().zip(&n.params) {
+                pole_u[id as usize] = Some(t);
+            }
+        }
+    }
+    // The boundary on the parameter plane, each node from the last's parameters.
+    let dbg_t = std::time::Instant::now();
+    let dbg = std::env::var_os("NOSHAPE_MESH_DEBUG").is_some();
+    let ((u0, u1), (v0, v1)) = s.range();
+    let off = (defl.linear * 0.25).max(1e-7);
+    let from_curves = pcurves.and_then(|pc| uv_from_curves(face, &edge_nodes, nodes, pc, s, &points));
+    let from_curves_used = from_curves.as_ref().is_some_and(|c| c.1);
+    let mut uv: Vec<DVec2> = Vec::with_capacity(points.len());
+    if let Some((u, true)) = from_curves {
+        uv = u;
+    } else {
+        let curves = from_curves.map(|c| c.0);
+        let mut seed = None;
+        for (k, p) in points.iter().enumerate() {
+            if k % 1024 == 1023 && crate::cancelled() {
+                return Err("cancelled");
+            }
+            let strict = (1e-9 * (1.0 + p.abs().max_element())).max((0.003 * defl.linear).min(OFF_SURFACE));
+            // (From its curve on the face first: where a fillet pinches, the last node's parameters lead to its other side.)
+            let at = curves.as_ref().map(|c| s.param_from(*p, c[k])).filter(|a| a.1 <= strict);
+            let (mut q, mut d) = at.unwrap_or_else(|| s.param_of(*p, seed));
+            // Also from the last step repeated (a rim's coarse nodes, a display preview's, are far apart: from the last
+            // node's parameters alone the iteration settled in a dip of a displacement map's bumps).
+            // (Not for a node a hair off it, as an imported edge's are: 3/1000 of the deflection.)
+            if k >= 2 && d > strict {
+                let ahead = uv[k - 1] * 2.0 - uv[k - 2];
+                let (q2, d2) = s.param_from(*p, ahead);
+                if d2 < d {
+                    (q, d) = (q2, d2);
+                }
+            }
+            if d.is_nan() || d > off || !q.is_finite() {
+                return Err("a boundary node off the surface");
+            }
+            if let Some(u) = pole_u[k].filter(|_| s.degenerate_edges_run_along_u()) {
+                q.x = u;
+            }
+            // A closed surface's first node on its seam: on the side its next node goes on from (a rim running towards
+            // smaller u from u0 crossed the whole period: a Replace face's displaced tube).
+            if k == 0 && s.closed() && points.len() > 1 {
+                let ((a, b), _) = s.range();
+                let eps = 1e-9 * (b - a).abs().max(1.0);
+                if (q.x - a).abs() <= eps || (q.x - b).abs() <= eps {
+                    let other = DVec2::new(if (q.x - a).abs() <= eps { b } else { a }, q.y);
+                    let step = |c: DVec2| (s.param_of(points[1], Some(c)).0 - c).length();
+                    if step(other) < step(q) {
+                        q = other;
+                    }
+                }
+            }
+            // On a closed surface a node on its seam is at either end of the period: the end nearest the last node (the
+            // projection gave a seam node u 0 where the rim before ran up to u 1 at a displacement map's coarse preview,
+            // and the loop didn't close: BRepMesh took the face, 650 s at 512²).
+            if k > 0 && s.closed() {
+                let ((a, b), _) = s.range();
+                let (period, eps) = (b - a, 1e-9 * (b - a).abs().max(1.0));
+                let last = uv[k - 1].x;
+                for c in [q.x - period, q.x + period] {
+                    if c >= a - eps && c <= b + eps && (c - last).abs() < (q.x - last).abs() {
+                        q.x = c;
+                    }
+                }
+            }
+            uv.push(q);
+            seed = Some(q);
+        }
+        // A run of nodes on a closed surface's seam (up a seam edge) on the side of the node after it (or before): the side
+        // the loop goes on from.
+        if s.closed() {
+            let ((a, b), _) = s.range();
+            let eps = 1e-9 * (b - a).abs().max(1.0);
+            let on_seam = |u: f64| (u - a).abs() <= eps || (u - b).abs() <= eps;
+            for r in &rings {
+                let mut k = 0;
+                while k < r.len() {
+                    if !on_seam(uv[r[k]].x) {
+                        k += 1;
+                        continue;
+                    }
+                    let start = k;
+                    while k < r.len() && on_seam(uv[r[k]].x) {
+                        k += 1;
+                    }
+                    let next = if k < r.len() { Some(uv[r[k]].x) } else { None };
+                    let before = if start > 0 { Some(uv[r[start - 1]].x) } else { r.iter().rev().map(|&i| uv[i].x).find(|&u| !on_seam(u)) };
+                    if let Some(u) = next.or(before) {
+                        let side = if (u - b).abs() < (u - a).abs() { b } else { a };
+                        for &i in &r[start..k] {
+                            uv[i].x = side;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    // A closed surface: each loop by continuity across the seam (a step over half a period is one across it: a
+    // swept hose's wall walked its seam at u0 and then its rim towards smaller u, so the rim came out on the other
+    // side), then shifted by whole periods into the surface's range.
+    let periodic = s.closed() && u0.is_finite() && u1.is_finite() && u1 > u0;
+    if periodic {
+        let period = u1 - u0;
+        for r in &rings {
+            for k in 1..r.len() {
+                let d = uv[r[k]].x - uv[r[k - 1]].x;
+                uv[r[k]].x -= (d / period).round() * period;
+            }
+            // (A seam's nodes are a little either side of it: the nearest whole period; one that starts well before
+            // the seam and runs on past it goes on into the next turn.)
+            let min = r.iter().fold(f64::MAX, |m, &k| m.min(uv[k].x));
+            let turns = ((min - u0) / period).round();
+            let turns = if min - turns * period < u0 - 1e-4 * period { turns - 1.0 } else { turns };
+            for &k in r {
+                uv[k].x -= turns * period;
+            }
+        }
+        // A hole before its face's outer loop, that starts past it: on the next turn too.
+        let span = |r: &[usize], uv: &[DVec2]| r.iter().fold((f64::MAX, f64::MIN), |(a, b), &i| (a.min(uv[i].x), b.max(uv[i].x)));
+        let spans: Vec<(f64, f64)> = rings.iter().map(|r| span(r, &uv)).collect();
+        let outer = spans.iter().copied().max_by(|a, b| (a.1 - a.0).total_cmp(&(b.1 - b.0))).unwrap_or((u0, u1));
+        for (r, &(a, b)) in rings.iter().zip(&spans) {
+            if a < outer.0 - 1e-4 * period && b + period <= outer.1 + 1e-4 * period {
+                for &k in r {
+                    uv[k].x += period;
+                }
+            }
+        }
+    }
+    // A pole's run of nodes (a dome's apex, its degenerate edge along u) from the u of the node before it to the u of
+    // the node after it, the two uses of the seam it joins, by its edge's parameters: those are another period's
+    // where the loop read on by continuity round an unbounded revolution (hat8's Mac mini domes: the ring crossed
+    // itself, and the faces beside them went to BRepMesh, 13 s).
+    if !from_curves_used && s.degenerate_edges_run_along_u() {
+        for r in &rings {
+            let n = r.len();
+            let Some(first) = (0..n).find(|&j| pole_u[r[j]].is_none()) else { continue };
+            let at = |j: usize| r[(first + j) % n];
+            let mut j = 0;
+            while j < n {
+                if pole_u[at(j)].is_none() {
+                    j += 1;
+                    continue;
+                }
+                let start = j;
+                while j < n && pole_u[at(j)].is_some() {
+                    j += 1;
+                }
+                let run: Vec<usize> = (start..j).map(at).collect();
+                let (before, after) = (uv[at(start + n - 1)].x, uv[at(j)].x);
+                let (Some(t0), Some(t1)) = (pole_u[run[0]], pole_u[run[run.len() - 1]]) else { continue };
+                let off = (uv[run[0]].x - before).abs() > 1e-9 || (uv[run[run.len() - 1]].x - after).abs() > 1e-9;
+                if run.len() >= 2 && t1 != t0 && off {
+                    for &i in &run {
+                        let f = (pole_u[i].unwrap_or(t0) - t0) / (t1 - t0);
+                        uv[i].x = before + (after - before) * f;
+                    }
+                }
+            }
+        }
+    }
+    // A closed surface without a bounded u (a revolution): each hole by whole turns into its outer loop's span (each
+    // loop reads on from its own first node: 88 of 107 holes of hat8's Mac mini vent band came out a turn before it,
+    // and the triangulation refused the face).
+    if !from_curves_used && s.closed() && !periodic && rings.len() > 1 {
+        let span = |r: &Vec<usize>, uv: &[DVec2]| r.iter().fold((f64::MAX, f64::MIN), |(a, b), &i| (a.min(uv[i].x), b.max(uv[i].x)));
+        if let Some(outer) = (0..rings.len()).max_by(|&a, &b| {
+            let (sa, sb) = (span(&rings[a], &uv), span(&rings[b], &uv));
+            (sa.1 - sa.0).total_cmp(&(sb.1 - sb.0))
+        }) {
+            let (o0, o1) = span(&rings[outer], &uv);
+            for r in rings.iter().enumerate().filter(|(k, _)| *k != outer).map(|(_, r)| r) {
+                let (a, b) = span(r, &uv);
+                let turns = if b < o0 { ((o0 - a) / TAU).ceil() } else if a > o1 { -((b - o1) / TAU).ceil() } else { 0.0 };
+                if turns != 0.0 && b - a < TAU {
+                    for &i in r {
+                        uv[i].x += turns * TAU;
+                    }
+                }
+            }
+        }
+    }
+    apart_on_a_tip(s, &rings, &points, &mut uv, (1e-3 * defl.linear).clamp(1e-7, 1e-6));
+    // Each loop closes on the parameter plane (none round a closed surface's period).
+    for r in &rings {
+        // (A pole's u is its edge's, not its point's.)
+        if pole_u[r[0]].is_some() {
+            continue;
+        }
+        let last = uv[r[r.len() - 1]];
+        let (mut q, _) = s.param_of(points[r[0]], Some(last));
+        if periodic {
+            q.x -= ((q.x - last.x) / (u1 - u0)).round() * (u1 - u0);
+        }
+        // (Two parameters of one point that the surface between them stays at, where it is all but a point; or as near as
+        // an imported edge is to its surface.)
+        let between = (q + uv[r[0]]) * 0.5;
+        let (lo, hi) = r.iter().map(|&k| uv[k]).fold((DVec2::MAX, DVec2::MIN), |(lo, hi), q| (lo.min(q), hi.max(q)));
+        let hair = (1e-6 * (1.0 + q.length())).max(LOOP_HAIR * (hi - lo).length());
+        let closes = periodic || s.closed() || !from_curves_used;
+        if closes && (q - uv[r[0]]).length() > hair && s.at(between.x, between.y).distance(points[r[0]]) > (0.003 * defl.linear).clamp(1e-6, OFF_SURFACE) {
+            return Err("a loop round the surface");
+        }
+        if periodic && r.iter().any(|&k| uv[k].x > u1 + (1.0 + 1e-4) * (u1 - u0) || uv[k].x < u0 - 1e-4 * (u1 - u0)) {
+            return Err("a loop across the seam");
+        }
+    }
+    // Boundary nodes closer than the triangulation tells apart (an edge split up to a slight crease in steps of
+    // nanometres: a swept hose's seam) stand for one: the one at the least point, so a seam's two uses keep the
+    // same.
+    let diag = points.iter().fold((DVec3::splat(f64::MAX), DVec3::splat(f64::MIN)), |(a, b), q| (a.min(*q), b.max(*q)));
+    let near = NEAR * (diag.1 - diag.0).length();
+    let least = |a: DVec3, b: DVec3| a.to_array().partial_cmp(&b.to_array()) == Some(std::cmp::Ordering::Less);
+    for r in rings.iter_mut() {
+        let n = r.len();
+        // Start after a gap, so no cluster wraps round the ring's start.
+        let Some(start) = (0..n).find(|&k| (points[r[k]] - points[r[(k + n - 1) % n]]).length() >= near) else { continue };
+        let walk: Vec<usize> = (0..n).map(|k| r[(start + k) % n]).collect();
+        let mut kept: Vec<usize> = Vec::with_capacity(n);
+        let mut cluster: Vec<usize> = Vec::new();
+        for (k, &i) in walk.iter().enumerate() {
+            cluster.push(i);
+            let next = walk.get(k + 1).copied();
+            if next.is_none_or(|j| (points[j] - points[i]).length() >= near || pole_u[i].is_some() || pole_u[j].is_some()) {
+                kept.push(*cluster.iter().reduce(|a, b| if least(points[*b], points[*a]) { b } else { a }).expect("one"));
+                cluster.clear();
+            }
+        }
+        if kept.len() >= 3 {
+            *r = kept;
+        }
+    }
+    let (mut lo, mut hi) = uv.iter().fold((DVec2::splat(f64::MAX), DVec2::splat(f64::MIN)), |(a, b), q| (a.min(*q), b.max(*q)));
+    // A seam's nodes a little past it don't widen the grid: a step of 1e-7 between them and the first knot made the
+    // other way's ten times that (a hose wall's 30000 rows).
+    if periodic {
+        lo.x = lo.x.max(u0);
+        if hi.x <= u1 + 1e-4 * (u1 - u0) {
+            hi.x = hi.x.min(u1);
+        }
+    }
+    if !(hi.x > lo.x && hi.y > lo.y) {
+        return Err("a flat parameter box");
+    }
+    let nb_points = points.len();
+    if !outline.steps.as_ref().is_some_and(|k| k.serves(lo, hi)) {
+        outline.steps = Some(steps_over(s, lo, hi, defl)?);
+    }
+    let Some(&Steps { lo, hi, su, sv, nu, nv, stretch, ref field }) = outline.steps.as_ref() else { return Err("no steps") };
+    let (w, h) = ((hi.x - lo.x) * su, (hi.y - lo.y) * sv);
+    let flat = |q: DVec2| DVec2::new(q.x * su, q.y * sv / stretch);
     let raster = |a: f64, b: f64, lo: f64, hi: f64, n: usize| {
         let t = |x: f64| (x - lo) / (hi - lo) * n as f64;
         let first = (t(a).floor().max(0.0) as usize).min(n - 1);
@@ -1760,10 +2774,10 @@ fn mesh_grid_why(edges: &[MeshEdge], face: &MeshFace, s: &impl GridSurface, node
     // The cells' corners inside the box, each with its least cell's smaller side (on that plane). One corner reached by two
     // cells' cuts differs in its last digits: snapped to a grid four times the triangulation's (2^22 across), so it
     // is one node (two that close fail the triangulation).
-    let snap = w.max(h / typical) / f64::from(1u32 << 20);
-    let mut corners: std::collections::HashMap<(i64, i64), f64> = std::collections::HashMap::new();
+    let snap = w.max(h / stretch) / f64::from(1u32 << 20);
+    let mut corners: HashMap<(i64, i64), f64> = Default::default();
     for c in &leaves {
-        let side = ((c[1] - c[0]) * su).min((c[3] - c[2]) * sv / typical);
+        let side = ((c[1] - c[0]) * su).min((c[3] - c[2]) * sv / stretch);
         for (u, v) in [(c[0], c[2]), (c[1], c[2]), (c[0], c[3]), (c[1], c[3])] {
             if u <= lo.x || u >= hi.x || v <= lo.y || v >= hi.y || u <= u0 || u >= u1 || v <= v0 || v >= v1 {
                 continue;
@@ -1773,7 +2787,7 @@ fn mesh_grid_why(edges: &[MeshEdge], face: &MeshFace, s: &impl GridSurface, node
             *e = e.min(side);
         }
     }
-    let mut candidates: Vec<(DVec2, f64)> = corners.into_iter().map(|((x, y), side)| (DVec2::new(x as f64 * snap / su, y as f64 * snap * typical / sv), side)).collect();
+    let mut candidates: Vec<(DVec2, f64)> = corners.into_iter().map(|((x, y), side)| (DVec2::new(x as f64 * snap / su, y as f64 * snap * stretch / sv), side)).collect();
     // By rows (each row's boundary crossings once), in a fixed order whatever the hashing.
     candidates.sort_by(|a, b| a.0.y.total_cmp(&b.0.y).then(a.0.x.total_cmp(&b.0.x)));
     // Interior nodes: inside the boundary (even-odd), at least a third of their cells' side from it. The boundary's
@@ -1786,7 +2800,7 @@ fn mesh_grid_why(edges: &[MeshEdge], face: &MeshFace, s: &impl GridSurface, node
         let mid = sides.len() / 2;
         *sides.select_nth_unstable_by(mid, f64::total_cmp).1 / 3.0
     };
-    let mut cells: std::collections::HashMap<(i64, i64), Vec<u32>> = std::collections::HashMap::new();
+    let mut cells: HashMap<(i64, i64), Vec<u32>> = Default::default();
     if cell > 0.0 {
         let key = |q: DVec2| ((q.x / cell).floor() as i64, (q.y / cell).floor() as i64);
         for (k, &(a, b)) in segs.iter().enumerate() {
@@ -1850,7 +2864,14 @@ fn mesh_grid_why(edges: &[MeshEdge], face: &MeshFace, s: &impl GridSurface, node
     }
     let all: Vec<cdt::Pt> = uv.iter().chain(&interior).map(|q| flat(*q)).map(|q| cdt::Pt { x: q.x, y: q.y }).collect();
     let inner: Vec<usize> = (nb..nb + interior.len()).collect();
-    let mut triangles = cdt::triangulate_with(&all, &rings, &inner).ok_or("the triangulation failed")?;
+    let lobes = || outline.last.then(|| cdt::triangulate_lobes(&all, &rings, &inner, &|a, b| points[a] == points[b])).flatten();
+    let whole = cdt::triangulate_with(&all, &rings, &inner);
+    let refine = whole.is_some() && !has_pole;
+    let Some(mut triangles) = whole.or_else(lobes) else {
+        outline.tangled = true;
+        outline.crossed.extend(crossed_steps(&all, face, &edge_nodes));
+        return Err("the triangulation failed");
+    };
     // (A triangle with two of a pole's nodes is a point and a segment: none.)
     if has_pole {
         let at_pole = |k: u32| pole_u.get(k as usize).is_some_and(|u| u.is_some());
@@ -1861,13 +2882,63 @@ fn mesh_grid_why(edges: &[MeshEdge], face: &MeshFace, s: &impl GridSurface, node
     }
     // Each node's point and derivatives once (a big face's on several threads); normals ∂u × ∂v (at a degenerate
     // point, its triangles').
-    let nodes: Vec<DVec2> = uv.iter().chain(&interior).copied().collect();
+    let mut nodes: Vec<DVec2> = uv.iter().chain(&interior).copied().collect();
     let mut d1 = vec![[DVec3::ZERO; 3]; nodes.len()];
     for (k, d) in in_parallel(nodes.len(), 8192, |k| s.d1(nodes[k].x, nodes[k].y)) {
         d1[k] = d;
     }
+    let mut normals: Vec<DVec3> = d1.iter().map(normal_of).collect();
+    let cut = |nodes: &mut Vec<DVec2>, d1: &mut Vec<[DVec3; 3]>, normals: &mut Vec<DVec3>, triangles: &mut Vec<[u32; 3]>, sides: &[(u32, u32)], middles: &Middles| {
+        let first = nodes.len() as u32;
+        nodes.extend(sides.iter().map(|&(a, b)| 0.5 * (nodes[a as usize] + nodes[b as usize])).collect::<Vec<_>>());
+        d1.extend(sides.iter().map(|side| middles.get(side).copied().unwrap_or_else(|| middle(s, nodes, *side))));
+        normals.extend(d1[first as usize..].iter().map(normal_of));
+        *triangles = cut_sides(triangles, sides, first);
+        first
+    };
+    for _ in 0..if refine { BENT_ROUNDS } else { 0 } {
+        let angular = if too_flat(&d1, &normals, &triangles, defl.angular) { SMALL_TURN * defl.angular } else { defl.angular };
+        let more = too_bent(s, &nodes, &d1, &normals, &triangles, angular);
+        if more.is_empty() {
+            break;
+        }
+        let first = cut(&mut nodes, &mut d1, &mut normals, &mut triangles, &more, &Middles::default());
+        swap_sides(&nodes, |k| flat(nodes[k as usize]).extend(0.0), first, &mut triangles);
+    }
+    let (mut missed, mut middles) = (f64::INFINITY, Middles::default());
+    for _ in 0..if refine { OFF_ROUNDS } else { 0 } {
+        let Some((mut off, mut sides)) = off_area(s, &nodes, &d1, &triangles, area_off(defl), &mut middles) else { break };
+        let mut swapped = triangles.clone();
+        swap_sides(&nodes, |k| d1[k as usize][0], 0, &mut swapped);
+        if (off + flat_area(&d1, &swapped) - flat_area(&d1, &triangles)).abs() < off.abs() {
+            triangles = swapped;
+            let Some(left) = off_area(s, &nodes, &d1, &triangles, area_off(defl), &mut middles) else { break };
+            (off, sides) = left;
+        }
+        if off.abs() > OFF_FALLS * std::mem::replace(&mut missed, off.abs()) {
+            break;
+        }
+        cut(&mut nodes, &mut d1, &mut normals, &mut triangles, &sides, &middles);
+    }
+    for _ in 0..if refine { FOLD_ROUNDS } else { 0 } {
+        let over = folded(&points, &d1, &normals, &triangles);
+        if over.is_empty() {
+            break;
+        }
+        let stays = |k: usize| k < nb || over.binary_search(&(k as u32)).is_err();
+        let kept: Vec<usize> = (0..nodes.len()).filter(|&k| stays(k)).collect();
+        let at = |k: usize| {
+            let q = flat(nodes[k]);
+            cdt::Pt { x: q.x, y: q.y }
+        };
+        let whole = || cdt::triangulate_with(&kept.iter().map(|&k| at(k)).collect::<Vec<_>>(), &rings, &(nb..kept.len()).collect::<Vec<_>>());
+        let Some(fewer) = without(&triangles, &over, &at).or_else(whole) else { break };
+        triangles = fewer;
+        nodes = kept.iter().map(|&k| nodes[k]).collect();
+        d1 = kept.iter().map(|&k| d1[k]).collect();
+        normals = kept.iter().map(|&k| normals[k]).collect();
+    }
     points.extend(d1[nb..].iter().map(|d| d[0]));
-    let mut normals: Vec<DVec3> = d1.iter().map(|d| d[1].cross(d[2]).normalize_or_zero()).collect();
     // (A pole's ∂u is all but nothing there, ∂u × ∂v turned any way: the surface's normal a hair inside the face
     // from it, which tends to the pole's.)
     let vmid = 0.5 * (lo.y + hi.y);

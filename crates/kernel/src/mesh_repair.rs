@@ -4,7 +4,7 @@
 //! triangulated again in its parameter plane (scaled by the surface's first derivatives, near isotropic) with its
 //! boundary as constraints, so it stays welded to the faces around it.
 
-use crate::mesh::Tessellation;
+use crate::mesh::{FaceRange, Tessellation};
 use crate::shape::{Shape, ShapeType};
 use glam::{DVec2, DVec3};
 use noshape_brep::mesh::cdt::{self, Pt};
@@ -48,6 +48,34 @@ fn edge(a: u32, b: u32) -> u64 {
     (a as u64) << 32 | b as u64
 }
 
+/// Whether a face's area in `a` (`scale` times too large) is off its area in `b` by more than the outline's steps may
+/// leave it: a fiftieth.
+pub fn areas_differ(a: &Tessellation, scale: f64, b: &Tessellation) -> bool {
+    let area = |t: &Tessellation, f: &FaceRange| -> f64 {
+        let at = |i: u32| DVec3::from(t.positions[i as usize].map(f64::from));
+        t.indices[f.first_index as usize..(f.first_index + f.index_count) as usize].chunks_exact(3).map(|c| (at(c[1]) - at(c[0])).cross(at(c[2]) - at(c[0])).length() / 2.0).sum()
+    };
+    a.faces.len() != b.faces.len() || a.faces.iter().zip(&b.faces).any(|(f, g)| (area(a, f) / scale - area(b, g)).abs() > 0.02 * area(b, g))
+}
+
+/// How many triangle sides have no triangle on their other side: 0 for a closed surface.
+pub fn open_sides(t: &Tessellation) -> usize {
+    let weld = weld(t);
+    let mut ways: Vec<u64> = edge_keys(&t.indices, &weld).collect();
+    let mut back: Vec<u64> = ways.iter().map(|k| k.rotate_left(32)).collect();
+    ways.sort_unstable();
+    back.sort_unstable();
+    let (mut i, mut j, mut both) = (0, 0, 0);
+    while i < ways.len() && j < back.len() {
+        match ways[i].cmp(&back[j]) {
+            std::cmp::Ordering::Less => i += 1,
+            std::cmp::Ordering::Greater => j += 1,
+            std::cmp::Ordering::Equal => (i, j, both) = (i + 1, j + 1, both + 1),
+        }
+    }
+    ways.len() - both
+}
+
 /// Each triangle wound against its neighbours (an edge it uses the way another triangle does) turned when that makes
 /// fewer such edges: a mesher's triangle wound the other way, without turning one the corners' normals mislead
 /// about. Returns how many.
@@ -71,11 +99,13 @@ pub fn orient_by_neighbours(t: &mut Tessellation) -> usize {
         for tri in t.indices.as_chunks_mut::<3>().0 {
             let w = tri.map(|i| weld[i as usize]);
             let sides = [(w[0], w[1]), (w[1], w[2]), (w[2], w[0])];
-            let against = sides.iter().filter(|(a, b)| used.get(&edge(*a, *b)).copied().unwrap_or(0) > 1).count();
+            // (Its side used more its way than the other, by more than its own: where four triangles meet at one, two each way.)
+            let count = |a: u32, b: u32| used.get(&edge(a, b)).copied().unwrap_or(0);
+            let against = sides.iter().filter(|&&(a, b)| count(a, b) > count(b, a) + 1).count();
             if against == 0 {
                 continue;
             }
-            let turned_against = sides.iter().filter(|(a, b)| used.get(&edge(*b, *a)).copied().unwrap_or(0) > 0).count();
+            let turned_against = sides.iter().filter(|&&(a, b)| count(b, a) >= count(a, b)).count();
             if turned_against >= against {
                 continue;
             }
@@ -171,14 +201,16 @@ fn weld(t: &Tessellation) -> Vec<u32> {
 pub fn repair_folded_faces(shape: &Shape, t: &mut Tessellation) -> usize {
     let weld = weld(t);
     let tris_of = |r: &crate::mesh::FaceRange| &t.indices[r.first_index as usize..(r.first_index + r.index_count) as usize];
-    // The folded faces: an edge used twice the same way within the face.
+    // The folded faces: an edge used twice the same way within the face, and not the other.
     let mut keys: Vec<u64> = Vec::new();
     let folded: Vec<usize> = (0..t.faces.len())
         .filter(|&fi| {
             keys.clear();
             keys.extend(edge_keys(tris_of(&t.faces[fi]), &weld));
             keys.sort_unstable();
-            keys.windows(2).any(|p| p[0] == p[1])
+            // (Not a side four of its triangles meet at, two each way: a sliver's tip.)
+            let used = |k: u64| keys.partition_point(|x| *x <= k) - keys.partition_point(|x| *x < k);
+            keys.windows(2).any(|p| p[0] == p[1] && used(p[0]) > used(p[0].rotate_left(32)) + 1)
         })
         .collect();
     if folded.is_empty() {
