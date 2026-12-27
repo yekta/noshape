@@ -8,9 +8,15 @@
   Now that A really is picked, the four panels are measured with content for the first time: new red there is possible.
 - ymini's ticket (`b5sb5a29w`, log `dbg-start.log`) no longer prints DBG lines: it runs ui, theme and start-ui whole, then the first half of the
   box tests (40 min at most, ends "DBG-DONE"). It is set aside in ymini's queue: leave it.
-- **The new app is built** (20:42, spark `ringnx` = e84af0ca27). Unit `design-shoot20` (log `shoot20.log`, ends SHOOT-DONE) shoots on :590/:591, one run after another:
-  `nx20a` the missing pictures and fixed screens, `nx20b` own2/own3 again, `nx20c` the six new scenes, `nx20A`..`nx20G` the batches. Start no other nx6.sh run beside it.
-  Look at nx20a first, then paths to the lead. ymini2 (mac2 half) waits, set aside too. cnrun waits.
+- **The new app is built** (20:42, spark `ringnx` = e84af0ca27). **Pictures run on spark ONLY through the slot** (lead 20:47; not beside it).
+  Looked at NOT YET: `nx20a/` (fetched, whole): drw-aligned-section-edit, docs-notes-panel, r-export, drw-drawing-properties-panel, f-explode-bar. Look first, paths to the lead.
+  Ticket pid **514539** on spark (40 min at most): `nxq.sh nxq.list` shoots nx21a (r-cons, q-section), nx21b (own2/own3), nx21c (six new scenes), nx21-01..16 (the 152 scenes);
+  no new folder after 32 min, what's left prints "LEFT": those go into another ticket. Unit `design-nxfetch` (log `nxfetch.log`) fetches each finished folder at once.
+  Send the lead each batch as it ends, don't wait for all.
+- **Classic comparison withdrawn** (2810730; its app was replaced): needs new tickets, cmpn.sh 1 to 6, one at a time, before the branch can land. cnrun.sh is stopped; don't start it as it is.
+- vibe2: my ~/agents/design-typed copy is deleted by the lead (off the cleanup list).
+- Not in the ticket, scene names not found: the Release dialog's required fields, version properties; feature-studio left out.
+- ymini2 (mac2 half) waits, set aside too.
 - **Screens without a scene**: `titles.py` compares the dialogs' titles in the code with every scene (`sceneblob.txt`). New scenes in `own3/` and on spark
   in sv200: own3-cli-tool, own3-env-profile, own3-revision-template, own3-publish-fs, own3-release-pending, own3-release-reject (reject, then discard).
   Tried with the OLD app in `ow4/`: cli-tool, revision-template, publish-fs gave pictures (not looked at); env-profile gave none (see its log);
