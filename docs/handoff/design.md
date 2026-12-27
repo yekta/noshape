@@ -1,9 +1,24 @@
-# design: current state (2026-12-27 17:28 UTC)
+# design: current state (2026-12-27 17:46 UTC)
 
 Rewritten 12-27; the history is in git (this file at `8d0499ae99`). Briefs: `/root/lead-scratch/design/prompt-common.txt`, `prompt-design.txt`; the plan is docs/DESIGN.md.
 I own `crates/theme`, `crates/ui`, `crates/gallery`, the guard, app-core's widgets, the screens' migration. look owns icons, view cube, the 3D view's look, empty pages, `preferences-ui` (I have it for the typed-in values), `ui/src/page.rs`, analysis panels, section, Isolate, title bar.
 
-## 12-27 17:28 (read first; wins over everything below)
+## 12-27 17:46 (read first; wins over everything below)
+Tip `d83130752a` (local; spark and ymini synced, vibe2 NOT: do it by hand). Syntax, guard, dups green; not compiled, no theme/ui tests, no pictures.
+- `65bab9b4fa` MBD icon: reviewer's shapes, slab dark, arrow pale (reads at 16 in light); sheet `next-13/icon-mbd-status.png` goes to the reviewer.
+- `d83130752a`: `side_tabs`, `side_note` (pane.rs): Configurations' tabs and note, Named positions' note, table text (12, title left) 8 from both
+  edges; merge dialog's bands 8 in (`side_line`); Revision history's Close was 16 further in than the buttons over it.
+- `nv1` (27 scenes) all seen small, crops: `n13/pick.py <folder>` lists the steps that show something, `n13/lk.sh` makes the crops.
+  Good at 200 %, in next-13: release-candidate, workspace-protection, insert-search. Seen small only, crop before sending: Export Drawing
+  (drw-export-format-dxf/04), image menu (drw-image-properties/07), linked part's menu (ver-linked-change-to-version/03), view menu, System check.
+- Still to fix from nv1: material library page has no card (white to the window's edge, rail merged; its name 3 px from the table's line;
+  app/material_library_view.rs); Make transparent's slider knob hangs out of the text column at 0 (isolate_ui.rs); Edge condition's None text 6 not
+  12 and ticks 6 right of the dropdowns; Cell dialog's font text 6; Configuration visibility: label cut "Configurati..." with room beside it, its x
+  has a fill, other modals' has none; FeatureScript notices: funnel outside the field; other `pane_head` bars over tables that start at 8 (custom
+  tables, config_panel.rs 687, 2595, 3342). Release management's first line lower than Numbering schemes' (lead: mine now, preferences-ui).
+- Lead: batches of ten good ones; nothing more on vibe2 than the one ticket; `803175ca` in the land queue's first batch; look's is `62110501`, mine after.
+
+## 12-27 17:28 (older)
 Tip of `agent/design-typed` (worktree `design-next`): `ee85388245`, local only; spark, ymini, vibe2 copies synced. Syntax, guard, theme tests green;
 no compile, clippy, box tests or Classic comparison of it yet.
 - `6416739093` (lead's two points): Exploded views' rows 8 px inside the card (`pane_list` = `shell.list-side`); `flat/mbd-status.svg` was the same
@@ -18,30 +33,6 @@ no compile, clippy, box tests or Classic comparison of it yet.
 (`unchain.log`): the unseen screens with the app of 16:50 into `nv1..nv3` (FETCHED per part), displays :594/:595. `803175ca` is being checked on
 vibe2 (batch 1227-170800). `design-ty6-linux`, `design-ty6-mac`, `design-cnrun` wait for their slots.
 **Next**: `803175ca`'s result; look at `nv1`; when `nx15` is there measure (dialog top 192 as the panel, gaps 16 real px), replace in `next-13/`; Interference by hand.
-
-## 12-27 17:05 (older)
-Next cut: worktree `design-next`, branch `agent/design-typed`, tip `8f0b509485`, local only (ymini, spark synced; vibe2 gets it at 17:09).
-Theme tests, syntax and guard green; no clippy, box tests or Classic comparison of it yet.
-**The lead's edge (constraint-manager-dark)**: in dark, dialogs and drawing dialogs drew a 1 px ring around themselves (`spread = 1` in
-`form.shadow`, `drawing-dialog.shadow`), panels none. The ring is gone (light never had it); theme test `no_shadow_draws_a_ring`.
-**Also in `8f0b509485`**, found in `nx14b`: Table dialog's numbers stood low (`input_box` now centres text that stood on an underline; also
-Aligned section, Section); a card beside a drawing dialog stood 4 px off (`card_gap`, = shell.gap 8); checkbox to label 8 everywhere (`check_gap`).
-**Pictures**: good and in `next-13/` since 17:03: list-instances, exploded-views, drawing-properties (r-asm/01, f-explode-bar/20, panel/02).
-**Next, in this order:**
-1. `803175ca` (text room) is first in vibe2's land queue from 17:08: its result comes first; a failure is the first task.
-2. `design-nx15` (unit; log `nx15chain.log`) waits for the app build (`nxapp.log`, started 17:02:59), then plays `nx15`: r-table, q-chooser,
-drw-datum-target-panel, t-linestyle, drw-sheet-properties, r-bom-props, r-dr-custom and, for the ring in dark, all dialogs already in `next-13/`
-(r-hole/01, r-asm-pattern/01, r-export/02, r-extrude/01, q-section/02, r-cons/10, r-vars/02, f-select-other/03; interference by hand).
-Measure: dialog top at 192 like the panel, gaps 16 real px, both themes; then look at crops, replace the files in `next-13/`, send the paths.
-r-table/03 and r-dr-custom/02 have a tooltip over the dialog: use r-table/01; for the custom table find a later step or another scene.
-3. The same unit then plays the unseen screens into `nu1`, `nu2`, `nu3`, `nuown` (`nx15.done` lists what is fetched): look at each, light and
-dark. `design-cnrun` would play them once more after its Classic parts: stop that unit once it has printed PART 6's result.
-4. `design-ty6-mac` (ymini's slot), `design-ty6-linux` (17:09, vibe2): fix red ones, never widen a rule; SIZE under 5 GB.
-5. `design-cnrun` (Classic comparison): ticket back by 19:00 at the latest; it then uses the app of 17:03 or later: right, that is the tip.
-6. look's `774be07555` gets a new sha on main (look tells): then `git rebase --onto origin/main d73bbeaafc`, compare, land. For 05:00 only when
-all is green; later than 22:00 it waits.
-7. Still not seen in New: the other tables of `8e8b92b39e` (configurations, configured properties, ids, propagation, custom tables, usages).
-**Never `mv` a file to /dev/null**; delete by exact name with rm.
 
 ## 12-27 15:40 (older)
 - `design-next` = branch `agent/design-typed`, tip `ff1a0592c5`, on look's `agent/look-fields` (`d73bbeaafc`, not on main; look sends the sha it
