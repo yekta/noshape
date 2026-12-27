@@ -6596,10 +6596,12 @@ static OpOut loft_impl(const OcShapeList& sections, bool solid, bool ruled, bool
   TopoDS_Shape out = ts.Shape();
   // natural_loft's surfaces between sections on perpendicular planes with a start condition (live 2276's G: a circle
   // on Top to one on x = 15) came out with every face facing in: the solid turned the right way out. So may a closed
-  // loft (c2-loft-guide-curves-wave-washer's ring).
-  if ((natural || closed) && solid)
+  // loft (c2-loft-guide-curves-wave-washer's ring), and any other.
+  if (solid)
   {
     std::optional<bool> in = faces_face_in(out);
+    if (!in && !natural && !closed)
+      in = solid_inside_out(out);
     if (!in)
     {
       GProp_GProps g;
