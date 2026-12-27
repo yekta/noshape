@@ -42,6 +42,7 @@
 #include <BRepAlgoAPI_Cut.hxx>
 #include <BRepAlgoAPI_Section.hxx>
 #include <BRepBndLib.hxx>
+#include <BRepBuilderAPI_Copy.hxx>
 #include <BRepBuilderAPI_MakeFace.hxx>
 #include <BRepBuilderAPI_MakeVertex.hxx>
 #include <BRepCheck_Analyzer.hxx>
@@ -4889,6 +4890,14 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
       sheets[i].face = BRepBuilderAPI_MakeFace(a, u0, u1, v0, v1, 1e-9).Face();
       sheets.erase(sheets.begin() + (long)j);
     }
+  // (Two halves of a closed face meet twice, a turn apart: on one surface their common line would have one place for both.)
+  for (size_t j = 1; j < sheets.size(); ++j)
+  {
+    const occ::handle<Geom_Surface> on = BRep_Tool::Surface(sheets[j].face);
+    if ((on->IsUPeriodic() || on->IsVPeriodic()) &&
+        std::any_of(sheets.begin(), sheets.begin() + (long)j, [&](const Sheet& q) { return BRep_Tool::Surface(q.face) == on; }))
+      sheets[j].face = TopoDS::Face(BRepBuilderAPI_Copy(sheets[j].face, true).Shape());
+  }
   lap("made");
   tried.settled = !plain;
   NCollection_List<TopoDS_Shape> args;
@@ -5398,17 +5407,60 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
   };
   const std::vector<TopoDS_Face> own_bare = bared(own), round_bare = bared(in_round);
   in_whole = bared(in_whole);
-  auto hollow_of = [&](const std::vector<TopoDS_Face>& fs) {
-    TopoDS_Shell sh;
-    ShapeIMap    in;
-    bld.MakeShell(sh);
+  // (Each hollow a solid of its own: the faces joined by their edges.)
+  auto hollow_of = [&](const std::vector<TopoDS_Face>& fs) -> TopoDS_Shape {
+    ShapeIMap                in, by_edge;
+    std::vector<TopoDS_Face> left;
     for (const TopoDS_Face& f : fs)
       if (!in.Contains(f))
-        in.Add(f), bld.Add(sh, f);
-    sh.Closed(true);
-    TopoDS_Solid h;
-    bld.MakeSolid(h), bld.Add(h, sh);
-    return h;
+        in.Add(f), left.push_back(f);
+    std::vector<TopoDS_Shape> hollows;
+    while (!left.empty())
+    {
+      TopoDS_Shell sh;
+      bld.MakeShell(sh);
+      by_edge.Clear();
+      for (bool more = true; more;)
+      {
+        more = false;
+        for (size_t i = 0; i < left.size();)
+        {
+          bool beside = by_edge.IsEmpty();
+          for (TopExp_Explorer x(left[i], TopAbs_EDGE); x.More() && !beside; x.Next())
+            beside = by_edge.Contains(x.Current());
+          if (!beside)
+          {
+            ++i;
+            continue;
+          }
+          TopExp::MapShapes(left[i], TopAbs_EDGE, by_edge);
+          bld.Add(sh, left[i]), left.erase(left.begin() + (long)i), more = true;
+        }
+      }
+      sh.Closed(true);
+      TopoDS_Solid h;
+      bld.MakeSolid(h), bld.Add(h, sh);
+      hollows.push_back(h);
+    }
+    if (hollows.size() == 1)
+      return hollows[0];
+    // (One round a void of the part's has two shells.)
+    if (std::any_of(hollows.begin(), hollows.end(), [](const TopoDS_Shape& h) { return volume_of(h) < 0; }))
+    {
+      TopoDS_Shell sh;
+      bld.MakeShell(sh);
+      for (int i = 1; i <= in.Extent(); ++i)
+        bld.Add(sh, in(i));
+      sh.Closed(true);
+      TopoDS_Solid h;
+      bld.MakeSolid(h), bld.Add(h, sh);
+      return TopoDS_Shape(h);
+    }
+    TopoDS_Compound all;
+    bld.MakeCompound(all);
+    for (const TopoDS_Shape& h : hollows)
+      bld.Add(all, h);
+    return TopoDS_Shape(all);
   };
   // (Its faces one for each surface again, where the wall is valid with them so.)
   std::unique_ptr<BRepAlgoAPI_Cut>              cut;
