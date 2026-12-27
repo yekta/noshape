@@ -1,4 +1,18 @@
-# design: current state (2026-12-27 19:35 UTC)
+# design: current state (2026-12-27 19:45 UTC)
+
+## 12-27 19:45 (read first; the section below still holds except for the tip and "not compiled")
+- **Tip 1ba2163931** of `agent/design-typed` (design-next), rebased on 9dbeab79b9, synced to spark, ymini, ymini2. look has the older sha
+  82e1f2287b; tell it the final one.
+- **Compile**: ui, theme, app-core, assembly-ui, drawing-ui, variable-studio-ui and render build on ymini2 at f9981b51a7 (two missing imports fixed);
+  no error known. 1ba2163931 itself, part-studio-ui, feature-studio-ui, release-ui, history-ui and the app are **not** built yet
+  (nxapp.log on spark waits since 18:09; ty6-mac on ymini set aside).
+- **Tests on ymini2 at f9981b51a7**: theme 24, render 2, ui 63 green; four red, changed in 1ba2163931, **not confirmed**; the half is queued again
+  (unit design-ty6-mac2, log ty6-mac2.log):
+  a drawing field with its text 10 px in at 28,185 (guess from the code: Insert view's search, now `kit_field`; if still red, find the field first);
+  ui's classic_tests expected 28 px high fields, they are 32 on purpose; assembly's list filter ends 36 px early because of its button (the ruler now
+  checks that field and button end with the list, `list_tool`); a_mate_dialog_ends_above_the_tab_bar looked before the dialog was there (now waits).
+- **The lead's nine points**: 1, 2, 3, 4, 7, 8, 9 done in code; 5 no change (live sets the active plane bold); 6 (Classic the same) not proven, the comparison
+  (cnrun) hasn't run. No pictures of any of them yet.
 
 ## 12-27 19:35 (read first; replaces the 19:26 section)
 - **design-next is rebased**: `agent/design-typed` in `/root/projects/noshape-wt/design-next`, tip **82e1f2287b** on 9dbeab79b9 (look's
