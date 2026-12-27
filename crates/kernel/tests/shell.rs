@@ -3100,6 +3100,19 @@ fn slabs_whose_edges_run_along_one_another_are_given_up_before_their_faces_are_c
     assert!(last_shell_ways().contains("slabs") && steps <= HOUSING_WORK, "{steps} steps by {}", last_shell_ways());
 }
 
+/// A sprocket opened at one of its teeth's sides, 1 mm walls: a face that stays gets no slab, and its wall comes from its
+/// neighbours' slabs. Refused for that in a build of 12-27; only an outward Shell may be.
+#[test]
+#[ignore = "T2: ~10 s"]
+fn a_face_without_a_slab_of_its_own_is_no_reason_to_refuse_an_inward_shell() {
+    set_working_scale(1000.0).unwrap();
+    let part = read_brep(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/shell/sprocket-input.brep")).unwrap();
+    let r = with_blend_budget(300.0, || shell_solid(&part, &[part.faces()[10].clone()], 1e-3, ShellSide::Inside, ShellMethod::Auto));
+    let r = r.unwrap_or_else(|e| panic!("{e} by {}", last_shell_ways())).shape;
+    let v = vol(&r) * 1e9;
+    assert!(r.is_valid() && (v - 2498.4547).abs() < 0.05, "{v} mm3 by {}", last_shell_ways());
+}
+
 /// A plate 20 mm thick with a hole and a free-form end, two sides opened: 20 mm walls are an error, no point is deeper than
 /// 10 mm (a jack like it came back damaged as Ok). 9 mm walls leave a hollow 2 mm high, which stays Ok.
 #[test]

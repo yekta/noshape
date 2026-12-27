@@ -9138,8 +9138,8 @@ namespace {
 thread_local bool t_quick_ours = false;
 
 // OCCT's intersection of a Shell's slabs, given up once their edges are cut by one another, before the faces are (most of
-// the time), where edges run along one another: pieces too small to be edges, no valid range on them. No such union
-// built, after 30 to 150 s (housing-draft's 60 slabs, crash957's 166).
+// the time), where edges run along one another: pieces too small to be edges, no valid range on them. No such union was
+// whole (housing-draft's 60 slabs: 46 s, now 11), and none of the 19 Shells looked at that build has both warnings.
 struct SlabFiller : BOPAlgo_PaveFiller
 {
 protected:
