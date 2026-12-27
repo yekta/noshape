@@ -41,19 +41,17 @@ docs/DECISIONS.md (read first; it wins over anything here).
   for psui-nx: cfg29, balloondrag, bomrows4, cfg-mass4, explode-missing, insert-esc, corner-cha …); 3 tickets, waits for ab5's app.
 - **Interference:** done for psui (16890cadab); green misses both overlaps; the lead checks 0.4.118 against the candidate.
 - **cfgsel:** live2's first repeat is void (empty assembly), the next runs; the old take: selected 1 until right after the tick, then 0.
-- **Spline side: live's rule is known** (relay 20:04, table; far block confirmed by two takes; clicks on cases 1 and 3 still come).
-  Away from a middle or end (50 px) the FIRST edge's middle: a new extrude's side starts at the edge on the sketch's plane
-  (CapStart; symmetric: the lower), after a fillet or chamfer at the edge walked just before the new one, counterclockwise from
-  outside; no new edge, no change. Z = that edge's OWN way: cap edges as the sketch curve was drawn, uprights towards CapStart,
-  a new (Blend) edge as the side's loop runs. X = connector_frame's. Design, nothing coded:
-  1. assembly/eval.rs `inference_candidates`, B-spline arm: put the first edge's Midpoint first (`choose` already falls back to
-     index 0 beyond 50 px). Only for a face named Role::Side whose body has its CapStart; new edge = neighbour named Role::Blend;
-     its predecessor = the edge whose directed end is its directed start (edge_orientation_in). Several new ones: the newest
-     feature's, one whose predecessor isn't new itself.
-  2. Z: `resolve_connector_aligned`'s loop rule contradicts live for uprights and for curves drawn the other way. Saved mates must
-     not turn over: new picks carry align = Implicit{on: face, Midpoint} for the own way, a plain Face keeps the loop rule.
-  3. tests.rs `spline_face_inferences_are_its_edges_points` asserts the unfilleted top edge at -y: live saw that on a fillet's
-     edge only; its own way is the sketch's (+y). Try both drawing directions. psui-spline's nine picks are the other test.
+- **Spline side: CODED, not tested (20:14), psui-spline 3187aaec5e** (parked, worktree psui-next3): new crates/assembly/src/
+  assembly/side.rs (`first_edge`, `own_way`, `own_way_on`), Context.rounded_edges (Fillet's and Chamfer's picks in pick order:
+  live2 20:06, of several new edges the LAST rounded one decides, inside one fillet the pick order), new picks carry align =
+  Implicit{on: side, Midpoint}, a saved plain Face keeps the loop rule; ConnectorOrigin::inferred takes the side out again.
+  Test `a_connector_on_a_spline_side_takes_its_first_edge` (live2's 11 parts and the nine picks). Runs: unit psui-g1 (ymini,
+  g1.log; assembly `spline torus_face`), which then starts m6.sh itself (m6.log). To do: see it green, see it red without the
+  fix, full tests of assembly, model-core, model-data, ops, both UIs; live2's clicks on cases 1 and 3 before it lands; its test
+  is without the case "front's top only" (live's right side starts (50.11,20.57,20)). Not known: the Part Studio's own Mate
+  connector there (its feature takes the face's normal at a MID_POINT, the preview the edge's way).
+- **psui-key's real run (k2, ymini2) started 20:11**; the old key's suite ended: 1504 passed, 1 failed, the known new test.
+- **Lead 20:09:** leave vibe2 alone until bool's gate is through (about 21:00).
 - **Matrix:** PS-REGION-FIELD-PICKED-TINT is fixed since 12-03: set the region cell "field picked" to "=" with blame's two.
 - Assembly rows don't have psui-key's second bug (they light after a delay). Feature and instance rows and keys: asked, relay 19:33.
 
