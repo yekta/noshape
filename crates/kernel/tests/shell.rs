@@ -961,6 +961,153 @@ fn a_removed_fillet_opening_is_lives() {
     }
 }
 
+/// Outwards by a face its neighbours run into smoothly, a filleted edge's, the wall ends in a flat rim from that edge
+/// out, past the opening (live: the box with rounded uprights 7001.2182 mm³ and 38 faces); the slabs cut it off in the
+/// opening's plane, 5 % short. The others' volumes are worked out by hand from the same rule.
+#[test]
+fn an_outward_wall_goes_on_past_a_smooth_opening_as_live() {
+    let r = 0.003;
+    let b = bx([0.0; 3], [0.06, 0.04, 0.02]);
+    let uprights = edges_where(&b, |i| (i.start.z - i.end.z).abs() > 0.01);
+    let low = |s: &Shape| edges_where(s, |i| i.start.z.abs() < 1e-9 && i.end.z.abs() < 1e-9);
+    let round = fillet(&b, &uprights, r).unwrap().shape;
+    let round = fillet(&round, &low(&round), r).unwrap().shape;
+    let plain = fillet(&b, &low(&b), r).unwrap().shape;
+    let c = make_cylinder(&Plane::from_normal(DVec3::ZERO, DVec3::Z), 0.014, 0.04, std::f64::consts::TAU).unwrap();
+    let tub = fillet(&c, &low(&c), r).unwrap().shape;
+    let (bottom, top, side) = (|c: DVec3| c.z.abs() < 1e-9, |c: DVec3| (c.z - 0.02).abs() < 1e-9, |c: DVec3| c.x.abs() < 1e-9);
+    let check = |name: &str, s: &Shape, rm: &[Shape], want: f64, faces: usize| {
+        let r = shell_solid(s, rm, 0.001, ShellSide::Outside, ShellMethod::Auto).unwrap().shape;
+        assert!(r.is_valid(), "{name}");
+        let v = vol(&r) * 1e9;
+        assert!((v - want).abs() < 1e-2, "{name}: {v}");
+        assert_eq!(r.count(ShapeType::Face), faces, "{name}");
+    };
+    check("round box, bottom", &round, &faces_where(&round, bottom), 7001.2198, 38);
+    check("round box, bottom and top", &round, &faces_where(&round, |c| bottom(c) || top(c)), 4410.9527, 37);
+    check("round box, bottom and a side", &round, &faces_where(&round, |c| bottom(c) || side(c)), 6389.2198, 40);
+    check("box, bottom", &plain, &faces_where(&plain, bottom), 7138.2781, 22);
+    check("cylinder, bottom", &tub, &faces_where(&tub, bottom), 4535.2597, 7);
+}
+
+/// Outwards the walls of a hole narrower than two of them fill it, but not the hollow its chamfered mouth leaves in front
+/// of it: a point there is further off every face than the wall is thick.
+#[test]
+fn an_outward_wall_leaves_a_chamfered_holes_mouth_open() {
+    let b = bx([0.0; 3], [0.06, 0.04, 0.02]);
+    let b = fillet(&b, &edges_where(&b, |i| i.start.z.abs() < 1e-9 && i.end.z.abs() < 1e-9), 0.003).unwrap().shape;
+    let hole = make_cylinder(&Plane::from_normal(DVec3::new(0.03, -0.01, 0.012), DVec3::Y), 0.00175, 0.06, std::f64::consts::TAU).unwrap();
+    let b = cut(&b, &hole).unwrap().shape;
+    let mouth = edges_where(&b, |i| i.start.y.abs() < 1e-9 && i.end.y.abs() < 1e-9 && (i.start - DVec3::new(0.03, 0.0, 0.012)).length() < 0.002);
+    assert_eq!(mouth.len(), 1);
+    let part = chamfer(&b, &mouth, ChamferSpec::Equal(0.00015), &[]).unwrap().shape;
+    let r = shell_solid(&part, &faces_where(&part, |c| c.z.abs() < 1e-9), 0.002, ShellSide::Outside, ShellMethod::Auto).unwrap().shape;
+    assert!(r.is_valid());
+    let at = |x: f64, y: f64| r.classify_point(DVec3::new(x, y, 0.012), 1e-7).unwrap();
+    assert!(matches!(at(0.034, -0.0016), PointClass::Inside));
+    assert!(matches!(at(0.03, -0.0016), PointClass::Outside));
+    for y in [-0.0007, 0.001, 0.02, 0.041] {
+        assert!(matches!(at(0.03, y), PointClass::Inside), "the hole is filled at {y}");
+    }
+    let mm3 = r.volume().unwrap() * 1e9;
+    assert!((mm3 - 15560.70).abs() < 0.5, "{mm3}");
+}
+
+/// Two blocks on a neck too thin to be hollow, the first opened by its round corner or its flat bottom: both are hollowed,
+/// the second with nothing joining it to the opening (the offset sheets leave it solid, the slabs take it out).
+#[test]
+fn a_block_nothing_joins_to_the_opening_is_hollowed_too() {
+    // (The blocks' widths along x, a neck between each two; the last one's hollow 0.08 and 0.12 of the opened one's.)
+    let row = |widths: &[f64]| {
+        let (mut s, mut x) = (bx([0.0; 3], [0.04; 3]), 0.04);
+        for w in widths {
+            for part in [bx([x, 0.0185, 0.0185], [x + 0.01, 0.0215, 0.0215]), bx([x + 0.01, 0.0, 0.0], [x + 0.01 + w, 0.04, 0.04])] {
+                s = boolean(BooleanOp::Fuse, &[s], &[part], &BooleanOptions::default()).unwrap().shape;
+            }
+            x += 0.01 + w;
+        }
+        let upright = |s: &Shape, x: f64| edges_where(s, |i| (i.start.z - i.end.z).abs() > 0.03 && (i.start.x - x).abs() < 1e-9 && i.start.y.abs() < 1e-9);
+        let s = fillet(&s, &upright(&s, 0.0), 0.01).unwrap().shape;
+        fillet(&s, &upright(&s, x), 0.001).unwrap().shape
+    };
+    let by_flat = 36.0 * 36.0 * 38.0 - (64.0 - 16.0 * std::f64::consts::PI) * 38.0;
+    for widths in [&[0.04][..], &[0.007], &[0.0085], &[0.04, 0.04]] {
+        let s = row(widths);
+        let round = faces_where(&s, |c| c.x < 0.009 && c.y < 0.009);
+        let flat = faces_where(&s, |c| c.x < 0.04 && c.z.abs() < 1e-9);
+        assert_eq!((round.len(), flat.len()), (1, 1));
+        let others: f64 = widths.iter().map(|w| 36.0 * 36.0 * (w * 1e3 - 4.0)).sum();
+        for (opened, first) in [(round, 47179.4334), (flat, by_flat)] {
+            let r = shell_solid(&s, &opened, 0.002, ShellSide::Inside, ShellMethod::Auto).unwrap().shape;
+            assert!(r.is_valid());
+            assert_eq!(r.solids()[0].count(ShapeType::Shell), 1 + widths.len());
+            let hollow = (vol(&s) - vol(&r)) * 1e9;
+            assert!((hollow - first - others).abs() < 0.1, "{widths:?}: {hollow}, not {first} and {others}");
+        }
+    }
+}
+
+/// A wall built from the faces' offset sheets keeps no edge inside a face where another sheet ended (nothing is bounded
+/// by it, it shows in the view, and OCCT's point-in-solid test goes wrong by it).
+#[test]
+fn a_shell_from_its_faces_sheets_has_no_edge_inside_a_face() {
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/shell/hollows");
+    let part = read_brep(&dir.join("blocks-on-a-web.brep")).unwrap();
+    let r = shell_solid(&part, &part.faces()[..1], 1e-3, ShellSide::Outside, ShellMethod::Auto).unwrap().shape;
+    assert_eq!(last_shell_path(), "sheets");
+    let inside: usize = r.faces().iter().map(|f| f.edges().iter().filter(|e| matches!(f.edge_orientation_in(e).unwrap(), Orientation::Internal | Orientation::External)).count()).sum();
+    assert_eq!(inside, 0);
+    assert!(r.is_valid() && (vol(&r) * 1e9 - 10391.57).abs() < 0.05, "{:.4} mm3", vol(&r) * 1e9);
+}
+
+/// Made-up bodies (blocks joined by necks and webs, with voids, a rounded hole; tests/data/shell/hollows), each opened
+/// at each of its faces, 1 and 2 mm in and out: every Shell's volume and shells as in expected.tsv, so that none leaves
+/// a hollow solid unseen. Run by tools/bool/gate-host.py. A line is changed there only once its new body is known right.
+#[test]
+#[ignore = "T2: some 500 Shells"]
+fn made_up_shells_keep_their_hollows() {
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/shell/hollows");
+    let table = std::fs::read_to_string(dir.join("expected.tsv")).unwrap_or_default();
+    let expected: std::collections::HashMap<&str, &str> = table.lines().filter_map(|l| l.split_once('\t')).collect();
+    let mut bodies: Vec<_> = std::fs::read_dir(&dir).unwrap().map(|e| e.unwrap().path()).filter(|p| p.extension().is_some_and(|x| x == "brep")).collect();
+    bodies.sort();
+    let cases: Vec<_> = bodies
+        .iter()
+        .flat_map(|b| {
+            let faces = read_brep(b).unwrap().faces().len();
+            (0..faces).flat_map(move |f| [(ShellSide::Inside, 1), (ShellSide::Inside, 2), (ShellSide::Outside, 1), (ShellSide::Outside, 2)].map(|(side, mm)| (b, f, side, mm)))
+        })
+        .collect();
+    let (next, wrong) = (std::sync::atomic::AtomicUsize::new(0), std::sync::Mutex::new(0));
+    std::thread::scope(|s| {
+        for _ in 0..3 {
+            s.spawn(|| {
+                while let Some(&(b, f, side, mm)) = cases.get(next.fetch_add(1, std::sync::atomic::Ordering::Relaxed)) {
+                    let name = format!("{} face {f} {side:?} {mm} mm", b.file_stem().unwrap().to_string_lossy());
+                    let part = read_brep(b).unwrap();
+                    let ours = match shell_solid(&part, &part.faces()[f..=f], mm as f64 * 1e-3, side, ShellMethod::Auto) {
+                        Ok(r) => format!("{:.2} mm3 {} bodies {} shells", vol(&r.shape) * 1e9, r.shape.solids().len(), r.shape.count(ShapeType::Shell)),
+                        Err(_) => "error".into(),
+                    };
+                    let told = expected.get(name.as_str()).copied().unwrap_or("nothing");
+                    let volume = |t: &str| t.split_once(" mm3 ").and_then(|(v, rest)| Some((v.parse::<f64>().ok()?, rest.to_string())));
+                    let same = match (volume(told), volume(&ours)) {
+                        (Some((a, x)), Some((b, y))) => x == y && (a - b).abs() < 0.05,
+                        _ => told == ours,
+                    };
+                    if !same {
+                        *wrong.lock().unwrap() += 1;
+                        println!("HOLLOWS\t{name}\t{ours}\t(expected {told})");
+                    }
+                }
+            });
+        }
+    });
+    let wrong = wrong.into_inner().unwrap();
+    println!("HOLLOWS {} Shells, {wrong} not as expected", cases.len());
+    assert!(cases.len() >= 500 && expected.len() == cases.len() && wrong == 0);
+}
+
 /// Spheres, tori and free-form faces taken directly: the tub's, the rounded pocket's and the free-form corner's Shell
 /// by each path, best of 5.
 #[test]
@@ -1063,6 +1210,53 @@ fn a_shell_whose_slab_fuse_widens_a_vertex_builds_after_a_step_round_trip() {
     assert!(r.is_valid());
     assert_eq!(r.count(ShapeType::Face), 23);
     assert!((vol(&r) * 1e9 - 46151.07).abs() < 0.05, "{} mm³", vol(&r) * 1e9);
+}
+
+/// SHELL-IMPORTED-SLOT-OUTWARD: a block's elliptic hole, opened, 2 mm outward, and the same block read back from STEP,
+/// where the hole's wall is a B-spline closed around: its rim runs on past the wall's own ends, in both the direct
+/// builder's body.
+#[test]
+fn an_imported_slots_wall_goes_on_past_its_ends() {
+    set_working_scale(1000.0).unwrap();
+    let ell = Segment2d::Ellipse { center: DVec2::ZERO, major_radius: 6e-3, minor_radius: 4e-3, rotation: 0.0 };
+    let foot = Plane::from_normal(DVec3::new(0.0, 0.0, -0.01), DVec3::Z);
+    let tool = extrude(&make_face(&foot, &make_wire_2d(&foot, &[ell]).unwrap(), &[]).unwrap(), DVec3::Z * 0.04).unwrap().shape;
+    let own = cut(&bx([-0.02, -0.015, 0.0], [0.02, 0.015, 0.02]), &tool).unwrap().shape.solids()[0].clone();
+    let step = std::env::temp_dir().join(format!("slot-rt-{}-{:?}.step", std::process::id(), std::thread::current().id()));
+    write_step_shapes(&step, std::slice::from_ref(&own), LengthUnit::Meter).unwrap();
+    let read = read_step(&step, LengthUnit::Meter);
+    let _ = std::fs::remove_file(&step);
+    let read = read.unwrap()[0].shape.solids()[0].clone();
+    for s in [own, read] {
+        let hole = faces_where(&s, |c| c.x.abs() + c.y.abs() < 1e-6 && (c.z - 0.01).abs() < 1e-6);
+        assert_eq!(hole.len(), 1);
+        let r = shell_solid(&s, &hole, 2e-3, ShellSide::Outside, ShellMethod::Auto).expect("the shell").shape;
+        assert_eq!(last_shell_path(), "quadrics");
+        assert!(r.is_valid());
+        assert_eq!((r.count(ShapeType::Face), r.count(ShapeType::Edge)), (14, 30));
+        assert!((vol(&r) * 1e9 - 11602.41).abs() < 0.05, "{} mm³", vol(&r) * 1e9);
+    }
+}
+
+/// SHELL-POINTED-CONE: a cone up to its tip, opened at its base, has its offset's own tip inside (live hollows it up to
+/// its fill, 17.8885 mm for Ø40 x 40): the volumes are the difference of the two cones.
+#[test]
+fn a_pointed_cone_opened_at_its_base_is_hollowed_up_to_its_fill() {
+    let _ = set_working_scale(1000.0);
+    let cone = make_cone(&Plane::from_normal(DVec3::ZERO, DVec3::Z), 0.02, 0.0, 0.04, std::f64::consts::TAU).unwrap();
+    let base = faces_where(&cone, |c| c.z.abs() < 1e-9);
+    let slant = (0.02f64 / 0.04).atan();
+    let volume = |h: f64| std::f64::consts::PI / 3.0 * (h * slant.tan()).powi(2) * h * 1e9;
+    for (t, side) in [(1e-3, ShellSide::Inside), (17.5e-3, ShellSide::Inside), (17.878e-3, ShellSide::Inside), (2e-3, ShellSide::Outside)] {
+        let r = shell_solid(&cone, &base, t, side, ShellMethod::Auto).unwrap().shape;
+        let want = match side {
+            ShellSide::Outside => volume(0.04 + t / slant.sin()) - volume(0.04),
+            _ => volume(0.04) - volume(0.04 - t / slant.sin()),
+        };
+        assert_eq!((last_shell_path(), r.count(ShapeType::Face), r.is_valid()), ("quadrics", 3, true), "{t}");
+        assert!((vol(&r) * 1e9 - want).abs() < 1e-3, "{t}: {} not {want} mm³", vol(&r) * 1e9);
+    }
+    assert!(shell_solid(&cone, &base, 18e-3, ShellSide::Inside, ShellMethod::Auto).is_err());
 }
 
 /// Fuzz shell f815832c (live 12-10, shell-gate-1210): a block's R6 hole, removed, runs out through a 45° slope and the
@@ -1246,6 +1440,8 @@ fn a_smooth_twisted_vase_shells() {
     for (side, live) in [(ShellSide::Inside, 58695.0522), (ShellSide::Outside, 63461.6237)] {
         let shelled = || shell_solid(&s, &top(&s, 120.0), 2.0, side, ShellMethod::Auto);
         let (r, steps) = with_blend_budget(600.0, || with_work_counted("the smooth vase's Shell", SMOOTH_VASE_WORK, shelled));
+        // Straight to stderr, which a passing test shows too: Windows' count is wanted.
+        let _ = std::io::Write::write_all(&mut std::io::stderr(), format!("the smooth vase's Shell, {side:?}: {steps} steps\n").as_bytes());
         assert!(steps <= SMOOTH_VASE_WORK, "2 mm {side:?}: {steps} steps");
         let r = r.unwrap_or_else(|e| panic!("2 mm {side:?}: {e} ({steps} steps)")).shape;
         assert!(r.is_valid() && r.count(ShapeType::Face) == 5, "{side:?}: {} faces", r.count(ShapeType::Face));
@@ -1597,7 +1793,7 @@ fn shellhang_shell5_strip_probe() {
 /// The fuzz Shell corpus (SHELL_CORPUS=<dir> of <case>.brep + <case>.txt: "face <n>" lines from 0, then "shell
 /// thickness <t> outward <0|1> method <m>"): each case's volume, faces, time, path, edges, vertices and history digest,
 /// one line per case, on 4 threads (or SHELL_THREADS; tools/bool/gate-host.py's Shell check: ours against NOSHAPE_BOOL_RUST=0). SHELL_RESULTS=<dir>
-/// also writes each result there.
+/// also writes each result there; SHELL_SCALE=<k> sets the working scale.
 #[test]
 #[ignore = "T2: corpus probe"]
 fn shell_corpus_probe() {
@@ -1609,6 +1805,9 @@ fn shell_corpus_probe() {
     std::thread::scope(|s| {
         for _ in 0..std::env::var("SHELL_THREADS").ok().and_then(|n| n.parse().ok()).unwrap_or(4) {
             s.spawn(|| loop {
+                if let Some(k) = std::env::var("SHELL_SCALE").ok().and_then(|k| k.parse().ok()) {
+                    set_working_scale(k).unwrap();
+                }
                 let i = next.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
                 let Some(txt) = cases.get(i) else { break };
                 let spec = std::fs::read_to_string(txt).unwrap();
@@ -1619,7 +1818,7 @@ fn shell_corpus_probe() {
                 let w: Vec<&str> = head.split_whitespace().collect();
                 let (t, out) = (w[2].parse::<f64>().unwrap(), w[4] == "1");
                 let t0 = std::time::Instant::now();
-                let r = shell_solid(&solid, &rm, t, if out { ShellSide::Outside } else { ShellSide::Inside }, ShellMethod::Auto);
+                let r = shell_solid(&solid, &rm, t, if out { ShellSide::Outside } else { ShellSide::Inside }, if std::env::var_os("SHELL_SHEETS").is_some() { ShellMethod::Sheets } else { ShellMethod::Auto });
                 let ms = t0.elapsed().as_secs_f64() * 1e3;
                 let name = txt.file_stem().unwrap().to_string_lossy().to_string();
                 match r {
@@ -1647,6 +1846,21 @@ fn shell_corpus_probe() {
             });
         }
     });
+}
+
+/// Each body of the results in SHELL_BODIES=<dir> (shell_corpus_probe's SHELL_RESULTS): `body <case> <i> <volume> <shells>`,
+/// for tools/bool/gate-host.py's check that no Shell takes less out than main's.
+#[test]
+#[ignore = "T2: corpus probe"]
+fn shell_bodies_probe() {
+    let Some(dir) = std::env::var_os("SHELL_BODIES") else { return };
+    let mut files: Vec<_> = std::fs::read_dir(&dir).unwrap().filter_map(|e| e.ok().map(|e| e.path())).filter(|p| p.extension().is_some_and(|x| x == "brep")).collect();
+    files.sort();
+    for f in &files {
+        for (i, b) in read_brep(f).unwrap().solids().iter().enumerate() {
+            println!("body {} {i} {:.9e} {}", f.file_stem().unwrap().to_string_lossy(), vol(b), b.count(ShapeType::Shell));
+        }
+    }
 }
 
 /// One corpus case (SHELL_CASE=<dir>/<case>) as STEP (SHELL_EXPORT=<file>, millimetres) with its removed faces and
@@ -2975,6 +3189,45 @@ fn a_thin_wire_and_a_thin_walled_box_are_refused_early() {
     }
 }
 
+/// A drafted housing (qa's c2-housing-draft) opened at an inner face: its 60 slabs' edges run along one another, no union of
+/// them builds. Said once the edges are cut (47,736 steps on Linux), not after the faces (3,319,597).
+#[test]
+fn slabs_whose_edges_run_along_one_another_are_given_up_before_their_faces_are_cut() {
+    const HOUSING_WORK: u64 = 500_000;
+    set_working_scale(1000.0).unwrap();
+    let part = read_brep(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/shell/housing-draft-input.brep")).unwrap();
+    let open = [part.faces()[6].clone()];
+    let shelled = || shell_solid(&part, &open, 1e-3, ShellSide::Inside, ShellMethod::Auto);
+    let (r, steps) = with_blend_budget(600.0, || with_work_counted("the housing's Shell", HOUSING_WORK, shelled));
+    assert!(r.is_err(), "built by {}: look at it", last_shell_ways());
+    assert!(last_shell_ways().contains("slabs") && steps <= HOUSING_WORK, "{steps} steps by {}", last_shell_ways());
+}
+
+/// The same housing opened at its lug's side: the lug's cones have left-handed frames, and OCCT offsets those to the wrong side.
+#[test]
+#[ignore = "T2: ~30 s"]
+fn a_housing_whose_cones_are_left_handed_opens_at_its_lug() {
+    set_working_scale(1000.0).unwrap();
+    let part = read_brep(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/shell/housing-draft-input.brep")).unwrap();
+    let r = with_blend_budget(600.0, || shell_solid(&part, &[part.faces()[20].clone()], 1e-3, ShellSide::Inside, ShellMethod::Auto));
+    let r = r.unwrap_or_else(|e| panic!("{e} by {}", last_shell_ways())).shape;
+    let v = vol(&r) * 1e9;
+    assert!(r.is_valid() && (v - 1151.0463).abs() < 0.02, "{v} mm3 by {}", last_shell_ways());
+}
+
+/// A sprocket opened at one of its teeth's sides, 1 mm walls: a face that stays gets no slab, and its wall comes from its
+/// neighbours' slabs. Refused for that in a build of 12-27; only an outward Shell may be.
+#[test]
+#[ignore = "T2: ~10 s"]
+fn a_face_without_a_slab_of_its_own_is_no_reason_to_refuse_an_inward_shell() {
+    set_working_scale(1000.0).unwrap();
+    let part = read_brep(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/shell/sprocket-input.brep")).unwrap();
+    let r = with_blend_budget(300.0, || shell_solid(&part, &[part.faces()[10].clone()], 1e-3, ShellSide::Inside, ShellMethod::Auto));
+    let r = r.unwrap_or_else(|e| panic!("{e} by {}", last_shell_ways())).shape;
+    let v = vol(&r) * 1e9;
+    assert!(r.is_valid() && (v - 2498.4547).abs() < 0.05, "{v} mm3 by {}", last_shell_ways());
+}
+
 /// A plate 20 mm thick with a hole and a free-form end, two sides opened: 20 mm walls are an error, no point is deeper than
 /// 10 mm (a jack like it came back damaged as Ok). 9 mm walls leave a hollow 2 mm high, which stays Ok.
 #[test]
@@ -3111,4 +3364,57 @@ fn a_moved_parts_shell_is_free_of_races() {
         let v = vol(&shell_solid(&part, &top, 1.0, ShellSide::Inside, ShellMethod::Quadrics).unwrap().shape);
         assert!(close(v, first), "{v} after {first}");
     }
+}
+
+/// A sculpted loft with rounded corners, its flat bottom taken off, its top edge sharp and rounded. Live's volumes and its
+/// wall where it meets the opening (at x = 0): its own surface goes on to there.
+#[test]
+fn a_sculpted_parts_wall_goes_on_to_its_opening_as_live() {
+    let sharp = (&include_bytes!("data/shell/smooth-sculpt.bin")[..], 1);
+    let round = (&include_bytes!("data/shell/smooth-sculpt-round.bin")[..], 3);
+    let (inner, outer) = ([-0.024813934, 0.024282368], [-0.028880988, 0.028418791]);
+    for ((data, bottom), side, volume, walls) in [
+        (sharp, ShellSide::Inside, 27544.347, inner),
+        (round, ShellSide::Inside, 27373.365, inner),
+        (sharp, ShellSide::Outside, 30192.167, outer),
+        (round, ShellSide::Outside, 29903.627, outer),
+    ] {
+        let part = Shape::from_bin_bytes(data).unwrap();
+        let r = shell_solid(&part, &[part.faces()[bottom].clone()], 0.002, side, ShellMethod::Auto).unwrap().shape;
+        assert_eq!(last_shell_path(), "smooth");
+        assert!(r.is_valid());
+        let mm3 = 1e9 * r.volume().unwrap();
+        assert!((mm3 / volume - 1.0).abs() < 1e-4, "{mm3} against live's {volume}");
+        let across = section_plane(&r, &Plane::new(DVec3::ZERO, DVec3::X, DVec3::Y)).unwrap();
+        let ends: Vec<DVec3> = across.vertices().iter().map(|v| v.vertex_point().unwrap()).filter(|p| p.z.abs() < 1e-8).collect();
+        for y in walls.into_iter().chain([-0.026847951, 0.026352001]) {
+            assert!(ends.iter().any(|p| (p.y - y).abs() < 1e-7), "no wall at y = {y}: {ends:?}");
+        }
+    }
+}
+
+/// Mouths a smooth wall's offset doesn't end at: a bowl leaning out at its rim, the same bowl under a dome, and cut by a
+/// plane that meets its rim. The openings take no wall, so the last two are the bowl's wall within the same sphere and box.
+#[test]
+fn a_smooth_wall_goes_on_past_curved_and_adjoining_openings() {
+    let mm3 = |s: &Shape| 1e9 * s.volume().unwrap();
+    let hollowed = |data: &[u8], open: &[usize], inner: usize| {
+        let part = Shape::from_bin_bytes(data).unwrap();
+        let open: Vec<Shape> = open.iter().map(|&i| part.faces()[i].clone()).collect();
+        let r = shell_solid(&part, &open, 0.002, ShellSide::Inside, ShellMethod::Auto).unwrap();
+        assert_eq!(last_shell_path(), "smooth");
+        assert!(r.shape.is_valid());
+        assert_eq!(r.shape.faces().len(), part.faces().len() + inner);
+        r.shape
+    };
+    let bowl = hollowed(include_bytes!("data/shell/smooth-bowl.bin"), &[1], 1);
+    // (The profile's own offset, revolved: 15367.14.)
+    assert!((mm3(&bowl) - 15367.14).abs() < 0.5, "{}", mm3(&bowl));
+    let dome = hollowed(include_bytes!("data/shell/smooth-dome.bin"), &[1], 2);
+    let sphere = make_sphere(&Plane::new(DVec3::new(0.005, 0.0, -0.05), DVec3::Z, DVec3::X), 0.078, std::f64::consts::TAU).unwrap();
+    let within = mm3(&common(&bowl, &sphere).unwrap().shape);
+    assert!((mm3(&dome) - within).abs() < 0.5, "{} against {within}", mm3(&dome));
+    let slice = hollowed(include_bytes!("data/shell/smooth-slice.bin"), &[2, 1], 3);
+    // (The same between the two profiles, cut at x = 14 mm.)
+    assert!((mm3(&slice) - 10747.12).abs() < 0.5, "{}", mm3(&slice));
 }

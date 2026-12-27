@@ -304,8 +304,11 @@ struct ScopedWork
   WorkBudget        w;
   WorkBudget* const outer;
   const int         pairs;
-  explicit ScopedWork(uint64_t limit) : outer(t_work), pairs(noshape_bop_set_pairs_parallel_here(0))
+  // (`pairs_too`: the pairs stay as they were, on the pool; their steps count too.)
+  explicit ScopedWork(uint64_t limit, bool pairs_too = false) : outer(t_work), pairs(noshape_bop_set_pairs_parallel_here(0))
   {
+    if (pairs_too)
+      noshape_bop_set_pairs_parallel_here(pairs);
     w.limit = limit;
     t_work  = &w;
   }
