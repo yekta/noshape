@@ -429,7 +429,16 @@ pub fn mate_values(bodies: &[Frame], m: &SolverMate) -> [f64; 4] {
     let r = relative(bodies, m);
     let x = r.rotation * DVec3::X;
     let angle = x.y.atan2(x.x);
-    [-angle, -r.origin.x, -r.origin.y, -r.origin.z]
+    let d = in_second(&r, r.origin);
+    [-angle, -d.x, -d.y, -d.z]
+}
+
+/// `v`, seen along the first connector's axes, along the second's: `r` ([`relative`])'s turn about Z taken back. X and Y
+/// of Pin slot, Planar and Parallel, the slot too, run along the second's in live (hm1225-asm-planar-limits,
+/// -parallel-limits2, -pinslot-limits2: a turned part's drags stop at the limits measured there).
+fn in_second(r: &Frame, v: DVec3) -> DVec3 {
+    let x = r.rotation * DVec3::X;
+    DQuat::from_rotation_z(-x.y.atan2(x.x)) * v
 }
 
 /// A Width mate's connectors grouped by part (api benchmark F19: the
@@ -455,11 +464,11 @@ pub fn pair_width_connectors(m: &mut SolverMate) {
 /// sense): the turn `-v[0]` and the offset that puts the first connector at
 /// `v[1..]` from the second (Apply limit position, named positions, locks).
 pub fn fasten_at(m: &mut SolverMate, v: [f64; 4]) {
-    // The offset and rotation move the first connector in its own frame,
-    // as the values measure it.
+    // The offset moves the first connector in its own frame; the values
+    // measure it along the second's axes.
     m.kind = MateType::Fastened;
     m.rotation = v[0];
-    m.offset = DVec3::new(v[1], v[2], v[3]);
+    m.offset = DQuat::from_rotation_z(-v[0]) * DVec3::new(v[1], v[2], v[3]);
     m.limits.clear();
 }
 
@@ -647,7 +656,7 @@ fn mate_residuals(bodies: &[Frame], m: &SolverMate, out: &mut Vec<f64>) {
             out.extend_from_slice(&[e.x, e.y, e.z, t.x, t.y]);
         }
         MateType::Cylindrical => out.extend_from_slice(&[z.x, z.y, t.x, t.y]),
-        MateType::PinSlot => out.extend_from_slice(&[z.x, z.y, t.y, t.z]),
+        MateType::PinSlot => out.extend_from_slice(&[z.x, z.y, in_second(&r, t).y, t.z]),
         MateType::Planar => out.extend_from_slice(&[z.x, z.y, t.z]),
         MateType::Ball => out.extend_from_slice(&[t.x, t.y, t.z]),
         MateType::Parallel => out.extend_from_slice(&[z.x, z.y]),
