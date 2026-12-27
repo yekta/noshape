@@ -1042,6 +1042,19 @@ fn a_block_nothing_joins_to_the_opening_is_hollowed_too() {
     }
 }
 
+/// A wall built from the faces' offset sheets keeps no edge inside a face where another sheet ended (nothing is bounded
+/// by it, it shows in the view, and OCCT's point-in-solid test goes wrong by it).
+#[test]
+fn a_shell_from_its_faces_sheets_has_no_edge_inside_a_face() {
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/shell/hollows");
+    let part = read_brep(&dir.join("blocks-on-a-web.brep")).unwrap();
+    let r = shell_solid(&part, &part.faces()[..1], 1e-3, ShellSide::Outside, ShellMethod::Auto).unwrap().shape;
+    assert_eq!(last_shell_path(), "sheets");
+    let inside: usize = r.faces().iter().map(|f| f.edges().iter().filter(|e| matches!(f.edge_orientation_in(e).unwrap(), Orientation::Internal | Orientation::External)).count()).sum();
+    assert_eq!(inside, 0);
+    assert!(r.is_valid() && (vol(&r) * 1e9 - 10391.57).abs() < 0.05, "{:.4} mm3", vol(&r) * 1e9);
+}
+
 /// Made-up bodies (blocks joined by necks and webs, with voids, a rounded hole; tests/data/shell/hollows), each opened
 /// at each of its faces, 1 and 2 mm in and out: every Shell's volume and shells as in expected.tsv, so that none leaves
 /// a hollow solid unseen. Run by tools/bool/gate-host.py. A line is changed there only once its new body is known right.

@@ -6256,6 +6256,21 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
           break;
         }
   }
+  // (Without the edges inside a face where another sheet ended in it: they bound nothing and mislead OCCT's point-in-solid
+  // test. A face that stands at several places stays one face.)
+  NCollection_DataMap<TopoDS_Shape, TopoDS_Shape, TopTools_ShapeMapHasher> bare;
+  const auto bared = [&](std::vector<TopoDS_Face> fs) {
+    for (TopoDS_Face& f : fs)
+    {
+      if (!bare.IsBound(f))
+        bare.Bind(f, without_inner_edges(f));
+      if (const TopoDS_Shape& b = bare.Find(f); !b.IsNull())
+        f = TopoDS::Face(b.Oriented(f.Orientation()));
+    }
+    return fs;
+  };
+  const std::vector<TopoDS_Face> own_bare = bared(own), round_bare = bared(in_round);
+  in_whole = bared(in_whole);
   auto hollow_of = [&](const std::vector<TopoDS_Face>& fs) {
     TopoDS_Shell sh;
     ShapeIMap    in;
@@ -6279,7 +6294,7 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
     if (as_one == 2 && wholes == 0)
       continue;
     if (as_one < 3)
-      in_whole = as_one == 2 ? in_round : own;
+      in_whole = as_one == 2 ? round_bare : own_bare;
     TopoDS_Shape one = hollow_of(in_whole);
     un.reset();
     if (as_one > 0)
@@ -6397,6 +6412,38 @@ static bool may_be_dead(const TopoDS_Face& f, const std::vector<std::pair<TopoDS
       return false;
   }
   return true;
+}
+
+TopoDS_Shape without_inner_edges(const TopoDS_Shape& face)
+{
+  const auto inside = [](const TopoDS_Shape& x) { return x.Orientation() == TopAbs_INTERNAL || x.Orientation() == TopAbs_EXTERNAL; };
+  bool       has    = false;
+  for (TopoDS_Iterator w(face); w.More() && !has; w.Next())
+  {
+    has = inside(w.Value());
+    for (TopoDS_Iterator x(w.Value()); x.More() && !has; x.Next())
+      has = inside(x.Value());
+  }
+  if (!has)
+    return {};
+  BRep_Builder bb;
+  TopoDS_Shape nf = face.EmptyCopied();
+  // (Children as placed (orientation and location composed): Add undoes the parent's own.)
+  for (TopoDS_Iterator w(face); w.More(); w.Next())
+  {
+    if (inside(w.Value()) || w.Value().ShapeType() != TopAbs_WIRE)
+      continue;
+    TopoDS_Shape nw = w.Value().EmptyCopied();
+    int          n  = 0;
+    for (TopoDS_Iterator x(w.Value()); x.More(); x.Next())
+      if (!inside(x.Value()))
+        bb.Add(nw, x.Value()), ++n;
+    if (n == 0)
+      continue;
+    nw.Closed(w.Value().Closed());
+    bb.Add(nf, nw);
+  }
+  return nf;
 }
 
 bool shell_by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& removed, double t, TopoDS_Shape& result,
