@@ -30,15 +30,25 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (12-27 08:22)
+## NOW (12-27 08:47)
 
-**08:22 12-27, newest first (wins over what stands below):**
-- **psui-face3 = d5745732e4 (worktree psui-bom, clean, 27 commits, AGENT_API.md in) isn't queued yet.** Needed: f3y on ymini
-  (f3y.log, "END rc 0"; waits behind core for the slot: drawing-ui and ops first with the two corrected tests, then render,
-  model-data, assembly-ui, app-core, scene, cli, app; tree before the rebase) and the rebased tree's compile check on spark
-  (opchk6.log, "END rc 0"; near the front of the cargo queue). Both green: queue at once from psui-bom, land.sh as a unit;
-  one release-note line to the lead. At 13:00 take out whatever is still red, all queued by 14:00. The camera menu's middle
-  drag and the long assembly menu row are IN it and green (part-studio-ui in full: 1487 passed).
+**08:47 12-27, newest first (wins over what stands below):**
+- **psui-face3 = 0ed260e76b (worktree psui-bom, clean, 27 commits on main of 08:38) isn't queued yet.** The full run of the old tree
+  (f3y, ymini) is read: all green but three small faults of ours, corrected and folded in: the assembly's sketch point test aimed
+  outside the window; one colour and one size too many typed in (style_guard compiled and run here by rustc: green now); the fourth
+  red, AGENT_API.md, is in the branch's top commit. **Waiting for two results of the corrected tree:** unit psui-g1 on ymini2 (g1.log:
+  compile check of the workspace, then ops, assembly-ui and the app in full) and the compile check on spark (opchk6.log; its first
+  line names the old sha, but the corrected tree was synced before it started). Both "END rc 0": queue at once from psui-bom,
+  land.sh as a unit, one release-note line to the lead. If ymini2's compile check is green, spark's adds nothing. At 13:00 take
+  out what is still red, all queued by 14:00.
+- The held drawing view (TAKE-DRW-HELD-VIEW-READ, the lead's "P3 replay readout") is in psui-face3; its takes are in rp.lst below.
+- **Replays on spark: a2 and cy were LOST** on the evening of 12-26 (their processes gone, no DONE line; cy never played one take, its
+  base app was deleted since). New in their place: **rp** (spark ~/tmp/psui/rp: rp.sh, rp.lst 339 takes, results ok/<take>, app built
+  from branch psui-replay = eb207c2581 = psui-face3 + the cylinder drag + the edge reach, source ~/agents/psui-uf3/src: don't sync
+  there until RP-DONE). Local unit psui-rpwait writes "END …" to rpwait.log, also when the script is gone. A take that differs is
+  played with qa's newest main app (main1729fc2c) before it counts. Clean = psui-land2 and psui-reach land (rebased picks
+  are on psui-replay: 69fbd1f537 drag, 3e82dd0087 test, 0c6cea409b reach, eb207c2581 docs). "CY-DONE" and "ONE-DONE" below mean RP-DONE now;
+  ~/agents/psui-undo on spark isn't needed any more.
 - qa: 0 of the 207 clicks differ on green 465b4e0f36: FACE-FIELD-HOVER-ACROSS-EDGE is closed.
 - **Interference (f5 on ymini2 ended rc 1), three faults of ours, all corrected and folded in, NOT run again yet:** the plate test
   asked OCCT for a box thinner than it makes (now 0.001 mm); the assembly dialog's test had no front layer, where the bubble is drawn
@@ -47,14 +57,16 @@ docs/DECISIONS.md (read first; it wins over anything here).
   assembly, ops. The assembly dialog's red run doesn't count (it failed for the layer), part-studio-ui's wasn't made.
 - **Known difference (P3, write it in when INTERFERENCE-ERROR-SAYS-NONE is ticked):** a plate 0.0001 mm thick through a block: live lists
   it, main's CLI finds nothing (0.0001, 0.00011 and 0.0002 mm none, 0.001 mm found). Script: /root/psui-scratch/plate/p.py.
-- **The stack in psui-bom2, each its own land after psui-face3:** psui-insconf b4b9c1af92 (f4 runs on ymini2 now, f4.log),
-  psui-interf 2a7ef7b7c7, psui-viewkey 239c6002fd (f7 on ymini after f3y, f7.log: view key with and without the fix, the
-  interference tests of model-core, clippy, app-core and assembly-ui in full; its tree there has the corrections). Neither the
-  viewkey commit nor the corrections have been compiled. Each land needs its AGENT_API.md and a compile check of the rebased stack.
-- **psui-rigid 6f232c8c62 (checked out in psui-bom2; WIP on psui-viewkey, not compiled): "Edit…" for a rigid Part Studio.** Done:
+- **The stack in psui-bom2, rebased on psui-face3 0ed260e76b, each its own land after it:** psui-insconf 44764bda8c (f4 on ymini2 read:
+  its tests, clippy, assembly, assembly-ui and drawing green; in ops only the exploded view's old test, corrected since, and
+  AGENT_API.md, which needs no change from it), psui-interf 86aaf75afc, psui-viewkey d9ef828d1c. **f7 on ymini** (f7.log; waits, order there: skasm,
+  core, qa, then we) has this rebased tree and now also: AGENT_API7.md, model-core, assembly and ops in full, the two interference
+  dialogs' tests with and without the change. The view key and the three corrections are compiled there for the first time.
+- **psui-rigid 7da10e2447 (checked out in psui-bom2; WIP on psui-viewkey, not compiled): "Edit…" for a rigid Part Studio.** Done:
   `StudioContents` (parts on, sketches and surfaces off) as `Instance::contents`; the evaluator brings in solids, surfaces and the
-  SHOWN sketches by it, other documents' studios too; the BOM leaves wires out. Missing: an op beside assembly_insert (coverage.rs
-  row, e2e test), `contents` in assembly_list, the dialog "Edit Part Studio instance" (relay live2 file line 5815; row menu order at
+  SHOWN sketches by it, other documents' studios too; the BOM leaves wires out; the op `assembly_edit_part_studio` (ops/assembly/
+  structure.rs, `edit_part_studio_instance` and `is_whole_part_studio` in ops/src/assembly.rs for the dialog too), `contents` in assembly_list, an example, the
+  e2e test a_whole_part_studio_brings_in_what_its_edit_says. Missing: the coverage.rs row with the dialog, the dialog "Edit Part Studio instance" (relay live2 file line 5815; row menu order at
   line 5758: "Edit…" first, no "Replace instances…"), the DoF icon gone when nothing comes in, the ticket (P2). Surfaces came in
   before and don't by default now, as live. When live draws a surface or a sketch: hm1227-asm-rigid-edit5; ours draws a
   sketch only if it isn't hidden (a guess).
