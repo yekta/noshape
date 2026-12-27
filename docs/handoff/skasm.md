@@ -2,7 +2,7 @@
 
 Updated 2026-12-27 21:44 UTC. Read docs/DECISIONS.md first; history (all states until 12-26 16:44) is in docs/handoff/archive/skasm.md.
 
-## First of all (12-27 22:40, wins over what stands below)
+## First of all (12-27 22:29, wins over what stands below)
 - **FS-SPLIT-CREATED-BY: 98d497b44a queued 21:45, still checking at 22:16** (skasm-next, agent/skasm-stack-e; don't switch its branch before it is through).
   Landed: tick FS-SPLIT-CREATED-BY, sha to the lead, a line to qa. Failed: first job.
 - **Midpoint and arcs: all green on a48fe62558** (solver, scene, clippy, UI crate 1,501 tests; 3,709 takes against real main: better 7, worse 0; the four quarter-stop takes
