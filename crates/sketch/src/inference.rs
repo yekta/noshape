@@ -279,14 +279,12 @@ pub const MIDPOINT_REACH: f64 = 6.0 / 7.5;
 /// A lone sketch Point's square on screen next to a curve's point's, half 9 px (live2 sk1216-inf-vtx-point, -line-point:
 /// 8.4 px off snaps, 9.6 doesn't; a Point 8.4 px off beats a model vertex 6 px off).
 const LONE_POINT_SQUARE: f64 = 9.0 / 7.5;
-/// On screen a midpoint is a box along its curve there, under 7.5 px along it and 7.75 px across (live/feel
-/// sketch-gaps 1a: along a lone line's middle 6 px snaps, 7 doesn't, across 7 does; sketch-snaps reachZoomA "L
-/// midpoint", a steep line, 7.5 px across and 5 along snaps, 8.3 across doesn't; live2 dfa656df68
-/// "midpoint 2 off": 7.2 px across snaps; ev1213-...-then-end-above-it s24: a walk 8.3 px across, beside line 2's
-/// middle, doesn't wake it; zz2-line-mid-wake-pass-*: a pass crossing the line 3 to 7 px from its middle wakes it,
-/// 15, 30 and 60 px don't).
-const MIDPOINT_ALONG: f64 = 1.0;
-const MIDPOINT_ACROSS: f64 = 7.75 / 7.5;
+/// On screen a midpoint is a box square to the screen, whatever its curve's direction: the pointer up to 7.6 px above
+/// or below the middle, 8.75 px left of it and 6 px right of it (live2 hm1227-midreach30, -45, -60, two takes each,
+/// clicked pixel by pixel: 7.5 px below snaps, 7.7 doesn't; 8.5 left does, 9.5 doesn't; 5.5 right does, 6.5 doesn't; live/feel
+/// sketch-gaps 1a, sketch-snaps "arc midpoint", "block edge midpoint": 6 px right snaps, 7 doesn't).
+const MIDPOINT_UPRIGHT: f64 = 7.6 / 7.5;
+const MIDPOINT_POINTER_LEFT: f64 = 8.75 / 7.5;
 /// On screen the Origin takes a point within 5 px, not 6 (live te152-origin: a Line start 5 px right of it lands on it,
 /// 6 px off takes Vertical or Horizontal with it), in the default view and normal to the sketch alike. At 5.5 px it still
 /// does (live2 sk1216-inf-mid-origin s85, 5 takes).
@@ -413,12 +411,11 @@ pub fn infer(sk: &Sketch, cursor: DVec2, ctx: &InferenceContext) -> Vec<Inferenc
         Some(m) => m.box_len(v) < r * LONE_POINT_SQUARE && left_ok(v),
         None => v.length() <= r_point,
     };
-    // A curve's middle: a box along the curve there (`MIDPOINT_ALONG` by `MIDPOINT_ACROSS`; sk28-trim-drag-through-undo
-    // s23: 5.9 px off wakes it).
-    let in_mid = |v: DVec2, along: DVec2| match ctx.screen {
+    // A curve's middle: a box on screen (`MIDPOINT_UPRIGHT`, `MIDPOINT_POINTER_LEFT`).
+    let in_mid = |v: DVec2| match ctx.screen {
         Some(m) => {
-            let (w, t) = (m.0 * v, (m.0 * along).normalize_or_zero());
-            w.dot(t).abs() < r * MIDPOINT_ALONG && w.perp_dot(t).abs() < r * MIDPOINT_ACROSS && left_ok(v)
+            let w = m.0 * v;
+            w.y.abs() < r * MIDPOINT_UPRIGHT && w.x < r * MIDPOINT_POINTER_LEFT && left_ok(v)
         }
         None => v.length() <= r_mid,
     };
@@ -483,7 +480,7 @@ pub fn infer(sk: &Sketch, cursor: DVec2, ctx: &InferenceContext) -> Vec<Inferenc
             _ => {
                 let Some(c) = sk.curve(e.id) else { continue };
                 // (`curve_in_reach` measures from half a pixel off the pointer on both axes.)
-                let widest = MIDPOINT_ACROSS.max(1.0 + std::f64::consts::FRAC_1_SQRT_2 / SNAP_RADIUS_PX);
+                let widest = MIDPOINT_POINTER_LEFT.max(1.0 + std::f64::consts::FRAC_1_SQRT_2 / SNAP_RADIUS_PX);
                 if !c.bbox().expanded(ctx.screen.map_or(r, |m| m.reach(r * widest))).contains(cursor) {
                     continue;
                 }
@@ -491,14 +488,14 @@ pub fn infer(sk: &Sketch, cursor: DVec2, ctx: &InferenceContext) -> Vec<Inferenc
                 match &c {
                     Curve2::Line { a, b } => {
                         let m = (*a + *b) * 0.5;
-                        if in_mid(m - cursor, *b - *a) {
+                        if in_mid(m - cursor) {
                             push(&mut out, InferenceKind::Midpoint, m, Some(e.id), None, vec![AutoConstraint::MidpointOf(e.id)], 1);
                         }
                     }
                     Curve2::Arc { start_angle, end_angle, .. } => {
                         let mid = 0.5 * (start_angle + end_angle);
                         let m = c.point(mid);
-                        if in_mid(m - cursor, c.tangent(mid)) {
+                        if in_mid(m - cursor) {
                             push(&mut out, InferenceKind::Midpoint, m, Some(e.id), None, vec![AutoConstraint::MidpointOf(e.id)], 1);
                         }
                     }
@@ -1728,18 +1725,24 @@ mod tests {
         assert_ne!(got(v(200.0, 8.4)), Some(vec![AutoConstraint::CoincidentPoint(s)]), "a line's end 8.4 px off");
     }
 
-    /// A line's middle is a box along the line, under 7.5 px along by 7.75 across (`MIDPOINT_ALONG`): live/feel
-    /// sketch-gaps 1a, 6.5 px along snaps, 7.5 doesn't; sketch-snaps "L midpoint", 5 along and 7.5 across snaps, 5.5
-    /// and 8.3 doesn't; live2 ev1213-...-then-end-above-it s24, a walk 8.3 px across beside line 2's middle, none;
-    /// sk28-trim-drag-through-undo s23, 5.9 px across, woken; dfa656df68, 7.2 px across, snaps.
+    /// A middle's box is square to the screen, whatever the line's direction, and lies to the pointer's right: live2
+    /// 12-27, lines at 30, 45 and 60 deg clicked round their middle. The offsets are the pointer's from the middle, in
+    /// px, x right, y down.
     #[test]
-    fn a_lines_middle_reaches_7p5_px_along_it_and_7p75_across() {
-        let mut sk = Sketch::new();
-        let l = sk.add_line(v(-100.0, 50.0), v(100.0, 50.0));
-        let ctx = InferenceContext { tool: SketchTool::Line, snap_radius: 7.5, origin: false, screen: Some(crate::geom::ScreenMetric(glam::DMat2::IDENTITY)), ..Default::default() };
-        let mid = |along: f64, across: f64| infer(&sk, v(-along, 50.0 + across), &ctx).iter().any(|i| i.kind == InferenceKind::Midpoint && i.entity == Some(l));
-        for (along, across, takes) in [(0.0, 8.3, false), (0.0, -5.9, true), (0.5, 7.2, true), (4.96, 7.5, true), (5.5, 8.3, false), (6.5, 0.0, true), (7.5, 0.0, false), (15.0, 0.0, false)] {
-            assert_eq!(mid(along, across), takes, "{along} px along, {across} across");
+    fn a_lines_middle_is_a_box_square_to_the_screen() {
+        let screen = Some(crate::geom::ScreenMetric(glam::DMat2::from_diagonal(v(1.0, -1.0))));
+        let ctx = InferenceContext { tool: SketchTool::Line, snap_radius: 7.5, origin: false, screen, ..Default::default() };
+        for (deg, right, down, takes) in [
+            (45.0, 5.5, -6.5, true), (45.0, 6.5, -6.5, false), (45.0, -7.5, 7.5, true), (45.0, -7.5, 8.5, false),
+            (30.0, 5.5, -2.5, true), (30.0, 6.5, -3.5, false), (30.0, -8.5, 4.5, true), (30.0, -9.5, 5.5, false),
+            (60.0, 4.2, -7.3, true), (60.0, 4.8, -8.3, false), (60.0, -3.9, 6.7, true), (60.0, -4.4, 7.7, false),
+            (0.0, 6.0, 0.0, true), (0.0, 7.0, 0.0, false), (0.0, -8.5, 0.0, true), (0.0, 0.0, 8.5, false),
+        ] {
+            let mut sk = Sketch::new();
+            let half = DVec2::from_angle(f64::to_radians(deg)) * 100.0;
+            let l = sk.add_line(-half, half);
+            let found = infer(&sk, v(right, -down), &ctx);
+            assert_eq!(found.iter().any(|i| i.kind == InferenceKind::Midpoint && i.entity == Some(l)), takes, "{deg} deg, {right} right, {down} down");
         }
     }
 

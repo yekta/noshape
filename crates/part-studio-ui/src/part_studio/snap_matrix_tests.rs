@@ -144,12 +144,13 @@ fn rows() -> Vec<Row> {
         // 7.01 not: 2398c1a3, the pointer half a px further than asked here.)
         point_row("reach/line-end/straight", VERTICAL_LINE, S, C(0., 80.), (1., 0.), false, &["COINCIDENT"]),
         point_row("reach/line-end/diagonal", VERTICAL_LINE, S, C(0., 80.), d, true, &["COINCIDENT"]),
-        // (Live's steep L, the pointer along (0.45, 0.89) on screen: 0.83 across it, 0.55 along; 9 px snaps, 10 doesn't.)
-        Row { snaps: 9.0, not_from: Some(10.0), far: Far::Without, ..point_row("reach/line-midpoint", VERTICAL_LINE, S, C(0., 0.), (-0.8341, 0.5516), false, &["MIDPOINT"]) },
+        // (A box square to the screen, live2 hm1227-midreach30, -45, -60: 7.5 px below snaps, 7.7 doesn't; 8.5 px left, 9.5 doesn't.)
+        Row { snaps: 7.0, not_from: Some(8.5), far: Far::Without, ..point_row("reach/line-midpoint", VERTICAL_LINE, S, C(0., 0.), (0., 1.), false, &["MIDPOINT"]) },
+        Row { snaps: 8.0, not_from: Some(9.5), far: Far::Without, ..point_row("reach/line-midpoint/pointer-left", VERTICAL_LINE, S, C(0., 0.), (-1., 0.), false, &["MIDPOINT"]) },
         band_row("reach/line/across", VERTICAL_LINE, S, C(0., 30.), (1., 0.), &["COINCIDENT"]),
         // A midpoint near a crossing (live sketch-gaps 1a): no intersection point; the midpoint wins wherever it is in
         // reach (6 px towards the crossing), then the crossing line's on-curve point (7 px on, 3 px from the crossing).
-        Row { snaps: 6.0, not_from: Some(7.5), far: Far::Without, ..point_row("reach/line-midpoint/near-a-crossing", CROSSING, S, C(0., 0.), (0., 1.), false, &["MIDPOINT"]) },
+        Row { snaps: 6.0, not_from: Some(8.5), far: Far::Without, ..point_row("reach/line-midpoint/near-a-crossing", CROSSING, S, C(0., 0.), (0., 1.), false, &["MIDPOINT"]) },
         Row { snaps: 5.5, not_from: Some(6.5), ..point_row("reach/arc-end/straight", ARC, S, C(0., 0.), (1., 0.), false, &["COINCIDENT"]) },
         point_row("reach/arc-end/diagonal", ARC, S, C(0., 0.), (H, -H), true, &["COINCIDENT"]),
         Row { snaps: 5.5, not_from: Some(6.5), ..point_row("reach/arc-centre/straight", ARC, S, C(-60., -17.5), (1., 0.), false, &["COINCIDENT"]) },
