@@ -6374,6 +6374,8 @@ bool add_pcurve(const TopoDS_Edge& ne, const TopoDS_Face& nf, const TopoDS_Edge&
   const occ::handle<Geom_Curve>   c3 = BRep_Tool::Curve(ne, a, b);
   const occ::handle<Geom_Surface> sn = BRep_Tool::Surface(nf);
   const bool                      per = sn->IsUPeriodic();
+  const auto                      ofs = occ::down_cast<Geom_OffsetSurface>(sn);
+  const occ::handle<Geom_Surface> own = ofs.IsNull() ? sn : ofs->BasisSurface();
   auto one = [&](TopAbs_Orientation o) -> occ::handle<Geom2d_Curve> {
     double                           f0, f1;
     const occ::handle<Geom2d_Curve>  co = BRep_Tool::CurveOnSurface(TopoDS::Edge(oe.Oriented(o)), of, f0, f1);
@@ -6487,6 +6489,17 @@ bool add_pcurve(const TopoDS_Edge& ne, const TopoDS_Face& nf, const TopoDS_Edge&
       const gp_Pnt2d qo = co->Value(f0), qn = cn->Value(a);
       const double   du = per ? std::round((qo.X() - qn.X()) / sn->UPeriod()) * sn->UPeriod() : 0.0;
       const double   dv = sn->IsVPeriodic() ? std::round((qo.Y() - qn.Y()) / sn->VPeriod()) * sn->VPeriod() : 0.0;
+      if (du != 0 || dv != 0)
+        cn->Translate(gp_Vec2d(du, dv));
+    }
+    // (A seam's two curves of a closed surface that isn't periodic, or of its offset, which never says it's closed.)
+    else if (seam_edge && (own->IsUClosed() || own->IsVClosed()))
+    {
+      double su0, su1, sv0, sv1;
+      own->Bounds(su0, su1, sv0, sv1);
+      const gp_Pnt2d qo = co->Value(f0), qn = cn->Value(a);
+      const double   du = own->IsUClosed() ? std::round((qo.X() - qn.X()) / (su1 - su0)) * (su1 - su0) : 0.0;
+      const double   dv = own->IsVClosed() ? std::round((qo.Y() - qn.Y()) / (sv1 - sv0)) * (sv1 - sv0) : 0.0;
       if (du != 0 || dv != 0)
         cn->Translate(gp_Vec2d(du, dv));
     }
@@ -6604,16 +6617,18 @@ occ::handle<Geom_BSplineSurface> continued_u(const occ::handle<Geom_BSplineSurfa
   }
 }
 
-// `bs` continued past all four of its sides by `len` (u's ends, then v's with the directions swapped); null where a
-// side can't be.
-occ::handle<Geom_BSplineSurface> continued(const occ::handle<Geom_BSplineSurface>& bs, double len)
+// `bs` continued past all four of its sides by `len` (u's ends, then v's with the directions swapped), or, `open_only`,
+// past those of its open direction alone; null where a side can't be.
+occ::handle<Geom_BSplineSurface> continued(const occ::handle<Geom_BSplineSurface>& bs, double len, bool open_only)
 {
-  occ::handle<Geom_BSplineSurface> s = occ::down_cast<Geom_BSplineSurface>(bs->Copy());
+  const bool                       closed[2] = {open_only && bs->IsUClosed(), open_only && bs->IsVClosed()};
+  occ::handle<Geom_BSplineSurface> s         = occ::down_cast<Geom_BSplineSurface>(bs->Copy());
   for (int side = 0; side < 4 && !s.IsNull(); ++side)
   {
     if (side == 2)
       s->ExchangeUV();
-    s = continued_u(s, len, side % 2 == 1);
+    if (!closed[side / 2])
+      s = continued_u(s, len, side % 2 == 1);
     if (!s.IsNull() && side == 3)
       s->ExchangeUV();
   }
@@ -6985,7 +7000,7 @@ bool by_quadrics_with(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
   const int    nf = faces.Extent(), ne = edges.Extent(), nv = verts.Extent();
   // The faces' offsets.
   std::vector<quad::Surf> sf(nf + 1);
-  std::vector<char>       kept(nf + 1), collapse(nf + 1);
+  std::vector<char>       kept(nf + 1), collapse(nf + 1), ran_on(nf + 1);
   bool                    curved = false;
   ShapeAncMap             edge_faces;
   TopExp::MapShapesAndUniqueAncestors(so, TopAbs_EDGE, TopAbs_FACE, edge_faces);
@@ -7088,15 +7103,35 @@ bool by_quadrics_with(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
         q.base = np;
       }
       q.sas = new ShapeAnalysis_Surface(q.base);
+      double u0, u1, v0, v1;
+      BRepTools::UVBounds(f, u0, u1, v0, v1);
+      const auto extend = [&](const occ::handle<Geom_BoundedSurface>& ext) {
+        bool same = !ext.IsNull();
+        for (int a = 0; a <= 4 && same; ++a)
+          for (int b = 0; b <= 4 && same; ++b)
+          {
+            const double pu = u0 + (u1 - u0) * a / 4, pv = v0 + (v1 - v0) * b / 4;
+            same = ext->Value(pu, pv).Distance(q.base->Value(pu, pv)) <= tol;
+          }
+        if (same)
+        {
+          q.base = ext;
+          q.sas  = new ShapeAnalysis_Surface(q.base);
+        }
+        else if (dbg)
+          std::fprintf(stderr, "quadrics: a B-spline's extension moved its parameters\n");
+        return same;
+      };
       if (!kept[(size_t)i])
       {
+        // (A wall closed around goes on past its two ends: its rim does, an imported slot's outward.)
+        if (auto bs = occ::down_cast<Geom_BSplineSurface>(q.base); outward && !bs.IsNull() && bs->IsUClosed() != bs->IsVClosed())
+          ran_on[(size_t)i] = extend(quad::continued(bs, std::min(std::max(3 * thickness, 1.25 * reach(f)), 0.5 * size), true));
         q.off = q.base;
         continue;
       }
       if (!q.base->IsCNu(1) || !q.base->IsCNv(1))
         return no("a free-form face not smooth");
-      double u0, u1, v0, v1;
-      BRepTools::UVBounds(f, u0, u1, v0, v1);
       q.own[0] = u0, q.own[1] = u1, q.own[2] = v0, q.own[3] = v1;
       if (!q.base->IsUPeriodic() && !q.base->IsVPeriodic())
         for (TopExp_Explorer x(f, TopAbs_EDGE); x.More(); x.Next())
@@ -7117,7 +7152,7 @@ bool by_quadrics_with(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
       // edges lie past the face where it flares (a vase's foot), the offsets must meet there.
       if (auto bs = occ::down_cast<Geom_BSplineSurface>(q.base); !bs.IsNull() && !bs->IsUPeriodic() && !bs->IsVPeriodic())
       {
-        const double                     len = std::min(std::max(3 * thickness, 1.25 * reach(f)), 0.5 * size);
+        const double len = std::min(std::max(3 * thickness, 1.25 * reach(f)), 0.5 * size);
         try
         {
           // Its own polynomials run on (live 1799); GeomLib's tangent extension where that can't be done.
@@ -7132,23 +7167,15 @@ bool by_quadrics_with(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
               for (const bool after : {true, false})
                 GeomLib::ExtendSurfByLength(ext, len, 1, in_u, after);
           }
-          bool same = !ext.IsNull();
-          for (int a = 0; a <= 4 && same; ++a)
-            for (int b = 0; b <= 4 && same; ++b)
-            {
-              const double pu = u0 + (u1 - u0) * a / 4, pv = v0 + (v1 - v0) * b / 4;
-              same = ext->Value(pu, pv).Distance(bs->Value(pu, pv)) <= tol;
-            }
-          if (same)
-          {
-            q.base = ext;
-            q.sas  = new ShapeAnalysis_Surface(q.base);
-          }
-          else if (dbg)
-            std::fprintf(stderr, "quadrics: a B-spline's extension moved its parameters\n");
+          extend(ext);
         }
-        catch (const Standard_Failure&)
+        catch (const Standard_Failure& e)
         {
+          if (dbg)
+            std::fprintf(stderr, "quadrics: a B-spline not extended: %s\n", e.what());
+          // A wall closed around (an imported slot's) can't go on past its seam: past its two ends alone.
+          if (bs->IsUClosed() != bs->IsVClosed())
+            extend(quad::continued(bs, len, true));
         }
       }
       const int n = 12;
@@ -7254,14 +7281,17 @@ bool by_quadrics_with(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
         degen[(size_t)i] = 1;
         continue;
       }
-      if (fl.Extent() != 1 || !kept[(size_t)a] || sf[(size_t)a].kind != GeomAbs_Sphere)
+      // (A pointed cone's tip too, met by no other face: on its offset's own tip.)
+      const bool tip = fl.Extent() == 1 && kept[(size_t)a] && !collapse[(size_t)a] && sf[(size_t)a].kind == GeomAbs_Cone
+                    && vf.FindFromKey(TopExp::FirstVertex(e)).Extent() == 1;
+      if (fl.Extent() != 1 || !kept[(size_t)a] || (sf[(size_t)a].kind != GeomAbs_Sphere && !tip))
       {
         if (dbg)
         {
           const gp_Pnt q = BRep_Tool::Pnt(TopExp::FirstVertex(e));
           std::fprintf(stderr, "quadrics: degenerate edge on %d face(s), face %d kind %d kept %d at %.3f %.3f %.3f\n", fl.Extent(), a, (int)sf[(size_t)a].kind, (int)kept[(size_t)a], q.X() * 1e3, q.Y() * 1e3, q.Z() * 1e3);
         }
-        return no("a degenerate edge not a kept sphere's pole");
+        return no("a degenerate edge neither a kept sphere's pole nor a cone's tip");
       }
       efi[(size_t)i]   = {a, a};
       degen[(size_t)i] = 1;
@@ -8409,6 +8439,11 @@ bool by_quadrics_with(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
         return no("a vertex within an edge run: its offset not found");
       run_corners.push_back(i);
     }
+    else if (fs.size() == 1 && sf[(size_t)fs[0]].kind == GeomAbs_Cone && std::any_of(es.begin(), es.end(), [&](int e) { return degen[(size_t)e] != 0; }))
+    {
+      const quad::Surf& c = sf[(size_t)fs[0]];
+      x                   = c.ax.Location().XYZ() - c.ax.Direction().XYZ() * (c.r / std::tan(c.ang));
+    }
     else
     {
       if (dbg)
@@ -9353,6 +9388,45 @@ bool by_quadrics_with(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
       if (!pe.IsNull())
         h_rim_edges.emplace_back(edges(i), pe);
   }
+  // An opened wall closed around whose rim goes past its own surface's end (an imported slot's, outward): on the longer
+  // surface, the part's circles there as copies (the part's own edges stay as they are).
+  std::vector<char> longer(sf.size());
+  for (size_t i = 1; i < sf.size(); ++i)
+  {
+    if (!ran_on[i])
+      continue;
+    const occ::handle<Geom_Surface> was = BRep_Tool::Surface(TopoDS::Face(faces((int)i)));
+    double                          b[4];
+    was->Bounds(b[0], b[1], b[2], b[3]);
+    bool             past = false, alone = true;
+    std::vector<int> round;
+    for (TopExp_Explorer x(faces((int)i), TopAbs_EDGE); x.More(); x.Next())
+    {
+      const int k = edges.FindIndex(x.Current());
+      if (seam[(size_t)k])
+        continue;
+      const int o = efi[(size_t)k][0] == (int)i ? efi[(size_t)k][1] : efi[(size_t)k][0];
+      alone       = alone && !ex[(size_t)k].IsNull() && kept[(size_t)o] && !collapse[(size_t)o] && !strip[(size_t)o] && pieces.count(k) == 0;
+      if (!alone)
+        break;
+      round.push_back(k);
+      const gp_Pnt   P  = BRep_Tool::Pnt(TopExp::FirstVertex(ex[(size_t)k]));
+      const gp_Pnt2d uv = sf[i].sas->ValueOfUV(P, tol);
+      past              = past || sf[i].base->Value(std::clamp(uv.X(), b[0], b[1]), std::clamp(uv.Y(), b[2], b[3])).Distance(P) > tol;
+    }
+    if (!alone || !past)
+      continue;
+    longer[i] = 1;
+    for (const int k : round)
+    {
+      const TopoDS_Edge e  = TopoDS::Edge(edges(k).Oriented(TopAbs_FORWARD));
+      TopoDS_Edge       pe = TopoDS::Edge(e.EmptyCopied());
+      for (TopoDS_Iterator v(e); v.More(); v.Next())
+        bld.Add(pe, v.Value());
+      pieces[k] = {TopoDS_Edge(), pe, TopoDS_Edge()};
+      h_rim_edges.emplace_back(edges(k), pe);
+    }
+  }
   // A split corner's edge on a face (surface g): projected, a whole number of periods on to start where its first
   // corner's edge `by` ends on the face. (Not projected, a short bridge on a free-form offset (c2-rings-loft's Shell 1
   // at 9.6 mm, 55 µm): straight between its ends' feet, the edge as tolerant as that is off it.)
@@ -9615,7 +9689,7 @@ bool by_quadrics_with(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
         return no("a line's piece without its curve");
       if (!nk.IsNull())
       {
-        const TopoDS_Face o = TopoDS::Face(nk.Oriented(f.Orientation()));
+        const TopoDS_Face o = TopoDS::Face(nk.Oriented(outward ? TopAbs::Reverse(f.Orientation()) : f.Orientation()));
         bld.Add(shell, o);
         h->AddModified(f, o);
       }
@@ -9641,7 +9715,11 @@ bool by_quadrics_with(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
             const occ::handle<Geom2d_Curve> pc = BRep_Tool::CurveOnSurface(TopoDS::Edge(edges(k).Oriented(TopAbs_FORWARD)), ff, c0, c1);
             if (pc.IsNull())
               return no("a pole without its curve");
-            bld.UpdateEdge(ex[(size_t)k], occ::down_cast<Geom2d_Curve>(pc->Copy()), of, 1e3 * tol);
+            const occ::handle<Geom2d_Curve> pn = occ::down_cast<Geom2d_Curve>(pc->Copy());
+            // (A cone's tip: at the offset's own height there.)
+            if (sf[(size_t)i].kind == GeomAbs_Cone)
+              pn->Translate(gp_Vec2d(0, -sf[(size_t)i].r / std::sin(sf[(size_t)i].ang) - pc->Value(c0).Y()));
+            bld.UpdateEdge(ex[(size_t)k], pn, of, 1e3 * tol);
             bld.Range(ex[(size_t)k], of, c0, c1);
             continue;
           }
@@ -9975,7 +10053,13 @@ bool by_quadrics_with(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
             return no("a band's seam failed");
           const TopoDS_Edge piece = mk.Edge();
           TopoDS_Face       rim;
-          bld.MakeFace(rim, surf, loc, BRep_Tool::Tolerance(ff));
+          if (longer[(size_t)i])
+            bld.MakeFace(rim, sf[(size_t)i].base, BRep_Tool::Tolerance(ff));
+          else
+            bld.MakeFace(rim, surf, loc, BRep_Tool::Tolerance(ff));
+          const TopoDS_Edge own = longer[(size_t)i] ? pieces.at(k)[1] : TopoDS_Edge();
+          if (!own.IsNull() && !piece_curve(k, own, ff, rim))
+            return no("a longer band's circle without its curve");
           // (The piece's two curves: its FORWARD use on the seam's FORWARD curve's u, REVERSED on the other.)
           if (!quad::add_pcurve(ex[(size_t)k], rim, TopoDS::Edge(edges(k).Oriented(TopAbs_FORWARD)), ff, false, 1e3 * tol) ||
               !quad::add_pcurve(piece, rim, so, ff, true, 1e3 * tol))
@@ -9983,7 +10067,7 @@ bool by_quadrics_with(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
           TopoDS_Wire bw;
           bld.MakeWire(bw);
           // circle, the seam piece up, the offset circle back, the seam piece down.
-          bld.Add(bw, circle);
+          bld.Add(bw, own.IsNull() ? circle : TopoDS::Edge(own.Oriented(circle.Orientation())));
           bld.Add(bw, piece.Oriented(way));
           bld.Add(bw, ex[(size_t)k].Oriented(TopAbs::Reverse(circle.Orientation())));
           bld.Add(bw, piece.Oriented(TopAbs::Reverse(way)));
