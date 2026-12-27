@@ -1860,6 +1860,39 @@ fn a_feature_rows_hover_outlines_the_part_it_made(cx: &mut TestAppContext) {
     assert!(got[0].1 >= 3 && got[1].1 == 0, "lit px near (outline, inner edge): {got:?}");
 }
 
+// Live hm1227-rowmenu-one (two takes): Fillet 1's row outlines the whole rounded face, both long edges and both ends, and
+// the same with its menu open.
+#[gpui::test]
+fn a_fillet_rows_hover_outlines_its_whole_face(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    let starts: serde_json::Value = serde_json::from_str(include_str!("../../../../tests/ui-parity/starts.json")).unwrap();
+    let m = matrix_studio_from(cx, "fillet-row-outline", starts["block-fillet"].clone());
+    let f = cx.update(|cx| {
+        let faces = m.view.read(cx).display.bodies.iter().flat_map(|b| b.face_refs.iter().filter(move |r| r.depends_on() != Some(b.id.feature)).filter_map(|r| r.depends_on())).collect::<Vec<_>>();
+        *faces.first().expect("the Fillet's face")
+    });
+    m.park(cx);
+    let lit = |p: &[u8; 3]| close(*p, 0xffc685, 40);
+    let arc = 2. - 2. * std::f64::consts::FRAC_1_SQRT_2;
+    let places = [("top edge", [20., 2., 10.]), ("front edge", [20., 0., 8.]), ("right end", [40., arc, 10. - arc]), ("the block's back edge", [20., 30., 10.])];
+    let mut looks = Vec::new();
+    for menu in [false, true] {
+        m.view.update(cx, |v, cx| {
+            (v.ui.list_hover, v.ui.list_menu) = if menu { (None, Some(f)) } else { (Some(f), None) };
+            v.refresh_scene(false, cx);
+        });
+        let mut got = Vec::new();
+        for (name, at) in places {
+            let p = m.exact(cx, at).round();
+            let crop = m.crop(cx, p);
+            got.push((name, (36..45).flat_map(|y| (36..45).map(move |x| (x, y))).filter(|&(x, y)| lit(&crop[y * 80 + x])).count()));
+        }
+        assert!(got[..3].iter().all(|g| g.1 >= 3) && got[3].1 == 0, "menu open {menu}, lit px near each place: {got:?}");
+        looks.push(got);
+    }
+    assert_eq!(looks[0], looks[1], "the open menu keeps the hover's look");
+}
+
 // Live workflow 19 (overlap; qa FEEL-QUERY-PART-PICK-FILL): a part in a dialog's field carries live's orange band round
 // its whole image, through the part in front: Mirror's Part 2 (step 2; ours drew none under the preview), Subtract's
 // Tools Part 2 (step 10; ours stopped at Part 1) and its Targets Part 1 (step 12; ours none).

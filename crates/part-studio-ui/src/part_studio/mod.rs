@@ -1817,7 +1817,7 @@ impl PartStudioView {
         // handle only the handle lights, not the face or plane under it).
         let on_handle = self.ui.manip_hover.is_some() || self.ui.triad_hover.is_some() || self.ui.section_hover.is_some() || self.ui.section_hover_other.is_some();
         let hovered = if self.ui.toggle_hover.is_some() || on_handle { Vec::new() } else { hovered };
-        let single_hover = if hovered.len() == 1 && self.ui.list_hover.is_none() && self.ui.var_hover.is_none() && self.ui.ct.hover.is_none() && !on_handle { hovered.first().cloned() } else { None };
+        let single_hover = if hovered.len() == 1 && self.lit_feature_row().is_none() && self.ui.var_hover.is_none() && self.ui.ct.hover.is_none() && !on_handle { hovered.first().cloned() } else { None };
         // Live (sketch/08-09): while a drawing tool is active, regions under
         // the cursor don't light up.
         let drawing = self.sketch.as_ref().is_some_and(|s| s.tool.draws());
