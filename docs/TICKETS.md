@@ -41,6 +41,7 @@ copy; the small `.fs` cases are synthetic and may be typed into live). "main" = 
   host); 13 are "Failed to fillet selections." after 33 s by our own time limit, Ok without it (52 s, 120 faces); 52 fail without it too (120 s):
   a second cause. 40 % of the time is Extrema_GenExtPS (BuildGrid, Perform): the closest-point grid of the whole loft face. Wanted: rims that
   share no face but the big one cost alike each, one failing rim never takes the others' limit, and all 52 build.
+  core, 12-27 05:17: on live's synthetic part two faults in the direct build (a strip of the hole's wall not dropped; a ring starting beside the hole's seam not cut there) each send all rims to OCCT; with both fixed 44 rims build together in 6.3 s in a replay, valid (parked/core-rims; no CLI yet). The other 8 rims are two edges each, one 0.09-0.13 mm long, left by our own cut: our route declines them.
 - [ ] P2 **FILLET-OVER-CUTS-SLOW (core)** (0.4.113 and main) native/edge_fillet_over_scoops_slow.noshape: R6 on the outline edge (0, 120.5, 24.6)
   runs over four cone cuts: right (22 faces, 123,467.54 mm³) but 69 s on the Mac, 45 to 84 s here; 0.1 s with the cuts after it (his time).
   The same Extrema grid is on top.
