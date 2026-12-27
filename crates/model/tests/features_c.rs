@@ -6461,7 +6461,8 @@ fn a_holes_rim_split_beside_its_walls_seam_rounds() {
         let r = s.ok();
         let shape = &r.context.bodies[0].shape;
         assert!(shape.is_valid() && shape.open_edges().unwrap() == 0, "{off}");
-        assert_eq!((shape.faces().len(), shape.count(k::ShapeType::Edge)), (10, 23), "{off}");
+        let shown = shape.shown_topology().unwrap();
+        assert_eq!((shown.face_count(), shown.edge_count()), (10, 23), "{off}");
         let v = shape.volume().unwrap() * 1e9;
         assert!((v - 31165.4375).abs() < 0.05, "{off}: {v} mm3");
     }
