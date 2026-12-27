@@ -216,6 +216,7 @@ Side: not looked at yet unless the row says so. The step and both values are the
 - [ ] P3 **PART-PROPERTIES-CATEGORY (psui)** material-properties-shows s13: the second field of a part's Properties is "Category" in live, "Description" in ours.
 - [ ] P3 **ASM-FASTENED-SPLINE-FACE-BOX (lead routes)** asm-import-step-fastened-top-to-spline-face-ok s15: the fourth field's box is off in live, on in ours (its earlier rows are closed).
 - [ ] P3 **TAKE-CFG29-TAB (psui)** (side: the test, likely) cfg29-asm-change-configuration s25: our replay finds no tab "Assembly 1" to click, so the rest isn't compared; asm-menu-change-configuration matches.
+- [ ] P2 **CONFIGURED-VARIABLE-ROW-VALUE (psui)** (side: ours, v0.4.118 too) A variable whose Value is configured (20/30/40 mm for Small/Medium/Large): its row in the feature list keeps the value it had before ("#width = 30 mm") when a cell is edited and when another configuration is picked; live shows the active configuration's value (Small: 20 mm). The configuration table holds the right values. Take cfg29-sml-variable-per-row s43.
 
 ## qa 12-26: documents of the model suite that differ from live and had no row (suite of 12-22, qa-scratch/suites/parity-1222/models.log)
 
