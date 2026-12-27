@@ -558,6 +558,16 @@ bool over_time_limited_memory(Deadline& d, double now)
   return has > d.memory_start && has - d.memory_start > d.memory_limit;
 }
 
+extern "C" int noshape_exact_work()
+{
+  WorkBudget* const w = t_work;
+  if (w == nullptr || w->exact_limit == 0)
+    return 0;
+  if (!w->hit && w->exact.fetch_add(1, std::memory_order_relaxed) >= w->exact_limit)
+    w->hit = true;
+  return w->hit ? 1 : 0;
+}
+
 extern "C" int noshape_should_break()
 {
   if (work_step() || budget_spent())

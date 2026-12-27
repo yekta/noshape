@@ -24,7 +24,7 @@ refinement. Each large triangle near the small face could double the mesh, one a
 +// noshape: the most triangles of a face's mesh that are refined further. The bound below is twice what the mesh has
 +// and holds for one triangle: beside a small or flat face each large triangle in turn doubled the mesh (a Shell of a
 +// nut: 13 GB in one pair of faces).
-+static constexpr int THE_MOST_TRIANGLES = 1000000;
++static constexpr int THE_MOST_TRIANGLES = 200000;
  #define MyTolerance 10.0e-7
  #define MyConfusionPrecision 10.0e-12
  #define SquareMyConfusionPrecision 10.0e-24
