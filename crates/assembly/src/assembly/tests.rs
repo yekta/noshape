@@ -2694,28 +2694,10 @@ fn spline_face_inferences_are_its_edges_points() {
     let top = pts.iter().find(|p| p.frame.origin.distance(DVec3::new(0.04, 0.03, 0.02)) < 1e-7).unwrap_or_else(|| panic!("the top corner: {:#?}", show()));
     assert!(matches!(&top.reference, Reference::Implicit { inference: Inference::Vertex | Inference::VertexEnd, on } if matches!(**on, Reference::Edge(_))), "{:#?}", show());
     assert!(top.frame.z().dot(-DVec3::Z) > 1.0 - 1e-6 && top.frame.x().dot(DVec3::X) > 1.0 - 1e-6, "z {:?} x {:?}", top.frame.z(), top.frame.x());
-    // Edge midpoints run the way the side's loop does (live spline-fillet-asm: bottom +y, top -y).
-    for (z, y) in [(0.0, 1.0), (0.02, -1.0)] {
+    // Edge midpoints run as the spline was drawn, the top one too (live2 hm1227-asm-mc-spline-sides).
+    for (z, y) in [(0.0, 1.0), (0.02, 1.0)] {
         let mid = pts.iter().find(|p| (p.frame.origin - DVec3::new(0.052, 0.015, z)).length() < 2e-4).unwrap_or_else(|| panic!("the midpoint at z {z}: {:#?}", show()));
         assert!(mid.frame.z().dot(DVec3::Y * y) > 1.0 - 1e-6, "z {z}: {:#?}", mid.frame.z());
-    }
-    // Live2 hm1227-asm-mc-spline-far, -far2 (29 px to a mm up): the middle of the far, hidden upright edge wherever the
-    // pointer is, beside the near one too, unless a middle or an end is close.
-    let on_screen = |p: DVec3| DVec2::new((p.x + p.y) * std::f64::consts::FRAC_1_SQRT_2, (p.x - p.y) * 0.408 - p.z * 0.816) * 35900.0;
-    let s = super::inference::OnScreen { on: &side, points: pts.iter().map(|p| (&p.reference, Some(on_screen(p.frame.origin)))).collect() };
-    let far = DVec3::new(0.04, 0.03, 0.01);
-    for (at, want) in [
-        ((52.0, 15.0, 10.0), far),
-        ((52.0, 15.0, 12.0), far),
-        ((44.5, 3.0, 10.0), far),
-        ((49.5, 8.5, 10.0), far),
-        ((44.5, 3.0, 18.5), far),
-        ((44.5, 3.0, 1.5), far),
-        ((52.0, 15.0, 18.5), DVec3::new(0.052, 0.015, 0.02)),
-        ((52.0, 15.0, 1.5), DVec3::new(0.052, 0.015, 0.0)),
-    ] {
-        let got = super::inference::choose(&s, on_screen(DVec3::from(at) * 1e-3), false).map(|i| pts[i].frame.origin);
-        assert!(got.is_some_and(|p| p.distance(want) < 2e-4), "at {at:?}: {:?}, not {:?}", got.map(|p| p * 1e3), want * 1e3);
     }
     // Live asm-import-step-fastened-top-to-spline-face (s17): the spline's end at (40, 30, 0), Z along its tangent, X the
     // part's X off it (mated-frame-turn-1129: (0.6402, 0.7682, 0), which the Fastened turns MINUS_Y to +z).
@@ -2737,6 +2719,126 @@ fn spline_face_inferences_are_its_edges_points() {
         assert!((f.origin - DVec3::new(0.052, 0.015, 0.0)).length() < 2e-4, "{:?}", f.origin * 1e3);
         assert!(f.z().dot(DVec3::Y).abs() > 1.0 - 1e-6 && f.x().dot(DVec3::X) > 1.0 - 1e-6, "align {}: z {:?} x {:?}", align.is_some(), f.z(), f.x());
     }
+}
+
+/// 40 x 30 mm, 20 mm high, two sides bulging along splines: the front drawn (0, 0) to (40, 0), the right (40, 30) to
+/// (40, 0) (live2 hm1227-asm-mc-spline-sides).
+fn spline_sides(set: impl FnOnce(&mut crate::partstudio::Feature)) -> PartStudio {
+    let mut sk = noshape_sketch::Sketch::new();
+    let mm = |x: f64, y: f64| DVec2::new(x, y) * 1e-3;
+    sk.add_fit_spline(&[mm(0.0, 0.0), mm(20.0, -10.0), mm(40.0, 0.0)]).unwrap();
+    sk.add_fit_spline(&[mm(40.0, 30.0), mm(52.0, 15.0), mm(40.0, 0.0)]).unwrap();
+    let (a, b, c) = (sk.add_point(mm(40.0, 30.0)), sk.add_point(mm(0.0, 30.0)), sk.add_point(DVec2::ZERO));
+    sk.add_line_between(a, b).unwrap();
+    sk.add_line_between(b, c).unwrap();
+    let mut ps = extruded_studio(sk, "20 mm", true);
+    set(ps.features.last_mut().unwrap());
+    ps
+}
+
+/// Edges of the first body by their middles (mm), in that order.
+fn edges_at(r: &crate::regen::RegenResult, middles: &[[f64; 3]]) -> Vec<Reference> {
+    let b = &r.context.bodies[0];
+    let middle = |i: usize| {
+        let e = b.shape.sub_shape(noshape_kernel::ShapeType::Edge, i).unwrap();
+        let n = e.edge_info().unwrap();
+        e.point_at((n.first_param + n.last_param) * 0.5).unwrap() * 1e3
+    };
+    let at = |m: &[f64; 3]| (0..b.edges.len()).min_by(|&i, &j| middle(i).distance(DVec3::from(*m)).total_cmp(&middle(j).distance(DVec3::from(*m)))).unwrap();
+    middles.iter().map(|m| Reference::Edge((*b.edges[at(m)]).clone())).collect()
+}
+
+/// Live2 hm1227-asm-mc-spline-sides, -far: away from an edge's middle or end the connector takes the middle of the side's
+/// first edge, the one on the sketch's plane or, once an edge was rounded, the one before the last rounded one,
+/// counterclockwise from outside; Z runs as the edge itself does.
+#[test]
+fn a_connector_on_a_spline_side_takes_its_first_edge() {
+    use super::eval::{inference_candidates, resolve_connector_aligned};
+    let plain = || spline_sides(|_| ());
+    let round = |ps: PartStudio, kind: &str, edges: &[[f64; 3]]| {
+        with_feature(ps, kind, |f, r| {
+            f.params.set("entities", ParamValue::Query(edges_at(r, edges)));
+            f.params.set(if kind == "fillet" { "radius" } else { "width" }, ParamValue::Expr(ExprValue::new("2 mm")));
+        })
+    };
+    let rim = |z: f64| [[20.0, -10.0, z], [52.0, 15.0, z], [20.0, 30.0, z], [0.0, 15.0, z]];
+    let (top, bottom) = (rim(20.0), rim(0.0));
+    let both = |a: &[[f64; 3]], b: &[[f64; 3]]| [a, b].concat();
+    let (x, down, back) = (DVec3::X, -DVec3::Z, -DVec3::Y);
+    let (on_plane, right_plain) = (([20.0, -10.0, 0.0], x), ([52.0, 15.0, 0.0], back));
+    let cases = [
+        ("plain", plain(), on_plane, right_plain),
+        ("top", round(plain(), "fillet", &top), ([40.0, 0.0, 9.0], down), ([40.0, 30.0, 9.0], down)),
+        ("bottom", round(plain(), "fillet", &bottom), ([0.0, 0.0, 11.0], down), ([40.0, 0.0, 11.0], down)),
+        ("upright", round(plain(), "fillet", &[[0.0, 0.0, 10.0]]), ([20.63, -9.98, 20.0], x), right_plain),
+        ("chamfer", round(plain(), "chamfer", &top), ([40.0, 0.0, 9.0], down), ([40.0, 30.0, 9.0], down)),
+        ("down", spline_sides(|f| f.params.set("oppositeDirection", ParamValue::Bool(true))), on_plane, right_plain),
+        ("symmetric", spline_sides(|f| f.params.set("symmetric", ParamValue::Bool(true))), ([20.0, -10.0, -10.0], x), ([52.0, 15.0, -10.0], back)),
+        ("top, bottom", round(plain(), "fillet", &both(&top, &bottom)), ([0.0, 0.0, 10.0], down), ([40.0, 0.0, 10.0], down)),
+        ("bottom, top", round(plain(), "fillet", &both(&bottom, &top)), ([40.0, 0.0, 10.0], down), ([40.0, 30.0, 10.0], down)),
+        ("top then bottom", round(round(plain(), "fillet", &top), "fillet", &bottom), ([0.0, 0.0, 10.0], down), ([40.0, 0.0, 10.0], down)),
+        ("bottom then top", round(round(plain(), "fillet", &bottom), "fillet", &top), ([40.0, 0.0, 10.0], down), ([40.0, 30.0, 10.0], down)),
+    ];
+    let mut wrong = Vec::new();
+    for (name, ps, front, right) in cases {
+        let f = doc_with(vec![ps]);
+        let mut ev = AssemblyEvaluator::new();
+        let (part, r) = body_of(&mut ev, &f.doc, f.studios[0]);
+        let b = &r.context.bodies[0];
+        for (side, outward, (at, z)) in [("front", -DVec3::Y, front), ("right", DVec3::X, right)] {
+            let face = (0..b.faces.len())
+                .filter(|&i| matches!(b.faces[i].root(), crate::reference::TopoName::Face { role: crate::reference::Role::Side(_), .. }))
+                .find(|&i| {
+                    let s = b.shape.sub_shape(noshape_kernel::ShapeType::Face, i).unwrap();
+                    !matches!(s.face_surface(), Ok(noshape_kernel::Surface::Plane(_))) && s.centroid().and_then(|c| s.normal_at_point(c)).unwrap().dot(outward) > 0.9
+                })
+                .unwrap_or_else(|| panic!("{name}: no {side} side"));
+            let pts = inference_candidates(&r.context, Some(&part), &Reference::Face((*b.faces[face]).clone()), &UnitPrefs::default());
+            let got = &pts[0].frame;
+            if (got.origin * 1e3).distance(DVec3::from(at)) > 0.05 || got.z().dot(z) < 0.999 {
+                wrong.push(format!("{name}, {side}: {:.2} Z {:.2}, not {at:?} Z {z}", got.origin * 1e3, got.z()));
+            }
+            let upright = pts.iter().find(|p| matches!(&p.reference, Reference::Implicit { inference: Inference::Midpoint, .. }) && p.frame.z().z.abs() > 0.99);
+            let up = if name == "down" { 1.0 } else { -1.0 };
+            if upright.is_some_and(|p| p.frame.z().z * up < 0.99) {
+                wrong.push(format!("{name}, {side}: an upright runs away from the sketch"));
+            }
+        }
+    }
+    assert!(wrong.is_empty(), "{wrong:#?}");
+
+    // Live2 -far, -far2, two takes (29 px to a mm up): the same edge wherever the pointer is, beside the other upright
+    // too, unless a middle or an end is close.
+    let f = doc_with(vec![round(plain(), "fillet", &top)]);
+    let mut ev = AssemblyEvaluator::new();
+    let (part, r) = body_of(&mut ev, &f.doc, f.studios[0]);
+    let b = &r.context.bodies[0];
+    let far = edges_at(&r, &[[40.0, 30.0, 9.0]]).remove(0);
+    let side = (0..b.faces.len())
+        .map(|i| Reference::Face((*b.faces[i]).clone()))
+        .find(|n| inference_candidates(&r.context, Some(&part), n, &UnitPrefs::default()).first().is_some_and(|p| p.reference == Reference::Implicit { on: Box::new(far.clone()), inference: Inference::Midpoint }))
+        .expect("the right side");
+    let pts = inference_candidates(&r.context, Some(&part), &side, &UnitPrefs::default());
+    let on_screen = |p: DVec3| DVec2::new((p.x + p.y) * std::f64::consts::FRAC_1_SQRT_2, (p.x - p.y) * 0.408 - p.z * 0.816) * 35900.0;
+    let s = super::inference::OnScreen { on: &side, points: pts.iter().map(|p| (&p.reference, Some(on_screen(p.frame.origin)))).collect() };
+    let first = [40.0, 30.0, 9.0];
+    for (at, want) in [
+        ([52.0, 15.0, 9.0], first),
+        ([52.0, 15.0, 11.0], first),
+        ([44.5, 3.0, 9.0], first),
+        ([49.5, 8.5, 9.0], first),
+        ([44.5, 3.0, 16.5], first),
+        ([44.5, 3.0, 1.5], first),
+        ([52.0, 15.0, 16.5], [52.0, 15.0, 18.0]),
+        ([52.0, 15.0, 1.5], [52.0, 15.0, 0.0]),
+    ] {
+        let got = super::inference::choose(&s, on_screen(DVec3::from(at) * 1e-3), false).map(|i| pts[i].frame.origin * 1e3);
+        assert!(got.is_some_and(|p| p.distance(DVec3::from(want)) < 0.2), "at {at:?}: {got:?}, not {want:?}");
+    }
+    // A connector saved with the face alone keeps going round with the side's loop: up this edge.
+    let on = Reference::Implicit { on: Box::new(far), inference: Inference::Midpoint };
+    let z = |align: &Reference| resolve_connector_aligned(&r.context, Some(&part), &on, Some(align), &UnitPrefs::default()).expect("the connector").z();
+    assert!(z(&side).z > 0.999 && z(pts[0].align.as_ref().expect("its alignment")).z < -0.999, "saved {}, new {}", z(&side), z(pts[0].align.as_ref().unwrap()));
 }
 
 /// Live mated-frame-turn-1129 (the connector of asm-import-step-fastened-top-to-spline-face-ok's Part 1 POINT at

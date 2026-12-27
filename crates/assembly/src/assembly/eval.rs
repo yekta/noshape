@@ -1997,12 +1997,24 @@ pub fn resolve_connector_aligned(ctx: &Arc<Context>, body: Option<&BodyId>, refe
         }
     };
     let Some(align) = align else { return Some(unaligned(&ev, reference, frame).unwrap_or(frame)) };
+    let (align, own_way) = match align {
+        Reference::Implicit { on, inference: Inference::Midpoint } => (&**on, true),
+        _ => (align, false),
+    };
     let z = match align {
         Reference::Face(_) => {
             let (bi, fi) = *ev.resolve_faces(std::slice::from_ref(align)).first()?;
             let face = ev.face_shape(bi, fi).ok()?;
-            // An edge's midpoint on a curved side runs the way the side's loop does (live spline-fillet-asm: the
-            // spline's bottom edge +y, the fillet's edge along its top -y).
+            // An edge's midpoint on a curved side runs its own way or, for a rounded edge and connectors saved before
+            // that was known, the way the side's loop does (live spline-fillet-asm: the fillet's edge along its top -y).
+            if own_way
+                && let Reference::Implicit { on, .. } = reference
+                && let Some(&(be, ei)) = ev.resolve_edges(std::slice::from_ref(&**on)).first()
+                && be == bi
+                && let Some(d) = super::side::own_way(&ev.ctx.bodies[bi], fi, ei)
+            {
+                return Some(connector_frame(frame.origin, d));
+            }
             if let Reference::Implicit { on, inference: Inference::Midpoint } = reference
                 && matches!(face.face_surface(), Ok(noshape_kernel::Surface::Bezier { .. } | noshape_kernel::Surface::BSpline { .. } | noshape_kernel::Surface::Extrusion { .. }))
                 && let Some(&(be, ei)) = ev.resolve_edges(std::slice::from_ref(&**on)).first()
@@ -2229,13 +2241,17 @@ pub fn inference_candidates(ctx: &Arc<Context>, body: Option<&BodyId>, on: &Refe
                         // up the straight side (live asm-mc-on-spline-face, rq-1128), along the spline from the side's
                         // middle (live asm-spline-fastened-block-to-spline-face: Z its tangent, X +z).
                         edges.sort_by_key(|(_, info)| !matches!(info.curve, noshape_kernel::Curve::Line { .. }));
+                        let way = super::side::own_way_on(on);
+                        if let Some(en) = super::side::first_edge(ctx, b, fi as usize).and_then(|ei| b.edges.get(ei)) {
+                            refs.push((implicit(&Reference::Edge((**en).clone()), Inference::Midpoint), Some(way.clone())));
+                        }
                         for (ei, info) in edges {
                             let Some(en) = b.edges.get(ei) else { continue };
                             let edge_ref = Reference::Edge((**en).clone());
                             if matches!(info.curve, noshape_kernel::Curve::Circle { .. }) {
                                 refs.push((implicit(&edge_ref, Inference::CenterRim), None));
                             }
-                            refs.push((implicit(&edge_ref, Inference::Midpoint), Some(on.clone())));
+                            refs.push((implicit(&edge_ref, Inference::Midpoint), Some(way.clone())));
                             if info.closed {
                                 continue;
                             }
