@@ -9,7 +9,7 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
 Repro files: vibe2 `~/lead-private/goggles-1227` and local `/root/keep/lead/goggles-1227` (private: these two machines only, work on a
 copy; the small `.fs` cases are synthetic and may be typed into live). "main" = run by the lead on green 08339532e2.
 
-- [ ] P0 **FILLET-R3-REFUSED-SINCE-113 (core)** (regression, the user's own model; lead 12-27 on ymini and Linux) goggles-1227/native/
+- [x] fixed with core-r3 (its land of 12-27) P0 **FILLET-R3-REFUSED-SINCE-113 (core)** (regression, the user's own model; lead 12-27 on ymini and Linux) goggles-1227/native/
   slow_blend_fillet.noshape, "Blend R3", 3 mm on one closed 125.8 mm edge: v0.4.113 Ok (10 faces, 65918.80 mm³, 72 s on the Mac);
   v0.4.116, v0.4.117, 6f548acc4f and fa3c322697 Error "Unfilleted edge overlapped by fillet." (Mac 12 s, Linux 30 to 77 s, with
   NOSHAPE_BLEND_BUDGET=400 too). Ok on a saved document must stay Ok. After that its speed: 72 s for one edge.
@@ -18,6 +18,8 @@ copy; the small `.fs` cases are synthetic and may be typed into live). "main" = 
   RULING (lead 03:52): the right round goes first, live's rule (the neighbour face carried on, the round trimmed on it, no lip), together with
   FILLET-OVERFLOW-FOOT, for the 17:00 cut of 12-27. The way back (no `even_spline`, only where it is an Error today, 0.4.113's body with its lip) is
   prepared and parked, and lands only if the right round isn't through its checks by 12:00.
+  Built by live's rule (core/overedge-1227): the face past the sharp edge is carried on in its own surface and trims the round. Ok in 2.5 s on ymini (0.4.113: 72 s), 9 faces, 15 edges,
+  65,913.0904 mm³, valid, round all along, no lip, the other faces as they were. The start is 65,883.164; 0.4.113's 65,918.80 had the lip that hangs over the edge.
 - [ ] P1 **FILLET-LOST-SINCE-113 (core)** (qa 12-27, 3 mm rounds of v0.4.113 against 1729fc2c, first 52 documents, 1036 rounds; files ymini2 agents/qa-cut/round113; the other half follows from vibe2). No cause traced yet:
   c2-hgr-riser-weldment, alone (not with propagation), Ok in 0.4.113, "Failed to fillet selections." in 0.4.117 and the candidate: faces (0, 0, 22.733), (0, -22.733, 0), (0, 22.733, 0) (24 faces, 609909.38 mm3 in 0.4.113) and edge (-609.6, 22.733, 0) (21 faces, 609991.22 mm3). Check first whether those bodies were right.
   c2-config-parts-screws, face (0, 0, 4): Ok in 0.4.113 with the body unchanged (26 faces, 218.631 mm3), so the error may be right.
@@ -29,21 +31,27 @@ copy; the small `.fs` cases are synthetic and may be typed into live). "main" = 
   - Not tried: 4 rounds of c2-extension-spring from face (11.8332, 0, 4.7423) on; both versions hang there for over 120 s.
   core, 12-27: the "Ok -> Error" picks of cf-point-pattern, clamp-hms and c2-hgr-riser-weldment are one case: a straight edge that goes on tangentially into arcs, propagation off. v0.4.113 ran the round straight on through the solid (on a plain plate with a slot, a groove across the whole plate), so its bodies look wrong; what live does is asked (live2, two synthetic parts).
   Live (live2, two runs each, core/lost113-1227): refuses that case on both synthetic parts (R1 and R3, edge or face pick, overflow on and off), so our Error is right and v0.4.113 was wrong: cf-point-pattern, clamp-hms and c2-hgr-riser-weldment are no loss. With propagation on live builds the plate at R3 (48153.7879 mm3, 14 faces, 32 edges) and the tube at R1 (38933.4617, 26, 64); the tube at R3 is an ERROR too. To compare with ours.
-- [ ] P1 **FILLET-OVERFLOW-FOOT (core)** (main; a wrong body without an error; live2 12-27 03:45, first run) A 3 mm fillet on the foot of a boss R8, 1 mm from a
+  core 12-27: bracket24 face (40, 29.6227, 8) judged: core-r3's body is right (32 faces, 67513.5892 mm³, cylinders and tori only); 0.4.113's 67531.1235 had the lip past the sharp edges, 0.4.117's 38 faces had six left-over plane strips.
+- [x] fixed with core-r3 (its land of 12-27) P1 **FILLET-OVERFLOW-FOOT (core)** (main; a wrong body without an error; live2 12-27 03:45, first run) A 3 mm fillet on the foot of a boss R8, 1 mm from a
   plate's side, Allow edge overflow ON: live carries the side on upwards, which trims the round (9 faces, 17 edges, 18515.2532 mm3). Ours gives the body for OFF:
   11 faces, 23 edges, 18509.7312 (live's OFF: 10, 20, 18509.8110). The same rule is what FILLET-R3-REFUSED-SINCE-113 needs on free-form walls.
-- [ ] P1 **FILLET-OK-UNCHANGED (core)** (main of 12-26; found 12-27) a 3 mm fillet on the closed concave edge where a lofted post leaves a
+  The plate: 9 faces, 17 edges, 18515.2597 mm³ (live 18515.2532). Free-form part: 6 faces with r 3 and r 2, as live.
+- [x] fixed with core-r3 (its land of 12-27) P1 **FILLET-OK-UNCHANGED (core)** (main of 12-26; found 12-27) a 3 mm fillet on the closed concave edge where a lofted post leaves a
   lofted body says Ok and gives the body back unchanged, the edge still sharp (5 faces, 248,024.2956 mm³ before and after). The
   rolling ball's fuse returned its input and only "valid, one solid" was asked. Synthetic, syn.py np=8 N=40 y=12.6 k=0.9. Wanted: the
   round itself (the direct build of FILLET-R3-REFUSED-SINCE-113 may give it), and never Ok without a round.
+  The round is built (6 faces, +135.0 mm³, 0.5 s).
 - [ ] P1 **FILLET-VARIABLE-CLOSED-LOOP (core)** (main; a wrong body without an error; core 12-27, found with live core/round-corner-1227) A variable fillet round a closed outline (a box's top with rounded upright corners, 9.5 mm at the front's four points, 4 mm at the back's) is Ok with 9.5 mm all the way round: R9 109385.7708 mm³ for live's 111282.9582, all nine boxes of FILLET-LOOP-ROUND-CORNER alike (bottom and constant top are right within 0.13 mm³).
   Cause: a closed run of edges went edge by edge; the first edge's fillet runs round the whole outline with its own law and the other edges are gone. Fix written, not built: parked/core-loopvar (one law round the run, as open runs have).
+  core 12-27, cause: where the round (9.5 mm) is larger than the corner (R4 to R9), OCCT fills the corner with a patch that sags. exact_vertex_blends (vertex_blend.cpp) puts the rolling-ball face there, but only between two equal cylinders,
+  and it isn't called after a variable fillet. Wanted: the same face found numerically (a ball of the corner's radius touching both neighbour rounds). WIP on parked/core-loopvar: every radius arrives, R10 and R12 are right, R4 to R9 cut 19 to 38 mm³ too much.
 - [ ] P1 **FILLET-MANY-RIMS (core)** (0.4.113 and main; the user's goggles, lead 12-27) native/rims_ok_alone_fail_together.noshape: R0.7 on
   the 52 top rims of dimples that don't touch. Each alone is Ok (52 of 52, his count). Together 1, 2, 4 rims take 9, 19, 20 s (busy
   host); 13 are "Failed to fillet selections." after 33 s by our own time limit, Ok without it (52 s, 120 faces); 52 fail without it too (120 s):
   a second cause. 40 % of the time is Extrema_GenExtPS (BuildGrid, Perform): the closest-point grid of the whole loft face. Wanted: rims that
   share no face but the big one cost alike each, one failing rim never takes the others' limit, and all 52 build.
   core, 12-27 05:17: on live's synthetic part two faults in the direct build (a strip of the hole's wall not dropped; a ring starting beside the hole's seam not cut there) each send all rims to OCCT; with both fixed 44 rims build together in 6.3 s in a replay, valid (parked/core-rims; no CLI yet). The other 8 rims are two edges each, one 0.02-0.18 mm long, left by our own cut (CUT-HOLE-RIM-TWO-EDGES, bool): our route declines them.
+  core 12-27, the native file on ymini, main and core-r3 in turns: 1 rim Ok 0.7 -> 0.4 s, 13 rims Ok 8.8 -> 5.0 s, all 52 "Failed to fillet selections." 19.3 -> 10.6 s. So the error comes within seconds now. Why all 52 fail: one rim's cut ends 0.015 mm beside its hole's seam and the vertex's tolerance doesn't reach it, so the wall isn't split and every rim goes to OCCT. With that raised all 52 build at once in a replay (valid, 165 faces); its own land comes next.
 - [ ] P2 **CUT-HOLE-RIM-TWO-EDGES (bool)** (0.4.113 and main; core 12-27 05:35; synthetic, live2's part) A round hole cut into a free-form face can leave its rim as two edges, one 0.02 to 0.18 mm long; live leaves one edge.
   Smallest case: the closed loft of live/core/rims52-1227, one R3 circle at (9, -4.5) on z = 17 cut upwards: 5 edges instead of 4, the short one 0.17745 mm from (6, -4.5, 27.2008) to (6.0052, -4.3227, 27.2058). The first point is the
   cylinder's seam, the second lies on the rim beside it (probably where the intersection curve starts; not traced). The hole at (0, 4.5) alone is right (4 edges). Of the 52 holes 8 are so, each alone as in the pattern: (-9, 4.5), (0, -13.5),
@@ -56,9 +64,13 @@ copy; the small `.fs` cases are synthetic and may be typed into live). "main" = 
   The part: syn3.py `np=20 N=80 y=12.5 k=0.9` in /root/core-scratch/r3. The post doesn't reach a sharp edge there, so it isn't FILLET-OVERFLOW-FOOT. Its test was written and taken out again: git show 687b7ff935:crates/model/tests/features_c.rs, `a_round_where_a_post_leaves_a_lofted_body_nearly_level_follows_the_ball`.
 - [ ] P2 **FILLET-OVERFLOW-OFF-BODY (core)** (main; core 12-27 06:08; live overedge-1227) Allow edge overflow OFF, a closed foot whose round reaches past a sharp edge: live leaves the neighbour face as it is and rolls a second round face over its edge.
   Plate 40 x 40 x 10, boss R8 at (9, 20), r 3: live 10 faces, 20 edges, 18509.8110 mm³, ours 11, 23, 18509.731. Free-form part, r 3: live 7, 9, +86.304 mm³ (rounds 313.5252 and 65.1861 mm²); main gives the same body with overflow on and off, and the fix for overflow ON will make OFF an Error on that part.
-- [ ] P2 **FILLET-KNIFEHANDLE-CONIC-SLIVERS (core)** (main; core 12-27 06:08) c2-surf-workshop-knifehandle's Fillet 1 (conic, a lofted handle's rim) has 6 faces and 14 edges here, three of them slivers (0.2129, 0.0414, 0.0381 mm²), in 17.3 s on vibe; live has 6 faces and 10 edges, the round in 4 patches, no slivers.
+  core 12-27: with overflow OFF every body stays main's (no Error). The plate's body also depends on where the boss's seam lies: on the far side from the edge (0°) main gives 10 faces, 18 edges, 18517.9588 mm³, wrong; at 180° 11, 23, 18509.7312.
+  The free-form part with overflow OFF, r 3, is "Failed to fillet selections." on main (2d5fbc0965, ymini) and after core-r3 alike.
+- [x] fixed with core-r3 (its land of 12-27) P2 **FILLET-KNIFEHANDLE-CONIC-SLIVERS (core)** (main; core 12-27 06:08) c2-surf-workshop-knifehandle's Fillet 1 (conic, a lofted handle's rim) has 6 faces and 14 edges here, three of them slivers (0.2129, 0.0414, 0.0381 mm²), in 17.3 s on vibe; live has 6 faces and 10 edges, the round in 4 patches, no slivers.
   Cut at the loft's seam (blend_direct.cpp `at_the_seam`) our round comes out in 3 clean faces in about 2 s, but takes off 155.1 mm³ by our quick volume where main's takes off 120.8 and live 166.92. Which of our two bodies is nearer isn't proven, so the seam cut stays off for rounds that remove material.
 - [x] FIXED on main 3a8bdac9 (skasm 12-27: the slit stays and the feature goes on; qa runs the goggles model on main) P0 **FS-SPLIT-SLIT-FAILS-A-SAVED-MODEL (skasm; for 0.4.119, blocks the 17:00 release of 12-27)** (since 570b114464 in cd934f02dd, not in 0.4.118)
+  The numbers above are those of the test's older handle, not of the document. The document's Fillet 1 has live's 6 faces and 10 edges before and after core-r3. The older handle's rim is one clean round now (3 faces, no slivers);
+  live splits a round only where the edge bends tighter than the ball, and that rim has no such place.
   opSplitPart fails when its sheet ends inside the body, as live. The user's goggles model has such a cut ("Goggles shells", the seam, 74 of 201
   points of its border inside the block) and the next cut finishes the slit: on main it fails and 13 later features with it. The slit stays now and
   SPLIT_FAILED is the operation's info; a feature that catches the error still gets it, as live. Case: a_second_split_finishes_the_first_ones_slit.
@@ -165,6 +177,8 @@ copy; the small `.fs` cases are synthetic and may be typed into live). "main" = 
   way where the slabs fail, inside the 30 s limit; it isn't yet. Made-up parts of the same kind, both an error today, live asked (REQUESTS
   12-27 03:04): a loft of four spline sections with R8 corners, with and without an R4 top loop (bool-scratch/live-steps/sculpt-*.step). On
   the one with both, main stops after 1 s: OCCT throws on the offset of a surface with a kink and no other way is tried; not so on H's branch.
+- [ ] P2 **FILLET-STEP-UNDER-RADIUS (core)** (0.4.113 and main; core 12-27, live core/step-under-radius-1227) A round larger than the step it stands on: a blind hole R1.88 with a 0.2 mm high key (|x| < 1.2 mm) under its ceiling, 1 mm round on the key's lower face. Ours is Ok and cuts the straight edges' rounds 0.8 mm into the ceiling.
+  Live is Ok too, but the step goes away: the key's lower face becomes the whole ceiling, with one torus all round (1743.0959 -> 1745.8770 mm³, 6 faces, 5 edges). 0.15 mm: 1743.1161 mm³, 17 faces, 35 edges; 0.5 mm: an Error, the part unchanged. In the saved documents: cli-suppress-stall's four 1 mm picks.
 - [ ] P2 **FILLET-LOOP-ROUND-CORNER (core)** (corrected by the reporter 12-27) goggles-1227/native. Corner / bottom radius: R4/R9: the bottom (live2 12-27 09:18, two runs: with the walls leaning 10 deg outwards live builds all four too: 4-9 138547.9382, 6-9 138099.4946, 4-4 140794.7026, 9-9 137088.7207 mm³, 18 faces, 36 edges each; ours is 2.46 and 44.08 mm³ short in 4-4 and 9-9. live/core/lean-corner-1227.)
   loop "Around the underside" fails (fillet_r9_round_r4.noshape). R5/R5, R6/R6, R6/R9, R9/R9, R12/R9: the bottom builds and "Around the top"
   fails, a variable fillet from 9.5 to 4 mm. R4/R4, R4/R6, R10/R9: all build. The pair to compare, only the corner differs:
@@ -173,6 +187,8 @@ copy; the small `.fs` cases are synthetic and may be typed into live). "main" = 
   upright corners R, bottom loop r, then the top loop variable (9.5 mm at the four points of the front side, 4 mm at the back's), or constant 9.5.
   Volumes in mm³ (bottom / variable top / constant top): R4/R9 115391.6831 / 112706.079 / 110731.0659; R9/R9 113882.7064 / 111282.9582 / 109397.415;
   R10/R9 113423.2571 / 110843.339 / 108978.3635; R12/R9 112349.8454 / 109802.4354 / 107971.4536. 18 faces after the bottom, 26 after the top. The other five are in the folder.
+  core 12-27, cause: the same corner face on leaning walls. With square walls the Rust core builds it (roll_corner); with a draft it falls to OCCT, which fails. Live builds it (core/lean-corner-1227, 80 x 50 x 30 mm, 10° wider upwards, corner-bottom radius):
+  4-9 138547.9382, 6-9 138099.4946, 4-4 140794.7026, 9-9 137088.7207 mm³, all 18 faces, 36 edges. Ours: 4-9 an Error, 4-4 140792.2465, 9-9 137044.644: too small where it builds, too.
 - [ ] P1 **GOGGLES-BOOLEANS (bool)** b6v1's two unions (Grille pods, b6v1.fs 299-300, "bu" and "bv") say Ok but lose material: thin skins of
   the shell behind the pods' slots, about 0.26 mm thick, are gone where OCCT's cut has no faces left (bool 12-27 01:43; how many slots is
   being counted). b6v2.noshape: subtracting each pod from the same shell fails both times, error unknown.
