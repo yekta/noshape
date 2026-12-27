@@ -30,19 +30,25 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (12-27 22:46, newest; where it differs from below, this wins)
-- **psui-solver = c0089444db** (parked, psui-bom): the first run was red twice. (a) Reading a screw's turns from its travel let it SKIP A THREAD
-  (a_screw_relation_keeps_its_turns); now the solve counts them on from step to step (`count_on`), the checks after it read them from the end poses
-  (`started`). (b) The gear case was the test's fault: compared modulo a full turn. Controls v1no/{point,turns}.rs made anew. psui-v1 (v3.sh, ymini2)
-  runs it again: want related, assembly, clippy, asmui, ops green and both "without" red, then land alone from psui-bom.
-- **Stack (s1, ymini) part 4:** ops all green (625), model green (909), Part Studio UI running. "done part 4, r 0" -> land psui-land-spl, then psui-land4 from
-  psui-next3 (which now has psui-relcfg checked out, all committed: check the land branch out first).
-- **NEW psui-relcfg = 82170ea5af** (parked, from main): View released items dropped the configuration, so a part released as Large went in as the default
-  (live: one row per released configuration, and that one is inserted; behaviours.md 45057, 45070). Fixed in assembly_panels.rs, the drawing's chooser
-  (InsertViewState.config / InsertOpts.config), assembly_insert (features.rs released_source). NOT compiled, NO tests yet. Tests to write: ops e2e (release
-  all_configurations, insert by part number, the instance's configuration and mass; beside assembly_inserts_and_replaces_released_items_by_part_number),
-  assembly-ui (as an_other_documents_released_items_leave_out_obsoleted_revisions: click the row, source.config), drawing-ui (placed view's config).
-  Then scene, drawing-ui, assembly-ui, ops, app. Note: "Inserting a released configuration of a part inserts that configuration."
+## NOW (12-27 22:54, newest; where it differs from below, this wins)
+- **Stack part 4 is green but for four Part Studio UI tests** (take_player_tests.rs 910, 928, 949, 975) that read takes my Mac copy lacked. The takes are
+  copied and the module runs again: unit psui-s4 (s4.sh, s4run.sh, s4.log, ymini). "done takes, r 0" -> in psui-next3 check out psui-land-spl, land.sh as a
+  unit, then psui-land4. (Everything of mine in psui-next3 is committed.)
+- **psui-solver = ace1f93aa4** (parked, psui-bom): red once more, the screw pulled back a turn (1.324 mm for 11.123). A drag solves twice, and the second pass
+  counted the turns from where the drag began; both two-pass places now call `started` at the first pass's poses. On paper (da/lm.py, da/screw.py) the steps
+  land on live's 400.5 deg. psui-v1 runs it again on ymini2 (v1.log): both "without" red wanted, the rest green, then land alone from psui-bom.
+- **psui-relcfg = 9616f18b47** (parked): its three tests are written (ops, assembly-ui, drawing-ui). Unit psui-w1 (w1.sh, w1run.sh, relno.py, w1.log) runs after
+  v1 ends on ymini2: part 1 new tests, the same without the fix (three reds wanted), clippy; part 2 scene, drawing-ui, assembly-ui, ops. Then the app crate
+  (one line in workspace.rs), then land. Not compiled before this run.
+- **NEW psui-refrep = fb8379b45a** (parked, on relcfg, checked out in psui-next3): a drawing's Replace changed a view's tab and part but not its pinned version or
+  configuration, so a view replaced to or from another document broke. `view_edit::NewSource`, `DrawingEditor::choose`, `other_document_source`; the op
+  drawing_replace takes `document` and `version`. Tests in e2e drawing_view_of_another_documents_version and a_released_configurations_view_...
+  Live has only the chooser opened (drw-sheet-ref-replace), not a pick. To do: compile, UPDATE_DOCS (docs/AGENT_API.md), see its tests fail without
+  the fix, scene / drawing-ui / ops, a ticket row, land after relcfg. Note: "Replacing a drawing's reference with a part of another document works."
+  Seen beside it: drawing_insert_view has no `part_number` (View released items), assembly_insert has.
+- rn4 (spark) waits for its slot. psui-turns was queued 22:31: check main.
+
+## 12-27 22:46
 - **ASM-AUDIT-P2 checked against the code:** done already: reference pinning (menu, icon, op, tests), Mirror of a subassembly ("-Mirrored" assembly). Left: an explode
   step's Specify direction is a vector fixed at the pick (`ExplodeStep.direction` is never read again) and recursive Update all (referenced_docs lists
   only direct references; help Assembly__updating_references.md). Both asked of live2 in the relay (22:46). No code before the answers.
