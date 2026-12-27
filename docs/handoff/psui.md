@@ -30,20 +30,14 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (12-27 10:20)
+## NOW (12-27 11:24)
 
-**11:00 UTC 12-27, newest (wins over what is below):**
-- cd079693 is on main (462fa91128); release line sent, seven tickets ticked (2b6aa212b7). Left to tick after a replay: TAKE-BREAK-LINE-INDEX, UIP-ASM-SKETCH-POINT, TOOLTIP-AGAIN-AFTER-CLICK.
-- Interference (psui-viewkey2) merges cleanly on main; f7 is second on ymini, landvk2 then queues it by itself from psui-bom2 (gives up 13:35). When queued: send the lead its line for the release notes ("Interference detection names the pairs it couldn't compute instead of saying there are none; view keys work with a menu open").
-- **psui-bom is on the new branch psui-nx** = main + psui-viewkey2 (base 179e0110b2) + rigid, rows, confmass, asmconf (rebased) + the views.rs fix (a fixup!) + Escape in Insert drops only the last row picked (test escape_drops_only_the_last_row_picked) + BOM: Add column's list stays open (test add_column_takes_several_columns_in_a_row; live hm1227-bom-mass s68, bomrows4 s61). Next release. After landvk2: rebase --onto origin/main 179e0110b2.
-- This tree is on spark (agents/psui-handoff/src, opchk7 waits in the build queue and checks it although its log says a045c63230) and on ymini2 (agents/psui-bom/src, r2 starts by itself after opchk7 is green; r2run.sh has the new tests and mutations). c2 (ymini) still syncs psui-bom2's checkout = older confmass tree.
-- live2 answered (relay 10:43, 10:48): Escape coded; rigid Edit…: no notice when nothing changed, no "Edit…" in the graphics: both as coded. Open: what Restore does; configured Mass/Material in Properties….
-- Replay differences: menubehind3 = the view key change, not in that build; bom-mass and bomrows4 = Add column (fixed on psui-nx); bomrows4 also: sketch_point [-50.25,-91] outside the graphics (10 states selected, not looked at). viewdrag2 s49: a click on Isometric's view selects it in ours, live's reader says 0 selected; s52 to look at. balloondrag s83: not looked at. Outputs in /root/psui-scratch/rl/out.
-
-**Newest:** g4 is **green** (view key red without its change; assembly-ui 344 passed). psui-viewkey2 only waits for f7, c2's sync and cd079693.
-psui-confmass didn't compile (analysis.rs:971, opchk6): corrected as a045c63230 (checkout of psui-bom2), also put into r2's waiting tree on ymini2.
-A second one in drawing/views.rs:558 is fixup 9c2ff98e13 (fold it). r2's first run ended on it; **r2 starts again by itself on ymini2 once opchk7 is rc 0**
-(r2b.sh, tree already there; a further fix must be rsynced to ymini2 agents/psui-bom/src and spark agents/psui-handoff/src). psui-asmconf is rebased on a045c63230. **opchk7** (spark, opchk7.log) compiles both. Read opchk7.log, then r2.log.
+**11:24 UTC 12-27, newest (wins over what is below):**
+- **Tonight (queued by 14:00):** `psui-vkland` (worktree psui-bom2; three commits: insconf, interference, view keys) is in land.sh's precheck since 11:22 (unit psui-landvk3, landvk.log). ymini's full run: assembly 193, part-studio-ui green; model-core's one red was my own new test of a 0.001 mm plate (taken out, see next), ops' one red an old AGENT_API.md in that tree (current in the branch). When QUEUED: line to the lead for the notes. When landed: tick INTERFERENCE-ERROR-SAYS-NONE, `assembly_interference` on vibe2's private copy, delete the ggi copies.
+- **Ticket BOOL-FOIL-LOSES-WALLS (bool, P2)**, told bool: a Boolean's result 0.01 mm thick or less loses its walls (`drop_strip_faces`, no look at which way the two planes face); also on main. The test is in /root/psui-scratch/plate_test.rs and the ticket.
+- **Next release: `psui-nx` (worktree psui-bom, 175f80dfd1), five commits on psui-vkland (8a1d5bf5ff):** rigid Edit… (39610d7024), Insert row by row with Escape (03678c050e), configured mass (62b116605f), other document's Assembly (54c994a56b), BOM Add column (175f80dfd1). Not compiled yet. After the land: rebase `--onto origin/main 8a1d5bf5ff`. Runs: c3 (ymini: workspace check, then units, model-data, drawing, app-core, start-ui, drawing-ui, part-studio-ui; c3.log), opchk7 (spark, waits in cargo's queue; same tree), r2 (ymini2, starts by itself when opchk7 is rc 0; new tests with and without, clippy, assembly, ops, assembly-ui). If spark stays busy, start r2run.sh without it (stop psui-r2 first).
+- live2 answered Restore (10:55): ours does the same; undo and redo added to the test. Still open there: configured Mass and Material (its next take), the second Escape runs.
+- **Replays:** a raw `selection.count` in drawings says nothing (live reads 0 in 7810 of 7818 states). Real ones: viewdrag2 t1 s52-54: Isometric selected, Front dragged by its edge: live reads EDGE for both while held, ours VIEW Isometric only (drawing_ui_state.rs ~466: the dragged view, 60 x 40 px off its place, should still read EDGE; check whether ours draws it lit). balloondrag t1 s83-88: a drag from Front's (30, 12) to (8, 20) with nothing selected: live lights Front's edge while held and selects nothing, ours ends with Front selected: ours likely wrong, look at the press and the release in drawing-ui.
 
 **10:20 12-27, wins over what stands below:**
 - **For tonight (queued by 14:00, red at 13:00 comes out): psui-viewkey2 = 3e40ef67cb** (psui-viewkey with its assembly test corrected: it never
