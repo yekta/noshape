@@ -1,7 +1,8 @@
-# design: current state (2026-12-27 00:47 UTC)
+# design: current state (2026-12-27 00:50 UTC)
 
 ## FIRST (12-27 00:21 UTC, wins over everything below)
 
+- **00:50: the lead stopped `design-ty3`** (ymini2, 3 minutes in; the corners' old ruler fails every crate with a toolbar on "h 48 r 16 toolbar-card"). Don't start it again as it is, and nothing below about it waiting holds any more. **Once `b43d0d0df8` and look-after are both on main**: rebase `design-cut`, then queue the tests on ymini2 as **two tickets of at most 40 minutes each, clippy in the second** (split `ty3-host.sh`). The app build on spark and the pictures stay as they are.
 - **Next cut = tag `design-cut` = `18cae1ef1a`**, 22 commits on look's `agent/look-after` = `2b3c127ceb` (which stands on the lead's corners `cf2553e847`; neither on main yet: the lead's is in its land check, look sends the landed sha). Rebased, look's and the lead's values kept. Syntax and guard pass, the theme's 21 tests pass here; **not compiled, no crate tests, pictures or Classic comparison yet**.
 - **Both waiting copies hold it** (checksums compared, 00:18): ymini2 (unit `design-ty3`, ticket 38112, among those the lead set aside; `ty3.log`) and spark (unit `design-tyapp`, until about 01:50). Then unit `design-cut` takes pictures and the comparison (`cut/cut.out`).
 - `ty3-host.sh` now runs `stands_on_the_scale` in all eight crates the lead named (assembly-ui and variable-studio-ui with their whole suites, part-studio-ui through `new_look`).
