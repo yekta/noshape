@@ -752,6 +752,16 @@ impl AssemblyView {
         let weak = cx.entity().downgrade();
         subs.push(cx.intercept_keystrokes(move |ev, window, cx| {
             let Some(view) = weak.upgrade() else { return };
+            // A shortcut closes the graphics menu, then does its work.
+            if view.read(cx).ui.ctx_menu.as_ref().is_some_and(|(_, menu, _)| menu.focus_handle(cx).contains_focused(window, cx) && menu.read(cx).closed_by_key(&ev.keystroke)) {
+                view.update(cx, |this, cx| {
+                    this.ui.ctx_menu = None;
+                    window.focus(&this.focus, cx);
+                    cx.notify();
+                });
+                crate::os_menu::send_again(&ev.keystroke, window, cx);
+                return;
+            }
             let taken = if ev.keystroke.key == "delete" && ev.keystroke.modifiers.number_of_modifiers() == 0 {
                 view.update(cx, |this, cx| this.bom_clear_selected(window, cx))
             } else {
