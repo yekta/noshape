@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-27 08:36)
+# QA handoff (agent qa; current state only, updated 2026-12-27 09:25)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -12,8 +12,8 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 **v0.4.118 = fa3c322697** is out and checked: install, in-app update and 9 of 9 films (0.4.116, 0.4.117, clean install) fine on Windows, macOS and Linux; 0 of 195 documents Ok to Error against 0.4.117; 132 real Windows updates and 150 plain starts, none lost the app. Evidence compat/rel-0.4.118-evidence, compat/win118-updates.txt.
 
 **Two blockers for 17:00, both skasm's, both from cd934f02dd:**
-1. **PIECE-ID-KEEPS-ITS-NUMBER (FS-SPLIT-SAVED-IDS-SWAPPED), fix 34cfc271aa queued 08:15.** DECISIONS 6c5786f014: the first body's piece keeps number, name, colour, mates and views as in v0.4.118; later pieces get their own number and default name, nothing inherited. Expected difference: the first piece's drawing shows only that piece. Unit qa-splitfix waits for it on a green: Linux CLI (bin/linfix.sh), the nine documents of vibe2 ~/keep/qa/split-ids (copy: store/split-ids; comp-late and comp-late3 are closed composites whose new piece isn't the first) into compat/splitfix-<sha8>.txt, then the 190 documents. Report the nine on their own, to skasm and the lead. A composite member's number isn't shown by the CLI: that needs skasm's unit test.
-2. **GOGGLES-SPLIT-SEAM-INSIDE:** on green 3a34ae01ca the goggles model has 14 errors of 176, against 3 in v0.4.118: 11 Ok to Error from "Goggles shells" on, 6 parts left of 69. Unit qa-seamfix waits for the fix on a green, then the model feature by feature (bin/gogcmp.py) and the 17 other goggles files: compat/seam-<sha8>.txt. If its commit's subject has none of "seam", "goggles", "split", start `bin/seamfix.sh <full sha>` by hand. v0.4.118 needs 1,889 s for the model, so 900 s is too short; the reference is last night's full run, gog/cand2.jsonl (keep it).
+1. **PIECE-ID-KEEPS-ITS-NUMBER (FS-SPLIT-SAVED-IDS-SWAPPED), fix 5205bb6374 in the land queue (34cfc271aa failed on another test, by chance).** DECISIONS 6c5786f014: the first body's piece keeps number, name, colour, mates and views as in v0.4.118; later pieces get their own number and default name, nothing inherited. Expected difference: the first piece's drawing shows only that piece. Unit qa-splitfix waits for it on a green: Linux CLI (bin/linfix.sh), the nine documents of vibe2 ~/keep/qa/split-ids (copy: store/split-ids; comp-late and comp-late3 are closed composites whose new piece isn't the first) into compat/splitfix-<sha8>.txt, then the 190 documents. Report the nine on their own, to skasm and the lead. A composite member's number isn't shown by the CLI: that needs skasm's unit test.
+2. **GOGGLES-SPLIT-SEAM-INSIDE:** on green 3a34ae01ca the goggles model has 14 errors of 176, against 3 in v0.4.118: 11 Ok to Error from "Goggles shells" on, 6 parts left of 69. Unit qa-seamfix waits for the fix on a green, then the model feature by feature (bin/gogcmp.py) and the 17 other goggles files: compat/seam-<sha8>.txt. If its commit's subject has none of "seam", "goggles", "split", start `bin/seamfix.sh <full sha>` by hand. v0.4.118 needs 1,889 s for the model, so 900 s is too short; the reference is last night's full run, gog/cand2.jsonl (keep it). The fix isn't queued yet (09:20): it needs skasm's work limit with it, agent/skasm-worklimit 43fc4ca979. Unit qa-early plays the nine split documents and the model on that commit now, before it is on main: compat/splitearly-43fc4ca9.txt, seam-43fc4ca9.txt.
 **Why the 28-document run didn't show it:** v0.4.118 hit the 300 s limit on the model, twindiff.py then wrote only "not measured" and dropped the new side's 14 errors, and I reported 27 of 28 the same without opening them. twindiff.py now lists a finished side's errors and counts them as UNREAD ERRORS in its last lines. "Not measured" is never read as harmless: open the side that finished.
 
 **Running** (all paths under /root/qa-scratch; every part writes a "qa cut" line to /tmp/lead/qa-alerts, `bash bin/wait5.sh <units>` wakes on them)
@@ -21,6 +21,8 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 - qa-twin-split: the 190 public documents, v0.4.118 against 465b4e0f36, on ymini2: compat/twin-split-465b4e0f.txt.
 - qa-v2-beside: takes on vibe2 beside the slot (lead: at most 2 apps, load under 30, 8 GB free, no timings): the rest of hv.ord into compat/green-hover.txt (strip-faceoff t1 differs only by TAKE-STRIP-FACEOFF-PARK, the test's side; t2, thin faces and tie-both to come), then p17.ord and rest.ord on v0.4.118 into compat/base118.txt.
 - qa-bigland: a "big change" line when bool's library or core's goggles round reaches a green: then `bin/twin.sh <old sha> <new sha> <tag>`, picks and 3 mm rounds.
+- qa-occt: waits for a green with 0053 and 0054, then CLIs, 3 mm rounds on ymini, Shell picks on ymini2 against v0.4.118, the 190 documents if needed.
+- Tickets that need a run: 40 takes in compat/tick119.ord (14,190 steps, about 80 min on spark, two tickets); not takes: SHELL-NUTS-MEMORY, SPEED-ASM-OPEN, MOVE-FACE-HANGS-3MM, STL-OPEN-BIG-FACE's message.
 Done: psui's 207 clicks, 0 differ on 465b4e0f36 (36 before a046938a). The other 27 private documents are the same as in v0.4.118 on 3a34ae01ca. Everything for tonight is queued by 14:00; after that only last checks on the release commit (lead).
 
 **The 17:00 cut (v0.4.119) against v0.4.118:** order in compat/plan-1700.md, takes compat/p17.ord (111). The four big changes first: bool's OCCT library (0053, 0054), skasm's split fixes (c3c7f25d), core's goggles round, design's screens; none of them was on main at 06:50. spark is design's until 15:00, so vibe2 (behind bool's gate) and ymini2. ymini2 starts with documents, picks and 3 mm rounds as soon as a green holds one of them; the last release's own numbers are those of 1729fc2c (same code). Move compat/cut-pin and cut-first to the candidate; timers 15:45 and 16:50. skasm's list for checks and notes (8748555067): a click without a move before it, Parallel's turn, pattern spacing asked once, Offset from the click, tilted dimension's value, OK drops the picked edge, Measure's smallest and largest distance of two arcs. Question dialogs and Import measure 12.
@@ -92,6 +94,26 @@ Every script on the Mac needs a time limit: v0.4.116 never ends one move (cf-tra
 - The first green with 0a30895930: drop flow 3's rule from uflow-watch.sh. qa-uflow-watch again when vibe2 is calm.
 - Assemblies missing in assemblies.log (vibe2 ~/qa-par/models), then the exchange suite, export score, qa-parity1222, SCORE rows.
 - The roll (`bin/uip-run.sh <run dir> roll <list> roll`): the takes not run in suites/1208-0625-4c486a54/uip.log, then the oldest.
+
+## Before New becomes the default: the whole-app check (plan, 12-27)
+On one release commit; Classic is that commit's own old look, so only the look differs. Lists are in /root/qa-scratch. Every line is one ticket of at most 40 minutes;
+its minutes are worked out from earlier runs (classicwide 56 takes twice in 15 to 30 min with 5 apps; nl.py 26 s a play; spark about 11,000 steps an hour with 6 apps).
+
+| Part | Takes and screens | Looks, window | Host, tickets |
+|---|---|---|---|
+| A. Classic unchanged | Classic's 168 takes (suites/oldlook/order.a, .b: drawings 33, documents and versions 44, assemblies 16, the rest Part Studio, sketch, Feature Studio, Preferences), every pixel against the last release | Classic light, dark; whole window (2480x1200, Documents 2900x1500) | vibe2, 3 + 3 (30 min) |
+| B. Same behaviour, every screen | the same 168 and newlook/*.list (75), state by state against Classic (nl.py, diff.py); also what to read in the pictures: cut text and icons, menus leaving the window, dead gaps, lines at a card's edge | New light, New dark, Classic | vibe2, 4 (30 min; nl.py has to play 4 apps side by side first) |
+| C. Small window | the 75 of newlook | New light, New dark, Classic; 1280x800 | vibe2, 1 (25 min) |
+| D. Everyday work | mustA (71: sketch, features, mates), mustB (83), p17 (111), by state against Classic | New light, Classic | spark, 4 + 3 + 2 (30 to 35 min) |
+| E. Screens no take opens | first job: from the menu list (crates/ops/src/coverage.rs) and each ui crate's dialogs, the ones no picture shows, one new take each. To look at first: Variable Studio (one take), material library, company settings, update and recovery messages, first start, Import and question dialogs | New light, New dark, Classic; both window sizes | vibe2, 2 (30 min, worked out again when the list is there) |
+| F. The switch | New, Classic and back with a part, an assembly, a drawing, an open dialog and an open menu; kept after a restart; an old settings file; a broken theme file; as the system | light, dark | vibe2, 1 (20 min) |
+| G. Speed | opening, orbit, hover, a dialog's first frame, New against Classic in turns, 3 runs: 20 % and 0.1 s slower is a fault | New light, New dark, Classic | ymini2, 1 (40 min, alone) |
+| H. macOS and Windows | one part, one assembly, one drawing, Documents, Preferences, all menus of the title bar; install and in-app update from the last release: who had Classic keeps it or gets New as the lead decides | New light, New dark | ymini 1 (30 min), GitHub Windows 1 (30 min) |
+
+**It passes when:** A has 0 pixels unexplained; B, C, D and F have no state that differs from Classic, except those DECISIONS wants, each played again before it counts; nothing cut,
+nothing outside the window; no open P0 to P2 of the new look (today NEW-LOOK-DARK-DIMENSION-BUTTON, -TALL-DIALOG-OVER-TABS, -CAMERA-MENU-CUT); G within the bound. The other tickets are named in the verdict.
+**Order:** E's list first, then A and D side by side (two hosts), B, C, E, F, and G and H last. 26 tickets, about 7 hours on vibe2 and 5 on spark, side by side: one night with the slots free. A fault goes to its owner the same hour,
+and after fixes only the parts they touch and A run again.
 
 ## Open rows to verify when their owner names a fix (rerun the takes, mark [x] with the commit)
 - psui: PRESELECT-FILLS-FRAME-GROUPS (regression, ft63-preselect), ADDED-ARRAY-ITEM-SUMMARY-AND-FIELDS, ADDED-ARRAY-ITEM-FOCUS,
