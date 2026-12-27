@@ -896,7 +896,10 @@ impl C2 {
                     let (s0, t0) = ((i as f64 + 0.5) / na as f64, (j as f64 + 0.5) / nb as f64);
                     let (mut s, mut t) = (s0, t0);
                     let (mut ok, mut wandered) = (false, false);
-                    for _ in 0..40 {
+                    const STEPS: usize = 40;
+                    let mut been = [(f64::NAN, f64::NAN); STEPS];
+                    for step in 0..STEPS {
+                        been[step] = (s, t);
                         let f = self.at(s) - o.at(t);
                         let (da, db) = (self.deriv1(s), -o.deriv1(t));
                         let det = da.perp_dot(db);
@@ -921,6 +924,12 @@ impl C2 {
                         }
                         if ds.abs() < 1e-15 && dt.abs() < 1e-15 {
                             ok = true;
+                            break;
+                        }
+                        // (Where it was before: round and round from there, its steps rounding only; at once where the last
+                        // one ends.)
+                        if let Some(from) = been[..=step].iter().rposition(|&x| x == (s, t)) {
+                            (s, t) = been[from + (STEPS - 1 - step) % (step + 1 - from)];
                             break;
                         }
                     }

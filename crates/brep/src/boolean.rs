@@ -111,27 +111,50 @@ impl Ell {
         } else {
             (w.dot(self.y) / self.b).atan2(w.dot(self.x) / self.a)
         };
-        for _ in 0..8 {
-            let (d1, q) = (self.deriv(t), self.at(t) - p);
-            let d2 = if self.par {
-                self.x / (2.0 * self.a)
+        const STEPS: usize = 8;
+        let mut before = f64::NAN;
+        for i in 0..STEPS {
+            // (The point and its first two derivatives, each function of `t` found once.)
+            let (at, d1, d2) = if self.par {
+                (self.at(t), self.deriv(t), self.x / (2.0 * self.a))
             } else if self.hyp {
-                self.at(t) - self.c
+                let (at, (sh, ch)) = (self.at(t), (t.sinh(), t.cosh()));
+                (at, self.x * (self.a * sh) + self.y * (self.b * ch), at - self.c)
             } else {
-                self.c - self.at(t)
+                let (sin, cos) = t.sin_cos();
+                let at = self.c + self.x * (self.a * cos) + self.y * (self.b * sin);
+                (at, self.y * (self.b * cos) - self.x * (self.a * sin), self.c - at)
             };
+            let q = at - p;
             let g = q.dot(d1);
             let gp = d1.length_squared() + q.dot(d2);
             if gp.abs() < 1e-300 {
                 break;
             }
             let step = g / gp;
-            t -= step;
-            if step.abs() < 1e-15 {
-                break;
+            let next = t - step;
+            if step.abs() < 1e-15 || next == t {
+                return next;
             }
+            // (Back where it was before its last step: to and fro between the two until the last one.)
+            if next == before {
+                return if (STEPS - 1 - i) % 2 == 0 { next } else { t };
+            }
+            (before, t) = (t, next);
         }
         t
+    }
+
+    /// Whether `p` is clearly farther than `reach` from all of an ellipse, by its plane and by the ellipse scaled to a
+    /// circle (no point of it is found).
+    fn clear_of(&self, p: DVec3, reach: f64) -> bool {
+        if self.open() {
+            return false;
+        }
+        let (w, least) = (p - self.c, self.a.min(self.b));
+        let off = w.dot(self.n).abs();
+        let round = (w.dot(self.x) / self.a).hypot(w.dot(self.y) / self.b);
+        off.max((round - 1.0).abs() * least) > reach + 1e-9 * (self.a + w.length())
     }
 
     /// A box around its piece from `t0` through `sweep` (an ellipse: the whole of it).
@@ -5003,12 +5026,18 @@ impl Ctx<'_> {
                     continue;
                 }
             }
+            let r = reach(w);
+            if let Geo::Ell { e, .. } = s.g
+                && e.clear_of(p, r)
+            {
+                continue;
+            }
             let (t, off) = self.seg_param(s, p);
             if t <= 0.0 || t >= 1.0 {
                 continue;
             }
             let len = *len.get_or_init(|| self.seg_length(s));
-            let (r, re) = (reach(w), end_reach(w));
+            let re = end_reach(w);
             if t * len <= re || (1.0 - t) * len <= re {
                 continue;
             }
@@ -9088,4 +9117,63 @@ fn on_surface(s: &Surface, p: DVec3) -> Option<DVec3> {
     };
     let h = (p - o).dot(a);
     (p - o - a * h).try_normalize().map(|d| o + a * h + d * r)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A repeatable row of numbers in 0..1.
+    fn row() -> impl FnMut() -> f64 {
+        let mut x = 0x9e37_79b9_u64;
+        move || {
+            x = x.wrapping_mul(6_364_136_223_846_793_005).wrapping_add(1_442_695_040_888_963_407);
+            (x >> 11) as f64 / (1_u64 << 53) as f64
+        }
+    }
+
+    /// The nearest parameter by all eight of Newton's steps, however little they still move it.
+    fn all_steps(e: &Ell, p: DVec3) -> f64 {
+        let w = p - e.c;
+        let mut t = if e.hyp { (w.dot(e.y) / e.b).asinh() } else { (w.dot(e.y) / e.b).atan2(w.dot(e.x) / e.a) };
+        for _ in 0..8 {
+            let (d1, q) = (e.deriv(t), e.at(t) - p);
+            let gp = d1.length_squared() + q.dot(if e.hyp { e.at(t) - e.c } else { e.c - e.at(t) });
+            if gp.abs() < 1e-300 {
+                break;
+            }
+            let step = q.dot(d1) / gp;
+            t -= step;
+            if step.abs() < 1e-15 {
+                break;
+            }
+        }
+        t
+    }
+
+    #[test]
+    fn a_point_on_an_ellipse_is_found_as_by_all_steps_and_a_clear_one_is_farther_than_asked() {
+        let mut r = row();
+        let mut clear = 0;
+        for i in 0..4000 {
+            let n = DVec3::new(r() - 0.5, r() - 0.5, r() - 0.5).normalize();
+            let x = n.any_orthonormal_vector();
+            let b = 1e-3 * (0.2 + 5.0 * r());
+            let hyp = i % 4 == 3;
+            let e = Ell { c: DVec3::new(r(), r(), r()) * 0.1, n, x, y: n.cross(x), a: b * (1.0 + 4.0 * r()), b, hyp, par: false };
+            let t = if hyp { 2.0 * r() - 1.0 } else { TAU * r() };
+            // (On it, a little off it, far off it.)
+            let off = [0.0, 1e-7, 1e-3][i % 3];
+            let p = e.at(t) + DVec3::new(r() - 0.5, r() - 0.5, r() - 0.5) * off;
+            let (found, plain) = (e.param(p), all_steps(&e, p));
+            assert!((found - plain).abs() <= 1e-15 * (1.0 + plain.abs()), "{i}: {found:e} {plain:e}");
+            let reach = 1e-7 * (1.0 + 100.0 * r());
+            if e.clear_of(p, reach) {
+                clear += 1;
+                let nearest = (0..=720).map(|k| (e.at(TAU * k as f64 / 720.0) - p).length()).fold(f64::INFINITY, f64::min);
+                assert!(nearest > reach && (e.at(found) - p).length() > reach, "{i}: {nearest:e} within {reach:e}");
+            }
+        }
+        assert!(clear > 500, "{clear} points told clear");
+    }
 }
