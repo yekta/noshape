@@ -244,7 +244,7 @@ pub type PropagationRows = Vec<(FeatureId, String, Vec<Option<bool>>)>;
 /// to `on_confirm`. Shared with the assembly (skb: rows are instances, the
 /// key their id).
 pub fn open_propagation_dialog(owner_name: String, inputs: Vec<(String, String)>, rows: PropagationRows, checked: Vec<Vec<bool>>, on_confirm: OnConfirm, window: &mut Window, cx: &mut App) {
-    let width = 320. + 300. * inputs.len() as f32;
+    let width = 300. * (inputs.len() + 1) as f32 + 2. * f32::from(noshape_ui::modal_side(10.));
     let dialog = cx.new(|_| PropagationDialog { studio_name: owner_name, inputs, rows, checked, on_confirm });
     window.open_dialog(cx, move |d, _, _| d.w(px(width)).margin_top(px(80.)).close_button(false).p_0().gap_0().rounded(px(noshape_ui::t().radius.popup)).child(dialog.clone()));
 }
@@ -350,7 +350,7 @@ impl Render for PropagationDialog {
                 serde_json::json!({ "kind": "modal", "title": format!("Input propagation for {}", self.studio_name), "fields": [], "buttons": ["Confirm"], "text": NO_MATCH, "info": NO_MATCH })
             });
         }
-        let mut table = v_flex().mx(px(10.)).border_l_1().border_t_1().border_color(grid).child(head);
+        let mut table = v_flex().mx(noshape_ui::modal_side(10.)).border_l_1().border_t_1().border_color(grid).child(head);
         for (r, row) in self.rows.iter().enumerate() {
             let this_row: std::rc::Rc<dyn Fn(usize, usize) -> bool> = std::rc::Rc::new(move |rr, _| rr == r);
             // Live 443: the reference cells are grey.
@@ -388,7 +388,7 @@ impl Render for PropagationDialog {
             .child(div().pt(px(10.)).pb(px(18.)).map(|d| {
                 if self.rows.is_empty() {
                     d.child(
-                        div().mx(px(10.)).p(px(14.)).rounded(noshape_ui::corner(5.25)).bg(pal.info_fill).border_1().border_color(pal.info_outline).text_size(px(14.)).text_color(pal.text).child(NO_MATCH),
+                        div().mx(noshape_ui::modal_side(10.)).p(px(14.)).rounded(noshape_ui::corner(5.25)).bg(pal.info_fill).border_1().border_color(pal.info_outline).text_size(px(14.)).text_color(pal.text).child(NO_MATCH),
                     )
                 } else {
                     d.child(table)
@@ -408,7 +408,7 @@ impl PropagationDialog {
         let on_confirm = self.on_confirm.clone();
         h_flex()
             .h(px(60.))
-            .px(px(12.))
+            .px(noshape_ui::modal_side(12.))
             .gap(px(12.))
             .border_t_1()
             .border_color(os::modal_rule())

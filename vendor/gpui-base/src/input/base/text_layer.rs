@@ -23,7 +23,7 @@ impl<M: InputModeKind> Render for TextLayer<M> {
         match self.state.upgrade() {
             Some(state) => {
                 let placeholder = state.read(cx).placeholder.clone();
-                let cut = cx.has_global::<super::super::TextBoxLook>() && !state.read(cx).mode.is_code_editor();
+                let cut = cx.has_global::<super::TextBoxLook>() && !state.read(cx).is_code_editor();
                 div().size_full().when(cut, |d| d.overflow_hidden()).child(TextElement::new(state).placeholder(placeholder))
             }
             None => div(),
