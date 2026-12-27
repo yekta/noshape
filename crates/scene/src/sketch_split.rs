@@ -5,6 +5,7 @@ use glam::{DVec2, DVec3};
 use noshape_model::display::{PlaneFrame, SketchDisplay, SketchRegionDisplay};
 use noshape_render::{Camera, camera::Projection};
 use noshape_sketch::BBox;
+use rayon::prelude::*;
 
 /// How far a drawn curve may be off, in logical px (0.1 px of a double-density screen).
 pub const CURVE_SAG_PX: f64 = 0.05;
@@ -111,9 +112,9 @@ impl<'a> SplitSketch<'a> {
         let Some((camera, size)) = seen_by.filter(|_| curved) else { return split };
         let view = SplitView::of(sk, &camera, size);
         if view.sag < sk.tolerance {
-            split.curves = sk.curves.iter().map(|c| sk.curve_near(c, &view.near, view.sag)).collect();
+            split.curves = sk.curves.par_iter().with_min_len(32).map(|c| sk.curve_near(c, &view.near, view.sag)).collect();
             if fills {
-                split.fills = sk.regions.iter().map(|r| sk.region_near(r, &view.near, view.sag * FILL_SAG_PX / CURVE_SAG_PX)).collect();
+                split.fills = sk.regions.par_iter().with_min_len(8).map(|r| sk.region_near(r, &view.near, view.sag * FILL_SAG_PX / CURVE_SAG_PX)).collect();
             }
         }
         split.view = Some(view);
