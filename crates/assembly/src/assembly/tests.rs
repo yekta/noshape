@@ -2840,6 +2840,49 @@ fn a_connector_on_a_spline_side_takes_its_first_edge() {
     assert!(z(&side).z > 0.999 && z(pts[0].align.as_ref().expect("its alignment")).z < -0.999, "saved {}, new {}", z(&side), z(pts[0].align.as_ref().unwrap()));
 }
 
+/// Live2 hm1227-ps-mc-near, -topnear: a Part Studio's Mate connector picked at a point of a spline side is the one its
+/// preview shows, Z along the edge and not the side's normal.
+#[test]
+fn a_part_studios_connector_on_a_spline_side_is_its_previews() {
+    use super::eval::inference_candidates;
+    use crate::partstudio::ConnectorOrigin;
+    let rounded = with_feature(spline_sides(|_| ()), "fillet", |f, r| {
+        f.params.set("entities", ParamValue::Query(edges_at(r, &[[20.0, -10.0, 20.0], [52.0, 15.0, 20.0], [20.0, 30.0, 20.0], [0.0, 15.0, 20.0]])));
+        f.params.set("radius", ParamValue::Expr(ExprValue::new("2 mm")));
+    });
+    let mut wrong = Vec::new();
+    for (name, ps, at, z) in [("plain", spline_sides(|_| ()), [52.0, 15.0, 0.0], -DVec3::Y), ("top rounded", rounded, [40.0, 30.0, 9.0], -DVec3::Z)] {
+        let f = doc_with(vec![ps.clone()]);
+        let mut ev = AssemblyEvaluator::new();
+        let (part, r) = body_of(&mut ev, &f.doc, f.studios[0]);
+        let b = &r.context.bodies[0];
+        let side = Reference::Face((*b.faces[(0..b.faces.len())
+            .find(|&i| {
+                let s = b.shape.sub_shape(noshape_kernel::ShapeType::Face, i).unwrap();
+                !matches!(s.face_surface(), Ok(noshape_kernel::Surface::Plane(_)))
+                    && matches!(b.faces[i].root(), crate::reference::TopoName::Face { role: crate::reference::Role::Side(_), .. })
+                    && s.centroid().and_then(|c| s.normal_at_point(c)).unwrap().x > 0.9
+            })
+            .expect("the right side")])
+            .clone());
+        let pts = inference_candidates(&r.context, Some(&part), &side, &UnitPrefs::default());
+        assert!(pts[0].frame.origin.distance(DVec3::from(at) * 1e-3) < 3e-4 && pts[0].frame.z().dot(z) > 0.99, "{name}: {:?}", pts[0].frame);
+        assert!(pts.len() > 8, "{name}: the middles and ends of four edges");
+        for p in &pts {
+            let made = with_feature(ps.clone(), "mateConnector", |f, _| {
+                ConnectorOrigin::inferred(&p.reference, p.align.as_ref()).apply(&mut f.params);
+                f.params.set("ownerPart", ParamValue::Query(vec![Reference::Body(part.clone())]));
+            });
+            let r = Regenerator::new().regenerate(&made, &ConfigValues::default(), &UnitPrefs::default(), &RegenOptions::default());
+            let c = r.context.connectors.last().unwrap_or_else(|| panic!("{name}: no connector: {:?}", r.display.features));
+            if c.origin.distance(p.frame.origin) > 1e-7 || c.z.dot(p.frame.z()) < 1.0 - 1e-6 || c.x.dot(p.frame.x()) < 1.0 - 1e-6 {
+                wrong.push(format!("{name}, {:.2} Z {:.2} X {:.2}: made {:.2} Z {:.2} X {:.2}", p.frame.origin * 1e3, p.frame.z(), p.frame.x(), c.origin * 1e3, c.z, c.x));
+            }
+        }
+    }
+    assert!(wrong.is_empty(), "{wrong:#?}");
+}
+
 /// Live mated-frame-turn-1129 (the connector of asm-import-step-fastened-top-to-spline-face-ok's Part 1 POINT at
 /// (40, 30, 0)) and edge-pick-connectors-1129 (the arcs' X toward their centres at 45°): a curve's connector takes the
 /// part's X off its tangent, wherever it bends (live's (0.6402, 0.7682, 0); the Fastened's x (0, 0, 1) is that frame
