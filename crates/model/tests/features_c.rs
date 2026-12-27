@@ -5842,7 +5842,8 @@ fn ring_rims_round_and_notch_arcs_chamfer_as_live() {
 }
 
 /// c2-surf-workshop-knifehandle's Fillet 1: a 4.5 mm conic (rho 0.5) round on the rim where the lofted handle meets its
-/// cap, both free-form: the round's tool with its sides on those faces made OCCT's cut invalid (live 6 faces).
+/// cap, both free-form: the round's tool with its sides on those faces made OCCT's cut invalid. One clean round: this older
+/// handle's rim has no bump tighter than the ball (the document's own has two, its round 4 faces, 6 and 10 in all, as live's).
 #[test]
 fn a_conic_round_on_a_lofted_handles_rim_cuts_valid() {
     let brep = include_str!("data/knifehandle-handle.brep").to_string();
@@ -5871,7 +5872,8 @@ fn a_conic_round_on_a_lofted_handles_rim_cuts_valid() {
     let body = &r.context.bodies[0].shape;
     assert!(body.is_valid());
     assert_eq!(body.count(noshape_kernel::ShapeType::Solid), 1);
-    assert_eq!(body.faces().len(), 6);
+    assert_eq!(body.faces().len(), 3);
+    assert!(body.faces().iter().all(|f| f.area().unwrap() > 1e-4), "a sliver");
     let removed = (before - volume(&r, 0)) * 1e9;
     assert!(removed > 100.0 && removed < 200.0, "removed {removed} mm³ (live 166.9 from its handle)");
 }

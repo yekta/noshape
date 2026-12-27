@@ -5707,7 +5707,7 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
                 && let Some((fb, cb, tb, sb)) = &last_kept
                 && let Some(j) = (0..2).find(|&j| {
                     let d = (touch[j] - tb[j]).length();
-                    d > 0.5 * r && d > 1.5 * (centre - *cb).length()
+                    d > r && d > 1.5 * (centre - *cb).length()
                 })
             {
                 let span = if closed { (f - fb).rem_euclid(1.0) } else { f - fb };
