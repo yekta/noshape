@@ -1,9 +1,20 @@
-# design: current state (2026-12-27 14:55 UTC)
+# design: current state (2026-12-27 15:30 UTC)
 
 Rewritten 12-27; the history is in git (this file at `8d0499ae99`). Briefs: `/root/lead-scratch/design/prompt-common.txt`, `prompt-design.txt`; the plan is docs/DESIGN.md.
 I own `crates/theme`, `crates/ui`, `crates/gallery`, the guard, app-core's widgets, the screens' migration. look owns icons, view cube, the 3D view's look, empty pages, `preferences-ui` (I have it for the typed-in values), `ui/src/page.rs`, analysis panels, section, Isolate, title bar.
 
-## 12-27 15:19 (read first; wins over the sections below)
+## 12-27 15:30 (read first; wins over the sections below)
+- `design-next` tip `1ddf89d019`: `8ca65bf32c` (Release dialog: `[release]` keys, one `button(id, text, Main::X, enabled)`, `Band` enum, `footer_menu_row`) and
+  `1ddf89d019` (version properties, Configuration visibility, a dozen small places). Guard count 177 -> 45. Syntax, guard, theme tests green; NOT compiled.
+- ymini's waiting copy (unit `design-ty5`) = this tip. spark's copy is still `f9cd758689`; its build waits since 14:54:27 behind qa's batch (lead: starts about 15:45;
+  not started by 16:35: build on vibe2). If ymini is green before it starts: `syncn.sh f9cd758689 spark`, so that look's fields and the Release dialog are in the pictures.
+- Left (45): look's 20 (analysis_tools) + 10 (viewport); start_thumbnail 2 (white picture ground), section_dialog 2, section 2, view_cube 1, view_tools 1, analysis 2 (look's files);
+  mine: release_thumbs 3 (COMPARE_A/B/white are u32s for the renderer: `[compare]` keys + Color to u32), release_workflow "Arial" on the X of its close button,
+  config_visibility 1 (Classic-only opacity .75 on hover).
+- To check in the first Release dialog picture: Reject's line to its arrow, menu rows' text (now text.primary in New), the picked rows, chips, band fills, item names under
+  the Item head; and in Classic: Apply off is 50 %, Submit/Release/Reject off have colours of their own (as before).
+
+## 12-27 15:19 (older than 15:30)
 - `design-next` = branch `agent/design-typed`, tip `219c4992f6`, now ONE commit (`f7e219d8c2`) on look's `agent/look-fields` (`d73bbeaafc`, not on main)
   plus the text-room commit (queued as 803175ca). Old history: tag `design-next-before-look`. Rebase once look-fields is on main:
   `git rebase --onto origin/main d73bbeaafc`. Syntax, guard, theme tests green; not compiled.
@@ -14,11 +25,7 @@ I own `crates/theme`, `crates/ui`, `crates/gallery`, the guard, app-core's widge
 - Thickness and Isolate are done: theme sections `[color-scale]`, `[slide]`; guard count 207 -> 177.
 - look keeps the 3D viewport and Measure, does not edit release_dialog, config_visibility, version_properties before look-fields lands
   (by 22:00 UTC), and knows about Section view's plane button, `pane_switch`, `take_out`.
-- Release dialog (94), nothing edited yet. Plan: all through the theme's `[release]` and helpers. gap_1/2/3 = `spaced(3.5/7./10.5)`; heights 18, 40,
-  50, 56, 61 = `text_line`/`lg`; widths 16, 54, 70, 110, 140, 400, h 380, 510 = `[release]` keys; `rounded(3)` = `mark_corner(3.)`; letters 20, 22, 24 = `text_step`;
-  GRID, 0xdddddd = `role::border_divider()`; bands, 0xb5dcf5/0xbfe1f5 (picked row), 0xe6eef7 (chip), 0xe9ecef/0xf2f2f2 (menu hover), 0xf5b400 (new mark),
-  0x2a6496 (link), 0x6ba5da (help), 0x9a262d = `[release]` colours; button fills (0x1651b0, 0x028502, RED ...) = an enum of Submit/Release/Reject
-  with its colours in `[release]`, not u32s passed along; menu rows Draft/Reject/audit log share one row component; grips 5, 6 px = MEASURED constants.
+- Release dialog: done, see 15:30.
 - Then: version_properties 13, config_visibility 8, release_thumbs 3, single leftovers. Pictures: 18 scenes plus the lists delivered together, measured by script
   first (columns, gaps, shadows), one sheet per theme, crops only where something is off. Interference is accepted by the lead.
 
