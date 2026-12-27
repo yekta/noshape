@@ -32,6 +32,15 @@ docs/DECISIONS.md (read first; it wins over anything here).
 
 ## NOW (12-27 11:24)
 
+### 12:00 UTC 12-27, newest
+- **Tonight:** 8a1d5bf5 (psui-bom2) is in the land queue behind core's fillet. If its check fails, fix it first, queued again by 14:00.
+- BOOL-FOIL-LOSES-WALLS is old (v0.4.118 the same), P1, bool's fix is parked; nothing for me.
+- **psui-nx (psui-bom), next release:** a sixth commit: a callout's arrow stays on the bare sheet beside the part and can be pulled again (balloondrag s68-s88), and the replays' readout names a view held by its edge (viewdrag2 s52-s54). Neither compiled nor tested yet.
+- **Runs:** c3 on ymini is set aside by the lead behind skasm's urgent fix (ticket 33367; its src has the sixth commit; runs drawing-ui in full). r2 on ymini2 starts without spark's check (r2d.sh; its src is 175f80dfd1). opchk7 on spark still waits behind qa's replays. rp: 60 of 339.
+- bomrows4's click on the top row's Item cell is already coded (`click_bom_item`); play that take again with psui-nx.
+- Asked live2 (relay, 11:57): does an arrow left on the bare sheet go along with the view, and what does its item number show then.
+
+
 **11:24 UTC 12-27, newest (wins over what is below):**
 - **Tonight (queued by 14:00):** `psui-vkland` (worktree psui-bom2; three commits: insconf, interference, view keys) is in land.sh's precheck since 11:22 (unit psui-landvk3, landvk.log). ymini's full run: assembly 193, part-studio-ui green; model-core's one red was my own new test of a 0.001 mm plate (taken out, see next), ops' one red an old AGENT_API.md in that tree (current in the branch). When QUEUED: line to the lead for the notes. When landed: tick INTERFERENCE-ERROR-SAYS-NONE, `assembly_interference` on vibe2's private copy, delete the ggi copies.
 - **Ticket BOOL-FOIL-LOSES-WALLS (bool, P2)**, told bool: a Boolean's result 0.01 mm thick or less loses its walls (`drop_strip_faces`, no look at which way the two planes face); also on main. The test is in /root/psui-scratch/plate_test.rs and the ticket.
