@@ -3,24 +3,28 @@
 Rewritten 12-27; the history is in git (this file at `8d0499ae99`). Briefs: `/root/lead-scratch/design/prompt-common.txt`, `prompt-design.txt`; the plan is docs/DESIGN.md.
 I own `crates/theme`, `crates/ui`, `crates/gallery`, the guard, app-core's widgets, the screens' migration. look owns icons, view cube, the 3D view's look, empty pages, `preferences-ui` (I have it for the typed-in values), `ui/src/page.rs`, analysis panels, section, Isolate, title bar.
 
-## Since 13:52 (read first)
+## Since 14:12 (read first)
 
-- **Text room, every field**: `56a51bebf5` in `design-typed`, on top of the Insert commits. The kit's one-line field is
-  always a row (vendor/gpui-component input.rs), so no look helper can leave its text 0 px. ui's
-  `a_field_has_room_for_its_text_in_every_look` checks nine helpers, three heights, four themes. The feature `text-room`
-  of gpui-base, turned on by ui-test-support, fails any UI test that draws a field with under 4 px for its text.
-  Not proven yet: unit `design-ty9` on ymini2 (log `ty9.log`): WITHOUT-FIX-FAILS, UI-OK, CLIPPY-OK, then every UI crate's
-  own tests. Lands as a commit of its own after the Insert commits.
-- **Insert commits**: 612f0a23db wasn't on main at the last fetch; a waiter watches.
-- **next-13 pictures**: the 13:39 set `nx13/` isn't usable whole: t-linestyle light shows two windows, the datum, sheet
-  and drawing properties panels are missing in one theme or both, r-hole/01 has no dialog. All 18 scenes play again on
-  displays :590/:591 (unit `design-nx6`, log `nx6.log`, folder `nx13b/cut-{light,dark}/<scene>/NN.png`).
-  Looked right so far: q-chooser/06, r-asm/01.
-- **Found in them, fixed in design-next `0e34bc8538`** (not in the played app `ringnx`, not built): Select other had 1 px
-  over and under its rows and 4 beside; its empty list was cut off; the empty Targets box's text stood at 7, now 12.
-  So Select other needs a new app (spark builds not before 15:00) before its picture goes to the lead.
-- **To look at**: picks have two designs: Extrude's chip fills the box (text at 10), Adjust linestyle's is a 20 px chip
-  inside it (text at 13). One component, text at 12.
+- **Insert commits** (squashed, `c6ee981c2b` in `design-typed` on main): unit `design-land0` (log `land0.out`), at 14:20 still
+  in land.sh's clippy, so not queued yet. Look for QUEUED or LAND-RED.
+- **Text-room fix**: tag `design-room` (`643e7b7a61`, sits on the unsquashed Insert commits: cherry-pick it onto main once the
+  Insert commit is there). `ty9.log` so far: the check fails without the fix; one real hit, start-ui's
+  `the_menus_stay_in_the_smallest_window` drew at 760 px, under the app's least window of 900: the test now uses
+  `least_window()` (in `design-room`, not run yet). Not explained yet, three red in part-studio-ui:
+  `s_opens_the_shortcut_toolbar_over_the_lists_and_in_the_material_dialog`, `the_dialogs_matrix_matches_live`,
+  `material_variable_field_lists_the_variables`: read their panics at the end of the log. Not to queue before they are.
+- **design-next** (`agent/design-typed`, tip `99fe987fdc`) stands on `56a51bebf5` now, so it has psui's interference notes.
+  Tag before: `design-next-before-cut2`. After the two lands: rebase onto main, own commits after `56a51bebf5` only.
+  New: a failed pair's row goes on in a second line (`os_ui::result_note`), the sheet's name no longer peeks out behind a
+  drawing dialog's corner, picks' text at 12 (Extrude's kind; drawing's `pane_pick` chips still differ), a variable's arrow
+  centred. Syntax and guard fine, not compiled. ty5's waiting copy on ymini is up to date.
+- **App for the pictures**: unit `design-nxapp` (log `nxapp.log`) builds on spark since 14:15 with a patch only in that copy:
+  `NOSHAPE_PIC_LOST=1` makes the last part impossible to compute. Then unit `design-nxchain` (log `nxchain.log`) plays the 18
+  scenes into `nx13c/` and the notes' scenes pn-lost-one (amber) and pn-lost-all (red) into `lost1/`.
+- **Looked at in `nx13b/`** (older app), light and dark: r-hole/01, r-asm-pattern/01, r-export/02, r-extrude/02, r-asm/01,
+  r-cons/10, view-cube-iso/02, q-chooser/06, sheet and drawing properties right. Check in `nx13c/`: the sheet's name behind
+  Datum and Adjust linestyle, Datum's Label text (stood at the top of its field), Targets at 12, Select other, r-vars' arrow,
+  which picture of f-explode-bar shows the bar. For look: Section view's plane button stands higher than its field.
 
 ## In flight
 
