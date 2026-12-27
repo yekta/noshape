@@ -1,6 +1,25 @@
-# design: current state (2026-12-27 20:09 UTC)
+# design: current state (2026-12-27 20:24 UTC)
 
-## 12-27 20:09 (read first)
+## 12-27 20:24 (read first; 20:09 below still holds)
+- Tip `b51f6b9db9` (design-next): a modal's title and the names in five lists cut with … (`noshape_ui::long_name`, new look only: a long document
+  name pushed the title's cross out), a selected configuration row of a Variable Studio framed by `cell_frame` (its text moved 2 px). Syntax and guard
+  green, NOT compiled. Synced to spark and ymini2. ymini holds `79a03d61fc` on purpose: its box tests began to compile at about 20:18. My sync reached
+  it for about a minute (20:20): an error naming `long_name` in ty6-mac.log comes from that, then start that half again after a sync.
+  Next sync: `syncn.sh 79a03d61fc ymini`.
+- Every screen against the pictures: the app has 119 views and about 236 places that open a dialog, panel or empty page (`scr_titles.py`, `sites.py`,
+  lists `views.txt`, `sites.txt`). 123 scenes had pictures. Most of the rest have a scene in tests/ui-parity but no picture: 152 chosen, in seven
+  batches A to G, `/root/design-scratch/batch.txt` (documents' menus and files; Documents page; preferences; versions, merge, release; Variable and
+  Feature Studios, configurations; assembly, properties, appearance; export, sketch, sheet metal, drawing). 17 new ones for what had no scene:
+  `own3.py` -> `own3/` (release override, watermarks, revision tools, material library update and its error, a broken import, empty studio, empty
+  assembly, search without a result, start page's views, long names everywhere, Tab through five screens for the focus ring).
+  All 169 are on spark in `sv200`. After the build, one batch at a time: `nx6.sh a1 "$(sed -n 's/^A //p' /root/design-scratch/batch.txt)"`.
+- Without a scene, can't be shot by one yet: Updates and What's new, FeatureScript library's error, an imported variable's dialog, Reject and Discard
+  of a candidate (need an approver), Reset part number type's question, drag and drop.
+- `ow3` = the 17 own3 scenes with the old app, running at 20:22 (stops after 28 min; may lack the last ones). Look at long-names and focus-* first.
+- Code read for what pictures can't show: focus rings go through `focus_ring` (left: two Classic-only borders), no typed-in look outside the
+  theme except look's 30. Names without an ellipsis: `names.py` lists 283 places, nearly all fixed words. Not read yet: pressed and disabled states.
+
+## 12-27 20:09 (older)
 - Branch `agent/design-typed`, worktree design-next, tip `79a03d61fc`, on main's 9dbeab79b9 (look's 5baae8555f is in). Synced to spark, ymini, ymini2. Syntax and the guard are green; **not compiled since f9981b51a7**.
 - Spark's build is still process 1390410 (waiting behind two others). It builds the synced source, so the newest tip: nothing to replace.
 - The lead's nine points: 1, 2, 3, 4, 7, 8, 9 in code; 5 needs no change (live marks the picked plane bold); 6 open until the Classic comparison has run. No pictures yet.
