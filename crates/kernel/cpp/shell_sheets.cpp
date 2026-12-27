@@ -4961,6 +4961,56 @@ static bool ring_at_opening(const TopoDS_Edge& e, const TopoDS_Face& kept, const
   return true;
 }
 
+// A cone's piece that comes to the tip between two edges with no degenerate edge there (the general fuse leaves it out
+// where the cone's own sheet ran on past its tip): the piece with that edge; null for any other face.
+static TopoDS_Shape with_its_tip(const TopoDS_Shape& face)
+{
+  const TopoDS_Face         f = TopoDS::Face(face.Oriented(TopAbs_FORWARD));
+  const BRepAdaptor_Surface s(f, false);
+  if (s.GetType() != GeomAbs_Cone)
+    return {};
+  const gp_Pnt tip = s.Cone().Apex();
+  BRep_Builder bb;
+  TopoDS_Shape nf  = f.EmptyCopied();
+  bool         has = false;
+  for (TopoDS_Iterator w(f); w.More(); w.Next())
+  {
+    std::vector<gp_Pnt2d> in, out;
+    TopoDS_Vertex         at;
+    if (w.Value().ShapeType() == TopAbs_WIRE)
+      for (TopoDS_Iterator x(w.Value()); x.More(); x.Next())
+      {
+        const TopoDS_Edge   e = TopoDS::Edge(x.Value());
+        const TopoDS_Vertex a = TopExp::FirstVertex(e, true), b = TopExp::LastVertex(e, true);
+        double              p = 0, q = 0;
+        const auto          c = BRep_Tool::CurveOnSurface(e, f, p, q);
+        if (c.IsNull() || BRep_Tool::Degenerated(e))
+          continue;
+        const bool back = e.Orientation() == TopAbs_REVERSED;
+        for (const bool end : {false, true})
+          if (const TopoDS_Vertex& v = end ? b : a; !v.IsNull() && BRep_Tool::Pnt(v).Distance(tip) <= BRep_Tool::Tolerance(v))
+            (end ? in : out).push_back(c->Value(end == back ? p : q)), at = v;
+      }
+    if (in.size() != 1 || out.size() != 1 || std::abs(in[0].X() - out[0].X()) < 1e-9 || std::abs(in[0].Y() - out[0].Y()) > 1e-6)
+    {
+      bb.Add(nf, w.Value());
+      continue;
+    }
+    const double wide = out[0].X() - in[0].X();
+    TopoDS_Edge  none;
+    bb.MakeEdge(none);
+    bb.UpdateEdge(none, new Geom2d_Line(in[0], gp_Dir2d(wide, 0)), f, BRep_Tool::Tolerance(at));
+    bb.Add(none, at.Oriented(TopAbs_FORWARD)), bb.Add(none, at.Oriented(TopAbs_REVERSED));
+    bb.Range(none, f, 0, std::abs(wide)), bb.Degenerated(none, true);
+    TopoDS_Shape nw = w.Value().EmptyCopied();
+    for (TopoDS_Iterator x(w.Value()); x.More(); x.Next())
+      bb.Add(nw, x.Value());
+    bb.Add(nw, none), nw.Closed(true), bb.Add(nf, nw);
+    has = true;
+  }
+  return has ? nf : TopoDS_Shape();
+}
+
 static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& removed, double t, TopoDS_Shape& result, occ::handle<BRepTools_History>& history,
                       std::vector<std::pair<TopoDS_Shape, TopoDS_Shape>>& faces, std::string& why, bool folding, bool less, Tried& tried)
 {
@@ -6257,13 +6307,16 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
         }
   }
   // (Without the edges inside a face where another sheet ended in it: they bound nothing and mislead OCCT's point-in-solid
-  // test. A face that stands at several places stays one face.)
+  // test; a cone's piece with its tip. A face that stands at several places stays one face.)
   NCollection_DataMap<TopoDS_Shape, TopoDS_Shape, TopTools_ShapeMapHasher> bare;
   const auto bared = [&](std::vector<TopoDS_Face> fs) {
     for (TopoDS_Face& f : fs)
     {
       if (!bare.IsBound(f))
-        bare.Bind(f, without_inner_edges(f));
+      {
+        const TopoDS_Shape c = without_inner_edges(f), w = with_its_tip(c.IsNull() ? f : TopoDS::Face(c));
+        bare.Bind(f, w.IsNull() ? c : w);
+      }
       if (const TopoDS_Shape& b = bare.Find(f); !b.IsNull())
         f = TopoDS::Face(b.Oriented(f.Orientation()));
     }

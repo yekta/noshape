@@ -1006,6 +1006,11 @@ fn an_outward_wall_leaves_a_chamfered_holes_mouth_open() {
     let at = |x: f64, y: f64| r.classify_point(DVec3::new(x, y, 0.012), 1e-7).unwrap();
     assert!(matches!(at(0.034, -0.0016), PointClass::Inside));
     assert!(matches!(at(0.03, -0.0016), PointClass::Outside));
+    for y in [-0.0007, 0.001, 0.02, 0.041] {
+        assert!(matches!(at(0.03, y), PointClass::Inside), "the hole is filled at {y}");
+    }
+    let mm3 = r.volume().unwrap() * 1e9;
+    assert!((mm3 - 15560.70).abs() < 0.5, "{mm3}");
 }
 
 /// Two blocks on a neck too thin to be hollow, the first opened by its round corner or its flat bottom: both are hollowed,

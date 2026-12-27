@@ -14092,7 +14092,7 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
   // path's) and the section can be clipped where it crosses the axis.
   ShapeIMap revolved; // faces and edges handled here
   ShapeIMap ran_round; // edges a kept cylinder's slab runs on round past (run_on_round): no filler
-  std::vector<TopoDS_Face> bare; // kept faces (or pieces of closed ones) without a slab of their own
+  std::vector<TopoDS_Face> bare; // kept free-form faces (or pieces of closed ones) without a slab of their own
   for (TopExp_Explorer x(solid, TopAbs_FACE); x.More(); x.Next())
   {
     const TopoDS_Face& f = TopoDS::Face(x.Current());
@@ -14203,7 +14203,7 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
       // A slab that can't be built otherwise is a convex blend thinner than the wall: its neighbours' slabs cover it.
       if (!s.IsNull())
         tools.Append(s);
-      else
+      else if (free_form(f))
         bare.push_back(p);
       if (s.IsNull() && dbg)
       {
