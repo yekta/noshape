@@ -32,14 +32,18 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 
 **Tonight by the clock (UTC; the sha times are what qa needs, not promises):**
 - vibe2's slot (lead 22:1x): bool's gate for core's fix first, as soon as it exists, then vp.sh, fillet-private.sh, ud2.sh. These three are queued since 21:13-21:29.
-- When core's fix build is confirmed: item 2 below on it. No tested fix by 03:30: 9d29cdd10a + 612f0a23db and the fillets built on them come out (lead).
+- **core's final fix comes about 23:05** (core sends the full id; not 7915d0c8ed: it leaves the pulley at 134 ms for 66). Its release CLI: ask bool first, its gate builds one on vibe2.
+  Then at once, between two of bool's parts and not beside its picks: `~/bin/slot timeout -k 30 2400 bash ~/keep/qa/fixtime.sh <cli>` on vibe2 (dock, AppleWatchDock, groove column, pulley,
+  valve 3 and 1 mm, in turns with v0.4.118; ends FIXTIME-DONE; not run on a real build yet), then shapes.py against 5aeafcf4. Numbers to the lead by 03:30; the pulley near 0.12 s again.
+  HOLD comes out only when this and bool's gate are both green. qa-vp is done: valve and pulley get slower with 0088dfd7 (TICKETS). ud2 runs again as unit qa-ud2b. No tested fix by 03:30: 9d29cdd10a + 612f0a23db and the fillets built on them come out (lead).
 - By about 02:00 the candidate's sha, so that the private timing (two tickets of 40 min at most, the build and the queue) is with the lead by 04:00.
 - 03:45 check and 04:50 verdict by their timers. After the tag: relnext.sh. Verdict page: /root/qa-scratch/compat/verdict-0500-draft.md, every line NOT MEASURED until run.
 - **Main holds 62 changes the held 4a5f765cbc lacks** (compat/new0500.txt), and on0500.ord missed most of their recordings. compat/on0500b.ord has them (266 takes; 14
   long ones left out, on0500b.long: play tie-block and asm-bomclose if there is time). They play ahead on spark on main bcc8848ab1, behind design's pictures: local unit
   qa-pre0500b -> compat/pre0500b.log, suites/main1224/bcc8848a-pre0500b.txt, /tmp/lead/qa-alerts. On the candidate only what a later change touches is played again.
 - skasm's ac557433ae changes the side Distance 1 is measured on for chamfers saved before V2211: read the shapes of old documents with one, not only their statuses.
-- Disk here 82 % (22:20): the trial worktree, ins119/src, tmp-v2t-rel119y and 25 old suite folders are deleted. noshape-wt/qa-bisect stays: maincli.sh and app-v2.sh build the
+- vibe2 86 -> 80 % (22:46): old CLIs, apps and five copies of the recordings are gone; the v0.4.118, main4a5f765c and main7aa7d5f6 apps and CLIs 5501f686, 0088dfd7, 5aeafcf4 stay.
+  Disk here 82 % (22:47): the trial worktree, ins119/src, tmp-v2t-rel119y and 25 old suite folders are deleted. noshape-wt/qa-bisect stays: maincli.sh and app-v2.sh build the
   candidate from it.
 
 **Plan for the 05:00 candidate (12-28).** Statuses, shapes and timing against v0.4.118 (the last release, bin/lastrel.sh finds it); recordings against main4a5f765c, whose
