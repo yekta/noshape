@@ -3,11 +3,11 @@
 //! the view does, so instances stay where the mates put them.
 
 use noshape_model::assembly::analysis::InstanceInterference;
-use noshape_model::assembly::eval::AssemblyResult;
+use noshape_model::assembly::eval::{AssemblyResult, ExternalStudios as _};
 use noshape_model::assembly::config::{self as acfg, ConfigTarget};
 use noshape_model::assembly::{AsmMateConnector, Assembly, Group, Instance, InstanceId, InstancePattern, InstanceSource, Mate, MateConnectorRef, MateId, MateType, NamedPosition, Placement, Relation, RelationType, SubassemblyLock};
 use noshape_model::configuration::ConfigValues;
-use noshape_model::document::TabId;
+use noshape_model::document::{Document, TabContent, TabId};
 use noshape_model::params::ParamValue;
 use noshape_model::reference::BodyId;
 use noshape_units::ExprValue;
@@ -88,15 +88,26 @@ pub fn insert_studio_parts(a: &mut Assembly, studio: TabId, studio_name: &str, p
 /// Instance menu "Select instances with same configuration" (`same_part`
 /// false: any part of the same Part Studio in the same configuration) and
 /// "… with same part and same configuration" (live qa5 CA2).
-pub fn same_configuration(a: &Assembly, id: InstanceId, same_part: bool) -> Vec<InstanceId> {
+pub fn same_configuration(doc: &Document, a: &Assembly, id: InstanceId, same_part: bool) -> Vec<InstanceId> {
     let Some(inst) = a.instance(id) else { return Vec::new() };
     // Standard content: the same component, size and options (each is its own part and configuration).
     if let InstanceSource::Standard { spec } = &inst.source {
         return a.instances.iter().filter(|i| i.source.standard() == Some(spec)).map(|i| i.id).collect();
     }
+    // A value that is the default's counts as none given.
+    let changed = |doc: &Document, tab: TabId, config: &ConfigValues| match doc.tab(tab).map(|t| &t.content) {
+        Some(TabContent::PartStudio(ps)) => noshape_model::assembly::bom::changed_values(&ps.configuration.inputs, config),
+        Some(TabContent::Assembly(a)) => noshape_model::assembly::bom::changed_values(&a.configuration.inputs, config),
+        _ => config.clone(),
+    };
     let key = |s: &InstanceSource| match s {
-        InstanceSource::Part { studio, body, config } => Some((*studio, Some(body.clone()), config.clone())),
-        InstanceSource::PartStudio { studio, config } => Some((*studio, None, config.clone())),
+        InstanceSource::Part { studio, body, config } => Some((studio.to_string(), Some(body.clone()), changed(doc, *studio, config))),
+        InstanceSource::PartStudio { studio, config } => Some((studio.to_string(), None, changed(doc, *studio, config))),
+        InstanceSource::Assembly { assembly, config } => Some((assembly.to_string(), None, changed(doc, *assembly, config))),
+        InstanceSource::External { key, body, config } => {
+            let config = crate::derived::ExternalDocs.studio(key).map_or_else(|| config.clone(), |(d, tab)| changed(&d, tab, config));
+            Some((key.clone(), body.clone(), config))
+        }
         _ => None,
     };
     let Some((studio, body, config)) = key(&inst.source) else { return vec![id] };
@@ -974,16 +985,16 @@ mod tests {
     /// same) configuration".
     #[test]
     fn select_instances_with_same_configuration() {
-        let mut a = Assembly::default();
+        let (doc, mut a) = (Document::default(), Assembly::default());
         let studio = TabId(7);
         let big = ConfigValues([("size".to_string(), "Big".to_string())].into_iter().collect());
         let p0 = insert_part(&mut a, studio, "Part Studio 1", Some(part(0, 0.04)), big.clone());
         let p0b = insert_part(&mut a, studio, "Part Studio 1", Some(part(0, 0.04)), big.clone());
         let p1 = insert_part(&mut a, studio, "Part Studio 1", Some(part(1, 0.02)), big.clone());
         let small = insert_part(&mut a, studio, "Part Studio 1", Some(part(0, 0.04)), ConfigValues::default());
-        assert_eq!(same_configuration(&a, p0, false), vec![p0, p0b, p1]);
-        assert_eq!(same_configuration(&a, p0, true), vec![p0, p0b]);
-        assert_eq!(same_configuration(&a, small, true), vec![small]);
+        assert_eq!(same_configuration(&doc, &a, p0, false), vec![p0, p0b, p1]);
+        assert_eq!(same_configuration(&doc, &a, p0, true), vec![p0, p0b]);
+        assert_eq!(same_configuration(&doc, &a, small, true), vec![small]);
     }
 }
 
