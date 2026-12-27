@@ -2051,7 +2051,19 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
                 direct = made_direct;
                 made?
             }
-            None => ball_tools(shape, &chain, &ef, &faces, ([spec.r1, spec.r2], spec.section, at_middle, !ev.bool("allowEdgeOverflow")), scale, None)?,
+            None => {
+                let hold = !ev.bool("allowEdgeOverflow");
+                let loops = CONCAVE_BALLS.get() && spec.r1 == spec.r2 && matches!(spec.section, Section::Circular) && !at_middle && !hold;
+                match loops.then(|| kept_loop_tools(shape, &chain, spec.r1)).flatten() {
+                    Some(kept) => {
+                        if std::env::var_os("NOSHAPE_BLEND_DEBUG").is_some() {
+                            eprintln!("section blend: the overflow check's tools");
+                        }
+                        kept?
+                    }
+                    None => ball_tools(shape, &chain, &ef, &faces, ([spec.r1, spec.r2], spec.section, at_middle, hold), scale, None)?,
+                }
+            }
         };
         conics = contacts;
         // Which of each tool's faces lie on its supports (generated) and which are its blend: the tools in parallel
@@ -3367,6 +3379,15 @@ fn sharp_edges_in_reach(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], fac
     Ok(far)
 }
 
+/// Which of `points` solid `t` holds, inside or within `tol` of its faces, as [`holds_point`] says of one.
+fn holds_points(t: &Shape, points: &[DVec3], tol: f64) -> FResult<Vec<bool>> {
+    let b = t.bounding_box(false)?;
+    let near = |q: &DVec3| q.cmpge(b.min - tol).all() && q.cmple(b.max + tol).all();
+    let asked: Vec<DVec3> = points.iter().copied().filter(near).collect();
+    let mut off = if asked.is_empty() { Vec::new() } else { k::point_distances(&asked, t)? }.into_iter();
+    points.iter().map(|q| Ok(near(q) && (off.next().is_some_and(|d| d <= tol) || t.classify_point(*q, tol)? == k::PointClass::Inside))).collect()
+}
+
 fn holds_point(t: &Shape, q: DVec3, tol: f64) -> bool {
     k::make_vertex(q).and_then(|v| k::distance(&v, t)).is_ok_and(|d| d.distance <= tol)
 }
@@ -3396,14 +3417,17 @@ pub fn foot_overflow_blend(ev: &mut EvalCtx, bi: usize, edges: &[usize], r: f64)
     if far.is_empty() {
         return Ok(false);
     }
-    let (tools, ..) = with_concave_balls(|| with_sides_on_faces(|| ball_tools(shape, &chain, &ef, &faces, ([r; 2], Section::Circular, false, false), scale, None)))?;
+    let made = with_concave_balls(|| with_sides_on_faces(|| ball_tools(shape, &chain, &ef, &faces, ([r; 2], Section::Circular, false, false), scale, None)));
+    let Ok((tools, conics, of)) = made else {
+        keep_loop_tools(shape, &chain, &ef, &faces, r, made);
+        return Ok(false);
+    };
     let near = 1e-3 * r;
-    let boxes = tools.iter().map(|t| t.bounding_box(false)).collect::<Result<Vec<_>, _>>()?;
-    let boxed = |b: &k::BoundingBox, q: DVec3| q.cmpge(b.min - near).all() && q.cmple(b.max + near).all();
     let mut walls = Vec::new();
     let mut over: Vec<(usize, DVec3)> = Vec::new();
     for (f, points) in &far {
-        let inside: Vec<DVec3> = points.iter().copied().filter(|q| tools.iter().zip(&boxes).any(|(t, b)| boxed(b, *q) && holds_point(t, *q, near))).collect();
+        let held = tools.iter().map(|t| holds_points(t, points, near)).collect::<FResult<Vec<_>>>()?;
+        let inside: Vec<DVec3> = points.iter().enumerate().filter(|(i, _)| held.iter().any(|h| h[*i])).map(|(_, q)| *q).collect();
         if inside.is_empty() {
             continue;
         }
@@ -3424,6 +3448,7 @@ pub fn foot_overflow_blend(ev: &mut EvalCtx, bi: usize, edges: &[usize], r: f64)
         });
     }
     if walls.is_empty() {
+        keep_loop_tools(shape, &chain, &ef, &faces, r, Ok((tools, conics, of)));
         return Ok(false);
     }
     let debug = std::env::var_os("NOSHAPE_BLEND_DEBUG").is_some();
@@ -3446,7 +3471,13 @@ pub fn foot_overflow_blend(ev: &mut EvalCtx, bi: usize, edges: &[usize], r: f64)
     let mut trimmed = vec![false; walls.len()];
     for tool in &tools {
         for piece in k::split(std::slice::from_ref(tool), &walls, &k::BooleanOptions::default())?.shape.solids() {
-            let past: Vec<usize> = over.iter().filter(|(w, q)| holds_point(&piece, *q, near) && side(&piece, &walls[*w]) > 0.0).map(|(w, _)| *w).collect();
+            let mut past = Vec::new();
+            for (w, wall) in walls.iter().enumerate() {
+                let points: Vec<DVec3> = over.iter().filter(|(o, _)| *o == w).map(|(_, q)| *q).collect();
+                if side(&piece, wall) > 0.0 && holds_points(&piece, &points, near)?.contains(&true) {
+                    past.push(w);
+                }
+            }
             let hangs = !past.is_empty();
             past.iter().for_each(|&w| trimmed[w] = true);
             let volume = piece.volume()?.abs();
@@ -4142,6 +4173,33 @@ thread_local! {
     static CONCAVE_MISSED: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
     /// Concave balls' sections with their sides on free-form faces, not a little into them ([`with_sides_on_faces`]).
     static SIDES_ON_FACES: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+    static LOOP_TOOLS: std::cell::RefCell<Option<LoopTools>> = const { std::cell::RefCell::new(None) };
+}
+
+/// The ball tools (or why there are none) [`foot_overflow_blend`] made of closed concave loops it then left alone, for the
+/// section route: c2-valve-config's 3 mm round, refused by both, took 1.6 s for the 0.9 of one.
+struct LoopTools {
+    shape: Shape,
+    chain: Vec<(usize, bool)>,
+    r: f64,
+    made: FResult<BallSet>,
+}
+
+/// Keeps the tools unless their sides lie on a free-form face ([`with_sides_on_faces`]), where the section route's don't.
+fn keep_loop_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shape], r: f64, made: FResult<BallSet>) {
+    let free_form = |f: &u32| matches!(faces[*f as usize].face_surface(), Ok(k::Surface::BSpline { .. }) | Err(_));
+    if !chain.iter().any(|c| ef[c.index].iter().any(free_form)) {
+        LOOP_TOOLS.set(Some(LoopTools { shape: shape.clone(), chain: chain.iter().map(|c| (c.index, c.forward)).collect(), r, made }));
+    }
+}
+
+fn kept_loop_tools(shape: &Shape, chain: &[ChainEdge], r: f64) -> Option<FResult<BallSet>> {
+    let same = |t: &LoopTools| t.r == r && t.shape.is_same(shape) && t.chain.iter().copied().eq(chain.iter().map(|c| (c.index, c.forward)));
+    LOOP_TOOLS.take().filter(same).map(|t| t.made)
+}
+
+pub fn forget_loop_tools() {
+    LOOP_TOOLS.set(None);
 }
 
 /// The planes a concave edge's free end runs into (a point on each, its outward normal): none where its faces meet a
@@ -11114,7 +11172,7 @@ fn canal_corner(shape: &Shape, names: &[Name], r: f64, scale: f64) -> FResult<Op
 
 #[cfg(test)]
 mod tests {
-    use super::{NamedShape, changed_faces, only_near_faces_gone, within_tools, ChainEdge, Section, Support, ball_edge, ball_section, ball_tools, chain, chain_ordered, grid_key, into_face, own_sections, plane_cylinder_contacts, rolling_ball, settle, tangency_ball, with_concave_balls};
+    use super::{NamedShape, changed_faces, only_near_faces_gone, within_tools, ChainEdge, Section, Support, ball_edge, ball_section, ball_tools, chain, chain_ordered, grid_key, holds_point, holds_points, into_face, keep_loop_tools, kept_loop_tools, own_sections, plane_cylinder_contacts, rolling_ball, settle, tangency_ball, with_concave_balls};
     use glam::DVec3;
     use noshape_kernel::{self as k, Shape, ShapeType};
 
@@ -11204,6 +11262,29 @@ mod tests {
         let area: f64 = (0..n).map(|i| 3.0 + (i as f64 + 0.5) / n as f64).map(|x| 3.5 - (1.5f64.powi(2) - (x - 4.5).powi(2)).sqrt() - 2.0).sum::<f64>() / n as f64;
         let v = tools[0].volume().unwrap();
         assert!((v - area * 10.0).abs() < 1e-4, "{v} vs {}", area * 10.0);
+    }
+
+    #[test]
+    fn a_solid_holds_the_same_points_asked_together_as_one_by_one() {
+        let solid = k::make_box(&k::Plane::xy(), 10.0, 10.0, 10.0).unwrap();
+        let points: Vec<DVec3> = [-2.0, -1e-4, 0.0, 5.0, 10.0, 10.0005, 11.0].iter().flat_map(|&x| [-2.0, 0.0, 5.0].map(|y| DVec3::new(x, y, 4.0))).collect();
+        let held = holds_points(&solid, &points, 1e-3).unwrap();
+        assert_eq!(held, points.iter().map(|q| holds_point(&solid, *q, 1e-3)).collect::<Vec<_>>());
+        assert_eq!(held.iter().filter(|h| **h).count(), 10);
+    }
+
+    /// The overflow check's tools go to the section route once, for the same edges and radius only.
+    #[test]
+    fn a_loops_tools_are_handed_on_once() {
+        let body = k::make_box(&k::Plane::xy(), 10.0, 20.0, 5.0).unwrap();
+        let chain = chain_ordered(&body, &[0], true).unwrap();
+        let (ef, faces) = (body.edge_faces().unwrap(), body.faces());
+        let keep = || keep_loop_tools(&body, &chain, &ef, &faces, 1.0, Ok((vec![body.clone()], Vec::new(), Vec::new())));
+        keep();
+        assert!(kept_loop_tools(&body, &chain, 2.0).is_none() && kept_loop_tools(&body, &chain, 1.0).is_none());
+        keep();
+        assert!(kept_loop_tools(&body, &chain, 1.0).is_some_and(|t| t.is_ok_and(|(t, ..)| t.len() == 1)));
+        assert!(kept_loop_tools(&body, &chain, 1.0).is_none());
     }
 
     /// The three edges of a box's corner rounded 5 (c2-curve-pattern-composite's Fillet 2, live's): each round ends on
