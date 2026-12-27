@@ -1,17 +1,20 @@
-# design: current state (2026-12-27 18:27 UTC)
+# design: current state (2026-12-27 19:16 UTC)
 
 Rewritten 12-27; the history is in git (this file at `8d0499ae99`). Briefs: `/root/lead-scratch/design/prompt-common.txt`, `prompt-design.txt`; the plan is docs/DESIGN.md.
 I own `crates/theme`, `crates/ui`, `crates/gallery`, the guard, app-core's widgets, the screens' migration. look owns icons, view cube, the 3D view's look, empty pages, `preferences-ui` (I have it for the typed-in values), `ui/src/page.rs`, analysis panels, section, Isolate, title bar.
 
-## 12-27 19:20 (read first; wins over everything below)
-- `803175ca` is on main as `ce35d0f62e`. design-next goes into the release AFTER 05:00 (lead): its Classic comparison hasn't run (ticket 2810730, the lead put it forward: leave it; on a Mac if that's possible).
-- design-next's tip is `2fa36a1333` (local, synced to spark, ymini, ymini2). New: `51d07d3b5c` the ruler test leaves tooltips out of "fields not 4 px under their names" and names the box that is off (look's report: circularPattern, hole, sheetMetalStart. A guess until the test has run: the code sets 4 everywhere and only features swept with the pointer were red. If it's red again, the message says which box: fix the screen). `2fa36a1333` `pane_fold` (MBD status, Inspection table), Material's library list, Where used in one column.
-- The material library page and the rest of "Still to fix from nv1" were already in `0dcc57b07f`: they need the compile, the tests and new pictures.
-- Not compiled since `d83130752a`; clippy and theme/ui/box tests not run. App build on spark (unit design-nxagain, `nxapp.log`) waits since 18:09; ymini2's ticket (design-ty6-mac2) waits; ymini's (design-ty6-mac) is set aside.
-- Good from the lead: drawing, table, custom-feature, system-check; part-menu, insert-view, linked-part-menu, datum went to the user. Next batch: drawing-view-menu and document-notes retaken with the new app, and the next good ones.
-- nv2 all judged. Candidates once retaken: ver-merge-drawing-info/04, rel-obsolete/16, rel-rc-attention/04, fs-search-pane/03, analysis-curvature-color-map/03; retake also drw-mbd-status-panel/02, material-library-dropdown/04, part-menu-where-used/02.
-- nv3: sheets are made, not looked at: `/root/design-scratch/pk/t1.png` to `t7.png` (4 scenes each, light and dark).
-- After the tests: send look the final sha (it rebases look-last on it).
+## 12-27 19:16 (read first; wins over everything below)
+- `803175ca` is on main as `ce35d0f62e`. design-next goes into the release AFTER 05:00 (lead). Its Classic comparison hasn't run (unit design-cnrun, spark ticket 2810730: leave it where it is; on a Mac if that's possible, one ticket on each at most).
+- design-next's tip is `07ae8ad8d8` (local; synced to spark, ymini, ymini2). NOTHING after `d83130752a` is compiled; clippy, theme/ui/box tests not run; syntax and guard are green. Waiting: app build on spark (design-nxagain, `nxapp.log`, about 20:30 after bool's and skasm's), box tests on ymini2 (design-ty6-mac2) and ymini (design-ty6-mac, set aside). First compile errors to expect: `kit_field(field: Input)` in ui/src/form.rs and its `.map(...)` calls, repair_mode.rs.
+- New since `2fa36a1333`:
+  - Repair panel: in New its ground covered its own 3D view (painted under the window), so it was empty. Now one card with title and "Viewing V1", the 3D view under it without a ground (app-core/repair_mode.rs). Look at ver-repair-sync/04.
+  - Dynamic suppression (both studios): field with its box, dialog as wide as a feature's (`feature_room`), the title whole. Graphics preferences: sliders end where the settings do (`knob_between`), "Reset to default" readable. Isolate in Part Studio 8 px beside the list (look has a note). Print setup's buttons 13 px. Edit FeatureScript IDs: tables as wide as their lines.
+  - Sheet properties' link is a button like Format's; Adjust linestyle's colour fills its 32 px.
+  - `noshape_ui::kit_field` / `kit_number`: 28 typed fields in the drawing dialogs were 18 to 21 px high beside 32 px dropdowns; now one height and one text column. Look at Break view, Section view (depth, offset), Edit section, Colour, Weld, Surface finish, Insert view's threshold, Title block, Rename: rows may have grown, RGB fields are narrow (40).
+- Ruler test `51d07d3b5c` (tooltips left out of "fields not 4 px under their names") is a guess until part-studio-ui's box test has run; if it's red again the message names the box: fix the screen, never the rule.
+- Pictures: nv3 is all judged (its faults are the fixes above). nx15 is all judged. Put into `/root/lead-scratch/design/next-13/` as a batch of eleven, checked, light and dark, app of `d83130752a`; the lead has NOT been told yet: hole, assembly-pattern, export, extrude, section-view, constraint-manager, variable-studio, select-other, drawing-properties, exploded-views, part-studio (new).
+- Still to retake with the new app, first drawing-view-menu (drw-aligned-section-edit/08, badge) and document-notes (docs-notes-panel/02, icon line), then: chk21-isolate/04, camera-menu-graphics-preferences/02, config-input-menu-edit-ids/04, asm-menu-edit-dynamic-suppression/03, drw-break-edit/08, doc-menu-print/02, ver-repair-sync/04, drw-section-edit/07, drw-sheet-properties/04, t-linestyle/04, drw-mbd-status-panel/02, material-library-dropdown/04, part-menu-where-used/02, ver-merge-drawing-info/04, rel-obsolete/16, rel-rc-attention/04, fs-search-pane/03, analysis-curvature-color-map/03, asm-named-position-add/02.
+- Next: read `nxapp.log` and the ty6 logs, fix errors, sync; take the pictures above in the background (`nx6.sh`); tests; send look the final sha (it rebases look-last on it); then the other tables of `8e8b92b39e` and the kit's fields in assembly/part-studio rows (renaming in a row was left alone).
 
 ## 12-27 18:27 (read first; wins over everything below)
 Tip `f4ead53ddf` (local; spark, ymini, ymini2 synced). Syntax, guard, dups green; nothing after `d83130752a` is compiled yet (spark's app build waits in line).
@@ -245,6 +248,3 @@ faint text on the four surfaces, button text in three states, danger text on its
 - `[icon]` has primary, secondary, accent, success, warning, danger, axis-x, axis-y, axis-z.
 - `[bridge]` holds today's 58 `theme::p()` roles and `[bridge-hex]` the typed-in colours by their Classic light value. Both go at
   the switch-over.
-- Classic light and dark are exempt from the contrast rule only for the pairs listed in the test.
-- `NOSHAPE_THEME=light|dark` (on agent/design-ui) shows the new look; without it the app is Classic.
-- `[button]`, `[tool]`, `[row]`, `[keys]`, `[tooltip]` (on agent/design-ui) hold what Classic and the new look draw differently.
