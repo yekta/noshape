@@ -3581,3 +3581,18 @@ fn a_smooth_wall_goes_on_past_curved_and_adjoining_openings() {
     // (The same between the two profiles, cut at x = 14 mm.)
     assert!((mm3(&slice) - 10747.12).abs() < 0.5, "{}", mm3(&slice));
 }
+
+/// SHELL-OUTWARD-CONE-STEP: a ring whose bore narrows by a small cone, opened at that cone, 1 and 2 mm outward: the
+/// lower bore's wall runs on up to the cone and stops there, on the part and on its mirror image (there the wall once
+/// closed the opening). The volumes are worked out by hand.
+#[test]
+fn a_ring_opened_at_its_bores_step_stays_open() {
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/shell");
+    for name in ["cone-ring-m", "cone-ring-p"] {
+        let part = read_brep(&dir.join(format!("{name}.brep"))).unwrap();
+        for (t, want) in [(1e-3, 1580.3343), (2e-3, 3826.0140)] {
+            let r = shell_solid(&part, &part.faces()[6..=6], t, ShellSide::Outside, ShellMethod::Auto).unwrap().shape;
+            assert!(r.is_valid() && (vol(&r) * 1e9 - want).abs() < 0.01, "{name} {t}: {} not {want} mm³", vol(&r) * 1e9);
+        }
+    }
+}
