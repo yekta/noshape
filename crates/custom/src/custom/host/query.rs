@@ -1573,7 +1573,7 @@ impl QueryCx<'_> {
         let e = self.from_ref(r).into_iter().next()?;
         let Some(Ent::Body(b)) = self.owner(&e) else { return None };
         let body = &self.st.ctx.bodies[b];
-        if body.kind != BodyKind::Surface {
+        if !matches!(body.kind, BodyKind::Solid | BodyKind::Surface) {
             return None;
         }
         Some((body.id.clone(), self.snapshot(&e)?))

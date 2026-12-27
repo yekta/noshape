@@ -4884,6 +4884,25 @@ export const splitPicked = defineFeature(function(context is Context, id is Id, 
     });
 "#;
 
+/// Live (live2 12-27, two runs): both pieces opSplitPart leaves carry the body's attributes, and both halves of a face
+/// and of an edge it cuts carry theirs.
+#[test]
+fn both_pieces_of_a_split_carry_its_attributes() {
+    let out = split_cube("8", "25", r#"
+        const side = qContainsPoint(qCreatedBy(id + "b", EntityType.FACE), v(10, 0, 2));
+        const upright = qContainsPoint(qCreatedBy(id + "b", EntityType.EDGE), v(0, 0, 2));
+        setAttribute(context, { "entities" : b, "name" : "k", "attribute" : "grey" });
+        setAttribute(context, { "entities" : side, "name" : "f", "attribute" : "front" });
+        setAttribute(context, { "entities" : upright, "name" : "e", "attribute" : "corner" });
+        opSplitPart(context, id + "s", { "targets" : qHasAttributeWithValue("k", "grey"), "tool" : w, "keepTools" : true });
+        for (var part in evaluateQuery(context, qAllNonMeshSolidBodies()))
+            println(getAttribute(context, { "entity" : part, "name" : "k" }));
+        println(nb(context, qHasAttributeWithValue("k", "grey")) ~ " " ~ nb(context, qHasAttributeWithValue("f", "front")) ~ " " ~ nb(context, qHasAttributeWithValue("e", "corner")));
+        for (var half in evaluateQuery(context, qHasAttribute("f")))
+            println(getAttribute(context, { "entity" : half, "name" : "f" }));"#);
+    assert_eq!(out, "grey\ngrey\n2 2 2\nfront\nfront");
+}
+
 const SPLIT_DRAFT: &str = r#"
 annotation { "Feature Type Name" : "Rounded block" }
 export const roundedBlock = defineFeature(function(context is Context, id is Id, definition is map)

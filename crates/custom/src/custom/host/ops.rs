@@ -887,10 +887,7 @@ fn split_off_pieces(st: &mut super::CtxState, targets: &[BodyId], id: &super::Fs
     }
     let mut all: Vec<BodyId> = targets.to_vec();
     for (piece, from) in found {
-        let copies: Vec<Value> = st.attributes_of(&Reference::Body(from.clone())).into_iter().cloned().collect();
-        for v in copies {
-            st.push_attribute(Reference::Body(piece.clone()), v);
-        }
+        copy_attributes(st, &from, &piece);
         if st.hidden.contains(&from) {
             st.hidden.insert(piece.clone());
         }
@@ -898,6 +895,14 @@ fn split_off_pieces(st: &mut super::CtxState, targets: &[BodyId], id: &super::Fs
         all.push(piece);
     }
     st.splits.insert(id.clone(), (all, None));
+}
+
+/// A piece cut off a body carries the body's attributes too.
+fn copy_attributes(st: &mut super::CtxState, from: &BodyId, piece: &BodyId) {
+    let copies: Vec<Value> = st.attributes_of(&Reference::Body(from.clone())).into_iter().cloned().collect();
+    for v in copies {
+        st.push_attribute(Reference::Body(piece.clone()), v);
+    }
 }
 
 /// Each edge's middle.
@@ -2101,6 +2106,7 @@ fn op_split_part(i: &mut Interp, a: Vec<Value>) -> R<Value> {
         let centre = st.ctx.bodies.iter().find(|b| &b.id == piece).and_then(|b| b.shape.bounding_box(false).ok()).map(|b| b.center());
         if let Some((from, _)) = centre.and_then(|c| centres.iter().find(|(_, x)| x.distance(c) < 1e-9)) {
             st.split_from.insert(piece.clone(), from.clone());
+            copy_attributes(&mut st, from, piece);
         }
     }
     for body in &cut {
@@ -2276,10 +2282,7 @@ fn op_delete_face(i: &mut Interp, a: Vec<Value>) -> R<Value> {
     let (marker, feature) = (super::marker_of(&id), st.feature);
     for (piece, from) in split {
         let piece = super::wrap_body_id(&piece, marker, st.op_bits(marker), feature);
-        let copies: Vec<Value> = st.attributes_of(&Reference::Body(from.clone())).into_iter().cloned().collect();
-        for v in copies {
-            st.push_attribute(Reference::Body(piece.clone()), v);
-        }
+        copy_attributes(&mut st, &from, &piece);
         if st.hidden.contains(&from) {
             st.hidden.insert(piece);
         }
