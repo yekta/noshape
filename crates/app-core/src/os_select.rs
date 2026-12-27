@@ -18,7 +18,7 @@
 use crate::theme::p;
 use gpui_kit::component::ActiveTheme as _;
 use gpui_kit::component::input::{Input, InputEvent, InputState};
-use gpui_kit::component::{h_flex, v_flex};
+use gpui_kit::component::{h_flex, scroll::ScrollableElement as _, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 use std::cell::Cell;
@@ -393,7 +393,7 @@ impl OsSelect {
                             .children(rows)
                             .child(div().w_0().h(px(look.bottom)).flex_none()),
                     )
-                    .when(overflow, |d| d.child(gpui_kit::component::menu::native_scrollbar(&self.scroll, cx)))
+                    .map(|d| if noshape_ui::floating() { d.vertical_scrollbar(&self.scroll) } else { d.when(overflow, |d| d.child(gpui_kit::component::menu::native_scrollbar(&self.scroll, cx))) })
                     .on_drag_move(cx.listener(|this, e: &DragMoveEvent<gpui_kit::component::menu::NativeThumbDrag>, window, cx| {
                         gpui_kit::component::menu::native_scrollbar_drag(&this.scroll, e.event.position.y);
                         window.refresh();
