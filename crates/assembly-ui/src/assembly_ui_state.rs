@@ -55,8 +55,9 @@ impl AssemblyView {
             }
             if let Some(c) = handle.strip_prefix("ring-") {
                 let k = k(c)?;
-                // (Its centre, on the bar across it: live's runner right-clicks there, 91 px up the axis, asm-triad-rotate-90.)
-                return Ok(f.origin + axes[k] * (size * 0.94));
+                // (Where live's runner takes it, 105 px along the axis, 91 px on screen for z in an iso view:
+                // asm-triad-rotate-90, hm1224-asm-triaddrag. A drag's angle depends on that distance.)
+                return Ok(f.origin + axes[k] * (size * 1.054));
             }
             Ok(f.origin + axes[k(handle)?] * (size * 0.4))
         };

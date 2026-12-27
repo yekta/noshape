@@ -1387,6 +1387,10 @@ pub fn start(window: &mut Window, cx: &mut Context<Workspace>) {
                         (Some(d), Ok(a)) => Ok(*a + d),
                         _ => cx.update(|_, cx| locate(&to, &ps, &asm, &drw, cx)).unwrap_or_else(|e| Err(e.to_string())),
                     };
+                    // (A browser gives a page whole pixels, rounded down: 1.6 px of travel is a degree on a triad's ring, and
+                    // the angle snaps, hm1224-asm-triaddrag s72.)
+                    let whole = |p: Point<Pixels>| if target.get("triad").is_some() { p.map(|v| v.floor()) } else { p };
+                    let (from, to) = (from.map(whole), to.map(whole));
                     let then = step["then_click"].get("on").map(|on| cx.update(|_, cx| locate(on, &ps, &asm, &drw, cx)).unwrap_or_else(|e| Err(e.to_string()))).transpose();
                     match (from, to, then) {
                         (Ok(a), Ok(b), Ok(c)) if step["burst"].as_bool() == Some(true) => {
