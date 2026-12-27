@@ -6392,6 +6392,59 @@ fn a_foots_round_past_a_plates_edge_is_trimmed_by_its_side() {
     }
 }
 
+/// A lofted body cut level at z 17.4 and a lofted post out of its side, whose foot comes to 1.5 mm from the cut's sharp
+/// edge (live overedge-1227, the free-form part): with Allow edge overflow the cut's plane, carried on, trims the round;
+/// without it the plane stays and the round rolls over its edge. (FILLET-R3-REFUSED-SINCE-113.)
+#[test]
+fn a_lofted_posts_round_past_a_sharp_edge_is_trimmed_by_the_face_there() {
+    use noshape_kernel as k;
+    // A closed outline |x/a|^n + |y/b|^n = 1 from angle `from` on.
+    let outline = |a: f64, b: f64, n: f64, count: usize, from: f64| -> Vec<DVec2> {
+        let on = |v: f64, r: f64| r * v.abs().powf(2.0 / n).copysign(v);
+        (0..count).map(|i| from + 2.0 * PI * i as f64 / count as f64).map(|t| DVec2::new(on(t.cos(), a), on(t.sin(), b))).collect()
+    };
+    let loft = |rings: Vec<Vec<DVec3>>| {
+        let starts: Vec<DVec3> = rings.iter().map(|r| r[0]).collect();
+        let wires: Vec<k::Shape> = rings.iter().map(|r| k::make_wire(&[k::make_interpolated_spline(r, &[], true).unwrap()]).unwrap()).collect();
+        k::loft_tool(&wires, false, &starts, true).unwrap().shape
+    };
+    let body = loft([(-30.0, 34.0, 26.0), (-10.0, 40.0, 30.0), (12.0, 38.0, 31.0), (32.0, 30.0, 24.0)].iter().map(|&(z, a, b)| outline(a, b, 2.4, 16, PI).iter().map(|p| p.extend(z) * 1e-3).collect()).collect());
+    let above = k::make_box_corners(DVec3::new(-80.0, -80.0, 17.4) * 1e-3, DVec3::new(80.0, 80.0, 77.4) * 1e-3).unwrap();
+    let body = k::cut(&body, &above).unwrap().shape;
+    let post = loft([(20.0, 14.4, 12.6), (38.0, 15.3, 13.05), (50.0, 17.1, 14.4), (60.0, 18.0, 14.4)].iter().map(|&(x, a, b)| outline(a, b, 20.0, 80, 0.0).iter().map(|p| DVec3::new(x, p.x + 2.0, p.y + 2.0 + 0.12 * (x - 20.0)) * 1e-3).collect()).collect());
+    let part = k::fuse(&body, &post).unwrap().shape;
+    assert!(part.is_valid() && part.faces().len() == 5, "{}", part.faces().len());
+    let v0 = part.volume().unwrap();
+    let brep = String::from_utf8(part.to_brep_bytes().unwrap()).unwrap();
+    // (Live's gains and the cut's area, 3606.42 mm² before.)
+    for (radius, overflow, gain, top) in [("3 mm", true, 98.954, 3639.2534), ("2 mm", true, 49.448, 3617.7402), ("3 mm", false, 86.304, 3606.4196)] {
+        let brep = brep.clone();
+        let mut s = Studio::new();
+        s.add("importForeign", move |p| p.set("blobData", ParamValue::Text(brep)));
+        let r = s.ok();
+        let b = &r.context.bodies[0];
+        // The post's foot: neither on the post's end nor on the body's.
+        let at_an_end = |e: &k::Shape| e.bounding_box(true).is_ok_and(|x| x.min.x > mm(59.0) || x.max.z < mm(-29.0) || x.min.z > mm(17.3));
+        let (edges, ef) = (b.shape.edges(), b.shape.edge_faces().unwrap());
+        let picks: Vec<Reference> = (0..edges.len()).filter(|&i| !at_an_end(&edges[i]) && ef[i].len() == 2).map(|i| Reference::Edge((*b.edges[i]).clone())).collect();
+        assert_eq!(picks.len(), 1);
+        s.add("fillet", move |p| {
+            p.set("entities", ParamValue::Query(picks));
+            p.set("radius", expr(radius));
+            p.set("allowEdgeOverflow", ParamValue::Bool(overflow));
+        });
+        let r = s.ok();
+        let shape = &r.context.bodies[0].shape;
+        assert!(shape.is_valid() && shape.open_edges().unwrap() == 0);
+        let gained = (shape.volume().unwrap() - v0) * 1e9;
+        assert!((gained - gain).abs() < 0.01 * gain, "{radius}, overflow {overflow}: {gained} mm3, live {gain}");
+        let flat = |f: &k::Shape| f.bounding_box(true).is_ok_and(|x| x.min.z > mm(17.399));
+        let areas: Vec<f64> = shape.faces().iter().filter(|f| flat(f)).map(|f| f.area().unwrap() * 1e6).collect();
+        assert!(areas.len() == 1 && (areas[0] - top).abs() < 1.0, "{radius}, overflow {overflow}: {areas:?}, live {top}");
+        assert_eq!(shape.faces().len(), if overflow { 6 } else { 7 });
+    }
+}
+
 /// A lofted post out of a lofted body's side, its flank nearly level with the body's (149 to 172 degrees along it) and its corners tight:
 /// one closed edge between two free-form faces, R3 round it (FILLET-R3-REFUSED-SINCE-113). The round's tool only touches
 /// both faces, so its fuse wove in and out of them and the fillet was refused.
