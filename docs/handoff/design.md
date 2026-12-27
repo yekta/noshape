@@ -1,6 +1,20 @@
-# design: current state (2026-12-27 19:45 UTC)
+# design: current state (2026-12-27 20:09 UTC)
 
-## 12-27 19:45 (read first; the section below still holds except for the tip and "not compiled")
+## 12-27 20:09 (read first)
+- Branch `agent/design-typed`, worktree design-next, tip `79a03d61fc`, on main's 9dbeab79b9 (look's 5baae8555f is in). Synced to spark, ymini, ymini2. Syntax and the guard are green; **not compiled since f9981b51a7**.
+- Spark's build is still process 1390410 (waiting behind two others). It builds the synced source, so the newest tip: nothing to replace.
+- The lead's nine points: 1, 2, 3, 4, 7, 8, 9 in code; 5 needs no change (live marks the picked plane bold); 6 open until the Classic comparison has run. No pictures yet.
+- RELEASE-NAME-BORDER-CLASSIC (qa): fixed in 40661ad238 with a test (`border_field`, #cccccc). `colpair.py v0.4.118` compares each typed-in colour replaced since 0.4.118 with its role's Classic value: no other one differs (only where a commit replaced as many lines as it removed; constants aren't covered). Tick the ticket when landed.
+- Photographed with the old app (ringnx of 18:01) nine screens without a scene (`own2/`, on spark in sv200; pictures in `nx16/`). Fixed from them: the two Reference managers draw the same lines, Model definitions' line ends 12 px short of its card, the agents dialog's text stands 16 px in. Graphics preferences ends above the tab bar in a small window (`page_dialog_height`).
+  Not looked at yet: nx16 fs-docs, help, notices, shortcuts, and the upper halves of agent-setup and about.
+- Running units: design-nxagain (spark app), design-ty6-mac2 (ymini2, box tests, second half), design-ty6-mac (ymini, first half), design-cnrun (Classic comparison on spark). None has results. Its base app `ringmain` (06a6b5d602) already has qa's border fault, so faults that were on main before are only seen by qa's release comparison.
+
+### Next
+1. Read the box tests and the app build, fix what's red (never widen a rule), sync.
+2. Pictures with the new app (`nx6.sh <new folder> '<scenes>'`): drw-aligned-section-edit/08 (badge), docs-notes-panel/02 (icon line), r-export/02; then the nine points: drawing-properties, exploded-views, r-cons/10, section-view, version-properties, feature-studio, release-required-fields; then own2-refs, own2-drawing-refs, own2-inspection, own2-agent-setup again. Crop once, gaps by script, to next-13 with `give.py`.
+3. Clippy, ops tests, Classic comparison, then queue for the release after 05:00 (`chkland.sh`, path fixed). Tell look the final sha.
+
+## 12-27 19:45 (older)
 - **Tip 1ba2163931** of `agent/design-typed` (design-next), rebased on 9dbeab79b9, synced to spark, ymini, ymini2. look has the older sha
   82e1f2287b; tell it the final one.
 - **Compile**: ui, theme, app-core, assembly-ui, drawing-ui, variable-studio-ui and render build on ymini2 at f9981b51a7 (two missing imports fixed);
@@ -14,7 +28,7 @@
 - **The lead's nine points**: 1, 2, 3, 4, 7, 8, 9 done in code; 5 no change (live sets the active plane bold); 6 (Classic the same) not proven, the comparison
   (cnrun) hasn't run. No pictures of any of them yet.
 
-## 12-27 19:35 (read first; replaces the 19:26 section)
+## 12-27 19:35 (older)
 - **design-next is rebased**: `agent/design-typed` in `/root/projects/noshape-wt/design-next`, tip **82e1f2287b** on 9dbeab79b9 (look's
   5baae8555f in it): the 30 commits squashed into one (b50e90dc24; the old ones under tag `design-next-30`) and two for the lead's review.
   Synced to spark, ymini, ymini2. Guard, theme tests, dups and roleck green. **Not compiled yet**: nothing after d83130752a has been through a build.
@@ -29,26 +43,6 @@
   drawing-view-menu (drw-aligned-section-edit/08), document-notes (docs-notes-panel/02), export (r-export/02), then drawing-properties, exploded-views,
   constraint-manager with the tooltip, version-properties, feature-studio, release-required-fields again; 3) ty6-mac/ty6-mac2 logs, cnrun.log;
   4) queue after the 05:00 cut when all is green. look's look-last goes on top of this tip.
-
-## 12-27 19:25 (older)
-- design-next's tip is `da112c6c23` (local; synced to spark, ymini, ymini2). Still NOTHING after `d83130752a` compiled or tested; syntax and guard green. The four waiting units are the same as under 19:16 (app build, two Mac test tickets, Classic comparison): don't start them again.
-- New since `07ae8ad8d8`, all found in pictures at 200 %: `pane_picks` at least 32 high (pick boxes in the drawing dialogs were 28); Create Drawing: both tab bars 32 high, rows' fills in line with the tabs and Cancel, texts 12 inside; Release dialog's draft menu has the common arrow (`os_ui::arrow_button`); Import panel's document name and Module outline's texts at 12 (`beside_search`); the release workflow's state names at 12 px; Export and Export as DXF/DWG: every field 4 px under its name (`under_label`), last ticks without extra room.
-- next-13, seen at 200 % in light and dark, the lead has them by my report of 19:25: hole, assembly-pattern, extrude, section-view, constraint-manager, variable-studio, select-other, drawing-properties, exploded-views, part-studio, release-required-fields, version-properties, assembly-filter, drawing-styles, finish-sheet-metal, feature-studio. `export` was taken out again (fault above).
-- Retake with the new app, besides the list under 19:16: r-export/02 (export), face-rclick-export-dxf/03, drw-create-drawing-custom-template/02 and /04, rel-drafts-panel/14, rel-revtable-template/03, fs-import-panel/02, fs-module-outline-search/02, drw-hole-table-cell-panel/04; and look at rows that hold a pick box (Section, Edit section, Aux, Crop, Detail, Aligned, Painter): they may have grown.
-- To look (in the note): Measure's bar text 2 px from its edge; Documents' versions panel: column names 12 px off, line to the card's edges.
-
-## 12-27 19:16 (older)
-- `803175ca` is on main as `ce35d0f62e`. design-next goes into the release AFTER 05:00 (lead). Its Classic comparison hasn't run (unit design-cnrun, spark ticket 2810730: leave it where it is; on a Mac if that's possible, one ticket on each at most).
-- design-next's tip is `07ae8ad8d8` (local; synced to spark, ymini, ymini2). NOTHING after `d83130752a` is compiled; clippy, theme/ui/box tests not run; syntax and guard are green. Waiting: app build on spark (design-nxagain, `nxapp.log`, about 20:30 after bool's and skasm's), box tests on ymini2 (design-ty6-mac2) and ymini (design-ty6-mac, set aside). First compile errors to expect: `kit_field(field: Input)` in ui/src/form.rs and its `.map(...)` calls, repair_mode.rs.
-- New since `2fa36a1333`:
-  - Repair panel: in New its ground covered its own 3D view (painted under the window), so it was empty. Now one card with title and "Viewing V1", the 3D view under it without a ground (app-core/repair_mode.rs). Look at ver-repair-sync/04.
-  - Dynamic suppression (both studios): field with its box, dialog as wide as a feature's (`feature_room`), the title whole. Graphics preferences: sliders end where the settings do (`knob_between`), "Reset to default" readable. Isolate in Part Studio 8 px beside the list (look has a note). Print setup's buttons 13 px. Edit FeatureScript IDs: tables as wide as their lines.
-  - Sheet properties' link is a button like Format's; Adjust linestyle's colour fills its 32 px.
-  - `noshape_ui::kit_field` / `kit_number`: 28 typed fields in the drawing dialogs were 18 to 21 px high beside 32 px dropdowns; now one height and one text column. Look at Break view, Section view (depth, offset), Edit section, Colour, Weld, Surface finish, Insert view's threshold, Title block, Rename: rows may have grown, RGB fields are narrow (40).
-- Ruler test `51d07d3b5c` (tooltips left out of "fields not 4 px under their names") is a guess until part-studio-ui's box test has run; if it's red again the message names the box: fix the screen, never the rule.
-- Pictures: nv3 is all judged (its faults are the fixes above). nx15 is all judged. Put into `/root/lead-scratch/design/next-13/` as a batch of eleven, checked, light and dark, app of `d83130752a`; the lead has NOT been told yet: hole, assembly-pattern, export, extrude, section-view, constraint-manager, variable-studio, select-other, drawing-properties, exploded-views, part-studio (new).
-- Still to retake with the new app, first drawing-view-menu (drw-aligned-section-edit/08, badge) and document-notes (docs-notes-panel/02, icon line), then: chk21-isolate/04, camera-menu-graphics-preferences/02, config-input-menu-edit-ids/04, asm-menu-edit-dynamic-suppression/03, drw-break-edit/08, doc-menu-print/02, ver-repair-sync/04, drw-section-edit/07, drw-sheet-properties/04, t-linestyle/04, drw-mbd-status-panel/02, material-library-dropdown/04, part-menu-where-used/02, ver-merge-drawing-info/04, rel-obsolete/16, rel-rc-attention/04, fs-search-pane/03, analysis-curvature-color-map/03, asm-named-position-add/02.
-- Next: read `nxapp.log` and the ty6 logs, fix errors, sync; take the pictures above in the background (`nx6.sh`); tests; send look the final sha (it rebases look-last on it); then the other tables of `8e8b92b39e` and the kit's fields in assembly/part-studio rows (renaming in a row was left alone).
 
 ## 12-27 18:27 (older)
 Tip `f4ead53ddf` (local; spark, ymini, ymini2 synced). Syntax, guard, dups green; nothing after `d83130752a` is compiled yet (spark's app build waits in line).
@@ -81,70 +75,6 @@ Tip `f4ead53ddf` (local; spark, ymini, ymini2 synced). Syntax, guard, dups green
   every step's window pixel by pixel. What differs is played again: `cmpn.sh <k> <name> <scenes>`; what then still differs is a fault.
 - To check in the pictures: Release dialog (Reject's line to its arrow, menu texts, picked rows, chips, bands), Scale's arrow in Sheet properties (2 px
   left of the others), Adjust linestyle's gaps and its Dashes text.
-
-## Screens nobody has seen in the new look yet, light and dark (scenes in tests/ui-parity, played by `un-host.sh`)
-| Area | Screen | Scenes |
-|---|---|---|
-| Release | Release dialog, its menus and warnings | rel-rc-dialog, rel-rc-attention, rel-rc-filter, rel-rc-generate-pn |
-| Release | Obsoletion, drafts, revision history, workflow | rel-obsolete, rel-drafts-panel, rel-revision-history, rel-workflow-diagrams |
-| Release | Revision table template | rel-revtable-template |
-| History | Merge dialog, both sides edited | ver-merge-both-edited-dialog, ver-merge-drawing-info |
-| History | Version properties | ver-create-version-edit-props |
-| History | Workspace protection | ver-workspace-protection, ver-protected-tab-menu |
-| History | Repair mode | ver-repair-sync |
-| History | Linked document, other version or workspace | ver-linked-change-to-version, ver-other-workspace-click |
-| Documents | About, System check | doc-help-menu-about, doc-help-menu-system-check |
-| Documents | Move to document, Print | doc-tab-menu-move-to-document, doc-menu-print |
-| Documents | Material library tab | doc-plus-create-material-library, material-library-dropdown |
-| Documents | Versions panel, notes panel | docs-versions-panel, docs-notes-panel |
-| Preferences | Units | doc-units-density |
-| Preferences | Mouse | prefs-mouse-preset |
-| Preferences | Part number rules | docs-adv-part-number, docs-adv-revision |
-| Preferences | Graphics | camera-menu-graphics-preferences |
-| Part Studio | Draft and curvature analysis | analysis-draft, analysis-curvature-color-map |
-| Part Studio | Interference, connection, deviation | analysis-interference, analysis-connection, analysis-deviation-options |
-| Part Studio | Edit input ids, Visibility, Input propagation | config-input-menu-edit-ids, config-input-menu-visibility-conditions, config-input-menu-input-propagation |
-| Part Studio | Flatten, flat view | analysis-flatten, sm-finish-dialog |
-| Part Studio | Where used | part-menu-where-used |
-| Part Studio | Isolate and Make transparent | chk21-isolate, chk21-transparent |
-| Part Studio | Export of a face or a sketch to DXF | face-rclick-export-dxf |
-| Assembly | Named positions | asm-named-position-add, asm-named-position-apply |
-| Assembly | Standard content | asm-insert-standard-content-tab |
-| Assembly | Dynamic suppression | asm-menu-edit-dynamic-suppression |
-| Assembly | Interference | asm-check-interference-two-rows |
-| Assembly | Replicate | asm-replicate-match-features |
-| Assembly | Instance filter, Insert search | asm-instance-filter, asm-insert-search |
-| Assembly | Measure | asm-select-two-faces-measure |
-| Drawing | Section, aligned section, detail, break, auxiliary view | drw-section-edit, drw-aligned-section-edit, drw-detail-edit, drw-break-edit, drw-aux-edit |
-| Drawing | Weld, surface finish, edge condition, geometric tolerance | drw-weld-symbol-panel, drw-surface-finish, drw-edge-condition, drw-gtol-type-list |
-| Drawing | Hole table, custom table, inspection table | drw-hole-table-cell-panel, drw-custom-table-cell, drw-inspection-edit |
-| Drawing | Styles, image, centermark | drw-styles-panel, drw-image-properties, drw-dprops-centermark-mark-size |
-| Drawing | Hide parts and edges, model annotations | drw-view-show-hide-parts, drw-view-show-hide-edges, drw-mbd-status-panel |
-| Drawing | Create Drawing, custom template; export | drw-create-drawing-custom-template, drw-export-format-dxf |
-| Drawing | Drawing's sketch tools | drw-sketch-spline |
-| Feature Studio | Import panel, notices, search, outline | fs-import-panel, fs-notices-expand-stack, fs-search-pane, fs-module-outline-search |
-| Feature Studio | Autocomplete list | fs-autocomplete-enum-members |
-| Feature Studio | Compare | fs-compare |
-
-Own scenes for screens without a recorded one (`/root/design-scratch/own200`, on spark `~/tmp/design/own200`, not tried yet; `un-host.sh <folder> own`,
-last part of `design-cnrun`): Notifications, Company settings, Numbering schemes, Release management, Customize toolbar, Reference manager, Filter branches.
-Still without a scene: agent setup, Isolate's sliders, the thickness scale (`r-thick`), Default tolerances, FeatureScript reference, Updates, drag-and-drop.
-
-## Since 15:00 (older)
-Lead's order of 14:56: six faults in the next-13 pictures, then the eight screens not ready, all 18 again from one app, then the
-207 typed-in looks (Release dialog first; look keeps the 3D viewport and Measure).
-- **In `design-next` 32ee47a19f, checked for syntax and guard only, NOT COMPILED, no picture seen:**
-  1. One set of columns, `tree_side/level/gap/sign/fold/line/title` in crates/ui/src/row.rs (New: icon cell 20 wide from 4, name at 28, title at 8,
-     20 a level; Classic keeps its values). Used by both lists' rows. In New: a Part Studio folder has only its arrow (no folder icon), a
-     Derived feature's arrow stands at the row's end, the mates' rows have no guide line (their arrows stand there).
-  2. Filter field on the same columns: `[search] left` 4, `search_text`, `search_sign`; os_ui's `result_box` too.
-  3. "Tip angle style": the 3 px of Classic's icon row no longer apply with labels above.
-- **Still open of the six:** the ruler test label to field over all dialogs (3); the panel's collapse handle under an open feature
-  dialog (4: whole beside it, or not drawn); Section view's plane button beside the field, not the label (5: section_dialog.rs:181-283,
-  tell look); BOM, configurations and versions lists checked for columns, light and dark (6).
-- To check in the first build: `let mut fold` in render_feature_row (borrow), classic_tests' `room`, dialogs with `query_box`.
-- Unit `design-nxnext` still builds and plays 088d498921 into nx13d; `lost2/` and `link2/` are played, not looked at.
-- c6ee981c2b is on main (cd8b067848); 803175ca waits in the queue for 16:31.
 
 ## From 14:12
 
