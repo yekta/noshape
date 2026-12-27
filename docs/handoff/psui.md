@@ -32,6 +32,14 @@ docs/DECISIONS.md (read first; it wins over anything here).
 
 ## NOW (12-27 10:20)
 
+**11:00 UTC 12-27, newest (wins over what is below):**
+- cd079693 is on main (462fa91128); release line sent, seven tickets ticked (2b6aa212b7). Left to tick after a replay: TAKE-BREAK-LINE-INDEX, UIP-ASM-SKETCH-POINT, TOOLTIP-AGAIN-AFTER-CLICK.
+- Interference (psui-viewkey2) merges cleanly on main; f7 is second on ymini, landvk2 then queues it by itself from psui-bom2 (gives up 13:35). When queued: send the lead its line for the release notes ("Interference detection names the pairs it couldn't compute instead of saying there are none; view keys work with a menu open").
+- **psui-bom is on the new branch psui-nx** = main + psui-viewkey2 (base 179e0110b2) + rigid, rows, confmass, asmconf (rebased) + the views.rs fix (a fixup!) + Escape in Insert drops only the last row picked (test escape_drops_only_the_last_row_picked) + BOM: Add column's list stays open (test add_column_takes_several_columns_in_a_row; live hm1227-bom-mass s68, bomrows4 s61). Next release. After landvk2: rebase --onto origin/main 179e0110b2.
+- This tree is on spark (agents/psui-handoff/src, opchk7 waits in the build queue and checks it although its log says a045c63230) and on ymini2 (agents/psui-bom/src, r2 starts by itself after opchk7 is green; r2run.sh has the new tests and mutations). c2 (ymini) still syncs psui-bom2's checkout = older confmass tree.
+- live2 answered (relay 10:43, 10:48): Escape coded; rigid Edit…: no notice when nothing changed, no "Edit…" in the graphics: both as coded. Open: what Restore does; configured Mass/Material in Properties….
+- Replay differences: menubehind3 = the view key change, not in that build; bom-mass and bomrows4 = Add column (fixed on psui-nx); bomrows4 also: sketch_point [-50.25,-91] outside the graphics (10 states selected, not looked at). viewdrag2 s49: a click on Isometric's view selects it in ours, live's reader says 0 selected; s52 to look at. balloondrag s83: not looked at. Outputs in /root/psui-scratch/rl/out.
+
 **Newest:** g4 is **green** (view key red without its change; assembly-ui 344 passed). psui-viewkey2 only waits for f7, c2's sync and cd079693.
 psui-confmass didn't compile (analysis.rs:971, opchk6): corrected as a045c63230 (checkout of psui-bom2), also put into r2's waiting tree on ymini2.
 A second one in drawing/views.rs:558 is fixup 9c2ff98e13 (fold it). r2's first run ended on it; **r2 starts again by itself on ymini2 once opchk7 is rc 0**
