@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-27 20:26)
+# QA handoff (agent qa; current state only, updated 2026-12-27 20:49)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,7 +7,7 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (2026-12-27 20:26 UTC)
+## RESUME HERE (2026-12-27 20:49 UTC)
 
 **v0.4.119 is tagged at 4a5f765cbc (20:24:41), release run 52166530801, published about 22:50; until then the lead can stop it.**
 Verdict and numbers: compat/verdict-0.4.119.md (GO 20:01). Open, in order:
@@ -15,21 +15,30 @@ Verdict and numbers: compat/verdict-0.4.119.md (GO 20:01). Open, in order:
    (only the 3 mm fillet in c2-valve-config is allowed), every status difference and everything not measured. Read with
    `python3 bin/udsum.py <jsonl>` and `bin/udread.py <jsonl> 10`.
    - ymini DONE: 191 documents, 3,324 features, no status differences, nothing over the limit (65.1 against 65.6 s in all).
-   - ymini2, 62 documents: local unit qa-ud119-ymini2 (ticket 1798402060.1354), results /root/qa-scratch/ud119/ymini2.
+   - ymini2 DONE: 62 documents, 1,104 features, no status differences, nothing over the limit (8.89 against 9.04 s). Lead told.
    - private, vibe2 user unit qa-udpriv (ticket 1798402075038796452.4039824, aside behind the gate), ~/keep/qa/ud119, ends with
-     UDPRIV-DONE. Not started by 21:42: tell the lead, who lets it in between the gate's two parts.
+     UDPRIV-DONE. It comes after the gate's picks and points; not started by 21:50: tell the lead AT ONCE. Numbers by 22:35.
 2. **Install and update** from 0.4.117 and 0.4.118 and fresh, three systems: local unit qa-rel0119 does it alone (bin/rel0119.sh, log
    compat/rel-0.4.119-install.log, evidence compat/rel-0.4.119-evidence, ends with REL0119-DONE). Not mac-smoke.sh: it copies a
    private document to ymini2.
-3. **Classic dark** on spark: tickets 3690887, 3691239, 3691676 wait for design's build; the app builds itself after bool's two runs
-   (unit qa-spdarkapp, compat/sparkapp-4a5f.log). "NOT MEASURED, no app" in a dark log means play again.
+3. **Classic dark** on spark, result by 22:30: tickets 3690887, 3691239, 3691676 after look's job. They need the app main4a5f765c, whose
+   build ticket 1798403995917432237.428165 the lead set aside at 20:45 (asked at 20:48 to let it run before dark 1). All 168
+   pictures of v0.4.118 exist. "NOT MEASURED, no app" in a dark log means play again. Log compat/sparkapp-4a5f.log.
 Done: edgetop full play on v0.4.118 (483 of 487, the same as the candidate: old fault); question dialogs and Import at 12 (13 takes,
 light and dark, only IMPORT-CARD-TEXT-AT-EDGE, P3).
 
-**Overnight for the 05:00 candidate:** `v2takes75.sh <sha> rel119y compat/rel119y.ord 4` (76 takes, the 50 actions never
-played first); the real-pointer pass (xtrun.sh rows, draw, toolslow: takes switch off three caches); core's
-c2-surfaces-lofts-projected pick at (14.2936, 2.1725, 12.5) and FILLET-FAILS-SLOWER-VALVE on b5ed81d300; ee388f11 (sketch curves up
-to a pixel off in Classic, points not). Move compat/cut-pin and cut-first.
+**Plan for the 05:00 candidate (12-28), baseline v0.4.119 = app main4a5f765c, CLI ~/qa-rel/0.4.119:**
+1. From about 23:15, when the release check is through and the lead has named a commit: `systemd-run -q --unit qa-on0500 -E HOME=/root
+   -E PATH=$PATH /bin/bash /root/qa-scratch/bin/on0500.sh <sha>`. It builds the app on vibe2 (from nothing: the old target is deleted)
+   and plays compat/rel120a.ord, 159 recordings, about 40 per slot ticket, so 4 tickets, 6 at most: first the 50 actions
+   never played, their 6 second takes and 20 second recordings, then the 83 recordings new or changed on main since the tag.
+2. While they play: `cand1225.sh <sha> <CI run>` (statuses, shapes, 253 documents, timing on the Macs).
+3. By hand, as no recording shows it: the real-pointer pass (xtrun.sh rows, draw, toolslow; the player switches three caches off).
+4. The changes since the tag: look's sketch inks and finer curves (up to a pixel off in Classic, points not; time letting go of a dragged
+   corner on a Mac), skasm's sheet metal relief, flange and free lines; core's c2-surfaces-lofts-projected pick at
+   (14.2936, 2.1725, 12.5) and FILLET-FAILS-SLOWER-VALVE.
+5. 03:45 check and 04:50 verdict run by their timers and need the released CLI on vibe2 (qa-rel0119 copies it). A pin is set
+   only by cand1225.sh. Worse twice where live and v0.4.119 agree: tell the lead at once. Not played = "not measured".
 **After the release:** list of hover and menu states only pictures show; clean up vibe2 cw119/{edgecut,long1,long2,long3,xt13},
 ~/keep/qa/{dlg119,ud119}, old apps and takes; SPEED-ASM-OPEN; Move face hang (ymini 1798364550.45352); restart qa-v2-beside.
 Core keeps both round113 folders.
