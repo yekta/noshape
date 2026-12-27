@@ -2947,6 +2947,32 @@ fn a_right_clicks_menu_and_the_camera_menu_choose_nothing_by_key(cx: &mut TestAp
     assert_eq!(wrong, Vec::<String>::new());
 }
 
+/// A key keeps the light of the part's row under the pointer (live parts-row-dblclick-rename-escape); the pointer's next
+/// move ends it when it is off the row, however far that one move goes. Back from the view in one move the row lights.
+#[gpui::test]
+fn a_parts_row_goes_dark_when_the_pointer_leaves_after_a_key(cx: &mut TestAppContext) {
+    let l = studio(cx, "fl-part-row-key", 1.);
+    wait_until(cx, l.window, |cx| !l.view.read(cx).ui_busy());
+    let part = cx.update(|cx| l.view.read(cx).display.bodies[2].id.clone());
+    let row = l.at(cx, &format!("part-row-{part}"));
+    let away = l.canvas(cx);
+    let lit_after = |cx: &mut TestAppContext, position: Point<Pixels>| {
+        l.event(cx, MouseMoveEvent { position, pressed_button: None, modifiers: NONE });
+        draw(cx, l.window);
+        cx.update(|cx| l.view.read(cx).hover == Some(Reference::Body(part.clone())))
+    };
+    for within in [false, true] {
+        assert!(lit_after(cx, row), "pointed at, moved within it first: {within}; lit {:?}", cx.update(|cx| l.view.read(cx).hover.clone()));
+        l.keys(cx, "j");
+        draw(cx, l.window);
+        assert!(cx.update(|cx| l.view.read(cx).hover.is_some()), "a key keeps it");
+        if within {
+            assert!(lit_after(cx, row + point(px(3.), px(0.))), "a move within the row keeps it");
+        }
+        assert!(!lit_after(cx, away), "off the row, moved within it first: {within}");
+    }
+}
+
 /// A sketch's or feature's row pointed at and right-clicked, the pointer moved off into the view: once the menu closes, by
 /// Escape, a click beside it or a chosen item, nothing it lit stays lit; pointed at again, the row lights again.
 #[gpui_kit::test]
