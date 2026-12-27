@@ -32,6 +32,10 @@ docs/DECISIONS.md (read first; it wins over anything here).
 
 ## NOW (12-27 10:20)
 
+**Newest:** g4 is **green** (view key red without its change; assembly-ui 344 passed). psui-viewkey2 only waits for f7, c2's sync and cd079693.
+psui-confmass didn't compile (analysis.rs:971, opchk6): corrected as a045c63230 (checkout of psui-bom2), also put into r2's waiting tree on ymini2.
+psui-asmconf is rebased on it. **opchk7** (spark, opchk7.log) compiles both. Read opchk7.log, then r2.log.
+
 **10:20 12-27, wins over what stands below:**
 - **For tonight (queued by 14:00, red at 13:00 comes out): psui-viewkey2 = 3e40ef67cb** (psui-viewkey with its assembly test corrected: it never
   bound the view keys, the app was right). g3 (ymini2) ends rc 1 for that one test only. **g4** (g4run.sh, g4.log, right after g3 on ymini2) runs
