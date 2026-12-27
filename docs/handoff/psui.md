@@ -30,7 +30,11 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (12-27 23:55, newest; where it differs from below, this wins)
+## NOW (12-27 23:59, newest; where it differs from below, this wins)
+- **23:58: psui-asmcfg = a1ab4bc76a (parked, checked out in psui-next3, on origin/main, apart from psui-rel)**: DRW-CONFIGURED-ASSEMBLY, P1 (lead: its own fix, lands
+  FIRST, without live2's takes): a view of a configured assembly was drawn as stored. Unit psui-r5 on ymini (r5.log, r5run.sh): related, without the fix (two
+  reds wanted), clippy, assembly + drawing + ops whole. Green: `drawing-ui`/`assembly-ui`/app are checked by the queue; land from psui-next3. Note: "A
+  drawing of a configured assembly shows the configuration you chose." Then rebase psui-cfgsrc on it and drop its views.rs part. Follow-up: ASM-BOM-PANEL-CONFIGURATION.
 - **The stack** (psui-land-stack, 15 commits, 047f3539 in the queue) has been in its check since 23:13. When it is on main: report, notes and ticks as listed
   in "Order after it" below. New checks in the queue stop about 00:15-02:00 (bool's gate).
 - **psui-rel = 5649c234a8 (parked/psui-rel): GREEN on the Mac**: every touched crate whole (ops 626, drawing-ui 273, assembly-ui 356, part-studio-ui 1508, app, small),
@@ -127,22 +131,6 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - **Next: ASM-FASTENED-SPLINE-FACE-BOX is a real fault**, not a box: s15 clicks [52,15,10] on Part 1 (spline-fillet-asm); live's connector is at (40,30,0) with z (-0.768,0.64,0), 37 px from the pointer, and turns the Blend block there; ours takes one at (40,0,9) with z up, about 227 px from the pointer. Find which face and which inference point ours chose (inference.rs `choose`); ours' run is /root/psui-scratch/ad/spl.json. Compare asm-spline-fastened-block-to-spline-fillet-face-ok.
 - Still to do there: replay the 13 takes with a triad ring (hm1224-asm-triaddrag, triad2-5, asm-triad-rotate-*) with an asm4 build.
 - spark: mt3.sh stopped (ymini runs its tests).
-
-### 15:52 UTC 12-27, newest (read before the 15:42 block)
-- r5 on ymini2 (8cfc136577): the two nx2 tests, the v0.4.118 file test, model-data (138) and all of ops (622) passed; with the older file read as a new one its test failed as it must (a part moved 2.45 mm). assembly's test and assembly-ui didn't compile (two borrow errors); both fixed.
-- psui-asm3 = a15424c51d (origin parked/psui-asm3). r5 started again 15:51 with it: the three tests, assembly, assembly-ui, clippy (with the app). It lands only after that and the replays of the mate drags.
-- psui-nx2 (3875c50544, P1) still NOT queued: its two new tests are green (r5, on a commit that contains it). Missing: b1 on ymini (waits for the slot) and cfg29 finding its tab (app build on spark, or vibe2 from 16:35).
-- spark mt3.sh still at its first step; r5 has already run its two tests, so only its assembly-ui compile is of use.
-- ymini2 psui-undo/target/ui-bench deleted; ymini has none.
-- Worktree psui-bom is on psui-asm3. Branch psui-asm4 (= psui-nx2, empty) is for the next assembly tickets.
-- ASM-DRAG-UNDO-ON: no fault of ours found. Live's part didn't move at all in either take; ours moved, so Undo was off. In gear-ratio1 the same press at s64 moves the part and Undo is off. In live's takes with a held drag that moved a part Undo was off, but for a few known own cases (dialogs, triad centre, mate connector). Retake of insert-drop s29 asked of live2 (relay file, 15:52); close when it's in.
-
-### 15:42 UTC 12-27 (goes with the 15:3x block below)
-- P1 ASM-MATE-VALUE-WRONG-WAY is in TICKETS. psui-nx2 (3875c50544) is NOT queued: queue it when its two new tests and b1 (ymini) are green and cfg29 finds its tab. spark mt3 and b1 both still wait for a slot; still full at 16:35: run them on vibe2 (lead).
-- psui-asm3 = 8cfc136577 (origin parked/psui-asm3), not compiled yet: ASM-DRAG-LIMITS + older files. `Mate.xy_on_second` (absent in a file = false = X/Y along the first's axes, as saved); `Assembly::upgrade_mate_axes` on load gives the second's axes, named positions converted, to every mate but a Pin slot and a Planar/Parallel with an X or Y limit: those keep the old axes until type or connectors change (`Mate::keep_axes_of`). A limit box can't be turned without moving parts, so limits aren't converted.
-- Tests: `x_and_y_run_along_the_second_parts_axes_as_the_first_turns` (live's poses), `an_older_files_mates_leave_every_part_where_it_stood` (fixture made with the released v0.4.118 CLI by /root/psui-scratch/r118/mk.py).
-- psui-r5 (unit; ymini2 ticket, r5.log, r5run.sh): both nx2 tests, the older file, assembly, model-data, assembly-ui, ops, clippy; its last test must FAIL. Lands only when green, after the replays of the mate drags.
-- Then: the Slider label's sign when live2 has the take (asked 15:32).
 
 ### 15:33 UTC 12-27, newest (replaces the 15:22 and 15:02 blocks)
 
