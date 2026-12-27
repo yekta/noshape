@@ -1228,7 +1228,7 @@ impl DrawingEditor {
         self.check_ext_refs(false, cx);
         let mut wanted = views::referenced_sources(self.display());
         if let Tool::InsertView { source, .. } = &self.tool {
-            let k = SourceKey { version: self.insert.pinned.as_ref().map(|p| p.id.clone()), ..SourceKey::studio(*source) };
+            let k = SourceKey { version: self.insert.pinned.as_ref().map(|p| p.id.clone()), config: self.insert.config.clone(), ..SourceKey::studio(*source) };
             // The preview of an assembly uses the panel's Explode/Position and Display state.
             let (explode, position) = match self.insert.asm_position {
                 AsmPosition::Explode(e) => (Some(e), None),
