@@ -515,7 +515,11 @@ pub fn panel_side(own: f32) -> gpui_kit::Pixels {
 }
 
 fn card_line() -> Div {
-    div().absolute().left(line_side()).right(line_side()).h(px(t().size.border)).bg(paint(t().border.subtle))
+    line_between(line_side())
+}
+
+fn line_between(side: gpui_kit::Pixels) -> Div {
+    div().absolute().left(side).right(side).h(px(t().size.border)).bg(paint(t().border.subtle))
 }
 
 /// The line along a card's left side, short of its corners.
@@ -531,6 +535,16 @@ pub fn line_over<E: Styled + ParentElement>(row: E) -> E {
 /// The line under such a row.
 pub fn line_under<E: Styled + ParentElement>(row: E) -> E {
     if floating() { row.border_b(px(0.)).child(card_line().bottom_0()) } else { row }
+}
+
+/// [`line_over`] in a dialog that draws its own rows: from its title's room to the same on the right.
+pub fn dialog_line_over<E: Styled + ParentElement>(row: E) -> E {
+    if floating() { row.border_t(px(0.)).child(line_between(px(t().modal.left)).top_0()) } else { row }
+}
+
+/// The line under such a row.
+pub fn dialog_line_under<E: Styled + ParentElement>(row: E) -> E {
+    if floating() { row.border_b(px(0.)).child(line_between(px(t().modal.left)).bottom_0()) } else { row }
 }
 
 /// The bar of buttons at a pane's bottom.

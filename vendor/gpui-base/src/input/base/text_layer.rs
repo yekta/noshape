@@ -3,7 +3,7 @@
 //! scroll), not when the caret blinks: the blink notifies only the caret view
 //! (`BlinkCursor`), which the input renders beside this one.
 
-use gpui::{Context, Entity, IntoElement, ParentElement as _, Render, Styled as _, Subscription, WeakEntity, Window, div};
+use gpui::{Context, Entity, IntoElement, ParentElement as _, prelude::FluentBuilder as _, Render, Styled as _, Subscription, WeakEntity, Window, div};
 
 use super::{InputBaseState, element::TextElement, kind::InputModeKind};
 
@@ -23,7 +23,8 @@ impl<M: InputModeKind> Render for TextLayer<M> {
         match self.state.upgrade() {
             Some(state) => {
                 let placeholder = state.read(cx).placeholder.clone();
-                div().size_full().child(TextElement::new(state).placeholder(placeholder))
+                let cut = cx.has_global::<super::super::TextBoxLook>() && !state.read(cx).mode.is_code_editor();
+                div().size_full().when(cut, |d| d.overflow_hidden()).child(TextElement::new(state).placeholder(placeholder))
             }
             None => div(),
         }

@@ -611,16 +611,18 @@ impl RenderOnce for Input {
             },
             cx,
         );
+        // NOSHAPE PATCH: `TextBoxLook`.
+        let text_side = cx.try_global::<gpui_base::input::TextBoxLook>().map_or(self.size.input_px(), |look| look.side);
         state.set_editor_paddings(
             if state.presentation(cx).is_multi_line() {
                 Edges {
                     top: self.size.input_py(),
-                    right: self.size.input_px(),
+                    right: if state.presentation(cx).is_code_editor() { self.size.input_px() } else { text_side },
                     bottom: self.size.input_py(),
                     left: if state.presentation(cx).is_code_editor() {
                         self.size.input_px().min(px(6.))
                     } else {
-                        self.size.input_px()
+                        text_side
                     },
                 }
             } else {

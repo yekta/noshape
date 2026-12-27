@@ -699,8 +699,8 @@ impl Render for AddItemsDialog {
                     .border_t_1()
                     .border_b_1()
                     .border_color(noshape_ui::rule(gpui_kit::rgb(0xdddddd)))
-                    .map(noshape_ui::line_over)
-                    .map(noshape_ui::line_under)
+                    .map(noshape_ui::dialog_line_over)
+                    .map(noshape_ui::dialog_line_under)
                     .child(left)
                     .child(v_flex().id("add-picked").flex_1().h_full().overflow_y_scroll().children(picked)),
             )
@@ -1645,7 +1645,7 @@ impl ReleaseDialog {
         });
         v_flex()
             .h(px(380.))
-            .px(noshape_ui::room(12.))
+            .px(noshape_ui::modal_side(12.))
             .py(noshape_ui::room(10.))
             .gap(noshape_ui::room(8.))
             .child(
@@ -1981,7 +1981,7 @@ impl Render for ReleaseDialog {
             .flex_none()
             .border_b_1()
             .border_color(noshape_ui::rule(gpui_kit::rgb(GRID)))
-            .map(noshape_ui::line_under)
+            .map(noshape_ui::dialog_line_under)
             .text_size(noshape_ui::text_step(14.))
             .font_weight(FontWeight::SEMIBOLD)
             .text_color(pal.text)
@@ -1991,6 +1991,7 @@ impl Render for ReleaseDialog {
                     .flex_none()
                     .h_full()
                     .px(noshape_ui::room(6.))
+                    .pl(noshape_ui::modal_side(6.))
                     .joined()
                     .gap(noshape_ui::room(4.))
                     .font_weight(FontWeight::NORMAL)
@@ -2161,7 +2162,7 @@ impl Render for ReleaseDialog {
                 .gap_1()
                 .border_b_1()
                 .border_color(noshape_ui::rule(gpui_kit::rgb(GRID)))
-                .map(noshape_ui::line_under)
+                .map(noshape_ui::dialog_line_under)
                 // One toggle per item type listed, in the list's order; Clear greyed until one is on.
                 .children(present_kinds.iter().map(|k| {
                     let icon = match k {
@@ -2533,7 +2534,7 @@ impl Render for ReleaseDialog {
                     .when(self.mode != Mode::Review, |d| d.child(
                         h_flex()
                             .gap(noshape_ui::room(4.))
-                            .child(gpui_kit::base::input::input_frame(div().flex_1().h(noshape_ui::item_height(30.)).flex().items_center().border_1().rounded(px(noshape_ui::t().radius.control)).border_color(gpui_kit::rgb(0xcccccc)).map(|d| { let l = name_label.clone(); crate::ui_script::mark(d, move || format!("field:{l}")) }).map(noshape_ui::input_box).child(Input::new(&self.name).appearance(false).small().disabled(read_only).map(noshape_ui::field_inside))))
+                            .child(gpui_kit::base::input::input_frame(div().flex_1().h(noshape_ui::item_height(30.)).flex().items_center().border_1().px(px(0.)).rounded(px(noshape_ui::t().radius.control)).border_color(gpui_kit::rgb(0xcccccc)).map(|d| { let l = name_label.clone(); crate::ui_script::mark(d, move || format!("field:{l}")) }).map(noshape_ui::input_box).child(Input::new(&self.name).appearance(false).small().disabled(read_only).map(noshape_ui::field_inside))))
                             // Numbering schemes › Release names: "Generate next
                             // release name" (not for obsoletions).
                             .when(self.seq_names && self.mode == Mode::Release, |d| {
@@ -2898,6 +2899,8 @@ impl Render for ReleaseDialog {
                     .px(noshape_ui::room(10.))
                     .gap(noshape_ui::room(10.))
                     .map(noshape_ui::modal_top)
+                    // (It ends in a button with a ground of its own, not in a ✕.)
+                    .pr(noshape_ui::modal_side(10.))
                     .child(noshape_ui::modal_word(div().text_size(px(20.)).font_weight(FontWeight::MEDIUM).text_color(pal.text).whitespace_nowrap(), false).child(title))
                     // Help: Refresh "to make sure you have the latest iteration of the objects".
                     .when(self.mode == Mode::Release, |d| d.child(boxed("rel-refresh".into(), "refresh", "Refresh", cx).on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.refresh(window, cx)))))
@@ -2914,11 +2917,11 @@ impl Render for ReleaseDialog {
                     v_flex()
                         .border_t_1()
                         .border_color(noshape_ui::rule(gpui_kit::rgb(GRID)))
-                        .map(noshape_ui::line_over)
+                        .map(noshape_ui::dialog_line_over)
                         .child(
                             h_flex()
                                 .h(px(40.))
-                                .px(noshape_ui::room(10.))
+                                .px(noshape_ui::modal_side(10.))
                                 .gap(noshape_ui::room(8.))
                                 .child(div().id("rel-props-back").map(|d| crate::ui_script::mark(d, || "button:Back to Release properties".into())).cursor_pointer().text_size(px(18.)).text_color(pal.text).child("←").tooltip(crate::ui::tooltip("Back to Release properties")).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                                     this.props_view = None;
@@ -2929,8 +2932,8 @@ impl Render for ReleaseDialog {
                         .child(props),
                 ),
                 None => d
-                    .when(!self.comments_view, |d| d.child(v_flex().border_t_1().border_b_1().border_color(noshape_ui::rule(gpui_kit::rgb(GRID))).map(noshape_ui::line_over).map(noshape_ui::line_under).child(header).children(filter_row).child(list)).child(form))
-                    .when(self.comments_view, |d| d.child(div().border_t_1().border_color(noshape_ui::rule(gpui_kit::rgb(GRID))).map(noshape_ui::line_over).child(self.render_comments(cx))))
+                    .when(!self.comments_view, |d| d.child(v_flex().border_t_1().border_b_1().border_color(noshape_ui::rule(gpui_kit::rgb(GRID))).map(noshape_ui::dialog_line_over).map(noshape_ui::dialog_line_under).child(header).children(filter_row).child(list)).child(form))
+                    .when(self.comments_view, |d| d.child(div().border_t_1().border_color(noshape_ui::rule(gpui_kit::rgb(GRID))).map(noshape_ui::dialog_line_over).child(self.render_comments(cx))))
                     .child(h_flex().h(px(56.)).px(noshape_ui::room(12.)).gap(noshape_ui::room(8.)).border_t_1().border_color(os::modal_rule()).map(noshape_ui::modal_foot).child(left).child(div().flex_1().child(footer))),
             })
     }
@@ -3278,7 +3281,7 @@ impl Render for ReleaseDraftsPanel {
             )
             .child(v_flex().id("drafts-list").flex_1().overflow_y_scroll().children(rows))
             // Live (release.json): the panel's footer hint.
-            .child(div().flex_none().px(if noshape_ui::floating() { noshape_ui::room(10.) } else { px(8.) }).py(noshape_ui::room(6.)).border_t_1().border_color(noshape_ui::rule(gpui_kit::rgb(0xdddddd))).map(noshape_ui::line_over).text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).child("Double click to open a draft"))
+            .child(div().flex_none().px(if noshape_ui::floating() { noshape_ui::room(10.) } else { px(8.) }).py(noshape_ui::room(6.)).border_t_1().border_color(noshape_ui::rule(gpui_kit::rgb(0xdddddd))).map(noshape_ui::dialog_line_over).text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).child("Double click to open a draft"))
     }
 }
 

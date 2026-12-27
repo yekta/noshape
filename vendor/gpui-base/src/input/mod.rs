@@ -61,6 +61,15 @@ pub struct CodeGutterMetrics {
 
 impl gpui::Global for CodeGutterMetrics {}
 
+/// NOSHAPE PATCH: when an app sets this global, a text box's lines start `side` from its frame, as a field's text does, and
+/// scrolled ones are cut at the frame's padding instead of at the frame. (Code editors aside.)
+#[derive(Clone, Copy, Debug)]
+pub struct TextBoxLook {
+    pub side: gpui::Pixels,
+}
+
+impl gpui::Global for TextBoxLook {}
+
 /// NOSHAPE PATCH: a gutter marker (Ace's error / warning icon, 2 px into the
 /// gutter cell, centred on the line), given its index, the most severe
 /// severity and every (severity, message) it stands for, for its tooltip.
