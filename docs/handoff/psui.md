@@ -30,9 +30,21 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (12-27 15:02)
+## NOW (12-27 15:22)
 
-### 15:02 UTC 12-27, newest
+### 15:22 UTC 12-27, newest
+
+- **psui-nx2 = ae3741cece** (five commits, saved as parked/psui-nx2; needs green before queueing). Two test imports fixed: assembly-ui did not compile in r4 (its assembly-ui failure is that; assembly 193 passed there).
+- **ASM-BALL-LIMITS-FLIP coded** (ae3741cece): a new Ball's preview brings its connectors fully in line (solver `BALL_TURN` hold), so Opposite direction turns the part over; an edited Ball's at its limit's first change (asm41-ball s35). Test `a_balls_opposite_direction_turns_the_part_over`. Askew faces aren't recorded: asked live2 (relay 15:19).
+- Unit psui-b1 on ymini (b1.sh, b1run.sh, b1.log; waits for the slot): ae3741cece, assembly-ui, assembly and ops in full, clippy, then the four new tests without their fixes (all four must FAIL). Green = b1 "done, r 0" + r4's part-studio-ui and clippy clean. The spark job x1 is stopped, b1 replaces it.
+- **Worktree psui-bom is on branch psui-asm3 = c70378849e** (parked/psui-asm3): psui-nx2 + the replay runner's second move before a click on a face in an assembly (ASM-REVOLUTE-OFFSET-FLIP; NOT compiled yet). landnx.sh checks the branch name: check out psui-nx2 to queue it.
+- **ASM-DRAG-LIMITS, cause found, NOT coded:** live measures X and Y of Planar, Parallel and Pin slot (their limits, and the slot itself) in the SECOND connector's axes; ours in the first's, so they turn with the dragged part. All drags of hm1225-asm-planar-limits, -parallel-limits2, -pinslot-limits2/3 and asm41-pin-slot stay in the box measured so; in all of them the second part is also the fixed one.
+  - Fix, crates/assembly/src/assembly/solver.rs: `mate_values` returns -(r.rotation^-1 * r.origin) for x, y, z; PinSlot's residual uses the y of r.rotation^-1 * t; `fasten_at` offset = Rz(-v0) * (v1, v2, v3).
+  - `solver_values_for` (crates/ops/src/assembly.rs:781; app's value box assembly_behaviors.rs:5424, op assembly_mate_value) then: (a.rotation * Rz(-ours0))^-1 * d. It looks sign-wrong for x, y, z since 9d0f292faa (typed 5 mm goes to -5?): unproven, /root/psui-scratch/pv/pv.py was to show it but its assembly_mate/assembly_get calls answer errors (print them). Fix its unit test's `second_from` too.
+  - Ask live2: slot part picked first, then the pin; nothing fixed; and a quarter turn (Reorient): along whose X does the slot run?
+- Then ASM-DRAG-UNDO-ON, ASM-TRIAD-RING-ANGLE, ASM-SUPPRESSED-INSTANCE-LIST, ASM-DRAG-ANGLE.
+
+### 15:02 UTC 12-27
 
 - psui-nx2 is b00d18b865 (four commits, saved as parked/psui-nx2). New: cfg29-asm-change-configuration's step has `ours_on` with our name of the assembly's tab ("start config-blocks asm"); that name was the whole cause of TAKE-CFG29-TAB, not which tab opens.
 - psui-r4 (ymini2, waits) now runs psui-nx2's tree: assembly-ui, assembly, part-studio-ui in full, clippy, then the Group test without its fix (must fail). r4.log's first line still names the old sha. Green = queue psui-nx2 from psui-bom.
@@ -86,104 +98,6 @@ docs/DECISIONS.md (read first; it wins over anything here).
   (0b2f5f463d, new look): expect it in the rebase, assembly's Insert dialog.
 - live2 13:18: rigid Edit…'s second run confirmed (hm1227-asm-rigid-more). Relay read to line 6074.
 - **Next:** read c4; then the next open P2/P3 of mine, or the rebase of psui-nx once the branch is cut.
-
-### 12:52 UTC 12-27
-
-- **psui-nx (worktree psui-bom) = 8df8642c28**, six commits on 8a1d5bf5ff, all fixups folded in: 50210ec20d rigid Edit… (with AGENT_API.md), 0b4b73d3ec Insert row by row, e055df51a8 configured mass (typed mass, exponent unit), 525acc8c9a other document's Assembly, ef553c6a16 BOM Add column, 8df8642c28 callout arrow. It lands after 15:15 when the lead says so (release branch cut first); then `rebase --onto origin/main 8a1d5bf5ff`, conflicts with design's cut expected (px -> noshape_ui::spaced, rgb -> role).
-- **Insert dialog's rows are done** (0b4b73d3ec, tests `parts_picked_row_by_row_are_dropped_together`, `escape_drops_only_the_last_row_picked`): nothing left to code there.
-- **Callout arrow on the bare sheet (live hm1227-drw-calloutbare t1, second run records):** the callout belongs to the sheet then (SHEET_VIEW, `move_leader_end`): no view takes it along, its BOM item reads "----", back on the part it reads the item again. Tests: feel `a_balloons_leader_end_stays_where_it_is_dropped`, e2e `a_callout_on_the_bare_sheet_loses_its_item_and_its_view` (new, not compiled yet).
-- **Runs:** c3 (ymini, tree without the last changes): units, model-data, drawing, app-core, start-ui, drawing-ui green, part-studio-ui running. Unit psui-c4 (c4w.sh, c4.sh, c4run.sh, log c4.log) starts by itself when c3 ends: workspace check of 8df8642c28, clippy, the touched crates in full, the two callout tests without the fix (must fail). opchk8 on spark is an older tree: no longer needed, let it end.
-- **Typed mass, live2 13:00 (hm1227-cfg-mass4 t1, relay):** the tick writes it into Large's cell ("4.409 lb"), as `set_mass_override` does. Checked at 13:37 (above): after "2 kg" + Enter the field reads "4.4092453 lb"; unticking puts the computed 0.554 lb back in the field at once.
-- **Next:** read c4 (syncing done 13:0x, waits for ymini's slot); the two checks above; ticket UI-GLYPHS-IN-NO-FONT (P3: about 30 interface characters in no bundled font; Noshape Symbols is made by tools/fonts/make-symbol-font.py, registered in crates/app/src/main.rs, test pattern `every_symbol_offered_has_a_glyph` in drawing-ui feel.rs): own icons or glyphs in that font, a test over all sources. Rows still to write when landed: rigid Edit…, Add column, callout arrow (interaction-feel.md:2395).
-
-**11:24 UTC 12-27, newest (wins over what is below):**
-- **Tonight (queued by 14:00):** `psui-vkland` (worktree psui-bom2; three commits: insconf, interference, view keys) is in land.sh's precheck since 11:22 (unit psui-landvk3, landvk.log). ymini's full run: assembly 193, part-studio-ui green; model-core's one red was my own new test of a 0.001 mm plate (taken out, see next), ops' one red an old AGENT_API.md in that tree (current in the branch). When QUEUED: line to the lead for the notes. When landed: tick INTERFERENCE-ERROR-SAYS-NONE, `assembly_interference` on vibe2's private copy, delete the ggi copies.
-- **Ticket BOOL-FOIL-LOSES-WALLS (bool, P2)**, told bool: a Boolean's result 0.01 mm thick or less loses its walls (`drop_strip_faces`, no look at which way the two planes face); also on main. The test is in /root/psui-scratch/plate_test.rs and the ticket.
-- **Next release: `psui-nx` (worktree psui-bom, 175f80dfd1), five commits on psui-vkland (8a1d5bf5ff):** rigid Edit… (39610d7024), Insert row by row with Escape (03678c050e), configured mass (62b116605f), other document's Assembly (54c994a56b), BOM Add column (175f80dfd1). Not compiled yet. After the land: rebase `--onto origin/main 8a1d5bf5ff`. Runs: c3 (ymini: workspace check, then units, model-data, drawing, app-core, start-ui, drawing-ui, part-studio-ui; c3.log), opchk7 (spark, waits in cargo's queue; same tree), r2 (ymini2, starts by itself when opchk7 is rc 0; new tests with and without, clippy, assembly, ops, assembly-ui). If spark stays busy, start r2run.sh without it (stop psui-r2 first).
-- live2 answered Restore (10:55): ours does the same; undo and redo added to the test. Still open there: configured Mass and Material (its next take), the second Escape runs.
-- **Replays:** a raw `selection.count` in drawings says nothing (live reads 0 in 7810 of 7818 states). Real ones: viewdrag2 t1 s52-54: Isometric selected, Front dragged by its edge: live reads EDGE for both while held, ours VIEW Isometric only (drawing_ui_state.rs ~466: the dragged view, 60 x 40 px off its place, should still read EDGE; check whether ours draws it lit). balloondrag t1 s83-88: a drag from Front's (30, 12) to (8, 20) with nothing selected: live lights Front's edge while held and selects nothing, ours ends with Front selected: ours likely wrong, look at the press and the release in drawing-ui.
-
-**10:20 12-27, wins over what stands below:**
-- **For tonight (queued by 14:00, red at 13:00 comes out): psui-viewkey2 = 3e40ef67cb** (psui-viewkey with its assembly test corrected: it never
-  bound the view keys, the app was right). g3 (ymini2) ends rc 1 for that one test only. **g4** (g4run.sh, g4.log, right after g3 on ymini2) runs
-  it with and without the change, clippy, and reads g3's results: any other red makes g4 red. **Unit psui-landvk2** (landvk.log) queues
-  it when g4 and f7 (ymini, set aside, comes back by itself) are rc 0, r2 and c2 have synced and cd079693 is on main; gives up at 13:35, then
-  queue by hand (branch psui-vkland in psui-bom2). Then tick INTERFERENCE-ERROR-SAYS-NONE (0.0001 mm plate as P3).
-- psui-bom2 stands on psui-confmass 827f3782dc: **leave it there** until r2.log (after g4) and c2.log (after f7) show SYNCED. The branches rigid, rows,
-  confmass, asmconf still sit on the old psui-viewkey 1bf0ca0307: rebase with `--onto <new> 1bf0ca0307`.
-- **psui-asmconf f06e6b8306**: test `another_documents_assembly_comes_in_the_configuration_picked` written, nothing compiled yet.
-- **Queued 2477bfd7** (branch psui-rule in psui-handoff, tools only): the compare takes every held drawing view as EDGE. hm1224-drw-viewdrag
-  t1/t2 match with it.
-- **spark rp, 43 of 339.** Match: menubehind t2, menubehind2 t1, menubehind-scroll t1, asm-bomclose t1/t2, b33-…-crescent. Open:
-  - drw-viewdrag2 t1/t2 s52-54: Isometric selected, Front dragged by its edge: live reads both orange while held, ours only Isometric.
-    Check which view ours moves there.
-  - drw-balloondrag t1/t2 s83-85: a balloon's tip held over Front: live reads Front's EDGE, ours nothing.
-  - menubehind3 t1: a context menu still listed in ours, live none; bom-mass t1/t2 and asm-bomrows4 t1: a list differs. None looked at yet.
-  - stopped by rp.sh's 400 s a take, so no result: corner-cha t1/t2, thinreach and -rb t1/t2, strip-region t1/t2, mfoff t1, holecall-topface
-    t1, thinmass t2. Play them again in tickets of their own with 1100 s each once RP-DONE stands.
-- opchk6 (workspace check, confmass) still waits for spark. live2 hasn't answered the five questions (relay 09:22, 09:56).
-
-**rp on spark (from 08:47):** ~/tmp/psui/rp: rp.sh, rp.lst 339 takes, results ok/<take>, app from branch psui-replay = eb207c2581, source
-~/agents/psui-uf3/src (don't sync there until RP-DONE). Local unit psui-rpwait writes "END …" to rpwait.log. A take that differs is played with
-qa's newest main app (main1729fc2c) before it counts. Clean = the cylinder drag and the edge reach land (69fbd1f537, 3e82dd0087, 0c6cea409b,
-eb207c2581). "CY-DONE" and "ONE-DONE" below mean RP-DONE; spark's ~/agents/psui-undo isn't needed any more.
-
-**05:53 12-27:**
-- **SECTION-HATCH-GOGGLES: cause found, look has the case (message 05:42).** It is the mesher: part b0's display mesh has 12 to 60 open
-  sides at every quality (134 of 207 faces ours, 73 go to BRepMesh; B-spline faces 0 and 2 are 5 to 11 % off in area); part s48 has
-  triangles of one torus face turned the wrong way (GAPS 3/3/44/25). look's new mesher (05:27) doesn't fix b0, and on s48 it brings
-  new faults (torus face 3: 11606 gaps, 461 ms for 13). Inferred, not shown by a ray count: that these very faces make the red pixels.
-  Outputs /root/psui-scratch/gg/prm (main) and pr (new). **When look sends a sha:** render the section again; then delete vibe2
-  ~/tmp/psui/gg and /root/psui-scratch/gg by exact name (look copies from there, so not before). Put the cause in the ticket (no names).
-
-**D. SECTION-HATCH-GOGGLES:** see 05:44 above.
-
-**spark:** at 01:51 its load was 80 from the user's own builds (ssh took up to 10 s); I started nothing there. psui-opchk and -opchk2 stopped and their four waiting commands ended (the Mac compiled the same code).
-
-**Next without a machine:** OP-MASS-FACE-SECTION's Part Studio side (query_mass_properties has no `faces`; the sums are in assembly/analysis.rs face_section_properties and part-studio-ui menus.rs face_area_moments), low: CLI only.
-**Landed:** the small ones 0fecf9446d (21:40), the BOM c4a82547 (22:14, drawing and scene suites green too). Notes sent to the lead, qa told what of the BOM isn't settled with live. No BOM ticket is left but BOM-ITEM-CLICK-SORT (next cut).
-**Cylinder drag: psui-land2 = c05272e4d7**, rebased on main 6c936c4ddd without conflicts, for the next cut once CY-DONE is clean. **psui-cut2 = cff17a6f00** (worktree psui-bom) = psui-thin3 + the cylinder drag, synced to spark's psui-undo/src: the cy ticket builds that one app and plays cy.lst, now 121 takes: 26 thin-face, region and BOM takes first, then the 95 (two tickets if one is too short). The lead set spark's tickets aside at 22:48 (~/.slot-aside-first): leave them, they keep their place.
-
-**A plain click on a thin face (hm1226-strip-faceoff t1, one take, read):** with no dialog the face is taken at 20.5 px, from 10.3 px down an edge: the front one down to 4.08 px, the upper one at 3.05 px; the hover always names the same. Ticket PICK-THIN-FACE has both limits; the new test a_plain_click_on_a_thin_step_takes_its_edge (in commit 5) puts the pointer as far from the step's middle as live's.
-
-**Asked of live2 (relay file's end, 16:5x):** hm1226-explode-reset (where an exploded view starts after its parts were moved; Reset starting position does nothing in ours) and hm1226-lock-deleted. Still open there: asm-bomrows, strip-face2, menukeys, menukeys-cam, menubehind.
-
-**mustB's misses and live2's takes of today are all read;** what is left of them is skasm's. ASM-AUDIT-P2: custom property columns left alone on purpose (a company setting, hardly met by single users). Looked up again 19:22 for the lead's "mustB's own takes": nothing of mine is open there; the next thing is the thin faces' four red tests.
-
-**Branches:** psui-land2 (above). psui-reach: the edge reach (9cde6d784d, 06ffb9d45d, 4b2ddb3644 only), rebase after ONE-DONE. The 15 old ones were deleted 12-26 20:49, each commit checked on main or in a branch above.
-
-**Second look, read:** menu colours are all theme tokens, contrast 4.2 or more on rows in both themes (/root/psui-scratch/menucon.py). Place, flip, submenus (a crossed row closes one, submenu-diag-1119) and Escape (menu and submenu together) are as recorded. Undo in a sketch keeps or drops the hover as live. Selected and hovered together: hover_matrix_tests has it for edges, faces, corners, connectors, sketch lines. Waiting for live2 (12:35 in the relay): menu keys, rows under an open menu; ours has no Home / End.
-
-**Running:** the units above; unit **psui-sparkwait** writes "CY-DONE" and "ONE-DONE" with the time into /root/psui-scratch/sparkwait.log, no waiter needs restarting. spark: cy (95 takes, results ~/tmp/psui/cy/ok/v-<take>; don't sync ~/agents/psui-undo/src there before), a2 (193 takes, one/ok, one/diff; no sync of ~/agents/psui-uf3/src before), sf (the symbol font's picture). Probably after midnight.
-
-**The replays of psui-land1's takes** (hm1224-thinmass t2, hm1218-thinreach-rb t1/t2, hm1218-thinreach t1/t2, hm1226-strip-region, b33-reg-*, session-1118, hm1226-mfoff t1, hm1225-holecall-topface t1, both asm433 animate takes, asm-mcdrag, drw-notesel3) are still to be played, with qa's next main app.
-
-**Next:**
-1. The BOM and the small fixes as above. Then the next cut's check: read next2.log, mend what is red.
-2. CY-DONE: a take that differs is played with qa's main app too; clean = psui-land2 rebased on main, land for 05:00, tell skasm in the relay which takes of ASM-MATE-DRAG-433 match; tick drag16-asm-cylindrical and np135 in ASM-TAKES-1223.
-3. From the same list: FEEL-DRW-DIM-FRAME-LINE when the other four drw431 frame takes match (drw431-dim-edge-frame did on 12-24). DRW-ESC-ENDS-TOOL, DRW-RADIAL-INSIDE-TEXT-X and DRW-INSERT-VIEW-PLACED-VIEW-SELECTED are ticked from qa's run of 12-22 (/root/qa-scratch/suites/parity-1222/drwout).
-4. sf's picture isn't made yet (its spark job has waited since the morning): look once (one crop), then tick GDT-SYMBOL-FONT (on main since 9bfb63e89f).
-5. ONE-DONE: psui-reach (edge reach, FLANGE-EDIT-HISTORY-ERROR) lands if nothing that matches now stops matching; rebase first.
-6. PICKS-1223 (userflow6), DIALOG-FIELDS-1223, TAKES-1225-SELECT (pointpick): the takes my 1200 s limit stopped are played again alone: pointpick t1/t2, userflow6 t1/t2, boxhold3 t2. ASM-SELECT-OTHER-POPUP (TICKETS ~3121, asm is parked): check on main.
-
-**Read to a cause, don't trace again:**
-- qa's "x Close" (hm1225-levelpull s81): the runner's, not the app's: it cut the close button's text only off the last of two notices. Mended in 47fde21a (on main), with a rule for live's lost clicks on a plane (its s83, hm1226-tieend s93). The take's next difference is s367, LEVEL-TIED-END-SLIDES (skasm).
-- hm1226-mcclick t1: how near a click picks a mate connector agrees with ours at all eight points (by calculation from our tested reach, 22 px across and 15 down).
-- ASM-SELECT-OTHER-POPUP: test written (9c45127a22), not run yet; tick when it is green and landed; its take is in cy.lst.
-- hm1224-drw-viewdrag s34: one view is dragged in both; live's reader goes by the orange lines in a view's old box.
-- hm1219-boxhist (n0, p7, n2 t2, pp*): live loses the click after a box of 2436 ms or more and takes it up to 2415 ms: our long press rule at its limit, the replay draws the box in 1.3 s.
-- hm1219-patseed-d3 t2 s53: one take of three, ours agrees with t1 and t3.
-- asm-insert-ok-pending (11-14): an old recording; hm1225-asm-insert-ok-pending t1/t2 take its place, played in qa's mustA.
-- Edge rule (psui-edge): hm1225-edgemid-face shows live taking the midpoint after a jump, against hm1224-reach2-over s108; the branch may be deleted.
-- dxf485, asm42-pattern-mated-seed: reasons in their rows.
-
-**Waits for live2:** notesel3 t2 (and the two odd tolerance drags), rp517-chip-x's two short takes (which number a Replicate copy keeps; names are given in `Assembly::apply_generated`), mcdrag t2, second takes of datumdrag, orddrag3, raddrag2, projnext.
-
-**Worktrees:** psui-bom (psui-next9, keep it clean), psui-bom2, psui-handoff.
-
-**Release notes for psui-land1 (on main):** a balloon's leader end stays where it is dropped, on an edge or inside a face. An ordinate value pulled outwards takes its chain along and lines up by its middle. A selected cutting line keeps its colours under and off the pointer. A small box selection in a Part Studio leaves edges just beyond it. A box begun as a long press loses the next click only when the press was on a part's face or a shown plane. A triad's arrow pressed before it lights is dragged, not the part under it.
-
-**For the next release:** a pulled ordinate value snaps level with its neighbour within 8 px. A note or balloon dragged by its text isn't left selected. A mate connector's row in the assembly list shows its note on hover. With psui-land1: a plain note or tolerance dragged isn't left selected; a part can be dragged with the Mate connector dialog open; no tooltip shows over an open menu, and the mate connector keeps its snap point when the model updates under a resting pointer. The mate menu lists Apply limit position above Reset.
 
 **For tonight's release notes** (one line per change; all of these are on main):
 - Tooltips: the first shows after 0.4 s of rest, the next at once, they go at once, and never two at a time.
