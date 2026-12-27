@@ -277,7 +277,7 @@ fn set_appearance(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     edit_studio(od, tab, ap::EDIT_APPEARANCE, |ps| {
         let shown = ap::ShownColors::new(ps, &r.display.bodies);
         for target in &targets {
-            set.extend(ap::apply_appearance(ps, target, &change, &shown).into_iter().map(color_json));
+            set.extend(ap::apply_appearance(ps, target, &change, &shown, &r.display.pieces).into_iter().map(color_json));
         }
         Ok(())
     })?;
@@ -323,9 +323,10 @@ fn remove_appearance(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     let (od, tab) = studio_target(ctx, a)?;
     if a.get("parts").is_some() {
         let bodies = parts_arg(od, tab, a, "parts")?;
+        let r = od.regenerate(tab, None)?;
         edit_studio(od, tab, ap::EDIT_APPEARANCE, |ps| {
             for b in &bodies {
-                ap::reset_part_appearance(ps, b);
+                ap::reset_part_appearance(ps, b, &r.display.pieces);
             }
             Ok(())
         })?;

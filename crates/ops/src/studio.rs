@@ -310,8 +310,9 @@ pub fn name_has_html(name: &str) -> bool {
     name.find('<').is_some_and(|i| name[i..].contains('>'))
 }
 
-/// Parts list › Rename: the part's name.
-pub fn rename_part(ps: &mut PartStudio, body: &BodyId, name: &str) {
+/// Parts list › Rename: the part's name. `pieces`: the display's, which keep their names.
+pub fn rename_part(ps: &mut PartStudio, body: &BodyId, name: &str, pieces: &[(BodyId, BodyId)]) {
+    ps.keep_pieces_look(body, pieces);
     ps.part_properties.entry(body.clone()).or_default().name = Some(name.to_string());
 }
 
@@ -343,7 +344,8 @@ pub fn properties_save_is_undo_step(ps: &PartStudio, body: &BodyId, v: &PartProp
 /// configuration (`configured`, by their label: "Name", "Description",
 /// "Part number", "Revision", "Vendor", "Project", "Product line", "Title
 /// 1"…"Title 3") keep the part's own value; empty texts clear.
-pub fn set_part_properties(ps: &mut PartStudio, body: &BodyId, v: &PartPropertyValues, configured: &[&str]) {
+pub fn set_part_properties(ps: &mut PartStudio, body: &BodyId, v: &PartPropertyValues, configured: &[&str], pieces: &[(BodyId, BodyId)]) {
+    ps.keep_pieces_look(body, pieces);
     let has = |f: &str| configured.contains(&f);
     let p = ps.part_properties.entry(body.clone()).or_default();
     let old = p.meta.clone();

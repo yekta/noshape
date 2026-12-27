@@ -1174,7 +1174,7 @@ impl PartStudioView {
             );
             return;
         }
-        let kept = configured.clone();
+        let (kept, pieces) = (configured.clone(), self.display.pieces.clone());
         crate::properties_dialog::open_part_properties_configured(
             spec,
             crate::properties_dialog::PartExtras { mass, reset_to: Some(reset_to), configured },
@@ -1190,7 +1190,7 @@ impl PartStudioView {
                 };
                 doc.update(cx, |d, cx| {
                     let desc = noshape_ops::studio::properties_description(&v.name);
-                    let save = |ps: &mut noshape_model::partstudio::PartStudio| noshape_ops::studio::set_part_properties(ps, &body, &values, &kept);
+                    let save = |ps: &mut noshape_model::partstudio::PartStudio| noshape_ops::studio::set_part_properties(ps, &body, &values, &kept, &pieces);
                     if d.studio(tab).is_none_or(|ps| noshape_ops::studio::properties_save_is_undo_step(ps, &body, &values)) {
                         d.edit_studio(tab, &desc, cx, save);
                     } else {
@@ -1250,7 +1250,7 @@ impl PartStudioView {
         }
         let material = if materials.iter().all(|m| *m == materials[0]) { materials[0].clone() } else { String::new() };
         let spec = MetaSpec { category: "Onshape Part", material: Some(material), computed_mass: None, bom_options: None, drawing_info: None, values: values[0].clone() };
-        let (display, gpu, parts) = (self.display.clone(), self.gpu.clone(), bodies.clone());
+        let (display, gpu, parts, pieces) = (self.display.clone(), self.gpu.clone(), bodies.clone(), self.display.pieces.clone());
         let thumbs = cx.background_spawn(async move { crate::tab_thumbnail::part_thumbnails(&display, &parts, &gpu).await });
         let (doc, view, tab, config) = (self.doc.clone(), cx.entity(), self.tab, self.config_values.clone());
         crate::properties_dialog::open_parts_properties(
@@ -1282,7 +1282,7 @@ impl PartStudioView {
                     let save = |ps: &mut noshape_model::partstudio::PartStudio| {
                         for (body, values) in &edits {
                             let kept = configured(ps, body);
-                            noshape_ops::studio::set_part_properties(ps, body, values, &kept);
+                            noshape_ops::studio::set_part_properties(ps, body, values, &kept, &pieces);
                         }
                     };
                     if undo_step {

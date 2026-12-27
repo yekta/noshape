@@ -25,6 +25,11 @@ impl AssemblyView {
         self.open_metadata_of(inst, vec![top], window, cx);
     }
 
+    /// The pieces cut off the parts of `body`'s studio.
+    pub(super) fn pieces_of(&self, studio: TabId, body: &BodyId) -> Vec<(BodyId, BodyId)> {
+        self.result.occurrences.iter().find(|o| o.studio == studio && o.body == *body).map(|o| o.context.pieces()).unwrap_or_default()
+    }
+
     /// Properties… of an instance's source (a nested occurrence's too, at
     /// `path`).
     pub(super) fn open_metadata_of(&mut self, inst: Instance, path: Vec<InstanceId>, window: &mut Window, cx: &mut Context<Self>) {
@@ -65,7 +70,7 @@ impl AssemblyView {
                         drawing: None,
                     },
                 };
-                let (doc, view) = (self.doc.clone(), cx.entity());
+                let (doc, view, pieces) = (self.doc.clone(), cx.entity(), self.pieces_of(studio, &body));
                 crate::properties_dialog::open_properties_mass_later(
                     spec,
                     mass,
@@ -73,6 +78,7 @@ impl AssemblyView {
                         let body = body.clone();
                         doc.update(cx, |d, cx| {
                             d.edit_studio(studio, &format!("Properties : {}", v.name), cx, |ps| {
+                                ps.keep_pieces_look(&body, &pieces);
                                 let p = ps.part_properties.entry(body).or_default();
                                 p.name = Some(v.name.clone());
                                 p.description = Some(v.description.clone()).filter(|s| !s.is_empty());

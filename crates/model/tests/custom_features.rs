@@ -5,7 +5,7 @@ use noshape_model::custom::{self, DocumentScripts, FeatureStudio};
 use noshape_model::display::FeatureStatus;
 use noshape_model::params::ParamValue;
 use noshape_model::partstudio::PartStudio;
-use noshape_model::reference::Reference;
+use noshape_model::reference::{BodyId, Reference};
 use noshape_model::regen::{RegenOptions, RegenResult, Regenerator};
 use noshape_model::{Document, TabContent, TabId};
 use noshape_units::{ExprValue, UnitPrefs};
@@ -4820,6 +4820,122 @@ export const colours = defineFeature(function(context is Context, id is Id, defi
     let r = fx.regen(&mut Regenerator::new(), &ps);
     assert_eq!(r.display.bodies[0].color, [0.0, 1.0, 0.0, 0.5]);
     assert_eq!(coloured(&r.display.bodies[0]), [[0.0, 0.0, 1.0, 0.4]]);
+}
+
+/// Live split-names-1227 (two runs): the pieces of a cut have the name and colour of the part they are of, given by code
+/// or by hand; one piece renamed or coloured, the first one too, changes alone, and the cut switched off and on again
+/// leaves it so.
+#[test]
+fn a_cuts_pieces_keep_their_parts_name_and_colour() {
+    let fx = Fixture::new(&studio(r#"
+annotation { "Feature Type Name" : "Two" }
+export const two = defineFeature(function(context is Context, id is Id, definition is map)
+    precondition { annotation { "Name" : "Named" } definition.named is boolean; }
+    {
+        for (var b in [["w", 0, "W", color(1, 0, 0)], ["s", 40, "S", color(0, 0, 1)]])
+        {
+            fCuboid(context, id + b[0], { "corner1" : vector(0, b[1], 0) * millimeter, "corner2" : vector(40, b[1] + 20, 10) * millimeter });
+            if (definition.named)
+            {
+                setProperty(context, { "entities" : qCreatedBy(id + b[0], EntityType.BODY), "propertyType" : PropertyType.NAME, "value" : b[2] });
+                setProperty(context, { "entities" : qCreatedBy(id + b[0], EntityType.BODY), "propertyType" : PropertyType.APPEARANCE, "value" : b[3] });
+            }
+        }
+    });
+annotation { "Feature Type Name" : "Cut" }
+export const cut = defineFeature(function(context is Context, id is Id, definition is map)
+    precondition { annotation { "Name" : "One" } definition.one is boolean; }
+    {
+        const all = qBodyType(qEverything(EntityType.BODY), BodyType.SOLID);
+        opPlane(context, id + "p", { "plane" : plane(vector(15, 0, 0) * millimeter, vector(1, 0, 0)), "width" : 0.2 * meter, "height" : 0.2 * meter });
+        opSplitPart(context, id + "cut", { "targets" : all, "tool" : qCreatedBy(id + "p", EntityType.BODY) });
+        if (definition.one)
+        {
+            for (var at in [5, 30])
+            {
+                const piece = qContainsPoint(all, vector(at, 5, 5) * millimeter);
+                if (getProperty(context, { "entity" : piece, "propertyType" : PropertyType.NAME }) == "W" && at == 30)
+                {
+                    setProperty(context, { "entities" : piece, "propertyType" : PropertyType.NAME, "value" : "U" });
+                    setProperty(context, { "entities" : piece, "propertyType" : PropertyType.APPEARANCE, "value" : color(0, 1, 0) });
+                }
+            }
+        }
+    });
+"#));
+    let (red, blue, green, cyan) = ([1.0, 0.0, 0.0, 1.0], [0.0, 0.0, 1.0, 1.0], [0.0, 1.0, 0.0, 1.0], [0.0, 1.0, 1.0, 1.0]);
+    let make = |named: bool, one: bool| {
+        let mut ps = PartStudio::new();
+        for (ty, param, on) in [("two", "named", named), ("cut", "one", one)] {
+            let mut f = ps.new_feature(&fx.ty(ty), &fx.units).unwrap();
+            f.params.set(param, ParamValue::Bool(on));
+            ps.features.push(f);
+        }
+        ps
+    };
+    let shown = |ps: &PartStudio| {
+        let mut r = fx.regen(&mut Regenerator::new(), ps);
+        r.display.features.retain(|s| s.status != FeatureStatus::Suppressed);
+        assert_ok(&r);
+        r.display
+    };
+    // Each piece by where it is: (x of its low end in mm, y of it, name, colour).
+    type Row = (i32, i32, String, [f32; 4]);
+    let rows = |d: &noshape_model::display::StudioDisplay| -> Vec<Row> {
+        let mut rows: Vec<Row> = d.bodies.iter().filter(|b| b.bounds.is_some()).map(|b| ((b.bounds.unwrap().0.x * 1e3).round() as i32, (b.bounds.unwrap().0.y * 1e3).round() as i32, b.name.clone(), b.color)).collect();
+        rows.sort_by_key(|r| (r.1, r.0));
+        rows
+    };
+    let row = |x: i32, y: i32, name: &str, c: [f32; 4]| (x, y, name.to_string(), c);
+    let all = [row(0, 0, "W", red), row(15, 0, "W", red), row(0, 40, "S", blue), row(15, 40, "S", blue)];
+
+    // By code, and one piece changed by code after the cut.
+    assert_eq!(rows(&shown(&make(true, false))), all);
+    let mut one = all.clone();
+    one[1] = row(15, 0, "U", green);
+    assert_eq!(rows(&shown(&make(true, true))), one);
+
+    // By hand, before the cut.
+    let look = |ps: &mut PartStudio, d: &noshape_model::display::StudioDisplay, body: &BodyId, name: &str, color: [f32; 4]| {
+        ps.keep_pieces_look(body, &d.pieces);
+        let p = ps.part_properties.entry(body.clone()).or_default();
+        (p.name, p.appearance) = (Some(name.to_string()), Some(noshape_model::partstudio::Appearance { color }));
+    };
+    let mut named = make(false, false);
+    named.features[1].suppressed = true;
+    let d = shown(&named);
+    let whole: Vec<BodyId> = d.bodies.iter().map(|b| b.id.clone()).collect();
+    look(&mut named, &d, &whole[0], "W", red);
+    look(&mut named, &d, &whole[1], "S", blue);
+    named.features[1].suppressed = false;
+    assert_eq!(rows(&shown(&named)), all);
+
+    // Either piece of the first body alone, then its cut off and on, and the studio saved and read.
+    for x in [0, 15] {
+        let mut ps = named.clone();
+        let d = shown(&ps);
+        let piece = d.bodies.iter().find(|b| b.name == "W" && ((b.bounds.unwrap().0.x * 1e3).round() as i32) == x).unwrap().id.clone();
+        look(&mut ps, &d, &piece, "X", cyan);
+        let mut want = all.clone();
+        want[(x / 15) as usize] = row(x, 0, "X", cyan);
+        assert_eq!(rows(&shown(&ps)), want, "the piece at x {x}");
+        let read: PartStudio = serde_json::from_str(&serde_json::to_string(&ps).unwrap()).unwrap();
+        assert_eq!(rows(&shown(&read)), want, "read again, the piece at x {x}");
+        ps.features[1].suppressed = true;
+        let (name, c) = if piece == whole[0] { ("X", cyan) } else { ("W", red) };
+        assert_eq!(rows(&shown(&ps)), [row(0, 0, name, c), row(0, 40, "S", blue)]);
+        ps.features[1].suppressed = false;
+        assert_eq!(rows(&shown(&ps)), want, "the cut on again, the piece at x {x}");
+    }
+
+    // Without names: the first piece named X leaves the second its default name and colour.
+    let mut ps = make(false, false);
+    let d = shown(&ps);
+    let first = d.bodies.iter().find(|b| b.bounds.is_some_and(|q| q.0.x.abs() < 1e-6 && q.0.y.abs() < 1e-6)).unwrap().id.clone();
+    let before = rows(&d);
+    look(&mut ps, &d, &first, "X", cyan);
+    let changed: Vec<Row> = rows(&shown(&ps)).into_iter().zip(before).filter(|(a, b)| a != b).map(|(a, _)| a).collect();
+    assert!(matches!(&changed[..], [(_, 0, name, c)] if name == "X" && *c == cyan), "{changed:?}");
 }
 
 /// Live (live2 12-27, two runs): a face coloured by a feature keeps its colour through later ones, both halves of a split

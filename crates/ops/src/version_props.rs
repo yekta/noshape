@@ -128,7 +128,7 @@ pub fn set_part_values(session: &mut Session, tab: TabId, body: &BodyId, values:
     let Some(mv) = session.viewing else { anyhow::bail!("not viewing a version") };
     let Some(TabContent::PartStudio(ps)) = session.doc.tab(tab).map(|t| &t.content) else { anyhow::bail!("not a Part Studio") };
     let mut copy = ps.clone();
-    crate::studio::set_part_properties(&mut copy, body, values, &[]);
+    crate::studio::set_part_properties(&mut copy, body, values, &[], &[]);
     let mut props = read(session, mv);
     props.set_part(tab, body.clone(), copy.part_properties.get(body).cloned().unwrap_or_default());
     write(session, mv, &props)?;

@@ -764,7 +764,7 @@ fn a_renamed_parts_picks_name_it_as_made(cx: &mut TestAppContext) {
     wait_until(cx, window, |cx| !view.read(cx).ui_busy());
     let body = cx.update(|cx| view.read(cx).display.bodies[0].id.clone());
     let (doc, tab) = cx.update(|cx| (view.read(cx).doc.clone(), view.read(cx).tab));
-    doc.update(cx, |d, cx| d.edit_studio(tab, &noshape_ops::studio::rename_part_description("Bracket"), cx, |ps| noshape_ops::studio::rename_part(ps, &body, "Bracket")));
+    doc.update(cx, |d, cx| d.edit_studio(tab, &noshape_ops::studio::rename_part_description("Bracket"), cx, |ps| noshape_ops::studio::rename_part(ps, &body, "Bracket", &[])));
     wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).display.bodies[0].name == "Bracket");
     let face = cx.update(|cx| view.read(cx).display.bodies[0].face_refs[0].clone());
     for pick in [Reference::Body(body.clone()), face] {

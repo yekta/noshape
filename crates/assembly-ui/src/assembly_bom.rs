@@ -56,15 +56,19 @@ impl AssemblyView {
 
     /// Write a cell into the part's / subassembly's Properties.
     fn set_bom_cell(&mut self, line: &BomLine, col: BomColumn, value: String, cx: &mut Context<Self>) {
+        let pieces = match &line.source {
+            bom::BomSource::Part { studio, body, .. } => self.pieces_of(*studio, body),
+            _ => Vec::new(),
+        };
         let mut probe = self.doc.read(cx).session.doc.clone();
-        if !bom::set_cell(&mut probe, line, col, &value) {
+        if !bom::set_cell(&mut probe, line, col, &value, &pieces) {
             return;
         }
         let line = line.clone();
         // Live (qa5 pass 7): BOM cell edits are not undone by Ctrl+Z.
         self.doc.update(cx, |d, cx| {
             d.edit_document_not_undoable(&format!("Edit {}", col.label()), cx, |doc| {
-                bom::set_cell(doc, &line, col, &value);
+                bom::set_cell(doc, &line, col, &value, &pieces);
             })
         });
         cx.notify();

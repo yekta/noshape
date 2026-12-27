@@ -6686,8 +6686,9 @@ impl PartStudioView {
         if let FolderTarget::Part(b) = &target {
             let text = name.trim();
             if !text.is_empty() && self.display.body(b).is_some_and(|x| x.name != text) {
+                let pieces = &self.display.pieces;
                 self.doc.update(cx, |doc, cx| {
-                    doc.edit_studio(self.tab, &noshape_ops::studio::rename_part_description(text), cx, |ps| noshape_ops::studio::rename_part(ps, b, text));
+                    doc.edit_studio(self.tab, &noshape_ops::studio::rename_part_description(text), cx, |ps| noshape_ops::studio::rename_part(ps, b, text, pieces));
                 });
             }
             let fh = self.focus.clone();

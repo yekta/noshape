@@ -539,7 +539,7 @@ pub fn split_part(ev: &mut EvalCtx) -> FResult<()> {
         ev.ctx.bodies.remove(ti);
         for (j, (_, _, p)) in pieces.into_iter() {
             let bid = BodyId { feature: ev.feature, index: (tord * 64 + j) as u32 };
-            ev.ctx.part_source.insert(bid.clone(), (id.clone(), true));
+            ev.ctx.piece_of(&bid, id);
             if ev.ctx.own_names.contains(id) {
                 own.push((bid.clone(), target.name.clone()));
             }

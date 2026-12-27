@@ -1634,6 +1634,47 @@ fn workspace_units_set_the_other_rows() {
     assert!(try_call(&mut ctx, "document_set_units", json!({ "other_units": { "Speed": "Knot" } })).unwrap_err().message.contains("no row \"Speed\""));
 }
 
+/// Live split-names-1227: a part cut in two, its first piece renamed and coloured: the other piece stays as it was, also
+/// after Undo and in the file opened again.
+#[test]
+fn the_first_piece_of_a_cut_is_renamed_alone() {
+    let mut ctx = Ctx::new();
+    let block = |ctx: &mut Ctx, x0: f64, x1: f64, y1: f64, more: Value| {
+        let s = call(ctx, "sketch_create", json!({ "plane": "plane:top" }))["sketch"].as_str().unwrap().to_string();
+        let r = call(ctx, "sketch_draw", json!({ "sketch": s, "tool": "corner_rectangle", "points": [[x0, -5], [x1, y1]] }));
+        let mut params = json!({ "entities": [r["regions"][0]["id"]], "depth": "10 mm" });
+        params.as_object_mut().unwrap().extend(more.as_object().unwrap().clone());
+        call(ctx, "feature_add", json!({ "type": "extrude", "params": params }))
+    };
+    let s = new_sketch(&mut ctx, "first-piece.noshape", "plane:top");
+    call(&mut ctx, "feature_delete", json!({ "features": [s] }));
+    block(&mut ctx, 0.0, 60.0, 20.0, json!({}));
+    block(&mut ctx, 20.0, 30.0, 25.0, json!({ "operationType": "REMOVE", "endBound": "THROUGH_ALL", "symmetric": true }));
+    let parts = |ctx: &mut Ctx| -> Vec<(String, String, String)> {
+        let text = |p: &Value, k: &str| p[k].as_str().unwrap().to_string();
+        call(ctx, "query_parts", json!({}))["parts"].as_array().unwrap().iter().map(|p| (text(p, "id"), text(p, "name"), text(p, "color"))).collect()
+    };
+    let before = parts(&mut ctx);
+    assert_eq!(before.len(), 2, "{before:?}");
+    let (first, second) = (before[0].clone(), before[1].clone());
+    call(&mut ctx, "part_rename", json!({ "part": first.0, "name": "X" }));
+    assert_eq!(parts(&mut ctx), [(first.0.clone(), "X".into(), first.2.clone()), second.clone()]);
+    call(&mut ctx, "part_set_appearance", json!({ "parts": [first.0], "color": "#00ffff" }));
+    let after = [(first.0.clone(), "X".to_string(), "#00ffff".to_string()), second.clone()];
+    assert_eq!(parts(&mut ctx), after);
+    call(&mut ctx, "history_undo", json!({}));
+    call(&mut ctx, "history_undo", json!({}));
+    assert_eq!(parts(&mut ctx), before);
+    call(&mut ctx, "history_redo", json!({}));
+    call(&mut ctx, "history_redo", json!({}));
+    assert_eq!(parts(&mut ctx), after);
+    let path = call(&mut ctx, "document_info", json!({}))["path"].as_str().unwrap().to_string();
+    drop(ctx);
+    let mut fresh = Ctx::new();
+    call(&mut fresh, "document_open", json!({ "path": path }));
+    assert_eq!(parts(&mut fresh), after);
+}
+
 /// A part renamed in its Properties isn't an undo step (live properties-name-save-renames: Undo stays off after Save);
 /// the Extrude before it is.
 #[test]

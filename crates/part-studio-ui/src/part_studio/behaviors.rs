@@ -2627,8 +2627,9 @@ impl PartStudioView {
         }
         let old = self.display.body(&body).map(|b| b.name.clone()).unwrap_or_default();
         if !text.is_empty() && text != old && !noshape_ops::studio::name_has_html(&text) {
+            let pieces = &self.display.pieces;
             self.doc.update(cx, |doc, cx| {
-                doc.edit_studio(self.tab, &noshape_ops::studio::rename_part_description(&text), cx, |ps| noshape_ops::studio::rename_part(ps, &body, &text));
+                doc.edit_studio(self.tab, &noshape_ops::studio::rename_part_description(&text), cx, |ps| noshape_ops::studio::rename_part(ps, &body, &text, pieces));
             });
         }
         cx.notify();

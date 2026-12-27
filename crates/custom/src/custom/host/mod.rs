@@ -991,6 +991,13 @@ pub fn rename_created(ctx: &mut Context, marker: FeatureId, bits: u32, feature: 
             *body = wrap_body_id(body, marker, bits, feature);
         }
     }
+    // The pieces' colours, given to them at the cut.
+    let coloured: Vec<BodyId> = ctx.part_appearance.keys().filter(|b| b.feature == marker).cloned().collect();
+    for b in coloured {
+        if let Some(c) = ctx.part_appearance.remove(&b) {
+            ctx.part_appearance.insert(wrap_body_id(&b, marker, bits, feature), c);
+        }
+    }
     // Which part a piece or a copy came from (its colour and name) goes by the new ids too.
     let made: Vec<BodyId> = ctx.part_source.keys().filter(|b| b.feature == marker).cloned().collect();
     for b in made {

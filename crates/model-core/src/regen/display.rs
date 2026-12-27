@@ -407,6 +407,7 @@ pub fn build(ctx: &Context, studio: &PartStudio, opts: &RegenOptions, meshes: &m
     let mut needs_refine = false;
     let t_all = std::time::Instant::now();
     let mut d = StudioDisplay::defaults();
+    d.pieces = ctx.pieces();
     let mut used = std::collections::HashSet::new();
     // Bodies per TShape (pattern partners share one).
     let mut partners: HashMap<u64, usize> = HashMap::new();
@@ -504,11 +505,22 @@ pub fn build(ctx: &Context, studio: &PartStudio, opts: &RegenOptions, meshes: &m
         while let Some((s, keeps)) = ctx.part_source.get(sources.last().map_or(&b.id, |l| l.0)).filter(|_| sources.len() < 64) {
             sources.push((s, *keeps));
         }
-        let color = std::iter::once(&b.id)
+        // (A piece's: as its part was when it was renamed or coloured after the cut.)
+        let looks: Vec<(Option<&String>, Option<[f32; 4]>)> = std::iter::once(&b.id)
             .chain(sources.iter().map(|s| s.0))
-            .find_map(|id| studio.part_properties.get(id).and_then(|p| p.appearance).map(|a| a.color).or_else(|| ctx.part_appearance.get(id).copied()))
+            .zip(&sources)
+            .map(|(piece, (of, cut))| if *cut { studio.piece_look(of, piece.feature) } else { (None, studio.part_properties.get(*of).and_then(|p| p.appearance)) })
+            .map(|(name, a)| (name, a.map(|a| a.color)))
+            .collect();
+        let cuts = sources.iter().take_while(|s| s.1).count();
+        let color = props
+            .and_then(|p| p.appearance)
+            .map(|a| a.color)
+            .or_else(|| looks[..cuts].iter().find_map(|l| l.1))
+            .or_else(|| ctx.part_appearance.get(&b.id).copied())
+            .or_else(|| looks.iter().zip(&sources).skip(cuts).find_map(|(l, s)| l.1.or_else(|| ctx.part_appearance.get(s.0).copied())))
             .unwrap_or(PART_COLORS[b.color % PART_COLORS.len()]);
-        let name = props.and_then(|p| p.name.clone()).or_else(|| sources.iter().take_while(|s| s.1).find_map(|s| studio.part_properties.get(s.0).and_then(|p| p.name.clone())));
+        let name = props.and_then(|p| p.name.clone()).or_else(|| looks[..cuts].iter().find_map(|l| l.0.cloned()));
         // Faces a feature colored (an import's face colours), kept on a part another was merged into (live psui
         // step-colours-1122: a union keeps both parts' face appearances, split faces' pieces included).
         let face_colors: Vec<Option<[f32; 4]>> = if ctx.face_appearance.is_empty() {

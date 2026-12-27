@@ -696,6 +696,10 @@ impl FeatureState {
 #[derive(Clone, Debug, Default, serde::Serialize, serde::Deserialize)]
 pub struct StudioDisplay {
     pub bodies: Vec<BodyDisplay>,
+    /// The pieces cut off parts, each with the part it is of (it shows that part's name and appearance until it has its
+    /// own).
+    #[serde(default)]
+    pub pieces: Vec<(BodyId, BodyId)>,
     pub sketches: Vec<SketchDisplay>,
     /// Sketches whose visibility follows their consumers, shown or hidden otherwise in the shown configuration than
     /// their stored state says (a consumer suppressed only in it): (sketch, hidden).

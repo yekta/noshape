@@ -1569,7 +1569,7 @@ impl<'a> EvalCtx<'a> {
             }
             let t_split = t0.elapsed();
             let own_name = self.ctx.own_names.contains(&target.id);
-            let default_name = ["Part ", "Surface ", "Curve "].into_iter().any(|x| target.name.strip_prefix(x).is_some_and(|r| !r.is_empty() && r.bytes().all(|c| c.is_ascii_digit())));
+            let default_name = is_default_name(&target.name);
             let mut bodies = Vec::new();
             for (j, p) in pieces.into_iter().enumerate() {
                 if p.shape.count(ShapeType::Face) == 0 {
@@ -1581,7 +1581,7 @@ impl<'a> EvalCtx<'a> {
                     // A name the user gave passes to every piece (a rename too, through `part_source`); default names
                     // are numbered by the list (live split-names-3-1208).
                     let id = BodyId { feature: self.feature, index: 10_000 + (ti as u32) * 64 + j as u32 };
-                    self.ctx.part_source.insert(id.clone(), (target.id.clone(), true));
+                    self.ctx.piece_of(&id, &target.id);
                     let name = if own_name {
                         self.ctx.own_names.insert(id.clone());
                         target.name.clone()
@@ -1761,13 +1761,15 @@ impl<'a> EvalCtx<'a> {
             index = MORE_PIECES.max(index + 1);
         }
         let id = |index: u32| BodyId { feature, index };
-        let mut sources = Vec::new();
+        let (mut sources, mut colors) = (Vec::new(), Vec::new());
         for (who, index) in &moved[1..] {
             let slot = &mut self.ctx.bodies[who / 2];
             sources.extend(self.ctx.part_source.remove(&slot.id).map(|from| (id(*index), from)));
+            colors.extend(self.ctx.part_appearance.remove(&slot.id).map(|color| (id(*index), color)));
             *slot = Arc::new(slot.with_id(id(*index)));
         }
         self.ctx.part_source.extend(sources);
+        self.ctx.part_appearance.extend(colors);
         id(moved[0].1)
     }
 
@@ -1802,12 +1804,22 @@ impl<'a> EvalCtx<'a> {
             self.ctx.bodies[bi] = Arc::new(Body::named(old.id.clone(), old.name.clone(), old.kind, first.shape, first.names, old.color, self.feature));
         }
         for (j, p) in iter.enumerate() {
-            let name = self.ctx.alloc_part_name(old.kind);
             let id = self.new_piece_id(bi + 1 + j, j);
-            self.ctx.part_source.insert(id.clone(), (old.id.clone(), true));
+            self.ctx.piece_of(&id, &old.id);
+            // A name a feature gave passes to every piece (live split-names-1227), a default one is numbered by the list.
+            let own_name = self.ctx.own_names.contains(&old.id);
+            if own_name {
+                self.ctx.own_names.insert(id.clone());
+            }
+            let name = if own_name || !is_default_name(&old.name) { old.name.clone() } else { self.ctx.alloc_part_name(old.kind) };
             self.ctx.bodies.insert(bi + 1 + j, Arc::new(Body::named(id, name, old.kind, p.shape, p.names, old.color, self.feature)));
         }
     }
+}
+
+/// "Part 1", "Surface 2", "Curve 3".
+fn is_default_name(name: &str) -> bool {
+    ["Part ", "Surface ", "Curve "].into_iter().any(|x| name.strip_prefix(x).is_some_and(|r| !r.is_empty() && r.bytes().all(|c| c.is_ascii_digit())))
 }
 
 /// Whether a cylindrical face's outward normal points toward its axis (a hole's side).

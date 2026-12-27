@@ -4186,9 +4186,9 @@ fn bom_flattened_structured_exclusion_and_cell_edits() {
 
     // Editing a cell writes the part's Properties; the block row shows it.
     let flat = bom::lines(&f.doc, top_tab, &res, &s);
-    assert!(bom::set_cell(&mut f.doc, &flat[0], BomColumn::PartNumber, "PRT-001"));
-    assert!(!bom::set_cell(&mut f.doc, &flat[0], BomColumn::PartNumber, "PRT-001"), "unchanged");
-    assert!(!bom::set_cell(&mut f.doc, &flat[0], BomColumn::Quantity, "5"), "read-only");
+    assert!(bom::set_cell(&mut f.doc, &flat[0], BomColumn::PartNumber, "PRT-001", &[]));
+    assert!(!bom::set_cell(&mut f.doc, &flat[0], BomColumn::PartNumber, "PRT-001", &[]), "unchanged");
+    assert!(!bom::set_cell(&mut f.doc, &flat[0], BomColumn::Quantity, "5", &[]), "read-only");
     assert_eq!(bom::cell(&f.doc, &res, &flat[0], BomColumn::PartNumber), bom::BomCell::Text("PRT-001".into()));
     assert_eq!(bom::cell(&f.doc, &res, &flat[0], BomColumn::UnitOfMeasure).text(), "Each");
     assert_eq!(bom::cell(&f.doc, &res, &flat[0], BomColumn::Mass).text(), "No value");
@@ -4228,7 +4228,7 @@ fn bom_flattened_structured_exclusion_and_cell_edits() {
 
     // CSV export: header plus one row per line, quoted when needed.
     let lines = bom::lines(&f.doc, top_tab, &res, &s);
-    assert!(bom::set_cell(&mut f.doc, &lines[0], BomColumn::Description, "Block, 40 mm"));
+    assert!(bom::set_cell(&mut f.doc, &lines[0], BomColumn::Description, "Block, 40 mm", &[]));
     let csv = bom::table_text(&f.doc, &res, &lines, &s, true);
     let mut rows = csv.lines();
     assert_eq!(rows.next(), Some("Item,Quantity,Part number,Description"));

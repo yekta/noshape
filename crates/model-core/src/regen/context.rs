@@ -1348,6 +1348,20 @@ impl Context {
         });
     }
 
+    /// The pieces cut off parts, each with the part it is of.
+    pub fn pieces(&self) -> Vec<(BodyId, BodyId)> {
+        self.part_source.iter().filter(|(_, (_, cut))| *cut).map(|(piece, (part, _))| (piece.clone(), part.clone())).collect()
+    }
+
+    /// `piece` was cut off `part`: it shows that part's name and appearance until it has its own, and the colour a feature
+    /// gave the part up to now (live split-names-1227: a feature that colours one piece later changes that one only).
+    pub fn piece_of(&mut self, piece: &BodyId, part: &BodyId) {
+        self.part_source.insert(piece.clone(), (part.clone(), true));
+        if let Some(c) = self.part_appearance.get(part).copied() {
+            self.part_appearance.insert(piece.clone(), c);
+        }
+    }
+
     /// Onshape numbers default names by list order ("Part 1", "Part 2", …):
     /// when a part goes, the ones after it move up (live "qa5 booleans": the
     /// old Part 3 becomes "Part 2"). Other names (renamed, derived, imported)

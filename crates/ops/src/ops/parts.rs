@@ -144,11 +144,12 @@ fn rename(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     if studio::name_has_html(&name) {
         return Err(OpError::param("name", studio::NAME_HAS_HTML));
     }
-    if !od.regenerate(tab, None)?.display.bodies.iter().any(|b| b.id == body) {
+    let shown = od.regenerate(tab, None)?;
+    if !shown.display.bodies.iter().any(|b| b.id == body) {
         return Err(OpError::param("part", "no such part in the Part Studio"));
     }
     edit_studio(od, tab, &studio::rename_part_description(&name), |ps| {
-        studio::rename_part(ps, &body, &name);
+        studio::rename_part(ps, &body, &name, &shown.display.pieces);
         Ok(())
     })?;
     Ok(json!({ "part": refs::body_id(&body), "name": name }).into())
@@ -267,9 +268,10 @@ fn set_properties(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
         [(_, v, _)] => studio::properties_description(&v.name),
         _ => studio::properties_description(&format!("{} parts", edits.len())),
     };
+    let shown = od.regenerate(tab, None)?;
     let save = |ps: &mut noshape_model::partstudio::PartStudio| {
         for (body, v, configured) in &edits {
-            studio::set_part_properties(ps, body, v, configured);
+            studio::set_part_properties(ps, body, v, configured, &shown.display.pieces);
             if let Some(kg) = mass {
                 noshape_model::configured_properties::set_mass_override(ps, body, &config, kg, units.mass());
             }

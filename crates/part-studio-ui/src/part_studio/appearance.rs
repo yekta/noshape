@@ -585,6 +585,7 @@ impl PartStudioView {
         // ui-parity appearance-editor-hex); the face and feature dialogs' changes count at once (appearance-face-row-remove).
         let preview = matches!(target, EditTarget::Parts(_));
         let tab = self.tab;
+        let pieces = &self.display.pieces;
         let applied = self.doc.update(cx, |doc, cx| {
             let edit = |c: &mut noshape_model::document::TabContent| {
                 let noshape_model::document::TabContent::PartStudio(ps) = c else { return None };
@@ -592,6 +593,7 @@ impl PartStudioView {
                 let added = match &target {
                     EditTarget::Parts(bodies) => {
                         for b in bodies {
+                            ps.keep_pieces_look(b, pieces);
                             let p = ps.part_properties.entry(b.clone()).or_default();
                             p.appearance = Some(Appearance { color });
                             p.tessellation = (tess != TessQuality::Auto).then_some(tess);

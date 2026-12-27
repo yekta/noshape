@@ -107,12 +107,13 @@ const BLACK: [f32; 4] = [0.0, 0.0, 0.0, 1.0];
 
 /// The Appearance editor's ✓ ("Edit appearance"). What `change` doesn't set stays: faces of different colours that
 /// only turn transparent get an appearance for each colour. Returns the colours set.
-pub fn apply_appearance(ps: &mut PartStudio, target: &AppearanceEditTarget, change: &AppearanceChange, shown: &ShownColors) -> Vec<[f32; 4]> {
+pub fn apply_appearance(ps: &mut PartStudio, target: &AppearanceEditTarget, change: &AppearanceChange, shown: &ShownColors, pieces: &[(BodyId, BodyId)]) -> Vec<[f32; 4]> {
     let mut set = Vec::new();
     match target {
         AppearanceEditTarget::Parts(bodies) => {
             for b in bodies {
                 let color = change.of(shown.part(ps, b));
+                ps.keep_pieces_look(b, pieces);
                 let p = ps.part_properties.entry(b.clone()).or_default();
                 if change.colors() {
                     p.appearance = Some(Appearance { color });
@@ -206,7 +207,8 @@ pub fn remove_appearance(ps: &mut PartStudio, index: usize) {
 
 /// Appearance panel › Remove appearance on a part ("Edit appearance"): its
 /// own colour and tessellation go.
-pub fn reset_part_appearance(ps: &mut PartStudio, b: &BodyId) {
+pub fn reset_part_appearance(ps: &mut PartStudio, b: &BodyId, pieces: &[(BodyId, BodyId)]) {
+    ps.keep_pieces_look(b, pieces);
     let p = ps.part_properties.entry(b.clone()).or_default();
     p.appearance = None;
     p.tessellation = None;

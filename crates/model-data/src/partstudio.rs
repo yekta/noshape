@@ -280,6 +280,21 @@ pub struct PartProperties {
     /// The other Properties fields (State, Vendor, Title 1…).
     #[serde(default, skip_serializing_if = "ItemMeta::is_empty")]
     pub meta: ItemMeta,
+    /// What the pieces cut off this part show of it, where it was renamed or coloured after the cut.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub pieces: Vec<PieceLook>,
+}
+
+/// The name and appearance a part had when its pieces were there already: a piece without its own keeps them, whatever
+/// the part gets later (live split-names-1227: one piece renamed or coloured changes alone).
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct PieceLook {
+    /// The feature that cut the pieces off.
+    pub cut: FeatureId,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub appearance: Option<Appearance>,
 }
 
 /// Onshape's release states (Properties › State; "In progress" by default).
@@ -814,6 +829,26 @@ impl PartStudio {
                 return name;
             }
             n += 1;
+        }
+    }
+
+    /// Before `part` gets another name or appearance: the pieces cut off it (`pieces`: each with the part it is of,
+    /// `StudioDisplay::pieces`) keep what they show of it.
+    pub fn keep_pieces_look(&mut self, part: &BodyId, pieces: &[(BodyId, BodyId)]) {
+        for (piece, _) in pieces.iter().filter(|(_, of)| of == part) {
+            let p = self.part_properties.entry(part.clone()).or_default();
+            if !p.pieces.iter().any(|l| l.cut == piece.feature) {
+                p.pieces.push(PieceLook { cut: piece.feature, name: p.name.clone(), appearance: p.appearance });
+            }
+        }
+    }
+
+    /// The name and appearance a piece that `cut` made takes from the part it is of.
+    pub fn piece_look(&self, part: &BodyId, cut: FeatureId) -> (Option<&String>, Option<Appearance>) {
+        let Some(p) = self.part_properties.get(part) else { return (None, None) };
+        match p.pieces.iter().find(|l| l.cut == cut) {
+            Some(l) => (l.name.as_ref(), l.appearance),
+            None => (p.name.as_ref(), p.appearance),
         }
     }
 

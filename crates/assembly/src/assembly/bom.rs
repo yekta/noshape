@@ -640,14 +640,17 @@ fn opt(v: &str) -> Option<String> {
 }
 
 /// Write an edited cell into the part's (or subassembly's) Properties.
-/// Returns false when nothing changed.
-pub fn set_cell(doc: &mut Document, line: &BomLine, col: BomColumn, value: &str) -> bool {
+/// Returns false when nothing changed. `pieces`: the part's studio's (`Context::pieces`), which keep their names.
+pub fn set_cell(doc: &mut Document, line: &BomLine, col: BomColumn, value: &str, pieces: &[(BodyId, BodyId)]) -> bool {
     if !editable(line, col) {
         return false;
     }
     match &line.source {
         BomSource::Part { studio, body, .. } => {
             let Some(TabContent::PartStudio(ps)) = doc.tab_mut(*studio).map(|t| &mut t.content) else { return false };
+            if matches!(col, BomColumn::Name) {
+                ps.keep_pieces_look(body, pieces);
+            }
             let p = ps.part_properties.entry(body.clone()).or_default();
             let before = p.clone();
             match col {
