@@ -30,9 +30,16 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (12-27 08:47)
+## NOW (12-27 08:58)
 
-**08:47 12-27, newest first (wins over what stands below):**
+**08:58 12-27, newest first (wins over what stands below):**
+- **psui-face3 = 0ed260e76b (psui-bom, keep it clean):** compile check on spark green (08:50); on ymini2 (g1.log) check, ops (616) and assembly-ui (342) green, the app's tests still running. Unit **psui-landf3** (landf3.sh, landf3.log) queues it by itself once g1 ends rc 0, else writes "NOT QUEUED". Then: one release-note line to the lead, tick its tickets. Red at 13:00 comes out, all queued by 14:00.
+- **f7 on ymini** (interference with its three corrected tests, insconf's clippy, view key): running since 08:45, nothing read yet.
+- **psui-rigid = 19151ad021:** the dialog "Edit Part Studio instance" is written (Change configuration's dialog with the three filter buttons, preview, one step, Restore), "Edit…" first in the row's menu, no freedom icon when nothing comes in, UI test `a_whole_part_studio_is_edited_in_its_dialog`; style_guard green. NOT compiled: unit psui-opchk6 checks this tree on spark (opchk6.log). Guess, not in live's takes: Restore puts the change back as one step (as Insert's does), and the message shows only when something was changed. Ask live2. Missing: tests run, AGENT_API.md, a P2 ticket; the graphics menu has no "Edit…" (not recorded).
+- **psui-rows = fcaf2c8ddf** (on psui-rigid, checked out in psui-bom2): ASM-INSERT-ROWS-AGAIN. Parts picked since the last click follow together, the last picked's box centre at the pointer; copies are counted per dialog; after a click only the dialog's first part stands off. Test `parts_picked_row_by_row_are_dropped_together`. NOT compiled. Guesses: Esc drops everything on the pointer; standard content is placed by itself. The op `assembly_insert` still counts all copies in the assembly.
+- **spark rp** (339 takes for the cylinder drag and the edge reach): its build waits in cargo's queue.
+
+**08:47 12-27, before that (wins over what stands below):**
 - **psui-face3 = 0ed260e76b (worktree psui-bom, clean, 27 commits on main of 08:38) isn't queued yet.** The full run of the old tree
   (f3y, ymini) is read: all green but three small faults of ours, corrected and folded in: the assembly's sketch point test aimed
   outside the window; one colour and one size too many typed in (style_guard compiled and run here by rustc: green now); the fourth
