@@ -14521,7 +14521,9 @@ fn arc_end_held(sk: &Sketch, arc: EntityId) -> bool {
 }
 
 /// Horizontal or Vertical on two points swings a lone second point round the first onto its level or plumb, their
-/// distance kept (live cn195-horizontal-points-rev: (-9.91, 10.05) round (20.10, 18.04) to (-10.96, 18.04)).
+/// distance kept (live cn195-horizontal-points-rev: (-9.91, 10.05) round (20.10, 18.04) to (-10.96, 18.04)). A free
+/// line's end takes its line along, turned by the same angle (live hm1226-horord: far end (35.247, 20.239) to
+/// (39.092, 9.329)).
 fn level_points(sk: &mut Sketch, c: ConstraintTool, ids: &[EntityId]) {
     let &[first, second] = ids else { return };
     let horizontal = match c {
@@ -14532,12 +14534,36 @@ fn level_points(sk: &mut Sketch, c: ConstraintTool, ids: &[EntityId]) {
     let lone = |p: EntityId| sk.kind(p) == Some(EntityKind::Point) && !sk.entity(p).is_some_and(|e| e.external)
         && !sk.entities().any(|x| x.id != p && x.point_refs().contains(&p)) && !sk.constraints().any(|k| k.kind.entities().contains(&p) && !k.kind.entities().contains(&first));
     let (Some(a), Some(b)) = (sk.point(first), sk.point(second)) else { return };
-    if !lone(second) || sk.kind(first) != Some(EntityKind::Point) {
+    if sk.kind(first) != Some(EntityKind::Point) {
         return;
     }
+    let far = if lone(second) { None } else {
+        let Some(far) = free_line_from(sk, second, first) else { return };
+        Some(far)
+    };
     let d = b - a;
     let to = if horizontal { DVec2::new(d.length().copysign(d.x), 0.0) } else { DVec2::new(0.0, d.length().copysign(d.y)) };
+    if let Some((far, at)) = far.and_then(|f| Some((f, sk.point(f)?)))
+        && d.length() > 1e-12
+    {
+        let turn = DVec2::new(d.dot(to), d.perp_dot(to)) / d.length_squared();
+        let _ = sk.set_point(far, a + turn.rotate(at - a));
+    }
     let _ = sk.set_point(second, a + to);
+}
+
+/// The other end of the one line `end` is on, when nothing but the new constraint with `first` holds that line.
+fn free_line_from(sk: &Sketch, end: EntityId, first: EntityId) -> Option<EntityId> {
+    let mut on = sk.entities().filter(|x| x.id != end && x.point_refs().contains(&end));
+    let (line, None) = (on.next()?, on.next()) else { return None };
+    let (s, e) = sk.endpoints(line.id).filter(|_| line.kind() == EntityKind::Line && !line.external)?;
+    let far = if s == end { e } else { s };
+    let tied = sk.entities().any(|x| x.id != line.id && x.id != far && x.point_refs().contains(&far))
+        || sk.constraints().any(|k| {
+            let ids = k.kind.entities();
+            [line.id, s, e].iter().any(|p| ids.contains(p)) && !ids.contains(&first)
+        });
+    (far != first && !tied).then_some(far)
 }
 
 /// Concentric carries the moving curve whole onto the other's centre before the solve, its size kept (live
@@ -27244,6 +27270,28 @@ mod tests {
         assert!(data.sketch.constraint(dim).unwrap().driving, "a driving dimension");
         let a_now: Vec<DVec2> = data.sketch.entities().filter(|e| e.kind() == EntityKind::Point).filter_map(|e| data.sketch.point(e.id)).take(a_at.len()).collect();
         assert_eq!(a_now, a_at, "A as it was");
+    }
+
+    /// Live hm1226-horord: Horizontal on a free line's end and a point drawn after it, in either order: the one picked first stays, the
+    /// other turns about it at their distance, the line whole.
+    #[test]
+    fn horizontal_on_two_points_turns_the_second_about_the_first() {
+        let v = DVec2::new;
+        for (line_first, point, end, far) in [
+            (true, v(13.849, 12.254), v(25.058, 12.254), v(35.247, 20.239)),
+            (false, v(15.145, 7.022), v(26.354, 7.022), v(39.092, 9.329)),
+        ] {
+            let mut sk = Sketch::new();
+            let [s, e] = [v(25.058, 12.254), v(35.247, 20.239)].map(|q| sk.add_point(q));
+            sk.add_line_between(s, e).unwrap();
+            let p = sk.add_point(v(15.145, 7.022));
+            let ids = if line_first { [s, p] } else { [p, s] };
+            assert!(apply_constraint(&mut sk, ConstraintTool::Horizontal, &ids).is_ok_and(|n| n > 0));
+            assert!(solve_after_constraint(&mut sk, ConstraintTool::Horizontal, &ids));
+            for (what, id, live) in [("point", p, point), ("end", s, end), ("far end", e, far)] {
+                assert!((sk.point(id).unwrap() - live).length() < 2e-3, "{what} {:?}, live {live}", sk.point(id));
+            }
+        }
     }
 
     /// Live sk35: a free slanted line's start made Coincident with a level line's end (either pick order) or the Midpoint
