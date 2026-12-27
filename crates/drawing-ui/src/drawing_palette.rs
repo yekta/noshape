@@ -812,7 +812,7 @@ impl DrawingEditor {
                 .child(crate::ui_script::mark(field(&d.prefix, Some(80.), tall(30.)), || "field:Prefix".into()))
                 .child(crate::ui_script::mark(value_combo, || "field:Quantity".into()))
                 // Live drawing-hole-callout-panel: "Tolerance: <type>".
-                .child(crate::ui_script::mark(div().ml(noshape_ui::nudge(3.)).id("dp-tol-tip").debug_selector(|| "dp-tol-tip".into()), { let t = format!("Tolerance: {tol}"); move || format!("button:{t}") }).tooltip(crate::ui::tooltip(format!("Tolerance: {tol}"))).child(pbutton("dp-tol", tol_icon, 45., tol_items.clone(), false)))
+                .child(crate::ui_script::mark(div().ml(noshape_ui::nudge(3.)).id("dp-tol-tip").debug_selector(|| "dp-tol-tip".into()), { let t = format!("Tolerance: {tol}"); move || format!("button:{t}") }).tooltip(crate::ui::tooltip(format!("Tolerance: {tol}"))).child(pbutton("dp-tol", tol_icon, noshape_ui::padded_side(45., 52.), tol_items.clone(), false)))
                 .children(limit_word(d.tol).map(|w| div().debug_selector(|| "dp-limit-word".into()).w(noshape_ui::text_width(33.)).pl(noshape_ui::spaced(5.)).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_primary()).child(w)))
                 .child(crate::ui_script::mark(crate::ui_script::mark(div().ml(noshape_ui::nudge(4.)).debug_selector(|| "dp-units".into()).id("dp-units-tip"), || "button:Dimension units".into()), || "dropdown:Units".into()).tooltip(crate::ui::tooltip("Dimension units")).child(pbutton("dp-units", div().text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::bold()).text_color(ink).child(unit_label).into_any_element(), 60., unit_items, false)))
                 .child(crate::ui_script::mark(div().ml(noshape_ui::nudge(4.)).child(field(&d.suffix, Some(80.), tall(30.))), || "field:Suffix".into()))
@@ -925,7 +925,7 @@ impl DrawingEditor {
                 }, cx))
                 .child(icon_toggle("dp-paren", parens, "Parentheses", fmt.reference, |d| d.cur.format.reference = !d.cur.format.reference, cx))
                 .child(icon_toggle("dp-insp", oval, "Inspection dimension", fmt.inspection_frame, |d| d.cur.format.inspection_frame = !d.cur.format.inspection_frame, cx))
-                .child(crate::ui_script::wrap(pbutton("dp-dual", dual, 45., dual_items, false), || "dropdown:Dual dimension".into()))
+                .child(crate::ui_script::wrap(pbutton("dp-dual", dual, noshape_ui::padded_side(45., 52.), dual_items, false), || "dropdown:Dual dimension".into()))
                 .when(radial, |e| {
                     e.child(icon_toggle("dp-rd", div().text_size(noshape_ui::text_step(12.)).text_color(ink).child("R/Ø").into_any_element(), "Toggle Radius/Diameter dimension", false, |d| {
                         if let AnnotationKind::RadialDimension { diameter, .. } = &mut d.cur.kind {
@@ -1097,7 +1097,7 @@ impl DrawingEditor {
                 .border_color(noshape_ui::role::border_swatch())
                 .map(noshape_ui::drawing_card)
                 // Its longest row's boxes and the gaps between them.
-                .map(|d| noshape_ui::drawing_palette(d, if hole { 467. + 4. * 8. } else if limit_word(tol_word).is_some() { 403. + 5. * 8. } else { 370. + 4. * 8. }))
+                .map(|d| noshape_ui::drawing_palette(d, if hole { 467. + 4. * 8. } else if limit_word(tol_word).is_some() { 410. + 5. * 8. } else { 377. + 4. * 8. }))
                 .text_color(ink)
                 .capture_any_mouse_down(cx.listener(|this, _, _, cx| {
                     if let Some(p) = this.palette.as_mut().filter(|p| !p.touched) {
@@ -1109,7 +1109,7 @@ impl DrawingEditor {
                 .on_mouse_move(cx.listener(Self::pointer_off_sheet))
                 .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 // The drag handle.
-                .child(h_flex().h(px(13.)).justify_center().when(!noshape_ui::floating(), |d| d.border_b_1().border_color(gpui_kit::rgb(0xeeeeee))).child(div().text_size(px(8.)).text_color(noshape_ui::role::text_sign()).child("▫▫▫")))
+                .child(h_flex().h(px(13.)).justify_center().map(|d| if noshape_ui::floating() { noshape_ui::grip(d) } else { d.border_b_1().border_color(gpui_kit::rgb(0xeeeeee)).child(div().text_size(px(8.)).text_color(noshape_ui::role::text_sign()).child("▫▫▫")) }))
                 .child(crate::ui_script::mark(area(&d.above), || "field:Text above".into()))
                 .children(dual_row)
                 .child(middle)
