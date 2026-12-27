@@ -3196,11 +3196,23 @@ fn slabs_whose_edges_run_along_one_another_are_given_up_before_their_faces_are_c
     const HOUSING_WORK: u64 = 500_000;
     set_working_scale(1000.0).unwrap();
     let part = read_brep(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/shell/housing-draft-input.brep")).unwrap();
-    let open = [part.faces()[20].clone()];
+    let open = [part.faces()[6].clone()];
     let shelled = || shell_solid(&part, &open, 1e-3, ShellSide::Inside, ShellMethod::Auto);
     let (r, steps) = with_blend_budget(600.0, || with_work_counted("the housing's Shell", HOUSING_WORK, shelled));
     assert!(r.is_err(), "built by {}: look at it", last_shell_ways());
     assert!(last_shell_ways().contains("slabs") && steps <= HOUSING_WORK, "{steps} steps by {}", last_shell_ways());
+}
+
+/// The same housing opened at its lug's side: the lug's cones have left-handed frames, and OCCT offsets those to the wrong side.
+#[test]
+#[ignore = "T2: ~30 s"]
+fn a_housing_whose_cones_are_left_handed_opens_at_its_lug() {
+    set_working_scale(1000.0).unwrap();
+    let part = read_brep(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/shell/housing-draft-input.brep")).unwrap();
+    let r = with_blend_budget(600.0, || shell_solid(&part, &[part.faces()[20].clone()], 1e-3, ShellSide::Inside, ShellMethod::Auto));
+    let r = r.unwrap_or_else(|e| panic!("{e} by {}", last_shell_ways())).shape;
+    let v = vol(&r) * 1e9;
+    assert!(r.is_valid() && (v - 1151.0463).abs() < 0.02, "{v} mm3 by {}", last_shell_ways());
 }
 
 /// A sprocket opened at one of its teeth's sides, 1 mm walls: a face that stays gets no slab, and its wall comes from its
