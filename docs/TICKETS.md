@@ -13,6 +13,10 @@ copy; the small `.fs` cases are synthetic and may be typed into live). "main" = 
   slow_blend_fillet.noshape, "Blend R3", 3 mm on one closed 125.8 mm edge: v0.4.113 Ok (10 faces, 65918.80 mm³, 72 s on the Mac);
   v0.4.116, v0.4.117, 6f548acc4f and fa3c322697 Error "Unfilleted edge overlapped by fillet." (Mac 12 s, Linux 30 to 77 s, with
   NOSHAPE_BLEND_BUDGET=400 too). Ok on a saved document must stay Ok. After that its speed: 72 s for one edge.
+- [ ] P1 **FILLET-OK-UNCHANGED (core)** (main of 12-26; found 12-27) a 3 mm fillet on the closed concave edge where a lofted post leaves a
+  lofted body says Ok and gives the body back unchanged, the edge still sharp (5 faces, 248,024.2956 mm³ before and after). The
+  rolling ball's fuse returned its input and only "valid, one solid" was asked. Synthetic, syn.py np=8 N=40 y=12.6 k=0.9. Wanted: the
+  round itself (the direct build of FILLET-R3-REFUSED-SINCE-113 may give it), and never Ok without a round.
 - [ ] P2 **LOFT-TWO-CLOSED-SPLINES (core)** (main too) native/closed_curve_loft_fails.noshape: a surface Loft of two closed interpolated
   splines of 50 points fails; with every point of the first moved 10 % towards the second it builds, as open halves too.
 - [ ] P2 **STEP-OFFSET-FACE-DENSE (core)** (main too) native/step_size_offset_floor.noshape: 20 round floors cut up to an offset surface make
