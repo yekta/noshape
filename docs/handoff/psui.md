@@ -32,6 +32,12 @@ docs/DECISIONS.md (read first; it wins over anything here).
 
 ## NOW (12-27 15:52)
 
+### 15:59 UTC 12-27, newest (its shas replace those in the blocks below)
+- r5 (15:52-15:59, a15424c51d): the three tests, assembly (194) and assembly-ui (352) in full green; clippy failed on one thing: "items after a test module" in assembly_behaviors.rs, left by the mate value commit's cut. Fixed in that commit by moving the module to the file's end.
+- New shas, pushed to origin parked/psui-nx2 and parked/psui-asm3: **psui-nx2 = 6c04214b9c**, **psui-asm3 = d419f83298** (its content differs from a15424c51d only by that move). psui-asm4 = psui-nx2.
+- r5 runs again on ymini2 with clippy only (d419f83298: model-data, assembly, assembly-ui, ops, app). b1 on ymini runs since 15:55 with the source of 3875c50544: its clippy will show the same error, so read its tests and its without-the-fix part, not its "r".
+- Queue psui-nx2 (landnx.sh pattern, check branch and sha) when r5's clippy and b1's tests are green and cfg29 finds its tab. App build: spark, or vibe2 from 16:35. mt3.sh on spark is no longer needed (r5 ran its tests): stop it before the app build there.
+
 ### 15:52 UTC 12-27, newest (read before the 15:42 block)
 - r5 on ymini2 (8cfc136577): the two nx2 tests, the v0.4.118 file test, model-data (138) and all of ops (622) passed; with the older file read as a new one its test failed as it must (a part moved 2.45 mm). assembly's test and assembly-ui didn't compile (two borrow errors); both fixed.
 - psui-asm3 = a15424c51d (origin parked/psui-asm3). r5 started again 15:51 with it: the three tests, assembly, assembly-ui, clippy (with the app). It lands only after that and the replays of the mate drags.
