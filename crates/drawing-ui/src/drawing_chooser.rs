@@ -704,12 +704,7 @@ impl DrawingEditor {
 
     fn pick_current(&mut self, id: TabId, part: Option<BodyId>, cx: &mut Context<Self>) {
         let version = self.chooser.version.clone();
-        self.choose_source(id, part, cx);
-        if version.is_some() {
-            self.insert.pinned = version;
-            self.ensure_sources(false, cx);
-            self.update_preview(cx);
-        }
+        self.choose(id, part, version, ConfigValues::default(), cx);
     }
 
     /// Scan the local document library (background) once per chooser.

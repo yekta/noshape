@@ -13217,6 +13217,14 @@ fn drawing_view_of_another_documents_version() {
     assert_eq!(e.param.as_deref(), Some("document"), "{e:?}");
     let sw = call(&mut ctx, "drawing_switch_to_reference", json!({ "drawing": tab, "view": view }));
     assert_eq!(sw["version"], "V1", "{sw}");
+    // Replace… with this document's Part Studio leaves the other document's version; back again takes it.
+    call(&mut ctx, "drawing_replace", json!({ "drawing": tab, "view": view, "source": "Part Studio 1" }));
+    let sw = call(&mut ctx, "drawing_switch_to_reference", json!({ "drawing": tab, "view": view }));
+    assert_eq!((sw["target"]["name"].as_str(), sw["version"].is_null()), (Some("Part Studio 1"), true), "{sw}");
+    let e = try_call(&mut ctx, "drawing_replace", json!({ "drawing": tab, "view": view, "source": "Part Studio 1", "document": lib })).unwrap_err();
+    assert_eq!(e.param.as_deref(), Some("version"), "{e:?}");
+    call(&mut ctx, "drawing_replace", json!({ "drawing": tab, "view": view, "source": "Part Studio 1", "document": lib, "version": "V2" }));
+    assert!(get(&mut ctx)["version"].as_str().is_some_and(|n| n.ends_with(" V2")));
 }
 
 /// STL presets as Onshape's Export dialog facets them (live 2994, 3052; clamp-hms' R5 hole): Medium's rim is 58

@@ -560,6 +560,28 @@ fn a_released_configurations_view_shows_that_configuration(cx: &mut TestAppConte
     let (ViewKind::Base { config, .. }, pinned) = placed else { panic!("a base view: {placed:?}") };
     assert!(pinned, "at the released version");
     assert_eq!(config, released);
+
+    // A reference's Replace… with the same row: every view of it goes over to the other document's version too.
+    let own = |cx: &mut TestAppContext| cx.update(|cx| editor.read(cx).drawing_sheet().views.iter().find_map(|v| match &v.kind {
+        ViewKind::Base { source, part, config, .. } => Some((*source, part.clone(), config.clone(), v.pinned.clone())),
+        _ => None,
+    }))
+    .expect("a base view");
+    let (source, part, _, pin) = own(cx);
+    assert!(pin.is_none(), "this document's part first");
+    cx.update(|cx| editor.update(cx, |e, cx| {
+        e.set_tool(noshape_scene::drawing_tools::Tool::Select, cx);
+        e.insert.replace = Some(source);
+        e.insert.replace_part = Some(part);
+        e.insert.chooser = Some(0);
+        cx.notify();
+    }));
+    draw(cx, window);
+    press(cx, window, "dr-ch-rel-0");
+    let (new, _, config, pin) = own(cx);
+    assert_ne!(new, source);
+    assert_eq!((config, pin.map(|p| p.id.starts_with("ext:"))), (released, Some(true)));
+    assert!(cx.update(|cx| editor.read(cx).insert.pinned.is_none()), "the next view inserted is this document's");
 }
 
 /// Live drw-insert-view-isometric s8: placing an isometric view ends the tool, nothing lit; Front, Top, Left and Back go on to

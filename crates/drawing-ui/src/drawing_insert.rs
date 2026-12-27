@@ -147,28 +147,30 @@ impl DrawingEditor {
     /// of another document's version (`key`: its `ExternalRef` key, `label`:
     /// "<document> <version>"), in `config`.
     pub fn choose_external(&mut self, key: String, tab: TabId, part: Option<noshape_model::BodyId>, config: ConfigValues, label: String, cx: &mut Context<Self>) {
-        self.choose_source(tab, part, cx);
-        self.insert.config = config;
-        self.insert.pinned = Some(PinnedVersion { locked: false, id: key, name: label });
-        self.ensure_sources(false, cx);
-        self.update_preview(cx);
+        self.choose(tab, part, Some(PinnedVersion { locked: false, id: key, name: label }), config, cx);
     }
 
     pub fn choose_source(&mut self, source: TabId, part: Option<noshape_model::BodyId>, cx: &mut Context<Self>) {
+        self.choose(source, part, None, ConfigValues::default(), cx);
+    }
+
+    /// The chooser's pick, at the version `pinned`: Replace…'s new source, or the Insert view tool's.
+    pub(crate) fn choose(&mut self, source: TabId, part: Option<noshape_model::BodyId>, pinned: Option<PinnedVersion>, config: ConfigValues, cx: &mut Context<Self>) {
         self.insert.chooser = None;
         self.insert.panel = false;
         self.insert.pinned = None;
         self.insert.config = ConfigValues::default();
+        let new = noshape_scene::drawing_tools::view_edit::NewSource { tab: source, part: part.clone(), pinned: pinned.clone(), config: config.clone() };
         if let (Some(old), Some(old_part)) = (self.insert.replace, self.insert.replace_part.take()) {
             // Sheets panel reference › Replace: on every sheet (help H:sheets).
             self.insert.replace = None;
-            self.edit("Replace", cx, |d| noshape_scene::drawing_tools::view_edit::replace_reference(d, old, &old_part, source, part.clone()));
+            self.edit("Replace", cx, |d| noshape_scene::drawing_tools::view_edit::replace_reference(d, old, &old_part, &new));
             self.ensure_sources(false, cx);
             return;
         }
         if let Some(old) = self.insert.replace.take() {
             // Replace: every base view of the old source shows the new one.
-            self.edit_sheet("Replace", cx, |s| noshape_scene::drawing_tools::view_edit::replace_sheet_source(s, old, source));
+            self.edit_sheet("Replace", cx, |s| noshape_scene::drawing_tools::view_edit::replace_sheet_source(s, old, &new));
             self.ensure_sources(false, cx);
             return;
         }
@@ -198,6 +200,12 @@ impl DrawingEditor {
         }
         self.insert_auto_scale = self.insert.scale.is_none();
         self.first_view_scale(cx);
+        if pinned.is_some() {
+            self.insert.pinned = pinned;
+            self.insert.config = config;
+            self.ensure_sources(false, cx);
+            self.update_preview(cx);
+        }
     }
 
     /// The first view of an empty sheet: its scale fits the source's Front
