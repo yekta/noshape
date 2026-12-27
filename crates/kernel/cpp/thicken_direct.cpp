@@ -519,7 +519,8 @@ bool thicken_direct(const TopoDS_Shape& sheet, double d, TopoDS_Shape& out, HHis
     return false;
   GProp_GProps g;
   BRepGProp::VolumeProperties(so, g);
-  if (g.Mass() < 0)
+  // (By plain Gauss the thin plate of a free-form face can come out negative: by its faces.)
+  if (solid_inside_out(so))
     so.Reverse();
   if (!(std::abs(g.Mass()) > 0))
     return false;
