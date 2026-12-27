@@ -1,19 +1,28 @@
-# look: handoff (2026-12-27, 18:46 UTC)
-## Newest (27 Dec, ~19:10 UTC; wins over what is below)
-Lead's order 18:48: 62110501 needs no watching (the lead says when it lands; then its sha on main to design). Dragged-corner pictures from spark (~19:45): check at 200 %, then show the lead. Then coarse-test's and the open sides' results, then the open mesh faults, goggles bodies first. No ten-minute waits.
-- **Units running** (each writes `/root/look-scratch/<name>.finished`): look-inkdrag, then look-lastpics (spark); look-coarset (ymini2, first in the Mac's queue; its mesh.cpp there is now `8d19c5d8b2`'s with the angle limit, so one run is enough); look-cof (vibe2, in the slot queue); look-cr12 (waits for cof.finished, then builds and runs on vibe2). Start a background wait for each after waking.
-- **Pictures**: when inkdrag.finished exists run `python3 dragba.py` (crops before/after into `ink-drag-ba/`, prints what changed), look at 200 %, send the paths with `ink-ba/` in one message.
-- **Goggles bodies, what is left:**
-  1. A flat ring 20 to 170 um wide between two ovals was given up at coarse, and 103 of 147 faces with it. Cause: 6 rounds of halving the crossing steps, it takes 9 to 11. `CROSSED_ROUNDS` is 12 now, with the test `a_flat_ring_between_two_ovals_is_meshed_at_every_quality` (2 of 200 made-up rings are given up at 6 rounds, none at 12). Uncommitted in worktree look-mesh; 53 mesher tests pass in the local copy. Not run on the real body or the 873 yet: cr12.sh does that.
-  2. The other body: one edge ends 1.5e-7 past its curve, 73 of 207 faces go to OCCT's mesher. `look-edge` (`d84e79a5bd`, MESH-EDGE-PAST-END) cures it: 0 open sides at every quality (12 / 44 / 59 at fine / medium / coarse without), areas right but for two faces 4 % off at medium. Suggest to the lead: both commits through one run of bool's gate.
-  3. The few slivers 2 to 9 % off at every quality are about 40 um wide with edge tolerances of 8 to 45 um: I take that for the file's own, not a fault of the mesher.
-- **cr12.finished**: compare `ordloc/ar-{c0,cr12,cr12e}.out` (arcmp.py, absrank.py) and `lt-*` times (c0 = 6 rounds, cr12 = 12, cr12e = 12 and the edge fix): none 20 % and 0.1 s slower.
-- **Missing-face fix on the goggles bodies** (`ordloc/gogck.out`): at coarse one goes from 59 to 44 open sides, the other from 19 to 29 (as many as at medium).
-- **Offset surfaces (started, not compiled)**: 13 of parity56's 56 bodies have offset faces (a Shell's inner wall); ours doesn't take them, so they and their neighbours go to OCCT's mesher. Most of MESH-FACE-AREA-REST's worst faces are in those bodies. At very fine a 128 cm2 face loses 2.2 % (242a83fe f17, 1c242229 f9, 82dc181e f14; 742533fc f10 2.4 %), on main too; not looked at in a picture. `offs/apply.py <mesh dir>` adds `MeshSurface::Offset { index, by }`, `GridOffset` and `moved_derivs` to mod.rs (applied in `brepmut/`, copy `offs/mod-with-offset.rs`; brepall.sh and oval*.py overwrite brepmut). To do: compile; tests (slopes against differences, a point's parameters found again on both sides, a quarter round's inner and outer wall by area); the kernel's side (mesh_rust.cpp: basis through bspline_of, surface kind 7 with where it starts and the distance, times the location's scale, minus if mirrored; pcurves also for kind 7 at line 608; mesh_bridge.rs reads it). Own commit after the mesh commit, bool's gate.
-- `tickets-mesh.diff`: the cause of MESH-OPEN-242A83FE is filled in; put the sha of look-coarse on main where it says COARSE_SHA. It no longer applies as a patch: insert its + lines by script.
+# look: handoff (2026-12-27, 19:28 UTC)
+## Newest (27 Dec, 19:28 UTC; wins over what is below)
+- **Picture branch landed** as `5baae8555f` (was 62110501); design has the sha. Clean up: branches look-fields and its three backups, ymini `look-shots/rt`, worktree look-faults.
+- **Dragged-corner pictures** (next for the lead, before 22:00): unit look-inkdrag waits in spark's queue (ticket 2140942). When `/root/look-scratch/inkdrag.finished` exists: `python3 /root/look-scratch/dragba.py`
+  (before/after crops into `ink-drag-ba/`), check light and dark at 200 %, fix faults, then send the lead the paths together with `ink-ba/` in one message. look-lastpics follows it (`win/last1`, for look-last).
+- **Goggles bodies**: with 12 rounds and the edge fix, body 1 has 0 open sides at every quality (two ~4 % faces at medium stay), body 2's rings mesh (whole body still to confirm in cr13); its slivers under 1 mm2 are the file's own.
+- **Offset surfaces work** (a wall beside a freeform face, a Shell's inner side). Patches, not committed yet: `offs/offset.diff` (mod.rs, mesh_rust.cpp, mesh_bridge.rs; applies on look-mesh, also after `edge-mod.diff`),
+  mesher tests `offs/tests-offset.rs` (append to mesh/tests.rs; 48 `a_*` and `rounds_*` tests ran, all pass, on 12 rounds without the edge fix), kernel test `offs/kt-offset.rs` (better placed in tests/rust_mesh.rs).
+  Bodies tried here: 242a83fe 54 -> 185 of 185 faces ours, wrong area at coarse 3889 -> 0 mm2; 1c242229 2 -> 47 of 47, 34 -> 0 mm2; the 27-face plates 14 -> 27.
+  Open: the plates (23361b93, 5dcca9b8, 7726ddab, 9babac52, f29402a2) have two slivers ~4 um wide, 33 mm long, that take ~15 rounds of finer steps: 126 -> 1038 triangles at coarse, 69 ms for the body. Compare times
+  (`ordloc/lo-o.out` with offsets; `lo-e.out` without, was still being written) and in cr13's lt-*.
+- **Walls beside rings** (`offs/torus.py`, after offset.diff): 4 offset faces of a turned circle send 80 of 96 faces of 020d3fc3 (also 723bdbe1, 76b75cf7) to OCCT's mesher. Built, NOT tested yet.
+- **Flat faces with a loose (INTERNAL) edge inside** (`offs/loose.py <mesh_rust.cpp>`, test `offs/kt-loose.rs`; crates/kernel only, no bool gate; applies on main): such a face went to OCCT's mesher and could go missing.
+  Test passes; ca72f3d6 178 of 178 ours, its two missing 3 mm2 faces are back; a4520213 93 of 93. 818552c9 and 91923f72 unchanged (not looked into). Goes on `agent/look-coarse` as its own commit.
+- **Next steps**: 1. `ordloc/bin-all` (19:26, everything: 12 rounds, edge, offset, loose, torus, both kernel tests): run `./bin-all planar_mesh:: --test-threads 1` (the wall test failed in the build before on my own volume tolerance, 3.1 % against
+  3 % at coarse, now 1 % x quality) and `rust_mesh::`, and `zz_probe::areas` with ORD=off2.txt for 020d3fc3 (`offcmp.py ar-newv.out <out>` compares). 2. Commit loose on look-coarse, offset + torus on look-mesh after the edge commit.
+- **cr13** (unit look-cr13, waits in vibe2's slot behind look-cof; replaces cr12): c0 = 6 rounds, cr12 = 12, cr12e = + edge fix, cr12o = + offset surfaces, over 873 bodies and the private three -> `cr13.finished`, `ordloc/ar-*.out`, `lt-*.out`.
+  Bar: nobody 20 % and 0.1 s slower, total within 10 %, no new open sides. Loose and torus aren't in it.
+- **cof.finished**: look-coarse over all bodies (`ordloc/lf-*`), last lines hairchk (0 lines different: LOOP_HAIR goes). **coarse-test.finished** (ymini2): kernel mesh tests on `8d19c5d8b2`, then clippy and land look-coarse.
+- Left aside: 269c06e4 (23 of its wrong faces' area) is a broken input, an edge tolerance of 2.5 mm; 09489f90 f17/f19 are endless planes. Ours takes 26290 of 27323 faces in 850 bodies at fine before offsets.
+- `tickets-mesh.diff`: put look-coarse's sha on main where it says COARSE_SHA; insert its `+` lines by script. Suggest to the lead: `look-edge` and the offset commit through the same run of bool's gate as the mesh commit.
+- Host copies new today: vibe2 `~/tmp/look-gog/bin-{cr12,cr12e,cr12o,all}`; local `ordloc/bin-{all,cr12o,cr12e}`; worktree look-mesh has untracked `.zz*` files.
 
 ## Orders in force (lead, 17:18), in this order
-1. The picture branch: queued 17:24 as `62110501`; the lead: in the land queue's tests since 18:33. When it lands: its sha on main to design (rebases onto it) and the lead. If it fails: fix at once, by 22:00 for the 05:00 release.
+1. The picture branch: landed as `5baae8555f`.
 2. Dragged-corner pictures (spark, after bool's second half, about 19:30): check at 200 % first, faults fixed before 22:00.
 3. `agent/look-last` in a build gap on spark or on ymini2. 4. Body 242a83fe's open sides and the mesher checks on vibe2, one job at a time there.
 Deletes: full literal paths only (NO-APPROVAL-PROMPTS). 40 lines at 160 characters per command. End the turn at 180k.
