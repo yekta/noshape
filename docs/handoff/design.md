@@ -1,40 +1,32 @@
-# design: current state (2026-12-27 06:27 UTC)
+# design: current state (2026-12-27 06:50 UTC)
 
-## State 06:27 UTC, 12-27 (newest; where it differs from below, this holds)
+## State 06:50 UTC, 12-27 (newest; where it differs from below, this holds)
 
-- **design-cut** (`cc9ac2cf87`, for 17:00): all its tests passed (the menu rerun on ymini2 at 06:12). Left: app build (`design-cxs`), pictures and Classic
-  compare (`design-cut`), all waiting on spark. Tick NEW-LOOK-TWO-DEAD-GAPS too when it lands (`7aca2aa302`).
-- **agent/design-typed** (worktree design-next): tip `50564c68b4`, 30 commits on design-cut, **never compiled**. Unit `design-ty5` waits on ymini: clippy
-  over the UI crates, then the ruler, new-look and above_the_tab_bar tests, ui's tests, the app's style_guard (`ty5.log`; `probs.py ty5.log` lists the errors).
-  `design-cxn` on spark now builds only the app (-> `ringnx`). Bring both waiting copies up to date after a commit: `syncn.sh <old sha> spark ymini`.
-- New since 06:11: `a93a4bf888` mate tooltip, export's rows, code compare; `dff6ce7bb8` the kit's own steps (`gap_2`, `text_xs`: 158 of them) go through
-  the theme; `50564c68b4` the assembly's dialogs and Regeneration times end above the tabs (`form_ended`, a test each), Zoom to selection keeps clear of the
-  dialog at its new width.
-- **Guard 207** (was 178): it now also counts `px(if a { 4. } else { 2. })` and the kit's steps. The 29 more are in release_dialog, analysis_tools,
-  thickness, config_visibility and config_panel, not new typing. What `hidden.py` still lists is mostly places beside the pointer or the model. The
-  dead-space rows outside look's files were read: stacks of separate things, no dead space.
-- To see in pictures besides the lists below: assembly dialogs' column, export dialog, code compare, mate tooltip, drawing dialogs' gaps (7 -> 8, 3.5 -> 4).
-
-## State 06:11 UTC, 12-27
-
-- **design-cut** (`cc9ac2cf87`, for 17:00): nothing of it has run since 05:36. Units `design-ty4c` (ymini2), `design-cxs`, `design-cut`, `design-cxn`
-  (spark) wait for their hosts: don't start them again, read `ty4c.log`, `cxs.log`, `cut/cut.out`, `cxn.out` in /root/design-scratch.
-- **agent/design-typed** (worktree design-next): tip `afcde57767`, 27 commits on design-cut. **Never compiled.** spark's waiting copy is synced to it.
-  chk, theme's 21, guard's 2, roleck, dups are clean. The guard counts **178** (402 at 05:55): 137 of them release_dialog, isolate_ui, analysis_tools,
-  version_properties, config_visibility, thickness (look's or held).
-  - `9451742e1a`, `1212e2cbfc`: Documents page; the lists' shared edge (`shell.list-side`) and the Details panel's label search, with ruler checks.
-  - `680907d364` preferences-ui (`[prefs]`), `c81f3d5f89` Print setup (`[print]`), next one release-ui without release_dialog (`[release]`),
-    `afcde57767` 52 sizes of the form `px(if a { 13. } else { 9. })`.
-  - The guard's dead-space rule changed: an element's own click, its right-click menu and a gap inside one row no longer count (new test cases). The
-    rows left are in `guard2/list.txt`; not all were judged one by one.
-- **The guard is blind to numbers inside `px(<expression>)` and to `const X: f32`**: `python3 hidden.py` (in the tree) counts 191 and 218 in the
-  screens, on top of the 178. Many are positions beside the pointer or the model, the rest are look values. The worst files: sketch.rs (60), ui.rs (22),
-  drawing_palette (17), assembly_behaviors (15), os_menu (14), history_panel (14). Next: let the guard count `px(if .. { n } else { m })`.
-- release-ui: look was asked at 06:05 and hadn't answered; its branches and worktrees change only release_dialog.rs there. If it objects, take the
-  `[release]` commit back.
-- **To see in pictures** besides the list below: feature list (selected row, bar, Parts divider), instance list with an exploded view, Details with labels,
-  all Preferences pages, Add libraries, Edit shortcut, release settings, numbering's drawing, revision template while a column is dragged, version dots in
-  Select part/Add to release (8 px both, were 13/9), Tab manager, Print setup.
+- **design-cut** (`cc9ac2cf87`, for 17:00): all tests passed. spark is building its app since 06:46 (unit `design-cxs`, `cxs.log`).
+  Then unit `design-cut` (**new runner `cut/cutrun3.sh`**) queues five tickets at once and puts them in front itself with
+  `~/lead/first.sh` (allowed until 15:00 UTC): 1 `cutpic a`, 2 `cutpic b` + tall Hole, 3 to 5 Classic compare. As each ends:
+  `cut/t<n>.out`; pictures in `cut/pic/<theme>/<scene>/NN.png` and `cut/tall`, compare on spark `~/tmp/design/px-cut<1..3>`.
+- **Lead (06:48)**: look at each batch at 200 % (light and dark) as it lands, fix, send the paths batch by batch. If spark stays
+  busy: Classic compare (and new-look pictures too, as look's were) on ymini2. **Queue the cut by 14:00**; a screen that isn't
+  right by then is taken out and the rest lands. Tick NEW-LOOK-TWO-DEAD-GAPS too (`7aca2aa302`).
+- **agent/design-typed** (worktree design-next): tip `59875e2d7b`, 33 commits on design-cut, **never compiled**. The lead set its Mac
+  ticket (`design-ty5`, ymini) and its spark ticket (`design-cxn`) aside: leave them, they run by themselves later; both copies
+  hold the tip. After a commit: `syncn.sh 59875e2d7b spark ymini`. New since `50564c68b4`: `code_line`/`code_font` (missing, would
+  not have compiled); ruler tests of every Preferences page and dialog (`preferences_tests.rs`), of the document window, its
+  panels, Tab manager and Import dialog (`workspace_tests.rs`); `ty5-host.sh` runs them. Their first run may list real faults.
+  Static checks `calls.py`, `bare.py` (print with `head`, long): no undefined name found. Guard sum 207.
+- **look (06:28)**: release-ui's release_prefs, numbering_prefs, release_add_source, revision_template, custom_props, release_thumbs
+  are mine; `agent/look-fields` also changes `start_window.rs` and `behaviors.rs`: whoever lands second rebases, then check my
+  text field values against where typed text starts there.
+- Dialog title row "52 instead of 48": by the code the row is 48 and the body starts with 4 px of room (`modal.top`), no line
+  between; confirm in r-export's picture, nothing to fix otherwise.
+- Values changed in the new look by design-typed, still to see: assembly dialogs' column, export dialog, code compare, mate tooltip,
+  drawing dialogs' gaps (7 -> 8, 3.5 -> 4), Zoom to selection beside the dialog; feature list (selected row, bar, Parts divider),
+  instance list with an exploded view, Details with labels (edges 8); all Preferences pages, Add libraries, Edit shortcut, release
+  settings, numbering's drawing, revision template while a column is dragged, version dots in Select part/Add to release (8 px
+  both), Tab manager, Print setup.
+- The guard's rows in release_dialog, isolate_ui, analysis_tools, version_properties, config_visibility, thickness, config_panel are
+  look's or held. Its dead-space rows outside look's files were read: no dead space.
 
 ## NEWEST (12-27 05:46 UTC, wins over everything below)
 - **Runs not started yet, don't start again** (units active at 05:45): `design-cxs` (spark: app of `design-cut` = `cc9ac2cf87`, then unit `design-cut` = pictures + Classic compare -> `cut/cut.out`), `design-cxn` (spark: app + clippy of the cut after next), `design-ty4c` (ymini2, rerun of my fixed menu test; `ty4c.log`). spark is held by qa's takes, then skasm.
