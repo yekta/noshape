@@ -1515,6 +1515,8 @@ struct DrawMode<'a> {
     depth_samples: bool,
     /// …with the datum planes' depth too (`includePlanes`).
     planes_write_depth: bool,
+    /// Points leave the depth as it is, so the ambient occlusion shades nothing round them (the new look).
+    points_flat: bool,
 }
 
 /// Whether two instances draw from the same buffers (so consecutive slots
@@ -1568,7 +1570,7 @@ fn draw_ground(pass: &mut wgpu::RenderPass, ground: Option<&crate::ground_shadow
 }
 
 fn draw_lists(pass: &mut wgpu::RenderPass, lists: &DrawLists, instances: &[Instance], pipelines: &Pipelines, bind_inst: &wgpu::BindGroup, mode: DrawMode) {
-    let DrawMode { pick, mask, caps, outline, hover_mask, body_mask, depth_samples, planes_write_depth } = mode;
+    let DrawMode { pick, mask, caps, outline, hover_mask, body_mask, depth_samples, planes_write_depth, points_flat } = mode;
     pass.set_bind_group(1, bind_inst, &[]);
     /// Records the color pass's draw calls (`r.draw_calls`) when done.
     struct Calls(std::cell::Cell<u32>, bool);
@@ -1776,7 +1778,8 @@ fn draw_lists(pass: &mut wgpu::RenderPass, lists: &DrawLists, instances: &[Insta
             }
             None => draw(pass, &lists.silhouettes, &pipelines.silhouette),
         }
-        draw(pass, &lists.points, &pipelines.point);
+        let point: &wgpu::RenderPipeline = if points_flat && !(lists.points.is_empty() && lists.points_over_lines.is_empty()) { &pipelines.point_flat } else { &pipelines.point };
+        draw(pass, &lists.points, point);
         // Lines and points over the lines, in layer order: a lit sketch's band, then its points, then a lit vertex's
         // disc, then a mate connector's axes over that disc (live hover matrix b3-ps-mc-hover).
         let (lo, po) = (&lists.lines_over_points[..], &lists.points_over_lines[..]);
@@ -1788,7 +1791,7 @@ fn draw_lists(pass: &mut wgpu::RenderPass, lists: &DrawLists, instances: &[Insta
                 a += n;
             } else {
                 let n = po[b..].iter().take_while(|&&i| a == lo.len() || instances[i].layer < instances[lo[a]].layer).count();
-                draw(pass, &po[b..b + n], &pipelines.point);
+                draw(pass, &po[b..b + n], point);
                 b += n;
             }
         }
@@ -2493,6 +2496,8 @@ struct Pipelines {
     mesh_solid: wgpu::RenderPipeline,
     /// [`Self::mesh_solid`] culling back faces ([`Instance::closed`]).
     mesh_solid_closed: wgpu::RenderPipeline,
+    /// [`Self::point`] without its depth ([`DrawMode::points_flat`]).
+    point_flat: Lazy,
     point_hidden: Lazy,
     /// [`Instance::see_through_self`]: its mesh marks the stencil where front-most, its hidden lines skip the marks.
     mesh_self_mark: Lazy,
@@ -2558,6 +2563,7 @@ impl Pipelines {
             &self.mesh_transparent_front,
             &self.mesh_on_top,
             &self.line_hidden,
+            &self.point_flat,
             &self.point_hidden,
             &self.mesh_self_mark,
             &self.line_hidden_self,
@@ -3276,6 +3282,7 @@ impl Renderer {
         let always = wgpu::CompareFunction::Always;
         let mesh_xray_mark = lazy(LayoutKind::Main, P { label: "mesh-xray-mark", vs: "vs_mesh", fs: "fs_xray_mark", buffers: MESH_BUFFERS, format: COLOR_FORMAT, blend: None, depth: Some((false, always)), bias: none, samples: msaa }, Extra { writes: wgpu::ColorWrites::empty(), cull: None, stencil: Stencil::MarkXray });
         let mesh_outline_xray = lazy(LayoutKind::Main, P { label: "mesh-outline-xray", vs: "vs_outline", fs: "fs_outline", buffers: MESH_BUFFERS, format: COLOR_FORMAT, blend: None, depth: Some((false, always)), bias: none, samples: msaa }, Extra { stencil: Stencil::OutsideXray, ..PLAIN });
+        let point_flat = lazy(LayoutKind::Main, P { label: "point-flat", vs: "vs_point", fs: "fs_point", buffers: POINT_BUFFERS, format: COLOR_FORMAT, blend: alpha, depth: Some((false, ge)), bias: POINT_DEPTH_BIAS, samples: msaa }, PLAIN);
         let point_hidden = lazy(LayoutKind::Main, P { label: "point-hidden", vs: "vs_point", fs: "fs_point", buffers: POINT_BUFFERS, format: COLOR_FORMAT, blend: alpha, depth: Some((false, wgpu::CompareFunction::Less)), bias: POINT_DEPTH_BIAS, samples: msaa }, PLAIN);
         let mesh_pick = lazy(LayoutKind::Main, P { label: "mesh-pick", vs: "vs_mesh", fs: "fs_mesh_pick", buffers: MESH_BUFFERS, format: PICK_FORMAT, blend: None, depth: Some((true, ge)), bias: face, samples: 1 }, PLAIN);
         let mesh_pick_closed = lazy(LayoutKind::Main, P { label: "mesh-pick-closed", vs: "vs_mesh", fs: "fs_mesh_pick", buffers: MESH_BUFFERS, format: PICK_FORMAT, blend: None, depth: Some((true, ge)), bias: face, samples: 1 }, Extra { writes: wgpu::ColorWrites::ALL, cull: Some(wgpu::Face::Back), stencil: Stencil::Off });
@@ -3327,6 +3334,7 @@ impl Renderer {
             line_hidden,
             silhouette_pulled,
             point,
+            point_flat,
             point_hidden,
             mesh_self_mark,
             line_hidden_self,
@@ -3789,6 +3797,7 @@ impl Renderer {
         }
         // Each way from the boundary, and whether its edge is smooth: the new look's covers the part's own edge line.
         let smooth = req.style.look.solid_marks;
+        let points_flat = smooth;
         let band_line = (if smooth { (0.5 * req.style.look.edge_width * req.device_pixel_ratio + 0.5).max(1.0) } else { 1.0 }, smooth);
         // Selected whole parts: their #FFC04C outline the same way (live2 hl-pixels-1118: 2 device px at any ratio).
         let body_band = req.scene.body_outline;
@@ -3931,7 +3940,7 @@ impl Renderer {
             pass.set_pipeline(&pipelines.background);
             pass.draw(0..3, 0..1);
             draw_ground(&mut pass, ground.as_ref(), bind_color);
-            draw_lists(&mut pass, &lists, &req.scene.instances, pipelines, &bind_inst, DrawMode { caps, outline, ..Default::default() });
+            draw_lists(&mut pass, &lists, &req.scene.instances, pipelines, &bind_inst, DrawMode { caps, outline, points_flat, ..Default::default() });
         }
         if ao_strength > 0.001
             && let Some(ao) = ao.as_ref()
@@ -4061,7 +4070,7 @@ impl Renderer {
                 pass.set_pipeline(&pipelines.background);
                 pass.draw(0..3, 0..1);
                 draw_ground(&mut pass, ground.as_ref(), bind_color);
-                draw_lists(&mut pass, over, &req.scene.instances, pipelines, bind_over, DrawMode { outline, ..Default::default() });
+                draw_lists(&mut pass, over, &req.scene.instances, pipelines, bind_over, DrawMode { outline, points_flat, ..Default::default() });
             }
             if let Some(ao) = ao.as_ref().filter(|_| ao_on) {
                 let frame = crate::ao::AoFrame { view_proj: Mat4::from_cols_array_2d(&globals.view_proj), width, height, strength: ao_strength, extent: ao_extent, timestamp_writes: None };
@@ -4095,7 +4104,7 @@ impl Renderer {
                 pass.set_bind_group(0, bind_color, &[]);
                 pass.set_bind_group(1, bind_post, &[]);
                 pass.set_bind_group(3, &c.tint, &[]);
-                draw_lists(&mut pass, post, &req.scene.instances, pipelines, bind_post, DrawMode { outline, ..Default::default() });
+                draw_lists(&mut pass, post, &req.scene.instances, pipelines, bind_post, DrawMode { outline, points_flat, ..Default::default() });
             }
             // The selected parts' band on the "with" layer too, so the mix keeps it whole.
             if let (false, Some(band), Some(mask)) = (comparing, body_outline.as_ref().filter(|_| body_band), ts.body_mask.as_ref()) {

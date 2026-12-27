@@ -447,6 +447,14 @@ pub fn table_title<E: Styled>(bar: E, line: impl Into<Hsla>) -> E {
     bar.bg(gpui_kit::transparent_black()).shadow(Vec::new()).border(px(0.)).border_b(px(t().size.border)).border_color(line.into())
 }
 
+/// [`pane_head`] over a part of a dialog, which starts where its title does: the line as long as the part is wide.
+pub fn part_head<E: Styled + ParentElement>(bar: E) -> E {
+    if !floating() {
+        return bar;
+    }
+    bar.bg(gpui_kit::transparent_black()).shadow(Vec::new()).border(px(0.)).child(line_between(px(0.)).bottom_0())
+}
+
 /// A panel along the window's right edge: a card with the other cards' margin, without a line.
 pub fn pane_side<E: Styled>(panel: E) -> E {
     if !floating() {
