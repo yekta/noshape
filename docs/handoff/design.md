@@ -1,32 +1,40 @@
-# design: current state (2026-12-27 06:50 UTC)
+# design: current state (2026-12-27 07:22 UTC)
 
-## State 06:50 UTC, 12-27 (newest; where it differs from below, this holds)
+## State 07:22 UTC, 12-27 (newest; where it differs from below, this holds)
 
-- **design-cut** (`cc9ac2cf87`, for 17:00): all tests passed. spark is building its app since 06:46 (unit `design-cxs`, `cxs.log`).
-  Then unit `design-cut` (**new runner `cut/cutrun3.sh`**) queues five tickets at once and puts them in front itself with
-  `~/lead/first.sh` (allowed until 15:00 UTC): 1 `cutpic a`, 2 `cutpic b` + tall Hole, 3 to 5 Classic compare. As each ends:
-  `cut/t<n>.out`; pictures in `cut/pic/<theme>/<scene>/NN.png` and `cut/tall`, compare on spark `~/tmp/design/px-cut<1..3>`.
-- **Lead (06:48)**: look at each batch at 200 % (light and dark) as it lands, fix, send the paths batch by batch. If spark stays
-  busy: Classic compare (and new-look pictures too, as look's were) on ymini2. **Queue the cut by 14:00**; a screen that isn't
-  right by then is taken out and the rest lands. Tick NEW-LOOK-TWO-DEAD-GAPS too (`7aca2aa302`).
-- **agent/design-typed** (worktree design-next): tip `59875e2d7b`, 33 commits on design-cut, **never compiled**. The lead set its Mac
-  ticket (`design-ty5`, ymini) and its spark ticket (`design-cxn`) aside: leave them, they run by themselves later; both copies
-  hold the tip. After a commit: `syncn.sh 59875e2d7b spark ymini`. New since `50564c68b4`: `code_line`/`code_font` (missing, would
-  not have compiled); ruler tests of every Preferences page and dialog (`preferences_tests.rs`), of the document window, its
-  panels, Tab manager and Import dialog (`workspace_tests.rs`); `ty5-host.sh` runs them. Their first run may list real faults.
-  Static checks `calls.py`, `bare.py` (print with `head`, long): no undefined name found. Guard sum 207.
-- **look (06:28)**: release-ui's release_prefs, numbering_prefs, release_add_source, revision_template, custom_props, release_thumbs
-  are mine; `agent/look-fields` also changes `start_window.rs` and `behaviors.rs`: whoever lands second rebases, then check my
-  text field values against where typed text starts there.
-- Dialog title row "52 instead of 48": by the code the row is 48 and the body starts with 4 px of room (`modal.top`), no line
-  between; confirm in r-export's picture, nothing to fix otherwise.
-- Values changed in the new look by design-typed, still to see: assembly dialogs' column, export dialog, code compare, mate tooltip,
-  drawing dialogs' gaps (7 -> 8, 3.5 -> 4), Zoom to selection beside the dialog; feature list (selected row, bar, Parts divider),
-  instance list with an exploded view, Details with labels (edges 8); all Preferences pages, Add libraries, Edit shortcut, release
-  settings, numbering's drawing, revision template while a column is dragged, version dots in Select part/Add to release (8 px
-  both), Tab manager, Print setup.
-- The guard's rows in release_dialog, isolate_ui, analysis_tools, version_properties, config_visibility, thickness, config_panel are
-  look's or held. Its dead-space rows outside look's files were read: no dead space.
+- **design-cut, for 17:00, queue by 14:00.** Tag `design-cut` = `cc9ac2cf87` (all tests passed; app `ringty` on spark is this one).
+  Worktree `design-typed` is two commits further, **`69abf34b3c`, never compiled**: `652b4e5250` (Section view's plane button and
+  Flatten's flip button had two hovers: a debug build panicked, that's why q-section had no pictures; also cherry-picked into
+  design-next), `69abf34b3c` (tabs' room at the track's ends 3 -> 2, `table_title` for the variable and assembly configuration
+  tables, Material's texts at 12 and its list over the help sign, no white ring on the rail's badge in dark). New look only.
+- **Classic compare** (`cc9ac2cf87` against main `6f548acc4f`): five pictures differ. Three takes of both versions are queued on spark
+  (local waiter `cut/rt-run.sh`, script `~/tmp/design/retake.sh`, out `cut/rt.log`): "MATCH" = one take of each is the same to the
+  pixel, so timing; "NEVER THE SAME" = real, must go. **Don't rebuild `ringty` before it has ended.**
+- **Looked at, 200 %, light and dark** (`python3 -I crop.py <out> <scene>/<NN>:x0,y0,x1,y1`, in `/root/design-scratch/cut`, `T/` = tall):
+  right: r-hole (tall too), r-mate, r-export, r-config, r-asm-pattern, q-insert, r-text 04, r-drawing.
+  Fixed in `69abf34b3c`, picture to retake: r-material, r-vars, q-chooser, q-section.
+- **Still to fix in the cut**: Adjust linestyle (`drawing_linestyle.rs`): 2 pt under the Edges box instead of 8, its dropdowns end
+  10 pt before the box; dropdown texts in drawing dialogs start 5 pt in (`os_select`; `[select] left = 9`), feature dialogs 12;
+  the variable table's empty Name cell is 1 px narrower than its column. Asked nobody yet: export's locked Version field is darker
+  than a free one in light; thumbnails in Insert have a jagged light edge in dark (look's).
+- **Not looked at**: r-dr-tol, r-cons, r-bom-props (dialog seen, right but for the dropdown texts), r-sheet-props, r-named,
+  r-tab-manager, drw-drawing-properties-panel, drw-dimension-hover-matrix, view-cube-iso, tall view-cube-iso, r-text's other steps.
+- **Then**: chk, compile and tests (Mac), app on spark (`cxs.sh` -> `ringty`), pictures of the changed scenes, Classic compare of the
+  scenes with tabs, tables and the Material dialog once more, paths to the lead, move the tag, land.sh from design-typed. The lead
+  has no paths yet. Tick the four tickets below and NEW-LOOK-TWO-DEAD-GAPS (`7aca2aa302`).
+- Tell look: `config_panel.rs` has the same short line over its tables (`pane_head`; `table_title` once it is on main).
+- **agent/design-typed** (worktree design-next): 34 commits on `cc9ac2cf87`. First compile on ymini failed: `grabbed` missing in
+  `part_studio/section_manip.rs:664`, `veil` in `crates/ui/src/classic_tests.rs:355`, an unused `gpui_kit::px` in
+  `app-core/src/quantity_field.rs:146`, an empty line after a doc comment in `drawing_props.rs:77` (`probs.py ty5.log`; more may
+  follow, part-studio-ui stopped there). Fix, `all.sh`, `cm.sh`, `syncn.sh 59875e2d7b spark ymini`, run ty5 again. spark ticket
+  `design-cxn` was set aside by the lead: leave it. Guard sum 207.
+- `twoh.py` (run in a tree) lists elements that may get two hovers.
+- **look**: release_prefs, numbering_prefs, release_add_source, revision_template, custom_props, release_thumbs are mine;
+  `agent/look-fields` also changes `start_window.rs` and `behaviors.rs`: whoever lands second rebases.
+- Export's title row is 48 high (checked in the picture): no fault.
+- Values changed in the new look by design-typed, still to see: assembly dialogs' column, code compare, mate tooltip, drawing
+  dialogs' gaps, Zoom to selection beside the dialog, feature and instance list edges, Details with labels, all Preferences pages,
+  release settings, numbering's drawing, revision template while dragging, version dots, Tab manager, Print setup.
 
 ## NEWEST (12-27 05:46 UTC, wins over everything below)
 - **Runs not started yet, don't start again** (units active at 05:45): `design-cxs` (spark: app of `design-cut` = `cc9ac2cf87`, then unit `design-cut` = pictures + Classic compare -> `cut/cut.out`), `design-cxn` (spark: app + clippy of the cut after next), `design-ty4c` (ymini2, rerun of my fixed menu test; `ty4c.log`). spark is held by qa's takes, then skasm.
