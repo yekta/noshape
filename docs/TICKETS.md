@@ -15,6 +15,9 @@ copy; the small `.fs` cases are synthetic and may be typed into live). "main" = 
   NOSHAPE_BLEND_BUDGET=400 too). Ok on a saved document must stay Ok. After that its speed: 72 s for one edge.
   core 03:35: cause proven: `even_spline` (d5e3896995, since v0.4.114); with it off the body is 0.4.113's to the last digit. That body is valid and round all
   along, but the round overflows face 2's sharp edge and leaves a lip of 48 mm2 hanging past it. The first fix doesn't build it. live2 is asked what live does there.
+- [ ] P1 **FILLET-OVERFLOW-FOOT (core)** (main; a wrong body without an error; live2 12-27 03:45, first run) A 3 mm fillet on the foot of a boss R8, 1 mm from a
+  plate's side, Allow edge overflow ON: live carries the side on upwards, which trims the round (9 faces, 17 edges, 18515.2532 mm3). Ours gives the body for OFF:
+  11 faces, 23 edges, 18509.7312 (live's OFF: 10, 20, 18509.8110). The same rule is what FILLET-R3-REFUSED-SINCE-113 needs on free-form walls.
 - [ ] P1 **FILLET-OK-UNCHANGED (core)** (main of 12-26; found 12-27) a 3 mm fillet on the closed concave edge where a lofted post leaves a
   lofted body says Ok and gives the body back unchanged, the edge still sharp (5 faces, 248,024.2956 mm³ before and after). The
   rolling ball's fuse returned its input and only "valid, one solid" was asked. Synthetic, syn.py np=8 N=40 y=12.6 k=0.9. Wanted: the
