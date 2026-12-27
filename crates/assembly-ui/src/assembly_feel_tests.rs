@@ -2466,7 +2466,8 @@ fn an_open_row_menu_keeps_what_its_row_lights(cx: &mut TestAppContext) {
             let b = v.debug_bounds(Box::leak(rows[k].clone().into_boxed_str())).expect("the row");
             let at = gpui_kit::point(b.left() + px(x), b.center().y);
             let menu = v.update(|_, cx| crate::os_menu::open_bounds(cx));
-            assert!(menu.is_none_or(|m| !m.contains(&at)), "{}: under the open menu {menu:?}", rows[k]);
+            // (Measured inside its 1 px border.)
+            assert!(menu.is_none_or(|m| !m.dilate(px(1.)).contains(&at)), "{}: under the open menu {menu:?}", rows[k]);
             v.simulate_mouse_move(at, None, Modifiers::default());
             v.simulate_mouse_down(at, MouseButton::Right, Modifiers::default());
             v.simulate_mouse_up(at, MouseButton::Right, Modifiers::default());
