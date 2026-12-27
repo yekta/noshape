@@ -57,9 +57,9 @@ docs/DECISIONS.md (read first; it wins over anything here).
   assembly, ops. The assembly dialog's red run doesn't count (it failed for the layer), part-studio-ui's wasn't made.
 - **Known difference (P3, write it in when INTERFERENCE-ERROR-SAYS-NONE is ticked):** a plate 0.0001 mm thick through a block: live lists
   it, main's CLI finds nothing (0.0001, 0.00011 and 0.0002 mm none, 0.001 mm found). Script: /root/psui-scratch/plate/p.py.
-- **The stack in psui-bom2, rebased on psui-face3 0ed260e76b, each its own land after it:** psui-insconf 44764bda8c (f4 on ymini2 read:
-  its tests, clippy, assembly, assembly-ui and drawing green; in ops only the exploded view's old test, corrected since, and
-  AGENT_API.md, which needs no change from it), psui-interf 86aaf75afc, psui-viewkey d9ef828d1c. **f7 on ymini** (f7.log; waits, order there: skasm,
+- **The stack in psui-bom2, rebased on psui-face3 0ed260e76b, each its own land after it:** psui-insconf 44764bda8c (f4 on ymini2 read, rc 1:
+  its own 9 tests green, 1 red without the change as wanted; assembly and drawing in full green; the reds in ops (2) and assembly-ui (3) are
+  tests corrected since; its CLIPPY never got past assembly/analysis.rs, so ops' and assembly-ui's clippy is unproven until f7), psui-interf 86aaf75afc, psui-viewkey d9ef828d1c. **f7 on ymini** (f7.log; waits, order there: skasm,
   core, qa, then we) has this rebased tree and now also: AGENT_API7.md, model-core, assembly and ops in full, the two interference
   dialogs' tests with and without the change. The view key and the three corrections are compiled there for the first time.
 - **psui-rigid 7da10e2447 (checked out in psui-bom2; WIP on psui-viewkey, not compiled): "Edit…" for a rigid Part Studio.** Done:
