@@ -41,7 +41,7 @@ pub fn ops() -> Vec<Op> {
                 opt("part", s(), "A part of that Part Studio (`body:…` id or part name); default: the whole Part Studio."),
                 opt("rigid", json!({ "type": "boolean" }), "The whole Part Studio (no `part`): true (default) as one instance (the dialog's \"Insert entire Part Studio as rigid\"); false each of its parts as an instance of its own, as the dialog does with that off; the reply lists them in `inserted`."),
                 opt("sketch", s(), "A sketch of that Part Studio (feature id or name): the Insert dialog's sketches."),
-                opt("configuration", json!({ "type": ["object", "string"] }), "Configuration of the source: {input id: value}, or the Insert dialog's \"default\" (Reset to default) / \"last_viewed\" (Set to last viewed: the configuration the source shows)."),
+                opt("configuration", json!({ "type": ["object", "string"] }), "Configuration of the source: {input id: value}, or the Insert dialog's \"default\" (Reset to default) / \"last_viewed\" (Set to last viewed: the configuration the source shows; not with `document`)."),
                 opt("document", s(), "Another .noshape document to insert from (with `version`)."),
                 opt("version", s(), "With `document`: the name of one of its versions (the dialog lists named versions)."),
                 opt("part_number", s(), "With `document`: View released items: its released part or assembly with this part number, inserted at the version it was released at (no `source` / `part` / `version`)."),
@@ -495,8 +495,7 @@ fn insert(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
 
 /// Insert › Other documents: a part or Part Studio of another document, or
 /// its Assembly as one subassembly, pinned to a named version or to a
-/// released item's version (the default configuration, as the dialog
-/// inserts them).
+/// released item's version.
 fn insert_external(ctx: &mut Ctx, a: &Args, document: &str) -> Result<OpOutput, OpError> {
     let (source, label, item) = features::external_source(a, document)?;
     let (od, tab) = target(ctx, a)?;

@@ -8846,6 +8846,44 @@ fn assembly_inserts_another_documents_assembly_at_a_version() {
     assert_eq!(hist["history"][0]["description"], "Assembly 1 :: Insert : Part Studio 1 (other document)", "{hist}");
 }
 
+/// Another document's configured part: inserted, replaced and set by the input's and the option's names, as this
+/// document's own are.
+#[test]
+fn another_documents_part_comes_in_the_asked_configuration() {
+    let mut ctx = Ctx::new();
+    let lib = scratch("other-doc-config-lib.noshape");
+    let lib = lib.to_str().unwrap();
+    call(&mut ctx, "document_create", json!({ "path": lib }));
+    let sk = call(&mut ctx, "sketch_create", json!({ "plane": "plane:top" }))["sketch"].as_str().unwrap().to_string();
+    call(&mut ctx, "sketch_draw", json!({ "sketch": sk, "tool": "corner_rectangle", "points": [[0, 0], [40, 20]] }));
+    let region = call(&mut ctx, "sketch_get", json!({ "sketch": sk }))["regions"][0]["id"].clone();
+    let ext = call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": [region], "depth": "10 mm" } }))["feature"].clone();
+    call(&mut ctx, "config_add_input", json!({ "kind": "list", "name": "Size" }));
+    call(&mut ctx, "config_add_option", json!({ "input": "Size", "name": "Large" }));
+    call(&mut ctx, "config_configure", json!({ "feature": ext, "param": "depth", "input": "Size" }));
+    call(&mut ctx, "config_set_value", json!({ "feature": ext, "param": "depth", "configuration": "Large", "value": "30 mm" }));
+    call(&mut ctx, "history_create_version", json!({ "name": "V1" }));
+    call(&mut ctx, "document_create", json!({ "path": scratch("other-doc-config-top.noshape").to_str().unwrap() }));
+    let height = |ctx: &mut Ctx, inst: &Value| num(&call(ctx, "assembly_mass_properties", json!({ "instances": [inst] }))["volume"]) / (40.0 * 20.0);
+    let from = |more: Value| {
+        let mut v = json!({ "source": "Part Studio 1", "part": "Part 1", "document": lib, "version": "V1" });
+        v.as_object_mut().unwrap().extend(more.as_object().unwrap().clone());
+        v
+    };
+    let e = try_call(&mut ctx, "assembly_insert", from(json!({ "configuration": { "Size": "Huge" } }))).unwrap_err();
+    assert!(e.param.as_deref().is_some_and(|p| p.starts_with("configuration")), "{e:?}");
+    let e = try_call(&mut ctx, "assembly_insert", from(json!({ "configuration": "last_viewed" }))).unwrap_err();
+    assert_eq!(e.param.as_deref(), Some("configuration"), "{e:?}");
+    let large = call(&mut ctx, "assembly_insert", from(json!({ "configuration": { "Size": "Large" } })))["instance"].clone();
+    let plain = call(&mut ctx, "assembly_insert", from(json!({})))["instance"].clone();
+    let reset = call(&mut ctx, "assembly_insert", from(json!({ "configuration": "default" })))["instance"].clone();
+    assert_eq!([&large, &plain, &reset].map(|i| height(&mut ctx, i).round()), [30.0, 10.0, 10.0]);
+    call(&mut ctx, "assembly_replace", from(json!({ "instance": plain, "configuration": { "Size": "Large" } })));
+    call(&mut ctx, "assembly_set_configuration", json!({ "instance": reset, "configuration": { "Size": "Large" } }));
+    call(&mut ctx, "assembly_set_configuration", json!({ "instance": large, "configuration": { "Size": "Default" } }));
+    assert_eq!([&large, &plain, &reset].map(|i| height(&mut ctx, i).round()), [10.0, 30.0, 30.0]);
+}
+
 /// Insert and Replace › Other documents › View released items: a released part by its part number (and revision),
 /// at the version it was released at.
 #[test]
