@@ -106,7 +106,7 @@ impl MixedCorners {
 /// edge's side (live fillet-face-chain-duct-1224's face; an L-bracket's inner face). There too where two convex picks in
 /// line end at a concave one, the fourth edge not picked.
 fn concave_first(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &super::blend_section::BlendSpec, corners: MixedCorners) -> FResult<Option<bool>> {
-    super::blend_section::with_tools_work(corners.work(), || concave_rounds_first(ev, bi, edges, spec, corners))
+    super::blend_section::with_tools_work(corners.work(), || concave_rounds_first(ev, bi, edges, spec, corners).inspect(|r| eprintln!("work: came {r:?}"))) // MEASURING
 }
 
 fn concave_rounds_first(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &super::blend_section::BlendSpec, corners: MixedCorners) -> FResult<Option<bool>> {

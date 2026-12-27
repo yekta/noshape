@@ -1777,6 +1777,7 @@ impl ToolsBound {
     /// The tools' Booleans from here on given `steps` of work between them, at most what was left.
     fn new(steps: u64) -> Self {
         let before = TOOLS_LEFT.get();
+        let steps = steps.saturating_mul(std::env::var("NOSHAPE_TRY_X").ok().and_then(|v| v.parse().ok()).unwrap_or(1)); // MEASURING
         let given = steps.min(before);
         TOOLS_LEFT.set(given);
         ToolsBound { before, given }
@@ -1786,7 +1787,7 @@ impl ToolsBound {
 impl Drop for ToolsBound {
     fn drop(&mut self) {
         let used = self.given - TOOLS_LEFT.get();
-        if std::env::var_os("NOSHAPE_WORK_TRACE").is_some() {
+        if std::env::var_os("NOSHAPE_WORK_TRACE").is_some() || std::env::var_os("NOSHAPE_TRY_X").is_some() /* MEASURING */ {
             eprintln!("work: fillet.try {used} of {} steps", self.given);
         }
         TOOLS_LEFT.set(if self.before == u64::MAX { u64::MAX } else { self.before - used });
