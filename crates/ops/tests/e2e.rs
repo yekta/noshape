@@ -8761,6 +8761,42 @@ fn two_part_assembly(ctx: &mut Ctx, file: &str) -> (String, String) {
     (b, p)
 }
 
+/// A distance typed into a Planar mate's value box moves the free part that way along the other's axes, also when the
+/// part is turned, and leaves its turn and the other distance alone.
+#[test]
+fn a_distance_typed_into_a_planar_mate_moves_the_part_that_way() {
+    let mut ctx = Ctx::new();
+    let (block, pin) = two_part_assembly(&mut ctx, "planar-typed.noshape");
+    call(&mut ctx, "assembly_set_state", json!({ "instances": [block], "fixed": true }));
+    let top = |ctx: &mut Ctx, i: &str| call(ctx, "assembly_entities", json!({ "instance": i, "kind": "faces", "normal": [0, 0, 1] }))["faces"][0]["id"].as_str().unwrap().to_string();
+    let (on_pin, on_block) = (top(&mut ctx, &pin), top(&mut ctx, &block));
+    call(&mut ctx, "assembly_mate", json!({ "type": "planar", "a": { "instance": pin, "entity": on_pin }, "b": { "instance": block, "entity": on_block } }));
+    // The pin's axis (60, 0 in its Part Studio) and turn in the assembly.
+    let at = |ctx: &mut Ctx| {
+        let l = call(ctx, "assembly_list", json!({}));
+        let i = l["instances"].as_array().unwrap().iter().find(|i| i["id"] == pin.as_str()).unwrap().clone();
+        let q = glam::DQuat::from_xyzw(num(&i["rotation"][0]), num(&i["rotation"][1]), num(&i["rotation"][2]), num(&i["rotation"][3]));
+        (glam::DVec3::new(num(&i["translation"][0]), num(&i["translation"][1]), num(&i["translation"][2])) + q * glam::DVec3::new(60.0, 0.0, 0.0), q)
+    };
+    let typed = |ctx: &mut Ctx, dof: &str, value: &str| {
+        call(ctx, "assembly_mate_value", json!({ "mate": "Planar 1", "dof": dof, "value": value }));
+        at(ctx)
+    };
+    typed(&mut ctx, "x", "5 mm");
+    typed(&mut ctx, "y", "2 mm");
+    let (_, turned) = typed(&mut ctx, "rz", "30 deg");
+    let (p0, _) = typed(&mut ctx, "x", "5 mm");
+    let (p1, q1) = typed(&mut ctx, "x", "12 mm");
+    let (p2, q2) = typed(&mut ctx, "y", "-8 mm");
+    let (p3, _) = typed(&mut ctx, "y", "1 mm");
+    assert!((p1 - p0 - glam::DVec3::new(7.0, 0.0, 0.0)).length() < 1e-3, "x from 5 to 12 mm: {p0} to {p1}");
+    assert!((p3 - p2 - glam::DVec3::new(0.0, 9.0, 0.0)).length() < 1e-3, "y from -8 to 1 mm: {p2} to {p3}");
+    assert!((p2.x - p1.x).abs() < 1e-3, "y leaves x alone: {p1} to {p2}");
+    for q in [q1, q2] {
+        assert!(q.angle_between(turned) < 1e-5, "the part keeps its turn: {turned} to {q}");
+    }
+}
+
 /// Suppress from this BOM (live hm1226-asm-bomrows, -bomrows2): shown again, a suppressed row stands at its own place and
 /// the others keep their numbers; Flattened, a part also in a subassembly has one row, "1*", without the suppressed
 /// instances; Undo takes back the assembly's edit before it; the saved document opens with the same rows.
