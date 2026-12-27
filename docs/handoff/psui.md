@@ -30,25 +30,25 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (12-27 04:07)
+## NOW (12-27 04:36)
 
 **In force (lead, 03:4x):** hover speed run first of mine on ymini2; Move face's arrow with tests; SECTION-HATCH-GOGGLES by kinds of bodies, then a small test part. Straight on from this handoff, no waiting. End the turn at 180k (this turn ran to 274k: check agent_status more often).
 
 **A. psui-app1 failed its land at 04:01 and is queued again (LAST LINES of /root/psui-scratch/landapp2.log; new sha 6f301fa9cd, from worktree psui-bom2).** Cause: my own test a_dragged_leader_end_lights_the_edge_it_lands_on read 2 EDGE entries instead of 1, on Linux only. Not reproduced: either the view stood there twice as "EDGE*" and "EDGE" (mended in drawing_ui_state.rs) or the leader's line crossed another view (the test now counts the lit edge's view only). If it fails again, print the owners. When landed: tick OP-APPEARANCE-NEEDS-COLOR and DRW-CALLOUT-EDGE-NOT-LIT, release-note line.
 
-**B. Hover fix (psui-hov1, checked out in psui-bom2):** psui-h4 has run on ymini2 since 04:00 (h4.log). All "new" turns under 16 ms and tests green: autosquash on main, land.
+**B. Hover fix: h4 is all green (04:32).** Slowest move, four turns each: main 17.2 to 18.5 ms, fix 12.4 to 13.7 ms; edge tests 3 of 3; part-studio-ui 1477, model-core and assembly passed. Squashed on main as **189b54347f** (psui-hov1 in psui-bom2); unit psui-landhov queues it (landhov.log, "END rc 0" = queued; the sha may change by the rebase). When landed: sha to qa (Shell, Extrude, Move face takes), one release-note line to the lead, tick FACE-FIELD-HOVER-ACROSS-EDGE.
 
 **C. Arrow end-on (b38d8e96db):** Move face and Extrude CONFIRMED by live at 5 degrees (two takes each). Lands after B.
 
-**D. psui-face2 (worktree psui-bom, tip 92f7551661) has four more commits, NONE compiled:**
+**D. psui-face2 (worktree psui-bom, tip a8f5b962a2) has five more commits, NONE compiled:**
 - 529cf112dd assembly_edit_in_context takes a part inside subassemblies by path (ASM-AUDIT-P2 "edit in context of a nested part (op)"), e2e edit_in_context_takes_a_part_inside_a_subassembly. Standard content's Part number/Description already has its op.
 - 6a3d6439aa Section view's arrow gone within 12.5 degrees of end-on, its rings within 5.2, Part Studio and assembly (hm1227-arrow-endon-section CONFIRMED: arrow hidden at 10, drawn at 15; 11 to 14 asked at 04:03); renames manipulator_arrow to manipulator_end_on; test the_section_arrow_and_rings_are_gone_seen_end_on.
 - 92f7551661 menus by key (hm1227-menukeys2, -menukeys-cam CONFIRMED): in a right-click's menu and the camera menu an arrow closes it and turns the view, Space closes it, Enter and Tab do nothing; up/down with the keyboard in the feature list now turn the view unless the rollback bar has it; test a_right_clicks_menu_and_the_camera_menu_choose_nothing_by_key. Also alone as branch psui-menukeys (on psui-arrow).
-- psui-opchk3 on spark still waits in its queue; its source is this tip (synced 04:06). psui-fchain waits for h4's "END rc", then f1 to f3. Add render to f3's suites for the arrow.
+- The compile check still waits in spark's queue (remote ~/tmp/psui/opchk3.out; the local unit's rc 124 was only its wait); its source is a8f5b962a2 (synced 04:30). psui-fchain began f1 at 04:32, then f2, f3 (render added to f3). f1 now also runs the menu and arrow tests with the layer and without it (red wanted).
 
-**E. Behind an open right-click menu nothing lights** (hm1227-menubehind, first take): live has a full-window layer (#context-menu-layer). Plan: an occluding layer under right-click menus in the three hosts (os_menu::render_host, part_studio/menus.rs render_context_menu, the assembly's ctx_menu); a right press or Ctrl+click on it is handed on after the menu closed. Wheel, middle drag, right-click on another row, camera menu asked of live2 at 04:01 (hm1227-menubehind2). Write it when answered.
+**E. Behind an open right-click menu nothing lights (CONFIRMED, two takes): written, a8f5b962a2, not compiled.** os_menu::layer_behind(window, priority): an occluding layer under right-click menus (os_menu's host, the Part Studio's and the assembly's own); a press on it only closes the menu, a right press or Ctrl+click is handed on after a fresh frame. Not under the camera menu or a button's list. Test nothing_lights_behind_an_open_right_click_menu. Open: live2's hm1227-menubehind2 (wheel, middle drag, camera menu, a menu from the 3D view): ours lets no wheel through; change it if live does. A drawing's right-click menus have the layer too, not measured in live.
 
-**F. Goggles, corrected:** isolate only makes the other parts ghosts, which still go into the section mask, so the six pictures say NOTHING about which part is red. The model has 74 solids and one Composite (4405 faces, 5 mm3; the scene builder doesn't treat it apart). Running on vibe2 since 03:57: ~/tmp/psui/gg/only.jsonl (section_exclude: only0 to only4 = one big part alone in the mask, none, off_m05/p05/p5, flip, hq), ends with only.end. Count red with red.py's rule, then a small test part.
+**F. Goggles, 04:28:** each of the five big parts alone in the section: no red. All five and the small ones: 13,975 red pixels, 5 mm further 13,754, high quality 4,178 (so it hangs on the display mesh, not on the solids alone). The red lies in the caps of two big parts, half in each, so something else adds one there: a small part or the composite. Running on vibe2 (own processes 2351512/2351514): bis.jsonl = nosmall.png (all 70 small ones out) and b<k>_1 / b<k>_0.png (small parts whose number has bit k set / not set are out; order in small.json there). Ends with bis.end. The culprit's bit k is 1 when b<k>_1 has no red. If nosmall is red too, it is a pair of big parts: play pairs.
 
 
 
