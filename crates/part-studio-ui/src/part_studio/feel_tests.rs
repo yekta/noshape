@@ -4950,3 +4950,94 @@ fn a_press_right_after_a_jump_takes_what_lies_there_outside_a_sketch(cx: &mut Te
     }
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }
+
+/// Live ev1214-session-flange-edit-history s101 to s126: 70 typed over Sketch 1's only dimension (60) makes its hole
+/// larger too (10 to 11.67 mm), and the hole's top edge is taken all the way round where it then is, seen from above
+/// with Chamfer open.
+#[gpui::test]
+fn a_round_edge_is_taken_all_round_after_its_sketch_is_edited(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    let start = serde_json::json!({ "units": "mm", "features": [
+        { "type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": [{ "circle": [[0, 0], [30, 0]] }, { "circle": [[0, 0], [10, 0]] }] },
+        { "type": "extrude", "name": "Extrude 1", "params": { "entities": ["Sketch 1 region 0"], "endBound": "BLIND", "depth": "8 mm", "operationType": "NEW" } },
+        { "type": "newSketch", "name": "Sketch 2", "plane": "face through [20, 5, 8]", "shapes": [{ "circle": [[20, 0], [23, 0]] }] },
+        { "type": "extrude", "name": "Extrude 2", "params": { "entities": ["Sketch 2 region 0"], "endBound": "THROUGH_ALL", "operationType": "REMOVE" } },
+        { "type": "circularPattern", "name": "Circular pattern 1", "params": { "patternType": "FEATURE", "instanceFunction": ["Extrude 2"], "axis": ["face through [15, -25.98076, 4]"], "angle": "360 deg", "instanceCount": "4" } },
+        { "type": "fillet", "name": "Fillet 1", "params": { "entities": ["edge through [15, -25.98076, 8]"], "radius": "1 mm" } }
+    ] });
+    let (window, view) = part_studio_from(cx, "flange-round-edge", Some(start));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && !view.read(cx).display.bodies.is_empty());
+    let pointer = Pointer::new(cx, window, &view);
+    let above = |cx: &mut TestAppContext| {
+        pointer.vp.update(cx, |vp, cx| {
+            let size = vp.size();
+            vp.camera.set_view(noshape_render::StandardView::Top);
+            // The app's scale in the take: 0.275 mm a pixel.
+            vp.camera.fit_sphere(glam::DVec3::ZERO, 0.12, size.x / size.y);
+            let r = 0.12 * 0.275365e-3 / vp.camera.world_per_pixel(size.y);
+            vp.camera.fit_sphere(glam::DVec3::ZERO, r, size.x / size.y);
+            vp.request_frame(cx);
+        });
+        draw(cx, window);
+    };
+    let at = |cx: &mut TestAppContext, p: glam::DVec3| cx.update(|cx| pointer.vp.read(cx).project(p * 1e-3).unwrap());
+    let missed = |cx: &mut TestAppContext, r: f64| {
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("chamfer", w, cx))).unwrap();
+        wait_until(cx, window, |cx| view.read(cx).edit.is_some() && !view.read(cx).ui_busy());
+        above(cx);
+        let mut missed = Vec::new();
+        for k in 0..72 {
+            let a = f64::from(k) * 5f64.to_radians();
+            let p = at(cx, glam::DVec3::new(r * a.cos(), r * a.sin(), 8.0));
+            pointer.move_to(cx, &view, DVec2::new(5.0, 5.0));
+            pointer.move_to(cx, &view, p);
+            let got = cx.update(|cx| view.read(cx).hover.clone());
+            if !matches!(got, Some(Reference::Edge(_))) {
+                missed.push((k * 5, got.map_or("nothing", |r| if matches!(r, Reference::Face(_)) { "a face" } else { "another" })));
+            }
+        }
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.cancel_edit(w, cx))).unwrap();
+        wait_until(cx, window, |cx| view.read(cx).edit.is_none() && !view.read(cx).ui_busy());
+        missed
+    };
+    let before = missed(cx, 10.0);
+    let id = cx.update(|cx| view.read(cx).studio(cx).unwrap().features.iter().find(|f| f.name == "Sketch 1").unwrap().id);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.edit_feature(id, w, cx))).unwrap();
+    wait_until(cx, window, |cx| view.read(cx).sketch.is_some() && !view.read(cx).ui_busy());
+    above(cx);
+    let keys = |cx: &mut TestAppContext, k: &str| {
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_keystrokes(k);
+        draw(cx, window);
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    };
+    let rim = at(cx, glam::DVec3::new(21.2132, 21.2132, 0.0));
+    let value = at(cx, glam::DVec3::new(35.0, 35.0, 0.0));
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(crate::sketch_mode::Tool::Dimension, w, cx))).unwrap();
+    draw(cx, window);
+    for p in [rim, value] {
+        pointer.move_to(cx, &view, p);
+        pointer.click(cx, &view, p);
+    }
+    keys(cx, "7 0 enter");
+    keys(cx, "escape");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.finish_sketch(w, cx))).unwrap();
+    wait_until(cx, window, |cx| view.read(cx).sketch.is_none() && !view.read(cx).ui_busy());
+    let widest = cx.update(|cx| view.read(cx).display.bodies[0].mesh.positions.iter().map(|p| p[0].hypot(p[1])).fold(0f32, f32::max));
+    assert!((widest - 0.035).abs() < 1e-3, "the ring is {widest} m to its rim");
+    let after = missed(cx, 35.0 / 3.0);
+    assert!(before.is_empty() && after.is_empty(), "missed before {before:?}, after {after:?}");
+    // The take's click where the rim was before the edit, about 6 px inside the hole.
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("chamfer", w, cx))).unwrap();
+    wait_until(cx, window, |cx| view.read(cx).edit.is_some() && !view.read(cx).ui_busy());
+    above(cx);
+    let p = at(cx, glam::DVec3::new(-5.0, 8.66, 8.0)) + DVec2::new(-0.34, 0.45);
+    pointer.move_to(cx, &view, DVec2::new(5.0, 5.0));
+    pointer.move_to(cx, &view, p);
+    assert!(matches!(cx.update(|cx| view.read(cx).hover.clone()), Some(Reference::Edge(_))), "the rim lights");
+    pointer.click(cx, &view, p);
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let dialog = cx.update(|cx| view.read(cx).edit.as_ref().unwrap().dialog.clone());
+    let picked = cx.update(|cx| dialog.read(cx).feature.params.query("entities").to_vec());
+    assert!(matches!(picked[..], [Reference::Edge(_)]), "{picked:?}");
+}
