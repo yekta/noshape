@@ -2828,14 +2828,18 @@ impl InferenceMarks {
 /// A hovered / selected mate connector's owner part: its edges in the
 /// secondary yellow-green (#f2ff80; live (235,246,146) / (208,219,117) /
 /// (218,235,137) across an edge: 0.86 over the black edge and the face).
-pub fn owner_secondary(display: &StudioDisplay, body: &noshape_model::BodyId, up: &Uploader) -> Option<Instance> {
-    let b = display.body(body).filter(|b| !b.hidden)?;
+pub fn owner_secondary(display: &StudioDisplay, body: &noshape_model::BodyId, up: &Uploader) -> Vec<Instance> {
+    let Some(b) = display.body(body).filter(|b| !b.hidden) else { return Vec::new() };
     let mut lines = LineData::default();
     let [r, g, blue, _] = theme::view().highlight.chip.rgb8();
     for pl in &b.mesh.edges {
         lines.push_polyline(pl, [r, g, blue, 219], 0, 3.0, LineSegment::LIFTED);
     }
-    (!lines.segments.is_empty()).then(|| Instance::new(Drawable::Lines(up.upload_lines(&lines))).per_primitive_color().unpickable().layer(12))
+    if lines.segments.is_empty() {
+        return Vec::new();
+    }
+    let seen = Instance::new(Drawable::Lines(up.upload_lines(&lines))).per_primitive_color().unpickable().layer(12);
+    vec![seen.clone().hidden_only(), seen]
 }
 
 /// A lit mate connector's origin vertex: a secondary yellow-green disc ~10 px across under the glyph (live hover-matrix

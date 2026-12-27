@@ -966,6 +966,24 @@ fn b3_connector_hovered(cx: &mut TestAppContext) {
     assert!((25..=60).contains(&navy), "{navy} navy rim px (live 41)");
 }
 
+// All twelve edges of the owner show, the three hidden ones too (live2 hm1227-rowmenu-ps, two takes: the block's far lower
+// corner drawn through it).
+#[gpui::test]
+fn b3_connector_hovered_shows_its_owners_hidden_edges(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    let (m, _) = b3_cell(cx, false, CONNECTOR, State::Hovered);
+    let green = |c: &[[u8; 3]]| near_centre(c, 8.0).filter(|[r, g, b]| g >= r && *r > 190 && i32::from(*g) - i32::from(*b) > 50).count();
+    let mut missing = Vec::new();
+    for at in [[20., 30., 0.], [0., 15., 0.], [0., 30., 10.]] {
+        let p = m.screen(cx, at);
+        let lit = green(&m.crop(cx, p));
+        if lit < 20 {
+            missing.push((at, lit));
+        }
+    }
+    assert!(missing.is_empty(), "hidden edges with too few lit px: {missing:?}");
+}
+
 #[gpui::test]
 fn b3_connector_selected(cx: &mut TestAppContext) {
     let Some(_gpu) = gpu_pointer() else { return };

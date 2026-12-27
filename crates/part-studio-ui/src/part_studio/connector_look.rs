@@ -52,7 +52,7 @@ impl PartStudioView {
         let glyphs = scene_builder::connector_glyphs(&self.display, |r| self.connector_look(r, selection, cx), pick);
         let lit: Vec<_> = self.display.connectors.iter().filter(|c| !matches!(self.connector_look(&c.reference, selection, cx), ConnectorLook::Rest | ConnectorLook::Placed)).collect();
         let up = self.gpu.uploader();
-        let owners = lit.iter().filter_map(|c| self.connector_owner(&c.reference, cx)).filter_map(|b| scene_builder::owner_secondary(&self.display, &b, up));
+        let owners = lit.iter().filter_map(|c| self.connector_owner(&c.reference, cx)).flat_map(|b| scene_builder::owner_secondary(&self.display, &b, up));
         let origins = lit.iter().filter(|c| self.connector_on_vertex(&c.reference, cx)).map(|c| scene_builder::connector_origin_lit(c.origin, up));
         let owners: Vec<Instance> = owners.chain(origins).collect();
         (glyphs, owners)

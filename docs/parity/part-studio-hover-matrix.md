@@ -59,4 +59,6 @@ outside a dialog and, picked, fills #f0e3c6 (field_plane_*; ours was #f7e8ca: PL
   silhouette_hovered_other_selected, `field_hovered!` / `field_picked!` (Fillet's and Plane's fields), field_origin_*,
   field_connector_*, `rolled_alike!`, rolled_spline_face_and_edge, part_row_hovered_other_selected, transparent_hover_passes_through, transparent_selectable_hover_lights,
   part_selected_hovered.
+- 12-27: `b3_connector_hovered_shows_its_owners_hidden_edges`: a hovered or picked mate connector lights all edges of its
+  owner part in yellow-green, the hidden ones too (live hm1227-rowmenu-ps t1/t2, shot mc-hover).
 - Crops dump with NOSHAPE_HOVER_MATRIX_DUMP=<dir> (`cell-<name>.ppm`, a round_alike pair's comparison `-like`).
