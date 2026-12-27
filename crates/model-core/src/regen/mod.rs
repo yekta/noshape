@@ -721,6 +721,7 @@ impl Regenerator {
                         state.missing_refs.append(&mut ev.refused);
                         match result {
                             Ok(Ok(())) => {
+                                debug_assert_eq!(shared_body_id(ev.ctx.bodies.untracked()), None, "{} left two bodies with one id", f.type_id);
                                 // (Lost picks beside ones that resolve leave it OK, their count kept for the row's
                                 // tooltip and triangle: live missing-sel-1210, REST featureStatus OK.)
                                 if !ev.warnings.is_empty() {
@@ -968,6 +969,12 @@ fn apply_configured_names(display: &mut crate::display::StudioDisplay, ps: &Part
             b.color = c;
         }
     }
+}
+
+/// An id two bodies have (never: a query, a pick or a colour of one would find the other).
+fn shared_body_id(bodies: &[Arc<context::Body>]) -> Option<&crate::reference::BodyId> {
+    let mut seen = std::collections::HashSet::new();
+    bodies.iter().map(|b| &b.id).find(|id| !seen.insert(*id))
 }
 
 /// A feature's sub-features (its in-feature mate connectors) with their parameters' defaults filled in.
