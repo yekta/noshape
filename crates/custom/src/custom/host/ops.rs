@@ -847,9 +847,9 @@ fn op_boolean(i: &mut Interp, a: Vec<Value>) -> R<Value> {
     }
     if let Some((targets, tools)) = before {
         let mut st = cx.state.lock();
-        split_off_pieces(&mut st, &targets, &id);
+        let left = split_off_pieces(&mut st, &targets, &id);
         if let Some(op) = st.ops.values().find(|o| o.id == id).cloned() {
-            let new: Vec<TopoName> = st.ctx.bodies.iter().filter(|b| targets.contains(&b.id)).flat_map(|b| b.faces.iter()).filter(|n| tools.contains(&**n) || tools.contains(n.root())).map(|n| (**n).clone()).collect();
+            let new: Vec<TopoName> = st.ctx.bodies.iter().filter(|b| left.contains(&b.id)).flat_map(|b| b.faces.iter()).filter(|n| tools.contains(&**n) || tools.contains(n.root())).map(|n| (**n).clone()).collect();
             for n in new {
                 st.adopt(n, op.clone());
             }
@@ -861,8 +861,8 @@ fn op_boolean(i: &mut Interp, a: Vec<Value>) -> R<Value> {
 /// A subtraction that cut a target in pieces (a definition sheet a cut runs across: live c2-sm-rocker-enclosure-sm's
 /// Extrude 3 leaves two sheet metal parts): each new piece, its faces split from the target's, is that body's as an
 /// opSplitPart piece is (Parasolid's split body keeps its attributes): its attributes, its creators, hidden as it is,
-/// tracked with it and found by a pick of the target.
-fn split_off_pieces(st: &mut super::CtxState, targets: &[BodyId], id: &super::FsId) {
+/// tracked with it and found by a pick of the target. Returns the targets and their pieces.
+fn split_off_pieces(st: &mut super::CtxState, targets: &[BodyId], id: &super::FsId) -> Vec<BodyId> {
     let parents = |b: &crate::regen::context::Body| -> HashSet<TopoName> {
         b.faces.iter().filter_map(|n| match &**n {
             TopoName::Split { parent, .. } => Some((**parent).clone()),
@@ -883,10 +883,10 @@ fn split_off_pieces(st: &mut super::CtxState, targets: &[BodyId], id: &super::Fs
             }
         }
     }
-    if found.is_empty() {
-        return;
-    }
     let mut all: Vec<BodyId> = targets.to_vec();
+    if found.is_empty() {
+        return all;
+    }
     for (piece, from) in found {
         copy_attributes(st, &from, &piece);
         st.split_piece(&piece, &from);
@@ -896,7 +896,8 @@ fn split_off_pieces(st: &mut super::CtxState, targets: &[BodyId], id: &super::Fs
         st.split_body(&from);
         all.push(piece);
     }
-    st.splits.insert(id.clone(), (all, None));
+    st.splits.insert(id.clone(), (all.clone(), None));
+    all
 }
 
 /// A piece cut off a body carries the body's attributes too.
