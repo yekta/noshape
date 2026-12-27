@@ -30,46 +30,32 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (12-27 20:35, newest; where it differs from below, this wins)
-- **21:31 (newest). Decided by the lead: live's selection box on a just-inserted part's first press after a mate's tick is live's fault, ours moves the
-  part.** live2 is asked (relay) to add "live_defects" (from_step 30 / 31) to hm1227-asm-insdrop-thrice / -late before landing them; check it is there.
-- **Lost commits, checked:** 480 psui subjects since 12-24 (all branches and reflogs): only the four of psui-replay were left out. They were held back
-  on 12-26/27 "until the replays are clean"; the next stacks started from main without them. Everything else is on main, replaced, or in a waiting branch.
-- **Coupled drags, a fault of ours, fixed on psui-dragpx = 693632cda3** (parked): solver.rs levenberg_marquardt turned a part about its origin; 70 mm off
-  its axis the steps crept into the 100-step cap (screw 152 of 400 deg, rack 9.05 of 9.158 mm, gears 1 to 20 deg off). With a relation it now turns about its
-  mates' connectors (anchor, apply_delta_about). New test a_related_drag_lands_as_live_...; NOT compiled yet: s1 part 1 runs it on ymini ("== related",
-  "== without the mate's point (red wanted)"), d1 again. Model: /root/psui-scratch/da/lm3.py, lm4.py; live's angles: cyl.py, cyl2.py, g.py.
-- **hm1226-cylhold, drag16-asm-cylindrical:** the pixel rule gives live's angles (0.001 and 0.006 deg off); held hovers in the runner count from the press
-  (run.py held_pixels_as_live, own test green). **Still open:** drags past a slide limit (asm41-cylindrical, asm433-cyl-limits-*): live2 asked for second takes.
-- **psui-m6 ended:** all green but ops' agent_api_reference_is_current: my source copy had no docs/AGENT_API.md (put into s1's copy). Run that one test
-  with psui-blame's docs before cfgsel/blame land. **n4 part 2 on ymini2:** first two suites green, "== ps" running; part 3 to come. **ab5** tests rc 0, app building.
-- **21:06: the lead's seven tickets are all coded in waiting branches** and marked so in TICKETS.md (265a1743a1): nx3b has FILLET-ROW,
-  CONFIGURED-VARIABLE-ROW, EXPLODE-STEP-NAME, ASM-MENU-ROWS, INSERT-PENDING-ORDER; next4 has DRW-SYMBOL-DRAG; psui-spline the spline side.
-- **ASM-DRAG-ANGLE found:** our drag rule is live's exactly; live only holds the part at whole pixels, half a pixel right and up of the pointer.
-  With that five Revolute takes are exact to 0.001 degrees (/root/psui-scratch/da/fit.py). It is the replay's press, not the app:
-  `live_part_px` in ui_script.rs. Not explained yet: asm41-cylindrical s35 (20 degrees), asm42-screw-typed s41 (112), asm42-rack-drag-slider-reverse
-  (1.9), asm433-cyl-limits-* (3 to 7), hm1226-cylhold (4.9); Pin slot, Planar, Parallel limits are asm6's axes (replay with it).
-- **NEW psui-dragpx = fde7e902d9** (parked; checked out in psui-next3; on asm6): that, and the four commits of psui-replay that never reached main
-  (Cylindrical part held at its centre's depth, edge reach over the background, two test/doc ones). NOT compiled yet. psui-d1 (d1.log) tests it
-  on ymini after s1. Then an app of it for spark: play the drag takes of rp.lst (~/tmp/psui/rp on spark; 154 done, 61 match), then land after asm6.
-- insert-drop: live's first press after the mate's tick is a box also after 9 s (confirmed); after Space it moves the part (one take). No change made.
-- PS connector on a curved side: both of live2's cases have their second take; the ticket closes when psui-spline lands.
-- **Queued:** psui-nx3b b4d2eb57 (20:27; the ink test passed on ymini in m6's first-ps) and psui-key e95918e5 (its full suite 1505 passed, red without
-  each half of the fix). If one fails: fix in psui-bom (on psui-key), land again. After landing: release notes and tickets (summary, task 1 and 2).
-- **psui-m6** (ymini, m6.log): part 1 green (cfgsel's, blame's tests, each red without its fix; clippy). Part 2 waits for the slot: "== spline",
-  "== without tick (red wanted)", then assembly-ui, model-core, model; part 3 part-studio-ui, ops.
-- **psui-cfgsel = e7d039c015, psui-blame = 7d3ab37909** (rebased on it, parked). NEW: the tick of Change configuration clears the selection with nothing
-  changed too, Cancel keeps it (live2: confirmed, hm1227-asm-chgcfg-keep, cfg29 t2). m6's waiting source has it. No take is missing any more.
-- **psui-spline = de02ebc37c** (parked): the case "front's top" is out of its test, it is a fillet fault of its own: ticket
-  **FILLET-RUNS-ON-AT-A-CORNER (core)**: OCCT carries a fillet on to an edge up to 5.7 degrees off, live doesn't at 2.94 (local repro:
-  /root/psui-scratch/ss/a.jsonl with `/root/green/noshape batch`, a second). live2: case 1 confirmed (two takes), case 3 first take, both as we do.
-- **psui-s1** (s1.log) runs by itself after m6 if "== spline" is green: red without the first edge, clippy, full suites in 4 parts.
-- **20:51:** psui-nx3b and psui-key are in the land queue. `psui-spline` 0e6249d6e1 (side.rs is now model-core's `regen/side.rs`; NOT compiled yet): a Part Studio's Mate connector on a curved side runs along the edge (live2 20:43, 20:45), and one at an edge's far end no longer lands at the near end; psui-s1 runs it after m6 with three red controls (edge, way, end).
-- m6: spline side green (5 tests), "without tick" red as wanted; the suites run. n4 part 1 green; its "without cover" is red as the menu's 1 px border covers the row's press at the same x (test now counts it, ac70d1ae25); part 3 proves it: cover red with "under the open menu", left (59 px) green.
-- **MENU-ROW-ASM-FOLDER** is in psui-nx3b, **MENU-ROW-MATE-MARK** in psui-next4 (n4 waits on ymini2 behind qa and skasm): tick after landing.
-- TAKE-BREAK-LINE-INDEX: hover is on main (7e1dae64dc); replay hm1225-drw-breakdrag. PS-CONNECTOR-CURVED-SIDE-TURNS: coded on psui-spline 0e6249d6e1, see the top.
-- skasm asks (relay 20:3x): if live places drw431-dim-frame-edge's dimension only at Escape, that is ours to fix; live2 takes it again.
-- spark: ab5's build in the queue, rn4 after it. All after psui-key lands after the 05:00 release is cut.
+## NOW (12-27 21:52, newest; where it differs from below, this wins)
+- **On main (40d5ce3b): psui-nx3b and psui-key**, so in the 05:00 release. Tickets ticked. vibe2's ~/agents/psui-bom deleted. The local worktree
+  psui-bom now has **psui-solver** checked out (next4 is only a branch, parked).
+- **1. psui-solver (from main, parked, lands FIRST, alone): ticket P2 ASM-RELATION-DRAG-STOPS-SHORT.** Two faults of ours: (a) a part 70 mm off its axis
+  was turned about its own origin, the steps crept into the 100-step cap: now about its mates' connectors (`apply_delta_about`, `anchor`); (b) one solve
+  counted a screw's / rack's turns from where the step began, wrapped at half a turn: now read from the travel (`travelled_turns`, `relation_residual`).
+  The test is still RED (dx1.log, spark, a+b): the rack lands on 9.158 at every origin, but the screw goes up 13.776 mm (live 11.123: 496 deg is no nearest
+  point; the valid ones are 400.5 and 573.7, da/land.py) and the gears are far off. Cause so far: only the FIRST of the four steps, from rest, lands wrong,
+  in every case, whatever the origin (rack 8.749 mm for 2.29, gear 115 px off for a 50 px pull); from the second on a step lands. The Python model
+  (da/lm4.py, lm6.py) has no such jump and gives live's values. Next: **dx2.log** (unit psui-dx2): each path taken (PATH ...) and the Levenberg steps
+  (LM in / it / out) of every solve: read the first "PATH" to "DBG ... k1" of each case. Fix it in psui-bom, then `touch /root/psui-scratch/v1.go`:
+  **psui-v1** (v1.log, ymini2, after n4's END) runs psui-solver's tip: red without point / turns (v1no/*.rs, remake them), all of assembly, clippy,
+  assembly-ui, ops. "Without turns" must be red, else add a case with a step over half a turn. All green: land from psui-bom.
+  Note: "Dragging a part on a screw, rack or gear relation takes it all the way to the pointer."
+- **2. psui-spline = 10dbbfe4f0** (parked): s1 on ymini: its tests green, each control red, clippy's one error fixed in the newest commit (run clippy again),
+  part 2 green (assembly, model-core, model); parts 3 and 4 run. On asm6: to land before asm6 it needs its own base; else after asm6.
+- **3. psui-next4 = ac70d1ae25** (parked): n4 parts 1 and 2 green, part 3 waits on ymini2 (`cover` must be red, `left` green). rn4 (spark, 119 takes) waits.
+- **4. psui-cfgsel e7d039c015 / psui-blame 7d3ab37909** (parked, on an older next4: rebase --onto): all green but ops' agent_api_reference_is_current, which
+  my copy lacked docs/AGENT_API.md for: run that one test with psui-blame's docs, then land. cfg29 to replay.
+- **psui-dragpx = 45003a8b99** (parked; in psui-next3; on asm6): the replay's press at live's pixel, the four lost commits of psui-replay, held hovers, and the
+  solver commits (drop them once psui-solver is on main). psui-d1 (d1.log) tests it on ymini after s1; then an app on spark, takes of rp.lst.
+  Close ASM-DRAG-ANGLE with it. Still open: drags past a slide limit (asm41-cylindrical, asm433-cyl-limits-*): live2 asked for second takes.
+- **Decided by the lead:** a box on a just-inserted part's first press after a mate's tick is live's fault; ours moves the part. live2 is asked (relay) to add
+  "live_defects" (from_step 30 / 31) to hm1227-asm-insdrop-thrice / -late; check it is there.
+- FILLET-RUNS-ON-AT-A-CORNER is core's. TAKE-BREAK-LINE-INDEX: replay hm1225-drw-breakdrag. skasm (relay 20:3x): if live places drw431-dim-frame-edge's
+  dimension only at Escape, that is ours to fix; live2 takes it again.
 
 ## Before (12-27 20:08)
 - **psui-key = 95e8a6ede9** (reworked, parked): its test showed a second bug: from the view straight onto a part's or default
