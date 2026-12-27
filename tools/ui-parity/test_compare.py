@@ -455,3 +455,18 @@ for _rows, _title, _same in ((["A", "B"], "Insert parts and assemblies", True), 
     a, b = _insert(["A"], _rows, _title), _insert(["A", "B"], ["A", "B"], _title)
     run.insert_pending_unsaved(a, b)
     assert (a["assembly"] == b["assembly"]) == _same, (_rows, _title, b)
+
+# A turn live's own takes disagree about: ours is turned to live's angle; another height, tilt or axis still differs.
+def _turned(deg, height=30.0, tilt=0.0, centre=(20.0, 20.0)):
+    c, s = math.cos(math.radians(deg)), math.sin(math.radians(deg))
+    ct, st = math.cos(math.radians(tilt)), math.sin(math.radians(tilt))
+    x, y = centre[0] - 70 * c, centre[1] - 70 * s
+    return {"steps": [{"step": 35, "state": {"assembly": {"instances": [{"name": "Part 2 <1>", "transform": [c, s * ct, -s * st, x, s, -c * ct, c * st, y, 0.0, -st, -ct, height, 0.0, 0.0, 0.0, 1.0]}]}}}]}
+
+
+_free = [{"steps": [[35, 36]], "instance": "Part 2 <1>", "axis": [[20, 20, 0], [0, 0, 1]]}]
+for _ours, _turns, _same in ((_turned(0), _free, True), (_turned(-170), _free, True), (_turned(0), [], False), (_turned(0, height=29), _free, False), (_turned(0, tilt=3), _free, False), (_turned(0, centre=(21, 20)), _free, False)):
+    a = _turned(-20.14)
+    run.turned_as_live(a, _ours, _turns)
+    run.placed_alike(a["steps"][0]["state"], _ours["steps"][0]["state"])
+    assert (a == _ours) == _same, (_ours, _same)
