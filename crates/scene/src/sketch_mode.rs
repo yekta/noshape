@@ -962,6 +962,39 @@ impl PressHold {
     }
 }
 
+/// How long a dragged point's pointer lies still before the release: only then is the point tied level or plumb with what it
+/// was dropped beside (live2 hm1226-ptvert3: let go right after the last move no, after 100 ms and more yes; between unmeasured).
+#[derive(Clone, Copy, Debug)]
+pub struct DropRest {
+    at: DVec2,
+    since: Instant,
+    let_go: Option<Instant>,
+}
+
+impl DropRest {
+    const TIME: Duration = Duration::from_millis(50);
+
+    pub fn new(at: DVec2, now: Instant) -> Self {
+        Self { at, since: now, let_go: None }
+    }
+
+    pub fn moved(&mut self, to: DVec2, now: Instant) {
+        if to != self.at {
+            *self = Self::new(to, now);
+        }
+    }
+
+    /// (A slow step takes the release again once it's done: the first time counts.)
+    pub fn released(&mut self, at: DVec2, now: Instant) {
+        self.moved(at, now);
+        self.let_go.get_or_insert(now);
+    }
+
+    fn rested(&self) -> bool {
+        self.let_go.is_none_or(|t| t.saturating_duration_since(self.since) >= Self::TIME)
+    }
+}
+
 /// How far outside a right-to-left box a Point or a curve is still taken, by the box's area in pixels, whatever its shape and
 /// what it crosses (live2 boxpoint.json: 100 x 100 takes a Point 2.5 px out, 3.5 not; 101 x 101 one 13.5 px out, 14.1 not, and
 /// a line or circle 1.6 px out, 2.5 not).
@@ -1134,6 +1167,7 @@ pub struct SketchEditor {
     pub after_box: Option<BoxClick>,
     /// The press held now, or the last one.
     pub hold: Option<PressHold>,
+    pub drop_rest: Option<DropRest>,
     /// Point snapped to while dragging a point (constrained on release).
     drag_snap: Option<(EntityId, DVec2, Drop)>,
     /// A dragged point's model edge under the pointer (the view finds it; no sketch target in reach): on release the
@@ -2363,6 +2397,7 @@ impl SketchEditor {
             box_remove: false,
             after_box: None,
             hold: None,
+            drop_rest: None,
             drag_snap: None,
             drag_external: None,
             picks: Vec::new(),
@@ -8626,11 +8661,8 @@ impl SketchEditor {
                 // (Not for a point dropped on the Origin where its sibling sits; a line's end level with its start
                 // there takes a second HORIZONTAL: live dd458-driven-to-driving s41.)
                 let on_sibling = sibling_at_origin && in_point(pos, r_point).is_some();
-                // (Nor for a Point on its own: live2 hm1225-slowplane s307, hm1226-ptvert, a pixel beside the Origin's upright
-                // before the drag or not. One tied level with a line's end does: hm1225-levelpull s398.)
-                let lone = !sk.entities().any(|e| e.id != id && e.point_refs().contains(&id))
-                    && !sk.constraints().any(|c| c.kind.entities().contains(&id));
-                let origin = (!sk.entity(id).is_some_and(|e| e.external) && !on_sibling && !lone).then_some((noshape_sketch::ORIGIN, DVec2::ZERO));
+                let origin = (!sk.entity(id).is_some_and(|e| e.external) && !on_sibling).then_some((noshape_sketch::ORIGIN, DVec2::ZERO));
+                let lone = sk.users_of_point(id).is_empty() && sk.constraints_on(id).is_empty();
                 arc_end
                     .and_then(|o| Some((o, sk.point(o)?)))
                     .into_iter()
@@ -8648,10 +8680,13 @@ impl SketchEditor {
                         // the axis took a HORIZONTAL between them).
                         let was = self.drag_origin.as_ref().and_then(|o| Some((o.point(id)?, o.point(other)?)));
                         let level_before = |h: bool| was.is_some_and(|(a, b)| if h { (a.y - b.y).abs() < 1e-12 } else { (a.x - b.x).abs() < 1e-12 });
+                        // Nor a point tied to nothing that stood by the Origin's level before (live2 hm1225-slowplane s306, held
+                        // still for 100 ms; hm1226-ptvert3's came from 39 px and further beside it).
+                        let stood = |h: bool| lone && self.drag_origin.as_ref().and_then(|o| o.point(id)).is_some_and(|a| within(a, h));
                         // With the Origin, the pointer level too: a split point held on its line, the pointer off it,
                         // takes nothing (live sk28-split-point-drag, sk36-split-rect-bottom-then-drag).
                         let pointer_level = |h: bool| other != noshape_sketch::ORIGIN || self.cursor.is_none_or(|c| within(c, h));
-                        [(off(pos, true), DVec2::new(pos.x, q.y), true), (off(pos, false), DVec2::new(q.x, pos.y), false)].into_iter().filter(|(_, _, h)| within(pos, *h) && pointer_level(*h) && (other == noshape_sketch::ORIGIN || !level_before(*h)) && level_partner(sk, id, other, *h).is_some()).min_by(|a, b| a.0.total_cmp(&b.0)).map(|(d, at, h)| (d, other, at, h))
+                        [(off(pos, true), DVec2::new(pos.x, q.y), true), (off(pos, false), DVec2::new(q.x, pos.y), false)].into_iter().filter(|(_, _, h)| within(pos, *h) && pointer_level(*h) && (if other == noshape_sketch::ORIGIN { !stood(*h) } else { !level_before(*h) }) && level_partner(sk, id, other, *h).is_some()).min_by(|a, b| a.0.total_cmp(&b.0)).map(|(d, at, h)| (d, other, at, h))
                     })
                     .min_by(|a, b| a.0.total_cmp(&b.0))
                     .map(|(_, other, at, h)| (other, at, Drop::Level(h)))
@@ -8847,8 +8882,10 @@ impl SketchEditor {
                 // a semicircle's centre held on its ends' midpoint, dragged off the axis: no HORIZONTAL added).
                 let stuck = |id: EntityId| drag_origin.as_ref().and_then(|o| o.point(id)).zip(data.sketch.point(id)).is_some_and(|(a, b)| a.distance(b) < self.world_per_px * 0.5);
                 let mut merged_into = None;
+                let rested = self.drop_rest.take().is_none_or(|r| r.rested());
                 if let (DragHandle::Point(id), Some((target, at, drop))) = (handle, self.drag_snap.take())
                     && !stuck(id)
+                    && (rested || !matches!(drop, Drop::Level(_)))
                 {
                     let target = if target == noshape_sketch::ORIGIN { origin_point(&mut data.sketch) } else { target };
                     // The hidden Origin stand-in is constrained to, not merged into.
@@ -24220,9 +24257,10 @@ mod tests {
     }
 
     /// Live2 hm1225-levelpull s398: a lone Point tied level with a line's end and dropped 7 px off the Origin's level takes it.
+    /// So does one tied to nothing, if the pointer rested before the release (hm1226-ptvert3).
     #[test]
     fn a_point_tied_level_with_a_lines_end_takes_the_origins_level() {
-        for tied in [true, false] {
+        for (tied, rests) in [(true, true), (true, false), (false, true), (false, false)] {
             let (mut ed, mut d) = editor(Tool::Select);
             ed.world_per_px = 0.275365e-3;
             let l = d.sketch.add_line(v(25.88e-3, 8.12e-3), v(38.36e-3, 11.58e-3));
@@ -24231,26 +24269,39 @@ mod tests {
             if tied {
                 d.sketch.add_constraint(ConstraintKind::Horizontal { a: end, b: Some(p) }).unwrap();
             }
+            let begin = Instant::now();
+            let mut still = DropRest::new(DVec2::ZERO, begin);
+            still.released(DVec2::ZERO, begin + Duration::from_millis(if rests { 100 } else { 0 }));
+            ed.drop_rest = Some(still);
             drag(&mut ed, &mut d, v(15.15e-3, 8.12e-3), v(15.15e-3, 1.9e-3));
-            assert_eq!(d.sketch.point(p).unwrap().y.abs() < 1e-9, tied, "tied {tied}: {:?}", d.sketch.point(p));
-            assert_eq!(d.sketch.constraints().count(), if tied { 2 } else { 0 });
+            assert_eq!(d.sketch.point(p).unwrap().y.abs() < 1e-9, rests, "tied {tied}, rests {rests}: {:?}", d.sketch.point(p));
+            assert_eq!(d.sketch.constraints().count(), usize::from(tied) + usize::from(rests));
         }
     }
 
-    /// Live2 hm1226-ptvert, hm1225-slowplane s307: a Point on its own dropped a pixel beside the Origin's upright stays there
-    /// free, from beside it or from elsewhere; a line's end there takes a Vertical.
+    /// Live2 hm1226-ptvert3, hm1226-ptvert1, hm1225-slowplane s307: a Point on its own and a line's free end dropped a pixel
+    /// beside the Origin's upright take a Vertical when the pointer rests before the release, and stay there free when not.
     #[test]
-    fn a_lone_point_dropped_plumb_with_the_origin_takes_no_vertical() {
+    fn a_point_dropped_plumb_with_the_origin_takes_a_vertical_only_after_a_rest() {
         let to = v(0.2754e-3, -13.6306e-3);
+        let ms = Duration::from_millis;
+        let begin = Instant::now();
         for from in [v(0.5507e-3, -24.6452e-3), v(11.0146e-3, -24.6452e-3)] {
-            for lone in [true, false] {
+            for (alone, rest, tied) in [(true, 0, false), (true, 100, true), (true, 1200, true), (false, 0, false), (false, 100, true)] {
                 let (mut ed, mut d) = editor(Tool::Select);
                 ed.world_per_px = 0.275365e-3;
-                let p = if lone { d.sketch.add_point(from) } else { let l = d.sketch.add_line(v(0.04, -0.05), from); d.sketch.endpoints(l).unwrap().1 };
+                let p = if alone { d.sketch.add_point(from) } else { let l = d.sketch.add_line(v(0.04, -0.05), from); d.sketch.endpoints(l).unwrap().1 };
+                let mut still = DropRest::new(DVec2::ZERO, begin);
+                still.moved(DVec2::new(-1.0, 40.0), begin + ms(300));
+                still.released(DVec2::new(-1.0, 40.0), begin + ms(300 + rest));
+                still.released(DVec2::new(-1.0, 40.0), begin + ms(5000));
+                ed.drop_rest = Some(still);
                 drag(&mut ed, &mut d, from, to);
                 let at = d.sketch.point(p).unwrap();
                 let plumb = d.sketch.constraints().any(|c| matches!(c.kind, ConstraintKind::Vertical { .. }));
-                assert_eq!((plumb, at.x.abs() < 1e-9), (!lone, !lone), "from {from:?}, alone: {lone}: {at:?}");
+                // One tied to nothing that stood there before the drag stays free (hm1225-slowplane s306).
+                let tied = tied && !(alone && from.x < 1e-3);
+                assert_eq!((plumb, at.x.abs() < 1e-9), (tied, tied), "from {from:?}, alone: {alone}, rest {rest} ms: {at:?}");
             }
         }
     }

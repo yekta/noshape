@@ -9,7 +9,7 @@ use super::value_ink::Value;
 use crate::actions::*;
 use crate::assets::icon_path;
 use crate::os_menu::{OsContextMenuExt as _, OsMenuItem};
-use crate::sketch_mode::{ConstraintTool, EditOutcome, ExternalSnap, PickList, PressHold, SketchEditor, Tool};
+use crate::sketch_mode::{ConstraintTool, DropRest, EditOutcome, ExternalSnap, PickList, PressHold, SketchEditor, Tool};
 use crate::theme::{p, with_alpha};
 use crate::viewport::{Viewport, ViewportEvent};
 use glam::{DVec2, DVec3};
@@ -2646,10 +2646,16 @@ impl PartStudioView {
         });
         if let Some(ed) = &mut self.sketch {
             match ev {
-                ViewportEvent::ToolDown { position, .. } => ed.hold = over_plane.then(|| PressHold::new(*position, at)),
+                ViewportEvent::ToolDown { position, .. } => {
+                    ed.hold = over_plane.then(|| PressHold::new(*position, at));
+                    ed.drop_rest = Some(DropRest::new(*position, at));
+                }
                 ViewportEvent::ToolDrag { position, .. } | ViewportEvent::ToolUp { position, .. } => {
                     if let Some(h) = &mut ed.hold {
                         h.moved(*position, at);
+                    }
+                    if let Some(r) = &mut ed.drop_rest {
+                        if matches!(ev, ViewportEvent::ToolUp { .. }) { r.released(*position, at) } else { r.moved(*position, at) }
                     }
                 }
                 _ => {}
