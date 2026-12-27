@@ -1,6 +1,7 @@
-# design: current state (2026-12-27 04:33 UTC)
+# design: current state (2026-12-27 04:46 UTC)
 
 ## FIRST (12-27 04:33 UTC, wins over everything below)
+- **04:46: half b of `design-cut`'s tests is green on ymini** (app-core, app, ops coverage: 228 passed; clippy OK). Its one warning (an unneeded `mut` in a test) is fixed: tag `design-cut` = `cc972807f3` now, `agent/design-typed` rebased on it, tip `76002dcff8` (the shas below are from before that). Half a (`design-ty4`, ymini2) is running; the app on spark still waits.
 - **Branch `agent/design-typed` (worktree design-next) tip is `cfee4ca6a2`**: 16 commits on `design-cut`; `design-cxn`'s waiting copy on spark synced to it, checksums same. **Never compiled**: expect type errors.
 - New since `d82ac7b1f4`: `42e9b1c5a5` variable studio + main.rs (sections `[typing]`, `field.wrong-cell`), `0f89420d4c` shortcut sheet, mixer, notifications, properties, previews (`[preview]`), dates; `cfee4ca6a2` the app crate, dialogs, toolbar's editor. Helpers: `form_place_in_window()`, `cast(y, blur)`, `length::{caret_sm,md,lg, help_window…}`, `os_menu::open_under_pointer/open_over_pointer`.
 - `modal_top` existed twice in crates/ui (would not have compiled): the one for a dialog's distance from the top is now `modal_from_top`. `dups.py` (scratch, in the tree) finds such pairs: run it with chk.sh and roleck.py before a build.
