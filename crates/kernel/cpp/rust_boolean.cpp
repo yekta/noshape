@@ -8296,8 +8296,12 @@ bool solid_inside_out(const TopoDS_Shape& solid)
     if (d <= blo + 3 * tol)
       return true;
   }
-  // (Its volume's sign: integrated to 5 % (OCCT's adaptive integration), not to the last digit: cf-surface-pattern's
-  // B-spline part took 220 ms a check.)
+  // Its volume's sign: by a few points a face where that is far from nothing, else and before it's called inside out
+  // integrated to 5 % (OCCT's adaptive integration: cf-surface-pattern's B-spline part took 220 ms a check).
+  TopoDS_Compound nothing;
+  BRep_Builder().MakeCompound(nothing);
+  if (const rust::Vec<double> v = volume_change_within(OcShape(nothing), OcShape(solid), -1, 100000); v.size() == 2 && v[0] > 5 * v[1])
+    return false;
   GProp_GProps g;
   BRepGProp::VolumeProperties(solid, g, 0.05, true);
   return g.Mass() < 0;
