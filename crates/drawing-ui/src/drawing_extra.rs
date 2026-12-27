@@ -877,6 +877,7 @@ impl DrawingEditor {
                     let unmoved = this.sheets_ref_menu_at.as_ref().is_some_and(|(key, at)| Some(key) == k.as_ref() && *at == window.mouse_position());
                     if *on {
                         this.sheets_ref_hover = k;
+                        this.sheets_ref_menu_at = None;
                     } else if this.sheets_ref_hover == k && !unmoved {
                         this.sheets_ref_hover = None;
                     }
