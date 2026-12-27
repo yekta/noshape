@@ -34,16 +34,17 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - **ONE STACK now (lead's order, no sixth branch): psui-rel = 98641ef3d6** (parked/psui-rel, checked out in psui-next3, all committed) = origin/main of 22:57 +
   psui-stack (tag psui-rel-base) + relcfg + refrep + dragpx without its solver commits, and with asm6's two replay commits (triad ring 105 px, second
   move after a click). It merged without a conflict. psui-relcfg, psui-refrep and psui-dragpx are replaced by it; dragpx no longer waits for asm6 or the solver.
-- **Unit psui-r1** (r1.sh, r1run.sh, relno.py, relno2.py, r1.log; ymini2, after v1's END, one ticket, about 35 min): new tests, "without the configuration"
+- **Unit psui-r2** (r2.sh, r1run.sh, relno.py, relno2.py, r1.log; now on YMINI, folder psui-spline, in line since 23:05, one ticket, about 35 min): new tests, "without the configuration"
   (three reds wanted), "without the rest" (five reds wanted: Replace in drawing-ui and ops, the Cylindrical hold, far_exact, held_where_live), clippy, then
   every touched crate whole. It writes docs/AGENT_API.md anew: copy r1-AGENT_API.md over the file in psui-next3 and commit. w1 is gone.
 - **Unit psui-ab5** (ab5.sh, ab5.log; spark, after rn4's END): psui-rel's app, then its 94 takes (rn5.lst: 10 triad, 4 reach2, 80 part drags; results rn5ok/).
-- **Order of landing:** s4 "done takes, r 0" -> psui-land-spl, psui-land4; v1 green -> psui-solver alone; r1 green and rn5 read -> psui-rel
+- **The stack is green (s4 r 0) and landing as one** since 23:04: branch psui-land-stack = psui-stack, unit psui-landst (landst.log: QUEUED or the error).
+- **Order after it:** v1 green -> psui-solver alone; r1 green and rn5 read -> psui-rel
   (`git rebase --onto origin/main psui-rel-base` once the stack is on main). Notes for psui-rel: "Inserting a released configuration of a part inserts that
   configuration."; "Replacing a drawing's reference with a part of another document works."; "An edge is as easy to pick over the background as over a face."
 - **Next cause, read, not coded: DRW-CONFIG-OTHER-SOURCES** (docs/TICKETS.md). Waits for live2 (relay 22:59 Replace followed to a pick, 23:01 Change
   configuration on other references).
-- UI-GLYPHS-IN-NO-FONT is look's (lead). psui-turns: still in its check at 22:57 (queued 22:31).
+- UI-GLYPHS-IN-NO-FONT is look's (lead). psui-turns is on main (9149c59fcf): update ASM-MATE-DRAG-433 for its s28.
 
 ## 12-27 22:54
 - **Stack part 4 is green but for four Part Studio UI tests** (take_player_tests.rs 910, 928, 949, 975) that read takes my Mac copy lacked. The takes are
