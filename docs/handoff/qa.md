@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-27 20:16)
+# QA handoff (agent qa; current state only, updated 2026-12-27 20:26)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,26 +7,26 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (2026-12-27 20:16 UTC)
+## RESUME HERE (2026-12-27 20:26 UTC)
 
-**GO sent at 20:01 for 4a5f765cbc (v0.4.119), HOLD taken out (dfb8fc80c3).** The lead tags once CI 52155650131 is green; the build
-takes about 2.5 h and can be stopped until it is published. Verdict and numbers: compat/verdict-0.4.119.md (144 of 224 takes, 36
-others, 0 worse). Meanwhile, in the lead's order:
-1. **edgetop step 662 on v0.4.118** (vibe2 user unit qa-ecfull; cw119/edgecut/full118.log, picture and JSON in edgecut/full118).
-   Live takes the whole edge ("Length 39.928"), 4a5f765cbc a point. v0.4.118 takes the edge: tell the lead AT ONCE. The same
-   fault there: correct the note on SKETCH-MIDDLE-BACK-EDGE.
-2. **Timed check of all user documents**, v0.4.118 against CLI 5aeafcf4 (the same engine code), result to the lead by 22:15.
-   Private: vibe2 unit qa-udpriv behind bool's gate (~/keep/qa/ud119, ends with UDPRIV-DONE). Public: local units qa-ud119-ymini
-   (191 documents) and qa-ud119-ymini2 (62), results in /root/qa-scratch/ud119/<host>. Read with
-   `python3 bin/udread.py <jsonl> <percent>`. Slower means 20 % and 0.1 s or more. What didn't run is "not measured".
-3. **Question dialogs and Import at 12**: vibe2 unit qa-dlg119, ~/keep/qa/dlg119 (13 takes, light and dark); radii with
-   dlgshapes.py from the .shapes files, crops with dlgcrop.sh (start page 522 210, document window 402 150).
-   **Then Classic dark** on spark: tickets 3690887, 3691239, 3691676; the app builds itself (unit qa-spdarkapp,
-   compat/sparkapp-4a5f.log). "NOT MEASURED, no app" in a dark log means play again.
-4. **Install and update** from 0.4.117 and 0.4.118 on three systems once the files exist (bin/qa-relsmoke.sh, mac-smoke.sh, qa-os.yml,
-   .github/release/check_restart.py).
+**v0.4.119 is tagged at 4a5f765cbc (20:24:41), release run 52166530801, published about 22:50; until then the lead can stop it.**
+Verdict and numbers: compat/verdict-0.4.119.md (GO 20:01). Open, in order:
+1. **Timing report to the lead by 22:15**, v0.4.118 against CLI 5aeafcf4 (same engine code). Name every feature 20 % and 0.1 s slower
+   (only the 3 mm fillet in c2-valve-config is allowed), every status difference and everything not measured. Read with
+   `python3 bin/udsum.py <jsonl>` and `bin/udread.py <jsonl> 10`.
+   - ymini DONE: 191 documents, 3,324 features, no status differences, nothing over the limit (65.1 against 65.6 s in all).
+   - ymini2, 62 documents: local unit qa-ud119-ymini2 (ticket 1798402060.1354), results /root/qa-scratch/ud119/ymini2.
+   - private, vibe2 user unit qa-udpriv (ticket 1798402075038796452.4039824, aside behind the gate), ~/keep/qa/ud119, ends with
+     UDPRIV-DONE. Not started by 21:42: tell the lead, who lets it in between the gate's two parts.
+2. **Install and update** from 0.4.117 and 0.4.118 and fresh, three systems: local unit qa-rel0119 does it alone (bin/rel0119.sh, log
+   compat/rel-0.4.119-install.log, evidence compat/rel-0.4.119-evidence, ends with REL0119-DONE). Not mac-smoke.sh: it copies a
+   private document to ymini2.
+3. **Classic dark** on spark: tickets 3690887, 3691239, 3691676 wait for design's build; the app builds itself after bool's two runs
+   (unit qa-spdarkapp, compat/sparkapp-4a5f.log). "NOT MEASURED, no app" in a dark log means play again.
+Done: edgetop full play on v0.4.118 (483 of 487, the same as the candidate: old fault); question dialogs and Import at 12 (13 takes,
+light and dark, only IMPORT-CARD-TEXT-AT-EDGE, P3).
 
-**Overnight for the 05:00 candidate:** `v2takes75.sh <sha> rel119y compat/rel119y.ord 4` (80 unplayed takes, the 50 actions never
+**Overnight for the 05:00 candidate:** `v2takes75.sh <sha> rel119y compat/rel119y.ord 4` (76 takes, the 50 actions never
 played first); the real-pointer pass (xtrun.sh rows, draw, toolslow: takes switch off three caches); core's
 c2-surfaces-lofts-projected pick at (14.2936, 2.1725, 12.5) and FILLET-FAILS-SLOWER-VALVE on b5ed81d300; ee388f11 (sketch curves up
 to a pixel off in Classic, points not). Move compat/cut-pin and cut-first.
