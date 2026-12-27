@@ -32,18 +32,13 @@ docs/DECISIONS.md (read first; it wins over anything here).
 
 ## NOW (12-27 15:52)
 
-### 16:51 UTC 12-27 (newest): the release fix comes first
-- **MENU-ROW-UNLIT holds release 0.4.119** (/root/lead-scratch/relay/psui-menu-row-unlit.md). Branch `psui-menu-row` = db8dec0f77 on 9a3f2d5a75, pushed, checked out in worktree psui-bom. A row stays lit, with what it lights, while its right-click menu is open: `ui.menu_ref` / `ui.menu_folder` (Part Studio), `ui.menu_row` (assembly), cleared in render once the menu is closed. `single_hover` in part_studio/mod.rs keeps `list_hover` alone (lead: else Fillet 1's row outlines only one end).
-- **Running:** unit psui-mrp (ymini, part-studio-ui) and psui-mra (ymini2, assembly-ui); logs /root/psui-scratch/mr-part-studio-ui.log and mr-assembly-ui.log. "FIXED r 0" = new tests, clippy and full crate tests green with the fix; after it the new tests run without the fix and must FAIL. Outputs agents/psui-bom/out/mr-<crate>-(new|clippy|full|nofix).out. psui-mrs = compile check on spark (mrspark.log).
-- mod.rs and the test files were copied into the running source folders: if the "new" step fails on an old version, rerun the crate's tests only (mr.sh <host> <crate>, then mrsync.sh).
-- **CI already runs (lead, on purpose) on candidate `bafa522759`** = db8dec0f77 + version number + a release note line. If a test fails: tell the lead AT ONCE (it cancels CI and takes the next sha).
-- **State:** assembly-ui (ymini2): new test passes, clippy clean, full tests running since 16:50. part-studio-ui (ymini): first run failed on a compile error in the new test only; fixed in db8dec0f77, second run (ticket 1798390199.80593) has the slot since 16:51.
-- **When both have ended: ONE message to the lead** with each Mac's result: new tests, clippy, full tests, and the new tests failing without the fix (section "without the fix (must fail)" of each log). If the fix changes: the new sha.
-- **Then the same commit onto main by land.sh**, as a unit (queue starts again at 17:08; template landnx2.sh; a separate change, not folded with psui-nx).
-- To tell the lead: versions and history rows have no new test; the commit doesn't touch history-ui, qa's mrow.sh checks them.
-- **After that psui-nx2** (6c04214b9c): vb2's cfg29 line after 17:09, check out psui-nx2, landnx2.sh.
-- **psui-asm4's first commit (0ed7961354): green on ymini2** (assembly-ui 352, app 70 + 9, clippy). 4115ca6fc9 (spline side) still needs crates/assembly's tests, with the new asserts seen failing without the fix.
-- **live2 16:39, three takes agree: X and Y are the SECOND PICKED connector's, whichever part is fixed** = psui-asm3. Repeats are recording. Table in the relay under "ANSWER: a mate's X and Y". Its 16:40: suppress-unsuppress, mc-spline-far and mc-ring-far are queued.
+### 17:00 UTC 12-27 (newest): the release fix comes first
+- **MENU-ROW-UNLIT, release 0.4.119:** branch `psui-menu-row` = 7519f6d419 (in worktree psui-bom, leave it there). The lead's candidate is 115fa7fe2a, CI run 52141081347. 7519f6d419 differs from db8dec0f77 only in the order of the rows in part-studio-ui's new test (Front lay under Origin's open menu).
+- **assembly-ui, ymini2: all done and green:** new test, clippy, 347 full tests; without the fix the new test fails as it must.
+- **part-studio-ui: waits for ymini's slot** behind core (unit psui-mrp, log /root/psui-scratch/mr-part-studio-ui.log). Red: write to the lead at once, and check first whether the fix really keeps the row lit. Green: one message with both Macs' results (versions and history rows have no new test).
+- **Then main:** the commit sits on psui-nx2 as branch `psui-nx3` (2ff057fc1c, origin parked/psui-nx3; one conflict, both sides kept). Land that stack from worktree psui-bom, so it replaces the queued psui-nx. Unit psui-n3 (ymini, after psui-mrp; n3.log) runs clippy and the full tests of assembly-ui and part-studio-ui on it. It needs cfg29 first (psui-vb2, vb2.log, after 17:09); landnx2.sh must get the new branch and sha.
+- **Spline side and triad ring** are rebased on psui-nx3 as branch `psui-asm5` (16d035e606). Unit psui-a5 (ymini2, a5.log): crates/assembly's clippy and tests, then the spline test without its fix. After that the replays.
+- **DRW-SYMBOL-DRAG is written, not yet compiled:** branch `psui-symdrag` = a190cd7aa3 on psui-nx3, worktree psui-next3 (third worktree, without recordings). Unit psui-sd (spark, sd.log) builds and runs its new test. To do: see it fail without the fix, clippy, full tests of scene, drawing-ui and ops, live2's second symdrag3 take.
 
 ### 16:33 UTC 12-27
 - **psui-nx2 (6c04214b9c)**: both typed-value tests fail without the fix and pass with it, clippy clean (ymini, 16:20). Only cfg29 is left: unit psui-vb2 builds on vibe2 from 17:09 (log /root/psui-scratch/vb2.log). When cfg29 finds its tab at step 25: check out psui-nx2 in psui-bom, run /root/psui-scratch/landnx2.sh as unit psui-landnx2.
