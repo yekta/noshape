@@ -2762,7 +2762,7 @@ fn the_surface_finish_symbol_follows_the_pointer_before_and_after_a_click(cx: &m
 /// pointer and isn't left selected.
 #[gpui::test]
 fn a_symbol_on_an_edge_moves_by_its_tip_only_and_a_free_one_follows_the_pointer(cx: &mut TestAppContext) {
-    use noshape_model::drawing::{AnnotationKind, ViewKind, weld::WeldSpec};
+    use noshape_model::drawing::{AnnotationKind, ViewKind, build::PickTarget, weld::WeldSpec};
     use noshape_scene::drawing_tools::{PICKBOX_PX, surface_finish, weld};
     SUGGESTED.set(true);
     let (window, editor) = drawing(cx, "feel-symbol-drag");
@@ -2813,12 +2813,28 @@ fn a_symbol_on_an_edge_moves_by_its_tip_only_and_a_free_one_follows_the_pointer(
     let near = |p: [f64; 2], q: [f64; 2]| (p[0] - q[0]).hypot(p[1] - q[1]) < 0.4;
     let picked = |cx: &mut TestAppContext| cx.update(|cx| editor.read(cx).selection.clone());
 
+    let lit_edges = |cx: &mut TestAppContext| {
+        cx.update(|cx| {
+            let e = editor.read(cx);
+            let picks = &e.built.as_ref().unwrap().picks;
+            e.related_annotations().iter().flat_map(|a| e.reference_edge_picks(*a)).map(|p| picks[p as usize].clone()).collect::<Vec<_>>()
+        })
+    };
+    let stood_on = |cx: &mut TestAppContext, id: u64| {
+        let tip = place(cx, id).1.unwrap();
+        cx.update(|cx| editor.read(cx).pk().symbol_tip_at(tip).map(|(_, view, edge)| PickTarget::Edge { view, edge }).unwrap())
+    };
+
     for (id, from) in [(on_edge, edge(0.25)), (welded, [edge(0.75)[0], a[1] + out * 20.0])] {
         for by in [[8.0, 0.0], [3.0, out * 9.0]] {
             let (was, steps, at) = (place(cx, id), undos(cx), body(cx, id, from));
             drag_sheet(cx, window, &editor, at, [at[0] + by[0], at[1] + by[1]], |_| {});
             assert_eq!((place(cx, id), undos(cx)), (was, steps), "{id} dragged by its lines by {by:?}");
             assert_eq!(picked(cx), [Sel::Annotation(id)], "{id}: the drag is a click");
+            assert_eq!(lit_edges(cx), [stood_on(cx, id)], "{id} selected lights the edge it stands on");
+            cx.update(|cx| editor.update(cx, |e, _| (e.selection, e.hover) = (Vec::new(), None)));
+            lit_at(cx, window, &editor, at);
+            assert_eq!(lit_edges(cx), [stood_on(cx, id)], "{id} hovered lights it too");
         }
     }
     for id in [on_edge, welded] {
