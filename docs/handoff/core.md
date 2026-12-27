@@ -1,10 +1,12 @@
 # core: state
 
-(12-27 01:04; written by core)
+(12-27 01:08; written by core)
 
 ## Now (logs in /root/core-scratch/p47, units core-<name>; a waiter: wait.sh <unit> <log>)
 On main: session fix, rail fix, parity lists, ue470's fillet dcbed055, the swallowed chamfer a4a1a50a.
 - **12-27 01:04, newest first (this counts over everything below; the order is the 00:34 block's):**
+  - **Order (lead, 12-27):** HEAL-CHANGES-INPUT (time check against main, then queue it), slivers, foot, the Infento P1s meanwhile (parked/core-e51, pedal, 1DC32B, f0eedd with parked/core-clamp), **then FILLET-LOOP-ROUND-CORNER (P2, docs/TICKETS.md)**, the goggles P3 last. Asked the lead, no answer yet: may the ymini2 ticket in slotq.aside go back into the queue now?
+  - **FILLET-LOOP-ROUND-CORNER, not started:** a 9 mm fillet along a bottom loop fails round a vertical corner of R4, 6, 9 or 12 and builds with R10; still so on main ef43fad10b. vibe2 lead-private/goggles-1227/native/fillet_r9_round_r4.noshape (PRIVATE: only a mode-700 copy, vibe2 or local; rebuilds in 6 s). Live is unknown: make a synthetic part of the same kind and ask live2 (relay file).
   - **Queues:** ymini2's ticket of core-f1 (heal, main's side; pid 29450) was moved to slotq.aside by the lead's side, so f1b.log is still empty; core-f2 and the time check follow it. Don't start a second one. core-footmac's .n1 still waits on ymini (n1.log has only its first line; the qa timing held the slot at 00:40, skasm-perp was before it).
   - **Slivers' slot:** only R25 with the slot from 30 fails, where the slot's round just touches the foot's round. The code gives no answer by reading: `canal_corner` leaves without a word in nine places. **core-s1** (unit, spark, starts itself at 01:50; core-sliv6's .s1.sh with .dbg/ = prints only, never lands) runs `a_slot_whose` with "CC ..." lines and BREP dumps in spark tmp/core/slotd: p47/s1.log ("## S1 DONE"; the s1.log of 12-26 18:42 is an old one). This is attempt 1 of the 2 allowed.
   - **The chamfer rule is skasm's** (5ec6807992): V2211, the merged faces (6134e8ada2) and the first picked edge. The pedal's (a) below is no longer mine; wait for skasm's land.
