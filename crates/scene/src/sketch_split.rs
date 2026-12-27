@@ -108,12 +108,15 @@ fn shown(sk: &SketchDisplay, near: &BBox) -> usize {
     sk.curves.par_iter().with_min_len(64).filter(|c| c.curve.is_some() && BBox::from_points(c.points.iter().map(local)).intersects(near)).count()
 }
 
+/// A fill's points and triangles.
+type Fill = (Vec<[f32; 3]>, Vec<u32>);
+
 /// A sketch as it is drawn for a view: its displayed points where they are fine enough.
 pub struct SplitSketch<'a> {
     sketch: &'a SketchDisplay,
     /// The curves and fills split finer, by their place in the sketch.
     curves: Vec<Option<Vec<[f32; 3]>>>,
-    fills: Vec<Option<(Vec<[f32; 3]>, Vec<u32>)>>,
+    fills: Vec<Option<Fill>>,
     view: Option<SplitView>,
 }
 
