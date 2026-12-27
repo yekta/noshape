@@ -5576,7 +5576,7 @@ fn edges_run_as_lives_do() {
 #[test]
 fn a_variable_fillet_round_a_closed_outline_keeps_every_radius() {
     let mut bad = Vec::new();
-    for (corner, live) in [(4.0, 2685.6), (5.0, 2673.282), (6.0, 2658.356), (9.0, 2599.748), (10.0, 2579.918), (12.0, 2547.41)] {
+    for (corner, live) in [(4.0, 2685.02), (5.0, 2672.73), (6.0, 2657.93), (9.0, 2599.48), (10.0, 2579.63), (12.0, 2547.16)] {
         let mut t = T::new();
         t.block(80.0, 50.0, 30.0);
         let upright = t.edges_where(|i| (i.start.z - i.end.z).abs() > 0.029);
@@ -5600,7 +5600,7 @@ fn a_variable_fillet_round_a_closed_outline_keeps_every_radius() {
         let state = r.display.features.iter().find(|s| s.id == f).expect("feature state");
         let (off, shape) = (before - volume(&r), &r.context.bodies[0].shape);
         println!("R{corner}: {:?} {:?} takes off {off:.4}, live {live}, {} faces", state.status, state.message, shape.count(noshape_kernel::ShapeType::Face));
-        if state.status != FeatureStatus::Ok || !shape.is_valid() || (off - live).abs() > 1.0 {
+        if state.status != FeatureStatus::Ok || !shape.is_valid() || (off - live).abs() > 0.1 {
             bad.push(format!("R{corner}: {:?} {off:.3}, live {live}", state.status));
         }
     }
