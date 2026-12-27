@@ -23,6 +23,10 @@ Updated 2026-12-27 11:05 UTC. Read docs/DECISIONS.md first; history (all states 
   test, the UI crate. Green: land from skasm-perp and **tell core the chamfer rule is on main** (INFENTO-PEDAL-FILLET: 24 faces, 66 edges, 87,057.04 mm3). Then agent/skasm-horord 8bcc47b583 on it (HORDONE).
 - **L profile drawn the other way round (hm1226-lprof-lowrev, -lieneg):** the step's line is Perpendicular there, not Horizontal, and the rule in constructive.rs passed it over. Written, not
   compiled: /root/tmp/skasm/lp/lp.diff (patch -p1; solver and its test). skasm-pcbt's part 2 tries it after PCB2DONE (tests lpsketch, all lprof takes, LPDONE). Green: its own commit after skasm-pcb.
+- **Chamfer stack (skasm-pcb):** PCB1DONE is green (11:2x: the model crates 895 + 168 + 137, parity 152, the T2 chamfer test); part 2 (sketch, UI, takes) has its ticket on ymini2.
+- **Corner break's Curvature section: agent/skasm-cbreak 91021cdc78** (on skasm-mid; checked out in worktree skasm-next, don't switch it while unit skasm-cbk waits). Unit skasm-cbk (ymini,
+  after skasm-em2; cbk.txt: tests break / all / clippy, the parity model, CBKDONE). Not compiled before. Green: lands together with skasm-mid (one commit each); if skasm-mid needs a change,
+  cherry-pick 91021cdc78 onto the new one. MODELS-1222-SHEET-METAL then has hem-jog and loft-basic left.
 - **skasm-ids (ymini2, after skasm-pcbt; ids.txt, IDSDONE):** its first run tested nothing (the script's log folder was overwritten by libcheck's K; fixed). split2 and ids; green: FS-SPLIT-CREATED-BY (agent/skasm-split2 54fc50eb13), then agent/skasm-ids b0621ec634.
 - **TESTS-LEAVE-FOLDERS: agent/skasm-tmp**, rebased and tried (rb.sh, nested runs, exit codes). Land it from worktree skasm-handoff once the three release changes are on main: it changes land-checks.sh.
 - **skasm-jud (spark, waits for the slot; jud/jud.txt):** 41 app replays with qa's build of main 1729fc2c; they judge ASM-MATE-DRAG-433, EXPLODE-TRIAD-DRAG, SKETCH-FILLET-ARROW-458, DEPTH-0750,

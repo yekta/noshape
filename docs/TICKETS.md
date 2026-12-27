@@ -185,7 +185,7 @@ copy; the small `.fs` cases are synthetic and may be typed into live). "main" = 
 - [ ] P2 **MODELS-1222-SHEET-METAL (skasm)** (side: ours) First difference per document, live beside it:
   c2-sm-loft-basic (3 of 4) Sheet metal loft 1: 38/76/40 faces/edges/vertices, live 40/82/44; volume 67199.700376 mm³, live 67195.466857; area 85987.740091 mm²,;
   c2-cov2-sm-hem-jog (3 of 13) Hem straight opposite closed: 29/56/29 faces/edges/vertices, live 29/61/34;
-  c2-cov2-sm-corner-break-relief-joint (35 of 37) Corner break fillet curvature (sheetMetalCornerBreak): Part 10: faces 2 cylinder, 1 other, 6 plane, live 1 cylinder, 2 other, 6 plane; Part 10: edges;
+  (skasm 12-27: found, coded on agent/skasm-cbreak, tests wait on ymini: the flat corner break drew an arc for Curvature; the Fillet's curve cuts 2.410 mm² there, live 2.413) c2-cov2-sm-corner-break-relief-joint (35 of 37) Corner break fillet curvature (sheetMetalCornerBreak): Part 10: faces 2 cylinder, 1 other, 6 plane, live 1 cylinder, 2 other, 6 plane; Part 10: edges;
   (skasm 12-26: found, fixed on agent/skasm-pcb: Finish left the part folded with Unfold all) c2-cov2-flex-pcb (2 of 3) Finish flex PCB model 1 (pcbEnd): faces 4 cylinder, 18 plane, live 22 plane; edges 8 circle, 36 line, live 44 line; volume 626.734512 mm³, live 624.84.
 - [ ] P2 **MODELS-1222-CORE (core)** (side: ours) The same for:
   c2-body-draft-naming (8 of 14) Fillet 2 (fillet): Part 2: volume 38236.655817 mm³, live 38239.533972; Part 2: area 6966.910313 mm², live 6967.646237; Part 2: centroid [39.296348, 25;
