@@ -31,7 +31,19 @@ docs/DECISIONS.md (read first; it wins over anything here).
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
 ## NOW (12-27 20:35, newest; where it differs from below, this wins)
-- **21:06 (newest): the lead's seven tickets are all coded in waiting branches** and marked so in TICKETS.md (265a1743a1): nx3b has FILLET-ROW,
+- **21:31 (newest). Decided by the lead: live's selection box on a just-inserted part's first press after a mate's tick is live's fault, ours moves the
+  part.** live2 is asked (relay) to add "live_defects" (from_step 30 / 31) to hm1227-asm-insdrop-thrice / -late before landing them; check it is there.
+- **Lost commits, checked:** 480 psui subjects since 12-24 (all branches and reflogs): only the four of psui-replay were left out. They were held back
+  on 12-26/27 "until the replays are clean"; the next stacks started from main without them. Everything else is on main, replaced, or in a waiting branch.
+- **Coupled drags, a fault of ours, fixed on psui-dragpx = 693632cda3** (parked): solver.rs  turned a part about its origin; 70 mm off
+  its axis the steps crept into the 100-step cap (screw 152 of 400 deg, rack 9.05 of 9.158 mm, gears 1 to 20 deg off). With a relation it now turns about its
+  mates' connectors (, ). New test a_related_drag_lands_as_live_...; NOT compiled yet: s1 part 1 runs it on ymini ("== related",
+  "== without the mate's point (red wanted)"), d1 again. Model: /root/psui-scratch/da/lm3.py, lm4.py; live's angles: cyl.py, cyl2.py, g.py.
+- **hm1226-cylhold, drag16-asm-cylindrical:** the pixel rule gives live's angles (0.001 and 0.006 deg off); held hovers in the runner count from the press
+  (run.py held_pixels_as_live, own test green). **Still open:** drags past a slide limit (asm41-cylindrical, asm433-cyl-limits-*): live2 asked for second takes.
+- **psui-m6 ended:** all green but ops' agent_api_reference_is_current: my source copy had no docs/AGENT_API.md (put into s1's copy). Run that one test
+  with psui-blame's docs before cfgsel/blame land. **n4 part 2 on ymini2:** first two suites green, "== ps" running; part 3 to come. **ab5** tests rc 0, app building.
+- **21:06: the lead's seven tickets are all coded in waiting branches** and marked so in TICKETS.md (265a1743a1): nx3b has FILLET-ROW,
   CONFIGURED-VARIABLE-ROW, EXPLODE-STEP-NAME, ASM-MENU-ROWS, INSERT-PENDING-ORDER; next4 has DRW-SYMBOL-DRAG; psui-spline the spline side.
 - **ASM-DRAG-ANGLE found:** our drag rule is live's exactly; live only holds the part at whole pixels, half a pixel right and up of the pointer.
   With that five Revolute takes are exact to 0.001 degrees (/root/psui-scratch/da/fit.py). It is the replay's press, not the app:
@@ -235,13 +247,3 @@ Full tests of drawing-ui, scene, ops and clippy wait on ymini (unit psui-balloon
 - All of psui-balloon lands together when balloon2.log is green and the second takes (projnext, orddrag2, raddrag2) agree; without them only ba9dd28742 may go. For the release after tonight's: "A callout's arrow can be dropped anywhere on a view: on an edge or inside a face.", "Pulling one ordinate value moves the whole chain.", "A radius or diameter value follows the pointer when dragged.", "Projected view waits for you to click the view to go on from."
 
 **3. Edge reach, which is the mend of FLANGE-EDIT-HISTORY-ERROR** (branch psui-reach in worktree psui-undo, b06ec54c28): the flange take goes from an error at s126 (135 of 158) with the old rule to a full match. 37 takes played by both rules: none worse, 5 better; of the 12 other takes with a differing pick 10 match in full with the new rule; left are hm1224-edgecoin--t1 and -edgemidp--t1 (old and new now near the front of r1.lst) and the 297 takes the pick comparison hasn't played (pd-sp.sh, waits in spark's slot; names in ~/tmp/psui/left.txt). Full tests of render (green), app-core, part-studio-ui, assembly-ui and clippy run on ymini2 (unit psui-reach, reach.log). Land when both are green. Release after tonight's.
-
-**4. spark, Midpoint replay:** r1.sh waits in the slot queue. r1.lst (129 lines) now plays `japp` = main 6220c584 (hard link to qa's app) instead of rapp: rapp lacks the jump fix 7c6a4d8094, and Midpoint's s425 (hm1223-edgemid t1 and t2: a click right after a jump picked a point of the part's edge, live nothing) looks like just that fault; not confirmed until japp has played it. The old list is r1.lst.rapp. Results: `getr.sh <take>` (looks for rapp: use japp's folder s-q5/japp), local wait `waitq.sh r1.out R1-DONE`.
-**From qa's plays of 9092bc31 and 7d4b8303** (copies /root/psui-scratch/qo, compare with `stepsf.py <take> <n> <file>`): match in full: edgemid2 t2, edgemid-move t1 and t2, asm-box3 t1, pointpick-model, -glyph, boxhist-p7 t1, -n2 t2, -pp2 t2. The other boxhist and pointpick takes still miss s171 / s842 there; both builds are older than the slow box rule (41c4cfd0d3, 6f395b9b2a), so they wait for japp.
-
-**Read from r1, settled:**
-- Midpoint: edgemidp t2 (192), edgemid2 t2 (68), edgemid-move t1 and t2 (168) match. edgemidp t1, edgemid2 t1 and edgemid t1 differ only in the tooltip's longer text, a timed step: play again with 3 apps. edgemid t2 and boxhold2 t1 hit the limit: play again.
-- edgemid-face: no fault. Live's state says EDGE for the midpoint too; live2 read the pixels (relay 02:12 and 02:48): the click takes the midpoint, as ours.
-- Triad menus: 7 of 11 match, the others haven't played. triad4 t1 matches (114).
-
-**After that:** hm1225-drw-sectcut against ours; hm1225-drw-sectend (live2); whether live's detail circle still has its resize grip; then the oldest open P1/P2 of mine in docs/TICKETS.md.
