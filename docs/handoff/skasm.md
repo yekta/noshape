@@ -1,34 +1,46 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-27 19:47 UTC. Read docs/DECISIONS.md first; history (all states until 12-26 16:44) is in docs/handoff/archive/skasm.md.
+Updated 2026-12-27 19:59 UTC. Read docs/DECISIONS.md first; history (all states until 12-26 16:44) is in docs/handoff/archive/skasm.md.
 
-## Newest (12-27 19:47, wins over what stands below)
-Everything for 05:00 is in the land queue by 22:00. Order: piece names alone; midpoint and arcs only if all is green, otherwise the next release.
-- **Piece names (SPLIT-PIECE-NAME-COLOUR), be1dd4a4e9 = agent/skasm-look-l** (4f07063e25 rebased on 1574e95cb7), landing from worktree skasm-next: unit
-  skasm-landlook, /root/tmp/skasm/landlook.txt, at 19:46 still in land.sh's clippy precheck, not queued yet. Don't touch skasm-next until QUEUED.
-  Evidence on 4f07063e25 (ymini2, pn/pn2.txt): FULL, PIECES, OPS, CLIPPY green; judge.py "FILES 15 bad 0" (v0.4.118 files too); SLOW 302 passed (run on the
-  tree with the arcs in it); nine documents: no value differs from main 5aeafcf4 (pn/ninecmp.py). After landing: sha to the lead, one line to qa, tick the ticket.
-- **Midpoint and arcs: agent/skasm-all2 56bf9f25ff** (in skasm-perp, on be1dd4a4e9): midpoint = f93eb9affa to 0efa82e6c3 (us201's note is the last), arcs =
-  0809ee98c5, ce439aec92, 56bf9f25ff. Replaces skasm-all, skasm-both, skasm-arcfix, skasm-midbox. Two fixes in it have not run yet:
-  - waking: the player on the older tree (ymini, 3,709 takes, mid5/run2.txt, cmp3.py: worse 15, better 18) showed 13 takes worse: a middle woke beside the Origin's
-    plumb or level (ev1213-sketch-40px-line-woken-* five, hm1217-ibjoin-1, hm1219-hooksnap, sketch-line-on-line-mid-i and -iv). Now it doesn't wake while the lit
-    inference is Horizontal/Vertical with the Origin. mid-iv s23 is in the test a_takes_clicks_give_lives_constraints. The two others worse: us201, sk550 (below).
-  - `a_profiles_bottom_pulled_leaves_its_top` failed: `lives_line_body_drag` cut the drag to across the line. A line with a driving Length between two arcs is now
-    exempt (one recording behind it, hm1224-ses-arcprofile s174: the player must show nothing worse).
-  Run: unit skasm-sa6 (ymini2, waiting for its turn), /root/tmp/skasm/mid5/sa6.txt, host skasm-keep/sa6: TESTS, BUILT, TWO, PLAYED (3,709), CLIPPY, SA6DONE.
-  Then `scp` run.txt, `python3 mid2/cmp3.py FILE`; expected worse: us201-tangent-circle and sk550 only. sk28-trim-drag-through-undo s24 differs in the player on main
-  too, but passes in the UI test on main. **Still missing: the full UI crate on skasm-all2** (ymini, one ticket, from skasm-next once the piece names are queued;
-  mid5's UI run there is on the old tree). Then land from skasm-next with a branch at skasm-all2: it contains the piece names.
-- **Arc by its centre:** threshold 22.5 degrees (`ARC_KEPT_TOWARDS`) until live2 posts hm1227-arccentre7 (recording); ends one above the other: ours keeps the lower,
-  the test says it isn't confirmed. The table test hasn't run green yet. To change it: `bash /root/tmp/skasm/ac9.sh`, then the constant (split.py knows only the old base).
-- **sk550-trim-b-top: explained, no regression.** Our output is byte-identical before and after the midpoint change (ymini skasm-keep/mid out and out2, HORIZONTAL).
-  live2 recorded the take again today (1ff1c10a0f, a pointer that travels): live now PERPENDICULAR to a block edge, the old take HORIZONTAL. An older difference;
-  added to spark's jud.lst to see what the app does.
-- **us201-tangent-circle:** counts as better (--t2 and --t3 match); noted in the take's file.
-- **Spark:** skasm-judq (2668828, after bool's picks; plays qa's main5aeafcf4, jud/judq.txt). look10, box6, arcs2 stopped on purpose (old code).
-  When nothing uses them: delete the skasm-next copies on spark (44 GB) and ymini.
-- **Next stack:** agent/skasm-stack-d 50ffd8fe97 (FS-SPLIT-CREATED-BY, 4 commits) already sits on 4f07063e25, untested: slow set, then land. `git replay` now moves the branch by itself.
-- Watchers: skasm-landlook, skasm-sa6, skasm-mid5, skasm-judq (wt.sh, 2 hours each).
+## Newest (12-27 19:59, wins over what stands below)
+Everything for 05:00 is in the land queue by 22:00. Midpoint and arcs only if all is green, otherwise the next release.
+- **Piece names (SPLIT-PIECE-NAME-COLOUR): QUEUED 19:54 as 1a35da94e6** from worktree skasm-next (agent/skasm-look-l), job
+  1798401259702576595-skasm-next-1a35da94 in vibe2 ~/land/pending, behind two batches being checked. No other run needed. After landing:
+  sha to the lead, one line to qa, tick the ticket. Don't land anything else from worktree skasm-next before it is through (it would
+  swallow the job).
+- **Midpoint and arcs: agent/skasm-all2 43a78f042d**, checked out in skasm-perp, still on be1dd4a4e9: rebase onto 1a35da94e6 or main.
+  - Arc by its centre: live2's number is in (threshold 21.1 degrees, live between 20.84 and 21.35; ends one above the other: the lower
+    stays, confirmed); 11 rows of hm1227-arccentre7 in the table test; all 64 drags fit.
+  - `a_profiles_bottom_pulled_leaves_its_top` failed again in sa6: a fillet turns the line's Length into a Distance to the old corner,
+    so my exemption never matched. Fixed in 112e0931d7 (`dimensioned` in `lives_line_body_drag`), NOT RUN YET.
+  - **Open failure:** UI test `a_takes_clicks_give_lives_constraints`, sk28-trim-drag-through-undo step 24 (live 4 lines and a point with
+    MIDPOINT; ours no point), also on the older midpoint code (mid5), green on main. The pointer goes straight up from (20,-5) to (20,25)
+    over the middles of three lines; no move lands in the new wake box (`near_enough_to_wake`, `wakes_middle`: < 7.5 px along, < 7.75
+    across). The player on main misses it too. Next: where the player's glide puts its moves, against live's; then the box, the glide or
+    the Origin exception (the first line lies on the Origin's level). The rest of the UI crate was green on mid5's older tree (1,495 passed).
+  - Runs: skasm-sa6 (ymini2, on the tree BEFORE the Length fix; /root/tmp/skasm/mid5/sa6.txt; was playing the 3,709 takes at 19:58):
+    `scp ymini2:noshape-host/skasm-keep/sa6/run.txt`, `python3 mid2/cmp3.py FILE`; expected worse: only us201-tangent-circle, sk550.
+    skasm-uia (ymini, behind one ticket; /root/tmp/skasm/uia/uia.txt, host skasm-keep/uia): sketch and scene tests, then the whole UI
+    crate, on 43a78f042d (checksums checked at its start). After the last fix the solver tests and the player need one more run.
+  - Then land from skasm-perp or skasm-next once the piece names are through, play em2-mini, hm1224-edgemid2, hm1223-feel-hook,
+    sp154c-tangent-arcs, hm1224-ses-arcprofile, rare-drag in the app and tick the seven tickets (list under Next).
+- sk550-trim-b-top and us201-tangent-circle: explained, no regressions (live recorded again; noted in the take).
+- **New, not written yet: ASM-MATE-DRAG-433.** Live holds a part on a Cylindrical mate (2 free) where the pointer's ray crosses the
+  view plane through the part's centre, as on a Revolute; ours takes the surface point. asm433-cyl-drag-spin: live -59.0 degrees and
+  +3.92 mm, rule -58.8 and +3.91, ours -15.6 and +0.65; hm1226-drag16-asm-cyl80 and drag16-asm-cylindrical give the same depth.
+  Fix: `revolute_only` in crates/assembly-ui/src/assembly_view.rs (about line 4206) also for instance_dof 2 with a Cylindrical mate, and
+  a case in `a_part_on_a_revolute_is_held_at_its_centres_depth_in_the_view_plane`. Left over: held at a limit (axial-down -121.6, live
+  -119.1; axial-drag 15.3, live 7.8). Scripts /root/tmp/skasm/jud/{fit.py, fit2.py, fit3.py, cy2.py, mv.py}. Own branch, next release.
+- **Spark's judn (qa's main5aeafcf4), 33 of 44 done at 19:49**, results: `grep states\|match ~/tmp/skasm/jud/outq.log` there. All six fl458 match:
+  close SKETCH-FILLET-ARROW-458. ex135: five match, ex135-two-instances s16 differs in the focus (live none, ours a field).
+  cp415-two-lines-coincident matches. asm433: rev-* and slider-* fine (rev spin 0.2 degrees off), cyl as above. Open:
+  asm-spline-revolute-pin-to-spline-face-ok s5, asm-insert-spline-part-ok s4. em2-mini and em2-rev did NOT run (judn.sh tests a JSON file
+  with -x, must be -e): queue them again (SKETCH-MIDDLE-BACK-EDGE).
+- Done: 18 old branches and 2 tags deleted (tips in /root/tmp/skasm/branch-tips-1227.txt). SKETCH-OFFSET-DISTANCE-FROM-CLICK: only two
+  takes with a jumping pointer left, live2 asked to record them again (relay file). What is left in the player's list was judged on 12-27
+  at 14:28 (archive): don't go through it again.
+- When nothing uses them: delete the skasm-next copies on spark (44 GB) and ymini (64 GB; skasm-uia uses it).
+- **Next stack:** agent/skasm-stack-d 50ffd8fe97 (FS-SPLIT-CREATED-BY, 4 commits) on 4f07063e25, untested: rebase, slow set, land.
 
 ## Now
 - **vibe2: no builds or tests before 16:30 UTC** (the lead; qa's release takes). land.sh may queue (it skips its clippy while the hold lasts), checks start at 16:31.
