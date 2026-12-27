@@ -1,0 +1,490 @@
+{
+ "name": "hm1227-rowmenu-one--t1",
+ "about": "One part with a filleted edge, no dialog open: the rows of the part, the Fillet, the Extrude and the Front plane, each hovered, with its menu open and the pointer on the row, in the empty view and over another row, after Escape",
+ "source": "live2 12-27 (lead, the held release: a row whose right-click menu is open), synthetic start",
+ "start": "block-fillet",
+ "area": "part-studio",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1500,
+     820
+    ]
+   },
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "part-rest"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/rows.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "part": "Part 1"
+   },
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "part-hover"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/rows.js"
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "part": "Part 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "part-menu"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/rows.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1500,
+     820
+    ]
+   },
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "part-off"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/rows.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "feature": "Extrude 1"
+   },
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "part-other"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/rows.js"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "part-esc-over"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/rows.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1500,
+     820
+    ]
+   },
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "part-esc"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/rows.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1500,
+     820
+    ]
+   },
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "fillet-rest"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/rows.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "feature": "Fillet 1"
+   },
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "fillet-hover"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/rows.js"
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "feature": "Fillet 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "fillet-menu"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/rows.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1500,
+     820
+    ]
+   },
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "fillet-off"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/rows.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "feature": "Extrude 1"
+   },
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "fillet-other"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/rows.js"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "fillet-esc-over"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/rows.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1500,
+     820
+    ]
+   },
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "fillet-esc"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/rows.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1500,
+     820
+    ]
+   },
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "extrude-rest"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/rows.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "feature": "Extrude 1"
+   },
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "extrude-hover"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/rows.js"
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "feature": "Extrude 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "extrude-menu"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/rows.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1500,
+     820
+    ]
+   },
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "extrude-off"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/rows.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "feature": "Top"
+   },
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "extrude-other"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/rows.js"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "extrude-esc-over"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/rows.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1500,
+     820
+    ]
+   },
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "extrude-esc"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/rows.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1500,
+     820
+    ]
+   },
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "front-rest"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/rows.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "feature": "Front"
+   },
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "front-hover"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/rows.js"
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "feature": "Front"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "front-menu"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/rows.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1500,
+     820
+    ]
+   },
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "front-off"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/rows.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "feature": "Extrude 1"
+   },
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "front-other"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/rows.js"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "front-esc-over"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/rows.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1500,
+     820
+    ]
+   },
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "front-esc"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/rows.js"
+  }
+ ]
+}
