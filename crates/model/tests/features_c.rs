@@ -2930,6 +2930,35 @@ fn a_cylinder_thickened_past_its_axis_fails() {
     }
 }
 
+/// A pick that doesn't fit turns its field red and stays orange itself: live errors-1123 mi-cylplane; one point of a 3D
+/// fit spline by std (fitSpline.fs passes no entities), as Plane's in live hover-matrix-1128 plane-vertex.
+#[test]
+fn a_pick_that_does_not_fit_reddens_only_its_field() {
+    let mut s = Studio::new();
+    let sid = circle_sketch(&mut s, 4.0);
+    let region = s.region(sid);
+    s.add("extrude", move |p| {
+        p.set("entities", q(region));
+        p.set("depth", expr("10 mm"));
+    });
+    let r = s.ok();
+    let (side, part) = (cylinder_face(&r, 0), Reference::Body(r.context.bodies[0].id.clone()));
+    let mut blame = |ty: &str, set: &dyn Fn(&mut ParamValues)| {
+        s.add(ty, |p| set(p));
+        let st = s.regen().display.features.last().unwrap().clone();
+        assert_eq!(st.status, FeatureStatus::Error, "{ty}");
+        (st.faulty, st.error_refs)
+    };
+    let mirror = blame("mirror", &|p| {
+        p.set("patternType", en("PART"));
+        p.set("entities", q(part.clone()));
+        p.set("mirrorPlane", q(side.clone()));
+    });
+    assert_eq!(mirror, (vec!["mirrorPlane".to_string()], Vec::new()));
+    let spline = blame("fitSpline", &|p| p.set("vertices", q(Reference::Origin)));
+    assert_eq!(spline, (vec!["vertices".to_string()], Vec::new()));
+}
+
 /// Live L7: Flip alignment against a plane facing the same way as the
 /// replaced face fails ("Could not replace faces as requested.").
 #[test]

@@ -4314,9 +4314,8 @@ field_hovered! {
 
 // Picked = selected (live hover-matrix-1128 §2: cylinder 295 -> 295 px, B-spline face 337 -> 315, off-mid spline edge
 // band 148 -> #ffa90a 118, vertex disc 31 -> 28): the selected amber where the selection's is, no more of the hover
-// colour round the target than the selected look has (Fillet's preview reshapes the crop's other pixels). Plane's
-// vertex is left out: an erroring Plane reddens it (core's faulty-parameter blame; live keeps it amber, TICKETS
-// PLANE-PICKED-VERTEX-RED).
+// colour round the target than the selected look has (Fillet's preview reshapes the crop's other pixels). An
+// erroring Plane keeps its picked vertex amber (live plane-vertex).
 macro_rules! field_picked {
     ($($name:ident: $feature:expr, $target:expr;)*) => {$(
         #[gpui::test]
@@ -4342,6 +4341,7 @@ field_picked! {
     field_edge_spline_picked: "fillet", SPLINE_EDGE;
     field_silhouette_picked: "fillet", CYL_SILHOUETTE;
     field_face_planar_picked: "fillet", FACE;
+    field_vertex_picked: "cPlane", VERTEX;
 }
 
 // Plane's field (live hover-matrix-1128 §2): the origin hovered as without a dialog; Mate connector 1 lit in its own
