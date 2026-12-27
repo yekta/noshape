@@ -30,9 +30,19 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (12-27 15:33)
+## NOW (12-27 15:52)
 
-### 15:42 UTC 12-27, newest (goes with the 15:3x block below)
+### 15:52 UTC 12-27, newest (read before the 15:42 block)
+- r5 on ymini2 (8cfc136577): the two nx2 tests, the v0.4.118 file test, model-data (138) and all of ops (622) passed; with the older file read as a new one its test failed as it must (a part moved 2.45 mm). assembly's test and assembly-ui didn't compile (two borrow errors); both fixed.
+- psui-asm3 = a15424c51d (origin parked/psui-asm3). r5 started again 15:51 with it: the three tests, assembly, assembly-ui, clippy (with the app). It lands only after that and the replays of the mate drags.
+- psui-nx2 (3875c50544, P1) still NOT queued: its two new tests are green (r5, on a commit that contains it). Missing: b1 on ymini (waits for the slot) and cfg29 finding its tab (app build on spark, or vibe2 from 16:35).
+- spark mt3.sh still at its first step; r5 has already run its two tests, so only its assembly-ui compile is of use.
+- ymini2 psui-undo/target/ui-bench deleted; ymini has none.
+- Worktree psui-bom is on psui-asm3. Branch psui-asm4 (= psui-nx2, empty) is for the next assembly tickets.
+- ASM-DRAG-UNDO-ON: no fault of ours found. Live's part didn't move at all in either take; ours moved, so Undo was off. In gear-ratio1 the same press at s64 moves the part and Undo is off. In live's takes with a held drag that moved a part Undo was off, but for a few known own cases (dialogs, triad centre, mate connector). Retake of insert-drop s29 asked of live2 (relay file, 15:52); close when it's in.
+- ASM-TRIAD-RING-ANGLE: live's raw angle by my geometry is 17.55-17.58 deg from the press as recorded, 18.0 with both pointer places floored to whole pixels, and the snap rule (within 0.4 of a 5 deg step) turns 18.0 into 20. So the likely cause is a whole-pixel pointer in live; not proven. Two open points: a) ours' free angle in triad2 is 17.044, not explained; b) live's runner takes the ring 105.4 px from the centre along the axis (91 px ON SCREEN up z), our target is at 94 px (assembly_ui_state.rs:62, whose comment reads the 91 as the length along the axis). Next: put the target at 105.4, check that it still hits our ring, floor the pointer in the runner's drags, replay triaddrag, triad2-5. Scripts: /root/psui-scratch/rg5.py, rg6.py.
+
+### 15:42 UTC 12-27 (goes with the 15:3x block below)
 - P1 ASM-MATE-VALUE-WRONG-WAY is in TICKETS. psui-nx2 (3875c50544) is NOT queued: queue it when its two new tests and b1 (ymini) are green and cfg29 finds its tab. spark mt3 and b1 both still wait for a slot; still full at 16:35: run them on vibe2 (lead).
 - psui-asm3 = 8cfc136577 (origin parked/psui-asm3), not compiled yet: ASM-DRAG-LIMITS + older files. `Mate.xy_on_second` (absent in a file = false = X/Y along the first's axes, as saved); `Assembly::upgrade_mate_axes` on load gives the second's axes, named positions converted, to every mate but a Pin slot and a Planar/Parallel with an X or Y limit: those keep the old axes until type or connectors change (`Mate::keep_axes_of`). A limit box can't be turned without moving parts, so limits aren't converted.
 - Tests: `x_and_y_run_along_the_second_parts_axes_as_the_first_turns` (live's poses), `an_older_files_mates_leave_every_part_where_it_stood` (fixture made with the released v0.4.118 CLI by /root/psui-scratch/r118/mk.py).
