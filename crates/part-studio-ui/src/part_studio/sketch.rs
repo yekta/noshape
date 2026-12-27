@@ -2877,7 +2877,7 @@ impl PartStudioView {
                     let under = id.and_then(|i| this.built.as_ref()?.picks.get(i)).map(|t| &t.reference);
                     match this.dimension_plane(under, vp, cx) {
                         Some(lit) => lit.map(|(r, _)| r) != this.hover.clone().filter(plane),
-                        None => matches!(under, Some(Reference::SketchRegion { .. })) && this.hover.as_ref().is_some_and(plane),
+                        None => matches!(under, Some(Reference::Face(_) | Reference::SketchRegion { .. })) && this.hover.as_ref().is_some_and(plane),
                     }
                 };
                 if let Some((gpu, resolved)) = self.ui.sketch_gpu_hover
@@ -3698,19 +3698,30 @@ impl PartStudioView {
         let round_pick = ed.tool == Tool::Dimension && self.sketch_data(cx).is_some_and(|d| picks.iter().any(|e| matches!(d.sketch.kind(*e), Some(noshape_sketch::EntityKind::Circle | noshape_sketch::EntityKind::Arc))));
         let off_outline = || {
             let reach = self.dimension_plane_reach(cx).unwrap_or(DIM_PLANE_OUTLINE_PX);
-            let vp = self.viewport.read(cx);
-            self.display.planes.iter().find(|q| q.reference == *r).is_none_or(|q| plane_outline_px(q, at, vp) > reach)
+            let Some(q) = self.display.planes.iter().find(|q| q.reference == *r) else { return true };
+            let off = plane_outline_px(q, at, self.viewport.read(cx));
+            off > reach && !(off <= FACE_PLANE_OUTLINE_PX && self.over_part_face(at, cx))
         };
         round_pick || self.is_own_sketch_plane(r, cx) || self.plane_holds_lines(r, &picks, cx) || off_outline()
     }
 
-    /// The plane the Dimension tool lights in place of `under`, what the pointer is on (`Some(None)`: nothing); `None`:
+    /// The plane the Dimension tool (and a constraint tool) lights in place of `under`, what the pointer is on (`Some(None)`: nothing); `None`:
     /// `under` stands. With nothing picked yet a plane's outline wins over the sketch's region it crosses (live2
     /// hm1223-feel-flangeP s186: the Front plane's line through a ring is lit and picked).
     fn dimension_plane(&self, under: Option<&Reference>, vp: &Entity<Viewport>, cx: &App) -> Option<Option<(Reference, u32)>> {
         let by_outline = |reach: f64| self.plane_by_outline(vp.read(cx).pointer_position(), reach, vp, cx);
         match under {
             None | Some(Reference::Plane(_) | Reference::FeaturePlane(_) | Reference::ConstructionPlane { .. }) => self.dimension_plane_reach(cx).map(by_outline),
+            // Over a part's face the Dimension tool and a constraint tool take the plane's line (live hm1227-sk-planeedge,
+            // -planeedge2), over a region a constraint tool (live hm1226-edgeback s709: Coincident on the Right plane
+            // seen edge on over a disc).
+            Some(Reference::Face(_)) if self.sketch.as_ref().is_some_and(|ed| matches!(ed.tool, Tool::Dimension | Tool::Constraint(_))) => {
+                let lit = by_outline(FACE_PLANE_OUTLINE_PX)?;
+                (!self.dimension_skips_plane(&lit.0, vp.read(cx).pointer_position(), cx)).then_some(Some(lit))
+            }
+            Some(Reference::SketchRegion { .. }) if self.sketch.as_ref().is_some_and(|ed| matches!(ed.tool, Tool::Constraint(_))) => {
+                by_outline(DIM_PLANE_OUTLINE_PX).map(Some)
+            }
             Some(Reference::SketchRegion { sketch, .. }) => {
                 self.sketch.as_ref().filter(|ed| ed.tool == Tool::Dimension && ed.tool_picks().is_empty() && ed.feature == *sketch)?;
                 by_outline(DIM_PLANE_OUTLINE_PX).map(Some)
@@ -3724,6 +3735,15 @@ impl PartStudioView {
     fn dimension_plane_reach(&self, cx: &App) -> Option<f64> {
         let ed = self.sketch.as_ref().filter(|ed| ed.tool == Tool::Dimension && !ed.tool_picks().is_empty())?;
         Some(if self.sketch_data(cx).is_some_and(|d| !ed.takes_plane_faces(&d)) { 6.0 } else { DIM_PLANE_OUTLINE_PX })
+    }
+
+    /// Whether a part's face is what the pointer is on, at viewport point `at`.
+    fn over_part_face(&self, at: DVec2, cx: &App) -> bool {
+        let under = match self.viewport.read(cx).pick_under_pointer() {
+            Some(id) => self.sketch_hover_id(id, cx).and_then(|id| self.built.as_ref()?.picks.get(id).map(|t| t.reference.clone())),
+            None => self.reference_at(at, cx),
+        };
+        matches!(under, Some(Reference::Face(_)))
     }
 
     /// Whether `r` is the plane or face the edited sketch lies on (or a plane coincident with it).
@@ -10410,6 +10430,10 @@ fn circumcentre(a: DVec2, b: DVec2, c: DVec2) -> Option<DVec2> {
 
 /// With entities picked, the Dimension tool's reach of a plane's outline (live dimplane-1122: ~2 px).
 const DIM_PLANE_OUTLINE_PX: f64 = 2.5;
+
+/// A plane's line across a part's face, for the Dimension and constraint tools: 5.5 px to either side is on it, 6.5 px
+/// isn't (live hm1227-sk-planeedge2).
+const FACE_PLANE_OUTLINE_PX: f64 = 6.0;
 
 /// Viewport point `at`'s distance in px from plane `q`'s drawn outline.
 fn plane_outline_px(q: &noshape_model::display::PlaneDisplay, at: DVec2, vp: &Viewport) -> f64 {

@@ -2881,6 +2881,174 @@ fn a_part_edges_midpoint_over_the_origin_is_taken_before_the_origin(cx: &mut Tes
     assert!(wrong.is_empty(), "{wrong:#?}");
 }
 
+/// A 40 x 30 x 5 block, its long edge on y = 0, with a sketch on its top face seen from `side`, a point of the sketch at
+/// each of `points` (mm).
+fn sketch_on_blocks_top(cx: &mut TestAppContext, name: &str, side: noshape_render::StandardView, points: &[(f64, f64)]) -> (AnyWindowHandle, Entity<PartStudioView>, Pointer) {
+    sketch_at_block(cx, name, None, side, points)
+}
+
+/// The same block with the sketch on `plane` (`None`: on the block's top face).
+fn sketch_at_block(cx: &mut TestAppContext, name: &str, plane: Option<Reference>, side: noshape_render::StandardView, points: &[(f64, f64)]) -> (AnyWindowHandle, Entity<PartStudioView>, Pointer) {
+    let start = serde_json::json!({ "units": "mm", "features": [
+        { "type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": [{ "corner_rectangle": [[-20, 0], [20, 30]] }] },
+        { "type": "extrude", "name": "Extrude 1", "params": { "entities": ["Sketch 1 region 0"], "endBound": "BLIND", "depth": "5 mm", "operationType": "NEW" } },
+    ] });
+    let (window, view) = part_studio_from(cx, name, Some(start));
+    wait_until(cx, window, |cx| view.read(cx).display.bodies.iter().any(|b| b.kind == noshape_model::display::BodyKind::Solid) && !view.read(cx).ui_busy());
+    let look = |cx: &mut TestAppContext, side| {
+        cx.update(|cx| view.read(cx).viewport.clone()).update(cx, |vp, cx| {
+            let size = vp.size();
+            vp.camera.set_view(side);
+            vp.camera.fit_sphere(glam::DVec3::new(0.0, 0.010, 0.0025), 0.060, size.x / size.y);
+            vp.request_frame(cx);
+        });
+        draw(cx, window);
+    };
+    look(cx, noshape_render::StandardView::Top);
+    let pointer = Pointer::new(cx, window, &view);
+    let face = cx.update(|cx| view.read(cx).viewport.read(cx).project(glam::DVec3::new(0.003, 0.006, 0.005)).unwrap());
+    pointer.move_to(cx, &view, face);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+        v.selection = plane.or_else(|| v.hover.clone()).into_iter().collect();
+        v.start_feature("sketch", w, cx);
+    })).unwrap();
+    draw(cx, window);
+    wait_until(cx, window, |cx| view.read(cx).sketch.is_some() && !view.read(cx).ui_busy());
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+        v.with_sketch(cx, |_, data| points.iter().for_each(|&(x, y)| { data.sketch.add_point(DVec2::new(x, y) * 1e-3); }));
+        v.regen_sync(w, cx);
+    })).unwrap();
+    look(cx, side);
+    pointer.frames(cx, &view);
+    (window, view, pointer)
+}
+
+/// Live2 hm1226-edgeback s709 (t1 = t2): Coincident on a sketch point, then a click on the Right plane's trace, over the
+/// part's face or beside the part: the point goes onto the plane.
+#[gpui::test]
+fn coincident_takes_a_plane_seen_edge_on(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    use crate::sketch_mode::{ConstraintTool, Tool};
+    use noshape_render::StandardView;
+    let mut wrong = Vec::new();
+    for (case, (side, y, hovered)) in [(StandardView::Top, 20.0, true), (StandardView::Bottom, 20.0, true), (StandardView::Top, -12.0, true), (StandardView::Bottom, -12.0, true), (StandardView::Top, 20.0, false), (StandardView::Bottom, -12.0, false)].into_iter().enumerate() {
+        let (window, view, pointer) = sketch_on_blocks_top(cx, &format!("plane-edge-on-{case}"), side, &[(9.0, -9.0)]);
+        let at = |cx: &mut TestAppContext, x: f64, y: f64| cx.update(|cx| view.read(cx).viewport.read(cx).project(glam::DVec3::new(x * 1e-3, y * 1e-3, 0.005)).unwrap());
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(Tool::Constraint(ConstraintTool::Coincident), w, cx))).unwrap();
+        draw(cx, window);
+        let (own, trace) = (at(cx, 9.0, -9.0), at(cx, 0.0, y));
+        pointer.move_to(cx, &view, own);
+        pointer.click(cx, &view, own);
+        let picked = cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().tool_picks().len());
+        if hovered {
+            pointer.move_to(cx, &view, trace);
+        } else {
+            let win = pointer.window_point(cx, trace);
+            gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_move(win, None, Modifiers::default());
+        }
+        let lit = cx.update(|cx| view.read(cx).hover.clone());
+        pointer.click(cx, &view, trace);
+        let x = cx.update(|cx| {
+            let d = view.read(cx).sketch_data(cx).unwrap();
+            d.sketch.entities().filter(|e| !e.external).find_map(|e| d.sketch.point(e.id)).unwrap().x
+        });
+        if picked != 1 || x.abs() > 1e-9 {
+            wrong.push(format!("{side:?}, y = {y}, hovered {hovered}: {picked} picked, lit {lit:?}, the point at x = {:.3}", x * 1e3));
+        }
+    }
+    assert!(wrong.is_empty(), "{wrong:#?}");
+}
+
+/// Live hm1227-sk-planeedge, -planeedge2 (a sketch on Top, a block standing on it): over a part's face the Dimension and Coincident tools light a plane seen edge on
+/// up to 5.5 px to either side of its line, not at 6.5 px, after a point and (Dimension) with nothing picked; the click
+/// takes what is lit, with no hover before it too. Past the reach the click clears the picked point.
+#[gpui::test]
+fn a_plane_seen_edge_on_over_a_face_is_taken_up_to_six_px(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    use crate::sketch_mode::{ConstraintTool, Tool};
+    let plane = |r: &Option<Reference>| matches!(r, Some(Reference::Plane(_) | Reference::FeaturePlane(_)));
+    let mut wrong = Vec::new();
+    for (tool, name, point_first) in [(Tool::Constraint(ConstraintTool::Coincident), "coin", true), (Tool::Dimension, "dim", true), (Tool::Dimension, "dim-first", false)] {
+        for (px, hovered) in [(0.0, true), (5.5, true), (-5.5, true), (6.5, true), (-6.5, true), (5.5, false), (6.5, false)] {
+            let (window, view, pointer) = sketch_at_block(cx, &format!("plane-reach-{name}-{px}-{hovered}"), Some(Reference::Plane(DatumPlane::Top)), noshape_render::StandardView::Top, &[(9.0, -9.0)]);
+            let at = |cx: &mut TestAppContext, x: f64, y: f64| cx.update(|cx| view.read(cx).viewport.read(cx).project(glam::DVec3::new(x * 1e-3, y * 1e-3, 0.005)).unwrap());
+            cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(tool, w, cx))).unwrap();
+            draw(cx, window);
+            let (own, to) = (at(cx, 9.0, -9.0), at(cx, 0.0, 20.0) + DVec2::new(px, 0.0));
+            if point_first {
+                pointer.move_to(cx, &view, own);
+                pointer.click(cx, &view, own);
+            }
+            if hovered {
+                pointer.move_to(cx, &view, to);
+                let lit = cx.update(|cx| view.read(cx).hover.clone());
+                if plane(&lit) != (px.abs() < 6.0) {
+                    wrong.push(format!("{name} {px} px: lit {lit:?}"));
+                }
+            } else {
+                let win = pointer.window_point(cx, to);
+                gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_move(win, None, Modifiers::default());
+            }
+            pointer.click(cx, &view, to);
+            let taken = cx.update(|cx| view.read(cx).sketch_data(cx).unwrap().external_refs.values().any(|r| plane(&Some(r.clone()))));
+            if taken != (px.abs() < 6.0) {
+                wrong.push(format!("{name} {px} px, hovered {hovered}: plane taken {taken}"));
+            }
+            let left = cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().tool_picks().len());
+            if point_first && !taken && left != 0 {
+                wrong.push(format!("{name} {px} px, hovered {hovered}: {left} still picked"));
+            }
+        }
+    }
+    assert!(wrong.is_empty(), "{wrong:#?}");
+}
+
+/// Live2 hm1224-edgemid2 s487: a sketch on a block's top face seen from below, a constraint tool over the long edge's
+/// middle: the edge in front, the bottom one, gives it, never the top one behind it.
+#[gpui::test]
+fn a_part_edges_middle_is_the_front_edges_seen_from_below(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    use crate::sketch_mode::{ConstraintTool, Tool};
+    use noshape_model::reference::Inference;
+    let mut wrong = Vec::new();
+    for (tool, name) in [(Tool::Constraint(ConstraintTool::Midpoint), "mid"), (Tool::Constraint(ConstraintTool::Coincident), "coin"), (Tool::Dimension, "dim")] {
+        for (hovered, px) in [(true, 0.0), (true, 8.0), (true, -5.0), (false, 0.0), (false, 8.0)] {
+            let (window, view, pointer) = sketch_on_blocks_top(cx, &format!("edge-below-{name}-{hovered}-{px}"), noshape_render::StandardView::Bottom, &[]);
+            let at = |cx: &mut TestAppContext, x: f64, y: f64| cx.update(|cx| view.read(cx).viewport.read(cx).project(glam::DVec3::new(x * 1e-3, y * 1e-3, 0.0)).unwrap());
+            cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(tool, w, cx))).unwrap();
+            draw(cx, window);
+            let (space, to) = (at(cx, 7.0, 9.0), at(cx, 0.0, 0.0) + DVec2::new(px, 0.0));
+            pointer.move_to(cx, &view, space);
+            pointer.click(cx, &view, space);
+            if hovered {
+                pointer.move_to(cx, &view, to);
+            } else {
+                let win = pointer.window_point(cx, to);
+                gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_move(win, None, Modifiers::default());
+            }
+            let z = |v: &PartStudioView, r: &Reference| match r {
+                Reference::Implicit { on, inference: Inference::Midpoint } => v.edge_midpoint(on).map(|m| m.z * 1e3),
+                _ => None,
+            };
+            let lit = cx.update(|cx| { let v = view.read(cx); v.hover.as_ref().and_then(|r| z(v, r)) });
+            pointer.click(cx, &view, to);
+            let (selected, used) = cx.update(|cx| {
+                let v = view.read(cx);
+                let used: Vec<_> = v.sketch_data(cx).unwrap().external_refs.values().cloned().collect();
+                (v.selection.iter().filter_map(|r| z(v, r)).collect::<Vec<_>>(), used.iter().filter_map(|r| z(v, r)).collect::<Vec<_>>())
+            });
+            let taken: Vec<f64> = selected.iter().chain(&used).copied().collect();
+            if lit.is_some_and(|z| z.abs() > 1e-6) || taken.is_empty() || taken.iter().any(|z| z.abs() > 1e-6) {
+                wrong.push(format!("{name}, hovered {hovered}, {px} px: lit z {lit:?}, selected {selected:?}, used {used:?}"));
+            }
+        }
+    }
+    assert!(wrong.is_empty(), "{wrong:#?}");
+}
+
 /// Live2 hm1223-edgemid s392: Coincident on a sketch point, then a click 6 px along a part edge from its middle, which lies on
 /// the Origin: the point goes on the middle, whether or not the hover came back before the press, in a fresh sketch and
 /// after the same pick was made and undone.
