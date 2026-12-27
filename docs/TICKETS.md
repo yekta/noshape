@@ -33,6 +33,15 @@ copy; the small `.fs` cases are synthetic and may be typed into live). "main" = 
 - [ ] P1 **STL-OPEN-BIG-FACE (look, with MESH-BLACK-BIG-FACE)** b6v1.noshape (goggles-1227/bug7), Part 1: 146 faces, 129119.66 mm³, its STL
   at Fine has 857 open edges and nothing says so; Coarse 66. Part 2 (59 faces, not in the join) 6 at Fine, 0 at Coarse. The same with
   NOSHAPE_MESH_RUST=0 and 1 (lead, ef43fad10b), so it is most likely a face our mesher leaves to BRepMesh. jn.py counts them (70 s a file).
+- [ ] P1 **MESH-FILLET-PINCH (look, with STL-OPEN-BIG-FACE)** goggles-1227/native/mesh_pinch_fillet.noshape: the mesh collapses where two
+  fillet faces meet (x 11, y -63.5, z 12.7), in the STL too (reported 0.47 mm off, the exact part right: 4.0 mm either side); high quality
+  leaves a dark streak. display_mesh_fillet.noshape: bright and dark diamonds along a variable fillet (9.5 to 4 mm), high quality too.
+- [ ] P2 **SHELL-FILLETED-SCULPT (bool)** native/shell_after_fillets.noshape, last feature: Shell inwards by 2 or 1.5 mm says "Could not shell
+  part with selections." though the smallest outer radius is 4 mm (main ef43fad10b too, the whole document 46 s); without the fillets it
+  builds in 0.4 s. Live unknown: rebuild a synthetic part of the same kind for live2 (this one is private).
+- [ ] P2 **FILLET-LOOP-ROUND-CORNER (core)** native/fillet_r9_round_r4.noshape, "Around the underside": R9 along the bottom fails (main too)
+  round a vertical corner of R4, 6, 9 or 12 and builds with R10; R4 and R6 round R4 build, R6 round R6 and R5 round R5 fail. Live unknown:
+  a synthetic part for live2, as above.
 - [ ] P2 **GOGGLES-BOOLEANS (bool)** b6v1's two unions (Grille pods, b6v1.fs 299-300, "bu" and "bv") say Ok: is the joined body valid and its
   volume right (inputs 105055, 39321, 39321)? b6v2.noshape: subtracting each pod from the same shell fails both times, error unknown.
   Reported, not reduced: pods not joining the lower shell (ABUT_NO_CLASS), BOOLEAN_INVALID, FILLET_FAILED, SHELL_FAILED.
