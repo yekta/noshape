@@ -5972,6 +5972,9 @@ bool split_looped_rim(TopoDS_Shell& shell, const TopoDS_Face& R, const HHist& h,
   wires.Next();
   if (wires.More())
     return fail("more than one loop");
+  // (A reversed loop gives its edges last to first.)
+  if (es.size() > 1 && !TopExp::LastVertex(es[0], true).IsSame(TopExp::FirstVertex(es[1], true)))
+    std::reverse(es.begin(), es.end());
   struct Cut
   {
     double        t;
@@ -6138,9 +6141,9 @@ bool split_looped_rim(TopoDS_Shell& shell, const TopoDS_Face& R, const HHist& h,
 
 // `R` (a rim on a plane: the removed face's own loop, of `edges`, and the offset loop) split where its loops cross, in
 // `shell`: the crossed edges in pieces (in every face of `shell`), `R` into the pieces of its face outside the offset
-// loop (as `R`) and of the offset loop outside its face (facing the other way). False where it can't (`shell` as it
-// was); true also where they don't cross.
-bool split_crossed_rim(TopoDS_Shell& shell, const TopoDS_Face& R, const ShapeIMap& edges, const HHist& h, double tol)
+// loop (as `R`) and of the offset loop outside its face (facing the other way); `outward` the loops the other way round.
+// False where it can't (`shell` as it was); true also where they don't cross.
+bool split_crossed_rim(TopoDS_Shell& shell, const TopoDS_Face& R, const ShapeIMap& edges, const HHist& h, bool outward, double tol)
 {
   auto fail = [](const char* why) {
     if (std::getenv("NOSHAPE_SHELL_DEBUG"))
@@ -6154,7 +6157,7 @@ bool split_crossed_rim(TopoDS_Shell& shell, const TopoDS_Face& R, const ShapeIMa
     TopoDS_Iterator x(w.Value());
     if (!x.More())
       return fail("an empty loop");
-    (edges.Contains(x.Value()) ? wo : wi) = TopoDS::Wire(w.Value());
+    (edges.Contains(x.Value()) != outward ? wo : wi) = TopoDS::Wire(w.Value());
   }
   if (wo.IsNull() || wi.IsNull())
     return true;
@@ -6260,6 +6263,8 @@ bool split_crossed_rim(TopoDS_Shell& shell, const TopoDS_Face& R, const ShapeIMa
     }
   if (cuts.IsEmpty() && overlaps.empty())
     return true;
+  if (outward && !overlaps.empty())
+    return fail("loops overlapping outward");
   // Each crossed edge in pieces along its own direction.
   NCollection_DataMap<TopoDS_Shape, std::vector<TopoDS_Edge>, TopTools_ShapeMapHasher> pieces;
   for (NCollection_DataMap<TopoDS_Shape, std::vector<std::pair<double, TopoDS_Vertex>>, TopTools_ShapeMapHasher>::Iterator it(cuts); it.More(); it.Next())
@@ -7504,7 +7509,7 @@ bool by_quadrics_with(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
     const gp_Dir      na = normal_on_edge(TopoDS::Face(faces(a)), e, wm), nb = normal_on_edge(TopoDS::Face(faces(b)), e, wm);
     if (!kept[(size_t)a] && !kept[(size_t)b])
     {
-      if (outward || na.Dot(nb) > 1 - 1e-9 || BRep_Tool::Surface(TopoDS::Face(faces(a))) == BRep_Tool::Surface(TopoDS::Face(faces(b))))
+      if (na.Dot(nb) > 1 - 1e-9 || BRep_Tool::Surface(TopoDS::Face(faces(a))) == BRep_Tool::Surface(TopoDS::Face(faces(b))))
         return no("two removed faces meet");
       rr[(size_t)i] = 1;
       continue;
@@ -9822,7 +9827,7 @@ bool by_quadrics_with(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
   };
   SourceMap    sources;
   HHist        h = new BRepTools_History();
-  std::vector<TopoDS_Face> plane_rims; // removed planes' rims, inward: their loops may cross (split_crossed_rim)
+  std::vector<TopoDS_Face> plane_rims; // removed planes' rims: their loops may cross (split_crossed_rim)
   std::vector<TopoDS_Face> loop_rims;  // such rims beside another removed face, one loop each (split_looped_rim)
   for (const auto& [line, pe] : h_rim_edges)
     h->AddModified(line, pe);
@@ -10353,7 +10358,8 @@ bool by_quadrics_with(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
             lw.Closed(true);
             TopoDS_Face rim;
             bld.MakeFace(rim, surf, loc, BRep_Tool::Tolerance(ff));
-            bld.Add(rim, lw);
+            // (Outward the wall's end lies round the face, not in it.)
+            bld.Add(rim, outward ? lw.Reversed() : TopoDS_Shape(lw));
             // (The offset edges' curves on the removed face's own surface, once for all its loops; a piece has its own.)
             if (sf[(size_t)i].kind != GeomAbs_Plane && s0 == 0)
             {
@@ -10521,7 +10527,7 @@ bool by_quadrics_with(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
         const TopoDS_Face r = TopoDS::Face(rim.Oriented(f.Orientation()));
         bld.Add(shell, r);
         h->AddModified(f, r);
-        if (!outward && sf[(size_t)i].kind == GeomAbs_Plane)
+        if (sf[(size_t)i].kind == GeomAbs_Plane)
           plane_rims.push_back(r);
       }
     }
@@ -12809,7 +12815,7 @@ bool by_quadrics_with(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
   // removed face's end (1b21da33's strip, a step's lower top). Split where the loops cross: the rim is the face less the
   // offset loop; the offset loop less the face a face of its own, facing the cavity (the kept face's wall's end).
   for (const TopoDS_Face& R : plane_rims)
-    quad::split_crossed_rim(shell, R, edges, h, 10 * tol);
+    quad::split_crossed_rim(shell, R, edges, h, outward, 10 * tol);
   for (const TopoDS_Face& R : loop_rims)
     quad::split_looped_rim(shell, R, h, 10 * tol);
   shell.Closed(true);
