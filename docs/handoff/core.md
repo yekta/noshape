@@ -1,15 +1,24 @@
 # core: state
 
-(12-27 08:50; written by core)
+(12-27 09:24; written by core)
 
 ## Now (logs in /root/core-scratch/p47, units core-<name>; a waiter: wait.sh <unit> <log>)
 On main: session fix, rail fix, parity lists, ue470's fillet dcbed055, the swallowed chamfer a4a1a50a.
-- **12-27 08:51, newest: where it stands (after the compaction at 08:15).**
-  1. Goggles fillet = parked/core-r3-land bcafa11016, new build GOOD (q8.log: Ok 2.1 s, 9 faces, 65,913.0904 mm3, edge pick without the step, 52 synthetic rims 6.6 s, 21 tests). Units core-qa2 (ymini) / core-qb2 (ymini2) run the rest; read p47/qa.log A DONE, qb.log B DONE, then q2-*, q5-*, q3, q4, q7, q10t. q2-1 clean but prize-wheel-tim face (0,0,19.8), 1 mm: main and 0.4.113 leave two concave arcs sharp and say Ok, ours rounds them (26 -> 36 faces, +0.98 mm3): accepted; both cut the 0.2 mm step's round 0.8 mm into the ceiling = new P2 ticket FILLET-STEP-UNDER-RADIUS (asked live2 in the relay file). Then tkfin.rims from q7, tkfin.py, commit, rebase, land by 14:00 UTC, one sentence and numbers to the lead.
-  2. FILLET-VARIABLE-CLOSED-LOOP: core-ue470, branch core-loopvar 05215791c8 on top of bcafa11016. Test on spark (unit core-v1c, p47/v1.log), then .v2.sh on ymini after A DONE by itself (unit core-v2, p47/v2.log, V2 DONE). Land right after the goggles fillet.
-  3. q9 (unit core-qd1b, after B DONE), then loft/STEP (core-qe1). OCCT 0053+0054 installed since 08:37.
-  4. Slivers: cause found: OCCT walks the boss's foot between the two corners as a B-spline, canal_corner wanted a torus. Fix = p47/walk.py <blend_section.rs>, on parked/core-sliv7's file (bs8.rs); test on spark after v1 (unit core-sld2, p47/sld.log SLD DONE; wanted 21 faces and -659.3061 for R25 slot 30).
-  5. FILLET-LOOP-ROUND-CORNER: box 80x50x30 with 10 deg draft (wider upwards), corners R4 or R6, loop R9 fails here (core-scratch/rc/rcd.py <cli> 4/9 10); OCCT overflows, rolling balls never do R < r. Asked live2.
+- **12-27 09:23, newest: where it stands.** Goggles fillet (core-r3, core-r3-land): the checks so far are clean (p8 plays, picks parts 0 to 2 but the
+  shell picks never tried, shapes 0 of 3702 differ, no status changes in the times). The times found one slow document, c2-impeller-loft's Fillet
+  Ansaugflansch zum Gehaeuse, 0.47 to 1.4 s: the new look for a fuse that gave the part back (blend_section.rs, FILLET-OK-UNCHANGED) measured
+  the whole part twice a fuse. Fixed in the worktree, NOT committed or built yet: `left_sharp` is asked first, the volume only when the edge is
+  still there. ymini builds it as r3b/g: .p10.sh (q10t.log: build, times in turns, tests, plays), then unit core-qa3 runs .p11.sh (q11.log:
+  shapes f against g, parity, all times; "G DONE" in qa3.log). Queue by 14:00 when q10t, q11, q2-3, q2-4, q3, q7 are clean: amend the commit.
+- FILLET-VARIABLE-CLOSED-LOOP: cause found. Where the round (9.5) is larger than the corner (R), OCCT fills the corner with a sagging patch.
+  `exact_vertex_blends` (cpp/vertex_blend.cpp) puts in Onshape's face, a ball of the corner's radius rolling between the two rounds, but
+  only between two cylinders of one radius (`corner_of`); a variable round's face is free-form, so the patch stays (constant 9.5 is right:
+  R5 113409.636, live .6043). Next: the same face found numerically (ball R touching both neighbours, from the corner's arc to the point on the
+  top; section_between and blend_surface can be used) and called after `op_fillet_variable_edges`. .v3.sh on spark (v3.log) prints the route.
+- FILLET-LOOP-ROUND-CORNER: the same face with leaning walls; `corner_of` takes a slanted corner already, but OCCT fails before it and the
+  Rust rounds (crates/brep blend.rs `roll_corner`) take square walls only: let `RollCorner` start at another angle of its ellipse.
+- Slivers: the debug test on spark passed with 21 faces (sld.log); its volume wasn't printed there, check -659.3061 before it goes on the stack.
+
 
 
 
