@@ -405,6 +405,23 @@ TopoDS_Shape solid_of(const TopoDS_Shape& s)
   return so;
 }
 
+// The same, each of several solids for itself (a bar too thin to hollow parts the hollow in two), less the crumbs.
+TopoDS_Shape solids_of(const TopoDS_Shape& s, const double crumb)
+{
+  std::vector<TopoDS_Shape> all;
+  for (TopExp_Explorer e(s, TopAbs_SOLID); e.More(); e.Next())
+    if (const TopoDS_Shape one = solid_of(e.Current()); volume_of(one) > crumb)
+      all.push_back(one);
+  if (all.size() < 2)
+    return solid_of(s);
+  const BRep_Builder B;
+  TopoDS_Compound    c;
+  B.MakeCompound(c);
+  for (const TopoDS_Shape& one : all)
+    B.Add(c, one);
+  return c;
+}
+
 // Where faces of the result come from: tool face -> (face of the input, relation).
 struct Source
 {
@@ -577,7 +594,7 @@ bool by_offset(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remov
     mo.MakeOffsetShape(new_cancel_indicator()->Start());
     if (!mo.IsDone())
       return no("BRepOffset failed");
-    offset = solid_of(mo.Shape());
+    offset = solids_of(mo.Shape(), 1e-2 * t * t * t);
     if (offset.IsNull())
       return no("no solid");
     ShapeIMap rm;
