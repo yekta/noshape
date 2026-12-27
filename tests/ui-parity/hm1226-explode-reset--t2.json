@@ -1,0 +1,735 @@
+{
+ "name": "hm1226-explode-reset--t2",
+ "about": "two-blocks (psui 12-26 16:51): Explode 1 lifts Part 2 by 30 mm; left, both parts dragged, activated, deactivated, Reset starting position, activated; history line, undo and redo of the reset",
+ "source": "live2 (lead 12-23 14:4x): natural sketch sessions, synthetic",
+ "area": "assembly",
+ "start": "two-blocks",
+ "steps": [
+  {
+   "do": "rclick",
+   "on": {
+    "instance": "Part 1 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Unfix"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "unfixed"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Exploded views"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Add exploded view"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     70,
+     10,
+     10
+    ],
+    "instance": "Part 2 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "picked"
+  },
+  {
+   "do": "drag",
+   "from": {
+    "world": [
+     70,
+     10,
+     14
+    ]
+   },
+   "to": {
+    "rel_px": [
+     0,
+     -80
+    ]
+   },
+   "moves": 20
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Distance"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 200,
+   "quick": true
+  },
+  {
+   "do": "type",
+   "text": "30"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Enter"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000,
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "step"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "step-ok"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Done"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "done"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "done-esc"
+  },
+  {
+   "do": "dblclick",
+   "on": {
+    "panel_row": "Explode 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "row1"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Done"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "row1-left"
+  },
+  {
+   "do": "key",
+   "key": "shift+5"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "top"
+  },
+  {
+   "do": "drag",
+   "from": {
+    "face": [
+     10,
+     5,
+     10
+    ],
+    "instance": "Part 1 <1>"
+   },
+   "to": {
+    "world": [
+     10,
+     45,
+     10
+    ]
+   },
+   "moves": 20
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "moved1"
+  },
+  {
+   "do": "drag",
+   "from": {
+    "face": [
+     70,
+     10,
+     10
+    ],
+    "instance": "Part 2 <1>"
+   },
+   "to": {
+    "world": [
+     70,
+     70,
+     10
+    ]
+   },
+   "moves": 20
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "moved2"
+  },
+  {
+   "do": "key",
+   "key": "Space"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400,
+   "quick": true
+  },
+  {
+   "do": "dblclick",
+   "on": {
+    "panel_row": "Explode 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "act1"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Done"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "act1-left"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Versions and history"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "hist0"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c433/js/hist.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c433/js/histl.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Versions and history"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "panel_row": "Explode 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "menu"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c433/js/hist.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c433/js/histl.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Reset starting position"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "reset"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Versions and history"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "hist1"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c433/js/hist.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c433/js/histl.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Versions and history"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "dblclick",
+   "on": {
+    "panel_row": "Explode 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "ract1"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Done"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "ract1-left"
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "undo1"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Versions and history"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "hist2"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c433/js/hist.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c433/js/histl.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Versions and history"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "dblclick",
+   "on": {
+    "panel_row": "Explode 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "uact1"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Done"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "uact1-left"
+  }
+ ]
+}

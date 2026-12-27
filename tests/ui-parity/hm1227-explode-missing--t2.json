@@ -1,0 +1,1415 @@
+{
+ "name": "hm1227-explode-missing--t2",
+ "about": "two-blocks (psui 12-26 23:23): Part 2 inserted again; Explode 1 with step 1 (Part 2 <1> and Part 1 <1>, 30 mm) and step 2 (Part 2 <2>, 50 mm); Part 2 <1> suppressed, unsuppressed, deleted, Part 2 <2> deleted, both undone; after each the rows, tooltips and the activated view",
+ "source": "live2 (lead 12-23 14:4x): natural sketch sessions, synthetic",
+ "area": "assembly",
+ "start": "two-blocks",
+ "steps": [
+  {
+   "do": "key",
+   "key": "i"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "list_row": "Part 2"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     40,
+     80,
+     0
+    ]
+   },
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "world": [
+     40,
+     80,
+     0
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "three"
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "instance": "Part 1 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Unfix"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Exploded views"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Add exploded view"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     70,
+     10,
+     10
+    ],
+    "instance": "Part 2 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "step1-picked"
+  },
+  {
+   "do": "drag",
+   "from": {
+    "world": [
+     70,
+     10,
+     14
+    ]
+   },
+   "to": {
+    "rel_px": [
+     0,
+     -80
+    ]
+   },
+   "moves": 20
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "instance": "Part 1 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "step1-more"
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Distance"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 200,
+   "quick": true
+  },
+  {
+   "do": "type",
+   "text": "30"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Enter"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000,
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "step1-typed"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c433/js/exrows.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "step1"
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     70,
+     10,
+     10
+    ],
+    "instance": "Part 2 <2>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "step2-picked"
+  },
+  {
+   "do": "drag",
+   "from": {
+    "face": [
+     70,
+     10,
+     14
+    ],
+    "instance": "Part 2 <2>"
+   },
+   "to": {
+    "rel_px": [
+     0,
+     -80
+    ]
+   },
+   "moves": 20
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Distance"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 200,
+   "quick": true
+  },
+  {
+   "do": "type",
+   "text": "50"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Enter"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000,
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "step2-typed"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c433/js/exrows.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "step2"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Done"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c433/js/exrows.js"
+  },
+  {
+   "do": "shot",
+   "name": "whole"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "panel_row": "Explode 1"
+   },
+   "ms": 1300
+  },
+  {
+   "do": "shot",
+   "name": "whole-tip"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c433/js/exrows.js"
+  },
+  {
+   "do": "dblclick",
+   "on": {
+    "panel_row": "Explode 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "whole-act"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c433/js/exrows.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "panel_row": "Explode step 1"
+   },
+   "ms": 1300
+  },
+  {
+   "do": "shot",
+   "name": "whole-act-tip1"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c433/js/exrows.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "panel_row": "Explode step 2"
+   },
+   "ms": 1300
+  },
+  {
+   "do": "shot",
+   "name": "whole-act-tip2"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c433/js/exrows.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Done"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "whole-left"
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "instance": "Part 2 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Suppress"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c433/js/exrows.js"
+  },
+  {
+   "do": "shot",
+   "name": "supp"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "panel_row": "Explode 1"
+   },
+   "ms": 1300
+  },
+  {
+   "do": "shot",
+   "name": "supp-tip"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c433/js/exrows.js"
+  },
+  {
+   "do": "dblclick",
+   "on": {
+    "panel_row": "Explode 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "supp-act"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c433/js/exrows.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "panel_row": "Explode step 1"
+   },
+   "ms": 1300
+  },
+  {
+   "do": "shot",
+   "name": "supp-act-tip1"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c433/js/exrows.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "panel_row": "Explode step 2"
+   },
+   "ms": 1300
+  },
+  {
+   "do": "shot",
+   "name": "supp-act-tip2"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c433/js/exrows.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Done"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "supp-left"
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "instance": "Part 2 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Unsuppress"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c433/js/exrows.js"
+  },
+  {
+   "do": "shot",
+   "name": "unsupp"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "panel_row": "Explode 1"
+   },
+   "ms": 1300
+  },
+  {
+   "do": "shot",
+   "name": "unsupp-tip"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c433/js/exrows.js"
+  },
+  {
+   "do": "dblclick",
+   "on": {
+    "panel_row": "Explode 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "unsupp-act"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c433/js/exrows.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "panel_row": "Explode step 1"
+   },
+   "ms": 1300
+  },
+  {
+   "do": "shot",
+   "name": "unsupp-act-tip1"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c433/js/exrows.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "panel_row": "Explode step 2"
+   },
+   "ms": 1300
+  },
+  {
+   "do": "shot",
+   "name": "unsupp-act-tip2"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c433/js/exrows.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Done"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "unsupp-left"
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "instance": "Part 2 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Delete"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c433/js/exrows.js"
+  },
+  {
+   "do": "shot",
+   "name": "delb"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "panel_row": "Explode 1"
+   },
+   "ms": 1300
+  },
+  {
+   "do": "shot",
+   "name": "delb-tip"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c433/js/exrows.js"
+  },
+  {
+   "do": "dblclick",
+   "on": {
+    "panel_row": "Explode 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "delb-act"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c433/js/exrows.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "panel_row": "Explode step 1"
+   },
+   "ms": 1300
+  },
+  {
+   "do": "shot",
+   "name": "delb-act-tip1"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c433/js/exrows.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "panel_row": "Explode step 2"
+   },
+   "ms": 1300
+  },
+  {
+   "do": "shot",
+   "name": "delb-act-tip2"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c433/js/exrows.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Done"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "delb-left"
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "instance": "Part 2 <2>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Delete"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c433/js/exrows.js"
+  },
+  {
+   "do": "shot",
+   "name": "delc"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "panel_row": "Explode 1"
+   },
+   "ms": 1300
+  },
+  {
+   "do": "shot",
+   "name": "delc-tip"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c433/js/exrows.js"
+  },
+  {
+   "do": "dblclick",
+   "on": {
+    "panel_row": "Explode 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "delc-act"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c433/js/exrows.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "panel_row": "Explode step 1"
+   },
+   "ms": 1300
+  },
+  {
+   "do": "shot",
+   "name": "delc-act-tip1"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c433/js/exrows.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "panel_row": "Explode step 2"
+   },
+   "ms": 1300
+  },
+  {
+   "do": "shot",
+   "name": "delc-act-tip2"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c433/js/exrows.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Done"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "delc-left"
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c433/js/exrows.js"
+  },
+  {
+   "do": "shot",
+   "name": "undo1"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "panel_row": "Explode 1"
+   },
+   "ms": 1300
+  },
+  {
+   "do": "shot",
+   "name": "undo1-tip"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c433/js/exrows.js"
+  },
+  {
+   "do": "dblclick",
+   "on": {
+    "panel_row": "Explode 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "undo1-act"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c433/js/exrows.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "panel_row": "Explode step 1"
+   },
+   "ms": 1300
+  },
+  {
+   "do": "shot",
+   "name": "undo1-act-tip1"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c433/js/exrows.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "panel_row": "Explode step 2"
+   },
+   "ms": 1300
+  },
+  {
+   "do": "shot",
+   "name": "undo1-act-tip2"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c433/js/exrows.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Done"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "undo1-left"
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c433/js/exrows.js"
+  },
+  {
+   "do": "shot",
+   "name": "undo2"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "panel_row": "Explode 1"
+   },
+   "ms": 1300
+  },
+  {
+   "do": "shot",
+   "name": "undo2-tip"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c433/js/exrows.js"
+  },
+  {
+   "do": "dblclick",
+   "on": {
+    "panel_row": "Explode 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "undo2-act"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c433/js/exrows.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "panel_row": "Explode step 1"
+   },
+   "ms": 1300
+  },
+  {
+   "do": "shot",
+   "name": "undo2-act-tip1"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c433/js/exrows.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "panel_row": "Explode step 2"
+   },
+   "ms": 1300
+  },
+  {
+   "do": "shot",
+   "name": "undo2-act-tip2"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c433/js/exrows.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Done"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "undo2-left"
+  }
+ ]
+}
