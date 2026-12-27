@@ -13955,6 +13955,47 @@ TopoDS_Shape with_shifted_curves_back(const TopoDS_Shape& res, const std::vector
 }
 } // namespace
 
+// A split's solids with those that came out inside out turned round, where the pieces then make up the parts split;
+// else the split fails (a piece whose faces point in is a hollow or half a part: SOLID-NEGATIVE-VOLUME).
+static TopoDS_Shape pieces_right_way_out(const TopoDS_Shape& res, const std::vector<TopoDS_Shape>& parts)
+{
+  // (Exactly: plain Gauss is 3 % off on a face of 390 x 256 poles.)
+  auto volume = [](const TopoDS_Shape& s) {
+    std::vector<TopoDS_Shape> faces;
+    for (TopExp_Explorer x(s, TopAbs_FACE); x.More(); x.Next())
+      faces.push_back(x.Current());
+    return faces_volume_precise(faces, gp_XYZ());
+  };
+  ShapeIMap pieces;
+  TopExp::MapShapes(res, TopAbs_SOLID, pieces);
+  if (pieces.IsEmpty() || !all_solids(parts))
+    return res;
+  ShapeIMap turned;
+  double   sum = 0, whole = 0;
+  for (int i = 1; i <= pieces.Extent(); ++i)
+    if (solid_inside_out(pieces(i)))
+      turned.Add(pieces(i));
+  if (turned.IsEmpty())
+    return res;
+  for (int i = 1; i <= pieces.Extent(); ++i)
+    sum += std::abs(volume(pieces(i)));
+  for (const TopoDS_Shape& p : parts)
+    whole += std::abs(volume(p));
+  if (std::abs(sum - whole) > 1e-3 * whole)
+    fail_op("split failed: a piece came out inside out");
+  auto again = [&](const auto& self, const TopoDS_Shape& s) -> TopoDS_Shape {
+    if (s.ShapeType() != TopAbs_COMPOUND)
+      return turned.Contains(s) ? s.Reversed() : s;
+    TopoDS_Compound c;
+    BRep_Builder    bb;
+    bb.MakeCompound(c);
+    for (TopoDS_Iterator it(s); it.More(); it.Next())
+      bb.Add(c, self(self, it.Value()));
+    return c;
+  };
+  return again(again, res);
+}
+
 OpOut op_split(const OcShapeList& args, const OcShapeList& tools, const BoolOpts& opts)
 {
   if (args.items.empty())
@@ -14034,7 +14075,7 @@ OpOut op_split(const OcShapeList& args, const OcShapeList& tools, const BoolOpts
   if (sp.HasErrors() || !sp.IsDone())
     fail_op("split failed: " + algo_errors(sp));
   HHist        hist = new BRepTools_History(to_list(concat(a, t)), sp);
-  TopoDS_Shape res  = sp.Shape();
+  TopoDS_Shape res  = pieces_right_way_out(sp.Shape(), a);
   if (opts.unify)
     res = unify(res, hist);
   res = remesh_facets(res, facets, hist);

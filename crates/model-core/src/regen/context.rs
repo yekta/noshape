@@ -1098,6 +1098,14 @@ impl HoleRecord {
 }
 
 impl Context {
+    /// Whether a solid made or changed since `before` is inside out (its faces' normals pointing in, a negative volume).
+    /// (A solid only moved, grouped or renamed keeps its faces: told by the shape it shares.)
+    pub fn inside_out_since(&self, before: &Context) -> bool {
+        let faces = |b: &Arc<Body>| (b.shape.partner_hash(), b.shape.orientation());
+        let before: std::collections::HashSet<_> = before.bodies.untracked().iter().map(faces).collect();
+        self.bodies.untracked().iter().any(|b| b.kind == crate::display::BodyKind::Solid && !before.contains(&faces(b)) && b.shape.has_inside_out_solid())
+    }
+
     /// The x of a sketch or evPlane on a planar face of plane `pl`, by the rules the studio was saved under.
     pub fn planar_face_x(&self, pl: &noshape_kernel::Plane) -> DVec3 {
         let n = pl.unit_normal();

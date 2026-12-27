@@ -1086,6 +1086,11 @@ pub fn run_op_with<T>(i: &mut Interp, cx: &FsContext, id: &[Arc<str>], failure: 
     if r.is_ok() && noshape_kernel::thread_cancelled() {
         r = Err(FeatureError::new("cancelled"));
     }
+    // A solid it made inside out is a failed operation too, not only a failed feature: the script would go on with a
+    // negative volume (the goggles' splits).
+    if r.is_ok() && ev.ctx.inside_out_since(&snapshot) {
+        r = Err(FeatureError::new("The operation made a solid that is inside out."));
+    }
     if trace_ops() {
         // Operation trace for debugging std features (stderr).
         let faces = |c: &crate::regen::context::Context| {
