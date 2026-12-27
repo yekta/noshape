@@ -2947,6 +2947,68 @@ fn a_right_clicks_menu_and_the_camera_menu_choose_nothing_by_key(cx: &mut TestAp
     assert_eq!(wrong, Vec::<String>::new());
 }
 
+/// A sketch's or feature's row pointed at and right-clicked, the pointer moved off into the view: once the menu closes, by
+/// Escape, a click beside it or a chosen item, nothing it lit stays lit; pointed at again, the row lights again.
+#[gpui_kit::test]
+fn a_rows_light_goes_when_its_menu_closes_away_from_it(cx: &mut TestAppContext) {
+    let l = studio(cx, "fl-menu-row-unlight", 1.);
+    let rest = |cx: &mut TestAppContext, ms: u64| {
+        cx.executor().advance_clock(std::time::Duration::from_millis(ms));
+        draw(cx, l.window);
+    };
+    let away = l.canvas(cx);
+    let mut wrong = Vec::new();
+    for row in ["Sketch 1", "Extrude 1"] {
+        let id = cx.update(|cx| l.view.read(cx).studio(cx).unwrap().features.iter().find(|f| f.name == row).unwrap().id);
+        let lit = |cx: &mut TestAppContext| {
+            rest(cx, 400);
+            cx.update(|cx| {
+                let v = l.view.read(cx);
+                (v.lit_feature_row(), v.ui.list_hover_next.is_some(), !v.highlighted_hover(cx).is_empty())
+            })
+        };
+        let selector = format!("feature:{row}");
+        let to = |cx: &mut TestAppContext, position| l.event(cx, MouseMoveEvent { position, pressed_button: None, modifiers: NONE });
+        for before in [0, 500] {
+            for way in ["Escape", "a click beside it", "Rename"] {
+                let case = format!("{row}, pointed at {before} ms, its menu closed by {way}");
+                to(cx, away);
+                let at = l.at(cx, &selector);
+                to(cx, at);
+                rest(cx, before);
+                l.press(cx, at, MouseButton::Right, NONE, 1);
+                assert!(cx.update(|cx| crate::os_menu::is_open(cx)), "{case}: its menu");
+                to(cx, away);
+                let held = lit(cx);
+                if held != (Some(id), false, true) {
+                    wrong.push(format!("{case}: with the menu open {held:?}"));
+                }
+                match way {
+                    "Escape" => l.keys(cx, "escape"),
+                    "Rename" => {
+                        let menu = cx.update(|cx| crate::os_menu::open_menu(cx)).unwrap();
+                        let chosen = cx.update_window(l.window, |_, window, cx| menu.update(cx, |m, cx| m.choose(way, window, cx))).unwrap();
+                        assert!(chosen, "{case}: the menu has it");
+                    }
+                    _ => l.press(cx, away, MouseButton::Left, NONE, 1),
+                }
+                let left = lit(cx);
+                if left != (None, false, false) || cx.update(|cx| crate::os_menu::is_open(cx)) {
+                    wrong.push(format!("{case}: still lit {left:?}"));
+                }
+                l.keys(cx, "escape");
+                let at = l.at(cx, &selector);
+                to(cx, at);
+                let again = lit(cx);
+                if again != (Some(id), false, true) {
+                    wrong.push(format!("{case}: pointed at again {again:?}"));
+                }
+            }
+        }
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
 /// A row whose right-click menu is open keeps its fill and what it lights in the view, wherever the pointer goes, until
 /// the menu closes (live and v0.4.118; the layer behind the menu ends the row's own hover).
 #[gpui_kit::test]

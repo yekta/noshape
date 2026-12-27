@@ -8213,7 +8213,10 @@ impl PartStudioView {
                 if this.edit.is_none() && !this.focus.is_focused(window) {
                     window.focus(&this.focus, cx);
                 }
-                if this.ui.list_menu != Some(id) {
+                // (The open menu lights the row from here: the pointer's leave can be lost behind the menu.)
+                this.ui.list_hover_next = None;
+                let hovered = this.ui.list_hover.take().is_some();
+                if hovered || this.ui.list_menu != Some(id) {
                     this.ui.list_menu = Some(id);
                     this.refresh_scene(false, cx);
                     cx.notify();
