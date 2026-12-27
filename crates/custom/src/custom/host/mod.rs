@@ -248,9 +248,12 @@ pub struct CtxState {
     pub dependencies: HashMap<FsId, Vec<Reference>>,
     /// Bodies each `opSplitPart` left and its tool plane (`qSplitBy`).
     pub splits: HashMap<FsId, SplitRecord>,
-    /// The body each `opSplitPart` piece was split from (a reference to that body finds its pieces too, as live's
-    /// history-based body queries do).
+    /// The body each `opSplitPart` piece was split from: a picked part and `startTracking` find the pieces too.
     pub split_from: HashMap<BodyId, BodyId>,
+    /// The transient ids of the feature's picks ([`Self::pick`]).
+    picks: HashMap<Reference, Arc<str>>,
+    /// Transient ids of bodies `opSplitPart` or a Boolean cut in pieces since: they find nothing any more (live2 12-27).
+    split_away: HashSet<Arc<str>>,
     /// Where each attributed face, edge or vertex was (Parasolid attributes
     /// follow the topology; our references follow names, which an operation
     /// can change: [`CtxState::remap_attributes`]).
@@ -395,6 +398,8 @@ impl FsContext {
                 dependencies: HashMap::new(),
                 splits: HashMap::new(),
                 split_from: HashMap::new(),
+                picks: HashMap::new(),
+                split_away: HashSet::new(),
                 split_edges: HashMap::new(),
                 pattern_instances: HashMap::new(),
                 feature_defs: Vec::new(),
@@ -671,6 +676,41 @@ impl CtxState {
                 }
             }
         }
+        let id = self.new_transient(r);
+        self.transient_of.insert(r.clone(), id.clone());
+        id
+    }
+
+    /// The transient id of a picked reference. A picked part's is its own, apart from the one evaluating it gives: it
+    /// finds every piece a later split makes of the part.
+    pub fn pick(&mut self, r: &Reference) -> Arc<str> {
+        if !matches!(r, Reference::Body(_) | Reference::QueryVariable(_)) {
+            return self.transient(r);
+        }
+        if let Some(id) = self.picks.get(r) {
+            return id.clone();
+        }
+        let id = self.new_transient(r);
+        self.picks.insert(r.clone(), id.clone());
+        id
+    }
+
+    pub fn is_pick(&self, id: &str) -> bool {
+        self.transient_ref(id).and_then(|r| self.picks.get(r)).is_some_and(|p| &**p == id)
+    }
+
+    /// `body` came apart: the piece that keeps its id is another body to scripts, with a new transient id.
+    pub fn split_body(&mut self, body: &BodyId) {
+        if let Some(id) = self.transient_of.remove(&Reference::Body(body.clone())) {
+            self.split_away.insert(id);
+        }
+    }
+
+    pub fn is_split_away(&self, id: &str) -> bool {
+        self.split_away.contains(id)
+    }
+
+    fn new_transient(&mut self, r: &Reference) -> Arc<str> {
         // Onshape-style three letter ids: JAA, JAB, ..., on from the earlier features' (never one twice).
         let mut n = self.transient_base + self.transient_ids.len();
         let mut s = String::new();
@@ -700,7 +740,6 @@ impl CtxState {
             }
         }
         self.transient_ids.insert(id.clone(), r.clone());
-        self.transient_of.insert(r.clone(), id.clone());
         let version = {
             let q = query::QueryCx::new(self);
             q.from_ref(r).first().and_then(|e| q.owner(e)).and_then(|o| if let query::Ent::Body(b) = o { self.body_versions.get(&self.ctx.bodies[b].id).copied() } else { None }).unwrap_or(0)

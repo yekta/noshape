@@ -894,6 +894,7 @@ fn split_off_pieces(st: &mut super::CtxState, targets: &[BodyId], id: &super::Fs
         if st.hidden.contains(&from) {
             st.hidden.insert(piece.clone());
         }
+        st.split_body(&from);
         all.push(piece);
     }
     st.splits.insert(id.clone(), (all, None));
@@ -2001,7 +2002,7 @@ fn op_split_part(i: &mut Interp, a: Vec<Value>) -> R<Value> {
         _ => None,
     };
     let before_ids: Vec<BodyId> = cx.state.lock().ctx.bodies.iter().map(|b| b.id.clone()).collect();
-    let (split_targets, plane, mids, centres) = run_op(i, &cx, &id, "SPLIT_FAILED", |ev| {
+    let (split_targets, plane, mids, centres, cut) = run_op(i, &cx, &id, "SPLIT_FAILED", |ev| {
         // Onshape's opSplitPart texts (std splitpart.fs leaves them to it).
         if ev.resolve_bodies(&targets).is_empty() {
             return Err(super::code_error_faulty("SPLIT_SELECT_TARGETS", &["targets"]));
@@ -2027,6 +2028,7 @@ fn op_split_part(i: &mut Interp, a: Vec<Value>) -> R<Value> {
         let mut changed = false;
         // Each target's pieces by their boxes' centres (which piece came from which target, once their ids are set).
         let mut centres: Vec<(BodyId, DVec3)> = Vec::new();
+        let mut cut: Vec<BodyId> = Vec::new();
         // The edges the split made (midpoints on none of the target's old ones): qCreatedBy(id, EDGE).
         let mut mids = Vec::new();
         for bi in ev.resolve_bodies(&targets).into_iter().rev() {
@@ -2066,11 +2068,15 @@ fn op_split_part(i: &mut Interp, a: Vec<Value>) -> R<Value> {
             }
             let solids = res.shape.solids();
             changed |= solids.len() > 1 || body.kind != BodyKind::Solid;
+            let pieces = |s: &Shape| if body.kind == BodyKind::Solid { s.solids() } else { s.shells() };
+            if pieces(&res.shape).len() > 1 {
+                cut.push(body.id.clone());
+            }
             if let (Some(front), Some((o, n)), true) = (keep_side, plane, solids.len() > 1) {
                 let kept: Vec<Shape> = solids.into_iter().filter(|s| s.bounding_box(false).is_ok_and(|b| ((b.center() - o).dot(n) > 0.0) == front)).collect();
                 res.shape = Shape::compound(&kept);
             }
-            centres.extend(res.shape.solids().iter().filter_map(|s| s.bounding_box(false).ok()).map(|b| (body.id.clone(), b.center())));
+            centres.extend(pieces(&res.shape).iter().filter_map(|s| s.bounding_box(false).ok()).map(|b| (body.id.clone(), b.center())));
             let names = body.shape_names();
             let faces = ev.name_result(&[&names], &res.history, &res.shape, &BTreeMap::new(), None);
             ev.replace_body(bi, res.shape, faces);
@@ -2084,7 +2090,7 @@ fn op_split_part(i: &mut Interp, a: Vec<Value>) -> R<Value> {
             let ids: Vec<BodyId> = tool_bodies.iter().filter_map(|b| ev.ctx.bodies.get(*b).map(|x| x.id.clone())).collect();
             ev.ctx.bodies.retain(|b| !ids.contains(&b.id));
         }
-        Ok((target_ids, plane, mids, centres))
+        Ok((target_ids, plane, mids, centres, cut))
     })?;
     // Split pieces are "created by" the split and by the original's creator
     // (std query.fs, qCreatedBy).
@@ -2096,6 +2102,9 @@ fn op_split_part(i: &mut Interp, a: Vec<Value>) -> R<Value> {
         if let Some((from, _)) = centre.and_then(|c| centres.iter().find(|(_, x)| x.distance(c) < 1e-9)) {
             st.split_from.insert(piece.clone(), from.clone());
         }
+    }
+    for body in &cut {
+        st.split_body(body);
     }
     let all: Vec<BodyId> = split_targets.iter().chain(&pieces).cloned().collect();
     // Pieces of a hidden body (a sheet metal definition) are hidden as it is.

@@ -6,7 +6,7 @@
 //! own machinery reports errors as the feature's status and rolls the
 //! context back (`@abortFeature`); the status becomes the feature error.
 
-use super::host::{self, FsContext, query::query_of_refs};
+use super::host::{self, FsContext, query::{query_of_picks, query_of_refs}};
 use super::studio::{ParamDecl, ParamKindFs};
 use crate::params::{NumKind, ParamValue, ParamValues, ReferenceKind, fill_defaults};
 use crate::reference::{FeatureId, Inference, Reference};
@@ -152,7 +152,7 @@ fn definition(cx: &Arc<FsContext>, decls: &[ParamDecl], values: &ParamValues, ev
                 let bodies = if filter.intersects(F::NO_SKETCH_BODY) { 0 } else { F::BODY.0 | F::WIRE_BODY.0 };
                 let curves_only = filter.intersects(F::SKETCH_EDGE) && !filter.intersects(F(F::SKETCH.0 | bodies));
                 if !curves_only || !refs.iter().any(|r| matches!(r, crate::reference::Reference::Sketch(_))) {
-                    query_of_refs(cx, refs)
+                    query_of_picks(cx, refs)
                 } else {
                     let curves = sketch_curves(&cx.state.lock().ctx.sketches, refs);
                     query_of_refs(cx, &curves)

@@ -4791,6 +4791,99 @@ export const movedFace = defineFeature(function(context is Context, id is Id, de
     assert_eq!(lows, vec![0.0, 0.0, 30.0], "the board and the copy stay at z 0; the pin's face moved 20 and 10 mm up");
 }
 
+/// A 20 mm cube `b`, a sheet over the part of it from x -5 to `$to` mm (20: the whole cube) at `$z` mm, then `$body`.
+const SPLIT_CUBE: &str = r#"
+function v(x, y, z) { return vector(x, y, z) * millimeter; }
+function nb(context, q) { return size(evaluateQuery(context, q)); }
+
+annotation { "Feature Type Name" : "Split cube" }
+export const splitCube = defineFeature(function(context is Context, id is Id, definition is map)
+    precondition {}
+    {
+        fCuboid(context, id + "b", { "corner1" : v(0, 0, 0), "corner2" : v(20, 20, 20) });
+        const b = qCreatedBy(id + "b", EntityType.BODY);
+        const points = [[v(-5, -5, $z), v(-5, 25, $z)], [v($to, -5, $z), v($to, 25, $z)]];
+        opCreateBSplineSurface(context, id + "w", { "bSplineSurface" : bSplineSurface({ "uDegree" : 1, "vDegree" : 1, "isUPeriodic" : false, "isVPeriodic" : false, "controlPoints" : controlPointMatrix(points) }) });
+        const w = qCreatedBy(id + "w", EntityType.BODY);
+        $body
+    });
+"#;
+
+/// What `body` prints in [`SPLIT_CUBE`].
+fn split_cube(z: &str, to: &str, body: &str) -> String {
+    let fx = Fixture::new(&studio(&SPLIT_CUBE.replace("$z", z).replace("$to", to).replace("$body", body)));
+    let mut ps = PartStudio::new();
+    ps.features.push(ps.new_feature(&fx.ty("splitCube"), &fx.units).unwrap());
+    let r = fx.regen(&mut Regenerator::new(), &ps);
+    assert_ok(&r);
+    custom::run::output_of(ps.features[0].id).expect("the run's output").output.trim().to_string()
+}
+
+/// Live (live2 12-27, two runs): after opSplitPart a query evaluated then names one piece, one evaluated before finds
+/// nothing, and what made the body finds both.
+#[test]
+fn a_query_evaluated_after_a_split_names_one_piece() {
+    let out = split_cube("8", "25", r#"
+        const before = evaluateQuery(context, b);
+        opSplitPart(context, id + "s", { "targets" : b, "tool" : w, "keepTools" : true });
+        const all = evaluateQuery(context, qAllNonMeshSolidBodies());
+        const hit = evaluateQuery(context, qContainsPoint(qUnion(all), v(10, 10, 2)));
+        println(size(all) ~ " " ~ nb(context, all[0]) ~ " " ~ nb(context, all[1]) ~ " " ~ (all[0] == all[1]));
+        println(size(hit) ~ " " ~ nb(context, qSubtraction(qUnion(all), qUnion(hit))) ~ " " ~ nb(context, qSubtraction(b, qContainsPoint(b, v(10, 10, 2)))));
+        println(nb(context, before[0]) ~ " " ~ nb(context, b));
+        opDeleteBodies(context, id + "d", { "entities" : all[0] });
+        println(nb(context, qAllNonMeshSolidBodies()));"#);
+    assert_eq!(out, "2 1 1 false\n1 1 1\n0 2\n1");
+    let out = split_cube("8", "25", r#"
+        const before = evaluateQuery(context, b)[0];
+        opSplitPart(context, id + "s", { "targets" : b, "tool" : qCreatedBy(makeId("Top"), EntityType.FACE), "keepTools" : true });
+        println(nb(context, before));
+        opPlane(context, id + "p", { "plane" : plane(v(0, 0, 8), Z_DIRECTION) });
+        opSplitPart(context, id + "t", { "targets" : b, "tool" : qCreatedBy(id + "p", EntityType.FACE), "keepType" : SplitOperationKeepType.KEEP_FRONT });
+        println(nb(context, before) ~ " " ~ nb(context, b));
+        const top = evaluateQuery(context, b)[0];
+        fCuboid(context, id + "c", { "corner1" : v(8, -5, 0), "corner2" : v(12, 25, 30) });
+        opBoolean(context, id + "u", { "targets" : b, "tools" : qCreatedBy(id + "c", EntityType.BODY), "operationType" : BooleanOperationType.SUBTRACTION });
+        println(nb(context, top) ~ " " ~ nb(context, qAllNonMeshSolidBodies()));"#);
+    assert_eq!(out, "1\n0 1\n0 2");
+}
+
+/// Live (live2 12-27): a picked part finds both pieces after the split, what it was evaluated to before finds nothing.
+#[test]
+fn a_picked_part_finds_every_piece_of_its_split() {
+    let fx = Fixture::new(&studio(&format!("{SPLIT_DRAFT}{SPLIT_PICKED}")));
+    let mut ps = PartStudio::new();
+    ps.features.push(ps.new_feature(&fx.ty("roundedBlock"), &fx.units).unwrap());
+    let mut reg = Regenerator::new();
+    let r = fx.regen(&mut reg, &ps);
+    assert_ok(&r);
+    let mut f = ps.new_feature(&fx.ty("splitPicked"), &fx.units).unwrap();
+    f.params.set("part", ParamValue::Query(vec![Reference::Body(r.context.bodies[0].id.clone())]));
+    ps.features.push(f);
+    assert_ok(&fx.regen(&mut reg, &ps));
+    let out = custom::run::output_of(ps.features[1].id).expect("the run's output").output;
+    assert_eq!(out.trim(), "2 0 1 1\n1 1");
+}
+
+const SPLIT_PICKED: &str = r#"
+annotation { "Feature Type Name" : "Split picked" }
+export const splitPicked = defineFeature(function(context is Context, id is Id, definition is map)
+    precondition
+    {
+        annotation { "Name" : "Part", "Filter" : EntityType.BODY && BodyType.SOLID }
+        definition.part is Query;
+    }
+    {
+        const count = function(q) { return size(evaluateQuery(context, q)); };
+        const before = evaluateQuery(context, definition.part)[0];
+        opSplitPart(context, id + "s", { "targets" : definition.part, "tool" : qCreatedBy(makeId("Top"), EntityType.FACE) });
+        const parts = evaluateQuery(context, definition.part);
+        println(size(parts) ~ " " ~ count(before) ~ " " ~ count(parts[0]) ~ " " ~ count(parts[1]));
+        opDeleteBodies(context, id + "d", { "entities" : parts[0] });
+        println(count(definition.part) ~ " " ~ count(parts[1]));
+    });
+"#;
+
 const SPLIT_DRAFT: &str = r#"
 annotation { "Feature Type Name" : "Rounded block" }
 export const roundedBlock = defineFeature(function(context is Context, id is Id, definition is map)

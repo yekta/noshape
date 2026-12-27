@@ -536,6 +536,23 @@ impl<'a> QueryCx<'a> {
         }
     }
 
+    /// [`Self::from_ref`], a body with the pieces `opSplitPart` made of it.
+    fn ref_with_pieces(&self, r: &Reference) -> Vec<Ent> {
+        let mut out = self.from_ref(r);
+        if self.st.split_from.is_empty() {
+            return out;
+        }
+        let bodies = &self.st.ctx.bodies;
+        let cut: Vec<&BodyId> = match r {
+            Reference::Body(id) => vec![id],
+            _ => out.iter().filter_map(|e| if let Ent::Body(b) = e { Some(&bodies[*b].id) } else { None }).collect(),
+        };
+        let from = |b: &BodyId| std::iter::successors(self.st.split_from.get(b), |x| self.st.split_from.get(*x)).take(64).any(|x| cut.contains(&x));
+        let pieces: Vec<Ent> = bodies.iter().enumerate().filter(|(_, b)| from(&b.id)).map(|(i, _)| Ent::Body(i)).collect();
+        out.extend(pieces);
+        uniq(out)
+    }
+
     /// Entities a persistent reference resolves to now.
     pub fn from_ref(&self, r: &Reference) -> Vec<Ent> {
         let ctx = &self.st.ctx;
@@ -543,15 +560,7 @@ impl<'a> QueryCx<'a> {
         let sheet_piece = |f: crate::reference::FeatureId| ctx.sketches.iter().position(|s| s.feature == f && s.holds_sheet());
         let holding = |f: crate::reference::FeatureId, e: u32| ctx.sketches.iter().position(|s| s.feature == f && s.holds(e));
         match r {
-            Reference::Body(id) => {
-                let mut out: Vec<Ent> = ctx.bodies.iter().position(|b| &b.id == id).map(Ent::Body).into_iter().collect();
-                // The pieces a split made of it.
-                if !self.st.split_from.is_empty() {
-                    let from = |b: &BodyId| std::iter::successors(self.st.split_from.get(b), |x| self.st.split_from.get(*x)).take(64).any(|x| x == id);
-                    out.extend(ctx.bodies.iter().enumerate().filter(|(_, b)| &b.id != id && from(&b.id)).map(|(i, _)| Ent::Body(i)));
-                }
-                out
-            }
+            Reference::Body(id) => ctx.bodies.iter().position(|b| &b.id == id).map(Ent::Body).into_iter().collect(),
             // Only the bodies that may hold it ([`NameIndex`]): a lookup asks every body otherwise, each without the
             // name scanning all its entities for split relatives (thousands of bodies after a pattern).
             Reference::Face(n) => self.named(n, NameKind::Face),
@@ -944,7 +953,14 @@ impl<'a> QueryCx<'a> {
     /// what lies where the entity was (its snapshot); an entity that moved
     /// (flange alignment) has nothing there, and its name is all there is.
     pub fn resolve_transient(&self, id: &str) -> Vec<Ent> {
-        let found = self.st.transient_ref(id).map(|r| self.from_ref(r)).unwrap_or_default();
+        if self.st.is_split_away(id) {
+            return Vec::new();
+        }
+        self.resolve_id(id, self.st.is_pick(id))
+    }
+
+    fn resolve_id(&self, id: &str, with_pieces: bool) -> Vec<Ent> {
+        let found = self.st.transient_ref(id).map(|r| if with_pieces { self.ref_with_pieces(r) } else { self.from_ref(r) }).unwrap_or_default();
         let Some(snap) = self.st.snapshots.get(id) else { return found };
         if !found.is_empty() && found.iter().all(|e| snap_matches(self, snap, e)) {
             return found;
@@ -977,7 +993,7 @@ impl<'a> QueryCx<'a> {
     /// made from it, e.g. the sheet edges std sheet metal CONVERT extracts
     /// from the part's bend edges (live dom/fs-smprobe3-4.txt).
     pub fn tracking(&self, id: &str, since: u32) -> Vec<Ent> {
-        let mut out = self.resolve_transient(id);
+        let mut out = self.resolve_id(id, true);
         // The faces named after it: a shell's or thicken's offset of it, a region enclosed from those, their pieces
         // (Parasolid's offsets keep their faces' lineage). A face a shell moved off its plane has nothing where it
         // was: cf-lighten's Lighten tracks its tools' caps through shell, enclose and a Boolean.
@@ -2202,7 +2218,7 @@ pub fn eval(i: &mut Interp, q: &QueryCx, query: &Value) -> R<Vec<Ent>> {
             let mut out = Vec::new();
             for e in sub(i, "subquery")? {
                 match q.created_by(&e).and_then(|op| q.st.dependencies.get(&op)) {
-                    Some(refs) => out.extend(refs.iter().flat_map(|r| q.from_ref(r))),
+                    Some(refs) => out.extend(refs.iter().flat_map(|r| q.ref_with_pieces(r))),
                     None => out.push(e),
                 }
             }
@@ -2958,8 +2974,18 @@ pub fn transient_queries(cx: &FsContext, refs: &[Reference]) -> Value {
 
 /// A query (union of transient queries) selecting `refs`.
 pub fn query_of_refs(cx: &FsContext, refs: &[Reference]) -> Value {
+    union_of(transient_queries(cx, refs))
+}
+
+/// [`query_of_refs`] for what the user picked ([`CtxState::pick`]).
+pub fn query_of_picks(cx: &FsContext, refs: &[Reference]) -> Value {
+    let mut st = cx.state.lock();
+    union_of(Value::array(refs.iter().map(|r| transient_query(st.pick(r))).collect()))
+}
+
+fn union_of(subqueries: Value) -> Value {
     let qt = std_enum("query.fs", "QueryType", "UNION").unwrap_or_else(|| Value::str("UNION"));
-    Value::map_from([("queryType", qt), ("subqueries", transient_queries(cx, refs))]).with_tag(std_tag("query.fs", "Query"))
+    Value::map_from([("queryType", qt), ("subqueries", subqueries)]).with_tag(std_tag("query.fs", "Query"))
 }
 
 fn query_arg(a: &[Value]) -> Value {
@@ -3005,7 +3031,7 @@ fn get_query_variable(i: &mut Interp, a: Vec<Value>) -> R<Value> {
     let name = a.get(1).map(|d| d.get("name").clone()).unwrap_or_default().as_str().unwrap_or_default();
     let refs = cx.state.lock().ctx.query_variables.get(&*name).cloned();
     match refs {
-        Some(r) => Ok(query_of_refs(&cx, &r)),
+        Some(r) => Ok(query_of_picks(&cx, &r)),
         None => Err(super::raise_error(i, "VARIABLE_CANNOT_RESOLVE", None)),
     }
 }
