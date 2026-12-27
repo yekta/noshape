@@ -1,9 +1,16 @@
-# design: current state (2026-12-27 19:16 UTC)
+# design: current state (2026-12-27 19:25 UTC)
 
 Rewritten 12-27; the history is in git (this file at `8d0499ae99`). Briefs: `/root/lead-scratch/design/prompt-common.txt`, `prompt-design.txt`; the plan is docs/DESIGN.md.
 I own `crates/theme`, `crates/ui`, `crates/gallery`, the guard, app-core's widgets, the screens' migration. look owns icons, view cube, the 3D view's look, empty pages, `preferences-ui` (I have it for the typed-in values), `ui/src/page.rs`, analysis panels, section, Isolate, title bar.
 
-## 12-27 19:16 (read first; wins over everything below)
+## 12-27 19:25 (read first; wins over everything below)
+- design-next's tip is `da112c6c23` (local; synced to spark, ymini, ymini2). Still NOTHING after `d83130752a` compiled or tested; syntax and guard green. The four waiting units are the same as under 19:16 (app build, two Mac test tickets, Classic comparison): don't start them again.
+- New since `07ae8ad8d8`, all found in pictures at 200 %: `pane_picks` at least 32 high (pick boxes in the drawing dialogs were 28); Create Drawing: both tab bars 32 high, rows' fills in line with the tabs and Cancel, texts 12 inside; Release dialog's draft menu has the common arrow (`os_ui::arrow_button`); Import panel's document name and Module outline's texts at 12 (`beside_search`); the release workflow's state names at 12 px; Export and Export as DXF/DWG: every field 4 px under its name (`under_label`), last ticks without extra room.
+- next-13, seen at 200 % in light and dark, the lead has them by my report of 19:25: hole, assembly-pattern, extrude, section-view, constraint-manager, variable-studio, select-other, drawing-properties, exploded-views, part-studio, release-required-fields, version-properties, assembly-filter, drawing-styles, finish-sheet-metal, feature-studio. `export` was taken out again (fault above).
+- Retake with the new app, besides the list under 19:16: r-export/02 (export), face-rclick-export-dxf/03, drw-create-drawing-custom-template/02 and /04, rel-drafts-panel/14, rel-revtable-template/03, fs-import-panel/02, fs-module-outline-search/02, drw-hole-table-cell-panel/04; and look at rows that hold a pick box (Section, Edit section, Aux, Crop, Detail, Aligned, Painter): they may have grown.
+- To look (in the note): Measure's bar text 2 px from its edge; Documents' versions panel: column names 12 px off, line to the card's edges.
+
+## 12-27 19:16 (older)
 - `803175ca` is on main as `ce35d0f62e`. design-next goes into the release AFTER 05:00 (lead). Its Classic comparison hasn't run (unit design-cnrun, spark ticket 2810730: leave it where it is; on a Mac if that's possible, one ticket on each at most).
 - design-next's tip is `07ae8ad8d8` (local; synced to spark, ymini, ymini2). NOTHING after `d83130752a` is compiled; clippy, theme/ui/box tests not run; syntax and guard are green. Waiting: app build on spark (design-nxagain, `nxapp.log`, about 20:30 after bool's and skasm's), box tests on ymini2 (design-ty6-mac2) and ymini (design-ty6-mac, set aside). First compile errors to expect: `kit_field(field: Input)` in ui/src/form.rs and its `.map(...)` calls, repair_mode.rs.
 - New since `2fa36a1333`:
@@ -16,7 +23,7 @@ I own `crates/theme`, `crates/ui`, `crates/gallery`, the guard, app-core's widge
 - Still to retake with the new app, first drawing-view-menu (drw-aligned-section-edit/08, badge) and document-notes (docs-notes-panel/02, icon line), then: chk21-isolate/04, camera-menu-graphics-preferences/02, config-input-menu-edit-ids/04, asm-menu-edit-dynamic-suppression/03, drw-break-edit/08, doc-menu-print/02, ver-repair-sync/04, drw-section-edit/07, drw-sheet-properties/04, t-linestyle/04, drw-mbd-status-panel/02, material-library-dropdown/04, part-menu-where-used/02, ver-merge-drawing-info/04, rel-obsolete/16, rel-rc-attention/04, fs-search-pane/03, analysis-curvature-color-map/03, asm-named-position-add/02.
 - Next: read `nxapp.log` and the ty6 logs, fix errors, sync; take the pictures above in the background (`nx6.sh`); tests; send look the final sha (it rebases look-last on it); then the other tables of `8e8b92b39e` and the kit's fields in assembly/part-studio rows (renaming in a row was left alone).
 
-## 12-27 18:27 (read first; wins over everything below)
+## 12-27 18:27 (older)
 Tip `f4ead53ddf` (local; spark, ymini, ymini2 synced). Syntax, guard, dups green; nothing after `d83130752a` is compiled yet (spark's app build waits in line).
 - `46977d06af`: the lead's review: one `noshape_ui::badge` (20 high, corner 4, `badge_gap` 8) for "Main", "beta", "In progress" and menu states
   (`drawing_badge` is gone: `page_badge`); the notes panel's icon under its title (`start_panel_icon`; start-ui: tell look); `corner_title` over the
@@ -32,22 +39,6 @@ Tip `f4ead53ddf` (local; spark, ymini, ymini2 synced). Syntax, guard, dups green
 - look's `agent/look-last` (`6ec670b228`) sits on `5bdad19d84`: the last 30 typed-in looks are tokens; it lands after mine. Its picture branch is
   `62110501`; look sends the sha it lands as.
 - n13/scan.py over a whole folder takes over 2 minutes: name the scenes.
-
-## 12-27 18:05 (older)
-Tip `5bdad19d84` (local; spark, ymini, ymini2 synced; vibe2 not, and no tickets there). Syntax, guard, dups green. `d83130752a` compiled on spark
-(app of 18:01); the two commits after it are not compiled yet.
-- MBD icon: reviewed, the user has seen it, done.
-- `0dcc57b07f`: nv1's faults: material library on a card (`file_sheet`), title over its columns; `knob_track` (slider knob never past the texts);
-  Edge condition (`choice_word`, ticks under the dropdowns); Cell's font at 12; visibility conditions' label and plain close sign; config panel's three
-  other table bars `table_title`; Release management's first line (release_prefs.rs) up to Numbering schemes'. `5bdad19d84`: Export Drawing's gap.
-  Notices' funnel stays outside its field: it is a button with a menu, as in Configurations.
-- Tests: units `design-ty6-mac` (ymini) and `design-ty6-mac2` (ymini2, second half + theme) wait for their Mac slot; logs `ty6-mac.log`,
-  `ty6-mac2.log`. The 40 minutes start after the slot is won there. On vibe2 they count the wait: that is why the linux half died at 17:49.
-- `design-nx15` plays the dialogs; `design-nxagain` then builds the tip on spark (`nxapp.log`).
-- To retake with that app: doc-plus-create-material-library/02, chk21-transparent/04, drw-edge-condition/03, drw-custom-table-cell/13,
-  config-input-menu-visibility-conditions/02-04, asm-named-position-apply/05, ver-merge-both-edited-dialog/05, rel-revision-history/13,
-  own-release-settings, own-customize, own-notifications, drw-export-format-dxf/04, f-explode-bar, list-versions.
-- In next-13, seen at 200 %, new: drawing-view-menu, linked-part-menu, part-menu, system-check, document-notes, custom-feature. Four more make ten.
 
 ## 12-27 15:40 (older)
 - `design-next` = branch `agent/design-typed`, tip `ff1a0592c5`, on look's `agent/look-fields` (`d73bbeaafc`, not on main; look sends the sha it
