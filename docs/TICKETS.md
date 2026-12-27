@@ -157,7 +157,7 @@ copy; the small `.fs` cases are synthetic and may be typed into live). "main" = 
   unless "Trim to face boundaries"; only a spline sheet, flat or not, and a sheet of several faces end where they end. The round sheet and the flat
   spline are coded by skasm, agent/skasm-split2) P2 **SPLIT-SHEET-BESIDE-CUTS (core)** the Split feature extends a sheet body of one flat face to its
   whole plane (`resolve_tool` in crates/model-core/src/regen/features/split.rs). Leave it so.
-- [ ] P3 **FS-SPLIT-CREATED-BY (skasm)** after opSplitPart `qCreatedBy(split, EntityType.BODY)` finds nothing in live (live2 12-27, two runs), in ours the
+- [x] (fixed a98178ff3b, skasm 12-27 23:01) P3 **FS-SPLIT-CREATED-BY (skasm)** after opSplitPart `qCreatedBy(split, EntityType.BODY)` finds nothing in live (live2 12-27, two runs), in ours the
   new piece. A Boolean's cut the same: both pieces are the body's maker's, 0 the cut's, its 2 walls are (live2 02:03, two runs). Coded, agent/skasm-split2.
 - [ ] P3 **FS-DEFAULT-PLANES-ARE-SHEETS (skasm)** in live `qBodyType(qEverything(EntityType.BODY), BodyType.SHEET)` counts the three default planes too (3 with no (live2 12-27 06:37, two runs: qEverything(BODY) also counts the Origin as a POINT body; planes and Origin are ConstructionObject.YES; opDeleteBodies, opTransform and opPattern take them all without an error. So the query alone isn't enough: our three operations must take the planes and the Origin too, else a feature that deletes every sheet fails where it works now.)
   sheet left; live2 12-27 04:50, first run), in ours it doesn't.
