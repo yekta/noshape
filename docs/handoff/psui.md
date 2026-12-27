@@ -30,40 +30,38 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (12-27 07:55)
+## NOW (12-27 08:14)
+
+**08:14 12-27, newest first (wins over what stands below):**
+- **psui-face3 = d5745732e4 (worktree psui-bom, clean), rebased on main (08:09), 27 commits, AGENT_API.md in.** Before the rebase: psui-face3-prebase
+  (same code). part-studio-ui in full green (1487 passed, 0 failed), the menu and arrow tests red without their fixes as wanted (f6.log).
+- **The two failures of f2y were the tests' own, both corrected:** the reference row's test called `cancel` with the menu still open (now two real
+  Escapes: the menu, then the drawing); the exploded view's expected "made + 100 mm", but assembly_transform sets the place itself (100 mm). The op is right.
+- **Still needed before queuing:** f3y on ymini (f3y.log; waits behind core for the slot; now drawing-ui and ops FIRST with the corrected tests, then
+  render, model-data, assembly-ui, app-core, scene, cli, app; on the tree before the rebase) and the rebased tree's compile check on spark (unit psui-opchk6,
+  opchk6.log, "END rc"). Both green: queue at once from psui-bom, land.sh as a unit, by 14:00; one release-note line to the lead; tick the tickets listed below.
+  At 13:00 take out whatever is still red.
+- **After it, each its own land, all stacked in psui-bom2:** psui-insconf b4b9c1af92 (f4real on ymini2, f4.log), psui-interf f47a9a26de (f5real on
+  ymini2, waiting for the slot, f5.log), **psui-viewkey 9c10d5c478** (new: a shortcut key with the graphics menu open closes it and acts in the same press;
+  both studios' interceptors, `OsMenu::closed_by_key`; tests in both; NOT compiled yet; unit psui-f7 runs f7run.sh on ymini after f3y, f7.log).
+  Don't edit psui-bom2 until f7.log says SYNCED. f5/f4 test the trees from before the rebase; each land needs its AGENT_API.md from agents/psui-bom2/out.
+- **Next to code: the rigid Part Studio's "Edit…" (add a ticket, P2).** Live's answer is whole: relay live2 file line 5815 (hm1227-asm-rigid-edit3, -edit4, two
+  takes each; only when a surface is drawn is open, edit5). Plan: a field on `Instance` (parts on, sketches off, surfaces off; serde default) rather than on
+  `InstanceSource::PartStudio`; the evaluator's place is crates/assembly/src/assembly/eval.rs:3359 (whole studio) and :3336 (sketch); bom.rs:193 counts them; row menu
+  assembly_behaviors.rs:1463 ("Edit…" first, no "Replace instances…"); op beside assembly_insert; external whole studios too (`External { body: None }`).
+- **ASM-INSERT-ROWS-AGAIN:** live2 07:57 (same file, near its end): the part clicked LAST lands with its box's centre under the pointer; the rest waits for
+  hm1227-asm-insert-rows-again3. No code before it.
+- Both Macs until 15:00 UTC, one ticket each.
 
 **07:55 12-27, newest first (wins over what stands below):**
-- **All three menu items are green (ymini2, 07:53) and committed: psui-face3 = 6b2464cd67, 26 commits, clean tree, no temporary prints, merges
-  cleanly with main (88 ahead).** Space: the menu gets it before the studio. Camera menu: our view never moved, the test compared the last
-  digit; it closes on a middle drag as in live. Assembly's long row: the test opened the assembly without its front layer, where menus
-  are drawn; then a real fault showed, "Suppress <long name>" wrapped instead of being cut with "…" (`names_an_entity`, i18n.rs; live's behaviours.md
-  line 12095). Clippy ran clean on an earlier round, before the i18n change.
-- **Runs:** ymini2, unit psui-fchainc: f6 since 07:53 (part-studio-ui in full, "FULL DONE", then the menu and arrow tests without
-  their fixes: red wanted; f6.log, outputs in agents/psui-bom/out on ymini2: full-ps.out, asm-height.out, beh-without.out), then f5real (interference,
-  f5.log), f4real (configurations, f4.log). ymini, unit psui-fychain: f2y running (clippy was clean, units and assembly green), then f3y (syncs
-  the final tree itself: render, model-data, assembly-ui, app-core, scene, cli, app; f3y.log).
-- **07:57: f2y ended red, two real failures, TO FIX FIRST (the break line's red is the wanted one, without its fix; the rest is green):**
-  1. drawing-ui `a_right_clicked_reference_row_stays_filled_until_escape` (feel.rs 5858): after a click (false, false). Guess, not checked:
-     the test calls `e.cancel` instead of pressing Escape, so the row's menu stays open and the new layer behind menus takes the
-     next click. Check that a real Escape closes the menu AND drops the fill (live drw-sheet-ref-change-config), then press it in the test.
-  2. ops e2e `an_exploded_view_starts_from_where_the_parts_stood` (e2e.rs 8201): "reset: its present place"; cause unknown: print
-     the starts before the move, after it and after the reset. If the op is wrong, fix the op, not the test.
-  Outputs on ymini agents/psui-bom/out/full-{drawing-ui,ops}.out. Then run both crates' tests again (ymini, after f3y, which runs since 07:55).
 - **When f6, f2y and f3y are green:** AGENT_API.md from ymini agents/psui-bom/out into the branch, then queue psui-face3 with land.sh as a unit,
   without asking (by 14:00 for the 17:00 release), one release-note line to the lead, tick the tickets.
-- **Lead:** both Macs until 15:00 UTC, one ticket each; psui-bom's and psui-bom2's tickets move up by themselves.
-- psui-insconf (078609c2e1) and psui-interf (f7d0098a56) are rebased on the landed psui-face3 afterwards, each its own land.
-- **Next, own commit after psui-face3 (not proven in ours yet):** with the graphics menu open a studio's one-key shortcut runs before the
-  menu's on_key_down, so the menu would stay open. Both studios already intercept keystrokes (part_studio/mod.rs:800, assembly_view.rs:753):
-  dismiss the open graphics menu there and let the key go on; test with shift-1.
 - Spark: psui-interf's stack compiled there clean (06:53; without the app crate); ~/tmp/psui/opchk4.out checks the app crate with
   the runner fix ("END4 rc").
 - **psui-face3's top commit:** TOOLTIP-AGAIN-AFTER-CLICK: the app was right, the replay runner came to
   the tool anew from 40 px above; it stays put now (ui_script.rs, both runners). Tick when hm1225-corner-cha t1/t2 match.
 - **psui-interf = f7d0098a56:** plus a test from live's hm1227-asm-interference-odd-parts (a 0.0001 mm plate through a block is
   listed; live listed all pairs without a message, so neither bubble was seen on screen). Synced to ymini2 psui-bom2.
-- **hm1227-asm-rigid-edit:** live2's probe: the dialog is called "Edit Part Studio instance" (document's name, studio, Size input,
-  part list); the two full takes follow, no code before them.
 - **psui-interf (a9dba30e5b): live's words are in.** Both dialogs show live's bubble while they're open: red "An error
   occurred while checking for interferences." when no pair could be computed, else yellow "Some interferences may be missing. Try again
   with a subset of instances."; the failed pairs stay listed in red with the reason; the two ops answer `not_computed` and `message`
@@ -134,8 +132,6 @@ docs/DECISIONS.md (read first; it wins over anything here).
 
 **A. Landed:** psui-app1 (2322460b78 appearance without a colour, ee5057a8d3 callout's edge), both tickets ticked (3f800dbc82). Release note: "Set a part's transparency or smoothness on its own; its colour stays."
 
-**B. Hover fix: landed 05:14 as a046938a.** Ticket ticked, sha sent to qa, note sent to the lead. **Next: rebase psui-face2 (worktree psui-bom) onto main**, dropping its own old copies of psui-app1 and the hover fix; not while f1 to f3 copy the folder.
-
 **C. psui-face2 (worktree psui-bom, clean): NOTHING compiled yet.** On psui-stack = main 691c027e + the old psui-app1 + hover fix + Move face's arrow (b38d8e96db); rebase it onto main once B is on it. Holds: BOM Item cell and header sort, thin faces, Select other's test, menus wrap, exploded views red and their starting positions, import message, break line grips, BOM Mass, insert `rigid: false`, mass of faces, nested edit in context, arrows end-on, menu keys, the layer behind menus. New since 04:49:
 - f960817539: the layer lies under the camera menu too, the test also turns the wheel and drags with the middle button (live2 04:41 and 04:43, one take each: the wheel does nothing, a middle press only closes the menu); the section arrow's limit is 10.4 degrees (live: hidden at 10.0, drawn from 10.87).
 - c5558f8ac7: featurestudio_commit returns `notices`, each with its `tab` (OP-FS-COMMIT-NOTICES; e2e).
@@ -146,15 +142,8 @@ docs/DECISIONS.md (read first; it wins over anything here).
 
 **D. SECTION-HATCH-GOGGLES:** see 05:44 above.
 
-**691c027e landed earlier (second copy, unknown command).** Release notes: "A second copy of a Part Studio placed with a click keeps its parts together." and "An unknown command on the command line is named instead of opening the app." ASM-INSERT-ROWS-AGAIN waits for hm1227-asm-insert-rows-again.
-
 **spark:** at 01:51 its load was 80 from the user's own builds (ssh took up to 10 s); I started nothing there. psui-opchk and -opchk2 stopped and their four waiting commands ended (the Mac compiled the same code).
 
-**What psui-face2 holds, commit by commit (old shas):** psui-thin3 (Item cell and BOM sorting, thin faces, Select other's test) plus:
-- 5af227aa1b a long row of an assembly's menu goes on in a second line, one with a name in it ends in "…" (live's rule, behaviours.md "All four menus share one widget"); the menu counts the second line when it is placed above the pointer. Tick ASM-MENU-WRAP-REVERSED.
-- c7b51e7536 an exploded view with a step whose instance is suppressed or gone is red, the step too (Onshape's help). What A does in such a step is asked of live2.
-- 56b20e116a an imported picture, PDF or DXF gets the green message, gone after 5 s (live import-toast-1122; was blue for 35 s).
-None of the three has been compiled yet: the Mac run does it. If the thin faces take longer, land the rest without 327ed74bcc (ask nobody, but run part-studio-ui again on that tree). After landing tick BOM-ITEM-CLICK-SORT, PICK-THIN-FACE, ASM-SELECT-OTHER-POPUP; one line to the lead for the notes.
 **Next without a machine:** OP-MASS-FACE-SECTION's Part Studio side (query_mass_properties has no `faces`; the sums are in assembly/analysis.rs face_section_properties and part-studio-ui menus.rs face_area_moments), low: CLI only.
 **Landed:** the small ones 0fecf9446d (21:40), the BOM c4a82547 (22:14, drawing and scene suites green too). Notes sent to the lead, qa told what of the BOM isn't settled with live. No BOM ticket is left but BOM-ITEM-CLICK-SORT (next cut).
 **Cylinder drag: psui-land2 = c05272e4d7**, rebased on main 6c936c4ddd without conflicts, for the next cut once CY-DONE is clean. **psui-cut2 = cff17a6f00** (worktree psui-bom) = psui-thin3 + the cylinder drag, synced to spark's psui-undo/src: the cy ticket builds that one app and plays cy.lst, now 121 takes: 26 thin-face, region and BOM takes first, then the 95 (two tickets if one is too short). The lead set spark's tickets aside at 22:48 (~/.slot-aside-first): leave them, they keep their place.
