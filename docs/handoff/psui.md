@@ -32,15 +32,22 @@ docs/DECISIONS.md (read first; it wins over anything here).
 
 ## NOW (12-27 15:52)
 
-### 19:49 UTC 12-27 (newest)
+### 19:57 UTC 12-27 (newest)
+- **Order (lead 19:52):** nx3b if its checks fail, then psui-key (queued by 22:00), psui-next4 with the control run on the origin's row menu, psui-cfgsel. After psui-key all is for the release after 05:00. Keep the compaction summary under 15,000 characters.
+- **`psui-cfgsel`** lands only after live2 has repeated cfg29-asm-change-configuration (asked 19:53 in live2's relay, with "tick without a change" and Cancel).
+- **NEW `psui-blame`** = 25d2e98482 on psui-cfgsel (parked/psui-blame, checked out in psui-next3): PLANE-PICKED-VERTEX-RED and its kin. A pick that doesn't fit stays orange, only its field turns red, for the 15 features whose std files pass regenError no entities (REDDENS_FIELDS_ONLY in regen/mod.rs; live errors-1123's viewport column, hover-matrix-1128). When it lands: matrix cell vertex / field picked to "=", the ticket too; origin likewise (not tested alone).
+- **Unit psui-m6** (ymini, starts after psui-k1; m6.sh, m6run.sh, m6.log, source m6src): cfgsel's and blame's tests, each red without its fix ("without cfg", "without blame"), clippy, then full assembly-ui, model-core, model, part-studio-ui, ops in three tickets.
+- **Unit psui-ggi** (local, nice 19, 30 min limit): assembly_interference on the private file; ggi/c.end has "rc", ggi/c.out the result (print counts and volumes only, wanted 1,897.6 and 1,294.9 mm3). Good: tick INTERFERENCE-ERROR-SAYS-NONE, delete /root/psui-scratch/ggi.
+- **Spline side (live2 19:55, first take):** away from an edge's middle live takes the FIRST edge in its own list of the face: on a plain block the bottom spline edge (the sketch's plane), with the R2 fillet on top the far upright. Which edge starts the list after a fillet isn't known. Askew Ball: confirmed, two takes.
+- psui-k1 started 19:55. Not yet compiled: psui-next4 (spark's compile check waits in cargo's queue).
+- New scratch, later deletable: m6src, m6.sh, m6run.sh, m6.log, blame.py, ymini agents/psui-blame.
+- **All standing orders, rules, host notes and code notes in full:** /root/psui-scratch/full-summary-1227-1950.md (local; read by line range, `grep -nE "^[0-9]\\. |^\\*\\*"` gives its index).
 - **For main: `psui-nx3b`** (927c61d381, in psui-bom, don't edit): queued 19:39, in the land queue's checks. If it fails, fix it first.
 - **`psui-key`** (25c3d8ba76, on it): unit psui-k1 is next on ymini (k1.log); unit psui-landkey lands it by itself if green (landkey.log). Must be queued by 22:00; not in 0.4.119.
 - **`psui-asm6`** = 5ec1da0d12, **`psui-next4`** = 398ff891e5 on it (both parked). next4's three red spots are fixed in the code, NOT compiled or run yet: jog.rs import; b3_connector_hovered_shows_its_owners_hidden_edges (types); an_open_row_menu_keeps_what_its_row_lights presses the second row 40 px left of the first press, where the first menu can't cover it, and asserts that. That the menu covered the row before is likely, not proven: part 1's "without cover" (both presses at 60 px) must be red with "under the open menu". If it isn't, the origin's row is wrong in the app: look at live's takes first.
 - **Unit psui-ab5** (spark, writes ab4.log): test targets of scene, part-studio-ui, assembly-ui, drawing-ui, line "TESTS rc", then the app, "END rc". **psui-n4** (n4w.sh, n4.log) takes ymini2's tickets only after "TESTS rc 0" ("END rc not compiled" otherwise). **psui-rn4w** (rn4.log, rn4ok/) plays 81 takes with the new app. The old tickets (old, red commit) are out.
 - **`psui-cfgsel`** = 54ef0d8b23 on next4 (parked, checked out in psui-next3): "Clear selection" in a selected instance's row menu; a changed configuration clears the selection; the dialog's list boxes are named for the runner. Not compiled; run assembly-ui's tests (the_instance_and_top_row_menus_are_lives and the test around assembly_ui_tests.rs:5485) and play cfg29-asm-change-configuration. n4src holds next4 without it.
 - **ASM-BALL-LIMITS-FLIP:** with nx2's app (vb2) hm1225-asm-ball-limits t1 matches live through s26 (Opposite direction, limits, ok); from s27 only the free twist of the drag differs, live's t1 and t2 differ there too (parked ruling). Tick when nx3b lands. asm41-ball likewise from s17.
-- cfg29-sml-variable-per-row s51: live's list stays open about 1.3 s while it regenerates, no fault of ours. asm-menu-release-workflows-on: only the last click (Cancel) differs, the menu matches.
-- Scratch deletable by name: k2.sh, k2run.sh, k2src, k2.log, sd2.sh, sd2.log, a9src, a9.sh, a9run.sh, a9.log, ab4.sh, clr.py, cfg1.py, ballcmp.py, balldrag.py, ballaskew.py.
 
 ### 16:33 UTC 12-27
 - **psui-nx2 (6c04214b9c)**: both typed-value tests fail without the fix and pass with it, clippy clean (ymini, 16:20). Only cfg29 is left: unit psui-vb2 builds on vibe2 from 17:09 (log /root/psui-scratch/vb2.log). When cfg29 finds its tab at step 25: check out psui-nx2 in psui-bom, run /root/psui-scratch/landnx2.sh as unit psui-landnx2.
