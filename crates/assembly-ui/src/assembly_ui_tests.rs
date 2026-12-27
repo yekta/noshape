@@ -2564,14 +2564,23 @@ fn a_balls_opposite_direction_turns_the_part_over(cx: &mut TestAppContext) {
     assert!(frames(cx).0.angle_between(over) < 1e-6, "back in line, still turned over");
 }
 
-/// Live hinge-drag-anchor-1130 and rev-drag-1127 (ASM-DRAG-REVOLUTE-ANGLE): a part left only turning about a Revolute
-/// is held where the pointer's ray crosses the screen-parallel plane through the part's centre, pressed off its centre
-/// too, and follows the pointer in the view plane; a free part keeps the view plane.
+/// Live hinge-drag-anchor-1130 and rev-drag-1127 (ASM-DRAG-REVOLUTE-ANGLE): a part on a Revolute or a
+/// Cylindrical mate (hm1226-cylhold) is held where the pointer's ray crosses the screen-parallel plane through the part's
+/// centre, pressed off its centre too, and follows the pointer in the view plane; a free part keeps the view plane.
 #[gpui::test]
 fn a_part_on_a_revolute_is_held_at_its_centres_depth_in_the_view_plane(cx: &mut TestAppContext) {
+    held_at_its_centres_depth(MateType::Revolute, "Revolute 1", 1, cx);
+}
+
+#[gpui::test]
+fn a_part_on_a_cylindrical_mate_is_held_at_its_centres_depth_in_the_view_plane(cx: &mut TestAppContext) {
+    held_at_its_centres_depth(MateType::Cylindrical, "Cylindrical 1", 2, cx);
+}
+
+fn held_at_its_centres_depth(kind: MateType, name: &'static str, dof: usize, cx: &mut TestAppContext) {
     use crate::viewport::ViewportEvent;
     use gpui_kit::Modifiers;
-    let (window, view) = pattern_assembly(cx, "rev-drag");
+    let (window, view) = pattern_assembly(cx, &format!("held-drag-{dof}"));
     let settle = |cx: &mut TestAppContext| {
         cx.executor().advance_clock(std::time::Duration::from_millis(100));
         cx.run_until_parked();
@@ -2606,7 +2615,7 @@ fn a_part_on_a_revolute_is_held_at_its_centres_depth_in_the_view_plane(cx: &mut 
                     i.fixed = true;
                 }
             });
-            v.start_mate(MateType::Revolute, w, cx);
+            v.start_mate(kind, w, cx);
             let (a, b) = (face_connector(v, "Part 2 <1>", false, cx), face_connector(v, "Part 1 <1>", true, cx));
             v.deliver_connector(a, w, cx);
             v.deliver_connector(b, w, cx);
@@ -2617,8 +2626,8 @@ fn a_part_on_a_revolute_is_held_at_its_centres_depth_in_the_view_plane(cx: &mut 
     settle(cx);
     let axis = cx.update(|cx| {
         let v = view.read(cx);
-        assert_eq!(v.result.solved.instance_dof.get(&instance(v, "Part 2 <1>", cx)), Some(&1), "Part 2 only turns");
-        let m = v.assembly(cx).unwrap().mates.iter().find(|m| m.name == "Revolute 1").expect("Revolute 1").clone();
+        assert_eq!(v.result.solved.instance_dof.get(&instance(v, "Part 2 <1>", cx)), Some(&(dof as _)), "Part 2 is held by the mate");
+        let m = v.assembly(cx).unwrap().mates.iter().find(|m| m.name == name).expect("the mate").clone();
         v.result.connector_world(&m.b, &v.units(cx)).unwrap().z()
     });
     assert!(axis.cross(forward).length() > 0.5, "the view isn't along the axis");
