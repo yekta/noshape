@@ -18,6 +18,10 @@ copy; the small `.fs` cases are synthetic and may be typed into live). "main" = 
   RULING (lead 03:52): the right round goes first, live's rule (the neighbour face carried on, the round trimmed on it, no lip), together with
   FILLET-OVERFLOW-FOOT, for the 17:00 cut of 12-27. The way back (no `even_spline`, only where it is an Error today, 0.4.113's body with its lip) is
   prepared and parked, and lands only if the right round isn't through its checks by 12:00.
+- [ ] P1 **FILLET-LOST-SINCE-113 (core)** (qa 12-27, 3 mm rounds of v0.4.113 against 1729fc2c, first 52 documents, 1036 rounds; files ymini2 agents/qa-cut/round113; the other half follows from vibe2). No cause traced yet:
+  c2-hgr-riser-weldment, alone (not with propagation), Ok in 0.4.113, "Failed to fillet selections." in 0.4.117 and the candidate: faces (0, 0, 22.733), (0, -22.733, 0), (0, 22.733, 0) (24 faces, 609909.38 mm3 in 0.4.113) and edge (-609.6, 22.733, 0) (21 faces, 609991.22 mm3). Check first whether those bodies were right.
+  c2-config-parts-screws, face (0, 0, 4): Ok in 0.4.113 with the body unchanged (26 faces, 218.631 mm3), so the error may be right.
+  dji-goggles-integra-ref (PRIVATE), "Antennas and hinges", Ok in both: the antenna 65 faces, 3006.97 mm3 in 0.4.113, 55 and 3012.36 in the candidate; its end cap 36, then 33. Suspected, not proven: the 0.45 mm opFillet inside a try (cad/b_ant.fs line 58) is refused silently now.
 - [ ] P1 **FILLET-OVERFLOW-FOOT (core)** (main; a wrong body without an error; live2 12-27 03:45, first run) A 3 mm fillet on the foot of a boss R8, 1 mm from a
   plate's side, Allow edge overflow ON: live carries the side on upwards, which trims the round (9 faces, 17 edges, 18515.2532 mm3). Ours gives the body for OFF:
   11 faces, 23 edges, 18509.7312 (live's OFF: 10, 20, 18509.8110). The same rule is what FILLET-R3-REFUSED-SINCE-113 needs on free-form walls.
