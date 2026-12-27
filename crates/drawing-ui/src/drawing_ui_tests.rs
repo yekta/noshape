@@ -502,6 +502,66 @@ fn the_dimension_palette_stays_open_on_enter_and_closes_on_a_click_away(cx: &mut
     assert!(cx.update(|cx| editor.read(cx).palette.is_none()), "Esc closes it");
 }
 
+/// Live release-gaps-1118: a released configuration of another document's part is a row of its own under View released items, and the view
+/// placed from it shows that configuration.
+#[gpui::test]
+fn a_released_configurations_view_shows_that_configuration(cx: &mut TestAppContext) {
+    use noshape_model::drawing::ViewKind;
+    use noshape_model::release::{ItemKind, Package, PackageKind, ReleaseItem, ReleaseLog};
+    SUGGESTED.set(true);
+    let (window, editor) = drawing(cx, "released-config");
+    real_sheet(cx, window, &editor);
+    let dir = noshape_ui_test_support::test_dir("noshape-drawing-ui-released-config-lib");
+    std::fs::create_dir_all(&dir).unwrap();
+    let lib = dir.join("lib.noshape");
+    for ext in ["", "-wal", "-shm"] {
+        let _ = std::fs::remove_file(format!("{}{ext}", lib.display()));
+    }
+    let mut released = noshape_model::configuration::ConfigValues::default();
+    {
+        let mut ctx = Ctx::new();
+        call(&mut ctx, "document_create", json!({ "path": lib.to_str().unwrap() }));
+        let sk = call(&mut ctx, "sketch_create", json!({ "plane": "plane:top" }))["sketch"].clone();
+        let d = call(&mut ctx, "sketch_draw", json!({ "sketch": sk, "tool": "corner_rectangle", "points": [[0, 0], [40, 20]] }));
+        call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": [d["regions"][0]["id"].clone()], "depth": "10 mm" } }));
+        let size = call(&mut ctx, "config_add_input", json!({ "tab": "Part Studio 1", "kind": "list", "name": "Size" }))["input"].as_str().unwrap().to_string();
+        let large = call(&mut ctx, "config_add_option", json!({ "tab": "Part Studio 1", "input": "Size", "name": "Large" }))["option"].as_str().unwrap().to_string();
+        released.0.insert(size, large);
+        call(&mut ctx, "history_create_version", json!({ "name": "R1" }));
+        // (The release log as release_create writes it: that op needs the company's managed workflows, a process-wide setting.)
+        let od = ctx.doc(None).unwrap();
+        let version = od.session.store.list_versions().unwrap().into_iter().find(|v| v.name == "R1").expect("R1").id.to_string();
+        let tab = noshape_ops::doc::find_tab(&od.session.doc, "Part Studio 1").unwrap();
+        let noshape_model::TabContent::PartStudio(studio) = &od.session.doc.tab(tab).unwrap().content else { unreachable!() };
+        let part = noshape_model::BodyId { feature: studio.features.last().unwrap().id, index: 0 };
+        let item = ReleaseItem { tab, part: Some(part), name: "Part 1".into(), kind: ItemKind::Part, part_number: "P-L".into(), revision: "A".into(), not_revision_managed: false, reverted: false, config: released.clone(), document: None };
+        let mut log = ReleaseLog::default();
+        log.packages.push(Package { id: 1, kind: PackageKind::Release, name: "R1".into(), notes: String::new(), created: 0, version: Some(version), items: vec![item], re_releasable: false, approvers: Vec::new(), observers: Vec::new(), state: None, decided_by: None, comments: Vec::new() });
+        noshape_ops::release::save_log(&mut od.session, &log).unwrap();
+    }
+    cx.update(|cx| editor.update(cx, |e, cx| {
+        e.chooser.other = true;
+        e.chooser.other_doc = crate::drawing_chooser::OtherDoc::open(&lib).ok();
+        e.chooser.other_released = true;
+        e.insert.chooser = Some(0);
+        cx.notify();
+    }));
+    draw(cx, window);
+    press(cx, window, "dr-ch-rel-0");
+    cx.run_until_parked();
+    draw(cx, window);
+    let empty = empty_sheet_point(cx, window, &editor);
+    cx.update_window(window, |_, w, cx| editor.update(cx, |e, cx| {
+        e.cursor = empty;
+        e.tool_click(w, cx);
+    }))
+    .unwrap();
+    let placed = cx.update(|cx| editor.read(cx).drawing_sheet().views.last().map(|v| (v.kind.clone(), v.pinned.is_some()))).expect("a view");
+    let (ViewKind::Base { config, .. }, pinned) = placed else { panic!("a base view: {placed:?}") };
+    assert!(pinned, "at the released version");
+    assert_eq!(config, released);
+}
+
 /// Live drw-insert-view-isometric s8: placing an isometric view ends the tool, nothing lit; Front, Top, Left and Back go on to
 /// Projected view from the new view (the other drw-insert-view takes).
 #[gpui::test]
