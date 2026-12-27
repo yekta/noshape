@@ -213,6 +213,9 @@ copy; the small `.fs` cases are synthetic and may be typed into live). "main" = 
 
 - [ ] (psui 12-27 21:00: coded, in the land queue with psui-nx3b (b17006c433)) P2 **FILLET-ROW-HALF-OUTLINE (psui)** (side: ours; not new, v0.4.118 the same; for 05:00) Point at a Fillet's row in the feature list (block-fillet, Fillet 1): only the left end of the rounded face is outlined in the view. Live, with the row's menu open, outlines the whole face (rmb-ps-featurelist-fillet.png); a plain hover in live is still to be looked at. 9a3f2d5a75 does it right only while the menu is open. Cause, read in the code: `single_hover` in part_studio/mod.rs is off while `list_hover` is set, so the one face counts as part of a group. Picture: qa-scratch/compat/menu-row-fillet.png. **Live, 12-27** (live2, two takes alike): a hovered Fillet row outlines the whole rounded face, 692 orange px, and the same with its menu open: a plain hover has to outline the whole face too.
 
+- [ ] P3 **CLASSIC-BRANCH-NAME-CREAM (design)** (side: ours, Classic dark only; v0.4.118 the same; qa 12-27) In the version list and in "Workspace protections" the name of
+  a workspace other than Main is white on cream, not readable (ver-vrow-releases.dark 04). history_panel.rs:1686 and app/src/workspace_protection.rs:43 paint a typed-in
+  0xfff4d6 under the theme's text. The new look has its own fill (`lane_name`), so it isn't affected (from the code).
 - [ ] P3 **IMPORT-CARD-TEXT-AT-EDGE (design)** (side: ours, new look, light and dark; qa 12-27, 4a5f765cbc, takes docs-import-single and
   docs-import-split) In "Import to Noshape" on the Documents page the small text of the card "Split into multiple documents" ("Groups
   subassemblies with their parts in the same document") ends about 3 px above the card's lower edge and about 5 px from its sides; the
@@ -222,6 +225,11 @@ copy; the small `.fs` cases are synthetic and may be typed into live). "main" = 
   0.39 -> 3.9 s, 9.3 -> 13.1 s. 5501f686 is fast (405: 0.47 s), 0088dfd7 slow (3.91 s); the only change to rounds between them is "a round that runs past a sharp edge is
   trimmed by the face beyond it" (9d29cdd10a on main, follow-up 612f0a23db). Not proven by a build without it. The documents are private: vibe2 only, never in the repo.
   Bar for the fix: every feature within 20 % or 0.1 s of v0.4.118, bodies as v0.4.119's or better.
+  **What these documents have and the 253 public ones don't** (qa 21:20): a round on a closed concave run whose sharp rims lie within two radii of it: a groove all round a
+  column, shallower than twice its foot's radius, and then patterned. The number of faces and free-form neighbours don't matter (every other feature off: still 0.73 s).
+  Plain copy with the same times: column 40 x 16 mm, corners R2.5, 78 high; groove 0.7 deep, 1.6 high from z 23.9; R0.4 on both edges of its foot, Allow edge overflow
+  on; groove and round patterned 5 times, 2.4 apart: Fillet 0.026 -> 1.01 s, pattern 0.22 -> 4.5 s, same faces, edges and volume. 0.79 deep 1.05 s; 0.80 and 0.81 still
+  0.13-0.16 s for 0.025. vibe2 ~/keep/qa/groove-column.noshape, built by ~/keep/qa/ud119/ring.py. core makes it a normal test. New check before a fillet lands: docs/TESTS.md.
 - [ ] P3 **FILLET-PULLEY02-SLOWER (core)** (side: ours; qa 12-27, 5aeafcf4 against v0.4.118, ymini, in turns, 6 runs each) pulley02-maxwell
   Fillet 1: 9 -> 66 ms, Ok in both. Below the limit that holds a release (0.1 s). c2-sm-louver's whole regeneration 1.18 -> 1.32 s (12 %),
   spread over its Fillet, Extrudes and Linear patterns. The other 189 public documents on ymini are level, no feature changes its status.

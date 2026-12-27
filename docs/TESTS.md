@@ -246,6 +246,9 @@ volumes: `feature_times.py <last release's CLI> <the change's CLI> <docs dir> [<
 side by side, about 2 minutes for 189 documents). It lists each feature that is over 20 % and 0.1 s slower after three more runs in turns
 (SLOW), each whose status changed (STATUS) and what couldn't be measured. A feature that fails counts too: failing slower is slower. Compare
 with the released CLI, not with an earlier build of main. `feature_times.py test` checks the check itself.
+**A land that touches fillets also runs, on vibe2 only, `~/bin/slot ~/keep/qa/fillet-private.sh <the change's CLI>`** (qa, 12-27; 1 to 3 minutes): the dock and
+AppleWatchDock (private: they never leave vibe2) and a plain grooved column, against the last release in turns, with the same limits. It ends in PASS, FAIL or
+NOT MEASURED; only PASS counts. v0.4.119 was held because nothing among the 253 public documents has their shape (FILLET-TRIM-SLOW).
 
 **2026-10-26, this machine (16 cores, idle), after a full build, every test binary run back to back:**
 - Before the split: 98 binaries, 616 s of test time. Dominated by single tests: standard-content recipes vs live
