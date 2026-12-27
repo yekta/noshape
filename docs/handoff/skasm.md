@@ -1,12 +1,13 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-27 13:59 UTC. Read docs/DECISIONS.md first; history (all states until 12-26 16:44) is in docs/handoff/archive/skasm.md.
+Updated 2026-12-27 14:00 UTC. Read docs/DECISIONS.md first; history (all states until 12-26 16:44) is in docs/handoff/archive/skasm.md.
 
 ## Now
 - **State 12-27 13:47.** aece49ef2d (FS-FOLD-AFTER-SPLIT-FAILS) is in the release branch and reaches main with the lead's stack 612f0a23db (queued 13:33, about 14:20). **Once that's on main I may queue the corner break and the
   chamfer stack** (the lead, 13:37): rebase first, run the slow sheet metal and FeatureScript tests before each. vibe2: small runs at low priority until about 16:30; spark full until about 15:00.
 - When aece49ef2d is on main: tick the ticket; delete ymini skasm-keep/p0 (my files only, look first), vibe2 ~/keep/skasm/fold, local /root/tmp/skasm/fold and /root/tmp/skasm/p0t.
-- **SPLIT-PIECE-NAME-COLOUR** (05:00 release): agent/skasm-look bc03ad5ce3. Unit skasm-eon (rr3/look6.sh, vibe2, after skasm-stc; rr3/look.txt, LOOKEND) compiles it, runs its two tests, builds its CLI (~/tmp/skasm/ck/cli-look),
+- **SPLIT-PIECE-NAME-COLOUR** (05:00 release): agent/skasm-look **84d1293d8a**. First run (14:00): compiles, but a later piece lost a colour set by code in the same feature: the ids are renamed at the feature's end
+  (custom/host/mod.rs), `part_appearance` wasn't; fixed. Unit **skasm-look7** (rr3/look7.txt, LOOK7END, vibe2) reruns everything on it plus the whole model and custom crates. Before it: unit skasm-eon (rr3/look6.sh, vibe2, after skasm-stc; rr3/look.txt, LOOKEND) compiles it, runs its two tests, builds its CLI (~/tmp/skasm/ck/cli-look),
   then ck.py (files saved by v0.4.118, main and the fix, each opened by the others: main itself fails only "new renamed 0" and "new renamed 2", as it should) and qa's nine split documents (nine.py: "differ 0"). Then the full
   model, custom, ops, assembly(-ui) and part-studio-ui tests, the slow split tests, the sha to the lead, land. Files from v0.4.118 open as in main (later pieces have their own numbers there, SPLIT-PIECE-IDS).
 - **SM-ROUND-RELIEF-FAILS:** agent/skasm-round3 builds all six sizes with live's 25 faces and 53 edges; volumes 0.09 to 0.17 mm³ above live's (8 mm: 8468.3340, live 8468.1680), the base's is exact. Unit skasm-rr4 (ymini2, after
