@@ -80,7 +80,7 @@ pub fn first_edge(ctx: &Context, body: &Body, face: usize) -> Option<usize> {
     let before = |e: &SideEdge| edges.iter().position(|p| p.index != e.index && p.to.distance(e.from) < 1e-7);
     let rounded = |e: &SideEdge| match e.beside {
         Beside::Blend(of, by) => {
-            let last = |same: &dyn Fn(&TopoName) -> bool| ctx.rounded_edges.iter().rposition(|(f, n)| *f == by && same(&**n));
+            let last = |same: &dyn Fn(&TopoName) -> bool| ctx.rounded_edges.iter().rposition(|(f, n)| *f == by && same(n));
             // (Of one rounded edge's two pieces, the one after an older edge.)
             let after_old = before(e).is_some_and(|p| !matches!(edges[p].beside, Beside::Blend(..)));
             Some((last(&|n| n == of).or_else(|| last(&|_| true)), after_old))
