@@ -1,17 +1,18 @@
 # core: state
 
-(12-27 10:25; written by core)
+(12-27 11:17; written by core)
 
 ## Now (logs in /root/core-scratch/p47, units core-<name>; a waiter: wait.sh <unit> <log>)
 On main: session fix, rail fix, parity lists, ue470's fillet dcbed055, the swallowed chamfer a4a1a50a.
-- **12-27 10:26, newest: where it stands (this counts over everything below). Goal: the goggles fillet queued by 14:00 UTC for the 17:00 cut.**
-  - **Picks parts 0-4 done.** One real loss, found and fixed: crash957-after-del-sk4, face (-4.9918, 0.5, 10.5842), Ok on main and Error with ours. Cause: in concave_rounds_first (detail.rs) a corner where OCCT cannot build the mitre failed at once; now it goes on to section_blend as main does (`let rounded = mitred && rounds_with_mitres(..).is_ok()`). Uncommitted in core-r3, with the edit in blend_section.rs (left_sharp first).
-  - **Build g (before that fix) is clean on ymini (q11.log):** 0 of 3,702 features differ in shape from f, parity 524 lines, sum 16201, same as main, 0 slower and 0 status changes in 3,702 features.
-  - **Running by themselves:** core-qh: .p12.sh on ymini, the landing build h (tests, goggles, shapes, parity) -> q12.log, "H DONE" in qh.log. core-qi: copies h to ymini2, then all fillet picks m against h in 5 tickets -> q13-0..4.log, "I DONE" in qi.log. core-qj: after H, .p14.sh on ymini, build n = h with the rims fix -> q14.log, "J DONE" in qj.log. core-qe1 (loft, .l1.sh) is stopped: start r3two/e.sh again after I.
-  - **To land, when q12 and q13 are clean and .p14.sh has synced (J's ticket waiting or running):** in core-r3: `git checkout origin/main -- docs/handoff/bool.md` after the rebase (my commit reverts bool's handoff by accident, that file must not be in it), amend with both edits, tkfin.py on docs/TICKETS.md, doubled rows, g++-13, push parked/core-r3-land, land.sh. bracket24 (32 faces for 38, ours right) and cli-suppress-stall are the known differing picks. Then the sentence and numbers to the lead.
-  - **FILLET-MANY-RIMS: cause found.** One of the 52 rims (the one at 27.6, 84.55, -24.99) has a cut that ends 0.015 mm beside its hole's seam; the vertex tolerance was not raised to it, the wall was not split, and all 52 fell back to OCCT. Fix: 4 lines in blend_direct.cpp (/root/keep/core/rim-seam-1227.diff): all 52 build in one go in a replay, 165 faces, valid (12 s here, not timed on a Mac). Its own land after the goggles fillet, with q14 and the picks (n against m) read. No test yet: look for a synthetic hole that declines with h and builds with n (rim-split-1227/two.py places holes).
-  - FILLET-LOST-SINCE-113: at 3 mm the four duct-multipart picks and crash957 (51.7832, 11, -1.8577) are Ok and valid in 0.4.113, main and ours (q9.log), main and ours alike; which body is live's isn't known.
-  - v3 (closed variable loop) still waits in spark's cargo queue.
+- **12-27 11:20, newest: where it stands (this counts over everything below).**
+  - **The goggles fillet is QUEUED (11:16, 7eab2b93 = parked/core-r3-land).** All checks clean on the landing build h: picks parts 0-4 (q13-0..4.log) 4,900 picks, none lost, 46 not measured or tried; differs only bracket24, prize-wheel-tim, cli-suppress-stall (ours right). A failed land is fixed forward from core-r3 (log vibe2 ~/land/results/core-r3.log). The lead has the note and the numbers.
+  - **crash957-after-del-sk4 face (-4.9918, 0.5, 10.5842), 1 mm, propagation: Error on main's m in q13-4, Ok in q2-4:** fails by chance? Unit core-c1 repeats it 24 times each on ymini2 with m and h -> c1.log ("## C1 DONE"). If h fails too it's a P1 of its own.
+  - **FILLET-MANY-RIMS: fix + test on parked/core-rimseam (worktree core-rimseam).** Simple case: a plate whose flat top runs into an R200 arc at y 0, a hole of 6 mm drilled 0.02 mm beside that line, R0.7 on its rim: Error on main. /root/core-scratch/rims/flat/flat.py (cli, r, offsets); 11 of 11 failing cases build with the fix (local replay bd/bdh against bd/bdx7). Hole 0.005 mm off: still Error ("could not tell which side of the edge a face lies on"), another cause. Its test runs on spark (unit core-s1 -> s1.log). Full checks: .p14.sh on ymini, after qa's and psui's runs (unit core-qj -> q14.log, "J DONE" in qj.log); then fillet picks h against n on ymini2. Lands after the goggles fillet.
+  - When it lands: in docs/TICKETS.md move the two knifehandle lines (The numbers above..., live splits a round...) back under FILLET-KNIFEHANDLE-CONIC-SLIVERS; the merge put them into skasm's FS-SPLIT-SLIT row.
+  - **SHELL-NUTS-MEMORY:** core-rimseam/.nut.sh <build> on ymini2 (status, seconds, peak memory of both Shells); build n of .p14.sh has the memory fix: copy it to ymini2 r3b/n first.
+  - **Closed variable loop (not for tonight):** its spark test never compiled (near and far are macros on Windows, build.rs defines them empty); renamed, parked/core-loopvar b8ef77bd44, worktree removed, scripts in /root/keep/core/ue470-scripts. Next: a worktree again, .v3.sh on spark, then .v2.sh on ymini.
+  - Loft and STEP: unit core-qe1 (r3two/e.sh) may start again now (core-sliv6 stays as it is until "E DONE").
+
 
 
 - FILLET-VARIABLE-CLOSED-LOOP: cause found. Where the round (9.5) is larger than the corner (R), OCCT fills the corner with a sagging patch.
