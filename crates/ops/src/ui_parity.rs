@@ -419,6 +419,10 @@ fn add_features(ctx: &mut Ctx, features: &Value) -> Result<(), String> {
             call(ctx, "feature_reorder", json!({ "features": [f["feature"]], "to": to })).map_err(what)?;
             continue;
         }
+        if f["op"] == "suppress" {
+            call(ctx, "feature_suppress", json!({ "features": [f["feature"]], "suppressed": true })).map_err(what)?;
+            continue;
+        }
         let ty = f["type"].as_str().ok_or_else(|| what("no type".into()))?;
         // Named as it is made: a default name stays a default one, as in live's start documents (a paste's next name).
         if ty == "newSketch" {

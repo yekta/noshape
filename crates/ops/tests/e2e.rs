@@ -14521,6 +14521,19 @@ fn thin_loft_of_circles_walls_both_sides_trimmed_as_live() {
     }
 }
 
+/// A start's `{"op": "suppress"}` row: plate-notch has its notch suppressed, 6 faces; switched on 10 (live's start).
+#[test]
+fn a_start_can_hold_a_suppressed_feature() {
+    let starts: Value = serde_json::from_str(include_str!("../../../tests/ui-parity/starts.json")).unwrap();
+    let mut ctx = Ctx::new();
+    let path = scratch("start-suppressed.noshape");
+    noshape_ops::ui_parity::build_start(&mut ctx, &path, &starts["plate-notch"]).unwrap();
+    call(&mut ctx, "document_open", json!({ "path": path.to_str().unwrap() }));
+    assert_eq!(call(&mut ctx, "query_parts", json!({}))["parts"][0]["faces"], 6);
+    call(&mut ctx, "feature_suppress", json!({ "features": ["Notch"], "suppressed": false }));
+    assert_eq!(call(&mut ctx, "query_parts", json!({}))["parts"][0]["faces"], 10);
+}
+
 /// Modify fillet's Fillet radius takes a picked rolling-ball B-spline face's own radius, as a cylinder's (live
 /// mf109-sp-spline-r1: Fillet 2's R2 face along the spline's top edge fills 2 mm).
 #[test]
