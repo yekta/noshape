@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-27 20:49)
+# QA handoff (agent qa; current state only, updated 2026-12-27 21:10)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,25 +7,38 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (2026-12-27 20:49 UTC)
+## RESUME HERE (2026-12-27 21:10 UTC)
 
-**v0.4.119 is tagged at 4a5f765cbc (20:24:41), release run 52166530801, published about 22:50; until then the lead can stop it.**
-Verdict and numbers: compat/verdict-0.4.119.md (GO 20:01). Open, in order:
-1. **Timing report to the lead by 22:15**, v0.4.118 against CLI 5aeafcf4 (same engine code). Name every feature 20 % and 0.1 s slower
-   (only the 3 mm fillet in c2-valve-config is allowed), every status difference and everything not measured. Read with
-   `python3 bin/udsum.py <jsonl>` and `bin/udread.py <jsonl> 10`.
-   - ymini DONE: 191 documents, 3,324 features, no status differences, nothing over the limit (65.1 against 65.6 s in all).
-   - ymini2 DONE: 62 documents, 1,104 features, no status differences, nothing over the limit (8.89 against 9.04 s). Lead told.
-   - private, vibe2 user unit qa-udpriv (ticket 1798402075038796452.4039824, aside behind the gate), ~/keep/qa/ud119, ends with
-     UDPRIV-DONE. It comes after the gate's picks and points; not started by 21:50: tell the lead AT ONCE. Numbers by 22:35.
-2. **Install and update** from 0.4.117 and 0.4.118 and fresh, three systems: local unit qa-rel0119 does it alone (bin/rel0119.sh, log
-   compat/rel-0.4.119-install.log, evidence compat/rel-0.4.119-evidence, ends with REL0119-DONE). Not mac-smoke.sh: it copies a
-   private document to ymini2.
-3. **Classic dark** on spark, result by 22:30: tickets 3690887, 3691239, 3691676 after look's job. They need the app main4a5f765c, whose
-   build ticket 1798403995917432237.428165 the lead set aside at 20:45 (asked at 20:48 to let it run before dark 1). All 168
-   pictures of v0.4.118 exist. "NOT MEASURED, no app" in a dark log means play again. Log compat/sparkapp-4a5f.log.
-Done: edgetop full play on v0.4.118 (483 of 487, the same as the candidate: old fault); question dialogs and Import at 12 (13 takes,
-light and dark, only IMPORT-CARD-TEXT-AT-EDGE, P3).
+**HOLD on v0.4.119 (tag 4a5f765cbc, run 52166530801), confirmed by the lead about 21:11: it can't publish without the lead's word.**
+1. **Why: two features in private documents are much slower than in v0.4.118** (v0.4.118 against CLI 5aeafcf4, 2 rounds in turns, vibe2
+   at load 38-50, CPU time up too, no status changes). dock: feature 405 (rib pattern) 0.38/0.32 -> 4.07/4.46 s, feature 403 (fillet)
+   0.04/0.05 -> 0.88/1.03 s, document 10.2/9.9 -> 14.6/15.8 s. AppleWatchDock: 405 0.40/0.38 -> 3.78/4.10 s, 403 0.05 -> 0.93/0.96 s,
+   document 9.4/9.1 -> 13.3/13.0 s. hat8, hat15, hat15b, rack, macmini-m6: nothing slower in 2 rounds; rack2 feature 54 slow in one of 2.
+   **Bisect on dock, one run each:** 43fc4ca9, c8b5b4e1 and 5501f686 fast (405 0.34-0.47 s), 0088dfd7 slow (405 3.91 s, 403 0.95 s). The only
+   change to rounds between 5501f686 and 0088dfd7 is core's "a round that runs past a sharp edge is trimmed by the face beyond it": on
+   main 9d29cdd10a with its follow-up 612f0a23db. Not tested: a build with only that taken out. The slower 3 mm fillet of
+   c2-valve-config and pulley02-maxwell's (FILLET-PULLEY02-SLOWER) would fit it too; not traced.
+   Given to the lead: take both out and tag again (my advice), let core make it fast, or publish anyway. **Wait for the decision.**
+   A trial revert of both on 4a5f765cbc was started in /root/qa-scratch/revtry.* (worktree t, nothing committed): read its git status,
+   then remove it with `git worktree remove` by its full name.
+2. **Private timing** goes on in its ticket (vibe2 user unit qa-udpriv, since 21:04, ends by 21:44 with UDPRIV-DONE): **leave the ticket
+   and ~/keep/qa/ud119 (udp1.jsonl, udp2.jsonl, bis1.jsonl, bis2.jsonl) as they are.** The extra rounds land in udp2.jsonl; read with
+   `python3 ~/keep/qa/ud119/udfeat.py <jsonl>`. Verdict to the lead by 22:35. bool's picks ran beside the first documents until about 21:10.
+   Public timing done: ymini 191 and ymini2 62 documents, nothing over the limit, no status differences.
+3. **Classic dark** on spark, main4a5f765c (built from the right commit). **Part 1 done**: 56 recordings, 0 not measured, 19 pictures differ
+   in 11 recordings, nothing worse. **Part 2 running since 21:07, part 3 (ticket 3691676) next**: logs
+   ~/agents/qa-parity/cw119s/dark2.log, dark3.log, end line OLDLOOK-DONE; result to the lead by 22:30, unfinished = not measured. Crops:
+   `bash bin/drkcrop.sh <part> <name> <take>:<picture> ...` -> /root/qa-scratch/dark119. Expected: eye icon hidden, V1 or B1 row unlit and the
+   part's outline off under a right-click menu (5ff5067093, as live), assembly menus 1 px lower or 18 px higher, clock times, system details.
+   Pictures that change from replay to replay in part 1, never new: ver-version-properties-tree 02 06 08 10 12, ver-toggle-merges
+   02 04 06, ver-merge-drawing-info 02 06 08, appearance-part-mixer-tab 07 08, fs-ed-ctrl-click-definition 08.
+4. **To file:** TOOLBAR-MENU-BUTTON-UNLIT (P3 psui, light too: a toolbar button goes unlit while its right-click menu is open). Live's
+   recording of toolbar-rclick-customize has states; look for a picture of step 1, else one line for live2 in the relay file (menu open,
+   pointer on the button, then on the menu). Classic dark, v0.4.118 too: a branch's name in the version list is white on cream
+   (history_panel.rs:1686, typed-in 0xfff4d6). Check that the assembly menu 18 px higher over the view (asm-triad-z-anti-align-with-z 04)
+   comes from the change that opens a menu upwards when it doesn't fit (or from 8501f1677d's second line); else file it.
+5. **Install and update check** qa-rel0119 is armed (log compat/rel-0.4.119-install.log, ends with REL0119-DONE) and waits for the release run;
+   it expects the tag on 4a5f765cbc: a new tag needs a changed S in bin/rel0119.sh and a restart. Not mac-smoke.sh.
 
 **Plan for the 05:00 candidate (12-28), baseline v0.4.119 = app main4a5f765c, CLI ~/qa-rel/0.4.119:**
 1. From about 23:15, when the release check is through and the lead has named a commit: `systemd-run -q --unit qa-on0500 -E HOME=/root
