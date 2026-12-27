@@ -30,34 +30,22 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (12-27 07:21)
+## NOW (12-27 07:55)
 
-**07:21 12-27, newest first (wins over what stands below):**
-- **Deadline: psui-face3 queued by 14:00 for the 17:00 release; what of the three red menu tests isn't done by then comes out.**
-- **The three red tests: fixes written, NOT compiled, uncommitted in worktree psui-bom (on 4c82fd3713), synced to ymini2 psui-bom/src:**
-  1. Space: a MenuSpace action in the menu's own key context (os_menu.rs); the old Space branch in on_key_down is gone.
-  2. The wheel and the middle drag now start at canvas() - (100, 260), asserted to lie beside the menu (`OsMenu::contains` is pub).
-     Live (hm1227-menubehind2 s23, a feature row's menu only): the menu closes, the view stays. Camera menu's "moved true" still
-     unexplained: `zz_camera_drag` (temporary) prints view, menu and viewport after each step ("ZZ" lines).
-  3. Assembly's long row: temporary "ZZ" prints of every row's bounds, window size and counted height. Window 1200 x 800, 31 rows.
-  **Remove `zz_camera_drag` and the ZZ prints before the commit.**
-- **Run: unit psui-fchainc holds one ymini2 ticket (third in line at 07:20) whose script is now iter.sh** (put in place of f5run.sh; log
-  f5.log): "ROUND 1 DONE", then clippy, then again as often as `bash /root/psui-scratch/itsync.sh again` syncs a new state (28 min;
-  `touch ~/noshape-host/agents/psui-bom/stop` there ends it). Outputs on ymini2 agents/psui-bom/out/r<n>-{ps,asm}.out. After it the
-  chain goes on by itself with f4.sh = f6 (part-studio-ui in full), f5real (interference), f4real (configurations); f2 and f3 run on ymini. f2, f6 and
-  f3 sync worktree psui-bom at their start: have the final state in it, or run them again. The without-fix check of the three tests
-  is f1brun.sh's second half. psui-face3 merges cleanly with main (07:22).
-- **Lead, about 07:50: both Macs may be used until 15:00 UTC, one ticket each; tickets from psui-bom and psui-bom2 move up by themselves (standing
-  in slotq.aside only means another goes first). The menu tests' ticket (80535) should start between 08:00 and 08:30.**
-  Unit psui-fychain (fychain.sh) queues f2, then f3 on ymini (logs f2y.log, f3y.log; outputs there in agents/psui-bom/out); on ymini2
-  psui-fchainc goes on after the menu tests with f6 (part-studio-ui in full), f5real, f4real (f4.sh). f2y synced the tree with the
-  temporary prints in it; parts whose files change afterwards run again.
-- **Lead's rulings:** the camera menu's moving view is fixed in this branch only if the fix is small, else its own ticket and out
-  of tonight's branch. **At 13:00 take out whichever menu item is still red**, so that part-studio-ui in full can end by 14:00.
-- The fixes with the temporary prints compile on spark (part-studio-ui, assembly-ui; opchk5, rc 0).
-- **live2, hm1227-menubehind3 (two takes, CONFIRMED):** a middle drag beside the camera menu or the empty graphics' menu closes the menu
-  and leaves the view alone, so a view that really moves in ours is an app fault. Shift+1 with either menu open closes it
-  and turns to Front in the same press (f and n were pressed with the menu already closed).
+**07:55 12-27, newest first (wins over what stands below):**
+- **All three menu items are green (ymini2, 07:53) and committed: psui-face3 = 6b2464cd67, 26 commits, clean tree, no temporary prints, merges
+  cleanly with main (88 ahead).** Space: the menu gets it before the studio. Camera menu: our view never moved, the test compared the last
+  digit; it closes on a middle drag as in live. Assembly's long row: the test opened the assembly without its front layer, where menus
+  are drawn; then a real fault showed, "Suppress <long name>" wrapped instead of being cut with "…" (`names_an_entity`, i18n.rs; live's behaviours.md
+  line 12095). Clippy ran clean on an earlier round, before the i18n change.
+- **Runs:** ymini2, unit psui-fchainc: f6 since 07:53 (part-studio-ui in full, "FULL DONE", then the menu and arrow tests without
+  their fixes: red wanted; f6.log, outputs in agents/psui-bom/out on ymini2: full-ps.out, asm-height.out, beh-without.out), then f5real (interference,
+  f5.log), f4real (configurations, f4.log). ymini, unit psui-fychain: f2y running (clippy was clean, units and assembly green), then f3y (syncs
+  the final tree itself: render, model-data, assembly-ui, app-core, scene, cli, app; f3y.log).
+- **When f6, f2y and f3y are green:** AGENT_API.md from ymini agents/psui-bom/out into the branch, then queue psui-face3 with land.sh as a unit,
+  without asking (by 14:00 for the 17:00 release), one release-note line to the lead, tick the tickets.
+- **Lead:** both Macs until 15:00 UTC, one ticket each; psui-bom's and psui-bom2's tickets move up by themselves.
+- psui-insconf (078609c2e1) and psui-interf (f7d0098a56) are rebased on the landed psui-face3 afterwards, each its own land.
 - **Next, own commit after psui-face3 (not proven in ours yet):** with the graphics menu open a studio's one-key shortcut runs before the
   menu's on_key_down, so the menu would stay open. Both studios already intercept keystrokes (part_studio/mod.rs:800, assembly_view.rs:753):
   dismiss the open graphics menu there and let the key go on; test with shift-1.
