@@ -2403,6 +2403,12 @@ fn an_open_row_menu_keeps_what_its_row_lights(cx: &mut TestAppContext) {
         let asm = view.read(cx).assembly(cx).unwrap();
         (asm.mates[0].name.clone(), asm.connectors[0].name.clone())
     });
+    // Hidden: its glyph shows as long as its row is lit (live hm1227-rowmenu-rev).
+    let glyph = view.update(cx, |v, cx| {
+        let id = v.assembly(cx).unwrap().mates[0].id;
+        v.set_mates_hidden(vec![id], true, cx);
+        id
+    });
     let rows = ["asm-origin-row".to_string(), "inst-row Part 2 <1>".into(), format!("mate-row {mate}"), format!("amc-row {connector}")];
     // (The Origin lit, the instance lit, a mate or connector lit, any part outlined in the view.)
     let lit = |cx: &mut TestAppContext| {
@@ -2435,6 +2441,10 @@ fn an_open_row_menu_keeps_what_its_row_lights(cx: &mut TestAppContext) {
         if (got.0, got.1, got.2) != (k == 0, k == 1, k >= 2) || ((k == 1 || k == 2) && !got.3) {
             wrong.push(format!("{row}: with its menu open {got:?}"));
         }
+        let shown = cx.update(|cx| view.read(cx).ui.overlay_mates.contains(&glyph));
+        if shown != (k == 2) {
+            wrong.push(format!("{row}: with its menu open the hidden mate's glyph shows: {shown}"));
+        }
         let mut v = gpui_kit::VisualTestContext::from_window(window, cx);
         if k % 2 == 0 {
             v.simulate_keystrokes("escape");
@@ -2446,6 +2456,32 @@ fn an_open_row_menu_keeps_what_its_row_lights(cx: &mut TestAppContext) {
         if got != (false, false, false, false) {
             wrong.push(format!("{row}: its menu closed {got:?}"));
         }
+    }
+    // A second row right-clicked beside the open menu: its own menu opens, its row is filled, the view stays dark (live
+    // hm1227-rowmenu-asmtwo).
+    let mut v = gpui_kit::VisualTestContext::from_window(window, cx);
+    for (first, second, is) in [(3, 2, MenuRow::Mate(glyph)), (1, 0, MenuRow::Origin)] {
+        // (The menu opens to the right of the press, so the second press lies left of it.)
+        for (k, x) in [(first, 60.), (second, 20.)] {
+            let b = v.debug_bounds(Box::leak(rows[k].clone().into_boxed_str())).expect("the row");
+            let at = gpui_kit::point(b.left() + px(x), b.center().y);
+            let menu = v.update(|_, cx| crate::os_menu::open_bounds(cx));
+            assert!(menu.is_none_or(|m| !m.contains(&at)), "{}: under the open menu {menu:?}", rows[k]);
+            v.simulate_mouse_move(at, None, Modifiers::default());
+            v.simulate_mouse_down(at, MouseButton::Right, Modifiers::default());
+            v.simulate_mouse_up(at, MouseButton::Right, Modifiers::default());
+        }
+        for at in [None, Some(away)] {
+            if let Some(at) = at {
+                v.simulate_mouse_move(at, None, Modifiers::default());
+            }
+            let got = lit(cx);
+            let (open, filled) = cx.update(|cx| (crate::os_menu::is_open(cx), view.read(cx).menu_on(&is)));
+            if !open || !filled || got != (false, false, false, false) {
+                wrong.push(format!("{} beside an open menu: open {open}, filled {filled}, lit {got:?}", rows[second]));
+            }
+        }
+        v.simulate_keystrokes("escape");
     }
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }
