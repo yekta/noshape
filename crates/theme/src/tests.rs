@@ -200,6 +200,16 @@ fn wrappers_are_their_items_and_the_room() {
     }
 }
 
+/// On a part of the other brightness a sketch looks as in the other theme.
+#[test]
+fn the_other_ink_is_the_other_themes_own() {
+    for (theme, other) in [("light", "dark"), ("dark", "light")] {
+        let (ink, own) = (&shipped(theme).unwrap().view3d.other_ink, &shipped(other).unwrap().view3d);
+        assert_eq!((&ink.sketch, &ink.dimension, &ink.tool), (&own.sketch, &own.dimension, &own.sketch_tool), "{theme}");
+        assert_eq!((ink.hover, ink.selected, ink.chip, ink.rim), (own.highlight.hover, own.highlight.selected, own.highlight.chip, own.callout.rim), "{theme}");
+    }
+}
+
 /// docs/THEMES.md, the page for whoever writes a theme, holds every key with what it does. UPDATE_DOCS=1 writes it.
 #[test]
 fn the_page_of_themes_lists_every_key() {

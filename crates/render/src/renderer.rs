@@ -986,6 +986,8 @@ struct DrawLists {
     /// Color pass only: [`Instance::see_through_self`] opaque meshes and `hidden_only` lines.
     self_marks: Vec<usize>,
     lines_hidden_self: Vec<usize>,
+    /// Color pass only: [`Instance::asks_other_ink`] opaque meshes.
+    ink_marks: Vec<usize>,
     /// Color pass only: [`Instance::outline_through`] opaque meshes.
     outline_through: Vec<usize>,
     culled: usize,
@@ -1249,6 +1251,7 @@ impl DrawLists {
         self.lines_hidden.clear();
         self.points_hidden.clear();
         self.self_marks.clear();
+        self.ink_marks.clear();
         self.lines_hidden_self.clear();
         self.outline_through.clear();
         self.culled = 0;
@@ -1404,6 +1407,9 @@ impl DrawLists {
                     self.opaque.push(i);
                     if !pick && inst.see_through_self {
                         self.self_marks.push(i);
+                    }
+                    if !pick && inst.asks_other_ink {
+                        self.ink_marks.push(i);
                     }
                     if !pick && inst.outline_through {
                         self.outline_through.push(i);
@@ -1765,7 +1771,25 @@ fn draw_lists(pass: &mut wgpu::RenderPass, lists: &DrawLists, instances: &[Insta
         }
         draw(pass, &lists.lines_hidden, &pipelines.line_hidden);
         draw(pass, &lists.points_hidden, &pipelines.point_hidden);
-        draw(pass, &lists.lines, &pipelines.line);
+        // Which ink a sketch's lines and points take: the parts that ask for the other one marked where they are front-most.
+        let inked = |pass: &mut wgpu::RenderPass, list: &[usize], plain: &dyn Pipe, on_ink: &dyn Pipe| {
+            for run in list.chunk_by(|&a, &b| instances[a].ink == instances[b].ink) {
+                match instances[run[0]].ink {
+                    Ink::Everywhere => draw(pass, run, plain),
+                    ink => {
+                        pass.set_stencil_reference(if ink == Ink::Other { INK_BIT } else { 0 });
+                        draw(pass, run, on_ink);
+                        pass.set_stencil_reference(0);
+                    }
+                }
+            }
+        };
+        if [&lists.lines, &lists.points].into_iter().flatten().any(|&i| instances[i].ink != Ink::Everywhere) {
+            pass.set_stencil_reference(INK_BIT);
+            draw(pass, &lists.ink_marks, &pipelines.mesh_ink_mark);
+            pass.set_stencil_reference(0);
+        }
+        inked(pass, &lists.lines, &pipelines.line, &pipelines.line_ink);
         match pipelines.silhouette_pulled.as_ref().filter(|_| !lists.sil_draws.is_empty() || !lists.sil_plain.is_empty()) {
             Some(pulled) => {
                 pass.set_pipeline(pulled.get());
@@ -1779,7 +1803,7 @@ fn draw_lists(pass: &mut wgpu::RenderPass, lists: &DrawLists, instances: &[Insta
             None => draw(pass, &lists.silhouettes, &pipelines.silhouette),
         }
         let point: &wgpu::RenderPipeline = if points_flat && !(lists.points.is_empty() && lists.points_over_lines.is_empty()) { &pipelines.point_flat } else { &pipelines.point };
-        draw(pass, &lists.points, point);
+        inked(pass, &lists.points, point, &pipelines.point_ink);
         // Lines and points over the lines, in layer order: a lit sketch's band, then its points, then a lit vertex's
         // disc, then a mate connector's axes over that disc (live hover matrix b3-ps-mc-hover).
         let (lo, po) = (&lists.lines_over_points[..], &lists.points_over_lines[..]);
@@ -1787,11 +1811,11 @@ fn draw_lists(pass: &mut wgpu::RenderPass, lists: &DrawLists, instances: &[Insta
         while a < lo.len() || b < po.len() {
             if b == po.len() || (a < lo.len() && instances[lo[a]].layer <= instances[po[b]].layer) {
                 let n = lo[a..].iter().take_while(|&&i| b == po.len() || instances[i].layer <= instances[po[b]].layer).count();
-                draw(pass, &lo[a..a + n], &pipelines.line);
+                inked(pass, &lo[a..a + n], &pipelines.line, &pipelines.line_ink);
                 a += n;
             } else {
                 let n = po[b..].iter().take_while(|&&i| a == lo.len() || instances[i].layer < instances[lo[a]].layer).count();
-                draw(pass, &po[b..b + n], point);
+                inked(pass, &po[b..b + n], point, &pipelines.point_ink);
                 b += n;
             }
         }
@@ -2120,10 +2144,16 @@ enum Stencil {
     MarkXray,
     /// Draws only where [`XRAY_BIT`] is clear.
     OutsideXray,
+    /// [`INK_BIT`] written where the depth test passes.
+    MarkInk,
+    /// Draws only where [`INK_BIT`] is the reference's.
+    OnInk,
 }
 
 /// The stencil bit of [`Instance::outline_through`]'s silhouettes (bit 0 is [`Instance::see_through_self`]'s).
 const XRAY_BIT: u32 = 2;
+/// The stencil bit of the parts that ask for the other ink ([`Instance::ink`]).
+const INK_BIT: u32 = 4;
 
 impl Stencil {
     fn state(self) -> wgpu::StencilState {
@@ -2145,6 +2175,14 @@ impl Stencil {
             Stencil::OutsideXray => {
                 let f = face(wgpu::CompareFunction::NotEqual, wgpu::StencilOperation::Keep);
                 wgpu::StencilState { front: f, back: f, read_mask: XRAY_BIT, write_mask: 0 }
+            }
+            Stencil::MarkInk => {
+                let f = face(wgpu::CompareFunction::Always, wgpu::StencilOperation::Replace);
+                wgpu::StencilState { front: f, back: f, read_mask: INK_BIT, write_mask: INK_BIT }
+            }
+            Stencil::OnInk => {
+                let f = face(wgpu::CompareFunction::Equal, wgpu::StencilOperation::Keep);
+                wgpu::StencilState { front: f, back: f, read_mask: INK_BIT, write_mask: 0 }
             }
         }
     }
@@ -2502,6 +2540,10 @@ struct Pipelines {
     /// [`Instance::see_through_self`]: its mesh marks the stencil where front-most, its hidden lines skip the marks.
     mesh_self_mark: Lazy,
     line_hidden_self: Lazy,
+    /// [`Instance::ink`]: the parts' mark, and the lines and points drawn on it or beside it.
+    mesh_ink_mark: Lazy,
+    line_ink: Lazy,
+    point_ink: Lazy,
     /// [`Instance::outline_through`]: the silhouette's stencil mark, then the outline outside it.
     mesh_xray_mark: Lazy,
     mesh_outline_xray: Lazy,
@@ -2567,6 +2609,9 @@ impl Pipelines {
             &self.point_hidden,
             &self.mesh_self_mark,
             &self.line_hidden_self,
+            &self.mesh_ink_mark,
+            &self.line_ink,
+            &self.point_ink,
             &self.mesh_xray_mark,
             &self.mesh_outline_xray,
             &self.mesh_pick,
@@ -3279,6 +3324,9 @@ impl Renderer {
         let line_hidden = lazy(LayoutKind::Main, P { label: "line-hidden", vs: "vs_line", fs: "fs_line", buffers: LINE_BUFFERS, format: COLOR_FORMAT, blend: alpha, depth: Some((false, wgpu::CompareFunction::Less)), bias: EDGE_DEPTH_BIAS, samples: msaa }, PLAIN);
         let line_hidden_self = lazy(LayoutKind::Main, P { label: "line-hidden-self", vs: "vs_line", fs: "fs_line", buffers: LINE_BUFFERS, format: COLOR_FORMAT, blend: alpha, depth: Some((false, wgpu::CompareFunction::Less)), bias: EDGE_DEPTH_BIAS, samples: msaa }, Extra { stencil: Stencil::Unmarked, ..PLAIN });
         let mesh_self_mark = lazy(LayoutKind::Main, P { label: "mesh-self-mark", vs: "vs_mesh", fs: "fs_self_mark", buffers: MESH_BUFFERS, format: COLOR_FORMAT, blend: None, depth: Some((false, ge)), bias: face, samples: msaa }, Extra { writes: wgpu::ColorWrites::empty(), cull: None, stencil: Stencil::Mark });
+        let mesh_ink_mark = lazy(LayoutKind::Main, P { label: "mesh-ink-mark", vs: "vs_mesh", fs: "fs_self_mark", buffers: MESH_BUFFERS, format: COLOR_FORMAT, blend: None, depth: Some((false, ge)), bias: face, samples: msaa }, Extra { writes: wgpu::ColorWrites::empty(), cull: None, stencil: Stencil::MarkInk });
+        let line_ink = lazy(LayoutKind::Main, P { label: "line-ink", vs: line_vs(), fs: line_fs(), buffers: LINE_BUFFERS, format: COLOR_FORMAT, blend: alpha, depth: Some((false, ge)), bias: EDGE_DEPTH_BIAS, samples: msaa }, Extra { stencil: Stencil::OnInk, ..PLAIN });
+        let point_ink = lazy(LayoutKind::Main, P { label: "point-ink", vs: "vs_point", fs: "fs_point", buffers: POINT_BUFFERS, format: COLOR_FORMAT, blend: alpha, depth: Some((true, ge)), bias: POINT_DEPTH_BIAS, samples: msaa }, Extra { stencil: Stencil::OnInk, ..PLAIN });
         let always = wgpu::CompareFunction::Always;
         let mesh_xray_mark = lazy(LayoutKind::Main, P { label: "mesh-xray-mark", vs: "vs_mesh", fs: "fs_xray_mark", buffers: MESH_BUFFERS, format: COLOR_FORMAT, blend: None, depth: Some((false, always)), bias: none, samples: msaa }, Extra { writes: wgpu::ColorWrites::empty(), cull: None, stencil: Stencil::MarkXray });
         let mesh_outline_xray = lazy(LayoutKind::Main, P { label: "mesh-outline-xray", vs: "vs_outline", fs: "fs_outline", buffers: MESH_BUFFERS, format: COLOR_FORMAT, blend: None, depth: Some((false, always)), bias: none, samples: msaa }, Extra { stencil: Stencil::OutsideXray, ..PLAIN });
@@ -3338,6 +3386,9 @@ impl Renderer {
             point_hidden,
             mesh_self_mark,
             line_hidden_self,
+            mesh_ink_mark,
+            line_ink,
+            point_ink,
             mesh_xray_mark,
             mesh_outline_xray,
             mesh_pick,
@@ -3525,7 +3576,7 @@ impl Renderer {
                 model: model.to_cols_array_2d(),
                 normal_m: normal_m.to_cols_array_2d(),
                 color: inst.color,
-                params: [(inst.color_mode == ColorMode::PerPrimitive) as u32 | (((inst.reflection.is_none() && inst.ambient != 0.0) as u32) << 1) | ((inst.selected_only as u32) << 2) | ((inst.decal_selected as u32) << 3) | (((inst.on_top && matches!(inst.drawable, Drawable::Lines(_))) as u32) << 4) | ((inst.over_lines as u32) << 5) | ((inst.part_edges as u32) << 6) | ((inst.unlit_only as u32) << 7) | (inst.hatch_id << 8), inst.ignore_clip as u32 | ((inst.unlit as u32) << 1) | (((inst.preview && !inst.preview_lit) as u32) << 4) | zebra_bits(inst.zebra) | ((inst.compare as u32 & 3) << 5) | (((inst.ghost > 0.0) as u32) << 7), inst.pickable as u32 | ((inst.backed as u32) << 1) | ((inst.hidden_only as u32) << 2) | ((inst.region_tint as u32) << 3) | (u32::from(inst.depth_rank) << 8), inst.pick_base],
+                params: [(inst.color_mode == ColorMode::PerPrimitive) as u32 | (((inst.reflection.is_none() && inst.ambient != 0.0) as u32) << 1) | ((inst.selected_only as u32) << 2) | ((inst.decal_selected as u32) << 3) | (((inst.on_top && matches!(inst.drawable, Drawable::Lines(_))) as u32) << 4) | ((inst.over_lines as u32) << 5) | ((inst.part_edges as u32) << 6) | ((inst.unlit_only as u32) << 7) | (inst.hatch_id << 8), inst.ignore_clip as u32 | ((inst.unlit as u32) << 1) | (((inst.preview && !inst.preview_lit) as u32) << 4) | zebra_bits(inst.zebra) | ((inst.compare as u32 & 3) << 5) | (((inst.ghost > 0.0) as u32) << 7), inst.pickable as u32 | ((inst.backed as u32) << 1) | ((inst.hidden_only as u32) << 2) | ((inst.region_tint as u32) << 3) | (u32::from(inst.ink == Ink::Other) << 4) | (u32::from(inst.depth_rank) << 8), inst.pick_base],
                 extra: match &inst.reflection {
                     Some(r) => [inst.line_scale, r.rotation, if r.blur { 3.0 } else { 0.0 }, lock_eye.is_some_and(|_| r.lock.is_some()) as u32 as f32],
                     None => [inst.line_scale, inst.ghost, inst.ambient, 0.0],

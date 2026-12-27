@@ -1504,6 +1504,7 @@ tokens! {
         section: SectionFace,
         callout: Callout,
         sketch_tool: SketchTool,
+        other_ink: OtherInk,
         sketch_mark: SketchMarks,
         tile: Tiles,
     }
@@ -1922,6 +1923,23 @@ tokens! {
 tokens! {
     /// A label on a part or beside it (a hole's callout), and the rim that keeps it readable on both.
     Callout { text: Color, rim: Color }
+}
+
+tokens! {
+    /// A sketch's colours where the part behind it is light in a dark theme, or dark in a light one: they follow what
+    /// lies behind them, not the theme.
+    OtherInk {
+        sketch: SketchLines,
+        dimension: Dimension,
+        tool: SketchTool,
+        /// What is under the pointer or picked.
+        hover: Color,
+        selected: Color,
+        /// The entity of a dialog's hovered chip.
+        chip: Color,
+        /// The thin edge round its lines, points and values.
+        rim: Color,
+    }
 }
 
 tokens! {

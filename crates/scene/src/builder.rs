@@ -14,7 +14,7 @@ use glam::DVec3;
 use noshape_model::display::{BodyKind, PlaneDisplay, SharedMesh, SketchEntityState, StudioDisplay};
 use noshape_model::reference::{FeatureId, Reference};
 use noshape_render::renderer::Uploader;
-use noshape_render::{Drawable, ImageData, ImageHandle, Instance, LineData, LineSegment, LinesHandle, MeshData, MeshHandle, PointData, PointSprite, PointsHandle, Scene, SilhouetteData, SilhouetteSegment, TexturedData, state};
+use noshape_render::{Drawable, ImageData, ImageHandle, Ink, Instance, LineData, LineSegment, LinesHandle, MeshData, MeshHandle, PointData, PointSprite, PointsHandle, Scene, SilhouetteData, SilhouetteSegment, TexturedData, state};
 use std::collections::HashMap;
 use std::sync::Arc;
 
@@ -919,6 +919,8 @@ pub fn build(display: &StudioDisplay, opts: &SceneOptions, cache: &mut GpuCache,
                 let mesh = if b.kind == BodyKind::Solid && plain && cached.mesh_lines.is_none() && replaced.is_none() { mesh.closed() } else { mesh };
                 // Parts excluded from the section view are not cut.
                 let mesh = if opts.section_skip.contains(&b.id) { mesh.ignore_clip() } else { mesh };
+                let shaded = matches!(opts.display_mode, DisplayMode::ShadedWithEdges | DisplayMode::Shaded);
+                let mesh = mesh.asks_other_ink(shaded && plain && crate::view_look::asks_other_ink(color));
                 if opts.front_bodies.contains(&b.id) {
                     scene.instances.push(mesh.clone().over_transparent());
                 }
@@ -1310,22 +1312,39 @@ pub fn build(display: &StudioDisplay, opts: &SceneOptions, cache: &mut GpuCache,
                 scene.instances.push(Instance::new(Drawable::Image(handle)).with_transform(m).with_color([1.0, 1.0, 1.0, alpha]).ignore_clip().layer(8));
             }
             let plane = sk.frame.normal.as_vec3();
+            // Drawn a second time in the other ink, where a part behind it asks for that.
+            let both = editing && view_look::any_asks_other_ink(&display.bodies);
+            let own = if both { Ink::Own } else { Ink::Everywhere };
             if editing
                 && display.bodies.iter().any(|b| !b.hidden)
                 && let Some((under, round)) = view_look::sketch_rim(&lines, &points)
             {
-                scene.instances.push(Instance::new(Drawable::Lines(up.upload_lines(&under))).per_primitive_color().unpickable().ignore_clip().layer(10));
-                scene.instances.push(Instance::new(Drawable::Points(up.upload_points(&round))).per_primitive_color().unpickable().ignore_clip().pick_plane(plane).layer(10));
+                let mut rim = |under: &LineData, round: &PointData, ink: Ink| {
+                    scene.instances.push(Instance::new(Drawable::Lines(up.upload_lines(under))).per_primitive_color().unpickable().ignore_clip().ink(ink).layer(10));
+                    scene.instances.push(Instance::new(Drawable::Points(up.upload_points(round))).per_primitive_color().unpickable().ignore_clip().pick_plane(plane).ink(ink).layer(10));
+                };
+                rim(&under, &round, own);
+                if both {
+                    let (under, round) = view_look::in_other_ink(&under, &round);
+                    rim(&under, &round, Ink::Other);
+                }
             }
-            let curves = Instance::new(Drawable::Lines(up.upload_lines(&lines))).per_primitive_color().ignore_clip().pick_plane(plane).layer(10);
+            let curves = Instance::new(Drawable::Lines(up.upload_lines(&lines))).per_primitive_color().ignore_clip().pick_plane(plane).ink(own).layer(10);
             // Out of a sketch a shown sketch's curves pick through the parts (live2 dc574-dblmid: Sketch 1's back line
             // under the block's top face lights, and a click there selects it).
             let curves = if opts.editing_sketch.is_none() && !opts.shown_for_now.contains(&sk.feature) { curves.pick_over() } else { curves };
-            let dots = Instance::new(Drawable::Points(up.upload_points(&points))).per_primitive_color().ignore_clip().pick_plane(plane).layer(11);
+            let dots = Instance::new(Drawable::Points(up.upload_points(&points))).per_primitive_color().ignore_clip().pick_plane(plane).ink(own).layer(11);
             // A lit curve's band over its unlit end points, a lit point over the band (live hover-matrix-1121 sk/line-*,
             // ps/sketch-line-*: the band covers the end dot; skasm/hm-sk-1122 c1a: a hovered end on a selected line).
             let lit = (curves.clone().unpickable().selected_only().over_lines(), dots.clone().unpickable().selected_only().over_lines());
             scene.instances.extend([curves.unlit_only(), dots.unlit_only(), lit.0, lit.1]);
+            if both {
+                let (lines, points) = view_look::in_other_ink(&lines, &points);
+                let again = |d: Drawable| Instance::new(d).per_primitive_color().ignore_clip().pick_plane(plane).unpickable().ink(Ink::Other);
+                let (curves, dots) = (again(Drawable::Lines(up.upload_lines(&lines))).layer(10), again(Drawable::Points(up.upload_points(&points))).layer(11));
+                let lit = (curves.clone().selected_only().over_lines(), dots.clone().selected_only().over_lines());
+                scene.instances.extend([curves.unlit_only(), dots.unlit_only(), lit.0, lit.1]);
+            }
             // Graphics preferences "Underconstrained occluded color": the parts of
             // the edited sketch's underconstrained geometry hidden behind parts.
             if editing {

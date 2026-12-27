@@ -1130,6 +1130,42 @@ box-fill = "#ffffff"
 box-edge = "#788188"
 box-text = "#788188"
 
+# Classic keeps one ink.
+[view3d.other-ink]
+hover = "view3d.highlight.hover"
+selected = "view3d.highlight.selected"
+chip = "view3d.highlight.chip"
+rim = "view3d.callout.rim"
+
+[view3d.other-ink.sketch]
+defined = "view3d.sketch.defined"
+under-defined = "view3d.sketch.under-defined"
+frame = "view3d.sketch.frame"
+name = "view3d.sketch.name"
+conflict = "view3d.sketch.conflict"
+inactive = "view3d.sketch.inactive"
+handle = "view3d.sketch.handle"
+trim = "view3d.sketch.trim"
+mirror = "view3d.sketch.mirror"
+
+[view3d.other-ink.dimension]
+driving = "view3d.dimension.driving"
+driven = "view3d.dimension.driven"
+hover = "view3d.dimension.hover"
+selected = "view3d.dimension.selected"
+callout = "view3d.dimension.callout"
+
+[view3d.other-ink.tool]
+ink = "view3d.sketch-tool.ink"
+arrow = "view3d.sketch-tool.arrow"
+preview = "view3d.sketch-tool.preview"
+path = "view3d.sketch-tool.path"
+inference = "view3d.sketch-tool.inference"
+related = "view3d.sketch-tool.related"
+box-fill = "view3d.sketch-tool.box-fill"
+box-edge = "view3d.sketch-tool.box-edge"
+box-text = "view3d.sketch-tool.box-text"
+
 [view3d.sketch-mark]
 thin = 1.45
 thin-lit = 2

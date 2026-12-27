@@ -51,6 +51,9 @@ pub struct Look {
     pub point_ring: f32,
     /// Two parts' material at one point of a cut, in sRGB.
     pub overlap: Rgb,
+    /// Lines and points under the pointer and picked ones, in the other ink ([`crate::Instance::ink`]).
+    pub other_hover: Rgb,
+    pub other_selected: Rgb,
     /// What only the base or only the target of two compared versions has, in sRGB.
     pub compare: [Rgb; 2],
     /// How much darker it is where a part touches the ground.
@@ -121,6 +124,8 @@ impl Default for Look {
             ground_shadow: 0.0,
             hollow: [1.0; 3],
             overlap: [220.0 / 255.0, 0.0, 0.0],
+            other_hover: [0.0; 3],
+            other_selected: [0.0; 3],
             lit_point: 0.0,
             point_ring: 0.0,
             ring_core: [0.318_547, 0.445_146, 0.701_283],
@@ -177,6 +182,10 @@ pub(crate) struct LookUniform {
     pad6: f32,
     overlap: Rgb,
     pad7: f32,
+    other_hover: Rgb,
+    pad8: f32,
+    other_selected: Rgb,
+    pad9: f32,
 }
 
 impl LookUniform {
@@ -225,6 +234,10 @@ impl LookUniform {
             pad6: 0.0,
             overlap: l.overlap,
             pad7: 0.0,
+            other_hover: l.other_hover,
+            pad8: 0.0,
+            other_selected: l.other_selected,
+            pad9: 0.0,
         }
     }
 }

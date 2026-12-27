@@ -150,6 +150,70 @@ pub fn label_rim() -> Option<u32> {
     shown(view().callout.rim)
 }
 
+/// Whether a sketch reads better in the theme's other ink (`view3d.other-ink`) on a part of this colour.
+pub fn asks_other_ink(part: [f32; 4]) -> bool {
+    if !new_look() || part[3] < 0.999 {
+        return false;
+    }
+    let luminance = |c: [f32; 4]| 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+    let contrast = |a: f32, b: f32| (a.max(b) + 0.05) / (a.min(b) + 0.05);
+    let on = |ink: Color| contrast(luminance(linear(ink)), luminance(part));
+    on(view().other_ink.sketch.defined) > on(view().sketch.defined)
+}
+
+/// [`asks_other_ink`] for any of the parts shown.
+pub fn any_asks_other_ink(bodies: &[noshape_model::display::BodyDisplay]) -> bool {
+    new_look() && bodies.iter().any(|b| !b.hidden && asks_other_ink(part_color(b.color)))
+}
+
+/// `c`, one of a sketch's colours, in the theme's other ink; any other colour stays.
+pub fn other_ink(c: Color) -> Color {
+    static INKS: std::sync::Mutex<Option<(usize, std::sync::Arc<Vec<(u32, Color)>>)>> = std::sync::Mutex::new(None);
+    let look = view();
+    let key = std::ptr::from_ref(look) as usize;
+    let mut kept = INKS.lock().unwrap_or_else(|e| e.into_inner());
+    let inks = match &*kept {
+        Some((of, inks)) if *of == key => inks.clone(),
+        _ => {
+            let inks = std::sync::Arc::new(ink_pairs(look));
+            *kept = Some((key, inks.clone()));
+            inks
+        }
+    };
+    drop(kept);
+    inks.iter().find(|(own, _)| *own == c.hex()).map_or(c, |(_, other)| Color { a: c.a, ..*other })
+}
+
+/// Each colour a sketch is drawn in, and what it is in the other ink.
+fn ink_pairs(look: &noshape_theme::View3d) -> Vec<(u32, Color)> {
+    let (s, d, t, o) = (&look.sketch, &look.dimension, &look.sketch_tool, &look.other_ink);
+    [
+        (s.defined, o.sketch.defined), (s.under_defined, o.sketch.under_defined), (s.frame, o.sketch.frame), (s.name, o.sketch.name),
+        (s.conflict, o.sketch.conflict), (s.inactive, o.sketch.inactive), (s.handle, o.sketch.handle), (s.trim, o.sketch.trim), (s.mirror, o.sketch.mirror),
+        (d.driving, o.dimension.driving), (d.driven, o.dimension.driven), (d.hover, o.dimension.hover), (d.selected, o.dimension.selected),
+        (d.callout, o.dimension.callout), (t.ink, o.tool.ink), (t.arrow, o.tool.arrow), (t.preview, o.tool.preview), (t.path, o.tool.path),
+        (t.inference, o.tool.inference), (t.related, o.tool.related), (look.highlight.hover, o.hover), (look.highlight.selected, o.selected),
+        (look.highlight.chip, o.chip), (look.callout.rim, o.rim),
+    ]
+    .map(|(own, other)| (own.hex(), other))
+    .to_vec()
+}
+
+/// A sketch's lines and points again in the other ink, for the parts that ask for it.
+pub fn in_other_ink(lines: &LineData, points: &PointData) -> (LineData, PointData) {
+    let mut last = ([0u8; 3], [0u8; 3]);
+    let mut other = |[r, g, b, a]: [u8; 4]| {
+        if last.0 != [r, g, b] || last.1 == [0; 3] {
+            let c = other_ink(Color { r, g, b, a: 1.0 });
+            last = ([r, g, b], [c.r, c.g, c.b]);
+        }
+        [last.1[0], last.1[1], last.1[2], a]
+    };
+    let lines = LineData { segments: lines.segments.iter().map(|s| LineSegment { color: other(s.color), ..*s }).collect() };
+    let points = PointData { points: points.points.iter().map(|p| PointSprite { color: other(p.color), ..*p }).collect() };
+    (lines, points)
+}
+
 /// The rim under a sketch's lines and points where the document has parts: their colours are made for the ground, and on a
 /// part's face the rim holds them apart from it. `None` where there is none to draw.
 pub fn sketch_rim(lines: &LineData, points: &PointData) -> Option<(LineData, PointData)> {
@@ -225,6 +289,8 @@ fn look_in(new: bool) -> Look {
         hollow: if new { rgb(view.handle.idle.middle) } else { classic.hollow },
         compare: [srgb(view.compare.base), srgb(view.compare.target)],
         overlap: if new { srgb(view.error.line) } else { classic.overlap },
+        other_hover: rgb(view.other_ink.hover),
+        other_selected: rgb(view.other_ink.selected),
         edge_ink: view.edge.ink,
         marks: new.then(marks),
         solid_marks: solid_marks(),

@@ -22,7 +22,7 @@ use noshape_model::display::{FeatureStatus, PlaneFrame};
 use noshape_model::reference::{DatumPlane, FeatureId, Reference};
 use noshape_model::regen::RegenOptions;
 use noshape_model::sketch_feature::{DimTolerance, SketchData, ToleranceKind};
-use noshape_render::{Drawable, Instance};
+use noshape_render::{Drawable, Ink, Instance, LineData, PointData};
 use noshape_scene::dimension_labels::{LabelPlaces, carrying_labels};
 use noshape_scene::view_look;
 use noshape_units::{Dim, Quantity};
@@ -3400,17 +3400,28 @@ impl PartStudioView {
         let (lines, points) = ed.overlay(&data, &units);
         let up = self.gpu.uploader();
         let mut out = Vec::new();
-        if self.sketch_on_parts()
-            && let Some((under, round)) = view_look::sketch_rim(&lines, &points)
-        {
-            out.push(Instance::new(Drawable::Lines(up.upload_lines(&under))).per_primitive_color().unpickable().ignore_clip().layer(29));
-            out.push(Instance::new(Drawable::Points(up.upload_points(&round))).per_primitive_color().unpickable().ignore_clip().pick_plane(ed.frame.normal.as_vec3()).layer(29));
-        }
-        if !lines.segments.is_empty() {
-            out.push(Instance::new(Drawable::Lines(up.upload_lines(&lines))).per_primitive_color().unpickable().ignore_clip().layer(30));
-        }
-        if !points.points.is_empty() {
-            out.push(Instance::new(Drawable::Points(up.upload_points(&points))).per_primitive_color().unpickable().pick_plane(ed.frame.normal.as_vec3()).ignore_clip().layer(31));
+        let normal = ed.frame.normal.as_vec3();
+        let mut lay = |lines: &LineData, points: &PointData, ink: Ink| {
+            let (rim, base) = (self.sketch_on_parts().then(|| view_look::sketch_rim(lines, points)).flatten(), Instance::new);
+            let marks = |d: Drawable, layer: i32| base(d).per_primitive_color().unpickable().ignore_clip().ink(ink).layer(layer);
+            if let Some((under, round)) = rim {
+                let (under, round) = if ink == Ink::Other { view_look::in_other_ink(&under, &round) } else { (under, round) };
+                out.push(marks(Drawable::Lines(up.upload_lines(&under)), 29));
+                out.push(marks(Drawable::Points(up.upload_points(&round)), 29).pick_plane(normal));
+            }
+            if !lines.segments.is_empty() {
+                out.push(marks(Drawable::Lines(up.upload_lines(lines)), 30));
+            }
+            if !points.points.is_empty() {
+                out.push(marks(Drawable::Points(up.upload_points(points)), 31).pick_plane(normal));
+            }
+        };
+        if view_look::any_asks_other_ink(&self.display.bodies) {
+            lay(&lines, &points, Ink::Own);
+            let (lines, points) = view_look::in_other_ink(&lines, &points);
+            lay(&lines, &points, Ink::Other);
+        } else {
+            lay(&lines, &points, Ink::Everywhere);
         }
         let under = ed.end_dot_under_target(&data);
         if !under.points.is_empty() {

@@ -40,6 +40,8 @@ struct Look {
     point_ring: f32,
     hollow: vec3<f32>,       // inside a ring or a hollow point at rest
     overlap: vec3<f32>,      // two parts' material at one point of a cut, in sRGB
+    other_hover: vec3<f32>,  // lines and points hovered and picked, in the other ink
+    other_selected: vec3<f32>,
 };
 
 struct Globals {
@@ -155,10 +157,11 @@ fn highlight(base: vec3<f32>, st: u32) -> vec3<f32> {
 // light orange, selected ones fully amber.
 fn highlight_stroke(base: vec3<f32>, st: u32) -> vec3<f32> {
     var c = base;
+    let other = (inst.params.z & 16u) != 0u;
     if ((st & ERROR) != 0u) { c = g.error.rgb; }
     if ((st & ACCENT) != 0u) { c = mix(c, g.accent.rgb, 0.55); }
-    if ((st & SELECTED) != 0u) { c = g.select.rgb; }
-    if ((st & HOVER) != 0u) { c = g.hover.rgb; }
+    if ((st & SELECTED) != 0u) { c = select(g.select.rgb, g.look.other_selected, other); }
+    if ((st & HOVER) != 0u) { c = select(g.hover.rgb, g.look.other_hover, other); }
     if ((st & (PICKED | OUTLINE)) == (PICKED | OUTLINE)) { c = g.look.picked_outline; }
     // A mate dialog's picked edge, as its face's boundary (live asm-hover-matrix-1128 s3a: #ffc20e; hovered again
     // lighter, s3a2).

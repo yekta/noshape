@@ -1858,6 +1858,57 @@ What a sketch's tools draw: values and dimension lines, the geometry being drawn
 | `view3d.sketch-tool.box-edge` | Box: edge. | `#c9ccd2` | `#4a4a50` |
 | `view3d.sketch-tool.box-text` | Box: text. | `#5b6068` | `#c3c6cc` |
 
+### view3d.other-ink.sketch
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `view3d.other-ink.sketch.defined` | Lines that can't move any more. | `#ededef` | `#29292d` |
+| `view3d.other-ink.sketch.under-defined` | Lines that can still move. | `#7eaaf5` | `#2563d9` |
+| `view3d.other-ink.sketch.frame` | The open sketch's frame, and its name on that. | `#5a7fc4` | `#5486e4` |
+| `view3d.other-ink.sketch.name` | The open sketch's name, on its frame. | `#8fb2f2` | `#2f5cad` |
+| `view3d.other-ink.sketch.conflict` | Lines whose constraints contradict each other. | `#ea6a64` | `#cf3f3a` |
+| `view3d.other-ink.sketch.inactive` | Sketches that aren't being edited, and wire bodies. | `#7e7e86` | `#8a8a8a` |
+| `view3d.other-ink.sketch.handle` | A spline's handles. | `#7e7e86` | `#86868d` |
+| `view3d.other-ink.sketch.trim` | The middle of the piece Trim would take. | `#d7bb94` | `#8a4e00` |
+| `view3d.other-ink.sketch.mirror` | The line picked in the Mirror tool. | `#f2ff80` | `#7c8500` |
+
+### view3d.other-ink.dimension
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `view3d.other-ink.dimension.driving` | One that sets a size. | `#ededef` | `#29292d` |
+| `view3d.other-ink.dimension.driven` | One that only shows a size. | `#9c9ca4` | `#6a6a71` |
+| `view3d.other-ink.dimension.hover` | The lines of the one under the pointer, and of a picked one. | `#fcda7f` | `#9c7611` |
+| `view3d.other-ink.dimension.selected` | While selected. | `#dba517` | `#6f5610` |
+| `view3d.other-ink.dimension.callout` | A hole's callout. | `#ededef` | `#29292d` |
+
+### view3d.other-ink.tool
+
+What a sketch's tools draw: values and dimension lines, the geometry being drawn, a trimmed path, a readout's box.
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `view3d.other-ink.tool.ink` | Text and icons. | `#f1f1f3` | `#26282c` |
+| `view3d.other-ink.tool.arrow` | Arrow. | `#d5d7dc` | `#3a3c40` |
+| `view3d.other-ink.tool.preview` | The geometry being drawn. | `#62b6e2` | `#1f7fb8` |
+| `view3d.other-ink.tool.path` | The path being trimmed. | `#a9adb5` | `#5b6068` |
+| `view3d.other-ink.tool.inference` | The dashes and squares that show what a point lines up with. | `#ffc94a` | `#b9780a` |
+| `view3d.other-ink.tool.related` | What belongs to the constraint or value under the pointer. | `#7ea4f0` | `#5486e4` |
+| `view3d.other-ink.tool.box-fill` | Box: background. | `#2a2a2e` | `#ffffff` |
+| `view3d.other-ink.tool.box-edge` | Box: edge. | `#4a4a50` | `#c9ccd2` |
+| `view3d.other-ink.tool.box-text` | Box: text. | `#c3c6cc` | `#5b6068` |
+
+### view3d.other-ink
+
+A sketch's colours where the part behind it is light in a dark theme, or dark in a light one: they follow what lies behind them, not the theme.
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `view3d.other-ink.hover` | What is under the pointer or picked. | `#ffc685` | `#c47000` |
+| `view3d.other-ink.selected` | While selected. | `#ffa90a` | `#a84a00` |
+| `view3d.other-ink.chip` | The entity of a dialog's hovered chip. | `#f2ff80` | `#7c8500` |
+| `view3d.other-ink.rim` | The thin edge round its lines, points and values. | `#161618` | `#f3f3f4` |
+
 ### view3d.sketch-mark
 
 The sizes an open sketch is drawn with, in logical px. Its curves' own width is the user's (Graphics preferences).

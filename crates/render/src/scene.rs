@@ -305,6 +305,15 @@ pub enum Drawable {
     Image(ImageHandle),
 }
 
+/// Where an instance's colours are for ([`Instance::ink`]).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub enum Ink {
+    #[default]
+    Everywhere,
+    Own,
+    Other,
+}
+
 #[derive(Clone)]
 pub struct Instance {
     pub drawable: Drawable,
@@ -360,6 +369,10 @@ pub struct Instance {
     /// An opaque mesh and its `hidden_only` lines: the lines show through other geometry, not through the mesh
     /// itself (the assembly Insert preview's edges through other parts, live mates.json insert_dialog).
     pub see_through_self: bool,
+    /// A part whose brightness asks for the other ink of what is drawn over it ([`Instance::ink`]).
+    pub asks_other_ink: bool,
+    /// Lines and points drawn only where a front-most part asks for the other ink (`Other`), or only elsewhere (`Own`).
+    pub ink: Ink,
     /// An opaque mesh whose OUTLINE silhouette shows through the geometry in front of it (an assembly's selected
     /// instance, live2 2026-11-14), never over the mesh itself.
     pub outline_through: bool,
@@ -528,6 +541,8 @@ impl Instance {
             hidden_only: false,
             region_tint: false,
             see_through_self: false,
+            asks_other_ink: false,
+            ink: Ink::Everywhere,
             outline_through: false,
             over_transparent: false,
             over_parts: false,
@@ -617,6 +632,18 @@ impl Instance {
     /// Draw only the parts hidden behind other geometry (lines and points).
     pub fn hidden_only(mut self) -> Self {
         self.hidden_only = true;
+        self
+    }
+
+    /// See [`Instance::asks_other_ink`].
+    pub fn asks_other_ink(mut self, asks: bool) -> Self {
+        self.asks_other_ink = asks;
+        self
+    }
+
+    /// See [`Instance::ink`].
+    pub fn ink(mut self, ink: Ink) -> Self {
+        self.ink = ink;
         self
     }
 
@@ -1228,6 +1255,7 @@ impl Scene {
                     && a.line_scale == b.line_scale
                     && a.hidden_only == b.hidden_only
                     && a.see_through_self == b.see_through_self
+                    && (a.asks_other_ink, a.ink) == (b.asks_other_ink, b.ink)
                     && a.outline_through == b.outline_through
                     && a.layer == b.layer
                     && a.pick_only == b.pick_only
@@ -1344,6 +1372,7 @@ impl Scene {
             (i.over_transparent, i.region_tint, i.over_lines, i.part_edges, i.backed, i.front_only, i.closed, i.on_top, i.pick_only, i.pick_behind, i.pick_solid).hash(&mut h);
             i.mask_only.hash(&mut h);
             (i.pick_base, i.hatch_id, i.reflection.is_some(), i.compare, i.body, i.mesh_lod, i.line_lod, i.lod_box, i.see_through_self, i.outline_through, i.pick_over).hash(&mut h);
+            (i.asks_other_ink, i.ink).hash(&mut h);
         }
         self.states.hash(&mut h);
         (self.hover_outline, self.hover_outline_rgb, self.body_outline, self.body_outline_rgb, self.no_occlusion, self.no_ground_shadow, self.clip_selected, self.clip_hovered, self.section_interference).hash(&mut h);
