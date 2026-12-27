@@ -302,6 +302,7 @@ pub enum MenuRow {
     Instance(Vec<InstanceId>),
     /// A mate, a mate connector or a pattern.
     Mate(MateId),
+    Folder(MateId),
     Exploded(usize),
     ExplodeStep(usize, usize, Vec<InstanceId>),
 }
@@ -2063,6 +2064,7 @@ impl AssemblyView {
         h_flex()
             .id(SharedString::from(format!("folder-{}", id.0)))
             .group(SharedString::from(format!("folder-row-{}", id.0)))
+            .debug_selector(|| format!("folder-row {}", folder.name))
             .h(noshape_ui::md(24.))
             .pl(noshape_ui::spaced(6.))
             .pr_1()
@@ -2074,6 +2076,7 @@ impl AssemblyView {
             .text_sm()
             .text_color(if hidden { pal.text_faint } else { pal.text })
             .hover(|d| d.bg(pal.panel_hover))
+            .when(self.menu_on(&MenuRow::Folder(id)), |d| d.bg(pal.panel_hover))
             .child(div().w(noshape_ui::length::slot_xs()).child(svg().path(icon_path(if expanded { "chevron-down" } else { "chevron-right" })).size_3().text_color(pal.text_faint)))
             .child(svg().path(icon_path("folder")).size_3p5().text_color(pal.text_muted))
             .child(match self.rename_field(RenameRow::Feature(id), cx) {
@@ -2113,6 +2116,7 @@ impl AssemblyView {
                 cx.notify();
             }))
             .os_context_menu(move |menu, window, cx| {
+                view.update(cx, |v, cx| v.hold_menu_row(MenuRow::Folder(id), cx));
                 let entries = view.read(cx).folder_menu(id, cx);
                 fill_menu(menu, entries, view.clone(), window, cx)
             })
