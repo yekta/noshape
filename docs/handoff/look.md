@@ -1,11 +1,14 @@
-# look: handoff (2026-12-27, 09:47 UTC)
+# look: handoff (2026-12-27, 10:58 UTC)
 
 Owns the icons, the 3D view's look and the view cube, sketch mode's look, and the new look of Documents, Preferences, company settings, history, releases,
 Feature Studio, section view, analysis panels, tool search and About (docs/DESIGN.md; briefs in `/root/lead-scratch/design/prompt-common.txt` and `prompt-look.txt`).
 The new look shows only with `NOSHAPE_THEME=light|dark` or the choice in Preferences (design's); Classic stays pixel for pixel v0.4.111.
 
 **Lead's orders that hold:**
-- **Order for today (lead, 09:45)**: (1) the picture branch in the land queue **by 14:00**, by itself, not waiting for the mesh; send the lead the new sketch picture. (2) The mesh commit goes into the next release unless it is green by **12:00**; **no gate before the lead is told**. At 13:30 say where things stand.
+- **Orders (lead, about 10:50)**: (1) the picture branch lands as it is, **in the queue by 14:00**: no drag number from a Mac by 12:45 means one comparison on spark or vibe2, both versions
+  alternating in one run; letting go in the 200-curve sketch less than 20 % or 0.1 s slower: land it without asking. (2) Then SKETCH-INK-BY-WHAT-LIES-BEHIND (DECISIONS, DESIGN; next release, before
+  the mesh commit). Show the lead the dark sketch on a light part, on a dark part and across the part's edge, checked at 200 %; a text keeps one ink, chosen under its middle, no flicker while the view
+  turns; the 200-curve sketch no slower to draw. (3) The mesh commit: next release; tell the lead when it is measured, before its gate, which comes after bool's 0055 gate.
 - Order (lead, 08:49): 242a83fe may stay as it is in the mesh commit (its own P2 ticket, a fix in a commit and gate of its own); tickets with the counts at the limit itself and all six bodies; the release note may not promise "no gaps": large trimmed faces and narrow fillet ends no longer show black, missing or collapsed.
 - Mac clean-up: a copy unused for an hour goes when the Mac is over its cap (mine went at 12:00 Mac time): touch it while a ticket waits (`ff9.sh` does).
 - Context fills fast (262k in 13 minutes): never list `*.finished` or whole folders, no whole-window pictures (small crops only), code in pieces of at most 40 lines, one `grep` instead of several files at once.
@@ -20,10 +23,9 @@ The new look shows only with `NOSHAPE_THEME=light|dark` or the choice in Prefere
 | Branch | Worktree | State |
 |---|---|---|
 | `agent/look-after` | (none) | **landed**, last commit `632275a2f9`, design told; the copies on vibe2 are deleted |
-| `agent/look-faults` | (branch only) | `8d97b5e6ad`: faults 1 to 6 and the dialog leftovers. Compiled, box tests of all eight ui crates passed, all six pictures approved by the lead (05:52). Lands together with `agent/look-fields` |
-| `agent/look-fields` | look-faults | **`308f9d5e9c`**, rebased on main 08:51, guard green, **last commit not compiled yet**: the picture faults, and the drag (below) |
-| `agent/look-mesh` | look-mesh | `a3519912b5` (the one commit, rebased on `c9a74a5287`; **red**) and on it an untested commit: a step's loss measured in quarters. Squash both before a gate. `look-edge` = `a3519912b5` + b0's edge fix (MESH-EDGE-PAST-END, its own gate later). `look-mesh-steps`, `look-mesh-pre` = before the rebase |
-| `agent/look-stl` | look-sketch | **queued to land 05:01 as `5d9759cfff`**: an export whose mesh has gaps says so. Its tests passed on ymini (ops 18, coverage 12, app checked) |
+| `agent/look-fields` | look-faults | **`19d5d2386d`**: the picture branch (faults 1 to 6 in it), on main `c8b5b4e191`. All seen and tested except its last commit (section view and Flatten panels: one button had two hover looks, a debug build stopped there, main too; a test opens the panels in each new theme) and the drag timing |
+| `agent/look-ink` | look-sketch | `50c5a9d94a` on look-fields: the ink rule, **not compiled yet** (below) |
+| `agent/look-mesh` | look-mesh | **`66bb891ce0`**, the one mesh commit, on main `c8b5b4e191` with OCCT 0053/0054; a step's loss measured in eighths. **Green (10:53)**: 50 mesher tests, 4000 made-up slivers at 4 qualities. `look-edge` (`d84e79a5bd`) = b0's edge fix, own gate after it |
 
 `agent/look-after-before`, `-old`, `agent/look-top`, `agent/look-stack`, `agent/look-faults-wip` are backups. The worktree look-sketch also holds `.y/whole.rs` for the 05:10 run (never commit it): keep it until then. design's `design-cut` changes the same four dialog files as look-faults: whoever lands second rebases.
 When it lands: tell design the sha, that faults 4 to 6 touch `release_dialog.rs` (design's branch does too), and: `modal_foot`, `one_line`, `page_second` on the button scale, dialog title row 52 against DESIGN.md's 48.
@@ -36,14 +38,26 @@ Seen at full size in `win/ffp/{light,dark}/<scene>/NN.png` (whole windows, 3200 
 - Box tests (`stands_on_the_scale`) of all eight ui crates passed before that commit; `ff4` runs them again. The test of a circle zoomed into passed.
 - The ~35 fields in other dialogs that start their text 13 to 15 px in: `agent/look-fields`, one change in the shared component; `ff5` shows the dialogs.
 
-## In flight (units, don't start again)
+## In flight (units, don't start again; results `/root/look-scratch/<name>.finished`, running logs `<name>.log`)
+- `look-ff11` (ymini2, queued): app built with the Mac picture patch, the two section view scripts in light and dark (`win/ff11`; none may say 0 pictures), `new_look_tests::` of part-studio-ui.
+- `look-ffm` (ymini2, starts after ff11): the drag on the GPU, with and without the finer curves, six pairs. `python3 ffstat.py ffm.finished` gives medians and paired ratios. vibe2's run (no GPU, load 50) gave
+  S200 release 3.0 by the medians, but pairs from 0.9 to 12, values either ~100 or ~600 ms in both versions: noise.
+- `look-mpb` (vibe2): the kernel probes of the mesh commit and of main on the new OCCT -> `ordloc/ar-eig`, `ordloc/ar-main`, and `mesh_repair`'s tests.
+- `look-ink` (vibe2, after mpb): compiles `agent/look-ink`, tests of render and scene. **The worktree look-sketch must be on `agent/look-ink` then.**
+- `look-audit` (spark): still in the queue. ymini's queue is held for core and skasm (`slotq.aside`).
 
-- `look-slv` (`slv.sh` -> `slv.finished`; vibe2, running since 09:45): the mesher's tests with the new measure ("== new"), the flat slivers with no cheap check ("unchecked"), with the old measure, and on main.
-- `look-ff10` (vibe2, waits for the build slot): `ff8.sh` (split tests, bench of `308f9d5e9c` -> `~/tmp/look-ff/bench-bin`), then `ffd.sh` (six pairs, 8 min in the run slot). Then `python3 ffstat.py ffd.finished` (pairs and medians).
-- `look-ff9` (ymini2 -> `ff9.finished`, pictures in `win/ff9`): ff7's pictures and box tests again, no drag. `look-ckp` (vibe2, starts after `ff8.finished` -> `ckp.finished`): probe `closed` on the six bodies, ours and main's: which open sides are gaps ("gap"), turned alike ("sameway") or at an edge of three faces ("three").
-- `look-audit` (spark): still in the queue. `look-muts` (spark): its tests are done and red (below), the mutations still run; `none` fails too, so they say nothing until the tests are green. `whole.sh` has to be started again (stopped 09:05 before it queued).
-- Stopped: the gate of `a3519912b5` (09:35, still at its builds; log `gate.stopped`). The nightly T2 and bool's build gave way for it.
-- Builds: spark (ARM), a Mac, or vibe2 for x86; the kernel never on this machine. spark's hold (disk) is lifted; the lead deleted `agents/look-sketch/target` there, the app is kept as `~/keep/look/look-sketch-app-1226`, sk4 and the sources stay.
+**Then, picture branch**: ff11 right and ffm under the bar -> guard, `landv.sh look-faults`; tell the lead the sha, qa that Classic's sketch pictures change (smoother curves), design the sha and what touches its files
+(faults 4 to 6, `modal_foot`, `one_line`, `page_second`, `modal_frame`/`modal_beside`, `part_head`, dialog title row 52 against 48, typed-text start in fields).
+**Then, mesh**: areas and speed of `ar-eig` against `ar-main` (`arrun.sh`, `ordall.sh`, `lprobe4.sh` read `ordloc/ar-old`, `bin-old`, `bin-new`, `probe-bin`: put the new ones there, `ar-main` measured first
+for `ar-old.out`), `muts.sh`, then `ckp.sh` (242a83fe's cause), tell the lead.
+
+## The ink rule (`agent/look-ink`)
+- **Done**: tokens `view3d.other-ink` (Light holds Dark's inks and the other way round; a test keeps them equal; theme tests green). `Instance::asks_other_ink` marks parts, `Instance::ink` (`Own`, `Other`) lines and
+  points: the parts are marked in the stencil where they are front-most (bit 4), each ink is drawn on its side only, so a line changes exactly at the part's edge. `view_look::asks_other_ink(colour)` picks the
+  ink with the better contrast; `in_other_ink` maps a sketch's colours. Builder and `sketch_overlay` draw both only when a part asks. Hovered and picked lines take the other ink's in the shader.
+- **Left**: the texts (`sketch_dimension_fills`, the labels below it, `dimension_label_colors`, `ring_text`, shown sketches' dimensions in `shown_dims.rs`): one ink per value from what the ray through its middle meets
+  first (`noshape_model::interaction::entities_along_ray`), chosen anew only while the view stands still. Cut faces of a section (caps) don't mark yet. WGSL check, a render test (one line over a light part, a dark
+  part and the ground), pictures, drag time against look-fields.
 
 ## The mesh faults (P1, the user's report; files are PRIVATE)
 
@@ -51,8 +65,6 @@ MESH-BLACK-BIG-FACE, STL-OPEN-BIG-FACE, MESH-FILLET-PINCH. Files: vibe2 `~/lead-
 vibe2 or local only, mode 700, never spark or a Mac, nothing heavy on local. My copies, to delete when done: vibe2 `~/tmp/look-gog`, local `/root/look-scratch/gog/`.
 - **Cause, one for all three**: one face our mesher declines sends the faces on its curved edges, often the whole part, to BRepMesh, which leaves holes or distorts faces.
 - **The bar (lead)**: no open edges at any quality, display and export, on all four files; each face's area within the quality's own error. Never loosen "a boundary node off the surface". An export that can't be closed says so (`agent/look-stl`).
-- **Red (09:34)**: `a_flat_sliver_between_two_splines_keeps_its_area`: 8 of 960 past the allowed error (worst -4.5 % of 2.3 %), the other 50 tests pass, sweep 6000 bodies 0 wrong. The change to `most_sag` (1/8) did not cure them. Guess, not proved: the loss of a step is taken from its middle alone; the commit on top measures it in quarters. If "unchecked" passes and "new" doesn't, the cheap check is at fault; the angle a spline's step may turn is only roughly kept.
-- **Green by 12:00?** Then squash, measure again (`arrun.sh`, `ordall.sh`, `lprobe4.sh`, probe built on vibe2), tell the lead the sha, and only then the gate: `tools/bool/gate.sh <sha>` as a unit from look-mesh (it takes its own slot tickets).
 - **Counts at the limit itself, now / main** (the 08:45 numbers below left out faces up to a tenth past it): coarse 133/317, medium 180/574, fine 157/392, very fine 80/101. Five faces are further off than on main: d5cd8b8d's 40, 45, 50, 55 and 6c757095's 5.
 - **242a83fe**: open on main at every quality; export at coarse 197 open sides against 186; its display mesh has 147 on both, none on an outer edge, 50 of them at four edges where three faces meet. The other five with more are open sheets' outer edges. Whether the 11 are gaps: `ckp.finished`.
 - **Tickets written, not landed**: `/root/look-scratch/tickets-mesh.diff` (MESH-FACE-AREA-REST with every face at fine, MESH-OPEN-242A83FE; put its cause where it says CAUSE_HERE). They describe the fixed mesher: land them with the mesh commit, or say so in them.
@@ -74,7 +86,6 @@ vibe2 or local only, mode 700, never spark or a Mac, nothing heavy on local. My 
 - **How**: `bash /root/look-scratch/meshp.sh <tag>` builds on vibe2 (one build slot), then measures here one at a time (`LP=lprobe4` for all four files; `WAIT=<file>` to wait first); `meshp.show` prints it. `brt.sh` runs only the mesher's tests. `mod.zz.rs` is the older version with area lines (`ZZ_AREA=1`), `clean_zz.py` takes such lines out. `ords.sh`: the 24 slowest bodies in under a minute; `ordp.sh <0..3>`: a quarter of all; `lfine.sh`: only b6v1's STL.
 
 ## After that
-0. **Picture branch, by 14:00**. Six pairs at load 50 to 70 (`ffd.first`, ratio with / without the finer curves): S200's release slower in all six (1.2 to 12 times, medians 687 / 247 ms), S1200's moves 1.11, its release 0.97, S50 and S200's moves no slower. Likely cause: on release up to 400 curves were split ahead for twice the zoom. Now (`308f9d5e9c`) only once the view moves, and a drag with more than 400 curves in view draws them as displayed, as main does; test `a_drag_splits_no_more_curves_than_it_can_draw_in_time`. vibe2 has no graphics card and single runs swing tenfold: go by the pairs. Bar: 5 %. Good, and `ff9.finished` good (dialogs, tables, Configuration visibility in dark, box tests): rebase, `landv.sh look-faults` without asking; the lead gets `win/ff6/{light,dark}/sk-fill/134.png`; tell qa (Classic's sketch pictures change) and design (above).
 1. Read `whole.finished`; then the interface around the view, Classic against New: `uiaudit-run.sh <app> <src> <out>` in one spark slot (a `--profile ui-bench` build), `uiaudit-cmp.py <out>`. The run is untried.
 2. Clean up: `look-sketch/.y`; ymini2 `agents/look-panels` (after `whole.finished`), `agents/look-sketch`, `look-shots/{cube,pg7,pg7-in}`; `cubelab/{target,target-rel,surf}`; the backup branches. `bin/s3` on spark stays until design is done.
 
