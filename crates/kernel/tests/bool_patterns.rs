@@ -4218,6 +4218,29 @@ fn a_cones_hyperbola_takes_occts_approximated_section() {
     as_recorded("a9428017cd85aac6");
 }
 
+/// Three slabs of a Shell (c2-sm-tablet-stand outward 1 mm): one's flat end is stored as a B-spline, tilted across the
+/// others' round walls. noshape's Boolean takes the end as a plane and finds the ellipses; OCCT has only approximated
+/// curves there, and the fuse was declined ("an ellipse unlike OCCT's sections").
+#[test]
+fn an_ellipse_on_a_flat_spline_face_is_ours() {
+    let _ = k::set_working_scale(1000.0);
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/shell");
+    let read = |name: &str| k::read_brep(&dir.join(name)).expect("a slab");
+    let (object, tools) = (read("flat-spline-slab.brep"), [read("flat-spline-slab-hole.brep"), read("flat-spline-slab-foot.brep")]);
+    let run = |rust: bool| {
+        k::set_rust_boolean(Some(rust));
+        let r = k::boolean(k::BooleanOp::Fuse, std::slice::from_ref(&object), &tools, &k::BooleanOptions::default()).expect("the fuse");
+        let path = (k::last_boolean_path(), k::last_rust_decline());
+        k::set_rust_boolean(None);
+        (r, path)
+    };
+    let ((ours, path), (occt, _)) = (run(true), run(false));
+    assert_eq!(path.0, "rust", "{}", path.1);
+    assert!(ours.shape.is_valid());
+    let (vo, vc) = (ours.shape.volume().unwrap(), occt.shape.volume().unwrap());
+    assert!((vo - vc).abs() < 1e-5 * vc, "volume {vo} against OCCT's {vc}");
+}
+
 /// A box fused with a prism, a tilted cylinder through the prism's bottom and a wider slab whose bottom is coplanar
 /// with the prism's: the cylinder's ellipse on the prism's bottom lies on the slab's, its curve there projected
 /// (shfall's fuses declined "an ellipse on another face"). noshape's Boolean takes it, valid and as OCCT's.
