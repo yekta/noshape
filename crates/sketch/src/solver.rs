@@ -32,6 +32,9 @@ use std::collections::{HashMap, HashSet};
 const NONE: u32 = u32::MAX;
 /// Weight of dragged parameters in the minimum-norm metric.
 const DRAG_WEIGHT: f64 = 1e6;
+/// Which end of an arc stays when its centre is dragged: the one furthest this way from the centre, 21.1 degrees
+/// left of straight down (every recorded drag fits 20.84 to 21.35: live2 hm1227-arccentre2 to -arccentre7).
+const ARC_KEPT_TOWARDS: DVec2 = DVec2::new(-0.359997, -0.932954);
 /// Most steps of a least-change solve back toward its start (`SolveOptions::least_change`).
 const LEAST_CHANGE_STEPS: usize = 12;
 /// Live's zero length (FeatureScript's TOLERANCE.zeroLength): a least-squares minimum within it is solved
@@ -3187,7 +3190,7 @@ impl Sketch {
 
     /// A point drag as live places the curve it belongs to (live2 sketch-drags 11-17), as more handles: an arc's end
     /// keeps its radius and other end, the centre moving, until the chord passes the diameter (then a semicircle on
-    /// the chord); an arc's centre keeps the end, the start sliding onto the new circle; a LENGTH line's end
+    /// the chord); an arc's centre keeps one end (`ARC_KEPT_TOWARDS`), the other sliding onto the new circle; a LENGTH line's end
     /// translates the line. Only where nothing else holds the curve; `None`: the solver's own drag.
     fn lives_drag(&self, handles: &[(DragHandle, DVec2)]) -> Option<Vec<(DragHandle, DVec2)>> {
         if let [(DragHandle::Entity { id, grab }, t)] = handles {
@@ -3237,9 +3240,10 @@ impl Sketch {
                     if !loose(e.id, &[e.id, start, end], &none) {
                         continue;
                     }
-                    let (s0, q) = (self.point(start)?, self.point(end)?);
-                    let r = (q - t).length();
-                    return Some(vec![(DragHandle::Point(center), t), (DragHandle::Point(end), q), (DragHandle::Point(start), t + (s0 - t).normalize_or(DVec2::X) * r)]);
+                    // The end furthest down and a little left of the centre stays (live2 hm1227-arccentre to -arccentre5).
+                    let (c, s0, e0) = (self.point(center)?, self.point(start)?, self.point(end)?);
+                    let ((kept, q), (other, o)) = if (s0 - c).dot(ARC_KEPT_TOWARDS) > (e0 - c).dot(ARC_KEPT_TOWARDS) { ((start, s0), (end, e0)) } else { ((end, e0), (start, s0)) };
+                    return Some(vec![(DragHandle::Point(center), t), (DragHandle::Point(kept), q), (DragHandle::Point(other), t + (o - t).normalize_or(DVec2::X) * (q - t).length())]);
                 }
                 Geometry::Line { start, end } if p == start || p == end => {
                     let other = if p == start { end } else { start };
