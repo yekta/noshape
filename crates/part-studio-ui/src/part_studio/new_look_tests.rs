@@ -244,7 +244,8 @@ fn a_menu_never_covers_the_button_that_opened_it(cx: &mut TestAppContext) {
         gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(button.center(), Modifiers::default());
         draw(cx, window);
         draw(cx, window);
-        let menu = cx.update(|cx| crate::os_menu::open_bounds(cx)).expect("the camera menu");
+        // Its bounds are taken inside its line.
+        let menu = cx.update(|cx| crate::os_menu::open_bounds(cx)).expect("the camera menu").dilate(px(noshape_ui::t().size.border));
         assert!(menu.top() >= px(0.) && menu.bottom() <= px(height), "whole in a window {height} high: {menu:?}");
         if beside {
             assert_eq!(menu.right().round(), (button.left() - gap).round(), "beside {button:?} in a window {height} high: {menu:?}");
