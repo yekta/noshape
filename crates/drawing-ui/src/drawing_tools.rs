@@ -65,6 +65,7 @@ impl DrawingEditor {
                 return;
             }
         }
+        self.finish_frame_dimension(cx);
         self.projection_parent_lit = false;
         self.projection_chains = false;
         self.tool_points.clear();
@@ -153,6 +154,20 @@ impl DrawingEditor {
         b.geometry.layers.iter().filter(|s| s.layer == SheetLayer::BorderFrame).flat_map(|s| s.lines.clone()).filter_map(|i| b.geometry.lines.get(i)).flat_map(|l| l.points.windows(2).map(|w| (w[0], w[1]))).find(|(a, b)| views::dist_to_segment(c, *a, *b) <= tol)
     }
 
+    /// The frame line's dimension drawn by the last click is made, unselected, where that click was; the tool has no
+    /// pick left (live hm1227-drw-dimframe-esc, -second, -empty).
+    fn finish_frame_dimension(&mut self, cx: &mut Context<Self>) -> bool {
+        let Some(a) = self.frame_dim.take() else { return false };
+        let Tool::Dimension { kind, picks } = &mut self.tool else { return false };
+        if !picks.iter().any(frame_pick) {
+            return false;
+        }
+        picks.clear();
+        let name = kind.name();
+        self.edit_sheet(name, cx, |s| s.annotations.push(a));
+        true
+    }
+
     /// Dimension, ordinate, datum and surface finish tools: a right-click on empty sheet keeps them (live drw-dims-1123).
     fn dimension_type_tool(&self) -> bool {
         match self.tool {
@@ -218,6 +233,14 @@ impl DrawingEditor {
         if self.aligned_dlg.as_ref().is_some_and(|d| d.edit.is_some()) {
             self.aligned_dlg = None;
             self.selection.clear();
+            self.set_preview(None, cx);
+            self.redraw(cx);
+            return;
+        }
+        // The frame line's dimension drawn: Esc makes it and ends the tool.
+        if self.finish_frame_dimension(cx) {
+            self.tool = Tool::Select;
+            self.status = None;
             self.set_preview(None, cx);
             self.redraw(cx);
             return;
@@ -719,7 +742,7 @@ impl DrawingEditor {
     /// The annotation the active dimension tool would create at the cursor.
     pub fn pending_annotation(&self) -> Option<Annotation> {
         if matches!(&self.tool, Tool::Dimension { picks, .. } if picks.iter().any(frame_pick)) {
-            return None;
+            return self.frame_dim.clone();
         }
         self.pk().pending_annotation(&self.tool_values())
     }
@@ -1208,6 +1231,7 @@ impl DrawingEditor {
             self.update_preview(cx);
             return;
         }
+        self.finish_frame_dimension(cx);
         let tool = self.tool.clone();
         match tool {
             Tool::Select => {}
@@ -1381,11 +1405,13 @@ impl DrawingEditor {
                 self.tool = Tool::Dimension { kind: DimTool::Linear, picks: vec![] };
                 self.sketch_dim_click(c, window, cx);
             }
-            // The sheet frame's line: a first pick that reads nothing and holds the tool: no later click adds or places
-            // (live drw431-dim-frame-edge-reads, -reads2 12-15: the edge after it reads nothing, no dimension; 12-06's
-            // 7.740 in doesn't repeat); with a pick made, a click on it does nothing (drw431-dim-edge-frame).
-            Tool::Dimension { kind: DimTool::Linear, picks } if picks.iter().any(frame_pick) => {
-                self.tool = Tool::Dimension { kind: DimTool::Linear, picks };
+            // The sheet frame's line: a first pick no other joins (live drw431-dim-frame-edge); a click on empty paper
+            // draws its dimension, which the next click or Esc makes (live hm1227-drw-dimframe-*). With a pick made, a
+            // click on it does nothing (drw431-dim-edge-frame).
+            Tool::Dimension { kind: DimTool::Linear, ref picks } if picks.iter().any(frame_pick) => {
+                if self.frame_line_at(c).is_none() && !self.pk().smart_takes(c) {
+                    self.frame_dim = self.pk().pending_annotation(&self.tool_values());
+                }
             }
             Tool::Dimension { kind: DimTool::Linear, mut picks } if self.frame_line_at(c).is_some() => {
                 if picks.is_empty()

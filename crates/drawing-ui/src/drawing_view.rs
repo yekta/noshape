@@ -565,6 +565,8 @@ pub struct DrawingEditor {
     pub woken_plus: Vec<[f64; 2]>,
     /// Dimension tool: where the picked circle was clicked (sheet mm; its hourglass mark).
     pub dim_circle_spot: Option<[f64; 2]>,
+    /// The sheet frame line's dimension, drawn by a click on empty paper and not made yet.
+    pub frame_dim: Option<Annotation>,
     /// 2 point linear: the points of the dimension just placed, their discs kept until the next pick or the tool ends
     /// (live drw-dimension-point-to-point-vertical s4).
     pub dim_kept_points: Vec<PickedPoint>,
@@ -905,6 +907,7 @@ impl DrawingEditor {
             custom_tables: Default::default(),
             woken_plus: Vec::new(),
             dim_circle_spot: None,
+            frame_dim: None,
             dim_kept_points: Vec::new(),
             woken_points: Vec::new(),
             datum_on: None,

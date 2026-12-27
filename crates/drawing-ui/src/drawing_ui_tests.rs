@@ -831,11 +831,11 @@ fn click_sheet(cx: &mut TestAppContext, window: AnyWindowHandle, editor: &Entity
     draw(cx, window);
 }
 
-/// Live drw431-dim-frame-edge-reads, -reads2 (12-15), -edge-frame: with the Dimension tool the sheet frame's line is a
-/// first pick that reads nothing and makes no dimension, whatever is clicked after it (12-06's 7.740 in doesn't
-/// repeat); once something is picked, a click on it neither adds nor places.
+/// Live drw431-dim-frame-edge, hm1227-drw-dimframe-esc, -second, -empty: with the Dimension tool the sheet frame's line
+/// is a first pick; a click on empty paper draws its dimension, listed nowhere; the next click makes it where the first
+/// one was and the tool stays on, Escape makes it and ends the tool. Nothing is selected.
 #[gpui::test]
-fn the_dimension_tool_makes_nothing_from_the_frame_line(cx: &mut TestAppContext) {
+fn the_frame_lines_dimension_is_made_by_the_click_after_it_is_drawn_or_by_escape(cx: &mut TestAppContext) {
     use noshape_model::drawing::SheetLayer;
     use noshape_scene::drawing_tools::{DimTool, Pick, Tool};
     SUGGESTED.set(true);
@@ -862,8 +862,25 @@ fn the_dimension_tool_makes_nothing_from_the_frame_line(cx: &mut TestAppContext)
     click_sheet(cx, window, &editor, [mid[0], mid[1] + 5.0]);
     assert_eq!(state(cx), (1, 0, json!([])), "a second click on it neither adds nor places");
     assert!(cx.update(|cx| editor.read(cx).pending_annotation().is_none()), "no dimension follows the pointer");
-    click_sheet(cx, window, &editor, [mid[0] + 25.0, mid[1]]);
-    assert_eq!(state(cx), (1, 0, json!([])), "nothing placed: {}", cx.update(|cx| editor.read(cx).ui_drawing_state(cx)["annotations"].clone()));
+    let made = |cx: &mut TestAppContext| cx.update(|cx| editor.read(cx).current_sheet().annotations.iter().filter(|a| a.kind.is_dimension()).map(|a| a.position).collect::<Vec<_>>());
+    // (The upright dimension stands at its text's baseline, right of the pointer.)
+    let near = |p: [f64; 2], q: [f64; 2]| (0.0..2.5).contains(&(p[0] - q[0])) && (p[1] - q[1]).abs() < 0.5;
+    let first = [mid[0] + 25.0, mid[1] + 5.0];
+    click_sheet(cx, window, &editor, first);
+    assert_eq!(state(cx), (1, 0, json!([])), "drawn, listed nowhere");
+    let drawn = cx.update(|cx| editor.read(cx).pending_annotation()).expect("the frame line's dimension is drawn");
+    assert!(near(drawn.position, first), "{:?} for a click at {first:?}", drawn.position);
+    click_sheet(cx, window, &editor, [first[0], first[1] - 60.0]);
+    assert_eq!(state(cx), (0, 1, json!([])), "the next click makes it, the tool stays on");
+    assert!(matches!(made(cx).as_slice(), [p] if near(*p, first)), "where the first click was: {:?}", made(cx));
+
+    click_sheet(cx, window, &editor, mid);
+    let second = [first[0] + 5.0, first[1] - 40.0];
+    click_sheet(cx, window, &editor, second);
+    assert_eq!(state(cx), (1, 1, json!([])), "a second one drawn");
+    cx.update(|cx| editor.update(cx, |e, cx| e.cancel(cx)));
+    assert_eq!(state(cx), (99, 2, json!([])), "Escape makes it and ends the tool");
+    assert!(matches!(made(cx).as_slice(), [_, p] if near(*p, second)), "{:?}", made(cx));
 }
 
 /// Live2 drw-feel-q (a): a press on the empty sheet shows its box only past 7 px from the press: none at 7 px along
