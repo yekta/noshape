@@ -62,8 +62,9 @@ I own `crates/theme`, `crates/ui`, `crates/gallery`, the guard, app-core's widge
 | Feature Studio | Autocomplete list | fs-autocomplete-enum-members |
 | Feature Studio | Compare | fs-compare |
 
-No recorded scene yet, own ones to write: About's agent setup, Company settings, Numbering schemes, Customize toolbar's head and foot, Isolate's sliders,
-the thickness scale, Default tolerances, Notifications, Reference manager, History's filter, FeatureScript reference, Updates, drag-and-drop states.
+Own scenes for screens without a recorded one (`/root/design-scratch/own200`, on spark `~/tmp/design/own200`, not tried yet; `un-host.sh <folder> own`,
+last part of `design-cnrun`): Notifications, Company settings, Numbering schemes, Release management, Customize toolbar, Reference manager, Filter branches.
+Still without a scene: agent setup, Isolate's sliders, the thickness scale (`r-thick`), Default tolerances, FeatureScript reference, Updates, drag-and-drop.
 
 ## 12-27 15:10 
 Tip of design-next: `d610a1914c` (on `5a484e2efa`, `32ee47a19f`). Syntax and style guard green (SUM 207); NOT compiled, no unit test run, no picture seen.
