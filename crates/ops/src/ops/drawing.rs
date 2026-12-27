@@ -1086,11 +1086,29 @@ fn insert_view(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
 /// by name there). Only the orientation and scale apply (sketch views, named views and assembly states are this
 /// document's).
 fn insert_other_document_view(od: &mut OpenDoc, a: &Args) -> Result<OpOutput, OpError> {
-    let document = a.str("document")?;
-    let version = a.opt_str("version")?.ok_or_else(|| OpError::param("version", "the version of `document` to insert from (e.g. \"V1\")"))?;
     if let Some(k) = ["sketch", "named_view", "explode_position", "display_state", "flat"].into_iter().find(|k| a.get(k).is_some()) {
         return Err(OpError::param(k, "not with `document`: only this document's"));
     }
+    let new = other_document_source(a)?;
+    let o = a.opt_str("orientation")?.unwrap_or("front");
+    let orientation = ORIENTATIONS.iter().find(|x| x.0 == o).map(|x| x.1).ok_or_else(|| OpError::param("orientation", "unknown orientation"))?;
+    let mut opts = ViewOptions::default();
+    if let Some(s) = a.opt_f64("scale")? {
+        if s <= 0.0 {
+            return Err(OpError::param("scale", "must be greater than zero"));
+        }
+        opts.insert.scale = Some(s);
+    }
+    let key = SourceKey { version: new.pinned.as_ref().map(|p| p.id.clone()), ..SourceKey::studio(new.tab) };
+    opts.insert.pinned = new.pinned;
+    let tool = Tool::InsertView { source: new.tab, orientation, part: new.part };
+    place_view(od, a, tool, opts, &[key], "Insert view")
+}
+
+/// `document`, `version`, `source` and `part`: another document's Part Studio, part or assembly at that version.
+pub(super) fn other_document_source(a: &Args) -> Result<noshape_scene::drawing_tools::view_edit::NewSource, OpError> {
+    let document = a.str("document")?;
+    let version = a.opt_str("version")?.ok_or_else(|| OpError::param("version", "the version of `document` to insert from (e.g. \"V1\")"))?;
     let (path, v, snapshot) = crate::derived::named_version(document, version)?;
     let name = a.str("source")?;
     let tabs: Vec<&noshape_model::document::Tab> = snapshot.ordered_tabs().into_iter().filter(|t| matches!(t.content, TabContent::PartStudio(_) | TabContent::Assembly(_))).collect();
@@ -1104,20 +1122,9 @@ fn insert_other_document_view(od: &mut OpenDoc, a: &Args) -> Result<OpOutput, Op
             Some(refs::pick_part(&named, p).map_err(|e| e.with_param("part"))?)
         }
     };
-    let o = a.opt_str("orientation")?.unwrap_or("front");
-    let orientation = ORIENTATIONS.iter().find(|x| x.0 == o).map(|x| x.1).ok_or_else(|| OpError::param("orientation", "unknown orientation"))?;
-    let mut opts = ViewOptions::default();
-    if let Some(s) = a.opt_f64("scale")? {
-        if s <= 0.0 {
-            return Err(OpError::param("scale", "must be greater than zero"));
-        }
-        opts.insert.scale = Some(s);
-    }
     let doc_name = crate::derived::external_doc_info(&path).map(|i| i.name).unwrap_or_default();
-    let key = r.key();
-    opts.insert.pinned = Some(noshape_model::drawing::PinnedVersion { locked: false, id: key.clone(), name: format!("{doc_name} {}", v.label) });
-    let tool = Tool::InsertView { source: tab.id, orientation, part };
-    place_view(od, a, tool, opts, &[SourceKey { version: Some(key), ..SourceKey::studio(tab.id) }], "Insert view")
+    let pinned = noshape_model::drawing::PinnedVersion { locked: false, id: r.key(), name: format!("{doc_name} {}", v.label) };
+    Ok(noshape_scene::drawing_tools::view_edit::NewSource { tab: tab.id, part, pinned: Some(pinned), config: Default::default() })
 }
 
 /// The Insert view panel's options from the arguments.
