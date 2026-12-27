@@ -175,9 +175,12 @@ pub fn any_asks_other_ink(bodies: &[noshape_model::display::BodyDisplay]) -> boo
     new_look() && bodies.iter().any(|b| !b.hidden && asks_other_ink(part_color(b.color)))
 }
 
+/// Each of a sketch's colours with the same in the other ink.
+type InkPairs = std::sync::Arc<Vec<(u32, Color)>>;
+
 /// `c`, one of a sketch's colours, in the theme's other ink; any other colour stays.
 pub fn other_ink(c: Color) -> Color {
-    static INKS: std::sync::Mutex<Option<(usize, std::sync::Arc<Vec<(u32, Color)>>)>> = std::sync::Mutex::new(None);
+    static INKS: std::sync::Mutex<Option<(usize, InkPairs)>> = std::sync::Mutex::new(None);
     let look = view();
     let key = std::ptr::from_ref(look) as usize;
     let mut kept = INKS.lock().unwrap_or_else(|e| e.into_inner());
