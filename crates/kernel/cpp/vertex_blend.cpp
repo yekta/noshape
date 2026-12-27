@@ -430,11 +430,11 @@ bool rolled_of(const TopoDS_Face& F, const ShapeAncMap& e2f, double tol, Rolled&
   const gp_Vec d(cyl.axis.Direction()), am(cyl.axis.Location(), ea.p), bm(cyl.axis.Location(), eb.p);
   const gp_Vec ra = am - d * am.Dot(d), rb = bm - d * bm.Dot(d);
   k.rc = ra.Dot(ea.n) > 0 ? cyl.radius : -cyl.radius;
-  const double near = 1e-3, size = cyl.radius; // the rounds' fitted normals
+  const double slack = 1e-3, size = cyl.radius; // the rounds' fitted normals
   if (std::getenv("NOSHAPE_VB_DEBUG"))
     std::fprintf(stderr, "rolled corner: rc %.6g, normals off %.3g %.3g, at the point %.3g, apart %.3g, tol %.3g\n", k.rc, (ra / k.rc - ea.n).Magnitude(),
                  (rb / k.rc - eb.n).Magnitude(), (ta.n - tb.n).Magnitude(), ta.p.Distance(tb.p), tol);
-  if ((ra / k.rc - ea.n).Magnitude() > near || (rb / k.rc - eb.n).Magnitude() > near || (ta.n - tb.n).Magnitude() > near ||
+  if ((ra / k.rc - ea.n).Magnitude() > slack || (rb / k.rc - eb.n).Magnitude() > slack || (ta.n - tb.n).Magnitude() > slack ||
       ta.p.Distance(tb.p) > tol * 10)
     return false;
   const gp_Pnt c0 = cyl.axis.Location().Translated(d * (0.5 * (am.Dot(d) + bm.Dot(d)))), c1 = ta.p.Translated(ta.n * -k.rc);
@@ -442,7 +442,7 @@ bool rolled_of(const TopoDS_Face& F, const ShapeAncMap& e2f, double tol, Rolled&
   k.y = ta.n * up.Dot(ta.n);
   k.x = k.y - up;
   k.q = c1.Translated(k.y * -1);
-  if (k.y.Magnitude() < near * size || k.x.Magnitude() < near * size)
+  if (k.y.Magnitude() < slack * size || k.x.Magnitude() < slack * size)
     return false;
   k.seeds.assign(1, {a0.X(), a0.Y(), b0.X(), b0.Y()});
   bool ok = k.solve(0, k.seeds[0]);
@@ -671,7 +671,7 @@ TopoDS_Shape closed_corner(const TopoDS_Shape& s, occ::handle<BRepTools_History>
   {
     TopoDS_Face               f;
     TopoDS_Edge               e, rim;
-    TopoDS_Vertex             start, end, far;
+    TopoDS_Vertex             start, end, past;
     occ::handle<Geom_Surface> surf;
     gp_Lin2d                  line;
     double                    t = 0, t_far = 0;
@@ -727,14 +727,14 @@ TopoDS_Shape closed_corner(const TopoDS_Shape& s, occ::handle<BRepTools_History>
       if (pc.IsNull())
         continue;
       const bool first = TopExp::FirstVertex(r.rim).IsSame(r.end);
-      r.far            = first ? TopExp::LastVertex(r.rim) : TopExp::FirstVertex(r.rim);
+      r.past            = first ? TopExp::LastVertex(r.rim) : TopExp::FirstVertex(r.rim);
       r.line           = pc->Lin2d();
       r.t              = first ? f : l;
       r.t_far          = first ? l : f;
       r.uv0            = BRep_Tool::Parameters(r.start, r.f);
       two.push_back(r);
     }
-    if (two.size() != 2 || two[0].f.IsSame(two[1].f) || two[0].far.IsSame(two[1].far))
+    if (two.size() != 2 || two[0].f.IsSame(two[1].f) || two[0].past.IsSame(two[1].past))
       continue;
     // Where the two rims meet, each carried on along its own line.
     auto meet = [&]() {
@@ -841,7 +841,7 @@ TopoDS_Shape closed_corner(const TopoDS_Shape& s, occ::handle<BRepTools_History>
       if (std::abs(r.t - r.t_far) < 1e-9 || (r.t - r.t_far) * (was[i].t - r.t_far) < 0)
         ok = false;
       else
-        rs->Replace(r.rim, r.t < r.t_far ? drawn(r, rl, r.t, r.t_far, T, r.far) : drawn(r, rl, r.t_far, r.t, r.far, T));
+        rs->Replace(r.rim, r.t < r.t_far ? drawn(r, rl, r.t, r.t_far, T, r.past) : drawn(r, rl, r.t_far, r.t, r.past, T));
       const TopoDS_Edge               e     = TopoDS::Edge(r.e.Oriented(TopAbs_FORWARD));
       const bool                      first = TopExp::FirstVertex(e).IsSame(r.end);
       const gp_Pnt2d                  p = first ? uv : r.uv0, q = first ? r.uv0 : uv;
