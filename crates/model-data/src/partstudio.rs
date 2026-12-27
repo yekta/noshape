@@ -92,6 +92,8 @@ impl ConnectorOrigin {
             (I::Origin, _) => "PART_ORIGIN",
         };
         match align {
+            // (A curved side's edge running its own way: the side is the entity.)
+            Some(Reference::Implicit { on: side, .. }) => Self { entity: (**side).clone(), inference: kind, secondary: Some((**on).clone()) },
             Some(a) => Self { entity: a.clone(), inference: kind, secondary: Some((**on).clone()) },
             None => Self { entity: (**on).clone(), inference: kind, secondary: None },
         }

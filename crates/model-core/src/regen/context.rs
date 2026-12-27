@@ -937,6 +937,10 @@ pub struct Context {
     /// ev1212-bool-union-then-chamfer-undo-redo s136).
     #[serde(default)]
     pub edge_owners: Vec<(Reference, FeatureId)>,
+    /// The edges Fillets and Chamfers rounded, in the order they were picked: a side's edges start by its last rounded
+    /// one (live hm1227-asm-mc-spline-sides).
+    #[serde(default)]
+    pub rounded_edges: Vec<(FeatureId, Name)>,
     pub points: Vec<PointEntity>,
     pub variables: BTreeMap<String, Quantity>,
     /// Query variables by name (Query variable feature), as persistent references.
@@ -1150,6 +1154,7 @@ impl Context {
             connectors,
             connector_owners,
             edge_owners,
+            rounded_edges,
             points,
             variables,
             query_variables,
@@ -1201,6 +1206,7 @@ impl Context {
             && *connectors == o.connectors
             && *connector_owners == o.connector_owners
             && *edge_owners == o.edge_owners
+            && *rounded_edges == o.rounded_edges
             && *points == o.points
             && *variables == o.variables
             && *query_variables == o.query_variables

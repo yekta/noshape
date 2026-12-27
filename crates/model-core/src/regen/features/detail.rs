@@ -1052,6 +1052,7 @@ struct FilletDid {
 
 pub fn fillet(ev: &mut EvalCtx) -> FResult<()> {
     ev.flush_aliases();
+    let picked = picked_edges(ev);
     let before = ev.ctx.clone();
     let once = |ev: &mut EvalCtx, how: FilletTry| {
         let mut did = FilletDid::default();
@@ -1108,7 +1109,16 @@ pub fn fillet(ev: &mut EvalCtx) -> FResult<()> {
             e.faulty = vec!["entities"];
         }
     }
+    if r.is_ok() {
+        ev.ctx.rounded_edges.extend(picked);
+    }
     r
+}
+
+/// The edges to round in pick order ([`crate::regen::context::Context::rounded_edges`]).
+fn picked_edges(ev: &EvalCtx) -> Vec<(crate::reference::FeatureId, Name)> {
+    let of = |r| ev.resolve_edges(std::slice::from_ref(r)).into_iter().filter_map(|(bi, ei)| Some((ev.feature, ev.ctx.bodies.get(bi)?.edges.get(ei)?.clone())));
+    ev.query("entities").iter().flat_map(of).collect()
 }
 
 /// The picks a failed blend blames at regeneration: a lone pick (live errors-1123 too big: its entry red), none of
@@ -2193,6 +2203,7 @@ fn variable_fillet(ev: &mut EvalCtx, radius: f64) -> FResult<bool> {
 }
 
 pub fn chamfer(ev: &mut EvalCtx) -> FResult<()> {
+    let picked = picked_edges(ev);
     let res = in_onshape_words(chamfer_in(ev), "Failed to chamfer selections.");
     // Live errors-1123 too-big: its edges drawn red.
     if res.as_ref().is_err_and(|e| e.message == "Failed to chamfer selections.") {
@@ -2200,6 +2211,9 @@ pub fn chamfer(ev: &mut EvalCtx) -> FResult<()> {
     }
     if res.as_ref().is_err_and(|e| e.message == "Distance of chamfer on face too large.") {
         ev.error_refs = too_wide_for_own_face(ev);
+    }
+    if res.is_ok() {
+        ev.ctx.rounded_edges.extend(picked);
     }
     res
 }
