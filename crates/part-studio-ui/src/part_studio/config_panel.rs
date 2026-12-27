@@ -2973,10 +2973,12 @@ impl PartStudioView {
                         crate::os_menu::open(e.position(), menu, window, cx);
                     }),
             );
+        // Its right edge is the filter box's under it.
+        let end = px(if noshape_ui::floating() { noshape_ui::t().row.side } else { 5. });
         let title = h_flex()
             .flex_none()
             .pl(noshape_ui::room(5.))
-            .pr(noshape_ui::nudge(5.))
+            .pr(end)
             .pt(noshape_ui::nudge(6.))
             .pb(px(noshape_ui::row_gap(0.)))
             .h(px(cfg_box_title_h()))
@@ -2987,7 +2989,7 @@ impl PartStudioView {
         // edge, Chrome's scrollbar there once they overflow (rows x 42..220, the panel at x 40..245).
         let overflow = self.ui.cfg_box_overflow.get();
         let bar_w = gpui_kit::component::menu::NATIVE_SCROLLBAR_WIDTH;
-        let mut col = v_flex().pl(noshape_ui::nudge(2.)).pr(noshape_ui::nudge(5.) + px(if overflow { bar_w } else { 0. }));
+        let mut col = v_flex().pl(noshape_ui::nudge(2.)).pr(end + px(if overflow { bar_w } else { 0. }));
         // Visibility conditions: hidden inputs and options don't show.
         let (shown, effective) = cfg.visibility(&self.config_values);
         for (input, vis) in cfg.inputs.iter().zip(&shown) {
