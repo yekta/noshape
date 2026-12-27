@@ -1,0 +1,605 @@
+{
+ "name": "hm1227-menubehind2--t2",
+ "about": "psui 12-27 04:01: with the feature row menu open: middle drag, right-click elsewhere, wheel in the view; then the view cube menu and the part's menu open, what lights",
+ "source": "live2 (lead 12-23 14:4x): natural sketch sessions, synthetic",
+ "area": "menu",
+ "start": "block-fillet",
+ "steps": [
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c433/js/toolcarets.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1500,
+     820
+    ]
+   },
+   "ms": 800
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "feature": "Extrude 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1500,
+     300
+    ]
+   },
+   "ms": 800
+  },
+  {
+   "do": "shot",
+   "name": "w0"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c433/js/lit.js"
+  },
+  {
+   "do": "wheel",
+   "on": {
+    "px": [
+     1500,
+     300
+    ]
+   },
+   "dy": 120,
+   "times": 1,
+   "after_ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "w1"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c433/js/lit.js"
+  },
+  {
+   "do": "wheel",
+   "on": {
+    "px": [
+     1500,
+     300
+    ]
+   },
+   "dy": -120,
+   "times": 1,
+   "after_ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "w2"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c433/js/lit.js"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 350,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 350,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "w3"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c433/js/lit.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1500,
+     820
+    ]
+   },
+   "ms": 800
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "feature": "Extrude 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "drag",
+   "from": {
+    "px": [
+     1400,
+     300
+    ]
+   },
+   "to": {
+    "px": [
+     1460,
+     300
+    ]
+   },
+   "button": "middle",
+   "moves": 8
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "mid"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c433/js/lit.js"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 350,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 350,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "shift+7"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1300,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "mid-end"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c433/js/lit.js"
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "feature": "Extrude 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "feature": "Fillet 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "r-row"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c433/js/lit.js"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 350,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 350,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "r-row-esc"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c433/js/lit.js"
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "feature": "Extrude 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "part": "Part 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "r-part"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c433/js/lit.js"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 350,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 350,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "r-part-esc"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c433/js/lit.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "px": [
+     1500,
+     820
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "clear1"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c433/js/lit.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Camera and render options"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "cam"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c433/js/lit.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "feature": "Fillet 1"
+   },
+   "ms": 800
+  },
+  {
+   "do": "shot",
+   "name": "cam-row"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c433/js/lit.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "part": "Part 1"
+   },
+   "ms": 800
+  },
+  {
+   "do": "shot",
+   "name": "cam-part"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c433/js/lit.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "tool": "Extrude"
+   },
+   "ms": 800
+  },
+  {
+   "do": "shot",
+   "name": "cam-tool"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c433/js/lit.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "part": "Part 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "cam-click"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c433/js/lit.js"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 350,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 350,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "px": [
+     1500,
+     820
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "clear2"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c433/js/lit.js"
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "part": "Part 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "pm"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c433/js/lit.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "feature": "Fillet 1"
+   },
+   "ms": 800
+  },
+  {
+   "do": "shot",
+   "name": "pm-row"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c433/js/lit.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     40,
+     15,
+     4
+    ]
+   },
+   "ms": 800
+  },
+  {
+   "do": "shot",
+   "name": "pm-face"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c433/js/lit.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "tool": "Extrude"
+   },
+   "ms": 800
+  },
+  {
+   "do": "shot",
+   "name": "pm-tool"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c433/js/lit.js"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 350,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 350,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "px": [
+     1500,
+     820
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "end"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c433/js/lit.js"
+  }
+ ]
+}
