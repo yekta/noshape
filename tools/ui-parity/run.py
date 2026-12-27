@@ -1964,8 +1964,8 @@ def hole_table_unread(a, b):
 
 
 def frame_late_steps(steps):
-    """The view a click or right-click is on, until a step moves the pointer, or one held in a drag until its release
-    (view_frame_late), by step name."""
+    """The view a click or right-click is on, until a step moves the pointer, or "*" for those held in a drag until its
+    release (view_frame_late), by step name."""
     late, clicked = {}, None
     for s in steps:
         do = s.get("do") if isinstance(s.get("do"), dict) else {}
@@ -1974,8 +1974,8 @@ def frame_late_steps(steps):
             clicked = on.get("view") if isinstance(on.get("view"), str) else None
         elif do.get("do") == "drag" and do.get("hold"):
             held = do.get("from") if isinstance(do.get("from"), dict) else {}
-            point = held.get("view_point") if isinstance(held.get("view_point"), dict) else {}
-            clicked = next((v for v in (held.get("view"), point.get("view")) if isinstance(v, str)), None)
+            of = [held.get("view")] + [held[k].get("view") for k in ("view_point", "view_edge") if isinstance(held.get(k), dict)]
+            clicked = "*" if any(isinstance(v, str) for v in of) else None
         elif do.get("do") not in ("wait", "key", "type", "shot"):
             clicked = None
         if clicked:
@@ -1987,14 +1987,16 @@ def view_frame_late(a, b, clicked):
     """A view clicked this step, or by an earlier one with no pointer move since (`clicked`): live draws its dark frame
     only after the click's read, by its next pointer move (live2 11-15: 0.25-0.4 s; drw-toolbar-tips-view-showhide: a
     right-clicked view still EDGE after a 1 s wait, VIEW once the menu's row is hovered), so its recorder says EDGE
-    for that view where ours says VIEW (drw-views-shift-select-properties, drw-view-replicate-annotations). A view held
-    in a drag reads EDGE too, until the release (hm1224-drw-sectiondrag s94, hm1225-drw-detail3 s113, both takes)."""
+    for that view where ours says VIEW (drw-views-shift-select-properties, drw-view-replicate-annotations). Every view
+    held in a drag ("*") reads EDGE too, until the release (hm1224-drw-sectiondrag s94, hm1225-drw-detail3 s113,
+    hm1224-drw-viewdrag s59 and -viewdrag2 s35 with two selected; both takes each)."""
     if not isinstance(clicked, str):
         return
-    edge, view = {"kind": "EDGE", "owner": clicked}, {"kind": "VIEW", "owner": clicked}
     la, lb = ((a or {}).get("drawing") or {}), ((b or {}).get("drawing") or {})
-    if edge in (la.get("selection") or []) and isinstance(lb.get("selection"), list):
-        lb["selection"] = sorted((edge if x == view else x for x in lb["selection"]), key=lambda x: (str(x.get("kind")), str(x.get("owner"))) if isinstance(x, dict) else ("", ""))
+    edges = [x for x in la.get("selection") or [] if isinstance(x, dict) and x == {"kind": "EDGE", "owner": x.get("owner")} and clicked in ("*", x["owner"])]
+    if edges and isinstance(lb.get("selection"), list):
+        as_live = lambda x: next((e for e in edges if x == {"kind": "VIEW", "owner": e["owner"]}), x)
+        lb["selection"] = sorted(map(as_live, lb["selection"]), key=lambda x: (str(x.get("kind")), str(x.get("owner"))) if isinstance(x, dict) else ("", ""))
 
 
 def sheets_ref_hover_after_menu(a, b, resting):

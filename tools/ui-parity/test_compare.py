@@ -391,13 +391,19 @@ for other in (_ours(text="V1 \u21e8 V1"), _ours(on=True), _ours(name="15 Series"
     assert run.compare(_live(), other)[2] is not None
 # A tab dragged to another's left edge drops where live's recorder released it: on its middle from `dragPx` on.
 # A view held in a drag reads EDGE in live until its release (hm1224-drw-sectiondrag s94-97, -sectline2 s30-33).
-for _from in ({"view": "Front"}, {"view_point": {"view": "Front", "at": [12, 7, 10]}}):
+for _from in ({"view": "Front"}, {"view_point": {"view": "Front", "at": [12, 7, 10]}}, {"view_edge": {"view": "Front", "at": [20, 0, 10]}}):
     _held = [{"do": "hover"}, {"do": "drag", "from": _from, "hold": True}, {"do": "wait"}, {"do": "shot"}, {"do": "release"}, {"do": "shot"}]
     _late = run.frame_late_steps([{"step": i, "do": d} for i, d in enumerate(_held)])
-    assert _late == {"step 1": "Front", "step 2": "Front", "step 3": "Front"}, _late
+    assert _late == {"step 1": "*", "step 2": "*", "step 3": "*"}, _late
 _ours = {"drawing": {"selection": [{"kind": "VIEW", "owner": "Front"}]}}
 run.view_frame_late({"drawing": {"selection": [{"kind": "EDGE", "owner": "Front"}]}}, _ours, "Front")
 assert _ours["drawing"]["selection"] == [{"kind": "EDGE", "owner": "Front"}], _ours
+# All of them where several are held (hm1224-drw-viewdrag s59), and none of the others where one was only clicked.
+_two = lambda kind: {"drawing": {"selection": [{"kind": kind, "owner": "Front"}, {"kind": kind, "owner": "Isometric"}]}}
+for _which, _same in (("*", True), ("Front", False)):
+    _ours = _two("VIEW")
+    run.view_frame_late(_two("EDGE"), _ours, _which)
+    assert (_ours == _two("EDGE")) == _same, _ours
 assert not run.frame_late_steps([{"step": 0, "do": {"do": "drag", "from": {"view": "Front"}}}])
 
 _drag = [{"do": "drag", "from": {"doc_tab": "B"}, "to": {"doc_tab": "A", "edge": "left"}}]
