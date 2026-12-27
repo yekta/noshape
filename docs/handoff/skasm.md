@@ -1,53 +1,36 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-27 00:44 UTC. Read docs/DECISIONS.md first; history (all states until 12-26 16:44) is in docs/handoff/archive/skasm.md.
+Updated 2026-12-27 01:03 UTC. Read docs/DECISIONS.md first; history (all states until 12-26 16:44) is in docs/handoff/archive/skasm.md.
 
 ## Now
 
-- **FIRST, before everything except landing b13 (lead, 12-27, from the user's own bug report):** docs/TICKETS.md, newest section "lead 12-27"; cases in /root/keep/lead/goggles-1227/*.fs, run.py there
-  shows how to run them.
-  - **FS-SPLIT-PIECE-FINDS-SIBLINGS (P0):** after opSplitPart, a transient query of the piece that kept the body's id also finds its siblings, so opDeleteBodies deletes both and the feature says Ok. The
-    lead reproduced it on main 08339532e2. The rule is `split_from` in crates/custom/src/custom/host/query.rs `from_ref`, added in 6941806b70 for cf-part-draft, which has to keep building as live. The
-    lead's reading, not proven: a reference taken before the split finds all pieces, one evaluated after it only its own.
-  - FS-SPLIT-ATTRIBUTE-ONE-PIECE (P1) and FS-SPLIT-NO-CHANGE-SILENT (P2, a split that cuts nothing) come with it.
-  - **Live's answers, FIRST reading (live2 00:42, relay live2-c153-0750.md from line 5222; the second reading follows, land after it):**
-    - After the split: 2 pieces, hit 1, each transient query finds 1 piece, rest 1 and 1, all[0]==all[1] false; deleting one leaves 1. qCreatedBy(block) finds both.
-    - **A transient query taken BEFORE the split finds nothing afterwards** (body, split side face, split edge): both pieces get new transient ids. So the lead's reading (one from before finds all) is wrong
-      for transient queries. What a PICKED part (definition.part, cf-part-draft's case) finds after a split, and whether untouched faces and bodies keep their transient id, is still coming.
-    - Attribute: on BOTH pieces, by name and legacy unnamed; also on both halves of a split face and of a split edge; the same after a Boolean that cuts the body in two.
-    - A split that misses: 1 piece, nothing thrown, getFeatureStatus(id+"s") is INFO SPLIT_NO_CHANGE, the feature itself OK. A sheet that crosses only part: opSplitPart THROWS SPLIT_FAILED (also with
-      useTrimmed) and the body stays whole.
-    - Nothing of the three is written yet.
-  - live2 is capturing live for all three and sends me the answers. Write the P0's test and code meanwhile, in its own branch from main, but **land none of the three before its live answer is in**.
-  - Worktrees: three are in use (skasm-next, skasm-perp, skasm-handoff), so commit first and make the branch in skasm-perp or skasm-next only while no waiting ticket still copies from it: skasm-cw takes
-    skasm-perp's tree when skasm-cv ends, skasm-j6 has copied skasm-next already.
-- Order (lead, 12-27 00:16): read pwx's results on vibe2, land b13 as soon as its check on ymini2 is clean, then skasm-perp, then skasm-pcb. On ymini tickets of at most 40 minutes. The text question waits
-  for live2's sharper take ("H", "HHHH").
-- **b13 = agent/skasm-b13 (worktree skasm-next), nineteen commits, head 0bc175a73e.** Its check is unit **skasm-j6** (ymini2, j5.txt; ticket 37869, first in the queue at 00:28): sketch, scene, render's
-  labels, the UI tests it touches, clippy; a part is skipped (SKIPPED) after 40 minutes.
-- **agent/skasm-perp (worktree skasm-perp, on b13), five commits, head 295c67c976.** The rim test was red once more (its screen map was still the tilted view's): it sets a square map itself now, not run yet.
-- **agent/skasm-pcb (the same worktree, checked out there now, on perp), five commits, head 15292b9f96: `git checkout agent/skasm-perp` before landing perp.**
-  1. Finish flex PCB model unfolds the part: **its test is RED** with "Unfold all": the part comes out folded (box to 40.2, 25.2; 626.73 mm3 for 624.85). Either `finish_pcb` falls back to std's pcbEnd
-     (part or hold face not found) or pcbEnd builds the part again after our Unfold in the same feature. vibe2's copy has PCBDBG prints in std_route.rs (not in the worktree): pwx's model run shows them in
-     ~/tmp/skasm/pwx/model.log. After that copy the worktree's std_route.rs back over it and `touch -c`.
-  2. The translator's half of a split circle (74d3d6's Extrude 9). 3. Parallel turns the free one of two lines (hm1226-tie-paron). Both green so far.
-  4. Chamfers saved before V2211 (live2 00:11, 39 cells, drawn both ways): `left_face` in detail.rs, `asVersion` kept on the Chamfer; test
-     `a_chamfer_made_before_v2211_measures_distance_1_left_of_its_edge` (not run yet). Only for edges of an extrude that isn't a cut, on lines, circles and arcs; the others keep the older face. Core knows I
-     write it; the kernel needs nothing.
-     **Taken over from core with it (core's message, 12-27), all of `distance_one_faces` is mine now:**
-     - Written, not on main: commit 6134e8ada2 on origin/parked/core-swallow (take only this one; the rest is Move face work and conflicts with main): a face merged from two extrudes counts as the older
-       one's. `Bodies::merged_into` in context.rs, a changed sort key in `distance_one_faces`, test `distance_one_on_faces_merged_of_two_extrudes` in features_c.rs.
-     - Not written: the first PICKED edge decides the side for its whole connected chain, each separate chain for itself. The pick order is lost in `resolve_edges` (eval.rs, sorts) and in
-       `distance_one_faces` (starts its chains by face order). Live2 hm1226-chmerge-c, two equal takes (relay live2-c153-0750.md lines 4373 and 4427), 40 x 30 block, 3 and 1 mm, the top face: 1064 mm2 with
-       the back edge picked first, 816 with the x 0 edge first, 1092 with three edges and no x 0. T2 test `chamfer_distance_one_face_matches_onshape` covers the same function.
-     - Open: which version live2's drawings were saved in, and so how picked-first fits with the rule before V2211 (`left` sorts known edges first now).
-     - The case: INFENTO-PEDAL-FILLET, the pedal's Chamfer 3 (1dc32b, V1472): 24 faces, 66 edges, 87,057.04 mm3 in live; ours 25, 72, 87,303.83. **Tell core when the rule is on main**, the fillet after
-       it is core's and waits for it.
-  5. The translator takes the side of a spline that a packed region names (1dc32b's Extrude 10 took the middle region for the outer one); test `a_packed_region_named_by_a_spline_and_its_side` (not run yet).
-- **skasm-pwx has ended (vibe2, 00:43):** sketch, scene and parity:: green. The whole UI crate: two red, the rim test (its fix came later) and `a_splines_clicks_over_the_sketchs_own_face_all_count`
-  (sketch_label_feel_tests.rs:896, left None, right Some(3): load, or ours; look if it's red again). Model crate and clippy didn't build: the chamfer test lacked the DVec3 import, fixed.
-- **Unit skasm-pwy (vibe2, pwy.txt, logs ~/tmp/skasm/pwy, no watcher) runs the rest on pcb's head:** flex (with the PCBDBG prints, then the source put back) and the chamfer tests, parity:: and coverage::,
-  the two UI tests, the whole model crate, clippy; PWYDONE.
+- **FIRST (lead, 12-27, from the user's own bug report): the split bugs** (docs/TICKETS.md "lead 12-27"; cases in /root/keep/lead/goggles-1227/*.fs). Live's answers are in, read twice alike: behaviours.md, last
+  section, and the relay at 00:42 and 00:56. **agent/skasm-split (worktree skasm-next, on b13), three commits, head 9e24e8f44f, all written, none run yet:**
+  1. P0: a query evaluated after opSplitPart names one piece; one evaluated before finds nothing (KEEP_FRONT / KEEP_BACK and a Boolean that cuts in two as well); a picked part (`definition.part`, cf-part-draft)
+     and startTracking find every piece. `pick`, `split_body` in custom/host/mod.rs, `from_ref_with_pieces` in query.rs, `query_of_picks` for run.rs.
+  2. P1: both pieces carry the body's attributes (`copy_attributes` in ops.rs). 3. P2: a sheet ending inside the body throws SPLIT_FAILED; a miss was already the operation's INFO, as live.
+  - Tests in crates/model/tests/custom_features.rs: a_query_evaluated_after_a_split…, a_picked_part_finds…, both_pieces_of_a_split…, a_split_that_cuts_nothing….
+  - Unit **skasm-spl2** (vibe2, spl2.txt, logs ~/tmp/skasm/spl): these tests (FEWDONE), both crates whole (ALLDONE), clippy (CLIPPYDONE). Then unit **skasm-spm** (spm.txt; ~/keep/skasm/split): all 47 cf-* models
+    before (base) and after (new), SPMDONE; no model may get more DIFF with new, cf-part-draft above all. Leave skasm-next's tree alone until spm has printed BUILT. Clean: land.sh from skasm-next, after b13.
+  - Seen beside it, not done, tickets to write when it lands: qCreatedBy(split, BODY) finds a piece in ours, none in live; a face or edge a cut changed has a new transient id in live (the old query finds 0), ours
+    still finds it; opSplitPart with a planar FACE as tool must cut as its whole plane unless useTrimmed (std's own text; the core Split does it in `resolve_tool`, opSplitPart takes the trimmed face, and ignores
+    keepType for it).
+- **b13 = agent/skasm-b13, twenty commits, in its own short-lived worktree /root/projects/noshape-wt/skasm-b13:** checked on ymini2, all green but one new test, which was wrong itself (Enter alone doesn't leave the
+  Spline tool): fixed, not run alone (its ymini2 ticket was set aside; the land queue runs the whole UI crate). Unit **skasm-land13** (land13.txt) runs land.sh. **When it's on main: `git worktree remove` it, delete
+  ~/agents/skasm-b13 on vibe2, tick the tickets** (`python3 /root/tmp/skasm/ticks.py NOTE NAME…` in skasm-handoff): SKETCH-HOVER-PLANE-POINT-PLACE, SKETCH-LINE-END-PULLED-PLUMB,
+  SKETCH-OFFSET-DISTANCE-FROM-CLICK (open chain), SKETCH-PATTERN-SPACING-TWICE, PARITY-CIRCLE-SIDE, SKETCH-TILTED-VALUE-MISSED, SKETCH-OK-CLEARS-PICKED-EDGE, MEASURE-ARCS-MIN-MAX; update SPEED-ASM-OPEN.
+- Order (lead): b13, the split fixes, then skasm-perp, then skasm-pcb. On ymini tickets of at most 40 minutes.
+- **agent/skasm-perp, five commits on b13, head 295c67c976:** its rim test is green now. `git checkout agent/skasm-perp` in worktree skasm-perp before landing it.
+- **agent/skasm-pcb (checked out in worktree skasm-perp, on perp), head 1f43cee045;** two of its commits are `fixup!`: `git rebase -i --autosquash` before landing.
+  1. Finish flex PCB model unfolds the part: the cause was std's pcbEnd, which builds the part again after our Unfold. Now std finishes first and our Unfold follows on the model data the part had
+     (`finish_then_unfold` in std_route.rs); not run yet.
+  2. The translator's half of a split circle. 3. Parallel turns the free one of two lines. Both green.
+  4. Chamfers saved before V2211 measure Distance 1 left of the edge: green.
+  5. The translator takes a spline's side of a packed region: the test lacked the sketch's frame (`sketches`), added; not run yet. 1dc32b's Extrude 10 is the real case (skasm-cw).
+  6. **Chamfer, taken over from core:** core's 6134e8ada2 cherry-picked (a face merged of two extrudes counts as the older one's), and the edge picked first decides for its connected chain (`picked` in
+     `distance_one_faces`; opChamfer in scripts passes none). Before V2211 an edge whose left face is known still goes first, then the pick order. Live's 1064 / 816 / 1092 mm2 are in
+     `distance_one_on_faces_merged_of_two_extrudes`; not run yet. The case: INFENTO-PEDAL-FILLET, 1dc32b's Chamfer 3 (24 faces, 66 edges, 87,057.04 mm3 in live). **Tell core when it's on main.**
+  - Unit **skasm-pwz** (vibe2, pwz.txt, logs ~/tmp/skasm/pwz) runs it all: flex and chamfer, parity::, the spline tests, the whole model crate, clippy; PWZDONE.
 - **Takes:** skasm-tk (the build before the fixes) has ended (compare with cmp1.sh; read at 3,103 of 3,709): new against the baselines only hm1226-tie-perpadd, -perpfar, -perpthird, -paron and hm1223-polyscan s121 (all fixed since) and
   ev1212-bool-union s101 (the player's layout). Then unit **skasm-tk2** (tk2.txt) plays on the fixed build every take that didn't match and the 321 with Parallel, Perpendicular or Dimension on a circle
   and writes f3.res (`cv.py base f3`).
@@ -63,7 +46,8 @@ Updated 2026-12-27 00:44 UTC. Read docs/DECISIONS.md first; history (all states 
     Boolean 2 on (live's is 2.8 mm larger round, volume and faces equal): most likely live's loose box, not looked at.
 - App replays so far (green main): cp465-paste-*, cp465p-*, tr185-dim-line, sw148-chain, ex135-fixed-part and -rotation match; sw210-reverse-chain is fixed in skasm-perp; tr171-default-jsdrag-empty can't
   be replayed. By the rest close or work on ASM-MATE-DRAG-433, EXPLODE-TRIAD-DRAG, ASM-INSERT-TWO-CLICKS, DEPTH-0750, SKETCH-LINE-FROM-EDGE-VERTICAL.
-- live2 still to come: parpast t2, chadrag t2, "H" and "HHHH", a line's end and a corner. Relay /root/lead-scratch/relay/live2-c153-0750.md; REQUESTS.md is closed.
+- live2: a text ending on a lone point (relay 00:53, two takes): "H", narrower than the drawn box, moves the POINT to the text's end; "HHHH", wider, slides the TEXT. text-end4 is to show whether the width decides:
+  don't code the lone point before it. Still to come: parpast t2, chadrag t2. Relay /root/lead-scratch/relay/live2-c153-0750.md; REQUESTS.md is closed.
 
 ## The 93 of the 1,686 that differ, by cause (20:06; caus.py DIR NAMES in /root/tmp/skasm, d93.txt)
 
