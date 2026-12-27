@@ -2192,6 +2192,17 @@ def animation_value(state):
     return next((f for f in dialog.get("fields") or [] if isinstance(f, dict) and f.get("label") == "Current value" and str(f.get("text") or "").strip()), None)
 
 
+def insert_pending_unsaved(a, b):
+    """A part picked in Insert and not placed yet: live's list shows its row, its saved assembly (where the places are
+    read) gets it with ✓ (asm-insert-ok-pending s2-s4). The rows are compared; the place once live has one."""
+    for s in (a, b):
+        if not isinstance(s.get("dialog"), dict) or s["dialog"].get("title") != "Insert parts and assemblies" or not isinstance((s.get("assembly") or {}).get("instances"), list):
+            return
+    rows = {r.get("name") for r in (a.get("features") or {}).get("rows") or [] if isinstance(r, dict)}
+    saved = {i.get("name") for i in a["assembly"]["instances"]}
+    b["assembly"] = dict(b["assembly"], instances=[i for i in b["assembly"]["instances"] if i.get("name") in saved or i.get("name") not in rows])
+
+
 def same_animation_moment(a, b):
     """A mate being animated, or stopped, stands wherever the reading or the Stop caught it (live asm433-rev-animate-play:
     334.8, 93.6, 264, 187.2 deg at four readings): once both have played, ours takes live's value (the unit is compared)
@@ -3032,6 +3043,7 @@ def compare(live, ours, whole_document=True):
         if isinstance(a.get("dialog"), dict) and isinstance(b.get("dialog"), dict) and ("inserted" in a["dialog"]) != ("inserted" in b["dialog"]):
             a["dialog"].pop("inserted", None)
             b["dialog"].pop("inserted", None)
+        insert_pending_unsaved(a, b)
         # A drawing panel's `fields` (live2's recorder from 2026-11-14: each checkbox's and select's value): compared
         # once both sides read them.
         da, db = a.get("dialog"), b.get("dialog")
