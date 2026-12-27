@@ -287,7 +287,7 @@ fn a_bspline_face_is_meshed_within_the_deflection() {
     let e = vec![nurbs(0, 0, 1), nurbs(1, 1, 2), nurbs(2, 3, 2), nurbs(3, 0, 3)];
     let face = MeshFace { surface: MeshSurface::Nurbs { index: 0 }, loops: vec![vec![Use { edge: 0, reversed: false }, Use { edge: 1, reversed: false }, Use { edge: 2, reversed: true }, Use { edge: 3, reversed: true }]] };
     let defl = Deflection { linear: 1e-4, angular: 0.5 };
-    let out = mesh_body_with(&v, &e, std::slice::from_ref(&face), defl, MeshNurbs { curves: &curves, surfaces: &surfaces, face_pcurves: &[] });
+    let out = mesh_body_with(&v, &e, std::slice::from_ref(&face), defl, MeshNurbs { curves: &curves, surfaces: &surfaces, face_pcurves: &[], ..Default::default() });
     let m = out.faces[0].as_ref().expect("meshed");
     let boundary: usize = out.edges.iter().flatten().map(|n| n.points.len()).sum::<usize>() - 4;
     assert!(m.points.len() > boundary, "interior nodes: {} of {}", m.points.len(), boundary);
@@ -329,7 +329,7 @@ fn a_cylinder_piece_under_a_slanted_cut_is_meshed_as_a_grid() {
     };
     let defl = Deflection { linear: 1e-5, angular: 0.5 };
     let curves = [top];
-    let out = mesh_body_with(&v, &e, std::slice::from_ref(&face), defl, MeshNurbs { curves: &curves, surfaces: &[], face_pcurves: &[] });
+    let out = mesh_body_with(&v, &e, std::slice::from_ref(&face), defl, MeshNurbs { curves: &curves, surfaces: &[], face_pcurves: &[], ..Default::default() });
     let m = out.faces[0].as_ref().expect("meshed");
     for t in &m.triangles {
         let (a, b, c) = (m.points[t[0] as usize], m.points[t[1] as usize], m.points[t[2] as usize]);
@@ -374,7 +374,7 @@ fn a_whole_cylinder_under_a_slanted_cut_is_meshed_across_its_seam() {
     };
     let defl = Deflection { linear: 1e-5, angular: 0.5 };
     let curves = [top];
-    let out = mesh_body_with(&v, &e, std::slice::from_ref(&face), defl, MeshNurbs { curves: &curves, surfaces: &[], face_pcurves: &[] });
+    let out = mesh_body_with(&v, &e, std::slice::from_ref(&face), defl, MeshNurbs { curves: &curves, surfaces: &[], face_pcurves: &[], ..Default::default() });
     let m = out.faces[0].as_ref().expect("meshed");
     let mut area = 0.0;
     for t in &m.triangles {
@@ -433,7 +433,7 @@ fn a_revolved_dome_whose_loop_starts_at_its_pole_is_meshed() {
     };
     let defl = Deflection { linear: 1e-5, angular: 0.3 };
     let curves = [profile];
-    let out = mesh_body_with(&v, &e, std::slice::from_ref(&face), defl, MeshNurbs { curves: &curves, surfaces: &[], face_pcurves: &[] });
+    let out = mesh_body_with(&v, &e, std::slice::from_ref(&face), defl, MeshNurbs { curves: &curves, surfaces: &[], face_pcurves: &[], ..Default::default() });
     let m = out.faces[0].as_ref().expect("the dome meshed here");
     for t in &m.triangles {
         let c = (m.points[t[0] as usize] + m.points[t[1] as usize] + m.points[t[2] as usize]) / 3.0;
@@ -443,6 +443,47 @@ fn a_revolved_dome_whose_loop_starts_at_its_pole_is_meshed() {
         assert!(rho <= r + 1e-9 && (0.0..=h + 1e-9).contains(&z), "a triangle's centre {c:?} off the dome");
     }
     assert!(m.triangles.len() > 20, "{} triangles", m.triangles.len());
+}
+
+/// Domes from all but flat to a finger's end, their profile a quarter of an ellipse from the pole to the rim: each keeps
+/// its area at every quality, and none is cut finer than that takes.
+#[test]
+fn a_dome_keeps_its_area_at_every_quality() {
+    use crate::nurbs::NurbsCurve;
+    let mut wrong = Vec::new();
+    for (h, r) in [(0.002, 0.012), (0.006, 0.012), (0.012, 0.012), (0.02, 0.012), (0.03, 0.005)] {
+        let w = 0.5f64.sqrt();
+        let poles = vec![DVec3::new(0.0, 0.0, h), DVec3::new(r, 0.0, h), DVec3::new(r, 0.0, 0.0)];
+        let curves = [NurbsCurve { degree: 2, knots: vec![0.0, 0.0, 0.0, 1.0, 1.0, 1.0], poles, weights: vec![1.0, w, 1.0], spans: Default::default() }];
+        let steps = 20000;
+        let at = |i: usize| (0.25 * TAU * i as f64 / steps as f64).sin_cos();
+        let whole: f64 = (0..steps).map(|i| (at(i), at(i + 1))).map(|((s, c), (t, d))| 0.5 * TAU * r * (s + t) * (r * (t - s)).hypot(h * (c - d))).sum();
+        let v = vec![DVec3::new(0.0, 0.0, h), DVec3::new(r, 0.0, 0.0)];
+        let e = vec![
+            MeshEdge { curve: Some(Curve::Degenerate), v: [0, 0], t0: 0.0, t1: TAU },
+            MeshEdge { curve: Some(Curve::Nurbs { index: 0, t0: 0.0, t1: 1.0 }), v: [0, 1], t0: 0.0, t1: 1.0 },
+            MeshEdge { curve: Some(Curve::Circle { center: DVec3::ZERO, normal: DVec3::Z, xdir: DVec3::X, radius: r }), v: [1, 1], t0: 0.0, t1: TAU },
+        ];
+        let uses = [(0, false), (1, false), (2, false), (1, true)].map(|(edge, reversed)| Use { edge, reversed }).to_vec();
+        let face = MeshFace { surface: MeshSurface::Revolution { curve: 0, origin: DVec3::ZERO, axis: DVec3::Z }, loops: vec![uses] };
+        for (q, most) in [(6.0, 400), (3.0, 1000), (1.0, 6000), (0.24, 60000)] {
+            let defl = Deflection { linear: 2.0 * r * q, angular: TAU / 36.0 * q };
+            let out = mesh_body_with(&v, &e, std::slice::from_ref(&face), defl, MeshNurbs { curves: &curves, ..Default::default() });
+            let Some(m) = out.faces[0].as_ref() else {
+                wrong.push(format!("{h} x {r} at {q}: not meshed"));
+                continue;
+            };
+            let corners = |t: &[u32; 3]| t.map(|i| m.points[i as usize]);
+            if m.triangles.iter().map(corners).any(|[a, b, c]| a == b || b == c || c == a) {
+                wrong.push(format!("{h} x {r} at {q}: a triangle with two corners at the pole"));
+            }
+            let sum: f64 = m.triangles.iter().map(corners).map(|[a, b, c]| (b - a).cross(c - a).length() / 2.0).sum();
+            if (sum / whole - 1.0).abs() > 1.05 * area_off(defl) || m.triangles.len() > most {
+                wrong.push(format!("{h} x {r} at {q}: its area {:+.4} off, {:.4} allowed, {} triangles", sum / whole - 1.0, area_off(defl), m.triangles.len()));
+            }
+        }
+    }
+    assert!(wrong.is_empty(), "{wrong:#?}");
 }
 
 /// A revolved band with a hole at 200° round (hat8's Mac mini vent band: 107 holes): the hole's ring reads on from its
@@ -479,7 +520,7 @@ fn a_revolved_band_with_a_hole_past_half_a_turn_is_meshed() {
     };
     let defl = Deflection { linear: 1e-5, angular: 0.3 };
     let curves = [profile];
-    let out = mesh_body_with(&v, &e, std::slice::from_ref(&face), defl, MeshNurbs { curves: &curves, surfaces: &[], face_pcurves: &[] });
+    let out = mesh_body_with(&v, &e, std::slice::from_ref(&face), defl, MeshNurbs { curves: &curves, surfaces: &[], face_pcurves: &[], ..Default::default() });
     let m = out.faces[0].as_ref().expect("the band meshed here");
     // None of it inside the hole: no triangle's centre within the hexagon's angles and heights.
     for t in &m.triangles {
@@ -519,7 +560,7 @@ fn a_cone_ending_at_its_apex_is_meshed_without_rows_crowding_the_apex() {
             let mut meshed = 0;
             for l in loops {
                 let face = MeshFace { surface, loops: vec![l] };
-                let out = mesh_body_with(&v, &e, std::slice::from_ref(&face), defl, MeshNurbs { curves: &curves, surfaces: &[], face_pcurves: &[] });
+                let out = mesh_body_with(&v, &e, std::slice::from_ref(&face), defl, MeshNurbs { curves: &curves, surfaces: &[], face_pcurves: &[], ..Default::default() });
                 let Some(m) = out.faces[0].as_ref() else { continue };
                 meshed += 1;
                 let rim = out.edges[2].as_ref().unwrap().points.len();
@@ -527,5 +568,944 @@ fn a_cone_ending_at_its_apex_is_meshed_without_rows_crowding_the_apex() {
             }
             assert!(meshed > 0, "r {r}, {deg}°: the cone meshed here");
         }
+    }
+}
+
+#[test]
+fn a_face_with_a_slit_narrower_than_its_steps_sag_is_meshed_whole() {
+    use crate::nurbs::{NurbsCurve, NurbsSurface};
+    // A flat B-spline face, 100 x 50 mm, a curved slit 0.1 mm wide cut into its front side (a pair of goggles' plate, whose
+    // front went black: the slit's sides crossed between their nodes).
+    let mm = |x: f64, y: f64| DVec3::new(x, y, 0.0) * 1e-3;
+    let k = vec![0.0, 0.0, 1.0, 1.0];
+    let surfaces = [NurbsSurface { udegree: 1, vdegree: 1, uknots: k.clone(), vknots: k, nu: 2, nv: 2, poles: vec![mm(0.0, 0.0), mm(0.0, 50.0), mm(100.0, 0.0), mm(100.0, 50.0)], weights: Vec::new() }];
+    let curve = |poles: Vec<DVec3>| NurbsCurve { degree: 3, knots: vec![0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0, 1.0], poles, weights: Vec::new(), spans: Default::default() };
+    let curves = [curve(vec![mm(40.0, 0.0), mm(40.0, 25.0), mm(48.0, 30.0), mm(70.0, 30.0)]), curve(vec![mm(70.0, 29.9), mm(48.1, 29.9), mm(40.1, 24.9), mm(40.1, 0.0)])];
+    let v = vec![mm(0.0, 0.0), mm(40.0, 0.0), mm(70.0, 30.0), mm(70.0, 29.9), mm(40.1, 0.0), mm(100.0, 0.0), mm(100.0, 50.0), mm(0.0, 50.0)];
+    let line = |a: u32, b: u32| MeshEdge { curve: Some(Curve::Line), v: [a, b], t0: 0.0, t1: 1.0 };
+    let side = |index: u32, a: u32, b: u32| MeshEdge { curve: Some(Curve::Nurbs { index, t0: 0.0, t1: 1.0 }), v: [a, b], t0: 0.0, t1: 1.0 };
+    let e = vec![line(0, 1), side(0, 1, 2), line(2, 3), side(1, 3, 4), line(4, 5), line(5, 6), line(6, 7), line(7, 0)];
+    let uses = |r: bool| (0..8).map(|edge| Use { edge: if r { 7 - edge } else { edge }, reversed: r }).collect::<Vec<_>>();
+    // The plate's front, and a flat face on the same edges, meshed as a plane.
+    let faces = [MeshFace { surface: MeshSurface::Nurbs { index: 0 }, loops: vec![uses(false)] }, MeshFace { surface: MeshSurface::Plane { origin: DVec3::ZERO, normal: DVec3::Z, xdir: DVec3::X }, loops: vec![uses(true)] }];
+    for q in [6.0, 3.0, 1.0, 0.24] {
+        let defl = Deflection { linear: 0.1 * q, angular: TAU / 36.0 * q };
+        let out = mesh_body_with(&v, &e, &faces, defl, MeshNurbs { curves: &curves, surfaces: &surfaces, face_pcurves: &[], ..Default::default() });
+        // (The slit by its sides' nodes: 0.1 mm wide, their steps' sag on either side of it.)
+        let ring: Vec<DVec3> = [1usize, 3].iter().flat_map(|&i| out.edges[i].as_ref().unwrap().points.clone()).collect();
+        let slit = 0.5 * (0..ring.len()).map(|i| ring[i].cross(ring[(i + 1) % ring.len()]).z).sum::<f64>().abs();
+        for f in 0..2 {
+            let m = out.faces[f].as_ref().unwrap_or_else(|| panic!("face {f} meshed at {q}"));
+            assert!((area(m, DVec3::Z) - (0.005 - slit)).abs() < 1e-9, "face {f} at {q}: {} m² beside a slit of {slit}", area(m, DVec3::Z));
+        }
+    }
+}
+
+#[test]
+fn a_face_across_the_seam_of_a_closed_bspline_is_meshed() {
+    use crate::nurbs::NurbsSurface;
+    // A quarter of a round wall 20 mm in radius and 30 mm high, a rational B-spline closed at angle 0: the face runs from
+    // -45° to 45°, past the seam, without an edge on it (a pair of goggles' plate). A hole in it, all past the seam.
+    let (r, h, w) = (0.02, 0.03, 0.5f64.sqrt());
+    let ring = [(1.0, 0.0), (1.0, 1.0), (0.0, 1.0), (-1.0, 1.0), (-1.0, 0.0), (-1.0, -1.0), (0.0, -1.0), (1.0, -1.0), (1.0, 0.0)];
+    let surfaces = [NurbsSurface {
+        udegree: 2,
+        vdegree: 1,
+        uknots: vec![0.0, 0.0, 0.0, 1.0, 1.0, 2.0, 2.0, 3.0, 3.0, 4.0, 4.0, 4.0],
+        vknots: vec![0.0, 0.0, 1.0, 1.0],
+        nu: 9,
+        nv: 2,
+        poles: ring.iter().flat_map(|&(x, y)| [0.0, h].map(|z| DVec3::new(r * x, r * y, z))).collect(),
+        weights: (0..18).map(|k| if (k / 2) % 2 == 1 { w } else { 1.0 }).collect(),
+    }];
+    let at = |deg: f64, z: f64| DVec3::new(r * deg.to_radians().cos(), r * deg.to_radians().sin(), z);
+    let v = vec![at(-45.0, 0.0), at(45.0, 0.0), at(45.0, h), at(-45.0, h), at(10.0, 0.01), at(30.0, 0.01), at(30.0, 0.02), at(10.0, 0.02)];
+    let arc = |z: f64, from: f64, to: f64, a: u32, b: u32| {
+        let xdir = at(from, 0.0) / r;
+        MeshEdge { curve: Some(Curve::Circle { center: DVec3::Z * z, normal: DVec3::Z, xdir, radius: r }), v: [a, b], t0: 0.0, t1: (to - from).to_radians() }
+    };
+    let line = |a: u32, b: u32| MeshEdge { curve: Some(Curve::Line), v: [a, b], t0: 0.0, t1: 1.0 };
+    let e = vec![arc(0.0, -45.0, 45.0, 0, 1), line(1, 2), arc(h, -45.0, 45.0, 3, 2), line(3, 0), arc(0.01, 10.0, 30.0, 4, 5), line(5, 6), arc(0.02, 10.0, 30.0, 7, 6), line(7, 4)];
+    let l = |k: u32| vec![Use { edge: k, reversed: false }, Use { edge: k + 1, reversed: false }, Use { edge: k + 2, reversed: true }, Use { edge: k + 3, reversed: false }];
+    let face = MeshFace { surface: MeshSurface::Nurbs { index: 0 }, loops: vec![l(0), l(4)] };
+    let out = mesh_body_with(&v, &e, std::slice::from_ref(&face), Deflection { linear: 1.0, angular: 0.1 }, MeshNurbs { curves: &[], surfaces: &surfaces, face_pcurves: &[], ..Default::default() });
+    let m = out.faces[0].as_ref().expect("meshed");
+    let out_of = |p: DVec3| DVec3::new(p.x, p.y, 0.0).normalize();
+    let area: f64 = m.triangles.iter().map(|t| {
+        let [a, b, c] = t.map(|i| m.points[i as usize]);
+        (b - a).cross(c - a).dot(out_of(a + b + c)) / 2.0
+    }).sum();
+    let whole = r * (90f64.to_radians() * h - 20f64.to_radians() * 0.01);
+    assert!((area - whole).abs() < 0.005 * whole, "{area} m² of {whole}");
+    assert!(m.points.iter().zip(&m.normals).all(|(p, n)| n.dot(out_of(*p)) > 0.999), "its normals the wall's");
+}
+
+#[test]
+fn an_outline_that_touches_itself_at_a_node_is_triangulated() {
+    // A square with a sliver at its corner, outside it and into it (a goggles' bottom face: both ends of the sliver's sides
+    // at one vertex of the outline).
+    for (sliver, area, triangles) in [([(14.0, 12.0), (12.0, 14.0)], 106.0, 3), ([(8.0, 4.0), (4.0, 8.0)], 84.0, 5)] {
+        let pts: Vec<cdt::Pt> = [(0.0, 0.0), (10.0, 0.0), (10.0, 10.0), sliver[0], sliver[1], (10.0, 10.0), (0.0, 10.0)].map(|(x, y)| cdt::Pt { x, y }).to_vec();
+        let t = cdt::triangulate(&pts, &[(0..7).collect()]).expect("triangulated");
+        let sum: f64 = t.iter().map(|t| {
+            let [a, b, c] = t.map(|i| pts[i as usize]);
+            ((b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x)) / 2.0
+        }).sum();
+        assert_eq!((t.len(), sum), (triangles, area));
+    }
+}
+
+#[test]
+fn a_bspline_face_that_runs_out_to_a_tip_is_meshed() {
+    use crate::nurbs::{NurbsCurve, NurbsSurface};
+    // A fillet's band, its arc shrinking from 3 mm to 30 nm over 14 mm (a pair of goggles' corner): the last arc's ends are
+    // two vertices the surface can't tell apart.
+    let arc = |z: f64, r: f64| [DVec3::new(r, 0.0, z), DVec3::new(r, r, z), DVec3::new(0.0, r, z)];
+    let (big, tip) = (arc(0.0, 2e-3), arc(0.014, 2e-8));
+    let (one, line) = (vec![0.0, 0.0, 0.0, 1.0, 1.0, 1.0], vec![0.0, 0.0, 1.0, 1.0]);
+    let w = 0.5f64.sqrt();
+    let poles = (0..3).flat_map(|k| [big[k], tip[k]]).collect();
+    let surfaces = [NurbsSurface { udegree: 2, vdegree: 1, uknots: one.clone(), vknots: line.clone(), nu: 3, nv: 2, poles, weights: vec![1.0, 1.0, w, w, 1.0, 1.0] }];
+    let round = |p: [DVec3; 3]| NurbsCurve { degree: 2, knots: one.clone(), poles: p.to_vec(), weights: vec![1.0, w, 1.0], spans: Default::default() };
+    let side = |a: DVec3, b: DVec3| NurbsCurve { degree: 1, knots: line.clone(), poles: vec![a, b], weights: Vec::new(), spans: Default::default() };
+    let curves = [round(big), side(big[2], tip[2]), round(tip), side(big[0], tip[0])];
+    let v = vec![big[0], big[2], tip[2], tip[0]];
+    let e: Vec<MeshEdge> = [(0, 1), (1, 2), (3, 2), (0, 3)].iter().enumerate().map(|(k, &(a, b))| MeshEdge { curve: Some(Curve::Nurbs { index: k as u32, t0: 0.0, t1: 1.0 }), v: [a, b], t0: 0.0, t1: 1.0 }).collect();
+    let uses = [(0, false), (1, false), (2, true), (3, true)].map(|(edge, reversed)| Use { edge, reversed }).to_vec();
+    let face = MeshFace { surface: MeshSurface::Nurbs { index: 0 }, loops: vec![uses] };
+    for q in [6.0, 3.0, 1.0, 0.24] {
+        let defl = Deflection { linear: 0.014 * q, angular: TAU / 36.0 * q };
+        let out = mesh_body_with(&v, &e, std::slice::from_ref(&face), defl, MeshNurbs { curves: &curves, surfaces: &surfaces, face_pcurves: &[], ..Default::default() });
+        let m = out.faces[0].as_ref().unwrap_or_else(|| panic!("meshed at {q}"));
+        let sum: f64 = m.triangles.iter().map(|t| {
+            let [a, b, c] = t.map(|i| m.points[i as usize]);
+            (b - a).cross(c - a).length() / 2.0
+        }).sum();
+        // A cone's quarter: half its arc by its slant height.
+        let whole = 0.5 * (2e-3 * TAU / 4.0) * 0.014f64.hypot(2e-3);
+        assert!((sum - whole).abs() < 0.12 * whole, "{sum} m² of {whole} at {q}");
+    }
+}
+
+#[test]
+fn an_outline_that_crosses_itself_is_triangulated_with_its_lobe_wound_the_other_way() {
+    use cdt::Pt;
+    let pt = |x: f64, y: f64| Pt { x, y };
+    // A square whose outline runs on past its corner round a sliver turned inside out (an imported plate's), and one whose
+    // two sides cross a little before it.
+    let met = vec![pt(0.0, 0.0), pt(100.0, 0.0), pt(100.0, 100.0), pt(0.0, 100.0), pt(0.0, 0.0), pt(-3.0, 0.1), pt(-5.0, 0.0), pt(-3.0, 0.4)];
+    let crossed = vec![pt(-0.1, 0.01), pt(100.0, 0.0), pt(100.0, 100.0), pt(0.05, 100.0), pt(0.0, -0.01), pt(-0.05, 0.0)];
+    for (name, pts) in [("met", met), ("crossed", crossed)] {
+        let ring = vec![(0..pts.len()).collect::<Vec<_>>()];
+        assert!(cdt::triangulate(&pts, &ring).is_none(), "{name}: not a plain outline");
+        let tris = cdt::triangulate_lobes(&pts, &ring, &[], &|a, b| pts[a] == pts[b]).unwrap_or_else(|| panic!("{name}: triangulated"));
+        // Every side of the outline has one triangle on it, run the outline's way; no other side is open.
+        let at = |i: usize| (pts[i].x.to_bits(), pts[i].y.to_bits());
+        let mut open: std::collections::HashMap<_, i32> = Default::default();
+        for t in &tris {
+            for k in 0..3 {
+                let (a, b) = (at(t[k] as usize), at(t[(k + 1) % 3] as usize));
+                *open.entry((a, b)).or_insert(0) += 1;
+                *open.entry((b, a)).or_insert(0) -= 1;
+            }
+        }
+        for k in 0..pts.len() {
+            *open.entry((at(k), at((k + 1) % pts.len()))).or_insert(0) -= 1;
+            *open.entry((at((k + 1) % pts.len()), at(k))).or_insert(0) += 1;
+        }
+        assert!(open.values().all(|n| *n == 0), "{name}: {tris:?}");
+    }
+}
+
+#[test]
+fn a_narrow_face_keeps_its_area_at_every_quality() {
+    // The lens between two arcs on one chord, 60 mm long and 1.6 mm wide: a step's sag is much of its width (a fillet's
+    // narrow end was half its area at the coarsest quality).
+    let (r0, r1, c) = (0.05f64, 0.07f64, 0.03f64);
+    let v = vec![DVec3::new(-c, 0.0, 0.0), DVec3::new(c, 0.0, 0.0)];
+    let arc = |r: f64| {
+        let (low, half) = (-(r * r - c * c).sqrt(), (c / r).asin());
+        let xdir = DVec3::new(-half.sin(), half.cos(), 0.0);
+        MeshEdge { curve: Some(Curve::Circle { center: DVec3::Y * low, normal: DVec3::NEG_Z, xdir, radius: r }), v: [0, 1], t0: 0.0, t1: 2.0 * half }
+    };
+    let cap = |r: f64| r * r * (c / r).asin() - c * (r * r - c * c).sqrt();
+    let want = cap(r0) - cap(r1);
+    let e = vec![arc(r0), arc(r1)];
+    let face = MeshFace { surface: MeshSurface::Plane { origin: DVec3::ZERO, normal: DVec3::Z, xdir: DVec3::X }, loops: vec![vec![Use { edge: 1, reversed: false }, Use { edge: 0, reversed: true }]] };
+    for (q, off) in [(6.0, 0.05), (3.0, 0.013), (1.0, 0.006), (0.24, 0.006)] {
+        let out = mesh_body(&v, &e, std::slice::from_ref(&face), Deflection { linear: 0.1 * q, angular: TAU / 36.0 * q });
+        let m = out.faces[0].as_ref().unwrap_or_else(|| panic!("meshed at {q}"));
+        let a = area(m, DVec3::Z);
+        assert!((a - want).abs() <= off * want, "at {q}: {a} m² of {want}");
+    }
+}
+
+#[test]
+fn a_flat_sliver_between_two_splines_keeps_its_area() {
+    use crate::nurbs::NurbsCurve;
+    // Two curves of degree 8 between the same ends, bent most in one place, a hair to a millimetre and a half apart: the
+    // steps there lose more than a round's.
+    let mut wrong = Vec::new();
+    for case in 0..240usize {
+        let at = |k: usize| ((case * 7919 + k * 104_729) % 1000) as f64 / 1000.0;
+        let (long, wide) = (10.0 + 50.0 * at(1), 0.05 * 30f64.powf(at(2)));
+        let (bow, peak) = (long * (0.05 + 0.4 * at(3)), 1 + case % 7);
+        let curve = |off: f64| {
+            let high = |k: usize| if k == 0 || k == 8 { 0.0 } else { bow * if k == peak { 2.0 } else { 0.25 } + off * [0.0, 1.0, 1.5, 2.0, 2.0, 2.0, 1.5, 1.0][k] };
+            let poles = (0..9).map(|k| DVec3::new(long * k as f64 / 8.0, high(k), 0.0) * 1e-3).collect();
+            NurbsCurve { degree: 8, knots: [vec![0.0; 9], vec![1.0; 9]].concat(), poles, weights: Vec::new(), spans: Default::default() }
+        };
+        let curves = [curve(0.0), curve(wide)];
+        let v = vec![DVec3::ZERO, DVec3::X * long * 1e-3];
+        let e: Vec<MeshEdge> = (0..2).map(|index| MeshEdge { curve: Some(Curve::Nurbs { index, t0: 0.0, t1: 1.0 }), v: [0, 1], t0: 0.0, t1: 1.0 }).collect();
+        let face = MeshFace { surface: MeshSurface::Plane { origin: DVec3::ZERO, normal: DVec3::Z, xdir: DVec3::X }, loops: vec![vec![Use { edge: 0, reversed: false }, Use { edge: 1, reversed: true }]] };
+        let under = |c: &NurbsCurve| (0..4000).map(|k| [k, k + 1].map(|k| c.derivs(k as f64 / 4000.0)[0])).map(|[a, b]| (b.x - a.x) * (a.y + b.y) / 2.0).sum::<f64>();
+        let want = under(&curves[1]) - under(&curves[0]);
+        for q in [6.0, 3.0, 1.0, 0.24] {
+            let defl = Deflection { linear: 1e-4 * q, angular: TAU / 36.0 * q };
+            let out = mesh_body_with(&v, &e, std::slice::from_ref(&face), defl, MeshNurbs { curves: &curves, ..Default::default() });
+            let off = out.faces[0].as_ref().map_or(f64::NAN, |m| area(m, DVec3::Z) / want - 1.0);
+            if off.is_nan() || off.abs() > 1.05 * area_off(defl) {
+                wrong.push(format!("{long:.1} x {wide:.2}, bow {bow:.1} at {peak}, quality {q}: {off:+.4} of {:.4}", area_off(defl)));
+            }
+        }
+    }
+    assert!(wrong.is_empty(), "{} wrong:\n{}", wrong.len(), wrong.join("\n"));
+}
+
+#[test]
+fn a_copy_of_an_edge_takes_its_finer_steps() {
+    // The lens' upper arc, and its copy 1 m up on a face that asks for nothing: a pattern's hole, whose first one's mesh
+    // both have.
+    let (r0, r1, c) = (0.05f64, 0.07f64, 0.03f64);
+    let arc = |r: f64, z: f64, v: [u32; 2]| {
+        let (low, half) = (-(r * r - c * c).sqrt(), (c / r).asin());
+        let center = DVec3::new(0.0, low, z);
+        MeshEdge { curve: Some(Curve::Circle { center, normal: DVec3::NEG_Z, xdir: DVec3::new(-half.sin(), half.cos(), 0.0), radius: r }), v, t0: 0.0, t1: 2.0 * half }
+    };
+    let at = |x: f64, y: f64, z: f64| DVec3::new(x, y, z);
+    let v = vec![at(-c, 0.0, 0.0), at(c, 0.0, 0.0), at(-c, 0.0, 1.0), at(c, 0.0, 1.0), at(-c, -1.0, 1.0), at(c, -1.0, 1.0)];
+    let line = |a: u32, b: u32| MeshEdge { curve: Some(Curve::Line), v: [a, b], t0: 0.0, t1: 1.0 };
+    let e = vec![arc(r0, 0.0, [0, 1]), arc(r1, 0.0, [0, 1]), arc(r0, 1.0, [2, 3]), line(2, 4), line(4, 5), line(5, 3)];
+    let face = |low: &[u32], high: u32, z: f64| MeshFace {
+        surface: MeshSurface::Plane { origin: DVec3::Z * z, normal: DVec3::Z, xdir: DVec3::X },
+        loops: vec![low.iter().map(|&edge| Use { edge, reversed: false }).chain([Use { edge: high, reversed: true }]).collect()],
+    };
+    let faces = [face(&[1], 0, 0.0), face(&[3, 4, 5], 2, 1.0)];
+    let defl = Deflection { linear: 0.6, angular: TAU / 6.0 };
+    let steps = |copies: &[u32]| {
+        let out = mesh_body_with(&v, &e, &faces, defl, MeshNurbs { copies, ..Default::default() });
+        assert!(out.faces.iter().all(|f| f.is_some()));
+        [0, 2].map(|k| out.edges[k].as_ref().expect("its nodes").points.len())
+    };
+    let ([lens, own], [first, copy]) = (steps(&[]), steps(&[0, 1, 0, 3, 4, 5]));
+    assert!(lens > own && first == lens && copy == lens, "{lens} {own}, {first} {copy}");
+}
+
+#[test]
+fn a_thin_ring_keeps_its_area_at_every_quality() {
+    // Between two circles 20 to 140 µm apart, 113 mm round, their nodes not across from each other (a pair of goggles'
+    // rings): every step crosses the other circle until it sags less than that.
+    let (r0, r1, aside) = (0.018, 0.01792, 6e-5);
+    let from = DVec3::new(0.13f64.cos(), 0.13f64.sin(), 0.0);
+    let v = vec![DVec3::X * r0, DVec3::X * aside + r1 * from];
+    let circle = |center: DVec3, xdir: DVec3, radius: f64, k: u32| MeshEdge { curve: Some(Curve::Circle { center, normal: DVec3::Z, xdir, radius }), v: [k, k], t0: 0.0, t1: TAU };
+    let e = vec![circle(DVec3::ZERO, DVec3::X, r0, 0), circle(DVec3::X * aside, from, r1, 1)];
+    let face = MeshFace { surface: MeshSurface::Plane { origin: DVec3::ZERO, normal: DVec3::Z, xdir: DVec3::X }, loops: vec![vec![Use { edge: 0, reversed: false }], vec![Use { edge: 1, reversed: true }]] };
+    let want = 0.5 * TAU * (r0 * r0 - r1 * r1);
+    for (q, off) in [(6.0, 0.09), (3.0, 0.023), (1.0, 0.006), (0.24, 0.006)] {
+        let out = mesh_body(&v, &e, std::slice::from_ref(&face), Deflection { linear: 0.1 * q, angular: TAU / 36.0 * q });
+        let m = out.faces[0].as_ref().unwrap_or_else(|| panic!("meshed at {q}"));
+        let a = area(m, DVec3::Z);
+        assert!((a - want).abs() <= off * want, "at {q}: {a} m² of {want}");
+    }
+}
+
+#[test]
+fn a_flat_ring_between_two_ovals_is_meshed_at_every_quality() {
+    use crate::nurbs::NurbsCurve;
+    // 95 to 190 mm round, 5 to 320 µm across, wider at the ends of one axis: its steps cross the other oval in one place
+    // after another, each finer only where it does.
+    let mut wrong = Vec::new();
+    for case in 0..200usize {
+        let at = |k: usize| ((case * 7919 + k * 104_729) % 1000) as f64 / 1000.0;
+        let (a, b) = (0.015 + 0.015 * at(1), 0.008 + 0.012 * at(2));
+        let gap = 5e-6 * 8f64.powf(at(3));
+        let (more, aside) = (gap * (1.0 + 7.0 * at(4)), gap * 0.6 * at(5));
+        let oval = |a: f64, b: f64, x: f64, first: usize| {
+            let ring = [(1.0, 0.0), (1.0, 1.0), (0.0, 1.0), (-1.0, 1.0), (-1.0, 0.0), (-1.0, -1.0), (0.0, -1.0), (1.0, -1.0)];
+            let k = |i: usize| (i + 2 * first) % 8;
+            let weights: Vec<f64> = (0..9).map(|i| if k(i) % 2 == 1 { 0.5f64.sqrt() } else { 1.0 }).collect();
+            let poles = (0..9).map(|i| DVec3::new(x + a * ring[k(i)].0, b * ring[k(i)].1, 0.0)).collect();
+            NurbsCurve { degree: 2, knots: vec![0.0, 0.0, 0.0, 0.25, 0.25, 0.5, 0.5, 0.75, 0.75, 1.0, 1.0, 1.0], poles, weights, spans: Default::default() }
+        };
+        let curves = [oval(a + gap, b + more, 0.0, case % 4), oval(a, b, aside, case / 4 % 4)];
+        let v: Vec<DVec3> = curves.iter().map(|c| c.derivs(0.0)[0]).collect();
+        let e: Vec<MeshEdge> = (0..2u32).map(|index| MeshEdge { curve: Some(Curve::Nurbs { index, t0: 0.0, t1: 1.0 }), v: [index, index], t0: 0.0, t1: 1.0 }).collect();
+        let face = MeshFace { surface: MeshSurface::Plane { origin: DVec3::ZERO, normal: DVec3::Z, xdir: DVec3::X }, loops: vec![vec![Use { edge: 0, reversed: false }], vec![Use { edge: 1, reversed: true }]] };
+        let want = 0.5 * TAU * ((a + gap) * (b + more) - a * b);
+        for q in [6.0, 3.0] {
+            let defl = Deflection { linear: 0.1 * q, angular: TAU / 36.0 * q };
+            let out = mesh_body_with(&v, &e, std::slice::from_ref(&face), defl, MeshNurbs { curves: &curves, ..Default::default() });
+            let off = out.faces[0].as_ref().map_or(f64::NAN, |m| area(m, DVec3::Z) / want - 1.0);
+            if off.is_nan() || off.abs() > 1.05 * area_off(defl) {
+                wrong.push(format!("{:.1} x {:.1}, {:.1} and {:.1} µm, quality {q}: {off:+.4} of {:.4}", a * 1e3, b * 1e3, gap * 1e6, more * 1e6, area_off(defl)));
+            }
+        }
+    }
+    assert!(wrong.is_empty(), "{} wrong:\n{}", wrong.len(), wrong.join("\n"));
+}
+
+/// What lies between a [`turned_rim`]'s flat ring and its cylinder.
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum Rim {
+    /// A round on a boss.
+    Boss,
+    /// A round on a bore: the cylinder is the hole's.
+    Bore,
+    /// A chamfer on a boss.
+    Chamfer,
+}
+
+/// A turned rim: a flat ring `wide` across, a quarter round `round` in radius (or a chamfer that wide) from it down to a
+/// cylinder `radius` across and `high`, all the way round or over `span` radians from `from`; and each face's own area.
+fn turned_rim(rim: Rim, radius: f64, wide: f64, round: f64, high: f64, from: f64, span: f64) -> (Vec<DVec3>, Vec<MeshEdge>, Vec<MeshFace>, [f64; 3]) {
+    let (top, whole) = (high + round, span >= TAU);
+    let way = if rim == Rim::Bore { -1.0 } else { 1.0 };
+    let rings = [(radius - way * (round + wide), top), (radius - way * round, top), (radius, high), (radius, 0.0)];
+    let at = |(r, z): (f64, f64), u: f64| DVec3::new(r * u.cos(), r * u.sin(), z);
+    let ends: &[f64] = if whole { &[0.0] } else { &[0.0, 1.0] };
+    let v: Vec<DVec3> = ends.iter().flat_map(|&k| rings.map(|r| at(r, from + k * span))).collect();
+    let far = if whole { 0 } else { 4 };
+    let xdir = DVec3::new(from.cos(), from.sin(), 0.0);
+    let mut e: Vec<MeshEdge> = (0..4u32)
+        .map(|k| {
+            let (radius, z) = rings[k as usize];
+            MeshEdge { curve: Some(Curve::Circle { center: DVec3::Z * z, normal: DVec3::Z, xdir, radius }), v: [k, k + far], t0: 0.0, t1: span }
+        })
+        .collect();
+    // The sides at each end (4 to 6, 7 to 9): along the ring, round the round, down the cylinder.
+    for (k, &end) in ends.iter().enumerate() {
+        let (first, u) = (4 * k as u32, from + end * span);
+        let out = way * DVec3::new(u.cos(), u.sin(), 0.0);
+        let arc = Curve::Circle { center: out * (way * radius - round) + DVec3::Z * high, normal: out.cross(DVec3::Z), xdir: out, radius: round };
+        let line = |a: u32, t1: f64| MeshEdge { curve: Some(Curve::Line), v: [first + a, first + a + 1], t0: 0.0, t1 };
+        // (The arc's normal turns it from the cylinder up to the ring.)
+        let arc = MeshEdge { curve: Some(if rim == Rim::Chamfer { Curve::Line } else { arc }), v: [first + 2, first + 1], t0: 0.0, t1: TAU / 4.0 };
+        e.extend([line(0, wide), arc, line(2, high)]);
+    }
+    let use_of = |edge: u32, reversed: bool| Use { edge, reversed };
+    let there = if whole { 4 } else { 7 };
+    let ring = if whole {
+        vec![vec![use_of(1, false)], vec![use_of(0, true)]]
+    } else {
+        vec![vec![use_of(1, false), use_of(there, true), use_of(0, true), use_of(4, false)]]
+    };
+    let round_loop = vec![vec![use_of(2, false), use_of(there + 1, false), use_of(1, true), use_of(5, true)]];
+    let wall = vec![vec![use_of(3, false), use_of(there + 2, true), use_of(2, true), use_of(6, false)]];
+    let turned = |loops: Vec<Vec<Use>>| -> Vec<Vec<Use>> {
+        if way > 0.0 {
+            return loops;
+        }
+        loops.iter().map(|l| l.iter().rev().map(|u| use_of(u.edge, !u.reversed)).collect()).collect()
+    };
+    let (z, x) = (DVec3::Z * high, DVec3::X);
+    let between = match rim {
+        Rim::Chamfer => MeshSurface::Cone { origin: z, axis: DVec3::Z, xdir: x, direct: true, radius, angle: -TAU / 8.0 },
+        _ => MeshSurface::Torus { origin: z, axis: DVec3::Z, xdir: x, direct: true, radius: radius - way * round, minor: round },
+    };
+    let faces = vec![
+        MeshFace { surface: MeshSurface::Plane { origin: DVec3::Z * top, normal: DVec3::Z, xdir: x }, loops: turned(ring) },
+        MeshFace { surface: between, loops: turned(round_loop) },
+        MeshFace { surface: MeshSurface::Cylinder { origin: DVec3::ZERO, axis: DVec3::Z, xdir: x, direct: way > 0.0, radius }, loops: turned(wall) },
+    ];
+    let across = match rim {
+        Rim::Chamfer => round * 2f64.sqrt() * (radius - 0.5 * round),
+        _ => round * ((radius - way * round) * TAU / 4.0 + way * round),
+    };
+    let areas = [0.5 * span * wide * (2.0 * (radius - way * round) - way * wide), span * across, span * radius * high];
+    (v, e, faces, areas)
+}
+
+/// Every face of a body within the quality's error, no triangle turned over, no more triangles than `most`.
+fn faces_off(name: &str, body: &(Vec<DVec3>, Vec<MeshEdge>, Vec<MeshFace>, [f64; 3]), most: usize) -> Vec<String> {
+    let (v, e, faces, areas) = body;
+    let mut wrong = Vec::new();
+    for q in [6.0, 3.0, 1.0, 0.24] {
+        let defl = Deflection { linear: 1e-4 * q, angular: TAU / 36.0 * q };
+        let out = mesh_body(v, e, faces, defl);
+        let count: usize = out.faces.iter().flatten().map(|m| m.triangles.len()).sum();
+        if count > most {
+            wrong.push(format!("{name} at {q}: {count} triangles"));
+        }
+        for (k, (m, want)) in out.faces.iter().zip(areas).enumerate() {
+            let Some(m) = m else {
+                wrong.push(format!("{name} at {q}: face {k} isn't meshed"));
+                continue;
+            };
+            let (mut sum, mut sides, mut twice) = (0.0, HashSet::default(), 0);
+            for t in &m.triangles {
+                let [a, b, c] = t.map(|i| m.points[i as usize]);
+                sum += (b - a).cross(c - a).length() / 2.0;
+                twice += (0..3).filter(|&i| !sides.insert((t[i], t[(i + 1) % 3]))).count();
+            }
+            let off = sum / want - 1.0;
+            if off.abs() > 1.1 * area_off(defl) || twice > 0 {
+                wrong.push(format!("{name} at {q}: face {k} {:+.2} %, {twice} sides twice, {} triangles", 100.0 * off, m.triangles.len()));
+            }
+        }
+    }
+    wrong
+}
+
+#[test]
+fn a_thin_round_all_the_way_round_keeps_its_area_at_every_quality() {
+    // Rounds much narrower than their circles' steps sag, beside narrow flat rings.
+    let mut wrong = Vec::new();
+    for (rim, (radius, wide, round)) in [Rim::Boss, Rim::Bore, Rim::Chamfer].into_iter().flat_map(|k| [(0.016, 1.1e-3, 2.5e-4), (0.016, 3e-4, 1e-4), (0.03, 5e-3, 3e-4), (0.03, 2e-4, 5e-4), (0.008, 6e-4, 5e-5), (0.05, 2e-3, 2e-5)].map(|b| (k, b))) {
+        wrong.extend(faces_off(&format!("{rim:?} {radius} {wide} {round}"), &turned_rim(rim, radius, wide, round, 2e-3, 0.0, TAU), 60000));
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
+#[test]
+fn a_thin_round_part_of_the_way_round_keeps_its_area_at_every_quality() {
+    // Narrow strips, one across the surfaces' seam, rings nearly closed (0.1 mm left), and a short piece.
+    let mut wrong = Vec::new();
+    for (rim, radius, round) in [Rim::Boss, Rim::Bore, Rim::Chamfer].into_iter().flat_map(|k| [(k, 0.016, 2.5e-4), (k, 0.03, 5e-5)]) {
+        for (from, span) in [(0.3, 2.0), (-0.7, 1.5), (0.2, TAU - 1e-4 / radius), (-1.0, TAU - 1e-4 / radius), (1.0, 0.05), (3.0, 4.0)] {
+            wrong.extend(faces_off(&format!("{rim:?} {radius} {round} from {from} by {span:.3}"), &turned_rim(rim, radius, 1.1e-3, round, 2e-3, from, span), 60000));
+        }
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
+#[test]
+fn a_thin_round_between_splines_keeps_its_area_with_few_triangles() {
+    use crate::nurbs::NurbsCurve;
+    // A 0.1 mm round half way round a 12 mm ring, its flat side's edge and one end of it splines: their steps don't lie
+    // across from the other edges'. Without BENT_ROUNDS its strips cut a fifth of it off, without its swapped sides it
+    // takes twice the triangles.
+    let (radius, round) = (0.012, 1e-4);
+    let spline = |poles: Vec<DVec3>, weights: Vec<f64>| {
+        let n = poles.len();
+        NurbsCurve { degree: n - 1, knots: [vec![0.0; n], vec![1.0; n]].concat(), poles, weights, spans: Default::default() }
+    };
+    for (rim, linear) in [(Rim::Boss, 1.2e-4), (Rim::Bore, 6e-4)] {
+        let way = if rim == Rim::Bore { -1.0 } else { 1.0 };
+        let (v, mut e, faces, areas) = turned_rim(rim, radius, 0.2 * round, round, 2e-3, 0.0, TAU / 2.0);
+        let half = [(1.0, 0.0), (1.0, 2.0), (-1.0, 2.0), (-1.0, 0.0)].map(|(x, y)| DVec3::new(radius * x, radius * y, 2e-3));
+        let quarter = vec![half[0], half[0] + DVec3::Z * round, DVec3::new(radius - way * round, 0.0, 2e-3 + round)];
+        let curves = [spline(half.to_vec(), vec![1.0, 1.0 / 3.0, 1.0 / 3.0, 1.0]), spline(quarter, vec![1.0, 0.5f64.sqrt(), 1.0])];
+        for (index, k) in [(0, 2), (1, 5)] {
+            (e[k].curve, e[k].t1) = (Some(Curve::Nurbs { index, t0: 0.0, t1: 1.0 }), 1.0);
+        }
+        let defl = Deflection { linear, angular: TAU / 6.0 };
+        let out = mesh_body_with(&v, &e, &faces, defl, MeshNurbs { curves: &curves, ..Default::default() });
+        let m = out.faces[1].as_ref().expect("meshed");
+        let sum: f64 = m.triangles.iter().map(|t| t.map(|i| m.points[i as usize])).map(|[a, b, c]| (b - a).cross(c - a).length() / 2.0).sum();
+        assert!((sum / areas[1] - 1.0).abs() < area_off(defl), "{rim:?}: {:+.4} of the face, {} triangles", sum / areas[1] - 1.0, m.triangles.len());
+        assert!(m.triangles.len() < 800, "{rim:?}: {} triangles", m.triangles.len());
+    }
+}
+
+#[test]
+fn rounds_of_any_size_beside_any_ring_keep_their_area() {
+    let mut seed = 88172645463325252u64;
+    let mut at_random = || {
+        seed ^= seed << 13;
+        seed ^= seed >> 7;
+        seed ^= seed << 17;
+        (seed >> 11) as f64 / (1u64 << 53) as f64
+    };
+    let mut wrong = Vec::new();
+    for i in 0..240 {
+        let rim = [Rim::Boss, Rim::Bore, Rim::Chamfer][i % 3];
+        // 1 to 200 mm, its round and its ring down to a thousandth of that.
+        let radius = 10f64.powf(-3.0 + 2.3 * at_random());
+        let mut part = |most: f64| (radius * 10f64.powf(-3.0 + (3.0 + most) * at_random())).max(1e-5);
+        let (round, wide, high) = (part(-0.3), part(-0.4), part(0.0));
+        let (from, span) = if i % 2 == 0 { (0.0, TAU) } else { (-3.0 + 6.0 * at_random(), 0.05 + 6.2 * at_random()) };
+        let name = format!("{rim:?} {radius:.5} {wide:.6} {round:.6} {high:.6} from {from:.2} by {span:.2}");
+        wrong.extend(faces_off(&name, &turned_rim(rim, radius, wide, round, high, from, span), 150000));
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
+fn normals_of(d1: &[[DVec3; 3]]) -> Vec<DVec3> {
+    d1.iter().map(normal_of).collect()
+}
+
+/// A quarter of a cylinder of radius 2 mm, 20 mm long: u round it, v along.
+fn quarter_round() -> crate::nurbs::NurbsSurface {
+    let w = 0.5f64.sqrt();
+    crate::nurbs::NurbsSurface {
+        udegree: 2,
+        vdegree: 1,
+        uknots: vec![0.0, 0.0, 0.0, 1.0, 1.0, 1.0],
+        vknots: vec![0.0, 0.0, 1.0, 1.0],
+        nu: 3,
+        nv: 2,
+        poles: [(2.0, 0.0), (2.0, 2.0), (0.0, 2.0)].iter().flat_map(|&(x, y)| [0.0, 20.0].map(|z| DVec3::new(x, y, z) * 1e-3)).collect(),
+        weights: vec![1.0, 1.0, w, w, 1.0, 1.0],
+    }
+}
+
+#[test]
+fn a_side_that_spans_a_bend_is_cut_in_its_middle() {
+    let s = quarter_round();
+    let g = GridNurbs { closed: false, s: &s };
+    let nodes = [(0.0, 0.0), (1.0, 0.0), (1.0, 1.0), (0.0, 1.0)].map(|(u, v)| DVec2::new(u, v));
+    let d1 = nodes.map(|q| g.d1(q.x, q.y));
+    let cut = |angular: f64| too_bent(&g, &nodes, &d1, &normals_of(&d1), &[[0, 1, 2], [0, 2, 3]], angular);
+    // Only the side between the two triangles: the outline's are the edges'.
+    assert_eq!(cut(TAU / 12.0), [(0, 2)]);
+    assert!(cut(TAU / 4.0).is_empty(), "a quarter turn is what the quality allows");
+}
+
+#[test]
+fn a_face_that_loses_more_to_its_bend_than_a_round_is_too_flat() {
+    // Two triangles over a quarter turn: a sixth's or less loses less than half of that.
+    let s = quarter_round();
+    let g = GridNurbs { closed: false, s: &s };
+    let d1 = [(0.0, 0.0), (1.0, 0.0), (1.0, 1.0), (0.0, 1.0)].map(|(u, v)| g.d1(u, v));
+    let flat = |angular: f64| too_flat(&d1, &normals_of(&d1), &[[0, 1, 2], [0, 2, 3]], angular);
+    assert!(flat(TAU / 6.0) && flat(TAU / 12.0) && !flat(TAU / 4.0));
+}
+
+#[test]
+fn a_narrow_band_round_a_bend_keeps_its_area() {
+    use crate::nurbs::NurbsCurve;
+    // A horn on a round wall 20 mm in radius, 70° long and 0.2 mm high at its wide end: a step's sag is as much as its
+    // height, square to it, and its sides' nodes aren't above each other's (a pair of goggles' lens).
+    let (r, high, turn) = (0.02f64, 2e-4, 70f64.to_radians());
+    let w = 0.5f64.sqrt();
+    let quarter = [(1.0, 0.0), (1.0, 1.0), (0.0, 1.0)];
+    let surfaces = [crate::nurbs::NurbsSurface {
+        udegree: 2,
+        vdegree: 1,
+        uknots: vec![0.0, 0.0, 0.0, 1.0, 1.0, 1.0],
+        vknots: vec![0.0, 0.0, 1.0, 1.0],
+        nu: 3,
+        nv: 2,
+        poles: quarter.iter().flat_map(|&(x, y)| [-0.01, 0.01].map(|z| DVec3::new(r * x, r * y, z))).collect(),
+        weights: vec![1.0, 1.0, w, w, 1.0, 1.0],
+    }];
+    // (The top is the wall's cut by a plane: a circle's arc sheared.)
+    let slope = high / (r * (1.0 - turn.cos()));
+    let on = |a: f64, k: f64| DVec3::new(r * a.cos(), r * a.sin(), k * slope * r * (a.cos() - turn.cos()));
+    let arc = |from: f64, to: f64, k: f64| {
+        let half = 0.5 * (to - from);
+        let (m, x) = (0.5 * (from + to), r / half.cos());
+        let mid = DVec3::new(x * m.cos(), x * m.sin(), k * slope * (x * m.cos() - r * turn.cos()));
+        NurbsCurve { degree: 2, knots: vec![0.0, 0.0, 0.0, 1.0, 1.0, 1.0], poles: vec![on(from, k), mid, on(to, k)], weights: vec![1.0, half.cos(), 1.0], spans: Default::default() }
+    };
+    let cut = 0.33 * turn;
+    let side = NurbsCurve { degree: 1, knots: vec![0.0, 0.0, 1.0, 1.0], poles: vec![on(0.0, 0.0), on(0.0, 1.0)], weights: Vec::new(), spans: Default::default() };
+    let curves = [arc(0.0, cut, 0.0), arc(cut, turn, 0.0), arc(0.0, turn, 1.0), side];
+    let v = vec![on(0.0, 0.0), on(cut, 0.0), on(turn, 0.0), on(0.0, 1.0)];
+    let e: Vec<MeshEdge> = [(0, 1), (1, 2), (3, 2), (0, 3)].iter().enumerate().map(|(k, &(a, b))| MeshEdge { curve: Some(Curve::Nurbs { index: k as u32, t0: 0.0, t1: 1.0 }), v: [a, b], t0: 0.0, t1: 1.0 }).collect();
+    let uses = [(0, false), (1, false), (2, true), (3, true)].map(|(edge, reversed)| Use { edge, reversed }).to_vec();
+    let face = MeshFace { surface: MeshSurface::Nurbs { index: 0 }, loops: vec![uses] };
+    let whole = slope * r * r * (turn.sin() - turn * turn.cos());
+    for (q, off) in [(6.0, 0.1), (3.0, 0.023), (1.0, 0.01), (0.24, 0.01)] {
+        let defl = Deflection { linear: 0.02 * q, angular: TAU / 36.0 * q };
+        let out = mesh_body_with(&v, &e, std::slice::from_ref(&face), defl, MeshNurbs { curves: &curves, surfaces: &surfaces, face_pcurves: &[], ..Default::default() });
+        let m = out.faces[0].as_ref().unwrap_or_else(|| panic!("meshed at {q}"));
+        let sum: f64 = m.triangles.iter().map(|t| t.map(|i| m.points[i as usize])).map(|[a, b, c]| (b - a).cross(c - a).length() / 2.0).sum();
+        assert!((sum - whole).abs() < off * whole, "at {q}: {sum} m² of {whole}");
+    }
+}
+
+#[test]
+fn a_wavy_side_whose_steps_make_up_for_each_other_keeps_them() {
+    use crate::nurbs::NurbsCurve;
+    // A flat strip 60 mm long, 1 mm high on average, its lower side a wave: each step cuts off or adds much of the strip,
+    // all of them nothing.
+    let (n, pitch, wave, high) = (12usize, 0.005f64, 0.00144f64, 0.00095f64);
+    let long = pitch * (n - 1) as f64;
+    let flat = |x: f64, y: f64| DVec3::new(x, y, 0.0);
+    let surfaces = [crate::nurbs::NurbsSurface {
+        udegree: 1,
+        vdegree: 1,
+        uknots: vec![0.0, 0.0, 1.0, 1.0],
+        vknots: vec![0.0, 0.0, 1.0, 1.0],
+        nu: 2,
+        nv: 2,
+        poles: [0.0, long].iter().flat_map(|&x| [-0.002, 0.002].map(|y| flat(x, y))).collect(),
+        weights: Vec::new(),
+    }];
+    let poles: Vec<DVec3> = (0..n).map(|k| flat(pitch * k as f64, if k % 2 == 0 { wave } else { -wave } * if k == 0 || k == n - 1 { 0.0 } else { 1.0 })).collect();
+    let knots = [vec![0.0; 3], (1..n - 2).map(|k| k as f64).collect(), vec![(n - 2) as f64; 3]].concat();
+    let curves = [NurbsCurve { degree: 2, knots, poles, weights: Vec::new(), spans: Default::default() }];
+    let v = vec![flat(0.0, 0.0), flat(long, 0.0), flat(long, high), flat(0.0, high)];
+    let line = |a: u32, b: u32| MeshEdge { curve: Some(Curve::Line), v: [a, b], t0: 0.0, t1: 1.0 };
+    let e = vec![MeshEdge { curve: Some(Curve::Nurbs { index: 0, t0: 0.0, t1: (n - 2) as f64 }), v: [0, 1], t0: 0.0, t1: (n - 2) as f64 }, line(1, 2), line(2, 3), line(3, 0)];
+    let face = MeshFace { surface: MeshSurface::Nurbs { index: 0 }, loops: vec![(0..4).map(|edge| Use { edge, reversed: false }).collect()] };
+    let defl = Deflection { linear: 0.06, angular: TAU / 12.0 };
+    let nurbs = MeshNurbs { curves: &curves, surfaces: &surfaces, ..Default::default() };
+    let own = edge_nodes_with(&v, &e[0], defl, nurbs).expect("its nodes").points.len();
+    let out = mesh_body_with(&v, &e, std::slice::from_ref(&face), defl, nurbs);
+    assert!(out.faces[0].is_some());
+    assert_eq!(out.edges[0].as_ref().map(|n| n.points.len()), Some(own));
+}
+
+#[test]
+fn a_face_whose_curves_meet_a_hair_apart_is_no_loop_round_its_surface() {
+    use crate::nurbs::NurbsCurve;
+    // The face's own curves, the last one's end 8 µm from the first one's start.
+    let surfaces = [quarter_round()];
+    let at = |u: f64, v: f64| surfaces[0].at(u, v);
+    let side = |a: DVec3, b: DVec3| NurbsCurve { degree: 1, knots: vec![0.0, 0.0, 1.0, 1.0], poles: vec![a, b], weights: Vec::new(), spans: Default::default() };
+    let round = |v: f64| {
+        let p = &surfaces[0].poles;
+        let k = if v > 0.0 { 1 } else { 0 };
+        NurbsCurve { degree: 2, knots: vec![0.0, 0.0, 0.0, 1.0, 1.0, 1.0], poles: vec![p[k], p[2 + k], p[4 + k]], weights: vec![1.0, 0.5f64.sqrt(), 1.0], spans: Default::default() }
+    };
+    let uv = |a: (f64, f64), b: (f64, f64)| side(DVec3::new(a.0, a.1, 0.0), DVec3::new(b.0, b.1, 0.0));
+    let curves = [
+        round(0.0), side(at(1.0, 0.0), at(1.0, 1.0)), round(1.0), side(at(0.0, 0.0), at(0.0, 1.0)),
+        uv((0.0, 4e-4), (1.0, 0.0)), uv((1.0, 0.0), (1.0, 1.0)), uv((0.0, 1.0), (1.0, 1.0)), uv((0.0, 0.0), (0.0, 1.0)),
+    ];
+    let v = vec![at(0.0, 0.0), at(1.0, 0.0), at(1.0, 1.0), at(0.0, 1.0)];
+    let e: Vec<MeshEdge> = [(0, 1), (1, 2), (3, 2), (0, 3)].iter().enumerate().map(|(k, &(a, b))| MeshEdge { curve: Some(Curve::Nurbs { index: k as u32, t0: 0.0, t1: 1.0 }), v: [a, b], t0: 0.0, t1: 1.0 }).collect();
+    let uses = [(0, false), (1, false), (2, true), (3, true)].map(|(edge, reversed)| Use { edge, reversed }).to_vec();
+    let face = MeshFace { surface: MeshSurface::Nurbs { index: 0 }, loops: vec![uses] };
+    let own = [vec![(4..8).map(Some).collect::<Vec<_>>()]];
+    let defl = Deflection { linear: 5e-4, angular: TAU / 12.0 };
+    let out = mesh_body_with(&v, &e, std::slice::from_ref(&face), defl, MeshNurbs { curves: &curves, surfaces: &surfaces, face_pcurves: &own, ..Default::default() });
+    let m = out.faces[0].as_ref().expect("meshed");
+    let sum: f64 = m.triangles.iter().map(|t| t.map(|i| m.points[i as usize])).map(|[a, b, c]| (b - a).cross(c - a).length() / 2.0).sum();
+    let whole = 2e-3 * TAU / 4.0 * 0.02;
+    assert!((sum - whole).abs() < 0.02 * whole, "{sum} m² of {whole}");
+}
+
+#[test]
+fn a_face_whose_sides_meet_at_a_pinch_starts_on_the_right_one() {
+    use crate::nurbs::{NurbsCurve, NurbsSurface};
+    // A loop's section run along y, its two ends 2 mm apart at one side of the face and at one point at the other: the
+    // point where the outline starts is on both of the face's straight sides.
+    let ends = [(0.0, 1.0), (20.0, 15.0), (20.0, -15.0), (0.0, -1.0)];
+    let pole = |k: usize, v: usize| DVec3::new(ends[k].0, [0.0, 20.0][v], if v == 1 && k % 3 == 0 { 0.0 } else { ends[k].1 }) * 1e-3;
+    let section = vec![0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0, 1.0];
+    let surfaces = [NurbsSurface { udegree: 3, vdegree: 1, uknots: section.clone(), vknots: vec![0.0, 0.0, 1.0, 1.0], nu: 4, nv: 2, poles: (0..8).map(|i| pole(i / 2, i % 2)).collect(), weights: Vec::new() }];
+    let round = |v: usize| NurbsCurve { degree: 3, knots: section.clone(), poles: (0..4).map(|k| pole(k, v)).collect(), weights: Vec::new(), spans: Default::default() };
+    let side = |a: DVec3, b: DVec3| NurbsCurve { degree: 1, knots: vec![0.0, 0.0, 1.0, 1.0], poles: vec![a, b], weights: Vec::new(), spans: Default::default() };
+    let uv = |a: (f64, f64), b: (f64, f64)| side(DVec3::new(a.0, a.1, 0.0), DVec3::new(b.0, b.1, 0.0));
+    // `low`: how far the first section's curve on the face runs from its edge (an imported face's are only near theirs).
+    let curves = |low: f64| [
+        round(0), side(pole(3, 0), pole(3, 1)), round(1), side(pole(0, 0), pole(0, 1)),
+        uv((0.0, low), (1.0, low)), uv((1.0, 0.0), (1.0, 1.0)), uv((0.0, 1.0), (1.0, 1.0)), uv((0.0, 0.0), (0.0, 1.0)),
+    ];
+    let v = vec![pole(0, 0), pole(3, 0), pole(3, 1), pole(0, 1)];
+    let e: Vec<MeshEdge> = [(0, 1), (1, 2), (3, 2), (0, 3)].iter().enumerate().map(|(k, &(a, b))| MeshEdge { curve: Some(Curve::Nurbs { index: k as u32, t0: 0.0, t1: 1.0 }), v: [a, b], t0: 0.0, t1: 1.0 }).collect();
+    let uses = [(2, true), (3, true), (0, false), (1, false)].map(|(edge, reversed)| Use { edge, reversed }).to_vec();
+    let area = |t: [DVec3; 3]| (t[1] - t[0]).cross(t[2] - t[0]).length() / 2.0;
+    let at = |i: usize, j: usize| surfaces[0].at(i as f64 / 200.0, j as f64 / 200.0);
+    let whole: f64 = (0..40_000).map(|k| (k / 200, k % 200)).map(|(i, j)| area([at(i, j), at(i + 1, j), at(i, j + 1)]) + area([at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)])).sum();
+    for (first, (linear, turn), low) in (0..8).flat_map(|k| [(5e-4, 12.0), (1e-4, 30.0), (2e-5, 90.0)].map(|q| (k % 4, q, if k < 4 { 0.0 } else { 0.002 }))) {
+        let curves = curves(low);
+        let (mut uses, mut own) = (uses.clone(), [6, 7, 4, 5].map(Some).to_vec());
+        uses.rotate_left(first);
+        own.rotate_left(first);
+        let (face, own) = (MeshFace { surface: MeshSurface::Nurbs { index: 0 }, loops: vec![uses] }, [vec![own]]);
+        let defl = Deflection { linear, angular: TAU / turn };
+        let out = mesh_body_with(&v, &e, std::slice::from_ref(&face), defl, MeshNurbs { curves: &curves, surfaces: &surfaces, face_pcurves: &own, ..Default::default() });
+        let m = out.faces[0].as_ref().unwrap_or_else(|| panic!("not meshed at {linear} from side {first}, {low}"));
+        let sum: f64 = m.triangles.iter().map(|t| area(t.map(|i| m.points[i as usize]))).sum();
+        assert!((sum - whole).abs() < area_off(defl) * whole, "{sum} m² of {whole} at {linear} from side {first}, {low}");
+    }
+}
+
+#[test]
+fn a_vertex_off_its_curves_is_put_where_they_meet() {
+    // Two half circles whose shared vertices are said to be 0.5 mm above their plane at one end.
+    let half = |t0: f64, v: [u32; 2]| MeshEdge { curve: Some(Curve::Circle { center: DVec3::ZERO, normal: DVec3::Z, xdir: DVec3::X, radius: 0.01 }), v, t0, t1: t0 + TAU / 2.0 };
+    let (v, e) = (vec![DVec3::new(0.01, 0.0, 5e-4), DVec3::new(-0.01, 0.0, 0.0)], vec![half(0.0, [0, 1]), half(TAU / 2.0, [1, 0])]);
+    let moved = at_curves(&v, &e, &[], DEFL, MeshNurbs::default()).expect("put elsewhere");
+    assert_eq!(moved.moved, [0]);
+    assert!(moved.vertices[0].distance(DVec3::X * 0.01) < 1e-12, "{:?}", moved.vertices);
+    let face = MeshFace { surface: MeshSurface::Plane { origin: DVec3::ZERO, normal: DVec3::Z, xdir: DVec3::X }, loops: vec![vec![Use { edge: 0, reversed: false }, Use { edge: 1, reversed: false }]] };
+    let out = mesh_body(&v, &e, std::slice::from_ref(&face), Deflection { linear: 1e-3, angular: TAU / 12.0 });
+    let m = out.faces[0].as_ref().expect("meshed");
+    assert!(m.points.iter().all(|p| p.z.abs() < 1e-12), "every node on the plane");
+}
+
+#[test]
+fn a_section_said_to_be_a_point_is_meshed_as_the_arc_it_is() {
+    use crate::nurbs::{NurbsCurve, NurbsSurface};
+    // An arch along x, 20 mm wide, in two halves: the section between them is each half's own edge, said to be one point
+    // (a fillet pinched by a corner), at a vertex in the middle of the arch.
+    let (y, z) = ([-0.01, 0.0, 0.01], [0.0, 0.01, 0.0]);
+    let (two, one) = (vec![0.0, 0.0, 0.0, 1.0, 1.0, 1.0], vec![0.0, 0.0, 1.0, 1.0]);
+    let pole = |x: f64, i: usize| DVec3::new(x, y[i], z[i]);
+    let half = |x0: f64, x1: f64| NurbsSurface { udegree: 2, vdegree: 1, uknots: two.clone(), vknots: one.clone(), nu: 3, nv: 2, poles: (0..3).flat_map(|i| [pole(x0, i), pole(x1, i)]).collect(), weights: Vec::new() };
+    let line = |a: DVec3, b: DVec3| NurbsCurve { degree: 1, knots: one.clone(), poles: vec![a, b], weights: Vec::new(), spans: Default::default() };
+    let arch = |x: f64| NurbsCurve { degree: 2, knots: two.clone(), poles: (0..3).map(|i| pole(x, i)).collect(), weights: Vec::new(), spans: Default::default() };
+    let side = |x0: f64, x1: f64, i: usize| line(pole(x0, i), pole(x1, i));
+    let (l, r) = (0.03, 0.02);
+    let on = |a: (f64, f64), b: (f64, f64)| line(DVec3::new(a.0, a.1, 0.0), DVec3::new(b.0, b.1, 0.0));
+    let curves = [
+        side(-l, 0.0, 0), side(-l, 0.0, 2), arch(-l), side(0.0, r, 0), side(0.0, r, 2), arch(r),
+        on((0.0, 0.0), (0.0, 1.0)), on((1.0, 0.0), (1.0, 1.0)), on((0.0, 0.0), (1.0, 0.0)), on((0.0, 1.0), (1.0, 1.0)), on((1.0, 0.0), (0.0, 0.0)),
+    ];
+    let v = vec![pole(-l, 0), pole(-l, 2), DVec3::new(0.0, 0.0, 0.005), pole(r, 0), pole(r, 2)];
+    let curve = |index: u32, a: u32, b: u32| MeshEdge { curve: Some(Curve::Nurbs { index, t0: 0.0, t1: 1.0 }), v: [a, b], t0: 0.0, t1: 1.0 };
+    let point = MeshEdge { curve: Some(Curve::Degenerate), v: [2, 2], t0: 0.0, t1: 1.0 };
+    let e = vec![curve(0, 0, 2), curve(1, 1, 2), curve(2, 0, 1), curve(3, 2, 3), curve(4, 2, 4), curve(5, 3, 4), point, point];
+    let u = |edge: u32, reversed: bool| Use { edge, reversed };
+    // (The second half's own edge runs the other way along the section.)
+    let faces = [
+        MeshFace { surface: MeshSurface::Nurbs { index: 0 }, loops: vec![vec![u(2, false), u(1, false), u(6, true), u(0, true)]] },
+        MeshFace { surface: MeshSurface::Nurbs { index: 1 }, loops: vec![vec![u(3, true), u(7, true), u(4, false), u(5, true)]] },
+    ];
+    let pcurves = [vec![vec![Some(8), Some(7), Some(9), Some(6)]], vec![vec![Some(6), Some(10), Some(7), Some(9)]]];
+    let surfaces = [half(-l, 0.0), half(0.0, r)];
+    let out = mesh_body_with(&v, &e, &faces, Deflection { linear: 1e-3, angular: 0.3 }, MeshNurbs { curves: &curves, surfaces: &surfaces, face_pcurves: &pcurves, ..Default::default() });
+    let mut sides: std::collections::HashMap<[[u64; 3]; 2], i32> = Default::default();
+    let mut area = 0.0;
+    for m in &out.faces {
+        let m = m.as_ref().expect("both halves are meshed");
+        let bits = |i: u32| m.points[i as usize].to_array().map(|x| (x + 0.0).to_bits());
+        for t in &m.triangles {
+            let p = t.map(|i| m.points[i as usize]);
+            area += (p[1] - p[0]).cross(p[2] - p[0]).length() / 2.0;
+            for k in 0..3 {
+                let (a, b) = (bits(t[k]), bits(t[(k + 1) % 3]));
+                *sides.entry([a.min(b), a.max(b)]).or_default() += if a < b { 1 } else { -1 };
+            }
+        }
+    }
+    let open = |[a, b]: &[[u64; 3]; 2]| [a, b].iter().all(|p| f64::from_bits(p[0]).abs() < 1e-9);
+    assert!(sides.iter().all(|(s, n)| *n == 0 || !open(s)), "a gap along the section");
+    let arch = arch(0.0);
+    let section: f64 = (0..1000).map(|k| arch.at(k as f64 / 1000.0).distance(arch.at((k + 1) as f64 / 1000.0))).sum();
+    assert!((area / (section * (l + r)) - 1.0).abs() < 0.01, "area {area}");
+}
+
+#[test]
+fn a_tiny_hole_keeps_its_nodes_when_its_steps_overlap() {
+    // A hole 4 µm across, its circle split into two steps there and back.
+    let e = [MeshEdge { curve: Some(Curve::Circle { center: DVec3::ZERO, normal: DVec3::Z, xdir: DVec3::X, radius: 2e-6 }), v: [0, 0], t0: 0.0, t1: TAU }];
+    let at = |t: f64| DVec3::new(t.cos(), t.sin(), 0.0) * 2e-6;
+    let mut nodes = [Some(EdgeNodes { params: vec![0.0, TAU / 2.0, TAU], points: vec![at(0.0), at(TAU / 2.0), at(0.0)] })];
+    let cut = split_steps(&e, &mut nodes, &[((0, 0), (0, 1))], &[], 2, MeshNurbs::default(), &[1e-9; 8]);
+    assert!(cut.contains(&0));
+    assert_eq!(nodes[0].as_ref().unwrap().points.len(), 5);
+}
+
+#[test]
+fn a_closed_edge_that_starts_straight_is_split() {
+    use crate::nurbs::NurbsCurve;
+    // A closed B-spline whose curvature at its start is none: one step from it back to it bends nowhere.
+    let poles = [(0.0, 0.0), (1.0, 0.0), (2.0, 0.0), (3.0, 3.0), (-3.0, 3.0), (-2.0, 0.0), (-1.0, 0.0), (0.0, 0.0)];
+    let knots = vec![0.0, 0.0, 0.0, 0.0, 0.2, 0.4, 0.6, 0.8, 1.0, 1.0, 1.0, 1.0];
+    let c = NurbsCurve { degree: 3, knots, poles: poles.iter().map(|&(x, y)| DVec3::new(x, y, 0.0) * 1e-3).collect(), weights: Vec::new(), spans: Default::default() };
+    let n = nurbs_edge_nodes(&c, DVec3::ZERO, DVec3::ZERO, 0.0, 1.0, Deflection { linear: 1.0, angular: 1.05 }).expect("split");
+    assert!(n.points.len() > 6, "{} nodes", n.points.len());
+}
+
+#[test]
+fn a_kink_in_an_edge_leaves_no_run_of_ever_shorter_steps() {
+    use crate::nurbs::NurbsCurve;
+    // A straight piece that turns by 27 degrees into an arch, from either end: the straight one is one step.
+    let poles = [(0.0, 0.0), (1.0, 0.0), (2.0, 0.0), (4.0, 1.0), (6.0, 1.0), (8.0, 0.0)];
+    let knots = vec![0.0, 0.0, 0.0, 0.5, 0.5, 0.5, 1.0, 1.0, 1.0];
+    let poles: Vec<DVec3> = poles.iter().map(|&(x, y)| DVec3::new(x, y, 0.0) * 0.01).collect();
+    let c = NurbsCurve { degree: 2, knots, poles: poles.clone(), weights: Vec::new(), spans: Default::default() };
+    for (a, b) in [(0.0, 1.0), (1.0, 0.0)] {
+        let end = |t: f64| if t == 0.0 { poles[0] } else { poles[5] };
+        let n = nurbs_edge_nodes(&c, end(a), end(b), a, b, Deflection { linear: 0.1, angular: 0.02 }).expect("split");
+        let least = n.points.windows(2).map(|w| w[0].distance(w[1])).fold(f64::MAX, f64::min);
+        assert!(least > 1e-4, "{} nodes, a step of {least:.1e} m", n.points.len());
+        assert_eq!(n.params.iter().filter(|&&t| t <= 0.5).count(), 2, "{:?}", n.params);
+    }
+}
+
+#[test]
+fn a_node_beyond_the_outlines_chord_is_taken_out() {
+    // On the plane z 0, counter-clockwise from above: an outline's side from (0, 0) to (10, 0) mm whose curve sags to
+    // y -1, a node inside it at y -0.3 (between the two), one well inside.
+    let up = |x: f64, y: f64| [DVec3::new(x, y, 0.0) * 1e-3, DVec3::X, DVec3::Y];
+    let d1 = [up(0.0, 0.0), up(10.0, 0.0), up(5.0, 8.0), up(5.0, -0.3), up(5.0, 3.0)];
+    let points: Vec<DVec3> = d1[..3].iter().map(|d| d[0]).collect();
+    assert_eq!(folded(&points, &d1, &normals_of(&d1), &[[0, 1, 3], [1, 4, 3], [4, 0, 3], [1, 2, 4], [2, 0, 4]]), [3]);
+    assert_eq!(folded(&points, &d1, &normals_of(&d1), &[[0, 1, 4], [1, 2, 4], [2, 0, 4]]), [0u32; 0]);
+}
+
+#[test]
+fn a_part_of_a_loop_that_runs_the_wrong_way_is_turned() {
+    // Two triangles that touch at vertex 0, one loop of a face; the faces beyond their sides use the first's the other
+    // way, as a solid's do, and the second's the same way.
+    let line = |a: u32, b: u32| MeshEdge { curve: Some(Curve::Line), v: [a, b], t0: 0.0, t1: 1.0 };
+    let e = [line(0, 1), line(1, 2), line(2, 0), line(0, 4), line(4, 3), line(3, 0)];
+    let v = [(0.0, 0.0), (10.0, -5.0), (10.0, 5.0), (-10.0, -5.0), (-10.0, 5.0)].map(|(x, y)| DVec3::new(x, y, 0.0) * 1e-3);
+    let plane = MeshSurface::Plane { origin: DVec3::ZERO, normal: DVec3::Z, xdir: DVec3::X };
+    let u = |edge: u32, reversed: bool| Use { edge, reversed };
+    let whole = MeshFace { surface: plane, loops: vec![(0..6).map(|k| u(k, false)).collect()] };
+    let beyond = |k: u32, reversed: bool| MeshFace { surface: MeshSurface::Other, loops: vec![vec![u(k, reversed)]] };
+    let mut faces = vec![whole.clone()];
+    faces.extend((0..3).map(|k| beyond(k, true)));
+    assert!(with_loops_turned(&e, &faces).is_none(), "nothing beyond the second");
+    faces.extend((3..6).map(|k| beyond(k, false)));
+    let turned = with_loops_turned(&e, &faces).expect("turned");
+    assert_eq!(turned[0].loops[0], (0..6).map(|k| u(k, k > 2)).collect::<Vec<_>>());
+    assert_eq!(turned[1..], faces[1..]);
+    assert!(loop_nodes(&e, &turned[0].loops[0], &e.iter().map(|x| edge_nodes(&v, x, DEFL)).collect::<Vec<_>>()).is_some(), "still one loop");
+}
+
+#[test]
+fn a_node_far_from_the_last_is_found_on_a_bent_bspline() {
+    use crate::nurbs::NurbsSurface;
+    // A strip 60 mm long rolled up along u (a fillet round a corner): from every corner's parameters to every point.
+    let row = [(0.0, 0.0), (8.0, 0.0), (14.0, 2.0), (14.0, 9.0), (6.0, 12.0), (2.0, 6.0)];
+    let s = NurbsSurface {
+        udegree: 3,
+        vdegree: 1,
+        uknots: vec![0.0, 0.0, 0.0, 0.0, 0.3, 0.6, 1.0, 1.0, 1.0, 1.0],
+        vknots: vec![0.0, 0.0, 1.0, 1.0],
+        nu: 6,
+        nv: 2,
+        poles: row.iter().flat_map(|&(x, y)| [0.0, 60.0].map(|z| DVec3::new(x, y, z) * 1e-3)).collect(),
+        weights: Vec::new(),
+    };
+    let g = GridNurbs { closed: false, s: &s };
+    for i in 0..=10 {
+        for (j, seed) in [(0.0, 0.0), (0.0, 1.0), (1.0, 0.0), (1.0, 1.0), (0.5, 0.0)].into_iter().flat_map(|q| [(0, q), (1, q)]) {
+            let p = s.at(i as f64 / 10.0, j as f64);
+            let (q, d) = g.param_of(p, Some(DVec2::new(seed.0, seed.1)));
+            assert!(d < 1e-9, "u {} v {j} from {seed:?}: {q:?}, {d} m off", i as f64 / 10.0);
+        }
+    }
+}
+
+/// A lantern (Schwarz's) on 2 mm of the quarter round: rows a tenth of a millimetre apart, every other one half a step
+/// round, joined to the next as if they were far apart.
+fn lantern(s: &impl GridSurface) -> (Vec<DVec2>, Vec<[DVec3; 3]>, Vec<[u32; 3]>) {
+    let rows = 21usize;
+    let row = |j: usize| match j % 2 {
+        0 => vec![0.0, 0.25, 0.5, 0.75, 1.0],
+        _ => vec![0.0, 0.125, 0.375, 0.625, 0.875, 1.0],
+    };
+    let (mut nodes, mut ends) = (Vec::new(), Vec::new());
+    for j in 0..rows {
+        let first = nodes.len();
+        nodes.extend(row(j).into_iter().map(|u| DVec2::new(u, 0.1 * j as f64 / (rows - 1) as f64)));
+        ends.push((first, nodes.len() - 1));
+    }
+    let (low, high) = (ends[0], ends[rows - 1]);
+    let ring: Vec<usize> = (low.0..=low.1).chain(ends[1..rows - 1].iter().map(|e| e.1)).chain((high.0..=high.1).rev()).chain(ends[1..rows - 1].iter().rev().map(|e| e.0)).collect();
+    let inside: Vec<usize> = (0..nodes.len()).filter(|k| !ring.contains(k)).collect();
+    let at: Vec<cdt::Pt> = nodes.iter().map(|q| cdt::Pt { x: q.x, y: 200.0 * q.y }).collect();
+    let triangles = cdt::triangulate_with(&at, &[ring], &inside).expect("a triangulation");
+    let d1 = nodes.iter().map(|q| s.d1(q.x, q.y)).collect();
+    (nodes, d1, triangles)
+}
+
+#[test]
+fn triangles_that_stand_up_from_a_bend_are_laid_along_it() {
+    let s = quarter_round();
+    let g = GridNurbs { closed: false, s: &s };
+    let (nodes, d1, mut triangles) = lantern(&g);
+    let (off, _) = off_area(&g, &nodes, &d1, &triangles, 0.024, false, &mut Default::default()).expect("a lantern's area is wrong");
+    let round = 2e-3 * std::f64::consts::FRAC_PI_2 * 2e-3;
+    assert!(off > 0.05 * round && (flat_area(&d1, &triangles) - off - round).abs() < 1e-3 * round, "{:.4} of the face", off / round);
+    let count = triangles.len();
+    swap_sides(&nodes, |k| d1[k as usize][0], 0, &mut triangles);
+    assert_eq!(triangles.len(), count);
+    assert!((flat_area(&d1, &triangles) - round).abs() < 0.012 * round);
+    assert!(off_area(&g, &nodes, &d1, &triangles, 0.024, false, &mut Default::default()).is_none());
+    let wide: f64 = triangles.iter().map(|t| t.map(|k| nodes[k as usize])).map(|[a, b, c]| (b - a).perp_dot(c - a)).inspect(|w| assert!(*w > 0.0)).sum();
+    assert!((wide / 2.0 - 0.1).abs() < 1e-12);
+}
+
+#[test]
+fn sides_cut_in_their_middles_leave_no_gap() {
+    let s = quarter_round();
+    let (mut nodes, _, triangles) = lantern(&GridNurbs { closed: false, s: &s });
+    let of = |t: &[u32; 3]| [(t[0], t[1]), (t[1], t[2]), (t[2], t[0])];
+    let mut sides: Vec<(u32, u32)> = triangles.iter().flat_map(of).filter(|(a, b)| a < b && triangles.iter().flat_map(of).any(|s| s == (*b, *a))).collect();
+    sides.sort_unstable();
+    // Two of three: triangles with none, one, two and three of their sides cut.
+    let sides: Vec<(u32, u32)> = sides.into_iter().enumerate().filter(|(k, _)| k % 3 != 0).map(|(_, s)| s).collect();
+    let first = nodes.len() as u32;
+    let finer = cut_sides(&triangles, &sides, first);
+    nodes.extend(sides.iter().map(|&(a, b)| 0.5 * (nodes[a as usize] + nodes[b as usize])).collect::<Vec<_>>());
+    assert_eq!(finer.len(), triangles.len() + 2 * sides.len());
+    let wide: f64 = finer.iter().map(|t| t.map(|k| nodes[k as usize])).map(|[a, b, c]| (b - a).perp_dot(c - a)).inspect(|w| assert!(*w > 0.0)).sum();
+    assert!((wide / 2.0 - 0.1).abs() < 1e-12);
+    let open = |tris: &[[u32; 3]]| {
+        let all: HashSet<(u32, u32)> = tris.iter().flat_map(of).collect();
+        assert_eq!(all.len(), 3 * tris.len(), "a side used twice the same way");
+        all.iter().filter(|(a, b)| !all.contains(&(*b, *a))).count()
+    };
+    assert_eq!(open(&finer), open(&triangles));
+}
+
+#[test]
+fn nodes_taken_out_leave_no_hole() {
+    // 6 x 6 nodes in rows, two side by side and one by itself taken out.
+    let at = |k: usize| cdt::Pt { x: (k % 6) as f64 + 0.03 * (k / 6) as f64, y: (k / 6) as f64 + 0.05 * (k % 6) as f64 };
+    let triangles: Vec<[u32; 3]> = (0..25).map(|c| (c / 5 * 6 + c % 5) as u32).flat_map(|a| [[a, a + 1, a + 7], [a, a + 7, a + 6]]).collect();
+    let gone = [14, 15, 27];
+    let left = without(&triangles, &gone, &at).expect("holes filled");
+    assert_eq!(left.len(), triangles.len() - 2 * gone.len());
+    let kept: Vec<usize> = (0..36).filter(|k| !gone.contains(&(*k as u32))).collect();
+    let area = |t: &[u32; 3], node: &dyn Fn(u32) -> usize| {
+        let [a, b, c] = t.map(|k| at(node(k)));
+        ((b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x)) / 2.0
+    };
+    assert!(left.iter().all(|t| area(t, &|k| kept[k as usize]) > 0.0));
+    let sum: f64 = left.iter().map(|t| area(t, &|k| kept[k as usize])).sum();
+    let before: f64 = triangles.iter().map(|t| area(t, &|k| k as usize)).sum();
+    assert!((sum - before).abs() < 1e-9, "{sum} of {before}");
+    let sides: std::collections::HashSet<(u32, u32)> = left.iter().flat_map(|t| [(t[0], t[1]), (t[1], t[2]), (t[2], t[0])]).collect();
+    assert_eq!(sides.len(), 3 * left.len());
+    assert_eq!(sides.iter().filter(|(a, b)| !sides.contains(&(*b, *a))).count(), 20);
+}
+
+#[test]
+fn a_boxs_steps_serve_one_a_little_larger() {
+    let s = quarter_round();
+    let g = GridNurbs { closed: false, s: &s };
+    let k = steps_over(&g, DVec2::ZERO, DVec2::new(0.5, 0.5), Deflection { linear: 1e-3, angular: TAU / 12.0 }).expect("its steps");
+    assert!(k.serves(DVec2::ZERO, DVec2::new(0.51, 0.5)));
+    assert!(!k.serves(DVec2::ZERO, DVec2::new(0.6, 0.5)) && !k.serves(DVec2::splat(1.0), DVec2::splat(1.5)));
+}
+
+#[test]
+fn a_round_whose_parameters_run_askew_keeps_its_area_at_every_quality() {
+    use crate::nurbs::NurbsCurve;
+    // The quarter round again, each line along it 5 mm further on than its sixth of the way round from the last: its
+    // sides are 20 mm along the round and a steep turn round it.
+    let mut askew = quarter_round();
+    for (k, p) in askew.poles.iter_mut().enumerate() {
+        p.z += 0.015 * (k / 2) as f64;
+    }
+    let turn = |k: usize| NurbsCurve { degree: 2, knots: askew.uknots.clone(), poles: (0..3).map(|i| askew.poles[2 * i + k]).collect(), weights: vec![1.0, 0.5f64.sqrt(), 1.0], spans: Default::default() };
+    let curves = [turn(0), turn(1)];
+    let v = vec![askew.poles[0], askew.poles[4], askew.poles[5], askew.poles[1]];
+    let line = |a: u32, b: u32| MeshEdge { curve: Some(Curve::Line), v: [a, b], t0: 0.0, t1: 1.0 };
+    let round = |index: u32, a: u32, b: u32| MeshEdge { curve: Some(Curve::Nurbs { index, t0: 0.0, t1: 1.0 }), v: [a, b], t0: 0.0, t1: 1.0 };
+    let e = vec![round(0, 0, 1), line(1, 2), round(1, 3, 2), line(0, 3)];
+    let uses = [(0, false), (1, false), (2, true), (3, true)].map(|(edge, reversed)| Use { edge, reversed }).to_vec();
+    let face = MeshFace { surface: MeshSurface::Nurbs { index: 0 }, loops: vec![uses] };
+    let (surfaces, whole) = ([askew], 2e-3 * TAU / 4.0 * 0.02);
+    for (q, most) in [(6.0, 1500), (3.0, 3000), (1.0, 12000)] {
+        let defl = Deflection { linear: 2e-5 * q, angular: TAU / 36.0 * q };
+        let out = mesh_body_with(&v, &e, std::slice::from_ref(&face), defl, MeshNurbs { curves: &curves, surfaces: &surfaces, ..Default::default() });
+        let m = out.faces[0].as_ref().expect("meshed");
+        let sum: f64 = m.triangles.iter().map(|t| t.map(|i| m.points[i as usize])).map(|[a, b, c]| (b - a).cross(c - a).length() / 2.0).sum();
+        assert!((sum / whole - 1.0).abs() < area_off(defl), "{q}: {:+.4} of the face, {} triangles", sum / whole - 1.0, m.triangles.len());
+        assert!(m.triangles.len() < most, "{q}: {} triangles", m.triangles.len());
+    }
+}
+
+#[test]
+fn a_step_sags_no_more_than_a_corner_in_its_middle() {
+    for turn in [0.05, 0.2, 0.5] {
+        let long = 2.0_f64;
+        let corner = 0.5 * long * (0.5 * long * f64::tan(0.5 * turn));
+        assert!((most_sag(long * long, turn) - corner).abs() < 0.03 * corner, "{turn}: {} against {corner}", most_sag(long * long, turn));
     }
 }
