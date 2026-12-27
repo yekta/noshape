@@ -5498,6 +5498,18 @@ fn another_documents_part_changes_its_configuration(cx: &mut TestAppContext) {
     });
     assert_eq!(config.0.get(&inputs[1].id).map(String::as_str), Some("25 mm"));
     assert_eq!(shown(cx), rows("Default", "25 mm"));
+    cx.update_window(window, |_, w, cx| {
+        view.update(cx, |v, cx| {
+            v.selected = vec![top];
+            v.open_config(top, w, cx);
+            v.cancel_config(cx);
+            assert_eq!(v.selected, [top], "Cancel keeps the selection");
+            v.open_config(top, w, cx);
+            v.apply_config(cx);
+            assert!(v.selected.is_empty(), "✓ without a change clears it too");
+        })
+    })
+    .unwrap();
 }
 
 /// Live parity-open-1120 ob (ASM-INSERT-RELEASED-ITEMS, INSERT-OTHER-DOC-GRAPH-MARKS): an opened other document's

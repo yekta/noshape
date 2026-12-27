@@ -3844,15 +3844,12 @@ impl AssemblyView {
         let Some(s) = self.config_panel.take() else { return };
         let name = self.assembly(cx).and_then(|a| a.instance(s.instance).map(|i| i.name.clone())).unwrap_or_default();
         let id = s.instance;
-        let before = self.assembly(cx).cloned();
         self.edit(&noshape_ops::assembly::change_configuration_description(&name), cx, |a| {
             a.set_instance_config(id, values);
         });
-        // Nothing stays selected after a change (live cfg29-asm-change-configuration).
-        if self.assembly(cx) != before.as_ref() {
-            self.clear_selection();
-            self.refresh_scene(false, cx);
-        }
+        // Nothing stays selected, changed or not (live cfg29-asm-change-configuration, hm1227-asm-chgcfg-keep).
+        self.clear_selection();
+        self.refresh_scene(false, cx);
         cx.notify();
     }
 
