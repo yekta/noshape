@@ -6,7 +6,7 @@
 use glam::DVec3;
 use noshape_model::analysis::{Comb, Continuity, ContinuityTolerances, Extremum, FaceConnections};
 use noshape_model::display::StudioDisplay;
-use noshape_model::interference::Interference;
+use noshape_model::interference::{Interference, NotComputed};
 use noshape_model::reference::{BodyId, Reference};
 use noshape_model::regen::context::Context;
 
@@ -70,6 +70,10 @@ pub struct AnalysisResult {
     /// Interference detection: the overlaps with the two parts' names
     /// (`Interference::a` / `b` index `interference_parts`).
     pub interferences: Vec<(Interference, String, String)>,
+    /// The pairs whose overlap couldn't be computed, named the same way.
+    pub not_computed: Vec<(NotComputed, String, String)>,
+    /// How many pairs interference detection checked.
+    pub interference_pairs: usize,
     /// The parts interference detection checked, in order.
     pub interference_parts: Vec<BodyId>,
     /// Connection: curve endpoints and face connections.
@@ -160,10 +164,17 @@ pub fn analyze(ctx: &Context, display: &StudioDisplay, kind: AnalysisKind, sel: 
             let bodies: Vec<&noshape_model::regen::context::Body> = ids.iter().filter_map(|id| ctx.bodies.iter().find(|b| b.id == *id).map(|b| &**b)).collect();
             let shapes: Vec<noshape_kernel::Shape> = bodies.iter().map(|b| b.shape.clone()).collect();
             res.interference_parts = bodies.iter().map(|b| b.id.clone()).collect();
-            for i in noshape_model::interference::interferences(&shapes) {
-                let (a, b) = (bodies[i.a].name.clone(), bodies[i.b].name.clone());
-                res.interferences.push((i, a, b));
-            }
+            let checked = noshape_model::interference::interferences(&shapes);
+            res.interference_pairs = checked.pairs;
+            let name = |i: usize| bodies[i].name.clone();
+            res.interferences = checked.overlaps.into_iter().map(|i| {
+                let (a, b) = (name(i.a), name(i.b));
+                (i, a, b)
+            }).collect();
+            res.not_computed = checked.not_computed.into_iter().map(|n| {
+                let (a, b) = (name(n.a), name(n.b));
+                (n, a, b)
+            }).collect();
         }
         AnalysisKind::Dihedral => {
             let (mut lo, mut hi) = (f64::MAX, f64::MIN);

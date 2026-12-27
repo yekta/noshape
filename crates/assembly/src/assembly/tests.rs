@@ -161,7 +161,7 @@ fn two_blocks_fastened_face_to_face() {
     let t = res.occurrences[1].transform.transform_point3(DVec3::ZERO);
     assert!((t - o).length() < 1e-9);
     // Stacked blocks touch but do not interfere.
-    assert!(interference(&res, 1e-12).is_empty());
+    assert!(interference(&res, 1e-12).overlaps.is_empty());
     // BOM: one row, quantity 2.
     let b = bom(&res);
     assert_eq!(b.len(), 1);
@@ -289,7 +289,7 @@ fn revolute_pin_in_plate_hole() {
     let pin_mid = res.occurrences[1].transform.transform_point3(DVec3::new(0.0, 0.0, 0.015));
     assert!(pin_mid.truncate().length() < 1e-6 && (pin_mid.z - 0.005).abs() < 1e-6, "pin mid {pin_mid:?}");
     // Pin and hole have equal radii: no interference.
-    assert!(interference(&res, 1e-10).is_empty());
+    assert!(interference(&res, 1e-10).overlaps.is_empty());
 
     // Drive the revolute to 90 degrees: the pin's local X axis turns about the hole axis.
     let solved = res.prepared.solve(&SolveOptions { drive: Some((MateId(10), std::f64::consts::FRAC_PI_2)), ..Default::default() });
@@ -509,19 +509,33 @@ fn interference_bom_and_explode() {
         ..Default::default()
     };
     let res = ev.evaluate(&f.doc, &asm, &SolveOptions::default(), None);
-    let hits = interference(&res, 1e-12);
+    let hits = interference(&res, 1e-12).overlaps;
     assert_eq!(hits.len(), 1, "{hits:?}");
     let expected = 0.04 * 0.02 * 0.005;
     assert!((hits[0].volume - expected).abs() < 1e-10, "{} vs {expected}", hits[0].volume);
     // The Interference detection dialog: only the instances to analyze, with
     // the overlap's box and mesh (live assembly/735–736).
-    let rows = super::analysis::instance_interferences(&res, &[InstanceId(1), InstanceId(2)], false);
+    let rows = super::analysis::instance_interferences(&res, &[InstanceId(1), InstanceId(2)], false).overlaps;
     assert_eq!(rows.len(), 1);
     assert_eq!((rows[0].a.clone(), rows[0].b.clone()), (vec![InstanceId(1)], vec![InstanceId(2)]));
     let (lo, hi) = rows[0].overlap.bounds;
     assert!(((hi - lo) - DVec3::new(0.04, 0.02, 0.005)).length() < 1e-6, "{lo:?} {hi:?}");
     assert!(!rows[0].overlap.indices.is_empty());
-    assert!(super::analysis::instance_interferences(&res, &[InstanceId(1), InstanceId(3)], false).is_empty());
+    let apart = super::analysis::instance_interferences(&res, &[InstanceId(1), InstanceId(3)], false);
+    assert!(apart.overlaps.is_empty() && apart.not_computed.is_empty(), "{apart:?}");
+    // A part without a shape: its pairs are named with the reason, not left out as if they didn't overlap; the one far
+    // away needs no shape to tell.
+    let mut broken = res.clone();
+    broken.occurrences[1].body = BodyId { feature: crate::reference::FeatureId(u64::MAX), index: 0 };
+    let why = "the part isn't in its Part Studio".to_string();
+    let named = |c: Vec<super::analysis::NotComputed>| c.into_iter().map(|n| (n.a, n.b, n.reason)).collect::<Vec<_>>();
+    let pair = vec![(vec![InstanceId(1)], vec![InstanceId(2)], why)];
+    let checked = super::analysis::instance_interferences(&broken, &[InstanceId(1), InstanceId(2), InstanceId(3)], false);
+    assert!(checked.overlaps.is_empty(), "{checked:?}");
+    assert_eq!(named(checked.not_computed), pair);
+    let checked = interference(&broken, 1e-12);
+    assert!(checked.overlaps.is_empty(), "{checked:?}");
+    assert_eq!(named(checked.not_computed), pair);
     let b = bom(&res);
     assert_eq!(b.len(), 1);
     assert_eq!(b[0].quantity, 3);

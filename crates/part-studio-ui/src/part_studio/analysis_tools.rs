@@ -144,6 +144,10 @@ pub struct ToolResult {
     pub deviation_map: Option<Arc<DeviationMap>>,
     /// Interference detection: the overlaps (with the two parts' names) and their red meshes.
     pub interferences: Vec<(noshape_model::interference::Interference, String, String)>,
+    /// The pairs whose overlap couldn't be computed, with the two parts' names.
+    pub not_computed: Vec<(noshape_model::interference::NotComputed, String, String)>,
+    /// Live's bubble about them, until its × (whether nothing could be computed, the text).
+    pub interference_message: Option<(bool, &'static str)>,
     pub interference_meshes: Vec<noshape_render::MeshHandle>,
     /// Connection: curve endpoints, face edge segments and the boundaries
     /// of faces that connect to nothing.
@@ -488,10 +492,12 @@ impl PartStudioView {
         match t.kind {
             ToolKind::Interference => {
                 let parts: Vec<String> = t.selection.iter().map(|r| labeler(r).to_string()).collect();
-                let found: Vec<String> = match t.result.as_ref().map(|r| r.interferences.as_slice()) {
-                    Some([]) | None => vec!["No interferences".into()],
-                    Some(list) => list.iter().map(|(_, a, b)| format!("{a} and {b}")).collect(),
-                };
+                let list = t.result.as_ref();
+                let mut found: Vec<String> = list.into_iter().flat_map(|r| &r.interferences).map(|(_, a, b)| format!("{a} and {b}")).collect();
+                found.extend(list.into_iter().flat_map(|r| &r.not_computed).map(|(_, a, b)| noshape_ops::assembly::not_computed_label(&format!("{a} and {b}"))));
+                if found.is_empty() {
+                    found.push("No interferences".into());
+                }
                 return Some(json!({ "title": "Interference detection", "titleState": "ok", "kind": "feature", "tabs": [], "fields": [
                     { "label": "Parts to analyze", "kind": "query", "items": parts, "active": true, "state": "ok" },
                     { "label": "Interferences", "kind": "query", "items": found, "active": false, "state": "ok" }
@@ -838,7 +844,13 @@ impl PartStudioView {
                     let bodies: Vec<&noshape_model::regen::context::Body> = ids.iter().filter_map(|id| ctx.bodies.iter().find(|b| b.id == *id).map(|b| &**b)).collect();
                     let shapes: Vec<noshape_kernel::Shape> = bodies.iter().map(|b| b.shape.clone()).collect();
                     let up = self.gpu.uploader();
-                    for i in noshape_model::interference::interferences(&shapes) {
+                    let checked = noshape_model::interference::interferences(&shapes);
+                    res.interference_message = noshape_ops::assembly::interference_message(checked.pairs, checked.not_computed.len());
+                    for n in checked.not_computed {
+                        let (a, b) = (bodies[n.a].name.clone(), bodies[n.b].name.clone());
+                        res.not_computed.push((n, a, b));
+                    }
+                    for i in checked.overlaps {
                         let pick = vec![0u32; i.positions.len()];
                         res.interference_meshes.push(up.upload_mesh_parts(&i.positions, &i.normals, &pick, &i.indices));
                         let (a, b) = (bodies[i.a].name.clone(), bodies[i.b].name.clone());
@@ -1345,6 +1357,7 @@ impl PartStudioView {
                 // "L x W x H" as tooltip; hover outlines it, a click makes the
                 // row bold and zooms to it; "No interferences" otherwise.
                 let rows = t.result.as_ref().map(|r| r.interferences.clone()).unwrap_or_default();
+                let failed = t.result.as_ref().map(|r| r.not_computed.clone()).unwrap_or_default();
                 let picked = self.ui.interference_picked;
                 let row = |id: SharedString, text: String| {
                     if floating {
@@ -1353,7 +1366,7 @@ impl PartStudioView {
                     h_flex().id(id).h(noshape_ui::md(24.)).pl(px(6.)).pr(px(20.)).text_size(noshape_ui::pane_text(13.33)).text_color(gpui_kit::rgb(0x666666)).child(div().flex_1().truncate().child(text))
                 };
                 let mut list = Vec::new();
-                if rows.is_empty() && !t.selection.is_empty() && t.result.is_some() {
+                if rows.is_empty() && failed.is_empty() && !t.selection.is_empty() && t.result.is_some() {
                     list.push(row("at-intf-none".into(), "No interferences".into()).into_any_element());
                 }
                 for (k, (i, a, b)) in rows.iter().enumerate() {
@@ -1386,6 +1399,10 @@ impl PartStudioView {
                             }))
                             .into_any_element(),
                     );
+                }
+                for (k, (n, a, b)) in failed.iter().enumerate() {
+                    let label = noshape_ops::assembly::not_computed_label(&format!("{a} and {b}"));
+                    list.push(row(SharedString::from(format!("at-intf-failed-{k}")), label).text_color(p().error).tooltip(crate::ui::tooltip(n.reason.clone())).into_any_element());
                 }
                 body = body.child(if floating {
                     crate::os_ui::result_box("at-intf", "Interferences", false, list).cursor_default().into_any_element()

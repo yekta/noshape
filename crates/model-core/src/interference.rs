@@ -17,30 +17,63 @@ pub struct Interference {
     pub indices: Vec<u32>,
 }
 
-/// Every pair of `shapes` whose solids overlap by more than a sliver.
-pub fn interferences(shapes: &[Shape]) -> Vec<Interference> {
-    let mut out = Vec::new();
+/// A pair whose overlap couldn't be computed (indices into the input list), and why.
+#[derive(Clone, Debug)]
+pub struct NotComputed {
+    pub a: usize,
+    pub b: usize,
+    pub reason: String,
+}
+
+/// What checking every pair found. A pair in neither list doesn't overlap.
+#[derive(Clone, Debug, Default)]
+pub struct Checked {
+    /// How many pairs were checked.
+    pub pairs: usize,
+    pub overlaps: Vec<Interference>,
+    pub not_computed: Vec<NotComputed>,
+}
+
+/// Every pair of `shapes` whose solids overlap by more than a sliver, and every pair that can't be told.
+pub fn interferences(shapes: &[Shape]) -> Checked {
+    interferences_by(shapes, |a, b| noshape_kernel::common(a, b).map(|c| c.shape))
+}
+
+fn interferences_by(shapes: &[Shape], common: impl Fn(&Shape, &Shape) -> noshape_kernel::Result<Shape>) -> Checked {
+    let mut out = Checked::default();
+    let boxes: Vec<_> = shapes.iter().map(|s| s.bounding_box(false)).collect();
     for a in 0..shapes.len() {
         for b in a + 1..shapes.len() {
-            let (Ok(ba), Ok(bb)) = (shapes[a].bounding_box(false), shapes[b].bounding_box(false)) else { continue };
-            // Boxes apart: nothing to compute.
-            if ba.min.cmpgt(bb.max).any() || bb.min.cmpgt(ba.max).any() {
-                continue;
+            out.pairs += 1;
+            match overlap(shapes, &boxes, (a, b), &common) {
+                Ok(found) => out.overlaps.extend(found),
+                Err(e) => out.not_computed.push(NotComputed { a, b, reason: e.to_string() }),
             }
-            let Ok(common) = noshape_kernel::common(&shapes[a], &shapes[b]) else { continue };
-            let shape = common.shape;
-            let Ok(volume) = noshape_kernel::mass_properties(&shape).map(|p| p.mass) else { continue };
-            let size = (ba.max - ba.min).length().min((bb.max - bb.min).length()).max(1e-12);
-            if volume <= size.powi(3) * 1e-9 {
-                continue;
-            }
-            // The tight box (qa5 AN4: the loose one read 35.485 x 20.233 x 10 for 30 x 20 x 10).
-            let Ok(bx) = shape.bounding_box(true) else { continue };
-            let Ok(mesh) = noshape_kernel::tessellate(&shape, size * 2e-3, 0.3, false) else { continue };
-            out.push(Interference { a, b, volume, bounds: (bx.min, bx.max), positions: mesh.positions, normals: mesh.normals, indices: mesh.indices });
         }
     }
     out
+}
+
+type Boxes = Vec<noshape_kernel::Result<noshape_kernel::BoundingBox>>;
+
+fn overlap(shapes: &[Shape], boxes: &Boxes, (a, b): (usize, usize), common: &impl Fn(&Shape, &Shape) -> noshape_kernel::Result<Shape>) -> noshape_kernel::Result<Option<Interference>> {
+    let (ba, bb) = (boxes[a].clone()?, boxes[b].clone()?);
+    // Boxes apart: nothing to compute.
+    if ba.min.cmpgt(bb.max).any() || bb.min.cmpgt(ba.max).any() {
+        return Ok(None);
+    }
+    let shape = common(&shapes[a], &shapes[b])?;
+    let volume = noshape_kernel::mass_properties(&shape)?.mass;
+    let size = (ba.max - ba.min).length().min((bb.max - bb.min).length()).max(1e-12);
+    if volume <= size.powi(3) * 1e-9 {
+        return Ok(None);
+    }
+    // The tight box (qa5 AN4: the loose one read 35.485 x 20.233 x 10 for 30 x 20 x 10). An overlap whose box or mesh
+    // fails is still an overlap: the space the two boxes share, nothing drawn in red.
+    let bounds = shape.bounding_box(true).map_or((ba.min.max(bb.min), ba.max.min(bb.max)), |x| (x.min, x.max));
+    let mesh = noshape_kernel::tessellate(&shape, size * 2e-3, 0.3, false);
+    let (positions, normals, indices) = mesh.map_or_else(|_| Default::default(), |m| (m.positions, m.normals, m.indices));
+    Ok(Some(Interference { a, b, volume, bounds, positions, normals, indices }))
 }
 
 #[cfg(test)]
@@ -51,7 +84,9 @@ mod tests {
     fn overlapping_boxes_interfere_and_apart_ones_dont() {
         let b = |lo: [f64; 3], hi: [f64; 3]| noshape_kernel::make_box_corners(DVec3::from(lo), DVec3::from(hi)).unwrap();
         let shapes = [b([0.0; 3], [2.0, 2.0, 2.0]), b([1.0, 1.0, 1.0], [3.0, 3.0, 3.0]), b([10.0; 3], [11.0; 3])];
-        let found = interferences(&shapes);
+        let checked = interferences(&shapes);
+        assert!(checked.not_computed.is_empty(), "{:?}", checked.not_computed);
+        let found = checked.overlaps;
         assert_eq!(found.len(), 1);
         let i = &found[0];
         assert_eq!((i.a, i.b), (0, 1));
@@ -67,9 +102,37 @@ mod tests {
         let frame = noshape_kernel::Plane::new(DVec3::ZERO, DVec3::Z, DVec3::X);
         let cyl = noshape_kernel::make_cylinder(&frame, 1.0, 2.0, std::f64::consts::TAU).unwrap();
         let half = noshape_kernel::make_box_corners(DVec3::new(0.0, -2.0, 0.0), DVec3::new(2.0, 2.0, 2.0)).unwrap();
-        let found = interferences(&[cyl, half]);
+        let found = interferences(&[cyl, half]).overlaps;
         assert_eq!(found.len(), 1);
         let (lo, hi) = found[0].bounds;
         assert!(lo.distance(DVec3::new(0.0, -1.0, 0.0)) < 1e-6 && hi.distance(DVec3::new(1.0, 1.0, 2.0)) < 1e-6, "{lo} {hi}");
+    }
+
+    /// A pair whose common fails is named with its reason, never left out as if it didn't overlap; the others are found.
+    #[test]
+    fn a_pair_that_cant_be_computed_is_named() {
+        let b = |lo: f64, hi: f64| noshape_kernel::make_box_corners(DVec3::splat(lo), DVec3::splat(hi)).unwrap();
+        let shapes = [b(0.0, 2.0), b(1.0, 3.0), b(1.5, 4.0), b(10.0, 11.0)];
+        let volume = |s: &Shape| noshape_kernel::mass_properties(s).unwrap().mass;
+        let checked = interferences_by(&shapes, |x, y| {
+            if volume(x) == volume(&shapes[0]) && volume(y) == volume(&shapes[1]) {
+                return Err(noshape_kernel::KernelError::OperationFailed("no common".into()));
+            }
+            noshape_kernel::common(x, y).map(|c| c.shape)
+        });
+        let failed: Vec<_> = checked.not_computed.iter().map(|n| (n.a, n.b, n.reason.as_str())).collect();
+        assert_eq!((checked.pairs, failed), (6, vec![(0, 1, "operation failed: no common")]));
+        assert_eq!(checked.overlaps.iter().map(|i| (i.a, i.b)).collect::<Vec<_>>(), [(0, 2), (1, 2)]);
+    }
+
+    /// Parts that touch at a face, an edge or a corner, or whose boxes alone overlap, are computed and don't overlap.
+    #[test]
+    fn parts_that_only_touch_are_computed() {
+        let b = |lo: [f64; 3], hi: [f64; 3]| noshape_kernel::make_box_corners(DVec3::from(lo), DVec3::from(hi)).unwrap();
+        let frame = noshape_kernel::Plane::new(DVec3::new(3.0, 3.0, 0.0), DVec3::Z, DVec3::X);
+        let round = noshape_kernel::make_cylinder(&frame, 1.2, 1.0, std::f64::consts::TAU).unwrap();
+        let shapes = [b([0.0; 3], [2.0, 2.0, 1.0]), b([2.0, 0.0, 0.0], [3.0, 1.0, 1.0]), b([-1.0, -1.0, 0.0], [0.0, 0.0, 1.0]), b([-1.0; 3], [0.0; 3]), round];
+        let checked = interferences(&shapes);
+        assert!(checked.overlaps.is_empty() && checked.not_computed.is_empty(), "{:?}, {:?}", checked.overlaps.len(), checked.not_computed);
     }
 }

@@ -4248,6 +4248,51 @@ fn two_parts_document(cx: &mut TestAppContext, name: &str, make: impl FnOnce(&mu
     path
 }
 
+/// Interference detection never says "No interferences" when a pair couldn't be computed: the dialog names the pair, the
+/// reason in its tooltip, under live's red bubble (INTERFERENCE-ERROR-SAYS-NONE: two parts sharing 1,155 mm³ read as none).
+#[gpui::test]
+fn interference_detection_names_a_pair_it_cant_compute(cx: &mut TestAppContext) {
+    let path = two_parts_document(cx, "interference-failed", |_| ());
+    let (window, view) = open_assembly_with_front(cx, &path);
+    let check = |cx: &mut TestAppContext| {
+        cx.update(|cx| view.update(cx, |v, cx| v.open_interference_whole(cx)));
+        for _ in 0..200 {
+            draw(cx, window);
+            if cx.update(|cx| view.read(cx).ui.interference.as_ref().unwrap().done) {
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(10));
+        }
+        draw(cx, window);
+        cx.update(|cx| {
+            let v = view.read(cx);
+            let d = v.ui.interference.as_ref().unwrap();
+            assert!(d.done, "the check ends");
+            (v.interference_texts(d, cx), d.not_computed.iter().map(|n| n.reason.clone()).collect::<Vec<_>>())
+        })
+    };
+    let bubble = |cx: &mut TestAppContext| {
+        draw(cx, window);
+        let shown = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("toast-prompt").is_some();
+        let text = cx.update_window(window, |_, _, cx| view.read(cx).ui_state(cx)["message"].as_str().map(str::to_string)).unwrap();
+        (shown, text)
+    };
+    assert_eq!(check(cx), (vec!["No interferences".to_string()], vec![]), "the two parts are apart");
+    assert_eq!(bubble(cx), (false, None));
+    view.update(cx, |v, cx| {
+        v.close_interference(cx);
+        // Part 2 loses its shape and its box: nothing can tell whether it meets Part 1.
+        let mut result = (*v.result).clone();
+        result.occurrences[1].body.index = 99;
+        result.occurrences[1].local_bounds = None;
+        v.result = std::sync::Arc::new(result);
+    });
+    assert_eq!(check(cx), (vec!["Part 1 <1> and Part 2 <1>: couldn't be computed".to_string()], vec!["the part isn't in its Part Studio".to_string()]));
+    assert_eq!(bubble(cx), (true, Some("An error occurred while checking for interferences.".to_string())), "the only pair failed");
+    view.update(cx, |v, cx| v.close_interference(cx));
+    assert_eq!(bubble(cx), (false, None), "the bubble goes with its dialog");
+}
+
 /// Live2 errors-1119 a2: with two parts fixed, the amber warning sits on each fixed icon and on the root row's (its name
 /// cut short so the icon shows), with no second warning beside; the rows span the list, so a row's flyout starts at the
 /// list's right edge.
