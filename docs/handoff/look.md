@@ -1,4 +1,4 @@
-# look: handoff (2026-12-27, 02:45 UTC)
+# look: handoff (2026-12-27, 03:11 UTC)
 
 Owns the icons, the 3D view's look and the view cube, sketch mode's look, and the new look of Documents, Preferences, company settings, history, releases,
 Feature Studio, section view, analysis panels, tool search and About (docs/DESIGN.md; briefs in `/root/lead-scratch/design/prompt-common.txt` and `prompt-look.txt`).
@@ -17,8 +17,8 @@ The new look shows only with `NOSHAPE_THEME=light|dark` or the choice in Prefere
 | Branch | Worktree | State |
 |---|---|---|
 | `agent/look-after` | (none) | **landed**, last commit `632275a2f9`, design told; the copies on vibe2 are deleted |
-| `agent/look-faults` | look-faults | `637a5c3bf2`, four proper commits on main (`095ea26c71`): faults 1 to 6. Theme test and guard green; the compile and the scene tests are in `look-ffb` |
-| `agent/look-mesh` | look-mesh | parked in `0a4f8fcedb` with its debug and probe; its last commit is in build `f`, not compiled before: not to land as it is, see the mesh part |
+| `agent/look-faults` | look-faults | `0cef02885f`, four proper commits (a missing import fixed since): faults 1 to 6. Theme test and guard green, 719 scene tests pass on ymini2; the app is compiled again by `look-ff3` |
+| `agent/look-mesh` | look-mesh | `7a7721bf18`, one clean commit on main (`fc20c36c81`): the mesh faults. Left: the check against main and bool's gate, see the mesh part. `agent/look-mesh-debug` is the same with the debug lines. The worktree has the probe back, uncommitted (`tests/all.rs`, `zz_probe.rs`, `.zzb.sh`): never commit it |
 | `agent/look-stl` | look-sketch | `e8d47eeff9` on main: an export whose mesh has gaps says so (bell, file tab message, op's `warning` and `open_parts`). Its compile and tests: `look-stlb`; lands on its own |
 
 `agent/look-after-before`, `-old`, `agent/look-top`, `agent/look-stack`, `agent/look-faults-wip` are backups. The worktree look-sketch also holds `.y/whole.rs` for the 05:10 run (never commit it): keep it until then. design's `design-cut` changes the same four dialog files as look-faults: whoever lands second rebases.
@@ -38,44 +38,28 @@ When it lands: tell design the sha, that faults 4 to 6 touch `release_dialog.rs`
 
 ## In flight (units, don't start again)
 Scripts and logs are in `/root/look-scratch`; each `.finished` / `.done` file appears when its run is over.
-- `look-ffb` (`ffb.sh` -> `ffb.log`, `ffb.finished`), ymini2, waiting for its slot or running since 02:10: the app checked, the scene tests, the Part Studio zoom test, then the drag in a sketch of 400 circles with the
-  finer curves and without, three rounds each. Next: fix what fails; the drag may be no slower with them than without.
-- `look-ffpics` (`ffpics.sh` -> `ffpics.log`, `ffpics.finished`, pictures in `win/ff/<theme>/<scene>/NN.png`), ymini2, queued 02:21: the app, the pictures, then the box tests of eight crates, one ticket. It should run after `look-ffb`, whose ticket the lead has parked and puts second.
+- `look-ff3` (`ff3.sh` -> `ffpics.log`, `ffpics.finished`, pictures in `win/ff/<theme>/<scene>/NN.png`), ymini2, ticket 1798339914.23056, put aside by the lead at 03:03: one ticket for the app, the pictures, the Part Studio zoom test, the drag in a
+  sketch of 400 circles (split and `NOSPLIT=1`, three rounds each; it may be no slower split), then the box tests if under 25 min. It replaces `look-ffb` (its result: the missing import, scene tests green) and `look-ffpics` (1798338109.280, stopped).
 - `look-stlb` (`stlb.sh` -> `stlb.log`, `stlb.finished`), ymini, queued 02:21: ops export and coverage tests, the app checked.
-- `look-meshb` (`meshb.sh f` -> `meshb.log`, `meshb.done`), vibe2, started 02:44: brep's `mesh::` tests, the kernel test binary, then the probes on the four private files -> `~/tmp/look-gog/p-f/`.
+- `look-meshb` (`meshchain.sh s` -> `meshb.done`, then `meshord.done`), vibe2, started 03:10: the clean commit's brep `mesh::` tests, kernel `mesh_repair::` tests, the private probes (`p-s`), then 873 ordinary bodies against main.
 - `look-whole.timer`, 05:10 UTC on 27 December: `whole.sh` on ymini2 -> `whole.finished`: Classic against New in the 3D view. Needs the worktree look-sketch and ymini2 `agents/look-panels`.
 - spark `look-sk4` waits aside. The lead moves ymini2's tickets between `slotq` and `slotq.aside`: leave them.
 
 ## The mesh faults (P1, the user's report; files are PRIVATE)
 MESH-BLACK-BIG-FACE, STL-OPEN-BIG-FACE, MESH-FILLET-PINCH. Files: vibe2 `~/lead-private/goggles-1227` (`native/mesh_pinch_fillet.noshape`, `native/display_mesh_fillet.noshape`, `bug7/b6v1.noshape` Part 1).
 vibe2 or local only, mode 700, never spark or a Mac, nothing heavy on local. My copies, to delete when done: vibe2 `~/tmp/look-gog`, local `/root/look-scratch/gog/`.
-- **Cause, one for all three**: one face our mesher declines sends the faces on its curved edges, often the whole part, to BRepMesh, which leaves holes or distorts faces. Same with `NOSHAPE_MESH_RUST=0`.
-- **New in `c01e68bbf6`, not compiled yet** (the results below are probe `c`'s, from before it):
-  - A coarse edge's nodes: the search accepted a miss of up to a quarter of the step (one node 7 mm off, at the wrong corner). Now 0.02 mm at most (`OFF_SURFACE`), then it searches afresh. "a boundary node off the surface" is
-    as strict as before; that this also ends those declines in the STL export is a guess until probe `d`.
-  - `coarse_steps`: steps that cut off more of a face than they do of a disc at that quality (or 0.5 %) are halved, by the same rounds as crossings (`halve`, was `uncross`).
-  - `cdt::triangulate_lobes`: an outline that meets itself at a node with a sliver turned inside out (b6v1's face): the lobe cut off and triangulated on its own. Local replay of the recorded outlines (`gog/cdt/cdtrun`): those
-    that failed for this now pass, every side used once. Only in the last round, for faces whose triangulation failed.
-  - Export: always meshes with ours too, and takes ours when it has fewer open sides, or as many and a face of BRepMesh's is over 2 % off in area. The extra time is not measured.
-  - 4 new tests in `mesh/tests.rs`; check that each fails without its fix.
-- **Next**: read `meshb.done` and `p-d/*.out` against the bar; then `meshord.sh` (-> `meshord.done`; new against main on 873 ordinary bodies, time, triangles, open sides) and `python3 -I ordcmp.py`; remove the debug; bool's gate.
-- **In look-mesh, `585adc1070`** (`crates/brep/src/mesh/{mod,cdt,tests}.rs`, `crates/kernel/src/{mesh,mesh_repair}.rs`; brep's 22 `mesh::` tests pass on vibe2):
-  crossing outlines split again (`uncross`, in each pass before the B-spline faces); faces across a closed B-spline's seam; outlines that touch themselves at a node (`join_twins`); two nodes on one parameter at a
-  fillet's tip (`apart_on_a_tip`); the closing check measured on the surface, not in parameters; nodes nearer than 1e-6 of the diagonal dropped per edge, not per face (`thin`); the STL export takes ours when
-  BRepMesh's is open and ours less so.
-- **Results of probe `e`** (`dfa8906436`, 02:42; vibe2 `~/tmp/look-gog/p-e/*.{out,err}`; q 6, 3, 1, 0.24 = coarse, medium, fine, very fine). `open` counts sides with other than two triangles, `GAPS` sides whose triangles run the same way (as the exporter counts):
-  - plate: 10 of 10 ours, no open side (the 1 or 2 "open" have four triangles: two edges on the same points at the tip). `display_mesh_fillet`: 64 of 64 ours, 0 open; face 11 3 % too big at medium.
-  - `mesh_pinch_fillet`: display 14 of 14 ours, 0 open; STL 0 ours. **Cause:** the vertex at (11.157, -63.472, 12.263) mm lies 0.40 and 0.77 mm off its three faces; probably also why face 4 is 10 % too small at medium, 17 % at coarse (the bend nodes changed nothing there).
-  - b6v1: 147 of 147 ours and 0 open in display at medium, fine, very fine and in STL Fine, Medium, Coarse; coarse display 44 ours, 22 open. **Cause:** two planes whose tiny hole (edges 64 and 65) lost its nodes as a "loop over itself". GAPS isn't 0: 6 at STL Fine, 7 at Medium (at Medium two sides have four triangles, faces 2, 7 and 11); small faces 10 to 14, 19, 22 are 4 to 14 % off at medium and STL Coarse, not explained yet.
-  - Display GAPS are higher (plate 132, `display_mesh_fillet` 148 at very fine): sides whose two triangles run the same way, not open; see whether main has them too.
-- **New in `0a4f8fcedb`, build `f`** (a test each): `off_vertices` puts a vertex that is off all its curves where they meet, only if their ends agree to a tenth of that distance, and then for all its faces or none (if the ends don't agree nothing is moved: the "ZZ vertex" lines in `pinchstl.err` give the ends, decide from them); `halve` keeps a tiny closed edge's nodes; the cap in `too_bent` raised (its test failed in build `e`). The probe now names the faces of the GAPS, and "ZZ area" lines give each face's area and what its edges cut off.
-- **Next**: read `meshb.done` and `p-f`; pinch STL ours, b6v1 coarse closed, GAPS to 0 in every STL (else the "Export has gaps" message fires on a closed part), the areas; then `meshord.sh` + `ordcmp.py` (time, triangles against main), export time, each new test failing without its fix, bool's gate.
-- **The bar (lead)**: no open edges at any quality, display and export, on all four files; each face's area within the quality's own error (3 % too small at fine is a fault). Fix the cause of each decline; never
-  loosen "a boundary node off the surface" (`off` = 0.25 x linear) to get faces through. When a part still can't be meshed closed, the export has to say so (today it writes an open STL and reports
-  success): its own small change. Time and triangle count on a few ordinary documents against main, then bool's gate.
-- **Remove before landing**: `zz_dump` and its calls, the "ZZ" eprintlns, `.zzb.sh` (untracked), `crates/kernel/tests/zz_probe.rs` and `mod zz_probe;` in `tests/all.rs`; squash the parked commit.
-- **How**: `systemd-run ... bash /root/look-scratch/meshb.sh <tag>` builds on vibe2 (one slot, may wait) and runs the probes -> `meshb.log`, `meshb.done`, `p-<tag>/`. Check that each new test fails without its fix; brep and
-  kernel tests; the real documents (vibe2 `gog.py`; `python3 jn.py <app> <file> <out dir> Fine` counts open edges); `tools/bool/gate.sh <sha>`; land; tickets.
+- **Cause, one for all three**: one face our mesher declines sends the faces on its curved edges, often the whole part, to BRepMesh, which leaves holes or distorts faces.
+- **The bar (lead)**: no open edges at any quality, display and export, on all four files; each face's area within the quality's own error. Never loosen "a boundary node off the surface". An export that can't be closed says so (`agent/look-stl`).
+- **Where it stands (probe `r`, 03:09, before the squash; `python3 -I psum.py p-<tag>` in vibe2 `~/tmp/look-gog`)**: every STL quality of the four files has no open side and no side used twice the same way. Display: every face ours and none open at every
+  quality measured (b6v1 at coarse ran out of time on the loaded host: see `p-s`). Areas: fine and very fine all within 3 %. **Not at the bar yet at medium**: the pinched part's face 12 3.4 % too small; b6v1's narrow faces 12 (3.2 for 3.37 mm2), 14 (0.94 for 0.81),
+  16 (0.59 for 0.62) and the sliver 11: faces that curve in their own plane; `too_bent`'s `OVER` and `coarse_steps`' signed sum (losses and gains cancel) are where to look. b6v1's STL Medium has only the sliver, STL Coarse also face 12 (3.2 %).
+  Left on the plate's display at fine and very fine: triangles under 1 um at its tip that the display's `tidy_triangles` turns by their normals; not visible.
+- **What the last builds added** (each with a test): a vertex whose curves end in two places gets one vertex at each and the section between them, stored as a point, meshed as the arc it is (`at_curves`, the pinched fillet); a loop part that runs against
+  the faces beyond it is turned (`with_loops_turned`, b6v1's face 2); a closed edge is never one step; nodes that turn a triangle over are left out (`folded`); inner sides that cut across a narrow face's own turn are split (`too_bent`); edges that cut off
+  too much area have 4 rounds of their own after the crossings'; `orient_by_neighbours` and `repair_folded_faces` leave a side with two triangles each way alone.
+- **Next**: read `meshb.done` (33 brep tests, 6 kernel) and `p-s`; `meshord.done`, then `python3 -I ordcmp.py` (time, triangles against main; vibe2 was at load 37 at 03:09, so compare only the interleaved runs); the export's time (it always meshes with ours
+  too); each new test fails without its fix; `tools/bool/gate.sh <sha>`; land; tickets; delete the private copies and vibe2 `bin-new`, `bin-old`, `agent/look-mesh-debug`.
+- **How**: `systemd-run ... bash /root/look-scratch/meshb.sh <tag>` builds on vibe2 and runs the probes. The probe's source is also in `/root/look-scratch/zz_probe.rs`. Real documents: vibe2 `gog.py`; `python3 jn.py <app> <file> <out dir> Fine` counts open edges.
 
 ## After that
 1. Read `whole.finished`; then the interface around the view, Classic against New: `uiaudit-run.sh <app> <src> <out>` in one spark slot (a `--profile ui-bench` build), `uiaudit-cmp.py <out>`. The run is untried.
