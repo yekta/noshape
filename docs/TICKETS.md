@@ -103,6 +103,8 @@ copy; the small `.fs` cases are synthetic and may be typed into live). "main" = 
   whole plane (`resolve_tool` in crates/model-core/src/regen/features/split.rs). Leave it so.
 - [ ] P3 **FS-SPLIT-CREATED-BY (skasm)** after opSplitPart `qCreatedBy(split, EntityType.BODY)` finds nothing in live (live2 12-27, two runs), in ours the
   new piece. A Boolean's cut the same: both pieces are the body's maker's, 0 the cut's, its 2 walls are (live2 02:03, two runs). Coded, agent/skasm-split2.
+- [ ] P3 **FS-DEFAULT-PLANES-ARE-SHEETS (skasm)** in live `qBodyType(qEverything(EntityType.BODY), BodyType.SHEET)` counts the three default planes too (3 with no
+  sheet left; live2 12-27 04:50, first run), in ours it doesn't.
 - [ ] P3 **FS-CHANGED-FACE-OLD-QUERY (skasm)** a transient query of a face or edge whose outline an operation changed (the top round a pocket, a side a
   slot or a split cuts) finds nothing afterwards in live (live2 12-27, two runs); ours still finds it. An edge the cut doesn't touch keeps its id.
 - [x] P2 **OP-APPEARANCE-NEEDS-COLOR (psui)** part_set_appearance refuses `tessellation` or `transparency` without `color`, and leaving out

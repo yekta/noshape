@@ -1,24 +1,24 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-27 04:46 UTC. Read docs/DECISIONS.md first; history (all states until 12-26 16:44) is in docs/handoff/archive/skasm.md.
+Updated 2026-12-27 04:58 UTC. Read docs/DECISIONS.md first; history (all states until 12-26 16:44) is in docs/handoff/archive/skasm.md.
 
 ## Now
 
 - **The lead (04:17): the go-ahead holds for everything on this list, always; never end a turn waiting for it, take the next ticket.** b13 LANDED at 04:00 as 8748555067, its copies are deleted, its tickets ticked.
-- **0. The lead (04:29), both before skasm-perp, both P0s for the 17:00 cut** (cases, synthetic: /root/keep/lead/integra-1227, `python3 run.py <case>`; details in docs/TICKETS.md):
-  - **FS-SPLIT-DELETES-PIECE (P0), lands with the split fixes as its own commit: ff7f8e972a on agent/skasm-split. WRITTEN, NOT COMPILED, NO TESTS YET.** `op_split_part` (custom/host/ops.rs) now takes the tools' ids before its loop.
-    Same fault found and fixed in the same commit: `op_boolean`'s face branch (~line 682) went up over several sheets, now from the last. Every other loop in custom/host and model-core/regen/features was looked at and
-    is safe (backwards, or can't come apart), except **the sheet metal Tab feature's cut through other parts** (features/sheetmetal_ops.rs ~663, `for (b2, slab) in targets`, and `bi` used after it): still to do, by id.
-    Tests to write in crates/model/tests/custom_features.rs beside `split_cube` / `split_cube_by` (~4900), keepTools false and unset: tool made before and after the target, two targets, two tools; a face Boolean over two
-    sheets. Then custom_features and clippy again (nothing on vibe2 outside its build slot; Macs or spark, one ticket). The six models' run on e01cb74e29 still counts (lead). **Don't queue the branch before these tests are green.**
-  - **FS-SKETCH-ENTITY-WIREOP (P1), lands on its own, not begun.** `sketchEntityQuery(id + "k" + "wireOp", EDGE, "line0")` finds nothing, so fCone fails. custom/host/query.rs `historical` (2358) takes `marker_of(&op)` of the
-    whole operationId; its "SKETCH_ENTITY" branch (~2462) needs the sketch's own id, without a last part "wireOp" (as the "IMPRINT" branch does with `split_last`), when no sketch has the full one. Cases sketch_id_*,
-    cone_two_radii (513.1 mm3), cone_pointed (261.8).
-  - After those: CUSTOM-FEATURE-60-S-LIMIT (P1), FS-SET-APPEARANCE (P2, live2 captures first).
-- **1. Split fixes (P0), agent/skasm-split e01cb74e29, worktree skasm-next, four commits:** custom_features 95 passed, clippy clean, model suite 889 of 890. The last one, the Shell test
-  `kernel_robustness::a_cup_with_a_bent_hose_shells_in_the_studio_as_live`, I stopped by hand: let it run to its end in the land check. Left: six cf-* models on spark (unit skasm-sps, sps.txt, build 1425386, has
-  its own line in the lead's order.sh right after qa's release takes). No DIFF except cf-surface-pattern's 3, cf-part-draft above all: then, with item 0's P0 commit tested, queue at once from skasm-next (land.sh in a unit), without asking. If another
-  differs, build the base too. After the precheck delete ~/agents/skasm-next/target on vibe2. Tick FS-SPLIT-PIECE-FINDS-SIBLINGS, FS-SPLIT-ATTRIBUTE-ONE-PIECE, FS-SPLIT-NO-CHANGE-SILENT, FS-SPLIT-FLAT-FACE-TOOL when landed.
+- **0. The FeatureScript stack, one branch on the other (worktree skasm-next; `git log` names the commits), cases in /root/keep/lead/integra-1227 (`python3 run.py <case>`):**
+  - **agent/skasm-split 4a6d4b5d51 (P0, 17:00 cut):** the four split fixes (custom_features 95 passed, clippy clean, model suite 889 of 890 on e01cb74e29), FS-SPLIT-DELETES-PIECE by ids, the same fault in the face Boolean
+    and in the sheet metal Tab, of two tool sheets only the first cuts (live2 04:50, first run), with tests. The new part is NOT COMPILED yet.
+  - **agent/skasm-wireop d9d204a18f (P1, lands on its own after it):** a sketch's curve under its "wireOp", fCone. Not compiled yet.
+  - **Both are tested by my waiting ticket on ymini (unit skasm-cw, 46792; cwm.txt; script p0-m.sh in the place of cx-m.sh, sources in agents/skasm-next there):** custom_features (CFDONE), the Tab tests, clippy, the six cf-*
+    models, P0DONE. **Good = all green and no DIFF except cf-surface-pattern's 3. Then `git checkout agent/skasm-split` in skasm-next, land.sh in a unit, without asking;** once that has landed the same with agent/skasm-wireop.
+    A fix made before the ticket starts: copy the file into agents/skasm-next/src on ymini. The Shell test `kernel_robustness::a_cup_with_a_bent_hose_shells_in_the_studio_as_live`, which I stopped by hand once, must run
+    to its end in the land check. After the precheck delete ~/agents/skasm-next/target on vibe2.
+    Tick then FS-SPLIT-PIECE-FINDS-SIBLINGS, -ATTRIBUTE-ONE-PIECE, -NO-CHANGE-SILENT, -FLAT-FACE-TOOL, -DELETES-PIECE and FS-SKETCH-ENTITY-WIREOP. Unit skasm-sps (spark) runs the same six on e01cb74e29: a second look only.
+  - **agent/skasm-limit 413e66435f (P1 CUSTOM-FEATURE-60-S-LIMIT):** a feature's limit counts steps (10e9; an operation counts 250,000), not the clock; the dialog's 15 s stay by the clock. The two numbers are guesses until
+    skasm-lim's run says what the cf-* models take and how fast a loop runs; then "Goggles shells" on vibe2 with NOSHAPE_FS_PROFILE=1 (private: vibe2 only).
+  - **agent/skasm-appear b299596474 (P2 FS-SET-APPEARANCE, live2 04:53, first run):** setProperty's APPEARANCE on a part or a face.
+  - **agent/skasm-split2 6abfef77a1:** FS-SPLIT-CREATED-BY (live2 again 04:50: none by the split) and the std Split by a sheet of one round face.
+  - These three are tested by unit skasm-lim (ymini, starts by itself after skasm-cw; lim.txt: FSDONE, CFDONE, CLIPPYDONE, then all 47 cf-* models with their steps and DIFF, LIMDONE). Watch c2-sm-rocker-enclosure-sm for split2.
 - **2. agent/skasm-perp 1abc0aaa27 (5 commits), on main dfc258b986 since 04:20, code read again:** queue as soon as skasm-j8's second ticket on ymini2 (51022: UI crate, model, clippy, J8BDONE in j8.txt) is green. Tick
   SKETCH-PERPENDICULAR-TURNS-TIED-LINE, SKETCH-DIMENSION-RIM-DIAGONAL, SWEEP-210.
 - **3. agent/skasm-pcb bf74b0ec15 (13 more on it, code read again; checked out in worktree skasm-perp):** after j8 and unit skasm-j9 (starts by itself after j8: scene and solver tests, among them the text wider than its box, whose fix isn't
@@ -26,25 +26,24 @@ Updated 2026-12-27 04:46 UTC. Read docs/DECISIONS.md first; history (all states 
   (INFENTO-PEDAL-FILLET: 1dc32b's Chamfer 3, 24 faces, 66 edges, 87,057.04 mm3 in live).
   - New since 04:20, run by j9 with the solver tests (tools.rs): a fillet's arc between two free lines, dragged, puts its corner under the pointer (`fillet_corner_of`, solver.rs; live2 hm1226-chadrag s425, s454), and a test
     alone, a line pulled by an end leaves its Perpendicular partner (hm1226-tie-perpfree, -perpon). If the test is red the rule is missing: write it. Then play hm1226-chadrag and hm1226-tie-perpon t1, t2 in the player.
-  - Also new: a hole a line cuts in two is no region of qSketchRegion(…, true) (1dc32b's Extrude 12, +5,026.5 mm3, row 31; rows 33 on hang on it). Not compiled yet: my waiting ticket on ymini (unit skasm-cw,
-    46792) builds it, runs parity:: and then eight c2-*/cf-* models before and after (cwm.txt, CXDONE). Then 1dc32b again with bin-hd (cw-m.sh's lines, 334 rows before).
-- **4. agent/skasm-split2 (on the split stack, 5a93523321, not compiled):** FS-SPLIT-CREATED-BY, and the std Split by a sheet of one round face. Test it once the first stack is queued (watch c2-sm-rocker-enclosure-sm).
+  - Also new: a hole a line cuts in two is no region of qSketchRegion(…, true) (1dc32b's Extrude 12, +5,026.5 mm3, row 31; rows 33 on hang on it). Not compiled yet: unit skasm-cx2 (ymini, after
+    skasm-lim) builds it, runs parity:: and then eight c2-*/cf-* models before and after (cx2.txt, CXDONE). Then 1dc32b again with bin-hd (cw-m.sh's lines, 334 rows before).
+- **4. New from live2 (04:27, 04:37):** a chamfer or fillet dragged between two FREE lines (hm1226-chafree, two takes): the far ends stand still and the lines turn about them; with Horizontal / Vertical lines (chadrag) they
+  keep their directions. Play chafree with skasm-pcb and write what is missing. Horizontal on two points (hm1226-horord, one take so far): the point picked first stays, the other turns about it at the same distance, a
+  line's far end turns with it.
 - **The release (05:00) goes first on every host until then:** the lead's order.sh (spark) and mac-order.sh hold my tickets back. Leave them there, don't queue a second one. Nothing heavy on vibe2 before 04:30.
 - **Running, don't start again:** skasm-sps, skasm-tz (spark, tz2.txt: scissor-lift's second opening after the fix; before 25.6 s with a full store, 29 s without; report to the lead at once), skasm-nf (spark, nf.txt: the
   store test must fail without the fix), skasm-j8, skasm-j9 (ymini2), skasm-cw (ymini), timer skasm-labs (04:46, spark, two tickets, labs/res.txt; pace-*.txt settles load or slowdown for hm1224-dimown-diameter).
 - live2's Split dialog takes (hm1227-split-dialog, -dialog3): the words and states are ours already (features_b.rs); they and fl458-arrow-drag-* (SKETCH-FILLET-ARROW-458) are in skasm-labs' second list.
 - App replays so far (green main): cp465-paste-*, cp465p-*, tr185-dim-line, sw148-chain, ex135-fixed-part and -rotation match; sw210-reverse-chain is fixed in skasm-perp; tr171-default-jsdrag-empty can't be replayed.
   By the rest close or work on ASM-MATE-DRAG-433, EXPLODE-TRIAD-DRAG, ASM-INSERT-TWO-CLICKS, DEPTH-0750, SKETCH-LINE-FROM-EDGE-VERTICAL.
-- live2 still to come: parpast t2, chadrag t2. Relay /root/lead-scratch/relay/live2-c153-0750.md; REQUESTS.md is closed.
+- live2 still to come: parpast t2, horord t2. Relay /root/lead-scratch/relay/live2-c153-0750.md; REQUESTS.md is closed.
 - **INFENTO-MORE-ERRORS, state 00:30** (scripts in /root/tmp/skasm/inf4: chg.py STUDIO prints where a part's difference changes, rgn.py STUDIO N a feature's queries; the rebuilt documents f0, i74 and
   i1d.noshape are there and in vibe2 ~/tmp/skasm/i74, r25.py N prints a feature's regions):
   - f0eedd: Loft 1 and 2, Fillet 3 and Fillet 2 are core's. Chamfer 2 is the version rule above: check in skasm-cv's run.
   - 74d3d6: L-joint's Fillet 2 is core's. Extrude 24, Extrude 32 and Fillet 10: judge after skasm-cv's run.
   - 1dc32b: 334 features differ (343 before b13's fix). The first of them is Extrude 10, the spline's side above, and much hangs on it: judge the rest after skasm-cw. Large wheel tyre's box differs from
     Boolean 2 on (live's is 2.8 mm larger round, volume and faces equal): most likely live's loose box, not looked at.
-- App replays so far (green main): cp465-paste-*, cp465p-*, tr185-dim-line, sw148-chain, ex135-fixed-part and -rotation match; sw210-reverse-chain is fixed in skasm-perp; tr171-default-jsdrag-empty can't
-  be replayed. By the rest close or work on ASM-MATE-DRAG-433, EXPLODE-TRIAD-DRAG, ASM-INSERT-TWO-CLICKS, DEPTH-0750, SKETCH-LINE-FROM-EDGE-VERTICAL.
-- live2 still to come: parpast t2, chadrag t2. Relay /root/lead-scratch/relay/live2-c153-0750.md; REQUESTS.md is closed.
 
 ## The 93 of the 1,686 that differ, by cause (20:06; caus.py DIR NAMES in /root/tmp/skasm, d93.txt)
 
