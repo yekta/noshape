@@ -6447,8 +6447,8 @@ Space clears both sides; click again removes, Shift adds, Shift+empty keeps, Ctr
 ## Release blockers for the 2026-12-27 17:00 release (lead 08:34)
 - [ ] P0 **FS-FOLD-AFTER-SPLIT-FAILS (skasm)** (side: ours; NEW since v0.4.118; qa 12-27 11:42) cf-sheet-metal-overcut-dogbone, "Fold SM 1" (custom sheetMetalFold): Error "Cannot resolve entities.", 24 faces / 66 edges / 9207.05 mm³. Live and v0.4.118: Ok, 32 / 82 / 9226.68. 6f548acc is Ok; 3a34ae01, 43fc4ca9, c8b5b4e1, e0b3e147 and ef8216e5f8 fail, so it came with the split commits of 06:52 (cd934f02dd's stack) or something else between those two. The fold splits the part with an edge's extruded sheet (useTrimmed, keepTools) and turns `qSubtraction(robustSMBodiesQ, qOwnerBody(fixed))`; whether a query made before the split still finds both pieces is a guess, not tested. The other 190 saved documents: nothing to Error.
 - [x] FS-SPLIT-SAVED-IDS-SWAPPED (P1, skasm): CLOSED (qa 12-27 10:55): b63917f506 is on main. On green e0b3e147 against v0.4.118, nine documents with two and three bodies, picked both ways, with names, colours, mates and drawings, and closed composites: nothing goes from Ok to Error, and the first body's piece keeps its number, name, colour, mates and drawing. Later pieces have numbers and default names of their own (DECISIONS 6c5786f014).
-- GOGGLES-SPLIT-SEAM-INSIDE (P1, skasm): since cd934f02dd 14 of the goggles model's 176 features fail ("Goggles shells" stops at a split); not in
-  v0.4.118. Fixed on main 3a8bdac9 (ruling SPLIT-SEAM-INSIDE); left: qa's run of the model against v0.4.118.
+- [x] GOGGLES-SPLIT-SEAM-INSIDE (P1, skasm): CLOSED (qa 12-27 12:15): 14 of the goggles model's 176 features failed since cd934f02dd; fixed on main
+  3a8bdac9. On green 8965b2be: 176 of 176 Ok, 92 parts, 872 s on vibe2 (v0.4.118: 3 errors, 69 parts); the 17 small goggles files 0 Ok to Error.
 
 ## Release blockers for the 2026-11-21 05:00 release (qa 04:3x: GO on green b3ece860 vs v0.4.63)
 - Must carry: core's 503396456 (c2-sm-tablet-stand Sketch 3, lead's hold; P0 verified 04:01 on b3ece860: SAME as 0.4.63), in b3ece860.
