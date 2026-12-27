@@ -111,6 +111,8 @@ pub struct SolverMate {
     /// Free values held at targets (value index, target): animation drives
     /// one degree of freedom, Apply limit position moves one to a limit.
     pub hold: Vec<(usize, f64)>,
+    /// [`super::Mate::xy_on_second`].
+    pub xy_on_second: bool,
 }
 
 impl Default for SolverMate {
@@ -130,11 +132,20 @@ impl Default for SolverMate {
             geom: None,
             follow: None,
             hold: vec![],
+            xy_on_second: true,
         }
     }
 }
 
 impl SolverMate {
+    /// The turn from the first connector's axes to those X and Y run along, the mate turned by `angle` ([`mate_values`]'s
+    /// sense): in live the second's for Pin slot, Planar and Parallel, the slot too (hm1225-asm-planar-limits,
+    /// -parallel-limits2, -pinslot-limits2: a turned part's drags stop at the limits measured there).
+    pub fn xy_turn(&self, angle: f64) -> DQuat {
+        let on_second = self.xy_on_second && matches!(self.kind, MateType::PinSlot | MateType::Planar | MateType::Parallel);
+        if on_second { DQuat::from_rotation_z(angle) } else { DQuat::IDENTITY }
+    }
+
     pub fn new(kind: MateType, a: usize, a_local: Frame, b: usize, b_local: Frame) -> Self {
         Self { kind, a, a_local, b, b_local, ..Default::default() }
     }
@@ -427,18 +438,15 @@ pub const BALL_TURN: usize = 4;
 /// 0..45° turn a pin started at 90° back to 0°).
 pub fn mate_values(bodies: &[Frame], m: &SolverMate) -> [f64; 4] {
     let r = relative(bodies, m);
-    let x = r.rotation * DVec3::X;
-    let angle = x.y.atan2(x.x);
-    let d = in_second(&r, r.origin);
-    [-angle, -d.x, -d.y, -d.z]
+    let angle = turn_of(&r);
+    let d = m.xy_turn(angle) * r.origin;
+    [angle, -d.x, -d.y, -d.z]
 }
 
-/// `v`, seen along the first connector's axes, along the second's: `r` ([`relative`])'s turn about Z taken back. X and Y
-/// of Pin slot, Planar and Parallel, the slot too, run along the second's in live (hm1225-asm-planar-limits,
-/// -parallel-limits2, -pinslot-limits2: a turned part's drags stop at the limits measured there).
-fn in_second(r: &Frame, v: DVec3) -> DVec3 {
+/// The mate's angle, `r` its [`relative`].
+fn turn_of(r: &Frame) -> f64 {
     let x = r.rotation * DVec3::X;
-    DQuat::from_rotation_z(-x.y.atan2(x.x)) * v
+    -x.y.atan2(x.x)
 }
 
 /// A Width mate's connectors grouped by part (api benchmark F19: the
@@ -464,11 +472,9 @@ pub fn pair_width_connectors(m: &mut SolverMate) {
 /// sense): the turn `-v[0]` and the offset that puts the first connector at
 /// `v[1..]` from the second (Apply limit position, named positions, locks).
 pub fn fasten_at(m: &mut SolverMate, v: [f64; 4]) {
-    // The offset moves the first connector in its own frame; the values
-    // measure it along the second's axes.
+    m.offset = m.xy_turn(v[0]).inverse() * DVec3::new(v[1], v[2], v[3]);
     m.kind = MateType::Fastened;
     m.rotation = v[0];
-    m.offset = DQuat::from_rotation_z(-v[0]) * DVec3::new(v[1], v[2], v[3]);
     m.limits.clear();
 }
 
@@ -656,7 +662,7 @@ fn mate_residuals(bodies: &[Frame], m: &SolverMate, out: &mut Vec<f64>) {
             out.extend_from_slice(&[e.x, e.y, e.z, t.x, t.y]);
         }
         MateType::Cylindrical => out.extend_from_slice(&[z.x, z.y, t.x, t.y]),
-        MateType::PinSlot => out.extend_from_slice(&[z.x, z.y, in_second(&r, t).y, t.z]),
+        MateType::PinSlot => out.extend_from_slice(&[z.x, z.y, (m.xy_turn(turn_of(&r)) * t).y, t.z]),
         MateType::Planar => out.extend_from_slice(&[z.x, z.y, t.z]),
         MateType::Ball => out.extend_from_slice(&[t.x, t.y, t.z]),
         MateType::Parallel => out.extend_from_slice(&[z.x, z.y]),
@@ -2761,6 +2767,48 @@ mod tests {
 
     fn mate(kind: MateType, a: usize, la: Frame, b: usize, lb: Frame) -> SolverMate {
         SolverMate::new(kind, a, la, b, lb)
+    }
+
+    /// Where live's drags of a turned part end against the limits (hm1225-asm-planar-limits t1 s46–s82, both 0..10 mm;
+    /// hm1225-asm-pinslot-limits2 t1 s34, X 0..10 mm): X and Y, and the slot, run along the second part's axes. A mate
+    /// of an older file measures them along the first's. Either way a lock at the values holds the part where it is.
+    #[test]
+    fn x_and_y_run_along_the_second_parts_axes_as_the_first_turns() {
+        let at = |c: f64, s: f64, x: f64, y: f64, z: f64| {
+            // The first part upside down: [c s 0; s -c 0; 0 0 -1].
+            let r = glam::DMat3::from_cols(DVec3::new(c, s, 0.0), DVec3::new(s, -c, 0.0), DVec3::NEG_Z);
+            Frame::new(DVec3::new(x, y, z) * 1e-3, DQuat::from_mat3(&r).normalize())
+        };
+        let on = |x: f64, y: f64, z: f64| Frame::new(DVec3::new(x, y, z) * 1e-3, DQuat::IDENTITY);
+        let planar = mate(MateType::Planar, 0, on(70.0, 10.0, 10.0), 1, on(20.0, 20.0, 20.0));
+        let slot = mate(MateType::PinSlot, 0, on(60.0, 0.0, 30.0), 1, on(0.0, 0.0, 20.0));
+        let cases = [
+            (&planar, at(0.616, -0.788, -5.233, 81.307, 30.0), [10.0, 0.0]),
+            (&planar, at(0.854, 0.52, -44.981, -17.882, 30.0), [0.0, 10.0]),
+            (&planar, at(-1.0, -0.026, 95.116, 1.97, 30.0), [4.9, 9.9]),
+            (&planar, at(-0.995, -0.102, 91.316, 17.187, 30.0), [0.6, 0.0]),
+            (&planar, at(0.148, 0.989, 9.743, -57.747, 30.0), [10.0, 10.0]),
+            (&slot, at(0.288, 0.958, -7.257, -57.465, 50.0), [10.0, 0.0]),
+        ];
+        for (n, (m, pose, want)) in cases.into_iter().enumerate() {
+            let bodies = [pose, Frame::default()];
+            let v = mate_values(&bodies, m);
+            assert!((v[1] * 1e3 - want[0]).abs() < 0.1 && (v[2] * 1e3 - want[1]).abs() < 0.1, "case {n}: {} {} for {want:?}", v[1] * 1e3, v[2] * 1e3);
+            let older = SolverMate { xy_on_second: false, ..m.clone() };
+            let (sin, cos) = v[0].sin_cos();
+            let o = mate_values(&bodies, &older);
+            assert!((cos * o[1] - sin * o[2] - v[1]).abs() < 1e-12 && (sin * o[1] + cos * o[2] - v[2]).abs() < 1e-12, "case {n}: an older file's {o:?} for {v:?}");
+            for mut held in [m.clone(), older] {
+                let values = mate_values(&bodies, &held);
+                fasten_at(&mut held, values);
+                let mut off = Vec::new();
+                mate_residuals(&bodies, &held, &mut off);
+                assert!(off.iter().all(|e| e.abs() < 1e-3), "case {n}: held at its values it moves by {off:?}");
+            }
+        }
+        let mut off = Vec::new();
+        mate_residuals(&[at(0.288, 0.958, -7.257, -57.465, 50.0), Frame::default()], &slot, &mut off);
+        assert!(off.iter().all(|e| e.abs() < 1e-4), "the pin is on the slot: {off:?}");
     }
 
     #[test]

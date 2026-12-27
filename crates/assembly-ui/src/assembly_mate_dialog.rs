@@ -133,6 +133,8 @@ pub struct MateDialog {
     hidden: bool,
     /// Dynamic suppression expression (kept when editing).
     unsuppressed_if: Option<String>,
+    /// The edited mate as saved.
+    saved: Option<Box<Mate>>,
     /// Animate preview running.
     pub animating: bool,
     /// Configure assembly features mode (live 194–196): clicking a
@@ -369,7 +371,7 @@ impl MateDialog {
         let active = if a.is_none() { Some(0) } else if b.is_none() { Some(1) } else { Some(0) };
         Self {
             id: mate.id,
-            name: mate.name,
+            name: mate.name.clone(),
             default_names: Vec::new(),
             mate_type: mate.mate_type,
             a,
@@ -392,6 +394,7 @@ impl MateDialog {
             rotation_axis: mate.rotation_axis,
             hidden: mate.hidden,
             unsuppressed_if: mate.unsuppressed_if.clone(),
+            saved: Some(Box::new(mate.clone())),
             animating: false,
             configuring: None,
             use_offset,
@@ -891,7 +894,7 @@ impl MateDialog {
                 }
             }
         }
-        Some(Mate {
+        let mut m = Mate {
             id: self.id,
             name: self.name.clone(),
             mate_type: self.mate_type,
@@ -910,7 +913,12 @@ impl MateDialog {
             tangent_propagation: self.tangent_propagation,
             hidden: self.hidden,
             unsuppressed_if: self.unsuppressed_if.clone(),
-        })
+            xy_on_second: true,
+        };
+        if let Some(saved) = &self.saved {
+            m.keep_axes_of(saved);
+        }
+        Some(m)
     }
 
     /// The primary-axis alignment chosen when both connectors of a new mate

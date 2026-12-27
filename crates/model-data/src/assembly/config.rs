@@ -6,7 +6,7 @@
 //! offset values, flip). The configuration chosen above the instance list
 //! (or for a subassembly instance) is applied before solving.
 
-use super::{AsmMateConnector, Assembly, InstanceId, InstancePattern, Mate, MateId};
+use super::{AsmMateConnector, Assembly, InstanceId, InstancePattern, Mate, MateId, MateType};
 use crate::configuration::{ConfigInput, ConfigInputKind, ConfigValues, Configuration, ListOption};
 use crate::params::ParamValue;
 use noshape_units::ExprValue;
@@ -328,6 +328,27 @@ impl Assembly {
             self.configuration.inputs = c.inputs;
             for p in self.configuration.configured.iter_mut().filter(|p| p.input == old) {
                 p.input = new.clone();
+            }
+        }
+    }
+}
+
+impl Assembly {
+    /// Mates of older files whose place doesn't depend on whose axes X and Y run along (all but a Pin slot and an X or Y
+    /// limit) take the second connector's ([`Mate::xy_on_second`]), their named positions' values with them.
+    pub fn upgrade_mate_axes(&mut self) {
+        let bound = |m: &Mate| {
+            m.mate_type == MateType::PinSlot
+                || (matches!(m.mate_type, MateType::Planar | MateType::Parallel) && m.limits.iter().any(|(k, _)| k == "x" || k == "y"))
+        };
+        for m in self.mates.iter_mut().filter(|m| !m.xy_on_second && !bound(m)) {
+            m.xy_on_second = true;
+            if !matches!(m.mate_type, MateType::Planar | MateType::Parallel) {
+                continue;
+            }
+            for (_, v) in self.named_positions.iter_mut().flat_map(|p| &mut p.mate_values).filter(|(id, _)| *id == m.id) {
+                let (sin, cos) = v[0].sin_cos();
+                (v[1], v[2]) = (cos * v[1] - sin * v[2], sin * v[1] + cos * v[2]);
             }
         }
     }

@@ -910,6 +910,9 @@ fn mate(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
         Some(o) => Mate { mate_type, a: ca.clone(), b: cb.clone(), name: name.clone(), ..o.clone() },
         None => Mate::new(id, name.clone(), mate_type, ca.clone(), cb.clone()),
     };
+    if let Some(o) = &old {
+        m.keep_axes_of(o);
+    }
     // (The model's flag is true when the Z axes agree: not flipped; a Tangent's is its flip alone, unflipped by
     // default: live's flipAlignment, the part on the face's outside, asm-cov-tangent.)
     let tangent = m.mate_type == MateType::Tangent;
