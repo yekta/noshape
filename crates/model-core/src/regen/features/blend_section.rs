@@ -2856,7 +2856,14 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
     // the fuse left slivers. With free ends only a long chain: OCCT's fuses of c2-impeller-loft's #43, 33 tools, took 28 s
     // for the direct build's 1.)
     if ball && cuts.is_empty() && !adds.is_empty() && (!free_end || adds.len() > 8) && add_edges.len() == adds.len() {
-        let tools: Vec<Shape> = adds.iter().map(|t| t.shape.clone()).collect();
+        // (A closed edge on free-form faces: the fuse's tools reach a little into the part, and the round's edge weaves in and
+        // out of the faces it touches; the direct build's lie on them.)
+        let on_faces = all_closed && add_edges.iter().any(|&e| ef[e].iter().any(|&f| !plain_face(&faces[f as usize])));
+        let made = on_faces.then(|| with_sides_on_faces(|| ball_tools(shape, &chain, &ef, &faces, ([spec.r1, spec.r2], spec.section, at_middle, !ev.bool("allowEdgeOverflow")), scale, None)));
+        let tools: Vec<Shape> = match made {
+            Some(Ok((made, ..))) if made.len() == adds.len() => made,
+            _ => adds.iter().map(|t| t.shape.clone()).collect(),
+        };
         let rims = add_edges.iter().map(|&e| shape.sub_shape(ShapeType::Edge, e)).collect::<Result<Vec<_>, _>>()?;
         match k::blend_direct(shape, &tools, &rims) {
             Ok(res) if res.shape.count(ShapeType::Solid) == 1 && (!free_end || within_tools(shape, &res.shape, k::BooleanOp::Fuse, &adds)) => {
@@ -3925,6 +3932,8 @@ thread_local! {
     static CONCAVE_BALLS: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
     /// Set where a concave edge's ball was asked for without [`with_concave_balls`].
     static CONCAVE_MISSED: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+    /// Concave balls' sections with their sides on free-form faces, not a little into them ([`with_sides_on_faces`]).
+    static SIDES_ON_FACES: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
 }
 
 /// The planes a concave edge's free end runs into (a point on each, its outward normal): none where its faces meet a
@@ -4065,6 +4074,15 @@ pub fn with_concave_balls<T>(f: impl FnOnce() -> T) -> T {
     let was = CONCAVE_BALLS.with(|c| c.replace(true));
     let out = f();
     CONCAVE_BALLS.with(|c| c.set(was));
+    out
+}
+
+/// `f` with concave edges' ball tools whose sides lie on the free-form faces they touch, for the direct build; a Boolean
+/// takes them a little into the part.
+fn with_sides_on_faces<T>(f: impl FnOnce() -> T) -> T {
+    let was = SIDES_ON_FACES.with(|c| c.replace(true));
+    let out = f();
+    SIDES_ON_FACES.with(|c| c.set(was));
     out
 }
 
@@ -4498,6 +4516,7 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
         }
     };
     let near = |a: DVec3, b: DVec3| (a - b).length() < scale * 1e-9;
+    let sides_on_faces = SIDES_ON_FACES.with(|c| c.get());
     let mut edges = chain
         .iter()
         .map(|c| {
@@ -4976,7 +4995,7 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
         let mitres = [mitre_at(own, c.start)?.map(|m| m.0), mitre_at(own, c.end)?.map(|m| m.0)];
         // (A mitred round's sections a little into its faces: its tool and the corner's cross the part's faces rather
         // than lying along free-form ones to some um, which no Boolean fuses.)
-        let free = !e.convex && e.sup.iter().any(|s| matches!(s, Support::Nurbs { .. }));
+        let free = !sides_on_faces && !e.convex && e.sup.iter().any(|s| matches!(s, Support::Nurbs { .. }));
         let deep = if mitres.iter().any(Option::is_some) || free { 0.05 * r } else { 0.0 };
         let outs = [-tangent_dir(c, true)?, tangent_dir(c, false)?];
         let rolls_on = |end: usize| e.convex && ends[end].is_none() && corner_at(if end == 0 { c.start } else { c.end }).is_none() && !tangent_continues(shape, if end == 0 { c.start } else { c.end }, outs[end], c.index);
