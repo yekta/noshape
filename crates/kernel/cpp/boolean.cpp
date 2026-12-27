@@ -530,7 +530,7 @@ extern "C" int noshape_exact_work()
   WorkBudget* const w = t_work;
   if (w == nullptr || w->exact_limit == 0)
     return 0;
-  if (w->exact.fetch_add(1, std::memory_order_relaxed) >= w->exact_limit)
+  if (!w->hit && w->exact.fetch_add(1, std::memory_order_relaxed) >= w->exact_limit)
     w->hit = true;
   return w->hit ? 1 : 0;
 }

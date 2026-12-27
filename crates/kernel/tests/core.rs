@@ -662,6 +662,16 @@ fn a_budget_leaves_the_pairs_on_many_threads() {
     assert!(e.contains("pairs as outside, work 0, put back"), "{e}");
 }
 
+/// SHELL-REFUSAL-SOONER: a bound on OCCT's exact searches where a curve meets a surface ends them (patch 0054); without one
+/// they are only counted.
+#[test]
+fn the_exact_searches_of_a_curve_along_a_face_have_a_bound() {
+    let e = crash_inside_kernel(27).unwrap_err().to_string();
+    let counts: Vec<usize> = e.split(|c: char| !c.is_ascii_digit()).filter_map(|n| n.parse().ok()).collect();
+    assert!(counts[0] > 10 && e.contains(" free, "), "{e}");
+    assert!(counts[1] == 4 && e.contains(" stopped"), "{e}");
+}
+
 /// SHELL-ENDLESS-ISO-CHECK: an endless loop on a pool's worker, whose launcher
 /// waits for it without using any CPU, ends with the budget too.
 #[cfg(target_os = "linux")]
