@@ -1,11 +1,11 @@
-# look: handoff (2026-12-27, 01:46 UTC)
+# look: handoff (2026-12-27, 02:24 UTC)
 
 Owns the icons, the 3D view's look and the view cube, sketch mode's look, and the new look of Documents, Preferences, company settings, history, releases,
 Feature Studio, section view, analysis panels, tool search and About (docs/DESIGN.md; briefs in `/root/lead-scratch/design/prompt-common.txt` and `prompt-look.txt`).
 The new look shows only with `NOSHAPE_THEME=light|dark` or the choice in Preferences (design's); Classic stays pixel for pixel v0.4.111.
 
 **Lead's orders that hold:**
-- Order (lead, 01:31): don't wait for look-after's check; go on with fault 1 and the other five picture faults; then the mesh faults as one job (their bar is below). Pictures of faults 1 to 4 on a build with the
+- Order (lead, 02:13): the six picture faults (look at the new pictures at 200 %, light and dark, whole windows; send paths only when all six are right), then the mesh faults to their bar, then bool's gate. (02:20) **One ticket per Mac**: one at a time on ymini2, one on ymini, at most 40 minutes each.
   corners in (`99adf290d4`), light and dark, plus one of a sketch on a part that fills the window. The user sees nothing of the new look until then.
 - Corners (DECISIONS): no item rounder than 8; the outer corner is the inner one plus the room only between two rounded shapes 8 px or less apart; dialogs and messages 12; feature dialogs and side panels 16.
 - The theme page goes into the commit that adds the keys; theme test (`CARGO_TARGET_DIR=/root/look-scratch/theme-target`), guard and the box tests (`stands_on_the_scale`) of the ui crates touched before queueing.
@@ -16,12 +16,12 @@ The new look shows only with `NOSHAPE_THEME=light|dark` or the choice in Prefere
 ## Branches (three worktrees, the most allowed)
 | Branch | Worktree | State |
 |---|---|---|
-| `agent/look-after` | look-sketch | **queued to land** as `381c26e8` at 01:36 (18 commits) |
-| `agent/look-faults` | look-faults | `ddd111d490`, on look-after: faults 1 to 6 written. First compile (02:05): sketch tests pass, one scene test and two lines of the text box patch were wrong, fixed; **not checked again yet** (`look-ffb`). The "work so far" commits become one with a proper message before landing |
+| `agent/look-after` | (none) | **landed**, last commit `632275a2f9`, design told; the copies on vibe2 are deleted |
+| `agent/look-faults` | look-faults | `637a5c3bf2`, four proper commits on main (`095ea26c71`): faults 1 to 6. Theme test and guard green; the compile and the scene tests are in `look-ffb` |
 | `agent/look-mesh` | look-mesh | parked in `c01e68bbf6` with its debug and probe, **not compiled**: not to land as it is, see the mesh part |
-| `agent/look-stl` | (none) | `200106bb5e` on main: an export whose mesh has gaps says so (bell, file tab message, op's `warning` and `open_parts`). Not compiled |
+| `agent/look-stl` | look-sketch | `e8d47eeff9` on main: an export whose mesh has gaps says so (bell, file tab message, op's `warning` and `open_parts`). Its compile and tests: `look-stlb`; lands on its own |
 
-`agent/look-after-before`, `-old`, `agent/look-top`, `agent/look-stack` are backups. Once look-after is queued: check out `agent/look-faults` in look-sketch (warm copies on the hosts) and remove the worktree look-faults.
+`agent/look-after-before`, `-old`, `agent/look-top`, `agent/look-stack`, `agent/look-faults-wip` are backups. The worktree look-sketch also holds `.y/whole.rs` for the 05:10 run (never commit it): keep it until then. design's `design-cut` changes the same four dialog files as look-faults: whoever lands second rebases.
 When it lands: tell design the sha, that faults 4 to 6 touch `release_dialog.rs` (design's branch does too), and: `modal_foot`, `one_line`, `page_second` on the button scale, dialog title row 52 against DESIGN.md's 48.
 
 ## The six faults (lead, from the pictures at 200 %)
@@ -40,12 +40,10 @@ When it lands: tell design the sha, that faults 4 to 6 touch `release_dialog.rs`
 Scripts and logs are in `/root/look-scratch`; each `.finished` / `.done` file appears when its run is over.
 - `look-ffb` (`ffb.sh` -> `ffb.log`, `ffb.finished`), ymini2, waiting for its slot or running since 02:10: the app checked, the scene tests, the Part Studio zoom test, then the drag in a sketch of 400 circles with the
   finer curves and without, three rounds each. Next: fix what fails; the drag may be no slower with them than without.
-- `look-ffpics` (`ffpics.sh` -> `ffpics.log`, `ffpics.finished`, pictures in `win/ff/<theme>/<scene>/NN.png`), ymini2: a background shell starts it just after `look-ffb`; at 02:10 it wasn't up yet. If
-  `systemctl is-active look-ffpics` says inactive and there is no `ffpics.log` from after 02:10, start it: `systemd-run -q --unit=look-ffpics -E HOME=/root -E PATH="$PATH" bash /root/look-scratch/ffpics.sh`.
-  rb.sh copies the worktree look-faults when it starts: a later fix has to be copied to ymini2 `~/noshape-host/agents/look-faults/src` while the ticket waits. Next: look at 200 %, light and dark, paths to the lead.
+- `look-ffpics` (`ffpics.sh` -> `ffpics.log`, `ffpics.finished`, pictures in `win/ff/<theme>/<scene>/NN.png`), ymini2, queued 02:21: the app, the pictures, then the box tests of eight crates, one ticket. It should run after `look-ffb`, whose ticket the lead has parked and puts second.
+- `look-stlb` (`stlb.sh` -> `stlb.log`, `stlb.finished`), ymini, queued 02:21: ops export and coverage tests, the app checked.
 - `look-meshb` (`meshb.sh d` -> `meshb.log`, `meshb.done`), vibe2, waits for a build slot (since 01:51): brep's `mesh::` tests, the kernel test binary, then the probes on the four private files -> `~/tmp/look-gog/p-d/`.
 - `look-whole.timer`, 05:10 UTC on 27 December: `whole.sh` on ymini2 -> `whole.finished`: Classic against New in the 3D view. Needs the worktree look-sketch and ymini2 `agents/look-panels`.
-- look-after's landing check (`381c26e8`), not on main at 02:10. When it lands: tell design the sha. A failed land comes first.
 - spark `look-sk4` waits aside. The lead moves ymini2's tickets between `slotq` and `slotq.aside`: leave them.
 
 ## The mesh faults (P1, the user's report; files are PRIVATE)
