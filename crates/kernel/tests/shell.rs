@@ -1375,6 +1375,8 @@ fn a_smooth_twisted_vase_shells() {
     for (side, live) in [(ShellSide::Inside, 58695.0522), (ShellSide::Outside, 63461.6237)] {
         let shelled = || shell_solid(&s, &top(&s, 120.0), 2.0, side, ShellMethod::Auto);
         let (r, steps) = with_blend_budget(600.0, || with_work_counted("the smooth vase's Shell", SMOOTH_VASE_WORK, shelled));
+        // Straight to stderr, which a passing test shows too: Windows' count is wanted.
+        let _ = std::io::Write::write_all(&mut std::io::stderr(), format!("the smooth vase's Shell, {side:?}: {steps} steps\n").as_bytes());
         assert!(steps <= SMOOTH_VASE_WORK, "2 mm {side:?}: {steps} steps");
         let r = r.unwrap_or_else(|e| panic!("2 mm {side:?}: {e} ({steps} steps)")).shape;
         assert!(r.is_valid() && r.count(ShapeType::Face) == 5, "{side:?}: {} faces", r.count(ShapeType::Face));
