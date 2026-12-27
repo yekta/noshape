@@ -4,6 +4,12 @@
  "area": "assembly",
  "source": "live2 12-27 (psui 15:52), synthetic start",
  "start": "two-blocks",
+ "live_defects": [
+  {
+   "from_step": 30,
+   "why": "Onshape draws a selection box on an inserted part's first press after a mate's tick instead of moving the part (hm1227-asm-insdrop-thrice, -late, two takes each); ours moves it (lead 2026-12-27)"
+  }
+ ],
  "steps": [
   {
    "do": "key",
