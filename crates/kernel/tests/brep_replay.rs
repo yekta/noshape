@@ -393,6 +393,9 @@ fn occt_result(c: &Case) -> (Result<OpResult>, f64, Option<PathBuf>) {
     let t = Instant::now();
     let o = boolean(c.op, &c.objects, &c.tools, &c.opts);
     let ms = t.elapsed().as_secs_f64() * 1e3;
+    if let Some(w) = last_union_unlike() {
+        println!("UNLIKE {} {w:?}", c.name);
+    }
     if direct {
         set_boolean_no_tree(false);
     }
