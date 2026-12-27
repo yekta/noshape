@@ -30,7 +30,25 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (12-27 22:33, newest; where it differs from below, this wins)
+## NOW (12-27 22:46, newest; where it differs from below, this wins)
+- **psui-solver = c0089444db** (parked, psui-bom): the first run was red twice. (a) Reading a screw's turns from its travel let it SKIP A THREAD
+  (a_screw_relation_keeps_its_turns); now the solve counts them on from step to step (`count_on`), the checks after it read them from the end poses
+  (`started`). (b) The gear case was the test's fault: compared modulo a full turn. Controls v1no/{point,turns}.rs made anew. psui-v1 (v3.sh, ymini2)
+  runs it again: want related, assembly, clippy, asmui, ops green and both "without" red, then land alone from psui-bom.
+- **Stack (s1, ymini) part 4:** ops all green (625), model green (909), Part Studio UI running. "done part 4, r 0" -> land psui-land-spl, then psui-land4 from
+  psui-next3 (which now has psui-relcfg checked out, all committed: check the land branch out first).
+- **NEW psui-relcfg = 82170ea5af** (parked, from main): View released items dropped the configuration, so a part released as Large went in as the default
+  (live: one row per released configuration, and that one is inserted; behaviours.md 45057, 45070). Fixed in assembly_panels.rs, the drawing's chooser
+  (InsertViewState.config / InsertOpts.config), assembly_insert (features.rs released_source). NOT compiled, NO tests yet. Tests to write: ops e2e (release
+  all_configurations, insert by part number, the instance's configuration and mass; beside assembly_inserts_and_replaces_released_items_by_part_number),
+  assembly-ui (as an_other_documents_released_items_leave_out_obsoleted_revisions: click the row, source.config), drawing-ui (placed view's config).
+  Then scene, drawing-ui, assembly-ui, ops, app. Note: "Inserting a released configuration of a part inserts that configuration."
+- **ASM-AUDIT-P2 checked against the code:** done already: reference pinning (menu, icon, op, tests), Mirror of a subassembly ("-Mirrored" assembly). Left: an explode
+  step's Specify direction is a vector fixed at the pick (`ExplodeStep.direction` is never read again) and recursive Update all (referenced_docs lists
+  only direct references; help Assembly__updating_references.md). Both asked of live2 in the relay (22:46). No code before the answers.
+- rn4 (spark) still waits for its slot; psui-turns queued 22:31, not on main at 22:41.
+
+## 12-27 22:33
 - **s1 part 3 (the stack):** clippy, small, asmui (drawing-ui, assembly-ui) green; ops red only for THREE tests whose files my source copy lacked
   (tests/ui-parity/files: dx-image.png, uip-box.stl, uip-blend-block.step). Files sent, and part 4 now runs **ops2** (all of ops) before model and ps.
   So: land when part 4 says "done part 4, r 0" (psui-land-spl, then psui-land4); part 3's "r 1" is those three. The END line says rc 1 whatever happens.
