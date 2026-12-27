@@ -6134,12 +6134,14 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
   // (Nor is a side any where the cavity is on both sides of it.)
   ShapeIMap ending, seen, within;
   if (outside)
+  {
     for (const TopoDS_Shape& c : cavity)
       for (TopExp_Explorer x(c, TopAbs_FACE); x.More(); x.Next())
         if (const auto k = sheet_of.find(split.FindIndex(x.Current())); k != sheet_of.end() && (sheets[(size_t)k->second].source.IsNull() || sheets[(size_t)k->second].rim))
           TopExp::MapShapes(x.Current(), ending);
         else if (const int n = seen.Extent(); seen.Add(x.Current()) <= n)
           within.Add(x.Current());
+  }
   if (too_thin(cavity, faces_kept, spread, open_parts, ending, within, t))
     return why = "a wall thinner than asked", false;
   lap("not thin");
