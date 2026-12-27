@@ -44,11 +44,17 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - **Run: unit psui-fchainc holds one ymini2 ticket (third in line at 07:20) whose script is now iter.sh** (put in place of f5run.sh; log
   f5.log): "ROUND 1 DONE", then clippy, then again as often as `bash /root/psui-scratch/itsync.sh again` syncs a new state (28 min;
   `touch ~/noshape-host/agents/psui-bom/stop` there ends it). Outputs on ymini2 agents/psui-bom/out/r<n>-{ps,asm}.out. After it the
-  chain goes on by itself with f4.sh = f2, f6 (part-studio-ui in full), f3, f5real (interference), f4real (configurations). f2, f6 and
+  chain goes on by itself with f4.sh = f6 (part-studio-ui in full), f5real (interference), f4real (configurations); f2 and f3 run on ymini. f2, f6 and
   f3 sync worktree psui-bom at their start: have the final state in it, or run them again. The without-fix check of the three tests
   is f1brun.sh's second half. psui-face3 merges cleanly with main (07:22).
-- **07:45: the lead holds the ymini2 ticket (slotq.aside, with skasm's and look's) since about 07:27; asked it when the ticket comes back
-  and whether ymini may be used.** The fixes with the temporary prints compile on spark (part-studio-ui, assembly-ui; opchk5, rc 0).
+- **Lead, about 07:50: both Macs may be used until 15:00 UTC, one ticket each; tickets from psui-bom and psui-bom2 move up by themselves (standing
+  in slotq.aside only means another goes first). The menu tests' ticket (80535) should start between 08:00 and 08:30.**
+  Unit psui-fychain (fychain.sh) queues f2, then f3 on ymini (logs f2y.log, f3y.log; outputs there in agents/psui-bom/out); on ymini2
+  psui-fchainc goes on after the menu tests with f6 (part-studio-ui in full), f5real, f4real (f4.sh). f2y synced the tree with the
+  temporary prints in it; parts whose files change afterwards run again.
+- **Lead's rulings:** the camera menu's moving view is fixed in this branch only if the fix is small, else its own ticket and out
+  of tonight's branch. **At 13:00 take out whichever menu item is still red**, so that part-studio-ui in full can end by 14:00.
+- The fixes with the temporary prints compile on spark (part-studio-ui, assembly-ui; opchk5, rc 0).
 - **live2, hm1227-menubehind3 (two takes, CONFIRMED):** a middle drag beside the camera menu or the empty graphics' menu closes the menu
   and leaves the view alone, so a view that really moves in ours is an app fault. Shift+1 with either menu open closes it
   and turns to Front in the same press (f and n were pressed with the menu already closed).
