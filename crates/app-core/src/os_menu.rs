@@ -214,6 +214,8 @@ pub struct OsMenu {
     tips: std::collections::HashMap<usize, (SharedString, SharedString)>,
     /// Rows that leave the menu open when picked ([`OsMenu::item_keep_open`]).
     keep_open: std::collections::HashSet<usize>,
+    /// A picked row leaves the list and the menu stays open ([`OsMenu::picked_rows_leave`]).
+    picked_leave: bool,
     /// A native list's scroll (past [`NATIVE_ROWS`] rows), set once to show the checked row.
     scroll: ScrollHandle,
     revealed: bool,
@@ -359,7 +361,7 @@ impl OsMenu {
     pub fn build(window: &mut Window, cx: &mut App, f: impl FnOnce(Self, &mut Window, &mut Context<Self>) -> Self) -> Entity<Self> {
         bind_keys(cx);
         cx.new(|cx| {
-            let mut menu = f(Self { items: Vec::new(), focus: cx.focus_handle(), hovered: None, hover_checked: false, bounds: Rc::new(Cell::new(Bounds::default())), row_tops: Default::default(), taller: Default::default(), _subs: Vec::new(), parent: None, return_focus: None, flip: None, from_button: false, button: None, plain: false, documents: false, snippets: false, max_height: None, select: None, native: false, toolbar: false, dropdown: false, choices: false, tools: false, row_menus: Default::default(), row_menu: None, min_width: None, row_height: None, sep_margin: 0., text_inset: None, text_px: None, camera: false, on_escape: None, after_escape: None, on_delete: None, on_arrow: None, page: false, action_focus: None, ring: None, truncate: false, active_checked: false, onshape_select: false, unread: false, moved: false, tips: Default::default(), keep_open: Default::default(), scroll: ScrollHandle::new(), revealed: false }, window, cx);
+            let mut menu = f(Self { items: Vec::new(), focus: cx.focus_handle(), hovered: None, hover_checked: false, bounds: Rc::new(Cell::new(Bounds::default())), row_tops: Default::default(), taller: Default::default(), _subs: Vec::new(), parent: None, return_focus: None, flip: None, from_button: false, button: None, picked_leave: false, plain: false, documents: false, snippets: false, max_height: None, select: None, native: false, toolbar: false, dropdown: false, choices: false, tools: false, row_menus: Default::default(), row_menu: None, min_width: None, row_height: None, sep_margin: 0., text_inset: None, text_px: None, camera: false, on_escape: None, after_escape: None, on_delete: None, on_arrow: None, page: false, action_focus: None, ring: None, truncate: false, active_checked: false, onshape_select: false, unread: false, moved: false, tips: Default::default(), keep_open: Default::default(), scroll: ScrollHandle::new(), revealed: false }, window, cx);
             if menu.tools {
                 menu.row_height = Some(tool_row_height(window));
             }
@@ -678,6 +680,13 @@ impl OsMenu {
         self.item(item)
     }
 
+    /// Several rows can be picked one after another: each leaves the list, the menu stays open (the BOM's Add column,
+    /// live hm1227-bom-mass s68–s70).
+    pub fn picked_rows_leave(mut self) -> Self {
+        self.picked_leave = true;
+        self
+    }
+
     pub fn item(mut self, item: impl Into<OsMenuItem>) -> Self {
         self.items.push(item.into());
         self
@@ -818,7 +827,13 @@ impl OsMenu {
     fn activate(&mut self, ix: usize, window: &mut Window, cx: &mut Context<Self>) {
         if let Some(OsMenuItem::Item { disabled: false, handler, .. }) = self.items.get(ix) {
             let handler = handler.clone();
-            if self.keep_open.contains(&ix) {
+            let leaves = self.picked_leave && self.items.len() > 1;
+            if leaves {
+                self.items.remove(ix);
+                self.hovered = None;
+                self.taller = self.wrapped_rows(window, cx);
+            }
+            if leaves || self.keep_open.contains(&ix) {
                 if let Some(h) = handler {
                     h(&ClickEvent::default(), window, cx);
                 }

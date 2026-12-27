@@ -4295,6 +4295,46 @@ fn a_press_right_after_a_jump_takes_what_lies_there(cx: &mut TestAppContext) {
     }
 }
 
+/// Add column's list (live hm1227-bom-mass s64–s73, hm1226-asm-bomrows4 s59–s65): a picked column leaves the list, which
+/// stays open for the next, also on Escape; a click on Add column closes it.
+#[gpui::test]
+fn add_column_takes_several_columns_in_a_row(cx: &mut TestAppContext) {
+    let path = document(cx, "bom-add-columns", |ctx| {
+        call(ctx, "assembly_insert", json!({ "source": "Part Studio 1", "part": "Part 1" }));
+        call(ctx, "assembly_bom_settings", json!({ "columns": ["Item", "Quantity", "Part number"] }));
+    });
+    let (window, view) = open_from_top_on(cx, &path, true, |v| v.result.occurrences.len() == 1);
+    cx.update(|cx| view.update(cx, |v, cx| {
+        v.panel = Some(SidePanel::Bom);
+        cx.notify();
+    }));
+    settle(cx, window, &view);
+    let click = |cx: &mut TestAppContext| {
+        let mut v = gpui_kit::VisualTestContext::from_window(window, cx);
+        let at = v.debug_bounds("bom-add-column").expect("Add column drawn").center();
+        v.simulate_mouse_move(at, None, Modifiers::default());
+        v.simulate_click(at, Modifiers::default());
+        settle(cx, window, &view);
+    };
+    let labels = |cx: &mut TestAppContext| cx.update(|cx| crate::os_menu::open_labels(cx));
+    click(cx);
+    let mut left = labels(cx);
+    for name in ["Name", "Mass"] {
+        assert!(left.iter().any(|l| l == name), "{name} on offer: {left:?}");
+        let menu = cx.update(|cx| crate::os_menu::open_menu(cx)).expect("the list open");
+        cx.update_window(window, |_, w, cx| assert!(menu.update(cx, |m, cx| m.choose(name, w, cx)))).unwrap();
+        settle(cx, window, &view);
+        left.retain(|l| l != name);
+        assert_eq!(labels(cx), left, "{name} picked: the list without it");
+        assert!(cx.update(|cx| view.read(cx).bom_settings(cx).columns.iter().any(|c| c.label() == name)), "{name} is a column");
+    }
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_keystrokes("escape");
+    settle(cx, window, &view);
+    assert_eq!(labels(cx), left, "Escape leaves it open");
+    click(cx);
+    assert!(!cx.update(|cx| crate::os_menu::is_open(cx)), "a click on Add column closes it");
+}
+
 /// Live hm1226-asm-bomrows, -bomrows4: an Item cell's click selects its row and every part it counts beside the rows
 /// selected before, Ctrl takes one out, another cell's click leaves them; a header's double-click sorts and numbers anew.
 #[gpui::test]
