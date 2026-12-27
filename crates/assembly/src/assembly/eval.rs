@@ -2011,7 +2011,7 @@ pub fn resolve_connector_aligned(ctx: &Arc<Context>, body: Option<&BodyId>, refe
                 && let Reference::Implicit { on, .. } = reference
                 && let Some(&(be, ei)) = ev.resolve_edges(std::slice::from_ref(&**on)).first()
                 && be == bi
-                && let Some(d) = super::side::own_way(&ev.ctx.bodies[bi], fi, ei)
+                && let Some(d) = super::side::own_way(&ev.ctx, &ev.ctx.bodies[bi], fi, ei)
             {
                 return Some(connector_frame(frame.origin, d));
             }
