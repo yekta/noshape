@@ -922,8 +922,8 @@ fn a_points_tile_is_hit_where_it_stands_between_pixels(cx: &mut TestAppContext) 
     });
     assert!(at.x.fract().abs() > 0.05 || at.y.fract().abs() > 0.05, "the point between pixels: {at:?}");
     assert!((tile - (at - DVec2::splat(27.0))).length() < 0.01, "tile {tile:?}, point {at:?}");
-    let on_margin = cx.update(|cx| view.read(cx).glyph_margin_under(tile + DVec2::new(23.6, 10.0), None));
-    assert_eq!(on_margin, Some(fix), "3.6 px right of the tile");
+    let mut on_margin = |right: f64| cx.update(|cx| view.read(cx).glyph_margin_under(tile + DVec2::new(right, 10.0), None));
+    assert_eq!([23.6, 24.0, 25.0].map(&mut on_margin), [Some(fix), Some(fix), None], "right of the tile's left edge");
 }
 
 /// Live constraint-glyphs-1209 (Show constraints on): a constraint is drawn once, on its first entity (an Equal of two

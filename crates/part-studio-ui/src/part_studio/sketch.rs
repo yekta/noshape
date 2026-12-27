@@ -383,8 +383,9 @@ fn tile_box<T: Styled>(tile: T, look: &view_look::TileLook) -> T {
 }
 
 /// The clear margin round a constraint glyph's 20 px tile that still hovers it, to the pointer's pixel centre: 5 px
-/// above, left of and below the tile's pixels, 4 right; once lit 5 all round, no more (live2 sktools-1118: lit to 14 px
-/// from its centre; te150e-t7: lit 5 px above the tile; te150-trim-middle: off 5 px right of it; ev1215-zprobe-perp-c:
+/// above, left of and below the tile's pixels, a little less right; once lit 5 all round, no more (live2 sktools-1118: lit to
+/// 14 px from its centre; hm1227-sk-dimtile s96: lit 24 px right of the tile's left edge; te150-trim-middle: off at 25;
+/// te150e-t7: lit 5 px above the tile; ev1215-zprobe-perp-c:
 /// lit 5 px under it coming from the right, a slide holds it there, not 6).
 const GLYPH_MARGIN: f32 = 5.0;
 
@@ -1087,9 +1088,9 @@ impl PartStudioView {
     /// half-open as the wrapper's.
     fn glyph_margin_under(&self, at: DVec2, lit: Option<noshape_sketch::ConstraintId>) -> Option<noshape_sketch::ConstraintId> {
         let (x, y) = (at.x as f32, at.y as f32);
-        // Right of the tile a fresh margin is a pixel less (the pointer's pixel centre); a held one is not.
+        // Right of the tile a fresh margin ends between two pixels; a held one is whole.
         let within = |b: f32, v: f32, far: f32| b - GLYPH_MARGIN <= v && v < b + 20.0 + far;
-        let right = |c| if Some(c) == lit { GLYPH_MARGIN } else { GLYPH_MARGIN - 1.0 };
+        let right = |c| if Some(c) == lit { GLYPH_MARGIN } else { GLYPH_MARGIN - 0.25 };
         let hits: Vec<_> = self.ui.glyph_boxes.iter().filter(|(c, _, bx, by)| within(*bx, x, right(*c)) && within(*by, y, GLYPH_MARGIN)).collect();
         // Overlapping squares: the tile drawn on top inside its own box, else the nearest centre (live
         // constraint-glyphs-1209).
