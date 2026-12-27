@@ -14063,6 +14063,25 @@ bool all_covered(const std::vector<TopoDS_Face>& faces, const ShapeList& slabs, 
   return true;
 }
 
+// `s` without the edges and vertices inside its faces, `hist` the faces changed; `s` itself (`hist` null) where none.
+static TopoDS_Shape without_internal(const TopoDS_Shape& s, HHist& hist)
+{
+  occ::handle<BRepTools_ReShape> rs  = new BRepTools_ReShape;
+  bool                           any = false;
+  ShapeIMap                      faces;
+  TopExp::MapShapes(s, TopAbs_FACE, faces);
+  for (int i = 1; i <= faces.Extent(); ++i)
+    if (const TopoDS_Shape nf = without_inner_edges(faces(i)); !nf.IsNull())
+      rs->Replace(faces(i), nf), any = true;
+  if (!any)
+    return s;
+  const TopoDS_Shape out = rs->Apply(s);
+  if (out.IsNull())
+    return s;
+  hist = rs->History();
+  return out;
+}
+
 bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& removed, double t,
               double sign, Built& out)
 {
@@ -15680,6 +15699,19 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
       r = fixed;
     }
   }
+  // (Edges left inside its faces bound nothing: a countersunk block's, 8b2df1c3, had two as long as the wall.)
+  {
+    HHist              ih;
+    const TopoDS_Shape c = without_internal(r, ih);
+    if (!ih.IsNull() && valid_solid(c))
+    {
+      if (hs.IsNull())
+        hs = ih;
+      else
+        hs->Merge(ih);
+      r = c;
+    }
+  }
   // Faces on one plane or cylinder still meeting along an edge (OCCT's unify left a hole's wall in two pieces, after
   // either Boolean: bool sweep seed 3020): the kernel's unify, kept where valid with the volume.
   if (valid_solid(r) && unmerged_neighbours(r))
@@ -15960,25 +15992,6 @@ bool by_inversion(const TopoDS_Shape& solid, double t, Built& out)
   out.result  = r;
   out.history = cut.History();
   return true;
-}
-
-// `s` without the edges and vertices inside its faces, `hist` the faces changed; `s` itself (`hist` null) where none.
-static TopoDS_Shape without_internal(const TopoDS_Shape& s, HHist& hist)
-{
-  occ::handle<BRepTools_ReShape> rs  = new BRepTools_ReShape;
-  bool                           any = false;
-  ShapeIMap                      faces;
-  TopExp::MapShapes(s, TopAbs_FACE, faces);
-  for (int i = 1; i <= faces.Extent(); ++i)
-    if (const TopoDS_Shape nf = without_inner_edges(faces(i)); !nf.IsNull())
-      rs->Replace(faces(i), nf), any = true;
-  if (!any)
-    return s;
-  const TopoDS_Shape out = rs->Apply(s);
-  if (out.IsNull())
-    return s;
-  hist = rs->History();
-  return out;
 }
 
 // Faces on one plane meeting only at vertices where their loops touch (an import's pieces of one face whose outer loop

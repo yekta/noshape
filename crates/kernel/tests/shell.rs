@@ -2480,13 +2480,14 @@ fn a_closed_faces_invalid_half_keeps_its_wall_in_either_face_order() {
 /// hole's at one rim circle, one edge in live (43 faces, 26985.69 mm³). The countersink's two halves' slabs were
 /// revolved on frames half a turn apart, and whichever half unify took first set the wall's seam: opposite the hole's
 /// on ours, the rim split in two (105 edges, 63 vertices with seams). Both Booleans now keep the cone's own frame.
+/// (Two of the edges it had then, 2 mm each, stood inside faces and bounded nothing: 101 and 59 without them.)
 #[test]
 fn a_countersinks_offset_wall_keeps_its_seam_on_the_holes() {
     let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/shell");
     let s = read_brep(&dir.join("fuzz-8b2df1c3-input.brep")).unwrap();
     let r = shell_solid(&s, &[s.faces()[3].clone()], 2e-3, ShellSide::Inside, ShellMethod::Auto).unwrap().shape;
     assert!(r.is_valid());
-    assert_eq!((r.count(ShapeType::Face), r.count(ShapeType::Edge), r.count(ShapeType::Vertex)), (43, 103, 61));
+    assert_eq!((r.count(ShapeType::Face), r.count(ShapeType::Edge), r.count(ShapeType::Vertex)), (43, 101, 59));
     assert!((vol(&r) * 1e9 - 26985.69).abs() < 0.01, "{} mm³", vol(&r) * 1e9);
 }
 
