@@ -2039,6 +2039,10 @@ fn op_split_part(i: &mut Interp, a: Vec<Value>) -> R<Value> {
         for bi in ev.resolve_bodies(&targets).into_iter().rev() {
             let body = ev.ctx.bodies[bi].clone();
             let mut res = k::split(std::slice::from_ref(&body.shape), &tools, &Default::default())?;
+            // A tool that ends inside the solid only cuts a slit, left as an internal face or edge.
+            if body.kind == BodyKind::Solid && res.shape.solids().len() < 2 && res.shape.faces().iter().chain(&res.shape.edges()).any(|s| s.orientation() == k::Orientation::Internal) {
+                return Err(super::code_error("SPLIT_FAILED"));
+            }
             // The old edges with their boxes: a middle is measured only against the edges whose box holds it (a
             // distance to all of a 328-face board's edges at once took 0.9 s per split, cf-fix-pcb).
             // An edge the split left whole keeps its middle: only the others are measured.

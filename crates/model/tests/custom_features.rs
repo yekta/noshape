@@ -4903,6 +4903,30 @@ fn both_pieces_of_a_split_carry_its_attributes() {
     assert_eq!(out, "grey\ngrey\n2 2 2\nfront\nfront");
 }
 
+/// Live (live2 12-27, two runs): a tool that misses the body is the operation's info, the feature fine; one that ends
+/// inside it throws and leaves the body whole.
+#[test]
+fn a_split_that_cuts_nothing_says_so() {
+    let out = split_cube("50", "25", r#"
+        opSplitPart(context, id + "s", { "targets" : b, "tool" : w, "keepTools" : true });
+        println(nb(context, b));
+        const status = getFeatureStatus(context, id + "s");
+        println(status.statusEnum ~ " " ~ status.statusType);"#);
+    assert_eq!(out, "1\nSPLIT_NO_CHANGE INFO");
+    let out = split_cube("8", "12", r#"
+        try
+        {
+            opSplitPart(context, id + "s", { "targets" : b, "tool" : w, "keepTools" : true });
+            println("cut");
+        }
+        catch (error)
+        {
+            println(error.message);
+        }
+        println(nb(context, qAllNonMeshSolidBodies()));"#);
+    assert_eq!(out, "SPLIT_FAILED\n1");
+}
+
 const SPLIT_DRAFT: &str = r#"
 annotation { "Feature Type Name" : "Rounded block" }
 export const roundedBlock = defineFeature(function(context is Context, id is Id, definition is map)
