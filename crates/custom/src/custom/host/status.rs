@@ -198,7 +198,15 @@ fn contains_sketch(i: &mut Interp, a: Vec<Value>) -> R<Value> {
     Ok(Value::bool(any))
 }
 
-/// Part properties: the name renames bodies; others are kept per entity.
+/// A FeatureScript `Color` as linear RGBA.
+fn colour_of(value: &Value) -> Option<[f32; 4]> {
+    let part = |k: &str| value.get(k).as_number().map(|x| x.clamp(0.0, 1.0) as f32);
+    let [r, g, b, _] = crate::regen::features::importing::linear([part("red")?, part("green")?, part("blue")?]);
+    Some([r, g, b, part("alpha").unwrap_or(1.0)])
+}
+
+/// Part properties: the name renames bodies, the appearance colours them or their faces; all but the name are kept per
+/// entity.
 fn set_property(i: &mut Interp, a: Vec<Value>) -> R<Value> {
     let cx = context_arg(i, &a)?;
     let def = def_arg(i, &a, 1)?;
@@ -214,6 +222,22 @@ fn set_property(i: &mut Interp, a: Vec<Value>) -> R<Value> {
         {
             *b = std::sync::Arc::new(b.renamed(name.to_string()));
             continue;
+        }
+        // (Live, live2 12-27: a body's colour is the part's, a face's its own, with its alpha; the last one set counts,
+        // and a colour given in the part's properties wins over the body's.)
+        if &*kind == "APPEARANCE"
+            && let Some(c) = colour_of(&value)
+        {
+            match &r {
+                Reference::Body(id) => {
+                    st.ctx.part_appearance.insert(id.clone(), c);
+                }
+                Reference::Face(n) => {
+                    let face = st.ctx.bodies.iter().find_map(|b| b.faces.iter().find(|f| ***f == *n).map(|f| (b.id.clone(), f.clone(), c)));
+                    st.ctx.face_appearance.extend(face);
+                }
+                _ => {}
+            }
         }
         let key = Value::map_from([("property", Value::str(kind.clone())), ("custom", def.get("customPropertyId").clone())]);
         st.retain_attributes(|(e, v)| !(*e == r && *v.get("name") == key));

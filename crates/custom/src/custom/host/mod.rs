@@ -982,6 +982,22 @@ pub fn rename_created(ctx: &mut Context, marker: FeatureId, bits: u32, feature: 
         *b = Arc::new(nb);
     }
     ctx.bodies.rename_aliases(|n| mentions(n, marker).then(|| wrap_name(n, marker, feature)));
+    // The faces it coloured go by their new names too.
+    for (body, face, _) in &mut ctx.face_appearance {
+        if mentions(face, marker) {
+            *face = wrap_name(face, marker, feature);
+        }
+        if body.feature == marker {
+            *body = wrap_body_id(body, marker, bits, feature);
+        }
+    }
+    // Which part a piece or a copy came from (its colour and name) goes by the new ids too.
+    let made: Vec<BodyId> = ctx.part_source.keys().filter(|b| b.feature == marker).cloned().collect();
+    for b in made {
+        if let Some((from, named)) = ctx.part_source.remove(&b) {
+            ctx.part_source.insert(wrap_body_id(&b, marker, bits, feature), (wrap_body_id(&from, marker, bits, feature), named));
+        }
+    }
 }
 
 // ---------------------------------------------------------------- natives

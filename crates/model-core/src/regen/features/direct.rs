@@ -1409,7 +1409,9 @@ pub fn replace_face(ev: &mut EvalCtx) -> FResult<()> {
         for (bi, faces) in groups.into_iter().rev() {
             let names: Vec<Name> = faces.iter().map(|&f| ev.ctx.bodies[bi].faces[f].clone()).collect();
             for n in names {
+                let before = ev.ctx.bodies[bi].clone();
                 replace_with(ev, bi, &n, &template, sense)?;
+                keep_face_colour(ev, bi, &before, &n, &template);
             }
         }
         Ok(())
@@ -1418,6 +1420,18 @@ pub fn replace_face(ev: &mut EvalCtx) -> FResult<()> {
         log::debug!("replace face: {}{}", e.message, if late { " (past its deadline)" } else { "" });
         fe(REPLACE_FAILED)
     })
+}
+
+/// A face coloured by a feature keeps its colour where its replacement has a new name: the new faces on the template.
+fn keep_face_colour(ev: &mut EvalCtx, bi: usize, before: &Body, replaced: &Name, template: &Shape) {
+    let Some(colour) = ev.ctx.face_appearance.iter().rev().find(|(_, f, _)| replaced.descends_from(f)).map(|(_, _, c)| *c) else { return };
+    let body = ev.ctx.bodies[bi].clone();
+    for (face, name) in body.shape.faces().iter().zip(&body.faces) {
+        let on_template = || point_on_face(face).and_then(|p| nearest_on(template, p).map(|(q, _)| q.distance(p) < 1e-7)).unwrap_or(false);
+        if !name.descends_from(replaced) && !before.faces.contains(name) && on_template() {
+            ev.ctx.face_appearance.push((body.id.clone(), name.clone(), colour));
+        }
+    }
 }
 
 /// How long a Replace face may take (the user's 512 x 512 displacement map: live 11 s).

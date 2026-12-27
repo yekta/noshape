@@ -1761,10 +1761,13 @@ impl<'a> EvalCtx<'a> {
             index = MORE_PIECES.max(index + 1);
         }
         let id = |index: u32| BodyId { feature, index };
+        let mut sources = Vec::new();
         for (who, index) in &moved[1..] {
             let slot = &mut self.ctx.bodies[who / 2];
+            sources.extend(self.ctx.part_source.remove(&slot.id).map(|from| (id(*index), from)));
             *slot = Arc::new(slot.with_id(id(*index)));
         }
+        self.ctx.part_source.extend(sources);
         id(moved[0].1)
     }
 
@@ -1801,6 +1804,7 @@ impl<'a> EvalCtx<'a> {
         for (j, p) in iter.enumerate() {
             let name = self.ctx.alloc_part_name(old.kind);
             let id = self.new_piece_id(bi + 1 + j, j);
+            self.ctx.part_source.insert(id.clone(), (old.id.clone(), true));
             self.ctx.bodies.insert(bi + 1 + j, Arc::new(Body::named(id, name, old.kind, p.shape, p.names, old.color, self.feature)));
         }
     }
