@@ -39,9 +39,10 @@ copy; the small `.fs` cases are synthetic and may be typed into live). "main" = 
 - [ ] P2 **SHELL-FILLETED-SCULPT (bool)** native/shell_after_fillets.noshape, last feature: Shell inwards by 2 or 1.5 mm says "Could not shell
   part with selections." though the smallest outer radius is 4 mm (main ef43fad10b too, the whole document 46 s); without the fillets it
   builds in 0.4 s. Live unknown: rebuild a synthetic part of the same kind for live2 (this one is private).
-- [ ] P2 **FILLET-LOOP-ROUND-CORNER (core)** native/fillet_r9_round_r4.noshape, "Around the underside": R9 along the bottom fails (main too)
-  round a vertical corner of R4, 6, 9 or 12 and builds with R10; R4 and R6 round R4 build, R6 round R6 and R5 round R5 fail. Live unknown:
-  a synthetic part for live2, as above.
+- [ ] P2 **FILLET-LOOP-ROUND-CORNER (core)** (corrected by the reporter 12-27) goggles-1227/native. Corner / bottom radius: R4/R9: the bottom
+  loop "Around the underside" fails (fillet_r9_round_r4.noshape). R5/R5, R6/R6, R6/R9, R9/R9, R12/R9: the bottom builds and "Around the top"
+  fails, a variable fillet from 9.5 to 4 mm. R4/R4, R4/R6, R10/R9: all build. The pair to compare, only the corner differs:
+  fillet_top_fails_corner_r9.noshape and fillet_top_works_corner_r10.noshape. Live unknown: a synthetic part for live2, as above.
 - [ ] P2 **GOGGLES-BOOLEANS (bool)** b6v1's two unions (Grille pods, b6v1.fs 299-300, "bu" and "bv") say Ok: is the joined body valid and its
   volume right (inputs 105055, 39321, 39321)? b6v2.noshape: subtracting each pod from the same shell fails both times, error unknown.
   Reported, not reduced: pods not joining the lower shell (ABUT_NO_CLASS), BOOLEAN_INVALID, FILLET_FAILED, SHELL_FAILED.
