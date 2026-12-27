@@ -8,7 +8,7 @@
 //! overlays are rebuilt on demand.
 
 use crate::palette as theme;
-use crate::sketch_split::{SplitSketch, SplitView};
+use crate::sketch_split::{SplitFor, SplitSketch, SplitView};
 use crate::view_look;
 use glam::DVec3;
 use noshape_model::display::{BodyKind, PlaneDisplay, SharedMesh, SketchEntityState, StudioDisplay};
@@ -612,8 +612,7 @@ pub struct SceneOptions {
     pub editing_sketch: Option<FeatureId>,
     /// The view sketches are drawn for (its camera, its size in px): their curves are split as finely as it shows.
     pub sketch_view: Option<(noshape_render::Camera, glam::DVec2)>,
-    /// That view moves: its curves are split ahead of it.
-    pub sketch_view_moves: bool,
+    pub split_for: SplitFor,
     /// Its geometry being dragged: its regions unfilled (live fc-1120 (2), back on release).
     pub sketch_dragging: bool,
     /// Sketches drawn through the parts as an edited one looks (constraint-state colours, its points): a double-clicked
@@ -1214,7 +1213,7 @@ pub fn build(display: &StudioDisplay, opts: &SceneOptions, cache: &mut GpuCache,
             if !opts.show_sketches && !editing {
                 continue;
             }
-            let split = SplitSketch::of(sk, opts.sketch_view, opts.sketch_dragging, opts.sketch_view_moves);
+            let split = SplitSketch::of(sk, opts.sketch_view, opts.sketch_dragging, opts.split_for);
             sketch_views.extend(split.view());
             let mut lines = LineData::default();
             for (k, c) in sk.curves.iter().enumerate() {

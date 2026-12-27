@@ -945,6 +945,8 @@ impl PartStudioView {
         self.context = Some(result.context.clone());
         self.take_solved_draft(Some(&studio), cx);
         self.update_conflicts();
+        // Geometry let go is drawn with its fills at once, not built twice.
+        self.opts.sketch_dragging = self.sketch.as_ref().is_some_and(|ed| ed.geometry_dragging());
         self.apply_display(Arc::new(result.display), window, cx);
         // The profile inspector follows every edit (resolved issues disappear).
         self.update_profile_issues(cx);

@@ -66,6 +66,7 @@ use crate::doc_model::{DocEvent, DocModel};
 use crate::feature_dialog::{DialogEvent, FeatureDialog, RefLabeler};
 use crate::gpu::Gpu;
 use crate::scene_builder::{self, BuiltScene, GpuCache, PickKind, SceneOptions};
+use noshape_scene::sketch_split::SplitFor;
 use crate::theme::p;
 use crate::viewport::{Viewport, ViewportEvent};
 use gpui_kit::component::{Icon, Sizable as _, h_flex, v_flex};
@@ -1442,6 +1443,11 @@ impl PartStudioView {
         // Its pick ids are new: their priorities go to the viewport with the next `sync_pick_filter` (a rebuild for
         // view options kept the old table, so new ids picked as planes).
         self.ui.pick_filter = None;
+        // (Once what this is part of is through: it may build again.)
+        let view = cx.weak_entity();
+        cx.defer(move |cx| {
+            let _ = view.update(cx, |this, cx| this.split_sketches(cx));
+        });
     }
 
     /// What [`Self::apply_display`] does once the scene is built (`None`: a newer build replaced it meanwhile).
@@ -1691,14 +1697,15 @@ impl PartStudioView {
         (v.camera, v.size())
     }
 
-    /// Zoomed in or moved to where the sketches' curves are split too coarsely: the scene built again for the view, off
-    /// the UI thread (they are split ahead of the zoom, so what shows meanwhile is still smooth).
+    /// Zoomed in or moved to where the sketches' curves are split too coarsely, or an edit left them so: the scene built
+    /// again for the view, off the UI thread (they are split ahead of the zoom, so what shows meanwhile is still smooth).
     fn split_sketches(&mut self, cx: &mut Context<Self>) {
         let (camera, size) = self.sketch_view(cx);
         if self.ui.split_task.is_some() || !self.built.as_ref().is_some_and(|b| b.sketches_too_coarse(&camera, size)) {
             return;
         }
-        let opts = SceneOptions { sketch_view_moves: true, ..self.scene_options(cx) };
+        let split_for = if self.viewport.read(cx).view_moves() { SplitFor::Moving } else { SplitFor::Still };
+        let opts = SceneOptions { split_for, ..self.scene_options(cx) };
         let job = SceneJob { shown: self.display_for_scene(), base: self.preview_base_job(&opts, cx), opts };
         let of = (self.display_seq, self.scene_gen, self.built_seq);
         let (cache, up) = (self.cache.clone(), self.gpu.uploader().clone());
@@ -1711,8 +1718,9 @@ impl PartStudioView {
                     this.set_built(built, base, cx);
                     this.refresh_scene(true, cx);
                     cx.notify();
+                } else {
+                    this.split_sketches(cx);
                 }
-                this.split_sketches(cx);
             });
         }));
     }

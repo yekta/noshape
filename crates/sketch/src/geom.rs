@@ -366,6 +366,15 @@ impl Curve2 {
 
     /// [`Self::tessellate`] by `tol`, the pieces in or next to `near` split on until they are within `fine` of the curve.
     pub fn tessellate_near(&self, tol: f64, near: &BBox, fine: f64) -> Vec<DVec2> {
+        let whole = |b: BBox| near.contains(b.min) && near.contains(b.max);
+        if let Curve2::Circle { radius, .. } | Curve2::Arc { radius, .. } = self
+            && fine < tol
+            && whole(self.bbox())
+        {
+            let (from, to) = self.domain();
+            let n = arc_pieces(*radius, to - from, fine).max(2);
+            return (0..=n).map(|i| self.point(from + (to - from) * i as f64 / n as f64)).collect();
+        }
         let base = self.tessellate_params(tol);
         if fine >= tol || matches!(self, Curve2::Line { .. }) {
             return base.into_iter().map(|(_, p)| p).collect();
@@ -391,6 +400,14 @@ impl Curve2 {
         let reach = || BBox::from_points([a.1, m.1, b.1]).expanded(2.0 * sag);
         if sag <= fine || depth >= 24 || !reach().intersects(near) {
             return out.push(b.1);
+        }
+        // (Halved on, it could come out up to twice as fine as asked.)
+        if let Curve2::Circle { radius, .. } | Curve2::Arc { radius, .. } = self {
+            let n = arc_pieces(*radius, b.0 - a.0, fine);
+            if n <= 8 {
+                out.extend((1..n).map(|i| self.point(a.0 + (b.0 - a.0) * i as f64 / n as f64)));
+                return out.push(b.1);
+            }
         }
         self.split_near(a, m, near, fine, depth + 1, out);
         self.split_near(m, b, near, fine, depth + 1, out);
@@ -635,6 +652,12 @@ fn arc_segments(r: f64, sweep: f64, tol: f64) -> usize {
     ((sweep.abs() / max_step).ceil() as usize).clamp(2, 4096)
 }
 
+/// How many equal pieces keep an arc within `fine` of its chords.
+fn arc_pieces(r: f64, sweep: f64, fine: f64) -> usize {
+    let step = 4.0 * (0.5 * fine / r.abs().max(1e-300)).sqrt().min(1.0).asin();
+    (sweep.abs() / step).ceil().max(1.0) as usize
+}
+
 #[allow(clippy::too_many_arguments)]
 fn refine(c: &Curve2, ta: f64, pa: DVec2, tb: f64, pb: DVec2, tol: f64, depth: u32, out: &mut Vec<(f64, DVec2)>) {
     let tm = 0.5 * (ta + tb);
@@ -676,6 +699,15 @@ mod tests {
         assert!(points.len() < 1000, "{} points", points.len());
         assert!(circle.tessellate(tol).iter().all(|p| points.contains(p)));
         assert_eq!(circle.tessellate_near(tol, &near, 2e-3), circle.tessellate(tol));
+        // Seen whole it gets no more pieces than it takes, and an arc keeps its ends.
+        let arc = Curve2::Arc { center: DVec2::ZERO, radius: 1.0, start_angle: 0.3, end_angle: 2.0 };
+        for c in [circle, arc] {
+            let points = c.tessellate_near(tol, &c.bbox(), 2e-4);
+            assert!(points.windows(2).all(|w| 1.0 - ((w[0] + w[1]) * 0.5).length() <= 2.001e-4));
+            assert!(points.len() <= c.tessellate(2e-4).len() + 1, "{} points", points.len());
+            let (from, to) = c.domain();
+            assert!(points[0].distance(c.point(from)) + points.last().unwrap().distance(c.point(to)) < 1e-12);
+        }
     }
 
     #[test]

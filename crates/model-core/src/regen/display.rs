@@ -631,15 +631,15 @@ fn region_triangles(r: &Region, frame: &PlaneFrame, points: impl Fn(&ProfileLoop
 }
 
 /// Finer displays of a sketch's geometry where the view is close: `near` (sketch coordinates) to within `fine` of the
-/// curves, the rest as displayed. `None`: fine enough as it is.
+/// curves, the rest as displayed. `None`: fine enough as it is, or none of it is near.
 impl SketchDisplay {
     pub fn curve_near(&self, c: &SketchCurveDisplay, near: &BBox, fine: f64) -> Option<Vec<[f32; 3]>> {
-        let curve = c.curve.as_ref().filter(|_| fine < self.tolerance)?;
+        let curve = c.curve.as_ref().filter(|c| fine < self.tolerance && c.bbox().intersects(near))?;
         Some(curve.tessellate_near(self.tolerance, near, fine).into_iter().map(|p| f3(self.frame.to_world(p))).collect())
     }
 
     pub fn region_near(&self, r: &SketchRegionDisplay, near: &BBox, fine: f64) -> Option<(Vec<[f32; 3]>, Vec<u32>)> {
-        let shape = r.shape.as_ref().filter(|_| fine < self.tolerance)?;
+        let shape = r.shape.as_ref().filter(|r| fine < self.tolerance && r.hull_bbox().intersects(near))?;
         Some(region_triangles(shape, &self.frame, |l| l.tessellate_near(self.tolerance, near, fine)))
     }
 }
