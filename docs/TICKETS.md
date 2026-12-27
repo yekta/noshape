@@ -6441,7 +6441,7 @@ Space clears both sides; click again removes, Shift adds, Shift+empty keeps, Ctr
   Sketch 3), the view cube click.
 
 ## Release blockers for the 2026-12-27 17:00 release (lead 08:34)
-- FS-SPLIT-SAVED-IDS-SWAPPED (P1, skasm): LANDED 09:56 as c8572265; qa reruns split-ids on the first green with it.
+- [x] FS-SPLIT-SAVED-IDS-SWAPPED (P1, skasm): CLOSED (qa 12-27 10:55): b63917f506 is on main. On green e0b3e147 against v0.4.118, nine documents with two and three bodies, picked both ways, with names, colours, mates and drawings, and closed composites: nothing goes from Ok to Error, and the first body's piece keeps its number, name, colour, mates and drawing. Later pieces have numbers and default names of their own (DECISIONS 6c5786f014).
 - GOGGLES-SPLIT-SEAM-INSIDE (P1, skasm): since cd934f02dd 14 of the goggles model's 176 features fail ("Goggles shells" stops at a split); not in
   v0.4.118. Fixed on main 3a8bdac9 (ruling SPLIT-SEAM-INSIDE); left: qa's run of the model against v0.4.118.
 
