@@ -38,9 +38,9 @@ docs/DECISIONS.md (read first; it wins over anything here).
   origin `parked/psui-nx`: delete that branch when it has landed). The lead's stack is on main as 870365061a. **Land it
   by about 20:00** (05:00 release) with land.sh as a unit, once the check, mass tests and r4 are green.
 - **Runs on this tree:** spark mt.sh (units and part-studio-ui mass; model-data's 2 passed), then mt2.sh (workspace check
-  --tests, mass tests; ~/tmp/psui/mt2.log), both behind other builds. **Not started by 14:40: run it on vibe2 instead**
-  (`systemd-run … --unit psui-v2 … bash /root/psui-scratch/v2.sh`, log v2.log) and take the spark ticket out (stop
-  mt.sh and mt2.sh there by literal pid). ymini: c4 (unit psui-c4, copy renewed 14:16). ymini2: r4 (unit psui-r4, r4.log:
+  --tests, mass tests; ~/tmp/psui/mt2.log), both behind other builds. **Leave the check on spark or use
+  a Mac ticket, NOT vibe2 (lead 14:2x: vibe2 is kept clear for qa's release takes until 16:30; don't start v2.sh).**
+  land.sh may queue meanwhile, its checks start at 16:31. ymini: c4 (unit psui-c4, copy renewed 14:16). ymini2: r4 (unit psui-r4, r4.log:
   assembly-ui, assembly in full, mass, clippy).
 - **Don't edit psui-bom before r4.log says SYNCED.** Then `python3 /root/psui-scratch/exn.py` in its root:
   EXPLODE-STEP-NAME (the step has its name from the first change on, its row is marked for the player, one new test);
