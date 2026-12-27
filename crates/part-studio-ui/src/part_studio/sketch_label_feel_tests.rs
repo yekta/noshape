@@ -887,11 +887,13 @@ fn a_splines_clicks_over_the_sketchs_own_face_all_count(cx: &mut TestAppContext)
         pointer.click(cx, &view, middle + DVec2::new(dx, dy));
         assert!(cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().mid_draw()), "the spline goes on after the click at ({dx}, {dy})");
     }
-    keys(cx, window, &["enter"]);
+    keys(cx, window, &["enter", "escape", "escape"]);
     let points = cx.update(|cx| {
         let d = view.read(cx).sketch_data(cx).unwrap();
-        let spline = d.sketch.entities().find(|e| e.kind() == noshape_sketch::EntityKind::FitSpline).map(|e| e.id);
-        spline.map(|_| d.sketch.entities().filter(|e| e.kind() == noshape_sketch::EntityKind::Point).count())
+        d.sketch.entities().find_map(|e| match &e.geometry {
+            noshape_sketch::Geometry::FitSpline { points, .. } => Some(points.len()),
+            _ => None,
+        })
     });
     assert_eq!(points, Some(3), "a spline through the three clicks");
 }
