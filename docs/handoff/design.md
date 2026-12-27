@@ -10,6 +10,7 @@
 - **Ticket 514539** (set aside in `.slot-aside-first`, comes back by itself) reads its new list: nx21-22 (Export, explode bar, drawing properties, Help, start page, shortcuts,
   fs-docs, about, agent-setup, notices), nx21-23 (view chooser, version list, merge dialog, Sheets button, Release review, Isolate), nx21-24-c (version list and merge
   dialog in Classic), then nx21a and on. A second window (Help) is also shot alone as `NN-window.png` (`shim/import`). nxfetch fetches each folder.
+- **Second ticket** (unit `design-nx2nd`, log nx2nd.log, ends NX2-DONE): the first list started with the OLD app, so the changed scenes run again with the new one: folders nx23-1, nx23-2, nx23-3-c. nx21-22 is old except Help, which is given (`next-13/help-*`, the window alone).
 - `own3-whats-new` (own local update feed in nx7-do.sh) is ready on spark, in no list yet: it needs an app with `8014ce6b96`.
 - Both Mac tickets (6311 on ymini, 76302 on ymini2) are set aside in their queues; they come back by themselves.
 - Still without a scene: imported variable's dialog, Reset part number type's question, FeatureScript library's error, drag and drop.
