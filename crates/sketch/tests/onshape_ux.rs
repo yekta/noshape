@@ -2399,3 +2399,57 @@ fn an_angled_lines_end_stops_nearest_the_pointer() {
     let want = corner + along * along.dot(to - corner);
     assert!((at - want).length() < 1e-3, "{at}, nearest {want}");
 }
+
+/// Half circle on the right, level bottom 70 long, the top a level line to the filleted left arc; metres.
+fn arc_closed_profile(trimmed: bool) -> (Sketch, [EntityId; 6]) {
+    let mut sk = Sketch::new();
+    let v = |x: f64, y: f64| DVec2::new(x, y) * 1e-3;
+    let [a, b, c, e] = [v(-89.8016, -39.8107), v(-19.8016, -39.8107), v(-19.8016, 10.0712), v(-89.8016, 10.0712)].map(|p| sk.add_point(p));
+    let [m, n] = [v(-19.8016, -14.8697), v(-76.861, -14.8697)].map(|p| sk.add_point(p));
+    let d = if trimmed { sk.add_point(v(-69.94, 10.0712)) } else { c };
+    let bottom = sk.add_line_between(a, b).unwrap();
+    let right = sk.add_arc_between(m, b, c).unwrap();
+    let top = sk.add_line_between(d, e).unwrap();
+    sk.add_arc_between(n, e, a).unwrap();
+    for l in [bottom, top] {
+        sk.add_constraint(ConstraintKind::Horizontal { a: l, b: None }).unwrap();
+    }
+    if trimmed {
+        sk.add_constraint(ConstraintKind::Coincident { a: c, b: top }).unwrap();
+    }
+    sk.add_constraint(ConstraintKind::Tangent { a: bottom, b: right }).unwrap();
+    sk.add_constraint(ConstraintKind::Length { curve: bottom, value: 0.07 }).unwrap();
+    sk.fillet_corner(a, 0.005).unwrap();
+    sk.fillet_corner(e, 0.005).unwrap();
+    assert!(sk.solve().is_solved());
+    (sk, [bottom, right, b, c, m, e])
+}
+
+fn drag_in(sk: &mut Sketch, id: EntityId, from: DVec2, to: DVec2, steps: u32) {
+    let mut last = from;
+    sk.begin_drag(&[(DragHandle::Entity { id, grab: from }, from)]);
+    for i in 1..=steps {
+        let at = from.lerp(to, f64::from(i) / f64::from(steps));
+        assert!(sk.drag(&[(DragHandle::Entity { id, grab: last }, at)]).drag_solved, "step {i} of {steps}");
+        last = at;
+    }
+}
+
+/// Live2 hm1224-ses-arcprofile s169: the half circle's rim pulled from (5, -15) to (12, -12): r32 about the same centre,
+/// its bottom end below it, its top end at (-40.67, 9.39) on the top side, which live lowers by 0.7 mm and ours keeps.
+/// Ours didn't move.
+#[test]
+fn an_arcs_rim_pulled_slides_its_end_along_the_level_side() {
+    for (trimmed, steps) in [(true, 1), (true, 20), (false, 1), (false, 20)] {
+        let (mut sk, [_, right, b, c, m, _]) = arc_closed_profile(trimmed);
+        drag_in(&mut sk, right, DVec2::new(5.0, -15.0) * 1e-3, DVec2::new(12.0, -12.0) * 1e-3, steps);
+        for (p, live, within) in [(m, (-19.8, -14.87), 0.01), (b, (-19.8, -46.87), 0.1), (c, (-40.67, 9.39), 1.2)] {
+            let at = sk.point(p).unwrap() * 1e3;
+            assert!((at - DVec2::new(live.0, live.1)).length() < within, "trimmed {trimmed}, {steps} steps: {at:?}, live {live:?}");
+        }
+    }
+}
+
+}
+
+}

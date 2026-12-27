@@ -204,6 +204,60 @@ impl Sketch {
         points.into_iter().filter_map(|q| Some((DragHandle::Point(q), self.point(q)?))).collect()
     }
 
+    /// Where an arc pulled by its rim goes when an end of it lies on a level or upright line it isn't tangent to: its centre
+    /// stays and that end slides along the line, which keeps its place (live2 hm1224-ses-arcprofile s169: the half circle
+    /// closing a profile, r24.9 -> 32, its top end 21 mm along the top side). None where no end does, or the circle doesn't
+    /// reach the line.
+    pub(crate) fn rim_along_lines(&self, handles: &[(DragHandle, glam::DVec2)]) -> Option<Vec<(DragHandle, glam::DVec2)>> {
+        let [(DragHandle::Entity { id, .. }, to)] = *handles else { return None };
+        let Geometry::Arc { center, start, end } = self.entity(id)?.geometry else { return None };
+        if self.radius_dimensioned(id) {
+            return None;
+        }
+        let c = self.point(center)?;
+        let r = (to - c).length();
+        let on_line = |p: EntityId| {
+            let tied = self.constraints().filter_map(|k| match k.kind {
+                ConstraintKind::Coincident { a, b } if a == p => Some(b),
+                ConstraintKind::Coincident { a, b } if b == p => Some(a),
+                _ => None,
+            });
+            let level = |l: &EntityId| {
+                self.kind(*l) == Some(EntityKind::Line) && self.constraints().any(|k| match k.kind {
+                    ConstraintKind::Horizontal { a, b: None } | ConstraintKind::Vertical { a, b: None } => a == *l,
+                    _ => false,
+                })
+            };
+            let tangent = |l: &EntityId| self.constraints().any(|k| matches!(k.kind, ConstraintKind::Tangent { .. }) && [id, *l].iter().all(|e| k.kind.entities().contains(e)));
+            self.users_of_point(p).into_iter().chain(tied).find(|l| level(l) && !tangent(l))
+        };
+        let mut slides = false;
+        let mut held = vec![(DragHandle::Point(center), c)];
+        for p in [start, end] {
+            let q = self.point(p)?;
+            let Some(line) = on_line(p) else {
+                held.push((DragHandle::Point(p), c + (q - c).normalize_or(glam::DVec2::X) * r));
+                continue;
+            };
+            let (a, b) = self.endpoints(line)?;
+            let (a, b) = (self.point(a)?, self.point(b)?);
+            let along = (b - a).try_normalize()?;
+            let foot = a + along * (c - a).dot(along);
+            let half = (r * r - foot.distance_squared(c)).max(0.0).sqrt();
+            if half < 1e-6 * r {
+                return None;
+            }
+            let (one, two) = (foot + along * half, foot - along * half);
+            let nearer = |x: glam::DVec2| x.distance(q);
+            let middle = (a + b) * 0.5;
+            // At the line's own height above the centre both are as near: the one on the line's side.
+            let first = if (nearer(one) - nearer(two)).abs() < 1e-3 * r { one.distance(middle) < two.distance(middle) } else { nearer(one) < nearer(two) };
+            held.push((DragHandle::Point(p), if first { one } else { two }));
+            slides = true;
+        }
+        slides.then_some(held)
+    }
+
     /// Where the ends of a Parallel pair and of a line joined to it go when one is pulled and the end that gives way
     /// ([`Self::parallel_partners`]) is joined to that third line's end: along the third line, which keeps its direction and
     /// its far end (live2 hm1226-tie-block, both takes' cells of it). None where anything else ties the three.

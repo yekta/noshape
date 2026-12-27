@@ -2585,7 +2585,7 @@ impl Sketch {
     /// has not changed since.
     pub fn drag(&mut self, handles: &[(DragHandle, DVec2)]) -> SolveReport {
         let handles = &self.chamfers_by_corner(handles);
-        if let Some(held) = self.slide_on_joined_line(handles) {
+        if let Some(held) = self.slide_on_joined_line(handles).or_else(|| self.rim_along_lines(handles)) {
             let mut slid = self.clone();
             let report = slid.drag_leaving_lines(&held);
             if report.is_solved() && report.drag_solved {
