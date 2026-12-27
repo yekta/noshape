@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-27 04:31)
+# QA handoff (agent qa; current state only, updated 2026-12-27 06:52)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,30 +7,27 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (2026-12-27 04:31 UTC)
+## RESUME HERE (2026-12-27 06:52 UTC)
 
-**v0.4.118 = fa3c322697, tagged 04:26 after my GO (04:25, both builds). Its release build (run 52056630225) takes about 2 3/4 hours and publishes by itself.** Verdict with every name: compat/verdict-0.4.118.md. Paths are under /root/qa-scratch unless a machine is named.
+**v0.4.118 = fa3c322697** (tagged 04:26 after my GO, the lead confirmed 06:19). Release run 52056630225: built, signed, Linux and macOS checks green, the Windows check running at 06:52; it publishes by itself. Paths are under /root/qa-scratch. Verdict: compat/verdict-0.4.118.md, with the 60 takes played after the tag (none really worse). 126 takes were never played, by name: compat/unplayed-0.4.118.txt.
 
-**Now: the open takes, results to the lead by 06:45 (one line if all is well)**
-- **Stops the release:** a take where live and 0.4.117 agree and the candidate doesn't, twice in a row. Message the lead at once with take, step and both pictures' paths; they cancel the build.
-- **vibe2** (~/agents/qa-parity/takes-late118): new118's 34 takes (tied and L-shaped lines first), then mustB's 83 (snapping on faces first), until 05:45. They play in the slot of my walkpriv ticket (1769262), whose walk swap.sh stopped at 04:29; swap.sh ends that ticket itself (swap.log: SWAP-END). Two apps while a land check runs, four else. Then the slot is bool's; what is left of mustB goes to spark behind design's build.
-- **spark** (~/agents/qa-parity/takes-1729fc2c-mustA): mustA's 71, tickets 858048 (since 04:28), 858373, 858977, all through one list; each goes on where the last stopped. A lane waits while the load is over 40, 25 minutes at most.
-- **Runner bin/uip2.sh:** a miss is played at once on 0.4.117, and again on the candidate when 0.4.117 did better. out/results.txt: MATCH, SAME-OR-BETTER (no fault), ONCE (not again), WORSE-TWICE (the lead, at once), UNMEASURED (play again). Pictures in out, out/old, out/again. Unit qa-latewatch copies them to compat/late118/{vibe2,spark}.txt and writes an alert for each WORSE-TWICE and at each end.
-- Known, not new: the takes named in the verdict file; hm1226-tieend, unturned2, holdstart t2 and slowplane t1 are to be compared with 0.4.117 only.
+**Running**
+- qa-rel0118 (bin/rel0118.sh): when the release is out, clean install and in-app update from 0.4.117 on three systems, films from 0.4.116 and 0.4.117, then the documents. Log compat/rel-0.4.118-install.log, evidence compat/rel-0.4.118-evidence. Send the lead those paths; then 150 Windows starts (parked/qa-win-starts) and about 130 Windows updates.
+- qa-v2-hover (bin/v2hover2.sh, bin/v2ticket.sh): green 8d2ad8c1c7 on vibe2 against v0.4.118, waits for "GATE END" in bool's /root/bool-scratch/c2/o53/gate.out, then tickets of 40 minutes in ~/agents/qa-parity/takes-green-hover: the 207-click test with NOSHAPE_REQUIRE_GPU=1 (psui's a046938a), skasm's three fixes (8 takes), thin faces, tie-both (s223: matches, close; else a ticket for skasm), then compat/p17.ord. Results compat/green-hover.txt, an alert after each ticket. Tell psui and skasm the outcome.
+- qa-shapes-6f548acc: the seven knurls on ymini2. One `bash bin/wait5.sh qa-v2-hover qa-shapes-6f548acc` in the background.
 
-**Also running**
-- qa-gogcand2: the candidate on the whole goggles model again (gog/cand2.jsonl; compare with gog/r117.jsonl, 69 parts, 1970 s). "Goggles shells" is near the 60 s limit for a custom feature: Ok in both alone (82 and 84 s). Ticket CUSTOM-FEATURE-60-S-LIMIT (P1, skasm). The antenna's 0.45 mm rounds were lost before 0.4.117 (55 faces, 65 in 0.4.113).
-- qa-rel0118 (bin/rel0118.sh) waits for the release and checks install and update on three systems, films from 0.4.116 and 0.4.117; log compat/rel-0.4.118-install.log. After it: 150 Windows starts, about 130 Windows updates.
-- One `bash bin/wait5.sh qa-latewatch qa-gogcand2` in the background.
+**The 17:00 cut (v0.4.119) against v0.4.118:** order in compat/plan-1700.md, takes compat/p17.ord (111). The four big changes first: bool's OCCT library (0053, 0054), skasm's split fixes (c3c7f25d), core's goggles round, design's screens; none of them was on main at 06:50. spark is design's until 15:00, so vibe2 (behind bool's gate) and ymini2. ymini2 starts with documents, picks and 3 mm rounds as soon as a green holds one of them; the last release's own numbers are those of 1729fc2c (same code). Move compat/cut-pin and cut-first to the candidate; timers 15:45 and 16:50. skasm's list for checks and notes (8748555067): a click without a move before it, Parallel's turn, pattern spacing asked once, Offset from the click, tilted dimension's value, OK drops the picked edge, Measure's smallest and largest distance of two arcs. Question dialogs and Import measure 12.
 
-**After the takes, for the 17:00 release**
-1. Queue walkpriv again on vibe2 (`~/bin/slot bash ~/tmp/qa/walkpriv/run.sh`, ticket number to the lead): private documents' walks, 0.4.117 done, candidate's five left. The candidate there is 6f548acc.
-2. Classic dark on the whole window: vibe2 classicwide/hostv4.py with THEMES=dark, SCREEN=2480x1200 (2900x1500 for the Documents pages). Light is done: 168 takes, only known differences.
-3. Boundary surfaces (bin/patchwalk.sh) and the shape walks; read qa-late and qa-shapes of 6f548acc on ymini2.
-4. Time c2-housing-draft Shell (-12.36, -13.2115, 1.779) again in turns when ymini is quiet; part 4 of the picks (101).
-5. Every cut's check: bin/okerr-all.py, picks-all.py, matrix-all.py and the 3 mm rounds (bin/round113m.zsh, round1m.zsh) against several releases back.
-6. Import and question dialogs go to 12 with look-after, which is on main (lead 04:27: dialogs and messages 12, feature dialogs and side panels 16): measure them in the next candidate.
-7. vibe2's disk: look inside ~/agents/qa-parity (12 GB) and delete what I no longer compare against.
+**What stops a release:** live and the last release agree on a take and the candidate doesn't, twice in a row. Use bin/uip2b.sh (uip2.sh counts "live defect" lines as unmeasured).
+
+**After that**
+1. The rest of mustA, new118, mustB and ue470 (126 takes), 40 minutes per ticket.
+2. walkpriv again on vibe2 (`~/bin/slot bash ~/tmp/qa/walkpriv/run.sh`, ticket number to the lead): the candidate's five private documents.
+3. Classic dark on the whole window: vibe2 classicwide/hostv4.py with THEMES=dark, SCREEN=2480x1200 (2900x1500 for the Documents pages).
+4. Boundary surfaces (bin/patchwalk.sh); c2-housing-draft Shell in turns when ymini is quiet; part 4 of the picks (101); the 17 skipped Shell picks on v0.4.117, one at a time under 5 GB.
+5. hm1225-mfslab t1 s11: live marks the import as an error, ours says Ok. No ticket yet, look into it.
+6. Every cut: bin/okerr-all.py, picks-all.py, matrix-all.py and the 3 mm rounds (bin/round113m.zsh, round1m.zsh) against several releases back.
+7. Once v0.4.118 is checked: delete r3/fa3czip here and the app main6f548acc on vibe2.
 
 **Keep until core says so:** the 3 mm rounds, ymini2 agents/qa-cut/round113, vibe2 ~/tmp/qa/round113 (copy in ~/keep/qa/round113). Ticket FILLET-LOST-SINCE-113 (P1, core): 8 rounds, all refused in 0.4.117 too.
 
@@ -69,7 +66,6 @@ Candidate script: bin/cand1225.sh (bin/lastrel.sh says 0.4.117 since the release
 1. `bash bin/cmpold116.sh deffe82bc7d957fe1602b6be3768e7d84f24bf88 mustA`: corner-cha, holecall-*, edgebox2, mfoff, mfslab on v0.4.116 (tell the lead its ticket).
 2. docs/TESTS.md line for the short edge take once edgeshort's result is in (9092bc31 should miss, 0f18f2f7 passes); edgeshort was cancelled 18:46, queue it again after the cut. The rows of verify116b (suites/main1224/verify2.list, cancelled too) are played on the candidate instead.
 3. Worktree qa-bisect stays until the 05:00 cut: the candidate's macOS CLI is built in it on ymini (old CLIs there are deleted, 12 to 8.7 GB); delete it after that here, on vibe2 and on ymini by name. Arm qa-nightly for 12-27; `systemd-run --unit qa-compat-loop … bin/compat-loop3.sh 0.4.117`; baseC again (`sparktakes.sh 7d4b8303 main479a8b79 baseC suites/main1224/baseC.list 1`, then first114.py); spark's loopall.sh and loopplay.sh from their -real.sh; delete branch parked/qa-update-film once its films are done (keep parked/qa-win-starts).
-4. Cleanup by exact names: rel117/zip and rel117/app after the published version is checked.
 
 **Rules for takes:** two versions are scored with ONE runner (9291a4b336 reads an edge's middle differently). Every Mac script sources ~/noshape-host/qaenv.sh right after env.sh.
 
