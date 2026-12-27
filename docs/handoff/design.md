@@ -1,6 +1,19 @@
 # design: current state (2026-12-27 23:18 UTC)
 
-## 12-27 23:18 (newest)
+## 12-27 23:23 (newest; the 23:18 section below still holds for the rest)
+- Tip `6b65ddbbc2`, NOT COMPILED: it was synced into spark's waiting copy, so red2 (app, drawing-ui, release-ui) and red3 (the other
+  screens' box tests) compile it. A compile error shows first in red2.log. Pictures' app (`ringnx`) does NOT hold these commits.
+- `2a5f41695a` Weld's Stagger Left / Right: page_radio before the name in the new look; Classic keeps the library's Radio.
+- `48b98dba36` Variable Studio: Configurations title as the other panels' (was blue with a thick line), the line between table and panel
+  ends short of the card (`noshape_ui::line_beside`), Edit internal IDs' headings and typed text as the Part Studio's twin; the menu of
+  a split button (Variable Studio, Assembly) opens in line with the whole button (`os_menu::open_by_split` + `split_place`).
+- `6b65ddbbc2` Insert Variable Studio's list: 32 px rows, round fills, tree columns (was 40 px, square fill, wide gaps). Not seen in a picture yet.
+- Looked at, light, 60 % only (old app, not for the user): nx21-09 and nx21-10 except pk2-1.png (fs-tables-panel). Left: nx21-04..08 (04-06 are look's screens;
+  mine: rel-*, ver-* in 06-08).
+- Hatch region under Callout: live2 checks Onshape, psui fixes. Not mine.
+- Order after waking: red2.log, red3.log (with "lines that touch their card"), then nx2nd / nx3rd pictures (tab-manager, workspace-units first, at 200 %).
+
+## 12-27 23:18 
 - Tip of `agent/design-typed`: `7c5dabf1b7` (small fields' text side in callout, note, cell and Release panels; tab manager's test measures the first row) and on top of it the ruler's line rule (`git log -1`).
 - Retest of `6916ef9118` on spark (red.log): all green, New document's typed-over name too, except the tab manager's search field test: the TEST was wrong (all rows had one name, it measured the last). Drawing's 10 px field = the callout panel's text height (`drawing_callout.rs` HEIGHT); fixed, proof in red2.log.
 - **Running**: `design-red2` (red2.log, ends RED2-DONE: app, drawing-ui, release-ui in full, with the line rule), then `design-red3` (red3.log, RED3-DONE: the other screens' box tests). Both wait behind qa's parts on spark. `design-nx2nd` (nx23-*), then `design-nx3rd` (nx24-*) with the new app: `ringnx` = 12-27 23:12, merge `221d1a65ef` with look's outline fixes, so nx23's scenes get it as well. `design-dbg-ymini` still waits on ymini.
