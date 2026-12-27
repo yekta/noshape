@@ -3498,6 +3498,30 @@ bool left_closed(const std::vector<TopoDS_Shape>& removed, const std::vector<Top
   return false;
 }
 
+// A fillet all round a bar's foot, whose offset would cross the bar's axis: the bar is thinner than two walls there, and the
+// hollow's side by the foot is the plain face's beside it (as in live).
+bool foot_of_solid_bar(const TopoDS_Face& f, double t)
+{
+  const BRepAdaptor_Surface on(f, false);
+  if (on.GetType() != GeomAbs_Torus)
+    return false;
+  double u0, u1, v0, v1;
+  BRepTools::UVBounds(f, u0, u1, v0, v1);
+  const gp_Torus r    = on.Torus();
+  const double   ring = r.MajorRadius(), tube = r.MinorRadius() + t;
+  if (u1 - u0 < 2 * M_PI - 1e-6 || tube <= ring)
+    return false;
+  bool past = false;
+  for (int i = 0; i <= 32 && !past; ++i)
+    past = ring + tube * std::cos(v0 + (v1 - v0) * i / 32) < 0;
+  gp_Pnt p;
+  gp_Vec du, dv;
+  on.D1(u0, 0.5 * (v0 + v1), p, du, dv);
+  const gp_Vec in  = du.Crossed(dv) * (f.Orientation() == TopAbs_REVERSED ? 1 : -1);
+  const gp_Pnt mid = r.Location().Translated(gp_Vec(r.XAxis().Direction()) * (ring * std::cos(u0)) + gp_Vec(r.YAxis().Direction()) * (ring * std::sin(u0)));
+  return past && in.Dot(gp_Vec(mid, p)) > 0;
+}
+
 // Whether a hollow has room: a point a quarter of the wall behind its sides, as far from every kept face.
 bool has_room(const TopoDS_Shape& cell, const std::vector<Kept>& kept, double t)
 {
@@ -4386,6 +4410,13 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
         std::fprintf(stderr, "sheets:   face %zu's offset bounds no cavity\n", k);
     lap("dead");
   }
+  for (size_t k = 0; k < faces_kept.size(); ++k)
+    if (!faces_kept[k].dead && foot_of_solid_bar(faces_kept[k].face, t))
+    {
+      faces_kept[k].dead = true;
+      if (dbg)
+        std::fprintf(stderr, "sheets:   face %zu at the foot of a solid bar\n", k);
+    }
   const auto broke_at = [&](std::initializer_list<const Kept*> by) {
     tried.fault.clear();
     for (const Kept* K : by)
