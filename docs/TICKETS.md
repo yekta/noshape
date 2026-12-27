@@ -68,6 +68,12 @@ copy; the small `.fs` cases are synthetic and may be typed into live). "main" = 
   feature has 60 s by the clock (custom/run.rs:25), so on a busy machine it ends in "Regeneration timed out" and 11 later features fail with it.
   The same document must give the same result on every machine: the limit counts work, not the clock, and only stops what doesn't end; live's
   caps are no target (AGENTS.md). A long feature shows progress and can be cancelled.
+  Fixed (skasm 12-27, agent/skasm-worklimit): 600 million interpreter steps per feature; a call counts 40, a query 3,000, a kernel operation 20,000 and
+  1,000 more per face it makes or changes. Behind it a clock of 10 minutes. Measured: (1) the goggles model, all 176 features Ok at load 20; its largest
+  feature counts 27.9 million steps, the longest took 148 s. (2) Scripts without end stop on ymini (load 14) after 0.4 s (queries), 4 s (text), 10 s
+  (distances), 16 s (numbers), 18 s (vectors) and 66 s (Booleans on a growing body); at load 20 on the server 4 to 110 s,
+  the Booleans after 795 s, measured before the clock went in.
+  (3) "Goggles shells" counts 11,874,743 steps on two hosts, at load 20 (88 s) and at load 83 (40 s). Cancel: the existing test is green.
 - [ ] P2 **LOFT-TWO-CLOSED-SPLINES (core)** (main too) native/closed_curve_loft_fails.noshape: a surface Loft of two closed interpolated
   splines of 50 points fails; with every point of the first moved 10 % towards the second it builds, as open halves too.
 - [ ] P2 **STEP-OFFSET-FACE-DENSE (core)** (main too) native/step_size_offset_floor.noshape: 20 round floors cut up to an offset surface make
