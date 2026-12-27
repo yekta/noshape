@@ -1188,6 +1188,13 @@ fn attempted_round(ev: &mut EvalCtx) {
     }
 }
 
+/// Whether every edge of `edges` lies between two free-form faces.
+fn free_form_sides(shape: &Shape, edges: &[usize]) -> bool {
+    let (Ok(ef), faces) = (shape.edge_faces(), shape.faces()) else { return false };
+    let free = |f: &u32| matches!(faces[*f as usize].face_surface(), Ok(k::Surface::BSpline { .. }));
+    edges.iter().all(|&e| ef.get(e).is_some_and(|fs| fs.len() == 2 && fs.iter().all(free)))
+}
+
 fn fillet_in(ev: &mut EvalCtx, how: FilletTry, did: &mut FilletDid) -> FResult<()> {
     if ev.is("filletType", "FULL_ROUND") {
         // A round that fails on its faces blames all three fields (live ev1212-fillet-full-round-undo-redo s80-83: the
@@ -1574,6 +1581,8 @@ fn fillet_in(ev: &mut EvalCtx, how: FilletTry, did: &mut FilletDid) -> FResult<(
                 continue;
             }
             Err(_) if k::fillet_deferred_overflows() => return Err(fillet_failed(k::KernelError::OperationFailed("fillet failed: unfilleted edge overlapped by fillet".into()))),
+            // Free-form faces all round: the balls' tools again, lifted evenly.
+            Err(_) if !width && free_form_sides(&body.shape, &edges) && super::blend_section::rolling_ball_blend_evenly(ev, bi, &edges, radius).is_ok() => continue,
             Err(e) => return Err(fillet_failed(e)),
         };
         // OCCT's round of an edge in several faces (a tip's pinched at its apex, a corner's split where it runs past the

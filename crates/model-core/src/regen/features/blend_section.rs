@@ -3715,13 +3715,21 @@ fn rolling_ball_by(origin: DVec3, normal: DVec3, sup: &[Support; 2], rad: Radii,
 /// (the direct build's strips on the part's faces), as its wire (a loft's section; a face cost 0.8 ms). With its first
 /// vertex (for the loft).
 fn ball_section(c: DVec3, t: [DVec3; 2], sup: &[Support; 2], rad: Radii, section: Section) -> FResult<(Shape, DVec3)> {
-    ball_section_deep(c, t, sup, rad, section, 0.0)
+    ball_section_deep(c, t, sup, rad, section, Deep { by: 0.0, evenly: false })
+}
+
+/// How far a section's edge point is moved on past the ball, and whether its sides on free-form faces are lifted evenly
+/// along their length rather than by its square root.
+#[derive(Clone, Copy)]
+struct Deep {
+    by: f64,
+    evenly: bool,
 }
 
 /// [`ball_section`] with the edge's point moved `deep` on past the ball, into the edge's material, the sides leaving the
 /// supports at the contacts toward it: a tool overlapping the part and its neighbours rather than touching them along
 /// faces a loft holds only to some um (the run-ons a mitre's corner is the common of).
-fn ball_section_deep(c: DVec3, [t0, t1]: [DVec3; 2], sup: &[Support; 2], rad: Radii, section: Section, deep: f64) -> FResult<(Shape, DVec3)> {
+fn ball_section_deep(c: DVec3, [t0, t1]: [DVec3; 2], sup: &[Support; 2], rad: Radii, section: Section, Deep { by: deep, evenly }: Deep) -> FResult<(Shape, DVec3)> {
     let r = rad[0].max(rad[1]);
     // (On a cone carried on, clear of it: sides through three points of its slanted sections crossed the ball's arc.)
     let deep = if sup.iter().any(|s| matches!(s, Support::Cone { .. })) { deep.max(0.1 * r) } else { deep };
@@ -3788,7 +3796,7 @@ fn ball_section_deep(c: DVec3, [t0, t1]: [DVec3; 2], sup: &[Support; 2], rad: Ra
                 let on = if i == 0 { from } else if i == N { to } else { onto(s, from + (to - from) * w)? };
                 // (Off a free-form face at once from its contact: lifted along its length, the loft's side ran a hair
                 // outside c2-impeller-loft's loft side near the contact, its fuse leaving skins apart.)
-                let (wa, wb) = if matches!(s, Support::Nurbs { .. }) { ((1.0 - w).sqrt(), w.sqrt()) } else { (1.0 - w, w) };
+                let (wa, wb) = if matches!(s, Support::Nurbs { .. }) && !evenly { ((1.0 - w).sqrt(), w.sqrt()) } else { (1.0 - w, w) };
                 pts.push(on + la * wa + lb * wb);
             }
             return even_spline(&pts);
@@ -3925,6 +3933,8 @@ thread_local! {
     static CONCAVE_BALLS: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
     /// Set where a concave edge's ball was asked for without [`with_concave_balls`].
     static CONCAVE_MISSED: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+    /// Deep sections' sides on free-form faces lifted evenly ([`rolling_ball_blend_evenly`]).
+    static EVEN_LIFT: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
 }
 
 /// The planes a concave edge's free end runs into (a point on each, its outward normal): none where its faces meet a
@@ -4057,6 +4067,15 @@ fn half_space((q, n): (DVec3, DVec3), r: f64) -> FResult<Shape> {
     let y = n.cross(x);
     let l = 40.0 * r;
     Ok(k::make_box(&k::Plane::new(q - x * (l / 2.0) - y * (l / 2.0), n, x), l, l, l)?)
+}
+
+/// [`rolling_ball_blend_any`] between free-form faces, its deep sections' sides lifted evenly along their length: the
+/// square root's leave the part's faces too steeply on some lofts (FILLET-R3-REFUSED-SINCE-113).
+pub fn rolling_ball_blend_evenly(ev: &mut EvalCtx, bi: usize, edges: &[usize], r: f64) -> FResult<()> {
+    let was = EVEN_LIFT.with(|c| c.replace(true));
+    let out = rolling_ball_blend_any(ev, bi, edges, r);
+    EVEN_LIFT.with(|c| c.set(was));
+    out
 }
 
 /// `f` with concave edges' balls rolled too (in the air, each support's side flipped), their tools added to the part:
@@ -4498,6 +4517,7 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
         }
     };
     let near = |a: DVec3, b: DVec3| (a - b).length() < scale * 1e-9;
+    let evenly = EVEN_LIFT.with(|c| c.get());
     let mut edges = chain
         .iter()
         .map(|c| {
@@ -5335,7 +5355,7 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
             }
             let (q, tq) = at(f_at(on))?;
             let (cx, tx) = rolling_ball(q, tq, &e.sup, e.radii(rr), guess)?;
-            ball_section_deep(cx, tx, &e.sup, e.radii(rr), kind, deep).map(Some)
+            ball_section_deep(cx, tx, &e.sup, e.radii(rr), kind, Deep { by: deep, evenly }).map(Some)
         };
         let mut breaks: Vec<usize> = Vec::new();
         let mut sec_on: Vec<[usize; 2]> = Vec::new();
@@ -5609,7 +5629,7 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
                             M => to,
                             _ => walk.foot(from + (to - from) * (i as f64 / M as f64))?.0,
                         };
-                        let (face, start) = ball_section_deep(cx, tw, &e.sup, e.radii(rr), kind, deep)?;
+                        let (face, start) = ball_section_deep(cx, tw, &e.sup, e.radii(rr), kind, Deep { by: deep, evenly })?;
                         sec_on.push(on);
                         secs.push(face);
                         starts.push(start);
@@ -5622,7 +5642,7 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
             centres_at.push(p);
             let (face, start) = match shared {
                 Some(j) => ball_section_as(j, touch, sup_k.as_ref().unwrap_or(&e.sup), e.radii(rr), kind)?,
-                None => ball_section_deep(centre, touch, sup_k.as_ref().unwrap_or(&e.sup), e.radii(rr), kind, deep)?,
+                None => ball_section_deep(centre, touch, sup_k.as_ref().unwrap_or(&e.sup), e.radii(rr), kind, Deep { by: deep, evenly })?,
             };
             sec_on.push(on);
             secs.push(face);
@@ -5808,7 +5828,7 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
             for _ in 0..48 {
                 let q = last + dir * stride;
                 let (centre, touch) = rolling_ball(q, dir, &sup, e.radii(rr), q)?;
-                let (face, start) = ball_section_deep(centre, touch, &sup, e.radii(rr), kind, deep)?;
+                let (face, start) = ball_section_deep(centre, touch, &sup, e.radii(rr), kind, Deep { by: deep, evenly })?;
                 dir = (centre - last).normalize();
                 last = centre;
                 more.push(face);
