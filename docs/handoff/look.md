@@ -1,76 +1,63 @@
-# look: handoff (2026-12-27, 00:46 UTC)
+# look: handoff (2026-12-27, 01:32 UTC)
 
 Owns the icons, the 3D view's look and the view cube, sketch mode's look, and the new look of Documents, Preferences, company settings, history, releases,
 Feature Studio, section view, analysis panels, tool search and About (docs/DESIGN.md; briefs in `/root/lead-scratch/design/prompt-common.txt` and `prompt-look.txt`).
 The new look shows only with `NOSHAPE_THEME=light|dark` or the choice in Preferences (design's); Classic stays pixel for pixel v0.4.111.
 
 **Lead's orders that hold:**
-- `look-after` lands when its pictures are right at 200 %, light and dark; no further word needed. Then the paths of three sketch pictures to the lead, light and dark:
-  with dimensions, a hovered and a selected line, an open sketch on a part. Design's cut lands on top: tell design the landed sha.
-- Corners (DECISIONS): no item rounder than 8; the outer corner is the inner one plus the room only between two rounded shapes 8 px or less apart; dialogs and messages 12;
-  feature dialogs and side panels 16. Check any 8 px card in or beside a 12 px one of the same kind in the pictures.
-- The theme page goes into the commit that adds the keys; run the theme test here before queueing anything (`CARGO_TARGET_DIR=/root/look-scratch/theme-target`, seconds when warm).
-- Before New becomes the default: the whole new look against whole Classic, same three documents and size, one ticket on ymini2 after 05:00.
-- `sk4` on spark stays aside until 27 December. The cube's corner patch narrows on a steep face and stays as it is. One highlight colour. Names stay whole. Never change what is hit.
-- At most 40 lines cut at 160 characters per command; pictures as crops of at most 800 x 600; send only pictures I've checked.
-- spark (the user's machine): through its queue, 5 apps, at most 40 min. One copy of mine per host. End the turn at 180k.
+- Order (01:24): queue look-after, then the six faults below, then the mesh faults as one job (through bool's gate, as crates/brep changes). Pictures of faults 1 to 4 on a build with the corners in
+  (`99adf290d4`), light and dark, plus one of a sketch on a part that fills the window. The user sees nothing of the new look until then.
+- Corners (DECISIONS): no item rounder than 8; the outer corner is the inner one plus the room only between two rounded shapes 8 px or less apart; dialogs and messages 12; feature dialogs and side panels 16.
+- The theme page goes into the commit that adds the keys; theme test (`CARGO_TARGET_DIR=/root/look-scratch/theme-target`), guard and the box tests (`stands_on_the_scale`) of the ui crates touched before queueing.
+- Before New becomes the default: the whole new look against whole Classic, one ticket on ymini2 after 05:00 (timer below). One highlight colour. Names stay whole. Never change what is hit.
+- At most 40 lines cut at 160 characters per command; pictures as crops of at most 800 x 600; send only pictures I've checked at 200 %. End the turn at 180k.
+- spark: through its queue, 5 apps, at most 40 min; `sk4` stays aside until told. One copy of mine per host. No messages to agents above 200k tokens (design was at 212k at 01:26); the lead always.
 
-## Branches
+## Branches (three worktrees, the most allowed)
 | Branch | Worktree | State |
 |---|---|---|
-| (on main) | - | the pages, the cube's light and its test on a tie (`1729fc2c75`) |
-| `agent/look-after` | look-sketch | `2b3c127ceb`, 18 commits on the lead's `cf2553e847` (corners, queued; not on main at 00:43): sketch, version graph and import switches, panels, round joints, narrow windows, releases, 12 px insets, cards at 8, dialogs at 12. Theme tests and guard green; not compiled beyond the theme since the last two commits. **Next cut** |
+| `agent/look-after` | look-sketch | 18 commits, rebased by land.sh; box tests green on `34f8ead090`; `look-land` was in its clippy check at 01:32 -> `/root/look-scratch/land-look-sketch.log` (`QUEUED <sha>`) |
+| `agent/look-faults` | look-faults | `f59ce897f2`, 2 commits on look-after: faults 2 to 6. Theme test and guard green; **not compiled yet**, no pictures |
+| `agent/look-mesh` | look-mesh | uncommitted, see the mesh part |
 
-`agent/look-after-before`, `agent/look-after-old`, `agent/look-top`, `agent/look-stack` are backups.
-In crates/ui: `page_card` is 8 (text or a picture in it), `page_popover` 12 (buttons, fields or rows close to its corners), `form_edge` 16 (feature dialogs).
+`agent/look-after-before`, `-old`, `agent/look-top`, `agent/look-stack` are backups. Once look-after is queued: check out `agent/look-faults` in look-sketch (warm copies on the hosts) and remove the worktree look-faults.
+When it lands: tell design the sha, that faults 4 to 6 touch `release_dialog.rs` (design's branch does too), and: `modal_foot`, `one_line`, `page_second` on the button scale, dialog title row 52 against DESIGN.md's 48.
 
-## In flight (units, don't start again; background waits die after 2 h; the lead orders ymini2's queue through `slotq.aside`)
-- ymini2 `look-pgm2`, ticket 1798331840.78990 -> `pgm2.finished`, `win/pgm/<theme>/<scene>/NN.png` (NN = step + 1, 3200 x 2000): the 21 scenes the first ticket had no time for and `sk-part`
-  (new: a sketch on a part, zoomed in; shots `rest`, `turned` are its last ones). It uses the app the first ticket built from `2b3c127ceb`; if another build ran in `agents/look-panels` first, check it is still there.
-- ymini2 `look-scale`, ticket 1798330272.68425 (set aside at 00:42) -> `scale.finished`: `stands_on_the_scale` in the eight ui crates on `2b3c127ceb`. Green before look-after is queued.
-- spark `look-chk8` (slot ticket 4133092): the older pictures, no longer needed once `pgm2.finished` is usable: stop it then. `look-sk4` waits aside.
-- `look-whole.timer`, 05:10 UTC on 27 December: `whole.sh` on ymini2 -> `whole.finished`: Classic against New in the 3D view, 12 rounds, the part alone and with its sketch open.
-  The bench (`look-sketch/.y/whole.rs`) has been read through, not compiled. It needs the worktree look-sketch and ymini2 `agents/look-panels`.
+## The six faults (lead, from the pictures at 200 %)
+1. **Sketch curves look angular: to do.** At most 0.1 px off at any zoom, both looks; snapping and picking as they are; measure a drag in a large sketch before and after; tell qa the Classic pictures change.
+   The lead's guess (`sketch_mode.rs` `screen_outline`) is only box selection's. The curves come from `sketch_display` (`crates/model-core/src/regen/display.rs:618`): `tol` = sketch size x 2.5e-4, whatever the zoom.
+   Plan, not begun: `SketchCurveDisplay` keeps its exact curve (`#[serde(skip)] Option<Curve2>`, not for lines); `SceneOptions` gets the sag allowed in the world; the builder (`builder.rs:1201`, 1302, 1318 and the lit
+   curve at 350) splits the curve by it; the Part Studio sets it from the view's scale in steps of two and rebuilds once the camera rests at a finer step (`ViewportEvent::CameraChanged`, `part_studio/mod.rs:3173`).
+   In `sketch_mode.rs` the drawn calls of `tessellate` (11378 to 12014: 0.25, 0.5 and 1 px) take 0.05 px (logical, 0.1 on a 2x screen), as `ARC_PREVIEW_TOL_PX` does. Regions' fills use the same `tol` and stay chords: check them zoomed in.
+2. The picture box stays on hovered and picked tiles and rows (`start_picture`: the tile's own fill there). Done, to be seen.
+3. Create is 195 wide, as the rows (light.toml `start.create.width`). Done, to be seen.
+4. Release dialog: search, lines, title, "..." and buttons at `modal.left` (`dialog_line_over/under` in `crates/ui/src/pane.rs`, `modal_side`). Done, to be seen. Still to check for the same: the other large dialogs
+   (`fs_import.rs`, `fs_notices.rs`, `version_properties.rs`, `compare_mode.rs` use `line_over/under`; `config_visibility.rs`, `input_propagation.rs`, `shortcut_sheet.rs` use `modal_top`).
+5. Text 10 px from every field's edge (`select.left` + its line): name (`px(0)` before `input_box`), text boxes (new global `TextBoxLook` in the vendored input, set in `main.rs` for the new look only). Done, to be seen.
+6. Scrolled notes are cut at their padding (`TextBoxLook`, `text_layer.rs`; not in code editors). Done, to be seen.
 
-**Pictures.** Looked at in crops at 200 % and right: version graph (`look-graph-round` 07, light and dark), Documents with a picked folder (06, light) and a hovered one (11, dark), document rows and Details (11, light),
-the list view (16, dark), sketch mode's dialog, dimensions and a selected line (`sk-look` 137, light and dark). Seen only small: `sk-look` 132 and 139, `sk-face`, `look-graph-pick` 09.
-Still to look at: those, the other theme of each Documents picture, `asm-bom-panel`, `asm-config-add-input`, `config-configure-part-studio`, `pg-edge-hist-small`, `s-prefs-matlib-add-cancel`
-(light are there, dark come with pgm2), and all of pgm2: `look-rail-panels`, `key-s-shortcut-toolbar`, `pg-details`, `pg-edge-prefs-small`, `pg-edge-rel-none`, `pg-edge-rel-small`, `pg-help-small`, `s-rel-settings`, `sk-part`.
-Watch for: dialogs at 12, an 8 px card in or beside a 12 px one of its kind, insets, panel heads, the BOM line, narrow windows.
-For the lead: `sk-look` 132 (dimensions), 139 (hovered and selected), `sk-part` turned; `sk-face` is too small to judge.
+## In flight (units, don't start again)
+- `look-land`: see above. `look-meshb` (tag `c`): vibe2, waits for the one build slot; then brep's `mesh::` tests, the kernel test binary and the private probes -> `meshb.log`, `meshb.done`, vibe2 `~/tmp/look-gog/p-c/`.
+- `look-whole.timer`, 05:10 UTC on 27 December: `whole.sh` on ymini2 -> `whole.finished`: Classic against New in the 3D view. Needs the worktree look-sketch and ymini2 `agents/look-panels`. The bench has not been compiled.
+- spark `look-sk4` waits aside. `look-chk8` is stopped (its pictures came from ymini2).
 
-Sketch frame times (ymini2, 12 rounds, Classic's lines -> new, medians): fins-400 6.60 -> 6.57 ms, the 400-curve plate 5.05 -> 4.79, live-30 8.85 -> 8.71: not slower. Building the scene
-takes about 0.05 ms more per hover step on the 400-curve plate; the lead took it as it is.
+Pictures of look-after (from `2b3c127ceb`) are in `/root/look-scratch/win/pgm/<theme>/<scene>/NN.png`; paths sent to the lead at 01:23; sketch look, version graph and folder tile approved.
 
-## Next
-1. `pgm2.finished` and `scale.finished`: check the pictures, stop `look-chk8`. When `cf2553e847` is on main (it wasn't at 00:43): `git rebase --exec /root/look-scratch/page.sh origin/main`, theme test, guard, then
-   `systemd-run -q --unit=look-land -E HOME=/root -E PATH="$PATH" bash /root/look-scratch/landv.sh look-sketch`. The picture paths go to the lead; the landed sha goes to design, whose cut stands on `2b3c127ceb`.
-2. **P1 MESH-BLACK-BIG-FACE and STL-OPEN-BIG-FACE**, below.
-3. Read `whole.finished`.
-4. The interface around the view, Classic against New: `uiaudit-run.sh <app> <src> <out>` in one spark slot (an app built with `--profile ui-bench`, look-after in it), then `uiaudit-cmp.py <out>`.
-   Both are written; the comparison is tried on made-up numbers only, the run not at all.
-5. Tell design: `modal_foot`, `one_line`, `page_second` on the button scale, dialog title row 52 against DESIGN.md's 48. (They know about `page_card` and `page_popover`.)
-6. Clean up when landed: `look-sketch/.y`; ymini2 `agents/look-panels` (after `whole.finished`), `agents/look-sketch`, `look-shots/{cube,pg7,pg7-in}`; `cubelab/{target,target-rel,surf}`; the backup branches.
-   `bin/s3` on spark stays until design is done.
+## The mesh faults (P1, the user's report; files are PRIVATE)
+MESH-BLACK-BIG-FACE, STL-OPEN-BIG-FACE, MESH-FILLET-PINCH. Files: vibe2 `~/lead-private/goggles-1227` (`native/mesh_pinch_fillet.noshape`, `native/display_mesh_fillet.noshape`, `bug7/b6v1.noshape` Part 1).
+vibe2 or local only, mode 700, never spark or a Mac, nothing heavy on local. My copies, to delete when done: vibe2 `~/tmp/look-gog`, local `/root/look-scratch/gog/`.
+- **Cause, one for all three**: one face our mesher declines sends the faces on its curved edges, often the whole part, to BRepMesh, which leaves holes or distorts faces. Same with `NOSHAPE_MESH_RUST=0`.
+- **In look-mesh, uncommitted** (`crates/brep/src/mesh/{mod,cdt,tests}.rs`, `crates/kernel/src/{mesh,mesh_repair}.rs`):
+  crossing outlines split again (`uncross`, in each pass before the B-spline faces); faces across a closed B-spline's seam; outlines that touch themselves at a node (`join_twins`); two nodes on one parameter at a
+  fillet's tip (`apart_on_a_tip`); the closing check measured on the surface, not in parameters ("a loop round the surface"); nodes nearer than 1e-6 of the diagonal dropped per edge, not per face (`thin`: the plate was
+  all ours in probe `b` but had 111 open sides); the STL export takes ours when BRepMesh's is open and ours less so.
+- **Results of probe `b`** (before the last four): plate 10 of 10 faces ours; pinched fillet 0 of 14, 2 to 3 declined; display_mesh_fillet 10 of 64, 2 declined; Part 1 44 of 147, open sides 859 at Fine. Probe `c` has them all.
+- **Remove before committing**: `zz_dump` and its calls, the "ZZ" eprintlns, `.zzb.sh`, `crates/kernel/tests/zz_probe.rs` and `mod zz_probe;` in `tests/all.rs`.
+- **Then**: check the new tests fail without their fix, brep and kernel tests, speed, the real documents (vibe2 `gog.py`; `jn.py` counts open edges: `python3 jn.py <app> <file> <out dir> Fine`), commit, `tools/bool/gate.sh <sha>`, land, tickets.
 
-## The two mesh tickets (the user's report; files are PRIVATE)
-Files: vibe2 `~/lead-private/goggles-1227` (`plt_*.noshape`; `bug7/b6v1.noshape`, Part 1: 857 open edges at Fine, 66 at Coarse, the same with `NOSHAPE_MESH_RUST=0`; its `jn.py` wasn't there at 00:39).
-vibe2 or local only, mode 700, never spark or a Mac, nothing heavy on local. My copies: vibe2 `~/tmp/look-gog` (`gog.py`: black pixels per quality; `gogx.py`: STEP export; app `~/keep/qa/clis/6f548acc`,
-`PYTHONPATH=~/keep/qa/pylib`), local `/root/look-scratch/gog/{big,b6}.step` (`big` = plt_notongue; `b6` is b6v1's Part 2, not Part 1: `gogx.py` takes the biggest part). Delete all of them when done.
-Worktree for the fix: look-mesh, `agent/look-mesh`, on main, nothing changed yet.
-- **Reproduced** on `6f548acc`, near-black pixels: medium 335,745, fine 22, very_fine 52,747; the same with `NOSHAPE_MESH_RUST=0`.
-- **It is the mesh, not the normals**: at medium the whole front face is missing and one sees the inside of the back; at very_fine a strip of it is missing.
-- **Ours declines, then BRepMesh gets it wrong.** `NOSHAPE_MESH_DEBUG=1`: at medium three of the five B-spline faces fail here, two with "the triangulation failed", one with "a loop across the seam", so all ten faces go to BRepMesh.
-  Fine still has to be compared.
-- **Likely cause (from the STEP, not proven in the mesher)**: the front face (STEP #160) has two hairpin edges (81 and 83, degree 8): from (-9.394, -20) mm up to about (-8.16, -18.27) and back to (-9.261, -20), 0.13 mm wide
-  at the foot. The display mesh is set by angle alone (`display_deflection`: linear = the part's whole diagonal), so segments may be longer than the slit is wide and its two sides can cross. Edge 81 sampled finely also
-  crosses itself at the tip, over about 1 micrometre. The back face (#169) has no such edge and showed no crossing of its own, so which two faces fail, and why the second does, is open. "A loop across the seam" (one of the
-  walls #161, #164, #168, closed in u) is open too: while one face fails, the whole body goes to BRepMesh.
-- **Next step**: a probe test in `crates/brep/src/mesh/tests.rs` (not committed) that reads the faces from a text file written by `/root/look-scratch/stp.py` (its `faces()` and `B`; a curve edge's t0 and t1 have to be found from
-  its vertices: edges 80, 82 and 84 are trimmed), run on vibe2 with `cargo test -p noshape-brep --lib` alone. Deflections: linear = diagonal x q, angular = 4 pi / 72 x q, q = 6, 3, 1, 0.24 (coarse to very_fine).
-- **Idea for the fix, not tried**: in `mesh_body_with`, after the edges' nodes are made, look for crossings of a face's outline on the parameter plane. Where two segments cross, halve both on their shared edges; where one edge
-  loops over itself far below the deflection, drop the loop's nodes. Both act on the edge's nodes, which its two faces share, so the mesh stays closed.
-- Then: a test on a synthetic face with a narrow hairpin slit, the open edges of b6v1's Part 1, and `tools/bool/gate.sh` (give it the sha) before landing.
+## After that
+1. Read `whole.finished`; then the interface around the view, Classic against New: `uiaudit-run.sh <app> <src> <out>` in one spark slot (a `--profile ui-bench` build), `uiaudit-cmp.py <out>`. The run is untried.
+2. Clean up: `look-sketch/.y`; ymini2 `agents/look-panels` (after `whole.finished`), `agents/look-sketch`, `look-shots/{cube,pg7,pg7-in}`; `cubelab/{target,target-rel,surf}`; the backup branches. `bin/s3` on spark stays until design is done.
 
 ## How to run
 - Style guard: `bash /root/look-scratch/guard.sh <worktree>`; menus: `menus.sh <worktree>`; typed gaps and text sizes left: `python3 -I /root/look-scratch/steps.py <file> <last line>`.
