@@ -1,6 +1,6 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-27 23:18 UTC. Read docs/DECISIONS.md first; history (all states until 12-27 22:46) is in docs/handoff/archive/skasm.md.
+Updated 2026-12-27 23:56 UTC. Read docs/DECISIONS.md first; history (all states until 12-27 22:46) is in docs/handoff/archive/skasm.md.
 
 ## Orders in force (the lead, 12-27 evening)
 - For the 05:00 cut nothing more that touches the sketch solver or FeatureScript is queued: collect it in the branch for after the cut.
@@ -20,18 +20,24 @@ Updated 2026-12-27 23:18 UTC. Read docs/DECISIONS.md first; history (all states 
 ## Not committed, in skasm-perp (patch of all of it: /root/tmp/skasm/perp-errent.patch): separate commits after the cut
 1. A second length on a line is made driven (SKETCH-SECOND-LENGTH-AFTER-ENTER; len2/second-length.patch).
 2. The trim's Coincident tile stands in the cutting line's row (SKETCH-TRIM-CLICK-BY-TILE; tile2/trim-tile.patch).
-3. A drag whose held points miss their places solves again from there, up to 6 times while the miss halves (solver.rs `solve_held`, drag_hold.rs `target_miss`):
-   the mirrored arc profile, SKETCH-ARC-PROFILE-DRAG. Cause: redundant constraint rings push the first step's error onto the dragged points.
+3. The mirrored arc profile (SKETCH-ARC-PROFILE-DRAG): NOT solved. In the take ours refuses the drag, in my unit test (`mirrored_arc_closed_profile`) it moves: the test lacks the
+   take's Verticals (axis, cutting line) and the Equal between its fillets. The further rounds in `solve_held` (MAX_DRAG_ROUNDS) and weighted damping (solver.damp.rs) change
+   nothing, with or without: take the rounds out. Probe adding the constraints one by one: onshape_ux.take-probe.rs, solver.damp-probe.rs.
 4. A dropped point is tied only after 65 ms of rest (`DropRest::TIME`; live2 ptvert5: 40 ms never, 60 and 70 sometimes, 80 always).
 5. `setErrorEntities` and `transferSubfeatureErrorDisplay` did nothing in our FeatureScript host: a failed std or custom feature now shows those entities in red (the hem that
    couldn't be made: ERR-SM-HEM-LONG, P0). Files: custom host status.rs, mod.rs, native_args.rs, run.rs; tests custom_features.rs, sheetmetal_std.rs.
    Not known: whether live also shows them for a warning or an OK feature, and how a vertex looks. Asked live2 at 23:16 (relay skasm-1221-1253.md).
 
+6. `addAuxiliaryEntities` did nothing either (Sheet metal loft's coloured highlights): drawn as addDebugEntities, only for the feature's own id.
+7. To write (the lead 23:49, from core): Infento's pedal, Chamfer 3 (studio 1dc32b, V1472): edge e55a9640400e gets its two distances the wrong way round, the other is right; live
+   24 faces, 66 edges, 87,057.04 mm3. Its two edges come from one sketch line and two ADD extrudes (39 and 40); guess: their walls are one face, so `left_face` (detail.rs) gives None
+   where cap and side come from different features. Look: skasm-keep/pedver.py on ymini2. Then check it against live2's 40 cells (kernel_robustness.rs) and tell core in the relay
+   file when core-keep/ped can go.
+
 ## Running (each has a systemd unit here and a waiter wt.sh UNIT FILE REGEX)
-- **skasm-st1** (ymini2, st1.txt): items 1 to 4 on the queued stack: solver and scene tests, clippy, 3,738 takes, the Part Studio UI tests.
-  Read with `python3 mid5/ab2.py st1-run.txt sa9-run.txt` (sa9 = the queued stack; real main = mid5/pmain-run.txt). No take may be worse without a named reason.
-- **skasm-sci2** (ymini, sci2.txt): release CLI, asm-scissor-lift's opening with an empty and a filled store: put the numbers in SPEED-ASM-OPEN (live 8.3 to 10.7 s; 25.6 s before 6939ddf9cf).
-- **skasm-fse** (ymini after sci2, fse.txt): item 5: its tests, the model and custom crates, the slow sheet metal and FeatureScript set, clippy.
+- **skasm-fse** (ymini, fse.txt, since 23:56; the first run didn't compile): items 5 and 6: their tests, the model and custom crates, the slow sheet metal and FeatureScript set, clippy.
+- **skasm-damp** (ymini2, damp-run.txt): item 3's probe. **skasm-ped** (ymini2, ped.txt): item 7's look.
+- Done: st1, items 1 to 4: 3,738 takes, 2 better and 0 worse than the queued stack, UI tests and clippy green, only the two mirrored tests of item 3 fail. sci2: in SPEED-ASM-OPEN.
 
 ## Waiting for live2
 hm1227-offset-reach-start and -fine (SKETCH-OFFSET-DISTANCE-FROM-CLICK: a second click within about 7 to 9 px of the curve makes no copy; change nothing until read), another tool
