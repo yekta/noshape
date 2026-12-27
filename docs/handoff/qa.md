@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-27 10:06)
+# QA handoff (agent qa; current state only, updated 2026-12-27 11:49)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,25 +7,25 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (2026-12-27 10:06 UTC)
+## RESUME HERE (2026-12-27 11:49 UTC)
 
 **v0.4.118 = fa3c322697** is out and checked: install, in-app update and 9 of 9 films (0.4.116, 0.4.117, clean install) fine on Windows, macOS and Linux; 0 of 195 documents Ok to Error against 0.4.117; 132 real Windows updates and 150 plain starts, none lost the app. Evidence compat/rel-0.4.118-evidence, compat/win118-updates.txt.
 
-**Two blockers for 17:00, both skasm's, both from cd934f02dd. On skasm's branch build 43fc4ca979 (both fixes and the work limit) both pass; what is left is the same check on main:**
-1. **PIECE-ID-KEEPS-ITS-NUMBER (FS-SPLIT-SAVED-IDS-SWAPPED), fix on main since 09:56 (b63917f506), not on a green yet.** Branch build: the nine documents of vibe2 ~/keep/qa/split-ids (copy: store/split-ids) are right, 0 Ok to Error (compat/splitearly-43fc4ca9.txt). DECISIONS 6c5786f014: the first body's piece keeps number, name, colour, mates and views as in v0.4.118; later pieces get their own number and default name. Expected difference: the first piece's drawing shows only that piece. Unit qa-splitfix waits for the green: CLI (bin/linfix.sh), the nine into compat/splitfix-<sha8>.txt, then the 190 documents. Report the nine on their own, to skasm and the lead. A composite member's number isn't shown by the CLI: that needs skasm's unit test.
-2. **GOGGLES-SPLIT-SEAM-INSIDE:** branch build: 176 of 176 features Ok, v0.4.118 has 3 errors (92 parts, 69 before; compat/seam-43fc4ca9.txt). Green 3a34ae01ca had 14. In the land queue: seam fix ("a split tool that ends inside the body leaves its slit unless the feature catches the error") and work limit ("a custom feature's limit counts its work, not the clock"); look for the subjects, the SHAs change. Unit qa-seamfix starts on the first green with both, from 14:40 with the seam fix alone (then a stop at 60 s is the clock, not a fault): bin/gogcmp.py against last night's full v0.4.118 run, gog/cand2.jsonl (1,889 s, keep it), then the 17 other goggles files. By hand: `bin/seamfix.sh <full sha>`. Not compared yet: 12 of the 17 small files, whose old side was missing; unit qa-seam2b plays them again (compat/seam2b-43fc4ca9.txt, times in turns in seam2t-43fc4ca9.jsonl).
-**Why the 28-document run didn't show it:** v0.4.118 hit the 300 s limit on the model, twindiff.py then wrote only "not measured" and dropped the new side's 14 errors, and I reported 27 of 28 the same without opening them. twindiff.py now lists a finished side's errors and counts them as UNREAD ERRORS in its last lines. "Not measured" is never read as harmless: open the side that finished.
+**One blocker for 17:00: FS-FOLD-AFTER-SPLIT-FAILS (P0, skasm).** cf-sheet-metal-overcut-dogbone's custom fold "Fold SM 1" fails with "Cannot resolve entities."; live and v0.4.118 Ok. Cause (skasm): since 53bb7138b5 a cut's renamed edge keeps its sheet metal attribute under the current name, but the check whether a pick suits its field looks under the saved name. Fix in crates/custom/src/custom/host/accept.rs, queued by 14:00 or put on the release branch until 15:00.
+- Unit qa-foldfix (bin/foldfix.sh) starts on the sha written to /root/qa-scratch/foldfix.sha (branch build) or on the first green with the fix: Linux CLI, that document (compat/fold-<sha8>.txt), the nine split documents (nine-<sha8>.txt), all 191 (twin-fold-<sha8>.txt), then the goggles model (seam-<sha8>.txt).
 
-**Running** (all paths under /root/qa-scratch; every part writes a "qa cut" line to /tmp/lead/qa-alerts, `bash bin/wait5.sh <units>` wakes on them)
-- qa-splitfix, qa-seamfix: above.
-- qa-v2-beside: takes on vibe2 beside the slot (lead: at most 2 apps, load under 30, 8 GB free, no timings): tie-both t1 and t2 and strip-region t2 match; strip-face t1 and strip-face3 t1 timed out under load, again later; the rest of hv.ord into compat/green-hover.txt (strip-faceoff t1 differs only by TAKE-STRIP-FACEOFF-PARK, the test's side; t2, thin faces and tie-both to come), then p17.ord and rest.ord on v0.4.118 into compat/base118.txt.
-- qa-bigland: a "big change" line when bool's library or core's goggles round reaches a green: then `bin/twin.sh <old sha> <new sha> <tag>`, picks and 3 mm rounds.
-- qa-occt: running on green c8b5b4e191 (0053 and 0054) since 10:05: CLIs, 3 mm rounds on ymini (compat/round118-*), Shell picks on ymini2 against v0.4.118, the 23 picks that need gigabytes (SHELL-NUTS-MEMORY, macpicks/nuts-<sha8>.jsonl, 5 GB cap), then the 190 documents: at once if the split fix isn't green by 10:45, otherwise by qa-splitfix.
-- Goal (lead): goggles model and the 190 documents on the green of about 14:30, verdict by 16:30.
-- qa-spticks, then qa-spnew: app of green 5b68e16cb8 on spark, the 40 takes tickets need (2 tickets of 40 min), then the 98 takes recorded since v0.4.118 (4 tickets); a miss is played on v0.4.118 at once (bin/uip2s.sh): compat/sp-5b68e16c-{tick119,new119}.txt. compat/p17.ord goes there on the 14:30 green.
-- qa-mfh: MOVE-FACE-HANGS-3MM's two faces on ymini, v0.4.118 and 465b4e0f: compat/mfh.txt.
-- Still to run: SPEED-ASM-OPEN (Mac timing, after the release).
-Done: psui's 207 clicks, 0 differ on 465b4e0f36 (36 before a046938a). The other 27 private documents are the same as in v0.4.118 on 3a34ae01ca. Everything for tonight is queued by 14:00; after that only last checks on the release commit (lead).
+**Settled today, on main:** split ids (0 Ok to Error on the nine documents, ticket closed; 191 documents on e0b3e147 against v0.4.118: only the fold above); 17 small goggles files the same on the branch build; BOOL-FOIL-LOSES-WALLS is as old as v0.4.118, no hold. The seam fix (3a8bdac9da) and the work limit (3d67f4724c) are both in green 8965b2be; the branch build had 176 of 176 Ok.
+
+**Reading results:** "not measured" is never harmless, open the side that finished. A killed CLI leaves a marker, and the next open of the same path rolls the Part Studio back: every read in a comparison gets a path of its own (bin/twinsig.py does).
+
+**Running** (paths under /root/qa-scratch; every part writes a "qa cut" line to /tmp/lead/qa-alerts, `bash bin/wait5.sh <units>` wakes on them)
+- qa-seamfix: goggles model on 8965b2be, vibe2 -> compat/seam-8965b2be.txt. 176 Ok: close GOGGLES-SPLIT-SEAM-INSIDE.
+- qa-macdocs: 190 documents on ymini2 -> compat/twin-main-8965b2be.txt; second timing of the 31 slower ones (only over 20 % and 0.1 s in both runs count).
+- qa-occt: c8b5b4e1 (patches 0053, 0054): 3 mm rounds on ymini (compat/round118-*), Shell picks on ymini2 (macpicks/new-c8b5b4e1.*).
+- spark, in this order: qa-spticks (tick119, 40 takes), qa-spsui (psui119, 84), qa-spdesign (design119, 105, once design's cut is green), qa-spp17 (p17, 111, 13:45), qa-spticks2 (rest of tick119, new119). A miss is played on v0.4.118 at once; only WORSE-TWICE lines matter.
+- qa-v2-beside: takes on vibe2 beside the slot (at most 2 apps, load under 30, 8 GB free, no timings). qa-bigland: says when core's goggles round or bool's library reaches a green.
+- qa-mfh: MOVE-FACE-HANGS-3MM's two faces on ymini -> compat/mfh.txt.
+- Verdict by 16:30. After the release: SPEED-ASM-OPEN timing on the Mac; delete vibe2 ~/agents/qa-bisect's target after tonight's last CLI build.
 
 **The 17:00 cut (v0.4.119) against v0.4.118:** order in compat/plan-1700.md, takes compat/p17.ord (111). The four big changes first: bool's OCCT library (0053, 0054), skasm's split fixes (c3c7f25d), core's goggles round, design's screens; none of them was on main at 06:50. spark is design's until 15:00, so vibe2 (behind bool's gate) and ymini2. ymini2 starts with documents, picks and 3 mm rounds as soon as a green holds one of them; the last release's own numbers are those of 1729fc2c (same code). Move compat/cut-pin and cut-first to the candidate; timers 15:45 and 16:50. skasm's list for checks and notes (8748555067): a click without a move before it, Parallel's turn, pattern spacing asked once, Offset from the click, tilted dimension's value, OK drops the picked edge, Measure's smallest and largest distance of two arcs. Question dialogs and Import measure 12.
 
