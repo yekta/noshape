@@ -1,0 +1,323 @@
+{
+ "name": "hm1227-asm-mc-spline-sides--t1",
+ "about": "A mate connector on two spline sides of one block, the front one drawn left to right, the right one drawn from the back to the front: which upright edge the connector takes when no edge middle is near",
+ "source": "live2 12-27 (psui 15:19-15:32), synthetic start",
+ "area": "assembly",
+ "start": "spline-sides",
+ "steps": [
+  {
+   "do": "wheel",
+   "on": {
+    "face": [
+     52,
+     15,
+     10
+    ],
+    "instance": "Part 1 <1>"
+   },
+   "dy": -120,
+   "times": 6,
+   "after_ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "zoomed"
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Mate connector"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     20,
+     -10,
+     10
+    ],
+    "instance": "Part 1 <1>"
+   },
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "front-mid-hover"
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     -10,
+     10
+    ],
+    "instance": "Part 1 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "front-mid-picked"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/mcread.js"
+  },
+  {
+   "do": "shot",
+   "name": "front-mid-ok"
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Mate connector"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     4,
+     -3.2,
+     10
+    ],
+    "instance": "Part 1 <1>"
+   },
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "front-left-hover"
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     4,
+     -3.2,
+     10
+    ],
+    "instance": "Part 1 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "front-left-picked"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/mcread.js"
+  },
+  {
+   "do": "shot",
+   "name": "front-left-ok"
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Mate connector"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     52,
+     15,
+     10
+    ],
+    "instance": "Part 1 <1>"
+   },
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "right-mid-hover"
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     52,
+     15,
+     10
+    ],
+    "instance": "Part 1 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "right-mid-picked"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/mcread.js"
+  },
+  {
+   "do": "shot",
+   "name": "right-mid-ok"
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Mate connector"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     45,
+     26.5,
+     10
+    ],
+    "instance": "Part 1 <1>"
+   },
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "right-back-hover"
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     45,
+     26.5,
+     10
+    ],
+    "instance": "Part 1 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "right-back-picked"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/mcread.js"
+  },
+  {
+   "do": "shot",
+   "name": "right-back-ok"
+  }
+ ]
+}

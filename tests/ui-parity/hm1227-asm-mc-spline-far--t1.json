@@ -1,0 +1,431 @@
+{
+ "name": "hm1227-asm-mc-spline-far--t1",
+ "about": "A mate connector on a spline's side, zoomed in so that every edge middle and end is far away: where it sits at the first hover, 5 px on, 60 px up and to the side; each clicked and read back",
+ "source": "live2 12-27 (psui 15:19-15:32), synthetic start",
+ "area": "assembly",
+ "start": "spline-fillet-asm",
+ "steps": [
+  {
+   "do": "wheel",
+   "on": {
+    "face": [
+     52,
+     15,
+     9
+    ],
+    "instance": "Part 1 <1>"
+   },
+   "dy": -120,
+   "times": 16,
+   "after_ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "zoomed"
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Fastened mate"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     52,
+     15,
+     9
+    ],
+    "instance": "Part 1 <1>"
+   },
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "fast-1"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     52,
+     15,
+     9
+    ],
+    "instance": "Part 1 <1>",
+    "dpx": [
+     5,
+     0
+    ]
+   },
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "fast-2"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     52,
+     15,
+     9
+    ],
+    "instance": "Part 1 <1>",
+    "dpx": [
+     0,
+     -60
+    ]
+   },
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "fast-3"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Mate connector"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     52,
+     15,
+     9
+    ],
+    "instance": "Part 1 <1>",
+    "dpx": [
+     0,
+     0
+    ]
+   },
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "mid-hover"
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     52,
+     15,
+     9
+    ],
+    "instance": "Part 1 <1>",
+    "dpx": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "mid-picked"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/mcread.js"
+  },
+  {
+   "do": "shot",
+   "name": "mid-ok"
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Mate connector"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     52,
+     15,
+     9
+    ],
+    "instance": "Part 1 <1>",
+    "dpx": [
+     5,
+     0
+    ]
+   },
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "mid5-hover"
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     52,
+     15,
+     9
+    ],
+    "instance": "Part 1 <1>",
+    "dpx": [
+     5,
+     0
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "mid5-picked"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/mcread.js"
+  },
+  {
+   "do": "shot",
+   "name": "mid5-ok"
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Mate connector"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     52,
+     15,
+     9
+    ],
+    "instance": "Part 1 <1>",
+    "dpx": [
+     0,
+     -60
+    ]
+   },
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "up-hover"
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     52,
+     15,
+     9
+    ],
+    "instance": "Part 1 <1>",
+    "dpx": [
+     0,
+     -60
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "up-picked"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/mcread.js"
+  },
+  {
+   "do": "shot",
+   "name": "up-ok"
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Mate connector"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     52,
+     15,
+     9
+    ],
+    "instance": "Part 1 <1>",
+    "dpx": [
+     45,
+     25
+    ]
+   },
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "side-hover"
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     52,
+     15,
+     9
+    ],
+    "instance": "Part 1 <1>",
+    "dpx": [
+     45,
+     25
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "side-picked"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/mcread.js"
+  },
+  {
+   "do": "shot",
+   "name": "side-ok"
+  }
+ ]
+}
