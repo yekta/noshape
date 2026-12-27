@@ -1,0 +1,354 @@
+{
+ "name": "hm1227-rowmenu-rev--t2",
+ "about": "A revolute mate's row, the mate hidden (as after making it) and then shown: hovered and with its menu open",
+ "source": "live2 12-27 (lead, the held release: a row whose right-click menu is open), synthetic start",
+ "start": "pin-block-apart",
+ "area": "assembly",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Revolute mate"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     65,
+     0,
+     30
+    ],
+    "instance": "Part 2 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     5,
+     0,
+     20
+    ],
+    "instance": "Part 1 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "key",
+   "key": "Space"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "shot",
+   "name": "mated"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1500,
+     820
+    ]
+   },
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "rev-rest"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/rows.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "feature": "Revolute 1"
+   },
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "rev-hover"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/rows.js"
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "feature": "Revolute 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "rev-menu"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/rows.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1500,
+     820
+    ]
+   },
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "rev-off"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/rows.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "instance": "Part 1 <1>"
+   },
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "rev-other"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/rows.js"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "rev-esc-over"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/rows.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1500,
+     820
+    ]
+   },
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "rev-esc"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/rows.js"
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "feature": "Revolute 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Show"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1500,
+     820
+    ]
+   },
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "shown-rest"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/rows.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "feature": "Revolute 1"
+   },
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "shown-hover"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/rows.js"
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "feature": "Revolute 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "shown-menu"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/rows.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1500,
+     820
+    ]
+   },
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "shown-off"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/rows.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "instance": "Part 1 <1>"
+   },
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "shown-other"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/rows.js"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "shown-esc-over"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/rows.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1500,
+     820
+    ]
+   },
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "shown-esc"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/rows.js"
+  }
+ ]
+}
