@@ -9217,6 +9217,45 @@ fn callout_on_a_silhouette_takes_its_part() {
     assert_eq!(text, "Part 2", "the pin, at {at:?}");
 }
 
+/// A callout's arrow pulled off its part on to the bare sheet: its BOM item reads "----", a move of the view leaves the
+/// whole callout where it is, and back on the part it reads the item again (live hm1227-drw-calloutbare).
+#[test]
+fn a_callout_on_the_bare_sheet_loses_its_item_and_its_view() {
+    let mut ctx = Ctx::new();
+    two_part_assembly(&mut ctx, "callout_bare.noshape");
+    let d = call(&mut ctx, "drawing_create", json!({ "source": "Assembly 1", "template": "ISO A3", "suggested_views": true }));
+    let tab = d["drawing"].as_str().unwrap().to_string();
+    let g = call(&mut ctx, "drawing_get", json!({ "drawing": tab }));
+    let view = g["views"].as_array().unwrap().iter().find(|v| v["kind"] == "base").cloned().expect("the base view");
+    let front = view["id"].clone();
+    call(&mut ctx, "drawing_view_table", json!({ "drawing": tab, "kind": "bom", "view": front, "position": [300, 280] }));
+    let e = view["edges"].as_array().unwrap().iter().find(|e| e["type"] == "line").cloned().expect("an edge");
+    // Off the edge's middle: no snap point there.
+    let on = [0, 1].map(|k| num(&e["a"][k]) * 0.6 + num(&e["b"][k]) * 0.4);
+    let place = [on[0] + 45.0, on[1] + 45.0];
+    let c = call(&mut ctx, "drawing_callout", json!({ "drawing": tab, "anchor": on, "position": place }));
+    let id = c["annotation"].clone();
+    let state = |ctx: &mut Ctx| {
+        let g = call(ctx, "drawing_get", json!({ "drawing": tab }));
+        let a = g["annotations"].as_array().unwrap().iter().find(|a| a["id"] == id).cloned().expect("the callout");
+        let tip = a["leaders"][0]["path"].as_array().and_then(|p| p.last()).map(|p| [num(&p[0]), num(&p[1])]).expect("its leader");
+        (a["text"].as_str().unwrap_or_default().to_string(), a["position"].clone(), tip)
+    };
+    let (item, position, _) = state(&mut ctx);
+    assert!(item.parse::<u32>().is_ok(), "a BOM item: {item:?}");
+    let bare = [12.0, 12.0];
+    let point = |ctx: &mut Ctx, p: [f64; 2]| {
+        call(ctx, "drawing_annotation_edit", json!({ "drawing": tab, "annotation": id, "action": "move_leader", "leader": 0, "point": p }));
+    };
+    point(&mut ctx, bare);
+    assert_eq!(state(&mut ctx), ("----".to_string(), position.clone(), bare));
+    call(&mut ctx, "drawing_view_move", json!({ "drawing": tab, "view": front, "by": [-6, 0] }));
+    assert_eq!(state(&mut ctx), ("----".to_string(), position.clone(), bare), "the view moved alone");
+    point(&mut ctx, [on[0] - 6.0, on[1]]);
+    let (text, at, _) = state(&mut ctx);
+    assert_eq!((text, at), (item, position), "back on the part");
+}
+
 /// Split BOM table below / Unsplit table on a two-item BOM.
 #[test]
 fn drawing_bom_split_and_unsplit() {

@@ -261,7 +261,7 @@ fn annotation_edit(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
                     let (p, landed) = snapped.expect("move_leader");
                     let (view, point, r) = landed.clone().map_or((None, p, None), |q| (Some(q.view), q.p, q.r));
                     if !ae::move_leader_end(x, k, view, point, r) {
-                        return Err(OpError::param("point", "a callout's leader to its anchor only moves within a view"));
+                        return Err(OpError::param("leader", "the leader can't be moved"));
                     }
                     if to_anchor && let Some(q) = &landed {
                         t.m.pick(&Tool::Note, &[], p).settle_callout_end(x, q);
