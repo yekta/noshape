@@ -5240,6 +5240,59 @@ fn another_documents_part_studio_comes_in_the_configuration_picked(cx: &mut Test
     cx.update(|cx| assert!(!view.read(cx).ui.insert_config.contains_key(&tab), "the current document's own choice is untouched"));
 }
 
+/// The same for another document's configured Assembly: its inputs under its row in the Assemblies tab, inserted with the
+/// values picked there (here "Lite", without its second part), in the default ones before.
+#[gpui::test]
+fn another_documents_assembly_comes_in_the_configuration_picked(cx: &mut TestAppContext) {
+    let mut lite = String::new();
+    let src = two_parts_document(cx, "ins-other-asm-config-src", |ctx| {
+        let input = call(ctx, "config_add_input", json!({ "tab": "Assembly 1", "kind": "list", "name": "Kind" }))["input"].clone();
+        lite = call(ctx, "config_add_option", json!({ "tab": "Assembly 1", "input": input, "name": "Lite" }))["option"].as_str().unwrap().to_string();
+        let instances = call(ctx, "assembly_list", json!({ "tab": "Assembly 1" }))["instances"].clone();
+        call(ctx, "config_configure", json!({ "tab": "Assembly 1", "instance": instances[1]["id"], "param": "suppressed", "input": input }));
+        call(ctx, "config_set_value", json!({ "tab": "Assembly 1", "instance": instances[1]["id"], "param": "suppressed", "configuration": "Lite", "value": true }));
+        call(ctx, "history_create_version", json!({ "name": "V1" }));
+    });
+    let path = two_parts_document(cx, "ins-other-asm-config", |_| {});
+    let (window, view) = open_assembly_with_front(cx, &path);
+    cx.update_window(window, |_, w, cx| {
+        view.update(cx, |v, cx| {
+            v.ui.insert_memory = Some(noshape_ops::prefs::InsertMemory::default());
+            v.toggle_insert(w, cx);
+            v.ui.insert_source = 1;
+            v.ui.insert_tab = 1;
+            v.pick_other_document(src.clone(), cx);
+        })
+    })
+    .unwrap();
+    draw(cx, window);
+    let (slot, input) = cx.update(|cx| {
+        let v = view.read(cx);
+        let c = v.ui.insert_other_doc.as_ref().unwrap().configured.first().expect("Assembly 1 is configured");
+        assert_eq!((c.name.as_str(), c.inputs.len()), ("Assembly 1", 1));
+        assert!(v.ui.insert_cfg_selects.contains_key(&(c.slot, c.inputs[0].id.clone())), "its input shows under the row");
+        (c.slot, c.inputs[0].id.clone())
+    });
+    let picked = noshape_model::configuration::ConfigValues([(input, lite)].into());
+    for (config, parts) in [(noshape_model::configuration::ConfigValues::default(), 2), (picked, 1)] {
+        cx.update(|cx| view.update(cx, |v, cx| {
+            v.ui.insert_config.insert(slot, config.clone());
+            cx.notify();
+        }));
+        draw(cx, window);
+        let before = cx.update(|cx| view.read(cx).assembly(cx).unwrap().instances.len());
+        let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+        let row = vcx.debug_bounds("ins-other-row Assembly 1").expect("Assembly 1 listed").center();
+        vcx.simulate_click(row, gpui_kit::Modifiers::default());
+        let new = cx.update(|cx| view.read(cx).assembly(cx).unwrap().instances[before..].iter().map(|i| (i.id, i.source.clone())).collect::<Vec<_>>());
+        let [(id, noshape_model::assembly::InstanceSource::External { config: got, body: None, .. })] = &new[..] else { panic!("one subassembly: {new:?}") };
+        assert_eq!(*got, config);
+        let of_it = |v: &AssemblyView| v.result.occurrences.iter().filter(|o| o.path.first() == Some(id)).count();
+        super::feel_tests::wait_until(cx, window, &view, |v, _| of_it(v) > 0);
+        assert_eq!(cx.update(|cx| of_it(view.read(cx))), parts, "parts of it in {config:?}");
+    }
+}
+
 /// Live hm1227-asm-insert-otherdoc-config: Change configuration… of another document's part opens on the values it has,
 /// under that document's name and version, with the parts below; its ▾ Reset to default and ✓ bring the default.
 #[gpui::test]
