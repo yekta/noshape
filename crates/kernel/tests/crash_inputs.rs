@@ -323,6 +323,19 @@ fn a_union_that_lost_its_tool_is_made_again() {
     assert!((joined - cut - comb).abs() < 0.2, "{:.3} mm³ added, {:.3} taken of {comb:.3}", joined - plate, plate - cut);
 }
 
+/// A long bar whose edge runs along a wavy plate's face within its tolerance between two crossings: a union that still
+/// isn't its inputs together keeps its body and names the two and the place.
+#[test]
+fn a_union_unlike_its_inputs_after_every_try_names_them() {
+    let both = Shape::from_bin_bytes(include_bytes!("data/crash/bar-grazing-waves.bin")).unwrap().children();
+    let joined = boolean(BooleanOp::Fuse, &both[..1], &both[1..], &BooleanOptions::default()).unwrap().shape;
+    let told = noshape_kernel::last_union_unlike();
+    assert_eq!(told.is_some(), boolean::result_differs(BooleanOp::Fuse, &both[..1], &both[1..], &joined, 96));
+    assert!(told.is_none_or(|w| w.face != w.other && w.face < 2 && w.other < 2), "{told:?}");
+    boolean(BooleanOp::Cut, &both[..1], &both[1..], &BooleanOptions { unjudged: true, ..Default::default() }).unwrap();
+    assert_eq!(noshape_kernel::last_union_unlike(), None);
+}
+
 /// A union without its tool, or with it laid into the object uncut (13.74 mm³ in it twice), is told from the right one.
 #[test]
 fn a_union_unlike_its_inputs_together_is_told() {

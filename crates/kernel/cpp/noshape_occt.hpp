@@ -1225,6 +1225,7 @@ bool                     shell_opens_somewhere(const OcShape& solid, const OcSha
 OpOut                    op_unify_whole(const OcShape& s);
 OpOut                    op_unify_precise(const OcShape& s);
 rust::String             last_boolean_path();
+rust::Vec<double>        last_union_unlike();
 void                     kernel_profile_mark(rust::Str label);
 void                     set_kernel_profile(bool on);
 void                     exit_now(int32_t code);

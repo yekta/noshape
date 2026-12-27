@@ -10097,7 +10097,25 @@ namespace
 {
 // The way this thread's last op_boolean went (the Boolean corpus records it).
 thread_local const char* t_bool_path = "";
+
+// Where a union isn't its inputs together: a point, the input whose face it's on and the other one there.
+struct Unlike
+{
+  int    face = -1, other = -1;
+  gp_Pnt at;
+};
+// This thread's last op_boolean's, when no try was right.
+thread_local std::optional<Unlike> t_union_unlike;
 } // namespace
+
+rust::Vec<double> last_union_unlike()
+{
+  rust::Vec<double> out;
+  if (const auto& w = t_union_unlike)
+    for (const double v : {(double)w->face, (double)w->other, w->at.X(), w->at.Y(), w->at.Z()})
+      out.push_back(v);
+  return out;
+}
 
 rust::String last_boolean_path()
 {
@@ -10260,11 +10278,11 @@ struct SkinOf
   }
 };
 
-// Whether a union isn't its inputs together: a point inside an input's face lies on the result if and only if no other
+// Where a union isn't its inputs together, if anywhere: a point inside an input's face lies on the result if and only if no other
 // input holds it (OCCT loses a crossing of an edge and a face, leaves the outline open and drops the skin, or keeps
 // both bodies uncut, valid to its checker). A point a face, more where the union left every face whole; 2 to 4 % of
 // the union's time.
-bool joined_wrong(const std::vector<TopoDS_Shape>& inputs, const HHist& hist)
+std::optional<Unlike> joined_wrong(const std::vector<TopoDS_Shape>& inputs, const HHist& hist)
 {
   const KernelTimer   timer("boolean.joined");
   std::vector<SkinOf> skins;
@@ -10348,10 +10366,19 @@ bool joined_wrong(const std::vector<TopoDS_Shape>& inputs, const HHist& hist)
         return most_told;
       };
       if (told && held([&](SkinOf& y) { return y.ray(p); }) == (kept ? 1 : 0) && held([&](SkinOf& y) { return y.sure(p, 5e-5, ctx); }) == (kept ? 1 : 0))
-        return true;
+      {
+        Unlike  wrong{x.input, -1, p};
+        Bnd_Box here;
+        here.Add(p);
+        double least = RealLast();
+        for (const SkinOf& y : skins)
+          if (const double d = y.input == x.input ? RealLast() : y.box.Distance(here); d < least)
+            least = d, wrong.other = y.input;
+        return wrong;
+      }
     }
   }
-  return false;
+  return std::nullopt;
 }
 
 // Whether a union `r` of `inputs` lost the biggest one's body: its box not holding that one's (boxes from the faces'
@@ -11938,6 +11965,7 @@ static OpOut op_boolean_built(uint8_t op, const OcShapeList& args, const OcShape
 {
   const TrimAfter trim_after;
   t_bool_path = "occt";
+  t_union_unlike.reset();
   // The inputs' OcShapes for the history (their maps are made already).
   std::vector<const OcShape*> srcs = args.sources;
   srcs.resize(args.items.size(), nullptr);
@@ -12780,9 +12808,10 @@ static OpOut op_boolean_built(uint8_t op, const OcShapeList& args, const OcShape
   }
   // A union that isn't its inputs together (joined_wrong): again with a fuzzy value, up to 50 um as a wrong cut's, the
   // first right and valid one kept; else as it came.
-  if (op == 0 && !scaled && facets.source.empty() && all_solids(inputs) && !hist.IsNull() && joined_wrong(inputs, hist))
+  if (op == 0 && !scaled && facets.source.empty() && all_solids(inputs) && !hist.IsNull())
+    t_union_unlike = joined_wrong(inputs, hist);
+  if (t_union_unlike)
   {
-    bool mended = false;
     for (const double fz : {1e-6, 1e-5, 5e-5})
     {
       BoolOpts fuzzy = first;
@@ -12804,11 +12833,11 @@ static OpOut op_boolean_built(uint8_t op, const OcShapeList& args, const OcShape
       inputs      = ins;
       hist        = again;
       res         = b2->Shape();
-      mended      = true;
+      t_union_unlike.reset();
       break;
     }
     if (kernel_profile_on())
-      std::fprintf(stderr, "a union unlike its inputs together: %s\n", mended ? "made again" : "kept");
+      std::fprintf(stderr, "a union unlike its inputs together: %s\n", t_union_unlike ? "kept" : "made again");
   }
   {
     const KernelTimer timer("boolean.mend");

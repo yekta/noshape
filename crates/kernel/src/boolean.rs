@@ -110,6 +110,7 @@ const LATE_DECLINES: [&str; 8] = ["a seam off a ruling", "two edges leave a vert
 
 std::thread_local! {
     static DECLINE_SCOPE: std::cell::RefCell<Option<DeclineScope>> = const { std::cell::RefCell::new(None) };
+    static UNION_UNLIKE: std::cell::Cell<Option<UnionUnlike>> = const { std::cell::Cell::new(None) };
 }
 
 impl DeclineScope {
@@ -267,8 +268,11 @@ fn boolean_once(op: BooleanOp, objects: &[Shape], tools: &[Shape], opts: &Boolea
             }
         }
         r.history.records.extend(more);
+        let own = |i: usize| i.checked_sub(objects.len()).map_or(i, |i| objects.len() + kept[i]);
+        UNION_UNLIKE.set(UNION_UNLIKE.get().map(|w| UnionUnlike { face: own(w.face), other: own(w.other), ..w }));
         return Ok(r);
     }
+    UNION_UNLIKE.set(None);
     let code = match op {
         BooleanOp::Fuse => 0,
         BooleanOp::Cut => 1,
@@ -282,6 +286,12 @@ fn boolean_once(op: BooleanOp, objects: &[Shape], tools: &[Shape], opts: &Boolea
         Some(dir) => crate::bool_corpus::record(&dir, op, objects, tools, opts, run),
         None => run(),
     }?;
+    if let [face, other, at @ ..] = &ffi::last_union_unlike()[..]
+        && let Ok(at) = <[f64; 3]>::try_from(at)
+    {
+        log::warn!("a union isn't its {} inputs together where {face} and {other} meet, at {at:?} m", objects.len() + tools.len());
+        UNION_UNLIKE.set(Some(UnionUnlike { face: *face as usize, other: *other as usize, at }));
+    }
     if op == BooleanOp::Cut && !opts.unjudged {
         // A cut that can't be right (core's fillet setbacks of user flow 3: OCCT's results took nothing, or 53 mm³ where
         // the tool met 9.5, all valid to its checker): ours again by OCCT's, then either again with a fuzzy tolerance,
@@ -734,6 +744,19 @@ pub fn set_parallel_booleans(on: Option<bool>) {
 /// "trimmed", "by_faces").
 pub fn last_boolean_path() -> String {
     ffi::last_boolean_path()
+}
+
+/// Two inputs of a union (counted through its objects, then its tools) that didn't come out joined at `at`.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct UnionUnlike {
+    pub face: usize,
+    pub other: usize,
+    pub at: [f64; 3],
+}
+
+/// Where this thread's last Boolean, a union, still isn't its inputs together after every try; its body is kept.
+pub fn last_union_unlike() -> Option<UnionUnlike> {
+    UNION_UNLIKE.get()
 }
 
 /// With NOSHAPE_KERNEL_PROFILE set: prints the kernel calls made since the
