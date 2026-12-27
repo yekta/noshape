@@ -1199,6 +1199,19 @@ pub(crate) fn find_occurrence(d: &noshape_model::Document, a: &Assembly, key: &s
     Ok(out)
 }
 
+/// The assembly the last instance of an occurrence's path stands in.
+pub(crate) fn occurrence_holder(d: &noshape_model::Document, a: &Assembly, path: &[InstanceId]) -> Option<Assembly> {
+    let mut asm = a.clone();
+    for id in &path[..path.len().checked_sub(1)?] {
+        let InstanceSource::Assembly { assembly, .. } = asm.instance(*id)?.source else { return None };
+        asm = match &d.tab(assembly)?.content {
+            TabContent::Assembly(x) => (**x).clone(),
+            _ => return None,
+        };
+    }
+    Some(asm)
+}
+
 fn set_state(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     let (od, tab) = target(ctx, a)?;
     let asm = assembly(od, tab)?;

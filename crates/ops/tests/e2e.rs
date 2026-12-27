@@ -9159,6 +9159,33 @@ fn drawing_bom_split_and_unsplit() {
 /// feature, Update / Rename / Exit / Show / Delete, Set as primary
 /// instance, and Create Part Studio in context with Insert and go to
 /// assembly.
+/// Edit in context on a part inside a subassembly, as its row's menu in the app: the rest of the assembly stands round
+/// that one place of the part, the same part's other place included.
+#[test]
+fn edit_in_context_takes_a_part_inside_a_subassembly() {
+    let mut ctx = Ctx::new();
+    block_with_hole(&mut ctx, "in_context_nested.noshape");
+    call(&mut ctx, "tab_create", json!({ "kind": "assembly", "name": "Sub" }));
+    call(&mut ctx, "assembly_insert", json!({ "tab": "Sub", "source": "Part Studio 1", "part": "Part 1" }));
+    for _ in 0..2 {
+        call(&mut ctx, "assembly_insert", json!({ "tab": "Assembly 1", "source": "Sub" }));
+    }
+    call(&mut ctx, "assembly_transform", json!({ "tab": "Assembly 1", "instance": "Sub <2>", "translation": ["0 mm", "100 mm", "0 mm"] }));
+    let lowest_y = |ctx: &mut Ctx| {
+        let faces = call(ctx, "query_entities", json!({ "tab": "Part Studio 1", "kind": "faces", "context": true, "surface": "plane", "normal": [0, 0, 1] }));
+        num(&faces["faces"][0]["centroid"][1])
+    };
+    let mut seen = Vec::new();
+    for at in ["Sub <1> > Part 1 <1>", "Sub <2>/Part 1 <1>"] {
+        let r = call(&mut ctx, "assembly_edit_in_context", json!({ "tab": "Assembly 1", "instance": at }));
+        assert_eq!((r["part_studio"].clone(), r["context"]["instances"].as_array().map(Vec::len)), (json!("Part Studio 1"), Some(1)), "{at}: {r}");
+        seen.push(lowest_y(&mut ctx));
+    }
+    assert!((seen[0] - seen[1] - 200.0).abs() < 1e-6, "the other block stands 100 mm behind the first and 100 mm before the second: {seen:?}");
+    let e = try_call(&mut ctx, "assembly_edit_in_context", json!({ "tab": "Assembly 1", "instance": "Sub <1>" })).unwrap_err();
+    assert_eq!(e.param.as_deref(), Some("instance"), "a subassembly itself: {e:?}");
+}
+
 #[test]
 fn edit_in_context_and_part_studio_in_context() {
     let mut ctx = Ctx::new();
