@@ -4743,6 +4743,40 @@ static void own_surfaces(std::vector<Sheet>& sheets)
   }
 }
 
+// Whether two sheets on one surface closed round on itself meet along an edge that runs a whole turn off one of them: the
+// fuse keeps one curve for both, so one sheet always comes out turned inside out (own_surfaces keeps them apart).
+static bool a_turn_apart(const std::vector<Sheet>& sheets)
+{
+  struct Side
+  {
+    size_t        sheet;
+    Geom_Surface* on;
+    gp_Pnt2d      a, b;
+  };
+  std::vector<Side> sides;
+  for (size_t k = 0; k < sheets.size(); ++k)
+  {
+    TopLoc_Location                 at;
+    const occ::handle<Geom_Surface> on = BRep_Tool::Surface(sheets[k].face, at);
+    if (on.IsNull() || !on->IsUPeriodic())
+      continue;
+    for (TopExp_Explorer x(sheets[k].face, TopAbs_EDGE); x.More(); x.Next())
+    {
+      const TopoDS_Edge e = TopoDS::Edge(x.Current().Oriented(TopAbs_FORWARD));
+      double            a, b;
+      if (const occ::handle<Geom2d_Curve> c = BRep_Tool::CurveOnSurface(e, on, at, a, b); !c.IsNull() && !BRep_Tool::IsClosed(e, on, at))
+        sides.push_back({k, on.get(), c->Value(a), c->Value(b)});
+    }
+  }
+  const auto apart = [](const gp_Pnt2d& p, const gp_Pnt2d& q, double turn) { return std::abs(std::abs(p.X() - q.X()) - turn) < 1e-9 && std::abs(p.Y() - q.Y()) < 1e-9; };
+  for (const Side& p : sides)
+    for (const Side& q : sides)
+      if (p.sheet < q.sheet && p.on == q.on)
+        if (const double turn = p.on->UPeriod(); (apart(p.a, q.a, turn) && apart(p.b, q.b, turn)) || (apart(p.a, q.b, turn) && apart(p.b, q.a, turn)))
+          return true;
+  return false;
+}
+
 // `less`: without the sheets that bound no cavity.
 // The sheets a removed face opens the part by: its plane, cylinder or cone run on past it by `run` (one wider than half a
 // turn in two), a free-form one as it is, where the part turns off it everywhere (a wall can't end past it).
@@ -5654,6 +5688,8 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
   NCollection_List<TopoDS_Shape> args;
   if (space_around_walls(faces_kept, removed, t)) // (inward some then built with half the hollow left solid)
     own_surfaces(sheets);
+  else if (a_turn_apart(sheets))
+    return why = "two sheets meet a whole turn apart", false;
   for (const Sheet& s : sheets)
     args.Append(s.face);
   // The sheets cut by one another: each one's pieces make up all of it, or a cavity's side would be open (the fuse drops
