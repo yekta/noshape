@@ -453,6 +453,46 @@ fn a_slider_drag_follows_the_pointer_on_screen_in_an_iso_view() {
     assert!((moved.dot(up) - dy).abs() < 1e-7, "the pointer's whole on-screen move along the axis: {} of {dy}", moved.dot(up));
 }
 
+/// Live hm1226-cylhold and -cylholdup: a block on a Cylindrical mate, held 8.7 mm from its axis at its centre's depth:
+/// 5 to 140 px to the right (a pixel is 0.0648 mm) turn it 6.344° to its farthest reach on screen and lift it 0.555 mm, so
+/// that the held point stays level there; straight up only slides it, 1.495 mm for 20 px.
+#[test]
+fn a_cylindrical_drag_turns_to_its_reach_and_slides_the_rest() {
+    let f = doc_with(vec![block_studio()]);
+    let mut ev = AssemblyEvaluator::new();
+    let (body, r) = body_of(&mut ev, &f.doc, f.studios[0]);
+    let m = mate(10, MateType::Cylindrical, conn(2, face_with(&r, "CapStart"), Inference::Centroid), conn(1, face_with(&r, "CapEnd"), Inference::Centroid));
+    let asm = Assembly {
+        instances: vec![
+            part_instance(1, "Block <1>", f.studios[0], body.clone(), DVec3::ZERO, true),
+            part_instance(2, "Block <2>", f.studios[0], body, DVec3::new(0.0, 0.0, 0.02), false),
+        ],
+        mates: vec![m],
+        ..Default::default()
+    };
+    let res = ev.evaluate(&f.doc, &asm, &SolveOptions::default(), None);
+    let start: std::collections::HashMap<_, _> = res.solved.placements.iter().cloned().collect();
+    let rest = eval::placement_to_frame(&res.solved.placement(InstanceId(2)).unwrap());
+    let view = DVec3::new(-0.433013, 0.75, -0.5).normalize();
+    let up = DVec3::new(-0.25, 0.433013, 0.866025);
+    let right = view.cross(up);
+    let from = DVec3::new(0.02 + 0.00702, 0.01 + 0.00516, 0.0265);
+    let pulled = |x_px: f64, y_px: f64| {
+        let to = from + (right * x_px + up * y_px) * 0.064755e-3;
+        let opts = SolveOptions { drags: vec![(InstanceId(2), rest.inverse().transform_point(from), to)], drag_view: Some(view), start: Some(start.clone()), skip_dof: true, ..Default::default() };
+        let s = res.prepared.solve_drag(&opts, &[from], true).0;
+        let now = eval::placement_to_frame(&s.placement(InstanceId(2)).unwrap());
+        let x = now.rotation * rest.rotation.inverse() * DVec3::X;
+        (x.y.atan2(x.x).to_degrees(), (now.origin.z - rest.origin.z) * 1e3)
+    };
+    for px in [5.0, 10.0, 25.0, 40.0, 80.0, 140.0] {
+        let (turn, lift) = pulled(px, 0.0);
+        assert!((turn + 6.344).abs() < 0.1 && (lift - 0.555).abs() < 0.01, "{px} px to the right: {turn}°, {lift} mm");
+    }
+    let (turn, lift) = pulled(0.0, 20.0);
+    assert!(turn.abs() < 1e-3 && (lift - 1.495).abs() < 1e-3, "20 px up: {turn}°, {lift} mm");
+}
+
 /// Live asm drag probes 4 (request 1870): a block on a Ball to a fixed one
 /// turns as an arcball about the ball's centre: dragged in the top view past
 /// its reach, the grabbed corner points at the pointer in plan and tilts by
