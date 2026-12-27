@@ -1270,7 +1270,7 @@ pub fn start(window: &mut Window, cx: &mut Context<Workspace>) {
                         // Live's runner clicks with a move of its own to where the pointer rests: a mate connector on a round
                         // face goes from its axis's middle to the nearest end by it (asm-revolute-flip-offset-ok s3).
                         if what != "hover" && rest.is_none() && asm.is_some() && target.get("face").is_some() {
-                            let mv = MouseMoveEvent { position: at + point(px(0.05), px(0.)), pressed_button, modifiers: Modifiers::default() };
+                            let mv = MouseMoveEvent { position: at + point(Pixels::from(0.05), px(0.)), pressed_button, modifiers: Modifiers::default() };
                             let _ = cx.update(|window, cx| window.dispatch_event(PlatformInput::MouseMove(mv), cx));
                             sleep(cx, 100).await;
                         }
@@ -2273,7 +2273,8 @@ fn rel_target(from: Point<Pixels>, start: Option<Point<Pixels>>, d: Point<Pixels
 /// asm453-revolute-drag-after-ok and asm42-replicate-drag are exact to 0.001 degrees with it), and a
 /// triad's ring 0.23 degrees (hm1224-asm-triad5 s59, exact to 0.003; hm1224-asm-triaddrag s72 snaps to 20 only with it).
 fn live_held_px(p: Point<Pixels>) -> Point<Pixels> {
-    point(p.x.floor() + px(0.5), p.y.floor() - px(0.5))
+    let half = Pixels::from(0.5);
+    point(p.x.floor() + half, p.y.floor() - half)
 }
 
 /// A drag's `"to": {"rel_px": [dx, dy]}`: an offset in window pixels from where the drag starts.
