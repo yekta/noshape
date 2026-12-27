@@ -1,6 +1,6 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-27 00:35 UTC. Read docs/DECISIONS.md first; history (all states until 12-26 16:44) is in docs/handoff/archive/skasm.md.
+Updated 2026-12-27 00:44 UTC. Read docs/DECISIONS.md first; history (all states until 12-26 16:44) is in docs/handoff/archive/skasm.md.
 
 ## Now
 
@@ -10,6 +10,14 @@ Updated 2026-12-27 00:35 UTC. Read docs/DECISIONS.md first; history (all states 
     lead reproduced it on main 08339532e2. The rule is `split_from` in crates/custom/src/custom/host/query.rs `from_ref`, added in 6941806b70 for cf-part-draft, which has to keep building as live. The
     lead's reading, not proven: a reference taken before the split finds all pieces, one evaluated after it only its own.
   - FS-SPLIT-ATTRIBUTE-ONE-PIECE (P1) and FS-SPLIT-NO-CHANGE-SILENT (P2, a split that cuts nothing) come with it.
+  - **Live's answers, FIRST reading (live2 00:42, relay live2-c153-0750.md from line 5222; the second reading follows, land after it):**
+    - After the split: 2 pieces, hit 1, each transient query finds 1 piece, rest 1 and 1, all[0]==all[1] false; deleting one leaves 1. qCreatedBy(block) finds both.
+    - **A transient query taken BEFORE the split finds nothing afterwards** (body, split side face, split edge): both pieces get new transient ids. So the lead's reading (one from before finds all) is wrong
+      for transient queries. What a PICKED part (definition.part, cf-part-draft's case) finds after a split, and whether untouched faces and bodies keep their transient id, is still coming.
+    - Attribute: on BOTH pieces, by name and legacy unnamed; also on both halves of a split face and of a split edge; the same after a Boolean that cuts the body in two.
+    - A split that misses: 1 piece, nothing thrown, getFeatureStatus(id+"s") is INFO SPLIT_NO_CHANGE, the feature itself OK. A sheet that crosses only part: opSplitPart THROWS SPLIT_FAILED (also with
+      useTrimmed) and the body stays whole.
+    - Nothing of the three is written yet.
   - live2 is capturing live for all three and sends me the answers. Write the P0's test and code meanwhile, in its own branch from main, but **land none of the three before its live answer is in**.
   - Worktrees: three are in use (skasm-next, skasm-perp, skasm-handoff), so commit first and make the branch in skasm-perp or skasm-next only while no waiting ticket still copies from it: skasm-cw takes
     skasm-perp's tree when skasm-cv ends, skasm-j6 has copied skasm-next already.
@@ -18,7 +26,7 @@ Updated 2026-12-27 00:35 UTC. Read docs/DECISIONS.md first; history (all states 
 - **b13 = agent/skasm-b13 (worktree skasm-next), nineteen commits, head 0bc175a73e.** Its check is unit **skasm-j6** (ymini2, j5.txt; ticket 37869, first in the queue at 00:28): sketch, scene, render's
   labels, the UI tests it touches, clippy; a part is skipped (SKIPPED) after 40 minutes.
 - **agent/skasm-perp (worktree skasm-perp, on b13), five commits, head 295c67c976.** The rim test was red once more (its screen map was still the tilted view's): it sets a square map itself now, not run yet.
-- **agent/skasm-pcb (the same worktree, checked out there now, on perp), five commits, head 0224dadbbb: `git checkout agent/skasm-perp` before landing perp.**
+- **agent/skasm-pcb (the same worktree, checked out there now, on perp), five commits, head 15292b9f96: `git checkout agent/skasm-perp` before landing perp.**
   1. Finish flex PCB model unfolds the part: **its test is RED** with "Unfold all": the part comes out folded (box to 40.2, 25.2; 626.73 mm3 for 624.85). Either `finish_pcb` falls back to std's pcbEnd
      (part or hold face not found) or pcbEnd builds the part again after our Unfold in the same feature. vibe2's copy has PCBDBG prints in std_route.rs (not in the worktree): pwx's model run shows them in
      ~/tmp/skasm/pwx/model.log. After that copy the worktree's std_route.rs back over it and `touch -c`.
@@ -36,9 +44,11 @@ Updated 2026-12-27 00:35 UTC. Read docs/DECISIONS.md first; history (all states 
      - The case: INFENTO-PEDAL-FILLET, the pedal's Chamfer 3 (1dc32b, V1472): 24 faces, 66 edges, 87,057.04 mm3 in live; ours 25, 72, 87,303.83. **Tell core when the rule is on main**, the fillet after
        it is core's and waits for it.
   5. The translator takes the side of a spline that a packed region names (1dc32b's Extrude 10 took the middle region for the outer one); test `a_packed_region_named_by_a_spline_and_its_side` (not run yet).
-- **Unit skasm-pwx (vibe2, pwx.txt):** sketch, scene and parity:: green; sweep and uifew each red by the one test above. The whole UI crate runs (961 passed, none failed at 00:28), then the whole model
-  crate and clippy with today's changes in (copied there while the UI ran); PWXDONE. Then run on it: the rim test (UI, `the_dimension_tool_reaches`) and parity:: once more.
-- **Takes:** skasm-tk (the build before the fixes) has 3,103 of 3,709 at 00:28: new against the baselines only hm1226-tie-perpadd, -perpfar, -perpthird, -paron and hm1223-polyscan s121 (all fixed since) and
+- **skasm-pwx has ended (vibe2, 00:43):** sketch, scene and parity:: green. The whole UI crate: two red, the rim test (its fix came later) and `a_splines_clicks_over_the_sketchs_own_face_all_count`
+  (sketch_label_feel_tests.rs:896, left None, right Some(3): load, or ours; look if it's red again). Model crate and clippy didn't build: the chamfer test lacked the DVec3 import, fixed.
+- **Unit skasm-pwy (vibe2, pwy.txt, logs ~/tmp/skasm/pwy, no watcher) runs the rest on pcb's head:** flex (with the PCBDBG prints, then the source put back) and the chamfer tests, parity:: and coverage::,
+  the two UI tests, the whole model crate, clippy; PWYDONE.
+- **Takes:** skasm-tk (the build before the fixes) has ended (compare with cmp1.sh; read at 3,103 of 3,709): new against the baselines only hm1226-tie-perpadd, -perpfar, -perpthird, -paron and hm1223-polyscan s121 (all fixed since) and
   ev1212-bool-union s101 (the player's layout). Then unit **skasm-tk2** (tk2.txt) plays on the fixed build every take that didn't match and the 321 with Parallel, Perpendicular or Dimension on a circle
   and writes f3.res (`cv.py base f3`).
 - **Running, don't start again:** also skasm-tz (spark, tz2.txt: scissor-lift's second opening after the fix; before 25.6 s with a full store, 29 s without; report to the lead at once), skasm-nf (spark,
