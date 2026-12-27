@@ -10,6 +10,11 @@ pub fn modal<E: Styled>(dialog: E) -> E {
     dialog.rounded(px(look.radius)).border_color(paint(look.line))
 }
 
+/// A [`modal`] whose corners are its own in Classic.
+pub fn modal_frame<E: Styled>(dialog: E) -> E {
+    if floating() { modal(dialog) } else { dialog }
+}
+
 /// A [`modal`] that draws its own title row, such as a release candidate.
 pub fn modal_form<E: Styled>(dialog: E) -> E {
     modal(dialog).border_color(paint(t().modal.form_line))
@@ -59,6 +64,11 @@ pub fn modal_word<E: Styled>(word: E, lead: bool) -> E {
 /// The room at a dialog's sides, its title's.
 pub fn modal_side(own: f32) -> Pixels {
     px(if floating() { t().modal.left } else { own })
+}
+
+/// Beside a list in a modal whose rows leave `own` themselves, so that they start where its title does.
+pub fn modal_beside(own: f32) -> Pixels {
+    if floating() { px(t().modal.left) - crate::room(own) } else { px(0.) }
 }
 
 /// Its ✕.

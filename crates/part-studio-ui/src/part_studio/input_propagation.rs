@@ -246,7 +246,7 @@ pub type PropagationRows = Vec<(FeatureId, String, Vec<Option<bool>>)>;
 pub fn open_propagation_dialog(owner_name: String, inputs: Vec<(String, String)>, rows: PropagationRows, checked: Vec<Vec<bool>>, on_confirm: OnConfirm, window: &mut Window, cx: &mut App) {
     let width = 300. * (inputs.len() + 1) as f32 + 2. * f32::from(noshape_ui::modal_side(10.));
     let dialog = cx.new(|_| PropagationDialog { studio_name: owner_name, inputs, rows, checked, on_confirm });
-    window.open_dialog(cx, move |d, _, _| d.w(px(width)).margin_top(px(80.)).close_button(false).p_0().gap_0().rounded(px(noshape_ui::t().radius.popup)).child(dialog.clone()));
+    window.open_dialog(cx, move |d, _, _| d.w(px(width)).margin_top(px(80.)).close_button(false).p_0().gap_0().rounded(px(noshape_ui::t().radius.popup)).map(noshape_ui::modal_frame).child(dialog.clone()));
 }
 
 /// The dialog's state: references (rows), inputs (columns) and the
