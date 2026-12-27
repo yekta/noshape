@@ -1,0 +1,99 @@
+{
+ "name": "hm1227-ps-mc-topnear--t2",
+ "about": "The Mate connector feature on the curved right side of a block with R2 round its top: the preview's connector and the finished one's axes (zoomed in to about 0.04 mm/px, as the assembly takes)",
+ "source": "live2 12-27 (psui 20:17), synthetic start",
+ "area": "features",
+ "start": "spline-top",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "wheel",
+   "on": {
+    "face": [
+     52,
+     15,
+     10
+    ]
+   },
+   "dy": -120,
+   "times": 32,
+   "after_ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "zoomed"
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Mate connector"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     52,
+     15,
+     9
+    ]
+   },
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "mid-hover"
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     52,
+     15,
+     9
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "mid-picked"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "mid-ok"
+  }
+ ]
+}
