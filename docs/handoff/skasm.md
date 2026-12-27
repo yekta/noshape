@@ -1,8 +1,20 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-27 14:23 UTC. Read docs/DECISIONS.md first; history (all states until 12-26 16:44) is in docs/handoff/archive/skasm.md.
+Updated 2026-12-27 14:44 UTC. Read docs/DECISIONS.md first; history (all states until 12-26 16:44) is in docs/handoff/archive/skasm.md.
 
 ## Now
+- **FIRST: the failing test a_cuts_pieces_keep_their_parts_name_and_colour** (crates/model/tests/custom_features.rs:4892, agent/skasm-look 116aef8bae). Two bodies W (red) and S (blue), coloured by code, cut by one opSplitPart: one
+  piece of S (x 0, y 40) shows the default grey, right is blue; W and names are right. Cause read, not tried: a feature's later pieces are renumbered in crates/model-core/src/regen/eval.rs ~1767 (`part_source.remove(&slot.id)` ->
+  `id(*index)`, then `extend`), and `part_appearance` isn't moved with them. Fix: move its entries there the same way (take all out first, then insert, so that ids can't collide). Everything else on 116aef8bae is green: OPS,
+  model 903 passed, qa's nine documents differ 0; ck.py ran at 14:32 but its verdict was lost with the stopped run (CKEND): run it again with the fixed CLI.
+- **vibe2: no builds or tests before 16:30 UTC** (the lead, 14:43; qa's release takes). My units skasm-look7 and skasm-eon are stopped, nothing of mine runs there. land.sh may queue, checks start at 16:31. The reruns go as ONE ticket to
+  ymini2 or spark, whichever is free first: (a) the piece names after the fix: that test, the slow set, model and custom in full; (b) agent/skasm-stack-c2: a_flange_stands, `plane_seen_edge_on`, the UI crate (never run yet).
+  ck.py and nine.py need qa's CLIs on vibe2: after 16:30. rr3/look7-host.tmp.sh and eon2/host.tmp.sh hold the commands (paths are vibe2's).
+- **ymini2 result (14:43, agent/skasm-rel 74ca5476b3 = corner break + chamfer stack + flange + round relief):** slow set 617 passed, 3 failed: `shell_after_chamfer_patch` (known open difference, 6053.88 against 6052.70, ignored for that:
+  not ours), the relief volumes (known), and the flange test. SKETCH green (79 + 295). SCENE and OPSLIB still to come in rr4/rr4.txt (RR4DONE). Green: rebase and land agent/skasm-cbreak, then agent/skasm-pcb.
+- **Flange test (stack-c2 and rel):** "No merge scope selected.": its cut needs `defaultScope` AND `symmetric`; the last change replaced one with the other. Put `defaultScope` back beside it.
+- **Round relief:** more sections don't seem to be the cause (12 mm: 8375.1622, live 8375.0041); read the STEPS 32/64/128 lines, then the faces at 8 mm (ymini2 skasm-keep/rr4/s32.log) against relief-t1.json.
+- skasm-mid2 no longer has skasm-eon to wait for: it switches worktree skasm-next to agent/skasm-mid2 when skasm-cbk2 (ymini) ends. Never list ~/tmp/skasm/ck on vibe2 (hundreds of files).
 - **State 12-27 14:23.** main has aece49ef2d (as 5328ece13a) in the lead's stack 870365061a; the release branch is cut, main is free. The order for the 05:00 release (the lead): piece names, corner break and chamfer stack, the
   flange on a split edge, SM-ROUND-RELIEF-FAILS. All rebased on 870365061a. Worktrees: skasm-next (vibe2 runs), skasm-perp (on agent/skasm-rel), skasm-handoff: all three in use. The fold fix's folders and 9 old branches are deleted.
 - **1. SPLIT-PIECE-NAME-COLOUR:** agent/skasm-look **116aef8bae**. Fixed since the first run: a colour set by code in the same feature was lost on later pieces; the ops test's notch went away from the block (Remove turns the
