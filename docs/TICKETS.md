@@ -4,6 +4,31 @@ T2 failures and QA findings, by area and priority (docs/PRIORITIES.md). The area
 fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now deterministic and fast
 (docs/TESTS.md).
 
+## lead 12-27: bugs from the user's agent modelling goggles in FeatureScript (0.4.113; next cut, none new in v0.4.118)
+
+Repro files: vibe2 `~/lead-private/goggles-1227` and local `/root/keep/lead/goggles-1227` (private: these two machines only, work on a
+copy; the small `.fs` cases are synthetic and may be typed into live). "main" = run by the lead on green 08339532e2.
+
+- [ ] P0 **FS-SPLIT-PIECE-FINDS-SIBLINGS (skasm; live2 captures first)** After opSplitPart a transient query of the piece that kept the
+  body's id finds its siblings too, so opDeleteBodies of one piece deletes both and the feature is Ok (main: 2 and 1 bodies, 0 left,
+  1 expected). `split_from` in custom/host/query.rs `from_ref` (6941806b70, for a reference taken before the split: cf-part-draft must stay).
+  A query evaluated after the split has to name one piece. Case transient_after_split.fs.
+- [ ] P1 **MESH-BLACK-BIG-FACE (look; a change in crates/brep passes bool's gate)** Large trimmed B-spline faces drawn black or partly
+  missing at some tessellation qualities (reported near-black pixels: plt_notongue, 10 faces, medium 335743, very_fine 52739, others 22-66;
+  plt_base very_fine, plt_full coarse). Not yet seen by us on main (fine is right there). First: own mesher or BRepMesh (NOSHAPE_MESH_RUST=0).
+- [ ] P1 **FS-SPLIT-ATTRIBUTE-ONE-PIECE (skasm; live2 captures first)** setAttribute by name on a body, then opSplitPart: the attribute is on
+  one of the 2 pieces (main). Live unknown. Case attribute_after_split.fs.
+- [ ] P2 **FS-SPLIT-NO-CHANGE-SILENT (skasm; live2 captures first)** opSplitPart that cuts nothing: the feature is Ok without a notice (main).
+  The operation itself has SPLIT_NO_CHANGE as an info; what live's feature shows, and for a sheet ending inside the body, is unknown.
+- [ ] P2 **OP-APPEARANCE-NEEDS-COLOR (psui)** part_set_appearance refuses `tessellation` or `transparency` without `color`, and leaving out
+  transparency or tessellation sets it back to its default: what isn't given stays as it is.
+- [ ] P3 **CLI-UNKNOWN-COMMAND-OPENS-APP (psui)** (reported) `noshape update --help` opens the app instead of naming the unknown command.
+- [ ] P2 **GOGGLES-BOOLEANS (bool)** (reported, not reduced) On the full model: a join that leaves the exported STL open (857 edges; a wrong
+  result, so first), grille pods not joining the lower shell (ABUT_NO_CLASS), BOOLEAN_INVALID, FILLET_FAILED, SHELL_FAILED.
+- [ ] P3 **GOGGLES-SPLITS-AND-SPEED (core)** (reported, not reduced) Sheets said to cross the shell that leave one piece with Ok ("Goggles
+  shells" s4 and k3, "Top vents" wc); a slot cut of 147 s, 5 s once the 390 x 256 point face was split first.
+- [ ] P3 **SECTION-HATCH-GOGGLES (psui)** (reported, no repro) Wrong hatching in a section view of the foam and the face plate.
+
 ## qa 12-26: documents of the model suite that differ from live and had no row (suite of 12-22, qa-scratch/suites/parity-1222/models.log)
 
 - [ ] P2 **MODELS-1222-SHEET-METAL (skasm)** (side: ours) First difference per document, live beside it:
