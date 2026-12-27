@@ -3483,6 +3483,7 @@ impl AssemblyView {
                         h_flex()
                             .id(SharedString::from(format!("ex-step-{i}-{k}")))
                             .debug_selector(move || format!("ex-step-{i}-{k}"))
+                            .map(|d| crate::ui_script::mark(d, || format!("feature:{label}")))
                             .h(px(crate::ui::row_h()))
                             .pl(px(5. + 20. + 15.))
                             .when(step_sel, |d| d.bg(pal.accent_soft))
@@ -5027,6 +5028,7 @@ impl AssemblyView {
     pub(super) fn step_edit_pick(&mut self, t: AsmPickTarget, cx: &mut Context<Self>) {
         let Some(s) = &mut self.step_edit else { return };
         let entity = MateConnectorRef::on(t.path[0], t.path[1..].to_vec(), t.reference.clone());
+        s.named = true;
         match s.active {
             0 => {
                 let top = t.path[0];
@@ -5074,7 +5076,8 @@ impl AssemblyView {
         })
     }
 
-    /// "Explode step" for a step just dragged, its name once a value is committed or when editing one.
+    /// "Explode step" for a step just dragged, its name from the first change on (a value, a picked instance, a tick: live
+    /// hm1227-explode-missing s31, ex135-rotation s16) or when editing one.
     pub(super) fn step_edit_title(&self, cx: &App) -> String {
         let Some(s) = &self.step_edit else { return String::new() };
         if !s.named {
@@ -5114,6 +5117,7 @@ impl AssemblyView {
                             cx.stop_propagation();
                             if let Some(s) = &mut this.step_edit {
                                 act(s);
+                                s.named = true;
                                 this.selected = s.instances.clone();
                             }
                             this.reapply_display(cx);
@@ -5208,6 +5212,7 @@ impl AssemblyView {
                 .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                     if let Some(s) = &mut this.step_edit {
                         s.flip = !s.flip;
+                        s.named = true;
                         s.focus = super::StepFocus::Away;
                     }
                     this.ui.checkbox_focus = Some("");
@@ -5224,6 +5229,7 @@ impl AssemblyView {
             .child(crate::os_ui::param_checkbox("se-lines", "Explode lines", lines).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                 if let Some(s) = &mut this.step_edit {
                     s.lines = !s.lines;
+                    s.named = true;
                     if !s.lines && s.active == 2 {
                         s.active = 0;
                     }
