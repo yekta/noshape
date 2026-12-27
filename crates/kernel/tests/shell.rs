@@ -3095,20 +3095,21 @@ fn a_block_behind_a_thin_bar_is_hollowed_too() {
     }
 }
 
-/// The same, its lower block's upper rim rounded by less than the wall, so that the offsets fold: the sealed block's hollow
-/// is the plain cylinder still.
+/// The same with 1 mm fillets: round the lower block's upper rim, where the offsets fold, the sealed block's hollow is the
+/// plain cylinder still; at the bar's feet, whose offsets would cross its axis, too (live, REST 12-27: 6330.2443 to 3515.3773).
 #[test]
-fn a_rounded_block_behind_a_thin_bar_is_hollowed_too() {
+fn a_filleted_block_behind_a_thin_bar_is_hollowed_too() {
     set_working_scale(1000.0).unwrap();
     let cy = |r: f64, z0: f64, z1: f64| make_cylinder(&Plane::from_normal(DVec3::new(0.0, 0.0, z0 * 1e-3), DVec3::Z), r * 1e-3, (z1 - z0) * 1e-3, std::f64::consts::TAU).unwrap();
-    let part = fuse(&fuse(&cy(10.0, 0.0, 10.0), &cy(1.5, 10.0, 16.0)).unwrap().shape, &cy(10.0, 16.0, 26.0)).unwrap().shape;
-    let rim = edges_where(&part, |e| (e.start.z - 0.010).abs() < 1e-7 && (e.start.truncate().length() - 0.010).abs() < 1e-7);
-    assert_eq!(rim.len(), 1);
-    let part = fillet(&part, &rim, 1e-3).unwrap().shape;
-    let all = part.faces();
-    let top = all.iter().position(|f| (f.centroid().unwrap().z - 0.026).abs() < 1e-7).unwrap();
-    let r = shell_solid(&part, &all[top..=top], 2e-3, ShellSide::Inside, ShellMethod::Auto).unwrap();
-    let hollow = (vol(&part) - vol(&r.shape)) * 1e9;
-    let two_cylinders = std::f64::consts::PI * 64.0 * (8.0 + 6.0);
-    assert!((hollow - two_cylinders).abs() < 1e-2, "{hollow} for {two_cylinders}");
+    let plain = fuse(&fuse(&cy(10.0, 0.0, 10.0), &cy(1.5, 10.0, 16.0)).unwrap().shape, &cy(10.0, 16.0, 26.0)).unwrap().shape;
+    for (name, at, many, left) in [("rim", 0.010, 1, 3497.5471), ("feet", 0.0015, 2, 3515.3773)] {
+        let round = |e: &EdgeInfo, z: f64| (e.start.z - z).abs() < 1e-7 && (e.end.z - z).abs() < 1e-7 && (e.start.truncate().length() - at).abs() < 1e-7;
+        let edges = edges_where(&plain, |e| round(e, 0.010) || (many == 2 && round(e, 0.016)));
+        assert_eq!(edges.len(), many, "{name}");
+        let part = fillet(&plain, &edges, 1e-3).unwrap().shape;
+        let all = part.faces();
+        let top = all.iter().position(|f| (f.centroid().unwrap().z - 0.026).abs() < 1e-7).unwrap();
+        let v = vol(&shell_solid(&part, &all[top..=top], 2e-3, ShellSide::Inside, ShellMethod::Auto).unwrap().shape) * 1e9;
+        assert!((v - left).abs() < 1e-2, "{name}: {v} for {left}");
+    }
 }
