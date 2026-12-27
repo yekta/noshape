@@ -2,6 +2,7 @@
 //! instead of one per file. Run one file's tests with `cargo test -p <crate> --test all <file>::`.
 
 mod cli_mode;
+mod interface_glyphs;
 mod no_onshape_assets;
 mod quit_signal;
 mod style_guard;
