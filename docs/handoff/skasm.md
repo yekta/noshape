@@ -1,20 +1,46 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-27 07:56 UTC. Read docs/DECISIONS.md first; history (all states until 12-26 16:44) is in docs/handoff/archive/skasm.md.
+Updated 2026-12-27 08:15 UTC. Read docs/DECISIONS.md first; history (all states until 12-26 16:44) is in docs/handoff/archive/skasm.md.
 
 ## Now
 
 - **The lead (04:17): the go-ahead holds for everything on this list, always; never end a turn waiting for it, take the next ticket.** b13 LANDED at 04:00 as 8748555067, its copies are deleted, its tickets ticked.
-- **FIRST (lead 07:54, P1 from qa, before everything else, must be in the 17:00 release, queue by 14:00): FS-SPLIT-SAVED-IDS-SWAPPED**, new since cd934f02dd. A document saved with v0.4.118 where one opSplitPart cuts two bodies: the first body's piece loses its name and colour, its mates don't resolve, its drawing shows the other body's piece; every feature Ok. Cause (qa): op_split_part goes through its targets last to first (custom/host/ops.rs ~2058), so the last body's piece takes 20,000; v0.4.118 resolves the shared id to the first piece.
-  - **Written, not tested yet: branch agent/skasm-pieceids b2065530db (one commit on origin/main, worktree skasm-next is on it).** rename_created (custom/host/mod.rs ~963) numbers the pieces down the list; new_piece_ids(pieces)(place) in model-core regen/eval.rs gives 20,000 + place whenever free, in the closed-composite branch too (unit test piece_id_tests); model test the_first_bodys_piece_keeps_its_id_when_two_are_cut.
-  - **Still to add to the same commit (lead):** three bodies, and the picks reversed (numbers go in the bodies' own order, not the picks'), names and mates; qa's documents: vibe2 ~/keep/qa/split-ids (open them, compare with v0.4.118).
-  - **Ruling:** the later piece does NOT inherit the first one's name or colour: its own id, the default name. Ticket PIECE-ID-KEEPS-ITS-NUMBER is the same work: merge with qa's ticket when landed.
-  - Units: skasm-app (colour test on vibe2, lim2/app.txt), then skasm-pid by itself (lim2/pid.txt: full tests of model-core, model, custom, then clippy; PIDDONE). Rerun: `systemd-run ... bash /root/tmp/skasm/lim2/pid.sh`. The worktree holds untracked *.tmp.sh files: remove lim-host, app-host, pid-host, libcheck .tmp.sh before land.sh.
-- **1. Set-appearance (live2 confirmed all cases 07:23): agent/skasm-appear, WIP commit on top (squash it).** The test found our second half losing the coloured face after a Split: display.rs (`ours` takes the source parts), eval.rs replace_body records part_source, custom rename_created moves part_source to the new ids. That last hunk may be missing from the WIP commit: look for "Which part a piece or a copy came from" in host/mod.rs. **Rebase conflict with skasm-pieceids in rename_created and replace_body: keep both; part_source must be mapped with the same `number`.** skasm-app tests the version before that rebase. Queue it when green; only the Split half open at 14:00: land set-appearance alone, the rest in its own ticket.
-- **2. Work limit (agent/skasm-appear~2, df88e20c71; not queued): the three results go into CUSTOM-FEATURE-60-S-LIMIT, then queue.** Measured on this machine in /root/tmp/skasm/gog (gog.txt; end3.txt = times without the profiler, limit 300 M steps; end1.txt = with it, native calls counted, times inflated; endless2.py/endless3.py/gog2.py; patch lim2/measure.patch; private, mode 700):
-  - Goggles without a limit: 176 features, 16 custom runs, all 16 end; the largest has 80.9 M steps (operations counted 250,000 each) in 122 s (65 s CPU, 98 opBoolean of 1.2 s each); the others at most 21 M. So the limit can be far under 10 G.
-  - Endless loops to 300 M steps: plain count 9.6 s (31 M steps/s, not 60: 10 G = 5.3 min), append 20.4 s, vector maths over 200 s (cut off, under 1.5 M steps/s). An endless loop of operations would stop only after 1,200 of them at 300 M, 40,000 at 10 G. Query and evaluate natives count almost nothing. Idea: every host native spends steps too, limit near 1 G or lower; read the rest of end3.txt first.
-  - Busy against quiet: the same goggles run waits in vibe2's slot (unit skasm-limr, lim2/gog.txt, then lim2/end1.txt): the steps per feature must be equal to gog.txt's.
+- **FIRST: FS-SPLIT-SAVED-IDS-SWAPPED + PIECE-ID-KEEPS-ITS-NUMBER (P1, blocks the 17:00 release): QUEUED 08:15** from
+  worktree skasm-next, branch agent/skasm-pieceids (one commit; model-core context.rs + eval.rs, ops e2e.rs). Don't land
+  anything else from skasm-next before it has landed (a later land from that worktree replaces it).
+  - `new_piece_id` in eval.rs: a piece has 20,000 + its place; when a body later in the list has that number, that one
+    moves to 20,100 on (in the list's order); a closed composite's piece keeps 20,000 + place when free.
+  - Green: unit test a_piece_keeps_the_number_of_its_place; e2e test a_split_bars_piece_keeps_its_name_and_mate_when_more_bars_are_cut
+    (two and three bars, picks both ways, name, colour, mate); full tests of model-core, model and custom but for one test
+    of my own that compared ids over two documents (wrong by itself, taken out again). ops' full tests: the queue's.
+  - qa's documents, v0.4.118's CLI (6f548acc) against the fix (vibe2 ~/keep/skasm/pidcmp.py, piddrw.py): the first piece
+    keeps id, name, colour, every mate resolves; the later pieces have ids and default names of their own; the first piece's
+    drawing shows that piece alone (v0.4.118 drew all that shared the id). The composites are unchanged.
+  - **Next: tell qa (status first) that it is queued and how to check; once landed tick both tickets, one note line to the lead.**
+- **SECOND, look at it before the release: the goggles model's 14 failed features.** In my measuring build (main + limit,
+  no time limit) 14 of its 176 features are Errors: the first is shellF "Tool entity cannot split the selected part/face."
+  (SPLIT_FAILED), the rest "cut failed" after it. Suspected, NOT proven: 570b114464 (landed with cd934f02dd's batch), where
+  an opSplitPart that only cuts a slit fails (as live) instead of doing nothing. Running: units skasm-stold (qa's
+  6f548acc, before) and skasm-stmain (3a34ae01, after), results /root/tmp/skasm/gog/st-old.txt and st-main.txt (failed
+  features' type and message). If only main fails: the user's own model breaks in 0.4.119. Tell the lead at once, find
+  which split and why it doesn't separate (does the sheet cross the shell and our split misses it?), decide with the lead.
+- **1. Set-appearance with the Split's colour, and 2. the work limit: one stack, agent/skasm-colour f87677347b** (pieceids,
+  4c024b6bb7 colour, f87677347b limit). Full tests + clippy of featurescript, model-core, model, custom wait in ymini's
+  slot (unit skasm-col, lim2/col.txt, COLDONE; the_first_bodys_piece_keeps_its_id_when_two_are_cut fails there: that is
+  the test taken out, not a fault). Green: rebase onto main without the pieceids commit, land both commits together by
+  14:00, tick FS-SET-APPEARANCE. Limit not settled by 14:00: land the colour alone.
+  - Colour: replace_body notes part_source, the custom host moves it to the new ids, a moved piece's entry moves too.
+  - Limit, new: WORK_LIMIT 2 G; a call counts 40, joined text 1 per 256 bytes, a query 10,000, an operation 100,000 and
+    1,000 per face it made or changed; the tick looks every 16k steps by a threshold (jumps can't skip it).
+  - Measured with the old counts: the goggles' 16 custom runs all end, same steps on this machine and on vibe2 (80.9 M the
+    largest, 59.7 s there). Endless to 300 M steps: count 9.6 s, math 175 s, append 20 s, recurse 78 s, boxes 2.9 s; text,
+    query, distance, union over 200 s: why calls, text, queries and faces count now.
+  - Still to measure with the new counts: copy lim2/sh/{meas-host.tmp.sh is in lim2/, meas-patch.tmp.py, libcheck.tmp.sh}
+    into skasm-next on branch agent/skasm-colour, run lim2/meas.sh as a unit (builds on vibe2, copies gog/cli2 here), then
+    here gog2.py (goggles, NOSHAPE_FS_LIMIT=2000000000) and endless4.py per case side by side, limit 2 G. Wanted: the
+    goggles far below the limit, every endless case ends in about a minute or two. Then the three results into
+    CUSTOM-FEATURE-60-S-LIMIT. Remove the .tmp files before land.sh.
+- 1dc32b with bin-hd (skasm-cy) was ended for these; queue it again later (cyq.sh). lim2's goggles run on vibe2 is done.
 - **3. skasm-pcb:** j10 (ymini2, after skasm-ids; the lead put psui's run before it), then land; skasm-cx2 is green (152 parity tests, eight models DIFF 0). Then FS-SPLIT-CREATED-BY: agent/skasm-split2 and agent/skasm-ids are rebased on wireop (ids b0621ec634), wait for ids.txt.
 - FS-SKETCH-ENTITY-WIREOP LANDED 07:25 (cd5cb2bf23), ticked, in the notes. 1dc32b with bin-hd: unit skasm-cy on ymini (cy.txt, CYDONE).
 - spark: ended the pace comparison (skasm-labs), the old app replays (skasm-b17) and skasm-nf (store test must fail without its fix: still to do, any host). Only skasm-tz (scissor-lift) waits there.
