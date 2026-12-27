@@ -279,6 +279,47 @@ fn an_open_cut_goes_back_to_who_asks_for_it() {
     }
 }
 
+/// The volumes of a plate and a tool from `data`, of their union and of the plate less the tool, in mm³, both valid.
+fn joined_and_cut(data: &[u8]) -> [f64; 4] {
+    let both = Shape::from_bin_bytes(data).unwrap().children();
+    let volume = |s: &Shape| 1e9 * s.volume().unwrap();
+    let run = |op| {
+        let r = boolean(op, &both[..1], &both[1..], &BooleanOptions::default()).unwrap().shape;
+        assert!(r.is_valid(), "{op:?}");
+        volume(&r)
+    };
+    [volume(&both[0]), volume(&both[1]), run(BooleanOp::Fuse), run(BooleanOp::Cut)]
+}
+
+/// A comb of thin ribs sunk into a wavy plate: OCCT dropped the crossings of the ribs' 0.46 mm edges with the plate's
+/// spline face (patch 0055), and the union was both bodies laid into one another, valid, 13.74 mm³ in it twice; the cut
+/// took nothing.
+#[test]
+fn a_comb_sunk_into_a_wavy_plate_is_joined_and_cut_right() {
+    let [plate, comb, joined, cut] = joined_and_cut(include_bytes!("data/crash/comb-in-a-wavy-plate.bin"));
+    assert!((joined - plate - 496.876).abs() < 0.05, "{:.3} mm³ added", joined - plate);
+    assert!((joined - cut - comb).abs() < 0.05, "{:.3} mm³ added, {:.3} taken of {comb:.3}", joined - plate, plate - cut);
+}
+
+/// A bar whose edge dips through a wavy plate twice, 2 mm apart, in one piece of OCCT's search but on two of the face's:
+/// the second crossing was lost (patch 0055), both results left open.
+#[test]
+fn an_edge_that_meets_a_wavy_face_twice_close_together_is_cut_at_both() {
+    let [plate, bar, joined, cut] = joined_and_cut(include_bytes!("data/crash/bar-along-waves.bin"));
+    assert!((plate - cut - 281.13).abs() < 0.2, "{:.3} mm³ taken", plate - cut);
+    assert!((joined - cut - bar).abs() < 0.2, "{:.3} mm³ added, {:.3} taken of {bar:.3}", joined - plate, plate - cut);
+}
+
+/// A union without its tool, or with it laid into the object uncut (13.74 mm³ in it twice), is told from the right one.
+#[test]
+fn a_union_unlike_its_inputs_together_is_told() {
+    let both = Shape::from_bin_bytes(include_bytes!("data/crash/comb-in-a-wavy-plate.bin")).unwrap().children();
+    let differs = |r: &Shape| boolean::result_differs(BooleanOp::Fuse, &both[..1], &both[1..], r, 32);
+    assert!(!differs(&boolean(BooleanOp::Fuse, &both[..1], &both[1..], &BooleanOptions::default()).unwrap().shape));
+    assert!(differs(&both[0]), "the comb is missing");
+    assert!(differs(&Shape::compound(&both)), "laid into one another");
+}
+
 #[test]
 fn a_cut_adding_volume_is_impossible() {
     let cube = make_box_corners(DVec3::ZERO, DVec3::splat(0.01)).unwrap();

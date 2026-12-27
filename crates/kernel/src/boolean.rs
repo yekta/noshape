@@ -483,7 +483,7 @@ pub fn cut_differs(objects: &[Shape], tools: &[Shape], res: &Shape, lines: usize
         let (z, turn) = (2.0 * at(7) - 1.0, std::f64::consts::TAU * at(11));
         let round = (1.0 - z * z).sqrt();
         let dir = DVec3::new(round * turn.cos(), round * turn.sin(), z);
-        match line_through_cut(objects, tools, &results, through - dir * reach, dir, 2.0 * reach) {
+        match line_through(BooleanOp::Cut, objects, tools, &results, through - dir * reach, dir, 2.0 * reach) {
             LineThrough::Differs => return true,
             LineThrough::Leaks if leaks > 0 => return true,
             LineThrough::Leaks => (leaks, most) = (1, most.max(96)),
@@ -491,6 +491,44 @@ pub fn cut_differs(objects: &[Shape], tools: &[Shape], res: &Shape, lines: usize
         }
     }
     false
+}
+
+/// Whether a Boolean's result isn't what its operation makes of its objects and tools, along lines through the middles of up to `most` of the inputs'
+/// faces where they meet: a skin lost behind one (GOGGLES-BOOLEANS), or an input laid into the other uncut (such a line
+/// goes into the result twice).
+pub fn result_differs(op: BooleanOp, objects: &[Shape], tools: &[Shape], res: &Shape, most: usize) -> bool {
+    let solids = |l: &[Shape]| !l.is_empty() && l.iter().all(|x| x.count(crate::ShapeType::Solid) > 0);
+    if !solids(objects) || !solids(tools) {
+        return false;
+    }
+    let boxes = |l: &[Shape]| l.iter().map(|x| x.bounding_box(false)).collect::<Result<Vec<_>>>();
+    let (Ok(of_objects), Ok(of_tools)) = (boxes(objects), boxes(tools)) else { return false };
+    let Some(whole) = of_objects.iter().chain(&of_tools).copied().reduce(|a, b| crate::BoundingBox { min: a.min.min(b.min), max: a.max.max(b.max) }) else { return false };
+    let reach = 1.01 * whole.diagonal();
+    let results = res.solids();
+    let near = |s: &Shape, others: &[crate::BoundingBox]| -> Vec<Shape> {
+        let meets = |f: &Shape| f.bounding_box(false).is_ok_and(|b| others.iter().any(|o| (b.max.min(o.max) - b.min.max(o.min)).min_element() >= 0.0));
+        s.faces().into_iter().filter(meets).collect()
+    };
+    let mut faces: Vec<Shape> = tools.iter().flat_map(|t| near(t, &of_objects)).collect();
+    faces.extend(objects.iter().flat_map(|o| near(o, &of_tools)));
+    let n = faces.len().min(most);
+    (0..n).any(|i| {
+        let Some((middle, normal)) = middle_of(&faces[i * faces.len() / n]) else { return false };
+        // (Off the normal: along it a line may lie in the walls beside the face.)
+        let dir = (normal + 0.21 * normal.any_orthonormal_vector() + 0.13 * normal.cross(normal.any_orthonormal_vector())).normalize();
+        !matches!(line_through(op, objects, tools, &results, middle - dir * reach, dir, 2.0 * reach), LineThrough::Agrees)
+    })
+}
+
+/// A point inside a face, the nearest of a few to the middle of its parameters, and its normal there.
+fn middle_of(face: &Shape) -> Option<(DVec3, DVec3)> {
+    let [u0, u1, v0, v1] = face.uv_bounds().ok()?;
+    (1..=12).find_map(|i| {
+        let at = |base: usize| if i == 1 { 0.5 } else { radical_inverse(i, base) };
+        let (u, v) = (u0 + (u1 - u0) * at(2), v0 + (v1 - v0) * at(3));
+        face.contains_uv(u, v, 1e-7).unwrap_or(false).then(|| Some((face.point_at_uv(u, v).ok()?, face.normal_at_uv(u, v).ok()?)))?
+    })
 }
 
 enum LineThrough {
@@ -501,7 +539,7 @@ enum LineThrough {
     Differs,
 }
 
-fn line_through_cut(objects: &[Shape], tools: &[Shape], results: &[Shape], from: DVec3, dir: DVec3, len: f64) -> LineThrough {
+fn line_through(op: BooleanOp, objects: &[Shape], tools: &[Shape], results: &[Shape], from: DVec3, dir: DVec3, len: f64) -> LineThrough {
     let within = |l: &[Shape]| {
         let each: Vec<Stretches> = l.iter().map(|x| stretches_inside(x, from, dir, len)).collect();
         if each.iter().any(|s| matches!(s, Stretches::Unknown)) {
@@ -522,6 +560,20 @@ fn line_through_cut(objects: &[Shape], tools: &[Shape], results: &[Shape], from:
         Stretches::Unknown => return LineThrough::Agrees,
         Stretches::Unclosed => return LineThrough::Leaks,
     };
+    let wanted = |o: bool, t: bool| match op {
+        BooleanOp::Fuse => o || t,
+        BooleanOp::Cut => o && !t,
+        BooleanOp::Common => o && t,
+    };
+    // A union in which a stretch lies in two of its solids, or twice in one.
+    let twice = || {
+        let mut by_start = r.clone();
+        by_start.sort_by(|a, b| a.0.total_cmp(&b.0));
+        by_start.windows(2).any(|w| w[0].1.min(w[1].1) - w[1].0 > 1e-4)
+    };
+    if op == BooleanOp::Fuse && twice() {
+        return LineThrough::Leaks;
+    }
     let mut ends: Vec<f64> = o.iter().chain(&t).chain(&r).flat_map(|s| [s.0, s.1]).collect();
     ends.sort_by(f64::total_cmp);
     let differs = ends.windows(2).filter(|w| w[1] - w[0] > 1e-4).any(|w| {
@@ -533,7 +585,7 @@ fn line_through_cut(objects: &[Shape], tools: &[Shape], results: &[Shape], from:
             let known = class.iter().all(|c| matches!(c, crate::PointClass::Inside | crate::PointClass::Outside));
             known && class.contains(&crate::PointClass::Inside) == inside
         };
-        in_r != (in_o && !in_t) && sure(objects, in_o) && sure(tools, in_t) && sure(results, in_r)
+        in_r != wanted(in_o, in_t) && sure(objects, in_o) && sure(tools, in_t) && sure(results, in_r)
     });
     if differs { LineThrough::Differs } else { LineThrough::Agrees }
 }
@@ -546,24 +598,23 @@ enum Stretches {
     Unclosed,
 }
 
-/// The stretches of a line inside a solid.
+/// The stretches of a line inside a solid (one within another where the solid lies over itself).
 fn stretches_inside(s: &Shape, from: DVec3, dir: DVec3, len: f64) -> Stretches {
     let Ok(hits) = s.line_crossings(from, dir, len) else { return Stretches::Unknown };
     if hits.iter().any(|&(_, way, on_edge)| way == 0 || on_edge) {
         return Stretches::Unknown;
     }
     let mut out = Vec::new();
-    let (mut depth, mut start) = (0, 0.0);
+    let mut starts = Vec::new();
     for (t, way, _) in hits {
-        depth += i32::from(way);
-        match (way, depth) {
-            (1, 1) => start = t,
-            (-1, 0) => out.push((start, t)),
-            (_, d) if d < 0 => return Stretches::Unclosed,
-            _ => {}
+        if way > 0 {
+            starts.push(t);
+        } else {
+            let Some(start) = starts.pop() else { return Stretches::Unclosed };
+            out.push((start, t));
         }
     }
-    if depth == 0 { Stretches::In(out) } else { Stretches::Unclosed }
+    if starts.is_empty() { Stretches::In(out) } else { Stretches::Unclosed }
 }
 
 /// `i`'s digits in `base` mirrored about the point: evenly spread in 0..1.
