@@ -45,7 +45,10 @@ docs/DECISIONS.md (read first; it wins over anything here).
   cell shows three decimals (`mass_cell_text`) but keeps the value in full. Also: Save in Properties… no longer rounds an
   untouched Override, and `parse_mass` reads "3.307e-4 lb". Tests: measure_feel_tests
   `mass_properties_follow_the_configured_material_and_mass`, e2e `a_configured_material_or_mass_is_what_the_part_weighs`.
-- **Next:** compile check on spark (psui-handoff there, after opchk7), a small unit test for `parse_mass` with an exponent,
+- **r2 (ymini2) ended 12:32: all green on b4f134d9c8** (without the fixup): check, clippy, assembly 193, ops 619,
+  assembly-ui 350, the 8 new tests red without the change. AGENT_API_r2.md in agents/psui-bom/out there: into the right
+  commit. Its drawing-ui, part-studio-ui, model-data, units part is c3's (ymini).
+- **Next:** opchk7 on spark now compiles this tree with the fixup (synced 12:35; wait bfjj46rm6 prints it); then a small unit test for `parse_mass` with an exponent,
   copy to both Macs' agents/psui-bom/src before their runs start (else run again), then fold the fixup
   (`rebase --autosquash 8a1d5bf5ff`). r2 (ymini2) and c3 (ymini) wait behind the release's runs until 15:00.
 - live2 still records: a value TYPED in Mass properties in Large (ours writes it into the cell), the callout's arrow
