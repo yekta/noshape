@@ -1613,6 +1613,45 @@ fn a_dragged_fillets_corner_goes_under_the_pointer() {
     }
 }
 
+/// Live2 hm1226-tie-perpfree and -perpon, two takes each, 32 pulls alike: a line pulled by an end keeps its direction, its
+/// other end at the foot on that; the later line, tied to it by Perpendicular alone, stays, and so does a third line that one
+/// starts on.
+#[test]
+fn a_line_pulled_by_an_end_leaves_its_perpendicular_partner() {
+    let level = [v(5.23, 3.17), v(30.01, 3.17)];
+    // (The third line, then the foot on it and the upright partner's far end.)
+    for (third, foot, far) in [([v(12.12, 9.22), v(32.22, 17.21)], 17.06, 23.27), ([v(-1.93, -2.89), v(-21.75, 5.09)], -6.86, 11.15), ([v(40.22, -2.9), v(60.03, 5.12)], 45.14, 11.15)] {
+        for on_third in [false, true] {
+            for (end, at) in [(0, v(8.26, 7.02)), (0, v(8.26, -5.92)), (1, v(33.04, 7.02)), (1, v(33.04, -5.92))] {
+                let [p, q] = third;
+                let start = p + (q - p) * ((foot - p.x) / (q.x - p.x));
+                let mut sk = Sketch::new();
+                let l = sk.add_line(level[0], level[1]);
+                let o = sk.add_line(p, q);
+                let t = sk.add_line(start, v(foot, far));
+                if on_third {
+                    sk.add_constraint(ConstraintKind::Coincident { a: sk.endpoints(t).unwrap().0, b: o }).unwrap();
+                }
+                sk.add_constraint(ConstraintKind::Perpendicular { a: l, b: t }).unwrap();
+                assert!(sk.solve().is_solved());
+                let ends = sk.endpoints(l).unwrap();
+                let (pulled, other) = if end == 0 { ends } else { (ends.1, ends.0) };
+                sk.begin_drag(&[(DragHandle::Point(pulled), level[end])]);
+                for i in 1..=5 {
+                    assert!(sk.drag(&[(DragHandle::Point(pulled), level[end] + (at - level[end]) * (i as f64 / 5.0))]).is_solved());
+                }
+                let near = |p: DVec2, want: DVec2| (p - want).length() < 1e-5;
+                let case = format!("third line {on_third}, foot {foot}, end {end} to {at:?}");
+                assert!(near(sk.point(pulled).unwrap(), at) && near(sk.point(other).unwrap(), v(level[1 - end].x, at.y)), "{case}: {:?} {:?}", sk.point(pulled), sk.point(other));
+                for (id, want) in [(o, [p, q]), (t, [start, v(foot, far)])] {
+                    let c = sk.curve(id).unwrap();
+                    assert!(near(c.start_point(), want[0]) && near(c.end_point(), want[1]), "{case}: {:?} {:?}, live stays at {want:?}", c.start_point(), c.end_point());
+                }
+            }
+        }
+    }
+}
+
 /// Live sc183-chamfer-drag s39: on a rectangle the corner goes as far as the pointer does, not under it.
 #[test]
 fn a_dragged_chamfer_on_a_rectangle_goes_as_far_as_the_pointer() {
