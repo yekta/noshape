@@ -6422,6 +6422,50 @@ fn a_foots_round_some_um_past_a_plates_edge_leaves_no_lip() {
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }
 
+/// A hole cut a hair off the line where a plate's flat top runs into an arc, its rim rounded: the line leaves the rim
+/// beside the seam of the hole's wall, and the rounds' cuts end there on that wall.
+#[test]
+fn a_holes_rim_split_beside_its_walls_seam_rounds() {
+    use noshape_kernel as k;
+    let p = |y: f64, z: f64| DVec2::new(mm(y), mm(z));
+    let end = 0.1f64.asin();
+    let foot = (200.0 * end.sin(), 200.0 * end.cos() - 180.0);
+    for off in [-0.04, -0.02, 0.02, 0.04] {
+        let mut s = Studio::new();
+        let mut outline = noshape_sketch::Sketch::new();
+        polyline(&mut outline, &[(0.0, 20.0), (-20.0, 20.0), (-20.0, 0.0), (20.0, 0.0), foot], false);
+        outline.add_arc(p(0.0, -180.0), p(foot.0, foot.1), p(0.0, 20.0));
+        let mut hole = noshape_sketch::Sketch::new();
+        hole.add_circle(p(0.0, off), mm(3.0));
+        for (plane, sk, depth, op) in [(DatumPlane::Right, outline, "40 mm", "NEW"), (DatumPlane::Top, hole, "90 mm", "REMOVE")] {
+            let sid = s.sketch(Reference::Plane(plane), sk);
+            let region = s.region(sid);
+            s.add("extrude", move |p| {
+                p.set("entities", q(region));
+                p.set("depth", expr(depth));
+                p.set("symmetric", ParamValue::Bool(true));
+                p.set("operationType", en(op));
+                p.set("defaultScope", ParamValue::Bool(true));
+            });
+        }
+        let r = s.ok();
+        let b = &r.context.bodies[0];
+        let rim = |e: &k::Shape| e.bounding_box(true).is_ok_and(|x| x.min.z > mm(19.9) && x.min.x > mm(-3.1) && x.max.x < mm(3.1));
+        let picks: Vec<Reference> = b.shape.edges().iter().enumerate().filter(|(_, e)| rim(e)).map(|(i, _)| Reference::Edge((*b.edges[i]).clone())).collect();
+        assert_eq!(picks.len(), 2, "{off}");
+        s.add("fillet", move |p| {
+            p.set("entities", ParamValue::Query(picks));
+            p.set("radius", expr("0.7 mm"));
+        });
+        let r = s.ok();
+        let shape = &r.context.bodies[0].shape;
+        assert!(shape.is_valid() && shape.open_edges().unwrap() == 0, "{off}");
+        assert_eq!(shape.faces().len(), 10, "{off}");
+        let v = shape.volume().unwrap() * 1e9;
+        assert!((v - 31165.42).abs() < 0.05, "{off}: {v} mm3");
+    }
+}
+
 /// The whole top face of an L plate with a flush 45° gusset (live gusset-1227): the two foot rounds meet round the
 /// gusset's corner in a mitre, and the outline's rounds run over their ends in tori.
 #[test]
