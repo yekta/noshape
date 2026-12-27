@@ -17,9 +17,9 @@ The new look shows only with `NOSHAPE_THEME=light|dark` or the choice in Prefere
 | Branch | Worktree | State |
 |---|---|---|
 | `agent/look-after` | look-sketch | **queued to land** as `381c26e8` at 01:36 (18 commits) |
-| `agent/look-faults` | look-faults | `7c3d564168`, on look-after: faults 1 to 6 written. Theme test and guard green; first compile waits in ymini2's queue; the "work so far" commits to be joined into one before landing |
-| `agent/look-mesh` | (none) | parked in `585adc1070` with its debug and probe: not to land as it is, see the mesh part |
-| `agent/look-stl` | look-mesh | `200106bb5e` on main: an export whose mesh has gaps says so (bell, file tab message, op's `warning` and `open_parts`). Not compiled |
+| `agent/look-faults` | look-faults | `ddd111d490`, on look-after: faults 1 to 6 written. First compile (02:05): sketch tests pass, one scene test and two lines of the text box patch were wrong, fixed; **not checked again yet** (`look-ffb`). The "work so far" commits become one with a proper message before landing |
+| `agent/look-mesh` | look-mesh | parked in `c01e68bbf6` with its debug and probe, **not compiled**: not to land as it is, see the mesh part |
+| `agent/look-stl` | (none) | `200106bb5e` on main: an export whose mesh has gaps says so (bell, file tab message, op's `warning` and `open_parts`). Not compiled |
 
 `agent/look-after-before`, `-old`, `agent/look-top`, `agent/look-stack` are backups. Once look-after is queued: check out `agent/look-faults` in look-sketch (warm copies on the hosts) and remove the worktree look-faults.
 When it lands: tell design the sha, that faults 4 to 6 touch `release_dialog.rs` (design's branch does too), and: `modal_foot`, `one_line`, `page_second` on the button scale, dialog title row 52 against DESIGN.md's 48.
@@ -37,17 +37,30 @@ When it lands: tell design the sha, that faults 4 to 6 touch `release_dialog.rs`
 6. Scrolled notes are cut at their padding (`TextBoxLook`, `text_layer.rs`; not in code editors). Done, to be seen.
 
 ## In flight (units, don't start again)
-- `look-ff` (`ff.sh`, ymini2 ticket 1798335589): sketch and scene tests, `cargo check` of the app -> `/root/look-scratch/ff.finished`. Then `ffdrag.sh` (the Part Studio test and the drag) -> `ffdrag.finished`, and
-  `ffpics.sh` (build and pictures of the six faults, light and dark) -> `ffpics.finished`, `win/ff/<theme>/{sk-fill,docs-pics,rel-pics,sk-look,s-cfg-visibility,...}`. Start each as `systemd-run -q --unit=look-<name> -E HOME=/root -E PATH="$PATH" bash <script>`.
-- `look-whole.timer`, 05:10 UTC on 27 December: `whole.sh` on ymini2 -> `whole.finished`: Classic against New in the 3D view. Needs the worktree look-sketch and ymini2 `agents/look-panels`. The bench has not been compiled.
-- spark `look-sk4` waits aside. `look-chk8` is stopped (its pictures came from ymini2).
-
-Pictures of look-after (from `2b3c127ceb`) are in `/root/look-scratch/win/pgm/<theme>/<scene>/NN.png`; paths sent to the lead at 01:23; sketch look, version graph and folder tile approved.
+Scripts and logs are in `/root/look-scratch`; each `.finished` / `.done` file appears when its run is over.
+- `look-ffb` (`ffb.sh` -> `ffb.log`, `ffb.finished`), ymini2, waiting for its slot or running since 02:10: the app checked, the scene tests, the Part Studio zoom test, then the drag in a sketch of 400 circles with the
+  finer curves and without, three rounds each. Next: fix what fails; the drag may be no slower with them than without.
+- `look-ffpics` (`ffpics.sh` -> `ffpics.log`, `ffpics.finished`, pictures in `win/ff/<theme>/<scene>/NN.png`), ymini2: a background shell starts it just after `look-ffb`; at 02:10 it wasn't up yet. If
+  `systemctl is-active look-ffpics` says inactive and there is no `ffpics.log` from after 02:10, start it: `systemd-run -q --unit=look-ffpics -E HOME=/root -E PATH="$PATH" bash /root/look-scratch/ffpics.sh`.
+  rb.sh copies the worktree look-faults when it starts: a later fix has to be copied to ymini2 `~/noshape-host/agents/look-faults/src` while the ticket waits. Next: look at 200 %, light and dark, paths to the lead.
+- `look-meshb` (`meshb.sh d` -> `meshb.log`, `meshb.done`), vibe2, waits for a build slot (since 01:51): brep's `mesh::` tests, the kernel test binary, then the probes on the four private files -> `~/tmp/look-gog/p-d/`.
+- `look-whole.timer`, 05:10 UTC on 27 December: `whole.sh` on ymini2 -> `whole.finished`: Classic against New in the 3D view. Needs the worktree look-sketch and ymini2 `agents/look-panels`.
+- look-after's landing check (`381c26e8`), not on main at 02:10. When it lands: tell design the sha. A failed land comes first.
+- spark `look-sk4` waits aside. The lead moves ymini2's tickets between `slotq` and `slotq.aside`: leave them.
 
 ## The mesh faults (P1, the user's report; files are PRIVATE)
 MESH-BLACK-BIG-FACE, STL-OPEN-BIG-FACE, MESH-FILLET-PINCH. Files: vibe2 `~/lead-private/goggles-1227` (`native/mesh_pinch_fillet.noshape`, `native/display_mesh_fillet.noshape`, `bug7/b6v1.noshape` Part 1).
 vibe2 or local only, mode 700, never spark or a Mac, nothing heavy on local. My copies, to delete when done: vibe2 `~/tmp/look-gog`, local `/root/look-scratch/gog/`.
 - **Cause, one for all three**: one face our mesher declines sends the faces on its curved edges, often the whole part, to BRepMesh, which leaves holes or distorts faces. Same with `NOSHAPE_MESH_RUST=0`.
+- **New in `c01e68bbf6`, not compiled yet** (the results below are probe `c`'s, from before it):
+  - A coarse edge's nodes: the search accepted a miss of up to a quarter of the step (one node 7 mm off, at the wrong corner). Now 0.02 mm at most (`OFF_SURFACE`), then it searches afresh. "a boundary node off the surface" is
+    as strict as before; that this also ends those declines in the STL export is a guess until probe `d`.
+  - `coarse_steps`: steps that cut off more of a face than they do of a disc at that quality (or 0.5 %) are halved, by the same rounds as crossings (`halve`, was `uncross`).
+  - `cdt::triangulate_lobes`: an outline that meets itself at a node with a sliver turned inside out (b6v1's face): the lobe cut off and triangulated on its own. Local replay of the recorded outlines (`gog/cdt/cdtrun`): those
+    that failed for this now pass, every side used once. Only in the last round, for faces whose triangulation failed.
+  - Export: always meshes with ours too, and takes ours when it has fewer open sides, or as many and a face of BRepMesh's is over 2 % off in area. The extra time is not measured.
+  - 4 new tests in `mesh/tests.rs`; check that each fails without its fix.
+- **Next**: read `meshb.done` and `p-d/*.out` against the bar; then `meshord.sh` (-> `meshord.done`; new against main on 873 ordinary bodies, time, triangles, open sides) and `python3 -I ordcmp.py`; remove the debug; bool's gate.
 - **In look-mesh, `585adc1070`** (`crates/brep/src/mesh/{mod,cdt,tests}.rs`, `crates/kernel/src/{mesh,mesh_repair}.rs`; brep's 22 `mesh::` tests pass on vibe2):
   crossing outlines split again (`uncross`, in each pass before the B-spline faces); faces across a closed B-spline's seam; outlines that touch themselves at a node (`join_twins`); two nodes on one parameter at a
   fillet's tip (`apart_on_a_tip`); the closing check measured on the surface, not in parameters; nodes nearer than 1e-6 of the diagonal dropped per edge, not per face (`thin`); the STL export takes ours when
