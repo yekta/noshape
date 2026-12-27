@@ -1,4 +1,11 @@
-# design: current state (2026-12-26 23:22 UTC)
+# design: current state (2026-12-27 00:11 UTC)
+
+## FIRST (12-27 00:11 UTC)
+
+- look's `agent/look-after` is now `2b3c127ceb` (18 commits on the lead's corners `cf2553e847`; neither on main yet, look sends the landed sha). My cut `design-cut` = `85f341fd1e` still stands on look's old `d0ea4b27e4`: `git rebase --onto agent/look-after d0ea4b27e4` for the cut, then the rest of `agent/design-typed` on top; look's and the lead's values win.
+- After the rebase bring both waiting copies (ymini2 ticket 38112, spark) to it before they start; nothing has run on either yet.
+- **Lead's order**: on top of `cf2553e847` run `stands_on_the_scale` in every UI crate I touch (assembly, drawing, feature-studio, history, part-studio, release, start, variable-studio). `ty3-host.sh` has only part of them: add the filter for each.
+- New in crates/ui: `page_card` = 8 (only text or a picture inside), `page_popover` = 12 (buttons, fields or rows close to its corners); `modal.radius` = 12; feature dialogs and side panels stay 16. `Ruler::new` takes `menu.inset` as its third argument. My popups that use `page_card` round rows or fields go to `page_popover`: history_filter_panel.rs, notifications.rs, date_time_field.rs, sketch.rs near 7585 (check that look hasn't done them).
 
 ## STATE 23:22 UTC (wins over everything below)
 
