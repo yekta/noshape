@@ -385,6 +385,12 @@ impl SheetPick<'_> {
         (0..g.edges.len()).filter(|i| on.contains(i) || (g.edges[*i].visible && same(*i))).collect()
     }
 
+    /// The view and its edges a weld or attached finish symbol stands on.
+    pub fn symbol_edges(&self, a: &Annotation) -> Option<(ViewId, Vec<usize>)> {
+        let (view, p) = Self::symbol_tip(a)?;
+        Some((view, self.edges_through(view, p)))
+    }
+
     /// The weld or attached finish symbol whose tip is under `start`, and the view's edge it stands on.
     pub fn symbol_tip_at(&self, start: [f64; 2]) -> Option<(Annotation, ViewId, u32)> {
         let tol = self.tol_mm(super::GRIPSIZE_PX);
