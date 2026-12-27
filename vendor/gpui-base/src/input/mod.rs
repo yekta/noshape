@@ -62,10 +62,12 @@ pub struct CodeGutterMetrics {
 impl gpui::Global for CodeGutterMetrics {}
 
 /// NOSHAPE PATCH: when an app sets this global, a text box's lines start `side` from its frame, as a field's text does, and
-/// scrolled ones are cut at the frame's padding instead of at the frame. (Code editors aside.)
+/// scrolled ones are cut at the frame's padding instead of at the frame. (Code editors aside.) A line without a frame of
+/// its own keeps at most `bare` beside it: the app's box around it has the rest.
 #[derive(Clone, Copy, Debug)]
 pub struct TextBoxLook {
     pub side: gpui::Pixels,
+    pub bare: gpui::Pixels,
 }
 
 impl gpui::Global for TextBoxLook {}
