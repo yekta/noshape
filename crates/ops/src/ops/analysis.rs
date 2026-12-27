@@ -89,7 +89,7 @@ pub fn ops() -> Vec<Op> {
         op(
             "interference",
             "Interference detection between parts",
-            "Every pair of the parts whose material overlaps, with the overlap volume and its bounding box.",
+            "Every pair of the parts whose material overlaps, with the overlap volume and its bounding box. A pair whose overlap can't be computed is listed in `not_computed` with the reason: only without such pairs does an empty `interferences` mean that nothing overlaps.",
             vec![opt("parts", strings(), "Parts (`body:…`). Default: every part.")],
             interference,
         ),
@@ -269,6 +269,12 @@ fn interference(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
             "volume": i.volume * k * k * k,
             "bounds": { "min": pt(i.bounds.0, k), "max": pt(i.bounds.1, k) },
         })).collect::<Vec<_>>(),
+        "not_computed": r.not_computed.iter().map(|(n, na, nb)| json!({
+            "a": { "id": refs::body_id(&r.interference_parts[n.a]), "name": na },
+            "b": { "id": refs::body_id(&r.interference_parts[n.b]), "name": nb },
+            "reason": n.reason,
+        })).collect::<Vec<_>>(),
+        "message": crate::assembly::interference_message(r.interference_pairs, r.not_computed.len()).map(|(_, m)| m),
     })
     .into())
 }

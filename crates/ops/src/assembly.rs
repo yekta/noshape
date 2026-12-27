@@ -2,8 +2,8 @@
 //! commit first folds in the latest solved placements ([`fold_solved`]), as
 //! the view does, so instances stay where the mates put them.
 
-use noshape_model::assembly::analysis::InstanceInterference;
-use noshape_model::assembly::eval::{AssemblyResult, ExternalStudios as _};
+use noshape_model::assembly::analysis::{InstanceInterference, NotComputed};
+use noshape_model::assembly::eval::{AssemblyResult, ExternalStudios as _, InstancePath};
 use noshape_model::assembly::config::{self as acfg, ConfigTarget};
 use noshape_model::assembly::{AsmMateConnector, Assembly, Group, Instance, InstanceId, InstancePattern, InstanceSource, Mate, MateConnectorRef, MateId, MateType, NamedPosition, Placement, Relation, RelationType, SubassemblyLock};
 use noshape_model::configuration::ConfigValues;
@@ -359,23 +359,49 @@ pub fn commit_pattern(a: &mut Assembly, pat: InstancePattern, targets: Option<Pa
 /// of top-level instances, named by them.
 pub fn interference_rows(result: &AssemblyResult, rows: &[InstanceInterference], top_only: bool, units: &noshape_units::UnitPrefs) -> Vec<(usize, String, String)> {
     let len = |x: f64| noshape_units::format_quantity(noshape_units::Quantity::new(x, noshape_units::Dim::LENGTH), units);
+    let size = |r: &InstanceInterference| {
+        let (lo, hi) = r.overlap.bounds;
+        let size = hi - lo;
+        format!("{} x {} x {}", len(size.x), len(size.y), len(size.z))
+    };
+    pair_labels(result, rows.iter().map(|r| (&r.a, &r.b)), top_only).into_iter().map(|(k, label)| (k, label, size(&rows[k]))).collect()
+}
+
+/// The pairs whose overlap couldn't be computed, named as [`interference_rows`] names them: (row index, "A and B", why).
+pub fn not_computed_rows(result: &AssemblyResult, rows: &[NotComputed], top_only: bool) -> Vec<(usize, String, String)> {
+    pair_labels(result, rows.iter().map(|r| (&r.a, &r.b)), top_only).into_iter().map(|(k, label)| (k, label, rows[k].reason.clone())).collect()
+}
+
+/// A row of the dialog's list for a pair that couldn't be computed ("A and B" is `label`).
+pub fn not_computed_label(label: &str) -> String {
+    format!("{label}: couldn't be computed")
+}
+
+/// Live's message over an Interference detection that couldn't compute every pair, and whether it could compute none.
+pub fn interference_message(pairs: usize, not_computed: usize) -> Option<(bool, &'static str)> {
+    match not_computed {
+        0 => None,
+        n if n >= pairs => Some((true, "An error occurred while checking for interferences.")),
+        _ => Some((false, "Some interferences may be missing. Try again with a subset of instances.")),
+    }
+}
+
+fn pair_labels<'a>(result: &AssemblyResult, pairs: impl Iterator<Item = (&'a InstancePath, &'a InstancePath)>, top_only: bool) -> Vec<(usize, String)> {
     let name = |p: &[InstanceId]| -> String {
         let p = if top_only { &p[..1] } else { p };
         result.node(p).map(|n| n.name.clone()).unwrap_or_default()
     };
     let mut out = Vec::new();
     let mut seen: Vec<(InstanceId, InstanceId)> = Vec::new();
-    for (k, r) in rows.iter().enumerate() {
+    for (k, (a, b)) in pairs.enumerate() {
         if top_only {
-            let pair = (r.a[0].min(r.b[0]), r.a[0].max(r.b[0]));
-            if r.a[0] == r.b[0] || seen.contains(&pair) {
+            let pair = (a[0].min(b[0]), a[0].max(b[0]));
+            if a[0] == b[0] || seen.contains(&pair) {
                 continue;
             }
             seen.push(pair);
         }
-        let (lo, hi) = r.overlap.bounds;
-        let size = hi - lo;
-        out.push((k, format!("{} and {}", name(&r.a), name(&r.b)), format!("{} x {} x {}", len(size.x), len(size.y), len(size.z))));
+        out.push((k, format!("{} and {}", name(a), name(b))));
     }
     out
 }
