@@ -16784,7 +16784,7 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
     std::string                                        why;
     // (Bounded by its steps, the same on any machine: a free-form tube's Shell takes 11 s on a Mac, over the budget's 30
     // on a slow one, main's CI on Windows; its time is its own, 300 s only a hang guard.)
-    const ScopedWork work(SHEET_WORK, true);
+    const ScopedWork work(SHEET_WORK);
     const OwnTime    own(300);
     const bool       ok = !outward && !removed.empty() && shell_by_sheets(base, removed, thickness, b.result, b.history, from, why, which, sheets_left);
     if (work.w.hit)
