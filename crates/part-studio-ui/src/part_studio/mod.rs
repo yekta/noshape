@@ -1704,6 +1704,14 @@ impl PartStudioView {
         if self.ui.split_task.is_some() || !self.built.as_ref().is_some_and(|b| b.sketches_too_coarse(&camera, size)) {
             return;
         }
+        // (However a drag ends, or if its release never comes, its last step is split.)
+        if self.sketch.as_ref().is_some_and(|ed| ed.geometry_dragging()) {
+            return self.split_sketches_once_paused(cx);
+        }
+        self.split_sketches_now(cx);
+    }
+
+    fn split_sketches_now(&mut self, cx: &mut Context<Self>) {
         let split_for = if self.viewport.read(cx).view_moves() { SplitFor::Moving } else { SplitFor::Still };
         let opts = SceneOptions { split_for, ..self.scene_options(cx) };
         let job = SceneJob { shown: self.display_for_scene(), base: self.preview_base_job(&opts, cx), opts };
@@ -1719,9 +1727,37 @@ impl PartStudioView {
                     this.refresh_scene(true, cx);
                     cx.notify();
                 } else {
-                    this.split_sketches(cx);
+                    this.split_sketches_once_paused(cx);
                 }
             });
+        }));
+    }
+
+    /// The sketches split once no scene was built for a moment: a drag's steps come faster than a split.
+    fn split_sketches_once_paused(&mut self, cx: &mut Context<Self>) {
+        const PAUSE: Duration = Duration::from_millis(150);
+        if self.ui.split_wait.is_some() {
+            return;
+        }
+        self.ui.split_wait = Some(cx.spawn(async move |this, cx| {
+            let mut last = None;
+            loop {
+                let paused = this.update(cx, |this, cx| {
+                    let paused = last.replace(this.built_seq) == Some(this.built_seq);
+                    if paused {
+                        this.ui.split_wait = None;
+                        let (camera, size) = this.sketch_view(cx);
+                        if this.ui.split_task.is_none() && this.built.as_ref().is_some_and(|b| b.sketches_too_coarse(&camera, size)) {
+                            this.split_sketches_now(cx);
+                        }
+                    }
+                    paused
+                });
+                if paused.unwrap_or(true) {
+                    break;
+                }
+                cx.background_executor().timer(PAUSE).await;
+            }
         }));
     }
 

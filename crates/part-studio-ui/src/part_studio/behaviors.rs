@@ -900,6 +900,8 @@ pub struct UiState {
     pub sized_for_wpp: f64,
     /// The scene being built again with its sketches' curves split for a closer view.
     pub split_task: Option<Task<()>>,
+    /// Its wait for the edits to pause.
+    pub split_wait: Option<Task<()>>,
     /// The sketch dimension box moved by its drag strip (reset when a box opens).
     pub dim_box_offset: Point<Pixels>,
     /// The dimension box's text doesn't evaluate (live: the field's invalid
@@ -1344,6 +1346,7 @@ impl UiState {
             manip_hover: None,
             sized_for_wpp: 0.0,
             split_task: None,
+            split_wait: None,
             dim_box_offset: Point::default(),
             dim_invalid: false,
             dim_box_typed: false,

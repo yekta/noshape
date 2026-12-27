@@ -15,7 +15,7 @@ const FILL_SAG_PX: f64 = 0.5;
 const ZOOM_AHEAD: f64 = 2.0;
 const ZOOM_AGAIN: f64 = 1.4;
 /// With more curves than this in view an edit draws them as displayed (each is small there), so it isn't held up; they
-/// are split after it, off the UI thread, and not at a drag's steps.
+/// are split after it, off the UI thread, at a drag's steps only once it pauses.
 const MANY: usize = 400;
 /// A plane seen this close to its edge (the sine) shows no curve.
 const EDGE_ON: f64 = 0.02;
@@ -143,7 +143,7 @@ impl<'a> SplitSketch<'a> {
         if to == SplitFor::Edit && curved > MANY && view.sag < sk.tolerance && shown(sk, &view.near) > MANY {
             // (Too coarse for any view that shows it: split next.)
             (view.near, view.least_px) = (BBox::EMPTY, f64::INFINITY);
-            split.view = (!dragging).then_some(view);
+            split.view = Some(view);
             return split;
         }
         if view.sag < sk.tolerance {
@@ -193,7 +193,7 @@ mod tests {
         let curve = SketchCurveDisplay { entity: id.0, points, construction: false, external: false, state: SketchEntityState::Under, handle: false, curve: Some(curve) };
         let mut region = SketchRegionDisplay { key: vec![0], positions: Vec::new(), indices: Vec::new(), area: shape.area(), imprinted: false, inner: false, shape: Some(shape) };
         let mut d = SketchDisplay { feature: FeatureId(1), name: String::new(), frame, tolerance, curves: vec![curve], points: Vec::new(), regions: Vec::new(), dimensions: Vec::new(), glyphs: Vec::new(), hidden: false, on_flat: false, on_face: false, dof: 0, color: None, images: Vec::new() };
-        (region.positions, region.indices) = d.region_near(&region, &BBox::EMPTY, tolerance * 0.999).unwrap();
+        (region.positions, region.indices) = d.region_near(&region, &BBox { min: DVec2::splat(-1.0), max: DVec2::splat(1.0) }, tolerance * 0.999).unwrap();
         d.regions.push(region);
         d
     }
@@ -290,9 +290,10 @@ mod tests {
         };
         assert_eq!(split(&sk, true, SplitFor::Edit), (true, true));
         sk.curves = vec![sk.curves[0].clone(); MANY + 1];
-        // At a drag's step as displayed; let go, as displayed and then split off the UI thread.
-        assert_eq!(split(&sk, true, SplitFor::Edit), (false, true));
+        // As displayed, at a drag's step and let go, and then split off the UI thread.
+        assert_eq!(split(&sk, true, SplitFor::Edit), (false, false));
         assert_eq!(split(&sk, false, SplitFor::Edit), (false, false));
+        assert_eq!(split(&sk, true, SplitFor::Still), (true, true));
         assert_eq!(split(&sk, false, SplitFor::Still), (true, true));
         // Those out of view don't count.
         for c in &mut sk.curves[1..] {

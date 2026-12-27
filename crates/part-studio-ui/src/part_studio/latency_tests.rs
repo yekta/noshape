@@ -701,6 +701,61 @@ fn a_circle_zoomed_into_is_split_for_the_view(cx: &mut TestAppContext) {
     assert_eq!(points(cx), shown);
 }
 
+/// A drag draws a big sketch's curves as displayed. They are split for the view once it pauses, also when its release
+/// never comes, and once it is let go.
+#[gpui::test]
+fn a_big_sketchs_curves_are_split_once_a_drag_pauses(cx: &mut TestAppContext) {
+    let (window, view) = sketch_on_top(cx);
+    let end = cx
+        .update(|cx| view.update(cx, |v, cx| v.with_sketch(cx, |_, data| {
+            for i in 0..420 {
+                data.sketch.add_circle(DVec2::new(0.008 * f64::from(i % 21), 0.008 * f64::from(i / 21)), 0.003);
+            }
+            let (a, b) = (data.sketch.add_point(DVec2::new(0.18, 0.05)), data.sketch.add_point(DVec2::new(0.2, 0.06)));
+            data.sketch.add_line_between(a, b).unwrap();
+            b
+        })))
+        .unwrap();
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+        v.regen_sync(w, cx);
+        v.viewport.update(cx, |vp, cx| vp.zoom_to_fit(true, cx));
+    }))
+    .unwrap();
+    let coarse = |cx: &gpui_kit::App| {
+        let v = view.read(cx);
+        let (camera, size) = v.sketch_view(cx);
+        v.built.as_ref().unwrap().sketches_too_coarse(&camera, size)
+    };
+    let split = |cx: &mut TestAppContext| {
+        wait_until(cx, window, |cx| !coarse(cx) && view.read(cx).ui.split_task.is_none() && view.read(cx).ui.split_wait.is_none());
+        assert!(!cx.update(|cx| coarse(cx)), "split for the view");
+    };
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && !view.read(cx).viewport.read(cx).animating());
+    split(cx);
+    let event = |cx: &mut TestAppContext, ev: ViewportEvent| {
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+            let vp = v.viewport.clone();
+            v.on_viewport_event(&vp, &ev, w, cx);
+        }))
+        .unwrap();
+    };
+    let (o, dx, dy) = cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().screen_map.unwrap());
+    let at = cx.update(|cx| view.read(cx).sketch_data(cx).unwrap().sketch.point(end).unwrap());
+    let from = (glam::DMat2::from_cols(dx, dy).inverse() * (at - o)).round();
+    let none = Modifiers::default();
+    let dragging = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().geometry_dragging());
+    event(cx, ViewportEvent::PointerMove { position: from, modifiers: none });
+    event(cx, ViewportEvent::ToolDown { position: from, modifiers: none, click_count: 1 });
+    event(cx, ViewportEvent::ToolDrag { position: from + DVec2::new(10.0, -15.0) });
+    assert!(dragging(cx) && cx.update(|cx| coarse(cx)), "a step: as displayed");
+    split(cx);
+    assert!(dragging(cx), "never let go");
+    event(cx, ViewportEvent::ToolDrag { position: from + DVec2::new(20.0, -25.0) });
+    event(cx, ViewportEvent::ToolUp { position: from + DVec2::new(20.0, -25.0), modifiers: none });
+    assert!(!dragging(cx));
+    split(cx);
+}
+
 /// A sketch on Top laid out as live's speed-1125 grid (qa/speed-1125 raw/ts1.b.js): `rects` rectangles 10 x 6 mm at a
 /// 15 mm pitch in `cols` columns, each with its 10 mm width; S50 adds a circle and a line. Open for edit, zoomed to
 /// live's 0.188 mm/px about the first rectangle; its lower left corner and width dimension.
