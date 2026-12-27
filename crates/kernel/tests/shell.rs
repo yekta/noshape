@@ -1238,6 +1238,27 @@ fn an_imported_slots_wall_goes_on_past_its_ends() {
     }
 }
 
+/// SHELL-POINTED-CONE: a cone up to its tip, opened at its base, has its offset's own tip inside (live hollows it up to
+/// its fill, 17.8885 mm for Ø40 x 40): the volumes are the difference of the two cones.
+#[test]
+fn a_pointed_cone_opened_at_its_base_is_hollowed_up_to_its_fill() {
+    let _ = set_working_scale(1000.0);
+    let cone = make_cone(&Plane::from_normal(DVec3::ZERO, DVec3::Z), 0.02, 0.0, 0.04, std::f64::consts::TAU).unwrap();
+    let base = faces_where(&cone, |c| c.z.abs() < 1e-9);
+    let slant = (0.02f64 / 0.04).atan();
+    let volume = |h: f64| std::f64::consts::PI / 3.0 * (h * slant.tan()).powi(2) * h * 1e9;
+    for (t, side) in [(1e-3, ShellSide::Inside), (17.5e-3, ShellSide::Inside), (17.878e-3, ShellSide::Inside), (2e-3, ShellSide::Outside)] {
+        let r = shell_solid(&cone, &base, t, side, ShellMethod::Auto).unwrap().shape;
+        let want = match side {
+            ShellSide::Outside => volume(0.04 + t / slant.sin()) - volume(0.04),
+            _ => volume(0.04) - volume(0.04 - t / slant.sin()),
+        };
+        assert_eq!((last_shell_path(), r.count(ShapeType::Face), r.is_valid()), ("quadrics", 3, true), "{t}");
+        assert!((vol(&r) * 1e9 - want).abs() < 1e-3, "{t}: {} not {want} mm³", vol(&r) * 1e9);
+    }
+    assert!(shell_solid(&cone, &base, 18e-3, ShellSide::Inside, ShellMethod::Auto).is_err());
+}
+
 /// Fuzz shell f815832c (live 12-10, shell-gate-1210): a block's R6 hole, removed, runs out through a 45° slope and the
 /// floor below it, shelled 0.5 mm inward. The slope's wall reaches the hole's own cylinder: live's 16 faces, the hole's
 /// band one face of 25.282 mm² (its exact area; it was 7 faces, the slope's slab leaning off the hole, 0.64 mm³ short),

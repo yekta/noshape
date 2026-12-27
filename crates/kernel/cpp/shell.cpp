@@ -7281,14 +7281,17 @@ bool by_quadrics_with(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
         degen[(size_t)i] = 1;
         continue;
       }
-      if (fl.Extent() != 1 || !kept[(size_t)a] || sf[(size_t)a].kind != GeomAbs_Sphere)
+      // (A pointed cone's tip too, met by no other face: on its offset's own tip.)
+      const bool tip = fl.Extent() == 1 && kept[(size_t)a] && !collapse[(size_t)a] && sf[(size_t)a].kind == GeomAbs_Cone
+                    && vf.FindFromKey(TopExp::FirstVertex(e)).Extent() == 1;
+      if (fl.Extent() != 1 || !kept[(size_t)a] || (sf[(size_t)a].kind != GeomAbs_Sphere && !tip))
       {
         if (dbg)
         {
           const gp_Pnt q = BRep_Tool::Pnt(TopExp::FirstVertex(e));
           std::fprintf(stderr, "quadrics: degenerate edge on %d face(s), face %d kind %d kept %d at %.3f %.3f %.3f\n", fl.Extent(), a, (int)sf[(size_t)a].kind, (int)kept[(size_t)a], q.X() * 1e3, q.Y() * 1e3, q.Z() * 1e3);
         }
-        return no("a degenerate edge not a kept sphere's pole");
+        return no("a degenerate edge neither a kept sphere's pole nor a cone's tip");
       }
       efi[(size_t)i]   = {a, a};
       degen[(size_t)i] = 1;
@@ -8435,6 +8438,11 @@ bool by_quadrics_with(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
       if (!quad::solve3(s3, x, size) && !(x = V.XYZ() - n_at(fs[0]) * (kept[(size_t)fs[0]] ? t : 0.0) - n_at(fs[1]) * (kept[(size_t)fs[1]] ? t : 0.0), quad::solve3_damped(s3, x, size)))
         return no("a vertex within an edge run: its offset not found");
       run_corners.push_back(i);
+    }
+    else if (fs.size() == 1 && sf[(size_t)fs[0]].kind == GeomAbs_Cone && std::any_of(es.begin(), es.end(), [&](int e) { return degen[(size_t)e] != 0; }))
+    {
+      const quad::Surf& c = sf[(size_t)fs[0]];
+      x                   = c.ax.Location().XYZ() - c.ax.Direction().XYZ() * (c.r / std::tan(c.ang));
     }
     else
     {
@@ -9707,7 +9715,11 @@ bool by_quadrics_with(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
             const occ::handle<Geom2d_Curve> pc = BRep_Tool::CurveOnSurface(TopoDS::Edge(edges(k).Oriented(TopAbs_FORWARD)), ff, c0, c1);
             if (pc.IsNull())
               return no("a pole without its curve");
-            bld.UpdateEdge(ex[(size_t)k], occ::down_cast<Geom2d_Curve>(pc->Copy()), of, 1e3 * tol);
+            const occ::handle<Geom2d_Curve> pn = occ::down_cast<Geom2d_Curve>(pc->Copy());
+            // (A cone's tip: at the offset's own height there.)
+            if (sf[(size_t)i].kind == GeomAbs_Cone)
+              pn->Translate(gp_Vec2d(0, -sf[(size_t)i].r / std::sin(sf[(size_t)i].ang) - pc->Value(c0).Y()));
+            bld.UpdateEdge(ex[(size_t)k], pn, of, 1e3 * tol);
             bld.Range(ex[(size_t)k], of, c0, c1);
             continue;
           }
