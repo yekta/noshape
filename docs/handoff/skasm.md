@@ -1,6 +1,6 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-27 00:33 UTC. Read docs/DECISIONS.md first; history (all states until 12-26 16:44) is in docs/handoff/archive/skasm.md.
+Updated 2026-12-27 00:35 UTC. Read docs/DECISIONS.md first; history (all states until 12-26 16:44) is in docs/handoff/archive/skasm.md.
 
 ## Now
 
@@ -26,6 +26,15 @@ Updated 2026-12-27 00:33 UTC. Read docs/DECISIONS.md first; history (all states 
   4. Chamfers saved before V2211 (live2 00:11, 39 cells, drawn both ways): `left_face` in detail.rs, `asVersion` kept on the Chamfer; test
      `a_chamfer_made_before_v2211_measures_distance_1_left_of_its_edge` (not run yet). Only for edges of an extrude that isn't a cut, on lines, circles and arcs; the others keep the older face. Core knows I
      write it; the kernel needs nothing.
+     **Taken over from core with it (core's message, 12-27), all of `distance_one_faces` is mine now:**
+     - Written, not on main: commit 6134e8ada2 on origin/parked/core-swallow (take only this one; the rest is Move face work and conflicts with main): a face merged from two extrudes counts as the older
+       one's. `Bodies::merged_into` in context.rs, a changed sort key in `distance_one_faces`, test `distance_one_on_faces_merged_of_two_extrudes` in features_c.rs.
+     - Not written: the first PICKED edge decides the side for its whole connected chain, each separate chain for itself. The pick order is lost in `resolve_edges` (eval.rs, sorts) and in
+       `distance_one_faces` (starts its chains by face order). Live2 hm1226-chmerge-c, two equal takes (relay live2-c153-0750.md lines 4373 and 4427), 40 x 30 block, 3 and 1 mm, the top face: 1064 mm2 with
+       the back edge picked first, 816 with the x 0 edge first, 1092 with three edges and no x 0. T2 test `chamfer_distance_one_face_matches_onshape` covers the same function.
+     - Open: which version live2's drawings were saved in, and so how picked-first fits with the rule before V2211 (`left` sorts known edges first now).
+     - The case: INFENTO-PEDAL-FILLET, the pedal's Chamfer 3 (1dc32b, V1472): 24 faces, 66 edges, 87,057.04 mm3 in live; ours 25, 72, 87,303.83. **Tell core when the rule is on main**, the fillet after
+       it is core's and waits for it.
   5. The translator takes the side of a spline that a packed region names (1dc32b's Extrude 10 took the middle region for the outer one); test `a_packed_region_named_by_a_spline_and_its_side` (not run yet).
 - **Unit skasm-pwx (vibe2, pwx.txt):** sketch, scene and parity:: green; sweep and uifew each red by the one test above. The whole UI crate runs (961 passed, none failed at 00:28), then the whole model
   crate and clippy with today's changes in (copied there while the UI ran); PWXDONE. Then run on it: the rim test (UI, `the_dimension_tool_reaches`) and parity:: once more.
