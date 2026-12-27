@@ -1,13 +1,18 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-27 14:54 UTC. Read docs/DECISIONS.md first; history (all states until 12-26 16:44) is in docs/handoff/archive/skasm.md.
+Updated 2026-12-27 15:26 UTC. Read docs/DECISIONS.md first; history (all states until 12-26 16:44) is in docs/handoff/archive/skasm.md.
 
-## Newest (12-27 15:10, wins over what stands below)
-- **SPLIT-PIECE-NAME-COLOUR:** agent/skasm-look is rebased on main and amended. Spark 15:04: both checks by code passed, the test then stopped at its own `assert_ok` (it counted the switched-off cut as failed): fixed in the test, the file sent to spark before SLOW compiled. PIECES' red line in look8.txt is that old one; judge SLOW, FULL and CLIPPY, and PIECES9 in clip9.txt. Then land.sh from skasm-next (NOT skasm-perp: it would swallow e2389980), but only after clip9.txt says "SWITCHED back".
-- **Unit skasm-clip9** replaces skasm-em3: after look8 it checks out look + pcb merged (detached, in skasm-next), runs clippy on both and the piece test (clip9.txt, CLIP9, PIECES9, CLIP9END), then em3.sh, back to agent/skasm-look, then judl.sh. hm1227-sk-dimtile t1, t2 are in jud.lst now.
-- **SKETCH-MIDDLE-BACK-EDGE, measured:** the view is orthographic, so front and back edge lie on one line and their middles at one place. At pixel 1075 ours takes the edge at z = 5, at 1074 and 1073 the front one, as live at all three. Not the middle's reach (8.25 of 9 px there) and not the click's own search (`model_edge_at` can only give the front edge or nothing): the edge comes from the GPU pick. Read in em3's trace the PICK line at that pixel: which ids are in the window, and whether `front` misses the front edge.
-- **SKETCH-DROP-LEVEL-NEEDS-REST:** hm1226-ptvert3 t1 and t2 agree (in /root/live2-scratch/l24/rt/out, lands soon; /root/tmp/skasm/pv3.py prints them): let go right after the last move no Vertical, from 100 ms on Vertical with the Origin, a lone Point too. `point_drop_target` (sketch_mode.rs ~8586) leaves the Origin out for a lone Point; the takes behind that (hm1226-ptvert) let go at once. First lay hm1225-slowplane s307 beside it (there the Point stays a pixel beside x = 0). Time through `input_now()`.
-- **A Point on a circle's top (hm1226-rimdrop t1, t2, on main):** way over the centre first and up to 4 px beside the plumb: COINCIDENT and VERTICAL, exactly above; 6 px COINCIDENT only; way clear of the centre: COINCIDENT only. Not compared with ours yet.
+## Newest (12-27 15:26, wins over what stands below)
+- **Drop rules, written (2 commits, agent/skasm-droprest 4b3bd851ca on main; the same on the midpoint box: agent/skasm-mid3 554e58c36a):** a point dropped level or plumb is tied only after 50 ms of rest (`DropRest`; live2 hm1226-ptvert3: 0 ms no,
+  100 ms yes; 20, 40, 60 ms asked in the relay), a Point on its own too; a point dropped on a circle's rim up to 5 px beside the plumb of the centre it was dragged over stands straight above it, Coincident and Vertical (`Drop::OnRim`; hm1226-rimdrop). Not compiled yet.
+  They are in the waiting ymini ticket now (tree swapped 15:25, 3,713 takes with ptvert3 and rimdrop): mid2/mid2.txt, MID2END, compare with mid2/cmp2.py; the drag takes judge the drop rules, the click takes the midpoint box. Still to do: UI crate tests, clippy.
+  Not fitted: rimdrop s111 (9 px beside the plumb, 1 px off the rim: live gives nothing).
+- **SPLIT-PIECE-NAME-COLOUR:** look8's OPS has waited for spark's build slot since 15:04 (design's app build, core's test before it). The corrected piece test runs again in SLOW ("custom") and in clip9 (PIECES9). Green: land.sh from **skasm-next**, on agent/skasm-look.
+- **Unit skasm-clip9** after look8: clippy on look + pcb merged (detached in skasm-next), the piece test, then em3.sh (traced app), back to agent/skasm-look ("SWITCHED back"), then judl.sh. The traced app also plays em2-rev (em2-mini with the pixels in reverse order).
+- **SKETCH-MIDDLE-BACK-EDGE:** the view is orthographic, front and back edge lie on one line. At pixel 1075 ours takes the edge at z = 5, at 1074 and 1073 the front one, as live at all three. But 1075 was also the FIRST place visited: em2-rev tells pixel from order.
+  If it is the order: `midpoint_armed` in `update_hover` (behaviors.rs ~5121). If the pixel: `PickRules::front` (viewport.rs), which reads right.
+- **eon3 (ymini2), running since 15:23:** FLANGE failed by its own helper (a deliberately suppressed cut counted as failed, as in the piece test): fixed, the file sent to ymini2 before SLOW compiles, SLOW runs it again. The branch is rebased with the fix: agent/skasm-stack-c3 **603033e954**: land that one.
+- ev1213-sketch-arc-ends-on-circle-rim (recorded again, old one stands): the arc's start slides along the rim when the arc is placed; no rule seen, not fitted.
 
 ## Now
 - **vibe2: no builds or tests before 16:30 UTC** (the lead; qa's release takes). land.sh may queue (it skips its clippy while the hold lasts), checks start at 16:31.
@@ -23,9 +28,7 @@ Updated 2026-12-27 14:54 UTC. Read docs/DECISIONS.md first; history (all states 
   volume wherever no wall is lofted (1 mm, square reliefs). rr4/volcheck.py, rr4/facecmp.py. The test compares with that volume at the same 0.01 mm³.
 - **5. agent/skasm-stack-d 70706c1d40** = skasm-look + skasm-split2 + skasm-ids rebased (4 commits; the wireOp one is on main already): needs PIECES' slow set (look8.tmp.sh) on spark after look8, then land. Delete skasm-split2, skasm-ids, skasm-tmp after.
 - **TESTS-LEAVE-FOLDERS landed** (fd2d2b8342).
-- **Unit skasm-em3** waits for look8, then builds the traced app on spark (em3/chain.sh, em3/em3.txt, EM3BUILT) and starts jud (jud/jud.txt, JUDEND) with em2-mini traced: see SKETCH-MIDDLE-BACK-EDGE.
 - **skasm-mid2** (midpoint box) waits for its turn on ymini (mid2/mid2.txt, MID2END; compare with mid2/cmp2.py). Never list ~/tmp/skasm/ck on vibe2 (hundreds of files).
-- **skasm-em3 and skasm-jud** (spark, after 15:00): start again with em3/em3.sh and jud/jud.sh (the deletes are written out now).
 - **Missing dimension (12-26 20:57), solved by live2 (hm1227-sk-dimtile t1 = t2):** a second click on a constraint tile, or 5 px beside its edge, places no dimension; 16 px beside it does. Main has that rule since b11
   (sketch.rs ~8116, DIMENSION-ON-TILE-MARGIN), so nothing to code yet: play both takes once they're on main, then see why the old take differed (its red tile, over-defined sketch, 2 to 3 px from the click).
 - **SKETCH-MIDDLE-BACK-EDGE (P1): the cause written here at 12:10 was WRONG.** The view there is from below (N pressed twice, direction +z), so id 8 (z 0, CapStart) IS the front edge and the Mac
