@@ -1015,16 +1015,7 @@ fn mass_properties(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
             picks.push((o.path.clone(), r));
         }
         let f = noshape_model::assembly::analysis::face_section_properties(&result, &picks, frame.as_ref()).ok_or_else(|| OpError::param("faces", "Face selections are not coplanar"))?;
-        let k4 = k * k * k * k;
-        return Ok(json!({
-            "units": crate::ops::query::units_json(&units),
-            "surface_area": r6(f.area * k * k),
-            "perimeter": r6(f.perimeter * k),
-            "centroid": pt(f.centroid, k),
-            "area_moments": { "Lxx": r6(f.moments[0][0] * k4), "Lxy": r6(f.moments[0][1] * k4), "Lyy": r6(f.moments[1][1] * k4) },
-            "Lzz": r6(f.polar * k4),
-        })
-        .into());
+        return Ok(crate::ops::query::face_section_json(&f, &units).into());
     }
     let densities = noshape_model::assembly::analysis::part_densities(od.doc(), &asm, &result);
     let density = |o: &noshape_model::assembly::eval::PartOccurrence| densities.get(&(o.path.clone(), o.body.clone())).copied().flatten();

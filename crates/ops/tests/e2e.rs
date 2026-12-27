@@ -12542,6 +12542,13 @@ fn assembly_measure_and_mass_properties() {
     assert!(near(got(&f), [800.0, 120.0, 320000.0 / 3.0, 160000.0, 1280000.0 / 3.0, 1600000.0 / 3.0]), "about the Origin: {f}");
     let e = try_call(&mut ctx, "assembly_mass_properties", json!({ "tab": "Assembly 1", "faces": [top1, { "instance": "Part 1 <2>", "entity": bottom }] })).unwrap_err();
     assert_eq!(e.param.as_deref(), Some("faces"), "{e:?}");
+    // The same tab in the Part Studio.
+    let f = call(&mut ctx, "query_mass_properties", json!({ "faces": [top] }));
+    assert!(near(got(&f), [800.0, 120.0, 80000.0 / 3.0, 0.0, 320000.0 / 3.0, 400000.0 / 3.0]), "in the Part Studio: {f}");
+    let e = try_call(&mut ctx, "query_mass_properties", json!({ "faces": [top, bottom] })).unwrap_err();
+    assert_eq!((e.param.as_deref(), e.message.contains("not coplanar")), (Some("faces"), true), "{e:?}");
+    let e = try_call(&mut ctx, "query_mass_properties", json!({ "faces": [top], "parts": ["Part 1"] })).unwrap_err();
+    assert_eq!(e.param.as_deref(), Some("parts"), "{e:?}");
     call(&mut ctx, "assembly_properties", json!({ "tab": "Assembly 1", "mass_override": 7.5 }));
     let mp = call(&mut ctx, "assembly_mass_properties", json!({ "tab": "Assembly 1" }));
     assert!((num(&mp["mass_kg"]) - 7.5).abs() < 1e-9 && mp["mass_overridden"] == true, "{mp}");

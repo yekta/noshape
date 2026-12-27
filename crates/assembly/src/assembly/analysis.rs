@@ -1064,22 +1064,26 @@ pub struct FaceSection {
 /// a face isn't planar or the faces aren't coplanar (live: blank values, a
 /// red title, "Face selections are not coplanar").
 pub fn face_section_properties(result: &AssemblyResult, faces: &[(InstancePath, Reference)], reference: Option<&super::solver::Frame>) -> Option<FaceSection> {
-    if faces.is_empty() {
-        return None;
-    }
-    // Per face its exact area, centroid and central inertia (unit density) in world terms: (area, centroid, tensor).
-    let mut parts: Vec<(f64, DVec3, glam::DMat3)> = Vec::new();
-    let mut perimeter = 0.0;
-    let mut plane: Option<(DVec3, DVec3, DVec3)> = None;
-    for (path, reference) in faces {
+    let shapes = faces.iter().map(|(path, reference)| {
         let Reference::Face(name) = reference else { return None };
         let o = result.occurrences.iter().find(|o| &o.path == path && o.face_refs.contains(reference))?;
         let body = o.context.body(&o.body)?;
         let &kfi = body.find_faces(name).first()?;
-        let face = body.shape.sub_shape(k::ShapeType::Face, kfi).ok()?;
+        Some((body.shape.sub_shape(k::ShapeType::Face, kfi).ok()?, o.transform))
+    });
+    planar_section(&shapes.collect::<Option<Vec<_>>>()?, reference)
+}
+
+/// [`face_section_properties`] of face shapes, each where its transform puts it.
+pub fn planar_section(faces: &[(k::Shape, glam::DMat4)], reference: Option<&super::solver::Frame>) -> Option<FaceSection> {
+    // Per face its exact area, centroid and central inertia (unit density) in world terms: (area, centroid, tensor).
+    let mut parts: Vec<(f64, DVec3, glam::DMat3)> = Vec::new();
+    let mut perimeter = 0.0;
+    let mut plane: Option<(DVec3, DVec3, DVec3)> = None;
+    for (face, transform) in faces {
         let k::Surface::Plane(pl) = face.face_surface().ok()? else { return None };
-        let rot = |v: DVec3| o.transform.transform_vector3(v).normalize_or_zero();
-        let (origin, normal, x) = (o.transform.transform_point3(pl.origin), rot(pl.normal), rot(pl.x_dir));
+        let rot = |v: DVec3| transform.transform_vector3(v).normalize_or_zero();
+        let (origin, normal, x) = (transform.transform_point3(pl.origin), rot(pl.normal), rot(pl.x_dir));
         match plane {
             None => plane = Some((origin, normal, x)),
             Some((o0, n0, _)) => {
@@ -1090,9 +1094,9 @@ pub fn face_section_properties(result: &AssemblyResult, faces: &[(InstancePath, 
         }
         perimeter += face.edges().iter().map(|e| e.length().unwrap_or(0.0)).sum::<f64>();
         // (Exact for a plane, as live's: the display mesh's f32 points were 0.012 mm⁴ off.)
-        let p = k::surface_properties(&face).ok()?;
-        let r = glam::DMat3::from_mat4(o.transform);
-        parts.push((p.mass, o.transform.transform_point3(p.center), r * p.inertia * r.transpose()));
+        let p = k::surface_properties(face).ok()?;
+        let r = glam::DMat3::from_mat4(*transform);
+        parts.push((p.mass, transform.transform_point3(p.center), r * p.inertia * r.transpose()));
     }
     let (_, normal, x) = plane?;
     let y = normal.cross(x).normalize_or_zero();

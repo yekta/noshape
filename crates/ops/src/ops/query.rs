@@ -76,7 +76,7 @@ pub fn ops() -> Vec<Op> {
             verb: "mass_properties",
             summary: "Mass properties: volume, surface area, mass, center of mass, inertia",
             description: "Of the given parts, or all parts. Mass, center of mass and inertia need a material (or density) on every part, as in Onshape; mass overrides apply. Inertia (kg·length²) is about the center of mass, or about mate connector `reference`'s axes.",
-            fields: vec![doc_field(), tab_field(), opt("parts", strings(), "Part ids (`body:…`) or names; default all."), opt("reference", s(), "Mate connector id (`mc:…`) for the inertia axes."), opt("configuration", json!({ "type": "object" }), "In this configuration: {input: option or value} by id or name (config_list); the other inputs as shown."), opt("variance", json!({ "type": "boolean" }), "Show calculation variance: `variance` holds each value's ± bound (none for an overridden value).")],
+            fields: vec![doc_field(), tab_field(), opt("parts", strings(), "Part ids (`body:…`) or names; default all."), opt("faces", strings(), "The Face tab instead: planar faces in one plane (`face:…` ids): `surface_area`, `perimeter`, `centroid`, the area moments about it (Lxx, Lxy, Lyy) and `Lzz`."), opt("reference", s(), "Mate connector id (`mc:…`) for the inertia axes."), opt("configuration", json!({ "type": "object" }), "In this configuration: {input: option or value} by id or name (config_list); the other inputs as shown."), opt("variance", json!({ "type": "boolean" }), "Show calculation variance: `variance` holds each value's ± bound (none for an overridden value).")],
             mutates: false,
             destructive: false,
             run: mass,
@@ -807,6 +807,26 @@ pub(crate) fn measurement_json(label: String, m: noshape_model::regen::measure::
     json!({ "label": label, "value": v })
 }
 
+/// The Face tab's values (Mass and section properties) in the document's units.
+pub(crate) fn face_section_json(f: &noshape_model::assembly::analysis::FaceSection, units: &noshape_units::UnitPrefs) -> Value {
+    let k = len_scale(units);
+    let k4 = k * k * k * k;
+    json!({
+        "units": units_json(units),
+        "surface_area": r6(f.area * k * k),
+        "perimeter": r6(f.perimeter * k),
+        "centroid": pt(f.centroid, k),
+        "area_moments": { "Lxx": r6(f.moments[0][0] * k4), "Lxy": r6(f.moments[0][1] * k4), "Lyy": r6(f.moments[1][1] * k4) },
+        "Lzz": r6(f.polar * k4),
+    })
+}
+
+/// The face `id` names, where it is.
+fn face_shape(r: &noshape_model::regen::RegenResult, id: &Value) -> Option<(noshape_kernel::Shape, glam::DMat4)> {
+    let Some(Reference::Face(name)) = refs::parse_str(id.as_str()?) else { return None };
+    r.context.bodies.iter().find_map(|b| Some((b.shape.sub_shape(noshape_kernel::ShapeType::Face, *b.find_faces(&name).first()?).ok()?, glam::DMat4::IDENTITY)))
+}
+
 fn mass(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     let (od, tab) = studio_target(ctx, a)?;
     let units = od.doc().settings.units;
@@ -817,6 +837,14 @@ fn mass(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
         Some(list) => list.iter().enumerate().map(|(i, v)| v.as_str().ok_or_else(|| OpError::param(&format!("parts[{i}]"), "part id or name")).and_then(|s| find_part(&r, s).map(|b| b.id.clone()).map_err(|e| e.with_param(format!("parts[{i}]"))))).collect::<Result<_, _>>()?,
         None => Vec::new(),
     };
+    if let Some(list) = a.opt_array("faces")? {
+        if let Some(other) = ["parts", "reference", "variance"].into_iter().find(|p| a.get(p).is_some_and(|v| !v.is_null())) {
+            return Err(OpError::param(other, "give `faces` alone"));
+        }
+        let faces = list.iter().enumerate().map(|(i, v)| face_shape(&r, v).ok_or_else(|| OpError::param(&format!("faces[{i}]"), "a face id of this Part Studio (query_entities)"))).collect::<Result<Vec<_>, _>>()?;
+        let f = noshape_model::assembly::analysis::planar_section(&faces, None).ok_or_else(|| OpError::param("faces", "Face selections are not coplanar"))?;
+        return Ok(face_section_json(&f, &units).into());
+    }
     let reference = match a.opt_str("reference")? {
         Some(id) => {
             let rf = refs::parse_str(id).ok_or_else(|| OpError::param("reference", "not a reference id"))?;
