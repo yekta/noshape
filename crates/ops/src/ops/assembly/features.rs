@@ -449,7 +449,8 @@ pub(super) fn external_source(a: &Args, document: &str) -> Result<(InstanceSourc
     Ok((InstanceSource::External { key, body, config }, label, t.name.clone()))
 }
 
-/// View released items: the released part or assembly with this part number (and revision), at its release's version.
+/// View released items: the released part or assembly with this part number (and revision), at its release's version and in
+/// the configuration it was released in.
 fn released_source(a: &Args, document: &str, part_number: &str) -> Result<(InstanceSource, String, String), OpError> {
     for k in ["source", "part", "configuration"] {
         if a.get(k).is_some() {
@@ -471,7 +472,7 @@ fn released_source(a: &Args, document: &str, part_number: &str) -> Result<(Insta
         OpError::param("part_number", &format!("released items: {}", items.iter().map(|r| format!("{} {} ({})", r.part_number, r.name, r.revision)).collect::<Vec<_>>().join(", ")))
     })?;
     let key = crate::derived::ExternalRef { path, microversion: r.microversion, tab: r.tab.to_string() }.key();
-    Ok((InstanceSource::External { key, body: r.part.clone(), config: Default::default() }, r.name.clone(), r.name.clone()))
+    Ok((InstanceSource::External { key, body: r.part.clone(), config: r.config.clone() }, r.name.clone(), r.name.clone()))
 }
 
 fn rename(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {

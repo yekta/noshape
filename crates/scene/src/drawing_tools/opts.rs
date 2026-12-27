@@ -34,12 +34,14 @@ pub struct InsertOpts {
     /// Another document's Part Studio / assembly (Other documents): the
     /// view is pinned to that document's version (its reference key).
     pub pinned: Option<PinnedVersion>,
+    /// The source's configuration (a released item's).
+    pub config: noshape_model::configuration::ConfigValues,
 }
 
 /// The Insert view panel's starting values (as the app's `InsertViewState`).
 impl Default for InsertOpts {
     fn default() -> Self {
-        Self { scale: None, simplification: Simplification::Auto, flat: false, sketch_appearances: false, model_annotations: true, asm_position: AsmPosition::Default, display_state: None, named: None, sketch: None, pinned: None }
+        Self { scale: None, simplification: Simplification::Auto, flat: false, sketch_appearances: false, model_annotations: true, asm_position: AsmPosition::Default, display_state: None, named: None, sketch: None, pinned: None, config: Default::default() }
     }
 }
 
@@ -133,7 +135,7 @@ impl SheetPick<'_> {
         }
         match self.tool {
             Tool::InsertView { source, orientation, part } => {
-                let mut v = mk(ViewKind::Base { source: *source, config: Default::default(), orientation: *orientation, part: part.clone() }, c, None);
+                let mut v = mk(ViewKind::Base { source: *source, config: o.insert.config.clone(), orientation: *orientation, part: part.clone() }, c, None);
                 // Insert view panel › View scale (None: the sheet scale), View simplification.
                 v.scale = o.insert.scale;
                 v.simplification = Some(o.insert.simplification);
