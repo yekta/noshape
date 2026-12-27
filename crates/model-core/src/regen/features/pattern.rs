@@ -649,7 +649,7 @@ fn run_pattern_paths(ev: &mut EvalCtx, instances: Vec<Instance>) -> FResult<()> 
             // Onshape's PATTERN_FACE_FAILED / MIRROR_FACE_FAILED: the reason isn't shown.
             let failed = if verb(ev) == "mirror" { "Failed to create face mirror, check input." } else { "Failed to create pattern, check input." };
             for (id, fs) in groups {
-                let Err(e) = pattern_faces(ev, &id, &fs, &instances, true) else {
+                let Err(e) = pattern_faces(ev, &id, &fs, &instances, true, None) else {
                     if copies_touch(ev, &id)? {
                         trace(ev, "face pattern: copies touch the part where no edge joins them");
                         return err(failed);
@@ -899,6 +899,7 @@ struct FaceTool {
     shape: Shape,
     names: Vec<Name>,
     add: bool,
+    caps: usize,
 }
 
 fn faces_tool(ev: &EvalCtx, body: &Body, faces: &[usize], face_pattern: bool) -> FResult<FaceTool> {
@@ -1015,13 +1016,13 @@ fn faces_tool(ev: &EvalCtx, body: &Body, faces: &[usize], face_pattern: bool) ->
         k::PointClass::Outside => true,
         _ => return err("Failed to create pattern, check input."),
     };
-    Ok(FaceTool { shape: solid, names, add })
+    Ok(FaceTool { shape: solid, names, add, caps: caps.len() })
 }
 
 /// `strict` (Face pattern / mirror): an instance off the part fails (live
 /// L42/L43); a Feature pattern leaves such instances out. (FeatureScript's
-/// opPattern of a solid's faces too.)
-pub fn pattern_faces(ev: &mut EvalCtx, body_id: &BodyId, faces: &[usize], instances: &[Instance], strict: bool) -> FResult<()> {
+/// opPattern of a solid's faces too.) `adds`: whether the features that made the faces add (or remove), where known.
+pub fn pattern_faces(ev: &mut EvalCtx, body_id: &BodyId, faces: &[usize], instances: &[Instance], strict: bool, adds: Option<bool>) -> FResult<()> {
     let Some(bi) = index_of_body(ev, body_id) else { return Ok(()) };
     let body = ev.ctx.bodies[bi].clone();
     let t0 = std::time::Instant::now();
@@ -1035,6 +1036,12 @@ pub fn pattern_faces(ev: &mut EvalCtx, body_id: &BodyId, faces: &[usize], instan
         return Ok(());
     }
     let tool = faces_tool(ev, &body, faces, strict)?;
+    // A groove all round a part (or a rib all round a bore): its two loops' caps close the slice inside the faces, not
+    // what the features took (or added), and its copies would change nothing.
+    if tool.caps > 1 && adds.is_some_and(|a| a != tool.add) {
+        trace(ev, "face tool: on the far side of the faces");
+        return err("Failed to create pattern, check input.");
+    }
     let t_tool = t0.elapsed();
     let mut tools: Vec<NamedShape> = Vec::new();
     for inst in instances {
@@ -1413,6 +1420,12 @@ fn geometric_feature_pattern(ev: &mut EvalCtx, feats: &[FeatureId], instances: &
             ev.error_shapes = failed_instances(&tools, &body, fs, instances);
             return crate::regen::eval::err_at(&["fullFeaturePattern"], SWITCH_TO_PER_INSTANCE);
         }
+        // Whether the features only add, or only remove.
+        let ops: BTreeSet<&str> = group.iter().filter_map(|g| match ev.features.iter().find(|x| x.id == *g)?.params.get("operationType") {
+            Some(crate::params::ParamValue::Enum(o)) => Some(o.as_str()),
+            _ => None,
+        }).collect();
+        let adds = [("ADD", true), ("REMOVE", false)].into_iter().find(|(o, _)| ops.len() == 1 && ops.contains(o)).map(|x| x.1);
         for (id, fs) in groups {
             found = true;
             // Live "psb flush wall" W1: a wall flush with the part (the
@@ -1441,7 +1454,7 @@ fn geometric_feature_pattern(ev: &mut EvalCtx, feats: &[FeatureId], instances: &
                 ev.error_shapes = failed_instances(&tools, &body, &fs, instances);
                 return crate::regen::eval::err_at(&["fullFeaturePattern"], SWITCH_TO_PER_INSTANCE);
             }
-            pattern_faces(ev, &id, &fs, instances, false)?;
+            pattern_faces(ev, &id, &fs, instances, false, adds)?;
         }
         if !found {
             return crate::regen::eval::err_at(&["instanceFunction"], NO_GEOMETRY_FROM_FEATURES);
@@ -2053,7 +2066,19 @@ pub fn instance_references(ctx: &crate::regen::context::Context, params: &crate:
                         fn made_of(x: &TopoName, m: &TopoName) -> bool {
                             x == m || matches!(x, TopoName::Face { role: Role::Generated(inner), .. } if made_of(inner, m))
                         }
-                        let Some(x) = ctx.bodies.iter().find_map(|b| of(b).iter().find(|x| made_of(x, &m))) else { continue };
+                        // (Else the one edge where a face the instance made meets the same face of the part, which each
+                        // instance splits anew: a rib's foot.)
+                        let foot = || {
+                            let (TopoName::Edge { faces: m, .. }, TopoName::Edge { faces: n, .. }) = (&*m, n) else { return None };
+                            let at = (0..2).find(|&i| m[i].root() != n[i].root())?;
+                            let meets = |x: &TopoName| {
+                                matches!(x, TopoName::Edge { faces: x, .. }
+                                    if (0..2).any(|i| made_of(&x[i], &m[at]) && x[1 - i].root() == m[1 - at].root()))
+                            };
+                            let mut found = ctx.bodies.iter().flat_map(|b| of(b)).filter(|x| meets(x));
+                            found.next().filter(|_| found.next().is_none())
+                        };
+                        let Some(x) = ctx.bodies.iter().find_map(|b| of(b).iter().find(|x| made_of(x, &m))).or_else(foot) else { continue };
                         *r = match r {
                             Reference::Face(_) => Reference::Face((**x).clone()),
                             Reference::Edge(_) => Reference::Edge((**x).clone()),
@@ -2242,15 +2267,19 @@ fn reapply_features(ev: &mut EvalCtx, feats: &[FeatureId], instances: &[Instance
 fn references_only_of(params: &crate::params::ParamValues, feature: FeatureId) -> bool {
     let rn = Renamer { tmp: feature, seed: feature, pattern: feature, code: 0 };
     let mut any = false;
+    // (Not a face the feature only split: a rib's foot edge lies on the part's side too.)
+    fn made(rn: &Renamer, n: &TopoName) -> bool {
+        rn.contains(n.root())
+    }
     fn walk(p: &crate::params::ParamValues, rn: &Renamer, any: &mut bool) -> bool {
         p.0.values().all(|v| match v {
             crate::params::ParamValue::Query(q) => q.iter().all(|r| match r {
                 Reference::Face(n) | Reference::Edge(n) | Reference::Vertex(n) => {
                     *any = true;
                     match n {
-                        TopoName::Edge { faces, .. } => faces.iter().all(|f| rn.contains(f)),
-                        TopoName::Vertex { faces, .. } => faces.iter().all(|f| rn.contains(f)),
-                        _ => rn.contains(n),
+                        TopoName::Edge { faces, .. } => faces.iter().all(|f| made(rn, f)),
+                        TopoName::Vertex { faces, .. } => faces.iter().all(|f| made(rn, f)),
+                        _ => made(rn, n),
                     }
                 }
                 _ => true,
