@@ -5,6 +5,7 @@
 
 use std::hash::{Hash as _, Hasher as _};
 use crate::builder::PickKind;
+use crate::handle_marks::{self, HandleMarks, Pen};
 use crate::palette as theme;
 use crate::view_look::{self, Handle};
 use glam::{DMat4, DVec3, Mat4};
@@ -1304,9 +1305,13 @@ pub fn with_highlights(built: &AsmBuilt, result: &AssemblyResult, h: &Highlights
             scene.body_outline = true;
         }
     }
+    // The new look outlines its whole image, closed at the corners, as a Part Studio's; Classic pushes its faces out.
+    let whole_image = view_look::new_look() && !(h.selected_tops.is_empty() && h.selected_occurrences.is_empty());
+    scene.body_outline |= whole_image;
+    let body = state::SELECTED | state::BODY | state::OUTLINE | if whole_image { state::BAND } else { 0 };
     for top in &h.selected_tops {
         for &id in built.picks.faces_of(*top) {
-            scene.add_flag(id, state::SELECTED | state::BODY | state::OUTLINE);
+            scene.add_flag(id, body);
         }
         for id in built.picks.edges_of(*top) {
             scene.add_flag(id, state::BODY);
@@ -1316,7 +1321,7 @@ pub fn with_highlights(built: &AsmBuilt, result: &AssemblyResult, h: &Highlights
         let Some(o) = result.occurrences.get(i) else { continue };
         for (id, t) in built.picks.at_path(&o.path).filter(|(_, t)| t.occ == i) {
             match t.reference {
-                Reference::Face(_) => scene.add_flag(id, state::SELECTED | state::BODY | state::OUTLINE),
+                Reference::Face(_) => scene.add_flag(id, body),
                 Reference::Edge(_) => scene.add_flag(id, state::BODY),
                 _ => {}
             }
@@ -1533,6 +1538,7 @@ pub fn with_highlights(built: &AsmBuilt, result: &AssemblyResult, h: &Highlights
     }
     // Pickable overlays: origin, assembly mate connectors, manipulator.
     let mut ol = LineData::default();
+    let mut marks = HandleMarks::new(view_look::new_look());
     let mut op = PointData::default();
     if let Some((size, hl)) = h.origin {
         let id = overlay_id(built, OverlayPick::Origin);
@@ -1582,17 +1588,9 @@ pub fn with_highlights(built: &AsmBuilt, result: &AssemblyResult, h: &Highlights
         // Explode mode (live 802): a 2 px #cdd0d3 core between the grey edges.
         let ((edge, core), core_w) = if h.explode_triad { (view_look::handle(Handle::Quiet, (EDGE, EXPLODE_CORE)), 2.0) } else { (view_look::handle(Handle::Idle, (EDGE, CORE)), 1.6) };
         let (edge, core) = if h.manip_dragging { ([edge[0], edge[1], edge[2], FAINT], [core[0], core[1], core[2], FAINT]) } else { (edge, core) };
-        let p3 = |p: DVec3| -> [f32; 3] { p.as_vec3().into() };
-        let stroke = |ol: &mut LineData, pts: &[DVec3], closed: bool, id: u32, hl: bool| {
-            let n = pts.len();
-            let segs = if closed { n } else { n.saturating_sub(1) };
-            let (hover_edge, hover_core) = if h.explode_triad { view_look::handle(Handle::Hovered, EXPLODE_HOVER) } else { hovered_stroke };
-            for (w, c) in [(4.0, if hl { hover_edge } else { edge }), (core_w, if hl { hover_core } else { core })] {
-                for i in 0..segs {
-                    ol.segments.push(LineSegment { a: p3(pts[i]), b: p3(pts[(i + 1) % n]), color: c, pick_id: id, width: w, style: LineSegment::ON_TOP, dash_from: 0.0 });
-                }
-            }
-        };
+        let (hover_edge, hover_core) = if h.explode_triad { view_look::handle(Handle::Hovered, EXPLODE_HOVER) } else { hovered_stroke };
+        let (rest, lit) = ([(edge, 4.0), (core, core_w)], [(hover_edge, 4.0), (hover_core, core_w)]);
+        let pen = |pick_id: u32, on: bool| Pen { styles: if on { &lit } else { &rest }, pick_id, lit: on };
         let circle = |c: DVec3, u: DVec3, v: DVec3, r: f64| (0..24).map(|i| {
             let t = i as f64 / 24.0 * std::f64::consts::TAU;
             c + (u * t.cos() + v * t.sin()) * r
@@ -1607,17 +1605,20 @@ pub fn with_highlights(built: &AsmBuilt, result: &AssemblyResult, h: &Highlights
             // (The shaft starts outside the centre ring, 9 px foreshortened: none of its core in the ring's hole, live
             // hover-matrix b4-as-face-selhover_f.)
             let (r0, base, tip) = (size * 0.11, size * 0.62, size * 0.86);
-            stroke(&mut ol, &[f.origin + axis * r0, f.origin + axis * base], false, id, hl);
+            marks.stroke(pen(id, hl), &[f.origin + axis * r0, f.origin + axis * base], false);
             let w = size * 0.07;
-            stroke(&mut ol, &[f.origin + axis * base + side * w, f.origin + axis * tip, f.origin + axis * base - side * w], true, id, hl);
+            let (l, apex, r) = (f.origin + axis * base + side * w, f.origin + axis * tip, f.origin + axis * base - side * w);
+            marks.stroke(pen(id, hl), &[l, apex, r], true);
+            marks.fill(pen(id, hl), handle_marks::head(l, apex, r));
             scene.set_state(id, 0);
             // Rotation handle at the tip: a small ring in the plane of this axis and the next (it turns about the third,
             // ManipHandle::ring_axis) and a tick across it.
             let rid = overlay_id(built, OverlayPick::Manip(ManipHandle::Ring(k)));
             let rhl = *hovered == Some(ManipHandle::Ring(k));
             let rc = f.origin + axis * (tip + size * 0.08);
-            stroke(&mut ol, &circle(rc, axis, side, size * 0.08), true, rid, rhl);
-            stroke(&mut ol, &[rc - side * (size * 0.20), rc + side * (size * 0.20)], false, rid, rhl);
+            marks.stroke(pen(rid, rhl), &circle(rc, axis, side, size * 0.08), true);
+            marks.stroke(pen(rid, rhl), &[rc - side * (size * 0.20), rc + side * (size * 0.20)], false);
+            marks.fill(pen(rid, rhl), handle_marks::disc(rc, axis, side, size * 0.08));
             scene.set_state(rid, 0);
             // Plane handle for the plane normal to axis k: a parallelogram
             // between the other two axes, with a faint pickable fill (not in
@@ -1630,18 +1631,18 @@ pub fn with_highlights(built: &AsmBuilt, result: &AssemblyResult, h: &Highlights
             let phl = *hovered == Some(ManipHandle::Plane(k));
             let (a0, a1) = (size * 0.2, size * 0.36);
             let q = |x: f64, y: f64| f.origin + u * x + v * y;
-            stroke(&mut ol, &[q(a0, a0), q(a1, a0), q(a1, a1), q(a0, a1)], true, pid, phl);
+            marks.stroke(pen(pid, phl), &[q(a0, a0), q(a1, a0), q(a1, a1), q(a0, a1)], true);
             let fill = if phl { [hovered_stroke.1[0], hovered_stroke.1[1], hovered_stroke.1[2], 40] } else if h.manip_dragging { view_look::mark([0xf7, 0xf7, 0xf8, 15], theme::view().handle.idle.middle) } else { view_look::mark([0xf7, 0xf7, 0xf8, 40], theme::view().handle.idle.middle) };
             for i in 1..6 {
                 let y = a0 + (a1 - a0) * i as f64 / 6.0;
-                ol.segments.push(LineSegment { a: p3(q(a0, y)), b: p3(q(a1, y)), color: fill, pick_id: pid, width: 4.0, style: LineSegment::ON_TOP, dash_from: 0.0 });
+                marks.wash(q(a0, y), q(a1, y), fill, 4.0, pid);
             }
             scene.set_state(pid, 0);
         }
         // Center ring (moves the triad itself).
         let cid = overlay_id(built, OverlayPick::Manip(ManipHandle::Center));
         let chl = *hovered == Some(ManipHandle::Center);
-        let o: [f32; 3] = p3(f.origin);
+        let o: [f32; 3] = f.origin.as_vec3().into();
         // Live hover-matrix-1121 as2 (qa FEEL-ASM-MANIPULATOR-RING): a hollow ring, ~18 px, the pick showing through
         // its ~12 px middle; hovered a 20 px blue stroke, #3a6ba8 rims round a #99b2da core (qa FEEL-ASM-MOVE-RING-RIMS).
         // On a selected mate connector, hovered, the 18 px ring stays one #6087bd, the connector's blue through its
@@ -1668,16 +1669,8 @@ pub fn with_highlights(built: &AsmBuilt, result: &AssemblyResult, h: &Highlights
     {
         // The explode triad's hollow stroke (grey edge, #cdd0d3 core), unpickable.
         let (edge, core) = view_look::handle(Handle::Quiet, ([0x96, 0x9d, 0xa3, 255], [0xcd, 0xd0, 0xd3, 255]));
-        let p3 = |p: DVec3| -> [f32; 3] { p.as_vec3().into() };
-        let mut stroke = |pts: &[DVec3], closed: bool| {
-            let n = pts.len();
-            let segs = if closed { n } else { n.saturating_sub(1) };
-            for (w, c) in [(4.0, edge), (2.0, core)] {
-                for i in 0..segs {
-                    ol.segments.push(LineSegment { a: p3(pts[i]), b: p3(pts[(i + 1) % n]), color: c, pick_id: 0, width: w, style: LineSegment::ON_TOP, dash_from: 0.0 });
-                }
-            }
-        };
+        let styles = [(edge, 4.0), (core, 2.0)];
+        let pen = Pen { styles: &styles, pick_id: 0, lit: false };
         let side = d.any_orthonormal_vector();
         let other = d.cross(side);
         if rotation {
@@ -1691,24 +1684,26 @@ pub fn with_highlights(built: &AsmBuilt, result: &AssemblyResult, h: &Highlights
                 let t = std::f64::consts::TAU * 0.85;
                 (o + (side * t.cos() + other * t.sin()) * r, (-side * t.sin() + other * t.cos()).normalize())
             };
-            stroke(&pts, false);
+            marks.stroke(pen, &pts, false);
             let w = size * 0.07;
             let nrm = (end - o).normalize();
-            stroke(&[end + nrm * w, end + tan * (size * 0.14), end - nrm * w], true);
+            let (l, tip, r) = (end + nrm * w, end + tan * (size * 0.14), end - nrm * w);
+            marks.stroke(pen, &[l, tip, r], true);
+            marks.fill(pen, handle_marks::head(l, tip, r));
         } else {
             let (base, tip, w) = (size * 0.62, size * 0.86, size * 0.07);
-            stroke(&[o, o + d * base], false);
-            stroke(&[o + d * base + side * w, o + d * tip, o + d * base - side * w], true);
+            let (l, tip, r) = (o + d * base + side * w, o + d * tip, o + d * base - side * w);
+            marks.stroke(pen, &[o, o + d * base], false);
+            marks.stroke(pen, &[l, tip, r], true);
+            marks.fill(pen, handle_marks::head(l, tip, r));
         }
     }
     if let Some(g) = h.section
         && let Some(d) = g.dir.try_normalize()
     {
-        push_section_glyph(&mut ol, built, &g, d);
+        push_section_glyph(&mut marks, built, &g, d);
     }
-    if !ol.segments.is_empty() {
-        scene.instances.push(Instance::new(Drawable::Lines(up.upload_lines(&ol))).per_primitive_color().ignore_clip().layer(22));
-    }
+    scene.instances.extend(marks.instances(ol, up, 22));
     if !op.points.is_empty() {
         scene.instances.push(Instance::new(Drawable::Points(up.upload_points(&op))).per_primitive_color().ignore_clip().layer(23));
     }
@@ -1780,30 +1775,18 @@ pub fn push_connector_glyph(lines: &mut LineData, f: &Frame, r: f64) {
 /// the dragged one deeper blue (≈ 40,97,182). The base circle faces the
 /// viewer; the shaft and hollow head; two small rings at the tip, each with
 /// its axis line (ring 0 about the plane's Y, ring 1 about its X).
-fn push_section_glyph(ol: &mut LineData, built: &AsmBuilt, g: &SectionGlyph, d: DVec3) {
+fn push_section_glyph(marks: &mut HandleMarks, built: &AsmBuilt, g: &SectionGlyph, d: DVec3) {
     let (edge, core) = view_look::handle(Handle::Idle, ([194, 199, 203, 255], [230, 232, 233, 255]));
     let (hover, _) = view_look::handle(Handle::Hovered, ([70, 123, 177, 255], [70, 123, 177, 255]));
     let (drag, _) = view_look::handle(Handle::Dragged, ([40, 97, 182, 255], [40, 97, 182, 255]));
-    let p3 = |p: DVec3| -> [f32; 3] { p.as_vec3().into() };
     let w = g.wpp;
     let side = d.cross(g.view).try_normalize().unwrap_or_else(|| d.any_orthonormal_vector());
     let up = g.view.cross(side).try_normalize().unwrap_or(d);
-    let stroke = |ol: &mut LineData, handle: SectionHandle, pts: &[DVec3], closed: bool| {
-        let pick_id = overlay_id(built, OverlayPick::Section(handle));
-        let n = pts.len();
-        let segs = if closed { n } else { n.saturating_sub(1) };
-        let styles: &[([u8; 4], f32)] = if g.dragging == Some(handle) {
-            &[(drag, 2.5)]
-        } else if g.hovered == Some(handle) {
-            &[(hover, 2.5)]
-        } else {
-            &[(edge, 3.0), (core, 1.5)]
-        };
-        for (c, wd) in styles {
-            for i in 0..segs {
-                ol.segments.push(LineSegment { a: p3(pts[i]), b: p3(pts[(i + 1) % n]), color: *c, pick_id, width: *wd, style: LineSegment::ON_TOP, dash_from: 0.0 });
-            }
-        }
+    let (rest, over, held) = ([(edge, 3.0), (core, 1.5)], [(hover, 2.5)], [(drag, 2.5)]);
+    let pen = |handle: SectionHandle| {
+        let (dragged, hovered) = (g.dragging == Some(handle), g.hovered == Some(handle));
+        let styles: &[([u8; 4], f32)] = if dragged { &held } else if hovered { &over } else { &rest };
+        Pen { styles, pick_id: overlay_id(built, OverlayPick::Section(handle)), lit: dragged || hovered }
     };
     let circle = |c: DVec3, u: DVec3, v: DVec3, r: f64| -> Vec<DVec3> {
         (0..32)
@@ -1814,26 +1797,28 @@ fn push_section_glyph(ol: &mut LineData, built: &AsmBuilt, g: &SectionGlyph, d: 
             .collect()
     };
     // Base circle (facing the viewer).
-    stroke(ol, SectionHandle::Base, &circle(g.base, side, up, SECTION_BASE_R_PX * w), true);
+    marks.stroke(pen(SectionHandle::Base), &circle(g.base, side, up, SECTION_BASE_R_PX * w), true);
     // Shaft and head.
     let (b0, hb, tip) = (g.base + d * SECTION_BASE_R_PX * w, g.base + d * SECTION_HEAD_PX * w, g.base + d * SECTION_TIP_PX * w);
     let gone = |handle: SectionHandle, deg: f64| g.dragging != Some(handle) && seen_end_on(g.view, d, deg);
     if !gone(SectionHandle::Arrow, SECTION_ARROW_END_ON_DEG) {
-        stroke(ol, SectionHandle::Arrow, &[b0, hb], false);
-        stroke(ol, SectionHandle::Arrow, &[hb + side * 10.0 * w, tip, hb - side * 10.0 * w], true);
+        marks.stroke(pen(SectionHandle::Arrow), &[b0, hb], false);
+        marks.stroke(pen(SectionHandle::Arrow), &[hb + side * 10.0 * w, tip, hb - side * 10.0 * w], true);
     }
     // The rings with their axis lines.
     let c = g.base + d * SECTION_RINGS_PX * w;
     for (k, axis) in [(0usize, g.y), (1, g.x)] {
         let Some(a) = axis.try_normalize().filter(|_| !gone(SectionHandle::Ring(k), ARROW_END_ON_DEG)) else { continue };
         let v = a.cross(d);
-        stroke(ol, SectionHandle::Ring(k), &circle(c, d, v, 6.0 * w), true);
-        stroke(ol, SectionHandle::Ring(k), &[c - a * 20.0 * w, c + a * 20.0 * w], false);
+        marks.stroke(pen(SectionHandle::Ring(k)), &circle(c, d, v, 6.0 * w), true);
+        marks.stroke(pen(SectionHandle::Ring(k)), &[c - a * 20.0 * w, c + a * 20.0 * w], false);
+        marks.fill(pen(SectionHandle::Ring(k)), handle_marks::disc(c, d, v, 6.0 * w));
     }
     // The drag's start: "⊥" at the start base with a leader to the base
     // now; "⊢" the start direction from the base.
     if let Some((s, rotation)) = g.start {
-        let mut mark = |a: DVec3, b: DVec3| ol.segments.push(LineSegment { a: p3(a), b: p3(b), color: drag, pick_id: 0, width: 1.5, style: LineSegment::ON_TOP, dash_from: 0.0 });
+        let styles = [(drag, 1.5)];
+        let mut mark = |a: DVec3, b: DVec3| marks.stroke(Pen { styles: &styles, pick_id: 0, lit: true }, &[a, b], false);
         if rotation {
             let e = g.base + s * SECTION_HEAD_PX * w;
             let t = s.cross(g.view).try_normalize().unwrap_or(side) * 10.0 * w;

@@ -20,6 +20,7 @@ use gpui_kit::*;
 use noshape_model::params::ParamValue;
 use noshape_model::reference::Reference;
 use noshape_render::{Drawable, Instance, LineData, LineSegment};
+use noshape_scene::{handle_marks, view_look};
 use noshape_units::{Dim, Quantity};
 
 /// The full triad's screen sizes (px), measured on live2 routing-multi; its planar handles span this part of the shafts.
@@ -782,6 +783,7 @@ pub(super) fn triad_glyph(t: &Triad, hover: Option<usize>, dragging: bool, turn:
     let ((gray, white), (blue, blue_inner)) = (super::manipulators::stroke(idle), super::manipulators::stroke(hovered));
     // While dragging, the other handles go translucent (part-studio/445).
     let fade = |c: [u8; 4], on: bool| if dragging && !on { [c[0], c[1], c[2], 70] } else { c };
+    let filled = |on: bool| t.full && (on || !dragging) && view_look::new_look();
     let mut stroke = |pts: &[DVec3], on: bool| {
         let p: Vec<[f32; 3]> = pts.iter().map(|w| f(*w)).collect();
         back.push_polyline(&p, fade(if on { blue } else { gray }, on), 0, edge_px, LineSegment::ON_TOP | LineSegment::SMOOTH);
@@ -800,6 +802,10 @@ pub(super) fn triad_glyph(t: &Triad, hover: Option<usize>, dragging: bool, turn:
         let on = hover == Some(i);
         stroke(&[o + dir * if t.full { BALL_PX * wpp } else { 0.0 }, base], on);
         stroke(&[l, apex, r, l], on);
+        // The full triad's marks are small: the new look fills them.
+        if filled(on) {
+            handle_marks::head(l, apex, r).for_each(|p| stroke(&p, on));
+        }
     }
     for h in 3..6 {
         let (i, j) = plane_axes(h);
@@ -813,6 +819,9 @@ pub(super) fn triad_glyph(t: &Triad, hover: Option<usize>, dragging: bool, turn:
             let on = hover == Some(RING0 + k);
             stroke(&circle(c, axis(k), side, RING_PX * wpp), on);
             stroke(&[c - side * TICK_PX * wpp, c + side * TICK_PX * wpp], on);
+            if filled(on) {
+                handle_marks::disc(c, axis(k), side, RING_PX * wpp).for_each(|p| stroke(&p, on));
+            }
         }
         let (u, v) = (view_dir.any_orthonormal_vector(), view_dir.cross(view_dir.any_orthonormal_vector()));
         stroke(&circle(o, u, v, BALL_PX * wpp), hover == Some(BALL));

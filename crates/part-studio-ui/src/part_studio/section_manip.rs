@@ -19,6 +19,7 @@ use noshape_model::reference::Reference;
 use noshape_render::camera_geometry::{ARROW_END_ON_DEG, SECTION_ARROW_END_ON_DEG, seen_end_on};
 use noshape_render::{Drawable, Instance, LineData, LineSegment};
 use noshape_scene::builder::PickKind;
+use noshape_scene::{handle_marks, view_look};
 
 /// Ring geometry (screen px; live qa4-r5-s9-5b / 5f: the rings ≈14 px across, touching the arrow's
 /// apex, their axis lines ≈40 px long crossing there): the ring radius, its centre past the apex, and each axis
@@ -138,13 +139,17 @@ impl SectionManip {
     /// Ring `k`'s points (a circle about its axis) and its axis line.
     fn ring(&self, k: usize, wpp: f64) -> (Vec<DVec3>, [DVec3; 2]) {
         let (c, ax) = (self.ring_center(wpp), self.axes[k]);
-        let (u, v) = (self.arrow.dir, ax.cross(self.arrow.dir));
+        let (u, v) = self.ring_plane(k);
         let r = RING_PX * wpp;
         let pts = (0..=24).map(|i| {
             let t = i as f64 / 24.0 * std::f64::consts::TAU;
             c + (u * t.cos() + v * t.sin()) * r
         });
         (pts.collect(), [c - ax * RING_AXIS_PX * wpp, c + ax * RING_AXIS_PX * wpp])
+    }
+
+    fn ring_plane(&self, k: usize) -> (DVec3, DVec3) {
+        (self.arrow.dir, self.axes[k].cross(self.arrow.dir))
     }
 
     /// The base circle faces the viewer (`view` its direction; live: round
@@ -668,10 +673,20 @@ pub(super) fn section_glyph(s: &SectionManip, hover: Option<SectionHandle>, drag
         front.push_polyline(&p, core, 0, 1.5, LineSegment::ON_TOP | LineSegment::SMOOTH);
     };
     draw(&s.base_circle(bw, view.direction()), SectionHandle::Base);
-    for k in (0..2).filter(|&k| dragging == Some(SectionHandle::Ring(k)) || !SectionHandle::Ring(k).gone(s.arrow.dir, view.direction())) {
+    let new_look = view_look::new_look();
+    let lit = |k: usize| [hover, dragging].contains(&Some(SectionHandle::Ring(k)));
+    // The new look's rings are filled where they cross, the lit one over the other.
+    for k in if new_look && lit(0) { [1, 0] } else { [0, 1] } {
+        if dragging != Some(SectionHandle::Ring(k)) && SectionHandle::Ring(k).gone(s.arrow.dir, view.direction()) {
+            continue;
+        }
         let (pts, axis) = s.ring(k, wpp);
         draw(&pts, SectionHandle::Ring(k));
         draw(&axis, SectionHandle::Ring(k));
+        if new_look {
+            let (u, v) = s.ring_plane(k);
+            handle_marks::disc(s.ring_center(wpp), u, v, RING_PX * wpp).for_each(|p| draw(&p, SectionHandle::Ring(k)));
+        }
     }
     // The drag start (live asm/2370–2371): a 2 px #2861b6 leader from the
     // base and a 30 px tick across it.
