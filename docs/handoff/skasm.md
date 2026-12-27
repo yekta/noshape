@@ -1,18 +1,19 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-27 17:54 UTC. Read docs/DECISIONS.md first; history (all states until 12-26 16:44) is in docs/handoff/archive/skasm.md.
+Updated 2026-12-27 18:54 UTC. Read docs/DECISIONS.md first; history (all states until 12-26 16:44) is in docs/handoff/archive/skasm.md.
 
-## Newest (12-27 17:54, wins over what stands below)
-- **In the land queue's tests since 17:08:** e238998051 (corner break and chamfer, from skasm-perp) and 4501a36593 (split flange, plane edge on, round relief, from skasm-next). A red one is fixed first, from the same worktree name.
-  After e2389980: tell core the chamfer rule is on main (INFENTO-PEDAL-FILLET). After 4501a365: tick SM-FLANGE-SPLIT-EDGE, SKETCH-COINCIDENT-PLANE-EDGE-ON, SM-ROUND-RELIEF-FAILS, play the three edge-on takes.
-- **SPLIT-PIECE-NAME-COLOUR** (05:00 release): agent/skasm-look-c3 **69ec5a31a4** = e141e17855 on 4501a36593. PIECES, OPS and the slow set are green (spark, vibe2). Left: unit skasm-arc1 (ymini2, rmu/arc1.txt, my waiting ticket now
-  holds look + arc drag merged): SKETCH, CLI, CKB (files by v0.4.118 and main opened; released Mac CLI), NINE, PIECES, FULL, CLIPPY, SLOW, PNDONE. Then fetch skasm-keep/pn/w/new.json to /root/tmp/skasm/pn, old.json is in old.tgz, run judge.py there (bad 0);
-  nine.jsonl's "new" against "old" (5aeafcf4) of vibe2's earlier nine-look jsonl. Green: check out skasm-look-c3 in skasm-next, land.sh from there.
-- **SKETCH-ARC-PROFILE-DRAG:** the same ticket's SKETCH part. Green: rmu/split.py makes agent/skasm-arcfix (one commit per fix, without the probe) from skasm-perp's uncommitted files; now 8c0c0e467c. Then the player over mid/takes.lst and the scene tests (old rmu/arc1-host.tmp.sh), cmp2.py, land from skasm-perp.
-- **agent/skasm-midbox e19c68fa76** (7 commits on 4501a36593: midpoint box, waking reach, drop needs rest, rim drop above the centre, front edge, Tangent tile, Min dist before Max dist): checked out in skasm-next, unit skasm-box5 on spark (box5.txt: SCENE, UI, CLIPPY). The player run is skasm-mid2 on ymini (set aside; its host copy holds these files).
-- **MEASURE-ARCS-MIN-MAX:** the readout inside a sketch is `selection_readout` in scene/sketch_mode.rs, not model-core's measure.rs; fixed in midbox's last commit.
-- **SKETCH-ARC-CENTRE-DRAG:** no rule yet, don't code it. Every quarter arc from the right end to the top kept its RIGHT end, whichever end was clicked first (hm1227-arccentre, both tools; hm1224-rare-drag). The 11-17 half-circle-like 3 point arc (centre (-80, -15), ends (-60, 0) and (-100, 0), centre pulled right) kept its LEFT end (`lives_drag` copies that). live2's hm1227-arccentre3 (other quarters, a three-quarter arc) decides; answer in the relay.
-- **agent/skasm-stack-d 5d672519ae** after the piece names (slow set first). skasm-judq (spark replays) after bool's and qa's, about 20:30; the traced app build em3 -> judl.sh was stopped, start it again if the back edge's cause still matters.
+## Newest (12-27 18:54, wins over what stands below)
+- **On main:** 193c540f5f (corner break, chamfer) and cd5f93e3 (split flange, plane edge on, round relief). Still to do: tell core the chamfer rule is on main (INFENTO-PEDAL-FILLET); tick SM-FLANGE-SPLIT-EDGE, SKETCH-COINCIDENT-PLANE-EDGE-ON, SM-ROUND-RELIEF-FAILS and play the three edge-on takes; delete the old branches and tags (c3land, stack-c3, cbreak, pcb, horord, rel, try, round3, skasm-pcb-pre, skasm-pcb-old).
+- **SPLIT-PIECE-NAME-COLOUR** (05:00 release, queue by 22:00): agent/skasm-look-m **4f07063e25**, on main (one conflict with main's configured mass in ops/parts.rs resolved: both calls kept). PIECES, OPS, SLOW green before the rebase. FULL, CLIPPY and the file check
+  are in unit skasm-arc1 = my waiting ymini2 ticket 66652 (rmu/arc1.txt; its host copy holds look-m + the arc drags, refreshed 18:53). File check afterwards: copy ymini2 skasm-keep/pn/w/new.json to /root/tmp/skasm/pn/new.json, old.json out of old.tgz, `python3 judge.py` there: bad 0.
+  If the Mac ticket hasn't started by 19:45: FULL and CLIPPY in spark's skasm-next copy (warm) once skasm-box6 is done. Then check out skasm-look-m in skasm-next, land.sh in a unit.
+- **Arc drags:** worktree skasm-perp, agent/skasm-arcdrag = one wip commit on main, with the probe. `python3 /root/tmp/skasm/rmu/split.py` makes agent/skasm-arcfix (813acf0ee2: rim, profile bottom, centre; one commit each, no probe). Unit skasm-arcs (spark, arcs.txt): sketch crate and clippy.
+  Then the player over mid/takes.lst and the scene tests, land from skasm-perp.
+- **SKETCH-ARC-CENTRE-DRAG:** the kept end is the one furthest towards ~15 degrees left of straight down from the centre (`ARC_KEPT_TOWARDS`). It is NOT "the lower end": hm1227-arccentre5 s79 and s154 keep the left end although it is 2.2 and 3.3 mm higher. All 47 recorded drags and hm1224-rare-drag fit any direction from 7.75 to 26.25 degrees.
+  arccentre5 still records: `bash /root/tmp/skasm/ac9.sh` fits again and rewrites the test table in skasm-perp; if the range leaves out 15, change the constant. ac5.py prints the drags, ac3.py scans all older takes (none but rare-drag).
+- **agent/skasm-midbox ac8c09fdbf** (7 commits on main, in skasm-next): the first runs were red in three tests, corrected: the wake box of a middle works without a click's snap (sk28-trim-drag-through-undo s24), the levelpull test follows the rest rule, the two midpoint rows of the snap matrix ask live's screen-square box.
+  Unit skasm-box6 (spark, box6.txt): SCENE, TWO, CLIPPY, UI (UI about 20 min). Unit skasm-mid2 (ymini) plays all sketch takes with the code BEFORE these corrections: run2.txt, compare with mid2/cmp2.py. Green: land from skasm-next, containing look-m if that is still pending.
+- **agent/skasm-stack-d 5d672519ae** after the piece names (rebase on look-m, slow set first). skasm-judq (spark replays) about 20:30.
 - FS-DEFAULT-PLANES-ARE-SHEETS: looked at, changes every qEverything query; not before a release.
 
 ## Now
