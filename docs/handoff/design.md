@@ -1,6 +1,21 @@
-# design: current state (2026-12-27 06:11 UTC)
+# design: current state (2026-12-27 06:27 UTC)
 
-## State 06:11 UTC, 12-27 (newest; where it differs from below, this holds)
+## State 06:27 UTC, 12-27 (newest; where it differs from below, this holds)
+
+- **design-cut** (`cc9ac2cf87`, for 17:00): all its tests passed (the menu rerun on ymini2 at 06:12). Left: app build (`design-cxs`), pictures and Classic
+  compare (`design-cut`), all waiting on spark. Tick NEW-LOOK-TWO-DEAD-GAPS too when it lands (`7aca2aa302`).
+- **agent/design-typed** (worktree design-next): tip `50564c68b4`, 30 commits on design-cut, **never compiled**. Unit `design-ty5` waits on ymini: clippy
+  over the UI crates, then the ruler, new-look and above_the_tab_bar tests, ui's tests, the app's style_guard (`ty5.log`; `probs.py ty5.log` lists the errors).
+  `design-cxn` on spark now builds only the app (-> `ringnx`). Bring both waiting copies up to date after a commit: `syncn.sh <old sha> spark ymini`.
+- New since 06:11: `a93a4bf888` mate tooltip, export's rows, code compare; `dff6ce7bb8` the kit's own steps (`gap_2`, `text_xs`: 158 of them) go through
+  the theme; `50564c68b4` the assembly's dialogs and Regeneration times end above the tabs (`form_ended`, a test each), Zoom to selection keeps clear of the
+  dialog at its new width.
+- **Guard 207** (was 178): it now also counts `px(if a { 4. } else { 2. })` and the kit's steps. The 29 more are in release_dialog, analysis_tools,
+  thickness, config_visibility and config_panel, not new typing. What `hidden.py` still lists is mostly places beside the pointer or the model. The
+  dead-space rows outside look's files were read: stacks of separate things, no dead space.
+- To see in pictures besides the lists below: assembly dialogs' column, export dialog, code compare, mate tooltip, drawing dialogs' gaps (7 -> 8, 3.5 -> 4).
+
+## State 06:11 UTC, 12-27
 
 - **design-cut** (`cc9ac2cf87`, for 17:00): nothing of it has run since 05:36. Units `design-ty4c` (ymini2), `design-cxs`, `design-cut`, `design-cxn`
   (spark) wait for their hosts: don't start them again, read `ty4c.log`, `cxs.log`, `cut/cut.out`, `cxn.out` in /root/design-scratch.
