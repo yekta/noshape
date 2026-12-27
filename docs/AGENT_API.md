@@ -5958,6 +5958,8 @@ Examples:
 | `table` | integer |  | A BOM table whose source to replace (instead of `view`). |
 | `source` | string | required | The new Part Studio or Assembly (tab name or id). |
 | `part` | string |  | With `view`: the new part (id or name) of a Part Studio; default the whole Part Studio. |
+| `document` | string |  | Other documents: `source` is of this document's file (path), at `version`. |
+| `version` | string |  | With `document`: its named version ("V1"). |
 
 #### drawing_replicate
 
