@@ -278,6 +278,17 @@ impl noshape_model::regen::ResultStore for MemStore {
     }
 }
 
+/// A document without Feature Studios or File tabs. (With no provider the tabs of whichever document was compiled last count
+/// in the result's key, another test's here.)
+#[derive(Debug)]
+struct NoStudios;
+
+impl noshape_model::custom::CustomFeatureProvider for NoStudios {
+    fn studio(&self, _tab: &str) -> Option<std::sync::Arc<noshape_model::custom::CompiledStudio>> {
+        None
+    }
+}
+
 /// A regeneration kept in a [`ResultStore`] reopens from it without evaluating a feature, with the same parts and
 /// states; a missing, cut-short, changed or other studio's entry is never used (it regenerates instead).
 #[test]
@@ -285,7 +296,7 @@ fn a_kept_regeneration_reopens_without_evaluating() {
     use noshape_model::regen::{ResultStore, persist};
     let (ps, units) = studio_with_block();
     let store = std::sync::Arc::new(MemStore::default());
-    let opts = RegenOptions { store: Some(store.clone()), ..Default::default() };
+    let opts = RegenOptions { store: Some(store.clone()), custom_features: Some(std::sync::Arc::new(NoStudios)), ..Default::default() };
     let first = Regenerator::new().regenerate(&ps, &ConfigValues::default(), &units, &opts);
     assert!(!first.from_store && first.evaluated.len() == 2);
     let key = first.result_key.expect("a full run has a key");
@@ -398,7 +409,7 @@ fn an_edit_after_reopening_runs_from_the_edit_on() {
     use noshape_model::regen::persist;
     let (ps, units) = studio_with_block();
     let store = std::sync::Arc::new(MemStore::default());
-    let opts = RegenOptions { store: Some(store.clone()), ..Default::default() };
+    let opts = RegenOptions { store: Some(store.clone()), custom_features: Some(std::sync::Arc::new(NoStudios)), ..Default::default() };
     let first = Regenerator::new().regenerate(&ps, &ConfigValues::default(), &units, &opts);
     assert_eq!(first.fresh.len(), 2);
     persist::keep_now(store.clone(), &first);
