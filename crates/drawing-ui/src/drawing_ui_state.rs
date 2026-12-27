@@ -469,15 +469,15 @@ impl DrawingEditor {
             }
         }
         // A held view is read by the orange lines inside its box, which stays where it was until the release: once it is
-        // pulled clear of that box only the view it lies over reads (live hm1224-drw-viewdrag s33-s36, two takes: Right
-        // held over Front, EDGE Front alone).
+        // pulled with its frame clear of that box only the view it lies over reads (live hm1224-drw-viewdrag, two takes:
+        // s33-s36 Right held over Front, EDGE Front alone; s2-s4 Front pulled 40 px up, its frame 68 px high, EDGE Front).
         if let Drag::MoveViews { start, views, .. } = &self.drag
             && !self.dragged_views().is_empty()
         {
             let m = [(self.cursor[0] - start[0]).abs(), (self.cursor[1] - start[1]).abs()];
             let clear: Vec<String> = views
                 .iter()
-                .filter(|v| self.placement(**v).is_some_and(|b| m[0] > b.max[0] - b.min[0] || m[1] > b.max[1] - b.min[1]))
+                .filter(|v| self.placement(**v).map(|b| noshape_scene::drawing_tools::view_frame_box(b.min, b.max)).is_some_and(|(a, c)| m[0] > c[0] - a[0] || m[1] > c[1] - a[1]))
                 .map(|v| self.ui_view_name(*v))
                 .collect();
             selection.retain(|(k, o)| k != "VIEW" || !clear.contains(o));

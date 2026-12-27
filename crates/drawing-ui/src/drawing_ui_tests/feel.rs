@@ -1987,8 +1987,8 @@ fn a_right_click_on_a_leader_selects_its_note_and_drops_the_hover(cx: &mut TestA
     assert_eq!(hover, None, "the menu has the pointer: nothing hovered on the sheet");
 }
 
-/// Live hm1224-drw-viewdrag s33-s36 (two takes): a view held reads selected, and no longer once it is pulled clear of the
-/// place it had: live's reader looks there until the release.
+/// Live hm1224-drw-viewdrag s2-s4, s33-s36 (two takes): a view held reads selected, and no longer once its frame is pulled
+/// clear of the place it had: live's reader looks there until the release.
 #[gpui::test]
 fn a_view_held_clear_of_its_place_reads_nothing(cx: &mut TestAppContext) {
     SUGGESTED.set(true);
@@ -2005,13 +2005,16 @@ fn a_view_held_clear_of_its_place_reads_nothing(cx: &mut TestAppContext) {
         let e = editor.read_with(cx, |e, cx| e.ui_drawing_state(cx)["selection"].clone());
         e.as_array().expect("a list").iter().any(|x| x["kind"] == "VIEW" && x["owner"] == name.as_str())
     };
-    for (share, held) in [(0.5, true), (1.2, false)] {
+    let (a, c) = noshape_scene::drawing_tools::view_frame_box(min, max);
+    let (geometry, frame) = ([max[0] - min[0], max[1] - min[1]], [c[0] - a[0], c[1] - a[1]]);
+    assert!(frame[1] > geometry[1] * 1.05, "the frame is higher than the view: {frame:?}, {geometry:?}");
+    for (by, held) in [([geometry[0] * 0.5, 0.0], true), ([0.0, (geometry[1] + frame[1]) / 2.0], true), ([frame[0] * 1.1, 0.0], false), ([0.0, frame[1] * 1.1], false)] {
         let mut read = None;
-        drag_sheet(cx, window, &editor, mid, [mid[0] + (max[0] - min[0]) * share, mid[1]], |cx| {
+        drag_sheet(cx, window, &editor, mid, [mid[0] + by[0], mid[1] + by[1]], |cx| {
             assert!(cx.update(|cx| editor.read(cx).dragged_views().contains(&id)), "held");
             read = Some(reads(cx));
         });
-        assert_eq!(read, Some(held), "pulled {share} of its width");
+        assert_eq!(read, Some(held), "pulled by {by:?} mm");
         cx.update(|cx| editor.update(cx, |e, cx| e.doc.update(cx, |d, cx| d.undo(cx))));
         draw(cx, window);
     }
