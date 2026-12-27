@@ -12,6 +12,7 @@ use crate::os_ui::OsDropdownExt as _;
 use gpui_kit::component::{Sizable as _, h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
+use noshape_model::configuration::ConfigValues;
 use noshape_model::document::{TabContent, TabId};
 use noshape_model::drawing::sheet::{SCALE_LIST, format_scale};
 use noshape_model::drawing::views::{self, SourceKey};
@@ -58,11 +59,13 @@ pub struct InsertViewState {
     /// Other documents: the chosen document version (the source's reference
     /// key as the pinned id; [`DrawingEditor::version_doc`] loads it).
     pub pinned: Option<PinnedVersion>,
+    /// View released items: the configuration the item was released in.
+    pub config: ConfigValues,
 }
 
 impl Default for InsertViewState {
     fn default() -> Self {
-        Self { scale: None, simplification: Simplification::Auto, simp_value: None, sketch_appearances: false, model_annotations: true, chooser: None, panel: false, sketch: None, flat: false, replace: None, replace_part: None, named: None, asm_position: AsmPosition::Default, display_state: None, pinned: None }
+        Self { scale: None, simplification: Simplification::Auto, simp_value: None, sketch_appearances: false, model_annotations: true, chooser: None, panel: false, sketch: None, flat: false, replace: None, replace_part: None, named: None, asm_position: AsmPosition::Default, display_state: None, pinned: None, config: ConfigValues::default() }
     }
 }
 
@@ -140,9 +143,10 @@ impl DrawingEditor {
 
     /// Other documents: a Part Studio (or one of its parts) or an assembly
     /// of another document's version (`key`: its `ExternalRef` key, `label`:
-    /// "<document> <version>").
-    pub fn choose_external(&mut self, key: String, tab: TabId, part: Option<noshape_model::BodyId>, label: String, cx: &mut Context<Self>) {
+    /// "<document> <version>"), in `config`.
+    pub fn choose_external(&mut self, key: String, tab: TabId, part: Option<noshape_model::BodyId>, config: ConfigValues, label: String, cx: &mut Context<Self>) {
         self.choose_source(tab, part, cx);
+        self.insert.config = config;
         self.insert.pinned = Some(PinnedVersion { locked: false, id: key, name: label });
         self.ensure_sources(false, cx);
         self.update_preview(cx);
@@ -152,6 +156,7 @@ impl DrawingEditor {
         self.insert.chooser = None;
         self.insert.panel = false;
         self.insert.pinned = None;
+        self.insert.config = ConfigValues::default();
         if let (Some(old), Some(old_part)) = (self.insert.replace, self.insert.replace_part.take()) {
             // Sheets panel reference › Replace: on every sheet (help H:sheets).
             self.insert.replace = None;
@@ -238,7 +243,7 @@ impl DrawingEditor {
     fn insert_source_label(&self, source: TabId, part: Option<&noshape_model::BodyId>, cx: &App) -> String {
         // Another document's tab: its name from the regenerated source.
         if let Some(p) = &self.insert.pinned {
-            return self.sources.get(&SourceKey { version: Some(p.id.clone()), ..SourceKey::studio(source) }).map(|s| s.name.clone()).unwrap_or_default();
+            return self.sources.get(&SourceKey { version: Some(p.id.clone()), config: self.insert.config.clone(), ..SourceKey::studio(source) }).map(|s| s.name.clone()).unwrap_or_default();
         }
         let tab_name = self.doc.read(cx).session.doc.tab(source).map(|t| t.name.clone()).unwrap_or_default();
         // The part's name as its properties have it (a renamed part: qa session-1118 "Tray", not "Part 1").

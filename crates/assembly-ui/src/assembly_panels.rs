@@ -6280,7 +6280,8 @@ impl AssemblyView {
 
     /// Insert the parts (or the whole Part Studio, rigid) of an external Part Studio.
     /// View released items (live parity-open-1120 ob): the document's released parts (Part Studios tab) or assemblies,
-    /// each "name [part number] (revision)" with the solid ▲ of a release, inserted at the version it was released at.
+    /// each "name [part number] (revision)" with the solid ▲ of a release, inserted at the version and in the configuration it
+    /// was released in (live: a released configuration is a row of its own).
     fn render_other_released(&mut self, mut col: Div, d: &OtherDoc, tab: u8, cx: &mut Context<Self>) -> AnyElement {
         let pal = p();
         let query = self.ui.insert_query.trim().to_lowercase();
@@ -6291,9 +6292,9 @@ impl AssemblyView {
         for (i, r) in items.into_iter().enumerate() {
             let key = crate::derived::ExternalRef { path: d.path.clone(), microversion: r.microversion, tab: r.tab.to_string() }.key();
             if !r.assembly {
-                self.request_external_thumbs(key.clone(), ConfigValues::default(), cx);
+                self.request_external_thumbs(key.clone(), r.config.clone(), cx);
             }
-            let thumb = if r.assembly { None } else { self.external_thumb(&key, &ConfigValues::default(), r.part.as_ref()) };
+            let thumb = if r.assembly { None } else { self.external_thumb(&key, &r.config, r.part.as_ref()) };
             let selector = format!("ins-other-released {}", r.name);
             col = col.child(
                 h_flex()
@@ -6325,9 +6326,9 @@ impl AssemblyView {
                     .child(crate::assets::icon(&icon_path("legend-release"), 20., cx))
                     .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                         if r.assembly {
-                            this.insert_external_assembly(key.clone(), ConfigValues::default(), r.name.clone(), cx);
+                            this.insert_external_assembly(key.clone(), r.config.clone(), r.name.clone(), cx);
                         } else {
-                            this.insert_external(key.clone(), r.part.clone(), ConfigValues::default(), r.name.clone(), cx);
+                            this.insert_external(key.clone(), r.part.clone(), r.config.clone(), r.name.clone(), cx);
                         }
                     })),
             );
