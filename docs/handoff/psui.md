@@ -30,7 +30,24 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (12-27 20:08, newest; where it differs from below, this wins)
+## NOW (12-27 20:30, newest; where it differs from below, this wins)
+- **psui-nx3b failed in the queue 20:21** on look's `a_value_keeps_its_ink_while_the_view_turns` only (host load). Lead: first task,
+  queued by 22:00. Fixed as its own commit 82cd0bfb4d (turns there and back up to 5 times, asserts the direction changed); unit
+  psui-landnx4 lands it from psui-bom (landnx4.log, clippy running at 20:28). Not run yet anywhere: ymini's m6 part 1, "first-ps",
+  runs it as `..._turns_picked` (m6.log; psui-blame/out/first-ps.out). If it's red: fix, land again from psui-bom.
+- **psui-key:** tests green (2), clippy clean, full suite runs (k2.log). psui-landkey3 (landkey3.log, replaces landkey2) rebases it on
+  the new psui-nx3b and lands it once landnx4 is QUEUED and k2 ends 0 and red without the fix. Queued by 22:00.
+- **psui-spline:** g1 red in one test: right side ran our edge's way (fixed: the way the sketch curve was drawn); upright case 0.23 mm off
+  (live's curve differs, tolerance now 0.3 mm); case "front's top" (added): ours starts at (40,30,9), as if the right side's top were
+  rounded too, live (50.11,20.57,20); not the tangent chain (1.15 degrees, the curves meet at 2.9): the failure now lists the
+  side's edges. Next result: m6.log part 2, "== spline" (run.sh there was replaced for it). When green: `systemctl reset-failed
+  psui-s1`, start s1.sh (its g1 check line must be changed to that result): red without the fix, clippy, full suites in 4 parts.
+  Then live2's clicks on cases 1 and 3 before it lands. Code: assembly/side.rs, Context.rounded_edges, align Implicit{side, Midpoint}.
+- **Ticket PS-CONNECTOR-CURVED-SIDE-TURNS** filed (preview along the edge, feature the normal), asked of live2 in the relay (20:17).
+- **Mac folders:** ymini2 167 to 148 GB (undo-prune.py: psui-undo's old incremental, test binaries); ymini's target pruned by m6 part 1.
+- spark: ab5's build waits third behind design's and qa's; rn4 after it.
+
+## Before (12-27 20:08)
 - **psui-key = 95e8a6ede9** (reworked, parked): its test showed a second bug: from the view straight onto a part's or default
   plane's row, the row stayed dark (the view's own "left" came after the row's enter). `hover_from_row` + `ui.row_hover`
   (behaviors.rs). Unit psui-k2 (ymini2, k2.log) tests it, psui-landkey2 (landkey2.log) lands it from psui-bom by itself. Slot not
@@ -41,15 +58,6 @@ docs/DECISIONS.md (read first; it wins over anything here).
   for psui-nx: cfg29, balloondrag, bomrows4, cfg-mass4, explode-missing, insert-esc, corner-cha …); 3 tickets, waits for ab5's app.
 - **Interference:** done for psui (16890cadab); green misses both overlaps; the lead checks 0.4.118 against the candidate.
 - **cfgsel:** live2's first repeat is void (empty assembly), the next runs; the old take: selected 1 until right after the tick, then 0.
-- **Spline side: CODED, not tested (20:14), psui-spline 3187aaec5e** (parked, worktree psui-next3): new crates/assembly/src/
-  assembly/side.rs (`first_edge`, `own_way`, `own_way_on`), Context.rounded_edges (Fillet's and Chamfer's picks in pick order:
-  live2 20:06, of several new edges the LAST rounded one decides, inside one fillet the pick order), new picks carry align =
-  Implicit{on: side, Midpoint}, a saved plain Face keeps the loop rule; ConnectorOrigin::inferred takes the side out again.
-  Test `a_connector_on_a_spline_side_takes_its_first_edge` (live2's 11 parts and the nine picks). Runs: unit psui-g1 (ymini,
-  g1.log; assembly `spline torus_face`), which then starts m6.sh itself (m6.log). To do: see it green, see it red without the
-  fix, full tests of assembly, model-core, model-data, ops, both UIs; live2's clicks on cases 1 and 3 before it lands; its test
-  is without the case "front's top only" (live's right side starts (50.11,20.57,20)). Not known: the Part Studio's own Mate
-  connector there (its feature takes the face's normal at a MID_POINT, the preview the edge's way).
 - **psui-key's real run (k2, ymini2) started 20:11**; the old key's suite ended: 1504 passed, 1 failed, the known new test.
 - **Lead 20:09:** leave vibe2 alone until bool's gate is through (about 21:00).
 - **Matrix:** PS-REGION-FIELD-PICKED-TINT is fixed since 12-03: set the region cell "field picked" to "=" with blame's two.
