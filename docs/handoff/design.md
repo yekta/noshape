@@ -3,7 +3,23 @@
 Rewritten 12-27; the history is in git (this file at `8d0499ae99`). Briefs: `/root/lead-scratch/design/prompt-common.txt`, `prompt-design.txt`; the plan is docs/DESIGN.md.
 I own `crates/theme`, `crates/ui`, `crates/gallery`, the guard, app-core's widgets, the screens' migration. look owns icons, view cube, the 3D view's look, empty pages, `preferences-ui` (I have it for the typed-in values), `ui/src/page.rs`, analysis panels, section, Isolate, title bar.
 
-## Since 14:54 (read first)
+## Since 15:00 (read first)
+Lead's order of 14:56: six faults in the next-13 pictures, then the eight screens not ready, all 18 again from one app, then the
+207 typed-in looks (Release dialog first; look keeps the 3D viewport and Measure).
+- **In `design-next` 32ee47a19f, checked for syntax and guard only, NOT COMPILED, no picture seen:**
+  1. One set of columns, `tree_side/level/gap/sign/fold/line/title` in crates/ui/src/row.rs (New: icon cell 20 wide from 4, name at 28, title at 8,
+     20 a level; Classic keeps its values). Used by both lists' rows. In New: a Part Studio folder has only its arrow (no folder icon), a
+     Derived feature's arrow stands at the row's end, the mates' rows have no guide line (their arrows stand there).
+  2. Filter field on the same columns: `[search] left` 4, `search_text`, `search_sign`; os_ui's `result_box` too.
+  3. "Tip angle style": the 3 px of Classic's icon row no longer apply with labels above.
+- **Still open of the six:** the ruler test label to field over all dialogs (3); the panel's collapse handle under an open feature
+  dialog (4: whole beside it, or not drawn); Section view's plane button beside the field, not the label (5: section_dialog.rs:181-283,
+  tell look); BOM, configurations and versions lists checked for columns, light and dark (6).
+- To check in the first build: `let mut fold` in render_feature_row (borrow), classic_tests' `room`, dialogs with `query_box`.
+- Unit `design-nxnext` still builds and plays 088d498921 into nx13d; `lost2/` and `link2/` are played, not looked at.
+- c6ee981c2b is on main (cd8b067848); 803175ca waits in the queue for 16:31.
+
+## Since 14:54 
 
 - **next-13**: 10 screens, light and dark, checked, are in `/root/lead-scratch/design/next-13/`. Tools: `n13/scan.py`, `n13/duo.py`
   (two crops at 200 %, light beside dark), `n13/sheet.py` (whole windows).
