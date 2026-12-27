@@ -1,16 +1,24 @@
 # look: handoff (2026-12-27, 23:15 UTC)
 ## 0000. 23:00 UTC (wins over everything below)
-**23:05:** mk2 is finished (all pictures in `win/mk2/`), kmac green (44 mesh tests, brep clippy; only bool's gate is left for 9addee6312).
-Seen so far, dark only: s-section-view-two-planes/06.png is clean (the lit ground follows the thin piece left). mk-asmsel/02.png: the outline
-is closed and the hairline outside is gone, but **a short dark orange dash crosses the move arrows** (up arrow and the one behind) where they
-pass the picked face's back edge: the face's boundary line shows where the outline now gives way (`over_outlines`). Open: put the arrows over
-that line too, then test and picture. Dark is not good yet: design stays on hold.
+**23:20:** kmac green (44 mesh tests, brep clippy; only bool's gate is left for 9addee6312). Glyph ticket dropped (lead): psui's b7a04217fd did
+it; worktree look-glyphs and its branch are removed, the ticket is ticked. mk2's pictures (`win/mk2/`), both themes at 200 %: mk-thin (sharp tip, thin sheet), ds-extrude,
+s-section-view-two-planes are clean. mk-asmsel had the picked face's boundary line over the move arrows, in light too.
+Two faults found and fixed on look-last (`736cccd184`, `f57d66f7bc`), tests written, **not run yet**:
+- the line over the arrows: asm_scene.rs draws picked lines once more on top (live's look for a picked edge); a picked face's boundary is left
+  out of that copy in the new look (`under_handles` in shaders.wgsl). Test `handles_lie_over_a_picked_faces_boundary`.
+- the purple line under a circle: a tilted sketch line sank by half into the face it lies on, the "occluded" copy showed there, its rim
+  didn't. In the new look a line with `pick_plane` follows its plane's depth. The arrow test now asks for the rim on both sides.
+- the section view's handle ended in a lump (two filled rings round one point): now one ball, the lit ring over it (`640cb8b618`, assembly and
+  Part Studio). Scene mk-ball. Scenes an-curve, an-dev, lit-states corrected (they picked too little).
+Open, small: a cut face's outline (section_caps.wgsl, a pixel pass) steps in whole pixels in both looks; not started.
+Running: `look-sp5` (spark: render tests + clippy of look-last -> sp5.finished), `look-mk5` (ymini2: part-studio-ui tests, app, pictures ->
+mk5.finished, `win/mk5/`), look-bandtime, then look-cof (needs look-mesh-gate on agent/look-coarse).
+Next: read both, `python3 lit5.py mk5` (one sheet per theme, with a picked edge of its own now), pictures at 200 %, paths to the lead, tell design.
+After bandtime: cherry-pick 736cccd184's render part to look-faults (agent/look-marks), then land it.
 Branches (nothing landed):
-- `agent/look-last` (worktree look-sketch) `7d45ababeb`: + `7cdb81600e` (Marks' new fields in the hairline test), `8bed9fd1c2` (a cut part's
+- `agent/look-last` (worktree look-sketch) `640cb8b618`: + `7cdb81600e` (Marks' new fields in the hairline test), `8bed9fd1c2` (a cut part's
   ground: `bounds` in ground_shadow.rs clips each caster's box by the section planes; height stays), `7d45ababeb` (hairline test's threshold).
-  Uncommitted: new_look_tests.rs (paint, number check; **temporary `fn zz` + 2 calls: remove before the commit**).
 - `agent/look-marks` (look-faults) `98e38b29eb`: the same ground fix and test threshold. Untracked zz_band.rs, .y: never commit.
-- `agent/look-glyphs` (new worktree look-glyphs, sparse: no tests/ui-parity, off main `68ab92aeae`): nothing written yet.
 Results:
 - mkmac: scene 6 passed, assembly-ui 91 passed, clippy exit 0 (commit 13a28e06fa's tree).
 - spark `gr.finished`: ground test 4 levels with the fix, 43 without (limit then 2, now 6: the cut face casts nothing); **not rerun with 6**.
@@ -27,22 +35,7 @@ against new, bandtime.finished), then look-cof (look-coarse's kernel tests + cli
 `aa6b8935c8`; cof.finished). look-kmac (ymini, mesh): its ticket is set aside by the lead, leave it.
 Order: 1. mk2's pictures at 200 % (outline at corners and thin sheet, dark hairline gone, arrows in front, no pale patch in the cut views;
 one sheet per theme hover / picked / hover on picked). 2. purple line, `zz` out, commit, rerun the three tests + clippy. 3. tell design
-(7f55b9e2…) whether dark is good. 4. bandtime → land look-marks. 5. cof → land look-coarse. 6. glyphs.
-### UI-GLYPHS-IN-NO-FONT (lead, 22:5x; lands after 05:00; light builds through a queue; pictures at 200 %, light, dark and Classic)
-psui's `b7a04217fd` (on main) already put all these characters into Noshape Symbols and added the test over all UI texts
-(`crates/app/tests/interface_glyphs.rs`: app, app-core, ui, *-ui). Left: buttons, list arrows and row signs become our own icons; signs in
-running text or a drawing stay font (⊖ ⊲, callout ⇅ ≡, GD&T, notes, key names, "A → Z"). List: `/root/look-scratch/glyphs.txt` (`glyphs.py`).
-How: `crate::ui::glyph(name, size, colour)` tints an SVG; box = the text size now (a mark fills 0.7 of it), Classic's file in `icons/`,
-the new look's in `icons/flat/` (viewBox 24, `var(--primary)`, line 2.25, round ends). Exist: menu, more, check, ui-clear, ui-caret-*,
-ui-chevron-*, ui-arrow-up-right, axis-arrow-x/y/z, help-outline, info. To draw: return ↵, turn ↻ ⟳, turn back ↺, slide ↔ ↹, child row ↳,
-left/right arrow ← →, leader ↙, ruler tabs ⌊ ⊥ ⌋ ⫰ and solid indent marks ▼ ▲, arrow types ◄ ◁ < / •, datum areas ✕ • ◍ ▨ +.
-Places: file_tab_view 331 ☰; notifications 222-255 ✓ ✕, 312 ⋯; tab_manager 808 ↵; assembly_behaviors 4183, assembly_positions 51/70,
-assembly_ui_state 1064 (⟳ ↹ ↔; the last is a dump); assembly_bom 611 ⌄ ›; assembly_mass 433; drawing_chooser 853 ▲ (a release's mark);
-drawing_datum 28 (icon_menu takes text); drawing_gdt 466 ↙; drawing_linestyle 239 ↺; drawing_mbd 103 ✓; drawing_palette 914 ← →;
-drawing_props 559 ✕; drawing_ruler 55 and 178; drawing_styles 77 and 396; fs_notices 187 and merge_dialog 309 ↗; thickness 562 ↻;
-where_used 226 ↳; behaviors 5731 ▲ ▼; release_dialog 1744 ⓘ, 2660/2746 ▴, 2926 ←, 3337 ▲ (2847 ⟶ is a dump only); release_workflow 466 ✕.
-Tell the lead that font and test were psui's work.
-
+(7f55b9e2…) whether dark is good. 4. bandtime → land look-marks. 5. cof → land look-coarse.
 ## Newest (27 Dec, 20:45 UTC; wins over what is below)
 Lead's orders of 20:08 and 20:13: 1. now: the two picture faults of `/root/lead-scratch/relay/design-1930.md`; 2. the mesh stack is for the release after 05:00: kernel tests on a Mac, or on vibe2 after bool's fillet gate
 (about 21:00), then bool's gate for it. **Nothing of mine on vibe2 before bool reports that gate through.** The goggles file stays on vibe2 and here. 3. dragged-corner pictures. Mesh debug output into files.
