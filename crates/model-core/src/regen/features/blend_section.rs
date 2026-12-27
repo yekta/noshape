@@ -3400,9 +3400,12 @@ pub fn foot_overflow_blend(ev: &mut EvalCtx, bi: usize, edges: &[usize], r: f64)
         far
     };
     let mut adds = Vec::new();
+    let mut trimmed = vec![false; walls.len()];
     for tool in &tools {
         for piece in k::split(std::slice::from_ref(tool), &walls, &k::BooleanOptions::default())?.shape.solids() {
-            let hangs = over.iter().any(|(w, q)| holds_point(&piece, *q, near) && side(&piece, &walls[*w]) > 0.0);
+            let past: Vec<usize> = over.iter().filter(|(w, q)| holds_point(&piece, *q, near) && side(&piece, &walls[*w]) > 0.0).map(|(w, _)| *w).collect();
+            let hangs = !past.is_empty();
+            past.iter().for_each(|&w| trimmed[w] = true);
             let volume = piece.volume()?.abs();
             if debug {
                 eprintln!("foot overflow: a piece of {:.6} mm3, {}", volume * 1e9, if hangs { "cut off" } else { "kept" });
@@ -3414,6 +3417,22 @@ pub fn foot_overflow_blend(ev: &mut EvalCtx, bi: usize, edges: &[usize], r: f64)
     }
     if adds.is_empty() {
         return Ok(false);
+    }
+    // (A round only some um past the edge: OCCT's split leaves it whole, a lip on the part (DIN 444's M36 eye bolt on a Mac).)
+    let lip = |w: usize, wall: &Shape| {
+        let beside = |q: &DVec3| over.iter().any(|(o, p)| *o == w && (*q - *p).length() < 2.0 * r);
+        let out = |q: DVec3| wall.project_point(q).and_then(|pr| Ok((q - pr.point).dot(wall.normal_at_point(q)?.normalize()))).unwrap_or(0.0);
+        let points = adds.iter().flat_map(|t| t.edges()).filter_map(|e| e.edge_info().ok().map(|i| (e, i)));
+        points.flat_map(|(e, i)| (0..=128).filter_map(move |j| e.point_at(i.first_param + (i.last_param - i.first_param) * j as f64 / 128.0).ok())).filter(beside).map(out).fold(0.0, f64::max)
+    };
+    for (w, wall) in walls.iter().enumerate().filter(|(w, _)| !trimmed[*w]) {
+        let lip = lip(w, wall);
+        if debug {
+            eprintln!("foot overflow: no piece past wall {w} to cut off, the round {:.3} um past it", lip * 1e6);
+        }
+        if lip > scale * 1e-6 {
+            return Ok(false);
+        }
     }
     let rims = rounded.iter().map(|&e| shape.sub_shape(ShapeType::Edge, e)).collect::<Result<Vec<_>, _>>()?;
     let res = k::blend_direct_adding(shape, &adds, &rims)?;

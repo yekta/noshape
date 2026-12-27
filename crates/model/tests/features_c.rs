@@ -6389,6 +6389,39 @@ fn a_foots_round_past_a_plates_edge_is_trimmed_by_its_side() {
     assert_eq!((shape.faces().len(), shape.shown_topology().unwrap().edge_count()), (9, 17));
 }
 
+/// The same foot nearer its round's size from the side, the round only some um past the edge: no lip stands out of the
+/// plate's side (DIN 444's M36 eye bolt kept one of 4 um on a Mac, where the sliver wasn't cut off).
+#[test]
+fn a_foots_round_some_um_past_a_plates_edge_leaves_no_lip() {
+    use noshape_kernel as k;
+    let mut wrong = Vec::new();
+    for past in [0.5, 2.0, 4.0, 10.0, 50.0] {
+        let plate = k::make_box_corners(DVec3::new(0.0, 0.0, -10.0) * 1e-3, DVec3::new(40.0, 40.0, 0.0) * 1e-3).unwrap();
+        let axis = k::Plane::new(DVec3::new(11.0 - past * 1e-3, 20.0, 0.0) * 1e-3, DVec3::Z, DVec3::X);
+        let part = k::fuse(&plate, &k::make_cylinder(&axis, mm(8.0), mm(12.0), 2.0 * PI).unwrap()).unwrap().shape;
+        let brep = String::from_utf8(part.to_brep_bytes().unwrap()).unwrap();
+        let mut s = Studio::new();
+        s.add("importForeign", move |p| p.set("blobData", ParamValue::Text(brep)));
+        let r = s.ok();
+        let b = &r.context.bodies[0];
+        let foot = b.shape.edges().iter().position(|e| e.bounding_box(true).is_ok_and(|x| x.max.z.abs() < 1e-6 && x.min.z.abs() < 1e-6 && (x.max.x - x.min.x - mm(16.0)).abs() < 1e-5)).unwrap();
+        let pick = Reference::Edge((*b.edges[foot]).clone());
+        s.add("fillet", move |p| {
+            p.set("entities", ParamValue::Query(vec![pick]));
+            p.set("radius", expr("3 mm"));
+            p.set("allowEdgeOverflow", ParamValue::Bool(true));
+        });
+        let r = s.ok();
+        let shape = &r.context.bodies[0].shape;
+        let (lip, added) = (-shape.bounding_box(true).unwrap().min.x * 1e6, (shape.volume().unwrap() - part.volume().unwrap()) * 1e9);
+        // (The round's whole ring but for the sliver past the side: 105.2156 mm³.)
+        if !shape.is_valid() || shape.open_edges().unwrap() != 0 || lip > 0.3 || (added - 105.2156).abs() > 0.1 {
+            wrong.push(format!("{past} um past: valid {}, a lip of {lip:.3} um, {added:.4} mm³ added, {} faces", shape.is_valid(), shape.faces().len()));
+        }
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
 /// The whole top face of an L plate with a flush 45° gusset (live gusset-1227): the two foot rounds meet round the
 /// gusset's corner in a mitre, and the outline's rounds run over their ends in tori.
 #[test]
