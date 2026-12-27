@@ -1451,7 +1451,9 @@ impl AssemblyView {
             let tg = targets.clone();
             m.push(item("Check interference…", move |t, _, cx| t.open_interference_with(tg.clone(), cx)));
         }
-        let mates: Vec<MateId> = asm.mates.iter().filter(|mt| mt.instances().iter().any(|i| targets.contains(i))).map(|mt| mt.id).collect();
+        // (A Group holds its instances as a mate does: live asm-group-hide-instances s14.)
+        let grouped = asm.groups.iter().filter(|g| g.instances.iter().any(|i| targets.contains(i))).map(|g| g.id);
+        let mates: Vec<MateId> = asm.mates.iter().filter(|mt| mt.instances().iter().any(|i| targets.contains(i))).map(|mt| mt.id).chain(grouped).collect();
         if !mates.is_empty() {
             if multi {
                 m.push(MenuEntry::Sep);
