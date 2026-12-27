@@ -1,4 +1,4 @@
-# look: handoff (2026-12-27, 01:31 UTC)
+# look: handoff (2026-12-27, 01:46 UTC)
 
 Owns the icons, the 3D view's look and the view cube, sketch mode's look, and the new look of Documents, Preferences, company settings, history, releases,
 Feature Studio, section view, analysis panels, tool search and About (docs/DESIGN.md; briefs in `/root/lead-scratch/design/prompt-common.txt` and `prompt-look.txt`).
@@ -16,28 +16,29 @@ The new look shows only with `NOSHAPE_THEME=light|dark` or the choice in Prefere
 ## Branches (three worktrees, the most allowed)
 | Branch | Worktree | State |
 |---|---|---|
-| `agent/look-after` | look-sketch | 18 commits, rebased by land.sh; box tests green on `34f8ead090`; `look-land` was still in land.sh's clippy check at 01:31 -> `/root/look-scratch/land-look-sketch.log` (`QUEUED <sha>`) |
-| `agent/look-faults` | look-faults | `f59ce897f2`, 2 commits on look-after: faults 2 to 6. Theme test and guard green; **not compiled yet**, no pictures |
-| `agent/look-mesh` | look-mesh | parked in `585adc1070` with its debug and probe: not to land as it is, see the mesh part |
+| `agent/look-after` | look-sketch | **queued to land** as `381c26e8` at 01:36 (18 commits) |
+| `agent/look-faults` | look-faults | `7c3d564168`, on look-after: faults 1 to 6 written. Theme test and guard green; first compile waits in ymini2's queue; the "work so far" commits to be joined into one before landing |
+| `agent/look-mesh` | (none) | parked in `585adc1070` with its debug and probe: not to land as it is, see the mesh part |
+| `agent/look-stl` | look-mesh | `200106bb5e` on main: an export whose mesh has gaps says so (bell, file tab message, op's `warning` and `open_parts`). Not compiled |
 
 `agent/look-after-before`, `-old`, `agent/look-top`, `agent/look-stack` are backups. Once look-after is queued: check out `agent/look-faults` in look-sketch (warm copies on the hosts) and remove the worktree look-faults.
 When it lands: tell design the sha, that faults 4 to 6 touch `release_dialog.rs` (design's branch does too), and: `modal_foot`, `one_line`, `page_second` on the button scale, dialog title row 52 against DESIGN.md's 48.
 
 ## The six faults (lead, from the pictures at 200 %)
-1. **Sketch curves look angular: to do.** At most 0.1 px off at any zoom, both looks; snapping and picking as they are; measure a drag in a large sketch before and after; tell qa the Classic pictures change.
-   The lead's guess (`sketch_mode.rs` `screen_outline`) is only box selection's. The curves come from `sketch_display` (`crates/model-core/src/regen/display.rs:618`): `tol` = sketch size x 2.5e-4, whatever the zoom.
-   Plan, not begun: `SketchCurveDisplay` keeps its exact curve (`#[serde(skip)] Option<Curve2>`, not for lines); `SceneOptions` gets the sag allowed in the world; the builder (`builder.rs:1201`, 1302, 1318 and the lit
-   curve at 350) splits the curve by it, never coarser than now for what is measured or picked (`c.points` stay); the Part Studio sets it from the view's scale in steps of two and rebuilds once the camera rests at a finer step (`ViewportEvent::CameraChanged`, `part_studio/mod.rs:3173`).
-   In `sketch_mode.rs` the drawn calls of `tessellate` (11378 to 12014: 0.25, 0.5 and 1 px) take 0.05 px (logical, 0.1 on a 2x screen), as `ARC_PREVIEW_TOL_PX` does. Regions' fills use the same `tol` and stay chords: check them zoomed in.
+1. **Sketch curves**: written. A displayed curve keeps its exact `Curve2` (`SketchCurveDisplay::curve`, a region its `shape`, a sketch its `tolerance`); `crates/scene/src/sketch_split.rs` splits what the view shows to 0.05 logical px
+   (fills to 0.5, under their line) while the scene is built (`SceneOptions::sketch_view`); `PartStudioView::split_sketches` builds the scene again off the UI thread at each camera change that needs it (split for twice the zoom and three
+   times the area, made again at 1.4 times). Displayed points, picks and snaps unchanged. `sketch_mode.rs`: every preview through `drawn_sag` / `drawn_points`. Tests: geom.rs (2), sketch_split.rs (2), latency_tests.rs `a_circle_zoomed_into_...`.
+   Left: compile, the drag in a large sketch with and without (`ffdrag.sh`: 400 circles, `NOSPLIT=1` in a scratch copy), ops' `render` could pass a view too, tell qa the Classic pictures change.
 2. The picture box stays on hovered and picked tiles and rows (`start_picture`: the tile's own fill there). Done, to be seen.
 3. Create is 195 wide, as the rows (light.toml `start.create.width`). Done, to be seen.
-4. Release dialog: search, lines, title, "..." and buttons at `modal.left` (`dialog_line_over/under` in `crates/ui/src/pane.rs`, `modal_side`). Done, to be seen. Still to check for the same: the other large dialogs
-   (`fs_import.rs`, `fs_notices.rs`, `version_properties.rs`, `compare_mode.rs` use `line_over/under`; `config_visibility.rs`, `input_propagation.rs`, `shortcut_sheet.rs` use `modal_top`).
+4. Release dialog: search, lines, title, "..." and buttons at `modal.left` (`dialog_line_over/under` in `crates/ui/src/pane.rs`, `modal_side`). Done, to be seen. The same in version properties, configuration
+   visibility and input propagation (fs import, notices and compare are side panels, with their own inset). To be seen: those three and the shortcut sheet.
 5. Text 10 px from every field's edge (`select.left` + its line): name (`px(0)` before `input_box`), text boxes (new global `TextBoxLook` in the vendored input, set in `main.rs` for the new look only). Done, to be seen.
 6. Scrolled notes are cut at their padding (`TextBoxLook`, `text_layer.rs`; not in code editors). Done, to be seen.
 
 ## In flight (units, don't start again)
-- `look-land`: see above. Nothing else runs; the mesh probe `c` is done.
+- `look-ff` (`ff.sh`, ymini2 ticket 1798335589): sketch and scene tests, `cargo check` of the app -> `/root/look-scratch/ff.finished`. Then `ffdrag.sh` (the Part Studio test and the drag) -> `ffdrag.finished`, and
+  `ffpics.sh` (build and pictures of the six faults, light and dark) -> `ffpics.finished`, `win/ff/<theme>/{sk-fill,docs-pics,rel-pics,sk-look,s-cfg-visibility,...}`. Start each as `systemd-run -q --unit=look-<name> -E HOME=/root -E PATH="$PATH" bash <script>`.
 - `look-whole.timer`, 05:10 UTC on 27 December: `whole.sh` on ymini2 -> `whole.finished`: Classic against New in the 3D view. Needs the worktree look-sketch and ymini2 `agents/look-panels`. The bench has not been compiled.
 - spark `look-sk4` waits aside. `look-chk8` is stopped (its pictures came from ymini2).
 
