@@ -1,57 +1,39 @@
-# look: handoff (2026-12-27, 19:46 UTC)
-## Newest (27 Dec, 19:46 UTC; wins over what is below)
-Lead's orders of 19:29, in this order: 1. mesh faults, goggles first (this machine and vibe2 only; in the land queue by 22:00 for the 05:00 release, crates/brep through bool's gate first);
-2. the two picture faults of `/root/lead-scratch/relay/design-1930.md`; 3. dragged-corner pictures, checked at 200 %. **Print counts and the few lines needed, all other output into a file.**
+# look: handoff (2026-12-27, 20:20 UTC)
+## Newest (27 Dec, 20:20 UTC; wins over what is below)
+Lead's orders of 20:08 and 20:13: 1. now: the two picture faults of `/root/lead-scratch/relay/design-1930.md`; 2. the mesh stack is for the release after 05:00: kernel tests on a Mac, or on vibe2 after bool's fillet gate
+(about 21:00), then bool's gate for it. **Nothing of mine on vibe2 before bool reports that gate through.** The goggles file stays on vibe2 and here. 3. dragged-corner pictures. Mesh debug output into files.
 
-### 1. Mesh (goggles)
-- **The stack is committed** on `agent/look-mesh` (worktree look-mesh, base c8b5b4e191, not rebased): `f9f8088a37` the mesh commit (now 12 rounds, spline bends measured once, LOOP_HAIR gone,
-  rasters kept by the count of B-spline faces, a derivative grid summed a row at a time, quarters instead of halves after 6 rounds), `07d3728c65` edge past its curve's end,
-  `08b0848d4c` walls beside a freeform face (offset surfaces). Uncommitted there on purpose, never commit: `mod zz_probe` in kernel tests/all.rs, ZZ_NOFINER in cpp/mesh.cpp, `.zz*`, zz_probe.rs.
-- **Proven** with `ordloc/bin-all` (19:38 build: 12 rounds, edge, offset, loose, rasters by splines; without the grid sums and the quarters): all three goggles bodies wholly ours
-  (147/147, 207/207, 41/41) and 0 open sides at all four qualities; faces past the area limit add up to under 0.1 mm2 on each of the first two bodies; the third has one, f0 +0.9 % of 52.6 mm2 at fine
-  (the same before today's changes; main has -1.6 %). LOOP_HAIR changed no line on the three private bodies. The loose-edge test and the wall test passed in `planar_mesh::`.
-- `mesh::` and `nurbs::` tests in brepmut: 61 passed, 1 ignored, with the grid sums, but without quarters, edge fix and offset surfaces. `rust_mesh::` was cut off at 58 s: 11 passed and 2 ignored up to there;
-  `a_degenerate_face_doesnt_hold_the_display_mesh` fails locally only because its data file lies at vibe2's path. Run the rest in parts.
-- **Not proven**: the final stack as committed. `cr15.finished` (unit look-cr15, vibe2) = the stack built just before the ring code came out, with the brep mesh and nurbs tests; its binary is `ordloc/bin-15`.
-  Removing the ring code (it helped none of the 3 bodies: their walls are spindle rings, minor 5 over major 2 mm by my reading) is not compiled.
-- **Speed is the open point** (bar: nobody 20 % and 0.1 s slower). With offsets, 6 rounds against bin-cr12o of 19:21, one core, coarse/medium/fine: 82dc181e 502/382/408 -> 1102/1192/1214 ms
-  (bin-all: 922/965/1151); plate 9babac52 38/28/22 -> 67/68/187 ms, the other four plates alike; 242a83fe 636/1398/14832 -> 1436/1165/2679 ms. The grid sums and the quarters were written for these two causes:
-  time `zz_probe::left` with bin-15 on `ordloc/offb.txt` first (split it, under a minute each).
-- **cr13** (unit look-cr13, waits in vibe2's slot): its cr12 and cr12e binaries had main's C++ in them (rsync kept old times; touch the sources before a build there). Rebuilt 19:41 and swapped in; cr12o is replaced by cr15's.
-  Read `cr13.finished`, `ordloc/ar-{c0,cr12,cr12e,cr12o}.out`, `lt-*.out`: no body over the bar, total within 10 %, no new open sides. cr12/cr12e/first cr12o results from before 19:41 don't count.
-- **agent/look-coarse** (worktree look-mesh-gate, off main, kernel only, no bool gate): `8d19c5d8b2` + `aa6b8935c8` loose edge inside a flat face. Wait for `coarse-test.finished` (ymini2, first commit only)
-  and `cof.finished` (`lf-*`: nobody over the bar at q 6 and 3); then land.
-- **Next**: bin-15 times -> fix or drop what is over the bar -> cr13's numbers -> rebase, `tools/bool/gate.sh <sha>` on the whole stack (asked the lead whether all three may go in one run; no answer yet) -> land,
-  tickets from `tickets-mesh.diff` (COARSE_SHA, new counts), tell psui the sha, clean-up below. New P3 for the ring walls (020d3fc3, 723bdbe1, 76b75cf7).
-
-### 2. The lead's two picture faults: `agent/look-marks`, worktree look-faults, off main, one commit `9bd714301c`
+### 1. The two picture faults: `agent/look-marks`, worktree look-faults, off main, one commit `55140128ff`
 - Outline: assemblies pushed a selected part's faces out one by one, so corners stayed open. The new look now uses the Part Studio's band round the whole image (`BAND`, `scene.body_outline`).
 - Marks: new `crates/scene/src/handle_marks.rs`: one outline round all strokes that touch, the small rings and the triads' heads filled; the pointer still hits the old strokes (a pick-only copy). Also in Part Studio's
-  `section_manip.rs` and `triad.rs`. Faded handles (while another is dragged) stay hollow. Classic draws as before by the code; not compared in pictures.
-- Syntax and guard ok; **not compiled, no picture yet**. The same change lies uncommitted in look-sketch (on look-last), where it is built: `marks-build.finished` (ymini2: clippy, 3 new tests, assembly tests),
-  `lastpics.finished` (section view, `win/last1`), then `markpics.finished` (`win/marks`: mk-explode, mk-asmsect, mk-asmsel, light and dark). Check at 200 %, fix, land look-marks, send the lead the crops.
-  Once landed, drop the uncommitted copy in look-sketch before look-last is rebased.
+  `section_manip.rs` and `triad.rs`. Faded handles stay hollow. Classic keeps its drawing order (read in the code; no picture compared). `handle_marks.rs` alone compiles and passes its 3 tests and clippy
+  against stubs (`/root/look-scratch/hmstub`); the rest is not compiled yet.
+- Unit **look-mkmac** (`mkmac.sh`, ymini2, ticket 5513, after qa's timing and design's build) builds look-last (old base) + marks, takes pictures into `win/mk/<theme>/<scene>/`, then tests and clippy -> `mkmac.finished`.
+  Check at 200 %, light and dark; fix; `landv.sh look-faults`; send the lead the crops.
 
-### 3. Dragged corner
-- Unit look-inkdrag still waits in spark's queue. When `inkdrag.finished` exists: `python3 /root/look-scratch/dragba.py`, look at `ink-drag-ba/` at 200 %, then send the lead those paths with `ink-ba/`.
+### 2. Mesh stack: `agent/look-mesh`, worktree look-mesh, three commits, tip `9addee6312` on today's main
+- Uncommitted there on purpose, never commit: `mod zz_probe` in kernel tests/all.rs, ZZ_NOFINER in cpp/mesh.cpp, `.zz*`, zz_probe.rs.
+- Proven: goggles bodies 207/207, 147/147, 41/41 faces ours, 0 open sides at all four qualities; brep --lib 115 passed. Times at opt 3 are inside the bar on 4 cores (the lead has the numbers); on one core four plates at fine are not.
+- Unit **look-kmac** (`kmac.sh`, ymini, from the clean worktree look-mesh-gate, detached at 9addee6312): kernel mesh tests and brep clippy -> `kmac.finished`.
+- After bool's gate: `bash /root/look-scratch/aftergate.sh` (starts cr19 kernel tests, cr20 clippy + brep tests + `tools/bool/gate.sh 9addee6312` -> `gate-stack.finished`, cr13b all 873 bodies -> `cr13.finished`, then
+  `cof.finished` for look-coarse). If kmac is green, leave cr19 out.
+- Then `tickgen.py` on `ordloc/ar-cr12o.out` for the counts in `tickets-mesh.diff` (COARSE_SHA; MESH-OPEN-242A83FE is closed now; new P3 for the ring walls of 020d3fc3, 723bdbe1, 76b75cf7), land with the tickets, send the
+  lead and psui the sha. Release note: "large trimmed faces and narrow fillet ends no longer show black, missing or collapsed" (no promise of "no gaps").
 
-### Kept from before
-- Picture branch landed as `5baae8555f`: branches look-fields and its three backups and ymini `look-shots/rt` can go (the worktree look-faults now holds look-marks).
+### 3. The rest
+- `agent/look-coarse`: `8d19c5d8b2`, `aa6b8935c8`, kernel only, no bool gate. `coarse-test.sh` (ymini2) again after mkmac: it runs in look-mesh-gate, so check the branch out there first. Then `cof.finished`, clippy, land.
+- `agent/look-last` (worktree look-sketch): my 3 commits rebased at 20:16 onto design's `79a03d61fc`, theme tests and guard green, not compiled there; on top the marks commit, to drop once look-marks is on main.
+  Lands after design's. Backup `look-last-2016`. To check in pictures: title bar, tab bar with a folder, Configurations' empty note, Section view, drag arrows, analysis marks.
+- Dragged corner: unit look-inkdrag waits on spark (ticket 2140942, the lead's aside list) -> `inkdrag.finished`, `python3 /root/look-scratch/dragba.py`, check at 200 %, send with `ink-ba/`.
+- Delete at the end: private copies (vibe2 `~/tmp/look-gog`; local `gog/`, `pg/gog1.png`, `ordloc/{gb0,gb6}.*`, `gogck.out`, `g-*.txt`, `gg-*.out`, `hl-*`, `aa-*`, `ck-*`, `wb-*`, `wv-*`), `ordloc/bin-*`, `ordloc/o3-*`,
+  `hmstub`, `/tmp/look-82.perf`, branches look-mesh-1945, look-mesh-2005, look-last-2016.
 - Left aside: 269c06e4 is a broken input (edge tolerance 2.5 mm); 09489f90 f17/f19 are endless planes; 818552c9, 91923f72 loose edges not looked into.
-- New copies to delete at the end: vibe2 `~/tmp/look-gog/bin-*`; local `ordloc/bin-*`, `ordloc/{hl,aa,ck,wb,wv}-*`, `/tmp/look-82.perf`; branch `look-mesh-1945` (the stack before today's amend).
 
 ## Orders in force (lead, 17:18), in this order
 1. The picture branch: landed as `5baae8555f`.
 2. Dragged-corner pictures (spark, after bool's second half, about 19:30): check at 200 % first, faults fixed before 22:00.
 3. `agent/look-last` in a build gap on spark or on ymini2. 4. Body 242a83fe's open sides and the mesher checks on vibe2, one job at a time there.
 Deletes: full literal paths only (NO-APPROVAL-PROMPTS). 40 lines at 160 characters per command. End the turn at 180k.
-
-## Picture branch: agent/look-fields, worktree look-faults, clean, clippy clean over every crate it touches (ymini2)
-- Backups look-fields-before-main, -before-stack, -before-cut: delete once landed, also ymini `look-shots/rt`.
-- Pictures: `/root/look-scratch/ink-ba/` (before/after crops, sheet-dark.png, sheet-light.png) right at 200 %, not sent yet.
-- unit look-inkdrag (waits on spark) -> `inkdrag.finished`. It still has to show: the dragged corner before (`win/inkdo/p8x2/<theme>/ink-drag`) and after (`win/inknew/p8x2/<theme>/ink-drag`),
-  frames held-0, held-1, let-go-0, let-go-1, after: lines and points in the right ink on the light and dark part, nothing coarse left after the release, no flicker of a text's ink.
-  Make crops like inkba.py, look at 200 %, send the lead all paths in one message.
 
 ## agent/look-last (worktree look-sketch, on design's 5bdad19d84), 3 commits, HEAD 21042a9f53
 - The last typed-in looks as tokens, darker drag arrows in light: clippy, theme tests, guard, render's overlay tests green on ymini2 on this base (last3.finished).
