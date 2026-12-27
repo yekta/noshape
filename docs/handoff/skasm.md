@@ -1,9 +1,18 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-27 00:30 UTC. Read docs/DECISIONS.md first; history (all states until 12-26 16:44) is in docs/handoff/archive/skasm.md.
+Updated 2026-12-27 00:33 UTC. Read docs/DECISIONS.md first; history (all states until 12-26 16:44) is in docs/handoff/archive/skasm.md.
 
 ## Now
 
+- **FIRST, before everything except landing b13 (lead, 12-27, from the user's own bug report):** docs/TICKETS.md, newest section "lead 12-27"; cases in /root/keep/lead/goggles-1227/*.fs, run.py there
+  shows how to run them.
+  - **FS-SPLIT-PIECE-FINDS-SIBLINGS (P0):** after opSplitPart, a transient query of the piece that kept the body's id also finds its siblings, so opDeleteBodies deletes both and the feature says Ok. The
+    lead reproduced it on main 08339532e2. The rule is `split_from` in crates/custom/src/custom/host/query.rs `from_ref`, added in 6941806b70 for cf-part-draft, which has to keep building as live. The
+    lead's reading, not proven: a reference taken before the split finds all pieces, one evaluated after it only its own.
+  - FS-SPLIT-ATTRIBUTE-ONE-PIECE (P1) and FS-SPLIT-NO-CHANGE-SILENT (P2, a split that cuts nothing) come with it.
+  - live2 is capturing live for all three and sends me the answers. Write the P0's test and code meanwhile, in its own branch from main, but **land none of the three before its live answer is in**.
+  - Worktrees: three are in use (skasm-next, skasm-perp, skasm-handoff), so commit first and make the branch in skasm-perp or skasm-next only while no waiting ticket still copies from it: skasm-cw takes
+    skasm-perp's tree when skasm-cv ends, skasm-j6 has copied skasm-next already.
 - Order (lead, 12-27 00:16): read pwx's results on vibe2, land b13 as soon as its check on ymini2 is clean, then skasm-perp, then skasm-pcb. On ymini tickets of at most 40 minutes. The text question waits
   for live2's sharper take ("H", "HHHH").
 - **b13 = agent/skasm-b13 (worktree skasm-next), nineteen commits, head 0bc175a73e.** Its check is unit **skasm-j6** (ymini2, j5.txt; ticket 37869, first in the queue at 00:28): sketch, scene, render's
