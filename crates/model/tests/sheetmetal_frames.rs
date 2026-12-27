@@ -617,6 +617,34 @@ fn corner_break_conic_and_asymmetric_fillets() {
     assert!(near(volume(&r, 0) * 1e9, expected, 1e-4), "{} vs {expected}", volume(&r, 0) * 1e9);
 }
 
+/// A corner break's Curvature section is the Fillet feature's: 6 mm at magnitude 0.7 takes 2.4128 mm² of a square corner
+/// (live c2-cov2-sm-corner-break-relief-joint's Corner break fillet curvature; an arc takes 7.7257). By Width too.
+#[test]
+#[ignore = "T2: sheet metal / frames (P3), long std regenerations"]
+fn corner_break_curvature_fillets() {
+    let mut s = plate();
+    for (corner, control) in [((0.0, 40.0), "RADIUS"), ((60.0, 0.0), "WIDTH")] {
+        let r = s.ok();
+        let v = vertex_at(&r, 0, DVec3::new(mm(corner.0), mm(corner.1), mm(2.0)));
+        s.add("sheetMetalCornerBreak", move |p| {
+            p.set("entities", ParamValue::Query(vec![v]));
+            p.set("blendType", en("FILLET"));
+            p.set("blendControlType", en(control));
+            p.set("crossSection", en("CURVATURE"));
+            p.set("radius", expr("6 mm"));
+            p.set("filletWidth", expr("6 mm * sqrt(2)"));
+            p.set("magnitude", expr("0.7"));
+        });
+    }
+    let r = s.ok();
+    for p in [(6.0, 40.0), (0.0, 34.0), (54.0, 0.0), (60.0, 6.0)] {
+        vertex_at(&r, 0, DVec3::new(mm(p.0), mm(p.1), mm(2.0)));
+    }
+    let expected = (60.0 * 40.0 - 2.0 * 2.412834) * 2.0;
+    // (Live's curve is within 0.004 mm² of the Fillet's.)
+    assert!(near(volume(&r, 0) * 1e9, expected, 0.02), "{} vs {expected}", volume(&r, 0) * 1e9);
+}
+
 /// A box with an R 15 vertical corner converted, its top excluded, one bend at the front's foot (corner-break model F):
 /// the floor and the rolled corner stop the minimal clearance short of their arc rip (live: Part 6 15/31/18,
 /// 15956.448 mm³, box max x 1099.98, y 59.98).

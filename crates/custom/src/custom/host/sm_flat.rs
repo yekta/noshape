@@ -14,6 +14,7 @@ use super::{context_arg, convert::*, run_op};
 use crate::naming::Name;
 use crate::reference::BodyId;
 use crate::regen::eval::{FResult, FeatureError, err};
+use crate::regen::features::blend_section::curvature_profile;
 use glam::DVec3;
 use noshape_featurescript::interp::{Interp, NativeFn, R};
 use noshape_featurescript::value::Value;
@@ -35,23 +36,44 @@ fn fe(e: impl ToString) -> FeatureError {
 #[derive(Clone, Copy)]
 enum Break {
     Fillet(f64),
-    /// An asymmetric or conic fillet: the distances along the first and the second side at a square corner (live's
-    /// radius and other radius, flipped onto the first side by Flip: R 4 / 9 at (800, 60) runs 9 along x = 800), and the
-    /// conic's rho (none: elliptical).
-    Conic(f64, f64, Option<f64>),
+    /// An asymmetric, conic or curvature continuous fillet: the distances along the first and the second side at a square corner (live's
+    /// radius and other radius, flipped onto the first side by Flip: R 4 / 9 at (800, 60) runs 9 along x = 800).
+    Section(f64, f64, Section),
     /// A fillet whose tangent points lie this far apart (live's Width control: 8 mm at a square corner, R 5.657).
-    FilletWidth(f64),
+    FilletWidth(f64, Section),
     /// The distances along the first and the second side.
     Chamfer(f64, f64),
     /// The distance along one side (the second with `true`) and the angle from it.
     ChamferAngle(f64, f64, bool),
 }
 
-/// The curve across a broken corner: a fillet's arc of this radius, a conic of this weight about the corner, a chamfer.
+/// A fillet's cross section, as the Fillet feature's.
+#[derive(Clone, Copy, PartialEq)]
+enum Section {
+    /// Circular, elliptical where the two distances differ.
+    Round,
+    Rho(f64),
+    /// Curvature continuous with the sides, by its magnitude.
+    Curvature(f64),
+}
+
+/// The curve across a broken corner: a fillet's arc of this radius, a conic of this weight about the corner, a
+/// curvature continuous one of this magnitude, a chamfer.
 enum Corner {
     Arc(f64),
     Conic(f64),
+    Curvature(f64),
     Line,
+}
+
+fn fillet_by_radius(i: &mut Interp, def: &Value, section: Section) -> R<Break> {
+    let r = def_length_opt(def, "radius").ok_or_else(|| i.error("sheetMetalApplyInFlat: a fillet needs radius"))?;
+    let other = if def_bool(def, "isAsymmetric", false) { def_length_opt(def, "otherRadius") } else { None };
+    Ok(match other {
+        None if section == Section::Round => Break::Fillet(r),
+        Some(o) if def_bool(def, "flipAsymmetric", false) => Break::Section(o, r, section),
+        o => Break::Section(r, o.unwrap_or(r), section),
+    })
 }
 
 fn sheet_metal_apply_in_flat(i: &mut Interp, a: Vec<Value>) -> R<Value> {
@@ -73,16 +95,16 @@ fn sheet_metal_apply_in_flat(i: &mut Interp, a: Vec<Value>) -> R<Value> {
                 Break::Chamfer(w, w)
             }
         }
-    } else if def_enum(&def, "blendControlType").as_deref() == Some("WIDTH") {
-        Break::FilletWidth(def_length_opt(&def, "width").ok_or_else(|| i.error("sheetMetalApplyInFlat: a fillet needs width"))?)
     } else {
-        let r = def_length_opt(&def, "radius").ok_or_else(|| i.error("sheetMetalApplyInFlat: a fillet needs radius"))?;
-        let other = if def_bool(&def, "isAsymmetric", false) { def_length_opt(&def, "otherRadius") } else { None };
-        let rho = if def_enum(&def, "crossSection").as_deref() == Some("CONIC") { def_number(&def, "rho") } else { None };
-        match (other, rho) {
-            (None, None) => Break::Fillet(r),
-            (Some(o), _) if def_bool(&def, "flipAsymmetric", false) => Break::Conic(o, r, rho),
-            (o, _) => Break::Conic(r, o.unwrap_or(r), rho),
+        let section = match def_enum(&def, "crossSection").as_deref() {
+            Some("CONIC") => def_number(&def, "rho").map_or(Section::Round, Section::Rho),
+            Some("CURVATURE") => def_number(&def, "magnitude").map_or(Section::Round, Section::Curvature),
+            _ => Section::Round,
+        };
+        if def_enum(&def, "blendControlType").as_deref() == Some("WIDTH") {
+            Break::FilletWidth(def_length_opt(&def, "width").ok_or_else(|| i.error("sheetMetalApplyInFlat: a fillet needs width"))?, section)
+        } else {
+            fillet_by_radius(i, &def, section)?
         }
     };
     // The definition corners behind the picks: (definition body, vertex point).
@@ -223,19 +245,26 @@ fn broken_loop(wire: &Shape, v: DVec3, n: DVec3, how: Break) -> FResult<Option<S
         let t = r / (theta * 0.5).tan();
         (t, t, Corner::Arc(r))
     };
+    let across = |section: Section| -> FResult<Corner> {
+        Ok(match section {
+            Section::Round => Corner::Conic((theta * 0.5).sin()),
+            Section::Rho(rho) if rho <= 0.0 || rho >= 1.0 => return err("Rho must be between 0 and 1"),
+            Section::Rho(rho) => Corner::Conic(rho / (1.0 - rho)),
+            Section::Curvature(m) => Corner::Curvature(m),
+        })
+    };
     let (r1, r2, curve) = match how {
         Break::Fillet(r) => fillet(r),
-        Break::FilletWidth(w) => fillet(w / (2.0 * (theta * 0.5).cos())),
-        // Offsets a1 / a2 from sides 2 / 1, the distances along them at a square corner; a circle's weight without rho.
-        Break::Conic(a, b, rho) => {
+        // At equal distances, whatever the section.
+        Break::FilletWidth(w, section) => {
+            let (t, _, arc) = fillet(w / (2.0 * (theta * 0.5).cos()));
+            (t, t, if section == Section::Round { arc } else { across(section)? })
+        }
+        // Offsets a1 / a2 from sides 2 / 1, the distances along them at a square corner.
+        Break::Section(a, b, section) => {
             let (a1, a2) = firsts(a, b);
-            let w = match rho {
-                Some(rho) if rho <= 0.0 || rho >= 1.0 => return err("Rho must be between 0 and 1"),
-                Some(rho) => rho / (1.0 - rho),
-                None => (theta * 0.5).sin(),
-            };
             let (s, c) = theta.sin_cos();
-            ((a1 + a2 * c) / s, (a2 + a1 * c) / s, Corner::Conic(w))
+            ((a1 + a2 * c) / s, (a2 + a1 * c) / s, across(section)?)
         }
         Break::Chamfer(a, b) => {
             let (x, y) = firsts(a, b);
@@ -264,6 +293,7 @@ fn broken_loop(wire: &Shape, v: DVec3, n: DVec3, how: Break) -> FResult<Option<S
             k::make_arc_3pts(p1, centre - bis * r, p2).map_err(fe)?
         }
         Corner::Conic(w) => k::make_bspline(&[p1, v, p2], Some(&[1.0, w, 1.0]), &[0.0, 1.0], &[3, 3], 2, false).map_err(fe)?,
+        Corner::Curvature(m) => curvature_profile(v, p1, p2, m)?,
         Corner::Line => k::make_line(p1, p2).map_err(fe)?,
     };
     let mut out: Vec<Shape> = Vec::with_capacity(edges.len() + 1);

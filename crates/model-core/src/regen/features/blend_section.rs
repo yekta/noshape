@@ -663,7 +663,7 @@ fn pinch_corner(spec: &BlendSpec, side: usize, before: &(DVec3, Frame, bool, DVe
 /// first three on a face make it G2 to the face, u = ⅔(1−m), and v puts the
 /// midpoint at (1−m)/2 from the corner on each face; when that would leave
 /// the face, v stays at 0.001 and u keeps the midpoint (m = 0.8).
-fn curvature_profile(corner: DVec3, a: DVec3, b: DVec3, m: f64) -> FResult<Shape> {
+pub fn curvature_profile(corner: DVec3, a: DVec3, b: DVec3, m: f64) -> FResult<Shape> {
     if !(0.0..1.0).contains(&m) {
         return Err(fail("curvature magnitude out of range"));
     }
