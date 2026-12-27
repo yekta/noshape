@@ -1212,6 +1212,32 @@ fn a_shell_whose_slab_fuse_widens_a_vertex_builds_after_a_step_round_trip() {
     assert!((vol(&r) * 1e9 - 46151.07).abs() < 0.05, "{} mm³", vol(&r) * 1e9);
 }
 
+/// SHELL-IMPORTED-SLOT-OUTWARD: a block's elliptic hole, opened, 2 mm outward, and the same block read back from STEP,
+/// where the hole's wall is a B-spline closed around: its rim runs on past the wall's own ends, in both the direct
+/// builder's body.
+#[test]
+fn an_imported_slots_wall_goes_on_past_its_ends() {
+    set_working_scale(1000.0).unwrap();
+    let ell = Segment2d::Ellipse { center: DVec2::ZERO, major_radius: 6e-3, minor_radius: 4e-3, rotation: 0.0 };
+    let foot = Plane::from_normal(DVec3::new(0.0, 0.0, -0.01), DVec3::Z);
+    let tool = extrude(&make_face(&foot, &make_wire_2d(&foot, &[ell]).unwrap(), &[]).unwrap(), DVec3::Z * 0.04).unwrap().shape;
+    let own = cut(&bx([-0.02, -0.015, 0.0], [0.02, 0.015, 0.02]), &tool).unwrap().shape.solids()[0].clone();
+    let step = std::env::temp_dir().join(format!("slot-rt-{}-{:?}.step", std::process::id(), std::thread::current().id()));
+    write_step_shapes(&step, std::slice::from_ref(&own), LengthUnit::Meter).unwrap();
+    let read = read_step(&step, LengthUnit::Meter);
+    let _ = std::fs::remove_file(&step);
+    let read = read.unwrap()[0].shape.solids()[0].clone();
+    for s in [own, read] {
+        let hole = faces_where(&s, |c| c.x.abs() + c.y.abs() < 1e-6 && (c.z - 0.01).abs() < 1e-6);
+        assert_eq!(hole.len(), 1);
+        let r = shell_solid(&s, &hole, 2e-3, ShellSide::Outside, ShellMethod::Auto).expect("the shell").shape;
+        assert_eq!(last_shell_path(), "quadrics");
+        assert!(r.is_valid());
+        assert_eq!((r.count(ShapeType::Face), r.count(ShapeType::Edge)), (14, 30));
+        assert!((vol(&r) * 1e9 - 11602.41).abs() < 0.05, "{} mm³", vol(&r) * 1e9);
+    }
+}
+
 /// Fuzz shell f815832c (live 12-10, shell-gate-1210): a block's R6 hole, removed, runs out through a 45° slope and the
 /// floor below it, shelled 0.5 mm inward. The slope's wall reaches the hole's own cylinder: live's 16 faces, the hole's
 /// band one face of 25.282 mm² (its exact area; it was 7 faces, the slope's slab leaning off the hole, 0.64 mm³ short),
