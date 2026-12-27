@@ -5065,6 +5065,58 @@ static bool ring_at_opening(const TopoDS_Edge& e, const TopoDS_Face& kept, const
   return true;
 }
 
+// The cells of a split, each hollow in the cell it lies in: OCCT can find a hollow that lies round a small cell with a cone's
+// tip "inside" that cell. Such a one goes to the smallest other cell round it, or to none if it is the space outside.
+static std::vector<TopoDS_Shape> cells_of(const TopoDS_Shape& split)
+{
+  const auto box = [](const TopoDS_Shape& s) {
+    Bnd_Box b;
+    BRepBndLib::Add(s, b, false);
+    return b;
+  };
+  const auto round = [](const Bnd_Box& a, const Bnd_Box& b) { // (whether a lies round b)
+    if (a.IsVoid() || b.IsVoid())
+      return false;
+    const gp_Pnt p = a.CornerMin(), q = a.CornerMax(), l = b.CornerMin(), h = b.CornerMax();
+    return p.X() < l.X() && p.Y() < l.Y() && p.Z() < l.Z() && q.X() > h.X() && q.Y() > h.Y() && q.Z() > h.Z();
+  };
+  std::vector<TopoDS_Shape> cells;
+  std::vector<Bnd_Box>      boxes; // (each one's first shell is its outer one)
+  std::vector<TopoDS_Shape> stray;
+  BRep_Builder              bb;
+  for (TopExp_Explorer c(split, TopAbs_SOLID); c.More(); c.Next())
+  {
+    TopoDS_Iterator   own(c.Current());
+    TopoDS_Solid      r;
+    const Bnd_Box     mine = own.More() ? box(own.Value()) : Bnd_Box();
+    const size_t      had  = stray.size();
+    bb.MakeSolid(r);
+    for (bool first = true; own.More(); own.Next(), first = false)
+      if (!first && round(box(own.Value()), mine))
+        stray.push_back(own.Value());
+      else
+        bb.Add(r, own.Value());
+    cells.push_back(stray.size() > had ? TopoDS_Shape(r) : c.Current());
+    boxes.push_back(mine);
+  }
+  for (const TopoDS_Shape& s : stray)
+  {
+    const Bnd_Box b  = box(s);
+    int           at = -1;
+    for (int k = 0; k < (int)cells.size(); ++k)
+      if (round(boxes[k], b) && (at < 0 || boxes[k].SquareExtent() < boxes[at].SquareExtent()))
+        at = k;
+    if (at < 0)
+      continue;
+    TopoDS_Solid r;
+    bb.MakeSolid(r);
+    for (TopoDS_Iterator x(cells[at]); x.More(); x.Next())
+      bb.Add(r, x.Value());
+    bb.Add(r, s), cells[at] = r;
+  }
+  return cells;
+}
+
 // A cone's piece that comes to the tip between two edges with no degenerate edge there (the general fuse leaves it out
 // where the cone's own sheet ran on past its tip): the piece with that edge; null for any other face.
 static TopoDS_Shape with_its_tip(const TopoDS_Shape& face)
@@ -6136,10 +6188,10 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
     for (const TopoDS_Shape& x : m)
       sheet_of[split.Add(x)] = (int)k;
   }
-  for (TopExp_Explorer c(mv.Shape(), TopAbs_SOLID); c.More(); c.Next(), ++cells)
+  for (const TopoDS_Shape& cell : cells_of(mv.Shape()))
   {
     int beyond = 0, within = 0, out = 0, behind = 0, past = 0;
-    for (TopExp_Explorer x(c.Current(), TopAbs_FACE); x.More() && (dbg || within + out + behind == 0); x.Next())
+    for (TopExp_Explorer x(cell, TopAbs_FACE); x.More() && (dbg || within + out + behind == 0); x.Next())
     {
       gp_Pnt p;
       gp_Dir n;
@@ -6189,25 +6241,26 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
     if (dbg)
     {
       Bnd_Box b;
-      BRepBndLib::AddOptimal(c.Current(), b, false, false);
+      BRepBndLib::AddOptimal(cell, b, false, false);
       double x0, y0, z0, x1, y1, z1;
       b.Get(x0, y0, z0, x1, y1, z1);
-      std::fprintf(stderr, "sheets:   cell %d: %.4f mm3 beyond %d within %d out %d behind %d, %.3f..%.3f %.3f..%.3f %.3f..%.3f of", cells, volume_of(c.Current()) * 1e9, beyond, within, out, behind, x0 * 1e3, x1 * 1e3, y0 * 1e3, y1 * 1e3, z0 * 1e3, z1 * 1e3);
-      for (TopExp_Explorer x(c.Current(), TopAbs_FACE); x.More(); x.Next())
+      std::fprintf(stderr, "sheets:   cell %d: %.4f mm3 beyond %d within %d out %d behind %d, %.3f..%.3f %.3f..%.3f %.3f..%.3f of", cells, volume_of(cell) * 1e9, beyond, within, out, behind, x0 * 1e3, x1 * 1e3, y0 * 1e3, y1 * 1e3, z0 * 1e3, z1 * 1e3);
+      for (TopExp_Explorer x(cell, TopAbs_FACE); x.More(); x.Next())
         std::fprintf(stderr, " %d", sheet_of.count(split.FindIndex(x.Current())) ? sheet_of[split.FindIndex(x.Current())] : -1);
       std::fprintf(stderr, "\n");
     }
     // (A crumb behind a sheet that runs on past an inward corner, there but by its edge: no hollow of live's.)
-    const bool crumb = past > 0 && !removed.empty() && volume_of(c.Current()) < 1e-2 * t * t * t;
+    const bool crumb = past > 0 && !removed.empty() && volume_of(cell) < 1e-2 * t * t * t;
     if (dbg && crumb)
       std::fprintf(stderr, "sheets:   cell %d a crumb, left solid\n", cells);
     // (Outward, one that small past an edge of the opening, a hair from the wall on one side: as most of its sides are.)
     // (Or all the space round the wall, where at a corner of the opening one face's wall ends in the next one's side run on.)
-    const bool most = outside && within > 0 && out + behind == 0 && (beyond > 10 * within || (beyond > 2 * within && volume_of(c.Current()) < t * t * t));
+    const bool most = outside && within > 0 && out + behind == 0 && (beyond > 10 * within || (beyond > 2 * within && volume_of(cell) < t * t * t));
     if (beyond > 0 && (within + out + behind == 0 || most) && !crumb)
-      cavity.push_back(c.Current());
+      cavity.push_back(cell);
     else
       mixed += beyond > 0 && within + out > 0;
+    ++cells;
   }
   lap("told");
   if (dbg)
