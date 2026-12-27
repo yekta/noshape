@@ -1,6 +1,13 @@
-# design: current state (2026-12-27 22:22 UTC)
+# design: current state (2026-12-27 22:58 UTC)
 
-## 12-27 22:36 (newest)
+## 12-27 22:58 (newest)
+- Commit `ffdb7fd969` (nothing compiled or run, only chk.sh): New document/New folder name and labels fields through new `ui::typing_box` (keyboard's line, text 12 px in, selectors prompt-name, prompt-labels); Properties' group padding (`px(inset(1.))`); tab manager: field at the rows' fills (`row_side`), 8 px under it (`above_rows`), selectors tm-search-field, tm-row; big preview drawn 8x then cut out and averaged (`tab_thumbnail::cut_out`, 512x384, was 256x192 enlarged with the white ground cut hard: our code, look isn't needed); Workspace units' line through `ui::line_over_fields`.
+- Lead's review /root/lead-scratch/relay/design-2240.md: 1, 2, 4 in that commit. 3 (Filter button's fill at rest) is the hover fill: the scene had just clicked Filter and its pointer stood there; the button also stays lit while the filter row is open. In the scene (nq7/nxq.list) move the pointer away before the picture.
+- TO DO NOW, in this order: tests for ffdb7fd969 (start-ui prompt-name lit and both texts level, tab manager edges + 8 px, Workspace units line, Properties field = label, `cut_out` on a small image: edge pixels half clear, none light); then ONE run: these + drawing-ui every_box + release-ui in_the_new_look + app imports_tiles, reference_managers + assembly a_mate_dialog + part-studio inspection. A new source: design-two (ticket 1798410590.92105, waits its turn on ymini2, isn't lost) has the old one.
+- The drawing's 10 px field is NOT found: not Edge condition (would read 8), GDT, Table's Rows (x 85). Text at 28,185, box left 18, opened by the tools at 763/801 and it stays open through the right-clicks. The message in ruler.rs now names the box: read it in that run.
+- Then the six groups not shot (nx21-11…16) and the pictures of §nx23.
+
+## 12-27 22:36
 - 76302 (ymini2, box tests, second half of the crates) ended: 2 red. `a_mate_dialog_ends_above_the_tab_bar`: the test never drew the front layer (now `open_assembly_with_front`). `every_box_of_the_drawing_stands_on_the_scale`: typed text 10 px in instead of 12 at 28,185, first seen after the tools at 763 and 801 of the bar (Note/Callout end); not found yet, the ruler now names the box's size.
 - Unit `design-two` (two.sh, two-host.sh, two.log, ends ALL-DONE) runs both and the tests of the Reference manager and Inspection on ymini2. Its ticket 1798410590.92105 was put in slotq.aside by somebody else at 22:29, so it waits; its source is from BEFORE the newest commit: run release-ui (`in_the_new_look`) and the app's `imports_tiles` test in the next ticket.
 - App build on spark is good (`ringnx`, APP-OK 22:28:49). `design-sptest` compiles, `design-nx2nd` waits for spark's slot, both behind look's test.
