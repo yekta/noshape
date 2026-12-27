@@ -1,43 +1,35 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-27 10:05 UTC. Read docs/DECISIONS.md first; history (all states until 12-26 16:44) is in docs/handoff/archive/skasm.md.
+Updated 2026-12-27 10:28 UTC. Read docs/DECISIONS.md first; history (all states until 12-26 16:44) is in docs/handoff/archive/skasm.md.
 
 ## Now
 
-- **The lead (04:17): the go-ahead holds for everything on this list, always; never end a turn waiting for it, take the next ticket.** b13 LANDED at 04:00 as 8748555067, its copies are deleted, its tickets ticked.
-- **5205bb63 LANDED 09:56 as c8572265** (split ids; both tickets ticked). qa's nine split documents passed on a branch build; it reruns them on main by itself.
-- **SECOND: GOGGLES-SPLIT-SEAM-INSIDE: 950ac060 is being checked since 09:47** (with psui's cd079693, on 5205bb63). All 176 features Ok, lower shell 134,397.24 mm3.
-- **THIRD: the work limit is QUEUED since 10:04 as 9e3805a9** (on 950ac060; full tests of featurescript, custom, model-core and model green on ymini, lexer and
-  colour commits included). Landed: tick CUSTOM-FEATURE-60-S-LIMIT and FS-SPLIT-SLIT-FAILS-A-SAVED-MODEL (seam), a note line to the lead.
-- **FOURTH: lexer and colour are QUEUED since 10:05 as 7dfc312a** (two commits, on 9e3805a9; both units are through, skasm-next is free). Landed: tick FS-LONG-LINES-SLOW and
-  FS-SET-APPEARANCE, delete the tags skasm-stack-b and skasm-colour-old, then the clean-up of the private goggles files (list below).
-- **The lead's question (09:50), may be a follow-up commit:** does a goggles feature go over 5 minutes on a very busy machine (148 s here at load 20; 16 cores)? If so the
-  clock behind the limit counts the evaluating process's CPU time, not wall time. Unit skasm-gsall runs all 16 on vibe2, nice 19: gog/gsall.txt (id, steps, wall,
-  CPU, load; GSDONE). "Goggles shells" took 40 s there at load 83. Answer the lead with the longest one.
-- skasm-cy (1dc32b with bin-hd) was withdrawn from ymini for the limit's measurement: queue it again (cyq.sh) (skasm-full is through; not queued yet).
-- **If the seam fix isn't green: what comes out with cd934f02dd** (the split commits since v0.4.118, all mine): 2dbabd1990, 53bb7138b5, 570b114464,
-  f73c1ee5ab, a16d55079e, 3270cde896 (also the sheet metal Tab), 37b912e7a3, cd934f02dd; on top cd5cb2bf23 (wireOp; same files, independent in meaning)
-  and the piece ids (5205bb63's first commit, needs cd934f02dd). The smallest cut: only 570b114464's four lines in ops.rs and its test.
-- **Library 0053 + 0054 (08:37):** libcheck.sh no longer stops at a new library: it makes the kernel link again (RELINK) and goes on; on ymini2 too.
-- **Units:** skasm-gog2, skasm-meas, skasm-col (above); skasm-j10 (ymini2, solver tests and takes); skasm-ids (waits for j10, then queues idsq.sh again: its first
-  run found the host copy agents/skasm-next deleted on ymini2, no result). skasm-tz ended, tz2.txt: spark at load 11 to 21, empty store 45 and 55 s,
-  filled 53, 74, 56 s: too busy to say anything, run again on a quiet spark before reporting.
-- **TESTS-LEAVE-FOLDERS: agent/skasm-tmp a96a39fd99, ready** (tools/tiers only: one temp folder per run of t0, t1, t2, land-checks and rb.sh, removed at its
-  end; tried over ssh and here, exit codes kept). Land it from worktree skasm-handoff when the blockers are through; then tick the ticket.
-- 1dc32b with bin-hd (skasm-cy) was ended for these; queue it again later (cyq.sh). lim2's goggles run on vibe2 is done.
-- **3. skasm-pcb:** j10 (ymini2, after skasm-ids; the lead put psui's run before it), then land; skasm-cx2 is green (152 parity tests, eight models DIFF 0). Then FS-SPLIT-CREATED-BY: agent/skasm-split2 and agent/skasm-ids are rebased on wireop (ids b0621ec634), wait for ids.txt.
-- FS-SKETCH-ENTITY-WIREOP LANDED 07:25 (cd5cb2bf23), ticked, in the notes. 1dc32b with bin-hd: unit skasm-cy on ymini (cy.txt, CYDONE).
-- spark: ended the pace comparison (skasm-labs), the old app replays (skasm-b17) and skasm-nf (store test must fail without its fix: still to do, any host). Only skasm-tz (scissor-lift) waits there.
-- Notes: send the lead one line per landing. Don't write to the lead until woken after the compaction.
-- **2. agent/skasm-perp LANDED 06:38 as 8d2ad8c1c7**, tickets ticked. Left: SKETCH-MIDPOINT-SNAP-8PX (grid asked of live2). New: SKETCH-DROP-LEVEL-NEEDS-REST (wait for ptvert3 t2 and its move times). skasm-j10 also plays live2's new takes once (after "new" in j10.txt: nine L profiles, edgeback, edgetop, chafree, horord, tie-perpfree, ptvert1): replay a difference in the app before it counts; horord differs until agent/skasm-horord is in.
-  **skasm-j9's sketch and take results don't count for the last pcb commits:** ymini2 used a solver library older than its source (rsync keeps old times). /root/tmp/skasm/libcheck.sh (sourced by ids-m.sh and j10.sh, copy it to skasm-keep on a Mac; lead 12-27 06:47) stops a run with OCCTCHANGED when the installed OCCT isn't the one its target was built with, and touches each source whose content changed. **Goggles steps:** gog-host.sh (vibe2 only, private; put it and libcheck.sh into worktree skasm-next as gog-host.tmp.sh and libcheck.tmp.sh, run by rb.sh with NOSHAPE_RB_HOST=vibe2 OCCT_ROOT=/opt/occt) only after the split stack has landed and skasm-appear is queued: it takes the one build slot. Unit skasm-j10 runs them again after skasm-ids (j10.txt, J10DONE), with `touch -c` first; `a_dragged_fillets_corner_goes_under_the_pointer` must be green there.
-- **3. agent/skasm-pcb bf74b0ec15 (13 more on it, code read again; checked out in worktree skasm-perp):** after j8 and unit skasm-j9 (starts by itself after j8: scene and solver tests, among them the text wider than its box, whose fix isn't
-  run yet; then perpthird, perpadd, perpfar, paron, parx, tie-block three times). Also run the T2 test `chamfer_distance_one_face_matches_onshape` by hand. **When the chamfer rule is on main tell core**
-  (INFENTO-PEDAL-FILLET: 1dc32b's Chamfer 3, 24 faces, 66 edges, 87,057.04 mm3 in live).
-  - New since 04:20, run by j9 with the solver tests (tools.rs): a fillet's arc between two free lines, dragged, puts its corner under the pointer (`fillet_corner_of`, solver.rs; live2 hm1226-chadrag s425, s454), and a test
-    alone, a line pulled by an end leaves its Perpendicular partner (hm1226-tie-perpfree, -perpon). If the test is red the rule is missing: write it. Then play hm1226-chadrag and hm1226-tie-perpon t1, t2 in the player.
-  - Also new: a hole a line cuts in two is no region of qSketchRegion(…, true) (1dc32b's Extrude 12, +5,026.5 mm3, row 31; rows 33 on hang on it). Not compiled yet: unit skasm-cx2 (ymini, after
-    skasm-lim) builds it, runs parity:: and then eight c2-*/cf-* models before and after (cx2.txt, CXDONE). Then 1dc32b again with bin-hd (cw-m.sh's lines, 334 rows before).
+- **The lead (04:17): the go-ahead holds for everything on this list, always; never end a turn waiting for it, take the next ticket.**
+- **In the land queue, all from worktree skasm-next:** 950ac060 (goggles seam fix, being checked since 09:47), 9e3805a9 (work limit, being checked since 10:04), 7dfc312a (long lines and
+  Split colour, waiting since 10:05). Landed: tick FS-SPLIT-SLIT-FAILS-A-SAVED-MODEL and GOGGLES-SPLIT-SEAM-INSIDE; CUSTOM-FEATURE-60-S-LIMIT; FS-LONG-LINES-SLOW and
+  FS-SET-APPEARANCE; one note line each to the lead; then the clean-up of the private goggles files (list below). A failure: seam first, then the limit, then the rest.
+- **CPU clock behind the work limit: agent/skasm-cpuclock 7054df1a46**, full tests green on ymini (clk.txt); approved by the lead. Queue it from skasm-next only when 7dfc312a is out of
+  ~/land/pending on vibe2 (else it swallows that job): `git checkout agent/skasm-cpuclock`, land.sh in a unit. Before 14:00 it is in tonight's release, no hurry.
+- **SKETCH-MIDPOINT-SNAP-8PX: agent/skasm-mid 99ec5a61b3** (on the clock): the middle's box is square to the screen, 8.75 px left, 6 right, 7.6 up and down (live2's grid; 45 degrees confirmed,
+  30 and 60 one take each: wait for their second takes before landing). Unit skasm-mid (ymini, mid/mid.txt, MIDDONE): solver tests, then 3,709 takes with a build that logs MIDDIFF where the old
+  and the new rule differ, by take (TAKE lines) in skasm-keep/mid/out/part*.log there. Play those takes' differences against main before landing.
+- **SKETCH-MIDDLE-BACK-EDGE (P1, reopened):** the mini take /root/tmp/skasm/em2/sc/em2-mini.json (120 steps) shows it in the app at step 89. `PickRules::front` (viewport.rs) doesn't
+  bring the front edge there. Unit skasm-em2 (after skasm-mid, ymini) plays it traced: em2/em2.txt (PICK, FRONT, MIDDLE, PLACED lines). s513 of the long take matches in the mini take, so it
+  hangs on what was picked before. The app takes 4 minutes for it here: build hosts only.
+- **skasm-pcb (13 commits, rebased on main 10:26, checked out in worktree skasm-perp; old tip in tag skasm-pcb-old):** j10 is green (solver tests; takes differ by 0.0001 mm at most, but for
+  hm1226-lprof-lieneg and -lowrev, edgeback s710, all new takes). Unit skasm-pcbt (ymini2, after skasm-ids; pcbt.txt, PCB1DONE, PCB2DONE): full tests, the parity tests, the T2 chamfer
+  test, the UI crate. Green: land from skasm-perp and **tell core the chamfer rule is on main** (INFENTO-PEDAL-FILLET: 24 faces, 66 edges, 87,057.04 mm3). Then agent/skasm-horord 8bcc47b583 on it (HORDONE).
+- **skasm-ids (ymini2, ids.txt, IDSDONE):** split2 and ids; green: FS-SPLIT-CREATED-BY (agent/skasm-split2 54fc50eb13), then agent/skasm-ids b0621ec634.
+- **TESTS-LEAVE-FOLDERS: agent/skasm-tmp**, rebased and tried (rb.sh, nested runs, exit codes). Land it from worktree skasm-handoff once the three release changes are on main: it changes land-checks.sh.
+- **skasm-jud (spark, waits for the slot; jud/jud.txt):** 41 app replays with qa's build of main 1729fc2c; they judge ASM-MATE-DRAG-433, EXPLODE-TRIAD-DRAG, SKETCH-FILLET-ARROW-458, DEPTH-0750,
+  SKETCH-LINE-FROM-EDGE-VERTICAL, ASM-INSERT-TWO-CLICKS, ASM-FASTENED-EDGE-ORIENTATION, SKETCH-EDGE-BEHIND-EDGE.
+- **skasm-cy (1dc32b with bin-hd, cyq.sh, ymini):** queue it again after em2.
+- **CONSTRAINED-SURFACE-NORMAL-EDGE** is fixed within 1% (248c543656, its kernel test); play cs105-normal-edge once, then tick it.
+- scissor-lift's second opening again on a quiet spark (tz2.txt: load 11 to 21, too busy to say). The store test must fail without its fix: still to do, any host.
+- SKETCH-DROP-LEVEL-NEEDS-REST waits for live2's rest times (hm1226-ptvert3 t2).
+- **If the seam fix isn't green:** the smallest cut is 570b114464's four lines in ops.rs and its test; all of cd934f02dd: 2dbabd1990, 53bb7138b5, 570b114464, f73c1ee5ab, a16d55079e, 3270cde896,
+  37b912e7a3, cd934f02dd.
+- Deleted 10:20: skasm-perp's copies on vibe2 and ymini, ymini's skasm-next debug/incremental. ymini2's copy and the worktree stay until skasm-pcb has landed.
 - **4. New from live2 (04:27, 04:37):** a chamfer or fillet dragged between two FREE lines (hm1226-chafree, two takes): the far ends stand still, the lines turn about them; tools.rs
   `a_dragged_chamfers_corner_goes_under_the_pointer` tests that already, play the take with skasm-pcb. **agent/skasm-horord 8bcc47b583 (one commit on skasm-pcb, NOT COMPILED):** Horizontal / Vertical on two points: the
   one picked first stays, a free line whose end is picked second turns whole (hm1226-horord, two takes; land after skasm-pcb; tested by unit skasm-ids, HORDONE; scene test `horizontal_on_two_points_turns_the_second_about_the_first`).
