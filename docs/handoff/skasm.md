@@ -1,20 +1,31 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-27 18:54 UTC. Read docs/DECISIONS.md first; history (all states until 12-26 16:44) is in docs/handoff/archive/skasm.md.
+Updated 2026-12-27 19:18 UTC. Read docs/DECISIONS.md first; history (all states until 12-26 16:44) is in docs/handoff/archive/skasm.md.
 
-## Newest (12-27 18:54, wins over what stands below)
-- **On main:** 193c540f5f (corner break, chamfer) and cd5f93e3 (split flange, plane edge on, round relief). Still to do: tell core the chamfer rule is on main (INFENTO-PEDAL-FILLET); tick SM-FLANGE-SPLIT-EDGE, SKETCH-COINCIDENT-PLANE-EDGE-ON, SM-ROUND-RELIEF-FAILS and play the three edge-on takes; delete the old branches and tags (c3land, stack-c3, cbreak, pcb, horord, rel, try, round3, skasm-pcb-pre, skasm-pcb-old).
-- **SPLIT-PIECE-NAME-COLOUR** (05:00 release, queue by 22:00): agent/skasm-look-m **4f07063e25**, on main (one conflict with main's configured mass in ops/parts.rs resolved: both calls kept). PIECES, OPS, SLOW green before the rebase. FULL, CLIPPY and the file check
-  are in unit skasm-arc1 = my waiting ymini2 ticket 66652 (rmu/arc1.txt; its host copy holds look-m + the arc drags, refreshed 18:53). File check afterwards: copy ymini2 skasm-keep/pn/w/new.json to /root/tmp/skasm/pn/new.json, old.json out of old.tgz, `python3 judge.py` there: bad 0.
-  If the Mac ticket hasn't started by 19:45: FULL and CLIPPY in spark's skasm-next copy (warm) once skasm-box6 is done. Then check out skasm-look-m in skasm-next, land.sh in a unit.
-- **Arc drags:** worktree skasm-perp, agent/skasm-arcdrag = one wip commit on main, with the probe. `python3 /root/tmp/skasm/rmu/split.py` makes agent/skasm-arcfix (813acf0ee2: rim, profile bottom, centre; one commit each, no probe). Unit skasm-arcs (spark, arcs.txt): sketch crate and clippy.
-  Then the player over mid/takes.lst and the scene tests, land from skasm-perp.
-- **SKETCH-ARC-CENTRE-DRAG:** the kept end is the one furthest towards ~15 degrees left of straight down from the centre (`ARC_KEPT_TOWARDS`). It is NOT "the lower end": hm1227-arccentre5 s79 and s154 keep the left end although it is 2.2 and 3.3 mm higher. All 47 recorded drags and hm1224-rare-drag fit any direction from 7.75 to 26.25 degrees.
-  arccentre5 still records: `bash /root/tmp/skasm/ac9.sh` fits again and rewrites the test table in skasm-perp; if the range leaves out 15, change the constant. ac5.py prints the drags, ac3.py scans all older takes (none but rare-drag).
-- **agent/skasm-midbox ac8c09fdbf** (7 commits on main, in skasm-next): the first runs were red in three tests, corrected: the wake box of a middle works without a click's snap (sk28-trim-drag-through-undo s24), the levelpull test follows the rest rule, the two midpoint rows of the snap matrix ask live's screen-square box.
-  Unit skasm-box6 (spark, box6.txt): SCENE, TWO, CLIPPY, UI (UI about 20 min). Unit skasm-mid2 (ymini) plays all sketch takes with the code BEFORE these corrections: run2.txt, compare with mid2/cmp2.py. Green: land from skasm-next, containing look-m if that is still pending.
-- **agent/skasm-stack-d 5d672519ae** after the piece names (rebase on look-m, slow set first). skasm-judq (spark replays) about 20:30.
-- FS-DEFAULT-PLANES-ARE-SHEETS: looked at, changes every qEverything query; not before a release.
+## Newest (12-27 19:18, wins over what stands below)
+- **One stack now, agent/skasm-all a8f98a4913** (checked out in worktree skasm-next), three parts in landing order, all for 05:00, queue by 22:00:
+  1. piece names: agent/skasm-look-m 4f07063e25 (SPLIT-PIECE-NAME-COLOUR, 1 commit); 2. midpoint: agent/skasm-both 6a3fef291c (7 commits); 3. arcs: 3 commits (from skasm-perp's working files by rmu/split.py = agent/skasm-arcfix).
+  Land each from skasm-next; a later land must contain the earlier one. agent/skasm-midbox, -arcfix, -arcdrag are the parts' older bases.
+- **Arc dragged by its centre:** live2's rule (63 drags, no exception): the right end stays if it is at least 25 degrees lower than the left one, measured along the line between the ends; in every other case the left end stays. Ours, the end furthest
+  towards 22.5 degrees left of straight down (`ARC_KEPT_TOWARDS`), is the same rule with its threshold at 22.5; my fit of 62 drags allows 20.25 to 25. live2 records 21 to 24 degrees, and ends one above the other: then
+  run `bash /root/tmp/skasm/ac9.sh` (fit, rewrites the table test in skasm-perp), set the constant, check ends one above the other (ours keeps the lower), run rmu/split.py, replay onto agent/skasm-both.
+  Not the cause: lower end 50 of 62, written first 33, larger parameter 29 (ac10.py). The table test hasn't run yet.
+- **Runs:** none of the corrected code has been tested yet.
+  - skasm-mid5 (ymini, waiting; host copy = skasm-all's tree): sketch and scene tests, player over 3,717 takes, UI crate. mid5/mid5.txt; host skasm-keep/mid5/run2.txt, compare with mid2/cmp3.py (cmp2.py read the wrong half of both.txt).
+  - skasm-look10 (spark, /root/tmp/skasm/look10/look10.txt): CLI, saved files (CKB with main6f548acc as v0.4.118), nine documents, PIECES, OPS, FULL, SLOW, CLIPPY. Afterwards copy ~/tmp/skasm/look10/w/new.json to pn/new.json,
+    extract old.json from pn/old.tgz, python3 pn/judge.py: expected "FILES 15 bad 0". Nine: "new" must equal "old" in nine.jsonl. Its tree = piece names + midpoint + arcs.
+  - skasm-arcs2 (spark, arcs2.txt): sketch tests and clippy on skasm-perp. skasm-box6 (spark): its CLIPPY and UI steps now build the same tree; SCENE and TWO were red on the older code (below).
+  - skasm-arc1 = ymini2 ticket 66652 (rmu/arc1.txt): piece names with the older arc code that does NOT compile: replace crates/sketch in its host copy (skasm-perp/src) from worktree skasm-perp before it starts, or end that ticket once look10 is green.
+  - skasm-judq (spark, after bool's picks): replays, jud/judq.txt.
+- **Fixed today after the player's run of the older midpoint code (worse 4, better 10):**
+  a point tied to nothing that stood by the Origin's level before the drag takes no Vertical (hm1225-slowplane s306, t1 and t2); an ellipse's second click wakes no middle (hm1224-rare-snap s123);
+  a middle wakes while an alignment is lit too (sk28-trim-drag-through-undo s23). Open: sk550-trim-b-top s15, ours HORIZONTAL, live PERPENDICULAR (matched before): look at it in mid5's result. us201-tangent-circle: its first
+  take is worse, --t2 and --t3 now match (live's takes differ).
+- **Spark's disk limit is 512 GB for the whole account** (hold 19:13 to 19:17, cleared by the lead). Mine: skasm-next/target 49 GB. Release folder and old test programs deleted; scis/cli kept.
+- Core knows the chamfer rule is on main (ac557433ae, c2eed77c09, fe7dccfdf6, 1c7d987c44; not 193c540f5f) and checks the pedal's Chamfer 3 itself. If it is off, it comes back to me.
+- Tickets ticked and landed: de9ac6b5ce. Still to play in the app on spark: hm1227-sk-planeedge, -planeedge2, hm1226-edgeback, then after the landings hm1224-ses-arcprofile, hm1224-rare-drag, em2-mini, hm1224-edgemid2, hm1223-feel-hook,
+  sp154c-tangent-arcs. Then delete the old branches (skasm-c3land, -stack-c3, -pcb, -cbreak, -horord, -rel, -try, -round3, -mid2, -mid3, -mid4, -droprest, -stack-c, -stack-c2, -look, -look-c3) and tags skasm-pcb-pre, skasm-pcb-old.
+- After the look: agent/skasm-stack-d 5d672519ae (FS-SPLIT-CREATED-BY), rebase, slow set, land; it replaces skasm-split2 and skasm-ids.
 
 ## Now
 - **vibe2: no builds or tests before 16:30 UTC** (the lead; qa's release takes). land.sh may queue (it skips its clippy while the hold lasts), checks start at 16:31.
