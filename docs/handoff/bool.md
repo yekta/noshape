@@ -2,31 +2,35 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, rust_boolean.cpp, boolean.cpp's unify), the Shell builder (shell.cpp,
 shell_sheets.cpp, shell_smooth.cpp), Thicken, the speed of Booleans, Shell and Split. Rulings: docs/DECISIONS.md.
-History, and the long state up to 12-27 18:18: docs/handoff/archive/bool.md (grep it by ticket name). Updated 12-27 20:27 UTC.
+History, and the long state up to 12-27 18:18: docs/handoff/archive/bool.md (grep it by ticket name). Updated 12-27 20:50 UTC.
 Paths c2/… are in /root/bool-scratch; bool-keep on the Macs is ~/noshape-host/bool-keep; g1225 is vibe2 ~/tmp/bool/g1225.
 
-## RESUME HERE (12-27 20:27 UTC)
-1. CORE'S GATE on f3a10e43c0 (counts for core's landing commit), vibe2, unit bool-coreg. Verdict to core AND the lead
-   BEFORE 22:00, as soon as the picks are through; core lands on it.
-   - Ticket 1 GREEN 18:55 (bool, knurls, heavy). Ticket 2: shells rc 0 at 19:37; parity 108 of 122 shards at 20:26, no
-     verdict yet, paused 20:05-20:08 (3 GB free); then points and verdict: c2/gate/coreg/parity.out.
-   - Ticket 3 (picks, pid 3585715, unit bool-corepk) behind it: c2/gate/pk2/out.txt "PICKS END"; then "GATE END coreg" in
-     c2/gate/coreg.out. A lost Ok in the picks: check it with cli-b-coreg too.
-   - Bounds check (unit bool-bndfirst) starts by itself after the verdict: v0.4.119 against the branch on 1 and 8 threads,
-     c2/gate/bnd/first.out "FIRST END"; python3 c2/gate/bnd/judge.py c2/gate/bnd/out1.jsonl. Nothing that built may stop
-     early. Its second half only if the verdict needs it; tell the lead then.
-   - Misses under load over 60 are run once more, alone. A red case: name it to core and the lead at once; is it only
-     Enclose (109.2 mm3 right, 146.9 the broken mesh)? Free memory under 4 GB on vibe2: tell the lead with the pids.
-   - Timing GREEN (221 documents, 3,702 features against v0.4.118, 0 slower, 0 status changes): core isn't told yet.
-2. SLIT EDGES (SHELL-SHEETS-SLIT-EDGES): LAND STARTED 20:24, 7630ca5235 on branch bool-slit, log
-   /root/bool-scratch/land-slit.out. Read it until QUEUED (deadline 22:00), then tell the lead. If its check failed, fix
-   and land again from branch bool-slit.
-   - picks6 over 20:22, verdict clean: 71 picks with main's CLI and the slit edges' alone, no status differs, 8 bodies differ
-     only in edges, the same volumes. All 11 lost Oks are errors with main too (in SHELL-RAIL-OUR-FUSE-SLOW).
-   - picks7 (unit bool-big, spark ~/agents/bool-slitp/big.out, "BIG END" in c2/slit/pk/big.log): the 16 that went over 7 GB,
-     main and slit in turn. So far 3 pairs, all errors on both, CPU s and GB main / slit: sprockets (18.29 -12.22 0)
-     2 mm 111 / 114, 9.05 / 9.07; screws (-1.299 0.75 2.912) 1 mm 85 / 92, 7.77 / 7.33; sprockets (-18.29 12.22 0) 2 mm
-     109 / 105, 9.05 / 9.22. Send the lead the rest when it ends; where main goes over 20 GB too: a ticket with names.
+## RESUME HERE (12-27 20:50 UTC)
+1. CORE'S GATE, f3a10e43c0 (counts for its landing commit b5ed81d300) against main f087fd214a, on vibe2. Core holds its landing
+   for the last two parts and queues by 22:00 at the latest; if only Enclose is red it takes that commit out: name the part.
+   Told to core and the lead 20:34: Booleans (4,079, none changes), 211 Shells and timing PASS. The points part judged NOTHING
+   (its test isn't in these binaries; c2/gate/coreg/NOTES.txt): never call it a pass. The gate runs it again and it fails again.
+   - PICKS, unit bool-corepk, both sizes side by side since 20:30: tell core and the lead the moment both are through; if only one
+     is by 21:50, send that one and say what's left. Output: vibe2 ~/tmp/bool/g1225/run-coreg/part-picks1.out and part-picks2.out
+     ("PART picks1 rc"), live in ~/tmp/shellpicks.*/all; here c2/gate/pk2/out.txt "PICKS END". At 20:49 one size was at its last
+     2 documents of 53, the other at about 36.
+   - WORSE so far 8 (seven "Error -> HANG cli died, exit code -9", one line cut off): v0.4.111 had an error in all 8, no Ok is
+     lost. The memory guard had stopped the run 20:43:34 to about 20:45:30 while each pick's clock ran on; that is the likely
+     cause, not yet shown. DIFFERS "Error -> Ok" is against v0.4.111, not main.
+   - SECOND RUN of every WORSE, unit bool-pk3: waits for both sizes, then a slot ticket, one pick at a time, 400 s each, main's
+     program (cli-b-coreg) and the branch's (cli-n-coreg) in turn: c2/gate/pk3/out.txt "REP END". Green = the branch as main.
+   - BOUNDS CHECK, unit bool-bnd2 (bool-bndfirst is stopped: it waited for a file the gate's retry overwrote): v0.4.119 (rel)
+     against the branch (tn), 8 and 1 threads, 611 documents, 2,444 runs, 228 done at 20:49. It takes only processor time the
+     picks leave free (chrt -i) and pauses under 6 GB; it goes on where out1.jsonl ends and starts itself again up to 3 times.
+     c2/gate/bnd/second.out "SECOND END" prints judge.py's verdict; in between: scp vibe2:tmp/bool/g1225/bnd/out1.jsonl, then
+     judge.py on it. Nothing that built may stop early. If it can't end by 22:00: with the picks over, more lanes (LANES in
+     c2/gate/bnd/second.sh), and say how far it is. Second build (pid 2895507, paused) only if the verdict needs it.
+   - After the gate: remove worktree bool-coreg and its vibe2 files by exact name.
+   - vibe2 under 4 GB free: tell the lead with the pids. The land queue's tests are never touched.
+2. SLIT EDGES: QUEUED 7630ca5235 at 20:30, not seen landed yet. picks6 clean. picks7 through: all 16 fail on main and slit alike,
+   at most 15 % more CPU and 4 % more memory (told the lead; table c2/slit/pk/big7-final.jsonl, reader cmp7.sh). None over
+   20 GB. Once LANDED: save the tables, then delete spark ~/agents/bool-slitp and my picks output folders there (lead), but
+   bool-g56 (0056's picks, c2/slit/g56) runs in bool-slitp since 20:41: let it end first.
 3. ROUND HOLE: NOT in the 05:00 release. The new Oks of the big run belong to it, not to the slit edges: the CLI was both
    changes together. Housing's four are right. c2-config-parts-screws, 1 mm, two socket sides: WRONG (the shank's core
    stays solid). draft-pool-hang 2133 and b184: the right body isn't exported yet (c2/cl/bod/body.py took a 13-face body;
@@ -34,8 +38,8 @@ Paths c2/… are in /root/bool-scratch; bool-keep on the Macs is ~/noshape-host/
    of 327 points, near face 24's rim at z = 3; not judged. Fix the screws (right or an error), then the next release.
 4. STACK, next release: the cone fixes are finished, local branch bool-stack4 = 275d96991e on 6b9c6d4065 (not pushed).
    - Compared: made-up, kept and private Shells, in and out: only cone-ring and cone-side change (both right by points) and
-     two private bodies lose two edges at the same volume. Runs left alone: c2/cl/left.out "LEFT END" (13655d43da6b7386,
-     cone-side 7-0-2: no result in 100 s before and after).
+     two private bodies lose two edges at the same volume. Runs left alone, ended (c2/cl/left.out): 13655d43da6b7386 the same
+     error before and after (76 / 71 s); cone-side 7-0-2 no result in 280 s before or after.
    - The stack's driver (c2/q/ws.fin) turns down the screws' 1 mm Shell only after 60 to 257 s: refusal too slow.
    - Then: bool-soon on bool-stack4 once bool-stk ended, the five hollows' rows for expected.tsv from
      made_up_shells_keep_their_hollows, push as parked/bool-stack4, g++ 13, kernel tests, Mac tests, corpora, gate.
@@ -43,10 +47,13 @@ Paths c2/… are in /root/bool-scratch; bool-keep on the Macs is ~/noshape-host/
      4,078.387. The same on main, holds nothing. The TOP removed inwards is 1,547.1023 (1 mm) and 2,807.4767 (2 mm),
      11 faces; 1,185.1608 and 2,220.5731 are the FLAT SIDE. No test or table of mine uses those two.
      Data: live/bool/shell-smooth-rim-1227/lofttop-t*.json, loftout-t*.json.
-5. NEW P1 AFTER TONIGHT'S LANDINGS: INTERFERENCE-ERROR-SAYS-NONE. In the private goggles file 0.4.118 and today's
-   candidate find 0 of 2 overlaps; main of 12-26 found both (1,897.6 and 1,294.9 mm3). First the silent pair: its Boolean
-   answers "nothing in common". A check takes 8 minutes and 2.5 GB: cut the two parts into a small case first. The file
-   stays on vibe2 and this machine.
+5. P1 INTERFERENCE-ERROR-SAYS-NONE, started; then SHELL-ROUND-HOLE-LOSES-FILLETS, then the slow rail Shells (lead).
+   - Unit bool-gog (this machine, core 15) runs the whole check on a private copy with NOSHAPE_RECORD_BOOLEANS:
+     /root/tmp/bool/gog/rec (one .brep + .txt a Boolean, op common among them), c2/gog.out "GOG END", answer res.json. CLI c2/rail/cli.
+   - The small case must show two overlapping bodies and an empty answer without an error; from plain numbers if it can be, then
+     it isn't private. Main's kernel test program is here: c2/gg/kbin.
+   - Guess to check: interference.rs drops a pair when the common's volume is <= a sliver, so an inside-out common (volume below
+     zero) says "none" too. The 70,849 mm3 body crosses itself (goggles report). The private file stays on vibe2 and here.
 Limits: at most 3 worktrees, 40 lines of 160 characters per command, the turn ends at 180k.
 
 ## WAITING UNITS (start nothing twice)
@@ -129,7 +136,7 @@ SHELL-LOFTMIR-1MM-RIM-TWICE, SHELL-JACK-THIN-SPOTS (c2/jt/VERDICT.txt), the neck
 - Mac tests: rb.sh with NOSHAPE_RB_ONLY=1 and NOSHAPE_RB_HOST, always as a systemd unit writing to a file. Swapped OCCT
   library: `touch crates/kernel/build.rs`.
 - Handoff land: in bool-newton `git checkout -B bool-hand2 origin/main`, commit, land.sh as unit bool-land-hoNNN with
-  NOSHAPE_LAND_QUEUE_HOST=vibe2, then back to bool-newton. Next number: ho250. This file stays short: old state goes
+  NOSHAPE_LAND_QUEUE_HOST=vibe2, then back to bool-newton. Next number: ho251. This file stays short: old state goes
   to the archive, not into longer lines.
 
 ## CLEAN UP (exact paths, after searching queued tickets)
