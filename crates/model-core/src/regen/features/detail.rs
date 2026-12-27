@@ -86,8 +86,8 @@ enum MixedCorners {
 }
 
 impl MixedCorners {
-    /// The steps of work a try may take, on all threads: three times what the largest one that came out took (40k at
-    /// square corners, 86k at others). The last of them stands in for an error, which mustn't take seconds longer.
+    /// The steps of work a try may take, on all threads: three times what the largest one v0.4.118 builds too took
+    /// (40k at square corners, 86k at others; the largest of all that came out 198k). The last of them stands in for an error, which mustn't take seconds longer.
     fn work(self) -> u64 {
         match self {
             MixedCorners::Picked => u64::MAX,
