@@ -2,7 +2,7 @@
 //! asm-feel 11-17): what lights and what a click or a box takes. They run under the GPU lock, and skip (saying so)
 //! where there is no adapter or its pick doesn't come back.
 
-use super::{AfterTriadDrag, AsmPickTarget, AssemblyView, OverlayPick, PickKind, SidePanel};
+use super::{AfterTriadDrag, AsmPickTarget, AssemblyView, MenuRow, OverlayPick, PickKind, SidePanel};
 use crate::doc_model::DocModel;
 use crate::gpu::Gpu;
 use glam::{DVec2, DVec3};
@@ -2448,6 +2448,36 @@ fn an_open_row_menu_keeps_what_its_row_lights(cx: &mut TestAppContext) {
         }
     }
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
+/// A folder's row stays filled while its right-click menu is open, wherever the pointer goes (v0.4.118; qa 12-27).
+#[gpui::test]
+fn an_open_folder_menu_keeps_its_row_filled(cx: &mut TestAppContext) {
+    let path = document(cx, "menu-folder-lit", |ctx| {
+        call(ctx, "assembly_insert", json!({ "source": "Part Studio 1", "part": "Part 1" }));
+        call(ctx, "assembly_insert", json!({ "source": "Part Studio 1", "part": "Part 2" }));
+    });
+    let (window, view) = open_from_top(cx, &path, 2);
+    let folder = view.update(cx, |v, cx| {
+        let ids: Vec<InstanceId> = v.assembly(cx).unwrap().instances.iter().map(|i| i.id).collect();
+        v.edit("Add selection to folder", cx, |a| a.add_folder(&ids, &[])).expect("a folder")
+    });
+    settle(cx, window, &view);
+    let name = cx.update(|cx| view.read(cx).assembly(cx).unwrap().folders[0].name.clone());
+    let id: &'static str = Box::leak(format!("folder-row {name}").into_boxed_str());
+    let mut v = gpui_kit::VisualTestContext::from_window(window, cx);
+    let b = v.debug_bounds(id).expect("the folder's row");
+    let at = gpui_kit::point(b.left() + px(60.), b.center().y);
+    v.simulate_mouse_move(at, None, Modifiers::default());
+    v.simulate_mouse_down(at, MouseButton::Right, Modifiers::default());
+    v.simulate_mouse_up(at, MouseButton::Right, Modifiers::default());
+    v.simulate_mouse_move(gpui_kit::point(at.x + px(500.), at.y), None, Modifiers::default());
+    settle(cx, window, &view);
+    let held = |cx: &mut TestAppContext| cx.update(|cx| (crate::os_menu::is_open(cx), view.read(cx).menu_on(&MenuRow::Folder(folder))));
+    assert_eq!(held(cx), (true, true), "(its menu open, its row filled)");
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_keystrokes("escape");
+    settle(cx, window, &view);
+    assert_eq!(held(cx), (false, false), "(its menu open, its row filled) after Escape");
 }
 
 /// Live reach-1118 (feel 3D): a mate connector lights 22–23 px across and 14–15 px down from its origin on a top
