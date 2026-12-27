@@ -32,14 +32,17 @@ docs/DECISIONS.md (read first; it wins over anything here).
 
 ## NOW (12-27 15:52)
 
-### 16:04 UTC 12-27, newest (goes with the block below)
-- b1 on ymini done (3875c50544): assembly-ui 352, assembly 193, ops 621 passed; clippy only the known test module error, fixed since in 6c04214b9c; without the fixes the four and the typed value's test fail as they must. Left before psui-nx2 is queued: r5's clippy (END in r5.log) and cfg29's tab (app build).
-
-### 15:59 UTC 12-27, newest (its shas replace those in the blocks below)
-- r5 (15:52-15:59, a15424c51d): the three tests, assembly (194) and assembly-ui (352) in full green; clippy failed on one thing: "items after a test module" in assembly_behaviors.rs, left by the mate value commit's cut. Fixed in that commit by moving the module to the file's end.
-- New shas, pushed to origin parked/psui-nx2 and parked/psui-asm3: **psui-nx2 = 6c04214b9c**, **psui-asm3 = d419f83298** (its content differs from a15424c51d only by that move). psui-asm4 = psui-nx2.
-- r5 runs again on ymini2 with clippy only (d419f83298: model-data, assembly, assembly-ui, ops, app). b1 on ymini runs since 15:55 with the source of 3875c50544: its clippy will show the same error, so read its tests and its without-the-fix part, not its "r".
-- Queue psui-nx2 (landnx.sh pattern, check branch and sha) when r5's clippy and b1's tests are green and cfg29 finds its tab. App build: spark, or vibe2 from 16:35. mt3.sh on spark is no longer needed (r5 ran its tests): stop it before the app build there.
+### 16:17 UTC 12-27, newest (its shas replace those in the blocks below)
+- **psui-nx2 = 6c04214b9c** (P1, a distance typed into a mate's value box), **psui-asm3 = d419f83298** (drag limits, older files keep their axes), **psui-asm4 = 0ed7961354** (on nx2: replays take a triad's ring at 105 px and by whole pixels; not compiled yet). All on origin as parked/<name>. Worktree psui-bom stands on psui-asm4.
+- Green: b1 on ymini (nx2's source before the test-module move: assembly-ui 352, assembly 193, ops 621), r5 on ymini2 (asm3: the three tests, model-data, assembly, assembly-ui, ops in full; clippy incl. the app clean).
+- **Running:** unit psui-b2 (ymini, waits for the slot; /root/psui-scratch/b2.log): the two typed-value tests without the sign fix (BOTH must fail, a_distance_typed_into_a_planar_mate... was never seen failing), then with it, then clippy on nx2. Unit psui-vb2 (/root/psui-scratch/vb2.log): from 16:35 builds nx2's app on vibe2 (~/agents/psui-bom, results ~/tmp/psui/vb2) and plays cfg29-asm-change-configuration and six other takes of nx2's fixes.
+- **Queue psui-nx2 tonight** (by about 20:00) when b2 shows both failing without and passing with the fix, clippy is clean and cfg29 finds its tab: `git checkout psui-nx2` in psui-bom, then the landnx.sh pattern (branch, sha, clean tree). psui-nx (937aaa84) is still pending there: the queue folds it.
+- **psui-asm3 waits** for live2's take on whose X and Y (lead 16:13: don't land before that answer; the v0.4.118 file test is green). live2 16:12: Slider with facing faces, limits 0 to 10 count INTO the block, against the second picked face's arrow.
+- ASM-DRAG-ANGLE: with the drag rule of psui-replay (69fbd1f537) the three replayed takes end 0.17, 0.56 and 1.9 deg from live; whole pixels explain under 0.1 deg (0.8 in one variant). circular-pattern-drag wasn't in the list. Nothing to code before psui-replay lands (/root/psui-scratch/da2.py).
+- ASM-SUPPRESSED-INSTANCE-LIST: the take's old reading; retake asked of live2.
+- **Next: ASM-FASTENED-SPLINE-FACE-BOX is a real fault**, not a box: s15 clicks [52,15,10] on Part 1 (spline-fillet-asm); live's connector is at (40,30,0) with z (-0.768,0.64,0), 37 px from the pointer, and turns the Blend block there; ours takes one at (40,0,9) with z up, about 227 px from the pointer. Find which face and which inference point ours chose (inference.rs `choose`); ours' run is /root/psui-scratch/ad/spl.json. Compare asm-spline-fastened-block-to-spline-fillet-face-ok.
+- Still to do there: replay the 13 takes with a triad ring (hm1224-asm-triaddrag, triad2-5, asm-triad-rotate-*) with an asm4 build.
+- spark: mt3.sh stopped (ymini runs its tests).
 
 ### 15:52 UTC 12-27, newest (read before the 15:42 block)
 - r5 on ymini2 (8cfc136577): the two nx2 tests, the v0.4.118 file test, model-data (138) and all of ops (622) passed; with the older file read as a new one its test failed as it must (a part moved 2.45 mm). assembly's test and assembly-ui didn't compile (two borrow errors); both fixed.
