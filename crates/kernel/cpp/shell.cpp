@@ -4072,11 +4072,11 @@ bool on_plane(const TopoDS_Edge& e, const gp_Pln& plane, double size)
 
 // by_smooth where the offset has to go on past an opening to be cut by it: a sculpted, filleted part.
 bool by_smooth_past_openings(const TopoDS_Shape& solid, const TopoDS_Shape& shell, const TopoDS_Shell& open, const ShapeIMap& rm,
-                             const std::vector<TopoDS_Shape>& removed, std::vector<SmoothGroup>& groups, double t, Built& out)
+                             const std::vector<TopoDS_Shape>& removed, std::vector<SmoothGroup>& groups, double t, bool outward, Built& out)
 {
   SmoothWall  made;
   std::string why;
-  if (!smooth_wall(shell, open, rm, groups, t, made, why))
+  if (!smooth_wall(shell, open, rm, groups, t, outward, made, why))
   {
     if (std::getenv("NOSHAPE_SHELL_DEBUG") != nullptr)
       std::fprintf(stderr, "smooth: past the openings: %s\n", why.c_str());
@@ -4096,7 +4096,8 @@ bool by_smooth_past_openings(const TopoDS_Shape& solid, const TopoDS_Shape& shel
 // Path 3 (PARITY-SPEED, cf-hose-routing): inward walls of solids whose kept faces all meet tangentially, at least one
 // of them free-form, the removed faces planar (a swept hose, its end caps removed: OCCT's offset spent its 30 s
 // budget intersecting the pipes' offsets; live 0.1 s). OCCT's simple offset of the kept faces (each face's offset
-// surface, no intersections), closed by a rim on each removed face's plane.
+// surface, no intersections), closed by a rim on each removed face's plane. Where the sheet doesn't end at its openings,
+// where smooth groups meet at sharp convex edges, and outwards: smooth_wall.
 bool by_smooth(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& removed, double t, double sign, Built& out)
 {
   const bool dbg = std::getenv("NOSHAPE_SHELL_DEBUG") != nullptr;
@@ -4105,8 +4106,8 @@ bool by_smooth(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remov
       std::fprintf(stderr, "smooth: %s\n", why);
     return false;
   };
-  if (sign > 0 || removed.empty())
-    return no("outward, or nothing removed");
+  if (removed.empty())
+    return no("nothing removed");
   TopoDS_Shape so, old_shell;
   int          nso = 0, nsh = 0;
   for (TopExp_Explorer x(solid, TopAbs_SOLID); x.More(); x.Next(), ++nso)
@@ -4251,8 +4252,8 @@ bool by_smooth(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remov
       return no("the simple offset failed");
     int n_in = 0, n_out = 0;
     inward(g, n_in, n_out);
-    if (n_in == 0 || n_out > 0)
-      return no("the offset is not inward");
+    if (sign > 0 ? n_out == 0 || n_in > 0 : n_in == 0 || n_out > 0)
+      return no("the offset goes the wrong way");
   }
   BRepOffset_MakeSimpleOffset& mk = groups.front().offset;
   Bnd_Box bb;
@@ -4263,8 +4264,8 @@ bool by_smooth(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remov
     for (TopExp_Explorer e(f, TopAbs_EDGE); e.More() && !past_openings; e.Next())
       if (const TopoDS_Shape img = mk.Generated(e.Current().Oriented(TopAbs_FORWARD)); !img.IsNull() && img.ShapeType() == TopAbs_EDGE)
         past_openings = !on_plane(TopoDS::Edge(img), BRepAdaptor_Surface(TopoDS::Face(f)).Plane(), size);
-  if (past_openings || !sharp.IsEmpty())
-    return by_smooth_past_openings(solid, old_shell, open, rm, removed, groups, t, out) || no("no wall past its openings");
+  if (past_openings || !sharp.IsEmpty() || sign > 0)
+    return by_smooth_past_openings(solid, old_shell, open, rm, removed, groups, t, sign > 0, out) || no("no wall past its openings");
   // The offsets as B-splines (an offset surface took BRepMesh 20-30 s a hose, and its boxes seconds).
   occ::handle<ShapeCustom_ConvertToBSpline> conv = new ShapeCustom_ConvertToBSpline();
   conv->SetExtrusionMode(false);
@@ -16976,7 +16977,7 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
   };
   const bool done = (method == 0 && removed.empty() && !outward && timed("inversion", [&] { return by_inversion(base, thickness, b); })) ||
                     (method == 0 && timed("regions", [&] { return by_regions(base, removed, thickness, sign, b); })) ||
-                    (method == 0 && !std::getenv("NOSHAPE_SHELL_NO_SMOOTH") && timed("smooth", [&] { return by_smooth(base, removed, thickness, sign, b); })) ||
+                    (method == 0 && !outward && !std::getenv("NOSHAPE_SHELL_NO_SMOOTH") && timed("smooth", [&] { return by_smooth(base, removed, thickness, sign, b); })) ||
                     // (The direct construction before OCCT's offset: where both build, the same walls quicker (the model
                     // suite on a quiet host: cf-snap-hook 81 ms against 745, c2-bottle-split 19 / 48, cf-part-draft 8 / 17;
                     // free-form sharp edges, a twisted hexagon vase, 1.4-2.4 s against 3.7); where it can't, it says so in
@@ -17005,6 +17006,7 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
                        return ok;
                      })) ||
                     nothing_left(simple ? 7000000 : 3500000) ||
+                    (method == 0 && outward && !std::getenv("NOSHAPE_SHELL_NO_SMOOTH") && timed("smooth", [&] { return by_smooth(base, removed, thickness, sign, b); })) ||
                     ((method == 0 || method == 2) && timed("slabs", [&] {
                        t_slab_lines = t_slab_straight = no_wall = false;
                        from_unjoined = !joined.IsNull();
