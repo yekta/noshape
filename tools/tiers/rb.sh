@@ -75,8 +75,9 @@ cmd=$(printf '%q ' "$@")
 nl=5; case "$host" in ymini|ymini2|mac) true;; *) false;; esac && nl=19
 [ "$host" = spark ] && nl=15
 ssh -q -tt -o BatchMode=yes "$host" ". ~/$env; export CARGO_TARGET_DIR=~/$dir/target; \
+  T=\$(mktemp -d -t noshape-run-XXXXXX) && export TMPDIR=\$T NOSHAPE_RUN_TMP=\$T; \
   [ -n \"\${NOSHAPE_CONFIG_DIR:-}\" ] || export NOSHAPE_CONFIG_DIR=\$(mktemp -d -t noshape-config-XXXXXX); \
-  cd ~/$dir/src && nice -n $nl $cmd" 2>&1 | tr -d '\r'
+  cd ~/$dir/src && nice -n $nl $cmd; r=\$?; [ -z \"\$T\" ] || rm -rf \"\$T\"; exit \$r" 2>&1 | tr -d '\r'
 rc=${PIPESTATUS[0]}
 # A binary built there has that build's source paths compiled in (the app's icons and assets): make the same path
 # here point at this worktree, so the copied app finds them (skasm 11-01).

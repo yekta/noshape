@@ -7,6 +7,7 @@ cd "$(dirname "$0")/../.."
 export OCCT_ROOT=${OCCT_ROOT:-/root/occt}
 # The app reads and writes its settings (toolbars, graphics, shortcuts, recent files) in NOSHAPE_CONFIG_DIR, else
 # ~/.config/noshape: a fresh dir per run, so parallel runs (the watcher, two land checks on vibe3) never share them (10-29).
+. tools/tiers/run-tmp.sh
 [ -n "${NOSHAPE_CONFIG_DIR:-}" ] || { NOSHAPE_CONFIG_DIR=$(mktemp -d -t noshape-config-XXXXXX); export NOSHAPE_CONFIG_DIR; }
 E2E=(
   sketch_extrude_fillet_pattern_export_render assembly_with_mates configurations sketch_trim_extend_split
