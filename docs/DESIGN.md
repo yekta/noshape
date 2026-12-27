@@ -49,6 +49,9 @@ carry meaning 3:1. Disabled items and an icon's pale secondary tone are exempt: 
 
 **3D highlights stay warm** (amber): under-defined sketch lines are blue, so a blue selection would be lost among them.
 
+**Sketch ink follows what lies behind it**, not the theme: dark inks on a light part, light inks on a dark one, also in the
+other theme; never light text with a dark outline on a light part (DECISIONS SKETCH-INK-BY-WHAT-LIES-BEHIND).
+
 ## Components
 
 Button (primary, secondary, ghost, danger), icon button, split and group tool buttons, toolbar, text / number / quantity
