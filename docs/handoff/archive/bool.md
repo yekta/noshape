@@ -7773,3 +7773,5 @@ STATE 51 (12-01 20:00): 620253d9 FIXED within the time box: commit 23713e1eed (w
   taken In). Cause 2 (from cause 1's first fix): 41.7 um corner slivers' caps 19.5 um off a cylinder slab's cap edge
   taken On by lies_on. Common: an 11 um cone strip of the union (unsplit); the part's torus band z 8-9 a whole turn,
   its outline collapsed (seam once). WIP + X_NM probes: bool-exactt 095d6441f5, .xt.sh there.
+
+1a, 1b, d, e. LANDED and verified (SHELL-PATTERN-SOMETIMES-REFUSED, SHELL-SPRING-REFUSAL-SLOW-0113, patches 0043 to 0045): details in this file at 4f489fc543.
