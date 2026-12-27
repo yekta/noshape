@@ -60,7 +60,7 @@ copy; the small `.fs` cases are synthetic and may be typed into live). "main" = 
   Reported, not reduced: pods not joining the lower shell (ABUT_NO_CLASS), BOOLEAN_INVALID, FILLET_FAILED, SHELL_FAILED.
 - [ ] P3 **GOGGLES-SPLITS-AND-SPEED (core)** (reported, not reduced) Sheets said to cross the shell that leave one piece with Ok ("Goggles
   shells" s4 and k3, "Top vents" wc); a slot cut of 147 s, 5 s once the 390 x 256 point face was split first.
-- [ ] P3 **SECTION-HATCH-GOGGLES (psui)** (reported, no repro) Wrong hatching in a section view of the foam and the face plate.
+- [ ] P3 **SECTION-HATCH-GOGGLES (psui)** (reported, no repro) Wrong hatching in a section view of the foam and the face plate. (psui 12-27 01:52: likely cause, not proven to be what was seen: the foam and the face plate overlap in thin strips, 0.1 to 9 mm wide, in every section measured, and where two parts share material a Part Studio's section draws a third hatch, as live does; both parts' exported meshes are closed. Which section was it?)
 
 ## qa 12-26: documents of the model suite that differ from live and had no row (suite of 12-22, qa-scratch/suites/parity-1222/models.log)
 
