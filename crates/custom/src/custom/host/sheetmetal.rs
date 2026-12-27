@@ -2081,6 +2081,9 @@ fn build_part(def: &Definition, shape: &Shape) -> FResult<Built> {
                 continue;
             }
             // (A section on each of the bend's edges: the cut ends there where the walls' circles do.)
+            // Past the bend's inner side by half its radius at most: on the bend's axis all the sections would meet.
+            let (over, inner) = (front + back, def.bends.get(&e).copied().unwrap_or(0.0) * 0.5);
+            let (s_lo, s_hi) = if (b.axis_point - base).dot(n1) > 0.0 { (-back - over, front + over.min(inner)) } else { (-back - over.min(inner), front + over) };
             let steps = 32;
             let mut sections = Vec::new();
             for i in -1..=steps + 1 {
@@ -2088,7 +2091,6 @@ fn build_part(def: &Definition, shape: &Shape) -> FResult<Built> {
                 // `w` runs from wall a; the cut is drawn from the plate's side.
                 let (lo, hi) = rc.range(if fa == rc.plate { w } else { rc.ba - w }, front + back);
                 let (t_lo, t_hi) = if at_start { (lo, hi) } else { (b.len - hi, b.len - lo) };
-                let (s_lo, s_hi) = (-back - (front + back), front + (front + back));
                 let quad: Vec<DVec3> = [(t_lo, s_lo), (t_hi, s_lo), (t_hi, s_hi), (t_lo, s_hi)].iter().map(|(t, s)| turn(base + b.dir * *t + n1 * *s, sign * w / neutral)).collect();
                 sections.push(k::make_polyline(&quad, true).map_err(|e| fe(e.to_string()))?);
             }
