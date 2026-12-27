@@ -30,23 +30,28 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (12-27 22:54, newest; where it differs from below, this wins)
+## NOW (12-27 23:02, newest; where it differs from below, this wins)
+- **ONE STACK now (lead's order, no sixth branch): psui-rel = 98641ef3d6** (parked/psui-rel, checked out in psui-next3, all committed) = origin/main of 22:57 +
+  psui-stack (tag psui-rel-base) + relcfg + refrep + dragpx without its solver commits, and with asm6's two replay commits (triad ring 105 px, second
+  move after a click). It merged without a conflict. psui-relcfg, psui-refrep and psui-dragpx are replaced by it; dragpx no longer waits for asm6 or the solver.
+- **Unit psui-r1** (r1.sh, r1run.sh, relno.py, relno2.py, r1.log; ymini2, after v1's END, one ticket, about 35 min): new tests, "without the configuration"
+  (three reds wanted), "without the rest" (five reds wanted: Replace in drawing-ui and ops, the Cylindrical hold, far_exact, held_where_live), clippy, then
+  every touched crate whole. It writes docs/AGENT_API.md anew: copy r1-AGENT_API.md over the file in psui-next3 and commit. w1 is gone.
+- **Unit psui-ab5** (ab5.sh, ab5.log; spark, after rn4's END): psui-rel's app, then its 94 takes (rn5.lst: 10 triad, 4 reach2, 80 part drags; results rn5ok/).
+- **Order of landing:** s4 "done takes, r 0" -> psui-land-spl, psui-land4; v1 green -> psui-solver alone; r1 green and rn5 read -> psui-rel
+  (`git rebase --onto origin/main psui-rel-base` once the stack is on main). Notes for psui-rel: "Inserting a released configuration of a part inserts that
+  configuration."; "Replacing a drawing's reference with a part of another document works."; "An edge is as easy to pick over the background as over a face."
+- **Next cause, read, not coded: DRW-CONFIG-OTHER-SOURCES** (docs/TICKETS.md). Waits for live2 (relay 22:59 Replace followed to a pick, 23:01 Change
+  configuration on other references).
+- UI-GLYPHS-IN-NO-FONT is look's (lead). psui-turns: still in its check at 22:57 (queued 22:31).
+
+## 12-27 22:54
 - **Stack part 4 is green but for four Part Studio UI tests** (take_player_tests.rs 910, 928, 949, 975) that read takes my Mac copy lacked. The takes are
   copied and the module runs again: unit psui-s4 (s4.sh, s4run.sh, s4.log, ymini). "done takes, r 0" -> in psui-next3 check out psui-land-spl, land.sh as a
   unit, then psui-land4. (Everything of mine in psui-next3 is committed.)
 - **psui-solver = ace1f93aa4** (parked, psui-bom): red once more, the screw pulled back a turn (1.324 mm for 11.123). A drag solves twice, and the second pass
   counted the turns from where the drag began; both two-pass places now call `started` at the first pass's poses. On paper (da/lm.py, da/screw.py) the steps
   land on live's 400.5 deg. psui-v1 runs it again on ymini2 (v1.log): both "without" red wanted, the rest green, then land alone from psui-bom.
-- **psui-relcfg = 9616f18b47** (parked): its three tests are written (ops, assembly-ui, drawing-ui). Unit psui-w1 (w1.sh, w1run.sh, relno.py, w1.log) runs after
-  v1 ends on ymini2: part 1 new tests, the same without the fix (three reds wanted), clippy; part 2 scene, drawing-ui, assembly-ui, ops. Then the app crate
-  (one line in workspace.rs), then land. Not compiled before this run.
-- **NEW psui-refrep = fb8379b45a** (parked, on relcfg, checked out in psui-next3): a drawing's Replace changed a view's tab and part but not its pinned version or
-  configuration, so a view replaced to or from another document broke. `view_edit::NewSource`, `DrawingEditor::choose`, `other_document_source`; the op
-  drawing_replace takes `document` and `version`. Tests in e2e drawing_view_of_another_documents_version and a_released_configurations_view_...
-  Live has only the chooser opened (drw-sheet-ref-replace), not a pick. To do: compile, UPDATE_DOCS (docs/AGENT_API.md), see its tests fail without
-  the fix, scene / drawing-ui / ops, a ticket row, land after relcfg. Note: "Replacing a drawing's reference with a part of another document works."
-  Seen beside it: drawing_insert_view has no `part_number` (View released items), assembly_insert has.
-- rn4 (spark) waits for its slot. psui-turns was queued 22:31: check main.
 
 ## 12-27 22:46
 - **ASM-AUDIT-P2 checked against the code:** done already: reference pinning (menu, icon, op, tests), Mirror of a subassembly ("-Mirrored" assembly). Left: an explode
