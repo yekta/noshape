@@ -1877,10 +1877,19 @@ fn a_fillet_rows_hover_outlines_its_whole_face(cx: &mut TestAppContext) {
     let places = [("top edge", [20., 2., 10.]), ("front edge", [20., 0., 8.]), ("right end", [40., arc, 10. - arc]), ("the block's back edge", [20., 30., 10.])];
     let mut looks = Vec::new();
     for menu in [false, true] {
-        m.view.update(cx, |v, cx| {
-            (v.ui.list_hover, v.ui.list_menu) = if menu { (None, Some(f)) } else { (Some(f), None) };
-            v.refresh_scene(false, cx);
-        });
+        if menu {
+            let name = cx.update(|cx| m.view.read(cx).studio(cx).unwrap().features.iter().find(|x| x.id == f).unwrap().name.clone());
+            let mut v = gpui_kit::VisualTestContext::from_window(m.window, cx);
+            let at = v.debug_bounds(Box::leak(format!("feature:{name}").into_boxed_str())).expect("the Fillet's row").center();
+            v.simulate_mouse_down(at, gpui_kit::MouseButton::Right, Default::default());
+            v.simulate_mouse_up(at, gpui_kit::MouseButton::Right, Default::default());
+            assert!(cx.update(|cx| crate::os_menu::is_open(cx)), "its menu");
+        } else {
+            m.view.update(cx, |v, cx| {
+                v.ui.list_hover = Some(f);
+                v.refresh_scene(false, cx);
+            });
+        }
         let mut got = Vec::new();
         for (name, at) in places {
             let p = m.exact(cx, at).round();
