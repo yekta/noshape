@@ -1,7 +1,11 @@
-# design: current state (2026-12-27 02:25 UTC)
+# design: current state (2026-12-27 02:53 UTC)
 
-## FIRST (12-27 02:25 UTC, wins over everything below)
+## FIRST (12-27 02:53 UTC, wins over everything below)
 
+- **State 02:53**: nothing of the queued runs has started. My tickets on both Macs are set aside behind others (the lead's doing: leave them); on spark `design-cxs` (the cut's app) is first in the line behind skasm's job, qa's takes and `design-cxn` after it. No Mac can build the app for the pictures: they need Linux.
+- **Since the copy that `design-cxn` compiles**: one commit more on `agent/design-typed`, `e2c5ac052d`: os_menu.rs, app-core ui.rs, part_studio/mod.rs, 10 theme keys, and in the guard the lists `MEASURED` (places from the pointer, strips a drag takes hold of) and `NO_LOOK` (ui_script.rs). Never compiled; chk.sh, theme's 21 tests and the guard pass, SUM 1,316 (was 1,435).
+  To look at: dragging a row onto another in the dark, part numbers and states in the Parts list, a dialog's disabled tick in light, the narrowest width of a feature dialog (now 288 as it opens), Create selection beside the dialog.
+- **Next group, worked out but not written**: `/root/design-scratch/k2-plan.md` (Part Studio's other files, feature_dialog.rs; keys, values and the tools `addk.py`, `near2.py`, `same.py`). Then main.rs, file_tab_view.rs, color_mixer, shortcut_sheet, variable-studio-ui; then DESIGN.md's and THEMES.md's texts that changed (lead).
 - **look-after is on main** (last commit `632275a2f9`), the lead's corners too. **Next cut = tag `design-cut` = `ede95e880d`**, 22 commits, rebased on main without a conflict; chk.sh and theme's 21 tests pass. Queue exactly this commit (plus fixes).
   Not run yet: crate tests, clippy, pictures, Classic compare.
 - **Worktrees**: `design-typed` stands detached on `design-cut` (leave it there while its tests run); **`design-next`** has `agent/design-typed`, the cut after next, 8 commits on `design-cut` (chk.sh, theme's tests pass; guard SUM 1,435, the cut's 2,134). `design-ui` is gone: give chk.sh the tree.
@@ -19,38 +23,11 @@
   look measured a dialog's title row at 52 px; the token `[modal] header` is 48, as DESIGN.md says: measure it in a picture of the cut and fix the row, not the doc.
 - Cut after next, what is in it: dialog feet; heights and places; thin text, thick lines, faded marks; Mirror strategy's table, Material's values; sketch.rs, workspace.rs, all of drawing-ui and assembly-ui. New theme keys: `icon.help*`, `[view3d.sketch-label]`, `[shell.switcher]`,
   `shell.wordmark`, `shell.tab.*`, `view3d.sheet.sign*`, `[drawing]`, `[assembly]`, `state.sunken`, `picture.tab-*`. To look at, light and dark: the snap sign by the pointer, conic slider's grip, app's name and + in the tab bar, Ctrl+Tab card, selected sheet's row, drawing dialogs.
-- Next files there: app-core `os_menu.rs`, `ui.rs`, then `part_studio/mod.rs`, `app/src/main.rs`, `behaviors.rs`, `file_tab_view.rs`, `config_panel.rs`, `feature_dialog.rs`; `app/src/ui_script.rs` is no look: a named rule. Tools: `guard2/list.sh <tree>`, `f.sh <crate/src/file.rs>`, `cr.py`, `sec.py`, `ln.py`, `tt.sh <tree>`.
+- Next files there: `app/src/main.rs`, `behaviors.rs`, `file_tab_view.rs`, `config_panel.rs`, `feature_dialog.rs`; `app/src/ui_script.rs` is no look: a named rule. Tools: `guard2/list.sh <tree>`, `f.sh <crate/src/file.rs>`, `cr.py`, `sec.py`, `ln.py`, `tt.sh <tree>`.
 - `tt.sh <tree>` writes docs/THEMES.md through one shared folder: run it for one tree at a time and look at `git status` of both worktrees afterwards (12-27: it put the next cut's page into the cut's tree; restored).
 - Corner rule: an item is never rounder than 8; the outer corner is inner + room only where two rounded shapes stand 8 px or less apart. Dialogs and messages 12, feature dialogs and side panels 16. `page_popover` 12, `page_card` 8.
 - History icon: a few pixels differ between panel open and closed, P3 if it is more than the panel's state.
 
-## SCREENS: state 12:24 UTC (wins over what follows; at 12:50 mc8 is clean and apps8 has BUILT both apps, the rest still waits)
-
-Order (lead 11:51, 12:16): the screens go into tomorrow's 05:00 cut: **queued to land tonight by 23:00**. The Macs take only qa's checks until about 14:20, spark until about 14:00; then the runs below start by themselves.
-
-- **The screens**: `468ff54d99` (`agent/design-screens` = `parked/design-screens` = `frozen`) on base `97a749f391`: what the replay checks. New since `fb5229bf35`, both with a test that hasn't run yet:
-  1. a letter leaves a split tool's list and a button's list of choices open (os_menu.rs; classic_menu_tests `a_letter_leaves_the_lists_of_tools_and_choices_open`);
-  2. the 1 px in Constrained surface: this branch's (`live_h` carries fractions of a pixel from row to row and was skipped once something was picked), not look's drag marks
-     (feature_dialog.rs; ps_audit_feel_tests `a_pick_leaves_the_rows_below_as_high`).
-- **What lands**: local branch `design-merge` = the screens merged with main `23e66b7dfa` (look's pieces taken in history_panel.rs; my `name_chip` is now `taken_chip`). `stack.sh origin/main design-merge`
-  made six commits on main, `design-screens-land` = `61428ca35a`, SAME TREE, pushed as `parked/design-screens-land`; syntax and guard pass. `frozenm/design-ui` is that tree. Before the land: `git fetch`,
-  check out `design-merge`, merge `agent/design-screens` (if it got fixes) and `origin/main`, look for `pub fn` names that exist twice, stack.sh again, `touch -c`, chk.sh, cv/table.py, land.sh with vibe2; no need to ask.
-  table.py names 15 DIFFERS: 4 known, 11 `view3d.tile.*` that main itself changed (classic-dark.toml).
-- **Waiting (systemd units, don't start twice)**: on the Macs `design-mt8`, `design-mc8` (small: app-core, Part Studio), then `design-mfull` by itself: all tests (mtm.out, ymini) and clippy (mcm.out, ymini2) of
-  12 crates; the Macs' folder `design-ui` already holds the merged tree, so all four check what lands. **Don't sync another tree there before they end.** On spark `design-apps8`: `97a749f391` -> `~/tmp/design/cbase8`,
-  `468ff54d99` -> `ring8` ("BUILT" in cbase8.log, ring8.log); `design-cmp6`: second replay half, old apps, says only what else to look at (r2.out); `design-walk`: 283 scenes (walk.out).
-- **Then**: read r2.out; copy spark's pxcmp4.sh with `A=~/tmp/design/cbase8 B=~/tmp/design/ring8` and replay once: every scene that differed or didn't finish in r1.out and r2.out (with
-  cl-tool-menu-keys, cl-tool-menus, cs62-tolerance; cfg29-sml-variable-per-row alone, it hit the 90 s limit), light and dark, 3 apps, at most 40 minutes a job. Clean: land as above, then tell look that
-  `pane_switch` and `take_out` are on main. r1.out's other differences are no fault: carets (1x16), one pixel in insert-dxf, sketch-text-bold-italic 04, 06, 33 (the view still turning).
-- **`agent/design-after` = `bd20129841`** (`parked/design-after`, checked out in design-ui), now on `design-screens-land`, so look's pieces are there. **Not compiled**: only syntax and guard pass. In it: Material, Change line
-  style, the last push buttons, eyes of assembly rows, reflection's image, small list arrows in drawings, 50 rows' and small buttons' fills, 17 drawing toggles, the "N changes" notes, Drawing properties'
-  tabs and fields; new today: error fills and lines, sheets, table lines, column edges, the feature filter's clear cross, the mirror's strategy button, the pick lists of "Origin of new Part Studio" and
-  "Driving mate selector", Create Drawing's close. Helpers in ui/src/lib.rs: `pointed`, `button_pointed`, `switched`, `related`, `wrong`, `wrong_line`, `keyed`, `column_grip`, `veil` (all take Classic's own colour;
-  test `typed_colours_stay_in_classic_and_follow_the_theme_elsewhere`). Needs: Mac clippy and tests of ui, app-core, app, drawing-ui, assembly-ui, part-studio-ui, variable-studio-ui, a build, its own Classic
-  compare (material-*, *linestyle*, drw-drawing-properties-panel, section, crop, note, pattern menu, custom table, feature filter, config panel, variable studio), pictures at 200 %.
-- **Old look still left**: no more known by reading; what typed.py still lists is on the drawing's paper, in the 3D view, a drop mark or not mine. To look at in pictures: Mirror strategy's table, Material's values
-  (each underlined), the guide lines of folders. The rest comes from the walk: copy `~/tmp/design/walk/{light,dark}` to /root/design-scratch/walk, `oldcol.py walk 100`, shapes.py.
-  Not mine: Feature Studio, Preferences, Release, empty states, start screen, isolate_ui.rs.
 
 ## STATE 2026-12-26 08:50 UTC (what the part above doesn't change still holds)
 - **First land (sizes) is on main** as `807c3eb22c`; look knows. vibe2's copies (design-theme, design-ui) are deleted, `park.sh` no longer writes there.
