@@ -19,7 +19,7 @@ use crate::os_ui::OsDropdownExt as _;
 use crate::theme::p;
 use gpui_kit::component::button::{Button, ButtonVariants as _};
 use gpui_kit::component::input::{Input, InputEvent, InputState};
-use gpui_kit::component::{Sizable as _, h_flex, v_flex};
+use gpui_kit::component::{Sizable as _, h_flex, scroll::ScrollableElement as _, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 use noshape_model::drawing::{Annotation, AnnotationKind, AnnotationRef, DatumTargetArea, DatumTargetOpts, TargetStyle};
@@ -881,7 +881,7 @@ impl DrawingEditor {
                     .border_color(noshape_ui::role::border_pane_active())
                     .when(noshape_ui::floating(), |d| d.mx(noshape_ui::spaced(8.)).border_0())
                     .child(list)
-                    .when(overflow, |e| e.child(gpui_kit::component::menu::native_scrollbar(&d.scroll, cx)))
+                    .map(|e| if noshape_ui::floating() { e.vertical_scrollbar(&d.scroll) } else { e.when(overflow, |e| e.child(gpui_kit::component::menu::native_scrollbar(&d.scroll, cx))) })
                     .on_drag_move(cx.listener(|this, e: &DragMoveEvent<gpui_kit::component::menu::NativeThumbDrag>, window, cx| {
                         if let Some(d) = &this.datum_dlg {
                             gpui_kit::component::menu::native_scrollbar_drag(&d.scroll, e.event.position.y);
