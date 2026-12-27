@@ -32,6 +32,13 @@ docs/DECISIONS.md (read first; it wins over anything here).
 
 ## NOW (12-27 09:57)
 
+**10:04 12-27, on top of 09:57:** g2 ended red only because assembly-ui's tests didn't compile (one `{front}` in my view key test; fixed). The rest of
+g2 is green (view key in Part Studios red without its change, app-core 139, coverage; AGENT_API.md is now in psui-interf). Branches after the
+fold: psui-interf 12f92d9375, **psui-viewkey 1bf0ca0307**, psui-rigid be24048f9e, psui-rows a0888ed53a, psui-confmass 827f3782dc (checked out in
+psui-bom2, **leave it there**), psui-asmconf a6c3c99f2d. **g3** (ymini2, g3.log) checks what g2 couldn't. **Unit psui-landvk** (landvk.log) lands
+psui-viewkey by itself when g3 and f7 are green, r2 and c2 have synced and cd079693 is on main (gives up at 13:35; branch psui-vkland,
+then psui-bom2 stands on that). Landed or queued: tick INTERFERENCE-ERROR-SAYS-NONE (0.0001 mm plate as P3). r2 starts after g3.
+
 **09:57 12-27, newest first (wins over what stands below, 09:45 included):**
 - **Land check:** cd079693 (psui-face3) has been in its check since 09:47 with skasm's 950ac060. A failure there is fixed before anything else.
 - **GDT-SYMBOL-FONT:** closed by qa; the picture from spark agrees (all 14 symbols drawn, drw-gtol-type-list 12 of 12).
