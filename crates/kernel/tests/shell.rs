@@ -2243,6 +2243,25 @@ fn dumped_body_faces_probe() {
     }
 }
 
+/// A tapered boss halfway into a block's side, its underside 2 mm above the block's, opened there, and its mirrored twin:
+/// 1 mm outwards the slabs left 35 mm3 too much, and the twin was an error. Exact volumes.
+#[test]
+fn a_boss_on_a_side_opened_at_its_underside_shells_directly_and_so_does_its_twin() {
+    let at = Plane::from_normal(DVec3::new(18.0, 1.0, 2.0), DVec3::Z);
+    let block = bx([-20.0, -15.0, 0.0], [20.0, 15.0, 10.0]);
+    let part = fuse(&block, &make_cone(&at, 9.0, 6.0, 14.0, std::f64::consts::TAU).unwrap()).unwrap().shape;
+    let twin = part.transformed(&Transform::Mirror(Plane::from_normal(DVec3::ZERO, DVec3::X))).unwrap();
+    for (name, part) in [("as drawn", &part), ("mirrored", &twin)] {
+        let under = faces_where(part, |c| (c.z - 2.0).abs() < 1e-6);
+        assert_eq!(under.len(), 1, "{name}");
+        for (side, want) in [(ShellSide::Outside, 4448.7666), (ShellSide::Inside, 3780.9748)] {
+            let r = shell_solid(part, &under, 1.0, side, ShellMethod::Auto).unwrap().shape;
+            assert_eq!(last_shell_path(), "quadrics", "{name} {side:?}");
+            assert!(r.is_valid() && (vol(&r) - want).abs() < 1e-3, "{name} {side:?}: {} for {want}", vol(&r));
+        }
+    }
+}
+
 /// A step (an L, 40 x 30 x 20 mm, its tread at 10 and its riser at y 15) opened at faces side by side, 2 mm in and out: the
 /// edge between the tread and an opened side ends at the riser, whose wall's corner lies past that end. Exact volumes.
 #[test]

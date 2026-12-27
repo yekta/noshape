@@ -1305,6 +1305,7 @@ Each fails alone with the same message on x86 too (vibe2, the land queue's test 
 - [ ] P2 **SHELL-TWO-VALENT-VERTEX (bool)** (lead 12-17): on shell corpus case 17488d26 ours splits 2 hyperbola edges at
   a vertex nothing else uses, where live has one edge each. Merge 2-valent vertices between edges of one curve when the
   shell is built.
+- [x] P3 **SHELL-SIDE-BOSS-UNDERSIDE (bool)** (side: ours; the same in v0.4.118; bool 12-27) A tapered boss halfway into a block's side opened at its underside, 1 mm outwards: Ok with 4,483.80 mm³ by the slabs for the exact 4,448.77, and its mirrored twin an error. Both are built directly now (18 faces, exact, 0.1 s instead of 4 s): the rim there crosses the opening's own outline, split outward too since this branch. Test a_boss_on_a_side_opened_at_its_underside_shells_directly_and_so_does_its_twin.
 - [ ] P1 **SHELL-FAMILY-THIN (bool)** (lead 12-17; live/bool/shell-fuzz-1217 "timing"): 1b21da33's two picks
   (faces 11 and 12) shelled thinner. Live builds both in 27 ms: 0.5 mm OK, 73 faces, 15544.014 mm³; 0.1 mm OK, 84
   faces, 3170.947 mm³. Ours on 158529542e: 0.5 mm refused at the slab work bound (4.5 M steps, 23.8 s on a loaded
