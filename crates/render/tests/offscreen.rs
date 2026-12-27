@@ -2328,6 +2328,41 @@ fn a_picked_parts_outline_is_closed_from_every_side() {
     }
 }
 
+/// In dark a picked face and its part's outline are one colour and the face's own boundary is darker: none of it shows
+/// between them.
+#[test]
+fn an_outline_covers_the_picked_faces_boundary_beside_it() {
+    let _gpu = GPU.lock().unwrap_or_else(|e| e.into_inner());
+    let Some(mut r) = gpu_or_skip(Renderer::new()) else { return };
+    let base = [[-0.02, -0.012], [0.02, -0.012], [0.02, 0.012], [-0.02, 0.012]];
+    let mesh = r.upload_mesh(&prism(&base, 0.012));
+    let boundary = (0..4).map(|k| (base[k], base[(k + 1) % 4])).map(|(a, b)| LineSegment { a: [a[0], a[1], 0.012], b: [b[0], b[1], 0.012], color: [168, 75, 0, 255], pick_id: 0, width: 1.0, style: 0, dash_from: 0.0 });
+    let boundary = r.upload_lines(&LineData { segments: boundary.collect() });
+    for (turn, dpr) in [(0.0f64, 1.0f32), (0.3, 1.0), (0.0, 2.0), (0.3, 2.0), (0.7, 2.0)] {
+        let (w, h) = (240u32, 180u32);
+        let mut cam = Camera { rotation: Camera::look_rotation(-glam::DVec3::Z, glam::DVec3::new(turn.sin(), turn.cos(), 0.0)), ..Default::default() };
+        cam.fit_box(glam::DVec3::new(-0.03, -0.03, 0.0), glam::DVec3::new(0.03, 0.03, 0.012), f64::from(w) / f64::from(h));
+        let mut style = Style { background_top: [0.02, 0.02, 0.02, 1.0], background_bottom: [0.02, 0.02, 0.02, 1.0], ..Style::default() };
+        let gold = [1.0, 0.397, 0.003];
+        style.look.solid_marks = true;
+        style.look.marks = Some(Marks { hover: gold, selected: gold, chip: gold, hover_fill: gold, selected_fill: gold, chip_fill: gold });
+        let mut frame = |bounded: bool| {
+            let mut scene = Scene::default();
+            scene.instances.push(Instance::new(Drawable::Mesh(mesh.clone())).with_color([0.3, 0.3, 0.3, 1.0]).unlit());
+            if bounded {
+                scene.instances.push(Instance::new(Drawable::Lines(boundary.clone())).per_primitive_color().unpickable());
+            }
+            scene.set_state(1, state::SELECTED | state::OUTLINE | state::BAND | state::INSTANCE);
+            scene.body_outline = true;
+            r.render(RenderParams { scene: &scene, camera: &cam, width: w, height: h, device_pixel_ratio: dpr, style: &style, pick: false }).unwrap().bgra
+        };
+        let (bare, bounded) = (frame(false), frame(true));
+        assert!(bare.as_chunks::<4>().0.iter().filter(|p| p[2] > 200 && p[0] < 60).count() > 2000, "turn {turn}, dpr {dpr}: the face is lit");
+        let most = bare.iter().zip(&bounded).map(|(a, b)| a.abs_diff(*b)).max();
+        assert!(most.is_some_and(|d| d <= 6), "turn {turn}, dpr {dpr}: the boundary shows by {most:?}");
+    }
+}
+
 /// An upright prism on a convex base, counterclockwise from above, its pick id 1.
 fn prism(base: &[[f32; 2]], height: f32) -> MeshData {
     let mut m = MeshData { positions: Vec::new(), normals: Vec::new(), pick_ids: Vec::new(), indices: Vec::new() };

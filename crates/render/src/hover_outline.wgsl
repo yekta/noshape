@@ -9,7 +9,7 @@ struct U {
     instance: vec4<f32>,     // sRGB, an instance selected through an entity (mask b)
     face: vec4<f32>,         // sRGB, beside a selected face seen (mask g)
     picked: vec4<f32>,       // sRGB and alpha, a mate pick's instance (mask a)
-    p: vec4<f32>,            // width, height (device px), band reach (device px), 1: smooth
+    p: vec4<f32>,            // width, height (device px), band reach (device px), 0: a hard edge, else its fade's reach on a selected face
 };
 
 @group(0) @binding(0) var<uniform> u: U;
@@ -44,7 +44,7 @@ fn fs_tiles(@builtin(position) pos: vec4<f32>) -> @location(0) vec4<f32> {
 // The band where it is smooth: how far a pixel is from the nearest one across the boundary, by how much of that one is
 // covered. So it runs round every corner, however sharp, and round a part thinner than a pixel.
 fn smooth_band(p: vec2<i32>) -> vec4<f32> {
-    let reach = i32(ceil(u.p.z + 1.0));
+    let reach = i32(ceil(u.p.z + 2.0));
     let first = max(p - reach, vec2(0));
     let last = min(p + reach, vec2<i32>(u.p.xy) - 1);
     var most = 0.0;
@@ -69,7 +69,7 @@ fn smooth_band(p: vec2<i32>) -> vec4<f32> {
             if (d <= u.p.z + 0.7) { marks = max(marks, m); }
         }
     }
-    let shown = clamp(u.p.z + 0.5 - away, 0.0, 1.0);
+    let shown = clamp(u.p.z + select(0.5, u.p.w, own.g > 0.0) - away, 0.0, 1.0);
     let instance = marks.b > 0.0;
     if (marks.g > 0.0 && !instance) { return vec4(0.0); }
     let color = select(select(select(u.color, u.picked, marks.a > 0.0), u.instance, instance), u.face, marks.g > 0.0);
