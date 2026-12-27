@@ -667,7 +667,7 @@ impl DrawingEditor {
         match self.chooser.other_doc.clone().filter(|_| self.chooser.other) {
             Some(d) => {
                 if let Some((key, label)) = d.key(id) {
-                    self.choose_external(key, id, part, label, cx);
+                    self.choose_external(key, id, part, ConfigValues::default(), label, cx);
                 }
             }
             None => self.pick_current(id, part, cx),
@@ -826,8 +826,8 @@ impl DrawingEditor {
 
     /// View released items: the opened document's released parts (or
     /// assemblies), newest first, each a solid triangle, its name and
-    /// "Rev A · part number"; a click inserts it at the version it was
-    /// released at.
+    /// "Rev A · part number"; a click inserts it at the version and in the
+    /// configuration it was released in.
     fn render_released(&mut self, d: &OtherDoc, assemblies: bool, cx: &mut Context<Self>) -> AnyElement {
         let pal = p();
         let query = self.chooser.search.as_ref().map(|s| s.read(cx).value().trim().to_lowercase()).unwrap_or_default();
@@ -839,7 +839,7 @@ impl DrawingEditor {
         for (i, r) in items.into_iter().enumerate() {
             let key = crate::derived::ExternalRef { path: d.path.clone(), microversion: r.microversion, tab: r.tab.to_string() }.key();
             let label = format!("{} Rev {}", d.name, r.revision);
-            let (tab, part) = (r.tab, r.part.clone());
+            let (tab, part, config) = (r.tab, r.part.clone(), r.config.clone());
             let second = if r.part_number.is_empty() { format!("Rev {}", r.revision) } else { format!("Rev {} · {}", r.revision, r.part_number) };
             col = col.child(
                 h_flex()
@@ -852,7 +852,7 @@ impl DrawingEditor {
                     .hover(|d| d.bg(pal.row_hover))
                     .child(div().text_size(noshape_ui::text_step(10.)).text_color(pal.text).child("▲"))
                     .child(v_flex().min_w_0().child(div().truncate().text_size(noshape_ui::text_step(13.33)).child(crate::ui::user_text(r.name.clone()))).child(div().text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_hint()).child(second)))
-                    .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.choose_external(key.clone(), tab, part.clone(), label.clone(), cx))),
+                    .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.choose_external(key.clone(), tab, part.clone(), config.clone(), label.clone(), cx))),
             );
         }
         col.into_any_element()
