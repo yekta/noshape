@@ -6047,6 +6047,104 @@ fn a_rounds_work_counts_the_same_on_one_thread_and_on_eight() {
     }
 }
 
+/// A groove round a post, its two feet rounded, its rims within two radii of them, and a pattern of them: no round reaches
+/// a rim (a shaft's end on them), so none has its ball tools made to look for one it runs past (each of a pattern's copies paid for them: a watch
+/// dock's took ten times as long). A boss's foot 1 mm from a plate's side does.
+#[test]
+fn a_grooves_rounds_and_their_pattern_make_no_tools_to_look_for_an_overflow() {
+    const INSIDE: &str = "NOSHAPE_TEST_GROOVE_FEET";
+    let outline = |t: &mut T, plane: Reference, sizes: &[(f64, f64, f64)]| {
+        let mut sk = noshape_sketch::Sketch::new();
+        for &(w, h, r) in sizes {
+            let (x, y) = (w / 2.0, h / 2.0);
+            let p = |x: f64, y: f64| DVec2::new(x, y) * 1e-3;
+            let ends = [(r - x, -y), (x - r, -y), (x, r - y), (x, y - r), (x - r, y), (r - x, y), (-x, y - r), (-x, r - y)].map(|q| p(q.0, q.1));
+            let centers = [(x - r, r - y), (x - r, y - r), (r - x, y - r), (r - x, r - y)].map(|q| p(q.0, q.1));
+            for i in 0..4 {
+                sk.add_line(ends[2 * i], ends[2 * i + 1]);
+                sk.add_arc(centers[i], ends[2 * i + 1], ends[(2 * i + 2) % 8]);
+            }
+        }
+        let id = t.sketch(plane, sk);
+        t.regions(id).pop().unwrap()
+    };
+    if std::env::var_os(INSIDE).is_some() {
+        let mut t = T::new();
+        let post = outline(&mut t, Reference::Plane(DatumPlane::Top), &[(39.8, 15.8, 2.4)]);
+        t.extrude(post, "40 mm", "NEW");
+        let level = t.add("cPlane", &[("entities", q(vec![Reference::Plane(DatumPlane::Top)])), ("offset", e("5 mm"))]);
+        let ring = outline(&mut t, Reference::FeaturePlane(level), &[(39.8, 15.8, 2.4), (38.4, 14.4, 1.7)]);
+        let groove = t.extrude(ring, "1.6 mm", "REMOVE");
+        let feet = [5.0, 6.6].map(|z| edge_near(&t.ok().context.bodies[0], DVec3::new(0.0, -7.2, z) * 1e-3));
+        let round = t.add("fillet", &[("entities", q(feet.to_vec())), ("radius", e("0.4 mm")), ("tangentPropagation", b(true)), ("allowEdgeOverflow", b(true))]);
+        let copied = [groove, round].map(Reference::Feature).to_vec();
+        t.add("linearPattern", &[("patternType", en("FEATURE")), ("instanceFunction", q(copied)), ("directionOne", q(vec![Reference::Plane(DatumPlane::Top)])), ("distance", e("5 mm")), ("instanceCount", e("5")), ("fullFeaturePattern", b(true))]);
+        let r = t.ok();
+        let grooved = r.context.bodies[0].shape.volume().unwrap() * 1e9;
+        // (A shaft's groove as deep as the radius: its rounds end on its sharp rims.)
+        let mut t = T::new();
+        for (sizes, depth, op) in [(&[10.0][..], "20 mm", "NEW"), (&[10.0, 9.0][..], "4 mm", "REMOVE")] {
+            let mut sk = noshape_sketch::Sketch::new();
+            for r in sizes {
+                sk.add_circle(DVec2::ZERO, r * 1e-3);
+            }
+            let plane = if op == "NEW" { Reference::Plane(DatumPlane::Top) } else { Reference::FeaturePlane(t.add("cPlane", &[("entities", q(vec![Reference::Plane(DatumPlane::Top)])), ("offset", e("8 mm"))])) };
+            let id = t.sketch(plane, sk);
+            let region = t.regions(id).pop().unwrap();
+            t.extrude(region, depth, op);
+        }
+        let shaft = t.ok().context.bodies[0].clone();
+        let feet: Vec<Reference> = shaft.shape.edges().iter().zip(&shaft.edges).filter(|(e, _)| e.length().is_ok_and(|l| (l * 1e3 - 18.0 * PI).abs() < 1e-3)).map(|(_, n)| Reference::Edge((**n).clone())).collect();
+        assert_eq!(feet.len(), 2, "the shaft's groove's feet");
+        t.add("fillet", &[("entities", q(feet)), ("radius", e("1 mm")), ("allowEdgeOverflow", b(true))]);
+        let (rounded, section) = (t.ok().context.bodies[0].shape.volume().unwrap() * 1e9, 1.0 - PI / 4.0);
+        let want = PI * (2000.0 - 19.0 * 4.0) + 2.0 * 2.0 * PI * (9.0 * section + 5.0 / 6.0 - PI / 4.0);
+        assert!((rounded - want).abs() < 1e-3, "the shaft: {rounded} mm3, want {want}");
+        eprintln!("grooves: {grooved} mm3");
+        let mut t = T::new();
+        for (circle, depth, op) in [(false, "10 mm", "NEW"), (true, "22 mm", "ADD")] {
+            let mut sk = noshape_sketch::Sketch::new();
+            if circle {
+                sk.add_circle(DVec2::new(9.0, 20.0) * 1e-3, 8e-3);
+            } else {
+                let at = [(0.0, 0.0), (40.0, 0.0), (40.0, 40.0), (0.0, 40.0)].map(|p| DVec2::new(p.0, p.1) * 1e-3);
+                for i in 0..4 {
+                    sk.add_line(at[i], at[(i + 1) % 4]);
+                }
+            }
+            let id = t.sketch(Reference::Plane(DatumPlane::Top), sk);
+            let region = t.regions(id)[0].clone();
+            t.extrude(region, depth, op);
+        }
+        let foot = edge_near(&t.ok().context.bodies[0], DVec3::new(17.0, 20.0, 10.0) * 1e-3);
+        t.add("fillet", &[("entities", q(vec![foot])), ("radius", e("3 mm")), ("allowEdgeOverflow", b(true))]);
+        eprintln!("boss: {} mm3", t.ok().context.bodies[0].shape.volume().unwrap() * 1e9);
+        return;
+    }
+    let name = std::thread::current().name().expect("a test's thread").to_string();
+    let out = std::process::Command::new(std::env::current_exe().unwrap())
+        .args([&name, "--exact", "--nocapture", "--test-threads", "1"])
+        .envs([(INSIDE, "1"), ("NOSHAPE_BLEND_DEBUG", "1")])
+        .output()
+        .unwrap();
+    let said = String::from_utf8_lossy(&out.stderr).into_owned();
+    assert!(out.status.success(), "{said}");
+    let (grooves, boss) = said.split_once("grooves: ").expect("the grooves' volume");
+    let made = |s: &str| s.lines().filter(|l| l.starts_with("foot overflow: ball tools for")).count();
+    assert_eq!(made(grooves), 0, "tools made for the grooves' rounds");
+    assert!(made(boss) > 0, "no tools made for the boss's round");
+    let mm3 = |s: &str| s.split(' ').next().unwrap().parse::<f64>().unwrap();
+    let pi = std::f64::consts::PI;
+    let area = |w: f64, h: f64, r: f64| w * h - (4.0 - pi) * r * r;
+    // (A round's section, and how far from the wall its centroid runs round a corner.)
+    let (section, out) = ((1.0 - pi / 4.0) * 0.16, 0.4 * (5.0 / 6.0 - pi / 4.0) / (1.0 - pi / 4.0));
+    let foot = section * (92.0 + 2.0 * pi * (1.7 + out));
+    let want = area(39.8, 15.8, 2.4) * 40.0 - 5.0 * ((area(39.8, 15.8, 2.4) - area(38.4, 14.4, 1.7)) * 1.6 - 2.0 * foot);
+    assert!((mm3(boss) - want).abs() < 1e-3, "{} mm3, want {want}", mm3(boss));
+    let plate = boss.split_once("boss: ").expect("the boss's volume").1;
+    assert!((mm3(plate) - 18515.2532).abs() < 0.1, "{plate}");
+}
+
 /// The corner of an L-bracket's inner edge and the edges beside it on one leg, all of live's fillet-l-corner-1224: the
 /// concave round first, then the ball rolls round it and off the part along the other leg's side, a torus the leg's wall
 /// cuts. An arc of the inner round picked alone rolls off at both ends; the leg's edge alone would run into the other leg.
