@@ -1999,6 +1999,7 @@ fn op_split_part(i: &mut Interp, a: Vec<Value>) -> R<Value> {
     let targets = evaluate_refs(i, &cx, def.get("targets"))?;
     let tool_refs = evaluate_refs(i, &cx, def.get("tool"))?;
     let keep_tools = def_bool(&def, "keepTools", false);
+    let trimmed = def_bool(&def, "useTrimmed", false);
     // KEEP_FRONT: the pieces on the side the plane's normal points to (live
     // "Split" ☐ Keep both sides); KEEP_BACK the others.
     let keep_side = match def_enum(&def, "keepType").as_deref() {
@@ -2023,9 +2024,18 @@ fn op_split_part(i: &mut Interp, a: Vec<Value>) -> R<Value> {
                 tools.push(k::make_plane_face(&kernel_plane(&p), -1e3, 1e3, -1e3, 1e3)?);
             }
         }
-        tools.extend(ev.resolve_faces(&tool_refs).iter().filter_map(|(b, f)| ev.face_shape(*b, *f).ok()));
+        let mut faces: Vec<Shape> = ev.resolve_faces(&tool_refs).into_iter().filter_map(|(b, f)| ev.face_shape(b, f).ok()).collect();
         let tool_bodies = ev.resolve_bodies(&tool_refs.iter().filter(|r| matches!(r, Reference::Body(_))).cloned().collect::<Vec<_>>());
-        tools.extend(tool_bodies.iter().map(|b| ev.ctx.bodies[*b].shape.clone()));
+        faces.extend(tool_bodies.iter().map(|b| ev.ctx.bodies[*b].shape.clone()));
+        for tool in faces {
+            if let [face] = tool.faces().as_slice()
+                && let Some(p) = face.face_plane()?
+            {
+                plane.get_or_insert((p.origin, p.normal));
+            }
+            let endless = if trimmed { None } else { crate::regen::features::split::endless_tool(ev, &tool)? };
+            tools.push(endless.unwrap_or(tool));
+        }
         if tools.is_empty() {
             return Err(super::code_error_faulty("SPLIT_SELECT_TOOL", &["tool"]));
         }

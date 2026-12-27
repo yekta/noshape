@@ -69,6 +69,18 @@ fn resolve_tool(ev: &EvalCtx, r: &Reference, trimmed: bool) -> FResult<Tool> {
     }
 }
 
+/// The endless surface a tool of one flat or round face cuts with (live2 12-27, two runs: a picked face as a sheet of one
+/// face); none for a spline, flat or not, and a sheet of several faces: those end where they end.
+pub fn endless_tool(ev: &EvalCtx, tool: &Shape) -> FResult<Option<Shape>> {
+    let faces = tool.faces();
+    let [face] = faces.as_slice() else { return Ok(None) };
+    Ok(match face.face_surface() {
+        Ok(k::Surface::Plane(_)) => face.face_plane()?.map(|pl| big_plane_face(ev, &pl)).transpose()?,
+        Ok(k::Surface::Cylinder { origin, axis, x_dir, radius }) => Some(whole_cylinder(ev, face, origin, axis, x_dir, radius)?),
+        _ => None,
+    })
+}
+
 /// The whole cylinder of `face`'s surface across the model, facing as `face` does.
 fn whole_cylinder(ev: &EvalCtx, face: &Shape, origin: DVec3, axis: DVec3, x_dir: DVec3, radius: f64) -> FResult<Shape> {
     let (axis, ext) = (axis.normalize(), ev.model_extent() * 2.0);

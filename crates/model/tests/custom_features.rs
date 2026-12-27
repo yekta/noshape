@@ -4927,6 +4927,89 @@ fn a_split_that_cuts_nothing_says_so() {
     assert_eq!(out, "SPLIT_FAILED\n1");
 }
 
+/// What opSplitPart says of the cube cut by `tool`, which `setup` makes, and the volumes left, sorted.
+fn split_cube_by(setup: &str, tool: &str, more: &str) -> String {
+    let out = split_cube("50", "25", &format!(
+        r#"
+        {setup}
+        const tool = {tool};
+        var said = "OK";
+        try
+        {{
+            opSplitPart(context, id + "s", {{ "targets" : b, "tool" : tool, "keepTools" : true{more} }});
+            const status = getFeatureStatus(context, id + "s");
+            if (toString(status.statusType) == "INFO")
+                said = status.statusEnum;
+        }}
+        catch (error)
+        {{
+            said = error.message;
+        }}
+        println(said);
+        for (var part in evaluateQuery(context, b))
+            println(roundToPrecision(evVolume(context, {{ "entities" : part }}) / millimeter ^ 3, 1));"#
+    ));
+    let mut lines = out.lines();
+    let said = lines.next().unwrap_or_default().to_string();
+    let mut volumes: Vec<&str> = lines.collect();
+    volumes.sort();
+    format!("{said} {}", volumes.join(" "))
+}
+
+const TRIMMED: &str = r#", "useTrimmed" : true"#;
+
+/// Live (live2 12-27, two runs): a flat face as opSplitPart's tool cuts with its whole plane, wherever it lies; with
+/// useTrimmed as it is: beside the body nothing is cut, over a part of it the operation fails, over all of it it cuts.
+#[test]
+fn a_flat_face_splits_with_its_whole_plane_unless_trimmed() {
+    let cut = |corners: &str, more: &str| split_cube_by(&format!(r#"fCuboid(context, id + "c", {{ {corners} }});"#), r#"qContainsPoint(qCreatedBy(id + "c", EntityType.FACE), v(25, 10, 8))"#, more);
+    let (beside, over_part, over_all) = (
+        r#""corner1" : v(22, 0, 0), "corner2" : v(40, 20, 8)"#,
+        r#""corner1" : v(10, -5, 0), "corner2" : v(40, 25, 8)"#,
+        r#""corner1" : v(-5, -5, 0), "corner2" : v(40, 25, 8)"#,
+    );
+    for corners in [beside, over_part, over_all] {
+        assert_eq!(cut(corners, ""), "OK 3200 4800", "{corners}");
+        assert_eq!(cut(corners, r#", "keepType" : SplitOperationKeepType.KEEP_FRONT"#), "OK 4800", "{corners}");
+    }
+    assert_eq!(cut(beside, TRIMMED), "SPLIT_NO_CHANGE 8000");
+    assert_eq!(cut(over_part, TRIMMED), "SPLIT_FAILED 8000");
+    assert_eq!(cut(over_all, TRIMMED), "OK 3200 4800");
+}
+
+/// Live (live2 12-27): a sheet of one flat or round face cuts with its endless surface as a picked face does, wherever it
+/// ends, unless useTrimmed; two faces joined end where they end.
+#[test]
+fn a_sheet_of_one_flat_or_round_face_splits_as_its_endless_surface() {
+    let cut = |draw: &str, plane: &str, depth: &str, more: &str| {
+        split_cube_by(
+            &format!(
+                r#"
+        const sk = newSketchOnPlane(context, id + "sk", {{ "sketchPlane" : {plane} }});
+        {draw}
+        skSolve(sk);
+        opExtrude(context, id + "e", {{ "entities" : qCreatedBy(id + "sk", EntityType.EDGE), "direction" : {plane}.normal, "endBound" : BoundingType.BLIND, "endDepth" : {depth} * millimeter }});"#
+            ),
+            r#"qBodyType(qCreatedBy(id + "e", EntityType.BODY), BodyType.SHEET)"#,
+            more,
+        )
+    };
+    let side = "plane(v(-5, 0, 0), vector(1, 0, 0), vector(0, 1, 0))";
+    let line = |name: &str, a: &str, b: &str| format!(r#"skLineSegment(sk, "{name}", {{ "start" : vector({a}) * millimeter, "end" : vector({b}) * millimeter }});"#);
+    let inside = line("l", "-5, 8", "15, 8");
+    assert_eq!(cut(&inside, side, "30", ""), "OK 3200 4800");
+    assert_eq!(cut(&inside, side, "30", TRIMMED), "SPLIT_FAILED 8000");
+    let beside = line("l", "25, 8", "35, 8");
+    assert_eq!(cut(&beside, side, "30", ""), "OK 3200 4800");
+    assert_eq!(cut(&beside, side, "30", TRIMMED), "SPLIT_NO_CHANGE 8000");
+    let half = r#"skArc(sk, "a", { "start" : vector(15, 10) * millimeter, "mid" : vector(10, 15) * millimeter, "end" : vector(5, 10) * millimeter });"#;
+    let bottom = "plane(v(0, 0, 0), vector(0, 0, 1), vector(1, 0, 0))";
+    assert_eq!(cut(half, bottom, "8", ""), "OK 1570.8 6429.2");
+    assert_eq!(cut(half, bottom, "8", TRIMMED), "SPLIT_FAILED 8000");
+    let bent = line("l", "-5, 8", "10, 8") + &line("m", "10, 8", "15, 10");
+    assert_eq!(cut(&bent, side, "30", ""), "SPLIT_FAILED 8000");
+}
+
 const SPLIT_DRAFT: &str = r#"
 annotation { "Feature Type Name" : "Rounded block" }
 export const roundedBlock = defineFeature(function(context is Context, id is Id, definition is map)
