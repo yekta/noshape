@@ -2687,6 +2687,30 @@ fn ticking_a_driver_mate_makes_the_first_named_position_at_once(cx: &mut TestApp
     });
 }
 
+/// Live hm1227-explode-missing s28, s31: a step a drag just made is "Explode step", and "Explode step 1" as soon as
+/// another instance is picked for it.
+#[gpui::test]
+fn a_new_explode_step_has_its_name_from_the_first_pick_on(cx: &mut TestAppContext) {
+    let (window, view) = pattern_assembly(cx, "explode-name");
+    cx.update_window(window, |_, w, cx| {
+        view.update(cx, |v, cx| {
+            let pin = instance(v, "Part 2 <1>", cx);
+            let step: noshape_model::assembly::ExplodeStep = serde_json::from_value(json!({ "instances": [pin], "translation": [0.0, 0.0, 0.006], "rotation_axis": null, "rotation_angle": 0.0 })).unwrap();
+            v.edit("Insert : Explode 1", cx, |a| a.exploded_views.push(noshape_model::assembly::ExplodedView { name: "Explode 1".into(), steps: vec![], ..Default::default() }));
+            v.activate_explode_from_menu(0, cx);
+            v.push_explode_step(step, cx);
+            v.open_step_edit(0, true, w, cx);
+            assert_eq!(v.step_edit_title(cx), "Explode step");
+            let Reference::Implicit { on, .. } = face_connector(v, "Part 2 <1>", true, cx).reference else { panic!("an implicit connector") };
+            let other = v.assembly(cx).unwrap().instances.iter().map(|i| i.id).find(|i| *i != pin).unwrap();
+            v.step_edit_pick(crate::assembly_scene::AsmPickTarget { path: vec![other], reference: *on, kind: crate::scene_builder::PickKind::Face, occ: 0, anchor: None }, cx);
+            assert_eq!(v.step_edit.as_ref().unwrap().instances.len(), 2);
+            assert_eq!(v.step_edit_title(cx), "Explode step 1", "named once another instance is picked");
+        })
+    })
+    .unwrap();
+}
+
 /// Live asm-views2-1118: a step a drag just made (its dialog open): Enter keeps it, editing goes on; Esc removes it and
 /// also ends "Editing Explode 1" (one Esc).
 #[gpui::test]
@@ -3478,6 +3502,28 @@ fn instances_with_a_mate_selected_have_lives_reduced_menu(cx: &mut TestAppContex
                 "Create empty subassembly", "Clear selection",
             ];
             assert_eq!(got, live);
+        })
+    })
+    .unwrap();
+}
+
+/// Live asm-group-hide-instances s14: an instance held only by a Group offers Show mates and Hide mates, as one held
+/// by a mate does.
+#[gpui::test]
+fn a_grouped_instances_menu_shows_and_hides_its_group(cx: &mut TestAppContext) {
+    let (window, view) = pattern_assembly(cx, "group-menu");
+    let rows = |v: &AssemblyView, cx: &gpui_kit::App| {
+        let menu = labels(&v.instance_menu(instance(v, "Part 1 <1>", cx), false, cx));
+        menu.iter().position(|l| l == "Show mates").map(|i| menu[i - 1..i + 2].join(", "))
+    };
+    cx.update_window(window, |_, _, cx| {
+        view.update(cx, |v, cx| {
+            assert_eq!(rows(v, cx), None, "no mate, no group");
+            let (id, instances) = (noshape_model::assembly::MateId(901), vec![instance(v, "Part 1 <1>", cx), instance(v, "Part 2 <1>", cx)]);
+            v.edit("Insert : group", cx, |asm| {
+                asm.groups.push(noshape_model::assembly::Group { id, name: "Group 1".into(), instances, suppressed: false, patterns: Vec::new(), hidden: true });
+            });
+            assert_eq!(rows(v, cx).as_deref(), Some("Use best available tessellation, Show mates, Hide mates"));
         })
     })
     .unwrap();
