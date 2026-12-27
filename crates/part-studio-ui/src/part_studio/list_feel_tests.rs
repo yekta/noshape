@@ -2917,7 +2917,7 @@ fn a_right_clicks_menu_and_the_camera_menu_choose_nothing_by_key(cx: &mut TestAp
     let suppressed = |cx: &mut TestAppContext| cx.update(|cx| l.view.read(cx).studio(cx).is_some_and(|s| s.features[1].suppressed));
     let mut wrong = Vec::new();
     for menu in ["row", "row, on Suppress", "graphics", "camera"] {
-        for (key, closes, turns) in [("up", true, true), ("down", true, true), ("left", true, true), ("right", true, true), ("space", true, false), ("enter", false, false), ("tab", false, false)] {
+        for (key, closes, turns) in [("up", true, true), ("down", true, true), ("left", true, true), ("right", true, true), ("space", true, false), ("shift-1", true, true), ("shift-7", true, true), ("enter", false, false), ("tab", false, false)] {
             match menu {
                 "graphics" => l.graphics_menu(cx),
                 "camera" => {

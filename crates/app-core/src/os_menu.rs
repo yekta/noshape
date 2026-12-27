@@ -336,6 +336,15 @@ impl Focusable for OsMenu {
     }
 }
 
+/// Gives a key that closed a menu to what holds the keyboard now: its way through the window was set while the menu had it.
+pub fn send_again(ks: &Keystroke, window: &mut Window, cx: &mut App) {
+    let ks = ks.clone();
+    window.defer(cx, move |w, cx| {
+        w.dispatch_keystroke(ks, cx);
+    });
+    cx.stop_propagation();
+}
+
 impl OsMenu {
     pub fn build(window: &mut Window, cx: &mut App, f: impl FnOnce(Self, &mut Window, &mut Context<Self>) -> Self) -> Entity<Self> {
         bind_keys(cx);
@@ -812,6 +821,13 @@ impl OsMenu {
         }
     }
 
+    /// Whether the key is a shortcut that closes this menu and does its work (live hm1227-menubehind3: Shift+1 closes
+    /// the graphics menu and turns to Front). A studio that draws the menu itself asks before its own bindings match.
+    pub fn closed_by_key(&self, ks: &Keystroke) -> bool {
+        let m = &ks.modifiers;
+        !self.page && !self.tools && !self.choices && ks.key.chars().count() == 1 && !(m.control || m.alt || m.platform)
+    }
+
     /// Close a menu the keyboard has no say in and hand the key to what had the keyboard before.
     fn passes_on(&mut self, key: &str, window: &mut Window, cx: &mut Context<Self>) -> bool {
         if !self.pointer_only(cx) {
@@ -1158,14 +1174,9 @@ impl Render for OsMenu {
             .on_key_down(cx.listener(|this, ev: &KeyDownEvent, window, cx| {
                 // A shortcut key closes the menu and does its work where the keyboard was (live msa436-two-instance-rows:
                 // `[` on an instance row's menu opens Measure). A split tool's list and a button's choices stay open.
-                let m = &ev.keystroke.modifiers;
-                if !this.page && !this.tools && !this.choices && ev.keystroke.key.chars().count() == 1 && !(m.control || m.alt || m.platform) {
-                    let ks = ev.keystroke.clone();
+                if this.closed_by_key(&ev.keystroke) {
                     this.dismiss(window, cx);
-                    window.defer(cx, move |w, cx| {
-                        w.dispatch_keystroke(ks, cx);
-                    });
-                    cx.stop_propagation();
+                    send_again(&ev.keystroke, window, cx);
                     return;
                 }
                 let Some(f) = this.on_delete.clone().filter(|_| matches!(ev.keystroke.key.as_str(), "delete" | "backspace")) else { return };

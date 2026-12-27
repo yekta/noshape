@@ -1448,6 +1448,39 @@ fn select_other_from_a_faces_menu_lists_that_face(cx: &mut TestAppContext) {
     assert_eq!(list["rows"], serde_json::json!(["Face of Part 2 <1>", "Part 2 <1>"]));
 }
 
+/// A shortcut with the graphics menu open closes it and does its work in the same press (live hm1227-menubehind3: Shift+1).
+#[gpui::test]
+fn a_view_key_closes_the_graphics_menu_and_turns_the_view(cx: &mut TestAppContext) {
+    let path = document(cx, "menu-view-key", |ctx| {
+        call(ctx, "assembly_insert", json!({ "source": "Part Studio 1", "part": "Part 1" }));
+    });
+    // (The app binds the view keys in its Workspace context.)
+    cx.update(|cx| cx.bind_keys([gpui_kit::KeyBinding::new("shift-1", crate::actions::ViewFront, None), gpui_kit::KeyBinding::new("shift-7", crate::actions::ViewIsometric, None)]));
+    // The menu drawn in the front layer, as in the app, and not at all: the key still reaches the view.
+    for front in [true, false] {
+        view_keys_with_the_graphics_menu_open(cx, &path, front);
+    }
+}
+
+fn view_keys_with_the_graphics_menu_open(cx: &mut TestAppContext, path: &std::path::Path, front: bool) {
+    let (window, view) = open_from_top_on(cx, path, front, |v| v.result.occurrences.len() == 1);
+    let mut got = Vec::new();
+    for key in ["shift-7", "shift-1", "shift-7"] {
+        let top = cx.update(|cx| view.read(cx).assembly(cx).unwrap().instances[0].id);
+        let position = gpui_kit::point(px(700.), px(400.));
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.open_graphics_menu(Some(top), position, w, cx))).unwrap();
+        settle(cx, window, &view);
+        assert!(cx.update(|cx| view.read(cx).ui.ctx_menu.is_some()), "the menu before {key}");
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_keystrokes(key);
+        wait_until(cx, window, &view, |v, cx| !v.viewport.read(cx).camera_moving());
+        settle(cx, window, &view);
+        let f = cx.update(|cx| view.read(cx).viewport.read(cx).camera.forward());
+        got.push((cx.update(|cx| view.read(cx).ui.ctx_menu.is_some()), [f.x, f.y, f.z].map(|c| (c * 1e3).round() as i32)));
+    }
+    let (ahead, isometric) = ([0, 1000, 0], [-577, 577, -577]);
+    assert_eq!(got, vec![(false, isometric), (false, ahead), (false, isometric)], "(menu open, the view's direction), drawn in front: {front}");
+}
+
 /// Live's right-click menus (behaviours.md, "All four menus share one widget"; workflows 06 s21, 07 s24): 250 px at most;
 /// a fixed label too long for it goes on in a second line, one with a name in it ends in "…"; opened above the pointer,
 /// the menu still ends at it.
