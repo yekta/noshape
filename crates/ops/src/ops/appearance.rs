@@ -72,7 +72,7 @@ pub fn ops() -> Vec<Op> {
             group: "part",
             verb: "set_appearance",
             summary: "Set the color and transparency of parts, faces or a feature (the Appearance editor)",
-            description: "Give `parts`, `faces`, `feature` or `features`. Color as \"#3b61b4\" or [r, g, b] (0–255, sRGB); transparency 0 (opaque) to 1. Parts also take the tessellation quality. One edit (\"Edit appearance\").",
+            description: "Give `parts`, `faces`, `feature` or `features`. Color as \"#3b61b4\" or [r, g, b] (0–255, sRGB); transparency 0 (opaque) to 1. Parts also take the tessellation quality. Give one of the three or more: what isn't given stays as it is. One edit (\"Edit appearance\").",
             fields: vec![
                 doc_field(),
                 tab_field(),
@@ -80,9 +80,9 @@ pub fn ops() -> Vec<Op> {
                 opt("faces", strings(), "Face ids (`face:…`)."),
                 opt("feature", s(), "Feature id or name (its faces; a sketch: its curves)."),
                 opt("features", strings(), "Several features (ids or names): the feature list's Add appearance to N features… / Edit appearance of N sketches…, one feature appearance each."),
-                req("color", json!({ "type": ["string", "array"] }), "\"#rrggbb\" or [r, g, b]."),
-                opt("transparency", json!({ "type": "number", "minimum": 0, "maximum": 1 }), "0 opaque (default) … 1 invisible."),
-                opt("tessellation", json!({ "type": "string", "enum": TESS.iter().map(|t| t.0).collect::<Vec<_>>() }), "Parts: tessellation quality (default auto)."),
+                opt("color", json!({ "type": ["string", "array"] }), "\"#rrggbb\" or [r, g, b] (not given: stays as it is)."),
+                opt("transparency", json!({ "type": "number", "minimum": 0, "maximum": 1 }), "0 opaque … 1 invisible (not given: stays as it is)."),
+                opt("tessellation", json!({ "type": "string", "enum": TESS.iter().map(|t| t.0).collect::<Vec<_>>() }), "Parts: tessellation quality (not given: stays as it is)."),
             ],
             mutates: true,
             destructive: false,
@@ -125,8 +125,12 @@ fn hex(rgb: [u8; 3]) -> String {
     format!("#{:02x}{:02x}{:02x}", rgb[0], rgb[1], rgb[2])
 }
 
+fn tess_name(t: TessQuality) -> Option<&'static str> {
+    TESS.iter().find(|x| x.1 == t).map(|x| x.0)
+}
+
 fn color_json(c: [f32; 4]) -> Value {
-    json!({ "color": hex([ap::lin_to_srgb(c[0]), ap::lin_to_srgb(c[1]), ap::lin_to_srgb(c[2])]), "transparency": ((1.0 - c[3]) * 1000.0).round() / 1000.0 })
+    json!({ "color": hex([ap::lin_to_srgb(c[0]), ap::lin_to_srgb(c[1]), ap::lin_to_srgb(c[2])]), "transparency": ((1.0 - f64::from(c[3])) * 1000.0).round() / 1000.0 })
 }
 
 /// Parts by id or by the name the parts list shows.
@@ -232,22 +236,30 @@ fn set_material(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
 
 fn set_appearance(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     let (od, tab) = studio_target(ctx, a)?;
-    let rgb = match a.get("color").expect("required") {
-        Value::String(h) => ap::parse_hex(h).ok_or_else(|| OpError::param("color", &format!("`{h}` is not a colour: \"#rrggbb\" (e.g. \"#e51919\") or [r, g, b] from 0 to 255")))?,
-        Value::Array(c) if c.len() == 3 => {
+    let rgb = match a.get("color").filter(|c| !c.is_null()) {
+        None => None,
+        Some(Value::String(h)) => Some(ap::parse_hex(h).ok_or_else(|| OpError::param("color", &format!("`{h}` is not a colour: \"#rrggbb\" (e.g. \"#e51919\") or [r, g, b] from 0 to 255")))?),
+        Some(Value::Array(c)) if c.len() == 3 => {
             let ch = |i: usize| c[i].as_u64().filter(|v| *v <= 255).map(|v| v as u8).ok_or_else(|| OpError::param("color", "[r, g, b] with 0–255"));
-            [ch(0)?, ch(1)?, ch(2)?]
+            Some([ch(0)?, ch(1)?, ch(2)?])
         }
-        _ => return Err(OpError::param("color", "\"#rrggbb\" or [r, g, b]")),
+        Some(_) => return Err(OpError::param("color", "\"#rrggbb\" or [r, g, b]")),
     };
-    let transparency = a.opt_f64("transparency")?.unwrap_or(0.0);
-    if !(0.0..=1.0).contains(&transparency) {
+    let transparency = a.opt_f64("transparency")?;
+    if transparency.is_some_and(|t| !(0.0..=1.0).contains(&t)) {
         return Err(OpError::param("transparency", "0 to 1"));
     }
     let tess = match a.opt_str("tessellation")? {
-        Some(t) => TESS.iter().find(|x| x.0 == t).map(|x| x.1).ok_or_else(|| OpError::param("tessellation", "unknown quality"))?,
-        None => TessQuality::Auto,
+        Some(t) => Some(TESS.iter().find(|x| x.0 == t).map(|x| x.1).ok_or_else(|| OpError::param("tessellation", "unknown quality"))?),
+        None => None,
     };
+    if tess.is_some() && a.get("parts").is_none() {
+        return Err(OpError::param("tessellation", "only parts have a tessellation quality: give `parts`"));
+    }
+    let change = ap::AppearanceChange { rgb, transparency: transparency.map(|t| t as f32), tessellation: tess };
+    if change == ap::AppearanceChange::default() {
+        return Err(OpError::invalid("give `color`, `transparency` or (for parts) `tessellation`"));
+    }
     let targets = match (a.get("parts"), a.get("faces"), a.opt_str("feature")?, a.opt_array("features")?) {
         (Some(_), None, None, None) => vec![AppearanceEditTarget::Parts(parts_arg(od, tab, a, "parts")?)],
         (None, Some(_), None, None) => vec![AppearanceEditTarget::Faces(a.array("faces")?.iter().enumerate().map(|(i, v)| refs::parse(v).map_err(|e| e.with_param(format!("faces[{i}]")))).collect::<Result<_, _>>()?, None)],
@@ -260,13 +272,25 @@ fn set_appearance(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
         (None, None, None, Some(_)) => return Err(OpError::param("features", "at least one feature")),
         _ => return Err(OpError::invalid("give one of `parts`, `faces`, `feature` or `features`")),
     };
+    let r = od.regenerate(tab, None)?;
+    let mut set: Vec<Value> = Vec::new();
     edit_studio(od, tab, ap::EDIT_APPEARANCE, |ps| {
+        let shown = ap::ShownColors::new(ps, &r.display.bodies);
         for target in &targets {
-            ap::apply_appearance(ps, target, rgb, transparency as f32, tess);
+            set.extend(ap::apply_appearance(ps, target, &change, &shown).into_iter().map(color_json));
         }
         Ok(())
     })?;
-    Ok(json!({ "color": hex(rgb), "transparency": transparency }).into())
+    // One colour for all, or each target's own.
+    let mut out = match set.split_first() {
+        None => json!({}),
+        Some((one, rest)) if rest.iter().all(|c| c == one) => one.clone(),
+        Some(_) => json!({ "colors": set }),
+    };
+    if let Some(name) = tess.and_then(tess_name) {
+        out["tessellation"] = json!(name);
+    }
+    Ok(out.into())
 }
 
 fn appearance_row(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
@@ -335,6 +359,9 @@ fn appearances(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
             let mut j = json!({ "id": refs::body_id(&b.id), "name": b.name, "material": p.and_then(|p| p.material.clone()), "density_kg_m3": p.and_then(|p| p.density) });
             if let Some(ap) = p.and_then(|p| p.appearance) {
                 j["appearance"] = color_json(ap.color);
+            }
+            if let Some(t) = p.and_then(|p| p.tessellation).and_then(tess_name) {
+                j["tessellation"] = json!(t);
             }
             j
         })

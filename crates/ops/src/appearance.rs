@@ -2,8 +2,11 @@
 //! Material panel and the Appearance editor), GUI-free. From
 //! `crates/app/src/part_studio/material_panel.rs` and `appearance.rs`.
 
+use noshape_model::display::BodyDisplay;
 use noshape_model::partstudio::{Appearance, AppearanceTarget, FaceAppearance, PartStudio, TessQuality};
 use noshape_model::reference::{BodyId, FeatureId, Reference};
+use noshape_scene::view_look::part_color;
+use std::collections::HashSet;
 
 /// A Material Library tab's Update… (also the history text).
 pub const UPDATE_MATERIAL_LIBRARY: &str = "Update material library";
@@ -38,25 +41,129 @@ pub enum AppearanceEditTarget {
     Feature(FeatureId, Option<usize>),
 }
 
-/// The Appearance editor's ✓ ("Edit appearance"): `rgb` sRGB, `transparency`
-/// 0 = opaque … 1 = invisible; parts also take the tessellation quality.
-pub fn apply_appearance(ps: &mut PartStudio, target: &AppearanceEditTarget, rgb: [u8; 3], transparency: f32, tess: TessQuality) {
-    let color = [srgb_to_lin(rgb[0]), srgb_to_lin(rgb[1]), srgb_to_lin(rgb[2]), 1.0 - transparency];
+/// What an edit sets; the rest stays as it is.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct AppearanceChange {
+    /// sRGB.
+    pub rgb: Option<[u8; 3]>,
+    /// 0 = opaque … 1 = invisible.
+    pub transparency: Option<f32>,
+    /// Parts only.
+    pub tessellation: Option<TessQuality>,
+}
+
+impl AppearanceChange {
+    pub fn colors(&self) -> bool {
+        self.rgb.is_some() || self.transparency.is_some()
+    }
+
+    /// `was` (linear RGBA) with the colour and the transparency this sets.
+    pub fn of(&self, was: [f32; 4]) -> [f32; 4] {
+        let [r, g, b] = self.rgb.map_or([was[0], was[1], was[2]], |c| c.map(srgb_to_lin));
+        [r, g, b, self.transparency.map_or(was[3], |t| 1.0 - t)]
+    }
+}
+
+/// The colours the model shows now, for what an edit leaves as it is.
+pub struct ShownColors<'a> {
+    bodies: &'a [BodyDisplay],
+    own: HashSet<FeatureId>,
+}
+
+impl<'a> ShownColors<'a> {
+    pub fn new(ps: &PartStudio, bodies: &'a [BodyDisplay]) -> Self {
+        Self { bodies, own: ps.features.iter().map(|f| f.id).collect() }
+    }
+
+    fn part(&self, ps: &PartStudio, b: &BodyId) -> [f32; 4] {
+        let set = ps.part_properties.get(b).and_then(|p| p.appearance).map(|a| a.color);
+        set.or_else(|| self.bodies.iter().find(|x| x.id == *b).map(|x| x.color)).unwrap_or([0.7, 0.7, 0.7, 1.0])
+    }
+
+    /// A face's colour and the appearance (index) it comes from; black where there is no such face, as in the editor.
+    fn face(&self, ps: &PartStudio, face: &Reference) -> ([f32; 4], Option<usize>) {
+        let Some((b, i)) = self.bodies.iter().find_map(|b| Some((b, b.face_refs.iter().position(|r| r == face)?))) else { return (BLACK, None) };
+        let from = face_appearances_of(b, &ps.appearances, &self.own)[i];
+        let color = face_appearance_colors(b, &ps.appearances, &self.own)[i];
+        (color.unwrap_or_else(|| part_color(b.color)), from)
+    }
+
+    /// A feature's own appearance, else a sketch's #999, else its first face's colour.
+    fn feature(&self, ps: &PartStudio, f: FeatureId) -> [f32; 4] {
+        let target = AppearanceTarget::Feature(f);
+        if let Some(a) = ps.appearances.iter().find(|a| a.target == target) {
+            return a.color;
+        }
+        if ps.feature(f).is_some_and(|x| x.type_id == "sketch") {
+            return [srgb_to_lin(0x99), srgb_to_lin(0x99), srgb_to_lin(0x99), 1.0];
+        }
+        let probe = [FaceAppearance::new(target, BLACK)];
+        let first = self.bodies.iter().find_map(|b| Some(&b.face_refs[face_appearances_of(b, &probe, &self.own).iter().position(Option::is_some)?]));
+        first.map_or(BLACK, |r| self.face(ps, r).0)
+    }
+}
+
+const BLACK: [f32; 4] = [0.0, 0.0, 0.0, 1.0];
+
+/// The Appearance editor's ✓ ("Edit appearance"). What `change` doesn't set stays: faces of different colours that
+/// only turn transparent get an appearance for each colour. Returns the colours set.
+pub fn apply_appearance(ps: &mut PartStudio, target: &AppearanceEditTarget, change: &AppearanceChange, shown: &ShownColors) -> Vec<[f32; 4]> {
+    let mut set = Vec::new();
     match target {
         AppearanceEditTarget::Parts(bodies) => {
             for b in bodies {
+                let color = change.of(shown.part(ps, b));
                 let p = ps.part_properties.entry(b.clone()).or_default();
-                p.appearance = Some(Appearance { color });
-                p.tessellation = (tess != TessQuality::Auto).then_some(tess);
+                if change.colors() {
+                    p.appearance = Some(Appearance { color });
+                    set.push(color);
+                }
+                if let Some(t) = change.tessellation {
+                    p.tessellation = (t != TessQuality::Auto).then_some(t);
+                }
             }
         }
-        AppearanceEditTarget::Faces(faces, index) => set_face_appearance(ps, *index, AppearanceTarget::Faces(faces.clone()), color),
+        AppearanceEditTarget::Faces(faces, Some(i)) => {
+            let color = change.of(ps.appearances.get(*i).map_or(BLACK, |a| a.color));
+            set_face_appearance(ps, Some(*i), AppearanceTarget::Faces(faces.clone()), color);
+            set.push(color);
+        }
+        AppearanceEditTarget::Faces(faces, None) => {
+            let mut groups: Vec<([f32; 4], Option<usize>, Vec<Reference>)> = Vec::new();
+            for f in faces {
+                let (was, from) = shown.face(ps, f);
+                let color = change.of(was);
+                match groups.iter_mut().find(|g| g.0 == color && g.1 == from) {
+                    Some(g) => g.2.push(f.clone()),
+                    None => groups.push((color, from, vec![f.clone()])),
+                }
+            }
+            // An appearance of just these faces is changed; the others get a new one, one for each colour.
+            let mut new: Vec<([f32; 4], Vec<Reference>)> = Vec::new();
+            for (color, from, faces) in groups {
+                let target = AppearanceTarget::Faces(faces.clone());
+                set.push(color);
+                if let Some(a) = from.and_then(|i| ps.appearances.get_mut(i)).filter(|a| a.target == target) {
+                    a.color = color;
+                } else if let Some(n) = new.iter_mut().find(|n| n.0 == color) {
+                    n.1.extend(faces);
+                } else {
+                    new.push((color, faces));
+                }
+            }
+            for (color, faces) in new {
+                set_face_appearance(ps, None, AppearanceTarget::Faces(faces), color);
+            }
+        }
         AppearanceEditTarget::Feature(f, index) => {
             let target = AppearanceTarget::Feature(*f);
             let index = index.or_else(|| ps.appearances.iter().position(|x| x.target == target));
+            let color = change.of(shown.feature(ps, *f));
             set_face_appearance(ps, index, target, color);
+            set.push(color);
         }
     }
+    set
 }
 
 /// A face / feature appearance's colour, at `index` (keeping its name and suppression) or a new one.

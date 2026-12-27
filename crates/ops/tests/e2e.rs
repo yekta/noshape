@@ -4055,6 +4055,53 @@ fn materials_and_appearances() {
     assert_eq!(e.param.as_deref(), Some("features[0]"), "{e:?}");
 }
 
+/// Colour, transparency and tessellation each on their own: what isn't given stays as it is.
+#[test]
+fn an_appearance_edit_keeps_what_it_is_not_given() {
+    let mut ctx = Ctx::new();
+    block_with_hole(&mut ctx, "appearance-parts.noshape");
+    let part = call(&mut ctx, "query_parts", json!({}))["parts"][0]["id"].as_str().unwrap().to_string();
+    let set = |ctx: &mut Ctx, what: Value| {
+        let mut args = json!({ "parts": [part.clone()] });
+        args.as_object_mut().unwrap().extend(what.as_object().unwrap().clone());
+        call(ctx, "part_set_appearance", args);
+        call(ctx, "part_appearances", json!({}))["parts"][0].clone()
+    };
+    let p = set(&mut ctx, json!({ "tessellation": "fine" }));
+    assert!(p["tessellation"] == "fine" && p.get("appearance").is_none(), "the automatic colour stays: {p}");
+    let p = set(&mut ctx, json!({ "color": "#3b61b4" }));
+    assert_eq!((&p["appearance"]["color"], &p["appearance"]["transparency"], &p["tessellation"]), (&json!("#3b61b4"), &json!(0.0), &json!("fine")), "{p}");
+    let p = set(&mut ctx, json!({ "transparency": 0.4 }));
+    assert_eq!((&p["appearance"]["color"], &p["appearance"]["transparency"], &p["tessellation"]), (&json!("#3b61b4"), &json!(0.4), &json!("fine")), "{p}");
+    let p = set(&mut ctx, json!({ "color": "#e51919" }));
+    assert_eq!((&p["appearance"]["color"], &p["appearance"]["transparency"]), (&json!("#e51919"), &json!(0.4)), "{p}");
+    let p = set(&mut ctx, json!({ "tessellation": "auto" }));
+    assert!(p.get("tessellation").is_none() && p["appearance"]["color"] == "#e51919" && p["appearance"]["transparency"] == 0.4, "{p}");
+
+    // A red top and a side in the part's colour, both made transparent: each keeps its colour, the red one its row.
+    let face = |ctx: &mut Ctx, n: [i32; 3]| call(ctx, "query_entities", json!({ "kind": "faces", "normal": n }))["faces"][0]["id"].as_str().unwrap().to_string();
+    let (top, side) = (face(&mut ctx, [0, 0, 1]), face(&mut ctx, [1, 0, 0]));
+    call(&mut ctx, "part_set_appearance", json!({ "faces": [top], "color": "#00ff00", "transparency": 0 }));
+    let r = call(&mut ctx, "part_set_appearance", json!({ "faces": [top, side], "transparency": 0.5 }));
+    assert_eq!(r["colors"].as_array().map(Vec::len), Some(2), "{r}");
+    let a = call(&mut ctx, "part_appearances", json!({}));
+    let rows: Vec<_> = a["appearances"].as_array().unwrap().iter().map(|x| (x["color"].clone(), x["transparency"].clone(), x["faces"].clone())).collect();
+    assert_eq!(rows, [(json!("#00ff00"), json!(0.5), json!([top])), (json!("#e51919"), json!(0.5), json!([side]))], "{a}");
+
+    // A feature without an appearance: its faces' colour, a sketch's grey.
+    let feats = call(&mut ctx, "feature_list", json!({}))["features"].as_array().unwrap().clone();
+    let sketch = feats.iter().find(|f| f["name"].as_str().is_some_and(|n| n.starts_with("Sketch"))).unwrap()["name"].clone();
+    let r = call(&mut ctx, "part_set_appearance", json!({ "feature": sketch, "transparency": 0.25 }));
+    assert_eq!((&r["color"], &r["transparency"]), (&json!("#999999"), &json!(0.25)), "{r}");
+
+    let e = try_call(&mut ctx, "part_set_appearance", json!({ "faces": [top], "tessellation": "fine" })).unwrap_err();
+    assert_eq!(e.param.as_deref(), Some("tessellation"), "{e:?}");
+    let e = try_call(&mut ctx, "part_set_appearance", json!({ "parts": [part] })).unwrap_err();
+    assert!(e.message.contains("transparency"), "{e:?}");
+    let e = try_call(&mut ctx, "part_set_appearance", json!({ "parts": [part], "transparency": 1.5 })).unwrap_err();
+    assert_eq!(e.param.as_deref(), Some("transparency"), "{e:?}");
+}
+
 /// A block with a pin through it: a linear pattern of the pin along a
 /// block edge (insert, edit, delete), the BOM and interference detection.
 #[test]

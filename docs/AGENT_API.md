@@ -6877,7 +6877,7 @@ Examples:
 
 Set the color and transparency of parts, faces or a feature (the Appearance editor) (edits the document (one undoable history entry)).
 
-Give `parts`, `faces`, `feature` or `features`. Color as "#3b61b4" or [r, g, b] (0–255, sRGB); transparency 0 (opaque) to 1. Parts also take the tessellation quality. One edit ("Edit appearance").
+Give `parts`, `faces`, `feature` or `features`. Color as "#3b61b4" or [r, g, b] (0–255, sRGB); transparency 0 (opaque) to 1. Parts also take the tessellation quality. Give one of the three or more: what isn't given stays as it is. One edit ("Edit appearance").
 
 Examples:
 
@@ -6885,6 +6885,8 @@ Examples:
 {"parts": ["Part 1"], "color": "#3b61b4"}
 {"faces": ["face:…"], "color": [200, 40, 40], "transparency": 0.3}
 {"features": ["Sketch 1", "Extrude 1"], "color": "#00ff00"}
+{"parts": ["Part 1"], "tessellation": "fine"}
+{"parts": ["Part 1"], "transparency": 0.5}
 ```
 
 | field | type | | description |
@@ -6895,9 +6897,9 @@ Examples:
 | `faces` | array of string |  | Face ids (`face:…`). |
 | `feature` | string |  | Feature id or name (its faces; a sketch: its curves). |
 | `features` | array of string |  | Several features (ids or names): the feature list's Add appearance to N features… / Edit appearance of N sketches…, one feature appearance each. |
-| `color` | string or array | required | "#rrggbb" or [r, g, b]. |
-| `transparency` | number |  | 0 opaque (default) … 1 invisible. |
-| `tessellation` | one of `auto`, `coarse`, `medium`, `fine`, `very_fine` |  | Parts: tessellation quality (default auto). |
+| `color` | string or array |  | "#rrggbb" or [r, g, b] (not given: stays as it is). |
+| `transparency` | number |  | 0 opaque … 1 invisible (not given: stays as it is). |
+| `tessellation` | one of `auto`, `coarse`, `medium`, `fine`, `very_fine` |  | Parts: tessellation quality (not given: stays as it is). |
 
 #### part_remove_appearance
 

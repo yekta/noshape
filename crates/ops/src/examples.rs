@@ -170,7 +170,7 @@ pub const EXAMPLES: &[(&str, &[&str])] = &[
     ("part_where_used", &[r##"{"part": "Part 1"}"##, r##"{"part": "Part 1", "documents": ["~/Documents/noshape/Gearbox.noshape"]}"##]),
     ("part_set_properties", &[r##"{"part": "Part 1", "part_number": "BP-100", "revision": "A"}"##]),
     ("part_set_material", &[r##"{"parts": ["Part 1"], "material": "Aluminum - 6061"}"##]),
-    ("part_set_appearance", &[r##"{"parts": ["Part 1"], "color": "#3b61b4"}"##, r##"{"faces": ["face:…"], "color": [200, 40, 40], "transparency": 0.3}"##, r##"{"features": ["Sketch 1", "Extrude 1"], "color": "#00ff00"}"##]),
+    ("part_set_appearance", &[r##"{"parts": ["Part 1"], "color": "#3b61b4"}"##, r##"{"faces": ["face:…"], "color": [200, 40, 40], "transparency": 0.3}"##, r##"{"features": ["Sketch 1", "Extrude 1"], "color": "#00ff00"}"##, r##"{"parts": ["Part 1"], "tessellation": "fine"}"##, r##"{"parts": ["Part 1"], "transparency": 0.5}"##]),
     ("part_remove_appearance", &[r##"{"parts": ["Part 1"]}"##]),
     ("part_appearance_row", &[r##"{"index": 0, "name": "Red top"}"##, r##"{"index": 0, "suppressed": true}"##]),
     ("part_appearances", &[r##"{}"##]),
