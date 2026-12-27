@@ -30,7 +30,33 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (12-27 09:16)
+## NOW (12-27 09:45)
+
+**09:45 12-27, newest first (wins over what stands below):**
+- **Orders (lead):** go straight on after the compaction. INTERFERENCE-ERROR-SAYS-NONE queued by 14:00 UTC is in tonight's release,
+  otherwise the next. 40 lines per command, end at 180k.
+- **Queued:** psui-face3 as cd079693 (worktree psui-bom, keep it clean), behind skasm's stack.
+- **Stack on psui-face3 0ed260e76b, all in psui-bom2's repository:** psui-insconf 44764bda8c, psui-interf 86aaf75afc, **psui-viewkey
+  7e7a0b7dcf** (a fault found by the full run: in an assembly the view key closed the menu and did nothing, because the key's way was
+  set before the focus moved; now `os_menu::send_again` gives it out anew in both studios; the test runs with the menu drawn in front and
+  not), psui-rigid 629561fe22, psui-rows 49ed0b6ed8, **psui-confmass b2e8a8275d** (checked out in psui-bom2; WIP, being compiled).
+- **Runs for the release (tree 7e7a0b7dcf):** ymini2 **psui-g2** (g2.log, g2run.sh: view key and both interference dialogs with and
+  without the change, clippy, AGENT_API7.md in agents/psui-bom/out, app-core and assembly-ui in full). ymini **psui-f7** (f7.log says
+  f2fd5883d9, but tree and script were replaced at 10:0x: now interference units, model-core, assembly, ops, part-studio-ui in full).
+  Both green: put AGENT_API7.md into its commit, land psui-viewkey (holds insconf, interf, viewkey) after cd079693 has landed, or
+  stacked on it. Red wanted in "WITHOUT".
+- **psui-rigid + psui-rows, run r1 on ymini2 (tree 975b82731a):** compile, clippy, coverage, assembly in full green; ops 616 passed, 1 red
+  and assembly-ui 345 passed, 2 red: faults of the two new tests (corrected and folded in: a wrong argument; `assembly_entities` answers
+  an error for an empty instance) and the view key (above). The rows test was green WITHOUT its change, so it now moves the pointer
+  between two picks: it has to be seen red without `gather_picked`. The workspace compiles on spark (975b82731a, rc 0). Next: run
+  r1run.sh again (script and unit psui-r1 as they are; sync from psui-rows), AGENT_API.md, a P2 ticket for "Edit…" of a whole Part
+  Studio, proper commits instead of WIP. live2 has queued our four 09:15 questions on lane 2.
+- **CONFIGURED-MATERIAL-MASS, psui-confmass:** written, not compiled yet (spark unit psui-opchk6, opchk6.log): `PropertyRow.density`,
+  `configured_properties::{part_properties_in, studio_in, set_material_density}`, `bom::occurrence_props` (also other documents' parts),
+  used by the Part Studio's and the assembly's Mass properties, centre of mass, drawings' part info, URDF export and
+  `query_mass_properties`; `part_configured_properties` set takes input and option names; test
+  `a_configured_material_or_mass_is_what_the_part_weighs` (e2e.rs). To do: tests, a UI check of the Mass properties dialog, AGENT_API.md.
+- **spark:** rp (339 takes) and sf wait in the slot queue; the lead freed the disk.
 
 **09:16 12-27, newest first (wins over what stands below):**
 - **Orders (lead, after the 09:1x compaction):** interference messages and their tests, then the P3 replay readout (768970ab6d, is in
@@ -117,40 +143,6 @@ docs/DECISIONS.md (read first; it wins over anything here).
   psui-interf stand on the old e350311e37: rebase them after the land.
 - f1b still waits on ymini2 (pid 23871 has the slot since 06:14 UTC, 4 tickets of others and mine behind).
 
-**06:18 12-27:**
-- **Order now:** (1) INTERFERENCE-ERROR-SAYS-NONE (P1) and the results of the ymini2 runs; (2) the rest.
-- **psui-face3 = e350311e37 (worktree psui-bom), 24 commits.** f1 (ticket 81382) ended red at 06:11: 1483 passed, 4 failed in part-studio-ui
-  in full, 1 in assembly-ui's picked tests; the thin-face tests are green with the rule and red without it. All five are changed, none has
-  run again yet:
-  - Section view seen end-on: two real faults in `section_handle_at` (section_manip.rs): the rings' dead centre still took the base when
-    the rings are gone, and a ring's axis line won over the base circle. The base is first now. The test's arrow point went from 90 to 60 px
-    up (90 px lies in the rings' dead centre at 10.87 degrees).
-  - Tests only: the graphics menu is opened by the ContextMenu event (these tests have no pick renderer), a feature row's hover waits its
-    100 ms, "Roll to here" is clicked instead of chosen by arrow keys (arrows close the menu, as live), the wrapped-row test reads
-    ui.ctx_menu's labels and measures "Select other…".
-- **Runs: unit psui-fchainc** (fchainc.sh/.log; psui-fchain, -fchain4 and -fchainb are done or stopped): f1b (those tests with and without
-  their fixes, f1b.log), f2, f3, stopping at the first red of these three; then f5 (interference), then f4 (configurations), red or green.
-  f1b was SYNCED and waited for the slot at 06:17 (pid 28136 held it). part-studio-ui in full has to run once more after f1b: not in the chain.
-  A background wait reports f1b's end. When f1b to f3 and that full run are green: copy AGENT_API.md, queue without asking.
-- **psui-interf = e49c906bf4 (worktree psui-bom2), on psui-insconf 078609c2e1, on psui-face3. Neither compiled nor tested.**
-  - Interference: `interferences`, `instance_interferences`, `interference` return `Checked { overlaps, not_computed }`; both dialogs list
-    such a pair in red ("A and B: couldn't be computed", the reason as tooltip), "No interferences" only when every pair was computed;
-    assembly_interference and analysis_interference answer `not_computed`. The wording is mine until live2's take on live comes.
-  - Tests in model-core, assembly, ops (more.rs), assembly-ui, part-studio-ui; f5 runs them with the change and, but for part-studio-ui's,
-    without it (red wanted), and writes AGENT_API.md to ymini2 agents/psui-bom2/out.
-  - Cause in the private file (vibe2 ~/tmp/psui/ggi, a Boolean Intersect in a copy, main's green build): the 88,812 mm³ part with the 8,276
-    mm³ one fails with "a face of the result came out inside out", so the new list should name it; not yet run with my build. With the 70,849
-    and 46,596 mm³ parts: "do not intersect", no error, not checked another way (for bool). In the ticket (db5daf63ef).
-    After landing: run assembly_interference on that copy, then delete vibe2 ~/tmp/psui/ggi and /root/psui-scratch/ggi by exact name.
-  - psui-insconf is one commit now; an instance's tooltip lists EVERY input, defaults too (live hm1227-asm-config-tip, two takes).
-  - **f4 and f5 no longer sync by themselves:** they test what is in ymini2 agents/psui-bom2/src. That sync ran in the background at 06:17,
-    not finished; it must print "SYNCED2 e49c906bf4". Don't edit psui-bom2 before that. After a later change there, sync again by hand.
-- Spark's compile check (pid 624522, opchk3.out) still waits; its folder has psui-interf's crates. Its wait hit the 2 h limit and was restarted.
-- **New, from qa through the lead (P3, test side only, qa files the ticket):** my 768970ab6d leaves a held drawing view out of the replay
-  state too often: hm1224-drw-viewdrag s2 to s4, s10 to s12, s42 to s44, s59 to s61; live reports Front as selected there.
-- Asked live2 at 06:14: hm1227-asm-rigid-edit ("Edit…" of a rigid Part Studio instance: parts, sketches, surfaces, configuration; the help
-  has it, ours doesn't). No ticket yet; no code before its take.
-
 **05:53 12-27:**
 - **SECTION-HATCH-GOGGLES: cause found, look has the case (message 05:42).** It is the mesher: part b0's display mesh has 12 to 60 open
   sides at every quality (134 of 207 faces ours, 73 go to BRepMesh; B-spline faces 0 and 2 are 5 to 11 % off in area); part s48 has
@@ -158,31 +150,6 @@ docs/DECISIONS.md (read first; it wins over anything here).
   new faults (torus face 3: 11606 gaps, 461 ms for 13). Inferred, not shown by a ray count: that these very faces make the red pixels.
   Outputs /root/psui-scratch/gg/prm (main) and pr (new). **When look sends a sha:** render the section again; then delete vibe2
   ~/tmp/psui/gg and /root/psui-scratch/gg by exact name (look copies from there, so not before). Put the cause in the ticket (no names).
-
-**05:28 12-27:**
-- **psui-face2 is now psui-face3** (5f89878a9d, 24 commits, rebased on main e900033f25, the landed copies dropped), checked out in
-  worktree psui-bom; keep it there with whole commits only while psui-fchain runs. New on top: Insert > Other documents shows a
-  configured Part Studio's inputs and inserts the configuration picked (test
-  `another_documents_part_studio_comes_in_the_configuration_picked`, in f1). NOT compiled, not tested. Released rows and another
-  document's Assemblies still come in the default configuration.
-- Mac: f1 waits behind slot pid 51022 (skasm), its source re-synced to psui-face3 at 05:26. Spark's compile check (pid 624522,
-  opchk3.out) still waited in cargo's queue at 05:26; the same stack was being synced to agents/psui-handoff/src (check that rsync
-  ended with 0 before trusting its result).
-- live2 05:18: for our own document's V1, the Part Studio's row shows "Size: Default" and "Set to last viewed configuration";
-  placing with Large follows (which configuration the instance gets, "Change configuration...").
-- AFTER f1-f3 are green: AGENT_API.md from ymini2, land psui-face3 without asking (lead 05:20).
-
-**In force (lead, 04:4x):** the hatch pictures' result, Move face's arrow, BOM sums with thin faces and sorting (f1 on ymini2), OP-FS-COMMIT-NOTICES (written). Straight on from this handoff, no waiting. End the turn at 180k.
-
-**A. Landed:** psui-app1 (2322460b78 appearance without a colour, ee5057a8d3 callout's edge), both tickets ticked (3f800dbc82). Release note: "Set a part's transparency or smoothness on its own; its colour stays."
-
-**C. psui-face2 (worktree psui-bom, clean): NOTHING compiled yet.** On psui-stack = main 691c027e + the old psui-app1 + hover fix + Move face's arrow (b38d8e96db); rebase it onto main once B is on it. Holds: BOM Item cell and header sort, thin faces, Select other's test, menus wrap, exploded views red and their starting positions, import message, break line grips, BOM Mass, insert `rigid: false`, mass of faces, nested edit in context, arrows end-on, menu keys, the layer behind menus. New since 04:49:
-- f960817539: the layer lies under the camera menu too, the test also turns the wheel and drags with the middle button (live2 04:41 and 04:43, one take each: the wheel does nothing, a middle press only closes the menu); the section arrow's limit is 10.4 degrees (live: hidden at 10.0, drawn from 10.87).
-- c5558f8ac7: featurestudio_commit returns `notices`, each with its `tab` (OP-FS-COMMIT-NOTICES; e2e).
-- 9780b7ef88: seven rows "feel-1227" in docs/parity/interaction-feel.md.
-- c7f80e7c7c: assembly_insert / _replace take `configuration` with `document`, _set_configuration knows the names of another document's inputs (ASM-AUDIT-P2; e2e another_documents_part_comes_in_the_asked_configuration). The dialog's side asked of live2 04:55 (hm1227-asm-insert-otherdoc-config).
-- **Runs:** unit psui-fchain: f1 (waits for ymini2's slot; its source is c7f80e7c7c), then f2 (clippy, AGENT_API.md, units, assembly, drawing, drawing-ui, ops), f3 (render, model-data, assembly-ui, app-core, scene, cli, app); stops at the first red (fchain.log). f2 and f3 copy psui-bom when they start: whole commits only. Compile check on spark (remote ~/tmp/psui/opchk3.out, same source) waits behind qa's must takes.
-- **When landing:** AGENT_API.md from ymini2 agents/psui-bom/out/ into the branch; tick BOM-ITEM-CLICK-SORT, PICK-THIN-FACE, ASM-SELECT-OTHER-POPUP, ASM-MENU-WRAP-REVERSED, TAKE-BREAK-LINE-INDEX, OP-MASS-FACE-SECTION, OP-FS-COMMIT-NOTICES, and in ASM-AUDIT-P2: mass of a subassembly's and the top row, insert default, tangent cone/torus, Reset starting position, red explode steps, nested edit in context, standard content's properties, other documents' configuration (the op).
 
 **D. SECTION-HATCH-GOGGLES:** see 05:44 above.
 
