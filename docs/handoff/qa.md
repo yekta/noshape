@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-27 09:25)
+# QA handoff (agent qa; current state only, updated 2026-12-27 09:47)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,7 +7,7 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (2026-12-27 08:36 UTC)
+## RESUME HERE (2026-12-27 09:47 UTC)
 
 **v0.4.118 = fa3c322697** is out and checked: install, in-app update and 9 of 9 films (0.4.116, 0.4.117, clean install) fine on Windows, macOS and Linux; 0 of 195 documents Ok to Error against 0.4.117; 132 real Windows updates and 150 plain starts, none lost the app. Evidence compat/rel-0.4.118-evidence, compat/win118-updates.txt.
 
@@ -19,10 +19,14 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 **Running** (all paths under /root/qa-scratch; every part writes a "qa cut" line to /tmp/lead/qa-alerts, `bash bin/wait5.sh <units>` wakes on them)
 - qa-splitfix, qa-seamfix: above.
 - qa-twin-split: the 190 public documents, v0.4.118 against 465b4e0f36, on ymini2: compat/twin-split-465b4e0f.txt.
-- qa-v2-beside: takes on vibe2 beside the slot (lead: at most 2 apps, load under 30, 8 GB free, no timings): the rest of hv.ord into compat/green-hover.txt (strip-faceoff t1 differs only by TAKE-STRIP-FACEOFF-PARK, the test's side; t2, thin faces and tie-both to come), then p17.ord and rest.ord on v0.4.118 into compat/base118.txt.
+- qa-v2-beside: takes on vibe2 beside the slot (lead: at most 2 apps, load under 30, 8 GB free, no timings): tie-both t1 and t2 and strip-region t2 match; strip-face t1 and strip-face3 t1 timed out under load, again later; the rest of hv.ord into compat/green-hover.txt (strip-faceoff t1 differs only by TAKE-STRIP-FACEOFF-PARK, the test's side; t2, thin faces and tie-both to come), then p17.ord and rest.ord on v0.4.118 into compat/base118.txt.
 - qa-bigland: a "big change" line when bool's library or core's goggles round reaches a green: then `bin/twin.sh <old sha> <new sha> <tag>`, picks and 3 mm rounds.
 - qa-occt: waits for a green with 0053 and 0054, then CLIs, 3 mm rounds on ymini, Shell picks on ymini2 against v0.4.118, the 190 documents if needed.
-- Tickets that need a run: 40 takes in compat/tick119.ord (14,190 steps, about 80 min on spark, two tickets); not takes: SHELL-NUTS-MEMORY, SPEED-ASM-OPEN, MOVE-FACE-HANGS-3MM, STL-OPEN-BIG-FACE's message.
+- qa-early: both blockers' code on skasm's branch 43fc4ca979 (seam fix + work limit) before main has it: nine split documents (compat/splitearly-43fc4ca9.txt), then the goggles model (compat/seam-43fc4ca9.txt), private, vibe2.
+- qa-seamfix starts on the first green with the seam fix AND the work limit (skasm-worklimit); without the limit the model fails on the 60 s clock alone. From 14:40 the seam fix is enough. Goal (lead): goggles model and the 190 documents on the green of about 14:30, verdict by 16:30.
+- qa-spticks, then qa-spnew: app of green 5b68e16cb8 on spark, the 40 takes tickets need (2 tickets of 40 min), then the 98 takes recorded since v0.4.118 (4 tickets); a miss is played on v0.4.118 at once (bin/uip2s.sh): compat/sp-5b68e16c-{tick119,new119}.txt. compat/p17.ord goes there on the 14:30 green.
+- qa-mfh: MOVE-FACE-HANGS-3MM's two faces on ymini, v0.4.118 and 465b4e0f: compat/mfh.txt.
+- Still to run: SHELL-NUTS-MEMORY (after 0053), SPEED-ASM-OPEN (Mac timing, after the release).
 Done: psui's 207 clicks, 0 differ on 465b4e0f36 (36 before a046938a). The other 27 private documents are the same as in v0.4.118 on 3a34ae01ca. Everything for tonight is queued by 14:00; after that only last checks on the release commit (lead).
 
 **The 17:00 cut (v0.4.119) against v0.4.118:** order in compat/plan-1700.md, takes compat/p17.ord (111). The four big changes first: bool's OCCT library (0053, 0054), skasm's split fixes (c3c7f25d), core's goggles round, design's screens; none of them was on main at 06:50. spark is design's until 15:00, so vibe2 (behind bool's gate) and ymini2. ymini2 starts with documents, picks and 3 mm rounds as soon as a green holds one of them; the last release's own numbers are those of 1729fc2c (same code). Move compat/cut-pin and cut-first to the candidate; timers 15:45 and 16:50. skasm's list for checks and notes (8748555067): a click without a move before it, Parallel's turn, pattern spacing asked once, Offset from the click, tilted dimension's value, OK drops the picked edge, Measure's smallest and largest distance of two arcs. Question dialogs and Import measure 12.
