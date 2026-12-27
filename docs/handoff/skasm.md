@@ -1,21 +1,21 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-27 09:53 UTC. Read docs/DECISIONS.md first; history (all states until 12-26 16:44) is in docs/handoff/archive/skasm.md.
+Updated 2026-12-27 10:05 UTC. Read docs/DECISIONS.md first; history (all states until 12-26 16:44) is in docs/handoff/archive/skasm.md.
 
 ## Now
 
 - **The lead (04:17): the go-ahead holds for everything on this list, always; never end a turn waiting for it, take the next ticket.** b13 LANDED at 04:00 as 8748555067, its copies are deleted, its tickets ticked.
 - **5205bb63 LANDED 09:56 as c8572265** (split ids; both tickets ticked). qa's nine split documents passed on a branch build; it reruns them on main by itself.
 - **SECOND: GOGGLES-SPLIT-SEAM-INSIDE: 950ac060 is being checked since 09:47** (with psui's cd079693, on 5205bb63). All 176 features Ok, lower shell 134,397.24 mm3.
-- **THIRD: the work limit, agent/skasm-worklimit 35cdf29040, approved by the lead as measured** (600 M steps, 10-minute clock behind). Unit skasm-full: the crates'
-  full tests on ymini (waiting behind core-r3 at 09:49; lim2/full.txt), then land.sh by itself (land-limit.log). Red: "NOT GREEN", nothing queued. By 14:00.
+- **THIRD: the work limit is QUEUED since 10:04 as 9e3805a9** (on 950ac060; full tests of featurescript, custom, model-core and model green on ymini, lexer and
+  colour commits included). Landed: tick CUSTOM-FEATURE-60-S-LIMIT and FS-SPLIT-SLIT-FAILS-A-SAVED-MODEL (seam), a note line to the lead.
 - **FOURTH: lexer 25376a4f5e and colour 09997c3220 (agent/skasm-colour), two commits, one land:** unit skasm-next2 (lim2/next.sh, next.txt) lands them once the work limit
   has its own check (land-colour.log). By 14:00, else the next release; "an incorrect colour is worse than a late one". Then tick FS-LONG-LINES-SLOW, FS-SET-APPEARANCE.
   Both units switch branches in skasm-next: don't touch that worktree while they run. Tags to delete when landed: skasm-stack-b, skasm-colour-old.
 - **The lead's question (09:50), may be a follow-up commit:** does a goggles feature go over 5 minutes on a very busy machine (148 s here at load 20; 16 cores)? If so the
   clock behind the limit counts the evaluating process's CPU time, not wall time. Unit skasm-gsall runs all 16 on vibe2, nice 19: gog/gsall.txt (id, steps, wall,
   CPU, load; GSDONE). "Goggles shells" took 40 s there at load 83. Answer the lead with the longest one.
-- skasm-cy (1dc32b with bin-hd) was withdrawn from ymini for the limit's measurement: queue it again (cyq.sh) when skasm-full is through.
+- skasm-cy (1dc32b with bin-hd) was withdrawn from ymini for the limit's measurement: queue it again (cyq.sh) (skasm-full is through; not queued yet).
 - **If the seam fix isn't green: what comes out with cd934f02dd** (the split commits since v0.4.118, all mine): 2dbabd1990, 53bb7138b5, 570b114464,
   f73c1ee5ab, a16d55079e, 3270cde896 (also the sheet metal Tab), 37b912e7a3, cd934f02dd; on top cd5cb2bf23 (wireOp; same files, independent in meaning)
   and the piece ids (5205bb63's first commit, needs cd934f02dd). The smallest cut: only 570b114464's four lines in ops.rs and its test.
