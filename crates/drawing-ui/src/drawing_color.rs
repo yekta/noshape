@@ -247,8 +247,8 @@ impl DrawingEditor {
                                 .gap(noshape_ui::spaced(6.))
                                 .p(px(noshape_ui::side_room(10.)))
                                 .justify_end()
-                                .child(Button::new("cd-cancel").label("Cancel").ghost().small().h(noshape_ui::md(24.)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_color_dialog(false, cx))))
-                                .child(Button::new("cd-ok").label("OK").primary().small().h(noshape_ui::md(24.)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_color_dialog(true, cx)))),
+                                .child(Button::new("cd-cancel").label("Cancel").ghost().small().h(noshape_ui::md(21.)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_color_dialog(false, cx))))
+                                .child(Button::new("cd-ok").label("OK").primary().small().h(noshape_ui::md(21.)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_color_dialog(true, cx)))),
                         ),
                 )
                 .into_any_element(),
