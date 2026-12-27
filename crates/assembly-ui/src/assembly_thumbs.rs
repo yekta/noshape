@@ -18,7 +18,7 @@ pub struct InsertThumbs {
     /// Other documents' Part Studios (external key, part) -> picture, and
     /// the keys being rendered or done.
     pub external: HashMap<ExternalThumbKey, Arc<RenderImage>>,
-    pub external_requested: HashSet<String>,
+    pub external_requested: HashSet<(String, ConfigValues)>,
 }
 
 impl AssemblyView {
@@ -31,7 +31,7 @@ impl AssemblyView {
         self.insert_thumb(tab, &self.insert_config_of(tab), part)
     }
 
-    fn insert_config_of(&self, tab: TabId) -> ConfigValues {
+    pub(super) fn insert_config_of(&self, tab: TabId) -> ConfigValues {
         self.ui.insert_config.get(&tab).cloned().unwrap_or_default()
     }
 
@@ -127,14 +127,14 @@ impl AssemblyView {
 }
 
 impl AssemblyView {
-    pub(super) fn external_thumb(&self, key: &str, part: Option<&BodyId>) -> Option<Arc<RenderImage>> {
-        self.ui.thumbs.external.get(&(key.to_string(), part.cloned())).cloned()
+    pub(super) fn external_thumb(&self, key: &str, config: &ConfigValues, part: Option<&BodyId>) -> Option<Arc<RenderImage>> {
+        self.ui.thumbs.external.get(&(key.to_string(), config.clone(), part.cloned())).cloned()
     }
 
     /// Render the pictures of another document's Part Studio and its parts
-    /// (Insert › Other documents), once per pinned version.
-    pub(super) fn request_external_thumbs(&mut self, key: String, cx: &mut Context<Self>) {
-        if !self.ui.thumbs.external_requested.insert(key.clone()) {
+    /// (Insert › Other documents) in a configuration, once per pinned version.
+    pub(super) fn request_external_thumbs(&mut self, key: String, config: ConfigValues, cx: &mut Context<Self>) {
+        if !self.ui.thumbs.external_requested.insert((key.clone(), config.clone())) {
             return;
         }
         let (evaluator, gpu) = (self.evaluator.clone(), self.gpu.clone());
@@ -143,7 +143,7 @@ impl AssemblyView {
             let made = cx
                 .background_spawn(async move {
                     let mut out: Vec<(ExternalThumbKey, Arc<RenderImage>)> = Vec::new();
-                    let Some((_, result)) = evaluator.lock().external_studio(&k2, &ConfigValues::default()) else { return out };
+                    let Some((_, result)) = evaluator.lock().external_studio(&k2, &config) else { return out };
                     let display = &result.display;
                     let parts: Vec<Option<BodyId>> = std::iter::once(None).chain(display.bodies.iter().filter(|b| matches!(b.kind, BodyKind::Solid | BodyKind::Surface) && !b.hidden).map(|b| Some(b.id.clone()))).collect();
                     for part in parts {
@@ -161,7 +161,7 @@ impl AssemblyView {
                         let camera = crate::start_thumbnail::fit_camera(lo.as_dvec3(), hi.as_dvec3(), w as f64 / h as f64);
                         let Ok(png) = gpu.render_thumbnail(Arc::new(built.scene), camera, crate::start_thumbnail::thumbnail_style()).await else { continue };
                         if let Some(img) = decode(&png) {
-                            out.push(((k2.clone(), part), img));
+                            out.push(((k2.clone(), config.clone(), part), img));
                         }
                     }
                     out
@@ -176,9 +176,9 @@ impl AssemblyView {
     }
 }
 
-/// Another document's Part Studio (pinned version key) and one of its parts
-/// (`None`: the whole studio).
-pub type ExternalThumbKey = (String, Option<BodyId>);
+/// Another document's Part Studio (pinned version key), its configuration and
+/// one of its parts (`None`: the whole studio).
+pub type ExternalThumbKey = (String, ConfigValues, Option<BodyId>);
 
 /// A camera looking at the box normal to a sketch plane (its X right).
 fn fit_camera_normal(lo: DVec3, hi: DVec3, aspect: f64, frame: &noshape_model::display::PlaneFrame) -> noshape_render::Camera {

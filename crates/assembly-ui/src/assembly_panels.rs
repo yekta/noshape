@@ -5111,14 +5111,26 @@ pub struct OtherDoc {
     pub graph: bool,
     /// (tab id, name, is an assembly) of the shown version.
     pub tabs: Vec<(String, String, bool)>,
-    /// Parts of the open Part Studios (tab id → (body, name)).
-    pub parts: HashMap<String, Vec<(BodyId, String)>>,
+    /// Its configured Part Studios.
+    pub configured: Vec<OtherConfigured>,
+    /// Parts of the open Part Studios (tab id, configuration → (body, name)).
+    pub parts: HashMap<(String, ConfigValues), Vec<(BodyId, String)>>,
     /// Part Studios the user collapsed (live parity-open-1120 ob-pre-1: open, their parts listed, as it opens).
     pub collapsed: HashSet<String>,
     /// Its released parts and assemblies, newest release first, obsoleted revisions left out.
     pub released: Vec<noshape_drawing_ui::drawing_chooser::Released>,
     /// View released items (▲) replaces the tree (live parity-open-1120 ob).
     pub released_view: bool,
+}
+
+/// A configured Part Studio of the opened document. Its choices are kept under `slot`, apart from those of a tab of the
+/// current document with the same id (a copy, or a version of the current document itself).
+#[derive(Clone)]
+pub struct OtherConfigured {
+    pub slot: TabId,
+    pub tab: TabId,
+    pub name: String,
+    pub inputs: Vec<noshape_model::configuration::ConfigInput>,
 }
 
 impl OtherDoc {
@@ -5159,7 +5171,7 @@ impl OtherDoc {
         };
         let mut marks: Vec<u8> = graph.versions.iter().rev().map(|v| mark(&v.id.to_string())).collect();
         marks.resize(versions.len(), 0);
-        let mut d = OtherDoc { path: path.to_path_buf(), name, versions, marks, changes, version: 0, graph: false, tabs: Vec::new(), parts: HashMap::new(), collapsed: HashSet::new(), released, released_view: false };
+        let mut d = OtherDoc { path: path.to_path_buf(), name, versions, marks, changes, version: 0, graph: false, tabs: Vec::new(), configured: Vec::new(), parts: HashMap::new(), collapsed: HashSet::new(), released, released_view: false };
         d.load_tabs();
         Ok(d)
     }
@@ -5167,10 +5179,18 @@ impl OtherDoc {
     fn load_tabs(&mut self) {
         self.parts.clear();
         self.collapsed.clear();
-        self.tabs = self
-            .versions
-            .get(self.version)
-            .and_then(|v| crate::derived::external_snapshot(&self.path, v.microversion).ok())
+        let snapshot = self.versions.get(self.version).and_then(|v| crate::derived::external_snapshot(&self.path, v.microversion).ok());
+        self.configured = snapshot
+            .iter()
+            .flat_map(|d| &d.tabs)
+            .filter_map(|t| match &t.content {
+                noshape_model::TabContent::PartStudio(ps) if !ps.configuration.inputs.is_empty() => {
+                    Some(OtherConfigured { slot: slot_of(&self.key(&t.id.to_string())?), tab: t.id, name: t.name.clone(), inputs: ps.configuration.inputs.clone() })
+                }
+                _ => None,
+            })
+            .collect();
+        self.tabs = snapshot
             .map(|d| {
                 d.tabs
                     .iter()
@@ -5188,6 +5208,18 @@ impl OtherDoc {
         let v = self.versions.get(self.version)?;
         Some(crate::derived::ExternalRef { path: self.path.clone(), microversion: v.microversion, tab: tab.to_string() }.key())
     }
+
+    /// Where the choices of a configured Part Studio are kept.
+    fn slot(&self, tab: &str) -> Option<TabId> {
+        self.configured.iter().find(|c| c.tab.to_string() == tab).map(|c| c.slot)
+    }
+}
+
+fn slot_of(key: &str) -> TabId {
+    use std::hash::{Hash, Hasher};
+    let mut h = std::collections::hash_map::DefaultHasher::new();
+    key.hash(&mut h);
+    TabId(h.finish())
 }
 
 impl AssemblyView {
@@ -5419,22 +5451,24 @@ impl AssemblyView {
         cx.notify();
     }
 
-    /// Read an open Part Studio's parts of the opened document (background), once.
-    fn load_other_parts(&mut self, tab: String, cx: &mut Context<Self>) {
+    /// Read an open Part Studio's parts of the opened document in a configuration (background), once.
+    fn load_other_parts(&mut self, tab: String, config: ConfigValues, cx: &mut Context<Self>) {
         let Some(d) = &mut self.ui.insert_other_doc else { return };
-        if d.parts.contains_key(&tab) {
+        let at = (tab, config);
+        if d.parts.contains_key(&at) {
             return;
         }
-        let Some(key) = d.key(&tab) else { return };
-        d.parts.insert(tab.clone(), Vec::new());
+        let Some(key) = d.key(&at.0) else { return };
+        d.parts.insert(at.clone(), Vec::new());
+        let config = at.1.clone();
         let evaluator = self.evaluator.clone();
         cx.spawn(async move |this, cx| {
             let parts: Vec<(BodyId, String)> = cx
-                .background_spawn(async move { evaluator.lock().external_studio(&key, &ConfigValues::default()).map(|(_, r)| r.display.bodies.iter().filter(|b| matches!(b.kind, BodyKind::Solid | BodyKind::Surface) && !b.hidden).map(|b| (b.id.clone(), b.name.clone())).collect()).unwrap_or_default() })
+                .background_spawn(async move { evaluator.lock().external_studio(&key, &config).map(|(_, r)| r.display.bodies.iter().filter(|b| matches!(b.kind, BodyKind::Solid | BodyKind::Surface) && !b.hidden).map(|b| (b.id.clone(), b.name.clone())).collect()).unwrap_or_default() })
                 .await;
             let _ = this.update(cx, |this: &mut Self, cx| {
                 if let Some(d) = &mut this.ui.insert_other_doc {
-                    d.parts.insert(tab, parts);
+                    d.parts.insert(at, parts);
                 }
                 cx.notify();
             });
@@ -5708,13 +5742,17 @@ impl AssemblyView {
             // Current document tab's), rendered in the background.
             for (t, _, is_asm) in &tabs {
                 if let (false, Some(k)) = (*is_asm, d.key(t)) {
-                    self.request_external_thumbs(k, cx);
+                    let config = d.slot(t).map(|s| self.insert_config_of(s)).unwrap_or_default();
+                    self.request_external_thumbs(k, config.clone(), cx);
                     if !d.collapsed.contains(t) {
-                        self.load_other_parts(t.clone(), cx);
+                        self.load_other_parts(t.clone(), config, cx);
                     }
                 }
             }
+            // (A row stays untinted while the pointer is on its configuration button, as in the current document.)
+            let quiet = d.configured.iter().find(|c| self.ui.insert_cfg_btn_hover == Some(c.slot)).map(|c| format!("ins-other-s-{}", c.tab));
             let item_row = |id: SharedString, indent: f32, expander: Option<AnyElement>, icon: &'static str, thumb: Option<Arc<RenderImage>>, name: String, cx: &App| {
+                let quiet = quiet.as_deref() == Some(id.as_ref());
                 let selector = format!("ins-other-row {name}");
                 h_flex()
                     .id(id)
@@ -5724,7 +5762,7 @@ impl AssemblyView {
                     .pl(px(4. + indent))
                     .cursor_pointer()
                     .map(noshape_ui::list_item)
-                    .hover(|d| d.bg(pal.row_hover))
+                    .when(!quiet, |d| d.hover(|d| d.bg(pal.row_hover)))
                     .child(div().w(px(14.)).h_full().flex_none().flex().items_center().children(expander))
                     .child(div().w(px(70.)).h(noshape_ui::lg(40.)).flex_none().flex().items_center().justify_center().child(match thumb {
                         Some(img) => gpui_kit::img(img).w(px(70.)).h(px(40.)).object_fit(ObjectFit::Contain).into_any_element(),
@@ -5754,20 +5792,29 @@ impl AssemblyView {
                     }))
                     .into_any_element();
                 let (k2, n2) = (key.clone(), name.clone());
-                let studio_thumb = key.as_deref().and_then(|k| self.external_thumb(k, None));
+                let slot = d.slot(&t);
+                let config = slot.map(|s| self.insert_config_of(s)).unwrap_or_default();
+                let studio_thumb = key.as_deref().and_then(|k| self.external_thumb(k, &config, None));
+                let cfg_button = slot.and_then(|s| self.insert_config_button(s, cx));
+                let c2 = config.clone();
                 col = col.child(item_row(SharedString::from(format!("ins-other-s-{t}")), 0., Some(expander), "part-studio", studio_thumb, name, cx).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                     if let Some(k) = k2.clone() {
-                        this.insert_external(k, None, n2.clone(), cx);
+                        this.insert_external(k, None, c2.clone(), n2.clone(), cx);
                     }
-                })));
+                })).children(cfg_button.map(|b| h_flex().flex_none().pr_1().child(b))));
+                // (Live hm1227-asm-insert-otherdoc-config: as in the current document, above the parts.)
+                if open && let Some(el) = slot.and_then(|s| self.render_insert_config(s, cx)) {
+                    col = col.child(div().pl(px(50.)).pr_2().child(el));
+                }
                 if open && show_parts {
-                    for (i, (b, pname)) in d.parts.get(&t).cloned().unwrap_or_default().into_iter().enumerate() {
+                    for (i, (b, pname)) in d.parts.get(&(t.clone(), config.clone())).cloned().unwrap_or_default().into_iter().enumerate() {
                         let k3 = key.clone();
                         let n3 = pname.clone();
-                        let part_thumb = key.as_deref().and_then(|k| self.external_thumb(k, Some(&b)));
+                        let part_thumb = key.as_deref().and_then(|k| self.external_thumb(k, &config, Some(&b)));
+                        let c3 = config.clone();
                         col = col.child(item_row(SharedString::from(format!("ins-other-p-{t}-{i}")), 14., None, "part", part_thumb, pname, cx).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                             if let Some(k) = k3.clone() {
-                                this.insert_external(k, Some(b.clone()), n3.clone(), cx);
+                                this.insert_external(k, Some(b.clone()), c3.clone(), n3.clone(), cx);
                             }
                         })));
                     }
@@ -6043,9 +6090,9 @@ impl AssemblyView {
         for (i, r) in items.into_iter().enumerate() {
             let key = crate::derived::ExternalRef { path: d.path.clone(), microversion: r.microversion, tab: r.tab.to_string() }.key();
             if !r.assembly {
-                self.request_external_thumbs(key.clone(), cx);
+                self.request_external_thumbs(key.clone(), ConfigValues::default(), cx);
             }
-            let thumb = if r.assembly { None } else { self.external_thumb(&key, r.part.as_ref()) };
+            let thumb = if r.assembly { None } else { self.external_thumb(&key, &ConfigValues::default(), r.part.as_ref()) };
             let selector = format!("ins-other-released {}", r.name);
             col = col.child(
                 h_flex()
@@ -6079,7 +6126,7 @@ impl AssemblyView {
                         if r.assembly {
                             this.insert_external_assembly(key.clone(), r.name.clone(), cx);
                         } else {
-                            this.insert_external(key.clone(), r.part.clone(), r.name.clone(), cx);
+                            this.insert_external(key.clone(), r.part.clone(), ConfigValues::default(), r.name.clone(), cx);
                         }
                     })),
             );
@@ -6087,19 +6134,19 @@ impl AssemblyView {
         col.into_any_element()
     }
 
-    fn insert_external(&mut self, key: String, only: Option<BodyId>, studio_name: String, cx: &mut Context<Self>) {
-        if self.pick_replacement(InstanceSource::External { key: key.clone(), body: only.clone(), config: ConfigValues::default() }, studio_name.clone(), cx) {
+    pub(super) fn insert_external(&mut self, key: String, only: Option<BodyId>, config: ConfigValues, studio_name: String, cx: &mut Context<Self>) {
+        if self.pick_replacement(InstanceSource::External { key: key.clone(), body: only.clone(), config: config.clone() }, studio_name.clone(), cx) {
             return;
         }
         let evaluator = self.evaluator.clone();
         let rigid = self.insert_rigid && only.is_none();
-        let k2 = key.clone();
+        let (k2, c2) = (key.clone(), config.clone());
         cx.spawn(async move |this, cx| {
             let parts: Vec<(BodyId, String)> = cx
                 .background_spawn(async move {
                     evaluator
                         .lock()
-                        .external_studio(&k2, &ConfigValues::default())
+                        .external_studio(&k2, &c2)
                         .map(|(_, r)| r.display.bodies.iter().filter(|b| matches!(b.kind, BodyKind::Solid | BodyKind::Surface)).map(|b| (b.id.clone(), b.name.clone())).collect())
                         .unwrap_or_default()
                 })
@@ -6116,7 +6163,7 @@ impl AssemblyView {
                     for (body, name) in items {
                         let id = InstanceId(a.next_id());
                         let n = a.next_instance_name(&name);
-                        a.instances.push(Instance { id, name: n, source: InstanceSource::External { key: key.clone(), body, config: ConfigValues::default() }, placement: Placement::default(), fixed: false, hidden: false, suppressed: false, lock: SubassemblyLock::Flexible, nested: Vec::new(), nested_deep: Vec::new(), best_tessellation: false, reference_designator: None, unsuppressed_if: None });
+                        a.instances.push(Instance { id, name: n, source: InstanceSource::External { key: key.clone(), body, config: config.clone() }, placement: Placement::default(), fixed: false, hidden: false, suppressed: false, lock: SubassemblyLock::Flexible, nested: Vec::new(), nested_deep: Vec::new(), best_tessellation: false, reference_designator: None, unsuppressed_if: None });
                         ids.push(id);
                     }
                     ids

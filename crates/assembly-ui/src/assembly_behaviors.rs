@@ -4878,8 +4878,16 @@ pub enum SelectOtherRow {
 // ---------------------------------------------------------------- Insert: configuration inputs
 
 impl AssemblyView {
+    /// The opened other document's configured Part Studio whose choices are kept under `slot`.
+    fn insert_other_configured(&self, slot: TabId) -> Option<&super::panels::OtherConfigured> {
+        self.ui.insert_other_doc.as_ref()?.configured.iter().find(|c| c.slot == slot)
+    }
+
     /// The configuration inputs of a configured Part Studio or assembly.
     fn insert_config_inputs(&self, studio: TabId, cx: &App) -> Vec<noshape_model::configuration::ConfigInput> {
+        if let Some(c) = self.insert_other_configured(studio) {
+            return c.inputs.clone();
+        }
         match self.doc.read(cx).session.doc.tab(studio).map(|t| &t.content) {
             Some(TabContent::PartStudio(ps)) => ps.configuration.inputs.clone(),
             Some(TabContent::Assembly(a)) => a.configuration.inputs.clone(),
@@ -4907,7 +4915,7 @@ impl AssemblyView {
         // Studio's vs-insert-reset-default).
         let already = |this: &mut Self, what: &str, cx: &mut Context<Self>| this.show_cfg_toast(format!("Configuration parameters already match {what} value."), false, cx);
         let set_last = move |this: &mut Self, window: &mut Window, cx: &mut Context<Self>| {
-            match crate::assembly_hooks::last_viewed_config(studio) {
+            match crate::assembly_hooks::last_viewed_config(this.insert_other_configured(studio).map_or(studio, |c| c.tab)) {
                 Some(v) if v.0.iter().all(|(k, x)| shown(this, cx).0.get(k) == Some(x)) => already(this, "last viewed", cx),
                 Some(v) => {
                     this.set_config_panel_values(&v, window, cx);
@@ -4919,7 +4927,7 @@ impl AssemblyView {
             }
             cx.notify();
         };
-        let studio_name = self.doc.read(cx).session.doc.tab(studio).map(|t| t.name.clone()).unwrap_or_default();
+        let studio_name = self.insert_other_configured(studio).map(|c| c.name.clone()).or_else(|| self.doc.read(cx).session.doc.tab(studio).map(|t| t.name.clone())).unwrap_or_default();
         let view = cx.entity();
         let caret: Rc<std::cell::Cell<Bounds<Pixels>>> = Default::default();
         let probe = caret.clone();

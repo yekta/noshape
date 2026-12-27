@@ -5049,6 +5049,60 @@ fn an_other_documents_studios_sort_by_name_as_the_current_documents(cx: &mut Tes
     assert_eq!(first(cx), "Part Studio 1", "Z → A");
 }
 
+/// Live hm1227-asm-insert-otherdoc-config: a configured Part Studio of another document shows its inputs under its row and
+/// the "Set to last viewed configuration" button, as in the current document; it comes in with the values picked there,
+/// and the choice isn't the current document's (here the same document's version, its tabs with the same ids).
+#[gpui::test]
+fn another_documents_part_studio_comes_in_the_configuration_picked(cx: &mut TestAppContext) {
+    let src = two_parts_document(cx, "ins-other-config-src", |ctx| {
+        call(ctx, "config_add_input", json!({ "tab": "Part Studio 1", "kind": "list", "name": "Size" }));
+        call(ctx, "history_create_version", json!({ "name": "V1" }));
+    });
+    let (window, view) = open_assembly_with_front(cx, &src);
+    cx.update_window(window, |_, w, cx| {
+        view.update(cx, |v, cx| {
+            v.ui.insert_memory = Some(noshape_ops::prefs::InsertMemory::default());
+            v.toggle_insert(w, cx);
+            v.ui.insert_source = 1;
+            v.pick_other_document(src.clone(), cx);
+        })
+    })
+    .unwrap();
+    draw(cx, window);
+    let (slot, tab, input) = cx.update(|cx| {
+        let v = view.read(cx);
+        let c = v.ui.insert_other_doc.as_ref().unwrap().configured.first().expect("Part Studio 1 is configured");
+        assert_eq!((c.name.as_str(), c.inputs.len()), ("Part Studio 1", 1));
+        (c.slot, c.tab, c.inputs[0].id.clone())
+    });
+    assert_ne!(slot, tab, "its choices are kept apart from the current document's");
+    cx.update(|cx| {
+        let v = view.read(cx);
+        assert!(v.ui.insert_cfg_selects.contains_key(&(slot, input.clone())), "its input shows under the row");
+        assert_eq!(v.ui.insert_other_doc.as_ref().unwrap().parts.keys().map(|(_, c)| c.is_empty()).collect::<Vec<_>>(), vec![true], "its parts, in the default configuration");
+    });
+    let picked = noshape_model::configuration::ConfigValues([(input, "picked".to_string())].into());
+    cx.update(|cx| view.update(cx, |v, cx| {
+        v.ui.insert_config.insert(slot, picked.clone());
+        cx.notify();
+    }));
+    draw(cx, window);
+    cx.run_until_parked();
+    let (before, listed) = cx.update(|cx| {
+        let v = view.read(cx);
+        (v.assembly(cx).unwrap().instances.len(), v.ui.insert_other_doc.as_ref().unwrap().parts.keys().any(|(_, c)| *c == picked))
+    });
+    assert!(listed, "the parts listed are the picked configuration's");
+    draw(cx, window);
+    let row = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("ins-other-row Part 1").expect("Part 1 listed").center();
+    let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+    vcx.simulate_click(row, gpui_kit::Modifiers::default());
+    cx.run_until_parked();
+    let new = cx.update(|cx| view.read(cx).assembly(cx).unwrap().instances[before..].iter().map(|i| i.source.clone()).collect::<Vec<_>>());
+    assert!(matches!(&new[..], [noshape_model::assembly::InstanceSource::External { config, body: Some(_), .. }] if *config == picked), "{new:?}");
+    cx.update(|cx| assert!(!view.read(cx).ui.insert_config.contains_key(&tab), "the current document's own choice is untouched"));
+}
+
 /// Live parity-open-1120 ob (ASM-INSERT-RELEASED-ITEMS, INSERT-OTHER-DOC-GRAPH-MARKS): an opened other document's
 /// Part Studios open with their parts under the Parts / Sketches / rigid row; ▲ View released items lists its released
 /// parts as "name [part number] (revision)" and drops obsoleted revisions ("No Part Studios found." once none is left);
