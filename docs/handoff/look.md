@@ -8,6 +8,9 @@ Lead's orders of 20:08 and 20:13: 1. now: the two picture faults of `/root/lead-
 distance to the nearest pixel across the boundary; an 8 x 8 tile pass finds the pixels near it. Test `a_picked_parts_outline_is_closed_from_every_side` (block, blades of 40 and 12 degrees, sheet; 12 turns, 1x and 2x) walks it.
 CPU model `/root/look-scratch/band/`; shader valid in naga. `rtest.finished` (unit look-rtest, spark) = its tests and clippy. The picture ticket on ymini2 has not got this commit. GPU time not measured (must not be slower).
 
+**State:** 1 done (below), 2 not started, 3 written, not proven. Spark's run (`rtest.finished`: outline tests, clippy): still running at this handoff. Next: read it, fix, sync `dddd9099d3` to ymini2 for the pictures, measure GPU time, land look-marks; then 2.
+Lead: build such tables by script into a file and print only the odd rows, never the code; read shaders and builder.rs by the lines named here. Contrasts: `states.py > states.txt`, then `grep "<3" states.txt`.
+
 **1 (table, new look, from the code; `python3 /root/look-scratch/states.py` computes the contrasts).** hover = `highlight.hover`, sel = `highlight.selected`, each with a `-fill` for faces. Contrast light | dark; **bold: under 3:1**; T: typed in.
 | what | plain | pointed at | picked | both | dimmed |
 |---|---|---|---|---|---|
