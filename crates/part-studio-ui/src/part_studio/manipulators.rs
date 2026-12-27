@@ -717,7 +717,7 @@ impl PartStudioView {
             ((end, end + tangent * 1e-3, drawn + 3.0), RING_REACH_ACROSS_PX)
         };
         // How far across each grabs (none: an arrow's), and a Fillet arrow's shaft from its edge point.
-        let (mut across, mut shaft) = (Vec::new(), Vec::new());
+        let (mut across, mut shaft, mut arrows) = (Vec::new(), Vec::new(), Vec::new());
         // In handle order (Viewport::manipulator_index_at: 0 the first, 1 the second end's).
         let handles: Vec<(DVec3, DVec3, f64)> = match self.current_manip(cx) {
             // The arrow glyph at the end of the length (see manipulator_overlay).
@@ -730,6 +730,7 @@ impl PartStudioView {
                     };
                     handles.push(hit);
                     across.push(reach);
+                    arrows.push(matches!(h, Handle::Arrow(_) | Handle::StdArrow(..)));
                     shaft.push(match &h {
                         Handle::Arrow(a) if a.small => Some(a.base),
                         _ => None,
@@ -757,6 +758,7 @@ impl PartStudioView {
             v.manipulators = handles;
             v.manipulator_across = across;
             v.manipulator_shaft = shaft;
+            v.manipulator_arrow = arrows;
         });
     }
 
@@ -1460,6 +1462,7 @@ impl noshape_render::camera_geometry::CameraGeometry for ManipGeometry {
         match self.manip {
             // The hovered or dragged handle drawn last: Revolve's start angle arc runs over the first's.
             Manip::Handles(hs) => self.lit_last(&hs, |h, hover, drag| match h {
+                Handle::Arrow(a) | Handle::StdArrow(a, _) if !drag && view.sees_end_on(a.dir) => Vec::new(),
                 Handle::Arrow(a) | Handle::StdArrow(a, _) => arrow_glyph(a, None, hover, drag, view, up),
                 Handle::Arc(h) | Handle::StdArc(h, _) => arc_glyph(h, hover, drag, view, up),
             }),

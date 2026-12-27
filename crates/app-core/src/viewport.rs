@@ -728,6 +728,8 @@ pub struct Viewport {
     pub manipulator_across: Vec<f64>,
     /// Per handle, where its drawn shaft starts behind the glyph (a Fillet arrow's edge point): grabbable from there.
     pub manipulator_shaft: Vec<Option<DVec3>>,
+    /// Per handle, whether it is an arrow that is gone while seen end-on.
+    pub manipulator_arrow: Vec<bool>,
     /// Pick ids that win ties in the pick radius (edges/points over faces).
     pub pick_priority: Arc<dyn Fn(u32) -> i32 + Send + Sync>,
     /// Whether a hit-tested overlay label gives way at a pointer place to what is drawn beside it (none: never).
@@ -1068,6 +1070,7 @@ impl Viewport {
             manipulators: Vec::new(),
             manipulator_across: Vec::new(),
             manipulator_shaft: Vec::new(),
+            manipulator_arrow: Vec::new(),
             pick_priority: Arc::new(|_| 0),
             label_yields: None,
             pick_class: Arc::new(|_| noshape_render::PickClass::Other),
@@ -1397,7 +1400,11 @@ impl Viewport {
     /// The handle under a position, and whether the position is behind its glyph.
     fn manipulator_hit(&self, p: DVec2) -> Option<(usize, bool)> {
         let mut best: Option<(usize, f64, bool)> = None;
+        let view = noshape_render::camera_geometry::View { camera: self.camera, size: self.size() };
         for (i, &(a, b, glyph_px)) in self.manipulators.iter().enumerate() {
+            if self.manipulator_arrow.get(i) == Some(&true) && view.sees_end_on(b - a) {
+                continue;
+            }
             let (Some(a), Some(mut b)) = (self.project(a), self.project(b)) else { continue };
             // A screen-sized glyph: `glyph_px` long from `a` towards `b`.
             if glyph_px > 0.0 {

@@ -9,6 +9,9 @@ use crate::renderer::Uploader;
 use crate::scene::Instance;
 use glam::{DVec2, DVec3};
 
+/// The cosine of the angle to the view within which an arrow counts as seen end-on (5.2 degrees).
+const END_ON_COS: f64 = 0.99588;
+
 /// The view a frame is rendered for.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct View {
@@ -36,6 +39,12 @@ impl View {
     /// The viewing direction (from the eye towards the target).
     pub fn direction(&self) -> DVec3 {
         (self.camera.target - self.camera.eye()).normalize_or_zero()
+    }
+
+    /// Whether an arrow along `dir` is seen end-on: a feature's arrow then isn't drawn and takes no pointer (live
+    /// hm1227-moveface-arrow-endon2: hidden up to 5.0 degrees, drawn from 5.44).
+    pub fn sees_end_on(&self, dir: DVec3) -> bool {
+        self.direction().dot(dir.normalize_or_zero()).abs() > END_ON_COS
     }
 }
 

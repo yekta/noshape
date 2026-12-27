@@ -3353,8 +3353,8 @@ fn across_an_edge_under_a_preview_the_hover_lights_the_face_the_click_takes(cx: 
     let pointer = Pointer::new(cx, window, &view);
     let length = |t: &str| ParamValue::Expr(noshape_units::ExprValue::new(t));
     let fields = [("shell", "entities", vec![("thickness", length("0.7 mm"))]), ("moveFace", "moveFaces", vec![("moveFaceType", ParamValue::Enum("OFFSET".into())), ("offsetDistance", length("2 mm"))])];
-    // (Beside the bottom face's middle: Move face's arrow stands there and takes the hover and the click.)
-    let edges = [(1., 15.), (14., 15.), (15., 15.)].map(|(y, z)| glam::DVec3::new(40., y, z) / 1000.);
+    // (At the bottom face's middle: Move face's arrow stands there end-on, not drawn, and takes nothing.)
+    let edges = [(1., 15.), (14., 15.), (15., 15.)].map(|(y, z)| glam::DVec3::new(25., y, z) / 1000.);
     let (mut wrong, mut faces) = (Vec::new(), Vec::new());
     for (field, param, values) in fields {
         for at in edges {
@@ -3396,6 +3396,57 @@ fn across_an_edge_under_a_preview_the_hover_lights_the_face_the_click_takes(cx: 
     }
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
     assert!(faces.len() >= 3, "the step, the top and the groove: {faces:?}");
+}
+
+/// Move face's arrow is gone while seen end-on and takes neither hover nor click; from 5.44 degrees on it wins both over the
+/// face in front of it (live hm1227-moveface-arrow-behind2, -endon2).
+#[gpui::test]
+fn move_faces_arrow_seen_end_on_takes_nothing(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    let (window, view) = part_studio_from(cx, "dlg-arrow-end-on", Some(thin_step()));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).display.bodies.len() == 1);
+    let pointer = Pointer::new(cx, window, &view);
+    for (turned, wins) in [(0_f64, false), (5., false), (5.44, true), (15., true)] {
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("moveFace", w, cx))).unwrap();
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).edit.is_some());
+        let dialog = cx.update(|cx| view.read(cx).edit.as_ref().expect("the dialog").dialog.clone());
+        dialog.update(cx, |d, _| {
+            d.feature.params.set("moveFaceType", noshape_model::params::ParamValue::Enum("OFFSET".into()));
+            d.feature.params.set("offsetDistance", noshape_model::params::ParamValue::Expr(noshape_units::ExprValue::new("2 mm")));
+        });
+        let bottom = cx.update(|cx| {
+            let v = view.read(cx);
+            v.display.bodies[0].face_refs.iter().find(|f| v.frame_of_ref(f).is_some_and(|fr| fr.normal.z < -0.99)).cloned().expect("the bottom face")
+        });
+        assert!(cx.update(|cx| dialog.update(cx, |d, cx| d.add_pick(bottom, cx))), "takes the bottom face");
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+        cx.update(|cx| view.update(cx, |v, cx| v.viewport.update(cx, |vp, cx| {
+            let size = vp.size();
+            vp.camera.set_view(noshape_render::StandardView::Top);
+            vp.camera.rotation = (glam::DQuat::from_rotation_x(turned.to_radians()) * vp.camera.rotation).normalize();
+            vp.camera.fit_sphere(glam::DVec3::new(25., 7.5, 0.) / 1000., 0.02, size.x / size.y);
+            vp.request_frame(cx);
+        })));
+        draw(cx, window);
+        // Just off the arrow's foot, along the way it points.
+        let p = cx.update(|cx| {
+            let vp = view.read(cx).viewport.read(cx);
+            let &(a, b, _) = vp.manipulators.first().expect("the arrow's handle");
+            let (a, b) = (vp.project(a).expect("on screen"), vp.project(b).expect("on screen"));
+            a + (b - a).normalize_or_zero() * 4.
+        });
+        onto(cx, &pointer, &view, p);
+        let (on_arrow, lit) = cx.update(|cx| (view.read(cx).ui.manip_hover.is_some(), view.read(cx).highlighted_hover(cx)));
+        assert_eq!(on_arrow, wins, "{turned} degrees: the arrow lights");
+        pointer.click(cx, &view, p);
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+        let picked = dialog.update(cx, |d, _| d.feature.params.query("moveFaces").to_vec());
+        assert_eq!(picked.len(), if wins { 1 } else { 2 }, "{turned} degrees: a click takes the face in front");
+        assert!(wins || lit.len() == 1 && picked.contains(&lit[0]), "{turned} degrees: lit {lit:?}, picked {picked:?}");
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.cancel_edit(w, cx))).unwrap();
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).edit.is_none());
+    }
 }
 
 /// In a field for faces the highlight changes once across an edge, at the edge itself, at the same place both ways, and
