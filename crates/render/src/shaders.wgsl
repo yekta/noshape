@@ -1172,7 +1172,9 @@ fn line_vertex(index: u32, l: LineIn, state_mask: u32, state_add: u32) -> LineOu
     let on_top = (inst.params.x & 16u) != 0u;
     let hidden = (inst.params.z & 4u) != 0u;
     let lit_line = (st & select(select(SELECTED | QUERY | HOVER, SELECTED | QUERY, hidden), SELECTED, on_top)) != 0u;
-    if (((inst.params.x & 4u) != 0u && !lit_line && (st & ERROR) == 0u) || ((inst.params.x & 128u) != 0u && lit_line && g.viewport.w <= 0.0)) {
+    // The new look's handles lie over a picked face's boundary, as over its part's outline.
+    let under_handles = on_top && g.look.solid_marks > 0.0 && (st & OUTLINE) != 0u;
+    if (under_handles || ((inst.params.x & 4u) != 0u && !lit_line && (st & ERROR) == 0u) || ((inst.params.x & 128u) != 0u && lit_line && g.viewport.w <= 0.0)) {
         var gone: LineOut;
         gone.pos = vec4(0.0, 0.0, -2.0, 1.0);
         return gone;
@@ -1284,7 +1286,8 @@ fn line_vertex(index: u32, l: LineIn, state_mask: u32, state_add: u32) -> LineOu
     c = vec4(c.xy + off_px / half_vp * c.w, c.z, c.w);
     // A sketch's line in the pick pass (`Instance::pick_plane`): where its plane comes toward the eye across the band,
     // the band follows it (and keeps its lift), so the regions on the plane don't take the band's inner side at a slant.
-    if (picking && inst.normal_m[3].w > 0.5 && lift > 0.0) {
+    // The new look's drawn ones too: half of a line was behind the tilted face it lies on.
+    if (inst.normal_m[3].w > 0.5 && ((picking && lift > 0.0) || (!picking && g.look.solid_marks > 0.0))) {
         c.z = c.z + plane_rise(wa, inst.normal_m[3].xyz, off_px / half_vp) * c.w;
     }
 

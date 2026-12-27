@@ -2400,6 +2400,40 @@ fn handles_lie_over_a_parts_outline() {
     }
 }
 
+/// The new look: a picked face's boundary runs behind the handles; a picked edge itself keeps its line over them.
+#[test]
+fn handles_lie_over_a_picked_faces_boundary() {
+    let _gpu = GPU.lock().unwrap_or_else(|e| e.into_inner());
+    let Some(mut r) = gpu_or_skip(Renderer::new()) else { return };
+    let line = |from: [f32; 3], to: [f32; 3], color, pick_id, width, style| LineSegment { a: from, b: to, color, pick_id, width, style, dash_from: 0.0 };
+    let handle = r.upload_lines(&LineData { segments: vec![line([0.0, -0.02, 0.0], [0.0, 0.02, 0.0], [255; 4], 0, 6.0, LineSegment::ON_TOP)] });
+    let edge = r.upload_lines(&LineData { segments: vec![line([-0.02, 0.0, 0.0], [0.02, 0.0, 0.0], [0, 0, 0, 255], 1, 1.0, 64)] });
+    let (w, h) = (160u32, 120u32);
+    let mut cam = Camera { rotation: Camera::look_rotation(-glam::DVec3::Z, glam::DVec3::Y), ..Default::default() };
+    cam.fit_box(glam::DVec3::new(-0.03, -0.03, -0.01), glam::DVec3::new(0.03, 0.03, 0.01), f64::from(w) / f64::from(h));
+    let mut style = Style { background_top: [0.0, 0.0, 0.0, 1.0], background_bottom: [0.0, 0.0, 0.0, 1.0], ..Style::default() };
+    for (solid, st, over) in [(true, state::SELECTED | state::OUTLINE, false), (true, state::SELECTED, true), (false, state::SELECTED | state::OUTLINE, true)] {
+        style.look.solid_marks = solid;
+        let mut frame = |with_edge: bool| {
+            let mut scene = Scene::default();
+            scene.instances.push(Instance::new(Drawable::Lines(handle.clone())).per_primitive_color().unpickable().ignore_clip().layer(20));
+            if with_edge {
+                let edge = Instance::new(Drawable::Lines(edge.clone())).per_primitive_color().layer(1);
+                scene.instances.push(edge.clone());
+                scene.instances.push(edge.unpickable().selected_only().on_top().over_lines());
+            }
+            scene.set_state(1, st);
+            r.render(RenderParams { scene: &scene, camera: &cam, width: w, height: h, device_pixel_ratio: 1.0, style: &style, pick: false }).unwrap().bgra
+        };
+        let (alone, both) = (frame(false), frame(true));
+        let (alone, both) = (alone.as_chunks::<4>().0, both.as_chunks::<4>().0);
+        let lit = both.iter().filter(|p| p[2] > 150 && p[0] < 100).count();
+        assert!(lit > 40, "solid {solid}, state {st}: the picked line is drawn beside the handle ({lit} px)");
+        let cut = alone.iter().zip(both).filter(|(a, b)| a[..3] == [255; 3] && b[..3] != [255; 3]).count();
+        assert_eq!(cut > 0, over, "solid {solid}, state {st}: {cut} pixels of the handle under the picked line");
+    }
+}
+
 /// An upright prism on a convex base, counterclockwise from above, its pick id 1.
 fn prism(base: &[[f32; 2]], height: f32) -> MeshData {
     let mut m = MeshData { positions: Vec::new(), normals: Vec::new(), pick_ids: Vec::new(), indices: Vec::new() };
