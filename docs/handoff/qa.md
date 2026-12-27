@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-27 12:38)
+# QA handoff (agent qa; current state only, updated 2026-12-27 13:45)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,29 +7,35 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (2026-12-27 12:38 UTC)
+## RESUME HERE (2026-12-27 13:45 UTC)
 
-**v0.4.118 = fa3c322697** is out and checked: install, in-app update and 9 of 9 films (0.4.116, 0.4.117, clean install) fine on Windows, macOS and Linux; 0 of 195 documents Ok to Error against 0.4.117; 132 real Windows updates and 150 plain starts, none lost the app. Evidence compat/rel-0.4.118-evidence, compat/win118-updates.txt.
+**The 17:00 cut (v0.4.119) against v0.4.118 (fa3c322697).** Verdict by 16:30; it must name the lead's final sha.
+- Code under test: **5aeafcf4bf** (my commit, refs/qa/pre119) = 0088dfd7fd (lead's stack) + core's a2548e6682; same tree as the lead's 6e9f5e3a5b. The branch was cut as 94b70b4c1d = that + design's 0b2f5f463d + the version, and is probably cut once more by about 13:55. First job: `git diff --stat 5aeafcf4bf <final sha>` shows only assembly-ui and the version.
+- skasm's fix for renaming a split's first piece may come too (only if green by 14:15): then repeat the naming test (vibe2 ~/keep/qa/onepick1/qa-nametest*.py, also renaming the FIRST piece) and the nine split documents; line 57 of the notes changes with it.
+- **To add when the final sha is there:** its app on vibe2 (`bin/app-v2.sh <sha> main<sha8>`), then Insert in Classic with text typed in the search field: asm-insert-search and the other asm-insert takes (`bin/v2takes.sh <sha> insert <list> 1`); one look at the search field in the new look, light and dark.
 
-**No open blocker for 17:00.** The sheet metal fold (FS-FOLD-AFTER-SPLIT-FAILS, skasm) passes on 5501f68655 (= aece49ef2d in the land queue): its own document as live, the nine split documents, all 253 saved documents (compat/twin-fold-5501f686.txt: 0 Ok to Error, 0 parts, ids, assemblies or drawings differ) and the goggles model (176 of 176 Ok, 92 parts). Tick the ticket once it is on main, and repeat that document on the release commit.
+**Done, all clean** (paths under /root/qa-scratch)
+- 253 saved documents on 5aeafcf4bf: 0 Ok to Error, 0 ids; six colours changed, each the colour the document's own script sets (notes line 17). Fold document Ok, nine split documents as before. compat/twin-fold-5aeafcf4.txt.
+- Naming split pieces works after reopening and regenerating (notes line 14). Shell picks c8b5b4e1: 0 worse of 1,664; the one Error to Ok (linear rail, 1 mm) has a right body.
+- Goggles files and assembly in turns on ymini: within the bar. gogtime/sum.txt says SLOWER for rims_ok_alone_fail_together: that is the start order, not a fault.
 
-**Settled today:** split ids and the goggles seam (both on main, tickets closed); BOOL-FOIL-LOSES-WALLS and the corner relief test (SM-ROUND-RELIEF-FAILS) are as old as v0.4.118, no hold; 3 mm rounds part 2 with the new OCCT library: 1,036 picks the same; Shell picks: 0 worse of 1,664.
+**Running** (each writes "qa cut" lines to /tmp/lead/qa-alerts; `bash bin/wait5.sh <active units>` in the background wakes on them)
+- qa-stack + qa-v2extra3: 128 assembly and dialog takes in Classic on vibe2 (app main0088dfd7): 80 played at 13:40, 63 match, 17 stop at the same step in v0.4.118, 0 worse -> compat/v2-0088dfd7-design119.txt. At 14:45 tell the lead what is left. A miss under high load counts only after a repeat. Extra lanes are tied to one ticket's queue (design1192, until 14:14); for ticket 3 start them again with design1193.
+- qa-docs5: goggles model on 5aeafcf4bf (vibe2, after the takes' second ticket; may go on after 16:30) -> compat/seam-5aeafcf4.txt: 176 Ok and 92 parts count, not the time.
+- qa-clis5aea: macOS build (ymini, running). qa-core7: fillet sample, ymini 1798378758.31770, next -> core7/{mmj,fillets}.sum, core7/out/s.out and the goggles jsonl (b and d have the two versions swapped). motor-mount-jack counts as open until then. A single Ok to Error: repeat it on both builds first; name the document to core.
+- qa-shells2: 33 slower Shells in turns, ymini, last -> shells2/shells.sum. qa-slow19: 19 documents in turns on ymini2 (agents/qa-cut/slow19), queues itself when the build is there -> slow19/sum.txt.
+- qa-sprel: spark, one ticket at a time: the rest of tick119 on main5b68e16c, then compat/rel119.ord (241: p17, psui119, tick119's rest, new119) on 5aeafcf4bf -> compat/sp-5aeafcf4-rel119.txt. Not all fit before 16:30: name what isn't played.
+- 3 mm rounds part 1: ymini 1798374537.89551 (qa-occt), after core's replay of the 4,900 picks -> compat/round118-1-c8b5b4e1.txt.
 
-**Decision with the lead:** look's ee388f11 (finer sketch curves). look's own numbers: letting go of a corner in a sketch of 3,600 curves 249 -> 485 ms (vibe2 under load, order not swapped). Time `live_speed_1125_sketch_rows` for v0.4.118 and that sha on a Mac before it goes into a release. In Classic only sketch curves may differ (up to a pixel).
+**All timings: each version starts first equally often** (lead 12-27; the first start is slower). onepick.py alternates, runs are even in number.
 
-**Reading results:** "not measured" is never harmless, open the side that finished. A killed CLI leaves a marker, and the next open of the same path rolls the Part Studio back: every read in a comparison gets a path of its own (bin/twinsig.py does).
+**Still to do for the verdict:** compat/plan-1700.md: Classic whole window light and dark, question dialogs and Import at 12, skasm's list of 8748555067, several releases back, private documents, install and update from 0.4.117 and 0.4.118 on three systems, the notes' lines. Set compat/cut-pin and cut-first to the final sha (timers 15:45, 16:50).
 
-**Running** (paths under /root/qa-scratch; every part writes a "qa cut" line to /tmp/lead/qa-alerts, `bash bin/wait5.sh <units>` wakes on them)
-- qa-gogtime (+ qa-mmjwatch): ymini 1798374007.47274: motor-mount-jack's 3 mm rounds, four goggles files, 18 other rounds, 33 Shells, three runs in turns -> gogtime/{mmj,sum,fillets,shells}. motor-mount-jack still slower: numbers to the lead and bool at once.
-- ymini 1798374537.89551: 3 mm rounds part 1 (qa-occt) -> compat/round118-1-c8b5b4e1.txt; Shell picks nuts on ymini2 -> macpicks/nuts-c8b5b4e1.jsonl.
-- qa-slow13: ymini2 1798375001.63188: the 13 documents that were slower once, in turns, with c8b5b4e1 for four of them and each feature's time -> slow13/{sum.txt,feat.jsonl,l?.jsonl}. Still slower: name, both times, slowest feature to the lead before 14:00.
-- qa-gogasm: v0.4.118 alone on a goggles assembly (vibe2) -> compat/gogasm.txt. qa-core7: core's 7eab2b93 on the first green with it, or the sha in core7/sha -> core7/.
-- spark, in this order: qa-spticks (tick119, 40 takes), qa-spsui (psui119, 84), qa-spdesign (design119, 105, once design's cut is green), qa-spp17 (p17, 111, 13:45), qa-spticks2 (rest of tick119, new119). A miss is played on v0.4.118 at once; only WORSE-TWICE lines matter.
-- qa-v2-beside is stopped (13 of 111 played, compat/base118.txt); start bin/v2run.sh again after 17:00. qa-bigland: says when core's goggles round or bool's library reaches a green.
-- qa-mfh: MOVE-FACE-HANGS-3MM's two faces on ymini -> compat/mfh.txt.
-- Verdict by 16:30. After the release: SPEED-ASM-OPEN timing on the Mac; delete vibe2 ~/agents/qa-bisect's target after tonight's last CLI build.
+**Tickets to write:** one row per cause for the takes that stop at the same step in v0.4.118 (14 of the 17 have none; `grep SAME-OR-BETTER compat/v2-0088dfd7-design119.txt`). Tick FS-FOLD-AFTER-SPLIT-FAILS when 832eaaff87 is on main.
 
-**The 17:00 cut (v0.4.119) against v0.4.118:** order in compat/plan-1700.md, takes compat/p17.ord (111). The four big changes first: bool's OCCT library (0053, 0054), skasm's split fixes (c3c7f25d), core's goggles round, design's screens; none of them was on main at 06:50. spark is design's until 15:00, so vibe2 (behind bool's gate) and ymini2. ymini2 starts with documents, picks and 3 mm rounds as soon as a green holds one of them; the last release's own numbers are those of 1729fc2c (same code). Move compat/cut-pin and cut-first to the candidate; timers 15:45 and 16:50. skasm's list for checks and notes (8748555067): a click without a move before it, Parallel's turn, pattern spacing asked once, Offset from the click, tilted dimension's value, OK drops the picked edge, Measure's smallest and largest distance of two arcs. Question dialogs and Import measure 12.
+**05:00 cut:** look's ee388f11 (finer sketch curves): look times letting go of a dragged corner on a Mac from 15:15; check its result, within 20 % or 0.1 s.
+
+**After the release:** qa-v2-beside again after 17:00 (bin/v2run.sh); Move face hang: the local script gave up at 13:35, ymini ticket 1798364550.45352 is still aside, fetch its result by hand; SPEED-ASM-OPEN timing on the Mac; delete vibe2 ~/agents/qa-bisect's target after the last CLI build; private copies here in gogtime/docs and core7/docs.
 
 **What stops a release:** live and the last release agree on a take and the candidate doesn't, twice in a row. Use bin/uip2b.sh (uip2.sh counts "live defect" lines as unmeasured).
 
