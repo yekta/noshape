@@ -1,5 +1,10 @@
 # design: current state (2026-12-27 23:18 UTC)
 
+## 27 Dec, 23:55 (newest)
+- Tip `865db9fa76`: second run (red3.log) had two reds, both real: lines that reach their card in "Add material library" (foot, side list) and on the Documents page (rail, Versions panel's head; the folder chooser's head by reading). Now drawn by the shared short lines. The ruler reports every kind of fault at once, lines first.
+- red4.log (unit design-red4, after nxapp3 and probe1): start, preferences, drawing box tests, the probe, tab manager. Then remove the probe test from drawing_ui_tests.rs (uncommitted, never commit).
+- Read by code, clean: raw lines in dialogs of app-core, app, drawing, assembly, history, release (rawlines.py lists them); Feature Studio's bar and Monitor button.
+
 ## 12-27 23:37 (newest; the section below still holds for the rest)
 - Tip `f0e201a177`. red2 (spark, on `624b3d07bc`) DONE: app, drawing-ui, release-ui and variable-studio-ui's callers compile; all green but two:
   - tab manager's search test: the TEST measured with the filter strip open between field and rows; now off. The strip is 40 px (was 41). `f0e201a177`, not rerun.
