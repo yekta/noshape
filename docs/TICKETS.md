@@ -54,8 +54,9 @@ copy; the small `.fs` cases are synthetic and may be typed into live). "main" = 
   loop "Around the underside" fails (fillet_r9_round_r4.noshape). R5/R5, R6/R6, R6/R9, R9/R9, R12/R9: the bottom builds and "Around the top"
   fails, a variable fillet from 9.5 to 4 mm. R4/R4, R4/R6, R10/R9: all build. The pair to compare, only the corner differs:
   fillet_top_fails_corner_r9.noshape and fillet_top_works_corner_r10.noshape. Live unknown: a synthetic part for live2, as above.
-- [ ] P2 **GOGGLES-BOOLEANS (bool)** b6v1's two unions (Grille pods, b6v1.fs 299-300, "bu" and "bv") say Ok: is the joined body valid and its
-  volume right (inputs 105055, 39321, 39321)? b6v2.noshape: subtracting each pod from the same shell fails both times, error unknown.
+- [ ] P1 **GOGGLES-BOOLEANS (bool)** b6v1's two unions (Grille pods, b6v1.fs 299-300, "bu" and "bv") say Ok but lose material: thin skins of
+  the shell behind the pods' slots, about 0.26 mm thick, are gone where OCCT's cut has no faces left (bool 12-27 01:43; how many slots is
+  being counted). b6v2.noshape: subtracting each pod from the same shell fails both times, error unknown.
   Reported, not reduced: pods not joining the lower shell (ABUT_NO_CLASS), BOOLEAN_INVALID, FILLET_FAILED, SHELL_FAILED.
 - [ ] P3 **GOGGLES-SPLITS-AND-SPEED (core)** (reported, not reduced) Sheets said to cross the shell that leave one piece with Ok ("Goggles
   shells" s4 and k3, "Top vents" wc); a slot cut of 147 s, 5 s once the 390 x 256 point face was split first.
