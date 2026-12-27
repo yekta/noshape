@@ -3,6 +3,7 @@
 #include "internal.hpp"
 #include <map>
 #include <array>
+#include <cstring>
 #include <optional>
 #include <tuple>
 #include <gp_Cylinder.hxx>
@@ -9830,10 +9831,38 @@ static bool build_fillet_bounded(BRepFilletAPI_MakeFillet& mk)
   return !work.w.hit && mk.IsDone();
 }
 
+// The loosest edge or vertex `r` has that `input` hasn't.
+static double new_tolerance(const TopoDS_Shape& input, const TopoDS_Shape& r)
+{
+  ShapeIMap old, all;
+  TopExp::MapShapes(input, TopAbs_EDGE, old);
+  TopExp::MapShapes(r, TopAbs_EDGE, all);
+  double worst = new_vertex_tolerance(input, r);
+  for (int i = 1; i <= all.Extent(); ++i)
+    if (!old.Contains(all(i)))
+      worst = std::max(worst, BRep_Tool::Tolerance(TopoDS::Edge(all(i))));
+  return worst;
+}
+
+// Whether a round of this size with new edges and corners this loose may have slits between its faces, which BRepCheck
+// takes as closed (an Infento pedal's R 1.5 mm built in metres: corners 0.6 mm apart, 5.1 mm³ off).
+static bool too_loose(double tolerance, double size)
+{
+  return tolerance > std::max(1e-2 * size, 10 * Precision::Confusion());
+}
+
+static double precise_volume(const TopoDS_Shape& s)
+{
+  GProp_GProps g;
+  BRepGProp::VolumeProperties(s, g, 1e-9);
+  return g.Mass();
+}
+
 OpOut scaled_blend(const TopoDS_Shape& input, bool checked, double size, const char* what,
                    const MakeBuild& make, bool step_beside = false, const std::function<bool(bool)>& hopeless = {})
 {
   bool as_is_failed = false;
+  std::optional<std::pair<TopoDS_Shape, HHist>> loose;
   // (Where the as-is round wouldn't be kept, its build is skipped: the working scale's is the result either way.)
   const bool scale_first = step_beside && working_scale() != 1.0;
   if (checked && !scale_first)
@@ -9886,19 +9915,70 @@ OpOut scaled_blend(const TopoDS_Shape& input, bool checked, double size, const c
       // 0.8 mm: corners 0.4 mm off the floor they end on, 1.14 mm tolerance, which every later Boolean of ours declines).
       if ((std::isfinite(tighten_new_tolerances(input, r, accurate(input))) || !loose_vertices_overlap(input, r)) &&
           new_vertex_tolerance(input, r) <= size)
-        return as_is.finish(r, h);
+      {
+        if (working_scale() == 1.0 || !too_loose(new_tolerance(input, r), size))
+          return as_is.finish(r, h);
+        loose = {r, h};
+      }
     }
   }
-  const KernelTimer timer("blend.scaled");
-  const Scaled sc(input, checked ? working_scale() : 1.0);
-  auto [r, h] = checked_blend(sc.shape, make(sc), checked, size * sc.factor, what, checked && sc.factor == 1.0 && as_is_failed, hopeless);
-  if (checked)
+  const auto scaled = [&](double factor) {
+    const KernelTimer timer("blend.scaled");
+    const Scaled sc(input, factor);
+    auto [r, h] = checked_blend(sc.shape, make(sc), checked, size * sc.factor, what, checked && sc.factor == 1.0 && as_is_failed, hopeless);
+    if (checked)
+    {
+      const KernelTimer timer("blend.scaled.finish");
+      finish_blend_faces(sc.shape, r, h);
+      join_split_lines(sc.shape, r, h);
+    }
+    return sc.unscaled(r, h);
+  };
+  const auto result = [&](const std::pair<TopoDS_Shape, HHist>& b) { return make_result({input}, b.first, b.second.get()); };
+  if (!checked || working_scale() == 1.0)
+    return result(scaled(checked ? working_scale() : 1.0));
+  // The round at another scale, where it comes out valid and tight.
+  const auto tight = [&](double factor) -> std::optional<std::pair<TopoDS_Shape, HHist>> {
+    try
+    {
+      auto b = scaled(factor);
+      if (!too_loose(new_tolerance(input, b.first), size) && valid_shape(b.first))
+        return b;
+    }
+    catch (const std::exception& x)
+    {
+      if (std::strstr(x.what(), "cancelled") != nullptr)
+        throw;
+    }
+    return std::nullopt;
+  };
+  // (OCCT's walk along a mitre can fail at one scale only: a tenth of the working scale is tried too.)
+  const double other = working_scale() / 10;
+  if (loose)
   {
-    const KernelTimer timer("blend.scaled.finish");
-    finish_blend_faces(sc.shape, r, h);
-    join_split_lines(sc.shape, r, h);
+    auto b = tight(working_scale());
+    if (!b)
+      b = tight(other);
+    if (!b && std::getenv("NOSHAPE_BLEND_DEBUG"))
+      std::fprintf(stderr, "loose %s kept: %.3g mm for a size of %.3g mm\n", what, new_tolerance(input, loose->first) * 1e3, size * 1e3);
+    // (The same volume: the loose one stays, a document's references hold.)
+    const double kept = precise_volume(loose->first);
+    if (b && std::abs(precise_volume(b->first) - kept) > 1e-4 * std::abs(precise_volume(input) - kept))
+      return result(*b);
+    return result(*loose);
   }
-  return sc.finish(r, h);
+  try
+  {
+    return result(scaled(working_scale()));
+  }
+  catch (const std::exception& x)
+  {
+    if (t_fillet_spent || std::strstr(x.what(), "cancelled") != nullptr || (hopeless && hopeless(false)))
+      throw;
+    if (const auto b = tight(other))
+      return result(*b);
+    throw;
+  }
 }
 
 // Images of `x` through `h` (null: unchanged), or nothing when removed.
