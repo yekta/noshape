@@ -5,7 +5,7 @@
 use super::geom::*;
 use super::{Sel, SheetPick};
 use noshape_model::drawing::sheet::{LinearFrame, linear_frame};
-use noshape_model::drawing::{Annotation, AnnotationKind};
+use noshape_model::drawing::{Annotation, AnnotationKind, ViewId, views};
 
 /// Distance from `c` to segment `a`-`b`.
 /// An arc length dimension placed (or dragged) at sheet point `at`: its
@@ -22,11 +22,15 @@ pub fn arc_length_place(pl: &noshape_model::drawing::build::ViewPlacement, cente
 }
 
 pub fn seg_dist(c: [f64; 2], a: [f64; 2], b: [f64; 2]) -> f64 {
+    len(sub(c, seg_nearest(c, a, b)))
+}
+
+/// The point of segment `a`-`b` nearest to `c`.
+fn seg_nearest(c: [f64; 2], a: [f64; 2], b: [f64; 2]) -> [f64; 2] {
     let d = [b[0] - a[0], b[1] - a[1]];
     let l2 = d[0] * d[0] + d[1] * d[1];
     let t = if l2 > 1e-18 { (((c[0] - a[0]) * d[0] + (c[1] - a[1]) * d[1]) / l2).clamp(0.0, 1.0) } else { 0.0 };
-    let p = [a[0] + d[0] * t, a[1] + d[1] * t];
-    ((c[0] - p[0]).powi(2) + (c[1] - p[1]).powi(2)).sqrt()
+    [a[0] + d[0] * t, a[1] + d[1] * t]
 }
 
 /// A centermark's center, arm ends (+x, +y, −x, −y) and arm lengths.
@@ -36,7 +40,7 @@ pub type CentermarkArms = ([f64; 2], [[f64; 2]; 4], [f64; 4]);
 /// its default reach and its extension now (sheet mm).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct AutoArm {
-    pub view: noshape_model::drawing::ViewId,
+    pub view: ViewId,
     pub key: [i64; 2],
     pub center: [f64; 2],
     pub dir: [f64; 2],
@@ -154,7 +158,7 @@ impl SheetPick<'_> {
         let b = self.built?;
         let tol = self.tol_mm(5.0);
         let hovered = self.hover.and_then(|h| self.sel_of_pick(h));
-        let shows = |view: noshape_model::drawing::ViewId, key: [i64; 2]| {
+        let shows = |view: ViewId, key: [i64; 2]| {
             self.selection.iter().chain(hovered.iter()).any(|s| matches!(s, Sel::AutoCentermark(v, k) if *v == view && *k == key) || *s == Sel::View(view))
         };
         let (pick, view, key) = b.picks.iter().enumerate().find_map(|(i, t)| match t {
@@ -174,7 +178,7 @@ impl SheetPick<'_> {
 
     /// The automatic centermark centred at sheet point `c` (within 0.5 mm): its view and key, its default reach and
     /// its extension (sheet mm).
-    pub fn auto_centermark_at(&self, c: [f64; 2]) -> Option<(noshape_model::drawing::ViewId, [i64; 2], f64, f64)> {
+    pub fn auto_centermark_at(&self, c: [f64; 2]) -> Option<(ViewId, [i64; 2], f64, f64)> {
         use noshape_model::drawing::build::{PickTarget, same_centre};
         use noshape_model::drawing::sheet::GripKind;
         let b = self.built?;
@@ -362,8 +366,71 @@ impl SheetPick<'_> {
         best.map(|(_, p)| p)
     }
 
+    /// Where a weld's arrow or a finish symbol placed on an edge touches it: the view and the point (view coordinates).
+    fn symbol_tip(a: &Annotation) -> Option<(ViewId, [f64; 2])> {
+        match &a.kind {
+            AnnotationKind::Weld { view: Some(v), target, .. } => Some((*v, *target)),
+            AnnotationKind::SurfaceFinish { on: Some((v, p, ..)), leaders, ext: None, .. } if leaders.is_empty() => Some((*v, *p)),
+            _ => None,
+        }
+    }
+
+    /// The visible edges of `view` through its point `p`, with every visible piece of the same model edges.
+    fn edges_through(&self, view: ViewId, p: [f64; 2]) -> Vec<usize> {
+        let (Some(g), Some(pl)) = (self.geoms.get(&view), self.placement(view)) else { return Vec::new() };
+        let s = pl.to_sheet(p);
+        let touches = |e: &views::ViewEdge| e.visible && e.points.windows(2).any(|w| seg_dist(s, pl.to_sheet(w[0]), pl.to_sheet(w[1])) < 0.05);
+        let on: Vec<usize> = (0..g.edges.len()).filter(|i| touches(&g.edges[*i])).collect();
+        let same = |i: usize| g.edges[i].model.is_some() && on.iter().any(|j| g.edges[*j].model == g.edges[i].model);
+        (0..g.edges.len()).filter(|i| on.contains(i) || (g.edges[*i].visible && same(*i))).collect()
+    }
+
+    /// The weld or attached finish symbol whose tip is under `start`, and the view's edge it stands on.
+    pub fn symbol_tip_at(&self, start: [f64; 2]) -> Option<(Annotation, ViewId, u32)> {
+        let tol = self.tol_mm(super::GRIPSIZE_PX);
+        self.current_sheet().annotations.iter().find_map(|a| {
+            let (view, p) = Self::symbol_tip(a)?;
+            if len(sub(start, self.placement(view)?.to_sheet(p))) >= tol {
+                return None;
+            }
+            Some((a.clone(), view, *self.edges_through(view, p).first()? as u32))
+        })
+    }
+
+    /// `orig` with its tip slid along its edge to the point nearest the cursor; the text stays (live
+    /// hm1227-drw-symdrag2, -symdrag3).
+    pub fn slid_symbol(&self, orig: &Annotation) -> Annotation {
+        let mut a = orig.clone();
+        let Some((view, p)) = Self::symbol_tip(orig) else { return a };
+        let (Some(g), Some(pl)) = (self.geoms.get(&view), self.placement(view)) else { return a };
+        let c = pl.to_view(self.cursor);
+        let pieces = self.edges_through(view, p).into_iter().flat_map(|i| g.edges[i].points.windows(2).map(move |w| (i, w[0], w[1])));
+        let nearest = pieces.map(|(i, a, b)| (i, a, b, seg_nearest(c, a, b))).min_by(|x, y| len(sub(c, x.3)).total_cmp(&len(sub(c, y.3))));
+        let Some((edge, s0, s1, foot)) = nearest else { return a };
+        match &mut a.kind {
+            AnnotationKind::Weld { target, .. } => *target = foot,
+            AnnotationKind::SurfaceFinish { on: Some((_, at, dir, flipped)), .. } => {
+                let circle = g.edges[edge].model.and_then(|m| g.model_edges.get(m as usize)).and_then(|m| match m.geom {
+                    views::EdgeGeom::Circle { center, radius, face_on: true, .. } => Some((center, radius)),
+                    _ => None,
+                });
+                if let Some((center, radius)) = circle {
+                    // It keeps to its side of the circle, out or in.
+                    let was = super::commit::foot_on_circle(center, radius, *at).2 != *flipped;
+                    let (q, d, inside) = super::commit::foot_on_circle(center, radius, foot);
+                    (*at, *dir, *flipped) = (q, d, inside != was);
+                } else {
+                    let d = sub(s1, s0);
+                    (*at, *dir) = (foot, if dot(d, *dir) < 0.0 { [-d[0], -d[1]] } else { d });
+                }
+            }
+            _ => {}
+        }
+        a
+    }
+
     /// The direction of `leader` when it stands square on a straight edge of `view` at `foot` (view coordinates).
-    fn square_to_its_edge(&self, view: noshape_model::drawing::ViewId, foot: [f64; 2], leader: [f64; 2]) -> Option<[f64; 2]> {
+    fn square_to_its_edge(&self, view: ViewId, foot: [f64; 2], leader: [f64; 2]) -> Option<[f64; 2]> {
         let pl = self.placement(view)?;
         let (s, n) = (pl.to_sheet(foot), norm(leader));
         let g = self.geoms.get(&view)?;
@@ -791,7 +858,7 @@ impl SheetPick<'_> {
 
 #[cfg(test)]
 mod arc_length_tests {
-    use noshape_model::drawing::ViewId;
+    use ViewId;
     use noshape_model::drawing::build::ViewPlacement;
 
     /// The quarter arc from 0° to 90° (radius 10 mm in a 1:1 view): placed

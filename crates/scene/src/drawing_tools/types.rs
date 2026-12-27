@@ -274,6 +274,8 @@ pub enum Drag {
     /// An attachment point (end `k`) of a linear dimension dragged to
     /// another edge, point or center (re-attaches that end).
     Reattach { orig: Annotation, k: usize },
+    /// A weld's arrow tip, or the foot of a finish symbol on an edge: it slides along the edge.
+    SymbolTip { orig: Annotation },
     /// An arm end of a centermark (`snap`: the red diamond on the edge it
     /// snapped to).
     CentermarkArm { orig: Annotation, k: usize, snap: Option<[f64; 2]> },

@@ -38,6 +38,22 @@ fn plain_after_a_drag(a: &Annotation) -> bool {
     matches!(a.kind, AnnotationKind::Balloon { .. } | AnnotationKind::Note { .. } | AnnotationKind::Gdt { .. }) || a.kind.is_dimension()
 }
 
+/// A weld symbol, or a finish symbol standing on an edge: only its tip moves, dragged anywhere else it stays and the
+/// drag is a click (live hm1227-drw-symdrag2).
+fn stays_on_its_edge(a: &Annotation) -> bool {
+    match &a.kind {
+        AnnotationKind::Weld { .. } => true,
+        AnnotationKind::SurfaceFinish { on: Some(_), leaders, .. } => leaders.is_empty(),
+        _ => false,
+    }
+}
+
+/// A finish symbol on the bare sheet: it follows the pointer 1:1 and is never left selected (live
+/// hm1227-drw-symdrag2, -symdrag3).
+fn free_finish(a: &Annotation) -> bool {
+    matches!(&a.kind, AnnotationKind::SurfaceFinish { on: None, leaders, .. } if leaders.is_empty())
+}
+
 impl DrawingEditor {
     // ------------------------------------------------------------ tools
 
@@ -1825,7 +1841,7 @@ impl DrawingEditor {
             Drag::MoveAnnotation { start, orig, .. } if orig.model.is_some() => self.drag_model_datum(&orig, start, cx),
             Drag::MoveAnnotation { start, orig, .. } => {
                 self.infer_lines.clear();
-                if !e.modifiers.shift {
+                if !e.modifiers.shift && !free_finish(&orig) {
                     // Inference on the dragged annotation's own position; a dimension's on its text's middle, which
                     // is what lines up with the others (live drw-drag-feel-1122 T), taken where it was grabbed.
                     if self.drag_grab.is_none() {
@@ -1880,6 +1896,14 @@ impl DrawingEditor {
                 let snap = if e.modifiers.shift { None } else { self.centermark_edge_snap(&orig, k).map(|s| s.1) };
                 let a = self.dragged_centermark(&orig, k, e.modifiers.shift);
                 self.drag = Drag::CentermarkArm { orig, k, snap };
+                let mut dr = self.drawing.clone();
+                if let Some(x) = dr.sheets.get_mut(self.sheet).and_then(|s| s.annotations.iter_mut().find(|x| x.id == a.id)) {
+                    x.kind = a.kind;
+                }
+                self.set_preview(Some(dr), cx);
+            }
+            Drag::SymbolTip { orig } => {
+                let a = self.pk().slid_symbol(&orig);
                 let mut dr = self.drawing.clone();
                 if let Some(x) = dr.sheets.get_mut(self.sheet).and_then(|s| s.annotations.iter_mut().find(|x| x.id == a.id)) {
                     x.kind = a.kind;
@@ -2254,12 +2278,13 @@ impl DrawingEditor {
                     }
                 }
             }
-            Drag::Jog { .. } | Drag::Reattach { .. } | Drag::CentermarkArm { .. } | Drag::AutoCentermarkArm { .. } | Drag::CenterlineEnd { .. } => {
+            Drag::Jog { .. } | Drag::Reattach { .. } | Drag::SymbolTip { .. } | Drag::CentermarkArm { .. } | Drag::AutoCentermarkArm { .. } | Drag::CenterlineEnd { .. } => {
                 if let Some(p) = self.preview.take() {
                     let name = match drag {
                         Drag::Jog { .. } => "Move jog",
                         Drag::Reattach { ref orig, .. } if matches!(orig.kind, AnnotationKind::Centerline { .. }) => "Re-attach centerline",
                         Drag::Reattach { .. } => "Re-attach dimension",
+                        Drag::SymbolTip { .. } => "Move by grip",
                         Drag::CenterlineEnd { .. } => "Resize centerline",
                         _ => "Resize centermark",
                     };
@@ -2549,6 +2574,12 @@ impl DrawingEditor {
         if handles && let Some(d) = self.note_grip_drag(start).or_else(|| self.leader_line_drag(start)) {
             return d;
         }
+        // A weld's or an attached finish symbol's tip slides along its edge, which is what the press takes (live
+        // hm1227-drw-symdrag2, -symdrag3).
+        if handles && let Some((orig, view, edge)) = self.pk().symbol_tip_at(start) {
+            self.selection = vec![Sel::Edge(view, edge)];
+            return Drag::SymbolTip { orig };
+        }
         if let Some(d) = self.extra_start_drag(pick, start) {
             return d;
         }
@@ -2593,13 +2624,18 @@ impl DrawingEditor {
         {
             return Drag::Held { select: None, add: false };
         }
+        if let Sel::Annotation(id) = sel
+            && self.current_sheet().annotations.iter().any(|a| a.id == id && stays_on_its_edge(a))
+        {
+            return Drag::Held { select: Some(sel), add: false };
+        }
         if fresh {
             self.selection = vec![sel];
         }
         let sheet = &self.drawing.sheets[self.sheet];
         match sel {
             Sel::Annotation(aid) => match self.built.as_ref().and_then(|b| b.resolved.annotations.iter().find(|a| a.id == aid).cloned()) {
-                Some(a) if !matches!(a.kind, AnnotationKind::Centermark { .. } | AnnotationKind::Centerline { .. }) => Drag::MoveAnnotation { start, fresh: fresh && plain_after_a_drag(&a), orig: a },
+                Some(a) if !matches!(a.kind, AnnotationKind::Centermark { .. } | AnnotationKind::Centerline { .. }) => Drag::MoveAnnotation { start, fresh: free_finish(&a) || fresh && plain_after_a_drag(&a), orig: a },
                 _ => Drag::None,
             },
             // Drag a sketch entity (its points move, the sketch solves); on a

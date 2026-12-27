@@ -395,19 +395,8 @@ impl SheetPick<'_> {
         if let Some((view, me)) = self.hovered_edge()
             && let views::EdgeGeom::Circle { center, radius, .. } = me.geom
         {
-            let pl = self.placement(view)?;
-            let v = pl.to_view(at);
-            let r = sub(v, center);
-            let n = if len(r) > 1e-12 { norm(r) } else { [0.0, 1.0] };
-            let foot = [center[0] + n[0] * radius, center[1] + n[1] * radius];
-            let dir = [-n[1], n[0]];
-            // The symbol's side as drawn (upper / right of the edge): flipped
-            // when that is inside the circle.
-            let mut side = [-dir[1], dir[0]];
-            if side[1] < -1e-9 || (side[1].abs() <= 1e-9 && side[0] < 0.0) {
-                side = [-side[0], -side[1]];
-            }
-            return Some((view, foot, dir, dot(side, n) < 0.0));
+            let (foot, dir, inside) = foot_on_circle(center, radius, self.placement(view)?.to_view(at));
+            return Some((view, foot, dir, inside));
         }
         let Some(Pick::Line { a, b }) = self.line_pick() else { return None };
         let pl = self.placement(a.view)?;
@@ -507,6 +496,19 @@ impl SheetPick<'_> {
             None => (None, c),
         }
     }
+}
+
+/// The point of a circle nearest to `v`, the tangent there, and whether a symbol's side as drawn (upper / right of the
+/// edge) is inside the circle.
+pub(super) fn foot_on_circle(center: [f64; 2], radius: f64, v: [f64; 2]) -> ([f64; 2], [f64; 2], bool) {
+    let r = sub(v, center);
+    let n = if len(r) > 1e-12 { norm(r) } else { [0.0, 1.0] };
+    let dir = [-n[1], n[0]];
+    let mut side = [-dir[1], dir[0]];
+    if side[1] < -1e-9 || (side[1].abs() <= 1e-9 && side[0] < 0.0) {
+        side = [-side[0], -side[1]];
+    }
+    ([center[0] + n[0] * radius, center[1] + n[1] * radius], dir, dot(side, n) < 0.0)
 }
 
 /// Where on a dimension's lines a click is: the attachment, the point and

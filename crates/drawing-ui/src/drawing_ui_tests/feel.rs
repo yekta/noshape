@@ -2757,6 +2757,91 @@ fn the_surface_finish_symbol_follows_the_pointer_before_and_after_a_click(cx: &m
     assert_eq!(shown(cx, free).map(|s| s.0), Some(free), "the next symbol at the pointer");
 }
 
+/// Live hm1227-drw-symdrag2, -symdrag3: a finish symbol on an edge and a weld stay when dragged by their lines (the drag
+/// is a click), their tips slide along the edge with the edge selected, and a finish symbol on the bare sheet follows the
+/// pointer and isn't left selected.
+#[gpui::test]
+fn a_symbol_on_an_edge_moves_by_its_tip_only_and_a_free_one_follows_the_pointer(cx: &mut TestAppContext) {
+    use noshape_model::drawing::{AnnotationKind, ViewKind, weld::WeldSpec};
+    use noshape_scene::drawing_tools::{PICKBOX_PX, surface_finish, weld};
+    let (window, editor) = drawing(cx, "feel-symbol-drag");
+    real_sheet(cx, window, &editor);
+    let (a, b, out) = horizontal_edge(cx, &editor);
+    let edge = |t: f64| [a[0] + (b[0] - a[0]) * t, a[1]];
+    let (view, on_edge, welded, free) = cx.update(|cx| {
+        editor.update(cx, |e, cx| {
+            let view = e.current_sheet().views.iter().find(|v| matches!(v.kind, ViewKind::Base { .. })).map(|v| v.id).unwrap();
+            let pl = e.placement(view).unwrap();
+            let id = e.current_sheet().next_annotation_id();
+            let mut stands = surface_finish(id, edge(0.25), "1.6".into(), Default::default());
+            if let AnnotationKind::SurfaceFinish { on, .. } = &mut stands.kind {
+                let (p, q) = (pl.to_view(a), pl.to_view(b));
+                *on = Some((view, pl.to_view(edge(0.25)), [q[0] - p[0], q[1] - p[1]], false));
+            }
+            let arrow = weld(id + 1, Some(view), pl.to_view(edge(0.6)), WeldSpec::default(), [edge(0.75)[0], a[1] + out * 20.0]);
+            let loose = surface_finish(id + 2, [edge(0.1)[0], a[1] + out * 30.0], "3.2".into(), Default::default());
+            e.edit_sheet("Symbols", cx, |s| s.annotations.extend([stands, arrow, loose]));
+            (view, id, id + 1, id + 2)
+        })
+    });
+    draw(cx, window);
+    let undos = |cx: &mut TestAppContext| cx.update(|cx| editor.read(cx).doc.read(cx).session.undo_len());
+    // The symbol's own place and its tip on the edge, on the sheet.
+    let place = |cx: &mut TestAppContext, id: u64| {
+        cx.update(|cx| {
+            let e = editor.read(cx);
+            let x = e.current_sheet().annotations.iter().find(|x| x.id == id).unwrap();
+            let pl = e.placement(view).unwrap();
+            match &x.kind {
+                AnnotationKind::SurfaceFinish { anchor, on, .. } => (*anchor, on.map(|o| pl.to_sheet(o.1))),
+                AnnotationKind::Weld { target, .. } => (x.position, Some(pl.to_sheet(*target))),
+                k => panic!("{k:?}"),
+            }
+        })
+    };
+    // A point of the symbol's drawing well away from its tip.
+    let body = |cx: &mut TestAppContext, id: u64, tip: [f64; 2]| {
+        cx.update(|cx| {
+            let e = editor.read(cx);
+            let tol = e.pk().tol_mm(PICKBOX_PX);
+            let far = |s: &[f64; 2]| (s[0] - tip[0]).hypot(s[1] - tip[1]) > 3.0 * tol;
+            let takes = |s: &[f64; 2]| e.select_target(e.built.as_ref().unwrap().hit(*s, tol), *s) == Some(Sel::Annotation(id));
+            (0..1600).map(|i| [tip[0] - 10.0 + (i % 40) as f64 * 0.5, tip[1] - 10.0 + (i / 40) as f64 * 0.5]).filter(far).find(takes).expect("the symbol's lines")
+        })
+    };
+    let near = |p: [f64; 2], q: [f64; 2]| (p[0] - q[0]).hypot(p[1] - q[1]) < 0.4;
+    let picked = |cx: &mut TestAppContext| cx.update(|cx| editor.read(cx).selection.clone());
+
+    for (id, from) in [(on_edge, edge(0.25)), (welded, [edge(0.75)[0], a[1] + out * 20.0])] {
+        for by in [[8.0, 0.0], [3.0, out * 9.0]] {
+            let (was, steps, at) = (place(cx, id), undos(cx), body(cx, id, from));
+            drag_sheet(cx, window, &editor, at, [at[0] + by[0], at[1] + by[1]], |_| {});
+            assert_eq!((place(cx, id), undos(cx)), (was, steps), "{id} dragged by its lines by {by:?}");
+            assert_eq!(picked(cx), [Sel::Annotation(id)], "{id}: the drag is a click");
+        }
+    }
+    for id in [on_edge, welded] {
+        let ((own, tip), steps) = (place(cx, id), undos(cx));
+        let tip = tip.unwrap();
+        drag_sheet(cx, window, &editor, tip, [tip[0] + 8.0, tip[1] + out * 4.0], |_| {});
+        let (own_now, now) = place(cx, id);
+        assert!(near(now.unwrap(), [tip[0] + 8.0, tip[1]]) && own_now == own, "{id}: its tip from {tip:?} to {now:?}, its place {own:?} to {own_now:?}");
+        assert_eq!(undos(cx), steps + 1, "{id}: one step");
+        assert!(matches!(picked(cx)[..], [Sel::Edge(v, _)] if v == view), "{id}: the edge stays selected, {:?}", picked(cx));
+    }
+    for selected in [false, true] {
+        let ((own, _), steps) = (place(cx, free), undos(cx));
+        let at = body(cx, free, own);
+        cx.update(|cx| editor.update(cx, |e, _| e.selection = if selected { vec![Sel::Annotation(free)] } else { Vec::new() }));
+        // Onto the edge the second time: it stays free.
+        let to = if selected { [at[0] + edge(0.4)[0] - own[0], at[1] + a[1] - own[1]] } else { [at[0] + 7.0, at[1] + out * 5.0] };
+        drag_sheet(cx, window, &editor, at, to, |_| {});
+        let (now, on) = place(cx, free);
+        assert!(near(now, [own[0] + to[0] - at[0], own[1] + to[1] - at[1]]) && on.is_none(), "free, selected {selected}: {own:?} to {now:?}, {on:?}");
+        assert_eq!((undos(cx), picked(cx)), (steps + 1, Vec::new()), "free, selected {selected}: one step, nothing selected");
+    }
+}
+
 /// Live drw-dims-1123 gdt.md (gtol-1119 had recorded no leader): a click on the lit edge anchors a leader there, the
 /// next click places the ⌖ frame with it at once, and the tool goes on.
 #[gpui::test]
