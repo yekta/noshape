@@ -213,3 +213,23 @@ fn a_hole_beside_a_coarse_rim_keeps_its_faces() {
     }
     set_rust_mesh(true);
 }
+
+/// A block on its edge on a plate: the edge lies loose inside the plate's top, which BRepMesh can leave out at some
+/// steps. The top is meshed as the other flat faces are, without the edge; its line comes from the block's sides.
+#[test]
+fn a_face_with_a_loose_edge_inside_keeps_its_triangles() {
+    let mm = 1e-3;
+    let plate = make_box_corners(DVec3::new(-20.0, -15.0, -4.0) * mm, DVec3::new(20.0, 15.0, 0.0) * mm).unwrap();
+    let block = make_box(&Plane::new(DVec3::new(0.0, -5.0, 0.0) * mm, DVec3::new(-1.0, 0.0, 1.0).normalize(), DVec3::new(1.0, 0.0, 1.0).normalize()), 6.0 * mm, 10.0 * mm, 6.0 * mm).unwrap();
+    let s = boolean(BooleanOp::Fuse, &[plate], &[block], &BooleanOptions::default()).unwrap().shape;
+    let faces = s.faces();
+    let top = faces.iter().position(|f| f.count(ShapeType::Edge) == 5).expect("the edge is inside the plate's top");
+    for q in [6.0, 3.0, 1.0] {
+        let m = tessellate(&s, 1e-4 * q, TAU / 36.0 * q, true).unwrap();
+        assert_eq!(m.rust_faces, faces.len(), "at {q}");
+        let r = m.faces[top];
+        let a: f64 = m.indices[r.first_index as usize..(r.first_index + r.index_count) as usize].chunks(3).map(|t| area(m.positions[t[0] as usize], m.positions[t[1] as usize], m.positions[t[2] as usize])).sum();
+        assert!((a - 1.2e-3).abs() < 1e-8, "the top's {a} m2 at {q}");
+        assert!(m.edges.iter().all(|e| e.point_count > 1), "an edge without its line at {q}");
+    }
+}
