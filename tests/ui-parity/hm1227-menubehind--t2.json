@@ -1,0 +1,226 @@
+{
+ "name": "hm1227-menubehind--t2",
+ "about": "psui 12-26 12:35: the feature row menu open, the pointer rests on what is behind it; then from an open submenu onto a separator line",
+ "source": "live2 (lead 12-23 14:4x): natural sketch sessions, synthetic",
+ "area": "menu",
+ "start": "block-fillet",
+ "steps": [
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c433/js/toolcarets.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "feature": "Fillet 1"
+   },
+   "ms": 800
+  },
+  {
+   "do": "shot",
+   "name": "plain-row"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c433/js/lit.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "part": "Part 1"
+   },
+   "ms": 800
+  },
+  {
+   "do": "shot",
+   "name": "plain-part"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c433/js/lit.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "tool": "Extrude"
+   },
+   "ms": 800
+  },
+  {
+   "do": "shot",
+   "name": "plain-tool"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c433/js/lit.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1500,
+     820
+    ]
+   },
+   "ms": 500
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "feature": "Extrude 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "open"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c433/js/lit.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "feature": "Fillet 1"
+   },
+   "ms": 800
+  },
+  {
+   "do": "shot",
+   "name": "behind-row"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c433/js/lit.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "part": "Part 1"
+   },
+   "ms": 800
+  },
+  {
+   "do": "shot",
+   "name": "behind-part"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c433/js/lit.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "tool": "Extrude"
+   },
+   "ms": 800
+  },
+  {
+   "do": "shot",
+   "name": "behind-tool"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c433/js/lit.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     300,
+     978
+    ]
+   },
+   "ms": 800
+  },
+  {
+   "do": "shot",
+   "name": "behind-tabs"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c433/js/lit.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "menu": "Dynamic suppression"
+   },
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "sub"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c433/js/lit.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     170,
+     483
+    ]
+   },
+   "ms": 800
+  },
+  {
+   "do": "shot",
+   "name": "sep"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c433/js/lit.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     170,
+     506
+    ]
+   },
+   "ms": 800
+  },
+  {
+   "do": "shot",
+   "name": "sep2"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c433/js/lit.js"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 350,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 350,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "end"
+  }
+ ]
+}

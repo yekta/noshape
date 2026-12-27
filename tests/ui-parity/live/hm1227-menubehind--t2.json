@@ -1,0 +1,7109 @@
+{
+ "scenario": "hm1227-menubehind--t2",
+ "recorded": "2026-12-27T04:00:53.866Z",
+ "app": {
+  "name": "live",
+  "version": "web runtime 4c2d0459d25659e861f8",
+  "platform": "linux (Chrome over CDP, software GL)",
+  "viewport": [
+   1919,
+   992
+  ],
+  "recorder": "2026-11-14.2 d795b07b + live2 2026-12-16.1"
+ },
+ "live": {
+  "document": "060c0461ca301a2c112f155e",
+  "workspace": "645c5cab46018552175b9aa6",
+  "element": "b1266ade087bd45b9fbdb916",
+  "start": "block-fillet",
+  "startElement": "667063edb7d9b66de52d33a0",
+  "runner": "live2 .nstate-uip-4.json"
+ },
+ "start": {
+  "focus": {
+   "kind": "none"
+  },
+  "dialog": null,
+  "dialogs": [],
+  "panels": null,
+  "list": null,
+  "selection": {
+   "count": 0,
+   "items": []
+  },
+  "features": {
+   "rows": [
+    {
+     "name": "Sketch 1",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": true,
+     "cls": "ns-list-item-hidden"
+    },
+    {
+     "name": "Extrude 1",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": false,
+     "cls": ""
+    },
+    {
+     "name": "Fillet 1",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": false,
+     "cls": ""
+    }
+   ],
+   "rollbackAfter": "Fillet 1"
+  },
+  "parts": [
+   "Part 1"
+  ],
+  "partsHeading": "Parts (1)",
+  "undo": {
+   "undo": false,
+   "redo": false
+  },
+  "message": null,
+  "tooltip": null,
+  "sketch": null,
+  "drawing": null,
+  "camera": {
+   "direction": [
+    -0.433013,
+    0.75,
+    -0.5
+   ],
+   "up": [
+    -0.25,
+    0.433013,
+    0.866025
+   ],
+   "target_mm": [
+    0,
+    0,
+    0
+   ],
+   "eye_mm": [
+    67.5,
+    -116.913,
+    77.942
+   ],
+   "width_mm": 460.686,
+   "height_mm": 243.974,
+   "mmPerPixel": 0.275365,
+   "orthographic": true
+  },
+  "measure": null
+ },
+ "steps": [
+  {
+   "step": 1,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c433/js/toolcarets.js"
+   },
+   "ok": true,
+   "ti": 41525,
+   "js": {
+    "q": [
+     [
+      [
+       371,
+       42,
+       18,
+       32
+      ],
+      "DIV",
+      "dropdown-arrow tool is-button",
+      ""
+     ],
+     [
+      [
+       427,
+       42,
+       18,
+       32
+      ],
+      "DIV",
+      "dropdown-arrow tool is-button",
+      ""
+     ],
+     [
+      [
+       513,
+       42,
+       18,
+       32
+      ],
+      "DIV",
+      "dropdown-arrow tool is-button",
+      ""
+     ],
+     [
+      [
+       705,
+       42,
+       18,
+       32
+      ],
+      "DIV",
+      "dropdown-arrow tool is-button",
+      ""
+     ],
+     [
+      [
+       863,
+       42,
+       18,
+       32
+      ],
+      "DIV",
+      "dropdown-arrow tool is-button",
+      ""
+     ],
+     [
+      [
+       1127,
+       42,
+       18,
+       32
+      ],
+      "DIV",
+      "dropdown-arrow tool is-button",
+      ""
+     ],
+     [
+      [
+       1179,
+       42,
+       18,
+       32
+      ],
+      "DIV",
+      "dropdown-arrow tool is-button",
+      ""
+     ],
+     [
+      [
+       1299,
+       42,
+       18,
+       32
+      ],
+      "DIV",
+      "dropdown-arrow tool is-button",
+      ""
+     ],
+     [
+      [
+       1526,
+       41,
+       34,
+       34
+      ],
+      "DIV",
+      "dropdown",
+      ""
+     ],
+     [
+      [
+       1597,
+       42,
+       18,
+       32
+      ],
+      "DIV",
+      "dropdown-arrow tool is-button",
+      ""
+     ],
+     [
+      [
+       1620,
+       41,
+       34,
+       34
+      ],
+      "DIV",
+      "dropdown",
+      ""
+     ],
+     [
+      [
+       1685,
+       53,
+       18,
+       10
+      ],
+      "SPAN",
+      "dropdown-arrow",
+      "Custom features in this workspace"
+     ]
+    ]
+   },
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Fillet 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Fillet 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 43576,
+   "te": 43576,
+   "shot": "hm1227-menubehind--t2-s01.png"
+  },
+  {
+   "step": 2,
+   "do": {
+    "do": "hover",
+    "on": {
+     "feature": "Fillet 1"
+    },
+    "ms": 800
+   },
+   "ok": true,
+   "ti": 44002,
+   "tmove": 44404,
+   "moves": 1,
+   "mt": [
+    44404,
+    44414,
+    44428,
+    44445,
+    44464,
+    44484,
+    44496,
+    44532,
+    44554,
+    44618,
+    44703,
+    44781,
+    44856,
+    44925,
+    44957,
+    45023,
+    45074,
+    45172,
+    45214,
+    45339,
+    45351,
+    45369,
+    45383,
+    45406,
+    45421,
+    45441,
+    45453,
+    45475,
+    45503,
+    45522,
+    45533,
+    45549,
+    45567,
+    45589,
+    45606,
+    45622,
+    45640,
+    45652,
+    45674,
+    45689,
+    45707,
+    45718,
+    45731,
+    45749,
+    45767,
+    45786,
+    45803,
+    45818,
+    45837,
+    45852,
+    45865,
+    45893,
+    45906,
+    45917,
+    45932,
+    45952,
+    45973,
+    45988,
+    46014,
+    46030,
+    46065,
+    46081,
+    46093,
+    46104,
+    46114,
+    46140,
+    46156,
+    46167,
+    46185,
+    46197,
+    46217,
+    46236,
+    46246,
+    46267,
+    46280,
+    46301,
+    46315,
+    46330,
+    46347,
+    46364,
+    46401,
+    46429,
+    46471,
+    46544,
+    46938,
+    47035,
+    47090,
+    47145,
+    47209,
+    47260,
+    47323,
+    47372,
+    47516,
+    47548,
+    47601,
+    47639,
+    47696,
+    47714,
+    47775
+   ],
+   "at": [
+    70,
+    339
+   ],
+   "atExact": [
+    70,
+    339
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Fillet 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Fillet 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": "Fillet 1",
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 50402,
+   "te": 50402,
+   "shot": "hm1227-menubehind--t2-s02.png"
+  },
+  {
+   "step": 3,
+   "do": {
+    "do": "shot",
+    "name": "plain-row"
+   },
+   "ok": true,
+   "ti": 50776,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1227-menubehind--t2-plain-row.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Fillet 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Fillet 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 53135,
+   "te": 53135
+  },
+  {
+   "step": 4,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c433/js/lit.js"
+   },
+   "ok": true,
+   "ti": 53135,
+   "js": {
+    "menus": [],
+    "focus": [
+     "BODY",
+     "os-hover-enabled",
+     "noshape ui parity lane4-1115"
+    ],
+    "under": [
+     [
+      "SPAN",
+      "os-list-item-name",
+      "rgba(0, 0, 0, 0)"
+     ],
+     [
+      "DIV",
+      "os-list-item-label",
+      "rgba(0, 0, 0, 0)"
+     ],
+     [
+      "DIV",
+      "os-list-item-inner",
+      "rgba(0, 0, 0, 0)"
+     ],
+     [
+      "DIV",
+      "os-list-item ns-user-feature",
+      "rgba(0, 0, 0, 0)"
+     ],
+     [
+      "DIV",
+      "",
+      "rgba(0, 0, 0, 0)"
+     ]
+    ],
+    "cursor": "auto",
+    "tip": [
+     "Fillet 1"
+    ]
+   },
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Fillet 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Fillet 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 55054,
+   "te": 55054,
+   "shot": "hm1227-menubehind--t2-s04.png"
+  },
+  {
+   "step": 5,
+   "do": {
+    "do": "hover",
+    "on": {
+     "part": "Part 1"
+    },
+    "ms": 800
+   },
+   "ok": true,
+   "ti": 55311,
+   "tmove": 55675,
+   "moves": 1,
+   "mt": [
+    55675,
+    55694,
+    55714,
+    55729,
+    55791,
+    55815,
+    55837,
+    55857,
+    55898,
+    55994,
+    56009,
+    56020,
+    56037,
+    56048,
+    56063,
+    56079,
+    56096,
+    56112,
+    56130,
+    56146,
+    56163,
+    56180,
+    56196,
+    56212,
+    56229,
+    56246,
+    56262,
+    56279,
+    56296,
+    56312,
+    56329,
+    56346,
+    56374,
+    56399,
+    56415,
+    56447
+   ],
+   "at": [
+    112,
+    690
+   ],
+   "atExact": [
+    112,
+    690
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Fillet 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Fillet 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": "Part 1",
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 58920,
+   "te": 58920,
+   "shot": "hm1227-menubehind--t2-s05.png"
+  },
+  {
+   "step": 6,
+   "do": {
+    "do": "shot",
+    "name": "plain-part"
+   },
+   "ok": true,
+   "ti": 59172,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1227-menubehind--t2-plain-part.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Fillet 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Fillet 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 61277,
+   "te": 61277
+  },
+  {
+   "step": 7,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c433/js/lit.js"
+   },
+   "ok": true,
+   "ti": 61278,
+   "js": {
+    "menus": [],
+    "focus": [
+     "BODY",
+     "os-hover-enabled",
+     "noshape ui parity lane4-1115"
+    ],
+    "under": [
+     [
+      "SPAN",
+      "os-part-list-name os-list-item-name",
+      "rgba(0, 0, 0, 0)"
+     ],
+     [
+      "DIV",
+      "os-col ellipseOverflowText",
+      "rgba(0, 0, 0, 0)"
+     ],
+     [
+      "DIV",
+      "os-list-item-label",
+      "rgba(0, 0, 0, 0)"
+     ],
+     [
+      "DIV",
+      "os-list-item-inner",
+      "rgba(0, 0, 0, 0)"
+     ],
+     [
+      "DIV",
+      "os-list-item",
+      "rgba(0, 0, 0, 0)"
+     ]
+    ],
+    "cursor": "auto",
+    "tip": [
+     "Part 1"
+    ]
+   },
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Fillet 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Fillet 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 63145,
+   "te": 63145,
+   "shot": "hm1227-menubehind--t2-s07.png"
+  },
+  {
+   "step": 8,
+   "do": {
+    "do": "hover",
+    "on": {
+     "tool": "Extrude"
+    },
+    "ms": 800
+   },
+   "ok": true,
+   "ti": 63413,
+   "tmove": 63454,
+   "moves": 1,
+   "mt": [
+    63454,
+    63478,
+    63508,
+    63541,
+    63607,
+    63646,
+    63666,
+    63685,
+    63700,
+    63715,
+    63729,
+    63745,
+    63762,
+    63778,
+    63796,
+    63811,
+    63828,
+    63845,
+    63862,
+    63879,
+    63896,
+    63912,
+    63928,
+    63946,
+    63962,
+    63979,
+    63996,
+    64013,
+    64029,
+    64045,
+    64063,
+    64078,
+    64097,
+    64126,
+    64149,
+    64174,
+    64204,
+    64231,
+    64253,
+    64278,
+    64304,
+    64339,
+    64360,
+    64416,
+    64458,
+    64486,
+    64514,
+    64538,
+    64562,
+    64592,
+    64628,
+    64665,
+    64704,
+    64726,
+    64760,
+    64781,
+    64811,
+    64934,
+    64971,
+    65044,
+    65073,
+    65091,
+    65113,
+    65140,
+    65175
+   ],
+   "at": [
+    219,
+    57
+   ],
+   "atExact": [
+    218.515625,
+    57
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Fillet 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Fillet 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": "Extrude (shift+e) Create, add to, subtract from, or intersect parts (by extruding sketch regions or planar faces), surfaces (by extruding lines or curves), or thin parts (by extruding sketch regions, planar faces, lines, or curves).",
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 68649,
+   "te": 68649,
+   "shot": "hm1227-menubehind--t2-s08.png"
+  },
+  {
+   "step": 9,
+   "do": {
+    "do": "shot",
+    "name": "plain-tool"
+   },
+   "ok": true,
+   "ti": 68917,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1227-menubehind--t2-plain-tool.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Fillet 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Fillet 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 71014,
+   "te": 71014
+  },
+  {
+   "step": 10,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c433/js/lit.js"
+   },
+   "ok": true,
+   "ti": 71015,
+   "js": {
+    "menus": [],
+    "focus": [
+     "BODY",
+     "os-hover-enabled",
+     "noshape ui parity lane4-1115"
+    ],
+    "under": [
+     [
+      "use",
+      "",
+      "rgba(0, 0, 0, 0)"
+     ],
+     [
+      "svg",
+      "os-svg-icon",
+      "rgba(0, 0, 0, 0)"
+     ],
+     [
+      "DIV",
+      "tool-icon",
+      "rgba(0, 0, 0, 0)"
+     ],
+     [
+      "DIV",
+      "tool is-activatable is-button",
+      "rgb(234, 234, 234)"
+     ],
+     [
+      "DIV",
+      "os-row os-grow",
+      "rgba(0, 0, 0, 0)"
+     ]
+    ],
+    "cursor": "pointer",
+    "tip": [
+     "Extrude (shift+e)"
+    ]
+   },
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Fillet 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Fillet 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 72843,
+   "te": 72843,
+   "shot": "hm1227-menubehind--t2-s10.png"
+  },
+  {
+   "step": 11,
+   "do": {
+    "do": "hover",
+    "on": {
+     "px": [
+      1500,
+      820
+     ]
+    },
+    "ms": 500
+   },
+   "ok": true,
+   "ti": 73073,
+   "tmove": 73109,
+   "moves": 1,
+   "mt": [
+    73109,
+    73127,
+    73156,
+    73176,
+    73209,
+    73233,
+    73245,
+    73262,
+    73278,
+    73295,
+    73312,
+    73328,
+    73345,
+    73363,
+    73379,
+    73395,
+    73413,
+    73429,
+    73447,
+    73462,
+    73479,
+    73495,
+    73512,
+    73529,
+    73546,
+    73563,
+    73581,
+    73596,
+    73613,
+    73630,
+    73645,
+    73662,
+    73680,
+    73695,
+    73711,
+    73728,
+    73745,
+    73763,
+    73778,
+    73796,
+    73812,
+    73828,
+    73846,
+    73861,
+    73879,
+    73895,
+    73913,
+    73929,
+    73946,
+    73963,
+    73979,
+    73995,
+    74012,
+    74032,
+    74048,
+    74064,
+    74082,
+    74100,
+    74112,
+    74129,
+    74151,
+    74165,
+    74181,
+    74195,
+    74221,
+    74235,
+    74250,
+    74272,
+    74282,
+    74300,
+    74312,
+    74335,
+    74346,
+    74361,
+    74379,
+    74399,
+    74412,
+    74434,
+    74446,
+    74463,
+    74481,
+    74497,
+    74512,
+    74532,
+    74551,
+    74568,
+    74579,
+    74596,
+    74619,
+    74630,
+    74648,
+    74667,
+    74682,
+    74701,
+    74714,
+    74729,
+    74751,
+    74775,
+    74792,
+    74812,
+    74830,
+    74840,
+    74853,
+    74863,
+    74881,
+    74899,
+    74914,
+    74932,
+    74945,
+    74961,
+    74978,
+    74995,
+    75012,
+    75029,
+    75045,
+    75062,
+    75078,
+    75096,
+    75112,
+    75129,
+    75145,
+    75162,
+    75179,
+    75194,
+    75211,
+    75230,
+    75262,
+    75277,
+    75288,
+    75302,
+    75312,
+    75328,
+    75345,
+    75361,
+    75378,
+    75394,
+    75411,
+    75428,
+    75445,
+    75463,
+    75483,
+    75497,
+    75519,
+    75529,
+    75546,
+    75561,
+    75578,
+    75594,
+    75611,
+    75629
+   ],
+   "at": [
+    1500,
+    820
+   ],
+   "atExact": [
+    1500,
+    820
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Fillet 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Fillet 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 77788,
+   "te": 77788,
+   "shot": "hm1227-menubehind--t2-s11.png"
+  },
+  {
+   "step": 12,
+   "do": {
+    "do": "rclick",
+    "on": {
+     "feature": "Extrude 1"
+    }
+   },
+   "ok": true,
+   "ti": 78011,
+   "tmove": 78361,
+   "moves": 2,
+   "mt": [
+    78361,
+    78377,
+    78387,
+    78395,
+    78412,
+    78429,
+    78446,
+    78463,
+    78479,
+    78495,
+    78511,
+    78528,
+    78545,
+    78561,
+    78578,
+    78594,
+    78611,
+    78628,
+    78645,
+    78661,
+    78678,
+    78694,
+    78712,
+    78728,
+    78746,
+    78762,
+    78778,
+    78796,
+    78812,
+    78828,
+    78845,
+    78861,
+    78879,
+    78894,
+    78912,
+    78928,
+    78944,
+    78964,
+    78979,
+    78995,
+    79011,
+    79030,
+    79045,
+    79061,
+    79078,
+    79094,
+    79111,
+    79129,
+    79144,
+    79161,
+    79178,
+    79199,
+    79213,
+    79227,
+    79245,
+    79261,
+    79278,
+    79295,
+    79311,
+    79328,
+    79344,
+    79361,
+    79378,
+    79394,
+    79412,
+    79428,
+    79444,
+    79461,
+    79478,
+    79495,
+    79511,
+    79528,
+    79544,
+    79561,
+    79578,
+    79595,
+    79615,
+    79628,
+    79646,
+    79661,
+    79678,
+    79694,
+    79711,
+    79731,
+    79744,
+    79761,
+    79778,
+    79795,
+    79812,
+    79827,
+    79847,
+    79862,
+    79877,
+    79895,
+    79912,
+    79931,
+    79945,
+    79964,
+    79977,
+    79994,
+    80011,
+    80029,
+    80044,
+    80061,
+    80077,
+    80095,
+    80111,
+    80128,
+    80144,
+    80162,
+    80178,
+    80198,
+    80211,
+    80228,
+    80252,
+    80261,
+    80278,
+    80296,
+    80312,
+    80328,
+    80345,
+    80361,
+    80378,
+    80395,
+    80412,
+    80428,
+    80447,
+    80473,
+    80482,
+    80495,
+    80511,
+    80528,
+    80547,
+    80569,
+    80587,
+    80596,
+    80627,
+    80641,
+    80672,
+    80695,
+    80711,
+    80736,
+    80762,
+    80777,
+    80797,
+    80812,
+    80827,
+    80844,
+    80868,
+    80929,
+    80959,
+    80982,
+    81252
+   ],
+   "tdown": 81252,
+   "at": [
+    70,
+    313
+   ],
+   "atExact": [
+    70,
+    313
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": {
+     "kind": "context-menu",
+     "rows": [
+      "Rename",
+      "Edit\u2026",
+      "Edit Sketch 1\u2026",
+      "Show dimensions",
+      "Add selection to folder\u2026",
+      "Suppress",
+      "Dynamic suppression",
+      "Add comment",
+      "Zoom to selection",
+      "Show dependencies\u2026",
+      "Roll to here",
+      "Add appearance to feature\u2026",
+      "Delete"
+     ],
+     "highlighted": null,
+     "disabled": []
+    },
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "fake-hover context-menu-active"
+      },
+      {
+       "name": "Fillet 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Fillet 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 83269,
+   "te": 83269,
+   "shot": "hm1227-menubehind--t2-s12.png"
+  },
+  {
+   "step": 13,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 900,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 83541,
+   "state": null,
+   "quick": true,
+   "t": 84446,
+   "te": 84446
+  },
+  {
+   "step": 14,
+   "do": {
+    "do": "shot",
+    "name": "open"
+   },
+   "ok": true,
+   "ti": 84447,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1227-menubehind--t2-open.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": {
+     "kind": "context-menu",
+     "rows": [
+      "Rename",
+      "Edit\u2026",
+      "Edit Sketch 1\u2026",
+      "Show dimensions",
+      "Add selection to folder\u2026",
+      "Suppress",
+      "Dynamic suppression",
+      "Add comment",
+      "Zoom to selection",
+      "Show dependencies\u2026",
+      "Roll to here",
+      "Add appearance to feature\u2026",
+      "Delete"
+     ],
+     "highlighted": null,
+     "disabled": []
+    },
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "fake-hover context-menu-active"
+      },
+      {
+       "name": "Fillet 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Fillet 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 86485,
+   "te": 86485
+  },
+  {
+   "step": 15,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c433/js/lit.js"
+   },
+   "ok": true,
+   "ti": 86485,
+   "js": {
+    "menus": [
+     {
+      "cls": "context-menu-list contextmenu-list list-has-icons context-menu-root",
+      "at": [
+       80,
+       325,
+       195,
+       297
+      ],
+      "n": 22,
+      "rows": [
+       [
+        "Rename",
+        326,
+        "",
+        "context-menu-item",
+        ""
+       ],
+       [
+        "",
+        348,
+        "",
+        "context-menu-item context-menu-separator not-selectable",
+        ""
+       ],
+       [
+        "Edit\u2026",
+        349,
+        "",
+        "context-menu-item context-menu-edit-feature",
+        ""
+       ],
+       [
+        "Edit Sketch 1\u2026",
+        371,
+        "",
+        "context-menu-item contextmenu-ellipsis-li",
+        ""
+       ],
+       [
+        "Show dimensions",
+        393,
+        "",
+        "context-menu-item",
+        ""
+       ],
+       [
+        "",
+        415,
+        "",
+        "context-menu-item context-menu-separator not-selectable",
+        ""
+       ],
+       [
+        "Add selection to folder\u2026",
+        416,
+        "",
+        "context-menu-item",
+        ""
+       ],
+       [
+        "",
+        438,
+        "",
+        "context-menu-item context-menu-separator not-selectable",
+        ""
+       ],
+       [
+        "Suppress",
+        439,
+        "",
+        "context-menu-item",
+        ""
+       ],
+       [
+        "Dynamic suppression",
+        461,
+        "",
+        "context-menu-item context-menu-submenu",
+        ""
+       ],
+       [
+        "",
+        483,
+        "",
+        "context-menu-item context-menu-separator not-selectable",
+        ""
+       ],
+       [
+        "Add comment",
+        484,
+        "",
+        "context-menu-item",
+        "#svg-icon-add-comment"
+       ],
+       [
+        "",
+        506,
+        "",
+        "context-menu-item context-menu-separator not-selectable",
+        ""
+       ],
+       [
+        "Zoom to selection",
+        507,
+        "",
+        "context-menu-item",
+        ""
+       ],
+       [
+        "",
+        529,
+        "",
+        "context-menu-item context-menu-separator not-selectable",
+        ""
+       ],
+       [
+        "Show dependencies\u2026",
+        530,
+        "",
+        "context-menu-item",
+        ""
+       ],
+       [
+        "",
+        552,
+        "",
+        "context-menu-item context-menu-separator not-selectable",
+        ""
+       ],
+       [
+        "Roll to here",
+        553,
+        "",
+        "context-menu-item",
+        ""
+       ],
+       [
+        "",
+        575,
+        "",
+        "context-menu-item context-menu-separator not-selectable",
+        ""
+       ],
+       [
+        "Add appearance to feature\u2026",
+        576,
+        "",
+        "context-menu-item undefined contextmenu-ellipsis-li",
+        "#svg-icon-add-appearance-button"
+       ],
+       [
+        "",
+        598,
+        "",
+        "context-menu-item context-menu-separator not-selectable",
+        ""
+       ],
+       [
+        "Delete",
+        599,
+        "",
+        "context-menu-item",
+        "#svg-icon-clear-field-button"
+       ]
+      ]
+     }
+    ],
+    "focus": [
+     "BODY",
+     "os-hover-enabled",
+     "noshape ui parity lane4-1115"
+    ],
+    "under": [
+     [
+      "DIV",
+      "",
+      "rgb(0, 0, 0)"
+     ],
+     [
+      "BODY",
+      "os-hover-enabled",
+      "rgb(255, 255, 255)"
+     ],
+     [
+      "HTML",
+      "wf-flama-n4-active wf-active",
+      "rgba(0, 0, 0, 0)"
+     ]
+    ],
+    "cursor": "default",
+    "tip": []
+   },
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": {
+     "kind": "context-menu",
+     "rows": [
+      "Rename",
+      "Edit\u2026",
+      "Edit Sketch 1\u2026",
+      "Show dimensions",
+      "Add selection to folder\u2026",
+      "Suppress",
+      "Dynamic suppression",
+      "Add comment",
+      "Zoom to selection",
+      "Show dependencies\u2026",
+      "Roll to here",
+      "Add appearance to feature\u2026",
+      "Delete"
+     ],
+     "highlighted": null,
+     "disabled": []
+    },
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "fake-hover context-menu-active"
+      },
+      {
+       "name": "Fillet 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Fillet 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 88338,
+   "te": 88338,
+   "shot": "hm1227-menubehind--t2-s15.png"
+  },
+  {
+   "step": 16,
+   "do": {
+    "do": "hover",
+    "on": {
+     "feature": "Fillet 1"
+    },
+    "ms": 800
+   },
+   "ok": true,
+   "ti": 88582,
+   "tmove": 88920,
+   "moves": 1,
+   "mt": [
+    88920,
+    88928,
+    88943
+   ],
+   "at": [
+    70,
+    339
+   ],
+   "atExact": [
+    70,
+    339
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": {
+     "kind": "context-menu",
+     "rows": [
+      "Rename",
+      "Edit\u2026",
+      "Edit Sketch 1\u2026",
+      "Show dimensions",
+      "Add selection to folder\u2026",
+      "Suppress",
+      "Dynamic suppression",
+      "Add comment",
+      "Zoom to selection",
+      "Show dependencies\u2026",
+      "Roll to here",
+      "Add appearance to feature\u2026",
+      "Delete"
+     ],
+     "highlighted": null,
+     "disabled": []
+    },
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "fake-hover context-menu-active"
+      },
+      {
+       "name": "Fillet 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Fillet 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 91370,
+   "te": 91370,
+   "shot": "hm1227-menubehind--t2-s16.png"
+  },
+  {
+   "step": 17,
+   "do": {
+    "do": "shot",
+    "name": "behind-row"
+   },
+   "ok": true,
+   "ti": 91653,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1227-menubehind--t2-behind-row.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": {
+     "kind": "context-menu",
+     "rows": [
+      "Rename",
+      "Edit\u2026",
+      "Edit Sketch 1\u2026",
+      "Show dimensions",
+      "Add selection to folder\u2026",
+      "Suppress",
+      "Dynamic suppression",
+      "Add comment",
+      "Zoom to selection",
+      "Show dependencies\u2026",
+      "Roll to here",
+      "Add appearance to feature\u2026",
+      "Delete"
+     ],
+     "highlighted": null,
+     "disabled": []
+    },
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "fake-hover context-menu-active"
+      },
+      {
+       "name": "Fillet 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Fillet 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 93757,
+   "te": 93757
+  },
+  {
+   "step": 18,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c433/js/lit.js"
+   },
+   "ok": true,
+   "ti": 93757,
+   "js": {
+    "menus": [
+     {
+      "cls": "context-menu-list contextmenu-list list-has-icons context-menu-root",
+      "at": [
+       80,
+       325,
+       195,
+       297
+      ],
+      "n": 22,
+      "rows": [
+       [
+        "Rename",
+        326,
+        "",
+        "context-menu-item",
+        ""
+       ],
+       [
+        "",
+        348,
+        "",
+        "context-menu-item context-menu-separator not-selectable",
+        ""
+       ],
+       [
+        "Edit\u2026",
+        349,
+        "",
+        "context-menu-item context-menu-edit-feature",
+        ""
+       ],
+       [
+        "Edit Sketch 1\u2026",
+        371,
+        "",
+        "context-menu-item contextmenu-ellipsis-li",
+        ""
+       ],
+       [
+        "Show dimensions",
+        393,
+        "",
+        "context-menu-item",
+        ""
+       ],
+       [
+        "",
+        415,
+        "",
+        "context-menu-item context-menu-separator not-selectable",
+        ""
+       ],
+       [
+        "Add selection to folder\u2026",
+        416,
+        "",
+        "context-menu-item",
+        ""
+       ],
+       [
+        "",
+        438,
+        "",
+        "context-menu-item context-menu-separator not-selectable",
+        ""
+       ],
+       [
+        "Suppress",
+        439,
+        "",
+        "context-menu-item",
+        ""
+       ],
+       [
+        "Dynamic suppression",
+        461,
+        "",
+        "context-menu-item context-menu-submenu",
+        ""
+       ],
+       [
+        "",
+        483,
+        "",
+        "context-menu-item context-menu-separator not-selectable",
+        ""
+       ],
+       [
+        "Add comment",
+        484,
+        "",
+        "context-menu-item",
+        "#svg-icon-add-comment"
+       ],
+       [
+        "",
+        506,
+        "",
+        "context-menu-item context-menu-separator not-selectable",
+        ""
+       ],
+       [
+        "Zoom to selection",
+        507,
+        "",
+        "context-menu-item",
+        ""
+       ],
+       [
+        "",
+        529,
+        "",
+        "context-menu-item context-menu-separator not-selectable",
+        ""
+       ],
+       [
+        "Show dependencies\u2026",
+        530,
+        "",
+        "context-menu-item",
+        ""
+       ],
+       [
+        "",
+        552,
+        "",
+        "context-menu-item context-menu-separator not-selectable",
+        ""
+       ],
+       [
+        "Roll to here",
+        553,
+        "",
+        "context-menu-item",
+        ""
+       ],
+       [
+        "",
+        575,
+        "",
+        "context-menu-item context-menu-separator not-selectable",
+        ""
+       ],
+       [
+        "Add appearance to feature\u2026",
+        576,
+        "",
+        "context-menu-item undefined contextmenu-ellipsis-li",
+        "#svg-icon-add-appearance-button"
+       ],
+       [
+        "",
+        598,
+        "",
+        "context-menu-item context-menu-separator not-selectable",
+        ""
+       ],
+       [
+        "Delete",
+        599,
+        "",
+        "context-menu-item",
+        "#svg-icon-clear-field-button"
+       ]
+      ]
+     }
+    ],
+    "focus": [
+     "BODY",
+     "os-hover-enabled",
+     "noshape ui parity lane4-1115"
+    ],
+    "under": [
+     [
+      "DIV",
+      "",
+      "rgb(0, 0, 0)"
+     ],
+     [
+      "BODY",
+      "os-hover-enabled",
+      "rgb(255, 255, 255)"
+     ],
+     [
+      "HTML",
+      "wf-flama-n4-active wf-active",
+      "rgba(0, 0, 0, 0)"
+     ]
+    ],
+    "cursor": "default",
+    "tip": []
+   },
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": {
+     "kind": "context-menu",
+     "rows": [
+      "Rename",
+      "Edit\u2026",
+      "Edit Sketch 1\u2026",
+      "Show dimensions",
+      "Add selection to folder\u2026",
+      "Suppress",
+      "Dynamic suppression",
+      "Add comment",
+      "Zoom to selection",
+      "Show dependencies\u2026",
+      "Roll to here",
+      "Add appearance to feature\u2026",
+      "Delete"
+     ],
+     "highlighted": null,
+     "disabled": []
+    },
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "fake-hover context-menu-active"
+      },
+      {
+       "name": "Fillet 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Fillet 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 95602,
+   "te": 95602,
+   "shot": "hm1227-menubehind--t2-s18.png"
+  },
+  {
+   "step": 19,
+   "do": {
+    "do": "hover",
+    "on": {
+     "part": "Part 1"
+    },
+    "ms": 800
+   },
+   "ok": true,
+   "ti": 95817,
+   "tmove": 96152,
+   "moves": 1,
+   "mt": [
+    96152,
+    96166,
+    96176,
+    96193,
+    96209,
+    96226,
+    96242,
+    96260,
+    96283,
+    96300,
+    96309,
+    96347,
+    96365,
+    96387,
+    96409,
+    96455,
+    96479,
+    96494,
+    96512,
+    96534,
+    96553,
+    96567,
+    96596,
+    96623,
+    96634,
+    96659,
+    96684,
+    96704,
+    96720,
+    96740,
+    96767,
+    96776,
+    96794,
+    96812,
+    96825,
+    96845
+   ],
+   "at": [
+    112,
+    690
+   ],
+   "atExact": [
+    112,
+    690
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": {
+     "kind": "context-menu",
+     "rows": [
+      "Rename",
+      "Edit\u2026",
+      "Edit Sketch 1\u2026",
+      "Show dimensions",
+      "Add selection to folder\u2026",
+      "Suppress",
+      "Dynamic suppression",
+      "Add comment",
+      "Zoom to selection",
+      "Show dependencies\u2026",
+      "Roll to here",
+      "Add appearance to feature\u2026",
+      "Delete"
+     ],
+     "highlighted": null,
+     "disabled": []
+    },
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "fake-hover context-menu-active"
+      },
+      {
+       "name": "Fillet 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Fillet 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 99262,
+   "te": 99262,
+   "shot": "hm1227-menubehind--t2-s19.png"
+  },
+  {
+   "step": 20,
+   "do": {
+    "do": "shot",
+    "name": "behind-part"
+   },
+   "ok": true,
+   "ti": 99504,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1227-menubehind--t2-behind-part.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": {
+     "kind": "context-menu",
+     "rows": [
+      "Rename",
+      "Edit\u2026",
+      "Edit Sketch 1\u2026",
+      "Show dimensions",
+      "Add selection to folder\u2026",
+      "Suppress",
+      "Dynamic suppression",
+      "Add comment",
+      "Zoom to selection",
+      "Show dependencies\u2026",
+      "Roll to here",
+      "Add appearance to feature\u2026",
+      "Delete"
+     ],
+     "highlighted": null,
+     "disabled": []
+    },
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "fake-hover context-menu-active"
+      },
+      {
+       "name": "Fillet 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Fillet 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 101580,
+   "te": 101580
+  },
+  {
+   "step": 21,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c433/js/lit.js"
+   },
+   "ok": true,
+   "ti": 101580,
+   "js": {
+    "menus": [
+     {
+      "cls": "context-menu-list contextmenu-list list-has-icons context-menu-root",
+      "at": [
+       80,
+       325,
+       195,
+       297
+      ],
+      "n": 22,
+      "rows": [
+       [
+        "Rename",
+        326,
+        "",
+        "context-menu-item",
+        ""
+       ],
+       [
+        "",
+        348,
+        "",
+        "context-menu-item context-menu-separator not-selectable",
+        ""
+       ],
+       [
+        "Edit\u2026",
+        349,
+        "",
+        "context-menu-item context-menu-edit-feature",
+        ""
+       ],
+       [
+        "Edit Sketch 1\u2026",
+        371,
+        "",
+        "context-menu-item contextmenu-ellipsis-li",
+        ""
+       ],
+       [
+        "Show dimensions",
+        393,
+        "",
+        "context-menu-item",
+        ""
+       ],
+       [
+        "",
+        415,
+        "",
+        "context-menu-item context-menu-separator not-selectable",
+        ""
+       ],
+       [
+        "Add selection to folder\u2026",
+        416,
+        "",
+        "context-menu-item",
+        ""
+       ],
+       [
+        "",
+        438,
+        "",
+        "context-menu-item context-menu-separator not-selectable",
+        ""
+       ],
+       [
+        "Suppress",
+        439,
+        "",
+        "context-menu-item",
+        ""
+       ],
+       [
+        "Dynamic suppression",
+        461,
+        "",
+        "context-menu-item context-menu-submenu",
+        ""
+       ],
+       [
+        "",
+        483,
+        "",
+        "context-menu-item context-menu-separator not-selectable",
+        ""
+       ],
+       [
+        "Add comment",
+        484,
+        "",
+        "context-menu-item",
+        "#svg-icon-add-comment"
+       ],
+       [
+        "",
+        506,
+        "",
+        "context-menu-item context-menu-separator not-selectable",
+        ""
+       ],
+       [
+        "Zoom to selection",
+        507,
+        "",
+        "context-menu-item",
+        ""
+       ],
+       [
+        "",
+        529,
+        "",
+        "context-menu-item context-menu-separator not-selectable",
+        ""
+       ],
+       [
+        "Show dependencies\u2026",
+        530,
+        "",
+        "context-menu-item",
+        ""
+       ],
+       [
+        "",
+        552,
+        "",
+        "context-menu-item context-menu-separator not-selectable",
+        ""
+       ],
+       [
+        "Roll to here",
+        553,
+        "",
+        "context-menu-item",
+        ""
+       ],
+       [
+        "",
+        575,
+        "",
+        "context-menu-item context-menu-separator not-selectable",
+        ""
+       ],
+       [
+        "Add appearance to feature\u2026",
+        576,
+        "",
+        "context-menu-item undefined contextmenu-ellipsis-li",
+        "#svg-icon-add-appearance-button"
+       ],
+       [
+        "",
+        598,
+        "",
+        "context-menu-item context-menu-separator not-selectable",
+        ""
+       ],
+       [
+        "Delete",
+        599,
+        "",
+        "context-menu-item",
+        "#svg-icon-clear-field-button"
+       ]
+      ]
+     }
+    ],
+    "focus": [
+     "BODY",
+     "os-hover-enabled",
+     "noshape ui parity lane4-1115"
+    ],
+    "under": [
+     [
+      "DIV",
+      "",
+      "rgb(0, 0, 0)"
+     ],
+     [
+      "BODY",
+      "os-hover-enabled",
+      "rgb(255, 255, 255)"
+     ],
+     [
+      "HTML",
+      "wf-flama-n4-active wf-active",
+      "rgba(0, 0, 0, 0)"
+     ]
+    ],
+    "cursor": "default",
+    "tip": []
+   },
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": {
+     "kind": "context-menu",
+     "rows": [
+      "Rename",
+      "Edit\u2026",
+      "Edit Sketch 1\u2026",
+      "Show dimensions",
+      "Add selection to folder\u2026",
+      "Suppress",
+      "Dynamic suppression",
+      "Add comment",
+      "Zoom to selection",
+      "Show dependencies\u2026",
+      "Roll to here",
+      "Add appearance to feature\u2026",
+      "Delete"
+     ],
+     "highlighted": null,
+     "disabled": []
+    },
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "fake-hover context-menu-active"
+      },
+      {
+       "name": "Fillet 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Fillet 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 103443,
+   "te": 103443,
+   "shot": "hm1227-menubehind--t2-s21.png"
+  },
+  {
+   "step": 22,
+   "do": {
+    "do": "hover",
+    "on": {
+     "tool": "Extrude"
+    },
+    "ms": 800
+   },
+   "ok": true,
+   "ti": 103687,
+   "tmove": 103738,
+   "moves": 1,
+   "mt": [
+    103738,
+    103746,
+    103758,
+    103776,
+    103792,
+    103809,
+    103826,
+    103849,
+    103866,
+    103876,
+    103913,
+    103934,
+    103951,
+    103971,
+    104004,
+    104024,
+    104058,
+    104083,
+    104104,
+    104125,
+    104158,
+    104166,
+    104184,
+    104192,
+    104232,
+    104252,
+    104269,
+    104290,
+    104298,
+    104315,
+    104332,
+    104350,
+    104364,
+    104384,
+    104398,
+    104416,
+    104434,
+    104446,
+    104473,
+    104494,
+    104509,
+    104526,
+    104542,
+    104562,
+    104575,
+    104592,
+    104609,
+    104626,
+    104643,
+    104659,
+    104676,
+    104692,
+    104708,
+    104727,
+    104746,
+    104761,
+    104778,
+    104800,
+    104812,
+    104831,
+    104842,
+    104859,
+    104881,
+    104901,
+    104911
+   ],
+   "at": [
+    219,
+    57
+   ],
+   "atExact": [
+    218.515625,
+    57
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": {
+     "kind": "context-menu",
+     "rows": [
+      "Rename",
+      "Edit\u2026",
+      "Edit Sketch 1\u2026",
+      "Show dimensions",
+      "Add selection to folder\u2026",
+      "Suppress",
+      "Dynamic suppression",
+      "Add comment",
+      "Zoom to selection",
+      "Show dependencies\u2026",
+      "Roll to here",
+      "Add appearance to feature\u2026",
+      "Delete"
+     ],
+     "highlighted": null,
+     "disabled": []
+    },
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "fake-hover context-menu-active"
+      },
+      {
+       "name": "Fillet 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Fillet 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 107371,
+   "te": 107371,
+   "shot": "hm1227-menubehind--t2-s22.png"
+  },
+  {
+   "step": 23,
+   "do": {
+    "do": "shot",
+    "name": "behind-tool"
+   },
+   "ok": true,
+   "ti": 107630,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1227-menubehind--t2-behind-tool.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": {
+     "kind": "context-menu",
+     "rows": [
+      "Rename",
+      "Edit\u2026",
+      "Edit Sketch 1\u2026",
+      "Show dimensions",
+      "Add selection to folder\u2026",
+      "Suppress",
+      "Dynamic suppression",
+      "Add comment",
+      "Zoom to selection",
+      "Show dependencies\u2026",
+      "Roll to here",
+      "Add appearance to feature\u2026",
+      "Delete"
+     ],
+     "highlighted": null,
+     "disabled": []
+    },
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "fake-hover context-menu-active"
+      },
+      {
+       "name": "Fillet 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Fillet 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 109737,
+   "te": 109737
+  },
+  {
+   "step": 24,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c433/js/lit.js"
+   },
+   "ok": true,
+   "ti": 109737,
+   "js": {
+    "menus": [
+     {
+      "cls": "context-menu-list contextmenu-list list-has-icons context-menu-root",
+      "at": [
+       80,
+       325,
+       195,
+       297
+      ],
+      "n": 22,
+      "rows": [
+       [
+        "Rename",
+        326,
+        "",
+        "context-menu-item",
+        ""
+       ],
+       [
+        "",
+        348,
+        "",
+        "context-menu-item context-menu-separator not-selectable",
+        ""
+       ],
+       [
+        "Edit\u2026",
+        349,
+        "",
+        "context-menu-item context-menu-edit-feature",
+        ""
+       ],
+       [
+        "Edit Sketch 1\u2026",
+        371,
+        "",
+        "context-menu-item contextmenu-ellipsis-li",
+        ""
+       ],
+       [
+        "Show dimensions",
+        393,
+        "",
+        "context-menu-item",
+        ""
+       ],
+       [
+        "",
+        415,
+        "",
+        "context-menu-item context-menu-separator not-selectable",
+        ""
+       ],
+       [
+        "Add selection to folder\u2026",
+        416,
+        "",
+        "context-menu-item",
+        ""
+       ],
+       [
+        "",
+        438,
+        "",
+        "context-menu-item context-menu-separator not-selectable",
+        ""
+       ],
+       [
+        "Suppress",
+        439,
+        "",
+        "context-menu-item",
+        ""
+       ],
+       [
+        "Dynamic suppression",
+        461,
+        "",
+        "context-menu-item context-menu-submenu",
+        ""
+       ],
+       [
+        "",
+        483,
+        "",
+        "context-menu-item context-menu-separator not-selectable",
+        ""
+       ],
+       [
+        "Add comment",
+        484,
+        "",
+        "context-menu-item",
+        "#svg-icon-add-comment"
+       ],
+       [
+        "",
+        506,
+        "",
+        "context-menu-item context-menu-separator not-selectable",
+        ""
+       ],
+       [
+        "Zoom to selection",
+        507,
+        "",
+        "context-menu-item",
+        ""
+       ],
+       [
+        "",
+        529,
+        "",
+        "context-menu-item context-menu-separator not-selectable",
+        ""
+       ],
+       [
+        "Show dependencies\u2026",
+        530,
+        "",
+        "context-menu-item",
+        ""
+       ],
+       [
+        "",
+        552,
+        "",
+        "context-menu-item context-menu-separator not-selectable",
+        ""
+       ],
+       [
+        "Roll to here",
+        553,
+        "",
+        "context-menu-item",
+        ""
+       ],
+       [
+        "",
+        575,
+        "",
+        "context-menu-item context-menu-separator not-selectable",
+        ""
+       ],
+       [
+        "Add appearance to feature\u2026",
+        576,
+        "",
+        "context-menu-item undefined contextmenu-ellipsis-li",
+        "#svg-icon-add-appearance-button"
+       ],
+       [
+        "",
+        598,
+        "",
+        "context-menu-item context-menu-separator not-selectable",
+        ""
+       ],
+       [
+        "Delete",
+        599,
+        "",
+        "context-menu-item",
+        "#svg-icon-clear-field-button"
+       ]
+      ]
+     }
+    ],
+    "focus": [
+     "BODY",
+     "os-hover-enabled",
+     "noshape ui parity lane4-1115"
+    ],
+    "under": [
+     [
+      "DIV",
+      "",
+      "rgb(0, 0, 0)"
+     ],
+     [
+      "BODY",
+      "os-hover-enabled",
+      "rgb(255, 255, 255)"
+     ],
+     [
+      "HTML",
+      "wf-flama-n4-active wf-active",
+      "rgba(0, 0, 0, 0)"
+     ]
+    ],
+    "cursor": "default",
+    "tip": []
+   },
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": {
+     "kind": "context-menu",
+     "rows": [
+      "Rename",
+      "Edit\u2026",
+      "Edit Sketch 1\u2026",
+      "Show dimensions",
+      "Add selection to folder\u2026",
+      "Suppress",
+      "Dynamic suppression",
+      "Add comment",
+      "Zoom to selection",
+      "Show dependencies\u2026",
+      "Roll to here",
+      "Add appearance to feature\u2026",
+      "Delete"
+     ],
+     "highlighted": null,
+     "disabled": []
+    },
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "fake-hover context-menu-active"
+      },
+      {
+       "name": "Fillet 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Fillet 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 111647,
+   "te": 111647,
+   "shot": "hm1227-menubehind--t2-s24.png"
+  },
+  {
+   "step": 25,
+   "do": {
+    "do": "hover",
+    "on": {
+     "px": [
+      300,
+      978
+     ]
+    },
+    "ms": 800
+   },
+   "ok": true,
+   "ti": 111984,
+   "tmove": 112048,
+   "moves": 1,
+   "mt": [
+    112048,
+    112063,
+    112076,
+    112093,
+    112111,
+    112127,
+    112145,
+    112159,
+    112176,
+    112192,
+    112209,
+    112226,
+    112243,
+    112260,
+    112277,
+    112294,
+    112310,
+    112328,
+    112343,
+    112360,
+    112377,
+    112393,
+    112410,
+    112427,
+    112442,
+    112459,
+    112476,
+    112500,
+    112517,
+    112526,
+    112566,
+    112576,
+    112612,
+    112633,
+    112655,
+    112683,
+    112700,
+    112716,
+    112742,
+    112771,
+    112797,
+    112819,
+    112849,
+    112872,
+    112905,
+    112933,
+    112953,
+    112962,
+    112989,
+    113030,
+    113049,
+    113077,
+    113085,
+    113103,
+    113110,
+    113133,
+    113149,
+    113168,
+    113189,
+    113197,
+    113209,
+    113231,
+    113242,
+    113259,
+    113276,
+    113292,
+    113309,
+    113325,
+    113342,
+    113357,
+    113379,
+    113398,
+    113409,
+    113425,
+    113442,
+    113458,
+    113477,
+    113496,
+    113509,
+    113527,
+    113541,
+    113565,
+    113575,
+    113596,
+    113609,
+    113633,
+    113643,
+    113659,
+    113687,
+    113705,
+    113713,
+    113726,
+    113742
+   ],
+   "at": [
+    300,
+    978
+   ],
+   "atExact": [
+    300,
+    978
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": {
+     "kind": "context-menu",
+     "rows": [
+      "Rename",
+      "Edit\u2026",
+      "Edit Sketch 1\u2026",
+      "Show dimensions",
+      "Add selection to folder\u2026",
+      "Suppress",
+      "Dynamic suppression",
+      "Add comment",
+      "Zoom to selection",
+      "Show dependencies\u2026",
+      "Roll to here",
+      "Add appearance to feature\u2026",
+      "Delete"
+     ],
+     "highlighted": null,
+     "disabled": []
+    },
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "fake-hover context-menu-active"
+      },
+      {
+       "name": "Fillet 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Fillet 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 116161,
+   "te": 116161,
+   "shot": "hm1227-menubehind--t2-s25.png"
+  },
+  {
+   "step": 26,
+   "do": {
+    "do": "shot",
+    "name": "behind-tabs"
+   },
+   "ok": true,
+   "ti": 116404,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1227-menubehind--t2-behind-tabs.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": {
+     "kind": "context-menu",
+     "rows": [
+      "Rename",
+      "Edit\u2026",
+      "Edit Sketch 1\u2026",
+      "Show dimensions",
+      "Add selection to folder\u2026",
+      "Suppress",
+      "Dynamic suppression",
+      "Add comment",
+      "Zoom to selection",
+      "Show dependencies\u2026",
+      "Roll to here",
+      "Add appearance to feature\u2026",
+      "Delete"
+     ],
+     "highlighted": null,
+     "disabled": []
+    },
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "fake-hover context-menu-active"
+      },
+      {
+       "name": "Fillet 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Fillet 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 118472,
+   "te": 118472
+  },
+  {
+   "step": 27,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c433/js/lit.js"
+   },
+   "ok": true,
+   "ti": 118473,
+   "js": {
+    "menus": [
+     {
+      "cls": "context-menu-list contextmenu-list list-has-icons context-menu-root",
+      "at": [
+       80,
+       325,
+       195,
+       297
+      ],
+      "n": 22,
+      "rows": [
+       [
+        "Rename",
+        326,
+        "",
+        "context-menu-item",
+        ""
+       ],
+       [
+        "",
+        348,
+        "",
+        "context-menu-item context-menu-separator not-selectable",
+        ""
+       ],
+       [
+        "Edit\u2026",
+        349,
+        "",
+        "context-menu-item context-menu-edit-feature",
+        ""
+       ],
+       [
+        "Edit Sketch 1\u2026",
+        371,
+        "",
+        "context-menu-item contextmenu-ellipsis-li",
+        ""
+       ],
+       [
+        "Show dimensions",
+        393,
+        "",
+        "context-menu-item",
+        ""
+       ],
+       [
+        "",
+        415,
+        "",
+        "context-menu-item context-menu-separator not-selectable",
+        ""
+       ],
+       [
+        "Add selection to folder\u2026",
+        416,
+        "",
+        "context-menu-item",
+        ""
+       ],
+       [
+        "",
+        438,
+        "",
+        "context-menu-item context-menu-separator not-selectable",
+        ""
+       ],
+       [
+        "Suppress",
+        439,
+        "",
+        "context-menu-item",
+        ""
+       ],
+       [
+        "Dynamic suppression",
+        461,
+        "",
+        "context-menu-item context-menu-submenu",
+        ""
+       ],
+       [
+        "",
+        483,
+        "",
+        "context-menu-item context-menu-separator not-selectable",
+        ""
+       ],
+       [
+        "Add comment",
+        484,
+        "",
+        "context-menu-item",
+        "#svg-icon-add-comment"
+       ],
+       [
+        "",
+        506,
+        "",
+        "context-menu-item context-menu-separator not-selectable",
+        ""
+       ],
+       [
+        "Zoom to selection",
+        507,
+        "",
+        "context-menu-item",
+        ""
+       ],
+       [
+        "",
+        529,
+        "",
+        "context-menu-item context-menu-separator not-selectable",
+        ""
+       ],
+       [
+        "Show dependencies\u2026",
+        530,
+        "",
+        "context-menu-item",
+        ""
+       ],
+       [
+        "",
+        552,
+        "",
+        "context-menu-item context-menu-separator not-selectable",
+        ""
+       ],
+       [
+        "Roll to here",
+        553,
+        "",
+        "context-menu-item",
+        ""
+       ],
+       [
+        "",
+        575,
+        "",
+        "context-menu-item context-menu-separator not-selectable",
+        ""
+       ],
+       [
+        "Add appearance to feature\u2026",
+        576,
+        "",
+        "context-menu-item undefined contextmenu-ellipsis-li",
+        "#svg-icon-add-appearance-button"
+       ],
+       [
+        "",
+        598,
+        "",
+        "context-menu-item context-menu-separator not-selectable",
+        ""
+       ],
+       [
+        "Delete",
+        599,
+        "",
+        "context-menu-item",
+        "#svg-icon-clear-field-button"
+       ]
+      ]
+     }
+    ],
+    "focus": [
+     "BODY",
+     "os-hover-enabled",
+     "noshape ui parity lane4-1115"
+    ],
+    "under": [
+     [
+      "DIV",
+      "",
+      "rgb(0, 0, 0)"
+     ],
+     [
+      "BODY",
+      "os-hover-enabled",
+      "rgb(255, 255, 255)"
+     ],
+     [
+      "HTML",
+      "wf-flama-n4-active wf-active",
+      "rgba(0, 0, 0, 0)"
+     ]
+    ],
+    "cursor": "default",
+    "tip": []
+   },
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": {
+     "kind": "context-menu",
+     "rows": [
+      "Rename",
+      "Edit\u2026",
+      "Edit Sketch 1\u2026",
+      "Show dimensions",
+      "Add selection to folder\u2026",
+      "Suppress",
+      "Dynamic suppression",
+      "Add comment",
+      "Zoom to selection",
+      "Show dependencies\u2026",
+      "Roll to here",
+      "Add appearance to feature\u2026",
+      "Delete"
+     ],
+     "highlighted": null,
+     "disabled": []
+    },
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "fake-hover context-menu-active"
+      },
+      {
+       "name": "Fillet 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Fillet 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 120355,
+   "te": 120355,
+   "shot": "hm1227-menubehind--t2-s27.png"
+  },
+  {
+   "step": 28,
+   "do": {
+    "do": "hover",
+    "on": {
+     "menu": "Dynamic suppression"
+    },
+    "ms": 900
+   },
+   "ok": true,
+   "ti": 120604,
+   "tmove": 120663,
+   "moves": 1,
+   "mt": [
+    120663,
+    120672,
+    120679,
+    120692,
+    120708,
+    120725,
+    120741,
+    120758,
+    120774,
+    120791,
+    120808,
+    120825,
+    120844,
+    120858,
+    120874,
+    120891,
+    120908,
+    120925,
+    120944,
+    120959,
+    120975,
+    120991,
+    121008,
+    121024,
+    121042,
+    121058,
+    121075,
+    121091,
+    121108,
+    121125,
+    121141,
+    121158,
+    121175,
+    121191,
+    121208,
+    121224,
+    121241,
+    121258,
+    121281,
+    121294,
+    121319,
+    121327,
+    121355,
+    121370,
+    121392,
+    121418,
+    121426,
+    121455,
+    121474,
+    121488,
+    121504,
+    121533,
+    121550
+   ],
+   "at": [
+    178,
+    472
+   ],
+   "atExact": [
+    177.5,
+    472
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": {
+     "kind": "context-menu",
+     "rows": [
+      "Rename",
+      "Edit\u2026",
+      "Edit Sketch 1\u2026",
+      "Show dimensions",
+      "Add selection to folder\u2026",
+      "Suppress",
+      "Dynamic suppression",
+      "Add comment",
+      "Zoom to selection",
+      "Show dependencies\u2026",
+      "Roll to here",
+      "Add appearance to feature\u2026",
+      "Delete"
+     ],
+     "highlighted": 6,
+     "disabled": [],
+     "submenu": {
+      "kind": "context-menu",
+      "rows": [
+       "Add expression\u2026"
+      ],
+      "highlighted": null,
+      "disabled": []
+     }
+    },
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "fake-hover context-menu-active"
+      },
+      {
+       "name": "Fillet 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Fillet 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 124090,
+   "te": 124090,
+   "shot": "hm1227-menubehind--t2-s28.png"
+  },
+  {
+   "step": 29,
+   "do": {
+    "do": "shot",
+    "name": "sub"
+   },
+   "ok": true,
+   "ti": 124336,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1227-menubehind--t2-sub.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": {
+     "kind": "context-menu",
+     "rows": [
+      "Rename",
+      "Edit\u2026",
+      "Edit Sketch 1\u2026",
+      "Show dimensions",
+      "Add selection to folder\u2026",
+      "Suppress",
+      "Dynamic suppression",
+      "Add comment",
+      "Zoom to selection",
+      "Show dependencies\u2026",
+      "Roll to here",
+      "Add appearance to feature\u2026",
+      "Delete"
+     ],
+     "highlighted": 6,
+     "disabled": [],
+     "submenu": {
+      "kind": "context-menu",
+      "rows": [
+       "Add expression\u2026"
+      ],
+      "highlighted": null,
+      "disabled": []
+     }
+    },
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "fake-hover context-menu-active"
+      },
+      {
+       "name": "Fillet 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Fillet 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 126430,
+   "te": 126430
+  },
+  {
+   "step": 30,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c433/js/lit.js"
+   },
+   "ok": true,
+   "ti": 126430,
+   "js": {
+    "menus": [
+     {
+      "cls": "context-menu-list contextmenu-list list-has-icons context-menu-root",
+      "at": [
+       80,
+       325,
+       195,
+       297
+      ],
+      "n": 22,
+      "rows": [
+       [
+        "Rename",
+        326,
+        "",
+        "context-menu-item",
+        ""
+       ],
+       [
+        "",
+        348,
+        "",
+        "context-menu-item context-menu-separator not-selectable",
+        ""
+       ],
+       [
+        "Edit\u2026",
+        349,
+        "",
+        "context-menu-item context-menu-edit-feature",
+        ""
+       ],
+       [
+        "Edit Sketch 1\u2026",
+        371,
+        "",
+        "context-menu-item contextmenu-ellipsis-li",
+        ""
+       ],
+       [
+        "Show dimensions",
+        393,
+        "",
+        "context-menu-item",
+        ""
+       ],
+       [
+        "",
+        415,
+        "",
+        "context-menu-item context-menu-separator not-selectable",
+        ""
+       ],
+       [
+        "Add selection to folder\u2026",
+        416,
+        "",
+        "context-menu-item",
+        ""
+       ],
+       [
+        "",
+        438,
+        "",
+        "context-menu-item context-menu-separator not-selectable",
+        ""
+       ],
+       [
+        "Suppress",
+        439,
+        "",
+        "context-menu-item",
+        ""
+       ],
+       [
+        "Dynamic suppression",
+        461,
+        "rgb(222, 241, 251)",
+        "context-menu-item context-menu-submenu hover",
+        ""
+       ],
+       [
+        "",
+        483,
+        "",
+        "context-menu-item context-menu-separator not-selectable",
+        ""
+       ],
+       [
+        "Add comment",
+        484,
+        "",
+        "context-menu-item",
+        "#svg-icon-add-comment"
+       ],
+       [
+        "",
+        506,
+        "",
+        "context-menu-item context-menu-separator not-selectable",
+        ""
+       ],
+       [
+        "Zoom to selection",
+        507,
+        "",
+        "context-menu-item",
+        ""
+       ],
+       [
+        "",
+        529,
+        "",
+        "context-menu-item context-menu-separator not-selectable",
+        ""
+       ],
+       [
+        "Show dependencies\u2026",
+        530,
+        "",
+        "context-menu-item",
+        ""
+       ],
+       [
+        "",
+        552,
+        "",
+        "context-menu-item context-menu-separator not-selectable",
+        ""
+       ],
+       [
+        "Roll to here",
+        553,
+        "",
+        "context-menu-item",
+        ""
+       ],
+       [
+        "",
+        575,
+        "",
+        "context-menu-item context-menu-separator not-selectable",
+        ""
+       ],
+       [
+        "Add appearance to feature\u2026",
+        576,
+        "",
+        "context-menu-item undefined contextmenu-ellipsis-li",
+        "#svg-icon-add-appearance-button"
+       ],
+       [
+        "",
+        598,
+        "",
+        "context-menu-item context-menu-separator not-selectable",
+        ""
+       ],
+       [
+        "Delete",
+        599,
+        "",
+        "context-menu-item",
+        "#svg-icon-clear-field-button"
+       ]
+      ]
+     },
+     {
+      "cls": "context-menu-list list-no-icons contextmenu-list",
+      "at": [
+       274,
+       461,
+       121,
+       24
+      ],
+      "n": 1,
+      "rows": [
+       [
+        "Add expression\u2026",
+        462,
+        "",
+        "context-menu-item",
+        ""
+       ]
+      ]
+     }
+    ],
+    "focus": [
+     "BODY",
+     "os-hover-enabled",
+     "noshape ui parity lane4-1115"
+    ],
+    "under": [
+     [
+      "SPAN",
+      "",
+      "rgba(0, 0, 0, 0)"
+     ],
+     [
+      "LI",
+      "context-menu-item context-menu-submenu hover",
+      "rgb(222, 241, 251)"
+     ],
+     [
+      "UL",
+      "context-menu-list contextmenu-list list-has-icons context-menu-root",
+      "rgb(255, 255, 255)"
+     ],
+     [
+      "BODY",
+      "os-hover-enabled",
+      "rgb(255, 255, 255)"
+     ],
+     [
+      "HTML",
+      "wf-flama-n4-active wf-active",
+      "rgba(0, 0, 0, 0)"
+     ]
+    ],
+    "cursor": "pointer",
+    "tip": []
+   },
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": {
+     "kind": "context-menu",
+     "rows": [
+      "Rename",
+      "Edit\u2026",
+      "Edit Sketch 1\u2026",
+      "Show dimensions",
+      "Add selection to folder\u2026",
+      "Suppress",
+      "Dynamic suppression",
+      "Add comment",
+      "Zoom to selection",
+      "Show dependencies\u2026",
+      "Roll to here",
+      "Add appearance to feature\u2026",
+      "Delete"
+     ],
+     "highlighted": 6,
+     "disabled": [],
+     "submenu": {
+      "kind": "context-menu",
+      "rows": [
+       "Add expression\u2026"
+      ],
+      "highlighted": null,
+      "disabled": []
+     }
+    },
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "fake-hover context-menu-active"
+      },
+      {
+       "name": "Fillet 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Fillet 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 128285,
+   "te": 128285,
+   "shot": "hm1227-menubehind--t2-s30.png"
+  },
+  {
+   "step": 31,
+   "do": {
+    "do": "hover",
+    "on": {
+     "px": [
+      170,
+      483
+     ]
+    },
+    "ms": 800
+   },
+   "ok": true,
+   "ti": 128552,
+   "tmove": 128609,
+   "moves": 1,
+   "mt": [
+    128609,
+    128620,
+    128633
+   ],
+   "at": [
+    170,
+    483
+   ],
+   "atExact": [
+    170,
+    483
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": {
+     "kind": "context-menu",
+     "rows": [
+      "Rename",
+      "Edit\u2026",
+      "Edit Sketch 1\u2026",
+      "Show dimensions",
+      "Add selection to folder\u2026",
+      "Suppress",
+      "Dynamic suppression",
+      "Add comment",
+      "Zoom to selection",
+      "Show dependencies\u2026",
+      "Roll to here",
+      "Add appearance to feature\u2026",
+      "Delete"
+     ],
+     "highlighted": null,
+     "disabled": []
+    },
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "fake-hover context-menu-active"
+      },
+      {
+       "name": "Fillet 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Fillet 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 131043,
+   "te": 131043,
+   "shot": "hm1227-menubehind--t2-s31.png"
+  },
+  {
+   "step": 32,
+   "do": {
+    "do": "shot",
+    "name": "sep"
+   },
+   "ok": true,
+   "ti": 131286,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1227-menubehind--t2-sep.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": {
+     "kind": "context-menu",
+     "rows": [
+      "Rename",
+      "Edit\u2026",
+      "Edit Sketch 1\u2026",
+      "Show dimensions",
+      "Add selection to folder\u2026",
+      "Suppress",
+      "Dynamic suppression",
+      "Add comment",
+      "Zoom to selection",
+      "Show dependencies\u2026",
+      "Roll to here",
+      "Add appearance to feature\u2026",
+      "Delete"
+     ],
+     "highlighted": null,
+     "disabled": []
+    },
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "fake-hover context-menu-active"
+      },
+      {
+       "name": "Fillet 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Fillet 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 133343,
+   "te": 133343
+  },
+  {
+   "step": 33,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c433/js/lit.js"
+   },
+   "ok": true,
+   "ti": 133343,
+   "js": {
+    "menus": [
+     {
+      "cls": "context-menu-list contextmenu-list list-has-icons context-menu-root",
+      "at": [
+       80,
+       325,
+       195,
+       297
+      ],
+      "n": 22,
+      "rows": [
+       [
+        "Rename",
+        326,
+        "",
+        "context-menu-item",
+        ""
+       ],
+       [
+        "",
+        348,
+        "",
+        "context-menu-item context-menu-separator not-selectable",
+        ""
+       ],
+       [
+        "Edit\u2026",
+        349,
+        "",
+        "context-menu-item context-menu-edit-feature",
+        ""
+       ],
+       [
+        "Edit Sketch 1\u2026",
+        371,
+        "",
+        "context-menu-item contextmenu-ellipsis-li",
+        ""
+       ],
+       [
+        "Show dimensions",
+        393,
+        "",
+        "context-menu-item",
+        ""
+       ],
+       [
+        "",
+        415,
+        "",
+        "context-menu-item context-menu-separator not-selectable",
+        ""
+       ],
+       [
+        "Add selection to folder\u2026",
+        416,
+        "",
+        "context-menu-item",
+        ""
+       ],
+       [
+        "",
+        438,
+        "",
+        "context-menu-item context-menu-separator not-selectable",
+        ""
+       ],
+       [
+        "Suppress",
+        439,
+        "",
+        "context-menu-item",
+        ""
+       ],
+       [
+        "Dynamic suppression",
+        461,
+        "",
+        "context-menu-item context-menu-submenu",
+        ""
+       ],
+       [
+        "",
+        483,
+        "",
+        "context-menu-item context-menu-separator not-selectable",
+        ""
+       ],
+       [
+        "Add comment",
+        484,
+        "",
+        "context-menu-item",
+        "#svg-icon-add-comment"
+       ],
+       [
+        "",
+        506,
+        "",
+        "context-menu-item context-menu-separator not-selectable",
+        ""
+       ],
+       [
+        "Zoom to selection",
+        507,
+        "",
+        "context-menu-item",
+        ""
+       ],
+       [
+        "",
+        529,
+        "",
+        "context-menu-item context-menu-separator not-selectable",
+        ""
+       ],
+       [
+        "Show dependencies\u2026",
+        530,
+        "",
+        "context-menu-item",
+        ""
+       ],
+       [
+        "",
+        552,
+        "",
+        "context-menu-item context-menu-separator not-selectable",
+        ""
+       ],
+       [
+        "Roll to here",
+        553,
+        "",
+        "context-menu-item",
+        ""
+       ],
+       [
+        "",
+        575,
+        "",
+        "context-menu-item context-menu-separator not-selectable",
+        ""
+       ],
+       [
+        "Add appearance to feature\u2026",
+        576,
+        "",
+        "context-menu-item undefined contextmenu-ellipsis-li",
+        "#svg-icon-add-appearance-button"
+       ],
+       [
+        "",
+        598,
+        "",
+        "context-menu-item context-menu-separator not-selectable",
+        ""
+       ],
+       [
+        "Delete",
+        599,
+        "",
+        "context-menu-item",
+        "#svg-icon-clear-field-button"
+       ]
+      ]
+     }
+    ],
+    "focus": [
+     "BODY",
+     "os-hover-enabled",
+     "noshape ui parity lane4-1115"
+    ],
+    "under": [
+     [
+      "LI",
+      "context-menu-item context-menu-separator not-selectable",
+      "rgba(0, 0, 0, 0)"
+     ],
+     [
+      "UL",
+      "context-menu-list contextmenu-list list-has-icons context-menu-root",
+      "rgb(255, 255, 255)"
+     ],
+     [
+      "BODY",
+      "os-hover-enabled",
+      "rgb(255, 255, 255)"
+     ],
+     [
+      "HTML",
+      "wf-flama-n4-active wf-active",
+      "rgba(0, 0, 0, 0)"
+     ]
+    ],
+    "cursor": "auto",
+    "tip": []
+   },
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": {
+     "kind": "context-menu",
+     "rows": [
+      "Rename",
+      "Edit\u2026",
+      "Edit Sketch 1\u2026",
+      "Show dimensions",
+      "Add selection to folder\u2026",
+      "Suppress",
+      "Dynamic suppression",
+      "Add comment",
+      "Zoom to selection",
+      "Show dependencies\u2026",
+      "Roll to here",
+      "Add appearance to feature\u2026",
+      "Delete"
+     ],
+     "highlighted": null,
+     "disabled": []
+    },
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "fake-hover context-menu-active"
+      },
+      {
+       "name": "Fillet 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Fillet 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 135277,
+   "te": 135277,
+   "shot": "hm1227-menubehind--t2-s33.png"
+  },
+  {
+   "step": 34,
+   "do": {
+    "do": "hover",
+    "on": {
+     "px": [
+      170,
+      506
+     ]
+    },
+    "ms": 800
+   },
+   "ok": true,
+   "ti": 135523,
+   "tmove": 135558,
+   "moves": 1,
+   "mt": [
+    135558,
+    135582,
+    135593
+   ],
+   "at": [
+    170,
+    506
+   ],
+   "atExact": [
+    170,
+    506
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": {
+     "kind": "context-menu",
+     "rows": [
+      "Rename",
+      "Edit\u2026",
+      "Edit Sketch 1\u2026",
+      "Show dimensions",
+      "Add selection to folder\u2026",
+      "Suppress",
+      "Dynamic suppression",
+      "Add comment",
+      "Zoom to selection",
+      "Show dependencies\u2026",
+      "Roll to here",
+      "Add appearance to feature\u2026",
+      "Delete"
+     ],
+     "highlighted": null,
+     "disabled": []
+    },
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "fake-hover context-menu-active"
+      },
+      {
+       "name": "Fillet 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Fillet 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 138011,
+   "te": 138011,
+   "shot": "hm1227-menubehind--t2-s34.png"
+  },
+  {
+   "step": 35,
+   "do": {
+    "do": "shot",
+    "name": "sep2"
+   },
+   "ok": true,
+   "ti": 138248,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1227-menubehind--t2-sep2.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": {
+     "kind": "context-menu",
+     "rows": [
+      "Rename",
+      "Edit\u2026",
+      "Edit Sketch 1\u2026",
+      "Show dimensions",
+      "Add selection to folder\u2026",
+      "Suppress",
+      "Dynamic suppression",
+      "Add comment",
+      "Zoom to selection",
+      "Show dependencies\u2026",
+      "Roll to here",
+      "Add appearance to feature\u2026",
+      "Delete"
+     ],
+     "highlighted": null,
+     "disabled": []
+    },
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "fake-hover context-menu-active"
+      },
+      {
+       "name": "Fillet 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Fillet 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 140287,
+   "te": 140287
+  },
+  {
+   "step": 36,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c433/js/lit.js"
+   },
+   "ok": true,
+   "ti": 140288,
+   "js": {
+    "menus": [
+     {
+      "cls": "context-menu-list contextmenu-list list-has-icons context-menu-root",
+      "at": [
+       80,
+       325,
+       195,
+       297
+      ],
+      "n": 22,
+      "rows": [
+       [
+        "Rename",
+        326,
+        "",
+        "context-menu-item",
+        ""
+       ],
+       [
+        "",
+        348,
+        "",
+        "context-menu-item context-menu-separator not-selectable",
+        ""
+       ],
+       [
+        "Edit\u2026",
+        349,
+        "",
+        "context-menu-item context-menu-edit-feature",
+        ""
+       ],
+       [
+        "Edit Sketch 1\u2026",
+        371,
+        "",
+        "context-menu-item contextmenu-ellipsis-li",
+        ""
+       ],
+       [
+        "Show dimensions",
+        393,
+        "",
+        "context-menu-item",
+        ""
+       ],
+       [
+        "",
+        415,
+        "",
+        "context-menu-item context-menu-separator not-selectable",
+        ""
+       ],
+       [
+        "Add selection to folder\u2026",
+        416,
+        "",
+        "context-menu-item",
+        ""
+       ],
+       [
+        "",
+        438,
+        "",
+        "context-menu-item context-menu-separator not-selectable",
+        ""
+       ],
+       [
+        "Suppress",
+        439,
+        "",
+        "context-menu-item",
+        ""
+       ],
+       [
+        "Dynamic suppression",
+        461,
+        "",
+        "context-menu-item context-menu-submenu",
+        ""
+       ],
+       [
+        "",
+        483,
+        "",
+        "context-menu-item context-menu-separator not-selectable",
+        ""
+       ],
+       [
+        "Add comment",
+        484,
+        "",
+        "context-menu-item",
+        "#svg-icon-add-comment"
+       ],
+       [
+        "",
+        506,
+        "",
+        "context-menu-item context-menu-separator not-selectable",
+        ""
+       ],
+       [
+        "Zoom to selection",
+        507,
+        "",
+        "context-menu-item",
+        ""
+       ],
+       [
+        "",
+        529,
+        "",
+        "context-menu-item context-menu-separator not-selectable",
+        ""
+       ],
+       [
+        "Show dependencies\u2026",
+        530,
+        "",
+        "context-menu-item",
+        ""
+       ],
+       [
+        "",
+        552,
+        "",
+        "context-menu-item context-menu-separator not-selectable",
+        ""
+       ],
+       [
+        "Roll to here",
+        553,
+        "",
+        "context-menu-item",
+        ""
+       ],
+       [
+        "",
+        575,
+        "",
+        "context-menu-item context-menu-separator not-selectable",
+        ""
+       ],
+       [
+        "Add appearance to feature\u2026",
+        576,
+        "",
+        "context-menu-item undefined contextmenu-ellipsis-li",
+        "#svg-icon-add-appearance-button"
+       ],
+       [
+        "",
+        598,
+        "",
+        "context-menu-item context-menu-separator not-selectable",
+        ""
+       ],
+       [
+        "Delete",
+        599,
+        "",
+        "context-menu-item",
+        "#svg-icon-clear-field-button"
+       ]
+      ]
+     }
+    ],
+    "focus": [
+     "BODY",
+     "os-hover-enabled",
+     "noshape ui parity lane4-1115"
+    ],
+    "under": [
+     [
+      "LI",
+      "context-menu-item context-menu-separator not-selectable",
+      "rgba(0, 0, 0, 0)"
+     ],
+     [
+      "UL",
+      "context-menu-list contextmenu-list list-has-icons context-menu-root",
+      "rgb(255, 255, 255)"
+     ],
+     [
+      "BODY",
+      "os-hover-enabled",
+      "rgb(255, 255, 255)"
+     ],
+     [
+      "HTML",
+      "wf-flama-n4-active wf-active",
+      "rgba(0, 0, 0, 0)"
+     ]
+    ],
+    "cursor": "auto",
+    "tip": []
+   },
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": {
+     "kind": "context-menu",
+     "rows": [
+      "Rename",
+      "Edit\u2026",
+      "Edit Sketch 1\u2026",
+      "Show dimensions",
+      "Add selection to folder\u2026",
+      "Suppress",
+      "Dynamic suppression",
+      "Add comment",
+      "Zoom to selection",
+      "Show dependencies\u2026",
+      "Roll to here",
+      "Add appearance to feature\u2026",
+      "Delete"
+     ],
+     "highlighted": null,
+     "disabled": []
+    },
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "fake-hover context-menu-active"
+      },
+      {
+       "name": "Fillet 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Fillet 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 142129,
+   "te": 142129,
+   "shot": "hm1227-menubehind--t2-s36.png"
+  },
+  {
+   "step": 37,
+   "do": {
+    "do": "key",
+    "key": "Escape"
+   },
+   "ok": true,
+   "ti": 142352,
+   "pointer": {
+    "at": [
+     170,
+     506
+    ],
+    "hover": [
+     "FyQ7x6uE9J5aTlN_0"
+    ],
+    "element": "li.context-menu-item.context-menu-separator"
+   },
+   "tdown": 142358,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Fillet 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Fillet 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 145748,
+   "te": 145748,
+   "shot": "hm1227-menubehind--t2-s37.png"
+  },
+  {
+   "step": 38,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 350,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 145990,
+   "state": null,
+   "quick": true,
+   "t": 146346,
+   "te": 146346
+  },
+  {
+   "step": 39,
+   "do": {
+    "do": "key",
+    "key": "Escape"
+   },
+   "ok": true,
+   "ti": 146346,
+   "pointer": {
+    "at": [
+     170,
+     506
+    ],
+    "hover": [],
+    "element": "div"
+   },
+   "tdown": 146353,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Fillet 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Fillet 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 149826,
+   "te": 149826,
+   "shot": "hm1227-menubehind--t2-s39.png"
+  },
+  {
+   "step": 40,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 350,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 150098,
+   "state": null,
+   "quick": true,
+   "t": 150453,
+   "te": 150453
+  },
+  {
+   "step": 41,
+   "do": {
+    "do": "shot",
+    "name": "end"
+   },
+   "ok": true,
+   "ti": 150453,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1227-menubehind--t2-end.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Fillet 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Fillet 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 152541,
+   "te": 152541
+  }
+ ],
+ "t0_epoch_ms": 1798344012516,
+ "account": {
+  "reset": [
+   "sketchShowConstraints:true"
+  ],
+  "now": {
+   "sketchShowConstraints": false,
+   "previousSketchFont": "OpenSans-Regular.ttf",
+   "sketchShowExpressions": false,
+   "sketchShowErrors": true,
+   "sketchAutoNormalView": false
+  }
+ }
+}
