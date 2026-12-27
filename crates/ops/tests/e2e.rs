@@ -8882,6 +8882,10 @@ fn another_documents_part_comes_in_the_asked_configuration() {
     call(&mut ctx, "assembly_set_configuration", json!({ "instance": reset, "configuration": { "Size": "Large" } }));
     call(&mut ctx, "assembly_set_configuration", json!({ "instance": large, "configuration": { "Size": "Default" } }));
     assert_eq!([&large, &plain, &reset].map(|i| height(&mut ctx, i).round()), [10.0, 30.0, 30.0]);
+    // Instances with same configuration: one set to the default and one that never had another.
+    let untouched = call(&mut ctx, "assembly_insert", from(json!({})))["instance"].clone();
+    let same = |ctx: &mut Ctx, inst: &Value| call(ctx, "ui_select", json!({ "tab": "Assembly 1", "action": "same_configuration", "refs": [inst] }))["selected"].clone();
+    assert_eq!((same(&mut ctx, &large), same(&mut ctx, &plain)), (json!([large, untouched]), json!([plain, reset])));
 }
 
 /// Insert and Replace › Other documents › View released items: a released part by its part number (and revision),

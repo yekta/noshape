@@ -1837,23 +1837,21 @@ impl AssemblyView {
                 m.push(item("Select instances with same part and same configuration", move |t, _, cx| t.select_same_configuration(top, true, cx)));
             }
         }
-        if !multi && matches!(inst.source, InstanceSource::Part { .. } | InstanceSource::PartStudio { .. } | InstanceSource::Standard { .. }) {
-            // Change configuration: only for configured Part Studios.
-            let configured = inst.source.studio().and_then(|s| self.doc.read(cx).session.doc.tab(s)).is_some_and(|t| matches!(&t.content, TabContent::PartStudio(ps) if !ps.configuration.inputs.is_empty()));
-            if configured && !matches!(inst.source, InstanceSource::Standard { .. }) {
-                // Live (assembly/1381): the blue configuration-table icon.
-                m.push(icon_item("Change configuration…", "configuration-table", move |t, w, cx| t.open_config(top, w, cx)));
-                // Live qa5 CA2: both selections follow Change configuration….
-                m.push(item("Select instances with same configuration", move |t, _, cx| t.select_same_configuration(top, false, cx)));
-                m.push(item("Select instances with same part and same configuration", move |t, _, cx| t.select_same_configuration(top, true, cx)));
-            }
+        // Change configuration…: only for a configured Part Studio or assembly, another document's too (live2
+        // hm1227-asm-insert-otherdoc-config).
+        if !multi && !matches!(inst.source, InstanceSource::MirroredPart { .. } | InstanceSource::Sketch { .. }) && !self.source_configuration(&inst.source, cx).0.is_empty() {
+            // Live (assembly/1381): the blue configuration-table icon.
+            m.push(icon_item("Change configuration…", "configuration-table", move |t, w, cx| t.open_config(top, w, cx)));
+            // Live qa5 CA2: both selections follow Change configuration….
+            m.push(item("Select instances with same configuration", move |t, _, cx| t.select_same_configuration(top, false, cx)));
+            m.push(item("Select instances with same part and same configuration", move |t, _, cx| t.select_same_configuration(top, true, cx)));
         }
         m
     }
 
     /// Instance menu "Select instances with same (part and same) configuration".
     pub(super) fn select_same_configuration(&mut self, top: InstanceId, same_part: bool, cx: &mut Context<Self>) {
-        let Some(ids) = self.assembly(cx).map(|a| noshape_ops::assembly::same_configuration(a, top, same_part)) else { return };
+        let Some(ids) = self.assembly(cx).map(|a| noshape_ops::assembly::same_configuration(&self.doc.read(cx).session.doc, a, top, same_part)) else { return };
         // (Its triad shown, a just-inserted instance's too: live workflows-1123 07 s25.)
         self.ui.inserted_selection.clear();
         self.select_only(ids);
@@ -4880,7 +4878,9 @@ pub enum SelectOtherRow {
 impl AssemblyView {
     /// The opened other document's configured Part Studio whose choices are kept under `slot`.
     fn insert_other_configured(&self, slot: TabId) -> Option<&super::panels::OtherConfigured> {
-        self.ui.insert_other_doc.as_ref()?.configured.iter().find(|c| c.slot == slot)
+        // (Change configuration's own row, of another document's instance.)
+        let changing = self.config_panel.as_ref().and_then(|s| s.other.as_ref()).map(|o| &o.configured);
+        changing.into_iter().chain(self.ui.insert_other_doc.iter().flat_map(|d| &d.configured)).find(|c| c.slot == slot)
     }
 
     /// The configuration inputs of a configured Part Studio or assembly.
@@ -4898,7 +4898,8 @@ impl AssemblyView {
     /// A configured row's split button (live assembly/592–594, 57x30):
     /// "Set to last viewed configuration" and ▾ Set to last viewed | Reset
     /// to default.
-    pub(super) fn insert_config_button(&mut self, studio: TabId, cx: &mut Context<Self>) -> Option<AnyElement> {
+    /// `changing`: Change configuration's row, whose button reads and sets the panel's values, not what Insert has picked.
+    pub(super) fn insert_config_button(&mut self, studio: TabId, changing: bool, cx: &mut Context<Self>) -> Option<AnyElement> {
         if self.insert_config_inputs(studio, cx).is_empty() {
             return None;
         }
@@ -4906,7 +4907,9 @@ impl AssemblyView {
         let shown = move |this: &Self, cx: &App| {
             let inputs = this.insert_config_inputs(studio, cx);
             let mut v = noshape_model::configuration::Configuration { inputs, configured: Vec::new() }.defaults();
-            if let Some(picked) = this.ui.insert_config.get(&studio) {
+            if changing {
+                v.0.extend(this.config_panel_values(cx).0);
+            } else if let Some(picked) = this.ui.insert_config.get(&studio) {
                 v.0.extend(picked.0.clone());
             }
             v
@@ -4918,8 +4921,11 @@ impl AssemblyView {
             match crate::assembly_hooks::last_viewed_config(this.insert_other_configured(studio).map_or(studio, |c| c.tab)) {
                 Some(v) if v.0.iter().all(|(k, x)| shown(this, cx).0.get(k) == Some(x)) => already(this, "last viewed", cx),
                 Some(v) => {
-                    this.set_config_panel_values(&v, window, cx);
-                    this.ui.insert_config.insert(studio, v);
+                    if changing {
+                        this.set_config_panel_values(&v, window, cx);
+                    } else {
+                        this.ui.insert_config.insert(studio, v);
+                    }
                     // (Live workflows-1123 07 s20.)
                     this.show_cfg_toast("Configuration parameters matched to last viewed value.".into(), true, cx);
                 }
@@ -4972,6 +4978,7 @@ impl AssemblyView {
                 .child(
                     div()
                         .id(SharedString::from(format!("inscfg-dd-{studio}")))
+                        .when(changing, |d| d.debug_selector(|| "cfg-values-caret".into()))
                         .map(|d| crate::ui_script::mark(d, move || format!("caret:Insert configuration:{studio_name}")))
                         .relative()
                         .w(px(20.))
@@ -4992,16 +4999,15 @@ impl AssemblyView {
                                     .item(crate::os_menu::OsMenuItem::new("Reset to default").icon_name("cfg-reset-default").on_click(move |_, window, cx| {
                                         v2.update(cx, |this, cx| {
                                             let inputs = this.insert_config_inputs(studio, cx);
-                                            if shown(this, cx) == (noshape_model::configuration::Configuration { inputs, configured: Vec::new() }.defaults()) {
+                                            let defaults = noshape_model::configuration::Configuration { inputs, configured: Vec::new() }.defaults();
+                                            if shown(this, cx) == defaults {
                                                 already(this, "default", cx);
                                                 return;
                                             }
-                                            this.ui.insert_config.remove(&studio);
-                                            // Change configuration (qa5 CA5): its inputs go
-                                            // back to their defaults too.
-                                            if let Some(inputs) = this.config_panel.as_ref().map(|s| s.inputs.clone()) {
-                                                let d = noshape_model::configuration::Configuration { inputs, configured: Vec::new() }.defaults();
-                                                this.set_config_panel_values(&d, window, cx);
+                                            if changing {
+                                                this.set_config_panel_values(&defaults, window, cx);
+                                            } else {
+                                                this.ui.insert_config.remove(&studio);
                                             }
                                             this.show_cfg_toast("Configuration parameters matched to default value.".into(), true, cx);
                                             cx.notify();
@@ -5015,6 +5021,16 @@ impl AssemblyView {
                 )
                 .into_any_element(),
         )
+    }
+
+    /// The Change configuration panel's values, what is typed in its fields included.
+    pub(super) fn config_panel_values(&self, cx: &App) -> ConfigValues {
+        let Some(s) = &self.config_panel else { return ConfigValues::default() };
+        let mut values = s.values.clone();
+        for (id, st) in &s.texts {
+            values.0.insert(id.clone(), self.config_commit_text(id, st.read(cx).value().as_ref(), cx));
+        }
+        values
     }
 
     /// The Change configuration panel takes `values` (its fields too);

@@ -127,7 +127,16 @@ fn external_props<'a>(result: &'a AssemblyResult, key: &str, body: &BodyId, conf
 /// BOM row however their values were stored (qa5 CA6).
 pub fn canonical_config(doc: &Document, studio: TabId, config: &ConfigValues) -> ConfigValues {
     let Some(TabContent::PartStudio(ps)) = doc.tab(studio).map(|t| &t.content) else { return config.clone() };
-    let defaults = ps.configuration.defaults();
+    // Inputs excluded from properties count as their default in the BOM.
+    let excluded = |k: &str| ps.configuration.inputs.iter().any(|i| i.id == k && i.excluded);
+    let mut values = changed_values(&ps.configuration.inputs, config);
+    values.0.retain(|k, _| !excluded(k));
+    values
+}
+
+/// `config` without the entries that `inputs`' defaults give anyway (or that aren't among them).
+pub fn changed_values(inputs: &[crate::configuration::ConfigInput], config: &ConfigValues) -> ConfigValues {
+    let defaults = crate::configuration::Configuration { inputs: inputs.to_vec(), configured: Vec::new() }.defaults();
     // "10 mm" typed into a variable input equals a "10mm" default.
     let same = |a: &str, b: &str| {
         a.trim() == b.trim()
@@ -136,9 +145,7 @@ pub fn canonical_config(doc: &Document, studio: TabId, config: &ConfigValues) ->
                 _ => false,
             }
     };
-    // Inputs excluded from properties count as their default in the BOM.
-    let excluded = |k: &str| ps.configuration.inputs.iter().any(|i| i.id == k && i.excluded);
-    ConfigValues(config.0.iter().filter(|(k, v)| !excluded(k) && defaults.0.get(*k).is_some_and(|d| !same(d, v))).map(|(k, v)| (k.clone(), v.clone())).collect())
+    ConfigValues(config.0.iter().filter(|(k, v)| defaults.0.get(*k).is_some_and(|d| !same(d, v))).map(|(k, v)| (k.clone(), v.clone())).collect())
 }
 
 fn assembly_of(doc: &Document, tab: TabId) -> Option<&Assembly> {
