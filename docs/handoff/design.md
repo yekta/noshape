@@ -3,6 +3,25 @@
 Rewritten 12-27; the history is in git (this file at `8d0499ae99`). Briefs: `/root/lead-scratch/design/prompt-common.txt`, `prompt-design.txt`; the plan is docs/DESIGN.md.
 I own `crates/theme`, `crates/ui`, `crates/gallery`, the guard, app-core's widgets, the screens' migration. look owns icons, view cube, the 3D view's look, empty pages, `preferences-ui` (I have it for the typed-in values), `ui/src/page.rs`, analysis panels, section, Isolate, title bar.
 
+## 12-27 15:19 (read first; wins over the sections below)
+- `design-next` = branch `agent/design-typed`, tip `219c4992f6`, now ONE commit (`f7e219d8c2`) on look's `agent/look-fields` (`d73bbeaafc`, not on main)
+  plus the text-room commit (queued as 803175ca). Old history: tag `design-next-before-look`. Rebase once look-fields is on main:
+  `git rebase --onto origin/main d73bbeaafc`. Syntax, guard, theme tests green; not compiled.
+- Compile faults ymini found and I fixed: `pane_hint` twice (the picks box's is `picks_hint` now), a doubled Insert test; the Documents
+  test waits for the details ("details-picture not drawn").
+- Unit `design-ty5` waits on ymini (copy there = tip). Units `design-nxnext`, `design-nxrest` wait on spark; the copy THERE is `f9cd758689`
+  (before the merge with look): pictures nx13d/e/f come from it. Bring it up only if the build has not started and ymini is green.
+- Thickness and Isolate are done: theme sections `[color-scale]`, `[slide]`; guard count 207 -> 177.
+- look keeps the 3D viewport and Measure, does not edit release_dialog, config_visibility, version_properties before look-fields lands
+  (by 22:00 UTC), and knows about Section view's plane button, `pane_switch`, `take_out`.
+- Release dialog (94), nothing edited yet. Plan: all through the theme's `[release]` and helpers. gap_1/2/3 = `spaced(3.5/7./10.5)`; heights 18, 40,
+  50, 56, 61 = `text_line`/`lg`; widths 16, 54, 70, 110, 140, 400, h 380, 510 = `[release]` keys; `rounded(3)` = `mark_corner(3.)`; letters 20, 22, 24 = `text_step`;
+  GRID, 0xdddddd = `role::border_divider()`; bands, 0xb5dcf5/0xbfe1f5 (picked row), 0xe6eef7 (chip), 0xe9ecef/0xf2f2f2 (menu hover), 0xf5b400 (new mark),
+  0x2a6496 (link), 0x6ba5da (help), 0x9a262d = `[release]` colours; button fills (0x1651b0, 0x028502, RED ...) = an enum of Submit/Release/Reject
+  with its colours in `[release]`, not u32s passed along; menu rows Draft/Reject/audit log share one row component; grips 5, 6 px = MEASURED constants.
+- Then: version_properties 13, config_visibility 8, release_thumbs 3, single leftovers. Pictures: 18 scenes plus the lists delivered together, measured by script
+  first (columns, gaps, shadows), one sheet per theme, crops only where something is off. Interference is accepted by the lead.
+
 ## 12-27 15:10 (read first; newer than everything below)
 Tip of design-next: `d610a1914c` (on `5a484e2efa`, `32ee47a19f`). Syntax and style guard green (SUM 207); NOT compiled, no unit test run, no picture seen.
 - Lead's rulings done: a Derived feature's arrow stands before its icon (its name one level in); a folder shows only its arrow; no list draws guide lines (`list_guide`).
