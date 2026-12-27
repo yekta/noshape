@@ -6,7 +6,7 @@ use crate::display::*;
 use crate::partstudio::PartStudio;
 use crate::reference::Reference;
 use glam::{DVec2, DVec3};
-use noshape_sketch::{ConstraintState, EntityKind};
+use noshape_sketch::{BBox, ConstraintState, Curve2, EntityKind, ProfileLoop, Region};
 use std::collections::HashMap;
 use std::sync::Arc;
 
@@ -617,6 +617,33 @@ pub fn build(ctx: &Context, studio: &PartStudio, opts: &RegenOptions, meshes: &m
     (d, needs_refine)
 }
 
+/// A region's triangles 1 µm over its plane, its loops' points taken by `points`.
+fn region_triangles(r: &Region, frame: &PlaneFrame, points: impl Fn(&ProfileLoop) -> Vec<DVec2>) -> (Vec<[f32; 3]>, Vec<u32>) {
+    let mut all = points(&r.outer);
+    let mut holes = Vec::new();
+    for h in &r.holes {
+        holes.push(all.len());
+        all.extend(points(h));
+    }
+    let flat: Vec<f64> = all.iter().flat_map(|p| [p.x, p.y]).collect();
+    let triangles = earcutr::earcut(&flat, &holes, 2).unwrap_or_default();
+    (all.iter().map(|p| f3(frame.to_world(*p) + frame.normal * 1e-6)).collect(), triangles.into_iter().map(|i| i as u32).collect())
+}
+
+/// Finer displays of a sketch's geometry where the view is close: `near` (sketch coordinates) to within `fine` of the
+/// curves, the rest as displayed. `None`: fine enough as it is.
+impl SketchDisplay {
+    pub fn curve_near(&self, c: &SketchCurveDisplay, near: &BBox, fine: f64) -> Option<Vec<[f32; 3]>> {
+        let curve = c.curve.as_ref().filter(|_| fine < self.tolerance)?;
+        Some(curve.tessellate_near(self.tolerance, near, fine).into_iter().map(|p| f3(self.frame.to_world(p))).collect())
+    }
+
+    pub fn region_near(&self, r: &SketchRegionDisplay, near: &BBox, fine: f64) -> Option<(Vec<[f32; 3]>, Vec<u32>)> {
+        let shape = r.shape.as_ref().filter(|_| fine < self.tolerance)?;
+        Some(region_triangles(shape, &self.frame, |l| l.tessellate_near(self.tolerance, near, fine)))
+    }
+}
+
 pub fn sketch_display(s: &super::context::SketchResult) -> SketchDisplay {
     let frame = s.frame;
     let size = {
@@ -686,35 +713,21 @@ pub fn sketch_display(s: &super::context::SketchResult) -> SketchDisplay {
             points.push(SketchPointDisplay { entity: e.id.0, position: f3(frame.to_world(p)), state: state_of(e.id), standalone, handle, tip: tips.contains(&e.id), center: centers.contains(&e.id), external: e.external });
         } else {
             let pts: Vec<[f32; 3]> = s.sketch.tessellate(e.id, tol).into_iter().map(|p| f3(frame.to_world(p))).collect();
-            curves.push(SketchCurveDisplay { entity: e.id.0, points: pts, construction: e.construction, external: e.external && !glyph, state: state_of(e.id), handle: e.handle_of.is_some() });
+            curves.push(SketchCurveDisplay { entity: e.id.0, points: pts, construction: e.construction, external: e.external && !glyph, state: state_of(e.id), handle: e.handle_of.is_some(), curve: s.sketch.curve(e.id).filter(|c| !matches!(c, Curve2::Line { .. })) });
         }
     }
     let mut regions = Vec::new();
     let inner = super::features::sketch::inner_regions(s);
     for (i, r) in s.regions.iter().enumerate().filter(|_| s.holds_sheet()) {
-        let outer = r.outer.tessellate(tol);
-        let mut flat: Vec<f64> = Vec::new();
-        let mut holes_idx = Vec::new();
-        let mut all2: Vec<DVec2> = Vec::new();
-        for p in &outer {
-            flat.extend([p.x, p.y]);
-            all2.push(*p);
-        }
-        for h in &r.holes {
-            holes_idx.push(all2.len());
-            for p in h.tessellate(tol) {
-                flat.extend([p.x, p.y]);
-                all2.push(p);
-            }
-        }
-        let tris = earcutr::earcut(&flat, &holes_idx, 2).unwrap_or_default();
+        let (positions, indices) = region_triangles(r, &frame, |l| l.tessellate(tol));
         regions.push(SketchRegionDisplay {
             key: super::eval::encode_region_key(&r.id),
-            positions: all2.iter().map(|p| f3(frame.to_world(*p) + frame.normal * 1e-6)).collect(),
-            indices: tris.into_iter().map(|i| i as u32).collect(),
+            positions,
+            indices,
             area: r.area(),
             imprinted: s.imprinted.get(i).copied().unwrap_or(false),
             inner: inner.get(i).copied().unwrap_or(false),
+            shape: r.is_curved().then(|| Arc::new(r.clone())),
         });
     }
     let dof = s.report.dof.unwrap_or(0);
@@ -727,7 +740,7 @@ pub fn sketch_display(s: &super::context::SketchResult) -> SketchDisplay {
             Some(crate::display::SketchImageDisplay { id: i.id, corners, data_base64: i.data_base64.clone() })
         })
         .collect();
-    SketchDisplay { feature: s.feature, name: s.name.clone(), frame, curves, points, regions, dimensions: Vec::new(), glyphs: Vec::new(), hidden: false, on_flat: false, on_face: false, dof, color: None, images }
+    SketchDisplay { feature: s.feature, name: s.name.clone(), frame, tolerance: tol, curves, points, regions, dimensions: Vec::new(), glyphs: Vec::new(), hidden: false, on_flat: false, on_face: false, dof, color: None, images }
 }
 
 /// The box of what a body's display draws: its mesh's points and edge polylines. OCCT's quick box bounds a B-spline face

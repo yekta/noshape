@@ -20,6 +20,7 @@ use noshape_sketch::{AutoConstraint, ConstraintId, ConstraintKind, Curve2, Dista
 use noshape_units::{Dim, ExprValue, Quantity, UnitPrefs};
 
 use crate::dimension_labels::LabelPlaces;
+use crate::sketch_split::CURVE_SAG_PX;
 use crate::view_look::{self, Handle, handle, mark};
 use std::f64::consts::{FRAC_PI_2, PI, TAU};
 use std::time::{Duration, Instant};
@@ -2029,9 +2030,6 @@ pub fn tolerance_allowed(k: &ConstraintKind) -> bool {
 /// be solved with (Onshape's warning toast text).
 pub const SKETCH_NOT_SOLVED: &str = "Sketch could not be solved.";
 
-/// A tangent arc's preview, within this many pixels of the arc (live sketch-tools-1119: a smooth arc; at a pixel
-/// it showed ~5 straight pieces).
-const ARC_PREVIEW_TOL_PX: f64 = 0.05;
 /// [`SketchEditor::apply_dimension`]'s refusals of a value the dimension
 /// can't take (a negative radius, a zero length). Live shows no message: the
 /// box turns pink and ✓ greys out.
@@ -6430,15 +6428,20 @@ impl SketchEditor {
         Some((pa + DVec2::new(-7.5 * px, 13.0 * px), r))
     }
 
+    /// How far a drawn curve may be off (m).
+    fn drawn_sag(&self) -> f64 {
+        self.world_per_px * CURVE_SAG_PX
+    }
+
     /// Preview of the clicked corner's fillet: the arc, and whether it fits (live sketch/110, 1933: a hovered corner
     /// only lights its point; the arc comes on the click).
     fn fillet_preview(&self, sk: &Sketch) -> Option<(Vec<DVec2>, bool)> {
         if let Some((data, result)) = &self.pending_corner {
             let arc = result.created.iter().copied().find(|e| data.sketch.kind(*e) == Some(EntityKind::Arc))?;
-            return Some((data.sketch.tessellate(arc, self.world_per_px), true));
+            return Some((data.sketch.tessellate(arc, self.drawn_sag()), true));
         }
         let a = corner_arc(sk, self.invalid_corner?, self.fillet_radius)?;
-        Some((arc_points(a.center, self.fillet_radius, a.a0, a.sweep), false))
+        Some((arc_points(a.center, self.fillet_radius, a.a0, a.sweep, self.drawn_sag()), false))
     }
 
     /// Open the value box of a dimension (the Onshape dimension context dialog).
@@ -11154,6 +11157,7 @@ impl SketchEditor {
             let pts3: Vec<[f32; 3]> = pts.iter().map(|p| w(*p)).collect();
             lines.push_polyline(&pts3, color, 0, 2.0, on_top | if dashed { LineSegment::DASHED } else { 0 });
         };
+        let sag = self.drawn_sag();
         let circle_pts = |c: DVec2, r: f64, n: usize| -> Vec<DVec2> { (0..=n).map(|i| c + DVec2::from_angle(i as f64 / n as f64 * TAU) * r).collect() };
         let cursor = self.snapped().map(|s| s.0).filter(|_| !self.pointer_rests);
         // The Text tool's box between its two corners: no text until ✓ (live sketch/132, 134).
@@ -11170,7 +11174,7 @@ impl SketchEditor {
                     {
                         let mut tmp = data.sketch.clone();
                         match tmp.tangent_arc(from, c) {
-                            Ok(ids) => poly(&tmp.tessellate(ids.curves[0], self.world_per_px * ARC_PREVIEW_TOL_PX), preview_color, false),
+                            Ok(ids) => poly(&tmp.tessellate(ids.curves[0], self.drawn_sag()), preview_color, false),
                             Err(_) => poly(&[a, c], preview_color, true),
                         }
                     }
@@ -11200,14 +11204,14 @@ impl SketchEditor {
                 Tool::EllipticalArc => match anchors.len() {
                     1 => {
                         poly(&[anchors[0], c], preview_color, true);
-                        poly(&circle_pts(anchors[0], (c - anchors[0]).length(), 72), preview_color, true);
+                        poly(&drawn_circle(anchors[0], (c - anchors[0]).length(), sag), preview_color, true);
                     }
                     2 | 3 => {
                         let minor_pt = if anchors.len() == 2 { c } else { anchors[2] };
                         if let Some((ctr, major, minor)) = construction_ellipse(anchors[0], anchors[1], minor_pt) {
                             let u = major.normalize();
                             let at = |t: f64| ctr + major * t.cos() + u.perp() * minor * t.sin();
-                            let pts: Vec<DVec2> = (0..=72).map(|i| at(i as f64 / 72.0 * TAU)).collect();
+                            let pts: Vec<DVec2> = drawn_points(72, sag, |t| at(t * TAU));
                             poly(&pts, preview_color, true);
                             if anchors.len() == 3 {
                                 let (from, to) = if self.center_arc_sweep >= 0.0 { (anchors[2], c) } else { (c, anchors[2]) };
@@ -11216,7 +11220,7 @@ impl SketchEditor {
                                 while t1 <= t0 {
                                     t1 += TAU;
                                 }
-                                let arc: Vec<DVec2> = (0..=64).map(|i| at(t0 + (t1 - t0) * i as f64 / 64.0)).collect();
+                                let arc: Vec<DVec2> = drawn_points(64, sag, |t| at(t0 + (t1 - t0) * t));
                                 poly(&arc, preview_color, false);
                             }
                         }
@@ -11268,7 +11272,7 @@ impl SketchEditor {
                     // Live (sketch/09): the circle and its center point; no
                     // radius line and no point at the cursor.
                     if let Some(a) = anchors.first() {
-                        poly(&circle_pts(*a, (c - *a).length(), 72), preview_color, false);
+                        poly(&drawn_circle(*a, (c - *a).length(), sag), preview_color, false);
                         points.points.push(PointSprite { position: w(*a), color: preview_color, pick_id: 0, size: 6.0, style: dot, _pad: 0 });
                     }
                 }
@@ -11288,7 +11292,7 @@ impl SketchEditor {
                             points.points.push(PointSprite { position: w(*p), color: preview_color, pick_id: 0, size: 6.0, style: dot, _pad: 0 });
                         }
                         // Live (sketch/91): the construction circle is dash-dot.
-                        dash_dot.push(circle_pts(*a, r, 72));
+                        dash_dot.push(drawn_circle(*a, r, sag));
                     }
                 }
                 // Live hm1219-sktools3-circ3 ptr-20-0, click-b: after the first click the circle on the chord to the pointer,
@@ -11298,7 +11302,7 @@ impl SketchEditor {
                     2 if self.rests_on(anchors[1], c) => poly(&circle_pts((anchors[0] + anchors[1]) * 0.5, (anchors[1] - anchors[0]).length() * 0.5, 72), preview_color, false),
                     2 => {
                         if let Some((ctr, r)) = noshape_sketch::shapes::circle_through(anchors[0], anchors[1], c) {
-                            poly(&circle_pts(ctr, r, 72), preview_color, false);
+                            poly(&drawn_circle(ctr, r, sag), preview_color, false);
                         }
                     }
                     _ => {}
@@ -11308,7 +11312,7 @@ impl SketchEditor {
                     // left of the way it runs, with its centre's dot (no chord); kept at the second click while the pointer
                     // rests on it. Inferred horizontal or vertical, the way to the pointer takes the yellow dashes.
                     1 => {
-                        if let Some((ctr, pts)) = arc3_opening(anchors[0], c) {
+                        if let Some((ctr, pts)) = arc3_opening(anchors[0], c, sag) {
                             poly(&pts, preview_color, false);
                             points.points.push(PointSprite { position: w(ctr), color: preview_color, pick_id: 0, size: 6.0, style: dot, _pad: 0 });
                         }
@@ -11319,7 +11323,7 @@ impl SketchEditor {
                         }
                     }
                     2 if self.rests_on(anchors[1], c) => {
-                        if let Some((ctr, pts)) = arc3_opening(anchors[0], anchors[1]) {
+                        if let Some((ctr, pts)) = arc3_opening(anchors[0], anchors[1], sag) {
                             poly(&pts, preview_color, false);
                             points.points.push(PointSprite { position: w(ctr), color: preview_color, pick_id: 0, size: 6.0, style: dot, _pad: 0 });
                         }
@@ -11331,7 +11335,7 @@ impl SketchEditor {
                             let a1 = (anchors[1] - ctr).to_angle();
                             let am = (c - ctr).to_angle();
                             let (s, e) = arc_span(a0, a1, am);
-                            let pts: Vec<DVec2> = (0..=48).map(|i| ctr + DVec2::from_angle(s + (e - s) * i as f64 / 48.0) * r).collect();
+                            let pts: Vec<DVec2> = drawn_points(48, sag, |t| ctr + DVec2::from_angle(s + (e - s) * t) * r);
                             poly(&pts, preview_color, false);
                         }
                     }
@@ -11341,7 +11345,7 @@ impl SketchEditor {
                     // Live dashdot-guides-1124: a dash-dot circle through the pointer and a dash-dot radius to it.
                     1 => {
                         dash_dot.push(vec![anchors[0], c]);
-                        dash_dot.push(circle_pts(anchors[0], (c - anchors[0]).length(), 72));
+                        dash_dot.push(drawn_circle(anchors[0], (c - anchors[0]).length(), sag));
                     }
                     // Nothing swept yet while the pointer rests on the start (live hm1219-sktools3-cparc click-start; a zero
                     // sweep isn't a whole turn).
@@ -11353,7 +11357,7 @@ impl SketchEditor {
                         // The sweep follows the direction the cursor moved around the center.
                         let ccw = noshape_sketch::geom::ccw_sweep(a0, (c - ctr).to_angle());
                         let sweep = if self.center_arc_sweep >= 0.0 { ccw } else { ccw - TAU };
-                        let pts: Vec<DVec2> = (0..=48).map(|i| ctr + DVec2::from_angle(a0 + sweep * i as f64 / 48.0) * r).collect();
+                        let pts: Vec<DVec2> = drawn_points(48, sag, |t| ctr + DVec2::from_angle(a0 + sweep * t) * r);
                         // Only the arc once its start is clicked (live dashdot-guides-1124).
                         poly(&pts, preview_color, false);
                     }
@@ -11367,7 +11371,7 @@ impl SketchEditor {
                         if let Ok(ids) = tmp.tangent_arc(from, c)
                             && let Some(&arc) = ids.curves.first()
                         {
-                            poly(&tmp.tessellate(arc, self.world_per_px * ARC_PREVIEW_TOL_PX), preview_color, false);
+                            poly(&tmp.tessellate(arc, self.drawn_sag()), preview_color, false);
                         } else {
                             poly(&[a, c], preview_color, true);
                         }
@@ -11385,10 +11389,10 @@ impl SketchEditor {
                         _ => Some(major.length() * 0.5),
                     };
                     if let Some(minor) = minor {
-                        let pts: Vec<DVec2> = (0..=72).map(|i| {
-                            let t = i as f64 / 72.0 * TAU;
+                        let pts: Vec<DVec2> = drawn_points(72, sag, |t| {
+                            let t = t * TAU;
                             ctr + major * t.cos() + u.perp() * minor * t.sin()
-                        }).collect();
+                        });
                         poly(&pts, preview_color, false);
                     }
                 }
@@ -11405,7 +11409,7 @@ impl SketchEditor {
                     if pts.len() >= 2 {
                         let mut tmp = Sketch::new();
                         if let Ok(id) = tmp.add_fit_spline(&pts) {
-                            poly(&tmp.tessellate(id, self.world_per_px), preview_color, false);
+                            poly(&tmp.tessellate(id, self.drawn_sag()), preview_color, false);
                         }
                     }
                 }
@@ -11414,7 +11418,7 @@ impl SketchEditor {
                     pts.push(c);
                     if pts.len() >= 2 {
                         poly(&pts, mark([0x80, 0x80, 0x80, 255], crate::palette::view().sketch.handle), true);
-                        let curve: Vec<DVec2> = (0..=64).map(|i| de_casteljau(&pts, i as f64 / 64.0)).collect();
+                        let curve: Vec<DVec2> = drawn_points(64, sag, |t| de_casteljau(&pts, t));
                         poly(&curve, preview_color, false);
                     }
                 }
@@ -11425,13 +11429,13 @@ impl SketchEditor {
                     1 | 2 if anchors.len() == 1 || self.rests_on(anchors[1], c) => {
                         let (p0, p2) = (anchors[0], anchors.get(1).copied().unwrap_or(c));
                         let shoulder = (p0 + p2) * 0.5 + (p2 - p0).perp() * 0.5;
-                        poly(&conic_pts(p0, shoulder, p2, self.conic_rho), preview_color, false);
+                        poly(&conic_pts(p0, shoulder, p2, self.conic_rho, sag), preview_color, false);
                         points.points.push(PointSprite { position: w(shoulder), color: preview_color, pick_id: 0, size: 6.0, style: dot, _pad: 0 });
                     }
                     2 => {
                         let (p0, p2) = (anchors[0], anchors[1]);
                         poly(&[p0, c, p2], mark([0x80, 0x80, 0x80, 255], crate::palette::view().sketch.handle), true);
-                        poly(&conic_pts(p0, c, p2, self.conic_rho), preview_color, false);
+                        poly(&conic_pts(p0, c, p2, self.conic_rho, sag), preview_color, false);
                     }
                     _ => {}
                 },
@@ -11490,7 +11494,7 @@ impl SketchEditor {
             if let Some((tmp, created)) = self.offset_result(&data.sketch) {
                 // With its end points (live sketch/124, 303).
                 for e in created {
-                    poly(&tmp.tessellate(e, self.world_per_px), preview_color, false);
+                    poly(&tmp.tessellate(e, self.drawn_sag()), preview_color, false);
                     for q in tmp.endpoints(e).into_iter().flat_map(|(s, t)| [s, t]).filter_map(|p| tmp.point(p)) {
                         points.points.push(PointSprite { position: w(q), color: preview_color, pick_id: 0, size: 6.0, style: dot, _pad: 0 });
                     }
@@ -11530,7 +11534,7 @@ impl SketchEditor {
             // sketch-tools-1123.)
             if let Some((pd, result)) = &self.pending_corner {
                 for id in result.created.iter().filter(|_| !self.pending_corners.is_empty()).filter(|e| pd.sketch.kind(**e) == Some(EntityKind::Arc)) {
-                    poly(&pd.sketch.tessellate(*id, self.world_per_px), preview_color, false);
+                    poly(&pd.sketch.tessellate(*id, self.drawn_sag()), preview_color, false);
                 }
             } else if let Some((arc, ok)) = self.fillet_preview(&data.sketch) {
                 poly(&arc, if ok { preview_color } else { crate::palette::view().sketch.conflict.rgb8() }, false);
@@ -11572,7 +11576,7 @@ impl SketchEditor {
         {
             for id in &result.created {
                 if pd.sketch.kind(*id) == Some(EntityKind::Line) && !pd.sketch.entity(*id).is_some_and(|e| e.construction) {
-                    poly(&pd.sketch.tessellate(*id, self.world_per_px), preview_color, false);
+                    poly(&pd.sketch.tessellate(*id, self.drawn_sag()), preview_color, false);
                 }
             }
             let dims = chamfer_dims(&pd.sketch, result);
@@ -11594,7 +11598,7 @@ impl SketchEditor {
         if let Some((pd, created)) = &self.pending_slot {
             for id in created {
                 if pd.sketch.curve(*id).is_some() {
-                    poly(&pd.sketch.tessellate(*id, self.world_per_px * 0.2), preview_color, false);
+                    poly(&pd.sketch.tessellate(*id, self.drawn_sag()), preview_color, false);
                 } else if let Some(q) = pd.sketch.point(*id) {
                     points.points.push(PointSprite { position: w(q), color: preview_color, pick_id: 0, size: 6.0, style: dot, _pad: 0 });
                 }
@@ -11658,7 +11662,7 @@ impl SketchEditor {
         // unlit once something is mirrored (workflows-1122 22 s35).
         if let Some(axis) = self.shown_mirror_line() {
             let color = crate::palette::view().sketch.mirror.rgb8();
-            wide.push((data.sketch.tessellate(axis, self.world_per_px * 0.25), color, 2.0));
+            wide.push((data.sketch.tessellate(axis, self.drawn_sag()), color, 2.0));
         }
         // Extend: the curve picked first, lit yellow-green (live 12e).
         if self.tool == Tool::Extend
@@ -11668,7 +11672,7 @@ impl SketchEditor {
             // (On, past and back short of a boundary alike: live2 hm1222-extband2, 29 shots.)
             // A solid 5 px band, the line faint in its core, an 11 px disc on the end (live hm1219-sktools-extend3).
             let color = crate::palette::view().highlight.chip.rgb8();
-            let pts = data.sketch.tessellate(id, self.world_per_px * 0.25);
+            let pts = data.sketch.tessellate(id, self.drawn_sag());
             wide.push((pts.clone(), color, band_px));
             wide.push((pts, mark(EXTEND_LINE_CORE, crate::palette::view().sketch.under_defined), 2.0));
             if let Some(b) = self.extend_end.and_then(|e| data.sketch.point(e)) {
@@ -11703,8 +11707,7 @@ impl SketchEditor {
         }
         // Pattern / transform previews.
         if self.tool.is_pattern() && !self.selection.is_empty() {
-            let tol = self.world_per_px;
-            let shapes: Vec<Vec<DVec2>> = self.selection.iter().filter(|e| !is_point(&data.sketch, **e)).map(|e| data.sketch.tessellate(*e, tol * 0.25)).collect();
+            let shapes: Vec<Vec<DVec2>> = self.selection.iter().filter(|e| !is_point(&data.sketch, **e)).map(|e| data.sketch.tessellate(*e, self.drawn_sag())).collect();
             for (t, dashed) in self.pattern_transforms() {
                 for s in &shapes {
                     let pts: Vec<DVec2> = s.iter().map(|p| t(*p)).collect();
@@ -11887,7 +11890,7 @@ impl SketchEditor {
                         points.points.push(PointSprite { position: w(p), color, pick_id: 0, size: lit_dot(9.0), style: dot, _pad: 0 });
                     }
                 } else {
-                    let pts3: Vec<[f32; 3]> = data.sketch.tessellate(*e, self.world_per_px * 0.5).iter().map(|p| w(*p)).collect();
+                    let pts3: Vec<[f32; 3]> = data.sketch.tessellate(*e, self.drawn_sag()).iter().map(|p| w(*p)).collect();
                     lines.push_polyline(&pts3, color, 0, 3.0, on_top);
                 }
             }
@@ -11898,7 +11901,7 @@ impl SketchEditor {
                     points.points.push(PointSprite { position: w(p), color: mark([0xf2, 0xff, 0x80, 200], crate::palette::view().sketch_tool.related), pick_id: 0, size: lit_dot(11.0), style: dot, _pad: 0 });
                 }
             } else {
-                let pts3: Vec<[f32; 3]> = data.sketch.tessellate(*e, self.world_per_px * 0.5).iter().map(|p| w(*p)).collect();
+                let pts3: Vec<[f32; 3]> = data.sketch.tessellate(*e, self.drawn_sag()).iter().map(|p| w(*p)).collect();
                 lines.push_polyline(&pts3, mark([0xf2, 0xff, 0x80, 150], crate::palette::view().sketch_tool.related), 0, band_px, on_top);
             }
         }
@@ -11914,7 +11917,7 @@ impl SketchEditor {
             for line in data.sketch.entities().filter(|e| e.construction && e.kind() == EntityKind::Line) {
                 let Some((a, b)) = data.sketch.endpoints(line.id) else { continue };
                 if at_centre(data.sketch.point(a)) && at_centre(data.sketch.point(b)) {
-                    let pts3: Vec<[f32; 3]> = data.sketch.tessellate(line.id, self.world_per_px * 0.5).iter().map(|p| w(*p)).collect();
+                    let pts3: Vec<[f32; 3]> = data.sketch.tessellate(line.id, self.drawn_sag()).iter().map(|p| w(*p)).collect();
                     lines.push_polyline(&pts3, orange, 0, 3.0, on_top);
                 }
             }
@@ -11929,7 +11932,7 @@ impl SketchEditor {
                     points.points.push(PointSprite { position: w(p), color: orange, pick_id: 0, size: lit_dot(9.0), style: dot, _pad: 0 });
                 }
                 if !is_point(&data.sketch, e) {
-                    let pts3: Vec<[f32; 3]> = data.sketch.tessellate(e, self.world_per_px * 0.5).iter().map(|p| w(*p)).collect();
+                    let pts3: Vec<[f32; 3]> = data.sketch.tessellate(e, self.drawn_sag()).iter().map(|p| w(*p)).collect();
                     lines.push_polyline(&pts3, mark([0xf2, 0xff, 0x80, 255], crate::palette::view().sketch_tool.related), 0, 3.0, on_top);
                 }
             }
@@ -12041,7 +12044,7 @@ impl SketchEditor {
             let lit = crate::palette::view().highlight.selected;
             let (band, focus) = (mark([0xf2, 0xff, 0x80, 200], lit), mark([0xf2, 0xe0, 0x30, 255], lit));
             for e in ents {
-                let pts3: Vec<[f32; 3]> = data.sketch.tessellate(*e, self.world_per_px * 0.5).iter().map(|p| w(*p)).collect();
+                let pts3: Vec<[f32; 3]> = data.sketch.tessellate(*e, self.drawn_sag()).iter().map(|p| w(*p)).collect();
                 lines.push_polyline(&pts3, band, 0, band_px, on_top);
             }
             points.points.push(PointSprite { position: w(*q), color: focus, pick_id: 0, size: lit_dot(14.0), style: dot, _pad: 0 });
@@ -12490,13 +12493,13 @@ fn ellipse_fields(sk: &Sketch, id: EntityId, wpp: f64) -> Vec<OtfField> {
 /// and a point fixing the secondary radius.
 /// The 3 point arc's look before its bend is placed: a 45 degree arc from `a` to `b`, bulging left of the way it runs (live
 /// hm1219-sktools3-arc3: R 38.9 mm on a 30 mm chord); its centre and points.
-fn arc3_opening(a: DVec2, b: DVec2) -> Option<(DVec2, Vec<DVec2>)> {
+fn arc3_opening(a: DVec2, b: DVec2, sag: f64) -> Option<(DVec2, Vec<DVec2>)> {
     let half = (b - a).length() * 0.5;
     let u = (b - a).try_normalize()?;
     let r = half / (PI / 8.0).sin();
     let ctr = (a + b) * 0.5 - u.perp() * r * (PI / 8.0).cos();
     let s = (a - ctr).to_angle();
-    Some((ctr, (0..=48).map(|i| ctr + DVec2::from_angle(s - PI / 4.0 * i as f64 / 48.0) * r).collect()))
+    Some((ctr, drawn_points(48, sag, |t| ctr + DVec2::from_angle(s - PI / 4.0 * t) * r)))
 }
 
 fn construction_ellipse(c: DVec2, major_end: DVec2, minor_pt: DVec2) -> Option<(DVec2, DVec2, f64)> {
@@ -13395,16 +13398,18 @@ fn arc_upper_end(sk: &Sketch, arc: EntityId) -> Option<DVec2> {
 }
 
 /// A conic from `p0` to `p2` with shoulder `c` and `rho`, as points.
-fn conic_pts(p0: DVec2, c: DVec2, p2: DVec2, rho: f64) -> Vec<DVec2> {
+fn conic_pts(p0: DVec2, c: DVec2, p2: DVec2, rho: f64, sag: f64) -> Vec<DVec2> {
     let rho = rho.clamp(0.01, 0.99);
     let wgt = rho / (1.0 - rho);
-    (0..=64)
-        .map(|i| {
-            let t = i as f64 / 64.0;
-            let (b0, b1, b2) = ((1.0 - t) * (1.0 - t), 2.0 * t * (1.0 - t) * wgt, t * t);
-            (p0 * b0 + c * b1 + p2 * b2) / (b0 + b1 + b2)
-        })
-        .collect()
+    let at = |t: f64| {
+        let (b0, b1, b2) = ((1.0 - t) * (1.0 - t), 2.0 * t * (1.0 - t) * wgt, t * t);
+        (p0 * b0 + c * b1 + p2 * b2) / (b0 + b1 + b2)
+    };
+    let split = |n: usize| (0..=n).map(|i| at(i as f64 / n as f64)).collect::<Vec<_>>();
+    // As many equal steps as its sharpest bend asks: a step's middle is off its chord by the square of the step.
+    let points = split(64);
+    let off = points.windows(3).map(|w| ((w[0] + w[2]) * 0.5 - w[1]).length() / 4.0).fold(0.0, f64::max);
+    if off <= sag { points } else { split((64.0 * (off / sag).sqrt()).ceil().min(4096.0) as usize) }
 }
 
 /// A curve whose midpoint, snapped onto, gives alignment later: a line's and an arc's.
@@ -13652,9 +13657,25 @@ fn polyline(out: &mut Vec<[DVec2; 2]>, pts: &[DVec2]) {
     }
 }
 
-fn arc_points(c: DVec2, r: f64, a0: f64, sweep: f64) -> Vec<DVec2> {
+fn arc_points(c: DVec2, r: f64, a0: f64, sweep: f64, sag: f64) -> Vec<DVec2> {
     let n = ((sweep.abs() / TAU * 96.0).ceil() as usize).clamp(4, 96);
-    (0..=n).map(|i| c + DVec2::from_angle(a0 + sweep * i as f64 / n as f64) * r).collect()
+    drawn_points(n, sag, |t| c + DVec2::from_angle(a0 + sweep * t) * r)
+}
+
+fn drawn_circle(c: DVec2, r: f64, sag: f64) -> Vec<DVec2> {
+    drawn_points(72, sag, |t| c + DVec2::from_angle(t * TAU) * r)
+}
+
+/// A curve (its parameter from 0 to 1) as points: `n` pieces, twice as many until they are within `sag` of it.
+fn drawn_points(mut n: usize, sag: f64, at: impl Fn(f64) -> DVec2) -> Vec<DVec2> {
+    loop {
+        let points: Vec<DVec2> = (0..=2 * n).map(|i| at(i as f64 / (2 * n) as f64)).collect();
+        let off = points.windows(3).step_by(2).map(|w| w[1].distance((w[0] + w[2]) * 0.5)).fold(0.0, f64::max);
+        if off <= sag || n >= 4096 {
+            return points.into_iter().step_by(2).collect();
+        }
+        n *= 2;
+    }
 }
 
 /// A linear dimension's dimension line: `out[index]`, from `q1` along `dir` for `len` (its arrow tips), the text `t` along.
@@ -13749,7 +13770,7 @@ fn radial_dim(out: &mut Vec<[DVec2; 2]>, c: DVec2, r: f64, (pos, half): (DVec2, 
 fn angle_arc(out: &mut Vec<[DVec2; 2]>, c: DVec2, s1: DVec2, s2: DVec2, r: f64, s: f64) {
     let a0 = s1.to_angle();
     let sweep = noshape_sketch::geom::ccw_sweep(a0, s2.to_angle());
-    polyline(out, &arc_points(c, r, a0, sweep));
+    polyline(out, &arc_points(c, r, a0, sweep, s * CURVE_SAG_PX));
     let a1 = a0 + sweep;
     let t0 = DVec2::from_angle(a0).perp();
     let t1 = DVec2::from_angle(a1).perp();
@@ -13913,7 +13934,7 @@ fn dim_segments(sk: &Sketch, k: &ConstraintKind, hints: Option<&noshape_sketch::
             let (a0, sweep) = (chosen.0.to_angle(), noshape_sketch::geom::ccw_sweep(chosen.0.to_angle(), chosen.1.to_angle()));
             if noshape_sketch::geom::angle_in_range(th, a0, sweep, 1e-12).is_none() {
                 let (past, before) = (noshape_sketch::geom::ccw_sweep(a0 + sweep, th), noshape_sketch::geom::ccw_sweep(th, a0));
-                let pts = if past <= before { arc_points(c, r, a0 + sweep, past) } else { arc_points(c, r, th, before) };
+                let pts = if past <= before { arc_points(c, r, a0 + sweep, past, s * CURVE_SAG_PX) } else { arc_points(c, r, th, before, s * CURVE_SAG_PX) };
                 polyline(out, &pts);
             }
             // Extension lines where the lines don't reach the arc.

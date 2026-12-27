@@ -15,6 +15,7 @@ pub mod palette;
 pub mod png;
 pub mod print;
 pub mod sketch_mode;
+pub mod sketch_split;
 pub mod system_info;
 pub mod view_look;
 

@@ -269,9 +269,25 @@ impl ProfileLoop {
     }
 
     pub fn tessellate(&self, tol: f64) -> Vec<DVec2> {
+        self.joined_points(|s| s.tessellate(tol))
+    }
+
+    /// [`Curve2::tessellate_near`] of every segment.
+    pub fn tessellate_near(&self, tol: f64, near: &BBox, fine: f64) -> Vec<DVec2> {
+        self.joined_points(|s| {
+            let mut points = s.to_curve().tessellate_near(tol, near, fine);
+            let start = s.point_at(0.0);
+            if points.last().is_some_and(|q| q.distance(start) < points[0].distance(start)) {
+                points.reverse();
+            }
+            points
+        })
+    }
+
+    fn joined_points(&self, of: impl Fn(&ProfileSegment) -> Vec<DVec2>) -> Vec<DVec2> {
         let mut out = Vec::new();
         for s in &self.segments {
-            let pts = s.tessellate(tol);
+            let pts = of(s);
             let skip = if out.is_empty() { 0 } else { 1 };
             out.extend(pts.into_iter().skip(skip));
         }
@@ -356,6 +372,10 @@ pub struct Region {
 }
 
 impl Region {
+    /// Whether any of its sides isn't straight.
+    pub fn is_curved(&self) -> bool {
+        self.holes.iter().chain([&self.outer]).flat_map(|l| &l.segments).any(|s| !matches!(s, ProfileSegment::Line { .. }))
+    }
     /// Net area (outer minus holes).
     pub fn area(&self) -> f64 {
         self.outer.signed_area() + self.holes.iter().map(|h| h.signed_area()).sum::<f64>()

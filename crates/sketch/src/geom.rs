@@ -364,6 +364,38 @@ impl Curve2 {
         self.tessellate_params(tol).into_iter().map(|(_, p)| p).collect()
     }
 
+    /// [`Self::tessellate`] by `tol`, the pieces in or next to `near` split on until they are within `fine` of the curve.
+    pub fn tessellate_near(&self, tol: f64, near: &BBox, fine: f64) -> Vec<DVec2> {
+        let base = self.tessellate_params(tol);
+        if fine >= tol || matches!(self, Curve2::Line { .. }) {
+            return base.into_iter().map(|(_, p)| p).collect();
+        }
+        let mut out = vec![base[0].1];
+        for w in base.windows(2) {
+            self.split_near(w[0], w[1], near, fine, 0, &mut out);
+        }
+        out
+    }
+
+    fn split_near(&self, a: (f64, DVec2), b: (f64, DVec2), near: &BBox, fine: f64, depth: u32, out: &mut Vec<DVec2>) {
+        let mid = 0.5 * (a.0 + b.0);
+        let m = (mid, self.point(mid));
+        let chord = b.1 - a.1;
+        let l = chord.length();
+        let off = |q: DVec2| if l > 1e-300 { (q - a.1).perp_dot(chord).abs() / l } else { (q - a.1).length() };
+        let mut sag = off(m.1);
+        // (A spline's piece can cross its chord in the middle.)
+        if matches!(self, Curve2::Nurbs(_)) {
+            sag = sag.max(off(self.point(0.5 * (a.0 + mid)))).max(off(self.point(0.5 * (mid + b.0))));
+        }
+        let reach = || BBox::from_points([a.1, m.1, b.1]).expanded(2.0 * sag);
+        if sag <= fine || depth >= 24 || !reach().intersects(near) {
+            return out.push(b.1);
+        }
+        self.split_near(a, m, near, fine, depth + 1, out);
+        self.split_near(m, b, near, fine, depth + 1, out);
+    }
+
     /// Closest parameter / point / distance to `p` (restricted to the curve's domain).
     pub fn closest(&self, p: DVec2) -> (f64, DVec2, f64) {
         match self {
@@ -625,6 +657,36 @@ fn refine(c: &Curve2, ta: f64, pa: DVec2, tb: f64, pb: DVec2, tol: f64, depth: u
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// How far a polyline strays from the circle of radius 1 inside `near`.
+    fn strays(points: &[DVec2], near: &BBox) -> f64 {
+        let inside = |p: &DVec2| near.contains(*p);
+        points.windows(2).map(|w| (w[0] + w[1]) * 0.5).filter(inside).map(|p| 1.0 - p.length()).fold(0.0, f64::max)
+    }
+
+    #[test]
+    fn a_curve_is_split_fine_where_it_is_looked_at() {
+        let circle = Curve2::Circle { center: DVec2::ZERO, radius: 1.0 };
+        let near = BBox { min: DVec2::new(0.99, -0.001), max: DVec2::new(1.01, 0.001) };
+        let (tol, fine) = (1e-3, 1e-10);
+        let points = circle.tessellate_near(tol, &near, fine);
+        assert!(strays(&circle.tessellate(tol), &near.expanded(0.1)) > 1e-4);
+        assert!(strays(&points, &near) <= fine, "{}", strays(&points, &near));
+        // The rest of it stays as it was: split everywhere it would take 220 000 pieces.
+        assert!(points.len() < 1000, "{} points", points.len());
+        assert!(circle.tessellate(tol).iter().all(|p| points.contains(p)));
+        assert_eq!(circle.tessellate_near(tol, &near, 2e-3), circle.tessellate(tol));
+    }
+
+    #[test]
+    fn a_spline_that_crosses_its_chord_in_the_middle_is_split() {
+        let s = Curve2::Nurbs(Nurbs { degree: 3, knots: vec![0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0, 1.0], ctrl: vec![DVec2::ZERO, DVec2::new(1.0, 1.0), DVec2::new(2.0, -1.0), DVec2::new(3.0, 0.0)], weights: None });
+        let near = s.bbox().expanded(1.0);
+        assert_eq!(s.tessellate(10.0).len(), 5);
+        let points = s.tessellate_near(10.0, &near, 1e-4);
+        let far = points.windows(2).map(|w| s.closest((w[0] + w[1]) * 0.5).2).fold(0.0, f64::max);
+        assert!(points.len() > 20 && far <= 2e-4, "{} points, {far}", points.len());
+    }
 
     /// Live's pick square round the pointer, in live's view of a Top sketch (x 3.0 / 0.87, y 1.7 / -1.5 px a mm):
     /// the line along y = 0 is 4.6 px from a click 3 mm below it (ui-parity sketch-offset: hit) and 7.7 px from one

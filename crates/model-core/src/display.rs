@@ -346,6 +346,10 @@ pub struct SketchCurveDisplay {
     pub state: SketchEntityState,
     /// A spline's handle arm (drawn as Onshape's thin grey handle line).
     pub handle: bool,
+    /// What `points` were taken from (sketch coordinates; none for a line): drawn finer than them where the view is
+    /// closer.
+    #[serde(skip)]
+    pub curve: Option<noshape_sketch::Curve2>,
 }
 
 #[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
@@ -382,6 +386,9 @@ pub struct SketchRegionDisplay {
     /// the Sketch 1 row, 1 face).
     #[serde(default)]
     pub inner: bool,
+    /// What the triangles were made from (none if it has straight sides only).
+    #[serde(skip)]
+    pub shape: Option<Arc<noshape_sketch::Region>>,
 }
 
 /// Coordinate frame of a sketch plane (world space).
@@ -462,6 +469,9 @@ pub struct SketchDisplay {
     pub feature: FeatureId,
     pub name: String,
     pub frame: PlaneFrame,
+    /// How far its curves' points may leave them (m).
+    #[serde(skip)]
+    pub tolerance: f64,
     pub curves: Vec<SketchCurveDisplay>,
     pub points: Vec<SketchPointDisplay>,
     pub regions: Vec<SketchRegionDisplay>,

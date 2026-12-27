@@ -1582,6 +1582,7 @@ impl PartStudioView {
     /// stripes (which can hide the edges).
     fn scene_options(&mut self, cx: &App) -> SceneOptions {
         let mut o = self.opts.clone();
+        o.sketch_view = Some(self.sketch_view(cx));
         o.replaced_meshes = self.thickness_meshes(cx);
         o.preview_bodies = self.preview_body_ids();
         o.preview_lit = self.preview_keeps_part_look();
@@ -1669,6 +1670,38 @@ impl PartStudioView {
         self.set_built(built, base, cx);
         self.refresh_scene(true, cx);
         cx.notify();
+    }
+
+    /// The view the sketches are drawn for (`SceneOptions::sketch_view`).
+    fn sketch_view(&self, cx: &App) -> (noshape_render::Camera, glam::DVec2) {
+        let v = self.viewport.read(cx);
+        (v.camera, v.size())
+    }
+
+    /// Zoomed in or moved to where the sketches' curves are split too coarsely: the scene built again for the view, off
+    /// the UI thread (they are split ahead of the zoom, so what shows meanwhile is still smooth).
+    fn split_sketches(&mut self, cx: &mut Context<Self>) {
+        let (camera, size) = self.sketch_view(cx);
+        if self.ui.split_task.is_some() || !self.built.as_ref().is_some_and(|b| b.sketches_too_coarse(&camera, size)) {
+            return;
+        }
+        let opts = self.scene_options(cx);
+        let job = SceneJob { shown: self.display_for_scene(), base: self.preview_base_job(&opts, cx), opts };
+        let of = (self.display_seq, self.scene_gen, self.built_seq);
+        let (cache, up) = (self.cache.clone(), self.gpu.uploader().clone());
+        let build = cx.background_spawn(async move { job.build(&cache, &up) });
+        self.ui.split_task = Some(cx.spawn(async move |this, cx| {
+            let (built, base) = build.await;
+            let _ = this.update(cx, |this: &mut Self, cx| {
+                this.ui.split_task = None;
+                if (this.display_seq, this.scene_gen, this.built_seq) == of {
+                    this.set_built(built, base, cx);
+                    this.refresh_scene(true, cx);
+                    cx.notify();
+                }
+                this.split_sketches(cx);
+            });
+        }));
     }
 
     fn refresh_scene(&mut self, geometry_changed: bool, cx: &mut Context<Self>) {
@@ -1897,7 +1930,7 @@ impl PartStudioView {
         let shown = self.with_plane_drag(self.display.clone());
         let extra_len = extra.len();
         let text_hover = self.hovered_text_glyphs(&selection, cx);
-        let mut scene = scene_builder::with_highlights(built, &shown, &selection, single_hover.as_ref(), &accent, extra, scene_builder::Highlighting { errors: &blamed, dialog: self.edit.is_some(), untinted_parts: self.edit.is_some() || self.ui.appearance_edit.as_ref().is_some_and(|e| matches!(e.target, appearance::EditTarget::Parts(_))), untinted_faces: self.ui.appearance_edit.as_ref().is_some_and(|e| matches!(e.target, appearance::EditTarget::Faces(..) | appearance::EditTarget::Feature(..) | appearance::EditTarget::Features(_))), regions_outlined: self.tool_failed(), curves_hovered: self.sketch.is_none() && self.ui.list_hover.is_some_and(|f| self.display.sketches.iter().any(|s| s.feature == f)), faces_hovered: !sm_lit.is_empty(), hovered_too: &text_hover, editing_sketch: self.opts.editing_sketch, vertex_marked: self.vertex_marked(cx) }, self.gpu.uploader());
+        let mut scene = scene_builder::with_highlights(built, &shown, &selection, single_hover.as_ref(), &accent, extra, scene_builder::Highlighting { errors: &blamed, dialog: self.edit.is_some(), untinted_parts: self.edit.is_some() || self.ui.appearance_edit.as_ref().is_some_and(|e| matches!(e.target, appearance::EditTarget::Parts(_))), untinted_faces: self.ui.appearance_edit.as_ref().is_some_and(|e| matches!(e.target, appearance::EditTarget::Faces(..) | appearance::EditTarget::Feature(..) | appearance::EditTarget::Features(_))), regions_outlined: self.tool_failed(), curves_hovered: self.sketch.is_none() && self.ui.list_hover.is_some_and(|f| self.display.sketches.iter().any(|s| s.feature == f)), faces_hovered: !sm_lit.is_empty(), hovered_too: &text_hover, editing_sketch: self.opts.editing_sketch, vertex_marked: self.vertex_marked(cx), sketch_view: Some(self.sketch_view(cx)) }, self.gpu.uploader());
         if let Some(slot) = self.ui.cap_hover.and_then(|k| scene.clip_hovered.get_mut(k)) {
             *slot = true;
         }
@@ -3188,6 +3221,9 @@ impl PartStudioView {
             && self.shown_sketch_hover_id(gpu, cx) != resolved
         {
             self.apply_hover_pick(gpu, vp, window, cx);
+        }
+        if matches!(ev, ViewportEvent::CameraChanged) {
+            self.split_sketches(cx);
         }
         // Screen-sized geometry built here follows the zoom: resize it when
         // the scale changes, without re-rendering (perf; the manipulators'
