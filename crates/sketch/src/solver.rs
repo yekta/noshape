@@ -2513,7 +2513,7 @@ impl Sketch {
         self.drag_graph().dragged(handles).is_some()
     }
 
-    /// A chamfer's line dragged alone puts the chamfer's corner under the pointer, wherever it was pressed (live2
+    /// A chamfer's line or a fillet's arc dragged alone puts its corner under the pointer, wherever it was pressed (live2
     /// hm1226-chadrag, hm1225-rare-edit s115). Not on a closed outline, whose corner goes as far as the pointer does (live
     /// sc183-chamfer-drag s39).
     fn chamfers_by_corner(&self, handles: &[(DragHandle, DVec2)]) -> Vec<(DragHandle, DVec2)> {
@@ -2537,8 +2537,26 @@ impl Sketch {
         lines.len() == 2 && lines.iter().all(|l| self.endpoints(*l).is_some_and(|(s, e)| loose(s) || loose(e)))
     }
 
+    /// The corner point a fillet's arc rounds: on no curve's end, and on both lines the arc is tangent to.
+    fn fillet_corner_of(&self, arc: EntityId) -> Option<EntityId> {
+        let lines: Vec<EntityId> = self.constraints().filter_map(|c| match c.kind {
+            ConstraintKind::Tangent { a, b } if b == arc && self.kind(a) == Some(EntityKind::Line) => Some(a),
+            _ => None,
+        }).collect();
+        let [l, m] = lines.as_slice() else { return None };
+        let on = |p: EntityId, line: EntityId| self.constraints().any(|c| matches!(c.kind, ConstraintKind::Coincident { a, b } if a == p && b == line));
+        self.constraints().find_map(|c| match c.kind {
+            ConstraintKind::Coincident { a, b } if b == *l && self.kind(a) == Some(EntityKind::Point) && self.users_of_point(a).is_empty() && on(a, *m) => Some(a),
+            _ => None,
+        })
+    }
+
     /// The corner point of the chamfer `line` is: a dimensioned construction line runs from it to each of the line's ends.
+    /// Of an arc, the fillet's.
     fn chamfer_corner_of(&self, line: EntityId) -> Option<EntityId> {
+        if self.kind(line) == Some(EntityKind::Arc) && self.radius_dimensioned(line) {
+            return self.fillet_corner_of(line);
+        }
         if self.kind(line) != Some(EntityKind::Line) || self.entity(line)?.construction {
             return None;
         }

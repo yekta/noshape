@@ -1580,6 +1580,39 @@ fn a_dragged_chamfers_corner_goes_under_the_pointer() {
     }
 }
 
+/// Live2 hm1226-chadrag s425, s454, two takes each: a fillet's arc between two free lines, level and plumb, does as the
+/// chamfer: its corner goes under the pointer, the radius stays, each far end slides square to its line.
+#[test]
+fn a_dragged_fillets_corner_goes_under_the_pointer() {
+    for (from, corner, to, press, at) in [
+        (v(0.0, -80.27), v(41.03, -80.27), v(41.03, -40.07), v(39.435, -78.835), v(35.52, -74.49)),
+        (v(-100.78, -77.24), v(-60.58, -77.24), v(-60.58, -37.31), v(-62.264, -75.936), v(-58.1, -79.99)),
+    ] {
+        let mut sk = Sketch::new();
+        let [a, b, c] = [from, corner, to].map(|p| sk.add_point(p));
+        let (l1, l2) = (sk.add_line_between(a, b).unwrap(), sk.add_line_between(b, c).unwrap());
+        sk.add_constraint(ConstraintKind::Horizontal { a: l1, b: None }).unwrap();
+        sk.add_constraint(ConstraintKind::Vertical { a: l2, b: None }).unwrap();
+        sk.fillet_corner(b, 5.0).unwrap();
+        assert!(sk.solve().is_solved());
+        let arc = sk.entities().find(|e| e.kind() == EntityKind::Arc).unwrap().id;
+        // In steps, as the pointer goes: held, each step takes the arc from where the last one left it.
+        let mut grab = press;
+        sk.begin_drag(&[(DragHandle::Entity { id: arc, grab }, press)]);
+        for i in 1..=6 {
+            let p = press + (at - press) * (i as f64 / 6.0);
+            assert!(sk.drag(&[(DragHandle::Entity { id: arc, grab }, p)]).is_solved());
+            grab = p;
+        }
+        let near = |p: DVec2, want: DVec2| (p - want).length() < 1e-6;
+        assert!(near(sk.point(b).unwrap(), at), "corner {:?}, live {at:?}", sk.point(b));
+        let Some(Curve2::Arc { center, radius, .. }) = sk.curve(arc) else { panic!("an arc") };
+        let inside = at + v(-5.0, 5.0);
+        assert!((radius - 5.0).abs() < 1e-6 && near(center, inside), "centre {center:?}, live {inside:?}, radius {radius}");
+        assert!(near(sk.point(a).unwrap(), v(from.x, at.y)) && near(sk.point(c).unwrap(), v(at.x, to.y)), "far ends {:?} {:?}", sk.point(a), sk.point(c));
+    }
+}
+
 /// Live sc183-chamfer-drag s39: on a rectangle the corner goes as far as the pointer does, not under it.
 #[test]
 fn a_dragged_chamfer_on_a_rectangle_goes_as_far_as_the_pointer() {
