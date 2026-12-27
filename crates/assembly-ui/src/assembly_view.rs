@@ -1702,8 +1702,9 @@ impl AssemblyView {
         h.hover_occurrences = self.bom_hovered_occurrences();
         h.selected_occurrences = self.bom_selected_occurrences();
         h.selected_tops.extend(match &self.ui.menu_row {
-            Some(MenuRow::ExplodeStep(_, _, ids)) => ids.clone(),
-            _ => self.ui.step_hover.clone(),
+            Some(MenuRow::ExplodeStep(_, _, ids)) if !self.ui.menu_row_dark => ids.clone(),
+            Some(_) => Vec::new(),
+            None => self.ui.step_hover.clone(),
         });
         if let Some(m) = &self.ui.measure {
             h.selected_entities.extend(m.iter().cloned());
@@ -1830,7 +1831,7 @@ impl AssemblyView {
             for ms in &self.result.mates {
                 let pending = new_mate == Some(ms.id) && asm.mate(ms.id).is_none();
                 let visible = match asm.mate(ms.id) {
-                    Some(m) => (!picking && ((self.show_mates && !m.hidden && !ms.inactive) || self.selected_mate == Some(m.id) || self.list_hover_mate == Some(m.id) || shown_mode.contains(&m.id))) || shown_mate == Some(m.id),
+                    Some(m) => (!picking && ((self.show_mates && !m.hidden && !ms.inactive) || self.selected_mate == Some(m.id) || self.lit_mate() == Some(m.id) || shown_mode.contains(&m.id))) || shown_mate == Some(m.id),
                     None if pending => true,
                     None => continue,
                 };
@@ -2696,6 +2697,7 @@ impl AssemblyView {
     /// `row`'s menu opens: the row and what it lights stay lit until the menu closes.
     pub(super) fn hold_menu_row(&mut self, row: MenuRow, cx: &mut Context<Self>) {
         self.ui.menu_row = Some(row);
+        self.ui.menu_row_dark = crate::os_menu::beside_a_menu(cx);
         self.refresh_scene(false, cx);
         cx.notify();
     }
@@ -2705,13 +2707,16 @@ impl AssemblyView {
     }
 
     fn origin_lit(&self) -> bool {
-        self.ui.origin_row_hover || self.menu_on(&MenuRow::Origin)
+        match &self.ui.menu_row {
+            Some(row) => *row == MenuRow::Origin && !self.ui.menu_row_dark,
+            None => self.ui.origin_row_hover,
+        }
     }
 
     /// The instance its row lights: the one whose menu is open, else the one under the pointer.
     fn lit_instance(&self) -> Option<InstanceId> {
         match &self.ui.menu_row {
-            Some(MenuRow::Instance(path)) => path.first().copied(),
+            Some(MenuRow::Instance(path)) if !self.ui.menu_row_dark => path.first().copied(),
             Some(_) => None,
             None => self.ui.list_hover,
         }
@@ -2720,7 +2725,7 @@ impl AssemblyView {
     /// The mate, connector or pattern its row lights, as [`Self::lit_instance`].
     fn lit_mate(&self) -> Option<MateId> {
         match &self.ui.menu_row {
-            Some(MenuRow::Mate(id)) => Some(*id),
+            Some(MenuRow::Mate(id)) if !self.ui.menu_row_dark => Some(*id),
             Some(_) => None,
             None => self.list_hover_mate,
         }

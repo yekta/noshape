@@ -8294,8 +8294,10 @@ impl PartStudioView {
                 // (The open menu lights the row from here: the pointer's leave can be lost behind the menu.)
                 this.ui.list_hover_next = None;
                 let hovered = this.ui.list_hover.take().is_some();
-                if hovered || this.ui.list_menu != Some(id) {
+                let dark = crate::os_menu::beside_a_menu(cx);
+                if hovered || this.ui.list_menu != Some(id) || this.ui.menu_dark != dark {
                     this.ui.list_menu = Some(id);
+                    this.ui.menu_dark = dark;
                     this.refresh_scene(false, cx);
                     cx.notify();
                 }
@@ -9597,7 +9599,7 @@ impl Render for PartStudioView {
         }
         if !crate::os_menu::is_open(cx) {
             self.ui.menu_folder = None;
-            if self.ui.menu_ref.take().is_some() {
+            if self.ui.menu_ref.take().is_some() | std::mem::take(&mut self.ui.menu_dark) {
                 self.refresh_scene(false, cx);
             }
         }
