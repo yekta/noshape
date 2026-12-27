@@ -1999,28 +1999,11 @@ pub fn resolve_connector_aligned(ctx: &Arc<Context>, body: Option<&BodyId>, refe
         Reference::Face(_) => {
             let (bi, fi) = *ev.resolve_faces(std::slice::from_ref(align)).first()?;
             let face = ev.face_shape(bi, fi).ok()?;
-            // An edge's midpoint on a curved side runs its own way or, for a rounded edge and connectors saved before
-            // that was known, the way the side's loop does (live spline-fillet-asm: the fillet's edge along its top -y).
-            if own_way
-                && let Reference::Implicit { on, .. } = reference
-                && let Some(&(be, ei)) = ev.resolve_edges(std::slice::from_ref(&**on)).first()
-                && be == bi
-                && let Some(d) = super::side::own_way(&ev.ctx, &ev.ctx.bodies[bi], fi, ei)
-            {
-                return Some(connector_frame(frame.origin, d));
-            }
             if let Reference::Implicit { on, inference: Inference::Midpoint } = reference
-                && matches!(face.face_surface(), Ok(noshape_kernel::Surface::Bezier { .. } | noshape_kernel::Surface::BSpline { .. } | noshape_kernel::Surface::Extrusion { .. }))
-                && let Some(&(be, ei)) = ev.resolve_edges(std::slice::from_ref(&**on)).first()
-                && let Ok(edge) = ev.edge_shape(be, ei)
-                && let Ok(i) = edge.edge_info()
-                && let Ok([_, d, ..]) = edge.derivatives_at((i.first_param + i.last_param) * 0.5)
-                && d.length() > 1e-12
-                // (An edge not bounding the face keeps the face's normal: a stored connector must still resolve.)
-                && let Ok(o) = face.edge_orientation_in(&edge)
+                && let Some(&on) = ev.resolve_edges(std::slice::from_ref(&**on)).first()
+                && let Some(way) = crate::regen::side::middle_way(&ev, (bi, fi), on, own_way)
             {
-                let reversed = o == noshape_kernel::Orientation::Reversed;
-                return Some(connector_frame(frame.origin, if reversed { -d } else { d }.normalize()));
+                return Some(connector_frame(frame.origin, way));
             }
             face.normal_at_point(frame.origin).ok()?
         }
@@ -2234,8 +2217,8 @@ pub fn inference_candidates(ctx: &Arc<Context>, body: Option<&BodyId>, on: &Refe
                         // up the straight side (live asm-mc-on-spline-face, rq-1128), along the spline from the side's
                         // middle (live asm-spline-fastened-block-to-spline-face: Z its tangent, X +z).
                         edges.sort_by_key(|(_, info)| !matches!(info.curve, noshape_kernel::Curve::Line { .. }));
-                        let way = super::side::own_way_on(on);
-                        if let Some(en) = super::side::first_edge(ctx, b, fi as usize).and_then(|ei| b.edges.get(ei)) {
+                        let way = crate::regen::side::own_way_on(on);
+                        if let Some(en) = crate::regen::side::first_edge(ctx, b, fi as usize).and_then(|ei| b.edges.get(ei)) {
                             refs.push((implicit(&Reference::Edge((**en).clone()), Inference::Midpoint), Some(way.clone())));
                         }
                         for (ei, info) in edges {
