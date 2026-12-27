@@ -1,22 +1,15 @@
-# design: current state (2026-12-27 00:11 UTC)
+# design: current state (2026-12-27 00:21 UTC)
 
-## FIRST (12-27 00:11 UTC)
+## FIRST (12-27 00:21 UTC, wins over everything below)
 
-- look's `agent/look-after` is now `2b3c127ceb` (18 commits on the lead's corners `cf2553e847`; neither on main yet, look sends the landed sha). My cut `design-cut` = `85f341fd1e` still stands on look's old `d0ea4b27e4`: `git rebase --onto agent/look-after d0ea4b27e4` for the cut, then the rest of `agent/design-typed` on top; look's and the lead's values win.
-- After the rebase bring both waiting copies (ymini2 ticket 38112, spark) to it before they start; nothing has run on either yet.
-- **Lead's order**: on top of `cf2553e847` run `stands_on_the_scale` in every UI crate I touch (assembly, drawing, feature-studio, history, part-studio, release, start, variable-studio). `ty3-host.sh` has only part of them: add the filter for each.
-- New in crates/ui: `page_card` = 8 (only text or a picture inside), `page_popover` = 12 (buttons, fields or rows close to its corners); `modal.radius` = 12; feature dialogs and side panels stay 16. `Ruler::new` takes `menu.inset` as its third argument. My popups that use `page_card` round rows or fields go to `page_popover`: history_filter_panel.rs, notifications.rs, date_time_field.rs, sketch.rs near 7585 (check that look hasn't done them).
-
-## STATE 23:22 UTC (wins over everything below)
-
-- **Corner rule (user, through the lead, 23:2x)**: an item is never rounder than 8, however high; the outer corner is inner + room only where two rounded shapes stand 8 px or less apart. The lead lands it from `lead-corners` (size.lg/xl = radius.md, `start.tile.folder-radius`, notices on radius.lg): **keep the lead's values in the rebase**. Mine so far: Create Drawing's tiles, the palette's field, the grey over a field, the sheet-insert button (`85f341fd1e`, in the cut). Still to look for: mine that build a corner from `size.lg/xl.radius` (`pane.rs` 22, 27), and dialogs, insert dialogs, properties in the pictures.
-- **Next cut = tag `design-cut` = `85f341fd1e`** (`b71db0aae7` + those corners): `6a34f169e6` + the camera menu as wide as its longest row + a menu with no room under or over its button stands beside it (`OsMenu::beside`, new look only) + a look change clears a mate dialog's lit row. chk.sh passed; **not compiled yet**.
-- Both waiting copies hold it (checksums compared): ymini2's (unit `design-ty3`, `ty3.log`; its script now runs app-core's tests and the `camera_menu` ones too) and spark's (unit `design-tyapp`, stands aside until about 01:50 by the lead's order).
-- After the app, unit `design-cut` takes the pictures and the Classic comparison (`cut/cut.out`). view-cube-iso is in both now, also at 1280 x 800 (`cut/tall/{light,dark}/view-cube-iso`).
-- In this cut, to tick in TICKETS once played: NEW-LOOK-CAMERA-MENU-CUT, NEW-LOOK-DARK-DIMENSION-BUTTON, NEW-LOOK-TALL-DIALOG-OVER-TABS, LOOK-SWITCH-ROW-HOVER-STAYS.
-- **Cut after that = tip of `agent/design-typed` = `cd9cdaf622`** (only chk.sh): the dialog feet, 159 heights and places, and `noshape_ui::light()`, `strong_line()`, `whole()`, `corner()` for thin text, 2 px lines, faded marks and corners. The guard's sum is 1,879. The order differs from the cut (the two menu commits sit on top): rebase the branch on the cut once it has landed.
-- Left in my files: mostly Classic's one-off colours and sizes; next sketch.rs, workspace.rs, drawing_drawprops.rs, assembly_panels.rs.
-- Order: ty3 green, look-after on main, rebase, pictures, paths to the lead, queue.
+- **Next cut = tag `design-cut` = `18cae1ef1a`**, 22 commits on look's `agent/look-after` = `2b3c127ceb` (which stands on the lead's corners `cf2553e847`; neither on main yet: the lead's is in its land check, look sends the landed sha). Rebased, look's and the lead's values kept. Syntax and guard pass, the theme's 21 tests pass here; **not compiled, no crate tests, pictures or Classic comparison yet**.
+- **Both waiting copies hold it** (checksums compared, 00:18): ymini2 (unit `design-ty3`, ticket 38112, among those the lead set aside; `ty3.log`) and spark (unit `design-tyapp`, until about 01:50). Then unit `design-cut` takes pictures and the comparison (`cut/cut.out`).
+- `ty3-host.sh` now runs `stands_on_the_scale` in all eight crates the lead named (assembly-ui and variable-studio-ui with their whole suites, part-studio-ui through `new_look`).
+- **Popups sorted**: 12 (`page_popover`) for the notifications, the history filter and a Variable Studio's help (a rounded box 3 px inside it); look had done the calendar, colours, degree of freedom, sketch tolerance, Bezier degree. The rest keeps 8 (`page_card`): filter help, drawing tool help, exploding note, file card, tab preview, tab switcher (its tiles stand 10 px in).
+- **Cut after that = `agent/design-typed` = `16a2445ba7`** (tag `design-typed-full`), four commits on `design-cut`: dialog feet; 159 heights and places; thin text, thick lines, faded marks; Mirror strategy's table with room to its card's edges and Material's values without a line under each. Syntax and guard only. Guard's sum 1,879. The folders' guide lines have no tick any more: check in a picture.
+- To tick in TICKETS once played: NEW-LOOK-CAMERA-MENU-CUT, NEW-LOOK-DARK-DIMENSION-BUTTON, NEW-LOOK-TALL-DIALOG-OVER-TABS, LOOK-SWITCH-ROW-HOVER-STAYS.
+- Order: ty3 green, look-after on main, rebase, pictures, paths to the lead, queue `design-cut` alone (the branch goes on afterwards). Then sketch.rs, workspace.rs, drawing_drawprops.rs, assembly_panels.rs: mostly Classic's one-off colours and sizes.
+- **Corner rule**: an item is never rounder than 8, however high; the outer corner is inner + room only where two rounded shapes stand 8 px or less apart. Dialogs and messages 12, feature dialogs and side panels 16.
 
 ## STATE 22:56 UTC (what the part above doesn't change still holds)
 
