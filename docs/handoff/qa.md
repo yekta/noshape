@@ -22,12 +22,12 @@ committed: `git worktree remove --force` that path when done).
    is over 0.1 s slower). Still open: rack2 feature 54 (chamfer) 1.21 -> 1.45 s, dimple_rims_curved feature 19 1.87 -> 1.97 s (only note it). What didn't fit: a second
    ticket with rack2, dimple_rims_curved, dock, AppleWatchDock only. If the chamfer holds up: 5501f686 against 0088dfd7 first. Verdict to the lead by 22:35.
 4. **qa-vp** (vibe2 unit, queued behind it): c2-valve-config 3 and 1 mm and pulley02-maxwell on v0.4.118, 5501f686, 0088dfd7 -> ~/keep/qa/ud119/vp.log, VP-DONE. Tell the lead.
-5. **Classic dark:** parts 1 and 2 done, nothing worse. Part 3 on spark (dark3.log, OLDLOOK-DONE at about 21:26): judge with `bin/drkcrop.sh 3 <name> <take>:<picture>` (take names
-   without .dark), tell the lead by 22:30. Expected: clock times, folder path, unlit row / no eye / no outline under a right-click menu, menus 1 px lower.
+5. **Classic dark is done** (168 recordings, 0 not measured, nothing worse; lead told 21:27). Expected against v0.4.118: clock times, folder path, under a right-click menu an unlit row,
+   no eye, no outline, menus 1 px lower or 18 px higher (a row that now wraps).
    Pictures that change from replay to replay, never new: ver-version-properties-tree 02 06 08 10 12, ver-toggle-merges 02 04 06, ver-merge-drawing-info 02 06 08,
-   appearance-part-mixer-tab 07 08, fs-ed-ctrl-click-definition 08, ver-repair-close-zoom 02 06 08 10 12, ver-compare-moved-feature 04 08.
-6. **To file:** TOOLBAR-MENU-BUTTON-UNLIT (P3 psui, light too: a toolbar button goes unlit while its right-click menu is open): look for live's picture of toolbar-rclick-customize
-   step 1, else one line for live2 in the relay file. Check that the assembly menu 18 px higher (asm-triad-z-anti-align-with-z 04) comes from 8501f1677d's second line.
+   appearance-part-mixer-tab 07 08, fs-ed-ctrl-click-definition 08, ver-repair-close-zoom 02 06 08 10 12, ver-compare-moved-feature 04 08,
+   exp377-sketch-dxf 05 08, ver-vrow-publish-fs-dialog 02 06 08.
+6. Nothing left to file: a toolbar button unlit under its right-click menu is as live (live/part-studio/331z-toolbar-rmb-zoom3x.png); the 18 px menu is the wrapped row.
 7. **Install and update check:** qa-rel0119 is stopped. For the next release, once its tag is pushed: `systemd-run -q --unit qa-relnext -E HOME=/root -E PATH=$PATH /bin/bash
    /root/qa-scratch/bin/relnext.sh <version> <full sha>` (films from 0.4.117, 0.4.118 and fresh, 3 OSes; CLI to vibe2; ends RELNEXT-DONE). Not mac-smoke.sh.
 
