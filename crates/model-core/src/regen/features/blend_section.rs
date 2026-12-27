@@ -1444,6 +1444,39 @@ fn tangent_next_edge(body: &Shape, at: DVec3, dir: DVec3, skip: usize) -> Option
     })
 }
 
+/// The cosine of 0.1 rad: OCCT runs a round on past a corner this slight.
+const SLIGHT: f64 = 0.995_004;
+
+/// Whether `edge`, leading `out` at its end `p`, meets the next edge there at a slight corner (1.15 to 5.7 degrees)
+/// where the part turns away from it, the other edges `at` that vertex as good as smooth.
+pub fn slight_corner(edges: &[Shape], at: &[usize], faces: &[Shape], ef: &[Vec<u32>], edge: usize, (p, out): (DVec3, DVec3)) -> bool {
+    let normals = |e: usize| -> Option<[DVec3; 2]> {
+        let [a, b] = ef.get(e)?[..] else { return None };
+        Some([faces.get(a as usize)?.normal_at_point(p).ok()?.try_normalize()?, faces.get(b as usize)?.normal_at_point(p).ok()?.try_normalize()?])
+    };
+    let Some([na, nb]) = normals(edge) else { return false };
+    let (mut next, mut smooth) = (Vec::new(), 0);
+    for &o in at.iter().filter(|o| **o != edge) {
+        match normals(o) {
+            Some([a, b]) if a.dot(b) >= SLIGHT => smooth += 1,
+            Some(_) => next.push(o),
+            None => return false,
+        }
+    }
+    let ([next], true) = (&next[..], smooth > 0) else { return false };
+    let Some(info) = edges.get(*next).and_then(|e| e.edge_info().ok()) else { return false };
+    let from_start = edges[*next].point_at(info.first_param).is_ok_and(|q| (q - p).length() < 1e-9);
+    let (t, sign) = if from_start { (info.first_param, 1.0) } else { (info.last_param, -1.0) };
+    let Some(d) = edges[*next].tangent_at(t).ok().and_then(|d| d.try_normalize()).map(|d| d * sign) else { return false };
+    (SLIGHT..=0.9998).contains(&d.dot(out)) && d.dot(na + nb) < 0.0
+}
+
+/// The body's edges with an end at `p`.
+fn edges_ending_at(edges: &[Shape], p: DVec3) -> Vec<usize> {
+    let ends = |e: &Shape| e.edge_info().is_ok_and(|i| (i.start - p).length() < 1e-9 || (i.end - p).length() < 1e-9);
+    (0..edges.len()).filter(|&i| ends(&edges[i])).collect()
+}
+
 /// The point and the chain-forward tangent at `fraction` of the chain of
 /// `edges` (as a partial fillet's bounds measure it, along each edge's
 /// parameter), and the chain's length: where a partial fillet's bound
@@ -2043,6 +2076,27 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
         eprintln!("section blend: ranges {ranges:?} of {total}");
     }
     let partial = spec.partial.is_some() || ranges.len() > 1;
+    // Running on into a tangent neighbour: the section carries on until it leaves the part (a chamfer's prism, G7),
+    // not a fixed distance.
+    let off_the_part = |end: DVec3, out: DVec3, ext: f64, fr: &Frame, side1_first: bool| -> FResult<f64> {
+        let bb = shape.bounding_box(false)?;
+        let limit = (bb.max - bb.min).length() + ext;
+        let mut e = ext;
+        while e < limit {
+            let (f, _, _) = section_face(end + out * e, fr, spec, side1_first)?;
+            if k::distance(&f, shape)?.distance > scale * 1e-9 && shape.classify_point(f.centroid()?, scale * 1e-9)? == k::PointClass::Outside {
+                return Ok(e);
+            }
+            e *= 1.5;
+        }
+        Ok(limit)
+    };
+    // A chain's free end at a slight corner: the round runs on past it and the next side cuts it off (live
+    // hm1227-asm-mc-spline-sides).
+    let slight = |p: DVec3, out: DVec3, edge: usize| {
+        let edges = shape.edges();
+        spec.run_on && spec.reference.is_none() && slight_corner(&edges, &edges_ending_at(&edges, p), &faces, &ef, edge, (p, out))
+    };
     // Other curves (live NE: an elliptic boss's foot): sections along the
     // whole chain, lofted into one tool (live's blend face is one spline).
     let general = chain.iter().any(|c| c.shape.edge_info().is_ok_and(|i| !matches!(i.curve, k::Curve::Line { .. } | k::Curve::Circle { .. })));
@@ -2428,6 +2482,7 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
                 let line = matches!(chain[ci].shape.edge_curve(), Ok(k::Curve::Line { .. }));
                 let sharp = (k == 0 && sharp_start) || (k == n && sharp_end);
                 let beside = |q: usize| folds.get(q).is_some_and(|f| f.is_some());
+                let at_slight = convex && !held && !closed && folds[pi].is_none() && (k == 0 || k == n) && free_at(p) && slight(p, if k == 0 { -tangent } else { tangent }, chain[ci].index);
                 let run_on = match run_on {
                     None if line && convex && ((k == 0 && pi > 0 && beside(pi - 1)) || (k == n && beside(pi + 1))) => {
                         let (s1, s2) = setbacks(&fr, &here, side1_first)?;
@@ -2452,6 +2507,10 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
                                 out * e
                             }),
                         }
+                    }
+                    None if at_slight => {
+                        let out = if k == 0 { -tangent } else { tangent };
+                        Some(out * off_the_part(p, out, 2.0 * here.r1.max(here.r2), &fr, side1_first)?)
                     }
                     // A round's line ending free (no other chain edge there) on a face not square to it runs on while that's
                     // off the part, as a line's round alone does: that face trims it (c2-genesis-trunk-hanger's 3.7 rounds into
@@ -2506,7 +2565,7 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
                             // (Past a sharp corner, sections as dense as the piece's own: one 7 mm on from a curving piece's
                             // last made its loft swing out, a tool fifteen times the round.)
                             false => {
-                                let steps = match sharp && spec.reference.is_none() {
+                                let steps = match (sharp || at_slight) && spec.reference.is_none() {
                                     true => (v.length() * n as f64 / (phi - plo)).ceil().clamp(1.0, 16.0) as usize,
                                     false => 1,
                                 };
@@ -2692,6 +2751,9 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
             if gap {
                 return Ok((0.0, false));
             }
+            if slight(p, out, c.index) {
+                return Ok((r_ext, false));
+            }
             let probe = p + out * (r_ext * 0.5) + (fr.u[0] + fr.u[1]) * (r_ext * 0.05);
             Ok((if shape.classify_point(probe, scale * 1e-9)? == k::PointClass::Outside { r_ext } else { 0.0 }, false))
         };
@@ -2705,21 +2767,6 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
             Ok(walls_past(shape, &faces, &ef, c.index, p, out, scale).into_iter().filter(|w| square_to(*w)).map(|w| (&faces[w], p)).collect())
         };
         let (walls0, walls1) = (walls_at(true, e0)?, walls_at(false, e1)?);
-        // Running on into a tangent neighbour: the section carries on until it leaves the part (a chamfer's prism, G7),
-        // not a fixed distance.
-        let off_the_part = |end: DVec3, out: DVec3, ext: f64, fr: &Frame, side1_first: bool| -> FResult<f64> {
-            let bb = shape.bounding_box(false)?;
-            let limit = (bb.max - bb.min).length() + ext;
-            let mut e = ext;
-            while e < limit {
-                let (f, _, _) = section_face(end + out * e, fr, spec, side1_first)?;
-                if k::distance(&f, shape)?.distance > scale * 1e-9 && shape.classify_point(f.centroid()?, scale * 1e-9)? == k::PointClass::Outside {
-                    return Ok(e);
-                }
-                e *= 1.5;
-            }
-            Ok(limit)
-        };
         // A free end where an edge left out folds back along this one: a concave round's arc on an end face, the wall it
         // comes off cut away behind it. The ball rolls straight on along that wall, not round the arc's circle (live
         // fillet-face-chain-duct-1224's small cylinder beside the torus).

@@ -303,26 +303,27 @@ impl TangentLinks {
         self.cut_slivers && self.share_a_face(a, b) && self.convexity(a) * self.convexity(b) < 0
     }
 
+    /// The directions an edge leaves `p` in, from each of its ends there (both for a closed edge).
+    fn leaving(e: &k::Shape, p: glam::DVec3) -> Vec<glam::DVec3> {
+        let Ok(info) = e.edge_info() else { return Vec::new() };
+        let at = |t: f64| e.point_at(t).map(|q| (q - p).length()).unwrap_or(f64::MAX);
+        let near = at(info.first_param).min(at(info.last_param)) + 1e-9;
+        [(info.first_param, 1.0), (info.last_param, -1.0)]
+            .into_iter()
+            .filter(|&(t, _)| at(t) <= near * (1.0 + 1e-6))
+            .filter_map(|(t, s)| {
+                // (The tangent, not the curve's derivatives: an offset curve's third derivative can be undefined.)
+                let d = e.tangent_at(t).ok()?.normalize_or_zero();
+                let step = e.point_at(t + s * 1e-3 * (info.last_param - info.first_param)).ok()? - e.point_at(t).ok()?;
+                Some(if d.dot(step) < 0.0 { -d } else { d })
+            })
+            .collect()
+    }
+
     fn neighbours(&self, ei: usize) -> Vec<usize> {
-        // The directions the edge leaves `p` in, from each of its ends there (both for a closed edge): a chain runs on
-        // where two edges leave a vertex opposite ways, or fold back on each other, but not over a face thinning to
-        // nothing between them (asm-scissor-lift 9cbb0e's Fillet 18: a wall's convex edge and the concave arc of a
-        // round tangent to its plate; fed22d's Fillet 2 runs on over its folds).
-        let leaving = |e: &k::Shape, p: glam::DVec3| -> Vec<glam::DVec3> {
-            let Ok(info) = e.edge_info() else { return Vec::new() };
-            let at = |t: f64| e.point_at(t).map(|q| (q - p).length()).unwrap_or(f64::MAX);
-            let near = at(info.first_param).min(at(info.last_param)) + 1e-9;
-            [(info.first_param, 1.0), (info.last_param, -1.0)]
-                .into_iter()
-                .filter(|&(t, _)| at(t) <= near * (1.0 + 1e-6))
-                .filter_map(|(t, s)| {
-                    // (The tangent, not the curve's derivatives: an offset curve's third derivative can be undefined.)
-                    let d = e.tangent_at(t).ok()?.normalize_or_zero();
-                    let step = e.point_at(t + s * 1e-3 * (info.last_param - info.first_param)).ok()? - e.point_at(t).ok()?;
-                    Some(if d.dot(step) < 0.0 { -d } else { d })
-                })
-                .collect()
-        };
+        // A chain runs on where two edges leave a vertex opposite ways, or fold back on each other, but not over a face
+        // thinning to nothing between them (asm-scissor-lift 9cbb0e's Fillet 18: a wall's convex edge and the concave
+        // arc of a round tangent to its plate; fed22d's Fillet 2 runs on over its folds).
         let mut out = Vec::new();
         let Some(e) = self.edges.get(ei) else { return out };
         for v in e.vertices() {
@@ -336,7 +337,7 @@ impl TangentLinks {
                     && (self.any_convexity || self.edge_faces.get(o).is_some_and(|f| f.len() >= 2))
                     && (!self.on_a_face || self.share_a_face(ei, o))
                     && let Some(x) = self.edges.get(o)
-                    && leaving(e, p).iter().any(|t1| leaving(x, p).iter().any(|t2| t1.dot(*t2) < -0.9998 || (t1.dot(*t2) > 0.9998 && !self.sliver(ei, o))))
+                    && Self::leaving(e, p).iter().any(|t1| Self::leaving(x, p).iter().any(|t2| t1.dot(*t2) < -0.9998 || (t1.dot(*t2) > 0.9998 && !self.sliver(ei, o))))
                     && (self.any_convexity || self.convexity(ei) * self.convexity(o) >= 0)
                 {
                     out.push(o);
@@ -344,6 +345,20 @@ impl TangentLinks {
             }
         }
         out
+    }
+
+    /// Whether a round of the convex `edges` ends at a slight corner ([`super::blend_section::slight_corner`]).
+    fn ends_at_slight_corner(&self, edges: &[usize]) -> bool {
+        edges.iter().filter_map(|&e| Some((e, self.edges.get(e)?))).any(|(e, x)| {
+            x.vertices().iter().any(|v| {
+                let Some(at) = self.shape.index_of(v, ShapeType::Vertex).and_then(|vi| self.vertex_edges.get(vi)) else { return false };
+                let Ok(p) = v.vertex_point() else { return false };
+                let at: Vec<usize> = at.iter().map(|&o| o as usize).collect();
+                at.iter().all(|o| *o == e || !edges.contains(o))
+                    && Self::leaving(x, p).first().is_some_and(|&d| super::blend_section::slight_corner(&self.edges, &at, &self.faces, &self.edge_faces, e, (p, -d)))
+                    && self.convexity(e) > 0
+            })
+        })
     }
 }
 
@@ -1376,6 +1391,13 @@ fn fillet_in(ev: &mut EvalCtx, how: FilletTry, did: &mut FilletDid) -> FResult<(
             super::blend_section::section_blend(ev, bi, &chain, &unpropagated(radius))?;
             continue;
         }
+        // (OCCT runs on round a slight corner too, where live runs the round straight on, with Tangent propagation as well.)
+        if !width
+            && TangentLinks::new(&body.shape).is_some_and(|l| l.ends_at_slight_corner(&chain))
+            && super::blend_section::section_blend(ev, bi, &chain, &unpropagated(radius)).is_ok()
+        {
+            continue;
+        }
         let edges = chain;
         let shapes: Vec<k::Shape> = edges.iter().filter_map(|e| body.shape.sub_shape(ShapeType::Edge, *e).ok()).collect();
         let t0 = std::time::Instant::now();
@@ -2313,6 +2335,15 @@ fn chamfer_in(ev: &mut EvalCtx) -> FResult<()> {
             continue;
         }
         use super::blend_section::{BlendSpec, ChamferRef, Section};
+        // (At a slight corner as well, as a round.)
+        if let k::ChamferSpec::Equal(d) = spec
+            && TangentLinks::new(&body.shape).is_some_and(|l| l.ends_at_slight_corner(&edges))
+        {
+            let spec = BlendSpec { section: Section::Chamfer, r1: d, r2: d, width: None, partial: None, run_on: true, cliff: false, sides: None, overflow: false, reference: None, over_rounds: false };
+            if super::blend_section::section_blend(ev, bi, &edges, &spec).is_ok() {
+                continue;
+            }
+        }
         let faces = body.shape.faces();
         let refs: Vec<usize> = reference.iter().filter_map(|r| faces.iter().position(|f| f.is_same(r))).collect();
         let (r1, r2, angle) = match spec {
