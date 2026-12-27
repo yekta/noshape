@@ -513,7 +513,7 @@ impl AssemblyView {
             .border_b_1()
             .border_l_1()
             .border_color(grid)
-            .map(noshape_ui::pane_head)
+            .map(|d| noshape_ui::table_title(d, grid))
             .child(
                 div()
                     .id(SharedString::from(format!("acfg-fold-{iid}")))

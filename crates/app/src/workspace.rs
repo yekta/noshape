@@ -2332,7 +2332,7 @@ impl Workspace {
             .child(
                 crate::ui::rail_button("rail-performance", "performance", perf_open, true, cx).pl(noshape_ui::spaced(1.))
                     // A software renderer is a performance error (live: a red badge).
-                    .when(perf_error, |d| d.child(div().absolute().left(noshape_ui::spaced(22.)).top(noshape_ui::spaced(16.)).size(px(11.)).rounded(noshape_ui::round()).bg(gpui_kit::rgb_static(0xffffff)).child(crate::assets::icon("error", 11., cx))))
+                    .when(perf_error, |d| d.child(div().absolute().left(noshape_ui::spaced(22.)).top(noshape_ui::spaced(16.)).size(px(11.)).rounded(noshape_ui::round()).bg(if noshape_ui::floating() { noshape_ui::role::surface_panel() } else { gpui_kit::rgb_static(0xffffff) }).child(crate::assets::icon("error", 11., cx))))
                     .tip(if perf_error { "Performance errors detected" } else { "Performance" }, TipSide::Bar(noshape_ui::TipBar::Rail))
                     .map(|d| noshape_app_core::ui_script::mark(d, || "button:Performance".into()))
                     .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.toggle_doc_panel(false, cx))),
