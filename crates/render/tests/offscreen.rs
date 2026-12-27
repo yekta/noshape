@@ -2459,6 +2459,36 @@ fn a_dragged_parts_ground_shadow_is_as_drawn_anew() {
     }
 }
 
+/// A part cut by section planes stands on the ground of what is left of it, not on the whole part's: as a part of that
+/// shape does. (The lit ground of a dark background showed the cut away half as a pale patch.)
+#[test]
+fn a_cut_parts_ground_is_of_what_is_left() {
+    let _gpu = GPU.lock().unwrap_or_else(|e| e.into_inner());
+    let Some(mut r) = gpu_or_skip(Renderer::new()) else { return };
+    let (w, h) = (300u32, 200u32);
+    // From the side the planes leave, so their caps are not in sight.
+    let mut cam = Camera { rotation: Camera::look_rotation(glam::DVec3::new(1.0, 1.0, -1.0), glam::DVec3::Z), ..Default::default() };
+    cam.fit_box(glam::DVec3::new(-0.06, -0.06, 0.0), glam::DVec3::new(0.06, 0.06, 0.02), w as f64 / h as f64);
+    let planes = [glam::Vec3::X, glam::Vec3::Y].map(|n| ClipPlane::new(n, 0.0));
+    let mut frame = |to: [f32; 3], cuts: &[ClipPlane], ground: bool| {
+        let mesh = r.upload_mesh(&primitives::box_mesh([-0.04, -0.04, 0.0], to, 1));
+        let mut scene = Scene { clip: cuts.first().copied(), clip_extra: cuts.iter().skip(1).copied().collect(), no_ground_shadow: !ground, ..Default::default() };
+        scene.instances.push(Instance::new(Drawable::Mesh(mesh)).with_color([0.6, 0.6, 0.6, 1.0]));
+        let mut style = Style { background_top: [0.02, 0.02, 0.02, 1.0], background_bottom: [0.02, 0.02, 0.02, 1.0], ..Style::default() };
+        (style.look.ground_shadow, style.look.ground_contact, style.look.ground_pool) = (0.6, 0.6, 0.2);
+        r.render(RenderParams { scene: &scene, camera: &cam, width: w, height: h, device_pixel_ratio: 1.0, style: &style, pick: false }).unwrap().bgra
+    };
+    let whole = frame([0.04, 0.04, 0.02], &[], true);
+    for (cuts, to) in [(1, [0.0, 0.04, 0.02]), (2, [0.0, 0.0, 0.02])] {
+        let (cut, alone, bare) = (frame([0.04, 0.04, 0.02], &planes[..cuts], true), frame(to, &[], true), frame(to, &[], false));
+        // Where only the ground is.
+        let off = |a: &[u8]| (0..bare.len()).step_by(4).filter(|&i| bare[i..i + 3] == bare[..3]).map(|i| a[i].abs_diff(alone[i])).max();
+        assert!(off(&bare) > Some(20) && off(&whole) > Some(10), "{cuts}: the ground shows: {:?}, the whole part's {:?}", off(&bare), off(&whole));
+        // (The cut face itself casts nothing: a few levels under its lean.)
+        assert!(off(&cut) <= Some(6), "{cuts}: up to {:?} levels off the ground of a part of that shape", off(&cut));
+    }
+}
+
 /// The new look's part edges at rest: a slanted one is as dark in every column, not dotted.
 #[test]
 fn a_parts_slanted_edges_are_even() {

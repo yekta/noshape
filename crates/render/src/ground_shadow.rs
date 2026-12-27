@@ -3,7 +3,7 @@
 //! is only remade when what casts it changes, and drawn as one quad behind everything.
 
 use crate::renderer::Globals;
-use crate::scene::{Drawable, Instance, Scene, compare, state};
+use crate::scene::{ClipPlane, Drawable, Instance, Scene, compare, state};
 use bytemuck::{Pod, Zeroable};
 use glam::{Mat4, Vec3};
 use std::hash::{Hash, Hasher};
@@ -108,17 +108,48 @@ fn lowest(transform: &Mat4, (lo, hi): (Vec3, Vec3), outer: &Outer) -> f32 {
     transform.transform_point3(Vec3::select(down.cmpgt(Vec3::ZERO), lo, hi)).z
 }
 
-/// The box the casters fill, down to their lowest point.
+/// A box's faces, by its corners: bit 0 of a corner is its far end along x, bit 1 along y, bit 2 along z.
+const FACES: [[usize; 4]; 6] = [[0, 1, 3, 2], [4, 5, 7, 6], [0, 1, 5, 4], [2, 3, 7, 6], [0, 2, 6, 4], [1, 3, 7, 5]];
+
+/// The corners of what the section planes keep of a box. (Not where three planes meet inside it.)
+fn kept(corners: &[Vec3; 8], planes: &[&ClipPlane]) -> Vec<Vec3> {
+    let over = |c: &ClipPlane, p: Vec3| p.dot(c.normal) - c.d;
+    if planes.iter().all(|c| corners.iter().all(|&p| over(c, p) <= 0.0)) {
+        return corners.to_vec();
+    }
+    let cut = |face: Vec<Vec3>, c: &&ClipPlane| {
+        let mut left = Vec::with_capacity(face.len() + 1);
+        for (k, &p) in face.iter().enumerate() {
+            let q = face[(k + 1) % face.len()];
+            let (a, b) = (over(c, p), over(c, q));
+            if a <= 0.0 {
+                left.push(p);
+            }
+            if (a < 0.0 && b > 0.0) || (a > 0.0 && b < 0.0) {
+                left.push(p.lerp(q, a / (a - b)));
+            }
+        }
+        left
+    };
+    FACES.iter().flat_map(|f| planes.iter().fold(f.map(|k| corners[k]).to_vec(), cut)).collect()
+}
+
+/// The box round what is shown of the casters, down to the lowest point they have uncut: a section plane that is dragged
+/// leaves the ground where it is.
 fn bounds(scene: &Scene, casters: &[u32]) -> Option<(Vec3, Vec3)> {
+    let planes: Vec<&ClipPlane> = scene.clip.iter().flat_map(|c| std::iter::once(c).chain(scene.clip_extra.iter().take(2))).collect();
     let mut b: Option<(Vec3, Vec3)> = None;
     let mut ground = f32::INFINITY;
     for i in casters.iter().map(|&k| &scene.instances[k as usize]) {
         let Drawable::Mesh(m) = &i.drawable else { continue };
         let Some((lo, hi)) = m.0.bounds else { continue };
         ground = ground.min(lowest(&i.transform, (lo, hi), &m.0.outer));
-        for c in 0..8 {
-            let p = i.transform.transform_point3(Vec3::new(if c & 1 == 0 { lo.x } else { hi.x }, if c & 2 == 0 { lo.y } else { hi.y }, if c & 4 == 0 { lo.z } else { hi.z }));
-            b = Some(b.map_or((p, p), |(a, z)| (a.min(p), z.max(p))));
+        let corners = std::array::from_fn(|c| i.transform.transform_point3(Vec3::new(if c & 1 == 0 { lo.x } else { hi.x }, if c & 2 == 0 { lo.y } else { hi.y }, if c & 4 == 0 { lo.z } else { hi.z })));
+        let mut add = |p: Vec3| b = Some(b.map_or((p, p), |(a, z)| (a.min(p), z.max(p))));
+        if planes.is_empty() || i.ignore_clip {
+            corners.into_iter().for_each(&mut add);
+        } else {
+            kept(&corners, &planes).into_iter().for_each(&mut add);
         }
     }
     let b = b.map(|(lo, hi)| (lo.with_z(ground), hi));
