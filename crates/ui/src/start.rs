@@ -164,14 +164,16 @@ pub fn start_tile_room(own: f32) -> gpui_kit::Pixels {
     px(if crate::floating() { t().space.sm - t().size.border } else { own })
 }
 
-/// Behind a document's picture. In the new look it gives way to the colour of the hovered or picked tile or row it lies
-/// on: `group` is that one's, `on` that it's picked. Its corners run beside the tile's, the room of [`start_tile_room`] apart.
+/// Behind a document's picture. In the new look it takes the page's colour on a hovered or picked tile or row, which have
+/// one of their own: `group` is that one's, `on` that it's picked. Its corners run beside the tile's, the room of
+/// [`start_tile_room`] apart.
 pub fn start_picture(picture: Div, group: &'static str, on: bool) -> Div {
     let floating = crate::floating();
+    let lit = paint(s().tile.fill);
     picture
         .rounded(px(s().tile.radius - if floating { t().space.sm } else { 0. }))
-        .when(!(floating && on), |d| d.bg(paint(s().tile.picture)))
-        .when(floating, |d| d.group_hover(group, |d| d.bg(gpui_kit::transparent_black())))
+        .bg(if floating && on { lit } else { paint(s().tile.picture) })
+        .when(floating, |d| d.group_hover(group, move |d| d.bg(lit)))
 }
 
 /// The buttons that change how the folders show.

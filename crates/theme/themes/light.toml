@@ -513,8 +513,8 @@ on-text = "text.primary"
 hover = "state.hover"
 
 [start.create]
-# The column's 220 px less 8 px on both sides, as the rows under it.
-width = 203
+# As wide as the rows under it: the column's 220 px less its line and theirs at both sides (nav.side).
+width = 195
 height = "size.md.height"
 radius = "radius.control"
 fill = "action.fill"

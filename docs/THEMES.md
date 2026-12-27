@@ -1240,7 +1240,7 @@ The Documents page.
 
 | Key | What it does | Light | Dark |
 |---|---|---|---|
-| `start.create.width` | Width. | `203` |  |
+| `start.create.width` | Width. | `195` |  |
 | `start.create.height` | Height. | `size.md.height` |  |
 | `start.create.radius` | Corner radius. | `radius.control` |  |
 | `start.create.fill` | Background. | `action.fill` |  |
