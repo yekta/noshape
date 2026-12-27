@@ -1306,6 +1306,17 @@ fn a_closed_edge_that_starts_straight_is_split() {
 }
 
 #[test]
+fn an_edge_that_ends_a_hair_past_its_curve_is_split() {
+    use crate::nurbs::NurbsCurve;
+    let poles: Vec<DVec3> = [(0.0, 0.0), (1.0, 2.0), (2.0, 0.0)].iter().map(|&(x, y)| DVec3::new(x, y, 0.0) * 0.01).collect();
+    let c = NurbsCurve { degree: 2, knots: vec![0.0, 0.0, 0.0, 1.0, 1.0, 1.0], poles: poles.clone(), weights: Vec::new(), spans: Default::default() };
+    let split = |t0: f64, t1: f64| nurbs_edge_nodes(&c, poles[0], poles[2], t0, t1, Deflection { linear: 1e-4, angular: 0.2 });
+    let (whole, past) = (split(0.0, 1.0).expect("split"), split(-1.5e-7, 1.0 + 1.5e-7).expect("split past its ends"));
+    assert_eq!(past.points, whole.points);
+    assert!(split(0.0, 1.001).is_none(), "an edge well past its curve's end");
+}
+
+#[test]
 fn a_kink_in_an_edge_leaves_no_run_of_ever_shorter_steps() {
     use crate::nurbs::NurbsCurve;
     // A straight piece that turns by 27 degrees into an arch, from either end: the straight one is one step.
