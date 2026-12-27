@@ -8761,6 +8761,33 @@ fn two_part_assembly(ctx: &mut Ctx, file: &str) -> (String, String) {
     (b, p)
 }
 
+/// A Slider's distance counts how far the first connector lies from the second along the first one's arrow: facing each
+/// other, a part put 4 mm down reads +4 whichever was picked first (live hm1227-asm-slidersign-facing, -sameway).
+#[test]
+fn a_sliders_distance_counts_along_the_first_connectors_arrow() {
+    for (name, pin_face, pin_first, moved) in [("up-pin", 1, true, 4.0), ("facing-pin", -1, true, -4.0), ("facing-block", -1, false, -4.0)] {
+        let mut ctx = Ctx::new();
+        let (block, pin) = two_part_assembly(&mut ctx, &format!("slider-sign-{name}.noshape"));
+        call(&mut ctx, "assembly_set_state", json!({ "instances": [block], "fixed": true }));
+        let face = |ctx: &mut Ctx, i: &str, z: i32| call(ctx, "assembly_entities", json!({ "instance": i, "kind": "faces", "normal": [0, 0, z] }))["faces"][0]["id"].as_str().unwrap().to_string();
+        let (on_pin, on_block) = (face(&mut ctx, &pin, pin_face), face(&mut ctx, &block, 1));
+        let (p, b) = (json!({ "instance": pin, "entity": on_pin }), json!({ "instance": block, "entity": on_block }));
+        let (first, second) = if pin_first { (p, b) } else { (b, p) };
+        call(&mut ctx, "assembly_mate", json!({ "type": "slider", "a": first, "b": second }));
+        let height = |ctx: &mut Ctx| {
+            let l = call(ctx, "assembly_list", json!({}));
+            let i = l["instances"].as_array().unwrap().iter().find(|i| i["id"] == pin.as_str()).unwrap().clone();
+            i["translation"][2].as_f64().unwrap()
+        };
+        let mated = height(&mut ctx);
+        for value in [4.0, -4.0] {
+            call(&mut ctx, "assembly_mate_value", json!({ "mate": "Slider 1", "dof": "z", "value": format!("{value} mm") }));
+            let by = height(&mut ctx) - mated;
+            assert!((by - moved * value / 4.0).abs() < 1e-3, "{name}: {value} mm typed moved the pin {by} mm");
+        }
+    }
+}
+
 /// A distance typed into a Planar mate's value box moves the free part that way along the other's axes, also when the
 /// part is turned, and leaves its turn and the other distance alone.
 #[test]
