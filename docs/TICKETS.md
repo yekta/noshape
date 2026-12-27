@@ -9,6 +9,15 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
 Repro files: vibe2 `~/lead-private/goggles-1227` and local `/root/keep/lead/goggles-1227` (private: these two machines only, work on a
 copy; the small `.fs` cases are synthetic and may be typed into live). "main" = run by the lead on green 08339532e2.
 
+- [ ] P0 **FILLET-R3-REFUSED-SINCE-113 (core)** (regression, the user's own model; lead 12-27 on ymini and Linux) goggles-1227/native/
+  slow_blend_fillet.noshape, "Blend R3", 3 mm on one closed 125.8 mm edge: v0.4.113 Ok (10 faces, 65918.80 mm³, 72 s on the Mac);
+  v0.4.116, v0.4.117, 6f548acc4f and fa3c322697 Error "Unfilleted edge overlapped by fillet." (Mac 12 s, Linux 30 to 77 s, with
+  NOSHAPE_BLEND_BUDGET=400 too). Ok on a saved document must stay Ok. After that its speed: 72 s for one edge.
+- [ ] P2 **LOFT-TWO-CLOSED-SPLINES (core)** (main too) native/closed_curve_loft_fails.noshape: a surface Loft of two closed interpolated
+  splines of 50 points fails; with every point of the first moved 10 % towards the second it builds, as open halves too.
+- [ ] P2 **STEP-OFFSET-FACE-DENSE (core)** (main too) native/step_size_offset_floor.noshape: 20 round floors cut up to an offset surface make
+  a STEP of 1.87 MB, 21 B-spline surfaces and 20,679 points (the block without them 0.02 MB); a pad with 52 is 93 MB. io.cpp writes offset
+  surfaces as B-splines, as live does: convert only the face's own extent, and compare the number of poles with live's file of a like part.
 - [ ] P0 **FS-SPLIT-PIECE-FINDS-SIBLINGS (skasm; live2 captures first)** After opSplitPart a transient query of the piece that kept the
   body's id finds its siblings too, so opDeleteBodies of one piece deletes both and the feature is Ok (main: 2 and 1 bodies, 0 left,
   1 expected). `split_from` in custom/host/query.rs `from_ref` (6941806b70, for a reference taken before the split: cf-part-draft must stay).
