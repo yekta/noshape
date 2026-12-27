@@ -14,6 +14,8 @@ const FILL_SAG_PX: f64 = 0.5;
 /// The zoom in a split is made for, and the zoom in it is made again at: a split under way is still fine enough.
 const ZOOM_AHEAD: f64 = 2.0;
 const ZOOM_AGAIN: f64 = 1.4;
+/// A drag with more curves than this in view draws them as displayed: each is small there, and every step splits them again.
+const MANY: usize = 400;
 /// A plane seen this close to its edge (the sine) shows no curve.
 const EDGE_ON: f64 = 0.02;
 /// How far a perspective view is followed over a plane, in distances to its target.
@@ -59,31 +61,36 @@ pub struct SplitView {
     /// Where they are split finer, and to what.
     near: BBox,
     sag: f64,
+    /// The views it serves: the smallest px, and how far past their edges the split has to go.
+    least_px: f64,
+    margin: f64,
 }
 
 impl SplitView {
-    fn of(sk: &SketchDisplay, camera: &Camera, size: DVec2) -> Self {
+    /// `ahead`: for a view that may move, more of the plane and finer.
+    fn of(sk: &SketchDisplay, camera: &Camera, size: DVec2, ahead: bool) -> Self {
         let bounds = BBox::from_points(sk.curves.iter().flat_map(|c| &c.points).map(|p| sk.frame.to_local(glam::Vec3::from(*p).as_dvec3()))).expanded(sk.tolerance);
-        let (near, sag) = match seen(&sk.frame, camera, size) {
-            Some(s) => (grown(&s.area, 1.0), s.px * CURVE_SAG_PX / ZOOM_AHEAD),
-            None => (BBox::EMPTY, f64::INFINITY),
+        let (around, zoom, least, margin) = if ahead { (1.0, ZOOM_AHEAD, 1.0 / ZOOM_AGAIN, 0.25) } else { (0.05, 1.0, 0.999, 0.0) };
+        let (near, sag, least_px) = match seen(&sk.frame, camera, size) {
+            Some(s) => (grown(&s.area, around), s.px * CURVE_SAG_PX / zoom, s.px * least),
+            None => (BBox::EMPTY, f64::INFINITY, f64::INFINITY),
         };
-        SplitView { frame: sk.frame, tolerance: sk.tolerance, bounds, near, sag }
+        SplitView { frame: sk.frame, tolerance: sk.tolerance, bounds, near, sag, least_px, margin }
     }
 
     /// Whether what was split for this view is fine enough for another.
     pub fn serves(&self, camera: &Camera, size: DVec2) -> bool {
         let Some(s) = seen(&self.frame, camera, size) else { return true };
-        let area = grown(&s.area, 0.25);
+        let area = grown(&s.area, self.margin);
         let area = BBox { min: area.min.max(self.bounds.min), max: area.max.min(self.bounds.max) };
         let split = |a: &BBox| self.near.contains(a.min) && self.near.contains(a.max);
-        s.px * CURVE_SAG_PX >= self.tolerance || area.is_empty() || (split(&area) && s.px * CURVE_SAG_PX >= self.sag * ZOOM_AHEAD / ZOOM_AGAIN)
+        s.px * CURVE_SAG_PX >= self.tolerance || area.is_empty() || (split(&area) && s.px >= self.least_px)
     }
 
     /// A region's triangles for its highlight, its boundary drawn as a curve is.
     pub fn region(sk: &SketchDisplay, r: &SketchRegionDisplay, camera: &Camera, size: DVec2) -> Option<(Self, SketchRegionDisplay)> {
         r.shape.as_ref()?;
-        let view = Self::of(sk, camera, size);
+        let view = Self::of(sk, camera, size, true);
         let (positions, indices) = sk.region_near(r, &view.near, view.sag)?;
         Some((view, SketchRegionDisplay { positions, indices, ..r.clone() }))
     }
@@ -93,6 +100,12 @@ impl SplitView {
 fn grown(b: &BBox, by: f64) -> BBox {
     let more = b.size() * by;
     BBox { min: b.min - more, max: b.max + more }
+}
+
+/// How many of a sketch's curves lie in `near`.
+fn shown(sk: &SketchDisplay, near: &BBox) -> usize {
+    let local = |p: &[f32; 3]| sk.frame.to_local(glam::Vec3::from(*p).as_dvec3());
+    sk.curves.par_iter().with_min_len(64).filter(|c| c.curve.is_some() && BBox::from_points(c.points.iter().map(local)).intersects(near)).count()
 }
 
 /// A sketch as it is drawn for a view: its displayed points where they are fine enough.
@@ -105,15 +118,18 @@ pub struct SplitSketch<'a> {
 }
 
 impl<'a> SplitSketch<'a> {
-    /// `fills`: its regions too.
-    pub fn of(sk: &'a SketchDisplay, seen_by: Option<(Camera, DVec2)>, fills: bool) -> Self {
-        let curved = sk.curves.iter().any(|c| c.curve.is_some());
+    /// `dragging`: its regions aren't filled. `moving`: the view moves, so it is split ahead of it.
+    pub fn of(sk: &'a SketchDisplay, seen_by: Option<(Camera, DVec2)>, dragging: bool, moving: bool) -> Self {
+        let curved = sk.curves.iter().filter(|c| c.curve.is_some()).count();
         let mut split = SplitSketch { sketch: sk, curves: Vec::new(), fills: Vec::new(), view: None };
-        let Some((camera, size)) = seen_by.filter(|_| curved) else { return split };
-        let view = SplitView::of(sk, &camera, size);
+        let Some((camera, size)) = seen_by.filter(|_| curved > 0) else { return split };
+        let view = SplitView::of(sk, &camera, size, moving);
+        if dragging && curved > MANY && shown(sk, &view.near) > MANY {
+            return split;
+        }
         if view.sag < sk.tolerance {
             split.curves = sk.curves.par_iter().with_min_len(32).map(|c| sk.curve_near(c, &view.near, view.sag)).collect();
-            if fills {
+            if !dragging {
                 split.fills = sk.regions.par_iter().with_min_len(8).map(|r| sk.region_near(r, &view.near, view.sag * FILL_SAG_PX / CURVE_SAG_PX)).collect();
             }
         }
@@ -201,7 +217,7 @@ mod tests {
     fn a_curve_is_drawn_smooth_at_any_zoom() {
         let sk = circle();
         for c in cameras() {
-            let split = SplitSketch::of(&sk, Some((c, SIZE)), true);
+            let split = SplitSketch::of(&sk, Some((c, SIZE)), false, false);
             let off = off_px(sides(split.curve(0)), &c);
             assert!(off <= CURVE_SAG_PX * 1.05, "{:?} at {}: {off} px off", c.projection, c.distance);
             let points = split.curve(0).len();
@@ -221,7 +237,7 @@ mod tests {
     fn a_split_serves_the_views_near_it() {
         let sk = circle();
         let c = Camera { target: DVec3::X * R, distance: 0.01, projection: Projection::Orthographic, ..Camera::default() };
-        let view = SplitSketch::of(&sk, Some((c, SIZE)), false).view().unwrap();
+        let view = SplitSketch::of(&sk, Some((c, SIZE)), false, true).view().unwrap();
         let at = |f: &dyn Fn(&mut Camera)| {
             let mut c = c;
             f(&mut c);
@@ -235,7 +251,29 @@ mod tests {
         // Away from the sketch, or so far out that its own points do.
         assert!(at(&|c| c.target.x += 1.0) && at(&|c| c.distance = 2.0));
         assert!(!view.serves(&c, SIZE * 2.0));
+        // Until the view moves: for that view alone, as smooth.
+        let split = SplitSketch::of(&sk, Some((c, SIZE)), false, false);
+        assert!(split.view().unwrap().serves(&c, SIZE) && !split.view().unwrap().serves(&Camera { distance: c.distance / 1.1, ..c }, SIZE));
+        assert!(off_px(sides(split.curve(0)), &c) <= CURVE_SAG_PX * 1.05);
+        assert!(split.curve(0).len() < SplitSketch::of(&sk, Some((c, SIZE)), false, true).curve(0).len());
         // Not laid out yet: made again as soon as it is.
-        assert!(!SplitSketch::of(&sk, Some((c, DVec2::ZERO)), false).view().unwrap().serves(&c, SIZE));
+        assert!(!SplitSketch::of(&sk, Some((c, DVec2::ZERO)), false, false).view().unwrap().serves(&c, SIZE));
+    }
+
+    #[test]
+    fn a_drag_splits_no_more_curves_than_it_can_draw_in_time() {
+        let mut sk = circle();
+        let c = Camera { target: DVec3::X * R, distance: 0.01, projection: Projection::Orthographic, ..Camera::default() };
+        let own = sk.curves[0].points.len();
+        let points = |sk: &SketchDisplay, c: Camera, dragging: bool| SplitSketch::of(sk, Some((c, SIZE)), dragging, false).curve(0).len();
+        assert!(points(&sk, c, true) > own);
+        sk.curves = vec![sk.curves[0].clone(); MANY + 1];
+        assert_eq!(points(&sk, c, true), own);
+        assert!(points(&sk, c, false) > own);
+        // Those out of view don't count.
+        for p in sk.curves[1..].iter_mut().flat_map(|c| &mut c.points) {
+            p[0] += 1.0;
+        }
+        assert!(points(&sk, c, true) > own);
     }
 }
