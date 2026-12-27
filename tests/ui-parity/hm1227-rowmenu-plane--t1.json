@@ -1,0 +1,458 @@
+{
+ "name": "hm1227-rowmenu-plane--t1",
+ "about": "A construction plane from the Plane feature (offset 25 from the top face): its row hovered and with its menu open, shown and then hidden; the default Top plane to compare",
+ "source": "live2 12-27 (lead, the held release: a row whose right-click menu is open), synthetic start",
+ "start": "block-fillet",
+ "area": "part-studio",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Plane"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     20,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "key",
+   "key": "Space"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "shot",
+   "name": "made"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1500,
+     820
+    ]
+   },
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "plane-rest"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/rows.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "feature": "Plane 1"
+   },
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "plane-hover"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/rows.js"
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "feature": "Plane 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "plane-menu"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/rows.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1500,
+     820
+    ]
+   },
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "plane-off"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/rows.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "feature": "Extrude 1"
+   },
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "plane-other"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/rows.js"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "plane-esc-over"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/rows.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1500,
+     820
+    ]
+   },
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "plane-esc"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/rows.js"
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "feature": "Plane 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Hide"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1500,
+     820
+    ]
+   },
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "hidden-rest"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/rows.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "feature": "Plane 1"
+   },
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "hidden-hover"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/rows.js"
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "feature": "Plane 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "hidden-menu"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/rows.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1500,
+     820
+    ]
+   },
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "hidden-off"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/rows.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "feature": "Extrude 1"
+   },
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "hidden-other"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/rows.js"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "hidden-esc-over"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/rows.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1500,
+     820
+    ]
+   },
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "hidden-esc"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/rows.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1500,
+     820
+    ]
+   },
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "top-rest"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/rows.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "feature": "Top"
+   },
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "top-hover"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/rows.js"
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "feature": "Top"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "top-menu"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/rows.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1500,
+     820
+    ]
+   },
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "top-off"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/rows.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "feature": "Extrude 1"
+   },
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "top-other"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/rows.js"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "top-esc-over"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/rows.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1500,
+     820
+    ]
+   },
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "top-esc"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/rows.js"
+  }
+ ]
+}
