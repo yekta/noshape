@@ -1,5 +1,12 @@
 # design: current state (2026-12-27 07:22 UTC)
 
+## 12-27 08:06 UTC: the cut (this block is newer than what follows)
+- Cut = worktree `design-typed`, tip `ff3733b784` (code `e3472e34fc` + tickets ticked). Compiles, clippy clean on spark, app `ringty` is built from it. Classic compared on the scenes its fixes touch (`cut/rt2.log`): 157 same, 17 differ, all caret blinks or a neighbouring step, 0 left. NOT yet done: the Mac tests (units `design-ty4a` ymini, `design-ty4b` ymini2; tickets set aside by the lead, copies hold the tip's code), waiter `b9cexj1pj`; r-dr-tol dark 08 (taken once, ended by its time limit; spark ticket cut-pid-8, `cut/one.log`, waiter copies it to `cut/pic`).
+- Pictures looked at, whole windows: `/root/lead-scratch/design/cut-1700/<screen>-{light,dark}.png` (list `cut/give.txt`); hole, mate, export, configuration, assembly-pattern, insert-part, drawing, constraint-manager, named-views, tab-manager, camera-menu, dimension-button are of the build `cc9ac2cf87`, the others of the tip. The tolerance palette is to be added when its dark picture is there.
+- Then: Mac tests green, move tag `design-cut`, land.sh from `design-typed` (unit design-land0), by 14:00.
+- Next cut `design-next`: rebased on `e3472e34fc`, tip `76fb48284d` (34 commits), first compile errors fixed, NOT compiled since; run ty5 on ymini once ty4 is through. `newh.py`: nothing. Scripts: `rc.sh` + `tokmerge.py` = a rebase whose conflicts are merged word by word.
+- Finds for `design-next`: Adjust linestyle's select texts smaller than its field text; Name placeholder 1 pt left of the names (Variable Studio); drawing properties' bands end 12 before the panel's right side; Insert view in dark: the free field's caret dim, the locked ones' bright; Datum's Targets field has no fill; Sheet properties: Scale 30 high beside 28, its text 4 further in; Material's list cuts its last row.
+
 ## State 12-27 07:36 UTC (newer than what stands below)
 
 - `design-typed` tip `20bdd59d84`, never compiled. Its parent `ddfb941957` is in test: units `design-ty4a` (ymini) and `design-ty4b` (ymini2), logs `ty4a.log`, `ty4b.log`.
