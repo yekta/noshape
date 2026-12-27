@@ -137,7 +137,7 @@ pub struct OtherDoc {
 }
 
 impl OtherDoc {
-    fn open(path: &std::path::Path) -> anyhow::Result<Self> {
+    pub(crate) fn open(path: &std::path::Path) -> anyhow::Result<Self> {
         let store = noshape_store::Document::open_read_only(path)?;
         let graph = store.graph()?;
         let mut versions: Vec<crate::derived::VersionChoice> = graph.versions.iter().rev().map(|v| crate::derived::VersionChoice { label: v.name.clone(), microversion: v.microversion }).collect();
@@ -849,6 +849,7 @@ impl DrawingEditor {
             col = col.child(
                 h_flex()
                     .id(SharedString::from(format!("dr-ch-rel-{i}")))
+                    .debug_selector(move || format!("dr-ch-rel-{i}"))
                     .min_h(noshape_ui::lg(38.))
                     .px(px(noshape_ui::side_room(6.)))
                     .gap(noshape_ui::spaced(8.))
