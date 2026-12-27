@@ -30,35 +30,39 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (12-27 23:02, newest; where it differs from below, this wins)
-- **ONE STACK now (lead's order, no sixth branch): psui-rel = 98641ef3d6** (parked/psui-rel, checked out in psui-next3, all committed) = origin/main of 22:57 +
-  psui-stack (tag psui-rel-base) + relcfg + refrep + dragpx without its solver commits, and with asm6's two replay commits (triad ring 105 px, second
-  move after a click). It merged without a conflict. psui-relcfg, psui-refrep and psui-dragpx are replaced by it; dragpx no longer waits for asm6 or the solver.
-- **Unit psui-r2** (r2.sh, r1run.sh, relno.py, relno2.py, r1.log; now on YMINI, folder psui-spline, in line since 23:05, one ticket, about 35 min): new tests, "without the configuration"
-  (three reds wanted), "without the rest" (five reds wanted: Replace in drawing-ui and ops, the Cylindrical hold, far_exact, held_where_live), clippy, then
-  every touched crate whole. It writes docs/AGENT_API.md anew: copy r1-AGENT_API.md over the file in psui-next3 and commit. w1 is gone.
-- **Unit psui-ab5** (ab5.sh, ab5.log; spark, after rn4's END): psui-rel's app, then its 94 takes (rn5.lst: 10 triad, 4 reach2, 80 part drags; results rn5ok/).
-- **The stack is green (s4 r 0) and landing as one** since 23:04: branch psui-land-stack = psui-stack, unit psui-landst (landst.log: QUEUED or the error).
-- **Order after it:** v1 green -> psui-solver alone; r1 green and rn5 read -> psui-rel
-  (`git rebase --onto origin/main psui-rel-base` once the stack is on main). Notes for psui-rel: "Inserting a released configuration of a part inserts that
+## NOW (12-27 23:56, newest; where it differs from below, this wins)
+- **The stack** (psui-land-stack, 15 commits, 047f3539 in the queue) has been in its check since 23:13. When it is on main: report, notes and ticks as listed
+  in "Order after it" below. New checks in the queue stop about 00:15-02:00 (bool's gate).
+- **psui-rel = 5649c234a8 (parked/psui-rel): GREEN on the Mac**: every touched crate whole (ops 626, drawing-ui 273, assembly-ui 356, part-studio-ui 1508, app, small),
+  clippy, all eight controls red as wanted, AGENT_API.md in. Since the first run: a `held` in ui_script.rs that hid the script's own (the app didn't
+  compile), and three pointer offsets the style guard read as sizes. Left: its 94 replays on spark (unit psui-ab5, ab5.log, waits for psui-rn4w's END; both
+  behind qa and design in spark's slot; ab5 takes branch psui-rel as it is then), results rn5ok/. Then, with the stack on main,
+  `git rebase --onto origin/main psui-rel-base psui-rel`, land from psui-next3. Notes: "Inserting a released configuration of a part inserts that
   configuration."; "Replacing a drawing's reference with a part of another document works."; "An edge is as easy to pick over the background as over a face."
-- **Next cause, read, not coded: DRW-CONFIG-OTHER-SOURCES** (docs/TICKETS.md). Waits for live2 (relay 22:59 Replace followed to a pick, 23:01 Change
-  configuration on other references).
-- UI-GLYPHS-IN-NO-FONT is look's (lead). psui-turns is on main (9149c59fcf): update ASM-MATE-DRAG-433 for its s28.
+- **psui-solver = aeb7533b72 (parked, psui-bom): one red left**, a_related_drag_lands_as_live…: with the origin 70 mm off the axis the 2:1 gear turns -5.107 deg, live
+  -5.696. The tighter stall (1e-10 in a relation) moved it only from -5.080. The screw's lost turn was its test's start (the first solve flips the part; proved
+  with prints), the test now starts as mated. Not the stay pull (1e-12 in cost, too weak). Suspect, NOT proved: `moved_alone` in solve_dragged_only
+  (1e-9 m at the ORIGIN: a hair of a turn passes at 70 mm, and the step ends with the partner still held). Unit **psui-v3** (v3.log, prints in
+  dbg.out: "ONLY reached/alone/held/moved", "LM it", "SUB") waits for ymini2's slot. After the fix: v2.sh / v2run.sh again (v2no/ holds the controls stall, point,
+  turns: make them again from the new solver.rs), all of parts 1 and 2. asmui and ops were green on ace1f93aa4.
+- **DRW-CONFIG-OTHER-SOURCES: psui-cfgsrc = 33ef8783b9 on psui-rel (parked, checked out in psui-next3), WIP, NOT COMPILED, not to land yet.** Found on the way: a drawing view of
+  an assembly ignored its configuration altogether. In: views.rs draws and hashes the assembly's configured copy; `inputs_of(content)` in
+  model-data assembly/config.rs; `document_of_version(session, id)` in ops drawing.rs; op drawing_change_configuration reads the inputs of the pinned document; an assembly's
+  configuration by names in source_config_in. Left: drawing_config.rs (reference_configurable, config_selection, open_change_config, frozen_config,
+  close, render: the document through version_docs, whose name and version the panel shows), e2e tests (another document's part, an assembly), each seen red.
+  What live's menu and panel show there: live2's takes (relay 23:01) are queued.
+- **DRW-PANELS-STACK** (lead, relay 23:2x; after psui-rel, for the release after v0.4.120). Live (relay 23:45, first takes): one tool, one panel; a click on another
+  tool closes the open panel, and MAKES it when something complete is picked. Ours: panels of `self.tool` (Callout) close with the tool, `*_dlg` ones (Hatch
+  region: open_hatch_dialog) aren't closed by set_tool. Fix: one leave step in set_tool and each open_*_dialog. Wait for the repeats and the 17-tool take.
+- **Replace… in the same Part Studio** (relay 23:53, first take): all views change at once, places and scale kept; a dimension stays, dangling, moved with
+  the old edge's place in the model; one Undo. Compare ours when the repeat is in.
+- Monitors: no `cut` after `stdbuf` (it held every line back for 30 min); end the pipe with `grep --line-buffered`.
 
-## 12-27 22:54
-- **Stack part 4 is green but for four Part Studio UI tests** (take_player_tests.rs 910, 928, 949, 975) that read takes my Mac copy lacked. The takes are
-  copied and the module runs again: unit psui-s4 (s4.sh, s4run.sh, s4.log, ymini). "done takes, r 0" -> in psui-next3 check out psui-land-spl, land.sh as a
-  unit, then psui-land4. (Everything of mine in psui-next3 is committed.)
-- **psui-solver = ace1f93aa4** (parked, psui-bom): red once more, the screw pulled back a turn (1.324 mm for 11.123). A drag solves twice, and the second pass
-  counted the turns from where the drag began; both two-pass places now call `started` at the first pass's poses. On paper (da/lm.py, da/screw.py) the steps
-  land on live's 400.5 deg. psui-v1 runs it again on ymini2 (v1.log): both "without" red wanted, the rest green, then land alone from psui-bom.
-
-## 12-27 22:46
-- **ASM-AUDIT-P2 checked against the code:** done already: reference pinning (menu, icon, op, tests), Mirror of a subassembly ("-Mirrored" assembly). Left: an explode
-  step's Specify direction is a vector fixed at the pick (`ExplodeStep.direction` is never read again) and recursive Update all (referenced_docs lists
-  only direct references; help Assembly__updating_references.md). Both asked of live2 in the relay (22:46). No code before the answers.
-- rn4 (spark) still waits for its slot; psui-turns queued 22:31, not on main at 22:41.
+## Order after it (stack, 12-27 23:01)
+- Notes: "A Mate connector placed on a curved side points along the edge, as its preview shows."; "The first point picked for a Plane stays orange while you
+  pick the rest."; "Finish and weld symbols stay on their edge when dragged."
+- psui-solver's note: "Dragging a part on a screw, rack or gear relation takes it all the way to the pointer."
+- UI-GLYPHS-IN-NO-FONT is look's (ticked). psui-turns is on main (9149c59fcf): update ASM-MATE-DRAG-433 for its s28.
 
 ## 12-27 22:33
 - **s1 part 3 (the stack):** clippy, small, asmui (drawing-ui, assembly-ui) green; ops red only for THREE tests whose files my source copy lacked
