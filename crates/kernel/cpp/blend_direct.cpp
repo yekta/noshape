@@ -1047,9 +1047,11 @@ occ::handle<Geom2d_Curve> curve_by_feet(const occ::handle<Geom_Curve>& c3, doubl
 }
 
 // `c` cut where it crosses the seam of a surface closed without being periodic (a loft's), each piece with its curve on
-// its own side: projected whole, its curve there swung back across the face past the seam. `c` itself where it doesn't.
-std::vector<Cut> at_the_seam(const Cut& c, const occ::handle<Geom_Surface>& surf)
+// its own side: projected whole, its curve there swung back across the face past the seam. `c` itself where it doesn't, or without `cut`.
+std::vector<Cut> at_the_seam(const Cut& c, const occ::handle<Geom_Surface>& surf, bool cut)
 {
+  if (!cut)
+    return {c};
   const bool u = surf->IsUClosed() && !surf->IsUPeriodic(), v = !u && surf->IsVClosed() && !surf->IsVPeriodic();
   if (!u && !v)
     return {c};
@@ -1259,7 +1261,7 @@ void print_check(const TopoDS_Shape& s)
 } // namespace
 
 std::pair<TopoDS_Shape, occ::handle<BRepTools_History>> blend_direct(const TopoDS_Shape& P, const std::vector<TopoDS_Shape>& tools,
-                                                                     const std::vector<TopoDS_Shape>& rim, bool checked_after, bool mitred)
+                                                                     const std::vector<TopoDS_Shape>& rim, bool checked_after, bool mitred, bool adding)
 {
   const KernelTimer timer("blend.direct");
   const bool        dbg = debug();
@@ -1497,7 +1499,7 @@ std::pair<TopoDS_Shape, occ::handle<BRepTools_History>> blend_direct(const TopoD
           c.tol = std::max(BRep_Tool::Tolerance(e), 1.5 * slack);
           if (slack == 0)
           {
-            for (const Cut& p : at_the_seam(c, BRep_Tool::Surface(g)))
+            for (const Cut& p : at_the_seam(c, BRep_Tool::Surface(g), adding))
               on_part[j].push_back(p);
             continue;
           }
@@ -1583,7 +1585,7 @@ std::pair<TopoDS_Shape, occ::handle<BRepTools_History>> blend_direct(const TopoD
               }
               if (part.c2.IsNull())
                 no("a touch curve with no curve on its face");
-              for (const Cut& p : at_the_seam(part, sg))
+              for (const Cut& p : at_the_seam(part, sg, adding))
                 on_part[j].push_back(p);
             }
             open = close;
@@ -2469,7 +2471,7 @@ std::pair<TopoDS_Shape, occ::handle<BRepTools_History>> blend_direct(const TopoD
   return {solid, h};
 }
 
-OpOut op_blend_direct(const OcShape& part, const OcShapeList& tools_in, const OcShapeList& rims, bool mitred)
+OpOut op_blend_direct(const OcShape& part, const OcShapeList& tools_in, const OcShapeList& rims, bool mitred, bool adding)
 {
   require_non_null(part.shape, "part");
   {
@@ -2483,7 +2485,7 @@ OpOut op_blend_direct(const OcShape& part, const OcShapeList& tools_in, const Oc
   std::vector<TopoDS_Shape>       rim   = to_vec(rims);
   for (TopoDS_Shape& e : rim)
     e = copy.ModifiedShape(e);
-  const auto [solid, h] = blend_direct(P, to_vec(tools_in), rim, false, mitred);
+  const auto [solid, h] = blend_direct(P, to_vec(tools_in), rim, false, mitred, adding);
   return make_result({P}, solid, h.get());
 }
 

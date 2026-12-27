@@ -1154,7 +1154,7 @@ OpOut op_shell(const OcShape& solid, const OcShapeList& faces, double thickness,
 OpOut op_shell_solid(const OcShape& solid, const OcShapeList& faces, double thickness, bool outward,
                      uint8_t method);
 bool fillet_rust_accepts(const OcShape& s, const OcShapeList& edges, rust::Slice<const double> radii);
-OpOut op_blend_direct(const OcShape& part, const OcShapeList& tools, const OcShapeList& rims, bool mitred);
+OpOut op_blend_direct(const OcShape& part, const OcShapeList& tools, const OcShapeList& rims, bool mitred, bool adding);
 OpOut op_concave_run(const OcShape& part, const OcShapeList& faces, double r, double back);
 OpOut op_fillet(const OcShape& s, const OcShapeList& edges, rust::Slice<const double> radii,
                 bool checked);

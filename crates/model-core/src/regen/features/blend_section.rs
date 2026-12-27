@@ -2869,7 +2869,7 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
             return Err(fail("the round runs past a sharp edge"));
         }
         let rims = add_edges.iter().map(|&e| shape.sub_shape(ShapeType::Edge, e)).collect::<Result<Vec<_>, _>>()?;
-        match k::blend_direct(shape, &tools, &rims) {
+        match k::blend_direct_adding(shape, &tools, &rims) {
             Ok(res) if res.shape.count(ShapeType::Solid) == 1 && (!free_end || within_tools(shape, &res.shape, k::BooleanOp::Fuse, &adds)) => {
                 let names = body.shape_names();
                 let face_names = ev.name_result(&[&names], &res.history, &res.shape, &BTreeMap::new(), Some(&|n: &Name| Role::Blend(n.clone())));
@@ -3415,14 +3415,9 @@ pub fn foot_overflow_blend(ev: &mut EvalCtx, bi: usize, edges: &[usize], r: f64)
     if adds.is_empty() {
         return Ok(false);
     }
-    let added: f64 = adds.iter().map(|t| t.volume().unwrap_or(0.0).abs()).sum();
     let rims = rounded.iter().map(|&e| shape.sub_shape(ShapeType::Edge, e)).collect::<Result<Vec<_>, _>>()?;
-    let res = k::blend_direct(shape, &adds, &rims)?;
-    let grown = res.shape.volume()? - shape.volume()?;
-    if debug {
-        eprintln!("foot overflow: {} solids, {:+.6} mm3 for {:.6}", res.shape.count(ShapeType::Solid), grown * 1e9, added * 1e9);
-    }
-    if res.shape.count(ShapeType::Solid) != 1 || (grown - added).abs() > 0.05 * added {
+    let res = k::blend_direct_adding(shape, &adds, &rims)?;
+    if res.shape.count(ShapeType::Solid) != 1 || left_sharp(shape, &res.shape, &rims) {
         return Err(fail("a foot's round past an edge was lost"));
     }
     let names = ev.name_result(&[&body.shape_names()], &res.history, &res.shape, &BTreeMap::new(), Some(&|n: &Name| Role::Blend(n.clone())));
@@ -4268,7 +4263,12 @@ fn ball_edge(c: &ChainEdge, faces: [usize; 2], ff: [&Shape; 2], scale: f64) -> F
     let mut m = [DVec3::ZERO; 2];
     let mut u = [DVec3::ZERO; 2];
     for k in 0..2 {
-        let Some((uk, mk)) = into_face(ff[k], p, tangent, step)? else {
+        // (A short piece of a rim: its own step can be too small to tell the face's side.)
+        let side = match into_face(ff[k], p, tangent, step)? {
+            Some(side) => Some(side),
+            None => into_face(ff[k], p, tangent, step.max(scale * 1e-5))?,
+        };
+        let Some((uk, mk)) = side else {
             return Err(fail("could not tell which side of the edge a face lies on"));
         };
         (u[k], m[k]) = (uk, mk);
