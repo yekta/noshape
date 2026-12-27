@@ -48,12 +48,14 @@ fn entity_type(r: &Reference) -> Option<&'static str> {
 /// The type of the sheet metal definition entity `r` comes from (`None`: not a sheet metal part's): the entity on the
 /// definition sheet sharing its association attribute.
 fn definition_type(st: &CtxState, r: &Reference) -> Option<&'static str> {
-    let own = super::sheetmetal::associations(st, r);
+    let q = super::query::QueryCx::new(st);
+    // By the name of what the pick finds now: an operation since may have renamed it, its attributes with it
+    // (cf-sheet-metal-overcut-dogbone's Fold SM 1, its fixed edge picked before a cut).
+    let own: Vec<_> = q.from_ref(r).iter().flat_map(|e| super::sheetmetal::associations(st, &q.to_ref(e))).collect();
     if own.is_empty() {
         return None;
     }
     let tag = super::std_tag("sheetMetalAttribute.fs", "SMAssociationAttribute");
-    let q = super::query::QueryCx::new(st);
     let on_sheet = |e: &Reference| q.from_ref(e).iter().any(|x| matches!(q.owner(x), Some(super::query::Ent::Body(b)) if st.ctx.bodies[b].kind != crate::display::BodyKind::Solid));
     st.attributes()
         .iter()
