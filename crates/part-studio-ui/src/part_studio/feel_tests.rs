@@ -3049,6 +3049,32 @@ fn a_part_edges_middle_is_the_front_edges_seen_from_below(cx: &mut TestAppContex
     assert!(wrong.is_empty(), "{wrong:#?}");
 }
 
+/// The same where the pick itself gives the edge behind (live2 em2-mini s88: the first edge middle picked in the sketch).
+#[gpui::test]
+fn a_pick_of_the_edge_behind_lights_the_front_edges_middle(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    use crate::sketch_mode::{ConstraintTool, Tool};
+    use noshape_model::reference::Inference;
+    let (window, view, pointer) = sketch_on_blocks_top(cx, "edge-behind", noshape_render::StandardView::Bottom, &[]);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(Tool::Constraint(ConstraintTool::Midpoint), w, cx))).unwrap();
+    draw(cx, window);
+    let to = cx.update(|cx| view.read(cx).viewport.read(cx).project(glam::DVec3::ZERO).unwrap());
+    pointer.move_to(cx, &view, to);
+    view.update(cx, |v, cx| {
+        let middle = |v: &PartStudioView, z: f64| {
+            let edges = v.display.bodies.iter().flat_map(|b| b.edge_refs.clone());
+            edges.into_iter().find(|e| v.edge_midpoint(e).is_some_and(|m| m.distance(glam::DVec3::new(0.0, 0.0, z)) < 1e-6)).unwrap()
+        };
+        let (front, behind) = (middle(v, 0.0), middle(v, 5e-3));
+        for given in [&behind, &front] {
+            v.ui.hover_pick.as_mut().expect("the edge under the pointer").reference = given.clone();
+            v.update_hover(cx);
+            assert_eq!(v.hover, Some(Reference::Implicit { on: Box::new(front.clone()), inference: Inference::Midpoint }));
+        }
+    });
+}
+
 /// Live2 hm1223-edgemid s392: Coincident on a sketch point, then a click 6 px along a part edge from its middle, which lies on
 /// the Origin: the point goes on the middle, whether or not the hover came back before the press, in a fresh sketch and
 /// after the same pick was made and undone.

@@ -5143,6 +5143,32 @@ impl PartStudioView {
         self.refresh_scene(false, cx);
     }
 
+    /// The part edge that hides `edge` from end to end, the nearest to the viewer.
+    fn edge_in_front(&self, edge: &Reference, cx: &App) -> Option<Reference> {
+        const SAME_PLACE_PX: f64 = 0.15;
+        let vp = self.viewport.read(cx);
+        let point = |q: &[f32; 3]| glam::Vec3::from(*q).as_dvec3();
+        let depth = |p: glam::DVec3| (p - vp.camera.eye()).dot(vp.camera.forward());
+        let same = |a: DVec2, b: DVec2| a.distance(b) <= SAME_PLACE_PX;
+        let line = self.display.bodies.iter().find_map(|b| b.mesh.edges.get(b.edge_refs.iter().position(|e| e == edge)?))?;
+        let (start, end) = (vp.project(point(line.first()?))?, vp.project(point(line.last()?))?);
+        let middle = self.edge_midpoint(edge)?;
+        let (at, own) = (vp.project(middle)?, depth(middle));
+        let edges = self.display.bodies.iter().filter(|b| !b.hidden).flat_map(|b| b.edge_refs.iter().zip(&b.mesh.edges));
+        edges
+            .filter_map(|(r, l)| {
+                let a = vp.project(point(l.first()?))?;
+                if *r == *edge || !(same(a, start) || same(a, end)) {
+                    return None;
+                }
+                let other = if same(a, start) { end } else { start };
+                let m = self.edge_midpoint(r).filter(|_| l.last().and_then(|q| vp.project(point(q))).is_some_and(|b| same(b, other)))?;
+                (vp.project(m).is_some_and(|q| same(q, at)) && depth(m) < own - 1e-7).then(|| (depth(m), r))
+            })
+            .min_by(|a, b| a.0.total_cmp(&b.0))
+            .map(|(_, r)| r.clone())
+    }
+
     pub(super) fn update_hover(&mut self, cx: &App) -> bool {
         // The view, left for a list's row in one move, says so after the row lit.
         if self.ui.row_hover.is_some() && self.hover == self.ui.row_hover && self.ui.hover_pick.is_none() && !self.viewport.read(cx).pointer_inside() {
@@ -5160,6 +5186,10 @@ impl PartStudioView {
                 && (sketch_tool.is_none() || (sketch_tool == Some(crate::sketch_mode::Tool::Select) && matches!(t.reference, Reference::SketchEntity { sketch, .. } if Some(sketch) != own)))
         };
         let raw_edge = self.ui.hover_pick.as_ref().filter(|t| matches!(t.kind, PickKind::Edge) || other_sketch_curve(t)).map(|t| t.reference.clone());
+        // In a sketch the front one of two edges drawn at one place, whichever the pick gave (live2 hm1224-edgemid2, em2-mini
+        // s88).
+        let front = raw_edge.as_ref().filter(|_| sketch_tool.is_some()).and_then(|e| self.edge_in_front(e, cx));
+        let (raw, raw_edge) = if front.is_some() { (front.clone(), front) } else { (raw, raw_edge) };
         // The Dimension, Coincident and Midpoint tools take a part edge's too, straight or an arc (live2 hm1223-edgemid,
         // hm1223-userflow6 s189).
         let on_part_edge = matches!(raw_edge.as_ref().or(self.ui.midpoint_armed.as_ref()), Some(Reference::Edge(_)));
