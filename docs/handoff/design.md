@@ -1,9 +1,13 @@
-# design: current state (2026-12-27 07:22 UTC)
+# design: current state (2026-12-27 10:40 UTC)
 
-## State 12-27 09:55 UTC (newest)
-- The cut: `design-typed`, tip `4739b2d31d`, 31 commits on psui's `cd079693` (the queue refused `40956179` for a conflict with it). Both Mac runs were green before that rebase; since then only syntax and guard. Its run on ymini (unit `design-ty6`, log `ty6.log`: clippy and tests of app-core and assembly-ui, check of the app) stands third in line; the lead's script lets it in by about 10:55.
-- When it ends `ALL-DONE` with CLIPPY-OK, CHECK-OK and every test green: land.sh from `design-typed` with `LAND_BIG_DELETE=1` (the deletions are checked: replaced lines), in the queue by 12:30. If psui's change landed under another sha, rebase on main first; if it fails, tell the lead at once.
-- design-next: rebased onto that cut, tip `7e1fed71d2` (42 commits), syntax and guard green, never compiled as a whole. Its app build and clippy wait on spark (unit `design-cxn`, `cxb.sh`, log `cxn.log`). Then `nx13.sh` through the slot, pictures at 200 %, light and dark, folder `/root/lead-scratch/design/next-13/` to the lead. Its Mac run (`ty5.sh`) starts after the cut is queued.
+## State 12-27 10:40 UTC (newest)
+- **The cut is queued**: `82821bdc30` (58 commits with psui's 27) since 10:16, behind psui's `cd079693` and two of skasm's. If it or psui's change fails: the lead at once, back in the queue by 14:00. ymini was green after the rebase (clippy, assembly-ui 342, app-core 139, whole app checked). When landed: tag, remove landed copies.
+- **design-next** (tip `dc5e15c3ed`): the app at `e4f62b0662`+veil built and played; all 18 scenes looked at, light and dark (`/root/design-scratch/nx13`, crops with `two.py`, `runs.py`). Right: points 1-7, 10, 12, Export's locked field, camera button.
+  Fixed since, NOT compiled or seen: datum's triangle black beside the sheet in dark (`drawing_view.rs`, fills unlit on a dark desk); Drawing properties (straight line at the right edge, fields 15 short of the line below, values faint); Sheet properties (Scale 32 beside 28, rows 36 apart); Adjust linestyle (edge chip 1 too high, dropdown texts at 11 instead of 12: `choice_value`); Select other's list (frame on the card's edge, square rows); the assembly's funnel and title as the Part Studio's (`search_sign`); the pattern row's text; Insert view's dimmed arrows.
+  Running: unit `design-cxp` (`cxp.sh`, `cxp.log`: app -> `ringnx`, then `nx13.sh` through the slot; put it first with `~/lead/first.sh <pid>` until 15:00), `design-cxn` (clippy on spark, `cxn.log`), `design-ty5` (clippy and tests on ymini, `ty5.log`).
+  Then: rsync `spark:tmp/design/nx13/`, look again at drw-datum-target-panel/03, drw-drawing-properties-panel/02, drw-sheet-properties/04, t-linestyle/04, q-chooser/06, f-select-other/03, r-asm, r-asm-pattern/01; whole windows to `/root/lead-scratch/design/next-13/`, folder to the lead. Still to see: the rollback bar in f-explode-bar (frame 42 shows only its dialog), t-bar.
+- Waits for look's `TextBoxLook`: Dashes 1.00, Sheet scale, the variable table's Name start 2-3 beside the others. For look: the camera button's caret is the old triangle; Section view's plane button stands between its label and field.
+- design-next merges with main without conflicts; with `agent/look-fields` seven files (config_visibility, main.rs, config_ids, input_propagation, release_dialog, pane.rs, variable_config).
 - Everything after this block is older where it differs.
 
 ## State 12-27 08:21 UTC (older)
