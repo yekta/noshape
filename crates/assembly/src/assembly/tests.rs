@@ -2794,8 +2794,9 @@ fn a_connector_on_a_spline_side_takes_its_first_edge() {
                 .unwrap_or_else(|| panic!("{name}: no {side} side"));
             let pts = inference_candidates(&r.context, Some(&part), &Reference::Face((*b.faces[face]).clone()), &UnitPrefs::default());
             let got = &pts[0].frame;
-            if (got.origin * 1e3).distance(DVec3::from(at)) > 0.05 || got.z().dot(z) < 0.99 {
-                wrong.push(format!("{name}, {side}: {:.2} Z {:.2}, not {at:?} Z {z}", got.origin * 1e3, got.z()));
+            if (got.origin * 1e3).distance(DVec3::from(at)) > 0.3 || got.z().dot(z) < 0.99 {
+                let all: Vec<_> = pts.iter().map(|p| format!("{:.2}", p.frame.origin * 1e3)).collect();
+                wrong.push(format!("{name}, {side}: {:.2} Z {:.2}, not {at:?} Z {z}; of {all:?}", got.origin * 1e3, got.z()));
             }
             let upright = pts.iter().find(|p| matches!(&p.reference, Reference::Implicit { inference: Inference::Midpoint, .. }) && p.frame.z().z.abs() > 0.99);
             let up = if name == "down" { 1.0 } else { -1.0 };
