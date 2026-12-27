@@ -1,8 +1,8 @@
 {
- "name": "dr463-balloon-second-pick",
- "about": "Assembly drawing: BOM table at (200,190); Balloon on the block's right edge in Front placed at (40,-20,30); a second balloon on the pin's top edge (0,-5,25) (the pin stands 5 mm out of the block's top), placed at (-35,-5,40): its number (2?). Live: Second balloon, on the pin's top edge in Front (0,-5,25): attached, number \"2\" (BOM item 2, the pin). The leader snaps to the edge's midpoint (ModeMid). Circle border, as balloon 1 (\"1\" on the block's right edge).",
+ "name": "hm1227-callout-idle--t1",
+ "about": "Callout: after the second callout nothing for 30 s and 90 s: does the dialog stay?",
  "area": "drawing",
- "source": "live: low items, batch 463, 2026-12-07",
+ "source": "live2, 2026-12-27, take 1",
  "start": "pin-block-asm-drawing",
  "steps": [
   {
@@ -151,7 +151,20 @@
   {
    "do": "wait",
    "until": "ms",
-   "ms": 1200
+   "ms": 30000
+  },
+  {
+   "do": "shot",
+   "name": "idle30"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 90000
+  },
+  {
+   "do": "shot",
+   "name": "idle120"
   },
   {
    "do": "key",

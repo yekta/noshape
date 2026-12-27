@@ -1,23 +1,23 @@
 {
- "scenario": "dr463-balloon-second-pick",
- "recorded": "2026-12-07T19:40:56.664Z",
+ "scenario": "hm1227-callout-idle--t1",
+ "recorded": "2026-12-27T00:03:08.538Z",
  "app": {
   "name": "live",
-  "version": "web runtime 0adacf98979b8345c542",
+  "version": "web runtime 4c2d0459d25659e861f8",
   "platform": "linux (Chrome over CDP, software GL)",
   "viewport": [
    1919,
-   1079
+   992
   ],
-  "recorder": "2026-11-14.2 5ca3cf24 + live2 2026-12-03.2"
+  "recorder": "2026-11-14.2 d795b07b + live2 2026-12-16.1"
  },
  "live": {
-  "document": "060c0461ca301a2c112f155e",
-  "workspace": "96663039d748842f7c25efc6",
-  "element": "b59bc5abc9296692fa3ad128",
+  "document": "644517511b64134f38edd2ae",
+  "workspace": "b3f761018dee07404eee9fb0",
+  "element": "ff00720d76f0eacfef5f592a",
   "start": "pin-block-asm-drawing",
-  "startElement": "053ebdbfbec70e9ea2ad6480",
-  "runner": "live2 .nstate-uip-4.json"
+  "startElement": "62fa2c0cf6323edb29bfcb06",
+  "runner": "live2 .nstate-uip-2.json"
  },
  "start": {
   "focus": {
@@ -100,7 +100,7 @@
    ]
   },
   "drawing": {
-   "tab": "start pin-block asm Copy 1 Drawing 1",
+   "tab": "start pin-block asm Copy 1 Drawing 1 (1)",
    "sheet": "Sheet1",
    "sheets": [
     "Sheet1"
@@ -156,16 +156,16 @@
    "selection": [],
    "viewport": {
     "sheet_px": [
-     378,
-     113,
-     1580,
-     1042
+     432,
+     110,
+     1526,
+     955
     ],
     "sheet_mm": [
      279.4,
      215.9
     ],
-    "mmPerPixel": 0.23245
+    "mmPerPixel": 0.25539
    }
   }
  },
@@ -179,10 +179,25 @@
     }
    },
    "ok": true,
-   "ti": 223926,
-   "tmove": 224046,
-   "moves": 1,
-   "tdown": 224350,
+   "ti": 243687,
+   "tmove": 243904,
+   "moves": 2,
+   "mt": [
+    243904,
+    243927,
+    243943,
+    243959,
+    243976,
+    243993,
+    244010,
+    244036,
+    244062,
+    244077,
+    244159,
+    244179,
+    244445
+   ],
+   "tdown": 244445,
    "at": [
     890,
     59
@@ -305,7 +320,7 @@
      ]
     },
     "drawing": {
-     "tab": "start pin-block asm Copy 1 Drawing 1",
+     "tab": "start pin-block asm Copy 1 Drawing 1 (1)",
      "sheet": "Sheet1",
      "sheets": [
       "Sheet1"
@@ -361,21 +376,22 @@
      "selection": [],
      "viewport": {
       "sheet_px": [
-       378,
-       113,
-       1580,
-       1042
+       432,
+       110,
+       1526,
+       955
       ],
       "sheet_mm": [
        279.4,
        215.9
       ],
-      "mmPerPixel": 0.23245
+      "mmPerPixel": 0.25539
      }
     }
    },
-   "t": 254261,
-   "te": 254262
+   "t": 263374,
+   "te": 263375,
+   "shot": "hm1227-callout-idle--t1-s01.png"
   },
   {
    "step": 2,
@@ -385,7 +401,7 @@
     "ms": 2000
    },
    "ok": true,
-   "ti": 254262,
+   "ti": 263716,
    "state": {
     "focus": {
      "kind": "other",
@@ -500,7 +516,7 @@
      ]
     },
     "drawing": {
-     "tab": "start pin-block asm Copy 1 Drawing 1",
+     "tab": "start pin-block asm Copy 1 Drawing 1 (1)",
      "sheet": "Sheet1",
      "sheets": [
       "Sheet1"
@@ -556,21 +572,21 @@
      "selection": [],
      "viewport": {
       "sheet_px": [
-       378,
-       113,
-       1580,
-       1042
+       432,
+       110,
+       1526,
+       955
       ],
       "sheet_mm": [
        279.4,
        215.9
       ],
-      "mmPerPixel": 0.23245
+      "mmPerPixel": 0.25539
      }
     }
    },
-   "t": 284850,
-   "te": 284850
+   "t": 285070,
+   "te": 285070
   },
   {
    "step": 3,
@@ -584,17 +600,56 @@
     }
    },
    "ok": true,
-   "ti": 284850,
-   "tmove": 286000,
-   "moves": 1,
-   "tdown": 286297,
+   "ti": 285070,
+   "tmove": 286507,
+   "moves": 2,
+   "mt": [
+    286507,
+    286527,
+    286546,
+    286565,
+    286733,
+    286759,
+    286915,
+    286943,
+    287070,
+    287200,
+    287272,
+    287358,
+    287660,
+    287698,
+    287718,
+    287799,
+    287873,
+    287963,
+    288310,
+    288353,
+    288413,
+    288496,
+    288618,
+    288709,
+    288802,
+    288988,
+    289089,
+    289229,
+    289347,
+    289456,
+    289644,
+    289834,
+    289967,
+    290098,
+    290222,
+    290345,
+    290752
+   ],
+   "tdown": 290752,
    "at": [
-    1238,
-    224
+    1215,
+    211
    ],
    "atExact": [
-    1238.4151753758051,
-    224.42376521116677
+    1215.106657122405,
+    211.41231209735145
    ],
    "state": {
     "focus": {
@@ -677,7 +732,7 @@
      ]
     },
     "drawing": {
-     "tab": "start pin-block asm Copy 1 Drawing 1",
+     "tab": "start pin-block asm Copy 1 Drawing 1 (1)",
      "sheet": "Sheet1",
      "sheets": [
       "Sheet1"
@@ -752,21 +807,22 @@
      ],
      "viewport": {
       "sheet_px": [
-       378,
-       113,
-       1580,
-       1042
+       432,
+       110,
+       1526,
+       955
       ],
       "sheet_mm": [
        279.4,
        215.9
       ],
-      "mmPerPixel": 0.23245
+      "mmPerPixel": 0.25539
      }
     }
    },
-   "t": 313238,
-   "te": 313238
+   "t": 308601,
+   "te": 308601,
+   "shot": "hm1227-callout-idle--t1-s03.png"
   },
   {
    "step": 4,
@@ -776,7 +832,7 @@
     "ms": 2500
    },
    "ok": true,
-   "ti": 313238,
+   "ti": 308840,
    "state": {
     "focus": {
      "kind": "other",
@@ -858,7 +914,7 @@
      ]
     },
     "drawing": {
-     "tab": "start pin-block asm Copy 1 Drawing 1",
+     "tab": "start pin-block asm Copy 1 Drawing 1 (1)",
      "sheet": "Sheet1",
      "sheets": [
       "Sheet1"
@@ -933,30 +989,21 @@
      ],
      "viewport": {
       "sheet_px": [
-       378,
-       113,
-       1580,
-       1042
+       432,
+       110,
+       1526,
+       955
       ],
       "sheet_mm": [
        279.4,
        215.9
       ],
-      "mmPerPixel": 0.23245
+      "mmPerPixel": 0.25539
      }
     }
    },
-   "t": 344094,
-   "te": 344094,
-   "liveRead": [
-    {
-     "read": "okif",
-     "result": {
-      "dialog": null,
-      "clickedOk": false
-     }
-    }
-   ]
+   "t": 328361,
+   "te": 328361
   },
   {
    "step": 5,
@@ -966,7 +1013,7 @@
     "ms": 1200
    },
    "ok": true,
-   "ti": 374052,
+   "ti": 328361,
    "state": {
     "focus": {
      "kind": "other",
@@ -1048,7 +1095,7 @@
      ]
     },
     "drawing": {
-     "tab": "start pin-block asm Copy 1 Drawing 1",
+     "tab": "start pin-block asm Copy 1 Drawing 1 (1)",
      "sheet": "Sheet1",
      "sheets": [
       "Sheet1"
@@ -1123,21 +1170,21 @@
      ],
      "viewport": {
       "sheet_px": [
-       378,
-       113,
-       1580,
-       1042
+       432,
+       110,
+       1526,
+       955
       ],
       "sheet_mm": [
        279.4,
        215.9
       ],
-      "mmPerPixel": 0.23245
+      "mmPerPixel": 0.25539
      }
     }
    },
-   "t": 401900,
-   "te": 401900
+   "t": 345934,
+   "te": 345934
   },
   {
    "step": 6,
@@ -1146,16 +1193,16 @@
     "key": "Escape"
    },
    "ok": true,
-   "ti": 401900,
+   "ti": 345935,
    "pointer": {
     "at": [
-     963,
-     33
+     945,
+     39
     ],
     "hover": [],
     "element": "div.navbar-document-and-workspace-names.os-row"
    },
-   "tdown": 401908,
+   "tdown": 345942,
    "state": {
     "focus": {
      "kind": "other",
@@ -1237,7 +1284,7 @@
      ]
     },
     "drawing": {
-     "tab": "start pin-block asm Copy 1 Drawing 1",
+     "tab": "start pin-block asm Copy 1 Drawing 1 (1)",
      "sheet": "Sheet1",
      "sheets": [
       "Sheet1"
@@ -1312,21 +1359,22 @@
      ],
      "viewport": {
       "sheet_px": [
-       378,
-       113,
-       1580,
-       1042
+       432,
+       110,
+       1526,
+       955
       ],
       "sheet_mm": [
        279.4,
        215.9
       ],
-      "mmPerPixel": 0.23245
+      "mmPerPixel": 0.25539
      }
     }
    },
-   "t": 429987,
-   "te": 429987
+   "t": 364334,
+   "te": 364334,
+   "shot": "hm1227-callout-idle--t1-s06.png"
   },
   {
    "step": 7,
@@ -1336,7 +1384,7 @@
     "ms": 700
    },
    "ok": true,
-   "ti": 429987,
+   "ti": 364570,
    "state": {
     "focus": {
      "kind": "other",
@@ -1418,7 +1466,7 @@
      ]
     },
     "drawing": {
-     "tab": "start pin-block asm Copy 1 Drawing 1",
+     "tab": "start pin-block asm Copy 1 Drawing 1 (1)",
      "sheet": "Sheet1",
      "sheets": [
       "Sheet1"
@@ -1493,21 +1541,21 @@
      ],
      "viewport": {
       "sheet_px": [
-       378,
-       113,
-       1580,
-       1042
+       432,
+       110,
+       1526,
+       955
       ],
       "sheet_mm": [
        279.4,
        215.9
       ],
-      "mmPerPixel": 0.23245
+      "mmPerPixel": 0.25539
      }
     }
    },
-   "t": 458180,
-   "te": 458180
+   "t": 381137,
+   "te": 381137
   },
   {
    "step": 8,
@@ -1516,16 +1564,16 @@
     "key": "Escape"
    },
    "ok": true,
-   "ti": 458180,
+   "ti": 381138,
    "pointer": {
     "at": [
-     963,
-     33
+     945,
+     39
     ],
     "hover": [],
     "element": "div.navbar-document-and-workspace-names.os-row"
    },
-   "tdown": 458190,
+   "tdown": 381144,
    "state": {
     "focus": {
      "kind": "other",
@@ -1607,7 +1655,7 @@
      ]
     },
     "drawing": {
-     "tab": "start pin-block asm Copy 1 Drawing 1",
+     "tab": "start pin-block asm Copy 1 Drawing 1 (1)",
      "sheet": "Sheet1",
      "sheets": [
       "Sheet1"
@@ -1682,21 +1730,22 @@
      ],
      "viewport": {
       "sheet_px": [
-       378,
-       113,
-       1580,
-       1042
+       432,
+       110,
+       1526,
+       955
       ],
       "sheet_mm": [
        279.4,
        215.9
       ],
-      "mmPerPixel": 0.23245
+      "mmPerPixel": 0.25539
      }
     }
    },
-   "t": 486984,
-   "te": 486984
+   "t": 399477,
+   "te": 399477,
+   "shot": "hm1227-callout-idle--t1-s08.png"
   },
   {
    "step": 9,
@@ -1706,7 +1755,7 @@
     "ms": 700
    },
    "ok": true,
-   "ti": 486984,
+   "ti": 399751,
    "state": {
     "focus": {
      "kind": "other",
@@ -1788,7 +1837,7 @@
      ]
     },
     "drawing": {
-     "tab": "start pin-block asm Copy 1 Drawing 1",
+     "tab": "start pin-block asm Copy 1 Drawing 1 (1)",
      "sheet": "Sheet1",
      "sheets": [
       "Sheet1"
@@ -1863,21 +1912,21 @@
      ],
      "viewport": {
       "sheet_px": [
-       378,
-       113,
-       1580,
-       1042
+       432,
+       110,
+       1526,
+       955
       ],
       "sheet_mm": [
        279.4,
        215.9
       ],
-      "mmPerPixel": 0.23245
+      "mmPerPixel": 0.25539
      }
     }
    },
-   "t": 515315,
-   "te": 515315
+   "t": 417052,
+   "te": 417052
   },
   {
    "step": 10,
@@ -1888,10 +1937,55 @@
     }
    },
    "ok": true,
-   "ti": 515316,
-   "tmove": 515449,
-   "moves": 1,
-   "tdown": 515763,
+   "ti": 417052,
+   "tmove": 417152,
+   "moves": 2,
+   "mt": [
+    417152,
+    417172,
+    417190,
+    417205,
+    417307,
+    417373,
+    417452,
+    417490,
+    417570,
+    417651,
+    417699,
+    417748,
+    417815,
+    417888,
+    417959,
+    417993,
+    418053,
+    418100,
+    418147,
+    418196,
+    418270,
+    418322,
+    418398,
+    418431,
+    418486,
+    418549,
+    418604,
+    418650,
+    418741,
+    418795,
+    418866,
+    418917,
+    418987,
+    419035,
+    419058,
+    419114,
+    419155,
+    419210,
+    419263,
+    419312,
+    419353,
+    419598,
+    419929
+   ],
+   "tdown": 419929,
    "at": [
     826,
     59
@@ -1999,7 +2093,7 @@
      ]
     },
     "drawing": {
-     "tab": "start pin-block asm Copy 1 Drawing 1",
+     "tab": "start pin-block asm Copy 1 Drawing 1 (1)",
      "sheet": "Sheet1",
      "sheets": [
       "Sheet1"
@@ -2061,21 +2155,22 @@
      "selection": [],
      "viewport": {
       "sheet_px": [
-       378,
-       113,
-       1580,
-       1042
+       432,
+       110,
+       1526,
+       955
       ],
       "sheet_mm": [
        279.4,
        215.9
       ],
-      "mmPerPixel": 0.23245
+      "mmPerPixel": 0.25539
      }
     }
    },
-   "t": 542230,
-   "te": 542230
+   "t": 435621,
+   "te": 435621,
+   "shot": "hm1227-callout-idle--t1-s10.png"
   },
   {
    "step": 11,
@@ -2085,7 +2180,7 @@
     "ms": 1500
    },
    "ok": true,
-   "ti": 542230,
+   "ti": 435846,
    "state": {
     "focus": {
      "kind": "other",
@@ -2185,7 +2280,7 @@
      ]
     },
     "drawing": {
-     "tab": "start pin-block asm Copy 1 Drawing 1",
+     "tab": "start pin-block asm Copy 1 Drawing 1 (1)",
      "sheet": "Sheet1",
      "sheets": [
       "Sheet1"
@@ -2247,21 +2342,21 @@
      "selection": [],
      "viewport": {
       "sheet_px": [
-       378,
-       113,
-       1580,
-       1042
+       432,
+       110,
+       1526,
+       955
       ],
       "sheet_mm": [
        279.4,
        215.9
       ],
-      "mmPerPixel": 0.23245
+      "mmPerPixel": 0.25539
      }
     }
    },
-   "t": 570145,
-   "te": 570145
+   "t": 454375,
+   "te": 454375
   },
   {
    "step": 12,
@@ -2279,17 +2374,78 @@
     }
    },
    "ok": true,
-   "ti": 570145,
-   "tmove": 571242,
-   "moves": 1,
-   "tdown": 571545,
+   "ti": 454375,
+   "tmove": 455784,
+   "moves": 2,
+   "mt": [
+    455784,
+    455808,
+    455841,
+    455874,
+    455919,
+    456008,
+    456086,
+    456156,
+    456325,
+    456457,
+    456561,
+    456646,
+    456760,
+    456852,
+    456962,
+    457062,
+    457130,
+    457214,
+    457304,
+    457409,
+    457543,
+    457636,
+    458052,
+    458088,
+    458186,
+    458275,
+    458378,
+    458479,
+    458585,
+    458681,
+    458782,
+    458878,
+    458963,
+    459399,
+    459445,
+    459534,
+    459654,
+    459747,
+    459865,
+    460053,
+    460179,
+    460325,
+    460458,
+    460583,
+    460700,
+    460911,
+    461030,
+    461145,
+    461336,
+    461445,
+    461608,
+    461790,
+    461883,
+    462058,
+    462237,
+    462351,
+    462595,
+    462769,
+    463190
+   ],
+   "tdown": 463190,
    "at": [
-    813,
-    693
+    828,
+    638
    ],
    "atExact": [
-    812.6215175375804,
-    693.3256
+    827.5706657122405,
+    638.1832
    ],
    "state": {
     "focus": {
@@ -2390,7 +2546,7 @@
      ]
     },
     "drawing": {
-     "tab": "start pin-block asm Copy 1 Drawing 1",
+     "tab": "start pin-block asm Copy 1 Drawing 1 (1)",
      "sheet": "Sheet1",
      "sheets": [
       "Sheet1"
@@ -2452,21 +2608,22 @@
      "selection": [],
      "viewport": {
       "sheet_px": [
-       378,
-       113,
-       1580,
-       1042
+       432,
+       110,
+       1526,
+       955
       ],
       "sheet_mm": [
        279.4,
        215.9
       ],
-      "mmPerPixel": 0.23245
+      "mmPerPixel": 0.25539
      }
     }
    },
-   "t": 599056,
-   "te": 599056
+   "t": 480731,
+   "te": 480731,
+   "shot": "hm1227-callout-idle--t1-s12.png"
   },
   {
    "step": 13,
@@ -2476,7 +2633,7 @@
     "ms": 1500
    },
    "ok": true,
-   "ti": 599056,
+   "ti": 481139,
    "state": {
     "focus": {
      "kind": "other",
@@ -2576,7 +2733,7 @@
      ]
     },
     "drawing": {
-     "tab": "start pin-block asm Copy 1 Drawing 1",
+     "tab": "start pin-block asm Copy 1 Drawing 1 (1)",
      "sheet": "Sheet1",
      "sheets": [
       "Sheet1"
@@ -2638,21 +2795,21 @@
      "selection": [],
      "viewport": {
       "sheet_px": [
-       378,
-       113,
-       1580,
-       1042
+       432,
+       110,
+       1526,
+       955
       ],
       "sheet_mm": [
        279.4,
        215.9
       ],
-      "mmPerPixel": 0.23245
+      "mmPerPixel": 0.25539
      }
     }
    },
-   "t": 627847,
-   "te": 627847
+   "t": 498847,
+   "te": 498847
   },
   {
    "step": 14,
@@ -2670,17 +2827,32 @@
     }
    },
    "ok": true,
-   "ti": 627847,
-   "tmove": 629123,
-   "moves": 1,
-   "tdown": 629430,
+   "ti": 498847,
+   "tmove": 500187,
+   "moves": 2,
+   "mt": [
+    500187,
+    500206,
+    500228,
+    500401,
+    500479,
+    500564,
+    500699,
+    500835,
+    500944,
+    501016,
+    501095,
+    501178,
+    501515
+   ],
+   "tdown": 501515,
    "at": [
-    899,
-    607
+    906,
+    560
    ],
    "atExact": [
-    898.6630350751609,
-    607.2840824624195
+    905.881331424481,
+    559.8725342877595
    ],
    "state": {
     "focus": {
@@ -2781,7 +2953,7 @@
      ]
     },
     "drawing": {
-     "tab": "start pin-block asm Copy 1 Drawing 1",
+     "tab": "start pin-block asm Copy 1 Drawing 1 (1)",
      "sheet": "Sheet1",
      "sheets": [
       "Sheet1"
@@ -2839,7 +3011,7 @@
        "text": "1",
        "position": [
         120.7,
-        101.1
+        101.3
        ]
       },
       {
@@ -2851,21 +3023,22 @@
      "selection": [],
      "viewport": {
       "sheet_px": [
-       378,
-       113,
-       1580,
-       1042
+       432,
+       110,
+       1526,
+       955
       ],
       "sheet_mm": [
        279.4,
        215.9
       ],
-      "mmPerPixel": 0.23245
+      "mmPerPixel": 0.25539
      }
     }
    },
-   "t": 657198,
-   "te": 657198
+   "t": 519504,
+   "te": 519504,
+   "shot": "hm1227-callout-idle--t1-s14.png"
   },
   {
    "step": 15,
@@ -2875,7 +3048,7 @@
     "ms": 2000
    },
    "ok": true,
-   "ti": 657198,
+   "ti": 519856,
    "state": {
     "focus": {
      "kind": "other",
@@ -2975,7 +3148,7 @@
      ]
     },
     "drawing": {
-     "tab": "start pin-block asm Copy 1 Drawing 1",
+     "tab": "start pin-block asm Copy 1 Drawing 1 (1)",
      "sheet": "Sheet1",
      "sheets": [
       "Sheet1"
@@ -3033,7 +3206,7 @@
        "text": "1",
        "position": [
         120.7,
-        101.1
+        101.3
        ]
       },
       {
@@ -3045,21 +3218,21 @@
      "selection": [],
      "viewport": {
       "sheet_px": [
-       378,
-       113,
-       1580,
-       1042
+       432,
+       110,
+       1526,
+       955
       ],
       "sheet_mm": [
        279.4,
        215.9
       ],
-      "mmPerPixel": 0.23245
+      "mmPerPixel": 0.25539
      }
     }
    },
-   "t": 688592,
-   "te": 688592
+   "t": 538005,
+   "te": 538005
   },
   {
    "step": 16,
@@ -3068,8 +3241,8 @@
     "name": "one"
    },
    "ok": true,
-   "ti": 688592,
-   "shot": "/root/live-scratch/uipshots/dr463-balloon-second-pick-one.png",
+   "ti": 538006,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1227-callout-idle--t1-one.png",
    "state": {
     "focus": {
      "kind": "other",
@@ -3169,7 +3342,7 @@
      ]
     },
     "drawing": {
-     "tab": "start pin-block asm Copy 1 Drawing 1",
+     "tab": "start pin-block asm Copy 1 Drawing 1 (1)",
      "sheet": "Sheet1",
      "sheets": [
       "Sheet1"
@@ -3227,7 +3400,7 @@
        "text": "1",
        "position": [
         120.7,
-        101.1
+        101.3
        ]
       },
       {
@@ -3239,21 +3412,21 @@
      "selection": [],
      "viewport": {
       "sheet_px": [
-       378,
-       113,
-       1580,
-       1042
+       432,
+       110,
+       1526,
+       955
       ],
       "sheet_mm": [
        279.4,
        215.9
       ],
-      "mmPerPixel": 0.23245
+      "mmPerPixel": 0.25539
      }
     }
    },
-   "t": 715325,
-   "te": 715325
+   "t": 555887,
+   "te": 555887
   },
   {
    "step": 17,
@@ -3271,17 +3444,36 @@
     }
    },
    "ok": true,
-   "ti": 715325,
-   "tmove": 716466,
-   "moves": 1,
-   "tdown": 716762,
+   "ti": 555887,
+   "tmove": 557123,
+   "moves": 2,
+   "mt": [
+    557123,
+    557147,
+    557181,
+    557305,
+    557390,
+    557450,
+    557521,
+    557589,
+    557658,
+    557743,
+    557790,
+    557848,
+    557909,
+    557963,
+    558021,
+    558061,
+    558372
+   ],
+   "tdown": 558372,
    "at": [
-    727,
-    629
+    749,
+    579
    ],
    "atExact": [
-    726.5799999999999,
-    628.7944618468148
+    749.26,
+    579.4502007158197
    ],
    "state": {
     "focus": {
@@ -3382,7 +3574,7 @@
      ]
     },
     "drawing": {
-     "tab": "start pin-block asm Copy 1 Drawing 1",
+     "tab": "start pin-block asm Copy 1 Drawing 1 (1)",
      "sheet": "Sheet1",
      "sheets": [
       "Sheet1"
@@ -3440,7 +3632,7 @@
        "text": "1",
        "position": [
         120.7,
-        101.1
+        101.3
        ]
       },
       {
@@ -3452,21 +3644,22 @@
      "selection": [],
      "viewport": {
       "sheet_px": [
-       378,
-       113,
-       1580,
-       1042
+       432,
+       110,
+       1526,
+       955
       ],
       "sheet_mm": [
        279.4,
        215.9
       ],
-      "mmPerPixel": 0.23245
+      "mmPerPixel": 0.25539
      }
     }
    },
-   "t": 743975,
-   "te": 743975
+   "t": 574411,
+   "te": 574411,
+   "shot": "hm1227-callout-idle--t1-s17.png"
   },
   {
    "step": 18,
@@ -3476,7 +3669,7 @@
     "ms": 1500
    },
    "ok": true,
-   "ti": 743975,
+   "ti": 574722,
    "state": {
     "focus": {
      "kind": "other",
@@ -3576,7 +3769,7 @@
      ]
     },
     "drawing": {
-     "tab": "start pin-block asm Copy 1 Drawing 1",
+     "tab": "start pin-block asm Copy 1 Drawing 1 (1)",
      "sheet": "Sheet1",
      "sheets": [
       "Sheet1"
@@ -3634,7 +3827,7 @@
        "text": "1",
        "position": [
         120.7,
-        101.1
+        101.3
        ]
       },
       {
@@ -3646,21 +3839,21 @@
      "selection": [],
      "viewport": {
       "sheet_px": [
-       378,
-       113,
-       1580,
-       1042
+       432,
+       110,
+       1526,
+       955
       ],
       "sheet_mm": [
        279.4,
        215.9
       ],
-      "mmPerPixel": 0.23245
+      "mmPerPixel": 0.25539
      }
     }
    },
-   "t": 771845,
-   "te": 771845
+   "t": 593225,
+   "te": 593225
   },
   {
    "step": 19,
@@ -3669,8 +3862,8 @@
     "name": "two-picked"
    },
    "ok": true,
-   "ti": 771845,
-   "shot": "/root/live-scratch/uipshots/dr463-balloon-second-pick-two-picked.png",
+   "ti": 593225,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1227-callout-idle--t1-two-picked.png",
    "state": {
     "focus": {
      "kind": "other",
@@ -3770,7 +3963,7 @@
      ]
     },
     "drawing": {
-     "tab": "start pin-block asm Copy 1 Drawing 1",
+     "tab": "start pin-block asm Copy 1 Drawing 1 (1)",
      "sheet": "Sheet1",
      "sheets": [
       "Sheet1"
@@ -3828,7 +4021,7 @@
        "text": "1",
        "position": [
         120.7,
-        101.1
+        101.3
        ]
       },
       {
@@ -3840,21 +4033,21 @@
      "selection": [],
      "viewport": {
       "sheet_px": [
-       378,
-       113,
-       1580,
-       1042
+       432,
+       110,
+       1526,
+       955
       ],
       "sheet_mm": [
        279.4,
        215.9
       ],
-      "mmPerPixel": 0.23245
+      "mmPerPixel": 0.25539
      }
     }
    },
-   "t": 798267,
-   "te": 798267
+   "t": 610000,
+   "te": 610000
   },
   {
    "step": 20,
@@ -3872,17 +4065,35 @@
     }
    },
    "ok": true,
-   "ti": 798267,
-   "tmove": 799323,
-   "moves": 1,
-   "tdown": 799626,
+   "ti": 610000,
+   "tmove": 611193,
+   "moves": 2,
+   "mt": [
+    611193,
+    611215,
+    611236,
+    611247,
+    611340,
+    611386,
+    611457,
+    611502,
+    611575,
+    611629,
+    611696,
+    611750,
+    611812,
+    611877,
+    611927,
+    612283
+   ],
+   "tdown": 612283,
    "at": [
-    576,
-    564
+    612,
+    521
    ],
    "atExact": [
-    576.007344309234,
-    564.2633236936292
+    612.216335003579,
+    520.7172014316393
    ],
    "state": {
     "focus": {
@@ -3983,7 +4194,7 @@
      ]
     },
     "drawing": {
-     "tab": "start pin-block asm Copy 1 Drawing 1",
+     "tab": "start pin-block asm Copy 1 Drawing 1 (1)",
      "sheet": "Sheet1",
      "sheets": [
       "Sheet1"
@@ -4041,7 +4252,7 @@
        "text": "1",
        "position": [
         120.7,
-        101.1
+        101.3
        ]
       },
       {
@@ -4061,21 +4272,22 @@
      "selection": [],
      "viewport": {
       "sheet_px": [
-       378,
-       113,
-       1580,
-       1042
+       432,
+       110,
+       1526,
+       955
       ],
       "sheet_mm": [
        279.4,
        215.9
       ],
-      "mmPerPixel": 0.23245
+      "mmPerPixel": 0.25539
      }
     }
    },
-   "t": 826805,
-   "te": 826805
+   "t": 628783,
+   "te": 628783,
+   "shot": "hm1227-callout-idle--t1-s20.png"
   },
   {
    "step": 21,
@@ -4085,7 +4297,7 @@
     "ms": 2000
    },
    "ok": true,
-   "ti": 826805,
+   "ti": 629129,
    "state": {
     "focus": {
      "kind": "other",
@@ -4185,7 +4397,7 @@
      ]
     },
     "drawing": {
-     "tab": "start pin-block asm Copy 1 Drawing 1",
+     "tab": "start pin-block asm Copy 1 Drawing 1 (1)",
      "sheet": "Sheet1",
      "sheets": [
       "Sheet1"
@@ -4243,7 +4455,7 @@
        "text": "1",
        "position": [
         120.7,
-        101.1
+        101.3
        ]
       },
       {
@@ -4263,21 +4475,21 @@
      "selection": [],
      "viewport": {
       "sheet_px": [
-       378,
-       113,
-       1580,
-       1042
+       432,
+       110,
+       1526,
+       955
       ],
       "sheet_mm": [
        279.4,
        215.9
       ],
-      "mmPerPixel": 0.23245
+      "mmPerPixel": 0.25539
      }
     }
    },
-   "t": 855284,
-   "te": 855284
+   "t": 647805,
+   "te": 647805
   },
   {
    "step": 22,
@@ -4286,8 +4498,8 @@
     "name": "two"
    },
    "ok": true,
-   "ti": 855284,
-   "shot": "/root/live-scratch/uipshots/dr463-balloon-second-pick-two.png",
+   "ti": 647805,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1227-callout-idle--t1-two.png",
    "state": {
     "focus": {
      "kind": "other",
@@ -4387,7 +4599,7 @@
      ]
     },
     "drawing": {
-     "tab": "start pin-block asm Copy 1 Drawing 1",
+     "tab": "start pin-block asm Copy 1 Drawing 1 (1)",
      "sheet": "Sheet1",
      "sheets": [
       "Sheet1"
@@ -4445,7 +4657,7 @@
        "text": "1",
        "position": [
         120.7,
-        101.1
+        101.3
        ]
       },
       {
@@ -4465,54 +4677,55 @@
      "selection": [],
      "viewport": {
       "sheet_px": [
-       378,
-       113,
-       1580,
-       1042
+       432,
+       110,
+       1526,
+       955
       ],
       "sheet_mm": [
        279.4,
        215.9
       ],
-      "mmPerPixel": 0.23245
+      "mmPerPixel": 0.25539
      }
     }
    },
-   "t": 881896,
-   "te": 881896,
-   "liveRead": [
-    {
-     "read": "rawann",
-     "result": [
-      "{\"bomTable\":{\"bomTableTemplate\":\"Follow assembly\",\"bomType\":\"Flattened\",\"cells\":[{\"alignment\":{\"alignment\":\"kMiddleLeft\"},\"column\":0,\"content\":\"1\",\"contentColor\":{\"colorType\":\"byBlock\"},\"isBold\":false,\"isContentOverridden\":false,\"isItalic\":false,\"isStrikeThrough\":false,\"isUnderlined\":false,\"propertyId\":\"item\",\"row\":0,\"textHeight\":0.12},{\"alignment\":{\"alignment\":\"kMiddleLeft\"},\"column\":1,\"content\":\"1\",\"contentColor\":{\"colorType\":\"byBlock\"},\"isBold\":false,\"isContentOverridden\":false,\"isItalic\":false,\"isStrikeThrough\":false,\"isUnderlined\":false,\"propertyId\":\"quantity\",\"row\":0,\"textHeight\":0.12},{\"alignment\":{\"alignment\":\"kMiddleLeft\"},\"column\":2,\"content\":\"\",\"contentColor\":{\"colorType\":\"byBlock\"},\"isBold\":false,\"isContentOverridden\":false,\"isItalic\":false,\"isStrikeThrough\":false,\"isUnderlined\":false,\"propertyId\":\"partNumber\",\"row\":0,\"textHeight\":0.12},{\"alignment\":{\"alignment\":\"kMiddleLeft\"},\"column\":3,\"content\":\"\",\"contentColor\":{\"colorType\":\"byBlock\"},\"isBold\":false,\"isContentOverridden\":false,\"isItalic\":false,\"isStrikeThrough\":false,\"isUnderlined\":false,\"propertyId\":\"description\",\"row\":0,\"textHeight\":0.12},{\"alignment\":{\"alignment\":\"kMiddleLeft\"},\"column\":0,\"content\":\"2\",\"contentColor\":{\"colorType\":\"byBlock\"},\"isBold\":false,\"isContentOverridden\":false,\"isItalic\":false,\"isStrikeThrough\":false,\"isUnderlined\":false,\"propertyId\":\"item\",\"row\":1,\"textHeight\":0.12},{\"alignment\":{\"alignment\":\"kMiddleLeft\"},\"column\":1,\"content\":\"1\",\"contentColor\":{\"colorType\":\"byBlock\"},\"isBold\":false,\"isContentOverridden\":false,\"isItalic\":false,\"isStrikeThrough\":false,\"isUnderlined\":false,\"propertyId\":\"quantity\",\"row\":1,\"textHeight\":0.12},{\"alignment\":{\"alignment\":\"kMiddleLeft\"},\"column\":2,\"content\":\"\",\"contentColor\":{\"colorType\":\"byBlock\"},\"isBold\":false,\"isContentOverridden\":false,\"isItalic\":",
-      "{\"callout\":{\"borderShape\":\"Circle\",\"borderSize\":2,\"boundingBoxPoints\":{\"max\":{\"x\":4.933118419436503,\"y\":4.1621533020854615},\"min\":{\"x\":4.573118419436503,\"y\":3.8021533020854617},\"type\":\"Onshape::BoundingBox::Points\"},\"contents\":\"1\",\"contentsBottom\":\"\",\"contentsLeft\":\"\",\"contentsRight\":\"\",\"contentsTop\":\"\",\"isDangling\":false,\"leaderPosition\":{\"coordinate\":[0.01999999999999999,0.009999999999999995,0.02],\"deterministicId\":\"Mttnb/iOS3EYauhR9.JHF\",\"snapPointType\":\"ModeMid\",\"type\":\"Onshape::Reference::Point\",\"uniqueId\":\"F4241\",\"viewId\":\"97fec2d4b268c10c2ab261db\"},\"logicalId\":\"h:1000012E\",\"position\":{\"coordinate\":[4.753118419436503,3.982153302085462,0],\"type\":\"Onshape::Reference::Point\"},\"textHeight\":0.12},\"type\":\"Onshape::Callout\"}",
-      "{\"callout\":{\"borderShape\":\"Circle\",\"borderSize\":2,\"boundingBoxPoints\":{\"max\":{\"x\":1.9822488618727452,\"y\":4.556213522505467},\"min\":{\"x\":1.6222488618727453,\"y\":4.1962135225054675},\"type\":\"Onshape::BoundingBox::Points\"},\"contents\":\"2\",\"contentsBottom\":\"\",\"contentsLeft\":\"\",\"contentsRight\":\"\",\"contentsTop\":\"\",\"isDangling\":false,\"leaderPosition\":{\"coordinate\":[0,0.024999999999999994,0.005000000000000001],\"deterministicId\":\"MDTE15eL0WXOvAQBi.JKF\",\"snapPointType\":\"ModeMid\",\"type\":\"Onshape::Reference::Point\",\"uniqueId\":\"F4246\",\"viewId\":\"97fec2d4b268c10c2ab261db\"},\"logicalId\":\"h:10000137\",\"position\":{\"coordinate\":[1.8022488618727452,4.376213522505467,0],\"type\":\"Onshape::Reference::Point\"},\"textHeight\":0.12},\"type\":\"Onshape::Callout\"}"
-     ]
-    },
-    {
-     "read": "okif",
-     "result": {
-      "dialog": null,
-      "clickedOk": true
-     }
-    }
-   ]
+   "t": 664071,
+   "te": 664071
   },
   {
    "step": 23,
    "do": {
     "do": "wait",
     "until": "ms",
-    "ms": 1200
+    "ms": 30000
    },
    "ok": true,
-   "ti": 951620,
+   "ti": 664071,
    "state": {
     "focus": {
      "kind": "other",
      "tag": "iframe"
     },
-    "dialog": null,
+    "dialog": {
+     "kind": "drawing-panel",
+     "title": "Callout",
+     "text": [
+      "Callout"
+     ],
+     "fields": [
+      {
+       "label": "Border shape",
+       "kind": "select",
+       "value": "Circle"
+      },
+      {
+       "label": "Border size",
+       "kind": "select",
+       "value": "2 Characters"
+      }
+     ]
+    },
     "dialogs": [],
     "panels": null,
     "list": null,
@@ -4588,12 +4801,12 @@
      ]
     },
     "drawing": {
-     "tab": "start pin-block asm Copy 1 Drawing 1",
+     "tab": "start pin-block asm Copy 1 Drawing 1 (1)",
      "sheet": "Sheet1",
      "sheets": [
       "Sheet1"
      ],
-     "tool": null,
+     "tool": "Callout",
      "views": [
       {
        "name": "Front",
@@ -4646,7 +4859,7 @@
        "text": "1",
        "position": [
         120.7,
-        101.1
+        101.3
        ]
       },
       {
@@ -4666,45 +4879,55 @@
      "selection": [],
      "viewport": {
       "sheet_px": [
-       378,
-       113,
-       1580,
-       1042
+       432,
+       110,
+       1526,
+       955
       ],
       "sheet_mm": [
        279.4,
        215.9
       ],
-      "mmPerPixel": 0.23245
+      "mmPerPixel": 0.25539
      }
     }
    },
-   "t": 978873,
-   "te": 978873
+   "t": 711110,
+   "te": 711110
   },
   {
    "step": 24,
    "do": {
-    "do": "key",
-    "key": "Escape"
+    "do": "shot",
+    "name": "idle30"
    },
    "ok": true,
-   "ti": 978873,
-   "pointer": {
-    "at": [
-     963,
-     33
-    ],
-    "hover": [],
-    "element": "div.navbar-document-and-workspace-names.os-row"
-   },
-   "tdown": 978878,
+   "ti": 711111,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1227-callout-idle--t1-idle30.png",
    "state": {
     "focus": {
      "kind": "other",
      "tag": "iframe"
     },
-    "dialog": null,
+    "dialog": {
+     "kind": "drawing-panel",
+     "title": "Callout",
+     "text": [
+      "Callout"
+     ],
+     "fields": [
+      {
+       "label": "Border shape",
+       "kind": "select",
+       "value": "Circle"
+      },
+      {
+       "label": "Border size",
+       "kind": "select",
+       "value": "2 Characters"
+      }
+     ]
+    },
     "dialogs": [],
     "panels": null,
     "list": null,
@@ -4780,12 +5003,12 @@
      ]
     },
     "drawing": {
-     "tab": "start pin-block asm Copy 1 Drawing 1",
+     "tab": "start pin-block asm Copy 1 Drawing 1 (1)",
      "sheet": "Sheet1",
      "sheets": [
       "Sheet1"
      ],
-     "tool": null,
+     "tool": "Callout",
      "views": [
       {
        "name": "Front",
@@ -4838,7 +5061,7 @@
        "text": "1",
        "position": [
         120.7,
-        101.1
+        101.3
        ]
       },
       {
@@ -4858,37 +5081,55 @@
      "selection": [],
      "viewport": {
       "sheet_px": [
-       378,
-       113,
-       1580,
-       1042
+       432,
+       110,
+       1526,
+       955
       ],
       "sheet_mm": [
        279.4,
        215.9
       ],
-      "mmPerPixel": 0.23245
+      "mmPerPixel": 0.25539
      }
     }
    },
-   "t": 1006965,
-   "te": 1006965
+   "t": 727665,
+   "te": 727665
   },
   {
    "step": 25,
    "do": {
     "do": "wait",
     "until": "ms",
-    "ms": 700
+    "ms": 90000
    },
    "ok": true,
-   "ti": 1006965,
+   "ti": 727666,
    "state": {
     "focus": {
      "kind": "other",
      "tag": "iframe"
     },
-    "dialog": null,
+    "dialog": {
+     "kind": "drawing-panel",
+     "title": "Callout",
+     "text": [
+      "Callout"
+     ],
+     "fields": [
+      {
+       "label": "Border shape",
+       "kind": "select",
+       "value": "Circle"
+      },
+      {
+       "label": "Border size",
+       "kind": "select",
+       "value": "2 Characters"
+      }
+     ]
+    },
     "dialogs": [],
     "panels": null,
     "list": null,
@@ -4964,12 +5205,12 @@
      ]
     },
     "drawing": {
-     "tab": "start pin-block asm Copy 1 Drawing 1",
+     "tab": "start pin-block asm Copy 1 Drawing 1 (1)",
      "sheet": "Sheet1",
      "sheets": [
       "Sheet1"
      ],
-     "tool": null,
+     "tool": "Callout",
      "views": [
       {
        "name": "Front",
@@ -5022,7 +5263,7 @@
        "text": "1",
        "position": [
         120.7,
-        101.1
+        101.3
        ]
       },
       {
@@ -5042,39 +5283,241 @@
      "selection": [],
      "viewport": {
       "sheet_px": [
-       378,
-       113,
-       1580,
-       1042
+       432,
+       110,
+       1526,
+       955
       ],
       "sheet_mm": [
        279.4,
        215.9
       ],
-      "mmPerPixel": 0.23245
+      "mmPerPixel": 0.25539
      }
     }
    },
-   "t": 1034094,
-   "te": 1034094
+   "t": 834098,
+   "te": 834098
   },
   {
    "step": 26,
+   "do": {
+    "do": "shot",
+    "name": "idle120"
+   },
+   "ok": true,
+   "ti": 834098,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1227-callout-idle--t1-idle120.png",
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "iframe"
+    },
+    "dialog": {
+     "kind": "drawing-panel",
+     "title": "Callout",
+     "text": [
+      "Callout"
+     ],
+     "fields": [
+      {
+       "label": "Border shape",
+       "kind": "select",
+       "value": "Circle"
+      },
+      {
+       "label": "Border size",
+       "kind": "select",
+       "value": "2 Characters"
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        -60,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        -5,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": true,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      }
+     ]
+    },
+    "drawing": {
+     "tab": "start pin-block asm Copy 1 Drawing 1 (1)",
+     "sheet": "Sheet1",
+     "sheets": [
+      "Sheet1"
+     ],
+     "tool": "Callout",
+     "views": [
+      {
+       "name": "Front",
+       "kind": "base",
+       "position": [
+        81,
+        81
+       ],
+       "parent": null,
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Isometric",
+       "kind": "isometric",
+       "position": [
+        198.4,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Right",
+       "kind": "projected",
+       "position": [
+        198.4,
+        81
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Top",
+       "kind": "projected",
+       "position": [
+        81,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      }
+     ],
+     "annotations": [
+      {
+       "kind": "callout",
+       "text": "1",
+       "position": [
+        120.7,
+        101.3
+       ]
+      },
+      {
+       "kind": "callout",
+       "text": "2",
+       "position": [
+        45.8,
+        111.2
+       ]
+      },
+      {
+       "kind": "table",
+       "text": "Item Quantity Part number Description 1 1 2 1",
+       "position": null
+      }
+     ],
+     "selection": [],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
+    }
+   },
+   "t": 851207,
+   "te": 851207
+  },
+  {
+   "step": 27,
    "do": {
     "do": "key",
     "key": "Escape"
    },
    "ok": true,
-   "ti": 1034094,
+   "ti": 851207,
    "pointer": {
     "at": [
-     963,
-     33
+     945,
+     39
     ],
     "hover": [],
     "element": "div.navbar-document-and-workspace-names.os-row"
    },
-   "tdown": 1034097,
+   "tdown": 851214,
    "state": {
     "focus": {
      "kind": "other",
@@ -5156,7 +5599,7 @@
      ]
     },
     "drawing": {
-     "tab": "start pin-block asm Copy 1 Drawing 1",
+     "tab": "start pin-block asm Copy 1 Drawing 1 (1)",
      "sheet": "Sheet1",
      "sheets": [
       "Sheet1"
@@ -5214,7 +5657,7 @@
        "text": "1",
        "position": [
         120.7,
-        101.1
+        101.3
        ]
       },
       {
@@ -5234,31 +5677,32 @@
      "selection": [],
      "viewport": {
       "sheet_px": [
-       378,
-       113,
-       1580,
-       1042
+       432,
+       110,
+       1526,
+       955
       ],
       "sheet_mm": [
        279.4,
        215.9
       ],
-      "mmPerPixel": 0.23245
+      "mmPerPixel": 0.25539
      }
     }
    },
-   "t": 1061769,
-   "te": 1061769
+   "t": 870078,
+   "te": 870078,
+   "shot": "hm1227-callout-idle--t1-s27.png"
   },
   {
-   "step": 27,
+   "step": 28,
    "do": {
     "do": "wait",
     "until": "ms",
     "ms": 700
    },
    "ok": true,
-   "ti": 1061769,
+   "ti": 870315,
    "state": {
     "focus": {
      "kind": "other",
@@ -5340,7 +5784,7 @@
      ]
     },
     "drawing": {
-     "tab": "start pin-block asm Copy 1 Drawing 1",
+     "tab": "start pin-block asm Copy 1 Drawing 1 (1)",
      "sheet": "Sheet1",
      "sheets": [
       "Sheet1"
@@ -5398,7 +5842,7 @@
        "text": "1",
        "position": [
         120.7,
-        101.1
+        101.3
        ]
       },
       {
@@ -5418,31 +5862,408 @@
      "selection": [],
      "viewport": {
       "sheet_px": [
-       378,
-       113,
-       1580,
-       1042
+       432,
+       110,
+       1526,
+       955
       ],
       "sheet_mm": [
        279.4,
        215.9
       ],
-      "mmPerPixel": 0.23245
+      "mmPerPixel": 0.25539
      }
     }
    },
-   "t": 1089157,
-   "te": 1089157
+   "t": 887782,
+   "te": 887782
   },
   {
-   "step": 28,
+   "step": 29,
+   "do": {
+    "do": "key",
+    "key": "Escape"
+   },
+   "ok": true,
+   "ti": 887782,
+   "pointer": {
+    "at": [
+     945,
+     39
+    ],
+    "hover": [],
+    "element": "div.navbar-document-and-workspace-names.os-row"
+   },
+   "tdown": 887790,
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "iframe"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        -60,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        -5,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": true,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      }
+     ]
+    },
+    "drawing": {
+     "tab": "start pin-block asm Copy 1 Drawing 1 (1)",
+     "sheet": "Sheet1",
+     "sheets": [
+      "Sheet1"
+     ],
+     "tool": null,
+     "views": [
+      {
+       "name": "Front",
+       "kind": "base",
+       "position": [
+        81,
+        81
+       ],
+       "parent": null,
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Isometric",
+       "kind": "isometric",
+       "position": [
+        198.4,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Right",
+       "kind": "projected",
+       "position": [
+        198.4,
+        81
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Top",
+       "kind": "projected",
+       "position": [
+        81,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      }
+     ],
+     "annotations": [
+      {
+       "kind": "callout",
+       "text": "1",
+       "position": [
+        120.7,
+        101.3
+       ]
+      },
+      {
+       "kind": "callout",
+       "text": "2",
+       "position": [
+        45.8,
+        111.2
+       ]
+      },
+      {
+       "kind": "table",
+       "text": "Item Quantity Part number Description 1 1 2 1",
+       "position": null
+      }
+     ],
+     "selection": [],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
+    }
+   },
+   "t": 906167,
+   "te": 906167,
+   "shot": "hm1227-callout-idle--t1-s29.png"
+  },
+  {
+   "step": 30,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 700
+   },
+   "ok": true,
+   "ti": 906385,
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "iframe"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        -60,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        -5,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": true,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      }
+     ]
+    },
+    "drawing": {
+     "tab": "start pin-block asm Copy 1 Drawing 1 (1)",
+     "sheet": "Sheet1",
+     "sheets": [
+      "Sheet1"
+     ],
+     "tool": null,
+     "views": [
+      {
+       "name": "Front",
+       "kind": "base",
+       "position": [
+        81,
+        81
+       ],
+       "parent": null,
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Isometric",
+       "kind": "isometric",
+       "position": [
+        198.4,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Right",
+       "kind": "projected",
+       "position": [
+        198.4,
+        81
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Top",
+       "kind": "projected",
+       "position": [
+        81,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      }
+     ],
+     "annotations": [
+      {
+       "kind": "callout",
+       "text": "1",
+       "position": [
+        120.7,
+        101.3
+       ]
+      },
+      {
+       "kind": "callout",
+       "text": "2",
+       "position": [
+        45.8,
+        111.2
+       ]
+      },
+      {
+       "kind": "table",
+       "text": "Item Quantity Part number Description 1 1 2 1",
+       "position": null
+      }
+     ],
+     "selection": [],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
+    }
+   },
+   "t": 923188,
+   "te": 923188
+  },
+  {
+   "step": 31,
    "do": {
     "do": "shot",
     "name": "end"
    },
    "ok": true,
-   "ti": 1089157,
-   "shot": "/root/live-scratch/uipshots/dr463-balloon-second-pick-end.png",
+   "ti": 923189,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1227-callout-idle--t1-end.png",
    "state": {
     "focus": {
      "kind": "other",
@@ -5524,7 +6345,7 @@
      ]
     },
     "drawing": {
-     "tab": "start pin-block asm Copy 1 Drawing 1",
+     "tab": "start pin-block asm Copy 1 Drawing 1 (1)",
      "sheet": "Sheet1",
      "sheets": [
       "Sheet1"
@@ -5582,7 +6403,7 @@
        "text": "1",
        "position": [
         120.7,
-        101.1
+        101.3
        ]
       },
       {
@@ -5602,22 +6423,32 @@
      "selection": [],
      "viewport": {
       "sheet_px": [
-       378,
-       113,
-       1580,
-       1042
+       432,
+       110,
+       1526,
+       955
       ],
       "sheet_mm": [
        279.4,
        215.9
       ],
-      "mmPerPixel": 0.23245
+      "mmPerPixel": 0.25539
      }
     }
    },
-   "t": 1115710,
-   "te": 1115711
+   "t": 939255,
+   "te": 939255
   }
  ],
- "t0_epoch_ms": 1796672249545
+ "t0_epoch_ms": 1798329561655,
+ "account": {
+  "reset": [],
+  "now": {
+   "sketchShowConstraints": false,
+   "previousSketchFont": "OpenSans-Regular.ttf",
+   "sketchShowExpressions": false,
+   "sketchShowErrors": true,
+   "sketchAutoNormalView": false
+  }
+ }
 }
