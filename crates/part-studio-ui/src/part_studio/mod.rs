@@ -1605,7 +1605,7 @@ impl PartStudioView {
         o.display_only = self.ui.transform_ghost.clone();
         o.through_sketches = self.dblclick_through_sketches();
         o.shown_for_now = self.sketches_shown_for_now();
-        o.lit_through = self.ui.list_hover.filter(|f| self.sketch.is_none() && self.display.sketches.iter().any(|s| s.hidden && s.feature == *f));
+        o.lit_through = self.lit_feature_row().filter(|f| self.sketch.is_none() && self.display.sketches.iter().any(|s| s.hidden && s.feature == *f));
         // Isolate (live ui/iso-901): the planes fade to faint outlines; Make transparent below 10 %: solid
         // washed-out ghosts.
         // Show dimensions: the parts' shadowed faces come up a little (live).
@@ -5443,7 +5443,7 @@ impl PartStudioView {
                 // Live (part-studio/16): the hover band spans the list (x 40
                 // to 239); the indent is inside the row.
                 row
-                    .when(lit && !selected, |d| d.bg(pal.row_hover))
+                    .when((lit || self.ui.menu_ref.as_ref() == Some(&r)) && !selected, |d| d.bg(pal.row_hover))
                     .mr(px(noshape_ui::list_end()))
                     .pl(noshape_ui::spaced(23.))
                     // Live: the eye's center 19 px from the row's end.
@@ -5530,6 +5530,7 @@ impl PartStudioView {
                         }
                     }))
                     .os_context_menu(move |menu, _, cx| {
+                        view.update(cx, |this, cx| this.hold_menu_row(r.clone(), cx));
                         let selected = view.read(cx).selection.contains(&r);
                         default_geometry_menu(menu, &view, r.clone(), hidden, selected, cx)
                     })
@@ -6224,7 +6225,7 @@ impl PartStudioView {
         };
         let renaming = self.ui.part_renaming.as_ref().is_some_and(|(x, ..)| *x == b.id);
         // Its eye hidden while its menu is open (live2 nav-feel-1119).
-        let menu_open = self.ui.part_menu.as_ref() == Some(&b.id);
+        let menu_open = self.ui.menu_ref.as_ref() == Some(&r_hover);
         // Live (selection/09, part-studio/450): the band spans the list with
         // the content indented 18 px, 24 px tall, 5 px short of the edge; the rows 26 px apart (live DOM, qa wf23b 17
         // s11). The clicked row keeps its tooltip (qa wf23b 17 s11).
@@ -6253,6 +6254,7 @@ impl PartStudioView {
             .group("part-row")
             // Live `related-highlight`: #ECF0F4 with a 1 px #90CEF1 line under it.
             .when(related, |d| crate::ui::related_line(d.bg(pal.row_related)))
+            .when(menu_open && !selected, |d| d.bg(pal.row_hover))
             .when(renaming, |d| d.bg(noshape_ui::sheet(noshape_ui::role::surface_panel())))
             .when(hidden, |d| d.text_color(pal.text_faint))
             .child(crate::ui::tree_icon(part_icon, hidden, cx))
@@ -6384,12 +6386,7 @@ impl PartStudioView {
             }))
             .os_context_menu(move |menu, _, cx| {
                 let b = id2.clone();
-                view.update(cx, |this, cx| {
-                    if this.ui.part_menu.as_ref() != Some(&b) {
-                        this.ui.part_menu = Some(b.clone());
-                        cx.notify();
-                    }
-                });
+                view.update(cx, |this, cx| this.hold_menu_row(Reference::Body(b.clone()), cx));
                 let item = |label: &str, f: ViewAction| {
                     let v = view.clone();
                     crate::os_menu::OsMenuItem::new(label.to_string()).on_click(move |_, w, cx| v.update(cx, |this, cx| f(this, w, cx)))
@@ -6765,7 +6762,8 @@ impl PartStudioView {
                 let t = this.list_target(&r_click);
                 this.pick(t, cx);
             }))
-            .os_context_menu(move |menu, _, _| {
+            .os_context_menu(move |menu, _, cx| {
+                view.update(cx, |this, cx| this.hold_menu_row(r.clone(), cx));
                 let (v1, v2, v3, v4, v5, v6, v7, v8) = (view.clone(), view.clone(), view.clone(), view.clone(), view.clone(), view.clone(), view.clone(), view.clone());
                 let (r1, r2, r3, r4, r5, r6, r7) = (r.clone(), r.clone(), r.clone(), r.clone(), r.clone(), r.clone(), r.clone());
                 let m = menu
@@ -7063,6 +7061,7 @@ impl PartStudioView {
             .mr(px(noshape_ui::list_end()))
             // Live `related-highlight`: #ECF0F4 with a 1 px #90CEF1 line under it.
             .when(fresh, |d| crate::ui::related_line(d.bg(p().row_related)))
+            .when(self.ui.menu_folder == Some(id) && !selected, |d| d.bg(p().row_hover))
             .child(
                 div()
                     .id(SharedString::from(format!("folder-chev-{id}")))
@@ -7184,6 +7183,10 @@ impl PartStudioView {
         let row = crate::ui::with_lazy_side_tooltip(row, self.row_anchor(slot), move |_| SharedString::from(tip.clone()));
         let view = cx.entity();
         row.os_context_menu_offset(crate::os_menu::MENU_AT_ROW, move |menu, window, cx| {
+            view.update(cx, |this, cx| {
+                this.ui.menu_folder = Some(id);
+                cx.notify();
+            });
             // A new folder still holding its selected features: the selection's menu (live ui-parity
             // folder-rclick-menu), the selection kept.
             let held = {
@@ -9520,8 +9523,11 @@ impl Render for PartStudioView {
             self.ui.list_menu = None;
             self.refresh_scene(false, cx);
         }
-        if self.ui.part_menu.is_some() && !crate::os_menu::is_open(cx) {
-            self.ui.part_menu = None;
+        if !crate::os_menu::is_open(cx) {
+            self.ui.menu_folder = None;
+            if self.ui.menu_ref.take().is_some() {
+                self.refresh_scene(false, cx);
+            }
         }
         let slices = self.slices(cx);
         let list_head = self.render_feature_list_head(cx);
