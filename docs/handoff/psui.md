@@ -30,7 +30,7 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (12-27 23:56, newest; where it differs from below, this wins)
+## NOW (12-27 23:55, newest; where it differs from below, this wins)
 - **The stack** (psui-land-stack, 15 commits, 047f3539 in the queue) has been in its check since 23:13. When it is on main: report, notes and ticks as listed
   in "Order after it" below. New checks in the queue stop about 00:15-02:00 (bool's gate).
 - **psui-rel = 5649c234a8 (parked/psui-rel): GREEN on the Mac**: every touched crate whole (ops 626, drawing-ui 273, assembly-ui 356, part-studio-ui 1508, app, small),
@@ -65,15 +65,11 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - UI-GLYPHS-IN-NO-FONT is look's (ticked). psui-turns is on main (9149c59fcf): update ASM-MATE-DRAG-433 for its s28.
 
 ## 12-27 22:33
-- **s1 part 3 (the stack):** clippy, small, asmui (drawing-ui, assembly-ui) green; ops red only for THREE tests whose files my source copy lacked
-  (tests/ui-parity/files: dx-image.png, uip-box.stl, uip-blend-block.step). Files sent, and part 4 now runs **ops2** (all of ops) before model and ps.
-  So: land when part 4 says "done part 4, r 0" (psui-land-spl, then psui-land4); part 3's "r 1" is those three. The END line says rc 1 whatever happens.
 - **ASM-TRIAD-RING-ANGLE solved (replay tool, not the app):** canvas 1673 x 886 centred at (1082.5, 519), pointer at whole pixels + half a pixel right and
   up: triad5 s59 72.696 on paper, live 72.699 (as aimed 72.473); triaddrag s72 18.25 and triad2 s44 18.31, both snapped to 20 as live. In psui-dragpx
   **8c9c84eace** (parked; `live_held_px` for instance and triad drags). Add hm1224-asm-triaddrag t1, triad2 t1, triad5 t1 to rp.lst; tick once replayed.
 - **Cylindrical past its limit, closed (live2 22:24: the turn is chance, the height isn't): psui-turns cec2d2e5d9 queued 22:31** (parked): new scenario field
   `free_turns` (README): ours is turned to live's angle, height, tilt and axis compared. The three takes match fully on the stored replays (50, 37, 42 states).
-- psui-solver (5cccc96030, checked out in psui-bom's branch list; psui-bom now has psui-turns): v1 waits for its slot on ymini2, rn4 on spark.
 - Insert drop: live2's insdrop-thrice / -late takes aren't on main yet (22:32), so `live_defects` can't be added there; live2 has the text (relay 6839).
 
 ## 12-27 22:21
