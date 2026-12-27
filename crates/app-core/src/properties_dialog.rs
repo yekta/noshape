@@ -23,20 +23,7 @@ use std::rc::Rc;
 pub const UNITS_OF_MEASURE: [&str; 18] = [
     "", "Centimeter", "Foot", "Inch", "Meter", "Millimeter", "Yard", "Gram", "Kilogram", "Ounce", "Pound", "Liter", "Gallon", "Each", "Fluid ounce", "Milliliter", "Centiliter", "Package",
 ];
-/// Properties › Mass override: "2.5 kg", "2.5", "5.5 lb" → kg.
-pub fn parse_mass(text: &str) -> Option<f64> {
-    let t = text.trim();
-    let (num, unit) = t.split_at(t.find(|c: char| c.is_ascii_alphabetic()).unwrap_or(t.len()));
-    let v: f64 = num.trim().parse().ok()?;
-    let k = match unit.trim() {
-        "" | "kg" => 1.0,
-        "g" => 1e-3,
-        "lb" | "lbm" => 0.453_592_37,
-        "oz" => 0.028_349_523_125,
-        _ => return None,
-    };
-    (v > 0.0).then_some(v * k)
-}
+pub use noshape_units::parse_mass;
 
 /// The user's mass unit (Workspace units › Mass: Kilogram, Gram, Pound,
 /// Ounce): (symbol, per kilogram).
@@ -426,7 +413,9 @@ impl MetaForm {
         out.extend([input("Title 1", text(&self.titles[0])), input("Title 2", text(&self.titles[1])), input("Title 3", text(&self.titles[2]))]);
         out.push(serde_json::json!({ "label": "Exclude from all BOMs", "kind": "checkbox", "value": self.exclude_from_bom }));
         out.push(serde_json::json!({ "label": "Unit of measure", "kind": "select", "value": self.unit.clone().unwrap_or_else(|| DEFAULT_UNIT.to_string()) }));
-        out.push(serde_json::json!({ "label": "Override", "kind": "checkbox", "value": self.mass_on }));
+        if !self.configured.contains(&"Mass") {
+            out.push(serde_json::json!({ "label": "Override", "kind": "checkbox", "value": self.mass_on }));
+        }
         out.push(input("Mass", if self.mass_on { text(&self.mass) } else { String::new() }));
         out
     }
@@ -504,14 +493,20 @@ impl MetaForm {
                 set(st, val.clone(), window, cx);
             }
         }
-        set(&self.mass, v.mass_override.clone().unwrap_or_default(), window, cx);
+        // (Configured, it's the table's: nothing here changes it.)
+        let own_mass = !self.configured.contains(&"Mass");
+        if own_mass {
+            set(&self.mass, v.mass_override.clone().unwrap_or_default(), window, cx);
+        }
         self.state = v.meta.state.clone();
         self.not_revision_managed = v.meta.not_revision_managed;
         self.exclude_from_bom = v.meta.exclude_from_bom;
         self.unit = v.meta.unit_of_measure.clone();
-        self.mass_on = v.mass_override.is_some();
-        let on = self.mass_on;
-        self.mass.update(cx, |s, cx| s.set_disabled(!on, cx));
+        if own_mass {
+            self.mass_on = v.mass_override.is_some();
+            let on = self.mass_on;
+            self.mass.update(cx, |s, cx| s.set_disabled(!on, cx));
+        }
         self.bom = v.bom;
         for (d, input) in &mut self.custom {
             let value = v.meta.custom.get(&d.name).cloned().unwrap_or_default();
@@ -837,7 +832,11 @@ pub fn readonly_check(text: impl Into<SharedString>, on: bool) -> AnyElement {
 /// A configured field: disabled, grey, with the hover note (live psb
 /// 10-20 q, 645–646).
 fn configured_box(field: &'static str, value: String) -> AnyElement {
-    div().id(SharedString::from(format!("meta-configured-{field}"))).w_full().child(gray_box(value, false)).tooltip(crate::ui::tooltip(format!("{field} is configured. Its configured values can be viewed in the configured properties table."))).into_any_element()
+    div().id(SharedString::from(format!("meta-configured-{field}"))).w_full().child(gray_box(value, false)).tooltip(crate::ui::tooltip(configured_note(field))).into_any_element()
+}
+
+fn configured_note(field: &str) -> String {
+    format!("{field} is configured. Its configured values can be viewed in the configured properties table.")
 }
 
 impl MetaForm {
@@ -899,7 +898,9 @@ impl MetaForm {
                 // Override, Mass (live doc-dialog-properties-assembly…, 11-08 recorder; a part's since recorder 12-08.4),
                 // then an assembly's Subassembly BOM behavior.
                 if self.bom_options.is_some() || self.material.is_some() || self.computed_mass.is_some() {
-                    fields.push(check("Override", self.mass_on));
+                    if !self.configured.contains(&"Mass") {
+                        fields.push(check("Override", self.mass_on));
+                    }
                     fields.push(input("Mass", if self.mass_on { text(&self.mass) } else { String::new() }));
                 }
                 if let Some(options) = &self.bom_options {
@@ -1121,7 +1122,8 @@ impl Render for MetaForm {
         }
         if let Some(m) = self.material.clone() {
             // (A click on it does nothing: live properties-material-field-click.)
-            form = form.child(group(label("Material", false), crate::ui_script::mark(gray_box(m, false), || "field:Material".into()).into_any_element()));
+            let shown = if self.configured.contains(&"Material") { configured_box("Material", m) } else { gray_box(m, false).into_any_element() };
+            form = form.child(group(label("Material", false), crate::ui_script::mark(div().w_full().child(shown), || "field:Material".into()).into_any_element()));
         }
         if titled {
             form = form
@@ -1187,6 +1189,8 @@ impl Render for MetaForm {
         if self.material.is_some() || self.computed_mass.is_some() || self.bom_options.is_some() {
             let mass_on = self.mass_on;
             let computed = self.computed_mass.clone();
+            // Configured for the active configuration: no Override, the cell's mass, Calculate value while it's computed.
+            let configured = self.configured.contains(&"Mass");
             form = form.child(
                 v_flex()
                     .w_full()
@@ -1197,7 +1201,7 @@ impl Render for MetaForm {
                             .child(svg().path(crate::assets::icon_path("function")).size(noshape_ui::length::glyph_md()).text_color(noshape_ui::role::text_primary()))
                             .when(self.mass_failed, |d| d.child(div().text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_invalid()).child("Computation failed")))
                             .child(div().w(noshape_ui::spaced(10.)))
-                            .child(if self.read_only.contains(&"Override") {
+                            .children((!configured).then(|| if self.read_only.contains(&"Override") {
                                 readonly_check("Override", mass_on)
                             } else {
                                 check_row_mixed("meta-mass", "Override", mass_on, self.mixed("Override"))
@@ -1209,7 +1213,7 @@ impl Render for MetaForm {
                                         this.changed(cx);
                                     }))
                                     .into_any_element()
-                            }),
+                            })),
                     )
                     // Live (assembly/132): one 34 px group, the grey field
                     // (#ccc outline, square right corners) running into the
@@ -1224,9 +1228,9 @@ impl Render for MetaForm {
                                     .h(noshape_ui::item_height(34.))
                                     .text_size(noshape_ui::text_step(14.))
                                     .when(joined, |i| i.rounded_r(gpui_kit::px(0.)))
-                                    .when(!mass_on, |i| i.bg(noshape_ui::role::surface_well()).border_color(noshape_ui::role::border_field()))
+                                    .when(!mass_on || configured, |i| i.bg(noshape_ui::role::surface_well()).border_color(noshape_ui::role::border_field()))
                                     .map(|i| noshape_ui::page_input(i, false));
-                                div().flex_1().child(input)
+                                div().id("meta-mass-value").flex_1().child(input).when(configured, |d| d.tooltip(crate::ui::tooltip(configured_note("Mass"))))
                             })
                             .when(!self.mass_computed, |d| d.child(
                                 div()
@@ -1658,6 +1662,10 @@ pub fn open_part_properties_configured(spec: MetaSpec, part: PartExtras, on_save
         let mut f = MetaForm::new(spec, on_save, window, cx);
         f.on_release = Some(on_release);
         f.reset_to = reset_to;
+        if configured.contains(&"Mass") {
+            f.mass_computed = f.mass_on;
+            f.mass.update(cx, |s, cx| s.set_disabled(true, cx));
+        }
         f.configured = configured;
         f
     });

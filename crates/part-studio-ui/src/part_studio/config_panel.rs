@@ -2758,7 +2758,11 @@ impl PartStudioView {
                         // empty and a bare number takes the mass unit (live 637).
                         let mass = kind == cp::CellKind::Mass;
                         let part3 = part.clone();
-                        let st = self.cell_input(format!("cp-{ri}-{prop}"), value.clone(), window, cx, move |this, v, cx| {
+                        // A mass Mass properties wrote reads as there, to three decimals (live hm1227: "0.554 lb").
+                        let shown = if mass { cp::mass_cell_text(&value) } else { value.clone() };
+                        let (left, whole) = (shown.clone(), value.clone());
+                        let st = self.cell_input(format!("cp-{ri}-{prop}"), shown, window, cx, move |this, v, cx| {
+                            let v = if v == left { whole.clone() } else { v };
                             let v = if mass && v.trim().parse::<f64>().is_ok() { format!("{} {mass_unit}", v.trim()) } else { v };
                             let part3 = part3.clone();
                             this.edit_config("Edit configured properties", cx, |ps| cp::set_cell(ps, &part3, ri, prop, &v));
@@ -2852,7 +2856,11 @@ impl PartStudioView {
         let Some((row, prop)) = rest.split_once('-') else { return };
         let Ok(row) = row.parse::<usize>() else { return };
         let Some(part) = self.ui.cp_part.clone().or_else(|| self.display.bodies.iter().find(|b| b.kind == noshape_model::display::BodyKind::Solid).map(|b| b.id.clone())) else { return };
-        let (prop, lines) = (prop.to_string(), lines.to_vec());
+        let (prop, mut lines) = (prop.to_string(), lines.to_vec());
+        if prop == "Mass" {
+            let unit = self.doc.read(cx).session.doc.settings.units.mass().0;
+            lines.iter_mut().filter(|v| v.trim().parse::<f64>().is_ok()).for_each(|v| *v = format!("{} {unit}", v.trim()));
+        }
         self.edit_config("Paste configured properties", cx, |ps| {
             let n = cp::table(ps, &part).map(|t| t.rows.len()).unwrap_or(0);
             for (i, v) in lines.iter().enumerate().take(n.saturating_sub(row)) {
