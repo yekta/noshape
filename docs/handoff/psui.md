@@ -32,6 +32,26 @@ docs/DECISIONS.md (read first; it wins over anything here).
 
 ## NOW (12-27 05:00)
 
+**05:28 12-27, newest first (wins over what stands below):**
+- **psui-face2 is now psui-face3** (5f89878a9d, 24 commits, rebased on main e900033f25, the landed copies dropped), checked out in
+  worktree psui-bom; keep it there with whole commits only while psui-fchain runs. New on top: Insert > Other documents shows a
+  configured Part Studio's inputs and inserts the configuration picked (test
+  `another_documents_part_studio_comes_in_the_configuration_picked`, in f1). NOT compiled, not tested. Released rows and another
+  document's Assemblies still come in the default configuration.
+- Mac: f1 waits behind slot pid 51022 (skasm), its source re-synced to psui-face3 at 05:26. Spark's compile check (pid 624522,
+  opchk3.out) still waited in cargo's queue at 05:26; the same stack was being synced to agents/psui-handoff/src (check that rsync
+  ended with 0 before trusting its result).
+- live2 05:18: for our own document's V1, the Part Studio's row shows "Size: Default" and "Set to last viewed configuration";
+  placing with Large follows (which configuration the instance gets, "Change configuration...").
+- **SECTION-HATCH-GOGGLES:** the BRepMesh picture (r0_all) isn't mirrored: it is shifted 115 px to the right because something
+  about 200,000 px large isn't drawn there; 6,545 red pixels are in both pictures. So red stays with the other mesher too.
+  Running on vibe2 since 05:24: STEP of the five big parts and small part 48 (~/tmp/psui/gg/b0..b4.step, s48.step, stp.end,
+  stp.out). Next: look's probe on b0 and s48, vibe2 or local only (binary ~/agents/look-mesh/target/debug/deps/all-1539f3d8de8065c5,
+  = /root/look-scratch/probe-bin; call as in /root/look-scratch/lprobe4.sh, PROBE=<step>, then psum.py): "rust true" is look's NEW
+  mesher, "rust false" BRepMesh. Main's own mesher: NOSHAPE_MESH_DEBUG=1 with ~/green/noshape says which faces it declines.
+  Open edges there = the cause: give look the case (no private names). None: count front and back faces along a ray in the red.
+- AFTER f1-f3 are green: AGENT_API.md from ymini2, land psui-face3 without asking (lead 05:20).
+
 **In force (lead, 04:4x):** the hatch pictures' result, Move face's arrow, BOM sums with thin faces and sorting (f1 on ymini2), OP-FS-COMMIT-NOTICES (written). Straight on from this handoff, no waiting. End the turn at 180k.
 
 **A. Landed:** psui-app1 (2322460b78 appearance without a colour, ee5057a8d3 callout's edge), both tickets ticked (3f800dbc82). Release note: "Set a part's transparency or smoothness on its own; its colour stays."
