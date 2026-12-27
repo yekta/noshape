@@ -32,28 +32,28 @@ docs/DECISIONS.md (read first; it wins over anything here).
 
 ## NOW (12-27 05:00)
 
-**05:44 12-27, newest first (wins over what stands below):**
+**05:53 12-27, newest first (wins over what stands below):**
 - **SECTION-HATCH-GOGGLES: cause found, look has the case (message 05:42).** It is the mesher: part b0's display mesh has 12 to 60 open
   sides at every quality (134 of 207 faces ours, 73 go to BRepMesh; B-spline faces 0 and 2 are 5 to 11 % off in area); part s48 has
   triangles of one torus face turned the wrong way (GAPS 3/3/44/25). look's new mesher (05:27) doesn't fix b0, and on s48 it brings
   new faults (torus face 3: 11606 gaps, 461 ms for 13). Inferred, not shown by a ray count: that these very faces make the red pixels.
   Outputs /root/psui-scratch/gg/prm (main) and pr (new). **When look sends a sha:** render the section again; then delete vibe2
   ~/tmp/psui/gg and /root/psui-scratch/gg by exact name (look copies from there, so not before). Put the cause in the ticket (no names).
-- **In work: worktree psui-bom2, branch psui-insconf, top commit "wip ..." on 5f89878a9d (NOT compiled).** An instance from another
-  document that is configured (live2 05:27, 05:37, takes hm1227-asm-insert-otherdoc-config t1, t2 alike in menu and panel):
-  - done in code: `source_configuration(source)` in assembly_panels.rs; the row's menu has "Change configuration..." and the two
-    "Select instances with same ..." for External and configured Assembly instances (the Assembly case is my assumption, ask live2);
-    `same_configuration` (ops) knows both; the panel shows the other document's name and version, and its button uses `slot`.
-  - still to write: (1) `ConfigSession.other` as a struct with parts and sketches, filled in the background by
-    `evaluator.external_studio(key, config)` (as `load_other_parts`; sketches as in assembly_view.rs 1191), drawn under the inputs;
-    live's panel text: Change configuration / document / V1 / Part Studio 1 / Size / Large / Cfg block / Sketch 1 (the version is
-    missing in `config_panel_text`). (2) **Our own fault:** in the panel, "Reset to default" and "Set to last viewed" compare with
-    the Insert dialog's `insert_config`, not the panel's values, so on a Large instance Reset says "already match default" and does
-    nothing: `shown` in `insert_config_button` must read `config_panel` when it is open; test red first. (3) The row's tooltip: live
-    "Cfg block <1> Size Large", ours the name only: rows in `with_mate_flyout` (assembly_flyout.rs), worked out when it shows.
-    Which inputs are listed (defaults too?) asked of live2 05:42 as hm1227-asm-config-tip. (4) Tests, then squash the wip commit;
-    it lands after psui-face3, as its own commit.
-- Runs, seen 05:41: ymini2 slot is look's (18478), my f1 (81382) next; fchain.log empty. Spark's compile check (opchk3.out) had not started.
+- **psui-insconf (worktree psui-bom2, three "wip" commits on 5f89878a9d): all four points written at 05:52, nothing compiled yet.**
+  - Change configuration... of another document's part: its document, version, parts and sketches (read in the background); the button's
+    "Reset to default" / "Set to last viewed" read and set the panel's own values (before: Reset on a Large instance said "already
+    match" and did nothing); a number typed and confirmed with the tick at once now gets the workspace's unit (was lost before).
+  - An instance row's tooltip lists the inputs that aren't at their default ("Cfg block <1> Size Large"), looked up when it shows, for
+    own and other documents' parts. That defaults are left out is an assumption after the mates' tooltips: live2 is on
+    hm1227-asm-config-tip (05:42). Its look (name left, value right) is a guess too.
+  - `same_configuration` (ops) takes the document and counts a default value as none given (`bom::changed_values`).
+  - Tests: `another_documents_part_changes_its_configuration` (assembly-ui), the end of `another_documents_part_comes_in_the_asked_configuration` (ops e2e).
+  - **Run f4** (unit psui-fchain4, f4.log, by itself once psui-fchain has ended, red or green): these tests with and without the Reset fix
+    (red wanted), clippy, assembly, ops, assembly-ui, drawing in full. Don't edit psui-bom2 until f4.log says SYNCED. Keep psui-bom2's
+    base in mind: if psui-face3 needs a fix, rebase this onto it. When green: squash to one commit, land after psui-face3.
+  - Ask live2 later: does a configured subassembly's menu have "Change configuration..." (ours: yes, assumed)?
+- Runs, seen 05:52: f1 (ticket 81382) has the ymini2 slot since 05:47, compiling its first part; a background wait reports its end.
+  Spark's compile check still waits behind skasm's and qa's jobs (its folder now holds psui-insconf, which contains psui-face3).
 - psui-face3 stays in worktree psui-bom, untouched, while psui-fchain runs. When f1 to f3 are green: AGENT_API.md, queue without asking.
 
 **05:28 12-27:**
