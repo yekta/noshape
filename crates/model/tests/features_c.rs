@@ -6389,6 +6389,47 @@ fn a_foots_round_past_a_plates_edge_is_trimmed_by_its_side() {
     assert_eq!((shape.faces().len(), shape.shown_topology().unwrap().edge_count()), (9, 17));
 }
 
+/// A hole drilled a hair off the line where a plate's flat top runs into an arc, its rim rounded: the line leaves the rim
+/// beside the seam of the hole's wall, and the rounds' cuts end there on that wall.
+#[test]
+fn a_holes_rim_split_beside_its_walls_seam_rounds() {
+    use noshape_kernel as k;
+    let p = |y: f64, z: f64| DVec3::new(-20.0, y, z) * 1e-3;
+    let on_arc = |a: f64| p(200.0 * a.sin(), 200.0 * a.cos() - 180.0);
+    let end = 0.1f64.asin();
+    let outline = [
+        k::make_line(p(0.0, 20.0), p(-20.0, 20.0)).unwrap(),
+        k::make_line(p(-20.0, 20.0), p(-20.0, 0.0)).unwrap(),
+        k::make_line(p(-20.0, 0.0), p(20.0, 0.0)).unwrap(),
+        k::make_line(p(20.0, 0.0), on_arc(end)).unwrap(),
+        k::make_arc_3pts(on_arc(end), on_arc(end / 2.0), p(0.0, 20.0)).unwrap(),
+    ];
+    let face = k::make_face_from_wire(&k::make_wire(&outline).unwrap(), true).unwrap();
+    let plate = k::extrude(&face, DVec3::X * mm(40.0)).unwrap().shape;
+    for off in [-0.04, -0.02, 0.02, 0.04] {
+        let axis = k::Plane::new(DVec3::new(0.0, off, -1.0) * 1e-3, DVec3::Z, DVec3::X);
+        let part = k::cut(&plate, &k::make_cylinder(&axis, mm(3.0), mm(30.0), 2.0 * PI).unwrap()).unwrap().shape;
+        let brep = String::from_utf8(part.to_brep_bytes().unwrap()).unwrap();
+        let mut s = Studio::new();
+        s.add("importForeign", move |p| p.set("blobData", ParamValue::Text(brep)));
+        let r = s.ok();
+        let b = &r.context.bodies[0];
+        let rim = |e: &k::Shape| e.bounding_box(true).is_ok_and(|x| x.min.z > mm(19.9) && x.min.x > mm(-3.1) && x.max.x < mm(3.1));
+        let picks: Vec<Reference> = b.shape.edges().iter().enumerate().filter(|(_, e)| rim(e)).map(|(i, _)| Reference::Edge((*b.edges[i]).clone())).collect();
+        assert_eq!(picks.len(), 2, "{off}");
+        s.add("fillet", move |p| {
+            p.set("entities", ParamValue::Query(picks));
+            p.set("radius", expr("0.7 mm"));
+        });
+        let r = s.ok();
+        let shape = &r.context.bodies[0].shape;
+        assert!(shape.is_valid() && shape.open_edges().unwrap() == 0, "{off}");
+        assert_eq!(shape.faces().len(), 10, "{off}");
+        let v = shape.volume().unwrap() * 1e9;
+        assert!((v - 31165.42).abs() < 0.05, "{off}: {v} mm3");
+    }
+}
+
 /// The whole top face of an L plate with a flush 45° gusset (live gusset-1227): the two foot rounds meet round the
 /// gusset's corner in a mitre, and the outline's rounds run over their ends in tori.
 #[test]
