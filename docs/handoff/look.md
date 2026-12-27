@@ -1,10 +1,12 @@
-# look: handoff (2026-12-27, 05:44 UTC)
+# look: handoff (2026-12-27, 06:00 UTC)
 
 Owns the icons, the 3D view's look and the view cube, sketch mode's look, and the new look of Documents, Preferences, company settings, history, releases,
 Feature Studio, section view, analysis panels, tool search and About (docs/DESIGN.md; briefs in `/root/lead-scratch/design/prompt-common.txt` and `prompt-look.txt`).
 The new look shows only with `NOSHAPE_THEME=light|dark` or the choice in Preferences (design's); Classic stays pixel for pixel v0.4.111.
 
 **Lead's orders that hold:**
+- Order (lead, 05:52): two more small faults, the drag speed and the three Configuration visibility rows on one branch; look at both points at 200 %, light and dark, **then queue the branch without asking** and send the lead the new sketch picture's path (`sk-fill/134.png`) for the user. The drag within 5 % of main **in an optimised build**. The mesh commit by 12:00 matters more; **tell the lead before starting its gate**. design owns the feature panel's filter field, rows and bar: leave them.
+- Context fills fast (262k in 13 minutes): never list `*.finished` or whole folders, no whole-window pictures (small crops only), code in pieces of at most 40 lines, one `grep` instead of several files at once.
 - Order (lead, 05:42): **go straight on with the thin torus face** (below). New mesh commit by **12:00**, then the lead fits its gate in for the 17:00 release; not right by then: the next release, the bar stays. Six pictures separately: paths as soon as all six are right (200 %, light and dark, whole windows). A failed land of the export change comes first. One ticket per Mac. After a gate that passes: rebase, mesher's tests again, queue the land without asking.
   corners in (`99adf290d4`), light and dark, plus one of a sketch on a part that fills the window. The user sees nothing of the new look until then.
 - Corners (DECISIONS): no item rounder than 8; the outer corner is the inner one plus the room only between two rounded shapes 8 px or less apart; dialogs and messages 12; feature dialogs and side panels 16.
@@ -17,9 +19,9 @@ The new look shows only with `NOSHAPE_THEME=light|dark` or the choice in Prefere
 | Branch | Worktree | State |
 |---|---|---|
 | `agent/look-after` | (none) | **landed**, last commit `632275a2f9`, design told; the copies on vibe2 are deleted |
-| `agent/look-faults` | (branch only) | `8d97b5e6ad`, five proper commits: faults 1 to 6 and the dialog leftovers. Theme test and guard green; the last commit isn't compiled yet (`ff4` does it) |
-| `agent/look-fields` | look-faults | `b2053ac4a0`, two commits on look-faults: what is typed starts at one distance in every dialog's field (`TextBoxLook.bare`), the Configuration fields end where the filter box does. Not compiled yet (`ff5`). **Lands after its pictures; for look-faults check out `agent/look-faults` first** |
-| `agent/look-mesh` | look-mesh | `fa6aeeee1e`, one clean commit on main `e900033f25`: **NOT READY** (thin torus face, below). Fix on top, squash, keep the base `e900033f25` until the gate (main's side is built for it). `parked/look-mesh` is this old version. Steps before: `agent/look-mesh-wip`. Never commit `crates/kernel/tests/zz_probe.rs`, `mod zz_probe;` in `tests/all.rs`, `.zzb.sh`, `.zzt.sh` |
+| `agent/look-faults` | (branch only) | `8d97b5e6ad`: faults 1 to 6 and the dialog leftovers. Compiled, box tests of all eight ui crates passed, all six pictures approved by the lead (05:52). Lands together with `agent/look-fields` |
+| `agent/look-fields` | look-faults | **`6d96b83264`** on look-faults, three commits: typed text starts at one distance (`TextBoxLook.bare`); Configuration fields end where the filter box does; and the new one: sketch points no longer write depth in the new look (`point_flat`, so no shading round them), documents table ends where the folders do, Configuration visibility's rows in line (`part_head`), `SplitSketch` no longer copies the sketch. Guard passed, **not compiled yet**: `ff6` does it |
+| `agent/look-mesh` | look-mesh | `e08848b78f` (work in progress on `fa6aeeee1e`, base `e900033f25`: keep it until the gate). Thin rounds fixed, see below. `tests.rs` has a newer uncommitted state only if `git status` says so |
 | `agent/look-stl` | look-sketch | **queued to land 05:01 as `5d9759cfff`**: an export whose mesh has gaps says so. Its tests passed on ymini (ops 18, coverage 12, app checked) |
 
 `agent/look-after-before`, `-old`, `agent/look-top`, `agent/look-stack`, `agent/look-faults-wip` are backups. The worktree look-sketch also holds `.y/whole.rs` for the 05:10 run (never commit it): keep it until then. design's `design-cut` changes the same four dialog files as look-faults: whoever lands second rebases.
@@ -35,15 +37,25 @@ Seen at full size in `win/ffp/{light,dark}/<scene>/NN.png` (whole windows, 3200 
 - The ~35 fields in other dialogs that start their text 13 to 15 px in: `agent/look-fields`, one change in the shared component; `ff5` shows the dialogs.
 
 ## In flight (units, don't start again)
-Scripts and logs are in `/root/look-scratch`; each `.finished` / `.done` file appears when its run is over.
-- `look-ff4` (`ff4.sh` -> `ff4.log`, `ff4.finished`, pictures `win/ff4/<theme>/<scene>/NN.png`), ymini2 ticket 1798348347.18478, in `slotq.aside` at 05:19 (the lead's script moves it; leave it). Builds the app, then `rel-pics`, `s-cfg-visibility`, `s-ver-version-menu-properties`, `s-rel-rc-add-items` in both themes, `s-shortcut-shift-slash` and `sk-look` in dark, the box tests, the drag. **Then it starts `whole.sh` itself** (Classic against New in the 3D view -> `whole.finished`); I stopped the 05:10 timer for that, so that the pictures come first. `whole.sh` needs the worktree look-sketch (`.y/whole.rs`) and ymini2 `agents/look-panels`.
-- `look-gate` on vibe2 is **stopped for good for `fa6aeeee1e`**: its main script (pid 1730564 here) stands still (SIGSTOP), my branch's build is killed; only main's build (`bool-gate-base`) goes on, the new version uses it. When `/root/look-mesh-scratch/gate-build-base.log` ends in "Finished": `systemctl stop look-gate`. New gate: not before qa's takes are done (about 06:45), and its replays only after `/root/bool-scratch/c2/o53/gate.out` ends with END (bool's 0053+0054 first; `gatehold.sh <pid of the new gate's main script>` does it, change the sha in its check).
-- `look-audit` (`audit1.sh` -> `audit1.finished`): Classic against New step by step on spark, waits behind qa's takes. qa's dev build `main1729fc2c`: only the ratio counts.
-- `look-ff5` (`ff5.sh` -> `ff5.finished`, `win/ff5/light/...`): waits for `whole.finished`, then builds `agent/look-fields` from the worktree look-faults on ymini2 and draws 13 dialogs. **Start no other rb.sh to ymini2 from look-faults before `ff4` has run: it would replace its source.**
-- `look-mut3` (`mut3.sh` -> `mut3.finished`), ymini ticket 1798347547.29593, aside: the mesher's tests with one rule broken at a time (`off`, `noswap`, `hair`, `seed`, `bent`; `none` must pass). It copied the source at 04:59. `seed` must fail `a_face_whose_sides_meet_at_a_pinch_starts_on_the_right_one`; if it doesn't, that test proves nothing.
-- spark `look-sk4` waits aside.
+
+- `look-ff6` (`ff6.sh` -> `ff6.log`, `ff6.finished`, pictures `win/ff6/<theme>/<scene>/NN.png`), ymini2 ticket 1798350942.32356, second in line at 05:57. Builds `agent/look-fields`; draws `sk-fill`, `docs-pics`, `s-cfg-visibility` light and dark and 12 dialogs with fields in light; the split's tests; box tests of app-core and start-ui; then the drag, optimised (`ui-bench`), six pairs with and without the finer curves. **Then it starts `whole.sh` itself** (Classic against New in the 3D view -> `whole.finished`). No other rb.sh to ymini2 from look-faults before it has copied its source.
+- In the debug build the first move of a drag took 231 ms with the finer curves against 201 (sketch of 300 rectangles and 2,400 circles); that was before the copy went.
+- `look-mut3` (ymini, ticket 1798347547.29593, aside -> `mut3.finished`): its source is `fa6aeeee1e`, so run it again for the final commit.
+- `look-audit` (spark slot -> `audit1.finished`).
+- `ar.log`: `.zzar.sh` on vibe2 builds the probe twice, this tree's and with main's sources (`.zzbase`), -> vibe2 `~/tmp/look-gog/bin-new`, `bin-old`. Done when `ar.log` ends in a date.
+- The old gate (`fa6aeeee1e`) was ended by the lead.
 
 ## The mesh faults (P1, the user's report; files are PRIVATE)
+
+**Now (thin round, proved and fixed in `e08848b78f`; 46 brep mesh tests pass):** the rows inside a thin round kept coarse steps while its rims were cut finer, so the triangles between stood up; and `coarse_steps` thought a round loses area along its flat edge, so it kept cutting. Fix in `crates/brep/src/mesh/mod.rs`: `rims_alike` (both rims in as many steps), `both_rims` and `narrow` in `mesh_strip` (the rows between take the rims' places), `strip_area` (a strip's exact area; within the error, nothing is cut). Tests `a_thin_round_all_the_way_round_…` and `a_thin_round_part_of_the_way_round_…` (bosses, bores and chamfers; strips across the seam; rings with 0.1 mm left); bores and chamfers were added after the last run, not yet compiled.
+
+**Next, in this order:**
+1. Run `mesh::` on vibe2: `NOSHAPE_RB_HOST=vibe2 tools/tiers/rb.sh cargo test -p noshape-brep --lib mesh::` (about 1 minute).
+2. Fetch `bin-new` and `bin-old` (built before the bores: the mesher is the same) to `/root/look-scratch/ordloc/`, run test `zz_probe::areas` with `ORD=ordloc/ord.txt` (873 bodies; lines `AR file q faces ours triangles face:off%:twice:triangles:area`), one at a time; list every face further off its true area than on main, and every face with sides used twice the same way.
+3. The same for the private `s48`, `b0` (needs STEP: the test `probe`) and the four files (`lprobe4.sh`); then time (`zr.sh`: at most +10 % in all, no body 20 % and 0.1 s slower, no more open sides).
+4. `b0.step`: same cause -> include, otherwise a ticket and next.
+5. Squash on `e900033f25` without the probe files (`zz_probe.rs`, `mod zz_probe;`, `.zz*`), guard, `mut3` again, sha to psui; **tell the lead, then start the gate**; its replays not before `/root/bool-scratch/c2/o53/gate.out` ends in a line with END.
+
 MESH-BLACK-BIG-FACE, STL-OPEN-BIG-FACE, MESH-FILLET-PINCH. Files: vibe2 `~/lead-private/goggles-1227` (`native/mesh_pinch_fillet.noshape`, `native/display_mesh_fillet.noshape`, `bug7/b6v1.noshape` Part 1).
 vibe2 or local only, mode 700, never spark or a Mac, nothing heavy on local. My copies, to delete when done: vibe2 `~/tmp/look-gog`, local `/root/look-scratch/gog/`.
 - **Cause, one for all three**: one face our mesher declines sends the faces on its curved edges, often the whole part, to BRepMesh, which leaves holes or distorts faces.
@@ -59,7 +71,7 @@ vibe2 or local only, mode 700, never spark or a Mac, nothing heavy on local. My 
 - **How**: `bash /root/look-scratch/meshp.sh <tag>` builds on vibe2 (one build slot), then measures here one at a time (`LP=lprobe4` for all four files; `WAIT=<file>` to wait first); `meshp.show` prints it. `brt.sh` runs only the mesher's tests. `mod.zz.rs` is the older version with area lines (`ZZ_AREA=1`), `clean_zz.py` takes such lines out. `ords.sh`: the 24 slowest bodies in under a minute; `ordp.sh <0..3>`: a quarter of all; `lfine.sh`: only b6v1's STL.
 
 ## After that
-0. Pictures: read `ff4.finished` and look at `win/ff4` at full size, light and dark. If the app didn't compile: fix, queue again the same minute, one line to the lead. When all six are right: paths to the lead, qa told that Classic's sketch pictures change, land `agent/look-faults`, design told (above).
+0. Pictures: when `ff6.finished` is there, crop only: a sketch point on the face (`sk-fill/134`, near 1960,1388), the two tables' right ends (`docs-pics/14`, x 2400 to 2430), Configuration visibility (`s-cfg-visibility/04`), the fields of the 12 dialogs. Right and the drag within 5 %: queue `agent/look-fields` (landv.sh look-faults), the path to the lead, qa told that Classic's sketch pictures change, design told (above).
 1. Read `whole.finished`; then the interface around the view, Classic against New: `uiaudit-run.sh <app> <src> <out>` in one spark slot (a `--profile ui-bench` build), `uiaudit-cmp.py <out>`. The run is untried.
 2. Clean up: `look-sketch/.y`; ymini2 `agents/look-panels` (after `whole.finished`), `agents/look-sketch`, `look-shots/{cube,pg7,pg7-in}`; `cubelab/{target,target-rel,surf}`; the backup branches. `bin/s3` on spark stays until design is done.
 
