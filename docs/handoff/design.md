@@ -3,7 +3,15 @@
 Rewritten 12-27; the history is in git (this file at `8d0499ae99`). Briefs: `/root/lead-scratch/design/prompt-common.txt`, `prompt-design.txt`; the plan is docs/DESIGN.md.
 I own `crates/theme`, `crates/ui`, `crates/gallery`, the guard, app-core's widgets, the screens' migration. look owns icons, view cube, the 3D view's look, empty pages, `preferences-ui` (I have it for the typed-in values), `ui/src/page.rs`, analysis panels, section, Isolate, title bar.
 
-## 12-27 19:25 (read first; wins over everything below)
+## 12-27 19:26 (read first; the 19:25 section below still holds)
+- Lead: look at each scene ONCE, cropped to what changed; edges and gaps by script; no full-size sheets (they cost 100k tokens in one turn). Commands at most 40 lines of 160 characters, end the turn at 180k.
+- First job: rebase design-next (tip as below, tag `design-next-before-5baa`) onto main: look's `62110501` is `5baae8555f`, with look-fields in it. `git rebase --onto origin/main d73bbeaafc` (30 commits). Tried and aborted; nothing is rebased. The first commit (`f7e219d8c2`) conflicts in three files of assembly-ui:
+  assembly_panels.rs and assembly_view.rs: take main's side (psui replaced the local `toggle` by `type_filter`; check that `type_filter` still has `.map(|d| noshape_ui::page_toggle(d, on))`); assembly_ui_tests.rs: keep my test `a_mate_dialog_ends_above_the_tab_bar`. The other 29 commits haven't been tried.
+  Then dups, roleck, `cv/table.py`, chk.sh, sync to spark, ymini, ymini2 (`syncn.sh`), and send look the sha: `look-last` goes on top of it.
+- Pictures: sixteen scenes done in next-13 (named below), reported. Of the first ten for the user only drawing-view-menu and document-notes are missing; both, and `export`, need the new app.
+- Spark: `agents/design-ui` and `agents/design-typed` are removed (41 GB). The worktree design-typed is gone (lead). Old scripts that named them (`un-host.sh`, `un2-host.sh`, `pn-do*.sh`) must use `agents/design-next/src` before they run again; `cmpn.sh` and `nx6-do.sh` already do. The Macs' `agents/design-typed/target` is still used by my two test tickets.
+
+## 12-27 19:25 (older)
 - design-next's tip is `da112c6c23` (local; synced to spark, ymini, ymini2). Still NOTHING after `d83130752a` compiled or tested; syntax and guard green. The four waiting units are the same as under 19:16 (app build, two Mac test tickets, Classic comparison): don't start them again.
 - New since `07ae8ad8d8`, all found in pictures at 200 %: `pane_picks` at least 32 high (pick boxes in the drawing dialogs were 28); Create Drawing: both tab bars 32 high, rows' fills in line with the tabs and Cancel, texts 12 inside; Release dialog's draft menu has the common arrow (`os_ui::arrow_button`); Import panel's document name and Module outline's texts at 12 (`beside_search`); the release workflow's state names at 12 px; Export and Export as DXF/DWG: every field 4 px under its name (`under_label`), last ticks without extra room.
 - next-13, seen at 200 % in light and dark, the lead has them by my report of 19:25: hole, assembly-pattern, extrude, section-view, constraint-manager, variable-studio, select-other, drawing-properties, exploded-views, part-studio, release-required-fields, version-properties, assembly-filter, drawing-styles, finish-sheet-metal, feature-studio. `export` was taken out again (fault above).
