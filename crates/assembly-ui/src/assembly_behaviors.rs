@@ -3909,8 +3909,6 @@ pub(super) enum ValueShape {
     Line(crate::assembly_scene::ValueLine),
 }
 
-pub(super) use noshape_ops::assembly::onshape_mate_values;
-
 impl AssemblyView {
     fn anim_defaults(&self, m: &Mate, dof: usize, cx: &App) -> (String, String) {
         noshape_ops::assembly::anim_defaults(m, dof, &self.units(cx))
@@ -5199,8 +5197,10 @@ impl AssemblyView {
         let asc = VALUE_TEXT_ASC * wpp;
         let pad = 3.0 * wpp;
         let units = self.units(cx);
-        let (bx, by, bz) = (b.rotation * DVec3::X, b.rotation * DVec3::Y, b.rotation * DVec3::Z);
-        let on = onshape_mate_values(&a, &b);
+        let (bx, by) = (b.rotation * DVec3::X, b.rotation * DVec3::Y);
+        let Some([ux, uy, uz]) = noshape_ops::assembly::mate_value_axes(&self.result, id) else { return vec![] };
+        // From the second connector's X to the first one's, about the second one's Z.
+        let turned = (a.rotation * DVec3::X).dot(by).atan2((a.rotation * DVec3::X).dot(bx));
         let width = |text: &str| noshape_scene::view_look::label(text).width * asc;
         // Text axes turned so it never reads mirrored or upside down.
         let readable = |center: DVec3, mut x: DVec3, mut y: DVec3| {
@@ -5229,7 +5229,7 @@ impl AssemblyView {
                 };
                 // The value is live's rotationZ, our solver's (oracle_asm R2:
                 // +45 with the pin turned -45° about the plate's Z; the limits
-                // bound it); `on[0]`, the angle from the second connector's X
+                // bound it); `turned`, the angle from the second connector's X
                 // to the first's, reads the other way for connectors aligned
                 // as usual (MATE-LIMITS-OPPOSITE-SIGN: the label read 270° at
                 // a 0–90 limit's 90).
@@ -5238,7 +5238,7 @@ impl AssemblyView {
                 // The arc still runs from the one X axis to the other: drawn
                 // clockwise (its frame mirrored) when the value turns that way.
                 let close = |x: f64, y: f64| (x - y).rem_euclid(std::f64::consts::TAU).min((y - x).rem_euclid(std::f64::consts::TAU)) < 1e-6;
-                let cw = close(on[0], -ms.values[0]) && !close(on[0], ms.values[0]);
+                let cw = close(turned, -ms.values[0]) && !close(turned, ms.values[0]);
                 let rot = if cw { b.rotation * glam::DQuat::from_rotation_x(std::f64::consts::PI) } else { b.rotation };
                 let frame = noshape_model::assembly::solver::Frame { origin: a.origin, rotation: rot };
                 let mid = sweep * 0.5;
@@ -5256,14 +5256,14 @@ impl AssemblyView {
                 out.push(ValueDim { mate: id, ix, text, center, x, y, asc, shape: ValueShape::Arc(crate::assembly_scene::ValueArc { frame, radius, sweep, gap }) });
                 continue;
             }
-            let (x, y, z) = (on[1], on[2], on[3]);
-            let p = |u: f64, v: f64, w: f64| b.origin + bx * u + by * v + bz * w;
+            let [_, x, y, z] = ms.values;
+            let p = |u: f64, v: f64, w: f64| b.origin + ux * u + uy * v + uz * w;
             let (from, to, dir, up) = match ix {
-                1 => (p(0.0, 0.0, 0.0), p(x, 0.0, 0.0), bx, by),
-                2 => (p(x, 0.0, 0.0), p(x, y, 0.0), by, bx),
-                _ => (p(x, y, 0.0), p(x, y, z), bz, bx),
+                1 => (p(0.0, 0.0, 0.0), p(x, 0.0, 0.0), ux, uy),
+                2 => (p(x, 0.0, 0.0), p(x, y, 0.0), uy, ux),
+                _ => (p(x, y, 0.0), p(x, y, z), uz, ux),
             };
-            let text = noshape_units::format_quantity(noshape_units::Quantity::meters(on[ix]), &units);
+            let text = noshape_units::format_quantity(noshape_units::Quantity::meters(ms.values[ix]), &units);
             let center = (from + to) * 0.5;
             let (tx, ty) = readable(center, dir, up);
             let len = from.distance(to);
@@ -5409,7 +5409,7 @@ impl AssemblyView {
     fn start_value_edit(&mut self, id: MateId, ix: usize, window: &mut Window, cx: &mut Context<Self>) {
         let units = self.units(cx);
         // The rotation as shown: our solver's value (live's rotationZ), 0 not 360.
-        let v = self.result.mates.iter().find(|m| m.id == id).and_then(|m| Some(if ix == 0 { mate_angle_sweep(m.values[0]) } else { onshape_mate_values(&m.frame_a?, &m.frame_b?)[ix] })).unwrap_or(0.0);
+        let v = self.result.mates.iter().find(|m| m.id == id).map(|m| if ix == 0 { mate_angle_sweep(m.values[0]) } else { m.values[ix] }).unwrap_or(0.0);
         let q = if ix == 0 { noshape_units::Quantity::radians(v) } else { noshape_units::Quantity::meters(v) };
         let st = cx.new(|cx| InputState::new(window, cx).default_value(noshape_units::format_quantity(q, &units)));
         // Focus once the double-click is over (the viewport's mouse-up
