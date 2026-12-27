@@ -1,5 +1,10 @@
-# look: handoff (2026-12-27, 23:00 UTC)
+# look: handoff (2026-12-27, 23:15 UTC)
 ## 0000. 23:00 UTC (wins over everything below)
+**23:05:** mk2 is finished (all pictures in `win/mk2/`), kmac green (44 mesh tests, brep clippy; only bool's gate is left for 9addee6312).
+Seen so far, dark only: s-section-view-two-planes/06.png is clean (the lit ground follows the thin piece left). mk-asmsel/02.png: the outline
+is closed and the hairline outside is gone, but **a short dark orange dash crosses the move arrows** (up arrow and the one behind) where they
+pass the picked face's back edge: the face's boundary line shows where the outline now gives way (`over_outlines`). Open: put the arrows over
+that line too, then test and picture. Dark is not good yet: design stays on hold.
 Branches (nothing landed):
 - `agent/look-last` (worktree look-sketch) `7d45ababeb`: + `7cdb81600e` (Marks' new fields in the hairline test), `8bed9fd1c2` (a cut part's
   ground: `bounds` in ground_shadow.rs clips each caster's box by the section planes; height stays), `7d45ababeb` (hairline test's threshold).
