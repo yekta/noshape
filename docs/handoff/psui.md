@@ -30,29 +30,34 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (12-27 14:20)
+## NOW (12-27 14:53)
 
-### 14:20 UTC 12-27, newest
+### 14:53 UTC 12-27, newest
 
-- **psui-nx is rebased onto main: 04e66d8748** (seven commits, conflicts resolved, both rustc guards pass; saved as
-  origin `parked/psui-nx`: delete that branch when it has landed). The lead's stack is on main as 870365061a. **Land it
-  by about 20:00** (05:00 release) with land.sh as a unit, once the check, mass tests and r4 are green.
-- **Runs on this tree:** spark mt.sh (units and part-studio-ui mass; model-data's 2 passed), then mt2.sh (workspace check
-  --tests, mass tests; ~/tmp/psui/mt2.log), both behind other builds. **Leave the check on spark or use
-  a Mac ticket, NOT vibe2 (lead 14:2x: vibe2 is kept clear for qa's release takes until 16:30; don't start v2.sh).**
-  land.sh may queue meanwhile, its checks start at 16:31. ymini: c4 (unit psui-c4, copy renewed 14:16). ymini2: r4 (unit psui-r4, r4.log:
-  assembly-ui, assembly in full, mass, clippy).
-- **Don't edit psui-bom before r4.log says SYNCED.** Then `python3 /root/psui-scratch/exn.py` in its root:
-  EXPLODE-STEP-NAME (the step has its name from the first change on, its row is marked for the player, one new test);
-  not compiled yet, an own commit; it may follow after the land.
-- psui-bom2 is removed (landed). **psui-bom stays until psui-nx has landed**, then remove it (disk 82 %). vibe2
-  ~/agents/psui-bom2 (3.5 GB) can go too.
-- **When the green build holds 870365061a** (/root/green/SHA): interference check on /root/psui-scratch/ggi/m.noshape
-  (private), tick INTERFERENCE-ERROR-SAYS-NONE, delete /root/psui-scratch/ggi (vibe2's copy is gone).
-- **Next tickets (qa, 12-27, TICKETS 205-218):** ASM-INSERT-PENDING-ORDER, ASM-MENU-ROWS-1227, PART-PROPERTIES-CATEGORY,
-  TAKE-CFG29-TAB. ASM-MATE-DIALOG-DRAG is on main (c6af836da9, test `drags_with_a_mate_connectors_dialog_open_are_the_dialogs`):
-  tick it. /root/psui-scratch/st.py `<take> <from> <to> <state keys>` prints a live take's steps.
-- Insert dialog's rows: coded and tested in psui-nx, nothing left to code.
+- **psui-nx is queued: 937aaa844d** (seven commits, 14:49; checks start after the hold, 16:31). c4 on ymini is green:
+  workspace check, clippy, units, model-data, scene, app-core, drawing-ui, part-studio-ui (1492), ops (620), AGENT_API
+  the same, both callout tests fail without the fix. The mass tests on spark are green too. When it has landed: delete
+  origin `parked/psui-nx`; tick ASM-INSERT-ROWS-AGAIN, CONFIGURED-MATERIAL-MASS (hm1227-cfg-mass4), UI-GLYPHS-IN-NO-FONT;
+  rows for rigid "Edit...", BOM's Add column (hm1227-bom-mass), callout on the bare sheet (interaction-feel.md:2395,
+  hm1227-drw-calloutbare); one plain line per change to the lead for the notes.
+- **r4 (ymini2, unit psui-r4, r4.log) still waits for its slot:** assembly-ui and assembly in full on the same tree. If
+  it's red before 16:31, fix and queue again from psui-bom.
+- **Branch psui-nx2 (checked out in psui-bom, saved as origin `parked/psui-nx2`), three commits on psui-nx, not queued:**
+  dbd33d75f7 a configured variable's name in chips and in the replay's list (CONFIGURED-VARIABLE-ROW-VALUE; the drawn
+  row was already right, a document edit redraws it); 3ec9f8a7d5 EXPLODE-STEP-NAME and Show/Hide mates for an instance
+  held only by a Group (ASM-MENU-ROWS-1227); 86339b6d07 run.py's `insert_pending_unsaved` with its test (both
+  ASM-INSERT-PENDING-ORDER takes match now) and `config_files` for asm-menu-release-workflows-on.
+- **spark ~/tmp/psui/x1.sh (x1.log, in agents/psui-handoff/src + target):** the variable and explode tests with and
+  without the fix; waits behind other builds; a background wait prints it. **Not run yet: the Group menu's test**
+  (a_grouped_instances_menu_shows_and_hides_its_group). After x1's END sync again and run it; then assembly-ui and
+  part-studio-ui in full on a Mac, then land. mt2.sh is stopped (c4 did its check).
+- **TAKE-CFG29-TAB, cause:** crates/app/src/ui_script.rs:235 `tab_first`: a take whose first step clicks a tab gets only
+  that tab, so "Assembly 1" at s25 is missing. Fix: `whole` also when a later step names another `doc_tab`; check
+  first which other takes that changes (starts open on another tab).
+- **PART-PROPERTIES-CATEGORY is no fault:** the old recording leaves out multi-line fields; ticked.
+- INTERFERENCE check when /root/green/SHA holds 870365061a: /root/psui-scratch/ggi (private, local or vibe2 only).
+  ASM-MATE-DIALOG-DRAG: c6af836da9 fixed it (test `drags_with_a_mate_connectors_dialog_open_are_the_dialogs`), ticked.
+- vibe2 is kept clear until 16:30; on spark one build of mine at a time; rp (154 of 339 takes) goes on after ~16:00.
 
 ### 13:37 UTC 12-27
 
