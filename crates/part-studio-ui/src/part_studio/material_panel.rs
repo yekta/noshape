@@ -511,7 +511,7 @@ impl PartStudioView {
                         crate::ui_script::mark(div().id("matlib-select"), || "dropdown:Library".into())
                             .flex_1()
                             .h(noshape_ui::md(32.))
-                            .pl(px(noshape_ui::side_room(5.))).pr(px(noshape_ui::side_room(5.)))
+                            .px(px(noshape_ui::padded_side(5., noshape_ui::t().space.md - noshape_ui::t().size.border)))
                             .flex()
                             .items_center()
                             .border_1()
@@ -560,7 +560,7 @@ impl PartStudioView {
                 h_flex()
                     .id("mat-search")
                     .h(noshape_ui::text_line(34.))
-                    .pl(noshape_ui::spaced(8.))
+                    .pl(px(noshape_ui::padded_side(8., noshape_ui::t().space.md - noshape_ui::t().size.border)))
                     .pr(noshape_ui::spaced(6.))
                     .border_1()
                     .border_color(pal.accent)
@@ -693,8 +693,8 @@ impl PartStudioView {
                             .into_any_element()
                     })
                     .collect();
-                // The list fits its rows, up to 200 px (live assign-material-04).
-                let h = (n as f32 * f32::from(noshape_ui::lg(44.)) + 8.).min(200.);
+                // The list fits its rows, up to 200 px (live assign-material-04); in the new look it ends over the help sign.
+                let h = (n as f32 * f32::from(noshape_ui::lg(44.)) + 8.).min(noshape_ui::padded_side(200., 4.5 * f32::from(noshape_ui::lg(44.)) + 8.));
                 body = body.child(div().px(px(noshape_ui::padded_side(3., 5.))).child(div().id("mat-list").h(px(h)).py(noshape_ui::spaced(4.)).rounded(noshape_ui::corner(5.)).border_1().border_color(noshape_ui::role::border_subtle()).map(noshape_ui::page_frame).bg(noshape_ui::role::surface_panel()).overflow_y_scroll().children(rows)));
             }
             match &picked {
