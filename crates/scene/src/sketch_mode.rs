@@ -3200,9 +3200,15 @@ impl SketchEditor {
         // A point lit in its pick square is taken where the snap's circle misses it (live 587: a click 7 px above a
         // line's end, its pixel point 7.6 px off, lands on the end), unless two curves cross nearer (as above) or the
         // pointer is on a curve, within half the snap's reach (hm1218-snapprio c5 w10: 2.2 px off the line 9 px in from
-        // its start, the start's square holding the pointer: the line).
+        // its start, the start's square holding the pointer: the line; live2 ev1215-probe-wake-stop-vs-walk-a-stop-quarter-*:
+        // nor from a line's middle, the pointer on the line 9 px in from its end).
         let crossing_nearer = |i: &Inference| best.as_ref().is_some_and(|b| crossing(b) && p.distance(b.position) < p.distance(i.position));
-        let on_curve = best.as_ref().is_some_and(|b| b.kind == InferenceKind::OnCurve && self.screen_len(b.position - p) < INFERENCE_PX * 0.5);
+        let on_curve = best.as_ref().and_then(|b| match b.kind {
+            InferenceKind::OnCurve => Some(b.position),
+            InferenceKind::Midpoint => sk.curve(b.entity?).map(|c| c.closest(p).1),
+            _ => None,
+        });
+        let on_curve = on_curve.is_some_and(|q| self.screen_len(q - p) < INFERENCE_PX * 0.5);
         if !on_curve
             && best.as_ref().is_none_or(|b| !matches!(b.kind, InferenceKind::Endpoint | InferenceKind::Center))
             && let Some(i) = self.square_point_snap(sk, p, &ctx).filter(not_own_centre).filter(|i| !crossing_nearer(i))
@@ -20224,13 +20230,15 @@ mod tests {
     }
 
     /// Live2 ev1215-probe-wake-stop-vs-walk-a-stop-quarter-150ms, -300ms (two takes each): a stop 4 px left of and 6.5 px
-    /// below a steep line's middle wakes nothing, though a click there takes the middle (hm1227-midreach60); nor one
-    /// 8.5 px left of a level line's (hm1218-vperp2); 5 px from it does.
+    /// below a steep line's middle wakes nothing, though a click there takes the middle (hm1227-midreach60); nor does one
+    /// 8.5 px left of a level line's (hm1218-vperp2), where a click takes the line only (as 8.62 px left, live
+    /// sk28-trim-drag-through-undo s23); 5 px from it does.
     #[test]
     fn a_middle_wakes_from_nearer_than_a_click_takes_it() {
         let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
         let wpp = 0.275e-3;
-        for (end, px, wakes) in [(mm(5.0, 8.0), v(-4.0, 6.5), false), (mm(5.0, 8.0), v(-3.0, 4.0), true), (mm(40.0, 0.0), v(-8.5, 0.0), false), (mm(40.0, 0.0), v(-5.0, 0.0), true)] {
+        let (mid, on) = (InferenceKind::Midpoint, InferenceKind::OnCurve);
+        for (end, px, snap, wakes) in [(mm(5.0, 8.0), v(-4.0, 6.5), mid, false), (mm(5.0, 8.0), v(-3.0, 4.0), mid, true), (mm(40.0, 0.0), v(-8.5, 0.0), on, false), (mm(40.0, 0.0), v(-5.0, 0.0), mid, true)] {
             let (mut ed, mut d) = editor(Tool::Line);
             ed.world_per_px = wpp;
             ed.screen_map = Some((DVec2::ZERO, v(wpp, 0.0), v(0.0, -wpp)));
@@ -20238,9 +20246,34 @@ mod tests {
             let line = d.sketch.add_line(start, start + end);
             let at = start + end * 0.5 + v(px.x, -px.y) * wpp;
             ed.pointer_move(&mut d, at, false, false);
-            assert_eq!(ed.inference.as_ref().map(|i| i.kind), Some(InferenceKind::Midpoint), "{px} px: the click's snap");
+            assert_eq!(ed.inference.as_ref().map(|i| i.kind), Some(snap), "{px} px: the click's snap");
             assert_eq!(ed.woken_mids, if wakes { vec![line] } else { vec![] }, "{px} px from the middle");
         }
+    }
+
+    /// Live2 ev1215-probe-wake-stop-vs-walk-a-stop-quarter-150ms, -300ms (two takes each): the pointer walks onto a steep
+    /// line 9 px in from its lower end, where a click takes its middle, then a line is drawn past it, its end 7 px above
+    /// that end's level: no HORIZONTAL.
+    #[test]
+    fn a_stop_on_a_line_beside_its_end_doesnt_wake_that_end() {
+        let wpp = 0.275365e-3;
+        let at = |x: f64, y: f64| v(x - 1082.0, 519.5 - y) * wpp;
+        let (mut ed, mut d) = editor(Tool::Select);
+        ed.world_per_px = wpp;
+        ed.screen_map = Some((DVec2::ZERO, v(wpp, 0.0), v(0.0, -wpp)));
+        let line = d.sketch.add_line(at(1228.0, 446.0), at(1246.0, 417.0));
+        let low = d.sketch.endpoints(line).unwrap().0;
+        ed.pointer_move(&mut d, at(1337.0, 446.0), false, false);
+        ed.set_tool(Tool::Line);
+        for (x, y) in [(1252.0, 439.5), (1242.5, 438.7), (1233.0, 438.0)] {
+            ed.pointer_move(&mut d, at(x, y), false, false);
+        }
+        assert_eq!(ed.inference.as_ref().map(|i| i.kind), Some(InferenceKind::Midpoint));
+        assert!(!ed.woken.contains(&low), "the lower end stays asleep");
+        click(&mut ed, &mut d, at(1064.0, 403.0));
+        click(&mut ed, &mut d, at(1157.0, 439.0));
+        let kinds: Vec<_> = d.sketch.constraints().map(|c| c.kind.clone()).collect();
+        assert!(kinds.is_empty(), "{kinds:?}");
     }
 
     /// Live ev1211-trim-held-drag-undo-redo s17 (3.64 px/mm): a line from (15.15, 0), level with the origin, up across
