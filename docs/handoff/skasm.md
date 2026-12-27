@@ -1,22 +1,36 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-27 21:44 UTC. Read docs/DECISIONS.md first; history (all states until 12-26 16:44) is in docs/handoff/archive/skasm.md.
+Updated 2026-12-27 22:46 UTC. Read docs/DECISIONS.md first; history (all states until 12-26 16:44) is in docs/handoff/archive/skasm.md.
 
-## First of all (12-27 22:29, wins over what stands below)
-- **FS-SPLIT-CREATED-BY: 98d497b44a queued 21:45, still checking at 22:16** (skasm-next, agent/skasm-stack-e; don't switch its branch before it is through).
-  Landed: tick FS-SPLIT-CREATED-BY, sha to the lead, a line to qa. Failed: first job.
-- **Midpoint and arcs: all green on a48fe62558** (solver, scene, clippy, UI crate 1,501 tests; 3,709 takes against real main: better 7, worse 0; the four quarter-stop takes
-  match). Rebased by hand to **2b1d875a83** (behaviors.rs: psui's hover_from_row and our edge_in_front both kept). `land.sh` runs as unit skasm-land9,
-  /root/tmp/skasm/land9.txt; no `QUEUED` line = start it again as a unit (its clippy precheck takes over 10 minutes: never under a foreground limit).
-- **The arc drags, by take:** the centre drag (d1655cb267) works: arccentre2 and 4 match (main up to 14 mm off), 5 and 6 are within 0.4 mm (main 16), 7 still 69 mm off
-  after a constraint live makes at s229 (main 80). **The rim drag and the profile's bottom drag do nothing in hm1224-ses-arcprofile**: same as main at s169 and s174 (top
-  thrown to y 702, the mirror axis pulled from x 20.1 to 50.8). They pass only on a profile without the mirrored copy. SKETCH-ARC-PROFILE-DRAG stays open.
-  The mirrored test: /root/tmp/skasm/mirrored-test.patch (onshape_ux.rs, not committed); its first run is unit skasm-arct, arct.txt, waiting for ymini's slot.
-- **SKETCH-SECOND-LENGTH-AFTER-ENTER is answered** (live2 22:26, six takes): live always makes the second length, driven, box open, no message. Drop the rule at
-  crates/scene/src/sketch_mode.rs ~10050 and turn its test round; dd458-redundant-dup of 12-07 is out of date.
-- **Explode dialog click (EXPLODE-TRIAD-DRAG):** 97b9d57550 is on branch **agent/skasm-stack-d** (agent/skasm-explode is an old, unrelated branch). Its own test is wrong: in
+## First of all (12-27 22:46, wins over what stands below)
+- **In the land queue:** 98d497b44a (FS-SPLIT-CREATED-BY, worktree skasm-next, agent/skasm-stack-e; its tests were running at 22:43, no failure logged) and
+  **0b624969** (midpoint and arcs, 15 commits, queued 22:33, worktree skasm-perp, agent/skasm-all2). Don't switch or commit on either branch before it is through.
+  Landed: tick, sha to the lead, a line to qa. Failed: first job. The `regen::a_kept_regeneration_reopens_without_evaluating` failure that `land.sh --status` prints under
+  98d497b4 is this morning's (its line 298 is the old file's; the assertion is at 309 now): nothing to do.
+- **Not committed in skasm-perp** (all of it: /root/tmp/skasm/perp-all-2246.patch):
+  - Second length made driven (sketch_mode.rs, /root/tmp/skasm/len2/second-length.patch) and the trim's Coincident tile in the cutter's row (constraints.rs, tools.rs,
+    sketch_mode.rs, /root/tmp/skasm/tile2/trim-tile.patch): their tests and all other sketch_mode tests pass (682, 0 failed, 22:45). Left: two commits, the takes
+    (hm1227-dim-twice-*, sk550-trim-b-top, hm1227-coinc-tile, all others against main), clippy, UI crate. live2 22:40: dd458-redundant-dup is confirmed by two takes of today
+    and gets replaced with live2's next landing; ours fails it until the second length is on main.
+  - onshape_ux.rs: the mirrored cases of the two arc profile tests (keep) and `zz_probe_mirrored` (temporary; without it: /root/tmp/skasm/onshape_ux.before-probe.rs).
+  - solver.rs: temporary `diag`: `cp /root/tmp/skasm/solver.before-diag.rs crates/sketch/src/solver.rs` before any commit.
+- **SKETCH-ARC-PROFILE-DRAG, the mirrored profile:** the held move is not refused, as I had written: it solves and reports `drag_solved`, but its points miss their places:
+  centre (-19.93, -14.97) for (-19.80, -14.87), c (-39.48, 10.22) for (-39.74, 10.07). With the arc's lower end b not held, c stops exactly halfway (-29.77 between
+  -19.80 and -39.74), the centre stays. So something else pulls as strongly as the held points. Not the loose lines (`lines_only_turned`): ends in a Symmetric count as held.
+  Not known yet what it is. **Running: unit skasm-probe1** (ymini2; /root/tmp/skasm/probe1.txt, result probe1-run.txt, `PRB` lines): the sketch's entities and constraints, the held
+  drag with each constraint taken out in turn, and the same points set by hand and solved. Whether live itself keeps the top's height: no, it ends 0.7 mm lower (9.39).
+  Then: `drag` in solver.rs should also ask that the held points are met before it takes the held move.
+- **drw431-dim-frame-edge (answered by live2, relay 21:46, 21:51, 22:36; nothing written yet):** Dimension tool, the sheet frame's line first, a view's edge after it doesn't pair;
+  a click on empty paper draws the frame line's own dimension (7.740 in) there, unfinished and not listed; Escape finishes it (tool off), so does any next click, on an edge
+  (which it also picks) or on empty paper (tool stays on): always at the FIRST click's place. The 12-15 takes (-reads, -reads2) never made the placing click, so our rule
+  "makes nothing" (drawing_tools.rs: `frame_pick`, the arm at ~1371 and `pending_annotation` ~704; test `the_dimension_tool_makes_nothing_from_the_frame_line`) is wrong.
+  Plan: a field on the editor with the placed annotation, shown by `update_preview`, committed by the next click (then handled as a fresh one) and in `cancel`.
+  Not recorded: another tool chosen while it is unfinished; whether it stays selected. Second takes are queued at live2.
+- **After midpoint and arcs land:** the app replays and ticks listed under "Newest of all"; SKETCH-ARC-PROFILE-DRAG stays open (at s169 and s174 its take is as on main).
+- **Explode dialog click (EXPLODE-TRIAD-DRAG):** 97b9d57550 on branch **agent/skasm-stack-d**. Its own test is wrong: in
   `a_click_beside_an_explode_steps_fields_takes_the_keyboard_off_them` (assembly_ui_tests.rs) open with
-  `open_assembly_with_front(cx, &pattern_document(cx, "explode-blank"))` for `pattern_assembly`. After stack-e: cherry-pick onto main, run assembly-ui, land.
+  `open_assembly_with_front(cx, &pattern_document(cx, "explode-blank"))` for `pattern_assembly`. After stack-e: cherry-pick onto main in skasm-next, run assembly-ui, land.
+- live2 22:41: sketch-offset-circle-inward makes nothing today; hm1227-offset-circle-look follows (SKETCH-OFFSET-DISTANCE-FROM-CLICK).
 
 ## Newest of all (12-27 21:28, wins over what stands below)
 - **Piece names: LANDED bde015f377**, ticket ticked, lead and qa told. Copies deleted (vibe2 skasm-next, spark skasm-perp, ymini2 skasm-keep pn, sa6, sa7; ymini mid5, mid, em2).
