@@ -1583,9 +1583,10 @@ pub fn is_open(cx: &App) -> bool {
     cx.try_global::<OsMenuHost>().is_some_and(|h| h.0.is_some())
 }
 
-/// What lies behind an open right-click menu, over everything else in the window (live hm1227-menubehind: no row, part
-/// or button lights there or shows its tooltip, the pointer is an arrow). A press there only closes the menu; a right
-/// click, and a Ctrl+click, act on what is under the pointer as soon as the menu is gone.
+/// What lies behind an open right-click menu or camera menu, over everything else in the window (live hm1227-menubehind,
+/// -menubehind2: no row, part or button lights there or shows its tooltip, the pointer is an arrow, the wheel does
+/// nothing). A press there only closes the menu, with the middle button too; a right click, and a Ctrl+click, act on
+/// what is under the pointer as soon as the menu is gone.
 pub fn layer_behind(window: &Window, priority: usize) -> AnyElement {
     let size = window.viewport_size();
     let layer = div()
@@ -1648,7 +1649,7 @@ fn render_host(window: &Window, cx: &App) -> Vec<AnyElement> {
     if let Some(y) = cx.try_global::<MenuFloors>().and_then(|f| f.0.get(&window.window_handle().window_id())) {
         placed = placed.flip_floor(*y);
     }
-    if menu.read(cx).pointer_only(cx) && !menu.read(cx).camera {
+    if menu.read(cx).pointer_only(cx) {
         out.push(layer_behind(window, POPUP_PRIORITY));
     }
     out.push(deferred(placed.child(menu.clone())).with_priority(POPUP_PRIORITY).into_any_element());

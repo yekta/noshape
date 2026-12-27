@@ -54,6 +54,20 @@ impl List {
         point(o.x + px(300.), o.y + px(560.))
     }
 
+    /// The empty graphics' right-click menu (its pick, which the tests' viewport has no renderer for, found nothing).
+    fn graphics_menu(&self, cx: &mut TestAppContext) {
+        let position = self.canvas(cx);
+        self.event(cx, MouseMoveEvent { position, pressed_button: None, modifiers: NONE });
+        cx.update_window(self.window, |_, w, cx| {
+            self.view.update(cx, |v, cx| {
+                let vp = v.viewport.clone();
+                v.on_viewport_event(&vp, &ViewportEvent::ContextMenu { pick: None, position }, w, cx);
+            })
+        })
+        .unwrap();
+        draw(cx, self.window);
+    }
+
     fn event(&self, cx: &mut TestAppContext, e: impl gpui_kit::InputEvent) {
         gpui_kit::VisualTestContext::from_window(self.window, cx).simulate_event(e);
     }
@@ -2905,10 +2919,7 @@ fn a_right_clicks_menu_and_the_camera_menu_choose_nothing_by_key(cx: &mut TestAp
     for menu in ["row", "row, on Suppress", "graphics", "camera"] {
         for (key, closes, turns) in [("up", true, true), ("down", true, true), ("left", true, true), ("right", true, true), ("space", true, false), ("enter", false, false), ("tab", false, false)] {
             match menu {
-                "graphics" => {
-                    let at = l.canvas(cx);
-                    l.press(cx, at, MouseButton::Right, NONE, 1);
-                }
+                "graphics" => l.graphics_menu(cx),
                 "camera" => {
                     let at = l.bounds(cx, "camera-menu").expect("the camera menu's button").center();
                     l.press(cx, at, MouseButton::Left, NONE, 1);
@@ -2953,6 +2964,9 @@ fn nothing_lights_behind_an_open_right_click_menu(cx: &mut TestAppContext) {
             let at = l.at(cx, row);
             l.event(cx, MouseMoveEvent { position: at, pressed_button: None, modifiers: NONE });
             draw(cx, l.window);
+            // (A feature's row lights after its 100 ms.)
+            cx.executor().advance_clock(std::time::Duration::from_millis(150));
+            draw(cx, l.window);
             let on = cx.update(|cx| {
                 let v = l.view.read(cx);
                 if what == "part" { v.highlighted_hover(cx).contains(&Reference::Body(part.clone())) } else { v.ui.list_hover == Some(second) }
@@ -2964,15 +2978,13 @@ fn nothing_lights_behind_an_open_right_click_menu(cx: &mut TestAppContext) {
         lit
     };
     let mut wrong = Vec::new();
-    for menu in ["row", "graphics"] {
+    for menu in ["row", "graphics", "camera"] {
         let without = lit(cx);
         assert_eq!(without, ["feature", "part"], "{menu}: what lights without a menu");
         let show = |cx: &mut TestAppContext| match menu {
             "row" => l.right_click(cx, "feature:Extrude 1"),
-            _ => {
-                let at = l.canvas(cx);
-                l.press(cx, at, MouseButton::Right, NONE, 1);
-            }
+            "camera" => l.click(cx, "camera-menu", NONE),
+            _ => l.graphics_menu(cx),
         };
         show(cx);
         assert!(open(cx), "{menu}: its menu");
@@ -2994,6 +3006,34 @@ fn nothing_lights_behind_an_open_right_click_menu(cx: &mut TestAppContext) {
         l.click(cx, "feature:Extrude 2", NONE);
         show(cx);
         let first = l.menu(cx);
+        // The wheel does nothing beside the menu; the middle button closes it and moves nothing (live hm1227-menubehind2).
+        let at = l.canvas(cx) - point(px(100.), px(260.));
+        let seen = |cx: &mut TestAppContext| cx.update(|cx| l.view.read(cx).viewport.read(cx).project(glam::DVec3::splat(0.01)).unwrap());
+        // (Turning to where it already stands changes the last digits only.)
+        let moved = |cx: &mut TestAppContext, before: glam::DVec2| seen(cx).distance(before) > 0.01;
+        let before = seen(cx);
+        let inside = cx.update(|cx| {
+            let graphics = l.view.read(cx).context_menu.as_ref().map(|(_, m, _)| m.clone());
+            graphics.or_else(|| crate::os_menu::open_menu(cx)).is_some_and(|m| m.read(cx).contains(at, cx))
+        });
+        assert!(!inside, "{menu}: the drag starts beside its menu");
+        l.event(cx, gpui_kit::ScrollWheelEvent { position: at, delta: gpui_kit::ScrollDelta::Lines(point(0., 3.)), modifiers: NONE, ..Default::default() });
+        draw(cx, l.window);
+        if !open(cx) || moved(cx, before) {
+            wrong.push(format!("{menu}: the wheel beside it: open {}, moved {}", open(cx), moved(cx, before)));
+        }
+        l.event(cx, MouseDownEvent { button: MouseButton::Middle, position: at, modifiers: NONE, click_count: 1, first_mouse: false });
+        draw(cx, l.window);
+        for to in [point(at.x + px(30.), at.y), point(at.x + px(60.), at.y)] {
+            l.event(cx, MouseMoveEvent { position: to, pressed_button: Some(MouseButton::Middle), modifiers: NONE });
+            draw(cx, l.window);
+        }
+        l.event(cx, MouseUpEvent { button: MouseButton::Middle, position: point(at.x + px(60.), at.y), modifiers: NONE, click_count: 1 });
+        draw(cx, l.window);
+        if open(cx) || moved(cx, before) {
+            wrong.push(format!("{menu}: a middle drag beside it: open {}, moved {}", open(cx), moved(cx, before)));
+        }
+        show(cx);
         l.right_click(cx, "feature:Plane 1");
         let (next, of) = (l.menu(cx), cx.update(|cx| l.view.read(cx).ui.list_menu));
         let plane = cx.update(|cx| l.view.read(cx).studio(cx).unwrap().features.iter().find(|f| f.name == "Plane 1").unwrap().id);

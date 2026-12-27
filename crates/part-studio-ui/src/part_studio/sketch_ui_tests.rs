@@ -5876,7 +5876,7 @@ fn the_section_arrow_and_rings_are_gone_seen_end_on(cx: &mut TestAppContext) {
     .unwrap();
     draw(cx, window);
     let mut got = Vec::new();
-    for turned in [0_f64, 5., 5.44, 10., 15.] {
+    for turned in [0_f64, 5., 5.44, 10., 10.87, 15.] {
         view.update(cx, |v, cx| {
             let s = v.section_manip().expect("the section manipulator");
             v.viewport.update(cx, |vp, cx| {
@@ -5892,12 +5892,12 @@ fn the_section_arrow_and_rings_are_gone_seen_end_on(cx: &mut TestAppContext) {
             // (Out on the rings' axis line that lies across the turn: 16 px off the arrow at every angle.)
             let across = if s.axes[0].dot(vp.camera.right()).abs() > 0.5 { 0 } else { 1 };
             let ring = at(s.ring_center(wpp) + s.axes[across] * 18.0 * wpp) == Some(SectionHandle::Ring(across));
-            // 90 px up the arrow: past the base circle from 10 degrees on.
-            let arrow = at(tip + s.arrow.dir * 90.0 * wpp) == Some(SectionHandle::Arrow);
+            // 60 px up the arrow: past the base circle and short of the rings' dead centre from 10 degrees on.
+            let arrow = at(tip + s.arrow.dir * 60.0 * wpp) == Some(SectionHandle::Arrow);
             got.push((turned, ring, arrow, at(tip) == Some(SectionHandle::Base)));
         });
     }
-    assert_eq!(got, vec![(0., false, false, true), (5., false, false, true), (5.44, true, false, true), (10., true, false, true), (15., true, true, true)], "(degrees, a ring, the arrow, the base)");
+    assert_eq!(got, vec![(0., false, false, true), (5., false, false, true), (5.44, true, false, true), (10., true, false, true), (10.87, true, true, true), (15., true, true, true)], "(degrees, a ring, the arrow, the base)");
 }
 
 /// MC-SELECT-NO-READOUT: a mate connector selected alone reads "Point:" at its
