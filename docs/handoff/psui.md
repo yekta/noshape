@@ -30,7 +30,16 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (12-27 21:52, newest; where it differs from below, this wins)
+## NOW (12-27 22:21, newest; where it differs from below, this wins)
+- **Order from the lead:** land each as it turns green, for the release AFTER 05:00: spline, cfgsel + blame, next4, then the solver. New runs go to ymini2 (ymini has five waiting); ymini2 is at its 150 GB limit: no new folders there.
+- **psui-stack** (parked, main + 15 commits, WITHOUT asm6) = **psui-land4** (next4 + cfgsel + blame, 8 commits) + **psui-land-spl** (spline, 7 commits); all rebased cleanly. Its checks run on ymini in s1's place (s1.log, "STARTED part 3 of the stack"): clippy green, then app-core, scene, assembly, model-core, model-data, ops, assembly-ui, drawing-ui; part 4 model, part-studio-ui. s1's END is rc 1 whatever happens (part 1's old clippy error): read "done part 3 / 4, r 0".
+- Both parts green: land psui-land-spl and psui-land4 from psui-next3 (land.sh as a unit), then tick PS-CONNECTOR-CURVED-SIDE-TURNS, PLANE-PICKED-VERTEX-RED (matrix cells to "="), DRW-SYMBOL-DRAG and MENU-ROW-MATE-MARK once rn4's replays are read.
+- n4 (next4) is green: its only red was ops' agent_api_reference_is_current, my source copy without docs/AGENT_API.md; all controls red as wanted, "left" green as wanted. The stack's copy has the file.
+- **psui-solver = 5cccc96030** (parked, on main): the solver's first step was never wrong. The TEST was: its mates lacked flip_primary, so the solver turned the part over before the first drag. Paper check da/ck.py: a part turned over about X gives all four traced misses (4.13, 49.03, 23.08, 18.38 px) exactly. Test fixed; dx1 and dx2 stopped. Its run is unit psui-v1 on ymini2 (v3.sh, v3run.sh, v1.log), in the folder psui-next4 there: solver tests, without point / turns (both must be red), assembly, clippy, assembly-ui, ops. Green: land from psui-bom.
+- psui-d1 is stopped: psui-dragpx is rebased without its solver commits once psui-solver is on main, then tested on ymini2.
+- Release notes of nx3b/key went to the lead with the 21:57 report.
+
+## Before (12-27 21:52)
 - **On main (40d5ce3b): psui-nx3b and psui-key**, so in the 05:00 release. Tickets ticked. vibe2's ~/agents/psui-bom deleted. The local worktree
   psui-bom now has **psui-solver** checked out (next4 is only a branch, parked).
 - **1. psui-solver (from main, parked, lands FIRST, alone): ticket P2 ASM-RELATION-DRAG-STOPS-SHORT.** Two faults of ours: (a) a part 70 mm off its axis
@@ -135,25 +144,6 @@ docs/DECISIONS.md (read first; it wins over anything here).
   (steps in docs/TICKETS.md; qa's runs of these takes in /root/psui-scratch/ad, pr.py prints transforms).
 - ASM-REVOLUTE-OFFSET-FLIP = 940a2cc0fd (runner): replay asm-revolute-flip-offset-ok and the eleven takes that click the hole's
   wall at z 18. ASM-BALL-LIMITS-FLIP = ae3741cece (in psui-nx2); askew faces asked of live2.
-
-### 14:53 UTC 12-27
-
-- **psui-nx is queued: 937aaa844d** (seven commits, 14:49; checks start after the hold, 16:31). c4 on ymini is green:
-  workspace check, clippy, units, model-data, scene, app-core, drawing-ui, part-studio-ui (1492), ops (620), AGENT_API
-  the same, both callout tests fail without the fix. The mass tests on spark are green too. When it has landed: delete
-  origin `parked/psui-nx`; tick ASM-INSERT-ROWS-AGAIN, CONFIGURED-MATERIAL-MASS (hm1227-cfg-mass4), UI-GLYPHS-IN-NO-FONT;
-  rows for rigid "Edit...", BOM's Add column (hm1227-bom-mass), callout on the bare sheet (interaction-feel.md:2395,
-  hm1227-drw-calloutbare); one plain line per change to the lead for the notes.
-- **TAKE-CFG29-TAB, cause:** crates/app/src/ui_script.rs:235 `tab_first`: a take whose first step clicks a tab gets only
-  that tab, so "Assembly 1" at s25 is missing. Fix: `whole` also when a later step names another `doc_tab`; check
-  first which other takes that changes (starts open on another tab).
-- **PART-PROPERTIES-CATEGORY is no fault:** the old recording leaves out multi-line fields; ticked.
-- INTERFERENCE check when /root/green/SHA holds 870365061a: /root/psui-scratch/ggi (private, local or vibe2 only).
-  ASM-MATE-DIALOG-DRAG: c6af836da9 fixed it (test `drags_with_a_mate_connectors_dialog_open_are_the_dialogs`), ticked.
-- vibe2 is kept clear until 16:30; on spark one build of mine at a time; rp (154 of 339 takes) goes on after ~16:00.
-
-### 13:37 UTC 12-27
-
 
 ### Older, still open (12:52 and before)
 
