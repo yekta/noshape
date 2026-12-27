@@ -31,6 +31,7 @@
 #include <BRepAlgoAPI_Splitter.hxx>
 #include <BRepBndLib.hxx>
 #include <NCollection_HArray1.hxx>
+#include <BRepBuilderAPI_FindPlane.hxx>
 #include <BRepBuilderAPI_MakeEdge.hxx>
 #include <GeomAPI_Interpolate.hxx>
 #include <Geom2dAPI_Interpolate.hxx>
@@ -6146,6 +6147,45 @@ static bool orient_ring(std::vector<TopoDS_Wire>& wires)
   return true;
 }
 
+// Closed profiles of one edge each that lie in no plane (closed interpolated splines through points in space), each turned to
+// run the way the one before it runs, from vertex to vertex: OCCT compares the normals of planes laid through them and
+// turned one round, a loft crossing itself. False for others (left to OCCT).
+static bool orient_space_loops(std::vector<TopoDS_Wire>& wires)
+{
+  if (wires.size() < 2)
+    return false;
+  constexpr int N    = 64;
+  bool          flat = true;
+  std::vector<std::vector<gp_Pnt>> p(wires.size());
+  for (size_t i = 0; i < wires.size(); ++i)
+  {
+    if (edge_count(wires[i]) != 1 || !BRep_Tool::IsClosed(wires[i]))
+      return false;
+    flat = flat && BRepBuilderAPI_FindPlane(wires[i], 1e-7).Found();
+    const TopoDS_Edge       e = TopoDS::Edge(TopExp_Explorer(wires[i], TopAbs_EDGE).Current());
+    const BRepAdaptor_Curve a(e);
+    const double            f = a.FirstParameter(), l = a.LastParameter();
+    for (int k = 0; k < N; ++k)
+      p[i].push_back(a.Value(e.Orientation() == TopAbs_REVERSED ? l - (l - f) * k / N : f + (l - f) * k / N));
+  }
+  if (flat)
+    return false;
+  for (size_t i = 1; i < wires.size(); ++i)
+  {
+    double same = 0, turned = 0;
+    for (int k = 0; k < N; ++k)
+    {
+      same += p[i - 1][k].Distance(p[i][k]);
+      turned += p[i - 1][k].Distance(p[i][(N - k) % N]);
+    }
+    if (turned >= same)
+      continue;
+    wires[i] = TopoDS::Wire(wires[i].Reversed());
+    std::reverse(p[i].begin() + 1, p[i].end());
+  }
+  return true;
+}
+
 // Two open profiles of matching segments are paired as pair_as_parasolid pairs a natural loft's sections (live 2228):
 // along each chain of segments meeting smoothly on both profiles, one parameter u, each vertex at the mean of its length
 // fractions on the two, each profile's own parameter a cubic in u, at the chain's ends at its own speed and at a vertex
@@ -6498,7 +6538,8 @@ static OpOut loft_impl(const OcShapeList& sections, bool solid, bool ruled, bool
   const bool ringed = periodic && !along && start_points.empty() && !circles && !counts && !connected && orient_ring(wires);
   if (periodic && !along)
     ts.SetParType(Approx_IsoParametric);
-  const bool matched = circles || counts || connected || along || ringed;
+  const bool looped  = !points && start_points.empty() && !circles && !counts && !connected && !along && !ringed && orient_space_loops(wires);
+  const bool matched = circles || counts || connected || along || ringed || looped;
   ts.CheckCompatibility(!matched);
   // Unchecked, OCCT takes every section to have the first one's edges: one with more crashed it (a section cut where the
   // profiles carried along a path fold over a tight bend or cross: c2-loft-guide-curves-wave-washer's ring, 10 against 4).
