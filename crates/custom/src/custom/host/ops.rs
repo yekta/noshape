@@ -679,7 +679,8 @@ fn op_boolean(i: &mut Interp, a: Vec<Value>) -> R<Value> {
                 return Err(super::code_error("CANNOT_RESOLVE_ENTITIES"));
             }
             let tool = Shape::compound(&tool_faces);
-            for (bi, fis) in targets {
+            // (From the last: a sheet cut in two moves the bodies after it on by one.)
+            for (bi, fis) in targets.into_iter().rev() {
                 let faces: Vec<Shape> = fis.iter().filter_map(|&fi| ev.face_shape(bi, fi).ok()).collect();
                 let local = k::boolean(k::BooleanOp::Common, std::slice::from_ref(&tool), &[Shape::compound(&faces)], &k::BooleanOptions::default())?;
                 if local.shape.faces().is_empty() {
@@ -2027,6 +2028,8 @@ fn op_split_part(i: &mut Interp, a: Vec<Value>) -> R<Value> {
         let mut faces: Vec<Shape> = ev.resolve_faces(&tool_refs).into_iter().filter_map(|(b, f)| ev.face_shape(b, f).ok()).collect();
         let tool_bodies = ev.resolve_bodies(&tool_refs.iter().filter(|r| matches!(r, Reference::Body(_))).cloned().collect::<Vec<_>>());
         faces.extend(tool_bodies.iter().map(|b| ev.ctx.bodies[*b].shape.clone()));
+        // (By id: a target's new piece moves the bodies after it on by one.)
+        let tool_ids: Vec<BodyId> = tool_bodies.iter().map(|b| ev.ctx.bodies[*b].id.clone()).collect();
         for tool in faces {
             if let [face] = tool.faces().as_slice()
                 && let Some(p) = face.face_plane()?
@@ -2106,8 +2109,7 @@ fn op_split_part(i: &mut Interp, a: Vec<Value>) -> R<Value> {
             ev.infos.push(super::error_text("SPLIT_NO_CHANGE"));
         }
         if !keep_tools {
-            let ids: Vec<BodyId> = tool_bodies.iter().filter_map(|b| ev.ctx.bodies.get(*b).map(|x| x.id.clone())).collect();
-            ev.ctx.bodies.retain(|b| !ids.contains(&b.id));
+            ev.ctx.bodies.retain(|b| !tool_ids.contains(&b.id));
         }
         Ok((target_ids, plane, mids, centres, cut))
     })?;
