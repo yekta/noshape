@@ -1,17 +1,25 @@
-# design: current state (2026-12-27 05:46 UTC)
+# design: current state (2026-12-27 06:11 UTC)
 
-## State 05:55 UTC, 12-27 (newest; where it differs from below, this holds)
+## State 06:11 UTC, 12-27 (newest; where it differs from below, this holds)
 
-- **design-cut** (`cc9ac2cf87`, for 17:00): unchanged, nothing of it has run since 05:36. Units `design-ty4c` (ymini2), `design-cxs`, `design-cut`,
-  `design-cxn` (spark) wait for their hosts: don't start them again, read `ty4c.log`, `cxs.log`, `cut/cut.out`, `cxn.out` in /root/design-scratch.
-- **agent/design-typed** (worktree design-next): tip `1212e2cbfc`, **402** typed-in values left (574 before). Never compiled. spark's waiting copy is synced to it.
-  - `9451742e1a`: start_window.rs, start_search.rs named (`[start]`, `[start.table]`, `[start.tile]`, `[start.panel]`, `[start.search]`).
-  - `1212e2cbfc`: lead's order: search field, rows, divider and rollback bar of the Features and instance lists share the rows' edge, token
-    `shell.list-side` (8); `noshape_ui::list_room/list_split/list_row`. Click areas don't get smaller. The label search in the Details panel is as wide as the
-    picture. `Ruler::list(Some(bounds))` checks both; used in the three `stands_on_the_scale` tests. **To see in pictures**: feature list with a
-    selected row, bar and Parts divider; instance list with an exploded view (its bar now runs the whole width); Details with labels.
-- **Next**: preferences-ui: preferences_window.rs (43; read, no spec written yet), prefs_general (18), prefs_export_rules (16), numbering in the list below.
-  Then release-ui (not release_dialog) after asking look.
+- **design-cut** (`cc9ac2cf87`, for 17:00): nothing of it has run since 05:36. Units `design-ty4c` (ymini2), `design-cxs`, `design-cut`, `design-cxn`
+  (spark) wait for their hosts: don't start them again, read `ty4c.log`, `cxs.log`, `cut/cut.out`, `cxn.out` in /root/design-scratch.
+- **agent/design-typed** (worktree design-next): tip `afcde57767`, 27 commits on design-cut. **Never compiled.** spark's waiting copy is synced to it.
+  chk, theme's 21, guard's 2, roleck, dups are clean. The guard counts **178** (402 at 05:55): 137 of them release_dialog, isolate_ui, analysis_tools,
+  version_properties, config_visibility, thickness (look's or held).
+  - `9451742e1a`, `1212e2cbfc`: Documents page; the lists' shared edge (`shell.list-side`) and the Details panel's label search, with ruler checks.
+  - `680907d364` preferences-ui (`[prefs]`), `c81f3d5f89` Print setup (`[print]`), next one release-ui without release_dialog (`[release]`),
+    `afcde57767` 52 sizes of the form `px(if a { 13. } else { 9. })`.
+  - The guard's dead-space rule changed: an element's own click, its right-click menu and a gap inside one row no longer count (new test cases). The
+    rows left are in `guard2/list.txt`; not all were judged one by one.
+- **The guard is blind to numbers inside `px(<expression>)` and to `const X: f32`**: `python3 hidden.py` (in the tree) counts 191 and 218 in the
+  screens, on top of the 178. Many are positions beside the pointer or the model, the rest are look values. The worst files: sketch.rs (60), ui.rs (22),
+  drawing_palette (17), assembly_behaviors (15), os_menu (14), history_panel (14). Next: let the guard count `px(if .. { n } else { m })`.
+- release-ui: look was asked at 06:05 and hadn't answered; its branches and worktrees change only release_dialog.rs there. If it objects, take the
+  `[release]` commit back.
+- **To see in pictures** besides the list below: feature list (selected row, bar, Parts divider), instance list with an exploded view, Details with labels,
+  all Preferences pages, Add libraries, Edit shortcut, release settings, numbering's drawing, revision template while a column is dragged, version dots in
+  Select part/Add to release (8 px both, were 13/9), Tab manager, Print setup.
 
 ## NEWEST (12-27 05:46 UTC, wins over everything below)
 - **Runs not started yet, don't start again** (units active at 05:45): `design-cxs` (spark: app of `design-cut` = `cc9ac2cf87`, then unit `design-cut` = pictures + Classic compare -> `cut/cut.out`), `design-cxn` (spark: app + clippy of the cut after next), `design-ty4c` (ymini2, rerun of my fixed menu test; `ty4c.log`). spark is held by qa's takes, then skasm.
