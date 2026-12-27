@@ -1,9 +1,24 @@
-# design: current state (2026-12-27 13:57 UTC)
+# design: current state (2026-12-27 14:55 UTC)
 
 Rewritten 12-27; the history is in git (this file at `8d0499ae99`). Briefs: `/root/lead-scratch/design/prompt-common.txt`, `prompt-design.txt`; the plan is docs/DESIGN.md.
 I own `crates/theme`, `crates/ui`, `crates/gallery`, the guard, app-core's widgets, the screens' migration. look owns icons, view cube, the 3D view's look, empty pages, `preferences-ui` (I have it for the typed-in values), `ui/src/page.rs`, analysis panels, section, Isolate, title bar.
 
-## Since 14:44 (read first)
+## Since 14:54 (read first)
+
+- **next-13**: 10 screens, light and dark, checked, are in `/root/lead-scratch/design/next-13/`. Tools: `n13/scan.py`, `n13/duo.py`
+  (two crops at 200 %, light beside dark), `n13/sheet.py` (whole windows).
+- **Running**: unit `design-chain2` (Interference with both kinds of pair -> `lost2/`, Change configuration -> `link2/`), then unit
+  `design-nxnext` (builds design-next `088d498921`, plays seven scenes -> `nx13d/`; log `nxnext.log`). Not looked at yet.
+- **Fixed in `088d498921`**, not seen on the screen yet: the drawing panel's shadow was cut at the bottom (the canvas clipped it);
+  rows of Insert view, of Drawing properties (ticks 32 high); the button beside Format (28); Constraint manager's grids 1 px off.
+- **Still to fix**: exploded views' rows and rollback bar touch the card (`assembly_panels.rs`, `ex-row-*`: `list_row` -> `list_item`;
+  the bar too), its guide line runs on below the bar; the 3D view ends 5 px before that card; Sheet properties: Scale's arrow 2 px
+  left of the others; Adjust linestyle: the colour button ends 4 px before the card's texts.
+  One look for picks: `pane_pick` = `pick_chip` (28 high, 1 px inside, text at 12), empty boxes' hint at 12, 10 places.
+- **For look**: Section view's plane button; in light, the arrows to drag (Extrude, Section view) are nearly the ground's colour.
+- r-vars not looked at at 200 % yet.
+
+## Since 14:44
 
 - **vibe2: no builds or tests of mine there until 16:30 UTC** (qa's release takes). My workspace check there is stopped.
 - **Queued**: the Insert commit `c6ee981c2b` (being checked since 14:22) and the text-room fix `803175ca` (starts 16:31).
