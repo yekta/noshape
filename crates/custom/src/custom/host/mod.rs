@@ -699,6 +699,18 @@ impl CtxState {
         self.transient_ref(id).and_then(|r| self.picks.get(r)).is_some_and(|p| &**p == id)
     }
 
+    /// `piece` came off `from`: made by what made that one, not by what cut it, and found by a pick of it.
+    pub fn split_piece(&mut self, piece: &BodyId, from: &BodyId) {
+        if let Some(creator) = self.body_creator(from) {
+            self.body_ops.insert(piece.clone(), creator);
+        }
+        match self.merged_creators.get(from).cloned() {
+            Some(creators) => self.merged_creators.insert(piece.clone(), creators),
+            None => self.merged_creators.remove(piece),
+        };
+        self.split_from.insert(piece.clone(), from.clone());
+    }
+
     /// `body` came apart: the piece that keeps its id is another body to scripts, with a new transient id.
     pub fn split_body(&mut self, body: &BodyId) {
         if let Some(id) = self.transient_of.remove(&Reference::Body(body.clone())) {

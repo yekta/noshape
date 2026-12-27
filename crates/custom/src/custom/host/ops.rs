@@ -860,8 +860,8 @@ fn op_boolean(i: &mut Interp, a: Vec<Value>) -> R<Value> {
 
 /// A subtraction that cut a target in pieces (a definition sheet a cut runs across: live c2-sm-rocker-enclosure-sm's
 /// Extrude 3 leaves two sheet metal parts): each new piece, its faces split from the target's, is that body's as an
-/// opSplitPart piece is (Parasolid's split body keeps its attributes): its attributes, hidden as it is, tracked with it
-/// (not found by the target's own id: std's MODEL attribute check takes that as one body).
+/// opSplitPart piece is (Parasolid's split body keeps its attributes): its attributes, its creators, hidden as it is,
+/// tracked with it and found by a pick of the target.
 fn split_off_pieces(st: &mut super::CtxState, targets: &[BodyId], id: &super::FsId) {
     let parents = |b: &crate::regen::context::Body| -> HashSet<TopoName> {
         b.faces.iter().filter_map(|n| match &**n {
@@ -889,6 +889,7 @@ fn split_off_pieces(st: &mut super::CtxState, targets: &[BodyId], id: &super::Fs
     let mut all: Vec<BodyId> = targets.to_vec();
     for (piece, from) in found {
         copy_attributes(st, &from, &piece);
+        st.split_piece(&piece, &from);
         if st.hidden.contains(&from) {
             st.hidden.insert(piece.clone());
         }
@@ -2126,16 +2127,17 @@ fn op_split_part(i: &mut Interp, a: Vec<Value>) -> R<Value> {
         }
         Ok((target_ids, plane, mids, centres, cut))
     })?;
-    // Split pieces are "created by" the split and by the original's creator
-    // (std query.fs, qCreatedBy).
+    // Split pieces are "created by" the original's creator alone (live2 12-27, two runs).
     let mut st = cx.state.lock();
     let pieces: Vec<BodyId> = st.ctx.bodies.iter().map(|b| b.id.clone()).filter(|b| !split_targets.contains(b) && st.body_creator(b).as_deref() == Some(&id[..])).collect();
     for piece in &pieces {
-        st.record_merge(piece, &split_targets, &id);
         let centre = st.ctx.bodies.iter().find(|b| &b.id == piece).and_then(|b| b.shape.bounding_box(false).ok()).map(|b| b.center());
-        if let Some((from, _)) = centre.and_then(|c| centres.iter().find(|(_, x)| x.distance(c) < 1e-9)) {
-            st.split_from.insert(piece.clone(), from.clone());
-            copy_attributes(&mut st, from, piece);
+        match centre.and_then(|c| centres.iter().find(|(_, x)| x.distance(c) < 1e-9)) {
+            Some((from, _)) => {
+                st.split_piece(piece, from);
+                copy_attributes(&mut st, from, piece);
+            }
+            None => st.record_merge(piece, &split_targets, &id),
         }
     }
     for body in &cut {

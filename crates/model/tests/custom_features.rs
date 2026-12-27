@@ -5111,6 +5111,28 @@ fn a_picked_part_finds_every_piece_of_its_split() {
     assert_eq!(out.trim(), "2 0 1 1\n1 1");
 }
 
+/// Live (live2 12-27, two runs): a picked part cut in two by a Boolean is both pieces after it, neither made by the cut.
+#[test]
+fn a_picked_part_finds_every_piece_a_boolean_leaves() {
+    let slot = r#"fCuboid(context, id + "t", { "corner1" : vector(-2, -30, -30) * millimeter, "corner2" : vector(2, 30, 30) * millimeter });
+        opBoolean(context, id + "s", { "tools" : qCreatedBy(id + "t", EntityType.BODY), "targets" : definition.part, "operationType" : BooleanOperationType.SUBTRACTION });
+        println(count(definition.part) ~ " " ~ count(qCreatedBy(id + "s", EntityType.BODY)) ~ " " ~ count(qCreatedBy(id + "s", EntityType.FACE)));
+    });
+"#;
+    let script = format!("{}{slot}", SPLIT_PICKED.split("opSplitPart").next().unwrap());
+    let fx = Fixture::new(&studio(&format!("{SPLIT_DRAFT}{script}")));
+    let mut ps = PartStudio::new();
+    ps.features.push(ps.new_feature(&fx.ty("roundedBlock"), &fx.units).unwrap());
+    let mut reg = Regenerator::new();
+    let r = fx.regen(&mut reg, &ps);
+    assert_ok(&r);
+    let mut f = ps.new_feature(&fx.ty("splitPicked"), &fx.units).unwrap();
+    f.params.set("part", ParamValue::Query(vec![Reference::Body(r.context.bodies[0].id.clone())]));
+    ps.features.push(f);
+    assert_ok(&fx.regen(&mut reg, &ps));
+    assert_eq!(custom::run::output_of(ps.features[1].id).expect("the run's output").output.trim(), "2 0 2");
+}
+
 const SPLIT_PICKED: &str = r#"
 annotation { "Feature Type Name" : "Split picked" }
 export const splitPicked = defineFeature(function(context is Context, id is Id, definition is map)
@@ -5225,6 +5247,25 @@ fn a_split_without_its_tools_leaves_every_piece() {
             assert_eq!(out, want, "{case}{keep}");
         }
     }
+}
+
+/// Live (live2 12-27, two runs): the pieces a cut leaves are made by what made the body, none by the cut; the walls it left
+/// are the cut's.
+#[test]
+fn pieces_are_created_by_what_made_the_body() {
+    let count = |cut: &str| {
+        split_cube("8", "25", &format!(
+            r#"
+        {cut}
+        const cutter = id + "cut";
+        println(nb(context, b) ~ " " ~ nb(context, qCreatedBy(cutter, EntityType.BODY)) ~ " " ~ nb(context, qCreatedBy(id + "b", EntityType.FACE)) ~ " " ~ nb(context, qCreatedBy(cutter, EntityType.FACE)));"#
+        ))
+    };
+    let slot = r#"fCuboid(context, id + "t", { "corner1" : v(8, -5, -5), "corner2" : v(12, 25, 25) });
+        opBoolean(context, id + "cut", { "tools" : qCreatedBy(id + "t", EntityType.BODY), "targets" : b, "operationType" : BooleanOperationType.SUBTRACTION });
+        println(nb(context, qCreatedBy(id + "t", EntityType.BODY)));"#;
+    assert_eq!(count(slot), "0\n2 0 10 2");
+    assert!(count(r#"opSplitPart(context, id + "cut", { "targets" : b, "tool" : w, "keepTools" : true });"#).starts_with("2 0 "));
 }
 
 /// What opSplitPart says of the cube cut by `tool`, which `setup` makes, and the volumes left, sorted.
