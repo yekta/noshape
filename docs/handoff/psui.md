@@ -30,17 +30,40 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (12-27 15:52)
+## NOW (12-27 20:08, newest; where it differs from below, this wins)
+- **psui-key = 95e8a6ede9** (reworked, parked): its test showed a second bug: from the view straight onto a part's or default
+  plane's row, the row stayed dark (the view's own "left" came after the row's enter). `hover_from_row` + `ui.row_hover`
+  (behaviors.rs). Unit psui-k2 (ymini2, k2.log) tests it, psui-landkey2 (landkey2.log) lands it from psui-bom by itself. Slot not
+  free by 21:15: send the lead the ticket's pid. k1 (ymini) still runs the old one's full suite: its one red is the known test.
+- **Stack rebased on it, all parked:** asm6 864e2d0bb7, spline 66bf81bb14, next4 98bf9b35b0, cfgsel 8a3b1dce0f, blame 231c915bba.
+  n4src and m6src hold the change. psui-n4 now starts after k2 (no longer after spark); psui-m6 after k1.
+- **rn4 (spark):** its folder had no step files, now 119 takes with steps and starts (incl. ring-plate, and the takes that waited
+  for psui-nx: cfg29, balloondrag, bomrows4, cfg-mass4, explode-missing, insert-esc, corner-cha …); 3 tickets, waits for ab5's app.
+- **Interference:** done for psui (16890cadab); green misses both overlaps; the lead checks 0.4.118 against the candidate.
+- **cfgsel:** live2's first repeat is void (empty assembly), the next runs; the old take: selected 1 until right after the tick, then 0.
+- **Spline side: live's rule is known** (relay 20:04, table; far block confirmed by two takes; clicks on cases 1 and 3 still come).
+  Away from a middle or end (50 px) the FIRST edge's middle: a new extrude's side starts at the edge on the sketch's plane
+  (CapStart; symmetric: the lower), after a fillet or chamfer at the edge walked just before the new one, counterclockwise from
+  outside; no new edge, no change. Z = that edge's OWN way: cap edges as the sketch curve was drawn, uprights towards CapStart,
+  a new (Blend) edge as the side's loop runs. X = connector_frame's. Design, nothing coded:
+  1. assembly/eval.rs `inference_candidates`, B-spline arm: put the first edge's Midpoint first (`choose` already falls back to
+     index 0 beyond 50 px). Only for a face named Role::Side whose body has its CapStart; new edge = neighbour named Role::Blend;
+     its predecessor = the edge whose directed end is its directed start (edge_orientation_in). Several new ones: the newest
+     feature's, one whose predecessor isn't new itself.
+  2. Z: `resolve_connector_aligned`'s loop rule contradicts live for uprights and for curves drawn the other way. Saved mates must
+     not turn over: new picks carry align = Implicit{on: face, Midpoint} for the own way, a plain Face keeps the loop rule.
+  3. tests.rs `spline_face_inferences_are_its_edges_points` asserts the unfilleted top edge at -y: live saw that on a fillet's
+     edge only; its own way is the sketch's (+y). Try both drawing directions. psui-spline's nine picks are the other test.
+- **Matrix:** PS-REGION-FIELD-PICKED-TINT is fixed since 12-03: set the region cell "field picked" to "=" with blame's two.
+- Assembly rows don't have psui-key's second bug (they light after a delay). Feature and instance rows and keys: asked, relay 19:33.
+
+## Before that (12-27 15:52)
 
 ### 19:57 UTC 12-27 (newest)
 - **Order (lead 19:52):** nx3b if its checks fail, then psui-key (queued by 22:00), psui-next4 with the control run on the origin's row menu, psui-cfgsel. After psui-key all is for the release after 05:00. Keep the compaction summary under 15,000 characters.
 - **`psui-cfgsel`** lands only after live2 has repeated cfg29-asm-change-configuration (asked 19:53 in live2's relay, with "tick without a change" and Cancel).
 - **NEW `psui-blame`** = 25d2e98482 on psui-cfgsel (parked/psui-blame, checked out in psui-next3): PLANE-PICKED-VERTEX-RED and its kin. A pick that doesn't fit stays orange, only its field turns red, for the 15 features whose std files pass regenError no entities (REDDENS_FIELDS_ONLY in regen/mod.rs; live errors-1123's viewport column, hover-matrix-1128). When it lands: matrix cell vertex / field picked to "=", the ticket too; origin likewise (not tested alone).
 - **Unit psui-m6** (ymini, starts after psui-k1; m6.sh, m6run.sh, m6.log, source m6src): cfgsel's and blame's tests, each red without its fix ("without cfg", "without blame"), clippy, then full assembly-ui, model-core, model, part-studio-ui, ops in three tickets.
-- **Unit psui-ggi** (local, nice 19, 30 min limit): assembly_interference on the private file; ggi/c.end has "rc", ggi/c.out the result (print counts and volumes only, wanted 1,897.6 and 1,294.9 mm3). Good: tick INTERFERENCE-ERROR-SAYS-NONE, delete /root/psui-scratch/ggi.
-- **Spline side (live2 19:55, first take):** away from an edge's middle live takes the FIRST edge in its own list of the face: on a plain block the bottom spline edge (the sketch's plane), with the R2 fillet on top the far upright. Which edge starts the list after a fillet isn't known. Askew Ball: confirmed, two takes.
-- psui-k1 started 19:55. Not yet compiled: psui-next4 (spark's compile check waits in cargo's queue).
-- New scratch, later deletable: m6src, m6.sh, m6run.sh, m6.log, blame.py, ymini agents/psui-blame.
 - **All standing orders, rules, host notes and code notes in full:** /root/psui-scratch/full-summary-1227-1950.md (local; read by line range, `grep -nE "^[0-9]\\. |^\\*\\*"` gives its index).
 - **For main: `psui-nx3b`** (927c61d381, in psui-bom, don't edit): queued 19:39, in the land queue's checks. If it fails, fix it first.
 - **`psui-key`** (25c3d8ba76, on it): unit psui-k1 is next on ymini (k1.log); unit psui-landkey lands it by itself if green (landkey.log). Must be queued by 22:00; not in 0.4.119.
@@ -50,19 +73,6 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - **ASM-BALL-LIMITS-FLIP:** with nx2's app (vb2) hm1225-asm-ball-limits t1 matches live through s26 (Opposite direction, limits, ok); from s27 only the free twist of the drag differs, live's t1 and t2 differ there too (parked ruling). Tick when nx3b lands. asm41-ball likewise from s17.
 
 ### 16:33 UTC 12-27
-- **psui-nx2 (6c04214b9c)**: both typed-value tests fail without the fix and pass with it, clippy clean (ymini, 16:20). Only cfg29 is left: unit psui-vb2 builds on vibe2 from 17:09 (log /root/psui-scratch/vb2.log). When cfg29 finds its tab at step 25: check out psui-nx2 in psui-bom, run /root/psui-scratch/landnx2.sh as unit psui-landnx2.
-- **psui-asm4 = 4115ca6fc9** (parked/psui-asm4): the triad ring (0ed7961354) + a mate on a spline's side takes its nearest end or edge middle from the first move on (cause of ASM-FASTENED-SPLINE-FACE-BOX: it has no middle of its own, ours fell back to its first straight edge). Its assembly unit test is not run yet. ymini2 unit psui-r6 checks 0ed7961354 only (clippy, assembly-ui, app; log r6.log, agents/psui-bom/out/r6*). Next run: assembly + clippy on 4115ca6fc9, then replay the asm-spline-* takes and the import one. Asked live2 (16:32) for the far case and a torus.
-- **live2 on X and Y (16:18, 16:26; one take each, repeats follow):** the first picked connector's place in the SECOND picked one's axes, as psui-asm3 has it. New: a limit typed in the Pin slot's dialog that the pose breaks solves from the lined-up pose (its turn goes back to 0 in the open dialog); not compared with ours yet.
-- **DRW-SYMBOL-DRAG (next, nothing coded):** live hm1227-drw-symdrag2 (confirmed) and symdrag3 (first take). Ours differs: a finish symbol ON an edge dragged by its lines adds an undo step (live: stays, acts as a click); a weld symbol moves (live: stays, a click); a weld's or an attached finish symbol's TIP must slide along its edge, text staying, one undo step; a free finish symbol isn't left selected, also when it was selected before, and moves 1:1 (skip infer_placement). Where: `start_drag` (drawing_tools.rs ~2544; return `Drag::Held { select: Some(sel), add: false }`), `MoveAnnotation` release ~2242, `dragged_annotation` (scene drawing_tools/jog.rs), `leader_end_drag`/`leader_end_move` (drawing_leaders.rs:176; `leader_paths` knows Weld too), `edge_point_near` (jog.rs:343).
-
-### 16:17 UTC 12-27, newest (its shas replace those in the blocks below)
-- **psui-nx2 = 6c04214b9c** (P1, a distance typed into a mate's value box), **psui-asm3 = d419f83298** (drag limits, older files keep their axes), **psui-asm4 = 0ed7961354** (on nx2: replays take a triad's ring at 105 px and by whole pixels; not compiled yet). All on origin as parked/<name>. Worktree psui-bom stands on psui-asm4.
-- Green: b1 on ymini (nx2's source before the test-module move: assembly-ui 352, assembly 193, ops 621), r5 on ymini2 (asm3: the three tests, model-data, assembly, assembly-ui, ops in full; clippy incl. the app clean).
-- **Running:** unit psui-b2 (ymini, waits for the slot; /root/psui-scratch/b2.log): the two typed-value tests without the sign fix (BOTH must fail, a_distance_typed_into_a_planar_mate... was never seen failing), then with it, then clippy on nx2. Unit psui-vb2 (/root/psui-scratch/vb2.log): from 16:35 builds nx2's app on vibe2 (~/agents/psui-bom, results ~/tmp/psui/vb2) and plays cfg29-asm-change-configuration and six other takes of nx2's fixes.
-- **Queue psui-nx2 tonight** (by about 20:00) when b2 shows both failing without and passing with the fix, clippy is clean and cfg29 finds its tab: `git checkout psui-nx2` in psui-bom, then the landnx.sh pattern (branch, sha, clean tree). psui-nx (937aaa84) is still pending there: the queue folds it.
-- **psui-asm3 waits** for live2's take on whose X and Y (lead 16:13: don't land before that answer; the v0.4.118 file test is green). live2 16:12: Slider with facing faces, limits 0 to 10 count INTO the block, against the second picked face's arrow.
-- ASM-DRAG-ANGLE: with the drag rule of psui-replay (69fbd1f537) the three replayed takes end 0.17, 0.56 and 1.9 deg from live; whole pixels explain under 0.1 deg (0.8 in one variant). circular-pattern-drag wasn't in the list. Nothing to code before psui-replay lands (/root/psui-scratch/da2.py).
-- ASM-SUPPRESSED-INSTANCE-LIST: the take's old reading; retake asked of live2.
 - **Next: ASM-FASTENED-SPLINE-FACE-BOX is a real fault**, not a box: s15 clicks [52,15,10] on Part 1 (spline-fillet-asm); live's connector is at (40,30,0) with z (-0.768,0.64,0), 37 px from the pointer, and turns the Blend block there; ours takes one at (40,0,9) with z up, about 227 px from the pointer. Find which face and which inference point ours chose (inference.rs `choose`); ours' run is /root/psui-scratch/ad/spl.json. Compare asm-spline-fastened-block-to-spline-fillet-face-ok.
 - Still to do there: replay the 13 takes with a triad ring (hm1224-asm-triaddrag, triad2-5, asm-triad-rotate-*) with an asm4 build.
 - spark: mt3.sh stopped (ymini runs its tests).
@@ -94,11 +104,6 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Unit **psui-b1** on ymini (b1.sh, b1run.sh, b1.log; waits for the slot, its source is now 3875c50544): assembly-ui, assembly,
   ops in full, clippy, then the new tests without their fixes: 4 + 2 must FAIL (b1-nofix, -nofix2, -nofix3). b1.log's first
   line still names ae3741cece.
-- **spark ~/tmp/psui/mt3.sh** (log mt3.log, details mt3.out; ~/agents/psui-handoff src = 3875c50544): compiles assembly-ui's
-  tests, runs the two new ops tests. After it: `cargo build -p noshape` there (one job), then replay
-  cfg29-asm-change-configuration (must find its tab).
-- **Queue psui-nx2 when b1 is green and cfg29 finds its tab** (check it out in psui-bom, landnx.sh-like unit; by ~20:00).
-  Release note: typing a distance into a mate's value in the view moves the part the way typed.
 - **Worktree psui-bom is on psui-asm3 = 973abd7a5c** (parked/psui-asm3): psui-nx2 + the runner's second move (940a2cc0fd) +
   **ASM-DRAG-LIMITS coded** (973abd7a5c): solver.rs `in_second` (mate_values, Pin slot's residual, fasten_at),
   ops `solver_values_for`. NOTHING of the last two is compiled or tested. Still to do on it:
@@ -123,17 +128,6 @@ docs/DECISIONS.md (read first; it wins over anything here).
   origin `parked/psui-nx`; tick ASM-INSERT-ROWS-AGAIN, CONFIGURED-MATERIAL-MASS (hm1227-cfg-mass4), UI-GLYPHS-IN-NO-FONT;
   rows for rigid "Edit...", BOM's Add column (hm1227-bom-mass), callout on the bare sheet (interaction-feel.md:2395,
   hm1227-drw-calloutbare); one plain line per change to the lead for the notes.
-- **r4 (ymini2, unit psui-r4, r4.log) still waits for its slot:** assembly-ui and assembly in full on the same tree. If
-  it's red before 16:31, fix and queue again from psui-bom.
-- **Branch psui-nx2 (checked out in psui-bom, saved as origin `parked/psui-nx2`), three commits on psui-nx, not queued:**
-  dbd33d75f7 a configured variable's name in chips and in the replay's list (CONFIGURED-VARIABLE-ROW-VALUE; the drawn
-  row was already right, a document edit redraws it); 3ec9f8a7d5 EXPLODE-STEP-NAME and Show/Hide mates for an instance
-  held only by a Group (ASM-MENU-ROWS-1227); 86339b6d07 run.py's `insert_pending_unsaved` with its test (both
-  ASM-INSERT-PENDING-ORDER takes match now) and `config_files` for asm-menu-release-workflows-on.
-- **spark ~/tmp/psui/x1.sh (x1.log, in agents/psui-handoff/src + target):** the variable and explode tests with and
-  without the fix; waits behind other builds; a background wait prints it. **Not run yet: the Group menu's test**
-  (a_grouped_instances_menu_shows_and_hides_its_group). After x1's END sync again and run it; then assembly-ui and
-  part-studio-ui in full on a Mac, then land. mt2.sh is stopped (c4 did its check).
 - **TAKE-CFG29-TAB, cause:** crates/app/src/ui_script.rs:235 `tab_first`: a take whose first step clicks a tab gets only
   that tab, so "Assembly 1" at s25 is missing. Fix: `whole` also when a later step names another `doc_tab`; check
   first which other takes that changes (starts open on another tab).
@@ -144,21 +138,6 @@ docs/DECISIONS.md (read first; it wins over anything here).
 
 ### 13:37 UTC 12-27
 
-- **psui-nx (worktree psui-bom) = 45457d75b0**, now seven commits on 8a1d5bf5ff: as below (the four from the configured
-  mass on have new names), plus UI-GLYPHS-IN-NO-FONT: 29 of the interface's own arrows and marks added to
-  NoshapeSymbols.ttf (`INTERFACE` in tools/fonts/make-symbol-font.py), test crates/app/tests/interface_glyphs.rs (green
-  here with rustc alone, red with the old font; design's cut 948c13cc writes no other missing character). When landed: tick it.
-- **Typed mass, both points of 13:00 checked:** the box read "4.409 lb" after "2 kg" + Enter, now all seven decimals;
-  unticking puts the computed mass back (was right). A mass typed in a configuration without a row stays the part's own
-  (live 13:09). Tests added; the tests not run yet, c4 does.
-- **Runs:** c4 (ymini, unit psui-c4) still waits in the Mac's queue behind the release (free from ~15:00); its copy there
-  is 45457d75b0's tree (c4.log's first line names the older one). Wait bj33quh3x prints it.
-- **spark:** its guard stopped all our jobs ~13:25: rp (154 of 339 takes done, outputs kept in ~/tmp/psui/rp) and the
-  compile check are out of the queue. Start rp again after qa's release takes (~16:00), one ticket at a time.
-- design fixed the Insert dialog's search text
-  (0b2f5f463d, new look): expect it in the rebase, assembly's Insert dialog.
-- live2 13:18: rigid Edit…'s second run confirmed (hm1227-asm-rigid-more). Relay read to line 6074.
-- **Next:** read c4; then the next open P2/P3 of mine, or the rebase of psui-nx once the branch is cut.
 
 ### Older, still open (12:52 and before)
 
