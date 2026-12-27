@@ -1800,6 +1800,7 @@ pub(super) fn with_tools_work<T>(steps: u64, f: impl FnOnce() -> T) -> T {
 }
 
 fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball: bool, made: Option<BallTools>, at_middle: bool) -> FResult<()> {
+    use super::sheetmetal_util::{body_named, bool_named_with};
     let body = ev.ctx.bodies[bi].clone();
     let shape = &body.shape;
     let faces = shape.faces();
@@ -3297,7 +3298,6 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
 /// Onshape's, the face past that edge, carried on in its own surface, trims the round (live overedge-1227: a boss's foot
 /// 1 mm from a plate's side). `Ok(false)`, nothing done, where the round stays on its faces.
 pub fn foot_overflow_blend(ev: &mut EvalCtx, bi: usize, edges: &[usize], r: f64) -> FResult<bool> {
-    use super::sheetmetal_util::{body_named, bool_named_with};
     let body = ev.ctx.bodies[bi].clone();
     let shape = &body.shape;
     if shape.count(ShapeType::Solid) != 1 {
