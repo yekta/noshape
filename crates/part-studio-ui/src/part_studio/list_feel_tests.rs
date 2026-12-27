@@ -3104,6 +3104,32 @@ fn an_open_row_menu_keeps_what_its_row_lights(cx: &mut TestAppContext) {
             wrong.push(format!("{row}: its row filled {filled}, {thick} of its {drawn} lines thick"));
         }
     }
+    // A second row right-clicked beside the open menu: its own menu opens, its row is filled, the view stays dark (live
+    // hm1227-rowmenu-ps). Above the menu, and left of it.
+    for (first, row, id) in [("feature:Front", "feature:Top", None), ("feature:Top", "feature:Sketch 1", Some(sketch))] {
+        l.keys(cx, "escape");
+        l.right_click(cx, first);
+        let beside = l.at(cx, row) - point(px(25.), px(0.));
+        l.press(cx, beside, MouseButton::Right, NONE, 1);
+        for at in [None, Some(away)] {
+            if let Some(position) = at {
+                l.event(cx, MouseMoveEvent { position, pressed_button: None, modifiers: NONE });
+            }
+            lit(cx);
+            let (open, filled, hover, thick) = cx.update(|cx| {
+                let v = l.view.read(cx);
+                let filled = match id {
+                    Some(id) => v.row_hover_filled(id, cx),
+                    None => rows.iter().any(|(n, r)| *n == row && r.is_some() && v.ui.menu_ref == *r),
+                };
+                (crate::os_menu::is_open(cx), filled, v.highlighted_hover(cx), id.map_or(0, |id| curves(v, cx, id).1))
+            });
+            if !open || !filled || !hover.is_empty() || thick > 0 {
+                wrong.push(format!("{row} beside an open menu: open {open}, filled {filled}, {hover:?} and {thick} lines lit"));
+            }
+        }
+    }
+    l.keys(cx, "escape");
     for way in ["Escape", "a click beside it"] {
         match way {
             "Escape" => l.keys(cx, "escape"),

@@ -868,6 +868,8 @@ pub struct UiState {
     /// Feature whose list context menu is open: its row and geometry stay
     /// highlighted (live menus/rmb-ps-featurelist-fillet.png).
     pub list_menu: Option<FeatureId>,
+    /// The view stays dark for the row whose menu is open: it was opened beside another open one.
+    pub menu_dark: bool,
     /// A sketch row whose menu closed with no left click since: live keeps the sketch selected, unshown, and other
     /// rows' own menus offer Section view… through it (behaviours "psui (11-20 19:11)").
     pub menu_left: Option<FeatureId>,
@@ -1339,6 +1341,7 @@ impl UiState {
             menu_target: None,
             menu_focus: None,
             list_menu: None,
+            menu_dark: false,
             menu_left: None,
             menu_ref: None,
             menu_folder: None,
@@ -1592,18 +1595,22 @@ impl PartStudioView {
 
     /// The feature whose row lights: under the pointer, or with its menu open.
     pub(super) fn lit_feature_row(&self) -> Option<FeatureId> {
-        self.ui.list_hover.or(self.ui.list_menu)
+        self.ui.list_hover.or(self.ui.list_menu).filter(|_| !self.ui.menu_dark)
     }
 
     /// The entity hovered, in the view or by its row: the one whose row menu is open before any other. (A part's outline
     /// goes as its menu opens, its row stays filled: live hm1227-rowmenu-ps.)
     fn hovered_entity(&self) -> Option<&Reference> {
+        if self.ui.menu_dark {
+            return None;
+        }
         self.ui.menu_ref.as_ref().filter(|r| !matches!(r, Reference::Body(_))).or(self.hover.as_ref())
     }
 
     /// `r`'s row menu opens: the row and what it lights stay lit until the menu closes.
     pub(super) fn hold_menu_row(&mut self, r: Reference, cx: &mut Context<Self>) {
         self.ui.menu_ref = Some(r);
+        self.ui.menu_dark = crate::os_menu::beside_a_menu(cx);
         self.refresh_scene(false, cx);
         cx.notify();
     }

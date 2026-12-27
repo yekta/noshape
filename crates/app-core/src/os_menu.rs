@@ -1672,6 +1672,12 @@ struct HandedOn(bool);
 
 impl Global for HandedOn {}
 
+/// The press being handled closed an open menu it lay beside. A row's menu that opens by it lights nothing in the view,
+/// only its row is filled (live hm1227-rowmenu-asmtwo, -ps).
+pub fn beside_a_menu(cx: &App) -> bool {
+    cx.try_global::<HandedOn>().is_some_and(|h| h.0)
+}
+
 /// The menu open in `window`, drawn on top of everything. Windows opened
 /// with [`open_window`] draw it themselves.
 fn render_host(window: &Window, cx: &App) -> Vec<AnyElement> {
