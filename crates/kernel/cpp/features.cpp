@@ -13142,6 +13142,11 @@ static OpOut op_fillet_variable_edges_seated(const OcShape& s, const OcShapeList
           return false;
         res = mk.Shape();
         h   = history_of({sc.shape}, mk);
+        // The corners a varying round runs over (a box's top with smaller upright rounds): OCCT's patch sags there.
+        HHist corners;
+        res = exact_vertex_blends(res, corners, true);
+        if (!corners.IsNull())
+          h = compose(sc.shape, h, corners);
         return true;
       };
     });
