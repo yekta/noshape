@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-27 21:25)
+# QA handoff (agent qa; current state only, updated 2026-12-27 21:34)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,7 +7,7 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (2026-12-27 21:25 UTC)
+## RESUME HERE (2026-12-27 21:34 UTC)
 
 **HOLD on v0.4.119 (4a5f765cbc), in TICKETS' newest blockers section; nothing is published or tagged. The next release is the 05:00 one** with core's fix, or without
 9d29cdd10a + 612f0a23db and the fillets built on them if no tested fix by 03:30 (lead). Taking both out of 4a5f765cbc gives no conflicts (/root/qa-scratch/revtry.4oPY/t, nothing
@@ -18,9 +18,11 @@ committed: `git worktree remove --force` that path when done).
    land; it FAILs the slow build; its trial on 5501f686, which must PASS, was running at 21:23: output in the harness task b8xamqe58, or run it again), then vp.sh's two documents
    with that CLI against v0.4.118, the tests of the two commits, and shapes.py against 5aeafcf4. Bar: each feature within 20 % or 0.1 s of v0.4.118, bodies as v0.4.119's or
    better. c2-valve-config's exception ends with the fix if it is the same cause. Take HOLD out of TICKETS only when it passes.
-3. **Private timing**, unit qa-udpriv, cut off at 21:44: first pass to about 21:29, then up to 700 s of 6 extra rounds (udp2.jsonl, `python3 ~/keep/qa/ud119/ovr.py <jsonl>` lists what
-   is over 0.1 s slower). Still open: rack2 feature 54 (chamfer) 1.21 -> 1.45 s, dimple_rims_curved feature 19 1.87 -> 1.97 s (only note it). What didn't fit: a second
-   ticket with rack2, dimple_rims_curved, dock, AppleWatchDock only. If the chamfer holds up: 5501f686 against 0088dfd7 first. Verdict to the lead by 22:35.
+3. **Private timing**, unit qa-udpriv, cut off at 21:44: the first pass is complete (udp1.jsonl), 6 extra rounds run since 21:31 on 7 documents (dock, AppleWatchDock, rack2,
+   hat15b, interference_misses, shell_after_fillets, slow_blend_fillet) -> ~/keep/qa/ud119/udp2.jsonl; `python3 ~/keep/qa/ud119/ovr.py <jsonl>` lists what is over 0.1 s slower.
+   Second ticket **qa-ud2**, queued 21:29 behind bool's picks: dock, AppleWatchDock, rack2, dimple_rims_curved, 6 rounds, v0.4.118 against 5aeafcf4 -> ud2a.jsonl, ud2.log, UD2-DONE;
+   a CLI with core's fix saved as ~/keep/qa/clis/fix before it starts is timed too (ud2b.jsonl). If rack2 feature 54 (chamfer, 1.21 -> 1.45 s) holds up: its cause, 5501f686
+   against 0088dfd7 first. dimple_rims_curved feature 19 (1.87 -> 1.97 s): only note it. Verdict to the lead by 22:35.
 4. **qa-vp** (vibe2 unit, queued behind it): c2-valve-config 3 and 1 mm and pulley02-maxwell on v0.4.118, 5501f686, 0088dfd7 -> ~/keep/qa/ud119/vp.log, VP-DONE. Tell the lead.
 5. **Classic dark is done** (168 recordings, 0 not measured, nothing worse; lead told 21:27). Expected against v0.4.118: clock times, folder path, under a right-click menu an unlit row,
    no eye, no outline, menus 1 px lower or 18 px higher (a row that now wraps).
@@ -35,8 +37,11 @@ committed: `git worktree remove --force` that path when done).
 differences from v0.4.118 are all judged. First of all item 2 above on the candidate's CLI.
 1. As soon as the lead has named a commit: `systemd-run -q --unit qa-on0500 -E HOME=/root
    -E PATH=$PATH /bin/bash /root/qa-scratch/bin/on0500.sh <sha>`. It builds the app on vibe2 (from nothing: the old target is deleted)
-   and plays compat/rel120a.ord, 159 recordings, about 40 per slot ticket, so 4 tickets, 6 at most: first the 50 actions
-   never played, their 6 second takes and 20 second recordings, then the 83 recordings new or changed on main since the tag.
+   and plays compat/on0500.ord, 239 recordings, in 6 slot tickets at most, what the changes touch first (compat/touch-groups.json has every recording per change):
+   50 of 812 with a row's right-click menu and 60 of 121 with a mate's value or Opposite direction (psui), 6 with Split and a row menu (skasm), 20 of 105 with
+   Shell (bool's slit edges), 8 with Enclose and 20 of 419 with Fillet (core), then the 83 new or changed on main since the tag.
+   **The 76 unplayed ones run on spark** (local unit qa-unpl76, since 21:30, main4a5f765c, 3 tickets of at most 40 min, behind design's pictures) -> compat/unpl76.log, /tmp/lead/qa-alerts.
+   Of them only those touched by a later change are played again: 8 with Split, 7 with Fillet, 3 with Shell, 1 with Opposite.
 2. While they play: `cand1225.sh <sha> <CI run>` (statuses, shapes, 253 documents, timing on the Macs).
 3. By hand, as no recording shows it: the real-pointer pass (xtrun.sh rows, draw, toolslow; the player switches three caches off).
 4. The changes since the tag: look's sketch inks and finer curves (up to a pixel off in Classic, points not; time letting go of a dragged
