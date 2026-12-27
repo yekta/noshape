@@ -270,6 +270,8 @@ pub struct UiState {
     /// The hover before the one at the pointer's place, and that place ([`Self::midpoint_band`]: a pick can light the
     /// edge a moment before its midpoint at the same place).
     pub hover_left: Option<Reference>,
+    /// What the list's row under the pointer lights.
+    pub row_hover: Option<Reference>,
     pub hover_set_at: Option<DVec2>,
     /// Redraws when a left entity's lingering glyphs are due to go (nothing else may draw then).
     pub glyph_linger_task: Option<Task<()>>,
@@ -1057,6 +1059,7 @@ impl UiState {
             midpoint_band_at: None,
             pointer_before: None,
             hover_left: None,
+            row_hover: None,
             hover_set_at: None,
             dblclick_related: None,
             edit_sketches: Vec::new(),
@@ -5125,7 +5128,27 @@ impl PartStudioView {
         })
     }
 
+    /// The pointer came onto (`on`) or left the list's row of `r`. Leaving clears only this row's hover: going row to row
+    /// the next row's enter may come first.
+    pub(super) fn hover_from_row(&mut self, r: &Reference, on: bool, cx: &mut Context<Self>) {
+        if on {
+            self.ui.row_hover = Some(r.clone());
+        } else if self.ui.row_hover.as_ref() == Some(r) {
+            self.ui.row_hover = None;
+        }
+        if on == (self.hover.as_ref() == Some(r)) {
+            return;
+        }
+        self.hover = on.then(|| r.clone());
+        self.refresh_scene(false, cx);
+    }
+
     pub(super) fn update_hover(&mut self, cx: &App) -> bool {
+        // The view, left for a list's row in one move, says so after the row lit.
+        if self.ui.row_hover.is_some() && self.hover == self.ui.row_hover && self.ui.hover_pick.is_none() && !self.viewport.read(cx).pointer_inside() {
+            self.ui.midpoint_armed = None;
+            return false;
+        }
         let raw = self.ui.hover_pick.as_ref().map(|t| t.reference.clone());
         // A shown sketch's line or arc takes its midpoint as a part edge does (live hover-matrix-1121 ps/sketch-linemid-*,
         // sketch-arc-*: a click there selects the midpoint); another sketch's too with Select in a sketch (live2

@@ -5576,13 +5576,7 @@ impl PartStudioView {
                             this.ui.rollback_drop_dg = None;
                             cx.notify();
                         }
-                        let new = if *h { Some(r2.clone()) } else { None };
-                        // Leaving clears only this row's hover: going row to row the
-                        // next row's enter may come first.
-                        if this.hover != new && (*h || this.hover.as_ref() == Some(&r2)) {
-                            this.hover = new;
-                            this.refresh_scene(false, cx);
-                        }
+                        this.hover_from_row(&r2, *h, cx);
                     }))
                     .on_click(cx.listener(move |this, ev: &ClickEvent, window, cx| {
                         // A double-click's second click leaves the row as the first left it (live list-1118: a
@@ -6421,19 +6415,11 @@ impl PartStudioView {
                         this.set_part_hidden(&id3, !hidden, cx);
                     })),
             ))
-            .on_hover(cx.listener(move |this, h: &bool, window, cx| {
-                // A key doesn't end the hover (a browser keeps :hover while typing: live parts-row-dblclick-rename-
-                // escape's Y hides the part under the pointer after B, o, d); GPUI's keyboard modality reports a leave.
-                if !*h && window.last_input_was_keyboard() {
-                    return;
-                }
-                let new = if *h { Some(r_hover.clone()) } else { None };
-                // Leaving clears only this row's hover: going row to row the
-                // next row's enter may come first.
-                if this.hover != new && (*h || this.hover.as_ref() == Some(&r_hover)) {
-                    this.hover = new;
-                    this.refresh_scene(false, cx);
-                }
+            // A key doesn't end the hover (a browser keeps :hover while typing: live parts-row-dblclick-rename-escape's Y
+            // hides the part under the pointer after B, o, d); the pointer leaving the row does.
+            .hover_listener_mode(gpui_kit::HoverListenerMode::InputModalityIndependent)
+            .on_hover(cx.listener(move |this, h: &bool, _, cx| {
+                this.hover_from_row(&r_hover, *h, cx);
             }))
             // Live (ui-parity parts-row-dblclick, feel/featurelist.json): a double-click is two clicks, no rename (only the
             // menu's Rename renames). Shift takes the range from the last part clicked; without one it does nothing.
@@ -6840,11 +6826,7 @@ impl PartStudioView {
                 if hidden { eye } else { crate::ui::hover_reveal(eye, "cpl-row") }
             })
             .on_hover(cx.listener(move |this, h: &bool, _, cx| {
-                let new = if *h { Some(r_hover.clone()) } else { None };
-                if this.hover != new && (*h || this.hover.as_ref() == Some(&r_hover)) {
-                    this.hover = new;
-                    this.refresh_scene(false, cx);
-                }
+                this.hover_from_row(&r_hover, *h, cx);
             }))
             .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                 let t = this.list_target(&r_click);
