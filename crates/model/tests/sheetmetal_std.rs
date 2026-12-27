@@ -648,6 +648,33 @@ fn an_under_sized_corner_relief_warns() {
     }
 }
 
+/// Live2 round-relief-1227 (8, 10, 12, 15 mm in two takes): a sized round corner relief on G34's corner builds at every size
+/// from 8 to 15 mm, one part of 25 faces and 53 edges. The volumes are what live's own faces enclose (its plates' areas, and
+/// three times the inner cylinders'); its evVolume is 0.09 to 0.16 mm³ less, only on these corners, whose walls are lofted.
+#[test]
+#[ignore = "T2: sheet metal / frames (P3), long std regenerations"]
+fn a_sized_round_corner_relief_builds_at_every_size_as_live() {
+    let mut wrong = Vec::new();
+    for (d, live) in [(8, 8468.3312), (10, 8426.4535), (11, 8401.9844), (12, 8375.1610), (13, 8345.9826), (15, 8280.5552)] {
+        let mut s = g34();
+        let r = s.ok();
+        let v = vertex_at(&r, DVec3::new(2.0, 2.0, 2.0));
+        s.add("sheetMetalCorner", |p| {
+            p.set("corner", ParamValue::Query(vec![v]));
+            p.set("cornerStyle", en("SIZED_ROUND"));
+            p.set("roundReliefDiameter", expr(&format!("{d} mm")));
+        });
+        let r = Regenerator::new().regenerate(&s.ps, &ConfigValues::default(), &s.units, &RegenOptions::default());
+        let last = r.display.features.last().unwrap();
+        let volume = volume_mm3(&r);
+        let counts: Vec<(usize, usize)> = r.display.bodies.iter().filter(|b| b.kind == BodyKind::Solid).map(|b| (b.face_refs.len(), b.edge_refs.len())).collect();
+        if last.status != FeatureStatus::Ok || (volume - live).abs() > 0.01 || counts != [(25, 53)] {
+            wrong.push(format!("{d} mm: {:?} {:?}, {volume:.4} mm³ (live {live}), (faces, edges) {counts:?}", last.status, last.message));
+        }
+    }
+    assert!(wrong.is_empty(), "{wrong:#?}");
+}
+
 /// Live G34 (b): after (a)'s Closed corner, a Joint on the corner rip picked
 /// as the front wall's end edge, Rip, Butt joint - Direction 1: the front
 /// wall runs through to x = −2 (its faces 992 mm²), Direction 2 the left one

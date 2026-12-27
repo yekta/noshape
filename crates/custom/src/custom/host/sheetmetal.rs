@@ -2080,10 +2080,11 @@ fn build_part(def: &Definition, shape: &Shape) -> FResult<Built> {
                 bend = k::boolean(k::BooleanOp::Cut, std::slice::from_ref(&bend), &[cutter], &k::BooleanOptions::default()).map_err(|e| fe(format!("Sheet metal corner relief failed: {e}")))?.shape;
                 continue;
             }
+            // (A section on each of the bend's edges: the cut ends there where the walls' circles do.)
             let steps = 32;
             let mut sections = Vec::new();
-            for i in 0..=steps {
-                let w = rc.ba * (-0.02 + 1.04 * i as f64 / steps as f64);
+            for i in -1..=steps + 1 {
+                let w = rc.ba * f64::from(i) / f64::from(steps);
                 // `w` runs from wall a; the cut is drawn from the plate's side.
                 let (lo, hi) = rc.range(if fa == rc.plate { w } else { rc.ba - w }, front + back);
                 let (t_lo, t_hi) = if at_start { (lo, hi) } else { (b.len - hi, b.len - lo) };
