@@ -121,6 +121,8 @@ pub fn ops() -> Vec<Op> {
                     opt("table", json!({ "type": "integer" }), "A BOM table whose source to replace (instead of `view`)."),
                     req("source", s(), "The new Part Studio or Assembly (tab name or id)."),
                     opt("part", s(), "With `view`: the new part (id or name) of a Part Studio; default the whole Part Studio."),
+                    opt("document", s(), "Other documents: `source` is of this document's file (path), at `version`."),
+                    opt("version", s(), "With `document`: its named version (\"V1\")."),
                 ],
             ),
             mutates: true,
@@ -406,15 +408,21 @@ fn change_configuration(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
 fn replace(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     let od = ctx.doc(a.opt_str("doc")?)?;
     let mut t = target(od, a)?;
-    let new = source_tab(od, a, "source")?;
+    let mut new = if a.get("document").is_some() {
+        super::drawing::other_document_source(a)?
+    } else {
+        ve::NewSource { tab: source_tab(od, a, "source")?, part: None, pinned: None, config: Default::default() }
+    };
     let sheet = t.sheet;
     match (a.opt_u64("view")?, a.opt_u64("table")?) {
         (Some(_), Some(_)) => return Err(OpError::param("table", "give `view` or `table`, not both")),
         (Some(_), None) => {
             let v = view_arg(&t, a, "view")?;
             let (key, old_part) = noshape_model::drawing::views::view_source(&t.d.sheets[sheet], v).ok_or_else(|| OpError::param("view", "the view shows no model"))?;
-            let new_part = part_arg(od, new, a)?;
-            ve::replace_reference(&mut t.d, key.tab, &old_part, new, new_part);
+            if new.pinned.is_none() {
+                new.part = part_arg(od, new.tab, a)?;
+            }
+            ve::replace_reference(&mut t.d, key.tab, &old_part, &new);
         }
         (None, Some(id)) => {
             if a.get("part").is_some() {
@@ -426,7 +434,7 @@ fn replace(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
                 None => return Err(OpError::param("table", "no table with that id on the sheet")),
             };
             let (key, _) = noshape_model::drawing::views::view_source(&t.d.sheets[sheet], view).ok_or_else(|| OpError::param("table", "the table's view shows no model"))?;
-            ve::replace_sheet_source(&mut t.d.sheets[sheet], key.tab, new);
+            ve::replace_sheet_source(&mut t.d.sheets[sheet], key.tab, &new);
         }
         (None, None) => return Err(OpError::param("view", "give `view` (its reference) or `table` (a BOM table)")),
     }
