@@ -1349,7 +1349,7 @@ impl<'a> EvalCtx<'a> {
     fn fuse_named(&mut self, tools: Vec<NamedShape>) -> FResult<Vec<NamedShape>> {
         let shapes: Vec<Shape> = tools.iter().map(|t| t.shape.clone()).collect();
         let res = k::boolean(k::BooleanOp::Fuse, &shapes[..1], &shapes[1..], &k::BooleanOptions::default())?;
-        tell_union_unlike(&self.name, &mut self.warnings, &[]);
+        tell_union_unlike(self.name, &mut self.warnings, &[]);
         let names: Vec<&ShapeNames> = tools.iter().map(|t| &t.names).collect();
         let face_names = self.name_result(&names, &res.history, &res.shape, &BTreeMap::new(), None);
         // Like Parasolid (and boolean_into), faces the union leaves on one
@@ -1466,7 +1466,7 @@ impl<'a> EvalCtx<'a> {
             }
             let t_bool = t0.elapsed();
             if op == k::BooleanOp::Fuse {
-                tell_union_unlike(&self.name, &mut self.warnings, &[&target.name]);
+                tell_union_unlike(self.name, &mut self.warnings, &[&target.name]);
             }
             // Aborted: no naming / unify of a result nobody will see.
             if self.cancelled() {
@@ -1672,7 +1672,7 @@ impl<'a> EvalCtx<'a> {
             Some(c) => c.scope(run),
             None => run(),
         }?;
-        tell_union_unlike(&self.name, &mut self.warnings, &bodies.iter().map(|b| b.name.as_str()).collect::<Vec<_>>());
+        tell_union_unlike(self.name, &mut self.warnings, &bodies.iter().map(|b| b.name.as_str()).collect::<Vec<_>>());
         let mut args: Vec<ShapeNames> = bodies.iter().map(|b| b.shape_names()).collect();
         args.extend(tools.iter().map(|t| t.names.clone()));
         let arg_refs: Vec<&ShapeNames> = args.iter().collect();
