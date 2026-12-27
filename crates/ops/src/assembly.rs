@@ -773,17 +773,16 @@ pub fn onshape_mate_values(a: &noshape_model::assembly::solver::Frame, b: &nosha
     [ax.dot(by).atan2(ax.dot(bx)), d.dot(bx), d.dot(by), d.dot(bz)]
 }
 
-/// Our solver values (`solver::mate_values`: the first connector's offset along the second's axes as the mate lines
-/// them up, `ours` now) that put Onshape's value `ix` at `v`, the other shown values unchanged. The rotation shown is
-/// the solver's own.
-pub fn solver_values_for(a: &noshape_model::assembly::solver::Frame, b: &noshape_model::assembly::solver::Frame, ours: [f64; 4], ix: usize, v: f64) -> [f64; 4] {
+/// Our solver values (`solver::mate_values`, `ours` now, X and Y along the first connector's axes turned by `xy_turn`)
+/// that put Onshape's value `ix` at `v`, the other shown values unchanged. The rotation shown is the solver's own.
+pub fn solver_values_for(a: &noshape_model::assembly::solver::Frame, b: &noshape_model::assembly::solver::Frame, ours: [f64; 4], xy_turn: glam::DQuat, ix: usize, v: f64) -> [f64; 4] {
     if ix == 0 {
         return [v, ours[1], ours[2], ours[3]];
     }
     let mut on = onshape_mate_values(a, b);
     on[ix] = v;
     let d = b.rotation * glam::DVec3::new(on[1], on[2], on[3]);
-    let out = glam::DQuat::from_rotation_z(ours[0]) * (a.rotation.inverse() * d);
+    let out = xy_turn * (a.rotation.inverse() * d);
     [ours[0], out.x, out.y, out.z]
 }
 
@@ -791,7 +790,7 @@ pub fn solver_values_for(a: &noshape_model::assembly::solver::Frame, b: &noshape
 /// let them: then only that one is asked for (a distance together with the other distances).
 pub fn solve_mate_value(r: &AssemblyResult, id: MateId, mate_type: MateType, ix: usize, v: f64) -> Option<Solved> {
     let ms = r.mates.iter().find(|m| m.id == id)?;
-    let target = solver_values_for(&ms.frame_a?, &ms.frame_b?, ms.values, ix, v);
+    let target = solver_values_for(&ms.frame_a?, &ms.frame_b?, ms.values, r.prepared.xy_turn(id, ms.values[0])?, ix, v);
     let start: std::collections::HashMap<InstanceId, Placement> = r.solved.placements.iter().cloned().collect();
     let solve = |all: bool| {
         let held = mate_dofs(mate_type).iter().map(|(k, _)| *k).filter(|k| all || (ix == 0) == (*k == 0));
@@ -884,7 +883,7 @@ mod tests {
                     let mut shown = onshape_mate_values(&a, &b);
                     shown[ix] = v;
                     let there = Frame::new(b.origin + b.rotation * DVec3::new(shown[1], shown[2], shown[3]), a.rotation);
-                    let (want, target) = (mate_values(&[there, b], &m), solver_values_for(&a, &b, ours, ix, v));
+                    let (want, target) = (mate_values(&[there, b], &m), solver_values_for(&a, &b, ours, m.xy_turn(ours[0]), ix, v));
                     for k in 1..4 {
                         assert!((want[k] - target[k]).abs() < 1e-12, "turn {n}, flip {flip_primary}, {ix} typed: {k} is held at {} for {}", target[k], want[k]);
                     }
