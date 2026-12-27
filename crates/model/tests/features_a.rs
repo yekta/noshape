@@ -1002,6 +1002,48 @@ fn enclose_body() {
     assert!(near(total_volume(&res.context), 2.0 * 8e-6, 1e-6));
 }
 
+/// Enclose over two sheets that cross in a small loop which just reaches the bottom plane (the kernel's test
+/// `sheets_crossing_in_a_small_loop_enclose_bodies_that_mesh`): every part is valid, with a closed mesh.
+#[test]
+fn enclose_over_sheets_that_cross_in_a_small_loop() {
+    use noshape_kernel as k;
+    let mm = |x: f64, y: f64, z: f64| DVec3::new(x, y, z) * 1e-3;
+    let sheet = |nu: usize, nv: usize, poles: Vec<DVec3>| {
+        let ends = |n: usize| [vec![0.0; n], vec![1.0; n]].concat();
+        let (u_knots, v_knots, u_degree, v_degree) = (ends(nu), ends(nv), nu as u32 - 1, nv as u32 - 1);
+        k::make_bspline_surface(&k::BSplineSurfaceData { poles, nu, nv, weights: None, u_knots, v_knots, u_degree, v_degree, u_periodic: false, v_periodic: false }, &[], false).unwrap()
+    };
+    // x = s (k² (z + d)(1 - z / 10) - y²) over y -4 to 4 and z -5 to 25, as a Bézier surface's poles.
+    let (s, k, z0, dz) = (0.3, 0.1, -5.0, 30.0);
+    let d = (0.006f64 / k).powi(2);
+    let g = |z: f64| s * k * k * (z + d) * (1.0 - z / 10.0);
+    let slope = |z: f64| s * k * k * (1.0 - (2.0 * z + d) / 10.0);
+    let along = [g(z0), g(z0) + slope(z0) * dz / 3.0, g(z0 + dz) - slope(z0 + dz) * dz / 3.0, g(z0 + dz)];
+    let bulge = [-1.0, 1.0, -1.0].iter().enumerate().flat_map(|(i, a)| (0..4).map(move |j| (i, a, j))).map(|(i, a, j)| mm(a * s * 16.0 + along[j], 4.0 * i as f64 - 4.0, z0 + dz * j as f64 / 3.0)).collect();
+    let wall = [(-6.0, z0), (-6.0, z0 + dz), (6.0, z0), (6.0, z0 + dz)].iter().map(|&(y, z)| mm(0.0, y, z)).collect();
+    let mut shapes = vec![sheet(3, 4, bulge), sheet(2, 2, wall)];
+    for (o, n) in [(DVec3::ZERO, DVec3::Z), (mm(0.0, 0.0, 20.0), DVec3::Z), (mm(0.0, 3.0, 0.0), DVec3::Y), (mm(0.0, -3.0, 0.0), DVec3::Y)] {
+        shapes.push(k::make_plane_face(&k::Plane::from_normal(o, n), -0.1, 0.1, -0.1, 0.1).unwrap());
+    }
+    let mut t = T::new();
+    let mut picks = Vec::new();
+    for s in &shapes {
+        let brep = String::from_utf8(s.to_brep_bytes().unwrap()).unwrap();
+        let x = t.add("importForeign", &[("blobData", ParamValue::Text(brep))]);
+        picks.push(body_ref(&BodyId { feature: x, index: 0 }));
+    }
+    t.add("enclose", &[("entities", q(picks))]);
+    let res = t.ok();
+    let mut volume = 0.0;
+    for part in &res.context.bodies {
+        assert!(part.shape.is_valid());
+        let mesh = k::tessellate_closed(&part.shape, 5e-6, 0.2).unwrap();
+        let corner = |i: u32| DVec3::from(mesh.positions[i as usize].map(f64::from)) * 1e3;
+        volume += mesh.indices.as_chunks::<3>().0.iter().map(|t| corner(t[0]).dot(corner(t[1]).cross(corner(t[2]))) / 6.0).sum::<f64>();
+    }
+    assert!((volume - 109.209).abs() < 0.2, "{volume}");
+}
+
 /// A failed Shell marks the whole part (live feedback-gaps item 5: every edge red, faces tinted; std's shelled body is
 /// the error entity): a 10 mm block hollowed 20 mm fails with the block as its error part.
 #[test]

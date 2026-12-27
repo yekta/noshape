@@ -171,6 +171,8 @@
 #include <GCPnts_AbscissaPoint.hxx>
 #include <TopoDS_Compound.hxx>
 #include <BRepMesh_IncrementalMesh.hxx>
+#include <IMeshData_Status.hxx>
+#include <IMeshTools_Parameters.hxx>
 #include <BRepBuilderAPI_Copy.hxx>
 #include <Geom_SphericalSurface.hxx>
 #include <Geom_ToroidalSurface.hxx>
@@ -16432,25 +16434,88 @@ OpOut op_unify(const OcShape& s)
   return r;
 }
 
+// Whether every face of a body takes a mesh: a loop that leaves its face and comes back within a vertex's tolerance
+// passes BRepCheck and doesn't.
+static bool meshes_whole(const TopoDS_Shape& s)
+{
+  Bnd_Box box;
+  BRepBndLib::Add(s, box, false);
+  if (box.IsVoid())
+    return false;
+  BRepBuilderAPI_Copy   copy(s, false, false);
+  IMeshTools_Parameters p;
+  p.Deflection = 1e-3 * std::sqrt(box.SquareExtent());
+  p.Angle      = 0.3;
+  p.InParallel = bop_parallel();
+  BRepMesh_IncrementalMesh mesh(copy.Shape(), p);
+  return (mesh.GetStatusFlags() & (IMeshData_OpenWire | IMeshData_SelfIntersectingWire | IMeshData_Failure)) == 0;
+}
+
+static int solids_in(const TopoDS_Shape& s)
+{
+  int n = 0;
+  for (TopExp_Explorer e(s, TopAbs_SOLID); e.More(); e.Next())
+    ++n;
+  return n;
+}
+
+// The regions between shapes, built at `scale` times their size. Null, with `why`, where OCCT finds none.
+static TopoDS_Shape volumes_between(const std::vector<TopoDS_Shape>& shapes, double scale, HHist& hist, std::string& why)
+{
+  std::vector<TopoDS_Shape>     in = shapes;
+  std::unique_ptr<ScaledInputs> sc;
+  if (scale != 1.0)
+  {
+    sc = std::make_unique<ScaledInputs>(scale);
+    for (TopoDS_Shape& x : in)
+      x = sc->scale(x);
+  }
+  BOPAlgo_MakerVolume mv;
+  mv.SetArguments(to_list(in));
+  mv.SetIntersect(true);
+  mv.SetRunParallel(bop_parallel());
+  mv.Perform();
+  if (mv.HasErrors())
+    why = "enclose failed: " + algo_errors(mv);
+  else if (solids_in(mv.Shape()) == 0)
+    why = "selections do not enclose a region";
+  if (!why.empty())
+    return {};
+  hist = new BRepTools_History(to_list(in), mv);
+  if (!sc)
+    return mv.Shape();
+  const TopoDS_Shape res   = sc->unscale(mv.Shape(), hist);
+  HHist              whole = sc->hist;
+  whole->Merge(hist);
+  hist = whole;
+  return res;
+}
+
 OpOut op_enclose(const OcShapeList& shapes)
 {
   if (shapes.items.empty())
     fail_invalid("enclose needs shapes");
   check_all(shapes.items, "enclose input");
-  BOPAlgo_MakerVolume mv;
-  mv.SetArguments(to_list(shapes.items));
-  mv.SetIntersect(true);
-  mv.SetRunParallel(bop_parallel());
-  mv.Perform();
-  if (mv.HasErrors())
-    fail_op("enclose failed: " + algo_errors(mv));
-  TopoDS_Shape res = mv.Shape();
-  int          n   = 0;
-  for (TopExp_Explorer e(res, TopAbs_SOLID); e.More(); e.Next())
-    ++n;
-  if (n == 0)
-    fail_op("selections do not enclose a region");
-  HHist hist = new BRepTools_History(to_list(shapes.items), mv);
+  HHist              hist;
+  std::string        why;
+  const TopoDS_Shape res = volumes_between(shapes.items, 1.0, hist, why);
+  if (res.IsNull())
+    fail_op(why);
+  // Two sheets that cross in a small loop over a third shape meet it twice within a hair, and in metres both places
+  // become one vertex: at ten times the size they stay two.
+  if (!BRepCheck_Analyzer(res).IsValid() || !meshes_whole(res))
+  {
+    HHist              larger_hist;
+    const TopoDS_Shape larger = volumes_between(shapes.items, 10.0, larger_hist, why);
+    if (!larger.IsNull() && BRepCheck_Analyzer(larger).IsValid() && meshes_whole(larger))
+    {
+      GProp_GProps before, after;
+      BRepGProp::VolumeProperties(res, before, 1e-4);
+      BRepGProp::VolumeProperties(larger, after, 1e-4);
+      if (std::abs(after.Mass() - before.Mass()) <= 1e-3 * std::abs(before.Mass()))
+        return make_result(shapes.items, larger, larger_hist.get());
+    }
+  }
   return make_result(shapes.items, res, hist.get());
 }
 
