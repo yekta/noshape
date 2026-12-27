@@ -1,4 +1,4 @@
-# design: current state (2026-12-27 13:21 UTC)
+# design: current state (2026-12-27 13:41 UTC)
 
 Rewritten 12-27; the history is in git (this file at `8d0499ae99`). Briefs: `/root/lead-scratch/design/prompt-common.txt`, `prompt-design.txt`; the plan is docs/DESIGN.md.
 I own `crates/theme`, `crates/ui`, `crates/gallery`, the guard, app-core's widgets, the screens' migration. look owns icons, view cube, the 3D view's look, empty pages, `preferences-ui` (I have it for the typed-in values), `ui/src/page.rs`, analysis panels, section, Isolate, title bar.
@@ -12,15 +12,22 @@ I own `crates/theme`, `crates/ui`, `crates/gallery`, the guard, app-core's widge
   **`0b2f5f463d`** (on `948c13cc`, worktree design-typed, not queued; the same in design-next as `d80ed3eab0`): Insert's
   search field showed no text (the kit's `Input::h` keeps the height to itself, so `input_box` makes a column: use
   `os_ui::input_h`), touching dropdowns in Change configuration, "Size" against its dropdown in Insert.
-  - Its ticket on ymini: unit `design-ty7`, log `ty7.log` (clippy, assembly-ui). The lead wants one line, green or red,
-    before 13:55. Green: the lead puts it on the release branch, and I queue it with land.sh at once.
+  - **13:42: the release branch is cut with `0b2f5f463d`; its own new test was red** (clippy and 345 others green). Corrected
+    test (opens as the other Insert tests, draws until the field is there) is uncommitted in worktree design-typed. Unit
+    `design-ty8` on ymini (`ty8.log`): the test with the fix (`WITH-FIX-OK`), clippy (`CLIPPY-OK`), then with the old line, where
+    it must fail (`WITHOUT-FIX-FAILS`). All three: commit on top of `0b2f5f463d`, give the lead the sha before 14:05, then
+    land.sh, and the same test change into design-next (`pn/fixt.py <tree>`). Else the lead cuts without the fix.
   - `pn/chain.py <tree>` lists every kit input passed through a look helper: no other field has the fault.
-  - Values tooltip in the new look: unit `design-pn3`, pictures come into `pn/pn-tip1/` (not looked at yet).
+  - Values tooltip in the new look looked at: right; for the next cut: name 4 px in, rows 11, value lines end 5 px from the edge.
+  - Picture of typed text with the fix (app `ringnx`): `pn/pn-typed1/cut-{light,dark}/pn-insert-typed/08.png`.
+  - Asked the lead: may the "couldn't be computed" row wrap onto a second line (a commit of its own, after the release)?
   - Interference's red and yellow notes: no scene can reach them (needs a part whose shape is lost); needs a scratch build.
     By code: "... and ...: couldn't be computed" is one cut-off line in the dialog, its tooltip only the reason.
   - After the fix is in: one picture of Insert with text typed into it, light and dark, to the lead.
 - **The next cut**: branch `agent/design-typed`, worktree `design-next`, tip `4955cc8f3f` (~111 commits). Clippy on spark is clean over 16 crates; tests not run (`design-ty5` waits on ymini: `ty5.log`). Guard count 207, nearly all in look's and reserved files. All of `review-1227.md`'s 13 points are written except 11 (look's).
-- **Its app** builds on spark after qa's takes: unit `design-cxp` (`cxp.log`, -> `ringnx`); then unit `design-pics` (`pics-out.log`) plays two scene sets into `/root/design-scratch/nx13/` and `nx2/`.
+- **design-next's app is built** (`ringnx`, 13:31, tip `d80ed3eab0`) and `nx13/` is played and fetched (13:39): look through it at
+  200 % for `next-13/`. `nx2/` follows. ty5 (design-next's clippy and tests on ymini) is stopped: start
+  `/root/design-scratch/ty5.sh` as unit design-ty5 after ty8.
 
 ## Next, in this order
 
