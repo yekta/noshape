@@ -1377,8 +1377,8 @@ fn sheets_crossing_in_a_small_loop_enclose_bodies_that_mesh() {
         let corner = |i: u32| DVec3::from(mesh.positions[i as usize].map(f64::from)) * 1e3;
         volume += mesh.indices.as_chunks::<3>().0.iter().map(|t| corner(t[0]).dot(corner(t[1]).cross(corner(t[2]))) / 6.0).sum::<f64>();
     }
-    // (Between the sheets: 109.2 mm³, and the bulge 0.0047 mm³ on both sides of the wall.)
-    assert!((volume - 109.209).abs() < 0.2, "{volume}");
+    // 109.218 mm³ between the sheets; the mesh is within 5 µm of 120 mm² of them.
+    assert!((volume - 109.218).abs() < 0.6, "{volume}");
 }
 
 #[test]
