@@ -2,10 +2,25 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, rust_boolean.cpp, boolean.cpp's unify), the Shell builder (shell.cpp,
 shell_sheets.cpp, shell_smooth.cpp), Thicken, the speed of Booleans, Shell and Split. Rulings: docs/DECISIONS.md.
-History, and the long state up to 12-27 18:18: docs/handoff/archive/bool.md (grep it by ticket name). Updated 12-27 21:10 UTC.
+History, and the long state up to 12-27 18:18: docs/handoff/archive/bool.md (grep it by ticket name). Updated 12-27 21:23 UTC.
 Paths c2/… are in /root/bool-scratch; bool-keep on the Macs is ~/noshape-host/bool-keep; g1225 is vibe2 ~/tmp/bool/g1225.
 
-## RESUME HERE (12-27 21:10 UTC)
+## RESUME HERE (12-27 21:23 UTC)
+0. FIRST WHEN IT COMES: THE GATE OF CORE'S SPEED FIX (0.4.119 waits for it; the round past a sharp edge, 9d29cdd10a, makes dock's
+   feature 403 take 0.95 s instead of 0.04 and 405 4.3 s instead of 0.35). core sends the commit by 23:30; VERDICT BY 03:30 to the
+   lead; anything worse at once. The commit comes before everything else on vibe2.
+   - COMPARE WITH f3a10e43c0 (lead 21:2x), not 7e07346bb6: main's side is there (vibe2 g1225/trim/cli-base = cli-n-coreg; it
+     holds the bounds' trace). So the run also covers 3c75834c46, 7e07346bb6 (neither was gated) and skasm's chamfer and sheet metal
+     changes since. A difference: say which of the three it comes from.
+   - START: `systemd-run --unit=bool-trimfix -E HOME=/root -E PATH=$PATH bash -c "bash /root/bool-scratch/c2/gate/trim/fix.sh <sha> >
+     /root/bool-scratch/c2/gate/trim/fix.out 2>&1"`: build on vibe2 (~25 min), group 1 = Shell picks 1 and 2 mm, group 2 = Fillet
+     picks 1 and 2 mm with the bounds check (~40 min both), then dock (6 rounds, against f3a10e43c0 and 0.4.118) and the public
+     documents' times alone (~30 min). About 1 h 40, an estimate. Never run yet: the scripts are only syntax checked.
+     Results: vibe2 g1225/trim/{shell,fillet}-{1,2}.out (WORSE, DIFFERS), bounds-both.jsonl, dock's lines in fix.out, t0.out, t1.out.
+   - BEFOREHAND: unit bool-trimbase (trim/base.out, "BASE END") records main's picks in two slot tickets, behind pid 711725. fix.sh
+     needs kept-*.json from it. If the fix comes first: stop 711725 (bool-pk6) and let the base's tickets run, then the fix's.
+   - IF 813764 (0055's bool part, unit bool-g55c) still waits when the commit arrives: withdraw it (lead).
+   - core times 403 and 405 on 7e07346bb6 itself (told 21:22; my build of it never started).
 1. CORE'S GATE IS GREEN (told core and the lead 21:06; accepted): f3a10e43c0 against main f087fd214a. core lands it as 7e07346bb6.
    - Picks: 12 WORSE, all Error in v0.4.111 too; the -9 was pickmatrix.py's own 120 s limit. Again on main and branch in turn, by
      processor time (c2/gate/pk4: pkrun.py, out1.txt, out2.txt, reader cmp.py): the same error on both, no real difference in time
@@ -18,7 +33,7 @@ Paths c2/… are in /root/bool-scratch; bool-keep on the Macs is ~/noshape-host/
    - POINTS PART, before the next gate (lead): it judged NOTHING. Cause: its test bool_replay::recorded_results_looked_over isn't in
      the binaries, and points.py doesn't split joined corpus names ("bool-corpus,corpus2"). Wanted: with no changed body it says "no
      body changed, nothing to judge" and how many it compared; if it compared nothing it FAILS.
-   - Then remove worktree bool-coreg and its vibe2 files by exact name (after the 202 picks: they use cli-b-coreg, cli-n-coreg).
+   - Worktree bool-coreg now holds branch bool-doubt (item 5). Its vibe2 files (cli-b-coreg, cli-n-coreg) go after the 202 picks.
 2. SLIT EDGES: QUEUED 7630ca5235 at 20:30, not seen landed yet. picks6 clean. picks7 through: all 16 fail on main and slit alike,
    at most 15 % more CPU and 4 % more memory (told the lead; table c2/slit/pk/big7-final.jsonl, reader cmp7.sh). None over
    20 GB. Once LANDED: save the tables, then delete spark ~/agents/bool-slitp and my picks output folders there (lead), but
@@ -39,7 +54,15 @@ Paths c2/… are in /root/bool-scratch; bool-keep on the Macs is ~/noshape-host/
      4,078.387. The same on main, holds nothing. The TOP removed inwards is 1,547.1023 (1 mm) and 2,807.4767 (2 mm),
      11 faces; 1,185.1608 and 2,220.5731 are the FLAT SIDE. No test or table of mine uses those two.
      Data: live/bool/shell-smooth-rim-1227/lofttop-t*.json, loftout-t*.json.
-5. P1 INTERFERENCE-ERROR-SAYS-NONE. FIRST PAIR, cause found: record de7b0b7f in /root/tmp/bool/gog/rec (private; vibe2 and here only): the
+5. P1 INTERFERENCE-ERROR-SAYS-NONE. FIRST STEP WRITTEN, not tested yet: branch bool-doubt = parked/bool-doubt 1a62ab7d43 (worktree
+   bool-coreg). An empty common with OCCT's acquired-self-intersection warning gets the path "occt_doubtful"; noshape_kernel::
+   common_sure turns it into an error, and only Interference calls that (no other feature changes). GREEN BY 02:00 for the 05:00 cut.
+   - Unit bool-doubt (ymini's slot, queued 21:20): its tests, a release build, then c2/doubt/survey.py over the 231 public documents,
+     240 s a tab; c2/doubt/t.out ("T END"), results ymini bool-keep/doubt/out.jsonl. The test prints the path: if our own Boolean
+     takes the plain boxes ("rust"), the case doesn't show the fault and needs another shape.
+   - Then judge every newly named pair (reason "too inexact") by points: record it (NOSHAPE_RECORD_BOOLEANS) and c2/ovl/ovl. Pairs
+     that are really apart must not be named suddenly (lead). Both goggles pairs must be named (vibe2 or here only). Then land.sh.
+   FIRST PAIR, cause found: record de7b0b7f in /root/tmp/bool/gog/rec (private; vibe2 and here only): the
    88,747 and 70,494 mm3 bodies. OCCT's common is empty and "valid"; right is 1,196.13 mm3, 10 faces (points: about 890 to 970).
    - Two vertices of the first body have a tolerance of 3.8 mm though they lie exactly on their edges' ends. With both bodies copied
      and tolerances tightened (ShapeFix_ShapeTolerance 1e-7, BRepLib::SameParameter, UpdateTolerances) OCCT finds the overlap, valid.
@@ -142,7 +165,7 @@ SHELL-LOFTMIR-1MM-RIM-TWICE, SHELL-JACK-THIN-SPOTS (c2/jt/VERDICT.txt), the neck
 - Mac tests: rb.sh with NOSHAPE_RB_ONLY=1 and NOSHAPE_RB_HOST, always as a systemd unit writing to a file. Swapped OCCT
   library: `touch crates/kernel/build.rs`.
 - Handoff land: in bool-newton `git checkout -B bool-hand2 origin/main`, commit, land.sh as unit bool-land-hoNNN with
-  NOSHAPE_LAND_QUEUE_HOST=vibe2, then back to bool-newton. Next number: ho253. This file stays short: old state goes
+  NOSHAPE_LAND_QUEUE_HOST=vibe2, then back to bool-newton. Next number: ho254. This file stays short: old state goes
   to the archive, not into longer lines.
 
 ## CLEAN UP (exact paths, after searching queued tickets)
