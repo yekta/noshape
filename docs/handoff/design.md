@@ -1,6 +1,18 @@
-# design: current state (2026-12-27 22:55 UTC)
+# design: current state (2026-12-27 23:02 UTC)
 
-## 12-27 22:55 (newest)
+## 12-27 23:02 (newest)
+- Tip `6916ef9118` (agent/design-typed). Not compiled; chk.sh (syntax, guard) green on `a72b3b74f7`, before the last one-line change.
+- New document's missing keyboard line was the TEST, by reading: a box's fill and its line are two quads with the same bounds, `ruler::fields` read the line's colour from the fill (always alpha 0). `TypedField.line` now comes from the line's quad. The test also types "Gear" over the selected "Untitled document" (through `WindowExt::focused_input`), so it proves focus + selection as live. To be proven by red.log.
+- Dimension palette's prefix, suffix and tolerance fields had no `typed_side(4.)` (text began about 9 in): fixed (`6916ef9118`). Prefix is 80 wide, so it may be the 10 px field, but no tool click is known to open the palette: near.log decides. Not it, by the sums: surface finish and weld (`kit_field` = 12), sketch dimension (12), GD&T (69 wide).
+- Chain on spark, each starts the next, nothing to start by hand:
+  1. `design-red` (red.log, RED-DONE): the seven reds again, waits behind qa's part, synced to `6916ef9118`.
+  2. `design-nxapp3` (appafter.sh): near.log (drawing's box test + palette tests; "NEAR tool at 763" names all areas and fields round it; NEAR-DONE), then the pictures' app of merge `221d1a65ef` (my tip + agent/look-last `8bed9fd1c2`, with look's outline fixes) -> `ringnx`, nxapp.log.
+  3. `design-nx3rd` (nx3rd.log, NX3-DONE): after the app and after `design-nx2nd`; one slot ticket, list nq7/nxq3.list: nx24-01 tab-manager (`own3-tab-manager`, pointer off the buttons), workspace units, New document, New folder, workspace properties, CAD import; nx24-11…16 the six groups not yet shot; nx24-21 the other scenes to be shot again. A line not begun after 32 minutes is left ("LEFT" in spark's ~/tmp/design/nxq3.log).
+- `design-nx2nd` (nx23-*) still waits with its ticket; it uses whatever `ringnx` is there when it starts (print of the app's time is the first line of its log).
+- `design-two` on ymini2 stopped by me: its ticket 1798411813.18449 had been set aside and near.log does the same on spark. The ticket file is still in slotq.aside with no process behind it.
+- Next: red.log, near.log, fix what they say, look at nx24-01, then nx24-11…16 cropped at 200 %.
+
+## 12-27 22:55
 - Tip `24c06e752f` (agent/design-typed). chk.sh: syntax ok, guard 2 passed. Its reds' tests wait on spark behind qa's run: unit `design-red`, `/root/design-scratch/red.log`, ends "EXIT reds" / RED-DONE (it was synced with the Classic list's room written in app-core instead of `ui::choice_room`: same drawing, don't rerun for that).
 - one.log (tip `0692efa0f0`) DONE 22:50: theme + ui all green; screens red in five crates, everything else that was filtered in is green (history, preferences, feature-studio, assembly, variable-studio, app-core):
   - `classic_menu_tests::a_list_of_choices_is_drawn_as_the_librarys`: REAL fault in Classic from `b50e90dc24` (the list's room was fixed px instead of the library's rem): fixed with `ui::choice_room`.
@@ -53,93 +65,4 @@
   folder fixes, Mac picture patch). look shoots from it until ~22:55: leave the file, copy it to use it. Not tested or clippy-checked yet. My merge holds the older c475d4d90a.
 - 514539 was at nx21-07 at 22:19; the app build (design-nxapp) waits behind it, then sptest, then nx2nd.
 - ymini2 76302 RUNS since ~22:16 (ty6-mac2.log: read it when it ends); ymini 6311 waits. Dead ticket 21591 was mine: removed; 23525 and 44138 are not mine, left.
-
-## 12-27 21:58
-- Tip `8014ce6b96` (ymini, ymini2 hold it). New: `87940d0b42` Documents page: both groups' tiles as close under their headings; Drawing properties' "?" under
-  the middle of the template's button (one box test each, named in_the_new_look_…); `8014ce6b96` What's new's text on the modal's margin, its button marked for scenes.
-- Lead looked at next-13: drawing-view-menu and document-notes good. To shoot again: explode-steps with look's outline fix, drawing-properties, Help window alone.
-- **Pictures' app** (unit `design-nxapp`, log nxapp.log, ends APP-OK / APP-RED): a throwaway merge `9dfdda4470` of `87940d0b42` and look-last `c475d4d90a`, worktree
-  `/root/design-scratch/mrg/design-next` (never land it; remove it with `git worktree remove` when the pictures are done). Result: spark `~/tmp/design/ringnx`.
-- **Box tests on spark** (unit `design-sptest`, log sptest.log, ends SPTEST-DONE): start by themselves after the app; cargo needs no slot ticket on spark. They test the merge.
-- **Ticket 514539** (set aside in `.slot-aside-first`, comes back by itself) reads its new list: nx21-22 (Export, explode bar, drawing properties, Help, start page, shortcuts,
-  fs-docs, about, agent-setup, notices), nx21-23 (view chooser, version list, merge dialog, Sheets button, Release review, Isolate), nx21-24-c (version list and merge
-  dialog in Classic), then nx21a and on. A second window (Help) is also shot alone as `NN-window.png` (`shim/import`). nxfetch fetches each folder.
-- **Second ticket** (unit `design-nx2nd`, log nx2nd.log, ends NX2-DONE): the first list started with the OLD app, so the changed scenes run again with the new one: folders nx23-1, nx23-2, nx23-3-c. nx21-22 is old except Help, which is given (`next-13/help-*`, the window alone).
-- `own3-whats-new` (own local update feed in nx7-do.sh) is ready on spark, in no list yet: it needs an app with `8014ce6b96`.
-- Both Mac tickets (6311 on ymini, 76302 on ymini2) are set aside in their queues; they come back by themselves.
-- Still without a scene: imported variable's dialog, Reset part number type's question, FeatureScript library's error, drag and drop.
-
-## 12-27 21:20
-- Tip `d250ebde26` (ymini and ymini2 hold it, spark still `7acea0b441`; next `syncn.sh`: spark from 7acea0b441, the Macs from d250ebde26). Nothing
-  compiled or tested since e84af0ca27: read `dbg-start.log` (ymini, unit design-dbg-ymini) and `ty6-mac2.log` (ymini2) first.
-- `324c5746ee`: a branch's name on its cream chip is #333 in Classic dark, as live (dark/dk-9a0): version list with its lock, merge dialog,
-  Workspace protection; token `modal.branch-text`; the new look never had it (contrast of all six lanes now checked in theme's `shortfalls`).
-  Live's Main chip in dark is #d0dbe5 with #333 too, ours #4b5761 with white: readable, left as it is; our cream #fff4d6, live's #fff8e6.
-- `d250ebde26`: shortcuts: line under the tabs whole, title as other dialogs', legend's line short of the edges; std's view-only bar in the
-  toolbar's slot; the open tab is shown again when the tab bar's arrows appear (both looks); About's logo and cross on the text's edges.
-- Expected differences in the Classic comparison: dark pictures with a branch's name, pictures whose tabs overflow.
-- Needs new pictures after the next app: Export, drawing-properties, shortcuts, fs-docs, about, agent-setup, notices, dark version list and merge
-  dialog in Classic and new. Good: `next-13/help-*`.
-
-## 12-27 20:55
-- Tip `7acea0b441` of agent/design-typed (not pushed to the queue). spark, ymini and ymini2 hold it in `design-next/src`. The picture app `ringnx` on spark is still e84af0ca27.
-- New since e84af0ca27: `input_box` (ui/form.rs) raises a side of 1-3 px to 4, so typed text starts where a dropdown's value does (Export stood at 9 px); `os_ui::label_help` (Export's ? level with its name); `pane_tool`, `edge_handle`, `tools_side` (ui/pane.rs): the drawing panel's tabs, the view chooser's filters and the Sheets button are 32 px squares; the Release review's person chip 4 px in. Tests: `what_is_typed_starts_where_a_dropdowns_value_does`, `an_icon_that_is_a_switch_stands_on_a_square` (ui), `every_box_of_export_stands_on_the_scale` (part-studio-ui). Only chk.sh has run: nothing compiled, no tests.
-- Pictures in next-13 (light, dark): drawing-view-menu, document-notes, explode-steps, drawing-properties (its tabs still 30 px wide there). Export: new picture with the next app.
-- ow4 (old app) looked at: cli-tool (its text is right in the new code), revision-template (look's, in the note), publish-fs fine, release-pending (chip fixed). Not shot: own3-env-profile.
-- Waiting: spark ticket 514539 in `.slot-aside-first`; unit design-nxfetch (nxfetch.log); ymini and ymini2 tickets set aside (dbg-start.log, ty6-mac2.log).
-- Next: look at nx21a and on as they arrive; not yet seen from nx16: own2-fs-docs, help, notices, shortcuts, tops of agent-setup and about; then compile and test the new commits.
-
-## 12-27 20:42 (second newest)
-- Tip `e84af0ca27` (5ae24188a3 + the start page test). Copied to spark, ymini and ymini2 before their runs started; all three waiting runs test or build THIS tip.
-- **Start page picture**: the test was at fault by its numbers, not proven by a run yet. It clicked 500 px into the row, but with a panel open the list is
-  1100 - 220 - 340 - 40 = 500 px wide, so the click fell on the panel. It now clicks at 300 px and checks that A is selected. (The older note
-  "start-ui unchanged since b50e, which landed" was wrong: b50e90dc24 is NOT on main; the picture part of the test is this branch's own.)
-  Now that A really is picked, the four panels are measured with content for the first time: new red there is possible.
-- ymini's ticket (`b5sb5a29w`, log `dbg-start.log`) no longer prints DBG lines: it runs ui, theme and start-ui whole, then the first half of the
-  box tests (40 min at most, ends "DBG-DONE"). It is set aside in ymini's queue: leave it.
-- **The new app is built** (20:42, spark `ringnx` = e84af0ca27). **Pictures run on spark ONLY through the slot** (lead 20:47; not beside it).
-  Looked at NOT YET: `nx20a/` (fetched, whole): drw-aligned-section-edit, docs-notes-panel, r-export, drw-drawing-properties-panel, f-explode-bar. Look first, paths to the lead.
-  Ticket pid **514539** on spark (40 min at most): `nxq.sh nxq.list` shoots nx21a (r-cons, q-section), nx21b (own2/own3), nx21c (six new scenes), nx21-01..16 (the 152 scenes);
-  no new folder after 32 min, what's left prints "LEFT": those go into another ticket. Unit `design-nxfetch` (log `nxfetch.log`) fetches each finished folder at once.
-  Send the lead each batch as it ends, don't wait for all.
-- **Classic comparison withdrawn** (2810730; its app was replaced): needs new tickets, cmpn.sh 1 to 6, one at a time, before the branch can land. cnrun.sh is stopped; don't start it as it is.
-- vibe2: my ~/agents/design-typed copy is deleted by the lead (off the cleanup list).
-- Not in the ticket, scene names not found: the Release dialog's required fields, version properties; feature-studio left out.
-- ymini2 (mac2 half) waits, set aside too.
-- **Screens without a scene**: `titles.py` compares the dialogs' titles in the code with every scene (`sceneblob.txt`). New scenes in `own3/` and on spark
-  in sv200: own3-cli-tool, own3-env-profile, own3-revision-template, own3-publish-fs, own3-release-pending, own3-release-reject (reject, then discard).
-  Tried with the OLD app in `ow4/`: cli-tool, revision-template, publish-fs gave pictures (not looked at); env-profile gave none (see its log);
-  release-pending was still running; release-reject never run. Still none: What's new/Updates, imported variable's dialog, Reset part number type's question,
-  FeatureScript library's error, drag and drop, Isolate's sliders.
-
-## 12-27 20:36 (read first; the sections below are older and hold where this one doesn't say otherwise)
-- **Tip `5ae24188a3`** (`agent/design-typed`, worktree design-next). Syntax and guard green, NOT compiled, on no host yet. Three `*.tmp.sh`
-  files there belong to running jobs: don't add, don't delete before the jobs end.
-- **Start page picture (red test, cause not known)**: `every_box_of_the_documents_page_stands_on_the_scale` (start-ui, start_feel_tests.rs:724)
-  failed on ymini at 79a03d61fc in its first theme with "details-picture not drawn" (selector start_window.rs:2317). The Details panel draws it
-  only when `selected_entry()` and `details_of()` (reads the .noshape file the test writes) both give something and at most one row is selected.
-  start-ui is unchanged since b50e90dc24, which landed, so perhaps only on the Mac: not proven. A run with a DBG line (selected path, panel, number
-  selected, paths, the file's read error, three times, light) waits on ymini: `dbg-start.tmp.sh`, output `/root/design-scratch/dbg-start.log`.
-  To check: selected None = the click missed the row (left + 500 px); a read error = the file; else the drawing. The script puts the test file back.
-- **Builds**: design-nxagain (spark, the app), design-ty6-mac2 (ymini2, second half of the box tests) and design-cnrun (Classic comparison,
-  ticket 2810730) are waiting, no result; spark and ymini2 hold `b51f6b9db9`, so `5ae24188a3` needs its own compile and tests. ymini's half at
-  79a03d61fc: app, preferences, history, release, feature-studio, part-studio green, start-ui red. Sync only when a host's run has ended:
-  `syncn.sh b51f6b9db9 <host>`.
-- In 5ae24188a3, both looks: `noshape_ui::tab_leaves` (Tab leaves a field of several lines instead of typing spaces: Create version, version properties,
-  release notes and comments, document details and notes, weld, drawing properties, dimension palette); `noshape_ui::FocusScroll` (Properties scrolls
-  to the field Tab goes to), test `a_form_shows_the_field_tab_goes_to` in ui/src/focus_tests.rs, not run. New look only: Display states' name fields
-  and side room, tolerance fields (feature dialog, sketch), Bézier degree via `kit_field`/`kit_number`; the material Update table starts under its title.
-- **Screens without pictures**: 152 suite scenes in `batch.txt` (A to G) wait for the new app. The 17 own3 scenes are shot with the old app (`ow3/`).
-  Looked at larger: long-names, focus-extrude, -toolbar, -properties, -version, matlib-update, matlib-error, release-override, release-close,
-  empty-assembly, empty-studio. Only small, last step: empty-search, import-error, revision-tools, start-views, watermarks. long-names stopped
-  halfway (its second right click hit the feature of the same name): `own3-long-part` and `own3-long-tab` replace it, on spark in sv200, not shot.
-- Pressed and disabled: only searched. Shared buttons have pressed fills and disabled fading; hover-only divs outside them not read one by one.
-- Seen, not fixed: Tab shows no focus on the Preferences page (look's; look not told). Redo while disabled takes the focus, with a pale ring;
-  live's behaviour not checked.
-- `sheet.py <folder> <scene> <theme> <out> <width>` (n13/): every step of a scene in one sheet.
-
-### Next
-1. dbg-start.log, then the start page test. 2. Sync, compile and test 5ae24188a3 (ui, app-core, assembly, drawing, history, release, part-studio, app).
-3. New app: the missing pictures (list under 20:09 Next, 2), the fixed screens, own3-long-part/-tab, then batches A to G; paths to the lead.
-4. Clippy, ops tests, Classic comparison green, then queue after the 05:00 cut; the final sha to look, with the Preferences finding.
 
