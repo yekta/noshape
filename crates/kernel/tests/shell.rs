@@ -1013,6 +1013,26 @@ fn an_outward_wall_leaves_a_chamfered_holes_mouth_open() {
     assert!((mm3 - 15560.70).abs() < 0.5, "{mm3}");
 }
 
+/// A plate whose far end is a spline, tighter than the wall there: the end's offset crosses itself and is cut where it does
+/// (live, shell-wavy-end-1226: 9 mm, 34138.3808 mm³, 12 faces; by hand the same).
+#[test]
+fn an_end_tighter_than_the_wall_is_hollowed_as_far_as_the_wall_leaves_room() {
+    let mm = |x: f64, y: f64| DVec2::new(x, y) * 1e-3;
+    let poles = vec![mm(0.0, 60.0), mm(3.402986, 62.46458), mm(10.428755, 67.552924), mm(19.489521, 53.703392), mm(26.588929, 57.956499), mm(30.0, 60.0)];
+    let end = Segment2d::BSpline { poles, weights: None, knots: vec![0.0, 0.327960348369133, 0.67710340432501, 1.0], mults: vec![4, 1, 1, 4], degree: 3, periodic: false };
+    let line = |a: DVec2, b: DVec2| Segment2d::Line { a, b };
+    let outline = [line(mm(0.0, 0.0), mm(0.0, 60.0)), end, line(mm(30.0, 60.0), mm(30.0, 0.0)), line(mm(30.0, 0.0), mm(0.0, 0.0))];
+    let plate = extrude(&make_face_2d(&Plane::xy(), &outline, &[]).unwrap(), DVec3::Z * 0.02).unwrap().shape;
+    let part = cut(&plate, &cyl_z(0.006, 0.008, -0.001, 0.002, 0.03)).unwrap().shape;
+    let open = faces_where(&part, |c| c.y.abs() < 1e-7 || (c.x - 0.03).abs() < 1e-7);
+    assert_eq!(open.len(), 2);
+    let r = shell_solid(&part, &open, 0.009, ShellSide::Inside, ShellMethod::Auto).unwrap().shape;
+    assert!(r.is_valid());
+    let mm3 = r.volume().unwrap() * 1e9;
+    assert!((mm3 - 34138.38).abs() < 0.1, "{mm3}");
+    assert_eq!(r.faces().len(), 12);
+}
+
 /// Two blocks on a neck too thin to be hollow, the first opened by its round corner or its flat bottom: both are hollowed,
 /// the second with nothing joining it to the opening (the offset sheets leave it solid, the slabs take it out).
 #[test]
