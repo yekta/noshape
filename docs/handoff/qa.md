@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-27 00:45)
+# QA handoff (agent qa; current state only, updated 2026-12-27 01:46)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,41 +7,54 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (2026-12-27 00:45 UTC)
+## RESUME HERE (2026-12-27 01:46 UTC)
 
-**The verdict on v0.4.118 (GO or HOLD) is due 04:30; if Classic or a document check won't finish by then, tell the lead by 03:30.** Candidate: release/v0.4.118 = cc7216173e = code 1729fc2c75530a2da831a0e9df371419b3c6a183; CI run 52023523832 (all three systems must be green). compat/cut-pin and cut-first hold its sha (good until 05:20), for the timed runs 03:45 and 04:50.
-**It may change:** the corner fix (b43d0d0df8, in its land check again at 00:45). If it lands by 02:30 the lead sends a new sha: write it into cut-pin and cut-first, check only the version graph and the Documents page in the new look, light and dark; everything played so far counts.
-vibe2's app `mainef43fad1` = the candidate's app code but for one refactoring; spark's is `main1729fc2c`; here /root/qa-scratch/r2/app (candidate) and r2/app117.
+**The verdict on v0.4.118 is due 04:30, GO or HOLD for each of two builds; if Classic won't finish by then, tell the lead by 03:30.**
+- Candidate: **fa3c322697** (release/v0.4.118; full sha fa3c322697af8daf40b9d19912c50176f6390582), CI run **52035356107**: 01:44 the Linux release build is done, tests and the other builds run on all three systems. It must be green by 05:00.
+- Fallback: **cc7216173e**, CI 52023523832, green on all three systems. fa3c322697 = the same code and the corner fix (theme values, start.rs, tests).
+- What was measured on 1729fc2c75 counts for both (lead). compat/cut-pin and cut-first still hold 1729fc2c, so that the 03:45 and 04:50 timers don't repeat the document check; decide before changing them.
+- **Nothing found so far holds either build.** Draft: compat/verdict-0.4.118.md. Running notes: scores-1212.txt.
 
-**Orders (lead 23:58 and 00:26)**
-- This machine: only the three misses of new118 on both versions (r2/loc), then nothing more.
-- spark: new118 (80 takes left), ue470, mustA; stop when the load is over 40. A miss there counts only once it is replayed elsewhere. mustB (83 takes) stays unplayed: name it in the verdict with everything else not measured, by name and with the count.
-- vibe2: four apps only once Classic and the macOS comparison are through and while no land check runs; two again then and at 04:30. My ue470 tickets do that by themselves (gate() in compat/uishards-part.sh); ~/keep/qa/max-apps stays 2. Never the same takes on both machines.
-- The reopen check comes before the verdict, right after the macOS comparison.
-- Picks marked slower: three runs of each version in turns; slower = 20 % and 0.1 s; what isn't timed by 04:30 is named.
+**Lead's orders still open (01:42)**
+1. Classic parts 5 and 6.
+2. Messages and prompts in the new look must be 12 round; anything else goes to the lead at once. If no take shows one: Delete on a document or tab.
+3. The takes on spark and vibe2 as far as they get, ue470 first on vibe2.
+4. Then the verdict for both, with counts of what wasn't measured: mustB's 83 takes and what is left of new118, ue470 and mustA. Also in it: the large dialogs (Import) are 16 and go to 12 with look-after in the next release (no fault now; feature dialogs stay 16); the reopen pixel.
 
-**Still running** (results under /root/qa-scratch, alerts in /tmp/lead/qa-alerts)
+**Orders on where to play (lead 00:26)**
+- This machine: one or two apps, never more. spark: new118, ue470, mustA; stop over load 40. A miss there counts only once it is replayed elsewhere.
+- vibe2: four apps only once Classic is through and while no land check runs, two again then and at 04:30 (gate() in compat/uishards-part.sh does it; ~/keep/qa/max-apps stays 2). Never the same takes on both machines.
+- Picks marked slower: three runs of each version in turns; slower = 20 % and 0.1 s. What isn't timed by 04:30 is named.
+
+**Still running** (under /root/qa-scratch, alerts in /tmp/lead/qa-alerts)
 | unit | what, where | result |
 |---|---|---|
-| qa-oldlook-6f548acc | Classic: parts 1 and 2 through, part 3 since 00:24, 4 to 6 (139493 140288 140864) after the reopen check | alerts; suites/oldlook/6f548acc.txt at the end |
-| qa-compat-1729fc2c | document check through; now MACDIFF: Linux half 1755613 next on vibe2, macOS half waits on ymini | compat/1729fc2c.txt, compat/mac/1729fc2c*.txt |
-| qa-reopen-r2 | reopen check, v0.4.117 to the candidate, vibe2 819286, after 1755613 | compat/ef43fad1-reopenapp.txt |
-| qa-fpslow2 | the 178 picks marked slower, four tickets on ymini, biggest first (p1 also plays the 5 not measured picks once), none new after 04:00 | r2/fslow/p1..p4.sum |
-| qa-takes-6f548acc | spark: ue470 part 1 since 00:29 (3469440 = part 2), mustA 3392039 3393190; mustB 3493427 3495403 | suites/main1224/6f548acc-*.txt |
-| qa-sp-new118b | spark: 80 takes, 2271641 2272928 2274613, next in the order | suites/main1224/1729fc2c-new118b.txt |
-| qa-v2-ue470 | vibe2, waiting, NOT in the order yet: once skasm's 552279 is through or Classic has room, add the pids of its parts 1 and 2 (= spark's ue470 part 2; `ps` for v2-ue470), only if spark hasn't played them; never parts 3 and 4 | suites/main1224/1729fc2c-v2-ue470.txt |
-| qa-loc-a (v0.4.117), qa-loc-b (candidate) | the three misses, here | r2/loc/{a,b}.log, old/classic, new/classic |
-| qa-r2bom2 | vibe2, one app: BOM takes in the new look, then the page takes, then the rest of v0.4.117's BOM list (may be dropped) | newlook/nfb.txt, nfp.txt, bom-main7aa7d5f6.txt |
+| qa-oldlook-6f548acc | Classic on vibe2: parts 1 to 4 through (4: 5 pictures, all 1 px in the tab manager, light); part 5 (140288) until about 01:51, part 6 = 140864, next in the order | vibe2 ~/agents/qa-parity/look-6f548acc/host5.log, host6.log |
+| qa-r3rep | here, after qa-r3gr3: six Classic takes that load left unmeasured in part 5, light and dark (rep.list), then new118b's five misses against live (repm.list), v0.4.117 beside fa3c322697 | r3/rep/{old,new}, r3/repm/{old,new}; compare rep with `python3 r3/full.py r3/rep/old/classic r3/rep/new/classic` (clock times and the temp folder's name always differ, boxes.py groups them) |
+| qa-r3gr3 | here: message, prompt and tab delete in the new look, light and dark, on green 6340449c37 (writes .shapes; theme and crates/ui as in fa3c322697) | r3/gr/{light,dark}/<take>/NN.shapes |
+| qa-sp-new118b | spark: 80 takes; part 1 played 26 by 01:42 (21 match live in full, 5 to replay), then 2272928 2274613 | spark takes-1729fc2c-new118b/out |
+| qa-takes-6f548acc | spark: ue470 part 2 = 3469440, mustA 3392039 3393190; mustB 3493427 3495403 | spark takes-6f548acc-ue470/out |
+| qa-v2-ue470 | vibe2, tickets wait, NOT in the order: once Classic is through add the pids of parts 1 and 2 (= spark's ue470 part 2; `ps` for v2-ue470) with one sed, and take 3469440 out of spark's order then. Never parts 3 and 4 | takes-1729fc2c-v2-ue470 |
+| qa-fpslow2 | ymini, one 40-minute ticket at a time: part 1 through (13 picks, 0 slower), part 2 waits in the queue, none starts after 04:00 | r2/fslow/p1..p4.sum |
+| qa-r2bom2 | vibe2, one app: new look's BOM and page takes, then the rest of v0.4.117's BOM list (may be dropped) | newlook/nfb.txt, nfp.txt |
 | qa-picks-, qa-late-, qa-shapes-, qa-patches-6f548acc | Shell picks, shapes, Boundary surfaces on ymini2 | macpicks/changed-6f548acc.txt, compat/6f548acc-shapes-final.txt, -patches.txt |
 
-- Orders: ~/lead/order118.txt on spark and on vibe2, until 04:30. vibe2 at 00:41: 1755613 819286 139493 140288 140864 552279. spark: 2271641 2272928 2274613 3469440 2249619 4133092 builds:20 3392039 3393190 3493427 3495403. Add a pid only when its ticket waits; one `sed -i`; never lead-first.sh there.
-- 02:30: mustB's 3493427 and 3495403 come out of spark's order and their tickets are stopped by exact pid (it stays unplayed in any case).
+- More takes that load left unmeasured in part 5 since rep.list was written: feature-menu-remove-expression, vs-cfg-value-unconfigure, drw-dimension-foreshorten-silhouette-only, drw-asm-view-display-show-al… (cut off in the alert: read every NOT MEASURED line in host5.log and host6.log). Play them here the same way after qa-r3rep: a second list, dark copies made as qa-r3-<take>.json with darkMode in config_files.
+- new118b's five to replay: hm1225-asm-mcdrag t1 t2 (s9), hm1225-drw-raddrag2 t2 (s19), hm1226-strip-face t2 (s114), hm1226-secondend t1 (s25; skasm traced it to how the replay moves the pointer, TICKETS row closed).
+- vibe2's order at 01:42: 140864 552279. spark's: 2272928 2274613 3469440 2249619 4133092 builds:20 3392039 3393190 and mustB's two. Add a pid only when its ticket waits.
+- 02:30: take mustB's 3493427 and 3495403 out of spark's order with one sed and stop those tickets by exact pid.
 - macpicks-watch gives up about 02:30: then by hand `bin/changed.py macpicks/old-0.4.117.jsonl macpicks/new-6f548acc.jsonl macpicks/changed-6f548acc.list` once ymini2's new.log says MACPICKS-DONE, then the bodies as in last113.sh.
-- spark was full of another user's builds (load 50, our account only gets spare processor time): new118's first two tickets gave 4 of 103 takes, 99 not measured. ue470 part 1 had no result after 12 minutes.
+- Untracked tests/ui-parity/qa-r3-*.json are in the worktree /root/projects/noshape-wt/qa: never `git add -A`; delete them by exact name when the plays are done.
+- On waking: `date -u`, `tail -n 5 /tmp/lead/qa-alerts | cut -c1-240`, both order files, keep one `bash /root/qa-scratch/bin/wait5.sh qa-r3rep qa-fpslow2` waiting (one is).
 
-**Open: Classic's prefs-export-rule-edit differs** (part 3, light and dark, pictures 02 04 06 08 10 12, 80,000 to 91,000 px, the same in both replays). Not on the expected list. Likely the same cause as prefs-shortcuts-tabs (the page is longer by the Look choice and is wheeled further), NOT shown yet. Pictures here: r2/cl3/a*.png (v0.4.117), b*.png (6f548acc), light; compare them shifted vertically (a script with numpy over ±400 px was slow: use one column strip first). If only the shift remains it is expected; if not, tell the lead and design at once.
-
-**The three misses of new118** (played on spark under load): hm1226-strip-face2 t1 and t2 (s138, live error, ours ok; live2's takes for PICK-THIN-FACE, next cut) and hm1226-chmerge-c t2 (s146, "Two distances" / "Equal distance"). strip-face2 t1 ran into the 1000 s limit here on both versions, at steps 203 and 208 of 409: 205 pictures of both, 14 single ones differ (also 138), the ones after them are the same, so probably only timing; look at 138 (r2/loc/old|new/classic/hm1226-strip-face2--t1). hm1224-asm-ctrlbox2 t2 matches live.
+**Settled since 00:45** (all told to the lead)
+- **prefs-export-rule-edit:** no change. Both versions at the page's end: the export rules section 0 px in 10 pictures, light and dark; Edit 2, Edit 1 and Remove 1 reach their rule in both. The page is 290 px longer by the Look choice. On the expected list with prefs-shortcuts-tabs.
+- **Corner fix, Classic:** the release builds of fa3c322697 and cc7216173e, 22 takes, 76 pictures, light and dark: only the times shown and the temporary folder's name differ (one Extrude picture is timing).
+- **Corner fix, new look, light and dark:** graph row 8, folder tile 8, document tile 16, toolbar 16. Messages 12 (light), sketch prompts 12 (three in light, one in dark so far); the rest of dark and the tab's delete question come from qa-r3gr3.
+- **Reopen check:** 11 the same; c2-opt-pattern-skip-centred 1 px between the candidate's first and second opening, once, on vibe2. 9 repeats on both versions: 0 px. Cause not found; no hold (lead).
+- **macOS against Linux:** 0 of 190 documents differ, as v0.4.117.
+- **The three misses of new118:** strip-face2 t1 and t2: only timing between the versions; chmerge-c t2: s146 the same in v0.4.117, and from s61 the candidate has live's 9.863 mm where v0.4.117 had 10. Both plays stop at the 1000 s limit.
+- **ue470 part 1 on spark (13 takes, none matches in full):** ten stop at s186, a linear pattern of a cut that takes a whole face down; both versions' CLIs refuse a reduced copy of it: FEATURE-PATTERN-WHOLE-FACE-CUT (P2 core, filed). width-80 s163 fits the parked chamfer half. mfoff-cham t1 s20 as in v0.4.117; mfoff-cham-in1 has no v0.4.117 play.
 
 **Through, nothing worse than v0.4.117**
 - On the candidate itself: private documents, ticket, authored and corpus documents all the same, network drive 7 of 7 (hat15 against 0.4.43 differs exactly as v0.4.117 did); 238 documents with assemblies; tooltips; macOS CLI on both Macs; the BOM table by hand.
@@ -49,14 +62,13 @@ vibe2's app `mainef43fad1` = the candidate's app code but for one refactoring; s
 - Round 1 on 6f548acc (adds nothing but the BOM change to compare): 4288 features of 253 documents, 0 slower, 0 Ok to Error; 42 single fillets; 2473 fillet and Shell picks in 55 documents, 0 differ; triad, sizes, refusals, drawing loop, clippy, planes; Classic parts 1 and 2.
 - Hover and click disagree within half a pixel of an edge (36 of 207 clicks, Shell, Extrude, Move face): the same 36 in v0.4.117 (compat/hover207), known fault, psui's fix is in the next cut, no ticket.
 - Not tried: 28 fillet and Shell picks on ymini (sprockets 13, screws 7: memory guard; linear rail 6, c2-rib-wrap 2: the check's 400 s limit; five of these are the "not measured" ones: linear rail (-50, 3.6302, 4.0805) both ways and (-50, 4.3, 6.3) inwards, c2-rib-wrap (55.8168, 3.222, 15) both ways) and 21 outward Shells over 5 GB (macpicks/nomem.json; 17 of them still to be tried on v0.4.117, one at a time, own ticket on ymini2).
-- Expected in Classic: prefs-shortcuts-tabs (8 pictures), prefs-shortcut-edit-confirm (page longer by the Look choice), doc-tm-sort-type 1 px, vs-insert-version-graph dark 1 px.
+- Expected in Classic: prefs-shortcuts-tabs (8 pictures), prefs-export-rule-edit (12), prefs-shortcut-edit-confirm (page longer by the Look choice), doc-tm-sort-type and the tab manager (type filter, list view) 1 px, vs-insert-version-graph dark 1 px.
 
 **Left to do:** what comes in above; page takes by picture (cut text, a dividing line touching a card, menus leaving the window); CI green; the verdict file with every known difference and its reason. After the release's build: install and update on three systems, 150 Windows starts, about 130 Windows updates.
 
 **Open for the next cut (design):** NEW-LOOK-DARK-DIMENSION-BUTTON, NEW-LOOK-TALL-DIALOG-OVER-TABS, NEW-LOOK-CAMERA-MENU-CUT (P2; replay view-cube-iso picture 2 when it lands), NEW-LOOK-TWO-DEAD-GAPS, LOOK-SWITCH-ROW-HOVER-STAYS (P3).
 
 **The Macs:** at most 2 lanes for Shell picks, each program stops itself at 5 GB; a pick stopped that way is not tried, never an error. /root/qa-scratch/mac2 holds the second Mac's name (`ymini2`). One ticket per Mac, 40 minutes at most.
-On waking: `date -u`, `tail -n 5 /tmp/lead/qa-alerts | cut -c1-240`, both order files, keep one `bash bin/wait5.sh qa-compat-1729fc2c qa-loc-a qa-loc-b qa-fpslow2 qa-reopen-r2` waiting.
 
 **v0.4.117 is out since 17:03 and checked, all three systems fine** (all paths under /root/qa-scratch): the release's own checks and restarts green; fresh install, updates from v0.4.115 and v0.4.116, sketch and extrude in the installed app, saved and reopened: 9 of 9, films in compat/rel-0.4.117-evidence/films; Windows updates to it 139 of 139 (compat/win117-updates.txt); no feature Ok before and in error now, 195 documents; tooltips 432 to 483 ms; Fillet menu's corners parallel (rel117/fillet-0.4.117-light-200-crop.png). On waking: `date -u`, `tail -n +3417 /tmp/lead/qa-alerts | cut -c1-250`, keep one `bash bin/wait5.sh` waiting.
 
