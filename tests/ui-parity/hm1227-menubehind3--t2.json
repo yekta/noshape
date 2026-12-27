@@ -1,0 +1,517 @@
+{
+ "name": "hm1227-menubehind3--t2",
+ "about": "psui 12-27 07:21: a middle drag beside the open camera menu and beside the graphics menu; then a shortcut key with the graphics menu open",
+ "source": "live2 (lead 12-23 14:4x): natural sketch sessions, synthetic",
+ "area": "menu",
+ "start": "block-fillet",
+ "steps": [
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1500,
+     820
+    ]
+   },
+   "ms": 800
+  },
+  {
+   "do": "shot",
+   "name": "start"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c433/js/lit.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Camera and render options"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "cam"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c433/js/lit.js"
+  },
+  {
+   "do": "drag",
+   "from": {
+    "px": [
+     900,
+     250
+    ]
+   },
+   "to": {
+    "px": [
+     960,
+     250
+    ]
+   },
+   "button": "middle",
+   "moves": 8
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "cam-mid"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c433/js/lit.js"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 350,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 350,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "px": [
+     1500,
+     820
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "shift+7"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1300,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "cam-back"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c433/js/lit.js"
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "px": [
+     1300,
+     300
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "gm"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c433/js/lit.js"
+  },
+  {
+   "do": "drag",
+   "from": {
+    "px": [
+     1100,
+     250
+    ]
+   },
+   "to": {
+    "px": [
+     1160,
+     250
+    ]
+   },
+   "button": "middle",
+   "moves": 8
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "gm-mid"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c433/js/lit.js"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 350,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 350,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "px": [
+     1500,
+     820
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "shift+7"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1300,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "gm-back"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c433/js/lit.js"
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "px": [
+     1300,
+     300
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "gk"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c433/js/lit.js"
+  },
+  {
+   "do": "key",
+   "key": "shift+1"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "gk-front"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c433/js/lit.js"
+  },
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "gk-f"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c433/js/lit.js"
+  },
+  {
+   "do": "key",
+   "key": "n"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "gk-n"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c433/js/lit.js"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 350,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 350,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "px": [
+     1500,
+     820
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "shift+7"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1300,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "gk-back"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c433/js/lit.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Camera and render options"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "ck"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c433/js/lit.js"
+  },
+  {
+   "do": "key",
+   "key": "shift+1"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "ck-front"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c433/js/lit.js"
+  },
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "ck-f"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c433/js/lit.js"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 350,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 350,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "px": [
+     1500,
+     820
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "shift+7"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1300,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "end"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c433/js/lit.js"
+  }
+ ]
+}
