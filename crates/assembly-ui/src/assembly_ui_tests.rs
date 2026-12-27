@@ -5592,8 +5592,12 @@ fn another_documents_part_changes_its_configuration(cx: &mut TestAppContext) {
 fn an_other_documents_released_items_leave_out_obsoleted_revisions(cx: &mut TestAppContext) {
     // (The release log as release_create / release_obsolete write it: those ops need the company's managed workflows,
     // a process-wide setting other tests here read off.)
+    let mut released_config = noshape_model::configuration::ConfigValues::default();
     let src = two_parts_document(cx, "ins-other-released-src", |ctx| {
         use noshape_model::release::{ItemKind, Package, PackageKind, ReleaseItem, ReleaseLog};
+        let size = call(ctx, "config_add_input", json!({ "tab": "Part Studio 1", "kind": "list", "name": "Size" }))["input"].as_str().unwrap().to_string();
+        let large = call(ctx, "config_add_option", json!({ "tab": "Part Studio 1", "input": "Size", "name": "Large" }))["option"].as_str().unwrap().to_string();
+        released_config.0.insert(size, large);
         let version = call(ctx, "history_create_version", json!({ "name": "R1" }));
         let od = ctx.doc(None).unwrap();
         let version = od.session.store.list_versions().unwrap().into_iter().find(|v| v.name == "R1").unwrap_or_else(|| panic!("R1: {version}")).id.to_string();
@@ -5602,7 +5606,7 @@ fn an_other_documents_released_items_leave_out_obsoleted_revisions(cx: &mut Test
             noshape_model::TabContent::PartStudio(s) => s.features.last().unwrap().id,
             _ => unreachable!(),
         };
-        let item = |i: u32, pn: &str| ReleaseItem { tab, part: Some(noshape_model::reference::BodyId { feature: extrude, index: i }), name: format!("Part {}", i + 1), kind: ItemKind::Part, part_number: pn.into(), revision: "A".into(), not_revision_managed: false, reverted: false, config: Default::default(), document: None };
+        let item = |i: u32, pn: &str| ReleaseItem { tab, part: Some(noshape_model::reference::BodyId { feature: extrude, index: i }), name: format!("Part {}", i + 1), kind: ItemKind::Part, part_number: pn.into(), revision: "A".into(), not_revision_managed: false, reverted: false, config: released_config.clone(), document: None };
         let package = |id: u64, kind: PackageKind, version: Option<String>, items: Vec<ReleaseItem>| Package { id, kind, name: format!("R{id}"), notes: String::new(), created: 0, version, items, re_releasable: false, approvers: Vec::new(), observers: Vec::new(), state: None, decided_by: None, comments: Vec::new() };
         let mut log = ReleaseLog::default();
         log.packages.push(package(1, PackageKind::Release, Some(version), vec![item(0, "OBS-PN-1"), item(1, "OBS-PN-2")]));
@@ -5646,6 +5650,13 @@ fn an_other_documents_released_items_leave_out_obsoleted_revisions(cx: &mut Test
     let graph = cx.update(|cx| view.read(cx).ui.insert_other_doc.as_ref().map(|d| d.versions.iter().map(|v| v.label.clone()).zip(d.marks.clone()).collect::<Vec<_>>()).unwrap());
     assert_eq!(graph, vec![("R1".to_string(), 1), ("Start".to_string(), 0)], "R1 on a release ▲");
     assert!(shown(cx, "ins-other-v-0".into()));
+    // Its row inserts the configuration it was released in.
+    click(cx, "ins-other-released");
+    click(cx, "ins-other-released Part 1");
+    cx.run_until_parked();
+    let source = cx.update(|cx| view.read(cx).assembly(cx).unwrap().instances.iter().map(|i| i.source.clone()).find(|s| s.external_key().is_some()));
+    let Some(noshape_model::assembly::InstanceSource::External { config, .. }) = source else { panic!("the released part inserted: {source:?}") };
+    assert_eq!(config, released_config);
 }
 
 /// Live2 hm1222-grprow: the new group's row has no line under it, and its name is red until the first instance is picked.
