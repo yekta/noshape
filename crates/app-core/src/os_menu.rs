@@ -1583,6 +1583,40 @@ pub fn is_open(cx: &App) -> bool {
     cx.try_global::<OsMenuHost>().is_some_and(|h| h.0.is_some())
 }
 
+/// What lies behind an open right-click menu, over everything else in the window (live hm1227-menubehind: no row, part
+/// or button lights there or shows its tooltip, the pointer is an arrow). A press there only closes the menu; a right
+/// click, and a Ctrl+click, act on what is under the pointer as soon as the menu is gone.
+pub fn layer_behind(window: &Window, priority: usize) -> AnyElement {
+    let size = window.viewport_size();
+    let layer = div()
+        .w(size.width)
+        .h(size.height)
+        .occlude()
+        .cursor_default()
+        .on_any_mouse_down(|e, window, cx| {
+            cx.stop_propagation();
+            cx.default_global::<PressClosedMenu>().0 = None;
+            let hands_on = e.button == MouseButton::Right || crate::viewport::is_ctrl_click(e);
+            if !hands_on || cx.default_global::<HandedOn>().0 {
+                return;
+            }
+            let press = e.clone();
+            window.defer(cx, move |window, cx| {
+                window.draw(cx).clear(cx);
+                cx.set_global(HandedOn(true));
+                window.dispatch_event(PlatformInput::MouseDown(press), cx);
+                cx.set_global(HandedOn(false));
+            });
+        });
+    deferred(anchored().position(Point::default()).child(layer)).with_priority(priority).into_any_element()
+}
+
+/// A press beside a menu is being handed on: it isn't handed on a second time.
+#[derive(Default)]
+struct HandedOn(bool);
+
+impl Global for HandedOn {}
+
 /// The menu open in `window`, drawn on top of everything. Windows opened
 /// with [`open_window`] draw it themselves.
 fn render_host(window: &Window, cx: &App) -> Vec<AnyElement> {
@@ -1613,6 +1647,9 @@ fn render_host(window: &Window, cx: &App) -> Vec<AnyElement> {
     // the row).
     if let Some(y) = cx.try_global::<MenuFloors>().and_then(|f| f.0.get(&window.window_handle().window_id())) {
         placed = placed.flip_floor(*y);
+    }
+    if menu.read(cx).pointer_only(cx) && !menu.read(cx).camera {
+        out.push(layer_behind(window, POPUP_PRIORITY));
     }
     out.push(deferred(placed.child(menu.clone())).with_priority(POPUP_PRIORITY).into_any_element());
     out

@@ -5848,8 +5848,13 @@ fn a_right_clicked_reference_row_stays_filled_until_escape(cx: &mut TestAppConte
     vcx.simulate_mouse_up(at, MouseButton::Right, Modifiers::default());
     draw(cx, window);
     let pressed = filled(cx);
-    cx.update(|cx| editor.update(cx, |e, cx| e.cancel(cx)));
-    draw(cx, window);
+    // One Escape closes the menu, the next is the drawing's.
+    cx.update(|cx| cx.bind_keys([gpui_kit::KeyBinding::new("escape", noshape_app_core::actions::Cancel, Some("Drawing && !Input"))]));
+    for menu_before in [true, false] {
+        assert_eq!(cx.update(|cx| crate::os_menu::is_open(cx)), menu_before);
+        VisualTestContext::from_window(window, cx).simulate_keystrokes("escape");
+        draw(cx, window);
+    }
     assert_eq!((before, pressed, filled(cx)), (false, true, false), "filled before, after the right press, after Escape");
     press(cx, window, "sheets-hover:dr-sheet-ref-0-0");
     assert_eq!((filled(cx), cx.update(|cx| editor.read(cx).ref_manager.is_some())), (true, false), "after a click: filled, no manager");

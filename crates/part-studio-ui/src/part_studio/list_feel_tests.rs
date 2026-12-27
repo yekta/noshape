@@ -2935,3 +2935,73 @@ fn a_right_clicks_menu_and_the_camera_menu_choose_nothing_by_key(cx: &mut TestAp
     }
     assert_eq!(wrong, Vec::<String>::new());
 }
+
+/// Behind an open right-click menu nothing lights (live hm1227-menubehind: a feature's row, a part's row, a button), a
+/// click there only closes the menu, and a right click on another row opens that row's menu.
+#[gpui_kit::test]
+fn nothing_lights_behind_an_open_right_click_menu(cx: &mut TestAppContext) {
+    let l = studio(cx, "fl-menu-behind", 1.);
+    let open = |cx: &mut TestAppContext| cx.update(|cx| crate::os_menu::is_open(cx) || l.view.read(cx).context_menu.is_some());
+    let (second, part) = cx.update(|cx| {
+        let v = l.view.read(cx);
+        (v.studio(cx).unwrap().features.iter().find(|f| f.name == "Extrude 2").unwrap().id, v.display.bodies[2].id.clone())
+    });
+    let part_row = format!("part-row-{part}");
+    let lit = |cx: &mut TestAppContext| {
+        let mut lit = Vec::new();
+        for (what, row) in [("feature", "feature:Extrude 2"), ("part", part_row.as_str())] {
+            let at = l.at(cx, row);
+            l.event(cx, MouseMoveEvent { position: at, pressed_button: None, modifiers: NONE });
+            draw(cx, l.window);
+            let on = cx.update(|cx| {
+                let v = l.view.read(cx);
+                if what == "part" { v.highlighted_hover(cx).contains(&Reference::Body(part.clone())) } else { v.ui.list_hover == Some(second) }
+            });
+            if on {
+                lit.push(what);
+            }
+        }
+        lit
+    };
+    let mut wrong = Vec::new();
+    for menu in ["row", "graphics"] {
+        let without = lit(cx);
+        assert_eq!(without, ["feature", "part"], "{menu}: what lights without a menu");
+        let show = |cx: &mut TestAppContext| match menu {
+            "row" => l.right_click(cx, "feature:Extrude 1"),
+            _ => {
+                let at = l.canvas(cx);
+                l.press(cx, at, MouseButton::Right, NONE, 1);
+            }
+        };
+        show(cx);
+        assert!(open(cx), "{menu}: its menu");
+        let behind = lit(cx);
+        if !behind.is_empty() || !open(cx) {
+            wrong.push(format!("{menu}: {behind:?} lit behind the menu, open {}", open(cx)));
+        }
+        l.click(cx, "feature:Extrude 2", NONE);
+        let selected = cx.update(|cx| l.view.read(cx).selected_features.len());
+        if open(cx) || selected != 0 {
+            wrong.push(format!("{menu}: after a click beside it open {}, {selected} rows selected", open(cx)));
+        }
+        // The next click is a click again, at the same place too.
+        l.click(cx, "feature:Extrude 2", NONE);
+        let selected = cx.update(|cx| l.view.read(cx).selected_features.contains(&second));
+        if !selected {
+            wrong.push(format!("{menu}: the click after the one that closed it selects nothing"));
+        }
+        l.click(cx, "feature:Extrude 2", NONE);
+        show(cx);
+        let first = l.menu(cx);
+        l.right_click(cx, "feature:Plane 1");
+        let (next, of) = (l.menu(cx), cx.update(|cx| l.view.read(cx).ui.list_menu));
+        let plane = cx.update(|cx| l.view.read(cx).studio(cx).unwrap().features.iter().find(|f| f.name == "Plane 1").unwrap().id);
+        if next.is_empty() || of != Some(plane) {
+            wrong.push(format!("{menu}: a right click on another row: {} rows, then {}, of {of:?}", first.len(), next.len()));
+        }
+        l.keys(cx, "escape");
+        assert!(!open(cx), "{menu}: Escape closes it");
+    }
+    assert_eq!(wrong, Vec::<String>::new());
+}

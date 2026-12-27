@@ -7778,6 +7778,7 @@ impl AssemblyView {
             out.push(el);
         }
         if let Some(m) = self.render_graphics_menu(window, cx) {
+            out.push(crate::os_menu::layer_behind(window, 3));
             out.push(m);
         }
         out

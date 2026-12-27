@@ -1041,11 +1041,11 @@ impl PartStudioView {
         }
     }
 
-    pub(super) fn render_context_menu(&self, cx: &mut Context<Self>) -> Vec<AnyElement> {
+    pub(super) fn render_context_menu(&self, window: &Window, cx: &mut Context<Self>) -> Vec<AnyElement> {
         match &self.context_menu {
             // Live 10-27: the Esc that closes the menu also ends an isolate
             // or make transparent (the menu itself closes on it).
-            Some((pos, menu, _)) => vec![deferred(
+            Some((pos, menu, _)) => vec![crate::os_menu::layer_behind(window, 2), deferred(
                 anchored().position(*pos).switch_anchor_or_snap().edge_room(noshape_ui::window_room()).child(div().capture_action(cx.listener(|this, _: &crate::os_menu::MenuDismiss, window, cx| {
                     if this.ui.isolate.is_some() {
                         this.exit_isolate(window, cx);

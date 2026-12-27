@@ -9392,7 +9392,7 @@ impl PartStudioView {
         if !self.show_mass {
             overlay.extend(self.render_measure_panel(cx));
         }
-        overlay.extend(self.render_context_menu(cx));
+        overlay.extend(self.render_context_menu(window, cx));
         overlay.extend(self.render_flat_select_other(cx));
         // Live (10-27, 11-18 section-1118): the Section view dialog opens at (396, 179), 150 px right of and 100 px below
         // the feature dialogs' spot, not docked there.
