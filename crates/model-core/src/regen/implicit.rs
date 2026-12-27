@@ -49,6 +49,11 @@ pub fn implicit_connector(ev: &EvalCtx, on: &Reference, inference: Inference) ->
                     let along = match inference {
                         Inference::TopAxis => t + half,
                         Inference::BottomAxis => t - half,
+                        // A ring's: the middle of its round, not of its height (live2 hm1227-asm-mc-ring-far).
+                        Inference::MidAxis if matches!(surface, k::Surface::Torus { .. }) => {
+                            let [u0, u1, v0, v1] = face.uv_bounds().ok()?;
+                            (face.point_at_uv((u0 + u1) * 0.5, (v0 + v1) * 0.5).ok()? - origin).dot(axis)
+                        }
                         _ => t,
                     };
                     Some(mk(origin + axis * along, axis))
