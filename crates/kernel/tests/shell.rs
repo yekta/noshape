@@ -2196,8 +2196,8 @@ fn dumped_body_faces_probe() {
     }
 }
 
-/// A step (an L, 40 x 30 x 20 mm, its tread at 10 and its riser at y 15) opened at faces side by side, 2 mm in: the edge
-/// between the tread and an opened side ends at the riser, whose wall's corner lies past that end. Exact volumes.
+/// A step (an L, 40 x 30 x 20 mm, its tread at 10 and its riser at y 15) opened at faces side by side, 2 mm in and out: the
+/// edge between the tread and an opened side ends at the riser, whose wall's corner lies past that end. Exact volumes.
 #[test]
 fn a_step_opened_at_its_tread_and_a_side_shells_directly() {
     let outline = [[0.0, 0.0], [30.0, 0.0], [30.0, 20.0], [15.0, 20.0], [15.0, 10.0], [0.0, 10.0]].map(|[y, z]| DVec3::new(0.0, y, z));
@@ -2214,20 +2214,31 @@ fn a_step_opened_at_its_tread_and_a_side_shells_directly() {
         assert_eq!(f.len(), 1, "{name}");
         f[0].clone()
     };
-    for (open, want) in [
-        (&["tread", "front"][..], 6768.0),
-        (&["tread", "side"], 6752.0),
-        (&["tread", "side", "front"], 6144.0),
-        (&["tread", "side", "other side"], 6160.0),
-        (&["riser", "side"], 7132.0),
-        (&["top", "side"], 7056.0),
-        (&["side", "riser", "top"], 6144.0),
+    use ShellSide::{Inside, Outside};
+    for (side, open, want) in [
+        (Inside, &["tread", "front"][..], 6768.0),
+        (Inside, &["tread", "side"], 6752.0),
+        (Inside, &["tread", "side", "front"], 6144.0),
+        (Inside, &["tread", "side", "other side"], 6160.0),
+        (Inside, &["riser", "side"], 7132.0),
+        (Inside, &["top", "side"], 7056.0),
+        (Inside, &["side", "riser", "top"], 6144.0),
+        (Outside, &["tread"], 9984.0),
+        (Outside, &["tread", "front"], 8928.0),
+        (Outside, &["tread", "side"], 8712.0),
+        (Outside, &["tread", "side", "front"], 7704.0),
+        (Outside, &["tread", "side", "other side"], 7440.0),
+        (Outside, &["riser", "side"], 9132.0),
+        (Outside, &["top", "side"], 8376.0),
+        (Outside, &["top", "riser"], 8928.0),
+        (Outside, &["tread", "riser"], 8928.0),
+        (Outside, &["side", "riser", "top"], 7704.0),
     ] {
         let removed: Vec<Shape> = open.iter().map(|n| face(n)).collect();
-        let r = shell_solid(&step, &removed, 2.0, ShellSide::Inside, ShellMethod::Auto).unwrap().shape;
-        assert_eq!(last_shell_path(), "quadrics", "{open:?}");
-        assert!(r.is_valid(), "{open:?}");
-        assert!((vol(&r) - want).abs() < 1e-6, "{open:?}: {} for {want}", vol(&r));
+        let r = shell_solid(&step, &removed, 2.0, side, ShellMethod::Auto).unwrap().shape;
+        assert_eq!(last_shell_path(), "quadrics", "{side:?} {open:?}");
+        assert!(r.is_valid(), "{side:?} {open:?}");
+        assert!((vol(&r) - want).abs() < 1e-6, "{side:?} {open:?}: {} for {want}", vol(&r));
     }
 }
 
