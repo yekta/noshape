@@ -1297,7 +1297,7 @@ impl Render for OsMenu {
                             .children(rows)
                             .child(end()),
                     )
-                    .when(long, |d| d.child(menu::native_scrollbar(&self.scroll, cx)))
+                    .map(|d| if noshape_ui::floating() { d.vertical_scrollbar(&self.scroll) } else { d.when(long, |d| d.child(menu::native_scrollbar(&self.scroll, cx))) })
                     .on_drag_move(cx.listener(|this, e: &DragMoveEvent<menu::NativeThumbDrag>, window, cx| {
                         menu::native_scrollbar_drag(&this.scroll, e.event.position.y);
                         window.refresh();
