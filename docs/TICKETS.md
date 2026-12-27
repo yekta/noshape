@@ -60,6 +60,27 @@ copy; the small `.fs` cases are synthetic and may be typed into live). "main" = 
   **Live (live2 12-27, two runs):** 2 pieces, hit 1, each transient query finds 1 (1 and 1), rest 1 and 1, all[0]==all[1] false, 1 left after deleting one.
   Both pieces have new transient ids: a transient query taken before the split finds nothing afterwards (body, crossed face, crossed edge), also after
   a Boolean that cuts the body in two. `qCreatedBy(block)` and a picked part (`definition.part`) find both pieces. behaviours.md "what is left of queries".
+- [ ] P0 **FS-SPLIT-DELETES-PIECE (skasm; same land as the split fixes)** (0.4.113 and main 2322460b78; reported by the agent of the user's goggles model,
+  lead ran it 12-27) opSplitPart with a sheet body as the tool and `keepTools` false or unset deletes a new piece and keeps the tool, status OK: box 8000 mm³
+  cut at z = 8 leaves 1 solid of 4800 and the sheet; wanted 2 solids, 8000, no sheet (keepTools true is right). CAUSE: custom/host/ops.rs op_split_part keeps
+  `tool_bodies` as indices and reads their ids after `replace_body` has put the piece in at `bi + 1`: any tool made after the target is off by one. Take the ids
+  before the loop, and look for other operations that hold indices over `replace_body`. Tests: tool before and after the target, two targets, two tools.
+  Cases (synthetic, all of this list; may go anywhere): /root/keep/lead/integra-1227, `python3 run.py <case>`: split_flat_keeptools_*, closed_tube_split.
+- [ ] P1 **FS-SKETCH-ENTITY-WIREOP (skasm)** `sketchEntityQuery(id + "k" + "wireOp", EntityType.EDGE, "line0")` finds nothing (0 for 1), with or without a dot
+  in the name; so fCone always fails ("Cannot resolve entities", its evLine). Likely (not tried): `historical` in custom/host/query.rs looks the sketch up under
+  the id with "wireOp" as its last part, `sketch_names` has it without. Cases sketch_id_*, cone_two_radii (513.1 mm³), cone_pointed (261.8).
+- [ ] P2 **FS-SET-APPEARANCE (skasm; live2 captures first)** setProperty with PropertyType.APPEARANCE does nothing and says nothing (set_property only keeps
+  it as an attribute); the part stays its default colour. Case appearance_from_code. Live: body, face, alpha, and against a colour set in the UI.
+- [ ] P3 **OP-FS-COMMIT-NOTICES (psui)** featurestudio_commit of source with errors answers `{"committed": 1, "feature_types": []}` only: it
+  must return the compile notices as featurestudio_edit does. Case commit.
+- [ ] P2 **FS-EXTRUDE-CURVED-FACE (live2 first, then core)** opExtrude of a curved spline sheet face: EXTRUDE_FAILED here (a flat one works, 4500 mm³). Live unknown.
+  Case extrude_spline_face.
+- [ ] P2 **SOLID-NEGATIVE-VOLUME (bool)** (reported, no small case) splits of the goggles' big shell gave a solid of negative volume with status Ok, and an opLoft came
+  out inside out. No operation may hand back an inside-out solid as Ok: turn it round where it is whole, else an error. Find the splits in the private model
+  (/root/keep/lead/goggles-1227/model; this machine and vibe2 only). The mirrored face plate's PATTERN_BODY_FAILED is in it too.
+- [ ] P2 **GOGGLES-MODEL-SPEED (core)** (reported, busy Mac) the 176-feature model: first query after document_open 3 to 7 minutes, a Feature Studio commit 2.5 to 7, one
+  evDistance of two big spline faces (390 x 256 poles) minutes. Profile it: the five slowest features and evDistance first; a commit may only recompute features
+  whose source changed.
 - [ ] P1 **MESH-BLACK-BIG-FACE (look; a change in crates/brep passes bool's gate)** Large trimmed B-spline faces drawn black or partly
   missing at some tessellation qualities (reported near-black pixels: plt_notongue, 10 faces, medium 335743, very_fine 52739, others 22-66;
   plt_base very_fine, plt_full coarse). Not yet seen by us on main (fine is right there). First: own mesher or BRepMesh (NOSHAPE_MESH_RUST=0).
