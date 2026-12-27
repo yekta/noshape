@@ -2363,6 +2363,43 @@ fn an_outline_covers_the_picked_faces_boundary_beside_it() {
     }
 }
 
+/// A picked or hovered part's outline runs behind the handles, and all round where there are none.
+#[test]
+fn handles_lie_over_a_parts_outline() {
+    let _gpu = GPU.lock().unwrap_or_else(|e| e.into_inner());
+    let Some(mut r) = gpu_or_skip(Renderer::new()) else { return };
+    let mesh = r.upload_mesh(&prism(&[[-0.02, -0.012], [0.02, -0.012], [0.02, 0.012], [-0.02, 0.012]], 0.012));
+    let (from, to) = (glam::Vec3::new(0.0, 0.0, 0.012), glam::Vec3::new(0.03, 0.003, 0.012));
+    let handle = LineSegment { a: from.into(), b: to.into(), color: [255, 255, 255, 255], pick_id: 0, width: 4.0, style: LineSegment::ON_TOP, dash_from: 0.0 };
+    let handle = r.upload_lines(&LineData { segments: vec![handle] });
+    let (w, h) = (240u32, 180u32);
+    let mut cam = Camera { rotation: Camera::look_rotation(-glam::DVec3::Z, glam::DVec3::Y), ..Default::default() };
+    cam.fit_box(glam::DVec3::new(-0.035, -0.03, 0.0), glam::DVec3::new(0.035, 0.03, 0.012), f64::from(w) / f64::from(h));
+    let mut style = Style { background_top: [0.0, 0.0, 0.0, 1.0], background_bottom: [0.0, 0.0, 0.0, 1.0], ..Style::default() };
+    style.look.solid_marks = true;
+    for hovered in [false, true] {
+        let mut frame = |outlined: bool, handles: bool| {
+            let mut scene = Scene::default();
+            scene.instances.push(Instance::new(Drawable::Mesh(mesh.clone())).with_color([0.0, 0.0, 0.0, 1.0]).unlit());
+            if handles {
+                scene.instances.push(Instance::new(Drawable::Lines(handle.clone())).per_primitive_color().unpickable().ignore_clip().layer(20));
+            }
+            scene.set_state(1, if outlined { state::OUTLINE | if hovered { state::HOVER } else { state::BAND } } else { 0 });
+            (scene.hover_outline, scene.body_outline) = (outlined && hovered, outlined && !hovered);
+            r.render(RenderParams { scene: &scene, camera: &cam, width: w, height: h, device_pixel_ratio: 1.0, style: &style, pick: false }).unwrap().bgra
+        };
+        let (line, band, both) = (frame(false, true), frame(true, false), frame(true, true));
+        let pixels = |f: &[u8]| f.as_chunks::<4>().0.iter().map(|p| [p[0], p[1], p[2]]).collect::<Vec<_>>();
+        let (line, band, both) = (pixels(&line), pixels(&band), pixels(&both));
+        let solid: Vec<usize> = (0..line.len()).filter(|&i| line[i] == [255; 3]).collect();
+        assert!(solid.iter().any(|&i| band[i][2] > 150), "hovered {hovered}: the handle crosses the outline");
+        let cut = solid.iter().filter(|&&i| both[i] != [255; 3]).count();
+        assert_eq!(cut, 0, "hovered {hovered}: pixels of the handle under the outline");
+        let gone = (0..line.len()).filter(|&i| line[i] == [0; 3] && both[i] != band[i]).count();
+        assert_eq!(gone, 0, "hovered {hovered}: pixels the outline lacks beside the handle");
+    }
+}
+
 /// An upright prism on a convex base, counterclockwise from above, its pick id 1.
 fn prism(base: &[[f32; 2]], height: f32) -> MeshData {
     let mut m = MeshData { positions: Vec::new(), normals: Vec::new(), pick_ids: Vec::new(), indices: Vec::new() };

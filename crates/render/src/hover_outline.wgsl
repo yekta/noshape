@@ -15,6 +15,8 @@ struct U {
 @group(0) @binding(0) var<uniform> u: U;
 @group(0) @binding(1) var mask: texture_2d<f32>;
 @group(0) @binding(2) var tiles: texture_2d<f32>;
+// What is drawn over the outline (its alpha): handles, a sketch being edited. One empty pixel where there is none.
+@group(0) @binding(3) var front: texture_2d<f32>;
 
 @vertex
 fn vs_hover_outline(@builtin(vertex_index) vi: u32) -> @builtin(position) vec4<f32> {
@@ -73,7 +75,8 @@ fn smooth_band(p: vec2<i32>) -> vec4<f32> {
     let instance = marks.b > 0.0;
     if (marks.g > 0.0 && !instance) { return vec4(0.0); }
     let color = select(select(select(u.color, u.picked, marks.a > 0.0), u.instance, instance), u.face, marks.g > 0.0);
-    return vec4(color.rgb, color.a * shown);
+    let covered = select(textureLoad(front, p, 0).a, 0.0, textureDimensions(front).x == 1u);
+    return vec4(color.rgb, color.a * shown * (1.0 - covered));
 }
 
 @fragment

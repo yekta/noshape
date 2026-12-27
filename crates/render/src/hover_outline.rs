@@ -27,6 +27,9 @@ pub(crate) struct HoverMask {
     pub resolved: wgpu::TextureView,
     /// How much of the mask each 8 x 8 pixels cover, the most and the least (the smooth band's).
     tiles: wgpu::TextureView,
+    /// What the smooth band runs behind, in the color pass's format; one empty pixel where there is none.
+    pub front: wgpu::TextureView,
+    has_front: bool,
 }
 
 /// `TILE` in hover_outline.wgsl.
@@ -56,7 +59,7 @@ impl HoverOutline {
             ty: wgpu::BindingType::Buffer { ty: wgpu::BufferBindingType::Uniform, has_dynamic_offset: false, min_binding_size: None },
             count: None,
         };
-        let layout = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor { label: Some("hover-outline"), entries: &[params, texture(1), texture(2)] });
+        let layout = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor { label: Some("hover-outline"), entries: &[params, texture(1), texture(2), texture(3)] });
         let tiles_layout = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor { label: Some("hover-tiles"), entries: &[params, texture(1)] });
         let pipeline = |label, layout, entry_point, format, blend| {
             let pipeline_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor { label: Some(label), bind_group_layouts: &[Some(layout)], immediate_size: 0 });
@@ -83,9 +86,10 @@ impl HoverOutline {
         Self { layout, pipeline, tiles_layout, tiles_pipeline, uniform }
     }
 
-    /// The mask textures for a `width` × `height` target with `msaa` samples (`prev` when it still fits).
-    pub fn mask(device: &wgpu::Device, prev: Option<HoverMask>, width: u32, height: u32, msaa: u32) -> HoverMask {
-        if let Some(m) = prev.filter(|m| m.size == (width, height, msaa)) {
+    /// The mask textures for a `width` × `height` target with `msaa` samples (`prev` when it still fits). `front`: something is drawn over the
+    /// band, in this format.
+    pub fn mask(device: &wgpu::Device, prev: Option<HoverMask>, width: u32, height: u32, msaa: u32, front: Option<wgpu::TextureFormat>) -> HoverMask {
+        if let Some(m) = prev.filter(|m| m.size == (width, height, msaa) && m.has_front == front.is_some()) {
             return m;
         }
         let tex = |label, (width, height), samples, format, usage| {
@@ -106,7 +110,9 @@ impl HoverOutline {
         let read = wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::TEXTURE_BINDING;
         let resolved = tex("hover-mask", (width, height), 1, MASK_FORMAT, read);
         let tiles = tex("hover-tiles", (width.div_ceil(TILE), height.div_ceil(TILE)), 1, TILES_FORMAT, read);
-        HoverMask { size: (width, height, msaa), msaa: msaa_view, resolved, tiles }
+        let has_front = front.is_some();
+        let front = tex("outline-front", if has_front { (width, height) } else { (1, 1) }, 1, front.unwrap_or(TILES_FORMAT), read);
+        HoverMask { size: (width, height, msaa), msaa: msaa_view, resolved, tiles, front, has_front }
     }
 
     /// The band over `target` (the resolved color), `radius` device px: `colors` sRGB, the band's, an entity-selected
@@ -135,6 +141,6 @@ impl HoverOutline {
         if soft > 0.0 {
             draw("hover-tiles", &mask.tiles, wgpu::LoadOp::Clear(wgpu::Color::BLACK), &self.tiles_pipeline, &self.tiles_layout, &[params.clone(), covered.clone()]);
         }
-        draw("hover-outline", target, wgpu::LoadOp::Load, &self.pipeline, &self.layout, &[params, covered, entry(2, wgpu::BindingResource::TextureView(&mask.tiles))]);
+        draw("hover-outline", target, wgpu::LoadOp::Load, &self.pipeline, &self.layout, &[params, covered, entry(2, wgpu::BindingResource::TextureView(&mask.tiles)), entry(3, wgpu::BindingResource::TextureView(&mask.front))]);
     }
 }

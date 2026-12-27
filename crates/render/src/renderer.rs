@@ -1519,6 +1519,8 @@ struct DrawMode<'a> {
     hover_mask: bool,
     /// The mask of the selected whole parts' faces (their outline band, hover_outline.rs).
     body_mask: bool,
+    /// What the new look's part outlines run behind: lines and points from [`OVER_OUTLINES`] on.
+    front: bool,
     /// The visible-depth sample pass (Onshape's `DepthSamplingPass`): faces
     /// and points with true depth (no pick depth bias), no lines.
     depth_samples: bool,
@@ -1526,6 +1528,14 @@ struct DrawMode<'a> {
     planes_write_depth: bool,
     /// Points leave the depth as it is, so the ambient occlusion shades nothing round them (the new look).
     points_flat: bool,
+}
+
+/// The first layer of the marks a part's outline runs behind: handles, a sketch being edited.
+const OVER_OUTLINES: i32 = 20;
+
+/// The end of a draw list (in layer order) that a part's outline runs behind.
+fn over_outlines<'a>(list: &'a [usize], instances: &[Instance]) -> &'a [usize] {
+    &list[list.partition_point(|&i| instances[i].layer < OVER_OUTLINES)..]
 }
 
 /// Whether two instances draw from the same buffers (so consecutive slots
@@ -1579,7 +1589,7 @@ fn draw_ground(pass: &mut wgpu::RenderPass, ground: Option<&crate::ground_shadow
 }
 
 fn draw_lists(pass: &mut wgpu::RenderPass, lists: &DrawLists, instances: &[Instance], pipelines: &Pipelines, bind_inst: &wgpu::BindGroup, mode: DrawMode) {
-    let DrawMode { pick, mask, caps, outline, hover_mask, body_mask, depth_samples, planes_write_depth, points_flat } = mode;
+    let DrawMode { pick, mask, caps, outline, hover_mask, body_mask, front, depth_samples, planes_write_depth, points_flat } = mode;
     pass.set_bind_group(1, bind_inst, &[]);
     /// Records the color pass's draw calls (`r.draw_calls`) when done.
     struct Calls(std::cell::Cell<u32>, bool);
@@ -1645,6 +1655,15 @@ fn draw_lists(pass: &mut wgpu::RenderPass, lists: &DrawLists, instances: &[Insta
     if mask {
         draw(pass, &lists.opaque, &pipelines.section_mask);
         draw(pass, &lists.mask_only, &pipelines.section_mask);
+        return;
+    }
+    if front {
+        for list in [&lists.lines, &lists.lines_over_points] {
+            draw(pass, over_outlines(list, instances), &pipelines.line);
+        }
+        for list in [&lists.points, &lists.points_over_lines] {
+            draw(pass, over_outlines(list, instances), &pipelines.point_flat);
+        }
         return;
     }
     if hover_mask {
@@ -4023,9 +4042,37 @@ impl Renderer {
             None => globals.hover.map(|c| linear_to_srgb(c) as f32 / 255.0)[..3].try_into().expect("rgb"),
         };
         let hover_rgb = [[hover_rgb[0], hover_rgb[1], hover_rgb[2], 1.0]; 4];
+        let front = smooth && (hover_band || body_band) && [&lists.lines, &lists.lines_over_points, &lists.points, &lists.points_over_lines].iter().any(|l| !over_outlines(l, &req.scene.instances).is_empty());
+        // How much of each pixel they cover, drawn again into the color pass's own samples, which are free by now.
+        let draw_front = |encoder: &mut wgpu::CommandEncoder, covered: &wgpu::TextureView| {
+            let (view, resolve) = tex.color_msaa.as_ref().map_or((covered, None), |v| (v, Some(covered)));
+            let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
+                label: Some("outline-front"),
+                color_attachments: &[Some(wgpu::RenderPassColorAttachment {
+                    view,
+                    depth_slice: None,
+                    resolve_target: resolve,
+                    ops: wgpu::Operations { load: wgpu::LoadOp::Clear(wgpu::Color::TRANSPARENT), store: if resolve.is_some() { wgpu::StoreOp::Discard } else { wgpu::StoreOp::Store } },
+                })],
+                depth_stencil_attachment: Some(wgpu::RenderPassDepthStencilAttachment {
+                    view: &tex.depth,
+                    depth_ops: Some(wgpu::Operations { load: wgpu::LoadOp::Load, store: wgpu::StoreOp::Store }),
+                    stencil_ops: Some(wgpu::Operations { load: wgpu::LoadOp::Clear(0), store: wgpu::StoreOp::Discard }),
+                }),
+                timestamp_writes: None,
+                occlusion_query_set: None,
+                multiview_mask: None,
+            });
+            pass.set_bind_group(0, bind_color, &[]);
+            pass.set_bind_group(3, &*compare_none, &[]);
+            draw_lists(&mut pass, &lists, &req.scene.instances, pipelines, &bind_inst, DrawMode { front: true, ..Default::default() });
+        };
         ts.hover_mask = match hover_outline.as_ref().filter(|_| hover_band) {
             Some(band) => {
-                let mask = crate::hover_outline::HoverOutline::mask(device, ts.hover_mask.take(), width, height, msaa);
+                let mask = crate::hover_outline::HoverOutline::mask(device, ts.hover_mask.take(), width, height, msaa, front.then_some(COLOR_FORMAT));
+                if front {
+                    draw_front(&mut encoder, &mask.front);
+                }
                 {
                     let (view, resolve) = match &mask.msaa {
                         Some(v) => (v, Some(&mask.resolved)),
@@ -4067,7 +4114,10 @@ impl Renderer {
         };
         ts.body_mask = match body_outline.as_ref().filter(|_| body_band) {
             Some(band) => {
-                let mask = crate::hover_outline::HoverOutline::mask(device, ts.body_mask.take(), width, height, msaa);
+                let mask = crate::hover_outline::HoverOutline::mask(device, ts.body_mask.take(), width, height, msaa, front.then_some(COLOR_FORMAT));
+                if front {
+                    draw_front(&mut encoder, &mask.front);
+                }
                 {
                     let (view, resolve) = match &mask.msaa {
                         Some(v) => (v, Some(&mask.resolved)),
