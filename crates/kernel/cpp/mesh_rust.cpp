@@ -9,6 +9,7 @@
 #include <Geom_BSplineCurve.hxx>
 #include <Geom_BSplineSurface.hxx>
 #include <Geom_BezierCurve.hxx>
+#include <Geom_OffsetSurface.hxx>
 #include <Geom_SurfaceOfLinearExtrusion.hxx>
 #include <Geom_SurfaceOfRevolution.hxx>
 #include <Precision.hxx>
@@ -482,6 +483,7 @@ int rust_mesh_faces(const ShapeIMap& faces, const ShapeIMap& edges, const ShapeI
     // A B-spline face's: each use's edge on it (BRepMesh's own fallback has its own).
     std::vector<occ::handle<Geom2d_BSplineCurve>> pcurves;
     occ::handle<Geom_BSplineSurface>              nurbs;
+    double                                        moved = 0; // how far the face lies from it, along its normal
     occ::handle<Geom_BSplineCurve>                revolved; // a surface of revolution's curve
   };
   std::vector<FaceIn> read(face_of.size());
@@ -499,8 +501,11 @@ int rust_mesh_faces(const ShapeIMap& faces, const ShapeIMap& edges, const ShapeI
     const occ::handle<Geom_ConicalSurface>     con = mf ? occ::handle<Geom_ConicalSurface>() : occ::down_cast<Geom_ConicalSurface>(s);
     const occ::handle<Geom_ToroidalSurface>    tor = mf ? occ::handle<Geom_ToroidalSurface>() : occ::down_cast<Geom_ToroidalSurface>(s);
     const occ::handle<Geom_SphericalSurface>   sph = mf ? occ::handle<Geom_SphericalSurface>() : occ::down_cast<Geom_SphericalSurface>(s);
-    const occ::handle<Geom_BSplineSurface>     bss = mf ? occ::handle<Geom_BSplineSurface>() : bspline_of(s, f);
+    const occ::handle<Geom_OffsetSurface>      off = mf ? occ::handle<Geom_OffsetSurface>() : occ::down_cast<Geom_OffsetSurface>(s);
+    const occ::handle<Geom_BSplineSurface>     bss = mf ? occ::handle<Geom_BSplineSurface>() : bspline_of(off.IsNull() ? s : off->BasisSurface(), f);
     r.nurbs                                        = bss;
+    if (!off.IsNull()) // (A mirrored place's scale is negative, and turns the normal.)
+      r.moved = off->Offset() * loc.Transformation().ScaleFactor();
     gp_Ax1                                     rev_axis;
     gp_Ax3                                     rtor_frame;
     double                                     rtor_major = 0, rtor_minor = 0;
@@ -570,7 +575,10 @@ int rust_mesh_faces(const ShapeIMap& faces, const ShapeIMap& edges, const ShapeI
       sv[12] = a.Direct() ? 1.0 : 0.0;
     }
     else if (ok && !bss.IsNull())
-      sv[0] = 5; // a B-spline: flattened below, in turn (sv[1]: where in in.nurbs)
+    {
+      sv[0] = off.IsNull() ? 5 : 7; // a B-spline: flattened below, in turn (sv[1]: where in in.nurbs)
+      sv[2] = r.moved;
+    }
     else if (ok && !r.revolved.IsNull())
     {
       // A surface of revolution: its curve flattened below (sv[1]), the axis' origin and direction.
@@ -610,7 +618,7 @@ int rust_mesh_faces(const ShapeIMap& faces, const ShapeIMap& edges, const ShapeI
         r.surface[0] = 255;
   }
   for (size_t j = 0; j < read.size(); ++j)
-    if (read[j].surface[0] == 5)
+    if (read[j].surface[0] == 5 || read[j].surface[0] == 7)
     {
       TopLoc_Location loc;
       BRep_Tool::Surface(TopoDS::Face(faces(face_of[j])), loc);
@@ -629,7 +637,7 @@ int rust_mesh_faces(const ShapeIMap& faces, const ShapeIMap& edges, const ShapeI
     const uint32_t u0 = (uint32_t)in.uses.size();
     in.uses.insert(in.uses.end(), r.uses.begin(), r.uses.end());
     for (size_t k = 0; k < r.uses.size(); ++k)
-      in.pcurves.push_back((r.surface[0] == 5 || r.surface[0] == 6) && k < r.pcurves.size() && !r.pcurves[k].IsNull() ? push_pcurve(in.nurbs, r.pcurves[k]) : -1.0);
+      in.pcurves.push_back(r.surface[0] >= 5 && r.surface[0] <= 7 && k < r.pcurves.size() && !r.pcurves[k].IsNull() ? push_pcurve(in.nurbs, r.pcurves[k]) : -1.0);
     for (const uint32_t e : r.loop_ends)
       in.loop_uses.push_back(u0 + e);
     in.surfaces.insert(in.surfaces.end(), r.surface.begin(), r.surface.end());

@@ -642,3 +642,34 @@ fn the_mesh_cache_drops_faces_no_shape_keeps() {
         assert!(kept <= 300, "{kept} faces kept of 1200, all of them gone with their boxes");
     }
 }
+
+/// A thickened freeform face, as it is, moved and mirrored: its other wall runs beside it, and noshape's mesher takes
+/// both, on the right side of each other, closed and with their areas at every quality.
+#[test]
+fn a_wall_beside_a_freeform_face_is_meshed_with_it() {
+    let (nx, ny, step) = (13, 9, 0.004);
+    let heights: Vec<f64> = (0..nx * ny).map(|k| 0.004 * ((k / ny) as f64 * 0.55).sin() + 0.003 * ((k % ny) as f64 * 0.7).cos()).collect();
+    let sheet = bspline_surface_from_grid(&Plane::new(DVec3::ZERO, DVec3::Z, DVec3::X), 0.0, step, 0.0, step, &heights, nx, ny, 5, 1e-5).unwrap();
+    let wall = thicken(&sheet, 0.002, 0.0).unwrap().shape;
+    assert!(wall.faces().iter().any(|f| matches!(f.face_surface().unwrap(), Surface::Offset { .. })), "no wall beside the face");
+    let side = Plane::new(DVec3::new(0.01, 0.0, 0.0), DVec3::new(1.0, 1.0, 0.0).normalize(), DVec3::Z);
+    let places = [Transform::Translate(DVec3::new(0.0, 0.05, 0.02)), Transform::Mirror(side)].map(|t| transform(&wall, &t, false).unwrap().shape);
+    for (k, s) in [&wall, &places[0], &places[1]].into_iter().enumerate() {
+        let (faces, volume, whole) = (s.faces().len(), s.volume().unwrap(), surface_properties(s).unwrap().mass);
+        for q in [6.0, 3.0, 1.0] {
+            let m = tessellate(s, 1e-4 * q, TAU / 36.0 * q, true).unwrap();
+            assert_eq!(m.rust_faces, faces, "place {k}, quality {q}");
+            assert_watertight(&m);
+            let at = |i: u32| DVec3::from(m.positions[i as usize].map(f64::from));
+            let (mut has, mut holds) = (0.0, 0.0);
+            for t in m.indices.chunks(3) {
+                let [a, b, c] = [at(t[0]), at(t[1]), at(t[2])];
+                has += (b - a).cross(c - a).length() / 2.0;
+                holds += a.dot(b.cross(c)) / 6.0;
+            }
+            // (The wall is 2 mm thick, a coarse chord 0.6 mm off.)
+            let off = 0.01 * q;
+            assert!((has / whole - 1.0).abs() < 0.5 * off && (holds / volume - 1.0).abs() < off, "place {k}, quality {q}: area {has} of {whole}, volume {holds} of {volume}");
+        }
+    }
+}
