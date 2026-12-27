@@ -32,14 +32,21 @@ docs/DECISIONS.md (read first; it wins over anything here).
 
 ## NOW (12-27 06:26)
 
-**06:26 12-27, newest first (wins over what stands below):**
-- **psui-interf = a9dba30e5b now (was e49c906bf4): live's words are in.** Both dialogs show live's bubble while they're open: red "An error
+**06:48 12-27, newest first (wins over what stands below):**
+- **psui-face3 = 4c82fd3713 (26 commits):** new on top, TOOLTIP-AGAIN-AFTER-CLICK: the app was right, the replay runner came to
+  the tool anew from 40 px above; it stays put now (ui_script.rs, both runners). Tick when hm1225-corner-cha t1/t2 match.
+- **psui-interf = f7d0098a56:** plus a test from live's hm1227-asm-interference-odd-parts (a 0.0001 mm plate through a block is
+  listed; live listed all pairs without a message, so neither bubble was seen on screen). Synced to ymini2 psui-bom2.
+- **hm1227-asm-rigid-edit:** live2's probe: the dialog is called "Edit Part Studio instance" (document's name, studio, Size input,
+  part list); the two full takes follow, no code before them.
+- At 06:45 f1b still waited on ymini2, next after look's run (since 06:41); spark's compile check behind skasm's slot job.
+- **psui-interf (a9dba30e5b): live's words are in.** Both dialogs show live's bubble while they're open: red "An error
   occurred while checking for interferences." when no pair could be computed, else yellow "Some interferences may be missing. Try again
   with a subset of instances."; the failed pairs stay listed in red with the reason; the two ops answer `not_computed` and `message`
   (`noshape_ops::assembly::interference_message(pairs, not_computed)`, `Checked.pairs`). One difference from live, on purpose: with a failed
   pair and none found the list doesn't say "No interferences". Synced at 06:23 to ymini2 agents/psui-bom2/src and to spark
   ~/agents/psui-handoff/src, both before their runs began. Not compiled yet. Main finds the overlaps of the private file: nothing for bool.
-- **psui-face3 = 095cb0dc27 (25 commits):** new on top, TAKE-DRW-HELD-VIEW-READ: a held view reads selected while its frame (17.7 mm high at
+- **psui-face3's 095cb0dc27:** new on top, TAKE-DRW-HELD-VIEW-READ: a held view reads selected while its frame (17.7 mm high at
   least) still meets its old place; f2 runs drawing-ui in full with it (f1b took the state before it, fine: drawing only). psui-insconf and
   psui-interf stand on the old e350311e37: rebase them after the land.
 - f1b still waits on ymini2 (pid 23871 has the slot since 06:14 UTC, 4 tickets of others and mine behind).
