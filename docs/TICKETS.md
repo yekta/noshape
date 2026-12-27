@@ -82,12 +82,16 @@ copy; the small `.fs` cases are synthetic and may be typed into live). "main" = 
 - [x] P1 **FS-SKETCH-ENTITY-WIREOP (skasm)** (landed 12-27 07:25, cd5cb2bf23) `sketchEntityQuery(id + "k" + "wireOp", EntityType.EDGE, "line0")` finds nothing (0 for 1), with or without a dot
   in the name; so fCone always fails ("Cannot resolve entities", its evLine). Likely (not tried): `historical` in custom/host/query.rs looks the sketch up under
   the id with "wireOp" as its last part, `sketch_names` has it without. Cases sketch_id_*, cone_two_radii (513.1 mm³), cone_pointed (261.8).
-- [ ] P2 **FS-SET-APPEARANCE (skasm; live2 captures first)** setProperty with PropertyType.APPEARANCE does nothing and says nothing (set_property only keeps
+- [ ] P2 **FS-SET-APPEARANCE (skasm)** setProperty with PropertyType.APPEARANCE does nothing and says nothing (set_property only keeps
   it as an attribute); the part stays its default colour. Case appearance_from_code. Live: body, face, alpha, and against a colour set in the UI.
+  **Live (live2 12-27, two runs alike):** answered with skasm, behaviours.md "A later feature on a part coloured from code".
 - [ ] P3 **OP-FS-COMMIT-NOTICES (psui)** featurestudio_commit of source with errors answers `{"committed": 1, "feature_types": []}` only: it
   must return the compile notices as featurestudio_edit does. Case commit.
-- [ ] P2 **FS-EXTRUDE-CURVED-FACE (live2 first, then core)** opExtrude of a curved spline sheet face: EXTRUDE_FAILED here (a flat one works, 4500 mm³). Live unknown.
+- [ ] P2 **FS-EXTRUDE-CURVED-FACE (core)** opExtrude of a curved spline sheet face: EXTRUDE_FAILED here (a flat one works, 4500 mm³).
   Case extrude_spline_face.
+  **Live (live2 12-27, two runs alike; fs/integra-1227):** it does extrude it. The case (3 x 3 poles, 5 mm along z): Ok, one solid of 4500 mm³, 6 faces,
+  12 edges: four plane sides of 150 mm², two caps of 932.791 mm² that are copies of the face; the sheet stays. Along (1, 0, 1): 3181.998 mm³, two
+  plane sides (106.066, 98.995) and two swept ones (150.663, 151.977).
 - [ ] P2 **SOLID-NEGATIVE-VOLUME (bool)** (reported, no small case) splits of the goggles' big shell gave a solid of negative volume with status Ok, and an opLoft came
   out inside out. No operation may hand back an inside-out solid as Ok: turn it round where it is whole, else an error. Find the splits in the private model
   (/root/keep/lead/goggles-1227/model; this machine and vibe2 only). The mirrored face plate's PATTERN_BODY_FAILED is in it too.
@@ -146,7 +150,11 @@ copy; the small `.fs` cases are synthetic and may be typed into live). "main" = 
 - [ ] P2 **FILLET-LOOP-ROUND-CORNER (core)** (corrected by the reporter 12-27) goggles-1227/native. Corner / bottom radius: R4/R9: the bottom
   loop "Around the underside" fails (fillet_r9_round_r4.noshape). R5/R5, R6/R6, R6/R9, R9/R9, R12/R9: the bottom builds and "Around the top"
   fails, a variable fillet from 9.5 to 4 mm. R4/R4, R4/R6, R10/R9: all build. The pair to compare, only the corner differs:
-  fillet_top_fails_corner_r9.noshape and fillet_top_works_corner_r10.noshape. Live unknown: a synthetic part for live2, as above.
+  fillet_top_fails_corner_r9.noshape and fillet_top_works_corner_r10.noshape.
+  **Live (live2 12-27, a plain part with its own numbers, two runs alike; core/round-corner-1227):** ALL nine pairs build, bottom and top. Box 80 x 50 x 30 mm,
+  upright corners R, bottom loop r, then the top loop variable (9.5 mm at the four points of the front side, 4 mm at the back's), or constant 9.5.
+  Volumes in mm³ (bottom / variable top / constant top): R4/R9 115391.6831 / 112706.079 / 110731.0659; R9/R9 113882.7064 / 111282.9582 / 109397.415;
+  R10/R9 113423.2571 / 110843.339 / 108978.3635; R12/R9 112349.8454 / 109802.4354 / 107971.4536. 18 faces after the bottom, 26 after the top. The other five are in the folder.
 - [ ] P1 **GOGGLES-BOOLEANS (bool)** b6v1's two unions (Grille pods, b6v1.fs 299-300, "bu" and "bv") say Ok but lose material: thin skins of
   the shell behind the pods' slots, about 0.26 mm thick, are gone where OCCT's cut has no faces left (bool 12-27 01:43; how many slots is
   being counted). b6v2.noshape: subtracting each pod from the same shell fails both times, error unknown.
