@@ -3296,13 +3296,25 @@ impl AssemblyView {
     fn add_exploded_view(&mut self, cx: &mut Context<Self>) {
         let n = self.assembly(cx).map(|a| a.exploded_views.len()).unwrap_or(0);
         let name = format!("Explode {}", n + 1);
-        let view = ExplodedView { name: name.clone(), steps: vec![] };
+        let view = ExplodedView { name: name.clone(), steps: vec![], start: self.result.solved.placements.clone() };
         self.edit(&format!("Insert : {name}"), cx, |a| a.exploded_views.push(view));
         self.select_only(Vec::new());
         self.selected_mate = None;
         self.explode_edit = true;
         self.panel = Some(SidePanel::Explode);
         self.activate_explode(Some(n), cx);
+    }
+
+    /// An inactive view's "Reset starting position": its steps start from where the parts are now; nothing moves until it
+    /// is activated (live hm1226-explode-reset, one undo step).
+    fn reset_explode_start(&mut self, i: usize, cx: &mut Context<Self>) {
+        let Some(name) = self.assembly(cx).and_then(|a| a.exploded_views.get(i).map(|v| v.name.clone())) else { return };
+        let now = self.result.solved.placements.clone();
+        self.edit(&format!("Reset starting position : {name}"), cx, |a| {
+            if let Some(v) = a.exploded_views.get_mut(i) {
+                v.start = now;
+            }
+        });
     }
 
     /// An inactive view's "Duplicate" (live 1720): a copy after it, named

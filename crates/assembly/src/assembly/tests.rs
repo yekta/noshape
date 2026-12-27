@@ -1749,7 +1749,7 @@ fn snap_explode_progress_replace_and_config() {
     assert!((origin_of(&res, 2) - DVec3::new(0.0, 0.0, 0.01)).length() < 1e-9, "already in place");
 
     // Exploded view played halfway through its second step.
-    let view = ExplodedView { name: "Explode 1".into(), steps: vec![ExplodeStep::translate(vec![InstanceId(2)], [0.0, 0.0, 0.04]), ExplodeStep::rotate(vec![InstanceId(2)], [0.0, 0.0, 1.0], std::f64::consts::PI, [0.0, 0.0, 0.0])] };
+    let view = ExplodedView { name: "Explode 1".into(), steps: vec![ExplodeStep::translate(vec![InstanceId(2)], [0.0, 0.0, 0.04]), ExplodeStep::rotate(vec![InstanceId(2)], [0.0, 0.0, 1.0], std::f64::consts::PI, [0.0, 0.0, 0.0])], ..Default::default() };
     let mut r2 = res.clone();
     r2.apply_placements_progress(res.solved.clone(), Some((&view, 1.5)));
     let o = r2.occurrences[1].transform.transform_point3(DVec3::ZERO);
@@ -1817,7 +1817,7 @@ fn explode_lines_and_step_reorder() {
         ..Default::default()
     };
     let res = ev.evaluate(&f.doc, &asm, &SolveOptions::default(), None);
-    let mut view = ExplodedView { name: "Explode 1".into(), steps: vec![ExplodeStep::translate(vec![InstanceId(2)], [0.0, 0.0, 0.05]), ExplodeStep::translate(vec![InstanceId(2)], [0.03, 0.0, 0.0])] };
+    let mut view = ExplodedView { name: "Explode 1".into(), steps: vec![ExplodeStep::translate(vec![InstanceId(2)], [0.0, 0.0, 0.05]), ExplodeStep::translate(vec![InstanceId(2)], [0.03, 0.0, 0.0])], ..Default::default() };
     // One line per step and instance, from the start to the exploded position.
     let lines = eval::explode_trails(&res, &view, f64::INFINITY);
     assert_eq!(lines.len(), 2);
@@ -1838,6 +1838,16 @@ fn explode_lines_and_step_reorder() {
     from_face.steps[0].line_refs = vec![conn(2, face_with(&regen, "CapEnd"), Inference::Centroid)];
     let l = eval::explode_trails(&res, &from_face, f64::INFINITY);
     assert!((l[0].0.z - 0.02).abs() < 1e-9 && (l[0].1.z - 0.07).abs() < 1e-9, "from the top face: {l:?}");
+    // A view with places of its own: the parts and the lines start there, the assembly's placements stay.
+    let mut own = from_face.clone();
+    own.start = vec![(InstanceId(2), Placement { translation: [0.0, 0.1, 0.0], ..Default::default() })];
+    let mut r3 = res.clone();
+    r3.apply_placements_progress(res.solved.clone(), Some((&own, 0.0)));
+    let (from, was) = (r3.instance_bounds(InstanceId(2)).unwrap().0, res.instance_bounds(InstanceId(2)).unwrap().0);
+    assert!((from - was - (DVec3::new(0.0, 0.1, 0.0) - DVec3::from(res.solved.placement(InstanceId(2)).unwrap().translation))).length() < 1e-9, "{from:?} {was:?}");
+    assert_eq!(r3.solved.placements, res.solved.placements);
+    r3.apply_placements_progress(res.solved.clone(), Some((&own, 1.0)));
+    assert!((r3.explode_trails[0].0.y - l[0].0.y - (from - was).y).abs() < 1e-9, "the line starts at the part");
     assert_eq!(view.steps[0].display_name(0), "Explode step 1");
     // Reordering steps.
     assert!(view.move_step(1, 0));

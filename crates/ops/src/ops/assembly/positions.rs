@@ -64,11 +64,11 @@ pub fn ops() -> Vec<Op> {
             group: "assembly",
             verb: "exploded_view",
             summary: "Exploded views: add, rename, duplicate or delete a view or a step, reorder steps",
-            description: "The Exploded views panel: `add` creates \"Explode N\" (renamed to `name` if given); `rename` renames a view (or its `step`); `duplicate` copies a view after it (\"<view> Copy 1\", the row menu's Duplicate); `delete` deletes a view (or its `step`); `move` drags `step` to row `to` in the explode mode's step list (\"Reorder : Explode steps\"); `lines` (with `on`) is the view's Show all explode lines / Hide all explode lines (every step's lines; one edit with that name). Add steps with assembly_explode_step.",
+            description: "The Exploded views panel: `add` creates \"Explode N\" (renamed to `name` if given); `rename` renames a view (or its `step`); `duplicate` copies a view after it (\"<view> Copy 1\", the row menu's Duplicate); `delete` deletes a view (or its `step`); `move` drags `step` to row `to` in the explode mode's step list (\"Reorder : Explode steps\"); `lines` (with `on`) is the view's Show all explode lines / Hide all explode lines (every step's lines; one edit with that name); `reset` is Reset starting position: the view starts from where the parts stood when it was added, after it from where they are now. Add steps with assembly_explode_step.",
             fields: vec![
                 doc_field(),
                 asm_field(),
-                req("action", json!({ "type": "string", "enum": ["add", "rename", "duplicate", "delete", "move", "lines"] }), "What to do."),
+                req("action", json!({ "type": "string", "enum": ["add", "rename", "duplicate", "delete", "move", "lines", "reset"] }), "What to do."),
                 opt("on", json!({ "type": "boolean" }), "lines: show (true) or hide (false) all explode lines."),
                 opt("view", s(), "The view: its name or 1-based row."),
                 opt("step", json!({ "type": "integer", "minimum": 1 }), "A step of the view (1-based)."),
@@ -432,7 +432,7 @@ fn exploded_view(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     match a.str("action")? {
         "add" => {
             let n = sa::next_exploded_view_name(&asm);
-            let view = ExplodedView { name: n.clone(), steps: vec![] };
+            let view = ExplodedView { name: n.clone(), steps: vec![], start: result.solved.placements.clone() };
             commit(od, tab, &format!("Insert : {n}"), &result, |a| a.exploded_views.push(view))?;
             if let Some(name) = name {
                 let i = asm.exploded_views.len();
@@ -486,7 +486,12 @@ fn exploded_view(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
                 }
             })?;
         }
-        _ => return Err(OpError::param("action", "add, rename, duplicate, delete, move or lines")),
+        "reset" => {
+            let v = view_row(&asm, a.opt_str("view")?.ok_or_else(|| OpError::param("view", "required"))?)?;
+            let now = result.solved.placements.clone();
+            commit(od, tab, &format!("Reset starting position : {}", asm.exploded_views[v].name), &result, |a| a.exploded_views[v].start = now)?;
+        }
+        _ => return Err(OpError::param("action", "add, rename, duplicate, delete, move, lines or reset")),
     }
     // The window's active view follows a rename and ends with a delete; a
     // changed step list shows all its steps again.
@@ -591,13 +596,14 @@ fn explode_step(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
 }
 
 /// The top-level instances an exploded view moves with `progress` of its
-/// steps shown: each one's offset from where it is assembled (document
+/// steps shown: each one's offset from where the view starts (document
 /// units) and whether it turned.
 pub(crate) fn exploded_offsets(od: &mut OpenDoc, tab: TabId, ev: &ExplodedView, progress: f64) -> Result<Vec<Value>, OpError> {
     let now = assembly(od, tab)?.clone();
     let mut r = solve(od, tab, &SolveOptions::default())?;
-    let before: std::collections::HashMap<_, _> = r.occurrences.iter().map(|o| (o.top(), o.transform)).collect();
     let solved = r.solved.clone();
+    r.apply_placements_progress(solved.clone(), Some((ev, 0.0)));
+    let before: std::collections::HashMap<_, _> = r.occurrences.iter().map(|o| (o.top(), o.transform)).collect();
     r.apply_placements_progress(solved, Some((ev, progress)));
     let k = len_scale(&od.doc().settings.units);
     let mut moved: Vec<Value> = Vec::new();

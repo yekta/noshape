@@ -3719,6 +3719,46 @@ fn instance(cx: &mut TestAppContext, view: &Entity<AssemblyView>, name: &str) ->
     cx.update(|cx| view.read(cx).assembly(cx).and_then(|a| a.instances.iter().find(|i| i.name == name)).unwrap().id)
 }
 
+/// An exploded view starts from where the parts stood when it was made; Reset starting position makes that their present
+/// places, moving nothing by itself, and one undo takes it back (live hm1226-explode-reset, two takes).
+#[gpui::test]
+fn an_exploded_view_starts_from_where_the_parts_stood(cx: &mut TestAppContext) {
+    let (window, view) = stacked_blocks(cx, "explode-start");
+    let two = instance(cx, &view, "Part 2 <1>");
+    let low = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).result.instance_bounds(two).unwrap().0 * 1e3);
+    let near = |a: glam::DVec3, b: [f64; 3]| (a - glam::DVec3::from(b)).length() < 1e-3;
+    let shown = |cx: &mut TestAppContext, on: Option<usize>| {
+        cx.update(|cx| view.update(cx, |v, cx| v.activate_explode(on, cx)));
+        settle(cx, window, &view);
+        low(cx)
+    };
+    let made = low(cx);
+    cx.update(|cx| view.update(cx, |v, cx| {
+        v.add_exploded_view(cx);
+        v.push_explode_step(noshape_model::assembly::ExplodeStep::translate(vec![two], [0., 0., 0.03]), cx);
+    }));
+    settle(cx, window, &view);
+    assert!(near(shown(cx, None), made.into()), "Done puts it back");
+    cx.update(|cx| view.update(cx, |v, cx| v.edit("Move", cx, |a| a.instances.iter_mut().filter(|i| i.id == two).for_each(|i| i.placement.translation[1] += 0.04))));
+    settle(cx, window, &view);
+    let moved = low(cx);
+    assert!(near(moved, [made.x, made.y + 40., made.z]), "moved: {moved:?}");
+    let up = |p: glam::DVec3| [p.x, p.y, p.z + 30.];
+    let at = shown(cx, Some(0));
+    assert!(near(at, up(made)), "from where it was made: {at:?}");
+    assert!(near(shown(cx, None), moved.into()), "Done: where it was moved to");
+    cx.update(|cx| view.update(cx, |v, cx| v.reset_explode_start(0, cx)));
+    settle(cx, window, &view);
+    assert!(near(low(cx), moved.into()), "the reset moves nothing");
+    let at = shown(cx, Some(0));
+    assert!(near(at, up(moved)), "from its present place: {at:?}");
+    shown(cx, None);
+    cx.update(|cx| view.read(cx).doc.clone().update(cx, |d, cx| d.undo(cx)));
+    settle(cx, window, &view);
+    let at = shown(cx, Some(0));
+    assert!(near(at, up(made)), "one undo takes the reset back: {at:?}");
+}
+
 /// A model point (mm) on screen.
 fn screen(cx: &mut TestAppContext, view: &Entity<AssemblyView>, mm: [f64; 3]) -> DVec2 {
     cx.update(|cx| view.read(cx).viewport.read(cx).project(glam::DVec3::from(mm) * 1e-3).unwrap())

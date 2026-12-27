@@ -143,7 +143,7 @@ pub fn bom(result: &AssemblyResult) -> Vec<BomRow> {
 /// their centers differ most (Z for coaxial stacks), ordered by position,
 /// `factor` times half the assembly size apart.
 pub fn auto_exploded_view(result: &AssemblyResult, name: &str, factor: f64) -> ExplodedView {
-    let Some((lo, hi)) = result.bounds() else { return ExplodedView { name: name.into(), steps: vec![] } };
+    let Some((lo, hi)) = result.bounds() else { return ExplodedView { name: name.into(), ..Default::default() } };
     let size = (hi - lo).length().max(1e-3);
     let mut tops: Vec<(InstanceId, DVec3)> = Vec::new();
     let mut seen: Vec<InstanceId> = Vec::new();
@@ -166,7 +166,7 @@ pub fn auto_exploded_view(result: &AssemblyResult, name: &str, factor: f64) -> E
         }
     }
     if tops.is_empty() {
-        return ExplodedView { name: name.into(), steps: vec![] };
+        return ExplodedView { name: name.into(), ..Default::default() };
     }
     let (mut cmin, mut cmax) = (tops[0].1, tops[0].1);
     for (_, c) in &tops {
@@ -191,7 +191,7 @@ pub fn auto_exploded_view(result: &AssemblyResult, name: &str, factor: f64) -> E
             steps.push(ExplodeStep::translate(vec![tops[i].0], t.into()));
         }
     }
-    ExplodedView { name: name.into(), steps }
+    ExplodedView { name: name.into(), steps, start: result.solved.placements.clone() }
 }
 
 // ------------------------------------------------------------ matched patterns

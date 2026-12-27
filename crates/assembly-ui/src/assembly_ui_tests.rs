@@ -2688,7 +2688,7 @@ fn esc_on_a_new_explode_step_removes_it_and_ends_the_editing(cx: &mut TestAppCon
         view.update(cx, |v, cx| {
             let pin = instance(v, "Part 2 <1>", cx);
             let step: noshape_model::assembly::ExplodeStep = serde_json::from_value(json!({ "instances": [pin], "translation": [0.0, 0.0, 0.0], "rotation_axis": null, "rotation_angle": 0.0 })).unwrap();
-            v.edit("Insert : Explode 1", cx, |a| a.exploded_views.push(noshape_model::assembly::ExplodedView { name: "Explode 1".into(), steps: vec![] }));
+            v.edit("Insert : Explode 1", cx, |a| a.exploded_views.push(noshape_model::assembly::ExplodedView { name: "Explode 1".into(), steps: vec![], ..Default::default() }));
             v.activate_explode_from_menu(0, cx);
             let steps = |v: &AssemblyView, cx: &gpui_kit::App| v.assembly(cx).unwrap().exploded_views[0].steps.len();
             for (enter, left) in [(true, 1), (false, 1)] {
@@ -2717,7 +2717,7 @@ fn activating_an_exploded_view_jumps_to_it_and_to_fit(cx: &mut TestAppContext) {
         view.update(cx, |v, cx| {
             let pin = instance(v, "Part 2 <1>", cx);
             let step: noshape_model::assembly::ExplodeStep = serde_json::from_value(json!({ "instances": [pin], "translation": [0.0, 0.0, 0.5], "rotation_axis": null, "rotation_angle": 0.0 })).unwrap();
-            v.edit("Insert : Explode 1", cx, |a| a.exploded_views.push(noshape_model::assembly::ExplodedView { name: "Explode 1".into(), steps: vec![step] }));
+            v.edit("Insert : Explode 1", cx, |a| a.exploded_views.push(noshape_model::assembly::ExplodedView { name: "Explode 1".into(), steps: vec![step], ..Default::default() }));
             let before = v.result.instance_bounds(pin).unwrap();
             let distance = v.viewport.read(cx).camera.distance;
             v.activate_explode_from_menu(0, cx);
@@ -2777,7 +2777,7 @@ fn an_exploded_views_row_click_only_selects_and_a_hovered_step_lights_its_parts(
     let pin = cx.update(|cx| instance(view.read(cx), "Part 2 <1>", cx));
     cx.update(|cx| view.update(cx, |v, cx| {
         let step: noshape_model::assembly::ExplodeStep = serde_json::from_value(json!({ "instances": [pin], "translation": [0.0, 0.0, 0.5], "rotation_axis": null, "rotation_angle": 0.0 })).unwrap();
-        v.edit("Insert : Explode 1", cx, |a| a.exploded_views.push(noshape_model::assembly::ExplodedView { name: "Explode 1".into(), steps: vec![step] }));
+        v.edit("Insert : Explode 1", cx, |a| a.exploded_views.push(noshape_model::assembly::ExplodedView { name: "Explode 1".into(), steps: vec![step], ..Default::default() }));
         v.panel = Some(super::SidePanel::Explode);
         cx.notify();
     }));
@@ -2807,7 +2807,7 @@ fn an_explode_step_without_its_instance_is_red_with_its_view(cx: &mut TestAppCon
     let (first, second) = cx.update(|cx| (instance(view.read(cx), "Part 1 <1>", cx), instance(view.read(cx), "Part 2 <1>", cx)));
     let step = |id| noshape_model::assembly::ExplodeStep::translate(vec![id], [0.0, 0.0, 0.5]);
     cx.update(|cx| view.update(cx, |v, cx| {
-        v.edit("Insert : Explode 1", cx, |a| a.exploded_views.push(noshape_model::assembly::ExplodedView { name: "Explode 1".into(), steps: vec![step(first), step(second)] }));
+        v.edit("Insert : Explode 1", cx, |a| a.exploded_views.push(noshape_model::assembly::ExplodedView { name: "Explode 1".into(), steps: vec![step(first), step(second)], ..Default::default() }));
         v.panel = Some(super::SidePanel::Explode);
         v.ui.explode_open.insert(0);
         cx.notify();
@@ -5400,7 +5400,7 @@ fn a_short_explode_arrow_drag_makes_a_0_mm_step(cx: &mut TestAppContext) {
     let (window, view) = pattern_assembly(cx, "explode-short");
     cx.update_window(window, |_, w, cx| {
         view.update(cx, |v, cx| {
-            v.edit("Insert : Explode 1", cx, |a| a.exploded_views.push(noshape_model::assembly::ExplodedView { name: "Explode 1".into(), steps: vec![] }));
+            v.edit("Insert : Explode 1", cx, |a| a.exploded_views.push(noshape_model::assembly::ExplodedView { name: "Explode 1".into(), steps: vec![], ..Default::default() }));
             v.activate_explode_from_menu(0, cx);
             assert!(v.explode_edit, "editing Explode 1");
             let pin = instance(v, "Part 2 <1>", cx);
@@ -7032,7 +7032,7 @@ fn an_explode_steps_flip_turns_it_round_and_is_kept(cx: &mut TestAppContext) {
     cx.update_window(window, |_, w, cx| {
         view.update(cx, |v, cx| {
             let pin = instance(v, "Part 2 <1>", cx);
-            v.edit("Insert : Explode 1", cx, |a| a.exploded_views.push(ExplodedView { name: "Explode 1".into(), steps: vec![ExplodeStep::translate(vec![pin], [0.0, 0.0, 0.03])] }));
+            v.edit("Insert : Explode 1", cx, |a| a.exploded_views.push(ExplodedView { name: "Explode 1".into(), steps: vec![ExplodeStep::translate(vec![pin], [0.0, 0.0, 0.03])], ..Default::default() }));
             v.activate_explode_from_menu(0, cx);
             v.open_step_edit(0, false, w, cx);
             let shown = |v: &AssemblyView, cx: &gpui_kit::App| {

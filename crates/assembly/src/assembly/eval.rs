@@ -1031,6 +1031,11 @@ impl AssemblyResult {
     /// played up to `progress` steps (fractional: the last step partially).
     pub fn apply_placements_progress(&mut self, solved: Solved, explode: Option<(&ExplodedView, f64)>) {
         self.solved = solved;
+        // An exploded view starts from its own places; the solved ones stay the assembly's.
+        let own = explode.filter(|(ev, _)| !ev.start.is_empty()).map(|(ev, _)| {
+            let start = ev.starting_from(&self.solved.placements);
+            std::mem::replace(&mut self.solved.placements, start)
+        });
         let place: HashMap<InstanceId, DMat4> = self.solved.placements.iter().map(|(id, p)| (*id, frame_matrix(&placement_to_frame(p)))).collect();
         for o in &mut self.occurrences {
             let top = place.get(&o.top()).copied().unwrap_or(DMat4::IDENTITY);
@@ -1041,6 +1046,10 @@ impl AssemblyResult {
         }
         self.explode_trails.clear();
         if let Some((ev, progress)) = explode {
+            // (Explode lines may start at mate connectors.)
+            if own.is_some() {
+                self.place_connectors();
+            }
             let (steps, trails) = explode_matrices(self, ev, progress);
             for o in &mut self.occurrences {
                 if let Some(m) = steps.get(&o.top()) {
@@ -1049,15 +1058,10 @@ impl AssemblyResult {
             }
             self.explode_trails = trails;
         }
-        let inst: HashMap<InstanceId, Frame> = self.solved.placements.iter().map(|(id, p)| (*id, placement_to_frame(p))).collect();
-        for c in &mut self.connectors {
-            let owner = match c.child.and_then(|ch| self.solved.nested_world(&[c.owner, ch])) {
-                Some(f) => f,
-                None if c.owner == InstanceId::ORIGIN => Frame::default(),
-                None => inst.get(&c.owner).copied().unwrap_or_default(),
-            };
-            c.frame = c.local.map(|l| owner.mul(&l));
+        if let Some(own) = own {
+            self.solved.placements = own;
         }
+        self.place_connectors();
         for m in &mut self.mates {
             if let Some((a, b)) = self.solved.mate_frames.get(&m.id) {
                 m.frame_a = Some(*a);
@@ -1066,6 +1070,18 @@ impl AssemblyResult {
             if let Some(v) = self.solved.mate_values.get(&m.id) {
                 m.values = *v;
             }
+        }
+    }
+
+    fn place_connectors(&mut self) {
+        let inst: HashMap<InstanceId, Frame> = self.solved.placements.iter().map(|(id, p)| (*id, placement_to_frame(p))).collect();
+        for c in &mut self.connectors {
+            let owner = match c.child.and_then(|ch| self.solved.nested_world(&[c.owner, ch])) {
+                Some(f) => f,
+                None if c.owner == InstanceId::ORIGIN => Frame::default(),
+                None => inst.get(&c.owner).copied().unwrap_or_default(),
+            };
+            c.frame = c.local.map(|l| owner.mul(&l));
         }
     }
 

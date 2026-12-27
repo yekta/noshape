@@ -8214,6 +8214,35 @@ fn part_studio_menu_ops() {
     assert_eq!(e.param.as_deref(), Some("to"), "{e:?}");
 }
 
+/// An exploded view keeps the places its parts had when it was made, until Reset starting position.
+#[test]
+fn an_exploded_view_starts_from_where_the_parts_stood() {
+    let mut ctx = Ctx::new();
+    block_with_hole(&mut ctx, "asm-explode-start.noshape");
+    call(&mut ctx, "assembly_insert", json!({ "source": "Part Studio 1" }));
+    let b = call(&mut ctx, "assembly_insert", json!({ "source": "Part Studio 1" }))["instance"].as_str().unwrap().to_string();
+    call(&mut ctx, "assembly_exploded_view", json!({ "action": "add" }));
+    call(&mut ctx, "assembly_explode_step", json!({ "view": "Explode 1", "instances": [b], "direction": [0, 0, 1], "distance": "30 mm" }));
+    let offset = |ctx: &mut Ctx| {
+        let dv = call(ctx, "view_display", json!({ "tab": "Assembly 1", "exploded_view": "Explode 1" }));
+        call(ctx, "view_display", json!({ "tab": "Assembly 1", "exploded_view": null }));
+        assert_eq!(dv["exploded"].as_array().map(Vec::len), Some(1), "{dv}");
+        assert!((num(&dv["exploded"][0]["offset"][2]) - 30.0).abs() < 1e-6, "from where the view starts: {dv}");
+    };
+    let start = |ctx: &mut Ctx| {
+        let doc = ctx.doc(None).unwrap().doc().clone();
+        let a = doc.tabs.iter().find_map(|t| match &t.content { noshape_model::TabContent::Assembly(a) => Some(a), _ => None }).unwrap();
+        a.exploded_views[0].start.iter().map(|(_, p)| p.translation[0] * 1e3).fold(0.0, f64::max)
+    };
+    let made = start(&mut ctx);
+    call(&mut ctx, "assembly_transform", json!({ "instance": b, "translation": ["100 mm", 0, 0] }));
+    offset(&mut ctx);
+    assert!((start(&mut ctx) - made).abs() < 1e-9, "a moved part leaves the view's start");
+    call(&mut ctx, "assembly_exploded_view", json!({ "action": "reset", "view": "Explode 1" }));
+    offset(&mut ctx);
+    assert!((start(&mut ctx) - 100.0).abs() < 1e-6 && made < 99.0, "reset: its present place");
+}
+
 /// render_image of an assembly: what the Assembly view shows, with a section.
 #[test]
 fn render_an_assembly() {

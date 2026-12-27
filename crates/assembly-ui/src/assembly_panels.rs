@@ -3337,9 +3337,7 @@ impl AssemblyView {
                                             v0.update(cx, |this, cx| this.activate_explode_from_menu(i, cx))
                                         }))
                                         .item(crate::os_menu::OsMenuItem::new("Rename").on_click(move |_, window, cx| v1.update(cx, |this, cx| this.start_rename(RenameTarget::Explode(i), n.clone(), window, cx))))
-                                        // Our views start from the assembly as it is
-                                        // whenever they're shown: nothing to reset.
-                                        .item(crate::os_menu::OsMenuItem::new("Reset starting position").on_click(move |_, _, cx| v2.update(cx, |this, cx| this.reapply_display(cx))))
+                                        .item(crate::os_menu::OsMenuItem::new("Reset starting position").on_click(move |_, _, cx| v2.update(cx, |this, cx| this.reset_explode_start(i, cx))))
                                         .separator()
                                         .item(crate::os_menu::OsMenuItem::new("Duplicate").on_click(move |_, _, cx| v3.update(cx, |this, cx| this.duplicate_exploded_view(i, cx))))
                                         .separator()
