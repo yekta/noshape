@@ -3840,6 +3840,16 @@ impl SketchEditor {
         (on_point, lit)
     }
 
+    /// Whether the pointer at `p` is near enough to the middle of line or arc `l` to wake it.
+    fn near_enough_to_wake(&self, sk: &Sketch, l: EntityId, p: DVec2) -> bool {
+        let (Some(m), Some(mid), Some(c)) = (self.screen_metric(), curve_mid(sk, l), sk.curve(l)) else { return true };
+        let along = match c {
+            Curve2::Line { a, b } => b - a,
+            c => c.tangent(c.closest(mid).0),
+        };
+        noshape_sketch::wakes_middle(m.0 * (p - mid), m.0 * along, self.world_per_px * INFERENCE_PX)
+    }
+
     fn wake_curve(&mut self, e: EntityId) {
         self.wake(e);
         self.woken_curves.retain(|x| *x != e);
@@ -4329,7 +4339,18 @@ impl SketchEditor {
             self.origin_woke |= self.inference.as_ref().and_then(|i| i.entity).is_some_and(|e| e == noshape_sketch::ORIGIN || is_origin(&data.sketch, e));
             // A line's midpoint snapped onto wakes too (live align-mid-1118: MIDPOINT, then HORIZONTAL with it later); so
             // does an arc's (live ev1215-sketch-line-tangent-from-outside-arc-* s26).
-            let mid = self.inference.as_ref().filter(|i| i.kind == InferenceKind::Midpoint).and_then(|i| i.entity);
+            // (A click snaps to it in a box of its own: live2 ev1215-probe-wake-stop-vs-walk-a-stop-quarter-* wake nothing where a
+            // click takes the middle, live sk28-trim-drag-through-undo s23 wakes one a little past where it does, a line on its way upright over it.)
+            let mid = match &self.inference {
+                Some(i) if i.kind == InferenceKind::Midpoint => i.entity.filter(|l| self.near_enough_to_wake(&data.sketch, *l, p)),
+                Some(i) if matches!(i.kind, InferenceKind::Endpoint | InferenceKind::Center | InferenceKind::Quadrant) => None,
+                // (Plumb or level with the Origin beside a middle, the Origin has it: live ev1213-sketch-40px-line-woken-*,
+                // hm1217-ibjoin-1, hm1219-hooksnap s162.)
+                Some(i) if i.constraints.iter().any(|c| matches!(c, AutoConstraint::HorizontalWith(e) | AutoConstraint::VerticalWith(e) if *e == noshape_sketch::ORIGIN || is_origin(&data.sketch, *e))) => None,
+                // (An ellipse's second click passes a middle by: live2 hm1224-rare-snap s123.)
+                _ if metric.is_none() || (self.tool == Tool::Ellipse && !self.clicks.is_empty()) => None,
+                _ => data.sketch.entities().map(|e| e.id).find(|l| curve_mid(&data.sketch, *l).is_some() && self.near_enough_to_wake(&data.sketch, *l, p)),
+            };
             if let Some(l) = mid.filter(|l| wakes_mid(&data.sketch, *l)) {
                 self.wake_mid(l);
             }
@@ -20110,6 +20131,26 @@ mod tests {
         let at_mid = d.sketch.entities().filter(|e| e.kind() == EntityKind::Point).any(|e| d.sketch.point(e.id).is_some_and(|q| q.distance(mid) < 1e-6));
         assert!(!at_mid, "no point at the line's midpoint: {kinds:?}");
         assert!(!kinds.iter().any(|k| matches!(k, ConstraintKind::Midpoint { .. })), "{kinds:?}");
+    }
+
+    /// Live2 ev1215-probe-wake-stop-vs-walk-a-stop-quarter-150ms, -300ms (two takes each): a stop 4 px left of and 6.5 px
+    /// below a steep line's middle wakes nothing, though a click there takes the middle (hm1227-midreach60); nor one
+    /// 8.5 px left of a level line's (hm1218-vperp2); 5 px from it does.
+    #[test]
+    fn a_middle_wakes_from_nearer_than_a_click_takes_it() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let wpp = 0.275e-3;
+        for (end, px, wakes) in [(mm(5.0, 8.0), v(-4.0, 6.5), false), (mm(5.0, 8.0), v(-3.0, 4.0), true), (mm(40.0, 0.0), v(-8.5, 0.0), false), (mm(40.0, 0.0), v(-5.0, 0.0), true)] {
+            let (mut ed, mut d) = editor(Tool::Line);
+            ed.world_per_px = wpp;
+            ed.screen_map = Some((DVec2::ZERO, v(wpp, 0.0), v(0.0, -wpp)));
+            let start = mm(40.0, 20.0);
+            let line = d.sketch.add_line(start, start + end);
+            let at = start + end * 0.5 + v(px.x, -px.y) * wpp;
+            ed.pointer_move(&mut d, at, false, false);
+            assert_eq!(ed.inference.as_ref().map(|i| i.kind), Some(InferenceKind::Midpoint), "{px} px: the click's snap");
+            assert_eq!(ed.woken_mids, if wakes { vec![line] } else { vec![] }, "{px} px from the middle");
+        }
     }
 
     /// Live ev1211-trim-held-drag-undo-redo s17 (3.64 px/mm): a line from (15.15, 0), level with the origin, up across

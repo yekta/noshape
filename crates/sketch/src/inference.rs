@@ -285,6 +285,16 @@ const LONE_POINT_SQUARE: f64 = 9.0 / 7.5;
 /// sketch-gaps 1a, sketch-snaps "arc midpoint", "block edge midpoint": 6 px right snaps, 7 doesn't).
 const MIDPOINT_UPRIGHT: f64 = 7.6 / 7.5;
 const MIDPOINT_POINTER_LEFT: f64 = 8.75 / 7.5;
+
+/// Whether the pointer at `v` on screen from the middle of a curve running along `along` wakes that middle, the snap radius
+/// `r`: a box along the curve, narrower than the one a click snaps in (live2 ev1215-probe-wake-stop-vs-walk-a-stop-quarter-*:
+/// a stop 4 px left and 6.5 px below a steep line's middle, 7.6 px along it, wakes nothing; ev1213-...-then-end-above-it
+/// s24: nor does a walk 8.3 px across; sk28-trim-drag-through-undo s23: 5.9 px across does).
+pub fn wakes_middle(v: DVec2, along: DVec2, r: f64) -> bool {
+    const ACROSS: f64 = 7.75 / 7.5;
+    let t = along.normalize_or_zero();
+    v.dot(t).abs() < r && v.perp_dot(t).abs() < r * ACROSS && left_within(-v, r - POINTER_RIGHT_SHORT_PX * r / SNAP_RADIUS_PX)
+}
 /// On screen the Origin takes a point within 5 px, not 6 (live te152-origin: a Line start 5 px right of it lands on it,
 /// 6 px off takes Vertical or Horizontal with it), in the default view and normal to the sketch alike. At 5.5 px it still
 /// does (live2 sk1216-inf-mid-origin s85, 5 takes).
