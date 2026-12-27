@@ -4830,6 +4830,12 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
             return Ok(Some((b.0, [asking.sup[0].fresh_foot(b.0)?.0, asking.sup[1].fresh_foot(b.0)?.0])));
         }
         let ball = rolling_ball(q, tangent_dir(&chain[i], is_start)?, &ei.sup, ei.radii(rr), q + ei.inward * r)?;
+        // At a sharp outside corner whose faces no one ball touches (one narrower than the round, a slot beside it), both
+        // rounds roll on past it, their mitre where they cross (asm-infento-subs f0eedd's Fillet 3): ended on one's last
+        // section, a wedge stays between their tools.
+        if ei.convex && ej.convex && out_i.dot(out_j).abs() < 0.9998 && !on_both(ball.0) {
+            return Ok(None);
+        }
         // (Two edges in line on different faces: no ball touches all of them, one round would take the other's section.)
         if ei.convex && ej.convex && out_i.dot(out_j) < -0.9998 && !on_both(ball.0) && !meet_in_line([ei, ej], q, out_i, rr) {
             return Err(fail("edges in line on different faces"));

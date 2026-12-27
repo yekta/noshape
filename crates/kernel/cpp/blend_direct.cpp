@@ -527,6 +527,8 @@ struct Cut
   double                    f = 0, l = 0;
   // At least this edge tolerance (a blend's touch edge: OCCT's, which later Shells read as its tangency's slack).
   double                    tol = 0;
+  // The tool whose section it is, where known.
+  size_t                    tool = SIZE_MAX;
 };
 
 // Whether every cut runs along the face's own boundary (a blend held to the face's edge takes it whole: a pocket's
@@ -1761,6 +1763,9 @@ std::pair<TopoDS_Shape, occ::handle<BRepTools_History>> blend_direct(const TopoD
           occ::handle<Geom_BoundedCurve> bc = occ::down_cast<Geom_BoundedCurve>(c3);
           if (best == nullptr || d < snap || bc.IsNull())
             continue;
+          // (Past the crossing already, it is cut there below: carried back to it, it would double back on itself.)
+          if (GeomAPI_ProjectPointOnCurve on(BRep_Tool::Pnt(*best), c3); on.NbPoints() > 0 && on.LowerDistance() < 0.1 * snap)
+            continue;
           bc = occ::down_cast<Geom_BoundedCurve>(bc->Copy());
           GeomLib::ExtendCurveToPoint(bc, BRep_Tool::Pnt(*best), 1, after);
           c3     = bc;
@@ -1898,12 +1903,12 @@ std::pair<TopoDS_Shape, occ::handle<BRepTools_History>> blend_direct(const TopoD
     }
     return true;
   };
-  // The part's faces a tool's faces can cross: those beside its supports (sharing an edge with one). (A run-out onto a
-  // face further off is missed: the faces then don't sew and the caller's Boolean takes over.)
+  // The part's faces a tool's faces can cross: those beside its supports (sharing an edge with one), then those a cut
+  // runs on to from there.
   std::vector<ShapeIMap> near_support(tools.size());
+  ShapeAncMap            e2f;
+  TopExp::MapShapesAndUniqueAncestors(P, TopAbs_EDGE, TopAbs_FACE, e2f);
   {
-    ShapeAncMap e2f;
-    TopExp::MapShapesAndUniqueAncestors(P, TopAbs_EDGE, TopAbs_FACE, e2f);
     for (size_t i = 0; i < tools.size(); ++i)
       for (int j : coincident[i])
         for (TopExp_Explorer x(pfaces(j), TopAbs_EDGE); x.More(); x.Next())
@@ -1920,7 +1925,8 @@ std::pair<TopoDS_Shape, occ::handle<BRepTools_History>> blend_direct(const TopoD
     bool   ok = false;
     std::vector<Cut> on_a, on_b;
   };
-  std::vector<Pair> pairs;
+  std::vector<Pair>                pairs;
+  std::set<std::pair<int, size_t>> paired;
   for (size_t k = 0; k < all_blends.size(); ++k)
   {
     Bnd_Box bb;
@@ -1933,12 +1939,14 @@ std::pair<TopoDS_Shape, occ::handle<BRepTools_History>> blend_direct(const TopoD
       domain_of(TopoDS::Face(pfaces(j)));
       domain_of(all_blends[k]);
       pairs.push_back(Pair{j, k});
+      paired.insert({j, k});
     }
   }
+  for (size_t done = 0; done < pairs.size();)
   {
     const KernelTimer t1("blend.direct.sections");
     frozen = true;
-    OSD_Parallel::For(0, (int)pairs.size(), [&](int n) {
+    OSD_Parallel::For((int)done, (int)pairs.size(), [&](int n) {
       Pair& pr = pairs[(size_t)n];
       try
       {
@@ -1953,6 +1961,45 @@ std::pair<TopoDS_Shape, occ::handle<BRepTools_History>> blend_direct(const TopoD
       }
     });
     frozen = false;
+    // A cut that ends on an edge of its face runs on across it (a round over a slot's wall, on the slot's floor).
+    const size_t last = pairs.size();
+    for (; done < last; ++done)
+    {
+      const int    j = pairs[done].j;
+      const size_t k = pairs[done].k, i = blend_tool[k];
+      Bnd_Box      bb;
+      for (const Cut& c : pairs[done].on_a)
+        for (const double t : {c.f, c.l})
+        {
+          const gp_Pnt        p = c.c3->Value(t);
+          const TopoDS_Vertex v = BRepBuilderAPI_MakeVertex(p);
+          for (TopExp_Explorer x(pfaces(j), TopAbs_EDGE); x.More(); x.Next())
+          {
+            const ShapeList* fl = e2f.Seek(x.Current());
+            if (fl == nullptr || fl->Extent() < 2)
+              continue;
+            std::vector<int> across;
+            for (ShapeList::Iterator it(*fl); it.More(); it.Next())
+              if (const int g = pfaces.FindIndex(it.Value()); g != j && paired.count({g, k}) == 0 && std::find(coincident[i].begin(), coincident[i].end(), g) == coincident[i].end())
+                across.push_back(g);
+            if (across.empty())
+              continue;
+            BRepExtrema_DistShapeShape d(v, x.Current());
+            if (!d.IsDone() || d.Value() >= snap)
+              continue;
+            if (bb.IsVoid())
+              BRepBndLib::Add(all_blends[k], bb);
+            for (const int g : across)
+            {
+              paired.insert({g, k});
+              if (bb.IsOut(pboxes[g]))
+                continue;
+              domain_of(TopoDS::Face(pfaces(g)));
+              pairs.push_back(Pair{g, k});
+            }
+          }
+        }
+    }
   }
   // Whether a blend's boundary edge runs along an edge of part face `g` (a held blend's hold line on the pocket's rim:
   // the blend meets the pocket's wall only there, tangent to the top, and their section fails along it).
@@ -2025,6 +2072,8 @@ std::pair<TopoDS_Shape, occ::handle<BRepTools_History>> blend_direct(const TopoD
       no("a blend's section with the part");
     }
     std::vector<Cut>& a = on_part[pr.j];
+    for (Cut& c : pr.on_a)
+      c.tool = blend_tool[pr.k];
     a.insert(a.end(), pr.on_a.begin(), pr.on_a.end());
     on_blend[pr.k].insert(on_blend[pr.k].end(), pr.on_b.begin(), pr.on_b.end());
   }
@@ -2169,6 +2218,24 @@ std::pair<TopoDS_Shape, occ::handle<BRepTools_History>> blend_direct(const TopoD
       pieces = it == on_part.end() ? std::vector<TopoDS_Face>{g} : split_face(g, it->second, tol, snap, vertices);
       if (pieces.empty() && it != on_part.end() && cuts_on_boundary(g, it->second, tol))
         pieces = {g};
+      // (Two rounds' cuts leaving a corner within some um of each other come out wrong: what one tool cuts inside another
+      // is gone anyway, so the face split again without those.)
+      if (it != on_part.end() && it->second.size() > 1 && tools.size() > 1
+          && !std::all_of(pieces.begin(), pieces.end(), [](const TopoDS_Face& p) { return BRepCheck_Analyzer(p).IsValid(); }))
+      {
+        std::vector<Cut> outer;
+        for (const Cut& c : it->second)
+        {
+          const bool covered = c.tool != SIZE_MAX && !added[c.tool]
+                               && inside_kind(c.c3->Value(c.f + 0.25 * (c.l - c.f)), c.tool, false) && inside_kind(c.c3->Value(0.5 * (c.f + c.l)), c.tool, false)
+                               && inside_kind(c.c3->Value(c.f + 0.75 * (c.l - c.f)), c.tool, false);
+          if (!covered)
+            outer.push_back(c);
+        }
+        if (outer.size() < it->second.size())
+          if (std::vector<TopoDS_Face> again = split_face(g, outer, tol, snap, vertices); !again.empty())
+            pieces = again;
+      }
     }
     if (dbg)
       std::fprintf(stderr, "blend direct: part face %d (%d): %zu curves, %zu pieces\n", j, (int)BRepAdaptor_Surface(g).GetType(), it == on_part.end() ? 0 : it->second.size(), pieces.size());

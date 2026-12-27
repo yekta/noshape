@@ -3970,6 +3970,79 @@ fn part_pattern_add_touching_along_a_line_changes_nothing() {
     }
 }
 
+/// asm-infento-subs f0eedd's Fillet 3 (a clamp round an axle, live's 29 faces): rounds round a disc's segment whose rim is
+/// narrower than they are, a slot beside it, meet at its outside corners. With a step beside one corner too, as there.
+#[test]
+fn rounds_wider_than_a_slotted_rim_meet_at_its_corners() {
+    let mut bad = Vec::new();
+    // The cuts: the rounds' own over the segment, integrated (its 1.5 mm: -63.057 by both).
+    for (step, r, faces, cut) in [(0.0, "1.5 mm", 16..=16, 63.057), (0.0, "2 mm", 14..=14, 111.0), (0.05, "2 mm", 16..=20, 111.0)] {
+        let mut t = T::new();
+        let (_, disc) = t.sketch(&[], &[((0.0, 0.0), 25.0)]);
+        t.add("extrude", &[("entities", q(disc)), ("depth", e("14 mm")), ("operationType", en("NEW"))]);
+        let mut cuts = vec![[(-30.0, -5.0), (30.0, -5.0), (30.0, 30.0), (-30.0, 30.0)], [(20.0, -30.0), (30.0, -30.0), (30.0, 0.0), (20.0, 0.0)], [(-30.0, -30.0), (-20.0, -30.0), (-20.0, 0.0), (-30.0, 0.0)]];
+        if step > 0.0 {
+            cuts.push([(-30.0, -14.9), (-20.0 + step, -14.9), (-20.0 + step, 0.0), (-30.0, 0.0)]);
+        }
+        for c in cuts {
+            let (_, regions) = t.sketch(&[&c], &[]);
+            t.add("extrude", &[("entities", q(regions)), ("endBound", en("THROUGH_ALL")), ("operationType", en("REMOVE")), ("defaultScope", ParamValue::Bool(true))]);
+        }
+        let (_, slot) = t.sketch(&[&[(-30.0, -30.0), (30.0, -30.0), (30.0, -15.0), (-30.0, -15.0)]], &[]);
+        t.add("extrude", &[("entities", q(slot)), ("startOffset", ParamValue::Bool(true)), ("startOffsetBound", en("BLIND")), ("startOffsetDistance", e("1.6 mm")), ("depth", e("10.8 mm")), ("operationType", en("REMOVE")), ("defaultScope", ParamValue::Bool(true))]);
+        let before = volume(&t.regen());
+        let rims = t.edges_where(|i| {
+            let (a, b) = (i.start, i.end);
+            let flat = (a.z - b.z).abs() < 1e-9 && (a.z.abs() < 1e-9 || (a.z - 0.014).abs() < 1e-9);
+            flat && ((a.x - b.x).abs() < 1e-9 && (a.y - b.y).abs() > 1e-3 || (a.x + b.x).abs() < 1e-9 && a.y < -0.0149)
+        });
+        assert_eq!(rims.len(), 6, "step {step}: the segment's sides and arc on both flat faces");
+        let f = t.fillet(rims, r);
+        let (st, msg, v) = status(&mut t, f);
+        let body = t.regen().context.bodies[0].shape.clone();
+        let n = body.faces().len();
+        if st != FeatureStatus::Ok || !faces.contains(&n) || !body.is_valid() || (v - before + cut).abs() > 0.15 {
+            bad.push(format!("step {step}, {r}: {st:?} {msg:?} {n} faces, {:.4} mm3, valid {}, not {faces:?} and -{cut}", v - before, body.is_valid()));
+        }
+    }
+    assert!(bad.is_empty(), "{}", bad.join("\n"));
+}
+
+/// asm-infento-subs f0eedd's Fillet 2 (a star knob's teeth): a round end and a side meet at a corner wider than 90°, where
+/// no one ball touches all three faces. Mirrored corners are cut alike, by what the rounds' own integral gives.
+#[test]
+fn a_round_ends_sharp_corners_are_rounded_alike() {
+    let mut bad = Vec::new();
+    for (radius, half, r, corner, rim) in [(38.0, 8.75, "1 mm", 19.5852, 38.9737), (25.0, 12.0, "2 mm", 58.7133, 115.6904)] {
+        let picks = [(1.0, 1.0), (1.0, -1.0), (-1.0, 1.0), (-1.0, -1.0), (0.0, 0.0)];
+        for (z, (end, side)) in [0.0, 0.01].into_iter().flat_map(|z| picks.map(|p| (z, p))) {
+            let mut t = T::new();
+            let (_, disc) = t.sketch(&[], &[((0.0, 0.0), radius)]);
+            t.add("extrude", &[("entities", q(disc)), ("depth", e("10 mm")), ("operationType", en("NEW"))]);
+            for y in [half, -99.0] {
+                let (_, waste) = t.sketch(&[&[(-99.0, y), (99.0, y), (99.0, y + 99.0 - half), (-99.0, y + 99.0 - half)]], &[]);
+                t.add("extrude", &[("entities", q(waste)), ("endBound", en("THROUGH_ALL")), ("operationType", en("REMOVE")), ("defaultScope", ParamValue::Bool(true))]);
+            }
+            let before = volume(&t.regen());
+            let edges = t.edges_where(|i| {
+                let (a, b) = (i.start, i.end);
+                let flat = (a.z - z).abs() < 1e-9 && (b.z - z).abs() < 1e-9;
+                let arc = (a.x - b.x).abs() < 1e-9;
+                flat && (end == 0.0 || if arc { a.x * end > 0.0 } else { a.y * side > 0.0 })
+            });
+            assert_eq!(edges.len(), if end == 0.0 { 4 } else { 2 });
+            let (cut, faces) = if end == 0.0 { (rim, 10) } else { (corner, 8) };
+            let f = t.fillet(edges, r);
+            let (st, msg, v) = status(&mut t, f);
+            let body = t.regen().context.bodies[0].shape.clone();
+            if st != FeatureStatus::Ok || body.faces().len() != faces || !body.is_valid() || (v - before + cut).abs() > 2e-3 {
+                bad.push(format!("R{radius}, z {z}, end {end}, side {side}: {st:?} {msg:?} {} faces, {:.4} mm3, not {faces} and -{cut}", body.faces().len(), v - before));
+            }
+        }
+    }
+    assert!(bad.is_empty(), "{}", bad.join("\n"));
+}
+
 /// qa FEATURE-MIRROR-COPY-FULL-DEPTH (live behaviours ~6240, "qa5 feature
 /// mirror"): block 40 × 20 × 10, a boss (5, 5)–(15, 15) × 5 added on top,
 /// Feature mirror across Right + 20 (Reapply features off): the copy at x
