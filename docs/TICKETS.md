@@ -217,6 +217,11 @@ copy; the small `.fs` cases are synthetic and may be typed into live). "main" = 
   docs-import-split) In "Import to Noshape" on the Documents page the small text of the card "Split into multiple documents" ("Groups
   subassemblies with their parts in the same document") ends about 3 px above the card's lower edge and about 5 px from its sides; the
   picture above it has 9 px. Nothing is cut off. The rest of the question dialogs, Import windows and messages is right at corner 12.
+- [ ] P0 **FILLET-TRIM-SLOW (core)** (side: ours; NEW in v0.4.119, holds it; qa 12-27, vibe2, in turns with v0.4.118, 2 runs each, CPU time up as well, every status the
+  same) dock: feature 403 (Fillet) 0.04 -> 0.95 s, feature 405 (the pattern that repeats it) 0.35 -> 4.3 s, the document 10.0 -> 15.2 s. AppleWatchDock: 0.05 -> 0.95 s,
+  0.39 -> 3.9 s, 9.3 -> 13.1 s. 5501f686 is fast (405: 0.47 s), 0088dfd7 slow (3.91 s); the only change to rounds between them is "a round that runs past a sharp edge is
+  trimmed by the face beyond it" (9d29cdd10a on main, follow-up 612f0a23db). Not proven by a build without it. The documents are private: vibe2 only, never in the repo.
+  Bar for the fix: every feature within 20 % or 0.1 s of v0.4.118, bodies as v0.4.119's or better.
 - [ ] P3 **FILLET-PULLEY02-SLOWER (core)** (side: ours; qa 12-27, 5aeafcf4 against v0.4.118, ymini, in turns, 6 runs each) pulley02-maxwell
   Fillet 1: 9 -> 66 ms, Ok in both. Below the limit that holds a release (0.1 s). c2-sm-louver's whole regeneration 1.18 -> 1.32 s (12 %),
   spread over its Fillet, Extrudes and Linear patterns. The other 189 public documents on ymini are level, no feature changes its status.
@@ -6524,6 +6529,9 @@ Space clears both sides; click again removes, Shift adds, Shift+empty keeps, Ctr
   Sketch 3), the view cube click.
 
 ## Release blockers for the 2026-12-27 17:00 release (lead 08:34)
+- [ ] **HOLD** v0.4.119 (4a5f765cbc) is not published and nothing is tagged until this line is gone (lead 12-27 21:1x). P0 FILLET-TRIM-SLOW (core): the dock's features 403
+  and 405 take 0.9 and 4 s, 0.05 and 0.4 s in v0.4.118. core makes 9d29cdd10a + 612f0a23db fast for the 05:00 release; without a tested fix by 03:30 both stay out of
+  it, with the fillet work built on them. qa takes this line out when the fix passes.
 - [x] MENU-ROW-UNLIT (P1, psui; qa 12-27): a right-clicked plane's or part's row goes dark while its menu is open, and so do a hidden sketch's lines in the view; v0.4.118 and live keep them lit. The fix goes on top of 9a3f2d5a75; qa plays it before the tag. **Passed** (qa 12-27, 4a5f765cbc: every row take, and with a real pointer without the replay driver).
 - [x] (5328ece13a on main and in 0.4.119; qa passed it 12-27: Ok, 32 faces, 82 edges, 9,226.68 mm³) P0 **FS-FOLD-AFTER-SPLIT-FAILS (skasm)** (side: ours; NEW since v0.4.118; qa 12-27 11:42) cf-sheet-metal-overcut-dogbone, "Fold SM 1" (custom sheetMetalFold): Error "Cannot resolve entities.", 24 faces / 66 edges / 9207.05 mm³. Live and v0.4.118: Ok, 32 / 82 / 9226.68. 6f548acc is Ok; 3a34ae01, 43fc4ca9, c8b5b4e1, e0b3e147 and ef8216e5f8 fail, so it came with the split commits of 06:52 (cd934f02dd's stack) or something else between those two. The fold splits the part with an edge's extruded sheet (useTrimmed, keepTools) and turns `qSubtraction(robustSMBodiesQ, qOwnerBody(fixed))`; whether a query made before the split still finds both pieces is a guess, not tested. The other 190 saved documents: nothing to Error.
 - [x] FS-SPLIT-SAVED-IDS-SWAPPED (P1, skasm): CLOSED (qa 12-27 10:55): b63917f506 is on main. On green e0b3e147 against v0.4.118, nine documents with two and three bodies, picked both ways, with names, colours, mates and drawings, and closed composites: nothing goes from Ok to Error, and the first body's piece keeps its number, name, colour, mates and drawing. Later pieces have numbers and default names of their own (DECISIONS 6c5786f014).
