@@ -9,7 +9,7 @@ use super::SheetPick;
 use super::jog::seg_dist;
 use noshape_model::drawing::sheet::{LeaderPath, LinearFrame, note_leader_paths};
 use noshape_model::drawing::build::{BuiltSheet, ViewPlacement};
-use noshape_model::drawing::{Annotation, AnnotationKind, ExtJog, Leader, LeaderStart, PointRef, Sheet, ViewId, remove_leader, remove_leader_node};
+use noshape_model::drawing::{Annotation, AnnotationKind, ExtJog, Leader, LeaderStart, PointRef, SHEET_VIEW, Sheet, ViewId, remove_leader, remove_leader_node};
 
 fn find(s: &mut Sheet, id: u64) -> Option<&mut Annotation> {
     s.annotations.iter_mut().find(|a| a.id == id)
@@ -368,16 +368,15 @@ pub fn delete_leader(a: &mut Annotation, leader: usize) -> bool {
 /// Drag a leader's anchor grip (help note: off an edge detaches it, onto
 /// one re-attaches it): its end goes to `point` in `view` (view
 /// coordinates), or to sheet point `point` when `view` is None. A
-/// callout's leader to the anchor moves only within a view: onto a model
-/// point (`r`: its BOM item follows it), an edge or inside a face (then
-/// `SheetPick::settle_callout_end` finds its part). False when nothing moved.
+/// callout's leader to the anchor goes onto a model point (`r`: its BOM item
+/// follows it), an edge or inside a face (then `SheetPick::settle_callout_end`
+/// finds its part); off every view it's the sheet's: no BOM item, and no view
+/// takes it along (live hm1227-drw-calloutbare). False when nothing moved.
 pub fn move_leader_end(a: &mut Annotation, leader: usize, view: Option<ViewId>, point: [f64; 2], r: Option<PointRef>) -> bool {
     if let AnnotationKind::Balloon { view: v, anchor, callout, .. } = &mut a.kind
         && leader == 0
     {
-        let Some(nv) = view else { return false };
-        *v = nv;
-        *anchor = point;
+        (*v, *anchor) = view.map_or((SHEET_VIEW, point.map(|x| x / 1000.0)), |v| (v, point));
         callout.free = false;
         callout.part = None;
         callout.on = None;
