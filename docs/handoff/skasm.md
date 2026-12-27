@@ -6,18 +6,20 @@ Updated 2026-12-27 04:59 UTC. Read docs/DECISIONS.md first; history (all states 
 
 - **The lead (04:17): the go-ahead holds for everything on this list, always; never end a turn waiting for it, take the next ticket.** b13 LANDED at 04:00 as 8748555067, its copies are deleted, its tickets ticked.
 - **0. The FeatureScript stack, one branch on the other (worktree skasm-next; `git log` names the commits), cases in /root/keep/lead/integra-1227 (`python3 run.py <case>`):**
-  - **agent/skasm-split 4a6d4b5d51 (P0, 17:00 cut):** the four split fixes (custom_features 95 passed, clippy clean, model suite 889 of 890 on e01cb74e29), FS-SPLIT-DELETES-PIECE by ids, the same fault in the face Boolean
+  - **agent/skasm-split d6d8710f17 (P0, 17:00 cut):** the four split fixes (custom_features 95 passed, clippy clean, model suite 889 of 890 on e01cb74e29), FS-SPLIT-DELETES-PIECE by ids, the same fault in the face Boolean
+    (New 12-27 05:26: `replace_body` gave the pieces of two bodies cut by one feature the same id, so opSplitPart over two targets named one piece twice: `new_piece_ids` in regen/eval.rs. Found by the test on ymini; the other 96 of custom_features, the Tab tests and clippy were green. skasm-lim tests the fix (its CFDONE): that one green + skasm-cw's six models good = land.)
     and in the sheet metal Tab, of two tool sheets only the first cuts (live2 04:50, first run), with tests. The new part is NOT COMPILED yet.
-  - **agent/skasm-wireop d9d204a18f (P1, lands on its own after it):** a sketch's curve under its "wireOp", fCone. Not compiled yet.
+  - **agent/skasm-wireop 974d6fd751 (P1, lands on its own after it):** a sketch's curve under its "wireOp", fCone. Not compiled yet.
   - **Both are tested by my waiting ticket on ymini (unit skasm-cw, 46792; cwm.txt; script p0-m.sh in the place of cx-m.sh, sources in agents/skasm-next there):** custom_features (CFDONE), the Tab tests, clippy, the six cf-*
     models, P0DONE. **Good = all green and no DIFF except cf-surface-pattern's 3. Then `git checkout agent/skasm-split` in skasm-next, land.sh in a unit, without asking;** once that has landed the same with agent/skasm-wireop.
     A fix made before the ticket starts: copy the file into agents/skasm-next/src on ymini. The Shell test `kernel_robustness::a_cup_with_a_bent_hose_shells_in_the_studio_as_live`, which I stopped by hand once, must run
     to its end in the land check. After the precheck delete ~/agents/skasm-next/target on vibe2.
     Tick then FS-SPLIT-PIECE-FINDS-SIBLINGS, -ATTRIBUTE-ONE-PIECE, -NO-CHANGE-SILENT, -FLAT-FACE-TOOL, -DELETES-PIECE and FS-SKETCH-ENTITY-WIREOP. Unit skasm-sps (spark) runs the same six on e01cb74e29: a second look only.
-  - **agent/skasm-limit 413e66435f (P1 CUSTOM-FEATURE-60-S-LIMIT):** a feature's limit counts steps (10e9; an operation counts 250,000), not the clock; the dialog's 15 s stay by the clock. The two numbers are guesses until
+  - **agent/skasm-limit af881bc668 (P1 CUSTOM-FEATURE-60-S-LIMIT):** a feature's limit counts steps (10e9; an operation counts 250,000), not the clock; the dialog's 15 s stay by the clock. The two numbers are guesses until
     skasm-lim's run says what the cf-* models take and how fast a loop runs; then "Goggles shells" on vibe2 with NOSHAPE_FS_PROFILE=1 (private: vibe2 only).
-  - **agent/skasm-appear b299596474 (P2 FS-SET-APPEARANCE, live2 04:53, first run):** setProperty's APPEARANCE on a part or a face.
-  - **agent/skasm-split2 6abfef77a1:** FS-SPLIT-CREATED-BY (live2 again 04:50: none by the split) and the std Split by a sheet of one round face.
+  - **agent/skasm-appear 760a0b691c (P2 FS-SET-APPEARANCE, live2 04:53, first run):** setProperty's APPEARANCE on a part or a face.
+  - **agent/skasm-split2 0cf5e33166:** FS-SPLIT-CREATED-BY (live2 again 04:50: none by the split) and the std Split by a sheet of one round face.
+  - **agent/skasm-ids 8835b54b99 (on split2):** a debug check after every feature that no two bodies share an id; unit skasm-ids (ymini2, after skasm-j9; ids.txt: IDSDONE = full tests of model, model-core, custom, featurescript with the whole stack; HORDONE, HORCLIPPYDONE = scene with skasm-horord). Fix what it finds, then land it.
   - These three are tested by unit skasm-lim (ymini, starts by itself after skasm-cw; lim.txt: FSDONE, CFDONE, CLIPPYDONE, then all 47 cf-* models with their steps and DIFF, LIMDONE). Watch c2-sm-rocker-enclosure-sm for split2.
 - **2. agent/skasm-perp 1abc0aaa27 (5 commits), on main dfc258b986 since 04:20, code read again:** queue as soon as skasm-j8's second ticket on ymini2 (51022: UI crate, model, clippy, J8BDONE in j8.txt) is green. Tick
   SKETCH-PERPENDICULAR-TURNS-TIED-LINE, SKETCH-DIMENSION-RIM-DIAGONAL, SWEEP-210.
@@ -30,14 +32,14 @@ Updated 2026-12-27 04:59 UTC. Read docs/DECISIONS.md first; history (all states 
     skasm-lim) builds it, runs parity:: and then eight c2-*/cf-* models before and after (cx2.txt, CXDONE). Then 1dc32b again with bin-hd (cw-m.sh's lines, 334 rows before).
 - **4. New from live2 (04:27, 04:37):** a chamfer or fillet dragged between two FREE lines (hm1226-chafree, two takes): the far ends stand still, the lines turn about them; tools.rs
   `a_dragged_chamfers_corner_goes_under_the_pointer` tests that already, play the take with skasm-pcb. **agent/skasm-horord 8bcc47b583 (one commit on skasm-pcb, NOT COMPILED):** Horizontal / Vertical on two points: the
-  one picked first stays, a free line whose end is picked second turns whole (hm1226-horord, one take; land after its second and after skasm-pcb; scene test `horizontal_on_two_points_turns_the_second_about_the_first`).
+  one picked first stays, a free line whose end is picked second turns whole (hm1226-horord, two takes; land after skasm-pcb; tested by unit skasm-ids, HORDONE; scene test `horizontal_on_two_points_turns_the_second_about_the_first`).
 - **The release (05:00) goes first on every host until then:** the lead's order.sh (spark) and mac-order.sh hold my tickets back. Leave them there, don't queue a second one. Nothing heavy on vibe2 before 04:30.
 - **Running, don't start again:** skasm-sps, skasm-tz (spark, tz2.txt: scissor-lift's second opening after the fix; before 25.6 s with a full store, 29 s without; report to the lead at once), skasm-nf (spark, nf.txt: the
   store test must fail without the fix), skasm-j8, skasm-j9 (ymini2), skasm-cw (ymini), timer skasm-labs (04:46, spark, two tickets, labs/res.txt; pace-*.txt settles load or slowdown for hm1224-dimown-diameter).
 - live2's Split dialog takes (hm1227-split-dialog, -dialog3): the words and states are ours already (features_b.rs); they and fl458-arrow-drag-* (SKETCH-FILLET-ARROW-458) are in skasm-labs' second list.
 - App replays so far (green main): cp465-paste-*, cp465p-*, tr185-dim-line, sw148-chain, ex135-fixed-part and -rotation match; sw210-reverse-chain is fixed in skasm-perp; tr171-default-jsdrag-empty can't be replayed.
   By the rest close or work on ASM-MATE-DRAG-433, EXPLODE-TRIAD-DRAG, ASM-INSERT-TWO-CLICKS, DEPTH-0750, SKETCH-LINE-FROM-EDGE-VERTICAL.
-- live2 still to come: parpast t2, horord t2. Relay /root/lead-scratch/relay/live2-c153-0750.md; REQUESTS.md is closed.
+- live2 still to come: parpast t2. Relay /root/lead-scratch/relay/live2-c153-0750.md; REQUESTS.md is closed.
 - **INFENTO-MORE-ERRORS, state 00:30** (scripts in /root/tmp/skasm/inf4: chg.py STUDIO prints where a part's difference changes, rgn.py STUDIO N a feature's queries; the rebuilt documents f0, i74 and
   i1d.noshape are there and in vibe2 ~/tmp/skasm/i74, r25.py N prints a feature's regions):
   - f0eedd: Loft 1 and 2, Fillet 3 and Fillet 2 are core's. Chamfer 2 is the version rule above: check in skasm-cv's run.
