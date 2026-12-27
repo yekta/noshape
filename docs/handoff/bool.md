@@ -2,37 +2,52 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, rust_boolean.cpp, boolean.cpp's unify), the Shell builder (shell.cpp,
 shell_sheets.cpp, shell_smooth.cpp), Thicken, the speed of Booleans, Shell and Split. Rulings: docs/DECISIONS.md.
-History, and the long state up to 12-27 18:18: docs/handoff/archive/bool.md (grep it by ticket name). Updated 12-27 18:59 UTC.
+History, and the long state up to 12-27 18:18: docs/handoff/archive/bool.md (grep it by ticket name). Updated 12-27 19:16 UTC.
 Paths c2/… are in /root/bool-scratch; bool-keep on the Macs is ~/noshape-host/bool-keep; g1225 is vibe2 ~/tmp/bool/g1225.
 
-## RESUME HERE (12-27 18:59 UTC)
-1. CORE'S GATE on f3a10e43c0 (counts for core's landing commit), vibe2, unit bool-coreg since 18:40. Verdict to core
-   and the lead BEFORE 22:00; core lands on it. Read c2/gate/coreg.out, coreg/bool.out (bool, knurls, heavy),
-   coreg/parity.out (parity, shells, points, verdict), then picks1, picks2 ("GATE END coreg"). While a ticket runs, its
-   parts write to g1225/run-coreg/part-*.out.
-   - TICKET 1 GREEN 18:55 (bool, knurls, heavy: rc 0). Ticket 2 (parity, pid 3417075) waits behind qa's uip2v75 and look's
-     leftrun; the lead was asked at 18:56 to put it next and the two pick tickets right after it, else 22:00 is missed.
-   - This gate only (lead 18:16): nice 5, no pause for load, paused below 4 GB free until over 7 GB. Misses seen while
-     the load is over 60 (HOST line) are run once more, alone, at the end.
-   - isright.sh compares every binary with its commit before each part ("WRONG BINARY" stops it).
+## RESUME HERE (12-27 19:16 UTC)
+1. CORE'S GATE on f3a10e43c0 (counts for core's landing commit), vibe2, unit bool-coreg. Verdict to core and the lead
+   BEFORE 22:00; core lands on it. Ticket 1 GREEN 18:55 (bool, knurls, heavy).
+   - Ticket 2 (parity, pid 3417075) starts when qa's run ends, 19:35 at the latest. Result: c2/gate/coreg/parity.out
+     (parity, shells, points, verdict); while it runs: g1225/run-coreg/part-*.out.
+   - Ticket 3 (both pick sizes in one, pid 3585715, unit bool-corepk) is right behind it: c2/gate/pk2/out.txt "PICKS
+     END". The gate's own picks1/picks2 tickets then only print those results and end ("GATE END coreg").
+   - The lead keeps other tickets away while a part-coreg.sh ticket waits or runs (until 22:30): keep that name.
+   - Misses seen while the load is over 60 (HOST line) are run once more, alone, at the end. "WRONG BINARY" stops it.
    - A red case: name it to core AND the lead at once; is it only Enclose (its volume 109.2 mm3; 146.9 = broken mesh)?
    - A lost Ok in the picks: check it with cli-b-coreg too (the picks run only the branch).
    - Bounds check (unit bool-bndfirst, starts after the verdict): v0.4.119 against the branch on 1 and 8 threads,
      c2/gate/bnd/first.out "FIRST END"; judge: python3 c2/gate/bnd/judge.py c2/gate/bnd/out1.jsonl. Nothing that built
-     may stop early. Its second half (main's traced build) only if the verdict needs it; tell the lead then.
-2. CORE'S TIMING on ymini2, unit bool-coreft, ticket pid 76179 (sent to the lead): c2/coreft/ft.out "FTC END". Core's z4
-   CLI (54703d3691 = 77f1dda76a but for one needless `mut`) against v0.4.118, 221 public documents. Holds core's land
-   only if something is both 20 % and 0.1 s slower.
-3. SPARK'S PICKS for slit edges + round hole: unit bool-half2 (pid 3770123), then bool-fin (c2/slit/pk/fin.out) queues
-   the recheck: send the lead its pid. Then python3 c2/slit/pk/verdict.py (SLIT, ROUND), pk/cmp.txt against v0.4.117
-   (Linux-only losses must also be lost with cli-base; new Oks checked by points; peak under 24 GB). At the end append
-   "PK END" to pk/go.out (bool-g56 waits for it).
-4. SHELL-SHEETS-SLIT-EDGES (bool-slit 98c28c6f11 = parked/bool-slit): all green but the picks. QUEUE BY 22:00 for the
-   05:00 release: check the branch out in worktree bool-newton, then
+     may stop early. Its second half only if the verdict needs it; tell the lead then.
+2. CORE'S TIMING on ymini2, unit bool-coreft, pid 76179, after core's own tests there: c2/coreft/ft.out "FTC END". 221
+   public documents against v0.4.118. Holds core's land only if something is both 20 % and 0.1 s slower.
+3. SPARK'S PICKS for slit edges + round hole (1,688). 1,055 have results; half 2 was ended 19:06:56 by the slot scope's
+   24 GB limit (too many lanes), so 633 are left. Spark is held by the lead (disk); then these run by themselves:
+   - picks4.sh, pid 2551054, first in the lead's order: the 633 on fewer lanes (under 20 GB, about 35 min) and 35 of the
+     49 comparison picks. fin.out "FIN END" (its cmp.txt is not final).
+   - unit bool-fin2 (fin2.out) then queues picks6.sh, the comparison picks still left: SEND THE LEAD ITS PID when
+     "FIN2 results" is printed, the lead puts it first. "ALL OVER" = everything is in.
+   - Then python3 c2/slit/pk/verdict.py (SLIT, ROUND), pk/cmp.txt against v0.4.117 (Linux-only losses must also be lost
+     with cli-base; new Oks checked by points). Picks without a result: left.list. At the end append "PK END" to
+     pk/go.out (bool-g56 waits for it).
+4. SHELL-SHEETS-SLIT-EDGES (bool-slit 98c28c6f11 = parked/bool-slit; merges cleanly with main at 19:03): all green but
+   the picks. QUEUE BY 22:00 for the 05:00 release: check the branch out in worktree bool-newton, then
    `bash c2/ball/land-go.sh <worktree> /root/bool-scratch/c2/slit/mac/mac-land.out slit 2`, read its log to QUEUED.
 5. SHELL-ROUND-HOLE-LOSES-FILLETS (P1; 603262b5b1 = parked/bool-round5 on core's branch, 4ff1054424 on main): into
    05:00 only if the picks are green by 21:30, as its own commit after the slit edges; else the next release. Tell qa
    which picks change on purpose.
+6. NEW, for the stack (next release): OCCT's offset gave a wrong body as Ok in two ways, found by the made-up set
+   (cone-side, a cone out of a block's side): the opened face stayed closed over a sealed hollow (face 6, 1 mm), and the
+   boss stayed solid (face 5, 2 mm). Two checks in by_offset (shell.cpp) turn it down, and the slabs then build it.
+   Diff on 6b9c6d4065: c2/cl/offset-checks.diff (tree c2/cl; driver c2/q/ws has it, ws.before not).
+   - Of 76 made-up Shells the offset builds only the 4 wrong ones change. Face 6: both twins 3,487.36 mm3, points clean.
+     Face 5: 6,873.82 mm3, nothing extra, 1 and 3 points missing (to look at); the twins have 20 and 28 faces.
+   - Kept set (264 inward) and 4 private Shells the offset builds: none differs (/root/tmp/bool/cl/kept.out, c2/cl/ab.sh;
+     it only compares Shells the offset builds: 4 of the 268).
+   - Then: commit on the stack once bool-stk has ended, a test with cone-side, a ticket, the Mac tests again.
+   - Ticket to file too: cone-ring face 6 outward (a step 0.5 mm wide in a bore, 1 and 2 mm walls): the slabs' body
+     differs between mirrored twins (1,617.21 and 1,579.39 mm3), wrong on both.
+   - c2/soon/ef/wall reads only a result's first body: use `walls` (all bodies). "on rim" misses past an opening are fine.
 Limits: at most 3 worktrees, 40 lines of 160 characters per command, the turn ends at 180k.
 
 ## WAITING UNITS (start nothing twice)
@@ -47,7 +62,8 @@ Limits: at most 3 worktrees, 40 lines of 160 characters per command, the turn en
 - bool-cell (here, after bool-hol): the 211 private Shells with 6b9c6d4065 (ws.cell) against the stack before it,
   /root/tmp/bool/cell/end.txt; no difference expected.
 - bool-g56 (spark): 0056's memory numbers, c2/slit/g56/go.out "G56 END".
-- bool-jf, bool-hol (this machine, core 15; jf so far: faces 1, 6 to 11 newly build, none lost): c2/slot/jf/res.txt "JF END", c2/hol/res.tsv "HOL END".
+- bool-jf ended: the imported jack builds at faces 1 and 6 to 11 where it hit the limit before, none lost. bool-hol ended:
+  504 made-up Shells, only what point 6 names is wrong or unlike its twin (c2/hol/res.tsv).
 - The lead's order units set tickets aside (slotq.aside, ~/.slot-aside*): leave them alone.
 - CI of parked/bool-outside-ci2 starts again by itself after the release's CI.
 
@@ -116,7 +132,7 @@ SHELL-LOFTMIR-1MM-RIM-TWICE, SHELL-JACK-THIN-SPOTS (c2/jt/VERDICT.txt), the neck
 - Mac tests: rb.sh with NOSHAPE_RB_ONLY=1 and NOSHAPE_RB_HOST, always as a systemd unit writing to a file. Swapped OCCT
   library: `touch crates/kernel/build.rs`.
 - Handoff land: in bool-newton `git checkout -B bool-hand2 origin/main`, commit, land.sh as unit bool-land-hoNNN with
-  NOSHAPE_LAND_QUEUE_HOST=vibe2, then back to bool-newton. Next number: ho247. This file stays short: old state goes
+  NOSHAPE_LAND_QUEUE_HOST=vibe2, then back to bool-newton. Next number: ho248. This file stays short: old state goes
   to the archive, not into longer lines.
 
 ## CLEAN UP (exact paths, after searching queued tickets)
