@@ -1,5 +1,18 @@
 # design: current state (2026-12-27 05:46 UTC)
 
+## State 05:55 UTC, 12-27 (newest; where it differs from below, this holds)
+
+- **design-cut** (`cc9ac2cf87`, for 17:00): unchanged, nothing of it has run since 05:36. Units `design-ty4c` (ymini2), `design-cxs`, `design-cut`,
+  `design-cxn` (spark) wait for their hosts: don't start them again, read `ty4c.log`, `cxs.log`, `cut/cut.out`, `cxn.out` in /root/design-scratch.
+- **agent/design-typed** (worktree design-next): tip `1212e2cbfc`, **402** typed-in values left (574 before). Never compiled. spark's waiting copy is synced to it.
+  - `9451742e1a`: start_window.rs, start_search.rs named (`[start]`, `[start.table]`, `[start.tile]`, `[start.panel]`, `[start.search]`).
+  - `1212e2cbfc`: lead's order: search field, rows, divider and rollback bar of the Features and instance lists share the rows' edge, token
+    `shell.list-side` (8); `noshape_ui::list_room/list_split/list_row`. Click areas don't get smaller. The label search in the Details panel is as wide as the
+    picture. `Ruler::list(Some(bounds))` checks both; used in the three `stands_on_the_scale` tests. **To see in pictures**: feature list with a
+    selected row, bar and Parts divider; instance list with an exploded view (its bar now runs the whole width); Details with labels.
+- **Next**: preferences-ui: preferences_window.rs (43; read, no spec written yet), prefs_general (18), prefs_export_rules (16), numbering in the list below.
+  Then release-ui (not release_dialog) after asking look.
+
 ## NEWEST (12-27 05:46 UTC, wins over everything below)
 - **Runs not started yet, don't start again** (units active at 05:45): `design-cxs` (spark: app of `design-cut` = `cc9ac2cf87`, then unit `design-cut` = pictures + Classic compare -> `cut/cut.out`), `design-cxn` (spark: app + clippy of the cut after next), `design-ty4c` (ymini2, rerun of my fixed menu test; `ty4c.log`). spark is held by qa's takes, then skasm.
 - **Lead (05:3x)**: design-cut goes into the 17:00 release: rerun, app, pictures, Classic compare; every picture looked at at 200 %, light and dark, whole windows (rounding, dividers touching cards, cut shadows, text against its box) before the paths go to the lead; then queue it with land.sh without waiting. Meanwhile `agent/design-typed`. **At most 40 lines cut at 160 characters per command: grep, don't print files. End at 180k.**
