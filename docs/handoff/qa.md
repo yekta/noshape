@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-27 07:21)
+# QA handoff (agent qa; current state only, updated 2026-12-27 07:56)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,16 +7,23 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (2026-12-27 07:21 UTC)
+## RESUME HERE (2026-12-27 07:56 UTC)
 
-**v0.4.118 = fa3c322697** is out since 06:57 and checked: clean install and in-app update from 0.4.117 fine on Windows, macOS and Linux (compat/rel-0.4.118-install.log, evidence compat/rel-0.4.118-evidence). New rows: MAC-WINDOW-TALLER-AFTER-RESTART, IMPORT-FAULTY-PART-NOT-MARKED (P3).
+**v0.4.118 = fa3c322697** is out and checked: install, in-app update and 9 of 9 films (0.4.116, 0.4.117, clean install) fine on Windows, macOS and Linux; 0 of 195 documents Ok to Error against 0.4.117; 132 real Windows updates, none lost the app. Evidence compat/rel-0.4.118-evidence, compat/win118-updates.txt.
+
+**Blocker for 17:00: PIECE-ID-KEEPS-ITS-NUMBER (P1, skasm, first in line).** cd934f02dd gives the old id to the LAST body's piece instead of the first's: in documents saved by v0.4.118 the first piece loses name, colour, mates and drawing, with every feature Ok. DECISIONS 6c5786f014: the first body's piece keeps its number, name, colour, mates and views; the later piece gets its own number and default name, no inheriting. **When the fix is on green (lead's order):**
+1. The seven documents in vibe2 ~/keep/qa/split-ids (two, two-plain, two-rev, three, three-rev, comp, comp-plain; made by mksplit.py with v0.4.118's CLI ~/tmp/qa/cand-cli): `NOSHAPE_CONFIG_DIR=~/tmp/qa/twcfg QA_WORK=~/tmp/qa/w python3 twinsig.py <out> 5 <old cli> <new cli> *.noshape`, then bin/twindiff.py here. The first piece must be exactly as in v0.4.118; expected differences: the later piece's id, name and colour.
+2. Add a closed composite whose unmatched piece isn't the first (not tried yet), made with v0.4.118's CLI.
+3. The 190 saved documents (bin/twin.sh). Their assemblies seem to be empty, twindiff's "covered" line says how much was compared.
+Extrude, Hole and Split never shared ids. COMPOSITE-CUT-APART (P3) asked of live2 in REQUESTS 07:55: a closed composite cut apart becomes four solids in ours.
 
 **Running** (all paths under /root/qa-scratch; every part writes a "qa cut" line to /tmp/lead/qa-alerts, `bash bin/wait5.sh <units>` wakes on them)
-- qa-rel0118: update films from 0.4.116 and 0.4.117, then the 0.4.118 documents. After the films: 150 Windows starts, 130 Windows updates.
-- qa-click207: psui's own 207 clicks (Shell, Extrude, Move face) on 97bb65752d, on ymini behind core's ticket: compat/click207-97bb6575.txt. The repo's own hover test plays only 120 of them and passed.
-- qa-v2-beside: takes on vibe2 beside the slot (lead: at most 2 apps, load under 30, 8 GB free, no timings): hv.ord on the green into compat/green-hover.txt, then p17.ord and rest.ord on v0.4.118 into compat/base118.txt.
-- Split fixes (cd934f02dd, in green 3a34ae01ca) against v0.4.118: qa-clis-3a34 and qa-clilin-3a34 build the CLIs, qa-twin-split runs the 190 public documents by both versions on ymini2, qa-twin-priv the private ones on vibe2 (bin/twin.sh, twinsig.py, twindiff.py): compat/twin-split-3a34ae01*.txt. It also looks for two parts with one id.
-- qa-bigland: a "big change" line when bool's library or core's goggles round reaches a green: then `bin/twin.sh <old> <new> <tag>`, picks and 3 mm rounds.
+- qa-clickv2 builds psui's 207 clicks (Shell, Extrude, Move face) from green 465b4e0f36 on vibe2; qa-v2switch then restarts qa-v2-beside with the clicks first (GPU required): result in compat/green-hover.txt, line "probe207", log vibe2 takes-green-hover/probe207.log. A failed click is repeated alone once before it counts (lead). The repo's own hover test plays only 120 of them and passed.
+- qa-v2-beside: takes on vibe2 beside the slot (lead: at most 2 apps, load under 30, 8 GB free, no timings): hv.ord on green 8d2ad8c1c7's app into compat/green-hover.txt (7 of skasm's 8 played, 6 match; perpthird t1 differs only after SKETCH-MIDPOINT-SNAP-8PX; t2, thin faces and tie-both to come), then p17.ord and rest.ord on v0.4.118 into compat/base118.txt.
+- qa-clis-465b (macOS CLI on ymini, qa-bisect tickets go second on both Macs after core's part), then qa-twin-split: the 190 documents, v0.4.118 against 465b4e0f36 (split and wire operation), on ymini2, tickets of 38 minutes: compat/twin-split-465b4e0f.txt. If the fix lands first, stop both and start them on the newer green.
+- qa-twin-priv: the private documents on vibe2 behind bool's gate, against 3a34ae01ca (without the wire operation): compat/twin-split-3a34ae01-priv.txt.
+- qa-win118: 150 plain Windows starts (run 52077429638): compat/win118-starts.txt. Afterwards delete the remote branch parked/qa-win-118.
+- qa-bigland: a "big change" line when bool's library or core's goggles round reaches a green: then `bin/twin.sh <old sha> <new sha> <tag>`, picks and 3 mm rounds.
 
 **The 17:00 cut (v0.4.119) against v0.4.118:** order in compat/plan-1700.md, takes compat/p17.ord (111). The four big changes first: bool's OCCT library (0053, 0054), skasm's split fixes (c3c7f25d), core's goggles round, design's screens; none of them was on main at 06:50. spark is design's until 15:00, so vibe2 (behind bool's gate) and ymini2. ymini2 starts with documents, picks and 3 mm rounds as soon as a green holds one of them; the last release's own numbers are those of 1729fc2c (same code). Move compat/cut-pin and cut-first to the candidate; timers 15:45 and 16:50. skasm's list for checks and notes (8748555067): a click without a move before it, Parallel's turn, pattern spacing asked once, Offset from the click, tilted dimension's value, OK drops the picked edge, Measure's smallest and largest distance of two arcs. Question dialogs and Import measure 12.
 
