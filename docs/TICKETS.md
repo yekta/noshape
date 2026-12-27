@@ -28,6 +28,16 @@ copy; the small `.fs` cases are synthetic and may be typed into live). "main" = 
   custom feature OK, no notice (only the println line). A sheet that ends inside: opSplitPart throws SPLIT_FAILED, with `useTrimmed` too; uncaught the
   feature is in error, the notices panel says "@opSplitPart: SPLIT_FAILED" with its stack, no part is left; caught, the body is whole. The row's tooltip: "… did not regenerate properly: Tool entity cannot split the
   selected part/face." The std Split feature: INFO (row looks normal) and ERROR (row red).
+- [ ] P2 **FS-SPLIT-FLAT-FACE-TOOL (skasm; coded, lands with the split fixes)** opSplitPart with a flat face as the tool cut only under the face.
+  **Live (live2 12-27, two runs):** it cuts with the face's whole plane wherever the face lies; with `useTrimmed` beside the body = INFO
+  SPLIT_NO_CHANGE, over a part of it = SPLIT_FAILED, over all of it = cut. A sheet body as the tool is never extended.
+- [ ] P2 **SPLIT-SHEET-BESIDE-CUTS (core)** the Split feature extends a sheet body of one flat face to its whole plane (`resolve_tool` in
+  crates/model-core/src/regen/features/split.rs), so a sheet that lies beside the part, or ends inside it, cuts the part in two. Live's opSplitPart
+  never extends a sheet body: beside = nothing cut (INFO), ending inside = the Split feature's row is red (live2 12-27).
+- [ ] P3 **FS-SPLIT-CREATED-BY (skasm)** after opSplitPart `qCreatedBy(split, EntityType.BODY)` finds nothing in live (live2 12-27, two runs), in ours the
+  new piece. How a Boolean that cuts a body in two reads by history is asked of live2 (relay 12-27 01:30).
+- [ ] P3 **FS-CHANGED-FACE-OLD-QUERY (skasm)** a transient query of a face or edge whose outline an operation changed (the top round a pocket, a side a
+  slot or a split cuts) finds nothing afterwards in live (live2 12-27, two runs); ours still finds it. An edge the cut doesn't touch keeps its id.
 - [ ] P2 **OP-APPEARANCE-NEEDS-COLOR (psui)** part_set_appearance refuses `tessellation` or `transparency` without `color`, and leaving out
   transparency or tessellation sets it back to its default: what isn't given stays as it is.
 - [ ] P3 **CLI-UNKNOWN-COMMAND-OPENS-APP (psui)** (reported) `noshape update --help` opens the app instead of naming the unknown command.
