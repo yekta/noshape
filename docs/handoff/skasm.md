@@ -1,6 +1,6 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-27 20:55 UTC. Read docs/DECISIONS.md first; history (all states until 12-26 16:44) is in docs/handoff/archive/skasm.md.
+Updated 2026-12-27 20:53 UTC. Read docs/DECISIONS.md first; history (all states until 12-26 16:44) is in docs/handoff/archive/skasm.md.
 
 ## Newest (12-27 20:55, wins over what stands below)
 - **Piece names (SPLIT-PIECE-NAME-COLOUR): green, QUEUED since 19:54** as 1a35da94e6 (= 4f07063e25 rebased), third behind psui-bom and 776dfea9 in
@@ -10,15 +10,20 @@ Updated 2026-12-27 20:55 UTC. Read docs/DECISIONS.md first; history (all states 
     line's middle sat half a pixel off. Exact offsets from live's coordinates (/root/tmp/skasm/fit2.py, origin px (1082, 519.5)): 8 px left snaps, 8.62
     left with 7.42 below doesn't; 7 below snaps, 7.25 doesn't; 7.75 above snaps, 8.75 doesn't. Now the square a pointer lights points in (0734604a75).
     The SKV variants and the Origin exception are gone, no recording needs them.
-  - Running: ymini sa8 (named takes, 3,715 takes, solver + scene tests, clippy; mid5/sa8.txt, results in skasm-keep/sa8), ymini2 pmain (REAL main be1dd4a4e9 +
-    the player fix, 3,709 takes; mid5/pmain.txt), then by itself ymini2 ui8 (whole UI crate; mid5/ui8.txt).
-  - **mid/both.txt is NOT main**: that build already had the first box. Every "worse than main" count up to 20:47 was against it. Compare with
-    pmain's run.txt instead: change `main=` in /root/tmp/skasm/mid5/ab.py.
+  - **THREE runs, started by units here, no hand needed.** Commit under test: 0734604a75.
+    1. ymini2 pmain: REAL main (be1dd4a4e9 + the player fix), 3,709 takes; built 20:51, playing. mid5/pmain.txt, skasm-keep/pmain/run.txt.
+    2. ymini 1798404591.91613 (sa8): named takes, 3,715 takes, solver + scene tests, clippy; about 26 min. mid5/sa8.txt, skasm-keep/sa8/run.txt.
+    3. ymini2 1798404702.66699 (ui8): the whole UI crate, about 15 min, behind psui's 63725. mid5/ui8.txt, skasm-keep/ui8/ui.log.
+  - **Then: `bash /root/tmp/skasm/mid5/final.sh`** (fetches both, prints the return codes and every take worse than real main). Queue from skasm-perp with
+    tools/tiers/land.sh only if: TWO, TESTS, CLIPPY and UI rc 0, no take worse without a named reason (us201-tangent-circle has one: its t2, t3 match),
+    sk550 step 15 right on mine (and main's result named). **Anything red or missing at 21:45: next release**, no discussion.
+    The piece names be1dd4a4e9 at the branch's foot are the same patch as the queued 1a35da94e6: land.sh's rebase drops them once those are landed.
+  - **mid/both.txt is NOT main**: that build already had the first box. Every "worse than main" count up to 20:47 was against it (also ab.py's).
   - **sk550 step 15:** the take player left its pointer on the face after the click on Show constraints, so it never crossed the block's edge as live's
     did. Fixed in c0bd59e53c; my version now gives live's PERPENDICULAR; main's side comes from pmain. Step 37 is a difference of its own, before and after (SKETCH-TRIM-CLICK-BY-TILE).
   - **Arcs:** live2's rule is in: the left end stays unless the right one lies more than 21.1 degrees lower; one above the other: the lower stays. All 64 drags fit.
   - 937c17ee15: a constraint's tile is hit up to 24 px right of its left edge (hm1227-sk-dimtile s96); play t1 and t2 in the app after it.
-- **agent/skasm-stack-d is now 97b9d57550** (skasm-next, untested): the 4 FS-SPLIT-CREATED-BY commits + a click on the Explode step dialog beside its
+- **agent/skasm-stack-d is now 97b9d57550** (branch only: skasm-next stands detached on 0734604a75 for sa8, check it out again after; untested): the 4 FS-SPLIT-CREATED-BY commits + a click on the Explode step dialog beside its
   fields takes the keyboard off them (ex135-two-instances s16: live's click at (456, 308) hits the dialog, not the part). After uia run
   /root/tmp/skasm/stackd-host.tmp.sh on ymini (copy it into skasm-next, rb.sh from there): model crates, slow set, assembly-ui, clippy, then
   asm-scissor-lift's opening with a release CLI already there (SPEED-ASM-OPEN: the old samples are from before 6939ddf9cf). Land after the piece names.
