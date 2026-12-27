@@ -235,7 +235,7 @@ copy; the small `.fs` cases are synthetic and may be typed into live). "main" = 
   docs-import-split) In "Import to Noshape" on the Documents page the small text of the card "Split into multiple documents" ("Groups
   subassemblies with their parts in the same document") ends about 3 px above the card's lower edge and about 5 px from its sides; the
   picture above it has 9 px. Nothing is cut off. The rest of the question dialogs, Import windows and messages is right at corner 12.
-- [ ] P0 **FILLET-TRIM-SLOW (core)** (side: ours; NEW in v0.4.119, holds it; qa 12-27, vibe2, in turns with v0.4.118, 2 runs each, CPU time up as well, every status the
+- [x] P0 **FILLET-TRIM-SLOW (core)** (core 12-28: fixed, a round that stays clear of a sharp edge or ends exactly on it has no ball tools made; bool's gate and qa's timing 12-28: 3,324 fillet picks and all Shell picks, no Ok lost, 231 documents with none slower; dock 403 57 ms, 405 432 ms; pulley 62 ms) (side: ours; NEW in v0.4.119, holds it; qa 12-27, vibe2, in turns with v0.4.118, 2 runs each, CPU time up as well, every status the
   same) dock: feature 403 (Fillet) 0.04 -> 0.95 s, feature 405 (the pattern that repeats it) 0.35 -> 4.3 s, the document 10.0 -> 15.2 s. AppleWatchDock: 0.05 -> 0.95 s,
   0.39 -> 3.9 s, 9.3 -> 13.1 s. 5501f686 is fast (405: 0.47 s), 0088dfd7 slow (3.91 s); the only change to rounds between them is "a round that runs past a sharp edge is
   trimmed by the face beyond it" (9d29cdd10a on main, follow-up 612f0a23db). Not proven by a build without it. The documents are private: vibe2 only, never in the repo.
@@ -245,7 +245,7 @@ copy; the small `.fs` cases are synthetic and may be typed into live). "main" = 
   Plain copy with the same times: column 40 x 16 mm, corners R2.5, 78 high; groove 0.7 deep, 1.6 high from z 23.9; R0.4 on both edges of its foot, Allow edge overflow
   on; groove and round patterned 5 times, 2.4 apart: Fillet 0.026 -> 1.01 s, pattern 0.22 -> 4.5 s, same faces, edges and volume. 0.79 deep 1.05 s; 0.80 and 0.81 still
   0.13-0.16 s for 0.025. vibe2 ~/keep/qa/groove-column.noshape, built by ~/keep/qa/ud119/ring.py. core makes it a normal test. New check before a fillet lands: docs/TESTS.md.
-- [ ] P3 **FILLET-PULLEY02-SLOWER (core)** (side: ours; qa 12-27, 5aeafcf4 against v0.4.118, ymini, in turns, 6 runs each) pulley02-maxwell
+- [x] P3 **FILLET-PULLEY02-SLOWER (core)** (core 12-28: fixed, a round that stays clear of a sharp edge or ends exactly on it has no ball tools made; bool's gate and qa's timing 12-28: 3,324 fillet picks and all Shell picks, no Ok lost, 231 documents with none slower; dock 403 57 ms, 405 432 ms; pulley 62 ms) (side: ours; qa 12-27, 5aeafcf4 against v0.4.118, ymini, in turns, 6 runs each) pulley02-maxwell
   Comes with 0088dfd7 too, as FILLET-TRIM-SLOW (qa 12-27 22:35, 6 runs each in turns): Fillet 1 0.12 s on 5501f686, 0.32 s on 0088dfd7, Ok in both; v0.4.118 is
   level with 5501f686. Over 20 % and 0.1 s, so the fix has to bring this one back as well.
   Fillet 1: 9 -> 66 ms, Ok in both. Below the limit that holds a release (0.1 s). c2-sm-louver's whole regeneration 1.18 -> 1.32 s (12 %),
