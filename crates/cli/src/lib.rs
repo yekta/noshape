@@ -24,14 +24,26 @@ fn all_tools_arg() -> Arg {
 const COMMANDS: [&str; 5] = ["mcp", "call", "batch", "tools", "docs"];
 
 /// Whether the app binary's first argument is a CLI command (or --help,
-/// --version) rather than a document to open or a `--demo` flag.
+/// --version) rather than a document to open or a `--demo` flag. A word that is neither a command nor a file is
+/// the CLI's too, which names it as unknown instead of opening the app.
 pub fn is_command(arg: &OsStr) -> bool {
+    is_command_in(arg, std::path::Path::new(""))
+}
+
+/// [`is_command`] for a terminal in `folder`.
+fn is_command_in(arg: &OsStr, folder: &std::path::Path) -> bool {
     let Some(a) = arg.to_str() else { return false };
     if COMMANDS.contains(&a) || matches!(a, "help" | "--help" | "-h" | "--version" | "-V") {
         return true;
     }
     // A path or a flag: the app (without building the registry).
-    a.bytes().all(|b| b.is_ascii_lowercase() || b == b'_') && registry::groups().contains(&a)
+    is_word(a) && (registry::groups().contains(&a) || !folder.join(a).is_file())
+}
+
+/// Written like a command: `update`, `auto-update`; not a path or a flag. The Windows launcher (crates/launcher)
+/// has the same rule.
+fn is_word(a: &str) -> bool {
+    a.starts_with(|c: char| c.is_ascii_lowercase()) && a.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'_' || b == b'-')
 }
 
 /// The clap command tree: one subcommand per group, one per operation.
@@ -248,5 +260,17 @@ mod tests {
         for a in ["/tmp/a.noshape", "a.noshape", "--demo", "--demo-drawing", "Documents"] {
             assert!(!super::is_command(OsStr::new(a)), "{a}");
         }
+        // An unknown word (`noshape update --help`) is named, not opened as a document; a file of that name is.
+        for a in ["update", "auto-update"] {
+            assert!(super::is_command(OsStr::new(a)), "{a}");
+            let e = super::command_named("noshape").try_get_matches_from(["noshape", a, "--help"]).unwrap_err();
+            assert!(e.use_stderr() && e.to_string().contains(&format!("'{a}'")), "{e}");
+        }
+        assert!(!super::is_command(OsStr::new("")), "no name");
+        let dir = std::env::temp_dir().join(format!("noshape-cli-word-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(dir.join("update"), "").unwrap();
+        assert!(!super::is_command_in(OsStr::new("update"), &dir) && super::is_command_in(OsStr::new("feature"), &dir));
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 }

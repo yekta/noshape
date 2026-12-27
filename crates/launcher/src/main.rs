@@ -8,14 +8,19 @@ use std::ffi::OsString;
 use std::process::{Command, Stdio, exit};
 
 /// Whether the first argument opens the app rather than runs a command. The app decides with the operation
-/// registry (noshape-cli `is_command`); commands and groups are lowercase words, so a path or a flag other than
-/// --help / --version opens the app.
+/// registry (noshape-cli `is_command`); commands and groups are lowercase words, so a path, a file's name or a flag
+/// other than --help / --version opens the app. An unknown word is the CLI's, which says so.
 fn opens_app(first: Option<&str>) -> bool {
     match first {
         None => true,
         Some("--help" | "-h" | "--version" | "-V") => false,
-        Some(a) => !a.bytes().all(|b| b.is_ascii_lowercase() || b == b'_'),
+        Some(a) => !is_word(a) || std::path::Path::new(a).is_file(),
     }
+}
+
+/// As noshape-cli's `is_word`.
+fn is_word(a: &str) -> bool {
+    a.starts_with(|c: char| c.is_ascii_lowercase()) && a.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'_' || b == b'-')
 }
 
 fn main() {
