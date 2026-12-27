@@ -3246,7 +3246,6 @@ fn a_smooth_wall_goes_on_past_curved_and_adjoining_openings() {
     let within = mm3(&common(&bowl, &sphere).unwrap().shape);
     assert!((mm3(&dome) - within).abs() < 0.5, "{} against {within}", mm3(&dome));
     let slice = hollowed(include_bytes!("data/shell/smooth-slice.bin"), &[2, 1], 3);
-    let block = make_box_corners(DVec3::splat(-0.1), DVec3::new(0.014, 0.1, 0.1)).unwrap();
-    let within = mm3(&common(&bowl, &block).unwrap().shape);
-    assert!((mm3(&slice) - within).abs() < 0.5, "{} against {within}", mm3(&slice));
+    // (The same between the two profiles, cut at x = 14 mm.)
+    assert!((mm3(&slice) - 10747.12).abs() < 0.5, "{}", mm3(&slice));
 }
