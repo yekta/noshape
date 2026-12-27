@@ -1,9 +1,21 @@
-# design: current state (2026-12-27 15:40 UTC)
+# design: current state (2026-12-27 16:27 UTC)
 
 Rewritten 12-27; the history is in git (this file at `8d0499ae99`). Briefs: `/root/lead-scratch/design/prompt-common.txt`, `prompt-design.txt`; the plan is docs/DESIGN.md.
 I own `crates/theme`, `crates/ui`, `crates/gallery`, the guard, app-core's widgets, the screens' migration. look owns icons, view cube, the 3D view's look, empty pages, `preferences-ui` (I have it for the typed-in values), `ui/src/page.rs`, analysis panels, section, Isolate, title bar.
 
-## 12-27 15:55 (read first, then the 15:40 section)
+## 12-27 16:27 (read first; wins over everything below)
+Next cut: worktree `design-next`, branch `agent/design-typed`, tip `330e8e93f7`, local only, NOT built or played since `a6d79c5237`.
+**Lead's order (16:25), for the next build, none started:**
+1. The gap Versions panel to feature list is 12 px, dialog to its panel 8: one token for both.
+2. Constraint manager: the switch "Automatically select constraints" stands left of its label; label left, switch right as everywhere.
+3. Variable Studio: column titles are centred over left-aligned cells and cell text starts 8 px in; both start at 12 like fields.
+4. Then the 11 other scenes. Classic: no pixel may differ in the moved dialogs. Queue for 05:00 only when all is green and look's `agent/look-fields` is on main; later than 22:00 it waits.
+**Pictures:** 13 scenes accepted by the lead, in `/root/lead-scratch/design/next-13/`. Fixed in code, to replay from a new app: r-asm, r-bom-props, r-table, drw-sheet-properties, drw-drawing-properties-panel, drw-datum-target-panel, q-chooser, t-linestyle. Never judged: f-explode-bar, r-drawing, r-dr-custom. t-bar shows no tooltip.
+**Red box tests**, fixed in `cba22a4186`, not yet run: Profile's text 12 in, Tab manager rows 48, Performance rows 28, version chip 20 (screens wrong); the Documents test had no file for its document (test wrong).
+**Running:** `design-ty6-mac` (ymini, log `ty6-mac.log`, tree `cba22a4186`) and `design-ty6-linux` (vibe2 from 16:35, `ty6-linux.log`, takes the tree as it is then); script `ty6-host.sh`; it prints the folder's size but doesn't stop at 5 GB: read the SIZE lines. No clippy in either. `design-cnrun` (spark, `cnrun.log`): Classic comparison parts 1-6 of app `89a8cadeca`, waiting for the slot since 15:53; the drawing dialogs need a second run with the new app.
+**Queued landing** `803175ca` (text room) starts 16:31 on vibe2: look at its result first; a failure is the first task.
+
+## 12-27 15:55 (older)
 - `design-next` tip `a6d79c5237`, copied to ymini (its run `design-ty5` still waited). NOT compiled yet. Two commits since 15:40:
   hover fills through `pointed`/`button_pointed` (Release dialog and five other places); drawing dialogs and Drawing properties:
   fields 32 high, rows 40 (`line_box`, `line_height`, `line_row`, `field_tool`), pick fills its field, Targets box 32 high, framed
@@ -16,7 +28,7 @@ I own `crates/theme`, `crates/ui`, `crates/gallery`, the guard, app-core's widge
 - Next: ymini's findings; judge nx13e/f; build a new app of the tip on spark; play drw-*, q-chooser, t-linestyle, r-drawing again
   (look for rows that touch in Hole table, Detail, Section, Table, Weld); then all 18 plus lists to the lead together.
 
-## 12-27 15:40 (read first; wins over the sections below)
+## 12-27 15:40 (older)
 - `design-next` = branch `agent/design-typed`, tip `ff1a0592c5`, on look's `agent/look-fields` (`d73bbeaafc`, not on main; look sends the sha it
   lands as): then `git rebase --onto origin/main d73bbeaafc`. Syntax, guard, theme tests green; NOT compiled, no picture, no Classic comparison yet.
 - Typed-in looks: 30 left, all look's (viewport.rs 10, analysis_tools.rs 20). Mine are at 0. look knows which of its files I touched.
@@ -92,7 +104,7 @@ Tip of design-next: `d610a1914c` (on `5a484e2efa`, `32ee47a19f`). Syntax and sty
 Running: units `design-nxnext` (spark: app of the tip, then 7 scenes into `nx13d`; log nxnext.log, nxapp.log), `design-nxrest` (then 11 scenes into `nx13e`, 6 into `nx13f`; log nxrest.log), `design-ty5` (ymini: clippy and tests of the tip; ty5.log). Both hosts' waiting copies are at the tip.
 Next: compile errors if any; look at nx13d/e/f at 200 %; Scale's arrow 2 px left (drawing_sheetprops.rs); values tooltip's room (assembly_flyout.rs); deliver all 18; tell look about section_dialog.rs and before the Release dialog; then release_dialog.rs (94).
 
-## Since 15:00 (read first)
+## Since 15:00 (older)
 Lead's order of 14:56: six faults in the next-13 pictures, then the eight screens not ready, all 18 again from one app, then the
 207 typed-in looks (Release dialog first; look keeps the 3D viewport and Measure).
 - **In `design-next` 32ee47a19f, checked for syntax and guard only, NOT COMPILED, no picture seen:**
@@ -107,21 +119,6 @@ Lead's order of 14:56: six faults in the next-13 pictures, then the eight screen
 - To check in the first build: `let mut fold` in render_feature_row (borrow), classic_tests' `room`, dialogs with `query_box`.
 - Unit `design-nxnext` still builds and plays 088d498921 into nx13d; `lost2/` and `link2/` are played, not looked at.
 - c6ee981c2b is on main (cd8b067848); 803175ca waits in the queue for 16:31.
-
-## Since 14:54 
-
-- **next-13**: 10 screens, light and dark, checked, are in `/root/lead-scratch/design/next-13/`. Tools: `n13/scan.py`, `n13/duo.py`
-  (two crops at 200 %, light beside dark), `n13/sheet.py` (whole windows).
-- **Running**: unit `design-chain2` (Interference with both kinds of pair -> `lost2/`, Change configuration -> `link2/`), then unit
-  `design-nxnext` (builds design-next `088d498921`, plays seven scenes -> `nx13d/`; log `nxnext.log`). Not looked at yet.
-- **Fixed in `088d498921`**, not seen on the screen yet: the drawing panel's shadow was cut at the bottom (the canvas clipped it);
-  rows of Insert view, of Drawing properties (ticks 32 high); the button beside Format (28); Constraint manager's grids 1 px off.
-- **Still to fix**: exploded views' rows and rollback bar touch the card (`assembly_panels.rs`, `ex-row-*`: `list_row` -> `list_item`;
-  the bar too), its guide line runs on below the bar; the 3D view ends 5 px before that card; Sheet properties: Scale's arrow 2 px
-  left of the others; Adjust linestyle: the colour button ends 4 px before the card's texts.
-  One look for picks: `pane_pick` = `pick_chip` (28 high, 1 px inside, text at 12), empty boxes' hint at 12, 10 places.
-- **For look**: Section view's plane button; in light, the arrows to drag (Extrude, Section view) are nearly the ground's colour.
-- r-vars not looked at at 200 % yet.
 
 ## Since 14:44
 
