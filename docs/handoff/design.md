@@ -8,6 +8,8 @@
   Create version, tab / part rename and menus with long names. Not given to next-13 yet: `own3-cli-tool/03`, `own3-matlib-update/10`, `own3-long-tab/15`.
   Still to look at: own3-focus-properties/15, own3-focus-version/10, own3-empty-assembly/12, own3-env-profile, own3-revision-template, own3-publish-fs,
   own3-release-reject (sheets p1..p4.png in design-scratch), nx21-01 and on (batch.txt).
+- look's app for Mac pictures: ymini2 `~/noshape-host/agents/look-sketch/target/debug/noshape` = `87940d0b42` + look-last `13a28e06fa` (closed outline, title bar and tab
+  folder fixes, Mac picture patch). look shoots from it until ~22:55: leave the file, copy it to use it. Not tested or clippy-checked yet. My merge holds the older c475d4d90a.
 - 514539 was at nx21-07 at 22:19; the app build (design-nxapp) waits behind it, then sptest, then nx2nd.
 - ymini2 76302 RUNS since ~22:16 (ty6-mac2.log: read it when it ends); ymini 6311 waits. Dead ticket 21591 was mine: removed; 23525 and 44138 are not mine, left.
 
