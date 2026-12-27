@@ -30,7 +30,19 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (12-27 22:21, newest; where it differs from below, this wins)
+## NOW (12-27 22:33, newest; where it differs from below, this wins)
+- **s1 part 3 (the stack):** clippy, small, asmui (drawing-ui, assembly-ui) green; ops red only for THREE tests whose files my source copy lacked
+  (tests/ui-parity/files: dx-image.png, uip-box.stl, uip-blend-block.step). Files sent, and part 4 now runs **ops2** (all of ops) before model and ps.
+  So: land when part 4 says "done part 4, r 0" (psui-land-spl, then psui-land4); part 3's "r 1" is those three. The END line says rc 1 whatever happens.
+- **ASM-TRIAD-RING-ANGLE solved (replay tool, not the app):** canvas 1673 x 886 centred at (1082.5, 519), pointer at whole pixels + half a pixel right and
+  up: triad5 s59 72.696 on paper, live 72.699 (as aimed 72.473); triaddrag s72 18.25 and triad2 s44 18.31, both snapped to 20 as live. In psui-dragpx
+  **8c9c84eace** (parked; `live_held_px` for instance and triad drags). Add hm1224-asm-triaddrag t1, triad2 t1, triad5 t1 to rp.lst; tick once replayed.
+- **Cylindrical past its limit, closed (live2 22:24: the turn is chance, the height isn't): psui-turns cec2d2e5d9 queued 22:31** (parked): new scenario field
+  `free_turns` (README): ours is turned to live's angle, height, tilt and axis compared. The three takes match fully on the stored replays (50, 37, 42 states).
+- psui-solver (5cccc96030, checked out in psui-bom's branch list; psui-bom now has psui-turns): v1 waits for its slot on ymini2, rn4 on spark.
+- Insert drop: live2's insdrop-thrice / -late takes aren't on main yet (22:32), so `live_defects` can't be added there; live2 has the text (relay 6839).
+
+## 12-27 22:21
 - **Order from the lead:** land each as it turns green, for the release AFTER 05:00: spline, cfgsel + blame, next4, then the solver. New runs go to ymini2 (ymini has five waiting); ymini2 is at its 150 GB limit: no new folders there.
 - **psui-stack** (parked, main + 15 commits, WITHOUT asm6) = **psui-land4** (next4 + cfgsel + blame, 8 commits) + **psui-land-spl** (spline, 7 commits); all rebased cleanly. Its checks run on ymini in s1's place (s1.log, "STARTED part 3 of the stack"): clippy green, then app-core, scene, assembly, model-core, model-data, ops, assembly-ui, drawing-ui; part 4 model, part-studio-ui. s1's END is rc 1 whatever happens (part 1's old clippy error): read "done part 3 / 4, r 0".
 - Both parts green: land psui-land-spl and psui-land4 from psui-next3 (land.sh as a unit), then tick PS-CONNECTOR-CURVED-SIDE-TURNS, PLANE-PICKED-VERTEX-RED (matrix cells to "="), DRW-SYMBOL-DRAG and MENU-ROW-MATE-MARK once rn4's replays are read.
@@ -42,22 +54,6 @@ docs/DECISIONS.md (read first; it wins over anything here).
 ## Before (12-27 21:52)
 - **On main (40d5ce3b): psui-nx3b and psui-key**, so in the 05:00 release. Tickets ticked. vibe2's ~/agents/psui-bom deleted. The local worktree
   psui-bom now has **psui-solver** checked out (next4 is only a branch, parked).
-- **1. psui-solver (from main, parked, lands FIRST, alone): ticket P2 ASM-RELATION-DRAG-STOPS-SHORT.** Two faults of ours: (a) a part 70 mm off its axis
-  was turned about its own origin, the steps crept into the 100-step cap: now about its mates' connectors (`apply_delta_about`, `anchor`); (b) one solve
-  counted a screw's / rack's turns from where the step began, wrapped at half a turn: now read from the travel (`travelled_turns`, `relation_residual`).
-  The test is still RED (dx1.log, spark, a+b): the rack lands on 9.158 at every origin, but the screw goes up 13.776 mm (live 11.123: 496 deg is no nearest
-  point; the valid ones are 400.5 and 573.7, da/land.py) and the gears are far off. Cause so far: only the FIRST of the four steps, from rest, lands wrong,
-  in every case, whatever the origin (rack 8.749 mm for 2.29, gear 115 px off for a 50 px pull); from the second on a step lands. The Python model
-  (da/lm4.py, lm6.py) has no such jump and gives live's values. Next: **dx2.log** (unit psui-dx2): each path taken (PATH ...) and the Levenberg steps
-  (LM in / it / out) of every solve: read the first "PATH" to "DBG ... k1" of each case. Fix it in psui-bom, then `touch /root/psui-scratch/v1.go`:
-  **psui-v1** (v1.log, ymini2, after n4's END) runs psui-solver's tip: red without point / turns (v1no/*.rs, remake them), all of assembly, clippy,
-  assembly-ui, ops. "Without turns" must be red, else add a case with a step over half a turn. All green: land from psui-bom.
-  Note: "Dragging a part on a screw, rack or gear relation takes it all the way to the pointer."
-- **2. psui-spline = 10dbbfe4f0** (parked): s1 on ymini: its tests green, each control red, clippy's one error fixed in the newest commit (run clippy again),
-  part 2 green (assembly, model-core, model); parts 3 and 4 run. On asm6: to land before asm6 it needs its own base; else after asm6.
-- **3. psui-next4 = ac70d1ae25** (parked): n4 parts 1 and 2 green, part 3 waits on ymini2 (`cover` must be red, `left` green). rn4 (spark, 119 takes) waits.
-- **4. psui-cfgsel e7d039c015 / psui-blame 7d3ab37909** (parked, on an older next4: rebase --onto): all green but ops' agent_api_reference_is_current, which
-  my copy lacked docs/AGENT_API.md for: run that one test with psui-blame's docs, then land. cfg29 to replay.
 - **psui-dragpx = 45003a8b99** (parked; in psui-next3; on asm6): the replay's press at live's pixel, the four lost commits of psui-replay, held hovers, and the
   solver commits (drop them once psui-solver is on main). psui-d1 (d1.log) tests it on ymini after s1; then an app on spark, takes of rp.lst.
   Close ASM-DRAG-ANGLE with it. Still open: drags past a slide limit (asm41-cylindrical, asm433-cyl-limits-*): live2 asked for second takes.
@@ -110,7 +106,6 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - ymini2 psui-undo/target/ui-bench deleted; ymini has none.
 - Worktree psui-bom is on psui-asm3. Branch psui-asm4 (= psui-nx2, empty) is for the next assembly tickets.
 - ASM-DRAG-UNDO-ON: no fault of ours found. Live's part didn't move at all in either take; ours moved, so Undo was off. In gear-ratio1 the same press at s64 moves the part and Undo is off. In live's takes with a held drag that moved a part Undo was off, but for a few known own cases (dialogs, triad centre, mate connector). Retake of insert-drop s29 asked of live2 (relay file, 15:52); close when it's in.
-- ASM-TRIAD-RING-ANGLE: live's raw angle by my geometry is 17.55-17.58 deg from the press as recorded, 18.0 with both pointer places floored to whole pixels, and the snap rule (within 0.4 of a 5 deg step) turns 18.0 into 20. So the likely cause is a whole-pixel pointer in live; not proven. Two open points: a) ours' free angle in triad2 is 17.044, not explained; b) live's runner takes the ring 105.4 px from the centre along the axis (91 px ON SCREEN up z), our target is at 94 px (assembly_ui_state.rs:62, whose comment reads the 91 as the length along the axis). Next: put the target at 105.4, check that it still hits our ring, floor the pointer in the runner's drags, replay triaddrag, triad2-5. Scripts: /root/psui-scratch/rg5.py, rg6.py.
 
 ### 15:42 UTC 12-27 (goes with the 15:3x block below)
 - P1 ASM-MATE-VALUE-WRONG-WAY is in TICKETS. psui-nx2 (3875c50544) is NOT queued: queue it when its two new tests and b1 (ymini) are green and cfg29 finds its tab. spark mt3 and b1 both still wait for a slot; still full at 16:35: run them on vibe2 (lead).
