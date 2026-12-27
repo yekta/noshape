@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-27 21:47)
+# QA handoff (agent qa; current state only, updated 2026-12-27 21:49)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,7 +7,7 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (2026-12-27 21:47 UTC)
+## RESUME HERE (2026-12-27 21:49 UTC)
 
 **HOLD on v0.4.119 (4a5f765cbc), in TICKETS' newest blockers section; nothing is published or tagged. The next release is the 05:00 one** with core's fix, or without
 9d29cdd10a + 612f0a23db and the fillets built on them if no tested fix by 03:30 (lead). Taking both out of 4a5f765cbc gives no conflicts (/root/qa-scratch/revtry.4oPY/t, nothing
@@ -18,11 +18,9 @@ committed: `git worktree remove --force` that path when done).
    land; it FAILs the slow build; its trial on 5501f686, which must PASS, was running at 21:23: output in the harness task b8xamqe58, or run it again), then vp.sh's two documents
    with that CLI against v0.4.118, the tests of the two commits, and shapes.py against 5aeafcf4. Bar: each feature within 20 % or 0.1 s of v0.4.118, bodies as v0.4.119's or
    better. c2-valve-config's exception ends with the fix if it is the same cause. Take HOLD out of TICKETS only when it passes.
-3. **Private timing** (v0.4.118 against 5aeafcf4; interim sent to the lead 21:47): udp1.jsonl 29 documents, 2 rounds; udp2.jsonl 6 rounds of dock and AppleWatchDock only, slowdown
-   confirmed (403 0.04 -> 1.0 s, 405 0.4 -> 4.4 s). `python3 ~/keep/qa/ud119/ovr.py <full path of the jsonl>` lists what is over 0.1 s slower. Nothing Ok -> Error.
-   Second ticket **qa-ud2** behind bool's picks: rack2 and dimple_rims_curved 6 rounds (ud2a), shell_after_fillets 4 (ud2c; its failing Shell +3.3 s, 10 %), b6v2 2 (ud2d), and first
-   dock, AppleWatchDock, rack2 with core's fix if it is there as ~/keep/qa/clis/fix (ud2b); ud2.log, UD2-DONE. If rack2 feature 54 (chamfer, 1.21 -> 1.45 s, one slow round of two)
-   holds up: its cause, 5501f686 against 0088dfd7 first. Not measured: dji-goggles-integra-ref. Verdict to the lead by 22:35.
+3. **Private timing of v0.4.119's engine is settled** (lead 21:46; not going out): only dock and AppleWatchDock 403 and 405 are over the limit; shell_after_fillets' failing Shell +10 % is under it.
+   Still to come: **qa-ud2** behind bool's picks, 4 rounds of rack2 (feature 54, chamfer) and dimple_rims_curved -> ~/keep/qa/ud119/ud2a.jsonl, ud2.log. If the chamfer holds up: 5501f686 against
+   0088dfd7 first. core's fix is timed only on the build core confirms (bool has b781b5a9f7, not confirmed as final). GOGGLES-OPEN-TWO-MINUTES filed (bool, P2).
 4. **qa-vp** (vibe2 unit, queued behind it): c2-valve-config 3 and 1 mm and pulley02-maxwell on v0.4.118, 5501f686, 0088dfd7 -> ~/keep/qa/ud119/vp.log, VP-DONE. Tell the lead.
 5. **Classic dark is done** (168 recordings, 0 not measured, nothing worse; lead told 21:27). Expected against v0.4.118: clock times, folder path, under a right-click menu an unlit row,
    no eye, no outline, menus 1 px lower or 18 px higher (a row that now wraps).
@@ -35,9 +33,11 @@ committed: `git worktree remove --force` that path when done).
 
 **Plan for the 05:00 candidate (12-28).** Statuses, shapes and timing against v0.4.118 (the last release, bin/lastrel.sh finds it); recordings against main4a5f765c, whose
 differences from v0.4.118 are all judged. First of all item 2 above on the candidate's CLI.
-1. As soon as the lead has named a commit: `systemd-run -q --unit qa-on0500 -E HOME=/root
-   -E PATH=$PATH /bin/bash /root/qa-scratch/bin/on0500.sh <sha>`. It builds the app on vibe2 (from nothing: the old target is deleted)
-   and plays compat/on0500.ord, 239 recordings, in 6 slot tickets at most, what the changes touch first (compat/touch-groups.json has every recording per change):
+1. The lead sends the sha: main once the fillet work has landed, plus core's speed fix. Then `systemd-run -q --unit qa-on0500 -E HOME=/root
+   -E PATH=$PATH /bin/bash /root/qa-scratch/bin/on0500.sh <sha>` (log compat/on0500.log). In the lead's order: its release CLI on vibe2 (clis/<sha8>), then **the private documents, due
+   by 04:00**: ~/keep/qa/priv0500.sh in two slot tickets under 40 min, light (fillet-private.sh, then the others, rack2 4 rounds) and heavy (shell_after_fillets, b6v2, dji-goggles-integra-ref,
+   plt_base, plt_full, b6v1, rims_ok_alone, interference_misses last), 2 rounds each -> compat/priv0500-<sha8>-{light,heavy}.txt, judged by udjudge.py (SLOWER, WORSE, NOT MEASURED). Then the
+   app (from nothing: the old target is deleted) and compat/on0500.ord, 239 recordings, in 6 slot tickets at most, what the changes touch first (compat/touch-groups.json has all per change):
    50 of 812 with a row's right-click menu and 60 of 121 with a mate's value or Opposite direction (psui), 6 with Split and a row menu (skasm), 20 of 105 with
    Shell (bool's slit edges), 8 with Enclose and 20 of 419 with Fillet (core), then the 83 new or changed on main since the tag.
    **The 76 unplayed ones run on spark** (local unit qa-unpl76, since 21:30, main4a5f765c, 3 tickets of at most 40 min, behind design's pictures) -> compat/unpl76.log, /tmp/lead/qa-alerts.
