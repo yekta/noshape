@@ -1370,7 +1370,7 @@ fn pattern_solid_faces(ev: &mut EvalCtx, refs: &[Reference], transforms: &[DMat4
     let instances: Vec<Instance> = transforms.iter().enumerate().map(|(k_, m)| Instance { code: instance_number(names.get(k_).map(|s| s.as_str()).unwrap_or(""), k_), t: k::Transform::Matrix(*m) }).collect();
     let bodies: Vec<(BodyId, Vec<usize>)> = by_body.into_iter().map(|(b, fs)| (ev.ctx.bodies[b].id.clone(), fs)).collect();
     for (id, faces) in bodies {
-        pattern_faces(ev, &id, &faces, &instances, true)?;
+        pattern_faces(ev, &id, &faces, &instances, true, None)?;
     }
     Ok(Some((Vec::new(), Vec::new())))
 }
