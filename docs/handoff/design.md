@@ -1,35 +1,71 @@
-# design: current state (2026-12-27 15:30 UTC)
+# design: current state (2026-12-27 15:40 UTC)
 
 Rewritten 12-27; the history is in git (this file at `8d0499ae99`). Briefs: `/root/lead-scratch/design/prompt-common.txt`, `prompt-design.txt`; the plan is docs/DESIGN.md.
 I own `crates/theme`, `crates/ui`, `crates/gallery`, the guard, app-core's widgets, the screens' migration. look owns icons, view cube, the 3D view's look, empty pages, `preferences-ui` (I have it for the typed-in values), `ui/src/page.rs`, analysis panels, section, Isolate, title bar.
 
-## 12-27 15:30 (read first; wins over the sections below)
-- `design-next` tip `1ddf89d019`: `8ca65bf32c` (Release dialog: `[release]` keys, one `button(id, text, Main::X, enabled)`, `Band` enum, `footer_menu_row`) and
-  `1ddf89d019` (version properties, Configuration visibility, a dozen small places). Guard count 177 -> 45. Syntax, guard, theme tests green; NOT compiled.
-- ymini's waiting copy (unit `design-ty5`) = this tip. spark's copy is still `f9cd758689`; its build waits since 14:54:27 behind qa's batch (lead: starts about 15:45;
-  not started by 16:35: build on vibe2). If ymini is green before it starts: `syncn.sh f9cd758689 spark`, so that look's fields and the Release dialog are in the pictures.
-- Left (45): look's 20 (analysis_tools) + 10 (viewport); start_thumbnail 2 (white picture ground), section_dialog 2, section 2, view_cube 1, view_tools 1, analysis 2 (look's files);
-  mine: release_thumbs 3 (COMPARE_A/B/white are u32s for the renderer: `[compare]` keys + Color to u32), release_workflow "Arial" on the X of its close button,
-  config_visibility 1 (Classic-only opacity .75 on hover).
-- To check in the first Release dialog picture: Reject's line to its arrow, menu rows' text (now text.primary in New), the picked rows, chips, band fills, item names under
-  the Item head; and in Classic: Apply off is 50 %, Submit/Release/Reject off have colours of their own (as before).
+## 12-27 15:40 (read first; wins over the sections below)
+- `design-next` = branch `agent/design-typed`, tip `ff1a0592c5`, on look's `agent/look-fields` (`d73bbeaafc`, not on main; look sends the sha it
+  lands as): then `git rebase --onto origin/main d73bbeaafc`. Syntax, guard, theme tests green; NOT compiled, no picture, no Classic comparison yet.
+- Typed-in looks: 30 left, all look's (viewport.rs 10, analysis_tools.rs 20). Mine are at 0. look knows which of its files I touched.
+- New: the ruler tests also measure where typed text begins in every field (12 px with the box's line; `Ruler::measure_typed`, `typed_sides()`,
+  `Window::note_area` in vendor/gpui-pre). Table cells (square corners) and text behind a sign are left out. First results come from ymini.
+- Waiting, each goes on by itself: `design-ty5` (ymini: clippy, ruler tests; its copy = tip), `design-nxnext` + `design-nxrest` (spark: app, then the
+  18 scenes and six lists into nx13d/e/f; the copy there = `89a8cadeca`, so with look's fields and the Release dialog; it lacks only the ruler and
+  the instance tooltip), `design-cnrun` (after them: Classic compared in six parts, then the 80 unseen scenes into un1..un3; log `cnrun.log`).
+  If spark's app has not started by 16:35 UTC: build it on vibe2.
+- Classic comparison: `~/tmp/design/cmpn.sh <1..6>` on spark, main's green app (`ringmain`, 06a6b5d602) against `ringnx`, 146 scenes, light and dark,
+  every step's window pixel by pixel. What differs is played again: `cmpn.sh <k> <name> <scenes>`; what then still differs is a fault.
+- To check in the pictures: Release dialog (Reject's line to its arrow, menu texts, picked rows, chips, bands), Scale's arrow in Sheet properties (2 px
+  left of the others), Adjust linestyle's gaps and its Dashes text.
 
-## 12-27 15:19 (older than 15:30)
-- `design-next` = branch `agent/design-typed`, tip `219c4992f6`, now ONE commit (`f7e219d8c2`) on look's `agent/look-fields` (`d73bbeaafc`, not on main)
-  plus the text-room commit (queued as 803175ca). Old history: tag `design-next-before-look`. Rebase once look-fields is on main:
-  `git rebase --onto origin/main d73bbeaafc`. Syntax, guard, theme tests green; not compiled.
-- Compile faults ymini found and I fixed: `pane_hint` twice (the picks box's is `picks_hint` now), a doubled Insert test; the Documents
-  test waits for the details ("details-picture not drawn").
-- Unit `design-ty5` waits on ymini (copy there = tip). Units `design-nxnext`, `design-nxrest` wait on spark; the copy THERE is `f9cd758689`
-  (before the merge with look): pictures nx13d/e/f come from it. Bring it up only if the build has not started and ymini is green.
-- Thickness and Isolate are done: theme sections `[color-scale]`, `[slide]`; guard count 207 -> 177.
-- look keeps the 3D viewport and Measure, does not edit release_dialog, config_visibility, version_properties before look-fields lands
-  (by 22:00 UTC), and knows about Section view's plane button, `pane_switch`, `take_out`.
-- Release dialog: done, see 15:30.
-- Then: version_properties 13, config_visibility 8, release_thumbs 3, single leftovers. Pictures: 18 scenes plus the lists delivered together, measured by script
-  first (columns, gaps, shadows), one sheet per theme, crops only where something is off. Interference is accepted by the lead.
+## Screens nobody has seen in the new look yet, light and dark (scenes in tests/ui-parity, played by `un-host.sh`)
+| Area | Screen | Scenes |
+|---|---|---|
+| Release | Release dialog, its menus and warnings | rel-rc-dialog, rel-rc-attention, rel-rc-filter, rel-rc-generate-pn |
+| Release | Obsoletion, drafts, revision history, workflow | rel-obsolete, rel-drafts-panel, rel-revision-history, rel-workflow-diagrams |
+| Release | Revision table template | rel-revtable-template |
+| History | Merge dialog, both sides edited | ver-merge-both-edited-dialog, ver-merge-drawing-info |
+| History | Version properties | ver-create-version-edit-props |
+| History | Workspace protection | ver-workspace-protection, ver-protected-tab-menu |
+| History | Repair mode | ver-repair-sync |
+| History | Linked document, other version or workspace | ver-linked-change-to-version, ver-other-workspace-click |
+| Documents | About, System check | doc-help-menu-about, doc-help-menu-system-check |
+| Documents | Move to document, Print | doc-tab-menu-move-to-document, doc-menu-print |
+| Documents | Material library tab | doc-plus-create-material-library, material-library-dropdown |
+| Documents | Versions panel, notes panel | docs-versions-panel, docs-notes-panel |
+| Preferences | Units | doc-units-density |
+| Preferences | Mouse | prefs-mouse-preset |
+| Preferences | Part number rules | docs-adv-part-number, docs-adv-revision |
+| Preferences | Graphics | camera-menu-graphics-preferences |
+| Part Studio | Draft and curvature analysis | analysis-draft, analysis-curvature-color-map |
+| Part Studio | Interference, connection, deviation | analysis-interference, analysis-connection, analysis-deviation-options |
+| Part Studio | Edit input ids, Visibility, Input propagation | config-input-menu-edit-ids, config-input-menu-visibility-conditions, config-input-menu-input-propagation |
+| Part Studio | Flatten, flat view | analysis-flatten, sm-finish-dialog |
+| Part Studio | Where used | part-menu-where-used |
+| Part Studio | Isolate and Make transparent | chk21-isolate, chk21-transparent |
+| Part Studio | Export of a face or a sketch to DXF | face-rclick-export-dxf |
+| Assembly | Named positions | asm-named-position-add, asm-named-position-apply |
+| Assembly | Standard content | asm-insert-standard-content-tab |
+| Assembly | Dynamic suppression | asm-menu-edit-dynamic-suppression |
+| Assembly | Interference | asm-check-interference-two-rows |
+| Assembly | Replicate | asm-replicate-match-features |
+| Assembly | Instance filter, Insert search | asm-instance-filter, asm-insert-search |
+| Assembly | Measure | asm-select-two-faces-measure |
+| Drawing | Section, aligned section, detail, break, auxiliary view | drw-section-edit, drw-aligned-section-edit, drw-detail-edit, drw-break-edit, drw-aux-edit |
+| Drawing | Weld, surface finish, edge condition, geometric tolerance | drw-weld-symbol-panel, drw-surface-finish, drw-edge-condition, drw-gtol-type-list |
+| Drawing | Hole table, custom table, inspection table | drw-hole-table-cell-panel, drw-custom-table-cell, drw-inspection-edit |
+| Drawing | Styles, image, centermark | drw-styles-panel, drw-image-properties, drw-dprops-centermark-mark-size |
+| Drawing | Hide parts and edges, model annotations | drw-view-show-hide-parts, drw-view-show-hide-edges, drw-mbd-status-panel |
+| Drawing | Create Drawing, custom template; export | drw-create-drawing-custom-template, drw-export-format-dxf |
+| Drawing | Drawing's sketch tools | drw-sketch-spline |
+| Feature Studio | Import panel, notices, search, outline | fs-import-panel, fs-notices-expand-stack, fs-search-pane, fs-module-outline-search |
+| Feature Studio | Autocomplete list | fs-autocomplete-enum-members |
+| Feature Studio | Compare | fs-compare |
 
-## 12-27 15:10 (read first; newer than everything below)
+No recorded scene yet, own ones to write: About's agent setup, Company settings, Numbering schemes, Customize toolbar's head and foot, Isolate's sliders,
+the thickness scale, Default tolerances, Notifications, Reference manager, History's filter, FeatureScript reference, Updates, drag-and-drop states.
+
+## 12-27 15:10 
 Tip of design-next: `d610a1914c` (on `5a484e2efa`, `32ee47a19f`). Syntax and style guard green (SUM 207); NOT compiled, no unit test run, no picture seen.
 - Lead's rulings done: a Derived feature's arrow stands before its icon (its name one level in); a folder shows only its arrow; no list draws guide lines (`list_guide`).
 - Point 3: `Ruler` (ui-test-support) measures every setting's name (`form-label-N`) to its box, 4 px, inside each crate's `stands_on_the_scale` test.
