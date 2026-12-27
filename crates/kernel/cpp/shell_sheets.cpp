@@ -10,6 +10,7 @@
 #include <cstdlib>
 #include <functional>
 #include <algorithm>
+#include <iterator>
 #include <array>
 #include <list>
 #include <map>
@@ -3247,8 +3248,8 @@ std::vector<std::pair<gp_Pnt2d, bool>> net_in(const TopoDS_Face& f, int nu, int 
   return out;
 }
 
-// Marks the kept faces whose offset bounds nothing of the hollow that opens at the removed faces: it lies nearer than the
-// wall to some kept face, or in a hollow sealed off from them, which stays solid. (On points a tenth of the wall apart.)
+// Marks the kept faces whose offset bounds no hollow: it lies nearer than the wall to some kept face, or in a sliver sealed
+// off from the removed faces, which stays solid. (On points a tenth of the wall apart.)
 void mark_dead(std::vector<Kept>& kept, const std::vector<TopoDS_Shape>& removed, double t)
 {
   const bool dbg  = std::getenv("NOSHAPE_SHELL_DEBUG") != nullptr;
@@ -3331,12 +3332,12 @@ void mark_dead(std::vector<Kept>& kept, const std::vector<TopoDS_Shape>& removed
   struct Off
   {
     size_t face;
-    gp_Pnt p;
+    gp_Pnt p, behind;
   };
   std::vector<Off> asked[2]; // (the first quarter, the rest)
   for (size_t k = 0; k < kept.size(); ++k)
     for (const Point& x : on_walls[k])
-      faces.add(x.p), asked[x.first ? 0 : 1].push_back({k, x.p.Translated(x.n * t)});
+      faces.add(x.p), asked[x.first ? 0 : 1].push_back({k, x.p.Translated(x.n * t), x.p.Translated(x.n * 1.25 * t)});
   for (const auto& ps : net(away))
     for (const Point& x : ps)
       open.add(x.p);
@@ -3391,7 +3392,7 @@ void mark_dead(std::vector<Kept>& kept, const std::vector<TopoDS_Shape>& removed
   std::vector<Off> clear; // (the points in no wall)
   for (const auto& ps : mitres)
     for (const gp_Pnt& p : ps)
-      clear.push_back({kept.size(), p});
+      clear.push_back({kept.size(), p, p});
   lap("mitres");
   // (From the opening on, over sides near one another: by a fold the cavity's side is a straight piece no face's offset is.
   // Where a quarter of the points reaches every face, the others can't unreach one.)
@@ -3410,7 +3411,10 @@ void mark_dead(std::vector<Kept>& kept, const std::vector<TopoDS_Shape>& removed
       sides.add(x.p);
     std::vector<char> starts(clear.size(), 0);
     std::vector<int>  next;
-    OSD_Parallel::For(0, (int)clear.size(), [&](int i) { starts[(size_t)i] = open.any(clear[(size_t)i].p); });
+    OSD_Parallel::For(0, (int)clear.size(), [&](int i) {
+      const Off& x      = clear[(size_t)i];
+      starts[(size_t)i] = open.any(x.p) || (x.face < kept.size() && !faces.any(x.behind));
+    });
     for (size_t i = 0; i < clear.size(); ++i)
       if (starts[i])
         next.push_back((int)i);
@@ -3490,6 +3494,55 @@ bool left_closed(const std::vector<TopoDS_Shape>& removed, const std::vector<Top
     for (int i = 0; i < 64; ++i)
       if (const gp_Pnt2d q(u0 + (u1 - u0) * (i % 8 + 0.5) / 8, v0 + (v1 - v0) * (i / 8 + 0.5) / 8); in.Perform(q) == TopAbs_IN && far_off(on.Value(q.X(), q.Y())))
         return true;
+  }
+  return false;
+}
+
+// Whether a hollow has room: a point a quarter of the wall behind its sides, as far from every kept face.
+bool has_room(const TopoDS_Shape& cell, const std::vector<Kept>& kept, double t)
+{
+  std::vector<Bnd_Box> boxes(kept.size());
+  for (size_t k = 0; k < kept.size(); ++k)
+    BRepBndLib::Add(kept[k].face, boxes[k]);
+  BRepClass3d_SolidClassifier in(cell);
+  for (TopExp_Explorer x(cell, TopAbs_FACE); x.More(); x.Next())
+  {
+    const TopoDS_Face&        f = TopoDS::Face(x.Current());
+    const BRepAdaptor_Surface on(f, false);
+    BRepTopAdaptor_FClass2d   inside(f, 1e-9);
+    double                    u0, u1, v0, v1;
+    BRepTools::UVBounds(f, u0, u1, v0, v1);
+    for (int i = 0; i < 64; ++i)
+    {
+      const gp_Pnt2d q(u0 + (u1 - u0) * (i % 8 + 0.5) / 8, v0 + (v1 - v0) * (i / 8 + 0.5) / 8);
+      gp_Pnt         p;
+      gp_Vec         a, b;
+      if (inside.Perform(q) != TopAbs_IN)
+        continue;
+      on.D1(q.X(), q.Y(), p, a, b);
+      const gp_Vec n = a.Crossed(b);
+      if (n.Magnitude() < 1e-20)
+        continue;
+      for (const double way : {-0.25 * t, 0.25 * t})
+      {
+        const gp_Pnt r = p.Translated(n.Normalized() * way);
+        if (work_steps(20))
+          return false;
+        in.Perform(r, 1e-9);
+        if (in.State() != TopAbs_IN)
+          continue;
+        const TopoDS_Shape v = BRepBuilderAPI_MakeVertex(r).Vertex();
+        bool               clear = true;
+        for (size_t k = 0; clear && k < kept.size(); ++k)
+          if (Bnd_Box(r, r).Distance(boxes[k]) < 1.2 * t)
+          {
+            BRepExtrema_DistShapeShape d(v, kept[k].face);
+            clear = d.IsDone() && d.NbSolution() > 0 && d.Value() > 1.2 * t;
+          }
+        if (clear)
+          return true;
+      }
+    }
   }
   return false;
 }
@@ -5147,7 +5200,8 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
     spread.push_back(std::make_unique<Spread>(K.face));
   if (any_folds && too_thick(cavity, solid, faces_kept, spread, inward, open_parts, t))
     return why = "a wall thicker than asked", false;
-  // (Where faces fold, what they leave sealed off from the opening stays solid, as in live: its hose at 2.5 mm.)
+  // (Where faces fold, slivers they leave sealed off from the opening stay solid, as in live: its hose at 2.5 mm. A hollow
+  // with room is one of its own.)
   if (!removed.empty() && any_folds)
   {
     std::vector<TopoDS_Shape> open, rest = cavity;
@@ -5175,10 +5229,12 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
         open.push_back(rest[k]), rest.erase(rest.begin() + (long)k), more = true;
       }
     }
-    if (dbg)
-      std::fprintf(stderr, "sheets: %zu cells open, %zu sealed off\n", open.size(), rest.size());
     if (open.empty())
       return why = "no cavity at the opening", false;
+    const size_t at_opening = open.size();
+    std::copy_if(rest.begin(), rest.end(), std::back_inserter(open), [&](const TopoDS_Shape& c) { return has_room(c, faces_kept, t); });
+    if (dbg)
+      std::fprintf(stderr, "sheets: %zu cells open, %zu sealed off, %zu of them with room\n", at_opening, rest.size(), open.size() - at_opening);
     cavity = std::move(open);
   }
   lap("not thick");
