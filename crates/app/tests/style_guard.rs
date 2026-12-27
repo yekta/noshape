@@ -135,14 +135,14 @@ fn count(source: &str, counts: &mut Counts) {
 }
 
 /// Tests, and the scenes a speed run measures: no user sees them.
-fn is_test_file(path: &Path) -> bool {
+pub(super) fn is_test_file(path: &Path) -> bool {
     path.components().any(|part| {
         let part = part.as_os_str().to_string_lossy();
         part.trim_end_matches(".rs").split('_').any(|word| matches!(word, "test" | "tests" | "bench"))
     })
 }
 
-fn sources(dir: &Path, files: &mut Vec<PathBuf>) {
+pub(super) fn sources(dir: &Path, files: &mut Vec<PathBuf>) {
     let Ok(entries) = std::fs::read_dir(dir) else { return };
     for path in entries.flatten().map(|entry| entry.path()) {
         if path.is_dir() {
