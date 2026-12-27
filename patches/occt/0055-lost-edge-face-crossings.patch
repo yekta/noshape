@@ -1,0 +1,131 @@
+noshape (patch 0055): crossings of an edge and a spline face that the box search lost without a word (GOGGLES-BOOLEANS:
+a union that was missing the skin behind four slots, a cut that took nothing away, both said to be valid).
+- An edge too short to be split any more (under about 0.5 mm at a tolerance of 5 µm) was dropped where the face's piece was
+  far bigger than it; now that piece is split further.
+- An edge's piece with one crossing wasn't tried on the rest of the face, so a second one close by was lost; now only a
+  piece that is wholly on the face already is passed over.
+--- a/src/ModelingAlgorithms/TKBO/IntTools/IntTools_BeanFaceIntersector.cxx
++++ b/src/ModelingAlgorithms/TKBO/IntTools/IntTools_BeanFaceIntersector.cxx
+@@ -54,6 +54,34 @@
+ 
+ static bool SetEmptyResultRange(const double theParameter, IntTools_MarkedRangeSet& theMarkedRange);
+ 
++// noshape (patch 0055): whether the ranges found so far hold the whole piece of the curve.
++static bool IsCovered(const IntTools_MarkedRangeSet& theRanges, const double theFirst, const double theLast)
++{
++  for (int i = 1; i <= theRanges.Length(); i++)
++  {
++    const IntTools_Range aRange = theRanges.Range(i);
++    if (theRanges.Flag(i) != 2 && std::min(theLast, aRange.Last()) > std::max(theFirst, aRange.First()))
++    {
++      return false;
++    }
++  }
++  return true;
++}
++
++// noshape (patch 0055): whether the parameter lies in a range found so far, or nearer to it than the step it was grown by.
++static bool IsBesideFound(const IntTools_MarkedRangeSet& theRanges, const double theParameter, const double theStep)
++{
++  for (int i = 1; i <= theRanges.Length(); i++)
++  {
++    const IntTools_Range aRange = theRanges.Range(i);
++    if (theRanges.Flag(i) == 2 && theParameter > aRange.First() - theStep && theParameter < aRange.Last() + theStep)
++    {
++      return true;
++    }
++  }
++  return false;
++}
++
+ static Bnd_Box GetSurfaceBox(const BRepAdaptor_Surface&         theSurf,
+                              const double                       theFirstU,
+                              const double                       theLastU,
+@@ -1713,7 +1741,8 @@
+ 
+               if (aDiagC < aDiagS)
+               {
+-                if ((aDiagC * 10.) < aDiagS)
++                // noshape (patch 0055): only where the surface can still be split.
++                if ((aDiagC * 10.) < aDiagS && (bAllowSamplingU || bAllowSamplingV))
+                 {
+                   bUseOldC = true;
+                   bHasOutC = true;
+@@ -1772,7 +1801,8 @@
+       {
+         // 	theSurfaceData.AddBox(aNewRangeS, aBoxS);
+ 
+-        if (bUseOldC && bAllowSamplingC && (bAllowSamplingU || bAllowSamplingV))
++        // noshape (patch 0055): also a piece of the curve too short to be split (it was dropped with its crossing).
++        if (bUseOldC)
+         {
+           if (!LocalizeSolutions(theCurveRange,
+                                  theBoxCurve,
+@@ -1970,53 +2000,8 @@
+ 
+       double anarg1 = aRangeC.First(), anarg2 = aRangeC.Last();
+ 
+-      bool bFound = false;
+-
+-      int                              nMinIndex = myRangeManager.Length();
+-      int                              nMaxIndex = -1;
+-      const NCollection_Sequence<int>& anInds1   = myRangeManager.GetIndices(anarg1);
+-      int                              indIt     = 1;
+-
+-      for (indIt = 1; indIt <= anInds1.Length(); indIt++)
+-      {
+-        int nIndex = anInds1.Value(indIt);
+-        nMinIndex  = (nMinIndex > nIndex) ? nIndex : nMinIndex;
+-        nMaxIndex  = (nMaxIndex < nIndex) ? nIndex : nMaxIndex;
+-      }
+-
+-      for (indIt = nMinIndex; indIt <= nMaxIndex; indIt++)
+-      {
+-        if (myRangeManager.Flag(indIt) == 2)
+-        {
+-          bFound = true;
+-          break;
+-        }
+-      }
+-
+-      if (bFound)
+-      {
+-        continue;
+-      }
+-      nMinIndex                                = (nMaxIndex >= 0) ? nMaxIndex : nMinIndex;
+-      const NCollection_Sequence<int>& anInds2 = myRangeManager.GetIndices(anarg2);
+-
+-      for (indIt = 1; indIt <= anInds2.Length(); indIt++)
+-      {
+-        int nIndex = anInds2.Value(indIt);
+-        nMinIndex  = (nMinIndex > nIndex) ? nIndex : nMinIndex;
+-        nMaxIndex  = (nMaxIndex < nIndex) ? nIndex : nMaxIndex;
+-      }
+-
+-      for (indIt = nMinIndex; indIt <= nMaxIndex; indIt++)
+-      {
+-        if (myRangeManager.Flag(indIt) == 2)
+-        {
+-          bFound = true;
+-          break;
+-        }
+-      }
+-
+-      if (bFound)
++      // noshape (patch 0055): a piece with one crossing was left out of the search on the rest of the surface.
++      if (IsCovered(myRangeManager, anarg1, anarg2))
+       {
+         continue;
+       }
+@@ -2083,6 +2068,11 @@
+               V = myVMaxParameter;
+             }
+ 
++            if (IsBesideFound(myRangeManager, T, myCurveResolution))
++            {
++              continue;
++            }
++
+             int aNbRanges = myRangeManager.Length();
+             ComputeRangeFromStartPoint(false, T, U, V);
+             ComputeRangeFromStartPoint(true, T, U, V);

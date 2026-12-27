@@ -63,10 +63,16 @@ copy; the small `.fs` cases are synthetic and may be typed into live). "main" = 
   loop "Around the underside" fails (fillet_r9_round_r4.noshape). R5/R5, R6/R6, R6/R9, R9/R9, R12/R9: the bottom builds and "Around the top"
   fails, a variable fillet from 9.5 to 4 mm. R4/R4, R4/R6, R10/R9: all build. The pair to compare, only the corner differs:
   fillet_top_fails_corner_r9.noshape and fillet_top_works_corner_r10.noshape. Live unknown: a synthetic part for live2, as above.
-- [ ] P1 **GOGGLES-BOOLEANS (bool)** b6v1's two unions (Grille pods, b6v1.fs 299-300, "bu" and "bv") say Ok but lose material: thin skins of
-  the shell behind the pods' slots, about 0.26 mm thick, are gone where OCCT's cut has no faces left (bool 12-27 01:43; how many slots is
-  being counted). b6v2.noshape: subtracting each pod from the same shell fails both times, error unknown.
-  Reported, not reduced: pods not joining the lower shell (ABUT_NO_CLASS), BOOLEAN_INVALID, FILLET_FAILED, SHELL_FAILED.
+- [ ] P1 **GOGGLES-BOOLEANS (bool)** b6v1's two unions (Grille pods, b6v1.fs 299-300, "bu" and "bv") say Ok but lose material: each pod loses
+  the shell's skin behind four of its slots (55, 56, 58, 59), about 72 mm³ a pod. b6v2.noshape: subtracting each pod from the same shell
+  fails. **Cause (bool 12-27 02:36), both in OCCT's search for where an edge meets a spline face (IntTools_BeanFaceIntersector), which loses
+  crossings without a word:** (1) an edge too short to be split any more (under about 0.5 mm at 5 µm) is dropped where the face's piece is far
+  bigger; (2) once a piece of the edge has one crossing it isn't tried on the rest of the face. One lost crossing leaves an outline open, and
+  OCCT then drops the skin or takes both bodies uncut, valid to its checker. **Common:** random made-up tools in a wavy plate gave a wrong
+  union and cut for 20 of 115 combs and 21 of 29 long bars, up to 546 mm³ in it twice; turned out of the axes 1 of 21 bars. **Fix:** patch
+  0055 (TKBO); with it all four of the goggles' Booleans are valid (first cut 77840.4, second 77840.3 mm³; mirror images). Needs its own full gate and library.
+  **Why nothing noticed:** a union is held only between its biggest input and the sum of all; `cut_differs`' lines run for cuts alone.
+  `result_differs` (lines through the middles of the inputs' faces) tells such a union; whether it may run depends on its time.
 - [ ] P3 **GOGGLES-SPLITS-AND-SPEED (core)** (reported, not reduced) Sheets said to cross the shell that leave one piece with Ok ("Goggles
   shells" s4 and k3, "Top vents" wc); a slot cut of 147 s, 5 s once the 390 x 256 point face was split first.
 - [ ] P3 **SECTION-HATCH-GOGGLES (psui)** (reported, no repro) Wrong hatching in a section view of the foam and the face plate. (psui 12-27 01:52: likely cause, not proven to be what was seen: the foam and the face plate overlap in thin strips, 0.1 to 9 mm wide, in every section measured, and where two parts share material a Part Studio's section draws a third hatch, as live does; both parts' exported meshes are closed. Which section was it?)

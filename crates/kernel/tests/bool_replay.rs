@@ -187,3 +187,45 @@ fn dumped_cut_probe() {
         }
     }
 }
+
+/// The recorded Booleans OCCT makes (NOSHAPE_BOOL_CORPUS; NOSHAPE_BOOL_ONLY names a file with some of them, one a line), each
+/// looked over by `result_differs`: what 16, 32 and 96 lines cost beside the Boolean itself, and which results they tell from
+/// what their inputs make.
+#[test]
+#[ignore = "T2: a probe of the recorded Booleans (NOSHAPE_BOOL_CORPUS)"]
+fn recorded_results_looked_over() {
+    let _ = set_working_scale(1000.0);
+    let dir = std::env::var("NOSHAPE_BOOL_CORPUS").expect("NOSHAPE_BOOL_CORPUS");
+    let only = std::env::var("NOSHAPE_BOOL_ONLY").ok().map(|f| std::fs::read_to_string(f).unwrap());
+    let (mut n, mut told, mut made, mut looked) = (0, 0, 0.0, [0.0; 3]);
+    for name in cases(Path::new(&dir)) {
+        if only.as_ref().is_some_and(|o| !o.lines().any(|l| l.trim() == name)) {
+            continue;
+        }
+        let Some(c) = load(Path::new(&dir), &name) else { continue };
+        let t = std::time::Instant::now();
+        let r = match boolean(c.op, &c.objects, &c.tools, &c.opts) {
+            Ok(r) => r.shape,
+            Err(e) => {
+                println!("RESULT {name} {:?} error: {e}", c.op);
+                continue;
+            }
+        };
+        let ms = t.elapsed().as_secs_f64() * 1e3;
+        if last_boolean_path().contains("rust") && only.is_none() {
+            continue;
+        }
+        let looks = [16, 32, 96].map(|lines| {
+            let t = std::time::Instant::now();
+            let differs = boolean::result_differs(c.op, &c.objects, &c.tools, &r, lines);
+            (differs, t.elapsed().as_secs_f64() * 1e3)
+        });
+        (n, made) = (n + 1, made + ms);
+        told += usize::from(looks[2].0);
+        (0..3).for_each(|i| looked[i] += looks[i].1);
+        let faces: usize = c.objects.iter().chain(&c.tools).map(|x| x.count(ShapeType::Face)).sum();
+        let said = looks.map(|(differs, ms)| format!("{ms:.1} ms{}", if differs { " DIFFERS" } else { "" })).join(", ");
+        println!("RESULT {name} {:?} {faces} faces {ms:.1} ms, volume {:.6e}, valid {}: {said}", c.op, r.volume().unwrap_or(f64::NAN), r.is_valid());
+    }
+    println!("END {n} results {made:.0} ms, 16 lines {:.0} ms, 32 lines {:.0} ms, 96 lines {:.0} ms, {told} differ", looked[0], looked[1], looked[2]);
+}
