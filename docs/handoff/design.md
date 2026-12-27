@@ -1,7 +1,26 @@
-# design: current state (2026-12-27 13:48 UTC)
+# design: current state (2026-12-27 13:57 UTC)
 
 Rewritten 12-27; the history is in git (this file at `8d0499ae99`). Briefs: `/root/lead-scratch/design/prompt-common.txt`, `prompt-design.txt`; the plan is docs/DESIGN.md.
 I own `crates/theme`, `crates/ui`, `crates/gallery`, the guard, app-core's widgets, the screens' migration. look owns icons, view cube, the 3D view's look, empty pages, `preferences-ui` (I have it for the typed-in values), `ui/src/page.rs`, analysis panels, section, Isolate, title bar.
+
+## Since 13:52 (read first)
+
+- **Text room, every field**: `56a51bebf5` in `design-typed`, on top of the Insert commits. The kit's one-line field is
+  always a row (vendor/gpui-component input.rs), so no look helper can leave its text 0 px. ui's
+  `a_field_has_room_for_its_text_in_every_look` checks nine helpers, three heights, four themes. The feature `text-room`
+  of gpui-base, turned on by ui-test-support, fails any UI test that draws a field with under 4 px for its text.
+  Not proven yet: unit `design-ty9` on ymini2 (log `ty9.log`): WITHOUT-FIX-FAILS, UI-OK, CLIPPY-OK, then every UI crate's
+  own tests. Lands as a commit of its own after the Insert commits.
+- **Insert commits**: 612f0a23db wasn't on main at the last fetch; a waiter watches.
+- **next-13 pictures**: the 13:39 set `nx13/` isn't usable whole: t-linestyle light shows two windows, the datum, sheet
+  and drawing properties panels are missing in one theme or both, r-hole/01 has no dialog. All 18 scenes play again on
+  displays :590/:591 (unit `design-nx6`, log `nx6.log`, folder `nx13b/cut-{light,dark}/<scene>/NN.png`).
+  Looked right so far: q-chooser/06, r-asm/01.
+- **Found in them, fixed in design-next `0e34bc8538`** (not in the played app `ringnx`, not built): Select other had 1 px
+  over and under its rows and 4 beside; its empty list was cut off; the empty Targets box's text stood at 7, now 12.
+  So Select other needs a new app (spark builds not before 15:00) before its picture goes to the lead.
+- **To look at**: picks have two designs: Extrude's chip fills the box (text at 10), Adjust linestyle's is a 20 px chip
+  inside it (text at 13). One component, text at 12.
 
 ## In flight
 
