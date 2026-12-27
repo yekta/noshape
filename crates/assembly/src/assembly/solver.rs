@@ -1393,6 +1393,7 @@ fn solve_oriented(bodies: &mut [SolverBody], mates: &[SolverMate], relations: &[
         // constraint manifold exactly, starting from the dragged pose.
         // Phase 1 needs no DOF analysis (phase 2 does it at the final poses).
         solve_inner(bodies, mates, relations, drags, false, false, None);
+        let relations = &started(&bodies.iter().map(|b| b.pose).collect::<Vec<_>>(), mates, relations);
         return solve_inner(bodies, mates, relations, &[], dof, true, memo);
     }
     solve_inner(bodies, mates, relations, drags, dof, true, memo)
@@ -1533,6 +1534,8 @@ fn solve_dragged_only(bodies: &mut [SolverBody], mates: &[SolverMate], relations
             solve_driven(&mut trial, mates, relations, drags, false, false, None, &trial_driven);
         }
     }
+    // (A drag can take a relation's driver past half a turn: its turns read where the drag left it.)
+    let relations = &started(&trial.iter().map(|b| b.pose).collect::<Vec<_>>(), mates, relations);
     let r = solve_driven(&mut trial, mates, relations, &[], false, true, memo, &trial_driven);
     let reached = drags.iter().all(|d| d.miss(trial[d.body].pose.transform_point(d.local_point)).length() < 1e-7);
     // A dragged part that moved on its own keeps that: live moves only
