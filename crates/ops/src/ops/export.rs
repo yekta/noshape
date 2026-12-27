@@ -241,13 +241,13 @@ fn assembly(ctx: &mut Ctx, a: &Args, format: PartFormat, mut s: ExportSettings) 
 }
 
 /// Write the export to `file` (or store it), as the dialog's Options say.
-fn write_out(od: &mut crate::OpenDoc, tab: noshape_model::document::TabId, a: &Args, format: PartFormat, n: usize, write: impl FnOnce(&std::path::Path) -> anyhow::Result<std::path::PathBuf>) -> Result<OpOutput, OpError> {
+fn write_out(od: &mut crate::OpenDoc, tab: noshape_model::document::TabId, a: &Args, format: PartFormat, n: usize, write: impl FnOnce(&std::path::Path) -> anyhow::Result<crate::export::Exported>) -> Result<OpOutput, OpError> {
     let tab_name = od.doc().tab(tab).map(|t| t.name.clone()).unwrap_or_default();
     write_out_named(od, tab, &tab_name, a, format, n, write)
 }
 
 /// [`write_out`], a stored file named `tab_name` (with the format's extension) unless `file` names it.
-fn write_out_named(od: &mut crate::OpenDoc, tab: noshape_model::document::TabId, tab_name: &str, a: &Args, format: PartFormat, n: usize, write: impl FnOnce(&std::path::Path) -> anyhow::Result<std::path::PathBuf>) -> Result<OpOutput, OpError> {
+fn write_out_named(od: &mut crate::OpenDoc, tab: noshape_model::document::TabId, tab_name: &str, a: &Args, format: PartFormat, n: usize, write: impl FnOnce(&std::path::Path) -> anyhow::Result<crate::export::Exported>) -> Result<OpOutput, OpError> {
     let (download, store) = options_arg(a)?;
     let mut file = match a.opt_str("file")? {
         Some(f) => std::path::PathBuf::from(f),
@@ -263,9 +263,15 @@ fn write_out_named(od: &mut crate::OpenDoc, tab: noshape_model::document::TabId,
     if let Some(dir) = file.parent().filter(|d| !d.as_os_str().is_empty()) {
         std::fs::create_dir_all(dir).map_err(|e| OpError::new("io", format!("{}: {e}", dir.display())).with_param("file"))?;
     }
-    let out = write(&file).map_err(|e| OpError::new("export_failed", format!("{e:#}")))?;
+    let exported = write(&file).map_err(|e| OpError::new("export_failed", format!("{e:#}")))?;
+    let gaps = exported.gaps();
+    let out = exported.file;
     let bytes = std::fs::metadata(&out).map(|m| m.len()).unwrap_or(0);
     let mut reply = json!({ "format": format.label(), "parts": n, "bytes": bytes });
+    if let Some(gaps) = gaps {
+        reply["warning"] = json!(gaps);
+        reply["open_parts"] = json!(exported.open);
+    }
     if store {
         reply["stored_tab"] = json!(store_tab(od, tab, &out)?);
     }

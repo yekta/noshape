@@ -502,12 +502,15 @@ pub fn version_parts(doc: noshape_model::Document, tab: noshape_model::document:
     Ok(parts)
 }
 
+/// Files by name, and the names of the parts whose mesh has gaps.
+type PartFiles = (Vec<(String, Vec<u8>)>, Vec<String>);
+
 /// Each part through the format's writer into its own file: (`<name>.<ext>`, bytes), names' spaces `_`.
 /// One file per part, named "<tab> - <part>.<ext>" with `tab` (live's individual files), else "<Part_name>.<ext>".
-fn part_files(s: &ExportSettings, ext: &str, parts: &[(String, k::Shape, [f32; 4])], tab: Option<&str>) -> anyhow::Result<Vec<(String, Vec<u8>)>> {
+fn part_files(s: &ExportSettings, ext: &str, parts: &[(String, k::Shape, [f32; 4])], tab: Option<&str>) -> anyhow::Result<PartFiles> {
     let tmp = |i: usize| std::env::temp_dir().join(format!("noshape-export-{}-{i}.{ext}", std::process::id()));
     let mut used = std::collections::HashSet::new();
-    let mut out = Vec::new();
+    let (mut out, mut open) = (Vec::new(), Vec::new());
     for (i, p) in parts.iter().enumerate() {
         let mut name = match (tab, s.entry_names.get(i).filter(|n| !n.is_empty())) {
             (Some(_), Some(n)) => sanitize(n),
@@ -519,17 +522,37 @@ fn part_files(s: &ExportSettings, ext: &str, parts: &[(String, k::Shape, [f32; 4
         }
         let t = tmp(i);
         let one = ExportSettings { pmi: vec![s.pmi.get(i).cloned().flatten()], face_colors: vec![s.face_colors.get(i).cloned().unwrap_or_default()], face_names: vec![s.face_names.get(i).cloned().unwrap_or_default()], ..s.clone() };
-        write_parts(&one, &t, std::slice::from_ref(p))?;
+        open.extend(write_parts(&one, &t, std::slice::from_ref(p))?);
         out.extend(with_mesh_file(&t, &format!("{name}.{ext}"))?);
     }
-    Ok(out)
+    Ok((out, open))
 }
 
-pub fn write_export(s: &ExportSettings, path: &std::path::Path, parts: Vec<(String, k::Shape, [f32; 4])>) -> anyhow::Result<std::path::PathBuf> {
+/// An export's file, and the names of the solid parts whose mesh in it has gaps (a slicer may refuse it).
+#[derive(Debug)]
+pub struct Exported {
+    pub file: std::path::PathBuf,
+    pub open: Vec<String>,
+}
+
+impl Exported {
+    fn whole(file: impl Into<std::path::PathBuf>) -> Self {
+        Exported { file: file.into(), open: Vec::new() }
+    }
+
+    /// What to tell about its gaps.
+    pub fn gaps(&self) -> Option<String> {
+        let (last, first) = self.open.split_last()?;
+        let names = if first.is_empty() { format!("the mesh of {last} has") } else { format!("the meshes of {} and {last} have", first.join(", ")) };
+        Some(format!("{names} gaps, so a slicer may refuse the file. Another resolution may close them."))
+    }
+}
+
+pub fn write_export(s: &ExportSettings, path: &std::path::Path, parts: Vec<(String, k::Shape, [f32; 4])>) -> anyhow::Result<Exported> {
     anyhow::ensure!(!parts.is_empty(), "Selected tab contains no supported geometry for export.");
     if s.format == PartFormat::InspectionList {
         std::fs::write(path, &s.inspection)?;
-        return Ok(path.to_path_buf());
+        return Ok(Exported::whole(path));
     }
     if let Some(msg) = missing_writer(s.format) {
         anyhow::bail!(msg);
@@ -555,7 +578,7 @@ pub fn write_export(s: &ExportSettings, path: &std::path::Path, parts: Vec<(Stri
         let geo = URDF_GEOMETRY[s.urdf_geometry.min(URDF_GEOMETRY.len() - 1)];
         let ms = ExportSettings { format: geo, y_up: false, individual: false, ..s.clone() };
         let robot = path.file_stem().map(|x| x.to_string_lossy().to_string()).unwrap_or_else(|| "robot".into());
-        let meshes = files_of(&ms, geo.ext(), None)?;
+        let (meshes, open) = files_of(&ms, geo.ext(), None)?;
         let mut urdf = format!("<?xml version=\"1.0\"?>\n<robot name=\"{}\">\n  <link name=\"base_link\"/>\n", xml_escape(&robot));
         for ((file, _), p) in meshes.iter().zip(&parts) {
             let link = file.rsplit_once('.').map(|x| x.0).unwrap_or(file);
@@ -574,38 +597,37 @@ pub fn write_export(s: &ExportSettings, path: &std::path::Path, parts: Vec<(Stri
         entries.extend(names.iter().zip(&meshes).map(|(n, (_, b))| (n.as_str(), b.as_slice())));
         let out = path.with_extension("zip");
         std::fs::write(&out, zip_files(&entries))?;
-        return Ok(out);
+        return Ok(Exported { file: out, open });
     }
     // Live (exchange batch 3, 11-20): a zip even of one part, its entries "<tab> - <part>.<ext>".
     if s.individual {
         let tab = if s.name.is_empty() { path.file_stem().map(|x| x.to_string_lossy().to_string()).unwrap_or_default() } else { s.name.clone() };
-        let files = files_of(s, s.format.ext(), Some(&tab))?;
+        let (files, open) = files_of(s, s.format.ext(), Some(&tab))?;
         let entries: Vec<(&str, &[u8])> = files.iter().map(|(n, b)| (n.as_str(), b.as_slice())).collect();
         let out = path.with_extension("zip");
         std::fs::write(&out, zip_files(&entries))?;
-        return Ok(out);
+        return Ok(Exported { file: out, open });
     }
     // OBJ: a zip of `<name>.obj` and its `<name>.mtl`, as live downloads it.
     if s.format == PartFormat::Obj {
         let stem = path.file_stem().map(|x| x.to_string_lossy().to_string()).unwrap_or_else(|| "part".into());
-        let (defl, ang, min) = mesh_params(s);
-        let meshes: Vec<(String, k::Tessellation, [f32; 4])> = parts.iter().map(|(n, sh, c)| Ok((n.clone(), export_mesh(sh, defl, ang, min)?, *c))).collect::<anyhow::Result<_>>()?;
+        let (meshes, open) = export_meshes(s, &parts)?;
         let (obj, mtl) = obj_and_mtl(&meshes, &stem);
         let (on, mn) = (format!("{stem}.obj"), format!("{stem}.mtl"));
         let out = path.with_extension("zip");
         std::fs::write(&out, zip_files(&[(on.as_str(), obj.as_bytes()), (mn.as_str(), mtl.as_bytes())]))?;
-        return Ok(out);
+        return Ok(Exported { file: out, open });
     }
-    write_parts(s, path, &parts)?;
+    let open = write_parts(s, path, &parts)?;
     if s.format == PartFormat::Parasolid && path.with_extension("xmm_txt").is_file() {
         let name = path.file_name().map(|x| x.to_string_lossy().to_string()).unwrap_or_else(|| "part.x_t".into());
         let files = with_mesh_file(path, &name)?;
         let entries: Vec<(&str, &[u8])> = files.iter().map(|(n, b)| (n.as_str(), b.as_slice())).collect();
         let out = path.with_extension("zip");
         std::fs::write(&out, zip_files(&entries))?;
-        return Ok(out);
+        return Ok(Exported { file: out, open });
     }
-    Ok(path.to_path_buf())
+    Ok(Exported { file: path.to_path_buf(), open })
 }
 
 /// OBJ as live writes it (samples/l30-export/…-obj.zip): in metres, one
@@ -793,7 +815,7 @@ fn rigid_subassembly(nodes: &[noshape_model::assembly::eval::InstanceNode], o: &
 /// Write an Assembly's export: STEP, Parasolid and IGES keep the assembly
 /// (Onshape: each part once, placed by its instances); the other formats
 /// and individual files get the placed parts.
-pub fn write_assembly_export(s: &ExportSettings, path: &std::path::Path, a: &AssemblyExport) -> anyhow::Result<std::path::PathBuf> {
+pub fn write_assembly_export(s: &ExportSettings, path: &std::path::Path, a: &AssemblyExport) -> anyhow::Result<Exported> {
     anyhow::ensure!(!a.instances.is_empty(), "Selected tab contains no supported geometry for export.");
     // Y axis up: the model's +Z becomes +Y.
     let up = if s.y_up { glam::DMat4::from_rotation_x(-std::f64::consts::FRAC_PI_2) } else { glam::DMat4::IDENTITY };
@@ -803,12 +825,12 @@ pub fn write_assembly_export(s: &ExportSettings, path: &std::path::Path, a: &Ass
     // Assembly; qa ASM-PARASOLID-FLAT), in every version.
     if s.format == PartFormat::Parasolid && !s.individual {
         k::write_parasolid_assembly(path, &a.root, &parts.iter().map(|(n, sh, c)| step_shape(n, sh, c)).collect::<Vec<_>>(), &instances, k::LengthUnit::Meter, parasolid_version(s))?;
-        return Ok(path.to_path_buf());
+        return Ok(Exported::whole(path));
     }
     // IGES as subfigure instances (live 1755: re-imports as an Assembly).
     if s.format == PartFormat::Iges && !s.individual {
         k::write_iges_assembly(path, &parts.iter().map(|(n, sh, c)| step_shape(n, sh, c)).collect::<Vec<_>>(), &instances, k::LengthUnit::Meter)?;
-        return Ok(path.to_path_buf());
+        return Ok(Exported::whole(path));
     }
     if s.format == PartFormat::Urdf {
         return write_urdf_assembly(s, path, a);
@@ -818,15 +840,15 @@ pub fn write_assembly_export(s: &ExportSettings, path: &std::path::Path, a: &Ass
     }
     let shapes: Vec<k::ExportShape> = a.parts.iter().map(|(n, sh, c)| step_shape(n, sh, c)).collect();
     k::write_step_assembly(path, &a.root, &shapes, &instances, k::LengthUnit::Meter, &step_options(s))?;
-    Ok(path.to_path_buf())
+    Ok(Exported::whole(path))
 }
 
 /// An Assembly's URDF as live's zip: `<robot>/urdf/<robot>.urdf`, `<robot>/launch/<robot>.launch` and a mesh per part
 /// in its Part Studio's coordinates, `<robot>/meshes/<Part_name>.stl` ([`crate::urdf`]).
-fn write_urdf_assembly(s: &ExportSettings, path: &std::path::Path, a: &AssemblyExport) -> anyhow::Result<std::path::PathBuf> {
+fn write_urdf_assembly(s: &ExportSettings, path: &std::path::Path, a: &AssemblyExport) -> anyhow::Result<Exported> {
     let geo = URDF_GEOMETRY[s.urdf_geometry.min(URDF_GEOMETRY.len() - 1)];
     let ms = ExportSettings { format: geo, y_up: false, individual: false, pmi: Vec::new(), ..s.clone() };
-    let meshes = part_files(&ms, geo.ext(), &a.parts, None)?;
+    let (meshes, open) = part_files(&ms, geo.ext(), &a.parts, None)?;
     let masses: Vec<crate::urdf::PartMass> = a.parts.iter().map(|p| k::mass_properties(&p.1).map_or((0.0, glam::DVec3::ZERO, glam::DMat3::ZERO), |m| (m.mass, m.center, m.inertia))).collect();
     let names: Vec<String> = a.parts.iter().map(|p| p.0.clone()).collect();
     let instances: Vec<(usize, glam::DMat4)> = a.instances.iter().map(|(p, _, t)| (*p, *t)).collect();
@@ -845,7 +867,7 @@ fn write_urdf_assembly(s: &ExportSettings, path: &std::path::Path, a: &AssemblyE
     entries.push((un.as_str(), urdf.as_bytes()));
     let out = path.with_extension("zip");
     std::fs::write(&out, zip_files(&entries))?;
-    Ok(out)
+    Ok(Exported { file: out, open })
 }
 
 /// Formats whose writers take B-rep faces only: a mesh part (an imported STL) goes as its triangles' planar faces
@@ -1021,7 +1043,24 @@ fn export_mesh(sh: &k::Shape, defl: f64, ang: f64, min: f64) -> anyhow::Result<k
     Ok(k::tessellate_export(sh, defl.min(0.05 * size).max(1e-10), ang, min)?)
 }
 
-fn write_parts(s: &ExportSettings, path: &std::path::Path, parts: &[(String, k::Shape, [f32; 4])]) -> anyhow::Result<()> {
+type PartMesh = (String, k::Tessellation, [f32; 4]);
+
+/// The parts' export meshes, and the names of the solid ones whose mesh has gaps.
+fn export_meshes(s: &ExportSettings, parts: &[(String, k::Shape, [f32; 4])]) -> anyhow::Result<(Vec<PartMesh>, Vec<String>)> {
+    let (defl, ang, min) = mesh_params(s);
+    let (mut meshes, mut open) = (Vec::new(), Vec::new());
+    for (name, shape, color) in parts {
+        let mesh = export_mesh(shape, defl, ang, min)?;
+        if shape.count(k::ShapeType::Solid) > 0 && k::open_sides(&mesh) > 0 {
+            open.push(name.clone());
+        }
+        meshes.push((name.clone(), mesh, *color));
+    }
+    Ok((meshes, open))
+}
+
+/// Writes the parts to one file; the names of those whose mesh has gaps.
+fn write_parts(s: &ExportSettings, path: &std::path::Path, parts: &[(String, k::Shape, [f32; 4])]) -> anyhow::Result<Vec<String>> {
     match s.format {
         PartFormat::Step => {
             let shapes: Vec<k::ExportShape> = parts.iter().map(|(n, sh, c)| step_shape(n, sh, c)).collect();
@@ -1054,8 +1093,7 @@ fn write_parts(s: &ExportSettings, path: &std::path::Path, parts: &[(String, k::
             k::write_rhino(path, &shapes, k::LengthUnit::Meter, version)?;
         }
         f if f.mesh() => {
-            let (defl, ang, min) = mesh_params(s);
-            let meshes: Vec<(String, k::Tessellation, [f32; 4])> = parts.iter().map(|(n, sh, c)| Ok((n.clone(), export_mesh(sh, defl, ang, min)?, *c))).collect::<anyhow::Result<_>>()?;
+            let (meshes, open) = export_meshes(s, parts)?;
             match f {
                 PartFormat::Stl | PartFormat::Obj => {
                     // STL: in the chosen unit; OBJ: meters.
@@ -1078,11 +1116,11 @@ fn write_parts(s: &ExportSettings, path: &std::path::Path, parts: &[(String, k::
                 }
                 PartFormat::Gltf | PartFormat::Glb => std::fs::write(path, gltf(&meshes, &parts.iter().zip(&meshes).map(|(p, m)| face_uvs(&p.1, &m.1)).collect::<Vec<_>>(), f == PartFormat::Glb, s.compress)?)?,
                 _ => std::fs::write(path, three_mf(&meshes))?,
-            }
+            }            return Ok(open);
         }
         f => anyhow::bail!("{} export is not available in Noshape yet", f.label()),
     }
-    Ok(())
+    Ok(Vec::new())
 }
 
 /// glTF 2.0 as live's: a node and mesh per part, a primitive per face (positions, normals, the face's (u, v) scaled to
@@ -1828,6 +1866,24 @@ mod tests {
         assert!(!prefs.settings(false).apply_rules);
     }
 
+    /// A box with one face's triangles left out is told of; whole ones and a surface aren't.
+    #[test]
+    fn an_export_tells_of_a_mesh_with_gaps() {
+        use noshape_kernel as k;
+        let block = k::make_box(&k::Plane::xy(), 0.04, 0.03, 0.01).unwrap();
+        let mut mesh = super::export_mesh(&block, 1e-4, 0.2, 0.0).unwrap();
+        assert_eq!(k::open_sides(&mesh), 0);
+        mesh.indices.truncate(mesh.indices.len() - 3);
+        assert_eq!(k::open_sides(&mesh), 3);
+        let s = super::ExportSettings { format: super::PartFormat::Stl, ..Default::default() };
+        let parts = [("Part 1".to_string(), block, [0.5; 4])];
+        assert!(super::export_meshes(&s, &parts).unwrap().1.is_empty());
+        let told = |open: &[&str]| super::Exported { file: "x.stl".into(), open: open.iter().map(|n| n.to_string()).collect() }.gaps();
+        assert_eq!(told(&[]), None);
+        assert_eq!(told(&["Part 1"]).unwrap(), "the mesh of Part 1 has gaps, so a slicer may refuse the file. Another resolution may close them.");
+        assert!(told(&["Part 1", "Part 2", "Part 3"]).unwrap().starts_with("the meshes of Part 1, Part 2 and Part 3 have gaps"));
+    }
+
     /// Live (exchange batch 3, 11-20): unique parts as individual files are a zip even of one part, its entries
     /// "<tab> - <part>.<ext>".
     #[test]
@@ -1839,7 +1895,7 @@ mod tests {
         std::fs::create_dir_all(&dir).unwrap();
         assert_eq!(s.file_ext(), "zip");
         let out = super::write_export(&s, &dir.join("out.zip"), vec![("Part 1".into(), block, [0.5, 0.5, 0.5, 1.0])]).unwrap();
-        let z = std::fs::read(&out).unwrap();
+        let z = std::fs::read(&out.file).unwrap();
         let _ = std::fs::remove_dir_all(&dir);
         assert_eq!(&z[..4], &[0x50, 0x4b, 0x03, 0x04]);
         let n = usize::from(u16::from_le_bytes([z[26], z[27]]));
@@ -1849,7 +1905,7 @@ mod tests {
         let block = k::make_box(&k::Plane::xy(), 0.04, 0.03, 0.01).unwrap();
         std::fs::create_dir_all(&dir).unwrap();
         let out = super::write_export(&s, &dir.join("out.zip"), vec![("Part 1".into(), block, [0.5; 4]), ("Part 2".into(), pin, [0.5; 4])]).unwrap();
-        let z = std::fs::read(&out).unwrap();
+        let z = std::fs::read(&out.file).unwrap();
         let _ = std::fs::remove_dir_all(&dir);
         let has = |name: &str| z.windows(name.len()).any(|w| w == name.as_bytes());
         assert!(has("Part Studio 1 - Part 1.stl") && has("Part Studio 1 - Part 2.stl"), "one entry per part");
@@ -1858,10 +1914,10 @@ mod tests {
         let block = k::make_box(&k::Plane::xy(), 0.04, 0.03, 0.01).unwrap();
         std::fs::create_dir_all(&dir).unwrap();
         let out = super::write_export(&s, &dir.join("out.zip"), vec![("Part 1".into(), block, [0.5; 4])]).unwrap();
-        let z = std::fs::read(&out).unwrap();
+        let z = std::fs::read(&out.file).unwrap();
         let _ = std::fs::remove_dir_all(&dir);
         let n = usize::from(u16::from_le_bytes([z[26], z[27]]));
-        assert_eq!((String::from_utf8_lossy(&z[30..30 + n]), out.file_name().map(|f| f.to_string_lossy().to_string())), ("P_Part 1_.stl".into(), Some("out.zip".to_string())));
+        assert_eq!((String::from_utf8_lossy(&z[30..30 + n]), out.file.file_name().map(|f| f.to_string_lossy().to_string())), ("P_Part 1_.stl".into(), Some("out.zip".to_string())));
     }
 
     /// qa RHINO-GREEN: RHINO is offered only by a build that can write it;

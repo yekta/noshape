@@ -48,6 +48,24 @@ fn edge(a: u32, b: u32) -> u64 {
     (a as u64) << 32 | b as u64
 }
 
+/// How many triangle sides have no triangle on their other side: 0 for a closed surface.
+pub fn open_sides(t: &Tessellation) -> usize {
+    let weld = weld(t);
+    let mut ways: Vec<u64> = edge_keys(&t.indices, &weld).collect();
+    let mut back: Vec<u64> = ways.iter().map(|k| k.rotate_left(32)).collect();
+    ways.sort_unstable();
+    back.sort_unstable();
+    let (mut i, mut j, mut both) = (0, 0, 0);
+    while i < ways.len() && j < back.len() {
+        match ways[i].cmp(&back[j]) {
+            std::cmp::Ordering::Less => i += 1,
+            std::cmp::Ordering::Greater => j += 1,
+            std::cmp::Ordering::Equal => (i, j, both) = (i + 1, j + 1, both + 1),
+        }
+    }
+    ways.len() - both
+}
+
 /// Each triangle wound against its neighbours (an edge it uses the way another triangle does) turned when that makes
 /// fewer such edges: a mesher's triangle wound the other way, without turning one the corners' normals mislead
 /// about. Returns how many.

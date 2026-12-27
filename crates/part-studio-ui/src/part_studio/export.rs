@@ -182,7 +182,7 @@ impl PartStudioView {
 
     /// Write the export: one file, or one per part next to `path`.
     pub fn write_part_export(&self, s: &ExportSettings, path: &std::path::Path, selected: &[BodyId]) -> anyhow::Result<std::path::PathBuf> {
-        write_export(s, path, self.export_parts(s, selected)?)
+        Ok(write_export(s, path, self.export_parts(s, selected)?)?.file)
     }
 
     /// The parts an export writes: `selected`, else the visible ones (the hidden too with Include hidden).

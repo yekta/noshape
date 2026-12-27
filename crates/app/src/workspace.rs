@@ -1497,14 +1497,16 @@ impl Workspace {
                         let written = task.await;
                         cx.update(|cx| {
                             let msg = match written {
-                                Ok(p) if store => {
-                                    let name = crate::part_studio::export::store_written(&doc, id, &p, cx);
-                                    if options == 2 {
-                                        noshape_ops::export::remove_store_scratch(&p);
+                                Ok(p) => {
+                                    let mut done = format!("Exported {}", p.file.display());
+                                    if store {
+                                        done = format!("Stored {}", crate::part_studio::export::store_written(&doc, id, &p.file, cx));
                                     }
-                                    DocEvent::Info(format!("Stored {name}"))
+                                    if store && options == 2 {
+                                        noshape_ops::export::remove_store_scratch(&p.file);
+                                    }
+                                    p.gaps().map_or(DocEvent::Info(done.clone()), |gaps| DocEvent::Error(format!("{done}, but {gaps}")))
                                 }
-                                Ok(p) => DocEvent::Info(format!("Exported {}", p.display())),
                                 Err(e) => DocEvent::Error(format!("Export failed: {e:#}")),
                             };
                             doc.update(cx, |_, cx| cx.emit(msg));

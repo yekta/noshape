@@ -4,7 +4,7 @@
 use crate::doc_model::DocModel;
 use gpui_kit::{App, AppContext as _, Entity};
 use noshape_model::document::TabId;
-use noshape_ops::export::{remove_store_scratch, store_scratch};
+use noshape_ops::export::{Exported, remove_store_scratch, store_scratch};
 use std::path::{Path, PathBuf};
 
 /// Options › Store file in a new tab: write the export to a temporary file
@@ -29,11 +29,12 @@ pub fn store_written(doc: &Entity<DocModel>, tab: TabId, path: &Path, cx: &mut A
     name
 }
 
-/// The bell's result of an export named `name` (live2 export-feel-1118: "l2 exp was exported successfully.", without
+/// The bell's result (what to tell about its gaps, if any) of an export named `name` (live2 export-feel-1118: "l2 exp was exported successfully.", without
 /// the extension).
-pub fn notify_export(name: &str, done: anyhow::Result<()>, cx: &mut App) {
+pub fn notify_export(name: &str, done: anyhow::Result<Option<String>>, cx: &mut App) {
     match done {
-        Ok(()) => crate::notifications::push(cx, "Export completed", format!("{name} was exported successfully."), false),
+        Ok(Some(gaps)) => crate::notifications::push(cx, "Export has gaps", format!("{name} was exported, but {gaps}"), true),
+        Ok(None) => crate::notifications::push(cx, "Export completed", format!("{name} was exported successfully."), false),
         Err(e) => crate::notifications::push(cx, "Export failed", format!("{name} could not be exported: {e:#}"), true),
     }
 }
@@ -51,7 +52,7 @@ pub struct ExportJob {
 /// Write an export off the UI thread (a big assembly's STEP takes seconds; live keeps working while its "being
 /// prepared" bubble shows), then keep it as a tab after `tab` when the job's options say so and put the result in the
 /// bell.
-pub fn export_in_background(doc: Entity<DocModel>, tab: TabId, job: ExportJob, write: impl FnOnce(&Path) -> anyhow::Result<PathBuf> + Send + 'static, cx: &mut App) {
+pub fn export_in_background(doc: Entity<DocModel>, tab: TabId, job: ExportJob, write: impl FnOnce(&Path) -> anyhow::Result<Exported> + Send + 'static, cx: &mut App) {
     let ExportJob { name, file, options, download } = job;
     let store = download.is_none() || options == 1;
     let scratch_file = download.is_none();
@@ -65,11 +66,12 @@ pub fn export_in_background(doc: Entity<DocModel>, tab: TabId, job: ExportJob, w
         cx.update(|cx| {
             let done = done.map(|written| {
                 if store {
-                    store_written(&doc, tab, &written, cx);
+                    store_written(&doc, tab, &written.file, cx);
                 }
                 if scratch_file {
-                    remove_store_scratch(&written);
+                    remove_store_scratch(&written.file);
                 }
+                written.gaps()
             });
             notify_export(&name, done, cx);
         });
