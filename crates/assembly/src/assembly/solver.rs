@@ -2566,9 +2566,10 @@ fn levenberg_marquardt(problem: &Problem, poses: &mut Vec<Frame>, free: &[usize]
             if c2 < cost {
                 // Following a drag, the soft target may be out of reach
                 // (Gauss-Newton then converges only linearly): stop once a
-                // step gains less than 1e-6 of the cost.
+                // step gains less than 1e-6 of the cost (of a part in a relation less than 1e-10: a pointer 13 mm off a
+                // gear held 2 mm from its axis left it 0.6 deg short, asm42-gear-typed).
                 let (c0, c1) = (core(&r), core(&r2));
-                stalled = dragged && c0 - c1 < 1e-6 * c0;
+                stalled = dragged && c0 - c1 < if related { 1e-10 } else { 1e-6 } * c0;
                 *poses = trial;
                 std::mem::swap(&mut r, &mut r2);
                 cost = c2;
@@ -3468,7 +3469,8 @@ mod tests {
     fn a_screw_relation_keeps_its_turns() {
         let mut bodies = vec![body(DVec3::ZERO, true), body(DVec3::ZERO, false)];
         let z = Frame::from_axes(DVec3::ZERO, DVec3::Z, DVec3::X);
-        let mates = vec![mate(MateType::Cylindrical, 0, z, 1, z)];
+        // Its connectors the same way, as mated: a first solve that flips the part has no turn to count from.
+        let mates = vec![SolverMate { flip_primary: true, ..mate(MateType::Cylindrical, 0, z, 1, z) }];
         let poses0: Vec<Frame> = bodies.iter().map(|b| b.pose).collect();
         let v0 = mate_values(&poses0, &mates[0]);
         let pitch = 0.002;
