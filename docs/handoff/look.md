@@ -1,40 +1,34 @@
-# look: handoff (2026-12-27, 20:40 UTC)
-## Newest (27 Dec, 20:40 UTC; wins over what is below)
+# look: handoff (2026-12-27, 20:45 UTC)
+## Newest (27 Dec, 20:45 UTC; wins over what is below)
 Lead's orders of 20:08 and 20:13: 1. now: the two picture faults of `/root/lead-scratch/relay/design-1930.md`; 2. the mesh stack is for the release after 05:00: kernel tests on a Mac, or on vibe2 after bool's fillet gate
 (about 21:00), then bool's gate for it. **Nothing of mine on vibe2 before bool reports that gate through.** The goggles file stays on vibe2 and here. 3. dragged-corner pictures. Mesh debug output into files.
 
-### 0. The lead's order of 20:18: the 3D view's states (items 1 to 3)
-**3 (outline closed at every angle): written**, `dddd9099d3` on agent/look-marks. The smooth band missed what its four samples missed: at corners under about 40 degrees the tip stayed open, thin sheets broke up. It now takes the
-distance to the nearest pixel across the boundary; an 8 x 8 tile pass finds the pixels near it. Test `a_picked_parts_outline_is_closed_from_every_side` (block, blades of 40 and 12 degrees, sheet; 12 turns, 1x and 2x) walks it.
-CPU model `/root/look-scratch/band/`; shader valid in naga. `rtest.finished` (unit look-rtest, spark) = its tests and clippy. The picture ticket on ymini2 has not got this commit. GPU time not measured (must not be slower).
-
-**State:** 1 done (below), 2 not started, 3 written, not proven. Spark's run (`rtest.finished`: outline tests, clippy): still running at this handoff. Next: read it, fix, sync `dddd9099d3` to ymini2 for the pictures, measure GPU time, land look-marks; then 2.
-Lead: build such tables by script into a file and print only the odd rows, never the code; read shaders and builder.rs by the lines named here. Contrasts: `states.py > states.txt`, then `grep "<3" states.txt`.
-
-**1 (table, new look, from the code; `python3 /root/look-scratch/states.py` computes the contrasts).** hover = `highlight.hover`, sel = `highlight.selected`, each with a `-fill` for faces. Contrast light | dark; **bold: under 3:1**; T: typed in.
+### 0. The 3D view's states (lead, 20:18), new look
+Code: `agent/look-last` (worktree look-sketch), now on design's `e84af0ca27`, tip = the lit-lines commit; the outline = `dddd9099d3` on agent/look-marks (picked there too). Contrasts: `python3 /root/look-scratch/states.py > states.txt`, then
+`grep "<3"`; the pairs that must hold 3:1 are tests in `crates/theme/src/contrast.rs`. H = `highlight.hover`, S = `highlight.selected`; on a part that is light in dark (or dark in light) H and S come from `other-ink`. Light | dark.
 | what | plain | pointed at | picked | both | dimmed |
 |---|---|---|---|---|---|
-| part | `part.*`, ground **1.3** \| 12.9 | outline hover 3.3 \| 11.8; band T: 2 px at 1x, 1.5 px at 2x | `selected-fill` + outline sel 5.2 \| 9.4, same band; assembly, through an entity: T #ffa033 **1.8** \| 8.9; mate pick T #f2c36c 85 % **1.4** \| 8.2 | as picked | T 78 % (Isolate), 71 % (see-through) to white, also in dark; assembly T 12 %, snap 30 % |
-| face | the part's | boundary hover, T 2 device px; on the part **2.6** \| **1.1** | `selected-fill` on the part **1.4** \| **1.4**; boundary sel, T 2 device px, 4.1 \| **1.4**, on its own fill 3.0 \| **1.0** | as picked | with the part |
-| edge | `edge.part-base` + share, T 1 px, on the part 3.7 \| 3.3, on the ground 4.2 \| **1.7** | hover, T 5 px; part **2.6** \| **1.1**, ground 3.3 \| 11.8 | sel, T 5 px; part 4.1 \| **1.4**, ground 5.2 \| 9.4 | as picked | to white with the part, **1.4** \| **1.3** |
-| vertex | not drawn (T 6 px to pick) | hover disc T 11 px, contrast as edge | sel disc T 11 px | hover disc over sel's | none |
-| sketch line | `sketch.defined` 13.1 \| 15.5, `under-defined` 4.9 \| 7.7, 2 px (user's); out of the sketch `inactive` 1 px, ground 3.1 \| 4.5, part **2.5** \| **2.9** | hover, twice its width (4 / 2 px) | sel, twice its width | as picked | none |
-| sketch point | dot 6, hollow 8, out of the sketch T 4 px | `sketch-mark.lit` 10 px | the same | as picked | none |
-| plane | `plane.outline` 50 \| 42 %, `plane.width` 1.25, **2.0** \| **2.6**; fill **1.1** \| **1.1** | border hover, T 3 px, 3.1 \| 10.6 | fill `plane.selected` **1.3** \| 7.4, border sel T 3 px, on it 4.0 \| **1.3** | as picked | T 4 % of the outline, no fill |
-| region | `region.fill` | outline hover T 3 px | `region.picked`, outline sel T 3 px | as picked | none |
-| mate connector | `mate.paper` T 80 %, rim `edge.shaded` T 1 px, ground 10.0 \| **1.3**; axes T 3 and 2.5 px | `hover-fill` T 40 % **1.1** \| **2.9**, same rim | `selected-fill` T 50 % **1.3** \| 3.2, same rim | as picked | T 55 % (placed) |
-Also typed in and used by the new look: the frame's accent #ffc20e (a hovered row's part, 55 %: **1.1** \| **1.1**) and error #bd3039 (5.2 \| 3.1), both from `Style::default`; hidden half of a hovered circle 5 px. Hover against picked: **1.6** \| **1.3**, so
-telling them apart rests on the fill, not on the line. Pale fills (part, plane, `selected-fill`) are soft on purpose: their line has to carry the 3:1.
-
-**2 (fixes, not started; on agent/look-last, after cherry-picking `dddd9099d3`; Classic must keep its numbers):**
-- One width: new `[view3d.line] lit = 3` (Classic 0 = its own), never under the line's own width + 1 px. `Look::lit_line` into a pad of `LookUniform` and wgsl `Look`; `line_vertex`: when it is > 0, not in a drawing (`g.depth_unit.y`) and not picking,
-  every lit line takes it (edge, face boundary, region, sketch, error) and goes the EVEN way (round ends, no notch at corners), instead of 5 px / 2 device px / twice. `band_line` in renderer.rs = half of it each way. Scene: plane border and region
-  outline (width 3.0), `hidden_hover` (5.0), `sketch-mark.band` 4 -> 3, `vertex_disc` 11 -> `sketch-mark.lit`. The pick pass keeps its widths.
-- Dark, lines on a light part (1.1 to 1.4): a part that `asks_other_ink` gives its edges and lit lines `other-ink.hover / selected` (`g.look.other_hover` is in the shader; needs an instance flag of its own, `Ink::Other` draws only over such parts).
-  Both must hold 3:1 on `part.first` and on the ground: luminance 0.124 to 0.20 in dark. #a84a00 does; #c47000 is 2.6 on the part in both themes, so darken hover to #b46600 (3.1 on the part, 3.9 and 4.2 on the ground); hover against picked is then only 1.3, so the fill or the width has to tell them apart.
-- renderer.rs `body_rgb`: #ffa033 and #f2c36c -> `marks.selected` in the new look. Accent and error: into `Marks` from `highlight.hover-fill` and `error.line`.
-- Dimmed: mix to the ground, not to white (`vec3(1.0)` in `mesh_shade`, `ghost_color` in builder.rs), strengths as tokens. Mate connector: a token group (fills with opacity, rim, widths), rim in hover / sel when lit, light in dark.
-- `contrast.rs`: lit lines on `part.first` too, plane outline to 3:1, connector rim on the ground. docs/THEMES.md by the theme test (UPDATE_DOCS=1).
+| part | `part.*` 1.3 \| 12.9 | outline H, `line.lit` 3 px | `selected-fill` + outline S 3 px, the same through an entity and in mate picks | as picked | `faded.isolated` 78 %, `see-through` 71 % to the ground; assembly `faded.part` 12 %, `snap-source` 30 % |
+| face | the part's | boundary H 3 px, on the part 3.1 \| 3.1 | `selected-fill`, boundary S 3 px, 4.1 \| 4.1 | as picked | with the part |
+| edge | `edge.part-base` + share, 1 px, on the part 3.7 \| 3.3 | H 3 px, part 3.1, ground 3.9 \| 4.2 | S 3 px, part 4.1, ground 5.2 \| 3.1 | as picked | to the ground |
+| vertex | not drawn | H disc `sketch-mark.lit` 10 px | S disc 10 px | H over S | none |
+| sketch line | `sketch.*`, 2 px (user's); out of the sketch `inactive`, part 3.1 \| 3.0 | H 3 px (own width + 1 px from 2 px up) | S the same | as picked | none |
+| plane | `plane.outline` 3.1 \| 3.1, `plane.width` | border H 3 px | fill `plane.selected`, border S 3 px | as picked | `faded.plane` 4 % |
+| region | `region.fill` | outline H 3 px | `region.picked`, outline S 3 px | as picked | none |
+| mate connector | `connector.fill`, `rim` 1 px | `hover`, `hover-rim` | `selected`, `selected-rim` | as picked | `placed` 55 % |
+Under 3:1 on purpose: pale fills (their line carries it), dimmed things, H against S (1.3: the fill or the pointer tells them apart), an edge between a part and the dark ground (the part itself stands out).
+Classic keeps its numbers in `classic-light.toml` (`view3d.line.lit = 0` = its own widths). Widths in the shader: `marked` in `line_vertex`; the pick pass is unchanged. Test: `every_lit_line_is_as_wide` (offscreen.rs).
+Outline closed at every angle: `a_picked_parts_outline_is_closed_from_every_side` (block, blades of 40 and 12 degrees, sheet; 12 turns, 1x and 2x).
+**State (20:45): written, only the theme tests (24) and the style guard are green; shader valid in naga before the rebase. Render, scene and the studios are NOT compiled, no picture seen.**
+- Units: look-rtest (spark, waits for a cargo slot there) -> `rtest.finished`; look-litcheck (spark, after it: clippy and tests of look-last) -> `litcheck.finished`; look-bandtime (ymini, after kmac: GPU ms of the outline,
+  new against main's) -> `bandtime.finished`, scratch `look-faults/crates/render/examples/zz_band.rs`: never commit, delete it after; look-kmac (ymini) -> `kmac.finished`; look-mkmac (ymini2, ticket 5513) -> `mkmac.finished`;
+  look-inkdrag (spark, ticket 2140942) -> `inkdrag.finished`.
+- Next: 1. read rtest and litcheck, fix. 2. When litcheck is green and mkmac hasn't built yet, rsync look-sketch to `ymini2:noshape-host/agents/look-sketch/src/` (else mkmac's pictures have neither the lit lines nor `dddd9099d3`; run it again).
+  3. bandtime: the new outline must not be slower. 4. Pictures at 200 %, light and dark: outline, lit edge and face in dark on a light part, connector, isolated parts, plane borders (stronger now). 5. `landv.sh look-faults`, crops to the lead.
+- Still typed in: the hovered overlap's box 6 px (`asm_scene.rs`, `highlight.chip`), compared and hidden selected edges 1.5 px (`compare_feature_geometry`, `hidden_edges_dashed` in builder.rs), context references 2 px (`in_context.rs`, twice).
+  The first and the last are lit lines: `view_look::lit_line(..)`; the 1.5 px ones to be decided.
+- look-last on design's `e84af0ca27`: 3 commits of mine, the two marks commits (drop them once look-marks is on main), the lit lines `2b9da29f5f`. Backups `look-last-2045`, `look-last-2016`.
+- Keep output small: at most 40 lines of 160 characters a command.
 
 ### 1. The two picture faults: `agent/look-marks`, worktree look-faults, off main, two commits, tip `dddd9099d3`
 - Outline: assemblies pushed a selected part's faces out one by one, so corners stayed open. The new look now uses the Part Studio's band round the whole image (`BAND`, `scene.body_outline`).
