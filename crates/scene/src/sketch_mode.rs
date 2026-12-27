@@ -7619,7 +7619,10 @@ impl SketchEditor {
                     }
                     (Pick::Round(r), Pick::Round(s)) => {
                         let (min, max) = r.extremes_from_round(&s);
-                        vec![("Center dist".into(), len((s.center - r.center).length())), ("Max dist".into(), len(max)), ("Min dist".into(), len(min))]
+                        let center = ("Center dist".into(), len((s.center - r.center).length()));
+                        let (min_row, max_row) = (("Min dist".into(), len(min)), ("Max dist".into(), len(max)));
+                        // Two that meet read Min before Max (live sp154c-tangent-arcs s43), as outside a sketch.
+                        if min < 5e-7 { vec![center, min_row, max_row] } else { vec![center, max_row, min_row] }
                     }
                     (Pick::Segment(a0, a1), Pick::Segment(b0, b1)) => {
                         let (Some(u), Some(v)) = ((a1 - a0).try_normalize(), (b1 - b0).try_normalize()) else { return Vec::new() };
@@ -21610,6 +21613,7 @@ mod tests {
         let c4 = d.sketch.add_circle(mm(15.0, 0.0), 0.005);
         let a1 = d.sketch.add_arc_angles(mm(70.0, 0.0), 0.015, 0.0, PI);
         let a2 = d.sketch.add_arc_angles(mm(70.0, -50.0), 0.010, PI, TAU);
+        let a5 = d.sketch.add_arc_angles(mm(95.0, 0.0), 0.010, PI, TAU);
         let l1 = d.sketch.add_line(mm(-80.0, -40.0), mm(20.0, -40.0));
         let pt2 = d.sketch.add_point(mm(-30.0, -40.0));
         // A line running into an arc's end along its tangent, and one crossing a circle through its centre.
@@ -21638,6 +21642,8 @@ mod tests {
         assert_eq!(readout([l1, s1]), "");
         assert_eq!(readout([c1, a1]), "Center dist 70.000 | Max dist 110.000 | Min dist 30.000");
         assert_eq!(readout([a1, a2]), "Center dist 50.000 | Max dist 75.000 | Min dist 50.249");
+        // Live sp154c-tangent-arcs s43: two arcs sharing an end.
+        assert_eq!(readout([a1, a5]), "Center dist 25.000 | Min dist 0.000 | Max dist 50.000");
         assert_eq!(readout([c1, c3]), "Center dist 0.000 | Max dist 31.000 | Min dist 19.000");
         assert_eq!(readout([c1, c4]), "Center dist 15.000 | Max dist 45.000 | Min dist 5.000");
         assert_eq!(readout([pt2, l1]), "Min dist 0.000");
