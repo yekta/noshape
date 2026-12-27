@@ -1346,26 +1346,10 @@ impl<'a> EvalCtx<'a> {
         Ok(if all.len() == apart.len() { all } else { apart })
     }
 
-    /// Names the two bodies of this thread's last union that didn't come out joined where they meet (its body is kept:
-    /// DECISIONS 12-27 UNION-STILL-WRONG); `parts` its first inputs, the others this feature's own.
-    fn tell_union_unlike(&mut self, parts: &[&str]) {
-        let Some(k::UnionUnlike { face, other, .. }) = k::last_union_unlike() else { return };
-        let name = |i: usize| parts.get(i).map_or_else(|| "this feature's body".to_string(), |n| n.to_string());
-        let (a, b) = (face.min(other), face.max(other));
-        let told = match b < parts.len() || a < parts.len() {
-            true => format!("{} and {} may not be joined completely where they meet.", name(a), name(b)),
-            false => "This feature's bodies may not be joined completely where they meet.".into(),
-        };
-        log::warn!("{}: {told}", self.name);
-        if !self.warnings.contains(&told) {
-            self.warnings.push(told);
-        }
-    }
-
     fn fuse_named(&mut self, tools: Vec<NamedShape>) -> FResult<Vec<NamedShape>> {
         let shapes: Vec<Shape> = tools.iter().map(|t| t.shape.clone()).collect();
         let res = k::boolean(k::BooleanOp::Fuse, &shapes[..1], &shapes[1..], &k::BooleanOptions::default())?;
-        self.tell_union_unlike(&[]);
+        tell_union_unlike(&self.name, &mut self.warnings, &[]);
         let names: Vec<&ShapeNames> = tools.iter().map(|t| &t.names).collect();
         let face_names = self.name_result(&names, &res.history, &res.shape, &BTreeMap::new(), None);
         // Like Parasolid (and boolean_into), faces the union leaves on one
@@ -1482,7 +1466,7 @@ impl<'a> EvalCtx<'a> {
             }
             let t_bool = t0.elapsed();
             if op == k::BooleanOp::Fuse {
-                self.tell_union_unlike(&[&target.name]);
+                tell_union_unlike(&self.name, &mut self.warnings, &[&target.name]);
             }
             // Aborted: no naming / unify of a result nobody will see.
             if self.cancelled() {
@@ -1688,7 +1672,7 @@ impl<'a> EvalCtx<'a> {
             Some(c) => c.scope(run),
             None => run(),
         }?;
-        self.tell_union_unlike(&bodies.iter().map(|b| b.name.as_str()).collect::<Vec<_>>());
+        tell_union_unlike(&self.name, &mut self.warnings, &bodies.iter().map(|b| b.name.as_str()).collect::<Vec<_>>());
         let mut args: Vec<ShapeNames> = bodies.iter().map(|b| b.shape_names()).collect();
         args.extend(tools.iter().map(|t| t.names.clone()));
         let arg_refs: Vec<&ShapeNames> = args.iter().collect();
@@ -2435,6 +2419,22 @@ fn same_edges(a: &Shape, b: &Shape, tol: f64) -> bool {
 fn parts_tolerance(target: &Shape, tools: &[Shape]) -> Option<f64> {
     let tol = std::iter::once(target).chain(tools).map(|s| s.max_edge_tolerance()).fold(0.0, f64::max);
     (tol >= 1e-6).then(|| (2.0 * tol).clamp(1e-5, 1e-4))
+}
+
+/// Names the two bodies of this thread's last union that didn't come out joined where they meet (its body is kept:
+/// DECISIONS 12-27 UNION-STILL-WRONG); `parts` its first inputs, the others the feature's own.
+fn tell_union_unlike(feature: &str, warnings: &mut Vec<String>, parts: &[&str]) {
+    let Some(k::UnionUnlike { face, other, .. }) = k::last_union_unlike() else { return };
+    let name = |i: usize| parts.get(i).map_or_else(|| "this feature's body".to_string(), |n| n.to_string());
+    let (a, b) = (face.min(other), face.max(other));
+    let told = match a < parts.len() {
+        true => format!("{} and {} may not be joined completely where they meet.", name(a), name(b)),
+        false => "This feature's bodies may not be joined completely where they meet.".into(),
+    };
+    log::warn!("{feature}: {told}");
+    if !warnings.contains(&told) {
+        warnings.push(told);
+    }
 }
 
 /// Whether a cut done again with the parts' tolerance replaces the exact one: valid, manifold, and removing what the
