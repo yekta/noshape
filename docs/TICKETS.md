@@ -34,12 +34,13 @@ copy; the small `.fs` cases are synthetic and may be typed into live). "main" = 
 - [ ] P2 **FS-SPLIT-NO-CHANGE-SILENT (skasm; live2 captures first)** opSplitPart that cuts nothing: the feature is Ok without a notice (main).
   The operation itself has SPLIT_NO_CHANGE as an info; what live's feature shows, and for a sheet ending inside the body, is unknown.
   **Live (live2 12-27, two runs):** a sheet that misses: nothing thrown, the body whole, `getFeatureStatus(context, id + "s")` INFO SPLIT_NO_CHANGE, the
-  custom feature OK, no notice (only the println line). A sheet that ends inside: opSplitPart throws SPLIT_FAILED, with `useTrimmed` too; uncaught the
+  custom feature OK, no notice (only the println line). A sheet that ends inside: one flat or one round face cuts as its whole plane / cylinder (with `useTrimmed`: SPLIT_FAILED);
+  a spline face, a B-spline or two joined faces: SPLIT_FAILED both ways; uncaught the
   feature is in error, the notices panel says "@opSplitPart: SPLIT_FAILED" with its stack, no part is left; caught, the body is whole. The row's tooltip: "… did not regenerate properly: Tool entity cannot split the
   selected part/face." The std Split feature: INFO (row looks normal) and ERROR (row red).
 - [ ] P2 **FS-SPLIT-FLAT-FACE-TOOL (skasm; coded, lands with the split fixes)** opSplitPart with a flat face as the tool cut only under the face.
   **Live (live2 12-27, two runs):** it cuts with the face's whole plane wherever the face lies; with `useTrimmed` beside the body = INFO
-  SPLIT_NO_CHANGE, over a part of it = SPLIT_FAILED, over all of it = cut. A sheet body as the tool is never extended.
+  SPLIT_NO_CHANGE, over a part of it = SPLIT_FAILED, over all of it = cut. A sheet body as the tool: see live2's table in behaviours.md (flat and round one-face sheets are extended).
 - [x] (no fault, live2 12-27 02:03 and 02:08: live cuts with a flat or round one-face sheet's endless surface too, beside the part or ending inside it,
   unless "Trim to face boundaries"; only a spline sheet, flat or not, and a sheet of several faces end where they end. The round sheet and the flat
   spline are coded by skasm, agent/skasm-split2) P2 **SPLIT-SHEET-BESIDE-CUTS (core)** the Split feature extends a sheet body of one flat face to its
