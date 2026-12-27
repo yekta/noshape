@@ -6368,6 +6368,124 @@ bool smooth_pieces(const TopoDS_Edge& a, const TopoDS_Edge& b, const TopoDS_Vert
   return ta.Crossed(tb).Magnitude() <= 1e-6 * ta.Magnitude() * tb.Magnitude();
 }
 
+// A section's piece from OCCT's march with two points only: its chord.
+bool is_chord(const TopoDS_Edge& e)
+{
+  BRepAdaptor_Curve c(e);
+  return c.GetType() == GeomAbs_BSplineCurve && c.Degree() == 1 && c.NbPoles() == 2;
+}
+
+// The way `n` goes at its vertex `v`, along `d`: its 3D derivative, and the ones of its curves on `on`, for speed one.
+bool way_at(const TopoDS_Edge& n, const TopoDS_Vertex& v, const gp_Vec& d, const TopoDS_Face (&on)[2], gp_Vec& t, gp_Vec2d (&t2)[2])
+{
+  BRepAdaptor_Curve c(n);
+  if (c.GetType() != GeomAbs_BSplineCurve || is_chord(n))
+    return false;
+  const double at = BRep_Tool::Parameter(v, n);
+  gp_Pnt       p;
+  c.D1(at, p, t);
+  const double speed = t.Magnitude() * (t.Dot(d) < 0 ? -1 : 1);
+  if (std::abs(speed) < 1e-12)
+    return false;
+  t /= speed;
+  for (int k = 0; k < 2; ++k)
+  {
+    if (on[k].IsNull())
+      continue;
+    double                          a, b;
+    const occ::handle<Geom2d_Curve> g = BRep_Tool::CurveOnSurface(n, on[k], a, b);
+    if (g.IsNull())
+      return false;
+    gp_Pnt2d q;
+    g->D1(at, q, t2[k]);
+    t2[k] /= speed;
+  }
+  return true;
+}
+
+// Whether `v` parts a chord from the B-spline piece it goes on in, the arc between them within the chord's tolerance
+// (c2 rims52: the 0.18 mm of a hole's rim between its seam and where OCCT's march started).
+bool chord_joint(const TopoDS_Edge& a, const TopoDS_Edge& b, const TopoDS_Vertex& v)
+{
+  if (is_chord(a) == is_chord(b))
+    return false;
+  const TopoDS_Edge& x = is_chord(a) ? a : b;
+  const TopoDS_Edge& n = is_chord(a) ? b : a;
+  TopoDS_Vertex      v0, v1;
+  TopExp::Vertices(x, v0, v1);
+  const gp_Vec d(BRep_Tool::Pnt(v0), BRep_Tool::Pnt(v1));
+  const double len = d.Magnitude();
+  gp_Vec       t;
+  gp_Vec2d     none[2];
+  if (len < 1e-9 || !way_at(n, v, d, {TopoDS_Face(), TopoDS_Face()}, t, none))
+    return false;
+  return t.Dot(d) > 0.95 * len && t.Crossed(d).Magnitude() <= 4 * BRep_Tool::Tolerance(x);
+}
+
+// The chord `x` between two pieces of its loop as the arc they go on in: a cubic with their ways at its ends, in
+// space and on the faces `on`, from 0 to its length; false where it isn't within the chord's tolerance of the faces.
+bool rounded_chord(const TopoDS_Edge& x, const TopoDS_Face (&on)[2], const ShapeAncMap& ve, const ShapeAncMap& ef,
+                   occ::handle<Geom_BSplineCurve>& c, occ::handle<Geom2d_BSplineCurve> (&c2)[2])
+{
+  TopoDS_Vertex v[2];
+  TopExp::Vertices(x, v[0], v[1]);
+  const gp_Pnt p[2] = {BRep_Tool::Pnt(v[0]), BRep_Tool::Pnt(v[1])};
+  const gp_Vec d(p[0], p[1]);
+  const double len = d.Magnitude();
+  gp_Vec       t[2];
+  gp_Vec2d     t2[2][2];
+  for (int e = 0; e < 2; ++e)
+  {
+    const ShapeList* es    = ve.Seek(v[e]);
+    bool             found = false;
+    if (es == nullptr)
+      return false;
+    for (ShapeList::Iterator it(*es); it.More() && !found; it.Next())
+    {
+      const ShapeList* fs = ef.Seek(it.Value());
+      found = !it.Value().IsSame(x) && fs != nullptr && fs->Extent() == 2
+              && ((fs->First().IsSame(on[0]) && fs->Last().IsSame(on[1])) || (fs->First().IsSame(on[1]) && fs->Last().IsSame(on[0])))
+              && way_at(TopoDS::Edge(it.Value().Oriented(TopAbs_FORWARD)), v[e], d, on, t[e], t2[e]) && t[e].Dot(d) > 0.95 * len
+              && t[e].Crossed(d).Magnitude() <= 4 * BRep_Tool::Tolerance(x);
+    }
+    if (!found)
+      return false;
+  }
+  NCollection_Array1<double> knots(1, 2);
+  NCollection_Array1<int>    mults(1, 2);
+  knots(1) = 0;
+  knots(2) = len;
+  mults(1) = mults(2) = 4;
+  NCollection_Array1<gp_Pnt> poles(1, 4);
+  poles(1) = p[0];
+  poles(2) = p[0].Translated(t[0] * (len / 3));
+  poles(3) = p[1].Translated(t[1] * (-len / 3));
+  poles(4) = p[1];
+  c        = new Geom_BSplineCurve(poles, knots, mults, 3);
+  for (int k = 0; k < 2; ++k)
+  {
+    double                          a, b;
+    const occ::handle<Geom2d_Curve> g = BRep_Tool::CurveOnSurface(x, on[k], a, b);
+    if (g.IsNull())
+      return false;
+    const gp_Pnt2d               q0 = g->Value(a), q1 = g->Value(b);
+    NCollection_Array1<gp_Pnt2d> at(1, 4);
+    at(1) = q0;
+    at(2) = q0.Translated(t2[0][k] * (len / 3));
+    at(3) = q1.Translated(t2[1][k] * (-len / 3));
+    at(4) = q1;
+    c2[k] = new Geom2d_BSplineCurve(at, knots, mults, 3);
+    const BRepAdaptor_Surface s(on[k], false);
+    for (int m = 1; m < 8; ++m)
+    {
+      const gp_Pnt2d q = c2[k]->Value(len * m / 8);
+      if (s.Value(q.X(), q.Y()).Distance(c->Value(len * m / 8)) > BRep_Tool::Tolerance(x))
+        return false;
+    }
+  }
+  return true;
+}
+
 bool loop_joint_candidates(const TopoDS_Shape& s)
 {
   {
@@ -6376,7 +6494,8 @@ bool loop_joint_candidates(const TopoDS_Shape& s)
     for (int i = 1; i <= ve.Extent(); ++i)
       if (ve(i).Extent() == 2
           && (one_circle(TopoDS::Edge(ve(i).First()), TopoDS::Edge(ve(i).Last())) ||
-              (!legacy_topology() && (one_ellipse(TopoDS::Edge(ve(i).First()), TopoDS::Edge(ve(i).Last())) || one_hyperbola(TopoDS::Edge(ve(i).First()), TopoDS::Edge(ve(i).Last())) || smooth_pieces(TopoDS::Edge(ve(i).First()), TopoDS::Edge(ve(i).Last()), TopoDS::Vertex(ve.FindKey(i)))))))
+              (!legacy_topology() && (one_ellipse(TopoDS::Edge(ve(i).First()), TopoDS::Edge(ve(i).Last())) || one_hyperbola(TopoDS::Edge(ve(i).First()), TopoDS::Edge(ve(i).Last())) || smooth_pieces(TopoDS::Edge(ve(i).First()), TopoDS::Edge(ve(i).Last()), TopoDS::Vertex(ve.FindKey(i)))
+                                       || chord_joint(TopoDS::Edge(ve(i).First()), TopoDS::Edge(ve(i).Last()), TopoDS::Vertex(ve.FindKey(i)))))))
         return true;
   }
   for (TopExp_Explorer fx(s, TopAbs_FACE); fx.More(); fx.Next())
@@ -6421,6 +6540,7 @@ TopoDS_Shape join_loop_pieces(const TopoDS_Shape& s, HHist& hist, bool refit = f
   unique_ancestors(s, TopAbs_VERTEX, TopAbs_EDGE, ve);
   // The joints: two curved edges, neither a seam, on the same two faces.
   std::vector<int> joints;
+  ShapeIMap        chords; // (pieces that only join as the arcs they stand for)
   bool             mapped = false;
   for (int i = 1; i <= ve.Extent(); ++i)
   {
@@ -6458,6 +6578,11 @@ TopoDS_Shape join_loop_pieces(const TopoDS_Shape& s, HHist& hist, bool refit = f
     }
     if (at_seam || one_circle(a, b) || (!legacy_topology() && (one_ellipse(a, b) || one_hyperbola(a, b) || smooth_pieces(a, b, TopoDS::Vertex(ve.FindKey(i))))))
       joints.push_back(i);
+    else if (!legacy_topology() && chord_joint(a, b, TopoDS::Vertex(ve.FindKey(i))))
+    {
+      joints.push_back(i);
+      chords.Add(is_chord(a) ? a : b);
+    }
   }
   if (joints.empty())
     return s;
@@ -6541,6 +6666,13 @@ TopoDS_Shape join_loop_pieces(const TopoDS_Shape& s, HHist& hist, bool refit = f
         break;
       }
       occ::handle<Geom_BSplineCurve> bs = GeomConvert::CurveToBSplineCurve(new Geom_TrimmedCurve(occ::down_cast<Geom_Curve>(c->Transformed(el.Transformation())), a, b));
+      occ::handle<Geom2d_BSplineCurve> round2[2];
+      const bool                       round = chords.Contains(e);
+      if (round && !rounded_chord(ef_, F, ve, ef, bs, round2))
+      {
+        ok = false;
+        break;
+      }
       if (rev)
         bs->Reverse();
       // Each piece's curve on the faces with the same parameter (its 3D one's), a whole number of periods on.
@@ -6554,7 +6686,7 @@ TopoDS_Shape join_loop_pieces(const TopoDS_Shape& s, HHist& hist, bool refit = f
           ok = false;
           break;
         }
-        b2[k] = Geom2dConvert::CurveToBSplineCurve(new Geom2d_TrimmedCurve(p, f2, l2));
+        b2[k] = round ? round2[k] : Geom2dConvert::CurveToBSplineCurve(new Geom2d_TrimmedCurve(p, f2, l2));
         if (rev)
           b2[k]->Reverse();
         if (!c2[k].IsNull())

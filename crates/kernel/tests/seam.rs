@@ -147,6 +147,20 @@ fn a_rings_pieces_on_cylinder_copies_with_opposite_x_axes_merge_alike_in_either_
 }
 
 
+/// A round hole in a closed loft (synthetic, live rims52): OCCT's march starts 0.18 mm beside the hole's seam, and that
+/// piece of the rim is a chord of two points, 1.3 um off the arc. The unify makes one smooth edge of the rim, as live.
+#[test]
+fn a_holes_rim_in_an_arc_and_a_chord_is_one_smooth_edge() {
+    let path = format!("{}/tests/data/unify/hole-rim-chord.bin", env!("CARGO_MANIFEST_DIR"));
+    let solid = Shape::from_bin_bytes(&std::fs::read(path).unwrap()).unwrap();
+    let volume = solid.volume().unwrap();
+    let whole = unify_same_domain(&solid).unwrap().shape;
+    assert!(whole.is_valid());
+    assert_eq!((whole.count(ShapeType::Face), solid.count(ShapeType::Edge), whole.count(ShapeType::Edge)), (5, 7, 6));
+    let v = whole.volume().unwrap();
+    assert!((v - volume).abs() <= 1e-8 * volume, "volume {v} against {volume}");
+}
+
 /// A Shell's slabs' common (fuzz shell 2756e521, OCCT's) holds a sector of a 45 degree cone in two pieces whose surfaces'
 /// origins lie 2 mm apart on the axis: the unify merges them into one face of their area (44.34 mm2), the volume kept, in
 /// either face order (OCCT patch 0039: it moved one piece's pcurves by the axial distance, not by the slant one: 36.1 or
