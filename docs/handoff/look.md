@@ -1,4 +1,35 @@
-# look: handoff (2026-12-27, 21:45 UTC)
+# look: handoff (2026-12-27, 22:40 UTC)
+## 000. 22:40 UTC (wins over everything below)
+**Commits (none landed)**
+- `agent/look-last` (worktree look-sketch) tip `75fbd8b4fa`: on `13a28e06fa` come `8468cb1ee0` (other inks, midpoint marker), `2413fcd1af` (dark: no darker line between a picked face and its outline), `75fbd8b4fa` (the outline runs behind the move arrows). The last two are also on `agent/look-marks` (worktree look-faults) as `71172bc10d`, `d501dcfc00`. Theme tests and style guard pass; **render, scene and part-studio-ui are not compiled with any of the three**.
+- Uncommitted in look-sketch, `new_look_tests.rs`: `paint` calls `rebuild_scene` (before, the "dark part" frames still showed the light part, in the older line test on main too, so its dark half checked nothing); the head-on number test rings a made-up glyph (the test platform draws no text, so its labels have none). Commit both. **Remove first:** `fn zz` and its two calls (they print the pixels round two arrow tips).
+- Never commit: `crates/render/examples/zz_band.rs` (look-faults; delete after bandtime), `.y/`.
+
+**Results**
+- Spark, `13a28e06fa`: clippy exit 0, both outline tests pass. The arrow test and the number-rim test FAILED; causes above. Not explained yet: on the light part one curve pixel beside each arrow tip got lighter (circle 3.5 to 2.3, test at 1x). The ZZ lines of the next run show it. If it is a real cut, fix the app, not the test.
+- Spark, midpoint job: did not compile, stale theme crate (`OtherInk.point` unknown: file times older than the last build). Always `touch -c` the changed crates' files in a job. Its "rims on top must fail" check has not run.
+- mkmac (ymini2, app of `13a28e06fa`): build and pictures done, handle-mark/asm_scene tests 6 passed; assembly-ui tests and clippy still running.
+- kmac (mesh kernel tests), then bandtime (outline GPU time), both on ymini: not finished.
+
+**Pictures looked at (200 %, light and dark, `win/mk/<theme>/`)**
+- mk-asmsel: outline closed, corners clean. Two faults, both fixed in the commits above, not seen in a picture yet: dark hairline beside the picked face; outline across the move arrows (main's order too).
+- dim-arrows 204.png (diameter, radius, angle, short): curves run through, tips end on them, numbers keep their rim, light and dark. The short one has its arrows inside; `dim-short` is made to turn them out.
+- mk-explode has no picked part: no use for the outline.
+- **Open fault, not started:** s-section-view-two-planes, dark: a blurred light patch beside the cut part, between the two section planes. It is the ground's light pool (`ground_pool`) under the block's full footprint: `Renderer::ground_shadow` (renderer.rs, ground_shadow.rs/.wgsl) seems to ignore the section's clip; cause not proven. Light: (221,224,229) over the footprint, no patch seen, compare with the ground beside it. Main likely the same, not checked.
+
+**Running (systemd units; waiters in this thread)**
+- look-mkmac -> `mkmac.finished`; look-kmac -> `kmac.finished`; look-bandtime -> `bandtime.finished`.
+- look-mk2 (starts after mkmac, syncs look-sketch as it is then) -> `mk2.finished`, `win/mk2/`: outline tests incl. the two new ones, new-look and midpoint tests, the arrow test with RIM_LAYER 29 (must fail; restores 9), new app, pictures mk-thin (12 degree blade, 0.3 mm sheet), mk-asmsel, lit-states, dim-short, dim-over-lines, ds-extrude, an-curve, an-dev.
+- look-clip2 (spark) -> `clip2.finished`: clippy of theme, render, scene, part-studio-ui at the tip (with the ZZ lines in the tests).
+- look-arrow, look-litcheck, look-midtest are done.
+
+**Next**
+1. Read clip2, mkmac, mk2; look at mk2's pictures; one sheet per theme of hover, picked, hover on picked (lit-states). Paths to the lead once the tests are green.
+2. Tell design when the dark fix is built and checked: it holds back every dark picture with a picked part or face until then.
+3. The ground patch in a section, with a render test.
+4. Then sections 0 and below: look-marks landing (after bandtime), mesh stack (bool's gate), look-coarse, look-last after design's `87940d0b42`, `whole.sh`, clean-up (also `ar/`, `nlt-spark.rs`, `s-*.png`).
+- Lead: an Extrude's removing tool body at about 2:1 in dark is fine.
+
 ## Newest (27 Dec, 20:45 UTC; wins over what is below)
 Lead's orders of 20:08 and 20:13: 1. now: the two picture faults of `/root/lead-scratch/relay/design-1930.md`; 2. the mesh stack is for the release after 05:00: kernel tests on a Mac, or on vibe2 after bool's fillet gate
 (about 21:00), then bool's gate for it. **Nothing of mine on vibe2 before bool reports that gate through.** The goggles file stays on vibe2 and here. 3. dragged-corner pictures. Mesh debug output into files.
