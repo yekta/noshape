@@ -9,7 +9,7 @@
 #include <TopoDS_Shell.hxx>
 #include <TopoDS_Solid.hxx>
 
-#include "noshape_occt.hpp"
+#include "noshape-kernel/cpp/noshape_occt.hpp"
 
 namespace noshape {
 struct SmoothWall
