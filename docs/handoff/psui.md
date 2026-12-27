@@ -31,6 +31,17 @@ docs/DECISIONS.md (read first; it wins over anything here).
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
 ## NOW (12-27 20:35, newest; where it differs from below, this wins)
+- **21:06 (newest): the lead's seven tickets are all coded in waiting branches** and marked so in TICKETS.md (265a1743a1): nx3b has FILLET-ROW,
+  CONFIGURED-VARIABLE-ROW, EXPLODE-STEP-NAME, ASM-MENU-ROWS, INSERT-PENDING-ORDER; next4 has DRW-SYMBOL-DRAG; psui-spline the spline side.
+- **ASM-DRAG-ANGLE found:** our drag rule is live's exactly; live only holds the part at whole pixels, half a pixel right and up of the pointer.
+  With that five Revolute takes are exact to 0.001 degrees (/root/psui-scratch/da/fit.py). It is the replay's press, not the app:
+  `live_part_px` in ui_script.rs. Not explained yet: asm41-cylindrical s35 (20 degrees), asm42-screw-typed s41 (112), asm42-rack-drag-slider-reverse
+  (1.9), asm433-cyl-limits-* (3 to 7), hm1226-cylhold (4.9); Pin slot, Planar, Parallel limits are asm6's axes (replay with it).
+- **NEW psui-dragpx = fde7e902d9** (parked; checked out in psui-next3; on asm6): that, and the four commits of psui-replay that never reached main
+  (Cylindrical part held at its centre's depth, edge reach over the background, two test/doc ones). NOT compiled yet. psui-d1 (d1.log) tests it
+  on ymini after s1. Then an app of it for spark: play the drag takes of rp.lst (~/tmp/psui/rp on spark; 154 done, 61 match), then land after asm6.
+- insert-drop: live's first press after the mate's tick is a box also after 9 s (confirmed); after Space it moves the part (one take). No change made.
+- PS connector on a curved side: both of live2's cases have their second take; the ticket closes when psui-spline lands.
 - **Queued:** psui-nx3b b4d2eb57 (20:27; the ink test passed on ymini in m6's first-ps) and psui-key e95918e5 (its full suite 1505 passed, red without
   each half of the fix). If one fails: fix in psui-bom (on psui-key), land again. After landing: release notes and tickets (summary, task 1 and 2).
 - **psui-m6** (ymini, m6.log): part 1 green (cfgsel's, blame's tests, each red without its fix; clippy). Part 2 waits for the slot: "== spline",
