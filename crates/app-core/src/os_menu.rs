@@ -609,7 +609,7 @@ impl OsMenu {
         };
         let size = if framed { looks.text } else { self.text_px.unwrap_or(looks.text) };
         let (pad, line) = (f32::from(wrap_pad()), f32::from(wrap_line()));
-        let room = noshape_ui::length::popup() - px(2. * frame + text_x + side);
+        let room = noshape_ui::length::popup() - px(frame + text_x + side + frame);
         let mut wrapper = cx.text_system().line_wrapper(window.text_style().font(), px(size));
         let row = self.heights().0;
         self.items.iter().enumerate().filter_map(|(ix, i)| {
