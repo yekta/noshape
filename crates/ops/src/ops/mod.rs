@@ -310,6 +310,7 @@ pub(crate) fn source_config_in(doc: &noshape_model::Document, src: TabId, a: &Ar
     let Some(map) = a.object("configuration")? else { return Ok(Default::default()) };
     match doc.tab(src).map(|t| &t.content) {
         Some(TabContent::PartStudio(ps)) => configuration::studio_values(ps, &doc.settings.units, map, "configuration"),
+        Some(TabContent::Assembly(asm)) if !asm.configuration.inputs.is_empty() => drawing_more::config_values(&asm.configuration.inputs, Default::default(), map),
         _ => config_arg(a),
     }
 }
