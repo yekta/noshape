@@ -43,14 +43,14 @@ impl Studio {
         id
     }
 
-    /// Regenerate; every feature must succeed (warnings allowed).
+    /// Regenerate; every feature must succeed (warnings allowed, suppressed ones too).
     fn ok(&mut self) -> RegenResult {
         let r = Regenerator::new().regenerate(&self.ps, &ConfigValues::default(), &self.units, &RegenOptions::default());
         for (f, s) in self.ps.features.iter().zip(&r.display.features) {
             // With std's FeatureScript notices (the failing call's stack).
             // (A model that can't be unfolded is a warning on live's server, its geometry kept, listed as failed.)
             let unfold = s.message.as_deref() == Some(noshape_model::regen::features::sheetmetal_ops::CANNOT_UNFOLD);
-            assert!(unfold || matches!(s.status, FeatureStatus::Ok | FeatureStatus::Info | FeatureStatus::Warning), "{} ({}) failed: {:?} {:?}", f.name, f.type_id, s.message, noshape_model::custom::run::output_of(f.id).map(|o| o.notices));
+            assert!(unfold || matches!(s.status, FeatureStatus::Ok | FeatureStatus::Info | FeatureStatus::Warning | FeatureStatus::Suppressed), "{} ({}) failed: {:?} {:?}", f.name, f.type_id, s.message, noshape_model::custom::run::output_of(f.id).map(|o| o.notices));
         }
         r
     }
@@ -62,8 +62,13 @@ impl Studio {
 
     /// A rectangle (0,0)–(w,h) mm on a default plane as a sketch; its region.
     fn rectangle_on(&mut self, plane: DatumPlane, w: f64, h: f64) -> Reference {
+        self.rectangle_between(plane, (0.0, 0.0), (w, h))
+    }
+
+    /// A rectangle from corner to corner (mm) on a default plane as a sketch; its region.
+    fn rectangle_between(&mut self, plane: DatumPlane, a: (f64, f64), b: (f64, f64)) -> Reference {
         let mut sk = noshape_sketch::Sketch::new();
-        let p = [(0.0, 0.0), (w, 0.0), (w, h), (0.0, h)].map(|(x, y)| sk.add_point(glam::DVec2::new(mm(x), mm(y))));
+        let p = [a, (b.0, a.1), b, (a.0, b.1)].map(|(x, y)| sk.add_point(glam::DVec2::new(mm(x), mm(y))));
         for i in 0..4 {
             sk.add_line_between(p[i], p[(i + 1) % 4]).unwrap();
         }
@@ -97,6 +102,44 @@ fn edge_at(r: &RegenResult, p: DVec3) -> Reference {
 
 fn volume_mm3(r: &RegenResult) -> f64 {
     r.context.bodies[part(r)].shape.volume().unwrap() * 1e9
+}
+
+/// Live hm1227-sm-flange-split: an 80 mm edge with a flange, a notch before the flange switched on later. The wall stands
+/// on both pieces of the edge (30 mm each), and over the whole edge again without the notch.
+#[test]
+fn a_flange_stands_on_both_pieces_of_an_edge_a_notch_splits() {
+    let mut s = Studio::new();
+    let region = s.rectangle(80.0, 60.0);
+    s.add("sheetMetalStart", |p| {
+        p.set("process", en("THICKEN"));
+        p.set("regions", ParamValue::Query(vec![region]));
+        p.set("thickness", expr("2 mm"));
+        p.set("radius", expr("2 mm"));
+    });
+    let notch = s.rectangle_between(DatumPlane::Top, (30.0, -10.0), (50.0, 10.0));
+    let cut = s.add("extrude", |p| {
+        p.set("operationType", en("REMOVE"));
+        p.set("entities", ParamValue::Query(vec![notch]));
+        p.set("endBound", en("THROUGH_ALL"));
+        p.set("defaultScope", ParamValue::Bool(true));
+        p.set("symmetric", ParamValue::Bool(true));
+    });
+    let volume = |s: &mut Studio, with_notch: bool| {
+        s.ps.features.iter_mut().find(|f| f.id == cut).unwrap().suppressed = !with_notch;
+        let r = s.ok();
+        (volume_mm3(&r), r)
+    };
+    let (notched, _) = volume(&mut s, true);
+    let (plate, r) = volume(&mut s, false);
+    let edge = edge_at(&r, DVec3::new(40.0, 0.0, 2.0));
+    s.add("sheetMetalFlange", |p| {
+        p.set("edges", ParamValue::Query(vec![edge]));
+        p.set("distance", expr("15 mm"));
+    });
+    let (whole, _) = volume(&mut s, false);
+    let (split, _) = volume(&mut s, true);
+    assert!((split - notched - (whole - plate) * 60.0 / 80.0).abs() < 0.01, "the walls: {} mm³ of {}", split - notched, whole - plate);
+    assert!((volume(&mut s, false).0 - whole).abs() < 1e-3);
 }
 
 /// G34: a 60 × 40 plate, 2 mm, bend radius 2, 20 mm flanges on the top

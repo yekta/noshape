@@ -2987,10 +2987,27 @@ pub fn query_of_refs(cx: &FsContext, refs: &[Reference]) -> Value {
     union_of(transient_queries(cx, refs))
 }
 
-/// [`query_of_refs`] for what the user picked ([`CtxState::pick`]).
+/// [`query_of_refs`] for what the user picked ([`CtxState::pick`]). An edge a later feature split is a pick of each
+/// piece: a transient id remembers the place of one entity (live hm1227-sm-flange-split: the flange on both).
 pub fn query_of_picks(cx: &FsContext, refs: &[Reference]) -> Value {
     let mut st = cx.state.lock();
+    let refs = &split_picks(&st, refs)[..];
     union_of(Value::array(refs.iter().map(|r| transient_query(st.pick(r))).collect()))
+}
+
+fn split_picks(st: &CtxState, refs: &[Reference]) -> Vec<Reference> {
+    let q = QueryCx::new(st);
+    let mut out: Vec<Reference> = Vec::new();
+    for r in refs {
+        let found = if matches!(r, Reference::Edge(_)) { q.from_ref(r) } else { Vec::new() };
+        let picks = if found.len() > 1 { found.iter().map(|e| q.to_ref(e)).collect() } else { vec![r.clone()] };
+        for p in picks {
+            if !out.contains(&p) {
+                out.push(p);
+            }
+        }
+    }
+    out
 }
 
 fn union_of(subqueries: Value) -> Value {
