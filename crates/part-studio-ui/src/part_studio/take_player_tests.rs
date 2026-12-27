@@ -302,6 +302,8 @@ impl Player {
                 })
                 .unwrap();
                 draw(cx, self.window);
+                // (The pointer went there: its way back crosses the part's edges, live2 sk550-trim-b-top s15.)
+                self.pointer = pair(&live["at"]).or(self.pointer);
             }
             "click" if matches!(on["button"].as_str(), Some("ok" | "cancel")) => {
                 let (view, ok) = (self.view.clone(), on["button"] == "ok");
@@ -941,12 +943,13 @@ fn a_stall_as_a_drag_starts_keeps_the_next_click(cx: &mut TestAppContext) {
 /// chain closed level onto the block's edge it started on is HORIZONTAL and on the edge. sketch-dim-ellipse-axes s18: a
 /// Dimension tried from an ellipse to a plane and escaped leaves nothing the next one could take for the ellipse.
 /// sk28-trim-drag-through-undo s24: a line from under one line's middle to over another's is drawn, square to the first.
+/// sk550-trim-b-top s15: a level line whose start the pointer reached over the block's side edge is square to that edge.
 /// sketch-line-on-line-mid-iv s23: started where a line passes above the Origin, half a pixel off its middle, it is plumb with the Origin.
 #[gpui::test]
 fn a_takes_clicks_give_lives_constraints(cx: &mut TestAppContext) {
     let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/ui-parity");
     let starts: Value = serde_json::from_str(&std::fs::read_to_string(dir.join("starts.json")).unwrap()).unwrap();
-    for (take, at) in [("hm1217-dimreach-c1--t1", &[58, 66, 70, 74, 78][..]), ("ue470-delete-right-redraw", &[96, 99, 102]), ("sketch-dim-ellipse-axes", &[17, 18, 19]), ("sk28-trim-drag-through-undo", &[12, 18, 24]), ("sketch-line-on-line-mid-iv--k1216-t1", &[23])] {
+    for (take, at) in [("hm1217-dimreach-c1--t1", &[58, 66, 70, 74, 78][..]), ("ue470-delete-right-redraw", &[96, 99, 102]), ("sketch-dim-ellipse-axes", &[17, 18, 19]), ("sk28-trim-drag-through-undo", &[12, 18, 24]), ("sk550-trim-b-top", &[15]), ("sketch-line-on-line-mid-iv--k1216-t1", &[23])] {
         let read = |f: String| -> Value { serde_json::from_str(&std::fs::read_to_string(dir.join(f)).unwrap()).unwrap() };
         let mut scenario = read(format!("{take}.json"));
         scenario["steps"].as_array_mut().unwrap().truncate(at[at.len() - 1]);
