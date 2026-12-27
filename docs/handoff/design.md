@@ -3,6 +3,19 @@
 Rewritten 12-27; the history is in git (this file at `8d0499ae99`). Briefs: `/root/lead-scratch/design/prompt-common.txt`, `prompt-design.txt`; the plan is docs/DESIGN.md.
 I own `crates/theme`, `crates/ui`, `crates/gallery`, the guard, app-core's widgets, the screens' migration. look owns icons, view cube, the 3D view's look, empty pages, `preferences-ui` (I have it for the typed-in values), `ui/src/page.rs`, analysis panels, section, Isolate, title bar.
 
+## 12-27 15:55 (read first, then the 15:40 section)
+- `design-next` tip `a6d79c5237`, copied to ymini (its run `design-ty5` still waited). NOT compiled yet. Two commits since 15:40:
+  hover fills through `pointed`/`button_pointed` (Release dialog and five other places); drawing dialogs and Drawing properties:
+  fields 32 high, rows 40 (`line_box`, `line_height`, `line_row`, `field_tool`), pick fills its field, Targets box 32 high, framed
+  text fields of the library start their text at 12 (vendor/gpui-component input.rs), Scale's arrow 2 px to the right.
+- Checked against DESIGN.md: no transitions, no typed-in gaps, focus only on the field's own edge.
+- Spark's app is `89a8cadeca`, built 15:45: its pictures do NOT show these two commits. `nx13d` (7 scenes) judged at 200 %:
+  Constraint manager, Datum, Variable Studio, Insert view, Drawing properties fine but for what is fixed above.
+- Still to come from that app, by themselves: `nx13e`, `nx13f`, then Classic comparison and the unseen screens (`cnrun.log`).
+- `n13/fields.py <folder>` lists every box in a picture's `.shapes` that isn't 32 high (30 = a row's hover shape, 28 = a tab).
+- Next: ymini's findings; judge nx13e/f; build a new app of the tip on spark; play drw-*, q-chooser, t-linestyle, r-drawing again
+  (look for rows that touch in Hole table, Detail, Section, Table, Weld); then all 18 plus lists to the lead together.
+
 ## 12-27 15:40 (read first; wins over the sections below)
 - `design-next` = branch `agent/design-typed`, tip `ff1a0592c5`, on look's `agent/look-fields` (`d73bbeaafc`, not on main; look sends the sha it
   lands as): then `git rebase --onto origin/main d73bbeaafc`. Syntax, guard, theme tests green; NOT compiled, no picture, no Classic comparison yet.
