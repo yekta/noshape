@@ -5996,6 +5996,42 @@ fn a_drawing_of_a_configuration_shows_its_geometry() {
     assert_eq!(config.as_object().map(|o| o.len()), Some(2), "Size and Boss: {config}");
 }
 
+/// A drawing of an assembly's configuration, named as its panel names it, shows the instances that configuration has; the
+/// default drawing the default's, also where the default configuration is the one that suppresses.
+#[test]
+fn a_drawing_of_an_assemblys_configuration_shows_its_instances() {
+    let mut ctx = Ctx::new();
+    block_with_hole(&mut ctx, "drawing_asm_config.noshape");
+    call(&mut ctx, "assembly_insert", json!({ "source": "Part Studio 1" }));
+    let b = call(&mut ctx, "assembly_insert", json!({ "source": "Part Studio 1" }))["instance"].clone();
+    call(&mut ctx, "assembly_transform", json!({ "instance": b, "translation": [200, 0, 0] }));
+    call(&mut ctx, "config_add_input", json!({ "tab": "Assembly 1", "kind": "list", "name": "Variant" }));
+    call(&mut ctx, "config_add_option", json!({ "tab": "Assembly 1", "input": "Variant", "name": "Lite" }));
+    call(&mut ctx, "config_configure", json!({ "tab": "Assembly 1", "instance": b, "param": "suppressed", "input": "Variant" }));
+    let suppress = |ctx: &mut Ctx, option: &str, on: bool| {
+        call(ctx, "config_set_value", json!({ "tab": "Assembly 1", "instance": b, "param": "suppressed", "configuration": option, "value": on }));
+    };
+    let create = |ctx: &mut Ctx, config: Value| call(ctx, "drawing_create", json!({ "source": "Assembly 1", "template": "ISO A3", "suggested_views": true, "configuration": config }))["drawing"].clone();
+    // The base view's width over its height.
+    let shown = |ctx: &mut Ctx, drawing: &Value| {
+        let g = call(ctx, "drawing_get", json!({ "drawing": drawing, "edges": false }));
+        let v = g["views"].as_array().unwrap().iter().find(|v| v["kind"] == "base").unwrap().clone();
+        let (lo, hi) = (&v["bounds"]["min"], &v["bounds"]["max"]);
+        (num(&hi[0]) - num(&lo[0])) / (num(&hi[1]) - num(&lo[1]))
+    };
+    suppress(&mut ctx, "Lite", true);
+    let (full, lite) = (create(&mut ctx, json!({})), create(&mut ctx, json!({ "Variant": "Lite" })));
+    let (full, lite) = (shown(&mut ctx, &full), shown(&mut ctx, &lite));
+    assert!((full / lite - 3.5).abs() < 0.2, "280 mm wide with both, 80 mm in Lite: {full} and {lite}");
+    suppress(&mut ctx, "Default", true);
+    suppress(&mut ctx, "Lite", false);
+    let (one, two) = (create(&mut ctx, json!({})), create(&mut ctx, json!({ "Variant": "Lite" })));
+    let (one, two) = (shown(&mut ctx, &one), shown(&mut ctx, &two));
+    assert!((two / one - 3.5).abs() < 0.2, "80 mm wide by default, 280 mm in Lite: {one} and {two}");
+    let e = try_call(&mut ctx, "drawing_create", json!({ "source": "Assembly 1", "template": "ISO A3", "configuration": { "Variant": "Huge" } })).unwrap_err();
+    assert_eq!(e.param.as_deref(), Some("configuration"), "{e:?}");
+}
+
 /// The Note panel on a new and an edited note (Edit note…), and the editor's drags (drawing_move).
 #[test]
 fn drawing_note_panel_edit_and_drags() {
