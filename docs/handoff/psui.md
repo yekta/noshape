@@ -35,9 +35,9 @@ docs/DECISIONS.md (read first; it wins over anything here).
   part.** live2 is asked (relay) to add "live_defects" (from_step 30 / 31) to hm1227-asm-insdrop-thrice / -late before landing them; check it is there.
 - **Lost commits, checked:** 480 psui subjects since 12-24 (all branches and reflogs): only the four of psui-replay were left out. They were held back
   on 12-26/27 "until the replays are clean"; the next stacks started from main without them. Everything else is on main, replaced, or in a waiting branch.
-- **Coupled drags, a fault of ours, fixed on psui-dragpx = 693632cda3** (parked): solver.rs  turned a part about its origin; 70 mm off
+- **Coupled drags, a fault of ours, fixed on psui-dragpx = 693632cda3** (parked): solver.rs levenberg_marquardt turned a part about its origin; 70 mm off
   its axis the steps crept into the 100-step cap (screw 152 of 400 deg, rack 9.05 of 9.158 mm, gears 1 to 20 deg off). With a relation it now turns about its
-  mates' connectors (, ). New test a_related_drag_lands_as_live_...; NOT compiled yet: s1 part 1 runs it on ymini ("== related",
+  mates' connectors (anchor, apply_delta_about). New test a_related_drag_lands_as_live_...; NOT compiled yet: s1 part 1 runs it on ymini ("== related",
   "== without the mate's point (red wanted)"), d1 again. Model: /root/psui-scratch/da/lm3.py, lm4.py; live's angles: cyl.py, cyl2.py, g.py.
 - **hm1226-cylhold, drag16-asm-cylindrical:** the pixel rule gives live's angles (0.001 and 0.006 deg off); held hovers in the runner count from the press
   (run.py held_pixels_as_live, own test green). **Still open:** drags past a slide limit (asm41-cylindrical, asm433-cyl-limits-*): live2 asked for second takes.
