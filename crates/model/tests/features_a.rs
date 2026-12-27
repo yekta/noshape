@@ -2623,6 +2623,63 @@ fn a_rib_or_a_groove_all_round_patterns_with_its_rounds() {
     }
 }
 
+/// A round (or a chamfer) of one edge, the next side turned 1.5 to 7 degrees away: with tangent propagation or without it runs
+/// straight on past the corner and that side cuts it off, the next edge left sharp (live hm1227-asm-mc-spline-sides, two
+/// spline sides meeting at 2.94 degrees; OCCT rounded the next edge too up to 5.7 degrees).
+#[test]
+fn a_round_stops_at_a_slight_corner_beside_an_edge_left_out() {
+    let blend = |t: &mut T, kind: &str, at: DVec3, propagation: bool| {
+        let edge = edge_near(&t.ok().context.bodies[0], at);
+        t.add(kind, &[("entities", q(vec![edge])), (if kind == "fillet" { "radius" } else { "width" }, e("2 mm")), ("tangentPropagation", b(propagation))]);
+        let body = t.ok().context.bodies[0].clone();
+        assert!(body.shape.is_valid());
+        body
+    };
+    for (kind, angle, propagation) in [("fillet", 1.5f64, false), ("fillet", 3.0, false), ("fillet", 3.0, true), ("fillet", 5.0, false), ("fillet", 7.0, true), ("chamfer", 3.0, false), ("chamfer", 3.0, true)] {
+        let mut t = T::new();
+        let mut sk = noshape_sketch::Sketch::new();
+        let (sin, cos) = angle.to_radians().sin_cos();
+        let end = 40.0 + 30.0 * cos;
+        let corners = [(0.0, 0.0), (40.0, 0.0), (end, 30.0 * sin), (end, 40.0), (0.0, 40.0)].map(|p| DVec2::new(p.0, p.1) * 1e-3);
+        for i in 0..5 {
+            sk.add_line(corners[i], corners[(i + 1) % 5]);
+        }
+        let id = t.sketch(Reference::Plane(DatumPlane::Top), sk);
+        let region = t.regions(id).pop().unwrap();
+        t.extrude(region, "20 mm", "NEW");
+        let block = t.ok().context.bodies[0].shape.volume().unwrap();
+        let body = blend(&mut t, kind, DVec3::new(20.0, 0.0, 20.0) * 1e-3, propagation);
+        // At `y` in from the front the section takes `h` off the top, as far as the next side (or the block's end).
+        let taken: f64 = (0..2000)
+            .map(|i| {
+                let y = (i as f64 + 0.5) * 1e-3;
+                let h = if kind == "fillet" { 2.0 - (4.0 - (2.0 - y).powi(2)).sqrt() } else { 2.0 - y };
+                h * 1e-3 * end.min(40.0 + y * cos / sin)
+            })
+            .sum();
+        let off = (block - body.shape.volume().unwrap()) * 1e9;
+        assert!((off - taken).abs() < 1e-2, "{kind} at {angle} degrees: {off} mm3 taken, {taken} expected");
+        assert_eq!(body.shape.faces().len(), 8, "{kind} at {angle} degrees");
+    }
+    // Two spline sides that meet at 2.94 degrees: the second one's far upright edge keeps its 20 mm.
+    let mut t = T::new();
+    let mut sk = noshape_sketch::Sketch::new();
+    let p = |x: f64, y: f64| DVec2::new(x, y) * 1e-3;
+    sk.add_fit_spline(&[p(0.0, 0.0), p(20.0, -10.0), p(40.0, 0.0)]).unwrap();
+    sk.add_fit_spline(&[p(40.0, 30.0), p(52.0, 15.0), p(40.0, 0.0)]).unwrap();
+    sk.add_line(p(40.0, 30.0), p(0.0, 30.0));
+    sk.add_line(p(0.0, 30.0), p(0.0, 0.0));
+    let id = t.sketch(Reference::Plane(DatumPlane::Top), sk);
+    let region = t.regions(id).pop().unwrap();
+    t.extrude(region, "20 mm", "NEW");
+    let front = edge_near(&t.ok().context.bodies[0], DVec3::new(20.0, 0.0, 20.0) * 1e-3);
+    t.add("fillet", &[("entities", q(vec![front])), ("radius", e("2 mm")), ("tangentPropagation", b(false))]);
+    let body = t.ok().context.bodies[0].clone();
+    assert!(body.shape.is_valid());
+    let upright = DVec3::new(40.0, 30.0, 10.0) * 1e-3;
+    assert!(body.shape.edges().iter().any(|e| e.edge_info().is_ok_and(|i| ((i.start + i.end) * 0.5).distance(upright) < 1e-6)));
+}
+
 #[test]
 fn pattern_instance_references_survive_upstream_edit() {
     let mut t = T::new();
