@@ -32,6 +32,9 @@ docs/DECISIONS.md (read first; it wins over anything here).
 
 ## NOW (12-27 15:52)
 
+### 16:04 UTC 12-27, newest (goes with the block below)
+- b1 on ymini done (3875c50544): assembly-ui 352, assembly 193, ops 621 passed; clippy only the known test module error, fixed since in 6c04214b9c; without the fixes the four and the typed value's test fail as they must. Left before psui-nx2 is queued: r5's clippy (END in r5.log) and cfg29's tab (app build).
+
 ### 15:59 UTC 12-27, newest (its shas replace those in the blocks below)
 - r5 (15:52-15:59, a15424c51d): the three tests, assembly (194) and assembly-ui (352) in full green; clippy failed on one thing: "items after a test module" in assembly_behaviors.rs, left by the mate value commit's cut. Fixed in that commit by moving the module to the file's end.
 - New shas, pushed to origin parked/psui-nx2 and parked/psui-asm3: **psui-nx2 = 6c04214b9c**, **psui-asm3 = d419f83298** (its content differs from a15424c51d only by that move). psui-asm4 = psui-nx2.
