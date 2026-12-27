@@ -9,9 +9,8 @@ Updated 2026-12-27 10:05 UTC. Read docs/DECISIONS.md first; history (all states 
 - **SECOND: GOGGLES-SPLIT-SEAM-INSIDE: 950ac060 is being checked since 09:47** (with psui's cd079693, on 5205bb63). All 176 features Ok, lower shell 134,397.24 mm3.
 - **THIRD: the work limit is QUEUED since 10:04 as 9e3805a9** (on 950ac060; full tests of featurescript, custom, model-core and model green on ymini, lexer and
   colour commits included). Landed: tick CUSTOM-FEATURE-60-S-LIMIT and FS-SPLIT-SLIT-FAILS-A-SAVED-MODEL (seam), a note line to the lead.
-- **FOURTH: lexer 25376a4f5e and colour 09997c3220 (agent/skasm-colour), two commits, one land:** unit skasm-next2 (lim2/next.sh, next.txt) lands them once the work limit
-  has its own check (land-colour.log). By 14:00, else the next release; "an incorrect colour is worse than a late one". Then tick FS-LONG-LINES-SLOW, FS-SET-APPEARANCE.
-  Both units switch branches in skasm-next: don't touch that worktree while they run. Tags to delete when landed: skasm-stack-b, skasm-colour-old.
+- **FOURTH: lexer and colour are QUEUED since 10:05 as 7dfc312a** (two commits, on 9e3805a9; both units are through, skasm-next is free). Landed: tick FS-LONG-LINES-SLOW and
+  FS-SET-APPEARANCE, delete the tags skasm-stack-b and skasm-colour-old, then the clean-up of the private goggles files (list below).
 - **The lead's question (09:50), may be a follow-up commit:** does a goggles feature go over 5 minutes on a very busy machine (148 s here at load 20; 16 cores)? If so the
   clock behind the limit counts the evaluating process's CPU time, not wall time. Unit skasm-gsall runs all 16 on vibe2, nice 19: gog/gsall.txt (id, steps, wall,
   CPU, load; GSDONE). "Goggles shells" took 40 s there at load 83. Answer the lead with the longest one.
