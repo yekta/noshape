@@ -1,5 +1,14 @@
 # design: current state (2026-12-27 07:22 UTC)
 
+## State 12-27 07:36 UTC (newer than what stands below)
+
+- `design-typed` tip `20bdd59d84`, never compiled. Its parent `ddfb941957` is in test: units `design-ty4a` (ymini) and `design-ty4b` (ymini2), logs `ty4a.log`, `ty4b.log`.
+- Classic retakes are in (`cut/rt.log`): the five big differences are timing. One real change was found and fixed: Adjust linestyle's colour button was 20 high, Classic's own is 17.5 (the swatch's bottom line shows). Seven small buttons in drawing dialogs were 24 instead of 21 in Classic: fixed too (`newh.py <base> <head>` lists heights the new version adds). Neither is compared in pictures yet.
+- Fixed since: Adjust linestyle's fields and rows, dropdown values in 33 drawing buttons (`choice_value`), the variable table's Name cell, the drawing's properties panel, long lists' scroll bar in the new look.
+- Looked at, light and dark, right: r-cons 10, r-named 03, r-tab-manager 02. r-dr-tol 08: right but for "1.500", 1.5 pt from its button's left edge.
+- To retake: t-linestyle, r-bom-props, r-vars, r-material, q-chooser, q-section, drw-drawing-properties-panel, a long dropdown (light and dark). r-sheet-props shows only the menu, never the dialog. Not looked at: drw-dimension-hover-matrix, view-cube-iso, r-text's other steps.
+- Next: read both logs, run the same two units again on `20bdd59d84`, then the app on spark (`cxs.sh`), retakes, the Classic compare with a drawing's colour dialog and panel buttons in it, paths to the lead, tag, tickets, land.sh. Queue by 14:00 UTC.
+
 ## State 07:22 UTC, 12-27 (newest; where it differs from below, this holds)
 
 - **design-cut, for 17:00, queue by 14:00.** Tag `design-cut` = `cc9ac2cf87` (all tests passed; app `ringty` on spark is this one).
