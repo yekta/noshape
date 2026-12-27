@@ -32,11 +32,14 @@ docs/DECISIONS.md (read first; it wins over anything here).
 
 ## NOW (12-27 15:52)
 
-### 16:48 UTC 12-27 (newest): the release fix comes first
-- **MENU-ROW-UNLIT holds release 0.4.119** (/root/lead-scratch/relay/psui-menu-row-unlit.md). Branch `psui-menu-row` = 6494269e9f on 9a3f2d5a75, pushed, checked out in worktree psui-bom. A row stays lit, with what it lights, while its right-click menu is open: `ui.menu_ref` / `ui.menu_folder` (Part Studio), `ui.menu_row` (assembly), cleared in render once the menu is closed. `single_hover` in part_studio/mod.rs keeps `list_hover` alone (lead: else Fillet 1's row outlines only one end).
+### 16:51 UTC 12-27 (newest): the release fix comes first
+- **MENU-ROW-UNLIT holds release 0.4.119** (/root/lead-scratch/relay/psui-menu-row-unlit.md). Branch `psui-menu-row` = db8dec0f77 on 9a3f2d5a75, pushed, checked out in worktree psui-bom. A row stays lit, with what it lights, while its right-click menu is open: `ui.menu_ref` / `ui.menu_folder` (Part Studio), `ui.menu_row` (assembly), cleared in render once the menu is closed. `single_hover` in part_studio/mod.rs keeps `list_hover` alone (lead: else Fillet 1's row outlines only one end).
 - **Running:** unit psui-mrp (ymini, part-studio-ui) and psui-mra (ymini2, assembly-ui); logs /root/psui-scratch/mr-part-studio-ui.log and mr-assembly-ui.log. "FIXED r 0" = new tests, clippy and full crate tests green with the fix; after it the new tests run without the fix and must FAIL. Outputs agents/psui-bom/out/mr-<crate>-(new|clippy|full|nofix).out. psui-mrs = compile check on spark (mrspark.log).
 - mod.rs and the test files were copied into the running source folders: if the "new" step fails on an old version, rerun the crate's tests only (mr.sh <host> <crate>, then mrsync.sh).
-- **Both "FIXED r 0": send the lead the sha at once** (CI starts from it), then the no-fix result. Then the same commit onto main by land.sh, as a unit.
+- **CI already runs (lead, on purpose) on candidate `bafa522759`** = db8dec0f77 + version number + a release note line. If a test fails: tell the lead AT ONCE (it cancels CI and takes the next sha).
+- **State:** assembly-ui (ymini2): new test passes, clippy clean, full tests running since 16:50. part-studio-ui (ymini): first run failed on a compile error in the new test only; fixed in db8dec0f77, second run (ticket 1798390199.80593) has the slot since 16:51.
+- **When both have ended: ONE message to the lead** with each Mac's result: new tests, clippy, full tests, and the new tests failing without the fix (section "without the fix (must fail)" of each log). If the fix changes: the new sha.
+- **Then the same commit onto main by land.sh**, as a unit (queue starts again at 17:08; template landnx2.sh; a separate change, not folded with psui-nx).
 - To tell the lead: versions and history rows have no new test; the commit doesn't touch history-ui, qa's mrow.sh checks them.
 - **After that psui-nx2** (6c04214b9c): vb2's cfg29 line after 17:09, check out psui-nx2, landnx2.sh.
 - **psui-asm4's first commit (0ed7961354): green on ymini2** (assembly-ui 352, app 70 + 9, clippy). 4115ca6fc9 (spline side) still needs crates/assembly's tests, with the new asserts seen failing without the fix.
