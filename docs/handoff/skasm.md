@@ -14,10 +14,11 @@ Everything for 05:00 is in the land queue by 22:00. Midpoint and arcs only if al
   - `a_profiles_bottom_pulled_leaves_its_top` failed again in sa6: a fillet turns the line's Length into a Distance to the old corner,
     so my exemption never matched. Fixed in 112e0931d7 (`dimensioned` in `lives_line_body_drag`), NOT RUN YET.
   - **Open failure:** UI test `a_takes_clicks_give_lives_constraints`, sk28-trim-drag-through-undo step 24 (live 4 lines and a point with
-    MIDPOINT; ours no point), also on the older midpoint code (mid5), green on main. The pointer goes straight up from (20,-5) to (20,25)
-    over the middles of three lines; no move lands in the new wake box (`near_enough_to_wake`, `wakes_middle`: < 7.5 px along, < 7.75
-    across). The player on main misses it too. Next: where the player's glide puts its moves, against live's; then the box, the glide or
-    the Origin exception (the first line lies on the Origin's level). The rest of the UI crate was green on mid5's older tree (1,495 passed).
+    MIDPOINT; ours no point). The take WALKS (10 px steps): the walk to step 23 passes 6 px under the first line's middle, the first two
+    moves of step 24 pass 3 and 6 px from it, so it must wake. That line lies on the Origin's level, which my Origin exception (the waking
+    `mid` match in sketch_mode.rs) hands to the Origin. The uia run tries four variants by the variable SKV (a as committed, b the
+    exception not for a middle on that very level, c no exception, d main's waking) with a trace, then plays everything with the first
+    that passes. SKV, SKTRACE and the trace in take_player_tests.rs are temporary, uncommitted in skasm-perp: take them out.
   - Runs: skasm-sa6 (ymini2, on the tree BEFORE the Length fix; /root/tmp/skasm/mid5/sa6.txt; was playing the 3,709 takes at 19:58):
     `scp ymini2:noshape-host/skasm-keep/sa6/run.txt`, `python3 mid2/cmp3.py FILE`; expected worse: only us201-tangent-circle, sk550.
     skasm-uia (ymini, behind one ticket; /root/tmp/skasm/uia/uia.txt, host skasm-keep/uia): sketch and scene tests, then the whole UI
@@ -25,12 +26,7 @@ Everything for 05:00 is in the land queue by 22:00. Midpoint and arcs only if al
   - Then land from skasm-perp or skasm-next once the piece names are through, play em2-mini, hm1224-edgemid2, hm1223-feel-hook,
     sp154c-tangent-arcs, hm1224-ses-arcprofile, rare-drag in the app and tick the seven tickets (list under Next).
 - sk550-trim-b-top and us201-tangent-circle: explained, no regressions (live recorded again; noted in the take).
-- **New, not written yet: ASM-MATE-DRAG-433.** Live holds a part on a Cylindrical mate (2 free) where the pointer's ray crosses the
-  view plane through the part's centre, as on a Revolute; ours takes the surface point. asm433-cyl-drag-spin: live -59.0 degrees and
-  +3.92 mm, rule -58.8 and +3.91, ours -15.6 and +0.65; hm1226-drag16-asm-cyl80 and drag16-asm-cylindrical give the same depth.
-  Fix: `revolute_only` in crates/assembly-ui/src/assembly_view.rs (about line 4206) also for instance_dof 2 with a Cylindrical mate, and
-  a case in `a_part_on_a_revolute_is_held_at_its_centres_depth_in_the_view_plane`. Left over: held at a limit (axial-down -121.6, live
-  -119.1; axial-drag 15.3, live 7.8). Scripts /root/tmp/skasm/jud/{fit.py, fit2.py, fit3.py, cy2.py, mv.py}. Own branch, next release.
+- **ASM-MATE-DRAG-433, Cylindrical: psui has it coded (psui-cyl), leave it alone** (relay file, 11:12).
 - **Spark's judn (qa's main5aeafcf4), 33 of 44 done at 19:49**, results: `grep states\|match ~/tmp/skasm/jud/outq.log` there. All six fl458 match:
   close SKETCH-FILLET-ARROW-458. ex135: five match, ex135-two-instances s16 differs in the focus (live none, ours a field).
   cp415-two-lines-coincident matches. asm433: rev-* and slider-* fine (rev spin 0.2 degrees off), cyl as above. Open:
@@ -40,7 +36,11 @@ Everything for 05:00 is in the land queue by 22:00. Midpoint and arcs only if al
   takes with a jumping pointer left, live2 asked to record them again (relay file). What is left in the player's list was judged on 12-27
   at 14:28 (archive): don't go through it again.
 - When nothing uses them: delete the skasm-next copies on spark (44 GB) and ymini (64 GB; skasm-uia uses it).
-- **Next stack:** agent/skasm-stack-d 50ffd8fe97 (FS-SPLIT-CREATED-BY, 4 commits) on 4f07063e25, untested: rebase, slow set, land.
+- **Next stack:** agent/skasm-stack-d e7ed9b582c (FS-SPLIT-CREATED-BY, 4 commits), rebased onto the piece names, checked out in skasm-next,
+  untested: run /root/tmp/skasm/stackd-host.tmp.sh on ymini after uia, then land (not before the piece names are through).
+- qa's new tickets of 20:00: SKETCH-SPLIT-PERPENDICULAR-AGAIN matches in the player with the midpoint stack: tick it with that landing.
+  SKETCH-LPROF-LINE-ENDS-ELSEWHERE: the rule is in constructive.rs with its test (4940b2c7b5), the app still misses: play lieneg in the
+  player, then look at what the app does differently.
 
 ## Now
 - **vibe2: no builds or tests before 16:30 UTC** (the lead; qa's release takes). land.sh may queue (it skips its clippy while the hold lasts), checks start at 16:31.
