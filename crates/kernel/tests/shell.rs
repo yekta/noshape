@@ -3223,3 +3223,30 @@ fn a_moved_parts_shell_is_free_of_races() {
         assert!(close(v, first), "{v} after {first}");
     }
 }
+
+/// Mouths a smooth wall's offset doesn't end at: a bowl leaning out at its rim, the same bowl under a dome, and cut by a
+/// plane that meets its rim. The openings take no wall, so the last two are the bowl's wall within the same sphere and box.
+#[test]
+fn a_smooth_wall_goes_on_past_curved_and_adjoining_openings() {
+    let mm3 = |s: &Shape| 1e9 * s.volume().unwrap();
+    let hollowed = |data: &[u8], open: &[usize], inner: usize| {
+        let part = Shape::from_bin_bytes(data).unwrap();
+        let open: Vec<Shape> = open.iter().map(|&i| part.faces()[i].clone()).collect();
+        let r = shell_solid(&part, &open, 0.002, ShellSide::Inside, ShellMethod::Auto).unwrap();
+        assert_eq!(last_shell_path(), "smooth");
+        assert!(r.shape.is_valid());
+        assert_eq!(r.shape.faces().len(), part.faces().len() + inner);
+        r.shape
+    };
+    let bowl = hollowed(include_bytes!("data/shell/smooth-bowl.bin"), &[1], 1);
+    // (The profile's own offset, revolved: 15367.14.)
+    assert!((mm3(&bowl) - 15367.14).abs() < 0.5, "{}", mm3(&bowl));
+    let dome = hollowed(include_bytes!("data/shell/smooth-dome.bin"), &[1], 2);
+    let sphere = make_sphere(&Plane::new(DVec3::new(0.005, 0.0, -0.05), DVec3::Z, DVec3::X), 0.078, std::f64::consts::TAU).unwrap();
+    let within = mm3(&common(&bowl, &sphere).unwrap().shape);
+    assert!((mm3(&dome) - within).abs() < 0.5, "{} against {within}", mm3(&dome));
+    let slice = hollowed(include_bytes!("data/shell/smooth-slice.bin"), &[2, 1], 3);
+    let block = make_box_corners(DVec3::splat(-0.1), DVec3::new(0.014, 0.1, 0.1)).unwrap();
+    let within = mm3(&common(&bowl, &block).unwrap().shape);
+    assert!((mm3(&slice) - within).abs() < 0.5, "{} against {within}", mm3(&slice));
+}
