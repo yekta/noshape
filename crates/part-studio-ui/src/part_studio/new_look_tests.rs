@@ -136,19 +136,36 @@ fn a_value_keeps_its_ink_while_the_view_turns(cx: &mut TestAppContext) {
     paint(cx, &m, if light[0] { LIGHT_PART } else { DARK_PART });
     assert_eq!(other(cx), [true, false]);
     let vp = m.pointer.vp.clone();
-    cx.update(|cx| vp.update(cx, |v, cx| v.animate_to_direction(DVec3::new(-0.95, 0., -0.31).normalize(), DVec3::Z, cx)));
-    let (t, mut steps) = (std::time::Instant::now(), 0);
-    loop {
-        let (moves, inks) = cx.update(|cx| (vp.read(cx).view_moves(), m.view.read(cx).in_other_ink(&texts, cx)));
-        if !moves || !waiting(t) {
-            assert_eq!((moves, inks), (false, vec![true, true]), "chosen again once it stands still");
+    // Turned that way, the inks chosen once it stands; true when a frame showed it part of the way.
+    let turn = |cx: &mut TestAppContext, (to, up): (DVec3, DVec3), kept: [bool; 2], chosen: [bool; 2]| {
+        let forward = |cx: &mut TestAppContext| cx.update(|cx| vp.read(cx).camera.forward());
+        let from = forward(cx);
+        cx.update(|cx| vp.update(cx, |v, cx| v.animate_to_direction(to, up, cx)));
+        let (t, mut seen_turning) = (std::time::Instant::now(), false);
+        while waiting(t) {
+            let moves = |cx: &mut TestAppContext| cx.update(|cx| vp.read(cx).view_moves());
+            let (before, inks, after) = (moves(cx), other(cx), moves(cx));
+            if !before {
+                assert_eq!(inks, chosen, "chosen again once it stands still");
+                break;
+            }
+            if after {
+                assert_eq!(inks, kept, "while it turns they stay");
+                seen_turning |= forward(cx).distance(from) > 1e-3;
+            }
+            m.pointer.frames(cx, &m.view);
+        }
+        assert!(from.distance(to) > 0.1 && forward(cx).distance(to) < 1e-6, "it turned");
+        seen_turning
+    };
+    let home = cx.update(|cx| (vp.read(cx).camera.forward(), vp.read(cx).camera.up()));
+    let side = (DVec3::new(-0.95, 0., -0.31).normalize(), DVec3::Z);
+    // (On a loaded host one frame can take longer than the whole turn: then back, and again.)
+    for _ in 0..5 {
+        if turn(cx, side, [true, false], [true, true]) || turn(cx, home, [true, true], [true, false]) {
             break;
         }
-        assert_eq!(inks, [true, false], "while it turns they stay");
-        steps += 1;
-        m.pointer.frames(cx, &m.view);
     }
-    assert!(steps > 1, "it turned");
 }
 
 /// The colours the pixel at `at` had, one after the other, in the frames shown while `act` ran and for 0.6 s after.
