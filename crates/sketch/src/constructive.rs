@@ -810,7 +810,12 @@ impl Sketch {
             // the upright beyond the step, which then takes the change; right of it, it takes it itself (live2
             // hm1226-lprof-low, -mid19, -mid21, -high, -lowrev, -mir, -neg). Lying, a changed width: its level lines the
             // same, the one further left whole (-lieslow, -lieshigh, -lierev, -liemir, -lieneg).
-            let on_left: Option<bool> = if !hv(u) { None } else {
+            // (A line drawn square to a level or upright one is Perpendicular to it instead: -lowrev, -lieneg.)
+            let straight = |x: EntityId| hv(x) || cons.iter().any(|(c, us)| {
+                us.len() == 2 && us.contains(&x) && us.iter().any(|y| *y != x && hv(*y))
+                    && matches!(self.constraint(*c).map(|k| &k.kind), Some(ConstraintKind::Perpendicular { .. } | ConstraintKind::Parallel { .. }))
+            });
+            let on_left: Option<bool> = if !straight(u) { None } else {
                 let sized = |x: EntityId| cons.iter().any(|(c, us)| us.contains(&x) && matches!(self.constraint(*c).map(|k| &k.kind), Some(ConstraintKind::Length { .. } | ConstraintKind::Distance { .. } | ConstraintKind::Equal { .. })));
                 let beyond = |x: EntityId, q: EntityId| {
                     let mut class = self.coincident_class(q);
@@ -819,7 +824,7 @@ impl Sketch {
                     on.sort_unstable();
                     on.dedup();
                     let &[y] = &on[..] else { return None };
-                    let (a, b) = self.endpoints(y).filter(|_| hv(y) && !sized(y) && !placed.contains(&y))?;
+                    let (a, b) = self.endpoints(y).filter(|_| straight(y) && !sized(y) && !placed.contains(&y))?;
                     Some((y, if class.contains(&a) { b } else { a }))
                 };
                 // (Whether it is level, and how far left it reaches.)

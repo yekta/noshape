@@ -28,7 +28,7 @@ fn an_l_profiles_new_height_keeps_its_left_free_upright() {
         ("mirrored", mirrored, 0, 1, 4, [8.1193, 8.1193]),
         ("left of the Origin", negative, 0, 5, 2, [8.1567, 8.1567]),
     ] {
-        for (height, live) in [45.0, 35.0].into_iter().zip(live) {
+        for (height, live, square_step) in [(45.0, live[0], false), (35.0, live[1], false), (45.0, live[0], true), (35.0, live[1], true)] {
             let mut sk = Sketch::new();
             let at = |i: usize| v(corners[i % 6].0, corners[i % 6].1) * 1e-3;
             let lines: Vec<EntityId> = (0..6).map(|i| sk.add_line(at(i), at(i + 1))).collect();
@@ -39,7 +39,9 @@ fn an_l_profiles_new_height_keeps_its_left_free_upright() {
                 let (start, _) = sk.endpoints(lines[(i + 1) % 6]).unwrap();
                 sk.add_constraint(ConstraintKind::Coincident { a: end, b: start }).unwrap();
                 let level = (at(i).y - at(i + 1).y).abs() < 1e-9;
-                sk.add_constraint(if level { ConstraintKind::Horizontal { a: lines[i], b: None } } else { ConstraintKind::Vertical { a: lines[i], b: None } }).unwrap();
+                // (Drawn the other way round the step's line comes out Perpendicular to the one before it.)
+                let square = square_step && i == step;
+                sk.add_constraint(if square { ConstraintKind::Perpendicular { a: lines[i - 1], b: lines[i] } } else if level { ConstraintKind::Horizontal { a: lines[i], b: None } } else { ConstraintKind::Vertical { a: lines[i], b: None } }).unwrap();
             }
             let (start, _) = sk.endpoints(lines[0]).unwrap();
             sk.add_constraint(ConstraintKind::Coincident { a: start, b: origin }).unwrap();
@@ -73,7 +75,7 @@ fn a_lying_l_profiles_new_width_keeps_its_left_free_level_line() {
         ("mirrored", mirrored, 1, 0, 3, [32.13, 32.13]),
         ("left of the Origin", negative, 0, 5, 2, [-13.15, -3.15]),
     ] {
-        for (width, live) in [45.0, 35.0].into_iter().zip(live) {
+        for (width, live, square_step) in [(45.0, live[0], false), (35.0, live[1], false), (45.0, live[0], true), (35.0, live[1], true)] {
             let mut sk = Sketch::new();
             let at = |i: usize| v(corners[i % 6].0, corners[i % 6].1) * 1e-3;
             let lines: Vec<EntityId> = (0..6).map(|i| sk.add_line(at(i), at(i + 1))).collect();
@@ -84,7 +86,9 @@ fn a_lying_l_profiles_new_width_keeps_its_left_free_level_line() {
                 let (start, _) = sk.endpoints(lines[(i + 1) % 6]).unwrap();
                 sk.add_constraint(ConstraintKind::Coincident { a: end, b: start }).unwrap();
                 let level = (at(i).y - at(i + 1).y).abs() < 1e-9;
-                sk.add_constraint(if level { ConstraintKind::Horizontal { a: lines[i], b: None } } else { ConstraintKind::Vertical { a: lines[i], b: None } }).unwrap();
+                // (Drawn the other way round the step's line comes out Perpendicular to the one before it.)
+                let square = square_step && i == inner + 1;
+                sk.add_constraint(if square { ConstraintKind::Perpendicular { a: lines[i - 1], b: lines[i] } } else if level { ConstraintKind::Horizontal { a: lines[i], b: None } } else { ConstraintKind::Vertical { a: lines[i], b: None } }).unwrap();
             }
             let (start, _) = sk.endpoints(lines[0]).unwrap();
             sk.add_constraint(ConstraintKind::Coincident { a: start, b: origin }).unwrap();
