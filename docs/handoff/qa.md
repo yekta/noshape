@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-27 03:28)
+# QA handoff (agent qa; current state only, updated 2026-12-27 04:31)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,51 +7,32 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (2026-12-27 03:28 UTC)
+## RESUME HERE (2026-12-27 04:31 UTC)
 
-**The verdict on v0.4.118 is due 04:30, GO or HOLD for each of two builds, to the lead by message_agent (fresh agent_status first).**
-- Candidate: **fa3c322697** (release/v0.4.118; fa3c322697af8daf40b9d19912c50176f6390582), CI 52035356107 green on all three systems. Fallback: **cc7216173e**, CI 52023523832, green. fa3c322697 = the same code and the corner fix.
-- What was measured on 1729fc2c75 and 6f548acc counts for both. compat/cut-pin and cut-first hold 1729fc2c, so that the 03:45 and 04:50 timers don't repeat the document check; decide before changing them.
-- **Nothing found holds either build: GO for both, unless something below brings a fault.** Draft: /root/qa-scratch/compat/verdict-0.4.118.md; running notes: scores-1212.txt (lines 02:21 on).
+**v0.4.118 = fa3c322697, tagged 04:26 after my GO (04:25, both builds). Its release build (run 52056630225) takes about 2 3/4 hours and publishes by itself.** Verdict with every name: compat/verdict-0.4.118.md. Paths are under /root/qa-scratch unless a machine is named.
 
-**To put into the verdict file still**
-- Classic's whole window: parts 1 and 2 through (112 takes, 0 not measured, 554 pictures the same). The rest: version text, the run's folder name, the text cursor, 1 px in the tab manager and in mistake-hole-no-point, the longer Preferences page, looks that change within one version (ver-compare). Then parts 3 and 4.
-- Every feature Ok in any of 27 releases (v0.4.91 to v0.4.117), 195 documents and 8 private ones: only four accepted Shells are errors now (bin/okerr-all.py). Shell picks since 0.4.111: 0 lost (bin/picks-all.py). 1 mm matrix: 11 lost, all exempt; two on c2-rib-wrap were Ok only in b1e3f689, no release (bin/matrix-all.py).
-- Goggles files, v0.4.113 against 1729fc2c: 12 of 19 compared, the same; the rest as gog/py/cmp.py says. Known fault: FILLET-R3-REFUSED-SINCE-113 (P0, core), refused in v0.4.117 too. The two that came 03:07 (rims_ok_alone_fail_together, edge_fillet_over_scoops_slow) the lead checked: neither is new.
-- Correct the line on picks timed in turns: parts 1 and 2 (31 picks), 0 slower; the two flagged ones are timed again in part 3.
-- Large and question dialogs are 16, to be 12 with look-after in the next release (the question dialogs' 12 isn't confirmed by the lead); reopen pixel 0 in 9 of 9.
-- **By name, not measured:** mustB 83 takes; what is left of new118 (54), mustA (71) and ue470; 24 Shell picks on ymini2 (sprockets 1 mm 16, screws 1 mm 8) and 21 outward Shells, all memory; on ymini sprockets 13, screws 7 (memory), linear rail 6, c2-rib-wrap 2 (400 s limit); picks of parts 3 and 4 that weren't timed (part 4: 101); Boundary surfaces and the shape walks of 6f548acc (they waited behind the Shell picks); v0.4.117's BOM list not finished.
+**Now: the open takes, results to the lead by 06:45 (one line if all is well)**
+- **Stops the release:** a take where live and 0.4.117 agree and the candidate doesn't, twice in a row. Message the lead at once with take, step and both pictures' paths; they cancel the build.
+- **vibe2** (~/agents/qa-parity/takes-late118): new118's 34 takes (tied and L-shaped lines first), then mustB's 83 (snapping on faces first), until 05:45. They play in the slot of my walkpriv ticket (1769262), whose walk swap.sh stopped at 04:29; swap.sh ends that ticket itself (swap.log: SWAP-END). Two apps while a land check runs, four else. Then the slot is bool's; what is left of mustB goes to spark behind design's build.
+- **spark** (~/agents/qa-parity/takes-1729fc2c-mustA): mustA's 71, tickets 858048 (since 04:28), 858373, 858977, all through one list; each goes on where the last stopped. A lane waits while the load is over 40, 25 minutes at most.
+- **Runner bin/uip2.sh:** a miss is played at once on 0.4.117, and again on the candidate when 0.4.117 did better. out/results.txt: MATCH, SAME-OR-BETTER (no fault), ONCE (not again), WORSE-TWICE (the lead, at once), UNMEASURED (play again). Pictures in out, out/old, out/again. Unit qa-latewatch copies them to compat/late118/{vibe2,spark}.txt and writes an alert for each WORSE-TWICE and at each end.
+- Known, not new: the takes named in the verdict file; hm1226-tieend, unturned2, holdstart t2 and slowplane t1 are to be compared with 0.4.117 only.
 
-**Running** (alerts in /tmp/lead/qa-alerts; paths under /root/qa-scratch)
-| unit | what, where | result |
-|---|---|---|
-| qa-classicwide | vibe2: part 3 since 03:21 (56 takes, 25 to 30 minutes). A REAL beyond the list above goes to the lead at once | vibe2 ~/agents/qa-parity/classicwide/host3.log; `python3 reg.py out3 <take>.light` there says where pictures differ (PYTHONPATH=~/keep/qa/pylib) |
-| none | vibe2 ticket 1164775 (run4.sh), next: the takes whose window runs off the screen, at 2900x1500. No alert: read it by hand | same folder, host4.log, done4, out4 |
-| qa-v2-ue470 | vibe2 2559341 2559831, after run4 | takes-1729fc2c-v2-ue470 |
-| qa-round113 | vibe2 788443, once the takes are done (lead; bool's gate waits until about 04:50): 3 mm rounds, v0.4.113 against 1729fc2c, part 1 | compat/round113-1.txt |
-| qa-round113w | ymini2 ticket 59226 (in slotq.aside at 03:26): part 2, agents/qa-cut/round113, 3 lanes, at most 40 minutes; no private documents in it | compat/round113-2.txt |
-| qa-fpslow2 | ymini 78386, first in the queue, by about 03:57: the nine that looked slower come first in p3.list, old and new in turns, then 51 more | ymini agents/qa-cut/fp/p3.out, r2/fslow/p3.sum |
-| qa-sp-on117, -new118b, -mustA | spark: on117-new118b (v0.4.117's side of strip-face t2 and secondend t1) since 03:23, then 588046 588741, 858048 858373 858977. One or two end by 04:30; the order is right as it is | suites/main1224/<sha8>-<tag>.txt |
-| qa-gog113b | here, one CLI: v0.4.113 on the goggles' last files (b6v1, b6v2 done; plt_*, the model) | gog/r113.log, `python3 gog/py/cmp.py` |
-| qa-late-, qa-shapes-6f548acc | ymini2 37381 40177: Shell picks alone, bodies, then shapes | macpicks/, compat/ |
+**Also running**
+- qa-gogcand2: the candidate on the whole goggles model again (gog/cand2.jsonl; compare with gog/r117.jsonl, 69 parts, 1970 s). "Goggles shells" is near the 60 s limit for a custom feature: Ok in both alone (82 and 84 s). Ticket CUSTOM-FEATURE-60-S-LIMIT (P1, skasm). The antenna's 0.45 mm rounds were lost before 0.4.117 (55 faces, 65 in 0.4.113).
+- qa-rel0118 (bin/rel0118.sh) waits for the release and checks install and update on three systems, films from 0.4.116 and 0.4.117; log compat/rel-0.4.118-install.log. After it: 150 Windows starts, about 130 Windows updates.
+- One `bash bin/wait5.sh qa-latewatch qa-gogcand2` in the background.
 
-- **Lead's orders 03:23:** every Ok that became an Error in the 3 mm rounds goes straight to core with document, feature and error text; only a round v0.4.117 still built holds tonight's release. On ymini two of the user's own `noshape batch` runs are busy: no single timing counts; if they still run, the nine are "not timed", no hold (each gives v0.4.117's body).
-- A miss on spark counts only once it is replayed elsewhere and v0.4.117 is right. This machine: one CLI or one app at a time.
-- Untracked tests/ui-parity/qa-r3-*.json are in /root/projects/noshape-wt/qa: never `git add -A`; delete them by exact name when the plays are done.
-- To delete after use: /root/qa-scratch/gog (a private folder), vibe2 ~/tmp/qa/{cand-cli,round113,hs.png,edge.py,reg.py}, ymini2 agents/qa-cut/round113.
-- On waking: `date -u`, `tail -n 5 /tmp/lead/qa-alerts | cut -c1-240`, both order files; keep one `bash /root/qa-scratch/bin/wait5.sh qa-fpslow2 qa-gog113b` waiting.
+**After the takes, for the 17:00 release**
+1. Queue walkpriv again on vibe2 (`~/bin/slot bash ~/tmp/qa/walkpriv/run.sh`, ticket number to the lead): private documents' walks, 0.4.117 done, candidate's five left. The candidate there is 6f548acc.
+2. Classic dark on the whole window: vibe2 classicwide/hostv4.py with THEMES=dark, SCREEN=2480x1200 (2900x1500 for the Documents pages). Light is done: 168 takes, only known differences.
+3. Boundary surfaces (bin/patchwalk.sh) and the shape walks; read qa-late and qa-shapes of 6f548acc on ymini2.
+4. Time c2-housing-draft Shell (-12.36, -13.2115, 1.779) again in turns when ymini is quiet; part 4 of the picks (101).
+5. Every cut's check: bin/okerr-all.py, picks-all.py, matrix-all.py and the 3 mm rounds (bin/round113m.zsh, round1m.zsh) against several releases back.
+6. Import and question dialogs go to 12 with look-after, which is on main (lead 04:27: dialogs and messages 12, feature dialogs and side panels 16): measure them in the next candidate.
+7. vibe2's disk: look inside ~/agents/qa-parity (12 GB) and delete what I no longer compare against.
 
-**After the verdict:** install and update on the three systems once the release is built (rel0117.sh is the template, update from two versions back); keep bin/okerr-all.py, picks-all.py and matrix-all.py in every cut's check.
-
-**Through, nothing worse than v0.4.117**
-- On the candidate itself: private documents, ticket, authored and corpus documents all the same, network drive 7 of 7 (hat15 against 0.4.43 differs exactly as v0.4.117 did); 238 documents with assemblies; tooltips; macOS CLI on both Macs; the BOM table by hand.
-- BOM takes: 14 of 20 match live; the six others (dr463-balloon-second-pick, hm1225-drw-balloondrag t1 t2, hm1225-asm-bomclose t1 t2, hm1226-asm-bomrows4 t1) are explained and not new. Tickets: ASM-INSERT-SECOND-COPY-APART (P1 psui, next cut), DRW-CALLOUT-EDGE-NOT-LIT, DRW-CALLOUT-CLOSES-AFTER-SECOND, UIP-ASM-SKETCH-POINT.
-- Round 1 on 6f548acc (adds nothing but the BOM change to compare): 4288 features of 253 documents, 0 slower, 0 Ok to Error; 42 single fillets; 2473 fillet and Shell picks in 55 documents, 0 differ; triad, sizes, refusals, drawing loop, clippy, planes; Classic parts 1 and 2.
-- Hover and click disagree within half a pixel of an edge (36 of 207 clicks, Shell, Extrude, Move face): the same 36 in v0.4.117 (compat/hover207), known fault, psui's fix is in the next cut, no ticket.
-- Not tried: 28 fillet and Shell picks on ymini (sprockets 13, screws 7: memory guard; linear rail 6, c2-rib-wrap 2: the check's 400 s limit; five of these are the "not measured" ones: linear rail (-50, 3.6302, 4.0805) both ways and (-50, 4.3, 6.3) inwards, c2-rib-wrap (55.8168, 3.222, 15) both ways) and 21 outward Shells over 5 GB (macpicks/nomem.json; 17 of them still to be tried on v0.4.117, one at a time, own ticket on ymini2).
-- Expected in Classic: prefs-shortcuts-tabs (8 pictures), prefs-export-rule-edit (12), prefs-shortcut-edit-confirm (page longer by the Look choice), doc-tm-sort-type and the tab manager (type filter, list view) 1 px, vs-insert-version-graph dark 1 px.
-
-**Left to do:** what comes in above; page takes by picture (cut text, a dividing line touching a card, menus leaving the window); CI green; the verdict file with every known difference and its reason. After the release's build: install and update on three systems, 150 Windows starts, about 130 Windows updates.
+**Keep until core says so:** the 3 mm rounds, ymini2 agents/qa-cut/round113, vibe2 ~/tmp/qa/round113 (copy in ~/keep/qa/round113). Ticket FILLET-LOST-SINCE-113 (P1, core): 8 rounds, all refused in 0.4.117 too.
 
 **Open for the next cut (design):** NEW-LOOK-DARK-DIMENSION-BUTTON, NEW-LOOK-TALL-DIALOG-OVER-TABS, NEW-LOOK-CAMERA-MENU-CUT (P2; replay view-cube-iso picture 2 when it lands), NEW-LOOK-TWO-DEAD-GAPS, LOOK-SWITCH-ROW-HOVER-STAYS (P3).
 
