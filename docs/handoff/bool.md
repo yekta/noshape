@@ -5,26 +5,33 @@ shell_sheets.cpp, shell_smooth.cpp), Thicken, the speed of Booleans, Shell and S
 History, and the long state up to 12-27 18:18: docs/handoff/archive/bool.md (grep it by ticket name). Updated 12-27 21:23 UTC.
 Paths c2/… are in /root/bool-scratch; bool-keep on the Macs is ~/noshape-host/bool-keep; g1225 is vibe2 ~/tmp/bool/g1225.
 
-## RESUME HERE (12-27 21:23 UTC)
-0. FIRST WHEN IT COMES: THE GATE OF CORE'S SPEED FIX (0.4.119 waits for it; the round past a sharp edge, 9d29cdd10a, makes dock's
-   feature 403 take 0.95 s instead of 0.04 and 405 4.3 s instead of 0.35). core sends the commit by 23:30; VERDICT BY 03:30 to the
-   lead; anything worse at once. The commit comes before everything else on vibe2.
-   - COMPARE WITH f3a10e43c0 (lead 21:2x), not 7e07346bb6: main's side is there (vibe2 g1225/trim/cli-base = cli-n-coreg; it
-     holds the bounds' trace). So the run also covers 3c75834c46, 7e07346bb6 (neither was gated) and skasm's chamfer and sheet metal
-     changes since. A difference: say which of the three it comes from.
+## RESUME HERE (12-27 22:14 UTC)
+0. FIRST WHEN IT COMES: THE GATE OF CORE'S SPEED FIX (0.4.119 waits for it). The commit will be core's f2d7607814 (origin/parked/
+   core-foot-cheap) PLUS A TEST CHANGE, so a new id: BUILD AND START ONLY WHEN CORE CONFIRMS THE FULL ID (lead, 21:52). b781b5a9f7
+   and older are dropped. VERDICT TO THE LEAD BY 03:30; anything worse at once.
+   - COMPARE WITH f3a10e43c0 (vibe2 g1225/trim/cli-base, has the bounds' trace). The run also covers 3c75834c46, 7e07346bb6 and skasm's
+     chamfer and sheet metal changes since. A difference: say which of the three it comes from.
    - START: `systemd-run --unit=bool-trimfix -E HOME=/root -E PATH=$PATH bash -c "bash /root/bool-scratch/c2/gate/trim/fix.sh <sha> >
-     /root/bool-scratch/c2/gate/trim/fix.out 2>&1"`: build on vibe2 (~25 min), group 1 = Shell picks 1 and 2 mm, group 2 = Fillet
-     picks 1 and 2 mm with the bounds check (~40 min both), then dock (6 rounds, against f3a10e43c0 and 0.4.118) and the public
-     documents' times alone (~30 min). About 1 h 40, an estimate. Never run yet: the scripts are only syntax checked.
-     Results: vibe2 g1225/trim/{shell,fillet}-{1,2}.out (WORSE, DIFFERS), bounds-both.jsonl, dock's lines in fix.out, t0.out, t1.out.
-   - BEFOREHAND: unit bool-trimbase (trim/base.out, "BASE END") records main's picks in two slot tickets, behind pid 711725. fix.sh
-     needs kept-*.json from it. If the fix comes first: stop 711725 (bool-pk6) and let the base's tickets run, then the fix's.
-   - IF 813764 (0055's bool part, unit bool-g55c) still waits when the commit arrives: withdraw it (lead).
-   - core times 403 and 405 on 7e07346bb6 itself (told 21:22; my build of it never started).
+     /root/bool-scratch/c2/gate/trim/fix.out 2>&1"`. Builds in vibe2 ~/agents/bool-lpar, the folder cli-doubt is built in too: only
+     after "BUILT doubt" in c2/doubt/v2.out, or stop unit bool-doubtv5 and its remote cargo first. One traced build, used for the times
+     too (lead). Then group 1 Shell picks, group 2 Fillet picks + bounds, dock, times. About 1 h 40, an estimate; never run yet.
+     group.sh starts its parts one by one, the next only at 9 GB free (lead).
+   - It needs main's records (kept-*.json) from unit bool-trimbase ("BASE END" in trim/base.out), whose tickets wait behind the picks.
+     When the fix comes before the picks end: stop bool-pk6 and its remote run, let the base run, then the fix.
+   - VERDICT MUST GIVE: 403 and 405 for 0.4.118, main and the fix, and every other feature over 0.1 s slower.
+   - Numbers from core for b781b5a9f7 (not the final code): 403 59 -> 58 ms, 405 467 -> 512 ms. 7e07346bb6 has 405 at 782 against 425:
+     core timed a program with the same fillet files, so mine is not built any more.
+   - 0055's gate part (unit bool-g55c, c2/o55/gate/hold2.sh) is WITHDRAWN for this fix: queue it again after the gate.
 1. CORE'S GATE IS GREEN (told core and the lead 21:06; accepted): f3a10e43c0 against main f087fd214a. core lands it as 7e07346bb6.
    - Picks: 12 WORSE, all Error in v0.4.111 too; the -9 was pickmatrix.py's own 120 s limit. Again on main and branch in turn, by
      processor time (c2/gate/pk4: pkrun.py, out1.txt, out2.txt, reader cmp.py): the same error on both, no real difference in time
      or memory. The 7 old Oks the run never reached: same bodies (ok.txt). Bounds: 231 documents, 924 runs, 8,238 statuses, 0 differ.
+   - PICKS AT 22:14: 262 of about 404 lines (202 picks, two versions), running. TELL THE LEAD AT 22:30 HOW FAR THEY ARE. Nothing
+     worse so far in the first 63 lines. A PICK THAT RAN THROUGH A MEMORY PAUSE DOESN'T COUNT (21:46:04 to 21:48:38, 21:54:59 to
+     21:55:08): cmp.py lists them as THROUGH A PAUSE; repeat them at the end, one lane: a list in g1225/pk4-re.list, OUT=$PWD/pk4-re.out
+     python3 pkslot.py 240 1 pk4-re.list main=$PWD/cli-b-coreg new=$PWD/cli-n-coreg. Two repeated already, alike on both:
+     draft-pool-hang-2133 -30.4021 out 1 mm (Ok; Error in the pause) and linear-rail -100.0 0.0036 out 1 mm (Error on both).
+     Read: scp vibe2 g1225/pk4-all.out to c2/gate/pk4/part.out, python3 cmp.py part.out.
    - STILL OWED, to the lead by 04:30: one slot ticket on vibe2, pid 711725, behind qa's speed check (until about 21:44): the 25
      picks that differ from v0.4.111 and the 177 it has no result for, main and branch in turn. Unit bool-pk6; vibe2
      g1225/pkslot.sh, results g1225/pk4-all.out (it goes on where that ends; queue the script again if it stops). When
@@ -43,7 +50,9 @@ Paths c2/… are in /root/bool-scratch; bool-keep on the Macs is ~/noshape-host/
    stays solid). draft-pool-hang 2133 and b184: the right body isn't exported yet (c2/cl/bod/body.py took a 13-face body;
    the wanted one has 39 faces, 22,634.76 and 22,869.87 mm3). Linear rail (-70 0 4.675) 1 mm: c2/slit/wn's body misses 2
    of 327 points, near face 24's rim at z = 3; not judged. Fix the screws (right or an error), then the next release.
-4. STACK, next release: the cone fixes are finished, local branch bool-stack4 = 275d96991e on 6b9c6d4065 (not pushed).
+4. (22:11: the Mac run of 6b9c6d4065 didn't compile: crates/kernel/tests/shell.rs:1286 compares last_shell_path(), a String, inside a
+   tuple with "quadrics": write "quadrics".to_string() or compare it alone; do it on bool-stack4, then run again.)
+   STACK, next release: the cone fixes are finished, local branch bool-stack4 = 275d96991e on 6b9c6d4065 (not pushed).
    - Compared: made-up, kept and private Shells, in and out: only cone-ring and cone-side change (both right by points) and
      two private bodies lose two edges at the same volume. Runs left alone, ended (c2/cl/left.out): 13655d43da6b7386 the same
      error before and after (76 / 71 s); cone-side 7-0-2 no result in 280 s before or after.
@@ -54,14 +63,23 @@ Paths c2/… are in /root/bool-scratch; bool-keep on the Macs is ~/noshape-host/
      4,078.387. The same on main, holds nothing. The TOP removed inwards is 1,547.1023 (1 mm) and 2,807.4767 (2 mm),
      11 faces; 1,185.1608 and 2,220.5731 are the FLAT SIDE. No test or table of mine uses those two.
      Data: live/bool/shell-smooth-rim-1227/lofttop-t*.json, loftout-t*.json.
-5. P1 INTERFERENCE-ERROR-SAYS-NONE. FIRST STEP WRITTEN, not tested yet: branch bool-doubt = parked/bool-doubt 1a62ab7d43 (worktree
-   bool-coreg). An empty common with OCCT's acquired-self-intersection warning gets the path "occt_doubtful"; noshape_kernel::
-   common_sure turns it into an error, and only Interference calls that (no other feature changes). GREEN BY 02:00 for the 05:00 cut.
-   - Unit bool-doubt (ymini's slot, queued 21:20): its tests, a release build, then c2/doubt/survey.py over the 231 public documents,
-     240 s a tab; c2/doubt/t.out ("T END"), results ymini bool-keep/doubt/out.jsonl. The test prints the path: if our own Boolean
-     takes the plain boxes ("rust"), the case doesn't show the fault and needs another shape.
-   - Then judge every newly named pair (reason "too inexact") by points: record it (NOSHAPE_RECORD_BOOLEANS) and c2/ovl/ovl. Pairs
-     that are really apart must not be named suddenly (lead). Both goggles pairs must be named (vibe2 or here only). Then land.sh.
+5. P1 INTERFERENCE-ERROR-SAYS-NONE. FIRST STEP, TO BE QUEUED BY 02:00: branch bool-doubt = parked/bool-doubt **2ec6b317e3** (worktree
+   bool-coreg). An empty common with OCCT's acquired-self-intersection warning gets the path "occt_doubtful"; common_sure makes it an
+   error, only Interference calls that. 1a62ab7d43 was WRONG (asked the builder after b.reset(): signal 11 in OCCT commons, and the
+   test took any reason); fixed, the test wants "too inexact".
+   - TESTS GREEN on ymini 22:05 (5 of 5). PUBLIC CHECK DONE there: 231 documents, 504 tabs, no failed tab, SIX pairs newly named:
+     cli-fillet-segv Part 1 with Parts 3, 4, 13, 14, 15; cli-draft-hang Part 2 with Part 3 (c2/doubt/out-mac.jsonl, reader named.py).
+   - STILL OPEN: are the six really apart? Their records are in c2/doubt/rec (the .txt with "path occt_doubtful"); the point check
+     `ovl 4000` ran out of its 110 s without a line. Run `cd c2/doubt/rec; ../../ovl/ovl 400 <record>.brep` one by one. Pairs really
+     apart must not be named (lead): then a finer condition is needed before landing.
+   - STILL OPEN: the goggles file with cli-doubt: unit bool-doubtv5 builds it on vibe2, then gog.sh -> c2/doubt/v2.out "V2 END",
+     gog.jsonl. Both pairs (1,196 and about 190 mm3) must be named. g++-13 syntax check of boolean.cpp is clean.
+   - Both good: `tools/tiers/land.sh` from bool-coreg. spark's runs of it are withdrawn.
+   AFTER IT, P2: interference_misses takes over 2 min (qa checks 0.4.118). Pairs run one after the other, single empty commons take
+   up to 76 s, and assembly/analysis.rs instance_interferences also computes pairs of ONE rigid instance and drops them. Plan: skip
+   those, run pairs side by side, a cheap check for "really apart" before OCCT.
+   HALVING IS NO FIX (c2/ovl/sp.cpp, sq.cpp): ca6165a9 all pieces unsure or wrong; de7b0b7f tightened gives 1,196.13, but common
+   and rest miss 96 mm3 of the whole. Tightening vertices alone made it empty WITHOUT a warning.
    FIRST PAIR, cause found: record de7b0b7f in /root/tmp/bool/gog/rec (private; vibe2 and here only): the
    88,747 and 70,494 mm3 bodies. OCCT's common is empty and "valid"; right is 1,196.13 mm3, 10 faces (points: about 890 to 970).
    - Two vertices of the first body have a tolerance of 3.8 mm though they lie exactly on their edges' ends. With both bodies copied
