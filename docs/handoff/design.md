@@ -1,71 +1,25 @@
-# design: current state (2026-12-27 00:50 UTC)
+# design: current state (2026-12-27 02:30 UTC)
 
-## FIRST (12-27 01:31 UTC, wins over everything below)
+## FIRST (12-27 02:30 UTC, wins over everything below)
 
-- **00:50: the lead stopped `design-ty3`** (ymini2, 3 minutes in; the corners' old ruler fails every crate with a toolbar on "h 48 r 16 toolbar-card"). Don't start it again as it is, and nothing below about it waiting holds any more. **Once `b43d0d0df8` and look-after are both on main**: rebase `design-cut`, then queue the tests on ymini2 as **two tickets of at most 40 minutes each, clippy in the second** (split `ty3-host.sh`). The app build on spark and the pictures stay as they are.
-- **Next cut = tag `design-cut` = `18cae1ef1a`**, 22 commits on look's `agent/look-after` = `2b3c127ceb` (which stands on the lead's corners `cf2553e847`; neither on main yet: the lead's is in its land check, look sends the landed sha). Rebased, look's and the lead's values kept. Syntax and guard pass, the theme's 21 tests pass here; **not compiled, no crate tests, pictures or Classic comparison yet**.
-- **Both waiting copies hold it** (checksums compared, 00:18): ymini2 (unit `design-ty3`, ticket 38112, among those the lead set aside; `ty3.log`) and spark (unit `design-tyapp`, until about 01:50). Then unit `design-cut` takes pictures and the comparison (`cut/cut.out`).
-- `ty3-host.sh` now runs `stands_on_the_scale` in all eight crates the lead named (assembly-ui and variable-studio-ui with their whole suites, part-studio-ui through `new_look`).
-- **Popups sorted**: 12 (`page_popover`) for the notifications, the history filter and a Variable Studio's help (a rounded box 3 px inside it); look had done the calendar, colours, degree of freedom, sketch tolerance, Bezier degree. The rest keeps 8 (`page_card`): filter help, drawing tool help, exploding note, file card, tab preview, tab switcher (its tiles stand 10 px in).
-- **Cut after that = `agent/design-typed` = `4ce3e1e5f6`** (tag `design-typed-full`), eight commits on `design-cut`: dialog feet; 159 heights and places; thin text, thick lines, faded marks; Mirror strategy's table and Material's values; then, done 12-27: sketch.rs + workspace.rs + all help marks; the whole drawing-ui; the whole assembly-ui; Select other's height. **Not compiled and no crate test yet**: only chk.sh (syntax, guard) and the theme's 21 tests, after each. Expect type errors at the first build (Rgba / Hsla, `label_style` takes an `Rgba` now, `help_mark` anything that is `Into<Hsla>`, `theme::help_dot` is gone).
-  - New theme keys: `icon.help*`, `[view3d.sketch-label]`, `[shell.switcher]`, `shell.wordmark`, `shell.tab.*` (add, add-off, cell-hover, compare-off, drop, crumb-shadow), `view3d.sheet.sign*`, `[drawing]`, `[assembly]`, `state.sunken`, `picture.tab-*`. Used through `noshape_ui::role::drawing_*()`, `assembly_*()`, or `t()`.
-  - Two faults of the new look fixed on the way (rows counted as 26 / 24 px, drawn 28): an exploded view's rollback bar landed on the wrong row, Select other's list was too short. Both to play in the app.
-  - To look at in pictures, light and dark (New changed a little): a sketch's snap sign by the pointer (now a tile's colours), the conic slider's grip, the app's name and the + in the tab bar in dark, the Ctrl+Tab card, a selected sheet's row, drawing dialogs in dark.
-  - Help marks were changed in look's files too (one word in feature_studio.rs and merge_dialog.rs, also section_dialog.rs and isolate_ui.rs): told in note-design-to-look.txt.
-- To tick in TICKETS once played: NEW-LOOK-CAMERA-MENU-CUT, NEW-LOOK-DARK-DIMENSION-BUTTON, NEW-LOOK-TALL-DIALOG-OVER-TABS, LOOK-SWITCH-ROW-HOVER-STAYS.
-- **Now** (needs no machine), next files on `agent/design-typed`: app-core's `os_menu.rs` (32) and `ui.rs` (27), then `part_studio/mod.rs` (27), `app/src/main.rs` (27), `behaviors.rs` (24), `file_tab_view.rs` (23), `config_panel.rs`, `feature_dialog.rs`; `app/src/ui_script.rs` (32) is no look: a named rule. drawing_palette.rs keeps 11 sizes of its small pictures' text. The lead's four files are done. Guard: 1,435 left (1,879 before), about 600 of them look's.
-- The lead's corners are in the land check again as **`b43d0d0df8`** (was `cf2553e847`): `ruler.rs` has one more exception, the toolbar card around its buttons. My cut and look's `2b3c127ceb` still stand on the old one, so on ymini2 a `stands_on_the_scale` test that fails on the toolbar's card alone is this, not a fault; the rebase brings the exception.
-- Waiters (restart only these when they die after 2 h, never the units): design-tyapp's dies about 02:34, design-cut's about 02:52 (both units still waiting for spark at 01:30, design-tymeas too). An error in `tyapp.out` older than its unit's end is from an earlier run.
-- Order: ty3 green, look-after on main, rebase, pictures, paths to the lead, queue `design-cut` alone (the branch goes on afterwards).
-- **Corner rule**: an item is never rounder than 8, however high; the outer corner is inner + room only where two rounded shapes stand 8 px or less apart. Dialogs and messages 12, feature dialogs and side panels 16.
-- Scripts new (in /root/design-scratch): `f.sh <crate/src/file.rs>` lists a file's typed values after `guard2/list.sh`; `cr.py <crate>` a crate's colours; `sec.py <spec>` makes a theme section with its roles and puts it to use (specs `s_draw.py`, `s_asm.py` as examples; its "unused" may be used through `t()`); `ln.py <file> line:N=helper` swaps `px(N)`; `tt.sh` theme tests, adds new Classic rows, writes THEMES.md. A `[bridge-hex]` colour that Classic dark maps keeps that value in classic-dark.toml.
-
-## STATE 22:56 UTC (what the part above doesn't change still holds)
-
-- v0.4.118's candidate is cut (`1729fc2c75`), main is open. **Order**: look lands `look-after` first (now `d0ea4b27e4`, the same 16 commits on newer main) and
-  tells its sha; I rebase on it, send the lead the pictures' paths, then queue without waiting for an answer.
-- **Next cut = tag `design-cut` = `6a34f169e6`** (worktree design-typed, `agent/design-typed`, on `d0ea4b27e4`; the BOM conflict with psui's related rows is resolved).
-  Queue exactly this commit, from a detached checkout or a branch of its own.
-- **ymini2, tree before the rebase (`ty2.log`), done**: every crate's tests pass (ui 62, theme 21, app-core 139, start-ui 41, assembly-ui 333, drawing-ui 271, feature-studio-ui 35,
-  part-studio-ui 1475, history-ui 20, release-ui 16, preferences-ui 12, app 70 + 7) but one: a field in Import variable was 30 px high. Clippy: only the wrong path in the
-  tall dialog's test. Both are fixed in the cut (text lines inside a field's box use `text_line`, not `item_height`), not run yet.
-- **Running: unit `design-ty3`** (ymini2, `ty3.log`, tree `design-cut`): tests of variable-studio-ui, assembly-ui, ui, app, part of part-studio-ui, ops `coverage::`, then clippy of all UI crates, app and ops.
-- **Running: unit `design-tyapp`** (spark; its copy was brought to `design-cut` while it waited) -> `~/tmp/design/ringty`; then unit **`design-cut`** (`cut/cutrun.sh` -> `cut/cut.out`), five slot tickets:
-  200 % pictures (`cut/pic/{light,dark}/<scene>`, the Hole dialog at 1280x800 in `cut/tall`), Classic against `ringop` (main `6f548acc4f`) in spark `px-cut1..3`. psui's BOM rows are newer than `ringop`: a difference there is theirs.
-  A picture that differs is taken three times more before it counts.
-- Then: look at the crops, pictures of what changed most, light and dark, to the lead; tick NEW-LOOK-TALL-DIALOG-OVER-TABS and NEW-LOOK-DARK-DIMENSION-BUTTON (`drw-dimension-hover-matrix` step 15).
-- **For the cut after next**, on top, only chk.sh passed: `51dc24b4ef` feet of Properties, Input visibility and Propagate inputs take `modal_foot` (look at Properties inside a page too),
-  `c4c6ddfd53` heights, widths and places through `text_line`, `text_width`, `spaced`. Guard SUM 1,943.
-- Rail and look switch: Classic settled with the lead and qa (the 16 px in r-material is the caret). `design-railapp` is gone. History icon: a few pixels differ between panel open and closed, P3 if it is more than the panel's state.
-- Next: typed-in looks, biggest file first (sketch.rs 57, workspace.rs 51, drawing_drawprops.rs 39, assembly_panels.rs 37, os_menu.rs 33); colours without a role (mostly used once), `rounded_md` & co
-  (sketch.rs 6391, 6549, 8507, 8540); `app/src/ui_script.rs` (32) is no look: a named rule. Then Mirror strategy's table (`ms-row`), Material's underlined values, the folders' guide lines.
-  Helpers, all after `guard2/list.sh <tree>`: `one.py <file>`, `pat.py`, `hh.py h|w from to`, `newtyped.py <old rev> <dirs>`, `scale.py <tree> [--go]`.
-- Unit `design-tymeas` (spark, waiting -> `tymeas.out`, `dividers.txt`): the lines that touch a card; the list goes to the lead. It measures whatever `ringty` is when its turn comes.
-
-## STATE 21:45 UTC (what the part above doesn't change still holds)
-
-- **On main**: the P0 (look switch emptied the view) `32d31280b0`; the rail fix with the split buttons `6f548acc4f`; look's 17 commits (last `aedf59f97e`). The P0's test fails without the fix, passes with it (ymini);
-  clippy and the app's 70 tests clean. qa checks the switch with real clicks, then the rail and the split buttons.
-- **Lead's orders (21:4x)**: 1. Rail pictures at 200 %, light and dark, panel open and closed, to the lead. 2. Classic comparison: if it differs by even one pixel beyond what is in the tickets, tell the lead and qa at once;
-  a fix still makes tonight if it is queued by 00:20. 3. Next cut: go on on ymini2 (one ticket, target under 5 GB); queue it only after the 05:00 candidate is picked, about 01:00.
-- **Spark**: unit `design-pxop` (ticket 2219093, next after psui's a2 run) -> `pxop.out`, pictures `op2/{light,dark}/op-rail` (step 0 opens the panel, step 2 closes it), comparison `ringsw` against `ringop` in spark `~/tmp/design/px-op`.
-  Its pictures use `ringrl` (main's code, unit `design-railapp`, `ringrl.log`) if that is built by then, else `ringop` (20:50, without look's lines). Then unit `design-tymeas` -> `tymeas.out`, `dividers.txt` (lines that reach
-  their card's edge, in the old next-cut app `ringty`): the list goes to the lead. The 283-scene walk (old app) was dropped; start it again only with a new app.
-- **Next cut = parked/design-after2** (worktree design-typed, `agent/design-typed`), on main `6f548acc4f`. In it: typed looks to roles and steps (guard SUM 2,146), lines short of their card (`line_above` / `line_below(part, own)`),
-  P3 NEW-LOOK-TWO-DEAD-GAPS, four uneven corners, P2 NEW-LOOK-DARK-DIMENSION-BUTTON (`on_paper` in drawing_view.rs), P2 NEW-LOOK-TALL-DIALOG-OVER-TABS (`form_held`, `form_layer`, `form_end` in ui/src/form.rs: the 3D view reaches
-  behind the tab bar, the dialog now ends above it; test `new_look_tests::a_tall_dialog_ends_above_the_tab_bar`), `tools/ui-parity/dividers.py`.
-  Unit `design-ty2` (ymini2, `ty2.sh` -> `ty2.log`): clippy of the UI crates and the app, on the code before the last rebase, found only a missing module path in that new test (fixed since, not checked by clippy again); then the
-  tests crate by crate. Its copy there is the tree before the rebase. To do: read it; when look's `agent/look-after` is on main rebase, taking look's `side_header`, `panel_side`, `search_row`; clippy again, ops and app tests;
-  app on spark; Classic compare (material, linestyle, drawing properties, section, crop, note, pattern menu, custom table, feature filter, config, Variable Studio, Insert, mate, S toolbars, chooser, relation, heads and feet); 200 %
-  pictures light and dark (Hole at 1280x800; drw-dimension-hover-matrix step 15); land; tick the tickets.
-- Of the 22 uneven surfaces four were real and are fixed; look's: Documents page, FeatureScript notices' header, history's header buttons (32 at 2). The rest isn't real (what stands behind, groups without a fill).
-- Still to make: worst corners before/after (before: spark `heights-before`). Old look left, to look at: Mirror strategy's table (`ms-row`), Material's values each underlined, folders' guide lines.
-- P3 LOOK-SWITCH-ROW-HOVER-STAYS: later. Switch, known gaps: a mistake in an own theme shows only in the bell and in red on the page; Mac window buttons keep their place until a new window; a missing font isn't reported.
-- Typed values left, most: sketch.rs 89, workspace.rs 63, select_item.rs, drawing_drawprops.rs 44, assembly_view.rs 42, assembly_panels.rs 40; `app/src/ui_script.rs` (32) is no look: a named rule. Look's crates about 600.
-  Tools: `guard2/list.sh <tree>`, `guard2/s.py KIND REGEX [n]`, `newroles.py` + `addroles.py`, `roleize.py`, `lens.py <tree> [--go]`, `ours.py` (conflicts take HEAD's side).
-- `cxu.sh <host> <log> '<cmd>'` runs a cargo command on worktree design-ui; `opapp.sh` / `tyapp.sh` build the apps of design-ui / design-typed on spark; `swop.sh`, `opic.sh`, `tymeas.sh` measure and picture.
-  Pictures in a heights folder are offset: the window stands at (242,49) of the 1920 px screen.
-- On main: screens `cd9c41bf61`, look switch `63ff2eb39a`.
+- **look-after is on main** (last commit `632275a2f9`), the lead's corners too. **Next cut = tag `design-cut` = `ede95e880d`**, 22 commits, rebased on main without a conflict; chk.sh and theme's 21 tests pass. Queue exactly this commit (plus fixes).
+  Not run yet: crate tests, clippy, pictures, Classic compare.
+- **Worktrees**: `design-typed` stands detached on `design-cut` (leave it there while its tests run); **`design-next`** has `agent/design-typed`, the cut after next, 8 commits on `design-cut` (chk.sh, theme's tests pass; guard SUM 1,435, the cut's 2,134). `design-ui` is gone: give chk.sh the tree.
+- **ymini2**: unit `design-ty4` runs two tickets one after the other, at most 40 minutes each: `ty4.sh a` (UI crates' tests -> `ty4a.log`), `ty4.sh b` (app-core, app, ops `coverage::`, clippy -> `ty4b.log`).
+- **spark**: unit `design-cxs` (one slot ticket): the cut after next's app -> `~/tmp/design/ringnx`, then clippy -> `cxs.log`, summary `cxs.out`. It took its copy of the tree before the rebase (old base, same 8 commits).
+  Then the two fixed faults: `ssh spark '~/bin/slot bash ~/tmp/design/nxpic.sh'` plays `f-explode-bar` (five steps, bar held and dropped twice) and `f-select-other` at 200 %, light and dark -> spark `~/tmp/design/nx/{light,dark}/<scene>`.
+  Look at them yourself, then send the lead the paths. The scenes were never played: a step may miss.
+- After that on spark, one heavy job at a time: `tyapp.sh` (the cut's app -> `ringty`), then `cut/cutrun.sh` (pictures and Classic compare against `ringop`, whose code is main `6f548acc4f`: look's later commits differ too), then `tymeas.sh` (lines that touch a card).
+- **spark's rules** (lead 02:11): its memory guard kills everything of ours below 15 GB free and holds until 35 GB were free for 60 s (`/run/noshape-hold`: wait while it is there). What ended at 02:05 counts as not run. No sudo, not even `sudo -n true`.
+- **Order (lead)**: compile the cut after next before changing more files; play the two faults and send pictures; `design-cut`: tests, pictures, paths of what changed most (light, dark) to the lead, queue without waiting for an answer. Tick in TICKETS once played:
+  NEW-LOOK-CAMERA-MENU-CUT, NEW-LOOK-DARK-DIMENSION-BUTTON, NEW-LOOK-TALL-DIALOG-OVER-TABS, LOOK-SWITCH-ROW-HOVER-STAYS.
+- **look edits next** (not landed): release_dialog.rs, version_properties.rs, config_visibility.rs, input_propagation.rs, text layer in vendor/gpui-base. All four .rs files are changed in `design-cut` too: whoever lands second rebases; no new edits of mine there until then.
+  look measured a dialog's title row at 52 px; the token `[modal] header` is 48, as DESIGN.md says: measure it in a picture of the cut and fix the row, not the doc.
+- Cut after next, what is in it: dialog feet; heights and places; thin text, thick lines, faded marks; Mirror strategy's table, Material's values; sketch.rs, workspace.rs, all of drawing-ui and assembly-ui. New theme keys: `icon.help*`, `[view3d.sketch-label]`, `[shell.switcher]`,
+  `shell.wordmark`, `shell.tab.*`, `view3d.sheet.sign*`, `[drawing]`, `[assembly]`, `state.sunken`, `picture.tab-*`. To look at, light and dark: the snap sign by the pointer, conic slider's grip, app's name and + in the tab bar, Ctrl+Tab card, selected sheet's row, drawing dialogs.
+- Next files there: app-core `os_menu.rs`, `ui.rs`, then `part_studio/mod.rs`, `app/src/main.rs`, `behaviors.rs`, `file_tab_view.rs`, `config_panel.rs`, `feature_dialog.rs`; `app/src/ui_script.rs` is no look: a named rule. Tools: `guard2/list.sh <tree>`, `f.sh <crate/src/file.rs>`, `cr.py`, `sec.py`, `ln.py`, `tt.sh <tree>`.
+- Corner rule: an item is never rounder than 8; the outer corner is inner + room only where two rounded shapes stand 8 px or less apart. Dialogs and messages 12, feature dialogs and side panels 16. `page_popover` 12, `page_card` 8.
+- History icon: a few pixels differ between panel open and closed, P3 if it is more than the panel's state.
 
 ## SCREENS: state 12:24 UTC (wins over what follows; at 12:50 mc8 is clean and apps8 has BUILT both apps, the rest still waits)
 
