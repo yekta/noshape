@@ -20,11 +20,11 @@ Updated 2026-12-27 01:15 UTC. Read docs/DECISIONS.md first; history (all states 
     still finds it; opSplitPart with a planar FACE as tool must cut as its whole plane unless useTrimmed (std's own text; the core Split does it in `resolve_tool`, opSplitPart takes the trimmed face, and ignores
     keepType for it).
 - **b13 = agent/skasm-b13, twenty commits, in its own short-lived worktree /root/projects/noshape-wt/skasm-b13:** checked on ymini2, all green but one new test, which was wrong itself (Enter alone doesn't leave the
-  Spline tool): fixed, not run alone (its ymini2 ticket was set aside; the land queue runs the whole UI crate). Unit **skasm-land13** (land13.txt) runs land.sh. **When it's on main: `git worktree remove` it, delete
+  Spline tool): fixed, not run alone (its ymini2 ticket was set aside; the land queue runs the whole UI crate). **Precheck clean, in the land queue since 01:14 (not on main yet; look in ~/land/daemon.log for skasm-b13).** **When it's on main: `git worktree remove` it, delete
   ~/agents/skasm-b13 on vibe2, tick the tickets** (`python3 /root/tmp/skasm/ticks.py NOTE NAME…` in skasm-handoff): SKETCH-HOVER-PLANE-POINT-PLACE, SKETCH-LINE-END-PULLED-PLUMB,
   SKETCH-OFFSET-DISTANCE-FROM-CLICK (open chain), SKETCH-PATTERN-SPACING-TWICE, PARITY-CIRCLE-SIDE, SKETCH-TILTED-VALUE-MISSED, SKETCH-OK-CLEARS-PICKED-EDGE, MEASURE-ARCS-MIN-MAX; update SPEED-ASM-OPEN.
-- **vibe2's one build slot isn't first come, first served, and my own runs take it from each other.** skasm-land13's precheck and skasm-spl2 were still waiting at 01:15; so unit skasm-pwk2 ends skasm-pwz after its
-  parity step. Start no other build of mine there until both are through.
+- **vibe2's one build slot isn't first come, first served, and my own runs take it from each other.** skasm-spl2 was still waiting at 01:15; so unit skasm-pwk2 ends skasm-pwz after its
+  parity step. Start no other build of mine there until spl2 is through.
 - Order (lead): b13, the split fixes, then skasm-perp, then skasm-pcb. On ymini tickets of at most 40 minutes.
 - **agent/skasm-perp, five commits on b13, head 295c67c976:** its rim test is green now. `git checkout agent/skasm-perp` in worktree skasm-perp before landing it.
 - **agent/skasm-pcb (checked out in worktree skasm-perp, on perp), head: see git log;** two of its commits are `fixup!`: `git rebase -i --autosquash` before landing.
