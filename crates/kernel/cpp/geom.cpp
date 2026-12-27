@@ -2983,7 +2983,7 @@ struct LineHits
 };
 
 // Whether the segment p + t d, t in [t0, t1], misses the box.
-static bool segment_misses(const Bnd_Box& b, const gp_Pnt& p, const gp_Dir& d, double t0, double t1)
+bool segment_misses(const Bnd_Box& b, const gp_Pnt& p, const gp_Dir& d, double t0, double t1)
 {
   if (b.IsVoid())
     return true;

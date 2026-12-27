@@ -1050,6 +1050,7 @@ bool                     shapes_touch_meshed(const OcShape& meshed, double defl,
 double                   angle_between(const OcShape& a, const OcShape& b);
 int8_t                   classify_point(const OcShape& solid, P3 p, double tol);
 rust::Vec<double>        line_crossings(const OcShape& s, P3 p, P3 dir, double len);
+bool                     segment_misses(const Bnd_Box& b, const gp_Pnt& p, const gp_Dir& d, double t0, double t1);
 bool                     line_meets(const OcShape& s, P3 p, P3 dir, double len);
 
 // ---- construction (build.cpp)

@@ -103,6 +103,7 @@
 #include <BRepLib.hxx>
 #include <BOPTools_AlgoTools.hxx>
 #include <IntCurvesFace_ShapeIntersector.hxx>
+#include <IntCurvesFace_Intersector.hxx>
 #include <IntTools_Context.hxx>
 #include <GeomAPI_ProjectPointOnSurf.hxx>
 #include <BRepClass3d_SolidClassifier.hxx>
@@ -10185,6 +10186,174 @@ bool inside_out_faces(const std::vector<TopoDS_Shape>& inputs, const TopoDS_Shap
   return false;
 }
 
+// The body of an input of a union, for joined_wrong's points.
+struct SkinOf
+{
+  TopoDS_Shape                                            solid;
+  int                                                     input;
+  Bnd_Box                                                 box;
+  std::vector<TopoDS_Face>                                faces;
+  std::vector<Bnd_Box>                                    boxes;
+  std::vector<std::unique_ptr<IntCurvesFace_Intersector>> its;
+  std::unique_ptr<BRepClass3d_SolidClassifier>            exact;
+
+  // 1 inside, 0 outside, -1 not told: by the first crossing of a ray, the one of 26 that meets the fewest faces' boxes.
+  int ray(const gp_Pnt& p)
+  {
+    const double len = 2 * std::sqrt(box.SquareExtent()) + 1e-3;
+    std::vector<std::pair<int, gp_Dir>> ways;
+    for (int i = 0; i < 27; ++i)
+    {
+      if (i == 13)
+        continue;
+      const gp_Dir d(i / 9 - 1 + 0.0713, i / 3 % 3 - 1 + 0.0391, i % 3 - 1 - 0.0537);
+      const int    n = (int)std::count_if(boxes.begin(), boxes.end(), [&](const Bnd_Box& b) { return !segment_misses(b, p, d, 0.0, len); });
+      if (n == 0)
+        return 0;
+      ways.push_back({n, d});
+    }
+    std::stable_sort(ways.begin(), ways.end(), [](const auto& a, const auto& b) { return a.first < b.first; });
+    for (int k = 0; k < 3; ++k)
+    {
+      const gp_Lin line(p, ways[k].second);
+      double       first = 2 * len;
+      int          way   = 0;
+      bool         done  = true;
+      for (size_t i = 0; i < faces.size() && done; ++i)
+      {
+        if (segment_misses(boxes[i], p, ways[k].second, 0.0, len))
+          continue;
+        if (!its[i])
+          its[i] = std::make_unique<IntCurvesFace_Intersector>(faces[i], Precision::Confusion());
+        its[i]->Perform(line, 0.0, len);
+        done = its[i]->IsDone();
+        for (int j = 1; done && j <= its[i]->NbPnt(); ++j)
+          if (its[i]->WParameter(j) < first)
+          {
+            first          = its[i]->WParameter(j);
+            const auto met = its[i]->Transition(j);
+            way            = its[i]->State(j) == TopAbs_ON ? 0 : met == IntCurveSurface_In ? 1 : met == IntCurveSurface_Out ? -1 : 0;
+          }
+      }
+      if (done && first > len)
+        return 0;
+      if (done && way != 0)
+        return way < 0;
+    }
+    return -1;
+  }
+
+  // The same by OCCT's classifier, -1 within `tol` of a face (which it may call inside).
+  int sure(const gp_Pnt& p, double tol, const occ::handle<IntTools_Context>& ctx)
+  {
+    for (size_t i = 0; i < faces.size(); ++i)
+    {
+      Bnd_Box b = boxes[i];
+      b.Enlarge(tol);
+      if (!b.IsOut(p) && ctx->IsValidPointForFace(p, faces[i], tol))
+        return -1;
+    }
+    if (!exact)
+      exact = std::make_unique<BRepClass3d_SolidClassifier>(solid);
+    exact->Perform(p, tol);
+    return exact->State() == TopAbs_IN ? 1 : exact->State() == TopAbs_OUT ? 0 : -1;
+  }
+};
+
+// Whether a union isn't its inputs together: a point inside an input's face lies on the result if and only if no other
+// input holds it (OCCT loses a crossing of an edge and a face, leaves the outline open and drops the skin, or keeps
+// both bodies uncut, valid to its checker). A point a face, more where the union left every face whole; 2 to 4 % of
+// the union's time.
+bool joined_wrong(const std::vector<TopoDS_Shape>& inputs, const HHist& hist)
+{
+  const KernelTimer   timer("boolean.joined");
+  std::vector<SkinOf> skins;
+  for (size_t k = 0; k < inputs.size(); ++k)
+    for (TopExp_Explorer e(inputs[k], TopAbs_SOLID); e.More(); e.Next())
+    {
+      SkinOf& x = skins.emplace_back();
+      x.solid = e.Current(), x.input = (int)k;
+      for (TopExp_Explorer f(x.solid, TopAbs_FACE); f.More(); f.Next())
+      {
+        x.faces.push_back(TopoDS::Face(f.Current()));
+        Bnd_Box& b = x.boxes.emplace_back();
+        BRepBndLib::Add(f.Current(), b, false);
+        x.box.Add(b);
+      }
+      x.its.resize(x.faces.size());
+    }
+  std::vector<std::pair<SkinOf*, size_t>> meet;
+  bool                                    whole = true;
+  for (SkinOf& x : skins)
+    for (size_t i = 0; i < x.faces.size(); ++i)
+      if (std::any_of(skins.begin(), skins.end(), [&](const SkinOf& y) { return y.input != x.input && !y.box.IsOut(x.boxes[i]); }))
+      {
+        meet.push_back({&x, i});
+        whole = whole && !hist->IsRemoved(x.faces[i]) && hist->Modified(x.faces[i]).IsEmpty();
+      }
+  const occ::handle<IntTools_Context> ctx  = new IntTools_Context();
+  const size_t                        most = std::min<size_t>(meet.size(), 400);
+  auto digits = [](int i, int base) {
+    double at = 0, place = 1;
+    for (; i > 0; i /= base)
+      at += (place /= base) * (i % base);
+    return at;
+  };
+  for (size_t m = 0; m < most; ++m)
+  {
+    fail_if_cancelled();
+    SkinOf&                   x = *meet[m * meet.size() / most].first;
+    const TopoDS_Face&        f = x.faces[meet[m * meet.size() / most].second];
+    TopLoc_Location           at_f, at_g;
+    const Geom_Surface* const own    = BRep_Tool::Surface(f, at_f).get();
+    const Handle(Geom_Surface) s     = BRep_Tool::Surface(f);
+    const ShapeList&          pieces = hist->Modified(f);
+    double                    u0, u1, v0, v1;
+    BRepTools::UVBounds(f, u0, u1, v0, v1);
+    for (int j = 1, points = whole ? 4 : 1; j <= 12 && points > 0; ++j)
+    {
+      const gp_Pnt2d uv(u0 + (u1 - u0) * (j == 1 ? 0.5 : digits(j, 2)), v0 + (v1 - v0) * (j == 1 ? 0.5 : digits(j, 3)));
+      if (!ctx->IsPointInFace(f, uv))
+        continue;
+      --points;
+      const gp_Pnt p    = s->Value(uv.X(), uv.Y());
+      bool         kept = pieces.IsEmpty() && !hist->IsRemoved(f), told = true;
+      for (ShapeList::Iterator it(pieces); it.More() && told && !kept; it.Next())
+      {
+        const TopoDS_Face& g  = TopoDS::Face(it.Value());
+        gp_Pnt2d           at = uv;
+        if (BRep_Tool::Surface(g, at_g).get() != own || at_g != at_f) // (one face for two of the inputs')
+        {
+          GeomAPI_ProjectPointOnSurf& on = ctx->ProjPS(g);
+          on.Perform(p);
+          if (on.NbPoints() == 0 || on.LowerDistance() > 1e-5)
+            continue;
+          double u, v;
+          on.LowerDistanceParameters(u, v);
+          at = gp_Pnt2d(u, v);
+        }
+        kept = ctx->IsPointInFace(g, at);
+        told = kept || !ctx->IsPointInOnFace(g, at);
+      }
+      auto held = [&](auto&& by) { // 1 by another input, 0 by none, -1 not told
+        int most_told = 0;
+        for (SkinOf& y : skins)
+          if (y.input != x.input && !y.box.IsOut(p))
+          {
+            const int in = by(y);
+            if (in < 0)
+              return -1;
+            most_told = std::max(most_told, in);
+          }
+        return most_told;
+      };
+      if (told && held([&](SkinOf& y) { return y.ray(p); }) == (kept ? 1 : 0) && held([&](SkinOf& y) { return y.sure(p, 5e-5, ctx); }) == (kept ? 1 : 0))
+        return true;
+    }
+  }
+  return false;
+}
+
 // Whether a union `r` of `inputs` lost the biggest one's body: its box not holding that one's (boxes from the faces'
 // own bounds: a union's pieces of a face may box tighter, so only a sign), and its volume more than 5 % short of it.
 bool union_lost_a_body(const std::vector<TopoDS_Shape>& inputs, const TopoDS_Shape& r)
@@ -12608,6 +12777,38 @@ static OpOut op_boolean_built(uint8_t op, const OcShapeList& args, const OcShape
     }
     if (!mended)
       fail_op("boolean failed: a face of the result came out inside out");
+  }
+  // A union that isn't its inputs together (joined_wrong): again with a fuzzy value, up to 50 um as a wrong cut's, the
+  // first right and valid one kept; else as it came.
+  if (op == 0 && !scaled && facets.source.empty() && all_solids(inputs) && !hist.IsNull() && joined_wrong(inputs, hist))
+  {
+    bool mended = false;
+    for (const double fz : {1e-6, 1e-5, 5e-5})
+    {
+      BoolOpts fuzzy = first;
+      fuzzy.glue     = 0;
+      fuzzy.fuzzy    = std::max(first.fuzzy, fz);
+      std::unique_ptr<BRepAlgoAPI_BooleanOperation> b2 = make();
+      b2->SetArguments(to_list(args.items));
+      b2->SetTools(to_list(tools.items));
+      apply_opts(*b2, fuzzy);
+      build_cancellable(*b2);
+      fail_if_cancelled();
+      const std::vector<TopoDS_Shape> ins = concat(args.items, tools.items);
+      if (b2->HasErrors() || !b2->IsDone() || !volume_possible(op, args.items, tools.items, b2->Shape()) || !BRepCheck_Analyzer(b2->Shape()).IsValid())
+        continue;
+      const HHist again = cancellable_history(ins, *b2);
+      if (joined_wrong(ins, again))
+        continue;
+      t_bool_path = "occt_fuzzy";
+      inputs      = ins;
+      hist        = again;
+      res         = b2->Shape();
+      mended      = true;
+      break;
+    }
+    if (kernel_profile_on())
+      std::fprintf(stderr, "a union unlike its inputs together: %s\n", mended ? "made again" : "kept");
   }
   {
     const KernelTimer timer("boolean.mend");

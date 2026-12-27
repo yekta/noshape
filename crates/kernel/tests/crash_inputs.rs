@@ -310,6 +310,15 @@ fn an_edge_that_meets_a_wavy_face_twice_close_together_is_cut_at_both() {
     assert!((joined - cut - bar).abs() < 0.2, "{:.3} mm³ added, {:.3} taken of {bar:.3}", joined - plate, plate - cut);
 }
 
+/// A tooth's edge meets the plate 9.5 µm from its corner, within the two's tolerances: OCCT's union was the plate alone,
+/// valid, and is made again with a fuzzy value (joined_wrong).
+#[test]
+fn a_union_that_lost_its_tool_is_made_again() {
+    let [plate, comb, joined, cut] = joined_and_cut(include_bytes!("data/crash/comb-in-a-wavy-plate-near-its-corner.bin"));
+    assert!((joined - plate - 895.0).abs() < 0.5, "{:.3} mm³ added", joined - plate);
+    assert!((joined - cut - comb).abs() < 0.2, "{:.3} mm³ added, {:.3} taken of {comb:.3}", joined - plate, plate - cut);
+}
+
 /// A union without its tool, or with it laid into the object uncut (13.74 mm³ in it twice), is told from the right one.
 #[test]
 fn a_union_unlike_its_inputs_together_is_told() {
