@@ -1,7 +1,23 @@
-# look: handoff (2026-12-27, 20:45 UTC)
+# look: handoff (2026-12-27, 21:45 UTC)
 ## Newest (27 Dec, 20:45 UTC; wins over what is below)
 Lead's orders of 20:08 and 20:13: 1. now: the two picture faults of `/root/lead-scratch/relay/design-1930.md`; 2. the mesh stack is for the release after 05:00: kernel tests on a Mac, or on vibe2 after bool's fillet gate
 (about 21:00), then bool's gate for it. **Nothing of mine on vibe2 before bool reports that gate through.** The goggles file stays on vibe2 and here. 3. dragged-corner pictures. Mesh debug output into files.
+
+### 00. 21:45 UTC, wins over section 0
+- **Closed outline (agent/look-marks, look-faults, tip `11fb30a1d7`)**: spark 21:38: 12 render tests green, incl. closed_from_every_side; clippy of render clean. Still to do: scene + assembly-ui results (same file in the combined build),
+  `bandtime.finished` (GPU time against main's; then delete zz_band.rs), pictures, `landv.sh look-faults`.
+- **Combined build (spark, unit look-litcheck, `litcheck3.sh`, look-last at `c475d4d90a`)**: everything compiles since the import fix (`renderer::Uploader`, on both branches). Running at 21:45; so far 1 failure:
+  `new_look_tests::a_dimensions_arrow_ends_on_an_unbroken_curve` (its panic says which curve, part and how many spots; not read yet: printed at the end of the crate's run, in `spark:~/tmp/noshape-run-XVCrtB/t.log` while it runs, else in
+  `litcheck.finished`). It is not known whether the drawing or the test is wrong. First suspects: the arrow's own dark ink lies over the curve where its tip touches (a tip may cover a spot; the rim may not), Ø / R / angle lines crossing
+  a curve, a curve recoloured once dimensioned. Then: the rest of the new_look_tests (number_has_its_rim had not reported at 21:45), scene, assembly-ui, clippy.
+- **Rims under the curves (agent/look-last, look-sketch)**: `636c481b44` puts every pale rim on `RIM_LAYER` 9, under all curves (10). `56769af1d8`: value texts are drawn after all lines, so they keep their rim; added where it was missing (sketch
+  without a part, Offset's distance, a closed sketch's shown dimensions). `a8d4ac5348`: calmer picked plane and region fill in dark, with contrast tests. `3e40dd211f`: last typed-in opacities in the theme. `c475d4d90a`: import. Theme tests
+  (24) and the style guard green. Nothing uncommitted but `.y/`.
+- **5513 (ymini2, `slotq.aside/1798402187.5513`, set aside by the lead behind three others at 21:39)**: its copy of look-sketch has everything up to `c475d4d90a`. If spark isn't green when it starts, or the arrow fix comes later: withdraw it, fix,
+  rsync the changed files and touch them, queue again from a copy of mkmac.sh whose scene list also has `dim-arrows lit-states dim-over-lines` (mkmac.sh rewrites jobs-mk.txt at its start). Never edit mkmac.sh while it runs.
+- Pictures from it: `win/mk/<theme>/{dim-arrows,lit-states,dim-over-lines}` at 200 %. For the lead: arrow marks (diameter, radius, angle, short dimension), and one sheet per theme of hover, picked, hover on picked, on a light and a dark part.
+  Offset's number head-on is GPUI text and has no test: look at it in dim-over-lines.
+- Mesh stack: look-kmac waits on ymini; bool's gate not through; re-arm the cr13 waiter only once that run starts.
 
 ### 0. The 3D view's states (lead, 20:18), new look
 Code: `agent/look-last` (worktree look-sketch), now on design's `e84af0ca27`, tip = the lit-lines commit; the outline = `dddd9099d3` on agent/look-marks (picked there too). Contrasts: `python3 /root/look-scratch/states.py > states.txt`, then
