@@ -1,18 +1,15 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-27 15:26 UTC. Read docs/DECISIONS.md first; history (all states until 12-26 16:44) is in docs/handoff/archive/skasm.md.
+Updated 2026-12-27 15:48 UTC. Read docs/DECISIONS.md first; history (all states until 12-26 16:44) is in docs/handoff/archive/skasm.md.
 
-## Newest (12-27 15:26, wins over what stands below)
-- **Drop rules, written (2 commits, agent/skasm-droprest 4b3bd851ca on main; the same on the midpoint box: agent/skasm-mid3 554e58c36a):** a point dropped level or plumb is tied only after 50 ms of rest (`DropRest`; live2 hm1226-ptvert3: 0 ms no,
-  100 ms yes; 20, 40, 60 ms asked in the relay), a Point on its own too; a point dropped on a circle's rim up to 5 px beside the plumb of the centre it was dragged over stands straight above it, Coincident and Vertical (`Drop::OnRim`; hm1226-rimdrop). Not compiled yet.
-  They are in the waiting ymini ticket now (tree swapped 15:25, 3,713 takes with ptvert3 and rimdrop): mid2/mid2.txt, MID2END, compare with mid2/cmp2.py; the drag takes judge the drop rules, the click takes the midpoint box. Still to do: UI crate tests, clippy.
-  Not fitted: rimdrop s111 (9 px beside the plumb, 1 px off the rim: live gives nothing).
-- **SPLIT-PIECE-NAME-COLOUR:** look8's OPS has waited for spark's build slot since 15:04 (design's app build, core's test before it). The corrected piece test runs again in SLOW ("custom") and in clip9 (PIECES9). Green: land.sh from **skasm-next**, on agent/skasm-look.
-- **Unit skasm-clip9** after look8: clippy on look + pcb merged (detached in skasm-next), the piece test, then em3.sh (traced app), back to agent/skasm-look ("SWITCHED back"), then judl.sh. The traced app also plays em2-rev (em2-mini with the pixels in reverse order).
-- **SKETCH-MIDDLE-BACK-EDGE:** the view is orthographic, front and back edge lie on one line. At pixel 1075 ours takes the edge at z = 5, at 1074 and 1073 the front one, as live at all three. But 1075 was also the FIRST place visited: em2-rev tells pixel from order.
-  If it is the order: `midpoint_armed` in `update_hover` (behaviors.rs ~5121). If the pixel: `PickRules::front` (viewport.rs), which reads right.
-- **eon3 (ymini2), running since 15:23:** FLANGE failed by its own helper (a deliberately suppressed cut counted as failed, as in the piece test): fixed, the file sent to ymini2 before SLOW compiles, SLOW runs it again. The branch is rebased with the fix: agent/skasm-stack-c3 **603033e954**: land that one.
-- ev1213-sketch-arc-ends-on-circle-rim (recorded again, old one stands): the arc's start slides along the rim when the arc is placed; no rule seen, not fitted.
+## Newest (12-27 15:48, wins over what stands below)
+- **SPLIT-PIECE-NAME-COLOUR:** look8 (spark) still waits for the build slot. A waker ends at 16:35. If look8.txt has no "OPS rc" by then: stop units skasm-look8 and skasm-clip9, end the waiter on spark (its pid is in ~/.build-q's skasm-next file name), then `systemd-run ... bash /root/tmp/skasm/look9.sh tests files` (vibe2: PIECES, OPS, SLOW, CLIPPY, then CLI, ck.py, nine.py; look9.txt, logs vibe2 ~/keep/skasm/look9). If spark was in time: only `look9.sh files`. Then land.sh from skasm-next.
+- **Flange + edge-on plane + round relief: agent/skasm-stack-c3 82564f7132** (checked out in skasm-perp, 4 commits on main). ymini2: slow set 299 passed, clippy clean, UI crate 1,493 passed, 1 failed: the edge-on reach test had its sketch on the block's own top (region, not face); live's was on Top under a block: test corrected. Unit skasm-edge4 (ymini2, one ticket ahead) runs only that test: edge4.txt "EDGE4 rc 0" = land it (while e2389980 is pending: from skasm-next, not skasm-perp).
+- **Back edge, pixel or first place:** unit skasm-judq (spark, slot): em2-mini and em2-rev (reversed order) with qa's app 5aeafcf4 beside the 43 open replays; judq.txt, jud/out/em2q. Same pixel 1075 wrong in em2-rev = pixel, step 88 wrong = order. The traced run (clip9, then judl.sh) stays as the second step. Both `PickRules::front` and `model_edge_at` prefer the front edge on paper.
+- **ymini ticket (skasm-mid2):** set aside by the lead's queue, comes back by itself. Its tree is now agent/skasm-mid4 (midpoint box + drop rules + edge-on plane), script mid2/mid4-host.sh: solver and scene tests, EDGE, 3,717 takes, PROBE (arc profile drags, prints per step), the whole UI crate. Logs ymini skasm-keep/mid (run2.txt, edge2, probe, ui2).
+- **New, SKETCH-ARC-PROFILE-DRAG (P1):** see the ticket; probe source /root/tmp/skasm/rmu/probe.rs.
+- **All played states ranked by size** (/root/tmp/skasm/allo/rank.py, rank.json, states in allo/out): 106 of 3,709 differ by more than 0.5 mm, only four drags among them (arcprofile; rare-drag s121 = the arc's centre, asked in the relay; mirror-box-select; drag-line-end-onto-circle-rim 4.6 mm, old take). Pastes with the pointer over the feature list are the player's (match in the app). chainarc / feel-tilted s97: live's own takes disagree, nothing to build.
+- Line up from a circle's rim: 9 of rimup's 20 cells tilt to 75 degrees and push the circle 2.2 mm, 11 stay upright, no order in it: live's solver jumping, not copied.
 
 ## Now
 - **vibe2: no builds or tests before 16:30 UTC** (the lead; qa's release takes). land.sh may queue (it skips its clippy while the hold lasts), checks start at 16:31.
