@@ -381,7 +381,7 @@ impl PartStudioView {
                 .items_center()
                 .justify_center()
                 .cursor_pointer()
-                .hover(|d| d.bg(noshape_ui::pointed(noshape_ui::role::surface_band())))
+                .when(!noshape_ui::floating(), |d| d.hover(|d| d.bg(noshape_ui::pointed(noshape_ui::role::surface_band()))))
                 .map(|d| noshape_ui::pane_flip(d, false))
                 .child(crate::assets::icon("create-selection", 20., cx))
                 .tooltip(crate::ui::tooltip("Create selection"))
