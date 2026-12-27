@@ -1,9 +1,15 @@
 # core: state
 
-(12-27 13:00; written by core)
+(12-27 13:14; written by core)
 
 ## Now (logs in /root/core-scratch/p47, units core-<name>; a waiter: wait.sh <unit> <log>)
 On main: session fix, rail fix, parity lists, ue470's fillet dcbed055, the swallowed chamfer a4a1a50a.
+- **12-27 13:14, before everything else: the M36 eye bolt (macOS CI red with 7eab2b93).**
+  - Cause: foot_overflow_blend (blend_section.rs): the shank's round reaches 3.8 um past the eye's flat; OCCT's split doesn't cut so thin a sliver off on a Mac, the lip stayed (9 faces for live's 12, 15 of 15 runs, any thread count). Not chance.
+  - Fix: a2548e6682 = origin/parked/core-r3-lip (worktree core-r3, on 7eab2b93): a round still past the edge after the split makes the new way decline. Test a_foots_round_some_um_past_a_plates_edge_leaves_no_lip (features_c.rs).
+  - Running: unit core-eye, ymini, .eyebolt.sh, log p47/eye.log. "POINT 1 DONE": eye bolt, the 8 of 4,900 picks 7eab2b93 changed, goggles R6 (Ok, about 2 s, 65,913.09 mm3), features_c, the assembly tests. "EYE DONE": all 4,900 picks against 7eab2b93's kept results, and how often the new way declined.
+  - Then: green by 14:00, land.sh, one line to the lead for each point; else the lead takes 7eab2b93 out. Don't land from core-r3 while 7eab2b93 is being checked (the same name replaces its job): wait until it is on main (about 13:50), or land from a new worktree name.
+  - Clean up after: ymini core-keep/r3/gp/xx (PRIVATE), r3b/x, r3b/xt-*, agents/core-r3/eye*; local /root/core-scratch/eye.
 - **12-27 13:00, newest: where it stands (this counts over everything below).**
   - **FILLET-WORK-COUNTED-BY-CHANCE (P1, in work, the most important for the next release): branch core-work = origin/parked/core-work (worktree core-rimseam, on top of the rims commit).** Every work bound now counts the pool's threads too (noshape_pool_capture always passes t_work; g++-13 clean). Test a_rounds_work_is_the_same_on_one_thread_and_on_eight (features_a.rs), not run yet. TO REMOVE before landing: the lines marked MEASURING (NOSHAPE_TRY_X lifts the tries' limits, "work: came").
   - The bounds, what each stops, the most a good one is known to take (counted on the calling thread only unless it says whole), the proposal until the whole counts are in:
