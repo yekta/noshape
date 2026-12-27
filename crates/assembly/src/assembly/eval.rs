@@ -1729,6 +1729,10 @@ pub fn new_mate_stays(_result: &AssemblyResult, m: &super::Mate, _units: &UnitPr
 /// limits (live feel3-1118: min 30 deg turns the part to 30°). For
 /// [`SolveOptions::hold_values`].
 pub fn new_mate_holds(m: &super::Mate, units: &UnitPrefs) -> Vec<(MateId, usize, f64)> {
+    // A Ball's connectors come fully into line, so Opposite direction turns the part over (live hm1225-asm-ball-limits s8).
+    if m.mate_type == MateType::Ball {
+        return vec![(m.id, solver::BALL_TURN, 0.0)];
+    }
     mate_dofs(m.mate_type).iter().map(|(ix, _)| (m.id, *ix, held_in_limits(m, *ix, 0.0, units))).collect()
 }
 
