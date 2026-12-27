@@ -1,5 +1,12 @@
 # design: current state (2026-12-27 07:22 UTC)
 
+## State 12-27 08:21 UTC (newest)
+
+- **The cut** (worktree `design-typed`, tip `ff3733b784`): the lead has looked at all of `cut-1700` and lets it in as tested. Only the two Mac runs are left (units `design-ty4a` ymini, `design-ty4b` ymini2, logs `/root/design-scratch/ty4{a,b}.log`, both still empty: waiting for their slots). Both green: tag `design-cut`, land from that worktree, by 14:00 UTC. Nothing new goes into it.
+- **design-next** (tip `0df9e90223`, NOT compiled, only `chk.sh`; ty5 on ymini waits for the cut's run, it shares its target): the lead's list `/root/lead-scratch/design/review-1227.md`, written, no pictures yet:
+  1 fields (`select.left` 11, `typed_side`, `field_side`; inputs without a px of their own need look's `TextBoxLook`), 2 "Features (N)", 3 camera button, 4 pattern rows (`param_checkbox` keeps the row gap), 5 `failing_ink`, `edited_bold`, 6 constraint manager (`found_box` filled, `grid_cell`, `line_inside`), 9 Adjust linestyle (`Button::label_size` in the vendored kit, set by `choice_value` and `outlined`; `page_swatch`'s edge is border.control), 10 section side, 12 Variable Studio (toolbar's left, check mark, round side buttons).
+  Open: 7 Insert view's dimmed arrows, 8 ink off the sheet in dark (`drawing_view.rs`, the overlay's ink), 13 Drawing properties (`render_drawing_props`) and Sheets as cards. 11 (Folder icon) is look's, noted there.
+
 ## 12-27 08:06 UTC: the cut (this block is newer than what follows)
 - Cut = worktree `design-typed`, tip `ff3733b784` (code `e3472e34fc` + tickets ticked). Compiles, clippy clean on spark, app `ringty` is built from it. Classic compared on the scenes its fixes touch (`cut/rt2.log`): 157 same, 17 differ, all caret blinks or a neighbouring step, 0 left. NOT yet done: the Mac tests (units `design-ty4a` ymini, `design-ty4b` ymini2; tickets set aside by the lead, copies hold the tip's code), waiter `b9cexj1pj`; r-dr-tol dark 08 (taken once, ended by its time limit; spark ticket cut-pid-8, `cut/one.log`, waiter copies it to `cut/pic`).
 - Pictures looked at, whole windows: `/root/lead-scratch/design/cut-1700/<screen>-{light,dark}.png` (list `cut/give.txt`); hole, mate, export, configuration, assembly-pattern, insert-part, drawing, constraint-manager, named-views, tab-manager, camera-menu, dimension-button are of the build `cc9ac2cf87`, the others of the tip. The tolerance palette is to be added when its dark picture is there.
