@@ -5,8 +5,7 @@ Updated 2026-12-27 09:53 UTC. Read docs/DECISIONS.md first; history (all states 
 ## Now
 
 - **The lead (04:17): the go-ahead holds for everything on this list, always; never end a turn waiting for it, take the next ticket.** b13 LANDED at 04:00 as 8748555067, its copies are deleted, its tickets ticked.
-- **FIRST: 5205bb63 (FS-SPLIT-SAVED-IDS-SWAPPED + PIECE-ID-KEEPS-ITS-NUMBER)** is in its last check (T0) at 09:50. Landed: tick both, a note line to the lead.
-  qa's nine split documents pass on a build of this branch; it reruns them and the goggles model on main by itself. Failed: put it right first, the rest sits on it.
+- **5205bb63 LANDED 09:56 as c8572265** (split ids; both tickets ticked). qa's nine split documents passed on a branch build; it reruns them on main by itself.
 - **SECOND: GOGGLES-SPLIT-SEAM-INSIDE: 950ac060 is being checked since 09:47** (with psui's cd079693, on 5205bb63). All 176 features Ok, lower shell 134,397.24 mm3.
 - **THIRD: the work limit, agent/skasm-worklimit 35cdf29040, approved by the lead as measured** (600 M steps, 10-minute clock behind). Unit skasm-full: the crates'
   full tests on ymini (waiting behind core-r3 at 09:49; lim2/full.txt), then land.sh by itself (land-limit.log). Red: "NOT GREEN", nothing queued. By 14:00.
