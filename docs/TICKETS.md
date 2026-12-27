@@ -6418,6 +6418,11 @@ Space clears both sides; click again removes, Shift adds, Shift+empty keeps, Ctr
   build at load 24, re-check on a release build in the quiet window. Not run: Sketch 3's region (our two-blocks start has no
   Sketch 3), the view cube click.
 
+## Release blockers for the 2026-12-27 17:00 release (lead 08:37)
+- FS-SPLIT-SAVED-IDS-SWAPPED (P1, skasm): queued 08:15; qa reruns split-ids on the first green with it.
+- GOGGLES-SPLIT-SEAM-INSIDE (P1, skasm): since cd934f02dd 14 of the goggles model's 176 features fail ("Goggles shells" stops at a split); not in
+  v0.4.118. Fix written (ruling SPLIT-SEAM-INSIDE); queued by 14:00, then qa runs the model against v0.4.118. Without it cd934f02dd comes out.
+
 ## Release blockers for the 2026-11-21 05:00 release (qa 04:3x: GO on green b3ece860 vs v0.4.63)
 - Must carry: core's 503396456 (c2-sm-tablet-stand Sketch 3, lead's hold; P0 verified 04:01 on b3ece860: SAME as 0.4.63), in b3ece860.
   Lands after b3ece860 go in the 17:00 cut (lead).
