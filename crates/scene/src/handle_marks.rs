@@ -3,7 +3,8 @@
 //! their Classic order either way.
 
 use glam::DVec3;
-use noshape_render::{Drawable, Instance, LineData, LineSegment, Uploader};
+use noshape_render::renderer::Uploader;
+use noshape_render::{Drawable, Instance, LineData, LineSegment};
 
 /// Strokes across a small mark, close enough to fill it with the thinnest middle (1.5 px over 16 px).
 const ACROSS: usize = 12;
