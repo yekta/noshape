@@ -14577,8 +14577,9 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
   if (tools.IsEmpty())
     return false;
   // A bare face none of the slabs covers has no wall in their union either: said before the fuse, which such a part's
-  // slabs took 25 s and more to fail in (the flanks of a screw's thread, outward).
-  if (!all_covered(bare, tools, d))
+  // slabs took 25 s and more to fail in (the flanks of a screw's thread, outward). Not asked inward: three Shells of
+  // c2-config-parts-sprockets have such a face and still build.
+  if (d > 0 && !all_covered(bare, tools, d))
   {
     lap("bare face");
     t_slab_fused = true; // (inward, the retry builds the free-form faces' slabs another way)
