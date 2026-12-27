@@ -30,27 +30,35 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (12-27 08:14)
+## NOW (12-27 08:22)
 
-**08:14 12-27, newest first (wins over what stands below):**
-- **psui-face3 = d5745732e4 (worktree psui-bom, clean), rebased on main (08:09), 27 commits, AGENT_API.md in.** Before the rebase: psui-face3-prebase
-  (same code). part-studio-ui in full green (1487 passed, 0 failed), the menu and arrow tests red without their fixes as wanted (f6.log).
-- **The two failures of f2y were the tests' own, both corrected:** the reference row's test called `cancel` with the menu still open (now two real
-  Escapes: the menu, then the drawing); the exploded view's expected "made + 100 mm", but assembly_transform sets the place itself (100 mm). The op is right.
-- **Still needed before queuing:** f3y on ymini (f3y.log; waits behind core for the slot; now drawing-ui and ops FIRST with the corrected tests, then
-  render, model-data, assembly-ui, app-core, scene, cli, app; on the tree before the rebase) and the rebased tree's compile check on spark (unit psui-opchk6,
-  opchk6.log, "END rc"). Both green: queue at once from psui-bom, land.sh as a unit, by 14:00; one release-note line to the lead; tick the tickets listed below.
-  At 13:00 take out whatever is still red.
-- **After it, each its own land, all stacked in psui-bom2:** psui-insconf b4b9c1af92 (f4real on ymini2, f4.log), psui-interf f47a9a26de (f5real on
-  ymini2, waiting for the slot, f5.log), **psui-viewkey 9c10d5c478** (new: a shortcut key with the graphics menu open closes it and acts in the same press;
-  both studios' interceptors, `OsMenu::closed_by_key`; tests in both; NOT compiled yet; unit psui-f7 runs f7run.sh on ymini after f3y, f7.log).
-  Don't edit psui-bom2 until f7.log says SYNCED. f5/f4 test the trees from before the rebase; each land needs its AGENT_API.md from agents/psui-bom2/out.
-- **Next to code: the rigid Part Studio's "Edit…" (add a ticket, P2).** Live's answer is whole: relay live2 file line 5815 (hm1227-asm-rigid-edit3, -edit4, two
-  takes each; only when a surface is drawn is open, edit5). Plan: a field on `Instance` (parts on, sketches off, surfaces off; serde default) rather than on
-  `InstanceSource::PartStudio`; the evaluator's place is crates/assembly/src/assembly/eval.rs:3359 (whole studio) and :3336 (sketch); bom.rs:193 counts them; row menu
-  assembly_behaviors.rs:1463 ("Edit…" first, no "Replace instances…"); op beside assembly_insert; external whole studios too (`External { body: None }`).
-- **ASM-INSERT-ROWS-AGAIN:** live2 07:57 (same file, near its end): the part clicked LAST lands with its box's centre under the pointer; the rest waits for
-  hm1227-asm-insert-rows-again3. No code before it.
+**08:22 12-27, newest first (wins over what stands below):**
+- **psui-face3 = d5745732e4 (worktree psui-bom, clean, 27 commits, AGENT_API.md in) isn't queued yet.** Needed: f3y on ymini
+  (f3y.log, "END rc 0"; waits behind core for the slot: drawing-ui and ops first with the two corrected tests, then render,
+  model-data, assembly-ui, app-core, scene, cli, app; tree before the rebase) and the rebased tree's compile check on spark
+  (opchk6.log, "END rc 0"; near the front of the cargo queue). Both green: queue at once from psui-bom, land.sh as a unit;
+  one release-note line to the lead. At 13:00 take out whatever is still red, all queued by 14:00. The camera menu's middle
+  drag and the long assembly menu row are IN it and green (part-studio-ui in full: 1487 passed).
+- qa: 0 of the 207 clicks differ on green 465b4e0f36: FACE-FIELD-HOVER-ACROSS-EDGE is closed.
+- **Interference (f5 on ymini2 ended rc 1), three faults of ours, all corrected and folded in, NOT run again yet:** the plate test
+  asked OCCT for a box thinner than it makes (now 0.001 mm); the assembly dialog's test had no front layer, where the bubble is drawn
+  (now open_assembly_with_front); clippy field_reassign_with_default in assembly/analysis.rs. Green there: assembly, ops,
+  part-studio-ui's dialog, the coverage test; model-core in full but for the plate. Red without the change as wanted: model-core,
+  assembly, ops. The assembly dialog's red run doesn't count (it failed for the layer), part-studio-ui's wasn't made.
+- **Known difference (P3, write it in when INTERFERENCE-ERROR-SAYS-NONE is ticked):** a plate 0.0001 mm thick through a block: live lists
+  it, main's CLI finds nothing (0.0001, 0.00011 and 0.0002 mm none, 0.001 mm found). Script: /root/psui-scratch/plate/p.py.
+- **The stack in psui-bom2, each its own land after psui-face3:** psui-insconf b4b9c1af92 (f4 runs on ymini2 now, f4.log),
+  psui-interf 2a7ef7b7c7, psui-viewkey 239c6002fd (f7 on ymini after f3y, f7.log: view key with and without the fix, the
+  interference tests of model-core, clippy, app-core and assembly-ui in full; its tree there has the corrections). Neither the
+  viewkey commit nor the corrections have been compiled. Each land needs its AGENT_API.md and a compile check of the rebased stack.
+- **psui-rigid 6f232c8c62 (checked out in psui-bom2; WIP on psui-viewkey, not compiled): "Edit…" for a rigid Part Studio.** Done:
+  `StudioContents` (parts on, sketches and surfaces off) as `Instance::contents`; the evaluator brings in solids, surfaces and the
+  SHOWN sketches by it, other documents' studios too; the BOM leaves wires out. Missing: an op beside assembly_insert (coverage.rs
+  row, e2e test), `contents` in assembly_list, the dialog "Edit Part Studio instance" (relay live2 file line 5815; row menu order at
+  line 5758: "Edit…" first, no "Replace instances…"), the DoF icon gone when nothing comes in, the ticket (P2). Surfaces came in
+  before and don't by default now, as live. When live draws a surface or a sketch: hm1227-asm-rigid-edit5; ours draws a
+  sketch only if it isn't hidden (a guess).
+- **ASM-INSERT-ROWS-AGAIN:** hm1227-asm-insert-rows-again3 t1 is read (live2-scratch/l24/rt/read), t2 not yet; no code before t2.
 - Both Macs until 15:00 UTC, one ticket each.
 
 **07:55 12-27, newest first (wins over what stands below):**
