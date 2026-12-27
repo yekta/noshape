@@ -812,8 +812,12 @@ std::vector<TopoDS_Face> split_face(const TopoDS_Face& face_in, const std::vecto
         if (c.IsNull())
           continue;
         GeomAPI_ProjectPointOnCurve pr(p, c, f, l);
-        if (pr.NbPoints() > 0 && pr.LowerDistance() < snap)
-          bd.at.push_back({pr.LowerDistanceParameter(), cut_at[i][(size_t)end].v});
+        if (pr.NbPoints() == 0 || pr.LowerDistance() >= snap)
+          continue;
+        const TopoDS_Vertex& v = cut_at[i][(size_t)end].v;
+        if (1.01 * pr.LowerDistance() > BRep_Tool::Tolerance(v))
+          BRep_Builder().UpdateVertex(v, 1.01 * pr.LowerDistance());
+        bd.at.push_back({pr.LowerDistanceParameter(), v});
       }
     }
     // Whether the cut runs within `snap` of boundary curve `c` from t to its nearer end: a crossing there is that end

@@ -45,7 +45,7 @@ copy; the small `.fs` cases are synthetic and may be typed into live). "main" = 
   Cause: a closed run of edges went edge by edge; the first edge's fillet runs round the whole outline with its own law and the other edges are gone. Fix written, not built: parked/core-loopvar (one law round the run, as open runs have).
   core 12-27, cause: where the round (9.5 mm) is larger than the corner (R4 to R9), OCCT fills the corner with a patch that sags. exact_vertex_blends (vertex_blend.cpp) puts the rolling-ball face there, but only between two equal cylinders,
   and it isn't called after a variable fillet. Wanted: the same face found numerically (a ball of the corner's radius touching both neighbour rounds). WIP on parked/core-loopvar: every radius arrives, R10 and R12 are right, R4 to R9 cut 19 to 38 mm³ too much.
-- [ ] P1 **FILLET-MANY-RIMS (core)** (0.4.113 and main; the user's goggles, lead 12-27) native/rims_ok_alone_fail_together.noshape: R0.7 on
+- [x] fixed 12-27 (all 52 rims together; the cut's end vertex reaches the seam a hair beside it) P1 **FILLET-MANY-RIMS (core)** (0.4.113 and main; the user's goggles, lead 12-27) native/rims_ok_alone_fail_together.noshape: R0.7 on
   the 52 top rims of dimples that don't touch. Each alone is Ok (52 of 52, his count). Together 1, 2, 4 rims take 9, 19, 20 s (busy
   host); 13 are "Failed to fillet selections." after 33 s by our own time limit, Ok without it (52 s, 120 faces); 52 fail without it too (120 s):
   a second cause. 40 % of the time is Extrema_GenExtPS (BuildGrid, Perform): the closest-point grid of the whole loft face. Wanted: rims that
