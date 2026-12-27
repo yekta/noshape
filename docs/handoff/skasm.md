@@ -1,9 +1,9 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-27 14:25 UTC. Read docs/DECISIONS.md first; history (all states until 12-26 16:44) is in docs/handoff/archive/skasm.md.
+Updated 2026-12-27 14:23 UTC. Read docs/DECISIONS.md first; history (all states until 12-26 16:44) is in docs/handoff/archive/skasm.md.
 
 ## Now
-- **State 12-27 14:25.** main has aece49ef2d (as 5328ece13a) in the lead's stack 870365061a; the release branch is cut, main is free. The order for the 05:00 release (the lead): piece names, corner break and chamfer stack, the
+- **State 12-27 14:23.** main has aece49ef2d (as 5328ece13a) in the lead's stack 870365061a; the release branch is cut, main is free. The order for the 05:00 release (the lead): piece names, corner break and chamfer stack, the
   flange on a split edge, SM-ROUND-RELIEF-FAILS. All rebased on 870365061a. Worktrees: skasm-next (vibe2 runs), skasm-perp (on agent/skasm-rel), skasm-handoff: all three in use. The fold fix's folders and 9 old branches are deleted.
 - **1. SPLIT-PIECE-NAME-COLOUR:** agent/skasm-look **116aef8bae**. Fixed since the first run: a colour set by code in the same feature was lost on later pieces; the ops test's notch went away from the block (Remove turns the
   extrude round: cut with `symmetric`). Unit skasm-look7 (vibe2, rr3/look7.txt, LOOK7END): MODEL, OPS, CLI, CKEND (bad 0), NINE (differ 0), FULL (model, custom), SLOW. All green: land.sh from skasm-perp or skasm-next in a
@@ -12,13 +12,13 @@ Updated 2026-12-27 14:25 UTC. Read docs/DECISIONS.md first; history (all states 
   replaced while it waits: rr4/host2.tmp.sh) tests **agent/skasm-rel 74ca5476b3** = that stack + the flange + the round relief: SLOW, SKETCH, SCENE, OPSLIB in rr4/rr4.txt, RR4DONE, logs ymini2 skasm-keep/rr4. Only
   `a_sized_round…` may fail (0.1 to 0.17 mm³). Green: land cbreak, then pcb (land.sh from skasm-perp, one after the other); **tell core the chamfer rule is on main** (INFENTO-PEDAL-FILLET: 24 faces, 66 edges, 87,057.04 mm³).
   Old tip: tag skasm-pcb-pre. MODELS-1222-SHEET-METAL then has hem-jog and loft-basic left.
-- **3. Flange on both pieces + plane seen edge on:** agent/skasm-stack-c2 **5422705fd2** (2 commits on main). The flange test's notch had the same turned Remove; now symmetric. **Edge-on plane, written from live2's first readings:**
+- **3. Flange on both pieces + plane seen edge on:** agent/skasm-stack-c2 **c2f7b0265f** (2 commits on main). The flange test's notch had the same turned Remove; now symmetric. **Edge-on plane, written from live2's first readings:**
   over a part's face Dimension (with or without a pick) and the constraint tools light and take it up to 6 px from its line (live: 5.5 yes, 6.5 no); in empty space and over a sketch region the reach stays 2.5 px. Test
-  `a_plane_seen_edge_on_over_a_face_is_taken_up_to_six_px`. Unit skasm-eon (vibe2, after look7; eon2/out.txt, EON2END): FLANGE, EDGE, SLOW, UI. Check it against live2's second run (relay, hm1227-sk-planeedge, -planeedge2)
-  and play hm1226-edgeback, planeedge2 in the app on spark.
+  `a_plane_seen_edge_on_over_a_face_is_taken_up_to_six_px`. Unit skasm-eon (vibe2, after look7; eon2/out.txt, EON2END): FLANGE, EDGE, SLOW, UI. live2 confirmed it (hm1227-sk-planeedge, -planeedge2, t1 = t2 each; they land with its next batch)
+  : play them and hm1226-edgeback in the app on spark.
 - **4. SM-ROUND-RELIEF-FAILS:** agent/skasm-round3 (on main in agent/skasm-rel) builds all six sizes with live's 25 faces and 53 edges, 0.09 to 0.17 mm³ too large. The same ymini2 ticket measures 32, 64, 128 sections (STEPS lines) and lists
   the faces at 8 mm (s32.log) against live's (round-relief-1227/relief-t1.json). Don't widen the test's 0.01 mm³ without the cause.
-- **TESTS-LEAVE-FOLDERS:** agent/skasm-tmp queued 14:24 (756e8293). Landed: tick the ticket.
+- **TESTS-LEAVE-FOLDERS:** agent/skasm-tmp queued 14:19 (756e8293). Landed: tick the ticket.
 - **skasm-cbk2 (ymini: the corner break's parity model c2-cov2-sm-corner-break-relief-joint, old base) → skasm-mid2 (midpoint box; also waits for skasm-eon, both use worktree skasm-next).**
 - agent/skasm-ids and agent/skasm-split2 are green, their slow tests still to run.
 - **skasm-em3 and skasm-jud** (spark, after 15:00): start again with em3/em3.sh and jud/jud.sh (the deletes are written out now).
