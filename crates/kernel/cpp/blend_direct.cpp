@@ -836,8 +836,16 @@ std::vector<TopoDS_Face> split_face(const TopoDS_Face& face_in, const std::vecto
     for (Domain::Bound& bd : bounds)
       if (!d.cross(cuts[i].c2, cuts[i].f, cuts[i].l, bd.c2, bd.f, bd.l, [&](double t, double s) {
             const gp_Pnt p = cuts[i].c3->Value(t);
-            if (near_end(i, p) != nullptr)
+            if (const Split* e = near_end(i, p))
+            {
+              // (A closed cut starting beside the seam still ends at it: whole, it ran a hair past the face's parameters.)
+              if (cut_at[i][0].v.IsSame(cut_at[i][1].v))
+              {
+                BRep_Builder().UpdateVertex(e->v, 1.01 * BRep_Tool::Pnt(e->v).Distance(p));
+                extra.push_back({t, e->v});
+              }
               return;
+            }
             double                        bf, bl;
             const occ::handle<Geom_Curve> bc = BRep_Tool::Curve(bd.e, bf, bl);
             if (along_to_end(i, t, bc, bf, bl))
@@ -2052,10 +2060,17 @@ std::pair<TopoDS_Shape, occ::handle<BRepTools_History>> blend_direct(const TopoD
         continue;
       const TopoDS_Face          fw = TopoDS::Face(t.Oriented(TopAbs_FORWARD));
       GeomAPI_ProjectPointOnSurf pr(p, BRep_Tool::Surface(fw));
-      if (pr.NbPoints() == 0 || pr.LowerDistance() > 2 * eps + slack)
-        continue;
       double u, v;
-      pr.LowerDistanceParameters(u, v);
+      if (pr.NbPoints() > 0 && pr.LowerDistance() <= 2 * eps + slack)
+        pr.LowerDistanceParameters(u, v);
+      else
+      {
+        // (The projection can miss the foot beside `p` on a lofted side that runs all round, giving only the far wall's.)
+        ShapeAnalysis_Surface near_by(BRep_Tool::Surface(fw));
+        near_by.ValueOfUV(p, 0.1 * eps).Coord(u, v);
+        if (near_by.Value(u, v).Distance(p) > 2 * eps + slack)
+          continue;
+      }
       std::unique_ptr<BRepTopAdaptor_FClass2d>& cls = strip_cls[t.TShape().get()];
       if (!cls)
         cls = std::make_unique<BRepTopAdaptor_FClass2d>(fw, 1e-9);

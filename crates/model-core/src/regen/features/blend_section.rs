@@ -4099,7 +4099,9 @@ fn ball_edge(c: &ChainEdge, faces: [usize; 2], ff: [&Shape; 2], scale: f64) -> F
     let mut m = [DVec3::ZERO; 2];
     let mut u = [DVec3::ZERO; 2];
     for k in 0..2 {
-        let Some((uk, mk)) = into_face(ff[k], p, tangent, step)? else {
+        // (Farther off beside a short edge: a rim cut in two, one piece 0.09 mm long, whose thousandth is within its slack.)
+        let near = into_face(ff[k], p, tangent, step)?;
+        let Some((uk, mk)) = (if near.is_none() { into_face(ff[k], p, tangent, step.max(scale * 1e-5))? } else { near }) else {
             return Err(fail("could not tell which side of the edge a face lies on"));
         };
         (u[k], m[k]) = (uk, mk);
