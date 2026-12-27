@@ -2246,6 +2246,71 @@ fn dumped_body_faces_probe() {
     }
 }
 
+/// A tapered boss halfway into a block's side, its underside 2 mm above the block's, opened there, and its mirrored twin:
+/// 1 mm outwards the slabs left 35 mm3 too much, and the twin was an error. Exact volumes.
+#[test]
+fn a_boss_on_a_side_opened_at_its_underside_shells_directly_and_so_does_its_twin() {
+    let at = Plane::from_normal(DVec3::new(18.0, 1.0, 2.0), DVec3::Z);
+    let block = bx([-20.0, -15.0, 0.0], [20.0, 15.0, 10.0]);
+    let part = fuse(&block, &make_cone(&at, 9.0, 6.0, 14.0, std::f64::consts::TAU).unwrap()).unwrap().shape;
+    let twin = part.transformed(&Transform::Mirror(Plane::from_normal(DVec3::ZERO, DVec3::X))).unwrap();
+    for (name, part) in [("as drawn", &part), ("mirrored", &twin)] {
+        let under = faces_where(part, |c| (c.z - 2.0).abs() < 1e-6);
+        assert_eq!(under.len(), 1, "{name}");
+        for (side, want) in [(ShellSide::Outside, 4448.7666), (ShellSide::Inside, 3780.9748)] {
+            let r = shell_solid(part, &under, 1.0, side, ShellMethod::Auto).unwrap().shape;
+            assert_eq!(last_shell_path(), "quadrics", "{name} {side:?}");
+            assert!(r.is_valid() && (vol(&r) - want).abs() < 1e-3, "{name} {side:?}: {} for {want}", vol(&r));
+        }
+    }
+}
+
+/// A step (an L, 40 x 30 x 20 mm, its tread at 10 and its riser at y 15) opened at faces side by side, 2 mm in and out: the
+/// edge between the tread and an opened side ends at the riser, whose wall's corner lies past that end. Exact volumes.
+#[test]
+fn a_step_opened_at_its_tread_and_a_side_shells_directly() {
+    let outline = [[0.0, 0.0], [30.0, 0.0], [30.0, 20.0], [15.0, 20.0], [15.0, 10.0], [0.0, 10.0]].map(|[y, z]| DVec3::new(0.0, y, z));
+    let step = extrude(&make_face_from_wire(&make_polyline(&outline, true).unwrap(), true).unwrap(), DVec3::new(40.0, 0.0, 0.0)).unwrap().shape;
+    let face = |name: &str| {
+        let f = faces_where(&step, |c| match name {
+            "tread" => (c.z - 10.0).abs() < 1e-6 && (c.y - 7.5).abs() < 1e-6,
+            "riser" => (c.y - 15.0).abs() < 1e-6 && (c.z - 15.0).abs() < 1e-6,
+            "top" => (c.z - 20.0).abs() < 1e-6,
+            "front" => c.y.abs() < 1e-6,
+            "side" => c.x.abs() < 1e-6,
+            _ => (c.x - 40.0).abs() < 1e-6,
+        });
+        assert_eq!(f.len(), 1, "{name}");
+        f[0].clone()
+    };
+    use ShellSide::{Inside, Outside};
+    for (side, open, want) in [
+        (Inside, &["tread", "front"][..], 6768.0),
+        (Inside, &["tread", "side"], 6752.0),
+        (Inside, &["tread", "side", "front"], 6144.0),
+        (Inside, &["tread", "side", "other side"], 6160.0),
+        (Inside, &["riser", "side"], 7132.0),
+        (Inside, &["top", "side"], 7056.0),
+        (Inside, &["side", "riser", "top"], 6144.0),
+        (Outside, &["tread"], 9984.0),
+        (Outside, &["tread", "front"], 8928.0),
+        (Outside, &["tread", "side"], 8712.0),
+        (Outside, &["tread", "side", "front"], 7704.0),
+        (Outside, &["tread", "side", "other side"], 7440.0),
+        (Outside, &["riser", "side"], 9132.0),
+        (Outside, &["top", "side"], 8376.0),
+        (Outside, &["top", "riser"], 8928.0),
+        (Outside, &["tread", "riser"], 8928.0),
+        (Outside, &["side", "riser", "top"], 7704.0),
+    ] {
+        let removed: Vec<Shape> = open.iter().map(|n| face(n)).collect();
+        let r = shell_solid(&step, &removed, 2.0, side, ShellMethod::Auto).unwrap().shape;
+        assert_eq!(last_shell_path(), "quadrics", "{side:?} {open:?}");
+        assert!(r.is_valid(), "{side:?} {open:?}");
+        assert!((vol(&r) - want).abs() < 1e-6, "{side:?} {open:?}: {} for {want}", vol(&r));
+    }
+}
+
 /// SHELL-SLOW's Shell 4 (qa's 5267: a block with a B-spline ramp round a Ø12 hole, the ramp's foot on a 0.1 mm skirt),
 /// 1 mm in without its sloped face: live builds it, 13661.1 mm³ [13635.2, 13687.1], in 627 ms. Ours by quadrics: a
 /// corner of four faces split in two (the ramp tangent to a fillet tangent to the top, ending on the hole), the skirt
