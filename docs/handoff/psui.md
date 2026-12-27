@@ -30,22 +30,21 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (12-27 20:30, newest; where it differs from below, this wins)
-- **psui-nx3b failed in the queue 20:21** on look's `a_value_keeps_its_ink_while_the_view_turns` only (host load). Lead: first task,
-  queued by 22:00. Fixed as its own commit 82cd0bfb4d (turns there and back up to 5 times, asserts the direction changed); unit
-  psui-landnx4 lands it from psui-bom (landnx4.log, clippy running at 20:28). Not run yet anywhere: ymini's m6 part 1, "first-ps",
-  runs it as `..._turns_picked` (m6.log; psui-blame/out/first-ps.out). If it's red: fix, land again from psui-bom.
-- **psui-key:** tests green (2), clippy clean, full suite runs (k2.log). psui-landkey3 (landkey3.log, replaces landkey2) rebases it on
-  the new psui-nx3b and lands it once landnx4 is QUEUED and k2 ends 0 and red without the fix. Queued by 22:00.
-- **psui-spline:** g1 red in one test: right side ran our edge's way (fixed: the way the sketch curve was drawn); upright case 0.23 mm off
-  (live's curve differs, tolerance now 0.3 mm); case "front's top" (added): ours starts at (40,30,9), as if the right side's top were
-  rounded too, live (50.11,20.57,20); not the tangent chain (1.15 degrees, the curves meet at 2.9): the failure now lists the
-  side's edges. Next result: m6.log part 2, "== spline" (run.sh there was replaced for it). When green: `systemctl reset-failed
-  psui-s1`, start s1.sh (its g1 check line must be changed to that result): red without the fix, clippy, full suites in 4 parts.
-  Then live2's clicks on cases 1 and 3 before it lands. Code: assembly/side.rs, Context.rounded_edges, align Implicit{side, Midpoint}.
-- **Ticket PS-CONNECTOR-CURVED-SIDE-TURNS** filed (preview along the edge, feature the normal), asked of live2 in the relay (20:17).
-- **Mac folders:** ymini2 167 to 148 GB (undo-prune.py: psui-undo's old incremental, test binaries); ymini's target pruned by m6 part 1.
-- spark: ab5's build waits third behind design's and qa's; rn4 after it.
+## NOW (12-27 20:35, newest; where it differs from below, this wins)
+- **Queued:** psui-nx3b b4d2eb57 (20:27; the ink test passed on ymini in m6's first-ps) and psui-key e95918e5 (its full suite 1505 passed, red without
+  each half of the fix). If one fails: fix in psui-bom (on psui-key), land again. After landing: release notes and tickets (summary, task 1 and 2).
+- **psui-m6** (ymini, m6.log): part 1 green (cfgsel's, blame's tests, each red without its fix; clippy). Part 2 waits for the slot: "== spline",
+  "== without tick (red wanted)", then assembly-ui, model-core, model; part 3 part-studio-ui, ops.
+- **psui-cfgsel = e7d039c015, psui-blame = 7d3ab37909** (rebased on it, parked). NEW: the tick of Change configuration clears the selection with nothing
+  changed too, Cancel keeps it (live2: confirmed, hm1227-asm-chgcfg-keep, cfg29 t2). m6's waiting source has it. No take is missing any more.
+- **psui-spline = de02ebc37c** (parked): the case "front's top" is out of its test, it is a fillet fault of its own: ticket
+  **FILLET-RUNS-ON-AT-A-CORNER (core)**: OCCT carries a fillet on to an edge up to 5.7 degrees off, live doesn't at 2.94 (local repro:
+  /root/psui-scratch/ss/a.jsonl with `/root/green/noshape batch`, a second). live2: case 1 confirmed (two takes), case 3 first take, both as we do.
+- **psui-s1** (s1.log) runs by itself after m6 if "== spline" is green: red without the first edge, clippy, full suites in 4 parts.
+- **MENU-ROW-ASM-FOLDER** is in psui-nx3b, **MENU-ROW-MATE-MARK** in psui-next4 (n4 waits on ymini2 behind qa and skasm): tick after landing.
+- TAKE-BREAK-LINE-INDEX: hover is on main (7e1dae64dc); replay hm1225-drw-breakdrag. PS-CONNECTOR-CURVED-SIDE-TURNS: waits for live2.
+- skasm asks (relay 20:3x): if live places drw431-dim-frame-edge's dimension only at Escape, that is ours to fix; live2 takes it again.
+- spark: ab5's build in the queue, rn4 after it. All after psui-key lands after the 05:00 release is cut.
 
 ## Before (12-27 20:08)
 - **psui-key = 95e8a6ede9** (reworked, parked): its test showed a second bug: from the view straight onto a part's or default
