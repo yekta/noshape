@@ -6124,19 +6124,46 @@ fn a_half_ring_is_the_half_at_lives_place() {
     }
 }
 
+/// A packed query of the region of `sketch` beside one whole curve (`edge`, 12 characters), on its `side`.
+fn packed_beside(sketch: &str, edge: &str, side: &str) -> Value {
+    let packed = format!("%B5$QueryM5S12$disambiguationDataA1M2S12$disambiguationTypeS8$TOPOLOGYS8$entitiesA1A2C0M5Sb$derivedFromC0M5Sa$entityTypeBa$EntityTypeS4$EDGESb$historyTypeS8$CREATIONSb$operationIdB2$IdA1S11.6${sketch}wireOpS9$queryTypeSd$SKETCH_ENTITYSe$sketchEntityIdSc${edge}R5R6R7R8R9CcA1S-d.7$imprintRcS7$IMPRINTD{side}R5C7S4$FACER7R8R9R12RcR13");
+    json!({ "btType": "BTMIndividualQuery-138", "deterministicIds": ["KHOB"], "queryString": format!("query=qCompressed(1.0,\"{packed}\",id);") })
+}
+
 /// Live asm-infento-subs 1dc32b's Extrude 3: a packed region query naming one circle, its number the region's side of it:
 /// 1 the disc inside (with a hole in it), -1 the ring round it.
 #[test]
 fn a_packed_region_named_by_a_circle_and_its_side() {
     let sketch = "FsdfEUd4SQ3i1wH_0";
-    let made = |side: &str| {
-        let packed = format!("%B5$QueryM5S12$disambiguationDataA1M2S12$disambiguationTypeS8$TOPOLOGYS8$entitiesA1A2C0M5Sb$derivedFromC0M5Sa$entityTypeBa$EntityTypeS4$EDGESb$historyTypeS8$CREATIONSb$operationIdB2$IdA1S11.6${sketch}wireOpS9$queryTypeSd$SKETCH_ENTITYSe$sketchEntityIdSc$Z9hlJmrpWrFIR5R6R7R8R9CcA1S-d.7$imprintRcS7$IMPRINTD{side}R5C7S4$FACER7R8R9R12RcR13");
-        json!({ "btType": "BTMIndividualQuery-138", "deterministicIds": ["KHOB"], "queryString": format!("query=qCompressed(1.0,\"{packed}\",id);") })
-    };
     let entities = json!([circle("Z9hlJmrpWrFI", 0.025, (0.0, 0.0)), circle("KsdrS9IrBbQi", 0.035, (0.0, 0.0)), circle("8JhyrxqBMmd7", 0.0035, (0.0175, 0.0))]);
     let area = |r: f64| std::f64::consts::PI * r * r;
     for (name, side, area) in [("packed-circle-inside", "1", area(0.025) - area(0.0035)), ("packed-circle-outside", "-1", area(0.035) - area(0.025))] {
-        let (features, live) = one_extrude(sketch, entities.clone(), made(side), json!({ "name": "Part 1", "bodyType": "SOLID", "faces": 4, "edges": 4, "vertices": 0, "volume": area * 0.01 }));
+        let (features, live) = one_extrude(sketch, entities.clone(), packed_beside(sketch, "Z9hlJmrpWrFI", side), json!({ "name": "Part 1", "bodyType": "SOLID", "faces": 4, "edges": 4, "vertices": 0, "volume": area * 0.01 }));
+        let r = run_model(name, &features, &live, "");
+        assert_eq!((r.matching, r.compared), (2, 2), "{name}: first difference: {:?}; untranslated: {:?}", r.first, r.untranslated);
+    }
+}
+
+/// Live asm-infento-subs 1dc32b's Extrude 10: a packed region query naming one spline of a mirrored pair, its number the
+/// region's side of it as the spline runs (1 left, -1 right); the middle region was taken for one of the two outer ones.
+#[test]
+fn a_packed_region_named_by_a_spline_and_its_side() {
+    let sketch = "Fbctk8LRby8kHCH_2";
+    let spline = |id: &str, x: f64| json!({ "btType": "BTMSketchCurveSegment-155", "entityId": id, "isConstruction": false, "startParam": 0.0, "endParam": 1.0,
+        "geometry": { "btType": "BTCurveGeometryInterpolatedSpline-116", "isPeriodic": false, "interpolationPoints": [2.0 * x, 0.03, x, 0.02, 2.0 * x, 0.01] } });
+    let entities = json!([
+        segment("bottomAAAAAA", (-0.02, 0.01), (0.02, 0.01)),
+        segment("rightAAAAAAA", (0.02, 0.01), (0.02, 0.03)),
+        segment("topAAAAAAAAA", (0.02, 0.03), (-0.02, 0.03)),
+        segment("leftAAAAAAAA", (-0.02, 0.03), (-0.02, 0.01)),
+        spline("aOLJ4nlHTOsw", -0.01),
+        spline("JSAXG552y3FS", 0.01),
+    ]);
+    for (name, edge, side, x) in [("packed-spline-left", "aOLJ4nlHTOsw", "-1", -1.0), ("packed-spline-right", "JSAXG552y3FS", "1", 1.0)] {
+        let (mut features, mut live) = one_extrude(sketch, entities.clone(), packed_beside(sketch, edge, side), json!({ "name": "Part 1", "bodyType": "SOLID", "faces": 4, "edges": 6, "vertices": 4 }));
+        features["sketches"] = json!({ "sketches": [{ "featureId": sketch, "sketchMatrix": [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1] }] });
+        let part = &mut live.last_mut().unwrap()["parts"][0];
+        part["bbox"] = json!({ "min": [f64::min(0.01 * x, 0.02 * x), 0.01, 0.0], "max": [f64::max(0.01 * x, 0.02 * x), 0.03, 0.01] });
         let r = run_model(name, &features, &live, "");
         assert_eq!((r.matching, r.compared), (2, 2), "{name}: first difference: {:?}; untranslated: {:?}", r.first, r.untranslated);
     }

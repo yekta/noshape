@@ -3645,6 +3645,8 @@ impl<'a> Translator<'a> {
         let side = match (edge, &q.vertex) {
             (C::Line(a, b), None) if live_dir().is_some_and(|d| d.dot(b - a) < 0.0) => -q.side,
             (C::Line(..), _) | (_, Some(_)) => q.side,
+            // (A whole spline's samples run as live's curve does.)
+            (C::Poly(p), None) if p.first() != p.last() => q.side,
             _ if q.whole_line_only => return None,
             _ => q.side,
         };
