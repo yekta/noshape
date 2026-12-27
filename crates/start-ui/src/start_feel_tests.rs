@@ -551,15 +551,15 @@ fn the_menus_stay_in_the_smallest_window(cx: &mut TestAppContext) {
         return;
     }
     let (w, view) = page(cx, "narrow");
-    VisualTestContext::from_window(w, cx).simulate_resize(size(px(900.), px(560.)));
+    let least = noshape_ui::length::least_window();
+    VisualTestContext::from_window(w, cx).simulate_resize(least);
     draw(cx, w);
     let menus = bounds(cx, w, "start-menus");
-    assert!(menus.right() <= px(900.), "{menus:?}");
+    assert!(menus.right() <= least.width, "{menus:?}");
     cx.update_window(w, |_, window, cx| view.update(cx, |v, cx| v.toggle_shortcut_sheet(window, cx))).unwrap();
-    VisualTestContext::from_window(w, cx).simulate_resize(size(px(760.), px(560.)));
     draw(cx, w);
     let legend = bounds(cx, w, "shortcut-legend");
-    assert!(legend.left() >= px(19.) && legend.right() <= px(741.), "{legend:?}");
+    assert!(legend.left() >= px(19.) && legend.right() <= least.width - px(19.), "{legend:?}");
 }
 
 /// docs/DESIGN.md "Rounding is a scale" on an open menu: the row under the pointer is as far from the box at the side as at the corner,

@@ -834,6 +834,8 @@ impl RenderOnce for Input {
             .items_center()
             .gap(gap_x)
             .refine_style(&self.style)
+            // NOSHAPE PATCH (agent design): one line is always a row; as a column its text would be 0 px wide.
+            .when(!presentation.is_multi_line(), |this| this.flex_row())
             .when(
                 focused && self.appearance && self.bordered && self.focus_bordered,
                 // NOSHAPE PATCH (agent design): a field one types in shows its focus on its own line, however it came.

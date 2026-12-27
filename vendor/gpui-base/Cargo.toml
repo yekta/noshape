@@ -38,6 +38,8 @@ resolver = "2"
 [features]
 decimal = ["dep:rust_decimal"]
 gpui-fast = ["dep:gpui-fast"]
+# NOSHAPE PATCH (agent design): a field drawn with no room for its text panics (UI tests).
+text-room = []
 inspector = [
     "gpui_macros/inspector",
     "gpui/inspector",

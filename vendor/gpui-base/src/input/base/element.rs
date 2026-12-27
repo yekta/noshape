@@ -2646,6 +2646,14 @@ impl<M: InputModeKind> Element for TextElement<M> {
         let is_empty = text.len() == 0;
         // NOSHAPE PATCH: placeholders are UI text, in the UI language.
         let placeholder = gpui::translate_ui_text(&self.placeholder).map(SharedString::new_static).unwrap_or_else(|| self.placeholder.clone());
+        // NOSHAPE PATCH (agent design): UI tests fail on a field that shows none of its text (one kept in a box of no
+        // size, only to take the keys, is hidden on purpose).
+        #[cfg(feature = "text-room")]
+        assert!(
+            multi_line || bounds.size.width >= px(4.) || window.content_mask().bounds.size == Size::default(),
+            "a text field has no room for its text: placeholder {placeholder:?}, text {:?}, in {bounds:?}",
+            text.to_string()
+        );
 
         let text_style = window.text_style();
         let disabled = state.disabled;
