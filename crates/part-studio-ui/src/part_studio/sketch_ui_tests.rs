@@ -19364,6 +19364,39 @@ fn a_configured_variable_column_reads_its_name(cx: &mut TestAppContext) {
     assert_eq!(columns, serde_json::json!(["#width › Value"]));
 }
 
+/// A configured variable's row reads the active configuration's value: after its cell is edited (live
+/// cfg29-sml-variable-per-row s43: "#width = 20 mm") and after another configuration is picked.
+#[gpui::test]
+fn a_configured_variables_row_reads_the_active_configurations_value(cx: &mut TestAppContext) {
+    let (window, view) = studio_with_variables(cx, "var-config-row", &[("width", "30 mm")]);
+    let input = view.update(cx, |v, cx| {
+        let id = v.studio(cx).and_then(|s| s.features.iter().find(|f| f.type_id == "assignVariable")).map(|f| f.id).expect("the variable");
+        let mut input = String::new();
+        v.edit_config("Configure", cx, |ps| {
+            input = noshape_ops::config::add_input(ps, "List");
+            let b = noshape_ops::config::add_option(ps, &input, "B".into()).expect("row B");
+            noshape_ops::config::configure_parameter(ps, id, "lengthValue", &input);
+            noshape_ops::config::set_configured_text(ps, 0, &b, "40 mm".into());
+        });
+        input
+    });
+    let row = |cx: &mut TestAppContext| {
+        draw(cx, window);
+        wait_until(cx, window, |cx| view.read(cx).pending.is_none());
+        cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)["features"]["rows"][0]["name"].clone()).unwrap()
+    };
+    assert_eq!(row(cx), "#width = 30 mm");
+    view.update(cx, |v, cx| {
+        v.edit_config("Edit configured value", cx, |ps| {
+            let first = ps.configuration.defaults().0[&input].clone();
+            noshape_ops::config::set_configured_text(ps, 0, &first, "20 mm".into());
+        });
+    });
+    assert_eq!(row(cx), "#width = 20 mm", "after the cell's edit");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.set_config_value(&input, "B".into(), w, cx))).unwrap();
+    assert_eq!(row(cx), "#width = 40 mm", "after B is picked");
+}
+
 #[gpui::test]
 fn a_right_click_on_a_selected_value_keeps_its_selection(cx: &mut TestAppContext) {
     let (window, view) = studio_with_variables(cx, "var-rclick-selected", &[("width", "30 mm")]);

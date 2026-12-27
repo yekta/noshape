@@ -1244,8 +1244,14 @@ impl PartStudioView {
         }
         // The feature being edited reads its dialog's values once a field is committed (live: "#w = 15 mm" after Enter,
         // before ✓; ui-parity variable-new-edit-reedit).
-        let edited = self.edit.as_ref().filter(|e| !f.custom_name && e.dialog.read(cx).feature.id == f.id).map(|e| e.dialog.read(cx).row_feature());
-        let f = edited.as_ref().unwrap_or(f);
+        // Any other one reads the active configuration's values ("#w = 80 mm" under L; live cfg29-sml-variable-per-row s43).
+        let own = self.edit.as_ref().filter(|e| e.dialog.read(cx).feature.id == f.id);
+        let shown = match own {
+            Some(e) => (!f.custom_name).then(|| e.dialog.read(cx).row_feature()),
+            None if matches!(f.type_id.as_str(), "assignVariable" | "hole" | "routingCurve" | "queryVariable") => self.configured_feature(f, cx),
+            None => None,
+        };
+        let f = shown.as_ref().unwrap_or(f);
         // Below the feature being edited nothing has regenerated: a Variable reads its value as typed (live2
         // ev1214-session-variables s166: with #w open, "#t = 0.25 in", "#h = #w/2 + 3 mm").
         if f.type_id == "assignVariable" && self.below_edited(f.id, cx) {
@@ -7558,8 +7564,11 @@ impl PartStudioView {
         if let Some(e) = self.edit.as_ref().filter(|e| e.dialog.read(cx).feature.id == f.id) {
             return Some(e.dialog.read(cx).row_feature());
         }
-        // The name shows the active configuration's values (a configured
-        // Variable reads "#w = 80 mm" under L; qa4 round 4 S4-a).
+        self.configured_feature(f, cx)
+    }
+
+    /// The feature with the active configuration's values, where one of its parameters is configured.
+    fn configured_feature(&self, f: &Feature, cx: &App) -> Option<Feature> {
         self.studio(cx).filter(|s| s.configuration.configured.iter().any(|c| c.feature == f.id)).map(|s| s.configuration.for_editing(f, &self.current_config(s)))
     }
 
