@@ -1762,10 +1762,9 @@ thread_local! {
     static TOOLS_LEFT: std::cell::Cell<u64> = const { std::cell::Cell::new(u64::MAX) };
 }
 
-/// The steps of work a ball's round that rolled round and off the part may take (a rail's edge at 1 mm: 1.5 to 11.6k, not
-/// the same from run to run, once past 15k; at 2 mm it comes to an error after 5.8 million, 50 s of
-/// c2-config-parts-linear-rail).
-const ROLLED_OFF_WORK: u64 = 40_000;
+/// The steps of work a ball's round that rolled round and off the part may take (a rail's edge at 1 mm: 24k over all
+/// threads; at 2 mm it comes to an error after 5.8 million of one thread's, 50 s of c2-config-parts-linear-rail).
+const ROLLED_OFF_WORK: u64 = 75_000;
 
 /// The steps of work left as they were, but for those used since.
 struct ToolsBound {
@@ -3303,25 +3302,67 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
     Ok(())
 }
 
-/// The sharp edges a round of closed concave edges (`chain`) may run past: those of the faces it rests on, within its
-/// reach. Each with the face past it and points along it.
+/// Points along an edge, evenly by parameter.
+fn points_along(e: &Shape) -> FResult<Vec<DVec3>> {
+    const N: usize = 64;
+    let i = e.edge_info()?;
+    Ok((0..=N).map(|j| e.point_at(i.first_param + (i.last_param - i.first_param) * j as f64 / N as f64)).collect::<Result<Vec<_>, _>>()?)
+}
+
+/// How far `q` is from the line through `points`.
+fn off_line(points: &[DVec3], q: DVec3) -> f64 {
+    let off = |w: &[DVec3]| {
+        let d = w[1] - w[0];
+        (w[0] + d * ((q - w[0]).dot(d) / d.length_squared().max(1e-300)).clamp(0.0, 1.0) - q).length()
+    };
+    points.windows(2).map(off).fold(f64::MAX, f64::min)
+}
+
+/// The sharp edges a round of closed concave edges (`chain`) may run past: those of the faces it rests on that reach
+/// under its ball. Each with the face past it and points along it.
 fn sharp_edges_in_reach(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shape], r: f64, scale: f64) -> FResult<Vec<(usize, Vec<DVec3>)>> {
     let all = shape.edges();
     let supports: Vec<u32> = chain.iter().flat_map(|c| ef[c.index].iter().copied()).collect();
-    let foot = Shape::compound(&chain.iter().map(|c| c.shape.clone()).collect::<Vec<_>>());
+    let lines = chain.iter().map(|c| points_along(&c.shape)).collect::<FResult<Vec<_>>>()?;
+    let boxes = chain.iter().map(|c| c.shape.bounding_box(false)).collect::<Result<Vec<_>, _>>()?;
+    let in_reach = |e: &Shape| e.bounding_box(false).map_or(true, |b| boxes.iter().any(|c| (b.min - c.max).max(c.min - b.max).max(DVec3::ZERO).length() < 2.0 * r));
+    // Whether the ball resting on the face `on` at `q` cuts into the face across the picked edge (or misses it past its end).
+    let covered = |on: u32, q: DVec3| -> FResult<bool> {
+        let beside: Vec<(f64, u32)> = chain.iter().zip(&lines).filter_map(|(c, l)| ef[c.index].iter().find(|&&f| f != on).filter(|_| ef[c.index].contains(&on)).map(|&f| (off_line(l, q), f))).collect();
+        let nearest = beside.iter().fold(f64::MAX, |m, b| m.min(b.0));
+        if nearest >= 4.0 * r {
+            return Ok(false);
+        }
+        let center = q + faces[on as usize].normal_at_point(q)?.normalize() * r;
+        let mut across: Vec<u32> = beside.iter().filter(|b| b.0 < nearest + r).map(|b| b.1).collect();
+        across.sort_unstable();
+        across.dedup();
+        for f in across {
+            let out = center - faces[f as usize].project_point(center)?.point;
+            if out.length() < 1.05 * r || out.normalize().dot(faces[f as usize].normal_at_point(center)?.normalize()) < 0.99 {
+                return Ok(true);
+            }
+        }
+        Ok(false)
+    };
     let mut far = Vec::new();
     for (e, fs) in ef.iter().enumerate() {
         let [a, b] = fs[..] else { continue };
-        if chain.iter().any(|c| c.index == e) || supports.contains(&a) == supports.contains(&b) {
+        if chain.iter().any(|c| c.index == e) || supports.contains(&a) == supports.contains(&b) || !in_reach(&all[e]) {
             continue;
         }
-        if k::distance(&all[e], &foot)?.distance >= 2.0 * r || super::cusp_blend::convexity(shape, faces, fs, &all[e], scale * 1e-5) != Some(true) {
+        let (on, past) = if supports.contains(&a) { (a, b) } else { (b, a) };
+        let points = points_along(&all[e])?;
+        if !points.iter().any(|q| lines.iter().any(|l| off_line(l, *q) < 2.0 * r)) || super::cusp_blend::convexity(shape, faces, fs, &all[e], scale * 1e-5) != Some(true) {
             continue;
         }
-        let info = all[e].edge_info()?;
-        const N: usize = 64;
-        let points = (0..=N).map(|i| all[e].point_at(info.first_param + (info.last_param - info.first_param) * i as f64 / N as f64)).collect::<Result<Vec<_>, _>>()?;
-        far.push((if supports.contains(&a) { b } else { a } as usize, points));
+        let mut under = false;
+        for q in &points {
+            under = under || covered(on, *q)?;
+        }
+        if under {
+            far.push((past as usize, points));
+        }
     }
     Ok(far)
 }
@@ -3357,10 +3398,12 @@ pub fn foot_overflow_blend(ev: &mut EvalCtx, bi: usize, edges: &[usize], r: f64)
     }
     let (tools, ..) = with_concave_balls(|| with_sides_on_faces(|| ball_tools(shape, &chain, &ef, &faces, ([r; 2], Section::Circular, false, false), scale, None)))?;
     let near = 1e-3 * r;
+    let boxes = tools.iter().map(|t| t.bounding_box(false)).collect::<Result<Vec<_>, _>>()?;
+    let boxed = |b: &k::BoundingBox, q: DVec3| q.cmpge(b.min - near).all() && q.cmple(b.max + near).all();
     let mut walls = Vec::new();
     let mut over: Vec<(usize, DVec3)> = Vec::new();
     for (f, points) in &far {
-        let inside: Vec<DVec3> = points.iter().copied().filter(|q| tools.iter().any(|t| holds_point(t, *q, near))).collect();
+        let inside: Vec<DVec3> = points.iter().copied().filter(|q| tools.iter().zip(&boxes).any(|(t, b)| boxed(b, *q) && holds_point(t, *q, near))).collect();
         if inside.is_empty() {
             continue;
         }
