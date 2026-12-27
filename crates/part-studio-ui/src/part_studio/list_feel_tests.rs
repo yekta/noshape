@@ -2989,7 +2989,8 @@ fn an_open_row_menu_keeps_what_its_row_lights(cx: &mut TestAppContext) {
         cx.update(|cx| {
             let v = l.view.read(cx);
             let hover = v.highlighted_hover(cx);
-            let on = |r: &Option<Reference>| r.as_ref().is_some_and(|r| hover.contains(r) && v.ui.menu_ref.as_ref() == Some(r));
+            // A part's row alone stays lit, its outline goes.
+            let on = |r: &Option<Reference>| r.as_ref().is_some_and(|r| hover.contains(r) != matches!(r, Reference::Body(_)) && v.ui.menu_ref.as_ref() == Some(r));
             let sketch_on = |id| v.row_hover_filled(id, cx) || curves(v, cx, id).1 > 0;
             let mut got: Vec<&str> = rows.iter().filter(|(_, r)| on(r)).map(|(n, _)| *n).collect();
             got.extend([("feature:Sketch 2", shown), ("feature:Sketch 1", sketch)].iter().filter(|(_, id)| sketch_on(*id)).map(|(n, _)| *n));
