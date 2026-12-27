@@ -1540,6 +1540,9 @@ fn a_hole_rims_round_vanishes_in_a_thicker_wall() {
     let v = vol(&r) * 1e9;
     assert!((v - (27198.756 - 1.041)).abs() < 0.05, "{v} mm³");
     assert_eq!(r.count(ShapeType::Face), 22);
+    // The rim's circle is one arc there, not two with nothing else at their joint (SHELL-TWO-VALENT-VERTEX).
+    let joint = DVec3::new(0.009, 0.0199, 0.02);
+    assert!(!r.vertices().iter().any(|v| v.vertex_point().unwrap().distance(joint) < 2e-5), "the rim's arc is in two pieces");
 }
 
 /// The shell corpus's ae90ae72 (live2's fuzz Shells, face 4 removed, 0.1 mm inward): live 2501.403 mm³ (evVolume) in 54

@@ -17848,7 +17848,17 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
   if (!pre.IsNull() && !b.history.IsNull())
     pre->Merge(b.history);
   const TopoDS_Shape r = without_inverted_slivers(b.result, thickness);
-  return make_result({solid.shape}, from_unjoined ? r : pinches_back(r, pinches), pre.IsNull() ? b.history.get() : pre.get());
+  TopoDS_Shape walls = from_unjoined ? r : pinches_back(r, pinches);
+  HHist        history = pre.IsNull() ? b.history : pre, joints;
+  if (const TopoDS_Shape one = new_pieces_joined(walls, solid.shape, joints); !one.IsSame(walls) && valid_solid(one))
+  {
+    walls = one;
+    if (history.IsNull())
+      history = joints;
+    else if (!joints.IsNull())
+      history->Merge(joints);
+  }
+  return make_result({solid.shape}, walls, history.get());
 }
 
 } // namespace

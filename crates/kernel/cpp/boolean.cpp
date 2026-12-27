@@ -14126,6 +14126,54 @@ OpOut op_join_edges(const OcShape& s)
   return make_result({s.shape}, res, hist.get());
 }
 
+// `s` with the pieces of one curve joined where nothing else meets them (op_join_edges'), those `before` has split there
+// already left as they are (a Shell's: Parasolid's edge is one).
+TopoDS_Shape new_pieces_joined(const TopoDS_Shape& s, const TopoDS_Shape& before, HHist& hist)
+{
+  if (legacy_topology())
+    return s;
+  std::vector<gp_Pnt> split;
+  ShapeAncMap         ve;
+  TopExp::MapShapesAndUniqueAncestors(before, TopAbs_VERTEX, TopAbs_EDGE, ve);
+  for (int i = 1; i <= ve.Extent(); ++i)
+    if (ve(i).Extent() == 2)
+      split.push_back(BRep_Tool::Pnt(TopoDS::Vertex(ve.FindKey(i))));
+  // (Nor two ellipses or hyperbolas a hair apart: one of them for both moves the walls.)
+  const auto apart = [](const TopoDS_Edge& a, const TopoDS_Edge& b) {
+    const BRepAdaptor_Curve ca(a), cb(b);
+    if (ca.GetType() != cb.GetType() || (ca.GetType() != GeomAbs_Ellipse && ca.GetType() != GeomAbs_Hyperbola))
+      return false;
+    const auto off = [](const auto& x, const auto& y) {
+      const double hair = 1e-6 * x.MajorRadius();
+      return x.Location().Distance(y.Location()) > hair || std::abs(x.MajorRadius() - y.MajorRadius()) > hair || std::abs(x.MinorRadius() - y.MinorRadius()) > hair ||
+             !x.Axis().Direction().IsParallel(y.Axis().Direction(), 1e-6) || !x.XAxis().Direction().IsParallel(y.XAxis().Direction(), 1e-6);
+    };
+    return ca.GetType() == GeomAbs_Ellipse ? off(ca.Ellipse(), cb.Ellipse()) : off(ca.Hyperbola(), cb.Hyperbola());
+  };
+  ShapeAncMap now;
+  ShapeIMap   keep;
+  TopExp::MapShapesAndUniqueAncestors(s, TopAbs_VERTEX, TopAbs_EDGE, now);
+  for (int i = 1; i <= now.Extent(); ++i)
+  {
+    if (now(i).Extent() != 2)
+      continue;
+    const TopoDS_Vertex v = TopoDS::Vertex(now.FindKey(i));
+    const TopoDS_Edge   a = TopoDS::Edge(now(i).First()), b = TopoDS::Edge(now(i).Last());
+    if (BRep_Tool::Degenerated(a) || BRep_Tool::Degenerated(b) || apart(a, b) ||
+        std::any_of(split.begin(), split.end(), [&, p = BRep_Tool::Pnt(v)](const gp_Pnt& q) { return p.Distance(q) <= 1e-6 + BRep_Tool::Tolerance(v); }))
+      keep.Add(v);
+  }
+  struct Scope
+  {
+    const ShapeIMap* was = t_unify_keep;
+    explicit Scope(const ShapeIMap* k) { t_join_ellipses = true, t_unify_keep = k; }
+    ~Scope() { t_join_ellipses = false, t_unify_keep = was; }
+    Scope(const Scope&)            = delete;
+    Scope& operator=(const Scope&) = delete;
+  } scope(&keep);
+  return join_loop_pieces(s, hist);
+}
+
 OpOut op_unify_edges(const OcShape& s)
 {
   require_non_null(s.shape, "shape");
