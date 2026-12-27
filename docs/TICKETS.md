@@ -78,7 +78,7 @@ copy; the small `.fs` cases are synthetic and may be typed into live). "main" = 
   `tool_bodies` as indices and reads their ids after `replace_body` has put the piece in at `bi + 1`: any tool made after the target is off by one. Take the ids
   before the loop, and look for other operations that hold indices over `replace_body`. Tests: tool before and after the target, two targets, two tools.
   Cases (synthetic, all of this list; may go anywhere): /root/keep/lead/integra-1227, `python3 run.py <case>`: split_flat_keeptools_*, closed_tube_split.
-- [ ] P1 **FS-SKETCH-ENTITY-WIREOP (skasm)** `sketchEntityQuery(id + "k" + "wireOp", EntityType.EDGE, "line0")` finds nothing (0 for 1), with or without a dot
+- [x] P1 **FS-SKETCH-ENTITY-WIREOP (skasm)** (landed 12-27 07:25, cd5cb2bf23) `sketchEntityQuery(id + "k" + "wireOp", EntityType.EDGE, "line0")` finds nothing (0 for 1), with or without a dot
   in the name; so fCone always fails ("Cannot resolve entities", its evLine). Likely (not tried): `historical` in custom/host/query.rs looks the sketch up under
   the id with "wireOp" as its last part, `sketch_names` has it without. Cases sketch_id_*, cone_two_radii (513.1 mm³), cone_pointed (261.8).
 - [ ] P2 **FS-SET-APPEARANCE (skasm; live2 captures first)** setProperty with PropertyType.APPEARANCE does nothing and says nothing (set_property only keeps
