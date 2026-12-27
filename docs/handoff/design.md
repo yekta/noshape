@@ -17,6 +17,11 @@ Tip `f4ead53ddf` (local; spark, ymini, ymini2 synced). Syntax, guard, dups green
 - Retake also: doc-units-density/03, drw-dprops-centermark-mark-size/07 (and tabs 1 to 7 of Drawing properties), drw-inspection-edit/07,
   drw-gtol-type-list/03, r-bom-props/06, drw-detail-edit/06, a drawing's "In progress" badges, Releases menu's states.
 - nv2 judged: s1, s2, s3 (s2's others fine). Left: s4..s7, then nv3. Seen in passing: Adjust linestyle's swatch ends 6 px before the fields' edge.
+- FIRST after the compaction: look reports `every_box_of_the_part_studio_stands_on_the_scale` (part-studio-ui) red on ymini2 at `5bdad19d84`, and the
+  same at `175c74463c`: "fields not 4 px under their names": circularPattern 2.0 at 264,245; hole 2.0 at 264,245; sheetMetalStart 3.0 at 284,180.
+  Mine to fix (the screen, not the rule); not looked at yet.
+- look's `agent/look-last` (`6ec670b228`) sits on `5bdad19d84`: the last 30 typed-in looks are tokens; it lands after mine. Its picture branch is
+  `62110501`; look sends the sha it lands as.
 - n13/scan.py over a whole folder takes over 2 minutes: name the scenes.
 
 ## 12-27 18:05 (older)
