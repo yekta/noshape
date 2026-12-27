@@ -2196,6 +2196,41 @@ fn dumped_body_faces_probe() {
     }
 }
 
+/// A step (an L, 40 x 30 x 20 mm, its tread at 10 and its riser at y 15) opened at faces side by side, 2 mm in: the edge
+/// between the tread and an opened side ends at the riser, whose wall's corner lies past that end. Exact volumes.
+#[test]
+fn a_step_opened_at_its_tread_and_a_side_shells_directly() {
+    let outline = [[0.0, 0.0], [30.0, 0.0], [30.0, 20.0], [15.0, 20.0], [15.0, 10.0], [0.0, 10.0]].map(|[y, z]| DVec3::new(0.0, y, z));
+    let step = extrude(&make_face_from_wire(&make_polyline(&outline, true).unwrap(), true).unwrap(), DVec3::new(40.0, 0.0, 0.0)).unwrap().shape;
+    let face = |name: &str| {
+        let f = faces_where(&step, |c| match name {
+            "tread" => (c.z - 10.0).abs() < 1e-6 && (c.y - 7.5).abs() < 1e-6,
+            "riser" => (c.y - 15.0).abs() < 1e-6 && (c.z - 15.0).abs() < 1e-6,
+            "top" => (c.z - 20.0).abs() < 1e-6,
+            "front" => c.y.abs() < 1e-6,
+            "side" => c.x.abs() < 1e-6,
+            _ => (c.x - 40.0).abs() < 1e-6,
+        });
+        assert_eq!(f.len(), 1, "{name}");
+        f[0].clone()
+    };
+    for (open, want) in [
+        (&["tread", "front"][..], 6768.0),
+        (&["tread", "side"], 6752.0),
+        (&["tread", "side", "front"], 6144.0),
+        (&["tread", "side", "other side"], 6160.0),
+        (&["riser", "side"], 7132.0),
+        (&["top", "side"], 7056.0),
+        (&["side", "riser", "top"], 6144.0),
+    ] {
+        let removed: Vec<Shape> = open.iter().map(|n| face(n)).collect();
+        let r = shell_solid(&step, &removed, 2.0, ShellSide::Inside, ShellMethod::Auto).unwrap().shape;
+        assert_eq!(last_shell_path(), "quadrics", "{open:?}");
+        assert!(r.is_valid(), "{open:?}");
+        assert!((vol(&r) - want).abs() < 1e-6, "{open:?}: {} for {want}", vol(&r));
+    }
+}
+
 /// SHELL-SLOW's Shell 4 (qa's 5267: a block with a B-spline ramp round a Ø12 hole, the ramp's foot on a 0.1 mm skirt),
 /// 1 mm in without its sloped face: live builds it, 13661.1 mm³ [13635.2, 13687.1], in 627 ms. Ours by quadrics: a
 /// corner of four faces split in two (the ramp tangent to a fillet tangent to the top, ending on the hole), the skirt
