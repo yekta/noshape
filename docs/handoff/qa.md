@@ -42,6 +42,9 @@ differences from v0.4.118 are all judged. First of all item 2 above on the candi
 4. The changes since the tag: look's sketch inks and finer curves (up to a pixel off in Classic, points not; time letting go of a dragged
    corner on a Mac), skasm's sheet metal relief, flange and free lines; core's c2-surfaces-lofts-projected pick at
    (14.2936, 2.1725, 12.5) and FILLET-FAILS-SLOWER-VALVE.
+   skasm's SPLIT-PIECE-NAME-COLOUR (bde015f377, on main): live's /root/onshape-research/live/fs/split-names-1227/t1.json with the candidate: the first and a later piece renamed
+   and coloured in the parts list, before and after the cut, save and reopen, cut off and on, undo; the piece's name in the assembly's list and BOM; and a document
+   whose pieces v0.4.118 renamed opens with the same names and colours. Then tick or reopen its ticket.
 5. 03:45 check and 04:50 verdict run by their timers and use v0.4.118's CLI, which is on vibe2. A pin is set
    only by cand1225.sh. Worse twice where live and v0.4.119 agree: tell the lead at once. Not played = "not measured".
 **After the release:** list of hover and menu states only pictures show; clean up vibe2 cw119/{edgecut,long1,long2,long3,xt13},
