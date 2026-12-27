@@ -114,6 +114,15 @@ in the state) instead: those keys aren't compared on those steps, on either side
 
     "live_defects": [{"steps": [[19, 25]], "keys": ["sketch.dimensions"], "why": "Onshape stores 32.768453 under a 25.05823 mm box …"}]
 
+### free_turns (psui, 12-27)
+
+A part dragged past a Cylindrical mate's distance limit ends at the limit, turned by an angle that differs between
+live's own takes of the same drag (live2 12-27: -20.14 and 8.27 degrees; -119.09, -130.96 and 0). On those steps ours is
+turned to live's angle about the mate's axis (a point in mm and a unit direction) before comparing; the height, the tilt
+and the axis are compared as ever:
+
+    "free_turns": [{"steps": [[28, 36]], "instance": "Part 2 <1>", "axis": [[0, 0, 0], [0, 0, 1]], "why": "…"}]
+
 ### reader_artefacts (psui, 11-26)
 
 A step where live's reader reads committed data while live's screen already shows a preview (View properties' Scale

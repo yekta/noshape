@@ -1404,6 +1404,34 @@ def placed_alike(a, b):
                 y["transform"] = ta
 
 
+def turned_as_live(live, ours, turns):
+    """Ours' part turned about its mate's axis to live's angle, on the steps where live's own takes disagree about that
+    angle (README "free_turns"): its height, its tilt and the axis are still compared."""
+    def placed(rec, n, name):
+        for s in rec.get("steps") or []:
+            if s.get("step") == n and isinstance(s.get("state"), dict):
+                for i in (s["state"].get("assembly") or {}).get("instances") or []:
+                    t = i.get("transform")
+                    if i.get("name") == name and isinstance(t, list) and len(t) == 16:
+                        return i
+        return None
+
+    for t in turns:
+        (cx, cy, cz), (x, y, z) = t["axis"]
+        for n in (n for a, b in t["steps"] for n in range(a, b + 1)):
+            a, b = placed(live, n, t["instance"]), placed(ours, n, t["instance"])
+            if a is None or b is None:
+                continue
+            m, o = a["transform"], b["transform"]
+            rel = [[sum(m[4 * i + k] * o[4 * j + k] for k in range(3)) for j in range(3)] for i in range(3)]
+            sin = x * (rel[2][1] - rel[1][2]) + y * (rel[0][2] - rel[2][0]) + z * (rel[1][0] - rel[0][1])
+            turn = math.atan2(sin, rel[0][0] + rel[1][1] + rel[2][2] - 1)
+            c, s, k = math.cos(turn), math.sin(turn), 1 - math.cos(turn)
+            about = [[c + x * x * k, x * y * k - z * s, x * z * k + y * s], [x * y * k + z * s, c + y * y * k, y * z * k - x * s], [x * z * k - y * s, y * z * k + x * s, c + z * z * k]]
+            at = [o[3] - cx, o[7] - cy, o[11] - cz]
+            b["transform"] = [v for i in range(3) for v in [sum(about[i][q] * o[4 * q + j] for q in range(3)) for j in range(3)] + [sum(about[i][q] * at[q] for q in range(3)) + (cx, cy, cz)[i]]] + o[12:]
+
+
 PLANE_NORMALS = {"Top": (0.0, 0.0, 1.0), "Front": (0.0, 1.0, 0.0), "Right": (1.0, 0.0, 0.0)}
 
 
@@ -3411,6 +3439,7 @@ def main():
         live_rec = forget_old_query_states(json.loads(live.read_text()))
         transforms_as_read(live_rec, ours)
         import_units_as_read(live_rec, ours)
+        turned_as_live(live_rec, ours, scenario.get("free_turns") or [])
         # A live defect or a left-out cloud feature's effect (README "live_defects", "excluded"): live's states from
         # that step on aren't compared.
         defect = min((d["from_step"] for d in scenario.get("live_defects") or [] if "keys" not in d), default=None)
