@@ -15,7 +15,8 @@ Updated 2026-12-27 19:18 UTC. Read docs/DECISIONS.md first; history (all states 
   - skasm-look10 (spark, /root/tmp/skasm/look10/look10.txt): CLI, saved files (CKB with main6f548acc as v0.4.118), nine documents, PIECES, OPS, FULL, SLOW, CLIPPY. Afterwards copy ~/tmp/skasm/look10/w/new.json to pn/new.json,
     extract old.json from pn/old.tgz, python3 pn/judge.py: expected "FILES 15 bad 0". Nine: "new" must equal "old" in nine.jsonl. Its tree = piece names + midpoint + arcs.
   - skasm-arcs2 (spark, arcs2.txt): sketch tests and clippy on skasm-perp. skasm-box6 (spark): its CLIPPY and UI steps now build the same tree; SCENE and TWO were red on the older code (below).
-  - skasm-arc1 = ymini2 ticket 66652 (rmu/arc1.txt): piece names with the older arc code that does NOT compile: replace crates/sketch in its host copy (skasm-perp/src) from worktree skasm-perp before it starts, or end that ticket once look10 is green.
+  - skasm-arc1 = ymini2 ticket 66652 (rmu/arc1.txt), running since about 19:17: piece names + arcs. SKETCH failed on the old compile error; the corrected crates/sketch went into its copy at 19:19, so CLI, saved files, nine
+    documents, PIECES, FULL, CLIPPY and SLOW may still count. If CLI failed too, only look10 (spark) answers for the piece names.
   - skasm-judq (spark, after bool's picks): replays, jud/judq.txt.
 - **Fixed today after the player's run of the older midpoint code (worse 4, better 10):**
   a point tied to nothing that stood by the Origin's level before the drag takes no Vertical (hm1225-slowplane s306, t1 and t2); an ellipse's second click wakes no middle (hm1224-rare-snap s123);
