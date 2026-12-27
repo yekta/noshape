@@ -1,34 +1,42 @@
-# look: handoff (2026-12-27, 22:40 UTC)
-## 000. 22:40 UTC (wins over everything below)
-**Commits (none landed)**
-- `agent/look-last` (worktree look-sketch) tip `75fbd8b4fa`: on `13a28e06fa` come `8468cb1ee0` (other inks, midpoint marker), `2413fcd1af` (dark: no darker line between a picked face and its outline), `75fbd8b4fa` (the outline runs behind the move arrows). The last two are also on `agent/look-marks` (worktree look-faults) as `71172bc10d`, `d501dcfc00`. Theme tests and style guard pass; **render, scene and part-studio-ui are not compiled with any of the three**.
-- Uncommitted in look-sketch, `new_look_tests.rs`: `paint` calls `rebuild_scene` (before, the "dark part" frames still showed the light part, in the older line test on main too, so its dark half checked nothing); the head-on number test rings a made-up glyph (the test platform draws no text, so its labels have none). Commit both. **Remove first:** `fn zz` and its two calls (they print the pixels round two arrow tips).
-- Never commit: `crates/render/examples/zz_band.rs` (look-faults; delete after bandtime), `.y/`.
-
-**Results**
-- Spark, `13a28e06fa`: clippy exit 0, both outline tests pass. The arrow test and the number-rim test FAILED; causes above. Not explained yet: on the light part one curve pixel beside each arrow tip got lighter (circle 3.5 to 2.3, test at 1x). The ZZ lines of the next run show it. If it is a real cut, fix the app, not the test.
-- Spark, midpoint job: did not compile, stale theme crate (`OtherInk.point` unknown: file times older than the last build). Always `touch -c` the changed crates' files in a job. Its "rims on top must fail" check has not run.
-- mkmac (ymini2, app of `13a28e06fa`): build and pictures done, handle-mark/asm_scene tests 6 passed; assembly-ui tests and clippy still running.
-- kmac (mesh kernel tests), then bandtime (outline GPU time), both on ymini: not finished.
-
-**Pictures looked at (200 %, light and dark, `win/mk/<theme>/`)**
-- mk-asmsel: outline closed, corners clean. Two faults, both fixed in the commits above, not seen in a picture yet: dark hairline beside the picked face; outline across the move arrows (main's order too).
-- dim-arrows 204.png (diameter, radius, angle, short): curves run through, tips end on them, numbers keep their rim, light and dark. The short one has its arrows inside; `dim-short` is made to turn them out.
-- mk-explode has no picked part: no use for the outline.
-- **Open fault, not started:** s-section-view-two-planes, dark: a blurred light patch beside the cut part, between the two section planes. It is the ground's light pool (`ground_pool`) under the block's full footprint: `Renderer::ground_shadow` (renderer.rs, ground_shadow.rs/.wgsl) seems to ignore the section's clip; cause not proven. Light: (221,224,229) over the footprint, no patch seen, compare with the ground beside it. Main likely the same, not checked.
-
-**Running (systemd units; waiters in this thread)**
-- look-mkmac -> `mkmac.finished`; look-kmac -> `kmac.finished`; look-bandtime -> `bandtime.finished`.
-- look-mk2 (starts after mkmac, syncs look-sketch as it is then) -> `mk2.finished`, `win/mk2/`: outline tests incl. the two new ones, new-look and midpoint tests, the arrow test with RIM_LAYER 29 (must fail; restores 9), new app, pictures mk-thin (12 degree blade, 0.3 mm sheet), mk-asmsel, lit-states, dim-short, dim-over-lines, ds-extrude, an-curve, an-dev.
-- look-clip2 (spark) -> `clip2.finished`: clippy of theme, render, scene, part-studio-ui at the tip (with the ZZ lines in the tests).
-- look-arrow, look-litcheck, look-midtest are done.
-
-**Next**
-1. Read clip2, mkmac, mk2; look at mk2's pictures; one sheet per theme of hover, picked, hover on picked (lit-states). Paths to the lead once the tests are green.
-2. Tell design when the dark fix is built and checked: it holds back every dark picture with a picked part or face until then.
-3. The ground patch in a section, with a render test.
-4. Then sections 0 and below: look-marks landing (after bandtime), mesh stack (bool's gate), look-coarse, look-last after design's `87940d0b42`, `whole.sh`, clean-up (also `ar/`, `nlt-spark.rs`, `s-*.png`).
-- Lead: an Extrude's removing tool body at about 2:1 in dark is fine.
+# look: handoff (2026-12-27, 23:00 UTC)
+## 0000. 23:00 UTC (wins over everything below)
+Branches (nothing landed):
+- `agent/look-last` (worktree look-sketch) `7d45ababeb`: + `7cdb81600e` (Marks' new fields in the hairline test), `8bed9fd1c2` (a cut part's
+  ground: `bounds` in ground_shadow.rs clips each caster's box by the section planes; height stays), `7d45ababeb` (hairline test's threshold).
+  Uncommitted: new_look_tests.rs (paint, number check; **temporary `fn zz` + 2 calls: remove before the commit**).
+- `agent/look-marks` (look-faults) `98e38b29eb`: the same ground fix and test threshold. Untracked zz_band.rs, .y: never commit.
+- `agent/look-glyphs` (new worktree look-glyphs, sparse: no tests/ui-parity, off main `68ab92aeae`): nothing written yet.
+Results:
+- mkmac: scene 6 passed, assembly-ui 91 passed, clippy exit 0 (commit 13a28e06fa's tree).
+- spark `gr.finished`: ground test 4 levels with the fix, 43 without (limit then 2, now 6: the cut face casts nothing); **not rerun with 6**.
+- spark clippy (clip2) stopped at the hairline test's Marks: fixed, **clippy of look-last has to run again** (`clip2.sh`).
+- mk2 on ymini2 (synced before the threshold fix), render: 4 passed, `an_outline_covers_the_picked_faces_boundary_beside_it` FAILED at its
+  precondition (blue < 60; a picked face mixes 30 % of the part: 86): threshold now 120, **not rerun, so the hairline fix is not proven yet**.
+- part-studio-ui: `a_dimensions_arrow_ends_on_an_unbroken_curve` FAILED (also in the counter-run with RIM_LAYER 29, so that run proves nothing).
+  Cause seen in the ZZ pixels (circle top, light part, 1x): the blue curve is whole; under it, on the inside of a closed region, lies a thin
+  purple line (9fa2df, 4863eb) and the arrow's rim (layer 9) covers that. Find it (builder.rs, layers 8/9, about lines 1299, 1383), then
+  either the rim goes under it or the test measures only the curve. Fix the app if the circle gets thinner to the eye; then the counter-run.
+Running: look-mk2 (pictures, both themes: mk-thin, mk-asmsel, lit-states, dim-short, dim-over-lines, ds-extrude, an-curve, an-dev,
+s-section-view-two-planes, s-section-view-edit, mk-asmsect → `win/mk2/`, mk2.finished), then look-bandtime (ymini2, whole render crate old
+against new, bandtime.finished), then look-cof (look-coarse's kernel tests + clippy; look-mesh-gate is checked out at look-coarse
+`aa6b8935c8`; cof.finished). look-kmac (ymini, mesh): its ticket is set aside by the lead, leave it.
+Order: 1. mk2's pictures at 200 % (outline at corners and thin sheet, dark hairline gone, arrows in front, no pale patch in the cut views;
+one sheet per theme hover / picked / hover on picked). 2. purple line, `zz` out, commit, rerun the three tests + clippy. 3. tell design
+(7f55b9e2…) whether dark is good. 4. bandtime → land look-marks. 5. cof → land look-coarse. 6. glyphs.
+### UI-GLYPHS-IN-NO-FONT (lead, 22:5x; lands after 05:00; light builds through a queue; pictures at 200 %, light, dark and Classic)
+psui's `b7a04217fd` (on main) already put all these characters into Noshape Symbols and added the test over all UI texts
+(`crates/app/tests/interface_glyphs.rs`: app, app-core, ui, *-ui). Left: buttons, list arrows and row signs become our own icons; signs in
+running text or a drawing stay font (⊖ ⊲, callout ⇅ ≡, GD&T, notes, key names, "A → Z"). List: `/root/look-scratch/glyphs.txt` (`glyphs.py`).
+How: `crate::ui::glyph(name, size, colour)` tints an SVG; box = the text size now (a mark fills 0.7 of it), Classic's file in `icons/`,
+the new look's in `icons/flat/` (viewBox 24, `var(--primary)`, line 2.25, round ends). Exist: menu, more, check, ui-clear, ui-caret-*,
+ui-chevron-*, ui-arrow-up-right, axis-arrow-x/y/z, help-outline, info. To draw: return ↵, turn ↻ ⟳, turn back ↺, slide ↔ ↹, child row ↳,
+left/right arrow ← →, leader ↙, ruler tabs ⌊ ⊥ ⌋ ⫰ and solid indent marks ▼ ▲, arrow types ◄ ◁ < / •, datum areas ✕ • ◍ ▨ +.
+Places: file_tab_view 331 ☰; notifications 222-255 ✓ ✕, 312 ⋯; tab_manager 808 ↵; assembly_behaviors 4183, assembly_positions 51/70,
+assembly_ui_state 1064 (⟳ ↹ ↔; the last is a dump); assembly_bom 611 ⌄ ›; assembly_mass 433; drawing_chooser 853 ▲ (a release's mark);
+drawing_datum 28 (icon_menu takes text); drawing_gdt 466 ↙; drawing_linestyle 239 ↺; drawing_mbd 103 ✓; drawing_palette 914 ← →;
+drawing_props 559 ✕; drawing_ruler 55 and 178; drawing_styles 77 and 396; fs_notices 187 and merge_dialog 309 ↗; thickness 562 ↻;
+where_used 226 ↳; behaviors 5731 ▲ ▼; release_dialog 1744 ⓘ, 2660/2746 ▴, 2926 ←, 3337 ▲ (2847 ⟶ is a dump only); release_workflow 466 ✕.
+Tell the lead that font and test were psui's work.
 
 ## Newest (27 Dec, 20:45 UTC; wins over what is below)
 Lead's orders of 20:08 and 20:13: 1. now: the two picture faults of `/root/lead-scratch/relay/design-1930.md`; 2. the mesh stack is for the release after 05:00: kernel tests on a Mac, or on vibe2 after bool's fillet gate
