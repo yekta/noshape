@@ -1,20 +1,22 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-27 09:42 UTC. Read docs/DECISIONS.md first; history (all states until 12-26 16:44) is in docs/handoff/archive/skasm.md.
+Updated 2026-12-27 09:53 UTC. Read docs/DECISIONS.md first; history (all states until 12-26 16:44) is in docs/handoff/archive/skasm.md.
 
 ## Now
 
 - **The lead (04:17): the go-ahead holds for everything on this list, always; never end a turn waiting for it, take the next ticket.** b13 LANDED at 04:00 as 8748555067, its copies are deleted, its tickets ticked.
-- **FIRST: 5205bb63 (FS-SPLIT-SAVED-IDS-SWAPPED + PIECE-ID-KEEPS-ITS-NUMBER) is in land slot 2 since 08:59** (vibe2 is slow, load 80). Landed: tick both,
-  a note line to the lead, tell qa the sha (its watcher waits for 34cfc271aa). Failed: read ~/land/results/*-skasm-next-5205bb63.out first; the rest sits on it.
-- **SECOND: GOGGLES-SPLIT-SEAM-INSIDE is QUEUED since 09:21 as 950ac060** (agent/skasm-slit). All 176 features Ok (g2.log), lower shell 134,397.24 mm3.
-- **THIRD: the work limit, agent/skasm-worklimit 35cdf29040**: every check the lead asked for is green (numbers in CUSTOM-FEATURE-60-S-LIMIT; all 176 Ok with
-  the shipping limit, g3.log). Unit skasm-full (lim2/full.sh, full.txt) runs the crates' full tests of the whole stack on ymini, waits until 950ac060 has its
-  own check, then lands agent/skasm-worklimit by itself (land-limit.log). Red: "NOT GREEN" in full.txt, nothing queued.
-- **FOURTH, behind it, each its own land:** agent/skasm-lex 25376a4f5e (FS-LONG-LINES-SLOW), agent/skasm-colour
-  09997c3220 (FS-SET-APPEARANCE; its tests green on ymini 09:10, col.txt). Queue both by 14:00.
-  Tag skasm-stack-b = the same stack in the old order; delete it and skasm-colour-old when landed.
-  - Limit's numbers: WORK_LIMIT 600 M, a call 40, a query 3,000, an operation 20,000, 1,000 per face made or changed, TIME_LIMIT 600 s behind it.
+- **FIRST: 5205bb63 (FS-SPLIT-SAVED-IDS-SWAPPED + PIECE-ID-KEEPS-ITS-NUMBER)** is in its last check (T0) at 09:50. Landed: tick both, a note line to the lead.
+  qa's nine split documents pass on a build of this branch; it reruns them and the goggles model on main by itself. Failed: put it right first, the rest sits on it.
+- **SECOND: GOGGLES-SPLIT-SEAM-INSIDE: 950ac060 is being checked since 09:47** (with psui's cd079693, on 5205bb63). All 176 features Ok, lower shell 134,397.24 mm3.
+- **THIRD: the work limit, agent/skasm-worklimit 35cdf29040, approved by the lead as measured** (600 M steps, 10-minute clock behind). Unit skasm-full: the crates'
+  full tests on ymini (waiting behind core-r3 at 09:49; lim2/full.txt), then land.sh by itself (land-limit.log). Red: "NOT GREEN", nothing queued. By 14:00.
+- **FOURTH: lexer 25376a4f5e and colour 09997c3220 (agent/skasm-colour), two commits, one land:** unit skasm-next2 (lim2/next.sh, next.txt) lands them once the work limit
+  has its own check (land-colour.log). By 14:00, else the next release; "an incorrect colour is worse than a late one". Then tick FS-LONG-LINES-SLOW, FS-SET-APPEARANCE.
+  Both units switch branches in skasm-next: don't touch that worktree while they run. Tags to delete when landed: skasm-stack-b, skasm-colour-old.
+- **The lead's question (09:50), may be a follow-up commit:** does a goggles feature go over 5 minutes on a very busy machine (148 s here at load 20; 16 cores)? If so the
+  clock behind the limit counts the evaluating process's CPU time, not wall time. Unit skasm-gsall runs all 16 on vibe2, nice 19: gog/gsall.txt (id, steps, wall,
+  CPU, load; GSDONE). "Goggles shells" took 40 s there at load 83. Answer the lead with the longest one.
+- skasm-cy (1dc32b with bin-hd) was withdrawn from ymini for the limit's measurement: queue it again (cyq.sh) when skasm-full is through.
 - **If the seam fix isn't green: what comes out with cd934f02dd** (the split commits since v0.4.118, all mine): 2dbabd1990, 53bb7138b5, 570b114464,
   f73c1ee5ab, a16d55079e, 3270cde896 (also the sheet metal Tab), 37b912e7a3, cd934f02dd; on top cd5cb2bf23 (wireOp; same files, independent in meaning)
   and the piece ids (5205bb63's first commit, needs cd934f02dd). The smallest cut: only 570b114464's four lines in ops.rs and its test.
