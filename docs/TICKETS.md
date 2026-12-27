@@ -26,7 +26,8 @@ copy; the small `.fs` cases are synthetic and may be typed into live). "main" = 
   The operation itself has SPLIT_NO_CHANGE as an info; what live's feature shows, and for a sheet ending inside the body, is unknown.
   **Live (live2 12-27, two runs):** a sheet that misses: nothing thrown, the body whole, `getFeatureStatus(context, id + "s")` INFO SPLIT_NO_CHANGE, the
   custom feature OK, no notice (only the println line). A sheet that ends inside: opSplitPart throws SPLIT_FAILED, with `useTrimmed` too; uncaught the
-  feature is in error, the notices panel says "@opSplitPart: SPLIT_FAILED" with its stack, the body whole. The std Split feature: INFO and ERROR.
+  feature is in error, the notices panel says "@opSplitPart: SPLIT_FAILED" with its stack, no part is left; caught, the body is whole. The row's tooltip: "… did not regenerate properly: Tool entity cannot split the
+  selected part/face." The std Split feature: INFO (row looks normal) and ERROR (row red).
 - [ ] P2 **OP-APPEARANCE-NEEDS-COLOR (psui)** part_set_appearance refuses `tessellation` or `transparency` without `color`, and leaving out
   transparency or tessellation sets it back to its default: what isn't given stays as it is.
 - [ ] P3 **CLI-UNKNOWN-COMMAND-OPENS-APP (psui)** (reported) `noshape update --help` opens the app instead of naming the unknown command.
