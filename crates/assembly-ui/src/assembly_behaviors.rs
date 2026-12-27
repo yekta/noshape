@@ -453,6 +453,13 @@ pub struct AsmUi {
     /// Instances inserted since the Insert dialog opened ("Inserted: N";
     /// undone ones drop out) and the Part Studios collapsed in its tree.
     pub insert_inserted: Vec<InstanceId>,
+    /// What was picked in the Insert dialog since the last click in the view, where it was inserted: the next click
+    /// places all of it (live hm1227-asm-insert-rows-again3 and -again4).
+    pub insert_picked: Vec<(InstanceId, Placement)>,
+    /// A click in the view has placed something since the Insert dialog opened.
+    pub insert_clicked: bool,
+    /// The instances whose box centre follows the pointer: the last picked of `insert_picked`.
+    pub place_anchor: Vec<InstanceId>,
     /// What a dialog's ✕ / Esc took back, while its "… has been cancelled. Restore" bubble shows (live
     /// session-asm-1119 2b: it goes by itself after a few seconds).
     pub cancelled: Option<CancelledEdit>,
@@ -3489,6 +3496,8 @@ impl AssemblyView {
             // Its list's sort, as last picked.
             self.insert_memory();
             self.ui.insert_inserted.clear();
+            self.ui.insert_picked.clear();
+            self.ui.insert_clicked = false;
             self.ui.insert_redo = None;
             // Standard content opens on the user's last picks (another tab may have changed them).
             if self.ui.std.editing.is_none() {
@@ -3550,15 +3559,19 @@ impl AssemblyView {
         cx.notify();
     }
 
-    /// Esc in the Insert dialog with an instance on the pointer: that one goes, the dialog and the instances already
-    /// dropped stay (live feel mates insert_dialog (2): "Inserted: 0"; a second Esc closes as ✕).
+    /// Esc in the Insert dialog with instances on the pointer: what the last row picked goes, the dialog and the instances
+    /// already dropped stay (live feel mates insert_dialog (2): "Inserted: 0"; a second Esc closes as ✕). Rows picked
+    /// before it leave the pointer and stay where they were inserted (live, the Insert dialog's Escape, 12-27).
     pub(super) fn drop_pending_insert(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let Some(ids) = self.placing.take() else { return };
+        self.gather_picked(cx);
+        let Some(on_pointer) = self.placing.take() else { return };
+        let ids: Vec<_> = on_pointer.iter().copied().filter(|id| self.ui.place_anchor.contains(id)).collect();
         self.placing_point = None;
         self.ui.place_snap = None;
         self.message = None;
-        self.selected.retain(|s| !ids.contains(s));
+        self.selected.retain(|s| !on_pointer.contains(s));
         self.ui.insert_inserted.retain(|i| !ids.contains(i));
+        self.ui.insert_picked.clear();
         if self.inserted_count(cx) == 0 && self.doc.read(cx).has_pending() {
             // Nothing else in the session: the pending step goes whole (no empty step left behind).
             self.doc.update(cx, |d, cx| d.undo(cx));
@@ -3574,12 +3587,12 @@ impl AssemblyView {
     /// where it was inserted, not at the pointer (live feel mates insert_dialog (3): its Part Studio position).
     pub(super) fn close_insert(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if let Some(ids) = self.placing.clone() {
-            // Live (asm-insert-ok-pending, 9423c8f2): ✓ keeps an instance still on the pointer at identity, its Part
-            // Studio's position (not a repeat insert's offset).
+            // Live (asm-insert-ok-pending, 9423c8f2): ✓ keeps an instance still on the pointer where it was inserted, its
+            // Part Studio's position (this dialog's further copies off it: hm1227-asm-insert-rows-again3).
             let mut solved = self.result.solved.clone();
             for (id, pl) in &mut solved.placements {
                 if ids.contains(id) {
-                    *pl = Placement::default();
+                    *pl = self.ui.insert_picked.iter().find(|(i, _)| i == id).map(|(_, p)| *p).unwrap_or_default();
                 }
             }
             self.ui.place_snap = None;
