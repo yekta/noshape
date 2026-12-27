@@ -973,7 +973,7 @@ fn blend(i: &mut Interp, a: &[Value], chamfer: bool) -> R<Value> {
                 let opposite = def_bool(&def, "oppositeDirection", false);
                 reference = match distance_faces(&body.shape, &edges, first, opposite, &flipped, left_rule).map_err(|e| fe(e.to_string()))? {
                     Some(faces) => faces,
-                    None => crate::regen::features::detail::distance_one_faces(ev, &body, &edges, &flipped.iter().copied().collect(), opposite)?,
+                    None => crate::regen::features::detail::distance_one_faces(ev, &body, &edges, &[], &flipped.iter().copied().collect(), opposite)?,
                 };
             }
             // Onshape's sides where OCCT reads them otherwise (a face curved across the edge): two distances.

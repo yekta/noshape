@@ -2286,7 +2286,7 @@ fn chamfer_in(ev: &mut EvalCtx) -> FResult<()> {
         let (spec, reference) = match as_offsets {
             Some(offsets) => offsets,
             None if matches!(spec, k::ChamferSpec::Equal(_)) => (spec, Vec::new()),
-            None => (spec, distance_one_faces(ev, &body, &edges, &flipped, ev.bool("oppositeDirection"))?),
+            None => (spec, distance_one_faces(ev, &body, &edges, refs, &flipped, ev.bool("oppositeDirection"))?),
         };
         if let k::ChamferSpec::Equal(d) = spec
             && meeting_strips_overlap(&body.shape, &edges, d)
@@ -2484,7 +2484,7 @@ fn blend_edge_senses(shape: &Shape, faces: &[Name], feature: crate::reference::F
 /// A chamfer OCCT reads otherwise than Onshape (see `blend_section::ChamferSides`) as two distances, where its edges' sections are
 /// the same along them and all come to the same distances. None where OCCT reads it as Onshape does, or can't be told.
 fn two_offsets(ev: &EvalCtx, body: &crate::regen::context::Body, edges: &[usize], sides: super::blend_section::ChamferSides, flipped: &BTreeSet<usize>) -> FResult<Option<(k::ChamferSpec, Vec<k::Shape>)>> {
-    let reference = distance_one_faces(ev, body, edges, flipped, ev.bool("oppositeDirection"))?;
+    let reference = distance_one_faces(ev, body, edges, ev.query("entities"), flipped, ev.bool("oppositeDirection"))?;
     Ok(sides_as_offsets(&body.shape, edges, &reference, sides)?.map(|spec| (spec, reference)))
 }
 
@@ -2637,10 +2637,10 @@ fn left_face(ev: &EvalCtx, body: &crate::regen::context::Body, edge: usize, face
 
 /// The face each edge's Distance 1 (or the distance of Distance and angle) is
 /// measured on, as Onshape picks it (live G30/G37): the edge's first face in
-/// Onshape's entity order; along a chain of connected edges the chain's first
-/// edge decides and the others keep to the same side of it; a direction
+/// Onshape's entity order; along a chain of connected edges the one `picked`
+/// first decides (live hm1226-chmerge-c) and the others keep to the same side of it; a direction
 /// override flips its whole chain, Opposite direction every edge.
-pub fn distance_one_faces(ev: &EvalCtx, body: &crate::regen::context::Body, edges: &[usize], overrides: &BTreeSet<usize>, opposite: bool) -> FResult<Vec<k::Shape>> {
+pub fn distance_one_faces(ev: &EvalCtx, body: &crate::regen::context::Body, edges: &[usize], picked: &[crate::reference::Reference], overrides: &BTreeSet<usize>, opposite: bool) -> FResult<Vec<k::Shape>> {
     let adjacency = body.shape.edge_faces()?;
     let faces: Vec<[usize; 2]> = edges
         .iter()
@@ -2680,7 +2680,13 @@ pub fn distance_one_faces(ev: &EvalCtx, body: &crate::regen::context::Body, edge
         let (a, b) = (key(faces[i][0]), key(faces[i][1]));
         if a <= b { (a, b) } else { (b, a) }
     });
-    order.sort_by_key(|&i| left[i].is_none());
+    let mut pick: BTreeMap<usize, usize> = BTreeMap::new();
+    for (n, r) in picked.iter().enumerate() {
+        for (_, e) in ev.resolve_edges(std::slice::from_ref(r)).into_iter().filter(|(b, _)| ev.ctx.bodies[*b].id == body.id) {
+            pick.entry(e).or_insert(n);
+        }
+    }
+    order.sort_by_key(|&i| (left[i].is_none(), pick.get(&edges[i]).copied().unwrap_or(usize::MAX)));
     for &start in &order {
         if side[start].is_some() {
             continue;

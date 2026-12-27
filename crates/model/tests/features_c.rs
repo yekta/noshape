@@ -9398,6 +9398,26 @@ fn distance_one_on_faces_merged_of_two_extrudes() {
             }
             s.ps.features.retain(|f| f.id != id);
         }
+        if start != 0 || blind {
+            continue;
+        }
+        // The edge picked first decides for all of the edges it is joined to (live hm1226-chmerge-c, two takes).
+        let [x0, x40, front, back] = [picks[0].0, picks[1].0, picks[2].0, picks[3].0];
+        for (picked, want) in [(vec![back, x0, front, x40], 1064.0), (vec![x0, front, x40, back], 816.0), (vec![back, x40, front], 1092.0)] {
+            let edges: Vec<Reference> = picked.iter().map(|p| edge_near(&r, 0, *p)).collect();
+            let id = s.add("chamfer", |p| {
+                p.set("entities", ParamValue::Query(edges));
+                p.set("chamferType", en("TWO_OFFSETS"));
+                p.set("width1", expr("3 mm"));
+                p.set("width2", expr("1 mm"));
+            });
+            let c = s.ok();
+            let left: f64 = c.context.bodies[0].shape.faces().iter().filter(|f| f.is_planar() && (f.centroid().unwrap().z - mm(20.0)).abs() < 1e-9).map(|f| f.area().unwrap() * 1e6).sum();
+            if (left - want).abs() > 1e-3 {
+                wrong.push(format!("{} edges, first {:.1}: {left:.3}, live {want}", picked.len(), picked[0] * 1e3));
+            }
+            s.ps.features.retain(|f| f.id != id);
+        }
     }
     assert!(wrong.is_empty(), "{wrong:#?}");
 }
