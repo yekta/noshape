@@ -202,6 +202,7 @@ copy; the small `.fs` cases are synthetic and may be typed into live). "main" = 
 
 Side: not looked at yet unless the row says so. The step and both values are the take's own.
 
+- [ ] (psui) P1 **ASM-MATE-VALUE-WRONG-WAY** a distance typed into a mate's value box moves the part the opposite way (5 mm in X shows −5 mm) and can turn it a little; angles are right. In v0.4.119 and older, since 9d0f292faa (10-26); seen with the released CLI on a Planar mate. Fixed in 3875c50544 (psui-nx2, not landed), tests `a_typed_mate_value_is_the_one_shown`, `a_distance_typed_into_a_planar_mate_moves_the_part_that_way`.
 - [ ] P2 **ASM-DRAG-LIMITS (lead routes)** a part dragged with limits on its mate turns otherwise than in live while the drag is held: hm1225-asm-parallel-limits2 t1 s46 (transform[0] live 0.0013 / ours 0.944), hm1225-asm-pinslot-limits2 t1 s34 (0.288 / 0.809).
 - [ ] P2 **ASM-BALL-LIMITS-FLIP (lead routes)** hm1225-asm-ball-limits t1 s8: Opposite direction in the Ball mate's dialog: the second part points the other way (transform[5] live -1 / ours 1).
 - [ ] P2 **ASM-REVOLUTE-OFFSET-FLIP (lead routes)** asm-revolute-flip-offset-ok s14: after a flip, an offset and OK the part stands at 39 mm in live, at 29 mm in ours.

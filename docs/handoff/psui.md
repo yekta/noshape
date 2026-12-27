@@ -32,6 +32,13 @@ docs/DECISIONS.md (read first; it wins over anything here).
 
 ## NOW (12-27 15:33)
 
+### 15:42 UTC 12-27, newest (goes with the 15:3x block below)
+- P1 ASM-MATE-VALUE-WRONG-WAY is in TICKETS. psui-nx2 (3875c50544) is NOT queued: queue it when its two new tests and b1 (ymini) are green and cfg29 finds its tab. spark mt3 and b1 both still wait for a slot; still full at 16:35: run them on vibe2 (lead).
+- psui-asm3 = 8cfc136577 (origin parked/psui-asm3), not compiled yet: ASM-DRAG-LIMITS + older files. `Mate.xy_on_second` (absent in a file = false = X/Y along the first's axes, as saved); `Assembly::upgrade_mate_axes` on load gives the second's axes, named positions converted, to every mate but a Pin slot and a Planar/Parallel with an X or Y limit: those keep the old axes until type or connectors change (`Mate::keep_axes_of`). A limit box can't be turned without moving parts, so limits aren't converted.
+- Tests: `x_and_y_run_along_the_second_parts_axes_as_the_first_turns` (live's poses), `an_older_files_mates_leave_every_part_where_it_stood` (fixture made with the released v0.4.118 CLI by /root/psui-scratch/r118/mk.py).
+- psui-r5 (unit; ymini2 ticket, r5.log, r5run.sh): both nx2 tests, the older file, assembly, model-data, assembly-ui, ops, clippy; its last test must FAIL. Lands only when green, after the replays of the mate drags.
+- Then: the Slider label's sign when live2 has the take (asked 15:32).
+
 ### 15:33 UTC 12-27, newest (replaces the 15:22 and 15:02 blocks)
 
 - r4 on ymini2 (b00d18b865): part-studio-ui 1493 passed, assembly 193 passed; assembly-ui's three test imports fixed since.
