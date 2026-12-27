@@ -1,0 +1,147 @@
+{
+ "name": "hm1227-menubehind-scroll--t1",
+ "about": "psui 12-27 04:01: the wheel over a long feature list, first with no menu, then with a row's menu open",
+ "source": "live2 (lead 12-23 14:4x): natural sketch sessions, synthetic",
+ "area": "menu",
+ "start": "measure-matrix",
+ "steps": [
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1500,
+     820
+    ]
+   },
+   "ms": 800
+  },
+  {
+   "do": "shot",
+   "name": "l0"
+  },
+  {
+   "do": "wheel",
+   "on": {
+    "px": [
+     140,
+     330
+    ]
+   },
+   "dy": 120,
+   "times": 2,
+   "after_ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "l1"
+  },
+  {
+   "do": "wheel",
+   "on": {
+    "px": [
+     140,
+     330
+    ]
+   },
+   "dy": -120,
+   "times": 3,
+   "after_ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "l2"
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "feature": "Extrude 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     60,
+     330
+    ]
+   },
+   "ms": 800
+  },
+  {
+   "do": "shot",
+   "name": "m0"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c433/js/lit.js"
+  },
+  {
+   "do": "wheel",
+   "on": {
+    "px": [
+     60,
+     330
+    ]
+   },
+   "dy": 120,
+   "times": 2,
+   "after_ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "m1"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c433/js/lit.js"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 350,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 350,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "m2"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c433/js/lit.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1500,
+     820
+    ]
+   },
+   "ms": 800
+  },
+  {
+   "do": "shot",
+   "name": "end"
+  }
+ ]
+}
