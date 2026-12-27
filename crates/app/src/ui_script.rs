@@ -1394,8 +1394,8 @@ pub fn start(window: &mut Window, cx: &mut Context<Workspace>) {
                         (Some(d), Ok(a)) => Ok(*a + d),
                         _ => cx.update(|_, cx| locate(&to, &ps, &asm, &drw, cx)).unwrap_or_else(|e| Err(e.to_string())),
                     };
-                    let held = asm.is_some() && ["instance", "triad"].iter().any(|k| target.get(k).is_some());
-                    let whole = |p: Point<Pixels>| if held { live_held_px(p) } else { p };
+                    let as_live = asm.is_some() && ["instance", "triad"].iter().any(|k| target.get(k).is_some());
+                    let whole = |p: Point<Pixels>| if as_live { live_held_px(p) } else { p };
                     let (from, to) = (from.map(whole), to.map(whole));
                     let then = step["then_click"].get("on").map(|on| cx.update(|_, cx| locate(on, &ps, &asm, &drw, cx)).unwrap_or_else(|e| Err(e.to_string()))).transpose();
                     match (from, to, then) {
