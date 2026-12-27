@@ -9,9 +9,12 @@ Updated 2026-12-27 11:05 UTC. Read docs/DECISIONS.md first; history (all states 
   When landed: tick the ticket; delete ymini skasm-keep/p0, vibe2 ~/keep/skasm/fold, local /root/tmp/skasm/{fold,p0t}.
 - **SM-ROUND-RELIEF-FAILS (P1, new ticket): a sized round corner relief is an Error at most sizes,** in v0.4.118 too; found by the T2 test an_under_sized_corner_relief_warns, red on the Mac only (12 mm). Next after the two sketch tickets.
 - Asked of live2 in the relay file (11:55): a Flange on an edge a later cut splits in two, one piece or both (ours one).
-- **To queue again after the P0** (ymini, their ticket went to it): em2 (/root/tmp/skasm/em2/em2-host.tmp.sh: midpoint REACH and OLDNEW, the hidden-edge trace) and skasm-cbk (`systemd-run … cbk.sh`, needs
-  agent/skasm-cbreak checked out in skasm-next). SKETCH-EDGE-BEHIND-EDGE and SKETCH-MIDDLE-BACK-EDGE look like one fault: the view is from below and ours takes the farther edge.
-
+- **SKETCH-MIDDLE-BACK-EDGE (P1), cause traced 12:10 (/root/tmp/skasm/em2/em2-1210.txt, PICK / FRONT lines): the pick buffer round the pointer holds only the hidden edge (id 8), never the front one,
+  and `PickRules::front` (app-core viewport.rs) compares only ids it finds in the buffer (`ids_in`).** Fix to write: look for the front twin among the edges themselves (same place on screen, nearer), not in the
+  buffer; a test with a buffer that has only the hidden id. Probably SKETCH-EDGE-BEHIND-EDGE too (view from below). Then replay em2-mini and the long take.
+- **SKETCH-MIDPOINT-SNAP-8PX (skasm-mid):** the six reach takes: 30 and 45 degrees match, 60 differs at s83 (live COINCIDENT, ours HORIZONTAL; 100 of 108 states, both takes): look at it before landing. The old and
+  new rule compared over bad.lst: after OLDNEW in the same file, not judged yet. hm1226-edgeback s710 confirmed with graphics, both takes (live makes the Coincident with the plane seen edge on, ours nothing): file it, fix it.
+- Unit skasm-cbk (ymini) runs the corner break's tests; skasm-cbreak stays checked out in skasm-next until CBKDONE.
 - **The lead (04:17): the go-ahead holds for everything on this list, always; never end a turn waiting for it, take the next ticket.**
 - **Landed and ticked:** the goggles seam fix 3a8bdac9, the work limit 3d67f472. **In the land queue from skasm-next:** 7dfc312a (long lines and Split colour, checked since 10:49; landed: tick
   FS-LONG-LINES-SLOW and FS-SET-APPEARANCE), ec3100a8 (the 10 minutes count the process's CPU time, checked since 11:04). When both are in: one message to the lead with the note lines of
