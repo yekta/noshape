@@ -434,7 +434,7 @@ impl DrawingEditor {
         let select = |id: &'static str, label: String, items: Vec<(String, bool, Set)>| {
             let ed = ed.clone();
             let mark = format!("dropdown:{label}");
-            Button::new(id).child(div().min_w_0().truncate().text_size(noshape_ui::text_step(13.33)).child(label)).map(move |b| crate::ui_script::mark(b, move || mark.clone())).ghost().xsmall().w_full().dropdown_caret(true).border_b_1().border_color(noshape_ui::rule(noshape_ui::role::border_divider())).rounded_none().map(noshape_ui::input_box).os_dropdown_menu(SharedString::from(format!("{id}-dd")), true, move |mut m, _, _| {
+            Button::new(id).child(div().min_w_0().truncate().text_size(noshape_ui::text_step(13.33)).child(label)).map(move |b| crate::ui_script::mark(b, move || mark.clone())).ghost().xsmall().w_full().dropdown_caret(true).border_b_1().border_color(noshape_ui::rule(noshape_ui::role::border_divider())).rounded_none().map(noshape_ui::choice_value).map(noshape_ui::input_box).os_dropdown_menu(SharedString::from(format!("{id}-dd")), true, move |mut m, _, _| {
                 for (l, on, f) in &items {
                     let (e, f) = (ed.clone(), f.clone());
                     m = m.item(crate::os_menu::OsMenuItem::new(l.clone()).checked(*on).on_click(move |_, _, cx| e.update(cx, |t, cx| f(t, cx))));
@@ -738,7 +738,7 @@ impl DrawingEditor {
                             .label("Done")
                             .primary()
                             .small()
-                            .h(noshape_ui::md(24.))
+                            .h(noshape_ui::md(21.))
                             .disabled(ready.is_none())
                             .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                                 if let Some(t) = ready.clone() {

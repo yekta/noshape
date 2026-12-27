@@ -103,7 +103,7 @@ impl DrawingEditor {
             let ed = ed.clone();
             // (Found by the shown value, as live's runner names a select: `dropdown: Solid`.)
             let shown = label.clone();
-            Button::new(id).label(label).map(move |b| crate::ui_script::mark(b, move || format!("dropdown:{shown}"))).ghost().xsmall().w(px(w)).dropdown_caret(true).border_b_1().border_color(noshape_ui::role::border_divider()).rounded_none().map(noshape_ui::input_box).os_dropdown_menu(SharedString::from(format!("{id}-dd")), true, move |mut m, _, _| {
+            Button::new(id).label(label).map(move |b| crate::ui_script::mark(b, move || format!("dropdown:{shown}"))).ghost().xsmall().w(px(w)).when(noshape_ui::floating(), |b| b.w_full()).dropdown_caret(true).border_b_1().border_color(noshape_ui::role::border_divider()).rounded_none().map(noshape_ui::choice_value).map(noshape_ui::line_box).os_dropdown_menu(SharedString::from(format!("{id}-dd")), true, move |mut m, _, _| {
                 for (l, on, f) in &items {
                     let (e, f) = (ed.clone(), f.clone());
                     m = m.item(crate::os_menu::OsMenuItem::new(l.clone()).checked(*on).on_click(move |_, _, cx| {
@@ -146,7 +146,9 @@ impl DrawingEditor {
                 .into_any_element()
         }).collect();
         let empty = chips.is_empty();
-        let row = |label: &'static str, body: AnyElement| h_flex().h(noshape_ui::md(30.)).px(noshape_ui::spaced(10.)).child(div().w(noshape_ui::text_width(80.)).text_size(noshape_ui::text_step(12.)).child(label)).child(body).into_any_element();
+        // In the new look a field takes the room its row leaves it.
+        let wide = |field: AnyElement| if noshape_ui::floating() { div().flex_1().min_w_0().child(field).into_any_element() } else { field };
+        let row = |label: &'static str, body: AnyElement| h_flex().h(px(noshape_ui::line_row(30.))).px(noshape_ui::spaced(10.)).child(div().w(noshape_ui::text_width(80.)).text_size(noshape_ui::typed_size(12.)).child(label)).child(wide(body)).into_any_element();
         let solid = d.pattern == LinePattern::Solid;
         crate::ui_script::note_dialog(|| {
             let mut text = crate::drawing_panels::PanelText::default();
@@ -190,8 +192,9 @@ impl DrawingEditor {
                 .child(
                     div()
                         .id("ls-edges-row")
+                        .when(noshape_ui::floating(), |d| d.pb(px(noshape_ui::t().space.xs)))
                         .tooltip(crate::ui::tooltip("Select required edges to change their style"))
-                        .child(div().px(noshape_ui::spaced(10.)).pt(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(12.)).child("Edges"))
+                        .child(div().px(noshape_ui::spaced(10.)).pt(noshape_ui::spaced(4.)).text_size(noshape_ui::typed_size(12.)).child("Edges"))
                         .child(
                     div()
                         .id("ls-edges")
@@ -209,8 +212,8 @@ impl DrawingEditor {
                         ),
                 )
                 .child(row("Linestyle", select("ls-pattern", d.pattern.name().into(), 150., patterns).into_any_element()))
-                .child(row("Dashes", div().w(noshape_ui::length::field_xl()).when(solid, |b| b.opacity(noshape_ui::greyed(0.4))).child(Input::new(&d.dashes).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).small()).into_any_element()))
-                .child(row("Thickness", h_flex().gap(noshape_ui::spaced(6.)).child(select("ls-thick", format!("{:.2} mm", d.thickness), 110., thicknesses)).child(Button::new("ls-color").ghost().xsmall().h(noshape_ui::md(20.)).child(swatch).os_dropdown_menu("ls-color-dd", true, {
+                .child(row("Dashes", div().w(noshape_ui::length::field_xl()).when(noshape_ui::floating(), |b| b.w_full()).when(solid, |b| b.opacity(noshape_ui::greyed(0.4))).child(Input::new(&d.dashes).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).small().when(noshape_ui::floating(), |i| i.h(noshape_ui::sm(21.)))).into_any_element()))
+                .child(row("Thickness", h_flex().gap(noshape_ui::spaced(6.)).child(wide(select("ls-thick", format!("{:.2} mm", d.thickness), 110., thicknesses).into_any_element())).child(Button::new("ls-color").ghost().xsmall().h(noshape_ui::md(17.5)).child(swatch).os_dropdown_menu("ls-color-dd", true, {
                     let ed = ed.clone();
                     move |mut m, _, _| {
                         for (l, on, f) in &colors {
@@ -230,7 +233,7 @@ impl DrawingEditor {
                         .id("ls-revert")
                         .px(noshape_ui::spaced(10.))
                         .pt(noshape_ui::spaced(4.))
-                        .text_size(noshape_ui::text_step(12.))
+                        .text_size(noshape_ui::typed_size(12.))
                         .text_color(noshape_ui::role::accent_fill())
                         .cursor_pointer()
                         .child("↺ Revert to drawing properties")

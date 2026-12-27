@@ -232,6 +232,7 @@ impl DrawingEditor {
                         .border_b_1()
                         .border_color(noshape_ui::role::border_divider())
                         .rounded_none()
+                        .map(noshape_ui::choice_value)
                         .map(noshape_ui::input_box)
                         .os_dropdown_menu(SharedString::from(format!("change-config-dd-{i}")), true, move |mut m, _, _| {
                             for (oid, name) in &opts {
