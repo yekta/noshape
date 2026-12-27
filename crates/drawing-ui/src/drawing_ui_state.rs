@@ -481,6 +481,9 @@ impl DrawingEditor {
                 .map(|v| self.ui_view_name(*v))
                 .collect();
             selection.retain(|(k, o)| k != "VIEW" || !clear.contains(o));
+            // The pressed view is drawn lit while held though another one is the selected (live hm1224-drw-viewdrag2 s52-s54).
+            let pressed = views.iter().filter(|v| !self.selection.contains(&Sel::View(**v))).map(|v| self.ui_view_name(*v));
+            selection.extend(pressed.filter(|o| !clear.contains(o)).map(|o| ("EDGE".into(), o)));
         }
         // (Live's reader says EDGE, its edges lit, with every recorder since: dr441-insert-diagonal s9, bk471-drawing-view
         // s253, tm446-tab-menu-empty-then-view s14; only live2 2026-11-15.4's drw-insert-view-top-1to1 s7 read VIEW.)

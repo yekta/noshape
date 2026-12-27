@@ -187,7 +187,7 @@ impl DrawingEditor {
 
     /// The anchor follows the pointer: onto a snap point or edge of a view
     /// it attaches there (the edge lit orange, live drw-drag-feel-1122 L),
-    /// elsewhere it stays on the sheet.
+    /// elsewhere it stays on the sheet (a callout's too, live hm1225-drw-balloondrag s68-s86, hm1227-drw-calloutbare).
     pub fn leader_end_move(&mut self, drag: &Drag, cx: &mut Context<Self>) {
         let Drag::LeaderEnd { id, leader, orig } = drag else { return };
         let c = self.cursor;

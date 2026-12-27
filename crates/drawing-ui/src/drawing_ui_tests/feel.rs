@@ -2018,6 +2018,20 @@ fn a_view_held_clear_of_its_place_reads_nothing(cx: &mut TestAppContext) {
         cx.update(|cx| editor.update(cx, |e, cx| e.doc.update(cx, |d, cx| d.undo(cx))));
         draw(cx, window);
     }
+    // With another view selected the pulled one reads as an edge (live hm1224-drw-viewdrag2 s52-s54), the selected one as before.
+    let other = cx.update(|cx| {
+        editor.update(cx, |e, cx| {
+            let v = e.current_sheet().views.iter().map(|v| v.id).find(|v| *v != id).expect("a second view");
+            e.selection = vec![Sel::View(v)];
+            cx.notify();
+            e.ui_view_name(v)
+        })
+    });
+    draw(cx, window);
+    let mut read = json!(null);
+    drag_sheet(cx, window, &editor, mid, [mid[0] + geometry[0] * 0.5, mid[1]], |cx| read = editor.read_with(cx, |e, cx| e.ui_drawing_state(cx)["selection"].clone()));
+    let has = |kind: &str, owner: &str| read.as_array().is_some_and(|l| l.iter().any(|x| x["kind"] == kind && x["owner"] == owner));
+    assert!(has("EDGE", &name) && has("VIEW", &other), "{read}");
 }
 
 /// Live drawing-feel-1118 (drag2, C2): while a view is dragged only it moves, the views aligned with it follow on
@@ -6195,7 +6209,7 @@ fn views_not_found_after_their_computation_are_not_computed_again(cx: &mut TestA
 }
 
 /// Live hm1225-drw-balloondrag (s54-92, two takes): a balloon's leader end stays wherever it is dropped, along its
-/// edge or inside a face, its number in place and the view too; the end takes the next drag; each drag undone by itself.
+/// edge, inside a face or beside the part, its number in place and the view too; the end takes the next drag; each drag undone by itself.
 #[gpui::test]
 fn a_balloons_leader_end_stays_where_it_is_dropped(cx: &mut TestAppContext) {
     SUGGESTED.set(true);
@@ -6215,8 +6229,8 @@ fn a_balloons_leader_end_stays_where_it_is_dropped(cx: &mut TestAppContext) {
             let e = editor.read(cx);
             let a = e.current_sheet().annotations.iter().find(|a| matches!(a.kind, noshape_model::drawing::AnnotationKind::Balloon { .. })).cloned().expect("the balloon");
             let path = e.leader_paths_of(&a).into_iter().next().expect("its leader").1.points;
-            let view = a.kind.view().expect("its view");
-            let v = e.built.as_ref().and_then(|b| b.placement(view)).expect("placed").to_sheet([0.0, 0.0]);
+            let front = e.current_sheet().views[0].id;
+            let v = e.built.as_ref().and_then(|b| b.placement(front)).expect("placed").to_sheet([0.0, 0.0]);
             (a, path[path.len() - 1], v)
         })
     };
@@ -6246,12 +6260,21 @@ fn a_balloons_leader_end_stays_where_it_is_dropped(cx: &mut TestAppContext) {
         let level = (c[2] - c[0]) * f64::from(u8::from((tip[1] - c[1]).abs() < 0.1 || (tip[1] - c[3]).abs() < 0.1));
         (if level > 0.0 { [tip[0] + level * 0.13, tip[1]] } else { [tip[0], tip[1] + (c[3] - c[1]) * 0.13] }, [tip[0] + (mid[0] - tip[0]) * 0.31, tip[1] + (mid[1] - tip[1]) * 0.31])
     });
+    // Beside the part, off every view: straight out from its edge.
+    let beside = {
+        let out = [tip[0] - inside[0], tip[1] - inside[1]];
+        let k = 14.0 / out[0].hypot(out[1]);
+        [tip[0] + out[0] * k, tip[1] + out[1] * k]
+    };
+    assert!(cx.update(|cx| editor.read(cx).any_point(beside)).is_none(), "{beside:?} is off the views");
     let mut from = tip;
-    for (what, to) in [("along the edge", along), ("inside the face", inside)] {
+    for (what, to) in [("along the edge", along), ("inside the face", inside), ("beside the part", beside), ("back on the edge", along)] {
         drag(cx, from, to);
         let (a, now, v) = state(cx);
         assert!((now[0] - to[0]).hypot(now[1] - to[1]) < 0.75, "{what}: the end at {now:?}, dropped at {to:?}");
         assert_eq!((a.position, v), (first.position, view), "{what}: the number and the view stay");
+        let own = first.kind.view().filter(|_| to != beside);
+        assert_eq!(a.moves_with_view(), own, "{what}: off every view no view takes it along (live hm1227-drw-calloutbare)");
         from = now;
     }
     let undo = |cx: &mut TestAppContext| {
@@ -6259,6 +6282,10 @@ fn a_balloons_leader_end_stays_where_it_is_dropped(cx: &mut TestAppContext) {
         draw(cx, window);
         state(cx).1
     };
+    for (what, to) in [("beside the part", beside), ("inside the face", inside)] {
+        let now = undo(cx);
+        assert!((now[0] - to[0]).hypot(now[1] - to[1]) < 0.75, "undone: {what} ({now:?})");
+    }
     let one = undo(cx);
     assert!((one[0] - along[0]).hypot(one[1] - along[1]) < 0.75, "one undo: back on the edge ({one:?})");
     let two = undo(cx);
