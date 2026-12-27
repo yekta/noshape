@@ -39,7 +39,7 @@ Paths c2/… are in /root/bool-scratch; bool-keep on the Macs is ~/noshape-host/
      4,078.387. The same on main, holds nothing. The TOP removed inwards is 1,547.1023 (1 mm) and 2,807.4767 (2 mm),
      11 faces; 1,185.1608 and 2,220.5731 are the FLAT SIDE. No test or table of mine uses those two.
      Data: live/bool/shell-smooth-rim-1227/lofttop-t*.json, loftout-t*.json.
-5. P1 INTERFERENCE-ERROR-SAYS-NONE. CAUSE FOUND. Record de7b0b7f in /root/tmp/bool/gog/rec (private; vibe2 and here only): the
+5. P1 INTERFERENCE-ERROR-SAYS-NONE. FIRST PAIR, cause found: record de7b0b7f in /root/tmp/bool/gog/rec (private; vibe2 and here only): the
    88,747 and 70,494 mm3 bodies. OCCT's common is empty and "valid"; right is 1,196.13 mm3, 10 faces (points: about 890 to 970).
    - Two vertices of the first body have a tolerance of 3.8 mm though they lie exactly on their edges' ends. With both bodies copied
      and tolerances tightened (ShapeFix_ShapeTolerance 1e-7, BRepLib::SameParameter, UpdateTolerances) OCCT finds the overlap, valid.
@@ -52,8 +52,12 @@ Paths c2/… are in /root/bool-scratch; bool-keep on the Macs is ~/noshape-host/
      misses this pair; and when no retry helps it keeps the empty answer without a word. Add: again on copies with tightened
      tolerances (as the retry with baked locations does, history by index), where an input's vertex is far looser than its edges
      need. Our Cut or Union going from Ok to Error: the lead first.
-   - The other pair (Lower shell and Face side, "inside out") is named; not yet tried with tightened tolerances. The whole check took
-     1,995 s here and named that pair only. Of 106 empty commons by OCCT 74 are looked at with 250 points each: only de7b0b7f shares.
+   - SECOND SILENT PAIR, record ca6165a9: the 70,494 and 46,572 mm3 bodies, roughly 190 mm3 shared by points (2 of 2,000, so only
+     about; e.g. at (56.02, -28.21, 11.75) mm). ANOTHER CAUSE: widest tolerance 0.005 mm, and tightened it is empty all the same
+     (40 s), but OCCT warns, so the first step should name it. Its real cause is open.
+   - All 106 empty commons by OCCT looked at with 250 points each: these two share, a small overlap could still be missed; the
+     empties of our own Boolean (path rust) are not looked at. The whole check took 1,995 s here and named only Lower shell and
+     Face side ("inside out"), which isn't tried with tightened tolerances yet.
    - Tools: c2/ovl (ovl = volume shared by points, cc = OCCT's common whole or trimmed, tt = needed tolerances; b.sh builds on vibe2).
    Then SHELL-ROUND-HOLE-LOSES-FILLETS, then the slow rail Shells.
 Limits: at most 3 worktrees, 40 lines of 160 characters per command, the turn ends at 180k.
@@ -138,7 +142,7 @@ SHELL-LOFTMIR-1MM-RIM-TWICE, SHELL-JACK-THIN-SPOTS (c2/jt/VERDICT.txt), the neck
 - Mac tests: rb.sh with NOSHAPE_RB_ONLY=1 and NOSHAPE_RB_HOST, always as a systemd unit writing to a file. Swapped OCCT
   library: `touch crates/kernel/build.rs`.
 - Handoff land: in bool-newton `git checkout -B bool-hand2 origin/main`, commit, land.sh as unit bool-land-hoNNN with
-  NOSHAPE_LAND_QUEUE_HOST=vibe2, then back to bool-newton. Next number: ho252. This file stays short: old state goes
+  NOSHAPE_LAND_QUEUE_HOST=vibe2, then back to bool-newton. Next number: ho253. This file stays short: old state goes
   to the archive, not into longer lines.
 
 ## CLEAN UP (exact paths, after searching queued tickets)
