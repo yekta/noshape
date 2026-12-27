@@ -1186,7 +1186,7 @@ fn a_face_whose_sides_meet_at_a_pinch_starts_on_the_right_one() {
     // A loop's section run along y, its two ends 2 mm apart at one side of the face and at one point at the other: the
     // point where the outline starts is on both of the face's straight sides.
     let ends = [(0.0, 1.0), (20.0, 15.0), (20.0, -15.0), (0.0, -1.0)];
-    let pole = |k: usize, v: usize| DVec3::new(ends[k].0, [0.0, 20.0][v], if v == 1 && k % 3 == 0 { 0.0 } else { ends[k].1 }) * 1e-3;
+    let pole = |k: usize, v: usize| DVec3::new(ends[k].0, [0.0, 20.0][v], if v == 1 && k.is_multiple_of(3) { 0.0 } else { ends[k].1 }) * 1e-3;
     let section = vec![0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0, 1.0];
     let surfaces = [NurbsSurface { udegree: 3, vdegree: 1, uknots: section.clone(), vknots: vec![0.0, 0.0, 1.0, 1.0], nu: 4, nv: 2, poles: (0..8).map(|i| pole(i / 2, i % 2)).collect(), weights: Vec::new() }];
     let round = |v: usize| NurbsCurve { degree: 3, knots: section.clone(), poles: (0..4).map(|k| pole(k, v)).collect(), weights: Vec::new(), spans: Default::default() };
@@ -1518,5 +1518,69 @@ fn a_step_sags_no_more_than_a_corner_in_its_middle() {
         let long = 2.0_f64;
         let corner = 0.5 * long * (0.5 * long * f64::tan(0.5 * turn));
         assert!((most_sag(long * long, turn) - corner).abs() < 0.03 * corner, "{turn}: {} against {corner}", most_sag(long * long, turn));
+    }
+}
+
+/// A bicubic patch 40 x 30 mm with a bump: bends up to about 30 mm in radius, both ways.
+fn bump() -> crate::nurbs::NurbsSurface {
+    let q = vec![0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0, 1.0];
+    let high = [[0.0, 1.0, -2.0, 0.0], [2.0, 6.0, 3.0, -1.0], [-1.0, 5.0, 7.0, 2.0], [0.0, -2.0, 1.0, 3.0]];
+    let pole = |i: usize, j: usize| DVec3::new(40.0 * i as f64 / 3.0, 10.0 * j as f64, high[i][j]) * 1e-3;
+    crate::nurbs::NurbsSurface { udegree: 3, vdegree: 3, uknots: q.clone(), vknots: q, nu: 4, nv: 4, poles: (0..4).flat_map(|i| (0..4).map(move |j| pole(i, j))).collect(), weights: Vec::new() }
+}
+
+#[test]
+fn a_surface_beside_another_has_its_own_slopes_and_parameters() {
+    let s = bump();
+    for by in [-2e-3, 0.5e-3, 2e-3] {
+        let g = GridOffset { base: GridNurbs { closed: false, s: &s }, by };
+        let h = 1e-5;
+        for k in 0..64 {
+            let (u, v) = (0.05 + 0.9 * (k % 8) as f64 / 7.0, 0.05 + 0.9 * (k / 8) as f64 / 7.0);
+            let [p, su, sv, suu, suv, svv] = g.derivs(u, v);
+            assert!((p - g.at(u, v)).length() < 1e-12 && ((p - s.at(u, v)).length() - by.abs()).abs() < 1e-12);
+            let across = |d: DVec3| d.dot(su.cross(sv).normalize());
+            let slope = |a: DVec3, b: DVec3| (a - b) / (2.0 * h);
+            let off = [
+                (su - slope(g.at(u + h, v), g.at(u - h, v))).length(),
+                (sv - slope(g.at(u, v + h), g.at(u, v - h))).length(),
+                across(suu - slope(g.d1(u + h, v)[1], g.d1(u - h, v)[1])).abs(),
+                across(suv - slope(g.d1(u, v + h)[1], g.d1(u, v - h)[1])).abs(),
+                across(svv - slope(g.d1(u, v + h)[2], g.d1(u, v - h)[2])).abs(),
+            ];
+            assert!(off.iter().all(|&o| o < 1e-7), "at {u:.2}, {v:.2} by {by}: {off:?}");
+            for seed in [None, Some(DVec2::new(u - 0.03, v + 0.04))] {
+                let (uv, far) = g.param_of(p, seed);
+                assert!((uv - DVec2::new(u, v)).length() < 1e-6 && far < 1e-9, "at {u:.2}, {v:.2} by {by} from {seed:?}: {uv}, {far} off");
+            }
+        }
+    }
+}
+
+#[test]
+fn a_wall_beside_a_round_keeps_its_area_at_every_quality() {
+    use crate::nurbs::NurbsCurve;
+    // The round's inner and outer wall: radius 0.5, 1, 3 and 6 mm.
+    let surfaces = [quarter_round()];
+    for by in [-1.5e-3, -1e-3, 1e-3, 4e-3] {
+        let r = 2e-3 + by;
+        let at = |k: usize, z: f64| DVec3::new([r, r, 0.0][k], [0.0, r, r][k], z);
+        let arc = |z: f64| NurbsCurve { degree: 2, knots: vec![0.0, 0.0, 0.0, 1.0, 1.0, 1.0], poles: (0..3).map(|k| at(k, z)).collect(), weights: vec![1.0, 0.5f64.sqrt(), 1.0], spans: Default::default() };
+        let curves = [arc(0.0), arc(0.02)];
+        let v = vec![at(0, 0.0), at(2, 0.0), at(2, 0.02), at(0, 0.02)];
+        let round = |index: u32, a: u32, b: u32| MeshEdge { curve: Some(Curve::Nurbs { index, t0: 0.0, t1: 1.0 }), v: [a, b], t0: 0.0, t1: 1.0 };
+        let line = |a: u32, b: u32| MeshEdge { curve: Some(Curve::Line), v: [a, b], t0: 0.0, t1: 0.02 };
+        let e = vec![round(0, 0, 1), line(1, 2), round(1, 3, 2), line(0, 3)];
+        let uses = [(0, false), (1, false), (2, true), (3, true)].map(|(edge, reversed)| Use { edge, reversed }).to_vec();
+        let face = MeshFace { surface: MeshSurface::Offset { index: 0, by }, loops: vec![uses] };
+        let want = 0.25 * TAU * r * 0.02;
+        for q in [6.0, 3.0, 1.0, 0.24] {
+            let defl = Deflection { linear: 1e-4 * q, angular: TAU / 36.0 * q };
+            let out = mesh_body_with(&v, &e, std::slice::from_ref(&face), defl, MeshNurbs { curves: &curves, surfaces: &surfaces, ..Default::default() });
+            let m = out.faces[0].as_ref().unwrap_or_else(|| panic!("by {by}, quality {q}: not meshed"));
+            let has: f64 = m.triangles.iter().map(|t| t.map(|i| m.points[i as usize])).map(|[a, b, c]| (b - a).cross(c - a).length() / 2.0).sum();
+            assert!((has / want - 1.0).abs() <= 1.05 * area_off(defl), "by {by}, quality {q}: {:+.4} of {:.4}", has / want - 1.0, area_off(defl));
+            assert!(m.normals.iter().zip(&m.points).all(|(n, p)| n.dot(p.with_z(0.0)) > 0.0), "by {by}: normals outward");
+        }
     }
 }

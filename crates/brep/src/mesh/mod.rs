@@ -35,6 +35,9 @@ pub enum MeshSurface {
     Sphere { origin: DVec3, axis: DVec3, xdir: DVec3, direct: bool, radius: f64 },
     /// A B-spline (made non-periodic): [`MeshNurbs::surfaces`]`[index]`.
     Nurbs { index: u32 },
+    /// OCCT's offset of a B-spline (a Shell's inner wall): [`MeshNurbs::surfaces`]`[index]` moved `by` along its unit
+    /// normal ∂u × ∂v, with its parameters.
+    Offset { index: u32, by: f64 },
     /// OCCT's surface of revolution: [`MeshNurbs::curves`]`[curve]` (in a plane through the axis) turned by u
     /// round the line through `origin` along unit `axis`; v is the curve's parameter.
     Revolution { curve: u32, origin: DVec3, axis: DVec3 },
@@ -452,7 +455,7 @@ pub fn mesh_body_with(vertices: &[DVec3], edges: &[MeshEdge], faces: &[MeshFace]
     settle(&mut ok);
     if std::env::var_os("NOSHAPE_MESH_DEBUG").is_some() {
         let other = faces.iter().filter(|f| matches!(f.surface, MeshSurface::Other)).count();
-        let nurbs_faces = faces.iter().filter(|f| matches!(f.surface, MeshSurface::Nurbs { .. })).count();
+        let nurbs_faces = faces.iter().filter(|f| matches!(f.surface, MeshSurface::Nurbs { .. } | MeshSurface::Offset { .. })).count();
         let no_curve = edges.iter().filter(|e| e.curve.is_none()).count();
         eprintln!("mesh: {} faces ({other} other, {nurbs_faces} B-spline), {before} meshable, {} after their neighbours; {no_curve} of {} edges without a curve here", faces.len(), ok.iter().filter(|o| **o).count(), edges.len());
     }
@@ -529,7 +532,7 @@ pub fn mesh_body_with(vertices: &[DVec3], edges: &[MeshEdge], faces: &[MeshFace]
     let count = |u: &Use| counts.get(u.edge as usize).copied().unwrap_or(0);
     let kept: Vec<std::sync::Mutex<Option<Steps>>> = faces.iter().map(|_| Default::default()).collect();
     // (The others' rasters are small.)
-    let splines = faces.iter().filter(|f| matches!(f.surface, MeshSurface::Nurbs { .. })).count();
+    let splines = faces.iter().filter(|f| matches!(f.surface, MeshSurface::Nurbs { .. } | MeshSurface::Offset { .. })).count();
     let bends = Bends { edges, nurbs, kept: edges.iter().map(|_| Default::default()).collect() };
     let mesh = |i: usize, nodes: &[Option<EdgeNodes>], last: bool| {
         let taken = || kept[i].lock().unwrap_or_else(|e| e.into_inner());
@@ -558,14 +561,14 @@ pub fn mesh_body_with(vertices: &[DVec3], edges: &[MeshEdge], faces: &[MeshFace]
     };
     // (A few cheap faces on this thread: starting the others takes longer.)
     let at_once = |of: &[usize]| {
-        let long = of.iter().any(|&i| matches!(faces[i].surface, MeshSurface::Nurbs { .. })) || of.iter().map(|&i| cost(&faces[i])).sum::<f64>() > THREADS_FROM;
+        let long = of.iter().any(|&i| matches!(faces[i].surface, MeshSurface::Nurbs { .. } | MeshSurface::Offset { .. })) || of.iter().map(|&i| cost(&faces[i])).sum::<f64>() > THREADS_FROM;
         if long { 1 } else { of.len().max(1) }
     };
     // B-spline faces after the others (settled): a part's thread or text, many times the rest, isn't meshed
     // for nothing when a face beside it declines. First the narrow planar ones, whose edges may take finer steps: the
     // large faces beside them are meshed once.
     let stage: Vec<usize> = faces.iter().map(|f| match f.surface {
-        MeshSurface::Nurbs { .. } => 2,
+        MeshSurface::Nurbs { .. } | MeshSurface::Offset { .. } => 2,
         MeshSurface::Plane { .. } if may_lose(edges, f, &out.edges, defl) => 0,
         _ => 1,
     }).collect();
@@ -683,6 +686,7 @@ pub fn mesh_body_with(vertices: &[DVec3], edges: &[MeshEdge], faces: &[MeshFace]
                     MeshSurface::Plane { .. } => "plane",
                     MeshSurface::Cylinder { .. } => "cylinder",
                     MeshSurface::Nurbs { .. } => "B-spline",
+                    MeshSurface::Offset { .. } => "offset",
                     _ => "other",
                 };
                 *failed.entry(kind).or_default() += 1;
@@ -730,6 +734,10 @@ struct Asked {
     rough: bool,
 }
 type Crossing = (Step, Step);
+/// Which of its steps a face's triangles want finer.
+type Asks<'a> = &'a dyn Fn(&FaceMesh) -> Vec<Step>;
+/// An edge's steps to cut, and the nodes (first and last) of a tiny loop to drop.
+type Cuts = (std::collections::BTreeSet<usize>, Option<(usize, usize)>);
 
 /// Rasters are kept for the faces' next round up to about this many cells (64 MB) in all.
 const KEPT_CELLS: usize = 1 << 22;
@@ -748,7 +756,7 @@ struct Outline<'a> {
     /// Its grid's steps, for the next time.
     steps: Option<Steps>,
     /// Which of its steps the face's triangles, before any is cut for its area, want finer.
-    asks: Option<&'a dyn Fn(&FaceMesh) -> Vec<Step>>,
+    asks: Option<Asks<'a>>,
     /// Those it wanted: its triangles are left as they are, to be meshed again.
     asked: Vec<Step>,
 }
@@ -785,7 +793,7 @@ const TINY_LOOP: f64 = 1e-5;
 /// The edges' steps that cross in `parts`, on their curves; an edge's tiny loop over itself dropped. The edges changed.
 /// (A line's nodes stay its ends: BRepMesh splits it the same for the faces it meshes.)
 fn split_steps(edges: &[MeshEdge], nodes: &mut [Option<EdgeNodes>], crossed: &[Crossing], coarse: &[Step], parts: usize, nurbs: MeshNurbs, near: &[f64]) -> std::collections::BTreeSet<u32> {
-    let mut steps: std::collections::BTreeMap<u32, (std::collections::BTreeSet<usize>, Option<(usize, usize)>)> = Default::default();
+    let mut steps: std::collections::BTreeMap<u32, Cuts> = Default::default();
     for &((e, j), (f, k)) in crossed {
         let (first, last) = (j.min(k) + 1, j.max(k));
         let points = nodes.get(e as usize).and_then(|n| n.as_ref()).and_then(|n| n.points.get(first - 1..=last + 1));
@@ -810,7 +818,7 @@ fn split_steps(edges: &[MeshEdge], nodes: &mut [Option<EdgeNodes>], crossed: &[C
     }
     if nurbs.copies.len() == edges.len() {
         let count = |e: u32| nodes.get(e as usize).and_then(|n| n.as_ref()).map_or(0, |n| n.points.len());
-        let mut of_all: std::collections::BTreeMap<(u32, usize), (std::collections::BTreeSet<usize>, Option<(usize, usize)>)> = Default::default();
+        let mut of_all: std::collections::BTreeMap<(u32, usize), Cuts> = Default::default();
         for (&e, (halves, looped)) in &steps {
             let all = of_all.entry((nurbs.copies[e as usize], count(e))).or_default();
             all.0.extend(halves);
@@ -941,10 +949,13 @@ fn at_curves(vertices: &[DVec3], edges: &[MeshEdge], faces: &[MeshFace], defl: D
     (!out.moved.is_empty()).then_some(out)
 }
 
+/// Edges' ends (0 the first, 1 the last).
+type Ends = Vec<(usize, usize)>;
+type Places = Vec<(DVec3, Ends)>;
+
 /// The places the curves at a vertex (at `q`) end in, each with the edges' ends there. `None` when one ends at the vertex.
-type Places = Vec<(DVec3, Vec<(usize, usize)>)>;
 fn curve_ends(q: DVec3, here: &[(usize, usize)], edges: &[MeshEdge], end: impl Fn(usize, usize) -> Option<DVec3>) -> Option<Places> {
-    let mut places: Vec<(DVec3, DVec3, Vec<(usize, usize)>)> = Vec::new();
+    let mut places: Vec<(DVec3, DVec3, Ends)> = Vec::new();
     for &(e, k) in here {
         if edges[e].curve == Some(Curve::Degenerate) {
             continue;
@@ -1369,6 +1380,11 @@ fn mesh_face(edges: &[MeshEdge], face: &MeshFace, nodes: &[Option<EdgeNodes>], d
             let s = nurbs.surfaces.get(index as usize)?;
             let pc = pcurves.map(|p| (p, nurbs.curves));
             mesh_ruled(edges, face, s, nodes, pc).or_else(|| mesh_grid(edges, face, &GridNurbs { closed: s.closed_in_u(), s }, nodes, defl, pc, outline))
+        }
+        MeshSurface::Offset { index, by } => {
+            let s = nurbs.surfaces.get(index as usize)?;
+            let base = GridNurbs { closed: s.closed_in_u(), s };
+            mesh_grid(edges, face, &GridOffset { base, by }, nodes, defl, pcurves.map(|p| (p, nurbs.curves)), outline)
         }
         MeshSurface::Plane { origin, normal, xdir } => mesh_plane(edges, face, origin, normal, xdir, nodes, outline),
         // A strip's rows, else (a piece bounded by other curves: a knurl's lands) a grid as a B-spline's.
@@ -2360,6 +2376,35 @@ impl GridNurbs<'_> {
         let ((u0, u1), _) = self.s.range();
         if self.closed && u > u1 + 1e-9 * (u1 - u0) { u0 + (u - u1).min(u1 - u0) } else { u }
     }
+
+    /// The point `by` along the normal from the surface's at (u, v).
+    fn moved(&self, by: f64, u: f64, v: f64) -> DVec3 {
+        if by == 0.0 {
+            return self.s.at(u, v);
+        }
+        let [_, su, sv] = self.s.d1(u, v);
+        self.s.at(u, v) + by * su.cross(sv).normalize_or_zero()
+    }
+
+    /// [`NurbsSurface::param_of`] for a point `by` along the normal from the surface: the surface's nearest to it has its
+    /// parameters, except past a bend tighter than that, whose own nearest sample starts the iteration then.
+    fn moved_param(&self, by: f64, p: DVec3, seed: Option<DVec2>) -> (DVec2, f64) {
+        let r = self.s.param_of(p, seed);
+        if by == 0.0 {
+            return r;
+        }
+        let far = |uv: DVec2| (self.moved(by, uv.x, uv.y) - p).length();
+        let r = (r.0, far(r.0));
+        if seed.is_some() || r.1 <= OFF_SURFACE {
+            return r;
+        }
+        let ((u0, u1), (v0, v1)) = self.s.range();
+        let at = |i: usize, j: usize| DVec2::new(u0 + (u1 - u0) * i as f64 / 64.0, v0 + (v1 - v0) * j as f64 / 64.0);
+        let near = (0..=64).flat_map(|i| (0..=64).map(move |j| at(i, j))).min_by(|a, b| far(*a).total_cmp(&far(*b)));
+        let again = near.map_or(r, |uv| self.s.param_of(p, Some(uv)));
+        let again = (again.0, far(again.0));
+        if again.1 < r.1 { again } else { r }
+    }
 }
 
 impl GridSurface for GridNurbs<'_> {
@@ -2394,27 +2439,37 @@ impl GridSurface for GridNurbs<'_> {
     fn param_from(&self, p: DVec3, seed: DVec2) -> (DVec2, f64) {
         self.s.param_of(p, Some(seed))
     }
+    fn param_of(&self, p: DVec3, seed: Option<DVec2>) -> (DVec2, f64) {
+        self.param_moved(0.0, p, seed)
+    }
+}
+
+impl GridNurbs<'_> {
+    /// [`GridSurface::param_of`] for the surface moved `by` along its normal.
     /// Closed round u: a node the iteration from `seed` can't reach across the seam (it stops short, as far off as
     /// the step from the seed's point) is found afresh, and one on the seam is at u0 or u1, the one nearer `seed`.
     /// (Not every node a little off the surface: an intersection curve's are, and each searched afresh took 12-54 ms
     /// on a displacement map's tube.)
-    fn param_of(&self, p: DVec3, seed: Option<DVec2>) -> (DVec2, f64) {
+    fn param_moved(&self, by: f64, p: DVec3, seed: Option<DVec2>) -> (DVec2, f64) {
         let seed = seed.map(|q| DVec2::new(self.on_surface(q.x), q.y));
-        let mut r = self.s.param_of(p, seed);
+        let mut r = self.moved_param(by, p, seed);
         let Some(s) = seed else { return r };
         // (Open too: on a bumpy surface the iteration from the last node can settle in a dip beside it, a displaced
         // top's rim.)
-        let step = (p - self.s.at(s.x, s.y)).length();
+        let step = (p - self.moved(by, s.x, s.y)).length();
         let off = (1e-9 * (1.0 + p.abs().max_element())).max((0.25 * step).min(OFF_SURFACE));
         if r.1 > off {
             // Near the seed first (a dip beside it: a few spans' samples, not the whole surface's, 14 ms a node on a
             // million-pole displacement map), then the whole surface if that's off too.
-            let near = self.s.param_near(p, s, 2.0);
+            let mut near = self.s.param_near(p, s, 2.0);
+            if by != 0.0 {
+                near.1 = (self.moved(by, near.0.x, near.0.y) - p).length();
+            }
             if near.1 < r.1 {
                 r = near;
             }
             if r.1 > off {
-                let fresh = self.s.param_of(p, None);
+                let fresh = self.moved_param(by, p, None);
                 if fresh.1 < r.1 {
                     r = fresh;
                 }
@@ -2431,7 +2486,7 @@ impl GridSurface for GridNurbs<'_> {
         if r.1 > 1e-9 * (1.0 + p.abs().max_element()) && ((r.0.x - u0).abs() <= eps || (r.0.x - u1).abs() <= eps) {
             let h = 1e-3 * (u1 - u0);
             for inside in [u1 - h, u0 + h] {
-                let t = self.s.param_of(p, Some(DVec2::new(inside, r.0.y)));
+                let t = self.moved_param(by, p, Some(DVec2::new(inside, r.0.y)));
                 if t.1 < r.1 {
                     r = t;
                 }
@@ -2444,6 +2499,60 @@ impl GridSurface for GridNurbs<'_> {
             r.0.x = u0;
         }
         r
+    }
+}
+
+/// A B-spline surface moved `by` along its unit normal.
+struct GridOffset<'a> {
+    base: GridNurbs<'a>,
+    by: f64,
+}
+
+/// The derivatives of a surface moved `by` along its unit normal, from its own: exact, but for what the second ones have
+/// along the surface (that takes the third derivatives; how it bends is across it).
+fn moved_derivs([s, su, sv, suu, suv, svv]: [DVec3; 6], by: f64) -> [DVec3; 6] {
+    let across = su.cross(sv);
+    let long = across.length();
+    if long < 1e-300 {
+        return [s, su, sv, suu, suv, svv];
+    }
+    let n = across / long;
+    let along = |d: DVec3| (d - n * n.dot(d)) / long;
+    let (nu, nv) = (along(suu.cross(sv) + su.cross(suv)), along(suv.cross(sv) + su.cross(svv)));
+    [s + by * n, su + by * nu, sv + by * nv, suu - by * nu.length_squared() * n, suv - by * nu.dot(nv) * n, svv - by * nv.length_squared() * n]
+}
+
+impl GridSurface for GridOffset<'_> {
+    fn name(&self) -> &'static str {
+        "offset"
+    }
+    fn closed(&self) -> bool {
+        self.base.closed
+    }
+    fn range(&self) -> ((f64, f64), (f64, f64)) {
+        self.base.range()
+    }
+    fn breaks(&self, along_u: bool) -> &[f64] {
+        self.base.breaks(along_u)
+    }
+    fn derivs(&self, u: f64, v: f64) -> [DVec3; 6] {
+        moved_derivs(self.base.derivs(u, v), self.by)
+    }
+    fn derivs_grid(&self, us: &[f64], vs: &[f64]) -> Vec<[DVec3; 6]> {
+        let mut d = self.base.derivs_grid(us, vs);
+        for d in &mut d {
+            *d = moved_derivs(*d, self.by);
+        }
+        d
+    }
+    fn at(&self, u: f64, v: f64) -> DVec3 {
+        self.base.moved(self.by, self.base.on_surface(u), v)
+    }
+    fn param_from(&self, p: DVec3, seed: DVec2) -> (DVec2, f64) {
+        self.base.moved_param(self.by, p, Some(seed))
+    }
+    fn param_of(&self, p: DVec3, seed: Option<DVec2>) -> (DVec2, f64) {
+        self.base.param_moved(self.by, p, seed)
     }
 }
 
