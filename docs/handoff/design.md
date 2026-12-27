@@ -3,7 +3,17 @@
 Rewritten 12-27; the history is in git (this file at `8d0499ae99`). Briefs: `/root/lead-scratch/design/prompt-common.txt`, `prompt-design.txt`; the plan is docs/DESIGN.md.
 I own `crates/theme`, `crates/ui`, `crates/gallery`, the guard, app-core's widgets, the screens' migration. look owns icons, view cube, the 3D view's look, empty pages, `preferences-ui` (I have it for the typed-in values), `ui/src/page.rs`, analysis panels, section, Isolate, title bar.
 
-## Since 14:12 (read first)
+## Since 14:44 (read first)
+
+- **vibe2: no builds or tests of mine there until 16:30 UTC** (qa's release takes). My workspace check there is stopped.
+- **Queued**: the Insert commit `c6ee981c2b` (being checked since 14:22) and the text-room fix `803175ca` (starts 16:31).
+  Its tests are green on ymini2 (`ty10.log`). A field in a box of no size is hidden on purpose and is skipped.
+- **Pictures played** with the app of 14:34 (`design-next` at `1ff72e9b93`): `nx13c/cut-{light,dark}/`, `lost1/`.
+  Not looked at yet: all of `nx13c/`. In `lost1/` the red bubble, the amber bubble and the row on two lines are right; the pair that
+  overlaps shows as failed too (fault of the picture patch, mended in `nxapp-host.sh`): build again on spark with
+  `nxapp.sh`, which also takes in `99fe987fdc`, then `nxchain.sh` with new folder names.
+
+## From 14:12
 
 - **Insert commits** (squashed, `c6ee981c2b` in `design-typed` on main): unit `design-land0` (log `land0.out`), at 14:20 still
   in land.sh's clippy, so not queued yet. Look for QUEUED or LAND-RED.
