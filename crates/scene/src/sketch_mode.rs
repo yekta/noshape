@@ -849,10 +849,19 @@ enum Drop {
     Merge,
     /// Coincident with a curve.
     OnCurve,
+    /// On a circle or arc, level (true) or plumb with its centre, which the drag passed over (live2 hm1226-rimdrop).
+    OnRim(bool),
     /// The line's midpoint.
     Midpoint,
     /// An arc's end level (true) or plumb with its other end (live2 sketch-drags b1x: HORIZONTAL on release).
     Level(bool),
+}
+
+fn rim_centre(sk: &Sketch, curve: EntityId) -> Option<EntityId> {
+    match sk.entity(curve)?.geometry {
+        noshape_sketch::Geometry::Circle { center, .. } | noshape_sketch::Geometry::Arc { center, .. } => Some(center),
+        _ => None,
+    }
 }
 
 /// A direction through the tool's anchor (horizontal, vertical, square to, parallel to, a tangent line to a curve): one
@@ -3923,7 +3932,7 @@ impl SketchEditor {
             }));
             return match drop {
                 Some(Drop::Merge) => vec!["coincident"],
-                Some(Drop::OnCurve | Drop::Midpoint) => vec!["on-curve"],
+                Some(Drop::OnCurve | Drop::OnRim(_) | Drop::Midpoint) => vec!["on-curve"],
                 Some(Drop::Level(true)) => vec!["horizontal"],
                 Some(Drop::Level(false)) => vec!["vertical"],
                 None => Vec::new(),
@@ -8640,7 +8649,7 @@ impl SketchEditor {
                 near(pos).or_else(|| near(pointer?))
             })
             .min_by(|a, b| a.2.total_cmp(&b.2))
-            .map(|(e, q, _)| (e, q, Drop::OnCurve))
+            .map(|(e, q, _)| self.on_rim_by_centre(sk, e, pos).unwrap_or((e, q, Drop::OnCurve)))
             .or_else(|| {
                 // An arc's end level or plumb with its other end, within a line's reach (live2 sketch-drags b1x); a
                 // point the drag snapped onto earlier (woken) too, never the dragged line's own ends (live feel retaken
@@ -8691,6 +8700,26 @@ impl SketchEditor {
                     .min_by(|a, b| a.0.total_cmp(&b.0))
                     .map(|(_, other, at, h)| (other, at, Drop::Level(h)))
             })
+    }
+
+    /// A point dropped on a circle or arc whose centre the drag passed over, 4 px beside its plumb and not 6: straight above it
+    /// (live2 hm1226-rimdrop).
+    fn on_rim_by_centre(&self, sk: &Sketch, curve: EntityId, pos: DVec2) -> Option<(EntityId, DVec2, Drop)> {
+        const REACH_PX: f64 = 5.0;
+        let centre = rim_centre(sk, curve).filter(|c| self.woken.contains(c))?;
+        let (c, rim) = (sk.point(centre)?, sk.curve(curve)?);
+        let radius = match rim {
+            Curve2::Circle { radius, .. } | Curve2::Arc { radius, .. } => radius,
+            _ => return None,
+        };
+        let metric = self.screen_metric();
+        let seen = |v: DVec2| metric.as_ref().map_or(v.length(), |m| m.len(v));
+        let d = pos - c;
+        [(seen(DVec2::new(0.0, d.y)), DVec2::new(radius.copysign(d.x), 0.0), true), (seen(DVec2::new(d.x, 0.0)), DVec2::new(0.0, radius.copysign(d.y)), false)]
+            .into_iter()
+            .filter(|(off, to, _)| *off <= REACH_PX * self.world_per_px && rim.distance(c + *to) < radius * 1e-6)
+            .min_by(|a, b| a.0.total_cmp(&b.0))
+            .map(|(_, to, level)| (curve, c + to, Drop::OnRim(level)))
     }
 
     /// A press not yet a drag lets go without selecting what it pressed (a long press).
@@ -8925,7 +8954,12 @@ impl SketchEditor {
                         // The dragged geometry goes onto the curve; the curve stays (live sk31-busy-drag-free-rect s61: a
                         // rectangle's corner dropped on a free upright, the upright where it was).
                         let _ = data.sketch.drag(&[(DragHandle::Point(id), at)]);
-                        data.sketch.add_constraint(ConstraintKind::Coincident { a: id, b: target }).is_ok()
+                        let on = data.sketch.add_constraint(ConstraintKind::Coincident { a: id, b: target }).is_ok();
+                        if let (true, true, Drop::OnRim(level), Some(centre)) = (on, rested, drop, rim_centre(&data.sketch, target)) {
+                            let kind = if level { ConstraintKind::Horizontal { a: id, b: Some(centre) } } else { ConstraintKind::Vertical { a: id, b: Some(centre) } };
+                            let _ = data.sketch.add_constraint(kind);
+                        }
+                        on
                     };
                     if ok {
                         self.selection.retain(|e| data.sketch.entity(*e).is_some());
@@ -24302,6 +24336,37 @@ mod tests {
                 // One tied to nothing that stood there before the drag stays free (hm1225-slowplane s306).
                 let tied = tied && !(alone && from.x < 1e-3);
                 assert_eq!((plumb, at.x.abs() < 1e-9), (tied, tied), "from {from:?}, alone: {alone}, rest {rest} ms: {at:?}");
+            }
+        }
+    }
+
+    /// Live2 hm1226-rimdrop: a Point or a line's end dragged over a circle's centre and dropped on its rim, up to 4 px beside
+    /// the centre's plumb, stands straight above it; 6 px beside it, or not dragged over the centre, only on the rim.
+    #[test]
+    fn a_point_dropped_on_a_rim_above_the_centre_it_passed_is_plumb_with_it() {
+        let px = 0.275365e-3;
+        let (centre, radius) = (v(0.03, 0.02), 9.93e-3);
+        let from = v(5e-3, 5e-3);
+        for alone in [true, false] {
+            for (over, beside, plumb) in [(true, 0.0, true), (true, 2.0, true), (true, -4.0, true), (true, 6.0, false), (false, 0.0, false), (false, 4.0, false)] {
+                let (mut ed, mut d) = editor(Tool::Select);
+                ed.world_per_px = px;
+                d.sketch.add_circle(centre, radius);
+                let p = if alone { d.sketch.add_point(from) } else { let l = d.sketch.add_line(v(-0.015, -0.01), from); d.sketch.endpoints(l).unwrap().1 };
+                let x = beside * px;
+                let on = centre + v(x, (radius * radius - x * x).sqrt());
+                ed.pointer_move(&mut d, from, false, false);
+                ed.hover = d.sketch.pick(from, px * 4.0);
+                ed.tool_down(&mut d, from, ed.hover, false, false);
+                for q in [from.lerp(centre, 0.5), if over { centre } else { v(0.0, 0.03) }, on] {
+                    ed.tool_drag(&mut d, q);
+                }
+                ed.tool_up(&mut d, on);
+                let at = d.sketch.point(p).unwrap();
+                let has = |up: bool| d.sketch.constraints().any(|c| match c.kind { ConstraintKind::Vertical { .. } => up, ConstraintKind::Coincident { .. } => !up, _ => false });
+                assert_eq!((has(false), has(true)), (true, plumb), "alone {alone}, over the centre {over}, {beside} px beside: {at:?}");
+                let to = if plumb { centre + v(0.0, radius) } else { on };
+                assert!(at.distance(to) < if plumb { 1e-6 * px } else { 0.5 * px }, "alone {alone}, over the centre {over}, {beside} px beside: {at:?}, not {to:?}");
             }
         }
     }
