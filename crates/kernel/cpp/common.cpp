@@ -3678,7 +3678,7 @@ void crash_inside_kernel(uint8_t kind)
       return both.GetArrayOfTriangles(1).NbItems();
     };
     const int triangles = mesh();
-    const int reason    = run_budgeted(0.02, [&] { mesh(); });
+    const int reason    = run_budgeted(0.002, [&] { mesh(); });
     fail_op("mesh " + std::to_string(triangles) + ", then stopped " + std::to_string(reason));
   }
   else if (kind == 27)
