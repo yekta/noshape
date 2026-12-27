@@ -30,31 +30,49 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (12-27 05:00)
+## NOW (12-27 06:18)
 
-**05:53 12-27, newest first (wins over what stands below):**
+**06:18 12-27, newest first (wins over what stands below):**
+- **Order now:** (1) INTERFERENCE-ERROR-SAYS-NONE (P1) and the results of the ymini2 runs; (2) the rest.
+- **psui-face3 = e350311e37 (worktree psui-bom), 24 commits.** f1 (ticket 81382) ended red at 06:11: 1483 passed, 4 failed in part-studio-ui
+  in full, 1 in assembly-ui's picked tests; the thin-face tests are green with the rule and red without it. All five are changed, none has
+  run again yet:
+  - Section view seen end-on: two real faults in `section_handle_at` (section_manip.rs): the rings' dead centre still took the base when
+    the rings are gone, and a ring's axis line won over the base circle. The base is first now. The test's arrow point went from 90 to 60 px
+    up (90 px lies in the rings' dead centre at 10.87 degrees).
+  - Tests only: the graphics menu is opened by the ContextMenu event (these tests have no pick renderer), a feature row's hover waits its
+    100 ms, "Roll to here" is clicked instead of chosen by arrow keys (arrows close the menu, as live), the wrapped-row test reads
+    ui.ctx_menu's labels and measures "Select other…".
+- **Runs: unit psui-fchainc** (fchainc.sh/.log; psui-fchain, -fchain4 and -fchainb are done or stopped): f1b (those tests with and without
+  their fixes, f1b.log), f2, f3, stopping at the first red of these three; then f5 (interference), then f4 (configurations), red or green.
+  f1b was SYNCED and waited for the slot at 06:17 (pid 28136 held it). part-studio-ui in full has to run once more after f1b: not in the chain.
+  A background wait reports f1b's end. When f1b to f3 and that full run are green: copy AGENT_API.md, queue without asking.
+- **psui-interf = e49c906bf4 (worktree psui-bom2), on psui-insconf 078609c2e1, on psui-face3. Neither compiled nor tested.**
+  - Interference: `interferences`, `instance_interferences`, `interference` return `Checked { overlaps, not_computed }`; both dialogs list
+    such a pair in red ("A and B: couldn't be computed", the reason as tooltip), "No interferences" only when every pair was computed;
+    assembly_interference and analysis_interference answer `not_computed`. The wording is mine until live2's take on live comes.
+  - Tests in model-core, assembly, ops (more.rs), assembly-ui, part-studio-ui; f5 runs them with the change and, but for part-studio-ui's,
+    without it (red wanted), and writes AGENT_API.md to ymini2 agents/psui-bom2/out.
+  - Cause in the private file (vibe2 ~/tmp/psui/ggi, a Boolean Intersect in a copy, main's green build): the 88,812 mm³ part with the 8,276
+    mm³ one fails with "a face of the result came out inside out", so the new list should name it; not yet run with my build. With the 70,849
+    and 46,596 mm³ parts: "do not intersect", no error, not checked another way (for bool). In the ticket (db5daf63ef).
+    After landing: run assembly_interference on that copy, then delete vibe2 ~/tmp/psui/ggi and /root/psui-scratch/ggi by exact name.
+  - psui-insconf is one commit now; an instance's tooltip lists EVERY input, defaults too (live hm1227-asm-config-tip, two takes).
+  - **f4 and f5 no longer sync by themselves:** they test what is in ymini2 agents/psui-bom2/src. That sync ran in the background at 06:17,
+    not finished; it must print "SYNCED2 e49c906bf4". Don't edit psui-bom2 before that. After a later change there, sync again by hand.
+- Spark's compile check (pid 624522, opchk3.out) still waits; its folder has psui-interf's crates. Its wait hit the 2 h limit and was restarted.
+- **New, from qa through the lead (P3, test side only, qa files the ticket):** my 768970ab6d leaves a held drawing view out of the replay
+  state too often: hm1224-drw-viewdrag s2 to s4, s10 to s12, s42 to s44, s59 to s61; live reports Front as selected there.
+- Asked live2 at 06:14: hm1227-asm-rigid-edit ("Edit…" of a rigid Part Studio instance: parts, sketches, surfaces, configuration; the help
+  has it, ours doesn't). No ticket yet; no code before its take.
+
+**05:53 12-27:**
 - **SECTION-HATCH-GOGGLES: cause found, look has the case (message 05:42).** It is the mesher: part b0's display mesh has 12 to 60 open
   sides at every quality (134 of 207 faces ours, 73 go to BRepMesh; B-spline faces 0 and 2 are 5 to 11 % off in area); part s48 has
   triangles of one torus face turned the wrong way (GAPS 3/3/44/25). look's new mesher (05:27) doesn't fix b0, and on s48 it brings
   new faults (torus face 3: 11606 gaps, 461 ms for 13). Inferred, not shown by a ray count: that these very faces make the red pixels.
   Outputs /root/psui-scratch/gg/prm (main) and pr (new). **When look sends a sha:** render the section again; then delete vibe2
   ~/tmp/psui/gg and /root/psui-scratch/gg by exact name (look copies from there, so not before). Put the cause in the ticket (no names).
-- **psui-insconf (worktree psui-bom2, three "wip" commits on 5f89878a9d): all four points written at 05:52, nothing compiled yet.**
-  - Change configuration... of another document's part: its document, version, parts and sketches (read in the background); the button's
-    "Reset to default" / "Set to last viewed" read and set the panel's own values (before: Reset on a Large instance said "already
-    match" and did nothing); a number typed and confirmed with the tick at once now gets the workspace's unit (was lost before).
-  - An instance row's tooltip lists the inputs that aren't at their default ("Cfg block <1> Size Large"), looked up when it shows, for
-    own and other documents' parts. That defaults are left out is an assumption after the mates' tooltips: live2 is on
-    hm1227-asm-config-tip (05:42). Its look (name left, value right) is a guess too.
-  - `same_configuration` (ops) takes the document and counts a default value as none given (`bom::changed_values`).
-  - Tests: `another_documents_part_changes_its_configuration` (assembly-ui), the end of `another_documents_part_comes_in_the_asked_configuration` (ops e2e).
-  - **Run f4** (unit psui-fchain4, f4.log, by itself once psui-fchain has ended, red or green): these tests with and without the Reset fix
-    (red wanted), clippy, assembly, ops, assembly-ui, drawing in full. Don't edit psui-bom2 until f4.log says SYNCED. Keep psui-bom2's
-    base in mind: if psui-face3 needs a fix, rebase this onto it. When green: squash to one commit, land after psui-face3.
-  - Ask live2 later: does a configured subassembly's menu have "Change configuration..." (ours: yes, assumed)?
-- Runs, seen 05:52: f1 (ticket 81382) has the ymini2 slot since 05:47, compiling its first part; a background wait reports its end.
-  Spark's compile check still waits behind skasm's and qa's jobs (its folder now holds psui-insconf, which contains psui-face3).
-- psui-face3 stays in worktree psui-bom, untouched, while psui-fchain runs. When f1 to f3 are green: AGENT_API.md, queue without asking.
 
 **05:28 12-27:**
 - **psui-face2 is now psui-face3** (5f89878a9d, 24 commits, rebased on main e900033f25, the landed copies dropped), checked out in
