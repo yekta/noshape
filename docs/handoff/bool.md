@@ -41,7 +41,7 @@ Paths c2/… are in /root/bool-scratch; bool-keep on the Macs is ~/noshape-host/
      the binaries, and points.py doesn't split joined corpus names ("bool-corpus,corpus2"). Wanted: with no changed body it says "no
      body changed, nothing to judge" and how many it compared; if it compared nothing it FAILS.
    - Worktree bool-coreg now holds branch bool-doubt (item 5). Its vibe2 files (cli-b-coreg, cli-n-coreg) go after the 202 picks.
-2. SLIT EDGES: QUEUED 7630ca5235 at 20:30, not seen landed yet. picks6 clean. picks7 through: all 16 fail on main and slit alike,
+2. SLIT EDGES: LANDED 21:37 as d04b2456 (7630ca5235). Now picks7's comparison against main as it is, save the tables, then the spark clean-up. picks6 clean. picks7 through: all 16 fail on main and slit alike,
    at most 15 % more CPU and 4 % more memory (told the lead; table c2/slit/pk/big7-final.jsonl, reader cmp7.sh). None over
    20 GB. Once LANDED: save the tables, then delete spark ~/agents/bool-slitp and my picks output folders there (lead), but
    bool-g56 (0056's picks, c2/slit/g56) runs in bool-slitp since 20:41: let it end first.
@@ -69,9 +69,8 @@ Paths c2/… are in /root/bool-scratch; bool-keep on the Macs is ~/noshape-host/
    test took any reason); fixed, the test wants "too inexact".
    - TESTS GREEN on ymini 22:05 (5 of 5). PUBLIC CHECK DONE there: 231 documents, 504 tabs, no failed tab, SIX pairs newly named:
      cli-fillet-segv Part 1 with Parts 3, 4, 13, 14, 15; cli-draft-hang Part 2 with Part 3 (c2/doubt/out-mac.jsonl, reader named.py).
-   - STILL OPEN: are the six really apart? Their records are in c2/doubt/rec (the .txt with "path occt_doubtful"); the point check
-     `ovl 4000` ran out of its 110 s without a line. Run `cd c2/doubt/rec; ../../ovl/ovl 400 <record>.brep` one by one. Pairs really
-     apart must not be named (lead): then a finer condition is needed before landing.
+   - THE NEWLY NAMED PAIRS ARE RIGHT TO BE NAMED: by 4,000 points each the five of cli-fillet-segv share about 540 to 670 mm3 that
+     Interference left out until now. The sixth (cli-draft-hang, record f8fef91e in c2/doubt/rec): see the state file's last lines.
    - STILL OPEN: the goggles file with cli-doubt: unit bool-doubtv5 builds it on vibe2, then gog.sh -> c2/doubt/v2.out "V2 END",
      gog.jsonl. Both pairs (1,196 and about 190 mm3) must be named. g++-13 syntax check of boolean.cpp is clean.
    - Both good: `tools/tiers/land.sh` from bool-coreg. spark's runs of it are withdrawn.
