@@ -30,9 +30,21 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (12-27 13:37)
+## NOW (12-27 13:49)
 
-### 13:37 UTC 12-27, newest
+### 13:49 UTC 12-27, newest
+
+- **Lead 13:45: the release branch is cut (9a3f2d5a75); psui-nx may land for the next release.** Queue it as soon as
+  612f0a23db (the lead's stack, holds my three commits) is on main (~14:20) and the typed-mass tests are green.
+- **First: rebase psui-nx** (45457d75b0): `git rebase --onto 612f0a23db 8a1d5bf5ff` (can start before it is on main;
+  later `--onto origin/main 612f0a23db`). Conflicts seen with merge-tree: app-core os_menu.rs, properties_dialog.rs,
+  app/tests/style_guard.rs, assembly_panels.rs, assembly_view.rs. Then run the two guards with rustc alone
+  (/root/psui-scratch/sg/m.rs: style_guard + interface_glyphs), land.sh as a unit.
+- **Typed-mass tests:** in spark's build queue (behind qa's build), ~/tmp/psui/mt.sh, log mt.log there, on 45457d75b0
+  in ~/agents/psui-handoff; unit psui-mtwait writes the result to /root/psui-scratch/mtwait.log. ymini's c4 runs the
+  whole set from ~15:00. vibe2 was too loaded (load 50).
+
+### 13:37 UTC 12-27
 
 - **psui-nx (worktree psui-bom) = 45457d75b0**, now seven commits on 8a1d5bf5ff: as below (the four from the configured
   mass on have new names), plus UI-GLYPHS-IN-NO-FONT: 29 of the interface's own arrows and marks added to
@@ -45,7 +57,7 @@ docs/DECISIONS.md (read first; it wins over anything here).
   is 45457d75b0's tree (c4.log's first line names the older one). Wait bj33quh3x prints it.
 - **spark:** its guard stopped all our jobs ~13:25: rp (154 of 339 takes done, outputs kept in ~/tmp/psui/rp) and the
   compile check are out of the queue. Start rp again after qa's release takes (~16:00), one ticket at a time.
-- **psui-nx lands only when the lead says the branch is cut (~13:45).** design fixed the Insert dialog's search text
+- design fixed the Insert dialog's search text
   (0b2f5f463d, new look): expect it in the rebase, assembly's Insert dialog.
 - live2 13:18: rigid Edit…'s second run confirmed (hm1227-asm-rigid-more). Relay read to line 6074.
 - **Next:** read c4; then the next open P2/P3 of mine, or the rebase of psui-nx once the branch is cut.
