@@ -195,3 +195,21 @@ fn a_notched_plate_at_a_tiny_chord_keeps_the_planar_triangulation() {
     let want = surface_properties(&part).unwrap().mass;
     assert!((a - want).abs() < 1e-5 * want, "area {a}, the part's {want}");
 }
+
+/// A round plate with a hole 0.25 mm from its rim: at coarse steps the rim's chords cut through the hole, for which
+/// BRepMesh leaves both flat faces out. They are meshed finer then, with the faces around them (MESH-OPEN-242A83FE).
+#[test]
+fn a_hole_beside_a_coarse_rim_keeps_its_faces() {
+    let plate = make_cylinder(&Plane::new(DVec3::ZERO, DVec3::Z, DVec3::X), 0.04, 0.004, TAU).unwrap();
+    let c = DVec3::new(0.26f64.cos(), 0.26f64.sin(), 0.0) * 0.035 - DVec3::Z * 0.001;
+    let hole = make_cylinder(&Plane::new(c, DVec3::Z, DVec3::X), 0.00475, 0.006, TAU).unwrap();
+    let s = boolean(BooleanOp::Cut, &[plate], &[hole], &BooleanOptions::default()).unwrap().shape;
+    let diag = s.bounding_box(false).unwrap().diagonal();
+    set_rust_mesh(false);
+    for q in [9.0, 6.0, 3.0] {
+        let m = tessellate(&s, diag * q, 2.0 * TAU / 72.0 * q, true).unwrap();
+        assert!(m.faces.iter().all(|f| f.index_count > 0), "a face without triangles at {q}");
+        assert_watertight(&m);
+    }
+    set_rust_mesh(true);
+}

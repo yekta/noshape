@@ -1296,6 +1296,18 @@ private:
   }
 };
 
+// How many faces BRepMesh left without a triangle.
+size_t faces_left_out(const TopoDS_Shape& meshed)
+{
+  size_t n = 0;
+  for (TopExp_Explorer x(meshed, TopAbs_FACE); x.More(); x.Next())
+  {
+    TopLoc_Location l;
+    n += BRep_Tool::Triangulation(TopoDS::Face(x.Current()), l).IsNull() ? 1 : 0;
+  }
+  return n;
+}
+
 struct FaceTri
 {
   occ::handle<Poly_Triangulation> tri;
@@ -1554,13 +1566,16 @@ std::unique_ptr<OcMesh> mesh_prepare(const OcShape& s, double lin, double ang, b
     // Not Delabella for planar faces: it dereferences null on some of them
     // on macOS arm64 (features_a pattern_instance_references_survive_upstream_edit,
     // v0.4.6 CI run 39827462890).
-    occ::handle<BRepMesh_Context> ctx = new BRepMesh_Context();
     const FallbackCount           fallbacks = std::make_shared<std::atomic<size_t>>(0);
-    ctx->SetFaceDiscret(new BRepMesh_FaceDiscret(exact ? occ::handle<IMeshTools_MeshAlgoFactory>(new ExportAlgoFactory(fallbacks)) : occ::handle<IMeshTools_MeshAlgoFactory>(new PlanarCdtAlgoFactory(fallbacks))));
-    if (std::getenv("NOSHAPE_MESH_BREPMESH_POST") == nullptr)
-      ctx->SetPostProcessor(new DisplayPostProcessor());
-    if (exact)
-      ctx->SetPreProcessor(new EvenDiskRims());
+    const auto                    context   = [&] {
+      occ::handle<BRepMesh_Context> ctx = new BRepMesh_Context();
+      ctx->SetFaceDiscret(new BRepMesh_FaceDiscret(exact ? occ::handle<IMeshTools_MeshAlgoFactory>(new ExportAlgoFactory(fallbacks)) : occ::handle<IMeshTools_MeshAlgoFactory>(new PlanarCdtAlgoFactory(fallbacks))));
+      if (std::getenv("NOSHAPE_MESH_BREPMESH_POST") == nullptr)
+        ctx->SetPostProcessor(new DisplayPostProcessor());
+      if (exact)
+        ctx->SetPreProcessor(new EvenDiskRims());
+      return ctx;
+    };
     lap = std::make_unique<KernelTimer>("mesh.cache");
     // The faces the cache has (absolute deflections; no mesh faces, whose
     // triangulation is their geometry): only the others are meshed, alone,
@@ -1689,14 +1704,11 @@ std::unique_ptr<OcMesh> mesh_prepare(const OcShape& s, double lin, double ang, b
     }
     // BRepMesh's faces on a copy (not on the model's faces, which other parts and threads may share), the lock
     // released meanwhile; a mesh body's faces (their triangulation is their geometry) as before, in place.
-    std::optional<BRepBuilderAPI_Copy> copy;
+    std::optional<BRepBuilderAPI_Copy> copy, refined;
     if (meshed.ShapeType() != TopAbs_COMPOUND || meshed.NbChildren() > 0)
     {
       if (!mesh_faces && !locked)
         copy.emplace(meshed, false, false);
-      BRepMesh_IncrementalMesh mesher;
-      mesher.SetShape(copy ? copy->Shape() : meshed);
-      mesher.ChangeParameters() = prm;
       if (copy)
       {
         lock.unlock();
@@ -1715,10 +1727,37 @@ std::unique_ptr<OcMesh> mesh_prepare(const OcShape& s, double lin, double ang, b
       wall.at               = deadline_now(wall) + 60;
       if (outer == nullptr)
         t_deadline = &wall;
-      mesher.Perform(ctx, new_cancel_indicator()->Start());
+      const auto stopped = [&] { return wall.hit.load() || (outer != nullptr && outer->hit.load()); };
+      const auto perform = [&](const TopoDS_Shape& shape, double finer) {
+        BRepMesh_IncrementalMesh mesher;
+        mesher.SetShape(shape);
+        mesher.ChangeParameters() = prm;
+        mesher.ChangeParameters().Deflection /= finer;
+        mesher.ChangeParameters().Angle /= finer;
+        mesher.Perform(context(), new_cancel_indicator()->Start());
+      };
+      perform(copy ? copy->Shape() : meshed, 1);
+      // At coarse steps a face's outline can cut through a hole beside it: BRepMesh leaves the whole face out then
+      // (MESH-OPEN-242A83FE). All its faces again, finer, for their edges' nodes are shared. (At fine quality's 10
+      // degrees only slivers are left out, and finer steps trade one for another.)
+      size_t out = copy && prm.Angle > 0.18 ? faces_left_out(copy->Shape()) : 0;
+      for (double finer = 2; out > 0 && finer <= 4 && !stopped(); finer *= 2)
+      {
+        // (Of the copy: the model's faces aren't read with the lock released.)
+        BRepBuilderAPI_Copy again(copy->Shape(), false, false);
+        perform(again.Shape(), finer);
+        const size_t still = faces_left_out(again.Shape());
+        if (std::getenv("NOSHAPE_MESH_DEBUG"))
+          std::fprintf(stderr, "mesh: BRepMesh left %zu faces out, %zu at steps %g times finer\n", out, still, finer);
+        if (still < out && !stopped())
+        {
+          refined.emplace(again);
+          out = still;
+        }
+      }
       t_deadline = outer;
       slot.reset();
-      if (wall.hit.load() || (outer != nullptr && outer->hit.load()))
+      if (stopped())
         fail_op("the display mesh took too long");
       fail_if_cancelled();
       if (std::getenv("NOSHAPE_MESH_DEBUG"))
@@ -1736,7 +1775,10 @@ std::unique_ptr<OcMesh> mesh_prepare(const OcShape& s, double lin, double ang, b
       }
     }
     // A face's or edge's own shape BRepMesh meshed (the copy's).
-    auto meshed_of = [&](const TopoDS_Shape& x) -> TopoDS_Shape { return copy ? copy->ModifiedShape(x) : x; };
+    auto meshed_of = [&](const TopoDS_Shape& x) -> TopoDS_Shape {
+      const TopoDS_Shape first = copy ? copy->ModifiedShape(x) : x;
+      return refined ? refined->ModifiedShape(first) : first;
+    };
     for (int i = 1; i <= m->faces.Extent(); ++i)
     {
       const TopoDS_Face& f = TopoDS::Face(m->faces(i));
