@@ -32,14 +32,27 @@ docs/DECISIONS.md (read first; it wins over anything here).
 
 ## NOW (12-27 06:26)
 
-**06:48 12-27, newest first (wins over what stands below):**
-- **psui-face3 = 4c82fd3713 (26 commits):** new on top, TOOLTIP-AGAIN-AFTER-CLICK: the app was right, the replay runner came to
+**07:18 12-27, newest first (wins over what stands below):**
+- **f1b ended 07:11, red (3 tests); section view's and the arrows' tests are green. fchainc goes on with f5 (interference), then f4
+  (configurations); f2 and f3 did not run.** To fix on psui-face3 (4c82fd3713, clean), then f1b again, f2, f3, part-studio-ui in full:
+  1. `a_right_clicks_menu_and_the_camera_menu_choose_nothing_by_key`: only "graphics / space" (menu stays open). Real fault, cause
+     read in the code, not proven: the graphics menu is drawn inside the studio, where "space" is bound to ClearSelection
+     (actions.rs:218), and a binding runs before OsMenu's on_key_down. Bind "space" in the menu's own context as "tab" is (a MenuSpace
+     action: pointer_only → dismiss, else cx.propagate()) in os_menu.rs.
+  2. `nothing_lights_behind_an_open_right_click_menu`: "graphics: a middle drag: open true, moved false": likely the test, which
+     presses at `canvas()`, the point the menu was opened at: press and scroll well beside the menu instead. "camera: a middle drag:
+     open false, moved true": cause not known (row's menu passes the same step; the layer is drawn for the camera menu too);
+     look there first with a print of the view after the press, each move and the release.
+  3. `a_long_row_of_an_instance_menu_wraps…`: "Select other…" is in the menu's labels, but debug_bounds finds no such row (it does in
+     `select_other_from_a_faces_menu…`). Not known why; first see whether any row is found (menu:Hide), and whether it scrolls.
+- Spark: psui-interf's stack compiled there clean (06:53; without the app crate); ~/tmp/psui/opchk4.out checks the app crate with
+  the runner fix ("END4 rc").
+- **psui-face3's top commit:** TOOLTIP-AGAIN-AFTER-CLICK: the app was right, the replay runner came to
   the tool anew from 40 px above; it stays put now (ui_script.rs, both runners). Tick when hm1225-corner-cha t1/t2 match.
 - **psui-interf = f7d0098a56:** plus a test from live's hm1227-asm-interference-odd-parts (a 0.0001 mm plate through a block is
   listed; live listed all pairs without a message, so neither bubble was seen on screen). Synced to ymini2 psui-bom2.
 - **hm1227-asm-rigid-edit:** live2's probe: the dialog is called "Edit Part Studio instance" (document's name, studio, Size input,
   part list); the two full takes follow, no code before them.
-- At 06:45 f1b still waited on ymini2, next after look's run (since 06:41); spark's compile check behind skasm's slot job.
 - **psui-interf (a9dba30e5b): live's words are in.** Both dialogs show live's bubble while they're open: red "An error
   occurred while checking for interferences." when no pair could be computed, else yellow "Some interferences may be missing. Try again
   with a subset of instances."; the failed pairs stay listed in red with the reason; the two ops answer `not_computed` and `message`
