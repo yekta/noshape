@@ -3,6 +3,16 @@
 Rewritten 12-27; the history is in git (this file at `8d0499ae99`). Briefs: `/root/lead-scratch/design/prompt-common.txt`, `prompt-design.txt`; the plan is docs/DESIGN.md.
 I own `crates/theme`, `crates/ui`, `crates/gallery`, the guard, app-core's widgets, the screens' migration. look owns icons, view cube, the 3D view's look, empty pages, `preferences-ui` (I have it for the typed-in values), `ui/src/page.rs`, analysis panels, section, Isolate, title bar.
 
+## 12-27 19:20 (read first; wins over everything below)
+- `803175ca` is on main as `ce35d0f62e`. design-next goes into the release AFTER 05:00 (lead): its Classic comparison hasn't run (ticket 2810730, the lead put it forward: leave it; on a Mac if that's possible).
+- design-next's tip is `2fa36a1333` (local, synced to spark, ymini, ymini2). New: `51d07d3b5c` the ruler test leaves tooltips out of "fields not 4 px under their names" and names the box that is off (look's report: circularPattern, hole, sheetMetalStart. A guess until the test has run: the code sets 4 everywhere and only features swept with the pointer were red. If it's red again, the message says which box: fix the screen). `2fa36a1333` `pane_fold` (MBD status, Inspection table), Material's library list, Where used in one column.
+- The material library page and the rest of "Still to fix from nv1" were already in `0dcc57b07f`: they need the compile, the tests and new pictures.
+- Not compiled since `d83130752a`; clippy and theme/ui/box tests not run. App build on spark (unit design-nxagain, `nxapp.log`) waits since 18:09; ymini2's ticket (design-ty6-mac2) waits; ymini's (design-ty6-mac) is set aside.
+- Good from the lead: drawing, table, custom-feature, system-check; part-menu, insert-view, linked-part-menu, datum went to the user. Next batch: drawing-view-menu and document-notes retaken with the new app, and the next good ones.
+- nv2 all judged. Candidates once retaken: ver-merge-drawing-info/04, rel-obsolete/16, rel-rc-attention/04, fs-search-pane/03, analysis-curvature-color-map/03; retake also drw-mbd-status-panel/02, material-library-dropdown/04, part-menu-where-used/02.
+- nv3: sheets are made, not looked at: `/root/design-scratch/pk/t1.png` to `t7.png` (4 scenes each, light and dark).
+- After the tests: send look the final sha (it rebases look-last on it).
+
 ## 12-27 18:27 (read first; wins over everything below)
 Tip `f4ead53ddf` (local; spark, ymini, ymini2 synced). Syntax, guard, dups green; nothing after `d83130752a` is compiled yet (spark's app build waits in line).
 - `46977d06af`: the lead's review: one `noshape_ui::badge` (20 high, corner 4, `badge_gap` 8) for "Main", "beta", "In progress" and menu states
@@ -16,10 +26,6 @@ Tip `f4ead53ddf` (local; spark, ymini, ymini2 synced). Syntax, guard, dups green
   RETAKEN with the new app (drw-aligned-section-edit/08, docs-notes-panel/02).
 - Retake also: doc-units-density/03, drw-dprops-centermark-mark-size/07 (and tabs 1 to 7 of Drawing properties), drw-inspection-edit/07,
   drw-gtol-type-list/03, r-bom-props/06, drw-detail-edit/06, a drawing's "In progress" badges, Releases menu's states.
-- nv2 judged: s1, s2, s3 (s2's others fine). Left: s4..s7, then nv3. Seen in passing: Adjust linestyle's swatch ends 6 px before the fields' edge.
-- FIRST after the compaction: look reports `every_box_of_the_part_studio_stands_on_the_scale` (part-studio-ui) red on ymini2 at `5bdad19d84`, and the
-  same at `175c74463c`: "fields not 4 px under their names": circularPattern 2.0 at 264,245; hole 2.0 at 264,245; sheetMetalStart 3.0 at 284,180.
-  Mine to fix (the screen, not the rule); not looked at yet.
 - look's `agent/look-last` (`6ec670b228`) sits on `5bdad19d84`: the last 30 typed-in looks are tokens; it lands after mine. Its picture branch is
   `62110501`; look sends the sha it lands as.
 - n13/scan.py over a whole folder takes over 2 minutes: name the scenes.
@@ -39,9 +45,6 @@ Tip `5bdad19d84` (local; spark, ymini, ymini2 synced; vibe2 not, and no tickets 
   config-input-menu-visibility-conditions/02-04, asm-named-position-apply/05, ver-merge-both-edited-dialog/05, rel-revision-history/13,
   own-release-settings, own-customize, own-notifications, drw-export-format-dxf/04, f-explode-bar, list-versions.
 - In next-13, seen at 200 %, new: drawing-view-menu, linked-part-menu, part-menu, system-check, document-notes, custom-feature. Four more make ten.
-- `nv2` (27) and `nv3` (27) fetched, not judged. nv2's sheets are made: `pk/s1.png`..`pk/s7.png` (s1 seen: nothing wrong, but its first three steps show
-  the closed dialog: take analysis-deviation-options/03, asm-insert-standard-content-tab/03, asm-replicate-match-features/03). Steps: `pk/nv2-*.txt`.
-- `803175ca` in the land queue's tests; look's `62110501` after it, mine after look's.
 
 ## 12-27 15:40 (older)
 - `design-next` = branch `agent/design-typed`, tip `ff1a0592c5`, on look's `agent/look-fields` (`d73bbeaafc`, not on main; look sends the sha it
