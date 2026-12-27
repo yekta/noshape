@@ -445,3 +445,13 @@ for _live, _ours, _same in (("334.8 deg", "93.6 deg", True), ("334.8 deg", "93.6
     a, b = _anim(_live, 1), _anim(_ours, 2)
     run.same_animation_moment(a, b)
     assert (a == b) == _same, (_live, _ours, b)
+
+# A part picked in Insert, not placed: left out of ours' places only while live's own rows name it and the dialog is open.
+def _insert(names, rows, title="Insert parts and assemblies"):
+    return {"dialog": {"title": title}, "features": {"rows": [{"name": n} for n in rows]}, "assembly": {"instances": [{"name": n} for n in names]}}
+
+
+for _rows, _title, _same in ((["A", "B"], "Insert parts and assemblies", True), (["A"], "Insert parts and assemblies", False), (["A", "B"], "Mate", False)):
+    a, b = _insert(["A"], _rows, _title), _insert(["A", "B"], ["A", "B"], _title)
+    run.insert_pending_unsaved(a, b)
+    assert (a["assembly"] == b["assembly"]) == _same, (_rows, _title, b)
