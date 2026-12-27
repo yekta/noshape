@@ -31,15 +31,14 @@
 #include <GeomAPI_Interpolate.hxx>
 #include <Geom_BSplineCurve.hxx>
 #include <Geom_BSplineSurface.hxx>
-#include <Geom_Line.hxx>
 #include <Geom_OffsetSurface.hxx>
-#include <Geom_Plane.hxx>
 #include <Geom_RectangularTrimmedSurface.hxx>
 #include <Geom_TrimmedCurve.hxx>
 #include <IntTools_Context.hxx>
 #include <NCollection_Array1.hxx>
 #include <NCollection_Array2.hxx>
 #include <NCollection_HArray1.hxx>
+#include <Standard_Failure.hxx>
 #include <TopExp.hxx>
 #include <TopExp_Explorer.hxx>
 #include <TopoDS.hxx>
@@ -312,22 +311,48 @@ TopAbs_Orientation way_round(const TopoDS_Shape& face, const TopoDS_Shape& edge)
   return TopAbs_FORWARD;
 }
 
+// An opening: how far the strips along it go, out of the part.
+struct Opening
+{
+  TopoDS_Face plain; // (facing its own surface's way)
+  bool        turned;
+  double      reach;
+};
+
 // One edge of an opening: the sheet's edge that is its offset, on the sheet's face `on`, the offset of `kept`.
 struct Mouth
 {
+  int         opening;
   TopoDS_Edge edge, own;
   TopoDS_Face on, kept;
 };
 
-// A strip's side at a vertex of the sheet, kept to join it to the strip of an adjoining opening.
-struct Side
+constexpr int              ROWS = 4; // (of a strip's points past its edge)
+using Across = std::array<gp_Pnt, ROWS + 1>;
+
+// Where the strips on both sides of a vertex of the sheet's edge meet.
+struct Corner
 {
-  int                opening;
-  TopoDS_Edge        edge;
-  TopoDS_Face        kept;
-  TopAbs_Orientation in_strip;
-  gp_Vec             out, into; // (past the opening; along the strip)
+  std::vector<std::pair<int, int>> mouths; // (which mouth, and which end of it)
+  gp_Vec                           way;
+  Across                           points;
+  TopoDS_Edge                      side;
 };
+
+// The poles of the curve of degree ROWS through points evenly apart.
+Across poles_through(const Across& at)
+{
+  static constexpr double BY[3][ROWS + 2] = {{-13, 48, -36, 16, -3, 12}, {13, -64, 120, -64, 13, 18}, {-3, 16, -36, 48, -13, 12}};
+  Across                  poles = at;
+  for (int i = 0; i < 3; ++i)
+  {
+    gp_XYZ sum(0, 0, 0);
+    for (int k = 0; k <= ROWS; ++k)
+      sum += at[(size_t)k].XYZ() * (BY[i][k] / BY[i][ROWS + 1]);
+    poles[(size_t)i + 1] = gp_Pnt(sum);
+  }
+  return poles;
+}
 
 // The edge's curve from w0 to w1 as it is, if it is a spline without weights.
 occ::handle<Geom_BSplineCurve> own_spline(const occ::handle<Geom_Curve>& c, double w0, double w1)
@@ -385,7 +410,9 @@ struct Sheet
   TopoDS_Shell                                      sheet;
   std::vector<std::pair<TopoDS_Shape, TopoDS_Face>> parts; // (the sheet's faces with the kept face each goes on from)
   ShapeIMap                                         ends;  // (the strips' far edges)
-  std::map<const void*, std::vector<Side>>          corners;
+  std::vector<Opening>                              openings;
+  std::vector<Mouth>                                mouths;
+  std::map<const void*, Corner>                     corners;
 
   Sheet(const TopoDS_Shape& shell, const TopoDS_Shell& open, const ShapeIMap& removed, BRepOffset_MakeSimpleOffset& offset, double t, std::string& why)
       : shell(shell), open(open), removed(removed), offset(offset), t(t), why(why)
@@ -441,7 +468,7 @@ struct Sheet
     return true;
   }
 
-  bool mouths_of(const TopoDS_Face& opening, std::vector<Mouth>& mouths)
+  bool mouths_of(const TopoDS_Face& opening, int number)
   {
     for (TopExp_Explorer e(opening, TopAbs_EDGE); e.More(); e.Next())
     {
@@ -454,94 +481,292 @@ struct Sheet
       const TopoDS_Shape edge = image(e.Current()), on = image(kept);
       if (edge.IsNull() || edge.ShapeType() != TopAbs_EDGE || on.IsNull())
         return no("an opening's edge has no offset");
-      mouths.push_back({TopoDS::Edge(edge.Oriented(TopAbs_FORWARD)), TopoDS::Edge(e.Current().Oriented(TopAbs_FORWARD)), TopoDS::Face(on), kept});
+      mouths.push_back({number, TopoDS::Edge(edge.Oriented(TopAbs_FORWARD)), TopoDS::Edge(e.Current().Oriented(TopAbs_FORWARD)), TopoDS::Face(on), kept});
     }
     return true;
   }
 
-  // The side of a strip at its vertex v, a line to `to`; the one the strip beside it made there if there is one.
-  bool side_at(const TopoDS_Vertex& v, const gp_Pnt& to, ShapeIMap& at, std::vector<TopoDS_Edge>& sides, TopoDS_Edge& side)
+  // Out of the part at a parameter of the opening's own edge.
+  bool out_at(const Mouth& m, double w, gp_Vec& out) const
   {
-    if (const int i = at.FindIndex(v))
-    {
-      side               = sides[(size_t)i - 1];
-      const double apart = BRep_Tool::Pnt(TopExp::LastVertex(side)).Distance(to);
-      if (apart > 0.02 * t)
-        return no("two strips part at a corner");
-      build.UpdateVertex(TopExp::LastVertex(side), apart * 1.01 + 1e-9);
-      build.UpdateEdge(side, apart * 1.01 + 1e-9);
-      return true;
-    }
-    const gp_Pnt from = BRep_Tool::Pnt(v);
-    const gp_Vec way(from, to);
-    TopoDS_Vertex end;
-    build.MakeVertex(end, to, 1e-9);
-    build.MakeEdge(side, new Geom_Line(from, gp_Dir(way)), std::max(1e-9, BRep_Tool::Tolerance(v)));
-    build.Add(side, v.Oriented(TopAbs_FORWARD));
-    build.Add(side, end.Oriented(TopAbs_REVERSED));
-    build.Range(side, 0, way.Magnitude());
-    at.Add(v);
-    sides.push_back(side);
-    return true;
-  }
-
-  // The strips along the opening's edges, as far past it as its farthest offset falls short of it and half a wall more.
-  bool strips_of(int opening)
-  {
-    const TopoDS_Face  face   = TopoDS::Face(removed(opening));
-    const TopoDS_Face  plain  = TopoDS::Face(face.Oriented(TopAbs_FORWARD));
-    const bool         turned = (face.Orientation() == TopAbs_REVERSED) != (shell.Orientation() == TopAbs_REVERSED);
-    std::vector<Mouth> mouths;
-    if (!mouths_of(face, mouths))
+    const Opening&    o = openings[(size_t)m.opening];
+    const gp_Pnt2d    q = BRepAdaptor_Curve2d(m.own, o.plain).Value(w);
+    BRepLProp_SLProps p(BRepAdaptor_Surface(o.plain, false), q.X(), q.Y(), 1, 1e-9);
+    if (!p.IsNormalDefined())
       return false;
-    const BRepAdaptor_Surface outer(plain, false);
-    // Out of the part at a parameter of the opening's own edge.
-    const auto out_at = [&](const Mouth& m, double w, gp_Dir& out) {
-      const gp_Pnt2d    q = BRepAdaptor_Curve2d(m.own, plain).Value(w);
-      BRepLProp_SLProps p(outer, q.X(), q.Y(), 1, 1e-9);
-      if (!p.IsNormalDefined())
+    out = gp_Vec(o.turned ? p.Normal().Reversed() : p.Normal());
+    return true;
+  }
+
+  // The strips' way at a parameter of an edge's offset: in the sheet's tangent plane, steepest towards the opening.
+  bool steepest(const Mouth& m, double w, gp_Vec& way, gp_Vec& n, gp_Vec& out) const
+  {
+    const gp_Pnt2d    q = BRepAdaptor_Curve2d(m.edge, m.on).Value(w);
+    BRepLProp_SLProps p(BRepAdaptor_Surface(m.on), q.X(), q.Y(), 1, 1e-9);
+    if (!out_at(m, w, out) || !p.IsNormalDefined())
+      return false;
+    n              = gp_Vec(p.Normal());
+    const gp_Vec s = out - n * n.Dot(out);
+    way            = s * (openings[(size_t)m.opening].reach / std::max(0.05, s.SquareMagnitude()));
+    return true;
+  }
+
+  // The openings with their edges; a strip goes as far past its opening as the farthest offset falls short and half a wall more.
+  bool find_mouths()
+  {
+    for (int i = 1; i <= removed.Extent(); ++i)
+    {
+      const TopoDS_Face face  = TopoDS::Face(removed(i));
+      const size_t      first = mouths.size();
+      openings.push_back({TopoDS::Face(face.Oriented(TopAbs_FORWARD)), (face.Orientation() == TopAbs_REVERSED) != (shell.Orientation() == TopAbs_REVERSED), 0});
+      if (!mouths_of(face, i - 1))
         return false;
-      out = turned ? p.Normal().Reversed() : p.Normal();
+      double shortest = 0;
+      for (size_t k = first; k < mouths.size(); ++k)
+      {
+        const BRepAdaptor_Curve moved(mouths[k].edge), own(mouths[k].own);
+        for (int j = 0; j <= 16; ++j)
+        {
+          const double w = moved.FirstParameter() + (moved.LastParameter() - moved.FirstParameter()) * j / 16;
+          gp_Vec       out;
+          if (!out_at(mouths[k], w, out))
+            return no("an opening has no normal at its edge");
+          shortest = std::min(shortest, gp_Vec(own.Value(w), moved.Value(w)).Dot(out));
+        }
+      }
+      openings.back().reach = 0.5 * t - shortest;
+    }
+    return true;
+  }
+
+  // The direction in which the edge between two faces of the sheet runs out at its vertex v.
+  bool seam_out(const Mouth& a, const Mouth& b, const TopoDS_Vertex& v, gp_Vec& way) const
+  {
+    ShapeIMap others;
+    TopExp::MapShapes(b.on, TopAbs_EDGE, others);
+    for (TopExp_Explorer e(a.on, TopAbs_EDGE); e.More(); e.Next())
+    {
+      const TopoDS_Edge edge = TopoDS::Edge(e.Current().Oriented(TopAbs_FORWARD));
+      TopoDS_Vertex     v0, v1;
+      TopExp::Vertices(edge, v0, v1);
+      if (!others.Contains(edge) || v0.IsSame(v1) || !(v0.IsSame(v) || v1.IsSame(v)))
+        continue;
+      const BRepAdaptor_Curve c(edge);
+      gp_Pnt                  p;
+      c.D1(v0.IsSame(v) ? c.FirstParameter() : c.LastParameter(), p, way);
+      if (way.Magnitude() < 1e-12)
+        return false;
+      way = way.Normalized() * (v0.IsSame(v) ? -1 : 1);
       return true;
+    }
+    return false;
+  }
+
+  // The way the two strips at a vertex share: on along the edge between their faces, or past both openings that meet there.
+  bool way_at(const TopoDS_Vertex& v, Corner& c) const
+  {
+    const Mouth &a = mouths[(size_t)c.mouths[0].first], &b = mouths[(size_t)c.mouths[1].first];
+    const auto   end = [](const Mouth& m, int last) { double w[2]; BRep_Tool::Range(m.edge, w[0], w[1]); return w[last]; };
+    gp_Vec       way_b, n, m, out_a, out_b;
+    if (!steepest(a, end(a, c.mouths[0].second), c.way, n, out_a) || !steepest(b, end(b, c.mouths[1].second), way_b, m, out_b))
+      return false;
+    const double ra = openings[(size_t)a.opening].reach, rb = openings[(size_t)b.opening].reach;
+    if (a.opening == b.opening)
+    {
+      gp_Vec on;
+      if (!a.on.IsSame(b.on) && seam_out(a, b, v, on) && on.Dot(out_a) > 0.3)
+        c.way = on * (ra / on.Dot(out_a));
+      return true;
+    }
+    const gp_Vec p = out_a - n * n.Dot(out_a), q = out_b - n * n.Dot(out_b);
+    const double pp = p.Dot(p), pq = p.Dot(q), qq = q.Dot(q), det = pp * qq - pq * pq;
+    if (det > 1e-2 * pp * qq)
+      c.way = p * ((ra * qq - rb * pq) / det) + q * ((rb * pp - ra * pq) / det);
+    else if (pq < 0)
+      return false;
+    else if (way_b.Magnitude() > c.way.Magnitude())
+      c.way = way_b;
+    return c.way.Magnitude() < 8 * std::max(ra, rb);
+  }
+
+  // From a parameter of an edge's offset on over the kept face's own surface, and straight on where that ends.
+  bool walk(const Mouth& m, const occ::handle<Geom_Surface>& moved, double w, const gp_Pnt& from, const gp_Vec& way, const gp_Vec& n, Across& at) const
+  {
+    for (int j = 0; j <= ROWS; ++j)
+      at[(size_t)j] = from.Translated(way * ((double)j / ROWS));
+    if (moved.IsNull())
+      return false;
+    const gp_Vec on = way.Normalized(), aside = n.Crossed(on);
+    double       u0, u1, v0, v1;
+    moved->Bounds(u0, u1, v0, v1);
+    const auto within = [](double x, double lo, double hi, bool round) { return round || (x > lo - 1e-7 * (hi - lo) && x < hi + 1e-7 * (hi - lo)); };
+    // The surface's point at a part of the way, found from q, and the straight way on from there.
+    const auto point = [&](double part, gp_Pnt2d& q, gp_Pnt& p, gp_Vec& ahead) {
+      const gp_Pnt to = from.Translated(way * part);
+      for (int turn = 0; turn < 20; ++turn)
+      {
+        gp_Vec du, dv;
+        moved->D1(q.X(), q.Y(), p, du, dv);
+        const gp_Vec so(to, p);
+        const double e = so.Dot(on), f = so.Dot(aside), a = du.Dot(on), b = dv.Dot(on), c = du.Dot(aside), d = dv.Dot(aside), det = a * d - b * c;
+        if (std::abs(det) < 1e-6 * du.Magnitude() * dv.Magnitude())
+          return false;
+        ahead = (du * d - dv * c) * (way.Magnitude() / det);
+        if (std::max(std::abs(e), std::abs(f)) < 1e-10)
+          return within(q.X(), u0, u1, moved->IsUPeriodic()) && within(q.Y(), v0, v1, moved->IsVPeriodic()) && p.Distance(to) < 0.5 * way.Magnitude();
+        q.SetCoord(q.X() - (e * d - f * b) / det, q.Y() - (a * f - c * e) / det);
+      }
+      return false;
     };
-    double shortest = 0;
+    gp_Pnt2d q = BRepAdaptor_Curve2d(m.own, m.kept).Value(w);
+    gp_Pnt   p;
+    gp_Vec   ahead;
+    if (!point(0, q, p, ahead))
+      return true;
+    double done = 0;
+    for (int j = 1; j <= ROWS; ++j)
+    {
+      gp_Pnt2d next = q;
+      gp_Pnt   there;
+      gp_Vec   then;
+      if (done < (double)(j - 1) / ROWS || !point((double)j / ROWS, next, there, then))
+      {
+        if (done == (double)(j - 1) / ROWS)
+          for (double step = 0.5 / ROWS; step > 1e-6; step /= 2)
+          {
+            next = q;
+            if (point(done + step, next, there, then))
+              done += step, q = next, p = there, ahead = then;
+          }
+        at[(size_t)j] = p.Translated(ahead * ((double)j / ROWS - done));
+        continue;
+      }
+      done = (double)j / ROWS, q = next, p = there, ahead = then;
+      at[(size_t)j] = p;
+    }
+    return true;
+  }
+
+  // The offset of a kept face's whole surface, past the face's edges.
+  occ::handle<Geom_Surface> whole(const Mouth& m) const
+  {
+    occ::handle<Geom_Surface> base = BRep_Tool::Surface(m.kept);
+    while (base->IsKind(STANDARD_TYPE(Geom_RectangularTrimmedSurface)))
+      base = occ::down_cast<Geom_RectangularTrimmedSurface>(base)->BasisSurface();
+    double w0, w1;
+    BRep_Tool::Range(m.edge, w0, w1);
+    const double   w  = 0.5 * (w0 + w1);
+    const gp_Pnt   at = BRepAdaptor_Curve(m.edge).Value(w);
+    const gp_Pnt2d q  = BRepAdaptor_Curve2d(m.own, m.kept).Value(w);
+    for (const double by : {t, -t})
+    {
+      const occ::handle<Geom_Surface> moved = new Geom_OffsetSurface(base, by);
+      if (moved->Value(q.X(), q.Y()).Distance(at) < 0.01 * t)
+        return moved;
+    }
+    return {};
+  }
+
+  bool strips()
+  {
+    if (!find_mouths())
+      return false;
+    std::vector<occ::handle<Geom_Surface>> moved;
+    for (size_t i = 0; i < mouths.size(); ++i)
+    {
+      try
+      {
+        moved.push_back(whole(mouths[i]));
+      }
+      catch (const Standard_Failure&)
+      {
+        moved.push_back({});
+      }
+      TopoDS_Vertex v[2];
+      TopExp::Vertices(mouths[i].edge, v[0], v[1]);
+      for (int last = 0; last < 2; ++last)
+        corners[v[last].TShape().get()].mouths.push_back({(int)i, last});
+    }
     for (const Mouth& m : mouths)
     {
-      const BRepAdaptor_Curve moved(m.edge), own(m.own);
-      for (int i = 0; i <= 16; ++i)
+      TopoDS_Vertex v[2];
+      TopExp::Vertices(m.edge, v[0], v[1]);
+      for (const TopoDS_Vertex& at : v)
       {
-        const double w = moved.FirstParameter() + (moved.LastParameter() - moved.FirstParameter()) * i / 16;
-        gp_Dir       out;
-        if (!out_at(m, w, out))
-          return no("an opening has no normal at its edge");
-        shortest = std::min(shortest, gp_Vec(own.Value(w), moved.Value(w)).Dot(gp_Vec(out)));
+        Corner& c = corners[at.TShape().get()];
+        if (!c.side.IsNull())
+          continue;
+        if (c.mouths.size() != 2)
+          return no("more than two of the openings' edges meet");
+        if (!way_at(at, c))
+          return no("two openings meet too sharply");
+        if (!side_of(at, c, moved))
+          return no("a strip's side failed");
       }
     }
-    const double reach = 0.5 * t - shortest;
-    // The way on at a parameter of an edge's offset: in the sheet's tangent plane, steepest towards the opening.
-    const auto way_on = [&](const Mouth& m, double w, gp_Vec& way) {
-      gp_Dir            out;
-      const gp_Pnt2d    q = BRepAdaptor_Curve2d(m.edge, m.on).Value(w);
-      BRepLProp_SLProps p(BRepAdaptor_Surface(m.on), q.X(), q.Y(), 1, 1e-9);
-      if (!out_at(m, w, out) || !p.IsNormalDefined())
-        return false;
-      const gp_Vec n(p.Normal()), s = gp_Vec(out) - n * n.Dot(gp_Vec(out));
-      way = s * (reach / std::max(0.05, s.SquareMagnitude()));
-      return true;
-    };
-    ShapeIMap                at;
-    std::vector<TopoDS_Edge> sides;
-    for (const Mouth& m : mouths)
-      if (!strip(opening, m, way_on, at, sides))
+    for (size_t i = 0; i < mouths.size(); ++i)
+      if (!strip(mouths[i], moved[i]))
         return false;
     return true;
   }
 
-  template <class WayOn> bool strip(int opening, const Mouth& m, const WayOn& way_on, ShapeIMap& at, std::vector<TopoDS_Edge>& sides)
+  // The strips' side at a vertex: the mean of the two surfaces' ways on.
+  bool side_of(const TopoDS_Vertex& v, Corner& c, const std::vector<occ::handle<Geom_Surface>>& moved)
   {
-    double                        w0, w1;
-    const occ::handle<Geom_Curve> along = BRep_Tool::Curve(m.edge, w0, w1);
+    const gp_Pnt from = BRep_Tool::Pnt(v);
+    int          found = 0;
+    for (const auto& [i, last] : c.mouths)
+    {
+      const Mouth& m = mouths[(size_t)i];
+      double       w[2];
+      gp_Vec       way, n, out;
+      Across       at;
+      BRep_Tool::Range(m.edge, w[0], w[1]);
+      if (!steepest(m, w[last], way, n, out))
+        return false;
+      const bool there = walks(m, moved[(size_t)i], w[last], from, c.way, n, at);
+      for (size_t j = 0; j <= ROWS; ++j)
+        c.points[j] = there && found ? gp_Pnt((c.points[j].XYZ() + at[j].XYZ()) / 2) : there || &m == &mouths[(size_t)c.mouths[0].first] ? at[j] : c.points[j];
+      found += there;
+    }
+    NCollection_Array1<gp_Pnt> poles(1, ROWS + 1);
+    const Across               by = poles_through(c.points);
+    for (int j = 0; j <= ROWS; ++j)
+      poles(j + 1) = by[(size_t)j];
+    NCollection_Array1<double> knots(1, 2);
+    knots(1) = 0, knots(2) = 1;
+    NCollection_Array1<int> all(1, 2);
+    all.Init(ROWS + 1);
+    TopoDS_Vertex end;
+    build.MakeVertex(end, c.points[ROWS], 1e-9);
+    build.MakeEdge(c.side, new Geom_BSplineCurve(poles, knots, all, ROWS), std::max(1e-9, BRep_Tool::Tolerance(v)));
+    build.Add(c.side, v.Oriented(TopAbs_FORWARD));
+    build.Add(c.side, end.Oriented(TopAbs_REVERSED));
+    build.Range(c.side, 0, 1);
+    return true;
+  }
+
+  bool walks(const Mouth& m, const occ::handle<Geom_Surface>& moved, double w, const gp_Pnt& from, const gp_Vec& way, const gp_Vec& n, Across& at) const
+  {
+    try
+    {
+      return walk(m, moved, w, from, way, n, at);
+    }
+    catch (const Standard_Failure&)
+    {
+      return false;
+    }
+  }
+
+  bool strip(const Mouth& m, const occ::handle<Geom_Surface>& moved)
+  {
+    double                         w0, w1;
+    const occ::handle<Geom_Curve>  along = BRep_Tool::Curve(m.edge, w0, w1);
     occ::handle<Geom_BSplineCurve> first = own_spline(along, w0, w1);
+    TopoDS_Vertex                  v0, v1;
+    TopExp::Vertices(m.edge, v0, v1);
+    const bool    ring = v0.IsSame(v1); // (one edge all round: its strip's two sides are one seam)
+    const Corner &c0 = corners[v0.TShape().get()], &c1 = corners[v1.TShape().get()];
     // (Its own knots among the points: where a sheet's edge bends.)
     std::vector<double> at_params = {w0};
     for (int i = 2; !first.IsNull() && i < first->NbKnots(); ++i)
@@ -553,29 +778,41 @@ struct Sheet
       for (int k = 0; k < each; ++k)
         params.push_back(at_params[i] + (at_params[i + 1] - at_params[i]) * k / each);
     params.push_back(w1);
-    std::vector<gp_Pnt> from, to;
+    std::vector<gp_Pnt> from;
     for (const double w : params)
-    {
-      gp_Vec way;
-      if (!way_on(m, w, way) || way.Magnitude() < 0.1 * t)
-        return no("an opening runs along the wall at its edge");
       from.push_back(along->Value(w));
-      to.push_back(from.back().Translated(way));
-    }
+    std::vector<Across> at(params.size());
+    if (!rows(m, moved, params, from, c0, c1, at) && !rows(m, {}, params, from, c0, c1, at))
+      return no("an opening runs along the wall at its edge");
     if (first.IsNull())
       first = through(from, params);
-    const occ::handle<Geom_BSplineCurve> last = through(to, params);
-    if (first.IsNull() || last.IsNull() || !alike(*first, *last))
-      return no("a strip's long side failed");
-    NCollection_Array2<gp_Pnt> poles(1, first->NbPoles(), 1, 2);
+    std::array<occ::handle<Geom_BSplineCurve>, ROWS + 1> line = {first};
+    for (size_t j = 1; j <= ROWS; ++j)
+    {
+      std::vector<gp_Pnt> row;
+      for (const Across& a : at)
+        row.push_back(a[j]);
+      line[j] = through(row, params);
+      if (first.IsNull() || line[j].IsNull() || !alike(*first, *line[j]))
+        return no("a strip's long side failed");
+    }
+    const occ::handle<Geom_BSplineCurve>& last = line[ROWS];
+    NCollection_Array2<gp_Pnt>            poles(1, first->NbPoles(), 1, ROWS + 1);
     for (int i = 1; i <= first->NbPoles(); ++i)
-      poles(i, 1) = first->Pole(i), poles(i, 2) = last->Pole(i);
+    {
+      Across through_it;
+      for (size_t j = 0; j <= ROWS; ++j)
+        through_it[j] = line[j]->Pole(i);
+      through_it = poles_through(through_it);
+      for (int j = 0; j <= ROWS; ++j)
+        poles(i, j + 1) = through_it[(size_t)j];
+    }
     NCollection_Array1<double> across(1, 2);
     across(1) = 0, across(2) = 1;
-    NCollection_Array1<int> twice(1, 2);
-    twice.Init(2);
-    const occ::handle<Geom_BSplineSurface> ruled =
-      new Geom_BSplineSurface(poles, first->Knots(), across, first->Multiplicities(), twice, first->Degree(), 1);
+    NCollection_Array1<int> all(1, 2);
+    all.Init(ROWS + 1);
+    const occ::handle<Geom_BSplineSurface> strip_on =
+      new Geom_BSplineSurface(poles, first->Knots(), across, first->Multiplicities(), all, first->Degree(), ROWS);
     double apart = 0;
     for (int i = 0; i < 200; ++i)
     {
@@ -586,12 +823,8 @@ struct Sheet
       return no("a strip leaves its edge");
     build.UpdateEdge(m.edge, std::max(BRep_Tool::Tolerance(m.edge), apart * 1.1 + 1e-9));
 
-    TopoDS_Vertex v0, v1;
-    TopoDS_Edge   s0, s1, end;
-    TopExp::Vertices(m.edge, v0, v1);
-    const bool ring = v0.IsSame(v1); // (one edge all round: its strip's two sides are one seam)
-    if (!side_at(v0, last->Value(w0), at, sides, s0) || !side_at(v1, last->Value(w1), at, sides, s1))
-      return false;
+    const TopoDS_Edge &s0 = c0.side, &s1 = c1.side;
+    TopoDS_Edge        end;
     build.MakeEdge(end, last, 1e-9);
     build.Add(end, TopExp::LastVertex(s0).Oriented(TopAbs_FORWARD));
     build.Add(end, TopExp::LastVertex(s1).Oriented(TopAbs_REVERSED));
@@ -599,7 +832,7 @@ struct Sheet
     ends.Add(end);
 
     TopoDS_Face face;
-    build.MakeFace(face, ruled, 1e-9);
+    build.MakeFace(face, strip_on, 1e-9);
     build.NaturalRestriction(face, true);
     const auto lengthwise = [&](const TopoDS_Edge& e, double v) {
       build.UpdateEdge(e, new Geom2d_Line(gp_Pnt2d(0, v), gp_Dir2d(1, 0)), face, BRep_Tool::Tolerance(e));
@@ -607,22 +840,13 @@ struct Sheet
     };
     lengthwise(m.edge, 0);
     lengthwise(end, 1);
-    // (A side's own parameter is its length; across the strip it runs from 0 to 1.)
-    const auto across_at = [&](const TopoDS_Edge& e, double u) -> occ::handle<Geom2d_Curve> {
-      double f, l;
-      BRep_Tool::Range(e, f, l);
-      NCollection_Array1<gp_Pnt2d> line(1, 2);
-      line(1) = gp_Pnt2d(u, 0), line(2) = gp_Pnt2d(u, 1);
-      NCollection_Array1<double> k(1, 2);
-      k(1) = f, k(2) = l;
-      return new Geom2d_BSplineCurve(line, k, twice, 1);
-    };
+    const auto across_at = [&](double u) -> occ::handle<Geom2d_Curve> { return new Geom2d_Line(gp_Pnt2d(u, 0), gp_Dir2d(0, 1)); };
     if (ring)
-      build.UpdateEdge(s0, across_at(s0, w1), across_at(s0, w0), face, BRep_Tool::Tolerance(s0));
+      build.UpdateEdge(s0, across_at(w1), across_at(w0), face, BRep_Tool::Tolerance(s0));
     else
     {
-      build.UpdateEdge(s0, across_at(s0, w0), face, BRep_Tool::Tolerance(s0));
-      build.UpdateEdge(s1, across_at(s1, w1), face, BRep_Tool::Tolerance(s1));
+      build.UpdateEdge(s0, across_at(w0), face, BRep_Tool::Tolerance(s0));
+      build.UpdateEdge(s1, across_at(w1), face, BRep_Tool::Tolerance(s1));
     }
     TopoDS_Wire wire;
     build.MakeWire(wire);
@@ -633,52 +857,45 @@ struct Sheet
     wire.Closed(true);
     build.Add(face, wire);
     // (The way round of the sheet: the edge they share the other way in the strip than in the sheet's face.)
-    const TopoDS_Shape strip = face.Oriented(TopAbs::Reverse(way_round(m.on, m.edge)));
-    add(strip, m.kept);
-    for (int last_one = 0; last_one < 2 && !ring; ++last_one)
-    {
-      const TopoDS_Edge& side = last_one ? s1 : s0;
-      gp_Pnt             p;
-      gp_Vec             into;
-      along->D1(last_one ? w1 : w0, p, into);
-      corners[(last_one ? v1 : v0).TShape().get()].push_back({opening, side, m.kept, way_round(strip, side),
-                                                              gp_Vec(BRep_Tool::Pnt(TopExp::FirstVertex(side)), BRep_Tool::Pnt(TopExp::LastVertex(side))),
-                                                              last_one ? -into : into});
-    }
+    add(face.Oriented(TopAbs::Reverse(way_round(m.on, m.edge))), m.kept);
     return true;
   }
 
-  // Where two openings meet at an outer corner: a flat triangle between their strips.
-  bool fill_corners()
+  // The points across a strip at each parameter of its edge, on from the edge and from corner to corner.
+  bool rows(const Mouth& m, const occ::handle<Geom_Surface>& moved, const std::vector<double>& params, const std::vector<gp_Pnt>& from, const Corner& c0,
+            const Corner& c1, std::vector<Across>& at) const
   {
-    for (const auto& [vertex, sides] : corners)
-      for (size_t i = 0; i < sides.size(); ++i)
-        for (size_t j = i + 1; j < sides.size(); ++j)
-        {
-          const Side &p = sides[i], &q = sides[j];
-          if (p.opening == q.opening)
-            continue;
-          if (!(p.into.Dot(q.out) < 0) || !(q.into.Dot(p.out) < 0) || p.out.IsParallel(q.out, 1e-6))
-            return no("two openings meet at a hollow corner");
-          const TopoDS_Vertex v = TopExp::FirstVertex(p.edge), a = TopExp::LastVertex(p.edge), b = TopExp::LastVertex(q.edge);
-          const gp_Pnt        from = BRep_Tool::Pnt(a), to = BRep_Tool::Pnt(b);
-          TopoDS_Edge         end;
-          build.MakeEdge(end, new Geom_Line(from, gp_Dir(gp_Vec(from, to))), 1e-9);
-          build.Add(end, a.Oriented(TopAbs_FORWARD));
-          build.Add(end, b.Oriented(TopAbs_REVERSED));
-          build.Range(end, 0, from.Distance(to));
-          ends.Add(end);
-          TopoDS_Face corner;
-          build.MakeFace(corner, new Geom_Plane(BRep_Tool::Pnt(v), gp_Dir(p.out.Crossed(q.out))), 1e-9);
-          TopoDS_Wire wire;
-          build.MakeWire(wire);
-          build.Add(wire, p.edge.Oriented(TopAbs_FORWARD));
-          build.Add(wire, end.Oriented(TopAbs_FORWARD));
-          build.Add(wire, q.edge.Oriented(TopAbs_REVERSED));
-          wire.Closed(true);
-          build.Add(corner, wire);
-          add(corner.Oriented(TopAbs::Reverse(p.in_strip)), p.kept);
-        }
+    const double reach = openings[(size_t)m.opening].reach;
+    gp_Vec       n, out, way0, way1;
+    if (!steepest(m, params.front(), way0, n, out) || !steepest(m, params.back(), way1, n, out))
+      return false;
+    std::vector<gp_Vec> outs;
+    for (size_t i = 0; i < params.size(); ++i)
+    {
+      const double part = (params[i] - params.front()) / (params.back() - params.front());
+      gp_Vec       way;
+      if (!steepest(m, params[i], way, n, out))
+        return false;
+      way += (c0.way - way0) * (1 - part) + (c1.way - way1) * part;
+      way -= n * n.Dot(way);
+      if (way.Dot(out) < 0.2 * reach || way.Magnitude() < 0.1 * t)
+        return false;
+      way *= reach / way.Dot(out);
+      if (!walks(m, moved, params[i], from[i], way, n, at[i]) && !moved.IsNull())
+        return false;
+      outs.push_back(out);
+    }
+    const Across a0 = at.front(), a1 = at.back();
+    for (size_t i = 0; i < params.size(); ++i)
+    {
+      const double part = (params[i] - params.front()) / (params.back() - params.front());
+      for (size_t j = 1; j <= ROWS; ++j)
+        at[i][j].Translate(gp_Vec(a0[j], c0.points[j]) * (1 - part) + gp_Vec(a1[j], c1.points[j]) * part);
+      if (gp_Vec(from[i], at[i][ROWS]).Dot(outs[i]) < reach - 0.3 * t)
+        return false;
+      if (i && gp_Vec(at[i - 1][ROWS], at[i][ROWS]).Dot(gp_Vec(from[i - 1], from[i])) <= 0)
+        return false; // (the strip folds over)
+    }
     return true;
   }
 };
@@ -764,10 +981,7 @@ bool smooth_wall(const TopoDS_Shape& shell, const TopoDS_Shell& open, const Shap
     return s.no("the kept faces are in several pieces");
   if (!s.offsets())
     return false;
-  for (int i = 1; i <= removed.Extent(); ++i)
-    if (!s.strips_of(i))
-      return false;
-  if (!s.fill_corners())
+  if (!s.strips())
     return false;
 
   BRep_Builder build;
