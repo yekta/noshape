@@ -35,6 +35,7 @@
 #include <GeomAPI_ExtremaCurveCurve.hxx>
 #include <GeomAdaptor_Curve.hxx>
 #include <GCPnts_QuasiUniformDeflection.hxx>
+#include <BOPAlgo_Alerts.hxx>
 #include <BOPAlgo_BuilderFace.hxx>
 #include <BOPTools_AlgoTools2D.hxx>
 #include <ShapeAnalysis_Curve.hxx>
@@ -12366,6 +12367,7 @@ static OpOut op_boolean_built(uint8_t op, const OcShapeList& args, const OcShape
   // The builder's data (its pave filler: most of a big Boolean's memory)
   // freed before the unify and the checks below, and handed back: a diamond
   // knurl's subtract held 8 GB through its 30 s unify.
+  const bool merged_within = !by_tree && op == 2 && b->HasWarning(STANDARD_TYPE(BOPAlgo_AlertAcquiredSelfIntersection));
   b.reset();
   trim_if_grown(trim_after.start);
   fail_if_cancelled();
@@ -12433,6 +12435,11 @@ static OpOut op_boolean_built(uint8_t op, const OcShapeList& args, const OcShape
       break;
     }
   }
+  // An empty common where OCCT merged edges or corners of one solid through their tolerances: solids that do overlap
+  // come out so too (a box's corner 1 mm wide lost the 40 mm³ it shares with another), so the caller can't take it
+  // as "apart" (noshape_kernel::common_sure).
+  if (merged_within && t_bool_path == std::string("occt") && all_solids(inputs) && no_interaction(op, args.items, tools.items, res))
+    t_bool_path = "occt_doubtful";
   // A cut by several tools leaving an edge on more than two faces where no input has one (cf-straight-spline: a slot's
   // flat side and its run-out's cone touch along the profile edge, and OCCT keeps the cone's half inside the slot;
   // live's part is manifold): again with the tools fused first, kept when that is manifold.

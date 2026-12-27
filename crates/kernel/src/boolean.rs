@@ -792,6 +792,16 @@ pub fn common(a: &Shape, b: &Shape) -> Result<OpResult> {
     boolean(BooleanOp::Common, std::slice::from_ref(a), std::slice::from_ref(b), &BooleanOptions::default())
 }
 
+/// `a ∩ b`, an error instead of an empty result the kernel isn't sure of (a tolerance of one of them wide enough to
+/// hide an overlap).
+pub fn common_sure(a: &Shape, b: &Shape) -> Result<OpResult> {
+    let r = common(a, b)?;
+    if last_boolean_path() == "occt_doubtful" {
+        return Err(crate::KernelError::OperationFailed("the parts' edges or corners are too inexact to tell whether they overlap".into()));
+    }
+    Ok(r)
+}
+
 /// Fuse all shapes together (first is the object, the rest are tools).
 pub fn fuse_all(shapes: &[Shape], opts: &BooleanOptions) -> Result<OpResult> {
     require_nonempty(shapes, "shapes")?;
