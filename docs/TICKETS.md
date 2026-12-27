@@ -1309,7 +1309,7 @@ Each fails alone with the same message on x86 too (vibe2, the land queue's test 
   a vertex nothing else uses, where live has one edge each. Merge 2-valent vertices between edges of one curve when the
   shell is built.
   Coded 12-27 (bool): a Shell's result joins the pieces of one curve where nothing else meets them, except where the part is
-  split there already or two ellipses are a hair apart (new_pieces_joined): 17488d26 73 -> 71 edges, 2ada6f43 59 -> 57.
+  split there already (new_pieces_joined), its curves on the faces exact (OCCT's projection was 3 µm off, 0.04 mm³ in a Shell): 17488d26 73 -> 71 edges, 2ada6f43 59 -> 57.
 - [x] P3 **SHELL-SIDE-BOSS-UNDERSIDE (bool)** (side: ours; the same in v0.4.118; bool 12-27) A tapered boss halfway into a block's side opened at its underside, 1 mm outwards: Ok with 4,483.80 mm³ by the slabs for the exact 4,448.77, and its mirrored twin an error. Both are built directly now (18 faces, exact, 0.1 s instead of 4 s): the rim there crosses the opening's own outline, split outward too since this branch. Test a_boss_on_a_side_opened_at_its_underside_shells_directly_and_so_does_its_twin.
 - [ ] P1 **SHELL-FAMILY-THIN (bool)** (lead 12-17; live/bool/shell-fuzz-1217 "timing"): 1b21da33's two picks
   (faces 11 and 12) shelled thinner. Live builds both in 27 ms: 0.5 mm OK, 73 faces, 15544.014 mm³; 0.1 mm OK, 84
