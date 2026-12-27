@@ -20,6 +20,7 @@
 
 #include <BRepAdaptor_Curve.hxx>
 #include <BRepAdaptor_Surface.hxx>
+#include <BRepBuilderAPI_Copy.hxx>
 #include <BRepBuilderAPI_MakeFace.hxx>
 #include <BRepCheck_Analyzer.hxx>
 #include <BRepLib.hxx>
@@ -28,7 +29,13 @@
 #include <BRep_Tool.hxx>
 #include <ElCLib.hxx>
 #include <Geom2d_Line.hxx>
+#include <ShapeAnalysis_Surface.hxx>
+#include <GeomAPI.hxx>
+#include <GeomAPI_ExtremaCurveCurve.hxx>
 #include <GeomAPI_Interpolate.hxx>
+#include <GeomAPI_ProjectPointOnCurve.hxx>
+#include <Geom_BoundedCurve.hxx>
+#include <Geom_Plane.hxx>
 #include <GeomLib.hxx>
 #include <Precision.hxx>
 #include <Geom_BSplineCurve.hxx>
@@ -861,9 +868,225 @@ TopoDS_Shape closed_corner(const TopoDS_Shape& s, occ::handle<BRepTools_History>
   return {};
 }
 
-} // namespace
+// A round with a varying radius on the straight edge of two flat faces: Parasolid's sections lie square to the edge
+// (a box's top, 9.5 mm turning into 4 mm: Onshape's volume within 0.04 mm³). OCCT's face keeps both contact lines, but
+// its sections lean between them. The same faces with the exact surface, and the points where such a contact line ends
+// on another round's moved to where the two now meet; null if there is no such face.
+TopoDS_Shape square_sections(const TopoDS_Shape& part, occ::handle<BRepTools_History>& history)
+{
+  BRepBuilderAPI_Copy copy(part, false);
+  const TopoDS_Shape  s = copy.Shape();
+  ShapeAncMap         e2f, v2e;
+  TopExp::MapShapesAndAncestors(s, TopAbs_EDGE, TopAbs_FACE, e2f);
+  TopExp::MapShapesAndAncestors(s, TopAbs_VERTEX, TopAbs_EDGE, v2e);
+  struct Contact
+  {
+    TopoDS_Edge             edge;
+    TopoDS_Face             flat;
+    occ::handle<Geom_Plane> plane;
+    double                  u = 0;
+  };
+  BRep_Builder         bb;
+  std::vector<Contact> moved;
+  for (TopExp_Explorer ef(s, TopAbs_FACE); ef.More(); ef.Next())
+  {
+    const TopoDS_Face&               F = TopoDS::Face(ef.Current());
+    TopLoc_Location                  at;
+    occ::handle<Geom_BSplineSurface> S = occ::down_cast<Geom_BSplineSurface>(BRep_Tool::Surface(F, at));
+    if (S.IsNull() || !at.IsIdentity())
+      continue;
+    double u0, u1, w0, w1;
+    S->Bounds(u0, u1, w0, w1);
+    std::vector<Contact>                                               sides;
+    std::vector<std::pair<TopoDS_Edge, occ::handle<Geom2d_Curve>>>     drawn;
+    const Contact*                                                     low  = nullptr;
+    const Contact*                                                     high = nullptr;
+    for (TopExp_Explorer ee(F, TopAbs_EDGE); ee.More(); ee.Next())
+    {
+      const TopoDS_Edge&         E = TopoDS::Edge(ee.Current());
+      double                     t0, t1;
+      occ::handle<Geom2d_Curve>  c = BRep_Tool::CurveOnSurface(E, F, t0, t1);
+      if (c.IsNull())
+        continue;
+      drawn.emplace_back(E, c);
+      const gp_Pnt2d a = c->Value(t0), b = c->Value(t1);
+      const double   eps = 1e-5 * (u1 - u0);
+      if (std::abs(a.X() - b.X()) > eps || (std::abs(a.X() - u0) > eps && std::abs(a.X() - u1) > eps)
+          || std::abs(a.Y() - t0) > 0.01 * (w1 - w0) || std::abs(b.Y() - t1) > 0.01 * (w1 - w0))
+        continue;
+      for (const TopoDS_Shape& g : e2f.FindFromKey(E))
+      {
+        TopLoc_Location         l;
+        occ::handle<Geom_Plane> P = occ::down_cast<Geom_Plane>(BRep_Tool::Surface(TopoDS::Face(g), l));
+        if (!P.IsNull() && l.IsIdentity())
+          sides.push_back({E, TopoDS::Face(g), P, std::abs(a.X() - u0) <= eps ? u0 : u1});
+      }
+    }
+    for (const Contact& c : sides)
+      (c.u == u0 ? low : high) = &c;
+    if (!low || !high)
+      continue;
+    const gp_Vec n0(low->plane->Axis().Direction()), n1(high->plane->Axis().Direction());
+    gp_Vec       d = n0.Crossed(n1);
+    if (d.Magnitude() < 1e-3)
+      continue;
+    d.Normalize();
+    // The faces' common line, and along it both contacts' distance from it: a cubic in a parameter that runs evenly.
+    const gp_Pnt a0 = S->Value(u0, w0);
+    const gp_Vec in = n0.Crossed(d);
+    const gp_Pnt o  = a0.Translated(in * (gp_Vec(a0, high->plane->Location()).Dot(n1) / in.Dot(n1)));
+    const auto   along = [&](const gp_Pnt& p) { return gp_Vec(o, p).Dot(d); };
+    const auto   away  = [&](const gp_Pnt& p) { return gp_Vec(o, p).Crossed(d).Magnitude(); };
+    double       y0 = 0, y1 = 0;
+    // OCCT's contact on one of the faces may run ahead near a corner: the other one gives the cubic, and the other lies on it to 1 %.
+    std::array<double, 4> t{};
+    const auto            fits = [&](double from) {
+      constexpr int N     = 32;
+      const auto    basis = [](double x) { const double y = 1 - x; return std::array<double, 4>{y * y * y, 3 * x * y * y, 3 * x * x * y, x * x * x}; };
+      const auto    law   = [&](double x) { const auto b = basis(x); return b[0] * t[0] + b[1] * t[1] + b[2] * t[2] + b[3] * t[3]; };
+      const auto    point = [&](double u, int i) { return S->Value(u, w0 + (w1 - w0) * i / N); };
+      double        aa = 0, ab = 0, cc = 0, ra = 0, rb = 0;
+      t = {away(point(from, 0)), 0, 0, away(point(from, N))}, y0 = along(point(from, 0)), y1 = along(point(from, N));
+      const double size = std::max(t[0], t[3]);
+      if (std::abs(t[0] - t[3]) < 1e-4 * size)
+        return false;
+      for (int i = 1; i < N; ++i)
+      {
+        const auto   b = basis(double(i) / N);
+        const double r = away(point(from, i)) - law(double(i) / N);
+        aa += b[1] * b[1], ab += b[1] * b[2], cc += b[2] * b[2], ra += b[1] * r, rb += b[2] * r;
+      }
+      const double det = aa * cc - ab * ab;
+      t[1] = (ra * cc - rb * ab) / det, t[2] = (rb * aa - ra * ab) / det;
+      if (t[1] <= 0 || t[2] <= 0)
+        return false;
+      for (int i = 0; i <= N; ++i)
+        for (double u : {u0, u1})
+        {
+          const gp_Pnt p = point(u, i);
+          if (std::abs(away(p) - law((along(p) - y0) / (y1 - y0))) > (u == from ? 1e-4 : 1e-2) * size)
+            return false;
+        }
+      return true;
+    };
+    if (!fits(u0) && !fits(u1))
+      continue;
+    gp_Vec s0 = d.Crossed(gp_Vec(o, a0)).Crossed(d), s1 = d.Crossed(gp_Vec(o, S->Value(u1, w0))).Crossed(d);
+    s0.Normalize(), s1.Normalize();
+    NCollection_Array2<gp_Pnt> P(1, 3, 1, 4);
+    NCollection_Array2<double> W(1, 3, 1, 4);
+    for (int j = 0; j < 4; ++j)
+    {
+      const gp_Pnt m = o.Translated(d * (y0 + (y1 - y0) * j / 3));
+      P(1, j + 1) = m.Translated(s0 * t[j]), P(2, j + 1) = m, P(3, j + 1) = m.Translated(s1 * t[j]);
+      W(1, j + 1) = W(3, j + 1) = 1, W(2, j + 1) = std::sin(s0.Angle(s1) / 2);
+    }
+    NCollection_Array1<double> ku(1, 2), kw(1, 2);
+    NCollection_Array1<int>    mu(1, 2), mw(1, 2);
+    ku(1) = u0, ku(2) = u1, kw(1) = w0, kw(2) = w1;
+    mu.Init(3), mw.Init(4);
+    occ::handle<Geom_BSplineSurface> X = new Geom_BSplineSurface(P, W, ku, kw, mu, mw, 2, 3);
+    const double                     etol = std::max(BRep_Tool::Tolerance(F), 1e-7);
+    for (const Contact& c : sides)
+      bb.UpdateEdge(c.edge, X->UIso(c.u), BRep_Tool::Tolerance(c.edge));
+    bb.UpdateFace(F, X, at, etol);
+    for (const auto& [E, c] : drawn)
+    {
+      double     e0, e1;
+      const auto side = std::find_if(sides.begin(), sides.end(), [&, &E = E](const Contact& x) { return x.edge.IsSame(E); });
+      BRep_Tool::Range(E, e0, e1);
+      if (side == sides.end())
+      {
+        bb.UpdateEdge(E, c, X, at, BRep_Tool::Tolerance(E));
+        bb.Range(E, X, at, e0, e1);
+        continue;
+      }
+      bb.UpdateEdge(E, occ::handle<Geom2d_Curve>(new Geom2d_Line(gp_Pnt2d(side->u, 0), gp_Dir2d(0, 1))), X, at, BRep_Tool::Tolerance(E));
+      bb.UpdateEdge(E, GeomAPI::To2d(X->UIso(side->u), side->plane->Pln()), side->plane, TopLoc_Location(), BRep_Tool::Tolerance(E));
+      bb.Range(E, std::max(e0, w0), std::min(e1, w1));
+      moved.push_back(*side);
+    }
+  }
+  if (moved.empty())
+    return {};
+  for (const Contact& c : moved)
+    for (TopoDS_Iterator iv(c.edge); iv.More(); iv.Next())
+    {
+      const TopoDS_Vertex& V = TopoDS::Vertex(iv.Value());
+      double               t0, t1, f0, f1;
+      const occ::handle<Geom_Curve> C = BRep_Tool::Curve(c.edge, t0, t1);
+      if (C->Value(C->FirstParameter()).Distance(BRep_Tool::Pnt(V)) < 1e-6 || C->Value(C->LastParameter()).Distance(BRep_Tool::Pnt(V)) < 1e-6)
+        continue;
+      TopoDS_Edge other;
+      for (TopExp_Explorer ee(c.flat, TopAbs_EDGE); ee.More() && other.IsNull(); ee.Next())
+        for (TopoDS_Iterator iw(ee.Current()); iw.More(); iw.Next())
+          if (iw.Value().IsSame(V) && !ee.Current().IsSame(c.edge))
+            other = TopoDS::Edge(ee.Current());
+      const occ::handle<Geom_Curve> D = other.IsNull() ? occ::handle<Geom_Curve>() : BRep_Tool::Curve(other, f0, f1);
+      if (D.IsNull())
+        continue;
+      const auto reach = [](const occ::handle<Geom_Curve>& g, double& a, double& b) {
+        const double more = (b - a) / 10;
+        const bool   ends = !occ::down_cast<Geom_BoundedCurve>(g).IsNull();
+        a = ends ? std::max(a - more, g->FirstParameter()) : a - more, b = ends ? std::min(b + more, g->LastParameter()) : b + more;
+      };
+      reach(C, t0, t1), reach(D, f0, f1);
+      GeomAPI_ExtremaCurveCurve cross(C, D, t0, t1, f0, f1);
+      double                    best = Precision::Infinite();
+      gp_Pnt                    to;
+      for (int i = 1; i <= cross.NbExtrema(); ++i)
+      {
+        gp_Pnt p, q;
+        cross.Points(i, p, q);
+        if (cross.Distance(i) < 1e-6 && p.Distance(BRep_Tool::Pnt(V)) < best)
+          best = p.Distance(BRep_Tool::Pnt(V)), to = p;
+      }
+      if (cross.NbExtrema() == 0 || Precision::IsInfinite(best))
+        continue;
+      NCollection_IndexedMap<TopoDS_Shape, TopTools_ShapeMapHasher> round;
+      for (const TopoDS_Shape& e : v2e.FindFromKey(V))
+        for (const TopoDS_Shape& f : e2f.FindFromKey(e))
+          round.Add(f);
+      std::vector<gp_Pnt2d> were;
+      for (int i = 1; i <= round.Extent(); ++i)
+        were.push_back(BRep_Tool::Parameters(V, TopoDS::Face(round(i))));
+      bb.UpdateVertex(V, to, BRep_Tool::Tolerance(V));
+      for (int i = 1; i <= round.Extent(); ++i)
+      {
+        const TopoDS_Face&                 f = TopoDS::Face(round(i));
+        const occ::handle<Geom_Surface>    g = BRep_Tool::Surface(f);
+        const occ::handle<ShapeAnalysis_Surface> on = new ShapeAnalysis_Surface(g);
+        const gp_Pnt2d                     uv = on->NextValueOfUV(were[(size_t)i - 1], to, 1e-7);
+        if (g->Value(uv.X(), uv.Y()).Distance(to) < 1e-6)
+          bb.UpdateVertex(V, uv.X(), uv.Y(), f, BRep_Tool::Tolerance(V));
+      }
+      for (const TopoDS_Shape& e : v2e.FindFromKey(V))
+      {
+        const TopoDS_Edge             E = TopoDS::Edge(e.Oriented(TopAbs_FORWARD));
+        double                        e0, e1;
+        occ::handle<Geom_Curve>       G = BRep_Tool::Curve(E, e0, e1);
+        if (G.IsNull())
+          continue;
+        const bool first = TopExp::FirstVertex(E).IsSame(V);
+        double     a = e0, b = e1;
+        reach(G, a, b);
+        GeomAPI_ProjectPointOnCurve foot(to, G, a, b);
+        if (foot.NbPoints() > 0 && foot.LowerDistance() < 1e-4)
+          bb.Range(E, first ? foot.LowerDistanceParameter() : e0, first ? e1 : foot.LowerDistanceParameter());
+      }
+    }
+  history = new BRepTools_History;
+  for (TopAbs_ShapeEnum k : {TopAbs_FACE, TopAbs_EDGE, TopAbs_VERTEX})
+  {
+    NCollection_IndexedMap<TopoDS_Shape, TopTools_ShapeMapHasher> all;
+    TopExp::MapShapes(part, k, all);
+    for (int i = 1; i <= all.Extent(); ++i)
+      history->AddModified(all(i), copy.ModifiedShape(all(i)));
+  }
+  return s;
+}
 
-TopoDS_Shape exact_vertex_blends(const TopoDS_Shape& part, occ::handle<BRepTools_History>& history, bool rolled)
+TopoDS_Shape corners_exact(const TopoDS_Shape& part, occ::handle<BRepTools_History>& history, bool rolled)
 {
   history.Nullify();
   TopoDS_Shape                   s = part;
@@ -1221,6 +1444,29 @@ TopoDS_Shape exact_vertex_blends(const TopoDS_Shape& part, occ::handle<BRepTools
   {
     return part;
   }
+}
+
+} // namespace
+
+TopoDS_Shape exact_vertex_blends(const TopoDS_Shape& part, occ::handle<BRepTools_History>& history, bool rolled)
+{
+  try
+  {
+    occ::handle<BRepTools_History> sides, corners;
+    const TopoDS_Shape             square = rolled ? square_sections(part, sides) : TopoDS_Shape();
+    const TopoDS_Shape             out    = square.IsNull() ? square : corners_exact(square, corners, true);
+    if (!out.IsNull() && BRepCheck_Analyzer(out).IsValid())
+    {
+      history = sides;
+      if (!corners.IsNull())
+        history->Merge(corners);
+      return out;
+    }
+  }
+  catch (const Standard_Failure&)
+  {
+  }
+  return corners_exact(part, history, rolled);
 }
 
 } // namespace noshape
