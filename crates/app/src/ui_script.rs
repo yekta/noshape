@@ -1193,11 +1193,12 @@ pub fn start(window: &mut Window, cx: &mut Context<Workspace>) {
                         let from = start.or(pointer).unwrap_or(at);
                         // A hover where the pointer already rests (an earlier click there, which hid its tooltip)
                         // comes from just outside, so the target sees the pointer arrive (vs-value-decimals); a sketch
-                        // point stays put, as live's one move there (ta466-line-dragback s17: the Line chain's end not left).
+                        // point stays put, as live's one move there (ta466-line-dragback s17: the Line chain's end not left),
+                        // and so does a toolbar's tool, whose tooltip waits for the pointer to leave it (hm1225-corner-cha s184).
                         // A step marked `jump` (live2 runner 12-16.1, DECISIONS 12-16: a jump, then a 0 px repeat) is one move straight there,
                         // the repeat too.
                         let jumps = step.get("jump").and_then(Value::as_bool).unwrap_or(false);
-                        let from = if what == "hover" && from == at && !jumps && target.get("sketch_point").is_none() { at - point(px(0.), px(40.)) } else { exact.unwrap_or(from) };
+                        let from = if what == "hover" && from == at && !jumps && target.get("sketch_point").or(target.get("tool")).is_none() { at - point(px(0.), px(40.)) } else { exact.unwrap_or(from) };
                         // A menu row live's recorder jumped to (a timed step) is reached in one move: the moves on the
                         // way would cross the main menu's rows and close the submenu (sel27-select-menu-face-chain s5).
                         // Takes from recorder 12-08.10 walk it in <= 10 px steps: what the walk passes wakes midpoints
@@ -1840,7 +1841,7 @@ pub fn start_page(cx: &mut App) {
                         // A hover where the pointer already rests (an earlier click there, which hid its tooltip)
                         // comes from just outside, so the target sees the pointer arrive (vs-value-decimals); a sketch
                         // point stays put, as live's one move there (ta466-line-dragback s17: the Line chain's end not left).
-                        let from = if what == "hover" && from == at && target.get("sketch_point").is_none() { at - point(px(0.), px(40.)) } else { from };
+                        let from = if what == "hover" && from == at && target.get("sketch_point").or(target.get("tool")).is_none() { at - point(px(0.), px(40.)) } else { from };
                         for k in 1..=3 {
                             let p = from + (at - from) * (k as f32 / 3.0);
                             let _ = w.update(cx, |_, window, cx| window.dispatch_event(PlatformInput::MouseMove(MouseMoveEvent { position: p, pressed_button: None, modifiers: Modifiers::default() }), cx));
