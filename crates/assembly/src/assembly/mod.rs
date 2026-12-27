@@ -7,7 +7,6 @@ pub mod analysis;
 pub mod bom;
 pub mod eval;
 pub mod inference;
-mod side;
 pub mod solver;
 pub mod standard;
 #[cfg(test)]
