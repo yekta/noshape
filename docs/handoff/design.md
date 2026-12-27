@@ -1,15 +1,17 @@
-# design: current state (2026-12-27 02:30 UTC)
+# design: current state (2026-12-27 02:25 UTC)
 
-## FIRST (12-27 02:30 UTC, wins over everything below)
+## FIRST (12-27 02:25 UTC, wins over everything below)
 
 - **look-after is on main** (last commit `632275a2f9`), the lead's corners too. **Next cut = tag `design-cut` = `ede95e880d`**, 22 commits, rebased on main without a conflict; chk.sh and theme's 21 tests pass. Queue exactly this commit (plus fixes).
   Not run yet: crate tests, clippy, pictures, Classic compare.
 - **Worktrees**: `design-typed` stands detached on `design-cut` (leave it there while its tests run); **`design-next`** has `agent/design-typed`, the cut after next, 8 commits on `design-cut` (chk.sh, theme's tests pass; guard SUM 1,435, the cut's 2,134). `design-ui` is gone: give chk.sh the tree.
-- **ymini2**: unit `design-ty4` runs two tickets one after the other, at most 40 minutes each: `ty4.sh a` (UI crates' tests -> `ty4a.log`), `ty4.sh b` (app-core, app, ops `coverage::`, clippy -> `ty4b.log`).
-- **spark**: unit `design-cxs` (one slot ticket): the cut after next's app -> `~/tmp/design/ringnx`, then clippy -> `cxs.log`, summary `cxs.out`. It took its copy of the tree before the rebase (old base, same 8 commits).
+- **Tests of `design-cut`** (at most 40 minutes each, one per Mac): unit `design-ty4`, ymini2, UI crates (`ty4a.log`); unit `design-ty4b`, ymini, app-core, app, ops `coverage::`, clippy (`ty4b.log`). `ty4.sh <a|b> <host>`; `design-ty4`'s own second half does nothing any more.
+- **spark, in this order, each a slot ticket**: 1. unit `design-cxs` builds **`design-cut`'s app** -> `ringty` (`cxs.log`, ends with BUILT; its copy `agents/design-typed/src` was brought to `ede95e880d`, checksums compared).
+  2. unit `design-cxn` (worktree and copy `design-next`): the cut after next's app -> `~/tmp/design/ringnx`, then clippy (`cxn.log`, summary `cxn.out`). 3. unit `design-cut` (`cut/cutrun2.sh`, starts when 1 has ended): pictures and Classic compare in five tickets -> `cut/cut.out`, `cut/pic`, `cut/tall`.
+  Waiters for `design-ty4`, `design-ty4b`, `design-cut`, `design-cxn` die after 2 h (about 04:20): restart only the waiter. Classic is compared with `ringop` (main `6f548acc4f`): a difference can be look's or psui's.
   Then the two fixed faults: `ssh spark '~/bin/slot bash ~/tmp/design/nxpic.sh'` plays `f-explode-bar` (five steps, bar held and dropped twice) and `f-select-other` at 200 %, light and dark -> spark `~/tmp/design/nx/{light,dark}/<scene>`.
-  Look at them yourself, then send the lead the paths. The scenes were never played: a step may miss.
-- After that on spark, one heavy job at a time: `tyapp.sh` (the cut's app -> `ringty`), then `cut/cutrun.sh` (pictures and Classic compare against `ringop`, whose code is main `6f548acc4f`: look's later commits differ too), then `tymeas.sh` (lines that touch a card).
+  It needs `ringnx`. Look at them yourself, then send the lead the paths. The scenes were never played: a step may miss.
+- After that on spark: `tymeas.sh` (lines that touch a card; the list goes to the lead).
 - **spark's rules** (lead 02:11): its memory guard kills everything of ours below 15 GB free and holds until 35 GB were free for 60 s (`/run/noshape-hold`: wait while it is there). What ended at 02:05 counts as not run. No sudo, not even `sudo -n true`.
 - **Order (lead)**: compile the cut after next before changing more files; play the two faults and send pictures; `design-cut`: tests, pictures, paths of what changed most (light, dark) to the lead, queue without waiting for an answer. Tick in TICKETS once played:
   NEW-LOOK-CAMERA-MENU-CUT, NEW-LOOK-DARK-DIMENSION-BUTTON, NEW-LOOK-TALL-DIALOG-OVER-TABS, LOOK-SWITCH-ROW-HOVER-STAYS.
@@ -18,6 +20,7 @@
 - Cut after next, what is in it: dialog feet; heights and places; thin text, thick lines, faded marks; Mirror strategy's table, Material's values; sketch.rs, workspace.rs, all of drawing-ui and assembly-ui. New theme keys: `icon.help*`, `[view3d.sketch-label]`, `[shell.switcher]`,
   `shell.wordmark`, `shell.tab.*`, `view3d.sheet.sign*`, `[drawing]`, `[assembly]`, `state.sunken`, `picture.tab-*`. To look at, light and dark: the snap sign by the pointer, conic slider's grip, app's name and + in the tab bar, Ctrl+Tab card, selected sheet's row, drawing dialogs.
 - Next files there: app-core `os_menu.rs`, `ui.rs`, then `part_studio/mod.rs`, `app/src/main.rs`, `behaviors.rs`, `file_tab_view.rs`, `config_panel.rs`, `feature_dialog.rs`; `app/src/ui_script.rs` is no look: a named rule. Tools: `guard2/list.sh <tree>`, `f.sh <crate/src/file.rs>`, `cr.py`, `sec.py`, `ln.py`, `tt.sh <tree>`.
+- `tt.sh <tree>` writes docs/THEMES.md through one shared folder: run it for one tree at a time and look at `git status` of both worktrees afterwards (12-27: it put the next cut's page into the cut's tree; restored).
 - Corner rule: an item is never rounder than 8; the outer corner is inner + room only where two rounded shapes stand 8 px or less apart. Dialogs and messages 12, feature dialogs and side panels 16. `page_popover` 12, `page_card` 8.
 - History icon: a few pixels differ between panel open and closed, P3 if it is more than the panel's state.
 
