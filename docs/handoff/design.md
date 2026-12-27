@@ -1,15 +1,20 @@
-# design: current state (2026-12-27 19:25 UTC)
+# design: current state (2026-12-27 19:35 UTC)
 
-Rewritten 12-27; the history is in git (this file at `8d0499ae99`). Briefs: `/root/lead-scratch/design/prompt-common.txt`, `prompt-design.txt`; the plan is docs/DESIGN.md.
-I own `crates/theme`, `crates/ui`, `crates/gallery`, the guard, app-core's widgets, the screens' migration. look owns icons, view cube, the 3D view's look, empty pages, `preferences-ui` (I have it for the typed-in values), `ui/src/page.rs`, analysis panels, section, Isolate, title bar.
-
-## 12-27 19:26 (read first; the 19:25 section below still holds)
-- Lead: look at each scene ONCE, cropped to what changed; edges and gaps by script; no full-size sheets (they cost 100k tokens in one turn). Commands at most 40 lines of 160 characters, end the turn at 180k.
-- First job: rebase design-next (tip as below, tag `design-next-before-5baa`) onto main: look's `62110501` is `5baae8555f`, with look-fields in it. `git rebase --onto origin/main d73bbeaafc` (30 commits). Tried and aborted; nothing is rebased. The first commit (`f7e219d8c2`) conflicts in three files of assembly-ui:
-  assembly_panels.rs and assembly_view.rs: take main's side (psui replaced the local `toggle` by `type_filter`; check that `type_filter` still has `.map(|d| noshape_ui::page_toggle(d, on))`); assembly_ui_tests.rs: keep my test `a_mate_dialog_ends_above_the_tab_bar`. The other 29 commits haven't been tried.
-  Then dups, roleck, `cv/table.py`, chk.sh, sync to spark, ymini, ymini2 (`syncn.sh`), and send look the sha: `look-last` goes on top of it.
-- Pictures: sixteen scenes done in next-13 (named below), reported. Of the first ten for the user only drawing-view-menu and document-notes are missing; both, and `export`, need the new app.
-- Spark: `agents/design-ui` and `agents/design-typed` are removed (41 GB). The worktree design-typed is gone (lead). Old scripts that named them (`un-host.sh`, `un2-host.sh`, `pn-do*.sh`) must use `agents/design-next/src` before they run again; `cmpn.sh` and `nx6-do.sh` already do. The Macs' `agents/design-typed/target` is still used by my two test tickets.
+## 12-27 19:35 (read first; replaces the 19:26 section)
+- **design-next is rebased**: `agent/design-typed` in `/root/projects/noshape-wt/design-next`, tip **82e1f2287b** on 9dbeab79b9 (look's
+  5baae8555f in it): the 30 commits squashed into one (b50e90dc24; the old ones under tag `design-next-30`) and two for the lead's review.
+  Synced to spark, ymini, ymini2. Guard, theme tests, dups and roleck green. **Not compiled yet**: nothing after d83130752a has been through a build.
+- **The lead's review (relay/design-1930.md), all in code, no picture yet**: panel strip 12 px off the drawing's side panel and the Sheets button 12 px
+  off the left bar (`edge_strip`, `edge_handle`); tooltips of items up to 200 x 48 centred 4 px under them, above where the window ends
+  (`TooltipPlace` in vendor/gpui-pre, token `tooltip.owner`; wider items' tooltips stay by the pointer); every side panel's name as a dialog's title
+  (`panel_name` in pane.rs); 8 px between footer buttons (`foot_gap(own)`); Monitor's icon the same on button and menu; the code editor fills its card
+  (`code_sheet`, `code_side`), the current line's band is cut by the card's corners (`band_corner` in vendor/gpui-base); the Release dialog's part
+  picture has the field's mark (`picture_mark`). Point 5: live sets the active plane bold (os-active, 700), so the bold chip stays.
+  Known: a tooltip 4 px under a Mode button of the Constraint manager still reaches over the heading "Status" (20 px below it); it no longer covers a button.
+- **Next**: 1) nxapp.log (app build on spark, waiting since 18:09, takes the synced copy): fix what doesn't compile; 2) pictures with nx6.sh:
+  drawing-view-menu (drw-aligned-section-edit/08), document-notes (docs-notes-panel/02), export (r-export/02), then drawing-properties, exploded-views,
+  constraint-manager with the tooltip, version-properties, feature-studio, release-required-fields again; 3) ty6-mac/ty6-mac2 logs, cnrun.log;
+  4) queue after the 05:00 cut when all is green. look's look-last goes on top of this tip.
 
 ## 12-27 19:25 (older)
 - design-next's tip is `da112c6c23` (local; synced to spark, ymini, ymini2). Still NOTHING after `d83130752a` compiled or tested; syntax and guard green. The four waiting units are the same as under 19:16 (app build, two Mac test tickets, Classic comparison): don't start them again.
@@ -110,19 +115,6 @@ Tip `f4ead53ddf` (local; spark, ymini, ymini2 synced). Syntax, guard, dups green
 Own scenes for screens without a recorded one (`/root/design-scratch/own200`, on spark `~/tmp/design/own200`, not tried yet; `un-host.sh <folder> own`,
 last part of `design-cnrun`): Notifications, Company settings, Numbering schemes, Release management, Customize toolbar, Reference manager, Filter branches.
 Still without a scene: agent setup, Isolate's sliders, the thickness scale (`r-thick`), Default tolerances, FeatureScript reference, Updates, drag-and-drop.
-
-## 12-27 15:10 
-Tip of design-next: `d610a1914c` (on `5a484e2efa`, `32ee47a19f`). Syntax and style guard green (SUM 207); NOT compiled, no unit test run, no picture seen.
-- Lead's rulings done: a Derived feature's arrow stands before its icon (its name one level in); a folder shows only its arrow; no list draws guide lines (`list_guide`).
-- Point 3: `Ruler` (ui-test-support) measures every setting's name (`form-label-N`) to its box, 4 px, inside each crate's `stands_on_the_scale` test.
-- Point 4: the list's tab is 6 px wide (gap 8 less 2), so it stands whole beside a dialog; click area as before. To judge in the picture.
-- Point 5: Section view's plane button level with the field (`beside_picks`). Look is NOT told yet.
-- Point 6: open; pictures come in `nx13f` (r-config r-bom-props ver-branches-panel r-table r-dr-custom r-part).
-- Exploded views: rows on the tree columns, inside the card (`pane_list`). Picks: one look (`pane_picks`, `pane_pick`, `pane_hint`, `pane_group`, `pick_line`).
-- Every dropdown is one component (the flat one had 8 px beside its text); Change configuration's split button ends with the fields. Its thumbnail columns are still wide.
-- Interference with both kinds of pair: fine, light and dark, in next-13/interference-{light,dark}.png.
-Running: units `design-nxnext` (spark: app of the tip, then 7 scenes into `nx13d`; log nxnext.log, nxapp.log), `design-nxrest` (then 11 scenes into `nx13e`, 6 into `nx13f`; log nxrest.log), `design-ty5` (ymini: clippy and tests of the tip; ty5.log). Both hosts' waiting copies are at the tip.
-Next: compile errors if any; look at nx13d/e/f at 200 %; Scale's arrow 2 px left (drawing_sheetprops.rs); values tooltip's room (assembly_flyout.rs); deliver all 18; tell look about section_dialog.rs and before the Release dialog; then release_dialog.rs (94).
 
 ## Since 15:00 (older)
 Lead's order of 14:56: six faults in the next-13 pictures, then the eight screens not ready, all 18 again from one app, then the
