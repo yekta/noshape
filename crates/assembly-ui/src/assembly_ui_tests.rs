@@ -2832,8 +2832,19 @@ fn an_explode_step_without_its_instance_is_red_with_its_view(cx: &mut TestAppCon
     assert_eq!(red(cx), [false, false, false], "both instances there");
     cx.update(|cx| view.update(cx, |v, cx| v.set_suppressed(vec![second], true, cx)));
     assert_eq!(red(cx), [true, false, true], "Part 2 <1> suppressed");
+    let error = |cx: &mut TestAppContext, k: usize| cx.update(|cx| {
+        let v = view.read(cx);
+        v.explode_step_error(&v.assembly(cx).unwrap().exploded_views[0].steps[k], cx)
+    });
+    assert_eq!([error(cx, 0), error(cx, 1)], [None, Some("One or more explode step instances are suppressed.")]);
+    cx.update(|cx| view.update(cx, |v, cx| v.activate_explode(Some(0), cx)));
+    assert_eq!(red(cx), [false, false, true], "the active view's name stays blue (live hm1227-explode-missing)");
+    cx.update(|cx| view.update(cx, |v, cx| v.activate_explode(None, cx)));
     cx.update(|cx| view.update(cx, |v, cx| v.set_suppressed(vec![second], false, cx)));
     assert_eq!(red(cx), [false, false, false], "Part 2 <1> back");
+    cx.update(|cx| view.update(cx, |v, cx| v.edit("Delete : Part 2 <1>", cx, |a| a.instances.retain(|i| i.id != second))));
+    assert_eq!(red(cx), [true, false, true], "Part 2 <1> deleted");
+    assert_eq!([error(cx, 0), error(cx, 1)], [None, Some("Failed to resolve all instances.")]);
 }
 
 /// Interaction-feel "Section view…" / "Section: a face click" / "Section Esc": opened with nothing under the pointer

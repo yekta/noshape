@@ -3270,10 +3270,11 @@ impl AssemblyView {
                 let active = self.explode == Some(i);
                 let open = active || self.ui.explode_open.contains(&i);
                 let row_sel = sel == Some((i, None));
-                let fails = v.steps.iter().any(|st| self.explode_step_fails(st, cx));
+                let fails = v.steps.iter().any(|st| self.explode_step_error(st, cx).is_some());
                 let name_el: AnyElement = match self.rename_input(RenameTarget::Explode(i), cx) {
                     Some(inp) => inp,
-                    None => div().debug_selector(move || format!("ex-name-{i}{}", if fails { " error" } else { "" })).flex_1().min_w_0().truncate().text_size(px(13.33)).text_color(if fails { pal.error } else if active { blue } else { pal.text }).when(active, |d| d.font_weight(FontWeight::MEDIUM)).child(crate::ui::user_text(v.name.clone())).into_any_element(),
+                    None => div().id(SharedString::from(format!("ex-name-{i}"))).when(fails, |d| d.tooltip(crate::ui::tooltip("One or more explode steps contains an error")))
+                        .debug_selector(move || format!("ex-name-{i}{}", if fails && !active { " error" } else { "" })).flex_1().min_w_0().truncate().text_size(px(13.33)).text_color(if active { blue } else if fails { pal.error } else { pal.text }).when(active, |d| d.font_weight(FontWeight::MEDIUM)).child(crate::ui::user_text(v.name.clone())).into_any_element(),
                 };
                 let name = v.name.clone();
                 tree = tree.child(
@@ -3404,7 +3405,8 @@ impl AssemblyView {
                         steps = steps.child(bar(SharedString::from(format!("ex-rb-{i}")), cx));
                     }
                     let rotation = st.rotation_axis.is_some();
-                    let fails = self.explode_step_fails(st, cx);
+                    let error = self.explode_step_error(st, cx);
+                    let fails = error.is_some();
                     // The step whose dialog is open is selected too (live 805).
                     let step_sel = sel == Some((i, Some(k))) || self.step_edit.as_ref().is_some_and(|se| se.view == i && se.step == k);
                     let label: SharedString = st.display_name(k).into();
@@ -3416,6 +3418,8 @@ impl AssemblyView {
                         Some(inp) => inp,
                         // Live 821: rolled-back steps are italic grey.
                         None => div()
+                            .id(SharedString::from(format!("ex-step-name-{i}-{k}")))
+                            .when_some(error, |d, error| d.tooltip(crate::ui::tooltip(error)))
                             .debug_selector(move || format!("ex-step-name-{i}-{k}{}", if fails { " error" } else { "" }))
                             .flex_1()
                             .min_w_0()

@@ -3207,12 +3207,14 @@ impl AssemblyView {
 
     /// A step with an instance that is suppressed (also by the chosen configuration) or gone: it and its view are red in
     /// the Exploded views list (Onshape help "Exploded views": "that exploded view will go red").
-    fn explode_step_fails(&self, step: &ExplodeStep, cx: &App) -> bool {
-        let Some(asm) = self.assembly(cx) else { return false };
-        step.instances.iter().any(|id| match asm.instance(*id) {
-            Some(i) => i.suppressed || self.result.nodes.iter().any(|n| n.path.as_slice() == [*id] && n.suppressed),
-            None => true,
-        })
+    fn explode_step_error(&self, step: &ExplodeStep, cx: &App) -> Option<&'static str> {
+        let asm = self.assembly(cx)?;
+        let instances: Vec<_> = step.instances.iter().map(|id| asm.instance(*id)).collect();
+        if instances.iter().any(Option::is_none) {
+            return Some("Failed to resolve all instances.");
+        }
+        let suppressed = |i: &Instance| i.suppressed || self.result.nodes.iter().any(|n| n.path.as_slice() == [i.id] && n.suppressed);
+        instances.into_iter().flatten().any(suppressed).then_some("One or more explode step instances are suppressed.")
     }
 
     fn explode_view(&self, cx: &App) -> Option<ExplodedView> {
