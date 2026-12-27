@@ -3747,6 +3747,20 @@ fn a_hole_a_line_joins_to_the_outline_is_no_region_of_the_outer_ones() {
     let mass = t.call("query_mass_properties", json!({})).unwrap();
     let volume = (60.0 * 40.0 + 0.75 * std::f64::consts::PI * 4.0 * 4.0) * 10.0;
     assert!((mass["volume"].as_f64().unwrap() - volume).abs() < 1e-6 * volume, "{mass}");
+
+    // The hole cut in two by an upright line drawn on through it (Infento 1dc32b's Extrude 12): neither half is extruded.
+    features["features"][0]["entities"] = json!([line("r0", (0.0, 0.0), (0.06, 0.0)), line("r1", (0.06, 0.0), (0.06, 0.04)), line("r2", (0.06, 0.04), (0.0, 0.04)), line("r3", (0.0, 0.04), (0.0, 0.0)),
+        { "btType": "BTMSketchCurve-4", "entityId": "c1", "isConstruction": false, "geometry": { "btType": "BTCurveGeometryCircle-115", "radius": 0.004, "xCenter": 0.015, "yCenter": 0.02, "xDir": 1.0, "yDir": 0.0, "clockwise": false } },
+        line("l1", (0.015, 0.03), (0.015, 0.0))]);
+    let mut ctx = Ctx::new();
+    let mut t = Translator::open(&mut ctx, &scratch("hole-cut-by-a-line.noshape"), &features, HashMap::new()).unwrap();
+    for k in 0..t.len() {
+        let s = t.step(k);
+        assert!(s.ours.is_some() && s.status.as_deref() == Some("Ok"), "{}: {:?} {:?} {:?}", s.name, s.status, s.message, s.problems);
+    }
+    let mass = t.call("query_mass_properties", json!({})).unwrap();
+    let volume = (60.0 * 40.0 - std::f64::consts::PI * 4.0 * 4.0) * 10.0;
+    assert!((mass["volume"].as_f64().unwrap() - volume).abs() < 1e-6 * volume, "{mass}");
 }
 
 /// An ellipse (Onshape's BTCurveGeometryEllipse) extruded: π·a·b·h.

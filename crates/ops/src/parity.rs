@@ -3430,9 +3430,28 @@ impl<'a> Translator<'a> {
                 [c] if own(c) => regions.iter().any(|o| o["id"] != r["id"] && curves(o).contains(c) && within(r, o)),
                 _ => false,
             };
+            // (Such a disc a line cuts in two: both halves. Infento 1dc32b's Extrude 12, a wheel's 8 mm bore with the
+            // line to its centre drawn on through it.)
+            let half_of_enclosed = |r: &Value| {
+                // (The half round the circle's start names it twice.)
+                let set = |r: &Value| curves(r).into_iter().collect::<HashSet<String>>();
+                let mine = set(r);
+                let (Some(area), true) = (r["area"].as_f64(), mine.len() == 2 && mine.iter().all(own)) else { return false };
+                regions.iter().filter(|h| h["id"] != r["id"] && set(h) == mine).any(|h| {
+                    let side = |i: usize| {
+                        let of = |end: &str, pick: fn(f64, f64) -> f64| Some(pick(r["bounds"][end][i].as_f64()?, h["bounds"][end][i].as_f64()?));
+                        Some(of("max", f64::max)? - of("min", f64::min)?)
+                    };
+                    let disc = side(0).zip(side(1)).zip(h["area"].as_f64()).is_some_and(|((w, d), other)| {
+                        let full = std::f64::consts::FRAC_PI_4 * w * w;
+                        (w - d).abs() < 1e-4 * w && (area + other - full).abs() < 1e-3 * full
+                    });
+                    disc && regions.iter().any(|o| o["id"] != r["id"] && o["id"] != h["id"] && curves(o).iter().any(|c| mine.contains(c)) && within(r, o) && within(h, o))
+                })
+            };
             let inner = |r: &Value| {
                 let mine = outer(r);
-                if enclosed(r) {
+                if enclosed(r) || half_of_enclosed(r) {
                     return true;
                 }
                 if mine.iter().any(own) {
