@@ -362,7 +362,7 @@ impl DrawingEditor {
                 None => "⌖⌖".to_string(),
             };
             // Live: a 50 x 30 white button, 1 px `#ccc`, radius 4: the symbol and a caret.
-            let type_btn = Button::new(("gdt-type", ri)).child(div().text_size(noshape_ui::text_step(18.)).child(label)).ghost().small().w(noshape_ui::text_width(50.)).h(noshape_ui::item_height(30.)).text_size(noshape_ui::text_step(16.)).border_1().border_color(noshape_ui::role::border_field()).rounded(noshape_ui::corner(4.)).bg(crate::drawing_view::panel_ground()).map(noshape_ui::input_box).dropdown_caret(true).tooltip(match cur {
+            let type_btn = Button::new(("gdt-type", ri)).child(div().text_size(noshape_ui::text_step(18.)).child(label)).ghost().small().w(noshape_ui::text_width(50.)).h(noshape_ui::item_height(30.)).text_size(noshape_ui::text_step(16.)).border_1().border_color(noshape_ui::role::border_field()).rounded(noshape_ui::corner(4.)).bg(crate::drawing_view::panel_ground()).map(noshape_ui::choice_value).map(noshape_ui::input_box).dropdown_caret(true).tooltip(match cur {
                 Some(i) => GDT_TYPES[i].1,
                 None => "Composite",
             });
@@ -463,7 +463,7 @@ impl DrawingEditor {
             );
         }
         let ed3 = ed.clone();
-        let leader_btn = Button::new("gdt-leader").child(div().text_size(noshape_ui::text_step(16.)).child("↙")).ghost().small().w(noshape_ui::text_width(50.)).h(noshape_ui::item_height(30.)).text_size(noshape_ui::text_step(16.)).border_1().border_color(noshape_ui::role::border_field()).rounded(noshape_ui::corner(4.)).bg(crate::drawing_view::panel_ground()).map(noshape_ui::input_box).dropdown_caret(true).tooltip("Leader").os_dropdown_menu("gdt-leader-dd", false, move |mut m, _, _| {
+        let leader_btn = Button::new("gdt-leader").child(div().text_size(noshape_ui::text_step(16.)).child("↙")).ghost().small().w(noshape_ui::text_width(50.)).h(noshape_ui::item_height(30.)).text_size(noshape_ui::text_step(16.)).border_1().border_color(noshape_ui::role::border_field()).rounded(noshape_ui::corner(4.)).bg(crate::drawing_view::panel_ground()).map(noshape_ui::choice_value).map(noshape_ui::input_box).dropdown_caret(true).tooltip("Leader").os_dropdown_menu("gdt-leader-dd", false, move |mut m, _, _| {
             for (l, v) in [("Leader", GdtLeader::Leader), ("All around", GdtLeader::AllAround), ("All over", GdtLeader::AllOver)] {
                 let e = ed3.clone();
                 m = m.item(crate::os_menu::OsMenuItem::new(l).checked(leader == v).on_click(move |_, _, cx| {

@@ -277,6 +277,7 @@ impl DrawingEditor {
                 .border_b_1()
                 .border_color(noshape_ui::rule(noshape_ui::role::border_subtle()))
                 .rounded_none()
+                .map(noshape_ui::choice_value)
                 .map(noshape_ui::line_box)
                 .os_dropdown_menu(SharedString::from(format!("{id}-dd")), true, move |mut menu, _, _| {
                     for (i, (label, checked, f)) in items.iter().enumerate() {

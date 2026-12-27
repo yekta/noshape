@@ -1823,7 +1823,7 @@ impl VariableStudioView {
                 .when(only.is_none(), |t| {
                     // The add row's other columns are one borderless cell band
                     // (live dark/dk-961: `#1c1c1c` across them).
-                    t.child(h_flex().child(gpui_kit::base::input::input_frame(add_cell.border_l_1().when(name_focused, |d| d.border_2().border_color(noshape_ui::keyed(noshape_ui::role::accent_fill()))).map(|d| crate::ui_script::mark(d, || "var_cell:Name".into())).child(cell_input(&new_name)))).child(div().w(px(col_w(1) + col_w(2) + col_w(3))).h(px(row_h())).flex_none().bg(p().bg_senary)))
+                    t.child(h_flex().child(gpui_kit::base::input::input_frame(add_cell.border_l_1().when(noshape_ui::floating(), |d| d.w(px(col_w(0) + 1.))).when(name_focused, |d| d.border_2().border_color(noshape_ui::keyed(noshape_ui::role::accent_fill()))).map(|d| crate::ui_script::mark(d, || "var_cell:Name".into())).child(cell_input(&new_name)))).child(div().w(px(col_w(1) + col_w(2) + col_w(3))).h(px(row_h())).flex_none().bg(p().bg_senary)))
                 })
             });
         if self.host.is_some() {

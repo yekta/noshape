@@ -721,6 +721,7 @@ impl DrawingEditor {
             .dropdown_caret(true)
             .border_b_1()
             .border_color(noshape_ui::rule(noshape_ui::role::border_divider()))
+            .map(noshape_ui::choice_value)
             .map(noshape_ui::line_box)
             .os_dropdown_menu("dr-bo-mode-dd", true, move |mut m, _, _| {
                 for (label, v) in [("Up to entity", true), ("Blind", false)] {

@@ -320,7 +320,7 @@ impl DrawingEditor {
             let ed = ed.clone();
             // (The ui-parity runner's `{"dropdown": "<shown>"}`.)
             let mark = format!("dropdown:{label}");
-            let button = Button::new(id).accessibility_label(label.clone()).child(div().min_w_0().overflow_hidden().whitespace_nowrap().text_size(noshape_ui::text_step(13.33)).child(label)).ghost().xsmall().w(px(w)).h(noshape_ui::item_height(25.)).text_color(noshape_ui::role::text_label()).dropdown_caret(true).border_b_1().border_color(noshape_ui::role::border_divider()).rounded_none().map(noshape_ui::input_box).os_dropdown_menu(SharedString::from(format!("{id}-dd")), true, move |mut m, _, _| {
+            let button = Button::new(id).accessibility_label(label.clone()).child(div().min_w_0().overflow_hidden().whitespace_nowrap().text_size(noshape_ui::text_step(13.33)).child(label)).ghost().xsmall().w(px(w)).h(noshape_ui::item_height(25.)).text_color(noshape_ui::role::text_label()).dropdown_caret(true).border_b_1().border_color(noshape_ui::role::border_divider()).rounded_none().map(noshape_ui::choice_value).map(noshape_ui::input_box).os_dropdown_menu(SharedString::from(format!("{id}-dd")), true, move |mut m, _, _| {
                 for (l, on, f) in &items {
                     let (e, f) = (ed.clone(), f.clone());
                     m = m.item(crate::os_menu::OsMenuItem::new(l.clone()).checked(*on).on_click(move |_, _, cx| {
@@ -362,6 +362,7 @@ impl DrawingEditor {
                 .border_b_1()
                 .border_color(noshape_ui::role::border_divider())
                 .rounded_none()
+                .map(noshape_ui::choice_value)
                 .map(noshape_ui::input_box)
                 .os_dropdown_menu("hole-table-sheet-dd", true, move |mut m, _, _| {
                     for (i, n) in names.iter().enumerate() {

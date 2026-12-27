@@ -438,6 +438,7 @@ impl DrawingEditor {
                                 .border_1()
                                 .border_color(noshape_ui::role::border_field())
                                 .rounded(noshape_ui::corner(4.))
+                                .map(noshape_ui::choice_value)
                                 .map(noshape_ui::input_box)
                                 .dropdown_caret(true)
                                 .tooltip("End type")
