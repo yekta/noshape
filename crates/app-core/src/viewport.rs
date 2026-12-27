@@ -280,7 +280,7 @@ pub const MANIP_REACH_ACROSS_PX: f64 = 14.0;
 /// batch 1); from 5 over the background ([`pick_radius_px`]).
 pub const EDGE_OVER_FACE_REACH: f64 = 6.0;
 
-/// How far an edge's projected line reaches over its face past the pick square, device px: half the 1 px width live draws
+/// How far an edge's projected line reaches past the pick square, device px: half the 1 px width live draws
 /// it into its pick rectangle (DEFAULT_LINE_WIDTH). Live hm1218-thinreach takes a chamfer's or a fillet's rim 0.26–0.44 px
 /// past the square (7.3–7.5 px off along the diagonal; hm1218-edit s157's right-click) and the face from 0.91;
 /// pk-occ-ps-ellipse-back the face with the top ellipse's line 0.83 px past it (6.31 px off, straight up); hm1220-edgepick
