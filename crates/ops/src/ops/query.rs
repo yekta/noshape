@@ -89,12 +89,18 @@ pub fn ops() -> Vec<Op> {
 /// ids or names; the other inputs as the Part Studio shows them), else as
 /// it shows.
 fn regenerate_configured(od: &mut crate::OpenDoc, tab: noshape_model::document::TabId, a: &Args) -> Result<noshape_model::regen::RegenResult, OpError> {
-    let Some(values) = a.object("configuration")? else { return od.regenerate(tab, None) };
+    let cfg = asked_config(od, tab, a)?;
+    od.regenerate(tab, cfg.as_ref())
+}
+
+/// The `configuration` argument over the tab's current one; None: not given.
+fn asked_config(od: &crate::OpenDoc, tab: noshape_model::document::TabId, a: &Args) -> Result<Option<noshape_model::configuration::ConfigValues>, OpError> {
+    let Some(values) = a.object("configuration")? else { return Ok(None) };
     let units = od.doc().settings.units;
     let ps = crate::doc::studio(od.doc(), tab)?;
     let mut cfg = od.active_config.get(&tab).cloned().unwrap_or_default();
     cfg.0.extend(super::configuration::studio_values(ps, &units, values, "configuration")?.0);
-    od.regenerate(tab, Some(&cfg))
+    Ok(Some(cfg))
 }
 
 pub(crate) fn len_scale(u: &UnitPrefs) -> f64 {
@@ -831,8 +837,9 @@ fn mass(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     let (od, tab) = studio_target(ctx, a)?;
     let units = od.doc().settings.units;
     let k = len_scale(&units);
+    let config = asked_config(od, tab, a)?.unwrap_or(od.current_config(tab)?);
     let r = regenerate_configured(od, tab, a)?;
-    let ps = crate::doc::studio(od.doc(), tab)?;
+    let ps = &*noshape_model::configured_properties::studio_in(crate::doc::studio(od.doc(), tab)?, &config);
     let bodies: Vec<BodyId> = match a.opt_array("parts")? {
         Some(list) => list.iter().enumerate().map(|(i, v)| v.as_str().ok_or_else(|| OpError::param(&format!("parts[{i}]"), "part id or name")).and_then(|s| find_part(&r, s).map(|b| b.id.clone()).map_err(|e| e.with_param(format!("parts[{i}]"))))).collect::<Result<_, _>>()?,
         None => Vec::new(),

@@ -98,10 +98,7 @@ struct Use {
 /// A part's properties in configuration `config`: its own, with its configured properties for that configuration.
 fn part_props<'a>(doc: &'a Document, studio: TabId, body: &BodyId, config: &ConfigValues) -> Option<std::borrow::Cow<'a, PartProperties>> {
     match doc.tab(studio).map(|t| &t.content) {
-        Some(TabContent::PartStudio(ps)) => match crate::configured_properties::properties_in(ps, body, config) {
-            Some(p) => Some(std::borrow::Cow::Owned(p)),
-            None => ps.part_properties.get(body).map(std::borrow::Cow::Borrowed),
-        },
+        Some(TabContent::PartStudio(ps)) => crate::configured_properties::part_properties_in(ps, body, config),
         _ => None,
     }
 }
@@ -121,6 +118,14 @@ fn feature_property(doc: &Document, result: &AssemblyResult, line: &BomLine, kin
 fn external_props<'a>(result: &'a AssemblyResult, key: &str, body: &BodyId, config: &ConfigValues) -> Option<std::borrow::Cow<'a, PartProperties>> {
     let (d, tab) = result.external_docs.get(key)?;
     part_props(d, *tab, body, config)
+}
+
+/// The properties of an occurrence's part in its instance's configuration, also of another document's part.
+pub fn occurrence_props<'a>(doc: &'a Document, result: &'a AssemblyResult, o: &super::eval::PartOccurrence) -> Option<std::borrow::Cow<'a, PartProperties>> {
+    match &o.external {
+        Some(key) => external_props(result, key, &o.body, &o.config),
+        None => part_props(doc, o.studio, &o.body, &o.config),
+    }
 }
 
 /// `config` without the entries a Part Studio's defaults give anyway (or

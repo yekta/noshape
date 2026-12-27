@@ -6436,10 +6436,7 @@ impl AssemblyView {
             .iter()
             .filter(|o| !o.hidden && (ids.is_empty() || ids.contains(&o.top())))
             .map(|o| {
-                let density = match doc.tab(o.studio).map(|t| &t.content) {
-                    Some(TabContent::PartStudio(ps)) => ps.part_properties.get(&o.body).and_then(|p| p.density),
-                    _ => None,
-                };
+                let density = noshape_model::assembly::bom::occurrence_props(doc, &self.result, o).and_then(|p| p.density);
                 (Arc::as_ptr(&o.context) as usize, o.body.clone(), density.map(f64::to_bits), o.context.clone(), o.transform)
             })
             .collect();

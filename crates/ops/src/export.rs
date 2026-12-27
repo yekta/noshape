@@ -746,10 +746,7 @@ impl AssemblyExport {
         let occurrence = |path: &[InstanceId]| result.occurrences.iter().find(|o| o.path.as_slice() == path);
         let mut kin = crate::urdf::Kinematics::default();
         for path in &self.paths {
-            let props = occurrence(path).and_then(|o| match &doc.tab(o.studio)?.content {
-                noshape_model::TabContent::PartStudio(ps) => ps.part_properties.get(&o.body).map(|p| (p.density, p.mass_override)),
-                _ => None,
-            });
+            let props = occurrence(path).and_then(|o| noshape_model::assembly::bom::occurrence_props(doc, result, o)).map(|p| (p.density, p.mass_override));
             kin.density.push(props.unwrap_or_default());
             let top_fixed = asm.instance(path[0]).is_some_and(|i| i.fixed);
             let moves_in_sub = occurrence(path).and_then(|o| o.flex.as_ref()).is_some_and(|(key, _)| result.prepared.is_flexible_child(key));

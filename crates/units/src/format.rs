@@ -30,6 +30,28 @@ pub fn round_like_live(v: f64, decimals: u8) -> f64 {
     (v * f + 0.5).floor() / f
 }
 
+/// Where a mass' unit starts: at its first letter that isn't the exponent's.
+fn unit_at(t: &str) -> usize {
+    let b = t.as_bytes();
+    let exponent = |i: usize| matches!(b[i], b'e' | b'E') && b.get(i + 1).is_some_and(|c| c.is_ascii_digit() || matches!(c, b'+' | b'-'));
+    (0..b.len()).find(|&i| b[i].is_ascii_alphabetic() && !exponent(i)).unwrap_or(t.len())
+}
+
+/// Properties › Mass override: "2.5 kg", "2.5", "5.5 lb", "3.307e-4 lb" → kg.
+pub fn parse_mass(text: &str) -> Option<f64> {
+    let t = text.trim();
+    let (num, unit) = t.split_at(unit_at(t));
+    let v: f64 = num.trim().parse().ok()?;
+    let k = match unit.trim() {
+        "" | "kg" => 1.0,
+        "g" => 1e-3,
+        "lb" | "lbm" => 0.453_592_37,
+        "oz" => 0.028_349_523_125,
+        _ => return None,
+    };
+    (v > 0.0).then_some(v * k)
+}
+
 /// A number as live's value formatter writes it: [`format_number`], or `v.toExponential(d)` when |v| ≥ 1e6, |v| ≤ 1e-5
 /// or it rounds to 0 ("4.643e+7", "4.000e-4").
 pub fn format_value(v: f64, decimals: u8) -> String {
@@ -180,6 +202,17 @@ pub fn format_quantity_exact(q: Quantity, prefs: &UnitPrefs) -> String {
 mod tests {
     use super::*;
     use crate::{LengthUnit, evaluate};
+
+    #[test]
+    fn a_mass_reads_its_exponent_and_its_unit() {
+        for (text, kg) in [("2.5", 2.5), ("2.5 kg", 2.5), ("500g", 0.5), ("1.5e-4", 1.5e-4), ("2E+3 g", 2.0), ("3.307e-4 lb", 3.307e-4 * 0.453_592_37)] {
+            let got = parse_mass(text).unwrap_or_else(|| panic!("{text} is a mass"));
+            assert!((got - kg).abs() <= kg * 1e-12, "{text}: {got}");
+        }
+        for text in ["", "lb", "0 kg", "-1 kg", "2 miles", "2e kg"] {
+            assert_eq!(parse_mass(text), None, "{text:?}");
+        }
+    }
 
     #[test]
     fn numbers() {

@@ -8888,6 +8888,82 @@ fn another_documents_part_comes_in_the_asked_configuration() {
     assert_eq!((same(&mut ctx, &large), same(&mut ctx, &plain)), (json!([large, untouched]), json!([plain, reset])));
 }
 
+/// A part's configured Material and Mass (Configure part properties) are what it weighs in that configuration: in its
+/// Part Studio's Mass properties, in an assembly's and in its BOM, and used from another document, alone or in its
+/// assembly (whose Mass override counts there too).
+#[test]
+fn a_configured_material_or_mass_is_what_the_part_weighs() {
+    let mut ctx = Ctx::new();
+    let lib = scratch("configured-mass-lib.noshape");
+    let lib = lib.to_str().unwrap();
+    call(&mut ctx, "document_create", json!({ "path": lib }));
+    let sk = call(&mut ctx, "sketch_create", json!({ "plane": "plane:top" }))["sketch"].as_str().unwrap().to_string();
+    call(&mut ctx, "sketch_draw", json!({ "sketch": sk, "tool": "corner_rectangle", "points": [[0, 0], [40, 20]] }));
+    let region = call(&mut ctx, "sketch_get", json!({ "sketch": sk }))["regions"][0]["id"].clone();
+    call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": [region], "depth": "10 mm" } }));
+    call(&mut ctx, "config_add_input", json!({ "kind": "list", "name": "Size" }));
+    call(&mut ctx, "config_add_option", json!({ "input": "Size", "name": "Large" }));
+    call(&mut ctx, "part_set_material", json!({ "part": "Part 1", "material": "Aluminum - 6061" }));
+    let part = call(&mut ctx, "query_parts", json!({}))["parts"][0]["id"].clone();
+    let table = |ctx: &mut Ctx, more: Value| {
+        let mut v = json!({ "tab": "Part Studio 1", "part": part });
+        v.as_object_mut().unwrap().extend(more.as_object().unwrap().clone());
+        call(ctx, "part_configured_properties", v)
+    };
+    let studio = |ctx: &mut Ctx, size: &str| num(&call(ctx, "query_mass_properties", json!({ "tab": "Part Studio 1", "configuration": { "Size": size } }))["mass_kg"]);
+    let near = |a: f64, b: f64| (a - b).abs() < 2e-6;
+    let (aluminum, steel) = (8e-6 * 2720.0, 8e-6 * 7850.0);
+    table(&mut ctx, json!({ "action": "configure_property", "property": "Material" }));
+    assert!(near(studio(&mut ctx, "Large"), aluminum), "the column starts from the part's own material");
+    table(&mut ctx, json!({ "action": "set", "property": "Material", "configuration": { "Size": "Large" }, "value": "Steel" }));
+    assert_eq!([studio(&mut ctx, "Default"), studio(&mut ctx, "Large")].map(|m| (m * 1e5).round()), [aluminum, steel].map(|m| (m * 1e5).round()));
+
+    let insert = |ctx: &mut Ctx, more: Value| {
+        let mut v = json!({ "source": "Part Studio 1", "part": "Part 1" });
+        v.as_object_mut().unwrap().extend(more.as_object().unwrap().clone());
+        call(ctx, "assembly_insert", v)["instance"].clone()
+    };
+    let weighs = |ctx: &mut Ctx, inst: &Value| num(&call(ctx, "assembly_mass_properties", json!({ "instances": [inst] }))["mass_kg"]);
+    call(&mut ctx, "tab_create", json!({ "kind": "assembly" }));
+    let here = [json!({}), json!({ "configuration": { "Size": "Large" } })].map(|c| insert(&mut ctx, c));
+    let m = here.each_ref().map(|i| weighs(&mut ctx, i));
+    assert!(near(m[0], aluminum) && near(m[1], steel), "in its document's assembly: {m:?}");
+    call(&mut ctx, "history_create_version", json!({ "name": "V1" }));
+
+    // Mass wins over the material; a number alone is in the document's mass unit; empty: computed.
+    table(&mut ctx, json!({ "action": "configure_property", "property": "Mass" }));
+    table(&mut ctx, json!({ "action": "set", "property": "Mass", "configuration": { "Size": "Large" }, "value": "0.5 kg" }));
+    let m = here.each_ref().map(|i| weighs(&mut ctx, i));
+    assert!(near(m[0], aluminum) && near(m[1], 0.5) && near(studio(&mut ctx, "Large"), 0.5), "a Mass cell: {m:?}");
+    table(&mut ctx, json!({ "action": "set", "property": "Mass", "configuration": { "Size": "Large" }, "value": "5" }));
+    let unit = [("kg", 1.0), ("g", 1e-3), ("lb", 0.45359237), ("oz", 0.028349523125)];
+    let cell = table(&mut ctx, json!({}))["table"]["rows"][1]["values"]["Mass"].as_str().unwrap().to_string();
+    let kg = unit.iter().find(|(u, _)| cell == format!("5 {u}")).unwrap_or_else(|| panic!("5 and the unit: {cell}")).1 * 5.0;
+    assert!(near(studio(&mut ctx, "Large"), kg), "{cell}");
+    table(&mut ctx, json!({ "action": "set", "property": "Mass", "configuration": { "Size": "Large" }, "value": "" }));
+    assert!(near(studio(&mut ctx, "Large"), steel), "computed again");
+    // An override given while Large is active goes into its cell (live: Mass properties' ✓), null empties it.
+    let row = |ctx: &mut Ctx| table(ctx, json!({}))["table"]["rows"][1]["values"]["Mass"].as_str().unwrap().to_string();
+    call(&mut ctx, "config_activate", json!({ "tab": "Part Studio 1", "values": { "Size": "Large" } }));
+    call(&mut ctx, "part_set_properties", json!({ "tab": "Part Studio 1", "part": "Part 1", "mass_override": 0.25 }));
+    assert!(near(studio(&mut ctx, "Large"), 0.25) && near(studio(&mut ctx, "Default"), aluminum), "in Large alone: {}", row(&mut ctx));
+    call(&mut ctx, "part_set_properties", json!({ "tab": "Part Studio 1", "part": "Part 1", "mass_override": null }));
+    assert!(row(&mut ctx).is_empty() && near(studio(&mut ctx, "Large"), steel), "computed again: {}", row(&mut ctx));
+    call(&mut ctx, "config_activate", json!({ "tab": "Part Studio 1", "values": { "Size": "Default" } }));
+    call(&mut ctx, "assembly_properties", json!({ "tab": "Assembly 1", "mass_override": 3 }));
+    call(&mut ctx, "history_create_version", json!({ "name": "V2" }));
+
+    call(&mut ctx, "document_create", json!({ "path": scratch("configured-mass-top.noshape").to_str().unwrap() }));
+    let there = [json!({ "document": lib, "version": "V1" }), json!({ "document": lib, "version": "V1", "configuration": { "Size": "Large" } })].map(|c| insert(&mut ctx, c));
+    let m = there.each_ref().map(|i| weighs(&mut ctx, i));
+    assert!(near(m[0], aluminum) && near(m[1], steel), "in another document: {m:?}");
+    for (version, mass) in [("V1", aluminum + steel), ("V2", 3.0)] {
+        let whole = call(&mut ctx, "assembly_insert", json!({ "source": "Assembly 1", "document": lib, "version": version }))["instance"].clone();
+        let m = weighs(&mut ctx, &whole);
+        assert!(near(m, mass), "its assembly at {version}: {m}, wanted {mass}");
+    }
+}
+
 /// Insert and Replace › Other documents › View released items: a released part by its part number (and revision),
 /// at the version it was released at.
 #[test]

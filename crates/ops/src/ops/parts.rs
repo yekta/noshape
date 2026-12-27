@@ -67,7 +67,7 @@ pub fn ops() -> Vec<Op> {
                 opt("action", json!({ "type": "string", "enum": ["add_property", "configure_property", "set", "delete_column", "delete_table"] }), "What to do (default: read the table)."),
                 opt("property", json!({ "type": "string", "enum": noshape_model::configured_properties::PROPERTIES }), "The property (column)."),
                 opt("value", s(), "set: the value (\"true\" / \"false\" for checkboxes)."),
-                opt("configuration", json!({ "type": "object" }), "set: the row's configuration, input id → value (default: the active one)."),
+                opt("configuration", json!({ "type": "object" }), "set: the row's configuration, input (id or name) → value or option (default: the active one)."),
             ],
             mutates: true,
             destructive: false,
@@ -203,6 +203,11 @@ fn set_properties(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     }
     // Each part's values as its dialog opens (configured fields shown as configured), the given fields on top.
     const FIELDS: [&str; 10] = ["Name", "Description", "Part number", "Revision", "Vendor", "Project", "Product line", "Title 1", "Title 2", "Title 3"];
+    let mass = match a.value.get("mass_override") {
+        None => None,
+        Some(serde_json::Value::Null) => Some(None),
+        Some(x) => Some(Some(x.as_f64().filter(|m| *m > 0.0).ok_or_else(|| OpError::param("mass_override", "a mass in kg greater than zero, or null"))?)),
+    };
     let mut edits = Vec::new();
     let mut undo_step = false;
     for body in &bodies {
@@ -231,10 +236,13 @@ fn set_properties(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
             }
         }
         apply_meta(a, &mut v.meta)?;
-        match a.value.get("mass_override") {
-            None => {}
-            Some(serde_json::Value::Null) => v.mass_override = None,
-            Some(x) => v.mass_override = Some(x.as_f64().filter(|m| *m > 0.0).ok_or_else(|| OpError::param("mass_override", "a mass in kg greater than zero, or null"))?),
+        if let Some(kg) = mass {
+            // A configured Mass takes it in the table, as Mass properties' ✓ does.
+            if noshape_model::configured_properties::configured_value(ps, body, "Mass", &config).is_some() {
+                undo_step = true;
+            } else {
+                v.mass_override = kg;
+            }
         }
         undo_step |= studio::properties_save_is_undo_step(ps, body, &v) || com.is_some() || inertia.is_some();
         edits.push((body.clone(), v, configured));
@@ -262,6 +270,9 @@ fn set_properties(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     let save = |ps: &mut noshape_model::partstudio::PartStudio| {
         for (body, v, configured) in &edits {
             studio::set_part_properties(ps, body, v, configured);
+            if let Some(kg) = mass {
+                noshape_model::configured_properties::set_mass_override(ps, body, &config, kg, units.mass());
+            }
             let p = ps.part_properties.entry(body.clone()).or_default();
             if let Some(c) = com {
                 p.com_override = c;
@@ -370,13 +381,27 @@ fn configured_properties(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
             if !in_table(p) {
                 return Err(OpError::param("property", "not a column of the part's table (add_property first)"));
             }
-            let value = a.str("value")?.to_string();
+            let mut value = a.str("value")?.to_string();
+            if p == "Mass" && value.trim().parse::<f64>().is_ok() {
+                value = format!("{} {}", value.trim(), od.doc().settings.units.mass().0);
+            }
             let config = match a.object("configuration")? {
-                Some(o) => noshape_model::configuration::ConfigValues(o.iter().map(|(k, v)| (k.clone(), v.as_str().map(str::to_string).unwrap_or_else(|| v.to_string()))).collect()),
+                Some(o) => {
+                    let mut c = od.active_config.get(&tab).cloned().unwrap_or_default();
+                    c.0.extend(super::configuration::studio_values(crate::doc::studio(od.doc(), tab)?, &od.doc().settings.units, o, "configuration")?.0);
+                    c
+                }
                 None => od.current_config(tab)?,
             };
+            let density = (p == "Material").then(|| crate::appearance::library_materials(od.doc()).into_iter().find(|m| m.name == value)).flatten().map(|m| m.density);
             edit_studio(od, tab, "Edit configured properties", |ps| {
-                if cp::set_for_configuration(ps, &body, p, &config, &value) { Ok(()) } else { Err(OpError::param("configuration", "no row for that configuration")) }
+                if !cp::set_for_configuration(ps, &body, p, &config, &value) {
+                    return Err(OpError::param("configuration", "no row for that configuration"));
+                }
+                if let Some(d) = density {
+                    cp::set_material_density(ps, &body, &value, d);
+                }
+                Ok(())
             })?;
         }
         Some("delete_column") => {

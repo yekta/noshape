@@ -357,8 +357,7 @@ fn studio_of(doc: &Document, tab: TabId) -> Option<&PartStudio> {
     }
 }
 
-fn part_info(ps: &PartStudio, b: &Body) -> PartInfo {
-    let props = ps.part_properties.get(&b.id);
+fn part_info(props: Option<&crate::partstudio::PartProperties>, b: &Body) -> PartInfo {
     let get = |f: fn(&crate::partstudio::PartProperties) -> &Option<String>| props.and_then(|p| f(p).clone()).unwrap_or_default();
     PartInfo {
         body: Some(b.id.clone()),
@@ -409,7 +408,7 @@ pub fn regenerate_source(doc: &Document, key: &SourceKey, regen: &mut Regenerato
 
 /// A Part Studio source from its regenerated context.
 fn studio_model(ps: &PartStudio, name: &str, hash: u64, context: Arc<Context>) -> SourceModel {
-    let parts = context.bodies.iter().filter(|b| b.kind == BodyKind::Solid).map(|b| part_info(ps, b)).collect();
+    let parts = context.bodies.iter().filter(|b| b.kind == BodyKind::Solid).map(|b| part_info(ps.part_properties.get(&b.id), b)).collect();
     let sketch_colors = ps
         .appearances
         .iter()
@@ -428,7 +427,7 @@ pub fn studio_source(doc: &Document, key: &SourceKey, context: Arc<Context>) -> 
     let tab = doc.tab(key.tab)?;
     let TabContent::PartStudio(ps) = &tab.content else { return None };
     let hash = source_hash(doc, key)?;
-    let m = studio_model(ps, &tab.name, hash, context);
+    let m = studio_model(&crate::configured_properties::studio_in(ps, &key.config), &tab.name, hash, context);
     let mut recent = RECENT_SOURCES.lock();
     if recent.len() >= 4 {
         recent.pop_front();
@@ -452,7 +451,7 @@ fn evaluate_source(doc: &Document, key: &SourceKey, hash: u64, regen: &mut Regen
             }
             opts.document_variables = crate::variables::element_variables(doc, key.tab);
             let r = regen.regenerate(ps, &key.config, &doc.settings.units, &opts);
-            Some(studio_model(ps, &tab.name, hash, r.context))
+            Some(studio_model(&crate::configured_properties::studio_in(ps, &key.config), &tab.name, hash, r.context))
         }
         TabContent::Assembly(asm) => {
             // A named position: its placements and mate values; a display
@@ -556,8 +555,9 @@ pub fn assembly_source(doc: &Document, result: &AssemblyResult, hash: u64, name:
             continue;
         }
         let nb = Body::new(id.clone(), o.instance_name.clone(), BodyKind::Solid, shape, b.faces.clone(), b.color, b.id.feature);
-        let mut info = match studio_of(doc, o.studio) {
-            Some(ps) => part_info(ps, b),
+        let mut info = match crate::assembly::bom::occurrence_props(doc, result, o) {
+            Some(p) => part_info(Some(&p), b),
+            None if studio_of(doc, o.studio).is_some() => part_info(None, b),
             None => PartInfo { name: o.body_name.clone(), ..Default::default() },
         };
         info.body = Some(id.clone());
