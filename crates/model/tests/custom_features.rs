@@ -5083,6 +5083,45 @@ export const wireOp = defineFeature(function(context is Context, id is Id, defin
     assert_eq!(out.trim().lines().collect::<Vec<_>>(), ["1 1 1 0", "1 1 1 0", "0 0 0 0", "513.1", "261.8"]);
 }
 
+/// Live (live2 12-27, two runs; fs/integra-1227): opExtrude sweeps a curved face as a flat one, up, down and slanted; the
+/// sheet stays. A face that folds over itself along the direction stays an error here.
+#[test]
+fn an_extrude_of_a_curved_face_is_a_solid_between_two_copies_of_it() {
+    let source = studio(r#"
+function v(x, y, z) { return vector(x, y, z) * millimeter; }
+annotation { "Feature Type Name" : "Curved" }
+export const curved = defineFeature(function(context is Context, id is Id, definition is map)
+    precondition {}
+    {
+        const points = [[v(-5, -5, 8), v(-5, 10, 14), v(-5, 25, 8)], [v(10, -5, 4), v(10, 10, 16), v(10, 25, 6)], [v(25, -5, 8), v(25, 10, 12), v(25, 25, 10)]];
+        opCreateBSplineSurface(context, id + "w", { "bSplineSurface" : bSplineSurface({ "uDegree" : 2, "vDegree" : 2, "isUPeriodic" : false, "isVPeriodic" : false, "controlPoints" : controlPointMatrix(points) }) });
+        fCylinder(context, id + "c", { "bottomCenter" : v(100, 0, 0), "topCenter" : v(100, 20, 0), "radius" : 10 * millimeter });
+        const sheet = qOwnedByBody(qCreatedBy(id + "w", EntityType.BODY), EntityType.FACE);
+        const side = qGeometry(qCreatedBy(id + "c", EntityType.FACE), GeometryType.CYLINDER);
+        for (var way in [["up", vector(0, 0, 1), sheet], ["down", vector(0, 0, -1), sheet], ["slant", vector(1, 0, 1), sheet], ["folded", vector(0, 0, 1), side]])
+        {
+            try
+            {
+                opExtrude(context, id + way[0], { "entities" : way[2], "direction" : normalize(way[1]), "endBound" : BoundingType.BLIND, "endDepth" : 5 * millimeter });
+                const made = qCreatedBy(id + way[0], EntityType.BODY);
+                println(way[0] ~ " " ~ size(evaluateQuery(context, qBodyType(made, BodyType.SOLID))) ~ " " ~ size(evaluateQuery(context, qOwnedByBody(made, EntityType.FACE))) ~ " " ~ size(evaluateQuery(context, qOwnedByBody(made, EntityType.EDGE)))
+                    ~ " " ~ round(evVolume(context, { "entities" : made }) / millimeter ^ 3 * 100) / 100 ~ " " ~ size(evaluateQuery(context, sheet)));
+            }
+            catch
+            {
+                println(way[0] ~ " refused");
+            }
+        }
+    });
+"#);
+    let fx = Fixture::new(&source);
+    let mut ps = PartStudio::new();
+    ps.features.push(ps.new_feature(&fx.ty("curved"), &fx.units).unwrap());
+    assert_ok(&fx.regen(&mut Regenerator::new(), &ps));
+    let out = custom::run::output_of(ps.features[0].id).expect("the run's output").output;
+    assert_eq!(out.trim().lines().collect::<Vec<_>>(), ["up 1 6 12 4500 1", "down 1 6 12 4500 1", "slant 1 6 12 3181.98 1", "folded refused"]);
+}
+
 /// A 20 mm cube `b`, a sheet over the part of it from x -5 to `$to` mm (20: the whole cube) at `$z` mm, then `$body`.
 const SPLIT_CUBE: &str = r#"
 function v(x, y, z) { return vector(x, y, z) * millimeter; }
