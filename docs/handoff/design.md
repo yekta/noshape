@@ -2,6 +2,13 @@
 
 
 
+## Now (04:15 UTC 28 Dec), read this first
+- Spark is off until the lead says so; then start design-back. red13 and design-gal still wait for ymini2's slot (they sync the tree when they start).
+- New commits, only syntax and guard checked: the gallery's page count (7 stood for 8 pages: its build would have failed), its new page "Details"; no dead space in agent setup, Where used, PDF pages, GD&T signs, Variable Studio versions; tab manager's and side panels' header buttons (`bare_toggle`, `toggle_gap`, `quiet_icon`, `close_box` + `header_end`).
+- Next: the same for the other bare icon buttons. `/root/design-scratch/hovless.py` lists 404 clickable things without a hover; most are links or fields. Sure ones: ivs-drill-back, ivs-help, vs-edit, fsimp-back, fss-expand, fss-collapse, dtf-calendar-button, repair-new-tab, panel-help, mat-search-clear, dr-ch-cat-back, add-other-back, rel-props-back. The "?" marks help-faint, help-filled and help-gray should be drawn as help-dot is (one size, one grey: `one_help_mark` in app-core/src/ui.rs, used by assets::icon).
+- `unjoined.py` and `unjoined2.py` list groups with dead space; what they still list is fine or not a group.
+- The tab manager's pictures must be made with this commit in them.
+
 ## 28 Dec 04:00 UTC, newest of all
 - Tip `60faf405b1` (agent/design-typed), all committed; syntax + 2 guard tests pass. Since `26e4b0fad9`: `4f5ec89eb5` ten fields 32 high; `8f89e34e1f` `ui::field_arrow` (one pair of arrows for number fields: drawing_styles, drawing_drawprops), Default tolerances' button; `2add2dc10e` mate dialog's Solve md; `60faf405b1` gallery page "Dialogs".
 - GREEN on `c72ca71229` (red12, ymini2): Part Studio 808, assembly 357, drawing 274. Skipped for space: feature-studio-ui, app-core.
