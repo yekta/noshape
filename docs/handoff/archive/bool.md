@@ -8288,3 +8288,25 @@ A2. THE SHELL STACK GOES INTO 0.4.122 (the lead 12:18). Branch bool-stackland = 
 A3. SHELL-GIVE-UP-SOONER, started: local branch bool-sooner a716ff33a9 (thin walls looked for before thick ones) and, uncommitted, c2/ss2/soon/crates/kernel/cpp (too_thin
    stops at its first point); driver vb/ws.soon. Same bodies on 4 rows; the sheets give up in 0.27-0.44 s for 0.55-0.78. neck_09_i2 gains nothing. For 0.4.122.
    bool-coreg stands detached on 8ff7df4a1f: spark's bool-lsp copies the worktree when it tries again; leave it there until "LSP END".
+## Taken out of the handoff 12-28 13:04 UTC (finished or replaced)
+A2. THE SHELL STACK: bool-stackland = parked/bool-stackland = afa63d60e0. THE THREE RED TESTS ARE MENDED in the drivers, Rust tests still to come:
+   (1) hose cups: 517d3d5ab1's exemption was too wide; now shallow sealed cells are hollowed only where no kept offset runs back over itself IN PART (Folds with
+   strips); one that folds as a whole (0 strips) doesn't count. fold-hose-fillet: 2.5 mm 30 faces, 5,846.2908 mm3 (142 s on core 15); 1.4 mm 41 faces (with the
+   first form of the rule). Private b64c8b4edacba88f keeps its two pockets, 43,184.7206 mm3 (exempting only parts without any curling face lost them).
+   (2) bent pipe: MAIN FAILS TOO (0.07 s); 325d802f92 never worked: the two walls touch nowhere and were put in one shell, which OCCT calls invalid. by_smooth now
+   makes a solid of each connected piece, refuses walls that cross (section of their offsets) or fill the part: half the pipe's volume, path smooth, 0.5 s; an
+   off-centre bore (0.5 mm) builds, one whose walls overlap (1.2 mm) is refused (then the slabs run on, over 12 s; not timed to the end).
+   RUNNING from bool-soon (detached at afa63d60e0, leave it): bool-x86 -> c2/stk/x86/all.out "X86 END" (vibe2, waits for the build slot), bool-mact ->
+   c2/stk/mg/all.out "MACT END" (ymini2, behind core's). Both must be green BEFORE any gate step. Checks on core 15: bool-hosec -> c2/stk/red/hosec.out
+   "HOSEC END" (wanted 30, any, 41, 33 faces), bool-corp -> c2/stk/red/corp.out "CORP END" (211 private Shells with vb/ws.redc; parts with sealed cells or
+   several walls are followed by the old stack st6 and main gg: any difference is to be judged by points). Empty rows there are errors, compare with main.
+   THEN the gate straight behind core's (c2/ss2/gate; cli-stack anew with st-build.sh, stg.sh compares with cli-seal), with the two hose cups and the bent pipe
+   ADDED to the walk; clippy; rebase; land. After landing tell the lead: main's Ok on the jack at 2 mm (11,646.64) is wrong and changes;
+   SHELL-INWARD-WALL-STOPS-SHORT by name for qa; neck-to-a-folding-block 0, 2, 5; the slower ones by name; documents whose volume changes; send qa the slow cases.
+   Thin bar: answered, it is on main since 8211f56214; the lead has the note back in 0.4.121.
+A3. SLOW MADE-UP SHELLS (GO4 END: 1,232 rows, c2/ss2/slowrow.py). Same body, over 20 % and 0.1 s: the nine and neck_03_i1, neck_09_i2 (ruled, DECISIONS 178a790388,
+   83d44a4a7e; also neck_11_i1/_i2) and NEW: three-blocks_09/16/21_i2 (inward: ruling if under 1 s and 50 %), plate-with-rounded-hole_00_i2 (0.05 s in turns: fine)
+   and OUTWARD three-blocks_02/05/26/27_o2, NOT COVERED: 02_o2 in turns 3.98 -> 5.74 s, same body. Unit bool-turns -> c2/ss2/tb.out "TURNS END" times all eight
+   with main (gg), the mended stack (redc) and "give up sooner" (soon), two rounds. Find what the outward ones spend, mend it or tell the lead the numbers.
+   Idea: put bool-sooner (a716ff33a9 + uncommitted c2/ss2/soon/crates/kernel/cpp/shell_sheets.cpp, driver vb/ws.soon, two small changes) into the stack
+   before its gate starts, so one gate does both. All names go into SHELL-GIVE-UP-SOONER, the slower formerly wrong bodies too.
