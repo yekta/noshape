@@ -2641,10 +2641,10 @@ fn a_rib_or_a_groove_all_round_patterns_with_its_rounds() {
     }
 }
 
-/// A groove all round a post with its foot rounded, patterned past a pocket in the post's back: the copies that run into
-/// the pocket stop there, each as if made alone.
+/// A groove all round a post with its foot rounded, patterned past a pocket in the post's back, or past another part
+/// standing in it: every copy as if made alone, stopping at the pocket and cutting the other part too.
 #[test]
-fn copies_of_a_groove_stop_at_a_pocket_others_miss() {
+fn copies_of_a_groove_come_as_if_made_alone() {
     let groove = |t: &mut T, at: f64| {
         let level = t.add("cPlane", &[("entities", q(vec![Reference::Plane(DatumPlane::Top)])), ("offset", e(&format!("{at} mm")))]);
         let mut sk = noshape_sketch::Sketch::new();
@@ -2657,7 +2657,7 @@ fn copies_of_a_groove_stop_at_a_pocket_others_miss() {
         let round = t.add("fillet", &[("entities", q(feet.to_vec())), ("radius", e("0.4 mm")), ("tangentPropagation", b(true)), ("allowEdgeOverflow", b(true))]);
         [ring, round]
     };
-    let post = || {
+    let post = |behind: f64, op: &str| {
         let mut t = T::new();
         let mut sk = noshape_sketch::Sketch::new();
         rounded_outline(&mut sk, 40.0, 16.0, 2.5);
@@ -2666,38 +2666,42 @@ fn copies_of_a_groove_stop_at_a_pocket_others_miss() {
         t.extrude(body, "40 mm", "NEW");
         let level = t.add("cPlane", &[("entities", q(vec![Reference::Plane(DatumPlane::Top)])), ("offset", e("18 mm"))]);
         let mut sk = noshape_sketch::Sketch::new();
-        let c = [(-6.0, 5.0), (6.0, 5.0), (6.0, 12.0), (-6.0, 12.0)].map(|p| DVec2::new(p.0, p.1) * 1e-3);
+        let c = [(-6.0, behind), (6.0, behind), (6.0, 12.0), (-6.0, 12.0)].map(|p| DVec2::new(p.0, p.1) * 1e-3);
         for i in 0..4 {
             sk.add_line(c[i], c[(i + 1) % 4]);
         }
         let id = t.sketch(Reference::FeaturePlane(level), sk);
         let region = t.regions(id).remove(0);
-        t.extrude(region, "10 mm", "REMOVE");
+        t.extrude(region, "10 mm", op);
         t
     };
-    let mut alone = post();
-    for at in [5.0, 10.0, 15.0, 20.0, 25.0, 30.0] {
-        groove(&mut alone, at);
+    for (behind, op) in [(5.0, "REMOVE"), (7.5, "NEW")] {
+        let mut alone = post(behind, op);
+        for at in [5.0, 10.0, 15.0, 20.0, 25.0, 30.0] {
+            groove(&mut alone, at);
+        }
+        let mut t = post(behind, op);
+        let seeds = groove(&mut t, 5.0);
+        t.add(
+            "linearPattern",
+            &[
+                ("patternType", en("FEATURE")),
+                ("instanceFunction", q(seeds.map(Reference::Feature).to_vec())),
+                ("directionOne", q(vec![Reference::Plane(DatumPlane::Top)])),
+                ("distance", e("5 mm")),
+                ("instanceCount", e("6")),
+                ("fullFeaturePattern", b(true)),
+            ],
+        );
+        let (got, want) = (t.ok().context, alone.ok().context);
+        assert_eq!(got.bodies.len(), want.bodies.len());
+        for (got, want) in got.bodies.iter().zip(want.bodies.iter()) {
+            assert!(got.shape.is_valid());
+            assert_eq!(got.faces.len(), want.faces.len(), "{op}");
+            let (got, want) = (got.shape.volume().unwrap(), want.shape.volume().unwrap());
+            assert!((got - want).abs() * 1e9 < 1e-3, "{op}: {} mm3, made one by one {}", got * 1e9, want * 1e9);
+        }
     }
-    let want = alone.ok().context.bodies[0].clone();
-    let mut t = post();
-    let seeds = groove(&mut t, 5.0);
-    t.add(
-        "linearPattern",
-        &[
-            ("patternType", en("FEATURE")),
-            ("instanceFunction", q(seeds.map(Reference::Feature).to_vec())),
-            ("directionOne", q(vec![Reference::Plane(DatumPlane::Top)])),
-            ("distance", e("5 mm")),
-            ("instanceCount", e("6")),
-            ("fullFeaturePattern", b(true)),
-        ],
-    );
-    let got = t.ok().context.bodies[0].clone();
-    assert!(got.shape.is_valid());
-    assert_eq!(got.faces.len(), want.faces.len());
-    let (got, want) = (got.shape.volume().unwrap(), want.shape.volume().unwrap());
-    assert!((got - want).abs() * 1e9 < 1e-3, "{} mm3, made one by one {}", got * 1e9, want * 1e9);
 }
 
 /// A round (or a chamfer) of one edge, the next side turned 1.5 to 7 degrees away: with tangent propagation or without it runs
