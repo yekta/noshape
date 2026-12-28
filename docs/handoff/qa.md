@@ -7,6 +7,13 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
+## NEWEST (12-28 07:06; wins over what is below)
+- v0.4.120 ships: again3 = live; again4 = zoom (ASM-INSERT-FIRST-ZOOM P2, old). Part places at 0.01 mm: nothing worse than v0.4.118 (7 takes played on it, out/p-fa3c322697). Rows: ASM-REVOLUTE-OFFSET-FLIP, ASM-TURN-DRAG-ENDS-ELSEWHERE, ASM-TANGENT-OTHER-PLACE, ASM-FASTENED-SPLINE-SIDE (P1), PLAYER-FLIP-ICON-BY-PIXEL.
+- NEXT: the tighter limit (lead 07:0x): 0.01 mm / 0.01 deg for parts at rest, the old 0.5 mm / 0.002 during a drag; where the view already differs, the view is the miss, not each part. In tools/ui-parity/run.py `placed_alike` (compared for 739 of 1,822 assembly takes; the js-step `pos` lists of 10 takes aren't compared at all) + test_compare.py. Score runs we have first: vibe2 ~/agents/qa-parity/asmlive.py <version=folder>.. (copy in qa-scratch/bin); list what turns from match to miss, tickets by cause.
+- Running: qa-rest70 (46 of 298 left at 06:54), qa-hat15 behind it; qa-relnext waits for run 52235374450; qa-mactry = trial of bin/macinst.sh on ymini2 (0.4.118 over 0.4.117), waits for that Mac's slot -> compat/rel-0.4.118-mac.log.
+- When the lead says published: `systemd-run --unit=qa-mac120 -E HOME=/root -E PATH=$PATH /bin/bash /root/qa-scratch/bin/macinst.sh 0.4.120 0.4.117 0.4.118` (macinst120.sh is the old form).
+- After rest70: compat/on0500b.ord (266, 5 done), then on0500c.ord (skasm's 7), all with v2takes76.sh and 8a590b2d. sm-u-hm-long is in next-0.4.121.list.
+
 ## RESUME HERE (2026-12-28 06:10 UTC)
 
 **v0.4.120 is tagged at 898cbef825efd11605fb75b164379ee652d0b30a** (8a590b2d plus the release notes, nothing else); release.yml run 52235374450, publishes by itself around 08:30. GO sent 05:53. Verdict: /root/qa-scratch/compat/verdict-0.4.120-final.md; results and rulings: compat/verdict-0500-draft.md.
