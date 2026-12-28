@@ -2205,7 +2205,7 @@ impl Workspace {
         .size(px(1.));
         // Full width: inside the cached slice nothing stretches the row, and
         // the strip must overflow (and scroll) within the window.
-        (tab_list.into_any_element(), noshape_ui::tab_bar().child(add).children(crumbs_el).child(strip).children(arrows).child(watch).children(ghost).into_any_element())
+        (tab_list.into_any_element(), noshape_app_core::ui_script::mark(noshape_ui::tab_bar(), || "tab-bar".into()).child(add).children(crumbs_el).child(strip).children(arrows).child(watch).children(ghost).into_any_element())
     }
 
     /// Live (behaviours "Document tab bar scroll buttons"): ‹ › at the right
