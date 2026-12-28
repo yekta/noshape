@@ -82,6 +82,9 @@ impl<'a> ShownColors<'a> {
 
     /// A face's colour and the appearance (index) it comes from; black where there is no such face, as in the editor.
     fn face(&self, ps: &PartStudio, face: &Reference) -> ([f32; 4], Option<usize>) {
+        if let Reference::Feature(f) = face {
+            return (self.feature(ps, *f), None);
+        }
         let Some((b, i)) = self.bodies.iter().find_map(|b| Some((b, b.face_refs.iter().position(|r| r == face)?))) else { return (BLACK, None) };
         let from = face_appearances_of(b, &ps.appearances, &self.own)[i];
         let color = face_appearance_colors(b, &ps.appearances, &self.own)[i];
