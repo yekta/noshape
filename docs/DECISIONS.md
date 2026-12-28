@@ -884,3 +884,9 @@ holds the change that made it so.
 - 2026-12-28 lead: **FeatureScript Co-complete goes** (its switch in Labs, its button in the Feature Studio, its sentence in the guide): it is Onshape's online AI service, which we leave out like the other cloud features. Ordinary completion while typing stays. No control that does nothing stays anywhere.
 
 - **When New becomes the default look (12-28 17:46):** an update moves only people who never picked a look: they get New, with one line in the release notes on how to go back. Whoever picked Classic in Preferences keeps Classic. If the settings file doesn't record a pick, it counts as never picked. v0.4.118 to v0.4.121 write `"look": "classic"` whenever any setting is saved, so a Classic without the pick's own mark also counts as never picked (12-28 18:03); a New in those files was picked and stays. From 0.4.122 the look is written only once someone picks it, with that mark (LOOK-PICK-NOT-RECORDED, design). Classic stays selectable. No date yet: first the whole New-against-Classic run and its timing.
+- 2026-12-28 23:3x (lead): the Shell stack (0.4.123), two exceptions, each for the named picks only:
+  (a) **Refusals that take longer** (an Error in v0.4.122's code and in the stack): suppress-stall (7.45, …) 1 mm, britatap (133.77, 0, 318.67) 1 mm, crash979,
+  neg972 (0, -32, 10) 1 mm out, screws (0, 0, 0) 1 mm and f197 (20, 20, -19.6) 1 mm may be slower in 0.4.123. Their times are taken in turns on a quiet host and go into
+  ticket SHELL-REFUSAL-SOONER (P2), which brings each back to main's time in the release after. Any other refusal ≥ 20 % and ≥ 0.1 s slower comes to the lead by name.
+  (b) **cli-delete-crash Shell 2** may go from Ok to Error: Shell 1 before it now builds rightly, so Shell 2 gets another part, and main's builder refuses that part too.
+  The document is made up and has no live record. The rule "never Ok to Error" stands for everything else.
