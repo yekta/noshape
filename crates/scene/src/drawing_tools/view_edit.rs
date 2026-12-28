@@ -212,10 +212,8 @@ pub struct NewSource {
 impl NewSource {
     fn show_in(&self, v: &mut DrawingView, with_part: bool) {
         let ViewKind::Base { source, part, config, .. } = &mut v.kind else { return };
-        // (Another source has inputs of its own.)
-        if *source != self.tab || !self.config.0.is_empty() {
-            *config = self.config.clone();
-        }
+        // (Never the old view's: live hm1227-drw-replace-cfg.)
+        *config = self.config.clone();
         *source = self.tab;
         if with_part {
             *part = self.part.clone();
