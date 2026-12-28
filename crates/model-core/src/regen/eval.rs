@@ -5,7 +5,7 @@ use super::context::{Body, BodyReads, Context, LookupKind, SketchResult, face_ke
 use crate::display::{BodyKind, PlaneFrame};
 use crate::naming::{FaceNamingInput, HistRecord, Kind, Name, Relation, ShapeNames, name_faces};
 use crate::params::{NumKind, ParamValue, ParamValues};
-use crate::reference::{BodyId, DatumPlane, FeatureId, Reference, Role, Source, TopoName};
+use crate::reference::{BodyId, FeatureId, Reference, Role, Source, TopoName};
 use glam::{DMat4, DVec2, DVec3};
 use noshape_kernel as k;
 use noshape_kernel::{Shape, ShapeType};
@@ -723,7 +723,7 @@ impl<'a> EvalCtx<'a> {
     /// Like [`Self::resolve_vertex_point`] without the pattern transform.
     pub fn raw_vertex_point(&self, r: &Reference) -> Option<DVec3> {
         match r {
-            Reference::Origin => Some(DVec3::ZERO),
+            Reference::Origin => self.ctx.defaults.origin(),
             Reference::Vertex(n) => {
                 let (bi, vi) = *self.ctx.bodies.find(LookupKind::Vertex, n).first()?;
                 self.ctx.bodies[bi].shape.sub_shape(ShapeType::Vertex, vi).ok()?.vertex_point().ok()
@@ -816,9 +816,7 @@ impl<'a> EvalCtx<'a> {
     /// Like [`Self::resolve_plane`] without the pattern transform.
     pub fn raw_plane(&self, r: &Reference) -> Option<PlaneFrame> {
         match r {
-            Reference::Plane(DatumPlane::Top) => Some(PlaneFrame::TOP),
-            Reference::Plane(DatumPlane::Front) => Some(PlaneFrame::FRONT),
-            Reference::Plane(DatumPlane::Right) => Some(PlaneFrame::RIGHT),
+            Reference::Plane(d) => self.ctx.defaults.plane(*d),
             Reference::FeaturePlane(_) | Reference::ConstructionPlane { .. } => self.ctx.planes.iter().find(|p| &p.reference == r).map(|p| p.frame),
             Reference::Face(name) => {
                 // A face of a sheet metal part's flat (live 2468: a sketch on the flat, in the flat's place).

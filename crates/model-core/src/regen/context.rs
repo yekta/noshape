@@ -3,7 +3,7 @@
 use serde::{Deserialize, Serialize};
 use crate::display::{BodyKind, PlaneFrame};
 use crate::naming::{GeoKey, Name, name_edges, name_vertices};
-use crate::reference::{BodyId, FeatureId, Reference, TopoName};
+use crate::reference::{BodyId, DatumPlane, FeatureId, Reference, TopoName};
 use glam::{DMat4, DVec3};
 use noshape_kernel::{Shape, ShapeType};
 use noshape_units::Quantity;
@@ -440,6 +440,57 @@ pub struct PlaneEntity {
     pub frame: PlaneFrame,
     pub half_width: f64,
     pub half_height: f64,
+}
+
+/// What features did to the default planes and the Origin: bodies like any other to an operation that takes every
+/// body (live 12-27: opDeleteBodies, opTransform).
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct Defaults {
+    gone: Vec<Reference>,
+    moved: Vec<(Reference, DMat4)>,
+}
+
+impl Defaults {
+    pub fn plane(&self, d: DatumPlane) -> Option<PlaneFrame> {
+        let frame = match d {
+            DatumPlane::Top => PlaneFrame::TOP,
+            DatumPlane::Front => PlaneFrame::FRONT,
+            DatumPlane::Right => PlaneFrame::RIGHT,
+        };
+        let r = Reference::Plane(d);
+        (!self.gone.contains(&r)).then(|| self.motion(&r).map_or(frame, |m| super::eval::transform_frame(&frame, m)))
+    }
+
+    pub fn origin(&self) -> Option<DVec3> {
+        let r = Reference::Origin;
+        (!self.gone.contains(&r)).then(|| self.motion(&r).map_or(DVec3::ZERO, |m| m.transform_point3(DVec3::ZERO)))
+    }
+
+    fn motion(&self, r: &Reference) -> Option<&DMat4> {
+        self.moved.iter().find(|(x, _)| x == r).map(|(_, m)| m)
+    }
+
+    fn holds(r: &Reference) -> bool {
+        matches!(r, Reference::Plane(_) | Reference::Origin)
+    }
+
+    /// Delete `r`, if it is one of them.
+    pub fn delete(&mut self, r: &Reference) {
+        if Self::holds(r) && !self.gone.contains(r) {
+            self.gone.push(r.clone());
+        }
+    }
+
+    /// Move `r`, if it is one of them.
+    pub fn transform(&mut self, r: &Reference, m: &DMat4) {
+        if !Self::holds(r) {
+            return;
+        }
+        match self.moved.iter_mut().find(|(x, _)| x == r) {
+            Some((_, was)) => *was = *m * *was,
+            None => self.moved.push((r.clone(), *m)),
+        }
+    }
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -943,6 +994,7 @@ pub struct Context {
     /// shown (std Form's flat sketches: a form's "Form profile").
     pub hidden_sketches: Vec<FeatureId>,
     pub planes: Vec<PlaneEntity>,
+    pub defaults: Defaults,
     pub connectors: Vec<Connector>,
     /// Mate connectors' owner parts: a connector moves with its owner
     /// (mateConnector.fs "Owner entity"; a Transform of the part).
@@ -1166,6 +1218,7 @@ impl Context {
             sketch_copies,
             hidden_sketches,
             planes,
+            defaults,
             connectors,
             connector_owners,
             edge_owners,
@@ -1218,6 +1271,7 @@ impl Context {
             && *sketch_copies == o.sketch_copies
             && *hidden_sketches == o.hidden_sketches
             && *planes == o.planes
+            && *defaults == o.defaults
             && *connectors == o.connectors
             && *connector_owners == o.connector_owners
             && *edge_owners == o.edge_owners

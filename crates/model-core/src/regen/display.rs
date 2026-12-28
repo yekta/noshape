@@ -603,8 +603,9 @@ pub fn build(ctx: &Context, studio: &PartStudio, opts: &RegenOptions, meshes: &m
     // hidden default planes (they come from `StudioDisplay::defaults`, not
     // `ctx.planes`: Hide on Top/Front/Right left them drawn).
     for p in &mut d.planes {
-        if matches!(p.reference, Reference::Plane(_)) {
+        if let Reference::Plane(d) = p.reference {
             p.hidden = studio.hidden_defaults.contains(&p.reference);
+            p.frame = ctx.defaults.plane(d).unwrap_or(p.frame);
         }
         if let Some((_, n)) = studio.default_names.iter().find(|(r, _)| *r == p.reference) {
             p.name = n.clone();
@@ -616,7 +617,8 @@ pub fn build(ctx: &Context, studio: &PartStudio, opts: &RegenOptions, meshes: &m
             p.center = glam::DVec2::new(*x, *y);
         }
     }
-    d.show_origin = !studio.hidden_defaults.contains(&Reference::Origin);
+    d.planes.retain(|p| !matches!(p.reference, Reference::Plane(d) if ctx.defaults.plane(d).is_none()));
+    d.show_origin = ctx.defaults.origin().is_some() && !studio.hidden_defaults.contains(&Reference::Origin);
     for c in &ctx.connectors {
         if c.reference.depends_on().and_then(|f| studio.feature(f)).is_some_and(|f| f.hidden) {
             continue;

@@ -4,7 +4,7 @@
 
 use crate::display::PlaneFrame;
 use crate::params::{ParamValue, ParamValues};
-use crate::reference::{DatumPlane, FeatureId, Inference, Reference};
+use crate::reference::{FeatureId, Inference, Reference};
 use crate::regen::context::{Context, PlaneEntity};
 use crate::regen::eval::{EvalCtx, FResult, err_at};
 use glam::{DMat3, DMat4, DQuat, DVec2, DVec3};
@@ -251,12 +251,8 @@ fn entity_box(ev: &EvalCtx, r: &Reference, frame: &PlaneFrame) -> Option<(DVec2,
         (min, max, true)
     };
     match r {
-        Reference::Plane(d) => {
-            let f = ev.resolve_plane(r).unwrap_or(match d {
-                DatumPlane::Top => PlaneFrame::TOP,
-                DatumPlane::Front => PlaneFrame::FRONT,
-                DatumPlane::Right => PlaneFrame::RIGHT,
-            });
+        Reference::Plane(_) => {
+            let f = ev.resolve_plane(r)?;
             Some(rect(f, DEFAULT_PLANE_SIZE * 0.5, DEFAULT_PLANE_SIZE * 0.5))
         }
         Reference::FeaturePlane(_) | Reference::ConstructionPlane { .. } => {

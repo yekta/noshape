@@ -37,7 +37,10 @@ pub enum Ent {
     Edge(usize, usize),
     Vertex(usize, usize),
     Origin,
+    /// The Origin's point body and a default plane's sheet body (live 12-27: qEverything's bodies hold all four).
+    OriginBody,
     Datum(DatumPlane),
+    DatumBody(DatumPlane),
     /// `ctx.planes[i]` (construction planes): its face.
     Plane(usize),
     /// `ctx.planes[i]`'s body (Onshape: a construction plane is a body owning one face; `qCreatedBy(id, BODY)`
@@ -45,8 +48,9 @@ pub enum Ent {
     PlaneBody(usize),
     /// `ctx.connectors[i]` (mate connectors).
     Connector(usize),
-    /// `ctx.points[i]`.
+    /// `ctx.points[i]`: its vertex and its point body.
     Point(usize),
+    PointBody(usize),
     /// `ctx.sketches[i]`'s sheet body (its regions; live: one per sketch), and the regions, curves and points.
     SketchSheet(usize),
     /// A sketch curve's wire body (live: one per curve).
@@ -189,7 +193,7 @@ impl EType {
 
 pub fn entity_type_of(e: &Ent) -> EType {
     match e {
-        Ent::Body(_) | Ent::SketchSheet(_) | Ent::SketchWire(..) | Ent::SketchPointBody(..) | Ent::Connector(_) | Ent::PlaneBody(_) => EType::Body,
+        Ent::Body(_) | Ent::SketchSheet(_) | Ent::SketchWire(..) | Ent::SketchPointBody(..) | Ent::Connector(_) | Ent::PlaneBody(_) | Ent::DatumBody(_) | Ent::OriginBody | Ent::PointBody(_) => EType::Body,
         Ent::Face(..) | Ent::Datum(_) | Ent::Plane(_) | Ent::SketchRegion(..) => EType::Face,
         Ent::Edge(..) | Ent::SketchEdge(..) | Ent::SketchRegionEdge(..) => EType::Edge,
         Ent::Vertex(..) | Ent::Origin | Ent::Point(_) | Ent::SketchVertex(..) | Ent::SketchRegionVertex(..) | Ent::SketchCurveEnd(..) => EType::Vertex,
@@ -317,16 +321,21 @@ impl<'a> QueryCx<'a> {
         let shown = |b: &usize| hidden || !self.st.hidden.contains(&ctx.bodies[*b].id);
         let mut out = Vec::new();
         let want = |x: EType| t.is_none_or(|t| t == x);
+        let datums = || [DatumPlane::Top, DatumPlane::Front, DatumPlane::Right].into_iter().filter(|d| ctx.defaults.plane(*d).is_some());
+        let points = || (0..ctx.points.len()).filter(|i| !matches!(ctx.points[*i].reference, Reference::Implicit { .. }));
         if want(EType::Body) {
+            out.extend(ctx.defaults.origin().map(|_| Ent::OriginBody));
+            out.extend(datums().map(Ent::DatumBody));
             out.extend((0..ctx.bodies.len()).filter(shown).map(Ent::Body));
             for (s, sk) in ctx.sketches.iter().enumerate() {
                 out.extend(sketch_bodies(sk, s));
             }
             out.extend((0..ctx.connectors.len()).map(Ent::Connector));
             out.extend((0..ctx.planes.len()).map(Ent::PlaneBody));
+            out.extend(points().map(Ent::PointBody));
         }
         if want(EType::Face) {
-            out.extend([DatumPlane::Top, DatumPlane::Front, DatumPlane::Right].map(Ent::Datum));
+            out.extend(datums().map(Ent::Datum));
             out.extend((0..ctx.planes.len()).map(Ent::Plane));
             for (b, body) in ctx.bodies.iter().enumerate().filter(|(b, _)| shown(b)) {
                 out.extend((0..body.faces.len()).map(|f| Ent::Face(b, f)));
@@ -344,8 +353,8 @@ impl<'a> QueryCx<'a> {
             }
         }
         if want(EType::Vertex) {
-            out.push(Ent::Origin);
-            out.extend((0..ctx.points.len()).filter(|i| !matches!(ctx.points[*i].reference, Reference::Implicit { .. })).map(Ent::Point));
+            out.extend(ctx.defaults.origin().map(|_| Ent::Origin));
+            out.extend(points().map(Ent::Point));
             for (b, body) in ctx.bodies.iter().enumerate().filter(|(b, _)| shown(b)) {
                 out.extend((0..body.vertices.len()).map(|v| Ent::Vertex(b, v)));
             }
@@ -410,6 +419,20 @@ impl<'a> QueryCx<'a> {
                     out.push(Ent::SketchVertex(*s, *p));
                 }
             }
+            Ent::DatumBody(_) | Ent::PlaneBody(_) | Ent::OriginBody | Ent::PointBody(_) => {
+                let (t, one) = match owner {
+                    Ent::DatumBody(d) => (EType::Face, Ent::Datum(*d)),
+                    Ent::PlaneBody(i) => (EType::Face, Ent::Plane(*i)),
+                    Ent::PointBody(i) => (EType::Vertex, Ent::Point(*i)),
+                    _ => (EType::Vertex, Ent::Origin),
+                };
+                if want(EType::Body) {
+                    out.push(owner.clone());
+                }
+                if want(t) {
+                    out.push(one);
+                }
+            }
             other => {
                 if want(entity_type_of(other)) {
                     out.push(other.clone());
@@ -423,8 +446,11 @@ impl<'a> QueryCx<'a> {
         match e {
             // Construction planes and points are bodies of their own in
             // Onshape (std draft splits by `qOwnerBody` of an `opPlane`).
-            Ent::Body(_) | Ent::SketchSheet(_) | Ent::SketchWire(..) | Ent::SketchPointBody(..) | Ent::Connector(_) | Ent::PlaneBody(_) | Ent::Point(_) | Ent::Datum(_) | Ent::Origin => Some(e.clone()),
+            Ent::Body(_) | Ent::SketchSheet(_) | Ent::SketchWire(..) | Ent::SketchPointBody(..) | Ent::Connector(_) | Ent::PlaneBody(_) | Ent::PointBody(_) | Ent::DatumBody(_) | Ent::OriginBody => Some(e.clone()),
             Ent::Plane(i) => Some(Ent::PlaneBody(*i)),
+            Ent::Point(i) => Some(Ent::PointBody(*i)),
+            Ent::Datum(d) => Some(Ent::DatumBody(*d)),
+            Ent::Origin => Some(Ent::OriginBody),
             Ent::Face(b, _) | Ent::Edge(b, _) | Ent::Vertex(b, _) => Some(Ent::Body(*b)),
             Ent::SketchRegion(s, _) | Ent::SketchRegionEdge(s, _) | Ent::SketchRegionVertex(s, _) => Some(Ent::SketchSheet(*s)),
             Ent::SketchEdge(s, c) | Ent::SketchCurveEnd(s, c, _) => Some(Ent::SketchWire(*s, *c)),
@@ -489,11 +515,11 @@ impl<'a> QueryCx<'a> {
             Ent::Face(b, f) => Reference::Face((*ctx.bodies[*b].faces[*f]).clone()),
             Ent::Edge(b, i) => Reference::Edge((*ctx.bodies[*b].edges[*i]).clone()),
             Ent::Vertex(b, i) => Reference::Vertex((*ctx.bodies[*b].vertices[*i]).clone()),
-            Ent::Origin => Reference::Origin,
-            Ent::Datum(p) => Reference::Plane(*p),
+            Ent::Origin | Ent::OriginBody => Reference::Origin,
+            Ent::Datum(p) | Ent::DatumBody(p) => Reference::Plane(*p),
             Ent::Plane(i) | Ent::PlaneBody(i) => ctx.planes[*i].reference.clone(),
             Ent::Connector(i) => ctx.connectors[*i].reference.clone(),
-            Ent::Point(i) => ctx.points[*i].reference.clone(),
+            Ent::Point(i) | Ent::PointBody(i) => ctx.points[*i].reference.clone(),
             Ent::SketchSheet(s) => Reference::SketchBody { sketch: ctx.sketches[*s].feature, entity: None },
             Ent::SketchWire(s, id) | Ent::SketchPointBody(s, id) => Reference::SketchBody { sketch: ctx.sketches[*s].feature, entity: Some(*id) },
             Ent::SketchRegion(s, key) => Reference::SketchRegion { sketch: ctx.sketches[*s].feature, key: key.clone() },
@@ -566,8 +592,8 @@ impl<'a> QueryCx<'a> {
             Reference::Face(n) => self.named(n, NameKind::Face),
             Reference::Edge(n) => self.named(n, NameKind::Edge),
             Reference::Vertex(n) => self.named(n, NameKind::Vertex),
-            Reference::Origin => vec![Ent::Origin],
-            Reference::Plane(p) => vec![Ent::Datum(*p)],
+            Reference::Origin => ctx.defaults.origin().map(|_| Ent::Origin).into_iter().collect(),
+            Reference::Plane(p) => ctx.defaults.plane(*p).map(|_| Ent::Datum(*p)).into_iter().collect(),
             // A whole sketch: its bodies (of all its pieces).
             Reference::Sketch(f) => ctx.sketches.iter().enumerate().filter(|(_, s)| s.feature == *f).flat_map(|(i, s)| sketch_bodies(s, i)).collect(),
             Reference::SketchBody { sketch, entity: None } => sheet_piece(*sketch).map(Ent::SketchSheet).into_iter().collect(),
@@ -651,8 +677,8 @@ impl<'a> QueryCx<'a> {
             Ent::Face(b, f) => ctx.bodies[*b].shape.sub_shape(ShapeType::Face, *f).ok(),
             Ent::Edge(b, i) => ctx.bodies[*b].shape.sub_shape(ShapeType::Edge, *i).ok(),
             Ent::Vertex(b, i) => ctx.bodies[*b].shape.sub_shape(ShapeType::Vertex, *i).ok(),
-            Ent::Origin => k::make_vertex(DVec3::ZERO).ok(),
-            Ent::Point(i) => k::make_vertex(ctx.points[*i].position).ok(),
+            Ent::Origin | Ent::OriginBody => k::make_vertex(ctx.defaults.origin()?).ok(),
+            Ent::Point(i) | Ent::PointBody(i) => k::make_vertex(ctx.points[*i].position).ok(),
             Ent::SketchVertex(s, id) => {
                 let sk = &ctx.sketches[*s];
                 k::make_vertex(sk.frame.to_world(sk.sketch.point(noshape_sketch::EntityId(*id))?)).ok()
@@ -681,7 +707,7 @@ impl<'a> QueryCx<'a> {
                 let sk = &ctx.sketches[*s];
                 k::make_vertex(sk.frame.to_world(sk.sketch.point(noshape_sketch::EntityId(*id))?)).ok()
             }
-            Ent::Datum(_) | Ent::Plane(_) | Ent::PlaneBody(_) | Ent::Connector(_) => None,
+            Ent::Datum(_) | Ent::DatumBody(_) | Ent::Plane(_) | Ent::PlaneBody(_) | Ent::Connector(_) => None,
         }
     }
 
@@ -690,9 +716,7 @@ impl<'a> QueryCx<'a> {
     pub fn plane(&self, e: &Ent) -> Option<PlaneFrame> {
         let ctx = &self.st.ctx;
         match e {
-            Ent::Datum(DatumPlane::Top) => Some(PlaneFrame::TOP),
-            Ent::Datum(DatumPlane::Front) => Some(PlaneFrame::FRONT),
-            Ent::Datum(DatumPlane::Right) => Some(PlaneFrame::RIGHT),
+            Ent::Datum(d) | Ent::DatumBody(d) => ctx.defaults.plane(*d),
             Ent::Plane(i) | Ent::PlaneBody(i) => Some(ctx.planes[*i].frame),
             Ent::SketchRegion(s, _) | Ent::SketchSheet(s) => Some(ctx.sketches[*s].frame),
             Ent::Connector(i) => {
@@ -763,7 +787,7 @@ impl<'a> QueryCx<'a> {
             Some(Ent::SketchWire(..)) => "WIRE",
             Some(Ent::SketchPointBody(..)) => "POINT",
             _ => match e {
-                Ent::Datum(_) | Ent::Plane(_) | Ent::PlaneBody(_) => "SHEET",
+                Ent::Datum(_) | Ent::DatumBody(_) | Ent::Plane(_) | Ent::PlaneBody(_) => "SHEET",
                 _ => "POINT",
             },
         }
@@ -771,7 +795,7 @@ impl<'a> QueryCx<'a> {
 
     pub fn is_construction(&self, e: &Ent) -> bool {
         match e {
-            Ent::Datum(_) | Ent::Plane(_) | Ent::PlaneBody(_) | Ent::Origin | Ent::Point(_) => true,
+            Ent::Datum(_) | Ent::DatumBody(_) | Ent::Plane(_) | Ent::PlaneBody(_) | Ent::Origin | Ent::OriginBody | Ent::Point(_) | Ent::PointBody(_) => true,
             Ent::SketchEdge(s, id) | Ent::SketchVertex(s, id) | Ent::SketchWire(s, id) | Ent::SketchPointBody(s, id) => self.st.ctx.sketches[*s].sketch.entity(noshape_sketch::EntityId(*id)).is_some_and(|x| x.construction),
             _ => false,
         }
@@ -797,10 +821,10 @@ impl<'a> QueryCx<'a> {
     /// A representative point (vertex position, curve / face / body centroid).
     pub fn point(&self, e: &Ent) -> Option<DVec3> {
         match e {
-            Ent::Origin => Some(DVec3::ZERO),
-            Ent::Point(i) => Some(self.st.ctx.points[*i].position),
+            Ent::Origin | Ent::OriginBody => self.st.ctx.defaults.origin(),
+            Ent::Point(i) | Ent::PointBody(i) => Some(self.st.ctx.points[*i].position),
             Ent::Connector(i) => Some(self.st.ctx.connectors[*i].origin),
-            Ent::Datum(_) | Ent::Plane(_) | Ent::PlaneBody(_) => self.plane(e).map(|p| p.origin),
+            Ent::Datum(_) | Ent::DatumBody(_) | Ent::Plane(_) | Ent::PlaneBody(_) => self.plane(e).map(|p| p.origin),
             _ => {
                 let s = self.shape(e)?;
                 match entity_type_of(e) {
@@ -956,7 +980,8 @@ impl<'a> QueryCx<'a> {
         if self.st.is_split_away(id) {
             return Vec::new();
         }
-        self.resolve_id(id, self.st.is_pick(id))
+        let found = self.resolve_id(id, self.st.is_pick(id));
+        if self.st.names_body(id) { uniq(found.iter().filter_map(|e| self.owner(e)).collect()) } else { found }
     }
 
     fn resolve_id(&self, id: &str, with_pieces: bool) -> Vec<Ent> {
@@ -1176,7 +1201,7 @@ impl<'a> QueryCx<'a> {
     }
 
     pub fn distance_to_point(&self, e: &Ent, p: DVec3) -> Option<f64> {
-        if let Some(pl) = (matches!(e, Ent::Datum(_) | Ent::Plane(_) | Ent::PlaneBody(_))).then(|| self.plane(e)).flatten() {
+        if let Some(pl) = (matches!(e, Ent::Datum(_) | Ent::DatumBody(_) | Ent::Plane(_) | Ent::PlaneBody(_))).then(|| self.plane(e)).flatten() {
             return Some((p - pl.origin).dot(pl.normal).abs());
         }
         let s = self.shape(e)?;
@@ -1218,10 +1243,13 @@ impl<'a> QueryCx<'a> {
         };
         let newest = |faces: &[Arc<TopoName>]| faces.iter().filter_map(face_id).max_by_key(|x| x.0).map(|x| x.1);
         match e {
-            Ent::Datum(DatumPlane::Top) => Some(vec!["Top".into()]),
-            Ent::Datum(DatumPlane::Front) => Some(vec!["Front".into()]),
-            Ent::Datum(DatumPlane::Right) => Some(vec!["Right".into()]),
-            Ent::Origin => Some(vec!["Origin".into()]),
+            Ent::Datum(d) | Ent::DatumBody(d) => Some(vec![match d {
+                DatumPlane::Top => "Top",
+                DatumPlane::Front => "Front",
+                DatumPlane::Right => "Right",
+            }
+            .into()]),
+            Ent::Origin | Ent::OriginBody => Some(vec!["Origin".into()]),
             Ent::Body(b) => self.st.body_creator(&ctx.bodies[*b].id),
             Ent::Face(b, f) => face_id(&ctx.bodies[*b].faces[*f]).map(|x| x.1),
             // An edge an opSplitFace made (where it lies: its name follows
@@ -1247,7 +1275,7 @@ impl<'a> QueryCx<'a> {
                 let r = self.to_ref(e);
                 self.st.plane_ops.get(&r).cloned().or_else(|| r.depends_on().and_then(feature_id))
             }
-            Ent::Connector(_) | Ent::Point(_) => self.to_ref(e).depends_on().and_then(feature_id),
+            Ent::Connector(_) | Ent::Point(_) | Ent::PointBody(_) => self.to_ref(e).depends_on().and_then(feature_id),
         }
     }
 
@@ -1726,6 +1754,7 @@ impl Wanted {
 pub struct CreatedSeen {
     bodies: Vec<Arc<crate::regen::context::Body>>,
     sketches: Vec<Arc<crate::regen::context::SketchResult>>,
+    defaults: crate::regen::context::Defaults,
     counts: [usize; 11],
 }
 
@@ -1735,11 +1764,12 @@ impl CreatedSeen {
     }
 
     fn of(st: &CtxState) -> CreatedSeen {
-        CreatedSeen { bodies: st.ctx.bodies.untracked().to_vec(), sketches: st.ctx.sketches.clone(), counts: Self::counts(st) }
+        CreatedSeen { bodies: st.ctx.bodies.untracked().to_vec(), sketches: st.ctx.sketches.clone(), defaults: st.ctx.defaults.clone(), counts: Self::counts(st) }
     }
 
     fn same(&self, st: &CtxState) -> bool {
         self.counts == Self::counts(st)
+            && self.defaults == st.ctx.defaults
             && self.bodies.len() == st.ctx.bodies.len()
             && self.bodies.iter().zip(st.ctx.bodies.untracked()).all(|(a, b)| Arc::ptr_eq(a, b))
             && self.sketches.len() == st.ctx.sketches.len()
@@ -2375,10 +2405,10 @@ fn historical(q: &QueryCx, query: &Value) -> Vec<Ent> {
         // Default planes and the origin (Show code's packed queries; live
         // dom/fs-packed-query.txt): only unprefixed ids resolve.
         "DUMMY" => match op.iter().map(|c| &**c).collect::<Vec<_>>().as_slice() {
-            ["Top.planeOp"] => vec![Ent::Datum(DatumPlane::Top)],
-            ["Front.planeOp"] => vec![Ent::Datum(DatumPlane::Front)],
-            ["Right.planeOp"] => vec![Ent::Datum(DatumPlane::Right)],
-            ["Origin.pointOp"] => vec![Ent::Origin],
+            ["Top.planeOp"] => q.from_ref(&Reference::Plane(DatumPlane::Top)),
+            ["Front.planeOp"] => q.from_ref(&Reference::Plane(DatumPlane::Front)),
+            ["Right.planeOp"] => q.from_ref(&Reference::Plane(DatumPlane::Right)),
+            ["Origin.pointOp"] => q.from_ref(&Reference::Origin),
             _ => Vec::new(),
         },
         // The side faces an extrude-like operation swept from the profile's
@@ -2629,7 +2659,7 @@ fn contains_point(q: &QueryCx, e: &Ent, p: DVec3) -> bool {
     match entity_type_of(e) {
         EType::Body if q.body_type(e) == "SOLID" => q.shape(e).and_then(|s| s.classify_point(p, 1e-7).ok()).is_some_and(|c| !matches!(c, k::PointClass::Outside | k::PointClass::Unknown)),
         _ => {
-            if matches!(e, Ent::Datum(_) | Ent::Plane(_) | Ent::PlaneBody(_)) {
+            if matches!(e, Ent::Datum(_) | Ent::DatumBody(_) | Ent::Plane(_) | Ent::PlaneBody(_)) {
                 return q.plane(e).is_some_and(|pl| (p - pl.origin).dot(pl.normal).abs() < 1e-8);
             }
             // Not in its box, kept for the body (a Spur Gear's qContainsPoint over its 760 edges for each of 20
@@ -3025,8 +3055,12 @@ fn query_arg(a: &[Value]) -> Value {
 
 fn evaluate_query(i: &mut Interp, a: Vec<Value>) -> R<Value> {
     let cx = context_arg(i, &a)?;
-    let refs = evaluate_refs(i, &cx, &query_arg(&a))?;
-    Ok(transient_queries(&cx, &refs))
+    // (A plane's body and its face have one reference.)
+    let found: Vec<(Reference, bool)> = with_ents(i, &cx, &query_arg(&a), |_, q, ents| {
+        Ok(ents.iter().map(|e| (q.to_ref(e), matches!(e, Ent::DatumBody(_) | Ent::PlaneBody(_) | Ent::OriginBody | Ent::PointBody(_)))).collect())
+    })?;
+    let mut st = cx.state.lock();
+    Ok(Value::array(found.iter().map(|(r, body)| transient_query(if *body { st.body_transient(r) } else { st.transient(r) })).collect()))
 }
 
 fn evaluate_query_count(i: &mut Interp, a: Vec<Value>) -> R<Value> {

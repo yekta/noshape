@@ -5869,3 +5869,70 @@ fn a_loft_normal_to_its_profile_with_its_cap_moved() {
         assert!(step == 0 || b.faces.len() == 12, "step {step}: {} faces", b.faces.len());
     }
 }
+
+const EVERY_BODY: &str = r#"
+annotation { "Feature Type Name" : "Every body" }
+export const everyBody = defineFeature(function(context is Context, id is Id, definition is map)
+    precondition
+    {
+        annotation { "Name" : "Step" }
+        isInteger(definition.step, { (unitless) : [0, 0, 9] } as IntegerBoundSpec);
+    }
+    {
+        const all = qEverything(EntityType.BODY);
+        if (definition.step == 0)
+            fCuboid(context, id + "cube", { "corner1" : vector(0, 0, 0) * millimeter, "corner2" : vector(20, 20, 20) * millimeter });
+        if (definition.step == 1)
+            opDeleteBodies(context, id + "del", { "entities" : all });
+        if (definition.step == 2)
+            opTransform(context, id + "move", { "bodies" : all, "transform" : transform(vector(50, 0, 7) * millimeter) });
+        if (definition.step == 3)
+            opPattern(context, id + "pat", { "entities" : all, "transforms" : [transform(vector(50, 0, 0) * millimeter)], "instanceNames" : ["1"] });
+        const sheets = qBodyType(all, BodyType.SHEET);
+        const top = qCreatedBy(makeId("Top"), EntityType.FACE);
+        const origin = qCreatedBy(makeId("Origin"), EntityType.VERTEX);
+        setVariable(context, "all", size(evaluateQuery(context, all)));
+        setVariable(context, "sheets", size(evaluateQuery(context, sheets)));
+        setVariable(context, "points", size(evaluateQuery(context, qBodyType(all, BodyType.POINT))));
+        setVariable(context, "planes", size(evaluateQuery(context, qConstructionFilter(sheets, ConstructionObject.YES))));
+        setVariable(context, "bodies", size(evaluateQuery(context, qEntityFilter(qUnion(evaluateQuery(context, all)), EntityType.BODY))));
+        setVariable(context, "topHeight", isQueryEmpty(context, top) ? -1 * millimeter : evPlane(context, { "face" : top }).origin[2]);
+        setVariable(context, "originX", isQueryEmpty(context, origin) ? -1 * millimeter : evVertexPoint(context, { "vertex" : origin })[0]);
+    });
+"#;
+
+/// live2 12-27 (planes-1227, two runs): the default planes are SHEET bodies and the Origin is a POINT body of
+/// qEverything; opDeleteBodies, opTransform and opPattern take them as any other, for the features after too.
+#[test]
+fn an_operation_on_every_body_takes_the_default_planes_and_the_origin() {
+    let fx = Fixture::new(&studio(EVERY_BODY));
+    let run = |steps: &[u32]| {
+        let mut ps = PartStudio::new();
+        for step in steps {
+            let mut f = ps.new_feature(&fx.ty("everyBody"), &fx.units).unwrap();
+            f.params.set("step", expr(&step.to_string()));
+            ps.features.push(f);
+        }
+        let r = fx.regen(&mut Regenerator::new(), &ps);
+        assert_ok(&r);
+        r
+    };
+    let values = |r: &RegenResult| ["all", "sheets", "points", "planes", "bodies", "topHeight", "originX"].map(|n| r.context.variables.get(n).unwrap_or_else(|| panic!("no {n}")).value);
+    let near = |a: [f64; 7], b: [f64; 7]| a.iter().zip(&b).all(|(x, y)| (x - y).abs() < 1e-9);
+    for (steps, live) in [
+        (&[0][..], [5.0, 3.0, 1.0, 3.0, 5.0, 0.0, 0.0]),
+        (&[0, 1, 9], [0.0, 0.0, 0.0, 0.0, 0.0, -0.001, -0.001]),
+        (&[0, 2, 9], [5.0, 3.0, 1.0, 3.0, 5.0, 0.007, 0.05]),
+        (&[0, 3, 9], [10.0, 6.0, 2.0, 6.0, 10.0, 0.0, 0.0]),
+    ] {
+        let got = values(&run(steps));
+        assert!(near(got, live), "{steps:?}: {got:?}, live {live:?}");
+    }
+    let shown = |steps: &[u32]| {
+        let d = run(steps).display;
+        (d.planes.iter().filter(|p| matches!(p.reference, Reference::Plane(_))).map(|p| p.frame.origin).collect::<Vec<_>>(), d.show_origin)
+    };
+    assert_eq!(shown(&[0, 1]), (Vec::new(), false));
+    let (planes, origin) = shown(&[0, 2]);
+    assert!(origin && planes.len() == 3 && planes.iter().all(|p| p.distance(glam::DVec3::new(0.05, 0.0, 0.007)) < 1e-9), "{planes:?}");
+}

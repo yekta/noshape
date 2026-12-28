@@ -97,17 +97,10 @@ pub fn resolve_shapes(ctx: &Context, r: &Reference) -> Vec<Shape> {
                 }
             }
         }
-        Reference::Origin => out.push(k::make_vertex(DVec3::ZERO).ok().into_iter().next().unwrap_or_else(Shape::null)),
+        Reference::Origin => out.push(ctx.defaults.origin().and_then(|p| k::make_vertex(p).ok()).unwrap_or_else(Shape::null)),
         // Default planes and plane features measure as their (unbounded)
         // plane: a large planar face (qa5 AN1: vertex / edge + Top plane).
-        Reference::Plane(d) => {
-            let f = match d {
-                crate::reference::DatumPlane::Top => crate::display::PlaneFrame::TOP,
-                crate::reference::DatumPlane::Front => crate::display::PlaneFrame::FRONT,
-                crate::reference::DatumPlane::Right => crate::display::PlaneFrame::RIGHT,
-            };
-            out.extend(plane_face(&f));
-        }
+        Reference::Plane(d) => out.extend(ctx.defaults.plane(*d).and_then(|f| plane_face(&f))),
         Reference::FeaturePlane(_) | Reference::ConstructionPlane { .. } => {
             if let Some(p) = ctx.planes.iter().find(|p| &p.reference == r) {
                 out.extend(plane_face(&p.frame));

@@ -144,6 +144,8 @@ pub struct CtxState {
     /// count on from there.
     transient_base: usize,
     transient_of: HashMap<Reference, Arc<str>>,
+    /// The ids of planes' and points' bodies (each has its face's or vertex's reference).
+    body_transients: HashMap<Reference, Arc<str>>,
     /// Transient ids kept from feature to feature ([`Context::fs_transients`]).
     pub persistent: Vec<(Arc<str>, Reference)>,
     /// Marker feature id -> operation.
@@ -356,6 +358,7 @@ impl FsContext {
                 transient_ids: HashMap::new(),
                 transient_base,
                 transient_of: HashMap::new(),
+                body_transients: HashMap::new(),
                 persistent,
                 ops: HashMap::new(),
                 merged_creators: HashMap::new(),
@@ -682,6 +685,20 @@ impl CtxState {
         let id = self.new_transient(r);
         self.transient_of.insert(r.clone(), id.clone());
         id
+    }
+
+    /// The transient id of the body of a plane or point `r`.
+    pub fn body_transient(&mut self, r: &Reference) -> Arc<str> {
+        if let Some(id) = self.body_transients.get(r) {
+            return id.clone();
+        }
+        let id = self.new_transient(r);
+        self.body_transients.insert(r.clone(), id.clone());
+        id
+    }
+
+    pub fn names_body(&self, id: &str) -> bool {
+        self.body_transients.values().any(|b| &**b == id)
     }
 
     /// The transient id of a picked reference. A picked part's is its own, apart from the one evaluating it gives: it

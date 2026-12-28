@@ -1181,6 +1181,7 @@ fn transform_refs(ev: &mut EvalCtx, refs: &[Reference], m: &DMat4) -> FResult<()
         match r {
             r if is_sketch_ref(r) => {}
             _ => {
+                ev.ctx.defaults.transform(r, m);
                 for p in ev.ctx.planes.iter_mut().filter(|p| &p.reference == r) {
                     p.frame = crate::regen::eval::transform_frame(&p.frame, m);
                 }
@@ -1196,6 +1197,28 @@ fn transform_refs(ev: &mut EvalCtx, refs: &[Reference], m: &DMat4) -> FResult<()
         }
     }
     Ok(())
+}
+
+/// A copy of each plane and point of `refs` at each of `transforms`; whether there were any.
+fn copy_planes(ev: &mut EvalCtx, refs: &[Reference], transforms: &[DMat4]) -> bool {
+    let mut planes: Vec<PlaneEntity> = Vec::new();
+    let mut points: Vec<DVec3> = Vec::new();
+    for r in refs {
+        match r {
+            Reference::Origin => points.extend(ev.ctx.defaults.origin()),
+            Reference::Plane(d) => planes.extend(ev.ctx.defaults.plane(*d).map(|frame| PlaneEntity { reference: r.clone(), name: String::new(), frame, half_width: 0.075, half_height: 0.075 })),
+            _ => {
+                planes.extend(ev.ctx.planes.iter().filter(|p| &p.reference == r).cloned());
+                points.extend(ev.ctx.points.iter().filter(|p| &p.reference == r).map(|p| p.position));
+            }
+        }
+    }
+    let feature = ev.feature;
+    for m in transforms {
+        ev.ctx.planes.extend(planes.iter().map(|p| PlaneEntity { reference: Reference::FeaturePlane(feature), frame: crate::regen::eval::transform_frame(&p.frame, m), ..p.clone() }));
+        ev.ctx.points.extend(points.iter().map(|p| PointEntity { reference: Reference::Feature(feature), position: m.transform_point3(*p) }));
+    }
+    !planes.is_empty() || !points.is_empty()
 }
 
 /// A reference to a sketch, one of its bodies or entities.
@@ -1251,7 +1274,8 @@ fn op_pattern(i: &mut Interp, a: Vec<Value>) -> R<Value> {
             })
             .collect();
         let sources: Vec<(Arc<crate::regen::context::SketchResult>, DMat4)> = pieces.into_iter().flat_map(|s| transforms.iter().map(move |m| (s.clone(), *m))).collect();
-        if bodies.is_empty() && sources.is_empty() {
+        let planes = copy_planes(ev, &refs, &transforms);
+        if bodies.is_empty() && sources.is_empty() && !planes {
             return err("Could not pattern selected parts.");
         }
         let sketches = copy_sketches(ev, &id, sources.into_iter(), false);
@@ -1391,6 +1415,7 @@ fn op_delete_bodies(i: &mut Interp, a: Vec<Value>) -> R<Value> {
                 Reference::Sketch(f) => ev.ctx.sketches.retain(|s| s.feature != *f),
                 r if is_sketch_ref(r) => {}
                 other => {
+                    ev.ctx.defaults.delete(other);
                     ev.ctx.planes.retain(|p| &p.reference != other);
                     ev.ctx.connectors.retain(|p| &p.reference != other);
                     ev.ctx.points.retain(|p| &p.reference != other);

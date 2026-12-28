@@ -48,7 +48,7 @@ pub fn eval(ev: &mut EvalCtx) -> FResult<()> {
         let id = noshape_sketch::EntityId(*eid);
         // The Origin used as a point.
         if matches!(r, crate::reference::Reference::Origin) {
-            let _ = sk.set_point(id, frame.to_local(glam::DVec3::ZERO));
+            let _ = sk.set_point(id, frame.to_local(ev.ctx.defaults.origin().unwrap_or(glam::DVec3::ZERO)));
             continue;
         }
         // An implicit point used (a circular edge's centre).

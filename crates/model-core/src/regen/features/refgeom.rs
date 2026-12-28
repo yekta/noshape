@@ -207,11 +207,14 @@ fn loop_center(face: &Shape, edge: &Shape) -> Option<DVec3> {
 fn origin_csys(ev: &EvalCtx, r: &Reference, inference: &str, secondary: &[Reference]) -> FResult<Csys> {
     let one = std::slice::from_ref(r);
     match r {
-        Reference::Origin => Ok(match inference {
-            "ORIGIN_X" => Csys::new(DVec3::ZERO, DVec3::X, Some(DVec3::Y)),
-            "ORIGIN_Y" => Csys::new(DVec3::ZERO, DVec3::Y, Some(DVec3::Z)),
-            _ => Csys::new(DVec3::ZERO, DVec3::Z, Some(DVec3::X)),
-        }),
+        Reference::Origin => {
+            let at = ev.ctx.defaults.origin().ok_or_else(|| not_found("origin"))?;
+            Ok(match inference {
+                "ORIGIN_X" => Csys::new(at, DVec3::X, Some(DVec3::Y)),
+                "ORIGIN_Y" => Csys::new(at, DVec3::Y, Some(DVec3::Z)),
+                _ => Csys::new(at, DVec3::Z, Some(DVec3::X)),
+            })
+        }
         Reference::Plane(_) | Reference::FeaturePlane(_) | Reference::ConstructionPlane { .. } | Reference::Sketch(_) => {
             let f = ev.resolve_plane(r).ok_or_else(|| not_found("plane"))?;
             Ok(Csys { origin: f.origin, x: f.x, z: f.normal })
