@@ -1,6 +1,19 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-**12-28 10:06, newest:** the two mate P1s are green on vibe2 (skasm-tan9b: 200 assembly tests, 34 flip tests, clippy). They land from **agent/skasm-mates**
+**12-28 10:28, newest: THE TANGENT WAS WRONG IN THE APP, corrected, not tested yet; don't land the mates before it is.** Spark's asm1 ticket (br2.txt, 10:03 to 10:23): the
+spline takes match (ASM-FASTENED-SPLINE-SIDE is right: 9 of 11 whole; hm1227-asm-mc-spline-far s56 is the known focus kind), 200 assembly and 34 flip tests green, but
+asm41-tangent, -raised and -tilted put the pin mirrored (z 3.28, live 26.72). Cause: OCCT keeps an extruded cylinder's axis against the extrusion (v from -h to 0), so
+`cylinder_seam` took the near end; the solver tests had built the pin by hand with its axis up. Now the end away from the surface's origin is taken, and
+`lay_tangent_pins` points the axis to it. Commit 92efe48d7c (agent/skasm-cs's tip), 5a5c9b4123 on **agent/skasm-mates** (its tip). Test with a real extruded pin:
+`a_tangent_lays_an_extruded_pin_where_live_does` (ops mate_flip). The walls takes match but for the row.
+Running: vibe2 **skasm-tan10** (tan10.txt, TAN10END; T10A/T10F/T10C.log) and spark **skasm-asm1b** (asm1b.txt, ASM1BEND: the Tangent takes, rare-drag, tie-perpthird, the
+assembly UI's tests, clippy). Compare the takes with `/root/tmp/skasm/tancmp.py` (copy asm1out/*tangent*.json to tanout first; it pairs parts by name).
+Both green and asm41-tangent's numbers as live: land agent/skasm-mates at once, alone, before 15:00 (v0.4.121), from another worktree than skasm-next.
+If the Tangent still isn't right by about 13:00, land ASM-FASTENED-SPLINE-SIDE alone (its one commit efd78ebdbf on agent/skasm-mates).
+**For a ticket (psui):** with a Tangent's dialog open, a face picked: live fills the row of the face's part ("Part 1 <1>" selected, asm41-tangent s5, all Tangent takes), ours doesn't.
+Spark's sk2 ticket and agent/skasm-sk hold Offset's reach and the arc's centre; they don't hold the Tangent's correction (sk2 doesn't test mates).
+
+**12-28 10:02:** the two mate P1s are green on vibe2 (skasm-tan9b: 200 assembly tests, 34 flip tests, clippy). They land from **agent/skasm-mates**
 (merges with main cleanly) once spark's asm1 ticket is green too (br2.txt: takes, assembly-ui tests). Then tick both tickets, a line to qa.
 **SKETCH-DIM-CURVE-OWN-POINT coded**, 6091ad5302 on agent/skasm-cs (its tip) and on agent/skasm-sk (b57302ce31): of joined points the first drawn is
 picked, not the one a rounding error nearer; live's s237 is the line's end, not the arc's. In 11,172 recordings the first drawn wins 51 times; the 20
@@ -13,7 +26,7 @@ half a pixel right of the pointer's pixel and a quarter above; beyond it a secon
 **skasm-offr** (offr.txt, OFFREND; logs OFR, OCL), after skasm-joint.
 **An arc's centre let go on the Origin's level** (fe66947560, agent/skasm-cs's tip): the loose end lies on the ray from the level, not from the pointer (hm1227-arccentre5 and
 7, were 0.13 to 0.37 mm off). Test `a_free_arcs_centre_dropped_on_the_origins_level_takes_its_end_along_from_there`: skasm-joint runs scene's whole lib now.
-Spark's sk2 ticket has both (tree sent 10:05) and plays the offset and arccentre takes. **Both commits aren't on agent/skasm-sk yet**: pick them there before landing.
+Spark's sk2 ticket has both (tree sent 10:05) and plays the offset and arccentre takes. Both are on agent/skasm-sk (4a4d81cbfd).
 Mates: land them from another worktree than skasm-next while vibe2 still runs its jobs (their sources are synced from there).
 
 **12-28 09:18:** lead: Tangent and ASM-FASTENED-SPLINE-SIDE land first, on their own. Two branches on main, made with
