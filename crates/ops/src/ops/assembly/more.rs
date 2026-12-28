@@ -64,7 +64,7 @@ pub fn ops() -> Vec<Op> {
             group: "assembly",
             verb: "update_references",
             summary: "Update references to other documents' versions (the Reference manager)",
-            description: "The toolbar's Update all references and an instance's Change to version…: every instance (or `instances`) referencing another document's version moves to its latest named version, or to `version` (the dialog's Selective update; `document` picks one referenced document by file name). This document's own parts and subassemblies: assembly_change_to_version. One edit per reference (\"Update to V2\").",
+            description: "The toolbar's Update all references and an instance's Change to version…: every instance (or `instances`) referencing another document's version moves to its latest named version, or to `version` (the dialog's Selective update; `document` picks one referenced document by file name). This document's own parts and subassemblies: assembly_change_to_version. One edit per reference (\"Update to V2\"). A linked assembly whose own references are out of date is brought up to date too: its document gets a new version, the innermost first (`versions_made`).",
             fields: vec![
                 doc_field(),
                 asm_field(),
@@ -1093,11 +1093,10 @@ fn update_references(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
         }
     }
     let mut unknown_version = None;
-    for k in keys {
-        let Some(r) = ExternalRef::parse(&k) else { continue };
-        if !named(&r.path) {
-            continue;
-        }
+    let refs: Vec<(String, ExternalRef)> = keys.into_iter().filter_map(|k| ExternalRef::parse(&k).filter(|r| named(&r.path)).map(|r| (k, r))).collect();
+    let mut made: Vec<(ExternalRef, String, crate::derived::VersionChoice)> = Vec::new();
+    let from = format!("{} · {}", od.session.name(), od.doc().tab(tab).map(|t| t.name.clone()).unwrap_or_default());
+    for (k, r) in refs.clone() {
         let Ok(info) = crate::derived::external_doc_info(&r.path) else { continue };
         let versions: Vec<_> = info.versions.iter().filter(|v| v.label != "Current state").collect();
         let to = match version {
@@ -1113,6 +1112,14 @@ fn update_references(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
                 None => continue,
             },
         };
+        let together = |x: &ExternalRef| x.path == r.path && x.microversion == r.microversion;
+        // A linked assembly out of date inside: a new version of its document.
+        if version.is_none() && !made.iter().any(|(x, ..)| together(x)) && refs.iter().any(|(_, x)| together(x) && crate::nested_updates::newer(x).is_some_and(|n| n.version.is_none())) {
+            let tabs: Vec<String> = refs.iter().filter(|(_, x)| together(x)).map(|(_, x)| x.tab.clone()).collect();
+            let v = crate::nested_updates::make_version(&r.path, &tabs, &from).map_err(|e| OpError::invalid(format!("{} could not be updated: {e:#}", info.name)))?;
+            made.push((r.clone(), info.name.clone(), v));
+        }
+        let to = made.iter().find(|(x, ..)| together(x)).map_or(to, |(_, _, v)| v);
         if to.microversion == r.microversion {
             continue;
         }
@@ -1127,6 +1134,9 @@ fn update_references(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     }
     let mut v = describe(od, tab)?;
     v["updated"] = json!(updated);
+    if !made.is_empty() {
+        v["versions_made"] = made.iter().map(|(_, document, x)| json!({ "document": document, "version": x.label })).collect();
+    }
     Ok(v.into())
 }
 

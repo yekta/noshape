@@ -76,6 +76,7 @@ impl ReferenceManager {
             ReferenceRow { name: d.doc.name.clone(), current: d.doc.current.clone(), to: d.doc.version_names()[to].clone(), checked: self.checked.contains(&i), thumbnail: d.thumbnail.clone() }
         };
         ReferencePanel {
+            updating: false,
             tab: self.tab.unwrap_or(0),
             newer: self.docs.iter().filter(|d| d.doc.newer.is_some()).count(),
             rows: self.listed().into_iter().map(row).collect(),

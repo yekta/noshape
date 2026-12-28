@@ -670,7 +670,7 @@ pub struct AssemblyView {
     infer_locked: bool,
     /// Insert from another document: the document's versions and the chosen one.
     /// Newer version of each external reference (None: up to date), and keys being checked.
-    ext_updates: HashMap<String, Option<crate::derived::VersionChoice>>,
+    ext_updates: HashMap<String, Option<noshape_ops::nested_updates::Newer>>,
     ext_checking: HashSet<String>,
     focus: FocusHandle,
     /// A linear / circular pattern's flip icon, Tab's stop after Instance count.

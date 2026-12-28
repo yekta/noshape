@@ -6417,7 +6417,7 @@ impl AssemblyView {
             self.ext_checking.insert(key.clone());
             cx.spawn(async move |this, cx| {
                 let k2 = key.clone();
-                let newer = cx.background_spawn(async move { crate::derived::ExternalRef::parse(&k2).and_then(|r| crate::derived::newer_version(&r)) }).await;
+                let newer = cx.background_spawn(async move { crate::derived::ExternalRef::parse(&k2).and_then(|r| noshape_ops::nested_updates::newer(&r)) }).await;
                 let _ = this.update(cx, |this: &mut Self, cx| {
                     this.ext_checking.remove(&key);
                     this.ext_updates.insert(key, newer);

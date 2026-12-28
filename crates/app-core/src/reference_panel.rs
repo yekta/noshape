@@ -21,6 +21,8 @@ pub struct ReferenceRow {
 }
 
 pub struct ReferencePanel {
+    /// An update is being made in the background: the button waits.
+    pub updating: bool,
     /// 0 Update to latest, 1 Selective update.
     pub tab: u8,
     /// How many documents have a newer version.
@@ -49,10 +51,16 @@ impl ReferencePanel {
     /// Update all needs a newer version, Update selected a ticked row that changes (live ver-linked-selective-update;
     /// "V2 ⇨ V2" ticked leaves it off, hm1223-refdlg).
     pub fn enabled(&self) -> bool {
+        if self.updating {
+            return false;
+        }
         if self.tab == 0 { self.newer > 0 } else { self.rows.iter().any(|r| r.checked && r.to != r.current) }
     }
 
     fn info(&self) -> String {
+        if self.updating {
+            return "Updating…".into();
+        }
         format!("Newer versions available for {} document{}", self.newer, if self.newer == 1 { "" } else { "s" })
     }
 
