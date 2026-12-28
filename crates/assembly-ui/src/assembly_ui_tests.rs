@@ -1176,6 +1176,11 @@ fn update_all_makes_a_new_version_of_an_assembly_out_of_date_inside(cx: &mut Tes
     cx.update(|cx| view.update(cx, |v, _| _ = v.ui.ref_manager.as_mut().unwrap().checked.insert(0)));
     assert_eq!(rows(cx), [row("middle", "V1", "V1")]);
     assert!(!panel(cx).enabled() && panel(cx).newer == 2);
+    // Replays read what the dialog shows.
+    let read = cx.update(|cx| view.read(cx).ui_state(cx)["dialog"].clone());
+    let fields: Vec<_> = read["fields"].as_array().unwrap().iter().map(|f| (f["label"].as_str().unwrap(), f["text"].as_str().unwrap())).collect();
+    assert_eq!(fields, [("Newer versions available for 2 documents", ""), ("middle", "V1 ⇨ V1")]);
+    assert_eq!(read["ok"], "disabled");
     tab(cx, 0);
     cx.update(|cx| {
         view.update(cx, |v, cx| {
