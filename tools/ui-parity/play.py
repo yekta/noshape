@@ -42,7 +42,7 @@ def tied(refs):
         end = i.rsplit(".", 1)[1] if "." in i else ""
         return "end" if end in ("start", "end") else "centre" if end == "center" else "item"
 
-    return [(name, tuple(sorted(part(i) for i in ids))) for name, ids in refs]
+    return [(name, tuple(sorted(part(i) for i in ids or ()))) for name, ids in refs]
 
 
 def other_ties(live, ours):
