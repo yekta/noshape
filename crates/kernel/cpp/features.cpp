@@ -10167,6 +10167,13 @@ static bool worth_building_again(double tolerance, double size)
   return tolerance > std::max(1e-1 * size, 10 * Precision::Confusion());
 }
 
+// Whether corners this loose are lost: OCCT makes one of two up to a round's strip apart (a lofted shell's rim, R 1.2 mm: the
+// strip cut across at four corners 1 mm wide), and every later Boolean takes what lies that near for one point.
+static bool corners_lost(double tolerance, double size)
+{
+  return tolerance > 0.25 * size;
+}
+
 // Its faces, and how many of them are exact (planes, cylinders, cones, spheres, tori).
 static std::pair<int, int> face_kinds(const TopoDS_Shape& s)
 {
@@ -10395,6 +10402,12 @@ OpOut scaled_blend(const TopoDS_Shape& input, bool checked, double size, const c
       }
       if (split)
       {
+        if (working_scale() != 1.0 && corners_lost(new_vertex_tolerance(input, r), size))
+        {
+          const auto b = tight_blend_at(working_scale(), input, size, what, make, hopeless);
+          if (b && as_clean(r, b->first))
+            return make_result({input}, b->first, b->second.get());
+        }
         note_blend_raw_returned();
         return as_is.finish(r, h);
       }
@@ -10443,6 +10456,9 @@ OpOut scaled_blend(const TopoDS_Shape& input, bool checked, double size, const c
     return result(*loose);
   }
   // (The same volume: the loose one stays, a document's references hold.)
+  // (A loose one that lost its corners goes in any case.)
+  if (corners_lost(new_vertex_tolerance(input, loose->first), size))
+    return result(*b);
   // (By the faces they don't share, quick measures first: three whole parts' volumes took half of motor-mount-jack's
   // 0.1 s. Both quick ones alike: a loose corner's folded face counts in both, or its round looks unchanged.)
   const OcShape was(input), old(loose->first), now(b->first);
