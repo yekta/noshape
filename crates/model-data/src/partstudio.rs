@@ -46,9 +46,16 @@ pub struct Feature {
 impl Feature {
     /// Renamed by the user: the default name it had is kept as [`Feature::first_name`].
     pub fn rename(&mut self, name: &str) {
-        if !self.custom_name && self.first_name.is_none() && !self.name.is_empty() {
+        if self.first_name.is_none() && !self.name.is_empty() {
             self.first_name = Some(std::mem::take(&mut self.name));
         }
+        self.name = name.to_string();
+        self.custom_name = true;
+    }
+
+    /// Made with a name of its own: no rename, so live's selection names it by that one (sp490-split-sketch-a s13: "Cut
+    /// lines").
+    pub fn made_as(&mut self, name: &str) {
         self.name = name.to_string();
         self.custom_name = true;
     }

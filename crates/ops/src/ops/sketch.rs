@@ -775,7 +775,7 @@ fn create(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     if let Some(n) = a.opt_str("name")? {
         // The default name given is no custom one (a paste names the copy as a new sketch).
         if n.trim() != f.name {
-            f.rename(n.trim());
+            f.made_as(n.trim());
         }
     }
     // The Sketch dialog's "Disable imprinting" (model edges aren't projected).

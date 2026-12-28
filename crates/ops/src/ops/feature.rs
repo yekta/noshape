@@ -776,7 +776,7 @@ fn add(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     if let Some(n) = a.opt_str("name")? {
         // The default name given is no custom one (a paste names the copy as a new feature).
         if n.trim() != feature.name {
-            feature.rename(n.trim());
+            feature.made_as(n.trim());
         }
     }
     let ps = doc::studio(od.doc(), tab)?;
