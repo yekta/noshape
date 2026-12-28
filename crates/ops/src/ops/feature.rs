@@ -411,7 +411,7 @@ fn dialog_logic(od: &mut crate::OpenDoc, tab: noshape_model::document::TabId, fe
     if !matches!(feature.type_id.as_str(), "extrude" | "revolve" | "sweep" | "loft" | "thicken" | "hole") {
         return Ok(());
     }
-    let before = od.regenerate(tab, None)?;
+    let before = od.regenerate_unmeshed(tab, None)?;
     let ps = doc::studio(od.doc(), tab)?.clone();
     let changes = studio::auto_operation(&ps, &before.display, feature, &set);
     apply(feature, changes);
@@ -763,12 +763,12 @@ fn add(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     values::apply(&ty.params, &mut feature.params, &params, &units, od.doc()).map_err(|e| e.under("params"))?;
     // Plane: the type follows the selection when none is given (cPlaneLogic).
     if ty.id == "cPlane" && !params.contains_key("cplaneType") && !feature.params.query("entities").is_empty() {
-        let r = od.regenerate(tab, None)?;
+        let r = od.regenerate_unmeshed(tab, None)?;
         noshape_model::regen::features::cplane::cplane_logic(&r.context, &mut feature.params);
     }
     // Extrude: a flat sketch's regions make the flat's (Add | Remove), as the dialog does when one is picked.
     if ty.id == "extrude" && !params.contains_key("domain") && !feature.params.query("entities").is_empty() {
-        let r = od.regenerate(tab, None)?;
+        let r = od.regenerate_unmeshed(tab, None)?;
         if let Some(d) = noshape_model::regen::features::extrude::domain_logic(&r.context, &feature.params) {
             feature.params.set("domain", ParamValue::Enum(d.into()));
         }
@@ -1024,7 +1024,7 @@ fn list(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     let (od, tab) = studio_target(ctx, a)?;
     let mut r = super::regen_report_all(od, tab)?;
     // The Regeneration times panel: each feature's time, and their sum as its footer.
-    let display = od.regenerate(tab, None)?.display;
+    let display = od.regenerate_unmeshed(tab, None)?.display;
     let mut total = 0.0;
     for v in r["features"].as_array_mut().into_iter().flatten() {
         let ms = display.features.iter().find(|f| v["id"] == f.id.to_string()).map_or(0.0, |f| f64::from(f.time_ms));

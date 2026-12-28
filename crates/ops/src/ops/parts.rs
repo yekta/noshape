@@ -108,14 +108,14 @@ fn part_by_key(od: &mut crate::OpenDoc, tab: noshape_model::document::TabId, key
     if let Some(Reference::Body(b)) = refs::parse_str(key) {
         return Ok(b);
     }
-    let r = od.regenerate(tab, None)?;
+    let r = od.regenerate_unmeshed(tab, None)?;
     Ok(super::query::find_part(&r, key)?.id.clone())
 }
 
 fn where_used(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     let (od, tab) = studio_target(ctx, a)?;
     let body = part_arg(od, tab, a)?;
-    if !od.regenerate(tab, None)?.display.bodies.iter().any(|b| b.id == body) {
+    if !od.regenerate_unmeshed(tab, None)?.display.bodies.iter().any(|b| b.id == body) {
         return Err(OpError::param("part", "no such part in the Part Studio"));
     }
     let others: Vec<std::path::PathBuf> = match a.opt_array("documents")? {
@@ -144,7 +144,7 @@ fn rename(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     if studio::name_has_html(&name) {
         return Err(OpError::param("name", studio::NAME_HAS_HTML));
     }
-    let shown = od.regenerate(tab, None)?;
+    let shown = od.regenerate_unmeshed(tab, None)?;
     if !shown.display.bodies.iter().any(|b| b.id == body) {
         return Err(OpError::param("part", "no such part in the Part Studio"));
     }
@@ -195,7 +195,7 @@ fn set_properties(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     if reset && od.session.viewing.is_some() {
         return Err(OpError::param("reset", "a version's Properties have no Reset all"));
     }
-    let r = od.regenerate(tab, None)?;
+    let r = od.regenerate_unmeshed(tab, None)?;
     let config = od.current_config(tab)?;
     let ps = crate::doc::studio(od.doc(), tab)?;
     let text = |k: &str| -> Result<Option<String>, OpError> { Ok(a.opt_str(k)?.map(|x| x.trim().to_string())) };
@@ -268,7 +268,7 @@ fn set_properties(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
         [(_, v, _)] => studio::properties_description(&v.name),
         _ => studio::properties_description(&format!("{} parts", edits.len())),
     };
-    let shown = od.regenerate(tab, None)?;
+    let shown = od.regenerate_unmeshed(tab, None)?;
     let save = |ps: &mut noshape_model::partstudio::PartStudio| {
         for (body, v, configured) in &edits {
             studio::set_part_properties(ps, body, v, configured, &shown.display.pieces);
@@ -352,7 +352,7 @@ fn configured_properties(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     use noshape_model::configured_properties as cp;
     let (od, tab) = studio_target(ctx, a)?;
     let body = part_arg(od, tab, a)?;
-    let r = od.regenerate(tab, None)?;
+    let r = od.regenerate_unmeshed(tab, None)?;
     let part_name = r.display.bodies.iter().find(|b| b.id == body).map(|b| b.name.clone()).ok_or_else(|| OpError::param("part", "no such part in the Part Studio"))?;
     let ps = crate::doc::studio(od.doc(), tab)?.clone();
     let has_table = cp::table(&ps, &body).is_some();
@@ -438,7 +438,7 @@ fn annotation(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
         None => {}
         Some("add_datum") => {
             let face = refs::parse(a.get("face").ok_or_else(|| OpError::param("face", "a planar face id"))?).map_err(|e| e.with_param("face"))?;
-            let r = od.regenerate(tab, None)?;
+            let r = od.regenerate_unmeshed(tab, None)?;
             // At the face's center, in its plane, facing out (as the query tools report it).
             let placed = match &face {
                 Reference::Face(n) => r.context.bodies.iter().find_map(|b| {
@@ -505,7 +505,7 @@ fn annotation(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
             if rs.len() != want {
                 return Err(OpError::param("entities", if want == 1 { "one cylindrical (fillet) face" } else { "two entities" }));
             }
-            let r = od.regenerate(tab, None)?;
+            let r = od.regenerate_unmeshed(tab, None)?;
             let mut x = Annotation { id: 0, kind: AnnotationKind::Dimension { measure, refs: rs.clone(), tolerance: Default::default() }, face: rs[0].clone(), at: [0.0; 3], normal: [0.0, 0.0, 1.0], up: [0.0, 1.0, 0.0], offset: None };
             let plane = a.opt_str("plane")?;
             let position = match a.opt_array("position")? {
@@ -545,7 +545,7 @@ fn annotation(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
         }
         Some(_) => return Err(OpError::param("action", "add_datum, add_dimension, delete or move")),
     }
-    let r = od.regenerate(tab, None)?;
+    let r = od.regenerate_unmeshed(tab, None)?;
     let ps = crate::doc::studio(od.doc(), tab)?;
     let list: Vec<serde_json::Value> = ps
         .annotations

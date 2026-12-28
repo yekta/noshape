@@ -90,7 +90,7 @@ pub fn ops() -> Vec<Op> {
 /// it shows.
 fn regenerate_configured(od: &mut crate::OpenDoc, tab: noshape_model::document::TabId, a: &Args) -> Result<noshape_model::regen::RegenResult, OpError> {
     let cfg = asked_config(od, tab, a)?;
-    od.regenerate(tab, cfg.as_ref())
+    od.regenerate_unmeshed(tab, cfg.as_ref())
 }
 
 /// The `configuration` argument over the tab's current one; None: not given.
@@ -472,7 +472,7 @@ pub(crate) fn entities(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     if !["faces", "edges", "vertices"].contains(&kind) {
         return Err(OpError::param("kind", "faces, edges or vertices"));
     }
-    let r = od.regenerate(tab, None)?;
+    let r = od.regenerate_unmeshed(tab, None)?;
     let ps = crate::doc::studio(od.doc(), tab)?.clone();
     let names = |f: Option<noshape_model::reference::FeatureId>| f.and_then(|f| ps.feature(f)).map(|f| f.name.clone());
     let created_by = match a.opt_str("created_by")? {
@@ -786,7 +786,7 @@ fn measure(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     let out: Vec<Value> = if sel.is_empty() {
         Vec::new()
     } else {
-        let r = od.regenerate(tab, None)?;
+        let r = od.regenerate_unmeshed(tab, None)?;
         measure(&r.context, &sel).into_iter().map(|(label, m)| measurement_json(label, m, k)).collect()
     };
     let mut res = json!({ "units": units_json(&units), "measurements": out });

@@ -91,6 +91,43 @@ fn part_pattern_copies_share_one_placed_mesh() {
     assert!(SharedMesh::of(&d2, &d2.bodies[1]).is_none());
 }
 
+/// GOGGLES-MODEL-SPEED: a run for a query makes no mesh (its body's took a minute), isn't kept as the picture, and the
+/// picture's run after it makes them; a query after that has them for nothing.
+#[test]
+fn a_query_makes_no_mesh_and_the_picture_after_it_does() {
+    let units = UnitPrefs::default();
+    let mut ps = PartStudio::new();
+    let mut sk = noshape_sketch::Sketch::new();
+    sk.add_circle(DVec2::new(0.0, 0.0), 0.003);
+    let s = add(&mut ps, &units, "sketch", &[("sketchPlane", q(vec![Reference::Plane(DatumPlane::Top)])), ("sketch", ParamValue::Sketch(std::sync::Arc::new(SketchData { sketch: sk, ..Default::default() })))]);
+    let region = Reference::SketchRegion { sketch: s, key: regen(&ps, &units).display.sketches.iter().find(|x| x.feature == s).unwrap().regions[0].key.clone() };
+    let pin = add(&mut ps, &units, "extrude", &[("entities", q(vec![region])), ("depth", e("5 mm")), ("operationType", en("NEW"))]);
+    let mut reg = Regenerator::new();
+    let mut run = |ps: &PartStudio, made_meshes_only: bool| reg.regenerate(ps, &ConfigValues::default(), &units, &RegenOptions { made_meshes_only, ..Default::default() });
+    let points = |r: &RegenResult| r.display.bodies.iter().map(|b| b.mesh.positions.len()).collect::<Vec<_>>();
+    let asked = run(&ps, true);
+    assert_eq!(points(&asked), [0]);
+    assert!(asked.needs_refine);
+    let drawn = run(&ps, false);
+    let one = points(&drawn)[0];
+    assert!(one > 0 && !drawn.needs_refine);
+    assert_eq!(asked.display.bodies[0].face_refs, drawn.display.bodies[0].face_refs);
+    assert_eq!(points(&run(&ps, true)), [one], "made before");
+    // Copies of one shape, which share their mesh.
+    let copies = [
+        ("patternType", en("PART")),
+        ("entities", q(vec![Reference::Body(BodyId { feature: pin, index: 0 })])),
+        ("directionOne", q(vec![Reference::Plane(DatumPlane::Right)])),
+        ("distance", e("10 mm")),
+        ("instanceCount", e("2")),
+        ("operationType", en("NEW")),
+    ];
+    add(&mut ps, &units, "linearPattern", &copies);
+    let asked = run(&ps, true);
+    assert!(asked.needs_refine && points(&asked).contains(&0), "{:?}", points(&asked));
+    assert_eq!(points(&run(&ps, false)), [one, one]);
+}
+
 /// Bodies are meshed in parallel (display.rs `mesh_in_parallel`), except
 /// bodies sharing a face or an edge (BRepMesh writes the triangulation onto
 /// it): six separate cylinders and a box split in two by the Right plane
