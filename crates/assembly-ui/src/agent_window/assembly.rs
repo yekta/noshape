@@ -54,7 +54,7 @@ impl AssemblyView {
                 }
             }
             // As the exploded view row's Activate <view> and the Done button.
-            DisplaySet::Explode(Some(i)) => self.activate_explode_from_menu(i, cx),
+            DisplaySet::Explode(Some(i)) => self.activate_explode_and_fit(i, cx),
             DisplaySet::Explode(None) => self.activate_explode(None, cx),
             // As dropping the view's rollback bar under this many steps.
             DisplaySet::ExplodeProgress(steps) => {

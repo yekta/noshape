@@ -159,7 +159,10 @@ impl DrawingEditor {
         let e = self.section_edit.as_ref()?;
         let mut dr = self.drawing.clone();
         let s = dr.sheets.get_mut(self.sheet)?;
-        s.set_section_cuts(e.view, e.cuts.clone());
+        // (Setting the cuts it has would still move the line's ends in their last digits: a change to undo.)
+        if s.section_cuts(e.view).as_ref() != Some(&e.cuts) {
+            s.set_section_cuts(e.view, e.cuts.clone());
+        }
         if let Some(v) = s.view_mut(e.view) {
             v.cut_only = e.cut_only && e.depth.is_none();
             v.flip = e.flip;
