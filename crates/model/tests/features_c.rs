@@ -6701,6 +6701,40 @@ fn a_foots_round_rolls_over_a_plates_edge_without_overflow() {
     assert_eq!((areas.len(), areas.iter().filter(|a| (**a - 400.0).abs() < 1e-3).count(), shape.shown_topology().unwrap().edge_count()), (10, 4, 20));
 }
 
+/// A round or a chamfer deeper than a 1 mm wall opens the hollow behind it (volumes by integral), where OCCT's left the
+/// hollow's corner standing out through the new face. One the wall holds leaves the hollow closed.
+#[test]
+fn a_blend_deeper_than_its_wall_opens_the_hollow() {
+    use noshape_kernel as k;
+    let block = |a: f64, b: f64, top: f64| k::make_box_corners(DVec3::splat(a) * 1e-3, DVec3::new(b, b, top) * 1e-3).unwrap();
+    for (top, kind, size, volume, faces) in [
+        (39.0, "fillet", "2 mm", 9128.0 - 34.3363, 13),
+        (39.0, "fillet", "8 mm", 8729.3547, 13),
+        (39.0, "chamfer", "4 mm", 8884.0, 13),
+        (40.0, "fillet", "8 mm", 7684.0 - 394.6785, 12),
+        (40.0, "chamfer", "4 mm", 7442.0, 12),
+    ] {
+        let part = k::cut(&block(0.0, 40.0, 40.0), &block(1.0, 39.0, top)).unwrap().shape;
+        let brep = String::from_utf8(part.to_brep_bytes().unwrap()).unwrap();
+        let mut s = Studio::new();
+        s.add("importForeign", move |p| p.set("blobData", ParamValue::Text(brep)));
+        let r = s.ok();
+        let b = &r.context.bodies[0];
+        let upright = |e: &k::Shape| e.bounding_box(true).is_ok_and(|x| x.max.x.abs() < 1e-6 && x.max.y.abs() < 1e-6 && x.max.z > mm(39.9));
+        let pick = Reference::Edge((*b.edges[b.shape.edges().iter().position(upright).unwrap()]).clone());
+        s.add(kind, move |p| {
+            p.set("entities", ParamValue::Query(vec![pick]));
+            p.set(if kind == "fillet" { "radius" } else { "width" }, expr(size));
+        });
+        let r = s.ok();
+        let shape = &r.context.bodies[0].shape;
+        assert!(shape.is_valid() && shape.open_edges().unwrap() == 0);
+        let v = shape.volume().unwrap() * 1e9;
+        assert!((v - volume).abs() < 0.01, "{kind} {size}, hollow up to {top}: {v} mm3, by integral {volume}");
+        assert_eq!(shape.faces().len(), faces, "{kind} {size}, hollow up to {top}");
+    }
+}
+
 /// The same foot nearer its round's size from the side, the round only some um past the edge: no lip stands out of the
 /// plate's side (DIN 444's M36 eye bolt kept one of 4 um on a Mac, where the sliver wasn't cut off).
 #[test]
