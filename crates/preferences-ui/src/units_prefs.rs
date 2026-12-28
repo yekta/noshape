@@ -114,7 +114,7 @@ impl UnitsPrefsView {
             .flex()
             .items_center()
             .justify_between()
-            .rounded(px(5.25))
+            .rounded(noshape_ui::corner(5.25))
             .border_1()
             .border_color(if open { noshape_ui::role::accent_fill() } else { noshape_ui::role::border_control() })
             .bg(noshape_ui::role::surface_panel())
@@ -173,7 +173,7 @@ impl Render for UnitsPrefsView {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let pal = p();
         let changed = self.edited != self.saved;
-        let label = |t: String| div().h(px(21.)).text_size(noshape_ui::text_step(14.)).line_height(noshape_ui::text_line(21.)).text_color(pal.text).map(noshape_ui::page_label).child(t);
+        let label = |t: String| div().h(noshape_ui::text_line(21.)).text_size(noshape_ui::text_step(14.)).line_height(noshape_ui::text_line(21.)).text_color(pal.text).map(noshape_ui::page_label).child(t);
         let mut rows: Vec<AnyElement> = Vec::new();
         for (i, (name, unit, dec)) in self.rows().into_iter().enumerate() {
             let (unit, dec) = (self.select(unit, format!("Units › {name}"), cx), self.select(dec, format!("Units › {name} › Display decimals"), cx));
@@ -244,8 +244,8 @@ impl Render for UnitsPrefsView {
                                         .px(noshape_ui::room(10.5))
                                         .flex()
                                         .items_center()
-                                        .rounded(px(5.25))
-                                        .bg(gpui_kit::rgb_static(0x1651b0))
+                                        .rounded(noshape_ui::corner(5.25))
+                                        .bg(noshape_ui::role::action_fill())
                                         .text_size(noshape_ui::text_step(14.))
                                         .text_color(noshape_ui::role::text_on_accent())
                                         .when(!changed, |d| d.opacity(noshape_ui::greyed(0.4))),
@@ -312,8 +312,8 @@ impl Render for DecimalPrefsView {
                                 crate::ui_script::note_field(|| serde_json::json!({ "label": "Decimal format › Use comma as decimal separator", "kind": "checkbox", "value": on }));
                                 crate::ui_script::mark(d, || "checkbox:Decimal format › Use comma as decimal separator".into())
                             })
-                            .h(px(21.))
-                            .gap(noshape_ui::room(3.))
+                            .h(noshape_ui::text_line(21.))
+                            .gap(noshape_ui::check_gap(3.))
                             .cursor_pointer()
                             .text_size(noshape_ui::text_step(14.))
                             .text_color(pal.text)
@@ -340,8 +340,8 @@ impl Render for DecimalPrefsView {
                                         .px(noshape_ui::room(10.5))
                                         .flex()
                                         .items_center()
-                                        .rounded(px(5.25))
-                                        .bg(gpui_kit::rgb_static(0x1651b0))
+                                        .rounded(noshape_ui::corner(5.25))
+                                        .bg(noshape_ui::role::action_fill())
                                         .text_size(noshape_ui::text_step(14.))
                                         .text_color(noshape_ui::role::text_on_accent())
                                         .when(!changed, |d| d.opacity(noshape_ui::greyed(0.4))),

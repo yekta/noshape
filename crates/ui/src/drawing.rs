@@ -161,12 +161,3 @@ pub fn table_value(own: f32) -> Div {
     if floating() { value.text_size(px(t().font.size.body)).min_w_0().truncate() } else { value.text_size(px(own)) }
 }
 
-/// A mark such as "In progress" in a drawing's dialog: an xs item.
-pub fn drawing_badge<E: Styled>(badge: E) -> E {
-    let badge = crate::page_badge(badge);
-    if !floating() {
-        return badge;
-    }
-    let step = &t().size.xs;
-    badge.h(px(step.height)).px(px(step.side)).py(px(0.)).flex().items_center().rounded(px(step.radius)).text_size(px(t().font.size.label))
-}

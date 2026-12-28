@@ -163,31 +163,28 @@ fn fill_kit_theme(cx: &mut App) {
     let pal = theme::p();
     // Onshape (live dom/caret-inputs.json): `input::placeholder { font-style:
     // italic; font-weight: 300 }` in `rgb(102, 102, 102)`.
-    cx.set_global(gpui_kit::base::input::PlaceholderStyle { italic: true, weight: Some(FontWeight::LIGHT), color: Some(noshape_ui::role::text_secondary().into()) });
-    // Squiggles (live document/fs-squiggles-zoom8x): errors #df5528, warnings
-    // #fcc81a (the kit's theme status colors are a stub without tree-sitter).
-    cx.set_global(gpui_kit::base::input::DiagnosticColors { error: gpui_kit::rgb(0xdf5528).into(), warning: gpui_kit::rgb(0xfcc81a).into(), info: gpui_kit::rgb(0x3d8fd1).into(), hint: gpui_kit::rgb(0x3d8fd1).into() });
-    let white: Hsla = gpui_kit::rgb_static(0xffffff).into();
-    let dark = gpui_kit::hex_theme_active();
-    // Live (sketch/13): text selected in a focused field is Chrome's
-    // `#3367d1` with white text, `#0a3ea8` in dark (dk-932); code editors
-    // keep `t.selection` below (patched gpui-base, vendor/gpui-base).
-    cx.set_global(gpui_kit::base::input::PlainSelectionColors { background: gpui_kit::rgb_static(if dark { 0x0a3ea8 } else { 0x3367d1 }).into(), foreground: white });
-    // Feature Studio's current-line gutter cell: light #dcdcdc; dark (Ace
-    // twilight, live dom/dark-drawing-fs-vs.json) white at 3%.
-    let active_cell = if dark { gpui_kit::rgba_static(0xffffff08) } else { gpui_kit::rgb(0xdcdcdc) };
-    cx.set_global(gpui_kit::base::input::CodeGutterMetrics { min_digits: 1, number_inset: px(15.), right_margin: px(0.), fold_width: px(14.), text_gap: px(4.), active_background: Some(active_cell.into()), band_corner: noshape_ui::floating().then(|| px(noshape_ui::t().radius.panel)) });
+    cx.set_global(gpui_kit::base::input::PlaceholderStyle { italic: true, weight: Some(noshape_ui::light()), color: Some(noshape_ui::role::text_secondary().into()) });
+    // As live: the squiggles (document/fs-squiggles-zoom8x), Chrome's selection in a focused field (sketch/13, dk-932),
+    // the number of the line one types in (dom/dark-drawing-fs-vs.json).
+    let look = noshape_ui::t();
+    let typing = &look.typing;
+    let [error, warning, note, background, foreground, active_cell] =
+        [typing.error, typing.warning, typing.note, typing.picked, typing.picked_text, typing.line_number].map(noshape_ui::paint);
+    cx.set_global(gpui_kit::base::input::DiagnosticColors { error, warning, info: note, hint: note });
+    cx.set_global(gpui_kit::base::input::PlainSelectionColors { background, foreground });
+    cx.set_global(gpui_kit::base::input::CodeGutterMetrics { min_digits: 1, number_inset: noshape_ui::spaced(15.) + noshape_ui::code_side(), right_margin: Pixels::ZERO, fold_width: noshape_ui::length::glyph_md(), text_gap: noshape_ui::spaced(4.), active_background: Some(active_cell), band_corner: noshape_ui::floating().then(|| px(noshape_ui::t().radius.panel)) });
     if noshape_ui::floating() {
-        cx.set_global(gpui_kit::base::input::TextBoxLook { side: px(noshape_ui::t().select.left), bare: noshape_ui::typed_side(0.) });
+        cx.set_global(TooltipPlace { gap: px(noshape_ui::t().space.xs), largest: gpui_kit::size(px(noshape_ui::t().tooltip.owner), px(noshape_ui::t().size.xl.height)) });
+        let [side, bare] = noshape_ui::typed_sides();
+        cx.set_global(gpui_kit::base::input::TextBoxLook { side, bare });
     }
     cx.set_global(gpui_kit::component::input::FrameColors(noshape_ui::field_frame()));
     cx.set_global(gpui_kit::component::select::CaretIcon(noshape_ui::choice_arrow().map(|side| (crate::assets::icon_path("tool-caret"), side))));
     cx.set_global(gpui_kit::base::FlipPopups(noshape_ui::floating()));
     Theme::update(cx, |t| {
         t.font_family = theme::ui_font().into();
-        t.font_size = px(14.);
-        let look = noshape_ui::t();
-        (t.radius, t.radius_lg) = if noshape_ui::floating() { (px(look.radius.control), px(look.radius.popup)) } else { (px(4.), px(5.)) };
+        t.font_size = px(look.font.size.library);
+        (t.radius, t.radius_lg) = (px(look.radius.library), px(look.radius.library_lg));
         t.menu = noshape_ui::floating().then(noshape_ui::popup_menu_look);
         t.tip = noshape_ui::floating().then(os_menu::plain_tip);
         t.check = noshape_ui::floating().then(noshape_ui::library_check);
@@ -241,40 +238,19 @@ fn fill_kit_theme(cx: &mut App) {
         t.warning = pal.warning.into();
         t.info = pal.info.into();
         t.link = noshape_ui::role::text_action().into();
-        t.scrollbar_thumb = gpui_kit::rgb(0xc1c1c1).into();
-        t.scrollbar_thumb_hover = gpui_kit::rgb(0xa8a8a8).into();
+        t.scrollbar_thumb = noshape_ui::paint(typing.thumb);
+        t.scrollbar_thumb_hover = noshape_ui::paint(typing.thumb_hover);
         t.selection = noshape_ui::role::accent_outline().into();
-        // Feature dialog preview slider: #777 track, white thumb (§1.6).
-        let [track, knob] = if noshape_ui::floating() {
-            [look.form.foot.track_on, look.form.foot.knob].map(noshape_ui::paint)
-        } else {
-            [0x777777, 0xffffff].map(|own| gpui_kit::rgb(own).into())
-        };
-        t.slider_bar = track;
-        t.slider_thumb = knob;
-        // Modal backdrop: Bootstrap's 50% black, as Onshape's modals.
-        t.overlay = gpui_kit::rgba(0x00000080).into();
-        // Feature Studio code editor (Onshape's Ace editor, help images):
-        // #f0f0f0 gutter, dark line numbers, #ededed current line. Dark: Ace
-        // twilight on #333 (live dom/dark-drawing-fs-vs.json): #232323 gutter,
-        // #e2e2e2 numbers, the current line white at 3%.
-        let (gutter, active, number) = if dark { (0x232323ff, 0xffffff08, 0xe2e2e2ff) } else { (0xf0f0f0ff, 0xedededff, 0x333333ff) };
+        [t.slider_bar, t.slider_thumb] = [look.form.foot.track_on, look.form.foot.knob].map(noshape_ui::paint);
+        t.overlay = pal.modal_backdrop.into();
         let mut code = (*t.highlight_theme).clone();
-        code.style.editor_gutter_background = Some(gpui_kit::rgba_static(gutter).into());
-        code.style.editor_active_line = Some(gpui_kit::rgba_static(active).into());
-        code.style.editor_line_number = Some(gpui_kit::rgba_static(number).into());
-        code.style.editor_active_line_number = Some(gpui_kit::rgba_static(number).into());
+        code.style.editor_gutter_background = Some(noshape_ui::paint(typing.gutter));
+        code.style.editor_active_line = Some(noshape_ui::paint(typing.line));
+        code.style.editor_line_number = Some(noshape_ui::paint(typing.number));
+        code.style.editor_active_line_number = Some(noshape_ui::paint(typing.number_here));
         if noshape_ui::floating() {
-            let look = noshape_ui::t();
-            t.scrollbar_thumb = noshape_ui::paint(look.icon.secondary);
-            t.scrollbar_thumb_hover = noshape_ui::paint(look.icon.quiet);
             // The code on the same sheet as its toolbar.
-            let sheet = Some(noshape_ui::paint(look.surface.panel));
-            code.style.editor_background = sheet;
-            code.style.editor_gutter_background = sheet;
-            code.style.editor_active_line = Some(noshape_ui::paint(look.state.hover));
-            code.style.editor_line_number = Some(noshape_ui::paint(look.text.secondary));
-            code.style.editor_active_line_number = Some(noshape_ui::paint(look.text.primary));
+            code.style.editor_background = Some(noshape_ui::paint(look.surface.panel));
         }
         t.highlight_theme = std::sync::Arc::new(code);
     });

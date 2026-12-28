@@ -248,14 +248,14 @@ fn whats_new(window: &mut Window, cx: &mut App) {
             .child(
                 div()
                     .id("whats-new")
-                    .max_h(px(420.))
+                    .max_h(noshape_ui::text_line(420.))
                     .overflow_y_scroll()
-                    .px(noshape_ui::spaced(11.))
+                    .px(noshape_ui::modal_side(11.))
                     .pt(noshape_ui::spaced(4.))
                     .pb(noshape_ui::spaced(12.))
                     .text_size(noshape_ui::text_step(14.))
                     .text_color(pal.text)
-                    .child(v_flex().gap(noshape_ui::spaced(4.)).children(notes.lines().map(|l| div().min_h(px(8.)).child(l.to_string())))),
+                    .child(v_flex().gap(noshape_ui::spaced(4.)).children(notes.lines().map(|l| div().min_h(noshape_ui::spaced(8.)).child(l.to_string())))),
             )
             .footer(
                 os::modal_footer()
@@ -272,13 +272,13 @@ const CARD_BOTTOM: f32 = 40.;
 fn card_button(id: &'static str, label: &'static str, primary: bool) -> Stateful<Div> {
     if noshape_ui::floating() {
         let t = noshape_ui::t();
-        let d = div().id(id).flex_none().cursor_pointer().child(label);
+        let d = noshape_app_core::ui_script::mark(div().id(id), move || format!("button:{label}")).flex_none().cursor_pointer().child(label);
         let d = if primary { noshape_ui::page_primary(d, true, None) } else { noshape_ui::page_row_button(d) };
         return d.h(noshape_ui::sm(0.)).px(px(t.space.md)).flex().items_center().text_size(px(t.font.size.label));
     }
     let d = div().id(id).flex_none().h(noshape_ui::sm(22.)).px(noshape_ui::spaced(9.)).flex().items_center().rounded(px(noshape_ui::t().radius.control)).text_size(noshape_ui::text_step(13.)).cursor_pointer().child(label);
     if primary {
-        d.bg(noshape_ui::role::accent_fill()).text_color(noshape_ui::role::text_on_accent()).map(|d| noshape_ui::page_primary(d, true, Some(gpui_kit::rgb(0x0f3f8f).into())))
+        d.bg(noshape_ui::role::accent_fill()).text_color(noshape_ui::role::text_on_accent()).map(|d| noshape_ui::page_primary(d, true, Some(noshape_ui::role::action_hover_dark().into())))
     } else {
         d.text_color(noshape_ui::role::accent_fill()).hover(|d| d.underline())
     }
@@ -329,7 +329,7 @@ pub fn card(window: &Window, cx: &App) -> Option<AnyElement> {
         return None;
     }
     let (kind, content) = card_content(u)?;
-    let max_w = (window.viewport_size().width - px(20.)).max(px(120.));
+    let max_w = (window.viewport_size().width - noshape_ui::spaced(20.)).max(noshape_ui::length::field_lg());
     let bubble = os::message_bubble("update-card", kind, content, |_, _, cx| {
         cx.global_mut::<Updates>().dismissed = true;
         cx.refresh_windows();

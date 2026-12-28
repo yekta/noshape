@@ -4,7 +4,7 @@
 
 use crate::doc_model::DocModel;
 use crate::tab_manager::{TabManager, TmDrag, TmDrop, tm_zone};
-use gpui_kit::{AppContext as _, Bounds, Entity, Point, TestAppContext, WeakEntity, WindowBounds, WindowOptions, px, size};
+use gpui_kit::{AppContext as _, Bounds, Entity, Point, TestAppContext, VisualTestContext, WeakEntity, WindowBounds, WindowOptions, px, size};
 use noshape_model::document::TabId;
 use noshape_ops::{Ctx, registry};
 use serde_json::{Value, json};
@@ -118,4 +118,27 @@ fn rows_dropped_on_a_tab_row_land_before_or_after_it(cx: &mut TestAppContext) {
     let before = at(cx, a);
     tm.update(cx, |t, cx| t.drop_by_row(&drag(vec![a]), a, cx));
     assert_eq!(at(cx, a), before);
+}
+
+/// The search field is as wide as the rows' fills under it and, without the filters between, stands 8 px over the first.
+#[gpui::test]
+fn in_the_new_look_the_search_field_is_as_wide_as_the_rows(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "in_the_new_look_the_search_field_is_as_wide_as_the_rows", crate::theme::set_dark).is_some() || !noshape_ui::floating() {
+        return;
+    }
+    let (_, tm, _, _) = manager(cx, "search-field");
+    let window = cx.windows()[0];
+    tm.update(cx, |t, cx| {
+        (t.show_search, t.show_filters) = (true, false);
+        cx.notify();
+    });
+    let fields = noshape_ui_test_support::ruler::fields(cx, window, noshape_ui::typed_sides());
+    let areas = VisualTestContext::from_window(window, cx).named_areas();
+    let rows: Vec<_> = areas.iter().filter(|(n, _)| n.starts_with("tm-row-")).map(|(_, b)| *b).collect();
+    let first = rows.iter().min_by(|a, b| f32::from(a.top()).total_cmp(&f32::from(b.top()))).expect("rows");
+    let [field] = &fields[..] else { panic!("one field: {fields:?}") };
+    let side = px(noshape_ui::row_side(0.));
+    assert_eq!((field.frame.left(), field.frame.right()), (first.left() + side, first.right() - side));
+    let gap = f32::from(first.top() - field.frame.bottom());
+    assert!((gap - 8.).abs() <= 1., "{gap} px under the field");
 }

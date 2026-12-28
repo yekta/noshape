@@ -116,8 +116,8 @@ pub fn open_section(section: &str, cx: &mut App) {
         }
     }
     let options = WindowOptions {
-        window_bounds: Some(WindowBounds::Windowed(Bounds::centered(None, size(px(720.), px(640.)), cx))),
-        window_min_size: Some(size(px(360.), px(240.))),
+        window_bounds: Some(WindowBounds::Windowed(Bounds::centered(None, noshape_ui::length::help_window(), cx))),
+        window_min_size: Some(noshape_ui::length::help_window_least()),
         #[cfg(target_os = "linux")]
         window_decorations: Some(WindowDecorations::Client),
         app_id: Some("dev.noshape.noshape".into()),

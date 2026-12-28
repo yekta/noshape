@@ -20,8 +20,6 @@ const COL_W: f32 = 267.;
 const HEADER_H: f32 = 28.;
 const ROW_H: f32 = 80.;
 const PAN_ROW_H: f32 = 86.;
-/// Header underline `rgb(154, 165, 175)`.
-const HEADER_RULE: u32 = 0x9aa5af;
 /// Browser select (`form-control`): 170x34, 1 px `#aaa`, radius 5.25.
 const SELECT_W: f32 = 170.;
 
@@ -68,7 +66,7 @@ impl MousePrefsView {
             .id(id)
             .map(|d| crate::ui_script::mark(d, || format!("checkbox:{name}")))
             .h(noshape_ui::item_height(26.))
-            .gap(noshape_ui::room(8.))
+            .gap(noshape_ui::check_gap(8.))
             .cursor_pointer()
             .text_size(noshape_ui::text_step(14.))
             .line_height(noshape_ui::text_line(21.))
@@ -99,7 +97,7 @@ impl MousePrefsView {
             .flex()
             .items_center()
             .justify_between()
-            .rounded(px(5.25))
+            .rounded(noshape_ui::corner(5.25))
             .border_1()
             .border_color(if self.open.is_some() { noshape_ui::role::accent_fill() } else { noshape_ui::role::border_control() })
             .bg(noshape_ui::role::surface_panel())
@@ -143,7 +141,7 @@ impl MousePrefsView {
                 .w(px(COL_W))
                 .flex()
                 .justify_center()
-                .when(!noshape_ui::floating(), |d| d.h(px(HEADER_H)).border_b_1().border_color(rgb(HEADER_RULE)).line_height(noshape_ui::text_line(16.)))
+                .when(!noshape_ui::floating(), |d| d.h(px(HEADER_H)).border_b_1().border_color(noshape_ui::role::border_switched()).line_height(noshape_ui::text_line(16.)))
                 .child(text)
         };
         let cell = |text: String| {
@@ -153,7 +151,7 @@ impl MousePrefsView {
         let rows = table_rows(&self.edited).into_iter().map(|(name, d3, d2)| {
             h_flex()
                 .h(px(if name == "Pan" { PAN_ROW_H } else { ROW_H }))
-                .child(div().w(px(COL_W)).h_full().pl(noshape_ui::room(20.)).map(|d| if noshape_ui::floating() { d.flex().items_center() } else { d.pt(px(23.)) }).text_size(noshape_ui::name_size(16.)).font_weight(FontWeight::SEMIBOLD).line_height(px(24.)).child(name))
+                .child(div().w(px(COL_W)).h_full().pl(noshape_ui::room(20.)).map(|d| if noshape_ui::floating() { d.flex().items_center() } else { d.pt(noshape_ui::room(23.)) }).text_size(noshape_ui::name_size(16.)).font_weight(noshape_ui::semibold()).line_height(noshape_ui::text_line(24.)).child(name))
                 .child(cell(d3))
                 .child(cell(d2.to_string()))
         });
@@ -207,7 +205,7 @@ impl Render for MousePrefsView {
                 v_flex()
                     .pl(noshape_ui::room(15.))
                     .pt(noshape_ui::room(15.))
-                    .child(div().h(px(21.)).text_size(noshape_ui::text_step(14.)).line_height(noshape_ui::text_line(21.)).text_color(pal.text).map(noshape_ui::page_label).child("View settings"))
+                    .child(div().h(noshape_ui::text_line(21.)).text_size(noshape_ui::text_step(14.)).line_height(noshape_ui::text_line(21.)).text_color(pal.text).map(noshape_ui::page_label).child("View settings"))
                     .child(div().mt(noshape_ui::room(10.)).child(select))
                     .child(div().mt(noshape_ui::room(25.)).child(self.table()))
                     .child(
@@ -232,8 +230,8 @@ impl Render for MousePrefsView {
                                         .px(noshape_ui::room(10.5))
                                         .flex()
                                         .items_center()
-                                        .rounded(px(5.25))
-                                        .bg(gpui_kit::rgb_static(0x1651b0))
+                                        .rounded(noshape_ui::corner(5.25))
+                                        .bg(noshape_ui::role::action_fill())
                                         .text_size(noshape_ui::text_step(14.))
                                         .text_color(noshape_ui::role::text_on_accent())
                                         .when(!changed, |d| d.opacity(noshape_ui::greyed(0.4))),

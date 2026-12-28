@@ -134,9 +134,3 @@ pub fn rollback_line(fill: impl Into<gpui_kit::Hsla>) -> Div {
     let grip = div().absolute().left(relative(0.5)).ml(px(-look.grip_width / 2.)).top(px((look.height - look.grip_height) / 2.)).w(px(look.grip_width)).h(px(look.grip_height)).rounded(px(look.grip_height / 2.)).bg(fill);
     line.relative().child(grip)
 }
-
-/// The box of a list icon that a mark stands out of by `out`: the name after it keeps its distance from the mark, and all
-/// names of the list one edge.
-pub fn mark_room<E: Styled>(icon: E, out: f32) -> E {
-    if floating() { icon.mr(px(out)) } else { icon }
-}

@@ -40,7 +40,7 @@ pub fn open_dialog(doc: Entity<DocModel>, branch: BranchId, window: &mut Window,
         let bullets = |items: &[&'static str]| v_flex().pl(noshape_ui::spaced(28.)).children(items.iter().map(|t| h_flex().gap(noshape_ui::spaced(10.)).child(div().child("•")).child(div().child(*t))));
         let words = [
             noshape_ui::modal_word(div().text_size(noshape_ui::text_step(18.)).font_weight(noshape_ui::medium()).text_color(pal.text), false).child("Workspace protection for").into_any_element(),
-            noshape_ui::modal_word(div().px(noshape_ui::spaced(4.)).rounded(px(noshape_ui::t().radius.control)).border_1().border_color(noshape_ui::role::border_editing()).bg(rgb(0xfff4d6)).text_size(noshape_ui::text_step(18.)).font_weight(noshape_ui::medium()).text_color(pal.text), false).map(|d| crate::history_panel::lane_chip(d, lane)).child(crate::ui::user_text(name.clone())).into_any_element(),
+            noshape_ui::modal_word(div().px(noshape_ui::spaced(4.)).rounded(px(noshape_ui::t().radius.control)).border_1().border_color(noshape_ui::role::border_editing()).bg(noshape_ui::role::modal_branch()).text_size(noshape_ui::text_step(18.)).font_weight(noshape_ui::medium()).text_color(noshape_ui::role::modal_branch_text()), false).map(|d| crate::history_panel::lane_chip(d, lane)).child(crate::ui::user_text(name.clone())).into_any_element(),
         ];
         let title = crate::os_ui::modal_words(600., 48., words);
         os::modal(dialog, format!("Workspace protection for {name}"), 600.)
@@ -49,8 +49,9 @@ pub fn open_dialog(doc: Entity<DocModel>, branch: BranchId, window: &mut Window,
                 v_flex()
                     .px(noshape_ui::modal_side(11.))
                     .pt(noshape_ui::spaced(4.))
-                    .pb(px(20.))
-                    .gap(px(10.))
+                    .pb(noshape_ui::spaced(20.))
+                    .joined()
+                    .gap(noshape_ui::spaced(10.))
                     .text_size(noshape_ui::text_step(14.))
                     .text_color(pal.text)
                     .when(!stale.is_empty(), |d| {
@@ -82,9 +83,9 @@ pub fn open_dialog(doc: Entity<DocModel>, branch: BranchId, window: &mut Window,
                             .focusable()
                             .when(blocked, |d| d.opacity(noshape_ui::greyed(0.5)))
                             .h(noshape_ui::item_height(26.))
-                            .gap(noshape_ui::spaced(6.))
+                            .gap(noshape_ui::check_gap(6.))
                             .cursor_pointer()
-                            .child(div().debug_selector(|| "ws-protect-box".into()).size(px(13.)).flex_none().map(|d| noshape_app_core::ui_script::mark(d, || "checkbox:Enable workspace protection".into())).flex().items_center().justify_center().rounded(noshape_ui::corner(2.)).border_1().border_color(if on.get() { noshape_ui::role::border_tick() } else { rgb(0x767676) }).bg(if on.get() { noshape_ui::role::border_tick() } else { noshape_ui::role::surface_panel() }).when(on.get(), |d| d.child(gpui_kit::component::Icon::new(gpui_kit::component::IconName::Check).size(noshape_ui::glyph_step(11.)).text_color(noshape_ui::role::text_on_accent()))).map(|d| noshape_ui::check_frame(d, on.get())))
+                            .child(div().debug_selector(|| "ws-protect-box".into()).size(noshape_ui::text_width(13.)).flex_none().map(|d| noshape_app_core::ui_script::mark(d, || "checkbox:Enable workspace protection".into())).flex().items_center().justify_center().rounded(noshape_ui::corner(2.)).border_1().border_color(if on.get() { noshape_ui::role::border_tick() } else { noshape_ui::role::border_tick_off() }).bg(if on.get() { noshape_ui::role::border_tick() } else { noshape_ui::role::surface_panel() }).when(on.get(), |d| d.child(gpui_kit::component::Icon::new(gpui_kit::component::IconName::Check).size(noshape_ui::glyph_step(11.)).text_color(noshape_ui::role::text_on_accent()))).map(|d| noshape_ui::check_frame(d, on.get())))
                             .child(div().font_weight(noshape_ui::semibold()).child("Enable workspace protection"))
                             .on_click(move |_, window, _| {
                                 if blocked {
@@ -104,6 +105,7 @@ pub fn open_dialog(doc: Entity<DocModel>, branch: BranchId, window: &mut Window,
                             .border_color(pal.info_outline)
                             .line_height(noshape_ui::text_line(21.))
                             .text_color(info)
+                            .map(noshape_ui::note_box)
                             .child(div().font_weight(noshape_ui::bold()).child("Workspace protection restrictions"))
                             .child(div().child("Workspace protection applies restrictions to how a workspace can be edited. This option currently restricts the following actions in a workspace:"))
                             .child(bullets(&["Restrict geometry changes to merges only", "Restrict drawings changes to merges only", "Restrict metadata changes to merges only", "Restrict adding new tabs to merges only"]))
@@ -161,7 +163,7 @@ pub fn render_banner(doc: &Entity<DocModel>, part_studio: bool, cx: &App) -> Opt
         return None;
     }
     let pal = p();
-    let help = div().size(px(18.)).flex_none().rounded(noshape_ui::round()).flex().items_center().justify_center().text_size(noshape_ui::text_step(12.)).font_weight(noshape_ui::bold()).child(crate::ui::glyph("help-dot", 20.0, crate::theme::help_dot(0x999999)));
+    let help = div().size(noshape_ui::text_line(18.)).flex_none().rounded(noshape_ui::round()).flex().items_center().justify_center().text_size(noshape_ui::text_step(12.)).font_weight(noshape_ui::bold()).child(crate::ui::glyph("help-dot", 20.0, noshape_ui::role::icon_help()));
     let bar = h_flex().id("protected-banner").h(noshape_ui::item_height(32.)).px(noshape_ui::spaced(20.)).gap(noshape_ui::spaced(10.)).bg(noshape_ui::role::surface_panel()).border_1().border_t_0().border_color(noshape_ui::role::border_field()).rounded_b(noshape_ui::corner(6.)).text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::semibold()).text_color(noshape_ui::role::text_primary()).map(noshape_ui::toolbar_notice);
     Some(if part_studio {
         let d = doc.clone();

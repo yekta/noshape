@@ -36,6 +36,23 @@ fn item_height(argument: &str) -> bool {
     number.is_some_and(|n| (18. ..=56.).contains(&n))
 }
 
+/// The kit's own steps (`gap_2`, `px_1p5`, `text_xs`): a typed-in number under another name.
+fn step_of_the_kit(word: &str) -> bool {
+    let Some((name, step)) = word.rsplit_once('_') else { return false };
+    let room = ["p", "px", "py", "pt", "pb", "pl", "pr", "m", "mx", "my", "mt", "mb", "ml", "mr", "gap", "gap_x", "gap_y", "h", "w", "size", "top", "left", "right", "bottom"];
+    let number = step.replace('p', ".").parse::<f32>().is_ok_and(|n| n > 0.);
+    name == "text" && matches!(step, "xs" | "sm" | "base" | "lg" | "xl") || number && room.contains(&name)
+}
+
+/// `if … { n } else { m }` with two numbers, `argument` starting at the `if`: a size chosen between two typed-in ones.
+/// (One that asks for the new look keeps Classic's own number in its other half.)
+fn one_of_two(argument: &str) -> bool {
+    let Some((condition, rest)) = argument.strip_prefix("if ").and_then(|a| a.split_once(" { ")) else { return false };
+    let Some((first, second)) = rest.split_once(" } else { ") else { return false };
+    let number = |n: &str| n.trim_start_matches('-').parse::<f32>().is_ok();
+    condition != "new" && !condition.contains("floating()") && number(first) && second.split(" }").next().is_some_and(number)
+}
+
 fn typed_in(line: &str, mut found: impl FnMut(&'static str)) {
     let code = line.find("//").filter(|at| !line[..*at].ends_with(':')).map_or(line, |at| &line[..at]);
     let bytes = code.as_bytes();
@@ -61,7 +78,8 @@ fn typed_in(line: &str, mut found: impl FnMut(&'static str)) {
             _ if hex => found("colour"),
             "hsla" | "hsl" if number => found("colour"),
             "white" | "black" if nothing && !method => found("colour"),
-            "px" | "rems" if number && !zero => found("size"),
+            "px" | "rems" if (number && !zero) || argument.is_some_and(one_of_two) => found("size"),
+            _ if method && nothing && step_of_the_kit(word) => found("size"),
             "h" | "min_h" | "size" if method && argument.is_some_and(item_height) => found("height"),
             "border_2" if method && nothing => found("ring"),
             "spread_radius" if spread(&code[at..]) => found("ring"),
@@ -93,13 +111,22 @@ fn dead_space(lines: &[&str], at: usize) -> bool {
     if lines[..at].iter().rev().take_while(|l| indent(l) >= depth).any(|l| indent(l) == depth && l.contains(".joined()")) {
         return false;
     }
-    let rest = lines[at + 1..].iter().take_while(|l| l.trim().is_empty() || indent(l) >= depth);
+    // A gap further along the line is that of the element which begins there: only what stands deeper is in it.
+    let start = line.trim_start();
+    let own = [".gap", ".when(", ".map("].iter().any(|call| start.starts_with(call));
+    let rest = lines[at + 1..].iter().take_while(|l| l.trim().is_empty() || indent(l) > depth || own && indent(l) == depth);
     let mut clicks = 0;
+    // What a click on the element itself does, and its right-click menu, aren't things in it.
+    let mut itself = false;
     for l in rest {
-        if indent(l) == depth && l.contains(".joined()") {
-            return false;
+        if indent(l) == depth {
+            if l.contains(".joined()") {
+                return false;
+            }
+            let call = l.trim_start();
+            itself = call.starts_with(".on_") || call.split('(').next().is_some_and(|name| name.ends_with("context_menu"));
         }
-        clicks += usize::from(l.contains(".on_click(") || l.contains(".on_mouse_down("));
+        clicks += usize::from(!itself && (l.contains(".on_click(") || l.contains(".on_mouse_down(")));
     }
     clicks > 1
 }
@@ -157,7 +184,8 @@ pub(super) fn sources(dir: &Path, files: &mut Vec<PathBuf>) {
 const THEME_TABLES: [&str; 1] = ["view_look.rs"];
 
 /// Data, not a look: colours the user picks from or a result is painted with, the same in every theme (file, constant).
-const PICKED_COLOURS: [(&str, &str); 12] = [
+const PICKED_COLOURS: [(&str, &str); 18] = [
+    ("scene/src/graphics_prefs.rs", "DEFAULTS"),
     ("graphics_prefs_dialog.rs", "PICKER"),
     ("drawing_note_color.rs", "STANDARD"),
     ("drawing_note_color.rs", "GRID"),
@@ -170,7 +198,49 @@ const PICKED_COLOURS: [(&str, &str); 12] = [
     ("thickness.rs", "BELOW"),
     ("thickness.rs", "ABOVE"),
     ("thickness.rs", "DIMMED"),
+    ("thickness.rs", "UNKNOWN"),
+    ("release_thumbs.rs", "COMPARE_A"),
+    ("release_thumbs.rs", "COMPARE_B"),
+    ("release_thumbs.rs", "COMPARE_SAME"),
+    ("start_thumbnail.rs", "GROUND"),
 ];
+
+/// Behaviour, not a look: where something stands from the pointer and how wide a strip a drag takes hold of, measured in
+/// live and the same in every theme (file, constant).
+const MEASURED: [(&str, &str); 29] = [
+    ("app-core/src/os_ui.rs", "ALIGN_RIGHT_WITHIN"),
+    ("app-core/src/ui.rs", "LIST_ROW_INSET"),
+    ("app-core/src/os_menu.rs", "FLIP_AT"),
+    ("app-core/src/os_menu.rs", "NEAR_POINTER"),
+    ("app-core/src/os_menu.rs", "SUBMENU_LEAST"),
+    ("app-core/src/os_menu.rs", "MENU_AT_POINTER"),
+    ("app-core/src/os_menu.rs", "MENU_AT_ROW"),
+    ("app-core/src/ui.rs", "LEFT_GRIP"),
+    ("app-core/src/ui.rs", "RIGHT_GRIP"),
+    ("app-core/src/ui.rs", "COLUMN_GRIP"),
+    ("app-core/src/ui.rs", "PANEL_TOP"),
+    ("app-core/src/ui.rs", "PANEL_FLOOR"),
+    ("app-core/src/ui.rs", "TIP_UNDER_BAR"),
+    ("app-core/src/ui.rs", "TOOL_TIP_GAP"),
+    ("app-core/src/ui.rs", "TIP_MARGIN"),
+    ("part_studio/mod.rs", "PILL_BESIDE"),
+    ("part_studio/mod.rs", "SECTION_FROM_DIALOG"),
+    ("part_studio/mod.rs", "PARTS_GRIP"),
+    ("part_studio/behaviors.rs", "PALETTE_TOP"),
+    ("part_studio/config_panel.rs", "BOX_GRIP"),
+    ("part_studio/sheet_metal_panel.rs", "BENDS_GRIP"),
+    ("src/feature_dialog.rs", "DIALOG_GRIP"),
+    ("part_studio/view_cube.rs", "MENU_BELOW"),
+    ("part_studio/create_selection.rs", "FIELD_BELOW"),
+    ("part_studio/create_selection.rs", "FIRST_FIELD"),
+    ("part_studio/create_selection.rs", "FLATTEN_TOP"),
+    ("part_studio/create_selection.rs", "KEPT_IN"),
+    ("release-ui/src/release_dialog.rs", "SPLIT_GRIP"),
+    ("release-ui/src/release_dialog.rs", "EDGE_GRIP"),
+];
+
+/// Draws nothing: the scripts the picture tests drive the app with.
+const NO_LOOK: [&str; 2] = ["ui_script.rs", "smoke.rs"];
 
 /// Data as well: the pictures of the surroundings a part can mirror, computed from their colours.
 const PICTURES: [&str; 1] = ["environment_maps.rs"];
@@ -186,8 +256,8 @@ fn without(source: &str, name: &str) -> Option<String> {
 
 fn looks(file: &Path) -> String {
     let mut source = std::fs::read_to_string(file).unwrap();
-    for (_, name) in PICKED_COLOURS.iter().filter(|(at, _)| file.ends_with(at)) {
-        source = without(&source, name).unwrap_or_else(|| panic!("{} has no constant {name} any more: take it out of PICKED_COLOURS", file.display()));
+    for (_, name) in PICKED_COLOURS.iter().chain(&MEASURED).filter(|(at, _)| file.ends_with(at)) {
+        source = without(&source, name).unwrap_or_else(|| panic!("{} has no constant {name} any more: take it out of the list", file.display()));
     }
     source
 }
@@ -204,7 +274,7 @@ fn today() -> BTreeMap<String, Counts> {
         let mut files = Vec::new();
         sources(&src, &mut files);
         files.retain(|file| !is_test_file(file.strip_prefix(&src).unwrap()));
-        files.retain(|file| !THEME_TABLES.iter().chain(&PICTURES).any(|table| file.ends_with(table)));
+        files.retain(|file| !THEME_TABLES.iter().chain(&PICTURES).chain(&NO_LOOK).any(|table| file.ends_with(table)));
         let counts: &mut Counts = all.entry(name).or_default();
         for file in files {
             count(&looks(&file), counts);
@@ -255,6 +325,9 @@ fn it_sees_what_is_typed_in() {
     assert_eq!(kinds(".bg(t.surface.panel).p(px(t.space.s2)).w(px(0.)).rounded(t.radius.control) // px(4.)"), [""; 0]);
     assert_eq!(kinds(".border_2().border_1().shadow(vec![ring(spread_radius: px(2.))])"), ["ring", "ring", "size"]);
     assert_eq!(kinds("spread_radius: px(0.)"), [""; 0]);
+    assert_eq!(kinds(".gap_2().px_1p5().text_xs().p_0().size_full().w_full().text_center().border_1()"), ["size", "size", "size"]);
+    assert_eq!(kinds(".pl(px(if child { 40. } else { 20. }))"), ["size"]);
+    assert_eq!(kinds(".pl(px(if new { 0. } else { 3. })).h(px(if a { step } else { 4. })).pt(spaced(if a { 1. } else { 2. }))"), [""; 0]);
     assert_eq!(kinds(".h(px(26.)).h(px(4.)).size(px(200.)).h(px(step.height)).w(px(26.))"), ["height", "size", "size", "size", "size"]);
     let mut counts = Counts::new();
     count("a(px(1.));\n#[cfg(test)]\nmod tests {\n    fn f() {\n        px(2.);\n    }\n}\nb(px(3.));\n", &mut counts);
@@ -265,7 +338,8 @@ fn it_sees_what_is_typed_in() {
     assert_eq!(counts, Counts::from([("colour".into(), 2)]));
     assert_eq!(without(swatches, "GRI"), None);
     let group = "h_flex()\n    .gap(t.space.xs)\n    .gap_1()\n    .child(a.on_click(f))\n    .child(b.on_click(f))\n";
-    for (source, dead) in [(group.to_string(), 1), (group.replace(".gap_1()", ".gap_1().joined()"), 0), (group.replace(".gap(t.space.xs)", ".joined()"), 0), (group.replace("b.on_click(f)", "b"), 0)] {
+    for (source, dead) in [(group.to_string(), 1), (group.replace(".gap_1()", ".gap_1().joined()"), 0), (group.replace(".gap(t.space.xs)", ".joined()"), 0), (group.replace("b.on_click(f)", "b"), 0),
+        (group.replace(".child(b.on_click(f))", ".on_click(f)"), 0), (group.replace(".gap_1()", ".child(h_flex().gap_1())"), 0)] {
         let mut counts = Counts::new();
         count(&source, &mut counts);
         assert_eq!(counts.get("dead-space").copied().unwrap_or(0), dead, "{source}");

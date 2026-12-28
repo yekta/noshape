@@ -331,6 +331,7 @@ impl AddItemsDialog {
                         .flex()
                         .items_center()
                         .justify_center()
+                        .map(noshape_ui::quiet_icon)
                         .cursor_pointer()
                         .tooltip(crate::ui::tooltip("Go to document filters"))
                         .child(crate::ui::glyph("chevron-left", 16., pal.text))
@@ -379,6 +380,7 @@ impl AddItemsDialog {
                 .bg(noshape_ui::role::accent_soft())
                 .text_size(noshape_ui::text_step(14.))
                 .text_color(noshape_ui::role::text_action())
+                .map(noshape_ui::note_box)
                 .child(div().px(noshape_ui::spaced(1.)).child(format!("{n} change{} since the last version.", if n == 1 { "" } else { "s" })))
                 .child(
                     div()
@@ -424,14 +426,14 @@ impl AddItemsDialog {
         let blue = noshape_ui::role::accent_fill();
         let node = |hollow: bool, last: bool| {
             div()
-                .w(px(70.))
+                .w(px(noshape_ui::t().release.version_cell))
                 .h_full()
                 .relative()
                 .flex()
                 .items_center()
                 .justify_center()
-                .child(div().absolute().left(px(34.5)).w(px(1.5)).top(px(if hollow { 18. } else { 0. })).bottom(px(if last { 18. } else { 0. })).bg(blue))
-                .child(div().size(px(if hollow { 13. } else { 9. })).rounded(noshape_ui::round()).border_1().border_color(blue).bg(if hollow { noshape_ui::role::surface_panel() } else { blue }))
+                .child(div().absolute().left(px(noshape_ui::t().release.version_line_left)).w(px(noshape_ui::t().release.version_line)).when(hollow, |d| d.top(px(noshape_ui::t().release.version_line_end))).when(!hollow, |d| d.top_0()).when(last, |d| d.bottom(px(noshape_ui::t().release.version_line_end))).when(!last, |d| d.bottom_0()).bg(blue))
+                .child(div().size(noshape_ui::dot(if hollow { 13. } else { 9. })).rounded(noshape_ui::round()).border_1().border_color(blue).bg(if hollow { noshape_ui::role::surface_panel() } else { blue }))
         };
         let mut col = v_flex().child(
             h_flex()
@@ -444,7 +446,7 @@ impl AddItemsDialog {
                 .border_color(noshape_ui::rule(noshape_ui::role::surface_well()))
                 .child(div().size(noshape_ui::dot(9.)).rounded(noshape_ui::round()).border_1().border_color(pal.text))
                 .child("Workspace")
-                .child(div().ml(noshape_ui::room(4.)).size(px(7.)).rounded(noshape_ui::round()).bg(pal.text))
+                .child(div().ml(noshape_ui::room(4.)).size(noshape_ui::dot(7.)).rounded(noshape_ui::round()).bg(pal.text))
                 .child("Version"),
         );
         let this_doc = s.this_doc;
@@ -501,12 +503,12 @@ impl AddItemsDialog {
                 .h(noshape_ui::lg(39.))
                 .pt(noshape_ui::room(6.))
                 .px(noshape_ui::room(6.))
-                .child(div().w(px(32.)).h(noshape_ui::item_height(30.)).flex_none().flex().items_center().justify_center().child(crate::ui::glyph("filter", 20., if searching { blue } else { noshape_ui::role::text_secondary() })))
+                .child(div().w(noshape_ui::md(32.)).h(noshape_ui::item_height(30.)).flex_none().flex().items_center().justify_center().child(crate::ui::glyph("filter", 20., if searching { blue } else { noshape_ui::role::text_secondary() })))
                 .child(gpui_kit::base::input::input_frame(div().ml(noshape_ui::room(6.)).flex_1().h(noshape_ui::item_height(30.)).rounded_l(px(noshape_ui::t().radius.control)).border_1().border_color(noshape_ui::role::border_field()).map(noshape_ui::input_box).child(Input::new(&self.browse.url).appearance(false).cleanable(true).small())))
                 .child(
                     div()
                         .id("add-other-search")
-                        .w(px(34.))
+                        .w(noshape_ui::md(34.))
                         .h(noshape_ui::item_height(30.))
                         .flex()
                         .items_center()
@@ -515,7 +517,7 @@ impl AddItemsDialog {
                         .border_1()
                         .border_l_0()
                         .border_color(if has_text { noshape_ui::role::border_related() } else { noshape_ui::role::surface_band() })
-                        .map(noshape_ui::pane_button)
+                        .map(|d| noshape_ui::pane_push(d, true))
                         .cursor_pointer()
                         .child(crate::ui::glyph("search", 20., if has_text { blue } else { noshape_ui::role::border_field() }))
                         .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.search_documents(cx))),
@@ -598,7 +600,7 @@ impl AddItemsDialog {
                     .cursor_pointer()
                     .map(|d| noshape_ui::pane_line(d, false, true, [pal.panel_hover; 2]))
                     .tooltip(crate::ui::user_tooltip(d.name.clone()))
-                    .child(div().w(px(74.)).h(px(40.)).flex_none().flex().items_center().justify_center().child(thumb))
+                    .child(div().w(px(noshape_ui::t().release.found)).h(noshape_ui::lg(40.)).flex_none().flex().items_center().justify_center().child(thumb))
                     .child(div().flex_1().min_w_0().truncate().text_size(noshape_ui::text_step(14.67)).font_weight(noshape_ui::medium()).text_color(pal.text).child(crate::ui::user_text(d.name.clone())))
                     .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.pick_document(path.clone(), cx))),
             );

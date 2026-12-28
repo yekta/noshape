@@ -28,15 +28,16 @@ fn panel_header(title: &'static str) -> Div {
         .h(noshape_ui::text_line(37.))
         .flex_none()
         .px(noshape_ui::spaced(5.))
-        .gap(noshape_ui::spaced(10.))
+        .gap(noshape_ui::toggle_gap(10.))
         .border_t_1().border_b_1().border_color(noshape_ui::rule(noshape_ui::role::border_subtle()))
         .map(noshape_ui::side_header)
+        .joined()
         .child(div().flex_1().text_size(noshape_ui::text_step(14.)).line_height(noshape_ui::text_line(21.)).font_weight(noshape_ui::bold()).text_color(pal.text).child(title))
 }
 
 /// A 20 px header icon with a tooltip.
 fn header_icon(id: &'static str, icon: &'static str, tip: &'static str) -> Stateful<Div> {
-    div().id(id).map(|d| noshape_app_core::ui_script::mark(d, move || format!("button:{tip}"))).size(px(20.)).flex_none().cursor_pointer().child(crate::ui::glyph(icon, 20., p().text)).tooltip(crate::ui::tooltip(tip))
+    div().id(id).map(|d| noshape_app_core::ui_script::mark(d, move || format!("button:{tip}"))).size(noshape_ui::length::glyph_xl()).flex_none().cursor_pointer().map(noshape_ui::quiet_icon).child(crate::ui::glyph(icon, 20., p().text)).tooltip(crate::ui::tooltip(tip))
 }
 
 /// The panels' background (live `#f5f5f5`).
@@ -117,10 +118,10 @@ impl Render for NotesPanel {
         let link = |id: &'static str, label: &'static str| {
             div()
                 .id(id)
-                .when(noshape_ui::floating(), |d| d.h(noshape_ui::sm(21.)).flex().items_center())
+                .when(noshape_ui::floating(), |d| d.h(noshape_ui::sm(21.)).flex().items_center().mr(noshape_ui::spaced(8.)))
                 .map(|d| noshape_app_core::ui_script::mark(d, move || format!("button:Notes › {label}"))).text_size(noshape_ui::text_step(14.)).line_height(noshape_ui::text_line(21.)).text_color(noshape_ui::role::text_action()).cursor_pointer().hover(|d| d.underline()).child(label)
         };
-        let close = header_icon("notes-close", "close", "Close").on_click(cx.listener(|_, _, _, cx| cx.emit(ClosePanel)));
+        let close = header_icon("notes-close", "close", "Close").map(noshape_ui::header_end).on_click(cx.listener(|_, _, _, cx| cx.emit(ClosePanel)));
         let header = match &self.editor {
             None => panel_header("Document notes")
                 // Live doc-notes-refresh: "Notes fetched."
@@ -137,7 +138,7 @@ impl Render for NotesPanel {
                     this.editor = None;
                     cx.notify();
                 })))
-                .child(header_icon("notes-preview", "show-preview", "Show preview").when(self.preview, |d| d.bg(pal.panel_active).rounded(px(noshape_ui::t().radius.control))).on_click(cx.listener(|this, _, _, cx| {
+                .child(header_icon("notes-preview", "show-preview", "Show preview").when(self.preview && !noshape_ui::floating(), |d| d.bg(pal.panel_active).rounded(px(noshape_ui::t().radius.control))).map(|d| noshape_ui::page_toggle(d, self.preview)).on_click(cx.listener(|this, _, _, cx| {
                     this.preview = !this.preview;
                     cx.notify();
                 })))
@@ -146,7 +147,7 @@ impl Render for NotesPanel {
         let body: AnyElement = match &self.editor {
             Some(st) if self.preview => markdown(&st.read(cx).value()).into_any_element(),
             // The placeholder wraps (live), so it's drawn over the empty editor.
-            Some(st) => div()
+            Some(st) => noshape_ui::tab_leaves(div())
                 .relative()
                 .flex_1()
                 // The text area keeps 10 px of its own.
@@ -171,7 +172,7 @@ impl Render for NotesPanel {
                 .pt(px(noshape_ui::empty_top(30.)))
                 .items_center()
                 .gap(px(noshape_ui::empty_gap(20.)))
-                .child(crate::ui::empty_art("notes-empty", svg().path(crate::assets::icon_path("notes-empty")).size(px(140.)).text_color(if gpui_kit::hex_theme_active() { crate::theme::p().illustration } else { gpui_kit::rgb(0xebebeb) })))
+                .child(crate::ui::empty_art("notes-empty", svg().path(crate::assets::icon_path("notes-empty")).size(noshape_ui::text_width(140.)).text_color(noshape_ui::role::empty_notes())))
                 .child(noshape_ui::empty_text(div().text_size(noshape_ui::text_step(14.67)).line_height(noshape_ui::text_line(22.)).text_color(pal.text_muted)).child("Instructions, description, or notes for this document"))
                 .into_any_element(),
             None => markdown(&self.notes).into_any_element(),
@@ -310,7 +311,7 @@ impl PerformancePanel {
                     .h(noshape_ui::lg(36.))
                     .when(!noshape_ui::floating(), |d| d.pt(noshape_ui::spaced(7.)).items_start())
                     .cursor_pointer()
-                    .child(div().size(noshape_ui::length::glyph_xl()).p(noshape_ui::spaced(4.)).when(noshape_ui::floating(), |d| d.ml(-px(noshape_ui::t().space.xs))).child(crate::ui::glyph(if open { "ui-chevron-down" } else { "ui-chevron-right" }, 12., pal.text)))
+                    .child(div().size(noshape_ui::length::glyph_xl()).p(noshape_ui::spaced(4.)).when(noshape_ui::floating(), |d| d.ml(-px(noshape_ui::t().space.xs))).child(crate::ui::fold_arrow(open, crate::ui::glyph(if open { "ui-chevron-down" } else { "ui-chevron-right" }, 12., pal.text))))
                     .child(crate::ui::glyph(icon, 20., pal.text))
                     .child(div().flex_1().pl(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(14.67)).line_height(noshape_ui::text_line(22.)).text_color(pal.text).child(title))
                     .children(state.map(|s| div().w(noshape_ui::text_width(60.)).flex().justify_center().child(crate::assets::icon(s, 20., cx))))
@@ -334,11 +335,11 @@ impl PerformancePanel {
             .id(SharedString::from(format!("perf-sub-{label}")))
             .when(key.is_none(), |d| d.h(noshape_ui::item_height(32.)).items_center())
             .min_h(noshape_ui::md(26.))
-            .pl(px(if key.is_some() { 10. } else { 15. }))
+            .pl(noshape_ui::spaced(if key.is_some() { 10. } else { 15. }))
             .when(!noshape_ui::floating(), |d| d.items_start())
             .when_some(key, |d, k| {
                 d.cursor_pointer()
-                    .child(div().size(noshape_ui::length::glyph_xl()).p(noshape_ui::spaced(4.)).child(crate::ui::glyph(if open { "ui-chevron-down" } else { "ui-chevron-right" }, 12., pal.text)))
+                    .child(div().size(noshape_ui::length::glyph_xl()).p(noshape_ui::spaced(4.)).child(crate::ui::fold_arrow(open, crate::ui::glyph(if open { "ui-chevron-down" } else { "ui-chevron-right" }, 12., pal.text))))
                     .on_click(cx.listener(move |this, _, _, cx| {
                         if !this.opened.remove(k) {
                             this.opened.insert(k);
@@ -373,7 +374,7 @@ impl PerformancePanel {
                 .border_color(if name_col { line } else { frame })
                 .cursor_pointer()
                 .child(div().flex_1().px(noshape_ui::room(6.)).child(label))
-                .child(div().size(noshape_ui::item_height(30.)).flex().items_center().justify_center().children(icon.map(|i| crate::ui::glyph(i, 20., pal.text))))
+                .child(div().size(noshape_ui::item_height(30.)).flex().items_center().justify_center().children(icon.map(|i| crate::ui::sort_mark(Some(desc), crate::ui::glyph(i, 20., pal.text)))))
                 .on_click(cx.listener(move |this, _, _, cx| {
                     let (n, d) = this.sort.get(key).copied().unwrap_or((false, true));
                     this.sort.insert(key, if n == name_col { (n, !d) } else { (name_col, true) });
@@ -395,8 +396,8 @@ impl PerformancePanel {
                     .text_color(pal.text)
                     .child(h_flex().h(noshape_ui::item_height(35.)).bg(noshape_ui::head_fill(noshape_ui::role::surface_quiet())).border_b_1().border_color(line).text_size(noshape_ui::text_step(12.)).font_weight(noshape_ui::bold()).map(noshape_ui::page_head).child(head_cell(name_id, head, 149., true, cx)).child(head_cell(count_id, "Count", 100., false, cx)))
                     .children(rows.into_iter().enumerate().map(|(i, (name, n))| {
-                        let cell = |w: f32, text: String| div().w(px(w)).h(noshape_ui::item_height(26.)).px(noshape_ui::room(6.)).py(noshape_ui::spaced(2.)).border_r_1().border_color(line).text_size(noshape_ui::text_step(12.)).line_height(noshape_ui::text_line(21.6)).when(noshape_ui::floating(), |d| d.flex().items_center()).child(text);
-                        h_flex().when(i % 2 == 0, |d| d.bg(gpui_kit::rgba(0x00000005))).map(|d| noshape_ui::table_row(d, i == 0)).child(cell(149., name)).child(cell(100., n.to_string()))
+                        let cell = |w: f32, text: String| div().w(px(w)).h(noshape_ui::item_height(26.)).when(noshape_ui::floating(), |d| d.h_full()).px(noshape_ui::room(6.)).py(noshape_ui::spaced(2.)).border_r_1().border_color(line).text_size(noshape_ui::text_step(12.)).line_height(noshape_ui::text_line(21.6)).when(noshape_ui::floating(), |d| d.flex().items_center()).child(text);
+                        h_flex().when(noshape_ui::floating(), |d| d.h(noshape_ui::sm(26.))).when(i % 2 == 0, |d| d.bg(noshape_ui::role::modal_stripe())).map(|d| noshape_ui::table_row(d, i == 0)).child(cell(149., name)).child(cell(100., n.to_string()))
                     })),
             )
             .into_any_element()
@@ -503,7 +504,7 @@ impl Render for PerformancePanel {
             .bg(panel_bg())
             .map(noshape_ui::side_body)
             .text_color(pal.text)
-            .child(panel_header("Performance").child(header_icon("perf-close", "close", "Close").on_click(cx.listener(|_, _, _, cx| cx.emit(ClosePanel)))))
+            .child(panel_header("Performance").child(header_icon("perf-close", "close", "Close").map(noshape_ui::header_end).on_click(cx.listener(|_, _, _, cx| cx.emit(ClosePanel)))))
             .child(v_flex().id("perf-body").flex_1().min_h_0().overflow_y_scroll().pl(noshape_ui::panel_side(0.)).pr(noshape_ui::panel_side(15.)).children(sections))
             .child(panel_footer("Performance", cx))
     }
@@ -563,8 +564,8 @@ impl Render for WhereUsedPanel {
                 (t.id, t.name.clone(), icon)
             })
             .collect();
-        let close = header_icon("whereused-close", "close", "Close").on_click(cx.listener(|_, _, _, cx| cx.emit(ClosePanel)));
-        let mut body = v_flex().px(noshape_ui::panel_side(10.)).py(noshape_ui::spaced(8.)).gap(noshape_ui::spaced(2.)).child(
+        let close = header_icon("whereused-close", "close", "Close").map(noshape_ui::header_end).on_click(cx.listener(|_, _, _, cx| cx.emit(ClosePanel)));
+        let mut body = v_flex().joined().px(noshape_ui::panel_side(10.)).py(noshape_ui::spaced(8.)).gap(noshape_ui::spaced(2.)).child(
             div().pb(noshape_ui::spaced(6.)).text_size(noshape_ui::text_step(13.)).text_color(pal.text_muted).child(if users.is_empty() {
                 format!("No other tab of this document uses {name}.")
             } else {

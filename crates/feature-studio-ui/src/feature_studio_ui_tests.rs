@@ -946,22 +946,29 @@ fn every_box_of_a_feature_studio_stands_on_the_scale(cx: &mut TestAppContext) {
     }
     let session = crate::session::Session::open(&path).unwrap();
     let tab = session.doc.tabs.iter().find(|t| matches!(t.content, noshape_model::TabContent::FeatureStudio(_))).unwrap().id;
+    let mut view = None;
     let window = cx.update(|cx| {
         let doc = cx.new(|_| DocModel::new(session));
         let bounds = Bounds { origin: Point::default(), size: size(px(1600.), px(900.)) };
         let options = WindowOptions { window_bounds: Some(WindowBounds::Windowed(bounds)), ..Default::default() };
         let open = |window: &mut Window, cx: &mut gpui_kit::App| {
             let v = cx.new(|cx| FeatureStudioView::new(doc, tab, window, cx));
+            view = Some(v.clone());
             cx.new(|_| Workspace(v))
         };
         gpui_kit::open_window(options, cx, open).unwrap().0
     });
     // The app gives the library's menus our look at its start.
     cx.update(|cx| gpui_kit::component::Theme::global_mut(cx).menu = Some(noshape_ui::popup_menu_look()));
+    let view = view.expect("the studio opened");
     draw(cx, window);
     let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset, noshape_ui::typed_sides());
     ruler.measure(cx, window, "the studio");
     ruler.measure_hovered(cx, window, "hovered", draw);
     ruler.measure_tools(cx, window, draw);
+    // As in live, Escape leaves Import open when the keyboard is elsewhere: its own tool may have opened it above.
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| if v.import_panel.is_none() { v.toggle_import(w, cx) })).unwrap();
+    draw(cx, window);
+    ruler.measure_sources(cx, window, "Import", draw);
     ruler.assert_on_scale();
 }
