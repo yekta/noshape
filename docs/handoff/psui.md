@@ -31,11 +31,14 @@ docs/DECISIONS.md (read first; it wins over anything here).
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
 ## NOW (12-28 21:13 UTC; older history: git log of this file)
+- **P1 for 0.4.122, on main by 02:30 UTC: psui-dimkeep 3289f1d3d0 (worktree psui-bom, parked):** SKETCH-EDITED-DIMENSION-DELETED, ticket ticked. Units: psui-dk (dk/run.log: crate tests, red run, clippy on ymini; ends "DK-DONE", "rc N HH:MM:SS"), psui-dkapp (dk/app.log: builds app-fix and app-trace on spark after the bar's base app, then ONE slot ticket, "queued", "APP-DONE"; the lead must let the ticket through: send its number). Proof: a851-a853, b851, b852 (the first take 5 times) match past s153; -editlate s164 redo is no target. Then rebase, check linkmenu landed, land.sh from psui-bom, release line to the lead.
+- **FRONT-TRACE-END-MISSED (P3, ours):** live lights Front at (75, 0) in both takes; ours mostly finds no plane. The trace plays f1, f2, g1, g2 (~/tmp/psui/dk/out/*/*.stderr, lines PICK-TRACE, steps 139-141) show the ids, class, prio and distance there: read them, then fix.
+- **Bar replays:** ticket 1798494516606169870.1070528, in ~/.slot-aside-first until the lead lets it through (told 21:50).
 - **Landed 21:10 / 21:15:** psui-updhelper (8cd4a191), psui-repnum (a9fc5977). **In the queue on vibe2:** psui-linkmenu e86cb271 (psui-bom, in check). If one turns a check red: take it out, fix it.
 - **psui-fskeep (worktree psui-next3, stays on that branch; 0.4.123; GOGGLES-MODEL-SPEED):** a Feature Studio commit runs only the changed custom features; mass and the
   inside-out check once a body; new: faces' volume shares kept between cuts (thrown away when a face's surface, edges, curves or ranges change), a quick inside-out answer that
   judges its own error, Tag's two red fields. **It lands only after bool's review and the V3 proof** (it changes `solid_inside_out`).
-  - bool's review of b9c452682e (21:20) asked for changes, made in eede31362b (parked): dead faces leave the mesh cache and the kept volume shares together (they held each other's); the quick answer
+  - bool's review of b9c452682e (21:20) asked for changes, made in b2358cf7d9 (parked): dead faces leave the mesh cache and the kept volume shares together (they held each other's); the quick answer
     refuses a face without edges, skips internal faces, needs its half-point sum above zero. Found on the way: the full check read a body with an edgeless ball backwards (OCCT skips a shell without edges).
     Mac: tag/run6.log 803 passed, the edgeless ball's test is fixed since (tag/run7.log, "TAG7-DONE"). Next: V3's result, then the new sha and the result to bool; land only after bool's OK.
   - Proof and times: unit psui-v3 (fsk/v3.sh, fsk/v3.log, "V3-DONE"), on vibe2 from 22:45 UTC when its slot is idle: before / after x3, profiled, results kept, then every
