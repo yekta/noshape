@@ -323,6 +323,8 @@ pub struct PatternSession {
     /// entity) and "Parts to find match in" (help: Replicate 6–7).
     pub scope: Option<noshape_model::assembly::ReplicateScope>,
     pub scope_refs: Vec<noshape_model::assembly::ScopeEntity>,
+    /// Individual faces or edges: every target matched since the dialog opened, in order (their copies' numbers).
+    pub matched: Vec<u32>,
     /// Matches found (part pattern / replicate) or why there are none.
     pub preview: Option<Result<usize, String>>,
     /// Mirror: live's Mirror strategy per instance (absent: Transform, Auto
@@ -1497,6 +1499,7 @@ impl AssemblyView {
             mate: None,
             scope: None,
             scope_refs: Vec::new(),
+            matched: Vec::new(),
             preview: None,
             mirror_rows: HashMap::new(),
             strategy_open: false,
@@ -1763,7 +1766,13 @@ impl AssemblyView {
             self.ui.preview_targets = found;
             self.ui.eval_requested = true;
         }
+        let single = self.pattern.as_ref().is_some_and(|s| s.scope.is_some_and(|m| matches!(m, noshape_model::assembly::ReplicateScope::IndividualFaces | noshape_model::assembly::ReplicateScope::IndividualEdges)));
         if let Some(s) = &mut self.pattern {
+            for (code, _, _) in targets.iter().flatten().filter(|_| single) {
+                if !s.matched.contains(code) {
+                    s.matched.push(*code);
+                }
+            }
             s.preview = Some(targets.map(|t| t.len()));
         }
     }
@@ -1810,6 +1819,7 @@ impl AssemblyView {
         let editing = s.editing.is_some();
         let pending = s.cfg_pending.clone();
         let children = s.mirror_children.clone();
+        let numbers = s.matched.clone();
         let input = self.cfg_input(cx).map(|i| i.id);
         self.pattern = None;
         // (Its picks are deselected with it: live asm-linear-pattern-commit.)
@@ -1825,6 +1835,9 @@ impl AssemblyView {
                 a.store_pattern_edit(&mut pat, &values);
             }
             let created = noshape_ops::assembly::commit_pattern(a, pat, targets);
+            if !numbers.is_empty() {
+                a.number_copies_as_matched(id, &created, &numbers);
+            }
             for p in pending.iter().filter(|_| input.is_some()) {
                 noshape_ops::asm_config::configure(a, input.as_deref().unwrap_or_default(), noshape_model::assembly::config::ConfigTarget::Pattern(id), p);
             }

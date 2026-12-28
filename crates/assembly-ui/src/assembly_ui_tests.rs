@@ -1798,6 +1798,76 @@ fn a_replicates_scope_chip_goes_by_its_x(cx: &mut TestAppContext) {
     assert_eq!((left, active, away), (vec![kept], Some(2), false));
 }
 
+/// Live rp517-chip-x s13, hm1228-rp517-only40 and -again20: a face picked for Match individual faces keeps its copy's
+/// number while the dialog is open, also when it is taken out, or taken out and picked again.
+#[gpui::test]
+fn a_replicates_copy_keeps_the_number_of_its_first_pick(cx: &mut TestAppContext) {
+    use noshape_model::assembly::{PatternKind, ReplicateScope, ScopeEntity};
+    /// Its picks (0, 1: the two matching faces), and the copies left at the end with their names.
+    type Run = (&'static str, &'static [&'static [usize]], &'static [(usize, &'static str)]);
+    let runs: [Run; 3] = [
+        ("only", &[&[1]], &[(1, "Part 2 <2>")]),
+        ("out", &[&[0], &[0, 1], &[1]], &[(1, "Part 2 <3>")]),
+        ("again", &[&[0], &[0, 1], &[1], &[1, 0]], &[(0, "Part 2 <2>"), (1, "Part 2 <3>")]),
+    ];
+    for (run, picks, want) in runs {
+        let path = two_parts_document(cx, &format!("replicate-numbers-{run}"), |ctx| {
+            let face = |ctx: &mut Ctx, instance: &str, z: f64| call(ctx, "assembly_entities", json!({ "tab": "Assembly 1", "instance": instance, "kind": "faces", "normal": [0, 0, z] }))["faces"][0]["id"].clone();
+            let (top, bottom) = (face(ctx, "Part 1 <1>", 1.0), face(ctx, "Part 2 <1>", -1.0));
+            call(ctx, "assembly_insert", json!({ "tab": "Assembly 1", "source": "Part Studio 1", "part": "Part 1" }));
+            call(ctx, "assembly_mate_connector", json!({ "tab": "Assembly 1", "on": { "instance": "Part 1 <1>", "entity": top } }));
+            call(ctx, "assembly_mate", json!({ "tab": "Assembly 1", "type": "fastened", "a": { "instance": "Part 2 <1>", "entity": bottom }, "b": { "connector": "Mate connector 1" } }));
+            call(ctx, "assembly_pattern", json!({ "tab": "Assembly 1", "kind": "replicate", "seeds": ["Part 2 <1>"], "scope_refs": [{ "instance": "Part 1 <2>" }] }));
+        });
+        let (window, view) = open_assembly_with_front(cx, &path);
+        cx.update_window(window, |_, w, cx| {
+            view.update(cx, |v, cx| {
+                let pat = v.assembly(cx).unwrap().patterns[0].clone();
+                let faces: Vec<ScopeEntity> = pat
+                    .generated
+                    .iter()
+                    .filter_map(|g| g.target.clone())
+                    .map(|t| {
+                        let on = match t.reference {
+                            noshape_model::reference::Reference::Implicit { on, .. } => *on,
+                            r => r,
+                        };
+                        ScopeEntity { instance: t.instance, path: t.path, entity: Some(on) }
+                    })
+                    .collect();
+                assert_eq!(faces.len(), 2, "the other Part 1's top and bottom");
+                v.edit("Clear", cx, |asm| {
+                    if let PatternKind::Replicate { scope_refs, .. } = &mut asm.patterns[0].kind {
+                        scope_refs.clear();
+                    }
+                    asm.sync_matched_pattern(pat.id, Vec::new());
+                });
+                let pat = v.assembly(cx).unwrap().patterns[0].clone();
+                v.open_pattern_edit(pat, w, cx);
+                v.pattern.as_mut().unwrap().scope = Some(ReplicateScope::IndividualFaces);
+                for picked in picks {
+                    v.pattern.as_mut().unwrap().scope_refs = picked.iter().map(|i| faces[*i].clone()).collect();
+                    v.update_pattern_preview(cx);
+                }
+                let named = |asm: &noshape_model::assembly::Assembly| {
+                    let copies = asm.patterns[0].generated.iter().map(|g| {
+                        let at = faces.iter().position(|f| matches!((&f.entity, g.target.as_ref().map(|t| &t.reference)), (Some(e), Some(noshape_model::reference::Reference::Implicit { on, .. })) if **on == *e));
+                        (at.expect("a picked face"), asm.instance(g.instance).unwrap().name.clone())
+                    });
+                    let mut copies: Vec<(usize, String)> = copies.collect();
+                    copies.sort();
+                    copies
+                };
+                let want: Vec<(usize, String)> = want.iter().map(|(i, n)| (*i, n.to_string())).collect();
+                assert_eq!(named(&v.effective(cx).unwrap().0), want, "{run}: the preview's copies");
+                v.accept_pattern(cx);
+                assert_eq!(named(v.assembly(cx).unwrap()), want, "{run}: the copies made");
+            })
+        })
+        .unwrap();
+    }
+}
+
 /// Live rp133-reedit-individual s26: a re-edited Replicate whose scope is cleared (another match mode) shows no copies.
 #[gpui::test]
 fn a_reedited_replicate_without_its_scope_previews_no_copies(cx: &mut TestAppContext) {
