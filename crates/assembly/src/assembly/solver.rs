@@ -3877,10 +3877,28 @@ mod tests {
         }
     }
 
+    /// How much longer the nightly's test build (opt-level 1, debug assertions) may take than a release build.
+    const TEST_BUILD: f64 = 4.0;
+
+    /// This thread's processor time so far (the clock's time where the system doesn't say).
+    fn thread_time() -> std::time::Duration {
+        #[cfg(unix)]
+        {
+            let mut ts = libc::timespec { tv_sec: 0, tv_nsec: 0 };
+            // SAFETY: `ts` is a valid, writable timespec.
+            if unsafe { libc::clock_gettime(libc::CLOCK_THREAD_CPUTIME_ID, &mut ts) } == 0 {
+                return std::time::Duration::new(ts.tv_sec as u64, ts.tv_nsec as u32);
+            }
+        }
+        static START: std::sync::OnceLock<std::time::Instant> = std::sync::OnceLock::new();
+        START.get_or_init(std::time::Instant::now).elapsed()
+    }
+
     /// A pointer move's drag of parts in a relation (the app's four substeps from the drag's start), however far the pointer is:
     /// within a frame for a gear pair, a screw and a train of 16 gears; linkages of 12 and 92 links, with a gear as without one, in a few.
+    /// Processor time of the one thread that solves, so other tests and a busy host don't count; the nightly's test build gets [`TEST_BUILD`] times the limits.
     #[test]
-    #[ignore = "T2: timing, release build"]
+    #[ignore = "T2: timing"]
     fn a_related_drag_with_the_pointer_far_off_stays_within_a_frame() {
         let view = DVec3::new(-0.433013, 0.75, -0.5).normalize();
         let way = view.cross(DVec3::new(-0.25, 0.433013, 0.866025)).normalize();
@@ -3915,25 +3933,29 @@ mod tests {
             cases.push((format!("linkage of {n}, no relation"), bodies.clone(), mates.clone(), Vec::new(), n / 2, DVec3::new(0.01, 0.0, 0.0), most));
             cases.push((format!("linkage of {n}, a gear"), bodies, mates, relations, n / 2, DVec3::new(0.01, 0.0, 0.0), most));
         }
+        let pool = rayon::ThreadPoolBuilder::new().num_threads(1).build().expect("a thread");
         let mut slow = Vec::new();
         for (name, start, mates, relations, dragged, local, most) in &cases {
+            let most = if cfg!(debug_assertions) { most * TEST_BUILD } else { *most };
             let grab = start[*dragged].pose.transform_point(*local);
             for far in [0.01, 0.1, 1.0, 10.0, 1000.0] {
                 let mut times: Vec<f64> = (0..8)
                     .map(|i| {
                         let to = DQuat::from_axis_angle(view, i as f64 * std::f64::consts::TAU / 8.0) * way * far;
                         let mut bodies = start.clone();
-                        let t = std::time::Instant::now();
-                        for k in 1..=4 {
-                            let target = grab + to * (k as f64 / 4.0);
-                            solve_with(&mut bodies, mates, relations, &[DragTarget { body: *dragged, local_point: *local, target, along: Some(view) }], false);
-                        }
-                        t.elapsed().as_secs_f64() * 1e3
+                        pool.install(|| {
+                            let t = thread_time();
+                            for k in 1..=4 {
+                                let target = grab + to * (k as f64 / 4.0);
+                                solve_with(&mut bodies, mates, relations, &[DragTarget { body: *dragged, local_point: *local, target, along: Some(view) }], false);
+                            }
+                            (thread_time() - t).as_secs_f64() * 1e3
+                        })
                     })
                     .collect();
                 times.sort_by(f64::total_cmp);
                 println!("move: {name}, pointer {far} m off: median {:.2} ms, worst {:.2} ms", times[4], times[7]);
-                if times[7] > *most {
+                if times[7] > most {
                     slow.push(format!("{name}, pointer {far} m off: {:.1} ms", times[7]));
                 }
             }
