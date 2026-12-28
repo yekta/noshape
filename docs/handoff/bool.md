@@ -14,7 +14,12 @@ A. THE SHELL STACK: on main as parked/bool-stack-r1 3c625439e4 (24 commits; its 
    The build was through at 10:45; the wrapper was paused by the lead's job for skasm (the lead's word), so I copied the program and wrote BUILD END 0 at 10:55.
    Tickets of bool-stgate and bool-stgate2 are in vibe2's run queue; the lead moves them forward. Leave the order alone.
    bool-stk7 on spark -> c2/stk/mac.out "STK END": since 06:54 in line; the lead's order puts other tickets first there, no slot job of mine has started today.
-   TIMES: bool-go4 -> c2/ss2/rule4.tsv, go4.out "GO4 END", 667 of 1,232 at 11:01. No body that was right breaks the 20 % rule (block-with-void_05_o2 read
+   Since 11:25 pin and times have tickets of their own (bool-stg-pin, bool-stg-times -> c2/ss2/gate/early-{pin,times}.out); the two older units wait for those.
+   WALK IS THROUGH (11:30, rc 0): nothing lost, 8 of 3,031 features differ (vibe2 trim/stwalk.diff), by four Shells: cli-draft-segv Shell 7 error -> Ok (right by
+   points before: 45.27 mm3 taken out); cli-fillet2-segv Shell 3, 71 -> 73 edges, the same volume. TO CHECK BY POINTS BEFORE LANDING: cli-draft-hang2 Shell 1 (8 mm,
+   error -> Ok, 29,228.892 mm3) and cli-delete-gpf Shell 5 (8 mm, the cone at (20, -20, 5) opened, Ok 159,347.07 -> 157,783.15 mm3: which one is right?). Both parts
+   before and after are in /root/tmp/bool/wk; the commands are in the state file's note of 11:45.
+   TIMES: bool-go4 -> c2/ss2/rule4.tsv, go4.out "GO4 END", 971 of 1,232 at 11:43. No body that was right breaks the 20 % rule (block-with-void_05_o2 read
    1.24, in turns 1.16). Slower with another body, the old one wrong (name them to the lead and in the ticket): cone-side 5-0-2, 5-1-2, 6-0-1, 6-1-1, 6-1-2
    (both mirror images), block-with-void_10 to _15 outward, blocks-with-voids_00_o1. cone-ring-p-0-0-2 in that table is from before 66397e57b9 (an error again).
    bool-mact: the same Rust tests on ymini2 (c2/stk/mg/go.sh, worktree bool-soon now at 3c625439e4) -> c2/stk/mg/all.out "MACT END".
@@ -38,7 +43,8 @@ D. GOGGLES OVERLAPS: parked/bool-sewn 2c315a5024 (bool-newton stands on it). Bot
    RUNNING: bool-outsp -> c2/outs/g2/sp.out "OUTSP END" and "PARTS" (in line on spark); bool-p308 -> c2/ovl/p308.out "P308 END", 29 of 310, FROZEN until GO4
    END (bool-thaw; else systemctl thaw bool-p308). "NO ANSWER" = over 900 s: again alone. An overlap found where the check said none: by points, to the lead.
    THEN outs/g2/go.sh 2c315a5024 by hand (refuses while bool-corn, bool-g55f or bool-isectv run). NOT RUN: any Rust test, any corpus.
-E. ORDER from the lead (10:04): the Shell stack's gate, then core-all2 (core's commit about 13:00, may be split; a running Shell gate is finished first), then
+E. ORDER from the lead (10:04): the Shell stack's gate, then core's fillet change b8c64f538f (parked/core-all3, not split;
+   core sends the handover by 13:00; a running Shell gate is finished first), then
    0055's. LEFTOVER PICKS: ps is through, 10 of 10 the same in both (vibe2 g1225/pk4-re.out); all and slow left: bool-rep2 -> c2/gate/rep/run2.out "ALL END".
    bool-g55f waits for ALL, ISECT and CORN END; then 0056's memory picks (bool-g56v; NOT RUN, don't count them as green). bool-rounds; bool-sealmac.
 F. Clean up when through: vibe2 agents/bool-stk, c2/stk/new, c2/ss2/{src6,src7,src8,src10}, vb/ws.{st7,st8,st8b,st10}, /root/tmp/bool/{ch,dbg-*,h9-*,h10-*},
