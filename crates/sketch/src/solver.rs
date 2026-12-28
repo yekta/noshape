@@ -3704,6 +3704,8 @@ impl Sketch {
             self.constraints().any(|c| match c.kind {
                 ConstraintKind::Parallel { a, b } | ConstraintKind::Perpendicular { a, b } => a == id || b == id,
                 ConstraintKind::Horizontal { a, b: None } | ConstraintKind::Vertical { a, b: None } => a == id,
+                // The other piece of a split line (live2 hm1225-rare-edit s176).
+                ConstraintKind::Coincident { a, b } => (a == id && self.kind(b) == Some(EntityKind::Line)) || (b == id && self.kind(a) == Some(EntityKind::Line)),
                 _ => false,
             })
         };

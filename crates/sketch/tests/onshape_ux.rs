@@ -2325,6 +2325,25 @@ fn a_level_line_on_a_slanted_side_follows_the_pointer_down() {
     assert!((s - v(42.4693, 9.2728)).length() < 1e-3 && (e.y - 9.2728).abs() < 1e-3, "{s} {e}");
 }
 
+/// Live2 hm1225-rare-edit s176 (two takes): one piece of a split line dragged up and along: both pieces go up only.
+#[test]
+fn a_split_lines_piece_moves_both_pieces_across_only() {
+    let mut sk = Sketch::new();
+    let line = sk.add_line(v(40.2033, 50.2541), v(90.0444, 50.2541));
+    let made = sk.split(line, v(55.073, 50.2541)).unwrap();
+    let other = made.created.iter().copied().find(|e| sk.kind(*e) == Some(EntityKind::Line)).unwrap();
+    assert!(sk.solve().is_solved());
+    let grabbed = [line, other].into_iter().find(|l| sk.curve(*l).unwrap().start_point().x < 41.0).unwrap();
+    let handles = [(DragHandle::Entity { id: grabbed, grab: v(50.0, 50.2541) }, v(51.9275, 56.0368))];
+    assert!(sk.begin_drag(&handles));
+    assert!(sk.drag(&handles).drag_solved);
+    let mut ends: Vec<_> = [line, other].iter().flat_map(|l| { let (a, b) = sk.endpoints(*l).unwrap(); [sk.point(a).unwrap(), sk.point(b).unwrap()] }).collect();
+    ends.sort_by(|a, b| a.x.total_cmp(&b.x));
+    for (at, x) in ends.iter().zip([40.2033, 55.073, 55.073, 90.0444]) {
+        assert!((*at - v(x, 56.0368)).length() < 1e-3, "{ends:?}");
+    }
+}
+
 /// Live2 hm1224-ses-slotplate2 s205 (two takes): a side of a slot round a level line dragged up and along moves the slot
 /// up only.
 #[test]
