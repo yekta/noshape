@@ -1413,6 +1413,13 @@ fn geometric_feature_pattern(ev: &mut EvalCtx, feats: &[FeatureId], instances: &
         if ev.tool_only {
             continue;
         }
+        if let [inst] = instances
+            && !groups.is_empty()
+            && groups.iter().all(|(id, fs)| index_of_body(ev, id).is_some_and(|bi| cap_stays_in_its_plane(&ev.ctx.bodies[bi], fs, inst)))
+        {
+            found = true;
+            continue;
+        }
         let targets: Vec<usize> = groups.iter().filter_map(|(id, _)| index_of_body(ev, id)).collect();
         // Each seed re-run once (a mirror of mirrors re-runs the inner ones, each its own seeds).
         let seeds: Vec<(FeatureId, Shape)> = if groups.is_empty() { Vec::new() } else { group.iter().filter_map(|&g| seed_tool(ev, g).map(|t| (g, t))).collect() };
@@ -1651,6 +1658,17 @@ fn flush_caps_step(body: &Body, faces: &[usize], instances: &[Instance]) -> Opti
         step = Some(s);
     }
     step
+}
+
+/// Whether a feature left one planar face alone on a part (a cut of a whole side) and the copy moves it within its plane:
+/// Ok, with nothing to change (live ue470-split-front: along an edge beside the face, 25 and 10 mm).
+fn cap_stays_in_its_plane(body: &Body, faces: &[usize], inst: &Instance) -> bool {
+    let m = inst.t.matrix();
+    let v = m.w_axis.truncate();
+    let ([face], true) = (faces, glam::DMat3::from_mat4(m).abs_diff_eq(glam::DMat3::IDENTITY, 1e-9)) else { return false };
+    let Ok(f) = body.shape.sub_shape(ShapeType::Face, *face) else { return false };
+    let normal = || f.normal_at_point(f.centroid().ok()?).ok()?.try_normalize();
+    f.is_planar() && v.length() > 0.0 && normal().is_some_and(|n| n.dot(v).abs() <= 1e-9 * v.length())
 }
 
 /// Onshape's PATTERN_SWITCH_TO_PER_INSTANCE: a feature pattern whose face

@@ -4666,6 +4666,35 @@ fn feature_pattern_of_a_cut_of_the_whole_top() {
     assert!(past[1].0 == FeatureStatus::Ok && (past[1].1 - 63720.0).abs() < 1e-3, "{past:?}");
 }
 
+/// Live ue470-split-front (and four more alike): two upright edges rounded after a cut of a block's whole top, then that cut
+/// and its sketch patterned along the top's edge beside a round, 25 and 10 mm: Ok without Reapply features and with it.
+#[test]
+fn feature_pattern_of_a_cut_of_the_whole_top_along_it() {
+    let mut t = T::new();
+    t.block(0.0, 0.0, 0.06, 0.04, "15 mm");
+    let top = face_with_normal(&t.ok().context.bodies[0], DVec3::Z);
+    let mut sk = noshape_sketch::Sketch::new();
+    sk.add_point(DVec2::new(0.03, 0.02));
+    let sketch = t.sketch(top.clone(), sk);
+    let cut = t.add("extrude", &[("entities", q(vec![top])), ("depth", e("5 mm")), ("operationType", en("REMOVE")), ("oppositeDirection", b(true)), ("defaultScope", b(true))]);
+    let r = t.ok();
+    let upright = [0.0, 0.06].map(|x| edge_near(&r.context.bodies[0], DVec3::new(x, 0.04, 0.005))).to_vec();
+    t.add("fillet", &[("entities", q(upright)), ("radius", e("5 mm"))]);
+    let r = t.ok();
+    let (faces, volume) = (r.context.bodies[0].shape.faces().len(), total_volume(&r.context));
+    let beside = edge_near(&r.context.bodies[0], DVec3::new(0.06, 0.0175, 0.01));
+    let p = t.add("linearPattern", &[("patternType", en("FEATURE")), ("instanceFunction", q(vec![Reference::Feature(sketch), Reference::Feature(cut)])), ("directionOne", q(vec![beside])), ("instanceCount", e("2"))]);
+    for (distance, flip, reapply) in [("25 mm", false, false), ("10 mm", false, false), ("10 mm", true, false), ("10 mm", false, true)] {
+        t.set(p, "distance", e(distance));
+        t.set(p, "oppositeDirection", b(flip));
+        t.set(p, "fullFeaturePattern", b(reapply));
+        let r = t.regen();
+        let state = r.display.features.last().unwrap();
+        assert!(!matches!(state.status, FeatureStatus::Error), "{distance} flip {flip} reapply {reapply}: {:?}", state.message);
+        assert!((total_volume(&r.context) - volume).abs() < 1e-15 && r.context.bodies[0].shape.faces().len() == faces);
+    }
+}
+
 /// replaceFace.fs: several "Faces to replace with" make one template (the
 /// two sloped faces under a roof), so the replaced top follows both.
 #[test]
