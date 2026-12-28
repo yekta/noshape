@@ -4,6 +4,12 @@
  "area": "assembly",
  "source": "live batch 42 (lead 11-30: mate relations Gear, Rack and pinion, Screw; Replicate and pattern of instances)",
  "start": "two-blocks",
+ "live_defects": [
+  {
+   "from_step": 55,
+   "why": "Onshape's first press on a part after a relation's tick takes nothing when no field was typed in: the part stays, Undo stays on (asm42-gear-reverse-edit step 55, asm43-gear-ratio1 step 56; gear-ratio1's next drag from the same point moves it); as after a mate's tick, ours moves it (lead 2026-12-27)"
+  }
+ ],
  "steps": [
   {
    "do": "click",
