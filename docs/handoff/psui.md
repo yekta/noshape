@@ -31,7 +31,7 @@ docs/DECISIONS.md (read first; it wins over anything here).
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
 ## NOW (12-28 21:13 UTC; older history: git log of this file)
-- **In the land queue on vibe2:** psui-updhelper a2a6101a, psui-repnum bb4e638e (both in check), psui-linkmenu e86cb271 (psui-bom). If one turns a check red: take it out, fix it.
+- **Landed 21:10 / 21:15:** psui-updhelper (8cd4a191), psui-repnum (a9fc5977). **In the queue on vibe2:** psui-linkmenu e86cb271 (psui-bom, in check). If one turns a check red: take it out, fix it.
 - **psui-fskeep (worktree psui-next3, stays on that branch; 0.4.123; GOGGLES-MODEL-SPEED):** a Feature Studio commit runs only the changed custom features; mass and the
   inside-out check once a body; new: faces' volume shares kept between cuts (thrown away when a face's surface, edges, curves or ranges change), a quick inside-out answer that
   judges its own error, Tag's two red fields. **It lands only after bool's review and the V3 proof** (it changes `solid_inside_out`).
