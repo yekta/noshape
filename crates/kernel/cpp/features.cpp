@@ -10185,13 +10185,6 @@ static bool as_clean(const TopoDS_Shape& a, const TopoDS_Shape& b)
   return others <= faces && others_exact >= exact;
 }
 
-static double precise_volume(const TopoDS_Shape& s)
-{
-  GProp_GProps g;
-  BRepGProp::VolumeProperties(s, g, 1e-7);
-  return g.Mass();
-}
-
 // The blend built on `input` scaled by `factor`, back at the input's scale.
 static std::pair<TopoDS_Shape, HHist> blend_at(double factor, const TopoDS_Shape& input, bool checked, double size, const char* what,
                                                const MakeBuild& make, bool failed_already, const std::function<bool(bool)>& hopeless)
@@ -10367,8 +10360,10 @@ OpOut scaled_blend(const TopoDS_Shape& input, bool checked, double size, const c
     return result(*loose);
   }
   // (The same volume: the loose one stays, a document's references hold.)
-  const double kept = precise_volume(loose->first);
-  if (std::abs(precise_volume(b->first) - kept) > 1e-4 * std::abs(precise_volume(input) - kept))
+  // (By the faces they changed: three whole parts' volumes took half of motor-mount-jack's 0.1 s.)
+  const OcShape was(input);
+  const double  kept = volume_change(was, OcShape(loose->first));
+  if (std::abs(volume_change(was, OcShape(b->first)) - kept) > 1e-4 * std::abs(kept))
     return result(*b);
   return result(*loose);
 }
