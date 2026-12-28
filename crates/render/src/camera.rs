@@ -78,6 +78,15 @@ impl Camera {
         2.0 * self.half_height() / height_px.max(1.0)
     }
 
+    /// The graphics area went from `from` to `to` pixels: an orthographic view keeps the length of its shorter side.
+    pub fn resized(&mut self, from: DVec2, to: DVec2) {
+        if self.projection == Projection::Perspective || from.min_element() < 1.0 || to.min_element() < 1.0 {
+            return;
+        }
+        let tall = |size: DVec2| (size.x / size.y).min(1.0);
+        self.distance *= tall(from) / tall(to);
+    }
+
     pub fn rotation_for(view: StandardView) -> DQuat {
         // Build from forward/up vectors (forward = direction the camera looks).
         let (fwd, up) = match view {
@@ -313,6 +322,21 @@ pub fn orthographic_rh(left: f64, right: f64, bottom: f64, top: f64, near: f64, 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Live hm1226-explode-reset s78, s83: 84.00 x 77.93 mm, 77.93 x 103.06 with Versions and history open, and back.
+    #[test]
+    fn a_resized_view_keeps_the_length_of_its_shorter_side() {
+        let mut c = Camera { distance: 0.077931 * 0.5 / 15f64.to_radians().tan(), ..Camera::default() };
+        let shown = |c: &Camera, size: DVec2| DVec2::new(size.x / size.y, 1.0) * 2000.0 * c.half_height();
+        let (wide, wider, tall) = (DVec2::new(955.0, 886.0), DVec2::new(1400.0, 886.0), DVec2::new(670.0, 886.0));
+        c.resized(wide, tall);
+        assert!((shown(&c, tall) - DVec2::new(77.931, 103.055)).abs().max_element() < 0.01, "{}", shown(&c, tall));
+        c.resized(tall, wider);
+        assert!((shown(&c, wider).y - 77.931).abs() < 1e-9, "wider than tall, the height stays");
+        let before = c;
+        c.resized(DVec2::ZERO, tall);
+        assert_eq!(c, before, "the first layout");
+    }
 
     #[test]
     fn fit_box_frames_the_projected_extent() {
