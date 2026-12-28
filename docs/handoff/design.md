@@ -2,6 +2,16 @@
 
 
 
+## 05:55 UTC 28 Dec: where things stand
+
+- Tip to land: `agent/design-p1` `ece1f3350c` (four pieces, all together). One test import fixed since 05:48. Syntax and guard green.
+- red17 (ymini2, tip before the two fixes): clippy whole branch, theme, ui, scene, app-core 0; Variable Studio red as expected (Select CSV file's foot line, fixed); assembly red with "Export opens" expected (fixed). Drawing and the rest still run, then clippy of pieces 3, 2, 1.
+- red18 (unit design-red18, red18.log) starts by itself at RED17-DONE from the new tip: clippy whole branch, ui, app-core, variable, Part Studio, assembly, drawing, Feature Studio, release. Lines "EXIT n tip2 <crate>", ends RED18-DONE.
+- spark's hold is gone since 05:53; gal2's picture ticket was second in the queue there. apps3 (ring3B) builds from the worktree, so from the new tip; then cr.sh compares Classic.
+- Before landing: red18 green, Classic comparison green, qa's verdict; then rebase, land the four pieces.
+- After it, in this order, each alone: `agent/design-switch` (`049c6ac803`, on the old tip), `agent/design-even` (`489ac3d106`, worktree design-even, on `ece1f3350c`): right panels' names at the left, Variable Studio's toolbar over the rail and its button on a card, FeatureScript's colours from the theme with a contrast check, Custom tables' heads, Drawing's fold tab. Not compiled; needs theme, ui, app, Part Studio, assembly, variable, drawing tests, Classic comparison and pictures.
+- Step 5 list `/root/lead-scratch/design/step5-list.md`: second pass written; design's points are in design-even, look's are marked.
+
 ## 05:48 UTC 28 Dec (newest)
 
 - Branch `agent/design-p1` tip `74201b2050`, four pieces, base `eb18df7234`; refit done, tree clean. All four land together after red17 and the Classic comparison.
