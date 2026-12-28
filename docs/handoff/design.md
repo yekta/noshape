@@ -3,7 +3,32 @@
 Orders and rules: /root/lead-scratch/design/prompt-common.txt, prompt-design.txt, step5-list.md; docs/DESIGN.md, docs/DECISIONS.md.
 Scripts, logs and notes: /root/design-scratch (newest notes-*.md). Older sections: `git log -p -- docs/handoff/design.md`.
 
-## Newest state, 28 Dec 14:26 (read this first)
+## Newest state, 28 Dec 14:50 (read this first)
+- **Lead, 14:3x**: the lead lands design-next's four commits with a fixed coverage test: don't requeue. After renaming any menu row helper run
+  `cargo test -p noshape-ops --test all coverage::` before landing. Worktree design-switch and the merge tree are removed (branch agent/design-switch and
+  tag design-merge-typed-old keep them); design-even, -next, -noclassic are sparse (no recordings).
+- **Size tests on spark are through (log: /root/design-scratch/evd-size.log), 7 tests red in 4 crates.** Fixed on design-even in the commit "the size
+  tests' first reds" (syntax and guard green, not compiled; new fns `ruled_row`, `form_width`): Mirror strategy, Named position, mate bar, Edit standard
+  content, Interference and Curve/surface analysis, lines of Model definitions and the Variable table.
+  **Still to fix, in the dialogs, not the tests:** (a) `every_box_of_the_drawings_filled_dialogs…`: "a sheet with views" isn't there after `real_sheet`
+  (drawing_ui_tests.rs:4405; see `geometry_in`); (b) drawing "tool at 538": a switch in root-layers at y 353 ends 1 px further than its card's fields;
+  (c) sketch: Insert DXF cut off at the bottom of 900 x 560 (sk-dxf-origin), Text's preview h 47 r 8, Insert image's source tabs h 50 r 6 in a track of 54;
+  (d) Thickness hovered: h 20 r 6 at 522,70 (w 76) and 825,70 (w 148), perhaps its legend, thickness.rs:594; Appearance: a field h 22 r 8 inside 24 at
+  900,152 (w 276; its search?); (e) menus: Input propagation's scrollbar (x -15 beside the card's fields), Select other cut off at 900 x 560
+  (680,411 to 900,595), Graphics preferences h 32 r 6 w 95 at 467,536 and 467,578; (f) Variable Studio: h 58 r 8, w 280 in Insert Variable Studio and
+  w 556 in the Configuration panel (a note or box of text: `note_box`?). Then one new size run. Don't sync to spark while evdet.sh's app build runs.
+- **spark's detached job evdet.sh** goes on: app build queued since 14:37 (evd-app.log, app `ringev`), then clippy (evd-clippy.log, ends EVD-DONE).
+- **Point 12, second half: script written**, `/root/lead-scratch/design/noclassic2.py <tree> <tree before noclassic.py> [--go] [--list f]` (tsvenv python,
+  1-3 min; the tree before is /root/design-scratch/nc2-before). A dry run: about 236 parameters, 58 lets, 27 functions, 48 imports out, 4 places left.
+  The real run on agent/design-noclassic is going (`ncgo.sh`; when through: nc2-final.md = the list, ncchk.log ends NCGO-END). It prints per round; no
+  output is not a hang: I once stopped a healthy run. Then: look at `git diff --stat`, commit on the branch, join nc.md and nc2-final.md into
+  `/root/lead-scratch/design/noclassic-left.md`, add by hand what still takes Classic's number (text_step, item_height, pane_text, pane_row).
+- **Scenes (order 3)**: nxq6.list holds hole callout, the stacked panel, Compare, print, PDF (nx31-03), 1280 x 720 (nx31-02-s), 125 and 100 % (-q, -o).
+  To add in one list: ver-compare-assembly, ver-compare-no-differences, doc-file-pdf-viewer, own6-default-tolerances, retakes of doc-shortcuts-sheet and
+  parts-multi-properties, the 12 light ones of nxq5. A folder's end -s/-q/-o is only read by `nxq8.sh`, not `nxq.sh`: check which one ticket 2508263 runs.
+  Publications: the grep for them in the app's code found nothing (it had 20 s; look once more before saying there is no such screen).
+
+## State at 14:26
 - **Lead's order (14:09)**: work without a build slot: (1) 10a's script, (2) point 12's script, both on a branch only, not landed, each with the list of what it leaves; (3) scenes for hole callout, the drawing's stacked panels, Compare's result, publications, print and PDF previews, 1280 x 720, in ONE spark job with the 12 light ones. Good pictures (200 %) to next-15, then tell the lead.
 - **(1) done**: `/root/lead-scratch/design/oldcolours.py <tree> [--go] [--without-classic] [--list f]`. 2,031 of 2,168 places swapped, 137 left (list with reasons: `oldcolours-left.md` beside it). Commit `2622ed3c2f` on `agent/design-noclassic` (worktree noshape-wt/design-noclassic, from design-even). Syntax and guard green; new theme test `the_old_palettes_roles_have_its_colours` compares every pair in all seven themes. Not compiled, not run. 33 blocks may hold one expression only (rustc may warn).
 - **(2) first half done**: `noclassic.py <tree> [--go] [--crate x] [--list f]`, run with `/root/design-scratch/tsvenv/bin/python` (tree-sitter). 1,439 steps, 172 files, about 1,830 lines fewer, no question about the look left; commit `7ae5043a91` on the same branch. Not compiled. Left list so far `/root/design-scratch/nc.md` (434 lines that still say Classic, mostly comments); copy it to lead-scratch/design as `noclassic-left.md` when finished.
