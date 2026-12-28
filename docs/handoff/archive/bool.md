@@ -8241,3 +8241,22 @@ A. THE SHELL STACK: on main as parked/bool-stack-r1 3c625439e4 (24 commits; its 
    app.py and app2.py done with the stack's program: 18,716.33, 4,342.30, 2.001 mm right; app2's 2 mm is stopped by the 30 s limit on this one loaded core (an
    error in v0.4.120 too; the driver builds it in 19 s). c2/ss2/slowrow.py writes the ticket's list of slower, formerly wrong Shells from rule4.tsv.
    Left: land. To the lead then: main's Ok on the jack at 2 mm (11,646.64) is wrong and changes; neck-to-a-folding-block 0, 2, 5 outward.
+## Taken out of the handoff 12-28 12:20 UTC (finished or replaced)
+A. THE SHELL STACK (gate code 66397e57b9 = parked/bool-stack-r1 3c625439e4). TO LAND: local branch bool-stackland (ee033c8868: rebased 11:58, plus the two
+   tickets SHELL-GIVE-UP-SOONER and SHELL-INWARD-OPENING-STAYS-SHUT). The lead 11:56: all green -> land at once with land.sh, without waiting for the lead;
+   crates/kernel, crates/brep and patches must be the gate's (`git diff --stat 3c625439e4 HEAD -- crates/kernel crates/brep patches` empty), else tell first.
+   GATE (c2/ss2/gate): walk done, 0 lost, its Shells checked by points (cli-draft-hang2 Shell 1 right; cli-delete-gpf Shell 5 159,347.07 -> 157,783.15 mm3
+   is an improvement, the lead agrees). pout, pin, times run next to each other on vibe2 after qa's SHELL run (~12:10), through by ~14:05: pout.log, pin.log
+   ("judge rc"), times.log; new Oks by points. A step that ends with 124: queue the rest at once and send the lead the new ticket number.
+   TIMES: go4 -> c2/ss2/rule4.tsv "GO4 END" (1,024 of 1,232 at 11:59). DECISIONS 178a790388: only these nine may be slower, each up to 1 s and 50 %, same body:
+   block-with-void_05_o2, dumbbell_03_i2, dumbbell_08_i2, neck-to-12-percent_03_i1, _11_i2, neck-to-8-percent_03_i1, _03_i2, _11_i1, _11_i2. Another made-up
+   one with the same cause, body and limits: its name and both times to the lead, the gate goes on. A real document or another body: DON'T LAND, tell at once.
+   `python3 c2/ss2/slowrow.py` writes the list of slower Shells whose old body was wrong: into the ticket before landing (without cone-ring-p-0-0-2).
+   RUST TESTS: none has run yet. ymini2 bool-mact -> c2/stk/mg/all.out "MACT END" (its ticket was set aside; asked the lead 12:00 to free it); spark bool-stk7 ->
+   c2/stk/mac.out "STK END". Clippy of the rebased stack: c2/ss2/clip.log "CLIP END rc".
+   AFTER LANDING: tell the lead (main's Ok on the jack at 2 mm, 11,646.64, is wrong and changes; SHELL-INWARD-WALL-STOPS-SHORT by name for qa; neck-to-a-folding-block
+   0, 2, 5; documents whose volume changes) and send qa the nine names. Then delete /root/tmp/bool/cli-stack and /root/tmp/bool/wk.
+A2. CORE'S FILLET CHANGE b8c64f538f (parked/core-all3, not split; core's handover by 13:00, relay) IS NEXT. Its gate: unit bool-all3, c2/all3/{gate,all3}.sh ->
+   gate.out "ALL3 END", <part>.log. Gate copy 8ca61144a7 (tag bool-all3-gate) = 66397e57b9 + core's; builds cli-all3 after CLIP END, queues once the Shell
+   gate's times runs. Parts: walk (all 231 documents and the private ones), edge, face, cham (820 chamfer picks), times0-2, against cli-stack. No corpora: its
+   boolean.cpp part is only Enclose and fused_once. Differences go into the relay file for core. bool-corn (core-corners) is stopped: core-all3 holds it whole.
