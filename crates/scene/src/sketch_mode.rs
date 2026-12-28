@@ -14665,8 +14665,8 @@ fn arc_end_held(sk: &Sketch, arc: EntityId) -> bool {
 
 /// Horizontal or Vertical on two points swings a lone second point round the first onto its level or plumb, their
 /// distance kept (live cn195-horizontal-points-rev: (-9.91, 10.05) round (20.10, 18.04) to (-10.96, 18.04)). A free
-/// line's end takes its line along, turned by the same angle (live hm1226-horord: far end (35.247, 20.239) to
-/// (39.092, 9.329)).
+/// line on either point turns with them, all one rigid piece (live hm1226-horord: far end (35.247, 20.239) to
+/// (39.092, 9.329) picked second, to (37.796, 14.561) picked first).
 fn level_points(sk: &mut Sketch, c: ConstraintTool, ids: &[EntityId]) {
     let &[first, second] = ids else { return };
     let horizontal = match c {
@@ -14680,7 +14680,7 @@ fn level_points(sk: &mut Sketch, c: ConstraintTool, ids: &[EntityId]) {
     if sk.kind(first) != Some(EntityKind::Point) {
         return;
     }
-    let far = if lone(second) { None } else {
+    let far = if lone(second) { free_line_from(sk, first, second) } else {
         let Some(far) = free_line_from(sk, second, first) else { return };
         Some(far)
     };
@@ -27922,12 +27922,12 @@ mod tests {
     }
 
     /// Live hm1226-horord: Horizontal on a free line's end and a point drawn after it, in either order: the one picked first stays, the
-    /// other turns about it at their distance, the line whole.
+    /// other and the line turn about it as one piece.
     #[test]
     fn horizontal_on_two_points_turns_the_second_about_the_first() {
         let v = DVec2::new;
         for (line_first, point, end, far) in [
-            (true, v(13.849, 12.254), v(25.058, 12.254), v(35.247, 20.239)),
+            (true, v(13.849, 12.254), v(25.058, 12.254), v(37.796, 14.561)),
             (false, v(15.145, 7.022), v(26.354, 7.022), v(39.092, 9.329)),
         ] {
             let mut sk = Sketch::new();
