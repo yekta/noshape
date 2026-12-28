@@ -348,6 +348,7 @@ struct Kept
   double                    own[4], box[4];
   bool                      closed[2] = {false, false};
   bool                      folds     = false;
+  bool                      curls     = false; // (its offset folds over itself)
   bool                      dead      = false; // (its offset nowhere a cavity's side)
   bool                      gone      = false; // (a blend as tight as the wall: its offset a line or a point, where its neighbours' meet)
   // (A closed way opened at a fold, `from` on: the face's own parameters below it stand a `period` on.)
@@ -5479,6 +5480,7 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
     Folds F;
     if (!K.dead && !folds_of(K, F, why))
       return broke_at({&K});
+    K.curls = F.any;
     K.folds = K.dead || F.any;
   }
   const bool plain = std::none_of(faces_kept.begin(), faces_kept.end(), [](const Kept& K) {
@@ -6343,7 +6345,16 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
     if (open.empty())
       return why = "no cavity at the opening", false;
     const size_t at_opening = open.size();
-    std::copy_if(rest.begin(), rest.end(), std::back_inserter(open), [&](const TopoDS_Shape& c) { return has_room(c, faces_kept, t); });
+    // (One no folding face bounds is no sliver, however shallow.)
+    auto by_a_fold = [&](const TopoDS_Shape& c) {
+      for (TopExp_Explorer x(c, TopAbs_FACE); x.More(); x.Next())
+        if (const auto k = sheet_of.find(split.FindIndex(x.Current())); k != sheet_of.end())
+          for (const Kept& K : faces_kept)
+            if (K.curls && K.face.IsSame(sheets[(size_t)k->second].source))
+              return true;
+      return false;
+    };
+    std::copy_if(rest.begin(), rest.end(), std::back_inserter(open), [&](const TopoDS_Shape& c) { return !by_a_fold(c) || has_room(c, faces_kept, t); });
     if (dbg)
       std::fprintf(stderr, "sheets: %zu cells open, %zu sealed off, %zu of them with room\n", at_opening, rest.size(), open.size() - at_opening);
     cavity = std::move(open);

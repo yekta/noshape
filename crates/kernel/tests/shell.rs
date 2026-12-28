@@ -2284,6 +2284,35 @@ fn a_bent_pipe_open_at_both_ends_has_a_wall_along_each_side() {
     assert!((vol(&r) - want).abs() < 1e-5 * want, "{} mm3, want {}", vol(&r) * 1e9, want * 1e9);
 }
 
+/// SHELL-JACK-THIN-SPOTS: a cup whose outer foot is rounded by just the wall, opened at its outside: the rounding's offset is
+/// a circle, where its neighbours' meet (live: 7,979.051 mm3, 9 faces).
+#[test]
+fn a_cup_whose_foot_is_as_round_as_its_wall_is_thick_shells_by_its_faces_offsets() {
+    let cup = cut(&cyl_z(0.0, 0.0, 0.0, 14.35, 40.0), &cyl_z(0.0, 0.0, 3.0, 12.1, 40.0)).unwrap().shape;
+    let foot = edges_where(&cup, |i| i.start.z.abs() < 1e-9 && i.end.z.abs() < 1e-9);
+    let cup = fillet(&cup, &foot, 2.0).unwrap().shape;
+    let outside: Vec<Shape> = cup.faces().into_iter().filter(|f| matches!(f.face_surface(), Ok(Surface::Cylinder { radius, .. }) if (radius - 14.35).abs() < 1e-9)).collect();
+    assert_eq!(outside.len(), 1);
+    let r = shell_solid(&cup, &outside, 2.0, ShellSide::Inside, ShellMethod::Auto).unwrap().shape;
+    assert_eq!(last_shell_path(), "sheets");
+    assert!(r.is_valid() && (vol(&r) - 7979.0505).abs() < 1e-3, "{}", vol(&r));
+    assert_eq!(r.faces().len(), 9);
+}
+
+/// A plate opened at a round notch: two pockets beside its hole, 1.5 mm deep and out of the opening's reach, are hollows
+/// too, though the rounded corner's offset folds. The volume by integration.
+#[test]
+fn a_plate_open_at_a_round_notch_keeps_its_shallow_pockets_hollow() {
+    let plate = cut(&bx([0.0; 3], [60.0, 40.0, 20.0]), &cyl_z(20.0, 20.0, -1.0, 7.5, 22.0)).unwrap().shape;
+    let plate = cut(&plate, &cyl_z(60.0, 40.0, -1.0, 16.0, 22.0)).unwrap().shape;
+    let corner = edges_where(&plate, |i| [i.start, i.end].iter().all(|p| (p.x - 60.0).abs() < 1e-9 && p.y.abs() < 1e-9));
+    let plate = fillet(&plate, &corner, 5.0).unwrap().shape;
+    let notch: Vec<Shape> = plate.faces().into_iter().filter(|f| matches!(f.face_surface(), Ok(Surface::Cylinder { radius, .. }) if (radius - 16.0).abs() < 1e-9)).collect();
+    assert_eq!((corner.len(), notch.len()), (1, 1));
+    let r = shell_solid(&plate, &notch, 8.0, ShellSide::Inside, ShellMethod::Auto).unwrap().shape;
+    assert!(r.is_valid() && (vol(&r) - 38649.7768).abs() < 1e-2, "{}", vol(&r));
+}
+
 /// A dumped body's faces (NOSHAPE_FACES_CASE = its `.brep`): index, surface, area (mm²), centroid (mm): to write a
 /// probe's `.txt`.
 #[test]
