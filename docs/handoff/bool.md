@@ -2,10 +2,10 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, rust_boolean.cpp, boolean.cpp's unify), the Shell builder (shell.cpp,
 shell_sheets.cpp, shell_smooth.cpp), Thicken, the speed of Booleans, Shell and Split. Rulings: docs/DECISIONS.md.
-History, and the long state up to 12-27 18:18: docs/handoff/archive/bool.md (grep it by ticket name). Updated 12-28 20:46 UTC.
+History, and the long state up to 12-27 18:18: docs/handoff/archive/bool.md (grep it by ticket name). Updated 12-28 21:40 UTC.
 Paths c2/… are in /root/bool-scratch; bool-keep on the Macs is ~/noshape-host/bool-keep; g1225 is vibe2 ~/tmp/bool/g1225.
 
-## RESUME HERE (12-28 20:46 UTC)
+## RESUME HERE (12-28 21:40 UTC)
 NEWEST FIRST; WHERE AN OLDER LINE BELOW SAYS OTHERWISE, THIS BLOCK HOLDS.
 A0. THE SHELL STACK, for 0.4.123 (on main by 17:00 UTC 12-29). FROZEN (lead, 19:52): ffd19f4525 = parked/bool-stackmend7 (d5b27e08de -> 969ca0634c ->
    ff14f2e80e -> a T1 test, C++ the same as ff14f2e80e). Gate copy on main eeb583e973e921f843e3361893eb263e859b61bd (tag bool-stack-gate3, c2/ss6/gate3.sha).
@@ -18,11 +18,11 @@ A0. THE SHELL STACK, for 0.4.123 (on main by 17:00 UTC 12-29). FROZEN (lead, 19:
    ROWS with s38: ALL CLEAN (12-28 20:36): inward five/okrall.s38 966 rows (846 same, 120 refused as before, 0 different), outward c2/ss6/outr.s38 364 (its 4 "DIFF",
    three-blocks_00/05/22/27_o2, are the corrected volumes 59,774.29 / 60,566.29; rule4.tsv holds the old ones), refused inward five/inr.s38 193, all refused.
    cone-side-m-7-0-2 and -p-7-0-2: name them in the ticket as "no answer after 120 s, before and after" (lead).
-   DONE: ymini at ffd19f4525: hose, rods and the whole kernel suite green (821 passed, "MAC7 END hose 0 rods 0 kernel 0"). The final program is built and relabelled
-   (R7 PROGRAM 20:41:56; five/cli-mend5, vibe2 trim/cli-stack). RUNNING: bool-r7 = the WHOLE short check with it: five/short7.out, five/short7b.out, ss6/relabel7.out
-   "R7 END"; read with `python3 five/cmp.py <out>`; THE LAST CONDITION OF THE STACK'S GATE. bool-okr39 (next stack's rows, five/okrall.s39) is FROZEN for it: thaw it
-   after R7 END (`systemctl thaw bool-okr39`). bool-x86c: x86 suite on vibe2, last in the build queue, ss6/x86c/all.out; may come after the gate's start (lead).
-   bool-spm3 = spark: ss6/sp3.out "SP END".
+   DONE: ymini at ffd19f4525 (821 passed, 0 failed). The final program is vibe2 trim/cli-stack = five/cli-mend (label eeb583e973). THE WHOLE SHORT CHECK
+   WITH IT IS CLEAN (R7 END 21:17, repeats 21:37; five/short7.out, short7b.out, rep7.out; `python3 five/cmp.py <out>`): no built pick lost. Its last pick,
+   cli-delete-crash (0.0035, 21.0164, -18) 1 mm out, wasn't measured (0 entities; main: Error after 48 s): bool-dc repeats it, five/dc.log.
+   STILL RUNNING: bool-x86c (x86 suite on vibe2, waits for the build slot since 18:57; ss6/x86c/all.out "X86 END"), bool-spm3 (spark, ss6/sp3.out "SP END").
+   bool-okr39 (next stack's rows, five/okrall.s39) stays FROZEN while this machine is overloaded (load 40; lead 21:38: heavy runs only on vibe2).
    EVERY PICK THAT GOES FROM ERROR TO BUILT (lead): own volume against its mesh's, mesh closed, right by points, named in the ticket (c2/ovl/mvol <deflection mm> <brep>;
    five/judge4.sh <n> with j<n>.list). JUDGED, all closed, mesh within 0.03 %: linear-rail 2 mm in at (-50, 3.6302, 4.0805) 4,489.767, RIGHT (main Error even with
    189 s; ours 9 s); motor-mount-jack 2 mm in at (0, 0, -3) 12,299.526, RIGHT by live 1752's flat rim (part less the opened ring 1 mm deep; main refuses in 0.3 s "the
@@ -35,9 +35,14 @@ A0. THE SHELL STACK, for 0.4.123 (on main by 17:00 UTC 12-29). FROZEN (lead, 19:
    FIVE LOST PICKS all Ok again with main's body, sprockets 2,492.9032 without a crash (157 s, main 152); links 2.0 / 1.9 s, screws 4.2 / 3.5, valve 16.0 / 10.0.
    Outward, main's Ok wrong: neg972 1 mm 4,956 -> 37,225.7 right; suppress-stall (0.5, ...) 2 mm 4,082 -> 60,512.6 (Error in the app in both); crash979 1 mm
    Ok 20,813 -> Error. SLOWER REFUSALS TO NAME TO THE LEAD: britatap (133.77, 0, 318.67) 1 mm 26 -> 59 s and screws (0, 0, 0) 1 mm 30 -> 40 s (measured under load with d5b27e08de, repeat), suppress-stall (7.45, ...) 1 mm 17-21 -> 38 s, f197 (20, 20, -19.6) 1 mm 23.9 -> 63 s.
-   FULL GATE as soon as the rows, ymini's suite and the whole short check are clean, WITHOUT ASKING (lead 20:00): `bash c2/ss2/gate/go5.sh
-   eeb583e973e921f843e3361893eb263e859b61bd` (walk, pin, pout, times, a ticket each; go4.sh with ymini's suite as its condition instead of x86's). vibe2's run slot is free, T2
-   ended at 19:27. Before those of mine not started: core's gate if its sha comes by 21:00, and skasm's patch 0057 (A0b). The stack lands with parked/bool-judged.
+   MORE JUDGED (12-28 21:36, by points): c2-housing-draft 1 mm in at (-11, 14.1547, 0.7094) 1,224.246 -> 1,151.046 and at (-12, 17.49, 0) 1,224.405 ->
+   1,151.223: OURS NEARER RIGHT (nothing missing in either; points with too much wall 463 -> 93 and 483 -> 97 of about 3,500; 58 -> 25 s, 1.2 -> 0.3 GB).
+   neg972 1 mm out stays the same Error in the program (15.8 -> 24.5 s), though the driver builds the last dumped part right. SLOWER REFUSALS, main -> ours,
+   measured under load: suppress-stall (7.4512, -34.0748, 19.9) 1 mm out 20 -> 45 s, screws (0, 0, 0) 1 mm in 30 -> 42..50, britatap (133.7689, 0, 318.6671)
+   1 mm in 49..54 -> 66..77, crash979 (43.0623, 12, -8.2487) 2 mm out 16 -> 23. The gate's times part on vibe2 has the last word. Named to the lead tonight.
+   FULL GATE: unit bool-stg5 (c2/ss2/gate/after57.sh -> go5.out, "STACK GATE END"): walk, pin, pout, times ONE AT A TIME, each only while 0057's gate has
+   nothing to run (its before side done and no GO yet, or all of it done). Core's gate, if its sha comes, goes before the parts not started. The stack lands
+   with parked/bool-judged 4a0c5c5d2b (not tested yet) and the ticket text c2/ss6/landtk.txt (fill @GATE@, @MORE@, @SLOW@).
 A0b. SKASM'S OCCT PATCH 0057, ITS GATE GOES FIRST (lead 20:22 and 20:37; for 0.4.122 only if the WHOLE small gate is green and on main by 02:30 UTC, else 0.4.123;
    never shorten it). Everything in c2/p57, on vibe2 ~/tmp/bool/p57. Parts: (1) the whole kernel suite with the patched library, x86; (2) every feature that builds a
    pipe, in the parity models, our documents and the private ones (vibe2 only), without and with the patch: status, volume, faces, validity, closed mesh; (3) a
@@ -47,9 +52,9 @@ A0b. SKASM'S OCCT PATCH 0057, ITS GATE GOES FIRST (lead 20:22 and 20:37; for 0.4
    cli-new (skasm's object from ~/agents/skasm-occt57, the only one that differs in libTKBO.a), cli-trace (logs each pipe), kbin-old, kbin-new. gate.sh (unit bool-p57g,
    gate.out, "P57 GATE END rc") runs part.sh reach (the list) and old, then WAITS for the file c2/p57/GO with skasm's sha, then kernel, new, check, kcheck and the
    comparison (pw.py diff). WRITE GO ONLY WHEN SKASM'S RUN WITH THE PATCH IS CLEAN; if it isn't, stop, the patch changes. Without the patch: 9 bad writes, all in Paves.
-   STATE 20:46. HAS RUN: patch read, library checked (only BOPDS_DS.cxx.o differs), malloc checker and pw.py tried on one document. BUILDING: the program (since 20:40),
-   the kernel tests after skasm's test (logs vibe2 p57/cli.log, kern.log). WAITS: reach and old for the programs AND for "SAVE END" in c2/p57/save2.out; kernel, new,
-   check, kcheck for GO. NOTHING OF THE GATE'S PARTS HAS RUN YET. LISTS (vibe2 ~/tmp/bool/p57): docs.lst (262 documents, remade by reach with the saved ones added),
+   STATE 21:40. ALL PROGRAMS BUILT 21:21 (cli-old, cli-new, cli-trace, kbin-old, kbin-new; new.o sha1 4db3302dc8: if skasm's final object differs, build the
+   after side again). RUNNING since 21:20: gate2.sh (unit bool-p57g, gate.out): reach, old, save3, reach, old, "OLD SIDE END", then it waits for GO; then
+   kernel, new, check, kcheck and the comparison. reach puts every pipe at its feature (0 outside a step in the first 12 documents). Limit a document 2100 s. LISTS (vibe2 ~/tmp/bool/p57): docs.lst (262 documents, remade by reach with the saved ones added),
    docs/ (23 of the 40 parity models without a document, saved so far; save2.sh, unit bool-p57sv2, does those ended by time or memory, 2 at once), miss2 (still
    missing), reach/<doc>.json (which features build a pipe, by step), with.lst (documents that have one), old/ new/ check/ (results); part outputs c2/p57/part.<part>.out.
    A document "FAILED" in a part has no result: repeat it (LIM=<s> raises its 900 s), and pw.py diff counts it as not measured. Look first whether reach puts the
@@ -58,6 +63,11 @@ A0b. SKASM'S OCCT PATCH 0057, ITS GATE GOES FIRST (lead 20:22 and 20:37; for 0.4
    vibe2: one heavy job at a time (memory), knurl alone. BUILD ORDER THERE (lead): stack's program, skasm's test, my two for 0057, look's two, my x86 suite.
    T2'S TWO FAILURES are no faults of main: bool_corpus_replay's list is out of date (corrected in parked/bool-judged 4a0c5c5d2b, NOT TESTED, lands with the stack;
    both volumes are in the ticket). The knurl: 9.0 GB, and as much in the program of 12-27 22:02 (8,963,628 KB, 287 s): not new. Ticket T2-KNURL-ALONE (qa) is on main.
+A0c. REVIEW FOR PSUI, parked/psui-fskeep (kept volume shares, quick inside-out answer; for 0.4.123): eede31362b READ, all my points fixed. My OK holds once the
+   whole kernel suite is green on it and tonight's comparison (goggles, parity models, volume of every feature) shows no difference. A new sha: read only the change.
+A0d. GOGGLES-BOOLEANS-SLOW (P1, mine, right after the stack, before new Shell cases): for the slowest calls, Rear chamfer's 3 splits of 14 s first, which bodies
+   go to OCCT and why ours doesn't take them. Then Goggles shells, Frame and foam, Shell creases, Grille pods, Top vents, Notch, Battery pack, Strap brackets,
+   Antennas, Lenses. The file is private: vibe2 ~/lead-private/goggles-1227 and this machine's /root/keep/lead only.
 A. CORE'S FILLET CHANGE: 4ee11193c5 and 7894548644 ARE DEAD (nothing of either was measured). The new one is 6be893c3ae (parked/core-all9; core 18:20): NOT compiled or
    tested yet, DON'T START until core gives the go with its pick lists (relay file core-to-bool-1228.md; no waiter runs on it now). Lead: core sends it by ~21:00 UTC
    12-28, its gate goes BEFORE everything else of mine; TELL THE LEAD WHEN ITS TICKETS ARE IN, they are put first then. As no results of 4ee11193c5 exist the gate
