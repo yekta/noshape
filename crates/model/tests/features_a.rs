@@ -2641,7 +2641,8 @@ fn a_rib_or_a_groove_all_round_patterns_with_its_rounds() {
 
 /// A round (or a chamfer) of one edge, the next side turned 1.5 to 7 degrees away: with tangent propagation or without it runs
 /// straight on past the corner and that side cuts it off, the next edge left sharp (live hm1227-asm-mc-spline-sides, two
-/// spline sides meeting at 2.94 degrees; OCCT rounded the next edge too up to 5.7 degrees).
+/// spline sides meeting at 2.94 degrees; OCCT rounded the next edge too up to 5.7 degrees). Turned out of the part (a negative
+/// angle) that side, carried back, cuts the round off (live corner-1227: 3 degrees, at the top 38.162 mm before the corner).
 #[test]
 fn a_round_stops_at_a_slight_corner_beside_an_edge_left_out() {
     let blend = |t: &mut T, kind: &str, at: DVec3, propagation: bool| {
@@ -2651,7 +2652,7 @@ fn a_round_stops_at_a_slight_corner_beside_an_edge_left_out() {
         assert!(body.shape.is_valid());
         body
     };
-    for (kind, angle, propagation) in [("fillet", 1.5f64, false), ("fillet", 3.0, false), ("fillet", 3.0, true), ("fillet", 5.0, false), ("fillet", 7.0, true), ("chamfer", 3.0, false), ("chamfer", 3.0, true)] {
+    for (kind, angle, propagation) in [("fillet", 1.5f64, false), ("fillet", 3.0, false), ("fillet", 3.0, true), ("fillet", 5.0, false), ("fillet", 7.0, true), ("chamfer", 3.0, false), ("chamfer", 3.0, true), ("fillet", -1.5, false), ("fillet", -3.0, false), ("fillet", -3.0, true), ("fillet", -5.0, false), ("fillet", -7.0, true), ("chamfer", -3.0, false)] {
         let mut t = T::new();
         let mut sk = noshape_sketch::Sketch::new();
         let (sin, cos) = angle.to_radians().sin_cos();
@@ -2663,6 +2664,12 @@ fn a_round_stops_at_a_slight_corner_beside_an_edge_left_out() {
         let id = t.sketch(Reference::Plane(DatumPlane::Top), sk);
         let region = t.regions(id).pop().unwrap();
         t.extrude(region, "20 mm", "NEW");
+        let side = |b: &Body| {
+            let q = DVec3::new(40.0 + 15.0 * cos, 15.0 * sin, 10.0) * 1e-3;
+            let i = b.shape.faces().iter().position(|f| f.contains_point(q, 1e-7).unwrap_or(false)).unwrap();
+            b.faces[i].clone()
+        };
+        let next = side(&t.ok().context.bodies[0]);
         let block = t.ok().context.bodies[0].shape.volume().unwrap();
         let body = blend(&mut t, kind, DVec3::new(20.0, 0.0, 20.0) * 1e-3, propagation);
         // At `y` in from the front the section takes `h` off the top, as far as the next side (or the block's end).
@@ -2670,12 +2677,17 @@ fn a_round_stops_at_a_slight_corner_beside_an_edge_left_out() {
             .map(|i| {
                 let y = (i as f64 + 0.5) * 1e-3;
                 let h = if kind == "fillet" { 2.0 - (4.0 - (2.0 - y).powi(2)).sqrt() } else { 2.0 - y };
-                h * 1e-3 * end.min(40.0 + y * cos / sin)
+                h * 1e-3 * end.min(40.0 + y * cos / sin).max(0.0)
             })
             .sum();
         let off = (block - body.shape.volume().unwrap()) * 1e9;
         assert!((off - taken).abs() < 1e-2, "{kind} at {angle} degrees: {off} mm3 taken, {taken} expected");
         assert_eq!(body.shape.faces().len(), 8, "{kind} at {angle} degrees");
+        assert_eq!(side(&body), next, "{kind} at {angle} degrees: the next side is no longer the same face");
+        if (angle, kind) == (-3.0, "fillet") {
+            let end = DVec3::new(40.0 - 2.0 / 3f64.to_radians().tan(), 2.0, 20.0) * 1e-3;
+            assert!(body.shape.vertices().iter().any(|v| v.vertex_point().is_ok_and(|p| p.distance(end) < 1e-7)));
+        }
     }
     // Two spline sides that meet at 2.94 degrees: the second one's far upright edge keeps its 20 mm.
     let mut t = T::new();
