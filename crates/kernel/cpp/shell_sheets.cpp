@@ -5810,24 +5810,25 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
       const occ::handle<Geom_Curve> c3 = BRep_Tool::Curve(e, s0, s1);
       Sheet                         wall{TopoDS_Face(), K.face, 0, true, {}, true};
       const double                  sa = s0, sb = s1;
-      if (!lines_sheet(
-            [&, sa, sb](double s, gp_Pnt& p, gp_Vec& w) {
-              const double                    x = std::clamp(s, sa, sb);
-              const gp_Pnt2d                  q = c(x);
-              gp_Vec                          d1, du, dv;
-              gp_Pnt                          y;
-              c3->D1(x, p, d1);
-              p.Translate(d1 * (s - x));
-              K.base->D1(q.X(), q.Y(), y, du, dv);
-              w = du.Crossed(dv);
-              if (w.Magnitude() < 1e-20)
-                return false;
-              w.Normalize();
-              if (K.face.Orientation() != TopAbs_REVERSED)
-                w.Reverse();
-              return true;
-            },
-            s0 - more, s1 + more, -back, high, wall.face, space_around_walls(faces_kept, removed, t) ? std::vector<double>{s0, s1} : std::vector<double>())) // (outward past its ends straight on)
+      const auto                    lines = [&, sa, sb](double s, gp_Pnt& p, gp_Vec& w) {
+        const double   x = std::clamp(s, sa, sb);
+        const gp_Pnt2d q = c(x);
+        gp_Vec         d1, du, dv;
+        gp_Pnt         y;
+        c3->D1(x, p, d1);
+        p.Translate(d1 * (s - x));
+        K.base->D1(q.X(), q.Y(), y, du, dv);
+        w = du.Crossed(dv);
+        if (w.Magnitude() < 1e-20)
+          return false;
+        w.Normalize();
+        if (K.face.Orientation() != TopAbs_REVERSED)
+          w.Reverse();
+        return true;
+      };
+      const auto fits = [&](const std::vector<double>& bends) { return lines_sheet(lines, s0 - more, s1 + more, -back, high, wall.face, bends); };
+      // (Past its ends straight on: outward, and where one fit over the bends there doesn't come close enough.)
+      if ((space_around_walls(faces_kept, removed, t) || !fits({})) && !fits({s0, s1}))
         return why = "a wall from a smooth edge failed", broke_at({&K});
       // (Its way out: off the removed face.)
       {
