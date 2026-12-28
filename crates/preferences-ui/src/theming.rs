@@ -319,16 +319,17 @@ impl Render for ThemingPrefsView {
             _ => None,
         };
         let is_own = matches!(look, Look::Own(_));
-        // Live dk-900: a blue "beta" pill and a (?) after "Dark mode".
+        // Live dk-900: a blue "beta" pill and a (?) after "Dark mode". (Only Classic's is unfinished.)
         let beta = h_flex()
+            .debug_selector(|| "pref-dark-beta".into())
             .gap(noshape_ui::room(6.))
             .child(div().px(noshape_ui::room(5.)).h(noshape_ui::text_line(16.)).flex().items_center().rounded(noshape_ui::round()).bg(noshape_ui::role::action_fill()).text_size(noshape_ui::text_step(10.)).font_weight(noshape_ui::bold()).text_color(noshape_ui::role::text_on_accent()).map(noshape_ui::page_badge).child("beta"))
             .child(help("pref-dark-help", "Dark mode is a limited feature and is currently not available in Drawings, PCB Studio and any external apps.", cx))
             .into_any_element();
 
         let looks = [
-            ("pref-look-classic", Look::Classic, "Classic", "The look Noshape has had so far."),
-            ("pref-look-new", Look::New, "New", "Noshape's new look, still being finished."),
+            ("pref-look-classic", Look::Classic, "Classic", "The look Noshape began with."),
+            ("pref-look-new", Look::New, "New", "Quieter colours and rounder shapes, with panels that float over the model."),
         ];
         let mut choices: Vec<Div> = looks
             .into_iter()
@@ -355,7 +356,7 @@ impl Render for ThemingPrefsView {
             ("pref-dark", "Theming", Shade::Dark, "Dark mode", "Low luminance color scheme mainly featuring light elements on dark backgrounds."),
             ("pref-system", "Look", Shade::System, "Same as system", "Light or dark, as your computer is set."),
         ];
-        let mut beta = Some(beta);
+        let mut beta = (look == Look::Classic).then_some(beta);
         let modes: Vec<Div> = shades
             .into_iter()
             .map(|(id, section, of, label, note)| {

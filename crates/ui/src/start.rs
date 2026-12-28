@@ -77,17 +77,25 @@ pub fn start_create(button: Stateful<Div>, focus: &FocusHandle, open: bool, focu
         })
 }
 
-/// The search field's box; its button stands at the right of it.
+/// The new look's strip of buttons between the page's card and its `open` panel or the window's edge.
+pub fn start_strip(buttons: Div, open: bool) -> Div {
+    let gap = px(t().shell.gap);
+    let strip = crate::strip(buttons).flex_none().when(open, |d| d.mr(gap));
+    div().flex().flex_none().items_start().h_full().pl(gap).child(strip)
+}
+
+/// The search field's box; Classic's button stands at the right of it.
 pub fn start_search(field: Div, focused: bool) -> Div {
     let f = &s().search;
     let (width, line) = if focused { (f.focus_line, f.focus) } else { (t().size.border, f.line) };
-    field.bg(paint(f.fill)).border(px(width)).border_color(paint(line)).rounded_l(px(f.radius))
+    let field = field.bg(paint(f.fill)).border(px(width)).border_color(paint(line));
+    if crate::floating() { field.rounded(px(f.radius)) } else { field.rounded_l(px(f.radius)) }
 }
 
 pub fn start_search_go(button: Stateful<Div>) -> Stateful<Div> {
     let f = &s().search;
-    let (hover, floating) = (paint(f.hover), crate::floating());
-    button.border(px(t().size.border)).border_l_0().border_color(paint(f.line)).rounded_r(px(f.radius)).when(floating, |d| d.bg(paint(f.fill))).hover(move |d| d.bg(hover))
+    let hover = paint(f.hover);
+    button.border(px(t().size.border)).border_l_0().border_color(paint(f.line)).rounded_r(px(f.radius)).hover(move |d| d.bg(hover))
 }
 
 /// A line of the page's tables.

@@ -1840,7 +1840,9 @@ impl Workspace {
                         // Nearest parent first (live doc-nested-crumb-menu: Folder 2, Folder 1).
                         for (id, name) in crumbs.into_iter().rev() {
                             let v = v.clone();
-                            m = m.item(crate::os_menu::OsMenuItem::new(name).user().icon(folder_glyph(20., p().text)).on_click(move |_, _, cx| {
+                            let item = crate::os_menu::OsMenuItem::new(name).user();
+                            let item = if noshape_ui::floating() { item.icon_name("folder") } else { item.icon(classic_folder(20., p().text)) };
+                            m = m.item(item.on_click(move |_, _, cx| {
                                 v.update(cx, |t, cx| {
                                     t.open_folder = Some(id);
                                     cx.notify();
@@ -3244,7 +3246,7 @@ impl Workspace {
             .min_w(noshape_ui::text_width(60.))
             .max_w(noshape_ui::text_width(200.))
             .px(noshape_ui::spaced(10.))
-            .child(folder_glyph(20., pal.text_muted))
+            .child(folder_icon(20., pal.text_muted, cx))
             .child(self.folder_label(id, &name))
             .drag_threshold(TAB_DRAG_PX)
             .on_drag(TabDrag { id, name: name.clone(), icon: None, width: px(0.) }, start_tab_drag(cx.entity().downgrade()))
@@ -3270,7 +3272,7 @@ impl Workspace {
         breadcrumb(SharedString::from(format!("crumb-{id}")), pal.panel, Some(prev), true)
             .map(|d| noshape_app_core::ui_script::mark(d, || mark))
             .pr(noshape_ui::spaced(12.))
-            .child(h_flex().max_w(noshape_ui::text_width(100.)).overflow_hidden().gap(px(noshape_ui::icon_gap(5.))).child(div().flex_none().child(folder_glyph(20., pal.text_muted))).child(self.folder_label(id, &name)))
+            .child(h_flex().max_w(noshape_ui::text_width(100.)).overflow_hidden().gap(px(noshape_ui::icon_gap(5.))).child(div().flex_none().child(folder_icon(20., pal.text_muted, cx))).child(self.folder_label(id, &name)))
             .drag_over::<TabDrag>(|st, _, _, _| noshape_ui::drop_into(st, |st| st.bg(noshape_ui::role::accent_soft())))
             .on_drop(cx.listener(move |this, drag: &TabDrag, _, cx| this.drop_into(drag.id, Some(id), cx)))
             .on_click(cx.listener(move |this, e: &ClickEvent, window, cx| {
@@ -3764,8 +3766,12 @@ fn breadcrumb(id: impl Into<ElementId>, bg: Rgba, prev: Option<Rgba>, last: bool
         .child(point_at(bg).right(noshape_ui::spaced(-8.)))
 }
 
-/// The folder icon: an outline, filled in dark (live tab bar).
-fn folder_glyph(size: f32, color: impl Into<Hsla>) -> gpui_kit::component::Icon {
+/// The tab bar's folder: Classic's is an outline, filled in dark (live tab bar); the new look has one icon for both.
+fn folder_icon(size: f32, color: impl Into<Hsla>, cx: &App) -> AnyElement {
+    if noshape_ui::floating() { os::page_icon(os::GLYPH_FOLDER, size, color, cx) } else { classic_folder(size, color).into_any_element() }
+}
+
+fn classic_folder(size: f32, color: impl Into<Hsla>) -> gpui_kit::component::Icon {
     os::glyph(if noshape_scene::palette::is_dark() { os::GLYPH_FOLDER_FILLED } else { os::GLYPH_FOLDER }, size, color)
 }
 

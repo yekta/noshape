@@ -245,6 +245,7 @@ pub const MENUS: &[(&str, Cover)] = &[
     ("documents:Unset my library", Op("documents_set_library")),
     ("documents:Update my library", Op("documents_set_library")),
     ("documents:Versions and history", Op("documents_details")),
+    ("documents:View in dark mode", Op("ui_preferences")),
     ("documents:View in dark mode beta", Op("ui_preferences")),
     ("app:About", Op("app_about")),
     ("app:FeatureScript documentation", Op("featurestudio_std")),

@@ -2194,22 +2194,25 @@ impl StartView {
             let on = self.panel == Some(panel);
             crate::ui::rail_button(id, icon, on, false, cx).map(|d| crate::ui_script::mark(d, move || format!("button:{tip}"))).map(|d| crate::ui::with_side_bar_tip(d, tip, noshape_ui::TipBar::Strip)).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.toggle_panel(panel, cx)))
         };
+        let mut buttons = vec![btn("doc-strip-details", "info", "Details", DocPanel::Details, cx)];
+        // Live documents/24 vs 26: the document panels show only while a document is
+        // selected (113: details, (share), properties, versions, notes).
+        if self.selected_entry().is_some() {
+            buttons.push(btn("doc-strip-properties", "properties", "Properties", DocPanel::Properties, cx));
+            buttons.push(btn("doc-strip-versions", "branch", "Versions and history", DocPanel::Versions, cx));
+            buttons.push(btn("doc-strip-notes", "doc-notes", "Document notes", DocPanel::Notes, cx));
+        }
+        if noshape_ui::floating() {
+            return noshape_ui::start_strip(v_flex().debug_selector(|| "doc-strip".into()).children(buttons), self.panel.is_some()).into_any_element();
+        }
         v_flex()
             .w(px(noshape_ui::t().start.rail))
             .h_full()
             .flex_none()
             .pt(px(noshape_ui::t().start.rail_top))
             .gap(noshape_ui::room(9.))
-            .when(noshape_ui::floating(), |d| d.joined().gap(px(noshape_ui::t().space.xs)))
             .map(|d| noshape_ui::line_beside(d, false, crate::theme::rgba(noshape_ui::t().start.side_line)))
-            .child(btn("doc-strip-details", "info", "Details", DocPanel::Details, cx))
-            // Live documents/24 vs 26: the document panels show only while a document is
-            // selected (113: details, (share), properties, versions, notes).
-            .when(self.selected_entry().is_some(), |s| {
-                s.child(btn("doc-strip-properties", "properties", "Properties", DocPanel::Properties, cx))
-                    .child(btn("doc-strip-versions", "branch", "Versions and history", DocPanel::Versions, cx))
-                    .child(btn("doc-strip-notes", "doc-notes", "Document notes", DocPanel::Notes, cx))
-            })
+            .children(buttons)
             .into_any_element()
     }
 
@@ -2895,13 +2898,19 @@ impl StartView {
                                 .when(self.page.is_some(), |d| d.invisible())
                                 .child({
                                     let probe = self.adv_anchor.clone();
+                                    // The new look's magnifier stands in the field, as in every other one.
+                                    let sign = noshape_ui::floating().then(|| {
+                                        let sign = crate::assets::icon("search", noshape_ui::t().size.icon_small, cx);
+                                        noshape_ui::tree_sign(div()).debug_selector(|| "search-sign".into()).ml(px(noshape_ui::t().search.left)).child(sign)
+                                    });
+                                    let input_left = if sign.is_some() { px(noshape_ui::t().search.gap) } else { noshape_ui::field_side(12.) };
                                     // Live documents/23: italic placeholder, the advanced search ▾ at the right.
                                     h_flex()
                                         .relative()
                                         .flex_1()
                                         .h_full()
                                         .map(|d| noshape_ui::start_search(d, search_focused))
-                                        .child(gpui_kit::base::input::input_frame(div().flex_1().h_full().flex().items_center().map(|d| crate::ui_script::mark(d, || "field:Search".into())).child(Input::new(&self.search).text_size(noshape_ui::text_step(14.)).appearance(false).small().h(noshape_ui::sm(26.)).cleanable(true).clear_blurs().pl(noshape_ui::field_side(12.)))))
+                                        .child(gpui_kit::base::input::input_frame(div().flex_1().h_full().flex().items_center().map(|d| crate::ui_script::mark(d, || "field:Search".into())).debug_selector(|| "search-field".into()).children(sign).child(Input::new(&self.search).text_size(noshape_ui::text_step(14.)).appearance(false).small().h(noshape_ui::sm(26.)).cleanable(true).clear_blurs().pl(input_left))))
                                         .child(
                                             div()
                                                 .id("adv-caret")
@@ -2920,7 +2929,7 @@ impl StartView {
                                         )
                                         .child(canvas(move |b, _, _| probe.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full())
                                 })
-                                .child(
+                                .children((!noshape_ui::floating()).then(|| {
                                     div()
                                         .id("search-go")
                                         .w(noshape_ui::md(30.))
@@ -2934,8 +2943,8 @@ impl StartView {
                                         .on_click({
                                             let search = self.search.clone();
                                             move |_, window, cx| search.update(cx, |s, cx| s.focus(window, cx))
-                                        }),
-                                ),
+                                        })
+                                })),
                         ),
                     )
                     // Live documents/23: the search box is centred between the 220 px left
@@ -4883,7 +4892,7 @@ fn user_menu(cx: &App) -> AnyElement {
             m.item(OsMenuItem::new("My account").on_click(|_, _, cx| crate::preferences_window::show(crate::preferences_window::Page::Profile, cx)))
                 .item(OsMenuItem::new(format!("{company} company settings")).on_click(|_, _, cx| crate::company_settings::show(crate::company_settings::Section::ReleaseManagement, cx)))
                 // Shown, not saved; turning dark says so (live docs-account-dark-mode).
-                .item_keep_open(OsMenuItem::new("View in dark mode beta").on_click(|_, window, cx| {
+                .item_keep_open(if noshape_ui::floating() { OsMenuItem::new("View in dark mode") } else { OsMenuItem::new("View in dark mode beta") }.on_click(|_, window, cx| {
                     let dark = !gpui_kit::hex_theme_active();
                     noshape_preferences_ui::theming::show_dark(dark, cx);
                     if dark {

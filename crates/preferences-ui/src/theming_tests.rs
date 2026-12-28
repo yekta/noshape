@@ -61,6 +61,13 @@ impl OpenApp {
         window.run_until_parked();
     }
 
+    fn shows(&self, control: &'static str, cx: &mut TestAppContext) -> bool {
+        let mut window = VisualTestContext::from_window(self.page, cx);
+        window.update(|window, _| window.refresh());
+        window.run_until_parked();
+        window.debug_bounds(control).is_some()
+    }
+
     /// What both other windows were last drawn in: always the same.
     fn drawn(&self, cx: &mut TestAppContext) -> Drawn {
         let [a, b] = self.others.map(|w| w.read_with(cx, |w, _| w.drawn.clone()).unwrap().expect("drawn"));
@@ -91,8 +98,11 @@ fn a_saved_look_shows_in_every_open_window_and_is_kept(cx: &mut TestAppContext) 
     let classic = app.drawn(cx);
     assert!(classic.0 == Look::Classic && !classic.1 && !view_look::new_look(), "Classic, light, until another is chosen");
 
+    assert!(app.shows("pref-dark-beta", cx), "Classic's dark mode is the limited one, as live's");
+
     app.click("radio:New", cx);
     assert_eq!(app.drawn(cx), classic, "nothing changes before Save theme");
+    assert!(!app.shows("pref-dark-beta", cx), "New has all of it");
     app.click("button:Save theme", cx);
     let new = app.drawn(cx);
     assert!(new.0 == Look::New && !new.1 && new.2 != classic.2, "{new:?}");

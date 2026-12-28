@@ -706,6 +706,34 @@ fn in_the_new_look_both_groups_tiles_are_as_far_under_their_headings(cx: &mut Te
     assert_eq!(gap("recent-caption", "recent-tile:0"), gap("folders-caption", "folder-tile:Parts"));
 }
 
+/// The search's magnifier stands in its field, and the buttons beside the list stand on a card of their own, as in every
+/// other window: a click on the magnifier types into the field.
+#[gpui::test]
+fn in_the_new_look_the_magnifier_is_in_the_field_and_details_on_a_card(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "in_the_new_look_the_magnifier_is_in_the_field_and_details_on_a_card", crate::theme::set_dark).is_some() {
+        return;
+    }
+    let (w, view) = page(cx, "search-sign");
+    let (sign, field) = (bounds(cx, w, "search-sign"), bounds(cx, w, "search-field"));
+    assert!(sign.left() > field.left() && sign.right() < field.center().x && sign.top() >= field.top() && sign.bottom() <= field.bottom(), "{sign:?} in {field:?}");
+    click(cx, w, sign.center(), Modifiers::none());
+    let search = view.read_with(cx, |v, _| v.search.clone());
+    assert!(cx.update_window(w, |_, window, cx| gpui_kit::Focusable::focus_handle(search.read(cx), cx).is_focused(window)).unwrap());
+
+    let t = noshape_ui::t();
+    let (card, info) = (bounds(cx, w, "doc-strip"), bounds(cx, w, "doc-strip-details"));
+    assert_eq!(card.right(), px(1100. - t.shell.side), "as far from the window's edge as the other cards");
+    assert_eq!((info.left() - card.left(), card.right() - info.right()), (px(t.space.xs), px(t.space.xs)));
+    assert_eq!(info.top() - card.top(), px(t.space.xs));
+    cx.update(|cx| view.update(cx, |v, cx| {
+        v.panel = Some(DocPanel::Details);
+        v.refresh_body(cx);
+    }));
+    draw(cx, w);
+    draw(cx, w);
+    assert_eq!(bounds(cx, w, "doc-strip").right(), px(1100. - t.start.panel.width - t.shell.gap), "beside the open panel");
+}
+
 /// Every item of the Documents page, as a list and as tiles, and of its menus has one of the five sizes, at rest and under the pointer (docs/DESIGN.md).
 #[gpui::test]
 fn every_box_of_the_documents_page_stands_on_the_scale(cx: &mut TestAppContext) {
