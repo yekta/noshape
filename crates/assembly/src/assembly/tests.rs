@@ -2883,6 +2883,12 @@ fn a_connector_on_a_spline_side_takes_its_first_edge() {
         let got = super::inference::choose(&s, on_screen(DVec3::from(at) * 1e-3), false).map(|i| pts[i].frame.origin * 1e3);
         assert!(got.is_some_and(|p| p.distance(DVec3::from(want)) < 0.2), "at {at:?}: {got:?}, not {want:?}");
     }
+    // Live asm-spline-fastened-block-to-spline-face-ok, -flip-on-spline-face-ok (12.3 px to a mm): one move onto the side
+    // and a click takes the spline's bottom end, 37 px off, Z along its tangent.
+    let in_take = |p: DVec3| DVec2::new(p.x * 0.866 + p.y * 0.5, p.x * 0.25 - p.y * 0.433 - p.z * 0.866) * 12312.0;
+    let s = super::inference::OnScreen { on: &side, points: pts.iter().map(|p| (&p.reference, Some(in_take(p.frame.origin)))).collect() };
+    let got = super::inference::choose(&s, in_take(DVec3::new(0.052, 0.015, 0.01)), true).map(|i| &pts[i].frame).expect("a point");
+    assert!((got.origin * 1e3).distance(DVec3::new(40.0, 30.0, 0.0)) < 0.01 && got.z().dot(DVec3::new(-0.768, 0.64, 0.0)).abs() > 0.99, "{:?} Z {:?}", got.origin * 1e3, got.z());
     // A connector saved with the face alone keeps going round with the side's loop: up this edge.
     let on = Reference::Implicit { on: Box::new(far), inference: Inference::Midpoint };
     let z = |align: &Reference| resolve_connector_aligned(&r.context, Some(&part), &on, Some(align), &UnitPrefs::default()).expect("the connector").z();
