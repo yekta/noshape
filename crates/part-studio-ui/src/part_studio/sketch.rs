@@ -7180,9 +7180,10 @@ impl PartStudioView {
             }
         }
         // (Two model picks alone, one of them taken in by a tool, measure together; so does a lone corner a tool took,
-        // or the Origin, where it is: live2 hm1218-glyphs s325 and s339, Z 0.000 under a sketch on the plate's top.)
-        let lone_corner = matches!(model.as_slice(), [Reference::Vertex(_) | Reference::Origin]);
-        if mixed && (model.is_empty() || (picks.is_empty() && !(any_moved && (model.len() > 1 || lone_corner)))) {
+        // an edge's middle or the Origin, where it is: live2 hm1218-glyphs s325 and s339, Z 0.000 under a sketch on the
+        // plate's top; hm1224-edgemid2 s487 and hm1226-edgetop s180, the middle of an edge below the sketch.)
+        let lone_point = matches!(model.as_slice(), [Reference::Vertex(_) | Reference::Origin | Reference::Implicit { .. }]);
+        if mixed && (model.is_empty() || (picks.is_empty() && !(any_moved && (model.len() > 1 || lone_point)))) {
             return None;
         }
         if model.is_empty() && picks.is_empty() {

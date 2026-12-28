@@ -3563,12 +3563,13 @@ fn a_model_edge_taken_into_a_sketch_measures_as_itself(cx: &mut TestAppContext) 
 
 /// Live2 hm1218-glyphs s325, s339: a part's corner or the Origin off the sketch plane, taken in alone by a tool (the
 /// Dimension tool's first click), reads as a point where it is, not its projection on the sketch ("Point" Z 0.000 for
-/// the plate's bottom corner and the Origin under a sketch on its top).
+/// the plate's bottom corner and the Origin under a sketch on its top); so does the middle of an edge below the sketch
+/// (hm1224-edgemid2 s487, Midpoint's pick; hm1226-edgetop s180).
 #[gpui::test]
-fn a_lone_model_corner_or_origin_a_tool_took_reads_where_it_is(cx: &mut TestAppContext) {
-    for origin in [false, true] {
-        let (window, view, _, _) = block_part(cx, if origin { "sketch-origin-3d-readout" } else { "sketch-corner-3d-readout" });
-        let (far, corner, at) = cx.update(|cx| {
+fn a_lone_model_point_a_tool_took_reads_where_it_is(cx: &mut TestAppContext) {
+    for what in ["corner", "origin", "middle"] {
+        let (window, view, _, _) = block_part(cx, &format!("sketch-{what}-3d-readout"));
+        let (far, point, at) = cx.update(|cx| {
             let v = view.read(cx);
             let b = v.display.bodies.iter().find(|b| b.kind == noshape_model::display::BodyKind::Solid).expect("the part");
             let m = &b.mesh;
@@ -3576,13 +3577,21 @@ fn a_lone_model_corner_or_origin_a_tool_took_reads_where_it_is(cx: &mut TestAppC
             let flat = |(first, count): &(u32, u32)| m.indices[*first as usize..(*first + *count) as usize].iter().all(|i| (m.positions[*i as usize][2] - top).abs() < 1e-7);
             let far = m.face_ranges.iter().position(flat).map(|i| b.face_refs[i].clone()).expect("the face away from Top");
             let off = |p: &&[f32; 3]| p[2].abs() < 1e-7 && (p[0].abs() > 1e-6 || p[1].abs() > 1e-6);
-            let (corner, p) = if origin {
-                (Reference::Origin, [0.0; 3])
-            } else {
-                let p = m.vertices.iter().find(off).expect("a corner on Top, off the Origin");
-                (b.vertex_refs[m.vertices.iter().position(|q| q == p).unwrap()].clone(), *p)
+            let on_top = |r: &&Reference| v.edge_midpoint(r).is_some_and(|q| q.z.abs() < 1e-7);
+            let (point, at) = match what {
+                "origin" => (Reference::Origin, DVec3::ZERO),
+                "middle" => {
+                    let edge = b.edge_refs.iter().find(on_top).expect("an edge on Top");
+                    let middle = Reference::Implicit { on: Box::new(edge.clone()), inference: noshape_model::reference::Inference::Midpoint };
+                    (middle, v.edge_midpoint(edge).unwrap())
+                }
+                _ => {
+                    let p = m.vertices.iter().find(off).expect("a corner on Top, off the Origin");
+                    let at = DVec3::new(f64::from(p[0]), f64::from(p[1]), f64::from(p[2]));
+                    (b.vertex_refs[m.vertices.iter().position(|q| q == p).unwrap()].clone(), at)
+                }
             };
-            (far, corner, DVec3::new(f64::from(p[0]), f64::from(p[1]), f64::from(p[2])))
+            (far, point, at)
         });
         cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
             v.selection = vec![far.clone()];
@@ -3594,7 +3603,7 @@ fn a_lone_model_corner_or_origin_a_tool_took_reads_where_it_is(cx: &mut TestAppC
         wait_until(cx, window, |cx| view.read(cx).sketch.is_some() && !view.read(cx).ui_busy());
         let (window, view) = sketch_in_tool(cx, window, view, Tool::Line);
         keys(cx, window, &["escape"]);
-        let taken = cx.update(|cx| view.update(cx, |v, cx| v.external_entity(&corner, false, true, cx))).expect("taken in");
+        let taken = cx.update(|cx| view.update(cx, |v, cx| v.external_entity(&point, false, true, cx))).expect("taken in");
         cx.update(|cx| view.update(cx, |v, cx| { v.sketch.as_mut().unwrap().selection = vec![taken]; cx.notify(); }));
         draw(cx, window);
         cx.run_until_parked();
@@ -3602,9 +3611,9 @@ fn a_lone_model_corner_or_origin_a_tool_took_reads_where_it_is(cx: &mut TestAppC
         let state = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)).unwrap();
         let r = state["measure"]["readout"].as_array().cloned().unwrap_or_default();
         let value = |i: usize| r.get(i).and_then(|x| x["value"].as_str()).and_then(|t| t.parse::<f64>().ok()).unwrap_or(f64::NAN);
-        assert_eq!(r.first().and_then(|x| x["name"].as_str()), Some("Point"), "{corner:?}: {r:?}");
+        assert_eq!(r.first().and_then(|x| x["name"].as_str()), Some("Point"), "{point:?}: {r:?}");
         let got = DVec3::new(value(1), value(2), value(3));
-        assert!(got.distance(at * 1e3) < 2e-3, "{corner:?}: {got} mm, want {} (the sketch on the face {far:?})", at * 1e3);
+        assert!(got.distance(at * 1e3) < 2e-3, "{point:?}: {got} mm, want {} (the sketch on the face {far:?})", at * 1e3);
     }
 }
 
