@@ -8555,6 +8555,25 @@ fn a_chamfer_a_moved_top_swallows_is_gone() {
     }
 }
 
+/// The top of a chamfered block moved through its bottom is an error, as without the chamfer: a slab as wide as the top left
+/// the 1 mm strip under the chamfer standing (570 mm³).
+#[test]
+fn a_chamfered_top_moved_through_the_part_is_an_error() {
+    use noshape_kernel::{ChamferSpec, chamfer, make_box_corners};
+    let block = make_box_corners(DVec3::ZERO, DVec3::new(mm(60.0), mm(40.0), mm(10.0))).unwrap();
+    let front: Vec<_> = block.edges().into_iter().filter(|e| e.vertices().iter().all(|v| v.vertex_point().is_ok_and(|p| p.y < 1e-9 && p.z > mm(9.9)))).collect();
+    let cut = chamfer(&block, &front, ChamferSpec::Equal(mm(1.0)), &[]).unwrap().shape;
+    for part in [&block, &cut] {
+        let brep = String::from_utf8(part.to_brep_bytes().unwrap()).unwrap();
+        for d in [-10.0, -25.0] {
+            let left = part_with_face_moved(&brep, [30.0, 25.0, 10.0], d).map(|(_, r)| r.volume().unwrap() * 1e9);
+            assert!(left.is_none(), "{d} mm: {left:?} mm³");
+        }
+        let (_, r) = part_with_face_moved(&brep, [30.0, 25.0, 10.0], -3.0).unwrap();
+        assert!((r.volume().unwrap() * 1e9 - 60.0 * 40.0 * 7.0).abs() < 1e-3);
+    }
+}
+
 /// Moving or deleting a part's faces leaves the part itself as it was, to the last tolerance: the feature before it still
 /// holds that part, and a second Move face after a deleted first one came out otherwise than in a fresh session (c2-housing-draft:
 /// an Error).
