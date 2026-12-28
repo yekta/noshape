@@ -112,6 +112,8 @@ pub struct MateDialog {
     /// An option was changed (a checkbox, a value, a flip): ✓ is on though the title is red (live
     /// asm-cylindrical-limits, asm-tangent-propagation). Picks don't count.
     pub touched: bool,
+    /// Opposite direction clicked since the dialog opened.
+    pub flipped: bool,
     /// A mate being created (not a committed one reopened).
     pub is_new: bool,
     /// A limit typed in this session: only then are crossed limits flagged (pink, the title's "A parameter value is not
@@ -384,6 +386,7 @@ impl MateDialog {
             advance_disarmed: None,
             picks_undo: Vec::new(),
             touched: false,
+            flipped: false,
             is_new,
             limits_typed: false,
             hovered_field: None,
@@ -1072,6 +1075,7 @@ impl MateDialog {
     pub fn flip(&mut self, cx: &mut Context<Self>) {
         self.note_change();
         self.flip_primary = !self.flip_primary;
+        self.flipped = true;
         self.touched = true;
         cx.emit(MateDialogEvent::Changed);
         cx.notify();
