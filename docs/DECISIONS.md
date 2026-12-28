@@ -870,3 +870,4 @@ holds the change that made it so.
   with their translations), and any dialog's, preference's or empty list's explanation. Clear and short: one to three plain sentences
   (docs/DESIGN.md "Words"). Labels, short tooltips and errors stay word for word. The comparer checks a tool's title and shortcut, not
   its description.
+- 2026-12-28 16:14 (user, lead) **Small drawn marks beside a name (20 px and less) have corner 3** (`radius.mark`, through `noshape_ui::mark_corner`): a custom feature's initials ("YK") in the menu, the toolbar, the feature list and tables, a menu's colour swatch. Never a button's corner (8) on them. On main with lead-toolsearch; 2 in Classic.
