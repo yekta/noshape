@@ -133,6 +133,8 @@ pub struct OtherDoc {
     pub changes: usize,
     pub version: usize,
     pub tabs: Vec<(TabId, String, bool)>,
+    /// Its configured tabs' inputs at that version.
+    pub inputs: HashMap<TabId, Vec<ConfigInput>>,
     pub released: Vec<Released>,
 }
 
@@ -155,16 +157,15 @@ impl OtherDoc {
         let name = store.meta().map(|m| m.name).unwrap_or_else(|_| path.file_stem().map(|s| s.to_string_lossy().to_string()).unwrap_or_default());
         let at = |s: &str| graph.versions.iter().find(|v| v.id.to_string() == s).map(|v| v.microversion).or_else(|| s.parse().ok());
         let released = store.get_meta(noshape_ops::release::META_KEY).ok().flatten().map(|b| released_items(&noshape_model::release::ReleaseLog::from_json(&b), &at)).unwrap_or_default();
-        let mut d = OtherDoc { path: path.to_path_buf(), name, versions, changes, version: 0, tabs: Vec::new(), released };
+        let mut d = OtherDoc { path: path.to_path_buf(), name, versions, changes, version: 0, tabs: Vec::new(), inputs: HashMap::new(), released };
         d.load_tabs();
         Ok(d)
     }
 
     fn load_tabs(&mut self) {
-        self.tabs = self
-            .versions
-            .get(self.version)
-            .and_then(|v| crate::derived::external_snapshot(&self.path, v.microversion).ok())
+        let shown = self.versions.get(self.version).and_then(|v| crate::derived::external_snapshot(&self.path, v.microversion).ok());
+        self.inputs = shown.iter().flat_map(|d| &d.tabs).map(|t| (t.id, noshape_model::assembly::config::inputs_of(&t.content).inputs)).filter(|(_, i)| !i.is_empty()).collect();
+        self.tabs = shown
             .map(|d| {
                 d.ordered_tabs()
                     .into_iter()
@@ -384,6 +385,14 @@ impl DrawingEditor {
                 cx.notify();
             }))
             .into_any_element()
+    }
+
+    /// The inputs of a tab the chooser lists: of this document, or of the opened other one (live hm1227-drw-replace-other2).
+    fn chooser_inputs(&self, id: TabId, cx: &App) -> Vec<ConfigInput> {
+        match self.chooser.other_doc.as_ref().filter(|_| self.chooser.other) {
+            Some(d) => d.inputs.get(&id).cloned().unwrap_or_default(),
+            None => self.doc.read(cx).session.doc.tab(id).map(|t| noshape_model::assembly::config::inputs_of(&t.content).inputs).unwrap_or_default(),
+        }
     }
 
     /// A configured studio's configuration buttons (live cfg-choosers-1120): "Set to last viewed configuration" and
@@ -680,7 +689,11 @@ impl DrawingEditor {
     /// A row of the tree: of this document, or of the opened other one.
     fn pick_tree(&mut self, id: TabId, part: Option<BodyId>, cx: &mut Context<Self>) {
         // (Replace… takes the studio as set in its rows, live hm1228-drw-replace-cfg3; Insert view only browses a Part Studio's.)
-        let taken = self.insert.replace.is_some() || matches!(self.doc.read(cx).session.doc.tab(id).map(|t| &t.content), Some(TabContent::Assembly(_)));
+        let assembly = match self.chooser.other_doc.as_ref().filter(|_| self.chooser.other) {
+            Some(d) => d.tabs.iter().any(|t| t.0 == id && t.2),
+            None => matches!(self.doc.read(cx).session.doc.tab(id).map(|t| &t.content), Some(TabContent::Assembly(_))),
+        };
+        let taken = self.insert.replace.is_some() || assembly;
         let config = self.chooser.studio_config.remove(&id).filter(|_| taken).unwrap_or_default();
         match self.chooser.other_doc.clone().filter(|_| self.chooser.other) {
             Some(d) => {
@@ -1151,10 +1164,7 @@ impl DrawingEditor {
                 let label = name.clone();
                 // A configured assembly has a studio's configuration buttons, its inputs under the row, and goes in at what
                 // they are set to (live hm1228-drw-varlite).
-                let inputs = match self.doc.read(cx).session.doc.tab(id).map(|t| &t.content) {
-                    Some(TabContent::Assembly(a)) if other_doc.is_none() && !self.chooser.bom => a.configuration.inputs.clone(),
-                    _ => Vec::new(),
-                };
+                let inputs = if self.chooser.bom { Vec::new() } else { self.chooser_inputs(id, cx) };
                 let open = !inputs.is_empty() && self.chooser.open.contains(&id);
                 let row = row_base(SharedString::from(format!("dr-ch-asm-{id}")), 20.).debug_selector(move || format!("dr-ch-asm-{id}"));
                 let row = row.when(!inputs.is_empty(), |d| d.min_h(noshape_ui::md(31.))).child(div().flex_1().min_w_0().truncate().child(crate::ui::user_text(name)));
@@ -1256,10 +1266,7 @@ impl DrawingEditor {
             let studio = name.clone();
             // A configured studio (live iv-*, cfg-choosers-1120): a 31 px row with the configuration buttons, its
             // inputs above its parts once open; the inputs only browse, the view takes the default.
-            let inputs = match self.doc.read(cx).session.doc.tab(id).map(|t| &t.content) {
-                Some(TabContent::PartStudio(ps)) => ps.configuration.inputs.clone(),
-                _ => Vec::new(),
-            };
+            let inputs = self.chooser_inputs(id, cx);
             list = list.child(
                 row_base(SharedString::from(format!("dr-ch-ps-{id}")), 0.)
                     .debug_selector(move || format!("dr-ch-ps-{id}"))
