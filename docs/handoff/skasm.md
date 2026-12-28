@@ -1,5 +1,17 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
+## FIRST (03:45 UTC, 12-28): the hem fix FAILED to land
+78e0683c (agent/skasm-hem, three commits 80dff5724f, bf88d09769, 78e0683ce8) failed in the land queue at 03:38; log vibe2 `~/land/results/skasm-next.log`. Three tests:
+1. part-studio-ui `sketch_ui_tests.rs:2221` and 2. `hover_matrix_tests.rs:2868`: a flange on a joint edge no longer draws the edge red (edges 1, red false). My fix changes that error or its edge: check what live shows there (recordings) BEFORE touching the tests.
+3. model `regen.rs:298` `a_kept_regeneration_reopens_without_evaluating`: `again.from_store && again.evaluated.is_empty()` false. My change or a loaded host? Run it alone, several times.
+The part-studio-ui crate wasn't in my own run before queuing: it must be, next time. Worktree skasm-next is on agent/skasm-fs with the uncommitted default planes; skasm-fs1 syncs it, so don't check it out elsewhere before fs1 has synced (patch copy /root/tmp/skasm/defaults.patch); fix the hem in skasm-perp or stop fs1 first.
+
+**Sketch work in skasm-perp, uncommitted (agent/skasm-after), after ymini2's run skasm-whole2 (03:27, whole2.txt):** clippy green, 4 tests red, its takes play the OLD solver. All four answered in the sources since, nothing compiled yet:
+- solver.rs `drag_weights`: a line dimensioned to what is dragged is `carried` (hm1223-feel-bracket s217 broke); an arc's end in a Symmetric counts as free; a mirror's axis stays (`axes`: live leaves it exactly at x 20.1017 in hm1224-ses-arcprofile s169). To judge with `a_mirrored_profiles_pulls_are_lives` and `an_arcs_end_on_a_sides_piece_stays_when_its_centre_is_carried_along`.
+- ops parity.rs `angle_label`: the label goes in the sector the lines are in (`sector`), behind both ours measures the reflex; test `two_line_ends_made_concentric…` now asks for the lines' shared end, not a Coincident.
+- **SKETCH-MIDDLE-BACK-EDGE, cause found, not a hidden edge:** a lone edge middle a tool took was measured on its copy in the sketch plane (hm1224-edgemid2 s487, -edgecoin s206, hm1226-edgetop s180: all on the sketch's plane). Fixed in part-studio-ui sketch.rs `sketch_measure_key` (`lone_point`), test `a_lone_model_point_a_tool_took_reads_where_it_is`. Left, not fitted: hm1226-edgetop s662 (Dimension's first click on a middle takes the whole edge; hm1226-edgeback s790 takes the middle).
+- Next: a new ymini2 run (sketch, scene, parity::, clippy, takes, UI crate). Not by rb.sh while whole2 still plays: its rsync would delete whole2's takes in tests/ui-parity. sk1 on spark needs the new solver.rs, onshape_ux.rs, parity.rs, tests/parity.rs copied to ~/agents/skasm-perp/src first (from about 04:30).
+
 Updated 2026-12-28 02:20 UTC. Read docs/DECISIONS.md first; history (all states until 12-27 22:46) is in docs/handoff/archive/skasm.md.
 
 ## Orders in force (the lead, 12-28 00:06 and 00:24)
