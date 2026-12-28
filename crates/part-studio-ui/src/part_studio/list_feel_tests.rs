@@ -2331,6 +2331,42 @@ fn a_part_with_a_material_offers_edit_material_and_its_center_of_mass(cx: &mut T
     assert_eq!(picked.as_deref(), Some("ABS"));
 }
 
+/// INSERT-RESULTS-AS-LIST-DEAD: Hide/show context instances' "Show search results as list" works as the Instances
+/// list's (live assembly/750-753): off, the matches in their tree and "…" for the rest; on, the matches alone.
+#[gpui::test]
+fn the_context_instances_filter_lists_flat(cx: &mut TestAppContext) {
+    use noshape_app_core::assembly_context::{AssemblyContext, ContextOccurrence};
+    let l = studio(cx, "context-list", 1.0);
+    cx.update(|cx| {
+        l.view.update(cx, |v, cx| {
+            let mesh = std::sync::Arc::new(noshape_model::display::MeshBuffers { positions: vec![[0.; 3], [0.01, 0., 0.], [0., 0.01, 0.]], normals: vec![[0., 0., 1.]; 3], indices: vec![0, 1, 2], face_ranges: vec![(0, 3)], ..Default::default() });
+            let occurrences = (1..=3).map(|i| ContextOccurrence { top: noshape_model::assembly::InstanceId(i), name: format!("Part {i} <1>"), mesh: mesh.clone(), transform: glam::DMat4::IDENTITY, color: [0.5, 0.5, 0.5, 1.0] }).collect();
+            let ctx = AssemblyContext { assembly: v.tab, assembly_name: "Assembly 1".into(), part: None, occurrences, insert_at: None, camera: None, context: None, other: None };
+            v.set_assembly_context(Some(ctx), cx);
+            v.ui.in_context.as_mut().unwrap().hide_show_open = true;
+        })
+    });
+    draw(cx, l.window);
+    let rows = |cx: &mut TestAppContext| {
+        ["hs-root", "hs-inst-1", "hs-inst-2", "hs-inst-3", "hs-mates", "hs-more"].into_iter().filter(|r| l.bounds(cx, r).is_some()).collect::<Vec<_>>()
+    };
+    let press = |cx: &mut TestAppContext, what: &str| {
+        let at = l.bounds(cx, what).expect("drawn").center();
+        l.press(cx, at, MouseButton::Left, NONE, 1);
+        draw(cx, l.window);
+    };
+    let all = ["hs-root", "hs-inst-1", "hs-inst-2", "hs-inst-3", "hs-mates"];
+    assert_eq!(rows(cx), all);
+    press(cx, "hs-list-btn");
+    assert_eq!(rows(cx), all, "nothing typed: the tree");
+    press(cx, "hs-filter");
+    l.keys(cx, "2");
+    draw(cx, l.window);
+    assert_eq!(rows(cx), ["hs-inst-2"]);
+    press(cx, "hs-list-btn");
+    assert_eq!(rows(cx), ["hs-root", "hs-inst-2", "hs-more"]);
+}
+
 #[gpui::test]
 fn several_parts_share_one_properties_dialog(cx: &mut TestAppContext) {
     let l = studio(cx, "multi-props", 1.0);
