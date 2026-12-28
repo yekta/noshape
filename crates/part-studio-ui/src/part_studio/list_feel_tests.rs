@@ -3478,3 +3478,26 @@ fn the_default_tolerances_search_narrows_its_lists(cx: &mut TestAppContext) {
     let applied = cx.update(|cx| l.view.read(cx).studio(cx).and_then(|s| s.default_tolerances.clone()));
     assert_eq!(applied.as_deref(), Some("ISO 2768-c"), "a search applies nothing");
 }
+
+/// The "?" at the foot of a panel opens our own guide at the panel's section, once per click.
+#[gpui::test]
+fn a_panels_question_mark_opens_the_guide_at_its_section(cx: &mut TestAppContext) {
+    use crate::part_studio::config_panel::RightPanel;
+    static OPENED: parking_lot::Mutex<Vec<String>> = parking_lot::Mutex::new(Vec::new());
+    // Its own process: the guide's opener is set once in each.
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "a_panels_question_mark_opens_the_guide_at_its_section", crate::theme::set_dark).is_some() {
+        return;
+    }
+    noshape_app_core::help::set_opener(|section, _| OPENED.lock().push(section.to_string()));
+    let l = studio(cx, "help-marks", 1.0);
+    let panels = [(RightPanel::Appearance, "Appearance"), (RightPanel::Configurations, "Configurations"), (RightPanel::CustomTables, "Custom tables")];
+    for (panel, section) in panels {
+        l.view.update(cx, |v, cx| {
+            v.right_panel = Some(panel);
+            cx.notify();
+        });
+        let sign = l.bounds(cx, &format!("help-{section}")).unwrap_or_else(|| panic!("{section}: no ?"));
+        l.press(cx, sign.center(), MouseButton::Left, NONE, 1);
+        assert_eq!(std::mem::take(&mut *OPENED.lock()), [section]);
+    }
+}

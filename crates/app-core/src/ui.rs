@@ -1457,6 +1457,7 @@ pub fn help_square<E: Styled>(button: E, own: Pixels) -> E {
 /// What every "?" does, whatever it is drawn with: a click opens the user guide at its section `topic`.
 pub fn help_link(topic: &'static str, button: Div) -> Stateful<Div> {
     help_opens(button.id(SharedString::from(format!("help-{topic}"))))
+        .debug_selector(|| format!("help-{topic}"))
         .map(|d| crate::ui_script::mark(d, || format!("button:{topic} help")))
         .cursor_pointer()
         .on_click(move |_, _, cx| {
