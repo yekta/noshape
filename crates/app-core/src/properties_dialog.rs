@@ -15,7 +15,10 @@ use gpui_kit::component::input::{IndentInline, Input, InputEvent, InputState, Ou
 use gpui_kit::component::{h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
-use noshape_model::partstudio::{ItemMeta, RELEASE_STATES};
+use noshape_model::configuration::ConfigValues;
+use noshape_model::configured_properties::configured_value;
+use noshape_model::partstudio::{ItemMeta, PartStudio, RELEASE_STATES};
+use noshape_model::reference::BodyId;
 use std::rc::Rc;
 
 /// Properties › Unit of measure, in Onshape's order (live assembly/131;
@@ -62,6 +65,35 @@ pub struct MetaValues {
     /// A drawing's Drawn by, Approver, Date drawn and Date approved (dates MM/DD/YYYY as shown), and its Revision
     /// description.
     pub drawing: Option<[String; 5]>,
+}
+
+/// The text fields a part's Configured properties can hold.
+const CONFIGURABLE: [&str; 10] = ["Name", "Description", "Part number", "Revision", "Vendor", "Project", "Product line", "Title 1", "Title 2", "Title 3"];
+
+impl MetaValues {
+    /// Takes the values `body` has in configuration `config`; the names of its configured fields, Material and Mass too.
+    pub fn take_configured(&mut self, ps: &PartStudio, body: &BodyId, config: &ConfigValues) -> Vec<&'static str> {
+        let value = |f: &str| configured_value(ps, body, f, config);
+        let mut configured: Vec<&'static str> = Vec::new();
+        for f in CONFIGURABLE {
+            let Some(v) = value(f) else { continue };
+            configured.push(f);
+            match f {
+                "Name" => self.name = v,
+                "Description" => self.description = v,
+                "Part number" => self.part_number = v,
+                "Revision" => self.revision = v,
+                "Vendor" => self.meta.vendor = Some(v),
+                "Project" => self.meta.project = Some(v),
+                "Product line" => self.meta.product_line = Some(v),
+                "Title 1" => self.meta.title1 = Some(v),
+                "Title 2" => self.meta.title2 = Some(v),
+                _ => self.meta.title3 = Some(v),
+            }
+        }
+        configured.extend(["Material", "Mass"].into_iter().filter(|f| value(f).is_some()));
+        configured
+    }
 }
 
 /// What the modal shows besides the values.
@@ -286,6 +318,15 @@ pub struct MetaForm {
 }
 
 impl MetaForm {
+    /// `configured` fields show their configuration's values, disabled.
+    fn set_configured(&mut self, configured: Vec<&'static str>, cx: &mut Context<Self>) {
+        if configured.contains(&"Mass") {
+            self.mass_computed = self.mass_on;
+            self.mass.update(cx, |s, cx| s.set_disabled(true, cx));
+        }
+        self.configured = configured;
+    }
+
     fn new(spec: MetaSpec, on_save: SaveFn, window: &mut Window, cx: &mut Context<Self>) -> Self {
         let me = cx.entity().downgrade();
         OPEN_FORM.with(|f| *f.borrow_mut() = me);
@@ -1582,9 +1623,13 @@ pub fn open_properties_locked(spec: MetaSpec, read_only: Vec<&'static str>, mass
 
 /// [`open_properties`] whose computed mass arrives later (`mass`, worked out off the UI thread: an assembly's from
 /// its tab's menu): Calculate value says "Calculating…" until then, and shows it when it comes.
-pub fn open_properties_mass_later(spec: MetaSpec, mass: Task<Option<String>>, on_save: impl Fn(MetaValues, &mut Window, &mut App) + 'static, window: &mut Window, cx: &mut App) {
+pub fn open_properties_mass_later(spec: MetaSpec, mass: Task<Option<String>>, configured: Vec<&'static str>, on_save: impl Fn(MetaValues, &mut Window, &mut App) + 'static, window: &mut Window, cx: &mut App) {
     let on_save: SaveFn = Rc::new(on_save);
-    let form = cx.new(|cx| MetaForm::new(spec, on_save, window, cx));
+    let form = cx.new(|cx| {
+        let mut f = MetaForm::new(spec, on_save, window, cx);
+        f.set_configured(configured, cx);
+        f
+    });
     mass_arrives_later(&form, mass, window, cx);
     let focus = form.read(cx).focus.clone();
     window.open_dialog(cx, move |dialog, _, _| resizable_props(bootstrap_modal(dialog, "Properties", props_size().0, 15.).keyboard(false).child(form.clone())));
@@ -1662,11 +1707,7 @@ pub fn open_part_properties_configured(spec: MetaSpec, part: PartExtras, on_save
         let mut f = MetaForm::new(spec, on_save, window, cx);
         f.on_release = Some(on_release);
         f.reset_to = reset_to;
-        if configured.contains(&"Mass") {
-            f.mass_computed = f.mass_on;
-            f.mass.update(cx, |s, cx| s.set_disabled(true, cx));
-        }
-        f.configured = configured;
+        f.set_configured(configured, cx);
         f
     });
     if let Some(mass) = mass {
@@ -1718,12 +1759,13 @@ pub fn open_parts_properties(spec: MetaSpec, parts: PartsProperties, on_save: im
 
 /// [`open_properties`] with `read_only` fields shown greyed, not edited (a standard content part's Name, live skb
 /// 10-20); the first editable field has the focus.
-pub fn open_properties_read_only(spec: MetaSpec, read_only: Vec<&'static str>, on_save: impl Fn(MetaValues, &mut Window, &mut App) + 'static, window: &mut Window, cx: &mut App) {
+pub fn open_properties_read_only(spec: MetaSpec, read_only: Vec<&'static str>, configured: Vec<&'static str>, on_save: impl Fn(MetaValues, &mut Window, &mut App) + 'static, window: &mut Window, cx: &mut App) {
     let on_save: SaveFn = Rc::new(on_save);
     let (name_locked, number_locked) = (read_only.contains(&"Name"), read_only.contains(&"Part number"));
     let form = cx.new(|cx| {
         let mut f = MetaForm::new(spec, on_save, window, cx);
         f.read_only = read_only;
+        f.set_configured(configured, cx);
         f
     });
     let first = match (name_locked, number_locked) {
