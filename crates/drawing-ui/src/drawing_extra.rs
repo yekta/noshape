@@ -546,10 +546,8 @@ impl DrawingEditor {
                     if let Some(of) = listed.clone() {
                         entries.push(MenuEntry::item("Replace...", move |t, _, cx| t.open_replace_chooser(of.clone(), true, true, cx)));
                     }
-                    if let Some(tab) = source {
-                        if is_bom {
-                            entries.push(MenuEntry::item("Switch to BOM", move |_, w, cx| crate::actions::request_activate_tab(tab, w, cx)));
-                        }
+                    if let Some(tab) = source.filter(|_| is_bom) {
+                        entries.push(MenuEntry::item("Switch to BOM", move |_, w, cx| crate::actions::request_activate_tab(tab, w, cx)));
                     }
                     entries.push(MenuEntry::item("Delete", move |t, _, cx| {
                         t.selection.clear();
