@@ -675,13 +675,10 @@ impl Prepared {
         Some(self.body_of.iter().filter(|(_, (b, _))| *b != b0 && seen[*b]).map(|(i, _)| *i).collect())
     }
 
-    /// A part whose only mate is a Ball to fixed geometry turns as an arcball
-    /// about the ball's centre (live asm drag probes 4, request 1870: six
-    /// drags within 0.12 mm). The sphere passes through the grabbed point's
-    /// place on the screen at half its depth, R² = |p0|² + (d / 2)², on the
-    /// grabbed point's side; the pointer maps onto it (onto its rim beyond
-    /// R), and the part turns from the grabbed point's place to the
-    /// pointer's. `None`: not such a drag.
+    /// A part whose only mate is a Ball to fixed geometry turns as an arcball about the ball's centre (live asm drag
+    /// probes 4, request 1870, and hm1227-asm-balledit2: seven drags within 0.2°). The sphere passes through the grabbed
+    /// point, which lies at the depth of the part's centre; the pointer maps onto it on the same side (onto its rim
+    /// beyond its radius), and the part turns from the grabbed point's place to the pointer's. `None`: not such a drag.
     fn ball_drag(&self, opts: &SolveOptions, from: &[DVec3]) -> Option<SolveOptions> {
         let ([(id, _, target)], [g0], Some(view)) = (opts.drags.as_slice(), from, opts.drag_view) else { return None };
         let n = view.normalize_or_zero();
@@ -703,7 +700,7 @@ impl Prepared {
         let r0 = *g0 - pivot;
         let depth = r0.dot(n);
         let p0 = flat(r0);
-        let radius = (p0.length_squared() + depth * depth / 4.0).sqrt();
+        let radius = r0.length();
         let side = if depth < 0.0 { -1.0 } else { 1.0 };
         let on_ball = |p: DVec3| match radius * radius - p.length_squared() {
             h2 if h2 > 0.0 => p + n * side * h2.sqrt(),
