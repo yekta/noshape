@@ -1178,8 +1178,9 @@ fn round_size(ev: &EvalCtx) -> Option<f64> {
 /// ([`stretch_missing`](super::blend_section::stretch_missing)).
 fn closes_up(ev: &EvalCtx, before: &crate::regen::context::Context) -> FResult<()> {
     let Some(r) = round_size(ev) else { return Ok(()) };
-    for (i, body) in ev.ctx.bodies.iter().enumerate() {
-        let was = before.bodies.get(i).map(|b| &b.shape);
+    // (No read of the bodies it leaves alone: a change of theirs doesn't run the fillet again.)
+    for body in ev.ctx.bodies.untracked() {
+        let was = before.bodies.untracked().iter().find(|b| b.id == body.id).map(|b| &b.shape);
         if was.is_some_and(|w| w.is_same(&body.shape)) {
             continue;
         }
