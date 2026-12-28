@@ -1,8 +1,10 @@
-# look: handoff (2026-12-28, 09:42 UTC)
+# look: handoff (2026-12-28, 09:52 UTC)
 What I do: the new look's 3D view (only with `NOSHAPE_THEME=light|dark`; Classic stays as v0.4.111) and the display mesher until its stack is in.
 Older notes: this file's history in git (`5d632fb8d0` and before).
 
 ## Orders in force (lead)
+- Waiting for runs: one background `bash /root/look-scratch/anyrun.sh` reports whichever `*.finished` comes next (since `anyrun.seen`); start it again after each report and
+  after 2 h. No wait per run any more. Four branches merge cleanly onto main (09:47).
 - 28 Dec 07:15: round edges must look round at every zoom, no slower opening or orbiting (fixed, see A). Leave the Thickness analysis with a part
   picked until live2's recording THICKNESS-PICKED-PART is in. Then **whole windows**, light and dark: finished sketch, draft arrow, hidden edges, flat
   pattern, parts in context. sp6-a and sp6-b are approved (callout, dimensions, arrows, section; a short dimension's arrows stay as live has them).
@@ -16,7 +18,9 @@ Older notes: this file's history in git (`5d632fb8d0` and before).
 **Two scene tests red on spark (`sp12.log`, 07:45, their first run ever; `b4a980c3d1`):**
 1. `silhouettes::hidden_and_phantom_edges…`: hidden edges 1.75:1 on a very dark part, 1.8 wanted. Fixed: `hidden-share` 0.65 (`59a8256661`), not run yet.
 2. `silhouettes::a_picked_cylinders_sides…`, light, part 0.6: no lit line at the side at x = -0.01 (straight Front view), only the dark outline at rest (sRGB 108 = 3/4
-   edge + 1/4 ground). Cause open; nothing found by reading. `sp6-cr.finished` (stage "one") prints the pixels with the cull off, at 1x, at rest and without the band, and the
+   edge + 1/4 ground). Cause open. Read through twice (test, builder, cull, shader): the camera is
+   orthographic and the test reads the right pixels, a lit line would show 3 px outside the part, the line's depth is in front of the band's. So the lit line isn't drawn
+   at all (state not seen as lit, or no draw): don't read it all again, wait for the run. `sp6-cr.finished` (stage "one") prints the pixels with the cull off, at 1x, at rest and without the band, and the
    side's triangles (`sildiag.py`; unit look-sildiag puts the test's own text back in look-sketch, `sildiag.back`). `chk14.finished` runs both tests again (reported only).
    As long as it is open, stage "one" of sp6-cr proves nothing for this test.
 To offer with the pictures: parts just over the split (`edge` in view_look.rs, luminance 0.05) have edges at 1.4 to 1.9:1; split at about 0.11, all would be above 2.1:1.
@@ -63,11 +67,15 @@ Not slower: delete `crates/render/examples/zz_band.rs` and `.y/` there, land wit
   `e27f87ff9f` a thin fillet with a spline for an edge or an end gets its nodes across from the other side's, as between circles (`Rim`, `alike`, `rims_alike` in
   mesh/mod.rs): made-up rounds were up to 7.5 % off at fine, now 0.05 % at most, and the test's run went from 8.7 s to 0.6 s. The commit above it: a round thicker than its
   ring is wide (MESH-SPINDLE-RING), where it stays beside its axis. All 58 mesher tests pass locally; the fillet's tests fail with the spline rims or BENT_ROUNDS taken out; with
-  the ends taken out only my measurement before they were written showed it (up to 7.8 % off). Not run: `nurbs::` and the other brep tests, clippy, kernel tests, the real bodies.
-  To do: those, areas and times of the 873 bodies (vibe2, a second binary beside o3-fin), its own gate, then land. The two tickets' text (`tickland.py`: FACE-AREA-REST's
+  the ends taken out only my measurement before they were written showed it (up to 7.8 % off). `ea10e6f232` on top (09:52): clippy's two
+  complaints fixed; all 117 brep tests and clippy green locally (`pball.sh`). Not run: kernel tests, the real bodies.
+  To do: those, its own gate, then land. **Unit look-three** (`three.sh`, started 09:52, two tickets in vibe2's queue; vibe2 was at load 63 with 8 waiting) builds main's
+  mesher (6a0da74a7e), the stack and this branch, and measures all three -> `three.finished`, `ordloc/{ar-stack,ar-rest,lt-main,lt-stack,lt-rest}.out`; its files stay in vibe2
+  `~/agents/look-keep/three` (mode 700, private bodies: delete when done). The two tickets' text (`tickland.py`: FACE-AREA-REST's
   sentence on spline edges, SPINDLE-RING) changes with it.
   Local run: `/root/look-scratch/pb.sh <test filter>` (small copy `brepm3`, 2 minutes to build).
-- After a PASS: `cr13b.sh` (873 bodies, private, vibe2 only; first check that cr13run.sh uses a binary built from the stack) -> `ordloc/ar-cr12o.out`, then
+- After a PASS: don't use `cr13b.sh` (vibe2 `~/tmp/look-gog` was emptied by the pruner, its binaries are gone): look-three's numbers instead; copy `ar-stack.out` to `ar-cr12o.out`,
+  `lt-main.out` to `lt-c0.out`, `lt-stack.out` to `lt-cr12o.out` in `ordloc`, then
   `tickgen.py`, `tickland.py`, `tickets-mesh.diff`: MESH-BLACK-BIG-FACE, STL-OPEN-BIG-FACE, MESH-FILLET-PINCH, MESH-EDGE-PAST-END; MESH-OPEN-242A83FE closed;
   new MESH-FACE-AREA-REST, MESH-SPINDLE-RING. Land, sha to the lead and psui. Release note: "large trimmed faces and narrow fillet ends no longer show
   black, missing or collapsed" (no promise of "no gaps"). cr19.sh, cr20.sh, aftergate.sh name an old commit: don't use them.
@@ -129,7 +137,7 @@ New tokens: `view3d.mark-width`, `view3d.mark-dot`, `view3d.analysis.joint`, sev
 ## D. After that
 1. Pictures of the rest with look-onto on main: title bar, tab bar with a folder, Configurations' empty note, section view, drag arrows, analysis marks, assembly
    mate values, axes and exploded view, the drawing's shaded view. 2. MESH-EDGE-PAST-END with its own gate. 3. `whole.sh` before New becomes the default.
-4. Clean up, after a look inside: vibe2 `~/tmp/look-gog`, `~/agents/look-mesh`; here `gog/`, `ordloc`, `pg/gog1.png`, `gogck.out`, `g-*.txt`, `gg-*.out`, `hl-*`,
+4. Clean up, after a look inside: vibe2 `~/tmp/look-gog`, `~/agents/look-mesh`, `~/agents/look-keep`; here `three/`, here `gog/`, `ordloc`, `pg/gog1.png`, `gogck.out`, `g-*.txt`, `gg-*.out`, `hl-*`,
    `aa-*`, `ck-*`, `wb-*`, `wv-*`, clone `next`, `wgslck`, `band`; spark `~/tmp/look`; ymini2 `~/noshape-host/look-corpus`, `agents/look-*`; old look-* branches.
 
 ## Settled with others
