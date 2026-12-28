@@ -82,8 +82,8 @@ fn open_from_top_on(cx: &mut TestAppContext, path: &std::path::Path, front: bool
     open_tab_from_top(cx, path, "Assembly 1", front, ready)
 }
 
-/// [`open_from_top_on`] for assembly tab `tab_name`.
-fn open_tab_from_top(cx: &mut TestAppContext, path: &std::path::Path, tab_name: &str, front: bool, ready: impl Fn(&AssemblyView) -> bool) -> (AnyWindowHandle, Entity<AssemblyView>) {
+/// Assembly tab `tab_name` of the document at `path` in a test window, seen as it opens.
+fn open_tab(cx: &mut TestAppContext, path: &std::path::Path, tab_name: &str, front: bool, ready: impl Fn(&AssemblyView) -> bool) -> (AnyWindowHandle, Entity<AssemblyView>) {
     let session = crate::session::Session::open(path).unwrap();
     let tab = session.doc.tabs.iter().find(|t| t.name == tab_name).unwrap().id;
     let gpu = Gpu::headless_rendering().unwrap();
@@ -103,6 +103,12 @@ fn open_tab_from_top(cx: &mut TestAppContext, path: &std::path::Path, tab_name: 
     draw(cx, window);
     // (The evaluation itself, not an opening cache's result: a loaded host's drags raycast a result replaced later.)
     wait_until(cx, window, &view, |v, _| v.built.is_some() && v.ui.real_result_in && ready(v));
+    (window, view)
+}
+
+/// [`open_from_top_on`] for assembly tab `tab_name`.
+fn open_tab_from_top(cx: &mut TestAppContext, path: &std::path::Path, tab_name: &str, front: bool, ready: impl Fn(&AssemblyView) -> bool) -> (AnyWindowHandle, Entity<AssemblyView>) {
+    let (window, view) = open_tab(cx, path, tab_name, front, ready);
     cx.update_window(window, |_, _, cx| {
         view.update(cx, |v, cx| {
             let (lo, hi) = v.result.bounds().unwrap();
@@ -1115,7 +1121,7 @@ fn the_origin_row_has_a_tooltip(cx: &mut TestAppContext) {
 #[gpui::test]
 fn an_empty_assembly_opens_as_wide_as_live(cx: &mut TestAppContext) {
     let path = document(cx, "empty-view", |_| ());
-    let (window, view) = open_from_top_on(cx, &path, false, |v| v.result.occurrences.is_empty());
+    let (window, view) = open_tab(cx, &path, "Assembly 1", false, |v| v.result.occurrences.is_empty());
     draw(cx, window);
     let camera = cx.update(|cx| view.read(cx).viewport.read(cx).camera);
     let height = 2e3 * camera.distance * (camera.fov_y * 0.5).tan();
