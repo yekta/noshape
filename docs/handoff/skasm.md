@@ -1,16 +1,27 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-**12-28 12:30, newest, wins over the 12:10 block below.**
-- 487d5c31 (mates) is in vibe2's slot 2 since 12:21, batch of 4.
-- tile1's new player has hm1225-rare-edit s115 as live (the chamfer drag); the old player's half still runs. The take's later misses: s169 only the order of a split circle's
-  two arcs and 0.012 mm at one end (left alone); s285 and s176 coded on agent/skasm-cs: 2bc9e325ed (Extend to a circle's far side), 2c03e11cdc (a split line's piece).
-- Its tip also has the held joint's pick for feel-hook s240 (`sketch_point_held`): a guess at the cause until the run says so.
-- **skasm-tile2** (vibe2, starts by itself after tile1; tile2.txt, TILE2END; logs T2S, T2C, TT, T2-base.txt, T2-new.txt, TC): sketch and scene tests, the glyph tests again, 143 takes
-  before (tile1's player) and after, clippy.
-- vibe2's agents/skasm-perp is deleted. skasm-handoff's build output there goes once 487d5c31 is on main.
-- Asked of live2 12:29: two more Extend clicks (REQUESTS.md).
+**12-28 13:10, newest, wins over everything below it.**
+- **Lead's order (12:58):** don't sit on the spark waits. Write code: my open P1/P2 tickets on main, sketch first, then mates, on a branch on top of agent/skasm-cs; one ticket on ymini2
+  at most (skasm-whole4 holds it), ymini off limits until 17:40. All for v0.4.122. Chamfer drag, Extend, Split line and the arc dimension go to main as soon as they're green.
+- 487d5c31 (mates) is being checked (half batch, no fault of ours so far). Once on main: the steps in the 12:10 block; skasm-handoff's build output on vibe2 goes then too.
+- **skasm-tile1 is done and clean** (its one red test, the old 20 px pitch, is corrected in d9d5942e88): 111 takes, only hm1225-rare-edit t1/t2 changed, first miss s115 -> s169, scene and clippy green.
+- **live2 measured the chamfer's tiles** (relay 12:35, hm1228-sk-chamfertiles t1): the corner's five sit exactly where ours do. At each end live has two, ours one: SKETCH-CHAMFER-END-TWO-TILES (P3).
+- **skasm-tile2** runs on vibe2 since 12:47 (tile2.txt, TILE2END), waiting there for the one build slot; it has 95a33b9efe too (gaps between tied points' tiles count as the strip). Green: land the
+  tiles (5aa27c701f 529ed8da2f d9d5942e88 95a33b9efe), Extend 2bc9e325ed, split line 2c03e11cdc and, if feel-hook s240 is better for it, 6f18cf98c2; onto main with
+  /root/tmp/skasm/pickonto.sh, from a full checkout. 10eb0ca896 doesn't land.
+- **SKETCH-ARC-PROFILE-DRAG (P1), in work, nothing coded yet.** Read, not run:
+  - Live, bottom pull: the right arc's top end c stays (0.63 mm along), the upper fillet and the big arc's top end don't move at all. With c held where it is the centre comes out at y -17.565
+    (live -17.63), inside the test's tolerance: c held is enough.
+  - `drag_weights` (solver.rs): the copied arc's lower end b' is on a line that isn't dragged and has no Tangent (live doesn't copy tangents either), so `on_a_line` holds it while its twin b moves:
+    the held solve can't work, and the fall-backs throw c away. Bit 32 (a dragged curve's copy counts as dragged) frees b' and puts the rim right.
+  - Still open: with bit 32 the bottom's c flies off all the same (-202, 20 steps). Look at whether c is in `still` then (its Coincident may be written line first, `a == *p` misses that;
+    `mark_on_cutter`; `carried(top)`), and whether c and c' held together with the axis leave the held solve one constraint too many. Print `still` and `held/met` for the bottom pull (NVP=1, arcv2.py).
+  - The recorded sketch in the player: s170 is in tile2's takes, now with 22 px tiles.
+- **Not mine any more:** ASM-BALL-LIMITS-FLIP is coded by psui (e92e5e1443, on main); ASM-DRAG-LIMITS is "lead routes". SKETCH-POINT-PLUMB-WITH-CORNER is parked (no rule in live2's four takes).
+  Extend's crossings (hm1228-sk-extcross) are being recorded by live2. Of my open P1/P2 the rest is coded, waits for live2 or is parked sheet metal.
+- Waiters (2 h limit) restarted 12:52 to 12:55 for br2b, fs2a, fs2b; sk3c's and whole4's end next. The spark tickets have been queued since 10:52, whole4 on ymini2 since 04:29.
 
-**12-28 12:10, newest. What stands above "Coding order" wins over everything below it.**
+**12-28 12:10. What stands above "Coding order" wins over everything below it.**
 - **Mates landing (first):** both P1s queued on vibe2 at 12:00 as **487d5c31** (all crates; replaces f8cf0da7, which had only noshape-ops: never land code from a sparse
   worktree). Branch agent/skasm-mates, its commits also on agent/skasm-cs. Green before: assembly 200, ops mate tests 35, clippy (tan11); on spark 35 and the app takes:
   asm41-tangent as live in 72 comparisons, walls, raised and spline-fastened-flip too. A failed landing is the first job. Main by about 15:00 for v0.4.121.
