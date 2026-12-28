@@ -1382,6 +1382,7 @@ impl DrawingEditor {
             Tool::Table { kind, view: Some(v), origin } => {
                 let id = self.current_sheet().next_table_id();
                 let (mut table, name) = noshape_scene::drawing_tools::view_table(id, kind, v, origin, c);
+                noshape_scene::drawing_tools::keep_bom_config(&mut table, self.current_sheet());
                 // The Hole table dialog's choices.
                 self.apply_hole_table_dlg(&mut table);
                 self.edit_sheet(name, cx, |s| s.tables.push(table));

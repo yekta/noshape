@@ -111,6 +111,7 @@ pub fn ops() -> Vec<Op> {
                 opt("document", s(), "Insert view › Other documents: another document's file (path); `version` names its version. The view shows that version (the Sheets panel's reference row: ⧫ and the version, Pin reference, Update linked document...: drawing_update_references)."),
                 opt("version", s(), "With `document`: its named version (\"V1\")."),
                 opt("part", s(), "Only this part (`body:…` id or name)."),
+                opt("configuration", json!({ "type": "object" }), "The source's configuration, as set in the dialog's row: {input id or name: value} (a list input takes its option's id or name); default the source's default."),
                 opt("sketch", s(), "Insert a sketch of the source Part Studio (a sketch view, facing its plane)."),
                 opt("flat", json!({ "type": "boolean", "default": false }), "A sheet metal part's flat pattern."),
                 opt("orientation", json!({ "type": "string", "enum": ORIENTATIONS.iter().map(|o| o.0).collect::<Vec<_>>(), "default": "front" }), "View orientation."),
@@ -712,9 +713,12 @@ fn sheet_json(m: &SheetModel, edges: bool) -> Value {
                 j["part_rows"] = json!(r);
             }
             match &t.kind {
-                noshape_model::drawing::TableKind::Bom { structured, top_level, bottom_to_top, default_template, source: picked, .. } => {
+                noshape_model::drawing::TableKind::Bom { structured, top_level, bottom_to_top, default_template, source: picked, config, .. } => {
                     if let Some(s) = picked {
                         j["source"] = json!(s.label);
+                    }
+                    if let Some(c) = config.as_ref().filter(|c| !c.0.is_empty()) {
+                        j["configuration"] = json!(c.0);
                     }
                     j["structured"] = json!(structured);
                     j["bom_type"] = json!(match (structured, top_level) { (false, _) => "flattened", (true, true) => "structured_top_level", (true, false) => "structured_multi_level" });
@@ -1037,7 +1041,7 @@ fn place_view(od: &mut OpenDoc, a: &Args, tool: Tool, mut opts: ViewOptions, ext
         && opts.insert.scale.is_none()
         && opts.insert.sketch.is_none()
         && !opts.insert.flat
-        && let Some(e) = noshape_model::drawing::views::front_extent(&m.sources, *source, part.as_ref())
+        && let Some(e) = noshape_model::drawing::views::front_extent(&m.sources, &SourceKey { config: opts.insert.config.clone(), ..SourceKey::studio(*source) }, part.as_ref())
     {
         // (A picked part by its width, live 2133; a Part Studio's fitting the frame, live 1812.)
         let scale = if part.is_some() { noshape_model::drawing::create::first_part_view_scale } else { noshape_model::drawing::create::first_view_scale };
@@ -1078,8 +1082,10 @@ fn insert_view(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
         opts.insert.scale = Some(s);
     }
     insert_panel(od, a, source, &mut opts.insert)?;
+    opts.insert.config = super::source_config_in(od.doc(), source, a)?;
+    let key = SourceKey { config: opts.insert.config.clone(), ..SourceKey::studio(source) };
     let tool = Tool::InsertView { source, orientation, part };
-    place_view(od, a, tool, opts, &[SourceKey::studio(source)], "Insert view")
+    place_view(od, a, tool, opts, &[key], "Insert view")
 }
 
 /// Insert view › Other documents: a view of another document's version (`document`, `version`; `source` and `part`
@@ -1099,8 +1105,8 @@ fn insert_other_document_view(od: &mut OpenDoc, a: &Args) -> Result<OpOutput, Op
         }
         opts.insert.scale = Some(s);
     }
-    let key = SourceKey { version: new.pinned.as_ref().map(|p| p.id.clone()), ..SourceKey::studio(new.tab) };
-    opts.insert.pinned = new.pinned;
+    let key = SourceKey { version: new.pinned.as_ref().map(|p| p.id.clone()), config: new.config.clone(), ..SourceKey::studio(new.tab) };
+    (opts.insert.pinned, opts.insert.config) = (new.pinned, new.config);
     let tool = Tool::InsertView { source: new.tab, orientation, part: new.part };
     place_view(od, a, tool, opts, &[key], "Insert view")
 }

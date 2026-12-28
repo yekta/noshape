@@ -1612,6 +1612,7 @@ fn view_table(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     }
     let id = t.d.sheets[t.sheet].next_table_id();
     let (mut table, name) = dt::view_table(id, kind, view, origin, pt_arg(a, "position")?);
+    dt::keep_bom_config(&mut table, &t.d.sheets[t.sheet]);
     if let TableKind::Hole { more: m, .. } = &mut table.kind {
         *m = more;
     }

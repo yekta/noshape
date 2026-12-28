@@ -34,7 +34,7 @@ pub struct InsertOpts {
     /// Another document's Part Studio / assembly (Other documents): the
     /// view is pinned to that document's version (its reference key).
     pub pinned: Option<PinnedVersion>,
-    /// The source's configuration (a released item's).
+    /// The source's configuration.
     pub config: noshape_model::configuration::ConfigValues,
 }
 

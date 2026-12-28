@@ -393,9 +393,9 @@ impl DrawingEditor {
             let config = if last { crate::drawing_hooks::last_viewed_config(id) } else { Some(ConfigValues::default()) };
             if let Some(c) = config {
                 this.chooser.studio_config.insert(id, c);
-                if !this.chooser.open.contains(&id) {
-                    this.chooser.open.push(id);
-                }
+            }
+            if !this.chooser.open.contains(&id) {
+                this.chooser.open.push(id);
             }
             cx.notify();
         };
@@ -679,8 +679,9 @@ impl DrawingEditor {
     /// A source of this document (at the Version graph's version, if chosen).
     /// A row of the tree: of this document, or of the opened other one.
     fn pick_tree(&mut self, id: TabId, part: Option<BodyId>, cx: &mut Context<Self>) {
-        // (Replace… takes the studio as set in its rows, live hm1228-drw-replace-cfg3; Insert view only browses them.)
-        let config = self.chooser.studio_config.remove(&id).filter(|_| self.insert.replace.is_some()).unwrap_or_default();
+        // (Replace… takes the studio as set in its rows, live hm1228-drw-replace-cfg3; Insert view only browses a Part Studio's.)
+        let taken = self.insert.replace.is_some() || matches!(self.doc.read(cx).session.doc.tab(id).map(|t| &t.content), Some(TabContent::Assembly(_)));
+        let config = self.chooser.studio_config.remove(&id).filter(|_| taken).unwrap_or_default();
         match self.chooser.other_doc.clone().filter(|_| self.chooser.other) {
             Some(d) => {
                 if let Some((key, label)) = d.key(id) {
@@ -1148,13 +1149,25 @@ impl DrawingEditor {
                 any = true;
                 read_rows.push(row_read(&name, false));
                 let label = name.clone();
-                list = list.child(row_base(SharedString::from(format!("dr-ch-asm-{id}")), 20.).child(div().truncate().child(crate::ui::user_text(name))).on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
+                // A configured assembly has a studio's configuration buttons, its inputs under the row, and goes in at what
+                // they are set to (live hm1228-drw-varlite).
+                let inputs = match self.doc.read(cx).session.doc.tab(id).map(|t| &t.content) {
+                    Some(TabContent::Assembly(a)) if other_doc.is_none() && !self.chooser.bom => a.configuration.inputs.clone(),
+                    _ => Vec::new(),
+                };
+                let open = !inputs.is_empty() && self.chooser.open.contains(&id);
+                let row = row_base(SharedString::from(format!("dr-ch-asm-{id}")), 20.).debug_selector(move || format!("dr-ch-asm-{id}"));
+                let row = row.when(!inputs.is_empty(), |d| d.min_h(noshape_ui::md(31.))).child(div().flex_1().min_w_0().truncate().child(crate::ui::user_text(name)));
+                list = list.child(row.when(!inputs.is_empty(), |d| d.child(self.config_buttons(id, cx))).on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
                     if this.chooser.bom {
                         this.pick_bom_tab(id, label.clone(), window, cx);
                     } else {
                         this.pick_tree(id, None, cx);
                     }
                 })));
+                if open {
+                    list = list.children(self.config_rows(id, &inputs, false, cx));
+                }
                 continue;
             }
             // Part Studios on and nothing else: the studio rows themselves.
