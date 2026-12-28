@@ -30,7 +30,17 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## Newest (12-28 07:46 UTC)
+## Newest (12-28 07:56 UTC)
+- **vibe2, one unit after the other, all in `vt.log`** (they swap psui-bom's checkout: don't edit there before INTER-DONE; since 07:52 waiting behind core-sliv6 for the build slot):
+  - psui-vt: drw had 275 passed, 1 failed: only drwro's own test, which had no view on its sheet. Fixed in the test (**psui-drwro is now 7237daea1e**). So psui-vt's drw0 is red twice over (callout counts), the other parts are as below.
+  - psui-vt2: ro0 red, ro ok, "RO-DONE" -> land psui-drwro; then ord1, ord2, ord (cfg2c), exf0, exf (exfit), "ORD-DONE".
+  - psui-vt3: sp0 red, sp ok, "SPLIT-DONE" -> land **psui-splitname** (SPLIT-TOOL-SURFACE-NAME: Split's Part tab takes a clicked surface whole; Face tab not measured, unchanged). Note: "Clicking a surface as Split's tool takes the whole surface."
+  - psui-vt4: ih0 red, ih1, ih2, ih3 ok, "INTER-DONE" -> land **psui-interhist** (SPLIT-PART-RELATED-ROWS: a part made by Intersect keeps what had changed its tools; model-core). Note: "Selecting a part made by Intersect also marks the features that had changed the parts it was made from."
+- **psui-cfg2b didn't compile** on ymini2 (07:49, a field left over from the rebase). Fixed: **psui-cfg2b = 3903891909, psui-cfg2c = 1d26ba6bc4** (parked). c1's waiting part 2 now has cfg2c's source and runs part 1 (its script counts one down), part 3 runs part 2; c1's END says rc 1 whatever comes, because of the first part: read the parts. n1 (nested) follows by itself.
+- FACE-BLEND-SIDE-OWNER is no fault of a name: the click (20, 0, 5) is exactly on the border of the 5 mm fillet.
+- My scratch folder went from 5.9 to 2.1 GB. Six branches wait for their first compile: write no new one before some of them are through.
+
+## Before that (12-28 07:46 UTC)
 - **vibe2 runs my crate tests** (lead: its build slot is free). Unit psui-vt, `vt.log`, logs in `vt/`: psui-tm2 (= main + tk2 + play2n + drwro, checked out in psui-bom) drw, drw0 red, asm, asm0 red (5), evl, core, ps, evl0 red, ps0 red, "VT-DONE". Green: land **psui-drwro** at once (no replay needed), then play2n and tk2 when their replays on spark (pl.log, tk.log) agree. Don't edit psui-bom before "ORD-DONE".
 - Then unit psui-vt2 (same log, swaps psui-bom's checkout): ord1, ord2 red, ord ok (all of drawing-ui) for psui-cfg2c; exf0 red, exf ok (all of assembly-ui) for psui-exfit; "ORD-DONE".
 - **psui-cfg2c = 11d27fa955** (on cfg2b, parked): the Sheets panel has the newest reference on top; a changed one goes there and stays on undo. Lands with cfg2b. Note: "In a drawing's Sheets panel, the reference you added or changed last is on top." Asked live2: order after reopening, another view of a lower row, the by-reference tab.
