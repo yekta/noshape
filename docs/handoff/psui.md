@@ -30,8 +30,9 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## Newest (12-28 04:12 UTC)
-- **spark is off since 03:58** (lead; the lead says when it's back): my replay tickets there are gone; psui-n0 and psui-rn4c stopped. When it's back: ~/tmp/psui/rn4/rn4.sh again (builds the app, plays the 68 mate/solver/drag takes first), then rn5.sh to finish. No clippy or tests there in the first gap.
+## Newest (12-28 04:19 UTC)
+- **CONFIGURED-MATERIAL-MASS** (lead: P1): its fix is on main since 433293940b (all four places, linked parts, both set: Mass wins, live2 12-27 12:05). Rest on **psui-cfgmass** (parked, from main, NOT compiled): title block's Mass of an assembly as its BOM (was a partial sum), BOM and drawing tests. To do: compile, see tests fail without the fix; an instance's Properties… in an assembly shows the part's own Material/Mass, not its configuration's (assembly_props.rs:42, :105; model: menus.rs open_part_meta; waits for live2, relay 12-28); tick the ticket. Then ROW-MENU-APPEARANCE-MIXED.
+- **spark** (back 04:03): ~/tmp/psui/rn4/rn4q.sh, one ticket at a time: builds psui-rel b682761c84 (its compile check), plays the 94, then the 119. Watcher unit psui-rn4c, rn4.log, results in rn5ok, rn4ok.
 - **psui-v0 (vibe2, v0.log)** is the compile check of all five (psui-bom = psui-merge5, re-merged 04:12): waits for the lead's ~/land/hold to go, qa's apps to end and 14 GB; gives up after 6 h.
 - **psui-cfg2 = 78dd700e09** (compile fix in, on the newest psui-rel; Replace… opens at the current document, replace-other2 t1/t2), **psui-cfgedit = 8f81490c9d** on it, **psui-nested = a4474dd4a7** (Update all makes no version of the document it runs in, e2e extended; live asked, relay 04:04). n1src/c1src: n1.sh archives nested when it starts; c1's source on ymini2 has the same crates code but psui-rel's last commit.
 - **DRW-REPLACE-STAYS-ARMED (P1, on main d1f645dc1e):** if psui-rel isn't green by about 08:00, land **psui-rearm = 08cd3680c9** (parked, on main d1f645dc1e: the drawing part and its test alone; then drop it from psui-rel's rebase).
