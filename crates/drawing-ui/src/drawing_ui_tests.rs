@@ -3539,10 +3539,9 @@ fn replace_takes_the_configuration_set_in_the_chooser(cx: &mut TestAppContext) {
         let part = shown(cx).1;
         cx.update(|cx| editor.update(cx, |e, cx| e.open_replace_chooser(Reference { tab: studio, part, version: None }, false, false, cx)));
         draw(cx, window);
-        if !cx.update(|cx| editor.read(cx).chooser.open.contains(&studio)) {
-            press(cx, window, &format!("dr-ch-ps-{studio}"));
-            draw(cx, window);
-        }
+        assert!(cx.update(|cx| editor.read(cx).chooser.open.is_empty()), "the studios closed again (live hm1228-drw-tworefs)");
+        press(cx, window, &format!("dr-ch-ps-{studio}"));
+        draw(cx, window);
         if let Some(size) = size {
             pick(cx, window, &format!("dr-ch-cfg-{studio}-{input}"), size);
         }
