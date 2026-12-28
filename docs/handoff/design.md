@@ -11,6 +11,10 @@
 - spark: old app tests withdrawn. `design-apps3` waits for look's parked build (pid 2032596), then builds ring3B (tip) and ring3A (main eb18df7234), and replaces
   ringnx by ring3B; ends APP3-DONE. `design-cr3` (cr3.log) then compares Classic, six tickets, ends CR-DONE. `design-nx6` (nx6.log) after it: retakes
   nx31-01, small windows nx31-02-s, callouts and compare nx31-03, 125 % nx31-04-q, 100 % nx31-05-o. design-back: nx2nd, nx3rd, nx4th.
+- (06:05) red18 goes on after TIP-DONE with agent/design-even as a patch: clippy and tests, lines "EXIT n even <crate>". The comparison is four tickets (cr3.sh);
+  the first begins with nx31-00 (Insert Variable Studio, VS Configurations, tab manager, new app): check at 200 %, send to the lead.
+- Lead: NO build or sync in `design-next` on spark after apps3 until both waiting picture tickets (1883331 gallery, 1866887 nxq2) are through.
+  Land the four pieces as soon as red18's tip part and the comparison are clean; then design-switch, then design-even.
 - Expected Classic differences only: Explode step's click-away, a drawing's sheet frame dimension, tabs overflowing the bar, the Release name's border
   (#cccccc again, ticket RELEASE-NAME-BORDER-CLASSIC: tick it after the landing). CLASSIC-BRANCH-NAME-CREAM stays open: Classic isn't changed.
 - After the landing, stacked, each landed alone: `agent/design-switch` `2077b14402`, then `agent/design-even` `397320b30d` (step 5's points, Import's cards).
