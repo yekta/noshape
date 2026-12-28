@@ -723,7 +723,7 @@ fn every_box_of_the_part_studios_panels_stands_on_the_scale(cx: &mut TestAppCont
         ("Inspection", |v, w, cx| v.toggle_panel(RightPanel::Inspection, w, cx)),
         ("Select default tolerances", |v, w, cx| {
             v.toggle_panel(RightPanel::Inspection, w, cx);
-            v.open_default_tolerances_picker(cx);
+            v.open_default_tolerances_picker(w, cx);
         }),
         ("The flat view's Select other", |v, _, _| {
             let rows = vec![("Reference side".into(), FlatRow::Side(true)), ("Back side".into(), FlatRow::Side(false))];

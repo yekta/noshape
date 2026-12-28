@@ -3435,3 +3435,46 @@ fn in_the_new_look_the_graphics_menu_opens_with_no_row_lit(cx: &mut TestAppConte
     assert_eq!(lit(0.), serde_json::Value::Null, "right after the click");
     assert_eq!(lit(12.), serde_json::json!(0), "the pointer on the first row");
 }
+
+/// The search of "Select default tolerances" narrows the lists below it, in Classic and in the new look.
+#[gpui::test]
+fn the_default_tolerances_search_narrows_its_lists(cx: &mut TestAppContext) {
+    noshape_ui_test_support::run_in_each_theme(module_path!(), "the_default_tolerances_search_narrows_its_lists", crate::theme::set_dark);
+    let l = studio(cx, "default-tolerances-search", 1.0);
+    cx.update_window(l.window, |_, w, cx| {
+        l.view.update(cx, |v, cx| {
+            v.toggle_panel(crate::part_studio::config_panel::RightPanel::Inspection, w, cx);
+            v.open_default_tolerances_picker(w, cx);
+        })
+    })
+    .unwrap();
+    let offered = |cx: &mut TestAppContext, list: &str| {
+        l.click(cx, list, NONE);
+        let rows = l.menu(cx);
+        l.keys(cx, "escape");
+        rows
+    };
+    let grades = ["ISO 2768-c", "ISO 2768-f", "ISO 2768-m", "ISO 2768-v"];
+    assert_eq!(offered(cx, "dtol-class"), grades);
+    let search = |cx: &mut TestAppContext, typed: &str| {
+        cx.update_window(l.window, |_, w, cx| {
+            let field = l.view.read(cx).ui.insp.search.as_ref().expect("the search").0.clone();
+            field.update(cx, |s, cx| s.focus(w, cx));
+        })
+        .unwrap();
+        l.keys(cx, "secondary-a");
+        gpui_kit::VisualTestContext::from_window(l.window, cx).simulate_input(typed);
+        draw(cx, l.window);
+    };
+    search(cx, "2768-m");
+    assert_eq!(offered(cx, "dtol-class"), ["ISO 2768-c", "ISO 2768-m"]);
+    assert_eq!(offered(cx, "dtol-type"), ["ISO 2768-1"]);
+    search(cx, "zzz");
+    for list in ["dtol-library", "dtol-type", "dtol-class"] {
+        assert!(l.bounds(cx, list).is_none(), "{list}");
+    }
+    search(cx, "iso");
+    assert_eq!(offered(cx, "dtol-class"), grades);
+    let applied = cx.update(|cx| l.view.read(cx).studio(cx).and_then(|s| s.default_tolerances.clone()));
+    assert_eq!(applied.as_deref(), Some("ISO 2768-c"), "a search applies nothing");
+}

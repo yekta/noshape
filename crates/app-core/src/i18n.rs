@@ -499,4 +499,17 @@ mod tests {
         assert_eq!(de.get("Mate connector").map(String::as_str), Some("Verknüpfungsverbindung"));
         assert_eq!(load("names-ja").get("Fastened").map(String::as_str), Some("固定"));
     }
+
+    /// A modelling tool is called the same in the toolbar and its search as in the names of its features.
+    #[test]
+    fn a_tool_is_named_as_its_features() {
+        for (code, _) in LANGUAGES.iter().filter(|(c, _)| *c != DEFAULT) {
+            let names = load(&format!("names-{code}"));
+            for tool in ["Draft", "Rib", "Shell", "Loft", "Sweep", "Hole"] {
+                let Some(name) = names.get(tool) else { continue };
+                assert_eq!(table(code).get(tool), Some(name), "{code}: {tool}");
+            }
+        }
+        assert_eq!(table("zh-CN").get("Draft").map(String::as_str), Some("拔模"));
+    }
 }
