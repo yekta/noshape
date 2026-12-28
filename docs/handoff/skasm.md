@@ -1,6 +1,6 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-28 01:46 UTC. Read docs/DECISIONS.md first; history (all states until 12-27 22:46) is in docs/handoff/archive/skasm.md.
+Updated 2026-12-28 02:20 UTC. Read docs/DECISIONS.md first; history (all states until 12-27 22:46) is in docs/handoff/archive/skasm.md.
 
 ## Orders in force (the lead, 12-28 00:06 and 00:24)
 - For the 05:00 cut nothing more that touches the sketch solver or FeatureScript is queued. The hem, the dropped points and the pedal's chamfer are one branch and one Mac ticket.
@@ -21,12 +21,20 @@ Not committed: SKETCH-ARC-PROFILE-DRAG (solver.rs `drag_weights`, test a_mirrore
 dimensioned: the rim's drag is right in all 8 variants; (b) an arc's end lying on a line the drag doesn't take is held: for the bottom's drag, whose second pass starts from the half circle's
 singular end and slides 10 mm a step. (b) is in skasm-sk1's run.
 
-## Running (each has a systemd unit here and a waiter wt.sh UNIT FILE REGEX)
-- **skasm-sk1** (spark's build queue): the solver's tests with (a) and (b); log ~/agents/skasm-perp/sk1.log there. Green: commit, then copy the branch's changed files to ymini2's
-  agents/skasm-perp/src before skasm-whole starts.
-- **skasm-gap2** (spark's build queue): the Infento document's pedal, faces, edges and volume after Chamfer 3 and Fillet 3 (gap2.txt).
-  spark's copy of the worktree holds probe sources (kernel_robustness.rs, cli/tests/zz_pedal.rs and its mod line): sync it before any other run there.
-- **skasm-whole** (ymini2, whole.txt, behind qa): model, custom, sketch and scene tests, the slow set, clippy, 3,738 takes, UI crate.
+Not committed either: the parity translator (crates/ops/src/parity.rs, tests/parity.rs), three of 1dc32b's sketches lost their constraints: a flipped distance (-5 mm) to a circle was measured
+with its sign (centres for near sides); arcs one inside the other are measured from one's near to the other's far side (near_far); a Concentric of two points becomes their Coincident.
+Only those three sketches of the corpus change their measure (/root/tmp/skasm/negd.py).
+
+## Running (each has a systemd unit here and a waiter wt.sh UNIT FILE REGEX; spark's wait until 03:45, the lead)
+- **skasm-whole** (ymini2, whole.txt, first in the queue behind qa): now the hem fix alone first, then the slow set, model and custom, clippy (at most 40 min, committed sources only). The solver,
+  scene, takes and UI part is whole2-host.tmp.sh there and in the worktree: a second ticket once the solver change is in.
+- **skasm-sk1** (spark's build queue): the solver's tests with (a) and (b); log ~/agents/skasm-perp/sk1.log there. Green: commit, copy the changed files to ymini2, start whole2.
+- **skasm-gap2** (spark's build queue): the pedal's faces, edges and volume after Chamfer 3 and Fillet 3 (gap2.txt). spark's copy of the worktree holds probe sources
+  (kernel_robustness.rs, cli/tests/zz_pedal.rs and its mod line): sync it before any other run there.
+- **skasm-inf5** (spark, inf5.txt): the translator's tests, then Infento's three studios against live, logs inf4/asm-infento-subs-*.main.diff.log; read with chg.py (put `main` for `side`). Commit the
+  translator if its tests are green and no studio has more differences than before (334, 173, 144). Open: 1dc32b's Sketch 1 loses its constraints too, alone it doesn't move (rep1.py): read its trace.
+- **skasm-br** (spark, br.txt): hm1218-bracket t1 and t2, hm1218-vperp2 t1, hm1224-dimown-radius t1 in v0.4.120's app: they judge SKETCH-LINE-FROM-EDGE-VERTICAL and TAKES-1225-SKETCH
+  (qa plays dimown-diameter t2 and dimown-radius t2). vperp2 s109 in the take player is the player's, not ours.
 
 ## Waiting for live2
 hm1227-offset-reach-start and -fine (SKETCH-OFFSET-DISTANCE-FROM-CLICK: a second click within about 7 to 9 px of the curve makes no copy; change nothing until read), another tool
