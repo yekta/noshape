@@ -9977,7 +9977,8 @@ OpOut scaled_blend(const TopoDS_Shape& input, bool checked, double size, const c
       if ((std::isfinite(tighten_new_tolerances(input, r, accurate(input))) || !loose_vertices_overlap(input, r)) &&
           new_vertex_tolerance(input, r) <= size)
       {
-        if (working_scale() == 1.0 || !too_loose(new_tolerance(input, r), size))
+        // (A chamfer has no mitre to walk: as built, rings-loft's overlapping ones are refused from it.)
+        if (working_scale() == 1.0 || std::strcmp(what, "chamfer") == 0 || !too_loose(new_tolerance(input, r), size))
           return as_is.finish(r, h);
         loose = {r, h};
       }
