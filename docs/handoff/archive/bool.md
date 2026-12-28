@@ -8310,3 +8310,29 @@ A3. SLOW MADE-UP SHELLS (GO4 END: 1,232 rows, c2/ss2/slowrow.py). Same body, ove
    with main (gg), the mended stack (redc) and "give up sooner" (soon), two rounds. Find what the outward ones spend, mend it or tell the lead the numbers.
    Idea: put bool-sooner (a716ff33a9 + uncommitted c2/ss2/soon/crates/kernel/cpp/shell_sheets.cpp, driver vb/ws.soon, two small changes) into the stack
    before its gate starts, so one gate does both. All names go into SHELL-GIVE-UP-SOONER, the slower formerly wrong bodies too.
+## Taken out of the handoff 12-28 13:28 UTC (finished or replaced)
+A. LEAD'S PLAN (12:28): core's fillet change AND the Shell stack both go into 0.4.122 (05:00 cut), both on main by ~02:30, core's first; if only one fits, core's.
+   CORE'S GATE, armed, NOTHING QUEUED: core's final sha comes ~15:30 in the relay file core-to-bool-1228.md, with an environment variable that prints a line where
+   the changed place runs. Not b8c64f538f, 1902c847ff or fc90b98372 (untested; merges cleanly). Then ONE command: bash c2/mc/again.sh <sha> (merges it onto main 09129003a6 in bool-newton, which must
+   be clean; prints how many of main's own commits it brings along: 0 wanted). It starts bool-mcb2 (vibe2 program, c2/mc/build.out "MCB END"), bool-mc
+   (c2/mc/gate.sh: tickets pair1 = 242 documents + own chamfer picks, pair2 = own edge + face picks, times0-2 alone; gate.out "MC END"; ticket pids in
+   c2/mc/tickets) and bool-macg (ymini2: the public picks, 400 chamfer, 800 edge, 804 face; c2/mc/mac/gate.out "MACG END"). None of it has run yet, only bash -n.
+   Send the lead pair1's ticket pid as soon as it is queued. After 17:40 ymini may take a part of the Mac's picks (both sides on one machine).
+   Baselines building now: vibe2 unit bool-mcb -> c2/mc/base.out "BASE END" "BASE OK" (the first try was ended
+   from outside, SIGTERM at 12:42, short of memory; c2/mc/base2.sh tries up to five times, once 9 GB are free, now in vibe2's build queue); ymini2 unit bool-macb -> c2/mc/mac/mb.out "PUT END mb <sha> 0". gate.sh needs cli-mb of 09129003a6 in trim/binaries.
+   core's changed place + dock's "USB Pencere R" (253 ms in v0.4.120) and "Kapak Alt R" (156 ms) by name in the times. Tell core keepvert goes with bool-sewn's gate.
+A2. THE SHELL STACK: bool-stackland = parked/bool-stackland = 2044cab286 (the bool-soon worktree stands on it, leave it there). The three red tests are mended:
+   hose cups (all four faces as live: 30, 22, 41, 33), bent pipe (main fails too; now two walls, half the pipe's volume). NEW COMMIT 2044cab286: the check "a wall
+   thicker than asked" laid its points over all the space round an outward part (0 to 13 in the wall) and took a corner of three walls (1.73 t) for too thick;
+   right bodies went to the slabs. three-blocks_02/05/26/27_o2 now take 1.4 to 2 s against main's 4 to 5; 02 and 26 the same body, 05 and 27 +181.5 and
+   +396.1 mm3: right by points and by hand, main's miss wall past the opening's smooth edge. Test an_outward_walls_corners_are_no_wall_too_thick.
+   211 private Shells: two parts use the changed sliver rule, both bodies as main's; none is outward. All made-up outward rows, before against after:
+   unit bool-outrows -> c2/stk/red/outrows/rows "OUT END" (80 of 182 at 13:08, no other body so far), read with c2/stk/red/outcmp.py (BODY = another body: judge
+   by points). The denser check costs about 0.1 s: blocks-on-a-web_02_o2 1.15 -> 1.28 s, _13_o2 1.04 -> 1.25: time those against main (vb/ws.gg) in turns.
+   RUNNING from bool-soon: bool-x86 -> c2/stk/x86/all.out "X86 END brep 0 kernel 0" (its brep part is still afa63d60e0's, the kernel part 2044cab286's), bool-mact ->
+   c2/stk/mg/all.out "MACT END shell 0 brep 0 kernel 0" (source there is 2044cab286's; the lead's order holds the ticket behind core's).
+   GATE, straight behind core's parts: `bash c2/ss2/gate/go3.sh 2044cab286` as a unit (refuses unless both test lines are green; builds the merge onto 09129003a6,
+   clears the old stack's results, then walk, pin, pout, times, a ticket each; "STG3 END"). Not run yet, only bash -n. Baseline = cli-seal's stored results: main's
+   kernel has changed since only in mesh*.cpp. The hose cups and the bent pipe are done by driver (c2/stk/red/hosec.out). Then clippy, rebase, land.
+   After landing tell the lead: main's Ok on the jack at 2 mm (11,646.64) is wrong and changes; SHELL-INWARD-WALL-STOPS-SHORT by name for qa;
+   neck-to-a-folding-block 0, 2, 5; three-blocks_05/27 outward; the slower ones by name; documents whose volume changes; send qa the slow cases.
