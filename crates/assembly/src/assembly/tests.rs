@@ -545,6 +545,94 @@ fn a_ball_drag_turns_as_an_arcball() {
     assert!(turn.angle_between(live) < 0.4f64.to_radians(), "{:.2}° off live's turn", turn.angle_between(live).to_degrees());
 }
 
+/// Live hm1228-asm-draglim-planar t1: a Planar mate's X free from its start to 10 mm on, Y from its start to 10 mm back,
+/// the part held 8.75 mm over its mate point and 2.2 mm beside it. It follows the pointer unturned as far as the limits let
+/// it; past them the mate point stays at the limit and the part turns about it, to bring the held point nearest the pointer.
+#[test]
+fn a_planar_drag_past_its_limits_turns_about_the_mate_point() {
+    let f = doc_with(vec![block_studio()]);
+    let mut ev = AssemblyEvaluator::new();
+    let (body, r) = body_of(&mut ev, &f.doc, f.studios[0]);
+    let held_by = |limits: Vec<(String, Limits)>, at: DVec3| {
+        let mut m = mate(10, MateType::Planar, conn(2, face_with(&r, "CapStart"), Inference::Centroid), conn(1, face_with(&r, "CapEnd"), Inference::Centroid));
+        m.limits = limits;
+        Assembly {
+            instances: vec![part_instance(1, "Block <1>", f.studios[0], body.clone(), DVec3::ZERO, true), part_instance(2, "Block <2>", f.studios[0], body.clone(), at, false)],
+            mates: vec![m],
+            ..Default::default()
+        }
+    };
+    let rest = DVec3::new(0.0, 0.0, 0.01);
+    let mut values_at = |x: f64, y: f64| ev.evaluate(&f.doc, &held_by(vec![], rest + DVec3::new(x, y, 0.0)), &SolveOptions::default(), None).mates[0].values;
+    let (v0, vx, vy) = (values_at(0.0, 0.0), values_at(0.001, 0.0), values_at(0.0, 0.001));
+    let range = |from: f64, ahead: bool| {
+        let (lo, hi) = if ahead { (from, from + 0.01) } else { (from - 0.01, from) };
+        Limits { min: Some(ExprValue::new(format!("{} mm", lo * 1e3))), max: Some(ExprValue::new(format!("{} mm", hi * 1e3))) }
+    };
+    assert!((vx[1] - v0[1]).abs() > 0.9e-3 && (vy[2] - v0[2]).abs() > 0.9e-3, "the mate's X and Y are the world's: {v0:?} {vx:?} {vy:?}");
+    let asm = held_by(vec![("x".into(), range(v0[1], vx[1] > v0[1])), ("y".into(), range(v0[2], vy[2] < v0[2]))], rest);
+    let res = ev.evaluate(&f.doc, &asm, &SolveOptions::default(), None);
+    assert!(res.mates[0].ok, "{:?}", res.mates[0].message);
+    let start: std::collections::HashMap<_, _> = res.solved.placements.iter().cloned().collect();
+    let pose0 = eval::placement_to_frame(&start[&InstanceId(2)]);
+    let mate_point = DVec3::new(0.02, 0.01, 0.01);
+    let view = DVec3::new(-0.433013, 0.75, -0.5);
+    let up = DVec3::new(-0.25, 0.433013, 0.866025);
+    // The pointer's move, right and down in px of 0.064755 mm: the mate point's move in mm and the turn, in degrees.
+    let pulled = |beside: DVec3, right_px: f64, down_px: f64| {
+        let held = mate_point + beside * 1e-3;
+        let to = held + (view.cross(up) * right_px - up * down_px) * 0.064755e-3;
+        let opts = SolveOptions { drags: vec![(InstanceId(2), pose0.inverse().transform_point(held), to)], drag_view: Some(view), start: Some(start.clone()), skip_dof: true, ..Default::default() };
+        let s = res.prepared.solve_drag(&opts, &[held], true).0;
+        let now = eval::placement_to_frame(&s.placement(InstanceId(2)).unwrap());
+        let x = now.rotation * pose0.rotation.inverse() * DVec3::X;
+        let at = (now.transform_point(pose0.inverse().transform_point(mate_point)) - mate_point) * 1e3;
+        (at, x.y.atan2(x.x).to_degrees())
+    };
+    let near = DVec3::new(-1.0825, 1.875, 8.75);
+    for (right, down, (x, y), turn, by) in [
+        (100.24, 28.94, (7.49, 0.0), 0.0, 0.5),
+        (164.04, 47.36, (10.0, 0.0), -61.7, 3.0),
+        (191.38, 55.25, (10.0, 0.0), -90.6, 3.0),
+        (-24.7, -7.1, (0.0, 0.0), 38.1, 3.0),
+        (-41.2, -11.9, (0.0, 0.0), 55.8, 3.0),
+    ] {
+        let (at, turned) = pulled(near, right, down);
+        assert!((at - DVec3::new(x, y, 0.0)).length() < 0.06, "{right} px right: the mate point is {at:?} mm on, live's {x}, {y}");
+        assert!((turned - turn).abs() < by, "{right} px right: turned {turned}°, live's {turn}°");
+    }
+}
+
+/// Live hm1228-asm-draglim-pinlim t1: a Pin slot pulled past its slide's limit stays at it and turns with the pointer.
+#[test]
+fn a_pin_slot_drag_past_its_limit_turns_there() {
+    let f = doc_with(vec![block_studio()]);
+    let mut ev = AssemblyEvaluator::new();
+    let (body, r) = body_of(&mut ev, &f.doc, f.studios[0]);
+    let mut m = mate(10, MateType::PinSlot, conn(2, face_with(&r, "CapStart"), Inference::Centroid), conn(1, face_with(&r, "CapEnd"), Inference::Centroid));
+    m.limits = vec![("x".into(), Limits { min: Some(ExprValue::new("-2 mm")), max: Some(ExprValue::new("2 mm")) })];
+    let asm = Assembly {
+        instances: vec![part_instance(1, "Block <1>", f.studios[0], body.clone(), DVec3::ZERO, true), part_instance(2, "Block <2>", f.studios[0], body, DVec3::new(0.0, 0.0, 0.01), false)],
+        mates: vec![m],
+        ..Default::default()
+    };
+    let res = ev.evaluate(&f.doc, &asm, &SolveOptions::default(), None);
+    assert!(res.mates[0].ok, "{:?}", res.mates[0].message);
+    let start: std::collections::HashMap<_, _> = res.solved.placements.iter().cloned().collect();
+    let pose0 = eval::placement_to_frame(&start[&InstanceId(2)]);
+    let pin = DVec3::new(0.02, 0.01, 0.01);
+    let held = pin + DVec3::new(0.0, 0.008, 0.005);
+    for by in [DVec3::new(0.03, 0.0, 0.0), DVec3::new(-0.03, 0.0, 0.0), DVec3::new(0.05, -0.02, 0.0)] {
+        let opts = SolveOptions { drags: vec![(InstanceId(2), pose0.inverse().transform_point(held), held + by)], drag_view: Some(DVec3::Z), start: Some(start.clone()), skip_dof: true, ..Default::default() };
+        let s = res.prepared.solve_drag(&opts, &[held], true).0;
+        assert!((s.mate_values[&MateId(10)][1].abs() - 0.002).abs() < 1e-7, "{by:?}: the slide is at {} mm", s.mate_values[&MateId(10)][1] * 1e3);
+        let now = eval::placement_to_frame(&s.placement(InstanceId(2)).unwrap());
+        let centre = now.transform_point(pose0.inverse().transform_point(pin));
+        let (arm, pull) = (now.transform_point(pose0.inverse().transform_point(held)) - centre, held + by - centre);
+        assert!(arm.truncate().angle_to(pull.truncate()).abs() < 1e-3, "{by:?}: points at the pointer: {arm:?} {pull:?}");
+    }
+}
+
 #[test]
 fn interference_bom_and_explode() {
     let f = doc_with(vec![block_studio()]);
