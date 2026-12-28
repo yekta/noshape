@@ -161,14 +161,33 @@ impl DrawingEditor {
                 }
                 None => {
                     let defaults = self.reference_inputs(tab, version.as_deref(), cx).defaults();
-                    self.edit("Change configuration", cx, |dr| {
-                        noshape_scene::drawing_tools::view_edit::change_configuration(dr, tab, &part, &values, &defaults);
-                    })
+                    let mut held = noshape_model::drawing::HeldViews::of(&self.drawing, &self.sources);
+                    let mut dr = self.drawing.clone();
+                    noshape_scene::drawing_tools::view_edit::change_configuration(&mut dr, tab, &part, &values, &defaults);
+                    held.settle(&mut dr, &self.sources);
+                    self.commit_as("Change configuration", dr, !held.is_empty(), cx);
+                    self.held = held;
                 }
             }
             self.ensure_sources(false, cx);
         }
         cx.notify();
+    }
+
+    /// A changed configuration's source is in: the views' new places join the change, one undo step.
+    pub(crate) fn settle_held(&mut self, cx: &mut Context<Self>) {
+        if self.held.is_empty() {
+            return;
+        }
+        let (mut held, mut dr) = (std::mem::take(&mut self.held), self.drawing.clone());
+        let moved = held.settle(&mut dr, &self.sources);
+        self.held = held;
+        if moved {
+            self.commit_as("Change configuration", dr, true, cx);
+        }
+        if self.held.is_empty() {
+            self.doc.update(cx, |d, cx| d.flush_pending(cx));
+        }
     }
 
     /// A configured reference's selection, input by input ("Size", "Small"), as its Sheets panel hover shows it (help

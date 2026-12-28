@@ -336,3 +336,57 @@ pub fn drag_views(sheet: &mut Sheet, dragged: &[ViewId], d: [f64; 2]) {
         }
     }
 }
+
+/// Views as they show their model before a change of its configuration: each one's sheet index, id, source and the
+/// view point at its position.
+#[derive(Clone, Debug, Default)]
+pub struct HeldViews(Vec<(usize, ViewId, views::SourceKey, [f64; 2])>);
+
+impl HeldViews {
+    pub fn of(d: &Drawing, sources: &views::Sources) -> Self {
+        let at = |s: &Sheet, id: ViewId| Some((views::view_source(s, id)?.0, model_point(d, s, id, sources)?));
+        Self(d.sheets.iter().enumerate().flat_map(|(i, s)| s.real_views().filter_map(move |v| at(s, v.id).map(|(k, o)| (i, v.id, k, o)))).collect())
+    }
+
+    /// Moves the views whose source has changed since so that the model keeps its place on the sheet (live
+    /// hm1228-drw-varviews): a view's position is its new centre. Those whose new source isn't in `sources` yet stay
+    /// held; the others are done. Returns whether a view moved.
+    pub fn settle(&mut self, d: &mut Drawing, sources: &views::Sources) -> bool {
+        let mut moves = Vec::new();
+        self.0.retain(|(i, id, old, from)| {
+            let Some((s, (key, _))) = d.sheets.get(*i).and_then(|s| Some((s, views::view_source(s, *id)?))) else { return false };
+            if key == *old {
+                return false;
+            }
+            if !sources.contains_key(&key) {
+                return true;
+            }
+            if let Some(to) = model_point(d, s, *id, sources) {
+                let k = views::view_scale(s, *id) * 1000.0;
+                moves.push((*i, *id, views::rotate2([(to[0] - from[0]) * k, (to[1] - from[1]) * k], views::view_rotation(s, *id))));
+            }
+            false
+        });
+        moves.retain(|(_, _, m)| m[0].hypot(m[1]) > 1e-9);
+        for (i, id, m) in &moves {
+            if let Some(v) = d.sheets[*i].view_mut(*id) {
+                v.position = [v.position[0] + m[0], v.position[1] + m[1]];
+            }
+        }
+        !moves.is_empty()
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.0.is_empty()
+    }
+}
+
+/// The view point at the position of a view centred on its model (not a detail, flat pattern or sketch view).
+fn model_point(d: &Drawing, s: &Sheet, id: ViewId, sources: &views::Sources) -> Option<[f64; 2]> {
+    let v = s.view(id)?;
+    if v.flat || matches!(v.kind, ViewKind::Detail { .. }) || views::sketch_of(s, id).is_some() {
+        return None;
+    }
+    let (key, part) = views::view_source(s, id)?;
+    views::source_origin(sources, &key, part.as_ref(), &views::view_frame(d, s, id)?, views::view_scale(s, id))
+}
