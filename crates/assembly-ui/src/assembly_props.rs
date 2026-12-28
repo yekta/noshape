@@ -9,6 +9,9 @@ use std::rc::Rc;
 
 pub use noshape_ops::assembly::DynTarget;
 use noshape_model::assembly::BomBehavior;
+use noshape_model::configured_properties::part_properties_in;
+use noshape_model::partstudio::{PartProperties, PartStudio};
+use noshape_ops::studio::{apply_part_values, set_part_properties, PartPropertyValues};
 
 /// The dialogs' gray "?" help button (14 px, `#888`).
 pub(super) fn help_dot() -> Div {
@@ -16,6 +19,13 @@ pub(super) fn help_dot() -> Div {
 }
 
 use crate::properties_dialog::parse_mass;
+
+/// `body`'s own properties, and those it has in configuration `config`.
+fn part_and_configured(ps: &PartStudio, body: &BodyId, config: &ConfigValues) -> (PartProperties, PartProperties) {
+    let own = ps.part_properties.get(body).cloned().unwrap_or_default();
+    let shown = part_properties_in(ps, body, config).map(|p| p.into_owned()).unwrap_or_default();
+    (own, shown)
+}
 
 impl AssemblyView {
     /// Instance row › Properties…: the metadata of the part (or
@@ -35,27 +45,29 @@ impl AssemblyView {
     pub(super) fn open_metadata_of(&mut self, inst: Instance, path: Vec<InstanceId>, window: &mut Window, cx: &mut Context<Self>) {
         match inst.source.clone() {
             InstanceSource::Assembly { assembly, .. } => self.open_assembly_properties(assembly, window, cx),
-            InstanceSource::Part { studio, body, .. } => {
-                let (props, name) = {
+            InstanceSource::Part { studio, body, config } => {
+                // (The nested one's own configuration, as its subassembly's gives it.)
+                let config = self.result.occurrences.iter().find(|o| o.path.starts_with(&path) && o.body == body).map(|o| o.config.clone()).unwrap_or(config);
+                let (props, shown, name) = {
                     let doc = &self.doc.read(cx).session.doc;
-                    let props = match doc.tab(studio).map(|t| &t.content) {
-                        Some(TabContent::PartStudio(ps)) => ps.part_properties.get(&body).cloned().unwrap_or_default(),
+                    let (props, shown) = match doc.tab(studio).map(|t| &t.content) {
+                        Some(TabContent::PartStudio(ps)) => part_and_configured(ps, &body, &config),
                         _ => Default::default(),
                     };
                     let name = self.result.occurrences.iter().find(|o| o.path.starts_with(&path) && o.body == body).map(|o| o.body_name.clone()).unwrap_or_else(|| inst.name.rsplit_once(" <").map(|(b, _)| b.to_string()).unwrap_or(inst.name.clone()));
-                    (props, name)
+                    (props, shown, name)
                 };
                 // The computed mass off the UI thread (a big imported part takes seconds): "Calculating…" until it comes.
-                let part = self.result.occurrences.iter().find(|o| o.path.starts_with(&path)).filter(|_| props.material.is_some()).map(|o| (o.context.clone(), o.body.clone()));
-                let density = props.density;
+                let part = self.result.occurrences.iter().find(|o| o.path.starts_with(&path)).filter(|_| shown.material.is_some()).map(|o| (o.context.clone(), o.body.clone()));
+                let density = shown.density;
                 let mass = cx.background_spawn(async move {
                     let (ctx, body) = part?;
                     let m = noshape_model::regen::measure::mass_properties(&ctx, std::slice::from_ref(&body), &|_: &BodyId| density)?.mass?;
                     Some(format!("{} kg", noshape_units::to_fixed(m, 4)))
                 });
-                let spec = MetaSpec {
+                let mut spec = MetaSpec {
                     category: "Onshape Part",
-                    material: Some(props.material.clone().unwrap_or_else(|| "Unassigned".into())),
+                    material: Some(shown.material.clone().unwrap_or_else(|| "Unassigned".into())),
                     computed_mass: None,
                     bom_options: None,
                     drawing_info: None,
@@ -65,28 +77,33 @@ impl AssemblyView {
                         part_number: props.part_number.clone().unwrap_or_default(),
                         revision: props.revision.clone().unwrap_or_default(),
                         meta: props.meta.clone(),
-                        mass_override: props.mass_override.map(|m| format!("{m} kg")),
+                        mass_override: shown.mass_override.map(|m| format!("{m} kg")),
                         bom: 0,
                         drawing: None,
                     },
                 };
+                let configured = match self.doc.read(cx).session.doc.tab(studio).map(|t| &t.content) {
+                    Some(TabContent::PartStudio(ps)) => spec.values.take_configured(ps, &body, &config),
+                    _ => Vec::new(),
+                };
+                let (kept, own_mass) = (configured.clone(), props.mass_override);
                 let (doc, view, pieces) = (self.doc.clone(), cx.entity(), self.pieces_of(studio, &body));
                 crate::properties_dialog::open_properties_mass_later(
                     spec,
                     mass,
+                    configured,
                     move |v, _, cx| {
                         let body = body.clone();
+                        let values = PartPropertyValues {
+                            name: v.name.clone(),
+                            description: v.description.clone(),
+                            part_number: v.part_number.clone(),
+                            revision: v.revision.clone(),
+                            meta: v.meta.clone(),
+                            mass_override: if kept.contains(&"Mass") { own_mass } else { v.mass_override.as_deref().and_then(parse_mass) },
+                        };
                         doc.update(cx, |d, cx| {
-                            d.edit_studio(studio, &format!("Properties : {}", v.name), cx, |ps| {
-                                ps.keep_pieces_look(&body, &pieces);
-                                let p = ps.part_properties.entry(body).or_default();
-                                p.name = Some(v.name.clone());
-                                p.description = Some(v.description.clone()).filter(|s| !s.is_empty());
-                                p.part_number = Some(v.part_number.clone()).filter(|s| !s.is_empty());
-                                p.revision = Some(v.revision.clone()).filter(|s| !s.is_empty());
-                                p.meta = v.meta.clone();
-                                p.mass_override = v.mass_override.as_deref().and_then(parse_mass);
-                            });
+                            d.edit_studio(studio, &format!("Properties : {}", v.name), cx, |ps| set_part_properties(ps, &body, &values, &kept, &pieces));
                         });
                         view.update(cx, |this, cx| this.refresh_scene(true, cx));
                     },
@@ -96,37 +113,45 @@ impl AssemblyView {
             }
             // A part of another document at a version (live 2464): its properties there, editable but for Name,
             // Not revision managed and the Mass override; Save writes them into that version, not the source's workspace.
-            InstanceSource::External { key, body: Some(body), .. } => {
+            InstanceSource::External { key, body: Some(body), config } => {
                 use crate::properties_dialog::{MetaSpec, MetaValues};
                 let Some(r) = crate::derived::ExternalRef::parse(&key) else { return };
-                let props = crate::derived::external_snapshot(&r.path, r.microversion)
-                    .ok()
-                    .and_then(|d| match d.tabs.iter().find(|t| t.id.to_string() == r.tab).map(|t| &t.content) {
-                        Some(TabContent::PartStudio(ps)) => ps.part_properties.get(&body).cloned(),
-                        _ => None,
-                    })
-                    .unwrap_or_default();
+                let config = self.result.occurrences.iter().find(|o| o.path.starts_with(&path) && o.body == body).map(|o| o.config.clone()).unwrap_or(config);
+                let snapshot = crate::derived::external_snapshot(&r.path, r.microversion).ok();
+                let ps = snapshot.as_ref().and_then(|d| match d.tabs.iter().find(|t| t.id.to_string() == r.tab).map(|t| &t.content) {
+                    Some(TabContent::PartStudio(ps)) => Some(ps),
+                    _ => None,
+                });
+                let (props, shown) = ps.map(|ps| part_and_configured(ps, &body, &config)).unwrap_or_default();
                 let name = self.result.occurrences.iter().find(|o| o.path.starts_with(&path) && o.body == body).map(|o| o.body_name.clone()).unwrap_or_else(|| inst.name.rsplit_once(" <").map(|(b, _)| b.to_string()).unwrap_or(inst.name.clone()));
-                let values = MetaValues {
+                let mut values = MetaValues {
                     name,
                     description: props.description.clone().unwrap_or_default(),
                     part_number: props.part_number.clone().unwrap_or_default(),
                     revision: props.revision.clone().unwrap_or_default(),
                     meta: props.meta.clone(),
-                    mass_override: props.mass_override.map(|m| format!("{m} kg")),
+                    mass_override: shown.mass_override.map(|m| format!("{m} kg")),
                     ..Default::default()
                 };
-                let meta = MetaSpec { category: "Onshape Part", material: Some(props.material.clone().unwrap_or_else(|| "Unassigned".into())), computed_mass: None, bom_options: None, drawing_info: None, values };
+                let configured = ps.map(|ps| values.take_configured(ps, &body, &config)).unwrap_or_default();
+                let kept: Vec<&str> = configured.iter().copied().chain(["Name"]).collect();
+                let meta = MetaSpec { category: "Onshape Part", material: Some(shown.material.clone().unwrap_or_else(|| "Unassigned".into())), computed_mass: None, bom_options: None, drawing_info: None, values };
                 let view = cx.entity();
                 crate::properties_dialog::open_properties_read_only(
                     meta,
                     vec!["Name", "Not revision managed", "Override"],
+                    configured,
                     move |v, _, cx| {
                         let mut p = props.clone();
-                        p.description = Some(v.description.clone()).filter(|s| !s.is_empty());
-                        p.part_number = Some(v.part_number.clone()).filter(|s| !s.is_empty());
-                        p.revision = Some(v.revision.clone()).filter(|s| !s.is_empty());
-                        p.meta = noshape_model::partstudio::ItemMeta { not_revision_managed: props.meta.not_revision_managed, ..v.meta.clone() };
+                        let values = PartPropertyValues {
+                            description: v.description.clone(),
+                            part_number: v.part_number.clone(),
+                            revision: v.revision.clone(),
+                            meta: noshape_model::partstudio::ItemMeta { not_revision_managed: props.meta.not_revision_managed, ..v.meta.clone() },
+                            mass_override: props.mass_override,
+                            ..Default::default()
+                        };
+                        apply_part_values(&mut p, &values, &kept);
                         let (r, body) = (r.clone(), body.clone());
                         let save = cx.background_spawn(async move { crate::derived::save_version_part_properties(&r, &body, p) });
                         let view = view.clone();
@@ -157,6 +182,7 @@ impl AssemblyView {
                 crate::properties_dialog::open_properties_read_only(
                     meta,
                     vec!["Name"],
+                    Vec::new(),
                     move |v, _, _| {
                         let description = (v.description != generated).then_some(v.description.clone());
                         super::standard_content::save_std_props(&spec, super::standard_content::StdProps { part_number: v.part_number.trim().to_string(), description });
