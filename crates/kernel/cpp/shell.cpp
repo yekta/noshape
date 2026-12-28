@@ -18231,6 +18231,8 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
     {
       if (dbg)
         std::fprintf(stderr, "sheets: %s\n", why.c_str());
+      if (!work.w.hit && sheets_left.nothing)
+        fail_op("shell failed (the walls fill the part: nothing left to hollow)");
       return false;
     }
     from_unjoined = false;
@@ -18269,14 +18271,7 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
                     nothing_left(simple ? 7000000 : 3500000) ||
                     (method == 0 && outward && !std::getenv("NOSHAPE_SHELL_NO_SMOOTH") && timed("smooth", [&] { return by_smooth(base, removed, thickness, sign, b); })) ||
                     // (The slabs' fuse is the slowest way: 25 s against 3 for a body both build, or no end.)
-                    (method == 0 && !outward && sheets_left.all && timed("sheets", [&] {
-                       if (by_sheets(SheetTry::Early, EARLY_SHEET_WORK))
-                         return true;
-                       if (sheets_left.nothing)
-                         fail_op("shell failed (the walls fill the part: nothing left to hollow)");
-                       return false;
-                     })) ||
-                    ((method == 0 || method == 2) && timed("slabs", [&] {
+                    (method == 0 && !outward && sheets_left.all && timed("sheets", [&] { return by_sheets(SheetTry::Early, EARLY_SHEET_WORK); })) ||                    ((method == 0 || method == 2) && timed("slabs", [&] {
                        t_slab_lines = t_slab_straight = no_wall = false;
                        from_unjoined = !joined.IsNull();
                        std::optional<ScopedWork> work;

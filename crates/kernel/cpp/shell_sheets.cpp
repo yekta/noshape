@@ -5066,6 +5066,67 @@ bool well_inside(const std::vector<TopoDS_Face>& inner, const std::vector<Kept>&
   return std::all_of(ok.begin(), ok.end(), [](char x) { return x != 0; });
 }
 
+// Brings a face's inner loops that lie a whole turn beside its outer one on a closed surface back into it. (The fuse may leave
+// a window's curves so, and the face then counts as broken.)
+static void loops_in_turn(const TopoDS_Shape& shape)
+{
+  TopTools_IndexedDataMapOfShapeListOfShape at;
+  TopExp::MapShapesAndAncestors(shape, TopAbs_EDGE, TopAbs_FACE, at);
+  for (TopExp_Explorer x(shape, TopAbs_FACE); x.More(); x.Next())
+  {
+    const TopoDS_Face               f = TopoDS::Face(x.Current().Oriented(TopAbs_FORWARD));
+    TopLoc_Location                 place;
+    const occ::handle<Geom_Surface> on = BRep_Tool::Surface(f, place);
+    if (f.NbChildren() < 2 || on.IsNull() || (!on->IsUPeriodic() && !on->IsVPeriodic()))
+      continue;
+    TopoDS_Shape rim;
+    double       u0 = 0, u1 = 0, v0 = 0, v1 = 0;
+    for (TopoDS_Iterator w(f); w.More(); w.Next())
+    {
+      double a0, a1, b0, b1;
+      if (w.Value().ShapeType() != TopAbs_WIRE)
+        continue;
+      BRepTools::UVBounds(f, TopoDS::Wire(w.Value()), a0, a1, b0, b1);
+      if (rim.IsNull() || (a1 - a0) * (b1 - b0) > (u1 - u0) * (v1 - v0))
+        rim = w.Value(), u0 = a0, u1 = a1, v0 = b0, v1 = b1;
+    }
+    for (TopoDS_Iterator w(f); w.More(); w.Next())
+    {
+      if (w.Value().ShapeType() != TopAbs_WIRE || w.Value().IsSame(rim))
+        continue;
+      double a0, a1, b0, b1;
+      BRepTools::UVBounds(f, TopoDS::Wire(w.Value()), a0, a1, b0, b1);
+      const double   du = on->IsUPeriodic() ? on->UPeriod() * std::round((u0 + u1 - a0 - a1) / 2 / on->UPeriod()) : 0;
+      const double   dv = on->IsVPeriodic() ? on->VPeriod() * std::round((v0 + v1 - b0 - b1) / 2 / on->VPeriod()) : 0;
+      const double   s  = 1e-6;
+      const auto     in = [&](double u, double v) { return a0 + u > u0 - s && a1 + u < u1 + s && b0 + v > v0 - s && b1 + v < v1 + s; };
+      bool           ok = (du != 0 || dv != 0) && !in(0, 0) && in(du, dv);
+      // (Another face on the surface goes by the same curves.)
+      for (TopExp_Explorer e(w.Value(), TopAbs_EDGE); e.More() && ok; e.Next())
+        for (const TopoDS_Shape& g : at.FindFromKey(e.Current()))
+        {
+          TopLoc_Location there;
+          ok = ok && (g.IsSame(f) || BRep_Tool::Surface(TopoDS::Face(g), there) != on || !there.IsEqual(place)) && !BRep_Tool::IsClosed(TopoDS::Edge(e.Current()), f);
+        }
+      if (!ok)
+        continue;
+      ShapeIMap edges;
+      TopExp::MapShapes(w.Value(), TopAbs_EDGE, edges);
+      for (int i = 1; i <= edges.Extent(); ++i)
+      {
+        double                          from, to;
+        const TopoDS_Edge&              e = TopoDS::Edge(edges(i));
+        const occ::handle<Geom2d_Curve> c = BRep_Tool::CurveOnSurface(e, f, from, to);
+        if (c.IsNull())
+          continue;
+        const occ::handle<Geom2d_Curve> moved = occ::down_cast<Geom2d_Curve>(c->Copy());
+        moved->Translate(gp_Vec2d(du, dv));
+        BRep_Builder().UpdateEdge(e, moved, f, BRep_Tool::Tolerance(e));
+      }
+    }
+  }
+}
+
 // The part without its cavity, no cut made: a removed face gets the cavity's openings in it as holes, and the cavity's
 // other faces join the part's own. False where they don't plainly make one part (the cut then tells).
 bool hollowed(const TopoDS_Shape& solid, const TopoDS_Shape& cavity, const std::vector<TopoDS_Shape>& removed, const std::vector<Kept>& kept, double t,
@@ -6881,12 +6942,14 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
     if (as_one < 3)
       in_whole = as_one == 2 ? round_bare : own_bare;
     TopoDS_Shape one = hollow_of(in_whole);
+    loops_in_turn(one);
     un.reset();
     if (as_one > 0)
     {
       un = std::make_unique<ShapeUpgrade_UnifySameDomain>(one, true, true, false);
       un->Build();
       one = un->Shape();
+      loops_in_turn(one);
     }
     if (one.IsNull())
       continue;
