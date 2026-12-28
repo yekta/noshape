@@ -1,13 +1,23 @@
-# look: handoff (2026-12-28, 14:56 UTC)
+# look: handoff (2026-12-28, 15:23 UTC)
 
-**14:56 UTC Dec 28, FIRST (wins over everything below):**
+**15:23 UTC Dec 28, FIRST (wins over everything below):**
 - **NOW (lead, 14:50): code on the mesh, MESH-BLACK-BIG-FACE, STL-OPEN-BIG-FACE, MESH-FILLET-PINCH (all P1): "a faster and complete mesh of those faces ready to go through bool's
   gate tomorrow". On vibe2 or HERE (small builds here are allowed for this), own small reproductions; goggles files only here and on vibe2. What waits on spark stays queued, don't watch it.**
   The code that closes them is in the stack `eb33e47cd3` (0 open sides on the reported bodies). Left: speed. look-gate3l is stopped (the gate is tomorrow, started by hand: `gate3.sh`).
-  Tools: `mq.sh <name>` builds clone mrest's mesher as it stands into `mq/<name>` (1.5 min); `mr.sh <a> <b> [files]` runs both by turns over `mrest/.y/slow/*.txt` and `gog/conv-*.txt`:
-  ms at qualities 6, 3, 1, "same" or DIFF. Built: `mq/head` (`eb33e47cd3`), `mq/swap` (+ the open `swap_sides` change, also `swap_sides.diff`). **Next: `bash mr.sh head swap`**: all "same"
-  and not slower -> commit it in mrest. Then: a B-spline face's whole first pass is wasted when the finished face asks for finer edge steps (`mesh` closure, `coarse_steps(.., false)`,
-  mod.rs about 660): ask earlier (`Outline.asks`, `before = true`). The new stack then needs kmac3 again (mesh-gate worktree + `agent/look-mesh2`), and brep tests + clippy (`pball5.sh`).
+  Tools: `mq.sh <name>` builds clone mrest's mesher into `mq/<name>` (1 min); `mr.sh <a> <b>` both by turns, ms at 6, 3, 1 and "same" or DIFF; `cg3.sh <name>`: instructions (millions, exact;
+  this machine's times are noise) at quality 1 of four slow bodies beside head's (its "same" is NOT valid: the logs hold no meshes, use mr.sh); `fa.py <a> <b> [files]`: triangles, faces without a mesh
+  and faces past their allowed area, per quality (3 min, its reference is a's mesh at 0.05: run it with a few files in the background). `ZZ_N=1`: one mesh a run, not three.
+  Work: commit `8f6a935a8f` (mrest's local branch look-mesh-fast; also uncommitted in mrest, whose HEAD stays `eb33e47cd3` for look-late's three.sh). Three parts in it:
+  1. `swap_sides` asks the angles first: mr.sh "same" on all 12 bodies. Keep. 2. `FirstDerivs` (nurbs.rs; replaces `NurbsSurface::d1` and `basis_slopes`): mr.sh "same" on all 12 for its
+  first form (`mq/d1`), the tightened form (`mq/d2`) not yet compared by mr.sh. Instructions with 1 and 2, three meshes: 1253 -> 1068, 2665 -> 2289, 5196 -> 4119, 3923 -> 3093. Keep.
+  3. A pass stops after its first cutting round when `coarse_steps(.., false)` asks then (`round == 0` in mesh_grid_why): surf-intro 2 890 -> 603, knifehandle 0 1748 -> 1079, but
+  **hunting-knife 2 goes from 9502 to 292646 triangles at quality 1 (421 -> 4610), and hose 6 and 7 get worse areas (faces 2, 4, 8, 10 up to +34 %): DROP part 3 as it is** (`round == 0` block,
+  the `bool` of `Asks`). **Next: commit parts 1 and 2 on look-mesh-rest after `mr.sh head <new>` says "same" for all 12**, brep tests + clippy + counter-runs (`pball5.sh`), then kmac3 again.
+  **New, in head already (fa.py, against its own finest mesh):** faces past their allowed area: hose 7 face 10 -16 % and hose 6 face 10 -25 %, face 4 -9 % (quality 6), hose 7 face 8 -31 %
+  and hose 6 face 8 -9 % (quality 3), knifehandle 0 faces 7 and 8 -1 to -3 % (3, 1, 0.24). See how large they are (slivers?) and why nothing asks for them; the bar says every face within its error.
+  After that: `steps_over` is half of b0's and b6p1's time at quality 6 (derivs_grid's quotient rule without weights, `window_min`), `swap_sides` can start from blunt corners alone.
+- **look-ins is CONFIRMED** (live2's repeat, 15:10, agrees with points 1 to 7): land it after look-dead once step6 is green. Seen once only: a click in the 3D view with a part on the pointer
+  places it in the old configuration and leaves the typed field open. relaywatch.sh isn't running (still open: ctxfilter's repeat, DEFAULT-TOLERANCES): start it with 8601.
 - **Ticket to write (lead: "note it in the ticket"):** new look, a sketch shown over 400 dark parts of 9000 triangles costs 3 to 4 ms a frame (`ink_marks` are drawn a second time); it may stay.
 - Disk done (77 %): theme-target and breploc's old targets deleted; mrest, look-dead, look-ins are sparse (without `tests/ui-parity/live`; mrest without `tests/`). Tests need
   `tests/ui-parity/starts.json` to compile: never leave out all of `tests/`. breploc/target is in use again (mq.sh).
@@ -22,11 +32,9 @@
   To land: rebase on main once 0.4.121's commits are there; owners in docs/TICKETS.md about 428-433 to look. About 10 files clash with `agent/design-even` (`f733603821`), a few places each:
   start_window, release_prefs, compare_mode, assembly_behaviors/panels/view, select_item, pane, classic_tests: whoever lands second merges.
 - **`/root/look-scratch/look-ins`** (branch look-ins, `aa68f9502f` on `884254e897`): Insert's number and text inputs. NOT compiled; style guard green (14:43). `assembly_insert_typed.rs`;
-  test `inserts_number_and_text_inputs_apply_with_generate`; ops `source_config_in`. live2 14:40: points 2, 3, 4 seen twice and may be coded (ours agrees); seen once: the rows' order (1),
-  a click straight after typing (5: a part comes as last generated, the same click leaves the field; Generate is grey, so that click only leaves the field; coded in `aa68f9502f`,
-  `insert_pressed`) and the text input (6). **Lands only when the repeat agrees.** `relaywatch.sh 8575` watches the relay. Open: do the parts come back when the old value is typed again (mine: no).
+  test `inserts_number_and_text_inputs_apply_with_generate`; ops `source_config_in`. Open: do the parts come back when the old value is typed again (mine: no).
 - INSERT-RESULTS-AS-LIST: lands when ctxfilter's repeat agrees. DEFAULT-TOLERANCES: my request (look 13:54, REQUESTS.md) unanswered; the tabs Current document and
-  Other documents depend on it. `relaywatch.sh 8552` watches the relay. APPEARANCE-CUSTOM-COLOR-DEAD is psui's.
+  Other documents depend on it.  APPEARANCE-CUSTOM-COLOR-DEAD is psui's.
 - **Clone next = `6f0fd36a6e`** (branch look-strengths; `bce476ab37` + the cut's outline), syntax-checked only. `r2-scene.finished` (`510ce2ce2b`): theme 49 ok, scene lib 744 ok, 4 failures:
   1. sketch line lit over a part: fixed in `1dc78bc6f1`; 4. hidden and phantom edges in dark: `dark-part-base` `#646464` (`bce476ab37`); both unproven.
   2. `an_outline_covers_the_picked_faces_boundary_beside_it` (67 against 66) and 3. `a_picked_cylinders_sides_are_of_its_rims_ink` (0.0638 off): the messages now
@@ -37,8 +45,6 @@
   3.86, 3.23 -> 3.88, 2.91 -> 3.45 ms), but the Mac's load was 11 to 23 and the unchanged frames vary by as much, so no verdict. Unit look-band5 (after
   kmac3b): the same with 12 rounds -> `band5.finished`, compare the smallest times per case. New not slower than old -> delete zz_band.rs and `.y/` in look-faults
   and land look-marks; slower -> make the outline cheaper first.
-- **time1s again on spark** (`time1s.sh`, unit look-time1s): tests 124 ok, clippy 0; the comparison of triangles and areas was cut off. "same triangles and areas" ->
-  commit swap_sides on the mesh stack (before the gate starts, then kmac3 again; else after it); "MESHES DIFFER" -> drop it.
 - `cuttime3.finished`: a section's one-pass outline is as fast as the old three passes or faster, but 400 bars at 1440x900 5.7 against 4.2 ms. `6f0fd36a6e` in clone next reads every other pixel;
   look-cuttime4 (after band5) -> `cuttime4.finished`: old and new by turns, and their pixels. look-kmac3b still measures `eb33e47cd3`; look-late (17:10) runs `three.sh` with mrest's newest commit.
 - Pictures coming by themselves: look-sp7pics, look-sp8pics, look-pics2 (sp14, audpics, `cost.finished`): each at 200 %, light and dark, whole windows to the lead.
@@ -216,17 +222,12 @@ connection and deviation analysis, exploded view, assembly section, shown mates,
 | Back of a surface in a section view | **Fault in both looks**: half the hover colour lay over it. Live's shaders ask for the side in the cap mask only. Removed in both |
 | Decal on a picked face | Classic's amber typed in; New takes the theme's (the same amber today). Fixed |
 | Failing part in an assembly | Red share typed in, less than a Part Studio's failing face. Fixed, New only |
-| Drag arrows, arcs, a flange's ring | Colours good; widths typed in: `view3d.handle.arrow-edge`, `arrow-core`, `tangent-edge` |
-| Print, Download image | Good: the light theme's inks on white |
 | The picture kept with a document | **Fault in dark**: a sketch-only one had dark's pale lines on white, for everybody. Fixed (`b7d751eb5f`, `print::on_paper`) |
 | Caps, lit lines and points, ghosts, comparison, zebra, shading: the shaders' own numbers | Good: from the theme in New, or Classic only |
 
 The second half of the table is the second pass (the shaders, 08:20). look-sp14 now also runs all of render's tests, and three of them with the fixes taken out (must fail).
-
-Third pass (09:12, what lies over the view: view cube, labels, value boxes, box select): every colour is the theme's, the style guard passes; no new "old way" found.
 Fixed: `7b0ed846fd`, a dark part takes the better of the two edge inks (2.2:1 at least; just above the old limit 1.5:1 in light, 1.3:1 in dark). None of the
 default part colours changes, Classic neither. Test `edges_read_on_a_part_of_every_brightness` (scene --lib, not run yet: look-sp14). Say it to the lead with the pictures.
-
 New tokens: `view3d.mark-width`, `view3d.mark-dot`, `view3d.analysis.joint`, seven widths in `view3d.handle`. Classic has its old numbers there, so it draws the same.
 
 ## D. After that
