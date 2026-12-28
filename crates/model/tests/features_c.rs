@@ -6418,6 +6418,38 @@ fn a_foots_round_past_a_plates_edge_is_trimmed_by_its_side() {
     assert_eq!((shape.faces().len(), shape.shown_topology().unwrap().edge_count()), (9, 17));
 }
 
+/// The same without Allow edge overflow (live overedge-1227): the side stays as it is and the ball rolls over its edge, one
+/// more round face between the two points where the first one's edge meets it.
+#[test]
+fn a_foots_round_rolls_over_a_plates_edge_without_overflow() {
+    use noshape_kernel as k;
+    let plate = k::make_box_corners(DVec3::new(0.0, 0.0, -10.0) * 1e-3, DVec3::new(40.0, 40.0, 0.0) * 1e-3).unwrap();
+    let axis = k::Plane::new(DVec3::new(9.0, 20.0, 0.0) * 1e-3, DVec3::Z, DVec3::X);
+    let part = k::fuse(&plate, &k::make_cylinder(&axis, mm(8.0), mm(12.0), 2.0 * PI).unwrap()).unwrap().shape;
+    let brep = String::from_utf8(part.to_brep_bytes().unwrap()).unwrap();
+    let mut s = Studio::new();
+    s.add("importForeign", move |p| p.set("blobData", ParamValue::Text(brep)));
+    let r = s.ok();
+    let b = &r.context.bodies[0];
+    let level = |e: &k::Shape| e.bounding_box(true).is_ok_and(|x| x.max.z.abs() < 1e-6 && x.min.z.abs() < 1e-6 && (x.max.x - x.min.x - mm(16.0)).abs() < 1e-5);
+    let pick = Reference::Edge((*b.edges[b.shape.edges().iter().position(level).unwrap()]).clone());
+    s.add("fillet", move |p| {
+        p.set("entities", ParamValue::Query(vec![pick]));
+        p.set("radius", expr("3 mm"));
+        p.set("allowEdgeOverflow", ParamValue::Bool(false));
+    });
+    let r = s.ok();
+    let shape = &r.context.bodies[0].shape;
+    assert!(shape.is_valid() && shape.open_edges().unwrap() == 0);
+    let v = shape.volume().unwrap() * 1e9;
+    assert!((v - 18509.8110).abs() < 0.02, "{v} mm3");
+    let areas: Vec<f64> = shape.faces().iter().map(|f| f.area().unwrap() * 1e6).collect();
+    for round in [216.6691, 34.5972] {
+        assert!(areas.iter().any(|a| (a - round).abs() < 1e-3), "{areas:?}, live's round {round}");
+    }
+    assert_eq!((areas.len(), areas.iter().filter(|a| (**a - 400.0).abs() < 1e-3).count(), shape.shown_topology().unwrap().edge_count()), (10, 4, 20));
+}
+
 /// The same foot nearer its round's size from the side, the round only some um past the edge: no lip stands out of the
 /// plate's side (DIN 444's M36 eye bolt kept one of 4 um on a Mac, where the sliver wasn't cut off).
 #[test]
@@ -6726,8 +6758,7 @@ fn a_lofted_posts_round_past_a_sharp_edge_is_trimmed_by_the_face_there() {
     let cut = |s: &k::Shape| s.faces().iter().filter(|f| flat(f)).map(|f| f.area().unwrap() * 1e6).sum::<f64>();
     let before = cut(&part);
     let brep = String::from_utf8(part.to_brep_bytes().unwrap()).unwrap();
-    // (Live's, in mm²: what the cut gains on its 3606.4196, and the round. At 3 mm a strip of 0.2 mm² may stay by itself.)
-    for (radius, gain, round, most) in [("3 mm", 32.8338, 367.4551, 7), ("2 mm", 11.3206, 259.5120, 6)] {
+    let rounded = |radius: &str, overflow: bool| {
         let brep = brep.clone();
         let mut s = Studio::new();
         s.add("importForeign", move |p| p.set("blobData", ParamValue::Text(brep)));
@@ -6741,15 +6772,28 @@ fn a_lofted_posts_round_past_a_sharp_edge_is_trimmed_by_the_face_there() {
         s.add("fillet", move |p| {
             p.set("entities", ParamValue::Query(picks));
             p.set("radius", expr(radius));
+            p.set("allowEdgeOverflow", ParamValue::Bool(overflow));
         });
         let r = s.ok();
-        let shape = &r.context.bodies[0].shape;
+        let shape = r.context.bodies[0].shape.clone();
         assert!(shape.is_valid() && shape.open_edges().unwrap() == 0);
-        let gained = cut(shape) - before;
+        shape
+    };
+    let areas = |s: &k::Shape| s.faces().iter().map(|f| f.area().unwrap() * 1e6).collect::<Vec<f64>>();
+    // (Live's, in mm²: what the cut gains on its 3606.4196, and the round. At 3 mm a strip of 0.2 mm² may stay by itself.)
+    for (radius, gain, round, most) in [("3 mm", 32.8338, 367.4551, 7), ("2 mm", 11.3206, 259.5120, 6)] {
+        let shape = rounded(radius, true);
+        let gained = cut(&shape) - before;
         assert!((gained - gain).abs() < 0.03 * gain, "{radius}: the cut gained {gained} mm2, live {gain}");
-        let areas: Vec<f64> = shape.faces().iter().map(|f| f.area().unwrap() * 1e6).collect();
+        let areas = areas(&shape);
         assert!(areas.iter().any(|a| (a - round).abs() < 0.01 * round), "{radius}: {areas:?}, live's round {round}");
         assert!((6..=most).contains(&areas.len()), "{radius}: {} faces", areas.len());
+    }
+    let shape = rounded("3 mm", false);
+    let areas = areas(&shape);
+    assert!((cut(&shape) - before).abs() < 0.01 && areas.len() == 7, "{areas:?}");
+    for round in [313.5252, 65.1861] {
+        assert!(areas.iter().any(|a| (a - round).abs() < 0.01 * round), "{areas:?}, live's round {round}");
     }
 }
 

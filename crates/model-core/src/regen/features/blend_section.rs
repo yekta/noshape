@@ -3861,6 +3861,218 @@ pub fn foot_overflow_blend(ev: &mut EvalCtx, bi: usize, edges: &[usize], r: f64)
     Ok(true)
 }
 
+/// The parameter of the point of `edge` nearest `q`, by Newton's method from `t`.
+fn nearest_along(edge: &Shape, (first, last): (f64, f64), closed: bool, mut t: f64, q: DVec3) -> FResult<f64> {
+    let span = last - first;
+    let h = span * 1e-4;
+    let within = |t: f64| if closed { first + (t - first).rem_euclid(span) } else { t.clamp(first, last) };
+    for _ in 0..60 {
+        let (a, b) = (within(t).min(last - h), within(t));
+        let along = (edge.point_at(a + h)? - edge.point_at(a)?) / h;
+        let tangent = edge.tangent_at(b)?.normalize();
+        let next = within(b + (q - edge.point_at(b)?).dot(tangent) / along.dot(tangent));
+        let step = (next - b).abs();
+        t = next;
+        if step < span * 1e-13 || closed && span - step < span * 1e-13 {
+            return Ok(t);
+        }
+    }
+    Err(fail("no nearest point on an edge"))
+}
+
+/// A stretch of a closed edge, as fractions of its length (the end past 1 where it runs over the edge's start), and the
+/// side and edge its balls roll over, if any.
+struct Stretch {
+    from: f64,
+    to: f64,
+    over: Option<(usize, Support, usize)>,
+}
+
+/// The round of one closed concave edge whose ball would rest past a sharp edge of a face it touches, Allow edge overflow
+/// off: there live's ball rolls over that edge, a second round face, and the face past it stays as it is (overedge-1227: a
+/// boss's foot 1 mm from a plate's side, a loft's foot under a cut's rim). `Ok(false)`, nothing done, where no ball gets there.
+pub fn foot_over_edge_blend(ev: &mut EvalCtx, bi: usize, edges: &[usize], r: f64) -> FResult<bool> {
+    const STATIONS: usize = 64;
+    let body = ev.ctx.bodies[bi].clone();
+    let shape = &body.shape;
+    let [picked] = edges else { return Ok(false) };
+    if shape.count(ShapeType::Solid) != 1 {
+        return Ok(false);
+    }
+    let scale = shape.bounding_box(false)?.diagonal().max(1e-9);
+    let chain = chain_from(shape, edges, false, None)?;
+    let [c] = &chain[..] else { return Ok(false) };
+    if (c.start - c.end).length() > scale * 1e-7 {
+        return Ok(false);
+    }
+    let (ef, faces, all) = (shape.edge_faces()?, shape.faces(), shape.edges());
+    let [f0, f1] = ef[*picked][..] else { return Ok(false) };
+    let turned = |e: usize| super::cusp_blend::convexity(shape, &faces, &ef[e], &all[e], scale * 1e-5);
+    if f0 == f1 || turned(*picked) != Some(false) || sharp_edges_in_reach(shape, &chain, &ef, &faces, r, scale)?.is_empty() {
+        return Ok(false);
+    }
+    let on = [f0 as usize, f1 as usize];
+    let edge = with_concave_balls(|| ball_edge(c, on, [&faces[on[0]], &faces[on[1]]], scale))?;
+    let sup = [edge.sup[0].natural(), edge.sup[1].natural()];
+    let info = c.shape.edge_info()?;
+    let span = info.last_param - info.first_param;
+    let lengths = lengths_along(&c.shape, info.first_param, info.last_param)?;
+    let at = |f: f64| -> FResult<(DVec3, DVec3)> {
+        let t = info.first_param + span * at_length(&lengths, f.rem_euclid(1.0));
+        Ok((c.shape.point_at(t)?, c.shape.tangent_at(t)?.normalize()))
+    };
+    type Touch = (DVec3, [DVec3; 2]);
+    let plain = |f: f64| -> FResult<Touch> {
+        let (p, d) = at(f)?;
+        let own = [sup[0].fresh(), sup[1].fresh()];
+        let out = own[0].foot(p)?.1 + own[1].foot(p)?.1;
+        rolling_ball(p, d, &own, [r; 2], p + out.normalize_or(edge.inward) * r)
+    };
+    // The side whose contact lies past its face, if any (0 or 1); both: not this round.
+    let past = |t: &Touch| -> FResult<Option<usize>> {
+        match (faces[on[0]].contains_point(t.1[0], scale * 1e-9)?, faces[on[1]].contains_point(t.1[1], scale * 1e-9)?) {
+            (true, true) => Ok(None),
+            (false, true) => Ok(Some(0)),
+            (true, false) => Ok(Some(1)),
+            (false, false) => Err(fail("a ball past both its faces")),
+        }
+    };
+    let balls = (0..STATIONS).map(|i| plain(i as f64 / STATIONS as f64)).collect::<FResult<Vec<_>>>()?;
+    let sides = balls.iter().map(past).collect::<FResult<Vec<_>>>()?;
+    // Where the contacts cross the faces' edges.
+    let mut crossings = Vec::new();
+    for i in 0..STATIONS {
+        let (was, is) = (sides[i], sides[(i + 1) % STATIONS]);
+        if was == is {
+            continue;
+        }
+        if was.is_some() && is.is_some() {
+            return Err(fail("a ball going from one face's edge to the other's"));
+        }
+        let (mut lo, mut hi) = (i as f64 / STATIONS as f64, (i + 1) as f64 / STATIONS as f64);
+        while hi - lo > 1e-13 {
+            let mid = 0.5 * (lo + hi);
+            if past(&plain(mid)?)? == was { lo = mid } else { hi = mid }
+        }
+        // (The last ball on the faces.)
+        crossings.push((if was.is_none() { lo } else { hi }, is));
+    }
+    if crossings.is_empty() {
+        return if sides[0].is_none() { Ok(false) } else { Err(fail("a ball past its face all round")) };
+    }
+    let mut stretches = Vec::new();
+    for (i, &(from, side)) in crossings.iter().enumerate() {
+        let to = crossings.get(i + 1).map_or(crossings[0].0 + 1.0, |c| c.0);
+        let over = match side {
+            None => None,
+            Some(j) => {
+                let touch = plain(0.5 * (from + to))?.1[j];
+                let v = k::make_vertex(touch)?;
+                let mut nearest: Option<(f64, usize, DVec3)> = None;
+                for e in (0..all.len()).filter(|&e| e != *picked && ef[e].contains(&(on[j] as u32))) {
+                    let d = k::distance(&v, &all[e])?;
+                    if nearest.is_none_or(|n| d.distance < n.0) {
+                        nearest = Some((d.distance, e, d.point_b));
+                    }
+                }
+                let Some((_, e, q)) = nearest.filter(|n| turned(n.1) == Some(true)) else { return Ok(false) };
+                let Some(&next) = ef[e].iter().find(|&&f| f as usize != on[j]) else { return Ok(false) };
+                let i = all[e].edge_info()?;
+                let range = (i.first_param, i.last_param);
+                let closed = (all[e].point_at(range.0)? - all[e].point_at(range.1)?).length() < scale * 1e-9;
+                let mut t = (range.0, f64::MAX);
+                for k in 0..=256 {
+                    let u = range.0 + (range.1 - range.0) * k as f64 / 256.0;
+                    let d = (all[e].point_at(u)? - q).length();
+                    if d < t.1 {
+                        t = (u, d);
+                    }
+                }
+                Some((j, Support::Rim { edge: all[e].clone(), range, closed, t: t.0 }, next as usize))
+            }
+        };
+        stretches.push(Stretch { from, to, over });
+    }
+    let start = |s: &Support| match s {
+        Support::Rim { range, closed: false, t, .. } => *t > range.0 && *t < range.1,
+        _ => true,
+    };
+    // The ball at `f` of a stretch over an edge, the last one's centre `guess`: on the other face and the edge, clear of the
+    // face past it.
+    let over_edge = |f: f64, guess: DVec3, (j, rim, next): &(usize, Support, usize)| -> FResult<(Touch, Support)> {
+        let (p, d) = at(f)?;
+        let Support::Rim { edge, range, closed, t } = rim else { return Err(fail("not an edge")) };
+        let t = nearest_along(edge, *range, *closed, *t, guess)?;
+        let rim = Support::Rim { edge: edge.clone(), range: *range, closed: *closed, t };
+        let own = if *j == 0 { [rim.clone(), sup[1].fresh()] } else { [sup[0].fresh(), rim.clone()] };
+        let ball = rolling_ball(p, d, &own, [r; 2], guess)?;
+        let clear = faces[*next].project_point(ball.0)?.distance > r * (1.0 - 1e-6);
+        if !clear || !start(&rim) || !faces[on[1 - j]].contains_point(ball.1[1 - j], scale * 1e-7)? {
+            return Err(fail("a ball over an edge that touches the face past it"));
+        }
+        Ok((ball, rim))
+    };
+    let turning = |s: &Stretch| -> FResult<usize> {
+        let dirs = (0..=32).map(|i| Ok(at(s.from + (s.to - s.from) * i as f64 / 32.0)?.1)).collect::<FResult<Vec<_>>>()?;
+        let turn: f64 = dirs.windows(2).map(|w| w[0].dot(w[1]).clamp(-1.0, 1.0).acos()).sum();
+        Ok(((turn / 0.1).ceil() as usize).clamp(8, 240))
+    };
+    // A circle between faces of revolution about its axis: the round's own part of it exactly.
+    let about = match info.curve {
+        k::Curve::Circle { center, axis, .. } => Some((center, axis.normalize())),
+        _ => None,
+    };
+    let tool = |s: &Stretch, fine: usize| -> FResult<Shape> {
+        let section = |t: &Touch| ball_section(t.0, t.1, &sup, [r; 2], Section::Circular);
+        let first = plain(s.from)?;
+        if let (None, Some((o, a))) = (&s.over, about) {
+            let half = plain(0.5 * (s.from + s.to))?;
+            let turned = |q: DVec3| o + glam::DQuat::from_axis_angle(a, 0.5 * (s.to - s.from) * span) * (q - o);
+            if (0..2).all(|i| (turned(first.1[i]) - half.1[i]).length() < scale * 1e-9) {
+                return Ok(k::revolve(&k::make_face_from_wire(&section(&first)?.0, true)?, o, a, (s.to - s.from) * span)?.shape);
+            }
+        }
+        let n = turning(s)? * fine;
+        let (mut sections, mut starts, mut guess) = (Vec::new(), Vec::new(), first.0);
+        let mut over = s.over.clone();
+        for i in 0..=n {
+            let f = s.from + (s.to - s.from) * i as f64 / n as f64;
+            let ball = match &mut over {
+                Some(o) if i > 0 && i < n => {
+                    let (ball, rim) = over_edge(f, guess, o)?;
+                    o.1 = rim;
+                    ball
+                }
+                _ => plain(f)?,
+            };
+            guess = ball.0;
+            let (wire, start) = section(&ball)?;
+            sections.push(wire);
+            starts.push(start);
+        }
+        Ok(k::loft_tool(&sections, false, &starts, false)?.shape)
+    };
+    let rims = vec![c.shape.clone(); stretches.len()];
+    let mut last = fail("a foot's round over an edge");
+    // (A free-form foot's tool strays off its faces between sections as far apart as a cylinder's may be.)
+    for fine in [2, 4] {
+        let made = stretches.iter().map(|s| tool(s, fine)).collect::<FResult<Vec<_>>>()?;
+        match k::blend_direct_adding(shape, &made, &rims) {
+            Ok(res) if res.shape.count(ShapeType::Solid) == 1 && res.shape.is_valid() && !left_sharp(shape, &res.shape, &rims) => {
+                let names = ev.name_result(&[&body.shape_names()], &res.history, &res.shape, &BTreeMap::new(), Some(&|n: &Name| Role::Blend(n.clone())));
+                ev.replace_body(bi, res.shape, names);
+                return Ok(true);
+            }
+            Ok(_) => {}
+            Err(e) => last = e.into(),
+        }
+        if std::env::var_os("NOSHAPE_BLEND_DEBUG").is_some() {
+            eprintln!("foot over an edge: {} stretches, {fine} times the sections: {}", stretches.len(), last.message);
+        }
+    }
+    Err(last)
+}
+
 /// Whether an edge of `shape` still runs through the middle of one of `edges`, rounded in it from `before`. (As many as
 /// before: a composite's other part has its own edge there where the two touch.)
 pub(super) fn left_sharp(before: &Shape, shape: &Shape, edges: &[Shape]) -> bool {
@@ -3959,6 +4171,8 @@ enum Support {
     Torus { o: DVec3, a: DVec3, big: f64, r: f64, s: f64, rims: Vec<TorusRim> },
     /// A sharp edge the ball rolls on along, a circle: tangent to nothing there, a radius off its nearest point.
     Circle { o: DVec3, a: DVec3, r: f64 },
+    /// Any such edge: its nearest point by Newton's method from the parameter `t`.
+    Rim { edge: Shape, range: (f64, f64), closed: bool, t: f64 },
     /// Any other face: each foot by Newton's method on it from the last one where that lands inside it (c2-hunting-
     /// knife's Fillet 8 on the revolved ring: 1100 projections, 57 ms), else its projection.
     Face(Shape, f64, std::sync::Arc<std::sync::Mutex<Option<glam::DVec2>>>),
@@ -4151,6 +4365,10 @@ impl Support {
             Support::Circle { o, a, r } => {
                 let v = q - *o;
                 let foot = *o + (v - *a * v.dot(*a)).normalize_or_zero() * *r;
+                (foot, (q - foot).normalize_or_zero())
+            }
+            Support::Rim { edge, range, closed, t } => {
+                let foot = edge.point_at(nearest_along(edge, *range, *closed, *t, q)?)?;
                 (foot, (q - foot).normalize_or_zero())
             }
             Support::Torus { o, a, big, r, s, .. } => {
