@@ -1,0 +1,7856 @@
+{
+ "scenario": "hm1228-custcolor2--t1",
+ "recorded": "2026-12-28T11:21:07.226Z",
+ "app": {
+  "name": "live",
+  "version": "web runtime 4c2d0459d25659e861f8",
+  "platform": "linux (Chrome over CDP, software GL)",
+  "viewport": [
+   1919,
+   992
+  ],
+  "recorder": "2026-11-14.2 d795b07b + live2 2026-12-16.1"
+ },
+ "live": {
+  "document": "824b27db9c28934b181fec3d",
+  "workspace": "dba6b60200b921f4f9cefc57",
+  "element": "ae7bdddf40b1f736e638f53a",
+  "start": "doc-pin-block",
+  "startElement": "ae7bdddf40b1f736e638f53a",
+  "runner": "live2 .nstate-uip-2.json"
+ },
+ "start": {
+  "focus": {
+   "kind": "none"
+  },
+  "dialog": null,
+  "dialogs": [],
+  "panels": null,
+  "list": null,
+  "selection": {
+   "count": 0,
+   "items": []
+  },
+  "features": {
+   "rows": [
+    {
+     "name": "Sketch 1",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": true,
+     "cls": "ns-list-item-hidden"
+    },
+    {
+     "name": "Extrude 1",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": false,
+     "cls": ""
+    },
+    {
+     "name": "Sketch 2",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": true,
+     "cls": "ns-list-item-hidden"
+    },
+    {
+     "name": "Extrude 2",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": false,
+     "cls": ""
+    }
+   ],
+   "rollbackAfter": "Extrude 2"
+  },
+  "parts": [
+   "Part 1",
+   "Part 2"
+  ],
+  "partsHeading": "Parts (2)",
+  "undo": {
+   "undo": false,
+   "redo": false
+  },
+  "message": null,
+  "tooltip": null,
+  "sketch": null,
+  "drawing": null,
+  "camera": {
+   "direction": [
+    -0.433013,
+    0.75,
+    -0.5
+   ],
+   "up": [
+    -0.25,
+    0.433013,
+    0.866025
+   ],
+   "target_mm": [
+    0,
+    0,
+    0
+   ],
+   "eye_mm": [
+    67.5,
+    -116.913,
+    77.942
+   ],
+   "width_mm": 460.686,
+   "height_mm": 243.974,
+   "mmPerPixel": 0.275365,
+   "orthographic": true
+  },
+  "measure": null,
+  "document": {
+   "workspace": "Main",
+   "history": null,
+   "compare": null,
+   "tabs": [
+    {
+     "name": "Part Studio 1",
+     "kind": "partstudio",
+     "active": true
+    },
+    {
+     "name": "Assembly 1",
+     "kind": "assembly",
+     "active": false
+    }
+   ],
+   "folder": null,
+   "renaming": null,
+   "panel": null,
+   "switcher": null
+  },
+  "variables": null,
+  "featurestudio": null
+ },
+ "steps": [
+  {
+   "step": 1,
+   "do": {
+    "do": "rclick",
+    "on": {
+     "part": "Part 1"
+    }
+   },
+   "ok": true,
+   "ti": 34281,
+   "tmove": 34690,
+   "moves": 2,
+   "mt": [
+    34690,
+    34703,
+    34713,
+    34725,
+    34748,
+    34777,
+    34808,
+    34828,
+    34851,
+    34882,
+    34923,
+    34953,
+    34988,
+    35003,
+    35029,
+    35039,
+    35049,
+    35061,
+    35077,
+    35092,
+    35110,
+    35128,
+    35142,
+    35160,
+    35176,
+    35192,
+    35209,
+    35224,
+    35241,
+    35257,
+    35274,
+    35290,
+    35308,
+    35325,
+    35343,
+    35358,
+    35375,
+    35392,
+    35411,
+    35425,
+    35442,
+    35459,
+    35475,
+    35493,
+    35509,
+    35529,
+    35542,
+    35561,
+    35577,
+    35591,
+    35609,
+    35628,
+    35641,
+    35669,
+    35684,
+    35707,
+    35720,
+    35734,
+    35749,
+    35767,
+    35780,
+    35804,
+    35819,
+    35843,
+    35858,
+    35875,
+    35886,
+    35897,
+    35910,
+    35926,
+    35944,
+    35960,
+    35978,
+    35994,
+    36011,
+    36027,
+    36044,
+    36063,
+    36079,
+    36105,
+    36119,
+    36139,
+    36155,
+    36170,
+    36192,
+    36215,
+    36248,
+    36266,
+    36283,
+    36297,
+    36310,
+    36332,
+    36347,
+    36362,
+    36376,
+    36397,
+    36416,
+    36430,
+    36449,
+    36469,
+    36484,
+    36529,
+    36548,
+    36563,
+    36591,
+    36617,
+    36627,
+    36651,
+    36675,
+    36729,
+    36764,
+    36979,
+    37263
+   ],
+   "tdown": 37263,
+   "at": [
+    112,
+    691
+   ],
+   "atExact": [
+    112,
+    691
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": {
+     "kind": "context-menu",
+     "rows": [
+      "Rename",
+      "Properties\u2026",
+      "Assign material\u2026",
+      "Edit appearance\u2026",
+      "Copy here\u2026",
+      "Copy Part 1",
+      "Create Drawing of Part 1\u2026",
+      "Export\u2026",
+      "Where used\u2026",
+      "Create task\u2026",
+      "Hide",
+      "Hide other parts",
+      "Hide all parts",
+      "Isolate\u2026",
+      "Make transparent\u2026",
+      "Add comment",
+      "Zoom to selection",
+      "Delete\u2026"
+     ],
+     "highlighted": null,
+     "disabled": []
+    },
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
+   },
+   "t": 39493,
+   "te": 39494,
+   "shot": "hm1228-custcolor2--t1-s01.png"
+  },
+  {
+   "step": 2,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1200,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 39883,
+   "state": null,
+   "quick": true,
+   "t": 41090,
+   "te": 41090
+  },
+  {
+   "step": 3,
+   "do": {
+    "do": "shot",
+    "name": "partmenu"
+   },
+   "ok": true,
+   "ti": 41090,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1228-custcolor2--t1-partmenu.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": {
+     "kind": "context-menu",
+     "rows": [
+      "Rename",
+      "Properties\u2026",
+      "Assign material\u2026",
+      "Edit appearance\u2026",
+      "Copy here\u2026",
+      "Copy Part 1",
+      "Create Drawing of Part 1\u2026",
+      "Export\u2026",
+      "Where used\u2026",
+      "Create task\u2026",
+      "Hide",
+      "Hide other parts",
+      "Hide all parts",
+      "Isolate\u2026",
+      "Make transparent\u2026",
+      "Add comment",
+      "Zoom to selection",
+      "Delete\u2026"
+     ],
+     "highlighted": null,
+     "disabled": []
+    },
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
+   },
+   "t": 43383,
+   "te": 43383
+  },
+  {
+   "step": 4,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/apprd.js"
+   },
+   "ok": true,
+   "ti": 43383,
+   "js": {
+    "menu": [
+     "Edit appearance\u2026"
+    ],
+    "chips": [],
+    "dl": [],
+    "panel": []
+   },
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": {
+     "kind": "context-menu",
+     "rows": [
+      "Rename",
+      "Properties\u2026",
+      "Assign material\u2026",
+      "Edit appearance\u2026",
+      "Copy here\u2026",
+      "Copy Part 1",
+      "Create Drawing of Part 1\u2026",
+      "Export\u2026",
+      "Where used\u2026",
+      "Create task\u2026",
+      "Hide",
+      "Hide other parts",
+      "Hide all parts",
+      "Isolate\u2026",
+      "Make transparent\u2026",
+      "Add comment",
+      "Zoom to selection",
+      "Delete\u2026"
+     ],
+     "highlighted": null,
+     "disabled": []
+    },
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
+   },
+   "t": 45325,
+   "te": 45325,
+   "shot": "hm1228-custcolor2--t1-s04.png"
+  },
+  {
+   "step": 5,
+   "do": {
+    "do": "click",
+    "on": {
+     "menu": "Edit appearance\u2026"
+    }
+   },
+   "ok": true,
+   "ti": 45653,
+   "tmove": 45813,
+   "moves": 3,
+   "mt": [
+    45813,
+    45829,
+    45844,
+    45858,
+    45889,
+    45908,
+    45984,
+    46012,
+    46048,
+    46091,
+    46118,
+    46160,
+    46179,
+    46261,
+    46285,
+    46310,
+    46329,
+    46348,
+    46371,
+    46380,
+    46417,
+    46428,
+    46462,
+    46482,
+    46497,
+    46538,
+    46571,
+    46616,
+    46626,
+    46668,
+    46689,
+    46707,
+    46765,
+    46775,
+    46825,
+    47107,
+    47117,
+    47126,
+    47139,
+    47856
+   ],
+   "tdown": 47856,
+   "at": [
+    214,
+    359
+   ],
+   "atExact": [
+    214,
+    359
+   ],
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "input",
+     "label": null,
+     "text": "9DCFED",
+     "selection": [
+      0,
+      6
+     ],
+     "all": true
+    },
+    "dialog": {
+     "title": "Appearance",
+     "kind": "appearance",
+     "tabs": [
+      {
+       "label": "Palette",
+       "selected": true
+      },
+      {
+       "label": "Mixer",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "A",
+       "kind": "number",
+       "text": "1.00"
+      },
+      {
+       "label": "#",
+       "kind": "number",
+       "text": "9DCFED"
+      },
+      {
+       "label": "R",
+       "kind": "number",
+       "text": "157"
+      },
+      {
+       "label": "G",
+       "kind": "number",
+       "text": "207"
+      },
+      {
+       "label": "B",
+       "kind": "number",
+       "text": "237"
+      },
+      {
+       "label": "Tessellation quality",
+       "kind": "select",
+       "value": "Auto"
+      }
+     ],
+     "error": null,
+     "ok": null
+    },
+    "dialogs": [
+     {
+      "title": "Appearance",
+      "titleState": "ok",
+      "kind": "feature",
+      "tabs": [],
+      "fields": [],
+      "error": null,
+      "ok": "disabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "BODY",
+       "owner": "Part 1",
+       "id": "JHD"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
+   },
+   "t": 50232,
+   "te": 50232,
+   "shot": "hm1228-custcolor2--t1-s05.png"
+  },
+  {
+   "step": 6,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1800,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 50626,
+   "state": null,
+   "quick": true,
+   "t": 52436,
+   "te": 52437
+  },
+  {
+   "step": 7,
+   "do": {
+    "do": "shot",
+    "name": "open"
+   },
+   "ok": true,
+   "ti": 52437,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1228-custcolor2--t1-open.png",
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "input",
+     "label": null,
+     "text": "9DCFED",
+     "selection": [
+      0,
+      6
+     ],
+     "all": true
+    },
+    "dialog": {
+     "title": "Appearance",
+     "kind": "appearance",
+     "tabs": [
+      {
+       "label": "Palette",
+       "selected": true
+      },
+      {
+       "label": "Mixer",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "A",
+       "kind": "number",
+       "text": "1.00"
+      },
+      {
+       "label": "#",
+       "kind": "number",
+       "text": "9DCFED"
+      },
+      {
+       "label": "R",
+       "kind": "number",
+       "text": "157"
+      },
+      {
+       "label": "G",
+       "kind": "number",
+       "text": "207"
+      },
+      {
+       "label": "B",
+       "kind": "number",
+       "text": "237"
+      },
+      {
+       "label": "Tessellation quality",
+       "kind": "select",
+       "value": "Auto"
+      }
+     ],
+     "error": null,
+     "ok": null
+    },
+    "dialogs": [
+     {
+      "title": "Appearance",
+      "titleState": "ok",
+      "kind": "feature",
+      "tabs": [],
+      "fields": [],
+      "error": null,
+      "ok": "disabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "BODY",
+       "owner": "Part 1",
+       "id": "JHD"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
+   },
+   "t": 54820,
+   "te": 54820
+  },
+  {
+   "step": 8,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/custcol.js"
+   },
+   "ok": true,
+   "ti": 54821,
+   "js": {
+    "n": 22,
+    "it": [
+     {
+      "c": "DIV.",
+      "t": "",
+      "bg": "",
+      "tip": "",
+      "r": [
+       241,
+       831,
+       220,
+       52
+      ]
+     },
+     {
+      "c": "DIV.ns-feature-parameter ns-feature-length",
+      "t": "",
+      "bg": "",
+      "tip": "",
+      "r": [
+       241,
+       831,
+       220,
+       26
+      ]
+     },
+     {
+      "c": "LABEL.",
+      "t": "Custom colors",
+      "bg": "",
+      "tip": "",
+      "r": [
+       241,
+       831,
+       220,
+       21
+      ]
+     },
+     {
+      "c": "DIV.ns-feature-parameter ns-feature-length",
+      "t": "",
+      "bg": "",
+      "tip": "",
+      "r": [
+       241,
+       857,
+       220,
+       26
+      ]
+     },
+     {
+      "c": "DIV.swatches custom-colors",
+      "t": "",
+      "bg": "",
+      "tip": "",
+      "r": [
+       241,
+       861,
+       220,
+       19
+      ]
+     },
+     {
+      "c": "DIV.swatch custom-color",
+      "t": "",
+      "bg": "rgb(255, 255, 255)",
+      "tip": "",
+      "r": [
+       247,
+       861,
+       18,
+       18
+      ]
+     },
+     {
+      "c": "DIV.custom-swatch-checkerboard",
+      "t": "",
+      "bg": "",
+      "tip": "",
+      "r": [
+       248,
+       862,
+       16,
+       16
+      ]
+     },
+     {
+      "c": "DIV.swatch-display",
+      "t": "",
+      "bg": "rgb(58, 123, 17)",
+      "tip": "",
+      "r": [
+       248,
+       862,
+       16,
+       16
+      ]
+     },
+     {
+      "c": "DIV.swatch custom-color",
+      "t": "",
+      "bg": "rgb(255, 255, 255)",
+      "tip": "",
+      "r": [
+       265,
+       861,
+       18,
+       18
+      ]
+     },
+     {
+      "c": "DIV.custom-swatch-checkerboard",
+      "t": "",
+      "bg": "",
+      "tip": "",
+      "r": [
+       266,
+       862,
+       16,
+       16
+      ]
+     },
+     {
+      "c": "DIV.swatch-display",
+      "t": "",
+      "bg": "rgb(58, 123, 17)",
+      "tip": "",
+      "r": [
+       266,
+       862,
+       16,
+       16
+      ]
+     },
+     {
+      "c": "DIV.",
+      "t": "",
+      "bg": "",
+      "tip": "",
+      "r": [
+       283,
+       861,
+       19,
+       19
+      ]
+     },
+     {
+      "c": "DIV.os-tessellation-setting-block",
+      "t": "",
+      "bg": "",
+      "tip": "",
+      "r": [
+       241,
+       883,
+       220,
+       51
+      ]
+     },
+     {
+      "c": "DIV.os-part-tessellation-setting ns-feature-parameter ns-select-",
+      "t": "",
+      "bg": "",
+      "tip": "",
+      "r": [
+       241,
+       883,
+       220,
+       32
+      ]
+     },
+     {
+      "c": "P.os-part-tessellation-setting-label",
+      "t": "Tessellation quality",
+      "bg": "",
+      "tip": "",
+      "r": [
+       246,
+       888,
+       103,
+       22
+      ]
+     },
+     {
+      "c": "SELECT.ns-enum-value",
+      "t": "",
+      "bg": "rgb(255, 255, 255)",
+      "tip": "",
+      "r": [
+       354,
+       886,
+       97,
+       26
+      ]
+     },
+     {
+      "c": "DIV.os-part-tessellation-details",
+      "t": "1 fine part",
+      "bg": "",
+      "tip": "",
+      "r": [
+       241,
+       915,
+       220,
+       19
+      ]
+     },
+     {
+      "c": "DIV.ns-feature-parameter appearance-dialog-section",
+      "t": "",
+      "bg": "",
+      "tip": "",
+      "r": [
+       241,
+       934,
+       220,
+       26
+      ]
+     },
+     {
+      "c": "DIV.dialog-help-container",
+      "t": "",
+      "bg": "",
+      "tip": "",
+      "r": [
+       443,
+       942,
+       14,
+       14
+      ]
+     },
+     {
+      "c": "A.os-help-link os-center-content",
+      "t": "",
+      "bg": "",
+      "tip": "",
+      "r": [
+       443,
+       942,
+       14,
+       14
+      ]
+     },
+     {
+      "c": "svg.os-svg-icon os-help-btn",
+      "t": "",
+      "bg": "",
+      "tip": "",
+      "r": [
+       443,
+       942,
+       14,
+       14
+      ]
+     },
+     {
+      "c": "use.",
+      "t": "",
+      "bg": "",
+      "tip": "",
+      "r": [
+       444,
+       943,
+       13,
+       13
+      ]
+     }
+    ],
+    "tip": [
+     "Extrude 2 <- Sketch 2"
+    ],
+    "v": [
+     "1.00",
+     "9DCFED",
+     "157",
+     "207",
+     "237"
+    ]
+   },
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "input",
+     "label": null,
+     "text": "9DCFED",
+     "selection": [
+      0,
+      6
+     ],
+     "all": true
+    },
+    "dialog": {
+     "title": "Appearance",
+     "kind": "appearance",
+     "tabs": [
+      {
+       "label": "Palette",
+       "selected": true
+      },
+      {
+       "label": "Mixer",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "A",
+       "kind": "number",
+       "text": "1.00"
+      },
+      {
+       "label": "#",
+       "kind": "number",
+       "text": "9DCFED"
+      },
+      {
+       "label": "R",
+       "kind": "number",
+       "text": "157"
+      },
+      {
+       "label": "G",
+       "kind": "number",
+       "text": "207"
+      },
+      {
+       "label": "B",
+       "kind": "number",
+       "text": "237"
+      },
+      {
+       "label": "Tessellation quality",
+       "kind": "select",
+       "value": "Auto"
+      }
+     ],
+     "error": null,
+     "ok": null
+    },
+    "dialogs": [
+     {
+      "title": "Appearance",
+      "titleState": "ok",
+      "kind": "feature",
+      "tabs": [],
+      "fields": [],
+      "error": null,
+      "ok": "disabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "BODY",
+       "owner": "Part 1",
+       "id": "JHD"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
+   },
+   "t": 56736,
+   "te": 56736,
+   "shot": "hm1228-custcolor2--t1-s08.png"
+  },
+  {
+   "step": 9,
+   "do": {
+    "do": "click",
+    "on": {
+     "field": "#"
+    }
+   },
+   "ok": true,
+   "ti": 57066,
+   "tmove": 57138,
+   "moves": 2,
+   "mt": [
+    57138,
+    57147,
+    57163,
+    57180,
+    57228,
+    57267,
+    57303,
+    57323,
+    57336,
+    57350,
+    57363,
+    57378,
+    57391,
+    57413,
+    57426,
+    57448,
+    57465,
+    57482,
+    57506,
+    57520,
+    57535,
+    57554,
+    57584,
+    57606,
+    57634,
+    57645,
+    57657,
+    57683,
+    57706,
+    57726,
+    57776,
+    57796,
+    57845,
+    57871,
+    57914,
+    57964,
+    58000,
+    58025,
+    58060,
+    58081,
+    58091,
+    58124,
+    58145,
+    58171,
+    58202,
+    58226,
+    58280,
+    58541
+   ],
+   "tdown": 58541,
+   "at": [
+    283,
+    818
+   ],
+   "atExact": [
+    283,
+    817.6875
+   ],
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "input",
+     "label": null,
+     "text": "9DCFED",
+     "selection": [
+      3,
+      3
+     ],
+     "all": false
+    },
+    "dialog": {
+     "title": "Appearance",
+     "kind": "appearance",
+     "tabs": [
+      {
+       "label": "Palette",
+       "selected": true
+      },
+      {
+       "label": "Mixer",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "A",
+       "kind": "number",
+       "text": "1.00"
+      },
+      {
+       "label": "#",
+       "kind": "number",
+       "text": "9DCFED"
+      },
+      {
+       "label": "R",
+       "kind": "number",
+       "text": "157"
+      },
+      {
+       "label": "G",
+       "kind": "number",
+       "text": "207"
+      },
+      {
+       "label": "B",
+       "kind": "number",
+       "text": "237"
+      },
+      {
+       "label": "Tessellation quality",
+       "kind": "select",
+       "value": "Auto"
+      }
+     ],
+     "error": null,
+     "ok": null
+    },
+    "dialogs": [
+     {
+      "title": "Appearance",
+      "titleState": "ok",
+      "kind": "feature",
+      "tabs": [],
+      "fields": [],
+      "error": null,
+      "ok": "disabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "BODY",
+       "owner": "Part 1",
+       "id": "JHD"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
+   },
+   "t": 60536,
+   "te": 60536,
+   "shot": "hm1228-custcolor2--t1-s09.png"
+  },
+  {
+   "step": 10,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 300,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 60892,
+   "state": null,
+   "quick": true,
+   "t": 61199,
+   "te": 61199
+  },
+  {
+   "step": 11,
+   "do": {
+    "do": "key",
+    "key": "mod+a"
+   },
+   "ok": true,
+   "ti": 61199,
+   "pointer": {
+    "at": [
+     283,
+     817
+    ],
+    "hover": [],
+    "element": "input#hex-input.appearance-input.name-text"
+   },
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "input",
+     "label": null,
+     "text": "9DCFED",
+     "selection": [
+      0,
+      6
+     ],
+     "all": true
+    },
+    "dialog": {
+     "title": "Appearance",
+     "kind": "appearance",
+     "tabs": [
+      {
+       "label": "Palette",
+       "selected": true
+      },
+      {
+       "label": "Mixer",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "A",
+       "kind": "number",
+       "text": "1.00"
+      },
+      {
+       "label": "#",
+       "kind": "number",
+       "text": "9DCFED"
+      },
+      {
+       "label": "R",
+       "kind": "number",
+       "text": "157"
+      },
+      {
+       "label": "G",
+       "kind": "number",
+       "text": "207"
+      },
+      {
+       "label": "B",
+       "kind": "number",
+       "text": "237"
+      },
+      {
+       "label": "Tessellation quality",
+       "kind": "select",
+       "value": "Auto"
+      }
+     ],
+     "error": null,
+     "ok": null
+    },
+    "dialogs": [
+     {
+      "title": "Appearance",
+      "titleState": "ok",
+      "kind": "feature",
+      "tabs": [],
+      "fields": [],
+      "error": null,
+      "ok": "disabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "BODY",
+       "owner": "Part 1",
+       "id": "JHD"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
+   },
+   "t": 63125,
+   "te": 63125,
+   "shot": "hm1228-custcolor2--t1-s11.png"
+  },
+  {
+   "step": 12,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 200,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 63495,
+   "state": null,
+   "quick": true,
+   "t": 63712,
+   "te": 63712
+  },
+  {
+   "step": 13,
+   "do": {
+    "do": "type",
+    "text": "3A7B11"
+   },
+   "ok": true,
+   "ti": 63712,
+   "tdown": 63712,
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "input",
+     "label": null,
+     "text": "3A7B11",
+     "selection": [
+      6,
+      6
+     ],
+     "all": false
+    },
+    "dialog": {
+     "title": "Appearance",
+     "kind": "appearance",
+     "tabs": [
+      {
+       "label": "Palette",
+       "selected": true
+      },
+      {
+       "label": "Mixer",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "A",
+       "kind": "number",
+       "text": "1.00"
+      },
+      {
+       "label": "#",
+       "kind": "number",
+       "text": "3A7B11"
+      },
+      {
+       "label": "R",
+       "kind": "number",
+       "text": "58"
+      },
+      {
+       "label": "G",
+       "kind": "number",
+       "text": "123"
+      },
+      {
+       "label": "B",
+       "kind": "number",
+       "text": "17"
+      },
+      {
+       "label": "Tessellation quality",
+       "kind": "select",
+       "value": "Auto"
+      }
+     ],
+     "error": null,
+     "ok": null
+    },
+    "dialogs": [
+     {
+      "title": "Appearance",
+      "titleState": "ok",
+      "kind": "feature",
+      "tabs": [],
+      "fields": [],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "BODY",
+       "owner": "Part 1",
+       "id": "JHD"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
+   },
+   "t": 66318,
+   "te": 66318,
+   "shot": "hm1228-custcolor2--t1-s13.png"
+  },
+  {
+   "step": 14,
+   "do": {
+    "do": "key",
+    "key": "Tab"
+   },
+   "ok": true,
+   "ti": 66593,
+   "pointer": {
+    "at": [
+     283,
+     817
+    ],
+    "hover": [],
+    "element": "input#hex-input.appearance-input.name-text"
+   },
+   "tdown": 66601,
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "input",
+     "label": null,
+     "text": "58",
+     "selection": [
+      0,
+      2
+     ],
+     "all": true
+    },
+    "dialog": {
+     "title": "Appearance",
+     "kind": "appearance",
+     "tabs": [
+      {
+       "label": "Palette",
+       "selected": true
+      },
+      {
+       "label": "Mixer",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "A",
+       "kind": "number",
+       "text": "1.00"
+      },
+      {
+       "label": "#",
+       "kind": "number",
+       "text": "3A7B11"
+      },
+      {
+       "label": "R",
+       "kind": "number",
+       "text": "58"
+      },
+      {
+       "label": "G",
+       "kind": "number",
+       "text": "123"
+      },
+      {
+       "label": "B",
+       "kind": "number",
+       "text": "17"
+      },
+      {
+       "label": "Tessellation quality",
+       "kind": "select",
+       "value": "Auto"
+      }
+     ],
+     "error": null,
+     "ok": null
+    },
+    "dialogs": [
+     {
+      "title": "Appearance",
+      "titleState": "ok",
+      "kind": "feature",
+      "tabs": [],
+      "fields": [],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "BODY",
+       "owner": "Part 1",
+       "id": "JHD"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
+   },
+   "t": 68513,
+   "te": 68513,
+   "shot": "hm1228-custcolor2--t1-s14.png"
+  },
+  {
+   "step": 15,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 900,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 68794,
+   "state": null,
+   "quick": true,
+   "t": 69699,
+   "te": 69699
+  },
+  {
+   "step": 16,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/custcol.js"
+   },
+   "ok": true,
+   "ti": 69700,
+   "js": {
+    "n": 22,
+    "it": [
+     {
+      "c": "DIV.",
+      "t": "",
+      "bg": "",
+      "tip": "",
+      "r": [
+       241,
+       831,
+       220,
+       52
+      ]
+     },
+     {
+      "c": "DIV.ns-feature-parameter ns-feature-length",
+      "t": "",
+      "bg": "",
+      "tip": "",
+      "r": [
+       241,
+       831,
+       220,
+       26
+      ]
+     },
+     {
+      "c": "LABEL.",
+      "t": "Custom colors",
+      "bg": "",
+      "tip": "",
+      "r": [
+       241,
+       831,
+       220,
+       21
+      ]
+     },
+     {
+      "c": "DIV.ns-feature-parameter ns-feature-length",
+      "t": "",
+      "bg": "",
+      "tip": "",
+      "r": [
+       241,
+       857,
+       220,
+       26
+      ]
+     },
+     {
+      "c": "DIV.swatches custom-colors",
+      "t": "",
+      "bg": "",
+      "tip": "",
+      "r": [
+       241,
+       861,
+       220,
+       19
+      ]
+     },
+     {
+      "c": "DIV.swatch custom-color os-active",
+      "t": "",
+      "bg": "rgb(255, 255, 255)",
+      "tip": "",
+      "r": [
+       247,
+       861,
+       18,
+       18
+      ]
+     },
+     {
+      "c": "DIV.custom-swatch-checkerboard",
+      "t": "",
+      "bg": "",
+      "tip": "",
+      "r": [
+       248,
+       862,
+       16,
+       16
+      ]
+     },
+     {
+      "c": "DIV.swatch-display",
+      "t": "",
+      "bg": "rgb(58, 123, 17)",
+      "tip": "",
+      "r": [
+       248,
+       862,
+       16,
+       16
+      ]
+     },
+     {
+      "c": "DIV.swatch custom-color os-active",
+      "t": "",
+      "bg": "rgb(255, 255, 255)",
+      "tip": "",
+      "r": [
+       265,
+       861,
+       18,
+       18
+      ]
+     },
+     {
+      "c": "DIV.custom-swatch-checkerboard",
+      "t": "",
+      "bg": "",
+      "tip": "",
+      "r": [
+       266,
+       862,
+       16,
+       16
+      ]
+     },
+     {
+      "c": "DIV.swatch-display",
+      "t": "",
+      "bg": "rgb(58, 123, 17)",
+      "tip": "",
+      "r": [
+       266,
+       862,
+       16,
+       16
+      ]
+     },
+     {
+      "c": "DIV.",
+      "t": "",
+      "bg": "",
+      "tip": "",
+      "r": [
+       283,
+       861,
+       19,
+       19
+      ]
+     },
+     {
+      "c": "DIV.os-tessellation-setting-block",
+      "t": "",
+      "bg": "",
+      "tip": "",
+      "r": [
+       241,
+       883,
+       220,
+       51
+      ]
+     },
+     {
+      "c": "DIV.os-part-tessellation-setting ns-feature-parameter ns-select-",
+      "t": "",
+      "bg": "",
+      "tip": "",
+      "r": [
+       241,
+       883,
+       220,
+       32
+      ]
+     },
+     {
+      "c": "P.os-part-tessellation-setting-label",
+      "t": "Tessellation quality",
+      "bg": "",
+      "tip": "",
+      "r": [
+       246,
+       888,
+       103,
+       22
+      ]
+     },
+     {
+      "c": "SELECT.ns-enum-value",
+      "t": "",
+      "bg": "rgb(255, 255, 255)",
+      "tip": "",
+      "r": [
+       354,
+       886,
+       97,
+       26
+      ]
+     },
+     {
+      "c": "DIV.os-part-tessellation-details",
+      "t": "1 fine part",
+      "bg": "",
+      "tip": "",
+      "r": [
+       241,
+       915,
+       220,
+       19
+      ]
+     },
+     {
+      "c": "DIV.ns-feature-parameter appearance-dialog-section",
+      "t": "",
+      "bg": "",
+      "tip": "",
+      "r": [
+       241,
+       934,
+       220,
+       26
+      ]
+     },
+     {
+      "c": "DIV.dialog-help-container",
+      "t": "",
+      "bg": "",
+      "tip": "",
+      "r": [
+       443,
+       942,
+       14,
+       14
+      ]
+     },
+     {
+      "c": "A.os-help-link os-center-content",
+      "t": "",
+      "bg": "",
+      "tip": "",
+      "r": [
+       443,
+       942,
+       14,
+       14
+      ]
+     },
+     {
+      "c": "svg.os-svg-icon os-help-btn",
+      "t": "",
+      "bg": "",
+      "tip": "",
+      "r": [
+       443,
+       942,
+       14,
+       14
+      ]
+     },
+     {
+      "c": "use.",
+      "t": "",
+      "bg": "",
+      "tip": "",
+      "r": [
+       444,
+       943,
+       13,
+       13
+      ]
+     }
+    ],
+    "tip": [],
+    "v": [
+     "1.00",
+     "3A7B11",
+     "58",
+     "123",
+     "17"
+    ]
+   },
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "input",
+     "label": null,
+     "text": "58",
+     "selection": [
+      0,
+      2
+     ],
+     "all": true
+    },
+    "dialog": {
+     "title": "Appearance",
+     "kind": "appearance",
+     "tabs": [
+      {
+       "label": "Palette",
+       "selected": true
+      },
+      {
+       "label": "Mixer",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "A",
+       "kind": "number",
+       "text": "1.00"
+      },
+      {
+       "label": "#",
+       "kind": "number",
+       "text": "3A7B11"
+      },
+      {
+       "label": "R",
+       "kind": "number",
+       "text": "58"
+      },
+      {
+       "label": "G",
+       "kind": "number",
+       "text": "123"
+      },
+      {
+       "label": "B",
+       "kind": "number",
+       "text": "17"
+      },
+      {
+       "label": "Tessellation quality",
+       "kind": "select",
+       "value": "Auto"
+      }
+     ],
+     "error": null,
+     "ok": null
+    },
+    "dialogs": [
+     {
+      "title": "Appearance",
+      "titleState": "ok",
+      "kind": "feature",
+      "tabs": [],
+      "fields": [],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "BODY",
+       "owner": "Part 1",
+       "id": "JHD"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
+   },
+   "t": 71589,
+   "te": 71589,
+   "shot": "hm1228-custcolor2--t1-s16.png"
+  },
+  {
+   "step": 17,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/custplus.js"
+   },
+   "ok": true,
+   "ti": 71861,
+   "tmove": 71869,
+   "moves": 2,
+   "mt": [
+    71869,
+    71881,
+    71899,
+    71915,
+    71932,
+    71951,
+    73473
+   ],
+   "tdown": 73473,
+   "js": {
+    "clicked": {
+     "at": [
+      292.5,
+      870.1875
+     ],
+     "w": 19,
+     "bg": "",
+     "before": "none",
+     "cls": "",
+     "tip": ""
+    },
+    "tip": [],
+    "before": {
+     "html": "<div id=\"custom-colors\" class=\"swatches custom-colors\" data-document-pointer-input=\"true\"><div class=\"swatch custom-color os-active\" data-index=\"0\"><div class=\"custom-swatch-checkerboard\"><div class=\"swatch-display\" style=\"background-color: rgb(58, 123, 17);\"></div></div></div><div class=\"swatch custom-color os-active\" data-index=\"1\"><div class=\"custom-swatch-checkerboard\"><div class=\"swatch-display\" style=\"background-color: rgb(58, 123, 17);\"></div></div></div><div id=\"add-color\"></div></div>",
+     "kids": [
+      {
+       "at": [
+        256,
+        869.6875
+       ],
+       "w": 18,
+       "bg": "rgb(255, 255, 255)",
+       "before": "none",
+       "cls": "swatch custom-color os-active",
+       "tip": ""
+      },
+      {
+       "at": [
+        274,
+        869.6875
+       ],
+       "w": 18,
+       "bg": "rgb(255, 255, 255)",
+       "before": "none",
+       "cls": "swatch custom-color os-active",
+       "tip": ""
+      },
+      {
+       "at": [
+        292.5,
+        870.1875
+       ],
+       "w": 19,
+       "bg": "",
+       "before": "none",
+       "cls": "",
+       "tip": ""
+      }
+     ]
+    },
+    "after": {
+     "html": "<div id=\"custom-colors\" class=\"swatches custom-colors\" data-document-pointer-input=\"true\"><div class=\"swatch custom-color os-active\" data-index=\"0\"><div class=\"custom-swatch-checkerboard\"><div class=\"swatch-display\" style=\"background-color: rgb(58, 123, 17);\"></div></div></div><div class=\"swatch custom-color os-active\" data-index=\"1\"><div class=\"custom-swatch-checkerboard\"><div class=\"swatch-display\" style=\"background-color: rgb(58, 123, 17);\"></div></div></div><div class=\"swatch custom-color os-active\" data-index=\"2\"><div class=\"custom-swatch-checkerboard\"><div class=\"swatch-display\" style=\"background-color: rgb(58, 123, 17);\"></div></div></div><div id=\"add-color\"></div></div>",
+     "kids": [
+      {
+       "at": [
+        256,
+        869.6875
+       ],
+       "w": 18,
+       "bg": "rgb(255, 255, 255)",
+       "before": "none",
+       "cls": "swatch custom-color os-active",
+       "tip": ""
+      },
+      {
+       "at": [
+        274,
+        869.6875
+       ],
+       "w": 18,
+       "bg": "rgb(255, 255, 255)",
+       "before": "none",
+       "cls": "swatch custom-color os-active",
+       "tip": ""
+      },
+      {
+       "at": [
+        292,
+        869.6875
+       ],
+       "w": 18,
+       "bg": "rgb(255, 255, 255)",
+       "before": "none",
+       "cls": "swatch custom-color os-active",
+       "tip": ""
+      },
+      {
+       "at": [
+        310.5,
+        870.1875
+       ],
+       "w": 19,
+       "bg": "",
+       "before": "none",
+       "cls": "",
+       "tip": ""
+      }
+     ]
+    }
+   },
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Appearance",
+     "kind": "appearance",
+     "tabs": [
+      {
+       "label": "Palette",
+       "selected": true
+      },
+      {
+       "label": "Mixer",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "A",
+       "kind": "number",
+       "text": "1.00"
+      },
+      {
+       "label": "#",
+       "kind": "number",
+       "text": "3A7B11"
+      },
+      {
+       "label": "R",
+       "kind": "number",
+       "text": "58"
+      },
+      {
+       "label": "G",
+       "kind": "number",
+       "text": "123"
+      },
+      {
+       "label": "B",
+       "kind": "number",
+       "text": "17"
+      },
+      {
+       "label": "Tessellation quality",
+       "kind": "select",
+       "value": "Auto"
+      }
+     ],
+     "error": null,
+     "ok": null
+    },
+    "dialogs": [
+     {
+      "title": "Appearance",
+      "titleState": "ok",
+      "kind": "feature",
+      "tabs": [],
+      "fields": [],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "BODY",
+       "owner": "Part 1",
+       "id": "JHD"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
+   },
+   "t": 76335,
+   "te": 76335,
+   "shot": "hm1228-custcolor2--t1-s17.png"
+  },
+  {
+   "step": 18,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1200,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 76625,
+   "state": null,
+   "quick": true,
+   "t": 77842,
+   "te": 77842
+  },
+  {
+   "step": 19,
+   "do": {
+    "do": "shot",
+    "name": "plus1"
+   },
+   "ok": true,
+   "ti": 77842,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1228-custcolor2--t1-plus1.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Appearance",
+     "kind": "appearance",
+     "tabs": [
+      {
+       "label": "Palette",
+       "selected": true
+      },
+      {
+       "label": "Mixer",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "A",
+       "kind": "number",
+       "text": "1.00"
+      },
+      {
+       "label": "#",
+       "kind": "number",
+       "text": "3A7B11"
+      },
+      {
+       "label": "R",
+       "kind": "number",
+       "text": "58"
+      },
+      {
+       "label": "G",
+       "kind": "number",
+       "text": "123"
+      },
+      {
+       "label": "B",
+       "kind": "number",
+       "text": "17"
+      },
+      {
+       "label": "Tessellation quality",
+       "kind": "select",
+       "value": "Auto"
+      }
+     ],
+     "error": null,
+     "ok": null
+    },
+    "dialogs": [
+     {
+      "title": "Appearance",
+      "titleState": "ok",
+      "kind": "feature",
+      "tabs": [],
+      "fields": [],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "BODY",
+       "owner": "Part 1",
+       "id": "JHD"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
+   },
+   "t": 80129,
+   "te": 80129
+  },
+  {
+   "step": 20,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/custcol.js"
+   },
+   "ok": true,
+   "ti": 80129,
+   "js": {
+    "n": 25,
+    "it": [
+     {
+      "c": "DIV.",
+      "t": "",
+      "bg": "",
+      "tip": "",
+      "r": [
+       241,
+       831,
+       220,
+       52
+      ]
+     },
+     {
+      "c": "DIV.ns-feature-parameter ns-feature-length",
+      "t": "",
+      "bg": "",
+      "tip": "",
+      "r": [
+       241,
+       831,
+       220,
+       26
+      ]
+     },
+     {
+      "c": "LABEL.",
+      "t": "Custom colors",
+      "bg": "",
+      "tip": "",
+      "r": [
+       241,
+       831,
+       220,
+       21
+      ]
+     },
+     {
+      "c": "DIV.ns-feature-parameter ns-feature-length",
+      "t": "",
+      "bg": "",
+      "tip": "",
+      "r": [
+       241,
+       857,
+       220,
+       26
+      ]
+     },
+     {
+      "c": "DIV.swatches custom-colors",
+      "t": "",
+      "bg": "",
+      "tip": "",
+      "r": [
+       241,
+       861,
+       220,
+       19
+      ]
+     },
+     {
+      "c": "DIV.swatch custom-color os-active",
+      "t": "",
+      "bg": "rgb(255, 255, 255)",
+      "tip": "",
+      "r": [
+       247,
+       861,
+       18,
+       18
+      ]
+     },
+     {
+      "c": "DIV.custom-swatch-checkerboard",
+      "t": "",
+      "bg": "",
+      "tip": "",
+      "r": [
+       248,
+       862,
+       16,
+       16
+      ]
+     },
+     {
+      "c": "DIV.swatch-display",
+      "t": "",
+      "bg": "rgb(58, 123, 17)",
+      "tip": "",
+      "r": [
+       248,
+       862,
+       16,
+       16
+      ]
+     },
+     {
+      "c": "DIV.swatch custom-color os-active",
+      "t": "",
+      "bg": "rgb(255, 255, 255)",
+      "tip": "",
+      "r": [
+       265,
+       861,
+       18,
+       18
+      ]
+     },
+     {
+      "c": "DIV.custom-swatch-checkerboard",
+      "t": "",
+      "bg": "",
+      "tip": "",
+      "r": [
+       266,
+       862,
+       16,
+       16
+      ]
+     },
+     {
+      "c": "DIV.swatch-display",
+      "t": "",
+      "bg": "rgb(58, 123, 17)",
+      "tip": "",
+      "r": [
+       266,
+       862,
+       16,
+       16
+      ]
+     },
+     {
+      "c": "DIV.swatch custom-color os-active",
+      "t": "",
+      "bg": "rgb(255, 255, 255)",
+      "tip": "",
+      "r": [
+       283,
+       861,
+       18,
+       18
+      ]
+     },
+     {
+      "c": "DIV.custom-swatch-checkerboard",
+      "t": "",
+      "bg": "",
+      "tip": "",
+      "r": [
+       284,
+       862,
+       16,
+       16
+      ]
+     },
+     {
+      "c": "DIV.swatch-display",
+      "t": "",
+      "bg": "rgb(58, 123, 17)",
+      "tip": "",
+      "r": [
+       284,
+       862,
+       16,
+       16
+      ]
+     },
+     {
+      "c": "DIV.",
+      "t": "",
+      "bg": "",
+      "tip": "",
+      "r": [
+       301,
+       861,
+       19,
+       19
+      ]
+     },
+     {
+      "c": "DIV.os-tessellation-setting-block",
+      "t": "",
+      "bg": "",
+      "tip": "",
+      "r": [
+       241,
+       883,
+       220,
+       51
+      ]
+     },
+     {
+      "c": "DIV.os-part-tessellation-setting ns-feature-parameter ns-select-",
+      "t": "",
+      "bg": "",
+      "tip": "",
+      "r": [
+       241,
+       883,
+       220,
+       32
+      ]
+     },
+     {
+      "c": "P.os-part-tessellation-setting-label",
+      "t": "Tessellation quality",
+      "bg": "",
+      "tip": "",
+      "r": [
+       246,
+       888,
+       103,
+       22
+      ]
+     },
+     {
+      "c": "SELECT.ns-enum-value",
+      "t": "",
+      "bg": "rgb(255, 255, 255)",
+      "tip": "",
+      "r": [
+       354,
+       886,
+       97,
+       26
+      ]
+     },
+     {
+      "c": "DIV.os-part-tessellation-details",
+      "t": "1 fine part",
+      "bg": "",
+      "tip": "",
+      "r": [
+       241,
+       915,
+       220,
+       19
+      ]
+     },
+     {
+      "c": "DIV.ns-feature-parameter appearance-dialog-section",
+      "t": "",
+      "bg": "",
+      "tip": "",
+      "r": [
+       241,
+       934,
+       220,
+       26
+      ]
+     },
+     {
+      "c": "DIV.dialog-help-container",
+      "t": "",
+      "bg": "",
+      "tip": "",
+      "r": [
+       443,
+       942,
+       14,
+       14
+      ]
+     },
+     {
+      "c": "A.os-help-link os-center-content",
+      "t": "",
+      "bg": "",
+      "tip": "",
+      "r": [
+       443,
+       942,
+       14,
+       14
+      ]
+     },
+     {
+      "c": "svg.os-svg-icon os-help-btn",
+      "t": "",
+      "bg": "",
+      "tip": "",
+      "r": [
+       443,
+       942,
+       14,
+       14
+      ]
+     },
+     {
+      "c": "use.",
+      "t": "",
+      "bg": "",
+      "tip": "",
+      "r": [
+       444,
+       943,
+       13,
+       13
+      ]
+     }
+    ],
+    "tip": [],
+    "v": [
+     "1.00",
+     "3A7B11",
+     "58",
+     "123",
+     "17"
+    ]
+   },
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Appearance",
+     "kind": "appearance",
+     "tabs": [
+      {
+       "label": "Palette",
+       "selected": true
+      },
+      {
+       "label": "Mixer",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "A",
+       "kind": "number",
+       "text": "1.00"
+      },
+      {
+       "label": "#",
+       "kind": "number",
+       "text": "3A7B11"
+      },
+      {
+       "label": "R",
+       "kind": "number",
+       "text": "58"
+      },
+      {
+       "label": "G",
+       "kind": "number",
+       "text": "123"
+      },
+      {
+       "label": "B",
+       "kind": "number",
+       "text": "17"
+      },
+      {
+       "label": "Tessellation quality",
+       "kind": "select",
+       "value": "Auto"
+      }
+     ],
+     "error": null,
+     "ok": null
+    },
+    "dialogs": [
+     {
+      "title": "Appearance",
+      "titleState": "ok",
+      "kind": "feature",
+      "tabs": [],
+      "fields": [],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "BODY",
+       "owner": "Part 1",
+       "id": "JHD"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
+   },
+   "t": 82083,
+   "te": 82083,
+   "shot": "hm1228-custcolor2--t1-s20.png"
+  },
+  {
+   "step": 21,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/custplus.js"
+   },
+   "ok": true,
+   "ti": 82447,
+   "tmove": 82454,
+   "moves": 2,
+   "mt": [
+    82454,
+    82472,
+    82494,
+    82505,
+    84028
+   ],
+   "tdown": 84028,
+   "js": {
+    "clicked": {
+     "at": [
+      310.5,
+      870.1875
+     ],
+     "w": 19,
+     "bg": "",
+     "before": "none",
+     "cls": "",
+     "tip": ""
+    },
+    "tip": [],
+    "before": {
+     "html": "<div id=\"custom-colors\" class=\"swatches custom-colors\" data-document-pointer-input=\"true\"><div class=\"swatch custom-color os-active\" data-index=\"0\"><div class=\"custom-swatch-checkerboard\"><div class=\"swatch-display\" style=\"background-color: rgb(58, 123, 17);\"></div></div></div><div class=\"swatch custom-color os-active\" data-index=\"1\"><div class=\"custom-swatch-checkerboard\"><div class=\"swatch-display\" style=\"background-color: rgb(58, 123, 17);\"></div></div></div><div class=\"swatch custom-color os-active\" data-index=\"2\"><div class=\"custom-swatch-checkerboard\"><div class=\"swatch-display\" style=\"background-color: rgb(58, 123, 17);\"></div></div></div><div id=\"add-color\"></div></div>",
+     "kids": [
+      {
+       "at": [
+        256,
+        869.6875
+       ],
+       "w": 18,
+       "bg": "rgb(255, 255, 255)",
+       "before": "none",
+       "cls": "swatch custom-color os-active",
+       "tip": ""
+      },
+      {
+       "at": [
+        274,
+        869.6875
+       ],
+       "w": 18,
+       "bg": "rgb(255, 255, 255)",
+       "before": "none",
+       "cls": "swatch custom-color os-active",
+       "tip": ""
+      },
+      {
+       "at": [
+        292,
+        869.6875
+       ],
+       "w": 18,
+       "bg": "rgb(255, 255, 255)",
+       "before": "none",
+       "cls": "swatch custom-color os-active",
+       "tip": ""
+      },
+      {
+       "at": [
+        310.5,
+        870.1875
+       ],
+       "w": 19,
+       "bg": "",
+       "before": "none",
+       "cls": "",
+       "tip": ""
+      }
+     ]
+    },
+    "after": {
+     "html": "<div id=\"custom-colors\" class=\"swatches custom-colors\" data-document-pointer-input=\"true\"><div class=\"swatch custom-color os-active\" data-index=\"0\"><div class=\"custom-swatch-checkerboard\"><div class=\"swatch-display\" style=\"background-color: rgb(58, 123, 17);\"></div></div></div><div class=\"swatch custom-color os-active\" data-index=\"1\"><div class=\"custom-swatch-checkerboard\"><div class=\"swatch-display\" style=\"background-color: rgb(58, 123, 17);\"></div></div></div><div class=\"swatch custom-color os-active\" data-index=\"2\"><div class=\"custom-swatch-checkerboard\"><div class=\"swatch-display\" style=\"background-color: rgb(58, 123, 17);\"></div></div></div><div class=\"swatch custom-color os-active\" data-index=\"3\"><div class=\"custom-swatch-checkerboard\"><div class=\"swatch-display\" style=\"background-color: rgb(58, 123, 17);\"></div></div></div><div id=\"add-color\"></div></div>",
+     "kids": [
+      {
+       "at": [
+        256,
+        869.6875
+       ],
+       "w": 18,
+       "bg": "rgb(255, 255, 255)",
+       "before": "none",
+       "cls": "swatch custom-color os-active",
+       "tip": ""
+      },
+      {
+       "at": [
+        274,
+        869.6875
+       ],
+       "w": 18,
+       "bg": "rgb(255, 255, 255)",
+       "before": "none",
+       "cls": "swatch custom-color os-active",
+       "tip": ""
+      },
+      {
+       "at": [
+        292,
+        869.6875
+       ],
+       "w": 18,
+       "bg": "rgb(255, 255, 255)",
+       "before": "none",
+       "cls": "swatch custom-color os-active",
+       "tip": ""
+      },
+      {
+       "at": [
+        310,
+        869.6875
+       ],
+       "w": 18,
+       "bg": "rgb(255, 255, 255)",
+       "before": "none",
+       "cls": "swatch custom-color os-active",
+       "tip": ""
+      },
+      {
+       "at": [
+        328.5,
+        870.1875
+       ],
+       "w": 19,
+       "bg": "",
+       "before": "none",
+       "cls": "",
+       "tip": ""
+      }
+     ]
+    }
+   },
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Appearance",
+     "kind": "appearance",
+     "tabs": [
+      {
+       "label": "Palette",
+       "selected": true
+      },
+      {
+       "label": "Mixer",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "A",
+       "kind": "number",
+       "text": "1.00"
+      },
+      {
+       "label": "#",
+       "kind": "number",
+       "text": "3A7B11"
+      },
+      {
+       "label": "R",
+       "kind": "number",
+       "text": "58"
+      },
+      {
+       "label": "G",
+       "kind": "number",
+       "text": "123"
+      },
+      {
+       "label": "B",
+       "kind": "number",
+       "text": "17"
+      },
+      {
+       "label": "Tessellation quality",
+       "kind": "select",
+       "value": "Auto"
+      }
+     ],
+     "error": null,
+     "ok": null
+    },
+    "dialogs": [
+     {
+      "title": "Appearance",
+      "titleState": "ok",
+      "kind": "feature",
+      "tabs": [],
+      "fields": [],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "BODY",
+       "owner": "Part 1",
+       "id": "JHD"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
+   },
+   "t": 86865,
+   "te": 86865,
+   "shot": "hm1228-custcolor2--t1-s21.png"
+  },
+  {
+   "step": 22,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1200,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 87198,
+   "state": null,
+   "quick": true,
+   "t": 88404,
+   "te": 88404
+  },
+  {
+   "step": 23,
+   "do": {
+    "do": "shot",
+    "name": "plus2"
+   },
+   "ok": true,
+   "ti": 88404,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1228-custcolor2--t1-plus2.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Appearance",
+     "kind": "appearance",
+     "tabs": [
+      {
+       "label": "Palette",
+       "selected": true
+      },
+      {
+       "label": "Mixer",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "A",
+       "kind": "number",
+       "text": "1.00"
+      },
+      {
+       "label": "#",
+       "kind": "number",
+       "text": "3A7B11"
+      },
+      {
+       "label": "R",
+       "kind": "number",
+       "text": "58"
+      },
+      {
+       "label": "G",
+       "kind": "number",
+       "text": "123"
+      },
+      {
+       "label": "B",
+       "kind": "number",
+       "text": "17"
+      },
+      {
+       "label": "Tessellation quality",
+       "kind": "select",
+       "value": "Auto"
+      }
+     ],
+     "error": null,
+     "ok": null
+    },
+    "dialogs": [
+     {
+      "title": "Appearance",
+      "titleState": "ok",
+      "kind": "feature",
+      "tabs": [],
+      "fields": [],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "BODY",
+       "owner": "Part 1",
+       "id": "JHD"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
+   },
+   "t": 90685,
+   "te": 90685
+  },
+  {
+   "step": 24,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/custcol.js"
+   },
+   "ok": true,
+   "ti": 90685,
+   "js": {
+    "n": 28,
+    "it": [
+     {
+      "c": "DIV.",
+      "t": "",
+      "bg": "",
+      "tip": "",
+      "r": [
+       241,
+       831,
+       220,
+       52
+      ]
+     },
+     {
+      "c": "DIV.ns-feature-parameter ns-feature-length",
+      "t": "",
+      "bg": "",
+      "tip": "",
+      "r": [
+       241,
+       831,
+       220,
+       26
+      ]
+     },
+     {
+      "c": "LABEL.",
+      "t": "Custom colors",
+      "bg": "",
+      "tip": "",
+      "r": [
+       241,
+       831,
+       220,
+       21
+      ]
+     },
+     {
+      "c": "DIV.ns-feature-parameter ns-feature-length",
+      "t": "",
+      "bg": "",
+      "tip": "",
+      "r": [
+       241,
+       857,
+       220,
+       26
+      ]
+     },
+     {
+      "c": "DIV.swatches custom-colors",
+      "t": "",
+      "bg": "",
+      "tip": "",
+      "r": [
+       241,
+       861,
+       220,
+       19
+      ]
+     },
+     {
+      "c": "DIV.swatch custom-color os-active",
+      "t": "",
+      "bg": "rgb(255, 255, 255)",
+      "tip": "",
+      "r": [
+       247,
+       861,
+       18,
+       18
+      ]
+     },
+     {
+      "c": "DIV.custom-swatch-checkerboard",
+      "t": "",
+      "bg": "",
+      "tip": "",
+      "r": [
+       248,
+       862,
+       16,
+       16
+      ]
+     },
+     {
+      "c": "DIV.swatch-display",
+      "t": "",
+      "bg": "rgb(58, 123, 17)",
+      "tip": "",
+      "r": [
+       248,
+       862,
+       16,
+       16
+      ]
+     },
+     {
+      "c": "DIV.swatch custom-color os-active",
+      "t": "",
+      "bg": "rgb(255, 255, 255)",
+      "tip": "",
+      "r": [
+       265,
+       861,
+       18,
+       18
+      ]
+     },
+     {
+      "c": "DIV.custom-swatch-checkerboard",
+      "t": "",
+      "bg": "",
+      "tip": "",
+      "r": [
+       266,
+       862,
+       16,
+       16
+      ]
+     },
+     {
+      "c": "DIV.swatch-display",
+      "t": "",
+      "bg": "rgb(58, 123, 17)",
+      "tip": "",
+      "r": [
+       266,
+       862,
+       16,
+       16
+      ]
+     },
+     {
+      "c": "DIV.swatch custom-color os-active",
+      "t": "",
+      "bg": "rgb(255, 255, 255)",
+      "tip": "",
+      "r": [
+       283,
+       861,
+       18,
+       18
+      ]
+     },
+     {
+      "c": "DIV.custom-swatch-checkerboard",
+      "t": "",
+      "bg": "",
+      "tip": "",
+      "r": [
+       284,
+       862,
+       16,
+       16
+      ]
+     },
+     {
+      "c": "DIV.swatch-display",
+      "t": "",
+      "bg": "rgb(58, 123, 17)",
+      "tip": "",
+      "r": [
+       284,
+       862,
+       16,
+       16
+      ]
+     },
+     {
+      "c": "DIV.swatch custom-color os-active",
+      "t": "",
+      "bg": "rgb(255, 255, 255)",
+      "tip": "",
+      "r": [
+       301,
+       861,
+       18,
+       18
+      ]
+     },
+     {
+      "c": "DIV.custom-swatch-checkerboard",
+      "t": "",
+      "bg": "",
+      "tip": "",
+      "r": [
+       302,
+       862,
+       16,
+       16
+      ]
+     },
+     {
+      "c": "DIV.swatch-display",
+      "t": "",
+      "bg": "rgb(58, 123, 17)",
+      "tip": "",
+      "r": [
+       302,
+       862,
+       16,
+       16
+      ]
+     },
+     {
+      "c": "DIV.",
+      "t": "",
+      "bg": "",
+      "tip": "",
+      "r": [
+       319,
+       861,
+       19,
+       19
+      ]
+     },
+     {
+      "c": "DIV.os-tessellation-setting-block",
+      "t": "",
+      "bg": "",
+      "tip": "",
+      "r": [
+       241,
+       883,
+       220,
+       51
+      ]
+     },
+     {
+      "c": "DIV.os-part-tessellation-setting ns-feature-parameter ns-select-",
+      "t": "",
+      "bg": "",
+      "tip": "",
+      "r": [
+       241,
+       883,
+       220,
+       32
+      ]
+     },
+     {
+      "c": "P.os-part-tessellation-setting-label",
+      "t": "Tessellation quality",
+      "bg": "",
+      "tip": "",
+      "r": [
+       246,
+       888,
+       103,
+       22
+      ]
+     },
+     {
+      "c": "SELECT.ns-enum-value",
+      "t": "",
+      "bg": "rgb(255, 255, 255)",
+      "tip": "",
+      "r": [
+       354,
+       886,
+       97,
+       26
+      ]
+     },
+     {
+      "c": "DIV.os-part-tessellation-details",
+      "t": "1 fine part",
+      "bg": "",
+      "tip": "",
+      "r": [
+       241,
+       915,
+       220,
+       19
+      ]
+     },
+     {
+      "c": "DIV.ns-feature-parameter appearance-dialog-section",
+      "t": "",
+      "bg": "",
+      "tip": "",
+      "r": [
+       241,
+       934,
+       220,
+       26
+      ]
+     },
+     {
+      "c": "DIV.dialog-help-container",
+      "t": "",
+      "bg": "",
+      "tip": "",
+      "r": [
+       443,
+       942,
+       14,
+       14
+      ]
+     },
+     {
+      "c": "A.os-help-link os-center-content",
+      "t": "",
+      "bg": "",
+      "tip": "",
+      "r": [
+       443,
+       942,
+       14,
+       14
+      ]
+     },
+     {
+      "c": "svg.os-svg-icon os-help-btn",
+      "t": "",
+      "bg": "",
+      "tip": "",
+      "r": [
+       443,
+       942,
+       14,
+       14
+      ]
+     },
+     {
+      "c": "use.",
+      "t": "",
+      "bg": "",
+      "tip": "",
+      "r": [
+       444,
+       943,
+       13,
+       13
+      ]
+     }
+    ],
+    "tip": [],
+    "v": [
+     "1.00",
+     "3A7B11",
+     "58",
+     "123",
+     "17"
+    ]
+   },
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Appearance",
+     "kind": "appearance",
+     "tabs": [
+      {
+       "label": "Palette",
+       "selected": true
+      },
+      {
+       "label": "Mixer",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "A",
+       "kind": "number",
+       "text": "1.00"
+      },
+      {
+       "label": "#",
+       "kind": "number",
+       "text": "3A7B11"
+      },
+      {
+       "label": "R",
+       "kind": "number",
+       "text": "58"
+      },
+      {
+       "label": "G",
+       "kind": "number",
+       "text": "123"
+      },
+      {
+       "label": "B",
+       "kind": "number",
+       "text": "17"
+      },
+      {
+       "label": "Tessellation quality",
+       "kind": "select",
+       "value": "Auto"
+      }
+     ],
+     "error": null,
+     "ok": null
+    },
+    "dialogs": [
+     {
+      "title": "Appearance",
+      "titleState": "ok",
+      "kind": "feature",
+      "tabs": [],
+      "fields": [],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "BODY",
+       "owner": "Part 1",
+       "id": "JHD"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
+   },
+   "t": 92754,
+   "te": 92754,
+   "shot": "hm1228-custcolor2--t1-s24.png"
+  },
+  {
+   "step": 25,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/custdel.js",
+    "label": "del1"
+   },
+   "ok": true,
+   "ti": 93110,
+   "tmove": 93118,
+   "moves": 3,
+   "mt": [
+    93118,
+    93142,
+    93168,
+    93180,
+    93695,
+    94717,
+    94733,
+    94751,
+    94760,
+    94771,
+    94791,
+    94809,
+    94828
+   ],
+   "tdown": 93694,
+   "js": {
+    "menu": [
+     "Update color",
+     "Delete"
+    ],
+    "before": [
+     {
+      "at": [
+       256,
+       869.6875
+      ],
+      "bg": "rgb(58, 123, 17)",
+      "on": true
+     },
+     {
+      "at": [
+       274,
+       869.6875
+      ],
+      "bg": "rgb(58, 123, 17)",
+      "on": true
+     },
+     {
+      "at": [
+       292,
+       869.6875
+      ],
+      "bg": "rgb(58, 123, 17)",
+      "on": true
+     },
+     {
+      "at": [
+       310,
+       869.6875
+      ],
+      "bg": "rgb(58, 123, 17)",
+      "on": true
+     }
+    ],
+    "after": [
+     {
+      "at": [
+       256,
+       869.6875
+      ],
+      "bg": "rgb(58, 123, 17)",
+      "on": true
+     },
+     {
+      "at": [
+       274,
+       869.6875
+      ],
+      "bg": "rgb(58, 123, 17)",
+      "on": true
+     },
+     {
+      "at": [
+       292,
+       869.6875
+      ],
+      "bg": "rgb(58, 123, 17)",
+      "on": true
+     }
+    ],
+    "dialog": true
+   },
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Appearance",
+     "kind": "appearance",
+     "tabs": [
+      {
+       "label": "Palette",
+       "selected": true
+      },
+      {
+       "label": "Mixer",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "A",
+       "kind": "number",
+       "text": "1.00"
+      },
+      {
+       "label": "#",
+       "kind": "number",
+       "text": "3A7B11"
+      },
+      {
+       "label": "R",
+       "kind": "number",
+       "text": "58"
+      },
+      {
+       "label": "G",
+       "kind": "number",
+       "text": "123"
+      },
+      {
+       "label": "B",
+       "kind": "number",
+       "text": "17"
+      },
+      {
+       "label": "Tessellation quality",
+       "kind": "select",
+       "value": "Auto"
+      }
+     ],
+     "error": null,
+     "ok": null
+    },
+    "dialogs": [
+     {
+      "title": "Appearance",
+      "titleState": "ok",
+      "kind": "feature",
+      "tabs": [],
+      "fields": [],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "BODY",
+       "owner": "Part 1",
+       "id": "JHD"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
+   },
+   "t": 97676,
+   "te": 97676,
+   "shot": "hm1228-custcolor2--t1-s25.png"
+  },
+  {
+   "step": 26,
+   "do": {
+    "do": "shot",
+    "name": "deleted-one"
+   },
+   "ok": true,
+   "ti": 98049,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1228-custcolor2--t1-deleted-one.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Appearance",
+     "kind": "appearance",
+     "tabs": [
+      {
+       "label": "Palette",
+       "selected": true
+      },
+      {
+       "label": "Mixer",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "A",
+       "kind": "number",
+       "text": "1.00"
+      },
+      {
+       "label": "#",
+       "kind": "number",
+       "text": "3A7B11"
+      },
+      {
+       "label": "R",
+       "kind": "number",
+       "text": "58"
+      },
+      {
+       "label": "G",
+       "kind": "number",
+       "text": "123"
+      },
+      {
+       "label": "B",
+       "kind": "number",
+       "text": "17"
+      },
+      {
+       "label": "Tessellation quality",
+       "kind": "select",
+       "value": "Auto"
+      }
+     ],
+     "error": null,
+     "ok": null
+    },
+    "dialogs": [
+     {
+      "title": "Appearance",
+      "titleState": "ok",
+      "kind": "feature",
+      "tabs": [],
+      "fields": [],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "BODY",
+       "owner": "Part 1",
+       "id": "JHD"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
+   },
+   "t": 100496,
+   "te": 100496
+  },
+  {
+   "step": 27,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/custcol.js"
+   },
+   "ok": true,
+   "ti": 100496,
+   "js": {
+    "n": 25,
+    "it": [
+     {
+      "c": "DIV.",
+      "t": "",
+      "bg": "",
+      "tip": "",
+      "r": [
+       241,
+       831,
+       220,
+       52
+      ]
+     },
+     {
+      "c": "DIV.ns-feature-parameter ns-feature-length",
+      "t": "",
+      "bg": "",
+      "tip": "",
+      "r": [
+       241,
+       831,
+       220,
+       26
+      ]
+     },
+     {
+      "c": "LABEL.",
+      "t": "Custom colors",
+      "bg": "",
+      "tip": "",
+      "r": [
+       241,
+       831,
+       220,
+       21
+      ]
+     },
+     {
+      "c": "DIV.ns-feature-parameter ns-feature-length",
+      "t": "",
+      "bg": "",
+      "tip": "",
+      "r": [
+       241,
+       857,
+       220,
+       26
+      ]
+     },
+     {
+      "c": "DIV.swatches custom-colors",
+      "t": "",
+      "bg": "",
+      "tip": "",
+      "r": [
+       241,
+       861,
+       220,
+       19
+      ]
+     },
+     {
+      "c": "DIV.swatch custom-color os-active",
+      "t": "",
+      "bg": "rgb(255, 255, 255)",
+      "tip": "",
+      "r": [
+       247,
+       861,
+       18,
+       18
+      ]
+     },
+     {
+      "c": "DIV.custom-swatch-checkerboard",
+      "t": "",
+      "bg": "",
+      "tip": "",
+      "r": [
+       248,
+       862,
+       16,
+       16
+      ]
+     },
+     {
+      "c": "DIV.swatch-display",
+      "t": "",
+      "bg": "rgb(58, 123, 17)",
+      "tip": "",
+      "r": [
+       248,
+       862,
+       16,
+       16
+      ]
+     },
+     {
+      "c": "DIV.swatch custom-color os-active",
+      "t": "",
+      "bg": "rgb(255, 255, 255)",
+      "tip": "",
+      "r": [
+       265,
+       861,
+       18,
+       18
+      ]
+     },
+     {
+      "c": "DIV.custom-swatch-checkerboard",
+      "t": "",
+      "bg": "",
+      "tip": "",
+      "r": [
+       266,
+       862,
+       16,
+       16
+      ]
+     },
+     {
+      "c": "DIV.swatch-display",
+      "t": "",
+      "bg": "rgb(58, 123, 17)",
+      "tip": "",
+      "r": [
+       266,
+       862,
+       16,
+       16
+      ]
+     },
+     {
+      "c": "DIV.swatch custom-color os-active",
+      "t": "",
+      "bg": "rgb(255, 255, 255)",
+      "tip": "",
+      "r": [
+       283,
+       861,
+       18,
+       18
+      ]
+     },
+     {
+      "c": "DIV.custom-swatch-checkerboard",
+      "t": "",
+      "bg": "",
+      "tip": "",
+      "r": [
+       284,
+       862,
+       16,
+       16
+      ]
+     },
+     {
+      "c": "DIV.swatch-display",
+      "t": "",
+      "bg": "rgb(58, 123, 17)",
+      "tip": "",
+      "r": [
+       284,
+       862,
+       16,
+       16
+      ]
+     },
+     {
+      "c": "DIV.",
+      "t": "",
+      "bg": "",
+      "tip": "",
+      "r": [
+       301,
+       861,
+       19,
+       19
+      ]
+     },
+     {
+      "c": "DIV.os-tessellation-setting-block",
+      "t": "",
+      "bg": "",
+      "tip": "",
+      "r": [
+       241,
+       883,
+       220,
+       51
+      ]
+     },
+     {
+      "c": "DIV.os-part-tessellation-setting ns-feature-parameter ns-select-",
+      "t": "",
+      "bg": "",
+      "tip": "",
+      "r": [
+       241,
+       883,
+       220,
+       32
+      ]
+     },
+     {
+      "c": "P.os-part-tessellation-setting-label",
+      "t": "Tessellation quality",
+      "bg": "",
+      "tip": "",
+      "r": [
+       246,
+       888,
+       103,
+       22
+      ]
+     },
+     {
+      "c": "SELECT.ns-enum-value",
+      "t": "",
+      "bg": "rgb(255, 255, 255)",
+      "tip": "",
+      "r": [
+       354,
+       886,
+       97,
+       26
+      ]
+     },
+     {
+      "c": "DIV.os-part-tessellation-details",
+      "t": "1 fine part",
+      "bg": "",
+      "tip": "",
+      "r": [
+       241,
+       915,
+       220,
+       19
+      ]
+     },
+     {
+      "c": "DIV.ns-feature-parameter appearance-dialog-section",
+      "t": "",
+      "bg": "",
+      "tip": "",
+      "r": [
+       241,
+       934,
+       220,
+       26
+      ]
+     },
+     {
+      "c": "DIV.dialog-help-container",
+      "t": "",
+      "bg": "",
+      "tip": "",
+      "r": [
+       443,
+       942,
+       14,
+       14
+      ]
+     },
+     {
+      "c": "A.os-help-link os-center-content",
+      "t": "",
+      "bg": "",
+      "tip": "",
+      "r": [
+       443,
+       942,
+       14,
+       14
+      ]
+     },
+     {
+      "c": "svg.os-svg-icon os-help-btn",
+      "t": "",
+      "bg": "",
+      "tip": "",
+      "r": [
+       443,
+       942,
+       14,
+       14
+      ]
+     },
+     {
+      "c": "use.",
+      "t": "",
+      "bg": "",
+      "tip": "",
+      "r": [
+       444,
+       943,
+       13,
+       13
+      ]
+     }
+    ],
+    "tip": [],
+    "v": [
+     "1.00",
+     "3A7B11",
+     "58",
+     "123",
+     "17"
+    ]
+   },
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Appearance",
+     "kind": "appearance",
+     "tabs": [
+      {
+       "label": "Palette",
+       "selected": true
+      },
+      {
+       "label": "Mixer",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "A",
+       "kind": "number",
+       "text": "1.00"
+      },
+      {
+       "label": "#",
+       "kind": "number",
+       "text": "3A7B11"
+      },
+      {
+       "label": "R",
+       "kind": "number",
+       "text": "58"
+      },
+      {
+       "label": "G",
+       "kind": "number",
+       "text": "123"
+      },
+      {
+       "label": "B",
+       "kind": "number",
+       "text": "17"
+      },
+      {
+       "label": "Tessellation quality",
+       "kind": "select",
+       "value": "Auto"
+      }
+     ],
+     "error": null,
+     "ok": null
+    },
+    "dialogs": [
+     {
+      "title": "Appearance",
+      "titleState": "ok",
+      "kind": "feature",
+      "tabs": [],
+      "fields": [],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "BODY",
+       "owner": "Part 1",
+       "id": "JHD"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
+   },
+   "t": 102401,
+   "te": 102402,
+   "shot": "hm1228-custcolor2--t1-s27.png"
+  },
+  {
+   "step": 28,
+   "do": {
+    "do": "click",
+    "on": {
+     "button": "ok"
+    }
+   },
+   "ok": true,
+   "ti": 102692,
+   "tmove": 102780,
+   "moves": 2,
+   "mt": [
+    102780,
+    102792,
+    102806,
+    102831,
+    102841,
+    102879,
+    102900,
+    102909,
+    102928,
+    102940,
+    102955,
+    102976,
+    103002,
+    103023,
+    103052,
+    103079,
+    103102,
+    103125,
+    103145,
+    103166,
+    103190,
+    103218,
+    103248,
+    103263,
+    103279,
+    103299,
+    103312,
+    103339,
+    103370,
+    103399,
+    103422,
+    103448,
+    103486,
+    103512,
+    103781
+   ],
+   "tdown": 103781,
+   "at": [
+    419,
+    574
+   ],
+   "atExact": [
+    419,
+    574.1875
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
+   },
+   "t": 106028,
+   "te": 106028,
+   "shot": "hm1228-custcolor2--t1-s28.png"
+  },
+  {
+   "step": 29,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 2500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 106616,
+   "state": null,
+   "quick": true,
+   "t": 109124,
+   "te": 109124
+  },
+  {
+   "step": 30,
+   "do": {
+    "do": "shot",
+    "name": "done"
+   },
+   "ok": true,
+   "ti": 109124,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1228-custcolor2--t1-done.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
+   },
+   "t": 111549,
+   "te": 111549
+  },
+  {
+   "step": 31,
+   "do": {
+    "do": "rclick",
+    "on": {
+     "part": "Part 2"
+    }
+   },
+   "ok": true,
+   "ti": 111550,
+   "tmove": 111934,
+   "moves": 2,
+   "mt": [
+    111934,
+    111966,
+    111997,
+    112027,
+    112056,
+    112074,
+    112095,
+    112134,
+    112157,
+    112188,
+    112199,
+    112215,
+    112230,
+    112252,
+    112271,
+    112290,
+    112318,
+    112357,
+    112381,
+    112423,
+    112464,
+    112486,
+    112518,
+    112617,
+    112726,
+    112825,
+    112931,
+    113015,
+    113209,
+    113243,
+    113269,
+    113288,
+    113356,
+    113378,
+    113832
+   ],
+   "tdown": 113832,
+   "at": [
+    112,
+    717
+   ],
+   "atExact": [
+    112,
+    717
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": {
+     "kind": "context-menu",
+     "rows": [
+      "Rename",
+      "Properties\u2026",
+      "Assign material\u2026",
+      "Edit appearance\u2026",
+      "Copy here\u2026",
+      "Copy Part 2",
+      "Create Drawing of Part 2\u2026",
+      "Export\u2026",
+      "Where used\u2026",
+      "Create task\u2026",
+      "Hide",
+      "Hide other parts",
+      "Hide all parts",
+      "Isolate\u2026",
+      "Make transparent\u2026",
+      "Add comment",
+      "Zoom to selection",
+      "Delete\u2026"
+     ],
+     "highlighted": null,
+     "disabled": []
+    },
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
+   },
+   "t": 116063,
+   "te": 116063,
+   "shot": "hm1228-custcolor2--t1-s31.png"
+  },
+  {
+   "step": 32,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1200,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 116516,
+   "state": null,
+   "quick": true,
+   "t": 117730,
+   "te": 117730
+  },
+  {
+   "step": 33,
+   "do": {
+    "do": "click",
+    "on": {
+     "menu": "Edit appearance\u2026"
+    }
+   },
+   "ok": true,
+   "ti": 117731,
+   "tmove": 117892,
+   "moves": 3,
+   "mt": [
+    117892,
+    117911,
+    117923,
+    117941,
+    117966,
+    117991,
+    118090,
+    118125,
+    118172,
+    118194,
+    118206,
+    118258,
+    118275,
+    118316,
+    118365,
+    118388,
+    118410,
+    118451,
+    118480,
+    118493,
+    118524,
+    118540,
+    118575,
+    118597,
+    118610,
+    118669,
+    118713,
+    118745,
+    118774,
+    118819,
+    118849,
+    118887,
+    118921,
+    118940,
+    118998,
+    119290,
+    119300,
+    119315,
+    119327,
+    120045
+   ],
+   "tdown": 120045,
+   "at": [
+    215,
+    385
+   ],
+   "atExact": [
+    214.5,
+    385
+   ],
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "input",
+     "label": null,
+     "text": "A5A5A5",
+     "selection": [
+      0,
+      6
+     ],
+     "all": true
+    },
+    "dialog": {
+     "title": "Appearance",
+     "kind": "appearance",
+     "tabs": [
+      {
+       "label": "Palette",
+       "selected": true
+      },
+      {
+       "label": "Mixer",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "A",
+       "kind": "number",
+       "text": "1.00"
+      },
+      {
+       "label": "#",
+       "kind": "number",
+       "text": "A5A5A5"
+      },
+      {
+       "label": "R",
+       "kind": "number",
+       "text": "165"
+      },
+      {
+       "label": "G",
+       "kind": "number",
+       "text": "165"
+      },
+      {
+       "label": "B",
+       "kind": "number",
+       "text": "165"
+      },
+      {
+       "label": "Tessellation quality",
+       "kind": "select",
+       "value": "Auto"
+      }
+     ],
+     "error": null,
+     "ok": null
+    },
+    "dialogs": [
+     {
+      "title": "Appearance",
+      "titleState": "ok",
+      "kind": "feature",
+      "tabs": [],
+      "fields": [],
+      "error": null,
+      "ok": "disabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "BODY",
+       "owner": "Part 2",
+       "id": "JKD"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
+   },
+   "t": 122469,
+   "te": 122469,
+   "shot": "hm1228-custcolor2--t1-s33.png"
+  },
+  {
+   "step": 34,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1800,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 123041,
+   "state": null,
+   "quick": true,
+   "t": 124851,
+   "te": 124851
+  },
+  {
+   "step": 35,
+   "do": {
+    "do": "shot",
+    "name": "part2"
+   },
+   "ok": true,
+   "ti": 124851,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1228-custcolor2--t1-part2.png",
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "input",
+     "label": null,
+     "text": "A5A5A5",
+     "selection": [
+      0,
+      6
+     ],
+     "all": true
+    },
+    "dialog": {
+     "title": "Appearance",
+     "kind": "appearance",
+     "tabs": [
+      {
+       "label": "Palette",
+       "selected": true
+      },
+      {
+       "label": "Mixer",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "A",
+       "kind": "number",
+       "text": "1.00"
+      },
+      {
+       "label": "#",
+       "kind": "number",
+       "text": "A5A5A5"
+      },
+      {
+       "label": "R",
+       "kind": "number",
+       "text": "165"
+      },
+      {
+       "label": "G",
+       "kind": "number",
+       "text": "165"
+      },
+      {
+       "label": "B",
+       "kind": "number",
+       "text": "165"
+      },
+      {
+       "label": "Tessellation quality",
+       "kind": "select",
+       "value": "Auto"
+      }
+     ],
+     "error": null,
+     "ok": null
+    },
+    "dialogs": [
+     {
+      "title": "Appearance",
+      "titleState": "ok",
+      "kind": "feature",
+      "tabs": [],
+      "fields": [],
+      "error": null,
+      "ok": "disabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "BODY",
+       "owner": "Part 2",
+       "id": "JKD"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
+   },
+   "t": 126989,
+   "te": 126989
+  },
+  {
+   "step": 36,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/custcol.js"
+   },
+   "ok": true,
+   "ti": 126990,
+   "js": {
+    "n": 25,
+    "it": [
+     {
+      "c": "DIV.",
+      "t": "",
+      "bg": "",
+      "tip": "",
+      "r": [
+       241,
+       831,
+       220,
+       52
+      ]
+     },
+     {
+      "c": "DIV.ns-feature-parameter ns-feature-length",
+      "t": "",
+      "bg": "",
+      "tip": "",
+      "r": [
+       241,
+       831,
+       220,
+       26
+      ]
+     },
+     {
+      "c": "LABEL.",
+      "t": "Custom colors",
+      "bg": "",
+      "tip": "",
+      "r": [
+       241,
+       831,
+       220,
+       21
+      ]
+     },
+     {
+      "c": "DIV.ns-feature-parameter ns-feature-length",
+      "t": "",
+      "bg": "",
+      "tip": "",
+      "r": [
+       241,
+       857,
+       220,
+       26
+      ]
+     },
+     {
+      "c": "DIV.swatches custom-colors",
+      "t": "",
+      "bg": "",
+      "tip": "",
+      "r": [
+       241,
+       861,
+       220,
+       19
+      ]
+     },
+     {
+      "c": "DIV.swatch custom-color",
+      "t": "",
+      "bg": "rgb(255, 255, 255)",
+      "tip": "",
+      "r": [
+       247,
+       861,
+       18,
+       18
+      ]
+     },
+     {
+      "c": "DIV.custom-swatch-checkerboard",
+      "t": "",
+      "bg": "",
+      "tip": "",
+      "r": [
+       248,
+       862,
+       16,
+       16
+      ]
+     },
+     {
+      "c": "DIV.swatch-display",
+      "t": "",
+      "bg": "rgb(58, 123, 17)",
+      "tip": "",
+      "r": [
+       248,
+       862,
+       16,
+       16
+      ]
+     },
+     {
+      "c": "DIV.swatch custom-color",
+      "t": "",
+      "bg": "rgb(255, 255, 255)",
+      "tip": "",
+      "r": [
+       265,
+       861,
+       18,
+       18
+      ]
+     },
+     {
+      "c": "DIV.custom-swatch-checkerboard",
+      "t": "",
+      "bg": "",
+      "tip": "",
+      "r": [
+       266,
+       862,
+       16,
+       16
+      ]
+     },
+     {
+      "c": "DIV.swatch-display",
+      "t": "",
+      "bg": "rgb(58, 123, 17)",
+      "tip": "",
+      "r": [
+       266,
+       862,
+       16,
+       16
+      ]
+     },
+     {
+      "c": "DIV.swatch custom-color",
+      "t": "",
+      "bg": "rgb(255, 255, 255)",
+      "tip": "",
+      "r": [
+       283,
+       861,
+       18,
+       18
+      ]
+     },
+     {
+      "c": "DIV.custom-swatch-checkerboard",
+      "t": "",
+      "bg": "",
+      "tip": "",
+      "r": [
+       284,
+       862,
+       16,
+       16
+      ]
+     },
+     {
+      "c": "DIV.swatch-display",
+      "t": "",
+      "bg": "rgb(58, 123, 17)",
+      "tip": "",
+      "r": [
+       284,
+       862,
+       16,
+       16
+      ]
+     },
+     {
+      "c": "DIV.",
+      "t": "",
+      "bg": "",
+      "tip": "",
+      "r": [
+       301,
+       861,
+       19,
+       19
+      ]
+     },
+     {
+      "c": "DIV.os-tessellation-setting-block",
+      "t": "",
+      "bg": "",
+      "tip": "",
+      "r": [
+       241,
+       883,
+       220,
+       51
+      ]
+     },
+     {
+      "c": "DIV.os-part-tessellation-setting ns-feature-parameter ns-select-",
+      "t": "",
+      "bg": "",
+      "tip": "",
+      "r": [
+       241,
+       883,
+       220,
+       32
+      ]
+     },
+     {
+      "c": "P.os-part-tessellation-setting-label",
+      "t": "Tessellation quality",
+      "bg": "",
+      "tip": "",
+      "r": [
+       246,
+       888,
+       103,
+       22
+      ]
+     },
+     {
+      "c": "SELECT.ns-enum-value",
+      "t": "",
+      "bg": "rgb(255, 255, 255)",
+      "tip": "",
+      "r": [
+       354,
+       886,
+       97,
+       26
+      ]
+     },
+     {
+      "c": "DIV.os-part-tessellation-details",
+      "t": "1 fine part",
+      "bg": "",
+      "tip": "",
+      "r": [
+       241,
+       915,
+       220,
+       19
+      ]
+     },
+     {
+      "c": "DIV.ns-feature-parameter appearance-dialog-section",
+      "t": "",
+      "bg": "",
+      "tip": "",
+      "r": [
+       241,
+       934,
+       220,
+       26
+      ]
+     },
+     {
+      "c": "DIV.dialog-help-container",
+      "t": "",
+      "bg": "",
+      "tip": "",
+      "r": [
+       443,
+       942,
+       14,
+       14
+      ]
+     },
+     {
+      "c": "A.os-help-link os-center-content",
+      "t": "",
+      "bg": "",
+      "tip": "",
+      "r": [
+       443,
+       942,
+       14,
+       14
+      ]
+     },
+     {
+      "c": "svg.os-svg-icon os-help-btn",
+      "t": "",
+      "bg": "",
+      "tip": "",
+      "r": [
+       443,
+       942,
+       14,
+       14
+      ]
+     },
+     {
+      "c": "use.",
+      "t": "",
+      "bg": "",
+      "tip": "",
+      "r": [
+       444,
+       943,
+       13,
+       13
+      ]
+     }
+    ],
+    "tip": [],
+    "v": [
+     "1.00",
+     "A5A5A5",
+     "165",
+     "165",
+     "165"
+    ]
+   },
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "input",
+     "label": null,
+     "text": "A5A5A5",
+     "selection": [
+      0,
+      6
+     ],
+     "all": true
+    },
+    "dialog": {
+     "title": "Appearance",
+     "kind": "appearance",
+     "tabs": [
+      {
+       "label": "Palette",
+       "selected": true
+      },
+      {
+       "label": "Mixer",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "A",
+       "kind": "number",
+       "text": "1.00"
+      },
+      {
+       "label": "#",
+       "kind": "number",
+       "text": "A5A5A5"
+      },
+      {
+       "label": "R",
+       "kind": "number",
+       "text": "165"
+      },
+      {
+       "label": "G",
+       "kind": "number",
+       "text": "165"
+      },
+      {
+       "label": "B",
+       "kind": "number",
+       "text": "165"
+      },
+      {
+       "label": "Tessellation quality",
+       "kind": "select",
+       "value": "Auto"
+      }
+     ],
+     "error": null,
+     "ok": null
+    },
+    "dialogs": [
+     {
+      "title": "Appearance",
+      "titleState": "ok",
+      "kind": "feature",
+      "tabs": [],
+      "fields": [],
+      "error": null,
+      "ok": "disabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "BODY",
+       "owner": "Part 2",
+       "id": "JKD"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
+   },
+   "t": 128942,
+   "te": 128942,
+   "shot": "hm1228-custcolor2--t1-s36.png"
+  },
+  {
+   "step": 37,
+   "do": {
+    "do": "key",
+    "key": "Escape"
+   },
+   "ok": true,
+   "ti": 129397,
+   "pointer": {
+    "at": [
+     214,
+     385
+    ],
+    "hover": [],
+    "element": "div.os-list-item-label"
+   },
+   "tdown": 129408,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
+   },
+   "t": 133169,
+   "te": 133169,
+   "shot": "hm1228-custcolor2--t1-s37.png"
+  },
+  {
+   "step": 38,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 900,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 133749,
+   "state": null,
+   "quick": true,
+   "t": 134662,
+   "te": 134662
+  }
+ ],
+ "t0_epoch_ms": 1798456833125,
+ "account": {
+  "reset": [],
+  "now": {
+   "sketchShowConstraints": false,
+   "previousSketchFont": "OpenSans-Regular.ttf",
+   "sketchShowExpressions": false,
+   "sketchShowErrors": true,
+   "sketchAutoNormalView": false
+  }
+ }
+}
