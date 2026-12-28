@@ -2,14 +2,16 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, rust_boolean.cpp, boolean.cpp's unify), the Shell builder (shell.cpp,
 shell_sheets.cpp, shell_smooth.cpp), Thicken, the speed of Booleans, Shell and Split. Rulings: docs/DECISIONS.md.
-History, and the long state up to 12-27 18:18: docs/handoff/archive/bool.md (grep it by ticket name). Updated 12-28 05:42 UTC.
+History, and the long state up to 12-27 18:18: docs/handoff/archive/bool.md (grep it by ticket name). Updated 12-28 05:58 UTC.
 Paths c2/… are in /root/bool-scratch; bool-keep on the Macs is ~/noshape-host/bool-keep; g1225 is vibe2 ~/tmp/bool/g1225.
 
-## RESUME HERE (12-28 05:42 UTC)
+## RESUME HERE (12-28 05:58 UTC)
 00. YMINI IS LEFT ALONE UNTIL 17:40 UTC ON 12-28 (the user, by the lead): no ssh, builds, runs or copies there; its tunnel is closed.
-   SPARK IS BACK (04:03): drivers and the stack's tests go through its slot. VIBE2 IS QA'S ALONE UNTIL THE LEAD WRITES THAT THE SLOT IS MINE, builds too:
-   the alert VIBE120-DONE is not the verdict. My 05:17 start was stopped 05:20 (bool-free, may-start, the build). START ONLY THEN, by hand: unit bool-free2 =
-   `bash c2/gate/rep/free2.sh > c2/gate/rep/free2.out` (bool-seal's two programs and the leftover picks; redo has ended). All else on vibe2 waits for it.
+   V0.4.120 IS TAGGED AND VIBE2'S SLOT IS MINE (the lead, 05:56): sealed hollows' gate first, then the Shell stack, then 0055's gate. Look at free memory
+   before heavy parts (land queue and qa's takes run there too). 05:56: unit bool-sealbuild builds the gate's two programs (c2/seal/gate/build.out "BUILD END
+   0"); bool-sealgate then queues its own parts (gate.out "GATE END"). THE LEFTOVER PICKS ARE NOT STARTED: by hand once the gate's parts are through, unit
+   bool-run2 = the last line of c2/gate/rep/free2.sh without its wait -> c2/gate/rep/run2.out "ALL END" (0055's gate waits for that too).
+   SPARK stood still 05:33 to 05:53 (a hold: our folder over 512 GB; now about 370). My tests are next in its queue.
 00a. THE SHELL STACK IS REBASED: **parked/bool-shellstack 917f086ebc** (worktree bool-newton, branch bool-shellstack) = bool-round6 (sealed
    hollows + round hole, on the release) + the stack's four commits + the cone commit + the narrow strip's and the boss wall's (below). Five small conflicts; where faces fold the
    sealed hollows' rule replaces the stack's "wait for the slabs". It takes the place of bool-stack3/bool-stack4 in point 4.
@@ -50,9 +52,10 @@ Paths c2/… are in /root/bool-scratch; bool-keep on the Macs is ~/noshape-host/
 00a1. THE JACK AT 2 mm (SHELL-JACK-THIN-SPOTS, P2) MUST NOT HOLD THE STACK (lead 05:1x). Right is 11,597.29 mm3 (live's cup confirms our rule). The
    stack: an error; neighbouring slots' walls graze by 0.005 mm, the fuse widens a vertex to 0.94 mm, the common fails. The 92 s are the driver's, which has
    no 30 s limit; W_APP=1 (c2/q/w.cpp, from the next driver on) gives it the app's. Main's driver: Ok after 58.6 s of processor time with 11,646.64, WRONG; in the
-   app both stop at 30 s, but a fast Mac may finish main's: tell the lead when landing that a wrong Ok may become an error there. TRIAL: the
-   28 slabs joined one at a time (c2/q/seq.cpp on c2/jt/tools; ov/go.out "OVC SEQ"). Gives 11,597.29 in one go: a retry in shell.cpp where the fuse
-   widens a vertex past 10 x the slabs'. Else the stack lands without it if it fails no slower than v0.4.118, and the jack keeps its own ticket.
+   app both stop at 30 s, but a fast Mac may finish main's: tell the lead when landing that a wrong Ok may become an error there. TRIED
+   (12-28, release program, c2/jt/cl/seq.py): the 28 slabs cut from the part one at a time, the hollow then cut from the part: RIGHT, 11,597.38 mm3, valid,
+   but 70 s; in four groups 63 s, the same body. With the failed fuse before it (27 s) far over 30 s, so SPLIT OFF (the lead's rule): the stack lands
+   without it if W_APP=1 shows it fails no slower than v0.4.118. Next for the ticket: why slabs 2 and 10 take 11 to 12 s each and the others 3.
 00a2. THE GOGGLES' MISSED OVERLAPS, THE 52 RIMS, THE JACK'S FACES: ALL WRITTEN, NONE COMPILED.
    - **parked/bool-outside 191e68ae6e**: the 52 rims and the first overlap mend: share_beside_crossing (a point inside both solids beside a crossing proves
      an overlap), again with tight tolerances (path "occt_tight"), else "occt_lost" and Interference names the pair as not computed.
@@ -228,7 +231,8 @@ Limits: at most 3 worktrees, 40 lines of 160 characters per command, the turn en
 SHELL-LOFTMIR-1MM-RIM-TWICE, the neck rule; 12-28 05:11: SHELL-TUBE-OVAL-HOLES (faces of a tube's oval hole walls).
 
 ## NEXT, WHEN NOTHING ABOVE IS READY
-- SHELL-INWARD-HALF-HOLLOW: housing-draft's bottom face takes 51 s; only if it comes under 30 s.
+- SHELL-INWARD-HALF-HOLLOW: housing-draft's bottom face takes 51 s; only if it comes under 30 s. Over half of that is the sheets' own checks ("told", "not
+  thin"), not the fuse: making those cheaper helps every Shell by sheets.
 - SHELL-OUTWARD-LEAVES-SLIVER (build it), SHELL-SPROCKET-OUTWARD, SHELL-OUTWARD-CORNER-GAP, SHELL-FUSE-EMPTY-SHELL,
   the picks still wrong in SHELL-OUTWARD-SMOOTH-RIM, sculpt's strips and concave sharp edges.
 - **parked/bool-rbonly** 48f799c1c2 (rb.sh: NOSHAPE_RB_ONLY=1 never builds here; vibe2 before here otherwise): tested
