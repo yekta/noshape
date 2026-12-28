@@ -8274,6 +8274,38 @@ fn part_with_face_moved(brep: &str, at: [f64; 3], d: f64) -> Option<(f64, noshap
     Some((before, shape.clone()))
 }
 
+/// The slanted underside of a block that meets the block's 45 degree edge in one corner, moved into the block: a plain cut by
+/// the plane where it goes, no walls left along the block's ends (live hm1226-mfslab: core-segv-1226's plane 1 mm in takes
+/// 2649.432 mm³ off 2648.979 mm², the 0.445 more being the bit cut out of the 45 degree face).
+#[test]
+fn a_slanted_face_moved_in_leaves_no_walls_beside_it() {
+    use noshape_kernel::{Plane, Segment2d, cut, extrude, make_face_2d};
+    let outline = |frame: &Plane, p: &[[f64; 2]], v: DVec3| {
+        let at = |i: usize| DVec2::from(p[i % p.len()]) * 1e-3;
+        let lines: Vec<_> = (0..p.len()).map(|i| Segment2d::Line { a: at(i), b: at(i + 1) }).collect();
+        extrude(&make_face_2d(frame, &lines, &[]).unwrap(), v).unwrap().shape
+    };
+    let slope = 30f64.to_radians().tan();
+    let ends = Plane::new(DVec3::X * mm(-60.0), DVec3::X, DVec3::Y);
+    let bar = outline(&ends, &[[0.0, -80.0], [37.0, -80.0], [37.0, 0.0], [40.0, 3.0], [40.0, 20.0], [0.0, 20.0]], DVec3::X * mm(120.0));
+    let side = Plane::new(DVec3::Y * mm(-1.0), -DVec3::Y, DVec3::X);
+    let under = outline(&side, &[[-61.0, slope], [61.0, -121.0 * slope], [61.0, -90.0], [-61.0, -90.0]], DVec3::Y * mm(50.0));
+    let part = cut(&bar, &under).unwrap().shape;
+    assert_eq!(part.faces().len(), 8);
+    let brep = String::from_utf8(part.to_brep_bytes().unwrap()).unwrap();
+    let area = 37.0 * 120.0 / 30f64.to_radians().cos();
+    for d in [1.0, 3.0] {
+        // Above z = 0 the plane reaches z = `top` at the left end, and the block there runs on to y = 37 + z, 40 at most.
+        let top: f64 = d / 30f64.to_radians().cos();
+        let more = |h: f64| (top * h * h / 2.0 - h * h * h / 3.0) / slope;
+        let past = if top > 3.0 { 3.0 * (top - 3.0).powi(2) / 2.0 / slope } else { 0.0 };
+        let taken = area * d + more(top.min(3.0)) + past;
+        let (before, r) = part_with_face_moved(&brep, [0.0, 18.5, -60.0 * slope], -d).unwrap();
+        let v = before - r.volume().unwrap() * 1e9;
+        assert!(r.faces().len() == 8 && (v - taken).abs() < 1e-3, "{d} mm: {} faces, {v} mm³ off, not {taken}", r.faces().len());
+    }
+}
+
 /// The end of a bar with a groove whose rounds touch each other, moved out and in: every round goes on along the bar, and
 /// the volume changes by the end's area times the distance. With the rounds removed and rolled again only the bar's own
 /// corner came back (c2-config-parts-linear-rail: 12 of 12 lost, 78 mm³ more instead of 5.5).
@@ -8415,11 +8447,13 @@ fn moving_or_deleting_faces_never_writes_into_the_part() {
 }
 
 /// A large slanted face whose neighbours run across it (qa's cli-draft-segv) moved out by each distance adds its own area
-/// times the distance; moved in it builds too. At 1 and 3 mm its first tweak left an edge behind and the feature failed.
+/// times the distance; moved in, a plain cut by the plane where it goes comes off (OCCT's common with the half space; live
+/// 2649.432 mm³ at 1 mm). At 1 and 3 mm its first tweak left an edge behind and the feature failed.
 #[test]
 fn a_face_with_edges_ending_on_it_moves_by_its_area() {
     let brep = include_str!("data/move-face-across-ribs.brep");
-    for (mm_out, inward) in [(0.1, false), (1.0, false), (3.0, false), (0.1, true), (1.0, true), (3.0, true)] {
+    for (mm_out, cut) in [(0.1, None), (1.0, None), (3.0, None), (0.1, Some(264.8869)), (1.0, Some(2649.4081)), (3.0, Some(7924.7701))] {
+        let inward = cut.is_some();
         let mut s = Studio::new();
         s.add("importForeign", move |p| p.set("blobData", ParamValue::Text(brep.into())));
         let r = s.ok();
@@ -8435,8 +8469,8 @@ fn a_face_with_edges_ending_on_it_moves_by_its_area() {
         assert!(shape.is_valid() && shape.solids().len() == 1, "{mm_out} mm, inward {inward}");
         let (moved, by) = (volume(&r, 0) * 1e9 - before, 2648.974566 * mm_out);
         println!("{mm_out} mm, inward {inward}: {} faces, {moved:.4} mm³", shape.faces().len());
-        if inward {
-            assert!(moved < -0.95 * by && moved > -by, "{mm_out} mm in: {moved} mm³ (the face sweeps {by})");
+        if let Some(cut) = cut {
+            assert!((moved + cut).abs() < 0.01, "{mm_out} mm in: {moved} mm³, not -{cut}");
         } else {
             assert!((moved - by).abs() < 1e-3 * by, "{mm_out} mm out: {moved} mm³ (the face sweeps {by})");
         }
