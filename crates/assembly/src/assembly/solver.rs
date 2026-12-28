@@ -1821,7 +1821,8 @@ fn first_nonzero(v: DVec3) -> f64 {
 /// A free part whose only mate is a Tangent of its cylinder and a fixed plane is laid on the plane as live, to its
 /// digits (hm1228-asm-tangent-*): its axis falls the short way (from square, onto [`HALF_TURN_W`] x normal), its seam's
 /// end keeps its place over the plane, and it's turned half about its axis when its seam looks out of the face (flipped,
-/// when it doesn't).
+/// when it doesn't). A pin that lies along the plane already is turned half about its axis when it has to change sides
+/// (hm1228-asm-tangent-walls*).
 fn lay_tangent_pins(bodies: &mut [SolverBody], mates: &[SolverMate]) {
     for m in mates.iter().filter(|m| m.follow.is_none()) {
         let Some((g, seam)) = m.geom.as_ref().and_then(|g| Some((g, g.seam?))) else { continue };
@@ -1839,7 +1840,14 @@ fn lay_tangent_pins(bodies: &mut [SolverBody], mates: &[SolverMate]) {
         else {
             continue;
         };
+        let height = if m.flip_primary { -radius } else { radius };
         if axis.dot(normal).abs() < TANGENT_LIES {
+            let from = (centre - on).dot(normal);
+            if from * height < 0.0 {
+                let turn = DQuat::from_axis_angle(axis, std::f64::consts::PI);
+                let to = centre + normal * (height - from);
+                bodies[round.0].pose = Frame { origin: to + turn * (pose.origin - centre), rotation: (turn * pose.rotation).normalize() };
+            }
             continue;
         }
         let seam = pose.transform_point(seam);
@@ -1851,7 +1859,6 @@ fn lay_tangent_pins(bodies: &mut [SolverBody], mates: &[SolverMate]) {
         let looks_out = (turn * out).dot(normal) > -1e-9;
         let turn_half = if looks_out == m.flip_primary { DQuat::from_axis_angle(laid, std::f64::consts::PI) } else { DQuat::IDENTITY };
         let to = seam - laid * along - turn * out * radius;
-        let height = if m.flip_primary { -radius } else { radius };
         let to = to + normal * (height - (to - on).dot(normal));
         let turn = turn_half * turn;
         bodies[round.0].pose = Frame { origin: to + turn * (pose.origin - centre), rotation: (turn * pose.rotation).normalize() };
@@ -3489,6 +3496,34 @@ mod tests {
             assert!((centre - DVec3::from(to_centre)).length() < 3e-3, "{name}: {centre:?}");
             assert!((pose.rotation * DVec3::Z - DVec3::from(to_axis)).length() < 2e-4, "{name}: {:?}", pose.rotation * DVec3::Z);
             assert!((pose.rotation * DVec3::X - DVec3::from(to_seam)).length() < 2e-4, "{name}: {:?}", pose.rotation * DVec3::X);
+        }
+    }
+
+    #[test]
+    fn a_tangent_turns_an_upright_pin_that_changes_sides() {
+        // Live hm1228-asm-tangent-walls, -walls3: a pin 10 across stands beside a block 40 wide; the wall's side and
+        // direction, the pin's centre before and after (mm), and whether it turns half about its axis.
+        let cases = [
+            ("+X, in front", DVec3::X, [60.0, 0.0], [25.0, 0.0], false),
+            ("-X, behind", DVec3::NEG_X, [60.0, 0.0], [-25.0, 0.0], true),
+            ("+Y, behind", DVec3::Y, [60.0, 0.0], [60.0, 25.0], true),
+            ("+Y, in front", DVec3::Y, [60.0, 60.0], [60.0, 25.0], false),
+            ("-Y, behind", DVec3::NEG_Y, [60.0, 60.0], [60.0, -25.0], true),
+            ("-X, behind, further back", DVec3::NEG_X, [60.0, 60.0], [-25.0, 60.0], true),
+        ];
+        for (name, normal, [x, y], [to_x, to_y], turned) in cases {
+            let mut bodies = vec![body(DVec3::ZERO, true), body(DVec3::new(x, y, 0.0) * 1e-3, false)];
+            let mut m = mate(MateType::Tangent, 1, Frame::default(), 0, Frame::default());
+            let pin = TangentGeom::Cylinder { point: DVec3::Z * 0.015, axis: DVec3::Z, radius: 0.005 };
+            let mut geom = TangentPair::new(pin, TangentGeom::Plane { point: normal * 0.02, normal }, false);
+            geom.seam = Some(DVec3::new(0.005, 0.0, 0.03));
+            m.geom = Some(geom);
+            let r = solve(&mut bodies, &[m], &[], &[]);
+            assert!(r.converged, "{name}: {r:?}");
+            let pose = bodies[1].pose;
+            assert!((pose.origin * 1e3 - DVec3::new(to_x, to_y, 0.0)).length() < 1e-6, "{name}: {:?}", pose.origin);
+            let seam = if turned { DVec3::NEG_X } else { DVec3::X };
+            assert!((pose.rotation * DVec3::X - seam).length() < 1e-9, "{name}: {:?}", pose.rotation * DVec3::X);
         }
     }
 
