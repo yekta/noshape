@@ -1,17 +1,31 @@
-# look: handoff (2026-12-28, 12:09 UTC)
+# look: handoff (2026-12-28, 13:56 UTC)
 
-**13:07 UTC Dec 28, FIRST (wins over everything below):**
-- **`agent/look-round` `48e8c2ff` FAILED in the land queue. Fix ready by 14:30 -> 0.4.121, else 0.4.122; no landing without a green test (lead).** `a_round_part_stays_round_under_an_open_dialog`,
-  new_look_tests.rs:54, "REMOVE: the body it takes away", left [] (not [12]: no body in `preview_tool` has a corner at z 0.005, radius 0.01). The ADD half and "the part before the feature" pass.
-  **Not load, not a too early read: it fails every time on vibe2** (5 of 5, alone, light and dark each, 1 s). Not from psui's or skasm's changes as far as read (only `inherit_changes` in model-core), not proven.
-  Spark's sp12 run (`b4a980c3d1`) didn't list it as failed, but I have no line "ok" for it, so don't count it as passed; its `FinerPass` and `schedule_tool_preview` are the same text as here.
-  Fast repro, no build: vibe2 `cd ~/land/wt-slot2/crates/part-studio-ui; NOSHAPE_THEME=light ~/agents/look-keep/round/t2 a_round_part_stays_round --nocapture` (the failed batch's test program, copied; delete after).
-  Ruled out by reading: std's editing logic turning the direction (an edited feature keeps it, behaviors.rs:6078). Open: is the tool missing from `preview_tool`, or elsewhere (z -5..0)? Does it fail
-  before the finer pass too? Is the test's own model wrong (is Extrude 2, run as New, Ok)?
-  Next: `round.sh` (unit look-round1, waits for vibe2's build slot since 13:05) -> `round.log`, `round.finished`: three "ZZ" lines print the boxes of the tool, before and shown bodies, the features'
-  states and the dialog's parameters. **These prints are uncommitted in worktree look-mesh (new_look_tests.rs): take them out before any commit.** If the tool is there but elsewhere, the test is
-  wrong; if it is missing after the finer pass, `FinerPass` is, a real fault: then no Remove tool shows.
-  The queue checks 48e8c2ff alone too (split 1228-130402). Text of the failure: vibe2 `~/land/results/1228-122123-2056295.red`.
+**13:56 UTC Dec 28, FIRST (wins over everything below):**
+- **`agent/look-round` `48e8c2ff` failed in the land queue: the fault is in the test's model, not in the app.** Std flips a new Remove (ops/feature.rs:826) and the test gave no direction, so
+  its tool lay below the part and cut nothing. Fix `032398e29e` (one line: `"oppositeDirection": false`), in clone next as `510ce2ce2b`. Unit look-round1 runs the test on vibe2 with it (fixed file copied
+  into `~/agents/look-mesh/src` while its ticket waited) -> `round.finished`. Green: `landv.sh look-mesh`, sha to the lead (by 14:30 -> 0.4.121, else 0.4.122). Not green: no landing.
+  vibe2 `~/agents/look-keep/round`: delete once landed.
+- 13:30: vibe2 killed the first build (SIGKILL in `acadrust`, 2 GB free, load 78), no verdict. Units look-round2 (vibe2, same tree, -j 3 -> `round2.finished`, the one that counts for landing) and look-roundsp
+  (spark, clone next `510ce2ce2b` -> `roundsp.finished`). `r2-psui.finished` (3d974aca09, without the fix): 1522 passed, only the round test failed, the callout, draft arrow and dash tests green.
+- **13:56, the landing runs by itself:** unit look-landround waits for a green round test (`round2.finished` on vibe2, building since 13:46, or `roundsp.finished` on spark) and lands `032398e29e` + `48e8c2ff` with
+  `--no-precheck` (lead's yes) -> `landround.finished`. Queued by 14:45 -> 0.4.121, else 0.4.122. Then: stop unit look-roundsp and its ticket on spark if it still waits; delete vibe2 `~/agents/look-keep/round`.
+- **Coding till 17:10 (lead, 13:49): four controls that do nothing**, from psui. Branch **`look-dead`**, worktree `/root/look-scratch/look-dead` (belongs to clone `next`), from cand/0.4.121 `c5fc685e80`; rebase on
+  main once design's screens are there; for 0.4.122 or later; change the owner in the tickets when landing. Live first; not recorded -> request in REQUESTS.md; crates/ui; a test each, an op where missing.
+  1. INSERT-RESULTS-AS-LIST-DEAD: psui coded it with a test (`psui-hslist` `e758cae3bc`), live2 11:0x agrees (relay `live2-c153-0750.md` ~8290). Don't write it twice; tell the lead psui has it.
+  3. APPEARANCE-CUSTOM-COLOR-DEAD: psui coded it (`psui-custcol` `0ab2029a48`, `psui-notecust` `12da3c623a` for the drawing), live2's takes agree. Same.
+  2. ASM-INSERT-CONFIG-NUMBER-FIXED: live2 13:44 has first readings and asks not to code from them; wait for the repeat of hm1228-asm-insert-cfgvar. Ours: `render_insert_config`, assembly_behaviors.rs 5097.
+  4. DEFAULT-TOLERANCES-SEARCH-DEAD: live's search there isn't recorded; request at the end of REQUESTS.md (look 13:54). The Form picker's search is (behaviours.md 39651; select_item.rs).
+     Not depending on it, written, NOT compiled: op `part_default_tolerances` (parts.rs, `inspection_rows` in export.rs, example, e2e `default_tolerances_are_selected_and_removed`). To do: compile and
+     test on spark, `UPDATE_DOCS=1 cargo test -p noshape-ops --test all coverage::` for AGENT_API.md.
+- **Mesh stack = `eb33e47cd3`** (agent/look-mesh2, look-mesh-rest, look-mesh-gate, clone mrest): `54c66d33bc` + a clippy fix in kernel's mesh_repair.rs test. kmac3 on `54c66d33bc` (13:51, `kmac3-54c66.txt`): kernel 50 and brep 124
+  tests green, no slow body, display 12 / 6 / 1 % faster in total at quality 6 / 3 / 1, export +1 %; only clippy failed. Unit look-kmac3b runs it all again after cuttime3 -> `kmac3.finished`; gate3 (17:10) needs it green
+  (cuttime3 or kmac3b hanging = the gate doesn't start).
+- The cut outline's timing gave 0.000 ms (no GPU times on the Mac): `.y/zz_cut.rs` in look-sketch measures wall time now, unit look-cuttime3 after band4 -> `cuttime3.finished` (within 1 ms).
+- Watcher anyrun.sh runs since 13:52.
+- **Trial rebase, 13:15: branch `look-on-design` in clone next** = my 57 commits on design's `c08840134e` (two conflicts, both from recorded resolutions; style guard and theme files green, not compiled).
+  With main of 13:15 only `config_panel.rs` clashes beyond design's own four files: keep my `.map(noshape_ui::note_box)` and main's `.child(title)`, `.child(HINT)`. Do it again when design's branch is on main.
+- The mesh tickets have nothing left to code: offsets of a surface of revolution and Bezier edges are in the stack too (mesh_rust.cpp 62, 528). Next is the gate and `three.finished`.
+- ymini2 went away at 13:08 in the middle of cuttime; unit look-macback starts cuttime, kmac3 and band4 again when it answers.
 - `sildiag.finished` (13:02): the picked cylinder's missing side has 0 candidate edges: the seam is the cause, `3d974aca09` is the right fix; r2-scene proves it.
 - Goggles' large parts through the local test program `noshape_brep-f8b97efd78b1c15e`: b6p1's 147 faces and s48's 41 all meshed here, none empty. b0: 56 faces only not taken because my converter leaves out
   ellipses. **That program reads tori, spheres and offsets as cones** (built before the reader knew them): no verdict on such faces from it (s48's many triangles were that, no fault).
@@ -25,7 +39,7 @@
   queue's head print (-> `sildiag.finished`), then `r2-psui` (all of part-studio-ui: the callout's and dashes' tests), `r2-scene` (theme, render, scene), `r2-app`, `r2-cr1`, `r2-cr2`, `r2-cr3`
   (`cr.sh <group>`: fixes out together, one ticket each; every test listed must say "fails:", none "NOT FAILING", no "NOTHING TAKEN OUT"), `r2-clippy` -> `<name>.finished`.
   `pics2.sh` (after r2-app and sp8pics): `win/sp14`, `win/aud`, `cost.finished`. All green -> `git branch -f` look-onto and look-strengths to it.
-- Clone next `3d974aca09`: `704058aaf0` finished sketch's dark ink `#4c4c52` (dashes 2.5:1 on a part's shaded side, 3.1:1 computed), callout test's circle; `3d974aca09` **the picked
+- Clone next `510ce2ce2b`, on `3d974aca09`: `704058aaf0` finished sketch's dark ink `#4c4c52` (dashes 2.5:1 on a part's shaded side, 3.1:1 computed), callout test's circle; `3d974aca09` **the picked
   cylinder's missing side**: `silhouette_edges` paired triangles by vertex number, so the seam (two copies of its vertices) never was a side; now by position. Not run yet.
 - **`agent/look-seam` `60bee792d2`**: the same fix on main (Classic has the fault too), clone worktree `/root/look-scratch/seam`. When r2-scene has `a_cylinder_has_a_side_at_its_seam_too`
   green and look-round is on main: `git -C look-mesh checkout -B look-seam agent/look-seam`, landv.sh look-mesh (its clippy runs on vibe2: after 17:10).
