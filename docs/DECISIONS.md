@@ -872,3 +872,6 @@ holds the change that made it so.
   its description.
 - 2026-12-28 16:14 (user, lead) **Small drawn marks beside a name (20 px and less) have corner 3** (`radius.mark`, through `noshape_ui::mark_corner`): a custom feature's initials ("YK") in the menu, the toolbar, the feature list and tables, a menu's colour swatch. Never a button's corner (8) on them. On main with lead-toolsearch; 2 in Classic.
 - 2026-12-28 16:19 (user, lead) **A toolbar is 44 high, its buttons have corner 6** (New look; was 48 and 8): 6 px of room on all sides (`tool.room`), the bar's own corner 6 + 6 = 12. Every toolbar, "Search tools…" and a version's bar included; the rail at the left keeps 8. On main with lead-toolsearch; Classic unchanged.
+- 2026-12-28 16:50 (user, lead) **Bare text stands further in than buttons** (New look): a card's room is for things with a shape (buttons,
+  fields, lit rows); titles, labels, notes and switch labels stand a further 8 in (`text-inset`, in the shared parts, never per dialog).
+  A row whose text takes the click (switch, check box, folding title) lights up over its whole width on hover.
