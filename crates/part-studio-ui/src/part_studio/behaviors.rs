@@ -188,6 +188,9 @@ pub type RemovedOutlineKey = (usize, Vec<Reference>);
 /// Manipulator anchors of faces, by face, for the context they were computed in.
 type FaceAnchors = (Arc<noshape_model::regen::context::Context>, std::collections::HashMap<Reference, Option<(glam::DVec3, glam::DVec3)>>);
 
+/// Input on a slow sketch that waits for its solve.
+pub type WaitingInput = Box<dyn FnOnce(&mut PartStudioView, &mut Window, &mut Context<PartStudioView>)>;
+
 /// The shown faces each feature made.
 type FeatureFaces = std::collections::HashMap<FeatureId, Vec<Reference>>;
 
@@ -740,6 +743,10 @@ pub struct UiState {
     pub sketch_press_data: Option<std::sync::Arc<noshape_model::sketch_feature::SketchData>>,
     pub drag_next: Option<DVec2>,
     pub drag_release: Option<(DVec2, gpui_kit::Modifiers)>,
+    /// Input given while a slow sketch solved, taken in its order once the solve is in (`waits_for_solve`).
+    pub sketch_waiting: std::collections::VecDeque<WaitingInput>,
+    /// A press that waited is taken now: what it hits goes by its own place, not by the pointer's.
+    pub sketch_replays: bool,
     /// Tests: every sketch counts as slow to solve (`sketch_solves_slowly`).
     #[cfg(test)]
     pub slow_sketch: bool,
@@ -1288,6 +1295,8 @@ impl UiState {
             sketch_press_data: None,
             drag_next: None,
             drag_release: None,
+            sketch_waiting: Default::default(),
+            sketch_replays: false,
             #[cfg(test)]
             slow_sketch: false,
             std_edit_run_old: None,
