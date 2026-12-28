@@ -1993,9 +1993,10 @@ impl DrawingEditor {
                     }
                 }
             }
-            // A dragged note goes orange, its text and its leader (live hm1224-drw-leaderdrag2 s63); a dimension stays black.
+            // A dragged note goes orange, its text and its leader (live hm1224-drw-leaderdrag2 s63), and so does a datum
+            // (hm1228-drw-heldlook); a dimension stays black.
             if let Drag::MoveAnnotation { orig, .. } = &self.drag
-                && matches!(orig.kind, AnnotationKind::Note { .. })
+                && matches!(orig.kind, AnnotationKind::Note { .. } | AnnotationKind::Datum { .. })
             {
                 for p in self.picks_of(Sel::Annotation(orig.id)) {
                     scene.add_flag(p, state::SELECTED);

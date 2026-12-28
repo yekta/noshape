@@ -385,9 +385,10 @@ impl SheetPick<'_> {
         (0..g.edges.len()).filter(|i| on.contains(i) || (g.edges[*i].visible && same(*i))).collect()
     }
 
-    /// The view and its edges a weld or attached finish symbol stands on.
+    /// The view and its edges a weld, an attached finish symbol or a datum stands on.
     pub fn symbol_edges(&self, a: &Annotation) -> Option<(ViewId, Vec<usize>)> {
-        let (view, p) = Self::symbol_tip(a)?;
+        let datum = if let AnnotationKind::Datum { at, .. } = &a.kind { *at } else { None };
+        let (view, p) = datum.or_else(|| Self::symbol_tip(a))?;
         Some((view, self.edges_through(view, p)))
     }
 

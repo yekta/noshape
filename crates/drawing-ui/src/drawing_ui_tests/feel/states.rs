@@ -198,6 +198,42 @@ fn a_dragged_note_is_orange_with_its_leader(cx: &mut TestAppContext) {
     assert!(cx.update(|cx| editor.read(cx).selection.is_empty()), "released: not selected");
 }
 
+/// Live hm1228-drw-heldlook: the pointer on a datum's letter lights the edge it stands on; the letter held in a drag, the
+/// whole datum is orange and that edge dark again.
+#[gpui::test]
+fn a_dragged_datum_is_orange_and_its_edge_dark(cx: &mut TestAppContext) {
+    use noshape_model::drawing::AnnotationKind;
+    SUGGESTED.set(true);
+    let (window, editor) = drawing(cx, "feel-drag-datum-look");
+    real_sheet(cx, window, &editor);
+    let (a, b, out) = horizontal_edge(cx, &editor);
+    let mid = [(a[0] + b[0]) / 2.0, a[1]];
+    let letter = [mid[0], mid[1] + out * 12.0];
+    cx.update(|cx| editor.update(cx, |e, cx| e.set_tool(Tool::Datum { anchor: None }, cx)));
+    draw(cx, window);
+    click_sheet(cx, window, &editor, mid);
+    click_sheet(cx, window, &editor, letter);
+    cx.update(|cx| editor.update(cx, |e, cx| e.set_tool(Tool::Select, cx)));
+    lit_at(cx, window, &editor, [5.0, 5.0]);
+    let id = cx.update(|cx| editor.read(cx).current_sheet().annotations.iter().find(|x| matches!(x.kind, AnnotationKind::Datum { .. })).expect("the datum").id);
+    let datum = Sel::Annotation(id);
+    assert_eq!(lit_at(cx, window, &editor, letter), Some(datum), "the pointer on the letter");
+    let edges = |e: &DrawingEditor| e.related_annotations().iter().flat_map(|a| e.reference_edge_picks(*a)).count();
+    assert!(cx.update(|cx| edges(editor.read(cx))) > 0, "the edge it stands on is lit");
+    let during = std::rc::Rc::new(std::cell::RefCell::new(None));
+    let (d, ed) = (during.clone(), editor.clone());
+    drag_sheet(cx, window, &editor, letter, [letter[0], letter[1] + out * 6.0], move |cx| {
+        *d.borrow_mut() = Some(cx.update(|cx| {
+            let e = ed.read(cx);
+            let scene = e.build_scene();
+            let picks = e.picks_of(datum);
+            let orange = picks.iter().filter(|p| scene.states.get(**p as usize).is_some_and(|f| f & state::SELECTED != 0)).count();
+            (e.dragging_annotation_id(), orange == picks.len() && orange > 0, edges(e))
+        }));
+    });
+    assert_eq!(during.borrow_mut().take(), Some((Some(id), true, 0)), "held: the datum orange, its edge dark");
+}
+
 /// Live dx q2489 (drw-note-move-to-title-block step 8): a note's Move to ▸ Title block clicked with the menu row over a
 /// view: the menu closes, the note stays selected and the view under the pointer shows its hover look at once.
 #[gpui::test]
