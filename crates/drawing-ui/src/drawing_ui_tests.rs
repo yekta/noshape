@@ -3607,6 +3607,65 @@ fn replace_takes_the_configuration_set_in_the_chooser(cx: &mut TestAppContext) {
     assert!(untouched.0.is_empty(), "the default, not the old views' Large: {untouched:?}");
 }
 
+/// Live hm1228-drw-choosercfg: a Part Studio's configuration changed in the chooser leaves its rows for 0.7 s, then a
+/// spinner stands for them till the configuration's own parts are there.
+#[gpui::test]
+fn a_chooser_keeps_a_studios_rows_while_its_configuration_loads(cx: &mut TestAppContext) {
+    use noshape_model::drawing::views::SourceKey;
+    SETUP.set(Some(|ctx, dw| {
+        let sk = call(ctx, "sketch_create", json!({ "tab": "Part Studio 1", "plane": "plane:top" }))["sketch"].clone();
+        let d = call(ctx, "sketch_draw", json!({ "sketch": sk, "tool": "corner_rectangle", "points": [[100, 0], [120, 20]] }));
+        let entities = json!([d["regions"][0]["id"]]);
+        let pin = call(ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": entities, "depth": "10 mm", "operationType": "NEW" } }))["feature"].clone();
+        call(ctx, "config_add_input", json!({ "tab": "Part Studio 1", "kind": "list", "name": "Size" }));
+        call(ctx, "config_add_option", json!({ "tab": "Part Studio 1", "input": "Size", "name": "Large" }));
+        call(ctx, "config_configure", json!({ "tab": "Part Studio 1", "feature": pin, "param": "suppressed", "input": "Size" }));
+        call(ctx, "config_set_value", json!({ "tab": "Part Studio 1", "feature": pin, "param": "suppressed", "configuration": "Large", "value": true }));
+        call(ctx, "drawing_update", json!({ "drawing": dw }));
+    }));
+    SUGGESTED.set(true);
+    let (window, editor) = drawing(cx, "chooser-config-wait");
+    real_sheet(cx, window, &editor);
+    let (studio, input, large) = cx.update(|cx| {
+        let doc = &editor.read(cx).doc.read(cx).session.doc;
+        let tab = doc.ordered_tabs().into_iter().find(|t| matches!(t.content, noshape_model::TabContent::PartStudio(_))).unwrap();
+        let noshape_model::TabContent::PartStudio(ps) = &tab.content else { unreachable!() };
+        let i = ps.configuration.inputs.first().expect("Size").clone();
+        let noshape_model::configuration::ConfigInputKind::List { options, .. } = &i.kind else { panic!("a list") };
+        (tab.id, i.id.clone(), options.iter().find(|o| o.name == "Large").expect("Large").id.clone())
+    });
+    let mut key = SourceKey::studio(studio);
+    key.config.0.insert(input.clone(), large);
+    cx.update(|cx| editor.update(cx, |e, cx| e.open_replace_chooser(Reference { tab: studio, part: None, version: None }, false, false, cx)));
+    draw(cx, window);
+    press(cx, window, &format!("dr-ch-ps-{studio}"));
+    let there = |cx: &mut TestAppContext, id: String| gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(Box::leak(id.into_boxed_str())).is_some();
+    let rows = |cx: &mut TestAppContext| (0..4).filter(|i| there(cx, format!("dr-ch-c-{studio}-{i}"))).count();
+    let before = rows(cx);
+    let bodies = cx.update(|cx| editor.read(cx).sources.iter().map(|(k, s)| (k.config.0.len(), s.context.bodies.iter().map(|b| b.name.clone()).collect::<Vec<_>>())).collect::<Vec<_>>());
+    assert_eq!(before, 2, "both parts listed: {bodies:?}");
+    // Large is still loading.
+    cx.update(|cx| editor.update(cx, |e, _| e.regenerating.insert(key.clone())));
+    pick(cx, window, &format!("dr-ch-cfg-{studio}-{input}"), "Large");
+    assert_eq!(rows(cx), before, "the rows stay");
+    assert!(!there(cx, format!("dr-ch-wait-{studio}")), "no spinner yet");
+    cx.executor().advance_clock(std::time::Duration::from_millis(750));
+    draw(cx, window);
+    assert_eq!(rows(cx), 0, "the rows go");
+    assert!(there(cx, format!("dr-ch-wait-{studio}")), "a spinner for them");
+    assert!(there(cx, format!("dr-ch-ps-{studio}")), "the studio's own row stays");
+    cx.update(|cx| {
+        editor.update(cx, |e, cx| {
+            e.regenerating.remove(&key);
+            e.ensure_sources(false, cx);
+        })
+    });
+    cx.run_until_parked();
+    draw(cx, window);
+    assert!(!there(cx, format!("dr-ch-wait-{studio}")), "the spinner goes");
+    assert_eq!(rows(cx), before - 1, "Large hasn't the second part");
+}
+
 /// Live hm1228-drw-varlite: a configured assembly's row in Insert view's chooser has the configuration buttons; the left
 /// one shows its inputs under the row, and the name puts the assembly in at what they are set to, scaled by its size there.
 #[gpui::test]
