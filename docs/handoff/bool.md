@@ -2,37 +2,36 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, rust_boolean.cpp, boolean.cpp's unify), the Shell builder (shell.cpp,
 shell_sheets.cpp, shell_smooth.cpp), Thicken, the speed of Booleans, Shell and Split. Rulings: docs/DECISIONS.md.
-History, and the long state up to 12-27 18:18: docs/handoff/archive/bool.md (grep it by ticket name). Updated 12-28 17:07 UTC.
+History, and the long state up to 12-27 18:18: docs/handoff/archive/bool.md (grep it by ticket name). Updated 12-28 17:43 UTC.
 Paths c2/… are in /root/bool-scratch; bool-keep on the Macs is ~/noshape-host/bool-keep; g1225 is vibe2 ~/tmp/bool/g1225.
 
-## RESUME HERE (12-28 17:07 UTC)
+## RESUME HERE (12-28 17:43 UTC)
 NEWEST FIRST; WHERE AN OLDER LINE BELOW SAYS OTHERWISE, THIS BLOCK HOLDS.
-A0. THE STACK'S PICKS ARE RED (judged 17:03; pin.log, vibe2 trim/pp-stpin.jsonl): 796 compared, 5 Ok -> Error, 10 newly Ok, 14 other bodies (jack 2 mm expected).
-   DON'T LAND 4fe267e975. The lead doesn't know yet (asked for no message at 17:06): TELL IT FIRST THING, by its rule "a shape lost or clearly slower".
-   LOST, all inward 1 mm: c2-config-parts-sprockets (-7.0811 17.0954 0) 190 faces 2,492.90; draft-pool-hang-2133 (25.4056 38 10.8158) 22,634.76 and -b184
-   (25.3912 38 11.0271) 22,869.87 (both proven right by points earlier); loftmir-loft (8 10 20) 1,548.36; c2-surf-workshop-britatap (133.7689 0 318.6671) 56,290.69.
-   Load may explain some: the run was paused four times (load 98) and a worker thread counts WALL time against the 30 s limit (boolean.cpp, job->wall0).
-   Again here on ONE core (/root/tmp/bool/five/five.out, unit bool-five, "FIVE END"): sprockets errs on the stack after 4.5 s (2.3 s on vibe2): no time limit, a
-   REAL LOSS; the old program needs over 30 s on one core, so its Error here says nothing. 2133: stack Error at the 30 s limit, old Ok in 26.3 s; b184 stack Error at
-   the limit too: open, one core is too little for them; run them on vibe2 alone, unpaused (a slot ticket: pkone.py with a list, both programs in turns).
-   CLEARLY SLOWER, same result, never measured before (cpu s, old -> stack, under load, NOT CONFIRMED): c2-config-parts-links 1 mm, five faces, Ok 1.3-5.6 -> 39-48
-   (2 mm 5.7 -> 26.9); c2-config-parts-screws Error 1 -> 170-210 (2 mm), 15 -> 150 (1 mm); loft-paths-guides and surfaces-lofts-projected Error 0 -> 45-64; 330
-   refusals 2,346 -> 3,622 s in all. Unit bool-fslow runs five of them in turns with the Shell's log, part and case: /root/tmp/bool/five/{slow.out ("SLOW END"),
-   sN-<prog>.err,dN-<prog>/}. NEXT: read s1/s2's log for the step that takes the time; the same (NOSHAPE_SHELL_DEBUG=1 NOSHAPE_SHELL_DUMP=<dir> NSCLI_ERR=<file>)
-   for sprockets; then drivers ws.gg against ws.ttg, mend, new sha, its gate again (pick lists first, whole).
-   CORE'S GATE STANDS ON THE STACK (cli-stack is its baseline): with the stack red, core goes on alone, by A's fallback (basewalk.sh, again.sh <full sha> main).
-   Not switched yet; its result on the stack still judges core's own change. pout and times of the stack stay queued (pids 928074, 928601).
-A. LEAD'S ORDER (14:32): THE SHELL STACK'S GATE FIRST, THEN core's fillet change, gated ON core + stack (on core alone if the stack fails). Both for 0.4.122
-   (05:00 cut), both on main by ~02:30; if there is time for one only, the green one lands and the other waits for the next release. All on vibe2; nothing big there
-   outside its slot; its builds pause and go on by themselves, never restart one.
-   core's FINAL SHA CAME 16:40: 4ee11193c5 (parked/core-all8; relay file core-to-bool-1228.md, "16:40", READ ITS LISTS when judging: picks that differ on purpose, slower ones
-   the lead accepted; core adds results there). ITS GATE IS QUEUED since 16:42 on the stack (gate copy 5b279a395b): unit bool-mcb2 -> c2/mc/build.out "MCB END" (building at 16:43),
-   unit bool-mc -> c2/mc/gate.out "MC END", logs c2/mc/<part>.log. Tickets: pair1 2262091 (documents + own chamfers), pair2 2262866 (own edge + face), pair3 2263497 (public edge +
-   chamfer), pair4 2264261 (public face), times0-2 2265294 2266041 2266733; the lead has the numbers. Edge and face picks at 1 and 2 mm (as core asks), chamfers at 1.
-   Baseline cli-stack (trim/mcs.sh): only core's own differences show. If the stack fails: move c2/mc/*.log away, `bash c2/mc/again.sh 4ee11193c5b7bf10a514903f97fd905f9050bc7b main`
-   (FULL sha), first c2/mc/basewalk.sh as unit bool-basewalk. Late mode, tickets before a sha is known: c2/mc/late/go.sh.
-   By name in the times: core's changed place (NOSHAPE_BLEND_DEBUG=1 prints "loose fillet built again"), dock's "USB Pencere R" and "Kapak Alt R" (v0.4.120: 168 and 97 ms by core).
-   Red: document, feature and both volumes to core by the relay file. Tell core keepvert goes with bool-sewn's gate.
+A0. THE SHELL STACK MOVES TO THE RELEASE AFTER 0.4.122 (17:00 UTC 12-29; lead 17:12). 4fe267e975 MUST NOT LAND. Its mend is parked/bool-stackmend = 2d2b57a5be
+   (on 4fe267e975): C++ built as the driver vb/ws.s21, NOT built in Rust, NO test run yet. Sources c2/ss6/{cpp,w}, edits c2/ss6/e*.py, sha c2/ss6/mend.sha.
+   MENDED: (1) sprockets' lost Shell was a CRASH the app caught: the stack's work bound stopped OCCT's offset inside BRepOffset_Tool::Inter3D, whose half-done
+   intersection it then read (SIGSEGV). Now that bound stops it only between two intersections (WorkBudget::between). Stopped at 8 bounds from 1 to 5,500 steps:
+   a clean refusal each time. The user's cancel and the 30 s limit can still hit the same place, on main too: needs an OCCT patch (HasErrors after Perform in
+   Inter3D), NO TICKET YET: write one. (2) links: 40 faces and more first without the sheets that bound no hollow. (3) screws: the same for a B-spline of over
+   100 poles. (4) a creased kept face ends the Shell at once again, as on main. (5) "do the walls fill the part" asks a few points first, then exactly.
+   One core, processor s, main / stack / mended: links 2.0 / 79 / 2.7 (same body), screws 4.2 / over 150 / 5.4 (Error in all), loft-paths-guides and
+   surfaces-lofts-projected 0.1 / over 60 / 0.1. OPEN: c2-valve-config 1 mm 44 against 87 (before s21, whose last try with all sheets is a short one, 150,000
+   steps); cli-draft-segv 1 mm 50 / 58. s21 against main runs now: unit bool-tri6 -> /root/tmp/bool/five/tri6.out ("TRI END" twice; parts dmp-*, trib.sh, one.sh).
+   loftmir-loft and britatap: Error in BOTH programs here on one core (30 s limit); 2133 and b184: the stack hits that limit here; real or load is still open.
+   OUTWARD picks (killed near the end by vibe2's memory, 743 of 788 compared): 0 lost, 90 newly Ok, 46 other bodies to judge, 9,154 -> 5,921 s. Slower under load:
+   links, cli-suppress-stall, cli-delete-crash, draft-segv, tablet-stand, clamp-hms (c2/ss2/gate/pout-judged.log). Its times were withdrawn.
+   NEXT: read tri6.out; s21 over the 211 private parts and the made-up rows against the stack (pattern c2/ss4/run13.sh, cmp13.py): no body lost; Rust tests (new:
+   an_offset_stopped_at_its_bound_only_refuses, a_threaded_rods_shell_leaves_its_threads_offset_out); then THE LEAD'S SHORT CHECK before any full gate, quiet or
+   in turns: the 5 lost picks on both versions with the 30 s limit out of reach, links 1 mm, screws' refusal, about 20 picks that were right this morning.
+   sprockets must work; a refusal must end within about main's time. Only then the full gate. vibe2 order: core's seven tickets, T2, then the stack.
+A. CORE'S FILLET CHANGE, GATED ON MAIN ALONE (switched 17:10): 4ee11193c5 on 09129003a6, gate copy 2d3847e5df. DON'T LAND IT EVEN IF GREEN (lead 17:13): knifehandle
+   face (-76.8, ...) comes back Ok with a wrong shape. Core sends a new sha (relay file core-to-bool-1228.md, read its lists when judging). The gate goes on, its
+   results count for all the fix doesn't touch. NEW SHA: in full only the picks and documents the fix can reach, plus a normal sample, then land (~02:30, 05:00 cut).
+   FOR EVERY PICK Error -> Ok compare the part's own volume with its mesh's volume (the validity check didn't see this one).
+   Five named picks may be slower in 0.4.122 (DECISIONS 17:12). Units bool-mcb2 -> c2/mc/build.out "MCB END" (waits for vibe2's one cargo slot), bool-mc -> gate.out
+   "MC END" (its first line names the old sha), logs c2/mc/<part>.log. The seven tickets kept their places: trim/mcq.sh maps their old sha to trim/mc.sha (the copy
+   before is mcq.before; c2/mc/late/on is set). A ticket whose turn comes before cli-mc is built ends with 74 and queues again behind the others.
+   mc.sh walks the baseline (cli-mb) too, so basewalk.sh isn't needed. Tell core keepvert goes with bool-sewn's gate.
 A2. THE SHELL STACK: bool-stackland = parked/bool-stackland = 4fe267e975 (the bool-soon worktree stands on it, leave it there). x86: brep green 14:42, the kernel
    suite GREEN 14:55 (824 ok, 0 failed, 144 ignored; unit bool-x86 -> c2/stk/x86/all.out "X86 END brep 0 kernel 0"). WALK GREEN 16:30: 0 lost, the same 8 of 3,031 features as at 11:45, all judged then
    (cli-delete-gpf Shell 5 159,347.07 -> 157,783.15 is an improvement, the lead; cli-draft-hang2 Shell 1 and cli-draft-segv Shell 7 Error -> Ok, right; cli-fillet2-segv Shell 3
