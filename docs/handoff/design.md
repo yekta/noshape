@@ -1,5 +1,40 @@
 # design: current state (2026-12-28 10:52 UTC)
 
+## FIRST (12:10 UTC 28 Dec): the four pieces, on main by about 15:00 for 0.4.121
+- da51f729ae was turned back at 12:05: it conflicts with psui's 20e51e6b in crates/part-studio-ui/src/part_studio/mod.rs.
+- Worktree design-next stands IN THE MIDDLE of `git rebase --onto 20e51e6b`: pieces 1 and 2 applied, piece 3 (03c9c654d0) stopped with one
+  conflict in mod.rs near line 7804 (the feature row); piece 4 (da51f729ae) follows. Old tip = tag design-pieces-da51.
+- Solve it: keep psui's `let plane_feature = f.type_id == "cPlane";` (is_tag is gone) and our moved `fold` block; the comment "the icon's ink
+  starts at x 46" stands once, under the row. Before that see whether psui changed the old fold block further down (git show 20e51e6b:… against
+  43edde6b38:…), and put any change into ours. Keep psui's behaviour, our look.
+- Then `git add`, `git rebase --continue`, range-diff against design-pieces-da51, chk.sh, a compile and part-studio-ui's tests, and land.sh
+  (LAND_BIG_DELETE=1, through chkland.sh) as soon as 20e51e6b is on main. Afterwards put design-even (20 commits on da51f729ae) onto the new tip.
+- Run 28 (ymini2) was started from design-next at da51f729ae.
+- The picker faults named as open below are closed.
+
+## 12:00 UTC 28 Dec: state after run 27 and the first pictures
+- Pieces da51f729ae QUEUED 11:44 (#3 at 11:48); unit design-land0 still does its cargo check on vibe2 (waits for the build slot).
+- Run 27: theme, app sizes, assembly, ui/app-core/gallery, clippy green. Red: 3 size tests (drawing, Part Studio menu dialogs, Part Studio panels).
+- Fixed in 23d4840acd (agent/design-even): Appearance (32 px fields with the name inside, colour sample, + button), Named views, tool search,
+  graphics preferences (input_box without own height is now 32/r8), Visibility conditions' alert 48, Regeneration times' lines, Mass properties scrolls,
+  datum's Area size switch 1 px; test: Draft opened with toggle_analysis_tool, Hole table left out (needs a part with a hole: still to be covered).
+- design-even REBASED onto da51f729ae: 20 commits, first (97aed14c87) = the design-switch commit; tag design-even-before-rebase = old one.
+  design-switch's own worktree is still on the old 4d8c02a034: reset it to 97aed14c87 before landing.
+- Run 28 = unit design-red28 (ymini2, red28.log, RED28-DONE), waiter bdhinn9wv; patch even28.tmp.patch, script red28-host.tmp.sh in design-next; deletes its own old target first (7.7 GB).
+  THEMES.md from run 27 is committed.
+- Pictures: spark ringev built (APP-OK 11:48); nx40-01 done and fetched to /root/design-scratch/nx40; 02-04 running. Fetch: rsync line as in nx6.sh with nx40-*/ .
+  Tools: pair2.py <folder> scene/NN out.png [x0,y0,x1,y1]. Nothing in next-15 yet.
+### Faults seen in nx40-01 (all in drawings, new look), NOT fixed
+1. Measure button's card and its shade (corner_shade, drawing_view.rs:3042; render_measure_button, drawing_keys.rs:348) sit behind an open right panel
+   (Drawing properties, Inspection table, Styles, MBD): shadow shows at the panel's lower right corner. Move both left as render_panel_strip does (PANEL_W).
+2. Detail view: View scale's and Profile style's dropdowns end about 3 px further right than Profile created and View label; View label's text stands too high;
+   the two switches' names begin about 2 px left of the other names and the switches end about 2 px further right.
+3. Aligned section view: the flip button beside Viewing plane location has square corners; its field is 1 px narrower than the two others.
+4. Hole table: Location precision's value is cut off ("0.123 (Dra"), its text begins closer to the edge than the others.
+5. Datum: hardly any room between the Area size line and Targets. 6. Sheet properties dark: the selected scale's text is dark on blue; compare with other fields.
+Good: Drawing properties (but for 1), BOM table properties, Table, Export. Explode: the outline's open corners stay until look's closed outline is on main; retake then.
+Why the size tests missed 2-4: the drawing's test opens tools with nothing picked; add these dialogs filled in.
+
 Older sections: `git log -p -- docs/handoff/design.md`. Orders and rules: /root/lead-scratch/design/prompt-common.txt, prompt-design.txt,
 docs/DESIGN.md, docs/DECISIONS.md. Scripts and logs: /root/design-scratch.
 
