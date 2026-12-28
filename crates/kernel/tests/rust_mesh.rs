@@ -673,3 +673,17 @@ fn a_wall_beside_a_freeform_face_is_meshed_with_it() {
         }
     }
 }
+
+/// A hex nut's chamfer: its cone meets the flat sides in hyperbolas, which were left to BRepMesh with every face beside
+/// them (its steps not the neighbours', so an STL had open sides).
+#[test]
+fn a_chamfers_hyperbolas_mesh_here_and_close() {
+    let block = make_box_corners(DVec3::new(-8.0, -8.0, 0.0) * MM, DVec3::new(8.0, 8.0, 7.0) * MM).unwrap();
+    let cone = make_cone(&Plane::new(DVec3::ZERO, DVec3::Z, DVec3::X), 22.0 * MM, 7.0 * MM, 8.0 * MM, TAU).unwrap();
+    let s = common(&block, &cone).unwrap().shape;
+    assert!(s.sub_shapes(ShapeType::Edge).iter().any(|e| matches!(e.edge_curve(), Ok(Curve::Hyperbola))), "a hyperbola");
+    for q in [6.0, 3.0, 1.0, 0.24] {
+        let m = tessellate_closed(&s, 0.02 * q, TAU / 36.0 * q).unwrap();
+        assert_eq!((m.rust_faces, open_sides(&m)), (s.faces().len(), 0), "quality {q}");
+    }
+}
