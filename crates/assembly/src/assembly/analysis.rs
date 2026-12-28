@@ -937,6 +937,27 @@ pub fn isolate_expansion(result: &AssemblyResult, asm: &Assembly, seeds: &[Insta
     steps
 }
 
+/// The outermost subassembly above the part at `path` with a Mass override: its path's length and the mass (kg).
+pub fn subassembly_mass(doc: &crate::document::Document, asm: &Assembly, result: &AssemblyResult, path: &InstancePath) -> Option<(usize, f64)> {
+    use crate::document::TabContent;
+    let mut here = asm;
+    for (n, id) in path.iter().enumerate().take(path.len().saturating_sub(1)) {
+        let sub = match &here.instance(*id)?.source {
+            super::InstanceSource::Assembly { assembly, .. } => match &doc.tab(*assembly)?.content {
+                TabContent::Assembly(sub) => sub,
+                _ => return None,
+            },
+            // Another document's Assembly.
+            _ => &*result.node(&path[..=n])?.linked.as_ref()?.1,
+        };
+        if let Some(m) = sub.properties.mass_override {
+            return Some((n + 1, m));
+        }
+        here = sub;
+    }
+    None
+}
+
 /// Mass properties of an assembly's parts where they sit (Onshape's Mass
 /// properties tool in an assembly): the parts of the instances `tops` (every
 /// instance when empty), each part's volume properties moved by its
@@ -958,25 +979,6 @@ pub fn part_densities(doc: &crate::document::Document, asm: &Assembly, result: &
             _ => p.density,
         }
     };
-    // The outermost subassembly above `path` with a Mass override: its path's length and the mass.
-    let sub_override = |path: &InstancePath| -> Option<(usize, f64)> {
-        let mut here = asm;
-        for (n, id) in path.iter().enumerate().take(path.len().saturating_sub(1)) {
-            let sub = match &here.instance(*id)?.source {
-                super::InstanceSource::Assembly { assembly, .. } => match &doc.tab(*assembly)?.content {
-                    TabContent::Assembly(sub) => sub,
-                    _ => return None,
-                },
-                // Another document's Assembly.
-                _ => &*result.node(&path[..=n])?.linked.as_ref()?.1,
-            };
-            if let Some(m) = sub.properties.mass_override {
-                return Some((n + 1, m));
-            }
-            here = sub;
-        }
-        None
-    };
     // A part occurrence; its volume and own density.
     type Weighed = ((InstancePath, BodyId), f64, Option<f64>);
     let mut out: HashMap<(InstancePath, BodyId), Option<f64>> = HashMap::new();
@@ -985,7 +987,7 @@ pub fn part_densities(doc: &crate::document::Document, asm: &Assembly, result: &
         let key = (o.path.clone(), o.body.clone());
         let v = volume(o);
         let r = own(o, v);
-        match sub_override(&o.path) {
+        match subassembly_mass(doc, asm, result, &o.path) {
             Some((n, m)) => groups.entry(o.path[..n].to_vec()).or_insert((m, Vec::new())).1.push((key, v, r)),
             None => {
                 out.insert(key, r);
