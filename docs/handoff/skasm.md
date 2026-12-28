@@ -1,5 +1,15 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
+**12-28 12:30, newest, wins over the 12:10 block below.**
+- 487d5c31 (mates) is in vibe2's slot 2 since 12:21, batch of 4.
+- tile1's new player has hm1225-rare-edit s115 as live (the chamfer drag); the old player's half still runs. The take's later misses: s169 only the order of a split circle's
+  two arcs and 0.012 mm at one end (left alone); s285 and s176 coded on agent/skasm-cs: 2bc9e325ed (Extend to a circle's far side), 2c03e11cdc (a split line's piece).
+- Its tip also has the held joint's pick for feel-hook s240 (`sketch_point_held`): a guess at the cause until the run says so.
+- **skasm-tile2** (vibe2, starts by itself after tile1; tile2.txt, TILE2END; logs T2S, T2C, TT, T2-base.txt, T2-new.txt, TC): sketch and scene tests, the glyph tests again, 143 takes
+  before (tile1's player) and after, clippy.
+- vibe2's agents/skasm-perp is deleted. skasm-handoff's build output there goes once 487d5c31 is on main.
+- Asked of live2 12:29: two more Extend clicks (REQUESTS.md).
+
 **12-28 12:10, newest. What stands above "Coding order" wins over everything below it.**
 - **Mates landing (first):** both P1s queued on vibe2 at 12:00 as **487d5c31** (all crates; replaces f8cf0da7, which had only noshape-ops: never land code from a sparse
   worktree). Branch agent/skasm-mates, its commits also on agent/skasm-cs. Green before: assembly 200, ops mate tests 35, clippy (tan11); on spark 35 and the app takes:
