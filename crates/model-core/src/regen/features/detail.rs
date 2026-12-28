@@ -254,43 +254,54 @@ fn shallow_edges(shape: &k::Shape, edges: &[usize]) -> Vec<(usize, f64)> {
 }
 
 /// The `shallow` ones of `edges` rounded alone, before the others: the others' numbers on that body, with the new rounds'
-/// ends between them. None, the body as it was, where either round fails or an edge isn't found again.
+/// ends between them. None, the body as it was, where either round fails, an edge isn't found again or a shallow one is
+/// sharp again beside the others. (OCCT's round first: past one cut by its section the others went by it as if it were
+/// still sharp, a slit of 0.03 to 0.1 mm at the turn.)
 fn shallow_first(ev: &mut EvalCtx, bi: usize, edges: &[usize], shallow: &[usize], spec: &super::blend_section::BlendSpec) -> FResult<Option<Vec<usize>>> {
+    let ways: [fn(&mut EvalCtx, usize, &[usize], &super::blend_section::BlendSpec) -> FResult<()>; 3] = [
+        |ev, bi, edges, spec| rounds_with_mitres(ev, bi, edges, spec.r1),
+        |ev, bi, edges, spec| super::blend_section::rolling_ball_blend_any(ev, bi, edges, spec.r1),
+        super::blend_section::section_blend,
+    ];
     let was = ev.ctx.bodies[bi].clone();
-    let shape = &was.shape;
-    let before = shape.edges();
-    let middle = |e: &k::Shape| e.edge_info().ok().and_then(|i| e.point_at(0.5 * (i.first_param + i.last_param)).ok());
-    let others: Vec<usize> = edges.iter().copied().filter(|e| !shallow.contains(e)).collect();
-    // (Found again by their middles: the first rounds only cut them back at their ends.)
-    let middles: Vec<DVec3> = others.iter().filter_map(|&e| middle(&before[e])).collect();
     let bodies = ev.ctx.bodies.len();
-    if others.is_empty() || middles.len() != others.len() {
-        return Ok(None);
-    }
-    let restore = |ev: &mut EvalCtx| {
+    for way in ways {
+        if way(ev, bi, shallow, spec).is_ok()
+            && ev.ctx.bodies.len() == bodies
+            && let Some(rest) = others_beside(&was.shape, &ev.ctx.bodies[bi].shape, edges, shallow, spec.r1)?
+        {
+            return Ok(Some(rest));
+        }
         // (A pass that split the part put its pieces after it.)
         while ev.ctx.bodies.len() > bodies {
             ev.ctx.bodies.remove(bi + 1);
         }
         ev.ctx.bodies[bi] = was.clone();
-        Ok(None)
-    };
-    if super::blend_section::section_blend(ev, bi, shallow, spec).is_err() || ev.ctx.bodies.len() != bodies {
-        return restore(ev);
     }
-    let now = ev.ctx.bodies[bi].shape.clone();
+    Ok(None)
+}
+
+/// The edges of `now`, `shape` with the `shallow` ones of `edges` rounded, that round the rest of them, where they do.
+fn others_beside(shape: &k::Shape, now: &k::Shape, edges: &[usize], shallow: &[usize], r: f64) -> FResult<Option<Vec<usize>>> {
+    let before = shape.edges();
+    let middle = |e: &k::Shape| e.edge_info().ok().and_then(|i| e.point_at(0.5 * (i.first_param + i.last_param)).ok());
+    let others: Vec<usize> = edges.iter().copied().filter(|e| !shallow.contains(e)).collect();
+    // (Found again by their middles: the first rounds only cut them back at their ends.)
+    let middles: Vec<DVec3> = others.iter().filter_map(|&e| middle(&before[e])).collect();
+    if others.is_empty() || middles.len() != others.len() {
+        return Ok(None);
+    }
     let tol = now.bounding_box(false).map(|b| b.diagonal()).unwrap_or(1.0) * 1e-7;
-    let Some(picked) = edges_at(&now, &middles, tol)? else { return restore(ev) };
+    let Some(picked) = edges_at(now, &middles, tol)? else { return Ok(None) };
     let now_edges = now.edges();
     let ends = |e: usize| now_edges[e].endpoints().map(|(a, b)| [a, b]).unwrap_or([DVec3::NAN; 2]);
     let at_picks = |e: usize| ends(e).iter().all(|a| picked.iter().any(|&o| ends(o).iter().any(|b| a.distance(*b) < tol)));
-    let between: Vec<usize> = tangent_chain(&now, &picked, true).into_iter().filter(|e| !picked.contains(e) && at_picks(*e)).collect();
+    let between: Vec<usize> = tangent_chain(now, &picked, true).into_iter().filter(|e| !picked.contains(e) && at_picks(*e)).collect();
     let rest: Vec<usize> = picked.into_iter().chain(between).collect();
     let picks: Vec<k::Shape> = rest.iter().map(|&e| now_edges[e].clone()).collect();
-    match k::fillet_checked(&now, &picks, &[spec.r1]) {
-        Ok(r) if !super::blend_section::left_sharp(&now, &r.shape, &sharp_edges(&now, &rest)) => Ok(Some(rest)),
-        _ => restore(ev),
-    }
+    let Ok(res) = k::fillet_checked(now, &picks, &vec![r; picks.len()]) else { return Ok(None) };
+    let sharp = super::blend_section::left_sharp(now, &res.shape, &sharp_edges(now, &rest)) || super::blend_section::left_sharp(shape, &res.shape, &sharp_edges(shape, shallow));
+    Ok((!sharp).then_some(rest))
 }
 
 /// Edges meeting at a shared vertex with parallel tangents (within ~1 degree), of one convexity: a chain stops where a
@@ -1798,8 +1809,9 @@ fn fillet_in(ev: &mut EvalCtx, how: FilletTry, did: &mut FilletDid) -> FResult<(
                 work.push((bi, rest, false));
                 continue;
             }
-            // (A round of a turn this small lies within the kernel's own precision of the edge it takes off.)
-            if shallow.iter().any(|(_, turn)| radius * turn * turn / 8.0 > 1e-7) {
+            // (A round of a turn this small lies within the kernel's own precision of the edge it takes off. Not where the
+            // others' rounds don't meet at it: 0.05 mm3 off at 1 degree and 1 mm, with an Ok.)
+            if res.shape.max_edge_tolerance() > 0.01 * radius || shallow.iter().any(|(_, turn)| radius * turn * turn / 8.0 > 1e-7) {
                 return err("Failed to fillet selections.");
             }
         }
