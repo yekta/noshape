@@ -173,11 +173,9 @@ impl PartStudioView {
         {
             faces.push(r.clone());
         }
-        // A face already in a face appearance edits it (live fa113-reopen-menus s18: "Edit face appearance…").
-        let face_appearance = match faces.as_slice() {
-            [f] => self.face_appearance_of(f, cx),
-            _ => None,
-        };
+        let (sketches, features): (Vec<FeatureId>, Vec<FeatureId>) = self.selected_features.iter().partition(|f| self.display.sketches.iter().any(|s| s.feature == **f));
+        let makers: Vec<FeatureId> = features.into_iter().filter(|id| self.studio(cx).and_then(|s| s.feature(*id)).is_some_and(|f| self.makes_own_faces(f))).collect();
+        let appearance_rows = self.selection_appearance_rows(&sketches, &makers, &faces, cx);
         // Live multi-part-menu-1122: faces, edges or vertices of two or more parts selected (the right-clicked entity's
         // part joins them) give the menu for those parts; a selected part row counts too (live appearance-1123
         // q3-part-plus-face-menu: Part 1's row and a face of Part 2: Hide 2 parts).
@@ -216,6 +214,12 @@ impl PartStudioView {
                 }))
             };
             let icon_item = |label: &str, icon: &str, f: MenuAction| item(label, f).icon_name(icon);
+            let add_face_appearance = |m: OsMenu| {
+                appearance_rows.iter().cloned().fold(m, |m, (label, target, swatch)| {
+                    let row = item(&label, Box::new(move |this, w, cx| this.edit_appearance(target.clone(), w, cx)));
+                    m.item(super::appearance::menu_row(row, &label, swatch))
+                })
+            };
             // Start a tool with `r` preselected.
             let tool = |label: &str, icon: &str, tool_id: &'static str, r: &Reference| {
                 let r = r.clone();
@@ -690,13 +694,7 @@ impl PartStudioView {
                             this.edit_appearance(super::appearance::EditTarget::Parts(b), w, cx)
                         })));
                     if !faces.is_empty() {
-                        let fs = faces.clone();
-                        let (label, target) = match face_appearance.clone() {
-                            Some(t) => ("Edit face appearance…".to_string(), t),
-                            None if fs.len() > 1 => (format!("Add appearance to {} faces…", fs.len()), super::appearance::EditTarget::Faces(fs, None)),
-                            None => ("Add appearance to face…".to_string(), super::appearance::EditTarget::Faces(fs, None)),
-                        };
-                        m = m.item(icon_item(&label, "add-appearance", Box::new(move |this, w, cx| this.edit_appearance(target.clone(), w, cx))));
+                        m = add_face_appearance(m);
                     }
                 }
                 // Part faces, edges and vertices.
@@ -905,13 +903,7 @@ impl PartStudioView {
                     }
                     // A midpoint right-clicked with faces selected: their appearance too (live psui walk 5 p2d).
                     if body.is_some() && (if point { !faces.is_empty() } else { k == PickKind::Face }) {
-                        let fs = faces.clone();
-                        let (label, target) = match face_appearance.clone() {
-                            Some(t) => ("Edit face appearance…".to_string(), t),
-                            None if fs.len() > 1 => (format!("Add appearance to {} faces…", fs.len()), super::appearance::EditTarget::Faces(fs, None)),
-                            None => ("Add appearance to face…".to_string(), super::appearance::EditTarget::Faces(fs, None)),
-                        };
-                        m = m.item(icon_item(&label, "add-appearance", Box::new(move |this, w, cx| this.edit_appearance(target.clone(), w, cx))));
+                        m = add_face_appearance(m);
                     }
                 }
                 // Empty space. Live 10-27 (behaviours "spec: psui
