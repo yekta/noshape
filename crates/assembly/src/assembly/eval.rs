@@ -4280,8 +4280,8 @@ pub fn tangent_geometry(ctx: &Arc<Context>, body: Option<&BodyId>, entity: &Refe
     }
 }
 
-/// The end of a whole outer cylindrical face's seam, on the side away from the surface's origin (studio coordinates): the
-/// far end of an extruded pin, whose axis the kernel stores against the extrusion.
+/// The end of a whole outer cylindrical face's seam that its surface's axis points away from (studio coordinates): the far
+/// end of an extruded pin, whose axis the kernel stores against the extrusion.
 fn cylinder_seam(ctx: &Arc<Context>, body: &BodyId, entity: &Reference, units: &UnitPrefs) -> Option<DVec3> {
     let Reference::Face(_) = entity else { return None };
     let params = ParamValues::default();
@@ -4290,14 +4290,13 @@ fn cylinder_seam(ctx: &Arc<Context>, body: &BodyId, entity: &Reference, units: &
     let (bi, fi) = *ev.resolve_faces(std::slice::from_ref(entity)).first()?;
     let face = ev.face_shape(bi, fi).ok()?;
     let noshape_kernel::Surface::Cylinder { origin, axis, x_dir, radius } = face.face_surface().ok()? else { return None };
-    let [u0, u1, v0, v1] = face.uv_bounds().ok()?;
+    let [u0, u1, v0, _] = face.uv_bounds().ok()?;
     if u1 - u0 < std::f64::consts::TAU - 1e-6 {
         return None;
     }
     let (axis, x) = (axis.normalize(), x_dir.normalize());
     let out = x * u0.cos() + axis.cross(x) * u0.sin();
-    let far = if v0 + v1 < -1e-9 { v0 } else { v1 };
-    let end = origin + axis * far + out * radius;
+    let end = origin + axis * v0 + out * radius;
     (face.normal_at_point(end).ok()?.dot(out) > 0.0).then_some(end)
 }
 

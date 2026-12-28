@@ -256,7 +256,7 @@ pub struct TangentPair {
     /// pair whose contact point lies on both faces.
     pub chain_a: Vec<TangentFace>,
     pub chain_b: Vec<TangentFace>,
-    /// A whole outer cylinder's against a plane: its seam's end on the side its axis points to, in its body.
+    /// A whole outer cylinder's against a plane: the end of its seam its axis points away from, in its body.
     pub seam: Option<DVec3>,
 }
 
