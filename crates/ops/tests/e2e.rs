@@ -10456,7 +10456,7 @@ fn drawing_replicate_copy_paste_replace_and_navigation() {
     // …at the configuration given, else at its default whatever the old views showed.
     let shown = |ctx: &mut Ctx| {
         let g = call(ctx, "drawing_get", json!({ "drawing": tab }));
-        let v = g["views"].as_array().unwrap().iter().find(|v| v["id"] == top).unwrap_or_else(|| panic!("{g}")).clone();
+        let v = g["views"].as_array().unwrap().iter().find(|v| v["id"] == second).unwrap_or_else(|| panic!("{g}")).clone();
         v["configuration"].as_object().map(|o| o.values().cloned().collect::<Vec<_>>()).unwrap_or_default()
     };
     call(&mut ctx, "drawing_replace", json!({ "drawing": tab, "view": top, "source": "Part Studio 1", "configuration": { "Size": "Large" } }));
