@@ -2,10 +2,10 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, rust_boolean.cpp, boolean.cpp's unify), the Shell builder (shell.cpp,
 shell_sheets.cpp, shell_smooth.cpp), Thicken, the speed of Booleans, Shell and Split. Rulings: docs/DECISIONS.md.
-History, and the long state up to 12-27 18:18: docs/handoff/archive/bool.md (grep it by ticket name). Updated 12-28 05:36 UTC.
+History, and the long state up to 12-27 18:18: docs/handoff/archive/bool.md (grep it by ticket name). Updated 12-28 05:42 UTC.
 Paths c2/… are in /root/bool-scratch; bool-keep on the Macs is ~/noshape-host/bool-keep; g1225 is vibe2 ~/tmp/bool/g1225.
 
-## RESUME HERE (12-28 05:36 UTC)
+## RESUME HERE (12-28 05:42 UTC)
 00. YMINI IS LEFT ALONE UNTIL 17:40 UTC ON 12-28 (the user, by the lead): no ssh, builds, runs or copies there; its tunnel is closed.
    SPARK IS BACK (04:03): drivers and the stack's tests go through its slot. VIBE2 IS QA'S ALONE UNTIL THE LEAD WRITES THAT THE SLOT IS MINE, builds too:
    the alert VIBE120-DONE is not the verdict. My 05:17 start was stopped 05:20 (bool-free, may-start, the build). START ONLY THEN, by hand: unit bool-free2 =
@@ -56,12 +56,17 @@ Paths c2/… are in /root/bool-scratch; bool-keep on the Macs is ~/noshape-host/
 00a2. THE GOGGLES' MISSED OVERLAPS, THE 52 RIMS, THE JACK'S FACES: ALL WRITTEN, NONE COMPILED.
    - **parked/bool-outside 191e68ae6e**: the 52 rims and the first overlap mend: share_beside_crossing (a point inside both solids beside a crossing proves
      an overlap), again with tight tolerances (path "occt_tight"), else "occt_lost" and Interference names the pair as not computed.
-   - **parked/bool-sewn ccb039a52e** = that + five commits: common_of_pieces ("occt_sewn": the pieces inside the other part, sewn; kept only closed, valid,
+   - **parked/bool-sewn 5d94066329** = that + seven commits: common_of_pieces ("occt_sewn": the pieces inside the other part, sewn; kept only closed, valid,
      right by points); an overlap missing beside others found ("occt_part"); the same retry for a Shell's own overlap (quick_boolean); the synthetic test
      a_chamfered_tubes_shell_isnt_lost_with_its_overlap (kernel shell.rs; an error today, right 6,123.2775 mm3 and 14 faces);
-     a common that comes out inside out asked again on tight copies, else sewn. THE PAIR FOR THAT (Lower shell x Face frame, the ticket's 1,155 mm3) was never
-     recorded because it fails: its bodies are sides 0 of gog/rec/de7b0b7f (88,747 mm3) and 0284df76 (7,626.5 mm3), single files in
-     /root/tmp/bool/gog/frame. ovl/frame.out = OCCT's plain common, ovl/frpts.out = shared by points; ov/go.sh asks the new code ("two-de7b").
+     a common that comes out inside out asked again on tight copies, else sewn; every overlap found on a retry must agree by points (common_agrees: both
+     sides of the middle of each of its faces, and 1,024 points over all the two could share).
+     THE INSIDE-OUT PAIR (Lower shell x Face frame) was never recorded because it fails: its bodies are sides 0 of gog/rec/de7b0b7f (88,747 mm3) and
+     0284df76 (7,626.5 mm3); joined by c2/ovl/join.py into /root/tmp/bool/gog/frame/pair.brep. By points they share 79 mm3 or so (1 of 3,000), not the
+     1,155 of the old report. OCCT plain: four pieces, 22.9 mm3, one of -4.68; tightened: 77.94, with 1e-6 fuzzy 38.52 or 40.02, all "valid": hence the check.
+     ov/go.sh asks the new code ("two-de7b"): want 77.94 or named.
+     ITS CAUSE IS CORE'S: the shell's fillet "Housing lip" leaves four corners of 0.7 to 1.0 mm (relay/bool-to-core-fillet-corners-1228.md, told core 05:41).
+   - `bash c2/ovl/ov/refresh.sh "<message>"` (on branch bool-sewn in bool-newton) commits, parks, and gives the change to both waiting builds.
      First compile and tests: unit bool-outmac on ymini2 after STK END and MAC END -> c2/outs/g2/mac.out "OUTMAC END".
      GATE, not started: `bash c2/outs/g2/go.sh <sha>` as a unit, after a rebase -> "OUTS END".
    - **parked/bool-groups 482d5486c2** (on main; its own gate): MOTOR-MOUNT-JACK 59/73 FACES. The same body, 11,142.1385 mm3; its seven oval hole walls stay in
