@@ -2957,7 +2957,7 @@ Examples:
 
 Update references to other documents' versions (the Reference manager) (edits the document (one undoable history entry)).
 
-The toolbar's Update all references and an instance's Change to version…: every instance (or `instances`) referencing another document's version moves to its latest named version, or to `version` (the dialog's Selective update; `document` picks one referenced document by file name). This document's own parts and subassemblies: assembly_change_to_version. One edit per reference ("Update to V2").
+The toolbar's Update all references and an instance's Change to version…: every instance (or `instances`) referencing another document's version moves to its latest named version, or to `version` (the dialog's Selective update; `document` picks one referenced document by file name). This document's own parts and subassemblies: assembly_change_to_version. One edit per reference ("Update to V2"). A linked assembly whose own references are out of date is brought up to date too: its document gets a new version, the innermost first (`versions_made`).
 
 Examples:
 
