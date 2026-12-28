@@ -232,6 +232,67 @@ fn a_dragged_datum_is_orange_and_its_edge_dark(cx: &mut TestAppContext) {
         }));
     });
     assert_eq!(during.borrow_mut().take(), Some((Some(id), true, 0)), "held: the datum orange, its edge dark");
+    // Held over the view it's read as an edge of it (live hm1225-drw-datumdrag s20).
+    let read = std::rc::Rc::new(std::cell::RefCell::new(None));
+    let (d, ed) = (read.clone(), editor.clone());
+    let from = cx.update(|cx| editor.read(cx).current_sheet().annotations.iter().find(|x| x.id == id).expect("the datum").position);
+    drag_sheet(cx, window, &editor, from, [mid[0], mid[1] - out * 12.0], move |cx| *d.borrow_mut() = Some(read_edge(cx, &ed)));
+    assert_eq!(read.borrow_mut().take(), Some(Some(false)), "held over the view");
+}
+
+/// Whether the state reads an EDGE, and if so whether only the newer readers of live's do.
+fn read_edge(cx: &mut TestAppContext, editor: &Entity<DrawingEditor>) -> Option<bool> {
+    let read = cx.update(|cx| editor.read(cx).ui_drawing_state(cx)["selection"].clone());
+    read.as_array().expect("selection").iter().find(|s| s["kind"] == "EDGE").map(|s| s["since"].is_string())
+}
+
+/// Live hm1225-drw-raddrag2 s19 to s27: an unselected dimension standing in a view is read as an edge of it while the
+/// pointer is on it, and as nothing while it is dragged or once the pointer is off it.
+#[gpui::test]
+fn a_hovered_dimension_in_a_view_reads_as_its_edge(cx: &mut TestAppContext) {
+    let (window, editor, [dim, ..], view) = annotated(cx, "feel-hover-dim-read");
+    let text = |cx: &mut TestAppContext| cx.update(|cx| {
+        let e = editor.read(cx);
+        let (b, picks) = (e.built.clone().expect("built"), e.picks_of(dim));
+        b.geometry.texts.iter().find(|t| picks.contains(&t.pick)).expect("its text").pos
+    });
+    let middle = cx.update(|cx| {
+        let pl = editor.read(cx).placement(view).expect("placed");
+        [(pl.min[0] + pl.max[0]) / 2.0, pl.min[1] * 0.3 + pl.max[1] * 0.7]
+    });
+    let from = text(cx);
+    assert_eq!(lit_at(cx, window, &editor, from), Some(dim));
+    // (Its text stands beside the view: only its extension lines, 2 px wide, can cross it.)
+    let crossing = cx.update(|cx| {
+        let e = editor.read(cx);
+        let (b, pl, picks) = (e.built.as_ref().expect("built"), e.placement(view).expect("placed"), e.picks_of(dim));
+        let inside = |a: [f64; 2], c: [f64; 2]| {
+            let on = (0..200).filter(|i| {
+                let t = (f64::from(*i) + 0.5) / 200.0;
+                (0..2).all(|k| (pl.min[k]..=pl.max[k]).contains(&(a[k] + (c[k] - a[k]) * t)))
+            });
+            on.count() as f64 / 200.0 * (c[0] - a[0]).hypot(c[1] - a[1])
+        };
+        b.geometry.lines.iter().filter(|l| picks.contains(&l.pick)).flat_map(|l| l.points.windows(2)).map(|w| inside(w[0], w[1])).sum::<f64>() * e.zoom * 2.0
+    });
+    assert_eq!(read_edge(cx, &editor), (crossing > 60.0).then_some(true), "beside the view, {crossing} px of its lines in it");
+    let held = std::rc::Rc::new(std::cell::RefCell::new(None));
+    let (d, ed) = (held.clone(), editor.clone());
+    drag_sheet(cx, window, &editor, from, middle, move |cx| {
+        let read = read_edge(cx, &ed);
+        let why = cx.update(|cx| {
+            let e = ed.read(cx);
+            format!("{} selected {:?} hover {:?} dragging {:?}", e.ui_drawing_state(cx)["selection"], e.selection, e.hover.and_then(|h| e.sel_of_pick(h)), e.dragging_annotation_id())
+        });
+        *d.borrow_mut() = Some((read, why));
+    });
+    let (read, why) = held.borrow_mut().take().expect("a drag");
+    assert_eq!(read, None, "held: plain black, nothing: {why}");
+    let now = text(cx);
+    assert_eq!(lit_at(cx, window, &editor, now), Some(dim), "released in the view, the pointer on it");
+    assert_eq!(read_edge(cx, &editor), Some(true), "its tan box in the view");
+    lit_at(cx, window, &editor, [5.0, 5.0]);
+    assert_eq!(read_edge(cx, &editor), None, "the pointer away");
 }
 
 /// Live dx q2489 (drw-note-move-to-title-block step 8): a note's Move to ▸ Title block clicked with the menu row over a

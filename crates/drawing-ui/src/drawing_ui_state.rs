@@ -673,9 +673,11 @@ impl DrawingEditor {
                 Sel::Annotation(a) if self.esc_kept.contains(&s) && !sheet.annotations.iter().any(|x| x.id == a && matches!(x.kind, AnnotationKind::Note { .. })) => Some(a),
                 _ => None,
             });
+            // (A dragged annotation is drawn plain, selected or not; the orange ones are `held_orange`.)
+            let dragged = self.dragging_annotation_id();
             let lit_as = |pick: u32, thin_ones: bool| {
                 let Some(p) = b.picks.get(pick as usize) else { return false };
-                if let (Some(a), PickTarget::Annotation(t)) = (hovered_ann, p) && a == *t && thin(a) == thin_ones && tan != Some(Sel::Annotation(a)) {
+                if let (Some(a), PickTarget::Annotation(t)) = (hovered_ann, p) && a == *t && dragged != Some(a) && thin(a) == thin_ones && tan != Some(Sel::Annotation(a)) {
                     return true;
                 }
                 self.selection.iter().any(|s| match (s, p) {
@@ -683,7 +685,7 @@ impl DrawingEditor {
                     // (One just placed reads nothing for recorders before 2026-11-18.1 (live2 drw-bom-table s2); see `placed`.)
                     (Sel::Table(a), PickTarget::Table(t)) => a == t && self.cell_sel.is_none_or(|c| c.table != *a) && self.placed_table != Some(*a),
                     (Sel::Hatch(a), PickTarget::Hatch(t)) => a == t,
-                    (Sel::Annotation(a), PickTarget::Annotation(t)) => a == t && thin(*a) == thin_ones && tan != Some(Sel::Annotation(*a)),
+                    (Sel::Annotation(a), PickTarget::Annotation(t)) => a == t && dragged != Some(*a) && thin(*a) == thin_ones && tan != Some(Sel::Annotation(*a)),
                     (Sel::AutoCentermark(v, k), PickTarget::AutoCentermark { view, center }) => thin_ones && v == view && k == center,
                     (Sel::Sketch(a), PickTarget::SketchEntity(t)) => a == t,
                     _ => false,
@@ -703,6 +705,14 @@ impl DrawingEditor {
             // drw-dimension-text-above-below s9: EDGE Front once Enter pushed the value down into Front's box).
             let palette_dim = self.palette.as_ref().filter(|p| p.touched && !p.hole).map(|p| p.id);
             let of_palette = |pick: u32| palette_dim.is_some_and(|id| b.picks.get(pick as usize) == Some(&PickTarget::Annotation(id)));
+            // A dimension only hovered is read by its tan box and lines (live hm1225-drw-raddrag2 s19, -orddrag2 s103), a
+            // held note or datum by its orange ink (hm1225-drw-datumdrag s20).
+            let hovered_dim = self.hover.and_then(|h| self.sel_of_pick(h)).and_then(|s| match s {
+                Sel::Annotation(id) if !self.selection.contains(&s) && !self.esc_kept.contains(&s) && self.dragging_annotation_id() != Some(id) => Some(id),
+                _ => None,
+            }).filter(|id| sheet.annotations.iter().any(|a| a.id == *id && a.kind.is_dimension()));
+            let of = |pick: u32, id: Option<u64>| id.is_some_and(|id| b.picks.get(pick as usize) == Some(&PickTarget::Annotation(id)));
+            let held = self.held_orange();
             for v in &sheet.views {
                 let Some(pl) = self.placement(v.id) else { continue };
                 let inside = |p: [f64; 2]| p[0] >= pl.min[0] && p[0] <= pl.max[0] && p[1] >= pl.min[1] && p[1] <= pl.max[1];
@@ -765,6 +775,12 @@ impl DrawingEditor {
                     placed_px += l.corners().iter().filter(|c| **c != fixed && inside(**c)).count() as f64 * 64.0
                         + l.resize_grips(t.corner).iter().filter(|g| inside(**g)).count() as f64 * 49.0;
                 }
+                let ink = |id: Option<u64>| {
+                    let lines: f64 = b.geometry.lines.iter().filter(|l| of(l.pick, id)).flat_map(|l| l.points.windows(2)).map(|w| len_in(w[0], w[1])).sum();
+                    let boxes: f64 = b.geometry.texts.iter().filter(|t| of(t.pick, id)).map(|t| area_inside(&noshape_model::drawing::font::text_box(t), pl.min, pl.max)).sum();
+                    lines * self.zoom * 2.0 + boxes * self.zoom * self.zoom
+                };
+                px += ink(held);
                 if px > 60.0 {
                     selection.push(("EDGE".into(), self.ui_view_name(v.id)));
                     continue;
@@ -780,6 +796,7 @@ impl DrawingEditor {
                 for t in b.geometry.texts.iter().filter(|t| placed(t.pick) && inside(t.pos)) {
                     placed_px += t.text.chars().count() as f64 * t.height * self.zoom * 1.5;
                 }
+                placed_px += ink(hovered_dim);
                 if px + placed_px > 60.0 && placed_px > 0.0 {
                     selection.push(("EDGE*".into(), self.ui_view_name(v.id)));
                     continue;

@@ -1995,12 +1995,8 @@ impl DrawingEditor {
             }
             // A dragged note goes orange, its text and its leader (live hm1224-drw-leaderdrag2 s63), and so does a datum
             // (hm1228-drw-heldlook); a dimension stays black.
-            if let Drag::MoveAnnotation { orig, .. } = &self.drag
-                && matches!(orig.kind, AnnotationKind::Note { .. } | AnnotationKind::Datum { .. })
-            {
-                for p in self.picks_of(Sel::Annotation(orig.id)) {
-                    scene.add_flag(p, state::SELECTED);
-                }
+            for p in self.held_orange().into_iter().flat_map(|id| self.picks_of(Sel::Annotation(id))) {
+                scene.add_flag(p, state::SELECTED);
             }
             // Edit detail…: the detail's circle stays orange in its parent view until another shape is started (live2
             // drw-detail-id-profile-tips s7–s15).
@@ -2092,6 +2088,12 @@ impl DrawingEditor {
             Drag::MoveAnnotation { orig, .. } => Some(orig.id),
             _ => None,
         }
+    }
+
+    /// The note or datum a drag is moving: orange while it's held.
+    pub(crate) fn held_orange(&self) -> Option<u64> {
+        let Drag::MoveAnnotation { orig, .. } = &self.drag else { return None };
+        matches!(orig.kind, AnnotationKind::Note { .. } | AnnotationKind::Datum { .. }).then_some(orig.id)
     }
 
     /// The unselected note whose leader is held by its end, bend or node: that leader is orange (live
