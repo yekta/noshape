@@ -11,6 +11,7 @@
 #include <ShapeUpgrade_UnifySameDomain.hxx>
 #include <BRep_CurveRepresentation.hxx>
 #include <BRep_TEdge.hxx>
+#include <BRep_GCurve.hxx>
 
 #include <Adaptor3d_TopolTool.hxx>
 #include <GeomAPI_PointsToBSplineSurface.hxx>
@@ -2607,14 +2608,72 @@ void for_each_face(size_t n, size_t slow, const std::function<void(size_t)>& wor
     fail_op("cancelled");
 }
 
-// Faces' volume moments kept with the centre they were taken about: after a small cut only the faces it changed are
-// integrated again. Faces nothing else holds any more leave at the next body's.
+// What a face's integral reads: its surface, its edges, their curves on it and in space, and the curves' ranges. A
+// builder that changes a face in place (UpdateFace, UpdateEdge) puts other ones there.
+struct FaceGeometry
+{
+  std::vector<occ::handle<Standard_Transient>> curves; // the surface first
+  std::vector<TopoDS_Shape>                    edges;
+  std::vector<double>                          numbers;
+
+  explicit FaceGeometry(const TopoDS_Face& f)
+  {
+    TopLoc_Location at;
+    curves.push_back(BRep_Tool::Surface(f, at));
+    note(at);
+    numbers.push_back(BRep_Tool::NaturalRestriction(f));
+    for (TopExp_Explorer x(f, TopAbs_EDGE); x.More(); x.Next())
+    {
+      edges.push_back(x.Current());
+      const TopLoc_Location on = at.Predivided(x.Current().Location());
+      for (const occ::handle<BRep_CurveRepresentation>& rep : occ::down_cast<BRep_TEdge>(x.Current().TShape())->Curves())
+      {
+        const occ::handle<BRep_GCurve> c = occ::down_cast<BRep_GCurve>(rep);
+        if (c.IsNull())
+          continue;
+        if (c->IsCurve3D())
+        {
+          curves.push_back(c->Curve3D());
+          note(c->Location());
+        }
+        else if (c->IsCurveOnSurface(occ::down_cast<Geom_Surface>(curves.front()), on))
+        {
+          curves.push_back(c->PCurve());
+          if (c->IsCurveOnClosedSurface())
+            curves.push_back(c->PCurve2());
+        }
+        else
+          continue;
+        numbers.push_back(c->First());
+        numbers.push_back(c->Last());
+      }
+    }
+  }
+
+  void note(const TopLoc_Location& at)
+  {
+    const gp_Trsf t = at.Transformation();
+    for (int i = 1; i <= 3; ++i)
+      for (int j = 1; j <= 4; ++j)
+        numbers.push_back(t.Value(i, j));
+  }
+
+  bool operator==(const FaceGeometry& b) const
+  {
+    return curves == b.curves && numbers == b.numbers
+           && std::equal(edges.begin(), edges.end(), b.edges.begin(), b.edges.end(), [](const TopoDS_Shape& x, const TopoDS_Shape& y) { return x.IsEqual(y); });
+  }
+};
+
+// Faces' volume moments kept with the centre they were taken about and what they were taken from: after a small cut
+// only the faces it changed are integrated again. Faces nothing else holds any more leave at the next body's.
 struct KeptMoments
 {
   struct Kept
   {
-    gp_XYZ  o;
-    Moments m;
+    gp_XYZ       o;
+    FaceGeometry of;
+    Moments      m;
   };
   static constexpr int most = 50000;
   std::mutex lock;
@@ -2650,7 +2709,7 @@ std::vector<Moments> each_moments(const std::vector<TopoDS_Face>& fs, bool volum
   {
     const std::lock_guard<std::mutex> locked(kept.lock);
     for (size_t i = 0; i < fs.size(); ++i)
-      if (const KeptMoments::Kept* k = kept.faces.Seek(fs[i]); k != nullptr && k->o.X() == o.X() && k->o.Y() == o.Y() && k->o.Z() == o.Z())
+      if (const KeptMoments::Kept* k = kept.faces.Seek(fs[i]); k != nullptr && k->o.X() == o.X() && k->o.Y() == o.Y() && k->o.Z() == o.Z() && k->of == FaceGeometry(fs[i]))
         each[i] = k->m;
       else
         open.push_back(i);
@@ -2667,7 +2726,7 @@ std::vector<Moments> each_moments(const std::vector<TopoDS_Face>& fs, bool volum
     if (kept.faces.Extent() + (int)open.size() > KeptMoments::most)
       kept.faces.Clear();
     for (size_t i : open)
-      kept.faces.Bind(fs[i], {o, each[i]});
+      kept.faces.Bind(fs[i], {o, FaceGeometry(fs[i]), each[i]});
   }
   return each;
 }
