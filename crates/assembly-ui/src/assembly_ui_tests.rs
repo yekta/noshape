@@ -7574,6 +7574,27 @@ fn an_explode_steps_flip_turns_it_round_and_is_kept(cx: &mut TestAppContext) {
     .unwrap();
 }
 
+/// A step along a picked direction opens with the distance it was given, its sign too, and accepted unchanged it stays
+/// where it was.
+#[gpui::test]
+fn an_explode_step_against_its_picked_direction_opens_with_its_sign(cx: &mut TestAppContext) {
+    use noshape_model::assembly::{ExplodeStep, ExplodedView};
+    let (window, view) = pattern_assembly(cx, "explode-sign");
+    cx.update_window(window, |_, w, cx| {
+        view.update(cx, |v, cx| {
+            let pin = instance(v, "Part 2 <1>", cx);
+            let mut step = ExplodeStep::translate(vec![pin], [0.0, 0.0, -0.03]);
+            (step.specify, step.distance) = (true, Some(-0.03));
+            v.edit("Insert : Explode 1", cx, |a| a.exploded_views.push(ExplodedView { name: "Explode 1".into(), steps: vec![step], ..Default::default() }));
+            v.activate_explode_from_menu(0, cx);
+            v.open_step_edit(0, false, w, cx);
+            assert!((v.step_edit.as_ref().unwrap().value.read(cx).value().unwrap() + 0.03).abs() < 1e-12, "-30 mm in the field");
+            assert!((v.step_from_edit(cx).unwrap().translation[2] + 0.03).abs() < 1e-12, "and the same way as before");
+        });
+    })
+    .unwrap();
+}
+
 /// Live ex135-two-instances s16 to s18: a click on the Explode step dialog beside its fields picks nothing and takes the
 /// keyboard off Instances.
 #[gpui::test]
