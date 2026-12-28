@@ -97,7 +97,7 @@ fn a_profile_swept_past_its_paths_bends_makes_all_it_passes_through() {
     let n = 200_000;
     let outer: f64 = (0..n).map(|k| 5.0 * (k as f64 + 0.5) / n as f64).map(|r| 4.0 * PI * r * (9.0 - (r - 2.0) * (r - 2.0)).sqrt() * 5.0 / n as f64).sum();
     for (what, profile, path, faces, want) in [
-        ("disc", &disc, &stadium, 6, 23.0471915),
+        ("disc", &disc, &stadium, 4, 23.0471915),
         ("rectangle", &rect, &stadium, 6, 1.2 * (10.0 * 1.8 + PI * 0.81)),
         ("ring", &wide, &ring, 2, outer),
     ] {
