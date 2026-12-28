@@ -21,8 +21,8 @@ def n(v):
     return "0" if s in ("-0", "") else s
 
 
-def S(d):
-    return [("s", d)]
+def S(d, tone="primary"):
+    return [("s", d, tone)]
 
 
 def F(d, tone="primary"):
@@ -202,7 +202,7 @@ def points(items):
     """Points on the pieces and how far their ink reaches from them."""
     out = []
     for i in items:
-        for run, _ in runs(re.sub(r"a(\S+) \S+ 0 1 0 (\S+) 0a.*Z", "", i[1]) if False else absolute(i[1])):
+        for run, _ in runs(absolute(i[1])):
             for f, _, long in run:
                 m = max(2, int(long / 0.05))
                 out += [(*f(k / m), 1.0 if i[0] == "s" else 0.0) for k in range(m + 1)]
@@ -262,15 +262,19 @@ def clear(items, sign, gap=GAP, least=0.6):
                 parts[-1]["long"] += first["long"]
             d += "".join(f"M{p(q['from'])}{q['d']}{'Z' if whole else ''}" for q in parts if q["long"] >= least)
         if d:
-            out.append(("s", d))
+            out.append(("s", d, i[2]))
     return out + sign
+
+
+def toned(items, tone):
+    return [(i[0], i[1], tone) for i in items]
 
 
 def svg(items):
     out = []
-    lines = "".join(i[1] for i in items if i[0] == "s")
-    if lines:
-        out.append(f'  <path fill="none" stroke="var(--primary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="{lines}"/>')
+    for tone in dict.fromkeys(i[2] for i in items if i[0] == "s"):
+        lines = "".join(i[1] for i in items if i[0] == "s" and i[2] == tone)
+        out.append(f'  <path fill="none" stroke="var(--{tone})" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="{lines}"/>')
     for tone in dict.fromkeys(i[2] for i in items if i[0] == "f"):
         out.append(f'  <path fill="var(--{tone})" fill-rule="evenodd" d="{"".join(i[1] for i in items if i[0] == "f" and i[2] == tone)}"/>')
     return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">\n' + "\n".join(out) + "\n</svg>\n"
@@ -282,6 +286,14 @@ def icon(names, *pieces):
         ICONS[name] = [q for piece in pieces for q in piece]
 
 
+def retone(text):
+    """A drawn icon made of lines and small shapes that needs no new drawing: one tone, and lines 2 wide."""
+    text = re.sub(r"var\(--secondary(-line)?\)", "var(--primary)", text)
+    if 'viewBox="0 0 24 24"' in text:
+        text = re.sub(r'stroke-width="(?:1\.[5-9]\d*|2\.[1-9]\d*|3)"', 'stroke-width="2"', text)
+    return text
+
+
 if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).parent))
     import flat
@@ -290,4 +302,6 @@ if __name__ == "__main__":
     folder.mkdir(parents=True, exist_ok=True)
     for name, items in flat.ICONS.items():
         (folder / f"{name}.svg").write_text(svg(items))
-    print(len(flat.ICONS), "icons")
+    for name in flat_art.RETONED:
+        (folder / f"{name}.svg").write_text(retone((ART / f"{name}.svg").read_text()))
+    print(len(flat.ICONS), "drawn,", len(flat_art.RETONED), "in one tone")
