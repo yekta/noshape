@@ -30,19 +30,25 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## Newest (12-28 08:36 UTC)
+## Newest (12-28 09:12 UTC)
+- **psui-rearm is on main (7b117440be)**, ticket ticked: drop b682761c84's part from psui-rel at its rebase.
+- **psui-nested: landing since 09:09** (unit psui-land1, landst.log, worktree psui-next3): full tests green on ymini2 (n1 parts 2 and 3, 08:44-09:07). Its first part had a clippy error (a tuple type) and one test without a view on its sheet, both fixed in b1e5a656a2; n2 repeats that part (the icons' two reds count only from n2).
+- **ymini2's order now:** n2 -> c3 cfg2c -> r1 psui-rel -> x1 explode.
+- **vibe2:** evl got no build slot in its 20 minutes (no result): again as evlb at vt5's end. core, ps, evl0, ps0 in vt may go the same way; vt2-vt5 have an hour each now.
+- **spark:** psui-tk runs since 09:04, the revolute takes first. psui-tk2 also holds ASM-TURN-DRAG-ENDS-ELSEWHERE and ASM-INSERT-FIRST-ZOOM, the lead's next two.
+
+## Before that (12-28 08:36 UTC)
 - **cfg2c's full run on ymini2 (c1, ended 08:29): 6 reds, model-data and drawing green.** By reading them all six are the tests': two read a changed configuration's places before its geometry was in (new helper `geometry_in`), one pressed a part row the chooser doesn't list while a configuration loads, one looked for the first view's scale on the view (the sheet takes it), one wanted the view's centre kept (live: the model stays, hm1228-drw-varviews), one the parameter `configuration` where the operation names `configuration.Size`. Fixed: **psui-cfg2c 02c11d7708**, not run yet.
 - **ymini2's order (units, each after the one before):** n1 nested (synced 08:29) -> **c3** cfg2c: related, no1-no4 (reds without the fixes, never run so far), clippy, then the full crates (c3.log) -> r1 psui-rel -> x1 explode. Landing order: psui-rearm, psui-rel (drop b682761c84's part at the rebase), cfg2b with 2c.
 - **psui-cfgedit 78d37d8148**: its three commits now sit on psui-cfg2c, parked, not compiled. Old one: local psui-cfgedit-old. Its View menu part waits for hm1228-drw-cfgasm4 t2.
 - **psui-mixapp fca7a69455**: ma2 was red by a wrong module path in a test (fixed) and the older test fault. Runs again on vibe2 as unit psui-vt5 after vt4 ("MIX-DONE"), then drw0 again as drw0b ("VT5-DONE"), all in vt.log.
 - **ASM-REVOLUTE-OFFSET-FLIP (P1, 0.4.121):** spark's psui-tk ticket builds the app and plays the revolute takes first, then the others ("PLAYED"), then the drag probes; the crate tests went to vibe2, where assembly-ui is green (360) and its 5 new tests red without the fixes. Eighth in .slot-aside-first at 08:28; asked the lead to move it up. If the flip takes match: land psui-tk2.
-- **psui-rearm f97af206da** queued to land since 08:2x, not on main at 08:32. When it is, tick DRW-REPLACE-STAYS-ARMED.
 - To file (P3): in a drawing's chooser a studio's rows vanish while a configuration picked in it is regenerated (`key_of` in drawing_chooser.rs has no source yet); live not known.
 - live2 08:22/08:24 (one take each): a pinned reference isn't counted by Update to latest ("0 documents") but Selective update lists it, unticked; the window opens on Update to latest when that has something, else on Selective update. hm1228-appred (a face with its own appearance) is queued.
 
 ## Before that (12-28 08:19 UTC)
 - **cfg2b/2c's six red tests are fixed; all six were the tests' own faults** (scale given as text, a projected view asked for its configuration, Replace… asked for the reference as it was before the first one, no part view on the sheet). New tips, on origin as parked/: **psui-rel 484a3b732b** (one test commit on top), **psui-cfg2b cb7acd1d03**, **psui-cfg2c f91f5a9221**. ymini2's psui-next4/src and run.sh have them (c2run3.sh: "does not compile" only on a compiler error); c1's part 2 runs "related" and the four no-fix parts, part 3 the full crates. vt2's ord1/ord2/ord take the new psui-cfg2c by name, r1 the new psui-rel.
-- **psui-rearm** (P1 DRW-REPLACE-STAYS-ARMED, alone as ordered): landing since 08:19 (unit psui-land1, landst.log, worktree psui-next3). Its test passed within cfg2c's run; not seen red without the fix yet. Note: "Closing Replace… in a drawing without a choice no longer makes the next inserted view replace the old ones." Then drop b682761c84's part from psui-rel at the rebase and tick the ticket.
+- (landed) **psui-rearm**: landing since 08:19 (unit psui-land1, landst.log, worktree psui-next3). Its test passed within cfg2c's run; not seen red without the fix yet. Note: "Closing Replace… in a drawing without a choice no longer makes the next inserted view replace the old ones." Then drop b682761c84's part from psui-rel at the rebase and tick the ticket.
 - **psui-mixapp 51addd9558**: ma2's red (an_appearance_edit_keeps_what_it_is_not_given) was the test: its face already had an appearance of its own, which ours changes in place; now a plain face as in live's take. ma2 goes on with the old source: run that one test again (vibe2, noshape-ops --test all). Asked live2 at 08:19 what live does with such a face.
 - vibe2: drw0 ran out of its 20 minutes waiting for a build slot (no result, run it again); asm runs since 08:12.
 - ASM-REVOLUTE-OFFSET-FLIP: coded in psui-tk2 (the player); its replays (psui-tk) and psui-pl wait in spark's slot behind rn4 and design. Nothing else to do for it before they run.
