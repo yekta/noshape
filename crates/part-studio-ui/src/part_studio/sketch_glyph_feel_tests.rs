@@ -940,16 +940,17 @@ fn tiles_round_a_point(cx: &mut TestAppContext, name: &str, build: impl FnOnce(&
         cx.notify();
     }));
     draw(cx, window);
-    let mut tiles = cx.update(|cx| {
+    cx.update(|cx| {
         let v = view.read(cx);
         let data = v.sketch_data(cx).unwrap();
         let place = data.sketch.point(point).unwrap();
         let at = v.viewport.read(cx).project(v.sketch.as_ref().unwrap().frame.to_world(place)).unwrap();
         let on = |e| data.sketch.point(e).is_some_and(|q| q.distance(place) < 1e-9);
-        v.ui.glyph_boxes.iter().filter(|b| on(b.1)).map(|b| DVec2::new(f64::from(b.2) + 10.0, f64::from(b.3) + 10.0) - at).collect::<Vec<_>>()
-    });
-    tiles.sort_by(|a, b| a.x.total_cmp(&b.x));
-    tiles
+        let mut tiles = v.ui.glyph_boxes.iter().filter(|b| on(b.1)).map(|b| DVec2::new(f64::from(b.2) + 10.0, f64::from(b.3) + 10.0) - at).collect::<Vec<_>>();
+        tiles.sort_by(|a, b| a.x.total_cmp(&b.x));
+        assert!(tiles.windows(2).all(|w| v.glyph_under(at + (w[0] + w[1]) / 2.0) == (None, true)), "the gaps belong to the strip: {tiles:?}");
+        tiles
+    })
 }
 
 /// Live constraint-glyphs-1209, cg572-stack-z1's point with two Coincidents and a Fix: three tiles 22 px apart, the middle
@@ -968,8 +969,8 @@ fn a_points_three_tiles_stand_22_px_apart(cx: &mut TestAppContext) {
     assert!(tiles.len() == 3 && tiles.iter().zip(live).all(|(t, l)| (*t - l).length() < 0.05), "{tiles:?}");
 }
 
-/// Live2 hm1225-rare-edit s115 (both takes, Show constraints on): a sketch chamfer's corner is three points tied by
-/// Coincidents, one strip of five tiles; a press on the chamfer line 10 px left of and 8 px above it takes the line.
+/// Live2 hm1225-rare-edit s115 (both takes, Show constraints on), hm1228-sk-chamfertiles: a sketch chamfer's corner is
+/// three points tied by Coincidents, one strip of five tiles; a press on the chamfer line 10 px left of and 8 px above it takes the line.
 #[gpui::test]
 fn a_chamfers_corner_has_one_strip_clear_of_its_line(cx: &mut TestAppContext) {
     let tiles = tiles_round_a_point(cx, "glyph-chamfer-corner", |sk| {

@@ -1144,7 +1144,7 @@ impl PartStudioView {
         let row = on.is_some()
             || boxes.iter().any(|(_, e, bx, by)| {
                 (*by..*by + 20.0).contains(&y)
-                    && boxes.iter().any(|(_, f, cx, cy)| f == e && cy == by && *cx > *bx && (*bx..*cx + 20.0).contains(&x))
+                    && boxes.iter().any(|(_, f, cx, cy)| (f == e || *cx - *bx < 22.5) && cy == by && *cx > *bx && (*bx..*cx + 20.0).contains(&x))
             });
         (on, row)
     }
