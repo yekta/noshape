@@ -1993,6 +1993,9 @@ const ROLLED_OFF_WORK: u64 = 75_000;
 /// builds too; c2-opt-loft-periodic-trim-thin's cut by one loft doesn't end in 259k).
 pub(super) const ONE_BOOLEAN_WORK: u64 = 150_000;
 
+/// The most edges rolling balls are tried along: c2-config-parts-sprockets' outline of 159 took 2.6 s more to fail.
+const MANY_BALLS: usize = 128;
+
 /// A try with a work limit and more lofts than this ends before it makes them (25 along a loft's wall at 3 mm didn't end
 /// in 2 million steps, c2-surfaces-lofts-projected; a try that comes out has at most four, its corners' tools beside them).
 pub(super) const MANY_LOFTS: usize = 8;
@@ -2333,6 +2336,7 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
                         }
                         kept?
                     }
+                    None if chain.len() > MANY_BALLS => return Err(fail("too many edges for rolling balls")),
                     None => ball_tools(shape, &chain, &ef, &faces, ([spec.r1, spec.r2], spec.section, at_middle, hold), scale, None)?,
                 }
             }
