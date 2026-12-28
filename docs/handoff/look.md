@@ -1,4 +1,4 @@
-# look: handoff (2026-12-28, 07:35 UTC)
+# look: handoff (2026-12-28, 08:10 UTC)
 What I do: the new look's 3D view (only with `NOSHAPE_THEME=light|dark`; Classic stays as v0.4.111) and the display mesher until its stack is in.
 Older notes: this file's history in git (`5d632fb8d0` and before).
 
@@ -12,14 +12,14 @@ Older notes: this file's history in git (`5d632fb8d0` and before).
 - Commands print at most 40 lines of 160 characters. At 180k tokens end the turn with "compact me".
 - Tell design when dark is good (they hold back dark pictures with a picked part or face): after the picked line is right in sp14's pictures.
 
-## A. The look: `agent/look-onto` = `agent/look-strengths` = `c73ac3a55e`
+## A. The look: `agent/look-onto` = `agent/look-strengths` = `b4a980c3d1`; on top, waiting for its check, `c373c2740d` (clone `/root/look-scratch/next`, section E)
 Worktree look-sketch is detached there (`.y/` untracked, never commit). Commits are made in the clone `/root/look-scratch/next` (branch look-strengths), then
 `git fetch /root/look-scratch/next look-strengths`, `merge --ff-only FETCH_HEAD`, `branch -f` for both names, `touch -c` the changed files.
 It sits on design's `5ce2722bd7` and lands after design's `agent/design-typed` is on main: `git rebase --onto <main> 5ce2722bd7 look-onto`. Two known conflicts:
 assembly_behaviors.rs' folder row (`self.menu_on(&MenuRow::Folder(id))` with `tree_fold`/`tree_sign`) and builder.rs
 (`silhouette_segments(display, faces, view_look::lit_line(2.6), true)`).
 Newest commits:
-- `c73ac3a55e` **round parts under an open dialog.** Cause: with a dialog open the view mixes in the model before the feature (and shows a Remove's tool);
+- `c73ac3a55e`, `b4a980c3d1` **round parts under an open dialog, Classic too (lead, 07:41).** Cause: with a dialog open the view mixes in the model before the feature (and shows a Remove's tool);
   both were meshed once with the quick preview's 12 corners a circle and never again, so faces had corners under round edges. The committed part always had
   live's 72 (behaviours.md, mesh-1118; the same at every zoom); live is round with a dialog open too (part-studio/2077: 72 fits to 0.07 px, 12 to 0.17).
   Now a second pass (`FinerPass`, behaviors.rs) meshes them like the part, at low priority on a Regenerator of its own, so typing doesn't wait for it.
@@ -58,6 +58,40 @@ Not slower: delete `crates/render/examples/zz_band.rs` and `.y/` there, land wit
 - Left aside: 269c06e4 is broken input (edge tolerance 2.5 mm); 09489f90 f17/f19 are endless planes; 818552c9, 91923f72 loose edges not looked into.
 - **Private files** (vibe2 `~/lead-private/goggles-1227`, psui's b0/s48.step): mode-700 copies on vibe2 or here only, never spark or a Mac; never repeat the
   parts' names; tests use made-up sizes. A corpus case of unknown origin counts as private.
+
+## E. Everything drawn in the 3D view, checked for the New look (lead, 07:45): verdicts
+How: every line, dot and flat shape the code draws, its colour, width and size (`/root/look-scratch/draws.py`, `lits.py`); every `[view3d]` colour's contrast on both grounds
+and on the usual part (`vcon.py`, `tiles.py`); corner counts. The recordings are qa's `whole/cover.list`; behaviour is qa's play, not repeated here. `c373c2740d` is the fix
+("fixed" below). It isn't compiled yet: unit look-sp14 checks it first (`chk14.finished`) and leaves it out if it fails.
+Seen in pictures for this list: mate axes, origin, planes, parts. The rest is judged from the code, the numbers and the lead's earlier approvals; `win/aud` will show
+connection and deviation analysis, exploded view, assembly section, shown mates, interference and a bend, light and dark.
+
+| Thing | Verdict |
+|---|---|
+| Mate connectors (Part Studio, assembly, snap marks) | Good: colours in both looks. Rim and dot sizes were typed in: fixed |
+| Mate icons | Good; the strokes inside the icon stay in the code, they are its drawing. Look at them in `win/aud` |
+| Mate axes, values, limits, drag values | Colours good, seen in light and dark; widths and dots typed in: fixed |
+| Move triad, Transform, arrows, angle and flange handles | Colours good; triad and Transform widths typed in: fixed |
+| Exploded lines and triad | Good, in the ink that reads on what lies behind; widths fixed |
+| Section handle, Part Studio | Good (approved in sp6-b) |
+| Section handle, assembly | **Old**: Classic's thin stroke, one flat line when hovered or dragged. Fixed: as the Part Studio's; click width as before; test added |
+| Section caps | Good (approved in sp6-b) |
+| Measure lines and labels | Colours good; line width typed in: fixed |
+| Sketch curves, constraints, dimensions, construction, projected, snap marks | Good; the tools' own preview lines had typed widths: fixed |
+| Origin, planes | Good, seen in light and dark; origin's size fixed |
+| Faces, edges, points, parts hovered or picked | Good (approved earlier) |
+| Hidden edges, unshaded modes | **Too pale in light** (1.4:1): fixed, 2.2:1 (dark 2.0:1). Shaded with hidden edges: good |
+| Ghosts, previews | Good; the outline round removed material was **too pale** on parts and on light (1.2, 1.5:1): fixed, 3:1 on both |
+| Connection analysis | **Old**: colours typed in, Classic's for both looks, violet 1.2:1 on dark. Fixed: tokens, 3:1 on ground and part, held by the theme's contrast test |
+| Other analysis marks | Colours good; widths and dots fixed. Thickness and curvature scales are data: the same in every look, on purpose |
+| Box select | Good: colours and line from the theme (dash lengths in the code) |
+| Cosmetic threads | Nothing to change: the code draws no thread marks in the 3D view, only in drawings |
+| Bend lines, flat pattern | Colours good; widths fixed |
+| Debug marks of custom features | Good; widths and dots fixed |
+| Points of patterns, routing curves, custom features | Colours good; sizes stay in the code: they are also the click area |
+| Round marks | Round: at most about 0.1 px off a true circle at their size |
+
+New tokens: `view3d.mark-width`, `view3d.mark-dot`, `view3d.analysis.joint`, seven widths in `view3d.handle`. Classic has its old numbers there, so it draws the same.
 
 ## D. After that
 1. Pictures of the rest with look-onto on main: title bar, tab bar with a folder, Configurations' empty note, section view, drag arrows, analysis marks, assembly
