@@ -985,6 +985,17 @@ fn mass_properties_are_integrated_once() {
     }
 }
 
+/// Whether a body is inside out is found once: after its feature, then as a cut's tool.
+#[test]
+fn an_inside_out_check_is_made_once() {
+    let ball = make_sphere(&Plane::xy(), 0.01, 2.0 * PI).unwrap();
+    let start = volume_integrals();
+    assert!(!ball.has_inside_out_solid());
+    assert_eq!(volume_integrals() - start, 1);
+    assert!(!ball.has_inside_out_solid());
+    assert_eq!(volume_integrals() - start, 1, "the second time");
+}
+
 /// Mass properties › Show calculation variance (skasm audit G31): every value gets an error bound from a second,
 /// coarser integration. A block's (exact) and a holed cylinder's (OCCT's adaptive integrator) are tiny next to the
 /// values; a cut by a tilted cylinder (the segmented Gauss path's B-spline-free mix) too; none negative.

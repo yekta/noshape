@@ -1062,6 +1062,7 @@ void                     work_begin(uint64_t steps);
 uint64_t                 work_end();
 uint64_t                 last_section_work();
 uint64_t                 volume_integrals();
+void                     note_volume_integral();
 double                   set_blend_budget(double seconds);
 PropsF                   props_volume_precise(const OcShape& s);
 P3                       props_volume_centre_estimate(const OcShape& s);

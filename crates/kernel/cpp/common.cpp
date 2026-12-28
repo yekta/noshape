@@ -2691,6 +2691,7 @@ double faces_volume_precise(const std::vector<TopoDS_Shape>& fs, const gp_XYZ& o
 
 static thread_local uint64_t t_volume_integrals = 0;
 uint64_t volume_integrals() { return t_volume_integrals; }
+void note_volume_integral() { ++t_volume_integrals; }
 
 GProp_GProps volume_props(const TopoDS_Shape& s)
 {
