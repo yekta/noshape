@@ -1090,7 +1090,7 @@ fn a_shell_from_its_faces_sheets_has_no_edge_inside_a_face() {
     assert!(r.is_valid() && (vol(&r) * 1e9 - 10391.57).abs() < 0.05, "{:.4} mm3", vol(&r) * 1e9);
 }
 
-/// Made-up bodies (blocks joined by necks and webs, with voids, a rounded hole; tests/data/shell/hollows), each opened
+/// Made-up bodies (blocks joined by necks and webs, with voids, a rounded hole, cones on and in a plate; tests/data/shell/hollows), each opened
 /// at each of its faces, 1 and 2 mm in and out: every Shell's volume and shells as in expected.tsv, so that none leaves
 /// a hollow solid unseen. Run by tools/bool/gate-host.py. A line is changed there only once its new body is known right.
 #[test]
