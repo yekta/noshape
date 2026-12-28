@@ -4051,6 +4051,11 @@ impl AssemblyView {
                 if let Some(s) = &mut self.step_edit {
                     s.focus = StepFocus::Away;
                 }
+                // The Mate connector dialog's too, whether the click picks anything or not (live hm1227-asm-mc-spline-far
+                // s55: a spline's side, nothing picked).
+                if let Some(m) = &mut self.mc {
+                    m.picked = true;
+                }
                 // Clicking a triad handle selects it (its context menu needs that).
                 let manip = match self.overlay(*pick) {
                     Some(OverlayPick::Manip(h)) => Some(h),
