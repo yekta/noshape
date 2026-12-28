@@ -370,6 +370,33 @@ fn a_form_tags_origin_outside_its_part_warns_on_its_field() {
     assert_eq!((st.status, st.message.as_deref(), st.faulty.clone()), (FeatureStatus::Warning, Some("Form origin mate connector is outside the bounding box of parts to add and remove."), vec!["cSysMateConnector".to_string()]));
 }
 
+/// Live hm1225-tag-two-sketches: two sketches in a Form tag's Sketch for flat view are its error, naming that field
+/// only, though the tag's origin also lies outside its part.
+#[test]
+fn a_form_tag_with_two_flat_sketches_asks_for_a_single_one() {
+    let mut s = Studio::new();
+    let mut sketches = Vec::new();
+    for x in [70.0, 72.0] {
+        let mut sk = noshape_sketch::Sketch::new();
+        sk.add_circle(DVec2::new(mm(x), mm(10.0)), mm(5.0));
+        sketches.push(s.sketch(Reference::Plane(DatumPlane::Top), sk));
+    }
+    let profile = s.region(sketches[0]);
+    s.add("extrude", move |p| {
+        p.set("entities", q(profile));
+        p.set("depth", expr("10 mm"));
+    });
+    let part = s.ok().context.bodies[0].id.clone();
+    s.add("tag", move |p| {
+        p.set("tagPurpose", en("FORM"));
+        p.set("positivePart", q(Reference::Body(part)));
+        p.set("flatFormSketch", ParamValue::Query(sketches.into_iter().map(Reference::Sketch).collect()));
+    });
+    let r = s.regen();
+    let st = r.display.features.last().expect("the tag");
+    assert_eq!((st.status, st.message.as_deref(), st.faulty.clone()), (FeatureStatus::Error, Some("Select a single sketch feature."), vec!["flatFormSketch".to_string()]));
+}
+
 /// A form studio's own flat sketch (the Tag's "Sketch for flat view"): the
 /// flat shows only it, its geometry a tear, its construction an outline,
 /// centred on the form's point (live 1623's rule, on a user's studio).
