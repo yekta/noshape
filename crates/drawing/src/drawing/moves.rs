@@ -348,6 +348,13 @@ impl HeldViews {
         Self(d.sheets.iter().enumerate().flat_map(|(i, s)| s.real_views().filter_map(move |v| at(s, v.id).map(|(k, o)| (i, v.id, k, o)))).collect())
     }
 
+    /// These views, those of `earlier` as they were then: their model's place counts from before the first change.
+    pub fn since(mut self, earlier: Self) -> Self {
+        self.0.retain(|(i, id, ..)| !earlier.0.iter().any(|(j, e, ..)| (i, id) == (j, e)));
+        self.0.extend(earlier.0);
+        self
+    }
+
     /// Moves the views whose source has changed since so that the model keeps its place on the sheet (live
     /// hm1228-drw-varviews): a view's position is its new centre. Those whose new source isn't in `sources` yet stay
     /// held; the others are done. Returns whether a view moved.

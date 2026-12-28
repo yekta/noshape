@@ -6053,8 +6053,8 @@ fn change_configuration_takes_an_assembly_and_another_documents_part() {
     call(&mut ctx, "config_set_value", json!({ "tab": "Assembly 1", "instance": b, "param": "suppressed", "configuration": "Lite", "value": true }));
 
     let tab = call(&mut ctx, "drawing_create", json!({ "template": "ISO A3" }))["drawing"].clone();
-    let whole = call(&mut ctx, "drawing_insert_view", json!({ "drawing": tab, "source": "Assembly 1", "orientation": "front", "scale": "1:2", "position": [110, 220] }))["view"].clone();
-    let part = call(&mut ctx, "drawing_insert_view", json!({ "drawing": tab, "document": lib, "version": "V1", "source": "Part Studio 1", "orientation": "front", "scale": "1:1", "position": [250, 100] }))["view"].clone();
+    let whole = call(&mut ctx, "drawing_insert_view", json!({ "drawing": tab, "source": "Assembly 1", "orientation": "front", "scale": 0.5, "position": [110, 220] }))["view"].clone();
+    let part = call(&mut ctx, "drawing_insert_view", json!({ "drawing": tab, "document": lib, "version": "V1", "source": "Part Studio 1", "orientation": "front", "scale": 1, "position": [250, 100] }))["view"].clone();
     let top = call(&mut ctx, "drawing_projected_view", json!({ "drawing": tab, "parent": whole, "position": [110, 160] }))["view"].clone();
     let side = call(&mut ctx, "drawing_projected_view", json!({ "drawing": tab, "parent": whole, "position": [220, 220] }))["view"].clone();
     // The views' positions, and the left edge of the assembly's, on the sheet.
@@ -6087,6 +6087,43 @@ fn change_configuration_takes_an_assembly_and_another_documents_part() {
         let e = change(&mut ctx, view, config).unwrap_err();
         assert_eq!(e.param.as_deref(), Some("configuration"), "{e:?}");
     }
+}
+
+/// One Part Studio in a drawing at two versions is two references: Change configuration…, Pin reference and Replace… of
+/// one leave the other's views alone.
+#[test]
+fn a_reference_at_one_version_changes_without_the_other() {
+    let mut ctx = Ctx::new();
+    block_with_hole(&mut ctx, "drawing_two_versions_lib.noshape");
+    call(&mut ctx, "config_add_input", json!({ "tab": "Part Studio 1", "kind": "list", "name": "Size" }));
+    call(&mut ctx, "config_add_option", json!({ "tab": "Part Studio 1", "input": "Size", "name": "Large" }));
+    call(&mut ctx, "history_create_version", json!({ "name": "V1" }));
+    call(&mut ctx, "config_add_option", json!({ "tab": "Part Studio 1", "input": "Size", "name": "Huge" }));
+    call(&mut ctx, "history_create_version", json!({ "name": "V2" }));
+    let lib = call(&mut ctx, "document_info", json!({}))["path"].as_str().unwrap().to_string();
+    block_with_hole(&mut ctx, "drawing_two_versions_user.noshape");
+    let tab = call(&mut ctx, "drawing_create", json!({ "template": "ISO A3" }))["drawing"].clone();
+    let [one, two] = [("V1", 100), ("V2", 280)].map(|(version, x)| {
+        call(&mut ctx, "drawing_insert_view", json!({ "drawing": tab, "document": lib, "version": version, "source": "Part Studio 1", "position": [x, 150] }))["view"].as_u64().unwrap()
+    });
+    let views = |ctx: &mut Ctx| {
+        let doc = ctx.doc(None).unwrap().doc();
+        let d = doc.tabs.iter().find_map(|t| if let noshape_model::TabContent::Drawing(d) = &t.content { Some(d) } else { None }).unwrap();
+        [one, two].map(|id| {
+            let v = d.sheets[0].view(noshape_model::drawing::ViewId(id)).unwrap();
+            (noshape_model::drawing::views::SourceKey::of_view(v).unwrap().0, v.pinned.clone())
+        })
+    };
+    let start = views(&mut ctx);
+    assert!(start[0].0.tab == start[1].0.tab && start[0].0.version != start[1].0.version, "{start:?}");
+    call(&mut ctx, "drawing_change_configuration", json!({ "drawing": tab, "view": two, "configuration": { "Size": "Large" } }));
+    let large = views(&mut ctx);
+    assert!(large[0] == start[0] && large[1].0.config != start[1].0.config, "{large:?}");
+    call(&mut ctx, "drawing_pin_reference", json!({ "drawing": tab, "view": one }));
+    assert_eq!(views(&mut ctx).map(|v| v.1.map(|p| p.locked)), [Some(true), Some(false)]);
+    call(&mut ctx, "drawing_replace", json!({ "drawing": tab, "view": one, "source": "Part Studio 1" }));
+    let replaced = views(&mut ctx);
+    assert!(replaced[0].1.is_none() && replaced[1] == large[1], "{replaced:?}");
 }
 
 /// Insert view of an assembly at a configuration: scaled by what is left in it, centred on that where it was put. A BOM

@@ -22,6 +22,7 @@ use noshape_model::document::{TabContent, TabId};
 use noshape_model::drawing::views::{self, SourceKey};
 use noshape_model::drawing::ViewOrientation;
 use noshape_model::configuration::{ConfigInput, ConfigInputKind, ConfigValues};
+use noshape_scene::drawing_tools::view_edit::Reference;
 use std::collections::HashMap;
 use std::sync::Arc;
 
@@ -670,21 +671,21 @@ impl DrawingEditor {
         .detach();
     }
 
-    /// Replace…'s chooser left without a pick: the next one inserts a view again.
-    pub(crate) fn drop_replace(&mut self) {
-        (self.insert.replace, self.insert.replace_part) = (None, None);
-    }
-
-    /// Replace… of a reference (its `part`) or of a BOM table's assembly: the chooser at the current document, its studios at
+    /// Replace… of a reference, or of a BOM `table`'s on its sheet: the chooser at the current document, its studios at
     /// their defaults (live hm1227-drw-replace-other2).
-    pub(crate) fn open_replace_chooser(&mut self, source: TabId, part: Option<Option<BodyId>>, assembly: bool, cx: &mut Context<Self>) {
+    pub(crate) fn open_replace_chooser(&mut self, of: Reference, table: bool, assembly: bool, cx: &mut Context<Self>) {
         self.chooser.studio_config.clear();
         self.chooser.other = false;
-        self.insert.replace = Some(source);
-        self.insert.replace_part = part;
+        self.insert.replace = Some(of);
+        self.insert.replace_table = table;
         self.insert.chooser = Some(assembly as u8);
         self.ensure_sources(false, cx);
         cx.notify();
+    }
+
+    /// Replace…'s chooser left without a pick: the next one inserts a view again.
+    pub(crate) fn drop_replace(&mut self) {
+        self.insert.replace = None;
     }
 
     /// A source of this document (at the Version graph's version, if chosen).

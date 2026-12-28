@@ -17,6 +17,7 @@ use noshape_model::document::{TabContent, TabId};
 use noshape_model::drawing::sheet::{SCALE_LIST, format_scale};
 use noshape_model::drawing::views::{self, SourceKey};
 use noshape_model::drawing::*;
+use noshape_scene::drawing_tools::view_edit::Reference;
 
 /// How wide the Insert view panel is.
 pub(crate) fn insert_view_width() -> f32 {
@@ -43,12 +44,12 @@ pub struct InsertViewState {
     pub sketch: Option<noshape_model::FeatureId>,
     /// Insert the chosen sheet metal part's flat pattern.
     pub flat: bool,
-    /// The chooser picks a replacement for this source (Sheets panel ›
-    /// BOM › Replace): its views (and so its BOM) switch to the choice.
-    pub replace: Option<TabId>,
-    /// Sheets panel › reference › Replace...: the replaced reference's part
-    /// (`None` inside: the whole source); its views on every sheet switch.
-    pub replace_part: Option<Option<noshape_model::BodyId>>,
+    /// The chooser picks a replacement for this reference (Sheets panel ›
+    /// reference › Replace...): its views on every sheet switch.
+    pub replace: Option<Reference>,
+    /// It is a BOM's (BOM › Replace): the views on its sheet switch, whatever
+    /// their part, and so the BOM.
+    pub replace_table: bool,
     /// View orientation › one of the source's named views and its frame
     /// (replaces the standard orientation while set).
     pub named: Option<noshape_scene::drawing_tools::NamedPick>,
@@ -65,7 +66,7 @@ pub struct InsertViewState {
 
 impl Default for InsertViewState {
     fn default() -> Self {
-        Self { scale: None, simplification: Simplification::Auto, simp_value: None, sketch_appearances: false, model_annotations: true, chooser: None, panel: false, sketch: None, flat: false, replace: None, replace_part: None, named: None, asm_position: AsmPosition::Default, display_state: None, pinned: None, config: ConfigValues::default() }
+        Self { scale: None, simplification: Simplification::Auto, simp_value: None, sketch_appearances: false, model_annotations: true, chooser: None, panel: false, sketch: None, flat: false, replace: None, replace_table: false, named: None, asm_position: AsmPosition::Default, display_state: None, pinned: None, config: ConfigValues::default() }
     }
 }
 
@@ -162,16 +163,13 @@ impl DrawingEditor {
         self.insert.pinned = None;
         self.insert.config = config.clone();
         let new = noshape_scene::drawing_tools::view_edit::NewSource { tab: source, part: part.clone(), pinned: pinned.clone(), config };
-        if let (Some(old), Some(old_part)) = (self.insert.replace, self.insert.replace_part.take()) {
-            // Sheets panel reference › Replace: on every sheet (help H:sheets).
-            self.insert.replace = None;
-            self.edit("Replace", cx, |d| noshape_scene::drawing_tools::view_edit::replace_reference(d, old, &old_part, &new));
-            self.ensure_sources(false, cx);
-            return;
-        }
         if let Some(old) = self.insert.replace.take() {
-            // Replace: every base view of the old source shows the new one.
-            self.edit_sheet("Replace", cx, |s| noshape_scene::drawing_tools::view_edit::replace_sheet_source(s, old, &new));
+            use noshape_scene::drawing_tools::view_edit::{replace_reference, replace_sheet_source};
+            match self.insert.replace_table {
+                true => self.edit_sheet("Replace", cx, |s| replace_sheet_source(s, &old, &new)),
+                // On every sheet (help H:sheets).
+                false => self.edit("Replace", cx, |d| replace_reference(d, &old, &new)),
+            }
             self.ensure_sources(false, cx);
             return;
         }
