@@ -93,7 +93,7 @@ pub struct McSession {
     /// An option was changed (the Origin type): ✓ is on with nothing picked yet (live
     /// asm-mate-connector-between-entities).
     pub touched: bool,
-    /// A viewport pick took the keyboard from the field (live: focus none after the pick, the field still active).
+    /// A click in the graphics took the keyboard from the field (live: focus none after it, the field still active).
     pub picked: bool,
     /// Origin type and Rotation axis selects.
     origin_sel: Entity<crate::os_select::OsSelect>,
