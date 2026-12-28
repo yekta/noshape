@@ -255,8 +255,8 @@ fn set_properties(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
         if let Some((k, f)) = locked.into_iter().find(|(k, _)| a.value.get(k).is_some()) {
             return Err(OpError::param(k, &format!("{f} can't be edited in a version")));
         }
-        for (body, v, _) in &edits {
-            crate::version_props::set_part_values(&mut od.session, tab, body, v).map_err(|e| OpError::new("io", e.to_string()))?;
+        for (body, v, configured) in &edits {
+            crate::version_props::set_part_values(&mut od.session, tab, body, v, configured).map_err(|e| OpError::new("io", e.to_string()))?;
         }
         let out: Vec<serde_json::Value> = edits.iter().map(|(body, v, _)| json!({ "part": refs::body_id(body), "name": v.name, "version": true })).collect();
         return match &out[..] {
