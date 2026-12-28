@@ -3241,6 +3241,49 @@ fn insert_view_lists_a_configured_studios_inputs_above_its_parts(cx: &mut TestAp
     assert!(cx.update(|cx| editor.read(cx).insert.chooser.is_none()), "a part picked closes the chooser");
 }
 
+/// Live hm1227-drw-replace-cfg, hm1228-drw-replace-cfg3: Replace… takes its studio as set in the chooser's own rows,
+/// which start at the default whatever the replaced views show.
+#[gpui::test]
+fn replace_takes_the_configuration_set_in_the_chooser(cx: &mut TestAppContext) {
+    use noshape_model::drawing::ViewKind;
+    SETUP.set(Some(|ctx, _| {
+        call(ctx, "config_add_input", json!({ "tab": "Part Studio 1", "kind": "list", "name": "Size" }));
+        call(ctx, "config_add_option", json!({ "tab": "Part Studio 1", "input": "Size", "name": "Large" }));
+    }));
+    SUGGESTED.set(true);
+    let (window, editor) = drawing(cx, "replace-config");
+    real_sheet(cx, window, &editor);
+    let shown = |cx: &mut TestAppContext| cx.update(|cx| editor.read(cx).drawing_sheet().views.iter().find_map(|v| match &v.kind {
+        ViewKind::Base { source, part, config, .. } => Some((*source, part.clone(), config.clone())),
+        _ => None,
+    }))
+    .expect("a base view");
+    let (studio, part, _) = shown(cx);
+    let input = cx.update(|cx| match &editor.read(cx).doc.read(cx).session.doc.tab(studio).unwrap().content {
+        noshape_model::TabContent::PartStudio(ps) => ps.configuration.inputs[0].id.clone(),
+        _ => unreachable!(),
+    });
+    let replace = |cx: &mut TestAppContext, size: Option<&str>| {
+        cx.update(|cx| editor.update(cx, |e, cx| e.open_replace_chooser(studio, Some(part.clone()), false, cx)));
+        draw(cx, window);
+        if !cx.update(|cx| editor.read(cx).chooser.open.contains(&studio)) {
+            press(cx, window, &format!("dr-ch-ps-{studio}"));
+            draw(cx, window);
+        }
+        if let Some(size) = size {
+            pick(cx, window, &format!("dr-ch-cfg-{studio}-{input}"), size);
+        }
+        press(cx, window, &format!("dr-ch-c-{studio}-0"));
+        cx.run_until_parked();
+        assert!(cx.update(|cx| editor.read(cx).insert.chooser.is_none()), "the pick replaces at once");
+        shown(cx).2
+    };
+    let large = replace(cx, Some("Large"));
+    assert!(large.0.contains_key(&input), "Large as set in the row: {large:?}");
+    let untouched = replace(cx, None);
+    assert!(untouched.0.is_empty(), "the default, not the old views' Large: {untouched:?}");
+}
+
 /// Live drw-datum-target-hide-dim s4–s5: a placed target's Origin field is active; picking a point keeps it active
 /// (another point replaces it), and a click in space then starts the next target.
 #[gpui::test]
