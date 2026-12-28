@@ -4,6 +4,14 @@ T2 failures and QA findings, by area and priority (docs/PRIORITIES.md). The area
 fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now deterministic and fast
 (docs/TESTS.md).
 
+## psui 12-28: a quick click on a round face takes its middle
+
+- [ ] P1 **MC-FIRST-MOVE-COUNTED-LATE (psui)** (qa 12-28, asm-revolute-limits-values-ok, now and then z -5 for live's 5; in v0.4.119 and later) the first
+  move onto a round face gives its axis's middle, the next one the nearest of its middle and ends; ours counted the first move only when the hover's answer
+  came back, so with an answer after the last move (a busy machine, a quick click) that one counted as the first and the connector sat on the middle. Mates
+  and mate connectors, in assemblies and Part Studios. Nothing in a saved document moves. Measure and the other picks have no first-move rule. Coded on
+  psui-entry: moves count when they are made.
+
 ## lead 12-27: bugs from the user's agent modelling goggles in FeatureScript (0.4.113; next cut, none new in v0.4.118)
 
 Repro files: vibe2 `~/lead-private/goggles-1227` and local `/root/keep/lead/goggles-1227` (private: these two machines only, work on a

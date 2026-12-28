@@ -55,7 +55,8 @@ impl PartStudioView {
                 };
                 let had = before.as_ref().is_some_and(|i| i.marks.is_some());
                 let glyph = noshape_model::assembly::inference::vertex_glyph(&on, before.as_ref().map(|i| (&i.on, i.glyph)));
-                let entry = self.vp().read(cx).pointer_entry();
+                let vp = self.vp().read(cx);
+                let entry = vp.pointer_entry(vp.pointer_position());
                 let again = kept.is_some();
                 self.ui.inference = Some(match kept {
                     Some(i) => InferenceHover { context: ctx.clone(), locked: false, ..i },
