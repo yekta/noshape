@@ -3,6 +3,7 @@
 #include "internal.hpp"
 #include <map>
 #include <array>
+#include <cstring>
 #include <optional>
 #include <tuple>
 #include <gp_Cylinder.hxx>
@@ -10136,10 +10137,99 @@ static bool build_fillet_bounded(BRepFilletAPI_MakeFillet& mk)
   return !work.w.hit && mk.IsDone();
 }
 
+// The loosest edge or vertex `r` has that `input` hasn't.
+static double new_tolerance(const TopoDS_Shape& input, const TopoDS_Shape& r)
+{
+  ShapeIMap old, all;
+  TopExp::MapShapes(input, TopAbs_EDGE, old);
+  TopExp::MapShapes(r, TopAbs_EDGE, all);
+  double worst = new_vertex_tolerance(input, r);
+  for (int i = 1; i <= all.Extent(); ++i)
+    if (!old.Contains(all(i)))
+      worst = std::max(worst, BRep_Tool::Tolerance(TopoDS::Edge(all(i))));
+  return worst;
+}
+
+// Whether a round of this size with new edges and corners this loose may have slits between its faces, which BRepCheck
+// takes as closed (an Infento pedal's R 1.5 mm built in metres: corners 0.6 mm apart, 5.1 mm³ off).
+static bool too_loose(double tolerance, double size)
+{
+  return tolerance > std::max(1e-2 * size, 10 * Precision::Confusion());
+}
+
+// Its faces, and how many of them are exact (planes, cylinders, cones, spheres, tori).
+static std::pair<int, int> face_kinds(const TopoDS_Shape& s)
+{
+  std::pair<int, int> n{0, 0};
+  for (TopExp_Explorer x(s, TopAbs_FACE); x.More(); x.Next())
+  {
+    ++n.first;
+    n.second += BRepAdaptor_Surface(TopoDS::Face(x.Current()), false).GetType() < GeomAbs_BezierSurface ? 1 : 0;
+  }
+  return n;
+}
+
+// Whether the round `b` may replace the loose `a`: a mitre walked anew can leave a sliver beside a seam, or a patch
+// where `a` has the ball's sphere.
+static bool as_clean(const TopoDS_Shape& a, const TopoDS_Shape& b)
+{
+  const auto [faces, exact] = face_kinds(a);
+  const auto [others, others_exact] = face_kinds(b);
+  return others <= faces && others_exact >= exact;
+}
+
+static double precise_volume(const TopoDS_Shape& s)
+{
+  GProp_GProps g;
+  BRepGProp::VolumeProperties(s, g, 1e-9);
+  return g.Mass();
+}
+
+// The blend built on `input` scaled by `factor`, back at the input's scale.
+static std::pair<TopoDS_Shape, HHist> blend_at(double factor, const TopoDS_Shape& input, bool checked, double size, const char* what,
+                                               const MakeBuild& make, bool failed_already, const std::function<bool(bool)>& hopeless)
+{
+  const KernelTimer timer("blend.scaled");
+  const Scaled sc(input, factor);
+  auto [r, h] = checked_blend(sc.shape, make(sc), checked, size * sc.factor, what, failed_already && sc.factor == 1.0, hopeless);
+  if (checked)
+  {
+    const KernelTimer timer("blend.scaled.finish");
+    finish_blend_faces(sc.shape, r, h);
+    join_split_lines(sc.shape, r, h);
+  }
+  return sc.unscaled(r, h);
+}
+
+// The same where it comes out valid and tight.
+static std::optional<std::pair<TopoDS_Shape, HHist>> tight_blend_at(double factor, const TopoDS_Shape& input, double size, const char* what,
+                                                                    const MakeBuild& make, const std::function<bool(bool)>& hopeless)
+{
+  try
+  {
+    auto b = blend_at(factor, input, true, size, what, make, false, hopeless);
+    if (!too_loose(new_tolerance(input, b.first), size) && valid_shape(b.first))
+      return b;
+  }
+  catch (const std::exception& x)
+  {
+    if (std::strstr(x.what(), "cancelled") != nullptr)
+      throw;
+  }
+  return std::nullopt;
+}
+
+// OCCT's walk along a mitre can fail at one scale only: the scale tried where the working one doesn't do.
+static double other_scale()
+{
+  return working_scale() / 10;
+}
+
 OpOut scaled_blend(const TopoDS_Shape& input, bool checked, double size, const char* what,
                    const MakeBuild& make, bool step_beside = false, const std::function<bool(bool)>& hopeless = {})
 {
   bool as_is_failed = false;
+  std::optional<std::pair<TopoDS_Shape, HHist>> loose;
   // (Where the as-is round wouldn't be kept, its build is skipped: the working scale's is the result either way.)
   const bool scale_first = step_beside && working_scale() != 1.0;
   if (checked && !scale_first)
@@ -10192,19 +10282,28 @@ OpOut scaled_blend(const TopoDS_Shape& input, bool checked, double size, const c
       // 0.8 mm: corners 0.4 mm off the floor they end on, 1.14 mm tolerance, which every later Boolean of ours declines).
       if ((std::isfinite(tighten_new_tolerances(input, r, accurate(input))) || !loose_vertices_overlap(input, r)) &&
           new_vertex_tolerance(input, r) <= size)
-        return as_is.finish(r, h);
+      {
+        if (working_scale() == 1.0 || !too_loose(new_tolerance(input, r), size))
+          return as_is.finish(r, h);
+        loose = {r, h};
+      }
     }
   }
-  const KernelTimer timer("blend.scaled");
-  const Scaled sc(input, checked ? working_scale() : 1.0);
-  auto [r, h] = checked_blend(sc.shape, make(sc), checked, size * sc.factor, what, checked && sc.factor == 1.0 && as_is_failed, hopeless);
-  if (checked)
-  {
-    const KernelTimer timer("blend.scaled.finish");
-    finish_blend_faces(sc.shape, r, h);
-    join_split_lines(sc.shape, r, h);
-  }
-  return sc.finish(r, h);
+  const auto result = [&](const std::pair<TopoDS_Shape, HHist>& b) { return make_result({input}, b.first, b.second.get()); };
+  if (!loose)
+    return result(blend_at(checked ? working_scale() : 1.0, input, checked, size, what, make, checked && as_is_failed, hopeless));
+  auto b = tight_blend_at(working_scale(), input, size, what, make, hopeless);
+  if (!b || !as_clean(loose->first, b->first))
+    b = tight_blend_at(other_scale(), input, size, what, make, hopeless);
+  if (b && !as_clean(loose->first, b->first))
+    b.reset();
+  if (!b && std::getenv("NOSHAPE_BLEND_DEBUG"))
+    std::fprintf(stderr, "loose %s kept: %.3g mm for a size of %.3g mm\n", what, new_tolerance(input, loose->first) * 1e3, size * 1e3);
+  // (The same volume: the loose one stays, a document's references hold.)
+  const double kept = precise_volume(loose->first);
+  if (b && std::abs(precise_volume(b->first) - kept) > 1e-4 * std::abs(precise_volume(input) - kept))
+    return result(*b);
+  return result(*loose);
 }
 
 // Images of `x` through `h` (null: unchanged), or nothing when removed.
@@ -12954,9 +13053,10 @@ static OpOut op_fillet_unbudgeted(const OcShape& s, const OcShapeList& edges, ru
     }
     return exact.has_value();
   };
+  const MakeBuild make = [&](const Scaled& sc) { return fillet_build(sc, es, rs); };
   try
   {
-    OpOut out = scaled_blend(in, checked, rmax, "fillet", [&](const Scaled& sc) { return fillet_build(sc, es, rs); }, checked && short_step_beside(in, es, rmax), retries_hopeless);
+    OpOut out = scaled_blend(in, checked, rmax, "fillet", make, checked && short_step_beside(in, es, rmax), retries_hopeless);
     if (as_tools && blend_slivers(in, out.shape->shape, rmax))
     {
       const KernelTimer timer("blend.slivers.by_tools");
@@ -12977,6 +13077,7 @@ static OpOut op_fillet_unbudgeted(const OcShape& s, const OcShapeList& edges, ru
       tighten_new_tolerances(in, exact->first, accurate(in));
       return make_result({in}, exact->first, exact->second.get());
     }
+    const bool spent = t_fillet_spent;
     // Blends overflowing an unfilleted edge: no fallback ever made such a fillet (none of 43 across the corpus; the
     // impeller's flange spent 1.6 s in them), so it fails at once.
     const bool overflows = overflows_once();
@@ -13015,6 +13116,10 @@ static OpOut op_fillet_unbudgeted(const OcShape& s, const OcShapeList& edges, ru
       t_overflow_pending = overflows;
     else if (!past && overflows)
       fail_op("fillet failed: unfilleted edge overlapped by fillet");
+    // (Last: what a fallback builds stays as it is.)
+    if (!past && !overflows && !spent && working_scale() != 1.0)
+      if (const auto b = tight_blend_at(other_scale(), in, rmax, "fillet", make, retries_hopeless))
+        return make_result({in}, b->first, b->second.get());
     if (!past)
       throw;
     // A fallback's blends finish as the others do: approximated faces made analytic, then a full round's two faces
