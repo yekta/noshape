@@ -1726,6 +1726,57 @@ fn esc_in_the_note_editor_ends_the_note_tool(cx: &mut TestAppContext) {
     });
 }
 
+/// Live hm1228-drw-notecustom: a note's Custom colors are the Appearance dialog's, one list of the user's; "+" adds to
+/// it and leaves the drawing as it is, and a drawing that kept colours itself still shows them.
+#[gpui::test]
+fn a_notes_custom_colours_are_the_users(cx: &mut TestAppContext) {
+    use noshape_scene::drawing_tools::Tool;
+    if !noshape_ui_test_support::run_alone(module_path!(), "a_notes_custom_colours_are_the_users", None) {
+        return;
+    }
+    let (green, red, blue) = ([0x3a, 0x7b, 0x11], [0xcc, 0x10, 0x20], [0x10, 0x20, 0xcc]);
+    let (window, editor) = drawing(cx, "note-custom-colours");
+    crate::custom_colors::add(green);
+    cx.update(|cx| {
+        editor.update(cx, |e, cx| {
+            e.drawing.props.custom_colors = vec![green, blue];
+            e.set_tool(Tool::Note, cx);
+        })
+    });
+    draw(cx, window);
+    cx.update_window(window, |_, w, cx| {
+        editor.update(cx, |e, cx| {
+            e.cursor = [60.0, 40.0];
+            e.tool_click(w, cx);
+            e.open_note_color(w, cx);
+        })
+    })
+    .unwrap();
+    draw(cx, window);
+    let press = |cx: &mut TestAppContext, name: &'static str, button: gpui_kit::MouseButton| {
+        let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+        let at = vcx.debug_bounds(name).unwrap_or_else(|| panic!("no {name}")).center();
+        vcx.simulate_mouse_move(at, None, Modifiers::default());
+        vcx.simulate_mouse_down(at, button, Modifiers::default());
+        vcx.simulate_mouse_up(at, button, Modifiers::default());
+        draw(cx, window);
+    };
+    let colour = |cx: &mut TestAppContext| cx.update(|cx| editor.read(cx).note_color.as_ref().map(|d| d.color));
+    press(cx, "nc-custom-0", gpui_kit::MouseButton::Left);
+    assert_eq!(colour(cx), Some(green), "the user's colour is there, once");
+    press(cx, "nc-custom-1", gpui_kit::MouseButton::Left);
+    assert_eq!(colour(cx), Some(blue), "then the drawing's own");
+    cx.update_window(window, |_, w, cx| editor.update(cx, |e, cx| e.pick_note_color(red, w, cx))).unwrap();
+    draw(cx, window);
+    press(cx, "nc-add", gpui_kit::MouseButton::Left);
+    assert_eq!(crate::custom_colors::current(), vec![green, red]);
+    assert_eq!(cx.update(|cx| editor.read(cx).drawing.props.custom_colors.clone()), vec![green, blue], "the drawing isn't edited");
+    press(cx, "nc-custom-0", gpui_kit::MouseButton::Right);
+    press(cx, "menu:Delete", gpui_kit::MouseButton::Left);
+    assert_eq!(crate::custom_colors::current(), vec![red], "Delete takes the swatch away");
+    assert_eq!(colour(cx), Some(red), "the colour box stays open");
+}
+
 /// Live drw-note-format-lists s14: the Note editor's colour swatch opens the colour panel with its hex field holding the
 /// keyboard, "000000" selected, read as a field.
 #[gpui::test]
