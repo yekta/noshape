@@ -1676,7 +1676,10 @@ impl AssemblyView {
         m.push(item("Move to new subassembly", move |t, w, cx| t.move_to_new_subassembly(tg.clone(), w, cx)));
         if is_asm {
             let tg: Vec<InstanceId> = targets.iter().copied().filter(|id| asm.instance(*id).is_some_and(|i| matches!(i.source, InstanceSource::Assembly { .. }))).collect();
-            m.push(item("Dissolve subassembly", move |t, _, cx| t.dissolve_subassemblies(tg.clone(), cx)));
+            // Not another document's assembly (live hm1227-asm-updnest2).
+            if !tg.is_empty() {
+                m.push(item("Dissolve subassembly", move |t, _, cx| t.dissolve_subassemblies(tg.clone(), cx)));
+            }
         }
         // (A subassembly of this document too: live asm-menu-dissolve-subassembly.)
         if matches!(inst.source, InstanceSource::Part { .. } | InstanceSource::PartStudio { .. } | InstanceSource::Assembly { .. } | InstanceSource::External { .. }) {
@@ -1780,11 +1783,12 @@ impl AssemblyView {
             InstanceSource::Part { studio, body, config } => (*studio, Some(body.clone()), config.clone()),
             InstanceSource::PartStudio { studio, config } => (*studio, None, config.clone()),
             InstanceSource::Assembly { assembly, .. } => (*assembly, None, ConfigValues::default()),
-            // Another document's part (live 2464): the drawing is made here, on that version.
+            // Another document's part or assembly (live 2464, hm1227-asm-updnest2): the drawing is made here, on that
+            // version.
             InstanceSource::External { key, body, .. } => {
                 let r = crate::derived::ExternalRef::parse(key)?;
                 let tab = crate::derived::external_tab(key)?;
-                if !matches!(tab.content, TabContent::PartStudio(_)) {
+                if !matches!(tab.content, TabContent::PartStudio(_) | TabContent::Assembly(_)) {
                     return None;
                 }
                 let (key, part, tab) = (key.clone(), body.clone(), tab.id);
@@ -1840,9 +1844,7 @@ impl AssemblyView {
         let sub_positions = self.lock_positions(inst, cx);
         if let (false, Some(names)) = (multi, sub_positions) {
             // Live 2027: Add to named positions… (no dialog: a column of the Named positions table).
-            if matches!(inst.source, InstanceSource::Assembly { .. }) {
-                m.push(item("Add to named positions…", move |t, _, cx| t.add_to_named_positions(top, cx)));
-            }
+            m.push(item("Add to named positions…", move |t, _, cx| t.add_to_named_positions(top, cx)));
             // Live 2027: [Unlock, when locked] · Lock/follow position to… ▸ Lock current position | ─ | "<sub>
             // <named position>" each, the one it follows ticked.
             let cur = inst.lock.clone();

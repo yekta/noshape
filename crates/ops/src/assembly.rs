@@ -720,7 +720,8 @@ pub fn named_position_warning(a: &Assembly, result: &AssemblyResult, np: &NamedP
 /// position's row, if one was made.
 pub fn add_to_named_positions(a: &mut Assembly, id: InstanceId, result: &AssemblyResult) -> Result<(String, Option<usize>), String> {
     let inst = a.instance(id).ok_or("no such instance")?;
-    if !matches!(inst.source, noshape_model::assembly::InstanceSource::Assembly { .. }) {
+    let linked = || result.node(&[id]).is_some_and(|n| n.linked.is_some());
+    if !matches!(inst.source, noshape_model::assembly::InstanceSource::Assembly { .. }) && !linked() {
         return Err("Only subassemblies can be added to named positions".into());
     }
     let toast = format!("{} added to named positions", inst.name);
