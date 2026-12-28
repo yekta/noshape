@@ -10262,14 +10262,6 @@ impl SketchEditor {
             self.toast = Some(DIMENSION_FAILED.into());
             return EditOutcome::redraw();
         };
-        // Live dd458-redundant-dup: a second length dimension on a line whose length was placed and left without a value
-        // (Escape on its box) isn't made (no value box, no message); after a value was entered it is, driven (live
-        // skdim18-timings: its box opens with "30 mm").
-        if let ConstraintKind::Length { curve, .. } = kind
-            && data.sketch.constraints().any(|c| matches!(c.kind, ConstraintKind::Length { curve: x, .. } if x == curve) && !data.dimension_exprs.contains_key(&c.id.0))
-        {
-            return EditOutcome::redraw();
-        }
         if second_size(&data.sketch, &kind).is_some() {
             self.toast = Some(DIMENSION_FAILED.into());
             return EditOutcome::redraw();
@@ -30679,26 +30671,27 @@ mod tests {
         }
     }
 
-    /// Live dd458-redundant-dup: a line with a length dimension, dimensioned again: no second one, no value box.
+    /// Live2 hm1227-dim-twice-enter, -escape and -typed: a line with a length dimension, dimensioned again: a second length,
+    /// driven, its box open, no message, whether the first one's box was closed with Escape, with Enter or with a value.
     #[test]
-    fn a_second_length_dimension_on_a_line_is_not_made() {
-        let (mut ed, mut d) = editor(Tool::Dimension);
-        d.sketch.add_line(v(0.0, 0.0), v(0.03, 0.0));
-        click(&mut ed, &mut d, v(0.015, 0.0));
-        click(&mut ed, &mut d, v(0.015, 0.008));
-        ed.dim_edit = None;
-        click(&mut ed, &mut d, v(0.015, 0.0));
-        click(&mut ed, &mut d, v(0.015, -0.008));
-        assert_eq!(d.sketch.constraints().filter(|c| matches!(c.kind, ConstraintKind::Length { .. })).count(), 1);
-        assert!(ed.dim_edit.is_none() && ed.picks.is_empty() && ed.toast.is_none());
-        assert_eq!(ed.tool, Tool::Dimension);
-        // Live skdim18-timings: once its value was entered, a second one is made, driven, its box open.
-        let first = d.sketch.constraints().find(|c| matches!(c.kind, ConstraintKind::Length { .. })).unwrap().id;
-        d.dimension_exprs.insert(first.0, ExprValue::new("30 mm"));
-        click(&mut ed, &mut d, v(0.015, 0.0));
-        click(&mut ed, &mut d, v(0.015, -0.012));
-        let lengths: Vec<bool> = d.sketch.constraints().filter(|c| matches!(c.kind, ConstraintKind::Length { .. })).map(|c| c.driving).collect();
-        assert_eq!((lengths, ed.dim_edit.is_some()), (vec![true, false], true), "a second, driven, its box open");
+    fn a_second_length_dimension_on_a_line_is_made_driven() {
+        for typed in [false, true] {
+            let (mut ed, mut d) = editor(Tool::Dimension);
+            d.sketch.add_line(v(0.0, 0.0), v(0.03, 0.0));
+            click(&mut ed, &mut d, v(0.015, 0.0));
+            click(&mut ed, &mut d, v(0.015, 0.008));
+            ed.dim_edit = None;
+            if typed {
+                let first = d.sketch.constraints().find(|c| matches!(c.kind, ConstraintKind::Length { .. })).unwrap().id;
+                d.dimension_exprs.insert(first.0, ExprValue::new("30 mm"));
+            }
+            click(&mut ed, &mut d, v(0.015, 0.0));
+            click(&mut ed, &mut d, v(0.015, -0.008));
+            let lengths: Vec<bool> = d.sketch.constraints().filter(|c| matches!(c.kind, ConstraintKind::Length { .. })).map(|c| c.driving).collect();
+            assert_eq!((lengths, ed.dim_edit.is_some()), (vec![true, false], true), "typed {typed}: a second, driven, its box open");
+            assert!(ed.toast.is_none());
+            assert_eq!(ed.tool, Tool::Dimension);
+        }
     }
 
     /// Live sf468-second-radius-3: a second radius on an arc is refused; sk38-slot-line-then-width-dim s47: a radius on a
