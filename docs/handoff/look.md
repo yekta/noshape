@@ -1,4 +1,23 @@
-# look: handoff (2026-12-28, 04:32 UTC)
+# look: handoff (2026-12-28, 05:46 UTC)
+## 0000000. 28 Dec 05:46 UTC (wins over everything below where they differ)
+- **The commit to build is `df4a1d4e82`** (agent/look-onto = agent/look-strengths; look-sketch detached there): the 38 commits rebased unchanged on
+  design's `5ce2722bd7` (the old base `60faf405b1` missed an import in crates/ui). The app builds on spark (05:35). Next rebase:
+  `git rebase --onto <design tip or main> 5ce2722bd7 look-onto`.
+- **look-coarse is queued as `8f2726d6`** (05:43; was 3c7a8d80, withdrawn by the lead until the corpus was timed). Mesh time old against new in turns on
+  ymini2, 143 public documents, 651 bodies, 3 rounds: 0 documents over 20 % and 0.1 s; display 6 0.68 -> 0.70 s, display 3 0.88 -> 0.86, display 1
+  1.65 -> 1.65, export 6 1.83 -> 1.89, export 3 1.89 -> 1.90; faces left out 14 / 2 / 0 / 10 / 2 -> 0 everywhere. Largest: c2-gamma-imported export 6
+  41 -> 78 ms, c2-parting-line-draft export 3 16 -> 51 ms (faces that were missing are meshed now). The first run (05:21) had opened 17 documents only
+  (qa's originals are read-only, so were the copies): don't use it.
+- Scripts kept for the mesh stack: `/root/look-scratch/meshtime/` (corp.sh builds, corp2.sh bodies and times, mt.py, zz_meshtime.rs); bodies on ymini2
+  `~/noshape-host/look-corpus/brep`.
+- Running, one ticket at a time per host: ymini2 look-bandtime3 (the outline -> `bandtime.finished`), then look-cuttime (the cut's outline and ink
+  marks, limit 1 ms -> `cuttime.finished`); spark look-sp6 (tests and clippy -> `sp6.finished`, runs with each fix taken out -> `sp6-cr.finished`),
+  look-sp6pics, look-sp6b, look-sp7 (one: six must fail, two: one, three: two), look-sp7pics.
+- Look at every picture at 200 % in light and dark before the lead gets any; tell design when dark is good.
+- Only seen in pictures, no test: the width of a dialog's previewed edges (behaviors.rs).
+- Left typed in on purpose: analysis scales, appearance palettes, environment maps, the drawing's paper, ink and white gaps, guide lines at rest,
+  `DIMS_SHOWN_AMBIENT`, a picked face's shading shares in shaders.wgsl, debug geometry, the picture's white ground.
+- Changed for every preview: it is lit like the part it becomes (docs/VIEW3D-LOOK.md); show one.
 ## 00000. 28 Dec 04:32 UTC (wins over everything below; mk6, mk7 and mk8 are gone, replaced by sp6 on spark)
 **Orders since 04:15 (lead):** spark is back since 04:03 (all old tickets dead). Tests of look-asm and look-onto run there
 (NOSHAPE_RB_HOST=spark NOSHAPE_RB_ONLY=1, goes of at most 20 minutes, behind design, core and bool). Coarse-mesh tests stay on ymini2; the
@@ -192,18 +211,6 @@ Deletes: full literal paths only (NO-APPROVAL-PROMPTS). 40 lines at 160 characte
 - One box test fails in design's own screens (circularPattern, hole, sheetMetalStart: fields 2 to 3 px under their names); design fixes it and sends me its final sha. Don't rebase before that; land after design's branch.
 - unit look-lastpics: after inkdrag.finished it builds the app on spark -> `lastpics.finished`, `win/last1` (light and dark; arrows against /root/design-scratch/s10l and s10d; Section view's plane button level with its field).
 - Looked at for design: the new MBD status icon is right.
-
-## agent/look-coarse (off main, worktree look-mesh-gate), one commit `8d19c5d8b2`
-- 242a83fe's cause: 7 offset faces aren't ours, so 131 of 185 faces go to BRepMesh; at coarse the outline of flat face 97 cuts through holes 0.25 mm from it and BRepMesh leaves
-  the whole face out. Fix in crates/kernel/cpp/mesh.cpp: all BRepMesh's faces again at half, then a quarter of the steps. No crates/brep, so no bool gate.
-- Measured on vibe2: open sides at coarse 147 -> 5, with our mesher and with main's. Round plates with a hole beside the rim: no face left out at q 6 and 3 (2 before).
-- At fine the retry made 9 open sides of 6 (one 0.2 mm sliver for another): since then only at steps above 10 degrees (`prm.Angle > 0.18`). The numbers above are from before that limit, which changes nothing at q 6 and 3.
-- unit look-coarset (ymini2, compiling since 18:15) -> `coarse-test.finished`. It still has to show: `cargo test -p noshape-kernel --test all mesh` green (last lines `kernel exit 0`), with the new test
-  `planar_mesh::a_hole_beside_a_coarse_rim_keeps_its_faces` (q 9, 6, 3). It runs the commit without the limit; run it once more with it.
-- unit look-cof (vibe2, waiting for the slot) -> `cof.finished`, `ordloc/lf-{new,main}-{with,without}.out`, 873 bodies, `LO <file> | left ms` for display 6, 3, 1 and export 6, 3, before each its `faces out` lines.
-  It still has to show: nobody 20 % and 0.1 s slower at q 6 and 3; whether the second try ever helps where the first didn't (if not, drop it); then the private files' check of `hair` (below).
-- Known limit: when only some faces are new (after an edit) and get finer steps, their edges can stand a little off their cached neighbours at coarse. Look at how often in the lf counts before deciding.
-- Then clippy, land.
 
 ## The three mesher rules
 - `noswap` and `bent` have a test now: `a_thin_round_between_splines_keeps_its_area_with_few_triangles` (tests.rs, uncommitted in look-mesh); passes, and fails with either rule off (1316 triangles; -19.7 %).
