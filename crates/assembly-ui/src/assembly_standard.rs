@@ -495,7 +495,7 @@ impl AssemblyView {
         // Live: a 26 px borderless icon button 9 px right of the select.
         let auto = div()
             .id("std-auto-size-btn")
-            .size(noshape_ui::item_height(26.))
+            .size(noshape_ui::md(26.))
             .ml(noshape_ui::spaced(9.))
             .rounded(noshape_ui::corner(5.25))
             .map(|d| noshape_ui::icon_tool(d, true, self.ui.std.auto_size, [noshape_ui::role::assembly_auto_size(), noshape_ui::role::surface_well()]))
