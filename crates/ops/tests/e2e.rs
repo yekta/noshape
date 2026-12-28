@@ -5974,21 +5974,21 @@ fn a_drawing_of_a_configuration_shows_its_geometry() {
     call(&mut ctx, "config_configure", json!({ "feature": "Extrude 1", "param": "depth", "input": "Size" }));
     call(&mut ctx, "config_set_value", json!({ "feature": "Extrude 1", "param": "depth", "configuration": "Large", "value": "40 mm" }));
     call(&mut ctx, "config_add_input", json!({ "kind": "checkbox", "name": "Boss" }));
-    // The base (Front) view: its height over its width (the 20 or 40 mm depth over the 80 mm block), its centre and
-    // configuration.
+    // The base (Front) view: its height over its width (the 20 or 40 mm depth over the 80 mm block), its lower left
+    // corner and configuration.
     let base = |ctx: &mut Ctx, drawing: &Value| {
         let g = call(ctx, "drawing_get", json!({ "drawing": drawing, "edges": false }));
         let v = g["views"].as_array().unwrap().iter().find(|v| v["kind"] == "base").unwrap().clone();
         let (lo, hi) = (&v["bounds"]["min"], &v["bounds"]["max"]);
         let aspect = (num(&hi[1]) - num(&lo[1])) / (num(&hi[0]) - num(&lo[0]));
-        (aspect, [(num(&lo[0]) + num(&hi[0])) / 2.0, (num(&lo[1]) + num(&hi[1])) / 2.0], v["id"].clone(), v["configuration"].clone())
+        (aspect, [num(&lo[0]), num(&lo[1])], v["id"].clone(), v["configuration"].clone())
     };
     let create = |ctx: &mut Ctx, config: Value| call(ctx, "drawing_create", json!({ "source": "Part Studio 1", "template": "ISO A3", "suggested_views": true, "configuration": config }))["drawing"].clone();
     let (first, second) = (create(&mut ctx, json!({})), create(&mut ctx, json!({ "Size": "Large" })));
     let ((default, at, view, _), (large, ..)) = (base(&mut ctx, &first), base(&mut ctx, &second));
     assert!((default - 0.25).abs() < 0.03 && (large - 0.5).abs() < 0.03, "default {default}, Large {large}");
     // Sheets panel › reference › Change configuration... (live dm batch 2): the views change in place, each storing
-    // every input of the reference.
+    // every input of the reference; the model stays where it was on the sheet (live2 hm1228-drw-varviews).
     call(&mut ctx, "drawing_change_configuration", json!({ "drawing": first, "view": view, "configuration": { "Size": "Large" } }));
     let (changed, at2, _, config) = base(&mut ctx, &first);
     assert!((changed - 0.5).abs() < 0.03, "Large: {changed}");
@@ -6083,9 +6083,9 @@ fn change_configuration_takes_an_assembly_and_another_documents_part() {
     change(&mut ctx, &whole, json!({ "Variant": "Default" })).unwrap();
     assert_eq!(size(&mut ctx, &whole)[0], 280.0, "both instances again");
     assert_eq!(places(&mut ctx), (start, left), "and the views back at their first places");
-    for (view, config) in [(&whole, json!({ "Variant": "Huge" })), (&part, json!({ "Size": "Huge" }))] {
+    for (view, config, param) in [(&whole, json!({ "Variant": "Huge" }), "configuration"), (&part, json!({ "Size": "Huge" }), "configuration.Size")] {
         let e = change(&mut ctx, view, config).unwrap_err();
-        assert_eq!(e.param.as_deref(), Some("configuration"), "{e:?}");
+        assert_eq!(e.param.as_deref(), Some(param), "{e:?}");
     }
 }
 
