@@ -378,6 +378,7 @@ impl PartStudioView {
         match &target {
             // A feature among them selects its row (live ap467-feature-edit s23: Face appearance 1 of Extrude 2).
             EditTarget::Faces(faces, _) => {
+                self.ui.feature_pick_at = faces.iter().position(|r| matches!(r, Reference::Feature(_))).unwrap_or(0);
                 let (features, faces): (Vec<_>, Vec<_>) = faces.iter().cloned().partition(|r| matches!(r, Reference::Feature(_)));
                 self.selection = faces;
                 self.selected_features = features.into_iter().filter_map(|r| if let Reference::Feature(f) = r { Some(f) } else { None }).collect();
