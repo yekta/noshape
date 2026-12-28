@@ -1140,6 +1140,15 @@ fn a_shell_from_its_faces_sheets_has_no_edge_inside_a_face() {
     assert!(r.is_valid() && (vol(&r) * 1e9 - 10391.57).abs() < 0.05, "{:.4} mm3", vol(&r) * 1e9);
 }
 
+/// The box with a cone on its side, opened there, 2 mm outward: OCCT's cut drops the wall, and the first turned frame's
+/// cut has it all but isn't a valid body. (The volume is made_up_shells_keep_their_hollows'.)
+#[test]
+fn a_turned_cut_of_an_outward_wall_is_a_valid_body() {
+    let part = read_brep(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/shell/hollows/cone-side-p.brep")).unwrap();
+    let r = shell_solid(&part, &part.faces()[6..=6], 2e-3, ShellSide::Outside, ShellMethod::Auto).unwrap().shape;
+    assert!(r.is_valid() && (vol(&r) * 1e9 - 8783.85).abs() < 0.05, "{:.4} mm3", vol(&r) * 1e9);
+}
+
 /// Made-up bodies (blocks joined by necks and webs, with voids, a rounded hole, cones on and in a plate, thin bodies whose walls touch; tests/data/shell/hollows), each opened
 /// at each of its faces, 1 and 2 mm in and out: every Shell's volume and shells as in expected.tsv, so that none leaves
 /// a hollow solid unseen. Run by tools/bool/gate-host.py. A line is changed there only once its new body is known right;
