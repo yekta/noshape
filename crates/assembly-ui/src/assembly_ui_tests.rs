@@ -2454,6 +2454,34 @@ fn two_selected_instances_have_lives_list_menu(cx: &mut TestAppContext) {
     .unwrap();
 }
 
+/// Live asm-triad-rotate-90, -rotate-180 s2: the menu of a triad's ring off every face has View normal to (the selected
+/// face's) and Find in instance list; an axis's has the first only (live asm-face-menu-clear-selection).
+#[gpui::test]
+fn a_triad_rings_menu_has_view_normal_to_the_selected_face(cx: &mut TestAppContext) {
+    let (window, view) = pattern_assembly(cx, "ring-menu");
+    cx.update_window(window, |_, _, cx| {
+        view.update(cx, |v, cx| {
+            let p1 = instance(v, "Part 1 <1>", cx);
+            let o = v.result.occurrences.iter().find(|o| o.path[0] == p1).expect("Part 1 <1>");
+            let flat = o.face_refs.iter().find(|r| noshape_model::assembly::standard::planar_face(&o.context, Some(&o.body), r)).expect("a flat face").clone();
+            v.ui.entity_sel = vec![(o.path.clone(), flat)];
+            v.selected = vec![p1];
+            v.hover = None;
+            v.ui.menu_on_triad = true;
+            for ring in [true, false] {
+                v.ui.menu_on_ring = ring;
+                let got = labels(&v.instance_menu(p1, true, cx));
+                let has = |l: &str| got.iter().any(|g| g == l);
+                assert!(has("View normal to"), "ring {ring}: {got:?}");
+                assert_eq!(has("Find in instance list"), ring, "{got:?}");
+            }
+            v.ui.entity_sel.clear();
+            assert!(!labels(&v.instance_menu(p1, true, cx)).iter().any(|l| l == "View normal to"), "no face selected");
+        })
+    })
+    .unwrap();
+}
+
 /// Live asm/feel-1117 (reach-corner-strip), asm-feel3-1118 and mc-reach-1122 R1-R3: over a planar face the preview
 /// connector jumps to a dot within a 50 px square around the pointer (live's pick radius; a corner lit at 50 px, lost at
 /// 52 at every zoom), else it sits at the face's centroid; Shift locks the face and keeps the rule (mc-infer-1122).
