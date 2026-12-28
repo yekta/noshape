@@ -1,6 +1,13 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-**12-28 09:11, newest:** agent/skasm-cs is at 83e17b99fa: a pin already along the face (live2's -walls and -walls3 takes) slides straight
+**12-28 09:18, newest:** lead: Tangent and ASM-FASTENED-SPLINE-SIDE land first, on their own. Two branches on main, made with
+`/root/tmp/skasm/pickonto.sh BASE COMMIT...`: **agent/skasm-mates** (1836bc78bc, 782fe8cfca, 5ef98cd87d, 83e17b99fa; its files equal agent/skasm-cs's) and
+**agent/skasm-sk** (the other 15, without the spline handle's test). Together they equal agent/skasm-cs merged with main. Mates land when skasm-tan9b
+(assembly, ops mate tests, clippy) and spark's asm1 ticket (br2.txt: takes, assembly-ui tests) are green; skasm-sk after sk2.
+The lead puts tan9b next in vibe2's slot; on spark asm1 is third, sk2 fifth. Both spark trees checked: they hold 83e17b99fa and 1836bc78bc.
+asm1 also plays -walls, -walls3 and -tilted2 (t1). Clippy with tests is green on sketch and assembly; scene, ops and the UI crates: vibe2 skasm-next/CL2.log.
+
+**12-28 09:11:** agent/skasm-cs is at 83e17b99fa: a pin already along the face (live2's -walls and -walls3 takes) slides straight
 to it from the front; from behind it comes out in front, turned half about its own axis. Test `a_tangent_turns_an_upright_pin_that_changes_sides`;
 flipped, it's taken the same way (changing sides = half a turn), which no take shows. Not run yet: vibe2's skasm-tan9b (still waiting for the build
 slot) and spark's asm1 and sk2 tickets hold it. Half round pins: live2's take comes 12-29.
