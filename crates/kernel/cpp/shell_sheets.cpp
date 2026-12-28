@@ -6,6 +6,7 @@
 
 #include <chrono>
 #include <cmath>
+#include <cstring>
 #include <cstdio>
 #include <cstdlib>
 #include <functional>
@@ -4905,6 +4906,8 @@ struct Tried
   bool                     settled = false, waits = false;
   std::vector<TopoDS_Face> fault;
   std::vector<char>        dead;
+  bool                     large = false;                // (a large part: first without the sheets that bound no cavity)
+  bool                     costly = false;               // (a sheet of many spans: those that may bound the cavity, or none)
 };
 
 // A flat side of the cavity level with an outer face it meets is one face with it, as live has them (a cavity that opens
@@ -5531,6 +5534,14 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
   });
   if (folding && plain)
     return tried.settled = tried.waits = true, why = "no face's offset folds, none is a free-form tube", false;
+  // (All of a chain link's 82 sheets cut by one another took 70 s, the 10 that bound its cavity 2; a screw's thread by its
+  // other faces' 37 sheets three minutes.)
+  tried.costly = std::any_of(faces_kept.begin(), faces_kept.end(), [](const Kept& K) {
+    const auto b = occ::down_cast<Geom_BSplineSurface>(K.base);
+    return !b.IsNull() && std::max(b->NbUPoles(), b->NbVPoles()) > 100;
+  });
+  if (folding && !less && !tried.large && (tried.costly || faces_kept.size() >= 40))
+    return tried.large = true, false;
   for (Kept& K : faces_kept)
     if (!K.dead)
       end_at_corners(K, run, [&](const TopoDS_Edge& e) {
@@ -6796,6 +6807,9 @@ bool shell_by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>&
     }
     catch (const Standard_Failure& e)
     {
+      // (A kept face with a crease has no offset, and no other way builds its wall: a minute of slabs came to the same error.)
+      if (std::strstr(e.GetMessageString(), "no C1") != nullptr)
+        throw;
       why = std::string("threw ") + e.GetMessageString(), tried.settled = true;
       return false;
     }
@@ -6804,6 +6818,21 @@ bool shell_by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>&
   {
     if (by(false))
       return true;
+    if (tried.large)
+    {
+      if (by(true))
+        return true;
+      if (!tried.costly && std::none_of(tried.dead.begin(), tried.dead.end(), [](char d) { return d; }))
+      {
+        const bool ok = by(false);
+        left          = {false, false, {}};
+        return ok;
+      }
+      // (With all of them only after the other ways, and briefly: a valve's took 35 s to no body.)
+      left       = {!tried.costly, false, {}};
+      left.large = true;
+      return false;
+    }
     left = {tried.waits, tried.waits || !tried.settled, {}};
     if (tried.waits || tried.settled)
       return false;

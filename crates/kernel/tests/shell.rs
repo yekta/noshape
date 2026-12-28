@@ -3668,3 +3668,29 @@ fn a_ring_opened_at_its_bores_step_stays_open() {
         }
     }
 }
+
+/// SHELL-OFFSET-STOPPED (a sprocket's Shell was lost to a crash): OCCT's offset stopped at its work bound, wherever that
+/// falls, is a refusal the other ways come after, never a crash on an intersection left half done.
+#[test]
+fn an_offset_stopped_at_its_bound_only_refuses() {
+    set_working_scale(1000.0).unwrap();
+    let block = make_box_corners(DVec3::ZERO, DVec3::new(0.04, 0.03, 0.02)).unwrap();
+    let boss = make_cylinder(&Plane::new(DVec3::new(0.02, 0.015, 0.01), DVec3::Z, DVec3::X), 0.008, 0.025, std::f64::consts::TAU).unwrap();
+    let part = fuse(&block, &boss).unwrap().shape;
+    let bottom: Vec<Shape> = part.faces().into_iter().filter(|f| f.centroid().unwrap().z < 1e-6).collect();
+    let by_offset = |steps: u64| {
+        set_offset_work(steps);
+        let r = shell_solid(&part, &bottom, 2e-3, ShellSide::Inside, ShellMethod::Offset);
+        set_offset_work(0);
+        r.map(|r| r.shape)
+    };
+    let whole = by_offset(0).unwrap();
+    let mut stopped = 0;
+    for steps in (0..40).map(|n| (1.4f64.powi(n)) as u64) {
+        match by_offset(steps) {
+            Ok(r) => assert!(r.is_valid() && (vol(&r) - vol(&whole)).abs() < 1e-15, "{steps} steps: {} mm³", vol(&r) * 1e9),
+            Err(_) => stopped += 1,
+        }
+    }
+    assert!((10..40).contains(&stopped), "{stopped} of 40 stopped");
+}

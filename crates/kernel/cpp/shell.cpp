@@ -229,6 +229,9 @@ thread_local std::string t_shell_ways;
 rust::String             last_shell_ways() { return rust::String(t_shell_ways); }
 thread_local uint64_t    t_last_sheet_work = 0;
 uint64_t                 last_sheet_work() { return t_last_sheet_work; }
+// Another bound for this thread's OCCT offsets (0: the usual one), for a test.
+thread_local uint64_t    t_offset_work = 0;
+void                     set_offset_work(uint64_t steps) { t_offset_work = steps; }
 
 namespace quad {
 double distance_from_surface(const BRepAdaptor_Surface& s, const gp_XYZ& p);
@@ -668,8 +671,12 @@ bool by_offset(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remov
     mo.Initialize(solid, sign * t, 1e-6, BRepOffset_Skin, false, false, GeomAbs_Intersection);
     for (const TopoDS_Shape& f : removed)
       mo.SetOffsetOnFace(TopoDS::Face(f), 0.0);
+    if (t_work != nullptr)
+      t_work->between = true;
     mo.MakeOffsetShape(new_cancel_indicator()->Start());
-    if (!mo.IsDone())
+    if (t_work != nullptr)
+      t_work->between = false;
+    if (!mo.IsDone() || (t_work != nullptr && t_work->hit))
       return no("BRepOffset failed");
     offset = solids_of(mo.Shape(), 1e-2 * t * t * t);
     if (offset.IsNull())
@@ -1597,8 +1604,6 @@ bool walls_fill_part(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>&
   ShapeIMap rm;
   for (const TopoDS_Shape& f : removed)
     rm.Add(f);
-  if (const auto told = exact_walls_fill_part(solid, rm, t, std::min<size_t>(most_work, 1000000)))
-    return *told;
   Bnd_Box box;
   BRepBndLib::Add(solid, box);
   double x0, y0, z0, x1, y1, z1;
@@ -1606,17 +1611,17 @@ bool walls_fill_part(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>&
   const double side = std::max({x1 - x0, y1 - y0, z1 - z0});
   // (Points half a wall apart find a part's usual hollow in a few ms; nearer ones see the walls fill it.)
   size_t work = 0;
-  for (const auto& [step, most] : {std::pair{t / 2, (size_t)20000}, std::pair{t / 6, (size_t)100000}})
-  {
+  // Whether they do as far as points `step` apart tell; none where they don't.
+  const auto by_points = [&](double step, size_t most) -> std::optional<bool> {
     std::vector<NearestPoint::Sample> kept, gone;
     for (TopExp_Explorer x(solid, TopAbs_FACE); x.More(); x.Next())
     {
       std::vector<NearestPoint::Sample>& to = rm.Contains(x.Current()) ? gone : kept;
       if (!face_samples(TopoDS::Face(x.Current()), step, most - std::min(most, to.size()), to))
-        return false;
+        return {};
     }
     if ((work += 25 * (kept.size() + gone.size())) > most_work)
-      return false;
+      return {};
     const NearestPoint near_kept(std::move(kept)), near_gone(std::move(gone));
     struct Cube
     {
@@ -1679,10 +1684,15 @@ bool walls_fill_part(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>&
       }
       cubes.swap(next);
     }
-    if (told)
-      return true;
-  }
-  return false;
+    return told ? std::optional<bool>(true) : std::nullopt;
+  };
+  // (The faces' own surfaces decide; a second of them saved where a few points find a hollow at once.)
+  const auto coarse = by_points(t / 2, 20000);
+  if (coarse == false)
+    return false;
+  if (const auto told = exact_walls_fill_part(solid, rm, t, std::min<size_t>(most_work, 1000000)))
+    return *told;
+  return coarse == true || by_points(t / 6, 100000) == true;
 }
 
 // Whether the surface `t` along `s`'s normal still has an area at `q`: a cylinder's own axis, and a torus's circle, have none.
@@ -3499,6 +3509,8 @@ void say_work(const char* what, const ScopedWork& work)
 // The offset sheets' work bound (op_shell_solid_unbudgeted), over all threads: a hose cup's 2.5 mm, the most of those
 // that build, takes 2.3 M steps.
 constexpr uint64_t SHEET_WORK = 4000000;
+// All of a large part's at last, where the ones that may bound the cavity made no body.
+constexpr uint64_t LARGE_SHEET_WORK = 150000;
 // Theirs before the slabs, for an outward wall past its opening: those that build take up to 211,000 steps (a box with
 // filleted edges and holes); a sprocket's teeth, twice this and more, end in no body.
 constexpr uint64_t RIM_WORK = 450000;
@@ -18211,7 +18223,7 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
     std::string                                        why;
     // (Bounded by its steps, the same on any machine: a free-form tube's Shell takes 11 s on a Mac, over the budget's 30
     // on a slow one, main's CI on Windows; its time is its own, 300 s only a hang guard.)
-    const ScopedWork work(outward && method != 5 ? RIM_WORK : SHEET_WORK);
+    const ScopedWork work(outward && method != 5 ? RIM_WORK : sheets_left.large ? LARGE_SHEET_WORK : SHEET_WORK);
     const OwnTime    own(300);
     // (Outward the walls inward of the space around the part.)
     std::vector<TopoDS_Shape> open = removed;
@@ -18245,7 +18257,7 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
                     (past_opening && timed("sheets", [&] { return by_sheets(SheetTry::Late); })) ||
                     (!simple && nothing_left(3500000)) ||
                     ((method == 0 || method == 1) && (offset_ok || method == 1) && timed("offset", [&] {
-                       ScopedWork work(OFFSET_WORK, true);
+                       ScopedWork work(t_offset_work > 0 ? t_offset_work : OFFSET_WORK, true);
                        work.w.exact_limit = OFFSET_EXACT;
                        const bool       ok = by_offset(base, removed, thickness, sign, b);
                        say_work("offset", work);

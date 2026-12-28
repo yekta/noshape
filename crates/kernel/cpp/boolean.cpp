@@ -283,7 +283,7 @@ public:
   }
   bool UserBreak() override
   {
-    if (work_step() || budget_spent() || cancelled(myFlag) || myOver)
+    if (work_step() || (t_work != nullptr && t_work->hit) || budget_spent() || cancelled(myFlag) || myOver)
       return true;
     const auto now = std::chrono::steady_clock::now();
     // (A CPU clock is a system call: every 5 ms.)
@@ -569,7 +569,7 @@ extern "C" int noshape_exact_work()
     return 0;
   if (!w->hit && w->exact.fetch_add(1, std::memory_order_relaxed) >= w->exact_limit)
     w->hit = true;
-  return w->hit ? 1 : 0;
+  return w->hit && !w->between ? 1 : 0;
 }
 
 extern "C" int noshape_should_break()
