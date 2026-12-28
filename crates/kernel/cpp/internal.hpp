@@ -560,7 +560,8 @@ struct ScaledInputs
   // `r` (at the scaled size) back at the inputs', `h` extended to it.
   TopoDS_Shape unscale(const TopoDS_Shape& r, occ::handle<BRepTools_History>& h) const;
 };
-GProp_GProps volume_props_precise(const TopoDS_Shape& s);
+// `made`: the shape's volume_props where they are made already, taken where nothing finer exists.
+GProp_GProps volume_props_precise(const TopoDS_Shape& s, const GProp_GProps* made = nullptr);
 // Area properties likewise (faces wrapping a periodic surface more than once).
 GProp_GProps surface_props(const TopoDS_Shape& s);
 

@@ -640,6 +640,11 @@ pub fn last_section_work() -> u64 {
     ffi::last_section_work()
 }
 
+/// How many volumes this thread has integrated: for tests that one isn't integrated again.
+pub fn volume_integrals() -> u64 {
+    ffi::volume_integrals()
+}
+
 /// Runs `f` with this thread's [`section`]s limited to `seconds` of CPU
 /// each (they fail with "section took too long" past it): for checks that
 /// may give up (std's collision detection in editing logic).

@@ -964,6 +964,27 @@ fn edges_run_their_curves_way() {
     }
 }
 
+/// Mass properties asked again aren't integrated again (GOGGLES-MODEL-SPEED: 23 s a time on its dense B-spline body),
+/// and a B-spline body's volume made before serves them; the variance still takes its coarser integral.
+#[test]
+fn mass_properties_are_integrated_once() {
+    let block = make_box_corners(DVec3::ZERO, DVec3::new(0.06, 0.04, 0.02)).unwrap();
+    let disc = |z: f64, r: f64| make_face_from_wire(&make_wire(&[make_circle(DVec3::new(0.0, 0.0, z), DVec3::Z, r).unwrap()]).unwrap(), true).unwrap();
+    let waisted = loft(&[disc(0.0, 0.01), disc(0.015, 0.006), disc(0.03, 0.01)], &LoftOptions { solid: true, ..Default::default() }).unwrap().shape;
+    for (name, body, finer) in [("block", &block, 1), ("waisted", &waisted, 0)] {
+        let volume = body.volume().unwrap();
+        let start = volume_integrals();
+        let first = mass_properties(body).unwrap();
+        assert_eq!(volume_integrals() - start, finer, "{name}: the first time");
+        let again = mass_properties(body).unwrap();
+        assert_eq!(volume_integrals() - start, finer, "{name}: the second time");
+        assert_eq!((first.mass, first.center, first.inertia), (again.mass, again.center, again.inertia), "{name}");
+        assert!(close(first.mass, volume, 1e-9), "{name}: {} for {volume}", first.mass);
+        mass_property_bounds(body, PropsKind::Volume).unwrap();
+        assert_eq!(volume_integrals() - start, finer + 1, "{name}: the variance");
+    }
+}
+
 /// Mass properties › Show calculation variance (skasm audit G31): every value gets an error bound from a second,
 /// coarser integration. A block's (exact) and a holed cylinder's (OCCT's adaptive integrator) are tiny next to the
 /// values; a cut by a tilted cylinder (the segmented Gauss path's B-spline-free mix) too; none negative.
