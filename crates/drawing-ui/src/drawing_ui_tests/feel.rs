@@ -3751,6 +3751,63 @@ fn a_callout_on_the_pins_edge_shows_its_item(cx: &mut TestAppContext) {
     assert_eq!(texts, vec![Some("1".to_string()), Some("2".to_string())], "{:#?}", shown.iter().map(|s| &s.1).collect::<Vec<_>>());
 }
 
+/// Live hm1227-drw-calloutbare (two takes): a callout's arrow pulled off the part keeps its item number while held and
+/// reads "----" once let go; pulled back on to the edge it reads "----" until let go, then the number again.
+#[gpui::test]
+fn a_callouts_number_changes_when_its_arrow_is_let_go(cx: &mut TestAppContext) {
+    START.set(Some("pin-block-asm-drawing"));
+    let (window, editor) = drawing(cx, "feel-callout-held");
+    real_sheet(cx, window, &editor);
+    let at = |cx: &mut TestAppContext, p: [f64; 3]| cx.update(|cx| {
+        let e = editor.read(cx);
+        let id = e.view_named("Front").expect("a Front view");
+        let frame = e.geoms.get(&id).and_then(|g| g.frame).expect("Front built");
+        e.placement(id).expect("Front placed").to_sheet(frame.project(glam::DVec3::from(p) * 1e-3))
+    });
+    cx.update(|cx| editor.update(cx, |e, cx| {
+        let id = e.current_sheet().tables.iter().map(|t| t.id).max().unwrap_or(0) + 1;
+        let view = e.view_named("Front").expect("a Front view");
+        let kind = noshape_model::drawing::TableKind::Bom { view, structured: false, top_level: false, bottom_to_top: false, overrides: Vec::new(), default_template: true, source: None };
+        e.edit_sheet("BOM table", cx, |s| s.tables.push(noshape_model::drawing::Table::new(id, kind, [200.0, 190.0])));
+        e.selection.clear();
+        e.set_tool(Tool::Balloon { anchor: None }, cx);
+    }));
+    draw(cx, window);
+    let (edge, number, bare) = (at(cx, [20.0, -20.0, 10.0]), at(cx, [40.0, -20.0, 30.0]), at(cx, [30.0, -20.0, 12.0]));
+    click_at(cx, window, &editor, edge, Modifiers::default());
+    click_at(cx, window, &editor, number, Modifiers::default());
+    cx.update(|cx| editor.update(cx, |e, cx| {
+        e.selection.clear();
+        e.set_tool(Tool::Select, cx);
+    }));
+    draw(cx, window);
+    let text = |cx: &mut TestAppContext| cx.update(|cx| {
+        let e = editor.read(cx);
+        let id = e.current_sheet().annotations.iter().find(|a| matches!(a.kind, noshape_model::drawing::AnnotationKind::Balloon { .. })).expect("the callout").id;
+        let b = e.built.as_ref().expect("built");
+        let mine = |p: u32| matches!(b.picks.get(p as usize), Some(noshape_model::drawing::build::PickTarget::Annotation(a)) if *a == id);
+        b.geometry.texts.iter().filter(|t| mine(t.pick)).map(|t| t.text.clone()).collect::<Vec<_>>().join(" ")
+    });
+    let mut seen = vec![text(cx)];
+    for (from, to) in [(edge, bare), (bare, edge)] {
+        let (p, q) = (at_window(cx, &editor, from), at_window(cx, &editor, to));
+        let mut v = VisualTestContext::from_window(window, cx);
+        v.simulate_mouse_move(p, None, Modifiers::default());
+        v.simulate_mouse_down(p, MouseButton::Left, Modifiers::default());
+        for k in [0.3, 0.6, 1.0] {
+            v.simulate_mouse_move(p + (q - p) * k, Some(MouseButton::Left), Modifiers::default());
+        }
+        draw(cx, window);
+        assert!(cx.update(|cx| matches!(editor.read(cx).drag, noshape_scene::drawing_tools::Drag::LeaderEnd { .. })), "the arrow is held");
+        seen.push(text(cx));
+        let mut v = VisualTestContext::from_window(window, cx);
+        v.simulate_mouse_up(q, MouseButton::Left, Modifiers::default());
+        draw(cx, window);
+        seen.push(text(cx));
+    }
+    assert_eq!(seen, ["1", "1", "----", "----", "1"], "placed, held off the part, let go, held back on the edge, let go");
+}
+
 /// Live2 recheck-1119 callout: the Callout tool lights an edge from the other tools' reach (live 6 px from the edge, not
 /// 7; the 11-19 "5 vs 4" row measured from a 1 px shifted edge): lit at 6 px, not at 7.
 #[gpui::test]
