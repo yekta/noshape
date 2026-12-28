@@ -10754,12 +10754,14 @@ TopoDS_Shape tight_copy(const TopoDS_Shape& s)
 }
 
 // Whether `r` is what two solids share: on both sides of the middle of each of its faces (small pieces show there only), and
-// by points spread over its box and over all the two could share.
+// along lines over its box and over all the two could share. The point classifier alone puts some points outside a body
+// inside it (1,024 points turned a right body down), so a line counts only where the classifier says so too.
 bool common_agrees(const TopoDS_Shape& a, const TopoDS_Shape& t, const TopoDS_Shape& r, double unit = 1)
 {
-  constexpr int               most_points = 512;
-  const TopoDS_Shape          of[3]       = {a, t, r};
-  BRepClass3d_SolidClassifier in[3]       = {BRepClass3d_SolidClassifier(a), BRepClass3d_SolidClassifier(t), BRepClass3d_SolidClassifier(r)};
+  constexpr int               most_lines = 64;
+  const double                least      = 1e-5 * unit;
+  const TopoDS_Shape          of[3]      = {a, t, r};
+  BRepClass3d_SolidClassifier in[3]      = {BRepClass3d_SolidClassifier(a), BRepClass3d_SolidClassifier(t), BRepClass3d_SolidClassifier(r)};
   Bnd_Box                     box[3];
   double                      lo[3][3], hi[3][3];
   for (int k = 0; k < 3; ++k)
@@ -10775,14 +10777,8 @@ bool common_agrees(const TopoDS_Shape& a, const TopoDS_Shape& t, const TopoDS_Sh
   auto where = [&](int k, const gp_Pnt& p) {
     if (k < 2 && box[k].IsOut(p))
       return TopAbs_OUT;
-    in[k].Perform(p, k < 2 ? Precision::Confusion() : 1e-5 * unit);
+    in[k].Perform(p, Precision::Confusion());
     return in[k].State();
-  };
-  auto fraction = [](int i, int base) {
-    double v = 0, f = 1;
-    for (; i > 0; i /= base)
-      v += (f /= base) * (i % base);
-    return 1.1 * v - 0.05;
   };
   const occ::handle<IntTools_Context> ctx = new IntTools_Context;
   for (TopExp_Explorer f(r, TopAbs_FACE); f.More(); f.Next())
@@ -10804,25 +10800,72 @@ bool common_agrees(const TopoDS_Shape& a, const TopoDS_Shape& t, const TopoDS_Sh
         return false;
     }
   }
-  for (int i = 1; i <= 2 * most_points; ++i)
-  {
-    fail_if_cancelled();
-    // (Over all the solids could share too, for a piece left out.)
-    double x[3];
-    for (int d = 0; d < 3; ++d)
+  IntCurvesFace_ShapeIntersector on[3];
+  for (int k = 0; k < 3; ++k)
+    on[k].Load(of[k], Precision::Confusion());
+  using Stretches = std::vector<std::pair<double, double>>;
+  // Where a line is inside a body; nothing where it only touches one of its faces.
+  auto inside = [&](int k, const gp_Lin& line, double length, Stretches& is) {
+    on[k].Perform(line, 0, length);
+    std::vector<double> at;
+    for (int i = 1; on[k].IsDone() && i <= on[k].NbPnt(); ++i)
+      at.push_back(on[k].WParameter(i));
+    std::sort(at.begin(), at.end());
+    at.erase(std::unique(at.begin(), at.end(), [](double x, double y) { return y - x < Precision::Confusion(); }), at.end());
+    is.clear();
+    for (size_t i = 0; i + 1 < at.size(); i += 2)
+      is.emplace_back(at[i], at[i + 1]);
+    return on[k].IsDone() && at.size() % 2 == 0;
+  };
+  auto fraction = [](int i, int base) {
+    double v = 0, f = 1;
+    for (; i > 0; i /= base)
+      v += (f /= base) * (i % base);
+    return v;
+  };
+  int lines = 0, read = 0;
+  for (int d = 0; d < 3; ++d)
+    for (int i = 1; i <= 2 * most_lines; ++i)
     {
-      const bool   own  = i <= most_points;
-      const double from = own ? lo[2][d] : std::max(lo[0][d], lo[1][d]), to = own ? hi[2][d] : std::min(hi[0][d], hi[1][d]);
-      x[d] = from + (to - from) * fraction(i, d == 0 ? 2 : d == 1 ? 3 : 5);
+      fail_if_cancelled();
+      // (Over all the solids could share too, for a piece left out.)
+      const bool own = i <= most_lines;
+      double     x[3];
+      for (int e = 0; e < 3; ++e)
+      {
+        const double from = own ? lo[2][e] : std::max(lo[0][e], lo[1][e]), to = own ? hi[2][e] : std::min(hi[0][e], hi[1][e]);
+        x[e] = from + (to - from) * fraction(i, e == (d + 1) % 3 ? 2 : 3);
+      }
+      const double from = std::min({lo[0][d], lo[1][d], lo[2][d]}) - 1e-3 * unit, to = std::max({hi[0][d], hi[1][d], hi[2][d]}) + 1e-3 * unit;
+      x[d]              = from;
+      const gp_Lin line(gp_Pnt(x[0], x[1], x[2]), gp_Dir(d == 0, d == 1, d == 2));
+      ++lines;
+      Stretches of_a, of_t, of_r, both;
+      if (!inside(0, line, to - from, of_a) || (!of_a.empty() && !inside(1, line, to - from, of_t)) || !inside(2, line, to - from, of_r))
+        continue;
+      ++read;
+      for (const auto& p : of_a)
+        for (const auto& q : of_t)
+          if (std::min(p.second, q.second) > std::max(p.first, q.first))
+            both.emplace_back(std::max(p.first, q.first), std::min(p.second, q.second));
+      std::vector<double> cuts;
+      for (const Stretches* s : {&both, &of_r})
+        for (const auto& p : *s)
+          cuts.insert(cuts.end(), {p.first, p.second});
+      std::sort(cuts.begin(), cuts.end());
+      auto holds = [](const Stretches& s, double w) { return std::any_of(s.begin(), s.end(), [&](const auto& p) { return p.first < w && w < p.second; }); };
+      for (size_t c = 0; c + 1 < cuts.size(); ++c)
+      {
+        const double mid = (cuts[c] + cuts[c + 1]) / 2;
+        if (cuts[c + 1] - cuts[c] < least || holds(both, mid) == holds(of_r, mid))
+          continue;
+        const gp_Pnt       p  = line.Location().Translated(gp_Vec(line.Direction()) * mid);
+        const TopAbs_State sa = where(0, p), st = where(1, p), sr = where(2, p);
+        if (sa != TopAbs_ON && st != TopAbs_ON && sr != TopAbs_ON && (sr == TopAbs_IN) != (sa == TopAbs_IN && st == TopAbs_IN))
+          return false;
+      }
     }
-    const gp_Pnt       p(x[0], x[1], x[2]);
-    const TopAbs_State sa = where(0, p), st = where(1, p), sr = where(2, p);
-    if (sa == TopAbs_ON || st == TopAbs_ON || sr == TopAbs_ON)
-      continue;
-    if ((sr == TopAbs_IN) != (sa == TopAbs_IN && st == TopAbs_IN))
-      return false;
-  }
-  return true;
+  return 2 * read > lines;
 }
 
 // The body two solids share, sewn from the pieces of their faces that lie inside the other: OCCT hands out whole bodies
