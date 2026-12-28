@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-28 00:00)
+# QA handoff (agent qa; current state only, updated 2026-12-28 00:26)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,19 +7,21 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (2026-12-28 00:00 UTC)
+## RESUME HERE (2026-12-28 00:26 UTC)
 
-**HOLD on v0.4.119 (4a5f765cbc), in TICKETS' newest blockers section; nothing is published or tagged. The next release is the 05:00 one** with core's fix, or without
-9d29cdd10a + 612f0a23db and the fillets built on them if no tested fix by 03:30 (lead). Taking both out of 4a5f765cbc gives no conflicts (tried 12-27).
-1. **core's final fix is fcd512dd8f** (parked/core-foot-cheap; CLI vibe2 ~/keep/qa/clis/fcd512dd). Timed 23:20 with ~/keep/qa/fixtime.sh: PASS on dock, AppleWatchDock, column, pulley and
-   valve (compat/fixtime-fcd512dd.txt; lead agreed, the valve's exception is over). Bodies against 5aeafcf4: column, pulley, valve the same.
-2. **Open before HOLD comes out of TICKETS** (then without asking): bool's gate, and dock's and AppleWatchDock's bodies (qa-vibe120 runs them -> compat/bodies-fcd512dd.txt). A body that differs: document and
-   feature to core and the lead. rack2's chamfer is in the private times (light).
-3. **v0.4.120 = release/v0.4.120 at 8a590b2d4522c2e0793ade7e4fa32750fb9e4d06**, CI run 52191046776; verdict to the lead by 04:00. Running as local units, results as alerts in /tmp/lead/qa-alerts:
-   qa-app120 (app on spark), qa-takes120 (spark: compat/n120-{a,b,unpl}.ord, 7 tickets with SLOT_FIRST as the lead allowed for this version; misses again on main4a5f765c; suites/main1224/8a590b2d-n120-*),
-   qa-macli120 and qa-mac120 (ymini: features of 253 documents with Ok to Error, 12 timing rows; ymini2: shapes, knurls, Shell picks), qa-vibe120 (vibe2 from 01:30, or once compat/vibe2-free exists: CLI, app,
-   bodies, private times light and heavy, real pointer, recordings arcs + rest). Not started: sparkpicks.sh (fillet picks; baseline old-0.4.118-spark.json is on spark), cand1225.sh. bin/start0500.sh would start all at once: don't.
-   Shapes compare with shapes/0.4.118-h (6f548acc's walks, same part-making code; stand-in CLIs on both Macs). Splits by a round face may cut further than in v0.4.118 (skasm 78642c30e6): a changed document
+**No HOLD line any more** (out at 00:23, 73e9ebdc64: bool's gate green, dock and AppleWatchDock bodies as 5aeafcf4's). Not a GO: that is the verdict, to the lead by 04:00; release at 05:00.
+1. **v0.4.120 = release/v0.4.120 at 8a590b2d4522c2e0793ade7e4fa32750fb9e4d06**, CI run 52191046776. Anything that could hold goes to the lead at once with recording and step: a fix after 03:00 misses 05:00.
+   **State to the lead at 02:00** (green, red, left; an alert comes 01:57). A recording's miss counts only if live and v0.4.118 agree and v0.4.120 doesn't.
+2. **Running, as local units; results are alerts in /tmp/lead/qa-alerts** (bin/nextalert.sh waits for the next one, place in compat/alert.pos):
+   - qa-takes120b, spark: 7 tickets, app main8a590b2d there; order a (2), b (3), unpl (2), end about 03:20; suites/main1224/8a590b2d-n120-{a,b,unpl}.txt, misses on main4a5f765c in ...-vs4a5f.txt.
+     New tickets for misses: numbers to the lead, who lets tickets in (~/.slot-aside-first). The two unplayed parts may stay "not measured".
+   - qa-pre0500b-old3, spark, after those: the 18 of bcc8848a's 159 recordings that miss live (suites/main1224/bcc8848a-pre0500b.txt), on the held build.
+   - qa-vibe120, vibe2, since 00:20: app and CLI (compat/on0500.log), private times light and heavy in turns with v0.4.118 (processor time where close), xtpass.sh, recordings arcs + rest.
+     bool repeats c2-extension-spring there, one ticket at a time behind mine.
+   - qa-macli120: macOS CLI, ticket 1798415796.80454 on ymini, waits behind core-rimseam. Then qa-maca120 (ymini: features of 253 documents, fillet picks, timing rows) and
+     qa-macb120 (ymini2: 844 Shell picks Ok before, shapes, knurls, then the 820 that fail in both, 33-minute tickets until 03:45; macpicks/n120-{ok,rest}.txt).
+   Not started: sparkpicks.sh, cand1225.sh. sparktakes.sh copies against takes-bcc8848a-pre0500b/src on spark: keep that folder. Never edit a script in place while it runs (write a new file, mv).
+3. Shapes compare with shapes/0.4.118-h (6f548acc's walks, same part-making code). Splits by a round face may cut further than in v0.4.118 (skasm 78642c30e6): a changed document
    goes to skasm and the lead with feature and both volumes; Ok -> Error or a lost part holds.
 4. **Real pointer:** vibe2 `~/keep/qa/xt/xtpass.sh <app under ~/keep/qa/apps>` as a user unit (5 min; rows, draw, toolslow against v0.4.118 and the held build; tried 22:56). Draft verdict compat/verdict-0500-draft.md.
 5. **Classic dark is done** (168 recordings, 0 not measured, nothing worse; lead told 21:27). Expected against v0.4.118: clock times, folder path, under a right-click menu an unlit row,
@@ -32,12 +34,6 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
    /root/qa-scratch/bin/relnext.sh <version> <full sha>` (films from 0.4.117, 0.4.118 and fresh, 3 OSes; CLI to vibe2; ends RELNEXT-DONE). Not mac-smoke.sh.
 
 **Tonight by the clock (UTC; the sha times are what qa needs, not promises):**
-- vibe2's slot (lead 22:1x): bool's gate for core's fix first, as soon as it exists, then vp.sh, fillet-private.sh, ud2.sh. These three are queued since 21:13-21:29.
-- **core's final fix comes about 23:05** (core sends the full id; not 7915d0c8ed: it leaves the pulley at 134 ms for 66). Its release CLI: ask bool first, its gate builds one on vibe2.
-  Then at once, between two of bool's parts and not beside its picks: `~/bin/slot timeout -k 30 2400 bash ~/keep/qa/fixtime.sh <cli>` on vibe2 (dock, AppleWatchDock, groove column, pulley,
-  valve 3 and 1 mm, in turns with v0.4.118; ends FIXTIME-DONE; not run on a real build yet), then shapes.py against 5aeafcf4. Numbers to the lead by 03:30; the pulley near 0.12 s again.
-  HOLD comes out only when this and bool's gate are both green. qa-vp is done: valve and pulley get slower with 0088dfd7 (TICKETS). ud2 runs again as unit qa-ud2b. No tested fix by 03:30: 9d29cdd10a + 612f0a23db and the fillets built on them come out (lead).
-- By about 02:00 the candidate's sha, so that the private timing (two tickets of 40 min at most, the build and the queue) is with the lead by 04:00.
 - 03:45 check and 04:50 verdict by their timers. After the tag: relnext.sh. Verdict page: /root/qa-scratch/compat/verdict-0500-draft.md, every line NOT MEASURED until run.
 - **Main holds 62 changes the held 4a5f765cbc lacks** (compat/new0500.txt), and on0500.ord missed most of their recordings. compat/on0500b.ord has them (266 takes; 14
   long ones left out, on0500b.long: play tie-block and asm-bomclose if there is time). They play ahead on spark on main bcc8848ab1, behind design's pictures: local unit
