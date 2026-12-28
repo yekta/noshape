@@ -901,12 +901,12 @@ type RunOn = (Vec<NamedShape>, Vec<(usize, Shape)>);
 /// face).
 type Mitre = (DVec3, [(usize, usize); 2]);
 
-/// A concave round's tool run on past its edge's free ends ([`BlendSpec::overflow`]): the pieces of it inside every
+/// A concave round's tool run on past the free ends of its edge `from`..`to` ([`BlendSpec::overflow`]): the pieces of it inside every
 /// face its run-on pieces meet (supports aside), each face extended, named as the tool's faces they lie on; and the
 /// free-form faces among those, each extended only where the run-on needs it (its index, the extended face): the body's
 /// face is rebuilt on that before the fuse, so the round's piece on it merges with it (live extends the face the
 /// round runs onto: c2-hunting-knife's grind face).
-fn trimmed_run_on(shape: &Shape, supports: [usize; 2], (tool, names): (Shape, Vec<Name>), generated: &Name, run_on: &[Shape], len: f64, scale: f64) -> FResult<RunOn> {
+fn trimmed_run_on(shape: &Shape, (supports, [from, to]): ([usize; 2], [DVec3; 2]), (tool, names): (Shape, Vec<Name>), generated: &Name, run_on: &[Shape], len: f64, scale: f64) -> FResult<RunOn> {
     let tol = scale * 1e-7;
     let bb = shape.bounding_box(false)?;
     // The run-on's points over the body (beyond its box another face trims it).
@@ -969,7 +969,9 @@ fn trimmed_run_on(shape: &Shape, supports: [usize; 2], (tool, names): (Shape, Ve
         let piece_names = piece.faces().iter().map(on).collect();
         kept.push(NamedShape::new(piece, piece_names));
     }
-    if kept.is_empty() {
+    // (Kept only inside a thin rib the round runs through, off its edge: nothing of the round either.)
+    let on_edge = |p: &NamedShape| (1..8).any(|i| p.shape.classify_point(from.lerp(to, i as f64 / 8.0), scale * 1e-6).is_ok_and(|c| c != k::PointClass::Outside));
+    if !kept.iter().any(on_edge) {
         return Err(fail("nothing of the round is inside the faces past its ends"));
     }
     Ok((kept, refaced))
@@ -2976,7 +2978,7 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
                         .map(|(q, e)| k::extrude(&section_face(q, &fr, spec, side1_first)?.0, d * e).map(|t| t.shape).map_err(FeatureError::from))
                         .collect::<FResult<Vec<_>>>()?;
                     let generated = Arc::new(TopoName::face(feature, Role::Generated(ename.clone())));
-                    let (kept, faces_on) = trimmed_run_on(shape, [fs[0] as usize, fs[1] as usize], (tool.shape, names), &generated, &run_on, r_ext, scale)?;
+                    let (kept, faces_on) = trimmed_run_on(shape, ([fs[0] as usize, fs[1] as usize], [c.start + d * a, c.start + d * b]), (tool.shape, names), &generated, &run_on, r_ext, scale)?;
                     adds.extend(kept);
                     refaced.extend(faces_on);
                     continue;
