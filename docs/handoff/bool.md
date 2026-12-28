@@ -2,13 +2,13 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, rust_boolean.cpp, boolean.cpp's unify), the Shell builder (shell.cpp,
 shell_sheets.cpp, shell_smooth.cpp), Thicken, the speed of Booleans, Shell and Split. Rulings: docs/DECISIONS.md.
-History, and the long state up to 12-27 18:18: docs/handoff/archive/bool.md (grep it by ticket name). Updated 12-28 02:17 UTC.
+History, and the long state up to 12-27 18:18: docs/handoff/archive/bool.md (grep it by ticket name). Updated 12-28 02:40 UTC.
 Paths c2/… are in /root/bool-scratch; bool-keep on the Macs is ~/noshape-host/bool-keep; g1225 is vibe2 ~/tmp/bool/g1225.
 
-## RESUME HERE (12-28 02:17 UTC)
+## RESUME HERE (12-28 02:40 UTC)
 00. YMINI IS LEFT ALONE UNTIL 17:40 UTC ON 12-28 (the user, by the lead): no ssh, builds, runs or copies there; its tunnel is closed.
-00a. THE SHELL STACK IS REBASED: **parked/bool-shellstack da9340deaf** (worktree bool-newton, branch bool-shellstack) = bool-round6 (sealed
-   hollows + round hole, on the release) + the stack's four commits + the cone commit + the narrow strip's (below). Five small conflicts; where faces fold the
+00a. THE SHELL STACK IS REBASED: **parked/bool-shellstack d78df86a6e** (worktree bool-newton, branch bool-shellstack) = bool-round6 (sealed
+   hollows + round hole, on the release) + the stack's four commits + the cone commit + the narrow strip's and the boss wall's (below). Five small conflicts; where faces fold the
    sealed hollows' rule replaces the stack's "wait for the slabs". It takes the place of bool-stack3/bool-stack4 in point 4.
    - Its kernel and brep tests: unit bool-stk5 on ymini2 (c2/stk/again.sh -> c2/stk/mac.out "STK END"), queued; NOTHING has run yet.
    - Made-up Shells, driver c2/slit/ws.ss: unit bool-ss (c2/ss/cmp.sh -> cmp.out "HOL DONE", "HM DONE", "SS END"), one core. Read:
@@ -17,10 +17,18 @@ Paths c2/… are in /root/bool-scratch; bool-keep on the Macs is ~/noshape-host/
      recorded private ones, /root/tmp/bool/ss/res.tsv against /root/tmp/bool/seal2/res.tsv. Judge every difference by points.
    - THE SLOW REFUSAL (the screws' 1 mm Shell, c2/rnd/s2.*) IS FOUND: 27 of its 35 s of processor time were up to 87,000 exact point-in-face
      tests on one narrow strip (the stack's own search, not on main or in a release). da9340deaf asks the face's outline first from the
-     third grid on; the two coarse grids stay exact, so other faces get the same points. NOT BUILT YET: unit bool-ss2 (c2/ss2/go.sh ->
-     go.out "BUILT", the screws' row, "HOL2 DONE", "SS2 END") builds it on spark after 03:50, when the recordings there are done, and runs
-     every made-up Shell again. Compare ss2/{hol,hm}/res.tsv (key s) with ss/{hol,hm}/res.tsv: nothing may differ.
-     bool-stk5's tests on ymini2 hadn't begun and run on da9340deaf (its START line still says 9cb92dc324).
+     third grid on; the two coarse grids stay exact, so other faces get the same points.
+   - A LOST WALL FOUND (SHELL-OUTWARD-BOSS-PAST-OPENING, on main too): d78df86a6e mends it in by_slabs (walls_past). The five cone parts
+     were missing from the made-up Shells' test (hollows/expected.tsv); 168 rows added. By plain formulas (c2/ss/csg.py) 164 of 166 volumes
+     and all 440 differing points are right; the other two are the lost wall's, their rows hold the right volume. Two rows (cone-side-m and
+     -p face 7 Inside 2 mm) say "error" UNCONFIRMED: the local driver gave nothing in 100 s; see what the Mac says.
+   - NEITHER COMMIT IS BUILT YET: unit bool-ss2 (c2/ss2/go.sh, source ss2/src -> go.out "BUILT", the screws' row, "side5" twice: 9,348.91 mm3,
+     "HOL2 DONE", "SS2 END") builds on spark after 03:50, when the recordings there are done, and runs every made-up Shell again. Compare
+     ss2/{hol,hm}/res.tsv (key s) with ss/{hol,hm}/res.tsv: only outward Shells with the part past the opening may differ, by the wall.
+     bool-stk5's tests on ymini2 run on da9340deaf, before the boss wall and the new rows: the made-up test has to run again on d78df86a6e.
+   - THE GOGGLES' SMALL OVERLAPS: 308 recorded pairs came back empty (115 OCCT's, 193 our own Boolean's; until now only 106 were asked again,
+     with 250 random points). c2/ovl/ovs.cpp asks by points along every edge and face. Unit bool-ovl2, after bool-ss2's build, here only:
+     c2/ovl/all2.log "OVL2 END", all2.out; it stops if it doesn't find the two known pairs.
 00b. LINEAR RAIL (-70 0 4.675) 1 mm inward: ITS NEW OK IS RIGHT (Error in 0.4.115-0.4.118 on Macs, Ok since 0.4.119, 3,081.6719 mm3). By
    points: all 19 missing are nearest the rim of the opened hole's floor (r 3, z 3) and lie outside the hole's opened wall (r > 3), where no
    wall belongs; the 8 extra are corners where two offset faces meet.
