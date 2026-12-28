@@ -5974,3 +5974,34 @@ fn a_leaning_corner_as_round_as_the_edge_is_a_sphere() {
     }
     assert!(bad.is_empty(), "{}", bad.join("\n"));
 }
+
+/// Live core/step-under-radius-1227: a key 0.2 mm high under a blind hole's ceiling, its lower face rounded. The round takes
+/// the steps whole where it reaches past them (the volumes above 1 mm by the ring's own integral), and rounds every edge
+/// where it is lower than they are.
+#[test]
+fn a_round_wider_than_the_steps_under_its_face_takes_them_whole() {
+    let mut bad = Vec::new();
+    for (r, volume_after, faces, edges) in [("0.15 mm", 1743.1161, 17, 35), ("1 mm", 1745.8770, 6, 5), ("1.5 mm", 1748.3304, 6, 5)] {
+        for (propagation, overflow) in [(false, true), (true, false)] {
+            let mut t = T::new();
+            let (_, disc) = t.sketch(&[], &[((0.0, 0.0), 5.0)]);
+            t.add("extrude", &[("entities", q(disc)), ("depth", e("25 mm")), ("operationType", en("NEW"))]);
+            let (_, hole) = t.sketch(&[], &[((0.0, 0.0), 1.88)]);
+            t.add("extrude", &[("entities", q(hole)), ("depth", e("20 mm")), ("operationType", en("REMOVE")), ("defaultScope", ParamValue::Bool(true))]);
+            let (_, key) = t.sketch(&[&[(-1.2, -3.0), (1.2, -3.0), (1.2, 3.0), (-1.2, 3.0)]], &[]);
+            t.add("extrude", &[("entities", q(key)), ("startOffset", ParamValue::Bool(true)), ("startOffsetBound", en("BLIND")), ("startOffsetDistance", e("19.8 mm")), ("depth", e("0.2 mm")), ("operationType", en("ADD")), ("defaultScope", ParamValue::Bool(true))]);
+            let before = volume(&t.regen());
+            assert!((before - 1743.0959).abs() < 1e-3, "the part before: {before:.4}");
+            let under = t.faces_where(|p| (p.z - 19.8).abs() < 1e-6 && p.truncate().length() < 1e-3);
+            assert_eq!(under.len(), 1);
+            let f = t.add("fillet", &[("entities", q(under)), ("radius", e(r)), ("tangentPropagation", ParamValue::Bool(propagation)), ("allowEdgeOverflow", ParamValue::Bool(overflow))]);
+            let (state, message, got) = status(&mut t, f);
+            let body = t.regen().context.bodies[0].shape.clone();
+            let n = (body.faces().len(), body.count(noshape_kernel::ShapeType::Edge));
+            if state != FeatureStatus::Ok || !body.is_valid() || n != (faces, edges) || (got - volume_after).abs() > 2e-3 {
+                bad.push(format!("{r}, propagation {propagation}, overflow {overflow}: {state:?} {message:?} {n:?}, {got:.4} for {volume_after:.4}"));
+            }
+        }
+    }
+    assert!(bad.is_empty(), "{}", bad.join("\n"));
+}
