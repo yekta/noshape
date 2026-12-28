@@ -1767,6 +1767,46 @@ fn a_replicates_copy_stays_on_delete_and_goes_when_suppressed(cx: &mut TestAppCo
     assert_eq!(names, ["Part 1 <1>", "Part 2 <1>"]);
 }
 
+/// Live rp517-parts-pin s9: a click in the dialog under Parts to find match in leaves the field active, without the
+/// keyboard.
+#[gpui::test]
+fn a_click_beside_replicates_fields_takes_the_keyboard_away(cx: &mut TestAppContext) {
+    let path = replicated_document(cx, "replicate-beside");
+    let (window, view) = open_assembly_with_front(cx, &path);
+    cx.update_window(window, |_, w, cx| {
+        view.update(cx, |v, cx| {
+            let pat = v.assembly(cx).unwrap().patterns[0].clone();
+            v.open_pattern_edit(pat, w, cx);
+            v.pattern.as_mut().unwrap().active = Some(2);
+            cx.notify();
+        })
+    })
+    .unwrap();
+    draw(cx, window);
+    let focus = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).ui_state(cx))["focus"]["kind"].clone();
+    assert_eq!(focus(cx), "field");
+    let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+    let beside = vcx.debug_bounds("pat-beside").expect("the room under the fields").center();
+    vcx.simulate_click(beside, gpui_kit::Modifiers::default());
+    assert_eq!(focus(cx), "none");
+    assert_eq!(cx.update(|cx| view.read(cx).pattern.as_ref().unwrap().active), Some(2));
+}
+
+/// Live rp517-unsuppress s18: a suppressed Replicate's menu has no row for what it no longer shows.
+#[gpui::test]
+fn a_suppressed_replicates_menu_has_nothing_to_show_or_dissolve(cx: &mut TestAppContext) {
+    let path = replicated_document(cx, "replicate-suppressed-menu");
+    let (_window, view) = open_assembly_with_front(cx, &path);
+    let menu = |cx: &mut TestAppContext| cx.update(|cx| labels(&view.read(cx).pattern_menu(view.read(cx).assembly(cx).unwrap().patterns[0].id, cx)));
+    let before = menu(cx);
+    for row in ["Isolate…", "Make transparent…", "Dissolve Replicate 1", "Zoom to selection", "Expand ▸", "Collapse ▸"] {
+        assert!(before.iter().any(|l| l == row), "{row}: {before:?}");
+    }
+    cx.update(|cx| view.update(cx, |v, cx| v.edit("Suppress Replicate 1", cx, |a| a.patterns[0].suppressed = true)));
+    let rows: Vec<String> = menu(cx).into_iter().filter(|l| l != "—").collect();
+    assert_eq!(rows, ["Rename", "Edit…", "Hide", "Hide other instances", "Hide all instances", "Unsuppress", "Dynamic suppression ▸", "Add selection to folder…", "Delete"]);
+}
+
 /// Live rp517-chip-x s11: the × of a Replicate's first scope chip takes that one out and leaves the field with the
 /// keyboard.
 #[gpui::test]
