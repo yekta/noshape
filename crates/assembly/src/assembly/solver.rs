@@ -2601,6 +2601,10 @@ fn levenberg_marquardt(problem: &Problem, poses: &mut Vec<Frame>, free: &[usize]
 /// finite-difference Jacobian). Kept only when the mates hold as well as
 /// before.
 fn least_change(problem: &Problem, poses: &mut [Frame], free: &[usize], scale: f64, anchors: &[DVec3]) {
+    least_change_by(problem, poses, free, scale, anchors, free.len() <= DENSE_BODIES);
+}
+
+fn least_change_by(problem: &Problem, poses: &mut [Frame], free: &[usize], scale: f64, anchors: &[DVec3], dense: bool) {
     let n = free.len() * 6;
     let mut r = Vec::new();
     residuals(problem, poses, &mut r);
@@ -2608,9 +2612,24 @@ fn least_change(problem: &Problem, poses: &mut [Frame], free: &[usize], scale: f
     let before = cost(&r).max(1e-10);
     let mut trial = poses.to_vec();
     let mut last = f64::INFINITY;
+    let mut last_proj = f64::INFINITY;
     // About 10× closer each step (oracle R1: 0.1 rad → 2e-8 after 6); the
     // fine difference step keeps the null space exact enough to go on.
     for _ in 0..12 {
+        if !dense {
+            let Some(step) = least_change_step(problem, &trial, free, scale, anchors, &r) else { break };
+            // The mates hold and the last round brought it no closer: the rest is the finite differences' noise.
+            if cost(&r) < 1e-10 && step.pull > 0.5 * last_proj {
+                break;
+            }
+            last_proj = step.pull;
+            for (k, &bi) in free.iter().enumerate() {
+                trial[bi] = apply_delta(&trial[bi], &step.delta.as_slice()[k * 6..k * 6 + 6]);
+            }
+            problem.driven.place(problem.mates, &mut trial, None);
+            residuals(problem, &trial, &mut r);
+            continue;
+        }
         let jac = jacobian(problem, &trial, free, &r, scale, 1e-9);
         let eig = (jac.transpose() * &jac).symmetric_eigen();
         let maxv = eig.eigenvalues.iter().fold(0.0f64, |a, v| a.max(v.abs()));
@@ -2711,6 +2730,78 @@ fn least_change(problem: &Problem, poses: &mut [Frame], free: &[usize], scale: f
     if cost(&r) <= before {
         poses.copy_from_slice(&trial);
     }
+}
+
+/// Free bodies up to which [`least_change`] takes its null space from a dense eigendecomposition: that grows with the cube
+/// of their number (0.1 s a round at 92, twelve rounds a solve, four solves a pointer move: 5 s).
+const DENSE_BODIES: usize = 8;
+
+struct LeastChangeStep {
+    /// The bodies' moves (as [`apply_delta`] takes them, translations in metres).
+    delta: DVector<f64>,
+    /// How far they go along the mates' free directions (over the scale).
+    pull: f64,
+}
+
+/// [`least_change`]'s step for a long linkage: δ = Δ − J⁺(JΔ + r), the same step without the null space, J⁺ through the
+/// block factor of JᵀJ + μ (refined: each pass leaves μ/σ² of what the last one left). None when it can't be factored.
+fn least_change_step(problem: &Problem, poses: &[Frame], free: &[usize], scale: f64, anchors: &[DVec3], r: &[f64]) -> Option<LeastChangeStep> {
+    let (mut jac, rows) = jacobian_rows(problem, poses, free, &[], r, scale, 1e-9);
+    let levers: Vec<DVec3> = free.iter().zip(anchors).map(|(&bi, a)| poses[bi].rotation * *a / scale).collect();
+    let mut back = DVector::<f64>::zeros(free.len() * 6);
+    for (k, &bi) in free.iter().enumerate() {
+        // Columns in (anchor move, turn): a turn alone keeps the anchor.
+        for j in 0..3 {
+            let m = DVec3::AXES[j].cross(levers[k]);
+            for &(at, len) in &rows[k] {
+                for i in at..at + len {
+                    let moved: f64 = (0..3).map(|c| jac[(i, k * 6 + c)] * m[c]).sum();
+                    jac[(i, k * 6 + 3 + j)] -= moved;
+                }
+            }
+        }
+        let (s, c) = (problem.bodies[bi].pose, poses[bi]);
+        let t = (s.transform_point(anchors[k]) - c.transform_point(anchors[k])) / scale;
+        let w = log_rot(s.rotation * c.rotation.inverse());
+        back.as_mut_slice()[k * 6..k * 6 + 6].copy_from_slice(&[t.x, t.y, t.z, w.x, w.y, w.z]);
+    }
+    let times = |v: &DVector<f64>| -> Vec<f64> {
+        let mut out = vec![0.0; r.len()];
+        for (k, spans) in rows.iter().enumerate() {
+            for c in k * 6..k * 6 + 6 {
+                for &(at, len) in spans {
+                    for i in at..at + len {
+                        out[i] += jac[(i, c)] * v[c];
+                    }
+                }
+            }
+        }
+        out
+    };
+    let (mut a, _) = normal_equations(&jac, &rows, r);
+    let mu = 1e-10 * a.diagonal().max().max(1.0);
+    for i in 0..a.nrows() {
+        a[(i, i)] += mu;
+    }
+    let factor = BlockCholesky::new(a)?;
+    // J⁺v, least squares.
+    let solve = |v: &[f64]| -> Option<DVector<f64>> {
+        let mut x = DVector::<f64>::zeros(back.len());
+        for _ in 0..3 {
+            let left: Vec<f64> = v.iter().zip(times(&x)).map(|(v, w)| v - w).collect();
+            x += factor.solve(&jt_mul(&jac, &rows, &left))?;
+        }
+        Some(x)
+    };
+    let along = &back - solve(&times(&back))?;
+    let mut delta = &along - solve(r)?;
+    for (k, l) in levers.iter().enumerate() {
+        let m = DVec3::new(delta[k * 6 + 3], delta[k * 6 + 4], delta[k * 6 + 5]).cross(*l);
+        for j in 0..3 {
+            delta[k * 6 + j] = (delta[k * 6 + j] - m[j]) * scale;
+        }
+    }
+    Some(LeastChangeStep { delta, pull: along.norm() })
 }
 
 /// Body-local point where [`least_change`] measures `body`'s move: the mean
@@ -3587,7 +3678,7 @@ mod tests {
     }
 
     /// A pointer move's drag of parts in a relation (the app's four substeps from the drag's start), however far the pointer is:
-    /// within a frame for a gear pair, a screw and a train of 16 gears; a 12-link linkage with a gear as without one.
+    /// within a frame for a gear pair, a screw and a train of 16 gears; linkages of 12 and 92 links, with a gear as without one, in a few.
     #[test]
     #[ignore = "T2: timing, release build"]
     fn a_related_drag_with_the_pointer_far_off_stays_within_a_frame() {
@@ -3618,10 +3709,12 @@ mod tests {
             let relations = vec![related(&bodies, &mates, RelationKind::Screw, (0, 0), 3, 0.01 / std::f64::consts::TAU)];
             cases.push((format!("screw, {name}"), bodies, mates, relations, 1, DVec3::new(0.002, 0.001, 0.0) - off, 16.0));
         }
-        let (bodies, mates) = zigzag_linkage(12);
-        let relations = vec![related(&bodies, &mates, RelationKind::Gear, (0, 1), 0, 1.0)];
-        cases.push(("linkage of 12, no relation".to_string(), bodies.clone(), mates.clone(), Vec::new(), 6, DVec3::new(0.01, 0.0, 0.0), 100.0));
-        cases.push(("linkage of 12, a gear".to_string(), bodies, mates, relations, 6, DVec3::new(0.01, 0.0, 0.0), 100.0));
+        for (n, most) in [(12, 50.0), (92, 300.0)] {
+            let (bodies, mates) = zigzag_linkage(n);
+            let relations = vec![related(&bodies, &mates, RelationKind::Gear, (0, 1), 0, 1.0)];
+            cases.push((format!("linkage of {n}, no relation"), bodies.clone(), mates.clone(), Vec::new(), n / 2, DVec3::new(0.01, 0.0, 0.0), most));
+            cases.push((format!("linkage of {n}, a gear"), bodies, mates, relations, n / 2, DVec3::new(0.01, 0.0, 0.0), most));
+        }
         let mut slow = Vec::new();
         for (name, start, mates, relations, dragged, local, most) in &cases {
             let grab = start[*dragged].pose.transform_point(*local);
@@ -3750,11 +3843,46 @@ mod tests {
             let a = if i % 2 == 0 { 30f64 } else { -30.0 }.to_radians();
             bodies.push(SolverBody { pose: Frame::new(p, DQuat::from_rotation_z(a)), fixed: false });
             let (prev, at) = if i == 0 { (0, z(DVec3::ZERO)) } else { (i, z(DVec3::new(l, 0.0, 0.0))) };
-            mates.push(mate(MateType::Revolute, prev, at, i + 1, z(DVec3::ZERO)));
+            mates.push(SolverMate { flip_primary: true, ..mate(MateType::Revolute, prev, at, i + 1, z(DVec3::ZERO)) });
             p += DVec3::new(a.cos(), a.sin(), 0.0) * l;
         }
-        mates.push(mate(MateType::Revolute, n, z(DVec3::new(l, 0.0, 0.0)), 0, z(p)));
+        mates.push(SolverMate { flip_primary: true, ..mate(MateType::Revolute, n, z(DVec3::new(l, 0.0, 0.0)), 0, z(p)) });
         (bodies, mates)
+    }
+
+    /// A linkage off its mates goes back by the same least change whichever way its steps are solved.
+    #[test]
+    fn a_long_linkages_least_change_is_the_dense_one() {
+        let (mut bodies, mates) = zigzag_linkage(20);
+        for (i, b) in bodies.iter_mut().enumerate().skip(1) {
+            let at = |k: usize| ((i * 7 + k * 13) as f64).sin();
+            b.pose.origin += DVec3::new(at(0), at(1), at(2)) * 2e-3;
+            b.pose.rotation = DQuat::from_scaled_axis(DVec3::new(at(3), at(4), at(5)) * 0.05) * b.pose.rotation;
+        }
+        let driven = Driven::new(&bodies, &mates);
+        let start: Vec<Frame> = bodies.iter().map(|b| b.pose).collect();
+        let scale = characteristic_length(&start, &mates);
+        let free: Vec<usize> = (1..bodies.len()).collect();
+        let terms = (0..mates.len()).map(Term::Mate).collect();
+        let problem = Problem { bodies: &bodies, mates: &mates, relations: &[], drags: &[], driven: &driven, terms, scale };
+        let anchors: Vec<DVec3> = free.iter().map(|&b| anchor(&problem, b)).collect();
+        let mut held = start.clone();
+        levenberg_marquardt(&problem, &mut held, &free, scale, false);
+        let least = |dense: bool| {
+            let mut poses = held.clone();
+            least_change_by(&problem, &mut poses, &free, scale, &anchors, dense);
+            poses
+        };
+        let (dense, sparse) = (least(true), least(false));
+        let off = |a: &[Frame], b: &[Frame]| {
+            a.iter().zip(b).map(|(a, b)| a.origin.distance(b.origin).max(log_rot(a.rotation * b.rotation.inverse()).length())).fold(0.0, f64::max)
+        };
+        println!("held to least {:.2e}, dense to sparse {:.2e}", off(&held, &dense), off(&dense, &sparse));
+        assert!(off(&held, &dense) > 1e-5, "nothing to take back: {:.2e}", off(&held, &dense));
+        assert!(off(&dense, &sparse) < 1e-6, "the two end {:.2e} apart", off(&dense, &sparse));
+        let mut r = Vec::new();
+        residuals(&problem, &sparse, &mut r);
+        assert!(r.iter().all(|v| v.abs() < 1e-9), "the mates don't hold");
     }
 
     /// A drag step of a 92-link closed linkage (the whole group moves) in 300 ms at most (isaac's 93-part group, lead
