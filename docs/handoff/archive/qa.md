@@ -3499,3 +3499,13 @@ Alerts: bin/nextalert.sh in the background, again after each firing.
 - When the lead says published: `systemd-run --unit=qa-mac120 -E HOME=/root -E PATH=$PATH /bin/bash /root/qa-scratch/bin/macinst.sh 0.4.120 0.4.117 0.4.118` (macinst120.sh is the old form).
 - After rest70: compat/on0500b.ord (266, 5 done), then on0500c.ord (skasm's 7), all with v2takes76.sh and 8a590b2d. sm-u-hm-long is in next-0.4.121.list.
 
+### hat15 and the New look trial (12-28 10:39)
+**hat15 done (10:39):** v0.4.120 is right, v0.4.43's volumes were short (legs 1.11, lip 0.39 mm3 by base area x depth; the chamfer nearer to an exact 5 mm cut: 5,527.50 /
+5,537.04 / v0.4.43 5,542.68). Ticket CHAMFER-SPLINE-WALL-WIDE (core, P3). Left: the Mac mini from STEP (+0.325 of 715,929 mm3) by fine mesh after the verdict (vibe2 ~/tmp/qa/finemesh.py;
+fm5.sh isn't needed any more).
+**New look trial done (10:39):** 28 of 36 played (cap), 17 match, 2 the same in both looks, 9 differ, no P1: tooltips and a menu under a resting pointer, a view that is a little smaller
+(fc478: both corners snap to the axis; drag16-asm-parallel), the player's fixed pixel for `empty` (PLAYER-EMPTY-PIXEL-NEW-LOOK, psui, P2: 736 takes, so BEFORE the whole run) and
+NEW-LOOK-REPAIR-MENU-LIT (design, P3). Whole run: 2,326 takes at about 63 s = about 40 h of one app at worst (newlook/whole/cover.list; bin/wholego.sh), after the verdict.
+**vibe2 (lead 10:28):** order: 0.4.121's recordings (REPLACERELATEDSINCE, SHELL, NEXT3), then the rest. The long nightly run waits until 17:10. relstatus-0.4.120 ended (docs121.sh plays
+v0.4.120 itself). qa-left was stopped 10:29: after the verdict again with `p1check.sh mainc9994a9c left-c9994a9c.list left` (unit qa-left). Deleted there: cw119, old takes, apps, CLIs, releases 0.4.112-116.
+

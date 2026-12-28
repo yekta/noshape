@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-28 10:47)
+# QA handoff (agent qa; current state only, updated 2026-12-28 11:46)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,26 +7,28 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## START HERE, NEWEST (12-28 10:47; wins over everything below)
-**0.4.121 (lead 09:47): the verdict must be in before 16:57.** Each piece is checked as soon as it is in a green build, so only the rest is left at the end.
-- Units **qa-auto121b** (bin/auto121b.sh, until 15:40) and qa-auto121 (only waits for its queued SHELL and NEXT3 runs: don't stop it; stop: `touch compat/pieces/stop`; log compat/pieces/auto.log): a piece found in /root/green by its commit's
+## START HERE, NEWEST (12-28 11:46; wins over everything below)
+**0.4.121 (lead 11:10): the verdict is due by 16:45** (alert at 16:15). Each piece is checked as soon as it is in a green build, so only the rest is left at the end.
+- Units **qa-auto121b** (bin/auto121b.sh, until 15:40) and qa-auto121 (parent of the SHELL and NEXT3 runs: don't stop it; stop: `touch compat/pieces/stop`; log compat/pieces/auto.log): a piece found in /root/green by its commit's
   subject -> that app to vibe2 (bin/greenapp.sh), its recordings against v0.4.120 (run121.sh), and for Shell, skasm and core also that commit's CLI,
   the 190 public documents (bin/docs121.sh -> compat/docs121-<sha8>.txt) and the private ones (bin/priv121one.sh -> compat/priv121-<sha8>-{light,heavy}.txt).
 - What each piece touches: takes by group in compat/takes-0.4.121.list (counts: .txt; made by bin/pieces121.py, then bin/list121.py), documents in compat/pieces/documents.json.
 - Groups for what is still to land (10:46): SKASM = the two mate fixes (agent/skasm-mates), SHELL2 = bool-stack-r1 (plays SHELL and SHELL-LONG again), CORE2 = core-all2 (72 takes
   that finish a fillet, chamfer or pattern), DESIGN = design-p1's four commits, TK2 and REL = psui (their landing failed 10:31, coming again), SKETCH = skasm-sk (not in the cut unless it lands).
+- STATE 11:46: REPLACERELATEDSINCE (main of 09:11): 34 of 50 measured, 19 match, 15 same or better, none worse; its second ticket waits. SHELL plays since 11:30, then bool's pout; NEXT3 and
+  play118 (qa-zoom118) are in the lead's ~/.slot-aside-after and come back by themselves. The lead orders the queue; builds are first come, first served since 11:30.
+- **qa-docstack**: documents on bool's CLI 66397e57 (main + the whole Shell stack, sha1 checked) -> compat/docs121-66397e57.txt, priv121-66397e57-*.txt; light private bodies: 21, 0 differ. An Ok -> Error: tell bool and the lead
+  at once, with the case. The duplicate check on 9d0507ae was stopped; auto121b starts an early document check only for CORE2. The final commit still needs the full one.
+- **Final build after 15:00: message the lead when it starts** (goes first in line); keep vibe2 ~/agents/qa-bisect until then (CLI 9d0507ae built 11:43, so it is warm).
+- **TAKE-STARTS-MISSING** (live2 asked 11:29): 14 recordings have no start document; both of NEXT3's own and four of REPLACE are among them. Alert at 13:00: not landed = tell the lead. sum121.py counts them NOT MEASURED
+  now (0/N states within 2 s). When they land: play updsel, tworefs, tworefsb. Update all doesn't hold the release: psui's tests (read, they match live) + the hand check **qa-updall** (bin/updall.py, last in the queue -> compat/updall.txt).
+  Expected there: B "V1 -> new version", C "V1 -> V2"; Selective only B "V1 -> V1", its button dead; after: B has V2 with both on C's V2, A holds it, message "Versions of 2 instances updated."; v0.4.120 as the counter-check.
+- run.py sets NOSHAPE_NO_UPDATES (bc9057dd, queued 11:12: check that it landed); my copies too. vibe2 ~/tmp/qa/uipcfgs.py + rmuipcfg.py clear unused replay folders, one name a call.
 - When the lead names the commit: `systemd-run --unit=qa-go121 -E HOME=/root -E PATH=$PATH /bin/bash /root/qa-scratch/bin/go121.sh <sha>`; it takes green's app if the
   code is the same, and plays only what a later commit can still change (bin/left121.py -> compat/left121.txt). None of these scripts has run to its end yet.
-- Unit qa-warmcli builds main's CLI on vibe2, so that later builds are short.
 - qa-p1base and qa-next were stopped 09:53 (run121.sh plays each miss on v0.4.120 anyway): the never-played takes go on after the verdict (bin/after-hat15.sh).
-**hat15 done (10:39):** v0.4.120 is right, v0.4.43's volumes were short (legs 1.11, lip 0.39 mm3 by base area x depth; the chamfer nearer to an exact 5 mm cut: 5,527.50 /
-5,537.04 / v0.4.43 5,542.68). Ticket CHAMFER-SPLINE-WALL-WIDE (core, P3). Left: the Mac mini from STEP (+0.325 of 715,929 mm3) by fine mesh after the verdict (vibe2 ~/tmp/qa/finemesh.py;
-fm5.sh isn't needed any more).
-**New look trial done (10:39):** 28 of 36 played (cap), 17 match, 2 the same in both looks, 9 differ, no P1: tooltips and a menu under a resting pointer, a view that is a little smaller
-(fc478: both corners snap to the axis; drag16-asm-parallel), the player's fixed pixel for `empty` (PLAYER-EMPTY-PIXEL-NEW-LOOK, psui, P2: 736 takes, so BEFORE the whole run) and
-NEW-LOOK-REPAIR-MENU-LIT (design, P3). Whole run: 2,326 takes at about 63 s = about 40 h of one app at worst (newlook/whole/cover.list; bin/wholego.sh), after the verdict.
-**vibe2 (lead 10:28):** order: 0.4.121's recordings (REPLACERELATEDSINCE, SHELL, NEXT3), then the rest. The long nightly run waits until 17:10. relstatus-0.4.120 ended (docs121.sh plays
-v0.4.120 itself). qa-left was stopped 10:29: after the verdict again with `p1check.sh mainc9994a9c left-c9994a9c.list left` (unit qa-left). Deleted there: cw119, old takes, apps, CLIs, releases 0.4.112-116.
+**After the verdict:** the Mac mini from STEP (+0.325 of 715,929 mm3) by fine mesh (vibe2 ~/tmp/qa/finemesh.py); `p1check.sh mainc9994a9c left-c9994a9c.list left` (unit qa-left); the whole New look run
+(bin/wholego.sh main8a590b2d, about 40 h of one app at worst), only once psui's PLAYER-EMPTY-PIXEL-NEW-LOOK is on main. hat15 and the New look trial are done (no regression, no P1; details in the archive).
 
 ## Still true from the morning (12-28)
 - By hand for the verdict: private Shells (one has 2 edges fewer = a PASS, bool.md A), timing picks of compat/rows-0.4.121.list, core's saved picks (item 8 below), compat/pieces/expected.txt,
