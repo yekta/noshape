@@ -440,78 +440,79 @@ impl DrawingEditor {
             let lines = text.into_iter().enumerate().map(|(i, t)| (t, options.contains(&i))).collect();
             crate::drawing_panels::panel_text(serde_json::json!({ "kind": "drawing-panel", "title": "Hole table" }), lines)
         });
-        Some(
-            v_flex()
-                .id("dr-hole-table-dlg")
-                .absolute()
-                .top(px(DIALOG_TOP))
-                .left(px(self.dialog_left()))
-                .pb(px(noshape_ui::side_room(8.)))
-                .bg(pal.dialog_bg)
-                .map(|d| noshape_ui::padded(d, if noshape_ui::floating() { 252. } else { 200. }, 4.))
-                .map(noshape_ui::drawing_card)
-                .text_color(ink)
-                .text_size(noshape_ui::text_step(12.))
-                .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
-                .on_mouse_move(cx.listener(Self::pointer_off_sheet))
-                .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
-                .child(
-                    noshape_ui::padded_header(noshape_ui::drawing_bar(28., 11.), 4.)
-                        // With no view picked the title is invalid: red, its tooltip the rule (live2 drw-hole-table-empty-tips s3).
-                        .child(
-                            div()
-                                .id("hole-table-title")
-                                .flex_1()
-                                .when(!noshape_ui::floating(), |d| d.text_size(noshape_ui::text_step(13.)).font_weight(noshape_ui::medium()))
-                                .when(view_name.is_none(), |d| d.text_color(pal.error).tooltip(crate::ui::tooltip("All views in a hole table must be of a common singular part")))
-                                .child("Hole table"),
-                        )
-                        // Live: ✓ stays disabled until an origin is picked (a click places the table).
-                        .child(
-                            div()
-                                .id("hole-table-ok")
-                                .map(|d| noshape_ui::drawing_apply(d, false))
-                                .when(!origin, |d| d.opacity(noshape_ui::faded(0.3)))
-                                .child(crate::drawing_chrome::ok_check(16.))
-                                .when(editing.is_some(), |d| d.cursor_pointer().on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_hole_table_props(true, cx))))
-                                // Inserting (live 2131): ✓ closes the panel; the table follows the
-                                // pointer until a click places it.
-                                .when(editing.is_none() && origin, |d| d.cursor_pointer().on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.start_hole_table_placing(cx)))),
-                        )
-                        .child(div().id("hole-table-close").map(noshape_ui::drawing_cancel).cursor_pointer().child(crate::drawing_chrome::cancel_x(cx)).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
-                            if editing.is_some() {
-                                this.close_hole_table_props(false, cx);
-                            } else {
-                                this.tool = Tool::Select;
-                                this.hole_dlg = None;
-                                cx.notify();
-                            }
-                        }))),
-                )
-                .child(
-                    h_flex().px(px(noshape_ui::padded_side(8., 4.))).h(noshape_ui::md(26.)).gap(noshape_ui::between(6.)).child(crate::drawing_chrome::DrCheckbox::new("hole-table-loc").label("Show location data").checked(show).on_click(cx.listener(|this, on: &bool, _, cx| {
-                        if let Some(d) = &mut this.hole_dlg {
-                            d.show_location = *on;
+        let settings = v_flex()
+            .child(
+                h_flex().px(px(noshape_ui::padded_side(8., 4.))).h(noshape_ui::md(26.)).gap(noshape_ui::between(6.)).child(crate::drawing_chrome::DrCheckbox::new("hole-table-loc").label("Show location data").checked(show).on_click(cx.listener(|this, on: &bool, _, cx| {
+                    if let Some(d) = &mut this.hole_dlg {
+                        d.show_location = *on;
+                    }
+                    cx.notify();
+                }))),
+            )
+            .when(show, |v| v.child(row("Location precision", select("hole-table-precision", precision_label, if noshape_ui::floating() { 132. } else { 85. }, precisions).into_any_element())))
+            .when(!show, |v| {
+                v.child(h_flex().px(px(noshape_ui::padded_side(8., 4.))).h(noshape_ui::md(26.)).gap(noshape_ui::between(6.)).child(crate::drawing_chrome::DrCheckbox::new("hole-table-collapse").label("Collapse tags").checked(d.collapse_tags).on_click(cx.listener(|this, on: &bool, _, cx| {
+                    if let Some(d) = &mut this.hole_dlg {
+                        d.collapse_tags = *on;
+                    }
+                    cx.notify();
+                }))))
+            })
+            .child(views_box)
+            .child(row("Sheet", sheet_select))
+            .child(row("Order", select("hole-table-order", if d.bottom_to_top { "Bottom to top".into() } else { "Top to bottom".into() }, 148., orders).into_any_element()))
+            .child(div().ml(noshape_ui::text_inset()).px(px(noshape_ui::padded_side(9., 4.))).pt(noshape_ui::spaced(6.)).text_size(noshape_ui::text_step(12.)).map(noshape_ui::corner_title).child("Select fixed corner"))
+            .child(h_flex().pl(px(noshape_ui::padded_side(12., 4.))).pt(noshape_ui::spaced(6.)).gap(noshape_ui::between(24.)).children(corners));
+        let left = px(self.dialog_left());
+        let card = v_flex()
+            .id("dr-hole-table-dlg")
+            .absolute()
+            .top(px(DIALOG_TOP))
+            .left(px(0.))
+            .pb(px(noshape_ui::side_room(8.)))
+            .bg(pal.dialog_bg)
+            .map(|d| noshape_ui::padded(d, if noshape_ui::floating() { 252. } else { 200. }, 4.))
+            .map(noshape_ui::drawing_card)
+            .text_color(ink)
+            .text_size(noshape_ui::text_step(12.))
+            .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
+            .on_mouse_move(cx.listener(Self::pointer_off_sheet))
+            .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
+            .child(
+                noshape_ui::padded_header(noshape_ui::drawing_bar(28., 11.), 4.)
+                    // With no view picked the title is invalid: red, its tooltip the rule (live2 drw-hole-table-empty-tips s3).
+                    .child(
+                        div()
+                            .id("hole-table-title")
+                            .flex_1()
+                            .when(!noshape_ui::floating(), |d| d.text_size(noshape_ui::text_step(13.)).font_weight(noshape_ui::medium()))
+                            .when(view_name.is_none(), |d| d.text_color(pal.error).tooltip(crate::ui::tooltip("All views in a hole table must be of a common singular part")))
+                            .child("Hole table"),
+                    )
+                    // Live: ✓ stays disabled until an origin is picked (a click places the table).
+                    .child(
+                        div()
+                            .id("hole-table-ok")
+                            .map(|d| noshape_ui::drawing_apply(d, false))
+                            .when(!origin, |d| d.opacity(noshape_ui::faded(0.3)))
+                            .child(crate::drawing_chrome::ok_check(16.))
+                            .when(editing.is_some(), |d| d.cursor_pointer().on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_hole_table_props(true, cx))))
+                            // Inserting (live 2131): ✓ closes the panel; the table follows the
+                            // pointer until a click places it.
+                            .when(editing.is_none() && origin, |d| d.cursor_pointer().on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.start_hole_table_placing(cx)))),
+                    )
+                    .child(div().id("hole-table-close").map(noshape_ui::drawing_cancel).cursor_pointer().child(crate::drawing_chrome::cancel_x(cx)).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                        if editing.is_some() {
+                            this.close_hole_table_props(false, cx);
+                        } else {
+                            this.tool = Tool::Select;
+                            this.hole_dlg = None;
+                            cx.notify();
                         }
-                        cx.notify();
                     }))),
-                )
-                .when(show, |v| v.child(row("Location precision", select("hole-table-precision", precision_label, if noshape_ui::floating() { 132. } else { 85. }, precisions).into_any_element())))
-                .when(!show, |v| {
-                    v.child(h_flex().px(px(noshape_ui::padded_side(8., 4.))).h(noshape_ui::md(26.)).gap(noshape_ui::between(6.)).child(crate::drawing_chrome::DrCheckbox::new("hole-table-collapse").label("Collapse tags").checked(d.collapse_tags).on_click(cx.listener(|this, on: &bool, _, cx| {
-                        if let Some(d) = &mut this.hole_dlg {
-                            d.collapse_tags = *on;
-                        }
-                        cx.notify();
-                    }))))
-                })
-                .child(views_box)
-                .child(row("Sheet", sheet_select))
-                .child(row("Order", select("hole-table-order", if d.bottom_to_top { "Bottom to top".into() } else { "Top to bottom".into() }, 148., orders).into_any_element()))
-                .child(div().ml(noshape_ui::text_inset()).px(px(noshape_ui::padded_side(9., 4.))).pt(noshape_ui::spaced(6.)).text_size(noshape_ui::text_step(12.)).map(noshape_ui::corner_title).child("Select fixed corner"))
-                .child(h_flex().pl(px(noshape_ui::padded_side(12., 4.))).pt(noshape_ui::spaced(6.)).gap(noshape_ui::between(24.)).children(corners))
-                .into_any_element(),
-        )
+            )
+            .child(if noshape_ui::floating() { div().id("hole-table-settings").min_h_0().overflow_y_scroll().child(settings).into_any_element() } else { settings.into_any_element() });
+        Some(noshape_ui::picker_held(card, left).into_any_element())
     }
 
     /// The Views group (live drw-hole-table-properties 1–9): "Views" alone, blue, until a view is picked; then a

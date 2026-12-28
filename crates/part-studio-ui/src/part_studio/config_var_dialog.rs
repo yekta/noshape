@@ -216,7 +216,7 @@ impl PartStudioView {
             div()
                 .id(SharedString::from(format!("vi-kind-{i}")))
                 .map(|d| crate::ui_script::mark(d, move || format!("tab:{label}")))
-                .flex_1()
+                .map(|d| if noshape_ui::floating() { d.flex_auto() } else { d.flex_1() })
                 .h(noshape_ui::md(26.))
                 .flex()
                 .items_center()

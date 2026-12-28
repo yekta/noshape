@@ -2011,7 +2011,7 @@ impl Render for ReleaseDialog {
                 .items_center()
                 .justify_center()
                 .rounded(px(noshape_ui::t().radius.control))
-                .map(|d| noshape_ui::icon_square(d, 26., 26.))
+                .size(noshape_ui::md(26.))
                 .cursor_pointer()
                 .hover(|d| d.bg(noshape_ui::pointed(noshape_ui::role::surface_band())))
                 .child(crate::assets::icon(icon, 18., cx))

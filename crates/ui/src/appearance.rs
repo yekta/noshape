@@ -114,12 +114,12 @@ pub fn appearance_chosen_corner() -> Pixels {
 
 /// The row of the chosen colour, a gap below the swatches.
 pub fn appearance_colour_row(row: Div) -> Div {
-    if floating() { row.mt(px(4.)) } else { row }
+    if floating() { row.mt(px(4.)).px(px(5.)) } else { row }
 }
 
 /// The row of the colour's code, a gap below the chosen colour: its fields share the dialog's width.
 pub fn appearance_code_row(row: Div) -> Div {
-    if floating() { row.mt(px(4.)).justify_between() } else { row }
+    if floating() { row.mt(px(4.)).px(px(5.)).justify_between() } else { row }
 }
 
 /// After each field of [`appearance_code_row`] and the A slider's.

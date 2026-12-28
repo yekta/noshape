@@ -439,7 +439,8 @@ pub fn page_swatch<E: Styled>(mut swatch: E, hex: u32) -> E {
     let t = t();
     let line = swatch.style().border_color.filter(|line| line.s > 0.25);
     let edge = line.unwrap_or_else(|| paint(t.border.control));
-    swatch.bg(paint(noshape_theme::Color::rgb(hex))).rounded(px(t.radius.small)).border(px(t.size.border)).border_color(edge)
+    let corner = if crate::own_height(&mut swatch).is_some_and(|h| h >= t.size.control) { t.radius.control } else { t.radius.small };
+    swatch.bg(paint(noshape_theme::Color::rgb(hex))).rounded(px(corner)).border(px(t.size.border)).border_color(edge)
 }
 
 /// A menu or list of choices with a screen's own box: its lines are [`crate::list_item`]s.
