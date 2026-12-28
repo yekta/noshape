@@ -1,11 +1,11 @@
-# design: current state (2026-12-28 10:36 UTC)
+# design: current state (2026-12-28 11:00 UTC)
 
 Older sections: `git log -p -- docs/handoff/design.md`. Orders and rules: /root/lead-scratch/design/prompt-common.txt, prompt-design.txt,
 docs/DESIGN.md, docs/DECISIONS.md. Scripts and logs: /root/design-scratch.
 
 ## Next, in this order
 1. **Part 1 of the Classic comparison** (`cr3b.log`, `CRB-DONE`; spark ticket 2508587): read every line with
-   `timeout 100 ssh spark python3 -I - 1 < earlyk.py`, look at crops with `cmpk.py`. A real change: fix it in design-next, `restack.sh 15`.
+   `timeout 100 ssh spark python3 -I - 1 < earlyk.py`, look at crops with `cmpk.py`. A real change: fix it in design-next, `restack.sh 16`.
 2. **Land the four pieces together** at once when each difference is explained: `bash landprep.sh`, then unit design-land0 (chkland.sh in
    worktree design-next, `NOSHAPE_LAND_QUEUE_HOST=vibe2`). Tell look the final sha. No need to ask the lead.
 3. Land agent/design-switch, then agent/design-even: each rebased, compiled, tested, Classic unchanged, alone.
@@ -16,7 +16,7 @@ docs/DESIGN.md, docs/DECISIONS.md. Scripts and logs: /root/design-scratch.
 - **agent/design-p1**, worktree design-next, tip `9a5cb73ab2`: the four pieces (shared parts; drawings; Part Studio, assembly, Variable
   Studio; the rest). Its dark-colour fix (Isolate's slider ring, the name on a dragged instance) isn't compiled yet: the land check does it.
 - **agent/design-switch**, worktree design-switch, tip `4d8c02a034`: one commit.
-- **agent/design-even**, worktree design-even: 15 commits on the switch (step 5's points 1, 3-5, 7, 8a-8d, the drawing dialogs' switches, the
+- **agent/design-even**, worktree design-even: 16 commits on the switch (step 5's points 1, 3-5, 7, 8a-8d, the drawing dialogs' switches, the
   pickers' search fields). Not compiled since its rebase; spark builds its app in the picture ticket.
 
 ## Classic comparison (nothing may differ)
@@ -31,6 +31,15 @@ docs/DESIGN.md, docs/DECISIONS.md. Scripts and logs: /root/design-scratch.
 ## Clicks that seemed lost in New (qa, 10:33): the player, not the app
 - asm-standard-content-edit-instance s4: the player clicks live's fixed pixel (1560, 960), which is on the tab bar in New.
 - fc478-front-cut-g s40: both corners snap to the axis (live's first was 8 px off it and didn't); the rectangle has no width. qa has been told.
+
+## NEW-LOOK-REPAIR-MENU-LIT (P3, qa): coded on design-even, not compiled
+- Not only repair mode: in New, Part Studio's right-click menus in the 3D view open with their first row lit (seen in a new document and on the
+  origin; the flat view and sheet metal menus go the same way). They opened exactly at the pointer, and New's first row reacts up to the menu's edge.
+- Now 2 px below the pointer in New (`os_menu::at_pointer`, used by `os_menu::open` and `render_context_menu`); Classic stays. The assembly's own
+  graphics menu had the 2 px already.
+- To do: a test in the New look (list_feel_tests.rs `graphics_menu`: no row highlighted), then play it again:
+  `cd /root/design-scratch/clk; bash one.sh 184 light wo` (also `wa`, and `wb` = repair mode; `--app` in one.sh must be the new app); tick the ticket.
+- The app for the pictures (ringev) was copied from design-even at 10:11, before this commit: copy the tree again before ticket 1866887 starts.
 
 ## Running or waiting (background, logs in /root/design-scratch)
 - `design-red25` (ymini2, parked by the lead): clippy of pieces 3, 2, 1, then design-even's tests.
