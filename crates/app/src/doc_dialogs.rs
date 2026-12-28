@@ -355,8 +355,8 @@ impl WorkspaceUnits {
             .pb(noshape_ui::card_gap(10.))
             .gap(noshape_ui::card_gap(3.))
             .items_end()
-            .child(v_flex().child(div().pl(noshape_ui::inset(5.)).pt(noshape_ui::spaced(5.)).text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).child(label)).child(unit))
-            .child(v_flex().child(div().pl(noshape_ui::inset(5.)).pt(noshape_ui::spaced(5.)).text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).child("Display decimals")).child(decimals))
+            .child(v_flex().child(div().debug_selector({ let l = label.clone(); move || format!("wu-name-{l}") }).ml(noshape_ui::text_inset()).pl(noshape_ui::inset(5.)).pt(noshape_ui::spaced(5.)).text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).child(label)).child(unit))
+            .child(v_flex().child(div().ml(noshape_ui::text_inset()).pl(noshape_ui::inset(5.)).pt(noshape_ui::spaced(5.)).text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).child("Display decimals")).child(decimals))
             .into_any_element()
     }
 }

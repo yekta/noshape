@@ -1106,7 +1106,8 @@ fn in_the_new_look_the_reference_managers_documents_stand_clear_of_its_line(cx: 
     assert!((newer.left() - first.left()).abs() <= px(4.) && (newer.right() - last.right()).abs() <= px(4.), "{newer:?} {first:?} {last:?}");
 }
 
-/// The line under Workspace units' title is as wide as the settings under it.
+/// The line under Workspace units' title is as wide as the settings under it, and a setting's name starts with the text
+/// in its field, not with the field's shape.
 #[gpui::test]
 fn in_the_new_look_workspace_units_line_is_as_wide_as_its_settings(cx: &mut TestAppContext) {
     if noshape_ui_test_support::run_in_each_theme(module_path!(), "in_the_new_look_workspace_units_line_is_as_wide_as_its_settings", crate::theme::set_dark).is_some() || !noshape_ui::floating() {
@@ -1121,4 +1122,5 @@ fn in_the_new_look_workspace_units_line_is_as_wide_as_its_settings(cx: &mut Test
     let mut at = |id: &'static str| vcx.debug_bounds(id).unwrap_or_else(|| panic!("{id} not drawn"));
     let [line, unit, decimals] = ["line-over-fields", "wu-Length default unit", "wu-Length display decimals"].map(&mut at);
     assert_eq!((line.left(), line.right()), (unit.left(), decimals.right()));
+    assert_eq!(at("wu-name-Length default unit").left(), unit.left() + noshape_ui::text_inset());
 }

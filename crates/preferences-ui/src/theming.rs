@@ -382,6 +382,7 @@ impl Render for ThemingPrefsView {
                 .text_size(noshape_ui::text_step(13.33))
                 .text_color(p().link)
                 .map(noshape_ui::page_link)
+                .map(noshape_ui::bare_text)
                 .cursor_pointer()
                 .child(tr("Open the folder for your own themes"))
                 .on_click(|_, _, cx| open_folder(cx)),
