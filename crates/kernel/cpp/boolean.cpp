@@ -16503,11 +16503,14 @@ static TopoDS_Shape volumes_between(const std::vector<TopoDS_Shape>& shapes, dou
   return res;
 }
 
-OpOut op_enclose(const OcShapeList& shapes)
+OpOut op_enclose(const OcShapeList& given)
 {
-  if (shapes.items.empty())
+  if (given.items.empty())
     fail_invalid("enclose needs shapes");
-  check_all(shapes.items, "enclose input");
+  check_all(given.items, "enclose input");
+  // (MakerVolume raises tolerances and adds curves on the shapes it is given: not on the parts' own.)
+  const OwnCopies    own({&given});
+  const OcShapeList& shapes = own[0];
   HHist              hist;
   std::string        why;
   const TopoDS_Shape res = volumes_between(shapes.items, 1.0, hist, why);
