@@ -1,0 +1,4558 @@
+{
+ "scenario": "hm1228-drw-masspart--t1",
+ "recorded": "2026-12-28T06:53:57.536Z",
+ "app": {
+  "name": "live",
+  "version": "web runtime 4c2d0459d25659e861f8",
+  "platform": "linux (Chrome over CDP, software GL)",
+  "viewport": [
+   1919,
+   992
+  ],
+  "recorder": "2026-11-14.2 d795b07b + live2 2026-12-16.1"
+ },
+ "live": {
+  "document": "644517511b64134f38edd2ae",
+  "workspace": "b3f761018dee07404eee9fb0",
+  "element": "cc456dee83a065dcae109f75",
+  "start": "block-drawing",
+  "startElement": "40a0ffc6dd06ae7f02cd1191",
+  "runner": "live2 .nstate-uip-2.json"
+ },
+ "start": {
+  "focus": {
+   "kind": "other",
+   "tag": "iframe"
+  },
+  "dialog": null,
+  "dialogs": [],
+  "panels": null,
+  "list": null,
+  "selection": {
+   "count": 0,
+   "items": []
+  },
+  "features": {
+   "rows": [],
+   "rollbackAfter": null
+  },
+  "parts": [],
+  "undo": {
+   "undo": false,
+   "redo": false
+  },
+  "message": null,
+  "tooltip": null,
+  "sketch": null,
+  "drawing": {
+   "tab": "Part 1 Drawing 1 (2)",
+   "sheet": "Sheet1",
+   "sheets": [
+    "Sheet1"
+   ],
+   "tool": null,
+   "views": [
+    {
+     "name": "Front",
+     "kind": "base",
+     "position": [
+      81,
+      81
+     ],
+     "parent": null,
+     "scale": "1:1",
+     "brokenOut": 0
+    },
+    {
+     "name": "Isometric",
+     "kind": "isometric",
+     "position": [
+      198.4,
+      160.8
+     ],
+     "parent": "Front",
+     "scale": "1:1",
+     "brokenOut": 0
+    },
+    {
+     "name": "Right",
+     "kind": "projected",
+     "position": [
+      198.4,
+      81
+     ],
+     "parent": "Front",
+     "scale": "1:1",
+     "brokenOut": 0
+    },
+    {
+     "name": "Top",
+     "kind": "projected",
+     "position": [
+      81,
+      160.8
+     ],
+     "parent": "Front",
+     "scale": "1:1",
+     "brokenOut": 0
+    }
+   ],
+   "annotations": [],
+   "selection": [],
+   "viewport": {
+    "sheet_px": [
+     432,
+     110,
+     1526,
+     955
+    ],
+    "sheet_mm": [
+     279.4,
+     215.9
+    ],
+    "mmPerPixel": 0.25539
+   }
+  }
+ },
+ "steps": [
+  {
+   "step": 1,
+   "do": {
+    "do": "click",
+    "on": {
+     "doc_tab": "Part Studio 1"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 237022,
+   "tmove": 237679,
+   "moves": 2,
+   "mt": [
+    237679,
+    237689,
+    237707,
+    237739,
+    237765,
+    237791,
+    237979,
+    237998,
+    238143,
+    238197,
+    238269,
+    238320,
+    238404,
+    238495,
+    238588,
+    238662,
+    238756,
+    238880,
+    239036,
+    239111,
+    239174,
+    239247,
+    239296,
+    239381,
+    239430,
+    239485,
+    239541,
+    239608,
+    240033,
+    240059,
+    240123,
+    240215,
+    240347,
+    240419,
+    240527,
+    240582,
+    240654,
+    240793,
+    240897,
+    241023,
+    241124,
+    241232,
+    241324,
+    241397,
+    241469,
+    241529,
+    241606,
+    241689,
+    241770,
+    241821,
+    241913,
+    241993,
+    242275,
+    242301,
+    242366,
+    242409,
+    242485,
+    242595,
+    242690,
+    242848,
+    242978,
+    243088,
+    243187,
+    243293,
+    243400,
+    243481,
+    243548,
+    243599,
+    243659,
+    243699,
+    243783,
+    243830,
+    243894,
+    243961,
+    243995,
+    244050,
+    244126,
+    244195,
+    244273,
+    244319,
+    244370,
+    244416,
+    244494,
+    244575,
+    244638,
+    244718,
+    244792,
+    244862,
+    244919,
+    244985,
+    245061,
+    245416,
+    245432,
+    245450,
+    245502,
+    245591,
+    245685,
+    246061,
+    246169,
+    246192,
+    246222,
+    246273,
+    246352,
+    246395,
+    246441,
+    246497,
+    246572,
+    246632,
+    246737,
+    246795,
+    246874,
+    246948,
+    247231
+   ],
+   "tdown": 247231,
+   "at": [
+    1583,
+    976
+   ],
+   "atExact": [
+    1583.15625,
+    975.5
+   ],
+   "state": null,
+   "quick": true,
+   "t": 247667,
+   "te": 247667
+  },
+  {
+   "step": 2,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 6000,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 247668,
+   "state": null,
+   "quick": true,
+   "t": 253974,
+   "te": 253974
+  },
+  {
+   "step": 3,
+   "do": {
+    "do": "rclick",
+    "on": {
+     "part": "Part 1"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 253975,
+   "tmove": 254456,
+   "moves": 2,
+   "mt": [
+    254456,
+    254471,
+    254482,
+    254492,
+    254509,
+    254547,
+    254579,
+    254607,
+    254657,
+    254695,
+    254802,
+    254817,
+    254830,
+    254846,
+    254863,
+    254878,
+    254889,
+    254910,
+    254924,
+    254945,
+    254960,
+    254972,
+    254991,
+    255007,
+    255027,
+    255043,
+    255057,
+    255078,
+    255090,
+    255106,
+    255126,
+    255146,
+    255161,
+    255173,
+    255190,
+    255207,
+    255231,
+    255248,
+    255262,
+    255273,
+    255290,
+    255306,
+    255328,
+    255343,
+    255359,
+    255373,
+    255389,
+    255407,
+    255426,
+    255442,
+    255458,
+    255474,
+    255489,
+    255507,
+    255527,
+    255543,
+    255560,
+    255573,
+    255592,
+    255608,
+    255628,
+    255647,
+    255670,
+    255683,
+    255694,
+    255707,
+    255725,
+    255742,
+    255765,
+    255782,
+    255795,
+    255813,
+    255832,
+    255855,
+    255873,
+    255883,
+    255895,
+    255907,
+    255930,
+    255946,
+    255963,
+    255975,
+    255991,
+    256006,
+    256028,
+    256050,
+    256062,
+    256074,
+    256090,
+    256108,
+    256126,
+    256150,
+    256166,
+    256179,
+    256191,
+    256206,
+    256228,
+    256249,
+    256263,
+    256276,
+    256294,
+    256308,
+    256326,
+    256348,
+    256367,
+    256381,
+    256393,
+    256412,
+    256434,
+    256454,
+    256470,
+    256482,
+    256493,
+    256510,
+    256539,
+    256559,
+    256571,
+    256587,
+    256599,
+    256615,
+    256636,
+    256651,
+    256667,
+    256682,
+    256697,
+    256709,
+    256725,
+    256747,
+    256763,
+    256782,
+    256793,
+    256808,
+    256825,
+    256845,
+    256863,
+    256877,
+    256907,
+    256946,
+    256962,
+    256975,
+    256991,
+    257007,
+    257028,
+    257046,
+    257089,
+    257379,
+    257473,
+    257489,
+    257518,
+    257570,
+    257847
+   ],
+   "tdown": 257847,
+   "at": [
+    112,
+    690
+   ],
+   "atExact": [
+    112,
+    690
+   ],
+   "state": null,
+   "quick": true,
+   "t": 258142,
+   "te": 258142
+  },
+  {
+   "step": 4,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1000,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 258142,
+   "state": null,
+   "quick": true,
+   "t": 259152,
+   "te": 259152
+  },
+  {
+   "step": 5,
+   "do": {
+    "do": "click",
+    "on": {
+     "menu": "Assign material\u2026"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 259153,
+   "tmove": 263199,
+   "moves": 3,
+   "mt": [
+    263199,
+    263211,
+    263226,
+    263250,
+    263270,
+    263291,
+    263330,
+    263377,
+    263398,
+    263417,
+    263443,
+    263469,
+    263492,
+    263516,
+    263548,
+    263567,
+    263586,
+    263612,
+    263637,
+    263656,
+    263694,
+    263718,
+    263746,
+    263786,
+    263820,
+    263845,
+    263855,
+    263891,
+    263910,
+    263921,
+    263956,
+    263976,
+    264005,
+    264291,
+    264299,
+    264310,
+    264325,
+    265042
+   ],
+   "tdown": 265042,
+   "at": [
+    214,
+    380
+   ],
+   "atExact": [
+    214,
+    380
+   ],
+   "state": null,
+   "quick": true,
+   "t": 265184,
+   "te": 265184
+  },
+  {
+   "step": 6,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 2700,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 265184,
+   "state": null,
+   "quick": true,
+   "t": 267897,
+   "te": 267897
+  },
+  {
+   "step": 7,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/pickmat.js",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 267897,
+   "tdown": 268464,
+   "tmove": 268464,
+   "moves": 1,
+   "mt": [
+    268464,
+    268475,
+    268489,
+    268508,
+    268525,
+    268545,
+    268579,
+    268616,
+    268639,
+    268653,
+    268665,
+    268678,
+    268692,
+    268706,
+    268729,
+    268745,
+    268757,
+    268772,
+    268791,
+    268809,
+    268835,
+    268853,
+    268892,
+    268922,
+    268956,
+    268969,
+    268995,
+    269007,
+    269024,
+    269049,
+    269062,
+    269074,
+    269103,
+    269151,
+    269171,
+    269185,
+    269200,
+    269237,
+    269280
+   ],
+   "js": [
+    {
+     "t": "Library Custom Variable Onshape Material Library - None - No material assigned",
+     "c": [
+      "DIV.ns-feature-parameter material-control",
+      "DIV.ui-select-match",
+      "SPAN.btn btn-default form-control ui-select-toggle",
+      "DIV.os-fit ui-select-container ui-select-bootstrap dro",
+      "SPAN.ui-select-match-text pull-left",
+      "SPAN."
+     ],
+     "at": [
+      414.8359375,
+      707.5859375
+     ],
+     "rows": [],
+     "w": 1
+    },
+    {
+     "t": "Library Custom Variable Onshape Material Library - None - Density: 0.000e+0 lb/in3 300 Series Stainless Steel Density: 2.836e-1 lb/in3 400 Series Stainless Steel Density: 2.789e-1 lb/in3 A2 Stainless Steel Density: 2.901e-1 lb/in3 A4 Stainless Steel Density: 2",
+     "c": [
+      "DIV."
+     ],
+     "at": [
+      417.5,
+      745.296875
+     ],
+     "rows": [
+      "- None - Density: 0.000e+0 lb/in3",
+      "300 Series Stainless Steel Density: 2.836e-1 lb/in3",
+      "400 Series Stainless Steel Density: 2.789e-1 lb/in3",
+      "A2 Stainless Steel Density: 2.901e-1 lb/in3",
+      "A4 Stainless Steel Density: 2.887e-1 lb/in3",
+      "ABS Density: 3.801e-2 lb/in3",
+      "ABS M30 Density: 3.757e-2 lb/in3",
+      "Acetal (Delrin) Density: 4.899e-2 lb/in3"
+     ]
+    },
+    {
+     "t": "Library Custom Variable Onshape Material Library Aluminum Density: 9.754e-2 lb/in3 Aluminum - 1060 Density: 9.754e-2 lb/in3 Aluminum - 1100 Density: 9.827e-2 lb/in3 Aluminum - 2024 Density: 1.004e-1 lb/in3 Aluminum - 356 Density: 9.700e-2 lb/in3 Aluminum - 380",
+     "c": [],
+     "at": null,
+     "rows": [
+      "Aluminum Density: 9.754e-2 lb/in3",
+      "Aluminum - 1060 Density: 9.754e-2 lb/in3",
+      "Aluminum - 1100 Density: 9.827e-2 lb/in3",
+      "Aluminum - 2024 Density: 1.004e-1 lb/in3",
+      "Aluminum - 356 Density: 9.700e-2 lb/in3",
+      "Aluminum - 380 Density: 1.000e-1 lb/in3",
+      "Aluminum - 5052 Density: 9.682e-2 lb/in3",
+      "Aluminum - 6061 Density: 9.827e-2 lb/in3"
+     ]
+    },
+    {
+     "t": "Library Custom Variable Onshape Material Library Aluminum Name Density (lb/in\u00b3) Poisson's ratio Young's modulus (psi) Tensile yield strength (psi) Ultimate tensile strength (psi) Compressive yield strength (psi) Ultimate compressive strength (psi)",
+     "c": [],
+     "at": null,
+     "rows": []
+    }
+   ],
+   "state": null,
+   "quick": true,
+   "t": 275122,
+   "te": 275122
+  },
+  {
+   "step": 8,
+   "do": {
+    "do": "shot",
+    "name": "part1-material"
+   },
+   "ok": true,
+   "ti": 275122,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1228-drw-masspart--t1-part1-material.png",
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "input",
+     "label": null,
+     "text": "",
+     "selection": [
+      0,
+      0
+     ],
+     "all": false
+    },
+    "dialog": {
+     "kind": "material",
+     "title": "Material",
+     "tabs": [
+      {
+       "label": "Library",
+       "selected": true
+      },
+      {
+       "label": "Custom",
+       "selected": false
+      },
+      {
+       "label": "Variable",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "Library",
+       "kind": "select",
+       "value": "Onshape Material Library"
+      },
+      {
+       "label": "Material",
+       "kind": "select",
+       "value": "Aluminum",
+       "open": false
+      },
+      {
+       "label": "Name",
+       "kind": "input",
+       "value": "Aluminum",
+       "readonly": true
+      },
+      {
+       "label": "Density (lb/in\u00b3)",
+       "kind": "input",
+       "value": "0.098",
+       "readonly": true
+      },
+      {
+       "label": "Poisson's ratio",
+       "kind": "input",
+       "value": "0.33",
+       "readonly": true
+      },
+      {
+       "label": "Young's modulus (psi)",
+       "kind": "input",
+       "value": "9993100.13",
+       "readonly": true
+      },
+      {
+       "label": "Tensile yield strength (psi)",
+       "kind": "input",
+       "value": "4003.042",
+       "readonly": true
+      },
+      {
+       "label": "Ultimate tensile strength (psi)",
+       "kind": "input",
+       "value": "9993.1",
+       "readonly": true
+      },
+      {
+       "label": "Compressive yield strength (psi)",
+       "kind": "input",
+       "value": "0",
+       "readonly": true
+      },
+      {
+       "label": "Ultimate compressive strength (psi)",
+       "kind": "input",
+       "value": "0",
+       "readonly": true
+      }
+     ],
+     "assigned": null
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "material-dialog",
+      "title": "Material",
+      "text": "Material / Library / Custom / Variable / Onshape Material Library / Aluminum / Name / Density (lb/in\u00b3) / Poisson's ratio / Young's modulus (psi) / Tensile yield strength (psi) / Ultimate tensile strength (psi) / Compressive yield strength (psi) / Ultimate compressive strength (psi)",
+      "inputs": [
+       {
+        "placeholder": null,
+        "value": ""
+       },
+       {
+        "placeholder": null,
+        "value": "Aluminum"
+       },
+       {
+        "placeholder": null,
+        "value": "0.098"
+       },
+       {
+        "placeholder": null,
+        "value": "0.33"
+       },
+       {
+        "placeholder": null,
+        "value": "9993100.13"
+       },
+       {
+        "placeholder": null,
+        "value": "4003.042"
+       },
+       {
+        "placeholder": null,
+        "value": "9993.1"
+       },
+       {
+        "placeholder": null,
+        "value": "0"
+       },
+       {
+        "placeholder": null,
+        "value": "0"
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": {
+     "error": "translation failed <a class=osx-import-filename href='6b3207bbfae1311745c154c9'>{1}</a> failed to translate."
+    },
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 287057,
+   "te": 287057
+  },
+  {
+   "step": 9,
+   "do": {
+    "do": "click",
+    "on": {
+     "button": "ok"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 287057,
+   "tmove": 287096,
+   "moves": 2,
+   "mt": [
+    287097,
+    287116,
+    287155,
+    287199,
+    287246,
+    287293,
+    287374,
+    287450,
+    287530,
+    287628,
+    287667,
+    287764,
+    287845,
+    287894,
+    287984,
+    288268
+   ],
+   "tdown": 288268,
+   "at": [
+    523,
+    605
+   ],
+   "atExact": [
+    523,
+    605
+   ],
+   "state": null,
+   "quick": true,
+   "t": 288497,
+   "te": 288497
+  },
+  {
+   "step": 10,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 3000,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 288498,
+   "state": null,
+   "quick": true,
+   "t": 291515,
+   "te": 291515
+  },
+  {
+   "step": 11,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/drwtab.js",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 291515,
+   "tdown": 292965,
+   "tmove": 292965,
+   "moves": 1,
+   "mt": [
+    292965,
+    292979,
+    292993,
+    293009,
+    293040,
+    293051,
+    293063,
+    293075,
+    293091,
+    293109,
+    293133,
+    293146,
+    293159,
+    293172,
+    293192,
+    293210,
+    293237,
+    293251,
+    293262,
+    293274,
+    293292,
+    293312,
+    293331,
+    293341,
+    293356,
+    293371,
+    293394,
+    293411,
+    293426,
+    293440,
+    293456,
+    293472,
+    293490,
+    293510,
+    293527,
+    293543,
+    293563,
+    293577,
+    293608,
+    293638,
+    293653,
+    293671,
+    293688,
+    293706,
+    293724,
+    293745,
+    293758,
+    293774,
+    293800,
+    293818,
+    293838,
+    293851,
+    293884,
+    293898,
+    293915,
+    293946,
+    293969
+   ],
+   "js": {
+    "nm": "Part 1 Drawing 1 (2)",
+    "out": [
+     {
+      "k": 15,
+      "name": "Part 1 Drawing 1 (2)",
+      "x": 890.484375,
+      "at": [
+       950.484375,
+       974.5
+      ],
+      "active": false
+     },
+     {
+      "k": 15,
+      "name": "Part 1 Drawing 1 (2)",
+      "x": 890.484375,
+      "at": [
+       950.484375,
+       975
+      ],
+      "active": true
+     }
+    ]
+   },
+   "state": null,
+   "quick": true,
+   "t": 298143,
+   "te": 298144
+  },
+  {
+   "step": 12,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 9000,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 298144,
+   "state": null,
+   "quick": true,
+   "t": 307150,
+   "te": 307150
+  },
+  {
+   "step": 13,
+   "do": {
+    "do": "key",
+    "key": "ctrl+q",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 307151,
+   "tdown": 307152,
+   "state": null,
+   "quick": true,
+   "t": 307179,
+   "te": 307179
+  },
+  {
+   "step": 14,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 8000,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 307179,
+   "state": null,
+   "quick": true,
+   "t": 315191,
+   "te": 315191
+  },
+  {
+   "step": 15,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 2000,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 315192,
+   "state": null,
+   "quick": true,
+   "t": 317209,
+   "te": 317209
+  },
+  {
+   "step": 16,
+   "do": {
+    "do": "key",
+    "key": "ctrl+s",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 317209,
+   "tdown": 317209,
+   "state": null,
+   "quick": true,
+   "t": 317284,
+   "te": 317284
+  },
+  {
+   "step": 17,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1200,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 317285,
+   "state": null,
+   "quick": true,
+   "t": 318495,
+   "te": 318495
+  },
+  {
+   "step": 18,
+   "do": {
+    "do": "click",
+    "on": {
+     "tool": "Note"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 318496,
+   "tmove": 318620,
+   "moves": 2,
+   "mt": [
+    318620,
+    318642,
+    318682,
+    318742,
+    318777,
+    318859,
+    318903,
+    318975,
+    319032,
+    319379,
+    319415,
+    319434,
+    319508,
+    319579,
+    319663,
+    320159,
+    320184,
+    320234,
+    320558,
+    320600,
+    320655,
+    320764,
+    320896,
+    321003,
+    321180,
+    321384,
+    321490,
+    321604,
+    321764,
+    321938,
+    322060,
+    322190,
+    322310,
+    322417,
+    322513,
+    322618,
+    322704,
+    322814,
+    322885,
+    322970,
+    323044,
+    323121,
+    323203,
+    323498,
+    323530,
+    323616,
+    323699,
+    323940,
+    323972,
+    324100,
+    324150,
+    324306,
+    324428,
+    324551,
+    324703,
+    324842,
+    324956,
+    325081,
+    325208,
+    325289,
+    325410,
+    325520,
+    325629,
+    325786,
+    325932,
+    326081,
+    326288,
+    326489,
+    326808,
+    326897,
+    327037,
+    327110,
+    327614,
+    327668,
+    327699,
+    327772,
+    327917,
+    328021,
+    328392,
+    328411,
+    328511,
+    328606,
+    328751,
+    328852,
+    328875,
+    328987,
+    329064,
+    329169,
+    329384,
+    329451,
+    329563,
+    329663,
+    329762,
+    330148
+   ],
+   "tdown": 330148,
+   "at": [
+    794,
+    58
+   ],
+   "atExact": [
+    794,
+    58
+   ],
+   "state": null,
+   "quick": true,
+   "t": 330482,
+   "te": 330482
+  },
+  {
+   "step": 19,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 330482,
+   "state": null,
+   "quick": true,
+   "t": 331994,
+   "te": 331994
+  },
+  {
+   "step": 20,
+   "do": {
+    "do": "click",
+    "on": {
+     "sheet_point": [
+      40,
+      190
+     ]
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 331995,
+   "tmove": 345275,
+   "moves": 2,
+   "mt": [
+    345275,
+    345287,
+    345304,
+    345324,
+    345337,
+    345355,
+    345392,
+    345451,
+    345499,
+    345550,
+    345595,
+    345653,
+    345696,
+    345756,
+    345796,
+    345861,
+    345904,
+    345983,
+    346033,
+    346165,
+    346231,
+    346298,
+    346349,
+    346419,
+    346473,
+    346527,
+    346829
+   ],
+   "tdown": 346829,
+   "at": [
+    589,
+    210
+   ],
+   "atExact": [
+    588.621331424481,
+    210.41231209735145
+   ],
+   "state": null,
+   "quick": true,
+   "t": 346888,
+   "te": 346888
+  },
+  {
+   "step": 21,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 346888,
+   "state": null,
+   "quick": true,
+   "t": 348396,
+   "te": 348396
+  },
+  {
+   "step": 22,
+   "do": {
+    "do": "type",
+    "text": "MASS ",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 348396,
+   "tdown": 348396,
+   "state": null,
+   "quick": true,
+   "t": 349005,
+   "te": 349005
+  },
+  {
+   "step": 23,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 600,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 349005,
+   "state": null,
+   "quick": true,
+   "t": 349612,
+   "te": 349612
+  },
+  {
+   "step": 24,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/noted.js",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 349612,
+   "js": [
+    {
+     "ed": [],
+     "m": [],
+     "n": [
+      "9+",
+      "9+"
+     ]
+    },
+    {
+     "ed": [
+      {
+       "c": "TEXTAREA",
+       "t": "this_is_crossbrowser_trick",
+       "h": ""
+      },
+      {
+       "c": "DIV",
+       "t": "",
+       "h": ""
+      }
+     ],
+     "m": [],
+     "n": []
+    }
+   ],
+   "state": null,
+   "quick": true,
+   "t": 349664,
+   "te": 349664
+  },
+  {
+   "step": 25,
+   "do": {
+    "do": "click",
+    "on": {
+     "dropdown": "Insert sheet reference property"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 349664,
+   "tmove": 349775,
+   "moves": 2,
+   "mt": [
+    349775,
+    349788,
+    349807,
+    349828,
+    349880,
+    349943,
+    350010,
+    350121,
+    350227,
+    350351,
+    350370,
+    350416,
+    350441,
+    350455,
+    350471,
+    350487,
+    350517,
+    350539,
+    350558,
+    350595,
+    350879
+   ],
+   "tdown": 350879,
+   "at": [
+    710,
+    368
+   ],
+   "atExact": [
+    709.5,
+    368
+   ],
+   "state": null,
+   "quick": true,
+   "t": 350934,
+   "te": 350934
+  },
+  {
+   "step": 26,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1200,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 350934,
+   "state": null,
+   "quick": true,
+   "t": 352140,
+   "te": 352140
+  },
+  {
+   "step": 27,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/noted.js",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 352141,
+   "js": [
+    {
+     "ed": [],
+     "m": [],
+     "n": [
+      "9+",
+      "9+"
+     ]
+    },
+    {
+     "ed": [
+      {
+       "c": "TEXTAREA",
+       "t": "this_is_crossbrowser_trick",
+       "h": ""
+      },
+      {
+       "c": "DIV",
+       "t": "",
+       "h": ""
+      }
+     ],
+     "m": [],
+     "n": []
+    }
+   ],
+   "state": null,
+   "quick": true,
+   "t": 352171,
+   "te": 352171
+  },
+  {
+   "step": 28,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/propmass.js",
+    "label": "mass",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 352171,
+   "tmove": 352636,
+   "moves": 2,
+   "mt": [
+    352636,
+    352651,
+    352671,
+    352691,
+    352708,
+    352725,
+    352737,
+    352771,
+    352812,
+    352847,
+    352865,
+    352877,
+    352901,
+    352920,
+    352940,
+    352952,
+    352969,
+    352987,
+    353003,
+    353024,
+    353036,
+    353053,
+    353071,
+    353086,
+    353105,
+    353131,
+    353144,
+    353174,
+    353185,
+    353203,
+    353725
+   ],
+   "tdown": 353725,
+   "js": [
+    {
+     "o": [
+      {
+       "cls": "SPAN",
+       "before": {
+        "y": 768,
+        "hit": false,
+        "over": "onshape_cross_cursor"
+       },
+       "after": {
+        "y": 610,
+        "hit": true,
+        "over": "SPAN"
+       },
+       "box": [
+        "Wt-popup dropdown-menu wt-reparented",
+        344,
+        685,
+        497,
+        339
+       ],
+       "win": 922
+      }
+     ],
+     "at": [
+      669.28125,
+      619.421875
+     ],
+     "off": [
+      40,
+      40
+     ]
+    },
+    {
+     "clicked": [
+      709.28125,
+      659.421875
+     ]
+    }
+   ],
+   "state": null,
+   "quick": true,
+   "t": 353752,
+   "te": 353752
+  },
+  {
+   "step": 29,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 353752,
+   "state": null,
+   "quick": true,
+   "t": 355259,
+   "te": 355259
+  },
+  {
+   "step": 30,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/noted.js",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 355259,
+   "js": [
+    {
+     "ed": [],
+     "m": [],
+     "n": [
+      "9+",
+      "9+"
+     ]
+    },
+    {
+     "ed": [
+      {
+       "c": "TEXTAREA",
+       "t": "this_is_crossbrowser_trick",
+       "h": ""
+      },
+      {
+       "c": "DIV",
+       "t": "",
+       "h": ""
+      }
+     ],
+     "m": [],
+     "n": []
+    }
+   ],
+   "state": null,
+   "quick": true,
+   "t": 355291,
+   "te": 355291
+  },
+  {
+   "step": 31,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/anydlg.js",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 355292,
+   "js": [
+    [
+     "osx-message-bubble-container document-me: "
+    ],
+    [
+     "toolbar-popup-button tooltip-bottom: ",
+     "btn tooltip-bottom xenon-dialog-addSheet: ",
+     "Wt-popup XePopupDialog xenon-widget xeno: Note APMONO ARComp ARIsoP1 ARItal ARMono ARSimp ARTxt Arimo DejaVu Sans DejaVu Sans Mono DejaVu Serif Noto Sans ( Note ) Noto Sans Chinese S",
+     "dialog-layout movable: Note APMONO ARComp ARIsoP1 ARItal ARMono ARSimp ARTxt Arimo DejaVu Sans DejaVu Sans Mono DejaVu Serif Noto Sans ( Note ) Noto Sans Chinese S",
+     "XeDialogHeaderTitle xenon-dialog-title-c: Note",
+     "toolbar-button toolbar-popup-button tool: "
+    ]
+   ],
+   "state": null,
+   "quick": true,
+   "t": 355322,
+   "te": 355322
+  },
+  {
+   "step": 32,
+   "do": {
+    "do": "shot",
+    "name": "editor-MASS"
+   },
+   "ok": true,
+   "ti": 355322,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1228-drw-masspart--t1-editor-MASS.png",
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "iframe"
+    },
+    "dialog": {
+     "kind": "cell-format",
+     "title": "Note",
+     "rect": [
+      588,
+      258,
+      394,
+      160
+     ],
+     "fields": [
+      {
+       "label": "Font",
+       "kind": "select",
+       "value": "Noto Sans ( Note )"
+      },
+      {
+       "label": "Text height",
+       "kind": "combo",
+       "value": "0.1200"
+      },
+      {
+       "label": "Bold",
+       "kind": "toggle",
+       "value": false,
+       "enabled": true
+      },
+      {
+       "label": "Italic",
+       "kind": "toggle",
+       "value": false,
+       "enabled": true
+      },
+      {
+       "label": "Underline",
+       "kind": "toggle",
+       "value": false,
+       "enabled": true
+      },
+      {
+       "label": "Strikethrough",
+       "kind": "toggle",
+       "value": false,
+       "enabled": true
+      },
+      {
+       "label": "Line spacing",
+       "kind": "menu-button",
+       "enabled": true
+      },
+      {
+       "label": "Horizontal alignment",
+       "kind": "menu-button",
+       "enabled": true
+      },
+      {
+       "label": "List",
+       "kind": "menu-button",
+       "enabled": true
+      },
+      {
+       "label": "Vertical alignment",
+       "kind": "menu-button",
+       "enabled": true
+      },
+      {
+       "label": "Note order",
+       "kind": "menu-button",
+       "enabled": true
+      },
+      {
+       "label": "Insert symbol",
+       "kind": "menu-button",
+       "enabled": true
+      },
+      {
+       "label": "Insert drawing property",
+       "kind": "menu-button",
+       "enabled": true
+      },
+      {
+       "label": "Insert sheet reference property",
+       "kind": "menu-button",
+       "enabled": true
+      },
+      {
+       "label": "Text format",
+       "kind": "menu-button",
+       "enabled": true
+      },
+      {
+       "label": "Date time format",
+       "kind": "menu-button",
+       "enabled": false
+      },
+      {
+       "label": "Text height",
+       "kind": "combo",
+       "value": "on"
+      },
+      {
+       "label": "Border shape",
+       "kind": "select",
+       "value": "Flag (Drawing)"
+      },
+      {
+       "label": "Border size",
+       "kind": "select",
+       "value": "2 Characters"
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": {
+     "tab": "Part 1 Drawing 1 (2)",
+     "sheet": "Sheet1",
+     "sheets": [
+      "Sheet1"
+     ],
+     "tool": "Note",
+     "views": [
+      {
+       "name": "Front",
+       "kind": "base",
+       "position": [
+        81,
+        81
+       ],
+       "parent": null,
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Isometric",
+       "kind": "isometric",
+       "position": [
+        198.4,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Right",
+       "kind": "projected",
+       "position": [
+        198.4,
+        81
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Top",
+       "kind": "projected",
+       "position": [
+        81,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      }
+     ],
+     "annotations": [],
+     "selection": [],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
+    }
+   },
+   "t": 378903,
+   "te": 378903
+  },
+  {
+   "step": 33,
+   "do": {
+    "do": "click",
+    "on": {
+     "button": "ok"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 378903,
+   "tmove": 379075,
+   "moves": 2,
+   "mt": [
+    379075,
+    379104,
+    379119,
+    379147,
+    379231,
+    379290,
+    379491,
+    379520,
+    379617,
+    379699,
+    379945,
+    379959,
+    379983,
+    380033,
+    380123,
+    380215,
+    380292,
+    380548,
+    380586,
+    380651,
+    380715,
+    380774,
+    380860,
+    380923,
+    380984,
+    381063,
+    381129,
+    381210,
+    381294,
+    381676,
+    381697,
+    381763,
+    381794,
+    381856,
+    381908,
+    381919,
+    381935,
+    381952,
+    381972,
+    382041,
+    382068,
+    382086,
+    382112,
+    382135,
+    382152,
+    382168,
+    382441
+   ],
+   "tdown": 382441,
+   "at": [
+    940,
+    272
+   ],
+   "atExact": [
+    940.046875,
+    271.5
+   ],
+   "state": null,
+   "quick": true,
+   "t": 382476,
+   "te": 382476
+  },
+  {
+   "step": 34,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 2500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 382476,
+   "state": null,
+   "quick": true,
+   "t": 384990,
+   "te": 384990
+  },
+  {
+   "step": 35,
+   "do": {
+    "do": "key",
+    "key": "Escape",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 384991,
+   "tdown": 384991,
+   "state": null,
+   "quick": true,
+   "t": 386537,
+   "te": 386537
+  },
+  {
+   "step": 36,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 800,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 386537,
+   "state": null,
+   "quick": true,
+   "t": 387342,
+   "te": 387342
+  },
+  {
+   "step": 37,
+   "do": {
+    "do": "key",
+    "key": "Escape",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 387343,
+   "tdown": 387343,
+   "state": null,
+   "quick": true,
+   "t": 388860,
+   "te": 388860
+  },
+  {
+   "step": 38,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 800,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 388860,
+   "state": null,
+   "quick": true,
+   "t": 389670,
+   "te": 389670
+  },
+  {
+   "step": 39,
+   "do": {
+    "do": "click",
+    "on": {
+     "tool": "Note"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 389670,
+   "tmove": 389783,
+   "moves": 2,
+   "mt": [
+    389783,
+    389803,
+    389821,
+    389841,
+    389871,
+    389913,
+    390003,
+    390045,
+    390069,
+    390119,
+    390257,
+    390300,
+    390335,
+    390381,
+    390421,
+    390450,
+    390508,
+    390556,
+    390688,
+    390781,
+    390835,
+    390898,
+    390948,
+    390997,
+    391036,
+    391094,
+    391392
+   ],
+   "tdown": 391392,
+   "at": [
+    794,
+    59
+   ],
+   "atExact": [
+    794,
+    59
+   ],
+   "state": null,
+   "quick": true,
+   "t": 391436,
+   "te": 391436
+  },
+  {
+   "step": 40,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 391436,
+   "state": null,
+   "quick": true,
+   "t": 392942,
+   "te": 392942
+  },
+  {
+   "step": 41,
+   "do": {
+    "do": "click",
+    "on": {
+     "sheet_point": [
+      40,
+      180
+     ]
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 392942,
+   "tmove": 393971,
+   "moves": 2,
+   "mt": [
+    393971,
+    393983,
+    394000,
+    394021,
+    394038,
+    394058,
+    394086,
+    394139,
+    394180,
+    394226,
+    394248,
+    394281,
+    394341,
+    394389,
+    394441,
+    394475,
+    394522,
+    394754,
+    394774,
+    394808,
+    394842,
+    394873,
+    394922,
+    394968,
+    394999,
+    395019,
+    395046,
+    395088,
+    395149,
+    395445
+   ],
+   "tdown": 395444,
+   "at": [
+    589,
+    251
+   ],
+   "atExact": [
+    588.621331424481,
+    250.56764495347164
+   ],
+   "state": null,
+   "quick": true,
+   "t": 395476,
+   "te": 395476
+  },
+  {
+   "step": 42,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 395477,
+   "state": null,
+   "quick": true,
+   "t": 396982,
+   "te": 396982
+  },
+  {
+   "step": 43,
+   "do": {
+    "do": "type",
+    "text": "MAT ",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 396982,
+   "tdown": 396982,
+   "state": null,
+   "quick": true,
+   "t": 397447,
+   "te": 397447
+  },
+  {
+   "step": 44,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 600,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 397447,
+   "state": null,
+   "quick": true,
+   "t": 398053,
+   "te": 398053
+  },
+  {
+   "step": 45,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/noted.js",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 398053,
+   "js": [
+    {
+     "ed": [],
+     "m": [],
+     "n": [
+      "9+",
+      "9+"
+     ]
+    },
+    {
+     "ed": [
+      {
+       "c": "TEXTAREA",
+       "t": "this_is_crossbrowser_trick",
+       "h": ""
+      },
+      {
+       "c": "DIV",
+       "t": "",
+       "h": ""
+      }
+     ],
+     "m": [],
+     "n": []
+    }
+   ],
+   "state": null,
+   "quick": true,
+   "t": 398080,
+   "te": 398081
+  },
+  {
+   "step": 46,
+   "do": {
+    "do": "click",
+    "on": {
+     "dropdown": "Insert sheet reference property"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 398081,
+   "tmove": 398168,
+   "moves": 2,
+   "mt": [
+    398168,
+    398186,
+    398203,
+    398223,
+    398266,
+    398314,
+    398331,
+    398370,
+    398495,
+    398550,
+    398628,
+    398653,
+    398670,
+    398684,
+    398702,
+    398725,
+    398736,
+    398751,
+    398775,
+    398789,
+    399053
+   ],
+   "tdown": 399053,
+   "at": [
+    710,
+    407
+   ],
+   "atExact": [
+    709.5,
+    407
+   ],
+   "state": null,
+   "quick": true,
+   "t": 399089,
+   "te": 399089
+  },
+  {
+   "step": 47,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1200,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 399089,
+   "state": null,
+   "quick": true,
+   "t": 400294,
+   "te": 400294
+  },
+  {
+   "step": 48,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/noted.js",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 400295,
+   "js": [
+    {
+     "ed": [],
+     "m": [],
+     "n": [
+      "9+",
+      "9+"
+     ]
+    },
+    {
+     "ed": [
+      {
+       "c": "TEXTAREA",
+       "t": "this_is_crossbrowser_trick",
+       "h": ""
+      },
+      {
+       "c": "DIV",
+       "t": "",
+       "h": ""
+      }
+     ],
+     "m": [],
+     "n": []
+    }
+   ],
+   "state": null,
+   "quick": true,
+   "t": 400323,
+   "te": 400323
+  },
+  {
+   "step": 49,
+   "do": {
+    "do": "click",
+    "on": {
+     "menu": "Material"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 400323,
+   "tmove": 400388,
+   "moves": 3,
+   "mt": [
+    400388,
+    400399,
+    400419,
+    400437,
+    400454,
+    400472,
+    400489,
+    400507,
+    400527,
+    400555,
+    400589,
+    400613,
+    400638,
+    400652,
+    400670,
+    400683,
+    400701,
+    400721,
+    400734,
+    400753,
+    400767,
+    400786,
+    400806,
+    400817,
+    400834,
+    400852,
+    400868,
+    400884,
+    400900,
+    400943,
+    400966,
+    400982,
+    401002,
+    401330,
+    401340,
+    401350,
+    401365,
+    402083
+   ],
+   "tdown": 402083,
+   "at": [
+    787,
+    725
+   ],
+   "atExact": [
+    786.59375,
+    724.9765625
+   ],
+   "state": null,
+   "quick": true,
+   "t": 402115,
+   "te": 402115
+  },
+  {
+   "step": 50,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 402115,
+   "state": null,
+   "quick": true,
+   "t": 403620,
+   "te": 403620
+  },
+  {
+   "step": 51,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/noted.js",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 403621,
+   "js": [
+    {
+     "ed": [],
+     "m": [],
+     "n": [
+      "9+",
+      "9+"
+     ]
+    },
+    {
+     "ed": [
+      {
+       "c": "TEXTAREA",
+       "t": "this_is_crossbrowser_trick",
+       "h": ""
+      },
+      {
+       "c": "DIV",
+       "t": "",
+       "h": ""
+      }
+     ],
+     "m": [],
+     "n": []
+    }
+   ],
+   "state": null,
+   "quick": true,
+   "t": 403653,
+   "te": 403653
+  },
+  {
+   "step": 52,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/anydlg.js",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 403653,
+   "js": [
+    [
+     "osx-message-bubble-container document-me: "
+    ],
+    [
+     "toolbar-popup-button tooltip-bottom: ",
+     "btn tooltip-bottom xenon-dialog-addSheet: ",
+     "Wt-popup XePopupDialog xenon-widget xeno: Note APMONO ARComp ARIsoP1 ARItal ARMono ARSimp ARTxt Arimo DejaVu Sans DejaVu Sans Mono DejaVu Serif Noto Sans ( Note ) Noto Sans Chinese S",
+     "dialog-layout movable: Note APMONO ARComp ARIsoP1 ARItal ARMono ARSimp ARTxt Arimo DejaVu Sans DejaVu Sans Mono DejaVu Serif Noto Sans ( Note ) Noto Sans Chinese S",
+     "XeDialogHeaderTitle xenon-dialog-title-c: Note",
+     "toolbar-button toolbar-popup-button tool: "
+    ]
+   ],
+   "state": null,
+   "quick": true,
+   "t": 403680,
+   "te": 403680
+  },
+  {
+   "step": 53,
+   "do": {
+    "do": "shot",
+    "name": "editor-MAT"
+   },
+   "ok": true,
+   "ti": 403680,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1228-drw-masspart--t1-editor-MAT.png",
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "iframe"
+    },
+    "dialog": {
+     "kind": "cell-format",
+     "title": "Note",
+     "rect": [
+      588,
+      297,
+      394,
+      160
+     ],
+     "fields": [
+      {
+       "label": "Font",
+       "kind": "select",
+       "value": "Noto Sans ( Note )"
+      },
+      {
+       "label": "Text height",
+       "kind": "combo",
+       "value": "0.1200"
+      },
+      {
+       "label": "Bold",
+       "kind": "toggle",
+       "value": false,
+       "enabled": true
+      },
+      {
+       "label": "Italic",
+       "kind": "toggle",
+       "value": false,
+       "enabled": true
+      },
+      {
+       "label": "Underline",
+       "kind": "toggle",
+       "value": false,
+       "enabled": true
+      },
+      {
+       "label": "Strikethrough",
+       "kind": "toggle",
+       "value": false,
+       "enabled": true
+      },
+      {
+       "label": "Line spacing",
+       "kind": "menu-button",
+       "enabled": true
+      },
+      {
+       "label": "Horizontal alignment",
+       "kind": "menu-button",
+       "enabled": true
+      },
+      {
+       "label": "List",
+       "kind": "menu-button",
+       "enabled": true
+      },
+      {
+       "label": "Vertical alignment",
+       "kind": "menu-button",
+       "enabled": true
+      },
+      {
+       "label": "Note order",
+       "kind": "menu-button",
+       "enabled": true
+      },
+      {
+       "label": "Insert symbol",
+       "kind": "menu-button",
+       "enabled": true
+      },
+      {
+       "label": "Insert drawing property",
+       "kind": "menu-button",
+       "enabled": true
+      },
+      {
+       "label": "Insert sheet reference property",
+       "kind": "menu-button",
+       "enabled": true
+      },
+      {
+       "label": "Text format",
+       "kind": "menu-button",
+       "enabled": true
+      },
+      {
+       "label": "Date time format",
+       "kind": "menu-button",
+       "enabled": false
+      },
+      {
+       "label": "Text height",
+       "kind": "combo",
+       "value": "on"
+      },
+      {
+       "label": "Border shape",
+       "kind": "select",
+       "value": "Flag (Drawing)"
+      },
+      {
+       "label": "Border size",
+       "kind": "select",
+       "value": "2 Characters"
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": {
+     "tab": "Part 1 Drawing 1 (2)",
+     "sheet": "Sheet1",
+     "sheets": [
+      "Sheet1"
+     ],
+     "tool": "Note",
+     "views": [
+      {
+       "name": "Front",
+       "kind": "base",
+       "position": [
+        81,
+        81
+       ],
+       "parent": null,
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Isometric",
+       "kind": "isometric",
+       "position": [
+        198.4,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Right",
+       "kind": "projected",
+       "position": [
+        198.4,
+        81
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Top",
+       "kind": "projected",
+       "position": [
+        81,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      }
+     ],
+     "annotations": [
+      {
+       "kind": "note",
+       "text": "MASS 0.071 LB",
+       "position": [
+        54.3,
+        188.7
+       ]
+      }
+     ],
+     "selection": [],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
+    }
+   },
+   "t": 418802,
+   "te": 418802
+  },
+  {
+   "step": 54,
+   "do": {
+    "do": "click",
+    "on": {
+     "button": "ok"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 418802,
+   "tmove": 418953,
+   "moves": 2,
+   "mt": [
+    418953,
+    418969,
+    418989,
+    419007,
+    419040,
+    419095,
+    419157,
+    419246,
+    419335,
+    419389,
+    419493,
+    419716,
+    419828,
+    419928,
+    420010,
+    420075,
+    420194,
+    420283,
+    420394,
+    420553,
+    420621,
+    420934,
+    420976,
+    421010,
+    421090,
+    421174,
+    421259,
+    421789,
+    421839,
+    421930,
+    422001,
+    422115,
+    422243,
+    422334,
+    422412,
+    422432,
+    422449,
+    422466,
+    422483,
+    422538,
+    422549,
+    422572,
+    422584,
+    422600,
+    422616,
+    422889
+   ],
+   "tdown": 422889,
+   "at": [
+    940,
+    311
+   ],
+   "atExact": [
+    940.046875,
+    310.5
+   ],
+   "state": null,
+   "quick": true,
+   "t": 422916,
+   "te": 422916
+  },
+  {
+   "step": 55,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 2500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 422916,
+   "state": null,
+   "quick": true,
+   "t": 425435,
+   "te": 425435
+  },
+  {
+   "step": 56,
+   "do": {
+    "do": "key",
+    "key": "Escape",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 425435,
+   "tdown": 425435,
+   "state": null,
+   "quick": true,
+   "t": 426968,
+   "te": 426968
+  },
+  {
+   "step": 57,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 800,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 426968,
+   "state": null,
+   "quick": true,
+   "t": 427776,
+   "te": 427776
+  },
+  {
+   "step": 58,
+   "do": {
+    "do": "key",
+    "key": "Escape",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 427776,
+   "tdown": 427776,
+   "state": null,
+   "quick": true,
+   "t": 429295,
+   "te": 429295
+  },
+  {
+   "step": 59,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 800,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 429295,
+   "state": null,
+   "quick": true,
+   "t": 430135,
+   "te": 430135
+  },
+  {
+   "step": 60,
+   "do": {
+    "do": "click",
+    "on": {
+     "tool": "Note"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 430135,
+   "tmove": 430242,
+   "moves": 2,
+   "mt": [
+    430242,
+    430268,
+    430285,
+    430306,
+    430343,
+    430381,
+    430429,
+    430479,
+    430523,
+    430578,
+    430625,
+    430662,
+    430721,
+    430760,
+    430830,
+    430878,
+    430934,
+    430986,
+    431028,
+    431090,
+    431138,
+    431197,
+    431332,
+    431416,
+    431470,
+    431515,
+    431575,
+    431624,
+    431660,
+    431708,
+    432014
+   ],
+   "tdown": 432014,
+   "at": [
+    794,
+    59
+   ],
+   "atExact": [
+    794,
+    59
+   ],
+   "state": null,
+   "quick": true,
+   "t": 432058,
+   "te": 432058
+  },
+  {
+   "step": 61,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 432058,
+   "state": null,
+   "quick": true,
+   "t": 433566,
+   "te": 433566
+  },
+  {
+   "step": 62,
+   "do": {
+    "do": "click",
+    "on": {
+     "sheet_point": [
+      40,
+      170
+     ]
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 433566,
+   "tmove": 434705,
+   "moves": 2,
+   "mt": [
+    434705,
+    434719,
+    434734,
+    434763,
+    434789,
+    434856,
+    434888,
+    434914,
+    434968,
+    435005,
+    435050,
+    435105,
+    435146,
+    435193,
+    435227,
+    435264,
+    435304,
+    435393,
+    435448,
+    435524,
+    435581,
+    435628,
+    435691,
+    435738,
+    435793,
+    435835,
+    435884,
+    435925,
+    435960,
+    435991,
+    436031,
+    436318
+   ],
+   "tdown": 436318,
+   "at": [
+    589,
+    290
+   ],
+   "atExact": [
+    588.621331424481,
+    289.72297780959195
+   ],
+   "state": null,
+   "quick": true,
+   "t": 436348,
+   "te": 436348
+  },
+  {
+   "step": 63,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 436348,
+   "state": null,
+   "quick": true,
+   "t": 437858,
+   "te": 437858
+  },
+  {
+   "step": 64,
+   "do": {
+    "do": "type",
+    "text": "MASB ",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 437858,
+   "tdown": 437858,
+   "state": null,
+   "quick": true,
+   "t": 438430,
+   "te": 438430
+  },
+  {
+   "step": 65,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 600,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 438431,
+   "state": null,
+   "quick": true,
+   "t": 439038,
+   "te": 439038
+  },
+  {
+   "step": 66,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/noted.js",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 439038,
+   "js": [
+    {
+     "ed": [],
+     "m": [],
+     "n": [
+      "9+",
+      "9+"
+     ]
+    },
+    {
+     "ed": [
+      {
+       "c": "TEXTAREA",
+       "t": "this_is_crossbrowser_trick",
+       "h": ""
+      },
+      {
+       "c": "DIV",
+       "t": "",
+       "h": ""
+      }
+     ],
+     "m": [],
+     "n": []
+    }
+   ],
+   "state": null,
+   "quick": true,
+   "t": 439068,
+   "te": 439068
+  },
+  {
+   "step": 67,
+   "do": {
+    "do": "click",
+    "on": {
+     "dropdown": "Insert sheet reference property"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 439068,
+   "tmove": 439159,
+   "moves": 2,
+   "mt": [
+    439159,
+    439184,
+    439204,
+    439219,
+    439317,
+    439461,
+    439501,
+    439561,
+    439644,
+    439807,
+    439876,
+    439920,
+    439967,
+    440007,
+    440032,
+    440051,
+    440067,
+    440358
+   ],
+   "tdown": 440358,
+   "at": [
+    710,
+    183
+   ],
+   "atExact": [
+    709.5,
+    183
+   ],
+   "state": null,
+   "quick": true,
+   "t": 440400,
+   "te": 440400
+  },
+  {
+   "step": 68,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1200,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 440400,
+   "state": null,
+   "quick": true,
+   "t": 441606,
+   "te": 441606
+  },
+  {
+   "step": 69,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/noted.js",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 441607,
+   "js": [
+    {
+     "ed": [],
+     "m": [],
+     "n": [
+      "9+",
+      "9+"
+     ]
+    },
+    {
+     "ed": [
+      {
+       "c": "TEXTAREA",
+       "t": "this_is_crossbrowser_trick",
+       "h": ""
+      },
+      {
+       "c": "DIV",
+       "t": "",
+       "h": ""
+      }
+     ],
+     "m": [],
+     "n": []
+    }
+   ],
+   "state": null,
+   "quick": true,
+   "t": 441637,
+   "te": 441637
+  },
+  {
+   "step": 70,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/propmass.js",
+    "label": "mass",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 441637,
+   "tmove": 442097,
+   "moves": 2,
+   "mt": [
+    442097,
+    442114,
+    442132,
+    442156,
+    442172,
+    442196,
+    442215,
+    442233,
+    442261,
+    442284,
+    442302,
+    442331,
+    442341,
+    442360,
+    442383,
+    442398,
+    442415,
+    442435,
+    442448,
+    442469,
+    442482,
+    442498,
+    442519,
+    442532,
+    442556,
+    442572,
+    442600,
+    442624,
+    442636,
+    442650,
+    443171
+   ],
+   "tdown": 443171,
+   "js": [
+    {
+     "o": [
+      {
+       "cls": "SPAN",
+       "before": {
+        "y": 583,
+        "hit": false,
+        "over": "onshape_cross_cursor"
+       },
+       "after": {
+        "y": 425,
+        "hit": true,
+        "over": "SPAN"
+       },
+       "box": [
+        "Wt-popup dropdown-menu wt-reparented",
+        159,
+        500,
+        497,
+        339
+       ],
+       "win": 922
+      }
+     ],
+     "at": [
+      669.28125,
+      434.421875
+     ],
+     "off": [
+      40,
+      40
+     ]
+    },
+    {
+     "clicked": [
+      709.28125,
+      474.421875
+     ]
+    }
+   ],
+   "state": null,
+   "quick": true,
+   "t": 443198,
+   "te": 443198
+  },
+  {
+   "step": 71,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 443198,
+   "state": null,
+   "quick": true,
+   "t": 444711,
+   "te": 444711
+  },
+  {
+   "step": 72,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/noted.js",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 444712,
+   "js": [
+    {
+     "ed": [],
+     "m": [],
+     "n": [
+      "9+",
+      "9+"
+     ]
+    },
+    {
+     "ed": [
+      {
+       "c": "TEXTAREA",
+       "t": "this_is_crossbrowser_trick",
+       "h": ""
+      },
+      {
+       "c": "DIV",
+       "t": "",
+       "h": ""
+      }
+     ],
+     "m": [],
+     "n": []
+    }
+   ],
+   "state": null,
+   "quick": true,
+   "t": 444753,
+   "te": 444753
+  },
+  {
+   "step": 73,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/anydlg.js",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 444753,
+   "js": [
+    [
+     "osx-message-bubble-container document-me: "
+    ],
+    [
+     "toolbar-popup-button tooltip-bottom: ",
+     "btn tooltip-bottom xenon-dialog-addSheet: ",
+     "Wt-popup XePopupDialog xenon-widget xeno: Note APMONO ARComp ARIsoP1 ARItal ARMono ARSimp ARTxt Arimo DejaVu Sans DejaVu Sans Mono DejaVu Serif Noto Sans ( Note ) Noto Sans Chinese S",
+     "dialog-layout movable: Note APMONO ARComp ARIsoP1 ARItal ARMono ARSimp ARTxt Arimo DejaVu Sans DejaVu Sans Mono DejaVu Serif Noto Sans ( Note ) Noto Sans Chinese S",
+     "XeDialogHeaderTitle xenon-dialog-title-c: Note",
+     "toolbar-button toolbar-popup-button tool: "
+    ]
+   ],
+   "state": null,
+   "quick": true,
+   "t": 444777,
+   "te": 444777
+  },
+  {
+   "step": 74,
+   "do": {
+    "do": "shot",
+    "name": "editor-MASB"
+   },
+   "ok": true,
+   "ti": 444778,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1228-drw-masspart--t1-editor-MASB.png",
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "iframe"
+    },
+    "dialog": {
+     "kind": "cell-format",
+     "title": "Note",
+     "rect": [
+      588,
+      73,
+      394,
+      160
+     ],
+     "fields": [
+      {
+       "label": "Font",
+       "kind": "select",
+       "value": "Noto Sans ( Note )"
+      },
+      {
+       "label": "Text height",
+       "kind": "combo",
+       "value": "0.1200"
+      },
+      {
+       "label": "Bold",
+       "kind": "toggle",
+       "value": false,
+       "enabled": true
+      },
+      {
+       "label": "Italic",
+       "kind": "toggle",
+       "value": false,
+       "enabled": true
+      },
+      {
+       "label": "Underline",
+       "kind": "toggle",
+       "value": false,
+       "enabled": true
+      },
+      {
+       "label": "Strikethrough",
+       "kind": "toggle",
+       "value": false,
+       "enabled": true
+      },
+      {
+       "label": "Line spacing",
+       "kind": "menu-button",
+       "enabled": true
+      },
+      {
+       "label": "Horizontal alignment",
+       "kind": "menu-button",
+       "enabled": true
+      },
+      {
+       "label": "List",
+       "kind": "menu-button",
+       "enabled": true
+      },
+      {
+       "label": "Vertical alignment",
+       "kind": "menu-button",
+       "enabled": true
+      },
+      {
+       "label": "Note order",
+       "kind": "menu-button",
+       "enabled": true
+      },
+      {
+       "label": "Insert symbol",
+       "kind": "menu-button",
+       "enabled": true
+      },
+      {
+       "label": "Insert drawing property",
+       "kind": "menu-button",
+       "enabled": true
+      },
+      {
+       "label": "Insert sheet reference property",
+       "kind": "menu-button",
+       "enabled": true
+      },
+      {
+       "label": "Text format",
+       "kind": "menu-button",
+       "enabled": true
+      },
+      {
+       "label": "Date time format",
+       "kind": "menu-button",
+       "enabled": false
+      },
+      {
+       "label": "Text height",
+       "kind": "combo",
+       "value": "on"
+      },
+      {
+       "label": "Border shape",
+       "kind": "select",
+       "value": "Flag (Drawing)"
+      },
+      {
+       "label": "Border size",
+       "kind": "select",
+       "value": "2 Characters"
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": {
+     "tab": "Part 1 Drawing 1 (2)",
+     "sheet": "Sheet1",
+     "sheets": [
+      "Sheet1"
+     ],
+     "tool": "Note",
+     "views": [
+      {
+       "name": "Front",
+       "kind": "base",
+       "position": [
+        81,
+        81
+       ],
+       "parent": null,
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Isometric",
+       "kind": "isometric",
+       "position": [
+        198.4,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Right",
+       "kind": "projected",
+       "position": [
+        198.4,
+        81
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Top",
+       "kind": "projected",
+       "position": [
+        81,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      }
+     ],
+     "annotations": [
+      {
+       "kind": "note",
+       "text": "MASS 0.071 LB",
+       "position": [
+        54.3,
+        188.7
+       ]
+      },
+      {
+       "kind": "note",
+       "text": "MAT ALUMINUM",
+       "position": [
+        56.4,
+        178.7
+       ]
+      }
+     ],
+     "selection": [],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
+    }
+   },
+   "t": 461649,
+   "te": 461649
+  },
+  {
+   "step": 75,
+   "do": {
+    "do": "click",
+    "on": {
+     "button": "ok"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 461650,
+   "tmove": 461804,
+   "moves": 2,
+   "mt": [
+    461804,
+    461815,
+    461832,
+    461856,
+    461891,
+    461941,
+    461998,
+    462087,
+    462173,
+    462232,
+    462293,
+    462375,
+    462460,
+    462571,
+    462681,
+    462753,
+    462835,
+    462933,
+    463016,
+    463093,
+    463150,
+    463225,
+    463296,
+    463373,
+    463443,
+    463521,
+    463593,
+    463683,
+    463774,
+    463867,
+    463953,
+    464031,
+    464080,
+    464126,
+    464148,
+    464165,
+    464181,
+    464201,
+    464216,
+    464256,
+    464282,
+    464299,
+    464322,
+    464347,
+    464364,
+    464381,
+    464654
+   ],
+   "tdown": 464654,
+   "at": [
+    940,
+    87
+   ],
+   "atExact": [
+    940.046875,
+    86.5
+   ],
+   "state": null,
+   "quick": true,
+   "t": 464709,
+   "te": 464709
+  },
+  {
+   "step": 76,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 2500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 464710,
+   "state": null,
+   "quick": true,
+   "t": 467222,
+   "te": 467222
+  },
+  {
+   "step": 77,
+   "do": {
+    "do": "key",
+    "key": "Escape",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 467222,
+   "tdown": 467222,
+   "state": null,
+   "quick": true,
+   "t": 468751,
+   "te": 468751
+  },
+  {
+   "step": 78,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 800,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 468751,
+   "state": null,
+   "quick": true,
+   "t": 469578,
+   "te": 469578
+  },
+  {
+   "step": 79,
+   "do": {
+    "do": "key",
+    "key": "Escape",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 469578,
+   "tdown": 469578,
+   "state": null,
+   "quick": true,
+   "t": 471094,
+   "te": 471094
+  },
+  {
+   "step": 80,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 800,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 471095,
+   "state": null,
+   "quick": true,
+   "t": 471902,
+   "te": 471903
+  },
+  {
+   "step": 81,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1500
+   },
+   "ok": true,
+   "ti": 471903,
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "iframe"
+    },
+    "dialog": {
+     "kind": "drawing-panel",
+     "title": "Sheet1 (1)",
+     "text": [
+      "Sheet1 (1)",
+      "In progress",
+      "Part 1",
+      "Front",
+      "Right",
+      "Top",
+      "Isometric"
+     ]
+    },
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": {
+     "tab": "Part 1 Drawing 1 (2)",
+     "sheet": "Sheet1",
+     "sheets": [
+      "Sheet1"
+     ],
+     "tool": null,
+     "views": [
+      {
+       "name": "Front",
+       "kind": "base",
+       "position": [
+        81,
+        81
+       ],
+       "parent": null,
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Isometric",
+       "kind": "isometric",
+       "position": [
+        198.4,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Right",
+       "kind": "projected",
+       "position": [
+        198.4,
+        81
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Top",
+       "kind": "projected",
+       "position": [
+        81,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      }
+     ],
+     "annotations": [
+      {
+       "kind": "note",
+       "text": "MASB 0.071 LB",
+       "position": [
+        56.4,
+        168.7
+       ]
+      },
+      {
+       "kind": "note",
+       "text": "MASS 0.071 LB",
+       "position": [
+        54.3,
+        188.7
+       ]
+      },
+      {
+       "kind": "note",
+       "text": "MAT ALUMINUM",
+       "position": [
+        56.4,
+        178.7
+       ]
+      }
+     ],
+     "selection": [],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
+    }
+   },
+   "t": 489306,
+   "te": 489306
+  },
+  {
+   "step": 82,
+   "do": {
+    "do": "shot",
+    "name": "notes"
+   },
+   "ok": true,
+   "ti": 489307,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1228-drw-masspart--t1-notes.png",
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "iframe"
+    },
+    "dialog": {
+     "kind": "drawing-panel",
+     "title": "Sheet1 (1)",
+     "text": [
+      "Sheet1 (1)",
+      "In progress",
+      "Part 1",
+      "Front",
+      "Right",
+      "Top",
+      "Isometric"
+     ]
+    },
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": {
+     "tab": "Part 1 Drawing 1 (2)",
+     "sheet": "Sheet1",
+     "sheets": [
+      "Sheet1"
+     ],
+     "tool": null,
+     "views": [
+      {
+       "name": "Front",
+       "kind": "base",
+       "position": [
+        81,
+        81
+       ],
+       "parent": null,
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Isometric",
+       "kind": "isometric",
+       "position": [
+        198.4,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Right",
+       "kind": "projected",
+       "position": [
+        198.4,
+        81
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Top",
+       "kind": "projected",
+       "position": [
+        81,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      }
+     ],
+     "annotations": [
+      {
+       "kind": "note",
+       "text": "MASB 0.071 LB",
+       "position": [
+        56.4,
+        168.7
+       ]
+      },
+      {
+       "kind": "note",
+       "text": "MASS 0.071 LB",
+       "position": [
+        54.3,
+        188.7
+       ]
+      },
+      {
+       "kind": "note",
+       "text": "MAT ALUMINUM",
+       "position": [
+        56.4,
+        178.7
+       ]
+      }
+     ],
+     "selection": [],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
+    }
+   },
+   "t": 504933,
+   "te": 504933
+  },
+  {
+   "step": 83,
+   "do": {
+    "do": "dblclick",
+    "on": {
+     "sheet_point": [
+      43,
+      188
+     ]
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 504934,
+   "tmove": 506096,
+   "moves": 3,
+   "mt": [
+    506096,
+    506126,
+    506166,
+    506215,
+    506262,
+    506302,
+    506356,
+    506400,
+    506439,
+    506491,
+    506523,
+    506579,
+    506652,
+    506690,
+    506745,
+    506782,
+    506829,
+    506885,
+    506957,
+    507003,
+    507125,
+    507220,
+    507307,
+    507384,
+    507422,
+    507469,
+    507553,
+    507615,
+    507664,
+    507712,
+    507771,
+    507822,
+    507888,
+    507934,
+    508003,
+    508060,
+    508177,
+    508528,
+    508588
+   ],
+   "tdown": 508528,
+   "at": [
+    600,
+    219
+   ],
+   "atExact": [
+    600.3679312813172,
+    219.2433786685755
+   ],
+   "state": null,
+   "quick": true,
+   "t": 508691,
+   "te": 508691
+  },
+  {
+   "step": 84,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 2000,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 508692,
+   "state": null,
+   "quick": true,
+   "t": 510698,
+   "te": 510698
+  },
+  {
+   "step": 85,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/noted.js",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 510698,
+   "js": [
+    {
+     "ed": [],
+     "m": [],
+     "n": [
+      "9+",
+      "9+"
+     ]
+    },
+    {
+     "ed": [
+      {
+       "c": "TEXTAREA",
+       "t": "this_is_crossbrowser_trick",
+       "h": ""
+      },
+      {
+       "c": "DIV",
+       "t": "",
+       "h": ""
+      }
+     ],
+     "m": [],
+     "n": []
+    }
+   ],
+   "state": null,
+   "quick": true,
+   "t": 510732,
+   "te": 510732
+  },
+  {
+   "step": 86,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/anydlg.js",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 510732,
+   "js": [
+    [
+     "osx-message-bubble-container document-me: "
+    ],
+    [
+     "toolbar-popup-button tooltip-bottom: ",
+     "btn tooltip-bottom xenon-dialog-addSheet: ",
+     "Wt-popup XePopupDialog xenon-widget xeno: Note APMONO ARComp ARIsoP1 ARItal ARMono ARSimp ARTxt Arimo DejaVu Sans DejaVu Sans Mono DejaVu Serif Noto Sans ( Note ) Noto Sans Chinese S",
+     "dialog-layout movable: Note APMONO ARComp ARIsoP1 ARItal ARMono ARSimp ARTxt Arimo DejaVu Sans DejaVu Sans Mono DejaVu Serif Noto Sans ( Note ) Noto Sans Chinese S",
+     "XeDialogHeaderTitle xenon-dialog-title-c: Note",
+     "toolbar-button toolbar-popup-button tool: "
+    ]
+   ],
+   "state": null,
+   "quick": true,
+   "t": 510757,
+   "te": 510757
+  },
+  {
+   "step": 87,
+   "do": {
+    "do": "shot",
+    "name": "mass-reopened"
+   },
+   "ok": true,
+   "ti": 510758,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1228-drw-masspart--t1-mass-reopened.png",
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "iframe"
+    },
+    "dialog": {
+     "kind": "cell-format",
+     "title": "Note",
+     "rect": [
+      588,
+      231,
+      394,
+      160
+     ],
+     "fields": [
+      {
+       "label": "Font",
+       "kind": "select",
+       "value": "Noto Sans ( Note )"
+      },
+      {
+       "label": "Text height",
+       "kind": "combo",
+       "value": "0.1200"
+      },
+      {
+       "label": "Bold",
+       "kind": "toggle",
+       "value": false,
+       "enabled": true
+      },
+      {
+       "label": "Italic",
+       "kind": "toggle",
+       "value": false,
+       "enabled": true
+      },
+      {
+       "label": "Underline",
+       "kind": "toggle",
+       "value": false,
+       "enabled": true
+      },
+      {
+       "label": "Strikethrough",
+       "kind": "toggle",
+       "value": false,
+       "enabled": true
+      },
+      {
+       "label": "Line spacing",
+       "kind": "menu-button",
+       "enabled": true
+      },
+      {
+       "label": "Horizontal alignment",
+       "kind": "menu-button",
+       "enabled": true
+      },
+      {
+       "label": "List",
+       "kind": "menu-button",
+       "enabled": true
+      },
+      {
+       "label": "Vertical alignment",
+       "kind": "menu-button",
+       "enabled": true
+      },
+      {
+       "label": "Note order",
+       "kind": "menu-button",
+       "enabled": true
+      },
+      {
+       "label": "Insert symbol",
+       "kind": "menu-button",
+       "enabled": true
+      },
+      {
+       "label": "Insert drawing property",
+       "kind": "menu-button",
+       "enabled": true
+      },
+      {
+       "label": "Insert sheet reference property",
+       "kind": "menu-button",
+       "enabled": true
+      },
+      {
+       "label": "Text format",
+       "kind": "menu-button",
+       "enabled": false
+      },
+      {
+       "label": "Date time format",
+       "kind": "menu-button",
+       "enabled": false
+      },
+      {
+       "label": "Text height",
+       "kind": "combo",
+       "value": "on"
+      },
+      {
+       "label": "Border shape",
+       "kind": "select",
+       "value": "Flag (Drawing)"
+      },
+      {
+       "label": "Border size",
+       "kind": "select",
+       "value": "2 Characters"
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": {
+     "tab": "Part 1 Drawing 1 (2)",
+     "sheet": "Sheet1",
+     "sheets": [
+      "Sheet1"
+     ],
+     "tool": null,
+     "views": [
+      {
+       "name": "Front",
+       "kind": "base",
+       "position": [
+        81,
+        81
+       ],
+       "parent": null,
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Isometric",
+       "kind": "isometric",
+       "position": [
+        198.4,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Right",
+       "kind": "projected",
+       "position": [
+        198.4,
+        81
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Top",
+       "kind": "projected",
+       "position": [
+        81,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      }
+     ],
+     "annotations": [
+      {
+       "kind": "note",
+       "text": "MASB 0.071 LB",
+       "position": [
+        56.4,
+        168.7
+       ]
+      },
+      {
+       "kind": "note",
+       "text": "MASS 0.071 LB",
+       "position": [
+        54.3,
+        188.7
+       ]
+      },
+      {
+       "kind": "note",
+       "text": "MAT ALUMINUM",
+       "position": [
+        56.4,
+        178.7
+       ]
+      }
+     ],
+     "selection": [],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
+    }
+   },
+   "t": 527238,
+   "te": 527238
+  },
+  {
+   "step": 88,
+   "do": {
+    "do": "key",
+    "key": "Escape",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 527238,
+   "tdown": 527238,
+   "state": null,
+   "quick": true,
+   "t": 528760,
+   "te": 528760
+  },
+  {
+   "step": 89,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 800,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 528761,
+   "state": null,
+   "quick": true,
+   "t": 529568,
+   "te": 529568
+  },
+  {
+   "step": 90,
+   "do": {
+    "do": "key",
+    "key": "Escape",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 529568,
+   "tdown": 529568,
+   "state": null,
+   "quick": true,
+   "t": 531086,
+   "te": 531086
+  },
+  {
+   "step": 91,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 800,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 531086,
+   "state": null,
+   "quick": true,
+   "t": 531892,
+   "te": 531892
+  }
+ ],
+ "t0_epoch_ms": 1798440614634,
+ "account": {
+  "reset": [],
+  "now": {
+   "sketchShowConstraints": false,
+   "previousSketchFont": "OpenSans-Regular.ttf",
+   "sketchShowExpressions": false,
+   "sketchShowErrors": true,
+   "sketchAutoNormalView": false
+  }
+ }
+}
