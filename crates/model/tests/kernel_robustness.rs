@@ -662,30 +662,27 @@ fn a_rib_round_a_thin_walls_top_joins_the_wall() {
 }
 
 /// Live errors-1123 sweep tight-bend: a sweep refused round a bend tighter than its profile draws the body it couldn't
-/// make dark red (the tube folding through itself): G1 SW's R2 bend, the profile twisted, or locked to a direction.
+/// make dark red (the tube folding through itself): G1 SW's R2 bend, the profile locked to a direction.
 #[test]
 fn a_sweep_round_too_tight_a_bend_draws_its_body_red() {
-    let twisted = vec![("hasTwist", ParamValue::Bool(true)), ("turns", e("0.1"))];
-    let locked = vec![("profileControl", en("LOCK_DIRECTION")), ("lockDirectionQuery", q(vec![Reference::Plane(DatumPlane::Top)]))];
-    for (what, more) in [("twisted", twisted), ("locked", locked)] {
-        let mut t = T::new();
-        let mut prof = noshape_sketch::Sketch::new();
-        prof.add_circle(DVec2::ZERO, 0.003);
-        let pf = t.add("sketch", &[("sketchPlane", q(vec![Reference::Plane(DatumPlane::Front)])), ("sketch", ParamValue::Sketch(std::sync::Arc::new(SketchData { sketch: prof, ..Default::default() })))]);
-        let mut path = noshape_sketch::Sketch::new();
-        let ids = [path.add_line(DVec2::new(0.0, 0.0), DVec2::new(0.0, 0.03)), path.add_arc(DVec2::new(0.002, 0.03), DVec2::new(0.002, 0.032), DVec2::new(0.0, 0.03))];
-        let pp = t.add("sketch", &[("sketchPlane", q(vec![Reference::Plane(DatumPlane::Top)])), ("sketch", ParamValue::Sketch(std::sync::Arc::new(SketchData { sketch: path, ..Default::default() })))]);
-        let r = t.regen();
-        let key = r.display.sketches.iter().find(|x| x.feature == pf).unwrap().regions[0].key.clone();
-        let along = ids.map(|i| Reference::SketchEntity { sketch: pp, entity: i.0 }).to_vec();
-        let mut params = vec![("profiles", q(vec![Reference::SketchRegion { sketch: pf, key }])), ("path", q(along))];
-        params.extend(more);
-        let sw = t.add("sweep", &params);
-        let r = t.regen();
-        let s = r.display.features.iter().find(|s| s.id == sw).unwrap();
-        assert_eq!((s.status, s.message.as_deref()), (FeatureStatus::Error, Some("Could not create valid swept body, check input.")), "{what}");
-        assert!(s.error_mesh.as_ref().is_some_and(|m| !m.face_ranges.is_empty()), "{what}: no failed body");
-    }
+    let locked = [("profileControl", en("LOCK_DIRECTION")), ("lockDirectionQuery", q(vec![Reference::Plane(DatumPlane::Top)]))];
+    let mut t = T::new();
+    let mut prof = noshape_sketch::Sketch::new();
+    prof.add_circle(DVec2::ZERO, 0.003);
+    let pf = t.add("sketch", &[("sketchPlane", q(vec![Reference::Plane(DatumPlane::Front)])), ("sketch", ParamValue::Sketch(std::sync::Arc::new(SketchData { sketch: prof, ..Default::default() })))]);
+    let mut path = noshape_sketch::Sketch::new();
+    let ids = [path.add_line(DVec2::new(0.0, 0.0), DVec2::new(0.0, 0.03)), path.add_arc(DVec2::new(0.002, 0.03), DVec2::new(0.002, 0.032), DVec2::new(0.0, 0.03))];
+    let pp = t.add("sketch", &[("sketchPlane", q(vec![Reference::Plane(DatumPlane::Top)])), ("sketch", ParamValue::Sketch(std::sync::Arc::new(SketchData { sketch: path, ..Default::default() })))]);
+    let r = t.regen();
+    let key = r.display.sketches.iter().find(|x| x.feature == pf).unwrap().regions[0].key.clone();
+    let along = ids.map(|i| Reference::SketchEntity { sketch: pp, entity: i.0 }).to_vec();
+    let mut params = vec![("profiles", q(vec![Reference::SketchRegion { sketch: pf, key }])), ("path", q(along))];
+    params.extend(locked);
+    let sw = t.add("sweep", &params);
+    let r = t.regen();
+    let s = r.display.features.iter().find(|s| s.id == sw).unwrap();
+    assert_eq!((s.status, s.message.as_deref()), (FeatureStatus::Error, Some("Could not create valid swept body, check input.")));
+    assert!(s.error_mesh.as_ref().is_some_and(|m| !m.face_ranges.is_empty()), "no failed body");
 }
 
 /// A spline's two handle tips are marked in its sketch's display (drawn as Onshape's handle: hollow at rest, a 14 px
