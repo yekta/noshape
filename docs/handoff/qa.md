@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-28 22:10)
+# QA handoff (agent qa; current state only, updated 2026-12-28 22:12)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,14 +7,15 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## START HERE, NEWEST (12-28 22:10; wins over everything below)
-**1. v0.4.121 is out (21:51:26) and passed install and update on all three systems** (told the lead 21:55: update card's Restart 0.4.120 -> 0.4.121, document, part and drawing the same). Left, write to the lead only if something is wrong: qa-mac121 (the real Mac mini, waits in ymini2's slot) -> compat/rel-0.4.121-mac.log; qa-relnext (film from 0.4.118 passed 3 of 3; from 0.4.120 and the released command line to come) -> rel-0.4.121-install.log (its 19:24 NO-GO only shows the lead's stop).
+## START HERE, NEWEST (12-28 22:12; wins over everything below)
+**1. v0.4.121 is out (21:51:26) and passed install and update on all three systems** (told the lead 21:55: update card's Restart 0.4.120 -> 0.4.121, document, part and drawing the same). All three films (from 0.4.118, from 0.4.120, 0.4.121 itself) passed on 3 of 3 systems (22:11). Left, write to the lead only if something is wrong: qa-mac121 (the real Mac mini, waits in ymini2's slot) -> compat/rel-0.4.121-mac.log; the released command line at the end of rel-0.4.121-install.log (unit qa-relnext).
 - Verdict 0.4.121, NOT PLAYED: PICK's 4 long ones until ticket j (unit qa-spark121j, 3699982 -> spark-j.txt), 49 SKASM-AROUND-MATE, most of DESIGN-DIALOGS, 19 of RELATED-DRAG, SKETCH's 20 second recordings: from 02:30 on 0.4.122's main.
 **2. 0.4.122: verdict to the lead by 04:30 UTC (cut 05:00); earlier only what stops the release.** Rows and results: compat/checks-0.4.122.md. Passed on greens: core's sweep, Replicate numbers, the view behind the toolbar, the update helper on Linux, flat icons by script.
 - By themselves: qa-lands122 (until 02:20: each new green gets the checks of the changes it brings, compat/v122/lands.log), then point 5. qa-iconlook (after look's four-icon fix is on a green: pictures at 200 %, light and dark, compat/v122/iconlook-*/): look at the icons, tell look what is cut off or blurred.
 - hm1224-ses-editlate: psui plays it five times on spark (psui-scratch/dk/app.log, APP-DONE; branch psui-dimkeep 3289f1d3d0); read it, write it into the checks. No plays of our own.
 - Slot: the 44 names are compat/v122/slot44.names (the same as skasm's recs.names on spark); skasm queues them. Sketch Offset (core): offall.sh `<cli> <folder>`; v0.4.120: 55 ok, 16 wrong, 1 refused of 72.
-- qa-early122 plays six recordings with new start documents on 104d4734 -> compat/r122-104d4734/early.txt. drw-massnone and -masssub t1 only miss by the assembly's name (TAKE-MASS-ASM-NAME, live2); t2 plays with the name rule put right in my copy.
+- qa-early122 plays six recordings with new start documents on 104d4734 -> compat/r122-104d4734/early.txt. drw-massnone and -masssub t1 only miss by the assembly's name (TAKE-MASS-ASM-NAME, live2); t2 plays with the name rule put right in my copy. To come there: rigid-more t1/t2, massnone t2, masssub t2.
+- The lead's icon order: look once in the running app when 18c5ef7c is on a green. The alert waiter (bin/nextalert.sh) is running; start it again after each firing.
 **3. A rule since 22:07:** I deleted /dev/null here by a literal `rm` in a longer command (back within 15 s, told the lead). A delete stands on its own line, names one path under a scratch folder of mine, never one from a variable or an option; a script that writes to an `--out` or log path refuses anything outside my scratch folder.
 **4. New against Classic:** the app is still queued on spark (pid 3220539). Unit qa-appwait waits for it and starts qa-whole (12 tickets, light) if that is before 00:20 UTC; else it only alerts, and from 05:15: `systemd-run --unit=qa-whole -E HOME=/root -E PATH=$PATH /bin/bash /root/qa-scratch/bin/wholespark.sh main7200a8fe 12 light`. Send the lead the first pid and each later one. Sorting differences: newlook/whole/plan.md.
 - To play again on an app from 956de9be or later: compat/v122/again.names (in the 02:30 run's group NAMED).
