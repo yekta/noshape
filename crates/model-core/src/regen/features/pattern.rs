@@ -2301,7 +2301,7 @@ fn seeds_stay_local(seeds: &[&EffectiveFeature]) -> bool {
         let is = |k: &str, want: &str| matches!(s.params.get(k), Some(ParamValue::Enum(o)) if o == want);
         let on = |k: &str| matches!(s.params.get(k), Some(ParamValue::Bool(true)));
         match s.type_id.as_str() {
-            "extrude" => is("endBound", "BLIND") && (!on("hasSecondDirection") || is("secondDirectionBound", "BLIND")) && of_seeds(&s.params, &ids, false),
+            "extrude" => is("endBound", "BLIND") && !is("operationType", "INTERSECT") && (!on("hasSecondDirection") || is("secondDirectionBound", "BLIND")) && of_seeds(&s.params, &ids, false),
             "fillet" | "chamfer" => !ids.is_empty() && of_seeds(&s.params, &ids, true),
             _ => false,
         }
@@ -2363,6 +2363,9 @@ fn copy_finished(ev: &mut EvalCtx, first: &FinishedCopy, inst: &Instance) -> boo
     }
     let Some(bi) = index_of_body(ev, &first.body) else { return false };
     let Ok(moved) = k::transform(&first.tool.shape, &k::Transform::Matrix(m), false) else { return false };
+    if !clear_of_others(ev, bi, &moved.shape) {
+        return false;
+    }
     let names = first.tool.names.faces.iter().map(|n| recoded(n, ev.feature, first.at.code, inst.code)).collect();
     let was = ev.ctx.clone();
     let infos = ev.infos.len();
@@ -2383,6 +2386,16 @@ fn copy_finished(ev: &mut EvalCtx, first: &FinishedCopy, inst: &Instance) -> boo
     ev.ctx = was;
     ev.infos.truncate(infos);
     false
+}
+
+/// Whether `tool` stays off every part but the one at `body`: the seeds would join or cut another one too.
+fn clear_of_others(ev: &EvalCtx, body: usize, tool: &Shape) -> bool {
+    let Ok(t) = tool.bounding_box(false) else { return false };
+    ev.ctx.bodies.iter().enumerate().filter(|(i, b)| *i != body && b.kind == BodyKind::Solid).all(|(_, b)| {
+        let Ok(o) = b.shape.bounding_box(false) else { return false };
+        let apart = (o.min - t.max).max(t.min - o.max).max_element();
+        apart > 1e-6 || k::part_distance(tool, &b.shape).is_ok_and(|d| d.distance > 1e-6)
+    })
 }
 
 /// Whether the edges of `part` inside `around` lie on its edges once moved by `m`, and those round the moved place on
