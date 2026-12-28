@@ -1,6 +1,6 @@
 //! Drawing editor: Sheets panel › reference row › Change configuration...
 //! (live behaviours S6): a panel docked right of the Sheets panel with the
-//! document, its workspace, the Part Studio and one row per configuration
+//! document, its workspace, the Part Studio or assembly and one row per configuration
 //! input; ✓ shows the chosen configuration in every view of the reference,
 //! on every sheet (one edit).
 
@@ -12,13 +12,15 @@ use gpui_kit::component::button::{Button, ButtonVariants as _};
 use gpui_kit::component::input::{Input, InputState};
 use gpui_kit::component::{Sizable as _, h_flex, v_flex};
 use gpui_kit::*;
-use noshape_model::configuration::{ConfigInputKind, ConfigValues};
-use noshape_model::document::{TabContent, TabId};
+use noshape_model::configuration::{ConfigInputKind, ConfigValues, Configuration};
+use noshape_model::document::TabId;
 
 /// The Change configuration panel's state.
 pub struct ChangeConfigDlg {
     pub tab: TabId,
     pub part: Option<noshape_model::BodyId>,
+    /// The version the reference shows (its `SourceKey::version`).
+    pub version: Option<String>,
     pub values: ConfigValues,
     /// Cut list table › Change configuration...: the table configured (only
     /// it changes; live request 1638 (b)); None: the reference's views.
@@ -28,6 +30,19 @@ pub struct ChangeConfigDlg {
 }
 
 impl DrawingEditor {
+    /// The document a reference shows: this one, or a version its views loaded.
+    fn reference_doc<'a>(&'a self, version: Option<&str>, cx: &'a App) -> Option<&'a noshape_model::Document> {
+        match version {
+            Some(v) => self.version_docs.get(v),
+            None => Some(&self.doc.read(cx).session.doc),
+        }
+    }
+
+    /// The configuration inputs of a reference's Part Studio or assembly.
+    fn reference_inputs(&self, tab: TabId, version: Option<&str>, cx: &App) -> Configuration {
+        self.reference_doc(version, cx).and_then(|d| d.tab(tab)).map(|t| noshape_model::assembly::config::inputs_of(&t.content)).unwrap_or_default()
+    }
+
     /// The reference's configuration: its first base view's.
     fn reference_config(&self, tab: TabId, part: &Option<noshape_model::BodyId>) -> ConfigValues {
         self.drawing
@@ -42,10 +57,9 @@ impl DrawingEditor {
     }
 
     /// A configuration as properties panels list it ("Length: Long"; live
-    /// request 1638 (b)); empty when the Part Studio has no inputs.
-    pub fn config_summary(&self, tab: TabId, values: &ConfigValues, cx: &App) -> String {
-        let Some(TabContent::PartStudio(ps)) = self.doc.read(cx).session.doc.tab(tab).map(|t| &t.content) else { return String::new() };
-        ps.configuration
+    /// request 1638 (b)); empty when the source has no inputs.
+    pub fn config_summary(&self, tab: TabId, version: Option<&str>, values: &ConfigValues, cx: &App) -> String {
+        self.reference_inputs(tab, version, cx)
             .inputs
             .iter()
             .map(|input| {
@@ -67,18 +81,15 @@ impl DrawingEditor {
 
     /// Every input's value, the defaults' as they are now (a custom table keeps them when the default changes later:
     /// live cfgtbl-1121 (c)).
-    pub fn frozen_config(&self, tab: TabId, values: &ConfigValues, cx: &App) -> ConfigValues {
-        let mut out = match self.doc.read(cx).session.doc.tab(tab).map(|t| &t.content) {
-            Some(TabContent::PartStudio(ps)) => ps.configuration.defaults(),
-            _ => ConfigValues::default(),
-        };
+    pub fn frozen_config(&self, tab: TabId, version: Option<&str>, values: &ConfigValues, cx: &App) -> ConfigValues {
+        let mut out = self.reference_inputs(tab, version, cx).defaults();
         out.0.extend(values.0.clone());
         out
     }
 
-    /// Whether the reference's Part Studio has configuration inputs.
-    pub fn reference_configurable(&self, tab: TabId, cx: &App) -> bool {
-        matches!(self.doc.read(cx).session.doc.tab(tab).map(|t| &t.content), Some(TabContent::PartStudio(ps)) if !ps.configuration.inputs.is_empty())
+    /// Whether the reference's Part Studio or assembly has configuration inputs.
+    pub fn reference_configurable(&self, tab: TabId, version: Option<&str>, cx: &App) -> bool {
+        !self.reference_inputs(tab, version, cx).inputs.is_empty()
     }
 
     /// Cut list table › Change configuration...: the panel for the table's
@@ -86,15 +97,15 @@ impl DrawingEditor {
     pub fn open_table_change_config(&mut self, table: u64, window: &mut Window, cx: &mut Context<Self>) {
         let sheet = self.current_sheet();
         let Some(t) = sheet.table(table) else { return };
-        let (tab, config, part) = match &t.kind {
+        let (tab, config, part, version) = match &t.kind {
             // A custom table's own configuration (live cfgtbl-1121 (b)).
-            noshape_model::drawing::TableKind::Custom { studio, config, .. } => (*studio, config.clone(), None),
+            noshape_model::drawing::TableKind::Custom { studio, config, version, .. } => (*studio, config.clone(), None, version.clone()),
             _ => {
                 let Some(key) = noshape_model::drawing::views::table_source(sheet, t) else { return };
-                (key.tab, key.config, t.view().and_then(|v| noshape_model::drawing::views::view_source(sheet, v)).and_then(|(_, p)| p))
+                (key.tab, key.config, t.view().and_then(|v| noshape_model::drawing::views::view_source(sheet, v)).and_then(|(_, p)| p), key.version)
             }
         };
-        self.open_change_config(tab, part, window, cx);
+        self.open_change_config(tab, part, version, window, cx);
         if let Some(d) = &mut self.change_config {
             d.values = config;
             d.table = Some(table);
@@ -111,21 +122,19 @@ impl DrawingEditor {
         }
     }
 
-    pub fn open_change_config(&mut self, tab: TabId, part: Option<noshape_model::BodyId>, window: &mut Window, cx: &mut Context<Self>) {
+    pub fn open_change_config(&mut self, tab: TabId, part: Option<noshape_model::BodyId>, version: Option<String>, window: &mut Window, cx: &mut Context<Self>) {
         let values = self.reference_config(tab, &part);
         let mut fields = Vec::new();
-        if let Some(TabContent::PartStudio(ps)) = self.doc.read(cx).session.doc.tab(tab).map(|t| t.content.clone()) {
-            for input in &ps.configuration.inputs {
-                let shown = match &input.kind {
-                    ConfigInputKind::Variable { default, .. } => values.0.get(&input.id).cloned().unwrap_or_else(|| default.text.clone()),
-                    ConfigInputKind::Text { default } => values.0.get(&input.id).cloned().unwrap_or_else(|| default.clone()),
-                    _ => continue,
-                };
-                let st = cx.new(|cx| InputState::new(window, cx).default_value(shown));
-                fields.push((input.id.clone(), st));
-            }
+        for input in &self.reference_inputs(tab, version.as_deref(), cx).inputs {
+            let shown = match &input.kind {
+                ConfigInputKind::Variable { default, .. } => values.0.get(&input.id).cloned().unwrap_or_else(|| default.text.clone()),
+                ConfigInputKind::Text { default } => values.0.get(&input.id).cloned().unwrap_or_else(|| default.clone()),
+                _ => continue,
+            };
+            let st = cx.new(|cx| InputState::new(window, cx).default_value(shown));
+            fields.push((input.id.clone(), st));
         }
-        self.change_config = Some(ChangeConfigDlg { tab, part, values, table: None, fields });
+        self.change_config = Some(ChangeConfigDlg { tab, part, version, values, table: None, fields });
         cx.notify();
     }
 
@@ -139,11 +148,11 @@ impl DrawingEditor {
                     values.0.insert(id.clone(), t);
                 }
             }
-            let (tab, part) = (d.tab, d.part);
+            let (tab, part, version) = (d.tab, d.part, d.version);
             match d.table {
                 // Only the table changes; the views keep theirs (live 1638 (b)).
                 Some(id) => {
-                    let frozen = self.frozen_config(tab, &values, cx);
+                    let frozen = self.frozen_config(tab, version.as_deref(), &values, cx);
                     self.edit_table(id, "Change configuration", cx, move |t| match &mut t.kind {
                         noshape_model::drawing::TableKind::CutList { config, .. } => *config = Some(values),
                         noshape_model::drawing::TableKind::Custom { config, .. } => *config = frozen,
@@ -151,10 +160,7 @@ impl DrawingEditor {
                     })
                 }
                 None => {
-                    let defaults = match self.doc.read(cx).session.doc.tab(tab).map(|t| &t.content) {
-                        Some(TabContent::PartStudio(ps)) => ps.configuration.defaults(),
-                        _ => Default::default(),
-                    };
+                    let defaults = self.reference_inputs(tab, version.as_deref(), cx).defaults();
                     self.edit("Change configuration", cx, |dr| {
                         noshape_scene::drawing_tools::view_edit::change_configuration(dr, tab, &part, &values, &defaults);
                     })
@@ -167,9 +173,8 @@ impl DrawingEditor {
 
     /// A configured reference's selection, input by input ("Size", "Small"), as its Sheets panel hover shows it (help
     /// Drawing sheets: "a tooltip of the configuration selection"; live2 drw-sheet-ref-change-config).
-    pub fn config_selection(&self, tab: TabId, values: &ConfigValues, cx: &App) -> Vec<(String, String)> {
-        let Some(TabContent::PartStudio(ps)) = self.doc.read(cx).session.doc.tab(tab).map(|t| &t.content) else { return Vec::new() };
-        ps.configuration
+    pub fn config_selection(&self, tab: TabId, version: Option<&str>, values: &ConfigValues, cx: &App) -> Vec<(String, String)> {
+        self.reference_inputs(tab, version, cx)
             .inputs
             .iter()
             .map(|i| {
@@ -184,11 +189,12 @@ impl DrawingEditor {
     }
 
     pub fn render_change_config(&mut self, cx: &mut Context<Self>) -> Option<AnyElement> {
-        let tab = self.change_config.as_ref()?.tab;
+        let (tab, version) = self.change_config.as_ref().map(|d| (d.tab, d.version.clone()))?;
         // The studio row's configuration icon and ▾: Set to last viewed / Reset to default, the default's values as they
         // are now (live cfgtbl-1121 d1-d3).
         let set = move |this: &mut Self, last: bool, window: &mut Window, cx: &mut Context<Self>| {
-            let values = if last { crate::drawing_hooks::last_viewed_config(tab) } else { Some(this.frozen_config(tab, &ConfigValues::default(), cx)) };
+            // (A version's tab isn't one that was viewed here.)
+            let values = if last { version.is_none().then(|| crate::drawing_hooks::last_viewed_config(tab)).flatten() } else { Some(this.frozen_config(tab, version.as_deref(), &ConfigValues::default(), cx)) };
             let (Some(values), Some(d)) = (values, this.change_config.as_mut()) else { return };
             d.values = values.clone();
             for (id, st) in d.fields.clone() {
@@ -205,16 +211,25 @@ impl DrawingEditor {
         let grey = noshape_ui::role::text_unit();
         let ed = cx.entity();
         let session = &self.doc.read(cx).session;
-        let document = session.store.meta().map(|m| m.name).unwrap_or_else(|_| session.path.file_stem().map(|s| s.to_string_lossy().to_string()).unwrap_or_default());
-        let branch = session.store.branch(session.branch).map(|b| b.name).unwrap_or_else(|_| "Main".into());
-        let Some(TabContent::PartStudio(ps)) = session.doc.tab(d.tab).map(|t| &t.content) else { return None };
-        let studio = session.doc.tab(d.tab).map(|t| t.name.clone()).unwrap_or_default();
+        let this_document = session.store.meta().map(|m| m.name).unwrap_or_else(|_| session.path.file_stem().map(|s| s.to_string_lossy().to_string()).unwrap_or_default());
+        let source = self.reference_doc(d.version.as_deref(), cx)?.tab(d.tab)?;
+        let studio = source.name.clone();
+        let assembly = matches!(source.content, noshape_model::document::TabContent::Assembly(_));
+        let inputs = self.reference_inputs(d.tab, d.version.as_deref(), cx).inputs;
+        // (Another document's reference: its name, and its version in the workspace's place.)
+        let pin = d.version.as_ref().and_then(|v| self.drawing.sheets.iter().flat_map(|s| &s.views).filter_map(|w| w.pinned.as_ref()).find(|p| p.id == *v));
+        let branch = match pin {
+            Some(p) => self.ext_info_of(p).map_or_else(|| p.name.clone(), |i| i.0),
+            None => session.store.branch(session.branch).map(|b| b.name).unwrap_or_else(|_| "Main".into()),
+        };
+        let other = d.version.as_deref().and_then(crate::derived::ExternalRef::parse);
+        let document = other.and_then(|r| r.path.file_stem().map(|s| s.to_string_lossy().to_string())).unwrap_or(this_document);
         let part = self.sources.iter().find(|(k, _)| k.tab == d.tab).and_then(|(_, m)| d.part.as_ref().and_then(|_| m.part(d.part.as_ref())).map(|p| p.name.clone())).unwrap_or_else(|| studio.clone());
         let row = |label: String, body: AnyElement| h_flex().h(noshape_ui::md(30.)).px(noshape_ui::spaced(10.)).gap(noshape_ui::spaced(8.)).child(div().w(noshape_ui::text_width(80.)).flex_none().text_size(noshape_ui::text_step(12.)).child(label)).child(body).into_any_element();
         let mut rows: Vec<AnyElement> = Vec::new();
         // The panel's texts in reading order, for the runner's record (README "### Drawings").
         let mut texts = vec!["Change configuration".to_string(), document.clone(), branch.clone(), studio.clone()];
-        for (i, input) in ps.configuration.inputs.iter().enumerate() {
+        for (i, input) in inputs.iter().enumerate() {
             let iid = input.id.clone();
             match &input.kind {
                 ConfigInputKind::List { options, default } => {
@@ -224,6 +239,7 @@ impl DrawingEditor {
                     let opts: Vec<(String, String)> = options.iter().map(|o| (o.id.clone(), o.name.clone())).collect();
                     let ed = ed.clone();
                     let select = Button::new(("change-config-list", i))
+                        .debug_selector(move || format!("change-config-dd-{i}"))
                         .label(label)
                         .ghost()
                         .xsmall()
@@ -314,7 +330,7 @@ impl DrawingEditor {
                         .mt(noshape_ui::spaced(8.))
                         .w(noshape_ui::text_width(96.))
                         .items_center()
-                        .child(div().size(px(80.)).border_1().border_color(noshape_ui::role::border_divider()).map(noshape_ui::page_frame).bg(pal.panel).child(crate::ui::glyph("part", 40., grey)).flex().items_center().justify_center())
+                        .child(div().size(px(80.)).border_1().border_color(noshape_ui::role::border_divider()).map(noshape_ui::page_frame).bg(pal.panel).child(crate::ui::glyph(if assembly { "assembly" } else { "part" }, 40., grey)).flex().items_center().justify_center())
                         .child(div().pt(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(11.)).child(part)),
                 )
                 .into_any_element(),

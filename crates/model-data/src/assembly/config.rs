@@ -192,6 +192,15 @@ pub struct AsmConfiguredParam {
     pub values: BTreeMap<String, ParamValue>,
 }
 
+/// The configuration inputs of a Part Studio or an assembly (no other tab has them), without what they configure.
+pub fn inputs_of(content: &crate::document::TabContent) -> Configuration {
+    match content {
+        crate::document::TabContent::PartStudio(ps) => Configuration { inputs: ps.configuration.inputs.clone(), configured: Vec::new() },
+        crate::document::TabContent::Assembly(asm) => asm.configuration.inputs_only(),
+        _ => Configuration::default(),
+    }
+}
+
 /// The assembly's configuration inputs and configured parameters.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct AsmConfiguration {
