@@ -4,6 +4,7 @@
 
 use super::*;
 use super::feel::{Pointer, gpu_pointer};
+use crate::part_studio::PartStudioEvent;
 use crate::part_studio::manipulators::{linear_step, snap_degrees};
 use gpui_kit::component::WindowExt as _;
 
@@ -5272,4 +5273,37 @@ fn custom_colors_are_kept_for_every_part(cx: &mut TestAppContext) {
     assert!(vcx.debug_bounds("ap-own-1").is_some() && vcx.debug_bounds("ap-own-2").is_none(), "both there when it opens again");
     let saved = std::fs::read_to_string(crate::paths::config_dir().join("custom-colors.json")).unwrap();
     assert_eq!(saved, "[[58,123,17],[204,16,32]]", "in the user's settings");
+}
+
+/// Insert and go to assembly tells the assembly its parts' names: asked of the assembly's evaluator, the click waited
+/// for the whole assembly.
+#[gpui::test]
+fn insert_and_go_to_assembly_names_its_parts(cx: &mut TestAppContext) {
+    let (window, view) = block(cx, "insert-go-names");
+    let (part, name) = cx.update(|cx| view.read(cx).display.bodies.first().map(|b| (b.id.clone(), b.name.to_string())).unwrap());
+    let sent = std::rc::Rc::new(std::cell::RefCell::new(Vec::new()));
+    let seen = sent.clone();
+    let _sub = cx.update(|cx| cx.subscribe(&view, move |_, ev: &PartStudioEvent, _| {
+        if let PartStudioEvent::InsertInAssembly { parts, .. } = ev {
+            seen.borrow_mut().extend(parts.iter().cloned());
+        }
+    }));
+    cx.update_window(window, |_, _, cx| view.update(cx, |v, cx| {
+        let ctx = noshape_app_core::assembly_context::AssemblyContext {
+            assembly: v.tab,
+            assembly_name: "Assembly 1".into(),
+            part: None,
+            occurrences: Vec::new(),
+            insert_at: Some(Default::default()),
+            camera: None,
+            context: None,
+            other: None,
+        };
+        v.set_assembly_context(Some(ctx), cx);
+        v.open_insert_go(cx);
+        assert!(v.insert_go_pick(&Reference::Body(part.clone()), cx));
+        v.accept_insert_go(cx);
+    }))
+    .unwrap();
+    assert_eq!(*sent.borrow(), [(part, name)]);
 }
