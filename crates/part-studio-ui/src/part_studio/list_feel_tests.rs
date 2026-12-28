@@ -2954,7 +2954,7 @@ fn a_rows_appearance_takes_the_selected_face_too(cx: &mut TestAppContext) {
     l.right_click(cx, "feature:Extrude 1");
     l.click(cx, "menu:Add appearance to 2 selections…", Modifiers::default());
     draw(cx, l.window);
-    let items = cx.update(|cx| l.view.read(cx).appearance_dialog_state(cx)).expect("the editor")["fields"][0]["items"].clone();
+    let items = cx.update(|cx| l.view.read(cx).appearance_dialog_state(cx)).expect("the editor")["feature"]["fields"][0]["items"].clone();
     assert_eq!(items, serde_json::json!(["Face of Extrude 2", "Extrude 1"]));
     cx.update_window(l.window, |_, w, cx| l.view.update(cx, |v, cx| { v.set_edit_color([255, 0, 0], w, cx); v.accept_appearance(cx) })).unwrap();
     wait_until(cx, l.window, |cx| !l.view.read(cx).ui_busy());
