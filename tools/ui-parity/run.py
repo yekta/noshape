@@ -1386,22 +1386,118 @@ def drawn_sizes(a, b):
                 y["value"] = x["value"]
 
 
+PLACE_AT_REST = (0.01, 0.01)  # mm, degrees
+VIEW_CLICKS = ("empty", "px", "dpx", "view_point", "world")
+
+
+def place_of(t):
+    """A transform's place, or None unless it is a whole one."""
+    ok = isinstance(t, list) and len(t) == 16 and all(isinstance(v, (int, float)) for v in t)
+    return [float(v) for v in t] if ok else None
+
+
+def place_offset(t, u):
+    """How far two places are apart: (mm, degrees)."""
+    turn = math.sqrt(sum((t[4 * r + c] - u[4 * r + c]) ** 2 for r in range(3) for c in range(3)))
+    return max(abs(t[k] - u[k]) for k in (3, 7, 11)), math.degrees(2 * math.asin(min(1.0, turn / (2 * math.sqrt(2)))))
+
+
+def pointer_near(t, u):
+    return all(abs(t[k] - u[k]) <= (0.5 if k in (3, 7, 11) else 0.002) for k in range(16))
+
+
+def places_by_name(instances):
+    """{(name, which of that name): (instance, place)}: two instances of one name keep their order between them."""
+    out, count = {}, {}
+    for i in instances:
+        if isinstance(i, dict):
+            n = count[i.get("name")] = count.get(i.get("name"), 0) + 1
+            out[(i.get("name"), n)] = (i, place_of(i.get("transform")))
+    return out
+
+
+def view_apart(a, b):
+    """Two views' zoom or aim, as (live's, ours), when a click at one pixel lands more than a pixel apart in them; how
+    far along its own direction a view aims moves nothing on screen."""
+    ca, cb = (a or {}).get("camera"), (b or {}).get("camera")
+    if not (isinstance(ca, dict) and isinstance(cb, dict)):
+        return None
+    ta, tb, d, wa, wb = ca.get("target_mm"), cb.get("target_mm"), ca.get("direction"), ca.get("width_mm"), cb.get("width_mm")
+    if not (ta and tb and d and wa and wb):
+        return None
+    off = [q - p for p, q in zip(ta, tb)]
+    along = sum(o * v for o, v in zip(off, d))
+    aside = math.sqrt(sum((o - along * v) ** 2 for o, v in zip(off, d)))
+    pixel = ca.get("mmPerPixel") or wa / 1500
+    if aside <= pixel and abs(wa - wb) <= 2 * pixel:
+        return None
+    return {"aim": ta, "width": wa}, {"aim": tb, "width": wb}
+
+
+def script_places(live, ours):
+    """A take whose own script listed the instances' places (`js.pos`, hm1227-asm-insert-rows-again3) where the recorder
+    read no assembly: both sides' instances there, ours from its last reading, the turn as ours'."""
+    last, read = None, {o.get("step"): o for o in ours.get("steps") or []}
+    for s in live.get("steps") or []:
+        o = read.get(s.get("step")) or {}
+        own = ((o.get("state") or {}).get("assembly") or {}).get("instances")
+        last = own if isinstance(own, list) else last
+        pos = s["js"].get("pos") if isinstance(s.get("js"), dict) else None
+        a, b = s.get("state"), o.get("state")
+        if not isinstance(pos, list) or last is None or not isinstance(a, dict) or not isinstance(b, dict) or a.get("assembly"):
+            continue
+        ours_at = {i.get("name"): place_of(i.get("transform")) for i in last if isinstance(i, dict)}
+        whole = lambda n, at: [at[k // 4] if k % 4 == 3 else v for k, v in enumerate((ours_at.get(n) or [0.0] * 12)[:12])] + [0.0, 0.0, 0.0, 1.0]
+        a["assembly"] = {"instances": [{"name": p[0], "transform": whole(p[0], p[1])} for p in pos]}
+        b["assembly"] = {"instances": [{"name": n, "transform": t} for n, t in ours_at.items()]}
+
+
+def places_as_live(pairs):
+    """Every instance's place against live's (README "Comparison"): 0.01 mm and 0.01 degrees at rest. A part a drag or a
+    click in the view placed keeps the pointer's limits (0.5 mm, 0.002 in a rotation entry) until the two sides agree at
+    rest again; where the view itself was another, the view is the difference, not each part placed through it."""
+    by_pointer, before, moved, view = set(), {}, False, None
+    for _, a, b, failed, _, do in pairs:
+        do = do if isinstance(do, dict) else {}
+        on = do.get("on") if isinstance(do.get("on"), dict) else {}
+        if do.get("do") in ("drag", "move", "release") or do.get("do") == "click" and any(k in on for k in VIEW_CLICKS):
+            moved = True
+        lists = [((s or {}).get("assembly") or {}).get("instances") if isinstance(s, dict) else None for s in (a, b)]
+        seen = all(isinstance(s, dict) and s.get("camera") for s in (a, b))
+        if failed or not all(isinstance(x, list) for x in lists):
+            view = view_apart(a, b) if seen else view
+            continue
+        live, ours = places_by_name(lists[0]), places_by_name(lists[1])
+        if moved:
+            by_pointer |= {k for k, (_, t) in live.items() if t and (before.get(k) is None or max(place_offset(t, before[k])) > 0.001)}
+        apart = False
+        for k, (i, u) in ours.items():
+            t = live.get(k, (None, None))[1]
+            if not (t and u):
+                continue
+            mm, deg = place_offset(t, u)
+            if mm <= PLACE_AT_REST[0] and deg <= PLACE_AT_REST[1]:
+                if not moved:
+                    by_pointer.discard(k)
+            elif k not in by_pointer or not (view or pointer_near(t, u)):
+                continue
+            elif not pointer_near(t, u):
+                apart = True
+            i["transform"] = live[k][0]["transform"]
+        if apart:
+            a["assembly"]["view"], b["assembly"]["view"] = view
+        before, moved = {k: t for k, (_, t) in live.items()}, False
+        view = view_apart(a, b) if seen else view
+
+
 def placed_alike(a, b):
-    """An instance's transform after a drag comes from where the pointer landed: within 0.5 mm and 0.002 (rotation
-    entries) ours reads as live's (README "Comparison")."""
+    """Live reads the instances over REST, in no order the list shows: compared by name (their places:
+    [`places_as_live`])."""
     ia = ((a or {}).get("assembly") or {}).get("instances")
     ib = ((b or {}).get("assembly") or {}).get("instances")
-    if not (isinstance(ia, list) and isinstance(ib, list)):
-        return
-    # Live reads them over REST, in no order the list shows: compared by name.
-    ia.sort(key=lambda i: str(i.get("name")))
-    ib.sort(key=lambda i: str(i.get("name")))
-    for x, y in zip(ia, ib):
-        ta, tb = x.get("transform"), y.get("transform")
-        if isinstance(ta, list) and isinstance(tb, list) and len(ta) == len(tb) == 16:
-            tol = [0.5 if k in (3, 7, 11) else 0.002 for k in range(16)]
-            if all(isinstance(u, (int, float)) and isinstance(w, (int, float)) and abs(u - w) <= t for u, w, t in zip(ta, tb, tol)):
-                y["transform"] = ta
+    if isinstance(ia, list) and isinstance(ib, list):
+        ia.sort(key=lambda i: str(i.get("name")))
+        ib.sort(key=lambda i: str(i.get("name")))
 
 
 def turned_as_live(live, ours, turns):
@@ -2697,6 +2793,7 @@ def compare(live, ours, whole_document=True):
     """(matched steps, total steps, first difference or None). `whole_document`: the scenario starts on a whole
     document or a page (README "Documents, tabs and preferences"); otherwise live's runner works in a lane copy whose
     tab bar isn't the start's, so `document` isn't compared."""
+    script_places(live, ours)
     pairs = [("start", live.get("start"), ours.get("start"), None, None, None)]
     # A scenario whose first step clicks a tab: which tab the start shows is the runners' convention (live2's opened
     # on that tab until 11-08, on the start's own since: ver-create-version-drawings-warning), not compared.
@@ -2881,6 +2978,7 @@ def compare(live, ours, whole_document=True):
     # Live's start document came from an import whose toast can still show in the first steps (hd579-extrude-field s12):
     # in a take that imports nothing it isn't compared.
     imports = any((s.get("do") or {}).get("do") == "pick_files" for s in steps)
+    places_as_live(pairs)
     since_move = {}
     for name, a, b, failed, t, step in pairs:
         do_kind = (step or {}).get("do")

@@ -794,9 +794,11 @@ live's free plan has no Revision table tool):
 `tools/ui-parity/run.py` compares the keys both sides record. A size that comes from where a click landed (a drawn
 line's or circle's length in the sketch value box, or its dimension before a value is typed) is equal when within
 10 %: each side's pointer is at whole pixels, so the same `sketch_point` steps draw lengths a pixel or two apart (a
-10 mm circle is 9.53 mm in live). An assembly instance's transform (the `assembly` key) is equal within 0.5 mm and
-0.002 per rotation entry, for the same reason after a drag; the instances are compared by name (live's REST order
-isn't the list's). A measure readout in mm of sketch points placed by free `sketch_point` clicks is equal within one
+10 mm circle is 9.53 mm in live). An assembly instance's place (the `assembly` key's transform) is equal within
+0.01 mm and 0.01 degrees. What a drag or a click in the view placed is equal within 0.5 mm and 0.002 per rotation
+entry, for the same reason, until both sides agree at rest again; where the view's own zoom or aim differs by more than
+a pixel, `.assembly.view` is the difference, not each part placed through it (lead 12-28). The instances are compared by
+name (live's REST order isn't the list's). A measure readout in mm of sketch points placed by free `sketch_point` clicks is equal within one
 screen pixel per click, projected onto the sketch plane (lead 11-15, 11-16): live's camera after Sketch on a plane sits
 at a sub-pixel offset of its own, so the same pixel lands up to a pixel away in its model. The pixel is live's camera at
 that step projected along the view onto the plane (`pixel_on_plane`; a plane seen at a slant stretches one screen axis,

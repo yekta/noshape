@@ -281,6 +281,45 @@ assert run.compare(_l, _o(50.0, (10.0, 20.0)))[2] is None, run.compare(_l, _o(50
 assert run.compare(_l, _o(60.0, (10.0, 20.0)))[2] is not None
 assert run.compare(_l, _o(50.0, (20.0, 10.0)))[2] is not None
 
+# A part's place: 0.01 mm and 0.01 degrees at rest; what the pointer placed 0.5 mm and 0.002, until both sides agree at
+# rest again. A drop through another zoom counts the view once, not the part.
+def _placed(xs, dos, aim=(0, 0, 0), width=100.0, turn=0.0):
+    c, s = math.cos(math.radians(turn)), math.sin(math.radians(turn))
+    cam = {"direction": [0, 0, -1], "up": [0, 1, 0], "target_mm": list(aim), "width_mm": width, "mmPerPixel": width / 1000}
+    return {"steps": [{"step": n + 1, "do": do, "state": {"camera": dict(cam), "assembly": {"instances": [{"name": "Part 1 <1>", "transform": [c, -s, 0, x, s, c, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]}]}}} for n, (x, do) in enumerate(zip(xs, dos))]}
+
+
+_ok, _drag, _drop = {"do": "click", "on": {"button": "ok"}}, {"do": "drag"}, {"do": "click", "on": {"empty": True}}
+for _dos, _live, _ours, _kw, _want in (
+    ([_ok, _ok], [0, 10], [0, 10.009], {}, None),
+    ([_ok, _ok], [0, 10], [0, 10.02], {}, "step 2"),
+    ([_ok, _ok], [0, 10], [0, 10], {"turn": 0.009}, None),
+    ([_ok, _ok], [0, 10], [0, 10], {"turn": 0.02}, "step 1"),
+    ([_ok, _drag], [0, 10], [0, 10.4], {}, None),
+    ([_ok, _drag], [0, 10], [0, 10.6], {}, "step 2"),
+    ([_ok, _drag, _ok], [0, 10, 10], [0, 10.4, 10.4], {}, None),
+    ([_ok, _drag, _ok, _ok], [0, 10, 5, 7], [0, 10.4, 5, 7.4], {}, "step 4"),
+    ([_ok, _drag], [0, 0], [0, 0.4], {}, "step 2"),
+    ([_ok, _drop], [0, 10], [0, 30], {"aim": (0, 0, 50)}, "step 2"),
+):
+    a, b = _placed(_live, _dos), _placed(_ours, _dos, **_kw)
+    _d = run.compare(a, b)[2]
+    assert (_d and _d[0]) == _want, (_live, _ours, _kw, _d)
+for _kw in ({"aim": (5, 0, 0)}, {"width": 140.0}):
+    _d = run.compare(_placed([0, 10], [_ok, _drop]), _placed([0, 30], [_ok, _drop], **_kw))[2]
+    assert _d and _d[0] == "step 2" and _d[1].startswith(".assembly.view"), (_kw, _d)
+_d = run.compare(_placed([0, 10], [_ok, _ok]), _placed([0, 30], [_ok, _ok], width=140.0))[2]
+assert _d and "transform" in _d[1], _d
+
+# Places a take's own script listed count as the recorder's.
+for _x, _want in ((10.0, None), (10.02, "step 2")):
+    a, b = _placed([0, 10], [_ok, _ok]), _placed([0, _x], [_ok, _ok])
+    for s in a["steps"]:
+        del s["state"]["assembly"]
+    a["steps"][1]["js"] = {"pos": [["Part 1 <1>", [10.0, 0, 0], [1, 1, 1]]]}
+    _d = run.compare(a, b)[2]
+    assert (_d and _d[0]) == _want, (_x, _d)
+
 # A drawing's views while a drag is held: live's stay where they were until the release, which is compared.
 _v = lambda n, do, x: {"step": n, "do": do, "state": {"drawing": {"views": [{"name": "Front", "position": [x, 81]}]}}}
 _l = {"steps": [_v(1, {"do": "shot"}, 81), _v(2, {"do": "drag", "hold": True}, 81), _v(3, {"do": "shot"}, 81), _v(4, {"do": "release"}, 96)]}
@@ -473,5 +512,5 @@ _free = [{"steps": [[35, 36]], "instance": "Part 2 <1>", "axis": [[20, 20, 0], [
 for _ours, _turns, _same in ((_turned(0), _free, True), (_turned(-170), _free, True), (_turned(0), [], False), (_turned(0, height=29), _free, False), (_turned(0, tilt=3), _free, False), (_turned(0, centre=(21, 20)), _free, False)):
     a = _turned(-20.14)
     run.turned_as_live(a, _ours, _turns)
-    run.placed_alike(a["steps"][0]["state"], _ours["steps"][0]["state"])
+    run.places_as_live([(None, a["steps"][0]["state"], _ours["steps"][0]["state"], None, None, None)])
     assert (a == _ours) == _same, (_ours, _same)
