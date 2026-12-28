@@ -432,8 +432,8 @@ State: run 5's edits were complete (no half-done code found); everything below b
   passes). New icons drawn here (original geometry, 20-unit grid): `remove-circle` (folder Delete ⊗), `cfg-last-viewed`,
   `cfg-reset-default` (Insert configured-row menu), `ui-chevron-left`. Never copy from /root/onshape-research/ui-ref.
 * Mate values (R11) as Onshape draws them (bundle `calculateMateValues` / `calculateDimensionDisplayData` /
-  `calculateAxisAngleDimensionDisplayData`): first connector measured in the second's frame (`onshape_mate_values`;
-  typed values mapped back with `solver_values_for`, test `typed_mate_values_round_trip_through_the_solver_convention`);
+  `calculateAxisAngleDimensionDisplayData`): first connector measured in the second's frame (`solver::mate_values`;
+  a typed value is solved by `noshape_ops::assembly::solve_mate_value`, test `a_distance_typed_into_a_planar_mate_moves_the_part_that_way`);
   angular radius 80 px fixed on first display (`AsmUi.value_radius`); translations as in-plane linear dimensions
   (`assembly_scene::ValueLine`). `VALUE_ARC_SCALE` removed.
 * Mate connector dialog: standalone preview slider (feature-dialog look, rest 0.7, fades the connector glyph:
