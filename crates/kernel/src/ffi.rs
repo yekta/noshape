@@ -834,6 +834,7 @@ pub(crate) mod ffi {
         fn last_section_work() -> u64;
         fn volume_integrals() -> u64;
         fn face_integrals() -> u64;
+        fn kept_moments_about(x: f64, y: f64, z: f64, within: f64) -> usize;
         /// A work bound on this thread until the matching `work_end` (`k::with_work`).
         fn work_begin(steps: u64);
         /// The steps taken since the matching `work_begin`.

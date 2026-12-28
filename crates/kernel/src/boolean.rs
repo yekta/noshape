@@ -650,6 +650,11 @@ pub fn face_integrals() -> u64 {
     ffi::face_integrals()
 }
 
+/// How many faces' shares of a volume are kept that were taken about a point within `within` of `o` (tests).
+pub fn kept_moments_about(o: DVec3, within: f64) -> usize {
+    ffi::kept_moments_about(o.x, o.y, o.z, within)
+}
+
 /// Runs `f` with this thread's [`section`]s limited to `seconds` of CPU
 /// each (they fail with "section took too long" past it): for checks that
 /// may give up (std's collision detection in editing logic).

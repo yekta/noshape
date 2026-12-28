@@ -8300,9 +8300,13 @@ bool solid_inside_out(const TopoDS_Shape& solid)
     return false;
   // (Its volume's sign: integrated to 5 % (OCCT's adaptive integration), not to the last digit: cf-surface-pattern's
   // B-spline part took 220 ms a check.)
+  // A shell without edges is no closed one to OCCT, which then leaves it out.
+  bool edged = true;
+  for (TopExp_Explorer x(solid, TopAbs_FACE); x.More() && edged; x.Next())
+    edged = x.Current().NbChildren() > 0;
   note_volume_integral();
   GProp_GProps g;
-  BRepGProp::VolumeProperties(solid, g, 0.05, true);
+  BRepGProp::VolumeProperties(solid, g, 0.05, edged);
   return g.Mass() < 0;
 }
 

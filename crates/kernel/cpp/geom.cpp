@@ -2035,7 +2035,8 @@ static double face_volume_coarse(BRepGProp_Face& face, BRepGProp_Domain& domain,
 }
 
 // Whether a solid's volume is above zero by far more than `face_volume_coarse` can be off by (what half its points
-// change says how much: a long thread's faces are beyond it): false says nothing.
+// change says how much: a long thread's faces are beyond it): false says nothing. As in OCCT's integral, faces inside
+// or outside the solid don't count; one without edges, which it takes whole, isn't summed here.
 bool volume_surely_positive(const TopoDS_Shape& solid)
 {
   Bnd_Box box;
@@ -2043,28 +2044,31 @@ bool volume_surely_positive(const TopoDS_Shape& solid)
   if (box.IsVoid())
     return false;
   const gp_Pnt o(0.5 * (box.CornerMin().XYZ() + box.CornerMax().XYZ()));
-  double sum = 0, size = 0, off = 0;
+  double sum = 0, half = 0, size = 0, off = 0;
   try
   {
     for (TopExp_Explorer e(solid, TopAbs_FACE); e.More(); e.Next())
     {
       const TopoDS_Face& f = TopoDS::Face(e.Current());
-      TopLoc_Location    at;
-      if (BRep_Tool::Surface(f, at).IsNull())
+      if (f.Orientation() == TopAbs_INTERNAL || f.Orientation() == TopAbs_EXTERNAL)
+        continue;
+      TopLoc_Location at;
+      if (BRep_Tool::Surface(f, at).IsNull() || !TopExp_Explorer(f, TopAbs_EDGE).More())
         return false;
       BRepGProp_Face   face(f);
       BRepGProp_Domain domain(f);
-      const double     m = face_volume_coarse(face, domain, o);
+      const double     m = face_volume_coarse(face, domain, o), h = face_volume_coarse(face, domain, o, 1);
       sum += m;
+      half += h;
       size += std::abs(m);
-      off += std::abs(m - face_volume_coarse(face, domain, o, 1));
+      off += std::abs(m - h);
     }
   }
   catch (const Standard_Failure&)
   {
     return false;
   }
-  return std::isfinite(sum) && sum > 0.03 * size + 4 * off;
+  return std::isfinite(sum) && half > 0 && sum > 0.03 * size + 4 * off;
 }
 
 // `volume_change` to `eps` of each free-form face's own term, with what it can be off by: {change, error}, about the middle of the

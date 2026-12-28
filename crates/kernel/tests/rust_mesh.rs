@@ -642,3 +642,32 @@ fn the_mesh_cache_drops_faces_no_shape_keeps() {
         assert!(kept <= 300, "{kept} faces kept of 1200, all of them gone with their boxes");
     }
 }
+
+/// Faces both drawn and measured leave both caches with their bodies: neither waits for the other's hold on them.
+#[test]
+fn faces_drawn_and_measured_are_let_go() {
+    let (lin, ang) = (0.234_567 * MM, 0.161_803);
+    let middle = |i: usize| DVec3::new(7.0 + 0.1 * i as f64, 0.0, 0.015);
+    let disc = |i: usize, z: f64, r: f64| {
+        let at = DVec3::new(middle(i).x, 0.0, z);
+        make_face_from_wire(&make_wire(&[make_circle(at, DVec3::Z, r).unwrap()]).unwrap(), true).unwrap()
+    };
+    let waisted = |i: usize| {
+        let discs = [disc(i, 0.0, 0.01), disc(i, 0.015, 0.006), disc(i, 0.03, 0.01)];
+        let body = loft(&discs, &LoftOptions { solid: true, ..Default::default() }).unwrap().shape;
+        tessellate(&body, lin, ang, false).unwrap();
+        mass_properties(&body).unwrap();
+        body
+    };
+    let first = waisted(0);
+    assert_eq!(kept_moments_about(middle(0), 0.01), first.faces().len());
+    drop(first);
+    for i in 1..400 {
+        waisted(i);
+    }
+    let measured = (0..400).filter(|&i| kept_moments_about(middle(i), 0.01) > 0).count();
+    let drawn = mesh_cache_faces(lin, ang);
+    println!("{measured} of 400 bodies measured, {drawn} of 1200 faces drawn kept");
+    assert_eq!(kept_moments_about(middle(0), 0.01), 0, "the first body's faces");
+    assert!(measured <= 200 && drawn <= 300, "{measured} of 400 bodies measured, {drawn} of 1200 faces drawn");
+}

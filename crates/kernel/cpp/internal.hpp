@@ -14,6 +14,9 @@
 #include <IntCurvesFace_Intersector.hxx>
 #include <TopAbs_State.hxx>
 #include <memory>
+#include <mutex>
+#include <unordered_map>
+#include <unordered_set>
 #include <optional>
 #include <Geom2d_Curve.hxx>
 #include <TopLoc_Location.hxx>
@@ -563,6 +566,17 @@ struct ScaledInputs
 // `made`: the shape's volume_props where they are made already, taken where nothing finer exists.
 GProp_GProps volume_props_precise(const TopoDS_Shape& s, const GProp_GProps* made = nullptr);
 bool         volume_surely_positive(const TopoDS_Shape& solid);
+
+// Cache keys by TShape: how many of the caches' keys hold each face or edge.
+using KeyCounts  = std::unordered_map<const Standard_Transient*, int>;
+using DeadShapes = std::unordered_set<const Standard_Transient*>;
+// The faces' volume moments kept (common.cpp). Their lock is taken after the mesh lock, never before it.
+std::mutex& kept_moments_mutex();
+void        count_kept_faces(KeyCounts& held);
+void        count_kept_edges(KeyCounts& held);
+void        drop_kept_moments(const DeadShapes& dead);
+// The faces and edges only the mesh cache and the kept moments hold go from both (not while something is meshed).
+void drop_unheld_shapes();
 // Area properties likewise (faces wrapping a periodic surface more than once).
 GProp_GProps surface_props(const TopoDS_Shape& s);
 
