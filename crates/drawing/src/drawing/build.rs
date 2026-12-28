@@ -627,6 +627,24 @@ pub fn cut_line_points(cut: &views::SectionCut, ppl: &ViewPlacement) -> Vec<[f64
     pts
 }
 
+/// How far outside the part a pulled end of a straight cutting line stops (sheet mm; live hm1225-drw-sectend: 3/4 in).
+const CUT_END_REACH: f64 = 19.05;
+
+/// `moved` (view points) with a level or upright line's end `i` kept within reach of the part.
+pub fn cut_end_in_reach(ppl: &ViewPlacement, mut moved: Vec<[f64; 2]>, i: usize) -> Vec<[f64; 2]> {
+    if moved.len() != 2 || i > 1 {
+        return moved;
+    }
+    let (mut e, o) = (ppl.to_sheet(moved[i]), ppl.to_sheet(moved[1 - i]));
+    let Some(ax) = (0..2).find(|&ax| (e[1 - ax] - o[1 - ax]).abs() < 1e-6) else { return moved };
+    let at = e[ax].clamp(ppl.min[ax] - CUT_END_REACH, ppl.max[ax] + CUT_END_REACH);
+    if at != e[ax] {
+        e[ax] = at;
+        moved[i] = ppl.to_view(e);
+    }
+    moved
+}
+
 /// `frame_of`: the views' frames (breaks inherited from a parent).
 pub fn placement_of(sheet: &Sheet, id: ViewId, g: &ViewGeometry, frame_of: &dyn Fn(ViewId) -> Option<views::ViewFrame>) -> Option<ViewPlacement> {
     let v = sheet.view(id)?;

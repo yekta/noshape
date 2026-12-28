@@ -143,7 +143,9 @@ fn drag(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
                 }
                 let i = if end == 0 { 0 } else { pts.len().saturating_sub(1) };
                 let Some(at) = pts.get(i).copied() else { return Err(OpError::param("cutting_line", "not a section view")) };
-                t.d.sheets[si].set_section_points(view, views::move_cut_point(&pts, i, add(at, dv), straight));
+                let moved = views::move_cut_point(&pts, i, add(at, dv), straight);
+                let moved = if straight { noshape_model::drawing::build::cut_end_in_reach(&ppl, moved, i) } else { moved };
+                t.d.sheets[si].set_section_points(view, moved);
                 if straight {
                     let partial = t.d.sheets[si].view(view).and_then(|v| t.m.pick(&Tool::Select, &[], ppl.to_sheet(at)).section_partial(v));
                     let v = t.d.sheets[si].view_mut(view).expect("view");
