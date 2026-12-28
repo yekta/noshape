@@ -680,6 +680,20 @@ fn section_wire(p: DVec3, f: &Frame, spec: &BlendSpec, first_is_side1: bool) -> 
     Ok((k::make_wire(&edges)?, edges, convex))
 }
 
+/// The tightest bend (one over the radius) along an edge; 0 along a line.
+fn tightest_bend(edge: &Shape) -> FResult<f64> {
+    let info = edge.edge_info()?;
+    if matches!(info.curve, k::Curve::Line { .. }) {
+        return Ok(0.0);
+    }
+    let pts = (0..=32).map(|j| edge.point_at(info.first_param + (info.last_param - info.first_param) * j as f64 / 32.0)).collect::<Result<Vec<_>, _>>()?;
+    let bends = pts.windows(3).map(|w| {
+        let (a, b) = (w[1] - w[0], w[2] - w[1]);
+        2.0 * a.cross(b).length() / (a.length() * b.length() * (w[2] - w[0]).length())
+    });
+    Ok(bends.filter(|x| x.is_finite()).fold(0.0, f64::max))
+}
+
 /// A folding piece's three-sided corner (live c2-body-draft-naming's Fillet 2 across Fillet 1's end): where its
 /// neighbours' contacts on the face it doesn't fold on end at the joints (A, B), and where their contacts on the face it
 /// folds on meet (C, their lines' closest point). `before` and `after`: stations just inside the neighbours; `start` and
@@ -2050,6 +2064,8 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
     }
     // A spline's round that leaves its side at a smooth joint: there and at its other end the tool runs on off the part.
     let leaves = spec.run_on && spec.reference.is_none() && leaves_side(shape, &chain, &faces, &ef)?;
+    // (Edges bending tighter than the round is wide: its sections fold back there.)
+    let folding: Vec<bool> = chain.iter().map(|c| tightest_bend(&c.shape).is_ok_and(|b| b * spec.r1.max(spec.r2) > 1.0)).collect();
     let station = |s: f64| -> FResult<(DVec3, Frame, bool, DVec3)> {
         let mut acc = 0.0;
         let last = chain.len() - 1;
@@ -2120,13 +2136,14 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
                 // face's direction is the chord to its point at the first distance.
                 let mut fr = fr;
                 // (c2-surf-workshop-knifehandle's Fillet 1: a conic round on the lofted handle's rim; c2-genesis-trunk-hanger's
-                // "3.7": a convex round on a concave round's extruded face, the loft along it 4e-4 mm off, a sliver left.
+                // "3.7": a convex round on a concave round's extruded face, the loft along it 4e-4 mm off, a sliver left;
+                // c2-cov2-face-blend-partial-fillet's back face: a round across an extruded round's end, four left.
                 // One that leaves its side: the tool's side ran along the next one for 0.15 mm, a sliver of it left.)
                 fr.air = spec.reference.is_none()
                     && (leaves
                         || ff.iter().any(|f| match f.face_surface() {
                             Ok(k::Surface::BSpline { .. } | k::Surface::Bezier { .. }) => true,
-                            Ok(k::Surface::Extrusion { .. }) => spec.over_rounds,
+                            Ok(k::Surface::Extrusion { .. }) => spec.over_rounds || !folding[i] && !matches!(c.shape.edge_curve(), Ok(k::Curve::Line { .. })),
                             _ => false,
                         }));
                 if spec.reference.is_some() {
@@ -2322,20 +2339,7 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
         // its setback at its middle needs the stations, each a distance to both faces (c2-impeller-loft's failing
         // fillets: 3000 more, 6-10 s -> 22-25 s).)
         let may_bend = |ci: usize, plo: f64, phi: f64| -> FResult<bool> {
-            let c = &chain[ci];
-            let info = c.shape.edge_info()?;
-            if matches!(info.curve, k::Curve::Line { .. }) {
-                return Ok(false);
-            }
-            let pts = (0..=32).map(|j| c.shape.point_at(info.first_param + (info.last_param - info.first_param) * j as f64 / 32.0)).collect::<Result<Vec<_>, _>>()?;
-            let bend = pts
-                .windows(3)
-                .map(|w| {
-                    let (a, b) = (w[1] - w[0], w[2] - w[1]);
-                    2.0 * a.cross(b).length() / (a.length() * b.length() * (w[2] - w[0]).length())
-                })
-                .filter(|x| x.is_finite())
-                .fold(0.0, f64::max);
+            let bend = tightest_bend(&chain[ci].shape)?;
             if bend <= 0.0 {
                 return Ok(false);
             }
@@ -3110,7 +3114,13 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
             }
         }
     }
-    if (ball || ranges.iter().any(|r| r.2)) && adds.is_empty() && !cuts.is_empty() && !conic_run_on {
+    let walls = if spec.run_on && adds.is_empty() && refaced.is_empty() { super::wall_touch::touched_walls(shape, &chain.iter().map(|c| c.index).collect::<Vec<_>>()) } else { Vec::new() };
+    if !walls.is_empty() {
+        let reach = spec.r1.max(spec.r2).max(spec.width.unwrap_or(0.0));
+        cuts = cuts.iter().map(|t| super::wall_touch::outside_walls(t, &walls, reach, scale)).collect::<FResult<Vec<_>>>()?.concat();
+    }
+    let ball = ball && walls.is_empty();
+    if walls.is_empty() && (ball || ranges.iter().any(|r| r.2)) && adds.is_empty() && !cuts.is_empty() && !conic_run_on {
         let tools: Vec<Shape> = cuts.iter().map(|t| t.shape.clone()).collect();
         let rims = cut_edges.iter().map(|&e| shape.sub_shape(ShapeType::Edge, e)).collect::<Result<Vec<_>, _>>()?;
         let build = if asymmetric(spec) { k::blend_direct_mitred } else { k::blend_direct };
