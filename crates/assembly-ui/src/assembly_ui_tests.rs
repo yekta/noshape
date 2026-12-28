@@ -8014,11 +8014,9 @@ fn a_drag_against_a_mates_limit_adds_no_undo_step(cx: &mut TestAppContext) {
     assert_eq!(moved.iter().filter(|m| **m).count(), 1, "one way is the limit: {moved:?}");
 }
 
-/// Live asm26-broken-suppress s36: with its part's Extrude suppressed in the Part Studio, the instance's row reads
-/// "error" (red in the list) as its Fastened's.
-#[gpui::test]
-fn an_instance_whose_part_is_gone_reads_in_error(cx: &mut TestAppContext) {
-    let path = two_parts_document(cx, "instance-part-gone", |ctx| {
+/// An assembly with a part whose Extrude is suppressed in the Part Studio, worked out.
+fn with_a_part_gone(cx: &mut TestAppContext, name: &str) -> (AnyWindowHandle, Entity<AssemblyView>) {
+    let path = two_parts_document(cx, name, |ctx| {
         let tab = json!("Part Studio 1");
         let sk = call(ctx, "sketch_create", json!({ "tab": tab, "plane": "plane:top" }))["sketch"].clone();
         let d = call(ctx, "sketch_draw", json!({ "tab": tab, "sketch": sk, "shapes": [{ "tool": "circle", "points": [[120, 10], [125, 10]] }] }));
@@ -8030,7 +8028,7 @@ fn an_instance_whose_part_is_gone_reads_in_error(cx: &mut TestAppContext) {
         call(ctx, "assembly_mate", json!({ "type": "fastened", "a": { "instance": "Part 3 <1>", "entity": a }, "b": { "instance": "Part 1 <1>", "entity": b } }));
         call(ctx, "feature_suppress", json!({ "tab": tab, "features": ["Extrude 2"], "suppressed": true }));
     });
-    let (_window, view) = open_assembly(cx, &path);
+    let (window, view) = open_assembly(cx, &path);
     for _ in 0..600 {
         if cx.update(|cx| !view.read(cx).result.mates.is_empty()) {
             break;
@@ -8039,10 +8037,37 @@ fn an_instance_whose_part_is_gone_reads_in_error(cx: &mut TestAppContext) {
         cx.executor().advance_clock(std::time::Duration::from_millis(50));
         cx.run_until_parked();
     }
+    (window, view)
+}
+
+/// Live asm26-broken-suppress s36: with its part's Extrude suppressed in the Part Studio, the instance's row reads
+/// "error" (red in the list) as its Fastened's.
+#[gpui::test]
+fn an_instance_whose_part_is_gone_reads_in_error(cx: &mut TestAppContext) {
+    let (_window, view) = with_a_part_gone(cx, "instance-part-gone");
     let state = cx.update(|cx| view.read(cx).ui_state(cx));
     let rows = state["features"]["rows"].as_array().unwrap();
     let st = |n: &str| rows.iter().find(|r| r["name"] == n).map(|r| r["state"].clone());
     assert_eq!((st("Part 3 <1>"), st("Part 1 <1>"), st("Fastened 1")), (Some(json!("error")), Some(json!("ok")), Some(json!("error"))), "{}", state["features"]);
+}
+
+/// The arrow disc on the assembly's own row stands in the place its icon leaves.
+#[gpui::test]
+fn the_roots_error_mark_stands_in_the_place_its_icon_leaves(cx: &mut TestAppContext) {
+    let name = "the_roots_error_mark_stands_in_the_place_its_icon_leaves";
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), name, crate::theme::set_dark).is_some() || !noshape_ui::floating() {
+        return;
+    }
+    let (window, _view) = with_a_part_gone(cx, "new-look-root-mark");
+    draw(cx, window);
+    let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+    let cell = vcx.debug_bounds("asm-root-icon").expect("the assembly's icon");
+    let mark = vcx.debug_bounds("asm-error").expect("its mark");
+    let cut = crate::ui::mark_cut(16., cell.size.width.into(), crate::ui::IconMark::ErrorWithin);
+    let beside = (cell.size.width - px(16.)) / 2.;
+    assert_eq!((cell.size.width, cell.size.height), (px(noshape_ui::t().size.xs.height), px(16.)));
+    assert_eq!((mark.size.width, mark.size.height), (px(cut.side), px(cut.side)));
+    assert_eq!((cell.right() - beside - mark.right(), cell.bottom() - mark.bottom()), (px(cut.right), px(cut.bottom)));
 }
 
 /// Live hm1222-userflow5 s70, s75: a mate dialog's checkbox shows its name, an offset box its name and value.

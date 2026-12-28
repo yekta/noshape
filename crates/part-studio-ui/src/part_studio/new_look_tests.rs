@@ -469,6 +469,32 @@ fn every_box_of_the_part_studio_stands_on_the_scale(cx: &mut TestAppContext) {
     ruler.assert_on_scale();
 }
 
+/// The mark of a sketch that isn't fully defined stands where [`crate::ui::marked_tree_icon`] leaves its place out of the icon.
+#[gpui::test]
+fn a_rows_mark_stands_in_the_place_its_icon_leaves(cx: &mut TestAppContext) {
+    if !in_theme("a_rows_mark_stands_in_the_place_its_icon_leaves") {
+        return;
+    }
+    let start = serde_json::json!({ "units": "mm", "features": [{ "type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": [{ "line": [[10, 15], [90, 15]] }] }] });
+    let (window, view) = part_studio_from(cx, "new-look-row-mark", Some(start));
+    cx.update_window(window, |_, w, _| w.set_scale_factor(1.0)).unwrap();
+    draw(cx, window);
+    wait_until(cx, window, |cx| {
+        let v = view.read(cx);
+        v.studio(cx).is_some_and(|s| v.display.feature_state(s.features[0].id).is_some_and(|f| f.underdefined))
+    });
+    draw(cx, window);
+    let mut cx = VisualTestContext::from_window(window, cx);
+    let cell = cx.debug_bounds("feature-icon:Sketch 1").expect("the sketch's icon");
+    let mark = cx.debug_bounds("underdefined-badge").expect("its mark");
+    let cut = crate::ui::mark_cut(crate::ui::LIST_ICON, cell.size.width.into(), crate::ui::IconMark::Open);
+    let beside = (cell.size.width - px(crate::ui::LIST_ICON)) / 2.;
+    assert_eq!(cell.size.height, px(crate::ui::LIST_ICON), "the cell is as high as the icon");
+    assert_eq!(cell.size.width, px(noshape_ui::t().size.xs.height));
+    assert_eq!((mark.size.width, mark.size.height), (px(cut.side), px(cut.side)));
+    assert_eq!((cell.right() - beside - mark.right(), cell.bottom() - mark.bottom()), (px(cut.right), px(cut.bottom)));
+}
+
 #[gpui::test]
 fn every_box_of_an_open_sketch_stands_on_the_scale(cx: &mut TestAppContext) {
     if !in_theme("every_box_of_an_open_sketch_stands_on_the_scale") {

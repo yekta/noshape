@@ -64,13 +64,13 @@ pub fn icon_path(name: &str) -> SharedString {
 // it is shown at, so 20 px toolbar icons stay crisp, and cached for the
 // lifetime of the process.
 
-use gpui_kit::{App, ImageSource, IntoElement, RenderImage, Styled, img, px};
+use gpui_kit::{App, ImageSource, IntoElement, RenderImage, Styled, SvgRenderer, img, px};
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::{Arc, LazyLock, Mutex};
 
-/// Rasterized icons by (name, pixel size, theme: its address, as a theme once shown is kept).
-type IconCache = HashMap<(String, u32, usize), Arc<RenderImage>>;
+/// Rasterized icons by (name, pixel size, theme: its address, as a theme once shown is kept; the [`Cut`]'s bits).
+type IconCache = HashMap<(String, u32, usize, Option<[u32; 3]>), Arc<RenderImage>>;
 
 static ICON_CACHE: LazyLock<Mutex<IconCache>> = LazyLock::new(|| Mutex::new(HashMap::new()));
 /// Device scale factor of the most recently rendered window, x100.
@@ -91,10 +91,34 @@ pub fn forget_icons(theme: &'static noshape_theme::Theme, cx: &mut App) {
 }
 
 fn icon_image(name: &str, size: f32, cx: &App) -> Option<Arc<RenderImage>> {
-    icon_image_inked(name, size, None, cx)
+    icon_image_inked(name, size, None, None, cx)
 }
 
-fn icon_image_inked(name: &str, size: f32, ink: Option<u32>, cx: &App) -> Option<Arc<RenderImage>> {
+/// A round piece left out of an icon for the mark at its lower right, so the mark stands clear of it on any fill: how
+/// far in from the icon's right and bottom the mark's box ends, and the box's side.
+#[derive(Clone, Copy, PartialEq, Debug)]
+pub struct Cut {
+    pub right: f32,
+    pub bottom: f32,
+    pub side: f32,
+}
+
+impl Cut {
+    /// Clears the piece out of `pixels`, two to a device pixel; the mark's box stands on whole device pixels.
+    fn clear(self, pixels: &mut [u8], width: usize, scale: f32) {
+        let height = pixels.len() / 4 / width;
+        let radius = (self.side * scale).round();
+        let inner = |inset: f32| (inset * scale + 0.5).floor() * 2. + radius;
+        let (x, y) = (width as f32 - inner(self.right), height as f32 - inner(self.bottom));
+        for (at, pixel) in pixels.as_chunks_mut::<4>().0.iter_mut().enumerate() {
+            let (dx, dy) = ((at % width) as f32 + 0.5 - x, (at / width) as f32 + 0.5 - y);
+            let kept = (dx.hypot(dy) - radius + 0.5).clamp(0., 1.);
+            pixel[3] = (f32::from(pixel[3]) * kept).round() as u8;
+        }
+    }
+}
+
+fn icon_image_inked(name: &str, size: f32, ink: Option<u32>, cut: Option<Cut>, cx: &App) -> Option<Arc<RenderImage>> {
     // Accept both "extrude" and the asset path "icons/extrude.svg".
     let name = name.trim_start_matches("icons/").trim_start_matches("flat/").trim_end_matches(".svg");
     let scale = SCALE_X100.load(Ordering::Relaxed) as f32 / 100.0;
@@ -102,7 +126,7 @@ fn icon_image_inked(name: &str, size: f32, ink: Option<u32>, cx: &App) -> Option
     // Theming › Dark mode (not inside the drawing editor, which stays light).
     let dark = gpui_kit::hex_theme_active();
     let theme = if dark { noshape_theme::current() } else { noshape_theme::light_part() };
-    let key = (ink.map_or_else(|| name.to_string(), |c| format!("{name}@{c:06x}")), device_px, std::ptr::from_ref(theme).addr());
+    let key = (ink.map_or_else(|| name.to_string(), |c| format!("{name}@{c:06x}")), device_px, std::ptr::from_ref(theme).addr(), cut.map(|c| [c.right, c.bottom, c.side].map(f32::to_bits)));
     if let Some(img) = ICON_CACHE.lock().ok()?.get(&key) {
         return Some(img.clone());
     }
@@ -112,9 +136,41 @@ fn icon_image_inked(name: &str, size: f32, ink: Option<u32>, cx: &App) -> Option
         (None, _) => classic_icon(name, ink, dark)?,
     };
     // The icons are drawn on a 24-unit canvas; render it at the target size.
-    let image = cx.svg_renderer().render_single_frame(&data, device_px as f32 / 24.0).ok()?;
+    let image = icon_picture(&cx.svg_renderer(), &data, device_px, cut.map(|cut| (cut, scale)))?;
     ICON_CACHE.lock().ok()?.insert(key, image.clone());
     Some(image)
+}
+
+/// `svg` at twice `device_px` (its pixels are averaged in fours when shown).
+fn icon_picture(renderer: &SvgRenderer, svg: &[u8], device_px: u32, cut: Option<(Cut, f32)>) -> Option<Arc<RenderImage>> {
+    let image = renderer.render_single_frame(svg, device_px as f32 / 24.0).ok()?;
+    let size = image.size(0);
+    let (width, height) = (size.width.0 as u32, size.height.0 as u32);
+    let mut pixels = image.as_bytes(0)?.to_vec();
+    if let Some((cut, scale)) = cut {
+        cut.clear(&mut pixels, width as usize, scale);
+    }
+    share_colours(&mut pixels, width as usize);
+    Some(Arc::new(RenderImage::new(vec![image::Frame::new(image::RgbaImage::from_raw(width, height, pixels)?)])))
+}
+
+/// Gives the four pixels shown as one their common colour, weighted by alpha: colour and alpha are averaged apart, so an
+/// empty pixel's black would darken a shape's edge.
+fn share_colours(pixels: &mut [u8], width: usize) {
+    for rows in pixels.chunks_exact_mut(width * 8) {
+        for left in (0..width / 2).map(|x| x * 8) {
+            let four = [left, left + 4, left + width * 4, left + width * 4 + 4];
+            let alphas = four.map(|at| u32::from(rows[at + 3]));
+            let all: u32 = alphas.iter().sum();
+            if all == 0 || alphas.iter().all(|a| *a == alphas[0]) {
+                continue;
+            }
+            for channel in 0..3 {
+                let sum: u32 = four.iter().zip(alphas).map(|(at, a)| u32::from(rows[at + channel]) * a).sum();
+                four.iter().for_each(|at| rows[at + channel] = ((sum + all / 2) / all) as u8);
+            }
+        }
+    }
 }
 
 fn classic_icon(name: &str, ink: Option<u32>, dark: bool) -> Option<Cow<'static, [u8]>> {
@@ -210,10 +266,18 @@ pub fn icon(name: &str, size: f32, cx: &App) -> gpui_kit::AnyElement {
     }
 }
 
+/// [`icon`] with a piece left out for the mark that stands there; `ink` as in [`icon_inked`].
+pub fn icon_cut(name: &str, size: f32, ink: Option<u32>, cut: Cut, cx: &App) -> gpui_kit::AnyElement {
+    match icon_image_inked(name, size, ink, Some(cut), cx) {
+        Some(image) => img(ImageSource::Render(image)).size(px(size)).flex_none().into_any_element(),
+        None => gpui_kit::div().size(px(size)).flex_none().into_any_element(),
+    }
+}
+
 /// [`icon`] with its ink (#333 / #000) and accent (#1651b0) drawn in `ink`
 /// (`0xrrggbb`): an active rail button's icon (live: blue, #90cef1 in dark).
 pub fn icon_inked(name: &str, size: f32, ink: u32, cx: &App) -> gpui_kit::AnyElement {
-    match icon_image_inked(name, size, Some(ink), cx) {
+    match icon_image_inked(name, size, Some(ink), None, cx) {
         Some(image) => img(ImageSource::Render(image)).size(px(size)).flex_none().into_any_element(),
         None => gpui_kit::div().size(px(size)).flex_none().into_any_element(),
     }
@@ -269,6 +333,99 @@ mod tests {
         }
         assert!(checked >= 75, "only {checked} icons carry faces");
         assert!(leaks.is_empty(), "see-through inside: {leaks:?}");
+    }
+
+    /// A pale disc on white shows no pixel darker than itself, and a white one on black none that isn't grey, at the sizes
+    /// icons have on normal and dense displays: the four pixels averaged to one bring no black in from outside the shape.
+    #[test]
+    fn a_shapes_edge_is_never_darker_than_the_shape() {
+        let renderer = gpui_kit::SvgRenderer::new(std::sync::Arc::new(super::AppAssets));
+        for (side, shape, ground) in [16, 20, 25, 40].into_iter().flat_map(|side| [(side, 209u8, 255u8), (side, 255, 0)]) {
+            let svg = format!(r##"<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.3" fill="#{shape:02x}{shape:02x}{shape:02x}"/></svg>"##);
+            let image = super::icon_picture(&renderer, svg.as_bytes(), side, None).unwrap();
+            assert_eq!(image.size(0).width.0 as u32, side * 2);
+            let pixel = |x: usize, y: usize| &image.as_bytes(0).unwrap()[(y * side as usize * 2 + x) * 4..][..4];
+            let mut edges = 0;
+            for (x, y) in (0..side as usize).flat_map(|y| (0..side as usize).map(move |x| (x * 2, y * 2))) {
+                let four = [pixel(x, y), pixel(x + 1, y), pixel(x, y + 1), pixel(x + 1, y + 1)];
+                let mean = |channel: usize| four.iter().map(|p| f32::from(p[channel])).sum::<f32>() / 4.0;
+                let cover = mean(3) / 255.0;
+                let shown = mean(0) * cover + f32::from(ground) * (1.0 - cover);
+                let right = f32::from(shape) * cover + f32::from(ground) * (1.0 - cover);
+                assert!((shown - right).abs() <= 1.5, "{shape} on {ground}, {side} px, ({x}, {y}): {shown}, not {right}");
+                edges += usize::from((0.05..0.95).contains(&cover));
+            }
+            assert!(edges >= side as usize, "{edges} edge pixels");
+        }
+    }
+
+    /// The dots of the sketch icons are discs on dark too: white on black, every pixel of a dot, on the side its line leaves
+    /// free, is as bright as the share of it the disc covers.
+    #[test]
+    fn the_dots_of_an_icon_are_round_in_dark() {
+        let renderer = gpui_kit::SvgRenderer::new(std::sync::Arc::new(super::AppAssets));
+        // Icon, the dot's middle in the icon's 24 units, the way out from its line (none: free all round).
+        let dots = [
+            ("line", 5.0f32, 19.0f32, -1.0f32, 1.0f32),
+            ("line", 19.0, 5.0, 1.0, -1.0),
+            ("circle", 12.0, 12.0, 0.0, 0.0),
+            ("spline", 5.0, 17.0, 0.0, 1.0),
+            ("spline", 19.0, 7.0, 0.0, -1.0),
+            ("sketch-linear-pattern", 12.0, 7.0, 0.0, 0.0),
+        ];
+        let mut edges = 0;
+        for (side, (name, cx, cy, ox, oy)) in [20usize, 25, 40].into_iter().flat_map(|side| dots.map(|dot| (side, dot))) {
+            let flat = super::AppIcons::get(&format!("icons/flat/{name}.svg")).unwrap();
+            let svg = super::icon_roles::inked(&flat.data, 0xffffff);
+            let image = super::icon_picture(&renderer, svg.as_ref(), side as u32, None).unwrap();
+            let bytes = image.as_bytes(0).unwrap();
+            let unit = side as f32 / 24.0;
+            let (cx, cy, r) = (cx * unit, cy * unit, 2.25 * unit);
+            for (x, y) in (0..side).flat_map(|y| (0..side).map(move |x| (x, y))) {
+                let (dx, dy) = (x as f32 + 0.5 - cx, y as f32 + 0.5 - cy);
+                if dx.hypot(dy) > r + 1.0 || (ox, oy) != (0.0, 0.0) && dx * ox + dy * oy < 0.6 * r {
+                    continue;
+                }
+                let mean = |channel: usize| {
+                    let at = |i: usize| f32::from(bytes[((y * 2 + i / 2) * side * 2 + x * 2 + i % 2) * 4 + channel]);
+                    (0..4).map(at).sum::<f32>() / 4.0 / 255.0
+                };
+                let inside = |i: usize| (dx + (i % 16) as f32 / 16.0 - 15.0 / 32.0).hypot(dy + (i / 16) as f32 / 16.0 - 15.0 / 32.0) <= r;
+                let cover = (0..256).filter(|&i| inside(i)).count() as f32 / 256.0;
+                let shown = mean(0) * mean(3);
+                assert!((shown - cover).abs() <= 0.08, "{name}, {side} px, ({x}, {y}): {shown:.2} of white, the disc covers {cover:.2}");
+                edges += usize::from((0.1..0.9).contains(&cover));
+            }
+        }
+        assert!(edges > 100, "{edges} edge pixels");
+    }
+
+    /// An icon under a mark ends an even gap before the mark's disc and is whole beside it, on every display's density.
+    #[test]
+    fn an_icon_leaves_an_even_gap_around_its_mark() {
+        let renderer = gpui_kit::SvgRenderer::new(std::sync::Arc::new(super::AppAssets));
+        let full = r##"<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><path d="M0 0H24V24H0Z" fill="#333"/></svg>"##;
+        for scale in [1.0f32, 1.25, 1.5, 2.0] {
+            let (side, cut) = ((17.0 * scale).round(), super::Cut { right: -1.5, bottom: 0.0, side: 10.0 });
+            let image = super::icon_picture(&renderer, full.as_bytes(), side as u32, Some((cut, scale))).unwrap();
+            let across = (cut.side * scale).round();
+            // The mark's middle, from whole device pixels: a mark at 1.5 px out stands 1 or 2 out on a plain display.
+            let (x, y) = (side + (1.5 * scale - 0.5).ceil() - across / 2.0, side - across / 2.0);
+            let (mut gone, mut kept) = (0, 0);
+            for (at, pixel) in image.as_bytes(0).unwrap().as_chunks::<4>().0.iter().enumerate() {
+                let wide = side as usize * 2;
+                let (px, py) = (((at % wide) as f32 + 0.5) / 2.0, ((at / wide) as f32 + 0.5) / 2.0);
+                let far = (px - x).hypot(py - y) - across / 2.0;
+                if far < -0.3 {
+                    assert_eq!(pixel[3], 0, "at {scale}: ({px}, {py}) is under the mark");
+                    gone += 1;
+                } else if far > 0.3 {
+                    assert_eq!(pixel[3], 255, "at {scale}: ({px}, {py}) is beside the mark");
+                    kept += 1;
+                }
+            }
+            assert!(gone > 0 && kept > gone, "at {scale}: {gone} gone, {kept} kept");
+        }
     }
 
     /// The new look's icons name roles, never colours, replace an icon of the same name (`page-*` replace glyphs of the Documents page), and draw something. Only those that show a solid (`solid.txt`) have a pale tone.

@@ -1174,12 +1174,46 @@ pub fn tree_row(id: impl Into<ElementId>, selected: bool) -> Stateful<Div> {
 
 /// A tree icon: 17 px at 0.8 opacity in a 20 px cell (§3.4).
 pub fn tree_icon(name: &str, dim: bool, cx: &App) -> Div {
+    marked_tree_icon(name, dim, None, cx)
+}
+
+/// [`tree_icon`] under `mark`, which the caller lays over it.
+pub fn marked_tree_icon(name: &str, dim: bool, mark: Option<IconMark>, cx: &App) -> Div {
+    let cell = noshape_ui::t().size.xs.height;
     // Live (part-studio/495): dimmed (hidden) rows' icons at 0.5.
-    noshape_ui::tree_sign(div().w(noshape_ui::length::slot_sm()).flex_none().flex().items_center().justify_center()).opacity(if dim { noshape_ui::faded(0.5) } else { 0.8 }).child(assets::icon(name, LIST_ICON, cx))
+    noshape_ui::tree_sign(div().w(noshape_ui::length::slot_sm()).flex_none().flex().items_center().justify_center())
+        .opacity(if dim { noshape_ui::faded(0.5) } else { 0.8 })
+        .child(marked_icon(name, LIST_ICON, cell, mark, cx))
+}
+
+/// The mark over a list icon: [`underdefined_mark`], [`error_mark`] or [`error_within_mark`].
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum IconMark {
+    Open,
+    Error,
+    ErrorWithin,
+}
+
+/// An icon in the middle of a cell `cell` wide, as high as itself. The new look leaves the mark's place out of it.
+pub fn marked_icon(name: &str, size: f32, cell: f32, mark: Option<IconMark>, cx: &App) -> AnyElement {
+    match mark.filter(|_| noshape_ui::floating()) {
+        Some(mark) => assets::icon_cut(name, size, None, mark_cut(size, cell, mark), cx),
+        None => assets::icon(name, size, cx),
+    }
+}
+
+/// The place `mark` takes from an icon in the middle of a cell `cell` wide.
+pub fn mark_cut(size: f32, cell: f32, mark: IconMark) -> assets::Cut {
+    let bottom = if mark == IconMark::Open { 0. } else { noshape_ui::spaced(ERROR_LOW).into() };
+    let side = if mark == IconMark::ErrorWithin { ERROR_WITHIN } else { noshape_ui::mark_size() };
+    assets::Cut { right: MARK_IN - (cell - size) / 2., bottom, side }
 }
 
 /// How far a list icon's mark ends before the icon's box does: the name keeps the same distance from it as from an icon.
 const MARK_IN: f32 = 2.;
+const ERROR_LOW: f32 = -3.;
+/// The arrow disc's box, the gap around it included.
+const ERROR_WITHIN: f32 = 12.;
 
 /// The yellow triangle over a list icon whose feature has a warning. Classic: live's place (part-studio 2071, 2458).
 pub fn warning_mark(cx: &App) -> Div {
@@ -1201,9 +1235,15 @@ pub fn underdefined_mark(at: (f32, f32), cx: &App) -> Div {
 pub fn error_mark(out: f32, cx: &App) -> Div {
     let mark = div().absolute();
     if noshape_ui::floating() {
-        return mark.right(px(MARK_IN - out)).bottom(noshape_ui::spaced(-3.)).child(noshape_ui::error_mark());
+        return mark.right(px(MARK_IN - out)).bottom(noshape_ui::spaced(ERROR_LOW)).child(noshape_ui::error_mark());
     }
     mark.right(noshape_ui::spaced(-4.)).bottom(noshape_ui::spaced(-4.)).child(assets::icon("error", 10., cx))
+}
+
+/// The mark over an icon with an error below it: the red ⬇ disc (live request 1559, cf-6; Classic: 3 px out).
+pub fn error_within_mark(cx: &App) -> Div {
+    let right = if noshape_ui::floating() { MARK_IN } else { ERROR_LOW };
+    div().absolute().right(px(right)).bottom(noshape_ui::spaced(ERROR_LOW)).child(assets::icon("regen-error", ERROR_WITHIN, cx))
 }
 
 /// Collapsible caret (▾/▸) in a 16 px column (§4.11).
@@ -1444,6 +1484,16 @@ pub fn rail_button(id: impl Into<ElementId>, icon: &str, active: bool, indicator
             let ink = noshape_ui::t().shell.rail_ink;
             d.bg(noshape_ui::paint(noshape_ui::t().shell.rail_on)).child(assets::icon_inked(icon, TOOL_ICON, ink.hex(), cx)).children(noshape_ui::rail_mark(indicator_left))
         })
+}
+
+/// The badge of a rail button whose panel holds an error (live: red). The new look's stands on the icon's lower right corner.
+pub fn rail_error_mark(cx: &App) -> Div {
+    let badge = div().absolute();
+    if !noshape_ui::floating() {
+        return badge.left(noshape_ui::spaced(22.)).top(noshape_ui::spaced(16.)).size(noshape_ui::glyph_step(11.)).rounded(noshape_ui::round()).bg(noshape_ui::role::text_on_accent()).child(assets::icon("error", 11., cx));
+    }
+    let out = px(-noshape_ui::mark_size() / 2.);
+    badge.inset_0().flex().items_center().justify_center().child(div().relative().size(px(TOOL_ICON)).child(div().absolute().right(out).bottom(out).child(noshape_ui::error_mark())))
 }
 
 /// A control revealed while its row (`group`) is hovered: Onshape's eye on

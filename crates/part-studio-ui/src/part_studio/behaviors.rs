@@ -5792,7 +5792,7 @@ impl PartStudioView {
                     div().w(noshape_ui::text_width(25.)).flex().justify_center().child(
                         div()
                             .relative()
-                            .child(div().opacity(noshape_ui::whole(0.8)).child(crate::assets::icon(&feature_icon(&ty), crate::ui::LIST_ICON, cx)))
+                            .child(div().opacity(noshape_ui::whole(0.8)).child(crate::ui::marked_icon(&feature_icon(&ty), crate::ui::LIST_ICON, crate::ui::LIST_ICON, underdefined.contains(&fid).then_some(crate::ui::IconMark::Open), cx)))
                             .when(underdefined.contains(&fid), |d| d.child(crate::ui::underdefined_mark((8., 8.), cx))),
                     ),
                 )

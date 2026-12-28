@@ -7502,7 +7502,7 @@ impl PartStudioView {
             // A custom feature's new row shows its initials box, red while it fails (live wf23 12 s3, 13 s10/11).
             .child(match self.edit.as_ref().filter(|e| noshape_model::custom::is_custom(&e.dialog.read(cx).feature.type_id)).map(|_| type_name) {
                 Some(t) => crate::ui::initials_row_icon(t, self.edit_invalid(cx), true).debug_selector(|| "feature-new-initials".into()).into_any_element(),
-                None => div().relative().flex_none().child(crate::ui::tree_icon(&icon, false, cx)).when(underdefined, |d| d.child(underdefined_badge(cx))).into_any_element(),
+                None => div().relative().flex_none().child(crate::ui::marked_tree_icon(&icon, false, underdefined.then_some(crate::ui::IconMark::Open), cx)).when(underdefined, |d| d.child(underdefined_badge(cx))).into_any_element(),
             })
             .child(div().flex_1().truncate().child(crate::ui::user_text(name)));
         let row = crate::ui::with_lazy_side_tooltip(row, self.row_anchor(slot), move |cx| {
@@ -7864,7 +7864,7 @@ impl PartStudioView {
                     // A custom feature's row shows its initials box (live qa5 FS4, custom-feature-row-icon-1123).
                     .child(match features::get(&f.type_id).filter(|_| noshape_model::custom::is_custom(&f.type_id)) {
                         Some(t) => crate::ui::initials_row_icon(t.name, status == FeatureStatus::Error && !rolled_back, selected || editing).when(rolled_back || suppressed || hidden, |d| d.opacity(noshape_ui::faded(0.5))),
-                        None => crate::ui::tree_icon(&feature_icon(&f.type_id), rolled_back || suppressed || hidden, cx),
+                        None => crate::ui::marked_tree_icon(&feature_icon(&f.type_id), rolled_back || suppressed || hidden, underdefined.then_some(crate::ui::IconMark::Open), cx),
                     })
                     // Onshape list badges: under-defined sketch (12 px blue circle,
                     // undimmed, 8 px in from the icon's top-left). An error only turns

@@ -5469,7 +5469,7 @@ impl AssemblyView {
                     }),
             )
             // In error: the red ! badge on its icon, as a failing mate's (live2 errors-1118 oe15).
-            .child(div().relative().flex_none().child(crate::ui::tree_icon(icon, suppressed || hidden, cx)).when(error.is_some(), |d| d.child(crate::ui::error_mark(0., cx))))
+            .child(div().relative().flex_none().child(crate::ui::marked_tree_icon(icon, suppressed || hidden, error.as_ref().map(|_| crate::ui::IconMark::Error), cx)).when(error.is_some(), |d| d.child(crate::ui::error_mark(0., cx))))
             .child(match self.rename_field(behaviors::RenameRow::Instance(top), cx).filter(|_| is_top) {
                 Some(field) => field,
                 // The state glyphs follow the name (Onshape), not the row's right edge.
@@ -5863,7 +5863,7 @@ impl AssemblyView {
                     .relative()
                     .map(noshape_ui::tree_sign)
                     .when(dim, |d| d.opacity(noshape_ui::muted(0.5)))
-                    .child(crate::assets::icon(&icon, 14., cx))
+                    .child(crate::ui::marked_icon(&icon, 14., noshape_ui::t().size.xs.height, (!ok && !inactive).then_some(crate::ui::IconMark::Error), cx))
                     .when(!ok && !inactive, |d| d.child(crate::ui::error_mark(0., cx))),
             )
             .child(match self.rename_field(behaviors::RenameRow::Feature(id), cx) {
@@ -6040,8 +6040,9 @@ impl AssemblyView {
                     .justify_center()
                     .map(noshape_ui::tree_sign)
                     .relative()
-                    .child(crate::assets::icon(&icon_path("assembly"), 16., cx))
-                    .when(has_error, |d| d.child(div().id("asm-error").absolute().right(px(if noshape_ui::floating() { 2. } else { -3. })).bottom(noshape_ui::spaced(-3.)).child(crate::assets::icon(&icon_path("regen-error"), 12., cx)).tooltip(crate::ui::tooltip(error_tip)))),
+                    .debug_selector(|| "asm-root-icon".into())
+                    .child(crate::ui::marked_icon("assembly", 16., noshape_ui::t().size.xs.height, has_error.then_some(crate::ui::IconMark::ErrorWithin), cx))
+                    .when(has_error, |d| d.child(crate::ui::error_within_mark(cx).id("asm-error").debug_selector(|| "asm-error".into()).tooltip(crate::ui::tooltip(error_tip)))),
             )
             .child(match self.rename_field(behaviors::RenameRow::Instance(InstanceId::ORIGIN), cx) {
                 Some(field) => field,

@@ -69,7 +69,7 @@ pub use page::*;
 pub use panel::{dialog, dialog_header, panel, rail_button, toolbar, toolbar_separator};
 pub use progress::*;
 pub use quick::{quick_bar, quick_page, quick_rows, quick_size, quick_tool};
-pub use row::{count, divider, error_mark, list_guide, open_mark, related_line, rollback_line, row, section_header, tree_fold, tree_gap, tree_level, tree_side, tree_sign, tree_title};
+pub use row::{count, divider, error_mark, list_guide, mark_size, open_mark, related_line, rollback_line, row, section_header, tree_fold, tree_gap, tree_level, tree_side, tree_sign, tree_title};
 pub use section::*;
 pub use pane::*;
 pub use split::{menu_gone, menu_opened_by};

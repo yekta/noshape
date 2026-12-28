@@ -98,7 +98,7 @@ pub fn count(number: usize) -> Div {
 }
 
 /// The small mark on a sketch's icon while it isn't fully defined: a quiet disc with a minus at the icon's lower right
-/// corner, set off from the drawing by a line of the panel's colour.
+/// corner. The drawing leaves its place out.
 pub fn open_mark() -> Div {
     let t = t();
     let ring = px(t.size.border);
@@ -112,10 +112,14 @@ pub fn error_mark() -> Div {
     corner_mark(t.danger.fill).flex_col().gap(bar).child(div().w(bar).h(px(t.space.xs - t.size.border)).bg(sign)).child(div().size(bar).bg(sign))
 }
 
+/// The place [`open_mark`] and [`error_mark`] take, with the gap around them.
+pub fn mark_size() -> f32 {
+    t().space.sm + 2. * t().size.border
+}
+
 fn corner_mark(fill: noshape_theme::Color) -> Div {
     let t = t();
-    let size = t.space.sm + 2. * t.size.border;
-    div().size(px(size)).rounded_full().border(px(t.size.border)).border_color(paint(t.surface.panel)).bg(paint(fill)).flex().items_center().justify_center()
+    div().size(px(t.space.sm)).m(px(t.size.border)).rounded_full().bg(paint(fill)).flex().items_center().justify_center()
 }
 
 /// A hairline between two parts.

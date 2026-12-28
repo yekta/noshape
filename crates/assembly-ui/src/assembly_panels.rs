@@ -6501,11 +6501,18 @@ fn pattern_row<E: Styled>(row: E) -> E {
 /// dialog's Mirror strategy… and title are red until then).
 /// A pattern row's icon, with the red "!" disc at its lower right while it is in error (live 62, in-933; as a mate's).
 fn pattern_icon(icon: &'static str, error: bool, cx: &App) -> AnyElement {
+    let (t, size) = (noshape_ui::t(), noshape_ui::glyph_step(12.25));
+    let art = if error && noshape_ui::floating() {
+        let cut = crate::ui::mark_cut(size.into(), t.size.xs.height, crate::ui::IconMark::Error);
+        crate::assets::icon_cut(icon, size.into(), Some(t.bridge.text_muted.hex()), cut, cx)
+    } else {
+        svg().path(icon_path(icon)).size(size).text_color(p().text_muted).into_any_element()
+    };
     div()
         .flex_none()
         .relative()
         .map(noshape_ui::tree_sign)
-        .child(svg().path(icon_path(icon)).size(noshape_ui::glyph_step(12.25)).text_color(p().text_muted))
+        .child(art)
         .when(error, |d| d.child(crate::ui::error_mark(0., cx)))
         .into_any_element()
 }
