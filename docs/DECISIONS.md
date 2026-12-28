@@ -862,7 +862,7 @@ holds the change that made it so.
   restart every document window comes back at its own size and place, maximised or full screen if it was. No saved size: today's
   default. A second window opens a step down and right; beside a maximised one it opens at normal size; after a full-screen one at
   the size before full screen. A place on no screen is moved and shrunk to fit. The same on all three systems; document windows only.
-- 2026-12-28 16:05 (user, lead) **No small icon button without room around it, anywhere** (the × of a field, the eye of a row, and all
+- 2026-12-28 15:58 (user, lead) **No small icon button without room around it, anywhere** (the × of a field, the eye of a row, and all
   others): a square as high as the row or field, at its end, all of it takes the click, a hover 2 px inside with corners that follow
   the row's or field's. Components `field_x`, `row_end`, `row_eye` (docs/DESIGN.md); what is left: ticket NO-TINY-ICON-BUTTONS.
 
