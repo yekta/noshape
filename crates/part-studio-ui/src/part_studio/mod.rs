@@ -6899,12 +6899,12 @@ impl PartStudioView {
             let v = view.clone();
             crate::os_menu::OsMenuItem::new(label.to_string()).on_click(move |_, w, cx| v.update(cx, |this, cx| f(this, w, cx)))
         };
-        let (manually_suppressed, suppressed, has_expr, swatch) = {
+        let (manually_suppressed, suppressed, has_expr) = {
             let this = view.read(cx);
             let f = this.studio(cx).and_then(|s| s.feature(clicked)).cloned();
             let status = this.display.feature_state(clicked).map(|s| s.status);
             let manual = f.as_ref().is_some_and(|f| f.suppressed);
-            (manual, manual || status == Some(FeatureStatus::Suppressed), f.as_ref().is_some_and(|f| f.suppression_expr.is_some()), this.sketch_swatch(clicked, cx))
+            (manual, manual || status == Some(FeatureStatus::Suppressed), f.as_ref().is_some_and(|f| f.suppression_expr.is_some()))
         };
         // A suppressed sketch is a sketch too (live fl-suppress-two-selected s9: its hide items and Section view…), and
         // suppressed features take no appearance item.
@@ -6921,7 +6921,7 @@ impl PartStudioView {
             Some(id) => view.read(cx).ui.selected_folder == Some(id),
             None => view.read(cx).selected_features.contains(&clicked),
         };
-        let (sketches_shown, other_sketches, other_hidden, planes, sketch_swatch) = {
+        let (sketches_shown, other_sketches, other_hidden, planes) = {
             let this = view.read(cx);
             // A hidden sketch selected before the menu is drawn, as a shown one (live fl364-row-ctrl-two); one only
             // Ctrl+clicked isn't (ms416-ctrl-toggle s17: Show all sketches).
@@ -6935,7 +6935,6 @@ impl PartStudioView {
                 drawn && this.display.sketches.iter().any(|s| !sketches.contains(&s.feature)),
                 this.display.sketches.iter().any(|s| !sketches.contains(&s.feature) && s.hidden),
                 others.iter().any(|f| this.display.planes.iter().any(|p| p.reference == Reference::FeaturePlane(*f))),
-                sketches.first().map(|s| this.sketch_swatch(*s, cx)),
             )
         };
         let t = targets.clone();
@@ -7041,30 +7040,15 @@ impl PartStudioView {
             });
         }
         m = m.separator();
-        // "Edit sketch appearance…" / "Edit appearance of 2 sketches…", "Add appearance to feature…" / "Add appearance
-        // to 2 features…".
         let (sketches, others): (Vec<FeatureId>, Vec<FeatureId>) = (sketches.iter().copied().filter(|f| !inactive.contains(f)).collect(), others.iter().copied().filter(|f| !inactive.contains(f)).collect());
-        match sketches.as_slice() {
-            [] => {}
-            [one] => {
-                let one = *one;
-                m = m.item(item("Edit sketch appearance…", Box::new(move |this, w, cx| this.edit_appearance(appearance::EditTarget::Feature(one, None), w, cx))).swatch(sketch_swatch.unwrap_or(swatch)));
-            }
-            all => {
-                let all = all.to_vec();
-                m = m.item(item(&format!("Edit appearance of {} sketches…", all.len()), Box::new(move |this, w, cx| this.edit_appearance(appearance::EditTarget::Features(all.clone()), w, cx))));
-            }
-        }
-        match others.as_slice() {
-            [] => {}
-            [one] => {
-                let one = *one;
-                m = m.item(item("Add appearance to feature…", Box::new(move |this, w, cx| this.edit_appearance(appearance::EditTarget::Feature(one, None), w, cx))).icon_name("add-appearance"));
-            }
-            all => {
-                let all = all.to_vec();
-                m = m.item(item(&format!("Add appearance to {} features…", all.len()), Box::new(move |this, w, cx| this.edit_appearance(appearance::EditTarget::Features(all.clone()), w, cx))).icon_name("add-appearance"));
-            }
+        let rows = {
+            let this = view.read(cx);
+            let faces = if others.is_empty() { Vec::new() } else { this.selected_faces() };
+            this.selection_appearance_rows(&sketches, &others, &faces, cx)
+        };
+        for (label, target, swatch) in rows {
+            let row = item(&label, Box::new(move |this, w, cx| this.edit_appearance(target.clone(), w, cx)));
+            m = m.item(appearance::menu_row(row, &label, swatch));
         }
         let t = targets;
         m.separator().item(item("Delete", Box::new(move |this, _, cx| this.delete_features(t.clone(), cx))).icon_name("menu-delete"))
@@ -7792,9 +7776,7 @@ impl PartStudioView {
         let hideable = form_tag || matches!(f.type_id.as_str(), "sketch" | "cPlane" | "mateConnector") || rc.sketches.contains(&id) || rc.planes.contains(&id);
         let first_config_input = rc.first_config_input.clone();
         let dyn_expr = f.suppression_expr.clone();
-        // A Union or Intersect Boolean owns no faces of its own in live: its row offers no appearance; a Subtract's
-        // does (live ev1212-bool-{union,intersect,subtract}-then-delete/suppress-boolean-undo-redo).
-        let makes_faces = rc.makes_faces.contains(&id) && (f.type_id != "booleanBodies" || f.params.enum_("operationType") == "SUBTRACTION");
+        let makes_faces = self.makes_own_faces(f);
         let has_appearance = rc.appearances.contains(&id);
         let is_sketch = rc.sketches.contains(&id);
         let sketch_feature = f.type_id == "sketch";
