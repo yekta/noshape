@@ -1147,11 +1147,9 @@ impl DrawingEditor {
         if !self.out_of_date && self.old_state.is_none() {
             new.sources_at = self.doc.read(cx).session.head().ok().map(|m| m.to_string());
         }
-        self.note_references(&new);
-        self.drawing = new.clone();
         self.preview = None;
-        let tab = self.tab;
-        self.doc.update(cx, |d, cx| {
+        let (tab, shown) = (self.tab, new.clone());
+        let taken = self.doc.update(cx, |d, cx| {
             let set = |c: &mut TabContent| {
                 if let TabContent::Drawing(dr) = c {
                     *dr = new;
@@ -1159,6 +1157,11 @@ impl DrawingEditor {
             };
             if open { d.edit_tab_deferred(tab, description, cx, set) } else { d.edit_tab(tab, description, cx, set) }
         });
+        // (A version is view only: the document refuses, and the sheet stays as it is.)
+        if taken.is_some() {
+            self.note_references(&shown);
+            self.drawing = shown;
+        }
         self.refresh(cx);
     }
 

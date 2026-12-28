@@ -4335,3 +4335,33 @@ fn every_box_of_the_drawing_stands_on_the_scale(cx: &mut TestAppContext) {
     ruler.measure_menus(cx, window, draw);
     ruler.assert_on_scale();
 }
+
+/// DRW-VERSION-EDITS-SHOWN: a version is view only, so an edit there leaves the sheet as it was; back in the
+/// workspace the same edit is taken.
+#[gpui::test]
+fn an_edit_in_a_version_leaves_the_sheet_as_it_was(cx: &mut TestAppContext) {
+    SUGGESTED.set(true);
+    let (window, editor) = drawing(cx, "version-edit");
+    draw(cx, window);
+    let view = |cx: &mut TestAppContext, version: bool| {
+        cx.update(|cx| {
+            let doc = editor.read(cx).doc.clone();
+            doc.update(cx, |d, cx| {
+                let head = version.then(|| d.session.head().unwrap());
+                d.session.view_microversion(head).unwrap();
+                d.reloaded(cx);
+            })
+        });
+        draw(cx, window);
+    };
+    let shift = |cx: &mut TestAppContext| {
+        cx.update(|cx| editor.update(cx, |e, cx| e.edit_sheet("Move view", cx, |s| s.views[0].position[0] += 20.0)));
+        draw(cx, window);
+        cx.update(|cx| editor.read(cx).current_sheet().views[0].position[0])
+    };
+    let x = cx.update(|cx| editor.read(cx).current_sheet().views[0].position[0]);
+    view(cx, true);
+    assert_eq!(shift(cx), x, "nothing moves in a version");
+    view(cx, false);
+    assert_eq!(shift(cx), x + 20.0, "the workspace takes it");
+}
