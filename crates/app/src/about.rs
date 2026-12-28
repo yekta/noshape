@@ -43,22 +43,22 @@ pub fn open(window: &mut Window, cx: &mut App) {
         // Live's reader: a modal with no title, fields or buttons (its content is an iframe).
         noshape_app_core::ui_script::note_dialog(|| serde_json::json!({ "kind": "modal", "title": "", "fields": [], "buttons": [] }));
         // Live's colours: text #131313, links #0000ee, the version #666, the footer's rule #dee2e6, the ✕ #999.
-        let dialog = dialog.margin_top(px(25.)).close_button(false).p_0().gap_0();
+        let dialog = dialog.margin_top(px(noshape_ui::t().modal.about_top)).close_button(false).p_0().gap_0();
         if noshape_ui::floating() {
             return compact(dialog, cx);
         }
         dialog
-            .w(px(800.))
+            .w(noshape_ui::text_width(800.))
             .rounded(noshape_ui::corner(5.))
             .child(
                 div()
                     .relative()
-                    .h(px(472.))
+                    .h(noshape_ui::text_line(472.))
                     .px(noshape_ui::spaced(30.))
                     .pt(noshape_ui::spaced(37.))
                     .text_size(noshape_ui::text_step(14.))
                     .line_height(noshape_ui::text_line(22.))
-                    .text_color(rgb(0x131313))
+                    .text_color(noshape_ui::role::modal_about_text())
                     .child(
                         div().absolute().top(noshape_ui::spaced(12.)).right(noshape_ui::spaced(12.)).child(DialogClose::new().child(
                             div().id("about-close").size(noshape_ui::item_height(24.)).flex().items_center().justify_center().cursor_pointer().text_color(noshape_ui::role::text_hint()).hover(|d| d.text_color(noshape_ui::role::text_secondary())).child(Icon::empty().data(crate::os_ui::GLYPH_MODAL_CLOSE).size(noshape_ui::glyph_step(18.))),
@@ -66,19 +66,19 @@ pub fn open(window: &mut Window, cx: &mut App) {
                     )
                     .child(
                         h_flex()
-                            .h(px(75.))
+                            .h(noshape_ui::text_line(75.))
                             .gap(noshape_ui::spaced(14.))
                             .child(crate::assets::icon("noshape-logo", 64., cx))
-                            .child(div().text_size(noshape_ui::text_step(44.)).line_height(noshape_ui::text_line(52.)).text_color(rgb(0x3d4647)).child("Noshape")),
+                            .child(div().text_size(noshape_ui::text_step(44.)).line_height(noshape_ui::text_line(52.)).text_color(noshape_ui::role::modal_about_name()).child("Noshape")),
                     )
                     .child(div().mt(noshape_ui::spaced(20.)).debug_selector(|| "about-copyright".into()).child(COPYRIGHT))
-                    .child(div().mt(noshape_ui::spaced(20.)).max_w(px(740.)).child(OCCT_NOTICE))
+                    .child(div().mt(noshape_ui::spaced(20.)).max_w(noshape_ui::text_width(740.)).child(OCCT_NOTICE))
                     .child(
                         div()
                             .mt(noshape_ui::spaced(20.))
                             .flex()
                             .flex_wrap()
-                            .child(notices_link(rgb(0x0000ee).into()))
+                            .child(notices_link(noshape_ui::role::modal_about_link().into()))
                             .child("\u{a0}used in Noshape."),
                     ),
             )
@@ -99,6 +99,7 @@ pub fn open(window: &mut Window, cx: &mut App) {
 /// The new look's: as tall as what it says, the version under the name instead of in a footer.
 fn compact(dialog: gpui_kit::component::dialog::Dialog, cx: &mut App) -> gpui_kit::component::dialog::Dialog {
     let t = noshape_ui::t();
+    let corner = px(t.modal.right - t.modal.pad);
     noshape_ui::modal(dialog.w(noshape_ui::modal_width(520.))).child(
         noshape_ui::modal_body()
             .pt(px(t.modal.pad))
@@ -109,7 +110,8 @@ fn compact(dialog: gpui_kit::component::dialog::Dialog, cx: &mut App) -> gpui_ki
                 h_flex()
                     .items_start()
                     .gap(px(t.space.md))
-                    .child(crate::assets::icon("noshape-logo", t.modal.header, cx))
+                    // The drawing keeps a tenth of its side free: the logo itself starts where the text does.
+                    .child(div().flex_none().debug_selector(|| "about-logo".into()).ml(px(-t.modal.header / 10.)).child(crate::assets::icon("noshape-logo", t.modal.header, cx)))
                     .child(
                         div()
                             .flex_1()
@@ -117,7 +119,8 @@ fn compact(dialog: gpui_kit::component::dialog::Dialog, cx: &mut App) -> gpui_ki
                             .child(noshape_ui::modal_title(false).text_size(px(t.font.size.heading)).child("Noshape"))
                             .child(div().text_color(noshape_ui::paint(t.text.secondary)).debug_selector(|| "about-version".into()).child(crate::build_label())),
                     )
-                    .child(crate::os_ui::modal_cross("about-close")),
+                    // In the corner, as every dialog's.
+                    .child(div().flex_none().debug_selector(|| "about-cross".into()).mt(corner).mr(corner).child(crate::os_ui::modal_cross("about-close"))),
             )
             .child(div().debug_selector(|| "about-copyright".into()).child(COPYRIGHT))
             .child(OCCT_NOTICE)
@@ -243,7 +246,9 @@ mod tests {
         draw(cx, w);
         {
             let mut vcx = VisualTestContext::from_window(w, cx);
-            let [version, copyright, link] = ["about-version", "about-copyright", "about-oss"].map(|part| vcx.debug_bounds(part).unwrap());
+            let [version, copyright, link, logo, cross] = ["about-version", "about-copyright", "about-oss", "about-logo", "about-cross"].map(|part| vcx.debug_bounds(part).unwrap());
+            assert!(logo.left() < copyright.left(), "the room in the drawing stands outside the text: {logo:?}, {copyright:?}");
+            assert_eq!(cross.right() - copyright.right(), px(noshape_ui::t().modal.pad - noshape_ui::t().modal.right), "the cross in the corner");
             assert!(version.bottom() <= copyright.top() && copyright.bottom() < link.top(), "the version under the name, the notices last");
             assert!(link.bottom() - version.top() < px(200.), "no empty room: {version:?} to {link:?}");
         }

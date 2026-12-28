@@ -19,8 +19,6 @@ fn tr(s: &str) -> SharedString {
     crate::i18n::tr(s).into()
 }
 
-const BLUE: u32 = 0x1651b0;
-const RED: u32 = 0xaa252d;
 
 fn saved_rules() -> Vec<ExportRule> {
     crate::export_naming::rules().rules
@@ -54,9 +52,9 @@ impl Render for ExportRulesPrefsView {
             let cell = |w: f32, t: SharedString| div().w(px(w)).flex_none().px(noshape_ui::room(10.)).truncate().child(t);
             let small = |id: SharedString, label: SharedString| match noshape_ui::floating() {
                 true => noshape_ui::page_row_button(div().id(id)).child(label),
-                false => div().id(id).h(noshape_ui::item_height(24.)).px(noshape_ui::room(8.)).flex().items_center().rounded(px(3.)).bg(rgb(BLUE)).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_on_accent()).cursor_pointer().child(label),
+                false => div().id(id).h(noshape_ui::item_height(24.)).px(noshape_ui::room(8.)).flex().items_center().rounded(noshape_ui::corner(3.)).bg(noshape_ui::role::accent_fill()).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_on_accent()).cursor_pointer().child(label),
             };
-            let mut table = v_flex().mr(noshape_ui::room(15.)).text_size(noshape_ui::text_step(14.)).text_color(pal.text).map(noshape_ui::page_label).child(h_flex().h(px(44.)).border_b_1().border_color(noshape_ui::role::border_rule()).font_weight(noshape_ui::bold()).map(noshape_ui::page_head).child(cell(180., tr("Scope"))).child(cell(220., tr("Format"))).child(div().flex_1().px(noshape_ui::room(10.)).child(tr("Convention"))));
+            let mut table = v_flex().mr(noshape_ui::room(15.)).text_size(noshape_ui::text_step(14.)).text_color(pal.text).map(noshape_ui::page_label).child(h_flex().h(noshape_ui::lg(44.)).border_b_1().border_color(noshape_ui::role::border_rule()).font_weight(noshape_ui::bold()).map(noshape_ui::page_head).child(cell(180., tr("Scope"))).child(cell(220., tr("Format"))).child(div().flex_1().px(noshape_ui::room(10.)).child(tr("Convention"))));
             for (i, r) in rules.iter().enumerate() {
                 let (v1, v2) = (view.clone(), view.clone());
                 table = table.child(
@@ -149,7 +147,7 @@ fn open_dialog(view: Entity<ExportRulesPrefsView>, editing: Option<usize>, windo
         // 5 px under it, 14 px between the groups.
         let label = |t: &'static str, tip: &'static str, id: &'static str, cx: &App| {
             h_flex()
-                .h(px(21.))
+                .h(noshape_ui::text_line(21.))
                 .mb(noshape_ui::room(5.))
                 .gap(noshape_ui::room(7.))
                 .text_size(noshape_ui::text_step(14.))
@@ -180,9 +178,9 @@ fn open_dialog(view: Entity<ExportRulesPrefsView>, editing: Option<usize>, windo
         let field = div()
             .relative()
             .h(noshape_ui::lg(40.))
-            .rounded(px(3.))
+            .rounded(noshape_ui::corner(3.))
             .border_1()
-            .border_color(if error.is_some() { rgb(RED) } else { gpui_kit::rgb_static(0x999999) })
+            .border_color(if error.is_some() { noshape_ui::role::text_invalid() } else { noshape_ui::role::prefs_rule_line() })
             .bg(noshape_ui::role::surface_panel())
             .map(|d| noshape_ui::page_input(d, error.is_some()))
             .font_family(mono.clone())
@@ -193,7 +191,7 @@ fn open_dialog(view: Entity<ExportRulesPrefsView>, editing: Option<usize>, windo
         let candidates = completions(&text, conv.read(cx).cursor(), scope);
         let list = complete.filter(|_| !candidates.is_empty()).map(|sel| {
             let sel = sel.min(candidates.len() - 1);
-            let mut col = noshape_ui::under(v_flex().id("er-complete").absolute(), 42.).left_0().w(noshape_ui::length::panel()).max_h(px(220.)).overflow_y_scroll().bg(noshape_ui::role::surface_panel()).border_1().border_color(noshape_ui::role::border_field()).shadow(noshape_ui::dialog_shadow(5., 10., 0.2)).map(noshape_ui::page_popup).text_size(noshape_ui::text_step(13.)).font_family(noshape_ui::mono("Roboto Mono"));
+            let mut col = noshape_ui::under(v_flex().id("er-complete").absolute(), 42.).left_0().w(noshape_ui::length::panel()).max_h(px(noshape_ui::t().prefs.complete)).overflow_y_scroll().bg(noshape_ui::role::surface_panel()).border_1().border_color(noshape_ui::role::border_field()).shadow(noshape_ui::dialog_shadow(5., 10., 0.2)).map(noshape_ui::page_popup).text_size(noshape_ui::text_step(13.)).font_family(noshape_ui::mono("Roboto Mono"));
             for (k, (name, meta)) in candidates.iter().enumerate() {
                 let (c2, n2) = (conv.clone(), name.to_string());
                 col = col.child(
@@ -202,7 +200,7 @@ fn open_dialog(view: Entity<ExportRulesPrefsView>, editing: Option<usize>, windo
                         .h(noshape_ui::md(22.))
                         .px(noshape_ui::room(6.))
                         .cursor_pointer()
-                        .when(k == sel, |d| d.bg(if noshape_ui::floating() { noshape_ui::paint(noshape_ui::t().state.selected) } else { rgb(0xcad6fa).into() }))
+                        .when(k == sel, |d| d.bg(noshape_ui::role::prefs_complete_on()))
                         .child(div().flex_1().child(name.to_string()))
                         .child(div().text_color(noshape_ui::role::text_hint()).child(tr(meta)))
                         .on_click(move |_, window, cx| accept(&c2, &n2, window, cx)),
@@ -270,8 +268,8 @@ fn open_dialog(view: Entity<ExportRulesPrefsView>, editing: Option<usize>, windo
                     .child(label("Convention", "Create a file naming convention template to use when exporting applicable objects. Use template placeholder expressions of the form ${propertyName} to include an active metadata property in your naming convention. All properties must be valid and active and will be highlighted in blue, while invalid or inactive properties will be highlighted in red.", "er-conv-help", cx).mt(noshape_ui::room(14.)))
                     .child(field_box)
                     // Live er-902: 14 px body text right under the field.
-                    .child(div().h(px(21.)).text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(crate::i18n::tr("__n__ characters remaining").replace("__n__", &remaining.to_string())))
-                    .when_some(error, |d, e| d.child(div().text_size(noshape_ui::text_step(14.)).text_color(rgb(RED)).child(tr(e)))),
+                    .child(div().h(noshape_ui::text_line(21.)).text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(crate::i18n::tr("__n__ characters remaining").replace("__n__", &remaining.to_string())))
+                    .when_some(error, |d, e| d.child(div().text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_invalid()).child(tr(e)))),
             )
             .footer(
                 os::modal_footer()
@@ -351,14 +349,14 @@ fn accept(input: &Entity<InputState>, name: &str, window: &mut Window, cx: &mut 
 /// A valid placeholder: ACE's keyword colour, blue (amber `#cda869` in
 /// dark, live dk-pref-export-rule-add-dialog).
 fn valid_color() -> Rgba {
-    gpui_kit::rgb_static(if noshape_scene::palette::is_dark() { 0xcda869 } else { BLUE })
+    noshape_ui::role::prefs_placeholder()
 }
 
 /// Colour runs for the convention: valid placeholders blue, others red.
 fn colored_runs(text: &str, scope: ExportElement) -> Vec<(std::ops::Range<usize>, HighlightStyle)> {
     er::placeholders(text, scope)
         .into_iter()
-        .map(|p| (p.range, HighlightStyle { color: Some(if p.valid { valid_color() } else { rgb(RED) }.into()), ..Default::default() }))
+        .map(|p| (p.range, HighlightStyle { color: Some(if p.valid { valid_color() } else { noshape_ui::role::text_invalid() }.into()), ..Default::default() }))
         .collect()
 }
 

@@ -422,6 +422,11 @@ pub struct Notice {
 
 /// Ace's notice tooltip (live document/fs-gutter-tooltip): `#f5f5f5`, 1 px
 /// `#dadada`, a row per notice with its icon and the message in the code font.
+/// Where from the pointer the messages of a line open, across and down.
+const NOTE_AT: (f32, f32) = (6., 14.);
+/// The same for the list of places been to.
+const HISTORY_AT: (f32, f32) = (-24., 14.);
+
 fn ace_tooltip(notes: &[(gpui_kit::base::input::DiagnosticSeverity, SharedString)], cx: &App) -> Div {
     let rows = notes.iter().map(|(severity, message)| {
         h_flex()
@@ -435,8 +440,8 @@ fn ace_tooltip(notes: &[(gpui_kit::base::input::DiagnosticSeverity, SharedString
         .pr(noshape_ui::room(6.))
         .bg(noshape_ui::role::surface_quiet())
         .border_1()
-        .border_color(rgb(0xdadada))
-        .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.15), offset: point(px(1.), px(1.)), blur_radius: px(3.), spread_radius: px(0.), inset: false }])
+        .border_color(noshape_ui::role::typing_tip_line())
+        .shadow(noshape_ui::aslant_shadow(1., 3., 0.15))
         .map(noshape_ui::page_card)
         .text_size(noshape_ui::text_step(13.))
         .font_family(cx.theme().mono_font_family.clone())
@@ -453,7 +458,7 @@ struct GutterTooltip {
 
 impl Render for GutterTooltip {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        anchored().position(self.at + point(px(6.), px(14.))).snap_to_window_with_margin(px(4.)).child(ace_tooltip(&self.notes, cx))
+        anchored().position(self.at + point(px(NOTE_AT.0), px(NOTE_AT.1))).snap_to_window_with_margin(noshape_ui::menu_gap(4.)).child(ace_tooltip(&self.notes, cx))
     }
 }
 
@@ -474,6 +479,7 @@ pub fn gutter_marker(index: usize, severity: gpui_kit::base::input::DiagnosticSe
     let notes = notes.to_vec();
     div()
         .id(("fs-gutter-marker", index))
+        .pl(noshape_ui::code_side())
         .child(crate::assets::icon(gutter_icon(severity), 13., cx))
         .tooltip(move |window, cx| {
             let (at, notes) = (window.mouse_position(), notes.clone());
@@ -748,7 +754,7 @@ impl FeatureStudioView {
         let (Some(at), Some(text_box)) = (ed.range_to_bounds(&(start..start)), ed.text_bounds()) else { return Some(Err(format!("{key}:{spec} is not shown"))) };
         // The gutter: the numbers, then the fold column, a margin and the gap to the text (`CodeGutterMetrics`).
         let m = cx.try_global::<gpui_kit::base::input::CodeGutterMetrics>();
-        let (fold_w, margin, gap) = m.map_or((px(14.), px(0.), px(4.)), |m| (m.fold_width, m.right_margin, m.text_gap));
+        let (fold_w, margin, gap) = m.map_or((noshape_ui::text_line(14.), px(0.), noshape_ui::spaced(4.)), |m| (m.fold_width, m.right_margin, m.text_gap));
         let fold_right = at.left() - gap - margin;
         let x = if key == "fold" { fold_right - fold_w / 2. } else { (text_box.left() + fold_right - fold_w) / 2. };
         Some(Ok(point(x, at.center().y)))
@@ -787,7 +793,7 @@ impl FeatureStudioView {
             // std's completions in Ace's list (live qa-fsc-A-list).
             st.lsp_mut().completion_provider = Some(Rc::new(crate::fs_complete::Completions::default()));
             st.lsp_mut().completion_menu.ace = true;
-            st.lsp_mut().completion_menu.max_width = px(300.);
+            st.lsp_mut().completion_menu.max_width = noshape_ui::text_width(300.);
             st
         });
         let mut subs = Vec::new();
@@ -909,7 +915,7 @@ impl FeatureStudioView {
         let boxes: Vec<gpui_kit::component::input::RangeDecoration> = pair
             .into_iter()
             .flat_map(|(a, b)| [a, b])
-            .map(|at| gpui_kit::component::input::RangeDecoration::new(at..at + 1).with_style(gpui_kit::component::input::RangeDecorationStyle::Frame).with_color(gpui_kit::rgb(0xc0c0c0).into()))
+            .map(|at| gpui_kit::component::input::RangeDecoration::new(at..at + 1).with_style(gpui_kit::component::input::RangeDecorationStyle::Frame).with_color(noshape_ui::role::typing_bracket().into()))
             .collect();
         match &mut self.bracket_box {
             Some((c, s)) => {
@@ -938,12 +944,7 @@ impl FeatureStudioView {
         if self.snippet_boxes.as_ref().is_some_and(|(_, s)| *s == stops) || (self.snippet_boxes.is_none() && stops.is_empty()) {
             return;
         }
-        let (fill, frame) = if noshape_ui::floating() {
-            let accent = &noshape_ui::t().accent;
-            (noshape_ui::paint(accent.soft), noshape_ui::paint(accent.outline))
-        } else {
-            (gpui_kit::rgb(0xf6f2f8).into(), gpui_kit::rgb(0xd1c0dd).into())
-        };
+        let (fill, frame): (Hsla, Hsla) = (noshape_ui::role::typing_blank().into(), noshape_ui::role::typing_blank_line().into());
         let boxes: Vec<RangeDecoration> = stops
             .iter()
             .flat_map(|r| {
@@ -1014,18 +1015,18 @@ impl FeatureStudioView {
     fn render_profile(&self, cx: &mut Context<Self>) -> Vec<AnyElement> {
         let Some(profile) = crate::fs_profile::result(&self.doc, cx) else { return Vec::new() };
         let stale = self.uncommitted(cx);
-        let grey: Hsla = rgb(0xd0d0d0).into();
+        let grey: Hsla = noshape_ui::role::typing_old_time().into();
         // (The heat's colours are the same in every theme, so is what is written on them; old times lie on the theme's grey.)
         let on_heat = noshape_ui::floating() && !stale;
-        let [ink, soft]: [Hsla; 2] = [0x333333, 0x666666].map(|c| if on_heat { gpui_kit::rgb_static(c) } else { rgb(c) }.into());
+        let (ink, soft): (Hsla, Hsla) = if on_heat { (noshape_ui::role::typing_time().into(), noshape_ui::role::typing_time_note().into()) } else { (noshape_ui::role::text_primary().into(), noshape_ui::role::text_secondary().into()) };
         let editor = self.editor.read(cx);
-        let line_h = editor.line_height().unwrap_or(px(16.));
+        let line_h = editor.line_height().unwrap_or(noshape_ui::text_line(16.));
         let scroll = editor.scroll_offset();
         let mut out = Vec::new();
         if let Some(lines) = profile.lines.get(&self.tab) {
             for (line, t) in lines {
                 let top = line_h * (*line as f32 - 1.0) + scroll.y;
-                if top < px(-16.) || top > px(4000.) {
+                if top < -noshape_ui::text_line(16.) || f32::from(top) > 4000. {
                     continue;
                 }
                 let ms = t.as_secs_f64() * 1000.0;
@@ -1038,16 +1039,15 @@ impl FeatureStudioView {
                         .absolute()
                         .top(top)
                         .left_0()
-                        .w(px(16.))
-                        .h(px(16.))
+                        .size(noshape_ui::text_line(16.))
                         .group("fs-prof-line")
                         .child(
                             div()
                                 .h_full()
-                                .w(px(8.))
+                                .w(noshape_ui::text_width(8.))
                                 .bg(bg)
                                 .overflow_hidden()
-                                .group_hover("fs-prof-line", |d| d.w(px(40.)))
+                                .group_hover("fs-prof-line", |d| d.w(noshape_ui::text_width(40.)))
                                 .child(div().invisible().group_hover("fs-prof-line", |d| d.visible()).px(noshape_ui::room(2.)).text_size(noshape_ui::text_step(11.2)).font_weight(noshape_ui::bold()).text_color(ink).whitespace_nowrap().child(label)),
                         )
                         .into_any_element(),
@@ -1073,10 +1073,10 @@ impl FeatureStudioView {
                 }))
                 .child(
                     v_flex()
-                        .min_w(px(53.))
+                        .min_w(noshape_ui::text_width(53.))
                         .bg(bg)
                         .rounded(px(if noshape_ui::floating() { noshape_ui::t().size.xs.radius } else { noshape_ui::t().radius.control }))
-                        .shadow(if noshape_ui::floating() { noshape_ui::shadow(|s| &s.popup) } else { vec![BoxShadow { color: hsla(0., 0., 0., 0.25), offset: point(px(0.), px(1.)), blur_radius: px(3.), spread_radius: px(0.), inset: false }] })
+                        .shadow(noshape_ui::popup_shadow(1., 3., 0.25))
                         .child(
                             h_flex()
                                 .h(noshape_ui::xs(20.))
@@ -1105,12 +1105,12 @@ impl FeatureStudioView {
             let help = div()
                 .id("fs-vb-help")
                 .map(|d| crate::ui_script::mark(d, || "button:Versions help".into()))
-                .size(px(18.))
+                .size(noshape_ui::xs(18.))
                 .flex()
                 .items_center()
                 .justify_center()
                 .cursor_pointer()
-                .child(crate::ui::glyph("help-dot", 17.8, crate::theme::help_dot(0x999999)))
+                .child(crate::ui::glyph("help-dot", 17.8, noshape_ui::role::icon_help()))
                 .on_click(|_, _, cx| noshape_app_core::help::open("Versions and workspaces", cx));
             let banner = h_flex()
                 .h(noshape_ui::item_height(32.))
@@ -1121,7 +1121,7 @@ impl FeatureStudioView {
                 .border_1()
                 .border_t_0()
                 .border_color(noshape_ui::role::border_subtle())
-                .rounded_b(px(10.))
+                .rounded_b(noshape_ui::corner(10.))
                 .map(noshape_ui::toolbar_notice)
                 .child(div().text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::semibold()).text_color(noshape_ui::role::text_primary()).child(text))
                 .child(help);
@@ -1172,7 +1172,7 @@ impl FeatureStudioView {
                     .px(noshape_ui::room(20.))
                     .gap(noshape_ui::room(10.))
                     .bg(noshape_ui::role::surface_panel())
-                    .rounded_b(px(10.))
+                    .rounded_b(noshape_ui::corner(10.))
                     .map(noshape_ui::toolbar_notice)
                     .child(div().text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::semibold()).text_color(noshape_ui::role::text_primary()).child(text))
                     .child(back),
@@ -1206,8 +1206,8 @@ impl FeatureStudioView {
                 // Live workflow 26: 149 px for "Module outline", growing with a symbol's name to ~204 px, then truncated.
                 tool("fs-outline-btn".into(), self.outline.is_some())
                     .gap(px(noshape_ui::icon_gap(2.)))
-                    .when(!icons_only, |d| d.min_w(px(149.)))
-                    .max_w(px(204.))
+                    .when(!icons_only, |d| d.min_w(noshape_ui::text_width(149.)))
+                    .max_w(noshape_ui::text_width(204.))
                     .tooltip(crate::ui::tooltip("Module outline (cmd+shift+O / ctrl+shift+O)")).map(|d| crate::ui_script::mark(d, || "button:Module outline".into()))
                     .child(os::page_icon(os::GLYPH_OUTLINE, 20., pal.text, cx))
                     .when(!icons_only, |d| d.child(div().flex_grow(1.).flex_shrink(1.).min_w_0().truncate().text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(current.unwrap_or_else(|| "Module outline".into()))))
@@ -1215,7 +1215,7 @@ impl FeatureStudioView {
                     .child(probe(&out_anchor))
                     .on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.toggle_outline(window, cx))),
             )
-            .child(div().w(px(if icons_only { 2. } else { 10. })))
+            .child(div().w(noshape_ui::spaced(if icons_only { 2. } else { 10. })))
             .child(
                 cell("fs-back".into())
                     .opacity(if can_back { 1. } else { 0.4 })
@@ -1224,7 +1224,7 @@ impl FeatureStudioView {
                     .child(
                         div().id("fs-back-list").child(os::glyph(os::GLYPH_CHEVRON_DOWN, 12., pal.text_muted)).on_click(cx.listener(|this, e: &ClickEvent, window, cx| {
                             cx.stop_propagation();
-                            this.open_history(true, e.position() + point(px(-24.), px(14.)), window, cx);
+                            this.open_history(true, e.position() + point(px(HISTORY_AT.0), px(HISTORY_AT.1)), window, cx);
                         })),
                     )
                     .on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.navigate(-1, window, cx))),
@@ -1237,7 +1237,7 @@ impl FeatureStudioView {
                     .child(
                         div().id("fs-forward-list").child(os::glyph(os::GLYPH_CHEVRON_DOWN, 12., pal.text_muted)).on_click(cx.listener(|this, e: &ClickEvent, window, cx| {
                             cx.stop_propagation();
-                            this.open_history(false, e.position() + point(px(-24.), px(14.)), window, cx);
+                            this.open_history(false, e.position() + point(px(HISTORY_AT.0), px(HISTORY_AT.1)), window, cx);
                         })),
                     )
                     .on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.navigate(1, window, cx))),
@@ -1268,10 +1268,10 @@ impl FeatureStudioView {
         // (Not occluding: the click reaches the code under it, whose Ctrl+click follows the name.)
         let body = h_flex()
             .debug_selector(|| "fs-ctrl-link".into())
-            .h(px(16.))
+            .h(noshape_ui::text_line(16.))
             .cursor(CursorStyle::PointingHand)
-            .child(div().h(px(16.)).bg(noshape_ui::role::surface_panel()).border_b_2().border_color(blue).text_color(blue).font_family(cx.theme().mono_font_family.clone()).text_size(noshape_ui::text_step(14.)).line_height(noshape_ui::text_line(14.)).child(link.name.clone()))
-            .when(link.std, |d| d.child(div().w(px(14.)).h(px(16.)).bg(noshape_ui::role::surface_panel()).flex().items_center().justify_center().child(crate::assets::icon("ui-arrow-up-right", 12., cx))));
+            .child(div().h(noshape_ui::text_line(16.)).bg(noshape_ui::role::surface_panel()).border_b_2().border_color(blue).text_color(blue).font_family(cx.theme().mono_font_family.clone()).text_size(noshape_ui::text_step(14.)).line_height(noshape_ui::text_line(14.)).child(link.name.clone()))
+            .when(link.std, |d| d.child(div().w(noshape_ui::text_width(14.)).h(noshape_ui::text_line(16.)).bg(noshape_ui::role::surface_panel()).flex().items_center().justify_center().child(crate::assets::icon("ui-arrow-up-right", 12., cx))));
         Some(deferred(anchored().position(link.bounds.origin).child(body)).with_priority(1).into_any_element())
     }
 
@@ -1281,7 +1281,7 @@ impl FeatureStudioView {
         let at = self.hover_at?;
         let ed = self.editor.read(cx);
         let entry = ed.hovered_diagnostic()?;
-        let below = ed.range_to_bounds(&entry.range).map_or(at.y + px(14.), |b| b.bottom());
+        let below = ed.range_to_bounds(&entry.range).map_or(at.y + noshape_ui::text_line(14.), |b| b.bottom());
         let tip = h_flex()
             .debug_selector(|| "fs-squiggle-tip".into())
             .gap(px(noshape_ui::icon_gap(4.)))
@@ -1297,11 +1297,11 @@ impl FeatureStudioView {
             .whitespace_nowrap()
             .child(crate::assets::icon(gutter_icon(entry.severity), 14., cx))
             .child(entry.message.clone());
-        Some(deferred(anchored().position(point(at.x, below)).snap_to_window_with_margin(px(4.)).child(tip)).with_priority(2).into_any_element())
+        Some(deferred(anchored().position(point(at.x, below)).snap_to_window_with_margin(noshape_ui::menu_gap(4.)).child(tip)).with_priority(2).into_any_element())
     }
 
     /// Import: open or close the panel (live document/81).
-    fn toggle_import(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+    pub(crate) fn toggle_import(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if self.import_panel.take().is_some() {
             cx.notify();
             return;
@@ -1818,8 +1818,8 @@ impl FeatureStudioView {
         // Pale #8aa8d7 (live document/70: the primary blue at 50%); with the pointer on it (a commit just clicked) darker,
         // (85,127,194), and the ▾ beside it (128,158,205) (live workflows-1123 13 s3, s6, 14 s7). The fill is set
         // solid: a custom variant draws its colour at 20%.
-        let [rest, lit, text] = noshape_ui::primary_at_rest([rgb(0x8aa8d7), rgb(0x557fc2), noshape_ui::role::surface_panel()].map(Hsla::from));
-        let [_, menu_lit, menu_ink] = noshape_ui::primary_at_rest([rest, rgb(0x809ecd).into(), gpui_kit::rgb_static(0xffffff).into()]);
+        let [rest, lit, text] = noshape_ui::primary_at_rest([noshape_ui::role::button_rest(), noshape_ui::role::button_rest_hover(), noshape_ui::role::surface_panel()].map(Hsla::from));
+        let [_, menu_lit, menu_ink] = noshape_ui::primary_at_rest([rest, noshape_ui::role::button_rest_arrow().into(), noshape_ui::role::text_on_accent().into()]);
         let pale = clean.then(|| ButtonCustomVariant::new(cx).color(rest).foreground(text).hover(lit).active(lit).shadow(false));
         let caret = if clean { menu_ink } else { noshape_ui::paint(noshape_ui::t().action.text) };
         let anchor: Rc<std::cell::Cell<Bounds<Pixels>>> = Default::default();
@@ -1846,7 +1846,7 @@ impl FeatureStudioView {
                 Button::new("fs-commit-menu")
                     .primary()
                     .h(noshape_ui::item_height(30.))
-                    .w(px(18.))
+                    .w(noshape_ui::length::caret_sm())
                     .p_0()
                     .rounded_r(noshape_ui::corner(5.25))
                     .rounded_l(gpui_kit::px(0.))
@@ -1861,7 +1861,7 @@ impl FeatureStudioView {
                             return;
                         }
                         let b = anchor.get();
-                        this.open_commit_menu(point(b.left(), b.bottom() + px(2.)), window, cx);
+                        this.open_commit_menu(point(b.left(), b.bottom() + noshape_ui::menu_gap(2.)), window, cx);
                     })),
             )
             .child(canvas(move |b, _, _| probe.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full())
@@ -1882,7 +1882,7 @@ impl FeatureStudioView {
         };
         let switch = div()
             .w(noshape_ui::length::slot_lg())
-            .h(px(14.))
+            .h(noshape_ui::text_line(14.))
             .flex_none()
             .rounded(noshape_ui::round())
             .border_1()
@@ -1892,7 +1892,7 @@ impl FeatureStudioView {
             .items_center()
             .px(noshape_ui::spaced(1.))
             .when(on, |d| d.justify_end())
-            .child(div().size(noshape_ui::length::glyph_xs()).rounded(noshape_ui::round()).bg(if on { noshape_ui::role::surface_panel() } else { rgb(0xbbbbbb) }))
+            .child(div().size(noshape_ui::length::glyph_xs()).rounded(noshape_ui::round()).bg(if on { noshape_ui::role::surface_panel() } else { noshape_ui::role::border_swatch() }))
             .map(|own| noshape_ui::page_switch(own, on));
         let row = h_flex()
             .id("fs-co-complete")
@@ -1937,7 +1937,7 @@ impl FeatureStudioView {
         let q = field.read(cx).value().to_lowercase();
         let symbols: Vec<Symbol> = outline_of(self.editor.read(cx)).iter().filter(|s| q.is_empty() || s.name.to_lowercase().contains(&q)).cloned().collect();
         let count = format!("{} symbol{}", symbols.len(), if symbols.len() == 1 { "" } else { "s" });
-        let empty = symbols.is_empty().then(|| noshape_ui::empty_line(div().mt(noshape_ui::room(22.)).text_size(noshape_ui::text_step(11.)).line_height(noshape_ui::text_line(16.)).text_color(pal.text_muted)).child("No top-level symbols found"));
+        let empty = symbols.is_empty().then(|| noshape_ui::empty_line(div().mt(noshape_ui::room(22.)).px(noshape_ui::beside_search()).text_size(noshape_ui::text_step(11.)).line_height(noshape_ui::text_line(16.)).text_color(pal.text_muted)).child("No top-level symbols found"));
         let rows: Vec<AnyElement> = symbols
             .into_iter()
             .enumerate()
@@ -1964,7 +1964,7 @@ impl FeatureStudioView {
             })
             .collect();
         Some(
-            deferred(anchored().position(at).snap_to_window_with_margin(px(8.)).child(
+            deferred(anchored().position(at).snap_to_window_with_margin(noshape_ui::spaced(8.)).child(
                 v_flex()
                     .id("fs-outline")
                     .occlude()
@@ -1979,9 +1979,9 @@ impl FeatureStudioView {
                     }))
                     // Live 71 (empty): 218 px, #ccc, the 202 px search field 8 px in,
                     // 11 px "0 symbols" / "No top-level symbols found".
-                    .min_w(px(218.))
-                    .max_w(px(420.))
-                    .max_h(px(420.))
+                    .min_w(noshape_ui::text_width(218.))
+                    .max_w(noshape_ui::text_width(420.))
+                    .max_h(noshape_ui::text_line(420.))
                     .bg(noshape_ui::role::surface_panel())
                     .border_1()
                     .border_color(noshape_ui::role::border_field())
@@ -1995,8 +1995,8 @@ impl FeatureStudioView {
                         this.outline = None;
                         cx.notify();
                     }))
-                    .child(div().w(px(202.)).child(noshape_ui::page_input(crate::os_ui::input_h(Input::new(&field), noshape_ui::md(31.).into()).text_size(noshape_ui::text_step(14.)), false)))
-                    .child(div().mt(noshape_ui::room(10.)).text_size(noshape_ui::text_step(11.)).line_height(noshape_ui::text_line(16.)).text_color(pal.text_muted).child(count))
+                    .child(div().w(noshape_ui::text_width(202.)).child(noshape_ui::page_input(crate::os_ui::input_h(Input::new(&field), noshape_ui::md(31.).into()).text_size(noshape_ui::text_step(14.)), false)))
+                    .child(div().mt(noshape_ui::room(10.)).px(noshape_ui::beside_search()).text_size(noshape_ui::text_step(11.)).line_height(noshape_ui::text_line(16.)).text_color(pal.text_muted).child(count))
                     .children(empty)
                     // Its rows' fills start and end where the field does.
                     .child(v_flex().id("fs-outline-list").mt(noshape_ui::room(4.)).when(noshape_ui::floating(), |d| d.mx(px(-noshape_ui::t().row.side))).overflow_y_scroll().children(rows)),
@@ -2158,7 +2158,7 @@ impl FeatureStudioView {
                     }),
                 crate::ui::tool_caret("fs-undo-caret", cx).opacity(if can_undo || can_redo { 1. } else { 0.4 }).map(|d| crate::ui_script::mark(d, || "caret:Undo".into())).on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
                     let b = a2.get();
-                    this.open_undo_menu(point(b.left(), b.bottom() + px(2.)), window, cx);
+                    this.open_undo_menu(point(b.left(), b.bottom() + noshape_ui::menu_gap(2.)), window, cx);
                 })),
             )
             .relative()
@@ -2173,7 +2173,7 @@ impl FeatureStudioView {
                 let a2 = anchor.clone();
                 area = area.child(
                     cell(SharedString::from(format!("fs-snip-{i}")))
-                        .w(px(50.))
+                        .w(px(crate::ui::TOOL_CELL) + noshape_ui::length::caret_sm())
                         .tooltip(crate::ui::tooltip(*tip)).map(|d| crate::ui_script::mark(d, || format!("button:{}", tip.split(" (").next().unwrap_or(tip))))
                         // Live document/70: Onshape's 20 px menu icon (letter / glyph and
                         // the ▸≡ list), then the chevron.
@@ -2182,14 +2182,14 @@ impl FeatureStudioView {
                         .child(probe(&anchor))
                         .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
                             let b = a2.get();
-                            this.open_snippets(i, point(b.left(), b.bottom() + px(2.)), window, cx);
+                            this.open_snippets(i, point(b.left(), b.bottom() + noshape_ui::menu_gap(2.)), window, cx);
                         })),
                 );
             }
             area.child(crate::ui::tool_separator())
                 .child(
                     tool("fs-import".into(), self.import_panel.is_some())
-                        .w(px(32.))
+                        .w(px(crate::ui::TOOL_CELL))
                         .tooltip(crate::ui::tooltip("Import")).map(|d| crate::ui_script::mark(d, || "button:Import".into()))
                         .child(os::page_icon(os::GLYPH_FS_IMPORT, 20., pal.text, cx))
                         .child(probe(&self.import_anchor))
@@ -2197,7 +2197,7 @@ impl FeatureStudioView {
                 )
                 .child(
                     cell("fs-format".into())
-                        .w(px(32.))
+                        .w(px(crate::ui::TOOL_CELL))
                         .tooltip(crate::ui::tooltip("Format Feature Studio")).map(|d| crate::ui_script::mark(d, || "button:Format Feature Studio".into()))
                         .child(os::page_icon(os::GLYPH_BRUSH, 20., pal.text, cx))
                         .on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.format(window, cx))),
@@ -2221,11 +2221,11 @@ impl FeatureStudioView {
                         "fs-snip-group",
                         cell("fs-snip-face".into())
                             .tooltip(crate::ui::tooltip(face.clone()))
-                            .child(div().when(self.tb.icons_only.is_some(), |d| d.max_w(px(76.)).truncate()).text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(face))
+                            .child(div().when(self.tb.icons_only.is_some(), |d| d.max_w(noshape_ui::text_width(76.)).truncate()).text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(face))
                             .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| this.insert_snippet(&format!("{face_text}\n"), window, cx))),
                         crate::ui::tool_caret("fs-snip-caret", cx).map(|d| crate::ui_script::mark(d, || "caret:Snippets".into())).on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
                             let b = sa.get();
-                            this.open_all_snippets(point(b.left(), b.bottom() + px(2.)), window, cx);
+                            this.open_all_snippets(point(b.left(), b.bottom() + noshape_ui::menu_gap(2.)), window, cx);
                         })),
                     )
                     .relative()
@@ -2236,14 +2236,14 @@ impl FeatureStudioView {
                     crate::ui::tool_group(
                         "fs-import-group",
                         tool("fs-import".into(), self.import_panel.is_some())
-                            .w(px(32.))
+                            .w(px(crate::ui::TOOL_CELL))
                             .tooltip(crate::ui::tooltip("Import")).map(|d| crate::ui_script::mark(d, || "button:Import".into()))
                             .child(os::page_icon(os::GLYPH_FS_IMPORT, 20., pal.text, cx))
                             .child(probe(&self.import_anchor))
                             .on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.toggle_import(window, cx))),
                         crate::ui::tool_caret("fs-import-caret", cx).map(|d| crate::ui_script::mark(d, || "caret:Import".into())).on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
                             let b = ia.get();
-                            this.open_import_menu(point(b.left(), b.bottom() + px(2.)), window, cx);
+                            this.open_import_menu(point(b.left(), b.bottom() + noshape_ui::menu_gap(2.)), window, cx);
                         })),
                     )
                     .relative()
@@ -2266,7 +2266,7 @@ impl FeatureStudioView {
             }
         })
         .absolute()
-        .size(px(1.));
+        .size(noshape_ui::hairline());
         // The window's width: the spacer puts Monitor, Module outline… at the right edge (live workflows-1123 12 s9).
         let mut toolbar = crate::ui::toolbar()
             .w_full()
@@ -2295,7 +2295,7 @@ impl FeatureStudioView {
                         let a = tools_anchor.clone();
                         move |this, _: &ClickEvent, window, cx| {
                             let b = a.get();
-                            this.open_tools(point(b.left(), b.bottom() + px(2.)), window, cx);
+                            this.open_tools(point(b.left(), b.bottom() + noshape_ui::menu_gap(2.)), window, cx);
                         }
                     })))
                     .child(probe(&tools_anchor)),
@@ -2325,7 +2325,7 @@ impl FeatureStudioView {
                     .h(noshape_ui::item_height(29.))
                     // Live dom feature-studio-editor: sized to the text ("Monitor
                     // Part Studio 1" 168 px + the caret cell); long names truncate.
-                    .max_w(px(247.))
+                    .max_w(noshape_ui::text_width(247.))
                     .pl(noshape_ui::room(6.))
                     .gap(px(noshape_ui::icon_gap(6.)))
                     .border_1()
@@ -2336,15 +2336,15 @@ impl FeatureStudioView {
                     .tooltip(crate::ui::user_tooltip(monitor_name.clone()))
                     .child(os::page_icon(os::GLYPH_PULSE, 18., pal.text, cx))
                     .when(self.tb.icons_only.is_none(), |d| d.child(div().min_w_0().pr(noshape_ui::room(4.)).truncate().text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(monitor_name)))
-                    .child(div().w(px(14.)).flex_none().h_full().flex().items_center().justify_center().border_l_1().border_color(noshape_ui::role::border_control()).map(noshape_ui::split_arrow).child(os::split_glyph(os::GLYPH_CARET, 8., pal.text)))
+                    .child(div().w(noshape_ui::text_width(14.)).flex_none().h_full().flex().items_center().justify_center().border_l_1().border_color(noshape_ui::role::border_control()).map(noshape_ui::split_arrow).child(os::split_glyph(os::GLYPH_CARET, 8., pal.text)))
                     .child(probe(&mon_anchor))
                     .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
                         let b = ma.get();
                         // The menu, profiling or not (live fs-profile-part-studio: its row reads "Profiling …").
-                        this.open_monitor(point(b.left(), b.bottom() + px(2.)), window, cx);
+                        this.open_monitor(point(b.left(), b.bottom() + noshape_ui::menu_gap(2.)), window, cx);
                     })),
             )
-            .child(div().w(px(if self.tb.icons_only.is_some() { 2. } else { 18. })))
+            .child(div().w(noshape_ui::spaced(if self.tb.icons_only.is_some() { 2. } else { 18. })))
             .child(self.render_nav(cx));
         toolbar.border_b_1().border_color(noshape_ui::bar_edge(noshape_ui::role::border_subtle())).into_any_element()
     }
@@ -2378,7 +2378,7 @@ impl Render for FeatureStudioView {
         let toolbar = toolbar.clone().cached(noshape_ui::toolbar_slot(StyleRefinement::default()));
         let below = |cell: &Rc<std::cell::Cell<Bounds<Pixels>>>| {
             let b = cell.get();
-            point(b.left(), b.bottom() + px(2.))
+            point(b.left(), b.bottom() + noshape_ui::menu_gap(2.))
         };
         let out_anchor = self.outline_anchor.clone();
         let outline_at = below(&out_anchor);
@@ -2437,10 +2437,10 @@ impl Render for FeatureStudioView {
             .bg(noshape_ui::role::surface_panel())
             .when(noshape_ui::floating(), |d| d.bg(gpui_kit::transparent_black()))
             .child(match self.doc.read(cx).session.viewing_version() {
-                Some(version) => self.render_version_bar(&version, cx),
+                Some(version) => noshape_ui::page_toolbar(self.render_version_bar(&version, cx)),
                 None => toolbar.into_any_element(),
             })
-            .child(noshape_ui::studio_sheet(div().flex().flex_col().flex_1().min_h_0()).child(
+            .child(noshape_ui::code_sheet(div().flex().flex_col().flex_1().min_h_0()).child(
                 div()
                     .id("fs-code")
                     .flex_1()
@@ -2451,7 +2451,7 @@ impl Render for FeatureStudioView {
                         // Live document/70 (Ace): 13 px monospace on 16 px lines, the first
                         // line right under the toolbar. The kit editor keeps an 8 px top
                         // padding (its size's), clipped off here.
-                        div().absolute().top(noshape_ui::spaced(-8.)).left_0().right_0().bottom_0().map(|d| crate::ui_script::mark(d, || "editor:code".into())).child(Editor::new(&self.editor).readonly(read_only).selection_color(ace_selection()).bordered(false).h_full().text_size(noshape_ui::text_step(14.)).line_height(noshape_ui::text_line(16.))),
+                        div().absolute().top(noshape_ui::spaced(-8.) + noshape_ui::code_side()).left_0().right_0().bottom(noshape_ui::code_side()).map(|d| crate::ui_script::mark(d, || "editor:code".into())).child(Editor::new(&self.editor).readonly(read_only).selection_color(ace_selection()).bordered(false).h_full().text_size(noshape_ui::text_step(14.)).line_height(noshape_ui::text_line(16.))),
                     )
                     .children(self.render_profile(cx))
                     // The diagnostic tooltip follows the pointer (re-render only
@@ -2512,7 +2512,7 @@ impl Render for FeatureStudioView {
                         }
                     })
                     .child(panel.clone());
-                deferred(anchored().position(point(b.left(), b.bottom() + px(2.))).child(host)).with_priority(1).into_any_element()
+                deferred(anchored().position(point(b.left(), b.bottom() + noshape_ui::menu_gap(2.))).child(host)).with_priority(1).into_any_element()
             }))
     }
 }
@@ -2550,10 +2550,7 @@ impl ReadonlyCode {
 
 /// Ace's selection: #90bbf1 (live workflows-1123 14 s5), twilight's white at 20% in the dark theme.
 fn ace_selection() -> Hsla {
-    if noshape_ui::floating() {
-        return noshape_ui::paint(noshape_ui::t().accent.soft);
-    }
-    if gpui_kit::hex_theme_active() { gpui_kit::rgba(0xddf0ff33).into() } else { gpui_kit::rgb(0x90bbf1).into() }
+    noshape_ui::role::typing_marked().into()
 }
 
 impl Render for ReadonlyCode {
@@ -2723,25 +2720,24 @@ pub fn line_styles(src: &str) -> Vec<Vec<(Range<usize>, HighlightStyle)>> {
 }
 
 fn tok_style(t: Tok) -> HighlightStyle {
-    let color = |hex: u32| -> Hsla { gpui_kit::rgb_static(hex).into() };
     // Light: Onshape's FeatureScript editor, Ace's textmate theme (upright
     // comment green, keywords and numbers in plain blue, operators slate:
     // live workflow 26). Dark: Ace twilight as Onshape
     // computes it (live dom/dark-drawing-fs-vs.json): comments #ccc,
     // keywords #cda869, strings #8f9d6a, numbers #cf6a4c, variables #7587a6.
     let dark = gpui_kit::hex_theme_active();
-    let pick = |light: u32, dark_hex: u32| color(if dark { dark_hex } else { light });
+    let typing = &noshape_ui::t().typing;
     let mut s = HighlightStyle::default();
     match t {
         Tok::Comment => {
-            s.color = Some(pick(0x4c886b, 0xcccccc));
+            s.color = Some(noshape_ui::paint(typing.comment));
             s.font_style = dark.then_some(FontStyle::Italic);
         }
-        Tok::Operator => s.color = Some(pick(0x687687, 0xcda869)),
-        Tok::String => s.color = Some(pick(0x036a07, 0x8f9d6a)),
-        Tok::Number => s.color = Some(pick(0x0000cd, 0xcf6a4c)),
-        Tok::Keyword => s.color = Some(pick(0x0000ff, 0xcda869)),
-        Tok::Variable => s.color = Some(pick(0x318495, 0x7587a6)),
+        Tok::Operator => s.color = Some(noshape_ui::paint(typing.operator)),
+        Tok::String => s.color = Some(noshape_ui::paint(typing.string)),
+        Tok::Number => s.color = Some(noshape_ui::paint(typing.digits)),
+        Tok::Keyword => s.color = Some(noshape_ui::paint(typing.keyword)),
+        Tok::Variable => s.color = Some(noshape_ui::paint(typing.variable)),
         Tok::Plain => {}
     }
     s
@@ -2784,7 +2780,7 @@ impl InputHighlighter for ScriptHighlighter {
         if marks.is_empty() {
             return out;
         }
-        let found = if noshape_ui::floating() { noshape_ui::paint(noshape_ui::t().warning.soft) } else { rgb(0xfff1a8).into() };
+        let found = Hsla::from(noshape_ui::role::typing_found());
         let mut split = Vec::with_capacity(out.len());
         for (r, st) in out {
             let mut at = r.start;

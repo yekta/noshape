@@ -25,7 +25,7 @@ Screens never use `gpui-component` directly: `noshape-ui` wraps it (text input, 
 Theme files are TOML (`crates/theme/themes/*.toml`). A theme may extend another and then gives only what differs. An
 unknown key, a missing reference or a bad value is an error that names the key and line. Three levels:
 
-1. **Palette:** ramps (`gray.0` … `gray.1000`, `blue`, `amber`, `red`, `green`). Only roles refer to them.
+1. **Palette:** ramps (`grey.50` … `grey.900`, `blue`, `green`, `amber`, `red`, `purple`). Only roles refer to them.
 2. **Roles:** what screens and components use, named for their purpose, never for a colour:
    - surfaces (`app`, `panel`, `raised`, `control`, `backdrop`), states (`hover`, `pressed`, `selected`, `related`),
      text (`primary`, `secondary`, `faint`, `on-accent`, `link`), icons (`primary`, `secondary`), `border`, `focus`,
@@ -36,9 +36,12 @@ unknown key, a missing reference or a bad value is an error that names the key a
      dimensions, constraints, manipulators, axes, view cube, light and shadow strength, line widths, and hover / selected /
      hovered-while-selected for faces, edges, points, planes and regions.
 3. **Component tokens:** only where a component differs from its roles, or for its shape: `panel.style` docked or floating,
-   `boolean.style` checkbox or switch, `field.label` inline or stacked.
+   `boolean.style` checkbox or switch, `field.label` inline or stacked. What only one screen draws has a key in that screen's section
+   (`modal`, `typing`, `preview`, `part-studio`, `view3d.…`) with Classic's exact value and, in the new look, a reference to a role or step.
 
 Pick radii, snap distances, hover delays and drag thresholds are behaviour. They are not tokens and no theme changes them.
+A colour the user picked (an appearance, a note's colour, the Graphics preferences) is data, not look: it stays as it is in every theme. Only
+the Graphics preferences' defaults (`graphics_prefs::DEFAULTS`) are drawn in the theme's own sketch colours.
 
 A token read costs no allocation and needs no `cx`. A theme change repaints everything at once, icons and the 3D view
 included. In development builds, saving a theme file updates the running app. Parts that stay light in dark mode (a
@@ -77,12 +80,15 @@ and strip buttons, segmented choices, chips and cards; not to table rows and oth
 **No divider next to a card** (user, 12-25). On the window's ground space alone separates: no line between cards, above a footer or under a
 top bar, and never one that touches a card or runs along its edge. A divider lives inside one card, between two groups of its content, and
 ends short of the card's edges on both sides, where the card's texts stand (`line_over`, `line_under`; `line_above`, `line_below` where Classic draws a line of its own colour). Beside the rail that is one inset,
-12, for a panel's name, its fields and its texts (`panel_side`); only the fill of a row reaches past it. The card itself has no line around it, only its fill and shadow. Bars and footers of a page of cards have the ground's own colour, and every card
+12, for a panel's name, its fields and its texts (`panel_side`); only the fill of a row reaches past it. In the list
+card beside the rail (Features, instances) everything as wide as the list shares the edge of the rows' fills on both sides, `shell.list-side`, 8: the
+search field, the rows, the line between two lists and the rollback bar (the ruler tests check it). The card itself has no line around it, only its fill and shadow. Bars and footers of a page of cards have the ground's own colour, and every card
 keeps the same distance to the window's edge on all sides that it reaches: `shell.side`, 12, in every window. A line stops short of any control that sits on
 it (6 px on both sides), and runs through that control's middle; the control has a fill and an edge that show in light and dark.
 
 **One size for the small parts.** An icon stands 6 px from its name to the eye (`icon_gap`), on toolbars, buttons and tabs alike; key chips
 stand 4 px apart and 8 px after the text. Every dropdown is 32 px high like the buttons and fields beside it, with one arrow (`arrow_size`);
+what folds a group or section has the same arrow, in the same size and stroke;
 a split button's arrow is in the middle between the line and the button's edge (`split_arrow`, `split_box`). Every window, dialog and panel
 closes with one cross (`close_mark`). An icon or a word that doesn't fit whole is left out, never cut.
 
@@ -106,6 +112,11 @@ It shows only when the keyboard moved the focus. After a click a button shows it
 A field one types in shows its focus on its own 1 px edge, which has the field's rounding.
 
 **A menu stands 4 px from what opened it**, its edge in line with the button's edge; it never covers or touches the button.
+With no room for all of it under or over the button it stands beside it, 4 px away. One that is too tall for the window scrolls.
+
+**Where a dialog stands.** A feature dialog and what belongs to it (Insert variable, a file's flyout) stand in one place, beside the lists and under
+the toolbar (`form.left`, `form.top`; `form_place_in_window` for one that hangs in the window). Whatever stands over the view leaves `shell.tabs`
+free at the bottom and scrolls inside when it is too tall. Behind a modal dialog the window is dimmed by `opacity.backdrop`.
 
 **Items come in five sizes** (user, 12-25). The same steps set the height, rounding, side room, text and icon size together, in the theme's
 `[size]`. A component picks a step; it never has a height of its own, and there is no height between two steps.
@@ -217,14 +228,37 @@ assembly, and what doesn't change between frames is cached.
 Floating panels lie over a canvas that fills the window. The **free area** between them is today's graphics area: zoom to
 fit, box selection, the view cube and the recordings' pixel positions refer to it.
 
+## Writing a screen
+
+Take the component first; `crates/ui/src` has one file per kind (`button`, `field`, `form`, `menu`, `modal`, `page`, `pane`, `row`, `empty`, …).
+Where a screen still lays something out itself, its numbers and colours come through these, never typed in. Each `own` is Classic's value: Classic
+gets it back unchanged, the new look gets the theme's.
+
+| For | Take |
+|---|---|
+| an item's height | `xs(own)` … `xl(own)`; `item_height(own)` picks the nearest step; it comes after the element's own `.h(…)` |
+| a line of text, a width made for text | `text_line(own)`, `text_width(own)` |
+| space between and inside | `spaced(own)`; at a side panel's or a feature dialog's side `panel_side(own)`, `side_room(own)` |
+| a corner | `corner(own)`; `round()` for round things |
+| an icon's or mark's size | `glyph_step(own)`, `dot(own)`, `length::glyph_…()` |
+| a colour | `role::…()`, one function for each colour key of the theme |
+| a line | `line_over`, `line_under`, `line_above`, `line_below`, `split_line`; `hairline()` for its width |
+| a shadow | comes with the card or dialog; `shade(&…)` for one with a key of its own |
+| a dialog | `modal_top`, `modal_foot`; a feature dialog `form_held` |
+| the 3D view | `theme::view()`, the `[view3d]` tables |
+
+A new key goes into both looks: Classic's exact value in `classic-light.toml` (and `classic-dark.toml` where that differs), a reference in `light.toml`,
+a `///` line that says in plain words what it is for. `UPDATE_DOCS=1 cargo test -p noshape-theme` writes it into docs/THEMES.md.
+
 ## Getting there without two apps
 
 - **One code path, two looks.** Today's look becomes the themes `classic-light` and `classic-dark`, the new one `light` and
   `dark`. Releases show Classic until the switch-over; `NOSHAPE_THEME=light|dark` shows the new one. A migrated screen may
   differ from Classic by the nearest token, but nothing may look broken.
-- **Bridge:** screens not migrated yet get the new colours through `theme::p()` and the hex table that dark mode uses today.
+- **Bridge:** screens not migrated yet get the new colours through `theme::p()` and the theme files' `[bridge-hex]` table, which says what each old colour becomes.
 - **Guard:** a test counts typed-in colours, sizes, radii, shadows and opacities per crate outside `theme` and `ui`. The count
-  may only fall. A migrated crate is at zero and stays there.
+  may only fall (`crates/app/tests/style_guard.txt`; `LOWER_STYLE_GUARD=1` writes a lower one). A migrated crate is at zero and stays there.
+  Not counted, each by name in the test: colours the user picks from, distances that are behaviour, and pictures computed from colours.
 - **Behaviour check:** the ui-parity recordings compare state, not looks. A migrated screen passes the same ones in both themes.
 
 ## Order

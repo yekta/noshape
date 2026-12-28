@@ -685,6 +685,27 @@ fn a_menu_stands_under_its_button_or_above_it(cx: &mut TestAppContext) {
     });
 }
 
+/// The tiles under "Last opened by me" and those under "Folders" are as close to their headings.
+#[gpui::test]
+fn in_the_new_look_both_groups_tiles_are_as_far_under_their_headings(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "in_the_new_look_both_groups_tiles_are_as_far_under_their_headings", crate::theme::set_dark).is_some() {
+        return;
+    }
+    let (w, view) = page(cx, "group-gaps");
+    let dir = noshape_ui_test_support::test_dir("noshape-start-feel-group-gaps");
+    cx.update(|cx| {
+        view.update(cx, |v, cx| {
+            (v.view, v.folders_open, v.recent_open, v.outside) = (ViewMode::Grid, true, true, vec![dir.join("Parts")]);
+            v.docs[0].recent_rank = Some(0);
+            v.refresh_body(cx);
+        })
+    });
+    draw(cx, w);
+    draw(cx, w);
+    let mut gap = |heading: &str, tile: &str| bounds(cx, w, tile).top() - bounds(cx, w, heading).bottom();
+    assert_eq!(gap("recent-caption", "recent-tile:0"), gap("folders-caption", "folder-tile:Parts"));
+}
+
 /// Every item of the Documents page, as a list and as tiles, and of its menus has one of the five sizes, at rest and under the pointer (docs/DESIGN.md).
 #[gpui::test]
 fn every_box_of_the_documents_page_stands_on_the_scale(cx: &mut TestAppContext) {
@@ -706,17 +727,31 @@ fn every_box_of_the_documents_page_stands_on_the_scale(cx: &mut TestAppContext) 
         ruler.measure_hovered(cx, window, &format!("{what}, hovered"), draw);
         ruler.measure_menus(cx, window, draw);
     }
+    // The panels read the document's file.
+    let file = view.read_with(cx, |v, _| v.docs.iter().find(|d| d.name == "A").map(|d| d.path.clone()).unwrap());
+    std::fs::create_dir_all(file.parent().unwrap()).unwrap();
+    let _ = std::fs::remove_file(&file);
+    noshape_store::Document::create(&file, &[("a", b"0")]).unwrap().set_name("A").unwrap();
     for panel in [DocPanel::Details, DocPanel::Versions, DocPanel::Properties, DocPanel::Notes] {
         cx.update(|cx| view.update(cx, |v, cx| {
-            (v.view, v.panel) = (ViewMode::List, Some(panel));
+            (v.view, v.panel, v.details_labels_open) = (ViewMode::List, Some(panel), true);
             v.refresh_body(cx);
         }));
         draw(cx, window);
-        let row = row_at(cx, window, "A");
-        click(cx, window, row, Modifiers::none());
+        // In the Name column, right of the name: the open panel stands where `row_at` points.
+        let row = bounds(cx, window, "doc-row:A");
+        click(cx, window, point(row.left() + px(300.), row.center().y), Modifiers::none());
+        assert_eq!(selected(cx, &view), ["A"], "{panel:?}");
+        // The labels' search field is as wide as the picture over it.
+        if panel == DocPanel::Details {
+            ruler.list(Some(bounds(cx, window, "details-picture")));
+        } else {
+            ruler.list(None);
+        }
         ruler.measure(cx, window, &format!("{panel:?}"));
         ruler.measure_hovered(cx, window, &format!("{panel:?}, hovered"), draw);
     }
+    let _ = std::fs::remove_file(&file);
     ruler.assert_on_scale();
 }
 
@@ -746,4 +781,36 @@ fn every_box_of_preferences_stands_on_the_scale(cx: &mut TestAppContext) {
         ruler.measure_hovered(cx, window, &format!("{page:?}, hovered"), draw);
     }
     ruler.assert_on_scale();
+}
+
+/// New document's name is selected and has the keyboard, as its line shows; the name and the labels' search begin where a dropdown's value does.
+#[gpui::test]
+fn in_the_new_look_new_documents_name_shows_the_keyboard(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "in_the_new_look_new_documents_name_shows_the_keyboard", crate::theme::set_dark).is_some() || !noshape_ui::floating() {
+        return;
+    }
+    let (w, view) = page(cx, "new-document-name");
+    cx.update_window(w, |_, window, cx| view.update(cx, |v, cx| v.new_document(window, cx))).unwrap();
+    draw(cx, w);
+    draw(cx, w);
+    let fields = noshape_ui_test_support::ruler::fields(cx, w, noshape_ui::typed_sides());
+    let line = noshape_ui::paint(noshape_ui::t().border.focus);
+    for (id, lit) in [("prompt-name", true), ("prompt-labels", false)] {
+        let at = bounds(cx, w, id);
+        let field = fields.iter().find(|f| at.contains(&f.text.center())).unwrap_or_else(|| panic!("{id}: {fields:?}"));
+        let side = f32::from(field.text.left() - at.left());
+        assert!((side - 12.).abs() <= 0.6, "{id}'s text {side} px in");
+        assert_eq!(field.line == line, lit, "{id}: {field:?}");
+    }
+    // As live: the name is selected, what is typed takes its place.
+    let name = |cx: &mut TestAppContext| {
+        cx.update_window(w, |_, window, cx| {
+            let field = gpui_kit::component::WindowExt::focused_input(window, cx).expect("a field has the keyboard");
+            field.as_input().unwrap().read(cx).value().to_string()
+        })
+        .unwrap()
+    };
+    assert!(name(cx).starts_with("Untitled"), "{}", name(cx));
+    VisualTestContext::from_window(w, cx).simulate_input("Gear");
+    assert_eq!(name(cx), "Gear");
 }

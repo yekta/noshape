@@ -26,7 +26,6 @@ fn heading(title: &'static str) -> Div {
 /// shrink in narrower windows), the action column right-aligned (live
 /// prefs/05, 1919).
 const LIB_COL: f32 = 425.;
-const LIB_RULE: u32 = 0xd0dbe5;
 
 impl Render for MaterialLibrariesView {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
@@ -60,9 +59,9 @@ impl Render for MaterialLibrariesView {
                         .px(noshape_ui::room(8.))
                         .flex()
                         .items_center()
-                        .rounded(px(3.5))
+                        .rounded(noshape_ui::corner(3.5))
                         // #1651b0 in both themes (live dk-pref-toolbar-sketch-hover).
-                        .bg(gpui_kit::rgb_static(0x1651b0))
+                        .bg(noshape_ui::role::action_fill())
                         .text_size(noshape_ui::text_step(12.))
                         .text_color(noshape_ui::role::text_on_accent())
                         .cursor_pointer()
@@ -77,7 +76,7 @@ impl Render for MaterialLibrariesView {
         };
         // The header has the same trailing spacer and action column, so
         // the cells line up with their titles at every width.
-        let action = || h_flex().flex_none().w(px(90.));
+        let action = || h_flex().flex_none().w(px(noshape_ui::t().prefs.action));
         // Live (prefs/1919): rows 42 px, the text 43 px under the header's.
         let row = |name: String, document: String, owner: String, button: Stateful<Div>| h_flex().h(noshape_ui::lg(42.)).text_size(noshape_ui::text_step(14.)).text_color(pal.text).map(noshape_ui::page_label).child(cell(name)).child(cell(document)).child(cell(owner)).child(div().flex_1()).child(action().justify_end().child(button));
         let mut lib_rows: Vec<AnyElement> = Vec::new();
@@ -110,7 +109,7 @@ impl Render for MaterialLibrariesView {
                             .mt(noshape_ui::room(19.))
                             // Live: the table stops 15 px before the rule's end.
                             .mr(noshape_ui::room(15.))
-                            .child(h_flex().h(px(44.)).border_b_1().border_color(gpui_kit::rgb_static(if noshape_scene::palette::is_dark() { 0x555555 } else { LIB_RULE })).text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::bold()).text_color(pal.text).map(noshape_ui::page_head).child(cell("Library".into())).child(cell("Document".into())).child(cell("Owner".into())).child(div().flex_1()).child(action()))
+                            .child(h_flex().h(noshape_ui::lg(44.)).border_b_1().border_color(noshape_ui::role::prefs_head_line()).text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::bold()).text_color(pal.text).map(noshape_ui::page_head).child(cell("Library".into())).child(cell("Document".into())).child(cell("Owner".into())).child(div().flex_1()).child(action()))
                             .children(lib_rows),
                     )
                     // Live (prefs/05): [Add material library…] under the table

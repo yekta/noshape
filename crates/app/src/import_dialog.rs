@@ -154,25 +154,28 @@ fn show(paths: Vec<PathBuf>, page: bool, join: bool, on_ok: OnOk, window: &mut W
     window.open_dialog(cx, move |dialog, window, cx| {
         let pal = p();
         let c = choice.get();
-        let (text_system, label_font) = (cx.text_system().clone(), Font { weight: noshape_ui::semibold(), ..window.text_style().font() });
+        // The new look's check boxes have their names in plain text, as every other dialog's.
+        let label_weight = if noshape_ui::floating() { noshape_ui::regular() } else { noshape_ui::semibold() };
+        let (text_system, label_font) = (cx.text_system().clone(), Font { weight: label_weight, ..window.text_style().font() });
         let tile = |id: &'static str, selected: bool, title: &'static str, note: Option<&'static str>, icon: &'static str, (combine, split): (bool, bool), choice: Rc<Cell<Choice>>| {
             // Live (dom/dialog-import-*.txt): each tile shows one 150 px
             // picture (a file, an arrow, the Part Studio and Assembly tab
             // icons in a box), centred under the 2 px border; our own drawing.
             let picture = h_flex()
-                .h(px(150.))
+                .h(noshape_ui::text_line(150.))
                 .flex_none()
                 .justify_center()
                 .child(crate::assets::icon(icon, 150., cx));
             // The suite's targets: a card by its title, a checkbox by its label (ui-parity README).
             v_flex()
                 .id(id)
+                .debug_selector(move || id.to_string())
                 .map(|d| noshape_app_core::ui_script::mark(d, move || format!("button:{title}")))
-                .w(noshape_ui::text_width(180.))
-                .h(px(230.))
-                .flex_none()
+                .h(noshape_ui::text_line(230.))
+                // In the new look the tiles fill the row, which ends where the buttons under it do.
+                .map(|d| if noshape_ui::floating() { d.flex_1().min_w_0() } else { d.w(noshape_ui::text_width(180.)).flex_none() })
                 .rounded(noshape_ui::corner(5.))
-                .border_2()
+                .border(noshape_ui::strong_line())
                 .border_color(if selected { noshape_ui::role::accent_outline() } else { noshape_ui::role::border_field() })
                 .when(selected, |d| d.bg(noshape_ui::role::surface_band()))
                 .map(|d| noshape_ui::page_tile(d, selected))
@@ -198,7 +201,7 @@ fn show(paths: Vec<PathBuf>, page: bool, join: bool, on_ok: OnOk, window: &mut W
                 .map(|d| noshape_app_core::ui_script::mark(d, move || format!("checkbox:{label}")))
                 .w_full()
                 .items_start()
-                .gap(noshape_ui::spaced(7.))
+                .gap(noshape_ui::check_gap(7.))
                 .cursor_pointer()
                 .child(
                     div()
@@ -210,8 +213,8 @@ fn show(paths: Vec<PathBuf>, page: bool, join: bool, on_ok: OnOk, window: &mut W
                         .justify_center()
                         .rounded(noshape_ui::corner(3.5))
                         .border_1()
-                        .border_color(rgb(if on { 0x0d6efd } else { 0xaaaaaa }))
-                        .bg(rgb(if on { 0x0d6efd } else { 0xffffff }))
+                        .border_color(if on { noshape_ui::role::modal_tick() } else { noshape_ui::role::border_control() })
+                        .bg(if on { noshape_ui::role::modal_tick() } else { noshape_ui::role::surface_panel() })
                         .when(on, |d| d.child(gpui_kit::component::Icon::new(gpui_kit::component::IconName::Check).size(noshape_ui::glyph_step(11.)).text_color(noshape_ui::check_ink(noshape_ui::role::text_on_accent()))))
                         .map(|d| noshape_ui::check_frame(d, on)),
                 )
@@ -220,7 +223,7 @@ fn show(paths: Vec<PathBuf>, page: bool, join: bool, on_ok: OnOk, window: &mut W
                 // dialog-import-in-document.txt), so the ? follows the last
                 // word ("…non-solid bodies ?") or starts a line of its own.
                 .child({
-                    let mut wrapper = text_system.line_wrapper(label_font.clone(), px(14.));
+                    let mut wrapper = text_system.line_wrapper(label_font.clone(), noshape_ui::text_step(14.));
                     let text = format!("{label}{}", muted.unwrap_or(""));
                     // (No ? without a tooltip: live's Upload only.)
                     let tip_room = if tip.is_empty() { 0. } else { TIP_GAP + TIP_SIZE };
@@ -234,7 +237,7 @@ fn show(paths: Vec<PathBuf>, page: bool, join: bool, on_ok: OnOk, window: &mut W
                             .text_size(noshape_ui::text_step(14.))
                             .line_height(noshape_ui::text_line(21.))
                             .whitespace_nowrap()
-                            .when(!bold.is_empty(), |d| d.child(div().font_weight(noshape_ui::semibold()).text_color(pal.text).child(bold)))
+                            .when(!bold.is_empty(), |d| d.child(div().font_weight(label_weight).text_color(pal.text).child(bold)))
                             .when(!grey.is_empty(), |d| d.child(div().text_color(pal.text_muted).child(grey)))
                     };
                     v_flex()
@@ -246,7 +249,7 @@ fn show(paths: Vec<PathBuf>, page: bool, join: bool, on_ok: OnOk, window: &mut W
                                 .items_end()
                                 .gap(px(TIP_GAP))
                                 .when(!last.0.is_empty() || !last.1.is_empty(), |d| d.child(line(last)))
-                                .when(!tip.is_empty(), |d| d.child(div().id(SharedString::from(format!("{id}-tip"))).mb(noshape_ui::spaced(1.)).size(px(TIP_SIZE)).flex_none().rounded(noshape_ui::round()).border_1().border_color(noshape_ui::rule(noshape_ui::role::border_field())).flex().items_center().justify_center().text_size(noshape_ui::text_step(11.)).text_color(noshape_ui::role::border_control()).child("?").tooltip(crate::ui::tooltip(tip)))),
+                                .when(!tip.is_empty(), |d| d.child(div().id(SharedString::from(format!("{id}-tip"))).mb(noshape_ui::spaced(1.)).flex_none().child(crate::ui::help_mark_or(div().size(px(TIP_SIZE)).rounded(noshape_ui::round()).border_1().border_color(noshape_ui::rule(noshape_ui::role::border_field())).flex().items_center().justify_center().text_size(noshape_ui::text_step(11.)).text_color(noshape_ui::role::border_control()).child("?"))).tooltip(crate::ui::tooltip(tip)))),
                         )
                 })
                 .on_click(move |_, window, _| {
@@ -282,6 +285,7 @@ fn show(paths: Vec<PathBuf>, page: bool, join: bool, on_ok: OnOk, window: &mut W
                         d.child(
                             h_flex()
                                 .gap(noshape_ui::spaced(14.))
+                                .when(noshape_ui::floating(), |row| row.w_full().gap(px(noshape_ui::t().space.md)))
                                 .child(tile("imp-single", !c.combine && !c.split, if page { "Import to a single document" } else { "Import to this document" }, None, "import-tile-single", (false, false), choice.clone()))
                                 .when(page, |d| d.child(tile("imp-multi", c.split, "Split into multiple documents", Some("Groups subassemblies with their parts in the same document"), "import-tile-multi", (false, true), choice.clone())))
                                 .child(tile("imp-flatten", c.combine, "Combine to a single Part Studio", Some("Use with small assemblies"), "import-tile-combine", (true, false), choice.clone())),

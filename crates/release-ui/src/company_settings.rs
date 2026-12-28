@@ -35,13 +35,11 @@ impl Section {
 }
 
 /// Help image (enterprise settings › Revision tools, 1:1): the navigation is
-/// 200 px with a `#dde5ec` edge, its rows 30 px of 15 px text.
+/// 200 px, its rows 30 px of 15 px text.
 const NAV_W: f32 = 200.;
 const NAV_ROW: f32 = 30.;
-const NAV_EDGE: u32 = 0xdde5ec;
-/// The breadcrumb bar: 50 px of `#f5f5f5`.
+/// The breadcrumb bar.
 const BAR_H: f32 = 50.;
-const BAR_BG: u32 = 0xf5f5f5;
 
 struct CompanyWindow {
     handle: AnyWindowHandle,
@@ -140,7 +138,7 @@ impl CompanySettingsView {
             .flex_none()
             .px(noshape_ui::room(10.))
             .gap(noshape_ui::room(8.))
-            .bg(rgb(BAR_BG))
+            .bg(noshape_ui::role::surface_quiet())
             .text_size(noshape_ui::text_step(18.))
             .map(|d| if noshape_ui::floating() { noshape_ui::page_bar(d.bg(transparent_black())) } else { d })
             .child(div().text_color(pal.text_muted).child("Company settings"))
@@ -168,7 +166,7 @@ impl CompanySettingsView {
                 .relative()
                 .text_size(noshape_ui::text_step(15.))
                 .cursor_pointer()
-                .when(active, |d| d.font_weight(noshape_ui::semibold()).text_color(pal.accent).child(div().absolute().left_0().top_0().bottom_0().w(px(5.)).bg(pal.accent)))
+                .when(active, |d| d.font_weight(noshape_ui::semibold()).text_color(pal.accent).child(div().absolute().left_0().top_0().bottom_0().w(px(noshape_ui::t().release.nav_mark)).bg(pal.accent)))
                 .when(!active, |d| d.text_color(pal.text).hover(|d| d.text_color(pal.accent)))
                 .child(s.label())
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.go_to(s, cx)))
@@ -179,7 +177,7 @@ impl CompanySettingsView {
             .flex_none()
             .pt(noshape_ui::room(14.))
             .border_r_1()
-            .border_color(noshape_ui::rule(rgb(NAV_EDGE)))
+            .border_color(noshape_ui::rule(noshape_ui::role::release_nav_line()))
             .map(noshape_ui::page_side)
             .children(rows)
             .into_any_element()

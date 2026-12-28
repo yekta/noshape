@@ -432,3 +432,74 @@ fn every_box_of_a_release_dialog_stands_on_the_scale(cx: &mut TestAppContext) {
     ruler.measure_hovered(cx, window, "hovered", draw);
     ruler.assert_on_scale();
 }
+
+/// v0.4.118: the Release name field's edge in Classic is #cccccc, lighter than a button's.
+#[gpui::test]
+fn the_new_look_keeps_classics_edge_on_release_name(cx: &mut TestAppContext) {
+    noshape_theme::scoped(noshape_theme::shipped("classic-light").unwrap(), || {
+        let (window, _, _) = dialog(cx, "classic-name-edge", Mode::Release, "R1");
+        draw(cx, window);
+        let quads = cx.update_window(window, |_, w, _| (w.scale_factor(), w.painted_quads())).unwrap();
+        let (scale, quads) = quads;
+        let is = |v: f32, want: f32| (v / scale - want).abs() < 0.01;
+        let edges: Vec<_> = quads
+            .iter()
+            .filter(|q| is(q.bounds.size.height.0, 30.) && is(q.border_widths.left.0, 1.) && is(q.corner_radii.top_left.0, 3.))
+            .map(|q| (q.bounds.size.width.0 / scale, q.border_color))
+            .collect();
+        let field = edges.iter().max_by(|a, b| a.0.total_cmp(&b.0)).expect("the field is painted");
+        assert_eq!(field.1, gpui_kit::rgb(0xcccccc).into(), "{edges:?}");
+    });
+}
+
+struct Bare;
+
+impl Render for Bare {
+    fn render(&mut self, _: &mut Window, _: &mut gpui_kit::Context<Self>) -> impl IntoElement {
+        div().size_full()
+    }
+}
+
+/// The revision table's template: the columns' name is level with its button, the columns stand as far apart as items
+/// do from the dialog's text edge on, and a column's cross is in its middle, clear of the name.
+#[gpui::test]
+fn in_the_new_look_a_revision_tables_columns_stand_as_items(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "in_the_new_look_a_revision_tables_columns_stand_as_items", crate::theme::set_dark).is_some() || !noshape_ui::floating() {
+        return;
+    }
+    cx.update(gpui_kit::init);
+    register_hooks();
+    let window: AnyWindowHandle = cx.update(|cx| {
+        let options = WindowOptions { window_bounds: Some(WindowBounds::Windowed(Bounds { origin: Point::default(), size: size(px(1200.), px(800.)) })), ..Default::default() };
+        crate::os_menu::open_window(options, cx, |_, cx| cx.new(|_| Bare)).unwrap().0
+    });
+    cx.update_window(window, |_, w, cx| crate::revision_template::open_editor(Default::default(), std::rc::Rc::new(|_, _| {}), w, cx)).unwrap();
+    draw(cx, window);
+    draw(cx, window);
+    let mut at = |id: &'static str| gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(id).unwrap_or_else(|| panic!("{id} not drawn"));
+    let [name, add, first, second, cross] = ["rt-columns-label", "rt-add", "rt-col-0", "rt-col-1", "rt-col-x-1"].map(&mut at);
+    assert_eq!(name.center().y, add.center().y);
+    assert_eq!(first.left(), name.left());
+    assert_eq!(second.left() - first.right(), px(noshape_ui::t().size.item_gap));
+    assert_eq!(cross.center().y, second.center().y);
+    assert!(cross.right() <= second.right(), "{cross:?} in {second:?}");
+}
+
+/// A pending release's review with no comment yet: the row over the field ends with it.
+#[gpui::test]
+fn in_the_new_look_the_comment_history_ends_with_its_field(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "in_the_new_look_the_comment_history_ends_with_its_field", crate::theme::set_dark).is_some() || !noshape_ui::floating() {
+        return;
+    }
+    let (window, view, _) = dialog(cx, "comment-row", Mode::Review, "R1");
+    cx.update(|cx| {
+        view.update(cx, |v, cx| {
+            v.candidate = Some(noshape_model::release::CandidateState::Pending);
+            cx.notify();
+        })
+    });
+    draw(cx, window);
+    let mut at = |id: &'static str| gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(id).unwrap_or_else(|| panic!("{id} not drawn"));
+    let [link, field] = ["rel-comment-history", "rel-comment"].map(&mut at);
+    assert!(link.right() <= field.right(), "{link:?} over {field:?}");
+}

@@ -287,7 +287,7 @@ fn show(setup: Rc<RefCell<Setup>>, env: Env, window: &mut Window, cx: &mut App) 
         let choosing = s.phase == Phase::Choosing;
         let any = s.rows.iter().any(|r| r.on && r.check == Check::Offer);
         let none_found = scope != Scope::Cli && !s.checking() && s.rows.iter().filter(|r| matches!(r.what, What::Agent(_))).all(|r| r.check == Check::Unavailable);
-        let list = v_flex().gap(noshape_ui::spaced(6.)).children(s.rows.iter().enumerate().map(|(i, r)| {
+        let list = v_flex().joined().gap(noshape_ui::spaced(6.)).children(s.rows.iter().enumerate().map(|(i, r)| {
             let toggles = choosing && r.check == Check::Offer;
             let shown_on = r.check == Check::Done || (r.on && r.check == Check::Offer);
             let setup = setup.clone();
@@ -319,7 +319,7 @@ fn show(setup: Rc<RefCell<Setup>>, env: Env, window: &mut Window, cx: &mut App) 
         os::modal(dialog, title, 600.)
             .child(
                 v_flex()
-                    .px(noshape_ui::spaced(11.))
+                    .px(noshape_ui::modal_side(11.))
                     .pt(noshape_ui::spaced(4.))
                     .pb(noshape_ui::spaced(16.))
                     .gap(noshape_ui::spaced(12.))

@@ -110,7 +110,7 @@ impl CustomPropsView {
     fn render_form(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
         let f = self.form.as_ref()?;
         let pal = p();
-        let row = |label: &'static str, field: AnyElement| h_flex().gap(noshape_ui::room(10.)).child(div().w(noshape_ui::length::setting()).text_size(noshape_ui::text_step(14.)).child(label)).child(div().w(px(320.)).child(field));
+        let row = |label: &'static str, field: AnyElement| h_flex().gap(noshape_ui::room(10.)).child(div().w(noshape_ui::length::setting()).text_size(noshape_ui::text_step(14.)).child(label)).child(div().w(px(noshape_ui::t().release.property)).child(field));
         let field = |st: &Entity<InputState>| noshape_ui::page_input(Input::new(st).h(noshape_ui::item_height(30.)).text_size(noshape_ui::text_step(14.)), false).into_any_element();
         let kinds: Vec<String> = KINDS.iter().map(|s| s.to_string()).collect();
         let states: Vec<String> = CustomState::ALL.iter().map(|s| s.label().to_string()).collect();
@@ -121,7 +121,7 @@ impl CustomPropsView {
             let on = f.applies.contains(&t);
             h_flex()
                 .id(SharedString::from(format!("cp-applies-{}", t.label())))
-                .gap(noshape_ui::room(6.))
+                .gap(noshape_ui::check_gap(6.))
                 .cursor_pointer()
                 .text_size(noshape_ui::text_step(14.))
                 .map(noshape_ui::page_check)
@@ -140,11 +140,12 @@ impl CustomPropsView {
         }));
         Some(
             v_flex()
+                .joined()
                 .gap(noshape_ui::room(10.))
                 .p(noshape_ui::room(15.))
                 .mb(noshape_ui::room(15.))
                 .border_1()
-                .border_color(rgb(0xdde5ec))
+                .border_color(noshape_ui::role::release_nav_line())
                 .rounded(noshape_ui::corner(4.))
                 .map(noshape_ui::page_frame)
                 .child(div().text_size(noshape_ui::name_size(16.)).font_weight(noshape_ui::medium()).child(if f.row.is_some() { "Edit custom property" } else { "Create custom property" }))
@@ -203,8 +204,8 @@ fn button(id: &'static str, label: &'static str, primary: bool) -> Stateful<Div>
         .text_size(noshape_ui::text_step(14.))
         .cursor_pointer()
         .map(noshape_ui::button_size)
-        .when(primary, |d| d.bg(noshape_ui::role::accent_fill()).text_color(rgb(0xffffff)).map(|d| noshape_ui::page_primary(d, true, None)))
-        .when(!primary, |d| d.border_1().border_color(noshape_ui::role::border_field()).map(noshape_ui::pane_button).text_color(noshape_ui::role::text_primary()))
+        .when(primary, |d| d.bg(noshape_ui::role::accent_fill()).text_color(noshape_ui::role::surface_panel()).map(|d| noshape_ui::page_primary(d, true, None)))
+        .when(!primary, |d| d.border_1().border_color(noshape_ui::role::border_field()).map(|d| noshape_ui::pane_push(d, true)).text_color(noshape_ui::role::text_primary()))
         .child(label)
 }
 
@@ -221,7 +222,7 @@ impl Render for CustomPropsView {
         let pal = p();
         let head = |t: &'static str, w: f32| div().w(px(w)).map(|d| column(d, w)).child(t);
         let mut table = v_flex().child(
-            h_flex().h(noshape_ui::item_height(32.)).px(noshape_ui::room(8.)).gap(noshape_ui::room(8.)).border_b_1().border_color(rgb(0x333333)).text_size(noshape_ui::text_step(13.)).font_weight(noshape_ui::semibold()).map(noshape_ui::page_head).child(head("Name", 200.)).child(head("Type", 90.)).child(head("Applies to", 200.)).child(head("State", 80.)).child(head("Description", 260.)).when(noshape_ui::floating(), |d| d.child(div().w(px(ACTIONS_W)).flex_none())),
+            h_flex().h(noshape_ui::item_height(32.)).px(noshape_ui::room(8.)).gap(noshape_ui::room(8.)).border_b_1().border_color(noshape_ui::role::text_primary()).text_size(noshape_ui::text_step(13.)).font_weight(noshape_ui::semibold()).map(noshape_ui::page_head).child(head("Name", 200.)).child(head("Type", 90.)).child(head("Applies to", 200.)).child(head("State", 80.)).child(head("Description", 260.)).when(noshape_ui::floating(), |d| d.child(div().w(px(ACTIONS_W)).flex_none())),
         );
         if self.list.is_empty() {
             table = table.child(noshape_ui::empty_line(div().p(noshape_ui::room(10.)).when(noshape_ui::floating(), |d| d.px(px(noshape_ui::t().space.sm))).text_size(noshape_ui::text_step(14.)).text_color(pal.text_muted)).child("No custom properties. Create one to add it to Properties dialogs."));
@@ -237,7 +238,7 @@ impl Render for CustomPropsView {
                     .gap(noshape_ui::room(8.))
                     .border_b_1()
                     .border_color(noshape_ui::rule(noshape_ui::role::surface_well()))
-                    .hover(|d| d.bg(if noshape_ui::floating() { noshape_ui::paint(noshape_ui::t().state.hover) } else { rgb(0xf3f8fc).into() }))
+                    .hover(|d| d.bg(noshape_ui::pointed(noshape_ui::role::release_row_hover())))
                     .child(cell(q.name.clone(), 200.))
                     .child(cell(q.kind.label().into(), 90.))
                     .child(cell(q.applies.iter().map(|t| t.label()).collect::<Vec<_>>().join(", "), 200.))

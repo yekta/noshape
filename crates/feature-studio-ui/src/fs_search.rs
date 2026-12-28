@@ -318,7 +318,7 @@ impl FsSearchPane {
                     .flex_none()
                     .cursor_pointer()
                     .border_t_1()
-                    .border_color(noshape_ui::rule(rgb(0xeeeeee)))
+                    .border_color(noshape_ui::rule(noshape_ui::role::surface_well()))
                     .map(|d| if noshape_ui::floating() { noshape_ui::pane_line(d, false, true, [pal.row_hover; 2]) } else { d })
                     .child(crate::ui::fold_arrow(open, os::glyph(if open { os::GLYPH_CHEVRON_DOWN } else { os::GLYPH_CHEVRON_RIGHT }, 14., pal.text)))
                     .child(crate::assets::icon("feature-studio", 18., cx))
@@ -362,7 +362,7 @@ impl FsSearchPane {
                         .text_size(noshape_ui::text_step(14.))
                         .text_color(pal.text)
                         .map(|d| noshape_ui::pane_line(d, false, true, [noshape_ui::role::accent_soft(); 2]))
-                        .child(div().w(px(80.)).flex_none().pr(noshape_ui::room(16.)).flex().justify_end().text_color(pal.text_muted).child(line.to_string()))
+                        .child(div().w(noshape_ui::text_width(80.)).flex_none().pr(noshape_ui::room(16.)).flex().justify_end().text_color(pal.text_muted).child(line.to_string()))
                         .child(parts)
                         .on_click(cx.listener(move |_, _: &ClickEvent, _, cx| cx.emit(FsSearchEvent::Goto(tab, line, column))))
                         .into_any_element(),
@@ -405,12 +405,12 @@ impl Render for FsSearchPane {
             .border_1()
             .border_color(noshape_ui::role::border_control())
             .cursor_pointer()
-            .map(noshape_ui::pane_button)
+            .map(|d| noshape_ui::pane_push(d, true))
             .child(os::opens_menu(os::page_icon(mode_glyph, 20., pal.text, cx), 4., os::menu_caret(pal.text)))
             .child(canvas(move |b, _, _| probe.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full())
             .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
                 let b = mode_anchor.get();
-                this.open_mode_menu(point(b.left(), b.bottom() + px(2.)), window, cx);
+                this.open_mode_menu(point(b.left(), b.bottom() + noshape_ui::menu_gap(2.)), window, cx);
             }));
         let find_cell: AnyElement = match (&self.symbol, self.mode) {
             (Some((name, at)), Mode::Symbol) if self.find.read(cx).value().is_empty() => div()
@@ -499,11 +499,11 @@ impl Render for FsSearchPane {
                 .px(noshape_ui::room(8.))
                 .joined()
                 .gap(px(noshape_ui::icon_gap(6.)))
-                .child(div().id("fss-expand").cursor_pointer().child(os::page_icon(os::GLYPH_EXPAND_ALL, 18., pal.text, cx)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                .child(div().id("fss-expand").map(noshape_ui::quiet_icon).cursor_pointer().child(os::page_icon(os::GLYPH_EXPAND_ALL, 18., pal.text, cx)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                     this.collapsed.clear();
                     cx.notify();
                 })))
-                .child(div().id("fss-collapse").cursor_pointer().child(os::page_icon(os::GLYPH_COLLAPSE_ALL, 18., pal.text, cx)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                .child(div().id("fss-collapse").map(noshape_ui::quiet_icon).cursor_pointer().child(os::page_icon(os::GLYPH_COLLAPSE_ALL, 18., pal.text, cx)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                     this.collapsed = this.groups.iter().map(|g| g.tab).collect();
                     cx.notify();
                 })))
@@ -516,7 +516,7 @@ impl Render for FsSearchPane {
                 cx.stop_propagation();
                 cx.emit(FsSearchEvent::Close);
             }))
-            .h(px(300.))
+            .h(noshape_ui::text_line(300.))
             .when(noshape_ui::floating(), |d| d.max_h(relative(0.5)))
             .flex_none()
             .bg(noshape_ui::role::surface_panel())

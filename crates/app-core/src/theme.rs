@@ -256,10 +256,3 @@ mod white_guard {
         assert!(bad.is_empty(), "bare white() backgrounds:\n{}", bad.join("\n"));
     }
 }
-
-/// The grey disc of the dialogs' "?" help dot: the light grey measured at each
-/// place, and live dark's #aeaeae (dk-978, dk-987) in dark. The "?" on it is
-/// the dialog background (a knockout in Onshape).
-pub fn help_dot(light: u32) -> Rgba {
-    if gpui_kit::hex_theme_active() { rgb_const(0xaeaeae) } else { rgb_const(light) }
-}

@@ -494,6 +494,66 @@ fn opening_a_left_panel_moves_no_rail_button(cx: &mut TestAppContext) {
     }
 }
 
+/// Every item of the document window has one of the five sizes, at rest and under the pointer: the bars, each panel from
+/// the rail, the Tab manager and the tab bar's menus (docs/DESIGN.md).
+#[gpui::test]
+fn every_box_of_the_document_window_stands_on_the_scale(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "every_box_of_the_document_window_stands_on_the_scale", crate::theme::set_dark).is_some() {
+        return;
+    }
+    let (w, ws, [part, _, _, active]) = workspace(cx, "on-scale");
+    // The app gives the library's menus our look at its start.
+    cx.update(|cx| gpui_kit::component::Theme::global_mut(cx).menu = Some(noshape_ui::popup_menu_look()));
+    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset, noshape_ui::typed_sides());
+    ruler.measure(cx, w, "a Variable Studio");
+    cx.update_window(w, |_, window, cx| ws.update(cx, |ws, cx| ws.activate(part, window, cx))).unwrap();
+    draw(cx, w);
+    ruler.measure(cx, w, "a Part Studio");
+    ruler.measure_hovered(cx, w, "a Part Studio, hovered", draw);
+    for panel in ["rail-history", "rail-notes", "rail-where-used", "rail-performance"] {
+        for shown in [true, false] {
+            let at = VisualTestContext::from_window(w, cx).debug_bounds(panel).unwrap_or_else(|| panic!("{panel} not drawn"));
+            VisualTestContext::from_window(w, cx).simulate_click(at.center(), Modifiers::default());
+            draw(cx, w);
+            if shown {
+                ruler.measure(cx, w, panel);
+                ruler.measure_hovered(cx, w, &format!("{panel}, hovered"), draw);
+            }
+        }
+    }
+    let tab = tab_bounds(cx, w, active).center();
+    VisualTestContext::from_window(w, cx).simulate_mouse_down(tab, MouseButton::Right, Modifiers::default());
+    VisualTestContext::from_window(w, cx).simulate_mouse_up(tab, MouseButton::Right, Modifiers::default());
+    draw(cx, w);
+    ruler.measure(cx, w, "a tab's menu");
+    VisualTestContext::from_window(w, cx).simulate_keystrokes("escape");
+    draw(cx, w);
+    cx.update_window(w, |_, window, cx| ws.update(cx, |ws, cx| ws.toggle_tab_manager(window, cx))).unwrap();
+    draw(cx, w);
+    ruler.measure(cx, w, "the Tab manager");
+    ruler.measure_hovered(cx, w, "the Tab manager, hovered", draw);
+    ruler.assert_on_scale();
+}
+
+/// So has every item of the Import dialog, for a file of each kind and for several.
+#[gpui::test]
+fn every_box_of_the_import_dialog_stands_on_the_scale(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "every_box_of_the_import_dialog_stands_on_the_scale", crate::theme::set_dark).is_some() {
+        return;
+    }
+    cx.update(gpui_kit::init);
+    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset, noshape_ui::typed_sides());
+    for files in [&["a.step"][..], &["a.stl"], &["a.igs"], &["a.step", "b.stl"]] {
+        let w = dialog_window(cx);
+        let paths = files.iter().map(std::path::PathBuf::from).collect();
+        cx.update_window(w, |_, window, cx| crate::import_dialog::open_for_page(paths, Box::new(|_, _, _, _| {}), window, cx)).unwrap();
+        draw(cx, w);
+        ruler.measure(cx, w, &files.join(", "));
+        ruler.measure_hovered(cx, w, &format!("{}, hovered", files.join(", ")), draw);
+    }
+    ruler.assert_on_scale();
+}
+
 /// Live2 feel/documents.json `tabBar.dragStartPx` and bm 6562: a tab pressed and moved 5 px is still a click; from
 /// 6 px it drags, leaving a gap its own width in the strip and a 100 px ghost under the pointer.
 #[gpui::test]
@@ -918,12 +978,9 @@ fn a_workspace_without_the_open_tab_says_so_until_closed(cx: &mut TestAppContext
     assert_eq!(ws.read_with(cx, |ws, _| ws.shown_toast().map(str::to_string)), notice, "still up");
 }
 
-/// The document's Reference manager (live 111, 294-296, hm1222-framemenu2): Update to latest with the newer document,
-/// Selective update with its checkbox and Version graph (a pick ticks the row), Update selected and Update all move the
-/// reference, Escape closes the panel.
-#[gpui::test]
-fn the_reference_manager_updates_all_or_a_picked_version(cx: &mut TestAppContext) {
-    let dir = noshape_ui_test_support::test_dir("noshape-workspace-reference-manager-lib");
+/// A document window whose Part Studio uses V1 of another document, which has a V2.
+fn with_a_newer_reference(cx: &mut TestAppContext, name: &str) -> (AnyWindowHandle, Entity<Workspace>, TabId) {
+    let dir = noshape_ui_test_support::test_dir(&format!("noshape-workspace-{name}-lib"));
     std::fs::create_dir_all(&dir).unwrap();
     let lib = dir.join("sizes.noshape");
     for ext in ["", "-wal", "-shm"] {
@@ -938,9 +995,18 @@ fn the_reference_manager_updates_all_or_a_picked_version(cx: &mut TestAppContext
         call(&mut ctx, "history_create_version", json!({ "name": version }));
     }
     drop(ctx);
-    let (w, ws, [ps, ..]) = workspace_with(cx, "reference-manager", |ctx| {
+    let (w, ws, [ps, ..]) = workspace_with(cx, name, |ctx| {
         call(ctx, "variable_insert_studio", json!({ "tab": "Part Studio 1", "studio": "Sizes", "document": lib.to_str().unwrap(), "version": "V1" }));
     });
+    (w, ws, ps)
+}
+
+/// The document's Reference manager (live 111, 294-296, hm1222-framemenu2): Update to latest with the newer document,
+/// Selective update with its checkbox and Version graph (a pick ticks the row), Update selected and Update all move the
+/// reference, Escape closes the panel.
+#[gpui::test]
+fn the_reference_manager_updates_all_or_a_picked_version(cx: &mut TestAppContext) {
+    let (w, ws, ps) = with_a_newer_reference(cx, "reference-manager");
     let version = |cx: &mut TestAppContext| {
         ws.read_with(cx, |ws, cx| match &ws.doc.read(cx).session.doc.tab(ps).unwrap().content {
             noshape_model::TabContent::PartStudio(s) => s.variable_studios.inserted[0].external.as_ref().unwrap().version.clone(),
@@ -1002,4 +1068,57 @@ fn the_reference_manager_updates_all_or_a_picked_version(cx: &mut TestAppContext
     click(cx, "rm-update");
     assert_eq!(version(cx), "V2");
     assert_eq!(shown(cx), (false, json!(["Newer versions available for 0 documents"]), false), "nothing left to update");
+}
+
+/// Import's tiles fill the row: from the check boxes' edge to where the buttons under them end.
+#[gpui::test]
+fn in_the_new_look_imports_tiles_end_with_its_buttons(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "in_the_new_look_imports_tiles_end_with_its_buttons", crate::theme::set_dark).is_some() || !noshape_ui::floating() {
+        return;
+    }
+    let (_, ws, [_, _, _, c]) = workspace(cx, "import-tiles");
+    let doc = cx.update(|cx| ws.read(cx).doc.clone());
+    let d = dialog_window(cx);
+    let file = noshape_ui_test_support::test_dir("noshape-workspace-import-tiles").join("block.step");
+    cx.update_window(d, |_, window, cx| crate::import_dialog::open(doc.clone(), vec![file], Some(c), true, window, cx)).unwrap();
+    draw(cx, d);
+    let mut vcx = VisualTestContext::from_window(d, cx);
+    let mut at = |id: &'static str| vcx.debug_bounds(id).unwrap_or_else(|| panic!("{id} not drawn"));
+    let [first, last, check, cancel] = ["imp-single", "imp-flatten", "imp-yup", "modal-cancel"].map(&mut at);
+    assert_eq!((first.left(), last.right()), (check.left(), cancel.right()));
+    assert_eq!(first.size.width, last.size.width);
+}
+
+/// The line under what is newer is as wide as the tabs above it, and the first document stands clear of it.
+#[gpui::test]
+fn in_the_new_look_the_reference_managers_documents_stand_clear_of_its_line(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "in_the_new_look_the_reference_managers_documents_stand_clear_of_its_line", crate::theme::set_dark).is_some() {
+        return;
+    }
+    let (w, ws, _) = with_a_newer_reference(cx, "reference-manager-room");
+    cx.update_window(w, |_, window, cx| ws.update(cx, |ws, cx| ws.open_reference_manager(window, cx))).unwrap();
+    cx.run_until_parked();
+    draw(cx, w);
+    let mut vcx = VisualTestContext::from_window(w, cx);
+    let mut at = |id: &'static str| vcx.debug_bounds(id).unwrap_or_else(|| panic!("{id} not drawn"));
+    let (newer, row, first, last) = (at("rm-newer"), at("rm-row-0"), at("rm-tab-latest"), at("rm-tab-selective"));
+    assert!(row.top() - newer.bottom() >= px(8.), "{newer:?} {row:?}");
+    assert!((newer.left() - first.left()).abs() <= px(4.) && (newer.right() - last.right()).abs() <= px(4.), "{newer:?} {first:?} {last:?}");
+}
+
+/// The line under Workspace units' title is as wide as the settings under it.
+#[gpui::test]
+fn in_the_new_look_workspace_units_line_is_as_wide_as_its_settings(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "in_the_new_look_workspace_units_line_is_as_wide_as_its_settings", crate::theme::set_dark).is_some() || !noshape_ui::floating() {
+        return;
+    }
+    let (_, ws, _) = workspace(cx, "units-line");
+    let doc = cx.update(|cx| ws.read(cx).doc.clone());
+    let bounds = Bounds { origin: Point::default(), size: size(px(900.), px(700.)) };
+    let w = cx.update(|cx| gpui_kit::open_window(WindowOptions { window_bounds: Some(WindowBounds::Windowed(bounds)), ..Default::default() }, cx, |_, cx| cx.new(|cx| crate::doc_dialogs::WorkspaceUnits::new(doc, cx))).unwrap().0);
+    draw(cx, w);
+    let mut vcx = VisualTestContext::from_window(w, cx);
+    let mut at = |id: &'static str| vcx.debug_bounds(id).unwrap_or_else(|| panic!("{id} not drawn"));
+    let [line, unit, decimals] = ["line-over-fields", "wu-Length default unit", "wu-Length display decimals"].map(&mut at);
+    assert_eq!((line.left(), line.right()), (unit.left(), decimals.right()));
 }

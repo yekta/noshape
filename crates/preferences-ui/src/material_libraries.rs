@@ -122,7 +122,7 @@ impl Render for AddLibraryDialog {
                 }))
         });
         let rows = self.rows();
-        let cell = |t: String| div().w(px(181.)).pl(noshape_ui::room(10.)).truncate().child(t);
+        let cell = |t: String| div().w(px(noshape_ui::t().prefs.library_cell)).pl(noshape_ui::room(10.)).truncate().child(t);
         let table_rows = rows.iter().enumerate().map(|(i, r)| {
             let (lib, doc, owner) = match r {
                 None => ("Noshape Material Library".to_string(), "std.mat".to_string(), "Noshape".to_string()),
@@ -135,7 +135,7 @@ impl Render for AddLibraryDialog {
                 .cursor_pointer()
                 .map(|d| match noshape_ui::floating() {
                     true => noshape_ui::page_pick(d, on),
-                    false => d.text_size(noshape_ui::text_step(14.)).text_color(pal.text).when(on, |d| d.bg(gpui_kit::rgb(0xb5dcf5))).when(!on, |d| d.hover(|d| d.bg(pal.row_hover))),
+                    false => d.text_size(noshape_ui::text_step(14.)).text_color(pal.text).when(on, |d| d.bg(noshape_ui::role::prefs_library_on())).when(!on, |d| d.hover(|d| d.bg(pal.row_hover))),
                 })
                 .child(cell(lib))
                 .child(cell(doc))
@@ -150,9 +150,9 @@ impl Render for AddLibraryDialog {
             .w_full()
             .child(
                 h_flex()
-                    .h(px(271.))
+                    .h(px(noshape_ui::t().prefs.library_body))
                     .items_start()
-                    .child(v_flex().w(px(195.)).h_full().pt(noshape_ui::room(5.)).border_r_1().border_color(noshape_ui::role::border_pane()).map(noshape_ui::page_line).children(nav))
+                    .child(v_flex().w(px(noshape_ui::t().prefs.library_nav)).h_full().pt(noshape_ui::room(5.)).map(|d| noshape_ui::line_beside(d, true, noshape_ui::role::border_pane())).children(nav))
                     .child(
                         v_flex()
                             .flex_1()
@@ -160,17 +160,16 @@ impl Render for AddLibraryDialog {
                             .pr(noshape_ui::room(10.))
                             .pt(noshape_ui::room(9.))
                             .child(h_flex().h(noshape_ui::item_height(30.)).text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::bold()).text_color(pal.text).map(noshape_ui::page_head).child(cell("Library".into())).child(cell("Document".into())).child(cell("Owner".into())))
-                            .child(div().id("matlib-rows").max_h(px(187.)).overflow_y_scroll().children(table_rows)),
+                            .child(div().id("matlib-rows").max_h(px(noshape_ui::t().prefs.library_rows)).overflow_y_scroll().children(table_rows)),
                     ),
             )
             .child(
                 h_flex()
-                    .h(px(58.))
+                    .joined()
+                    .h(px(noshape_ui::t().prefs.library_foot))
                     .px(noshape_ui::room(13.))
                     .gap(noshape_ui::room(8.))
-                    .border_t_1()
-                    .border_color(noshape_ui::role::border_rule())
-                    .map(noshape_ui::page_line)
+                    .map(|d| noshape_ui::line_above(d, noshape_ui::role::border_rule()))
                     .map(noshape_ui::modal_foot)
                     .child(
                         div()

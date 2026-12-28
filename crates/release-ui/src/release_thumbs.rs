@@ -66,6 +66,8 @@ pub async fn render(doc: Document, versions: std::collections::HashMap<String, D
 /// differing geometry flat, A light blue, B red-orange).
 pub const COMPARE_A: u32 = 0xacdbf5;
 pub const COMPARE_B: u32 = 0xe67d5e;
+/// Both sides of an item whose shape is the same.
+const COMPARE_SAME: u32 = 0xffffff;
 
 /// Compare revisions' pictures of one item, A then B: as they look, and with Only show differences.
 #[derive(Clone, Default)]
@@ -119,7 +121,7 @@ pub async fn compare(docs: [Option<Document>; 2], item: ReleaseItem, size: u32, 
         // Live rel-1121b: a changed part is filled whole, the older side light blue, the newer red-orange; one whose
         // properties alone changed becomes a plain white line drawing on both sides.
         let flat = Some(match (differs, side) {
-            (false, _) => 0xffffff,
+            (false, _) => COMPARE_SAME,
             (true, 0) => COMPARE_A,
             (true, _) => COMPARE_B,
         });

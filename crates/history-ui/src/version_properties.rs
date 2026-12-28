@@ -331,15 +331,15 @@ impl ItemProperties {
             .w_full()
             .h(noshape_ui::xl(55.))
             .flex_none()
-            .pl(px(12. + indent))
+            .pl(noshape_ui::spaced(12.) + px(indent))
             .pr(noshape_ui::room(8.))
             .border_b_1()
             .border_color(noshape_ui::rule(noshape_ui::role::border_divider()))
-            .map(|d| noshape_ui::pane_line(d, selected, true, [noshape_ui::role::accent_outline(), rgb(0xe5f3fb)]))
-            .child(div().id("chev").w(px(12.)).h_full().flex_none().flex().items_center().when_some(chevron, |d, (open, toggle)| {
+            .map(|d| noshape_ui::pane_line(d, selected, true, [noshape_ui::role::accent_outline(), noshape_ui::role::version_graph_item_hover()]))
+            .child(div().id("chev").w(noshape_ui::length::slot_xs()).h_full().flex_none().flex().items_center().when_some(chevron, |d, (open, toggle)| {
                 d.cursor_pointer()
                     .map(|d| crate::ui_script::mark(d, || "button:Expand".into()))
-                    .child(crate::os_ui::glyph(if open { crate::os_ui::GLYPH_EXPANDED } else { crate::os_ui::GLYPH_COLLAPSED }, 12., noshape_ui::role::text_primary()))
+                    .child(crate::ui::fold_arrow(open, crate::os_ui::glyph(if open { crate::os_ui::GLYPH_EXPANDED } else { crate::os_ui::GLYPH_COLLAPSED }, 12., noshape_ui::role::text_primary())))
                     .on_click(move |e, window, cx| {
                         cx.stop_propagation();
                         toggle(e, window, cx)
@@ -419,7 +419,7 @@ impl Render for ItemProperties {
                 .w_full()
                 .gap(noshape_ui::room(15.))
                 .child(group(label("Name", true), gray_box(t.name.clone(), false).into_any_element()))
-                .child(group(label("Description", false), gray_box(t.description.clone(), false).h(px(56.)).into_any_element()))
+                .child(group(label("Description", false), gray_box(t.description.clone(), false).h(noshape_ui::text_line(56.)).into_any_element()))
                 .child(group(label("Category", false), gray_box(format!("Onshape {}", t.kind), true).into_any_element()))
                 .children(t.fields.iter().map(|(l, kind, value)| match *kind {
                     "checkbox" => crate::properties_dialog::readonly_check(*l, value == "true"),
@@ -429,7 +429,7 @@ impl Render for ItemProperties {
                 .w_full()
                 .gap(noshape_ui::room(15.))
                 .child(group(label("Name", true), noshape_ui::page_input(crate::os_ui::input_h(Input::new(&self.name), noshape_ui::md(34.).into()).text_size(noshape_ui::text_step(14.)), false).into_any_element()))
-                .child(group(label("Description", false), noshape_ui::page_input(Textarea::new(&self.description).h(px(56.)).text_size(noshape_ui::text_step(14.)), false).into_any_element()))
+                .child(noshape_ui::tab_leaves(group(label("Description", false), noshape_ui::page_input(Textarea::new(&self.description).h(noshape_ui::text_line(56.)).text_size(noshape_ui::text_step(14.)), false).into_any_element())))
                 .child(group(label("Category", false), gray_box(category.to_string(), true).into_any_element())),
         };
         let (can_undo, can_redo) = (self.at > 0, self.at + 1 < self.history.len());
@@ -442,7 +442,7 @@ impl Render for ItemProperties {
                 .justify_center()
                 .rounded(px(noshape_ui::t().radius.control))
                 .when(!on, |d| d.opacity(noshape_ui::faded(0.25)))
-                .when(on, |d| d.cursor_pointer().hover(|d| d.bg(noshape_ui::role::surface_well())))
+                .when(on, |d| d.cursor_pointer().hover(|d| d.bg(noshape_ui::pointed(noshape_ui::role::surface_well()))))
                 .tooltip(crate::ui::tooltip(tip))
                 .child(svg().path(crate::assets::icon_path(icon)).size(noshape_ui::length::glyph_xl()).text_color(noshape_ui::role::text_primary()))
         };
@@ -468,24 +468,24 @@ impl Render for ItemProperties {
                                     .flex_none()
                                     .px(noshape_ui::room(15.))
                                     .border_b_1()
-                                    .border_color(noshape_ui::rule(rgb(0xcccccc)))
+                                    .border_color(noshape_ui::rule(noshape_ui::role::border_field()))
                                     .map(noshape_ui::dialog_line_under)
-                                    .child(noshape_ui::modal_word(div().when(!noshape_ui::floating(), |d| d.pl(noshape_ui::room(4.))).text_size(px(18.)).font_weight(FontWeight::MEDIUM).text_color(rgb(0x333333)).truncate(), false).child(heading)),
+                                    .child(noshape_ui::modal_word(div().when(!noshape_ui::floating(), |d| d.pl(noshape_ui::room(4.))).text_size(noshape_ui::text_step(18.)).font_weight(noshape_ui::medium()).text_color(noshape_ui::role::text_primary()).truncate(), false).child(heading)),
                             )
                             .child(div().id("item-form").flex_1().overflow_y_scroll().p(noshape_ui::room(15.)).child(form)),
                     ),
             )
             .child(
                 h_flex()
-                    .h(px(62.))
+                    .h(noshape_ui::text_line(62.))
                     .px(noshape_ui::room(10.))
                     .border_t_1()
-                    .border_color(noshape_ui::rule(rgb(0xdee2e6)))
+                    .border_color(noshape_ui::rule(noshape_ui::role::border_rule()))
                     .map(noshape_ui::dialog_line_over)
                     .child(
                         h_flex()
                             .joined()
-                            .gap(noshape_ui::room(9.))
+                            .gap(noshape_ui::foot_gap(9.))
                             .pl(noshape_ui::room(3.))
                             .child(undo_button("item-undo", "undo", "Undo", can_undo).on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.undo(false, window, cx))))
                             .child(undo_button("item-redo", "redo", "Redo", can_redo).on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.undo(true, window, cx)))),
@@ -494,7 +494,7 @@ impl Render for ItemProperties {
                     .child(
                         h_flex()
                             .joined()
-                            .gap(noshape_ui::room(5.))
+                            .gap(noshape_ui::foot_gap(5.))
                             .pr(noshape_ui::room(4.))
                             .child(footer_button("item-apply", "Apply", true, dirty).on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.save(false, window, cx))))
                             .child(footer_button("item-save", "Save", true, dirty).on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.save(true, window, cx))))

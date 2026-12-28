@@ -69,7 +69,7 @@ pub use page::*;
 pub use panel::{dialog, dialog_header, panel, rail_button, toolbar, toolbar_separator};
 pub use progress::*;
 pub use quick::{quick_bar, quick_page, quick_rows, quick_size, quick_tool};
-pub use row::{count, divider, error_mark, list_guide, mark_room, open_mark, related_line, rollback_line, row, section_header, tree_fold, tree_gap, tree_level, tree_side, tree_sign, tree_title};
+pub use row::{count, divider, error_mark, list_guide, open_mark, related_line, rollback_line, row, section_header, tree_fold, tree_gap, tree_level, tree_side, tree_sign, tree_title};
 pub use section::*;
 pub use pane::*;
 pub use split::{menu_gone, menu_opened_by};
@@ -746,9 +746,4 @@ pub(crate) fn line(gap: f32) -> Div {
 /// Room between a control's outline and what it holds, so that filled and outlined controls are equally large.
 pub(crate) fn inside(space: f32) -> Pixels {
     px(space - t().size.border)
-}
-
-/// The veil over what can't be used while something else is picked.
-pub fn veil(own: impl Into<Hsla>) -> Hsla {
-    if floating() { paint(t().surface.panel).opacity(0.75) } else { own.into() }
 }

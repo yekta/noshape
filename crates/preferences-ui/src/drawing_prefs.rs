@@ -65,7 +65,7 @@ impl DrawingPrefsView {
             .flex()
             .items_center()
             .justify_between()
-            .rounded(px(3.))
+            .rounded(noshape_ui::corner(3.))
             .border_1()
             .border_color(if self.open.is_some() { noshape_ui::role::accent_fill() } else { noshape_ui::role::border_control() })
             .bg(noshape_ui::role::surface_panel())
@@ -128,7 +128,7 @@ impl Render for DrawingPrefsView {
                 v_flex()
                     .pl(noshape_ui::room(15.))
                     .pt(noshape_ui::room(16.))
-                    .child(div().h(px(21.)).text_size(noshape_ui::text_step(14.)).line_height(noshape_ui::text_line(21.)).text_color(pal.text).map(noshape_ui::page_label).child("Background color of model space (imported DWG and DXF files)"))
+                    .child(div().h(noshape_ui::text_line(21.)).text_size(noshape_ui::text_step(14.)).line_height(noshape_ui::text_line(21.)).text_color(pal.text).map(noshape_ui::page_label).child("Background color of model space (imported DWG and DXF files)"))
                     .child(div().mt(noshape_ui::room(9.)).child(select))
                     .child(
                         h_flex().mt(noshape_ui::room(24.)).child(
@@ -145,8 +145,8 @@ impl Render for DrawingPrefsView {
                                         .px(noshape_ui::room(11.))
                                         .flex()
                                         .items_center()
-                                        .rounded(px(3.))
-                                        .bg(gpui_kit::rgb_static(0x1651b0))
+                                        .rounded(noshape_ui::corner(3.))
+                                        .bg(noshape_ui::role::action_fill())
                                         .text_size(noshape_ui::text_step(14.))
                                         .text_color(noshape_ui::role::text_on_accent())
                                         .when(!changed, |d| d.opacity(noshape_ui::greyed(0.4))),

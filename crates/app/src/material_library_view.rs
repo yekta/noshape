@@ -92,14 +92,14 @@ fn confirm(doc: Entity<DocModel>, tab: TabId, lib: MaterialLibrary, window: &mut
     window.open_dialog(cx, move |dialog, _, cx| {
         let pal = p();
         let header: Vec<String> = ["Category", "Name", "Density [kg/m^3]"].iter().map(|s| s.to_string()).chain(lib.extra_columns.iter().cloned()).collect();
-        let cell = |t: String, bold: bool| div().w(noshape_ui::text_width(110.)).flex_none().px(noshape_ui::spaced(5.)).py(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(14.)).text_color(pal.text).when(bold, |d| d.font_weight(noshape_ui::bold())).child(t);
+        let cell = |t: String, bold: bool| preview_cell(div()).py(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(14.)).text_color(pal.text).when(bold, |d| d.font_weight(noshape_ui::bold())).child(t);
         let head = h_flex().items_end().children(header.into_iter().map(|h| cell(h, true)));
         let rows = lib.materials.iter().map(|m| {
             h_flex().items_start().child(cell(m.category.clone(), false)).child(cell(m.name.clone(), false)).child(cell(format!("{}", m.density), false)).children(m.extra.iter().map(|e| cell(e.clone(), false)))
         });
         let (doc, lib2) = (doc.clone(), lib.clone());
         os::modal(dialog, "Update", 680.)
-            .child(os::modal_body().child(div().id("ml-preview").max_h(px(420.)).overflow_scroll().child(v_flex().child(head).children(rows))))
+            .child(os::modal_body().child(div().id("ml-preview").max_h(noshape_ui::text_line(420.)).overflow_scroll().child(v_flex().child(head).children(rows))))
             .footer(os::modal_footer().child(os::modal_ok(os::primary_button("ok", "OK"))).child(os::modal_cancel(os::cancel_button("cancel", "Cancel", cx))))
             .on_ok(move |_, _, cx| {
                 let lib = lib2.clone();
@@ -113,6 +113,12 @@ fn confirm(doc: Entity<DocModel>, tab: TabId, lib: MaterialLibrary, window: &mut
                 true
             })
     });
+}
+
+/// A cell of Update's table. The new look starts the first column under the title and shares the dialog's width out.
+fn preview_cell(cell: Div) -> Div {
+    let least = noshape_ui::text_width(110.);
+    if noshape_ui::floating() { cell.flex_1().min_w(least).pr(noshape_ui::spaced(12.)) } else { cell.w(least).flex_none().px(noshape_ui::spaced(5.)) }
 }
 
 impl Render for MaterialLibraryView {
@@ -144,6 +150,8 @@ impl Render for MaterialLibraryView {
             .border_color(pal.info_outline)
             .text_size(noshape_ui::text_step(14.))
             .text_color(pal.info_text)
+            .map(noshape_ui::note_box)
+            .joined()
             .gap(noshape_ui::spaced(2.))
             .child("To edit this material library:")
             .child(v_flex().pl(noshape_ui::spaced(12.)).child(bullet(div().child("Right click on the tab and click Export to download a CSV file, or download a sample.").into_any_element())).child(bullet(div().child("Edit the CSV file to add new or remove materials, then save your changes.").into_any_element())).child(bullet(div().child("Right click on this tab and click Update, then choose your saved CSV file.").into_any_element())).child(bullet(
@@ -189,7 +197,7 @@ impl Render for MaterialLibraryView {
                     .id("ml-sort")
                     .cursor_pointer()
                     .child(div().flex_1().child("Name"))
-                    .child(os::glyph(if sort == Some(false) { os::GLYPH_CARET } else { os::GLYPH_CARET_UP }, 8., if sort.is_some() { pal.text } else { pal.text_faint }))
+                    .child(crate::ui::sort_mark(sort.map(|up| !up), os::glyph(if sort == Some(false) { os::GLYPH_CARET } else { os::GLYPH_CARET_UP }, 8., if sort.is_some() { pal.text } else { pal.text_faint })))
                     .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                         this.sort = match this.sort {
                             None => Some(true),
@@ -225,19 +233,21 @@ impl Render for MaterialLibraryView {
                     .h(noshape_ui::item_height(36.))
                     .px(noshape_ui::spaced(6.))
                     .bg(noshape_ui::role::surface_band())
-                    .map(noshape_ui::pane_head)
+                    .map(|d| noshape_ui::table_title(d, noshape_ui::rule(noshape_ui::role::border_control())))
+                    .when(noshape_ui::floating(), |d| d.pl(noshape_ui::spaced(10.)))
                     .child(div().flex_1().text_size(noshape_ui::text_step(16.)).text_color(pal.text).child(crate::ui::user_text(name)))
                     .child(div().w(noshape_ui::text_width(170.)).child(noshape_ui::page_input(Input::new(&self.filter).h(noshape_ui::item_height(26.)).text_size(noshape_ui::text_step(14.)), false))),
             )
             .child(header)
             .children(rows);
-        div()
+        let page = div()
             .id("material-library")
             .size_full()
             .track_focus(&self.focus)
             .bg(noshape_ui::sheet(noshape_ui::role::surface_panel()))
             .overflow_y_scroll()
-            .child(v_flex().w(noshape_ui::text_width(660.)).mx_auto().pt(noshape_ui::spaced(48.)).pb(noshape_ui::spaced(40.)).gap(noshape_ui::spaced(14.)).child(info).child(table))
+            .child(v_flex().w(noshape_ui::text_width(660.)).mx_auto().pt(noshape_ui::spaced(48.)).pb(noshape_ui::spaced(40.)).gap(noshape_ui::spaced(14.)).child(info).child(table));
+        noshape_ui::file_sheet(page.into_any_element())
     }
 }
 

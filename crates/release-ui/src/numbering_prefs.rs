@@ -144,11 +144,11 @@ fn select(id: &'static str, value: &str, open: bool, width: f32, options: Vec<St
                 .child(if noshape_ui::floating() { crate::os_ui::select_arrow().into_any_element() } else { crate::ui::glyph("ui-caret-down", 10., pal.text).into_any_element() })
                 .on_click(toggle),
         )
-        .when(open, |d| d.child(v_flex().border_1().border_color(rgb(0x767676)).bg(noshape_ui::role::surface_panel()).map(noshape_ui::page_menu).children(options)))
+        .when(open, |d| d.child(v_flex().border_1().border_color(noshape_ui::role::border_tick_off()).bg(noshape_ui::role::surface_panel()).map(noshape_ui::page_menu).children(options)))
 }
 
 fn option(id: SharedString, text: &'static str) -> Stateful<Div> {
-    div().id(id).px(noshape_ui::room(10.)).py(noshape_ui::room(4.)).text_size(noshape_ui::text_step(14.)).cursor_pointer().map(noshape_ui::menu_row).map(|d| noshape_ui::page_option(d, false, rgb(0x1e90ff), gpui_kit::rgb_static(0xffffff))).child(text)
+    div().id(id).px(noshape_ui::room(10.)).py(noshape_ui::room(4.)).text_size(noshape_ui::text_step(14.)).cursor_pointer().map(noshape_ui::menu_row).map(|d| noshape_ui::page_option(d, false, noshape_ui::role::release_option_on(), noshape_ui::role::text_on_accent())).child(text)
 }
 
 /// A 34 px bordered box of the flow chart (inputs and previews).
@@ -177,7 +177,7 @@ impl Render for NumberingPrefsView {
                 .rounded_t(noshape_ui::corner(4.))
                 .when(active, |d| d.border_color(noshape_ui::role::border_rule()).bg(noshape_ui::role::surface_panel()))
                 .when(!active, |d| d.border_color(rgba(0)).cursor_pointer())
-                .when(!active && !noshape_ui::floating(), |d| d.hover(|d| d.border_color(rgb(0xe9ecef))))
+                .when(!active && !noshape_ui::floating(), |d| d.hover(|d| d.border_color(noshape_ui::role::surface_choice())))
                 .map(|d| noshape_ui::pane_tab(d, active))
                 .when(noshape_ui::floating(), |d| d.mb_0())
                 .child(*t)
@@ -224,12 +224,12 @@ impl Render for NumberingPrefsView {
         let inp = &self.inputs[tab];
         let mut chart = div()
             .relative()
-            .w(px(600.))
+            .w(px(noshape_ui::t().release.chart))
             .h(px(height))
-            .child(div().absolute().left(px(x_prefix)).w(px(75.)).top_0().flex().justify_center().child(bold("Prefix")))
+            .child(div().absolute().left(px(x_prefix)).w(px(noshape_ui::t().release.chart_prefix)).top_0().flex().justify_center().child(bold("Prefix")))
             .child(div().absolute().left(px(x_preview)).w(noshape_ui::length::setting()).top_0().flex().justify_center().child(bold("Preview")))
-            .child(div().absolute().left(px(x_min - 10.)).w(px(66.)).top(px(mid - 17.0 - 26.0)).flex().justify_center().child(bold("Min length")))
-            .child(div().absolute().left(px(x_next)).w(px(46.)).top(px(mid - 17.0 - 26.0)).flex().justify_center().child(bold("Next")))
+            .child(div().absolute().left(px(x_min - 10.)).w(px(noshape_ui::t().release.chart_min)).top(px(mid - 17.0 - 26.0)).flex().justify_center().child(bold("Min length")))
+            .child(div().absolute().left(px(x_next)).w(px(noshape_ui::t().release.chart_next)).top(px(mid - 17.0 - 26.0)).flex().justify_center().child(bold("Next")))
             .child(div().absolute().left(px(x_min)).top(px(mid - 17.0)).child(gpui_kit::base::input::input_frame(chart_box(46.).justify_center().child(Input::new(&inp.min_length).appearance(false).small()))))
             .child(div().absolute().left(px(x_next)).top(px(mid - 17.0)).child(gpui_kit::base::input::input_frame(chart_box(46.).justify_center().child(Input::new(&inp.next).appearance(false).small()))))
             .child(hline(x_lbracket, x_min, mid))
@@ -255,7 +255,7 @@ impl Render for NumberingPrefsView {
                 .text_size(noshape_ui::text_step(14.))
                 .text_color(pal.text)
                 .map(noshape_ui::page_check)
-                .child(noshape_ui::page_radio(on, || div().size(px(13.)).rounded(noshape_ui::round()).border_1().border_color(if on { pal.accent } else { rgb(0x767676) }).flex().items_center().justify_center().when(on, |d| d.child(div().size(noshape_ui::dot(7.)).rounded(noshape_ui::round()).bg(pal.accent)))))
+                .child(noshape_ui::page_radio(on, || div().size(noshape_ui::glyph_step(13.)).rounded(noshape_ui::round()).border_1().border_color(if on { pal.accent } else { noshape_ui::role::border_tick_off() }).flex().items_center().justify_center().when(on, |d| d.child(div().size(noshape_ui::dot(7.)).rounded(noshape_ui::round()).bg(pal.accent)))))
                 .child(text)
         };
         let prop = self.edited.propagation;
@@ -329,7 +329,7 @@ impl Render for NumberingPrefsView {
                                 .rounded(noshape_ui::corner(4.))
                                 .text_size(noshape_ui::text_step(14.))
                                 .text_color(noshape_ui::role::text_on_accent())
-                                .bg(gpui_kit::rgb_static(0x1651b0))
+                                .bg(noshape_ui::role::action_fill())
                                 .when(!changed, |d| d.opacity(noshape_ui::greyed(0.4)))
                                 .when(changed, |d| d.cursor_pointer())
                                 .map(|d| noshape_ui::page_primary(d, changed, None))

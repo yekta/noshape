@@ -45,7 +45,7 @@ pub fn show(opener: Option<Size<Pixels>>, cx: &mut App) {
     }
     let options = WindowOptions {
         window_bounds: Some(WindowBounds::Windowed(Bounds::centered(None, page_size(opener), cx))),
-        window_min_size: Some(size(px(800.), px(480.))),
+        window_min_size: Some(noshape_ui::length::shortcuts_window_least()),
         #[cfg(target_os = "linux")]
         window_decorations: Some(WindowDecorations::Client),
         app_id: Some("dev.noshape.noshape".into()),
@@ -91,7 +91,7 @@ fn section(tab: Tab, custom: &shortcuts::Shortcuts, cx: &App) -> Div {
                     .child(r.name)
                     // Live: the lock's 20 px box right after the name (4 px blank before the glyph).
                     .when(r.locked, |d| d.child(crate::assets::icon("lock", 20., cx)))
-                    .when(r.conflict, |d| d.child(div().ml_1().child(crate::assets::icon("shortcut-conflict", 16., cx)))),
+                    .when(r.conflict, |d| d.child(div().ml(noshape_ui::room(3.5)).child(crate::assets::icon("shortcut-conflict", 16., cx)))),
             )
     });
     v_flex()
@@ -114,7 +114,7 @@ impl Render for ShortcutsPage {
             .text_color(pal.text)
             // The window's own bar (moving, closing); live is a browser popup.
             .child(crate::files::small_window_bar("Keyboard shortcuts", cx))
-            .child(div().flex_none().h(noshape_ui::text_line(45.)).px(px(if noshape_ui::floating() { noshape_ui::t().space.lg } else { 10. })).flex().items_center().text_size(noshape_ui::text_step(19.)).text_color(crate::theme::themed(0x555555, 0xd7d7d7)).map(noshape_ui::page_section_name).child(div().relative().top(noshape_ui::spaced(3.)).child("Keyboard shortcuts")))
+            .child(div().flex_none().h(noshape_ui::text_line(45.)).px(noshape_ui::spaced(if noshape_ui::floating() { 16. } else { 10. })).flex().items_center().text_size(noshape_ui::text_step(19.)).text_color(noshape_ui::role::modal_title_quiet()).map(noshape_ui::page_section_name).child(div().relative().top(noshape_ui::spaced(3.)).child("Keyboard shortcuts")))
             // Chrome's scrollbar on the page's right edge (live: the columns are half of what is left).
             .child(
                 div()
@@ -131,8 +131,8 @@ impl Render for ShortcutsPage {
                     })),
             )
             // Live: the legend 10 px under the bar's top line (not centred).
-            .child(div().flex_none().h(px(72.)).pt(noshape_ui::spaced(10.)).when(!noshape_ui::floating(), |d| d.border_t_1().border_color(pal.border)).flex().items_start().justify_center().child(noshape_app_core::shortcut_sheet::legend(cx)))
-            .child(h_flex().flex_none().h(noshape_ui::item_height(29.)).when(!noshape_ui::floating(), |d| d.border_t_1().border_color(crate::theme::themed(0xd0dbe5, 0x555555))).px(px(if noshape_ui::floating() { noshape_ui::t().space.lg } else { 240. })).justify_end().text_size(noshape_ui::text_step(11.)).text_color(pal.text_muted).child(format!("({})", crate::VERSION)))
+            .child(div().flex_none().h(noshape_ui::text_line(72.)).pt(noshape_ui::spaced(10.)).when(!noshape_ui::floating(), |d| d.border_t_1().border_color(pal.border)).flex().items_start().justify_center().child(noshape_app_core::shortcut_sheet::legend(cx)))
+            .child(h_flex().flex_none().h(noshape_ui::item_height(29.)).when(!noshape_ui::floating(), |d| d.border_t_1().border_color(noshape_ui::role::shell_version_line())).px(px(noshape_ui::t().shell.version_left)).justify_end().text_size(noshape_ui::text_step(11.)).text_color(pal.text_muted).child(format!("({})", crate::VERSION)))
     }
 }
 

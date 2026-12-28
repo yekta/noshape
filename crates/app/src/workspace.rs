@@ -868,7 +868,7 @@ impl Workspace {
             let warning = format!("Deleting this tab will result in failed or missing features in {n} {}", if n == 1 { "tab" } else { "tabs" });
             noshape_app_core::ui_script::note_message(warning.clone());
             let rows = users.iter().map(|(name, kind)| {
-                h_flex().h(noshape_ui::item_height(26.)).pl(noshape_ui::spaced(23.)).gap(noshape_ui::spaced(3.)).text_size(noshape_ui::text_step(13.33)).text_color(p().text).child(crate::assets::icon(tab_icon(kind), 14., cx)).child(name.clone())
+                h_flex().h(noshape_ui::item_height(26.)).pl(noshape_ui::spaced(23.)).gap(noshape_ui::spaced(3.)).text_size(noshape_ui::text_step(13.33)).text_color(p().text).child(crate::assets::icon(tab_icon(kind), 14., cx)).child(noshape_ui::long_name(div()).child(name.clone()))
             });
             crate::os_ui::modal_doc_page(dialog, "Delete tabs", 598.)
                 // A click outside it (a document tab) leaves it open (live vi145-tab-delete).
@@ -1033,7 +1033,7 @@ impl Workspace {
                     .id("navbar")
                     .w_full()
                     .h_full()
-                    .pr_2()
+                    .pr(noshape_ui::room(7.))
                     .joined()
                     .gap(noshape_ui::spaced(4.))
                     .on_hover(cx.listener(|this, h: &bool, _, cx| {
@@ -1137,7 +1137,7 @@ impl Workspace {
             // A focused link: the browser's focus ring (a 2 px border kept transparent otherwise, offset so the logo doesn't move).
             .ml(noshape_ui::spaced(-2.))
             .rounded(px(noshape_ui::t().radius.control))
-            .border_2()
+            .border(noshape_ui::strong_line())
             .border_color(transparent_black())
             .focus(|s| s.border_color(noshape_ui::role::accent_fill()))
             .flex_none()
@@ -1146,7 +1146,7 @@ impl Workspace {
             .gap(noshape_ui::spaced(10.))
             .child(crate::assets::icon("noshape-logo", 24., cx))
             // The wordmark: #4a4a4a, white in dark mode (live dk-921).
-            .child(noshape_ui::brand().font_weight(noshape_ui::regular()).text_color(crate::theme::themed(0x4a4a4a, 0xffffff)).child("Noshape"))
+            .child(noshape_ui::brand().font_weight(noshape_ui::regular()).text_color(noshape_ui::paint(noshape_ui::t().shell.wordmark)).child("Noshape"))
     }
 
     /// The active Part Studio's or Assembly's selection-count cursor number.
@@ -1295,7 +1295,7 @@ impl Workspace {
                         .separator()
                         .item(I::new("Close document").on_click(close_document))
                 });
-                crate::os_menu::open_anchored(point(x - px(16.), px(crate::ui::navbar_h())), Anchor::TopLeft, menu, window, cx);
+                crate::os_menu::open_anchored(point(x - noshape_ui::spaced(16.), px(crate::ui::navbar_h())), Anchor::TopLeft, menu, window, cx);
             })
             .into_any_element()
     }
@@ -1687,7 +1687,7 @@ impl Workspace {
         let open_name = open.and_then(|f| d.folder(f).map(|x| x.name.clone()));
         let view = cx.entity();
         let cell = |id: &'static str, cx: &App| {
-            let hover = if noshape_ui::floating() { noshape_ui::paint(noshape_ui::t().state.hover) } else { gpui_kit::rgb(0xbababa).into() };
+            let hover = noshape_ui::paint(noshape_ui::t().shell.tab.cell_hover);
             Button::new(id)
                 .custom(gpui_kit::component::button::ButtonCustomVariant::new(cx).color(gpui_kit::transparent_white()).hover(hover).active(hover).shadow(false))
                 .h(px(crate::ui::tab_bar_h()))
@@ -1703,7 +1703,7 @@ impl Workspace {
             .w(px(crate::ui::rail_w()))
             .relative()
             .when(!noshape_ui::floating(), |c| c.bg(pal.rail).border_r_1().border_color(pal.border))
-            .when(tm_open && !noshape_ui::floating(), |c| c.child(div().absolute().left_0().top_0().bottom_0().w(px(4.)).bg(pal.accent)).child(crate::ui::glyph("tab-search", 20., pal.accent)))
+            .when(tm_open && !noshape_ui::floating(), |c| c.child(div().absolute().left_0().top_0().bottom_0().w(noshape_ui::spaced(4.)).bg(pal.accent)).child(crate::ui::glyph("tab-search", 20., pal.accent)))
             .when(!tm_open || noshape_ui::floating(), |c| c.child(crate::assets::icon("tab-search", 20., cx)))
             .map(|c| noshape_ui::rail_foot_button(c, tm_open, cx))
             .tooltip("Tab manager (alt/⌥+t)")
@@ -1715,7 +1715,10 @@ impl Workspace {
         // A protected workspace takes no new tabs: "+" greyed, inert (live wp-932).
         let protected = self.doc.read(cx).session.is_protected();
         let add_open = self.add_menu.as_ref().is_some_and(|m| crate::os_menu::is_open_menu(m, cx));
-        let add = cell("add-tab", cx).w(noshape_ui::text_width(34.)).map(|c| noshape_ui::tab_bar_button(c, add_open, cx)).child(crate::ui::glyph("plus", 20., if protected { gpui_kit::rgb(0xc0c0c0) } else { crate::theme::themed(0x555555, 0xcccccc) })).tooltip("Insert new tab").map(|d| noshape_app_core::ui_script::mark(d, || "button:Insert new tab".into())).on_click(move |_, window, cx| {
+        let add = cell("add-tab", cx).w(noshape_ui::text_width(34.)).map(|c| noshape_ui::tab_bar_button(c, add_open, cx)).child(crate::ui::glyph("plus", 20., {
+            let tab = &noshape_ui::t().shell.tab;
+            noshape_ui::paint(if protected { tab.add_off } else { tab.add })
+        })).tooltip("Insert new tab").map(|d| noshape_app_core::ui_script::mark(d, || "button:Insert new tab".into())).on_click(move |_, window, cx| {
             if protected {
                 return;
             }
@@ -1761,8 +1764,8 @@ impl Workspace {
         }
         let gap = self.tab_gap.as_ref().map(|g| (g.dragged, g.before));
         // The gap is the dragged tab's own width (live tabs size to their name).
-        let gap_w = self.tab_gap.as_ref().map(|g| g.width).filter(|w| *w > px(0.)).unwrap_or(px(200.));
-        let placeholder = || div().flex_none().w(gap_w).h(px(27.)).debug_selector(|| "tab-gap".into());
+        let gap_w = self.tab_gap.as_ref().map(|g| g.width).filter(|w| *w > px(0.)).unwrap_or(noshape_ui::text_width(200.));
+        let placeholder = || div().flex_none().w(gap_w).h(noshape_ui::text_line(27.)).debug_selector(|| "tab-gap".into());
         let mut strip = h_flex()
             .id("tab-strip")
             .flex_1()
@@ -1927,7 +1930,7 @@ impl Workspace {
                     // Live: inactive tabs pointer, the active tab default.
                     .when(!active, |d| d.cursor_pointer())
                     .map(|d| noshape_ui::document_tab(d, active))
-                    .when(compare_off && !active && !noshape_ui::floating(), |d| d.bg(gpui_kit::rgb(0xe1e1e1)))
+                    .when(compare_off && !active && !noshape_ui::floating(), |d| d.bg(noshape_ui::paint(noshape_ui::t().shell.tab.compare_off)))
                     // Live tabbar: the blue out-of-date icon left of the tab's
                     // (a linked document's newer version, or a drawing pinned to an
                     // older version of this one).
@@ -1960,7 +1963,7 @@ impl Workspace {
                         Some((_, st, _)) => div().ml(noshape_ui::spaced(-4.)).w(noshape_ui::text_width(157.)).h(noshape_ui::sm(21.)).border_1().border_color(noshape_ui::role::accent_fill()).bg(noshape_ui::role::surface_panel()).map(noshape_ui::rename_box).on_key_down(cx.listener(Self::tab_rename_escape)).child(gpui_kit::component::input::Input::new(st).appearance(false).h(noshape_ui::sm(21.) - noshape_ui::hairline() * 2.).text_size(noshape_ui::text_step(14.)).px(noshape_ui::spaced(2.)).text_color(pal.text)).into_any_element(),
                         None => div().min_w_0().truncate().when(compare_off, |d| d.opacity(noshape_ui::greyed(0.5))).child(crate::ui::user_text(self.tab_label(id, name, cx))).into_any_element(),
                     })
-                    .children(compare_dot.map(|dot| div().flex_none().ml(noshape_ui::spaced(3.)).when(compare_off, |d| d.opacity(0.55)).child(dot)))
+                    .children(compare_dot.map(|dot| div().flex_none().ml(noshape_ui::spaced(3.)).when(compare_off, |d| d.opacity(noshape_ui::greyed(0.55))).child(dot)))
                     .child(canvas(move |b, _, _| probe.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full())
                     // The ui-parity driver's `{"doc_tab": name}`.
                     .map(|d| noshape_app_core::ui_script::mark(d, || format!("doc_tab:{}", tab_name.clone())))
@@ -2169,7 +2172,7 @@ impl Workspace {
                 .debug_selector(|| "tab-ghost".into())
                 .absolute()
                 .top_0()
-                .left(g.x - g.grab.min(px(90.)))
+                .left(g.x - g.grab.min(noshape_ui::text_width(90.)))
                 .w(noshape_ui::text_width(100.))
                 .h(noshape_ui::text_line(27.))
                 .px(noshape_ui::spaced(10.))
@@ -2194,15 +2197,21 @@ impl Workspace {
         let rendered = tab_scroll_state(&self.tab_scroll);
         let (handle, ws) = (self.tab_scroll.clone(), cx.entity().downgrade());
         let watch = canvas(|_, _, _| {}, move |_, _, _, cx| {
-            if tab_scroll_state(&handle) != rendered {
+            let now = tab_scroll_state(&handle);
+            if now != rendered {
                 let ws = ws.clone();
+                // The arrows take room of the strip when they appear: the open tab may stand behind them.
+                let arrows_come = now.0 && !rendered.0;
                 cx.defer(move |cx| {
-                    let _ = ws.update(cx, |_, cx| cx.notify());
+                    let _ = ws.update(cx, |this, cx| {
+                        this.reveal_active_tab |= arrows_come;
+                        cx.notify();
+                    });
                 });
             }
         })
         .absolute()
-        .size(px(1.));
+        .size(noshape_ui::hairline());
         // Full width: inside the cached slice nothing stretches the row, and
         // the strip must overflow (and scroll) within the window.
         (tab_list.into_any_element(), noshape_app_core::ui_script::mark(noshape_ui::tab_bar(), || "tab-bar".into()).child(add).children(crumbs_el).child(strip).children(arrows).child(watch).children(ghost).into_any_element())
@@ -2259,7 +2268,9 @@ impl Workspace {
     /// or to its first / last tab.
     fn scroll_tabs(&mut self, left: bool, to_end: bool, cx: &mut Context<Self>) {
         let (mut off, max) = (self.tab_scroll.offset(), self.tab_scroll.max_offset().x);
-        let page = (self.tab_scroll.bounds().size.width - px(201.)).max(px(201.));
+        // A tab and the line beside it.
+        let tab = noshape_ui::text_width(200.) + noshape_ui::hairline();
+        let page = (self.tab_scroll.bounds().size.width - tab).max(tab);
         off.x = match (left, to_end) {
             (true, true) => px(0.),
             (false, true) => -max,
@@ -2286,6 +2297,7 @@ impl Workspace {
         self.left_panel_open() || match self.active.and_then(|a| self.views.get(&a)) {
             Some(TabView::PartStudio(v)) => v.read(cx).list_open(),
             Some(TabView::Assembly(v)) => v.read(cx).list_open(),
+            Some(TabView::Drawing(v)) => v.read(cx).sheets_open,
             _ => false,
         }
     }
@@ -2332,7 +2344,7 @@ impl Workspace {
             .child(
                 crate::ui::rail_button("rail-performance", "performance", perf_open, true, cx).pl(noshape_ui::spaced(1.))
                     // A software renderer is a performance error (live: a red badge).
-                    .when(perf_error, |d| d.child(div().absolute().left(noshape_ui::spaced(22.)).top(noshape_ui::spaced(16.)).size(px(11.)).rounded(noshape_ui::round()).bg(if noshape_ui::floating() { noshape_ui::role::surface_panel() } else { gpui_kit::rgb_static(0xffffff) }).child(crate::assets::icon("error", 11., cx))))
+                    .when(perf_error, |d| d.child(div().absolute().left(noshape_ui::spaced(22.)).top(noshape_ui::spaced(16.)).size(noshape_ui::glyph_step(11.)).rounded(noshape_ui::round()).bg(if noshape_ui::floating() { noshape_ui::role::surface_panel() } else { noshape_ui::role::text_on_accent() }).child(crate::assets::icon("error", 11., cx))))
                     .tip(if perf_error { "Performance errors detected" } else { "Performance" }, TipSide::Bar(noshape_ui::TipBar::Rail))
                     .map(|d| noshape_app_core::ui_script::mark(d, || "button:Performance".into()))
                     .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.toggle_doc_panel(false, cx))),
@@ -2501,8 +2513,9 @@ fn ui_tab_kind(c: &TabContent) -> &'static str {
 
 /// Whether the tab strip overflows, and is scrolled to its first / last tab.
 fn tab_scroll_state(h: &ScrollHandle) -> (bool, bool, bool) {
-    let (off, max) = (h.offset().x, h.max_offset().x);
-    (max > px(0.5), off > px(-0.5), off < -max + px(0.5))
+    // Within half a point.
+    let (off, max, near) = (f32::from(h.offset().x), f32::from(h.max_offset().x), 0.5);
+    (max > near, off > -near, off < near - max)
 }
 
 /// The workspace's cached chrome (see `crate::cached_slice`).
@@ -2538,6 +2551,8 @@ impl Workspace {
 
 impl Render for Workspace {
     fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        // Onshape: at the feature dialog's place (below the toolbar, right of the list).
+        let page_dialog = noshape_ui::page_dialog_place(self.active.map_or(crate::ui::left_panel_min_w(), crate::ui::left_panel_w), f32::from(noshape_ui::spaced(39.)));
         // The next waiting notice once the toast is gone (live dx/toast-stack-1125).
         if self.toasts.pump(&mut self.toast) {
             self.time_toast(cx);
@@ -2725,9 +2740,8 @@ impl Render for Workspace {
                                 // at the top centre (not over the compare bar).
                                 .children(crate::workspace_protection::render_banner(&self.doc, matches!(self.active.and_then(|a| self.views.get(&a)), Some(TabView::PartStudio(_))), cx).filter(|_| crate::compare_mode::rows(&self.doc, cx).is_none()).map(|banner| noshape_ui::notice_row(banner).occlude()))
                                 .children(self.render_toast(cx))
-                                // Onshape: at the feature dialog's place (below the toolbar, right of the list).
-                                .children(self.units_panel.as_ref().map(|(p, _)| div().absolute().top(px(39.)).left(px(self.active.map_or(crate::ui::left_panel_min_w(), crate::ui::left_panel_w))).child(p.clone())))
-                                .children(self.reference_manager.as_ref().map(|(p, _)| div().absolute().top(px(39.)).left(px(self.active.map_or(crate::ui::left_panel_min_w(), crate::ui::left_panel_w))).child(p.clone()))),
+                                .children(self.units_panel.as_ref().map(|(p, _)| div().absolute().top(page_dialog.y).left(page_dialog.x).child(p.clone())))
+                                .children(self.reference_manager.as_ref().map(|(p, _)| div().absolute().top(page_dialog.y).left(page_dialog.x).child(p.clone()))),
                         )
                         .child(
                             div()
@@ -2751,7 +2765,7 @@ impl Render for Workspace {
             // The bell's panel under the navbar's right end.
             .children(self.notifications_open.then(|| {
                 let ws = cx.entity();
-                div().absolute().top(px(crate::ui::navbar_h())).right(px(40.)).child(crate::notifications::panel(
+                div().absolute().top(px(crate::ui::navbar_h())).right(noshape_ui::spaced(40.)).child(crate::notifications::panel(
                     move |_, cx| {
                         ws.update(cx, |w, cx| {
                             w.notifications_open = false;
@@ -2800,11 +2814,12 @@ impl Workspace {
         let pal = p();
         let doc = self.doc.read(cx).session.doc.clone();
         let thumbs = self.tab_thumbs.clone();
+        let look = &noshape_ui::t().shell.switcher;
         let end = |more: bool, left: bool, cx: &mut Context<Self>| -> AnyElement {
             if more {
-                div().w(noshape_ui::text_width(30.)).flex().justify_center().opacity(0.45).child(crate::assets::icon(if left { "ui-chevron-left" } else { "ui-chevron-right" }, 22., cx)).into_any_element()
+                div().w(noshape_ui::text_width(30.)).flex().justify_center().opacity(noshape_ui::faded(0.45)).child(crate::assets::icon(if left { "ui-chevron-left" } else { "ui-chevron-right" }, 22., cx)).into_any_element()
             } else {
-                div().w(noshape_ui::text_width(30.)).flex().justify_center().child(div().w(px(3.)).h(noshape_ui::text_line(16.)).bg(noshape_ui::role::text_mark())).into_any_element()
+                div().w(noshape_ui::text_width(30.)).flex().justify_center().child(div().w(noshape_ui::spaced(3.)).h(noshape_ui::text_line(16.)).bg(noshape_ui::role::text_mark())).into_any_element()
             }
         };
         let items: Vec<AnyElement> = list
@@ -2814,7 +2829,7 @@ impl Workspace {
                 let tab = doc.tab(*t)?;
                 let on = n == sel;
                 let picture: AnyElement = match thumbs.read(cx).picture(*t) {
-                    Some(Some(image)) => img(ImageSource::Render(image)).w(px(178.)).h(px(104.)).into_any_element(),
+                    Some(Some(image)) => img(ImageSource::Render(image)).w(px(noshape_ui::t().picture.tab_width)).h(px(noshape_ui::t().picture.tab_height)).into_any_element(),
                     Some(None) if thumbs.read(cx).is_assembly(*t, cx) => crate::assets::icon("tab-card-empty-assembly", 80., cx).into_any_element(),
                     _ => div().into_any_element(),
                 };
@@ -2826,20 +2841,20 @@ impl Workspace {
                         .w(noshape_ui::text_width(190.))
                         .flex_none()
                         .items_center()
-                        .when(!on, |d| d.opacity(0.6))
+                        .when(!on, |d| d.opacity(noshape_ui::muted(0.6)))
                         .child(
                             div()
                                 .id(("tab-switch", n))
                                 .debug_selector(move || format!("tab-switch-{n}"))
                                 .w(noshape_ui::text_width(180.))
-                                .h(px(122.))
+                                .h(noshape_ui::text_line(122.))
                                 .flex()
                                 .items_center()
                                 .justify_center()
                                 .rounded(noshape_ui::corner(6.))
                                 .border_1()
                                 .border_color(if on { noshape_ui::role::text_hint() } else { gpui_kit::transparent_white().into() })
-                                .when(on, |d| d.bg(crate::theme::themed(0xcedbe5, 0x4b5761)))
+                                .when(on, |d| d.bg(noshape_ui::paint(look.picked)))
                                 .map(|d| noshape_ui::page_tile(d, on))
                                 .child(picture)
                                 .on_hover(cx.listener(move |this, h: &bool, _, cx| {
@@ -2855,28 +2870,27 @@ impl Workspace {
                                     this.switcher_commit(window, cx);
                                 })),
                         )
-                        .child(div().h(px(29.)).children(label))
+                        .child(div().h(noshape_ui::text_line(29.)).children(label))
                         .into_any_element(),
                 )
             })
             .collect();
         // Live2 manual-4: white at 0.95, a #ccc border, 6 px corners, three soft shadows.
-        let shade = |x: f32, y: f32, blur: f32| BoxShadow { color: hsla(0., 0., 0., 0.098), offset: point(px(x), px(y)), blur_radius: px(blur), spread_radius: px(0.), inset: false };
         let card = h_flex()
             .id("tab-switcher")
             .occlude()
             .pt(noshape_ui::spaced(11.))
             .px(noshape_ui::spaced(10.))
             .items_start()
-            .bg(crate::theme::with_alpha(crate::theme::themed(0xffffff, 0x2b2b2b), 0.95))
+            .bg(noshape_ui::paint(look.fill))
             .border_1()
-            .border_color(crate::theme::themed(0xcccccc, 0x666666))
+            .border_color(noshape_ui::paint(look.line))
             .rounded(noshape_ui::corner(6.))
-            .shadow(vec![shade(0., 10., 28.), shade(5., 10., 10.), shade(20., 0., 20.)])
+            .shadow(noshape_ui::shade(&look.shadow))
             .map(noshape_ui::page_card)
-            .child(div().h(px(122.)).flex().items_center().child(end(sel > 0, true, cx)))
+            .child(div().h(noshape_ui::text_line(122.)).flex().items_center().child(end(sel > 0, true, cx)))
             .child(h_flex().items_start().children(items))
-            .child(div().h(px(122.)).flex().items_center().child(end(sel + 1 < list.len(), false, cx)));
+            .child(div().h(noshape_ui::text_line(122.)).flex().items_center().child(end(sel + 1 < list.len(), false, cx)));
         // Over a faint backdrop on the whole window: a mouse-up off the card closes it without switching (live2
         // manual-4); its bottom edge 11 px above the tab bar.
         Some(
@@ -2884,7 +2898,7 @@ impl Workspace {
                 .id("tab-switcher-backdrop")
                 .absolute()
                 .inset_0()
-                .bg(gpui_kit::rgba(0xbababa1a))
+                .bg(noshape_ui::paint(look.backdrop))
                 .on_mouse_up(MouseButton::Left, cx.listener(|this, _: &MouseUpEvent, _, cx| {
                     if this.switcher.take().is_some() {
                         cx.notify();
@@ -3231,7 +3245,7 @@ impl Workspace {
             .child(self.folder_label(id, &name))
             .drag_threshold(TAB_DRAG_PX)
             .on_drag(TabDrag { id, name: name.clone(), icon: None, width: px(0.) }, start_tab_drag(cx.entity().downgrade()))
-            .when(self.tab_gap.as_ref().is_some_and(|g| g.into == Some(id)), |d| d.bg(gpui_kit::rgb(FOLDER_DROP_BG)))
+            .when(self.tab_gap.as_ref().is_some_and(|g| g.into == Some(id)), |d| d.bg(noshape_ui::paint(noshape_ui::t().shell.tab.drop)))
             .on_drop(cx.listener(move |this, drag: &TabDrag, _, cx| {
                 if this.tab_gap.as_ref().is_some_and(|g| g.into == Some(id)) {
                     this.drop_into(drag.id, Some(id), cx);
@@ -3647,15 +3661,12 @@ struct TabGap {
     into: Option<TabId>,
 }
 
-/// A tab released at `frac` (0 to 1) across a folder tab goes into it in its middle 20–80 %; nearer its ends it
-/// reorders (live2 11-13).
-/// A folder tab with a dragged tab over its middle: the selected blue (live document/1227 hovered-group).
-const FOLDER_DROP_BG: u32 = 0xb2ddf6;
-
 /// The tab ghost over a folder it would drop into: faded to a quarter (live document/1227 hovering-group:
 /// rgb(192,225,243) over the folder's blue).
 const GHOST_OVER_FOLDER_OPACITY: f32 = 0.25;
 
+/// A tab released at `frac` (0 to 1) across a folder tab goes into it in its middle 20–80 %; nearer its ends it
+/// reorders (live2 11-13).
 fn drops_into_folder(frac: f32) -> bool {
     (0.2..=0.8).contains(&frac)
 }
@@ -3708,15 +3719,18 @@ fn breadcrumb(id: impl Into<ElementId>, bg: Rgba, prev: Option<Rgba>, last: bool
         return noshape_ui::document_tab(h_flex().id(id).relative().flex_none().pl(noshape_ui::spaced(10.)).mr(px(noshape_ui::t().shell.tab.gap)).cursor_pointer(), false);
     }
     let pal = p();
-    let shadow = || vec![BoxShadow { color: hsla(0., 0., 0., 0.247), offset: point(px(-1.), px(1.)), blur_radius: px(2.), spread_radius: px(-1.), inset: false }];
+    const TIP: f32 = 8.0;
+    let high = noshape_ui::text_line(27.);
+    let shadow = || noshape_ui::shade(&noshape_ui::t().shell.tab.crumb_shadow);
     let point_at = |color: Rgba| {
         canvas(|_, _, _| {}, move |b, _, window, _| {
             let (l, t) = (b.left(), b.top());
             let mut pb = PathBuilder::fill();
             pb.move_to(point(l, t));
-            pb.line_to(point(l + px(8.), t + px(13.)));
-            pb.line_to(point(l + px(8.), t + px(14.)));
-            pb.line_to(point(l, t + px(27.)));
+            let half = (high - noshape_ui::hairline()) * 0.5;
+            pb.line_to(point(l + px(TIP), t + half));
+            pb.line_to(point(l + px(TIP), t + high - half));
+            pb.line_to(point(l, t + high));
             pb.close();
             if let Ok(path) = pb.build() {
                 window.paint_path(path, color);
@@ -3724,14 +3738,14 @@ fn breadcrumb(id: impl Into<ElementId>, bg: Rgba, prev: Option<Rgba>, last: bool
         })
         .absolute()
         .top_0()
-        .w(px(8.))
-        .h(noshape_ui::text_line(27.))
+        .w(px(TIP))
+        .h(high)
     };
     h_flex()
         .id(id)
         .relative()
         .flex_none()
-        .h(px(27.))
+        .h(noshape_ui::text_line(27.))
         .pt(noshape_ui::spaced(2.))
         .pb(noshape_ui::spaced(4.))
         .when(!last, |d| d.mr(noshape_ui::spaced(18.)))
@@ -3741,7 +3755,7 @@ fn breadcrumb(id: impl Into<ElementId>, bg: Rgba, prev: Option<Rgba>, last: bool
         .text_color(pal.text_muted)
         .cursor_pointer()
         .when_some(prev, |d, prev| {
-            d.child(div().absolute().top_0().left(noshape_ui::spaced(-16.)).w(px(17.)).h(noshape_ui::text_line(27.)).bg(bg).shadow(shadow()).child(point_at(pal.tab_bar).left_0()))
+            d.child(div().absolute().top_0().left(noshape_ui::spaced(-16.)).w(noshape_ui::spaced(17.)).h(noshape_ui::text_line(27.)).bg(bg).shadow(shadow()).child(point_at(pal.tab_bar).left_0()))
                 .child(point_at(prev).left(noshape_ui::spaced(-18.)))
         })
         .child(point_at(bg).right(noshape_ui::spaced(-8.)))
@@ -3924,7 +3938,7 @@ mod tab_autoscroll_tests {
     #[test]
     fn a_folder_under_a_dragged_tab_turns_blue_under_a_faded_ghost() {
         let a = super::GHOST_OVER_FOLDER_OPACITY;
-        let c = super::FOLDER_DROP_BG;
+        let c = noshape_ui::t().shell.tab.drop.hex();
         let (r, g, b) = ((c >> 16) as f32, ((c >> 8) & 0xff) as f32, (c & 0xff) as f32);
         assert_eq!((r, g, b), (178., 221., 246.));
         let over = |under: f32| (234. * a + under * (1. - a)).round();

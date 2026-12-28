@@ -57,7 +57,7 @@ struct ColumnDrag(usize, SharedString);
 
 impl Render for ColumnDrag {
     fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
-        column_box(&self.1, false).opacity(0.85)
+        column_box(&self.1, false).opacity(noshape_ui::muted(0.85))
     }
 }
 
@@ -77,21 +77,25 @@ fn column_box(name: &str, caps: bool) -> Div {
         .px(px(if noshape_ui::floating() { noshape_ui::t().space.sm } else { 5. }))
         .bg(noshape_ui::role::surface_well())
         .border_1()
-        .border_color(rgb(0x333333))
+        .border_color(noshape_ui::role::text_primary())
         .text_size(noshape_ui::text_step(14.))
         .font_weight(noshape_ui::semibold())
         .text_color(p().text)
-        // Each a filled box; the line in the panel's colour keeps them apart.
         .when(noshape_ui::floating(), |d| {
             let t = noshape_ui::t();
-            d.bg(noshape_ui::paint(t.surface.control)).border_color(noshape_ui::paint(t.surface.panel)).rounded(px(t.radius.control)).font_weight(noshape_ui::medium())
+            d.gap(px(t.space.xs)).bg(noshape_ui::paint(t.surface.control)).border_0().rounded(px(t.radius.control)).font_weight(noshape_ui::medium())
         })
         .child(div().min_w_0().truncate().child(crate::ui::user_text(text)))
 }
 
+/// A row of [`column_box`]es, apart as items are in the new look.
+fn column_row() -> Div {
+    h_flex().when(noshape_ui::floating(), |row| row.gap(px(noshape_ui::t().size.item_gap)))
+}
+
 /// The strip of column boxes, read-only (the settings list).
 fn columns_strip(t: &RevisionTemplate) -> Div {
-    h_flex().children(t.columns.iter().map(|c| column_box(c, t.all_caps)))
+    column_row().children(t.columns.iter().map(|c| column_box(c, t.all_caps)))
 }
 
 fn edit_look(button: Button) -> Button {
@@ -147,7 +151,7 @@ pub fn template_list(t: &RevisionTemplate, on_saved: OnSaved, cx: &App) -> AnyEl
 }
 
 /// The editor: "Edit revision table template".
-fn open_editor(t: RevisionTemplate, on_saved: OnSaved, window: &mut Window, cx: &mut App) {
+pub(crate) fn open_editor(t: RevisionTemplate, on_saved: OnSaved, window: &mut Window, cx: &mut App) {
     let form = cx.new(|cx| TemplateEditor::new(t, window, cx));
     window.open_dialog(cx, move |dialog, _, _| {
         let (form, on_saved) = (form.clone(), on_saved.clone());
@@ -242,16 +246,18 @@ impl Render for TemplateEditor {
             let removable = c != REVISION;
             div()
                 .id(("rt-col", i))
+                .debug_selector(move || format!("rt-col-{i}"))
                 .cursor_move()
                 .child(column_box(c, caps).when(removable, |d| {
+                    let hover = noshape_ui::paint(noshape_ui::t().state.hover);
                     d.child(
                         div()
                             .id(("rt-col-x", i))
-                            .absolute()
-                            .top(noshape_ui::spaced(2.))
-                            .right(noshape_ui::spaced(2.))
-                            .opacity(0.5)
-                            .hover(|d| d.opacity(0.3))
+                            .debug_selector(move || format!("rt-col-x-{i}"))
+                            .map(|x| match noshape_ui::floating() {
+                                true => x.flex_none().flex().items_center().justify_center().size(px(noshape_ui::t().size.xs.height)).rounded(px(noshape_ui::t().size.xs.radius)).hover(move |d| d.bg(hover)),
+                                false => x.absolute().top(noshape_ui::spaced(2.)).right(noshape_ui::spaced(2.)).opacity(noshape_ui::muted(0.5)).hover(|d| d.opacity(noshape_ui::whole(0.3))),
+                            })
                             .cursor_pointer()
                             .child(crate::ui::glyph("close", 10., noshape_ui::role::text_primary()))
                             .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
@@ -264,7 +270,7 @@ impl Render for TemplateEditor {
                     )
                 }))
                 .on_drag(ColumnDrag(i, c.clone().into()), |d, _, _, cx| cx.new(|_| d.clone()))
-                .drag_over::<ColumnDrag>(|d, _, _, _| noshape_ui::drop_into(d, |d| d.opacity(0.6)))
+                .drag_over::<ColumnDrag>(|d, _, _, _| noshape_ui::drop_into(d, |d| d.opacity(noshape_ui::muted(0.6))))
                 .on_drop(cx.listener(move |this, d: &ColumnDrag, _, cx| {
                     let from = d.0;
                     if from != i && from < this.columns.len() && i < this.columns.len() {
@@ -276,7 +282,7 @@ impl Render for TemplateEditor {
         });
         let check = h_flex()
             .id("rt-all-caps")
-            .gap(noshape_ui::room(4.))
+            .gap(noshape_ui::check_gap(4.))
             .cursor_pointer()
             .text_size(noshape_ui::text_step(14.))
             .text_color(pal.text)
@@ -288,7 +294,7 @@ impl Render for TemplateEditor {
                 cx.notify();
             }));
         v_flex()
-            .min_h(px(385. - 47.))
+            .min_h(px(noshape_ui::t().release.columns))
             .child(
                 v_flex()
                     .p(noshape_ui::room(15.))
@@ -297,13 +303,13 @@ impl Render for TemplateEditor {
                         v_flex()
                             .gap(noshape_ui::room(5.))
                             .child(os::field_label("Name"))
-                            .child(gpui_kit::base::input::input_frame(div().h(noshape_ui::item_height(34.)).border_1().rounded(noshape_ui::corner(4.)).border_color(rgb(0xaaaaaa)).flex().items_center().map(noshape_ui::input_box).child(Input::new(&self.name).appearance(false).px(noshape_ui::typed_side(10.)).text_size(noshape_ui::text_step(14.)))))
+                            .child(gpui_kit::base::input::input_frame(div().h(noshape_ui::item_height(34.)).border_1().rounded(noshape_ui::corner(4.)).border_color(noshape_ui::role::border_control()).flex().items_center().map(noshape_ui::input_box).child(Input::new(&self.name).appearance(false).px(noshape_ui::typed_side(10.)).text_size(noshape_ui::text_step(14.)))))
                             .child(status),
                     )
                     .child(
                         v_flex()
-                            .child(h_flex().mb(noshape_ui::room(10.)).items_end().child(os::field_label("Property columns")).child(add))
-                            .child(div().id("rt-columns").overflow_x_scroll().child(h_flex().children(boxes))),
+                            .child(h_flex().mb(noshape_ui::room(10.)).items_end().when(noshape_ui::floating(), |d| d.items_center()).child(os::field_label("Property columns").debug_selector(|| "rt-columns-label".into()).when(noshape_ui::floating(), |d| d.pt_0())).child(div().debug_selector(|| "rt-add".into()).child(add)))
+                            .child(div().id("rt-columns").overflow_x_scroll().child(column_row().children(boxes))),
                     )
                     .child(check),
             )

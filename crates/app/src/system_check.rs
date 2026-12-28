@@ -59,7 +59,7 @@ pub fn open(window: &mut Window, cx: &mut App) {
     }
     let options = WindowOptions {
         window_bounds: Some(WindowBounds::Windowed(Bounds::centered(None, crate::shortcuts_page::page_size(Some(window.viewport_size())), cx))),
-        window_min_size: Some(size(px(480.), px(320.))),
+        window_min_size: Some(noshape_ui::length::check_window_least()),
         #[cfg(target_os = "linux")]
         window_decorations: Some(WindowDecorations::Client),
         app_id: Some("dev.noshape.noshape".into()),
@@ -130,7 +130,7 @@ impl Render for SystemCheckPage {
             .child(crate::files::small_window_bar("System check", cx))
             .child(
                 div().id("system-check").flex_1().min_h_0().map(noshape_ui::page_alone).overflow_y_scroll().child(
-                    v_flex().max_w(px(720.)).px(px(32.)).py(noshape_ui::room(24.)).gap(px(if noshape_ui::floating() { noshape_ui::t().space.md } else { 4. })).child(div().pb(noshape_ui::room(12.)).text_size(noshape_ui::text_step(22.)).font_weight(noshape_ui::semibold()).map(noshape_ui::page_section_name).child("System check")).children(rows),
+                    v_flex().max_w(noshape_ui::text_width(720.)).px(noshape_ui::spaced(32.)).py(noshape_ui::room(24.)).gap(px(if noshape_ui::floating() { noshape_ui::t().space.md } else { 4. })).child(div().pb(noshape_ui::room(12.)).text_size(noshape_ui::text_step(22.)).font_weight(noshape_ui::semibold()).map(noshape_ui::page_section_name).child("System check")).children(rows),
                 ),
             )
     }

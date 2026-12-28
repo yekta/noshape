@@ -107,10 +107,10 @@ fn select(id: &'static str, options: Vec<String>, at: usize, enabled: bool, w: f
         .h(noshape_ui::item_height(34.))
         .pl(noshape_ui::room(11.))
         .pr(noshape_ui::room(10.))
-        .rounded(px(5.25))
+        .rounded(noshape_ui::corner(5.25))
         .border_1()
         // Dark (live dk-pref-y1800): a #ccc border on #666, the caret #777 as in light.
-        .border_color(gpui_kit::rgb_static(if noshape_scene::palette::is_dark() { 0xcccccc } else { 0xaaaaaa }))
+        .border_color(noshape_ui::role::prefs_off_line())
         .bg(noshape_ui::role::surface_band())
         .text_size(noshape_ui::text_step(14.))
         .text_color(pal.text)
@@ -143,7 +143,7 @@ impl Render for LanguagePrefsView {
         // The languages are listed by their own names in every language
         // (live: "Deutsch", "日本語"), so never translated.
         crate::ui_script::note_control("Display language", "select", serde_json::json!(crate::i18n::LANGUAGES.get(at).map(|(_, n)| *n)));
-        let pick = div().w(px(170.)).child(os::user_select_field("pref-language", crate::i18n::LANGUAGES.iter().map(|(_, n)| n.to_string()).collect(), at, move |i, _, cx| {
+        let pick = div().w(px(noshape_ui::t().prefs.language)).child(os::user_select_field("pref-language", crate::i18n::LANGUAGES.iter().map(|(_, n)| n.to_string()).collect(), at, move |i, _, cx| {
             view.update(cx, |this, cx| {
                 this.edited = crate::i18n::LANGUAGES[i].0;
                 cx.notify();
@@ -212,7 +212,7 @@ pub struct EnvProfilePrefsView {
 }
 
 impl EnvProfilePrefsView {
-    fn create_dialog(view: Entity<Self>, window: &mut Window, cx: &mut App) {
+    pub(crate) fn create_dialog(view: Entity<Self>, window: &mut Window, cx: &mut App) {
         let name = cx.new(|cx| InputState::new(window, cx));
         // Focused once the dialog has opened (it takes the focus itself first).
         let focused = std::rc::Rc::new(std::cell::Cell::new(false));
@@ -246,7 +246,7 @@ impl EnvProfilePrefsView {
                         .gap(noshape_ui::room(2.))
                         .child(os::input_h(os::modal_input(None, &name, cx), noshape_ui::md(34.).into()))
                         // Dark: Bootstrap's invalid-feedback #ff6b6b (live dk-pref-create-profile-dialog).
-                        .when_some(error, |d, e| d.child(div().text_size(noshape_ui::text_step(14.)).text_color(gpui_kit::rgb_static(if noshape_scene::palette::is_dark() { 0xff6b6b } else { 0xaa252d })).child(tr(e)))),
+                        .when_some(error, |d, e| d.child(div().text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::prefs_invalid()).child(tr(e)))),
                 )
                 .footer(
                     os::modal_footer()
@@ -376,7 +376,7 @@ pub struct LabsPrefsView;
 
 impl LabsPrefsView {
     /// Live 1873–1874: ticking opens this consent; only "Enable" ticks the box.
-    fn consent_dialog(window: &mut Window, cx: &mut App) {
+    pub(crate) fn consent_dialog(window: &mut Window, cx: &mut App) {
         window.open_dialog(cx, move |dialog, _, cx| {
             let pal = p();
             // Live 1873 / dk-pref-labs-modal-top (the same in both themes): 24 px
@@ -387,9 +387,9 @@ impl LabsPrefsView {
             let bullet = |t: &str, first: bool| {
                 h_flex()
                     .items_start()
-                    .mt(px(if first { 10.5 } else { 4. }))
+                    .mt(noshape_ui::spaced(if first { 10.5 } else { 4. }))
                     .pl(noshape_ui::room(5.))
-                    .child(div().w(px(16.)).h(px(19.5)).flex_none().flex().items_center().child(div().size(px(5.)).rounded(noshape_ui::round()).bg(pal.text)))
+                    .child(div().w(noshape_ui::room(16.)).h(noshape_ui::text_line(19.5)).flex_none().flex().items_center().child(div().size(noshape_ui::dot(5.)).rounded(noshape_ui::round()).bg(pal.text)))
                     .child(div().text_size(noshape_ui::text_step(13.)).line_height(noshape_ui::text_line(19.5)).text_color(pal.text).child(tr(t)))
             };
             os::modal_doc_page(dialog, tr("Enable access to Noshape Labs features?"), 600.)
@@ -434,7 +434,7 @@ impl Render for LabsPrefsView {
         let check_row = |id: &'static str, checked: bool, label: SharedString| h_flex().id(id).map(|d| {
             let name = crate::ui_script::note_control(&label, "checkbox", serde_json::json!(checked));
             crate::ui_script::mark(d, || format!("checkbox:{name}"))
-        }).h(px(21.)).gap(noshape_ui::room(3.)).text_size(noshape_ui::text_step(13.33)).text_color(pal.text).map(noshape_ui::page_check).cursor_pointer().child(PreferencesView::checkbox_box(checked)).child(label);
+        }).h(noshape_ui::text_line(21.)).gap(noshape_ui::check_gap(3.)).text_size(noshape_ui::text_step(13.33)).text_color(pal.text).map(noshape_ui::page_check).cursor_pointer().child(PreferencesView::checkbox_box(checked)).child(label);
         // (A guide section: noshape links to its offline guide, not Onshape's help.)
         let external = |id: &'static str, label: &'static str, help: &'static str, cx: &App| {
             div()
@@ -515,8 +515,8 @@ impl Render for UpdatesPrefsView {
                             let name = crate::ui_script::note_control("Check for updates and download them in the background", "checkbox", serde_json::json!(on));
                             crate::ui_script::mark(d, || format!("checkbox:{name}"))
                         })
-                        .h(px(21.))
-                        .gap(noshape_ui::room(3.))
+                        .h(noshape_ui::text_line(21.))
+                        .gap(noshape_ui::check_gap(3.))
                         .text_size(noshape_ui::text_step(13.33))
                         .text_color(pal.text)
                         .cursor_pointer()
@@ -537,5 +537,5 @@ impl Render for UpdatesPrefsView {
 
 /// Classic's grey of a note under a setting.
 pub(crate) fn note_grey() -> gpui_kit::Rgba {
-    gpui_kit::rgb_static(if noshape_scene::palette::is_dark() { 0xbbbbbb } else { 0x777777 })
+    noshape_ui::role::prefs_note()
 }
