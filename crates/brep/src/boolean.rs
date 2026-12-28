@@ -138,7 +138,7 @@ impl Ell {
             }
             // (Back where it was before its last step: to and fro between the two until the last one.)
             if next == before {
-                return if (STEPS - 1 - i) % 2 == 0 { next } else { t };
+                return if (STEPS - 1 - i).is_multiple_of(2) { next } else { t };
             }
             (before, t) = (t, next);
         }
