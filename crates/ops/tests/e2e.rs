@@ -4251,8 +4251,18 @@ fn an_appearance_edit_keeps_what_it_is_not_given() {
     let rows: Vec<_> = a["appearances"].as_array().unwrap().iter().map(|x| (x["color"].clone(), x["transparency"].clone(), x["faces"].clone())).collect();
     assert_eq!(rows, [(json!("#00ff00"), json!(0.5), json!([top])), (json!("#e51919"), json!(0.5), json!([side]))], "{a}");
 
-    // A feature without an appearance: its faces' colour, a sketch's grey.
+    // A face and a feature together: one appearance of both.
     let feats = call(&mut ctx, "feature_list", json!({}))["features"].as_array().unwrap().clone();
+    let both = json!([side, format!("feature:{}", feats.last().unwrap()["id"].as_str().unwrap().trim_start_matches("feature:"))]);
+    call(&mut ctx, "part_set_appearance", json!({ "faces": both, "color": "#0000ff", "transparency": 0 }));
+    let a = call(&mut ctx, "part_appearances", json!({}));
+    let last = a["appearances"].as_array().unwrap().last().unwrap();
+    assert_eq!((last["color"].as_str(), &last["faces"]), (Some("#0000ff"), &both), "{a}");
+    let alone = call(&mut ctx, "part_set_appearance", json!({ "feature": both[1], "transparency": 0.3 }))["color"].clone();
+    let listed = call(&mut ctx, "part_set_appearance", json!({ "faces": [both[1]], "transparency": 0.3 }))["color"].clone();
+    assert!(alone == listed && alone != "#000000", "only made transparent, a feature keeps its colour: {alone}, {listed}");
+
+    // A feature without an appearance: its faces' colour, a sketch's grey.
     let sketch = feats.iter().find(|f| f["name"].as_str().is_some_and(|n| n.starts_with("Sketch"))).unwrap()["name"].clone();
     let r = call(&mut ctx, "part_set_appearance", json!({ "feature": sketch, "transparency": 0.25 }));
     assert_eq!((&r["color"], &r["transparency"]), (&json!("#999999"), &json!(0.25)), "{r}");
