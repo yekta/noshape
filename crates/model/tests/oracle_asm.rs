@@ -886,11 +886,15 @@ fn asm_drag_probes_match_live() {
             let origin = built.clone();
             let at_start = parts.ev.evaluate(&parts.doc, &origin, &SolveOptions::default(), None);
             let start: std::collections::HashMap<_, _> = at_start.solved.placements.iter().cloned().collect();
+            // Held at the depth of the part's centre.
+            let (lo, hi) = at_start.instance_bounds(inst).unwrap();
+            let from = from + view_dir * ((lo + hi) * 0.5 - from).dot(view_dir);
+            let held = noshape_model::assembly::eval::placement_to_frame(&start[&inst]).inverse().transform_point(from);
             let mut landed = true;
             for k in 1..=25 {
                 let to = from + step * (k as f64 / 25.0);
                 built = origin.clone();
-                let opts = SolveOptions { drags: vec![(inst, local, to)], drag_view: Some(view_dir), start: Some(start.clone()), skip_dof: true, ..Default::default() };
+                let opts = SolveOptions { drags: vec![(inst, held, to)], drag_view: Some(view_dir), start: Some(start.clone()), skip_dof: true, ..Default::default() };
                 let (solved, l) = at_start.prepared.solve_drag(&opts, &[from], landed);
                 landed = l;
                 for (id, p) in &solved.placements {
