@@ -2872,6 +2872,25 @@ fn a_consumed_tool_row_has_no_zoom_to_selection(cx: &mut TestAppContext) {
     assert_eq!(rows.iter().map(|r| (r.0, r.1)).collect::<Vec<_>>(), vec![(false, false), (true, true)], "(Zoom to selection, Add appearance) on Extrude 2, Extrude 3: {rows:?}");
 }
 
+/// Live cm375-row-face-sel: a face selected in the graphics counts with the row, "Add appearance to 2 selections…";
+/// both go into one new appearance.
+#[gpui::test]
+fn a_rows_appearance_takes_the_selected_face_too(cx: &mut TestAppContext) {
+    let l = studio(cx, "fl-face-and-row-appearance", 1.0);
+    let face = l.view.update(cx, |v, _| v.display.bodies.iter().find(|b| b.name == "Part 2").and_then(|b| b.face_refs.first().cloned())).expect("a face of Part 2");
+    l.view.update(cx, |v, _| v.selection = vec![face.clone()]);
+    l.right_click(cx, "feature:Extrude 1");
+    l.click(cx, "menu:Add appearance to 2 selections…", Modifiers::default());
+    draw(cx, l.window);
+    let items = cx.update(|cx| l.view.read(cx).appearance_dialog_state(cx)).expect("the editor")["fields"][0]["items"].clone();
+    assert_eq!(items, serde_json::json!(["Face of Extrude 2", "Extrude 1"]));
+    cx.update_window(l.window, |_, w, cx| l.view.update(cx, |v, cx| { v.set_edit_color([255, 0, 0], w, cx); v.accept_appearance(cx) })).unwrap();
+    wait_until(cx, l.window, |cx| !l.view.read(cx).ui_busy());
+    let extrude = l.view.update(cx, |v, cx| v.studio(cx).and_then(|s| s.features.iter().find(|f| f.name == "Extrude 1").map(|f| f.id))).unwrap();
+    let targets = l.view.update(cx, |v, cx| v.studio(cx).unwrap().appearances.iter().map(|a| a.target.clone()).collect::<Vec<_>>());
+    assert_eq!(targets, vec![noshape_model::partstudio::AppearanceTarget::Faces(vec![face, Reference::Feature(extrude)])]);
+}
+
 /// Live ev1212-bool-{union,intersect,subtract}-then-delete/suppress-boolean-undo-redo: a Boolean's row menu offers
 /// "Add appearance to feature…" only for a Subtract.
 #[gpui::test]
