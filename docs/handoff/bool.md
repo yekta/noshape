@@ -2,10 +2,10 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, rust_boolean.cpp, boolean.cpp's unify), the Shell builder (shell.cpp,
 shell_sheets.cpp, shell_smooth.cpp), Thicken, the speed of Booleans, Shell and Split. Rulings: docs/DECISIONS.md.
-History, and the long state up to 12-27 18:18: docs/handoff/archive/bool.md (grep it by ticket name). Updated 12-28 04:08 UTC.
+History, and the long state up to 12-27 18:18: docs/handoff/archive/bool.md (grep it by ticket name). Updated 12-28 04:16 UTC.
 Paths c2/… are in /root/bool-scratch; bool-keep on the Macs is ~/noshape-host/bool-keep; g1225 is vibe2 ~/tmp/bool/g1225.
 
-## RESUME HERE (12-28 04:08 UTC)
+## RESUME HERE (12-28 04:16 UTC)
 00. YMINI IS LEFT ALONE UNTIL 17:40 UTC ON 12-28 (the user, by the lead): no ssh, builds, runs or copies there; its tunnel is closed.
    SPARK IS OFF since 03:58 on 12-28 (UPS): nothing of mine waits for it. Driver builds moved to vibe2's slot (c2/slit/build.sh, c2/ovl/{ovs,why}.sh,
    log c2/slit/vb.log): the new way has only had a syntax check. Nothing is built on vibe2 before qa's verdict (VIBE120-DONE).
@@ -41,7 +41,7 @@ Paths c2/… are in /root/bool-scratch; bool-keep on the Macs is ~/noshape-host/
      "HOL2 DONE", "SS2 END") builds on vibe2 once the sealed hollows' programs are built and their walk has begun, and runs every made-up Shell again. Compare
      ss2/{hol,hm}/res.tsv (key s) with ss/{hol,hm}/res.tsv: only outward Shells with the part past the opening may differ, by the wall.
      bool-stk5's tests on ymini2 now run on 917f086ebc too, new rows included (mac.out's START line names an older commit). mac-prune.sh had deleted
-     agents/bool-soon there (it skips jobs with the word grep in their command; the lead knows): bool-stkfresh touches it till STK END.
+     agents/bool-soon there (it skips jobs with the word grep in their command; mended by the lead on 12-28: waiting folders are safe).
    - LANDS ONLY WHEN (lead 12-28 03:03, processor time, in turns): a body right in both versions is at most 20 % slower or under 0.1 s (three-blocks, and
      blocks-with-voids_17_o2 at 1.23); a body that was wrong may take longer, each named in the ticket. Else a cheap test that no sheet is needed.
      The three neck-to-a-folding-block errors are right and go into main's ticket by name. Build both sides with the same compiler.
@@ -54,6 +54,9 @@ Paths c2/… are in /root/bool-scratch; bool-keep on the Macs is ~/noshape-host/
      an overlap; then again on copies with tight tolerances (path "occt_tight"); else path "occt_lost", and Interference names the pair as not computed.
      Test: interference.rs a_pair_hidden_by_wide_corners_is_found (corners known to 1, 2, 4 mm; 40 mm3). Finds the first goggles pair (1,196.13 mm3) by
      what the notes say; the second (ca6165a9) should be NAMED. Both still to be shown, and the 308 empties: how many are named, and is each one right.
+   - IF THE COPIES DON'T HELP EITHER: **parked/bool-sewn aed35f73a3** = this stack + one commit (common_of_pieces, path "occt_sewn"): the pieces of each
+     part's faces that lie inside the other, sewn at 1, then 10 um; kept only closed, valid and right at 512 points. NOT COMPILED, no test yet. It joins the
+     stack only when the probe below shows that the second pair's pieces close; otherwise that pair stays named as not computed.
    - PROBE of the cause: c2/ovl/why.cpp, unit bool-why (after bool-ss3's small build; here only) -> why.out "WHY END", w-de7b.out, w-de7b-t.out, w-ca61.out,
      w-ca61-t.out. Not compiled yet: "WHY NO BUILD" = mend it. If the pieces inside close when sewn, sewing them is the next mend for the second pair.
      bool-ovl2 asks all 308 empties by points (c2/ovl/all2.log "OVL2 END", all2.out). An overlap missing beside others found isn't looked for yet.
