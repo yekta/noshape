@@ -6289,3 +6289,14 @@ Later: parx 3-app repro, escdist-t2 s23, hm1218-qprobe, tdel-dt-n1, nout, rr12 r
 **7. Tool:** `python3 /root/psui-scratch/lo.py <take> <from> <to> [ours dir] [state keys]` shows live beside ours step by step; qa's outputs are in spark:agents/qa-parity/out.
 
 **Cleanup when fixa, fixb and fixc are done, by exact name:** spark ~/tmp/psui/drwpalapp and ~/agents/psui-spark/target.
+
+
+## From the handoff, 12-27 15:52
+
+### 19:57 UTC 12-27 (newest)
+- **Order (lead 19:52):** nx3b if its checks fail, then psui-key (queued by 22:00), psui-next4 with the control run on the origin's row menu, psui-cfgsel. After psui-key all is for the release after 05:00. Keep the compaction summary under 15,000 characters.
+- **`psui-cfgsel`** lands only after live2 has repeated cfg29-asm-change-configuration (asked 19:53 in live2's relay, with "tick without a change" and Cancel).
+- **NEW `psui-blame`** = 25d2e98482 on psui-cfgsel (parked/psui-blame, checked out in psui-next3): PLANE-PICKED-VERTEX-RED and its kin. A pick that doesn't fit stays orange, only its field turns red, for the 15 features whose std files pass regenError no entities (REDDENS_FIELDS_ONLY in regen/mod.rs; live errors-1123's viewport column, hover-matrix-1128). When it lands: matrix cell vertex / field picked to "=", the ticket too; origin likewise (not tested alone).
+- **Unit psui-m6** (ymini, starts after psui-k1; m6.sh, m6run.sh, m6.log, source m6src): cfgsel's and blame's tests, each red without its fix ("without cfg", "without blame"), clippy, then full assembly-ui, model-core, model, part-studio-ui, ops in three tickets.
+- **All standing orders, rules, host notes and code notes in full:** /root/psui-scratch/full-summary-1227-1950.md (local; read by line range, `grep -nE "^[0-9]\\. |^\\*\\*"` gives its index).
+- **For main: `psui-nx3b`** (927c61d381, in psui-bom, don't edit): queued 19:39, in the land queue's checks. If it fails, fix it first.
