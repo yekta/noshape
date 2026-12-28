@@ -15,18 +15,25 @@ use std::time::{Duration, SystemTime};
 
 impl ListPrefs {
     pub fn theming(&self) -> (Look, Shade) {
+        let (look, shade) = self.theming_picked();
+        (look.unwrap_or_default(), shade)
+    }
+
+    /// As [`ListPrefs::theming`]; no look when none was ever picked.
+    pub fn theming_picked(&self) -> (Option<Look>, Shade) {
         (self.look.clone(), shade(self.mode, self.dark_mode))
     }
 
-    fn set_theming(&mut self, look: Look, shade: Shade) {
+    fn set_theming(&mut self, look: Option<Look>, shade: Shade) {
+        self.look_picked = look.is_some();
         self.look = look;
         self.mode = Some(shade);
         self.dark_mode = shade == Shade::Dark;
     }
 }
 
-/// Saves the look and shows it in every window (Preferences › Theming's Save theme; live: no reload).
-pub fn save(look: Look, shade: Shade, cx: &mut App) -> Result<(), String> {
+/// Saves the look, if one was picked, and shows it in every window (Preferences › Theming's Save theme; live: no reload).
+pub fn save(look: Option<Look>, shade: Shade, cx: &mut App) -> Result<(), String> {
     let mut prefs = ListPrefs::load();
     prefs.set_theming(look, shade);
     prefs.save();
@@ -173,15 +180,16 @@ struct Listed {
 }
 
 pub struct ThemingPrefsView {
-    saved: (Look, Shade),
-    edited: (Look, Shade),
+    /// The look only once one is picked: a click on the one that shows by itself is a pick too.
+    saved: (Option<Look>, Shade),
+    edited: (Option<Look>, Shade),
     own: Vec<Listed>,
     _reading: Task<()>,
 }
 
 impl ThemingPrefsView {
     pub fn new(cx: &mut Context<Self>) -> Self {
-        let saved = ListPrefs::load().theming();
+        let saved = ListPrefs::load().theming_picked();
         // The list follows the folder, and the choice what an agent or another window saves.
         let _reading = cx.spawn(async move |this, cx| {
             let mut seen = None;
@@ -191,7 +199,7 @@ impl ThemingPrefsView {
                     .background_spawn(async move {
                         let now = Some(stamps());
                         let own = (now != before).then(|| own_looks().into_iter().map(listed).collect::<Vec<_>>());
-                        (now, own, ListPrefs::load().theming())
+                        (now, own, ListPrefs::load().theming_picked())
                     })
                     .await;
                 seen = now;
@@ -312,7 +320,7 @@ fn radio(on: bool) -> Div {
 impl Render for ThemingPrefsView {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let changed = self.edited != self.saved;
-        let (look, shade) = self.edited.clone();
+        let (look, shade) = (self.edited.0.clone().unwrap_or_default(), self.edited.1);
         // A theme of the user's own is light or dark itself.
         let own_dark = match &look {
             Look::Own(file) => self.own.iter().find(|t| t.file == *file).and_then(|t| t.dark.clone().ok()),
@@ -335,7 +343,7 @@ impl Render for ThemingPrefsView {
             .into_iter()
             .map(|(id, of, label, note)| {
                 let choice = Choice { id: id.into(), section: "Look", label: tr(label), note: Ok(tr(note)), on: look == of, enabled: true, extra: None };
-                self.option(choice, move |this| this.edited.0 = of.clone(), cx)
+                self.option(choice, move |this| this.edited.0 = Some(of.clone()), cx)
             })
             .collect();
         for (ix, theme) in self.own.iter().enumerate() {
@@ -349,7 +357,7 @@ impl Render for ThemingPrefsView {
                 enabled: theme.dark.is_ok() || look == of,
                 extra: None,
             };
-            choices.push(self.option(choice, move |this| this.edited.0 = of.clone(), cx));
+            choices.push(self.option(choice, move |this| this.edited.0 = Some(of.clone()), cx));
         }
         let shades = [
             ("pref-light", "Theming", Shade::Light, "Light mode", "Default color scheme for Noshape featuring dark elements on light backgrounds."),
@@ -399,7 +407,7 @@ impl Render for ThemingPrefsView {
                     let (look, shade) = this.edited.clone();
                     match save(look.clone(), shade, cx) {
                         Ok(()) => toast(crate::i18n::tr("Theme updated."), cx),
-                        Err(fault) => say_fault(&String::from(look), &fault, cx),
+                        Err(fault) => say_fault(&String::from(look.unwrap_or_default()), &fault, cx),
                     }
                 })))),
         )

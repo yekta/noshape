@@ -39,8 +39,10 @@ pub fn set_dark_mode(dark: bool) {
     save_general(&m);
 }
 
+/// A look the user picked, with the mark that says so.
 pub fn set_look(look: Look) {
     let mut m = general_prefs();
+    m.insert("lookPicked".into(), json!(true));
     m.insert("look".into(), json!(String::from(look)));
     save_general(&m);
 }

@@ -179,6 +179,71 @@ fn what_an_agent_saves_shows_at_once_and_the_page_follows(cx: &mut TestAppContex
     assert!(drawn.0 == Look::New && !drawn.1, "the page chose from what the agent saved: {drawn:?}");
 }
 
+fn write_settings(text: &str) {
+    std::fs::write(noshape_scene::config_dir().join("preferences.json"), text).unwrap();
+}
+
+/// Saves another setting, as the parts list's menu does: what the file says of the look then.
+fn look_after_another_setting() -> [Option<serde_json::Value>; 2] {
+    crate::preferences_window::set_parts_list_properties(true);
+    let text = std::fs::read_to_string(noshape_scene::config_dir().join("preferences.json")).unwrap();
+    let kept: serde_json::Value = serde_json::from_str(&text).unwrap();
+    assert_eq!(kept["partsListProperties"], true);
+    ["look", "lookPicked"].map(|key| kept.get(key).cloned())
+}
+
+#[gpui::test]
+fn another_setting_saves_no_look_in_a_fresh_profile(cx: &mut TestAppContext) {
+    if !run_alone(module_path!(), "another_setting_saves_no_look_in_a_fresh_profile", None) {
+        return;
+    }
+    assert_eq!(look_after_another_setting(), [None, None]);
+    // Nor does dark mode, saved on the same page.
+    let app = open(cx);
+    app.click("radio:Dark mode", cx);
+    app.click("button:Save theme", cx);
+    assert_eq!(ListPrefs::load().theming_picked(), (None, Shade::Dark));
+    assert_eq!(look_after_another_setting(), [None, None]);
+}
+
+#[gpui::test]
+fn a_classic_saved_without_the_mark_was_never_picked(_: &mut TestAppContext) {
+    if !run_alone(module_path!(), "a_classic_saved_without_the_mark_was_never_picked", None) {
+        return;
+    }
+    write_settings(r#"{ "look": "classic", "darkMode": false }"#);
+    assert_eq!(ListPrefs::load().theming_picked(), (None, Shade::Light));
+    assert_eq!(ListPrefs::load().theming().0, Look::default(), "the look that shows by itself");
+    assert_eq!(look_after_another_setting(), [None, None]);
+}
+
+#[gpui::test]
+fn a_new_saved_without_the_mark_was_picked(_: &mut TestAppContext) {
+    if !run_alone(module_path!(), "a_new_saved_without_the_mark_was_picked", None) {
+        return;
+    }
+    write_settings(r#"{ "look": "new", "darkMode": false }"#);
+    assert_eq!(ListPrefs::load().theming_picked(), (Some(Look::New), Shade::Light));
+    assert_eq!(look_after_another_setting(), [Some("new".into()), Some(true.into())]);
+}
+
+#[gpui::test]
+fn a_classic_picked_on_the_page_is_kept_with_its_mark(cx: &mut TestAppContext) {
+    if !run_alone(module_path!(), "a_classic_picked_on_the_page_is_kept_with_its_mark", None) {
+        return;
+    }
+    let app = open(cx);
+    app.click("radio:Classic", cx);
+    app.click("button:Save theme", cx);
+    let picked = [Some("classic".into()), Some(true.into())];
+    assert_eq!(ListPrefs::load().theming_picked(), (Some(Look::Classic), Shade::Light));
+    assert_eq!(look_after_another_setting(), picked);
+    // An agent's choice is a pick as well.
+    write_settings("{}");
+    noshape_ops::prefs::set_look(Look::Classic);
+    assert_eq!(look_after_another_setting(), picked);
+}
+
 #[gpui::test]
 fn noshape_theme_wins_over_the_saved_look(cx: &mut TestAppContext) {
     if !run_alone(module_path!(), "noshape_theme_wins_over_the_saved_look", Some("dark")) {
@@ -187,7 +252,7 @@ fn noshape_theme_wins_over_the_saved_look(cx: &mut TestAppContext) {
     let app = open(cx);
     let asked = app.drawn(cx);
     assert!(asked.0 == Look::New && asked.1, "{asked:?}");
-    cx.update(|cx| save(Look::Classic, Shade::Light, cx)).unwrap();
+    cx.update(|cx| save(Some(Look::Classic), Shade::Light, cx)).unwrap();
     cx.run_until_parked();
     assert_eq!(app.drawn(cx), asked);
     assert_eq!(ListPrefs::load().theming(), (Look::Classic, Shade::Light), "kept for a start without it");
@@ -232,7 +297,7 @@ fn a_theme_of_ones_own_shows_each_time_its_file_is_saved(cx: &mut TestAppContext
     assert!(fault.contains(file) && crate::theme::shown() == Look::New, "{fault}");
 
     // Another look chosen: the file is no longer watched.
-    cx.update(|cx| save(Look::Classic, Shade::Light, cx)).unwrap();
+    cx.update(|cx| save(Some(Look::Classic), Shade::Light, cx)).unwrap();
     write_theme(file, "name = \"Night\"\nextends = \"dark\"\n");
     looked(3, cx);
     assert_eq!(app.drawn(cx).0, Look::Classic);

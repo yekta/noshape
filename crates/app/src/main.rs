@@ -132,7 +132,7 @@ fn apply_theme(cx: &mut App) {
         let prefs = crate::preferences_window::ListPrefs::load();
         crate::i18n::set_current(prefs.language.as_deref().unwrap_or(crate::i18n::DEFAULT));
         if let Err(fault) = noshape_preferences_ui::theming::start(cx) {
-            noshape_preferences_ui::theming::say_fault(&String::from(prefs.look), &fault, cx);
+            noshape_preferences_ui::theming::say_fault(&String::from(prefs.theming().0), &fault, cx);
         }
         // Company settings: drawings' revision tables follow its template.
         crate::release_settings::release_settings();

@@ -54,9 +54,12 @@ pub struct ListPrefs {
     /// Theming › Dark mode, for versions from before `mode`.
     #[serde(default)]
     pub dark_mode: bool,
-    /// Theming › Look.
-    #[serde(default)]
-    pub look: crate::theme::Look,
+    /// Theming › Look, once one is picked ([`ListPrefs::picked`]).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub look: Option<crate::theme::Look>,
+    /// The mark of a pick: 0.4.118 to 0.4.121 saved Classic with any other setting, for people who never picked it.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub look_picked: bool,
     /// Theming › Light mode, Dark mode or Same as system.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub mode: Option<crate::theme::Shade>,
@@ -87,7 +90,14 @@ fn list_prefs_path() -> std::path::PathBuf {
 
 impl ListPrefs {
     pub fn load() -> Self {
-        std::fs::read_to_string(list_prefs_path()).ok().and_then(|t| serde_json::from_str(&t).ok()).unwrap_or_default()
+        std::fs::read_to_string(list_prefs_path()).ok().and_then(|t| serde_json::from_str::<Self>(&t).ok()).unwrap_or_default().picked()
+    }
+
+    /// Without its mark a Classic was never picked; any other look can only have been.
+    fn picked(mut self) -> Self {
+        self.look = self.look.filter(|look| self.look_picked || *look != crate::theme::Look::Classic);
+        self.look_picked = self.look.is_some();
+        self
     }
 
     pub fn save(&self) {
