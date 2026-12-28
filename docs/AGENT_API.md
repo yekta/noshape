@@ -4261,6 +4261,7 @@ Examples:
 | `document` | string |  | Insert view › Other documents: another document's file (path); `version` names its version. The view shows that version (the Sheets panel's reference row: ⧫ and the version, Pin reference, Update linked document...: drawing_update_references). |
 | `version` | string |  | With `document`: its named version ("V1"). |
 | `part` | string |  | Only this part (`body:…` id or name). |
+| `configuration` | object |  | The source's configuration, as set in the dialog's row: {input id or name: value} (a list input takes its option's id or name); default the source's default. |
 | `sketch` | string |  | Insert a sketch of the source Part Studio (a sketch view, facing its plane). |
 | `flat` | boolean |  | A sheet metal part's flat pattern. |
 | `orientation` | one of `front`, `back`, `top`, `bottom`, `left`, `right`, `isometric` |  | View orientation. |
@@ -5899,7 +5900,7 @@ Examples:
 
 Show another configuration in every view of a view's reference (edits the document (one undoable history entry)).
 
-Sheets panel › reference › Change configuration... (Onshape): every base view of `view`'s reference (its Part Studio and part), on every sheet, shows `configuration`, with the views derived from them. Inputs not given keep the reference's current values. One edit "Change configuration".
+Sheets panel › reference › Change configuration... (Onshape): every base view of `view`'s reference (its Part Studio, part and version), on every sheet, shows `configuration`, with the views derived from them. Inputs not given keep the reference's current values. One edit "Change configuration".
 
 Examples:
 
@@ -5940,7 +5941,7 @@ Examples:
 
 Replace a view's model reference, or a BOM table's assembly (edits the document (one undoable history entry)).
 
-With `view`: the reference's Replace… (sheets panel reference row, view row): on every sheet, the base views showing that view's source (and part) show `source` (and `part`) instead. With `table` (a BOM table): its Replace, every base view on the sheet showing the table's assembly shows `source`. One edit "Replace".
+With `view`: the reference's Replace… (sheets panel reference row, view row): on every sheet, the base views showing that view's source (and part) at its version show `source` (and `part`) instead. With `table` (a BOM table): its Replace, every base view on the sheet showing the table's assembly at its version shows `source`. One edit "Replace".
 
 Examples:
 
@@ -6920,7 +6921,7 @@ Examples:
 | `doc` | string |  | Path of the .noshape document. Default: the current document (the last one created or opened). |
 | `tab` | string |  | Part Studio tab, by name ("Part Studio 1") or id. Default: the tab the window shows if it is a Part Studio (tab_activate, an import), else the first Part Studio. |
 | `parts` | array of string |  | Part ids or names. |
-| `faces` | array of string |  | Face ids (`face:…`). |
+| `faces` | array of string |  | Face ids (`face:…`); also features (`feature:…`), one appearance for them all. |
 | `feature` | string |  | Feature id or name (its faces; a sketch: its curves). |
 | `features` | array of string |  | Several features (ids or names): the feature list's Add appearance to N features… / Edit appearance of N sketches…, one feature appearance each. |
 | `color` | string or array |  | "#rrggbb" or [r, g, b] (not given: stays as it is). |
