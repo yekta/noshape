@@ -502,7 +502,7 @@ fn assembly_mass_later(doc: &Entity<DocModel>, tab: String, cx: &mut App) -> Tas
         let op = noshape_ops::registry::by_tool_name("assembly_mass_properties")?;
         let r = noshape_ops::registry::run(&mut ctx, op, &serde_json::json!({ "doc": path, "tab": tab })).ok()?.value;
         let kg = r["mass_kg"].as_f64()?;
-        Some(crate::properties_dialog::mass_text(&units, kg))
+        Some(noshape_app_core::properties_dialog::mass_text(&units, kg))
     })
 }
 
