@@ -4823,6 +4823,25 @@ fn drags_with_a_mate_connectors_dialog_open_are_the_dialogs(cx: &mut TestAppCont
     assert!((pin_turn(cx, &view) - before.0).abs() < 1e-6 && count(cx) == before.1, "one Undo takes the connector and both drags");
 }
 
+/// Live hm1227-asm-mc-spline-far s51-s55: a click in the graphics takes the keyboard from the Mate connector dialog's
+/// Origin entity, also where there is nothing to pick; the field stays the active one.
+#[gpui::test]
+fn a_click_that_picks_nothing_takes_the_keyboard_from_a_mate_connector(cx: &mut TestAppContext) {
+    let path = pin_block_document(cx, "mc-click-nothing-focus");
+    let (window, view) = open_assembly(cx, &path);
+    draw(cx, window);
+    let focus = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).ui_state(cx)["focus"].clone());
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.open_mc(None, w, cx))).unwrap();
+    draw(cx, window);
+    let opened = focus(cx);
+    let at = glam::DVec2::new(5.0, 5.0);
+    cx.update(|cx| view.update(cx, |v, cx| v.viewport.update(cx, |_, cx| cx.emit(crate::viewport::ViewportEvent::Click { pick: None, position: at, modifiers: gpui_kit::Modifiers::default() }))));
+    cx.run_until_parked();
+    draw(cx, window);
+    let (clicked, active) = (focus(cx), cx.update(|cx| view.read(cx).mc.as_ref().map(|m| (m.active, m.on.is_some()))));
+    assert_eq!((opened["label"].as_str(), clicked["kind"].as_str(), active), (Some("Origin entity"), Some("none"), Some((true, false))), "{opened} then {clicked}");
+}
+
 /// Live errors-1123 (Tangent planes): a new Tangent on tops already flush, the same way up, under a Revolute on them:
 /// both mates red while it is created, though the Revolute holds (ours blamed the Tangent alone).
 #[gpui::test]
