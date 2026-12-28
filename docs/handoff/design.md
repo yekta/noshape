@@ -3,6 +3,16 @@
 Orders and rules: /root/lead-scratch/design/prompt-common.txt, prompt-design.txt, step5-list.md; docs/DESIGN.md, docs/DECISIONS.md.
 Scripts, logs and notes: /root/design-scratch (newest notes-*.md). Older sections: `git log -p -- docs/handoff/design.md`.
 
+## Newest state, 13:25 UTC 28 Dec (wins over what is below)
+- The four pieces are queued to land as 687a467cd7 (rebased by hand onto psui's landed commits); not on main at 13:19.
+- agent/design-even, tip 07af7256b6, 27 commits. Once the pieces are on main: `git rebase --onto origin/main bde4f3a674`.
+  Its last two commits (Select default tolerances as a card, seven more dialogs in the size tests) are neither compiled nor run.
+- On spark: unit design-evt (clippy, then each crate's tests; evt.log), picture ticket nxq6.list (nx41-*, nx31-*), then nxq5 and nxq9,
+  the New against Classic timing (aud.log). None had started at 13:17. Both Macs are unreachable since 13:08.
+- No size test opens yet: the sketch's Insert image/DXF and Text, Hide/show in context, the flat view's Select other, the mate bar, Standard
+  content's edit panel, Mirror strategy, the assembly's Configurations panel and Select other, Broken-out, Section edit, Variable Studio's IDs.
+- Tickets filed: ASM-INSERT-CONFIG-NUMBER-FIXED (psui), DEFAULT-TOLERANCES-SEARCH-DEAD (design); both need a live take first.
+
 ## Next, in this order
 1. **The four pieces** (worktree design-next, branch agent/design-p1, `44322f14d7`, on psui's 20e51e6b; workspace check green 12:29): unit
    `design-landwait` queues them by itself when psui's commit is on main (`landwait.log`: LAND-DONE = queued, LAND-RED). On main by about 15:00
