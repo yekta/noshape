@@ -1,28 +1,33 @@
-# look: handoff (2026-12-28, 15:23 UTC)
+# look: handoff (2026-12-28, 15:40 UTC)
 
-**15:23 UTC Dec 28, FIRST (wins over everything below):**
-- **NOW (lead, 14:50): code on the mesh, MESH-BLACK-BIG-FACE, STL-OPEN-BIG-FACE, MESH-FILLET-PINCH (all P1): "a faster and complete mesh of those faces ready to go through bool's
-  gate tomorrow". On vibe2 or HERE (small builds here are allowed for this), own small reproductions; goggles files only here and on vibe2. What waits on spark stays queued, don't watch it.**
-  The code that closes them is in the stack `eb33e47cd3` (0 open sides on the reported bodies). Left: speed. look-gate3l is stopped (the gate is tomorrow, started by hand: `gate3.sh`).
-  Tools: `mq.sh <name>` builds clone mrest's mesher into `mq/<name>` (1 min); `mr.sh <a> <b>` both by turns, ms at 6, 3, 1 and "same" or DIFF; `cg3.sh <name>`: instructions (millions, exact;
-  this machine's times are noise) at quality 1 of four slow bodies beside head's (its "same" is NOT valid: the logs hold no meshes, use mr.sh); `fa.py <a> <b> [files]`: triangles, faces without a mesh
-  and faces past their allowed area, per quality (3 min, its reference is a's mesh at 0.05: run it with a few files in the background). `ZZ_N=1`: one mesh a run, not three.
-  Work: commit `8f6a935a8f` (mrest's local branch look-mesh-fast; also uncommitted in mrest, whose HEAD stays `eb33e47cd3` for look-late's three.sh). Three parts in it:
-  1. `swap_sides` asks the angles first: mr.sh "same" on all 12 bodies. Keep. 2. `FirstDerivs` (nurbs.rs; replaces `NurbsSurface::d1` and `basis_slopes`): mr.sh "same" on all 12 for its
-  first form (`mq/d1`), the tightened form (`mq/d2`) not yet compared by mr.sh. Instructions with 1 and 2, three meshes: 1253 -> 1068, 2665 -> 2289, 5196 -> 4119, 3923 -> 3093. Keep.
-  3. A pass stops after its first cutting round when `coarse_steps(.., false)` asks then (`round == 0` in mesh_grid_why): surf-intro 2 890 -> 603, knifehandle 0 1748 -> 1079, but
-  **hunting-knife 2 goes from 9502 to 292646 triangles at quality 1 (421 -> 4610), and hose 6 and 7 get worse areas (faces 2, 4, 8, 10 up to +34 %): DROP part 3 as it is** (`round == 0` block,
-  the `bool` of `Asks`). **Next: commit parts 1 and 2 on look-mesh-rest after `mr.sh head <new>` says "same" for all 12**, brep tests + clippy + counter-runs (`pball5.sh`), then kmac3 again.
-  **New, in head already (fa.py, against its own finest mesh):** faces past their allowed area: hose 7 face 10 -16 % and hose 6 face 10 -25 %, face 4 -9 % (quality 6), hose 7 face 8 -31 %
-  and hose 6 face 8 -9 % (quality 3), knifehandle 0 faces 7 and 8 -1 to -3 % (3, 1, 0.24). See how large they are (slivers?) and why nothing asks for them; the bar says every face within its error.
-  After that: `steps_over` is half of b0's and b6p1's time at quality 6 (derivs_grid's quotient rule without weights, `window_min`), `swap_sides` can start from blunt corners alone.
+**15:40 UTC Dec 28, FIRST (wins over everything below):**
+- **NOW (lead, 14:50 and 15:22): code on the mesh, MESH-BLACK-BIG-FACE, STL-OPEN-BIG-FACE, MESH-FILLET-PINCH (all P1), ready for bool's gate tomorrow (`gate3.sh`, started by hand). "Builds and long
+  profiles belong on spark, vibe2 or ymini2 (this machine stays free)": nothing compiled or profiled here any more, so not `mq.sh`, `cg.sh`, `cg3.sh`, `pball5.sh`. The bodies are private: vibe2 only.**
+- **Kit on vibe2, `~/agents/look-keep/mk` (700; delete when done, also its `files/`), scripts' source `/root/look-scratch/mk`; from here `vq.sh build <name>` (mrest's working tree -> `mq/<name>`; waits in
+  vibe2's build queue, so in the background; a build itself takes under a minute), `vq.sh mr <a> <b>` (12 bodies, ms at 6, 3, 1, "same" or DIFF, 20 s), `vq.sh fa <a> <b> [files]` (triangles and faces past
+  their allowed area; not yet run there).** On vibe2 itself: `cg.sh <name> <q> [bodies]` (instructions, exact, parsing included), `top.sh <name>-<body>-<q>` (functions), `dbg.sh <name> <q> <bodies>` (the area rounds of
+  a build with `ZZD` prints: `zzdbg/`, `dbgpatch.py`), `face.py` (what a face is); `area.py` needs numpy, which vibe2 hasn't. All brep tests: in `zzb/`, `../mq/<name> --test-threads=4` (5 s).
+  Clippy: in `zzb/`, the same target directory (23 s).
+- **Committed on mrest's look-mesh-rest, not pushed (look-late's three.sh takes them at 17:10):** `b68912279a` (first derivatives by knot span, swaps ask angles first): 12 bodies "same", 125 tests, clippy 0.
+  `7ff4c8d9a8` (step raster: no weights, one sweep each way, angles only where they decide): 12 bodies "same", 125 tests; **clippy not run yet**. Instructions at quality 6: b0 2306 -> 1524, b6p1 854 -> 618.
+  The early stop (old part 3) is dropped. Not done for either: runs with the fix taken out.
+- **The hoses' wrong areas are real, large faces (tubes 0.2 m long), and the cause is found:** at quality 6 and 3 triangles that stand up or lie turned over make up for the area others miss, so `off_area` says
+  "right" and the rounds stop; then `folded`/`without` takes nodes out and the area goes 16 to 31 % wrong. The finest mesh is right (face 10 of hose 7: 3050 mm², 3058 at quality 0.24).
+- **In the working tree, unproven, = local branch `look-mesh-turn` `c302f1d21e`:** (1) the area rounds go on while `folded` still finds turned triangles: swapped on the surface first, then cut (`turned` in
+  `mesh_grid_why`; alone in `.y/mod.turn1`, building on vibe2 as `turn1` at 15:39); (2) `swap_sides` starts from blunt corners only (17 % of knifehandle 0's instructions at quality 1); not built.
+  **`turn1` measured at 15:41: not good enough as it is.** Better: hose 7 face 10 at quality 6 2559 -> 2848 (exact 3050), face 2 3364 -> 3128 (3154). Worse: hose 7 face 8 at quality 3 1446 -> 3048 (exact 2102),
+  face 6 at quality 6 952 -> 831 (931); surf-intro 2 at quality 1 263 -> 607 ms, b6p1 361 -> 557 (one noisy run). 7 of 12 bodies differ; 125 tests pass. **Next:** don't go on with it; try (a) `off_area` judging what
+  triangles cover too much and miss apart, not their sum, only where some are turned, (b) the mesh from before the node removal kept when its area gets worse, or turned triangles that touch no outline cut, not
+  their nodes removed; `vq.sh fa step <new>` on hose 6 and 7, knifehandle 0, hunting-knife 2, surf-intro 2. (2) on its own first: put it on `7ff4c8d9a8`, build, `mr`, `fa` (its order of swaps differs: DIFF may be fine).
+  Then a test of a bent tube with made-up sizes, runs with each fix out, clippy, commit, push to `agent/look-mesh2` and `agent/look-mesh-rest`, look-mesh-gate there (after look-kmac3b), kmac3 again.
+  Left of speed at quality 1 (millions): knifehandle 0 1381, hose 7 1033, surf-intro 2 757, hunting-knife 2 354: passes run whole and thrown away are about half; `too_bent`, `cut_sides`, `Sides::of` next.
 - **look-ins is CONFIRMED** (live2's repeat, 15:10, agrees with points 1 to 7): land it after look-dead once step6 is green. Seen once only: a click in the 3D view with a part on the pointer
   places it in the old configuration and leaves the typed field open. relaywatch.sh isn't running (still open: ctxfilter's repeat, DEFAULT-TOLERANCES): start it with 8601.
 - **Ticket to write (lead: "note it in the ticket"):** new look, a sketch shown over 400 dark parts of 9000 triangles costs 3 to 4 ms a frame (`ink_marks` are drawn a second time); it may stay.
 - Disk done (77 %): theme-target and breploc's old targets deleted; mrest, look-dead, look-ins are sparse (without `tests/ui-parity/live`; mrest without `tests/`). Tests need
   `tests/ui-parity/starts.json` to compile: never leave out all of `tests/`. breploc/target is in use again (mq.sh).
 - **Orders (lead, 13:49 to 14:08):** for 0.4.122: my tickets ASM-INSERT-CONFIG-NUMBER-FIXED and DEFAULT-TOLERANCES-SEARCH-DEAD, then points 2, 6, 8, 9 of
-  design's step5 list. No builds on this machine; spark is the build host; vibe2 only after 17:10. Mesh tickets wait for bool's gate tonight.
+  design's step5 list. No builds on this machine; spark is the build host. Mesh tickets wait for bool's gate tonight.
 - **Round fix `30613082`** (worktree look-mesh) queued 14:04, not on main at 14:25. Landed -> delete vibe2 `~/agents/look-keep/round`, sha to the lead. Then
   after 17:10 and with the seam test green: `git -C /root/projects/noshape-wt/look-mesh checkout -B look-seam agent/look-seam`, `landv.sh look-mesh`.
 - **`/root/look-scratch/look-dead`** (branch look-dead, HEAD `884254e897`, on `c5fc685e80` = cand/0.4.121; `30613082` not on main at 14:55). The app crates' libs compile (14:34); their tests
@@ -224,22 +229,18 @@ connection and deviation analysis, exploded view, assembly section, shown mates,
 | Failing part in an assembly | Red share typed in, less than a Part Studio's failing face. Fixed, New only |
 | The picture kept with a document | **Fault in dark**: a sketch-only one had dark's pale lines on white, for everybody. Fixed (`b7d751eb5f`, `print::on_paper`) |
 | Caps, lit lines and points, ghosts, comparison, zebra, shading: the shaders' own numbers | Good: from the theme in New, or Classic only |
-
 The second half of the table is the second pass (the shaders, 08:20). look-sp14 now also runs all of render's tests, and three of them with the fixes taken out (must fail).
 Fixed: `7b0ed846fd`, a dark part takes the better of the two edge inks (2.2:1 at least; just above the old limit 1.5:1 in light, 1.3:1 in dark). None of the
 default part colours changes, Classic neither. Test `edges_read_on_a_part_of_every_brightness` (scene --lib, not run yet: look-sp14). Say it to the lead with the pictures.
 New tokens: `view3d.mark-width`, `view3d.mark-dot`, `view3d.analysis.joint`, seven widths in `view3d.handle`. Classic has its old numbers there, so it draws the same.
-
 ## D. After that
 1. Pictures of the rest with look-onto on main: title bar, tab bar with a folder, Configurations' empty note, section view, drag arrows, analysis marks, assembly
    mate values, axes and exploded view, the drawing's shaded view. 2. MESH-EDGE-PAST-END with its own gate. 3. `whole.sh` before New becomes the default.
 4. Clean up, after a look inside: vibe2 `~/tmp/look-gog`, `~/agents/look-mesh`, `~/agents/look-keep`; here `three/`, here `gog/`, `ordloc`, `pg/gog1.png`, `gogck.out`, `g-*.txt`, `gg-*.out`, `hl-*`,
    `aa-*`, `ck-*`, `wb-*`, `wv-*`, clone `next`, `wgslck`, `band`; spark `~/tmp/look`; ymini2 `~/noshape-host/look-corpus`, `agents/look-*`; old look-* branches.
-
 ## Settled with others
 - design takes our side in `modal_foot`, `one_line`, `page_second`, `modal_frame`/`modal_beside`, `part_head`; it goes through its own fields: change none there.
 - qa: smoother sketch curves in Classic are no fault; points that look different in Classic are one.
-
 ## How to run
 - Guard: `bash /root/look-scratch/guard.sh <worktree name>`. Theme test here: `UPDATE_DOCS=1 CARGO_TARGET_DIR=/root/look-scratch/theme-target CARGO_BUILD_JOBS=3
   nice -n 15 cargo test -q --locked -p noshape-theme --lib`. Shaders: `/root/look-scratch/wgslck/target/debug/wgslck <file>`.
