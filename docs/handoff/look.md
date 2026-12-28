@@ -1,4 +1,4 @@
-# look: handoff (2026-12-28, 10:00 UTC)
+# look: handoff (2026-12-28, 10:45 UTC)
 What I do: the new look's 3D view (only with `NOSHAPE_THEME=light|dark`; Classic stays as v0.4.111) and the display mesher until its stack is in.
 Older notes: this file's history in git (`5d632fb8d0` and before).
 
@@ -72,7 +72,16 @@ Not slower: delete `crates/render/examples/zz_band.rs` and `.y/` there, land wit
   ring is wide (MESH-SPINDLE-RING), where it stays beside its axis. All 58 mesher tests pass locally; the fillet's tests fail with the spline rims or BENT_ROUNDS taken out; with
   the ends taken out only my measurement before they were written showed it (up to 7.8 % off). `ea10e6f232` on top (09:52): clippy's two
   complaints fixed; all 117 brep tests and clippy green locally (`pball.sh`). Not run: kernel tests, the real bodies.
-  To do: those, its own gate, then land. **Unit look-three** (`three.sh`, started 09:52, two tickets in vibe2's queue; vibe2 was at load 63 with 8 waiting) builds main's
+  **New on top (10:40), branch now `11e24d93fc`, brep tests (119 passed) and clippy green locally (`pball2.sh`), each fix's test fails without it; the C++ and the kernel test aren't compiled yet:**
+  `48dbcf44e7` an arc of at most 1e-7 m radius (a 1 mm chamfer's corner on a 1 mm round) is one step instead of declined: the cause of the 9 open sides in a82edb92 and 91923f72.
+  `cfd9d99994` hyperbolas and parabolas are edges here (`conic_at`; kinds 7 and 8 in mesh_rust.cpp, mesh_bridge.rs): a chamfered hex nut (9faf88eb, 102 of 265 faces were
+  BRepMesh's, 12 to 24 open sides), a961f7df, 1423725e. `11e24d93fc` a kernel test for them (rust_mesh.rs `a_chamfers_hyperbolas_mesh_here_and_close`), never run.
+  344f33f1's missing sliver triangle is no fault: the display drops triangles without area on purpose, its STL is closed.
+  Flat faces 14 % too big in 50a8ad1c f54 and 35b0acca have vertices 1 mm off their curves; `at_curves` in the stack may cure them: see look-three's numbers.
+  Refused by the stack still: offsets of a surface of revolution (020d3fc3, 76b75cf7, 723bdbe1; only slightly off, at quality 3), a Bezier edge (823330a1, one).
+  Tools: `loopof.py <brep> <face>`, `otherk.py`, `ckinds.py`, `nearv.py`, `decl.l` (the 40 bodies not wholly ours in the old numbers).
+  To do: those, its own gate, then land. **Its ticket on vibe2 waits until qa's three 0.4.121 recording runs have started, then queues itself again: leave it alone (lead, 10:44).** Its rest.tar was
+  replaced at 10:40, before any build: `ar-rest`/`lt-rest` are `cfd9d99994`'s, though `three.finished` says ea10e6f232. **Unit look-three** (`three.sh`, started 09:52, two tickets in vibe2's queue; vibe2 was at load 63 with 8 waiting) builds main's
   mesher (6a0da74a7e), the stack and this branch, and measures all three -> `three.finished`, `ordloc/{ar-stack,ar-rest,lt-main,lt-stack,lt-rest}.out`; its files stay in vibe2
   `~/agents/look-keep/three` (mode 700, private bodies: delete when done). The two tickets' text (`tickland.py`: FACE-AREA-REST's
   sentence on spline edges, SPINDLE-RING) changes with it.
@@ -90,7 +99,7 @@ Not slower: delete `crates/render/examples/zz_band.rs` and `.y/` there, land wit
   of faces 15 to 19 has two positions one f32 step apart (7e-9 m): invisible, but the STL counts as open. Of the 873, 20 have open sides their file doesn't explain; in 2d2b9055,
   3d7e46c7, e9184110 two solids share a face (fine). Worst causes were offset surfaces and loose edges on flat faces, both taken by the stack since 27 Dec 19:44.
   **`ordloc/ar-newv.out` and the list in tickets-mesh.diff (MESH-FACE-AREA-REST) are older than that: renew both from look-three's `ar-stack.out` before any more code or
-  tickets**, then look at 344f33f1 f0/f2 (a 4 um sliver without one of its triangles) and 91923f72's corner if they are still there. Tools: `edgeuse.py`, `faces.py`.
+  tickets** (91923f72's corner and 344f33f1: explained above). Tools: `edgeuse.py`, `faces.py`.
 - **Private files** (vibe2 `~/lead-private/goggles-1227`, psui's b0/s48.step): mode-700 copies on vibe2 or here only, never spark or a Mac; never repeat the
   parts' names; tests use made-up sizes. A corpus case of unknown origin counts as private.
 
