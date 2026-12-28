@@ -1647,3 +1647,45 @@ fn a_wall_beside_a_round_keeps_its_area_at_every_quality() {
         }
     }
 }
+
+/// A chamfer's corner whose inner end is a round of next to no radius (a 1 mm chamfer on a 1 mm round, 1e-10 off):
+/// its cone and the flat face beside it are meshed here, on the same nodes, each with its area.
+#[test]
+fn a_corner_round_of_next_to_no_radius_is_meshed() {
+    use std::f64::consts::FRAC_PI_2;
+    let (r, side) = (0.001, 0.02);
+    for tiny in [1e-10, 1e-9, 3e-8] {
+        let top = DVec3::new(0.0, 0.0, r - tiny);
+        let v = vec![DVec3::X * r, DVec3::Y * r, top + DVec3::X * tiny, top + DVec3::Y * tiny, top + DVec3::new(tiny, -side, 0.0), top + DVec3::new(-side, -side, 0.0), top + DVec3::new(-side, tiny, 0.0)];
+        let circle = |center: DVec3, radius: f64| Some(Curve::Circle { center, normal: DVec3::Z, xdir: DVec3::X, radius });
+        let line = |a: u32, b: u32| MeshEdge { curve: Some(Curve::Line), v: [a, b], t0: 0.0, t1: v[a as usize].distance(v[b as usize]) };
+        let e = vec![
+            MeshEdge { curve: circle(DVec3::ZERO, r), v: [0, 1], t0: 0.0, t1: FRAC_PI_2 },
+            MeshEdge { curve: circle(top, tiny), v: [2, 3], t0: 0.0, t1: FRAC_PI_2 },
+            line(0, 2),
+            line(1, 3),
+            line(4, 2),
+            line(3, 6),
+            line(6, 5),
+            line(5, 4),
+        ];
+        let on = |edge: u32, reversed: bool| Use { edge, reversed };
+        let angle = -std::f64::consts::FRAC_PI_4;
+        let cone = MeshSurface::Cone { origin: DVec3::ZERO, axis: DVec3::Z, xdir: DVec3::X, direct: true, radius: r, angle };
+        let flat = MeshSurface::Plane { origin: top, normal: DVec3::Z, xdir: DVec3::X };
+        let faces = [
+            MeshFace { surface: cone, loops: vec![vec![on(0, false), on(3, false), on(1, true), on(2, true)]] },
+            MeshFace { surface: flat, loops: vec![vec![on(4, false), on(1, false), on(5, false), on(6, false), on(7, false)]] },
+        ];
+        let own = [FRAC_PI_2 * (r + tiny) * (r - tiny) * std::f64::consts::SQRT_2 / 2.0, (side + tiny) * (side + tiny)];
+        for (q, most) in [(6.0, 9.0), (3.0, 2.28), (1.0, 0.5), (0.24, 0.5)] {
+            let turn = 4.0 * std::f64::consts::PI / 72.0 * q;
+            let out = mesh_body(&v, &e, &faces, Deflection { linear: side * q, angular: turn });
+            for (k, m) in out.faces.iter().enumerate() {
+                let m = m.as_ref().unwrap_or_else(|| panic!("radius {tiny}, {q}: face {k} meshed here"));
+                let off = 100.0 * (area_of(m) / own[k] - 1.0).abs();
+                assert!(off < most, "radius {tiny}, {q}: face {k} {off:.2} % off");
+            }
+        }
+    }
+}

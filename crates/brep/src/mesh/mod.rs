@@ -128,10 +128,13 @@ pub fn edge_nodes_with(vertices: &[DVec3], edge: &MeshEdge, defl: Deflection, nu
         Some(Curve::Circle { radius, .. }) => {
             // BRepMesh's split, equal steps; the ends are the vertices.
             let arc = edge.t1 - edge.t0;
-            if !(arc > 0.0 && arc <= std::f64::consts::TAU + 1e-9 && radius > 1e-7) {
+            // (A chamfer's corner on a round of its own size ends in an arc of 1e-10 m: one step, no one sees its sag. Not
+            // a whole circle: that would leave nothing of it.)
+            let tiny = radius <= 1e-7;
+            if !(arc > 0.0 && arc <= std::f64::consts::TAU + 1e-9 && radius > 0.0) || tiny && edge.v[0] == edge.v[1] {
                 return None;
             }
-            let n = arc_steps(arc, radius, defl);
+            let n = if tiny { 1 } else { arc_steps(arc, radius, defl) };
             circle_nodes(vertices, edge, &(0..=n).map(|k| k as f64 * ((edge.t1 - edge.t0) / n as f64)).collect::<Vec<_>>())
         }
         Some(Curve::Ellipse { center, normal, xdir, major, minor, .. }) => {
