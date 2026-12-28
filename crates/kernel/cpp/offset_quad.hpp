@@ -44,6 +44,17 @@ struct Surf
   gp_Vec2d seam_side{0, 0};
   // (Points over the face's own patch, made when first asked for: the start of a foot with no last one.)
   mutable std::shared_ptr<const std::vector<std::pair<gp_XYZ, gp_Pnt2d>>> grid;
+
+  // A copy for one thread: the last foot and the searches kept here change at each read.
+  Surf for_thread() const
+  {
+    Surf q     = *this;
+    q.has_hint = false;
+    q.nearest.reset();
+    if (q.general && !q.base.IsNull())
+      q.sas = new ShapeAnalysis_Surface(q.base);
+    return q;
+  }
 };
 
 struct OffsetRun
