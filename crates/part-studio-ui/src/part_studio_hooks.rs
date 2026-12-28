@@ -272,7 +272,7 @@ thread_local! {
 #[cfg(test)]
 pub fn register_for_tests() {
     register(Hooks {
-        open_document_window: |_, _, _| Ok(()),
+        open_document_window: |path, _, _| path.exists().then_some(()).ok_or_else(|| anyhow::anyhow!("no such file")),
         library_docs: Vec::new,
         other_documents: |_| Vec::new(),
         release_log: |_| ReleaseLog::default(),

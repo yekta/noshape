@@ -1297,14 +1297,25 @@ impl AssemblyView {
 
     // ------------------------------------------------------------ context menus
 
-    /// Open linked document: the referenced version of `key`'s document, on the referenced tab.
-    pub(super) fn open_linked_document(&self, key: &str, cx: &mut Context<Self>) {
+    /// The window with the version of the document `key` refers to and the tab referred to; the message says when it
+    /// can't be opened.
+    fn linked_window(&mut self, key: &str, cx: &mut Context<Self>) -> Option<(gpui_kit::AnyWindowHandle, Option<TabId>)> {
         use noshape_model::assembly::eval::ExternalStudios as _;
-        let Some(r) = crate::derived::ExternalRef::parse(key) else { return };
-        let Ok(handle) = crate::assembly_hooks::open_version_window(r.path, r.microversion, self.gpu.clone(), cx) else { return };
-        if let Some((_, tab)) = AppExternal.studio(key) {
-            let _ = handle.update(cx, |_, window, cx| window.defer(cx, move |window, cx| crate::actions::request_activate_tab(tab, window, cx)));
+        let r = crate::derived::ExternalRef::parse(key)?;
+        match crate::assembly_hooks::open_version_window(r.path, r.microversion, self.gpu.clone(), cx) {
+            Ok(handle) => Some((handle, AppExternal.studio(key).map(|(_, tab)| tab))),
+            Err(e) => {
+                self.message = Some((true, format!("The linked document could not be opened: {e:#}")));
+                cx.notify();
+                None
+            }
         }
+    }
+
+    /// Open linked document: the referenced version of `key`'s document, on the referenced tab.
+    pub(super) fn open_linked_document(&mut self, key: &str, cx: &mut Context<Self>) {
+        let Some((handle, Some(tab))) = self.linked_window(key, cx) else { return };
+        let _ = handle.update(cx, |_, window, cx| window.defer(cx, move |window, cx| crate::actions::request_activate_tab(tab, window, cx)));
     }
 
     /// Instance context menu, in Onshape's order: the Instances list row
@@ -1599,14 +1610,12 @@ impl AssemblyView {
         let mut where_used = None;
         if !multi
             && let Some(key) = inst.source.external_key().map(|k| k.to_string())
-            && let Some(r) = crate::derived::ExternalRef::parse(&key)
+            && crate::derived::ExternalRef::parse(&key).is_some()
         {
             if let InstanceSource::External { body: Some(body), .. } = &inst.source {
-                let (gpu, key, r, body) = (self.gpu.clone(), key.clone(), r.clone(), body.clone());
-                where_used = Some(item("Where used…", move |_, _, cx| {
-                    use noshape_model::assembly::eval::ExternalStudios as _;
-                    let Some((_, tab)) = AppExternal.studio(&key) else { return };
-                    let Ok(handle) = crate::assembly_hooks::open_version_window(r.path.clone(), r.microversion, gpu.clone(), cx) else { return };
+                let (key, body) = (key.clone(), body.clone());
+                where_used = Some(item("Where used…", move |this, _, cx| {
+                    let Some((handle, Some(tab))) = this.linked_window(&key, cx) else { return };
                     let body = body.clone();
                     let _ = handle.update(cx, |_, window, cx| window.defer(cx, move |window, cx| crate::actions::request_where_used(tab, body, window, cx)));
                 }));

@@ -862,8 +862,11 @@ fn pick(doc: Entity<DocModel>, spec: PickSpec, window: &mut Window, cx: &mut App
                             // manager focusing it).
                             let (doc, pick, here) = (doc2.clone(), pick2.clone(), window.window_handle());
                             crate::file_dialogs::request_open_path(title, "Files", exts, window, cx, move |path, cx| {
-                                let Ok(bytes) = std::fs::read(&path) else { return };
                                 let name = path.file_name().map(|f| f.to_string_lossy().to_string()).unwrap_or_default();
+                                let bytes = match std::fs::read(&path) {
+                                    Ok(bytes) => bytes,
+                                    Err(e) => return doc.update(cx, |_, cx| cx.emit(crate::doc_model::DocEvent::Error(format!("Could not read {name}: {e}")))),
+                                };
                                 let file = FileTab::new(&name, &bytes, noshape_model::file_tab::now());
                                 let f2 = file.clone();
                                 doc.update(cx, |d, cx| d.edit_document(&format!("Import {name}"), cx, |d| {

@@ -6404,8 +6404,7 @@ impl PartStudioView {
             cx.defer(move |cx| {
                 let _ = win.update(cx, |_, window, cx| {
                     view.update(cx, |this, cx| {
-                        let Ok(bytes) = std::fs::read(&path) else { return };
-                        let name = path.file_name().map(|f| f.to_string_lossy().to_string()).unwrap_or_default();
+                        let Some((name, bytes)) = this.read_import(&path, cx) else { return };
                         let tab = noshape_model::file_tab::FileTab::new(&name, &bytes, noshape_model::file_tab::now());
                         this.doc.update(cx, |d, cx| d.edit_document(&format!("Import {name}"), cx, |d| {
                             noshape_ops::import::add_file_tab(d, tab, None, None);

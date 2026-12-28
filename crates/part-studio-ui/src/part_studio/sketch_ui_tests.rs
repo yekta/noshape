@@ -17423,6 +17423,29 @@ fn insert_dxf_drops_points_and_texts_and_undoes_in_one_step(cx: &mut TestAppCont
     assert_eq!(cx.update(|cx| view.read(cx).message.clone()), Some((noshape_model::display::FeatureStatus::Warning, crate::sketch_mode::DXF_UNREADABLE.to_string())));
 }
 
+/// A file picked with Import… that can't be read, and a linked document that is gone, say so.
+#[gpui::test]
+fn a_file_that_cannot_be_opened_says_so(cx: &mut TestAppContext) {
+    let (_window, view) = sketch_with(cx, "unreadable-files", Tool::Select);
+    let gone = noshape_ui_test_support::test_dir("unreadable-files-gone").join("gone.dxf");
+    let message = |cx: &mut TestAppContext| cx.update(|cx| view.update(cx, |v, _| v.message.take()));
+    cx.update(|cx| view.update(cx, |v, cx| v.import_reference_file("image".into(), gone.clone(), cx)));
+    let said = message(cx).expect("a message");
+    assert!(said.0 == noshape_model::display::FeatureStatus::Error && said.1.starts_with("Could not read gone.dxf: "), "{said:?}");
+    let errors = std::rc::Rc::new(std::cell::RefCell::new(Vec::new()));
+    let seen = errors.clone();
+    let _sub = cx.update(|cx| {
+        let doc = view.read(cx).doc.clone();
+        cx.subscribe(&doc, move |_, ev: &crate::doc_model::DocEvent, _| {
+            if let crate::doc_model::DocEvent::Error(e) = ev {
+                seen.borrow_mut().push(e.clone());
+            }
+        })
+    });
+    cx.update(|cx| view.update(cx, |v, cx| v.open_linked_document(gone.clone(), cx)));
+    assert_eq!(*errors.borrow(), ["no such file"]);
+}
+
 /// An everyday bracket drawn as a person does, each step checked against live's recorded tools (behaviours "spec: skasm
 /// sketch tools: exact entities and constraints on commit", "spec: skasm sketch Dimension tool", "skb sketch trim
 /// constraints"): a line chain from the Origin, a tangent arc, lines back to the Origin, a hole at the arc's centre,

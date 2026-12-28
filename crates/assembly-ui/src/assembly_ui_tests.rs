@@ -2447,8 +2447,18 @@ fn another_documents_part_pins_its_reference(cx: &mut TestAppContext) {
         call(&mut ctx, "document_create", json!({ "path": top.to_str().unwrap() }));
         call(&mut ctx, "assembly_insert", json!({ "source": "Part Studio 1", "part": "Part 1", "document": src.to_str().unwrap(), "version": "V1" }));
     }
-    let (_window, view) = open_assembly(cx, &top);
+    let (window, view) = open_assembly(cx, &top);
     let p1 = cx.update(|cx| instance(view.read(cx), "Part 1 <1>", cx));
+    // A linked document that can't be opened (the test's hook refuses) says so.
+    for row in ["Open linked document", "Where used…"] {
+        let act = cx.update(|cx| view.read(cx).instance_menu(p1, false, cx).into_iter().find_map(|e| match e {
+            MenuEntry::Item { label, act, .. } if label == row => Some(act),
+            _ => None,
+        }));
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| act.expect(row)(v, w, cx))).unwrap();
+        let said = cx.update(|cx| view.update(cx, |v, _| v.message.take()));
+        assert!(said.as_ref().is_some_and(|(error, m)| *error && m.starts_with("The linked document could not be opened")), "{row}: {said:?}");
+    }
     let menu = cx.update(|cx| labels(&view.read(cx).instance_menu(p1, false, cx)));
     let at = |l: &str| menu.iter().position(|x| x == l).unwrap_or_else(|| panic!("{l} in {menu:?}"));
     assert!(at("Update linked document…") < at("Open linked document") && at("Open linked document") < at("Pin reference"), "{menu:?}");
