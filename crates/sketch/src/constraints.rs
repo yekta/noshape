@@ -424,6 +424,21 @@ pub struct Hints {
     /// old one and the piece's own (live2 yy trim-spline-coincident-refs: 2 COINCIDENT become 4).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub trim_snap: bool,
+    /// The distance of a spline's offset copy: the side of the spline a positive value puts it on, left (+1) or right (-1).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub offset_side: Option<f64>,
+    /// The distance of the only copy left of a chain's offset: the chain's curves, and whether each is walked forward (the
+    /// first again at the end of a closed one).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub offset_chain: Vec<(EntityId, bool)>,
+    /// The distance of a spline's offset: its copies as they were last put in place (`Sketch::copies_mark`), and whether they
+    /// are whole; one cut since (Trim, Split, a piece deleted) stays as it was cut.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub offset_mark: Option<(u32, bool)>,
+    /// The parts of the spline (0 to 1 over its domain) whose copy the user has cut away, where a tight bend had cut it into
+    /// pieces already.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub offset_cut: Vec<(f64, f64)>,
 }
 
 impl Default for Hints {
@@ -441,6 +456,10 @@ impl Default for Hints {
             lines_only: false,
             sector: false,
             trim_snap: false,
+            offset_side: None,
+            offset_chain: Vec::new(),
+            offset_mark: None,
+            offset_cut: Vec::new(),
         }
     }
 }
@@ -570,11 +589,24 @@ impl Sketch {
         if !matches!(self.kind_of(source)?, EntityKind::BSpline | EntityKind::FitSpline | EntityKind::Conic | EntityKind::Ellipse) || !matches!(self.kind_of(copy)?, EntityKind::BSpline | EntityKind::FitSpline) {
             return None;
         }
+        Some((source, copy, self.side_of(source, copy)?))
+    }
+
+    /// The side of `source` its offset copy lies on: its left (+1) or right (-1).
+    pub(crate) fn side_of(&self, source: EntityId, copy: EntityId) -> Option<f64> {
         let (sc, cc) = (self.curve(source)?, self.curve(copy)?);
         let (u0, u1) = cc.domain();
         let q = cc.point(0.5 * (u0 + u1));
         let (t, p, _) = sc.closest(q);
-        Some((source, copy, if (q - p).dot(sc.tangent(t).perp()) >= 0.0 { 1.0 } else { -1.0 }))
+        Some(if (q - p).dot(sc.tangent(t).perp()) >= 0.0 { 1.0 } else { -1.0 })
+    }
+
+    /// The driving DISTANCE of an offset pair.
+    pub(crate) fn offset_distance(&self, source: EntityId, copy: EntityId) -> Option<f64> {
+        self.constraints().find_map(|c| match c.kind {
+            ConstraintKind::Distance { a, b, value, .. } if c.driving && ((a, b) == (source, copy) || (a, b) == (copy, source)) => Some(value),
+            _ => None,
+        })
     }
 
     /// Radius of a circle/arc.

@@ -94,7 +94,7 @@ impl EditResult {
 }
 
 impl Sketch {
-    fn tool_tol(&self) -> f64 {
+    pub(crate) fn tool_tol(&self) -> f64 {
         1e-9 * self.bbox().size().max_element().max(1.0)
     }
 
@@ -154,7 +154,7 @@ impl Sketch {
         dedup
     }
 
-    fn add_c(&mut self, res: &mut EditResult, k: ConstraintKind) {
+    pub(crate) fn add_c(&mut self, res: &mut EditResult, k: ConstraintKind) {
         if let Ok(id) = self.add_constraint(k) {
             res.constraints_added.push(id);
         }
@@ -350,7 +350,8 @@ impl Sketch {
             let users = self.users_of_point(*s);
             // (A trimmed middle's far piece takes the end over, its corner too: the pieces are related as a whole, live2
             // hm1223-feel-bracket s54.)
-            if !users.is_empty() && !users.iter().any(|u| res.created.contains(u)) {
+            // (Two pieces of one offset, cut at a tight bend, have no corner there.)
+            if !users.is_empty() && !users.iter().any(|u| res.created.contains(u) || self.same_offset(*u, id)) {
                 self.add_c(res, ConstraintKind::Coincident { a: *s, b: id });
             }
             if !users.is_empty() {
@@ -1414,9 +1415,18 @@ impl Sketch {
         }
         let tol = self.tool_tol();
         let mut res = EditResult::default();
+        let before = self.clone();
         for chain in self.chains(ids) {
-            self.offset_chain(&chain.0, chain.1, distance, tol, round, &mut res)?;
+            if let Err(e) = self.offset_chain(&chain.0, chain.1, distance, tol, round, &mut res) {
+                *self = before;
+                return Err(e);
+            }
         }
+        if !round && res.constraints_added.iter().any(|c| self.copies_stray(*c)) {
+            *self = before;
+            return Err(SketchError::OperationFailed("The curve bends too sharply to be offset by this distance.".into()));
+        }
+        self.mark_new_copies(&res.constraints_added);
         Ok(res)
     }
 
@@ -1777,6 +1787,9 @@ impl Sketch {
             /// Least-squares cubic B-spline fit of the offset (few control points).
             Spline { n: Nurbs },
         }
+        if !round && self.offset_cut_chain(items, closed, d, res)? {
+            return Ok(());
+        }
         // lone closed curves
         if items.len() == 1 {
             let id = items[0].0;
@@ -1786,7 +1799,7 @@ impl Sketch {
                     (Curve2::Circle { radius, .. }, Geometry::Circle { center, .. }) => {
                         let r = radius - d;
                         if r <= tol {
-                            return Err(SketchError::OperationFailed("offset collapses a circle".into()));
+                            return Err(SketchError::OperationFailed("Nothing of the circle is left at this distance.".into()));
                         }
                         let center = *center;
                         let nid = self.add_circle_at(center, r)?;
@@ -1825,7 +1838,7 @@ impl Sketch {
                     // left of CCW traversal = toward the center
                     let r = if fwd { radius - d } else { radius + d };
                     if r <= tol {
-                        return Err(SketchError::OperationFailed("offset collapses an arc".into()));
+                        return Err(SketchError::OperationFailed("An arc is too small to be offset by this distance.".into()));
                     }
                     let (a0, a1) = if fwd { (*start_angle, *end_angle) } else { (*end_angle, *start_angle) };
                     Off::Arc { center_pt: *cp, center: *center, r, s: *center + DVec2::from_angle(a0) * r, e: *center + DVec2::from_angle(a1) * r, ccw: fwd }
@@ -2055,25 +2068,39 @@ impl Sketch {
             self.link_spline_offset(res, offs[0].0, new_ids[0], d);
             return Ok(());
         }
-        let linked: Vec<usize> = (0..n).filter(|&k| matches!(offs[k].1, Off::Line { .. } | Off::Arc { .. })).collect();
-        if let Some(&m) = linked.first() {
-            let (ms, mc) = (offs[m].0, new_ids[m]);
-            self.add_c(res, ConstraintKind::Distance { a: ms, b: mc, value: d.abs(), mode: crate::constraints::DistanceMode::Minimum });
-            let master = self.signed_offset(ms, mc);
-            if linked.len() == 1 {
-                // A lone pair: one OFFSET on it alone (live, a single line).
-                self.add_c(res, ConstraintKind::OffsetPair { source: ms, copy: mc, master_source: ms, master_copy: mc, side: 1.0 });
+        let copies: Vec<(EntityId, EntityId)> = offs.iter().map(|o| o.0).zip(new_ids).collect();
+        self.link_offset_copies(&copies, d, res);
+        Ok(())
+    }
+
+    /// The first line or arc of `copies` (source, copy) gets the DISTANCE, every other one an OFFSET tied to that pair (a lone
+    /// pair, one OFFSET on itself); without one, the first spline does and the others of its source are tied to it.
+    pub(crate) fn link_offset_copies(&mut self, copies: &[(EntityId, EntityId)], d: f64, res: &mut EditResult) {
+        let linked: Vec<(EntityId, EntityId)> = copies.iter().copied().filter(|&(s, _)| self.kind(s).is_some_and(|k| k == EntityKind::Line || k.is_circular())).collect();
+        let Some(&(ms, mc)) = linked.first() else {
+            let Some(&(source, first)) = copies.first() else { return };
+            if copies.iter().any(|c| c.0 != source) {
+                return;
             }
-            for &k in &linked[1..] {
-                let (src, copy) = (offs[k].0, new_ids[k]);
-                if let (Some(sm), Some(sk)) = (master, self.signed_offset(src, copy))
-                    && sm.abs() > tol
-                {
-                    self.add_c(res, ConstraintKind::OffsetPair { source: src, copy, master_source: ms, master_copy: mc, side: (sk / sm).signum() });
-                }
+            self.link_spline_offset(res, source, first, d);
+            for &(_, copy) in &copies[1..] {
+                self.add_c(res, ConstraintKind::OffsetPair { source, copy, master_source: source, master_copy: first, side: 1.0 });
+            }
+            return;
+        };
+        self.add_c(res, ConstraintKind::Distance { a: ms, b: mc, value: d.abs(), mode: crate::constraints::DistanceMode::Minimum });
+        let master = self.signed_offset(ms, mc);
+        if linked.len() == 1 {
+            // A lone pair: one OFFSET on it alone (live, a single line).
+            self.add_c(res, ConstraintKind::OffsetPair { source: ms, copy: mc, master_source: ms, master_copy: mc, side: 1.0 });
+        }
+        for &(source, copy) in &linked[1..] {
+            if let (Some(sm), Some(sk)) = (master, self.signed_offset(source, copy))
+                && sm.abs() > self.tool_tol()
+            {
+                self.add_c(res, ConstraintKind::OffsetPair { source, copy, master_source: ms, master_copy: mc, side: (sk / sm).signum() });
             }
         }
-        Ok(())
     }
 
     /// A spline, conic or ellipse and its spline copy `d` from it: one OFFSET on the pair, then their DISTANCE, which holds the
@@ -2283,10 +2310,9 @@ fn conic_offset(c: &Curve2, fwd: bool, d: f64) -> Option<(DVec2, DVec2, DVec2, f
 
 /// Offset of an open spline or conic as live builds it (live om190-offset-spline, om204-slot-spline, om204-offset-conic: its poles to 1e-4 mm): a
 /// clamped cubic over the source's parameter through the true offset at its Greville points, its spans halved till it
-/// keeps within 7.45e-8 m of the offset (512 spans at most). Returned in traversal order.
+/// keeps within 7.45e-8 m of the offset ([`crate::offset::MAX_SPANS`] at most). Returned in traversal order.
 fn greville_offset(c: &Curve2, g: &Geometry, fwd: bool, d: f64) -> Option<Nurbs> {
     const TOL: f64 = 7.45e-8;
-    const MAX_SPANS: usize = 512;
     if !matches!(g, Geometry::BSpline { .. } | Geometry::FitSpline { .. } | Geometry::Conic { .. }) || c.is_periodic() {
         return None;
     }
@@ -2305,7 +2331,7 @@ fn greville_offset(c: &Curve2, g: &Geometry, fwd: bool, d: f64) -> Option<Nurbs>
                 fit.point(u).distance(off(u)) > TOL
             }))
             .collect();
-        if !strays.contains(&true) || breaks.len() > MAX_SPANS {
+        if !strays.contains(&true) || breaks.len() > crate::offset::MAX_SPANS {
             return Some(if fwd { fit } else { reversed(fit) });
         }
         let mut next = Vec::with_capacity(breaks.len() * 2);
@@ -2325,23 +2351,39 @@ pub(crate) fn interpolate_at_greville(breaks: &[f64], f: &dyn Fn(f64) -> DVec2) 
     let knots: Vec<f64> = [0.0; 3].into_iter().chain(breaks.iter().copied()).chain([1.0; 3]).collect();
     let n = knots.len() - 4;
     let mut fit = Nurbs { degree: 3, knots, ctrl: vec![DVec2::ZERO; n], weights: None };
-    let mut m = nalgebra::DMatrix::<f64>::zeros(n, n);
-    let mut rhs = nalgebra::DMatrix::<f64>::zeros(n, 2);
+    // Row `i`'s columns `i - 3` to `i + 3`: at its Greville point only those are not zero, and it needs no pivoting.
+    let mut rows = vec![[0.0f64; 7]; n];
+    let mut rhs = vec![DVec2::ZERO; n];
     for i in 0..n {
         let u = (fit.knots[i + 1] + fit.knots[i + 2] + fit.knots[i + 3]) / 3.0;
         if i == n - 1 {
-            m[(i, i)] = 1.0;
+            rows[i][3] = 1.0;
         } else {
             let span = fit.find_span(u);
-            for (j, v) in fit.basis_ders(span, u, 0)[0].iter().enumerate() {
-                m[(i, span - 3 + j)] = *v;
+            for (j, v) in fit.basis_ders(span, u, 0)[0].iter().enumerate().filter(|(_, v)| **v != 0.0) {
+                *rows[i].get_mut((span + j).checked_sub(i)?)? = *v;
             }
         }
-        let p = f(u);
-        (rhs[(i, 0)], rhs[(i, 1)]) = (p.x, p.y);
+        rhs[i] = f(u);
     }
-    let x = m.lu().solve(&rhs)?;
-    fit.ctrl = (0..n).map(|i| DVec2::new(x[(i, 0)], x[(i, 1)])).collect();
+    for i in 0..n {
+        let (row, own) = (rows[i], rhs[i]);
+        for below in i + 1..n.min(i + 4) {
+            let by = rows[below][3 + i - below] / row[3];
+            for col in 0..4 {
+                rows[below][3 + i + col - below] -= by * row[3 + col];
+            }
+            rhs[below] -= own * by;
+        }
+    }
+    for i in (0..n).rev() {
+        let known: DVec2 = (1..4).filter(|j| i + j < n).map(|j| rhs[i + j] * rows[i][3 + j]).sum();
+        rhs[i] = (rhs[i] - known) / rows[i][3];
+    }
+    if !rhs.iter().all(|p| p.is_finite()) {
+        return None;
+    }
+    fit.ctrl = rhs;
     Some(fit)
 }
 

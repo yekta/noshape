@@ -6436,7 +6436,13 @@ impl SketchEditor {
                 EditOutcome::changed()
             }
             Err(e) => {
-                self.message = Some(format!("Offset failed: {e}"));
+                // (Live, a spline it can't offset: "Offset failed.", the spline still picked, the tool on, nothing made.)
+                self.message = Some(match e {
+                    noshape_sketch::SketchError::OperationFailed(why) => format!("Offset failed. {why}"),
+                    e => format!("Offset failed: {e}"),
+                });
+                self.selection.extend(ids.iter().copied());
+                self.offset_pending = Some(ids);
                 EditOutcome::redraw()
             }
         }

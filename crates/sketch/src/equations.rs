@@ -2030,6 +2030,25 @@ impl<'a, L: Lookup> Builder<'a, L> {
         Ok(())
     }
 
+    /// A copy that follows its source stays where it is while the rest is solved (`Sketch::place_offset_copies` puts it right
+    /// before and after); a point two pieces share is held once.
+    fn held_copy(&mut self, source: EntityId, first: EntityId, copy: EntityId) -> R {
+        let mut points = self.spline_points(copy)?;
+        points.sort_unstable();
+        points.dedup();
+        let before: Vec<EntityId> = self.sk.offset_copies(source, first).into_iter().take_while(|c| *c != copy).filter_map(|c| self.sk.endpoints(c)).flat_map(|(a, b)| [a, b]).collect();
+        for q in points.into_iter().filter(|q| !before.contains(q)) {
+            let (at, i) = (self.sk.point(q).ok_or_else(|| format!("{q} is not a point"))?, self.lk.point(q));
+            if let Some(t) = self.sk.sliding_end((source, first), copy, q) {
+                self.lin(Lin::new().p(-t.y, i[0]).p(t.x, i[1]).cst(t.y * at.x - t.x * at.y));
+                continue;
+            }
+            self.lin(Lin::new().p(1.0, i[0]).cst(-at.x));
+            self.lin(Lin::new().p(1.0, i[1]).cst(-at.y));
+        }
+        Ok(())
+    }
+
     /// The master pair's signed offset as a term of `lin` (times `k`): lines,
     /// the master copy's start from the master source line; arcs, the radius
     /// difference.
@@ -2080,6 +2099,14 @@ impl<'a, L: Lookup> Builder<'a, L> {
                 let lin = self.offset_master(Lin::new().rad(1.0, &self.radius(copy)?), -side, master_source, master_copy)?;
                 self.lin(lin);
                 Ok(())
+            }
+            // Another piece of the same curve's offset, cut at a tight bend: as far from it as the first (their DISTANCE).
+            (EntityKind::BSpline | EntityKind::FitSpline | EntityKind::Conic | EntityKind::Ellipse, EntityKind::BSpline) if source == master_source => {
+                let (Some(v), Some(on)) = (self.sk.offset_distance(master_source, master_copy), self.sk.side_of(source, copy)) else { return Ok(()) };
+                if self.sk.copy_follows(source, master_copy) {
+                    return self.held_copy(source, master_copy, copy);
+                }
+                self.offset_eqs((&[], OffsetRad::Value(v), v), copy, source, on, false, false)
             }
             (a, b) => Err(format!("offset not supported between {a:?} and {b:?}")),
         }
@@ -2200,6 +2227,9 @@ impl<'a, L: Lookup> Builder<'a, L> {
 
     fn distance(&mut self, a: EntityId, b: EntityId, v: f64, mode: DistanceMode, c: &Constraint) -> R {
         if let Some((source, copy, side)) = self.sk.spline_offset_pair(a, b) {
+            if self.sk.copy_follows(source, copy) {
+                return self.held_copy(source, copy, copy);
+            }
             return self.offset_eqs((&[], OffsetRad::Value(v), v), copy, source, side, false, false);
         }
         let (ka, kb) = (self.kind(a)?, self.kind(b)?);

@@ -39,6 +39,12 @@ pub(crate) struct Cache {
     pub drag_graph: Option<(u64, std::sync::Arc<crate::drag_hold::DragGraph>)>,
     /// [`Sketch::solve`] skips the DOF analysis ([`Sketch::set_quick_solves`]).
     pub quick: bool,
+    /// Offset copies of splines are solved for with their sources, not put in place after them (`Sketch::copy_follows`).
+    pub copies_solved: bool,
+    /// An offset copy's end cut by a curve may slide along the offset to stay on it (`Sketch::sliding_end`).
+    pub ends_slide: bool,
+    /// Offset distances given a new value since they were last solved.
+    pub new_offsets: Vec<ConstraintId>,
     pub spare: SpareParallels,
 }
 
@@ -96,6 +102,14 @@ impl From<SavedSketch> for Sketch {
 impl Sketch {
     pub fn new() -> Self {
         Self::default()
+    }
+
+    pub(crate) fn copies_solved(&self) -> bool {
+        self.cache.copies_solved
+    }
+
+    pub(crate) fn ends_slide(&self) -> bool {
+        self.cache.ends_slide
     }
 
     pub(crate) fn touch(&mut self) {
@@ -429,7 +443,22 @@ impl Sketch {
     /// Takes `solved`'s geometry for every entity of the same id and kind here (a regeneration's solve of this
     /// sketch); whether anything moved.
     pub fn adopt_geometry(&mut self, solved: &Sketch) -> bool {
-        self.adopt_geometry_where(solved, |_| true)
+        self.adopt_geometry_where(solved, |_| true) | self.adopt_offset_copies(solved)
+    }
+
+    /// Puts the offset copies of curves right as `solved` has them: cut into other pieces, those are made here too.
+    fn adopt_offset_copies(&mut self, solved: &Sketch) -> bool {
+        for (id, c) in self.constraints.iter_mut() {
+            if let Some(side) = solved.constraints.get(id).and_then(|s| s.hints.offset_side) {
+                c.hints.offset_side = Some(side);
+            }
+        }
+        self.take_cut_copies(solved);
+        let placed = self.place_offset_copies().unwrap_or(false);
+        if placed {
+            self.touch();
+        }
+        placed
     }
 
     /// Takes `solved`'s value for every driving dimension of the same id and kind here (a regeneration's, its
@@ -461,7 +490,7 @@ impl Sketch {
     /// The regeneration's solve as it shows it: its geometry, its dimensions' values and the driven dimensions measured
     /// on it; whether anything changed.
     pub fn adopt_solved(&mut self, solved: &Sketch) -> bool {
-        let changed = self.adopt_geometry(solved) | self.adopt_values(solved);
+        let changed = self.adopt_geometry_where(solved, |_| true) | self.adopt_values(solved) | self.adopt_offset_copies(solved);
         if changed {
             self.update_driven_dimensions();
         }
@@ -476,6 +505,8 @@ impl Sketch {
                 && let Some(s) = solved.entities.get(id)
                 && std::mem::discriminant(&s.geometry) == std::mem::discriminant(&e.geometry)
                 && s.geometry != e.geometry
+                // (Not an offset copy cut anew there: `adopt_offset_copies`.)
+                && s.point_refs() == e.point_refs()
             {
                 e.geometry = s.geometry.clone();
                 moved = true;
@@ -1465,7 +1496,11 @@ impl Sketch {
 
     /// Changes a dimension value (SI units). Call [`Sketch::solve`] afterwards.
     pub fn set_dimension_value(&mut self, id: ConstraintId, value: f64) -> Result<()> {
+        self.note_offset_side(id);
         let c = self.constraints.get_mut(&id).ok_or(SketchError::UnknownConstraint(id))?;
+        if matches!(c.kind, ConstraintKind::Distance { .. }) && c.kind.value() != Some(value) && !self.cache.new_offsets.contains(&id) {
+            self.cache.new_offsets.push(id);
+        }
         if let ConstraintKind::Rho { .. } = c.kind
             && !(value > 0.0 && value < 1.0)
         {

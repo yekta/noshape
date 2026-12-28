@@ -32,7 +32,7 @@ impl<'a> Prepared<'a> {
         self.samples.get_or_init(|| self.curve.tessellate_params(self.size.max(1e-9) * 2e-3))
     }
 
-    fn closest(&self, p: DVec2) -> (f64, DVec2, f64) {
+    pub(crate) fn closest(&self, p: DVec2) -> (f64, DVec2, f64) {
         match self.curve {
             Curve2::Line { .. } | Curve2::Circle { .. } | Curve2::Arc { .. } => self.curve.closest(p),
             c => c.closest_from_samples(p, self.samples()),

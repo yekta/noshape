@@ -36,6 +36,7 @@ pub mod intersect;
 mod linalg;
 pub mod nurbs;
 mod fillet_leg;
+mod offset;
 mod offset_loop;
 pub mod regions;
 pub mod select;

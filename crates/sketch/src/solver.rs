@@ -22,6 +22,7 @@ use crate::equations::{Builder, Eq, EqKind, Lookup, SlotJoints};
 use crate::geom::Curve2;
 use crate::ids::{ConstraintId, EntityId};
 use crate::linalg::EnvelopeSolver;
+use crate::offset::NothingLeft;
 use crate::sketch::Sketch;
 use glam::DVec2;
 use indexmap::IndexMap;
@@ -1362,6 +1363,23 @@ fn run_weighted(sk: &mut Sketch, opts: &SolveOptions, drag: &[DragTarget], allow
     }
 }
 
+fn nothing_left() -> SolveReport {
+    failed("nothing of an offset is left at its distance")
+}
+
+fn failed(reason: &str) -> SolveReport {
+    SolveReport {
+        status: SolveStatus::Failed { reason: reason.into() },
+        dof: None,
+        entity_states: IndexMap::new(),
+        redundant: Vec::new(),
+        invalid: Vec::new(),
+        iterations: 0,
+        max_residual: f64::INFINITY,
+        drag_solved: false,
+    }
+}
+
 /// Of the driving dimensions `dims` the rest already fixes here, those it still fixes on a nearby configuration: the
 /// rest settled from a nudged start with the dimension driven, then the dimension driving at what it measures there.
 /// One that only meets the rest at a singular point is kept, as live keeps it (asm-welding-config 9c7704's Sketch 13:
@@ -1638,6 +1656,7 @@ fn analyze(sk: &Sketch, sys: &mut System, out: &Outcome, conflicting: &[Constrai
         };
         states.insert(e.id, st);
     }
+    sk.copies_take_states(&mut states);
     Analysis { dof, states, redundant: dedup_sorted(redundant), over: Vec::new() }
 }
 
@@ -2194,7 +2213,87 @@ impl Sketch {
         self.cache.quick = on;
     }
 
+    /// Solves the sketch, the offset copies of its splines, conics and ellipses put on their sources' offset before and
+    /// after. A sketch that can't be solved so (a dimension on the copy that moves its source) is solved for them too.
     pub fn solve_with(&mut self, opts: &SolveOptions) -> SolveReport {
+        if self.cache.new_offsets.is_empty() {
+            return self.solve_placing(opts);
+        }
+        let before = self.clone();
+        let new = std::mem::take(&mut self.cache.new_offsets);
+        let rep = self.solve_placing(opts);
+        if rep.is_solved() && new.iter().any(|d| self.copies_stray(*d)) {
+            *self = before;
+            return failed("an offset's copy can't keep to its new distance");
+        }
+        rep
+    }
+
+    fn solve_placing(&mut self, opts: &SolveOptions) -> SolveReport {
+        self.note_cut_copies();
+        if !self.has_followers() {
+            return self.solve_sketch(opts);
+        }
+        let before = self.clone();
+        let place = |sk: &mut Sketch| match sk.place_offset_copies() {
+            Ok(_) => sk.solve_then_place(|sk| sk.solve_sketch(opts)),
+            Err(_) => Err(NothingLeft),
+        };
+        let mut rep = place(self);
+        if rep.as_ref().is_ok_and(|r| !r.is_solved()) {
+            let mut slid = before.clone();
+            slid.cache.ends_slide = true;
+            if slid.any_end_slides()
+                && let Ok(r) = place(&mut slid)
+                && r.is_solved()
+            {
+                slid.cache.ends_slide = false;
+                *self = slid;
+                rep = Ok(r);
+            }
+        }
+        match rep {
+            Ok(rep) if rep.is_solved() => rep,
+            Ok(rep) => {
+                let mut both = before.clone();
+                both.cache.copies_solved = true;
+                let mut tried = both.solve_sketch(opts);
+                // (Beside the other pieces a piece's own distance counts as one too many.)
+                if !tried.conflicting().is_empty() && both.only_pieces(tried.conflicting()) {
+                    tried.status = SolveStatus::Solved;
+                }
+                both.cache.copies_solved = false;
+                if !tried.is_solved() {
+                    // (An offset that can't be solved for stays as it was.)
+                    if self.conflicting_offset(&rep) {
+                        *self = before;
+                    }
+                    return rep;
+                }
+                *self = both;
+                tried
+            }
+            Err(NothingLeft) => {
+                *self = before;
+                nothing_left()
+            }
+        }
+    }
+
+    /// `solve`, then the copies put where their sources now are, and what hangs on them solved again.
+    fn solve_then_place(&mut self, solve: impl Fn(&mut Sketch) -> SolveReport) -> Result<SolveReport, NothingLeft> {
+        let mut rep = solve(self);
+        // (A cut end that slides along its offset takes more turns.)
+        for _ in 0..8 {
+            if !rep.is_solved() || !self.place_offset_copies()? {
+                break;
+            }
+            rep = solve(self);
+        }
+        Ok(rep)
+    }
+
+    fn solve_sketch(&mut self, opts: &SolveOptions) -> SolveReport {
         let snapshot = self.clone();
         if opts.constructive {
             self.solve_about_pattern_centres(opts);
@@ -2596,6 +2695,36 @@ impl Sketch {
     /// Constraint states come from the last analysis if the sketch structure
     /// has not changed since.
     pub fn drag(&mut self, handles: &[(DragHandle, DVec2)]) -> SolveReport {
+        self.note_cut_copies();
+        if !self.has_followers() {
+            return self.drag_sketch(handles);
+        }
+        let before = self.clone();
+        // (A copy pulled itself takes its source along.)
+        self.cache.copies_solved = self.pulls_a_copy(handles);
+        self.cache.ends_slide = true;
+        let rep = self.drag_sketch(handles);
+        self.cache.copies_solved = false;
+        let placed = self.place_offset_copies();
+        self.cache.ends_slide = false;
+        match placed {
+            Ok(true) => {
+                let solved = self.solve_sketch(&SolveOptions { analyze: false, ..Default::default() });
+                if !solved.is_solved() {
+                    *self = before;
+                    return SolveReport { drag_solved: false, ..solved };
+                }
+            }
+            Ok(false) => {}
+            Err(NothingLeft) => {
+                *self = before;
+                return nothing_left();
+            }
+        }
+        rep
+    }
+
+    fn drag_sketch(&mut self, handles: &[(DragHandle, DVec2)]) -> SolveReport {
         if let Some(report) = self.drag_slotted_path(handles) {
             return report;
         }
