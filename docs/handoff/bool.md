@@ -2,34 +2,33 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, rust_boolean.cpp, boolean.cpp's unify), the Shell builder (shell.cpp,
 shell_sheets.cpp, shell_smooth.cpp), Thicken, the speed of Booleans, Shell and Split. Rulings: docs/DECISIONS.md.
-History, and the long state up to 12-27 18:18: docs/handoff/archive/bool.md (grep it by ticket name). Updated 12-28 13:28 UTC.
+History, and the long state up to 12-27 18:18: docs/handoff/archive/bool.md (grep it by ticket name). Updated 12-28 13:56 UTC.
 Paths c2/… are in /root/bool-scratch; bool-keep on the Macs is ~/noshape-host/bool-keep; g1225 is vibe2 ~/tmp/bool/g1225.
 
-## RESUME HERE (12-28 13:28 UTC)
+## RESUME HERE (12-28 13:56 UTC)
 NEWEST FIRST; WHERE AN OLDER LINE BELOW SAYS OTHERWISE, THIS BLOCK HOLDS.
-A. LEAD'S PLAN (13:26): core's fillet change AND the Shell stack both go into 0.4.122 (05:00 cut), both on main by ~02:30, core's first. BOTH MACS ARE AWAY today
-   (ymini2 since 13:08, ymini off limits until 17:40): core's gate runs wholly on vibe2; for the stack the kernel suite on vibe2 is enough, a Mac run is a bonus.
+A. LEAD'S PLAN (13:26): core's fillet change AND the Shell stack both go into 0.4.122 (05:00 cut), both on main by ~02:30, core's first. ymini2 is back
+   (13:36; core's picks go first there), ymini off limits until 17:40: core's gate runs wholly on vibe2; for the stack the kernel suite on vibe2 is enough, a Mac run is a bonus.
    Nothing big on vibe2 outside its slot (about 5 GB free); don't move my builds ahead in its build queue.
    CORE'S GATE, armed, NOTHING QUEUED: core's final sha comes ~15:30 in the relay file core-to-bool-1228.md, with an environment variable that prints a line where
    the changed place runs. Then ONE command: `bash c2/mc/again.sh <sha>` (merges it onto main 09129003a6 in bool-newton, which must be clean; prints how many of
    main's own commits it brings along: 0 wanted). It starts bool-mcb2 (vibe2 program, c2/mc/build.out "MCB END") and bool-mc (c2/mc/gate.sh, a ticket each: pair1 =
    242 documents + own chamfer picks, pair2 = own edge + face, pair3 = public edge + chamfer, pair4 = public face, times0-2 alone; gate.out "MC END"; ticket pids in
-   c2/mc/tickets). Step script: c2/mc/mc-step.sh = vibe2 trim/mc.sh. None of it has run yet, only bash -n. Send the lead pair1's ticket pid once it is queued.
-   Baseline still in vibe2's build queue: unit bool-mcb -> c2/mc/base.out "BASE OK" (c2/mc/base2.sh, up to five tries); it must be there before the sha comes.
+   c2/mc/tickets). Step script: c2/mc/mc-step.sh = vibe2 trim/mc.sh. A trial in small ran
+   through on vibe2 13:41 (c2/mc/dry, all seven kinds of part, rc 0). Send the lead pair1's ticket pid once it is queued.
+   ITS TICKETS MUST BE QUEUED BEFORE 17:12 (the nightly tests queue then). Tell the lead at 15:00 if the baseline hasn't started building.
+   Baseline 4th in vibe2's build queue 13:54 (a paused build there goes on by itself: don't restart it): unit bool-mcb -> c2/mc/base.out "BASE OK" (c2/mc/base2.sh, up to five tries); it must be there before the sha comes.
    core's changed place + dock's "USB Pencere R" (253 ms in v0.4.120) and "Kapak Alt R" (156 ms) by name in the times. Tell core keepvert goes with bool-sewn's gate.
-A2. THE SHELL STACK: bool-stackland = parked/bool-stackland = 2d67d7eb62 (the bool-soon worktree stands on it, leave it there). The three red tests are mended:
-   hose cups (all four faces as live: 30, 22, 41, 33), bent pipe (main fails too; now two walls, half the pipe's volume). Since then, for outward Shells:
-   2044cab286 (a corner of three walls is no wall too thick; three-blocks faces 0, 2, 5, 22, 26, 27 at 2 mm take 1.4 to 2 s, main 4 to 5; faces 0/5 = 59,774.29 and
-   22/27 = 60,566.29 mm3, right by points), 1099d73245 (those four rows in hollows/expected.tsv, a T2 test the kernel suite doesn't run), 2d67d7eb62 (the check's
-   points stepped over flat walls: 2044cab286 refused neck-to-12-percent_00_o2's right body, 30,574.29, on 1 point of 24; now 300 points and more).
-   ALL OUTWARD ROWS AGAIN with that build (vb/ws.ttf): unit bool-outf -> c2/stk/red/outrows-ttf/rows0, rows1 ("OUT END" in each, ~13:40); `python3 c2/stk/red/tabf.py`
-   = against the table (0 of the first 43 differ; 0 wanted). In turns against main: blocks-on-a-web_02/13_o2 twice as fast, block-with-void_09_o2 14 % slower.
-   THEN: `python3 c2/ss2/tick.py` prints the rows for SHELL-GIVE-UP-SOONER (inward ones under the ruling DECISIONS 83d44a4a7e, and bodies wrong before that now take
-   longer; leave out cone-ring-p, an error in both; an "OUT-SAME" row: time it in turns against vb/ws.gg first): into the ticket on bool-stackland, docs only.
-   RUNNING from bool-soon: bool-x86 -> c2/stk/x86/all.out "X86 END brep 0 kernel 0" (wanted; brep part afa63d60e0's, crates/brep unchanged since; kernel part
-   2d67d7eb62's), bool-stk8 on spark -> c2/stk/sp/go8.out "STK END" (ARM, an early warning only), bool-mact -> c2/stk/mg/all.out (bonus, waits for ymini2).
-   GATE, straight behind core's parts: `bash c2/ss2/gate/go3.sh 2d67d7eb62` as a unit (refuses unless x86 is green; builds the merge onto 09129003a6, clears the old
-   stack's results, then walk, pin, pout, times, a ticket each; "STG3 END"). Not run yet, only bash -n. Baseline = cli-seal's stored results: main's kernel has
+A2. THE SHELL STACK: bool-stackland = parked/bool-stackland = 4fe267e975 (the bool-soon worktree stands on it, leave it there). The three red tests are mended:
+   hose cups (all four faces as live: 30, 22, 41, 33), bent pipe (main fails too; now two walls, half the pipe's volume). Outward corners: 2044cab286, 1099d73245 (table),
+   2d67d7eb62 (300 points and more). 4aa4e80c91 = SHELL-GIVE-UP-SOONER names every slower made-up Shell (done; outward ones with the same body are all under 20 % in turns).
+   4fe267e975 = a variable named `far` renamed: build.rs defines near and far empty on every system, so 2d67d7eb62 did NOT compile; the Mac's build found it 13:41.
+   My drivers now use the same setting (vb/b.sh); vb/ws.ttg = 4fe267e975, three bodies as before. ALL 364 outward rows are as in the table (vb/ws.ttf, 2d67d7eb62).
+   RUNNING from bool-soon: bool-x86 -> c2/stk/x86/all.out "X86 END brep 0 kernel 0" (wanted; brep waits 5th in vibe2's build queue; the kernel part takes 4fe267e975),
+   bool-mact -> c2/stk/mg/all.out "MACT END" (ymini2, waits until core's runs there are through; a bonus). The spark run is stopped, not needed.
+   GATE, straight behind core's parts: `bash c2/ss2/gate/go3.sh 4fe267e975` as a unit (refuses unless x86 is green; builds the merge onto 09129003a6, clears the old
+   stack's results, then walk, pin, pout, times, a ticket each; "STG3 END"). Its trial in small: unit bool-dry2 -> c2/mc/dry/dry2.out
+   "DRYRUN END" (also every 40th of core's picks: are bodies built at all?). Baseline = cli-seal's stored results: main's kernel has
    changed since only in mesh*.cpp. g++-13 clean 13:22. Then clippy, rebase, land.
    After landing tell the lead: main's Ok on the jack at 2 mm (11,646.64) is wrong and changes; SHELL-INWARD-WALL-STOPS-SHORT by name for qa;
    neck-to-a-folding-block 0, 2, 5; three-blocks_05/27 outward; the slower ones by name; documents whose volume changes; send qa the slow cases.
@@ -39,10 +38,16 @@ A3. SLOW MADE-UP SHELLS (GO4 END: 1,232 rows, c2/ss2/slowrow.py): covered by the
    parked/bool-housing2's last commit takes about a third to a half of the extra time off them (one round each, c2/ss2/h2t.out), none of it all.
 A4. INTERFERENCE SPEED-UP: parked/bool-isect2 rebased = 4d8e0bc2c3. Its gate has NOT run (the build refused, main had moved): c2/isect/v/go2.sh 4d8e0bc2c3 after core's
    gate, "ISECT2 END 0" and 0 differ, then land.
-B0. REBASED 13:07: parked/bool-housing2 = 764d034acf = the long splines and the housing (5 commits) on the stack 2d67d7eb62; it replaces bool-longspline 8ff7df4a1f
-   and bool-housing ee6ab80fed named below. Driver vb/ws.h2. Neither its Rust tests nor its gate have run. bool-planar is still on the old commits.
-B1. LEFTOVER PICKS: redo, ps and all are through (c2/gate/rep/*.log, not judged yet); "slow" lost its connection 13:27: NOT RUN, again after core's gate
-   (vibe2 `~/bin/slot bash tmp/bool/g1225/tick.sh slow`). "ALL END" in run2.out doesn't mean slow ran.
+B0. parked/bool-housing2 = 3ae3de93f7 (13:45: on the stack 4fe267e975, two more `far` renamed, compiles with the product's settings) = the long splines and the
+   housing; replaces bool-longspline 8ff7df4a1f and bool-housing ee6ab80fed named below. Driver vb/ws.h3. No Rust tests, no gate yet. bool-planar is still on the old
+   commits. Its private pairs (c2/spl/priv11.out, goes on in unit bool-long11): the two "DIFFERS" so far were only timeouts, right in all versions.
+B1. LEFTOVER PICKS, judged (vibe2 g1225/pjudge.py <out>): redo 40 of 40, ps 10 of 10 same; all: 197 of 202 same, 3 springs slower (known), linear-rail
+   (-100 0.0036 3.1922) out 1 mm NOT MEASURED (ended from outside), draft-pool-hang-2133 (-30.4021 -3.3864 21.33) out 1 mm Ok -> Error between two OLD programs: run
+   again with 0.4.118, 0.4.120, cli-main, cli-seal: unit bool-pool -> c2/gate/rep/pool.out "POOL END". A real lost Ok: to the lead with the case.
+   "slow" (g1225/tick.sh slow) and hv/run2.sh: ended by vibe2's guard 13:30 while waiting, NOT RUN; queue again after core's gate.
+B2. QUIET TIME: SHELL-SPROCKET-OUTWARD (c2/tooth: public sprocket, face 4 tip, 73 gullet, 32 flat; W_METHOD=5 forces the offset sheets; five.out "FIVE END").
+   Outward the sheets run only where the opening joins a neighbour smoothly, so the slabs get it (over 96 s of CPU). Draft: parked/bool-sprocket.
+   boolean.cpp:15476 warns with Apple clang (captured structured bindings, on main since 37a0b703700): mend with the next kernel change.
 B. AFTER THE STACK: parked/bool-longspline 8ff7df4a1f (on bool-stack-r1; bool-coreg stands on it, clean; ticket and the 24 rows are in). Extruded splines: a
    sheet runs on along the curve's end tangents; an inward Shell where a spline curves tighter than the wall. 136 Shells of six spline parts: 127 as main, 9
    main's errors, right by points; 138 of the arch turned, mirrored, moved and of five more splines: all as main or right, but for a quarter turn (C).

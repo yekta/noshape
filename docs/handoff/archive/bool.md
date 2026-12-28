@@ -8336,3 +8336,18 @@ A2. THE SHELL STACK: bool-stackland = parked/bool-stackland = 2044cab286 (the bo
    kernel has changed since only in mesh*.cpp. The hose cups and the bent pipe are done by driver (c2/stk/red/hosec.out). Then clippy, rebase, land.
    After landing tell the lead: main's Ok on the jack at 2 mm (11,646.64) is wrong and changes; SHELL-INWARD-WALL-STOPS-SHORT by name for qa;
    neck-to-a-folding-block 0, 2, 5; three-blocks_05/27 outward; the slower ones by name; documents whose volume changes; send qa the slow cases.
+## Taken out of the handoff 12-28 13:56 UTC (finished or replaced)
+A2. THE SHELL STACK: bool-stackland = parked/bool-stackland = 2d67d7eb62 (the bool-soon worktree stands on it, leave it there). The three red tests are mended:
+   hose cups (all four faces as live: 30, 22, 41, 33), bent pipe (main fails too; now two walls, half the pipe's volume). Since then, for outward Shells:
+   2044cab286 (a corner of three walls is no wall too thick; three-blocks faces 0, 2, 5, 22, 26, 27 at 2 mm take 1.4 to 2 s, main 4 to 5; faces 0/5 = 59,774.29 and
+   22/27 = 60,566.29 mm3, right by points), 1099d73245 (those four rows in hollows/expected.tsv, a T2 test the kernel suite doesn't run), 2d67d7eb62 (the check's
+   points stepped over flat walls: 2044cab286 refused neck-to-12-percent_00_o2's right body, 30,574.29, on 1 point of 24; now 300 points and more).
+   ALL OUTWARD ROWS AGAIN with that build (vb/ws.ttf): unit bool-outf -> c2/stk/red/outrows-ttf/rows0, rows1 ("OUT END" in each, ~13:40); `python3 c2/stk/red/tabf.py`
+   = against the table (0 of the first 43 differ; 0 wanted). In turns against main: blocks-on-a-web_02/13_o2 twice as fast, block-with-void_09_o2 14 % slower.
+   THEN: `python3 c2/ss2/tick.py` prints the rows for SHELL-GIVE-UP-SOONER (inward ones under the ruling DECISIONS 83d44a4a7e, and bodies wrong before that now take
+   longer; leave out cone-ring-p, an error in both; an "OUT-SAME" row: time it in turns against vb/ws.gg first): into the ticket on bool-stackland, docs only.
+   RUNNING from bool-soon: bool-x86 -> c2/stk/x86/all.out "X86 END brep 0 kernel 0" (wanted; brep part afa63d60e0's, crates/brep unchanged since; kernel part
+   2d67d7eb62's), bool-stk8 on spark -> c2/stk/sp/go8.out "STK END" (ARM, an early warning only), bool-mact -> c2/stk/mg/all.out (bonus, waits for ymini2).
+B0. REBASED 13:07: parked/bool-housing2 = 764d034acf = the long splines and the housing (5 commits) on the stack 2d67d7eb62; it replaces bool-longspline 8ff7df4a1f
+   and bool-housing ee6ab80fed named below. Driver vb/ws.h2. Neither its Rust tests nor its gate have run. bool-planar is still on the old commits.B1. LEFTOVER PICKS: redo, ps and all are through (c2/gate/rep/*.log, not judged yet); "slow" lost its connection 13:27: NOT RUN, again after core's gate
+   (vibe2 `~/bin/slot bash tmp/bool/g1225/tick.sh slow`). "ALL END" in run2.out doesn't mean slow ran.
