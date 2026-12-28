@@ -680,6 +680,10 @@ pub struct RefDoc {
     /// Another document's Main as it is now (the Version graph's Main row pins it); `None` for this document's own
     /// workspace references, which are on Main already.
     pub main: Option<noshape_store::MicroversionId>,
+    /// Its assembly's own references are out of date: Update makes a new version of it (live hm1227-asm-updnest2).
+    pub make: bool,
+    /// Used only inside a linked assembly, which moves it when its own new version is made: by how many instances.
+    pub inside: Option<usize>,
 }
 
 /// The Version graph's Main row as a pick (the other picks index `RefDoc::versions`).
@@ -694,6 +698,14 @@ impl RefDoc {
         self.versions.get(pick).map(|v| v.label.clone()).unwrap_or_default()
     }
 
+    /// `None`: this document's own references, on Main already.
+    fn choice(&self, pick: usize) -> Option<crate::derived::VersionChoice> {
+        if pick == PICK_MAIN {
+            return self.main.map(|head| crate::derived::VersionChoice { label: "Main".into(), microversion: head });
+        }
+        self.versions.get(pick).cloned()
+    }
+
     /// The Version graph's rows: Main, then the versions newest first and Start.
     pub fn picker_rows(&self) -> Vec<String> {
         std::iter::once("Main".to_string()).chain(self.versions.iter().map(|v| v.label.clone())).collect()
@@ -702,6 +714,7 @@ impl RefDoc {
 
 /// The open Reference manager: tab (0 Update to latest, 1 Selective
 /// update), documents, checked rows and per-row chosen versions.
+#[derive(Clone)]
 pub struct RefManager {
     /// Change to version…: only these instances (else every reference).
     pub scope: Option<Vec<InstanceId>>,
@@ -714,9 +727,82 @@ pub struct RefManager {
     /// The row's control a click left with the keyboard: "checkbox" or "button" (the ⎇) (live
     /// ver-linked-selective-update).
     pub focus: Option<&'static str>,
+    /// New versions of linked documents are being made.
+    pub updating: bool,
+}
+
+impl RefManager {
+    /// Whether Update moves row `i`.
+    fn updates(&self, i: usize) -> bool {
+        let d = &self.docs[i];
+        if self.tab == 1 { self.checked.contains(&i) && self.to_label(i) != d.current } else { d.newer }
+    }
+
+    /// Row `i`'s new version has to be made: Update to latest only. Selective update lists this assembly's own
+    /// references, "V1 ⇨ V1" with nothing to update for such a one (live hm1228-asm-updsel).
+    fn makes(&self, i: usize) -> bool {
+        self.tab == 0 && self.docs[i].make
+    }
+
+    fn to_label(&self, i: usize) -> String {
+        if self.makes(i) { "new version".into() } else { self.docs[i].pick_label(self.chosen.get(&i).copied().unwrap_or(0)) }
+    }
+
+    pub fn panel(&self) -> crate::reference_panel::ReferencePanel {
+        use crate::reference_panel::{ReferencePanel, ReferenceRow};
+        let pick = |i: usize| self.chosen.get(&i).copied().unwrap_or(0);
+        // Update to latest lists only what has a newer version (live hm1223-refdlg).
+        let listed = self.docs.iter().enumerate().filter(|(_, d)| if self.tab == 1 { d.inside.is_none() } else { d.newer });
+        ReferencePanel {
+            updating: self.updating,
+            tab: self.tab,
+            // This document's own row (Change to version…) isn't a newer one (live asm-menu-change-to-version).
+            newer: self.docs.iter().filter(|d| d.newer).count(),
+            rows: listed.map(|(i, d)| ReferenceRow { name: d.name.clone(), current: d.current.clone(), to: self.to_label(i), checked: self.checked.contains(&i), thumbnail: d.thumbnail.clone() }).collect(),
+            graph: self.picking.and_then(|i| self.docs.get(i).map(|d| (d.name.clone(), d.picker_rows(), if pick(i) == PICK_MAIN { 0 } else { pick(i) + 1 }))),
+        }
+    }
+}
+
+/// The new versions Update made of the linked documents that were out of date inside, by row.
+type VersionsMade = HashMap<usize, crate::derived::VersionChoice>;
+
+/// The documents out of date inside a linked assembly, each once, the outer ones first.
+fn inner_documents<'a>(newer: &'a noshape_ops::nested_updates::Newer, out: &mut Vec<&'a noshape_ops::nested_updates::Inside>) {
+    for i in &newer.inside {
+        if !out.iter().any(|x| x.path == i.path && x.from == i.from) {
+            out.push(i);
+        }
+        inner_documents(&i.newer, out);
+    }
+}
+
+/// The row of another document in use at `mv`, if it has something newer (`make`: a version yet to be made).
+fn linked_doc(path: std::path::PathBuf, keys: Vec<String>, mv: noshape_store::MicroversionId, make: bool, inside: Option<usize>) -> Option<RefDoc> {
+    let info = crate::derived::external_doc_info(&path).ok()?;
+    let head = info.versions.iter().find(|v| v.label == "Current state").map(|v| v.microversion);
+    let mut versions: Vec<crate::derived::VersionChoice> = info.versions.iter().filter(|v| v.label != "Current state").cloned().collect();
+    if !make && versions.first().is_none_or(|v| v.microversion == mv) {
+        return None;
+    }
+    let current = versions.iter().find(|v| v.microversion == mv).map(|v| v.label.clone()).or_else(|| (head == Some(mv)).then(|| "Main".to_string())).unwrap_or_else(|| format!("state {}", mv.short()));
+    // The Version graph ends at the document's Start (live ver-linked-selective-update).
+    if let Some(start) = info.start {
+        versions.push(crate::derived::VersionChoice { label: info.start_name.clone(), microversion: start });
+    }
+    let thumbnail = crate::assembly_hooks::file_thumbnail(&path);
+    Some(RefDoc { name: info.name, current, versions, keys, path, thumbnail, newer: true, main: head, make, inside })
 }
 
 impl AssemblyView {
+    /// What another document's reference can be brought up to (looked up in the background when the assembly opened).
+    fn newer_reference(&self, key: &str) -> Option<noshape_ops::nested_updates::Newer> {
+        match self.ext_updates.get(key) {
+            Some(n) => n.clone(),
+            None => crate::derived::ExternalRef::parse(key).and_then(|r| noshape_ops::nested_updates::newer(&r)),
+        }
+    }
+
     /// Referenced documents that have newer versions.
     fn referenced_docs(&self, scope: Option<&[InstanceId]>, cx: &App) -> Vec<RefDoc> {
         let mut out = Vec::new();
@@ -735,7 +821,7 @@ impl AssemblyView {
             }
             if !versions.is_empty() {
                 let thumbnail = dm.session.store.get_meta("thumbnail").ok().flatten().as_deref().and_then(crate::library::decode_thumbnail);
-                out.push(RefDoc { name: dm.name(), current: dm.session.store.branch(dm.session.branch).map(|b| b.name).unwrap_or_else(|_| "Main".into()), versions, keys: Vec::new(), path: dm.session.path.clone(), thumbnail, newer: false, main: None });
+                out.push(RefDoc { name: dm.name(), current: dm.session.store.branch(dm.session.branch).map(|b| b.name).unwrap_or_else(|_| "Main".into()), versions, keys: Vec::new(), path: dm.session.path.clone(), thumbnail, newer: false, main: None, make: false, inside: None });
             }
         }
         // Other documents (and this one pinned to a version).
@@ -753,21 +839,15 @@ impl AssemblyView {
                 None => by_path.push((r.path.clone(), vec![k.to_string()], r.microversion)),
             }
         }
-        for (path, keys, mv) in by_path {
-            let Ok(info) = crate::derived::external_doc_info(&path) else { continue };
-            let head = info.versions.iter().find(|v| v.label == "Current state").map(|v| v.microversion);
-            let mut versions: Vec<crate::derived::VersionChoice> = info.versions.iter().filter(|v| v.label != "Current state").cloned().collect();
-            if versions.first().is_none_or(|v| v.microversion == mv) {
-                continue;
-            }
-            let current = versions.iter().find(|v| v.microversion == mv).map(|v| v.label.clone()).or_else(|| (head == Some(mv)).then(|| "Main".to_string())).unwrap_or_else(|| format!("state {}", mv.short()));
-            // The Version graph ends at the document's Start (live ver-linked-selective-update).
-            if let Some(start) = info.start {
-                versions.push(crate::derived::VersionChoice { label: info.start_name.clone(), microversion: start });
-            }
-            let thumbnail = crate::assembly_hooks::file_thumbnail(&path);
-            out.push(RefDoc { name: info.name, current, versions, keys, path, thumbnail, newer: true, main: head });
+        // Update all goes through a linked assembly that is out of date inside (live hm1227-asm-updnest2).
+        let nested: Vec<Vec<noshape_ops::nested_updates::Newer>> = by_path.iter().map(|(_, keys, _)| if scope.is_some() { Vec::new() } else { keys.iter().filter_map(|k| self.newer_reference(k)).filter(|n| n.version.is_none()).collect() }).collect();
+        let mut inner = Vec::new();
+        nested.iter().flatten().for_each(|n| inner_documents(n, &mut inner));
+        inner.retain(|i| !by_path.iter().any(|(p, _, mv)| *p == i.path && *mv == i.from));
+        for ((path, keys, mv), nested) in by_path.into_iter().zip(&nested) {
+            out.extend(linked_doc(path, keys, mv, !nested.is_empty(), None));
         }
+        out.extend(inner.into_iter().filter_map(|i| linked_doc(i.path.clone(), Vec::new(), i.from, i.newer.version.is_none(), Some(i.instances))));
         out
     }
 
@@ -780,7 +860,7 @@ impl AssemblyView {
         // Change to version… on this document's own parts opens on Selective update (live asm-menu-change-to-version);
         // with a newer version of a linked document, on Update to latest (live 604–607).
         let tab = u8::from(scope.is_some() && docs.iter().all(|d| !d.newer));
-        self.ui.ref_manager = Some(RefManager { scope, tab, docs, checked: HashSet::new(), chosen: HashMap::new(), picking: None, focus: None });
+        self.ui.ref_manager = Some(RefManager { scope, tab, docs, checked: HashSet::new(), chosen: HashMap::new(), picking: None, focus: None, updating: false });
         cx.notify();
     }
 
@@ -800,17 +880,8 @@ impl AssemblyView {
         self.ext_updates.iter().any(|(k, v)| v.is_some() && crate::derived::ExternalRef::parse(k).is_some_and(|r| r.path != *own))
     }
 
-    /// Move one document's references to `version` (index into its versions).
-    fn update_reference(&mut self, d: &RefDoc, version: usize, scope: Option<&[InstanceId]>, cx: &mut Context<Self>) -> usize {
-        let to = match (version, d.main) {
-            // This document's workspace references are on Main already.
-            (PICK_MAIN, None) => return 0,
-            (PICK_MAIN, Some(head)) => crate::derived::VersionChoice { label: "Main".into(), microversion: head },
-            _ => match d.versions.get(version) {
-                Some(v) => v.clone(),
-                None => return 0,
-            },
-        };
+    /// Move one document's references to the version `to`.
+    fn update_reference(&mut self, d: &RefDoc, to: &crate::derived::VersionChoice, scope: Option<&[InstanceId]>, cx: &mut Context<Self>) -> usize {
         let scope: Option<Vec<InstanceId>> = scope.map(|s| s.to_vec());
         if d.keys.is_empty() {
             // Workspace references of this document become version references.
@@ -830,37 +901,90 @@ impl AssemblyView {
     /// Update all / Update selected: no message; the dialog stays open and
     /// lists what is still out of date (live 606–607).
     pub(super) fn apply_reference_manager(&mut self, cx: &mut Context<Self>) {
-        let Some(m) = self.ui.ref_manager.take() else { return };
+        let Some(m) = self.ui.ref_manager.clone().filter(|m| !m.updating) else { return };
+        let make: Vec<(usize, std::path::PathBuf, Vec<String>)> = m
+            .docs
+            .iter()
+            .enumerate()
+            .filter(|(i, d)| m.makes(*i) && d.inside.is_none())
+            .map(|(i, d)| (i, d.path.clone(), d.keys.iter().filter_map(|k| crate::derived::ExternalRef::parse(k)).map(|r| r.tab).collect()))
+            .collect();
+        if make.is_empty() {
+            return self.finish_reference_update(m, &VersionsMade::new(), cx);
+        }
+        let from = {
+            let session = &self.doc.read(cx).session;
+            format!("{} · {}", session.name(), session.doc.tab(self.tab).map(|t| t.name.clone()).unwrap_or_default())
+        };
+        if let Some(m) = &mut self.ui.ref_manager {
+            m.updating = true;
+        }
+        cx.notify();
+        cx.spawn(async move |this, cx| {
+            let made = cx.background_spawn(async move { make.into_iter().map(|(i, path, tabs)| (i, noshape_ops::nested_updates::make_version(&path, &tabs, &from))).collect::<Vec<_>>() }).await;
+            let _ = this.update(cx, |this: &mut Self, cx| {
+                let mut done = VersionsMade::new();
+                let mut failed = None;
+                for (i, v) in made {
+                    match v {
+                        Ok(v) => _ = done.insert(i, v),
+                        Err(e) => failed = Some(format!("{} could not be updated: {e:#}", m.docs[i].name)),
+                    }
+                }
+                this.finish_reference_update(m, &done, cx);
+                if let Some(e) = failed {
+                    this.message = Some((true, e));
+                    cx.notify();
+                }
+            });
+        })
+        .detach();
+    }
+
+    fn finish_reference_update(&mut self, m: RefManager, made: &VersionsMade, cx: &mut Context<Self>) {
+        // Closed while the versions were made: the references still move, the dialog stays closed.
+        let open = self.ui.ref_manager.is_some();
         let mut updated: Vec<(String, String)> = Vec::new();
         for (i, d) in m.docs.iter().enumerate() {
-            let updates = if m.tab == 1 { m.checked.contains(&i) } else { d.newer };
-            if !updates {
+            if !m.updates(i) || d.inside.is_some() {
                 continue;
             }
-            let to = d.pick_label(m.chosen.get(&i).copied().unwrap_or(0));
+            let chosen = m.chosen.get(&i).copied();
+            let to = match made.get(&i) {
+                Some(v) => Some(v.clone()),
+                // Its new version couldn't be made.
+                None if m.makes(i) => None,
+                None => d.choice(chosen.unwrap_or(0)),
+            };
+            let Some(to) = to else { continue };
             // The instances it moves (named in the toast, live ver-linked-update-all).
             let names: Vec<String> = self.assembly(cx).map(|a| a.instances.iter().filter(|x| m.scope.as_ref().is_none_or(|s| s.contains(&x.id)) && x.source.external_key().is_some_and(|k| d.keys.iter().any(|dk| dk == k))).map(|x| x.name.clone()).collect()).unwrap_or_default();
-            if self.update_reference(d, m.chosen.get(&i).copied().unwrap_or(0), m.scope.as_deref(), cx) > 0 {
-                updated.extend(names.into_iter().map(|n| (n, to.clone())));
+            if self.update_reference(d, &to, m.scope.as_deref(), cx) > 0 {
+                updated.extend(names.into_iter().map(|n| (n, to.label.clone())));
             }
         }
         // Live: "Version of Part 1 <1> updated to V2." after Update all (ver-linked-update-all); Update selected says
-        // nothing (ver-linked-selective-update).
-        if m.tab == 0 && !updated.is_empty() {
-            let to = updated[0].1.clone();
-            let names: Vec<String> = updated.into_iter().map(|(n, _)| n).collect();
-            self.message = Some((false, format!("Version of {} updated to {to}.", names.join(", "))));
+        // nothing (ver-linked-selective-update). More than one, those moved in the linked documents counted too:
+        // "Versions of 2 instances updated." (hm1227-asm-updnest2).
+        if m.tab == 0 && let Some((name, to)) = updated.first() {
+            let inside: usize = if made.is_empty() { 0 } else { m.docs.iter().filter_map(|d| d.inside).sum() };
+            let text = match updated.len() + inside {
+                1 => format!("Version of {name} updated to {to}."),
+                n => format!("Versions of {n} instances updated."),
+            };
+            self.message = Some((false, text));
         }
         let mut docs = self.referenced_docs(m.scope.as_deref(), cx);
         // On Selective update a document brought up to date stays listed, "V2 ⇨ V2", no longer counted (live
         // ver-linked-selective-update); Update to latest drops it (ver-linked-update-all).
         for (i, d) in m.docs.into_iter().enumerate() {
             if m.tab == 1 && m.checked.contains(&i) && d.newer && !docs.iter().any(|x| x.path == d.path) {
-                let to = d.pick_label(m.chosen.get(&i).copied().unwrap_or(0));
-                docs.push(RefDoc { current: to, newer: false, ..d });
+                let current = d.pick_label(m.chosen.get(&i).copied().unwrap_or(0));
+                docs.push(RefDoc { current, newer: false, make: false, ..d });
             }
         }
-        self.ui.ref_manager = Some(RefManager { scope: m.scope, tab: m.tab, docs, checked: HashSet::new(), chosen: HashMap::new(), picking: None, focus: None });
+        docs.sort_by_key(|d| d.inside.is_some());
+        self.ui.ref_manager = open.then(|| RefManager { scope: m.scope, tab: m.tab, docs, checked: HashSet::new(), chosen: HashMap::new(), picking: None, focus: None, updating: false });
         self.check_external_updates(cx);
         self.refresh_scene(true, cx);
         cx.notify();
@@ -868,23 +992,17 @@ impl AssemblyView {
 
     /// The 330x433 "Reference manager" dialog docked at the top left.
     pub(super) fn render_reference_manager(&mut self, cx: &mut Context<Self>) -> Option<AnyElement> {
-        use crate::reference_panel::{ReferenceAct, ReferencePanel, ReferenceRow};
+        use crate::reference_panel::ReferenceAct;
         let m = self.ui.ref_manager.as_ref()?;
-        let pick = |i: usize| m.chosen.get(&i).copied().unwrap_or(0);
-        // Update to latest lists only what has a newer version (live hm1223-refdlg).
-        let rows = m.docs.iter().enumerate().filter(|(_, d)| m.tab == 1 || d.newer).map(|(i, d)| ReferenceRow { name: d.name.clone(), current: d.current.clone(), to: d.pick_label(pick(i)), checked: m.checked.contains(&i), thumbnail: d.thumbnail.clone() }).collect();
-        // This document's own row (Change to version…) isn't a newer one (live asm-menu-change-to-version).
-        let panel = ReferencePanel {
-            tab: m.tab,
-            newer: m.docs.iter().filter(|d| d.newer).count(),
-            rows,
-            graph: m.picking.and_then(|i| m.docs.get(i).map(|d| (i, d))).map(|(i, d)| (d.name.clone(), d.picker_rows(), if pick(i) == PICK_MAIN { 0 } else { pick(i) + 1 })),
-        };
+        let panel = m.panel();
         let view = cx.entity();
         Some(panel.render(
             Rc::new(move |act, _, cx| {
                 view.update(cx, |this, cx| {
                     let Some(m) = &mut this.ui.ref_manager else { return };
+                    if m.updating && !matches!(act, ReferenceAct::Close) {
+                        return;
+                    }
                     match act {
                         ReferenceAct::Close => this.ui.ref_manager = None,
                         ReferenceAct::Tab(tab) => m.tab = tab,

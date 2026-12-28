@@ -1120,6 +1120,83 @@ fn selective_updates_version_graph_picks_and_ticks_the_row(cx: &mut TestAppConte
     });
 }
 
+/// Live hm1227-asm-updnest2: A holds B at V1, B holds C at V1, only C has a V2. A's Reference manager lists both, "B V1 ⇨
+/// new version" and "C V1 ⇨ V2"; Update all makes B's V2, says "Versions of 2 instances updated." and stays open, empty.
+#[gpui::test]
+fn update_all_makes_a_new_version_of_an_assembly_out_of_date_inside(cx: &mut TestAppContext) {
+    cx.update(gpui_kit::init);
+    crate::assembly_hooks::register_for_tests();
+    let dir = noshape_ui_test_support::test_dir("noshape-asm-ui-nested-update");
+    std::fs::create_dir_all(&dir).unwrap();
+    let [inner, middle, top] = ["inner", "middle", "top"].map(|n| dir.join(format!("{n}.noshape")));
+    for p in [&inner, &middle, &top] {
+        for ext in ["", "-wal", "-shm"] {
+            let _ = std::fs::remove_file(format!("{}{ext}", p.display()));
+        }
+    }
+    {
+        let mut ctx = Ctx::new();
+        let [c, b, a] = [&inner, &middle, &top].map(|p| p.to_str().unwrap());
+        call(&mut ctx, "document_create", json!({ "path": c }));
+        let sk = call(&mut ctx, "sketch_create", json!({ "plane": "plane:top" }))["sketch"].clone();
+        let d = call(&mut ctx, "sketch_draw", json!({ "sketch": sk, "shapes": [{ "tool": "corner_rectangle", "points": [[0, 0], [40, 20]] }] }));
+        call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": [d["regions"][0]["id"].clone()], "depth": "10 mm", "operationType": "NEW" } }));
+        call(&mut ctx, "history_create_version", json!({ "name": "V1" }));
+        call(&mut ctx, "document_create", json!({ "path": b }));
+        call(&mut ctx, "assembly_insert", json!({ "source": "Part Studio 1", "part": "Part 1", "document": c, "version": "V1" }));
+        call(&mut ctx, "history_create_version", json!({ "name": "V1" }));
+        // A second instance in B's workspace, in no version: the new version takes it along, unasked, and the toast
+        // doesn't count it (live hm1228-asm-updown).
+        call(&mut ctx, "assembly_insert", json!({ "source": "Part Studio 1", "part": "Part 1", "document": c, "version": "V1" }));
+        call(&mut ctx, "sketch_create", json!({ "doc": c, "plane": "plane:front" }));
+        call(&mut ctx, "history_create_version", json!({ "doc": c, "name": "V2" }));
+        call(&mut ctx, "document_create", json!({ "path": a }));
+        call(&mut ctx, "assembly_insert", json!({ "source": "Assembly 1", "document": b, "version": "V1" }));
+    }
+    let (window, view) = open_assembly_with_front(cx, &top);
+    cx.run_until_parked();
+    cx.update(|cx| {
+        view.update(cx, |v, cx| {
+            assert!(v.has_newer_references(cx), "Update all is lit, though B itself has no newer version");
+            v.open_reference_manager(None, cx);
+        })
+    });
+    draw(cx, window);
+    let panel = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).ui.ref_manager.as_ref().unwrap().panel());
+    let rows = |cx: &mut TestAppContext| panel(cx).rows.into_iter().map(|r| (r.name, r.current, r.to)).collect::<Vec<_>>();
+    let tab = |cx: &mut TestAppContext, tab: u8| cx.update(|cx| view.update(cx, |v, _| v.ui.ref_manager.as_mut().unwrap().tab = tab));
+    let row = |n: &str, from: &str, to: &str| (n.to_string(), from.to_string(), to.to_string());
+    assert_eq!(rows(cx), [row("middle", "V1", "new version"), row("inner", "V1", "V2")]);
+    assert!(panel(cx).enabled() && panel(cx).newer == 2);
+    // Selective update has A's own reference only, "V1 ⇨ V1": ticked, there is nothing to update (live hm1228-asm-updsel).
+    tab(cx, 1);
+    cx.update(|cx| view.update(cx, |v, _| _ = v.ui.ref_manager.as_mut().unwrap().checked.insert(0)));
+    assert_eq!(rows(cx), [row("middle", "V1", "V1")]);
+    assert!(!panel(cx).enabled() && panel(cx).newer == 2);
+    tab(cx, 0);
+    cx.update(|cx| {
+        view.update(cx, |v, cx| {
+            v.apply_reference_manager(cx);
+            assert!(v.ui.ref_manager.as_ref().unwrap().updating, "the dialog shows the update running");
+        })
+    });
+    cx.run_until_parked();
+    draw(cx, window);
+    assert_eq!(rows(cx), []);
+    cx.update(|cx| {
+        let v = view.read(cx);
+        assert!(!v.ui.ref_manager.as_ref().unwrap().updating);
+        assert_eq!(v.message.as_ref().map(|m| m.1.as_str()), Some("Versions of 2 instances updated."));
+        assert!(!v.has_newer_references(cx), "Update all is greyed");
+    });
+    let mut ctx = Ctx::new();
+    let held = call(&mut ctx, "assembly_list", json!({ "doc": middle.to_str().unwrap() }))["instances"].clone();
+    assert_eq!(held.as_array().unwrap().len(), 2, "{held}");
+    let made = call(&mut ctx, "history_list", json!({ "doc": middle.to_str().unwrap() }))["versions"].clone();
+    let v2 = made.as_array().unwrap().iter().find(|v| v["name"] == "V2").unwrap_or_else(|| panic!("B's new version: {made}"));
+    assert!(v2.to_string().contains("Updated out of date external references from top · Assembly 1"), "{v2}");
+}
+
 /// Live asm-pattern-field-configure: in a configured assembly, a right-click on a new Linear pattern's Instance count
 /// opens only Configure (not the text field's Cut / Copy / Paste menu, which kept the next clicks), and Configure says
 /// "Linear pattern 1 Instance count added to Configuration" and closes the menu.
