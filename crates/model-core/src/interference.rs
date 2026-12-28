@@ -99,7 +99,7 @@ mod tests {
     #[test]
     fn a_foil_thin_overlap_has_its_whole_volume() {
         let b = |lo: [f64; 3], hi: [f64; 3]| noshape_kernel::make_box_corners(DVec3::from(lo), DVec3::from(hi)).unwrap();
-        let found = interferences(&[b([0.0; 3], [0.04, 0.04, 0.02]), b([0.01; 3], [0.06, 0.03, 0.010001])]);
+        let found = interferences(&[b([0.0; 3], [0.04, 0.04, 0.02]), b([0.01; 3], [0.06, 0.03, 0.010001])]).overlaps;
         assert_eq!(found.len(), 1);
         assert!((found[0].volume - 6e-10).abs() < 6e-13, "{}", found[0].volume);
     }
