@@ -8220,3 +8220,24 @@ E. ORDER from the lead (10:04): the Shell stack's gate, then core-all2 (core's c
    don't count them as green). bool-rounds; bool-sealmac (ymini2, read later).
 F. Clean up when through: vibe2 agents/bool-stk, c2/stk/new, c2/ss2/{src6,src7,src8}, vb/ws.{st7,st8,st8b,dbg}, /root/tmp/bool/ch, c2/spl/{r,tr}.
 G. Short runs of my own ahead of the long ones on core 15: bash c2/q15.sh <seconds> "<command>" (from c2).
+
+## Taken out of the handoff 12-28 11:59 UTC (finished or replaced)
+A. THE SHELL STACK: on main as parked/bool-stack-r1 3c625439e4 (24 commits; its kernel code is the same as 66397e57b9's, which the gate and spark run). LAND
+   parked/bool-stack-r1. The lead: on main by about 15:00 UTC for 0.4.121, else 0.4.122; don't rush the gate. The 0.4.121 notes' Shell line is right now.
+   GATE on vibe2 (c2/ss2/gate): program built 10:45 and checked against its commit; bool-stgate (walk, pin -> gate.out "STG A END") and bool-stgate2 (pout,
+   times -> gate2.out "STG B END") wait for the slot (behind four qa runs at 11:04). Read "judge rc" in pin.log and pout.log; new Oks by points.
+   The build was through at 10:45; the wrapper was paused by the lead's job for skasm (the lead's word), so I copied the program and wrote BUILD END 0 at 10:55.
+   Tickets of bool-stgate and bool-stgate2 are in vibe2's run queue; the lead moves them forward. Leave the order alone.
+   bool-stk7 on spark -> c2/stk/mac.out "STK END": since 06:54 in line; the lead's order puts other tickets first there, no slot job of mine has started today.
+   Since 11:25 pin and times have tickets of their own (bool-stg-pin, bool-stg-times -> c2/ss2/gate/early-{pin,times}.out); the two older units wait for those.
+   WALK IS THROUGH (11:30, rc 0): nothing lost, 8 of 3,031 features differ (vibe2 trim/stwalk.diff), by four Shells: cli-draft-segv Shell 7 error -> Ok (right by
+   points before: 45.27 mm3 taken out); cli-fillet2-segv Shell 3, 71 -> 73 edges, the same volume. TO CHECK BY POINTS BEFORE LANDING: cli-draft-hang2 Shell 1 (8 mm,
+   error -> Ok, 29,228.892 mm3) and cli-delete-gpf Shell 5 (8 mm, the cone at (20, -20, 5) opened, Ok 159,347.07 -> 157,783.15 mm3: which one is right?). Both parts
+   before and after are in /root/tmp/bool/wk; the commands are in the state file's note of 11:45.
+   TIMES: bool-go4 -> c2/ss2/rule4.tsv, go4.out "GO4 END", 971 of 1,232 at 11:43. No body that was right breaks the 20 % rule (block-with-void_05_o2 read
+   1.24, in turns 1.16). Slower with another body, the old one wrong (name them to the lead and in the ticket): cone-side 5-0-2, 5-1-2, 6-0-1, 6-1-1, 6-1-2
+   (both mirror images), block-with-void_10 to _15 outward, blocks-with-voids_00_o1. cone-ring-p-0-0-2 in that table is from before 66397e57b9 (an error again).
+   bool-mact: the same Rust tests on ymini2 (c2/stk/mg/go.sh, worktree bool-soon now at 3c625439e4) -> c2/stk/mg/all.out "MACT END".
+   app.py and app2.py done with the stack's program: 18,716.33, 4,342.30, 2.001 mm right; app2's 2 mm is stopped by the 30 s limit on this one loaded core (an
+   error in v0.4.120 too; the driver builds it in 19 s). c2/ss2/slowrow.py writes the ticket's list of slower, formerly wrong Shells from rule4.tsv.
+   Left: land. To the lead then: main's Ok on the jack at 2 mm (11,646.64) is wrong and changes; neck-to-a-folding-block 0, 2, 5 outward.
