@@ -3258,13 +3258,14 @@ fn replace_takes_the_configuration_set_in_the_chooser(cx: &mut TestAppContext) {
         _ => None,
     }))
     .expect("a base view");
-    let (studio, part, _) = shown(cx);
+    let studio = shown(cx).0;
     let input = cx.update(|cx| match &editor.read(cx).doc.read(cx).session.doc.tab(studio).unwrap().content {
         noshape_model::TabContent::PartStudio(ps) => ps.configuration.inputs[0].id.clone(),
         _ => unreachable!(),
     });
     let replace = |cx: &mut TestAppContext, size: Option<&str>| {
-        cx.update(|cx| editor.update(cx, |e, cx| e.open_replace_chooser(studio, Some(part.clone()), false, cx)));
+        let part = shown(cx).1;
+        cx.update(|cx| editor.update(cx, |e, cx| e.open_replace_chooser(studio, Some(part), false, cx)));
         draw(cx, window);
         if !cx.update(|cx| editor.read(cx).chooser.open.contains(&studio)) {
             press(cx, window, &format!("dr-ch-ps-{studio}"));
