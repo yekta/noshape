@@ -2195,9 +2195,21 @@ fn reapply_features(ev: &mut EvalCtx, feats: &[FeatureId], instances: &[Instance
     let features = ev.features;
     let mut ok = 0usize;
     let mut failures: Vec<String> = Vec::new();
-    for inst in instances {
+    // The first copy built, the others copies of it where the part is the same round them.
+    let copied = instances.len() > 2 && seeds_stay_local(&seeds);
+    let bare = copied.then(|| ev.ctx.clone());
+    let mut first: Option<FinishedCopy> = None;
+    for (at, inst) in instances.iter().enumerate() {
         if ev.cancelled() {
             return err("Cancelled");
+        }
+        if let (1, Some(bare)) = (at, &bare) {
+            first = if ok == seeds.len() { finished_copy(ev, bare, &instances[0]) } else { None };
+        }
+        if first.as_ref().is_some_and(|f| copy_finished(ev, f, inst)) {
+            ok += seeds.len();
+            trace(ev, format!("instance {}: the first instance's change copied", inst.code));
+            continue;
         }
         let m = inst.t.matrix();
         let total = match &ev.xform {
@@ -2261,6 +2273,171 @@ fn reapply_features(ev: &mut EvalCtx, feats: &[FeatureId], instances: &[Instance
         return crate::regen::eval::err_at(&["instanceFunction"], "Could not pattern selected features.");
     }
     Ok(())
+}
+
+/// Whether what the seeds do depends only on the part right beside them: Blind extrudes of sketches, and rounds and
+/// chamfers of what those made.
+fn seeds_stay_local(seeds: &[&EffectiveFeature]) -> bool {
+    use crate::params::{ParamValue, ParamValues};
+    fn of_seeds(p: &ParamValues, seeds: &[FeatureId], blend: bool) -> bool {
+        p.0.values().all(|v| match v {
+            ParamValue::Query(q) => q.iter().all(|r| match r {
+                Reference::Face(n) | Reference::Edge(n) => blend && seeds.iter().any(|&s| Renamer { tmp: s, seed: s, pattern: s, code: 0 }.contains(n)),
+                Reference::SketchRegion { .. } | Reference::Sketch(_) | Reference::SketchEntity { .. } | Reference::Body(_) => !blend,
+                _ => false,
+            }),
+            ParamValue::Array(items) => items.iter().all(|i| of_seeds(i, seeds, blend)),
+            _ => true,
+        })
+    }
+    seeds.iter().enumerate().all(|(i, s)| {
+        let ids: Vec<FeatureId> = seeds[..i].iter().map(|s| s.id).collect();
+        let is = |k: &str, want: &str| matches!(s.params.get(k), Some(ParamValue::Enum(o)) if o == want);
+        let on = |k: &str| matches!(s.params.get(k), Some(ParamValue::Bool(true)));
+        match s.type_id.as_str() {
+            "extrude" => is("endBound", "BLIND") && (!on("hasSecondDirection") || is("secondDirectionBound", "BLIND")) && of_seeds(&s.params, &ids, false),
+            "fillet" | "chamfer" => !ids.is_empty() && of_seeds(&s.params, &ids, true),
+            _ => false,
+        }
+    })
+}
+
+/// What a pattern's first instance added to (or took from) the one part it changed.
+struct FinishedCopy {
+    /// The part before the pattern, and which it is now.
+    bare: Shape,
+    body: BodyId,
+    tool: NamedShape,
+    add: bool,
+    volume: f64,
+    faces: usize,
+    at: Instance,
+    /// Round the change, with room for what its rounds touch.
+    around: k::BoundingBox,
+}
+
+fn finished_copy(ev: &EvalCtx, bare: &crate::regen::context::Context, at: &Instance) -> Option<FinishedCopy> {
+    if ev.ctx.bodies.len() != bare.bodies.len() {
+        return None;
+    }
+    let mut changed = ev.ctx.bodies.iter().zip(bare.bodies.iter()).filter(|(a, b)| !Arc::ptr_eq(a, b));
+    let (now, was) = changed.next()?;
+    if changed.next().is_some() || now.id != was.id || now.kind != BodyKind::Solid {
+        return None;
+    }
+    let grown = k::volume_change(&was.shape, &now.shape).ok()?;
+    let add = grown > 0.0;
+    let (whole, part) = if add { (&now.shape, &was.shape) } else { (&was.shape, &now.shape) };
+    let made = k::cut(whole, part).ok()?;
+    // (Its volume the whole change: nothing added where the rest is taken off.)
+    let volume = made.shape.volume().ok()?;
+    if made.shape.count(ShapeType::Solid) != 1 || (volume - grown.abs()).abs() > 1e-6 * volume || !made.shape.is_valid() {
+        return None;
+    }
+    let walls = u32::from(!add);
+    let mut names: Vec<Name> = (0..made.shape.count(ShapeType::Face)).map(|j| Arc::new(TopoName::face(ev.feature, Role::New(j as u32)))).collect();
+    for r in made.history.records.iter().filter(|r| r.arg == walls && r.input_kind == ShapeType::Face && r.output_kind == ShapeType::Face) {
+        if let (Some(n), Some(name)) = (names.get_mut(r.output_index as usize), now.faces.get(r.input_index as usize)) {
+            *n = name.clone();
+        }
+    }
+    let b = made.shape.bounding_box(false).ok()?;
+    let room = DVec3::splat(0.05 * b.diagonal());
+    let around = k::BoundingBox { min: b.min - room, max: b.max + room };
+    let faces = now.faces.len().checked_sub(was.faces.len())?;
+    Some(FinishedCopy { bare: was.shape.clone(), body: now.id.clone(), tool: NamedShape::new(made.shape, names), add, volume, faces, at: at.clone(), around })
+}
+
+/// The first instance's change made again at `inst`: false (nothing changed) where the part isn't the same there, or
+/// where it comes out as anything but the same change.
+fn copy_finished(ev: &mut EvalCtx, first: &FinishedCopy, inst: &Instance) -> bool {
+    let m = inst.t.matrix() * first.at.t.matrix().inverse();
+    if m.determinant() < 0.0 || !same_edges_round(&first.bare, &first.around, &m) {
+        return false;
+    }
+    let Some(bi) = index_of_body(ev, &first.body) else { return false };
+    let Ok(moved) = k::transform(&first.tool.shape, &k::Transform::Matrix(m), false) else { return false };
+    let names = first.tool.names.faces.iter().map(|n| recoded(n, ev.feature, first.at.code, inst.code)).collect();
+    let was = ev.ctx.clone();
+    let infos = ev.infos.len();
+    let old = was.bodies[bi].clone();
+    let op = if first.add { k::BooleanOp::Fuse } else { k::BooleanOp::Cut };
+    let done = ev.boolean_into_with(&[bi], vec![NamedShape::new(moved.shape, names)], op, &EvalCtx::many_tools_options()).is_ok();
+    let same = |ev: &EvalCtx| {
+        let Some(new) = index_of_body(ev, &first.body).map(|i| &ev.ctx.bodies[i]) else { return false };
+        let want = if first.add { first.volume } else { -first.volume };
+        ev.ctx.bodies.len() == was.bodies.len()
+            && new.faces.len() == old.faces.len() + first.faces
+            && k::volume_change(&old.shape, &new.shape).is_ok_and(|v| (v - want).abs() <= 1e-6 * first.volume)
+            && new.shape.is_valid()
+    };
+    if done && same(ev) {
+        return true;
+    }
+    ev.ctx = was;
+    ev.infos.truncate(infos);
+    false
+}
+
+/// Whether the edges of `part` inside `around` lie on its edges once moved by `m`, and those round the moved place on
+/// its edges moved back: the same part beside both.
+fn same_edges_round(part: &Shape, around: &k::BoundingBox, m: &DMat4) -> bool {
+    let Ok(sides) = part.edge_faces() else { return false };
+    // (Not a face's seam: where it runs is no matter.)
+    let edges: Vec<Shape> = part.edges().into_iter().zip(sides).filter(|(_, f)| f.iter().any(|x| *x != f[0])).map(|(e, _)| e).collect();
+    let back = m.inverse();
+    let inside = |p: DVec3| p.cmpge(around.min).all() && p.cmple(around.max).all();
+    let size = (around.max - around.min).min_element().max(1e-6);
+    // The points of the edges within the place `to_first` brings onto `around`.
+    let points = |to_first: &DMat4| -> Option<Vec<DVec3>> {
+        let mut out = Vec::new();
+        for e in &edges {
+            let i = e.edge_info().ok()?;
+            let steps = ((i.length / size * 8.0).ceil() as usize).clamp(16, 512);
+            for s in 0..=steps {
+                let p = e.point_at(i.first_param + (i.last_param - i.first_param) * s as f64 / steps as f64).ok()?;
+                if inside(to_first.transform_point3(p)) {
+                    out.push(p);
+                }
+            }
+        }
+        Some(out)
+    };
+    let all = Shape::compound(&edges);
+    let on_edges = |p: Vec<DVec3>, m: &DMat4| {
+        let p: Vec<DVec3> = p.into_iter().map(|p| m.transform_point3(p)).collect();
+        p.is_empty() || k::point_distances(&p, &all).is_ok_and(|d| d.iter().all(|d| *d < 1e-6))
+    };
+    let (Some(here), Some(there)) = (points(&DMat4::IDENTITY), points(&back)) else { return false };
+    on_edges(here, m) && on_edges(there, &back)
+}
+
+/// `n` with the copies `pattern` made at `from` named as those it makes at `to`.
+fn recoded(n: &Name, pattern: FeatureId, from: u32, to: u32) -> Name {
+    let again = |n: &Name| recoded(n, pattern, from, to);
+    let source = |s: &Source| if let Source::Topo(n) = s { Source::Topo(again(n)) } else { s.clone() };
+    let role = |r: &Role| match r {
+        Role::Side(s) => Role::Side(source(s)),
+        Role::Profile(s) => Role::Profile(source(s)),
+        Role::CapStart(s) => Role::CapStart(s.as_ref().map(&source)),
+        Role::CapEnd(s) => Role::CapEnd(s.as_ref().map(&source)),
+        Role::Blend(n) => Role::Blend(again(n)),
+        Role::Generated(n) => Role::Generated(again(n)),
+        Role::Offset(n) => Role::Offset(again(n)),
+        Role::Copy { instance, of } => Role::Copy { instance: *instance, of: again(of) },
+        other => other.clone(),
+    };
+    Arc::new(match &**n {
+        TopoName::Face { feature, role: Role::Copy { instance, of } } if *feature == pattern && *instance == from => {
+            TopoName::Face { feature: pattern, role: Role::Copy { instance: to, of: again(of) } }
+        }
+        TopoName::Face { feature, role: r } => TopoName::Face { feature: *feature, role: role(r) },
+        TopoName::Split { parent, by, ordinal } => TopoName::Split { parent: again(parent), by: *by, ordinal: *ordinal },
+        TopoName::Edge { faces: [a, b], ordinal } => TopoName::edge(again(a), again(b), *ordinal),
+        TopoName::Vertex { faces, ordinal } => TopoName::vertex(faces.iter().map(again).collect(), *ordinal),
+        TopoName::Wire { feature, source: s } => TopoName::Wire { feature: *feature, source: source(s) },
+        TopoName::Boundary { face, ordinal } => TopoName::Boundary { face: again(face), ordinal: *ordinal },
+    })
 }
 
 /// Whether every face, edge and vertex referenced in `params` lies only on what `feature` made (an Add's boss).
