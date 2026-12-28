@@ -12,7 +12,7 @@ import sys
 from pathlib import Path
 
 ART = Path(__file__).resolve().parents[2] / "crates/app/assets/icons/flat"
-GAP = 1.5
+GAP = 1.51
 ICONS = {}
 
 
