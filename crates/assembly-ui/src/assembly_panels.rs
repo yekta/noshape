@@ -6424,11 +6424,12 @@ impl AssemblyView {
     pub(super) fn check_external_updates(&mut self, cx: &mut Context<Self>) {
         let Some(asm) = self.assembly(cx) else { return };
         let keys: Vec<String> = asm.instances.iter().filter_map(|i| i.source.external_key().map(|k| k.to_string())).filter(|k| !self.ext_updates.contains_key(k) && !self.ext_checking.contains(k)).collect();
+        let own = self.doc.read(cx).session.path.clone();
         for key in keys {
             self.ext_checking.insert(key.clone());
             cx.spawn(async move |this, cx| {
-                let k2 = key.clone();
-                let newer = cx.background_spawn(async move { crate::derived::ExternalRef::parse(&k2).and_then(|r| crate::derived::newer_version(&r)) }).await;
+                let (k2, own) = (key.clone(), own.clone());
+                let newer = cx.background_spawn(async move { crate::derived::ExternalRef::parse(&k2).and_then(|r| noshape_ops::nested_updates::newer(&r, &own)) }).await;
                 let _ = this.update(cx, |this: &mut Self, cx| {
                     this.ext_checking.remove(&key);
                     this.ext_updates.insert(key, newer);

@@ -6874,3 +6874,39 @@ fn a_radial_dimensions_value_moves_with_the_pointer(cx: &mut TestAppContext) {
         pull(cx, [0.0, 0.0], [-across[0], 0.0]);
     }
 }
+
+/// The Reference manager's row says by its icon what the views show: nothing on this document's Main, else a version
+/// of this document, with a newer one or not (live ver-linked-selective-update, asm-menu-change-to-version).
+#[gpui::test]
+fn the_reference_managers_row_marks_a_version_and_a_newer_one(cx: &mut TestAppContext) {
+    let (window, editor) = drawing(cx, "ref-manager-mark");
+    real_sheet(cx, window, &editor);
+    let version = |cx: &mut TestAppContext, name: &str| {
+        cx.update(|cx| {
+            editor.read(cx).doc.clone().update(cx, |d, _| {
+                d.session.create_version(name, "").unwrap();
+                d.session.store.list_versions().unwrap().last().unwrap().id.to_string()
+            })
+        })
+    };
+    let mark = |cx: &mut TestAppContext| {
+        cx.update(|cx| editor.update(cx, |e, cx| e.open_change_to_version(cx)));
+        draw(cx, window);
+        let shown = VisualTestContext::from_window(window, cx).debug_bounds("rm-mark-0").is_some();
+        let tip = cx.update(|cx| editor.read(cx).ref_manager.as_ref().unwrap().docs[0].mark().map(|m| m.tip()));
+        assert_eq!(shown, tip.is_some());
+        tip
+    };
+    let v1 = version(cx, "V1");
+    assert_eq!(mark(cx), None, "Main ⇨ V1");
+    cx.update(|cx| {
+        editor.update(cx, |e, _| {
+            for v in e.drawing.sheets.iter_mut().flat_map(|s| s.views.iter_mut()) {
+                v.pinned = Some(noshape_model::drawing::PinnedVersion { id: v1.clone(), name: "V1".into(), locked: false });
+            }
+        })
+    });
+    assert_eq!(mark(cx), Some("Versioned reference from current document"));
+    version(cx, "V2");
+    assert_eq!(mark(cx), Some("Versioned reference from current document with newer version"));
+}

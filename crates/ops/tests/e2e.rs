@@ -13201,6 +13201,52 @@ fn assembly_update_references_moves_versions() {
     assert_eq!(u["updated"], 1, "unpinned, it moves: {u}");
 }
 
+/// Live hm1227-asm-updnest2: A holds B at V1, B holds C at V1, only C has a V2. Update all in A makes B's V2, which
+/// holds C at V2 as B's workspace does; B's V1 stays as it was, C gets nothing new.
+#[test]
+fn update_references_goes_through_a_linked_assembly() {
+    let mut ctx = Ctx::new();
+    two_part_assembly(&mut ctx, "nested-update-c.noshape");
+    let dir = std::env::temp_dir().join(format!("noshape-ops-e2e-{}", std::process::id()));
+    let c = dir.join("nested-update-c.noshape").to_str().unwrap().to_string();
+    call(&mut ctx, "history_create_version", json!({ "name": "V1" }));
+    let [b, a] = ["nested-update-b.noshape", "nested-update-a.noshape"].map(|n| scratch(n).to_str().unwrap().to_string());
+    call(&mut ctx, "document_create", json!({ "path": b }));
+    for _ in 0..2 {
+        call(&mut ctx, "assembly_insert", json!({ "doc": b, "source": "Part Studio 1", "part": "Part 2", "document": c, "version": "V1" }));
+    }
+    call(&mut ctx, "history_create_version", json!({ "doc": b, "name": "V1" }));
+    call(&mut ctx, "document_create", json!({ "path": a }));
+    call(&mut ctx, "assembly_insert", json!({ "doc": a, "source": "Assembly 1", "document": b, "version": "V1" }));
+    let update = |ctx: &mut Ctx| call(ctx, "assembly_update_references", json!({ "doc": a }));
+    let versions = |ctx: &mut Ctx, doc: &str| -> Vec<String> { call(ctx, "history_list", json!({ "doc": doc }))["versions"].as_array().unwrap().iter().map(|v| v["name"].as_str().unwrap().to_string()).collect() };
+    let used = |ctx: &mut Ctx, doc: &str| -> Vec<Value> { call(ctx, "assembly_list", json!({ "doc": doc }))["instances"].as_array().unwrap().iter().map(|i| i["source"]["version_of"]["microversion"].clone()).collect() };
+    let u = update(&mut ctx);
+    assert_eq!((&u["updated"], &u["versions_made"]), (&json!(0), &Value::Null), "nothing newer: {u}");
+
+    call(&mut ctx, "sketch_create", json!({ "doc": c, "plane": "plane:front", "name": "Later" }));
+    call(&mut ctx, "history_create_version", json!({ "doc": c, "name": "V2" }));
+    let (in_a, in_b, of_c) = (used(&mut ctx, &a), used(&mut ctx, &b), versions(&mut ctx, &c));
+    let u = update(&mut ctx);
+    assert_eq!((&u["updated"], &u["versions_made"]), (&json!(1), &json!([{ "document": "nested-update-b", "version": "V2" }])), "{u}");
+    assert_ne!(used(&mut ctx, &a), in_a, "A holds B's new version");
+    let after = used(&mut ctx, &b);
+    assert!(after.len() == 2 && after[0] == after[1] && after[0] != in_b[0], "B's workspace holds C's V2, both instances: {after:?}");
+    assert_eq!(versions(&mut ctx, &c), of_c, "C gets nothing new");
+    assert_eq!(versions(&mut ctx, &b).iter().filter(|v| *v == "V2").count(), 1, "one new version of B");
+    let u = update(&mut ctx);
+    assert_eq!((&u["updated"], &u["versions_made"]), (&json!(0), &Value::Null), "all up to date: {u}");
+
+    // B uses A's V1, which holds B at V2: A moves to B's V3, and no version is made of A by its own update.
+    call(&mut ctx, "history_create_version", json!({ "doc": a, "name": "V1" }));
+    call(&mut ctx, "assembly_insert", json!({ "doc": b, "source": "Assembly 1", "document": a, "version": "V1" }));
+    call(&mut ctx, "history_create_version", json!({ "doc": b, "name": "V3" }));
+    let (of_a, of_b) = (versions(&mut ctx, &a), versions(&mut ctx, &b));
+    let u = update(&mut ctx);
+    assert_eq!((&u["updated"], &u["versions_made"]), (&json!(1), &Value::Null), "B's V3 as it is: {u}");
+    assert_eq!((versions(&mut ctx, &a), versions(&mut ctx, &b)), (of_a, of_b), "no new version of either");
+}
+
 /// ASM-STD-AUTOSIZE-HOLE (live 2204): Auto-size into a tapped Hole sizes by its thread: M6 coarse (Ø5 tap drill)
 /// gives M6, not M5; a fine M6x0.75 finds no size of the coarse-only ISO 4762, with live's message.
 #[test]

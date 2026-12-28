@@ -10,17 +10,54 @@ use gpui_kit::*;
 use std::rc::Rc;
 use std::sync::Arc;
 
+/// What a row's icon says of its reference; a reference to this document's own workspace ("Main ⇨ V1") has none.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct ReferenceMark {
+    /// A version of this document, not of another one.
+    pub own: bool,
+    pub newer: bool,
+    /// Its assembly's own references are out of date (live hm1227-asm-updnest2).
+    pub inside: bool,
+}
+
+impl ReferenceMark {
+    pub fn tip(self) -> &'static str {
+        match (self.inside, self.own, self.newer) {
+            (true, ..) => "Instances in assembly have newer versions",
+            (_, true, false) => "Versioned reference from current document",
+            (_, true, true) => "Versioned reference from current document with newer version",
+            (_, false, false) => "Versioned reference from other document",
+            (_, false, true) => "Versioned reference from other document with newer version",
+        }
+    }
+
+    pub fn render(self, row: usize, cx: &App) -> AnyElement {
+        let icon = if self.inside { "instances-newer-version" } else if self.newer { "inserted-version-update" } else { "list-versioned" };
+        div()
+            .id(SharedString::from(format!("rm-mark-{row}")))
+            .debug_selector(move || format!("rm-mark-{row}"))
+            .flex_none()
+            .mr(noshape_ui::spaced(6.))
+            .child(crate::assets::icon(icon, 16., cx))
+            .tooltip(crate::ui::tooltip(self.tip()))
+            .into_any_element()
+    }
+}
+
 pub struct ReferenceRow {
     pub name: String,
     pub current: String,
     /// What the update moves it to.
     pub to: String,
     pub checked: bool,
+    pub mark: Option<ReferenceMark>,
     /// The document's thumbnail (66 x 40 in the row, live 111).
     pub thumbnail: Option<Arc<RenderImage>>,
 }
 
 pub struct ReferencePanel {
+    /// An update is being made in the background: the button waits.
+    pub updating: bool,
     /// 0 Update to latest, 1 Selective update.
     pub tab: u8,
     /// How many documents have a newer version.
@@ -49,10 +86,16 @@ impl ReferencePanel {
     /// Update all needs a newer version, Update selected a ticked row that changes (live ver-linked-selective-update;
     /// "V2 ⇨ V2" ticked leaves it off, hm1223-refdlg).
     pub fn enabled(&self) -> bool {
+        if self.updating {
+            return false;
+        }
         if self.tab == 0 { self.newer > 0 } else { self.rows.iter().any(|r| r.checked && r.to != r.current) }
     }
 
     fn info(&self) -> String {
+        if self.updating {
+            return "Updating…".into();
+        }
         format!("Newer versions available for {} document{}", self.newer, if self.newer == 1 { "" } else { "s" })
     }
 
@@ -222,6 +265,7 @@ fn row<F: Fn(&ClickEvent, &mut Window, &mut App) + 'static>(i: usize, r: Referen
                 .child(div().text_size(noshape_ui::text_step(14.67)).font_weight(noshape_ui::medium()).text_color(noshape_ui::role::text_primary()).truncate().child(crate::ui::user_text(r.name)))
                 .child(div().text_size(noshape_ui::text_step(12.)).opacity(noshape_ui::muted(0.5)).text_color(noshape_ui::role::text_primary()).truncate().child(format!("{} ⇨ {}", r.current, r.to))),
         )
+        .children(r.mark.map(|m| m.render(i, cx)))
         .when(selective, |d| {
             d.child(
                 div()

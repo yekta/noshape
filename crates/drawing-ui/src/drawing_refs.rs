@@ -13,6 +13,7 @@ use crate::theme::p;
 use gpui_kit::component::{h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
+use noshape_app_core::reference_panel::ReferenceMark;
 use noshape_model::drawing::{PinnedVersion, TableKind, ViewKind};
 use std::collections::{HashMap, HashSet};
 
@@ -46,6 +47,15 @@ pub struct RefDoc {
     /// A newer version is there (the "Newer versions available for n documents" count): not this document's own row
     /// that Change to version… lists anyway.
     pub newer: bool,
+}
+
+impl RefDoc {
+    /// The row's icon; views on this document's own workspace have none.
+    pub fn mark(&self) -> Option<ReferenceMark> {
+        let own = self.path.is_none();
+        let on_main = own && self.choices.first().is_some_and(|(main, _)| *main == self.current);
+        (!on_main).then_some(ReferenceMark { own, newer: self.newer, inside: false })
+    }
 }
 
 /// Reference manager state: tab (0 Update to latest, 1 Selective update),
@@ -310,6 +320,7 @@ impl DrawingEditor {
                             .child(div().text_size(noshape_ui::text_step(14.67)).font_weight(noshape_ui::medium()).text_color(ink).truncate().child(crate::ui::user_text(d.name.clone())))
                             .child(div().text_size(noshape_ui::text_step(12.)).opacity(noshape_ui::muted(0.5)).text_color(ink).truncate().child(format!("{} ⇨ {to}", d.current))),
                     )
+                    .children(d.mark().map(|m| m.render(i, cx)))
                     .when(tab == 1, |r| {
                         r.child(
                             div()
