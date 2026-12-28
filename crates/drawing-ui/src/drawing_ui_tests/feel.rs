@@ -1451,7 +1451,7 @@ fn esc_in_hatch_region_ends_its_profile_tool_first_then_closes_the_panel(cx: &mu
     cx.update_window(window, |_, w, cx| {
         editor.update(cx, |e, cx| {
             e.open_hatch_dialog(None, w, cx);
-            e.set_tool(Tool::Sketch { tool: crate::drawing_sketch::SkTool::CornerRect, pts: vec![], from: None }, cx);
+            e.hatch_profile_tool(crate::drawing_sketch::SkTool::CornerRect, cx);
         })
     })
     .unwrap();
@@ -1595,6 +1595,134 @@ fn a_tool_started_over_another_makes_its_picked_hatch_and_drops_its_typed_note(c
     draw(cx, window);
     let left = cx.update(|cx| (editor.read(cx).panel.is_some(), editor.read(cx).hatch_dlg.is_some(), editor.read(cx).current_sheet().annotations.len()));
     assert_eq!(left, (false, true, before), "the note's editor and text gone, Hatch region's panel open");
+}
+
+/// Live hm1228-drw-panelsketch, -panelrect: the toolbar's Line and Corner rectangle close Hatch region as every other tool
+/// does, a picked region made; the panel's own rectangle leaves it open.
+#[gpui::test]
+fn the_toolbars_sketch_tools_close_hatch_region_and_make_its_pick(cx: &mut TestAppContext) {
+    SETUP.set(Some(|ctx, dw| {
+        call(ctx, "drawing_sketch", json!({ "drawing": dw, "tool": "corner_rectangle", "picks": [[100, 240], [140, 270]] }));
+    }));
+    let (window, editor) = drawing(cx, "feel-hatch-toolbar-sketch");
+    let state = |cx: &mut TestAppContext| {
+        cx.update(|cx| {
+            let e = editor.read(cx);
+            (e.hatch_dlg.is_some(), matches!(e.tool, Tool::Sketch { .. }), e.current_sheet().sketch.hatches.len())
+        })
+    };
+    let mut made = 0;
+    for tool in ["Line", "Corner rectangle"] {
+        let run = crate::drawing_keys::SHORTCUT_CATALOGUE.iter().find(|t| t.0 == tool).expect("the tool").2;
+        for pick in [false, true] {
+            cx.update_window(window, |_, w, cx| {
+                editor.update(cx, |e, cx| {
+                    e.open_hatch_dialog(None, w, cx);
+                    if pick {
+                        e.cursor = [120.0, 255.0];
+                        e.hatch_click(w, cx);
+                    }
+                })
+            })
+            .unwrap();
+            draw(cx, window);
+            cx.update_window(window, |_, w, cx| editor.update(cx, |e, cx| run(e, w, cx))).unwrap();
+            draw(cx, window);
+            made += usize::from(pick);
+            assert_eq!(state(cx), (false, true, made), "{tool}, a region picked: {pick}");
+            cx.update(|cx| (0..3).for_each(|_| editor.update(cx, |e, cx| e.cancel(cx))));
+            assert_eq!(state(cx), (false, false, made), "{tool} left with Escape, a region picked: {pick}");
+        }
+    }
+}
+
+/// Live hm1228-drw-paneledit3 and -paneleditsec: Callout clicked over an Edit panel closes it; a changed hatch and section
+/// keep the change, a weld symbol drops it. Escape drops each. A panel with nothing changed leaves no step to undo.
+#[gpui::test]
+fn a_tool_started_over_an_edit_panel_keeps_a_hatchs_and_a_sections_change_and_drops_a_welds(cx: &mut TestAppContext) {
+    use noshape_model::drawing::{AnnotationKind, ViewKind};
+    SUGGESTED.set(true);
+    SETUP.set(Some(|ctx, dw| {
+        let g = call(ctx, "drawing_get", json!({ "drawing": dw }));
+        let num = |v: &Value| v.as_f64().unwrap_or(0.0);
+        let front = g["views"].as_array().and_then(|v| v.iter().find(|v| v["orientation"] == "front").cloned()).expect("Front");
+        let (lo, hi) = (&front["bounds"]["min"], &front["bounds"]["max"]);
+        let c = [(num(&lo[0]) + num(&hi[0])) / 2.0, (num(&lo[1]) + num(&hi[1])) / 2.0];
+        call(ctx, "drawing_section_view", json!({ "drawing": dw, "parent": front["id"], "point": c, "position": [num(&hi[0]) + 60.0, c[1]] }));
+        let corner = front["edges"].as_array().and_then(|e| e.iter().find(|e| e["type"] == "line").cloned()).expect("an edge")["b"].clone();
+        let at = [num(&corner[0]) + 20.0, num(&corner[1]) + 25.0];
+        call(ctx, "drawing_weld", json!({ "drawing": dw, "target": corner, "position": at, "spec": { "arrow": { "symbol": "fillet", "size": "5" } } }));
+        call(ctx, "drawing_sketch", json!({ "drawing": dw, "tool": "corner_rectangle", "picks": [[100, 240], [140, 270]] }));
+        call(ctx, "drawing_hatch_region", json!({ "drawing": dw, "points": [[120, 255]] }));
+    }));
+    let (window, editor) = drawing(cx, "feel-edit-panel-leave");
+    let (section, weld, hatch) = cx.update(|cx| {
+        let s = editor.read(cx).current_sheet().clone();
+        (
+            s.views.iter().find(|v| matches!(v.kind, ViewKind::Section { .. })).expect("the section").id,
+            s.annotations.iter().find(|a| matches!(a.kind, AnnotationKind::Weld { .. })).expect("the weld symbol").id,
+            s.sketch.hatches[0].id,
+        )
+    });
+    // The hatch's scale, the section's Show cut geometry only, the weld symbol's All around.
+    let kept = |cx: &mut TestAppContext| {
+        cx.update(|cx| {
+            let s = editor.read(cx).current_sheet();
+            let around = s.annotations.iter().find(|a| a.id == weld).is_some_and(|a| matches!(&a.kind, AnnotationKind::Weld { spec, .. } if spec.all_around));
+            (s.sketch.hatches[0].scale, s.view(section).expect("the section").cut_only, around)
+        })
+    };
+    let head = |cx: &mut TestAppContext| cx.update(|cx| editor.read(cx).doc.read(cx).session.head().expect("a head"));
+    let edit = |cx: &mut TestAppContext, panel: usize, change: bool| {
+        cx.update_window(window, |_, w, cx| {
+            editor.update(cx, |e, cx| match panel {
+                0 => {
+                    e.open_hatch_dialog(Some(hatch), w, cx);
+                    if change {
+                        let scale = e.hatch_dlg.as_ref().expect("Edit hatch").scale.clone();
+                        scale.update(cx, |i, cx| i.set_value("3", w, cx));
+                    }
+                }
+                1 => {
+                    e.open_section_edit(section, w, cx);
+                    e.section_edit.as_mut().expect("Edit section").cut_only |= change;
+                }
+                _ => {
+                    e.open_weld_edit(weld, w, cx);
+                    e.weld_dlg.as_mut().expect("the weld symbol's panel").spec.all_around |= change;
+                }
+            })
+        })
+        .unwrap();
+        draw(cx, window);
+    };
+    let callout = |cx: &mut TestAppContext| {
+        cx.update(|cx| editor.update(cx, |e, cx| e.set_tool(Tool::Balloon { anchor: None }, cx)));
+        draw(cx, window);
+        cx.update(|cx| {
+            let e = editor.read(cx);
+            assert!(e.callout_dlg.is_some() && e.hatch_dlg.is_none() && e.section_edit.is_none() && e.weld_dlg.is_none(), "only Callout's panel");
+        });
+        cx.update(|cx| (0..3).for_each(|_| editor.update(cx, |e, cx| e.cancel(cx))));
+        draw(cx, window);
+    };
+    let as_made = (1.0, false, false);
+    assert_eq!(kept(cx), as_made);
+    let start = head(cx);
+    for panel in 0..3 {
+        edit(cx, panel, false);
+        callout(cx);
+        edit(cx, panel, true);
+        cx.update(|cx| (0..3).for_each(|_| editor.update(cx, |e, cx| e.cancel(cx))));
+        draw(cx, window);
+    }
+    assert_eq!(kept(cx), as_made, "Escape drops each change");
+    assert!(head(cx) == start, "nothing changed: nothing to undo");
+    for (panel, after) in [(0, (3.0, false, false)), (1, (3.0, true, false)), (2, (3.0, true, false))] {
+        edit(cx, panel, true);
+        callout(cx);
+        assert_eq!(kept(cx), after, "panel {panel} left for Callout");
+    }
 }
 
 /// Live2 hatch-list-1118: the Pattern list opens 1 px under its field, 2 px wider, 30 px rows, as tall as its rows up to
