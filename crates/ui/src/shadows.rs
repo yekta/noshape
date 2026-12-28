@@ -14,6 +14,11 @@ pub fn control_shadow(y: f32, blur: f32, alpha: f32) -> Vec<BoxShadow> {
     if floating() { shadow(|s| &s.control) } else { typed(y, blur, alpha) }
 }
 
+/// Black, as far right as it is down, in Classic; a small part's in the new look.
+pub fn aslant_shadow(by: f32, blur: f32, alpha: f32) -> Vec<BoxShadow> {
+    if floating() { shadow(|s| &s.control) } else { vec![BoxShadow { offset: point(px(by), px(by)), ..typed(by, blur, alpha).remove(0) }] }
+}
+
 /// Under a menu, a list or a card that opens from something.
 pub fn popup_shadow(y: f32, blur: f32, alpha: f32) -> Vec<BoxShadow> {
     if floating() { shadow(|s| &s.popup) } else { typed(y, blur, alpha) }

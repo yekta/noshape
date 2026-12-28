@@ -2,7 +2,7 @@
 //! Each part is given as the screen draws it in Classic, which keeps it.
 
 use crate::{floating, form_edge, paint, t};
-use gpui_kit::{Div, Stateful, Styled, px, transparent_black};
+use gpui_kit::{Div, InteractiveElement as _, Stateful, Styled, px, transparent_black};
 
 pub fn finder<E: Styled>(frame: E) -> E {
     let frame = form_edge(frame);
@@ -57,5 +57,5 @@ pub fn finder_guesses(row: Div) -> Div {
         return row;
     }
     let t = t();
-    row.px(px(t.form.pad)).pt(px(0.)).pb(px(t.space.md)).gap(px(t.space.sm))
+    row.joined().px(px(t.form.pad)).pt(px(0.)).pb(px(t.space.md)).gap(px(t.space.sm))
 }

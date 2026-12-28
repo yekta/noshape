@@ -823,7 +823,7 @@ impl VariableStudioView {
             .child(div().flex_1())
             .children(add)
             .child(div().flex_1())
-            .child(crate::ui::help_mark(0x999999));
+            .child(crate::ui::help_mark(crate::theme::help_dot(0x999999)));
         v_flex()
             .w(px(PANEL_W))
             .h_full()

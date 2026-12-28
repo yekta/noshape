@@ -2376,7 +2376,7 @@ impl AssemblyView {
         // dom/dialog-asm-*): over the last row when that is a checkbox,
         // else under an os-help-button-row-spacer (22 px with our 2 px pb).
         let help_over_last = matches!(kind, PatternDialogKind::Circular) || (kind == PatternDialogKind::Linear && !s.second);
-        body = body.relative().when(!help_over_last || noshape_ui::floating(), |d| d.child(div().h(noshape_ui::spaced(20.)))).child(div().absolute().right(noshape_ui::inset(4.)).bottom(noshape_ui::spaced(4.)).child(crate::ui::help_mark(0x999999)));
+        body = body.relative().when(!help_over_last || noshape_ui::floating(), |d| d.child(div().h(noshape_ui::spaced(20.)))).child(div().absolute().right(noshape_ui::inset(4.)).bottom(noshape_ui::spaced(4.)).child(crate::ui::help_mark(crate::theme::help_dot(0x999999))));
         let close = |this: &mut Self, cx: &mut Context<Self>| {
             if this.pattern.take().is_some_and(|p| !p.cfg_pending.is_empty()) {
                 // Its Configure goes with it, and the toast that said so (live asm-pattern-field-configure).

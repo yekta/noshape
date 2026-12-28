@@ -1802,7 +1802,7 @@ impl Render for HistoryPanel {
                                 Some(noshape_model::release::CandidateState::Rejected) => ("Rejected", 0xbd3039),
                                 _ => ("Released", 0x35bc35),
                             };
-                            sm = sm.item(crate::os_menu::OsMenuItem::new(p.name.clone()).user().badge(badge, rgb).on_click(move |_, window, cx| crate::release_dialog::open_review(dr.clone(), &p, window, cx)));
+                            sm = sm.item(crate::os_menu::OsMenuItem::new(p.name.clone()).user().badge(badge, gpui_kit::rgb(rgb)).on_click(move |_, window, cx| crate::release_dialog::open_review(dr.clone(), &p, window, cx)));
                         }
                         sm
                     })

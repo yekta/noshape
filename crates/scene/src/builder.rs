@@ -793,9 +793,6 @@ impl BuiltScene {
     }
 }
 
-/// Mesh parts' triangle lines (live G35, part-studio/551).
-pub const MESH_LINE_COLOR: u32 = 0x464646;
-
 /// Pick base of display-only bodies: beyond any scene's pick ids.
 const DISPLAY_ONLY_PICK_BASE: u32 = 1 << 30;
 
@@ -852,7 +849,7 @@ pub fn build(display: &StudioDisplay, opts: &SceneOptions, cache: &mut GpuCache,
         let mut color = crate::view_look::part_color(b.color);
         if opts.neutral_bodies && b.kind == BodyKind::Solid {
             // The overlap shows through nearly unchanged (live analysis/83).
-            color = crate::view_look::mark_line(theme::lin(0xd1d6da), theme::view().part.first);
+            color = theme::linear(theme::view().part.neutral);
             color[3] = 0.2;
         }
         if opts.transparent_bodies || b.kind == BodyKind::Surface {
@@ -939,7 +936,7 @@ pub fn build(display: &StudioDisplay, opts: &SceneOptions, cache: &mut GpuCache,
             // (live G35, part-studio/551: #464646, 1 px), like edges hidden in
             // plain Shaded mode.
             if let Some(lines) = cached.mesh_lines.clone().filter(|_| opts.display_mode != DisplayMode::Shaded) {
-                let l = Instance::new(Drawable::Lines(lines)).with_color(crate::view_look::mark_line(theme::lin(MESH_LINE_COLOR), theme::view().edge.shaded)).unpickable().line_scale(opts.graphics.line_width).layer(1);
+                let l = Instance::new(Drawable::Lines(lines)).with_color(theme::linear(theme::view().edge.mesh)).unpickable().line_scale(opts.graphics.line_width).layer(1);
                 scene.instances.push(if opts.section_skip.contains(&b.id) { l.ignore_clip() } else { l });
             }
             // Onshape's backface silhouettes: the outline band of opaque solids
@@ -1785,7 +1782,7 @@ pub struct Highlighting<'a> {
 pub fn with_highlights(built: &BuiltScene, display: &StudioDisplay, selection: &[Reference], hover: Option<&Reference>, accent: &[Reference], extra: Vec<Instance>, mode: Highlighting, up: &Uploader) -> Scene {
     let Highlighting { errors, dialog, untinted_parts, untinted_faces, regions_outlined, curves_hovered, faces_hovered, hovered_too, editing_sketch, vertex_marked, sketch_view } = mode;
     let _t = noshape_render::perf::scope("s.with_highlights");
-    let mut scene = Scene { instances: built.scene.instances[..built.static_instances].to_vec(), states: vec![0; built.picks.len() + 1], clip: built.scene.clip, clip_extra: built.scene.clip_extra.clone(), clip_selected: built.scene.clip_selected, clip_hovered: [false; 3], compare: built.scene.compare, preview_mix: built.scene.preview_mix, section_interference: built.scene.section_interference, hover_outline: false, hover_outline_rgb: None, body_outline: false, body_outline_rgb: None, no_occlusion: built.scene.no_occlusion, no_ground_shadow: built.scene.no_ground_shadow };
+    let mut scene = Scene { instances: built.scene.instances[..built.static_instances].to_vec(), states: vec![0; built.picks.len() + 1], clip: built.scene.clip, clip_extra: built.scene.clip_extra.clone(), clip_selected: built.scene.clip_selected, clip_hovered: [false; 3], compare: built.scene.compare, preview_mix: built.scene.preview_mix, section_interference: built.scene.section_interference, hover_outline: false, hover_outline_rgb: None, body_outline: false, body_outline_rgb: None, no_occlusion: built.scene.no_occlusion, no_ground_shadow: built.scene.no_ground_shadow, desk: built.scene.desk };
     let mut overlay_pts = PointData::default();
     // (mesh, colour, flat after the see-through meshes, a picked region's tint)
     // (mesh, colour, picked, tint, pick through)
@@ -2812,7 +2809,7 @@ impl InferenceMarks {
         let n = m.positions.len();
         m.normals = vec![[0.0, 0.0, 1.0]; n];
         m.pick_ids = vec![0; n];
-        let white = crate::view_look::mark_line(theme::lin(0xfdfdfd), theme::view().mate.paper);
+        let white = theme::linear(theme::view().mate.point_paper);
         let (mesh, rim) = (up.upload_mesh(&m), up.upload_lines(&rim));
         // Also on top, under the lines: a cylinder's far cap centre shows through its side (live mc-infer-1122 cyl10/14,
         // qa FEEL-MC-CAP-MARKER-HIDDEN); a visible one over its face's boundary line as before.

@@ -134,6 +134,15 @@ fn outlines_that_differ_from_their_neighbours() {
     });
 }
 
+/// Its chip stays cream in dark, so its name stays dark (live dark/dk-9a0).
+#[test]
+fn a_branchs_name_is_dark_on_its_light_chip() {
+    themes(|dark| {
+        assert_eq!(t().modal.branch, Color::rgb(0xfff4d6), "dark: {dark}");
+        assert_eq!(t().modal.branch_text, Color::rgb(0x333333), "dark: {dark}");
+    });
+}
+
 #[test]
 fn an_appearances_yellow_is_darker_in_dark() {
     themes(|dark| {
@@ -294,6 +303,56 @@ fn a_tables_rows_keep_their_stripes_in_classic() {
     }
 }
 
+/// Text that stands low, on an underline, moves to the middle where the underline becomes a box.
+#[test]
+fn a_box_has_its_text_in_the_middle() {
+    use gpui_kit::AlignItems;
+    for (theme, middle) in [("light", AlignItems::Center), ("dark", AlignItems::Center), ("classic-light", AlignItems::FlexEnd)] {
+        noshape_theme::scoped(noshape_theme::shipped(theme).unwrap(), || {
+            assert_eq!(input_box(div().flex().items_end()).style().align_items, Some(middle), "{theme}");
+        });
+    }
+}
+
+/// The fill of an icon that is a switch is a square, 2 px from the next one's; so is a panel's handle at the window's edge.
+#[test]
+fn an_icon_that_is_a_switch_stands_on_a_square() {
+    let tool = || pane_tool(div().id("tool").size(md(30.)), true, gpui_kit::transparent_black());
+    let size = |style: &gpui_kit::StyleRefinement| (style.size.width, style.size.height);
+    for theme in ["light", "dark"] {
+        noshape_theme::scoped(noshape_theme::shipped(theme).unwrap(), || {
+            let (side, gap) = (t().size.control, t().size.item_gap);
+            assert_eq!(size(tool().style()), (Some(px(side + gap).into()), Some(px(side).into())));
+            assert_eq!(size(edge_handle(div().w(px(33.))).style()), (Some(px(side).into()), Some(px(side).into())));
+            assert_eq!(tools_side(px(12.)), px(12. - gap / 2.));
+        });
+    }
+    noshape_theme::scoped(noshape_theme::shipped("classic-light").unwrap(), || {
+        assert_eq!(size(tool().style()), (Some(px(30.).into()), Some(px(30.).into())));
+        assert_eq!(size(edge_handle(div().w(px(33.))).style()), (Some(px(33.).into()), None));
+        assert_eq!(tools_side(px(7.)), px(7.));
+    });
+}
+
+/// A box around a field that draws its own text: 1 px beside it in Classic is no room of its own, 0 and 6 px are.
+#[test]
+fn what_is_typed_starts_where_a_dropdowns_value_does() {
+    let sides = |mut field: gpui_kit::Div| (field.style().padding.left, field.style().padding.right);
+    for theme in ["light", "dark"] {
+        noshape_theme::scoped(noshape_theme::shipped(theme).unwrap(), || {
+            let beside: Option<gpui_kit::DefiniteLength> = Some(px(t().space.xs).into());
+            assert_eq!(sides(input_box(div())), (beside, beside));
+            assert_eq!(sides(input_box(div().px(px(1.)))), (beside, beside));
+            assert_eq!(sides(input_box(div().px(px(0.)))), (Some(px(0.).into()), Some(px(0.).into())));
+            assert_eq!(sides(input_box(div().pl(px(1.)).pr(px(6.)))), (beside, Some(px(6.).into())));
+            assert_eq!(t().space.xs + f32::from(typed_side(0.)), t().select.left);
+        });
+    }
+    noshape_theme::scoped(noshape_theme::shipped("classic-light").unwrap(), || {
+        assert_eq!(sides(input_box(div().px(px(1.)))), (Some(px(1.).into()), Some(px(1.).into())));
+    });
+}
+
 /// A field that is typed in has a coloured line: its fill stays where its box was white, a tint of its own stays too.
 #[test]
 fn a_field_typed_in_keeps_its_fill() {
@@ -311,13 +370,16 @@ fn a_field_typed_in_keeps_its_fill() {
 #[test]
 fn what_makes_room_for_cards_does_nothing_in_classic() {
     let round = || pane_round(div()).style().corner_radii.top_left.is_some();
-    let room = || mark_room(div(), 6.).style().margin.right.is_some();
+    let room = || tree_fold(tree_sign(div())).style().margin.right.is_some() || list_guide(div()).style().visibility.is_some() || [tree_side(23., 1), tree_gap(3.), tree_title(4.), px(tree_level(19., 1))] != [23., 3., 4., 19.].map(px);
     let field = || line_field(div().h(px(26.)).text_size(px(12.)));
     themes(|_| {
         assert_eq!(appearance_tall(div(), 371.).style().size.height, Some(form_height(371.).into()));
         assert!(toolbar_middle(div()).style().inset.bottom.is_none() && toolbar_banner(div()).style().background.is_none());
         assert!(!round() && !room() && view_shade().is_none() && corner_shade().is_none() && field_frame().is_none());
         assert_eq!((list_end(), pane_margin()), (5., 0.));
+        assert_eq!((list_room(10.), t().shell.list_side), (px(10.), 0.));
+        assert!(pane_list(div()).style().padding.left.is_none() && side_line(div()).style().shape_inset.width.is_none());
+        assert_eq!((card_side_room(10.), bar_text_room(5.)), (px(10.), px(5.)));
         assert!(list_group(div()).style().margin.bottom.is_none() && list_group(div()).style().gap.height.is_none());
         assert_eq!(pane_top(div(), 30.).style().size.height, Some(px(30.).into()));
         assert_eq!(table_head(gpui_kit::rgb(0xeaeaea)), gpui_kit::rgb(0xeaeaea).into());
@@ -328,7 +390,11 @@ fn what_makes_room_for_cards_does_nothing_in_classic() {
         noshape_theme::scoped(noshape_theme::shipped(theme).unwrap(), || {
             assert!(round() && room() && view_shade().is_some() && corner_shade().is_some());
             assert_eq!((list_end(), pane_margin()), (0., t().shell.side));
-            assert_eq!(field().style().size.height, Some(px(t().size.control_small).into()));
+            assert_eq!((list_room(10.), t().shell.list_side), (px(0.), t().space.sm));
+            assert_eq!(pane_list(div()).style().padding.left, Some(px(t().shell.list_side).into()));
+            assert_eq!(side_line(div()).style().shape_inset.width, Some(px(t().shell.list_side)));
+            assert_eq!((card_side_room(10.), bar_text_room(5.)), (px(12.), px(12. - t().form.pad)));
+            assert_eq!(field().style().size.height, Some(px(t().size.control).into()));
         });
     }
 }
@@ -338,7 +404,7 @@ fn what_makes_room_for_cards_does_nothing_in_classic() {
 fn typed_colours_stay_in_classic_and_follow_the_theme_elsewhere() {
     let own: gpui_kit::Hsla = gpui_kit::rgb_static(0x1651b0).into();
     type Take = fn(gpui_kit::Hsla) -> gpui_kit::Hsla;
-    let takes: [(&str, Take); 12] = [
+    let takes: [(&str, Take); 11] = [
         ("pointed", pointed),
         ("button_pointed", button_pointed),
         ("switched", switched),
@@ -350,7 +416,6 @@ fn typed_colours_stay_in_classic_and_follow_the_theme_elsewhere() {
         ("column_grip", column_grip),
         ("sheet", sheet),
         ("rule", rule),
-        ("veil", veil),
     ];
     themes(|_| {
         for (name, take) in takes {

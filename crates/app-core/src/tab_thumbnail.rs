@@ -27,7 +27,12 @@ pub async fn tab_thumbnail(
     let (lo, hi) = scene.bounds()?;
     let (w, h) = crate::gpu::THUMBNAIL_SIZE;
     let camera = crate::start_thumbnail::fit_camera(lo.as_dvec3(), hi.as_dvec3(), w as f64 / h as f64);
-    let png = gpu.render_thumbnail(std::sync::Arc::new(scene), camera, crate::start_thumbnail::thumbnail_style()).await.ok()?;
+    let (scene, style) = (std::sync::Arc::new(scene), crate::start_thumbnail::thumbnail_style());
+    if noshape_ui::floating() {
+        let png = gpu.render_png_supersampled(scene, camera, style, (w * 2 * CUT, h * 2 * CUT), 1, CUT as f32).await.ok()?;
+        return Some(shown(cut_out(&image::load_from_memory_with_format(&png, image::ImageFormat::Png).ok()?.to_rgba8())));
+    }
+    let png = gpu.render_thumbnail(scene, camera, style).await.ok()?;
     decode(&png)
 }
 
@@ -51,6 +56,33 @@ pub async fn part_thumbnails(display: &noshape_model::display::StudioDisplay, pa
         out.push(png.as_deref().and_then(decode));
     }
     out
+}
+
+/// How many pixels of the drawn part make one side of a pixel of its picture.
+const CUT: u32 = 4;
+
+/// The part in `drawn` on nothing, `CUT` times smaller, its edge as smooth as a line on screen: the white ground is cut away
+/// with the pixels that mixed with it.
+pub(crate) fn cut_out(drawn: &image::RgbaImage) -> image::RgbaImage {
+    let ground = |x: u32, y: u32| drawn.get_pixel(x, y).0[..3].iter().all(|c| *c >= 250);
+    let (w, h) = drawn.dimensions();
+    let kept = |x: u32, y: u32| (x.saturating_sub(1)..=(x + 1).min(w - 1)).all(|x| (y.saturating_sub(1)..=(y + 1).min(h - 1)).all(|y| !ground(x, y)));
+    image::RgbaImage::from_fn(w / CUT, h / CUT, |x, y| {
+        let (mut sum, mut n) = ([0u32; 3], 0);
+        for (x, y) in (0..CUT * CUT).map(|i| (x * CUT + i % CUT, y * CUT + i / CUT)).filter(|(x, y)| kept(*x, *y)) {
+            let p = drawn.get_pixel(x, y).0;
+            (0..3).for_each(|c| sum[c] += p[c] as u32);
+            n += 1;
+        }
+        let [r, g, b] = sum.map(|s| (s / n.max(1)) as u8);
+        image::Rgba([r, g, b, (n * 255 / (CUT * CUT)) as u8])
+    })
+}
+
+/// An image as GPUI draws it (BGRA).
+fn shown(mut img: image::RgbaImage) -> std::sync::Arc<RenderImage> {
+    img.pixels_mut().for_each(|p| p.0.swap(0, 2));
+    std::sync::Arc::new(RenderImage::new(vec![image::Frame::new(img)]))
 }
 
 /// PNG -> GPUI image (BGRA); the white background becomes transparent so the
@@ -133,4 +165,26 @@ pub fn drawing_thumbnail(doc: &noshape_model::Document, versions: &std::collecti
         px.swap(0, 2);
     }
     Some(std::sync::Arc::new(RenderImage::new(vec![image::Frame::new(rgba)])))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::cut_out;
+
+    /// A part whose edge crosses a pixel leaves it partly clear and in the part's own colour, never lighter.
+    #[test]
+    fn a_cut_out_parts_edge_is_clear_not_light() {
+        let part = [200, 100, 50, 255];
+        let drawn = image::RgbaImage::from_fn(16, 8, |x, _| image::Rgba(match x {
+            0..5 => [255; 4],
+            5 => [228, 178, 153, 255],
+            _ => part,
+        }));
+        let cut = cut_out(&drawn);
+        assert_eq!(cut.dimensions(), (4, 2));
+        for y in 0..2 {
+            let row: Vec<[u8; 4]> = (0..4).map(|x| cut.get_pixel(x, y).0).collect();
+            assert_eq!(row, [[0; 4], [200, 100, 50, 127], part, part]);
+        }
+    }
 }

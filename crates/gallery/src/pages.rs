@@ -11,13 +11,15 @@ pub struct Page {
     pub draw: fn() -> Vec<Div>,
 }
 
-pub const PAGES: [Page; 7] = [
-    Page { name: "Buttons", height: 880., draw: buttons },
+pub const PAGES: [Page; 9] = [
+    Page { name: "Buttons", height: 1060., draw: buttons },
     Page { name: "Fields", height: 900., draw: fields },
     Page { name: "Lists", height: 760., draw: lists },
     Page { name: "Menus", height: 900., draw: menus },
-    Page { name: "Panels", height: 860., draw: panels },
-    Page { name: "Empty and loading", height: 760., draw: waiting },
+    Page { name: "Panels", height: 940., draw: panels },
+    Page { name: "Dialogs", height: 560., draw: dialogs },
+    Page { name: "Details", height: 900., draw: details },
+    Page { name: "Loading", height: 760., draw: waiting },
     Page { name: "Neighbours", height: 1720., draw: neighbours },
 ];
 
@@ -65,7 +67,24 @@ fn buttons() -> Vec<Div> {
         states("Named tool", |s| tool_button(id("named", s), sample_icon(ink()), Some("Sketch".into()), s).into_any_element()),
         states("Split tool", |s| tool_group(id("group", s), split_tool_button(id("split", s), sample_icon(ink()), s), tool_caret(id("caret", s), glyph(Glyph::ChevronDown, t().font.size.label, paint(t().text.secondary)), s)).into_any_element()),
     ];
-    vec![part("Buttons", labelled), part("Icon buttons", icons), part("Tools", tools)]
+    vec![part("Buttons", labelled), part("Icon buttons", icons), part("Tools", tools), part("Buttons a screen draws itself", [screen_buttons()])]
+}
+
+/// Buttons whose size and click area are the screen's own; the pointer shows the rest of their states.
+fn screen_buttons() -> AnyElement {
+    let box_of = |name: &'static str| div().id(name).h(px(t().size.control)).px(px(t().space.md)).flex().items_center();
+    let bare = [transparent_black(); 2];
+    let icon = |name: &'static str, can, on| icon_tool(div().id(name).h(px(t().size.control)), can, on, bare).child(sample_icon(ink()));
+    div()
+        .h_flex()
+        .items_center()
+        .gap(px(t().space.md))
+        .child(page_primary(box_of("own-main"), true, None).child("Create"))
+        .child(page_primary(box_of("own-off"), false, None).child("Create"))
+        .child(pane_push(box_of("own-second"), true).child("Choose…"))
+        .child(page_danger(box_of("own-danger"), true).child("Delete"))
+        .children([icon("own-icon", true, false), icon("own-icon-on", true, true)])
+        .into_any_element()
 }
 
 fn fields() -> Vec<Div> {
@@ -214,8 +233,82 @@ fn panels() -> Vec<Div> {
         toggle(named("draft"), "Draft", false, false, State::Idle).into_any_element(),
         toggle(named("merge"), "Merge with all", true, true, State::Idle).into_any_element(),
     ]);
-    let left = div().flex().flex_col().gap(px(t().space.md)).flex_1().child(panel().p(px(t().space.sm)).child(feature_list())).child(dimension()).children(messages());
+    let note = note_box(div().bg(paint(t().accent.soft))).child("These settings apply to every part of the studio, and to the parts you add later.");
+    let left = div().flex().flex_col().gap(px(t().space.md)).flex_1().child(panel().p(px(t().space.sm)).child(feature_list())).child(dimension()).children(messages()).child(note);
     vec![bar, div().h_flex().items_start().gap(px(t().space.md)).child(left).child(extrude.flex_1())]
+}
+
+/// A dialog that lays itself out from the shared parts, as most screens' do, and one in the middle of the window.
+fn dialogs() -> Vec<Div> {
+    let named = |name: &str| SharedString::from(format!("{}-parts-{name}", t().name));
+    let caret = |up| component::Icon::empty().data(if up { ARROW_UP } else { ARROW_DOWN }).size(px(arrow_size())).text_color(paint(t().text.secondary));
+    let check = |on: bool, name: &'static str| div().h_flex().gap(check_gap(8.)).child(check_box(on, || glyph(Glyph::Check, t().size.icon_small, check_ink(ink())).into_any_element())).child(name);
+    let setting = |name: &'static str, value: Div| div().h_flex().h(px(setting_row(26.))).gap(px(t().space.sm)).child(div().w(px(90.)).flex_none().child(name)).child(value.flex_1());
+    let typed = |value: &'static str| setting_box(div().h_flex().px(typed_side(0.))).child(value);
+    let number = div()
+        .relative()
+        .child(typed("1.5 mm").pr(length::slot_sm()))
+        .children([true, false].map(|up| field_arrow(div().id(named(if up { "up" } else { "down" })), up, caret(up))));
+    let header = |name: &'static str, blocked: bool| {
+        let nothing = || div().into_any_element();
+        form_header()
+            .child(div().flex_1().child(name))
+            .child(form_accept(named(&format!("{name}-ok")), nothing, blocked))
+            .child(form_cancel(named(&format!("{name}-cancel")), nothing))
+    };
+    let own = form(div().id(named("form")).v_flex().w(length::pane())).child(header("Create variable", false)).child(form_body(named("body")).children([
+        setting("Name", typed("width")).into_any_element(),
+        setting("Value", number).into_any_element(),
+        check(true, "Show in the feature list").into_any_element(),
+        check(false, "Hidden").into_any_element(),
+    ]));
+    let blocked = form(div().id(named("blocked")).v_flex().w(length::pane())).child(header("Variable", true)).child(form_body(named("rest")).child(setting("Name", typed(""))));
+    let push = |name: &'static str| div().id(named(name)).h(px(t().size.control)).px(px(t().space.md)).flex().items_center();
+    let middle = modal(div().v_flex().w(modal_width(360.)).border(px(t().size.border)))
+        .child(modal_header().child(modal_title(false).child("Rename version")).child(div().flex_1()).child(modal_close(div().id(named("close"))).child(glyph(Glyph::Close, t().size.icon_small, paint(t().text.secondary)))))
+        .child(modal_body().child(div().v_flex().gap(px(t().space.xs)).child(modal_name().child("Name")).child(field(false, false).child(field_text("V2", false)))))
+        .child(modal_footer().child(pane_push(push("not"), true).child("Cancel")).child(page_primary(push("yes"), true, None).child("Rename")));
+    vec![div().h_flex().items_start().gap(px(t().space.lg)).child(own).child(blocked), div().h_flex().child(middle)]
+}
+
+/// The small parts: words, keys and marks that stand in the lines of a panel, a page or a table.
+fn details() -> Vec<Div> {
+    let named = |name: &str| SharedString::from(format!("{}-details-{name}", t().name));
+    let flow = || div().h_flex().flex_wrap().gap(px(t().space.md));
+    let marked = |on: bool, name: &'static str| div().h_flex().map(page_check).child(page_radio(on, div)).child(name);
+    let radios = flow().child(marked(true, "Follow the system")).child(marked(false, "Light")).child(marked(false, "Dark"));
+    let switch = flow().child(page_switch(div(), true)).child(page_switch(div(), false));
+    let sliders = flow().children([(0., false), (0.6, false), (1., false), (0.6, true)].map(|(at, still)| div().relative().mx(px(t().space.sm)).w(px(110.)).h(px(slider_height())).children(slider(at, 110., still))));
+    let words = flow().child(page_badge(div()).child("In progress")).child(div().h_flex().gap(px(t().space.xs)).child("Parts").child(count(4)));
+    let keys = flow().children(["shift-e", "ctrl-m", "f"].map(shortcut)).child(page_key(div().flex().items_center().justify_center(), true, false).child("S")).child(page_key(div().flex().items_center().justify_center(), false, true).child("W"));
+    let colours = flow().children([0xd9534f, 0xf0ad4e, 0x5cb85c, 0x4a90d9, 0xffffff, 0x222222].map(|hex| page_swatch(div().size(px(t().size.xs.height)), hex)));
+    let tabs = |under: bool| {
+        ["Existing", "Import", "Link"].into_iter().enumerate().map(move |(i, name)| {
+            let tab = div().id(SharedString::from(format!("{}-details-tab-{under}-{i}", t().name)));
+            if under { page_tab(tab, i == 0) } else { pane_tab(tab, i == 0) }.child(name)
+        })
+    };
+    let filled = page_tabs(div().h_flex()).children(tabs(false));
+    let underlined = div().h_flex().h(px(t().size.control)).gap(px(t().space.lg)).children(tabs(true));
+    let cells = |values: [&'static str; 3]| values.map(|value| div().flex_1().px(px(t().space.sm)).child(value));
+    let table = div()
+        .v_flex()
+        .child(table_top(div().h_flex().h(px(t().size.control)).bg(table_head(gpui_kit::transparent_black()))).font_weight(medium()).children(cells(["Item", "Quantity", "Part number"])))
+        .children([["1", "2", "PRT-0001"], ["2", "8", "PRT-0002"], ["3", "1", "ASM-0001"]].into_iter().enumerate().map(|(i, values)| table_row(div().h_flex().h(px(t().size.control)), i == 0).children(cells(values))));
+    let tips = flow()
+        .items_start()
+        .child(tip().child(tip_title(true).child("Extrude")))
+        .child(tip().child(tip_title(false).child("Extrude")).child(tip_body().child("Adds depth to a sketch region or a planar face.")));
+    let dragged = flow().child(drag_pill(div(), false).child("Sketch 2")).child(drag_pill(div(), true).child("Sketch 2"));
+    let warning = page_warning(div().id(named("warning")).border(px(t().size.border)).p(px(t().space.md))).child("This template belongs to another document.");
+    let pair = |left: Div, right: Div| div().h_flex().items_start().gap(px(t().space.lg)).child(left.flex_1()).child(right.flex_1());
+    vec![
+        pair(part("Choices", [radios.into_any_element(), switch.into_any_element(), sliders.into_any_element()]), part("Words and keys", [words.into_any_element(), keys.into_any_element()])),
+        pair(part("Tabs", [filled.into_any_element(), underlined.into_any_element()]), part("Colours, a dragged item", [colours.into_any_element(), dragged.into_any_element()])),
+        part("Table", [table.into_any_element()]),
+        part("Tooltips", [tips.into_any_element()]),
+        part("A warning on a page", [warning.into_any_element()]),
+    ]
 }
 
 const TRIO: [&str; 3] = ["Hovered", "Selected", "Idle"];

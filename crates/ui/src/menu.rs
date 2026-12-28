@@ -89,7 +89,7 @@ pub fn menu_line_height(margin: f32) -> f32 {
 pub fn select_box(field: Stateful<Div>, flat: bool) -> Stateful<Div> {
     let s = &t().select;
     let field = field.relative().w_full().flex().items_center().cursor_pointer().text_size(px(s.text));
-    let (field, fill) = match flat {
+    let (field, fill) = match flat && !floating() {
         false => (field.h(px(s.height)).pl(px(s.left)).pr(px(s.right)).rounded(px(s.radius)).border(px(t().size.border)).border_color(paint(s.line)).text_color(paint(t().text.primary)), s.fill),
         true => (field.h(px(s.flat.height)).px(px(s.flat.side)).rounded(px(s.flat.radius)).border_b(px(t().size.border)).border_color(paint(s.flat.line)).text_color(paint(s.flat.text)), s.flat.fill),
     };

@@ -14,13 +14,13 @@ pub fn dot_rects(b: Bounds<Pixels>, w: Pixels) -> Vec<Bounds<Pixels>> {
     let step = w * 2.;
     let dot = size(w, w);
     let mut x = b.left();
-    while x + w <= b.right() + px(0.01) {
+    while f32::from(x + w - b.right()) <= 0.01 {
         out.push(Bounds::new(point(x, b.top()), dot));
         out.push(Bounds::new(point(x, b.bottom() - w), dot));
         x += step;
     }
     let mut y = b.top() + step;
-    while y + w <= b.bottom() - w + px(0.01) {
+    while f32::from(y + w * 2. - b.bottom()) <= 0.01 {
         out.push(Bounds::new(point(b.left(), y), dot));
         out.push(Bounds::new(point(b.right() - w, y), dot));
         y += step;

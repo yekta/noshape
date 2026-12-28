@@ -989,6 +989,33 @@ pub(crate) struct TooltipBounds {
 pub(crate) struct TooltipRequest {
     id: TooltipId,
     tooltip: AnyTooltip,
+    /// NOSHAPE PATCH: the element it belongs to, see [`TooltipPlace`].
+    of: Option<Bounds<Pixels>>,
+}
+
+/// NOSHAPE PATCH: when an app sets this global, the tooltip of an element no larger than `largest` stands `gap` under it,
+/// centred, or over it where the window ends below; a larger element's stands by the pointer, as all do without it.
+#[derive(Clone, Copy, Debug)]
+pub struct TooltipPlace {
+    /// From the element to its tooltip.
+    pub gap: Pixels,
+    /// The largest element whose tooltip is placed so.
+    pub largest: Size<Pixels>,
+}
+
+impl crate::Global for TooltipPlace {}
+
+impl TooltipPlace {
+    fn origin(&self, of: Bounds<Pixels>, tip: Size<Pixels>, window: Size<Pixels>) -> Option<Point<Pixels>> {
+        if tip.width <= Pixels::ZERO || of.size.width > self.largest.width || of.size.height > self.largest.height {
+            return None;
+        }
+        let last = (window.width - tip.width - self.gap).max(Pixels::ZERO);
+        let x = (of.center().x - tip.width / 2.).max(self.gap).min(last).round();
+        let under = of.bottom() + self.gap;
+        let y = if under + tip.height > window.height { (of.top() - self.gap - tip.height).max(Pixels::ZERO) } else { under };
+        Some(point(x, y))
+    }
 }
 
 /// The ids of the elements being drawn, root first, with the hash of every
@@ -1662,6 +1689,12 @@ fn default_bounds(display_id: Option<DisplayId>, cx: &mut App) -> WindowBounds {
 }
 
 impl Window {
+    /// NOSHAPE PATCH (agent design): notes a place under a name for `VisualTestContext::named_areas`.
+    #[cfg(any(test, feature = "test-support"))]
+    pub fn note_area(&mut self, name: String, bounds: Bounds<Pixels>) {
+        self.next_frame.record_debug_bounds(name, bounds);
+    }
+
     pub(crate) fn new(
         handle: AnyWindowHandle,
         options: WindowOptions,
@@ -3600,6 +3633,12 @@ impl Window {
         self.pointer_rests
     }
 
+    /// NOSHAPE PATCH (agent design): what a frame puts under the still pointer is entered with its next move only
+    /// (live hm1221-userflow2 s279: a pick from a dialog field's list leaves no tooltip of the field that comes there).
+    pub fn wait_for_pointer_move(&mut self) {
+        self.pointer_rests = false;
+    }
+
     /// NOSHAPE PATCH (agent psui, studios): a press with a tooltip was released on the element with id `id`, the
     /// pointer still within its bounds: that element shows no tooltip meanwhile, even drawn anew (live: a toolbar
     /// button's tooltip is gone at the release and stays gone while the pointer stays on it). Another element drawn
@@ -4073,6 +4112,14 @@ impl Window {
                 }
             }
 
+            // NOSHAPE PATCH: see `TooltipPlace`.
+            if let (Some(place), Some(of), false) =
+                (cx.try_global::<TooltipPlace>(), tooltip_request.of, tooltip_request.tooltip.is_hoverable)
+                && let Some(origin) = place.origin(of, tooltip_size, window_bounds.size)
+            {
+                tooltip_bounds.origin = origin;
+            }
+
             // It's possible for an element to have an active tooltip while not being painted (e.g.
             // via the `visible_on_hover` method). Since mouse listeners are not active in this
             // case, instead update the tooltip's visibility here.
@@ -4400,8 +4447,15 @@ impl Window {
         let id = TooltipId(post_inc(&mut self.next_tooltip_id.0));
         self.next_frame
             .tooltip_requests
-            .push(Some(TooltipRequest { id, tooltip }));
+            .push(Some(TooltipRequest { id, tooltip, of: None }));
         id
+    }
+
+    /// NOSHAPE PATCH: the tooltip set last belongs to the element at `bounds`.
+    pub(crate) fn place_tooltip(&mut self, bounds: Bounds<Pixels>) {
+        if let Some(Some(request)) = self.next_frame.tooltip_requests.last_mut() {
+            request.of = Some(bounds);
+        }
     }
 
     /// Invoke the given function with the given content mask after intersecting it

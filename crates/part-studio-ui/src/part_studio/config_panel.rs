@@ -587,7 +587,7 @@ impl PartStudioView {
                         .border_color(noshape_ui::role::border_field())
                         .map(noshape_ui::page_foot)
                         .child(div().flex_1().flex().justify_center().children((panel == RightPanel::Variables).then(|| self.variable_panel_footer(cx))).children(if panel == RightPanel::CustomTables { self.custom_tables_footer(cx) } else { None }).children(configured.then(|| self.render_add_config_input(cx))))
-                        .child(crate::ui::help_mark(0xaaaaaa)),
+                        .child(crate::ui::help_mark(crate::theme::help_dot(0xaaaaaa))),
                 )
                 // Add custom tables flyout over the panel's top right (live 639).
                 .relative()

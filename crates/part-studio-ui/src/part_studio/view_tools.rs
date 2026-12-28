@@ -321,7 +321,7 @@ impl PartStudioView {
                             this.ui.palette_no_highlight = !this.ui.palette_no_highlight;
                             cx.notify();
                         })))
-                        .child(crate::ui::help_mark(0xaaaaaa).ml(noshape_ui::spaced(6.))),
+                        .child(crate::ui::help_mark(crate::theme::help_dot(0xaaaaaa)).ml(noshape_ui::spaced(6.))),
                 );
         Some(
             div()

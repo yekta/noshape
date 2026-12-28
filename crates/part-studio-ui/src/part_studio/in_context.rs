@@ -626,7 +626,7 @@ impl PartStudioView {
                 );
             }
         }
-        let help = crate::ui::help_mark(0x888888);
+        let help = crate::ui::help_mark(crate::theme::help_dot(0x888888));
         Some(
             v_flex()
                 .id("insert-go")

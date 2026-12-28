@@ -11,7 +11,7 @@
 
 use crate::theme::p;
 use gpui_kit::component::WindowExt as _;
-use gpui_kit::component::input::{IndentInline, Input, InputEvent, InputState, OutdentInline, Textarea, TextareaState};
+use gpui_kit::component::input::{Input, InputEvent, InputState, Textarea, TextareaState};
 use gpui_kit::component::{h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
@@ -313,7 +313,7 @@ pub struct MetaForm {
     at: usize,
     restoring: bool,
     on_save: SaveFn,
-    scroll: ScrollHandle,
+    scroll: noshape_ui::FocusScroll,
     _subs: Vec<Subscription>,
 }
 
@@ -434,7 +434,7 @@ impl MetaForm {
             at: 0,
             restoring: false,
             on_save,
-            scroll: ScrollHandle::new(),
+            scroll: Default::default(),
             _subs: subs,
         }
     }
@@ -991,7 +991,8 @@ impl MetaForm {
         }
         // The scenario runner's `{"field": "<label>"}`.
         // (Live's takes name the required Name by its label, "Name *": properties-name-save-renames.)
-        edited_corner(text_field(st), self.is_edited(name))
+        self.scroll
+            .field(edited_corner(text_field(st), self.is_edited(name)), &st.read(cx).focus_handle(cx))
             .map(|d| crate::ui_script::mark(d, || format!("field:{name}")))
             .map(|d| if name == "Name" { crate::ui_script::mark(d, || "field:Name *".into()) } else { d })
             .into_any_element()
@@ -1004,7 +1005,7 @@ fn edited_corner(el: impl IntoElement, on: bool) -> Div {
         .relative()
         .w_full()
         .child(el)
-        .when(on, |d| d.child(div().absolute().top(noshape_ui::spaced(2.)).left(noshape_ui::spaced(2.)).child(crate::os_ui::glyph(crate::os_ui::GLYPH_DIRTY_CORNER, 15., rgb(0xfab603)))))
+        .when(on, |d| d.child(div().absolute().top(noshape_ui::spaced(2.)).left(noshape_ui::spaced(2.)).child(crate::os_ui::glyph(crate::os_ui::GLYPH_DIRTY_CORNER, 15., noshape_ui::role::modal_edited()))))
 }
 
 /// A Bootstrap checkbox row ("☐ Not revision managed").
@@ -1021,7 +1022,7 @@ fn check_row_mixed(id: impl Into<ElementId>, text: impl Into<SharedString>, on: 
         .id(id)
         .map(|d| crate::ui_script::mark(d, || format!("checkbox:{name}")))
         .h(noshape_ui::sm(21.))
-        .gap(noshape_ui::spaced(6.))
+        .gap(noshape_ui::check_gap(6.))
         .cursor_pointer()
         .text_size(noshape_ui::text_step(14.))
         .text_color(noshape_ui::role::text_primary())
@@ -1035,7 +1036,7 @@ fn check_row_mixed(id: impl Into<ElementId>, text: impl Into<SharedString>, on: 
                 .border_1()
                 .border_color(if on { noshape_ui::role::accent_fill() } else { noshape_ui::role::border_control() })
                 .bg(if on { noshape_ui::role::accent_fill() } else { noshape_ui::role::surface_panel() })
-                .when(mixed, |d| d.child(div().w(px(8.)).h(noshape_ui::strong_line()).bg(noshape_ui::check_ink(noshape_ui::role::surface_panel()))))
+                .when(mixed, |d| d.child(div().w(noshape_ui::dot(8.)).h(noshape_ui::strong_line()).bg(noshape_ui::check_ink(noshape_ui::role::surface_panel()))))
                 .when(on && !mixed, |d| d.child(gpui_kit::component::Icon::new(gpui_kit::component::IconName::Check).size(noshape_ui::glyph_step(11.)).text_color(noshape_ui::check_ink(noshape_ui::role::text_on_accent()))))
                 .map(|d| noshape_ui::check_frame(d, on)),
         )
@@ -1056,7 +1057,7 @@ pub fn footer_button(id: &'static str, text: &'static str, primary: bool, enable
         .text_size(noshape_ui::text_step(14.))
         .when(primary, |d| d.bg(noshape_ui::role::accent_fill()).text_color(noshape_ui::role::text_on_accent()))
         // Close stays light in the dark theme (live dark/dk-999).
-        .when(!primary, |d| d.bg(gpui_kit::rgb_static(0xd7d7d7)).text_color(gpui_kit::rgb_static(0x333333)))
+        .when(!primary, |d| d.bg(noshape_ui::role::button_cancel()).text_color(noshape_ui::role::button_cancel_text()))
         .map(|d| if primary { noshape_ui::off_main(d, !enabled, 0.4) } else { noshape_ui::off_label(d, !enabled, 0.4) })
         .when(enabled, |d| d.cursor_pointer())
         .map(|d| if primary { noshape_ui::page_primary(d, enabled, None) } else { noshape_ui::page_second(d) })
@@ -1069,7 +1070,7 @@ impl Render for MetaForm {
         let dirty = self.dirty(cx);
         self.edited = self.edited_fields(cx);
         let view = cx.entity();
-        let group = |l: Div, f: AnyElement| v_flex().w_full().gap(px(0.)).child(l).child(div().p(noshape_ui::spaced(1.)).child(f));
+        let group = |l: Div, f: AnyElement| v_flex().w_full().gap(px(0.)).child(l.debug_selector(|| "meta-label".into())).child(div().px(noshape_ui::inset(1.)).py(noshape_ui::spaced(1.)).child(f));
         let state_ix = self.state.as_deref().and_then(|s| RELEASE_STATES.iter().position(|x| *x == s)).unwrap_or(0);
         let unit = self.unit.clone().unwrap_or_else(|| DEFAULT_UNIT.to_string());
         let unit_ix = UNITS_OF_MEASURE.iter().position(|u| *u == unit).unwrap_or(0);
@@ -1080,12 +1081,8 @@ impl Render for MetaForm {
                 div()
                     .id("props-release")
                     .size(noshape_ui::sm(26.))
-                    .flex()
-                    .items_center()
-                    .justify_center()
                     .rounded(noshape_ui::sm_corner(3.))
-                    .cursor_pointer()
-                    .hover(|d| d.bg(noshape_ui::pointed(noshape_ui::role::surface_band())))
+                    .map(|d| noshape_ui::icon_tool(d, true, false, [noshape_ui::role::surface_band(); 2]))
                     .child(crate::assets::icon("release-create", 20., cx))
                     .tooltip(crate::ui::tooltip("Create release candidate"))
                     .on_click(move |_, window, cx| {
@@ -1116,19 +1113,12 @@ impl Render for MetaForm {
                 if self.configured.contains(&"Description") {
                     configured_box("Description", self.description.read(cx).value().to_string())
                 } else if self.read_only.contains(&"Description") {
-                    gray_box(self.description.read(cx).value().to_string(), false).h(noshape_ui::text_line(56.)).into_any_element()
+                    gray_box(self.description.read(cx).value().to_string(), false).h(noshape_ui::two_fields(56.)).into_any_element()
                 } else {
                     // Tab moves on as from a browser's textarea (live: Name, Description, Part number …), not indents.
-                    div()
-                        .capture_action(|_: &IndentInline, window, cx| {
-                            window.focus_next(cx);
-                            cx.stop_propagation();
-                        })
-                        .capture_action(|_: &OutdentInline, window, cx| {
-                            window.focus_prev(cx);
-                            cx.stop_propagation();
-                        })
-                        .child(edited_corner(noshape_ui::page_input(Textarea::new(&self.description).h(noshape_ui::text_line(56.)).text_size(noshape_ui::text_step(14.)), false), self.is_edited("Description")).map(|d| crate::ui_script::mark(d, || "field:Description".into())))
+                    self.scroll
+                        .field(noshape_ui::tab_leaves(div().relative()), &self.description.read(cx).focus_handle(cx))
+                        .child(edited_corner(noshape_ui::page_input(Textarea::new(&self.description).h(noshape_ui::two_fields(56.)).text_size(noshape_ui::text_step(14.)), false), self.is_edited("Description")).map(|d| crate::ui_script::mark(d, || "field:Description".into())))
                         .into_any_element()
                 },
             ))
@@ -1262,7 +1252,8 @@ impl Render for MetaForm {
                     // not overridden, the field is #eee with a #ccc outline.
                     .child(
                         h_flex()
-                            .p(noshape_ui::spaced(1.))
+                            .px(noshape_ui::inset(1.))
+                            .py(noshape_ui::spaced(1.))
                             .child({
                                 let joined = !self.mass_computed;
                                 let input = Input::new(&self.mass)
@@ -1287,7 +1278,7 @@ impl Render for MetaForm {
                                     .rounded_r(noshape_ui::corner(3.5))
                                     .bg(noshape_ui::role::surface_panel())
                                     .cursor_pointer()
-                                    .map(noshape_ui::pane_button)
+                                    .map(|d| noshape_ui::pane_push(d, true))
                                     .tooltip(crate::ui::tooltip("Calculate value"))
                                     .map(|d| crate::ui_script::mark(d, || "button:Calculate value".into()))
                                     .child(svg().path(crate::assets::icon_path("calculate-button")).size(noshape_ui::length::glyph_xl()).text_color(noshape_ui::role::text_primary()))
@@ -1365,12 +1356,9 @@ impl Render for MetaForm {
             div()
                 .id(id)
                 .size(noshape_ui::md(30.))
-                .flex()
-                .items_center()
-                .justify_center()
                 .rounded(px(noshape_ui::t().radius.control))
                 .when(!on, |d| d.opacity(noshape_ui::faded(0.25)))
-                .when(on, |d| d.cursor_pointer().hover(|d| d.bg(noshape_ui::pointed(noshape_ui::role::surface_well()))))
+                .map(|d| noshape_ui::icon_tool(d, on, false, [noshape_ui::role::surface_well(); 2]))
                 .tooltip(crate::ui::tooltip(tip))
                 .child(svg().path(crate::assets::icon_path(icon)).size(noshape_ui::length::glyph_xl()).text_color(noshape_ui::role::text_primary()))
         };
@@ -1378,12 +1366,12 @@ impl Render for MetaForm {
         // (Beside several parts' list: 41 px from the rule above, the name in its middle, live q2962.)
         let header_row = move |beside_list: bool| {
             div()
-                .mt(px(if beside_list { 0. } else { 10. }))
-                .h(px(if beside_list { 41. } else { 31. }))
+                .mt(noshape_ui::spaced(if beside_list { 0. } else { 10. }))
+                .h(noshape_ui::text_line(if beside_list { 41. } else { 31. }))
                 .when(beside_list, |d| d.flex().items_center())
                 .px(noshape_ui::spaced(15.))
                 .map(|d| noshape_ui::line_below(d, noshape_ui::role::border_field()))
-                .child(noshape_ui::modal_word(div().pl(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(18.)).font_weight(noshape_ui::medium()).text_color(noshape_ui::role::text_primary()).truncate(), false).child(title.clone()))
+                .child(noshape_ui::modal_word(div().when(!noshape_ui::floating(), |d| d.pl(noshape_ui::spaced(4.))).text_size(noshape_ui::text_step(18.)).font_weight(noshape_ui::medium()).text_color(noshape_ui::role::text_primary()).truncate(), false).child(title.clone()))
         };
         let (header, form_header) = (header_row(false), header_row(true));
         v_flex()
@@ -1395,7 +1383,7 @@ impl Render for MetaForm {
             // The item's name under the title, over a #ccc rule (several parts: over the form, beside their list).
             .when(self.multi.is_none(), |d| d.child(header))
             .child({
-                let scroll = div().id("meta-scroll").h(px(props_size().1 - 163.5)).overflow_y_scroll().track_scroll(&self.scroll).p(noshape_ui::spaced(15.)).child(form);
+                let scroll = div().id("meta-scroll").h(px(props_size().1 - 163.5)).overflow_y_scroll().track_scroll(&self.scroll.scroll).p(noshape_ui::spaced(15.)).child(form);
                 match (&self.multi, &self.card) {
                     (Some(m), _) => v_flex()
                         .w_full()
@@ -1415,7 +1403,7 @@ impl Render for MetaForm {
                             .pr(noshape_ui::spaced(8.))
                             .map(|d| noshape_ui::line_below(d, noshape_ui::role::border_divider()))
                             .bg(noshape_ui::chosen(noshape_ui::role::accent_outline()))
-                            .child(div().w(noshape_ui::length::slot_xs()).flex_none().child(crate::os_ui::glyph(crate::os_ui::GLYPH_COLLAPSED, 12., noshape_ui::role::text_primary())))
+                            .child(div().w(noshape_ui::length::slot_xs()).flex_none().child(crate::ui::fold_arrow(false, crate::os_ui::glyph(crate::os_ui::GLYPH_COLLAPSED, 12., noshape_ui::role::text_primary()))))
                             .child(div().w(noshape_ui::length::picture_width()).h(noshape_ui::length::picture_height()).flex_none().flex().items_center().justify_center().child(picture))
                             .child(
                                 v_flex()
@@ -1436,14 +1424,15 @@ impl Render for MetaForm {
             })
             .child(
                 h_flex()
-                    .h(px(62.))
+                    .h(noshape_ui::text_line(62.))
                     .px(noshape_ui::spaced(10.))
+                    .map(noshape_ui::modal_foot)
                     .map(|d| noshape_ui::line_above(d, noshape_ui::role::border_rule()))
                     .child(
                         h_flex()
                             .joined()
-                            .gap(noshape_ui::spaced(9.))
-                            .pl(noshape_ui::spaced(3.))
+                            .gap(noshape_ui::foot_gap(9.))
+                            .when(!noshape_ui::floating(), |d| d.pl(noshape_ui::spaced(3.)))
                             .child(undo_button("meta-undo", "undo", "Undo", can_undo).on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.undo(false, window, cx))))
                             .child(undo_button("meta-redo", "redo", "Redo", can_redo).on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.undo(true, window, cx))))
                             .when(self.reset_to.is_some(), |d| {
@@ -1470,8 +1459,8 @@ impl Render for MetaForm {
                     .child(
                         h_flex()
                             .joined()
-                            .gap(noshape_ui::spaced(5.25))
-                            .pr(noshape_ui::spaced(1.))
+                            .gap(noshape_ui::foot_gap(5.25))
+                            .when(!noshape_ui::floating(), |d| d.pr(noshape_ui::hairline()))
                             .child(footer_button("meta-apply", "Apply", true, dirty).on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.save(false, window, cx))))
                             .map(|d| match self.embedded.clone() {
                                 Some(back) => d.child(footer_button("meta-go-back", "Go back", false, true).on_click(move |_, window, cx| back(window, cx))),
@@ -1819,7 +1808,7 @@ pub fn open_instance_properties(instance: String, designator: String, on_save: i
                     v_flex()
                         .py(noshape_ui::spaced(10.))
                         .gap(noshape_ui::spaced(11.))
-                        .child(noshape_ui::modal_word(div().px(noshape_ui::spaced(16.)).pb(noshape_ui::spaced(8.)).border_b_1().border_color(noshape_ui::rule(noshape_ui::role::border_field())).text_size(noshape_ui::text_step(18.)).font_weight(noshape_ui::medium()).text_color(noshape_ui::role::text_primary()), false).child(instance.clone()))
+                        .child(noshape_ui::modal_word(noshape_ui::line_below(div().px(noshape_ui::spaced(16.)).pb(noshape_ui::spaced(8.)), noshape_ui::role::border_field()).text_size(noshape_ui::text_step(18.)).font_weight(noshape_ui::medium()).text_color(noshape_ui::role::text_primary()), false).child(instance.clone()))
                         .child(
                             v_flex()
                                 .px(noshape_ui::spaced(16.))
@@ -1830,10 +1819,11 @@ pub fn open_instance_properties(instance: String, designator: String, on_save: i
                 )
                 .child(
                     h_flex()
-                        .h(px(58.))
+                        .h(noshape_ui::text_line(58.))
                         .px(noshape_ui::spaced(14.))
                         .joined()
                         .gap(noshape_ui::spaced(8.))
+                        .map(noshape_ui::modal_foot)
                         .justify_end()
                         .map(|d| noshape_ui::line_above(d, noshape_ui::role::border_rule()))
                         .child(footer_button("ip-save", "Save", true, dirty).on_click(move |_, window, cx| {
@@ -1899,8 +1889,8 @@ pub fn resizable_props(dialog: gpui_kit::component::dialog::Dialog) -> gpui_kit:
             .top_0()
             .left_0()
             .size_full()
-            .child(handle("props-resize-ew", true, false, CursorStyle::ResizeLeftRight).top_0().bottom_0().right_0().w(px(5.)))
-            .child(handle("props-resize-ns", false, true, CursorStyle::ResizeUpDown).left_0().right_0().bottom_0().h(px(5.)))
+            .child(handle("props-resize-ew", true, false, CursorStyle::ResizeLeftRight).top_0().bottom_0().right_0().w(crate::ui::COLUMN_GRIP))
+            .child(handle("props-resize-ns", false, true, CursorStyle::ResizeUpDown).left_0().right_0().bottom_0().h(crate::ui::COLUMN_GRIP))
             .child(handle("props-resize-se", true, true, CursorStyle::ResizeUpLeftDownRight).right_0().bottom_0().size(noshape_ui::length::glyph_xs()))
             .on_drag_move(|e: &DragMoveEvent<ModalResize>, window, cx| {
                 let d = e.drag(cx);

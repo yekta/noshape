@@ -229,7 +229,13 @@ impl DateTimeField {
             (n.div_euclid(12), (n.rem_euclid(12) + 1) as u32)
         };
         let nav = |id: &'static str, glyph: &'static str, by: i32, cx: &mut Context<Self>| {
-            div().id(id).px(noshape_ui::spaced(6.)).cursor_pointer().child(glyph).on_click(cx.listener(move |t, _: &ClickEvent, _, cx| {
+            let button = if noshape_ui::floating() {
+                let well = noshape_ui::role::surface_well();
+                noshape_ui::icon_tool(div().id(id).size(noshape_ui::item_height(24.)).rounded(px(noshape_ui::t().radius.control)), true, false, [well; 2])
+            } else {
+                div().id(id).px(noshape_ui::spaced(6.)).cursor_pointer()
+            };
+            button.child(crate::ui::written_arrow(glyph)).on_click(cx.listener(move |t, _: &ClickEvent, _, cx| {
                 if let Some((y, m)) = t.calendar {
                     t.calendar = Some(shift(y, m, by));
                 }
@@ -257,7 +263,7 @@ impl DateTimeField {
                         .rounded(px(noshape_ui::t().radius.control)).map(|d| noshape_ui::icon_square(d, 28., 24.))
                         .cursor_pointer()
                         .when(!inside, |d| d.text_color(pal.text_muted))
-                        .when(chosen == Some(date), |d| d.bg(pal.accent).text_color(gpui_kit::rgb(0xffffff)))
+                        .when(chosen == Some(date), |d| d.bg(pal.accent).text_color(noshape_ui::on_accent(noshape_ui::role::surface_panel())))
                         .map(noshape_ui::apart_both)
                         .hover(|d| d.bg(pal.row_hover))
                         .child(date.day().to_string())
@@ -315,7 +321,7 @@ impl Render for DateTimeField {
                     div()
                         .id(SharedString::from(format!("dtf-seg-{i}")))
                         .rounded(noshape_ui::mark_corner(2.))
-                        .when(on, |d| d.bg(noshape_ui::keyed(gpui_kit::rgb(0x1a73e8))).text_color(gpui_kit::rgb(0xffffff)))
+                        .when(on, |d| d.bg(noshape_ui::role::field_part()).text_color(noshape_ui::on_accent(noshape_ui::role::surface_panel())))
                         .when(!on && self.s.seg[i].is_none(), |d| d.text_color(pal.text_muted))
                         .child(shown)
                         .on_mouse_down(MouseButton::Left, cx.listener(move |t, _: &MouseDownEvent, window, cx| {
@@ -333,7 +339,7 @@ impl Render for DateTimeField {
             .relative()
             .size_full()
             .map(noshape_ui::field_inside)
-            .when(invalid, |d| d.bg(noshape_ui::wrong(gpui_kit::rgb(0xfde7e9))))
+            .when(invalid, |d| d.bg(noshape_ui::role::field_wrong_part()))
             .on_key_down(cx.listener(Self::on_key))
             // A click elsewhere (a greyed button too) takes the keyboard away, as a browser's input loses it
             // (live ver-filter-date: focus none after Search).
@@ -352,7 +358,7 @@ impl Render for DateTimeField {
             .child(
                 div()
                     .id("dtf-calendar-button")
-                    .pr(noshape_ui::spaced(6.))
+                    .map(|d| if noshape_ui::floating() { noshape_ui::quiet_icon(d).flex_none().mr(noshape_ui::toggle_gap(0.)) } else { d.pr(noshape_ui::spaced(6.)) })
                     .cursor_pointer()
                     .child(crate::assets::icon("calendar", 16., cx))
                     .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())

@@ -1,6 +1,7 @@
-use crate::{floating, list_item, paint, room, select_box, shadow, t};
+use crate::{badge, floating, list_item, paint, room, select_box, shadow, t};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{AnyElement, App, Bounds, Div, FontWeight, InteractiveElement as _, IntoElement, PathBuilder, Pixels, Stateful, Styled, Window, canvas, div, point, px};
+use noshape_theme::Color;
 
 // A page of settings ("My account"): Classic gets each part back as it was.
 
@@ -79,7 +80,16 @@ pub fn field_mark(own: impl IntoElement) -> AnyElement {
     if !floating() {
         return own.into_any_element();
     }
-    let (color, round, line) = (paint(t().warning.fill), px(t().radius.control), px(t().size.border));
+    corner_mark(t().warning.fill, t().size.border)
+}
+
+/// The [`field_mark`] in the corner of an item's picture: `new`, or there with another item.
+pub fn picture_mark(new: bool) -> AnyElement {
+    corner_mark(if new { t().warning.fill } else { t().border.related }, 0.)
+}
+
+fn corner_mark(color: Color, line: f32) -> AnyElement {
+    let (color, round, line) = (paint(color), px(t().radius.control), px(line));
     let side = round + px(t().space.xs);
     let draw = move |bounds: Bounds<Pixels>, _: (), window: &mut Window, _: &mut App| {
         let at = |x: Pixels, y: Pixels| bounds.origin + point(x, y);
@@ -170,7 +180,7 @@ pub fn page_tab(tab: Stateful<Div>, on: bool) -> Stateful<Div> {
     if on {
         return tab.border_color(paint(t.text.primary)).text_color(paint(t.text.primary));
     }
-    tab.border_color(paint(t.surface.panel)).text_color(paint(t.text.secondary)).hover(move |d| d.text_color(hover))
+    tab.border_color(gpui_kit::transparent_black()).text_color(paint(t.text.secondary)).hover(move |d| d.text_color(hover))
 }
 
 /// A key's cap. `own` is one the user set, `off` one that is switched off.
@@ -216,9 +226,9 @@ pub fn page_note<E: Styled>(note: E) -> E {
     if floating() { note.text_size(px(t().font.size.label)).text_color(paint(t().text.secondary)) } else { note }
 }
 
-/// A word that marks a setting ("beta").
-pub fn page_badge<E: Styled>(badge: E) -> E {
-    if floating() { badge.bg(paint(t().accent.soft)).text_color(paint(t().text.link)) } else { badge }
+/// A word that marks a command, a setting or a part ("beta", "In progress"): a [`badge`] in the accent's pale tone.
+pub fn page_badge<E: Styled>(word: E) -> E {
+    if floating() { badge(word).bg(paint(t().accent.soft)).text_color(paint(t().text.link)) } else { word }
 }
 
 /// A small dialog that stands on the page.

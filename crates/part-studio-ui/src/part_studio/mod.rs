@@ -10496,7 +10496,7 @@ mod listed_name_tests {
 
 /// The "−" on an under-defined sketch's row icon.
 fn underdefined_badge(cx: &App) -> Div {
-    crate::ui::underdefined_mark(gpui_kit::point(px(9.5), px(8.)), cx).debug_selector(|| "underdefined-badge".into())
+    crate::ui::underdefined_mark((9.5, 8.), cx).debug_selector(|| "underdefined-badge".into())
 }
 
 /// Whether a feature row gets the yellow ⚠ badge on its icon: a warning, or

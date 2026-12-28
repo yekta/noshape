@@ -14,6 +14,9 @@ use std::rc::Rc;
 
 type BoundsCell = Rc<std::cell::Cell<Bounds<Pixels>>>;
 
+/// The panel beside its fields: their labels and its edges.
+const LABELS: f32 = 112.;
+
 const FILTER_KINDS: [(&str, &str, &str); 5] = [("partstudio", "part-studio", "Part Studio"), ("assembly", "assembly", "Assembly"), ("drawing", "drawing", "Drawing"), ("featurestudio", "feature-studio", "Feature Studio"), ("file", "file", "File")];
 
 /// The search ▾ panel (live documents/117, dom/documents-history-search-filter):
@@ -104,7 +107,7 @@ impl Render for HistoryFilterPanel {
                 .pl(noshape_ui::spaced(8.))
                 .pr(noshape_ui::room(6.))
                 .border_b_1()
-                .border_color(rgb(0xeaeaea))
+                .border_color(noshape_ui::role::field_line())
                 .cursor_pointer()
                 .text_size(noshape_ui::text_step(14.))
                 .map(|d| noshape_ui::page_select(d, field_w, false))
@@ -180,13 +183,13 @@ impl Render for HistoryFilterPanel {
             ]);
             serde_json::json!({ "title": "Search history", "kind": "other", "tabs": [], "fields": fields, "error": null })
         });
-        let date = |f: &Entity<crate::date_time_field::DateTimeField>, tip: &'static str| div().map(|d| crate::ui_script::mark(d, || format!("field:{tip}"))).w(px(field_w)).h(px(field_h)).pl(noshape_ui::outside_field(4.)).border_b_1().border_color(rgb(0xeaeaea)).map(noshape_ui::input_box).flex().items_center().id(tip).tooltip(crate::ui::tooltip(tip)).child(f.clone());
+        let date = |f: &Entity<crate::date_time_field::DateTimeField>, tip: &'static str| div().map(|d| crate::ui_script::mark(d, || format!("field:{tip}"))).w(px(field_w)).h(px(field_h)).pl(noshape_ui::outside_field(4.)).border_b_1().border_color(noshape_ui::role::field_line()).map(noshape_ui::input_box).flex().items_center().id(tip).tooltip(crate::ui::tooltip(tip)).child(f.clone());
         // Live: Search is off while a date is partly typed (an invalid date-time input).
         let dates_ok = !self.dates[0].read(cx).is_partial() && !self.dates[1].read(cx).is_partial();
         v_flex()
             .id("hist-filter-panel")
             .occlude()
-            .w(px(112. + field_w))
+            .w(px(LABELS + field_w))
             .bg(pal.panel)
             .border_1()
             .border_color(noshape_ui::role::border_subtle())
@@ -215,7 +218,7 @@ impl Render for HistoryFilterPanel {
                                 div()
                                     .id("hist-f-clear")
                                     .map(|d| crate::ui_script::mark(d, || "button:Clear".into()))
-                                    .h(px(27.))
+                                    .h(noshape_ui::text_line(27.))
                                     .px(noshape_ui::room(7.))
                                     .flex()
                                     .items_center()
@@ -226,7 +229,7 @@ impl Render for HistoryFilterPanel {
                                     .text_color(noshape_ui::role::text_hint())
                                     .map(|d| noshape_ui::off_label(d, !any_kind, 0.4))
                                     .when(any_kind, |d| d.cursor_pointer().text_color(pal.text))
-                                    .map(noshape_ui::pane_button)
+                                    .map(|d| noshape_ui::pane_push(d, true))
                                     .child("Clear")
                                     .on_click(cx.listener(|t, _: &ClickEvent, _, cx| {
                                         t.edit.kinds.clear();
@@ -244,7 +247,7 @@ impl Render for HistoryFilterPanel {
                     .joined()
                     .gap(px(if new { noshape_ui::t().space.sm } else { 4. }))
                     .pt(row)
-                    .when(!new, |d| d.pb(px(10.)).pr(px(5.)))
+                    .when(!new, |d| d.pb(noshape_ui::spaced(10.)).pr(noshape_ui::spaced(5.)))
                     .child(os::secondary_button("hist-f-reset", "Reset", cx).on_click(cx.listener(|t, _: &ClickEvent, _, cx| {
                         t.edit = HistoryFilter::default();
                         t.applied = HistoryFilter::default();

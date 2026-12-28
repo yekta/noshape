@@ -2928,7 +2928,7 @@ impl PartStudioView {
             })
         });
         let field = gpui_kit::component::input::Input::new(st).appearance(false).text_size(noshape_ui::text_step(13.33)).h(px(25.));
-        let help = crate::ui::help_mark(0x888888);
+        let help = crate::ui::help_mark(crate::theme::help_dot(0x888888));
         Some(
             v_flex()
                 .id("dyn-suppression")
@@ -5752,7 +5752,7 @@ impl PartStudioView {
                         div()
                             .relative()
                             .child(div().opacity(0.8).child(crate::assets::icon(&feature_icon(&ty), crate::ui::LIST_ICON, cx)))
-                            .when(underdefined.contains(&fid), |d| d.child(crate::ui::underdefined_mark(gpui_kit::point(px(8.), px(8.)), cx))),
+                            .when(underdefined.contains(&fid), |d| d.child(crate::ui::underdefined_mark((8., 8.), cx))),
                     ),
                 )
                 .child(div().px(noshape_ui::spaced(6.)).text_size(noshape_ui::text_step(12.)).text_color(pal.text).child(n))

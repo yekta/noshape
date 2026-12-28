@@ -1026,7 +1026,7 @@ impl PartStudioView {
                         .child(div().h(noshape_ui::text_line(19.)).flex_none().px(noshape_ui::spaced(5.)).pt(noshape_ui::spaced(3.)).text_size(noshape_ui::text_step(12.)).line_height(noshape_ui::text_line(13.2)).child(tess_note))
                 })
                 .child(div().flex_1())
-                .child(noshape_ui::appearance_foot().child(crate::ui::help_mark(0xaaaaaa)))
+                .child(noshape_ui::appearance_foot().child(crate::ui::help_mark(crate::theme::help_dot(0xaaaaaa))))
                 .into_any_element(),
         )
     }

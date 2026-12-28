@@ -1175,7 +1175,7 @@ impl AssemblyView {
                     .border_color(noshape_ui::role::border_field())
                     .map(noshape_ui::page_foot)
                     .child(div().flex_1().flex().justify_center().when(!empty, |d| d.child(self.render_add_asm_config_input(cx))))
-                    .child(div().pr(noshape_ui::spaced(10.)).child(crate::ui::help_mark(0xaaaaaa))),
+                    .child(div().pr(noshape_ui::spaced(10.)).child(crate::ui::help_mark(crate::theme::help_dot(0xaaaaaa)))),
             )
             .into_any_element()
     }

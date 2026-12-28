@@ -33,11 +33,16 @@ lengths! {
     label_md = width.label_md;
     label_lg = width.label_lg;
     column = width.column;
+    caret_sm = width.caret_sm;
+    caret_md = width.caret_md;
+    caret_lg = width.caret_lg;
     pane = width.pane;
     picture_width = picture.width;
     picture_height = picture.height;
+    picture_part = picture.part;
     picture_large_width = picture.large_width;
     picture_large_height = picture.large_height;
+    drop_end = glyph.drop_end;
     glyph_xs = glyph.xs;
     glyph_sm = glyph.sm;
     glyph_md = glyph.md;
@@ -51,10 +56,40 @@ pub fn page_window() -> Size<Pixels> {
     size(px(own.page_width), px(own.page_height))
 }
 
+/// How big a documents window opens.
+pub fn start_window() -> Size<Pixels> {
+    size(px(1200.), px(780.))
+}
+
+/// How small it can be dragged.
+pub fn start_window_least() -> Size<Pixels> {
+    size(px(760.), px(480.))
+}
+
 /// How big a document's window opens.
 pub fn document_window() -> Size<Pixels> {
     let own = &super::t().window;
     size(px(own.document_width), px(own.document_height))
+}
+
+/// How small the page of shortcuts can be dragged.
+pub fn shortcuts_window_least() -> Size<Pixels> {
+    size(px(800.), px(480.))
+}
+
+/// How big a help page opens.
+pub fn help_window() -> Size<Pixels> {
+    size(px(720.), px(640.))
+}
+
+/// How small it can be dragged.
+pub fn help_window_least() -> Size<Pixels> {
+    size(px(360.), px(240.))
+}
+
+/// How small the check of the system can be dragged.
+pub fn check_window_least() -> Size<Pixels> {
+    size(px(480.), px(320.))
 }
 
 /// The smallest any of them can be dragged to.

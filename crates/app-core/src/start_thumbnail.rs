@@ -256,11 +256,14 @@ pub fn fit_camera(lo: glam::DVec3, hi: glam::DVec3, aspect: f64) -> Camera {
     camera
 }
 
+/// The ground of a document's picture, which is kept with the document.
+const GROUND: u32 = 0xffffff;
+
 /// Thumbnail look: Onshape's white document thumbnails.
 pub fn thumbnail_style() -> Style {
     Style {
-        background_top: crate::theme::lin(0xffffff),
-        background_bottom: crate::theme::lin(0xffffff),
+        background_top: crate::theme::lin(GROUND),
+        background_bottom: crate::theme::lin(GROUND),
         show_edges: true,
         msaa: 4,
         ..Style::default()

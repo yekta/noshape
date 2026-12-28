@@ -176,7 +176,7 @@ fn fill_kit_theme(cx: &mut App) {
     // Feature Studio's current-line gutter cell: light #dcdcdc; dark (Ace
     // twilight, live dom/dark-drawing-fs-vs.json) white at 3%.
     let active_cell = if dark { gpui_kit::rgba_static(0xffffff08) } else { gpui_kit::rgb(0xdcdcdc) };
-    cx.set_global(gpui_kit::base::input::CodeGutterMetrics { min_digits: 1, number_inset: px(15.), right_margin: px(0.), fold_width: px(14.), text_gap: px(4.), active_background: Some(active_cell.into()), band_to_edge: noshape_ui::floating() });
+    cx.set_global(gpui_kit::base::input::CodeGutterMetrics { min_digits: 1, number_inset: px(15.), right_margin: px(0.), fold_width: px(14.), text_gap: px(4.), active_background: Some(active_cell.into()), band_corner: noshape_ui::floating().then(|| px(noshape_ui::t().radius.panel)) });
     if noshape_ui::floating() {
         cx.set_global(gpui_kit::base::input::TextBoxLook { side: px(noshape_ui::t().select.left), bare: noshape_ui::typed_side(0.) });
     }

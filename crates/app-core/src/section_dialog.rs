@@ -135,7 +135,7 @@ pub fn render<V: 'static>(props: Props, key: &'static str, view: &Entity<V>, on:
         let (row, cross) = if noshape_ui::floating() {
             (crate::os_ui::query_row(id, label), crate::os_ui::query_x(cross))
         } else {
-            let row = h_flex().id(id).h(px(22.)).px(noshape_ui::spaced(6.)).text_size(noshape_ui::pane_text(12.)).text_color(pal.text).child(div().flex_1().min_w_0().truncate().child(label));
+            let row = h_flex().id(id).h(noshape_ui::text_line(22.)).px(noshape_ui::spaced(6.)).text_size(noshape_ui::pane_text(12.)).text_color(pal.text).child(div().flex_1().min_w_0().truncate().child(label));
             (row, cross.child(crate::ui::glyph("ui-clear", 9., pal.icon_tertiary)))
         };
         row.when(bold, |d| d.font_weight(noshape_ui::bold()))
@@ -198,19 +198,19 @@ pub fn render<V: 'static>(props: Props, key: &'static str, view: &Entity<V>, on:
                 .child(label)
                 .on_click(act(Action::PopupPick(i)))
         };
-        let square = || div().size(px(6.)).border_1().border_color(inks.dot);
+        let square = || div().size(noshape_ui::dot(6.)).border_1().border_color(inks.dot);
         let button = |id: &'static str, tip: &'static str, a: Action| div().id(id).size(noshape_ui::item_height(26.)).flex_none().flex().items_center().justify_center().rounded(px(noshape_ui::t().radius.control)).cursor_pointer().tooltip(crate::ui::tooltip(tip)).on_click(act(a));
         v_flex()
             .id("sec-plane-popup")
             .occlude()
             .absolute()
             // Live ui-snapv/25: 14 px right of the plane button, 69 px below the dialog's top.
-            .left(noshape_ui::dialog_width(220.) + px(11.))
-            .top(px(71.))
-            .w(px(308.))
+            .left(noshape_ui::dialog_width(220.) + noshape_ui::spaced(11.))
+            .top(noshape_ui::spaced(71.))
+            .w(noshape_ui::text_width(308.))
             .map(noshape_ui::form_edge)
             .map(noshape_ui::section_plane)
-            .child(h_flex().h(px(16.)).justify_center().gap(noshape_ui::spaced(1.)).border_b_1().border_color(frame).child(square()).child(square()).child(square()))
+            .child(h_flex().h(noshape_ui::text_line(16.)).justify_center().gap(noshape_ui::spaced(1.)).border_b_1().border_color(frame).child(square()).child(square()).child(square()))
             .child(
                 h_flex()
                     .px(noshape_ui::spaced(5.))
@@ -219,7 +219,7 @@ pub fn render<V: 'static>(props: Props, key: &'static str, view: &Entity<V>, on:
                     .child(
                         v_flex()
                             .relative()
-                            .w(px(203.))
+                            .w(noshape_ui::text_width(203.))
                             .child(
                                 h_flex()
                                     .id("sec-pop-select")
@@ -233,7 +233,7 @@ pub fn render<V: 'static>(props: Props, key: &'static str, view: &Entity<V>, on:
                                     .on_click(act(Action::PopupList)),
                             )
                             .when(pp.list_open, |d| {
-                                d.child(v_flex().absolute().top(px(27.)).left_0().w(px(203.)).map(noshape_ui::section_plane_list).child(opt(0, "Top")).child(opt(1, "Front")).child(opt(2, "Right")))
+                                d.child(v_flex().absolute().top(noshape_ui::spaced(27.)).left_0().w(noshape_ui::text_width(203.)).map(noshape_ui::section_plane_list).child(opt(0, "Top")).child(opt(1, "Front")).child(opt(2, "Right")))
                             }),
                     )
                     .child(button("sec-pop-flip", "Flip plane", Action::PopupFlip).border_1().border_color(frame).hover(|d| d.bg(pal.panel_hover)).map(noshape_ui::pane_button).child(crate::assets::icon("flip-direction", 20., cx)))
@@ -272,7 +272,7 @@ pub fn render<V: 'static>(props: Props, key: &'static str, view: &Entity<V>, on:
                             .map(|d| noshape_ui::field_button(d, 0.))
                             .cursor_pointer()
                             .when(!floating, |d| d.hover(|d| d.bg(pal.panel_hover)))
-                            .map(|d| noshape_ui::pane_flip(d, false))
+                            .map(|d| noshape_ui::beside_picks(noshape_ui::pane_flip(d, false)))
                             .tooltip(crate::ui::tooltip("Select default plane"))
                             .child(crate::assets::icon("plane", 20., cx))
                             .on_click(act(Action::PlaneButton)),
@@ -284,7 +284,7 @@ pub fn render<V: 'static>(props: Props, key: &'static str, view: &Entity<V>, on:
                 }))
                 // Live sv1212 dlg1: Items 7 px under the select, the help ? 9 px under Items and 4 px above the bottom.
                 .child(items_field.when(!floating, |d| d.mt(noshape_ui::spaced(2.))))
-                .child(h_flex().justify_end().when(!floating, |d| d.mt(noshape_ui::spaced(8.)).mb(noshape_ui::spaced(3.))).when(floating, |d| d.pb(px(noshape_ui::t().space.sm))).child(crate::ui::glyph("help-dot", 15.6, crate::theme::help_dot(0x999999)))),
+                .child(h_flex().justify_end().when(!floating, |d| d.mt(noshape_ui::spaced(8.)).mb(noshape_ui::spaced(3.))).when(floating, |d| d.pb(px(noshape_ui::t().space.sm))).child(crate::ui::glyph("help-dot", 15.6, noshape_ui::role::icon_help()))),
         )
         .into_any_element()
 }

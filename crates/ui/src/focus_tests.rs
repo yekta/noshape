@@ -72,3 +72,66 @@ fn the_ring_is_concentric_and_only_the_keyboards(cx: &mut TestAppContext) {
         assert!(around(theme, cx).iter().all(Vec::is_empty), "{theme} draws its own");
     }
 }
+
+/// Ten fields, 32 high, in a form 100 high; the first takes several lines.
+struct Form {
+    lines: gpui_kit::Entity<gpui_kit::component::input::TextareaState>,
+    focus: Vec<FocusHandle>,
+    scroll: FocusScroll,
+}
+
+impl Render for Form {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        use gpui_kit::Focusable as _;
+        let first = self.lines.read(cx).focus_handle(cx);
+        let lines = tab_leaves(div().relative().h(px(32.)).flex_none()).child(gpui_kit::component::input::Textarea::new(&self.lines));
+        div().id("form").w(px(200.)).h(px(100.)).flex().flex_col().overflow_y_scroll().track_scroll(&self.scroll.scroll).child(self.scroll.field(lines, &first)).children(
+            self.focus.iter().map(|f| self.scroll.field(div().relative().h(px(32.)).flex_none(), f).track_focus(f)),
+        )
+    }
+}
+
+/// Tab leaves a field of several lines without typing in it, and the form shows the field the keyboard is in.
+#[gpui::test]
+fn a_form_shows_the_field_tab_goes_to(cx: &mut TestAppContext) {
+    use gpui_kit::Focusable as _;
+    cx.update(gpui_kit::init);
+    let bounds = Bounds { origin: point(px(0.), px(0.)), size: size(px(200.), px(100.)) };
+    let options = WindowOptions { window_bounds: Some(WindowBounds::Windowed(bounds)), ..Default::default() };
+    let window = cx
+        .update(|cx| {
+            cx.open_window(options, |window, cx| {
+                cx.new(|cx| Form {
+                    lines: cx.new(|cx| gpui_kit::component::input::TextareaState::new(window, cx).default_value("as typed")),
+                    focus: (0..9).map(|_| cx.focus_handle().tab_stop(true)).collect(),
+                    scroll: FocusScroll::default(),
+                })
+            })
+        })
+        .unwrap();
+    let form = window.root(cx).unwrap();
+    let mut cx = VisualTestContext::from_window(window.into(), cx);
+    cx.update(|window, cx| {
+        let first = form.read(cx).lines.read(cx).focus_handle(cx);
+        window.focus(&first, cx);
+    });
+    cx.run_until_parked();
+    let top = |cx: &mut VisualTestContext| cx.update(|_, cx| f32::from(form.read(cx).scroll.scroll.offset().y));
+    cx.simulate_keystrokes("tab");
+    assert_eq!(cx.update(|_, cx| form.read(cx).lines.read(cx).value().to_string()), "as typed");
+    assert!(cx.update(|window, cx| form.read(cx).focus[0].is_focused(window)), "the field after it has the keyboard");
+    assert_eq!(top(&mut cx), 0., "a field in view stays where it is");
+    for _ in 0..5 {
+        cx.update(|window, cx| window.focus_next(cx));
+        cx.run_until_parked();
+    }
+    // The seventh field ends 224 down, and keeps its room under it.
+    assert_eq!(top(&mut cx), 100. - 224. - t().space.xl);
+    let form = &form;
+    cx.update(|window, cx| {
+        form.read(cx).scroll.scroll.set_offset(point(px(0.), px(0.)));
+        window.refresh();
+    });
+    cx.run_until_parked();
+    assert_eq!(cx.update(|_, cx| f32::from(form.read(cx).scroll.scroll.offset().y)), 0., "the wheel stays free");
+}

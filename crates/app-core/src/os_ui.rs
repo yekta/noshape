@@ -58,8 +58,6 @@ const PLAIN_CHEVRON_RIGHT: &[u8] = br#"<svg xmlns="http://www.w3.org/2000/svg" v
 const PLAIN_CHECK: &[u8] = br#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.75L9.5 18.25L20 6.5"/></svg>"#;
 const PLAIN_CROSS: &[u8] = br#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 5.5L18.5 18.5M18.5 5.5L5.5 18.5"/></svg>"#;
 const PLAIN_CROSS_SMALL: &[u8] = br#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"><path d="M4 4L20 20M20 4L4 20"/></svg>"#;
-const ARROW_DOWN: &[u8] = br#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8L12 16.5L21 8"/></svg>"#;
-const ARROW_UP: &[u8] = br#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 16L12 7.5L21 16"/></svg>"#;
 pub const GLYPH_CHEVRON_DOWN: &[u8] = br#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.8"><path d="m4.4 7.3 5.6 5.2 5.6-5.2"/></svg>"#;
 pub const GLYPH_CHEVRON_RIGHT: &[u8] = br#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.8"><path d="m7.3 4.4 5.2 5.6-5.2 5.6"/></svg>"#;
 /// Label (tag) glyph for the documents page's Labels.
@@ -95,8 +93,11 @@ pub fn plain(data: &'static [u8], size: f32) -> &'static [u8] {
         return data;
     }
     match data {
-        GLYPH_CARET => ARROW_DOWN,
-        GLYPH_CARET_UP => ARROW_UP,
+        GLYPH_CARET | GLYPH_EXPANDED => noshape_ui::ARROW_DOWN,
+        GLYPH_COLLAPSED => noshape_ui::ARROW_RIGHT,
+        GLYPH_CARET_UP => noshape_ui::ARROW_UP,
+        GLYPH_CHEVRON_DOWN if size < 14. => noshape_ui::ARROW_DOWN,
+        GLYPH_CHEVRON_RIGHT if size < 14. => noshape_ui::ARROW_RIGHT,
         GLYPH_CHEVRON_DOWN if size >= 14. => PLAIN_CHEVRON_DOWN,
         GLYPH_CHEVRON_RIGHT if size >= 14. => PLAIN_CHEVRON_RIGHT,
         GLYPH_CHECK_BOLD if size >= 14. => PLAIN_CHECK,
@@ -108,8 +109,8 @@ pub fn plain(data: &'static [u8], size: f32) -> &'static [u8] {
 }
 
 pub fn glyph(data: &'static [u8], size: f32, color: impl Into<Hsla>) -> Icon {
-    // One arrow for every dropdown. (No negative margin: it would narrow the whole button.)
-    let arrow = noshape_ui::floating() && matches!(data, GLYPH_CARET | GLYPH_CARET_UP) && size < 12.;
+    // One arrow for every dropdown and fold. (No negative margin: it would narrow the whole button.)
+    let arrow = noshape_ui::floating() && matches!(data, GLYPH_CARET | GLYPH_CARET_UP | GLYPH_CHEVRON_DOWN | GLYPH_CHEVRON_RIGHT | GLYPH_EXPANDED | GLYPH_COLLAPSED) && size <= 14.;
     let cross = matches!(data, GLYPH_CLOSE | GLYPH_MODAL_CLOSE);
     let side = if arrow { noshape_ui::arrow_size() } else if cross { crate::ui::close_mark("close", size) } else { size };
     Icon::empty().data(plain(data, side)).size(px(side)).m(px((size - side).max(0.) / 2.)).text_color(color.into())
@@ -161,7 +162,7 @@ fn page_name(data: &'static [u8]) -> &'static str {
         GLYPH_NEW_FEATURE => "page-new-feature",
         GLYPH_FS_IMPORT => "page-import",
         GLYPH_BRUSH => "page-format",
-        GLYPH_PULSE => "page-profile",
+        GLYPH_PULSE => "fs-monitor",
         GLYPH_REMOVE_CIRCLE => "page-remove",
         _ => "",
     };
@@ -181,11 +182,28 @@ pub fn search_field(typed: &Entity<gpui_kit::component::input::InputState>, own:
     if noshape_ui::floating() { search_field_with(typed, None, cx) } else { own.into_any_element() }
 }
 
+/// [`search_field`] with a cross that empties it once something is typed.
+pub fn search_field_cleared(typed: &Entity<gpui_kit::component::input::InputState>, own: impl IntoElement, cx: &App) -> AnyElement {
+    if noshape_ui::floating() { search_row("search", gpui_kit::component::input::Input::new(typed).cleanable(true), None, cx) } else { own.into_any_element() }
+}
+
 /// The new look's [`search_field`] with `end` at its right, a [`search_more`].
 pub fn search_field_with(typed: &Entity<gpui_kit::component::input::InputState>, end: Option<Stateful<Div>>, cx: &App) -> AnyElement {
+    search_row("search", gpui_kit::component::input::Input::new(typed), end, cx)
+}
+
+/// [`search_field`] over a list it narrows: a funnel stands in it. `cleared` gives it [`search_field_cleared`]'s cross.
+pub fn filter_field(typed: &Entity<gpui_kit::component::input::InputState>, cleared: bool, own: impl IntoElement, cx: &App) -> AnyElement {
+    if !noshape_ui::floating() {
+        return own.into_any_element();
+    }
+    search_row("filter", gpui_kit::component::input::Input::new(typed).cleanable(cleared), None, cx)
+}
+
+fn search_row(sign: &'static str, input: gpui_kit::component::input::Input, end: Option<Stateful<Div>>, cx: &App) -> AnyElement {
     let t = noshape_ui::t();
-    let input = gpui_kit::component::input::Input::new(typed).appearance(false).small().text_size(px(t.font.size.body)).px(px(0.));
-    let field = noshape_ui::search_box(div()).w_full().child(crate::assets::icon("search", t.size.icon_small, cx)).child(div().flex_1().min_w_0().child(input)).children(end);
+    let input = input.appearance(false).small().text_size(px(t.font.size.body)).px(px(0.));
+    let field = noshape_ui::search_box(div()).w_full().child(noshape_ui::tree_sign(div()).child(crate::assets::icon(sign, t.size.icon_small, cx))).child(div().flex_1().min_w_0().child(input)).children(end);
     gpui_kit::base::input::input_frame(field).into_any_element()
 }
 
@@ -276,6 +294,13 @@ pub fn secondary_button(id: impl Into<ElementId>, label: impl Into<SharedString>
     modal_button(id, label.into(), noshape_ui::Kind::Secondary)
 }
 
+/// The new look's button that only opens a menu above it; scripts know it as `name`.
+pub fn arrow_button(id: impl Into<ElementId>, name: &str) -> Button {
+    crate::ui_script::note_button(name);
+    let ink = noshape_ui::paint(noshape_ui::t().text.secondary);
+    page_button(id, "".into(), noshape_ui::Kind::Secondary).child(split_glyph(GLYPH_CARET_UP, 8., ink))
+}
+
 /// [`secondary_button`] on a page, never one of a modal's buttons (a page drawn after the modal in a frame, the
 /// Trash's "Empty trash…").
 pub fn page_secondary_button(id: impl Into<ElementId>, label: impl Into<SharedString>, _: &App) -> Button {
@@ -306,11 +331,11 @@ pub fn modal_doc_page(dialog: Dialog, title: impl Into<SharedString>, width: f32
 fn modal_with(dialog: Dialog, title: impl Into<SharedString>, width: f32, page: bool, help: bool) -> Dialog {
     let title: SharedString = title.into();
     crate::ui_script::note_modal(&title);
-    noshape_ui::modal(dialog.w(noshape_ui::modal_width(width)).margin_top(px(26.)).close_button(false).p_0().gap_0()).title(
+    noshape_ui::modal(dialog.w(noshape_ui::modal_width(width)).margin_top(px(noshape_ui::t().modal.top_short)).close_button(false).p_0().gap_0()).title(
         noshape_ui::modal_header()
             .child(noshape_ui::modal_title(page).child(title))
             .child(div().flex_1())
-            .when(help, |d| d.child(div().flex_none().mr(noshape_ui::spaced(5.)).child(crate::ui::glyph("help-dot", 16., crate::theme::help_dot(0x888888)))))
+            .when(help, |d| d.child(div().flex_none().mr(noshape_ui::spaced(5.)).child(crate::ui::glyph("help-dot", 16., noshape_ui::role::icon_help_strong()))))
             .child(modal_cross("modal-close")),
     )
 }
@@ -353,6 +378,12 @@ pub fn field_label(text: impl Into<SharedString>) -> Div {
     noshape_ui::modal_name().pt(noshape_ui::spaced(4.)).child(text.into())
 }
 
+/// The "?" at the end of a [`field_label`]'s row: level with the label's text, `own` at the row's foot in Classic.
+pub fn label_help(own: Div) -> Div {
+    let mark = crate::ui::help_mark_or(own);
+    if noshape_ui::floating() { div().self_stretch().flex().items_center().pt(noshape_ui::spaced(4.)).child(mark) } else { mark }
+}
+
 /// An info box ("No additional folders"): `#def1fb`, outline `#b2ddf6`,
 /// text `#094174`.
 pub fn info_box(text: impl Into<SharedString>) -> Div {
@@ -360,7 +391,7 @@ pub fn info_box(text: impl Into<SharedString>) -> Div {
     let text: SharedString = text.into();
     let said = text.to_string();
     // Live's recorder reads every alert as the page's `message`.
-    crate::ui_script::mark_message(div().px(noshape_ui::spaced(14.)).py(noshape_ui::spaced(15.)).rounded(px(noshape_ui::t().modal.note_radius)).bg(pal.info_fill).border_1().border_color(pal.info_outline).text_size(noshape_ui::text_step(14.)).text_color(pal.info_text).child(text), || said)
+    crate::ui_script::mark_message(div().px(noshape_ui::spaced(14.)).py(noshape_ui::spaced(15.)).rounded(px(noshape_ui::t().modal.note_radius)).bg(pal.info_fill).border_1().border_color(pal.info_outline).text_size(noshape_ui::text_step(14.)).text_color(pal.info_text).map(noshape_ui::note_box).child(text), || said)
 }
 
 /// [`info_box`] whose text ends in a bold, underlined link right after its last word (live upload-only-1118: "…to process
@@ -369,11 +400,11 @@ pub fn info_box_link(id: impl Into<ElementId>, text: &str, link: &str, on_click:
     let pal = p();
     let full = format!("{text}{link}");
     let at = text.len()..full.len();
-    let style = HighlightStyle { font_weight: Some(noshape_ui::semibold()), underline: Some(UnderlineStyle { thickness: px(1.), color: None, wavy: false }), ..Default::default() };
+    let style = HighlightStyle { font_weight: Some(noshape_ui::semibold()), underline: Some(UnderlineStyle { thickness: noshape_ui::hairline(), color: None, wavy: false }), ..Default::default() };
     let styled = StyledText::new(full.clone()).with_highlights([(at.clone(), style)]);
     let said = full.clone();
     let text = InteractiveText::new(id, styled).on_click(vec![at], move |_, window, cx| on_click(window, cx));
-    crate::ui_script::mark_message(div().px(noshape_ui::spaced(14.)).py(noshape_ui::spaced(15.)).rounded(px(noshape_ui::t().modal.note_radius)).bg(pal.info_fill).border_1().border_color(pal.info_outline).text_size(noshape_ui::text_step(14.)).text_color(pal.info_text).child(text), || said)
+    crate::ui_script::mark_message(div().px(noshape_ui::spaced(14.)).py(noshape_ui::spaced(15.)).rounded(px(noshape_ui::t().modal.note_radius)).bg(pal.info_fill).border_1().border_color(pal.info_outline).text_size(noshape_ui::text_step(14.)).text_color(pal.info_text).map(noshape_ui::note_box).child(text), || said)
 }
 
 /// A dialog's checkbox, or switch. Add `.on_click`.
@@ -391,7 +422,7 @@ pub fn plain_checkbox(id: impl Into<ElementId>, label: impl Into<SharedString>, 
 /// A feature-style dialog's checkbox parameter: its tooltip is its name (live hm1222-userflow5 s70, "Offset").
 pub fn param_checkbox(id: impl Into<ElementId>, label: impl Into<SharedString>, on: bool) -> Stateful<Div> {
     let label: SharedString = label.into();
-    checkbox(id, label.clone(), on).tooltip(crate::ui::tooltip(label))
+    checkbox(id, label.clone(), on).mt(px(noshape_ui::row_gap(0.))).tooltip(crate::ui::tooltip(label))
 }
 
 /// A tab with nothing to export (live export-tab-no-geometry; an empty assembly: exp377-asm-tab): the notice and Cancel, no fields.
@@ -564,7 +595,21 @@ pub fn query_row(id: impl Into<ElementId>, text: impl Into<SharedString>) -> Sta
 
 /// One entry of a [`result_box`].
 pub fn result_row(id: impl Into<ElementId>, text: impl Into<SharedString>) -> Stateful<Div> {
-    h_flex().id(id).h(noshape_ui::item_height(24.)).map(noshape_ui::list_item).pl(px(noshape_ui::field_room(6.))).pr(noshape_ui::spaced(4.)).gap(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(13.33)).text_color(crate::theme::rgba(noshape_ui::t().modal.picks_text)).child(div().flex_1().min_w_0().truncate().child(crate::ui::entity_text(text)))
+    result_line(id).child(div().flex_1().min_w_0().truncate().child(crate::ui::entity_text(text)))
+}
+
+fn result_line(id: impl Into<ElementId>) -> Stateful<Div> {
+    h_flex().id(id).h(noshape_ui::item_height(24.)).map(noshape_ui::list_item).pl(px(noshape_ui::field_room(6.))).pr(noshape_ui::spaced(4.)).gap(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(13.33)).text_color(crate::theme::rgba(noshape_ui::t().modal.picks_text))
+}
+
+/// A [`result_row`] that says what went wrong: in the new look a long one goes on in a second line, so it is read whole.
+pub fn result_note(id: impl Into<ElementId>, text: impl Into<SharedString>) -> Stateful<Div> {
+    if !noshape_ui::floating() {
+        return result_row(id, text);
+    }
+    let t = noshape_ui::t();
+    let (row, line) = (noshape_ui::item_height(24.), px((t.font.size.body * t.font.line.normal).round()));
+    result_line(id).h_auto().min_h(row).py((row - line) / 2.).line_height(line).child(div().flex_1().min_w_0().whitespace_normal().child(crate::ui::entity_text(text)))
 }
 
 /// The × that takes a [`query_row`] out. Live: a 16.67 px "×" (#666), 5 px padding.
@@ -624,7 +669,7 @@ pub fn high_quality_bar(on_disable: impl Fn(&ClickEvent, &mut Window, &mut App) 
             div()
                 .id("hq-off")
                 .w(noshape_ui::text_width(65.))
-                .h(px(21.))
+                .h(noshape_ui::text_line(21.))
                 .flex()
                 .items_center()
                 .justify_center()
@@ -632,7 +677,7 @@ pub fn high_quality_bar(on_disable: impl Fn(&ClickEvent, &mut Window, &mut App) 
                 .border_1()
                 .border_color(noshape_ui::role::border_control())
                 .rounded(px(noshape_ui::t().radius.control))
-                .map(noshape_ui::pane_button)
+                .map(|d| noshape_ui::pane_push(d, true))
                 .cursor_pointer()
                 .child(div().relative().top(-noshape_ui::hairline()).child("Disable"))
                 .on_click(on_disable),
@@ -684,7 +729,7 @@ pub fn message_bubble(id: impl Into<ElementId>, kind: impl Into<BubbleKind>, mes
                 .text_size(noshape_ui::text_step(21.))
                 .font_weight(noshape_ui::bold())
                 .text_color(noshape_ui::paint(tone.close))
-                .child("×")
+                .child(crate::ui::written_sign("×", noshape_ui::paint(tone.close)))
                 .map(noshape_ui::message_close)
                 .on_click(on_close),
         )
@@ -895,6 +940,8 @@ enum ListLook {
 
 /// The room between a button and the list of its choices or tools.
 const CHOICES_GAP: f32 = 4.;
+/// A list opened nearer than this to the window's right edge lines up with its button's right edge.
+const ALIGN_RIGHT_WITHIN: Pixels = px(260.);
 
 type FillList = Rc<dyn Fn(OsMenu, &mut Window, &mut Context<OsMenu>) -> OsMenu>;
 
@@ -955,7 +1002,7 @@ fn open_by(button: impl IntoElement, id: ElementId, look: ListLook, before: f32,
         OPEN_DROPDOWNS.with(|o| o.borrow_mut().insert(key.clone(), menu.downgrade()));
         // Near the window's right edge the menu aligns to the button's right.
         let near = matches!(look, ListLook::Choices | ListLook::Tools);
-        let right = !near && b.right() + px(260.) > window.viewport_size().width;
+        let right = !near && b.right() + ALIGN_RIGHT_WITHIN > window.viewport_size().width;
         let gap = if near { CHOICES_GAP } else { menu.read(cx).field_gap() };
         let over = if near { b.top() - px(CHOICES_GAP) } else { b.top() };
         menu.update(cx, |m, _| m.set_flip(point(if right { b.right() } else { b.left() }, over)));

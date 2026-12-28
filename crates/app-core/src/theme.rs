@@ -185,13 +185,6 @@ pub fn mono_font() -> &'static str {
     &noshape_theme::current().font.mono[0]
 }
 
-/// The grey disc of the dialogs' "?" help dot: the light grey measured at each
-/// place, and live dark's #aeaeae (dk-978, dk-987) in dark. The "?" on it is
-/// the dialog background (a knockout in Onshape).
-pub fn help_dot(light: u32) -> Rgba {
-    if gpui_kit::hex_theme_active() { rgb_const(0xaeaeae) } else { rgb_const(light) }
-}
-
 /// A colour live gives per theme where the light one has no fitting
 /// `[bridge-hex]` mapping (it maps elsewhere to another dark colour).
 pub fn themed(light: u32, dark: u32) -> Rgba {
@@ -262,4 +255,11 @@ mod white_guard {
         }
         assert!(bad.is_empty(), "bare white() backgrounds:\n{}", bad.join("\n"));
     }
+}
+
+/// The grey disc of the dialogs' "?" help dot: the light grey measured at each
+/// place, and live dark's #aeaeae (dk-978, dk-987) in dark. The "?" on it is
+/// the dialog background (a knockout in Onshape).
+pub fn help_dot(light: u32) -> Rgba {
+    if gpui_kit::hex_theme_active() { rgb_const(0xaeaeae) } else { rgb_const(light) }
 }

@@ -254,6 +254,7 @@ impl OsSelect {
     }
 
     fn pick(&mut self, index: usize, window: &mut Window, cx: &mut Context<Self>) {
+        window.wait_for_pointer_move();
         let Some((id, _)) = self.items.get(index).cloned() else { return };
         self.close(window, cx);
         self.current = id.clone();
@@ -332,7 +333,7 @@ impl OsSelect {
             crate::ui_script::note_list(Some(serde_json::json!({ "kind": "dropdown", "rows": rows, "highlighted": hl, "disabled": [] })));
         }
         let field = self.bounds.get();
-        let width = field.size.width.max(px(120.));
+        let width = field.size.width.max(noshape_ui::length::field_lg());
         // No room under the field: the list opens above it. Classic lets it slide up over the field.
         let tall = px((m.len() as f32 * if self.pictures.is_empty() { look.row } else { 40. } + look.top + look.bottom + 2.).min(LIST_MAX_H)) + noshape_ui::menu_gap(0.);
         let over = noshape_ui::floating() && field.bottom() + tall > window.viewport_size().height && field.top() > tall;
@@ -368,7 +369,7 @@ impl OsSelect {
         let (scroll, flag) = (self.scroll.clone(), self.list_overflow.clone());
         let bar_w = gpui_kit::component::menu::NATIVE_SCROLLBAR_WIDTH;
         deferred(
-            anchored().map(|a| if over { a.anchor(Anchor::BottomLeft).offset(point(px(0.), -(field.size.height + noshape_ui::menu_gap(0.) * 2.))) } else { a }).snap_to_window_with_margin(px(4.)).child(
+            anchored().map(|a| if over { a.anchor(Anchor::BottomLeft).offset(point(Pixels::ZERO, -(field.size.height + noshape_ui::menu_gap(0.) * 2.))) } else { a }).snap_to_window_with_margin(noshape_ui::menu_gap(4.)).child(
                 noshape_ui::dropdown_list()
                     .id("os-select-list")
                     .debug_selector(|| "os-select-list".into())
@@ -404,7 +405,7 @@ impl OsSelect {
                             move |b, window, _| {
                                 probe.set(b);
                                 // Known once laid out: draw again with the scrollbar.
-                                let o = scroll.max_offset().y > px(0.5);
+                                let o = f32::from(scroll.max_offset().y) > 0.5;
                                 if o != flag.get() {
                                     flag.set(o);
                                     window.request_animation_frame();
@@ -448,7 +449,7 @@ impl Render for OsSelect {
                                     .items_center()
                                     .justify_center()
                                     .cursor_pointer()
-                                    .child(crate::ui::glyph("ui-clear", 11., accent))
+                                    .map(|d| if noshape_ui::floating() { crate::os_ui::query_x(d) } else { d.child(crate::ui::glyph("ui-clear", 11., accent)) })
                                     .on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
                                         if let Some(st) = &this.search {
                                             st.update(cx, |s, cx| s.set_value("", window, cx));

@@ -208,8 +208,9 @@ impl GraphicsPrefsDialog {
         div()
             .id(SharedString::from(format!("gp-slider-{}", n.key)))
             .relative()
-            .h(px(14.))
+            .h(noshape_ui::length::glyph_md())
             .mx(noshape_ui::spaced(8.))
+            .map(|d| noshape_ui::knob_between(d, 5., 4.))
             .mt(noshape_ui::spaced(2.))
             .mb(noshape_ui::spaced(6.))
             .cursor_pointer()
@@ -289,7 +290,7 @@ impl GraphicsPrefsDialog {
                     .child(
                         div()
                             .id(SharedString::from(format!("gp-swatch-{key}")))
-                            .w(noshape_ui::length::label_md())
+                            .w(if noshape_ui::floating() { noshape_ui::text_width(95.) } else { noshape_ui::length::label_md() })
                             .h(noshape_ui::item_height(28.))
                             .rounded(noshape_ui::corner(4.))
                             .border_1()
@@ -306,7 +307,7 @@ impl GraphicsPrefsDialog {
                                         if matches!(ev, InputEvent::PressEnter { .. }) {
                                             let t = st.read(cx).value().trim().trim_start_matches('#').to_string();
                                             if let Ok(v) = u32::from_str_radix(&t, 16) {
-                                                this.update(|g| (c.set)(g, v & 0xffffff), cx);
+                                                this.update(|g| (c.set)(g, v & (u32::MAX >> 8)), cx);
                                             }
                                         }
                                     });
@@ -375,7 +376,7 @@ impl Render for GraphicsPrefsDialog {
                     .h(noshape_ui::item_height(32.))
                     .gap(noshape_ui::spaced(4.))
                     .cursor_pointer()
-                    .child(div().w(noshape_ui::length::slot_sm()).flex().justify_center().child(crate::ui::glyph(if open { "ui-chevron-down" } else { "ui-chevron-right" }, 14., noshape_ui::role::text_primary())))
+                    .child(div().w(noshape_ui::length::slot_sm()).flex().justify_center().child(crate::ui::fold_arrow(open, crate::ui::glyph(if open { "ui-chevron-down" } else { "ui-chevron-right" }, 14., noshape_ui::role::text_primary()))))
                     .child(div().text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(name))
                     .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                         if !this.collapsed.remove(name) {
@@ -426,7 +427,7 @@ impl Render for GraphicsPrefsDialog {
             .occlude()
             .track_focus(&self.focus)
             .w(noshape_ui::text_width(330.))
-            .max_h(px(720.))
+            .max_h(noshape_ui::page_dialog_height(720., window))
             .bg(pal.dialog_bg)
             .map(noshape_ui::form_edge)
             .text_color(pal.text)
@@ -477,14 +478,14 @@ impl Render for GraphicsPrefsDialog {
                             .border_color(if defaults { noshape_ui::role::border_divider() } else { noshape_ui::role::border_control() })
                             .map(noshape_ui::pane_button)
                             .text_size(noshape_ui::text_step(12.))
-                            .text_color(if defaults { noshape_ui::role::border_field() } else { pal.text })
-                            .when(!defaults, |d| d.cursor_pointer().hover(|d| d.bg(pal.panel_hover)))
+                            .text_color(if !defaults { pal.text } else if noshape_ui::floating() { pal.text_muted } else { noshape_ui::role::border_field() })
+                            .when(!defaults, |d| d.cursor_pointer().hover(|d| d.bg(noshape_ui::button_pointed(pal.panel_hover))))
                             .child("Reset to default")
                             .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                                 this.update(|g| *g = GraphicsPrefs::default(), cx);
                             })),
                     )
-                    .child(crate::ui::help_mark(0xaaaaaa)),
+                    .child(crate::ui::help_mark(noshape_ui::role::icon_help_faint())),
             )
     }
 }

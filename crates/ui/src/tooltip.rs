@@ -1,4 +1,4 @@
-use crate::{floating, line, medium, paint, shadow, shortcut, t};
+use crate::{floating, line, medium, paint, shadow, shortcut, spaced, t};
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::{Div, ParentElement as _, Pixels, SharedString, StyleRefinement, Styled, div, phi, px};
 
@@ -73,6 +73,11 @@ pub fn tip_edge<E: Styled>(frame: E) -> E {
     }
     let t = t();
     frame.rounded(px(t.tooltip.radius)).shadow(shadow(|_| &t.tooltip.shadow)).text_color(paint(t.text.primary))
+}
+
+/// Beside a tooltip's texts and the lines under them, where Classic has `own`.
+pub fn tip_side(own: f32) -> Pixels {
+    if floating() { px(t().tooltip.padding) } else { spaced(own) }
 }
 
 /// Its name's band, in the look of [`tip_name`].

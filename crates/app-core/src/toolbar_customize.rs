@@ -138,7 +138,7 @@ impl Render for ToolsetDrag {
 }
 
 fn sled_look(d: Div) -> Div {
-    d.h(px(10.))
+    d.h(noshape_ui::length::glyph_xs())
         .bg(noshape_ui::role::border_field())
         .flex()
         .items_center()
@@ -147,7 +147,7 @@ fn sled_look(d: Div) -> Div {
         .font_weight(noshape_ui::bold())
         .line_height(noshape_ui::text_line(10.))
         .text_color(noshape_ui::role::text_primary())
-        .child("•••")
+        .child(if noshape_ui::floating() { crate::ui::written_sign("⋯", noshape_ui::role::text_primary()) } else { "•••".into_any_element() })
 }
 
 /// A toolbar tool in customize mode: a cover drags it (cursor `move`) and
@@ -195,7 +195,7 @@ pub fn toolset<V: 'static>(set: usize, content: impl IntoElement, sled: bool, fi
                     .absolute()
                     .left_0()
                     .right_0()
-                    .top(px(34.))
+                    .top(noshape_ui::spaced(34.))
                     .map(noshape_ui::custom_handle)
                     .cursor(CursorStyle::Move)
                     .on_drag(ToolsetDrag { set }, |d, _, _, cx| cx.new(|_| d.clone()))
@@ -248,7 +248,11 @@ fn button(id: &'static str, label: &'static str, primary: bool, enabled: bool) -
         .when(!primary, |d| d.bg(noshape_ui::role::surface_panel()).border_1().border_color(noshape_ui::role::border_control()).text_color(noshape_ui::role::text_primary()))
         .when(!enabled, |d| d.opacity(noshape_ui::faded(0.25)))
         .when(enabled, |d| d.cursor_pointer())
-        .map(|d| if primary { noshape_ui::page_primary(d, enabled, None) } else { noshape_ui::pane_button(d) })
+        .map(|d| match (primary, enabled) {
+            (true, _) => noshape_ui::page_primary(d, enabled, None),
+            (false, true) => noshape_ui::page_second(noshape_ui::pane_button(d)),
+            (false, false) => noshape_ui::pane_button(d),
+        })
         .child(label)
 }
 
@@ -266,14 +270,13 @@ pub fn panel<V: 'static>(
 ) -> Option<AnyElement> {
     let c = field(view)?;
     let pal = p();
-    let shadow = |y: f32, blur: f32| vec![BoxShadow { color: hsla(0., 0., 0., 0.247), offset: point(px(0.), px(y)), blur_radius: px(blur), spread_radius: px(0.), inset: false }];
     let root = v_flex()
         .id("tb-custom-panel")
         .occlude()
         .w(noshape_ui::length::finder())
         .bg(noshape_ui::role::surface_quiet())
         .text_color(pal.text)
-        .shadow(shadow(5., 10.))
+        .shadow(noshape_ui::cast(5., 10.))
         .map(noshape_ui::page_modal)
         // Dropping a toolbar tool here takes it out of the toolbar.
         .on_drop(cx.listener(move |this, d: &ToolDrag, _, cx| {
@@ -293,7 +296,7 @@ pub fn panel<V: 'static>(
                 .px(noshape_ui::spaced(10.))
                 .pb(noshape_ui::spaced(11.))
                 .child(div().h(noshape_ui::xs(21.)).text_center().text_size(noshape_ui::text_step(14.)).line_height(noshape_ui::text_line(21.)).child("Drop items here to remove them from the toolbar"))
-                .child(div().h(px(99.)).border_1().border_dashed().border_color(noshape_ui::role::danger_fill()).map(noshape_ui::drop_zone))
+                .child(div().h(noshape_ui::text_line(99.)).border_1().border_dashed().border_color(noshape_ui::role::danger_fill()).map(noshape_ui::drop_zone))
                 .into_any_element(),
         );
     }
@@ -345,28 +348,28 @@ pub fn panel<V: 'static>(
             // the 198 x 30 search box 1 px lower.
             h_flex()
                 .items_start()
-                .h(px(43.))
+                .h(noshape_ui::text_line(43.))
                 .pt(noshape_ui::spaced(6.))
                 .px(noshape_ui::spaced(3.))
                 .bg(noshape_ui::role::surface_panel())
-                .shadow(shadow(0., 1.))
+                .shadow(noshape_ui::cast(0., 1.))
                 .map(noshape_ui::pane_head)
                 .map(noshape_ui::popup_bar)
                 .when(noshape_ui::floating(), |d| d.items_center())
-                .child(div().flex_1().p(noshape_ui::inset(5.)).text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::bold()).line_height(noshape_ui::text_line(21.)).child("Tools"))
+                .child(div().flex_1().p(noshape_ui::inset(5.)).pl(noshape_ui::bar_text_room(5.)).text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::bold()).line_height(noshape_ui::text_line(21.)).child("Tools"))
                 .child(div().w(noshape_ui::length::finder_list()).mt(noshape_ui::inset(1.)).mr(noshape_ui::inset(3.)).child(crate::os_ui::search_field(&c.search, Input::new(&c.search).small().when(noshape_ui::floating(), |i| i.rounded(noshape_ui::corner(4.))).h(noshape_ui::item_height(30.)).text_size(noshape_ui::text_step(14.)).pl(noshape_ui::spaced(5.)), cx))),
         )
         .child(body)
         .child(
             h_flex()
-                .h(px(42.))
+                .h(noshape_ui::text_line(42.))
                 .pt(noshape_ui::spaced(6.))
                 .px(noshape_ui::spaced(3.))
                 .bg(noshape_ui::role::surface_panel())
-                .shadow(shadow(0., 1.))
+                .shadow(noshape_ui::cast(0., 1.))
                 .map(noshape_ui::page_foot)
                 .map(noshape_ui::popup_bar)
-                .child(div().pl(noshape_ui::inset(7.)).child(crate::os_ui::checkbox("tb-show-all", "Show items already in toolbar", show_all).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                .child(div().pl(noshape_ui::bar_text_room(7.)).child(crate::os_ui::checkbox("tb-show-all", "Show items already in toolbar", show_all).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                     if let Some(c) = field(this) {
                         c.show_all = !c.show_all;
                     }
@@ -392,7 +395,7 @@ pub fn panel<V: 'static>(
                     cx.notify();
                 })))
                 .child(div().w(noshape_ui::spaced(5.)))
-                .child(button("tb-cancel", "Cancel", false, true).mr(noshape_ui::spaced(3.)).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                .child(button("tb-cancel", "Cancel", false, true).mr(noshape_ui::inset(3.)).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                     done(this, None, cx);
                     cx.notify();
                 }))),

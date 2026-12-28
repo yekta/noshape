@@ -118,6 +118,7 @@ pub fn measure_picks(active: bool) -> Div {
     div()
         .flex()
         .flex_col()
+        .py(px(picks_end()))
         .mx(measure_side(3.))
         .my(px(2.))
         .rounded(px(look.radius))
@@ -126,15 +127,24 @@ pub fn measure_picks(active: bool) -> Div {
         .bg(paint(if active { look.fill } else { look.rest }))
 }
 
+/// Over and under what the field lists, as in every other selection field.
+fn picks_end() -> f32 {
+    if floating() { t().space.xxs - t().size.border } else { 0. }
+}
+
 /// The empty field's height inside its line.
 fn measure_empty() -> f32 {
-    if m().row > 0. { m().row - 2. * t().size.border } else { 25. }
+    if m().row > 0. { m().row - 2. * (t().size.border + picks_end()) } else { 25. }
 }
 
 /// The field's name, small once something is picked.
 pub fn measure_picks_name(empty: bool) -> Div {
     let look = &m().picks;
-    let (height, text) = if empty { (measure_empty(), look.name_empty) } else { (16., look.name) };
+    let (height, text) = match empty {
+        true => (measure_empty(), look.name_empty),
+        false if floating() => (t().size.control_small, look.name_empty),
+        false => (16., look.name),
+    };
     div().px(px(6.)).flex().items_center().h(px(height)).pt(px(2.)).text_size(px(text)).text_color(paint(look.ink))
 }
 

@@ -143,14 +143,13 @@ fn invalid_box(field: gpui_kit::Stateful<gpui_kit::Div>) -> gpui_kit::Stateful<g
 /// ([`eval_message`]).
 pub fn invalid_field_tip(el: gpui_kit::Stateful<gpui_kit::Div>, invalid: bool, tip: String) -> gpui_kit::Stateful<gpui_kit::Div> {
     use gpui_kit::prelude::FluentBuilder as _;
-    use gpui_kit::px;
     if !invalid {
         return el;
     }
     invalid_box(el)
         // An empty tip: no tooltip (live 1722). Beside the dialog, as a selection box's (live errors-1123 fillet 0: the
         // range tip right of the dialog, not under the pointer).
-        .map(|d| if tip.is_empty() { d } else { crate::ui::with_dialog_input_tooltip(d, tip, px(-1.)) })
+        .map(|d| if tip.is_empty() { d } else { crate::ui::with_dialog_input_tooltip(d, tip, -noshape_ui::hairline()) })
 }
 
 /// Live's hover text for a value that doesn't evaluate as `expected` (ui
@@ -496,7 +495,13 @@ impl gpui_kit::Render for QuantityInput {
             .map(|q| noshape_units::format_quantity(q, &self.units).replace('°', " deg"))
             .filter(|c| c.replace(' ', "") != self.committed.trim().replace(' ', ""));
         let tsize = px(self.spec.text_px);
-        let side = if self.spec.canvas { px(3.) } else { noshape_ui::value_side(3.) };
+        let side = if self.spec.canvas {
+            noshape_ui::spaced(3.)
+        } else if self.spec.tall {
+            noshape_ui::value_side(3.)
+        } else {
+            noshape_ui::field_side(3.)
+        };
         // A value under its name starts where the name does, as in a feature dialog.
         let under_name = noshape_ui::floating() && !self.spec.canvas && !self.spec.tall;
         let st_click = self.state.clone();
@@ -549,7 +554,8 @@ impl gpui_kit::Render for QuantityInput {
             // Live: 75 x 26 px with the border.
             noshape_ui::handle_field(field, focused, invalid).flex().items_center()
         } else {
-            let field = field.px(px(0.)).when(!under_name, |d| d.shape_inset(px(0.), noshape_ui::apart(0.))).map(noshape_ui::input_box);
+            let field = field.px(px(0.)).when(!under_name && !self.spec.tall, |d| d.shape_inset(px(0.), noshape_ui::apart(0.))).map(noshape_ui::input_box);
+            let field = if self.spec.tall || under_name { field.rounded(px(noshape_ui::t().radius.control)) } else { field };
             if self.spec.tall || under_name { field.h(noshape_ui::pane_row(0.)).flex().items_center() } else { field }
         };
         div()

@@ -102,65 +102,86 @@ pub fn render_panel(doc: &Entity<DocModel>, graphics: Option<AnyElement>, cx: &A
     let pal = p();
     let sync = s.synchronized;
     let d = doc.clone();
+    let floating = noshape_ui::floating();
+    let viewing = |bar: Div| {
+        bar.gap(noshape_ui::spaced(10.))
+            .text_size(noshape_ui::text_step(14.))
+            .text_color(pal.text)
+            .child(format!("Viewing {}", s.label))
+            .child({
+                // The entry in a window of its own, read-only (as a version row's Open in new
+                // browser tab).
+                let (open_doc, mv) = (doc.clone(), s.mv);
+                div()
+                    .id("repair-new-tab")
+                    .map(|d| crate::ui_script::mark(d, || "button:Open in new browser tab".into()))
+                    .size(noshape_ui::xs(18.))
+                    .map(noshape_ui::quiet_icon)
+                    .cursor_pointer()
+                    .tooltip(crate::ui::tooltip("Open in new browser tab"))
+                    .child(crate::assets::icon("open-external", 18., cx))
+                    .on_click(move |_, _, cx| {
+                        open_doc.update(cx, |d, cx| {
+                            let path = d.session.path.clone();
+                            cx.emit(DocEvent::Ui(noshape_ops::UiRequest::OpenDocument { path, version: Some(mv), external_key: None }));
+                        })
+                    })
+            })
+            .child(div().size(noshape_ui::length::glyph_xl()).child(crate::assets::icon("help-filled", 20., cx)))
+    };
+    // The new look says both in one card; the graphics of either view are painted under the whole window, so the panel has
+    // no ground of its own there.
+    let head = if floating {
+        h_flex()
+            .h(noshape_ui::lg(28.))
+            .flex_none()
+            .px(noshape_ui::spaced(12.))
+            .map(noshape_ui::pane_side)
+            .child(noshape_ui::centred_title(div().flex_1()).font_weight(noshape_ui::semibold()).child("Repair"))
+            .child(viewing(h_flex()))
+    } else {
+        div()
+            .h(noshape_ui::item_height(28.))
+            .flex_none()
+            .flex()
+            .items_center()
+            .justify_center()
+            .border_b_2()
+            .border_color(noshape_ui::role::accent_fill())
+            .text_size(noshape_ui::text_step(14.))
+            .font_weight(noshape_ui::semibold())
+            .text_color(noshape_ui::role::accent_fill())
+            .child("Repair")
+    };
+    let banner = (!floating).then(|| {
+        div().absolute().top(noshape_ui::spaced(6.)).left_0().right_0().flex().justify_center().child(viewing(
+            h_flex()
+                .h(noshape_ui::item_height(30.))
+                .px(noshape_ui::spaced(20.))
+                .bg(noshape_ui::role::surface_panel())
+                .border_1()
+                .border_color(noshape_ui::role::border_field())
+                .rounded_b(noshape_ui::corner(6.)),
+        ))
+    });
+    let line = noshape_ui::rule(noshape_ui::role::border_subtle());
     Some(
         v_flex()
             .w(px(PANEL_W))
             .h_full()
             .flex_none()
             .relative()
-            .bg(noshape_ui::role::surface_panel())
-            .border_l_1()
-            .border_color(noshape_ui::rule(noshape_ui::role::border_subtle()))
+            .when(!floating, |d| d.bg(noshape_ui::role::surface_panel()).border_l_1().border_color(line))
+            .child(head)
             .child(
                 div()
-                    .h(noshape_ui::item_height(28.))
-                    .flex_none()
-                    .flex()
-                    .items_center()
-                    .justify_center()
-                    .border_b_2()
-                    .border_color(noshape_ui::role::accent_fill())
-                    .text_size(noshape_ui::text_step(14.))
-                    .font_weight(noshape_ui::semibold())
-                    .text_color(noshape_ui::role::accent_fill())
-                    .child("Repair"),
-            )
-            .child(
-                div().flex_1().min_h_0().relative().map(|d| crate::ui_script::mark(d, || "button:Repair graphics".into())).children(graphics).child(
-                    div().absolute().top(noshape_ui::spaced(6.)).left_0().right_0().flex().justify_center().child(
-                        h_flex()
-                            .h(noshape_ui::item_height(30.))
-                            .px(noshape_ui::spaced(20.))
-                            .gap(noshape_ui::spaced(10.))
-                            .bg(noshape_ui::role::surface_panel())
-                            .border_1()
-                            .border_color(noshape_ui::role::border_field())
-                            .rounded_b(noshape_ui::corner(6.))
-                            .map(noshape_ui::page_banner)
-                            .text_size(noshape_ui::text_step(14.))
-                            .text_color(pal.text)
-                            .child(format!("Viewing {}", s.label))
-                            .child({
-                                // The entry in a window of its own, read-only (as a version row's Open in new
-                                // browser tab).
-                                let (open_doc, mv) = (doc.clone(), s.mv);
-                                div()
-                                    .id("repair-new-tab")
-                                    .map(|d| crate::ui_script::mark(d, || "button:Open in new browser tab".into()))
-                                    .size(noshape_ui::xs(18.))
-                                    .cursor_pointer()
-                                    .tooltip(crate::ui::tooltip("Open in new browser tab"))
-                                    .child(crate::assets::icon("open-external", 18., cx))
-                                    .on_click(move |_, _, cx| {
-                                        open_doc.update(cx, |d, cx| {
-                                            let path = d.session.path.clone();
-                                            cx.emit(DocEvent::Ui(noshape_ops::UiRequest::OpenDocument { path, version: Some(mv), external_key: None }));
-                                        })
-                                    })
-                            })
-                            .child(div().size(noshape_ui::length::glyph_xl()).child(crate::assets::icon("help-filled", 20., cx))),
-                    ),
-                ),
+                    .flex_1()
+                    .min_h_0()
+                    .relative()
+                    .when(floating, |d| d.mt(noshape_ui::spaced(8.)).border_l_1().border_color(line))
+                    .map(|d| crate::ui_script::mark(d, || "button:Repair graphics".into()))
+                    .children(graphics)
+                    .children(banner),
             )
             // "Synchronize view": a round toggle at the bottom left, on by default.
             .child(

@@ -55,8 +55,8 @@ pub struct CodeGutterMetrics {
     pub text_gap: gpui::Pixels,
     /// The current line's gutter cell (else the active line color).
     pub active_background: Option<gpui::Hsla>,
-    /// The current line's band runs over the text's right padding, to the editor's edge.
-    pub band_to_edge: bool,
+    /// The current line's band runs from side to side of the card the editor fills, cut by the card's corners of this radius.
+    pub band_corner: Option<gpui::Pixels>,
 }
 
 impl gpui::Global for CodeGutterMetrics {}

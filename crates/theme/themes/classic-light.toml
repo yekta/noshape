@@ -25,12 +25,15 @@ info = "#d9edf7"
 next = "#d9eef9"
 stripe = "#fafafa"
 drop = "#cad8ed"
+picked = "#dcdcdc"
+veil = "#ffffff / 74.9%"
 
 [state]
 hover = "#eaeaea"
 pressed = "#eaeaea"
 selected = "#b2ddf6"
 related = "#ecf0f4"
+sunken = "#000000 / 25%"
 
 [text]
 primary = "#333333"
@@ -54,6 +57,7 @@ info = "#31708f"
 rounding = "#1b72c4"
 heading = "#5c6670"
 unit = "#8a8a8a"
+sample = "#545454"
 
 [icon]
 primary = "#333333"
@@ -67,6 +71,10 @@ danger = "danger.fill"
 axis-x = "view3d.axis.x"
 axis-y = "view3d.axis.y"
 axis-z = "view3d.axis.z"
+help = "#999999"
+help-strong = "#888888"
+help-soft = "#a0a0a0"
+help-faint = "#aaaaaa"
 
 [border]
 subtle = "#d7d7d7"
@@ -91,12 +99,14 @@ swatch = "#bbbbbb"
 row = "#e0e0e0"
 tick-off = "#767676"
 ruler = "#5c5c5c"
+sample = "#767676 / 30%"
 
 [action]
 fill = "#1651b0"
 hover = "#769fcc"
 pressed = "#1651b0"
 text = "text.on-accent"
+hover-dark = "#0f3f8f"
 
 [accent]
 fill = "#1651b0"
@@ -146,6 +156,7 @@ label = 12
 body = 14
 title = 14
 heading = 18
+library = 14
 
 [font.weight]
 regular = 400
@@ -176,6 +187,8 @@ control = 3
 least = 0
 popup = 4
 panel = 0
+library = 4
+library-lg = 5
 
 [width]
 slot-sm = 20
@@ -201,6 +214,9 @@ panel-wide = 440
 finder = 600
 finder-list = 198
 page = 1000
+caret-sm = 18
+caret-md = 22
+caret-lg = 26
 
 [window]
 page-width = 1280
@@ -215,6 +231,11 @@ width = 70
 height = 40
 large-width = 240
 large-height = 136
+tab-width = 178
+tab-height = 104
+part = 80
+mark = "#00008b"
+band = "#add8e6"
 
 [glyph]
 dot = 6
@@ -224,6 +245,8 @@ sm = 12
 md = 14
 lg = 16
 xl = 20
+anchor-dot = 4
+drop-end = 7
 
 [size]
 control = 28
@@ -238,6 +261,8 @@ border = 1
 border-strong = 2
 focus-ring = 2
 item-gap = 0
+border-chosen = 3
+border-crossed = 1.5
 
 [size.xs]
 height = 18
@@ -301,6 +326,10 @@ ring = "#3e94ff"
 style = "underlined"
 label = "inline"
 picking = "bridge.query-active"
+wrong-cell = "#f9ebec"
+line = "#eaeaea"
+part = "#1a73e8"
+wrong-part = "#fde7e9"
 
 [segment]
 track = "bridge.panel-inactive"
@@ -332,6 +361,125 @@ list-toggle-line = "bridge.border-strong"
 list-toggle-hover = "bridge.panel-hover"
 more-height = 0
 tabs-fill = "bridge.tab-bar"
+wordmark = "#4a4a4a"
+version-left = 240
+version-line = "#d0dbe5"
+camera-open = "#e5e5e5"
+list-side = 0
+
+[assembly]
+number = "#e5e5e5"
+clear = "#c8c8c8"
+value-tag = "#ffffff / 95%"
+stripe = "#ffffff / 34.9%"
+manipulator = "#1a35b8"
+dot = "#555555"
+auto-size = "#d9e5f5"
+scroll-arrow = "#a3a3a3"
+scroll-thumb = "#c1c1c1"
+failed-hidden = "#c48b94"
+related = "#ecf0f4"
+axis-x = "#cd0000"
+axis-y = "#009400"
+axis-z = "#0000d0"
+
+[drawing]
+rule = "#c9c9c9"
+row-rule = "#dcdcdc"
+foot = "#f9f9f9"
+picks-line = "#5da7dd"
+picks-fill = "#dbf1fa"
+picked = "#e4f1fb"
+focus = "#1b5faa"
+focus-line = "#1b5ea9"
+link = "#0088cc"
+missing = "#fde8e1"
+turned = "#d4e8f8"
+guide = "#ff00ff / 12.2%"
+banned = "#ff3f3f"
+tool-line = "#b8c4cf"
+field-line = "#909090"
+sheet-selected = "#b0dcf4"
+sheet-selected-hover = "#a6d8f3"
+sheet-hover = "#daedf8"
+sheet-tinted = "#e9eef2"
+sheet-line = "#d5dfe7"
+sheet-tip = "#c7c7c7"
+tree-strip = "#dbdbdb"
+edge = "#d1d1d1"
+rename-ok = "#009500"
+text-selected = "#b4d5fe"
+text-value = "#e6e6e6"
+text-ink = "#000000"
+text-line = "#3f3f3f"
+angle-line = "#f5a623"
+tip = "#333333"
+field-ink = "#000000"
+swatch-black = "#000000"
+tile-line = "#d3d7d9"
+tile-line-on = "#c8c8c8"
+search-focus = "#52a8ec / 80%"
+search-glow = [{ blur = 8, color = "#50a9ed / 60%" }]
+search-line = "#cccccc"
+found = "#f7a35c"
+symbol-name = "#e8e8e8"
+grip-rule = "#eeeeee"
+all-good = "#2e9e44"
+not-good = "#d9342b"
+go-off = "#a2b9df"
+remark = "#fff3c4"
+remark-line = "#e8c547"
+bar = "#e4e4e4"
+list-line = "#abcbff"
+chooser-focus = "#3e94ff"
+caret = "#aaaaaa"
+caret-on = "#555555"
+tab-top = "#b6b6b6"
+shape-on = "#eff3f6"
+shape-on-line = "#e1e4e7"
+shape-off = "#f6f6f6"
+shape-off-line = "#f7f7f7"
+shape-hover = "#e6ebef"
+tab-off = "#b3b3b3"
+invalid-line = "#d9534f"
+invalid-text = "#d0021b"
+icon = "#616b73"
+icon-off = "#b4b9bd"
+toggle = "#ffffff"
+toggle-on = "#dfe7ee"
+toggle-off = "#f0f0f0"
+pair-rule = "#e5e5e5"
+hint = "#707070"
+thread-line = "#9b9b9b"
+arrow-hover = "#90cef1 / 70.2%"
+arrow-caret = "#333333"
+heading = "#efefef"
+side-tab-line = "#adadad"
+side-tab = "#f4f5f6"
+side-tab-hover = "#e8e9ea"
+choice-line = "#d7d7d7"
+choice-line-on = "#b9c6d1"
+list-caret = "#777777"
+help-line = "#c9cccf"
+help-rule = "#ebebeb"
+number-field = "#efefef"
+anchor-line = "#b0b0b0"
+anchor-on = "#e3f0fb"
+anchor-dot = "#808080"
+ruler-line = "#808080"
+ruler-tick = "#404040"
+ruler-grip = "#2b2b2b"
+grid-line = "#000000 / 10%"
+row-on = "#dbe9fb"
+tool-on = "#d1dde6"
+invalid = "#dd5228 / 10.2%"
+watermark = "#c0c0c0"
+model-space = "#ffffff"
+model-space-dark = "#000000"
+table-rows = "#f1f1f1"
+table-header = "#ebebeb"
+table-lit = "#e2e2e2"
+tool-caret = "#2767ae"
 
 [shell.tab]
 height = 27
@@ -345,6 +493,19 @@ on-text = "bridge.text"
 on-line = "bridge.accent"
 shadow = [{ y = 1, blur = 2, color = "#000000 / 12%" }]
 on-shadow = [{ y = 1, blur = 2, color = "#000000 / 12%" }]
+add = "#555555"
+add-off = "#c0c0c0"
+cell-hover = "#bababa"
+compare-off = "#e1e1e1"
+drop = "#b2ddf6"
+crumb-shadow = [{ x = -1, y = 1, blur = 2, spread = -1, color = "#000000 / 24.7%" }]
+
+[shell.switcher]
+fill = "#ffffff / 95%"
+line = "#cccccc"
+picked = "#cedbe5"
+backdrop = "#bababa / 10.2%"
+shadow = [{ y = 10, blur = 28, color = "#000000 / 9.8%" }, { x = 5, y = 10, blur = 10, color = "#000000 / 9.8%" }, { x = 20, blur = 20, color = "#000000 / 9.8%" }]
 
 [search]
 height = 30
@@ -415,6 +576,7 @@ cancel = "#ffffff / 0%"
 cancel-hover = "bridge.panel-hover"
 cancel-pressed = "bridge.panel-active"
 cancel-mark = "bridge.text"
+accept-lit = "#35bc35"
 
 [form.side]
 size = 26
@@ -468,6 +630,9 @@ cancel-off-text = "#333333"
 danger-off-text = "text.on-accent / 40%"
 danger-hover = "#000000 / 10%"
 danger-pressed = "#000000 / 22%"
+rest = "#8aa8d7"
+rest-hover = "#557fc2"
+rest-arrow = "#809ecd"
 
 [tool]
 weight = 400
@@ -491,6 +656,10 @@ radius = 0
 side = 0
 related-line = "#90cef1"
 edited-weight = 600
+drop = "#e0f0fb"
+refused = "#d32f2f"
+number = "#d7d7d7"
+plane = "#f0f0f0"
 
 [menu]
 row = 22
@@ -507,6 +676,10 @@ note = "#999999"
 badge = "#1651b0"
 arrow = "#666666"
 key-line = "#333333"
+edge = "#cccccc"
+list-edge = "#d7d7d7"
+native-edge = "#767676"
+ring-outside = "#90cef1"
 
 [menu.select]
 fill = "#1651b0"
@@ -528,6 +701,7 @@ line = "#aaaaaa"
 arrow = "#777777"
 focus = "#3e94ff"
 focus-ring = "#3e94ff"
+found = 330
 
 [select.flat]
 height = 26
@@ -559,6 +733,21 @@ title-weight = "font.weight.medium"
 quiet = "#666666"
 split = "bridge.tooltip"
 split-line = 2
+side-width = 220
+menus = 388
+crumbs = 52
+rail = 40
+rail-top = 36
+drop = "#e8eef7"
+choice = "#deecf9"
+label = "#e9eef2"
+state = "#e2e2e2"
+ghost-left = 10
+ghost-top = 8
+places = 242
+typing = 120
+nothing = 560
+notes-right = 40
 
 [start.nav]
 height = 32
@@ -593,6 +782,8 @@ line = "bridge.border-strong"
 focus = "#3e94ff"
 focus-line = 2
 hover = "bridge.border"
+field = 238
+names = 100
 
 [start.table]
 text = 14
@@ -609,6 +800,11 @@ divider-width = 2
 sort = "#333333"
 sort-other = "#d7d7d7"
 sort-idle = "#999999"
+name = 350
+column = 200
+branch-pull = 7
+columns-menu = 194
+columns-search = 142
 
 [start.tile]
 radius = 4
@@ -618,6 +814,16 @@ fill = "#ffffff"
 line = "#eeeeee"
 picture = "#f5f5f5"
 shadow = [{ y = 1, blur = 4, color = "#000000 / 20%" }]
+width = 267
+folder-row = 48
+recent = 68
+recent-band = 80
+thumb-width = 82
+thumb-high = 54
+peek-width = 302
+peek-high = 183
+peek-tip = 8
+peek-room = 2
 
 [start.switch]
 radius = 3
@@ -640,6 +846,17 @@ title-height = 32
 title-side = 10
 gap = 0
 box-line = "#cccccc"
+width = 340
+form = 325
+actions = 64
+picture-width = 285
+picture-high = 170
+notes-art = 140
+art-width = 200
+art-high = 95
+graph = 100
+what = 150
+account = 150
 
 [modal]
 radius = 4
@@ -678,6 +895,29 @@ check-radius = 2
 check-fill = "#ffffff"
 check-line = "#767676"
 check-on = "#0075ff"
+from-top = 80
+check-off = "#b0b0b0"
+wrong-fill = "#f8d7da"
+wrong-line = "#f5c2c7"
+wrong-text = "#842029"
+page-accept = "#45b649"
+page-cancel = "#d0021b"
+title-quiet = "#555555"
+link = "#094174"
+edited = "#fab603"
+flyout-left = 290
+flyout-top = 78
+stripe = "#00000005"
+tick = "#0d6efd"
+branch = "#fff4d6"
+branch-text = "#333333"
+taken-line = "#dd979b"
+cast = "#000000 / 24.7%"
+about-text = "#131313"
+about-name = "#3d4647"
+about-link = "#0000ee"
+about-top = 25
+top-short = 26
 
 [appearance]
 ground = "#ffffff / 95%"
@@ -856,17 +1096,56 @@ start = 4.5
 workspace = 7
 hole = 4
 bar = 2.5
+lane-1 = "#1651b0"
+lane-2 = "#fab601"
+lane-3 = "#3ad4a7"
+lane-4 = "#b689be"
+lane-5 = "#3e94ff"
+lane-6 = "#b88a00"
+release = 6
+stem = 8
+foot = 6
+row-on = "#b2ddf6"
+row-hover = "#def1fb"
+pending = "#769fcc"
+released = "#35bc35"
+item-hover = "#e5f3fb"
+
+[compare]
+name = "#164b7b"
+changed = "#daa300"
+added = "#74ce3a"
+dot-line = "#c0c0c0"
+base-row = "#b2ddf6"
+target-row = "#f6e0e1"
+units = "#595959"
+value = "#393939"
+thumb = "#808080 / 60%"
+code-gutter = "#f0f0f0"
+code-gap = "#dddad9"
+gone = "#fff1f1"
+gone-bar = "#ea7158"
+gone-mark = "#fb4a4a / 15%"
+new = "#effff1"
+new-bar = "#2bb534"
+new-mark = "#4afb4a / 18%"
+strategy = 24
+kept = "#2e9f37"
+lost = "#d88c00"
+why = "#4d8ccf"
+notice-line = "#f5df9e"
 
 [empty]
 art = "mark"
 art-size = 167
-panel-art = 167
+panel-art = 200
 art-ink = "#eeeeee"
 gap = 12
 text = 14
 line = 1.5
 ink = "bridge.text"
 width = 520
+notes = "#ebebeb"
 
 [progress]
 page = "#ffffff"
@@ -903,6 +1182,7 @@ top = 4
 bottom = 3
 radius = 0
 width = 400
+owner = 0
 shadow = [{ y = 1, blur = 2, color = "#000000 / 20%" }]
 
 [view3d]
@@ -920,6 +1200,14 @@ selected-fill = "#ffa90a"
 chip-fill = "#f2ff80"
 ghost = "#ffdfa5"
 mark = "see-through"
+body = "#998f52 / 50%"
+surface = "#bcb36e / 47%"
+edge-middle = "#000000"
+mate-pick = "#fbc116"
+previewed-edge = "#f7c171"
+previewed-hidden = "#dcb971"
+hidden = "#ffc04c"
+ghost-edge = "#ffc04c"
 
 [view3d.edge]
 shaded = "#000000"
@@ -933,6 +1221,7 @@ part-base = "view3d.edge.shaded"
 part-share = 0
 dark-part-base = "view3d.edge.shaded"
 dark-part-share = 0
+mesh = "#464646"
 
 [view3d.point.hover]
 disc = "#f8c488"
@@ -995,12 +1284,15 @@ driven = "#666666"
 hover = "#9c7611"
 selected = "#6f5610"
 callout = "#000000"
+shown = "#000000"
+shown-hover = "#94803a"
+shown-box = "#aa9c85"
 
 [view3d.tool]
 fill = "#3a3d40"
 failed = "#9b3d40"
 
-# Classic draws each kind of handle in its own greys and blues (`view_look::handle`); these are the arrows'.
+# Classic draws each kind of handle in its own greys and blues; the first four are the arrows'.
 [view3d.handle.idle]
 outline = "#6a767d / 75%"
 middle = "#ffffff"
@@ -1017,6 +1309,54 @@ middle = "#a2b9df"
 outline = "#2c61a3"
 middle = "#2c61a3"
 
+[view3d.handle.triad]
+outline = "#989ea4"
+middle = "#d7d9db"
+
+[view3d.handle.triad-hovered]
+outline = "#5580b4"
+middle = "#6b90c3"
+
+[view3d.handle.transform]
+outline = "#a8adb2"
+middle = "#ffffff"
+
+[view3d.handle.transform-hovered]
+outline = "#3f6fac"
+middle = "#97b1d9"
+
+[view3d.handle.turn]
+outline = "#89a3b4"
+middle = "#a8b2b8"
+
+[view3d.handle.tangent]
+outline = "#6a767d / 55%"
+middle = "#f6f7f7"
+
+[view3d.handle.tangent-hovered]
+outline = "#1e4c81"
+middle = "#5c85bb"
+
+[view3d.handle.tangent-dragged]
+outline = "#174682"
+middle = "#1b549a"
+
+[view3d.handle.section]
+outline = "#939ba0"
+middle = "#f6f7f7"
+
+[view3d.handle.section-hovered]
+outline = "#467bb1"
+middle = "#467bb1"
+
+[view3d.handle.section-dragged]
+outline = "#2861b6"
+middle = "#2861b6"
+
+[view3d.handle.pull]
+outline = "#787878"
+middle = "#787878"
+
 [view3d.compare]
 base = "#90cff1"
 target = "#dd5228"
@@ -1029,6 +1369,11 @@ ink = "#333333"
 hover = "#ffffff73"
 selected = "#d8d7c1"
 hover-on-selected = "#e2ce8a"
+point-paper = "#fdfdfd"
+origin = "#ffac12"
+origin-ring = "#b2780c"
+origin-picked = "#ffc417"
+origin-picked-ring = "#b2890e"
 
 [view3d.sheet]
 hover = "#ccb292"
@@ -1055,11 +1400,16 @@ cells-dragged = "#f9e5c1"
 cells = "#2160a8"
 error = "#dc2828"
 dangling = "#dd5228"
+sign = "#ffffff / 80%"
+sign-hover = "#fff27a"
+sign-selected = "#f5b65c"
+sign-error = "#f28b82"
 
 [view3d.error]
 line = "#bd3039"
 ghost = "#7b1e24 / 60%"
 part = "#bd3039 / 25%"
+overlap = "#c71010"
 
 [view3d.debug]
 line = "#ff2bc1"
@@ -1095,6 +1445,7 @@ fifth = "#c4e2f3"
 sixth = "#f88701"
 seventh = "#7f7f7f"
 eighth = "#fab601"
+neutral = "#d1d6da"
 
 [view3d.light]
 soft = 0
@@ -1154,6 +1505,9 @@ driven = "view3d.dimension.driven"
 hover = "view3d.dimension.hover"
 selected = "view3d.dimension.selected"
 callout = "view3d.dimension.callout"
+shown = "view3d.dimension.shown"
+shown-hover = "view3d.dimension.shown-hover"
+shown-box = "view3d.dimension.shown-box"
 
 [view3d.other-ink.tool]
 ink = "view3d.sketch-tool.ink"
@@ -1165,6 +1519,46 @@ related = "view3d.sketch-tool.related"
 box-fill = "view3d.sketch-tool.box-fill"
 box-edge = "view3d.sketch-tool.box-edge"
 box-text = "view3d.sketch-tool.box-text"
+
+[view3d.sketch-label]
+leader = "#a8b2bb"
+variable = "#9a9a9a"
+expression = "#555555"
+rest = "#f5f8fa"
+used-hover = "#ffc685"
+used-selected = "#fab601"
+snap = "#ffffff / 40%"
+snap-ink = "#333333"
+badge = "#a4b2ba"
+badge-line = "#6c7377"
+badge-edge = "#5b5f61"
+badge-core = "#353536"
+slider-edge = "#cccccc"
+
+[view3d.sketch-label.readout]
+fill = "#f8f9fa"
+ink = "#616b73"
+edge = "#9ea6ac"
+
+[view3d.sketch-label.hover]
+fill = "#d5bd9e"
+ink = "#000000"
+edge = "#00000000"
+
+[view3d.sketch-label.selected]
+fill = "#d5a364"
+ink = "#000000"
+edge = "#00000000"
+
+[view3d.sketch-label.conflict]
+fill = "#d46c74"
+ink = "view3d.sketch.conflict"
+edge = "#00000000"
+
+[view3d.sketch-label.offset]
+fill = "#ccb396"
+ink = "#000000"
+edge = "#d99c3e"
 
 [view3d.sketch-mark]
 thin = 1.45
@@ -1223,6 +1617,51 @@ edge = "#00000000"
 fill = "#bd3039"
 ink = "#ffffff"
 edge = "#00000000"
+
+[preview]
+paper = "#ffffff"
+ink = "#000000"
+name = "#1a1aa6"
+value = "#0000cd"
+ground = "#282828"
+bar = "#3c3c3c"
+field = "#191919"
+line = "#6b6b6b"
+hover = "#505050"
+picked = "#8ab4f8"
+text = "#ffffff"
+side = "#5f6368"
+page = 112
+
+[typing]
+error = "#df5528"
+warning = "#fcc81a"
+note = "#3d8fd1"
+picked = "#3367d1"
+picked-text = "#ffffff"
+gutter = "#f0f0f0"
+number = "#333333"
+number-here = "#333333"
+line = "#ededed"
+line-number = "#dcdcdc"
+thumb = "#c1c1c1"
+thumb-hover = "#a8a8a8"
+comment = "#4c886b"
+operator = "#687687"
+string = "#036a07"
+digits = "#0000cd"
+keyword = "#0000ff"
+variable = "#318495"
+bracket = "#c0c0c0"
+blank = "#f6f2f8"
+blank-line = "#d1c0dd"
+marked = "#90bbf1"
+found = "#fff1a8"
+tip-line = "#dadada"
+old-time = "#d0d0d0"
+notice-on = "#ddeeff"
+time = "#333333"
+time-note = "#666666"
 
 [bridge]
 app-bg = "#ffffff"
@@ -1283,3 +1722,143 @@ info = "#1651b0"
 illustration = "#eeeeee"
 icon-tertiary = "#666666"
 overlay-shadow = "#00000033"
+
+[part-studio]
+regen-line = "#c3c3c3"
+config-check = "#f4f4f4"
+config-name = "#6b7b8c"
+inspected = "#d5d5d5"
+criterion = "#1e90ff"
+criterion-button = "#f2f2f2"
+dependency = "#000000 / 2%"
+quick-fill = "#ffffff / 95%"
+version-picked = "#b8dcf8"
+thumb = "#f3f3f3"
+stale = "#769fcc"
+scroll-thumb = "#8b8b8b"
+field-rule = "#000000 / 20%"
+clear = "#000000 / 50.2%"
+tolerance-on = "#9fd0f5"
+tolerance-on-line = "#5aa9e6"
+check-off = "#e5e5e5"
+check-off-line = "#d4d4d4"
+check-line = "#adadad"
+field-veil = "#000000 / 6.67%"
+context-ref = "#c573e4"
+context-ref-line = "#dc62f7"
+context-selected = "#e8ba64"
+ghost = "#c9ced2"
+sheet = "#6cc06c"
+compression = "#e0201c"
+tension = "#2a5ce0"
+checker-dark = "#202020"
+checker-light = "#f4f4f4"
+in-progress = "#e8e8e8"
+cut-cap = "#595959 / 50%"
+flat-bend = "#d6971e"
+custom-line = "#e6e6e6"
+
+[prefs]
+account = 180
+band = 60
+legend = 210
+chips = 179
+keys-field = 196
+warning = 54
+popup-line = "#d2d2d2"
+tools = 327
+tools-tall = 205
+editor = 460
+info = 272
+info-left = 28
+info-up = 94
+info-cell = 118
+language = 170
+off-line = "#aaaaaa"
+invalid = "#aa252d"
+note = "#777777"
+rule-line = "#999999"
+complete = 220
+complete-on = "#cad6fa"
+placeholder = "#1651b0"
+action = 90
+head-line = "#d0dbe5"
+library-cell = 181
+library-body = 271
+library-nav = 195
+library-rows = 187
+library-foot = 58
+library-on = "#b5dcf5"
+radio-line = "#ababab"
+
+[print]
+width = 220
+tall = 132
+
+[release]
+watermark = 230
+note = 700
+scheme = 530
+scheme-preview = 46
+scheme-list = 525
+suffix = 167
+name-label = 130
+name-field = 300
+property = 320
+columns = 338
+chart = 600
+chart-prefix = 75
+chart-min = 66
+chart-next = 46
+version-cell = 70
+version-line = 1.5
+version-line-left = 34.5
+version-line-end = 18
+found = 74
+nav-mark = 5
+nav-line = "#dde5ec"
+option-on = "#1e90ff"
+row-hover = "#f3f8fc"
+close = "#ffffff / 30%"
+config-name = 110
+config-field = 140
+arrow = 16
+studio-picture = 70
+picker = 400
+picker-tall = 510
+comments-tall = 380
+row-side = 20
+row-child = 40
+picture = 54
+revision = 117
+reject-menu = 110
+picked = "#b5dcf5"
+chosen = "#bfe1f5"
+person = "#e6eef7"
+menu-hover = "#f2f2f2"
+menu-text = "#1651b0"
+new-mark = "#f5b400"
+link = "#2a6496"
+help = "#6ba5da"
+danger-line = "#dd979b"
+reject-line = "#9a262d"
+submit-off = "#8ba8d7"
+reject-off = "#e9a7ab"
+
+[color-scale]
+map = 600
+tick = 3
+outside = 8
+top = 8
+tick-ink = "#333333"
+bound = "#2b6cd4"
+hover = "#ffffff / 85%"
+
+[slide]
+tall = 15
+width = 183
+band = 7
+line = 2
+knob = 11
+rim = "#888888"
+clear = "#3e94ff"

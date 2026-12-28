@@ -1,4 +1,4 @@
-use crate::{apart_down, layers, paint, shadow, t};
+use crate::{floating, apart_down, layers, paint, shadow, t};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{BoxShadow, Div, FocusHandle, FontWeight, InteractiveElement as _, IntoElement, ParentElement as _, Stateful, StatefulInteractiveElement as _, Styled, div, point, px};
 use noshape_theme::{Color, StartLook};
@@ -254,6 +254,11 @@ pub fn start_panel_box(list: Div) -> Div {
 pub fn start_panel_name<E: Styled>(name: E) -> E {
     let l = &s().panel;
     name.text_size(px(l.name)).font_weight(FontWeight(l.name_weight)).text_color(paint(t().bridge.text))
+}
+
+/// The icon before that name: the document's drawing starts under the panel's title.
+pub fn start_panel_icon<E: Styled>(icon: E) -> E {
+    if floating() { icon.ml(-px(t().space.xxs)) } else { icon }
 }
 
 pub fn start_panel_section<E: Styled>(section: E) -> E {

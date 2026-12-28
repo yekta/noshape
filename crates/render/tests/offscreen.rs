@@ -3285,3 +3285,39 @@ fn a_dropped_render_worker_has_ended_its_thread() {
     drop(worker);
     assert_eq!(std::sync::Arc::strong_count(&held), 1, "the render thread outlived its worker");
 }
+
+/// A drawing on a dark desk ([`Scene::desk`]): black ink stays black on the paper and is light beside it, a line's and a
+/// text's (an unlit mesh); a colour of its own stays as it is, and so does everything without a desk.
+#[test]
+fn black_ink_is_light_beside_the_paper_of_a_dark_desk() {
+    let _gpu = GPU.lock().unwrap_or_else(|e| e.into_inner());
+    let Some(mut r) = gpu_or_skip(Renderer::new()) else { return };
+    let mut lines = LineData::default();
+    lines.push_polyline(&[[-0.01, 0.005, 0.0], [0.01, 0.005, 0.0]], [0, 0, 0, 255], 0, 3.0, 0);
+    lines.push_polyline(&[[-0.01, 0.007, 0.0], [0.01, 0.007, 0.0]], [255, 0, 0, 255], 0, 3.0, 0);
+    let text = primitives::box_mesh([-0.01, 0.001, 0.0], [0.01, 0.003, 0.0001], 0);
+    let mut scene = Scene::default();
+    scene.instances.push(Instance::new(Drawable::Lines(r.upload_lines(&lines))).per_primitive_color());
+    scene.instances.push(Instance::new(Drawable::Mesh(r.upload_mesh(&text))).with_color([0.0, 0.0, 0.0, 1.0]).unlit());
+    let mut cam = Camera::default();
+    cam.set_view(StandardView::Top);
+    cam.fit_sphere(glam::DVec3::ZERO, 0.0125, 4.0 / 3.0);
+    let grey = [0.2, 0.2, 0.2, 1.0];
+    let style = Style { background_top: grey, background_bottom: grey, ..Style::default() };
+    let mut colour = |scene: &Scene, x: f64, y: f64| {
+        let f = r.render(RenderParams { scene, camera: &cam, width: 400, height: 300, device_pixel_ratio: 1.0, style: &style, pick: false }).unwrap();
+        let at = cam.project(glam::DVec3::new(x, y, 0.0), glam::DVec2::new(400.0, 300.0), 0.03).unwrap();
+        let i = (at.y as usize * 400 + at.x as usize) * 4;
+        [f.bgra[i + 2], f.bgra[i + 1], f.bgra[i]]
+    };
+    for (y, what) in [(0.005, "a line"), (0.002, "a text")] {
+        assert!(colour(&scene, -0.005, y)[1] < 40, "{what} without a desk is black everywhere");
+    }
+    scene.desk = Some(Desk { paper: [0.02, 0.02], ink: 0.8 });
+    for (y, what) in [(0.005, "a line"), (0.002, "a text")] {
+        assert!(colour(&scene, 0.005, y)[1] < 40, "{what} on the paper is black");
+        assert!(colour(&scene, -0.005, y)[1] > 200, "{what} beside the paper is light: {:?}", colour(&scene, -0.005, y));
+    }
+    let red = colour(&scene, -0.005, 0.007);
+    assert!(red[0] > 200 && red[1] < 40, "a colour of its own stays: {red:?}");
+}

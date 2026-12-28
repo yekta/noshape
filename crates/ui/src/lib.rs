@@ -58,10 +58,10 @@ pub use empty::*;
 pub use field::{chip, dropdown_field, field, field_text, labelled, selection_field};
 pub use drop::{ListDropLine, drag_pill, drop_edge, drop_into, drop_line, drops_above, drops_before, list_drop_line, pill_below};
 pub use finder::*;
-pub use focus::{cell_editor, cell_frame, cell_frame_in, focus_ring, shadow_ring, shadow_underline};
+pub use focus::{FocusScroll, tab_leaves, cell_editor, cell_fill, cell_shadow, cell_frame, cell_frame_in, focus_ring, shadow_ring, shadow_underline};
 pub use form::*;
 pub use ground::{Behind, behind, ground, ground_fill};
-pub use icon::{Glyph, glyph};
+pub use icon::{ARROW_DOWN, ARROW_LEFT, ARROW_RIGHT, ARROW_UP, Glyph, glyph};
 pub use measure::*;
 pub use menu::{key_fill, menu, menu_columns, menu_frame, menu_frame_ends, menu_item, menu_keys, menu_line, menu_line_height, menu_row_box, menu_row_corner, menu_row_icon, menu_separator, menu_hover, popup_menu_look, select_box, select_focus, shortcut, window_room};
 pub use modal::*;
@@ -69,7 +69,7 @@ pub use page::*;
 pub use panel::{dialog, dialog_header, panel, rail_button, toolbar, toolbar_separator};
 pub use progress::*;
 pub use quick::{quick_bar, quick_page, quick_rows, quick_size, quick_tool};
-pub use row::{count, divider, error_mark, mark_room, open_mark, related_line, rollback_line, row, section_header};
+pub use row::{count, divider, error_mark, list_guide, mark_room, open_mark, related_line, rollback_line, row, section_header, tree_fold, tree_gap, tree_level, tree_side, tree_sign, tree_title};
 pub use section::*;
 pub use pane::*;
 pub use split::{menu_gone, menu_opened_by};
@@ -100,6 +100,26 @@ pub fn shadow(which: impl Fn(&Shadow) -> &Vec<ShadowLayer>) -> Vec<BoxShadow> {
     layers(which(&t().shadow))
 }
 
+/// The shadow a component has of its own in the theme.
+pub fn shade(shadow: &[ShadowLayer]) -> Vec<BoxShadow> {
+    layers(shadow)
+}
+
+/// The shade inside a button that stays pressed in; the new look has none.
+pub fn sunken() -> Vec<BoxShadow> {
+    vec![BoxShadow { color: paint(t().state.sunken), offset: point(px(0.), hairline()), blur_radius: hairline(), spread_radius: px(0.), inset: true }]
+}
+
+/// The shadow of the toolbar's editor and of its groups, `y` px down and as soft as `blur`.
+pub fn cast(y: f32, blur: f32) -> Vec<BoxShadow> {
+    vec![BoxShadow { color: paint(t().modal.cast), offset: point(px(0.), px(y)), blur_radius: px(blur), spread_radius: px(0.), inset: false }]
+}
+
+/// A line just inside an element's edge that moves nothing: it follows the element's corners.
+pub fn inner_ring(own: impl Into<Hsla>) -> Vec<BoxShadow> {
+    vec![BoxShadow { color: own.into(), offset: point(px(0.), px(0.)), blur_radius: px(0.), spread_radius: strong_line(), inset: true }]
+}
+
 pub(crate) fn layers(shadow: &[ShadowLayer]) -> Vec<BoxShadow> {
     shadow
         .iter()
@@ -117,6 +137,16 @@ pub fn medium() -> FontWeight {
 
 pub fn bold() -> FontWeight {
     FontWeight(t().font.weight.bold)
+}
+
+/// The weight of a row that is being made or edited, where Classic has it bold.
+pub fn edited_bold() -> FontWeight {
+    FontWeight(if floating() { t().row.edited_weight } else { t().font.weight.bold })
+}
+
+/// Text thinner than the rest in Classic, and like it in the new look.
+pub fn light() -> FontWeight {
+    if floating() { FontWeight(t().font.weight.regular) } else { FontWeight::LIGHT }
 }
 
 /// Text that stands out less than [`bold`] in Classic, and like it in the new look.
@@ -140,9 +170,24 @@ pub fn apart_both<E: Styled>(item: E) -> E {
     item.shape_inset(apart(0.), apart(0.))
 }
 
+/// The side of an lg item in such a grid, with the gap to the next, `own` in Classic.
+pub fn grid_cell(own: f32) -> Pixels {
+    px(if floating() { t().size.lg.height + t().size.item_gap } else { own })
+}
+
+/// The rows of such a grid: the first fill starts where the texts above it do.
+pub fn grid_rows<E: Styled>(rows: E) -> E {
+    if floating() { rows.mx(px(-t().size.item_gap / 2.)) } else { rows }
+}
+
 /// A line of a list made by hand, whose lines meet: rounded fills, `item-gap` apart and a little inside the list.
 pub fn list_item<E: Styled>(row: E) -> E {
     row_inside(row, t().row.side)
+}
+
+/// The same in the [`list_panel`], whose own room is beside the fills.
+pub fn list_row<E: Styled>(row: E) -> E {
+    if floating() { row_inside(row, 0.) } else { list_item(row) }
 }
 
 /// A user's name in a row or title of a fixed height: ends in "…" where the room does, never on a second line. Classic keeps it as it came.
@@ -189,6 +234,20 @@ pub fn grid_box<E: Styled>(frame: E) -> E {
     frame.p(px(t.space.xs - t.size.border)).rounded(px(t.size.md.radius + t.space.xs))
 }
 
+/// The one shape of a word set off beside a name: an xs item, in the colours of its place. Classic's is the word's own.
+pub fn badge<E: Styled>(word: E) -> E {
+    if !floating() {
+        return word;
+    }
+    let t = t();
+    word.h(px(t.size.xs.height)).flex().flex_none().items_center().px(px(t.space.sm)).py(px(0.)).rounded(px(t.size.xs.radius)).text_size(px(t.font.size.label))
+}
+
+/// From a name to the [`badge`] after it.
+pub fn badge_gap(own: f32) -> Pixels {
+    if floating() { px(t().space.sm) } else { spaced(own) }
+}
+
 /// A name in a chip that a line of text holds: xs, the chip's own size in Classic.
 pub fn name_chip<E: Styled>(chip: E) -> E {
     if !floating() {
@@ -223,9 +282,35 @@ pub fn line_below<E: Styled + ParentElement>(part: E, own: impl Into<Hsla>) -> E
     if floating() { part.child(pane::card_line().bottom_0()) } else { part.border_b(px(t().size.border)).border_color(own.into()) }
 }
 
+/// [`line_below`] the header of a dialog of settings: as wide as the fields under it.
+pub fn line_over_fields<E: Styled + ParentElement>(header: E, own: impl Into<Hsla>) -> E {
+    if floating() { header.child(pane::line_between(px(form::side_room(0.))).bottom_0().debug_selector(|| "line-over-fields".into())) } else { line_below(header, own) }
+}
+
+/// [`line_below`] a part that keeps the card's room beside it: as wide as the part.
+pub fn line_inside<E: Styled>(part: E, own: impl Into<Hsla>) -> E {
+    part.border_b(px(t().size.border)).border_color(if floating() { paint(t().border.subtle) } else { own.into() })
+}
+
+/// The line between two lists of a card, in `bar`, which one drags to share the room between them.
+pub fn split_line(bar: Div, own: impl Into<Hsla>) -> Div {
+    let bar = bar.relative().h(hairline());
+    if floating() { bar.child(pane::card_line().top_0()) } else { bar.bg(own.into()) }
+}
+
 /// The same above a part: a card's last row, or its foot.
 pub fn line_above<E: Styled + ParentElement>(part: E, own: impl Into<Hsla>) -> E {
     if floating() { part.child(pane::card_line().top_0()) } else { part.border_t(px(t().size.border)).border_color(own.into()) }
+}
+
+/// The line between the parts that share a card side by side, at the left end of `part` or its `right` one.
+pub fn line_beside<E: Styled + ParentElement>(part: E, right: bool, own: impl Into<Hsla>) -> E {
+    if floating() {
+        let line = pane::card_side();
+        return part.relative().child(if right { line.left_auto().right_0() } else { line });
+    }
+    let part = if right { part.border_r(px(t().size.border)) } else { part.border_l(px(t().size.border)) };
+    part.border_color(own.into())
 }
 
 /// The line a button or field a screen outlines itself gets under the pointer. Where fields are filled only a line that
@@ -313,11 +398,6 @@ pub fn related(own: impl Into<Hsla>) -> Hsla {
 /// The edge of a column that is dragged to another width.
 pub fn column_grip(own: impl Into<Hsla>) -> Hsla {
     if floating() { paint(t().border.control) } else { own.into() }
-}
-
-/// The veil over what can't be used while something else is picked.
-pub fn veil(own: impl Into<Hsla>) -> Hsla {
-    if floating() { paint(t().surface.panel).opacity(0.75) } else { own.into() }
 }
 
 /// The sheet a file's text or table is shown on, white in every Classic.
@@ -544,6 +624,11 @@ pub fn spaced(own: f32) -> Pixels {
     px((size + by).copysign(own))
 }
 
+/// The room round and between the rows of a list of choices; Classic's grows with the window's text, as the library's own.
+pub fn choice_room<E: Styled>(list: E) -> E {
+    if floating() { list.p(room(3.5)).gap_y(room(1.75)) } else { list.p_1().gap_y_0p5() }
+}
+
 /// The face of measured values and code, `own` in Classic.
 pub fn mono(own: &'static str) -> SharedString {
     if floating() { t().font.mono[0].clone().into() } else { own.into() }
@@ -588,6 +673,28 @@ pub fn hairline() -> Pixels {
 /// How thick the line is that marks the tab in use or the place something dragged goes to.
 pub fn strong_line() -> Pixels {
     px(t().size.border_strong)
+}
+
+/// How thick the line is under the tab in use of a dialog that is a page of its own.
+pub fn chosen_line() -> Pixels {
+    px(t().size.border_chosen)
+}
+
+/// How thick the line is through a colour that is off.
+pub fn crossed_line() -> Pixels {
+    px(t().size.border_crossed)
+}
+
+/// Letters that are a part of a drawn sign, as "+0.01" in the tolerance's: they keep the size they are drawn at.
+pub fn picture_text(own: f32) -> Pixels {
+    px(own)
+}
+
+/// The dot in a table's sign at the corner that stays where it is, `room` from the sign's edges.
+pub fn corner_dot(top: bool, left: bool, room: Pixels) -> Div {
+    let dot = div().absolute().size(px(t().glyph.anchor_dot)).rounded(round());
+    let dot = if top { dot.top(room) } else { dot.bottom(room) };
+    if left { dot.left(room) } else { dot.right(room) }
 }
 
 /// A sign's size: the nearest of the theme's glyphs in the new look, `own` in Classic.
@@ -639,4 +746,9 @@ pub(crate) fn line(gap: f32) -> Div {
 /// Room between a control's outline and what it holds, so that filled and outlined controls are equally large.
 pub(crate) fn inside(space: f32) -> Pixels {
     px(space - t().size.border)
+}
+
+/// The veil over what can't be used while something else is picked.
+pub fn veil(own: impl Into<Hsla>) -> Hsla {
+    if floating() { paint(t().surface.panel).opacity(0.75) } else { own.into() }
 }

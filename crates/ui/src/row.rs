@@ -1,6 +1,6 @@
-use crate::{Glyph, State, apart_down, bold, floating, glyph, line, paint, t};
+use crate::{Glyph, State, apart_down, bold, floating, glyph, line, paint, spaced, t};
 use gpui_kit::prelude::FluentBuilder as _;
-use gpui_kit::{relative, AnyElement, Div, ElementId, InteractiveElement as _, ParentElement as _, SharedString, Stateful, Styled, div, px};
+use gpui_kit::{relative, AnyElement, Div, ElementId, InteractiveElement as _, ParentElement as _, Pixels, SharedString, Stateful, Styled, div, px};
 
 /// A line of a list or tree, `depth` levels in. The caller adds the icon, the name and what stands at the end.
 pub fn row(id: impl Into<ElementId>, depth: usize, state: State) -> Stateful<Div> {
@@ -27,6 +27,42 @@ pub fn row(id: impl Into<ElementId>, depth: usize, state: State) -> Stateful<Div
         }))
         .when_some(fill, |d, fill| d.bg(paint(fill)))
         .when(state == State::Idle, |d| d.hover(move |d| d.bg(hover)))
+}
+
+/// The columns of a list with icons and arrows. A row's icon or arrow stands in the first, its name starts at the second;
+/// the next level's icons stand under this one's names. From the row's edge to its icon, `levels` in; `own` in Classic.
+pub fn tree_side(own: f32, levels: usize) -> Pixels {
+    if floating() { px(t().space.xs + tree_level(own, levels)) } else { spaced(own) }
+}
+
+/// How far a level's rows stand in from the list's own, `own` in Classic.
+pub fn tree_level(own: f32, levels: usize) -> f32 {
+    if floating() { t().size.xs.height * levels as f32 } else { own }
+}
+
+/// Between a row's icon and its name.
+pub fn tree_gap(own: f32) -> Pixels {
+    if floating() { px(t().space.xs) } else { spaced(own) }
+}
+
+/// The cell of a row's icon or arrow.
+pub fn tree_sign<E: Styled>(cell: E) -> E {
+    if floating() { cell.w(px(t().size.xs.height)).mx_0().flex().flex_none().items_center().justify_center() } else { cell }
+}
+
+/// The cell of an arrow that stands before an icon: under the names of the level above, with no gap after it.
+pub fn tree_fold<E: Styled>(cell: E) -> E {
+    if floating() { tree_sign(cell).mr(px(-t().space.xs)) } else { cell }
+}
+
+/// The line Classic draws down an opened level's rows and its tick at the end: the new look's columns show the level alone.
+pub fn list_guide(line: Div) -> Div {
+    if floating() { line.invisible() } else { line }
+}
+
+/// Where a list's title starts: over the left edge of the drawn icons and arrows.
+pub fn tree_title(own: f32) -> Pixels {
+    if floating() { px(t().space.sm) } else { spaced(own) }
 }
 
 /// The line under a row that belongs with the selected one, over the row's last pixel: a border would move its text.
@@ -76,12 +112,6 @@ pub fn error_mark() -> Div {
     corner_mark(t.danger.fill).flex_col().gap(bar).child(div().w(bar).h(px(t.space.xs - t.size.border)).bg(sign)).child(div().size(bar).bg(sign))
 }
 
-/// The box of a list icon that a mark stands out of by `out`: the name after it keeps its distance from the mark, and all
-/// names of the list one edge.
-pub fn mark_room<E: Styled>(icon: E, out: f32) -> E {
-    if floating() { icon.mr(px(out)) } else { icon }
-}
-
 fn corner_mark(fill: noshape_theme::Color) -> Div {
     let t = t();
     let size = t.space.sm + 2. * t.size.border;
@@ -103,4 +133,10 @@ pub fn rollback_line(fill: impl Into<gpui_kit::Hsla>) -> Div {
     }
     let grip = div().absolute().left(relative(0.5)).ml(px(-look.grip_width / 2.)).top(px((look.height - look.grip_height) / 2.)).w(px(look.grip_width)).h(px(look.grip_height)).rounded(px(look.grip_height / 2.)).bg(fill);
     line.relative().child(grip)
+}
+
+/// The box of a list icon that a mark stands out of by `out`: the name after it keeps its distance from the mark, and all
+/// names of the list one edge.
+pub fn mark_room<E: Styled>(icon: E, out: f32) -> E {
+    if floating() { icon.mr(px(out)) } else { icon }
 }

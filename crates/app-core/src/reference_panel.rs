@@ -160,12 +160,13 @@ impl ReferencePanel {
                             .h(noshape_ui::item_height(30.))
                             .map(|d| noshape_ui::lined_strip(d, 3.))
                             .gap(px(noshape_ui::icon_gap(0.)))
-                            .map(|d| noshape_ui::line_below(d, noshape_ui::role::surface_band()))
+                            .map(|d| noshape_ui::line_inside(d, noshape_ui::role::surface_band()))
+                            .debug_selector(|| "rm-newer".into())
                             // Live dialog-reference-manager: the two-tone 20 px icon, text right after it.
                             .child(crate::assets::icon("inserted-version-update", 20., cx))
                             .child(div().text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_primary()).child(info)),
                     )
-                    .child(v_flex().id("rm-rows").flex_1().min_h_0().overflow_y_scroll().children(rows))
+                    .child(v_flex().id("rm-rows").flex_1().min_h_0().when(noshape_ui::floating(), |d| d.pt(noshape_ui::room(6.))).overflow_y_scroll().children(rows))
                     .into_any_element()
             }
         };
@@ -184,10 +185,10 @@ impl ReferencePanel {
                             .id("rm-close")
                             .debug_selector(|| "rm-close".into())
                             .map(|d| noshape_ui::cancel_box(d, false))
-                            .when(!noshape_ui::floating(), |d| d.opacity(0.5))
+                            .opacity(noshape_ui::whole(0.5))
                             .cursor_pointer()
                             // Bootstrap `btn-close` (live 111: an 11 px ✕).
-                            .child(noshape_ui::cancel_sign(glyph(GLYPH_CLOSE, 20., rgb(0x000000))))
+                            .child(noshape_ui::cancel_sign(glyph(GLYPH_CLOSE, 20., noshape_ui::role::text_strong())))
                             .on_click(move |_, w, cx| {
                                 crate::ui_script::note_list(None);
                                 close(ReferenceAct::Close, w, cx);
@@ -204,7 +205,7 @@ impl ReferencePanel {
             )
             .child(body)
             .child(
-                h_flex().h(px(46.)).map(|d| if noshape_ui::floating() { d.mx(noshape_ui::spaced(3.)) } else { d.px(noshape_ui::spaced(5.)) }).justify_end().map(|d| noshape_ui::line_above(d, noshape_ui::role::surface_band())).map(|d| noshape_ui::line_below(d, noshape_ui::role::surface_band())).child(
+                h_flex().h(noshape_ui::text_line(46.)).map(|d| if noshape_ui::floating() { d.mx(noshape_ui::spaced(3.)) } else { d.px(noshape_ui::spaced(5.)) }).justify_end().border_t_1().border_b_1().border_color(noshape_ui::seam(noshape_ui::role::surface_band())).child(
                     div()
                         .id("rm-update")
                         .debug_selector(|| "rm-update".into())
@@ -215,7 +216,7 @@ impl ReferencePanel {
                         .items_center()
                         .rounded(noshape_ui::corner(5.25))
                         // Disabled: a pale blue, the text still white (live drawing/294).
-                        .bg(if enabled { noshape_ui::role::accent_fill() } else { rgb(0xa2b9df) })
+                        .bg(if enabled { noshape_ui::role::accent_fill() } else { noshape_ui::role::drawing_go_off() })
                         .text_size(noshape_ui::text_step(14.))
                         .text_color(noshape_ui::role::text_on_accent())
                         .map(|d| noshape_ui::page_primary(d, enabled, None))
@@ -223,7 +224,7 @@ impl ReferencePanel {
                         .when(enabled, |d| d.cursor_pointer().on_click(on(ReferenceAct::Update))),
                 ),
             )
-            .child(h_flex().h(noshape_ui::help_row()).justify_end().pr(px(if noshape_ui::floating() { 3. } else { 4. })).child(crate::ui::glyph("help-dot", 15.6, crate::theme::help_dot(0x888888))))
+            .child(h_flex().h(noshape_ui::help_row()).justify_end().pr(px(if noshape_ui::floating() { 3. } else { 4. })).child(crate::ui::glyph("help-dot", 15.6, noshape_ui::role::icon_help_strong())))
             .into_any_element()
     }
 }
@@ -235,14 +236,15 @@ fn row<F: Fn(&ClickEvent, &mut Window, &mut App) + 'static>(i: usize, r: Referen
         .h(noshape_ui::lg(40.))
         .my(noshape_ui::spaced(2.))
         .flex_none()
+        .debug_selector(move || format!("rm-row-{i}"))
         .when(selective, |d| {
             d.child(
-                div().w(px(19.)).pl(noshape_ui::spaced(4.)).child(
+                div().w(noshape_ui::text_width(19.)).pl(noshape_ui::spaced(4.)).child(
                     div()
                         .id(SharedString::from(format!("rm-check-{i}")))
                         .debug_selector(move || format!("rm-check-{i}"))
                         .map(|e| crate::ui_script::mark(e, || format!("checkbox:{box_name}")))
-                        .size(px(13.))
+                        .size(noshape_ui::text_width(13.))
                         .rounded(noshape_ui::corner(2.))
                         .border_1()
                         .border_color(noshape_ui::role::border_tick_off())
@@ -254,7 +256,7 @@ fn row<F: Fn(&ClickEvent, &mut Window, &mut App) + 'static>(i: usize, r: Referen
             )
         })
         .child(div().w(noshape_ui::length::picture_width()).h(noshape_ui::length::picture_height()).px(noshape_ui::spaced(2.)).flex_none().flex().items_center().justify_center().child(match r.thumbnail {
-            Some(image) => img(image).w(px(66.)).h(px(40.)).object_fit(ObjectFit::Contain).into_any_element(),
+            Some(image) => img(image).w(noshape_ui::length::picture_width() - noshape_ui::spaced(4.)).h(noshape_ui::length::picture_height()).object_fit(ObjectFit::Contain).into_any_element(),
             None => crate::assets::icon("document", 32., cx).into_any_element(),
         }))
         .child(
@@ -281,7 +283,7 @@ fn row<F: Fn(&ClickEvent, &mut Window, &mut App) + 'static>(i: usize, r: Referen
                     .border_1()
                     .border_color(noshape_ui::role::border_control())
                     .cursor_pointer()
-                    .map(noshape_ui::pane_button)
+                    .map(|d| noshape_ui::pane_push(d, true))
                     .tooltip(crate::ui::tooltip("Version graph"))
                     .child(crate::ui::glyph("version-graph", 20., noshape_ui::role::text_primary()))
                     .on_click(on(ReferenceAct::Graph(i))),

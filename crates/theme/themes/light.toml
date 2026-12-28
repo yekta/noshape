@@ -57,12 +57,15 @@ info = "accent.soft"
 next = "accent.soft"
 stripe = "surface.panel"
 drop = "accent.soft"
+picked = "border.subtle"
+veil = "surface.panel / 75%"
 
 [state]
 hover = "black / 5%"
 pressed = "black / 9%"
 selected = "blue.50"
 related = "blue.500 / 5%"
+sunken = "white / 0%"
 
 [text]
 primary = "grey.900"
@@ -86,6 +89,7 @@ info = "accent.text"
 rounding = "accent.fill"
 heading = "text.secondary"
 unit = "text.faint"
+sample = "text.secondary"
 
 [icon]
 primary = "grey.900"
@@ -99,6 +103,10 @@ danger = "danger.fill"
 axis-x = "view3d.axis.x"
 axis-y = "view3d.axis.y"
 axis-z = "view3d.axis.z"
+help = "form.foot.help"
+help-strong = "form.foot.help"
+help-soft = "form.foot.help"
+help-faint = "form.foot.help"
 
 [border]
 subtle = "grey.150"
@@ -123,12 +131,14 @@ swatch = "border.control"
 row = "border.subtle"
 tick-off = "border.control"
 ruler = "text.secondary"
+sample = "border.control"
 
 [action]
 fill = "grey.900"
 hover = "grey.800"
 pressed = "grey.700"
 text = "white"
+hover-dark = "action.hover"
 
 [accent]
 fill = "blue.500"
@@ -178,6 +188,7 @@ label = 12
 body = 13
 title = 14
 heading = 18
+library = 14
 
 [font.weight]
 regular = 400
@@ -210,6 +221,8 @@ control = "radius.md"
 least = "radius.md"
 popup = "radius.md + menu.inset"
 panel = "radius.md + space.sm"
+library = "radius.control"
+library-lg = "radius.popup"
 
 [width]
 slot-sm = 20
@@ -235,6 +248,9 @@ panel-wide = 440
 finder = 600
 finder-list = 198
 page = 1000
+caret-sm = 20
+caret-md = 24
+caret-lg = 28
 
 [window]
 page-width = 1280
@@ -249,6 +265,11 @@ width = 70
 height = 40
 large-width = 240
 large-height = 136
+tab-width = 178
+tab-height = 104
+part = 80
+mark = "accent.fill"
+band = "accent.outline"
 
 [glyph]
 dot = 6
@@ -258,6 +279,8 @@ sm = 12
 md = 14
 lg = 16
 xl = 20
+anchor-dot = 4
+drop-end = "glyph.dot-lg"
 
 [size]
 control = "size.md.height"
@@ -275,6 +298,8 @@ item-gap = 2
 
 # An item's five sizes: height, rounding, side room, text and icon go together. A component names a step, never a number of its own.
 # An item is never rounder than md, however high it is.
+border-chosen = "size.border-strong"
+border-crossed = "size.border-strong"
 [size.xs]
 height = 20
 radius = "radius.xs"
@@ -337,6 +362,10 @@ ring = "border.focus"
 style = "filled"
 label = "stacked"
 picking = "surface.panel"
+wrong-cell = "danger.soft"
+line = "border.subtle"
+part = "border.focus"
+wrong-part = "danger.soft"
 
 [segment]
 track = "surface.app"
@@ -368,6 +397,125 @@ list-toggle-line = "border.subtle"
 list-toggle-hover = "state.hover"
 more-height = 12
 tabs-fill = "surface.app / 0%"
+wordmark = "text.primary"
+version-left = "space.lg"
+version-line = "border.subtle"
+camera-open = "state.pressed"
+list-side = "space.sm"
+
+[assembly]
+number = "surface.control"
+clear = "border.control"
+value-tag = "surface.raised"
+stripe = "state.hover"
+manipulator = "view3d.sheet.drawn"
+dot = "text.secondary"
+auto-size = "accent.soft"
+scroll-arrow = "text.faint"
+scroll-thumb = "border.control"
+failed-hidden = "danger.outline"
+related = "surface.control"
+axis-x = "view3d.axis.x"
+axis-y = "view3d.axis.y"
+axis-z = "view3d.axis.z"
+
+[drawing]
+rule = "border.subtle"
+row-rule = "border.subtle"
+foot = "surface.control"
+picks-line = "accent.outline"
+picks-fill = "accent.soft"
+picked = "accent.soft"
+focus = "accent.fill"
+focus-line = "accent.fill"
+link = "accent.text"
+missing = "danger.soft"
+turned = "accent.soft"
+guide = "accent.fill / 25%"
+banned = "danger.fill"
+tool-line = "border.control"
+field-line = "border.control"
+sheet-selected = "accent.soft"
+sheet-selected-hover = "accent.soft"
+sheet-hover = "state.hover"
+sheet-tinted = "surface.control"
+sheet-line = "surface.control"
+sheet-tip = "surface.control"
+tree-strip = "border.subtle"
+edge = "border.subtle"
+rename-ok = "success.fill"
+text-selected = "#b4d5fe"
+text-value = "#e6e6e6"
+text-ink = "#000000"
+text-line = "#3f3f3f"
+angle-line = "#f5a623"
+tip = "#333333"
+field-ink = "text.primary"
+swatch-black = "#000000"
+tile-line = "border.subtle"
+tile-line-on = "border.control"
+search-focus = "accent.fill"
+search-glow = []
+search-line = "border.subtle"
+found = "#f7a35c"
+symbol-name = "surface.control"
+grip-rule = "surface.control"
+all-good = "success.fill"
+not-good = "danger.fill"
+go-off = "accent.outline"
+remark = "warning.soft"
+remark-line = "warning.outline"
+bar = "surface.control"
+list-line = "accent.outline"
+chooser-focus = "border.focus"
+caret = "border.control"
+caret-on = "text.secondary"
+tab-top = "border.control"
+shape-on = "surface.control"
+shape-on-line = "border.subtle"
+shape-off = "surface.control"
+shape-off-line = "surface.control"
+shape-hover = "state.hover"
+tab-off = "text.faint"
+invalid-line = "danger.text"
+invalid-text = "danger.text"
+icon = "text.secondary"
+icon-off = "text.faint"
+toggle = "surface.panel"
+toggle-on = "surface.control"
+toggle-off = "surface.control"
+pair-rule = "surface.control"
+hint = "text.faint"
+thread-line = "border.control"
+arrow-hover = "accent.outline / 70%"
+arrow-caret = "text.primary"
+heading = "surface.control"
+side-tab-line = "border.control"
+side-tab = "surface.control"
+side-tab-hover = "state.hover"
+choice-line = "border.subtle"
+choice-line-on = "border.control"
+list-caret = "text.faint"
+help-line = "border.subtle"
+help-rule = "surface.control"
+number-field = "surface.control"
+anchor-line = "border.control"
+anchor-on = "accent.soft"
+anchor-dot = "border.control"
+ruler-line = "border.control"
+ruler-tick = "text.secondary"
+ruler-grip = "text.primary"
+grid-line = "border.subtle"
+row-on = "accent.soft"
+tool-on = "state.selected"
+invalid = "danger.soft"
+watermark = "#c0c0c0"
+model-space = "#ffffff"
+model-space-dark = "#000000"
+table-rows = "#f1f1f1"
+table-header = "#ebebeb"
+table-lit = "#e2e2e2"
+tool-caret = "text.primary"
 
 [shell.tab]
 height = "size.md.height"
@@ -381,12 +529,25 @@ on-text = "text.primary"
 on-line = "white / 0%"
 shadow = []
 on-shadow = [{ y = 1, blur = 2, color = "black / 4%" }, { y = 4, blur = 16, color = "black / 5%" }]
+add = "text.secondary"
+add-off = "text.faint"
+cell-hover = "state.hover"
+compare-off = "white / 0%"
+drop = "accent.outline"
+crumb-shadow = []
+
+[shell.switcher]
+fill = "surface.raised"
+line = "border.subtle"
+picked = "state.selected"
+backdrop = "white / 0%"
+shadow = [{ y = 1, blur = 2, color = "black / 4%" }, { y = 4, blur = 16, color = "black / 5%" }]
 
 [search]
 height = "size.md.height"
 top = 0
 bottom = 6
-left = 8
+left = 4
 right = 4
 gap = 4
 beside = 4
@@ -451,6 +612,7 @@ cancel = "surface.control"
 cancel-hover = "grey.150"
 cancel-pressed = "grey.200"
 cancel-mark = "text.primary"
+accept-lit = "success.fill"
 
 [form.side]
 size = "size.control"
@@ -504,6 +666,9 @@ cancel-off-text = "text.faint"
 danger-off-text = "text.primary / 70%"
 danger-hover = "black / 10%"
 danger-pressed = "black / 22%"
+rest = "button.off"
+rest-hover = "button.off"
+rest-arrow = "button.off"
 
 [tool]
 weight = "font.weight.medium"
@@ -527,6 +692,10 @@ radius = "size.md.radius"
 side = 4
 related-line = "black / 0%"
 edited-weight = "font.weight.medium"
+drop = "state.selected"
+refused = "danger.fill"
+number = "surface.control"
+plane = "surface.control"
 
 [menu]
 row = "size.md.height"
@@ -543,6 +712,10 @@ note = "text.secondary"
 badge = "accent.fill"
 arrow = "text.secondary"
 key-line = "border.control"
+edge = "border.subtle"
+list-edge = "border.subtle"
+native-edge = "border.subtle"
+ring-outside = "accent.outline"
 
 [menu.select]
 fill = "state.pressed"
@@ -555,7 +728,7 @@ text = "text.primary"
 [select]
 height = "size.control"
 radius = "radius.control"
-left = 9
+left = 11
 right = 8
 text = 13
 fill = "surface.control"
@@ -564,6 +737,7 @@ line = "surface.control"
 arrow = "text.secondary"
 focus = "border.focus"
 focus-ring = "white / 0%"
+found = 330
 
 [select.flat]
 height = "size.control"
@@ -595,6 +769,21 @@ title-weight = "font.weight.bold"
 quiet = "text.secondary"
 split = "border.subtle"
 split-line = 1
+side-width = 220
+menus = 388
+crumbs = 52
+rail = 40
+rail-top = 36
+drop = "accent.soft"
+choice = "accent.soft"
+label = "surface.control"
+state = "surface.control"
+ghost-left = 10
+ghost-top = 8
+places = 242
+typing = 120
+nothing = 560
+notes-right = 40
 
 [start.nav]
 height = "size.md.height"
@@ -630,6 +819,8 @@ line = "border.subtle"
 focus = "border.focus"
 focus-line = 1
 hover = "state.hover"
+field = 238
+names = 100
 
 [start.table]
 text = 13
@@ -646,6 +837,11 @@ divider-width = 1
 sort = "text.primary"
 sort-other = "border.control"
 sort-idle = "text.faint"
+name = 350
+column = 200
+branch-pull = 7
+columns-menu = 194
+columns-search = 142
 
 [start.tile]
 radius = "radius.xl"
@@ -655,6 +851,16 @@ fill = "surface.panel"
 line = "border.subtle"
 picture = "surface.control"
 shadow = [{ y = 1, blur = 4, color = "black / 10%" }]
+width = 267
+folder-row = "size.xl.height"
+recent = 68
+recent-band = 80
+thumb-width = 82
+thumb-high = 52
+peek-width = 302
+peek-high = 183
+peek-tip = 8
+peek-room = 8
 
 [start.switch]
 radius = "radius.small"
@@ -677,6 +883,17 @@ title-height = "size.lg.height"
 title-side = 14
 gap = 6
 box-line = "border.subtle"
+width = 340
+form = 325
+actions = 64
+picture-width = 285
+picture-high = 170
+notes-art = 140
+art-width = 200
+art-high = 95
+graph = 100
+what = 150
+account = 150
 
 [modal]
 radius = "radius.lg"
@@ -715,6 +932,29 @@ check-radius = "radius.xs"
 check-fill = "surface.panel"
 check-line = "border.control"
 check-on = "action.fill"
+from-top = 80
+check-off = "border.control"
+wrong-fill = "danger.soft"
+wrong-line = "danger.outline"
+wrong-text = "danger.text"
+page-accept = "success.fill"
+page-cancel = "danger.text"
+title-quiet = "text.primary"
+link = "accent.text"
+edited = "warning.fill"
+flyout-left = "shell.rail + shell.list + form.left"
+flyout-top = "shell.navbar + shell.toolbar + form.top"
+stripe = "black / 2%"
+tick = "modal.check-on"
+branch = "warning.soft"
+branch-text = "text.primary"
+taken-line = "danger.outline"
+cast = "black / 12%"
+about-text = "text.primary"
+about-name = "text.primary"
+about-link = "accent.text"
+about-top = 26
+top-short = 26
 
 [appearance]
 ground = "surface.panel"
@@ -735,7 +975,7 @@ pick = "text.primary"
 cross = "text.secondary"
 
 [section]
-side = 12
+side = "form.pad"
 tab-line = "white / 0%"
 radius = "radius.control"
 line = "surface.control"
@@ -893,6 +1133,44 @@ start = 4
 workspace = 7
 hole = 4
 bar = 2
+lane-1 = "accent.fill"
+lane-2 = "warning.fill"
+lane-3 = "#3ad4a7"
+lane-4 = "#b689be"
+lane-5 = "border.focus"
+lane-6 = "#b88a00"
+release = 6
+stem = 8
+foot = 6
+row-on = "accent.soft"
+row-hover = "state.hover"
+pending = "accent.fill"
+released = "success.fill"
+item-hover = "state.hover"
+
+[compare]
+name = "accent.text"
+changed = "warning.text"
+added = "success.fill"
+dot-line = "border.control"
+base-row = "accent.outline"
+target-row = "danger.soft"
+units = "text.secondary"
+value = "text.primary"
+thumb = "icon.quiet"
+code-gutter = "surface.control"
+code-gap = "border.subtle"
+gone = "danger.soft"
+gone-bar = "danger.fill"
+gone-mark = "danger.fill / 22%"
+new = "success.soft"
+new-bar = "success.fill"
+new-mark = "success.fill / 22%"
+strategy = 24
+kept = "success.fill"
+lost = "warning.text"
+why = "accent.fill"
+notice-line = "warning.outline"
 
 [empty]
 art = "place"
@@ -904,6 +1182,7 @@ text = "font.size.body"
 line = 1.5
 ink = "text.secondary"
 width = 420
+notes = "surface.control"
 
 [progress]
 page = "surface.app"
@@ -940,6 +1219,7 @@ top = "space.xs"
 bottom = "space.xs"
 radius = "size.sm.radius"
 width = 320
+owner = 200
 shadow = [{ y = 1, blur = 2, color = "black / 12%" }, { y = 4, blur = 12, color = "black / 14%" }]
 
 [view3d]
@@ -957,6 +1237,14 @@ selected-fill = "#ffa90a"
 chip-fill = "#f2ff80"
 ghost = "view3d.mate.selected"
 mark = "solid"
+body = "view3d.highlight.selected-fill / 50%"
+surface = "view3d.highlight.selected-fill / 50%"
+edge-middle = "#000000"
+mate-pick = "view3d.highlight.selected"
+previewed-edge = "view3d.highlight.hover"
+previewed-hidden = "view3d.highlight.hover"
+hidden = "view3d.highlight.hover"
+ghost-edge = "view3d.highlight.selected"
 
 [view3d.edge]
 shaded = "#3a3c40"
@@ -970,6 +1258,7 @@ part-base = "#1d1d1d"
 part-share = 0.06
 dark-part-base = "#1d1d1d"
 dark-part-share = 0.06
+mesh = "view3d.edge.shaded"
 
 [view3d.point.hover]
 disc = "view3d.highlight.hover"
@@ -1032,6 +1321,9 @@ driven = "grey.600"
 hover = "#9c7611"
 selected = "#6f5610"
 callout = "view3d.sketch.defined"
+shown = "view3d.dimension.driving"
+shown-hover = "view3d.dimension.hover"
+shown-box = "#aa9c85"
 
 [view3d.tool]
 fill = "grey.800"
@@ -1053,6 +1345,54 @@ middle = "#a9c4f7"
 outline = "#2a5fc4"
 middle = "#2a5fc4"
 
+[view3d.handle.triad]
+outline = "view3d.handle.quiet.outline"
+middle = "view3d.handle.quiet.middle"
+
+[view3d.handle.triad-hovered]
+outline = "view3d.handle.hovered.outline"
+middle = "view3d.handle.hovered.middle"
+
+[view3d.handle.transform]
+outline = "view3d.handle.idle.outline"
+middle = "view3d.handle.idle.middle"
+
+[view3d.handle.transform-hovered]
+outline = "view3d.handle.hovered.outline"
+middle = "view3d.handle.hovered.middle"
+
+[view3d.handle.turn]
+outline = "view3d.handle.quiet.outline"
+middle = "view3d.handle.quiet.middle"
+
+[view3d.handle.tangent]
+outline = "view3d.handle.idle.outline"
+middle = "view3d.handle.idle.middle"
+
+[view3d.handle.tangent-hovered]
+outline = "view3d.handle.hovered.outline"
+middle = "view3d.handle.hovered.middle"
+
+[view3d.handle.tangent-dragged]
+outline = "view3d.handle.dragged.outline"
+middle = "view3d.handle.dragged.middle"
+
+[view3d.handle.section]
+outline = "view3d.handle.idle.outline"
+middle = "view3d.handle.idle.middle"
+
+[view3d.handle.section-hovered]
+outline = "view3d.handle.hovered.outline"
+middle = "view3d.handle.hovered.middle"
+
+[view3d.handle.section-dragged]
+outline = "view3d.handle.dragged.outline"
+middle = "view3d.handle.dragged.middle"
+
+[view3d.handle.pull]
+outline = "view3d.handle.idle.outline"
+middle = "view3d.handle.idle.middle"
+
 [view3d.compare]
 base = "#90cff1"
 target = "#dd5228"
@@ -1067,6 +1407,11 @@ selected = "#ffd591"
 hover-on-selected = "#ffc562"
 
 # The paper is white in the dark theme too, so these name no ramp: a dark theme would change it.
+point-paper = "view3d.mate.paper"
+origin = "view3d.point.selected.disc"
+origin-ring = "view3d.point.selected.ring"
+origin-picked = "view3d.point.selected.disc"
+origin-picked-ring = "view3d.point.selected.ring"
 [view3d.sheet]
 hover = "#c47000"
 selected = "#a84a00"
@@ -1092,11 +1437,16 @@ cells-dragged = "#f6d3a4"
 cells = "#2f5cad"
 error = "#cf3f3a"
 dangling = "#dd5228"
+sign = "#ffffff / 80%"
+sign-hover = "view3d.sheet.hover / 25%"
+sign-selected = "view3d.sheet.selected / 35%"
+sign-error = "view3d.sheet.error / 30%"
 
 [view3d.error]
 line = "red.600"
 ghost = "red.600 / 50%"
 part = "red.600 / 25%"
+overlap = "view3d.error.line"
 
 [view3d.debug]
 line = "#ff2bc1"
@@ -1134,6 +1484,7 @@ fifth = "#8cc3ee"
 sixth = "#f0812f"
 seventh = "#64676c"
 eighth = "#f2b632"
+neutral = "view3d.part.first"
 
 [view3d.light]
 soft = 1
@@ -1193,6 +1544,9 @@ driven = "#9c9ca4"
 hover = "#fcda7f"
 selected = "#dba517"
 callout = "#ededef"
+shown = "view3d.other-ink.dimension.driving"
+shown-hover = "view3d.other-ink.dimension.hover"
+shown-box = "view3d.dimension.shown-box"
 
 [view3d.other-ink.tool]
 ink = "#f1f1f3"
@@ -1204,6 +1558,46 @@ related = "#7ea4f0"
 box-fill = "#2a2a2e"
 box-edge = "#4a4a50"
 box-text = "#c3c6cc"
+
+[view3d.sketch-label]
+leader = "view3d.sketch.handle"
+variable = "view3d.dimension.driven"
+expression = "view3d.dimension.driven"
+rest = "view3d.callout.rim"
+used-hover = "view3d.highlight.hover"
+used-selected = "view3d.highlight.selected"
+snap = "view3d.tile.idle.fill"
+snap-ink = "view3d.tile.idle.ink"
+badge = "view3d.tile.idle.fill"
+badge-line = "view3d.tile.idle.ink"
+badge-edge = "view3d.tile.idle.ink"
+badge-core = "view3d.tile.idle.fill"
+slider-edge = "border.control"
+
+[view3d.sketch-label.readout]
+fill = "view3d.sketch-tool.box-fill"
+ink = "view3d.sketch-tool.box-text"
+edge = "view3d.sketch-tool.box-edge"
+
+[view3d.sketch-label.hover]
+fill = "view3d.tile.hover.fill"
+ink = "view3d.tile.hover.ink"
+edge = "view3d.tile.hover.edge"
+
+[view3d.sketch-label.selected]
+fill = "view3d.tile.selected.fill"
+ink = "view3d.tile.selected.ink"
+edge = "view3d.tile.selected.edge"
+
+[view3d.sketch-label.conflict]
+fill = "view3d.tile.conflict.idle.fill"
+ink = "view3d.tile.conflict.idle.ink"
+edge = "view3d.tile.conflict.idle.edge"
+
+[view3d.sketch-label.offset]
+fill = "view3d.tile.hover.fill"
+ink = "view3d.tile.hover.ink"
+edge = "view3d.tile.hover.edge"
 
 [view3d.sketch-mark]
 thin = 1
@@ -1263,15 +1657,60 @@ fill = "#c9353f"
 ink = "#ffffff"
 edge = "#c9353f"
 
+[preview]
+paper = "white"
+ink = "text.primary"
+name = "success.text"
+value = "accent.text"
+ground = "surface.app"
+bar = "surface.panel"
+field = "surface.control"
+line = "border.subtle"
+hover = "state.hover"
+picked = "accent.fill"
+text = "text.primary"
+side = "border.subtle"
+page = 112
+
+[typing]
+error = "danger.fill"
+warning = "warning.fill"
+note = "accent.fill"
+picked = "accent.fill"
+picked-text = "text.on-accent"
+gutter = "surface.panel"
+number = "text.secondary"
+number-here = "text.primary"
+line = "state.hover"
+line-number = "border.subtle"
+thumb = "icon.secondary"
+thumb-hover = "icon.quiet"
+comment = "#4c886b"
+operator = "#687687"
+string = "#036a07"
+digits = "#0000cd"
+keyword = "#0000ff"
+variable = "#318495"
+bracket = "border.control"
+blank = "accent.soft"
+blank-line = "accent.outline"
+marked = "accent.soft"
+found = "warning.soft"
+tip-line = "border.subtle"
+old-time = "border.subtle"
+notice-on = "accent.soft"
+time = "#333333"
+time-note = "#666666"
+
 [bridge]
 app-bg = "surface.app"
 panel = "surface.panel"
 panel-raised = "surface.raised"
-panel-hover = "surface.control"
-panel-active = "surface.control"
-tool-hover = "surface.control"
+panel-hover = "state.hover"
+panel-active = "state.pressed"
+tool-hover = "state.hover"
 tool-hover-group = "border.subtle"
-tool-active = "surface.control"
+tool-active = "state.pressed"
 rail = "surface.panel"
 focus = "border.focus"
 rollback = "grey.500"
@@ -1521,3 +1960,143 @@ overlay-shadow = "black / 20%"
 "#fff4d6" = "warning.soft"
 "#fff8e6" = "warning.soft"
 "#ffffff" = "surface.panel"
+
+[part-studio]
+regen-line = "border.subtle"
+config-check = "surface.control"
+config-name = "text.secondary"
+inspected = "state.hover"
+criterion = "accent.fill"
+criterion-button = "state.hover"
+dependency = "surface.panel"
+quick-fill = "surface.raised"
+version-picked = "state.selected"
+thumb = "surface.control"
+stale = "accent.fill"
+scroll-thumb = "border.control"
+field-rule = "border.subtle"
+clear = "text.secondary"
+tolerance-on = "accent.soft"
+tolerance-on-line = "accent.outline"
+check-off = "surface.control"
+check-off-line = "border.subtle"
+check-line = "border.control"
+field-veil = "surface.panel / 60%"
+context-ref = "#c573e4"
+context-ref-line = "#dc62f7"
+context-selected = "#e8ba64"
+ghost = "#c9ced2"
+sheet = "#6cc06c"
+compression = "#e0201c"
+tension = "#2a5ce0"
+checker-dark = "#202020"
+checker-light = "#f4f4f4"
+in-progress = "accent.soft"
+cut-cap = "#595959 / 50%"
+flat-bend = "view3d.highlight.selected-fill"
+custom-line = "border.subtle"
+
+[prefs]
+account = 180
+band = 60
+legend = 210
+chips = 179
+keys-field = 196
+warning = 54
+popup-line = "modal.line"
+tools = 327
+tools-tall = 205
+editor = 460
+info = 272
+info-left = 28
+info-up = 94
+info-cell = 118
+language = 170
+off-line = "border.control"
+invalid = "text.invalid"
+note = "text.secondary"
+rule-line = "border.control"
+complete = 220
+complete-on = "state.selected"
+placeholder = "text.action"
+action = 90
+head-line = "border.subtle"
+library-cell = 181
+library-body = 271
+library-nav = 195
+library-rows = 187
+library-foot = 58
+library-on = "state.selected"
+radio-line = "border.control"
+
+[print]
+width = 220
+tall = 132
+
+[release]
+watermark = 230
+note = 700
+scheme = 530
+scheme-preview = 46
+scheme-list = 525
+suffix = 167
+name-label = 130
+name-field = 300
+property = 320
+columns = 338
+chart = 600
+chart-prefix = 75
+chart-min = 66
+chart-next = 46
+version-cell = 70
+version-line = 1.5
+version-line-left = 34.5
+version-line-end = 18
+found = 74
+nav-mark = 3
+nav-line = "border.subtle"
+option-on = "accent.fill"
+row-hover = "state.hover"
+close = "surface.panel / 30%"
+config-name = 110
+config-field = 140
+arrow = 16
+studio-picture = 70
+picker = 400
+picker-tall = 510
+comments-tall = 380
+row-side = 20
+row-child = 40
+picture = 54
+revision = 117
+reject-menu = 110
+picked = "state.selected"
+chosen = "state.selected"
+person = "accent.soft"
+menu-hover = "state.hover"
+menu-text = "text.primary"
+new-mark = "warning.fill"
+link = "accent.text"
+help = "accent.fill"
+danger-line = "danger.outline"
+reject-line = "danger.outline"
+submit-off = "button.off"
+reject-off = "danger.soft"
+
+[color-scale]
+map = 600
+tick = 3
+outside = 8
+top = 8
+tick-ink = "text.primary"
+bound = "text.link"
+hover = "surface.panel"
+
+[slide]
+tall = 15
+width = 183
+band = 7
+line = 2
+knob = 11
+rim = "border.control"
+clear = "accent.fill"

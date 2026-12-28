@@ -27,6 +27,11 @@ pub struct Hooks {
 
 static HOOKS: OnceLock<Hooks> = OnceLock::new();
 
+/// The window's height over and under the sheet; the sheet's own header, tabs and legend; the room around its rows.
+const AROUND: f32 = 154.;
+const HEAD_AND_FOOT: f32 = 160.;
+const ROWS_PAD: f32 = 21.;
+
 /// Called once at startup by the app.
 pub fn register(hooks: Hooks) {
     let _ = HOOKS.set(hooks);
@@ -131,7 +136,7 @@ impl Render for ShortcutSheet {
         // chips right-aligned in its first 230 px, the action 14 px after.
         // The rows' area: the sheet less its header, tabs and legend.
         let vp_h = window.viewport_size().height;
-        let long = noshape_ui::lg(39.) * rows.len() as f32 + px(21.) > vp_h - px(154. + 55. + 46. + 59.);
+        let long = noshape_ui::lg(39.) * rows.len() as f32 + px(ROWS_PAD) > vp_h - px(AROUND + HEAD_AND_FOOT);
         let body = rows.into_iter().map(|r| {
             h_flex()
                 .w_full()
@@ -147,7 +152,7 @@ impl Render for ShortcutSheet {
                         .child(r.name)
                         // Live: the lock's 20 px box right after the name (4 px blank before the glyph).
                         .when(r.locked, |d| d.child(crate::assets::icon("lock", 20., cx)))
-                        .when(r.conflict, |d| d.child(div().ml_1().child(crate::assets::icon("shortcut-conflict", 16., cx)))),
+                        .when(r.conflict, |d| d.child(div().ml(noshape_ui::room(3.5)).child(crate::assets::icon("shortcut-conflict", 16., cx)))),
                 )
         });
         let tabs = Tab::SHEET.iter().enumerate().map(|(i, t)| {
@@ -165,7 +170,7 @@ impl Render for ShortcutSheet {
                     .when(on, |d| d.font_weight(noshape_ui::medium()))
                     .child(t.label())
                     // Live: the active tab's 2 px underline sits on the bar's 1 px line.
-                    .when(on, |d| d.child(div().absolute().left_0().right_0().bottom_0().h(px(3.)).bg(pal.emphasis)))
+                    .when(on, |d| d.child(div().absolute().left_0().right_0().bottom_0().h(noshape_ui::spaced(3.)).bg(pal.emphasis)))
             };
             cell.on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                 this.tab = i;
@@ -197,7 +202,7 @@ impl Render for ShortcutSheet {
                     .id("shortcut-panel")
                     .w(noshape_ui::length::page())
                     .max_w(relative(0.95))
-                    .h((vp.height - px(154.)).max(px(300.)))
+                    .h((vp.height - px(AROUND)).max(noshape_ui::length::pane()))
                     .bg(noshape_ui::role::surface_panel())
                     .shadow(noshape_ui::large_shadow())
                     .map(noshape_ui::page_modal)
@@ -206,14 +211,14 @@ impl Render for ShortcutSheet {
                     .child(
                         h_flex()
                             .flex_none()
-                            .h(px(55.))
+                            .h(noshape_ui::text_line(55.))
                             .px(noshape_ui::room(10.))
                             .joined()
                             .gap(noshape_ui::room(6.))
                             .when(!new, |d| d.border_b_1().border_color(pal.border))
                             .map(noshape_ui::modal_top)
                             // Live (menus/616): #555 (#d7d7d7 in dark, 2446), 12 px in.
-                            .child(div().when(!new, |d| d.ml(noshape_ui::room(2.))).text_size(noshape_ui::text_step(19.)).text_color(crate::theme::themed(0x555555, 0xd7d7d7)).when(new, |d| d.text_color(pal.text)).child("Keyboard shortcuts"))
+                            .child(noshape_ui::modal_word(div().when(!new, |d| d.ml(noshape_ui::room(2.))).text_size(noshape_ui::text_step(19.)).text_color(noshape_ui::role::modal_title_quiet()), false).child("Keyboard shortcuts"))
                             .child(
                                 div()
                                     .id("sc-customize")
@@ -221,7 +226,7 @@ impl Render for ShortcutSheet {
                                     .text_size(noshape_ui::text_step(12.))
                                     .font_weight(noshape_ui::semibold())
                                     // Live: #094174 (616), #b2ddf6 in dark (2446).
-                                    .text_color(crate::theme::themed(0x094174, 0xb2ddf6))
+                                    .text_color(noshape_ui::role::modal_link())
                                     .map(noshape_ui::page_link)
                                     .cursor_pointer()
                                     .child("Customize keyboard shortcuts")
@@ -241,7 +246,7 @@ impl Render for ShortcutSheet {
                                     .id("sc-popout")
                                     .map(|d| crate::ui_script::mark(d, || "button:Pop out keyboard shortcuts".into()))
                                     // Live menus/616: 21 px after the search box, 6 px above centre.
-                                    .when(!new, |d| d.ml(noshape_ui::room(17.)).relative().top(px(-4.)))
+                                    .when(!new, |d| d.ml(noshape_ui::room(17.)).relative().top(noshape_ui::spaced(-4.)))
                                     .when(new, noshape_ui::modal_close)
                                     .cursor_pointer()
                                     .child(crate::assets::icon("popout-arrow", 14., cx))
@@ -258,7 +263,7 @@ impl Render for ShortcutSheet {
                                     .when(new, noshape_ui::modal_close)
                                     .cursor_pointer()
                                     // Live (menus/616): the modal's × 10 x 10, darkest 136, 9 px after ↗.
-                                    .opacity(0.95)
+                                    .opacity(noshape_ui::whole(0.95))
                                     .child(crate::ui::glyph("close", 19., if new { noshape_ui::paint(modal.close_mark) } else { noshape_ui::role::text_primary().into() }))
                                     .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close(cx))),
                             ),
@@ -305,7 +310,7 @@ impl Render for ShortcutSheet {
                                 cx.notify();
                             })),
                     )
-                    .child(div().flex_none().p(noshape_ui::room(10.)).border_t_1().border_color(pal.border).map(noshape_ui::page_line).flex().justify_center().child(legend(cx))),
+                    .child(div().flex_none().p(noshape_ui::room(10.)).map(|d| noshape_ui::line_above(d, pal.border)).flex().justify_center().child(legend(cx))),
             );
         // Drawn over everything in the window, from its top-left corner.
         deferred(anchored().position(point(px(0.), px(0.))).child(sheet)).with_priority(8)
