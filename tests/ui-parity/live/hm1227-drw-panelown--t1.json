@@ -1,0 +1,1635 @@
+{
+ "scenario": "hm1227-drw-panelown--t1",
+ "recorded": "2026-12-28T00:19:31.655Z",
+ "app": {
+  "name": "live",
+  "version": "web runtime 4c2d0459d25659e861f8",
+  "platform": "linux (Chrome over CDP, software GL)",
+  "viewport": [
+   1919,
+   992
+  ],
+  "recorder": "2026-11-14.2 d795b07b + live2 2026-12-16.1"
+ },
+ "live": {
+  "document": "060c0461ca301a2c112f155e",
+  "workspace": "645c5cab46018552175b9aa6",
+  "element": "9004cb5ab0c6fa043ff08721",
+  "start": "block-drawing",
+  "startElement": "d0643b8ab31b96fd21acb45e",
+  "runner": "live2 .nstate-uip-4.json"
+ },
+ "start": {
+  "focus": {
+   "kind": "other",
+   "tag": "iframe"
+  },
+  "dialog": null,
+  "dialogs": [],
+  "panels": null,
+  "list": null,
+  "selection": {
+   "count": 0,
+   "items": []
+  },
+  "features": {
+   "rows": [],
+   "rollbackAfter": null
+  },
+  "parts": [],
+  "undo": {
+   "undo": false,
+   "redo": false
+  },
+  "message": null,
+  "tooltip": null,
+  "sketch": null,
+  "drawing": {
+   "tab": "Part 1 Drawing 1 (5)",
+   "sheet": "Sheet1",
+   "sheets": [
+    "Sheet1"
+   ],
+   "tool": null,
+   "views": [
+    {
+     "name": "Front",
+     "kind": "base",
+     "position": [
+      81,
+      81
+     ],
+     "parent": null,
+     "scale": "1:1",
+     "brokenOut": 0
+    },
+    {
+     "name": "Isometric",
+     "kind": "isometric",
+     "position": [
+      198.4,
+      160.8
+     ],
+     "parent": "Front",
+     "scale": "1:1",
+     "brokenOut": 0
+    },
+    {
+     "name": "Right",
+     "kind": "projected",
+     "position": [
+      198.4,
+      81
+     ],
+     "parent": "Front",
+     "scale": "1:1",
+     "brokenOut": 0
+    },
+    {
+     "name": "Top",
+     "kind": "projected",
+     "position": [
+      81,
+      160.8
+     ],
+     "parent": "Front",
+     "scale": "1:1",
+     "brokenOut": 0
+    }
+   ],
+   "annotations": [],
+   "selection": [],
+   "viewport": {
+    "sheet_px": [
+     432,
+     110,
+     1526,
+     955
+    ],
+    "sheet_mm": [
+     279.4,
+     215.9
+    ],
+    "mmPerPixel": 0.25539
+   }
+  }
+ },
+ "steps": [
+  {
+   "step": 1,
+   "do": {
+    "do": "click",
+    "on": {
+     "tool": "Hatch region"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 227545,
+   "tmove": 227710,
+   "moves": 2,
+   "mt": [
+    227710,
+    227734,
+    227750,
+    227768,
+    227785,
+    227800,
+    227819,
+    227833,
+    227850,
+    227870,
+    227884,
+    227902,
+    227918,
+    227934,
+    227951,
+    227969,
+    227988,
+    228002,
+    228022,
+    228034,
+    228051,
+    228066,
+    228096,
+    228120,
+    228133,
+    228149,
+    228178,
+    228202,
+    228217,
+    228234,
+    228252,
+    228339,
+    228351,
+    228367,
+    228542,
+    228570,
+    228586,
+    228670,
+    228685,
+    228707,
+    228791,
+    228891,
+    229015,
+    229034,
+    229052,
+    229163,
+    229276,
+    229383,
+    229403,
+    229670
+   ],
+   "tdown": 229670,
+   "at": [
+    1479,
+    59
+   ],
+   "atExact": [
+    1479,
+    59
+   ],
+   "state": null,
+   "quick": true,
+   "t": 229719,
+   "te": 229720
+  },
+  {
+   "step": 2,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 229720,
+   "state": null,
+   "quick": true,
+   "t": 231239,
+   "te": 231239
+  },
+  {
+   "step": 3,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/drwpanels.js",
+    "label": "0 Hatch region",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 231239,
+   "js": {
+    "panels": [
+     {
+      "cls": "Wt-popup XeDialog modal",
+      "id": "o1etukgx",
+      "title": [
+       "Hatch region",
+       "Closed profiles",
+       "ANSI",
+       "ISO"
+      ],
+      "box": [
+       0,
+       36,
+       268,
+       382
+      ],
+      "z": "44000",
+      "headOnTop": true
+     }
+    ],
+    "pressed": [
+     "Hatch region"
+    ],
+    "edit": [
+     [
+      [
+       67,
+       207,
+       171,
+       24
+      ],
+      "Auto",
+      false
+     ],
+     [
+      [
+       67,
+       241,
+       171,
+       24
+      ],
+      "Auto",
+      false
+     ]
+    ],
+    "hint": []
+   },
+   "state": null,
+   "quick": true,
+   "t": 231265,
+   "te": 231265
+  },
+  {
+   "step": 4,
+   "do": {
+    "do": "click",
+    "on": {
+     "tool": "Hatch region"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 231265,
+   "tmove": 231369,
+   "moves": 2,
+   "mt": [
+    231369,
+    231384,
+    231402,
+    231667
+   ],
+   "tdown": 231667,
+   "at": [
+    1479,
+    59
+   ],
+   "atExact": [
+    1479,
+    59
+   ],
+   "state": null,
+   "quick": true,
+   "t": 231711,
+   "te": 231711
+  },
+  {
+   "step": 5,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 231712,
+   "state": null,
+   "quick": true,
+   "t": 233217,
+   "te": 233217
+  },
+  {
+   "step": 6,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/drwpanels.js",
+    "label": "1 Hatch region",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 233217,
+   "js": {
+    "panels": [],
+    "pressed": [],
+    "edit": [],
+    "hint": []
+   },
+   "state": null,
+   "quick": true,
+   "t": 233232,
+   "te": 233232
+  },
+  {
+   "step": 7,
+   "do": {
+    "do": "click",
+    "on": {
+     "tool": "Callout"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 233232,
+   "tmove": 233307,
+   "moves": 2,
+   "mt": [
+    233307,
+    233317,
+    233335,
+    233350,
+    233408,
+    233434,
+    233451,
+    233507,
+    233587,
+    233600,
+    233654,
+    233666,
+    233739,
+    233751,
+    233829,
+    233852,
+    233868,
+    233975,
+    234002,
+    234018,
+    234097,
+    234117,
+    234210,
+    234234,
+    234250,
+    234316,
+    234334,
+    234350,
+    234423,
+    234433,
+    234508,
+    234536,
+    234550,
+    234650,
+    234670,
+    234685,
+    234753,
+    234767,
+    234784,
+    234842,
+    234867,
+    234885,
+    234900,
+    235006,
+    235018,
+    235037,
+    235101,
+    235117,
+    235133,
+    235196,
+    235217,
+    235271,
+    235285,
+    235301,
+    235438,
+    235451,
+    235468,
+    235546,
+    235567,
+    235585,
+    235640,
+    235650,
+    235720,
+    235734,
+    235852,
+    235871,
+    236136
+   ],
+   "tdown": 236136,
+   "at": [
+    826,
+    59
+   ],
+   "atExact": [
+    826,
+    59
+   ],
+   "state": null,
+   "quick": true,
+   "t": 236168,
+   "te": 236168
+  },
+  {
+   "step": 8,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 236168,
+   "state": null,
+   "quick": true,
+   "t": 237674,
+   "te": 237674
+  },
+  {
+   "step": 9,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/drwpanels.js",
+    "label": "2 Callout",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 237674,
+   "js": {
+    "panels": [
+     {
+      "cls": "Wt-popup XeDialog modal",
+      "id": "o1etukra",
+      "title": [
+       "Callout",
+       "None",
+       "Circle",
+       "Diamond"
+      ],
+      "box": [
+       0,
+       36,
+       364,
+       222
+      ],
+      "z": "44000",
+      "headOnTop": true
+     }
+    ],
+    "pressed": [
+     "Callout"
+    ],
+    "edit": [
+     [
+      [
+       4,
+       98,
+       356,
+       26
+      ],
+      "\n",
+      false
+     ],
+     [
+      [
+       4,
+       128,
+       83,
+       66
+      ],
+      "\n",
+      false
+     ],
+     [
+      [
+       97,
+       128,
+       170,
+       66
+      ],
+      "\n",
+      true
+     ],
+     [
+      [
+       277,
+       128,
+       83,
+       66
+      ],
+      "\n",
+      false
+     ],
+     [
+      [
+       4,
+       198,
+       356,
+       26
+      ],
+      "\n",
+      false
+     ],
+     [
+      [
+       51,
+       227,
+       75,
+       26
+      ],
+      "0.1200",
+      false
+     ]
+    ],
+    "hint": []
+   },
+   "state": null,
+   "quick": true,
+   "t": 237691,
+   "te": 237691
+  },
+  {
+   "step": 10,
+   "do": {
+    "do": "click",
+    "on": {
+     "tool": "Callout"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 237691,
+   "tmove": 237794,
+   "moves": 2,
+   "mt": [
+    237794,
+    237817,
+    237833,
+    238100
+   ],
+   "tdown": 238100,
+   "at": [
+    826,
+    59
+   ],
+   "atExact": [
+    826,
+    59
+   ],
+   "state": null,
+   "quick": true,
+   "t": 238136,
+   "te": 238136
+  },
+  {
+   "step": 11,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 238137,
+   "state": null,
+   "quick": true,
+   "t": 239646,
+   "te": 239646
+  },
+  {
+   "step": 12,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/drwpanels.js",
+    "label": "3 Callout",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 239646,
+   "js": {
+    "panels": [],
+    "pressed": [],
+    "edit": [],
+    "hint": []
+   },
+   "state": null,
+   "quick": true,
+   "t": 239659,
+   "te": 239659
+  },
+  {
+   "step": 13,
+   "do": {
+    "do": "click",
+    "on": {
+     "tool": "Note"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 239659,
+   "tmove": 239753,
+   "moves": 2,
+   "mt": [
+    239753,
+    239767,
+    239784,
+    239801,
+    240125
+   ],
+   "tdown": 240125,
+   "at": [
+    794,
+    59
+   ],
+   "atExact": [
+    794,
+    59
+   ],
+   "state": null,
+   "quick": true,
+   "t": 240167,
+   "te": 240167
+  },
+  {
+   "step": 14,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 240167,
+   "state": null,
+   "quick": true,
+   "t": 241671,
+   "te": 241671
+  },
+  {
+   "step": 15,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/drwpanels.js",
+    "label": "4 Note",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 241672,
+   "js": {
+    "panels": [],
+    "pressed": [
+     "Note (n)"
+    ],
+    "edit": [],
+    "hint": []
+   },
+   "state": null,
+   "quick": true,
+   "t": 241683,
+   "te": 241683
+  },
+  {
+   "step": 16,
+   "do": {
+    "do": "click",
+    "on": {
+     "tool": "Note"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 241684,
+   "tmove": 241806,
+   "moves": 2,
+   "mt": [
+    241806,
+    241816,
+    241832,
+    242099
+   ],
+   "tdown": 242099,
+   "at": [
+    794,
+    59
+   ],
+   "atExact": [
+    794,
+    59
+   ],
+   "state": null,
+   "quick": true,
+   "t": 242141,
+   "te": 242141
+  },
+  {
+   "step": 17,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 242141,
+   "state": null,
+   "quick": true,
+   "t": 243647,
+   "te": 243647
+  },
+  {
+   "step": 18,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/drwpanels.js",
+    "label": "5 Note",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 243647,
+   "js": {
+    "panels": [],
+    "pressed": [],
+    "edit": [],
+    "hint": []
+   },
+   "state": null,
+   "quick": true,
+   "t": 243662,
+   "te": 243662
+  },
+  {
+   "step": 19,
+   "do": {
+    "do": "click",
+    "on": {
+     "tool": "Table"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 243662,
+   "tmove": 243821,
+   "moves": 2,
+   "mt": [
+    243821,
+    243856,
+    243886,
+    243920,
+    244185,
+    244200,
+    244222,
+    244485
+   ],
+   "tdown": 244485,
+   "at": [
+    858,
+    59
+   ],
+   "atExact": [
+    858,
+    59
+   ],
+   "state": null,
+   "quick": true,
+   "t": 244539,
+   "te": 244539
+  },
+  {
+   "step": 20,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 244540,
+   "state": null,
+   "quick": true,
+   "t": 246061,
+   "te": 246061
+  },
+  {
+   "step": 21,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/drwpanels.js",
+    "label": "6 Table",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 246061,
+   "js": {
+    "panels": [
+     {
+      "cls": "Wt-popup XeDialog modal",
+      "id": "o1etukxm",
+      "title": [
+       "Table",
+       "Rows",
+       "Columns",
+       "Title row"
+      ],
+      "box": [
+       0,
+       36,
+       200,
+       200
+      ],
+      "z": "44000",
+      "headOnTop": true
+     }
+    ],
+    "pressed": [
+     "Table"
+    ],
+    "edit": [
+     [
+      [
+       75,
+       68,
+       121,
+       26
+      ],
+      "2",
+      true
+     ],
+     [
+      [
+       75,
+       96,
+       121,
+       26
+      ],
+      "2",
+      false
+     ]
+    ],
+    "hint": []
+   },
+   "state": null,
+   "quick": true,
+   "t": 246100,
+   "te": 246100
+  },
+  {
+   "step": 22,
+   "do": {
+    "do": "click",
+    "on": {
+     "tool": "Table"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 246101,
+   "tmove": 246346,
+   "moves": 2,
+   "mt": [
+    246346,
+    246549,
+    246567,
+    246834
+   ],
+   "tdown": 246834,
+   "at": [
+    858,
+    59
+   ],
+   "atExact": [
+    858,
+    59
+   ],
+   "state": null,
+   "quick": true,
+   "t": 246946,
+   "te": 246946
+  },
+  {
+   "step": 23,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 246946,
+   "state": null,
+   "quick": true,
+   "t": 248453,
+   "te": 248453
+  },
+  {
+   "step": 24,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/drwpanels.js",
+    "label": "7 Table",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 248454,
+   "js": {
+    "panels": [],
+    "pressed": [],
+    "edit": [],
+    "hint": []
+   },
+   "state": null,
+   "quick": true,
+   "t": 248473,
+   "te": 248473
+  },
+  {
+   "step": 25,
+   "do": {
+    "do": "click",
+    "on": {
+     "tool": "Section view"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 248473,
+   "tmove": 248656,
+   "moves": 2,
+   "mt": [
+    248656,
+    248686,
+    248705,
+    248724,
+    248994,
+    249022,
+    249035,
+    249142,
+    249168,
+    249186,
+    249206,
+    249362,
+    249501,
+    249518,
+    249537,
+    249727,
+    249838,
+    249851,
+    249868,
+    249947,
+    249968,
+    249984,
+    250082,
+    250102,
+    250117,
+    250197,
+    250217,
+    250234,
+    250382,
+    250400,
+    250477,
+    250501,
+    250518,
+    250621,
+    250633,
+    250651,
+    250740,
+    250856,
+    250867,
+    250951,
+    250967,
+    251035,
+    251049,
+    251123,
+    251134,
+    251153,
+    251315,
+    251340,
+    251352,
+    251472,
+    251483,
+    251502,
+    251568,
+    251584,
+    251656,
+    251667,
+    251782,
+    251801,
+    252068
+   ],
+   "tdown": 252068,
+   "at": [
+    283,
+    59
+   ],
+   "atExact": [
+    283,
+    59
+   ],
+   "state": null,
+   "quick": true,
+   "t": 252103,
+   "te": 252103
+  },
+  {
+   "step": 26,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 252103,
+   "state": null,
+   "quick": true,
+   "t": 253610,
+   "te": 253610
+  },
+  {
+   "step": 27,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/drwpanels.js",
+    "label": "8 Section view",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 253610,
+   "js": {
+    "panels": [
+     {
+      "cls": "Wt-popup XeDialog modal",
+      "id": "o1etukz3",
+      "title": [
+       "Section view",
+       "Vertical",
+       "Horizontal",
+       "Angular"
+      ],
+      "box": [
+       0,
+       36,
+       200,
+       173
+      ],
+      "z": "44000",
+      "headOnTop": true
+     }
+    ],
+    "pressed": [
+     "Section view",
+     "Edit cutting line"
+    ],
+    "edit": [
+     [
+      [
+       4,
+       94,
+       192,
+       26
+      ],
+      "A",
+      true
+     ]
+    ],
+    "hint": []
+   },
+   "state": null,
+   "quick": true,
+   "t": 253629,
+   "te": 253629
+  },
+  {
+   "step": 28,
+   "do": {
+    "do": "click",
+    "on": {
+     "tool": "Section view"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 253629,
+   "tmove": 253745,
+   "moves": 2,
+   "mt": [
+    253745,
+    253766,
+    253782,
+    254051
+   ],
+   "tdown": 254051,
+   "at": [
+    283,
+    59
+   ],
+   "atExact": [
+    283,
+    59
+   ],
+   "state": null,
+   "quick": true,
+   "t": 254110,
+   "te": 254110
+  },
+  {
+   "step": 29,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 254110,
+   "state": null,
+   "quick": true,
+   "t": 255615,
+   "te": 255615
+  },
+  {
+   "step": 30,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/drwpanels.js",
+    "label": "9 Section view",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 255615,
+   "js": {
+    "panels": [],
+    "pressed": [],
+    "edit": [],
+    "hint": []
+   },
+   "state": null,
+   "quick": true,
+   "t": 255627,
+   "te": 255627
+  },
+  {
+   "step": 31,
+   "do": {
+    "do": "click",
+    "on": {
+     "tool": "Dimension"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 255627,
+   "tmove": 255720,
+   "moves": 2,
+   "mt": [
+    255720,
+    255733,
+    255752,
+    255766,
+    255859,
+    255885,
+    255904,
+    256018,
+    256036,
+    256050,
+    256170,
+    256183,
+    256290,
+    256317,
+    256428,
+    256451,
+    256466,
+    256557,
+    256587,
+    256599,
+    256664,
+    256933
+   ],
+   "tdown": 256933,
+   "at": [
+    492,
+    60
+   ],
+   "atExact": [
+    492,
+    60
+   ],
+   "state": null,
+   "quick": true,
+   "t": 256968,
+   "te": 256968
+  },
+  {
+   "step": 32,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 256968,
+   "state": null,
+   "quick": true,
+   "t": 258473,
+   "te": 258473
+  },
+  {
+   "step": 33,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/drwpanels.js",
+    "label": "10 Dimension",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 258473,
+   "js": {
+    "panels": [],
+    "pressed": [
+     "Dimension (d)"
+    ],
+    "edit": [],
+    "hint": []
+   },
+   "state": null,
+   "quick": true,
+   "t": 258486,
+   "te": 258486
+  },
+  {
+   "step": 34,
+   "do": {
+    "do": "click",
+    "on": {
+     "tool": "Dimension"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 258486,
+   "tmove": 258583,
+   "moves": 2,
+   "mt": [
+    258583,
+    258598,
+    258615,
+    258882
+   ],
+   "tdown": 258882,
+   "at": [
+    492,
+    60
+   ],
+   "atExact": [
+    492,
+    60
+   ],
+   "state": null,
+   "quick": true,
+   "t": 258925,
+   "te": 258925
+  },
+  {
+   "step": 35,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 258925,
+   "state": null,
+   "quick": true,
+   "t": 260430,
+   "te": 260430
+  },
+  {
+   "step": 36,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/drwpanels.js",
+    "label": "11 Dimension",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 260430,
+   "js": {
+    "panels": [],
+    "pressed": [],
+    "edit": [],
+    "hint": []
+   },
+   "state": null,
+   "quick": true,
+   "t": 260444,
+   "te": 260444
+  },
+  {
+   "step": 37,
+   "do": {
+    "do": "click",
+    "on": {
+     "tool": "Datum"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 260444,
+   "tmove": 260549,
+   "moves": 2,
+   "mt": [
+    260549,
+    260565,
+    260584,
+    260602,
+    260692,
+    260755,
+    260766,
+    260818,
+    260833,
+    260908,
+    260933,
+    260949,
+    261044,
+    261316
+   ],
+   "tdown": 261316,
+   "at": [
+    618,
+    59
+   ],
+   "atExact": [
+    618,
+    59
+   ],
+   "state": null,
+   "quick": true,
+   "t": 261352,
+   "te": 261352
+  },
+  {
+   "step": 38,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 261352,
+   "state": null,
+   "quick": true,
+   "t": 262858,
+   "te": 262858
+  },
+  {
+   "step": 39,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/drwpanels.js",
+    "label": "12 Datum",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 262858,
+   "js": {
+    "panels": [
+     {
+      "cls": "Wt-popup XeDialog modal",
+      "id": "o1etul22",
+      "title": [
+       "Datum",
+       "Datum",
+       "Datum target",
+       "Label"
+      ],
+      "box": [
+       0,
+       36,
+       265,
+       88
+      ],
+      "z": "44000",
+      "headOnTop": true
+     }
+    ],
+    "pressed": [
+     "Datum"
+    ],
+    "edit": [
+     [
+      [
+       44,
+       94,
+       206,
+       26
+      ],
+      "A",
+      true
+     ]
+    ],
+    "hint": []
+   },
+   "state": null,
+   "quick": true,
+   "t": 262873,
+   "te": 262873
+  },
+  {
+   "step": 40,
+   "do": {
+    "do": "click",
+    "on": {
+     "tool": "Datum"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 262874,
+   "tmove": 262949,
+   "moves": 2,
+   "mt": [
+    262949,
+    262965,
+    262983,
+    263249
+   ],
+   "tdown": 263249,
+   "at": [
+    618,
+    59
+   ],
+   "atExact": [
+    618,
+    59
+   ],
+   "state": null,
+   "quick": true,
+   "t": 263285,
+   "te": 263285
+  },
+  {
+   "step": 41,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 263285,
+   "state": null,
+   "quick": true,
+   "t": 264791,
+   "te": 264791
+  },
+  {
+   "step": 42,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/drwpanels.js",
+    "label": "13 Datum",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 264791,
+   "js": {
+    "panels": [],
+    "pressed": [],
+    "edit": [],
+    "hint": []
+   },
+   "state": null,
+   "quick": true,
+   "t": 264804,
+   "te": 264804
+  },
+  {
+   "step": 43,
+   "do": {
+    "do": "shot",
+    "name": "end"
+   },
+   "ok": true,
+   "ti": 264804,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1227-drw-panelown--t1-end.png",
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "iframe"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": {
+     "tab": "Part 1 Drawing 1 (5)",
+     "sheet": "Sheet1",
+     "sheets": [
+      "Sheet1"
+     ],
+     "tool": null,
+     "views": [
+      {
+       "name": "Front",
+       "kind": "base",
+       "position": [
+        81,
+        81
+       ],
+       "parent": null,
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Isometric",
+       "kind": "isometric",
+       "position": [
+        198.4,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Right",
+       "kind": "projected",
+       "position": [
+        198.4,
+        81
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Top",
+       "kind": "projected",
+       "position": [
+        81,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      }
+     ],
+     "annotations": [],
+     "selection": [],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
+    }
+   },
+   "t": 281106,
+   "te": 281106
+  }
+ ],
+ "t0_epoch_ms": 1798416957453,
+ "account": {
+  "reset": [],
+  "now": {
+   "sketchShowConstraints": false,
+   "previousSketchFont": "OpenSans-Regular.ttf",
+   "sketchShowExpressions": false,
+   "sketchShowErrors": true,
+   "sketchAutoNormalView": false
+  }
+ }
+}

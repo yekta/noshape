@@ -1,0 +1,279 @@
+{
+ "name": "hm1227-drw-panelown--t2",
+ "about": "Each panel tool's own button clicked twice, nothing picked: does the second click close the panel and end the tool",
+ "area": "drawing",
+ "source": "live2: lead's request for design and psui, 12-27 23:18",
+ "start": "block-drawing",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Hatch region"
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/drwpanels.js",
+   "label": "0 Hatch region",
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Hatch region"
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/drwpanels.js",
+   "label": "1 Hatch region",
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Callout"
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/drwpanels.js",
+   "label": "2 Callout",
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Callout"
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/drwpanels.js",
+   "label": "3 Callout",
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Note"
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/drwpanels.js",
+   "label": "4 Note",
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Note"
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/drwpanels.js",
+   "label": "5 Note",
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Table"
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/drwpanels.js",
+   "label": "6 Table",
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Table"
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/drwpanels.js",
+   "label": "7 Table",
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Section view"
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/drwpanels.js",
+   "label": "8 Section view",
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Section view"
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/drwpanels.js",
+   "label": "9 Section view",
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Dimension"
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/drwpanels.js",
+   "label": "10 Dimension",
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Dimension"
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/drwpanels.js",
+   "label": "11 Dimension",
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Datum"
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/drwpanels.js",
+   "label": "12 Datum",
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Datum"
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/drwpanels.js",
+   "label": "13 Datum",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "end"
+  }
+ ]
+}
