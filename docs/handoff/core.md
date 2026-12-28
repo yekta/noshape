@@ -3,7 +3,20 @@
 (12-28 04:47; written by core. Older notes, all of them: docs/handoff/archive/core.md, newest on top. Logs and scripts: /root/core-scratch/p47, its STATE.md has every run.)
 
 
-## Newest (05:59 12-28; counts over the rest)
+## Newest (06:27 12-28; counts over the rest)
+
+- **core-all a2c2f6bc22 is NOT ready for bool.** ymini2: kernel, model-core, assembly and custom green; model 917 passed, 6 failed. Details, scripts and debug output: core-scratch/p47/STATE.md, last section.
+  1. The ui-parity STL box test: its file isn't synced to the Mac, no fault.
+  2. a_round_stops_at_a_slight_corner (0256ca7107): the next side never cuts the round off, at no outward angle. Cause: `carried_back` in blend_section.rs asks `cusp_blend::convexity` 0.08 um from the edge, inside the kernel's 0.1 um tolerance. Fix: at least 1 um.
+  3. fillet_edges_apart (0b4b72719b): the test pins a wrong body of main's, one of the two picked edges left sharp with an Ok (16122.149 mm3). Core-all rounds both but fills the inside of the tube there (23764.63). Fix: 7564c77e1f on parked/core-blade (`reached`), 23659.511 mm3. It changes the ticket document rust-zero-solid-f197: its Mirror 3 must stay Ok; tell qa and the lead before the land.
+  4. notch_arc_chamfers_that_overlap: Ok for live's "Overlapping chamfers."; likely a2c2f6bc22, whose second scale should not count for chamfers. Not proven.
+  5. a_splines_round_runs_straight_on (454672ada4) is an Error ("the rounds' Booleans left the part open"); cause open.
+  6. the_round_of_a_recess_in_a_lofted_face (3580bf866c): the test finds no rim edge at all; cause open.
+- **Next:** these fixes as commits on top of core-all (new branch parked/core-all2, not in worktree core-sliv6 while its parity runs), g++-13, build and tests again, then core-next and what stands on it rebased.
+- **Running:** core-al4 (ymini2: core-all's parity, p47/al.log "AL ENDED"); core-tm (times against v0.4.118, v0.4.120 and main; ends "TM RED" because of the failures, start it again after a green run); core-sh and core-nt (spark, moved up by the lead).
+
+## Before that (05:59 12-28)
+
 
 - **Running or queued:** core-sh (spark, worktree core-r3: core-shallow's CLI, its own test, then what the kernel's operations write into; core-scratch/p47/sh.log "SH GREEN|RED <part>", "SH ENDED"), core-nt (spark: core-next's suites, p47/nt.log, then compile checks, p47/nxc.log), core-al4 (ymini2: core-all's tests, build, parity; p47/al.log). No result yet beyond core-next's green test build.
 - **After "SH GREEN cli":** on spark `~/agents/core-keep/sh/p/all.sh ~/agents/core-keep/sh/cli` (a block with one corner turned 0.05 to 7 degrees; exact volumes for R1, all edges: 1 deg 7906.5675, 2 deg 7871.8578, 5 deg 7767.3573 mm3). The private antenna needs an x86 CLI: vibe2, only when the lead allows it.
