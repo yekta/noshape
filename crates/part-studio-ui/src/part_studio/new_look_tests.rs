@@ -29,7 +29,7 @@ fn rims(d: &noshape_model::display::StudioDisplay, top: f32) -> Vec<usize> {
 fn a_round_part_stays_round_under_an_open_dialog(cx: &mut TestAppContext) {
     // Classic too, in this run.
     in_theme("a_round_part_stays_round_under_an_open_dialog");
-    let extrude = |name: &str, of: &str, depth: &str, op: &str| serde_json::json!({ "type": "extrude", "name": name, "params": { "entities": [of], "endBound": "BLIND", "depth": depth, "operationType": op } });
+    let extrude = |name: &str, of: &str, depth: &str, op: &str| serde_json::json!({ "type": "extrude", "name": name, "params": { "entities": [of], "endBound": "BLIND", "depth": depth, "operationType": op, "oppositeDirection": false } });
     for (op, depth, tool_top) in [("ADD", "30 mm", None), ("REMOVE", "5 mm", Some(0.005))] {
         // The second round is as wide as the first: an Add makes it taller, a Remove cuts its foot off.
         let start = serde_json::json!({ "units": "mm", "features": [
