@@ -2849,6 +2849,12 @@ fn escape_drops_only_the_last_row_picked(cx: &mut TestAppContext) {
     wait_until(cx, window, &view, |v, _| v.result.solved.placement(first).is_some_and(|p| DVec3::from(p.translation).length() > 1e-3));
     assert!(cx.update(|cx| DVec3::from(view.read(cx).result.solved.placement(first).unwrap().translation).length()) > 1e-3, "on the pointer");
     let last = pick(cx, 1);
+    settle(cx, window, &view);
+    cx.update(|cx| {
+        let v = view.read(cx);
+        assert_eq!(v.placing.as_deref(), Some(&[first, last][..]), "both on the pointer");
+        assert_eq!(v.selected, vec![last], "only the last picked selected (live hm1227-asm-insert-esc1 s7)");
+    });
     let escape = |cx: &mut TestAppContext| cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.on_cancel(&crate::actions::Cancel, w, cx))).unwrap();
     escape(cx);
     settle(cx, window, &view);
