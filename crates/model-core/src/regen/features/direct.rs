@@ -532,13 +532,11 @@ fn swallowed_healed(shape: &Shape, faces: &[usize], dist: f64) -> Option<(k::OpR
     (moved.len() == faces.len()).then_some((healed, moved))
 }
 
-/// The part without a boss whose top `faces` is moved in to its foot or past it: top and walls gone, what stood round the
-/// foot closed over it (live 12-28: a 5 mm boss, its top 5, 10 and 20 mm in, is the plain plate of 6 faces, no pocket).
-/// None where a wall beside the top goes on past where the top would end, or nothing closes over the place.
-fn boss_gone(shape: &Shape, faces: &[usize], dist: f64) -> Option<k::OpResult> {
-    if dist >= 0.0 {
-        return None;
-    }
+/// The part without a boss or pocket whose end `faces` is moved to its rim or past it: end and walls gone, what stood round
+/// the rim closed over it (live 12-28: a 5 mm boss, its top 5, 10 and 20 mm in, and a 5 mm pocket, its floor 5, 8 and 20 mm
+/// out, are the plain plate of 6 faces, no pocket and no pillar). None where a wall beside the end goes on past where the
+/// end would come, or nothing closes over the place.
+fn boss_or_pocket_gone(shape: &Shape, faces: &[usize], dist: f64) -> Option<k::OpResult> {
     let mut gone = swallowed(shape, faces, dist)?;
     let ef = shape.edge_faces().ok()?;
     let mut beside = ef.iter().filter(|fs| fs.iter().any(|&f| faces.contains(&(f as usize)))).flatten().map(|&f| f as usize);
@@ -852,7 +850,7 @@ fn move_face_by(ev: &mut EvalCtx, by: &Tweaks) -> FResult<()> {
             continue;
         }
         by.sweep(&shapes, dist, translate_dir);
-        if translate_dir.is_none() && let Some(left) = boss_gone(&body.shape, &faces, dist) {
+        if translate_dir.is_none() && let Some(left) = boss_or_pocket_gone(&body.shape, &faces, dist) {
             let names = ev.name_result(&[&body.shape_names()], &left.history, &left.shape, &BTreeMap::new(), None);
             ev.replace_body(bi, left.shape, names);
             continue;
