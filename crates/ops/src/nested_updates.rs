@@ -3,7 +3,7 @@
 //! workspace and makes a new version of it, the innermost document first. Shared by the assembly's Reference manager and
 //! the agent API (assembly_update_references).
 
-use crate::derived::{self, ExternalRef, VersionChoice};
+use crate::derived::{self, ExternalRef, VersionChoice, same_document};
 use crate::session::Session;
 use noshape_model::assembly::InstanceSource;
 use noshape_model::document::{Document, TabContent, TabId};
@@ -34,12 +34,12 @@ pub struct Inside {
 /// What reference `r` of the document at `own` can be brought up to, if it is out of date. A linked document's reference
 /// back to `own` makes no version of it: that has only its newer ones.
 pub fn newer(r: &ExternalRef, own: &Path) -> Option<Newer> {
-    newer_in(r, &mut if r.path == own { Vec::new() } else { vec![own.to_path_buf()] })
+    newer_in(r, &mut if same_document(&r.path, own) { Vec::new() } else { vec![own.to_path_buf()] })
 }
 
 fn newer_in(r: &ExternalRef, trail: &mut Vec<PathBuf>) -> Option<Newer> {
     let version = derived::newer_version(r);
-    let inside = if trail.len() >= MAX_DEPTH || trail.contains(&r.path) || !links_assembly(r) {
+    let inside = if trail.len() >= MAX_DEPTH || trail.iter().any(|p| same_document(p, &r.path)) || !links_assembly(r) {
         Vec::new()
     } else {
         trail.push(r.path.clone());
@@ -101,7 +101,7 @@ fn outdated_in(doc: &Document, tab: &str, trail: &mut Vec<PathBuf>) -> Vec<Insid
     for t in tab_of(doc, tab).map(|t| assemblies(doc, t)).unwrap_or_default() {
         for (k, r) in references(doc, t) {
             let instances = instances_of(doc, t, &k);
-            if let Some(x) = out.iter_mut().find(|x| x.path == r.path && x.from == r.microversion) {
+            if let Some(x) = out.iter_mut().find(|x| same_document(&x.path, &r.path) && x.from == r.microversion) {
                 x.instances += instances;
                 continue;
             }
@@ -179,7 +179,7 @@ fn moves_in(doc: &Document, tabs: &[String], from: &str, trail: &mut Vec<PathBuf
     let mut documents: Vec<OfDocument> = Vec::new();
     for &t in &inner {
         for (k, r) in references(doc, t) {
-            match documents.iter_mut().find(|d| d.0 == r.path && d.1 == r.microversion) {
+            match documents.iter_mut().find(|d| same_document(&d.0, &r.path) && d.1 == r.microversion) {
                 Some(d) => d.2.push((t, k, r)),
                 None => documents.push((r.path.clone(), r.microversion, vec![(t, k, r)])),
             }

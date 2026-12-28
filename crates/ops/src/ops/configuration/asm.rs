@@ -413,7 +413,7 @@ fn source_inputs(od: &OpenDoc, i: &noshape_model::assembly::Instance) -> Vec<nos
         S::Part { studio, .. } | S::PartStudio { studio, .. } | S::MirroredPart { studio, .. } | S::Sketch { studio, .. } => of_tab(od.doc(), &studio.to_string()),
         S::Assembly { assembly, .. } => of_tab(od.doc(), &assembly.to_string()),
         S::External { key, .. } => crate::derived::ExternalRef::parse(key)
-            .filter(|r| r.path == od.session.path)
+            .filter(|r| crate::derived::same_document(&r.path, &od.session.path))
             .and_then(|r| {
                 let d = noshape_model::Document::from_blobs(&od.session.store.read_all(r.microversion).ok()?).ok()?;
                 Some(of_tab(&d, &r.tab))

@@ -816,7 +816,7 @@ fn change_to_version(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     let in_scope = |i: &noshape_model::assembly::Instance| scope.as_ref().is_none_or(|s| s.contains(&i.id));
     let path = od.session.path.clone();
     let result = solve(od, tab, &SolveOptions::default())?;
-    let own_version = |key: &str| ExternalRef::parse(key).filter(|r| r.path == path);
+    let own_version = |key: &str| ExternalRef::parse(key).filter(|r| crate::derived::same_document(&r.path, &path));
     // Workspace references of this document become version references.
     let workspace = asm.instances.iter().filter(|i| in_scope(i)).any(|i| matches!(i.source, InstanceSource::Part { .. } | InstanceSource::PartStudio { .. } | InstanceSource::Assembly { .. }));
     let mut changed = 0usize;
@@ -1134,11 +1134,11 @@ fn update_references(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
                 None => continue,
             },
         };
-        let together = |x: &ExternalRef| x.path == r.path && x.microversion == r.microversion;
+        let together = |x: &ExternalRef| crate::derived::same_document(&x.path, &r.path) && x.microversion == r.microversion;
         // A linked assembly out of date inside: a new version of its document.
         if version.is_none() && !made.iter().any(|(x, ..)| together(x)) && refs.iter().any(|(_, x)| together(x) && crate::nested_updates::newer(x, &own).is_some_and(|n| n.version.is_none())) {
             let tabs: Vec<String> = refs.iter().filter(|(_, x)| together(x)).map(|(_, x)| x.tab.clone()).collect();
-            let v = if r.path == own { own_version(&mut od.session, &tabs, &from) } else { crate::nested_updates::make_version(&r.path, &tabs, &from, &own) };
+            let v = if crate::derived::same_document(&r.path, &own) { own_version(&mut od.session, &tabs, &from) } else { crate::nested_updates::make_version(&r.path, &tabs, &from, &own) };
             let v = v.map_err(|e| OpError::invalid(format!("{} could not be updated: {e:#}", info.name)))?;
             made.push((r.clone(), info.name.clone(), v));
         }

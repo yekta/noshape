@@ -229,7 +229,7 @@ pub fn version_label(r: &ExternalRef) -> Option<String> {
 /// document (`doc_name`: its name, for the views' "<document> V2"). Returns how many changed.
 pub fn repoint_drawing(d: &mut noshape_model::drawing::Drawing, path: &std::path::Path, from: noshape_store::MicroversionId, to: &VersionChoice, doc_name: &str) -> usize {
     use noshape_model::drawing::TableKind;
-    let moved = |k: &str| ExternalRef::parse(k).filter(|r| r.path == path && r.microversion == from).map(|r| ExternalRef { microversion: to.microversion, ..r }.key());
+    let moved = |k: &str| ExternalRef::parse(k).filter(|r| derived::same_document(&r.path, path) && r.microversion == from).map(|r| ExternalRef { microversion: to.microversion, ..r }.key());
     let mut n = 0;
     for v in d.sheets.iter_mut().flat_map(|s| s.views.iter_mut()) {
         if let Some(p) = v.pinned.as_mut().filter(|p| !p.locked)

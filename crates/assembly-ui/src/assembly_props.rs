@@ -9,6 +9,7 @@ use std::rc::Rc;
 
 pub use noshape_ops::assembly::DynTarget;
 use noshape_model::assembly::BomBehavior;
+use noshape_ops::derived::same_document;
 use noshape_model::configured_properties::part_properties_in;
 use noshape_model::partstudio::{PartProperties, PartStudio};
 use noshape_ops::studio::{apply_part_values, set_part_properties, PartPropertyValues};
@@ -614,7 +615,7 @@ impl AssemblyView {
     /// document's microversion `mv` (its new version `name`).
     pub fn move_instance_to_version(&mut self, instance: InstanceId, path: &std::path::Path, mv: noshape_store::MicroversionId, name: &str, cx: &mut Context<Self>) {
         let Some(key) = self.assembly(cx).and_then(|a| a.instance(instance)).and_then(|i| i.source.external_key().map(str::to_string)) else { return };
-        let Some(r) = crate::derived::ExternalRef::parse(&key).filter(|r| r.path == path || std::fs::canonicalize(&r.path).ok() == std::fs::canonicalize(path).ok()) else { return };
+        let Some(r) = crate::derived::ExternalRef::parse(&key).filter(|r| same_document(&r.path, path)) else { return };
         let new_key = crate::derived::ExternalRef { microversion: mv, ..r }.key();
         let shown = self.assembly(cx).and_then(|a| a.instance(instance)).map(|i| i.name.clone());
         self.edit(&format!("Update to {name}"), cx, |a| noshape_ops::assembly::repoint_external(a, &key, &new_key, Some(&[instance])));
@@ -778,7 +779,7 @@ impl RefManager {
     pub fn panel(&self, own: &std::path::Path) -> crate::reference_panel::ReferencePanel {
         use crate::reference_panel::{ReferenceMark, ReferencePanel, ReferenceRow};
         let on_main = |d: &RefDoc| d.keys.is_empty() && d.inside.is_none();
-        let mark = |d: &RefDoc| (!on_main(d)).then(|| ReferenceMark { own: d.path == own, newer: d.newer, inside: d.make });
+        let mark = |d: &RefDoc| (!on_main(d)).then(|| ReferenceMark { own: same_document(&d.path, own), newer: d.newer, inside: d.make });
         let pick = |i: usize| self.chosen.get(&i).copied().unwrap_or(0);
         // Update to latest lists only what has a newer version (live hm1223-refdlg).
         let listed = self.docs.iter().enumerate().filter(|(_, d)| if self.tab == 1 { d.inside.is_none() } else { d.newer });
@@ -833,7 +834,7 @@ enum Made {
 impl Made {
     /// `doc`: this document as it stands, its file at `own`.
     fn of(path: &std::path::Path, tabs: &[String], from: &str, own: &std::path::Path, doc: Option<&noshape_model::document::Document>) -> anyhow::Result<Self> {
-        match doc.filter(|_| path == own) {
+        match doc.filter(|_| same_document(path, own)) {
             Some(doc) => noshape_ops::nested_updates::Moves::of_own(doc, path, tabs, from).map(Made::Own),
             None => noshape_ops::nested_updates::make_version(path, tabs, from, own).map(Made::Version),
         }
@@ -876,7 +877,7 @@ impl AssemblyView {
         for i in asm.instances.iter().filter(|i| in_scope(i) && !asm.pinned_references.contains(&i.id)) {
             let Some(k) = i.source.external_key() else { continue };
             let Some(r) = crate::derived::ExternalRef::parse(k) else { continue };
-            match by_path.iter_mut().find(|(p, _, mv)| *p == r.path && *mv == r.microversion) {
+            match by_path.iter_mut().find(|(p, _, mv)| same_document(p, &r.path) && *mv == r.microversion) {
                 Some(e) => {
                     if !e.1.iter().any(|x| x == k) {
                         e.1.push(k.to_string());
@@ -890,7 +891,7 @@ impl AssemblyView {
         let nested: Vec<Vec<noshape_ops::nested_updates::Newer>> = by_path.iter().map(|(_, keys, _)| if scope.is_some() { Vec::new() } else { keys.iter().filter_map(|k| self.newer_reference(k, &own)).filter(|n| n.version.is_none()).collect() }).collect();
         let mut inner = Vec::new();
         nested.iter().flatten().for_each(|n| inner_documents(n, &mut inner));
-        inner.retain(|i| !by_path.iter().any(|(p, _, mv)| *p == i.path && *mv == i.from));
+        inner.retain(|i| !by_path.iter().any(|(p, _, mv)| same_document(p, &i.path) && *mv == i.from));
         for ((path, keys, mv), nested) in by_path.into_iter().zip(&nested) {
             out.extend(linked_doc(path, keys, mv, !nested.is_empty(), None));
         }
@@ -925,7 +926,7 @@ impl AssemblyView {
     pub(super) fn has_newer_references(&self, cx: &App) -> bool {
         let own = &self.doc.read(cx).session.path;
         // This document's own version counts when it is out of date inside (live hm1228-asm-updowndoc).
-        self.ext_updates.iter().any(|(k, v)| v.as_ref().is_some_and(|n| n.version.is_none() || crate::derived::ExternalRef::parse(k).is_some_and(|r| r.path != *own)))
+        self.ext_updates.iter().any(|(k, v)| v.as_ref().is_some_and(|n| n.version.is_none() || crate::derived::ExternalRef::parse(k).is_some_and(|r| !same_document(&r.path, own))))
     }
 
     /// Move one document's references to the version `to`.
@@ -964,7 +965,7 @@ impl AssemblyView {
             let session = &self.doc.read(cx).session;
             (format!("{} · {}", session.name(), session.doc.tab(self.tab).map(|t| t.name.clone()).unwrap_or_default()), session.path.clone())
         };
-        let doc = make.iter().any(|(_, path, _)| *path == own).then(|| self.doc.read(cx).session.doc.clone());
+        let doc = make.iter().any(|(_, path, _)| same_document(path, &own)).then(|| self.doc.read(cx).session.doc.clone());
         if let Some(m) = &mut self.ui.ref_manager {
             m.updating = true;
         }

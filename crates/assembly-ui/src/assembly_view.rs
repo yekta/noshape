@@ -5369,7 +5369,7 @@ impl AssemblyView {
         // Version references (live 617, 620): ⋮ "Versioned part from current /
         // other document", a blue badge once the other document has a newer version.
         let own_path = self.doc.read(cx).session.path.clone();
-        let versioned = ext_key.as_ref().and_then(|k| crate::derived::ExternalRef::parse(k)).map(|r| r.path == own_path);
+        let versioned = ext_key.as_ref().and_then(|k| crate::derived::ExternalRef::parse(k)).map(|r| crate::derived::same_document(&r.path, &own_path));
         // Pinned (live 2464): the pinned icon, "Pinned versioned part from other document", no newer badge.
         let pinned = is_top && self.assembly(cx).is_some_and(|a| a.pinned_references.contains(&top));
         let newer_badge = update.is_some() && versioned == Some(false) && !pinned;
