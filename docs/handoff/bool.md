@@ -2,10 +2,10 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, rust_boolean.cpp, boolean.cpp's unify), the Shell builder (shell.cpp,
 shell_sheets.cpp, shell_smooth.cpp), Thicken, the speed of Booleans, Shell and Split. Rulings: docs/DECISIONS.md.
-History, and the long state up to 12-27 18:18: docs/handoff/archive/bool.md (grep it by ticket name). Updated 12-28 14:55 UTC.
+History, and the long state up to 12-27 18:18: docs/handoff/archive/bool.md (grep it by ticket name). Updated 12-28 15:20 UTC.
 Paths c2/… are in /root/bool-scratch; bool-keep on the Macs is ~/noshape-host/bool-keep; g1225 is vibe2 ~/tmp/bool/g1225.
 
-## RESUME HERE (12-28 14:55 UTC)
+## RESUME HERE (12-28 15:20 UTC)
 NEWEST FIRST; WHERE AN OLDER LINE BELOW SAYS OTHERWISE, THIS BLOCK HOLDS.
 A. LEAD'S ORDER (14:32): THE SHELL STACK'S GATE FIRST, THEN core's fillet change, gated ON core + stack (on core alone if the stack fails). Both for 0.4.122
    (05:00 cut), both on main by ~02:30; if there is time for one only, the green one lands and the other waits for the next release. All on vibe2; nothing big there
@@ -19,7 +19,7 @@ A. LEAD'S ORDER (14:32): THE SHELL STACK'S GATE FIRST, THEN core's fillet change
    bool-basewalk first (the baseline's half of the walk; output c2/mc/basewalk.out).
    By name in the times: core's changed place, dock's "USB Pencere R" (253 ms in v0.4.120), "Kapak Alt R" (156 ms). Tell core keepvert goes with bool-sewn's gate.
 A2. THE SHELL STACK: bool-stackland = parked/bool-stackland = 4fe267e975 (the bool-soon worktree stands on it, leave it there). x86: brep green 14:42, the kernel
-   suite running, 779 tests ok and none red at 14:55 (unit bool-x86 -> c2/stk/x86/all.out "X86 END brep 0 kernel 0"). ITS GATE STARTS BY ITSELF when that is green: unit bool-stg ->
+   suite GREEN 14:55 (824 ok, 0 failed, 144 ignored; unit bool-x86 -> c2/stk/x86/all.out "X86 END brep 0 kernel 0"). ITS GATE STARTS BY ITSELF when that is green: unit bool-stg ->
    c2/ss2/gate/go3.out: walk, pin, pout, times, a ticket each, "STG3 END"; its program is built ahead by unit bool-pre (ss2/gate/pre.out "PRE OK"; gate copy bd2a5817fb,
    tag bool-stack-gate). Baseline = cli-seal's stored results (main's kernel has changed since only in mesh*.cpp). The trial in small runs before it in the slot:
    unit bool-dry2 -> c2/mc/dry/dry2.out "DRYRUN END": READ IT FIRST. ymini2: unit bool-mact -> c2/stk/mg/all.out "MACT END", a bonus.
@@ -34,17 +34,23 @@ A4. INTERFERENCE SPEED-UP: parked/bool-isect2 rebased = 4d8e0bc2c3. Its gate has
    gate, "ISECT2 END 0" and 0 differ, then land.
 B0. LANDS AFTER THE STACK, one gate for all: parked/bool-housing2 3ae3de93f7 (long splines + housing, on the stack; driver vb/ws.h3) + parked/bool-sheetfast 698f0efedb
    on it (B2; it also mends boolean.cpp's Apple clang warning). No Rust tests, no gate yet. bool-longspline, bool-housing and their spark run are replaced by this.
-   Running: bool-long11 -> spl/priv11.out "PRIV11 END" (the "DIFFERS" so far were only timeouts), spl/long11.out "LONG11 END" (then python3 spl/long11j.py), cure.out (C).
+   STOPPED (I had deleted its driver; spl/long7.py with ws.s7 takes its place, see B1b): bool-long11 -> spl/priv11.out "PRIV11 END" (the "DIFFERS" so far were only timeouts), spl/long11.out "LONG11 END" (then python3 spl/long11j.py), cure.out (C).
 B1. LEFTOVER PICKS, judged (vibe2 g1225/pjudge.py <out>): redo 40 of 40, ps 10 of 10 same; all: 197 of 202 same, 3 springs slower (known), linear-rail
    (-100 0.0036 3.1922) out 1 mm NOT MEASURED (ended from outside), draft-pool-hang-2133 (-30.4021 -3.3864 21.33) out 1 mm Ok -> Error between two OLD programs: run
    again with 0.4.118, 0.4.120, cli-main, cli-seal: unit bool-pool -> c2/gate/rep/pool.out "POOL END". A real lost Ok: to the lead with the case.
    "slow" (g1225/tick.sh slow) and hv/run2.sh: ended by vibe2's guard 13:30 while waiting, NOT RUN; queue again after core's gate.
-B1b. NEW, SLOW REAL SHELLS (private corpus, 14:55): inward Shells that take 14 to 70 s because the sheets are skipped by rule (shell_sheets.cpp, by_sheets: "no face's offset
-   folds, none is a free-form tube") and the slabs' fuse then takes 12 to 44 s. Forced sheets (W_METHOD=5; `bash c2/ss3/force.sh <case>...` through q15.sh, logs
-   /root/tmp/bool/shc6/f-<case>.log), CPU s: 13655d43 NO ANSWER in 100 s -> Ok 3.1 s, 18,620.0876 mm3, valid (NOT checked by points yet); 08f5dc59 no answer in 100 s -> refused
-   in 4.3 s ("a wall thinner than asked": look why); 054060d1 refused both ways, 14.4 -> 0.9 s; 06c4d99b (slabs Ok 20 s, 1,228.3549 mm3) forced: no end within 60 s, stuck
-   after "split" in the wall checks. Idea: ask the sheets before the slabs start, where all else has failed. Next: c2/ovl/wall2 on 13655d43, why the other two fail, the
-   same question for main (vb/ws.gg), then every slow row (over 4 s) of /root/tmp/bool/shc6/rows. Its own commit on bool-sheetfast.
+B1b. SLOW REAL SHELLS, OFFSET SHEETS BEFORE THE SLABS (15:20): draft parked/bool-sheetsfirst f6bbabcecb on bool-sheetfast, NOT COMPILED; sources c2/ss4/cpp. Inward, just before
+   the slabs: SheetTry::Early, one go with all the sheets, 400k steps; all cells the wall's and no far point = refused at once; too_thick's lines without the bounds'
+   tolerance (OCCT made a face classifier anew per line, a fifth of the jack's time). Measured with the sheets alone (W_METHOD=5, ws.s6), CPU s: 13655d43 and 26e07a19
+   no answer in 100 s -> Ok 3.1 and 3.5, right by points; 21497e46 24 -> 2.5, 17488d26 5.6 -> 2.6, 2756e521 14.5 -> 4.4, same volumes (one or two faces fewer in
+   21497e46 and 2756e521); refusals 1c3f954f 13 -> 0.8, 3a8674c8 9 -> 0.7; jack 2 mm Ok 11,597.3885 (the right body) but 18 s and 473k steps, over the bound; jack 1 mm
+   (face 15) fails at the cut (4 hollows, solid not valid); 06c4d99b's fuse takes 45 s (the bound must end it); 2286404a "a removed face left closed", 08f5dc59 refused.
+   Made-up inward rows, sheets alone (c2/ss4/f/rows, python3 ss4/cmpf.py): 364 rows, 178 same, 92 none in both, 83 refused (go on to the slabs), 11 ANOTHER BODY:
+   ten neck-to-a-folding-block 2 mm (the table says error; _01_i2 right by points) and plate-with-rounded-hole_08_i2, 14,020.4777 against the table's 13,893.00:
+   NOT judged; settle it before this goes in. RUNNING: unit bool-bld7 -> ss4/bld.out "BLD END" (vb/ws.s7, waits for bool-pre and memory), then bool-after7: ss4/run7.sh ->
+   /root/tmp/bool/shc7/rows "PRIV7 END" and ss4/r/rows "MADE7 END", then spl/long7.py (all 1,232 made-up Shells) "LONG7 END" -> python3 spl/long7j.py. NEXT: no row
+   over 20 % slower (where the early try fails it costs up to ~8 s: lower the bound if so), then its own commit and one gate with B0.
+
 B2. OFFSET SHEETS SOONER, parked/bool-sheetfast 698f0efedb (sources c2/ss3, driver vb/ws.s6): corners measured only where boxes meet; points told by outlines
    (BRepTopAdaptor_FClass2d); balls and rings know how far a point is (Spread::straight/feet); a ring's volume by nine points a turn (common.cpp inner_round); too_thick
    asks a far point by itself, since a test line 1 um under a face missed where it goes in, and a right wall was refused. Public sprocket (c2/tooth, W_METHOD=5 forces
@@ -55,7 +61,7 @@ B2. OFFSET SHEETS SOONER, parked/bool-sheetfast 698f0efedb (sources c2/ss3, driv
 C. NEW, OCCT PATCH 0057: parked/bool-planar 2b86d09ee9 (one commit on bool-sheetfast). OCCT asked whether the endless offset of an extruded curve is a plane at points 2e100 away; with a
    direction off an axis by rounding (a quarter turn's 6e-17; exact ones are fine) a curved wall counted as flat and was joined with the next: Shell error.
    Checked with the patched file linked in (c2/plan, ws.st9p): the five errors build with the unturned volumes. NEEDS A LIBRARY: the lead is asked (11:05) whether it goes
-   with 0055's or 0056's (I proposed 0056's); no answer yet. bool-long11 runs it last -> /root/tmp/bool/cure.out (private) "CURE END": every plain error again with it.
+   with 0055's or 0056's (I proposed 0056's); no answer yet. NOT RUN: plan/cure.py needs a driver again (ws.st9p deleted), output /root/tmp/bool/cure.out (private) "CURE END": every plain error again with it.
 D. GOGGLES OVERLAPS: parked/bool-sewn 2c315a5024 (bool-newton stands on it). Both lost pairs are found: de7b0b7f 1,196.1302 mm3 (43 s), ca6165a9 296.06 (80 s).
    RUNNING: bool-outsp -> c2/outs/g2/sp.out "OUTSP END" and "PARTS" (in line on spark); bool-p308 -> c2/ovl/p308.out "P308 END", 29 of 310, FROZEN until GO4
    END (bool-thaw; else systemctl thaw bool-p308). "NO ANSWER" = over 900 s: again alone. An overlap found where the check said none: by points, to the lead.
