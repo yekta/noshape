@@ -2609,6 +2609,51 @@ static bool new_faces_valid(const TopoDS_Shape& in, const TopoDS_Shape& out, con
   return true;
 }
 
+// The faces of `s` that USD merges into a wrong face: an invalid one, or one of another area than its pieces'.
+static ShapeIMap wrongly_merged(const TopoDS_Shape& s)
+{
+  ShapeIMap           wrong;
+  BRepBuilderAPI_Copy cp(s, false, false);
+  carry_kept_marks(s, [&](const TopoDS_Shape& x) { return std::vector<TopoDS_Shape>{cp.ModifiedShape(x)}; });
+  ShapeUpgrade_UnifySameDomain u(cp.Shape(), true, true, false);
+  keep_marked_edges(u, cp.Shape());
+  u.Build();
+  if (u.History().IsNull())
+    return wrong;
+  auto area = [](const TopoDS_Shape& f) {
+    GProp_GProps g;
+    BRepGProp::SurfaceProperties(f, g);
+    return std::abs(g.Mass());
+  };
+  ShapeIMap                              merged;
+  std::vector<std::vector<TopoDS_Shape>> pieces;
+  for (TopExp_Explorer x(s, TopAbs_FACE); x.More(); x.Next())
+  {
+    const ShapeList& m = u.History()->Modified(cp.ModifiedShape(x.Current()));
+    if (m.Extent() != 1 || m.First().ShapeType() != TopAbs_FACE)
+      continue;
+    const size_t k = merged.Add(m.First());
+    if (pieces.size() < k)
+      pieces.resize(k);
+    pieces[k - 1].push_back(x.Current());
+  }
+  for (size_t i = 0; i < pieces.size(); ++i)
+  {
+    if (pieces[i].size() < 2)
+      continue;
+    fail_if_cancelled();
+    double sum = 0;
+    for (const TopoDS_Shape& f : pieces[i])
+      sum += area(f);
+    const TopoDS_Shape& now = merged((int)i + 1);
+    if (std::abs(area(now) - sum) <= 1e-4 * sum && BRepCheck_Analyzer(now).IsValid())
+      continue;
+    for (const TopoDS_Shape& f : pieces[i])
+      wrong.Add(f);
+  }
+  return wrong;
+}
+
 TopoDS_Shape usd_kept_volume(const TopoDS_Shape& s, HHist& hist)
 {
   // The volume of `s` only when the check needs it (one integral of every face: 14 s of the knurl's unify):
@@ -2813,16 +2858,22 @@ TopoDS_Shape usd_kept_volume(const TopoDS_Shape& s, HHist& hist)
   // No start keeps it (two half cones meeting at their apex: a blind hole's
   // drill tip mirrored onto itself, qa's MIRROR-BLIND-HOLE-FACES; every start
   // gave an invalid solid, and with it the box's planes stayed split too):
-  // the rest unified, the faces on cones with an apex kept apart, else every
-  // pair on one kind of periodic surface.
-  for (int pass = 0; pass < 2; ++pass)
+  // the rest unified, the faces that merge into a wrong one kept apart (a tube's oval holes, each wall in four pieces for
+  // one group's sake), else those on cones with an apex, else every pair on one kind of periodic surface.
+  for (int pass = -1; pass < 2; ++pass)
   {
+    ShapeIMap wrong;
+    if (pass < 0 && (wrong = wrongly_merged(s)).IsEmpty())
+      continue;
     BRepBuilderAPI_Copy cp(s, false, false);
     const TopoDS_Shape  in = cp.Shape();
     HHist               hc = new BRepTools_History(to_list(std::vector<TopoDS_Shape>{s}), cp);
     carry_kept_marks(s, [&](const TopoDS_Shape& x) { return std::vector<TopoDS_Shape>{cp.ModifiedShape(x)}; });
     ShapeUpgrade_UnifySameDomain u(in, true, true, false);
     keep_marked_edges(u, in);
+    ShapeIMap                    apart;
+    for (int i = 1; i <= wrong.Extent(); ++i)
+      apart.Add(cp.ModifiedShape(wrong(i)));
     ShapeAncMap                  ef;
     unique_ancestors(in, TopAbs_EDGE, TopAbs_FACE, ef);
     bool kept = false;
@@ -2832,6 +2883,15 @@ TopoDS_Shape usd_kept_volume(const TopoDS_Shape& s, HHist& hist)
       if (fs.Extent() != 2)
         continue;
       const TopoDS_Face a = TopoDS::Face(fs.First()), b = TopoDS::Face(fs.Last());
+      if (pass < 0)
+      {
+        if (apart.Contains(a) && apart.Contains(b))
+        {
+          u.KeepShape(ef.FindKey(i));
+          kept = true;
+        }
+        continue;
+      }
       TopLoc_Location   la, lb;
       const occ::handle<Geom_Surface> ga = BRep_Tool::Surface(a, la), gb = BRep_Tool::Surface(b, lb);
       if (ga.IsNull() || gb.IsNull() || ga->DynamicType() != gb->DynamicType() || !(ga->IsUPeriodic() || ga->IsVPeriodic()))
