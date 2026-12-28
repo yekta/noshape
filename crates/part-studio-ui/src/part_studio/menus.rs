@@ -1118,32 +1118,9 @@ impl PartStudioView {
         // Fields configured for the active configuration show that value,
         // disabled, and saving leaves the part's own value alone (live psb
         // 10-20 q, 645–646).
-        const FIELDS: [&str; 10] = ["Name", "Description", "Part number", "Revision", "Vendor", "Project", "Product line", "Title 1", "Title 2", "Title 3"];
         let mut spec = spec;
-        let mut configured: Vec<&'static str> = Vec::new();
-        if let Some(ps) = self.studio(cx) {
-            for f in FIELDS {
-                let Some(v) = noshape_model::configured_properties::configured_value(ps, &body, f, &self.config_values) else { continue };
-                configured.push(f);
-                let m = &mut spec.values;
-                match f {
-                    "Name" => m.name = v,
-                    "Description" => m.description = v,
-                    "Part number" => m.part_number = v,
-                    "Revision" => m.revision = v,
-                    "Vendor" => m.meta.vendor = Some(v),
-                    "Project" => m.meta.project = Some(v),
-                    "Product line" => m.meta.product_line = Some(v),
-                    "Title 1" => m.meta.title1 = Some(v),
-                    "Title 2" => m.meta.title2 = Some(v),
-                    _ => m.meta.title3 = Some(v),
-                }
-            }
-        }
-        // Their cells are what the row shows already (live hm1227: no Override with a Mass cell).
-        if let Some(ps) = self.studio(cx) {
-            configured.extend(["Material", "Mass"].into_iter().filter(|f| noshape_model::configured_properties::configured_value(ps, &body, f, &self.config_values).is_some()));
-        }
+        // (Material's and Mass's cells are what the row shows already: live hm1227, no Override with a Mass cell.)
+        let configured = self.studio(cx).map(|ps| spec.values.take_configured(ps, &body, &self.config_values)).unwrap_or_default();
         // The mass kept: the part's own while its cell is configured, or in full while the rounded text shown is left.
         let mass_kept = {
             let (own, shown, cell) = (props.mass_override, spec.values.mass_override.clone(), configured.contains(&"Mass"));
@@ -1151,10 +1128,11 @@ impl PartStudioView {
         };
         // In a version: its own properties, live's locked fields greyed, no Reset all (live2 11_studios_abc (c)).
         if self.doc.read(cx).session.viewing.is_some() {
-            let (doc, body) = (self.doc.clone(), body.clone());
+            let (doc, body, kept) = (self.doc.clone(), body.clone(), configured.clone());
             crate::properties_dialog::open_properties_read_only(
                 spec,
                 vec!["Name", "Part number", "Revision", "State", "Not revision managed", "Override"],
+                configured,
                 move |v, _, cx| {
                     let values = noshape_ops::studio::PartPropertyValues {
                         name: v.name.clone(),
@@ -1164,7 +1142,7 @@ impl PartStudioView {
                         meta: v.meta.clone(),
                         mass_override: mass_kept(&v.mass_override),
                     };
-                    doc.update(cx, |d, cx| match noshape_ops::version_props::set_part_values(&mut d.session, tab, &body, &values) {
+                    doc.update(cx, |d, cx| match noshape_ops::version_props::set_part_values(&mut d.session, tab, &body, &values, &kept) {
                         Ok(()) => d.reloaded(cx),
                         Err(e) => cx.emit(crate::doc_model::DocEvent::Error(format!("{e:#}"))),
                     });

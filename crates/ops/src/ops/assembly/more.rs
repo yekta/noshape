@@ -10,6 +10,7 @@ use noshape_model::assembly::analysis::{Checked, InstanceInterference, instance_
 use noshape_model::assembly::bom::{self, BomColumn, BomType};
 use noshape_model::assembly::eval::{AssemblyResult, SolveOptions};
 use noshape_model::assembly::{Assembly, InstanceId, InstancePattern, InstanceSource, LinearDirection, MateId, MirrorPlacement, PatternKind, ReplicateScope, ScopeEntity};
+use noshape_model::configured_properties::{configured_value, properties_in};
 use noshape_model::document::{TabContent, TabId};
 use noshape_units::ExprValue;
 use serde_json::{Value, json};
@@ -917,15 +918,20 @@ fn linked_part_properties(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> 
     let asm = assembly(od, tab)?;
     let id = find_instance(asm, a.str("instance")?, "instance")?;
     let inst = asm.instance(id).ok_or_else(|| OpError::param("instance", "no such instance"))?;
-    let (InstanceSource::External { key, body: Some(body), .. }, name) = (&inst.source, inst.name.clone()) else {
+    let (InstanceSource::External { key, body: Some(body), config }, name) = (&inst.source, inst.name.clone()) else {
         return Err(OpError::param("instance", "not an instance of another document's part"));
     };
     let r = crate::derived::ExternalRef::parse(key).ok_or_else(|| OpError::param("instance", "its reference can't be read"))?;
     let snap = crate::derived::external_snapshot(&r.path, r.microversion).map_err(|e| OpError::param("instance", &format!("the other document can't be read: {e:#}")))?;
-    let before = match snap.tabs.iter().find(|t| t.id.to_string() == r.tab).map(|t| &t.content) {
-        Some(TabContent::PartStudio(ps)) => ps.part_properties.get(body).cloned().unwrap_or_default(),
-        _ => return Err(OpError::param("instance", "its Part Studio is not in that version")),
+    let Some(TabContent::PartStudio(ps)) = snap.tabs.iter().find(|t| t.id.to_string() == r.tab).map(|t| &t.content) else {
+        return Err(OpError::param("instance", "its Part Studio is not in that version"));
     };
+    for (k, f) in [("description", "Description"), ("part_number", "Part number"), ("revision", "Revision"), ("vendor", "Vendor"), ("project", "Project"), ("product_line", "Product line"), ("title1", "Title 1"), ("title2", "Title 2"), ("title3", "Title 3")] {
+        if a.value.get(k).is_some() && configured_value(ps, body, f, config).is_some() {
+            return Err(OpError::param(k, &format!("{f} is configured. Its configured values can be viewed in the configured properties table.")));
+        }
+    }
+    let before = ps.part_properties.get(body).cloned().unwrap_or_default();
     let mut p = before.clone();
     let text = |k: &str| -> Result<Option<String>, OpError> { Ok(a.opt_str(k)?.map(|x| x.trim().to_string())) };
     for (k, f) in [("description", &mut p.description), ("part_number", &mut p.part_number), ("revision", &mut p.revision)] {
@@ -938,6 +944,10 @@ fn linked_part_properties(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> 
         crate::derived::save_version_part_properties(&r, body, p.clone()).map_err(|e| OpError::invalid(format!("the other document can't be written: {e:#}")))?;
     }
     let part = name.rsplit_once(" <").map(|(b, _)| b.to_string()).unwrap_or(name);
+    // As the instance's configuration has them.
+    let mut shown = ps.clone();
+    shown.part_properties.insert(body.clone(), p.clone());
+    let p = properties_in(&shown, body, config).unwrap_or(p);
     Ok(json!({ "instance": format!("inst:{}", id.0), "properties": json!({
         "name": p.name.clone().unwrap_or(part),
         "description": p.description, "part_number": p.part_number, "revision": p.revision,

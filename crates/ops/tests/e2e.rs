@@ -9107,6 +9107,38 @@ fn assembly_inserts_and_replaces_released_items_by_part_number() {
     assert!(r["instances"].as_array().unwrap().iter().any(|i| i["name"].as_str().is_some_and(|n| n.starts_with("Part 1"))), "{r}");
 }
 
+/// Properties… of another document's part in one of its configurations: that configuration's values, its configured
+/// fields kept out of the edit and of the part's own values.
+#[test]
+fn a_linked_parts_properties_are_its_configurations() {
+    let mut ctx = Ctx::new();
+    two_part_assembly(&mut ctx, "linked-config-lib.noshape");
+    let lib = std::env::temp_dir().join(format!("noshape-ops-e2e-{}", std::process::id())).join("linked-config-lib.noshape");
+    let tab = "Part Studio 1";
+    call(&mut ctx, "config_add_input", json!({ "tab": tab, "kind": "list", "name": "Size" }));
+    call(&mut ctx, "config_add_option", json!({ "tab": tab, "input": "Size", "name": "Large" }));
+    let parts = call(&mut ctx, "query_parts", json!({ "tab": tab }));
+    let part = parts["parts"].as_array().unwrap().iter().find(|p| p["name"] == "Part 2").unwrap()["id"].clone();
+    call(&mut ctx, "part_configured_properties", json!({ "tab": tab, "part": part, "action": "configure_property", "property": "Description" }));
+    call(&mut ctx, "part_configured_properties", json!({ "tab": tab, "part": part, "action": "set", "property": "Description", "configuration": { "Size": "Large" }, "value": "The large one" }));
+    call(&mut ctx, "history_create_version", json!({ "name": "V1" }));
+    let top = scratch("linked-config-top.noshape");
+    call(&mut ctx, "document_create", json!({ "path": top.to_str().unwrap() }));
+    let mut insert = |config: Value| call(&mut ctx, "assembly_insert", json!({ "source": tab, "part": "Part 2", "document": lib.to_str().unwrap(), "version": "V1", "configuration": config }))["instance"].clone();
+    let (small, large) = (insert(json!({})), insert(json!({ "Size": "Large" })));
+    let read = |ctx: &mut Ctx, i: &Value| call(ctx, "assembly_linked_part_properties", json!({ "instance": i }))["properties"].clone();
+    assert_eq!(read(&mut ctx, &large)["description"], "The large one");
+    assert_ne!(read(&mut ctx, &small)["description"], "The large one");
+    let e = try_call(&mut ctx, "assembly_linked_part_properties", json!({ "instance": large, "description": "X" })).unwrap_err();
+    assert!(e.param.as_deref() == Some("description") && e.message.contains("Description is configured"), "{e:?}");
+    // Another field edited on Large leaves the configured one to its table.
+    call(&mut ctx, "assembly_linked_part_properties", json!({ "instance": large, "part_number": "Q7" }));
+    let (s, l) = (read(&mut ctx, &small), read(&mut ctx, &large));
+    assert_eq!((l["description"].as_str(), l["part_number"].as_str()), (Some("The large one"), Some("Q7")), "{l}");
+    assert_eq!(s["part_number"], "Q7", "{s}");
+    assert_ne!(s["description"], "The large one", "{s}");
+}
+
 /// Properties… of another document's part (live 2464): saved into the version the instance uses, so every use of
 /// that version shows them, while the source's workspace keeps its own; Name and Not revision managed stay as they are.
 #[test]
