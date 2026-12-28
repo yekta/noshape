@@ -1847,6 +1847,27 @@ fn export_parts_as_in_a_version() {
     assert_eq!(e.param.as_deref(), Some("document_version"), "{}", e.to_json());
 }
 
+/// Live's selection names a sketch or feature by its first name: the one it was made with (sp490-split-sketch-a s13), also
+/// after a rename (ev1212-fl-rename-sketch-then-delete-it s11).
+#[test]
+fn a_feature_keeps_the_name_it_was_made_with_as_its_first() {
+    let mut ctx = Ctx::new();
+    block_with_hole(&mut ctx, "first-name.noshape");
+    let owner = |ctx: &mut Ctx, name: &str| {
+        let od = ctx.doc(None).unwrap();
+        let names: Vec<(String, String)> = od.doc().tabs.iter().filter_map(|t| match &t.content {
+            noshape_model::TabContent::PartStudio(ps) => Some(ps.features.iter().map(|f| (f.name.clone(), f.owner_name().to_string()))),
+            _ => None,
+        }).flatten().collect();
+        names.into_iter().find(|(n, _)| n == name).map(|(_, o)| o)
+    };
+    let s = call(&mut ctx, "sketch_create", json!({ "plane": "plane:front", "name": "Cut lines" }))["sketch"].as_str().unwrap().to_string();
+    call(&mut ctx, "feature_add", json!({ "type": "cPlane", "name": "Lid", "params": { "entities": ["plane:top"], "offset": "10 mm" } }));
+    assert_eq!((owner(&mut ctx, "Cut lines").as_deref(), owner(&mut ctx, "Lid").as_deref()), (Some("Cut lines"), Some("Lid")));
+    call(&mut ctx, "feature_rename", json!({ "feature": s, "name": "Profile" }));
+    assert_eq!(owner(&mut ctx, "Profile").as_deref(), Some("Cut lines"));
+}
+
 // ------------------------------------------------------------ drawings
 
 /// User 12-08 (their agent, v0.4.91): View normal to and Split's tools took a sketch only as `sketch:<id>`, and the
