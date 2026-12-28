@@ -4695,6 +4695,38 @@ fn a_bom_rows_menu_and_its_parts_in_the_graphics(cx: &mut TestAppContext) {
     assert!(shown(cx, l), "the selected part's row");
 }
 
+/// The BOM panel lists the instances of the configuration chosen above the list, not the stored ones: an instance stored
+/// suppressed has its row where the configuration shows it, and none where it doesn't.
+#[gpui::test]
+fn the_bom_panel_follows_the_chosen_configuration(cx: &mut TestAppContext) {
+    use noshape_model::assembly::config::{ConfigTarget, param};
+    let Some(_gpu) = gpu_pointer() else { return };
+    let path = document(cx, "bom-configured", |ctx| {
+        for part in ["Part 1", "Part 2"] {
+            call(ctx, "assembly_insert", json!({ "tab": "Assembly 1", "source": "Part Studio 1", "part": part }));
+        }
+    });
+    let (window, view) = open_from_top_on(cx, &path, true, |v| v.result.occurrences.len() == 2);
+    let (input, rows) = cx.update(|cx| view.update(cx, |v, cx| {
+        v.panel = Some(SidePanel::Bom);
+        let second = v.assembly(cx).unwrap().instances[1].id;
+        v.edit("Configure", cx, |a| {
+            let input = noshape_ops::asm_config::add_input(a, "List", Some("Variant"));
+            noshape_ops::asm_config::add_option(a, &input, "Lite");
+            let rows = a.configuration.row_keys(&input);
+            assert!(noshape_ops::asm_config::configure(a, &input, ConfigTarget::Instance(second), param::UNSUPPRESSED));
+            a.configuration.configured[0].values.insert(rows[1].clone(), noshape_model::ParamValue::Bool(false));
+            a.instance_mut(second).unwrap().suppressed = true;
+            (input, rows)
+        }).unwrap()
+    }));
+    for (row, names) in [(1, vec!["Part 1"]), (0, vec!["Part 1", "Part 2"]), (1, vec!["Part 1"])] {
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.set_active_config(&input, rows[row].clone(), w, cx))).unwrap();
+        wait_until(cx, window, &view, |v, _| v.result.occurrences.len() == names.len());
+        assert_eq!(cx.update(|cx| view.read(cx).bom_lines(cx).into_iter().filter(|l| !l.top_level).map(|l| l.name).collect::<Vec<_>>()), names);
+    }
+}
+
 /// A BOM's CSV that can't be written: a message, never silence.
 #[gpui::test]
 fn a_failed_bom_export_says_so(cx: &mut TestAppContext) {
