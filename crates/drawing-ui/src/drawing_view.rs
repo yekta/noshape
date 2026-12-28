@@ -775,6 +775,9 @@ impl DrawingEditor {
             DocEvent::Reloaded | DocEvent::TabsChanged | DocEvent::UnitsChanged { .. } => {
                 // A step was undone (there is one to redo), not written by an agent.
                 let undone = matches!(ev, DocEvent::Reloaded) && this.doc.read(cx).session.undo_tops().1.is_some();
+                if undone {
+                    this.held = Default::default();
+                }
                 let before = undone.then(|| this.drawing.sheets.clone());
                 this.reload(cx);
                 // An undo leaves nothing selected (live hm1224-drw-sectiondrag s64, -sectline s49, -viewdrag2 s23).

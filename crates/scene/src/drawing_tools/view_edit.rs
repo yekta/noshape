@@ -200,6 +200,33 @@ pub fn set_edge_styles(v: &mut DrawingView, edges: &[(noshape_model::BodyId, nos
     }
 }
 
+/// A row of the Sheets panel: a tab (or one of its parts) at a version (`SourceKey::version`; None: as it is now). The
+/// same tab at another version is another row, with its own Replace…, Change configuration… and Pin reference.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Reference {
+    pub tab: noshape_model::document::TabId,
+    pub part: Option<noshape_model::BodyId>,
+    pub version: Option<String>,
+}
+
+impl Reference {
+    /// What `view` shows, by its base view.
+    pub fn of(s: &Sheet, view: ViewId) -> Option<Self> {
+        let (key, part) = views::view_source(s, view)?;
+        Some(Self { tab: key.tab, part, version: key.version })
+    }
+
+    /// Whether `v` is one of its base views.
+    pub fn shown_by(&self, v: &DrawingView) -> bool {
+        self.source_of(v) && matches!(&v.kind, ViewKind::Base { part, .. } if *part == self.part)
+    }
+
+    /// Whether `v` is a base view of its tab and version, whatever the part.
+    fn source_of(&self, v: &DrawingView) -> bool {
+        matches!(&v.kind, ViewKind::Base { source, .. } if *source == self.tab) && v.pinned.as_ref().map(|p| &p.id) == self.version.as_ref()
+    }
+}
+
 /// What Replace… puts in a reference's place: a tab (or one of its parts), of another document's version or this one's
 /// (`pinned`), in `config`.
 pub struct NewSource {
@@ -223,11 +250,11 @@ impl NewSource {
 }
 
 /// Reference › Replace… (sheets panel, view row): on every sheet, the base
-/// views of `old` showing `old_part` show `new` / `new_part` instead (one
-/// drawing edit "Replace"; help H:sheets).
-pub fn replace_reference(d: &mut Drawing, old: noshape_model::document::TabId, old_part: &Option<noshape_model::BodyId>, new: &NewSource) {
+/// views of `old` show `new` instead (one drawing edit "Replace"; help
+/// H:sheets).
+pub fn replace_reference(d: &mut Drawing, old: &Reference, new: &NewSource) {
     for v in d.sheets.iter_mut().flat_map(|s| s.views.iter_mut()) {
-        if matches!(&v.kind, ViewKind::Base { source, part, .. } if *source == old && part == old_part) {
+        if old.shown_by(v) {
             new.show_in(v, true);
         }
     }
@@ -247,22 +274,21 @@ fn forget_bom_config(s: &mut Sheet, new: noshape_model::document::TabId) {
 }
 
 /// Reference › Change configuration… (sheets panel): on every sheet, the
-/// base views of `tab` showing `part` show configuration `config`, with
+/// base views of `of` show configuration `config`, with
 /// the views derived from them (one drawing edit "Change configuration";
 /// live behaviours S6: every view of the reference changes, from either
 /// tab of the panel). Returns how many base views changed.
 /// Every input is stored, those not given at the reference's `defaults` (live dm batch 2: unchecking Boss gives every
 /// view "Boss=false;Height=10+mm;Size=Small").
-pub fn change_configuration(d: &mut Drawing, tab: noshape_model::document::TabId, part: &Option<noshape_model::BodyId>, config: &noshape_model::configuration::ConfigValues, defaults: &noshape_model::configuration::ConfigValues) -> usize {
+pub fn change_configuration(d: &mut Drawing, of: &Reference, config: &noshape_model::configuration::ConfigValues, defaults: &noshape_model::configuration::ConfigValues) -> usize {
     let mut config = config.clone();
     for (k, v) in &defaults.0 {
         config.0.entry(k.clone()).or_insert_with(|| v.clone());
     }
     let mut n = 0;
     for v in d.sheets.iter_mut().flat_map(|s| s.views.iter_mut()) {
-        if let ViewKind::Base { source, part: p, config: c, .. } = &mut v.kind
-            && *source == tab
-            && p == part
+        if of.shown_by(v)
+            && let ViewKind::Base { config: c, .. } = &mut v.kind
         {
             *c = config.clone();
             n += 1;
@@ -271,11 +297,11 @@ pub fn change_configuration(d: &mut Drawing, tab: noshape_model::document::TabId
     n
 }
 
-/// BOM table › Replace: every base view of `old` on the sheet shows `new`
-/// (one sheet edit "Replace").
-pub fn replace_sheet_source(s: &mut Sheet, old: noshape_model::document::TabId, new: &NewSource) {
+/// BOM table › Replace: every base view of `old`'s tab and version on the
+/// sheet shows `new` (one sheet edit "Replace").
+pub fn replace_sheet_source(s: &mut Sheet, old: &Reference, new: &NewSource) {
     for v in s.views.iter_mut() {
-        if matches!(&v.kind, ViewKind::Base { source, .. } if *source == old) {
+        if old.source_of(v) {
             new.show_in(v, false);
         }
     }

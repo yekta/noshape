@@ -7,6 +7,7 @@ use crate::gpu::Gpu;
 use gpui_kit::{AnyWindowHandle, AppContext as _, Bounds, Entity, Modifiers, Point, TestAppContext, WindowBounds, WindowOptions, px, size};
 use noshape_ops::drawing_export::DrawingExportPrefs;
 use noshape_ops::{Ctx, registry};
+use noshape_scene::drawing_tools::view_edit::Reference;
 use serde_json::{Value, json};
 
 fn call(ctx: &mut Ctx, tool: &str, args: Value) -> Value {
@@ -571,8 +572,7 @@ fn a_released_configurations_view_shows_that_configuration(cx: &mut TestAppConte
     assert!(pin.is_none(), "this document's part first");
     cx.update(|cx| editor.update(cx, |e, cx| {
         e.set_tool(noshape_scene::drawing_tools::Tool::Select, cx);
-        e.insert.replace = Some(source);
-        e.insert.replace_part = Some(part);
+        e.insert.replace = Some(Reference { tab: source, part, version: None });
         e.insert.chooser = Some(0);
         cx.notify();
     }));
@@ -586,10 +586,10 @@ fn a_released_configurations_view_shows_that_configuration(cx: &mut TestAppConte
     // The other document's configured studio has its inputs above its parts too, at the default (live hm1227-drw-replace-other2).
     let (size, large) = released.0.into_iter().next().expect("Size");
     let replace = |cx: &mut TestAppContext, pick_large: bool| {
-        let (old, old_part, ..) = own(cx);
+        let (tab, part, _, pin) = own(cx);
         cx.update(|cx| editor.update(cx, |e, cx| {
             e.chooser.other_released = false;
-            e.open_replace_chooser(old, Some(old_part), false, cx);
+            e.open_replace_chooser(Reference { tab, part, version: pin.map(|p| p.id) }, false, false, cx);
             assert!(!e.chooser.other, "at the current document, whatever was picked last");
             e.chooser.other = true;
             if !e.chooser.open.contains(&new) {
@@ -636,7 +636,7 @@ fn a_replace_left_without_a_pick_replaces_nothing_later(cx: &mut TestAppContext)
     for how in ["close", "escape", "tool"] {
         cx.update(|cx| editor.update(cx, |e, cx| {
             e.set_tool(Tool::Select, cx);
-            e.open_replace_chooser(source, Some(part.clone()), false, cx);
+            e.open_replace_chooser(Reference { tab: source, part: part.clone(), version: None }, false, false, cx);
         }));
         draw(cx, window);
         match how {
@@ -3155,6 +3155,61 @@ fn a_configured_references_hover_shows_its_card(cx: &mut TestAppContext) {
     assert!(bounds(cx, "ref-card").is_none(), "gone with the pointer");
 }
 
+/// Two choices ticked before the first one's geometry is in: the model still keeps the place it had before both, and
+/// each is an undo step.
+#[gpui::test]
+fn a_second_configuration_change_keeps_the_first_ones_place(cx: &mut TestAppContext) {
+    SETUP.set(Some(|ctx, dw| {
+        let a = call(ctx, "assembly_insert", json!({ "source": "Part Studio 1" }))["instance"].clone();
+        let b = call(ctx, "assembly_insert", json!({ "source": "Part Studio 1" }))["instance"].clone();
+        call(ctx, "assembly_transform", json!({ "instance": b, "translation": [200, 0, 0] }));
+        call(ctx, "config_add_input", json!({ "tab": "Assembly 1", "kind": "list", "name": "Variant" }));
+        for (name, hidden) in [("Left", b), ("Right", a)] {
+            call(ctx, "config_add_option", json!({ "tab": "Assembly 1", "input": "Variant", "name": name }));
+            call(ctx, "config_configure", json!({ "tab": "Assembly 1", "instance": hidden, "param": "suppressed", "input": "Variant" }));
+            call(ctx, "config_set_value", json!({ "tab": "Assembly 1", "instance": hidden, "param": "suppressed", "configuration": name, "value": true }));
+        }
+        call(ctx, "drawing_insert_view", json!({ "drawing": dw, "source": "Assembly 1", "orientation": "front", "scale": 0.25, "position": [150, 90] }));
+    }));
+    let (window, editor) = drawing(cx, "config-twice");
+    real_sheet(cx, window, &editor);
+    let assembly = cx.update(|cx| editor.read(cx).doc.read(cx).session.doc.tabs.iter().find(|t| t.name == "Assembly 1").unwrap().id);
+    let view = |cx: &mut TestAppContext| {
+        cx.update(|cx| {
+            let s = editor.read(cx).current_sheet();
+            let of = |v: &noshape_model::drawing::DrawingView| Some((noshape_model::drawing::views::view_source(s, v.id)?.0, v.position.map(f64::round)));
+            s.views.iter().filter_map(of).find(|(k, _)| k.tab == assembly).map(|(k, at)| (k.config, at)).unwrap()
+        })
+    };
+    let start = view(cx);
+    assert_eq!(start.1, [150.0, 90.0]);
+    let options: Vec<(String, String)> = cx.update(|cx| {
+        let d = editor.read(cx).doc.read(cx);
+        let inputs = noshape_model::assembly::config::inputs_of(&d.session.doc.tab(assembly).unwrap().content);
+        let noshape_model::configuration::ConfigInputKind::List { options, .. } = &inputs.inputs[0].kind else { panic!("a list") };
+        ["Left", "Right"].map(|n| (inputs.inputs[0].id.clone(), options.iter().find(|o| o.name == n).unwrap().id.clone())).into()
+    });
+    cx.update_window(window, |_, w, cx| editor.update(cx, |e, cx| {
+        for (input, option) in options.clone() {
+            e.open_change_config(assembly, None, None, w, cx);
+            e.change_config.as_mut().unwrap().values.0.insert(input, option);
+            e.close_change_config(true, cx);
+        }
+    }))
+    .unwrap();
+    real_sheet(cx, window, &editor);
+    let right = view(cx);
+    assert_eq!((right.0.0.get(&options[1].0), right.1), (Some(&options[1].1), [175.0, 90.0]), "the right block where it was");
+    let undo = |cx: &mut TestAppContext| {
+        cx.update(|cx| editor.update(cx, |e, cx| e.doc.update(cx, |d, cx| d.undo(cx))));
+        cx.run_until_parked();
+        real_sheet(cx, window, &editor);
+        view(cx)
+    };
+    assert_eq!(undo(cx).0.0.get(&options[0].0), Some(&options[0].1), "the first choice again");
+    assert_eq!(undo(cx), start);
+}
+
 /// Live2 hm1228-drw-varviews: a configuration that hides one of two blocks leaves the other where it is on the sheet, so
 /// the views' centres go to it, each linked view's; one Undo takes back the choice and the places, Redo brings both.
 #[gpui::test]
@@ -3167,7 +3222,7 @@ fn a_changed_configuration_keeps_the_model_in_place_in_one_undo_step(cx: &mut Te
         call(ctx, "config_add_option", json!({ "tab": "Assembly 1", "input": "Variant", "name": "Lite" }));
         call(ctx, "config_configure", json!({ "tab": "Assembly 1", "instance": b, "param": "suppressed", "input": "Variant" }));
         call(ctx, "config_set_value", json!({ "tab": "Assembly 1", "instance": b, "param": "suppressed", "configuration": "Lite", "value": true }));
-        let front = call(ctx, "drawing_insert_view", json!({ "drawing": dw, "source": "Assembly 1", "orientation": "front", "scale": "1:4", "position": [150, 90] }))["view"].clone();
+        let front = call(ctx, "drawing_insert_view", json!({ "drawing": dw, "source": "Assembly 1", "orientation": "front", "scale": 0.25, "position": [150, 90] }))["view"].clone();
         call(ctx, "drawing_projected_view", json!({ "drawing": dw, "parent": front, "position": [150, 150] }));
         call(ctx, "drawing_projected_view", json!({ "drawing": dw, "parent": front, "position": [230, 90] }));
     }));
@@ -3406,7 +3461,7 @@ fn replace_takes_the_configuration_set_in_the_chooser(cx: &mut TestAppContext) {
     });
     let replace = |cx: &mut TestAppContext, size: Option<&str>| {
         let part = shown(cx).1;
-        cx.update(|cx| editor.update(cx, |e, cx| e.open_replace_chooser(studio, Some(part), false, cx)));
+        cx.update(|cx| editor.update(cx, |e, cx| e.open_replace_chooser(Reference { tab: studio, part, version: None }, false, false, cx)));
         draw(cx, window);
         if !cx.update(|cx| editor.read(cx).chooser.open.contains(&studio)) {
             press(cx, window, &format!("dr-ch-ps-{studio}"));
