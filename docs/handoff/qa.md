@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-28 02:54)
+# QA handoff (agent qa; current state only, updated 2026-12-28 04:08)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,22 +7,26 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (2026-12-28 02:54 UTC)
+## RESUME HERE (2026-12-28 04:08 UTC)
 
-**v0.4.120 = release/v0.4.120 at 8a590b2d4522c2e0793ade7e4fa32750fb9e4d06.** Verdict (GO/HOLD) to the lead AT 04:00, also with misses of group b's part 3 open (named; the lead waits for them before tagging, 05:00). Draft with every result: /root/qa-scratch/compat/verdict-0500-draft.md. **Only group b is open; nothing found holds.**
-**To name in the verdict.** Allowed exceptions (DECISIONS): the two failing fillets, and "Lettering cut" (private interference_misses, 5.8 -> 11.6 s CPU, about 1 s longer; the LAST exception: any further feature or pick over the limit holds). Expected: two private Encloses "Face foam".
-   Known difference, no exception: hm1227-ptvert4--t2 (a point let go after 60 ms at x = 0 is tied; live 1 of 4; SKETCH-DROP-LEVEL-REST-TIME). Finished and passed, say so: all 12 timing rows, the parts comparison (private and public), the private times, the dragged corner.
-   Core's fix of LETTERING-CUT-SLOWER for v0.4.121 (the round of "Knob recess edge" one face again): run ~/keep/qa/pickcheck.py's idea both ways: picks saved by v0.4.118 (face:2a08fd8de9ac) and by v0.4.120 (face:8ac62bf86729, face:800402f86079) must find it; bin/oldpick.py, oldpick2.py do it.
-**ymini IS CLOSED UNTIL 17:40 UTC (user, 01:38): no ssh, runs, copies, messages there. Everything for a Mac goes to ymini2, also the install and update test.** featspeed.sh, abmac.sh and walks.sh now end with NOT MEASURED before 17:40, so the 17:00 cut's timings, features and shapes need ymini2 or a start after 17:40.
-1. **Green:** CI on all three systems (52191046776, 01:47); features of 253 public documents, 18,168 bodies, 42 single fillets, 2,471 fillet and Shell picks (0 lost; the 3 changed shapes looked at are better), 1,664 Shell picks, knurls, split names, 191 saved assemblies, drawing loop, real pointer,
-   light private documents (times and parts), all 12 timing rows (the last 7 on ymini2, 02:06, by CPU), motor-mount-jack (59 faces for 73, same volume), c2-extension-spring's Shells even. Heavy private: shell_after_fillets, b6v2, rims_ok_alone, plt_base, plt_full, b6v1 even in time, parts the same but rims_ok_alone (its "All 52 rims" Error -> Ok).
-   **Allowed once by the lead (DECISIONS, 01:48), to be named in the verdict:** two fillets that fail in both and take longer: crash957-after-del-sk4 1 mm face (26.0039, 9.0303, -6.9026) with and without propagation, c2-surfaces-lofts-projected 3 mm face (14.2936, 2.1725, 12.5). Core's FILLET-FAILS-SLOWER-2 for v0.4.121
-   (cause most likely d60e3ceab6; fix parked, 89a8250c3a). Both are in compat/rows-0.4.121.list. Another failing fillet over the limit goes to the lead with CPU times in turns; a fillet that builds in both and got slower is a hold.
-   **Expected, no hold (DECISIONS 01:19; lead 02:1x):** two private Encloses "Face foam": folded_foam_reported_valid feature 22, and interference_misses tab "Face side" (1.2 -> 4.1 s, a Part 2 of 0.0 mm3; old STL 628 open edges and 27,395 of 35,425 mm3, new 0 open and 35,418). For any other private Enclose: bin/foamexp.py on vibe2 (~/keep/qa) exports both.
-2. **Running (alerts in /tmp/lead/qa-alerts; bin/nextalert.sh waits for the next):** spark, qa-takes120c: group b part 2 (7002, till about 03:20), then part 1's 7 misses on the held build (4013405, about 03:27) -> suites/main1224/8a590b2d-n120-b1-vs4a5f.txt, then part 3 (9041, about 03:56), then TAKES120-AB-DONE.
-   When a part ends the alert names the ticket of its misses: send the number to the lead at once. WORSE -> play again; worse twice -> the lead at once. Then the unplayed 67 and the 18 of pre0500b. vibe2: qa-vibe120c plays on0500.ord -> compat/v2-8a590b2d-on0500.txt.
-   Group a (85): 53 match live, 25 as the held build, 6 better, ptvert4 above. Part 1 (52): 45 match; known before: hm1224-edgemid2--t1, hm1224-edgecoin--t1, ue470-split-front; fields-analysis-interference-3 is the player's fault (it finds no "field" in that dialog; the dialog is right).
-3. After the release: tickets for the misses of group a that both versions have (none of them is in TICKETS but sk550-trim-b-top, dd458-redundant-dup, us201-tangent-circle, hm1224-ses-arcprofile). For v0.4.121: compat/next-0.4.121.list (skasm's 713a6bcd00 ex135-two-instances s16, 333231d662 drw431-dim-frame-edge s10).
+**v0.4.120 = release/v0.4.120 at 8a590b2d4522c2e0793ade7e4fa32750fb9e4d06.** Verdict (GO/HOLD) to the lead **about 05:35**, when groups M, B2 and B3 below are finished; the lead tags up to 06:30.
+**Its text is written, with gaps in [ ]: /root/qa-scratch/compat/verdict-0.4.120-final.md** (send it by message_agent; group R's state goes in as it is then). All results and rulings: compat/verdict-0500-draft.md. Nothing found holds.
+1. **The verdict needs only vibe2's recordings:** 297 on 8a590b2d, six at once since 04:02:50, order in compat/on0500-prio4.list:
+   M = 71 needed ones (sketch, drawing, feature list; 35 done at 04:06), B2 = part 2's 9 misses, B3 = part 3's 53, R = 72 others (mostly assemblies; not needed for the verdict, the lead tags only if none is worse).
+   State at any time: `python3 -I /root/qa-scratch/bin/v2groups.py`. It also names those that need a look ("look at": worse or unmeasured; "fewer": called better by the first wrong step but with fewer right states). Results: compat/v2-8a590b2d-on0500.txt.
+   Units: qa-vibe120c (tickets of 40 min, the 5th since 04:02:50, 6 in all), qa-vibe120d (up to 4 more after it), qa-v2groups (alert when a group is finished: "ALL FOR THE VERDICT FINISHED"). Lanes 5 and 6 start one only under load 16.
+   vibe2 plays the candidate, a miss at once on the held build (main4a5f765c), a worse one again on the candidate, all on the same machine: never compare with spark's results (ARM).
+2. **Rules for a miss:** candidate closer to live overall AND the end result is live's -> known difference with a ticket, no question. Worse twice with a wrong end result, or live agrees with the old version there -> the lead at once with recording and step. An Ok that turns into an Error or a lost part holds.
+3. **Known differences:** hm1227-ptvert4--t2 (SKETCH-DROP-LEVEL-REST-TIME); hm1227-drw-calloutbare, both plays (DRW-CALLOUT-BARE-DRAG-TEXT). Allowed exceptions, expected differences and what passed: in the verdict text. The LAST exception is given: anything further over the time limit holds.
+4. **Group b:** part 1: 45 of 52 match, 7 as the held build (03:44). Part 2: 44 of 53 match, its 9 misses are B2. Part 3 never ran on spark. **spark is off (UPS work) and out of this release;** its tickets, takes120c and takes120e are over (takes120e.sh and tmp-b3/b3start.sh are never to be started).
+5. **Not measured, to be named:** the 67 never-played recordings, the 18 of pre0500b on the held build, group R's open ones, install and update (after the tag), hat15 against 0.4.43.
+6. **compat/cut-defer exists** so that the 04:50 timer gives no verdict: REMOVE it after the verdict, before 15:45. The lead has the land queue and bool's gate on hold until the verdict: say when it is in.
+7. **ymini IS CLOSED UNTIL 17:40 UTC (user): no ssh, runs, copies, messages.** All Mac work on ymini2, public documents only. featspeed.sh, abmac.sh, walks.sh end NOT MEASURED before 17:40.
+8. **After the tag:** install and update check, `systemd-run -q --unit qa-relnext -E HOME=/root -E PATH=$PATH /bin/bash /root/qa-scratch/bin/relnext.sh 0.4.120 8a590b2d4522c2e0793ade7e4fa32750fb9e4d06` (from 0.4.117, 0.4.118 and fresh, 3 OSes, Mac on ymini2; ends RELNEXT-DONE; never mac-smoke.sh). Evidence also: the commit in the Documents footer, an old document opened.
+   Tickets: misses of groups a and b that both versions have (in TICKETS only sk550-trim-b-top, dd458-redundant-dup, us201-tangent-circle, hm1224-ses-arcprofile); the network-drive check leaves an -shm file on vibe2 in v0.4.118 and 8a590b2d alike, 3 of 3 (compat/netstore-8a590b2d-again.txt).
+   For v0.4.121: compat/next-0.4.121.list, rows-0.4.121.list; core's fix of LETTERING-CUT-SLOWER: picks saved by v0.4.118 (face:2a08fd8de9ac) and by v0.4.120 (face:8ac62bf86729, face:800402f86079) must both find the round (bin/oldpick.py, oldpick2.py).
+
+**Other notes**
 4. **Real pointer:** vibe2 `~/keep/qa/xt/xtpass.sh <app under ~/keep/qa/apps>` as a user unit (5 min; rows, draw, toolslow against v0.4.118 and the held build; tried 22:56). Draft verdict compat/verdict-0500-draft.md.
 5. **Classic dark is done** (168 recordings, 0 not measured, nothing worse; lead told 21:27). Expected against v0.4.118: clock times, folder path, under a right-click menu an unlit row,
    no eye, no outline, menus 1 px lower or 18 px higher (a row that now wraps).
@@ -34,7 +38,6 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
    /root/qa-scratch/bin/relnext.sh <version> <full sha>` (films from 0.4.117, 0.4.118 and fresh, 3 OSes; CLI to vibe2; ends RELNEXT-DONE). Not mac-smoke.sh.
 
 **Tonight by the clock (UTC; the sha times are what qa needs, not promises):**
-- 03:45 check and 04:50 verdict by their timers. After the tag: relnext.sh. Verdict page: /root/qa-scratch/compat/verdict-0500-draft.md, every line NOT MEASURED until run.
 - **Main holds 62 changes the held 4a5f765cbc lacks** (compat/new0500.txt), and on0500.ord missed most of their recordings. compat/on0500b.ord has them (266 takes; 14
   long ones left out, on0500b.long: play tie-block and asm-bomclose if there is time). They play ahead on spark on main bcc8848ab1, behind design's pictures: local unit
   qa-pre0500b -> compat/pre0500b.log, suites/main1224/bcc8848a-pre0500b.txt, /tmp/lead/qa-alerts. On the candidate only what a later change touches is played again.
