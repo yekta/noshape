@@ -1,24 +1,28 @@
-# design: current state (2026-12-28 13:05 UTC)
+# design: current state (2026-12-28 15:00 UTC)
 
 Orders and rules: /root/lead-scratch/design/prompt-common.txt, prompt-design.txt, step5-list.md; docs/DESIGN.md, docs/DECISIONS.md.
 Scripts, logs and notes: /root/design-scratch (newest notes-*.md). Older sections: `git log -p -- docs/handoff/design.md`.
 
-## Newest state, 28 Dec 14:49 (read this first)
-- **design-noclassic**: second half committed (08bd40622f; syntax and guard green, not compiled; branch only until New is the default). What goes by
-  hand: /root/lead-scratch/design/noclassic-left.md.
-- **design-even 933cf5d488** (syntax and guard green, NOT compiled): Insert DXF (list shrinks over its settings, `form_ended`), Insert image's three tabs (`lg`
-  row, 16 px lines), the Text dialog's preview (`xl`), the colour scale's two lists (`sm`), Select other's place (`SELECT_OTHER_AROUND` 88, worked out
-  from the red picture's 184: check it after the run), the drawing's filled dialogs' test had no views (`SUGGESTED.set(true)`, as the other tests).
-- **Ruler changed, with its proof**: DESIGN.md says a note that wraps has a free height; `note_box` now names itself "note-box" and the ruler skips it
-  only when it is higher than one line and has the scale's corner. That is Variable Studio's and Named position's 58 px. Tell the lead with the result.
-- **Size reds still open**: (1) Appearance panel's colour bar, h 24 r 8 at 899,151 (appearance.rs `swatch` and `face_row`): make it 20 with the xs corner,
-  in the middle of its row; (2) Graphics preferences, h 32 r 6 w 95 at 467,536 and 467,578: not looked at; (3) Input propagation: the table's switches end
-  15 px inside the head's fill (input_propagation.rs:330-372). Fix the dialog (tick boxes in a table?), not the ruler; (4) drawing "tool at 538": a
-  switch in root-layers at y 353 ends 7 instead of 8 px from the card: not looked at.
-- Then: evdet.sh on spark through? (evd-app.log was QUEUED at 14:45) -> sync, sizes again, full tests, clippy; order 3's scenes list; pieces on main ->
-  `git rebase --onto origin/main bde4f3a674`.
+## Newest state, 28 Dec 15:00 (read this first)
+- **design-even** (tip: `git log -1` on agent/design-even; syntax and guard green, first compile running on spark): the last four size reds are changed.
+  (1) Appearance panel: colours are xs bars in the row's middle (`swatch_bar`, `swatch_paint_corner`); (2) Graphics preferences' wells: `field_corner`;
+  (3) Input propagation: its table picks cells, so `table_tick` keeps checkboxes in New, as rows without a name do; (4) drawing "tool at 538": taken to be
+  Broken-out section's Offset, now in `line_check`. That is a guess from the code: if the next run is still red there, it is another panel.
+- **Lead's two faults (tool search's foot, 14:5x)**: the lead fixes `finder_key`/`finder_help`, `key_chip` (worktree lead-toolsearch: don't touch). Looked
+  for the same elsewhere with /root/design-scratch/tgl.py plus a read of the switches held in a variable: found and fixed the assembly's Mass properties
+  (Override took the whole line: `toggle_inline`); `key_fill` and `key_cap` are flex_none in New. Pictures not looked at for it yet (nx43-01 has Mass).
+- **spark**: evdet.sh: the app (evd-app.log, compiling since 14:55, this tree), clippy (evd-clippy.log, EVD-DONE), then the sizes again (evd-size2.log,
+  EVD2-DONE). Don't sync before EVD2-DONE. Deleted there: design-next/target and 17 old app copies (about 35 GB). Kept: ringev, ring3B, ringmain-d02d,
+  aud-noshape. `~/tmp/design/l2tree` (1.9 GB, a checkout with an app.pid) isn't surely mine: left alone.
+- **Scenes (order 3)**: nxq9.list (ticket 1348523, nxq8.sh) got nx43-01: Compare's two, default tolerances, shortcuts, several parts' Properties, the
+  assembly's Mass, publish. nxq6.list also runs under nxq8.sh, so its -s/-q/-o folders work. doc-file-pdf-viewer has no scene in sv200.
+  "Publications": the only publish scenes are Feature Studio's (own3-publish-fs, ver-create-version-publish-fs).
+- **Ruler changed, with its proof** (tell the lead with the size result): a wrapped note has a free height (DESIGN.md:135); `note_box` names itself.
+- **design-noclassic** 08bd40622f: branch only until New is the default; by-hand list /root/lead-scratch/design/noclassic-left.md.
+- Pieces (687a467cd7's four commits): the lead lands them; not on main at 14:56. Then `git rebase --onto origin/main bde4f3a674`, look's outline retake.
+- Next: EVD2-DONE -> fix what is red -> full tests of the app's crates + `coverage::` -> rebase -> land design-switch's commit, then design-even.
 
-## Newest state, 28 Dec 14:50
+## Earlier, 28 Dec 14:50 (its size reds a-f are all changed now)
 - **Lead, 14:3x**: the lead lands design-next's four commits with a fixed coverage test: don't requeue. After renaming any menu row helper run
   `cargo test -p noshape-ops --test all coverage::` before landing. Worktree design-switch and the merge tree are removed (branch agent/design-switch and
   tag design-merge-typed-old keep them); design-even, -next, -noclassic are sparse (no recordings).
